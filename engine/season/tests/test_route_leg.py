@@ -171,3 +171,16 @@ def test_far_journey_spends_the_lap_budget():
     assert before == 5 and after == 1
     _, q, before, after = _journey(False)
     assert q.travel_leg == [S("S-013")] and after == before - 1
+
+
+def test_days_on_a_road_go_by_the_leg_and_by_who_travels():
+    """M.B3 (v17 DAYS-DATA/2): a two-leg road takes 14 days on foot, 6 for a rider or letter and 20 for an army; the same place takes none, and a road
+    no settlement may be entered on reads `None`."""
+    from ..data.fixtures import DEFAULT_FIXTURES
+    geo = geo_data.geography()
+    days = lambda a, b, kind, on=geo: geo_data.days_between(a, b, kind, on, fixtures=DEFAULT_FIXTURES)
+    assert [days("S-001", "S-005", k) for k in ("traveller", "rider", "army")] == [14, 6, 20]
+    assert days("S-001", "S-001", "army") == 0
+    shut = copy.deepcopy(geo)
+    shut["terrain_cost_matrix"] = {t: shut["terrain_cost_matrix"]["mountain"] for t in shut["terrain_cost_matrix"]}
+    assert days("S-001", "S-005", "rider", shut) is None

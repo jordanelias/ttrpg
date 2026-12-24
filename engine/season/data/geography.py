@@ -113,6 +113,17 @@ def leg_points_of(cost: float, leg_unit: float) -> int:
     return max(1, math.ceil(cost / leg_unit))
 
 
+def days_between(a: str, b: str, kind: str, geo: Optional[dict] = None, *, fixtures) -> Optional[int]:
+    """M.B3 (v17 DAYS-DATA/2): THE DAYS A JOURNEY FROM SETTLEMENT GEOGRAPHY ID `a` TO `b` TAKES, for `kind` `traveller`, `rider` (a letter too) or `army`:
+    the route's legs (`leg_points_of` over `route_over`'s cost, `Fixtures leg_unit`) times `Fixtures days_per_leg_<kind>`. The same place is 0 and a
+    blocked road `None`. Winter changes nothing. An unregistered `kind` raises at the fixture read. A caller finds the settlements by `ancestry`."""
+    per_leg = fixtures.get(f"days_per_leg_{kind}")
+    if a == b:
+        return 0
+    found = route_over(a, b, geo)
+    return None if found is None else leg_points_of(found[1], fixtures.get("leg_unit")) * per_leg
+
+
 def leg_price(a: str, b: str, geo: dict, *, leg_unit: float) -> int:
     """B12b.04 (CP-T10-01; `09_WR_B_weather` edit 3): THE SCENE POINTS A JOURNEY FROM RUNG `a` TO RUNG `b` COSTS, a pure function of the two rung ids,
     the loaded geography `geo` and `leg_unit` (the fixture, handed as a keyword): `leg_points_of` over `route_over`'s cost, so it equals

@@ -9777,6 +9777,46 @@ rows:
     cite:      "`engine/season/tests/test_dth1_failed_harvest.py`"
     source:    "DTH-1, workplan v17 (PROPOSED, branch claude/ecstatic-meitner-s2rpsu)"
 
+  # block DAYS-DATA
+  - id:        H-2336
+    tier:      1
+    hole:      "HOW MANY DAYS ONE LEG OF A ROAD TAKES FOR A PERSON ON FOOT (M.B3, v17 card DAYS-DATA/2). `geography.days_between` multiplies the route's legs by it."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `data/geography.py::days_between`, the one reader"
+    grade:     "assumption"
+    default:   "7 -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures days_per_leg_traveller, read only by data/geography.py::days_between, which no run calls until the journeys item (M.D1)"
+    sweep:     [5, 7, 10]
+    unblocks:  "journeys, letters and marches that take days (M.D1, M.D2, M.D7)"
+    cite:      "`engine/season/tests/test_route_leg.py`"
+    source:    "M.B3, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
+  - id:        H-2337
+    tier:      1
+    hole:      "HOW MANY DAYS ONE LEG OF A ROAD TAKES FOR A RIDER OR A LETTER (M.B3, v17 card DAYS-DATA/2). `geography.days_between` multiplies the route's legs by it."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `data/geography.py::days_between`, the one reader"
+    grade:     "assumption"
+    default:   "3 -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures days_per_leg_rider, read only by data/geography.py::days_between, which no run calls until the journeys item (M.D1)"
+    sweep:     [2, 3, 5]
+    unblocks:  "journeys, letters and marches that take days (M.D1, M.D2, M.D7)"
+    cite:      "`engine/season/tests/test_route_leg.py`"
+    source:    "M.B3, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
+  - id:        H-2338
+    tier:      1
+    hole:      "HOW MANY DAYS ONE LEG OF A ROAD TAKES FOR AN ARMY (M.B3, v17 card DAYS-DATA/2). `geography.days_between` multiplies the route's legs by it."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `data/geography.py::days_between`, the one reader"
+    grade:     "assumption"
+    default:   "10 -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures days_per_leg_army, read only by data/geography.py::days_between, which no run calls until the journeys item (M.D1)"
+    sweep:     [7, 10, 14]
+    unblocks:  "journeys, letters and marches that take days (M.D1, M.D2, M.D7)"
+    cite:      "`engine/season/tests/test_route_leg.py`"
+    source:    "M.B3, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

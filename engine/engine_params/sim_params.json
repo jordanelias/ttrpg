@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 620,
-    "uncited": 498,
+    "total": 623,
+    "uncited": 501,
     "of_which_assumption_grade": 7
   },
-  "count": 620,
+  "count": 623,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 61,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 327,
+    "engine.season.settings": 330,
     "engine.season.realm": 11
   },
   "params": [
@@ -6490,6 +6490,39 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "B12b.02, swept 1.0 / 2.0 (the card's, SHIPPED) / 4.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.days_per_leg_traveller",
+      "name": "days_per_leg_traveller",
+      "value": 7,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2336`, swept 5 / 7 (SHIPPED) / 10",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.days_per_leg_rider",
+      "name": "days_per_leg_rider",
+      "value": 3,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2337`, swept 2 / 3 (SHIPPED) / 5",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.days_per_leg_army",
+      "name": "days_per_leg_army",
+      "value": 10,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2338`, swept 7 / 10 (SHIPPED) / 14",
       "citation": null,
       "citation_grade": null
     },

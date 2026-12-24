@@ -2166,6 +2166,14 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: none needed while nothing reads it -- it sizes S-001 -> S-013 at 4 points at 2.0]
     # [JUSTIFIED: v12 B12b.02 (CP-T10-01) -- no document gives how much route cost is one scene point, so it is injected and swept 1 / 2 (SHIPPED) / 4; the card proposes 2.0]
     leg_unit=2.0,                     # B12b.02, swept 1.0 / 2.0 (the card's, SHIPPED) / 4.0
+    # M.B3 (v17 DAYS-DATA/2): THE DAYS ONE LEG OF A ROAD TAKES, by who travels (`geography.days_between`). A letter goes at a rider's pace. Read first by the season in days (M.D1).
+    # [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2336 -- the card gives 7 days a leg for a traveller, so it is injected and swept 5 / 7 (SHIPPED) / 10]
+    days_per_leg_traveller=7,         # `H-2336`, swept 5 / 7 (SHIPPED) / 10
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2337 -- the card gives 3 days a leg for a rider or a letter, so it is injected and swept 2 / 3 (SHIPPED) / 5]
+    days_per_leg_rider=3,             # `H-2337`, swept 2 / 3 (SHIPPED) / 5
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2338 -- the card gives 10 days a leg for an army, so it is injected and swept 7 / 10 (SHIPPED) / 14]
+    days_per_leg_army=10,             # `H-2338`, swept 7 / 10 (SHIPPED) / 14
     # v12 B12b.02 (CP-T10-01). WHETHER A JOURNEY IS PRICED BY ITS ROUTE: `off` (SHIPPED, the control) prices nothing -- the chooser charges a journey one point and every
     # hash is what it was; `on` is the arm B12b.04 (the chooser's price: `Scene.cost` adds the leg's points) and B12b.10 build behind. The same-place rule ships on both arms. The on-arm default does not flip here: B98 sets it.
     # A value but `off` and `on` is refused where shipped and where swept (`CLOSED_ARMS`).
