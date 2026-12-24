@@ -28,7 +28,7 @@ from ..data.requires import Observation
 from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATIONS
 from ..gaps import Unspecified
 from ..queries.inputs import ArmyCommand, RALLY_DRAW
-from ..queries.person_q import HAND_PREDICATE, forgiveness_mark, grievance_fade, held_against, holds_dispute
+from ..queries.person_q import HAND_PREDICATE, forgiveness_mark, held_against
 from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, faction_holding, field_defender, garrison_sites, holder_faction_of, home_of, passage_granted, restrained, SPENT_STAGE, challenge_open, withdrawal_rung
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
@@ -39,7 +39,7 @@ from ..state.gate import (
 from ..state.ids import draw_factory
 
 from .effects_economy import _fall
-from ..queries.world_q import _may_close_custody, custody_seat
+from ..queries.world_q import _may_close_custody, custody_seat, holds_against
 from .effects_migration import _relocate, at_observed
 from .effects_shared import _debit, _detain_edge, _operand, _scaled, effect_for
 
@@ -1334,9 +1334,7 @@ def _eff_forgive(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         return NO_CHANGE
     fx = w.fixtures
     against = held_against(p, who)
-    if not against and not holds_dispute(p, who, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"),
-                                          fx.get("scar_hold"), fx.get("scar_primary_mass"), fx.get("kin_bond"),
-                                          grievance_fade(fx, w.tick)):     # B51.08: faded, as the fold's `dispute` stem reads it
+    if not holds_against(w, p, who):
         return NO_CHANGE
     factor = 0.0 if res is None else fx.get("forgive_factor_by_band").get(res.degree)
     if factor is None:

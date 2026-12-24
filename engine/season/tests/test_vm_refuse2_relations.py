@@ -14,6 +14,7 @@ from ..queries import world_q
 from ..queries.world_q import WorldReader
 from ..seam.contest import Resolution
 from ..state.carriers import Act, Tenure
+from . import test_cp_t03_09_capture as CAP
 from ._seat_at_success import challenge_at_success  # noqa: F401  (the fixture)
 from .test_pc10b_challenge_record import _accept, _challenged
 
@@ -65,3 +66,21 @@ def test_an_answered_challenge_is_refused_at_the_cell_and_never_fought(monkeypat
     assert _cell(w, act)[0] is True, "CONTROL: an open challenge is admitted"
     w.records["rec:ch0"].stages = [*w.records["rec:ch0"].stages, (w.tick, "spent", "act:x", "Wounded")]
     assert _cell(w, act) == (False, "answerable")
+
+
+def test_a_wrong_done_by_someone_since_dead_can_still_be_forgiven(monkeypatch):
+    """The cell asks the effect's own question: a wrong remembered of a person no longer in the world is something to forgive."""
+    w = P.tiny_world()
+    monkeypatch.setattr(world_q, "holds_dispute", lambda p, referent, *read: True)
+    del w.persons["p_other"]
+    assert _cell(w, Act(id="f", actor="p_high", verb="forgive", payload={"subject": "p_other"}))[0] is True
+
+
+def test_a_fight_already_fought_keeps_its_wounds_when_the_man_was_taken_first():
+    """Two captors in one lap: the second was admitted before the first took him. His fight stands as fought; it opens no second custody."""
+    w, d = CAP._world()
+    w.add_tenure(Tenure("t_held", CAP.CAPTIVE, CAP.SEAT, "detain", since=0))      # taken between the declaration and the fight
+    was = w.persons[CAP.CAPTIVE].body
+    w.step = Step.ENCOUNTER
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), CAP._capture(0), Resolution("Wounded", CAP._scene(captive=CAP._state(1, 3), surrender=dict(by=CAP.CAPTIVE, turn=3, accepted=True))))
+    assert w.persons[CAP.CAPTIVE].body < was and len(CAP._detains(w)) == 1, [e.kind for e in out or ()]

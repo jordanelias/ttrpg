@@ -31,6 +31,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_
 from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `mortal_terms`' pool rule, one owner
 from engine.dice_engine.fmath import ltr_sum
 
+from ..data.matrix import Step
 from ..data.tensions import CARD_SPELL
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
@@ -6211,6 +6212,14 @@ def custody_seat(w: World, actor: str, via: Optional[str], prisoner: str) -> Opt
     return _warrant_custody_seat(w, actor, prisoner) or _nearest_custody_seat(w, via, prisoner)
 
 
+def holds_against(w: World, p: Person, who: str) -> bool:
+    """REFUSE/2: DOES `p` HOLD ANYTHING AGAINST `who` TO FORGIVE -- a stance row of his own (`held_against`) or a wrong (`holds_dispute`, at the World's fixtures). One owner,
+    asked by `forgive`'s cell (`forgivable`) and by `_eff_forgive`."""
+    fx = w.fixtures
+    return bool(held_against(p, who)) or holds_dispute(p, who, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
+                                                       fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick))     # B51.08: faded
+
+
 def warrants_heard(w: World, p: Person) -> tuple:
     """THE PERSONS A WARRANT ADDRESSED TO `p` AND HEARD OF NAMES (B29.01, A1), sorted, each once: the about-key content
     (`person_q.ABOUT_KEYS`) of each `addressed_records(w, p, <the `arrest` warrant kind>)` that is a person (`World.class_of`) and not `p`
@@ -9591,17 +9600,16 @@ class WorldReader:
             return UNKNOWN if p is None else not in_custody(p.tenures)
         if stem == "holdable":
             # REFUSE/2: WOULD SOME SEAT HOLD `subject` IF THE ACTOR TOOK HIM THROUGH THE EXERCISED SEAT (`custody_seat`, `_eff_capture`'s own question). `arg` is the actor. UNKNOWN for a side that is no person.
-            return UNKNOWN if arg != self._actor or subject not in w.persons else custody_seat(w, arg, self._via, subject) is not None
+            # AT ENCOUNTER IT ANSWERS AS IT STOOD WHEN THE CAPTURE WAS DECLARED, which is True: the fight is fought by then, and a man another took meanwhile must not erase its wounds.
+            return UNKNOWN if arg != self._actor or subject not in w.persons else w.step is Step.ENCOUNTER or custody_seat(w, arg, self._via, subject) is not None
         if stem == "answerable":
             # REFUSE/2: IS THE CHALLENGE `subject` STILL `arg`'s TO ANSWER (`challenge_open`, WAR/1). UNKNOWN for a subject that is no Record or an `arg` who is no person.
             rec = w.records.get(subject)
             return UNKNOWN if rec is None or arg not in w.persons else challenge_open(w, rec, arg)
         if stem == "forgivable":
-            # REFUSE/2: DOES THE ACTOR HOLD ANYTHING AGAINST `subject` -- a row of his own (`held_against`) or a wrong (the `dispute` stem): `_eff_forgive`'s two grounds. Never another's (`arg` is the actor).
+            # REFUSE/2: DOES THE ACTOR HOLD ANYTHING AGAINST `subject` (`holds_against`, `_eff_forgive`'s own question; a person since dead included). Never another's (`arg` is the actor).
             p = w.persons.get(self._actor)
-            if p is None or arg != self._actor:
-                return UNKNOWN
-            return bool(held_against(p, subject)) or self.read(subject, f"dispute:{arg}") is True
+            return UNKNOWN if p is None or arg != self._actor else holds_against(w, p, subject)
         if stem == "untied":
             # v12 B25.28: HAS THE ACTOR (`arg`) NO LIVE `tie` TO `subject` -- `tie_live` negated, the one owner. The grammar has no `not`, so the negation is the stem's (`case_file`'s and
             # `stage_open`'s shape: a positive name for an absence). UNKNOWN for a side that is no person (`ID-5`). The person side never answers this (`WORLD_ONLY_STEMS`): whether a bond is
