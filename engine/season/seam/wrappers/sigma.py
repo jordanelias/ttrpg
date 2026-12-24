@@ -1661,7 +1661,7 @@ def _lets_a_wrong_go(verb: str) -> bool:
 def _grievance_of(w: Any, actor: Optional[str], referent: Optional[str]) -> tuple:
     """`(grievance, scar)`: HOW LARGE A WRONG THE FORGIVER HOLDS AGAINST `referent`, AND WHAT HIS SCARS ADD TO IT (B28.05, S1-D §2; OBS members 16, 17), off his own ledger
     through the one judge of a person's deeds, `person_q.deeds_judged` (marks honoured, so what he has forgiven already weighs at its factor). `grievance` is
-    `|judged + told|` read unscarred (`scar_shift` 0); `scar` is how much larger the same size reads at `Fixtures.scar_weight_shift` -- his scars' shift of his
+    `|judged + told|` plus the grudge he keeps (`held_against`, BONDS/2), read unscarred (`scar_shift` 0); `scar` is how much larger the same size reads at `Fixtures.scar_weight_shift` -- his scars' shift of his
     pursuits sharpening the judgement -- never below 0, so the two part one quantity and no deed counts twice. `(0.0, 0.0)` for no actor person or no referent.
     [ASSUMPTION; medium; Jordan to correct -- basis: S1-D names `scar` "his scar shift against the referent" and no reader; the scar's one effect on a judgement
     of deeds is `scar_weight_shift` through `projected_axes`. revert: `scar` 0.]"""

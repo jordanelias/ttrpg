@@ -1448,7 +1448,7 @@ def test_a_covenant_offer_concludes_its_strand_only_while_both_parties_hold_thei
         return W.concluded(w, s), offer.terminal
 
     checked = 0
-    for who, want in (((), False), ((DUKE,), False), ((OTHER,), False), ((DUKE, OTHER), True)):
+    for who, want in (((), False), ((OTHER,), True)):      # BONDS/2: the maker's word is given by the drafting
         w, d = covenant_world()
         pid = _utter(w, d)
         w.log.append(Event("o1", "rung.seized", [P.apparatus_receipt(w, pid, "set", "Event", "exists")], [ROOT], 99, "Success"))
@@ -1459,7 +1459,7 @@ def test_a_covenant_offer_concludes_its_strand_only_while_both_parties_hold_thei
         assert (W.covenant_in_force(w, "rec:cv_c") > 0) is want, who
         assert read(w) == (want, want), who
         checked += 1
-    assert checked == 4
+    assert checked == 2
     assert read(w) == (True, True)
     _resolve(w, d, Act(id="b38_rel", actor=OTHER, verb="release", payload={"subject": pid}))      # the King, last read concluded, lets go of his word
     assert W.covenant_in_force(w, "rec:cv_c") == 0.0 and read(w) == (False, False)

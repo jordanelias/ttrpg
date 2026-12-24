@@ -111,6 +111,8 @@ def test_a_won_conspire_on_a_held_plot_opens_the_invitees_commit_only_on_won():
     assert not _commits(w, MAN, plot)
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     assert any(c.predicate == "plot.declined" for p in w.persons.values() for c in p.ledger), "no one holds the witnessed refusal"
+    about = {c.subject for p in w.persons.values() for c in p.ledger if c.predicate == "plot.declined"}
+    assert about == {PLOTTER}, f"a declined invitation was held against {about}, not the one who made it"
 
 
 def test_an_invitee_sworn_to_the_target_seat_refuses_more_often():
