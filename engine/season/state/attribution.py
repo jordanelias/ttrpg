@@ -45,6 +45,13 @@ if TYPE_CHECKING:                       # pragma: no cover
     from .carriers import Event
 
 
+def prompt_of(w, act) -> Optional[str]:
+    """v17 S2: THE ID OF THE EVENT THAT PROMPTED `act` -- for an engine-formed act (a guard's `capture`), the id of the act whose outcome
+    formed it, which is no Event -- or `None` (a standing want, a hand-built act, an act not yet folded). The one reader outside its
+    writer, `loop/resolve.py::_act_events`."""
+    return act.prompt
+
+
 def actor_of(w, e: "Event") -> Optional[str]:
     """WHO ACTED, or `None` for an Event no act caused.
 
