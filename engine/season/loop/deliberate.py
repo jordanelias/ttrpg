@@ -90,6 +90,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     first, last = stretch_days(w.fixtures, self.lap)
     end = season_days(w.fixtures)
     letters = world_q.letters_sent(w)
+    world_q.practice_index(w)       # built here: nothing inside the map below may build it
     w._in_parallel_map = True       # S51: WorkerThreadPool over persons. The one that pays.
     # v10 REM-31 (`04` PART D row 41a): `choose` -- and through it a PLAYABLE host's own callback, which may
     # block for its player's person (`harness/play_surface.py`) -- runs INSIDE this map. The map is a map only if

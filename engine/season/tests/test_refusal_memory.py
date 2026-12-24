@@ -243,7 +243,7 @@ def test_a_refused_opportunity_stays_closed_until_news_reaches_the_ledger():
     other_seat = Act(id="a2", actor=ME, verb="oblige", via="off_x", payload={"subject": SUBJECT})
 
     def closed_for(p, other=None):
-        return {refusal_key("oblige", SUBJECT, act.payload, None): (SUBJECT, other, 3, 0)}
+        return {refusal_key("oblige", SUBJECT, act.payload, None): (SUBJECT, other, 3, 22, 19)}          # season 3, day 22, of the stretch that began on day 19
 
     def kept(a, p, refused):
         out = _drop_what_was_already_done([Scene(id=f"s_{a.id}", actor=ME, acts=[a])], set(), _closed_by_refusal(p, refused))
@@ -252,16 +252,19 @@ def test_a_refused_opportunity_stays_closed_until_news_reaches_the_ledger():
     p = Person(id=ME)
     assert kept(act, p, closed_for(p)) == [], "a refused opportunity is closed to a retry"
     assert kept(other_seat, p, closed_for(p)) == ["a2"], "a refusal through another seat does not close this seat"
-    p.ledger.append(_claim(1, ME, SUBJECT, "seen", 3, 0))             # at the refusal's own (when, lap): not newer
+    p.ledger.append(_claim(1, ME, SUBJECT, "seen", 3, 22))            # on the refusal's own day: not newer
     assert kept(act, p, closed_for(p)) == []
-    p.ledger.append(_claim(2, ME, SUBJECT, "seen", 3, 1))             # a later lap: news of the subject
+    p.ledger.append(_claim(2, ME, SUBJECT, "seen", 3, 23))            # a later day: news of the subject
     refused = closed_for(p)
     assert kept(act, p, refused) == ["a1"], "news of the subject reopens it"
     assert refused == {}, "and a lifted bar is dropped, so a claim later evicted from the ledger cannot close it again"
-    q = Person(id=ME)                                                  # the counterparty: a claim at the refusal's own lap counts, the refusal's own kind does not
-    q.ledger.append(_claim(3, ME, "p_third", "duty.refused", 3, 0))
+    q = Person(id=ME)                                                  # the counterparty: a claim of the refusal's own day counts, the refusal's own kind does not
+    q.ledger.append(_claim(3, ME, "p_third", "duty.refused", 3, 22))
     assert kept(act, q, closed_for(q, "p_third")) == []
-    q.ledger.append(_claim(4, ME, "p_third", "exists:Person", 3, 0))
+    q.ledger.append(_claim(5, ME, "p_third", "exists:Person", 3, 18))   # he held this before he chose
+    assert kept(act, q, closed_for(q, "p_third")) == [], "what he knew when he asked reopens nothing"
+    # v17 M.C: a thing of day 20 that he heard of only at the stretch's end, after he was refused on day 22, is news to him
+    q.ledger.append(_claim(4, ME, "p_third", "exists:Person", 3, 20))
     assert kept(act, q, closed_for(q, "p_third")) == ["a1"], "a refusal that taught its actor the counterparty reopens it"
 
 

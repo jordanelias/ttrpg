@@ -9656,24 +9656,40 @@ def practice(w: World, p: Person, verb: str) -> int:
             needs="a window of at least one season and a step of at least one good result per die",
             law="ID-5 -- refuse, don't default: a zero step divides and a zero window is the arm off "
                 "under another name, which is `practice_cap` 0's to say")
-    first, good = w.tick - window, DEGREE_STEP["Success"]
+    return min(cap, len(practice_index(w).get((p.id, key), ())) // step)
+
+
+def practice_index(w: World) -> dict:
+    """`_practice_credits`, kept for the barrier under the tick, the window and the log's length. Inside a parallel map nothing may be built, so DELIBERATE asks for it before its own;
+    a caller that did not reads the log."""
+    key = f"practice:{w.tick}:{w.fixtures.get('practice_window')}:{len(w.log)}"
+    built = w.barrier_cache_get(key)
+    if built is not None:
+        return built
+    return _practice_credits(w) if w._in_parallel_map else w.cache_at_barrier(key, lambda: _practice_credits(w))
+
+
+def _practice_credits(w: World) -> dict:
+    """`{(person, capability key): the ids of the acts `practice` credits him}`, over the closed seasons of the window: `practice`'s one reading of the log, taken once a barrier
+    instead of once a question. It reads only seasons before `w.tick`, so nothing a barrier does can change it."""
+    first, good = w.tick - int(w.fixtures.get("practice_window")), DEGREE_STEP["Success"]
     lessons = _LESSON_KINDS                              # B22.13 (14-VM-B Edit 4): the lesson that did not take, read off `train`'s own Partial emit
-    acts: set = set()
-    for e in w.log:
+    out: dict = {}
+    for e in (w.log if w.tick else ()):
         if not first <= e.emitted_at < w.tick or e.kind == CONVICTION_MOVED:
             continue
         if e.kind in lessons:
             # THE LEARNER'S CREDIT, in the skill the causing act carried: the subject of the lesson, not its teacher.
             a = causing_act(w, e)
-            if a is not None and (a.payload or {}).get("subject") == p.id and (a.payload or {}).get(VOCATION_SOURCED.get(a.verb)) == key:
-                acts.add(a.id)
+            if a is not None and (key := (a.payload or {}).get(VOCATION_SOURCED.get(a.verb))):
+                out.setdefault(((a.payload or {}).get("subject"), key), set()).add(a.id)
             continue
         if DEGREE_STEP.get(e.degree, 0) < good:
             continue
         a = causing_act(w, e)
-        if a is not None and a.actor == p.id and VERB_CAPABILITY.get(a.verb) == key:
-            acts.add(a.id)
-    return min(cap, len(acts) // step)
+        if a is not None and VERB_CAPABILITY.get(a.verb):
+            out.setdefault((a.actor, VERB_CAPABILITY[a.verb]), set()).add(a.id)
+    return out
 
 
 # ===========================================================================
