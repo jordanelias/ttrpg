@@ -20,5 +20,6 @@ The coordinator is `session_01Ub36iMCum4EvtmubSDHb6d`. A successor resumes from 
 | L5 orders | `01Ub36iQ4V6EeunqHyUmip45` | `claude/l5-order-delivery`, `claude/l5-obedience` | order delivery and obedience sites | running; merge held |
 | L6 heir, pardon | `01Ub36iMwWLaxKtfzitwi5Q2` | `claude/l6-heir-pardon` | `_eff_succeed`, `_eff_pardon` | running; merge held |
 | L8 span report | `01Ub36iPx9aq3kdzYzsJNcub` | `claude/l8-span-report` | new module under `harness/` | running |
+| B1 season counts | `01Ub36iQ5AXBC6ti3iC8tq4S` | `claude/b1-split-scene-budget` | `scene_budget` split: `fixtures.py`, `driver.py`, `probes.py` | running |
 
 Held merges (L4 to L6) wait for the reconciled verb design.
