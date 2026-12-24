@@ -1717,7 +1717,7 @@ verbs:
     source:      "v11 CP-T04-02 (`proposals/2026-10-24-master-workplan-v10/2026-10-24-v10-09-build-B10-12.md`), AM-C-09 (`workplans/valoria_master_workplan_v11_part13.md`); home `proposals/2026-10-23-subsystem-completion/2026-10-23-subsystem-completion-04-mass-battle.md` §2 CP-T04-02"
   # ===========================================================================================
   # v11 CP-T04-07 (B10-12; AM-C-12 REPAIR) -- SURRENDER: THE HOLDER YIELDS A THREATENED PLACE ON TERMS. A seat granting `dispatch`
-  # whose faction holds a settlement a `siege.pressed` names this season gives the place to the person who pressed it, and no
+  # whose faction holds a settlement a standing siege is pressed on gives the place to the person who pressed it, and no
   # field is fought. Ships WITHHELD (`Fixtures withheld_verbs`, `marshal`'s precedent): formable, it moves every seeded season.
   # ===========================================================================================
   - verb:        "surrender"

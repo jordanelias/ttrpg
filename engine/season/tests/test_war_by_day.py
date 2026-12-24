@@ -8,10 +8,12 @@ from dataclasses import replace
 
 from ..data.days import NO_END, season_days
 from ..data.matrix import Step, WriteClass
+from ..decision.budget import Allowance
+from ..decision.choose import pack_scenes
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.sides import sides_of
 from ..queries import world_q
-from ..state.carriers import Act, Event
+from ..state.carriers import Act, Candidate, Event, Underway
 from ..state.world import decode, encode
 from ._dispatch_realm import realm_seating_dispatch as build_realm
 
@@ -94,6 +96,39 @@ def test_a_town_razed_behind_an_army_does_not_lose_it_its_battle():
         w.persons[p].under_way = replace(w.persons[p].under_way, origin="gone")
     fought = _on(d, days + 1)
     assert [k for k in fought if k.startswith("field.")] and all(world_q.place_of(w, p) for p in host if p in w.persons), fought
+
+
+def test_a_man_who_marches_does_nothing_here_after_he_leaves():
+    w = build_realm(0)
+    p = w.persons[SPY]
+    reach = world_q.reach_query(w, p, {})
+    assert reach("march", {"subject": TARGET}, SEAT).leaves and not reach("march", {"subject": world_q.march_origin(w, SPY)}, SEAT).leaves
+    allow = Allowance(5, wrote=5, day=1, last=18, end=90, reach=reach)
+    got = pack_scenes(p, [Candidate("march", TARGET), Candidate("survey", "x")], allow, w.fixtures, lambda *a: ":".join(a))
+    assert [[a.verb for a in sc.acts] for sc in got] == [["march"]] and got[0].met == 1
+
+
+def test_an_unseated_commander_fights_no_battle_and_loses_no_men():
+    w = build_realm(0)
+    d, days = SeasonDriver(w), _road(w)
+    _on(d, 1, _march(1))
+    host = _army(w)
+    for t in w.persons[SPY].tenures:
+        if t.kind == "hold" and t.object == SEAT:
+            t.until = 0
+    w.discard_caches()
+    d._contest = lambda *a: (_ for _ in ()).throw(AssertionError("a field was fought"))
+    assert _on(d, days + 1) == ["march.refused"] and all(world_q.place_of(w, p) for p in host)
+
+
+def test_a_watch_ends_the_day_its_watcher_is_mustered():
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    man = next(p for p in world_q.seat_people_at(w, SEAT, world_q.march_origin(w, SPY)) if p != SPY)
+    here = world_q.place_of(w, man)
+    w.persons[man].under_way = Underway(Act("sv", man, "surveil", payload={"subject": here}), here, here, (0, 1), (0, 10))
+    _on(d, 3, _march(3))
+    assert [u.until for pid, u in w._ended if pid == man] == [(0, 3)]
 
 
 def test_whoever_orders_a_march_goes_with_it():

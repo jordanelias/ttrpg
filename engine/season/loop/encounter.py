@@ -33,6 +33,7 @@ CENSUS/MATTER); the STEP, not the class, is what the write matrix's `steps:` col
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any, Optional
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree, degree_from_net
@@ -141,8 +142,10 @@ def _march_off(self, w, token: Token, a: Act, contests: list) -> Optional[list]:
     if not days:
         return None
     for pid in goes:
-        if w.persons[pid].under_way is not None:
-            set_under_way(w, token, w.persons[pid], None)          # what he was at is dropped: he is taken from it
+        p = w.persons[pid]
+        if p.under_way is not None:                                # what he was at is dropped: he is taken from it, and a watch sees nothing after today
+            set_under_way(w, token, p, replace(p.under_way, until=min(p.under_way.until, (w.tick, self.day))))
+            set_under_way(w, token, p, None)
         w.write("under_way", token, None, record_kind="Person", fieldname="under_way", driver="Act", actor=pid,
                 change=Change((Subject.entity("persons", pid),), lambda pid=pid: _set_out(w, a, pid, target, days)))
     return []
@@ -156,18 +159,25 @@ def _fight_for_it(self, w, token: Token, a: Act, contest_max_depth: Optional[int
     begun, target = army[0].under_way.begun, subject_of(a)
     for p in army:
         u = p.under_way
-        station = next(r for r in (u.origin, *u.by[:-1], enclosing_territory(w, target), target) if r in w.rungs)
+        station = next((r for r in (u.origin, *u.by[:-1], enclosing_territory(w, target), target) if r in w.rungs), None)
+        if station is None:                     # nothing of his road is left: he stands nowhere, and `world_q.uprooted` finds him
+            set_under_way(w, token, p, None)
+            continue
         w.write("under_way", token, None, record_kind="Person", fieldname="under_way", driver="Act", actor=p.id,
                 change=Change((Subject.entity("persons", p.id),), lambda p=p, station=station: _relocate(w, f"{a.id}:station", station, p.id)))
-    produced = self._survives(w, a) or self._contest(w, token, a, _contests_of(a, VERB_TABLE[a.verb]), contest_max_depth, host)
+    row = VERB_TABLE[a.verb]
+    produced = self._survives(w, a)
+    if not produced:                            # asked again before a blow is struck: his seat may have been lost to him since the day he set out
+        ok, kinds, verdict = self._admits(w, a, row)
+        produced = self._contest(w, token, a, _contests_of(a, row), contest_max_depth, host) if ok else _act_events(self, w, a, kinds, observed=verdict.observed if verdict else ())
     for e in produced:
         self.act_of[e.id] = a
-    days = VERB_TABLE[a.verb].days
+    days = row.days
     for p in army:
-        if p.id not in w.persons:
+        if p.id not in w.persons or p.under_way is None:
             continue
         self._busy.setdefault(p.id, set()).update(range(max(FIRST_DAY, day_from(w.fixtures, w.tick, begun)), self.day + days))
-        sits_down = p.id == a.actor and any(e.kind in VERB_TABLE[a.verb].emits_at(INVESTED) for e in produced) and (here := place_of(w, p.id)) is not None
+        sits_down = p.id == a.actor and any(e.kind in row.emits_at(INVESTED) for e in produced) and (here := place_of(w, p.id)) is not None
         set_under_way(w, token, p, Underway(a, here, here, (w.tick, self.day), NO_END) if sits_down else None)
     return produced
 

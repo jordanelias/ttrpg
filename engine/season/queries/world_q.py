@@ -3772,7 +3772,7 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
             if holder:
                 return heads(mustered(w, at, holder))
             return max((heads(mustered(w, at, f)) for f in faction_props(w) if f != mine), default=0)
-        if not any(march_at_band(w, at, WON) or heads(people if at == rid else seat_people_at(w, via, at)) > rivals(at)
+        if not any(((won := march_at_band(w, at, WON)) is not None and seat_faction(w, won.via) == mine) or heads(people if at == rid else seat_people_at(w, via, at)) > rivals(at)
                    for at in places):
             return None
     return mine
@@ -4014,11 +4014,13 @@ def away(w: World) -> dict:
     out: dict = {}
     for rec, read in _armies(w):
         held = hold_force(w, rec.id)
-        place = march_origin(w, held.subject) if held is not None else None
-        theirs = holder_faction_of(w, place) if place is not None else None
-        if theirs is None or theirs == read["faction"]:
-            continue
-        treasury = _marched_through(w, held.subject)
+        on = marching(w.persons[held.subject]) if held is not None and held.subject in w.persons else None
+        if on is None:
+            place = march_origin(w, held.subject) if held is not None else None
+            theirs = holder_faction_of(w, place) if place is not None else None
+            if theirs is None or theirs == read["faction"]:
+                continue
+        treasury = _marched_through(w, held.subject) if on is None else seat_treasury(w, on.via)        # v17 M.D7: an army on its road is abroad, and eats of the march it is on
         if treasury is None:
             continue
         for cohort, units in _entry(UNDER_ARMS)((read,)):
@@ -4806,10 +4808,11 @@ def reach_query(w: World, p: Person, letters: dict) -> Callable:
         row, other = VERB_TABLE.get(verb), other_party(w, verb, payload)
         to = _bound_for(w, p, verb, payload)
         if to is not None and (days := road_days(w, stands, to)) != 0:
-            return Reach(OWN, 0, other) if days is None else Reach(ROAD, days, other)       # a blocked road: he is refused at no cost, and does what else he would
+            return Reach(OWN, 0, other) if days is None else Reach(ROAD, days, other, leaves=True)       # a blocked road: he is refused at no cost, and does what else he would
         if row is None or row.how not in ("either", "writing"):
             sent = order_destination(w, payload.get("subject")) if row is not None and row.days == "ordered" and isinstance(payload, dict) else None
-            return reach_of(verb, other=other, via=via, here=other not in w.persons or town(other) == mine, stays=sent is None or sent == place_of(w, p.id))
+            r = reach_of(verb, other=other, via=via, here=other not in w.persons or town(other) == mine, stays=sent is None or sent == place_of(w, p.id))
+            return r._replace(leaves=True) if verb == "march" and other in w.rungs and army_days(w, march_origin(w, p.id), other) else r
         here = other == p.id or (mine is not None and other is not None and town(other) == mine) or (row.small and not row.counterparty)
         if row.how == "either" and here:
             return reach_of(verb, other=other, via=via)

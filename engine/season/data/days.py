@@ -77,6 +77,7 @@ class Reach(NamedTuple):
     days: int
     other: Optional[str] = None
     beside: bool = False
+    leaves: bool = False        # he sets out on a road, and does nothing here after it: a journey (M.D1), or a march to somewhere else (M.D7), which is one of his five fights as well
 
 
 def take_days(day: int, held: int, days: int, form: str, beside: bool) -> tuple:

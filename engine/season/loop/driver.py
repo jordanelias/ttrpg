@@ -503,7 +503,7 @@ class SeasonDriver:
                         self._refused.setdefault(a.actor, {})[_rk] = (subject_of(a), _other_of(a), w.tick, a.day, first, a.id in _no)
                 # v17 M.C (X2): AN ACT THE RULES TURNED AWAY IS NO MEETING AND NO WRITTEN PIECE. Its days are gone; the count comes back. A lost roll is a meeting held:
                 # its Event stands at a band. A scene comes back only where nothing in it was let through.
-                # A battle is let through when it is declared and may still be turned away when it is fought, so one refusal at no band settles it.
+                # A battle is let through when it is declared and may still be turned away when it is fought, so one refusal at no band settles it; one whose army had a road to go is turned away on a later day, and its count is spent (M.D7).
                 let_through = (_acted | _refused_acts) - _turned | {p.under_way.act.id for p in w.persons.values() if p.under_way is not None}      # what began today was let through
                 for sc in todays.values():
                     if not any(a.id in let_through for a in sc.acts):

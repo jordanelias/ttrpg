@@ -45,7 +45,7 @@ from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
 from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, HEAD_SEATS, SEASONS_OF_YEAR
-from ..data.days import LATER, LETTERS, MET, NO, REPLY, ROAD, WORK, WROTE, YES, season_days, span, stretch_days, take_days
+from ..data.days import LATER, LETTERS, MET, NO, REPLY, WORK, WROTE, YES, season_days, span, stretch_days, take_days
 from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
@@ -94,6 +94,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     letters = world_q.letters_sent(w)
     promised = world_q.booked_days(w)       # v17 M.D3: the days each has given to a meeting not yet held, this season's and the next's
     deciders: dict = {}                     # `{person: (the copy `decision/` was handed, his View)}`: what an answer below is asked of
+    departs: set = set()                    # the scenes in which somebody sets out on a road
     spread: dict = {}                       # `{scene id: the days it takes}`
     w._in_parallel_map = True       # S51: WorkerThreadPool over persons. The one that pays.
     # v10 REM-31 (`04` PART D row 41a): `choose` -- and through it a PLAYABLE host's own callback, which may
@@ -271,7 +272,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         produced = []
         day, held = b.day, b.held               # counted along `open_days`, whose first is `free`
         for n_kept, sc in enumerate(scenes):
-            leaves = any(a.form == ROAD for a in sc.acts)
+            leaves = any(reached[id(a)].leaves for a in sc.acts)
             work = any(a.form == WORK for a in sc.acts)
             at, then, holds = take_days(day, held, sc.days, WORK if work else "", all(reached[id(a)].beside for a in sc.acts))
             if sc.days and (at > b.last or (not (work or leaves) and at + sc.days - 1 > b.end)):
@@ -294,6 +295,8 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
             # B09.16: THIS STEP STORES NOTHING (it holds no token, `04` §A.2); the map below is what it hands
             # RESOLVE, which keeps each Scene beside the acts it appends (`World.acts.scene_of`).
             released_scenes[sc.id] = sc
+            if leaves:
+                departs.add(sc.id)
             for n, a in enumerate(sc.acts):
                 TRACE.scene_act(p.id, a.verb, int(b), n + 1, len(sc.acts))
                 a.scene = sc.id
@@ -312,13 +315,13 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                     "S3-L1", needs="a named person, and the person deciding is that person",
                     law="L1 -- NO INSTITUTION ACTS, NO FACTION ACTS, NO THRESHOLD ACTS. An institution acts BY A NAMED PERSON AT A VENUE. Without this check the id is a free string and the law is a convention")
     w._in_parallel_map = False
-    _settle_approaches(self, released_scenes, spread, deciders, promised, last,
+    _settle_approaches(self, released_scenes, spread, departs, deciders, promised, last,
                        getattr(choose, "answer", None) or (lambda p, v, act: decision.answer_request(p, v, act, w.fixtures)))
     TRACE.step("DELIBERATE", "leave")
     return released_scenes
 
 
-def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promised: dict, last: int, answer: Callable) -> None:
+def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders: dict, promised: dict, last: int, answer: Callable) -> None:
     """v17 M.D3: EVERYONE HAS CHOSEN; NOW EACH PERSON SOMEBODY MEANS TO MEET SAYS WHETHER THEY WILL GIVE THE DAY, on the same frozen world, before anything is folded.
 
     The approaches are taken in the fold's own order (`_canonical_order`: the day first), which does not depend on the order people are stored in; two callers may want one day, so it
@@ -328,7 +331,7 @@ def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promise
     w = self.w
     leaves: dict = {}                       # person -> the first day of this stretch they set out on: they cannot be met here after it, and can go to nobody here
     for sc in scenes.values():
-        if any(a.form == ROAD for a in sc.acts):
+        if sc.id in departs:
             leaves[sc.actor] = min(sc.day, leaves.get(sc.actor, sc.day))
     approach: dict = {}                     # lead act id -> (its Scene, whom it asks)
     for sc in scenes.values():
