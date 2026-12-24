@@ -395,3 +395,86 @@ def test_one_kind_may_be_carried_by_both_rosters_under_different_verbs():
     assert out["read_to_addressee"]["dispensation"] == frozenset({"warrant"})
     with pytest.raises(Unspecified):
         check_record_verb_rosters({"read_to_addressee": {"dispensation": ["issue"]}, "proclaimed": {"dispensation": ["issue"]}})
+
+
+# --- ED-FA-0059 changes 13 and 14: WHO ANSWERS, HOW HE FEELS ABOUT THE SEAT THAT SENT IT, AND WHAT SILENCE COSTS --------------------------------------------------------------
+
+def test_an_answer_is_the_addressees_and_is_given_once():
+    """Change 14 (a): the typed cells ask that the writ be addressed to the actor and unanswered by him, so the author who
+    heard it, and a bystander, are refused, and a second answer is refused."""
+    w, d = _issue_scene()
+    rid = w.records["rec:fa_is"].id
+    for n, (actor, verb) in enumerate(((DUKE, DEFY), ("p_low", COMPLY))):
+        with answers_at():
+            out = _resolve(w, d, Act(id=f"fa_x{n}", actor=actor, verb=verb, payload={"subject": rid}))
+        assert [e.kind for e in out] == ["compliance.impossible"], (actor, [e.kind for e in out])
+    with answers_at():
+        first = _resolve(w, d, Act(id="fa_a1", actor=OTHER, verb=DEFY, payload={"subject": rid}))
+    assert "compliance.withheld" in [e.kind for e in first]
+    d.witness(mint_token(w, WriteClass.INTERIOR), first)
+    with answers_at():
+        again = _resolve(w, d, Act(id="fa_a2", actor=OTHER, verb=COMPLY, payload={"subject": rid}))
+    assert [e.kind for e in again] == ["compliance.impossible"], [e.kind for e in again]
+
+
+def test_regard_for_the_lord_ranks_the_two_answers_in_opposite_order():
+    """Change 14 (b), (c): the same order from a seat whose holder the addressee likes, and from one he hates, ranks
+    `comply` and `evade / defy` in opposite order by the stance term: the question carries the issuing seat, which is
+    regarded through the holder his own ledger names."""
+    from ..decision.choose import stance_term
+    seen = []
+    for valence in (1, -1):
+        w, d = _issue_scene()
+        rid = w.records["rec:fa_is"].id
+        p = w.persons[OTHER]
+        p.ledger.append(Claim("c_fa59_named", OTHER, SEAT, "office.conferred", True, 0, "firsthand", 100, "own"))
+        p.ledger.append(Claim("c_fa59_named_h", OTHER, DUKE, "office.conferred", True, 0, "firsthand", 100, "own"))
+        p.stance = [(DUKE, valence, 1)]
+        cands = [c for q in world_q.questions_for(w, p) for c in _formed(w, OTHER, q) if c.subject == rid and c.verb in (COMPLY, DEFY)]
+        by_verb = {c.verb: stance_term(p, c, w.fixtures) for c in cands}
+        assert set(by_verb) == {COMPLY, DEFY}, by_verb
+        seen.append(by_verb[COMPLY] - by_verb[DEFY])
+    assert seen[0] > 0 > seen[1], seen
+
+
+def _mature_all(w, d, rec):
+    """Ripen every declared stage of `rec` through MATTER, witnessing each batch."""
+    due = max(st[0] for st in rec.stages)
+    while w.tick <= due:
+        w.tick += 1
+        out = d.matter(mint_token(w, WriteClass.MATTER), [])
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+
+
+def _withheld_claims(w, rid):
+    return [c for c in w.persons[DUKE].ledger if c.subject == rid and c.predicate == "compliance.withheld"]
+
+
+def test_an_order_heard_and_ignored_counts_once_as_withheld():
+    """Change 13: when an order's last stage falls due unanswered, and its text had reached the addressee, the man who gave
+    it holds one claim that it was withheld, which `suspicions` counts."""
+    from ..queries import person_q
+    w, d = _world()
+    rec = _issue(w, d)
+    assert _content(w, OTHER, rec), "fixture: the text reached him"
+    assert not _withheld_claims(w, rec.id), "not before it falls due"
+    _mature_all(w, d, rec)
+    assert len(_withheld_claims(w, rec.id)) == 1, _withheld_claims(w, rec.id)
+    assert person_q.suspicions(w.persons[DUKE]).get(OTHER) == 1
+    assert not [c for pid in BYSTANDERS for c in w.persons[pid].ledger if c.subject == rec.id and c.predicate == "compliance.withheld"], "it stays private"
+
+
+def test_an_order_never_delivered_leaves_nothing_and_an_answered_one_counts_no_silence():
+    """Change 13's controls."""
+    w, d = _world()
+    rec = _issue(w, d, witness=False)
+    assert not _content(w, OTHER, rec), "fixture: he never had the text"
+    _mature_all(w, d, rec)
+    assert not _withheld_claims(w, rec.id)
+    w, d = _world()
+    rec = _issue(w, d)
+    with answers_at():
+        out = _resolve(w, d, Act(id="fa_ans", actor=OTHER, verb=COMPLY, payload={"subject": rec.id}))
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    _mature_all(w, d, rec)
+    assert not _withheld_claims(w, rec.id)
