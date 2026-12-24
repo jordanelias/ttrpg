@@ -49,8 +49,8 @@ schema:
   # `relations:` (B10.62) is a list of `{to: <registry case id>, ground: <a `engine/season/rosters.yaml: relation_grounds` member>, valence: -1 or +1,
   # weight: <whole number 0-5>}`, read by `engine/season/data/cast.py::relations_of`, which RAISES on an unknown id, ground or valence and on a weight outside the
   # stance row's own bound. A relation is authored on the side that HOLDS it: a symmetric one is two rows, one on each person, and they need not agree. At build
-  # `boot/realm.py::seed_relations` gives the holder a stance row `(<to's person id>, valence, weight)` and his own `bond:<ground>` claim about `to`. Six rows on five holders
-  # author one (BA1.08, the draft's table (d), uncorrected); silence is no key.
+  # `boot/realm.py::seed_relations` gives the holder a stance row `(<to's person id>, valence, weight)` and his own `bond:<ground>` claim about `to`. Six rows are BA1.08's (the draft's table (d), uncorrected); PEO-1
+  # adds the ties the people's own writing states; silence is no key.
   # `kin:` (B37p.01) is a list of `{to: <registry case id>, as: <a `engine/season/rosters.yaml: kin_roles` member>}`, read by `engine/season/data/cast.py::kin_of`, which
   # RAISES on an unknown id, a role outside the roster, the row's own id and a repeated `to`. Authored on the side that holds it (a spouse is two rows). At build `boot/realm.py`
   # opens a `kin` Tenure (holder -> `to`, the role as its payload). Authored ONLY where the row's own text states the tie; silence is no key.
@@ -383,7 +383,8 @@ characters:
         - {conviction: family, weight: 0.03}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.03}
-    goals: ["Maintain procedural correctness", "Block radical action through procedure"]
+    goals: ["Keep procedure correct", "Block radical change through procedure"]  # PEO-1: npc_roster_v30 §8, §14; [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["A bad outcome of process ought to be reformed through process and never bypassed", "The founding settlement ought to be kept as it was made"]  # PEO-1: npc_roster_v30 §8, §14; [ASSUMPTION; Jordan to correct: wording]
     affiliations:  # ED-IN-0293: Ministry clerk (Crown > Ministries), procedural conservative: Einhir revival is the radical action he blocks (einhir_restoration 0, opposed, IN-63); a bureaucratic order leans Altonian (2)
       solmund_orthodoxy: 2
       einhir_restoration: 0
@@ -421,7 +422,8 @@ characters:
         - {conviction: family, weight: 0.03}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.04}
-    goals: ["Efficient Crown administration", "Maintain personal indispensability"]
+    goals: ["Run the Crown's administration well enough to be indispensable", "Be acknowledged as an equal by those born to rank"]  # PEO-1: npc_roster_v30 §9; npc_character_analyses §9; [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["Competence ought to decide standing", "The founding deed-logic has calcified into birthright"]  # PEO-1: npc_roster_v30 §9; npc_character_analyses §9; [ASSUMPTION; Jordan to correct: wording]
     affiliations:  # ED-IN-0293: Crown minister (Lord Steward): nominal orthodoxy; no text on Einhir or Altonia, both low
       solmund_orthodoxy: 2
       einhir_restoration: 1
@@ -600,7 +602,7 @@ characters:
     birthplace: null  # [GAP]
     heritage: northern_einhir  # canon/03_canonical_timeline.md:138 -- "King Almud Almqvist ... Northern Einhir"
     territory: T1 (Valorsplatz)
-    ts: 28
+    ts: 0  # PEO-1: canon/03_canonical_timeline.md:138 and its Conflicts Resolved table ("Almud TS 28 -> TS 0")
     coherence: null  # [GAP]
     stats: {charisma: 5, will: 4}
     capabilities: {argue: 3}
@@ -621,7 +623,9 @@ characters:
         - {conviction: family, weight: 0.08}
         - {conviction: love, weight: 0.04}
         - {conviction: stewardship, weight: 0.08}
-    goals: null  # [GAP]
+    goals: ["Keep the order of the realm from flinching", "Keep Torben out of Altonian hands and have him ratified as heir"]  # PEO-1: canon/03_canonical_timeline.md:138; npc_behavior_v30 §2.1; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["The caste that holds the southern Einhir is wrong", "Acting on the Restoration's truth would destroy everything the Crown maintains", "Torben ought to be kept from Altonian influence"]  # PEO-1: canon/03_canonical_timeline.md:138; npc_behavior_v30 §2.1; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
+    resonant_style: Consequence  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
     affiliations:  # ED-IN-0293: King (Crown); head diverges: privately sympathizes with Restoration, thinks the Thread may be real, does not act (extract :460): einhir_restoration 2, thread_truth 1 under orthodoxy 3
       solmund_orthodoxy: 3
       thread_truth: 1
@@ -633,7 +637,7 @@ characters:
       - {to: NPC-030, as: child}
       - {to: NPC-031, as: child}
     source: faction_canon_v30 §Crown
-    notes: "TS 28 per character_canon — no threshold crossing. Honor enters via valorian_court cultural template."
+    notes: "Honor enters via valorian_court cultural template."
 
   - id: NPC-021
     first_name: Arne
@@ -710,7 +714,10 @@ characters:
         - {conviction: family, weight: 0.20}
         - {conviction: love, weight: 0.20}
         - {conviction: stewardship, weight: 0.06}
-    goals: null  # [GAP]
+    goals: ["Return home with Alexios kept safe"]  # PEO-1: CN 10 (a) citing R-70, R-72; [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    beliefs: ["The preference for a male heir is unjust", "My own advance could only come through Torben's death"]  # PEO-1: CN 10 (a) citing R-70, R-72; [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    relations:  # PEO-1: CN 10 (a) citing R-70, R-72; [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+      - {to: NPC-011, ground: kin, valence: 1, weight: 4}
     affiliations:  # ED-IN-0293: Valorian princess (Crown > Royal Family) married into Altonia: family/love lead; leans Altonian by marriage (civics 2) but Valorian-born, so not toward the conquest Altonia wants; orthodoxy 2 by birth
       solmund_orthodoxy: 2
       einhir_restoration: 1
@@ -755,6 +762,8 @@ characters:
         - {conviction: love, weight: 0.05}
         - {conviction: stewardship, weight: 0.05}
     goals: null  # [GAP]
+    beliefs: ["I am treated as a political asset rather than a person"]  # PEO-1: npc_behavior_v30 §2.8; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    resonant_style: Solidarity  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
     affiliations:  # ED-IN-0293: heir apparent (Crown > Royal Family), convictions left by canon to emerge in play: near-flat vector, nominal orthodoxy
       solmund_orthodoxy: 2
       einhir_restoration: 1
@@ -796,7 +805,8 @@ characters:
         - {conviction: family, weight: 0.08}
         - {conviction: love, weight: 0.04}
         - {conviction: stewardship, weight: 0.06}
-    goals: ["Einhir revival through Crown authority", "Caste dismantlement through royal decree"]
+    goals: ["Revive Einhir culture under the Crown's patronage", "Dismantle the caste by royal decree"]  # PEO-1: canon/03_canonical_timeline.md:139; npc_character_analyses §2; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["The suppression of the Einhir is wrong", "The Crown ought to be the instrument of reform", "The archive holds proof that Thread sensitivity was once openly acknowledged"]  # PEO-1: canon/03_canonical_timeline.md:139; npc_character_analyses §2; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
     affiliations:  # ED-IN-0293: Queen (Crown > Royal Family); sympathizes with Restoration Movement (allied with Yrsa Vossen): einhir_restoration 5 + justice/liberty carry it; archivist (scholastics)
       solmund_orthodoxy: 1
       einhir_restoration: 5
@@ -839,7 +849,11 @@ characters:
         - {conviction: family, weight: 0.02}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.03}
-    goals: null  # [GAP]
+    goals: ["Keep the Crown informed"]  # PEO-1: faction_politics_v30 §1.1d; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    beliefs: ["The Inquisition has twice come too close to my office"]  # PEO-1: faction_politics_v30 §1.1d; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    resonant_style: Consequence  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
+    relations:  # PEO-1: faction_politics_v30 §1.1d; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+      - {to: NPC-004, ground: rivalry, valence: -1, weight: 2}
     affiliations:  # ED-IN-0293: Spymaster (Crown > Inner Circle), Truth 3, lowest of the circle: all three low; Utility .30 stays dropped
       solmund_orthodoxy: 1
       einhir_restoration: 1
@@ -896,7 +910,7 @@ characters:
     ts: null  # [GAP]
     coherence: null  # [GAP]
     stats: {agility: 5, strength: 4}
-    capabilities: {arms: 5}
+    capabilities: {arms: 5, command: 3}  # PEO-1: command from the written military office [ASSUMPTION; Jordan to correct]
     convictions:
       primary:
         - {conviction: stability, weight: 0.60}
@@ -914,7 +928,12 @@ characters:
         - {conviction: family, weight: 0.03}
         - {conviction: love, weight: 0.03}
         - {conviction: stewardship, weight: 0.05}
-    goals: null  # [GAP]
+    goals: ["Keep the King's person safe"]  # PEO-1: faction_politics_v30 §1.1d; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    beliefs: ["If the Order and the King pull apart, my allegiance is to the King"]  # PEO-1: faction_politics_v30 §1.1d; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    resonant_style: Authority  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
+    relations:  # PEO-1: faction_politics_v30 §1.1d; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+      - {to: NPC-020, ground: oath, valence: 1, weight: 4}
+      - {to: NPC-070, ground: service, valence: 1, weight: 2}
     affiliations:  # ED-IN-0293: Royal Guard Captain (Crown > Inner Circle; liaison to Crown > Löwenritter, whose goal is military security and stability), sworn to Almud personally (honour .12)
       solmund_orthodoxy: 2
       einhir_restoration: 1
@@ -933,7 +952,7 @@ characters:
     ts: null  # [GAP]
     coherence: null  # [GAP]
     stats: {acuity: 4, charisma: 4}
-    capabilities: {arms: 3}
+    capabilities: {arms: 3, command: 3}  # PEO-1: command from the written military office [ASSUMPTION; Jordan to correct]
     convictions:
       primary:
         - {conviction: stability, weight: 0.60}
@@ -951,7 +970,11 @@ characters:
         - {conviction: family, weight: 0.03}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.05}
-    goals: null  # [GAP]
+    goals: ["Keep the Löwenritter answerable to the Crown's chain of command"]  # PEO-1: faction_politics_v30 §1.1d; npc_behavior_v30 §2.15; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    beliefs: ["An Order that answers only to its own Grandmaster cannot be trusted"]  # PEO-1: faction_politics_v30 §1.1d; npc_behavior_v30 §2.15; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    resonant_style: Authority  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
+    relations:  # PEO-1: faction_politics_v30 §1.1d; npc_behavior_v30 §2.15; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+      - {to: NPC-070, ground: rivalry, valence: -1, weight: 2}
     affiliations:  # ED-IN-0293: Royal Marshal (Crown > Inner Circle), no further text: nominal orthodoxy; Einhir, Altonia low
       solmund_orthodoxy: 2
       einhir_restoration: 1
@@ -988,7 +1011,11 @@ characters:
         - {conviction: family, weight: 0.03}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.04}
-    goals: null  # [GAP]
+    goals: ["Keep the Crown's accounts sound"]  # PEO-1: faction_politics_v30 §1.1d; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    beliefs: ["Constitutional procedure ought to be respected"]  # PEO-1: faction_politics_v30 §1.1d; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    resonant_style: Evidence  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
+    relations:  # PEO-1: faction_politics_v30 §1.1d; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+      - {to: NPC-007, ground: kin, valence: 1, weight: 1}
     affiliations:  # ED-IN-0293: Lord Treasurer (Crown > Inner Circle), no further text: nominal orthodoxy; Einhir, Altonia low
       solmund_orthodoxy: 2
       einhir_restoration: 1
@@ -1574,6 +1601,7 @@ characters:
         - {conviction: family, weight: 0.02}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.05}
+    goals: ["Keep the roads through Ehrenfeld open and governed"]  # PEO-1: registry role (proposed); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
     affiliations:  # ED-IN-0293: Crown governor of Ehrenfeld at the Pope-and-Emperor junction (Matilda archetype, the Pope's side): orthodoxy 3
       solmund_orthodoxy: 3
       einhir_restoration: 1
