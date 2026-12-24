@@ -16,6 +16,7 @@ from engine.season.state.carriers import Claim
 
 from .test_cr28_propositions_heard import HEARD, _question, _utter_witnessed
 from .test_in53_vacancy_need import _formed, _know
+from .test_larder_reach import S, _reeve_world, _requisitions, _tell
 from .test_works_founding import ABSENT, PRESENT, _world
 
 
@@ -73,3 +74,43 @@ def test_covenant_forms_only_on_a_proposition():
     covenants = [c for c in _formed(w, PRESENT, _question(w, PRESENT)) if c.verb == "covenant"]
     assert covenants and {c.subject for c in covenants} == {HEARD}, covenants
     assert VERB_TABLE["covenant"].referent_class == "Proposition"
+
+
+# --- v17 OFFER/1: NOT SOMEONE ALREADY FOUND ABSENT ----------------------------------------------
+
+def _found_absent(w, pid, who, when=2, cid="c_absent"):
+    """The claim a refused `with` leaves its actor (`rosters.yaml: absence_claim`): `who` was not where `pid` sought him."""
+    w.persons[pid].ledger.append(Claim(cid, pid, who, "absent", "S", when, "firsthand", 100, "own", 0))
+
+
+def _heard_of(w, pid, who):
+    """A claim about `who` that names him and makes him no known person (nobody told it, nobody saw him): a `claim_landed` question then carries him as its referent."""
+    w.persons[pid].ledger.append(Claim("c_heard_of", pid, who, "person.wounded", True, w.tick, "firsthand", 100, "own"))
+
+
+def _moved(w, pid):
+    w.persons[pid].ledger.append(Claim("c_moved", pid, pid, "travel.moved", "Hh", w.tick, "firsthand", 100, "own", 1))
+
+
+def test_offer1_a_person_only_heard_of_and_found_absent_is_not_approached():
+    """W3, change 1: a person only heard of is tried once; after a `with` refusal left an `absent` claim, no act asking him to be there forms, until the actor travels."""
+    w, _ = _world(telling_hearers="seen_since_move")
+    _heard_of(w, PRESENT, ABSENT)
+    assert _on_subject(w, PRESENT, ABSENT), "never sighted and never found absent: he may still be tried once (`04` C.3)"
+    _found_absent(w, PRESENT, ABSENT, when=w.tick)
+    assert _on_subject(w, PRESENT, ABSENT) == []
+    _moved(w, PRESENT)                                   # the absence names no place: once he has travelled it says nothing
+    assert _on_subject(w, PRESENT, ABSENT)
+
+
+def test_offer1_a_requisition_asks_what_the_taking_store_is_short_of():
+    """W3: the levy's `amount` is the seat rung's known shortfall of the matter taken (`transfer`'s reader); with no such news it is the fixture's one unit."""
+    w = _reeve_world()
+    _tell(w, S.GRANARY, 60)
+    seat = w.offices[S.REEVE_SEAT].rung
+    assert [a.payload["amount"] for a in _requisitions(w)] == [w.fixtures.get("default_transfer_amount")]
+    ledger = w.persons[S.REEVE].ledger
+    ledger.append(Claim("c_short", S.REEVE, seat, "shortfall:salt", 7, w.tick, "firsthand", 100, "own"))
+    assert [a.payload["amount"] for a in _requisitions(w)] == [w.fixtures.get("default_transfer_amount")], "a salt shortfall is no measure of grain"
+    ledger.append(Claim("c_short_g", S.REEVE, seat, "shortfall:grain", 9, w.tick, "firsthand", 100, "own"))
+    assert [a.payload["amount"] for a in _requisitions(w)] == [9]
