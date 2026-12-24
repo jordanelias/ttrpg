@@ -963,7 +963,6 @@ characters:
     beliefs: ["If the Order and the King pull apart, my allegiance is to the King"]  # PEO-1: faction_politics_v30 §1.1d; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
     resonant_style: Authority  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
     relations:  # PEO-1: faction_politics_v30 §1.1d; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
-      - {to: NPC-020, ground: oath, valence: 1, weight: 4}
       - {to: NPC-070, ground: service, valence: 1, weight: 2}
     affiliations:  # ED-IN-0293: Royal Guard Captain (Crown > Inner Circle; liaison to Crown > Löwenritter, whose goal is military security and stability), sworn to Almud personally (honour .12)
       solmund_orthodoxy: 2

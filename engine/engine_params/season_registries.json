@@ -17970,12 +17970,6 @@
           "resonant_style": "Authority",
           "relations": [
             {
-              "to": "NPC-020",
-              "ground": "oath",
-              "valence": 1,
-              "weight": 4
-            },
-            {
               "to": "NPC-070",
               "ground": "service",
               "valence": 1,
