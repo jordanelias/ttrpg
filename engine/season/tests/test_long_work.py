@@ -107,6 +107,14 @@ def test_work_begun_late_is_carried_over_the_season_end():
     assert _made(w) == [(1, 9)] and saved.content_hash() == w.content_hash()
 
 
+def test_a_visitor_who_dies_on_the_way_to_his_day_takes_none_of_the_workers():
+    """The guest was to see the smith at his work on day 2 and dies on day 1: the season goes on, and the work is not a day longer."""
+    w = _world()
+    plan = {(0, 0, SMITH): [_act("craft", SMITH, **COIN)], (0, 0, GUEST): [_act("survey", GUEST, subject="y"), _act("tie", GUEST, subject=SMITH, to=SMITH)]}
+    _play(w, plan, on_day=lambda w, d: w.persons.pop(GUEST, None) if d.day == 1 else None)
+    assert GUEST not in w.persons and _made(w) == [(0, 20)]
+
+
 def test_a_watch_ended_in_the_stretch_is_still_read_at_its_end_and_not_after():
     """Ten days from day 1. When the first stretch is witnessed, a word said on day 5 was within it and one said on day 12 was not; by the second stretch nothing of it is left."""
     w = _world()
