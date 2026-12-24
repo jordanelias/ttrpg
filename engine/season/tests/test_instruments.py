@@ -35,6 +35,7 @@ PROP = "prop_s"
 def test_a_commit_older_than_the_paper_gives_a_covenant_no_force():
     """BONDS/3 (change 6): a party other than the maker is bound to a covenant only by a `commit` no older than the paper. CONTROL: the same man's commit made at the tick the
     paper was drafted, and a later one, give it force."""
+    from ._commit_helpers import covenants_at
     from .test_in12_covenant import DUKE as MAKER, OTHER, _covenant, _utter, _world
     for given, later, expect in ((-1, False, False), (0, False, True), (1, True, True)):
         w, d = _world()
@@ -42,7 +43,8 @@ def test_a_commit_older_than_the_paper_gives_a_covenant_no_force():
         w.tick = 3
         if not later:
             w.add_tenure(Tenure("t_c_other", OTHER, pid, "commit", since=w.tick + given))
-        out = d.resolve(mint_token(w, WriteClass.ACTS), [_covenant(pid)], contest_max_depth=w.fixtures.get("contest_max_depth"))
+        with covenants_at("Success"):      # the drafting is a drawn task; its band is not this test's question
+            out = d.resolve(mint_token(w, WriteClass.ACTS), [_covenant(pid)], contest_max_depth=w.fixtures.get("contest_max_depth"))
         w.log.extend(out)
         assert [e.kind for e in out] == ["covenant.offered"], [e.kind for e in out]
         if later:
