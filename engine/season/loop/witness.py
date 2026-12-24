@@ -1036,7 +1036,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         if masked:
             subjects = non_anchor_subjects(subjects, anchor_of(w, e))
         for n, subj in enumerate(subjects):
-            if ungraded and e.kind not in WRIT_ANSWERED_KINDS and _holds_live(w, p, subj, e.kind, True):      # ED-FA-0059: his own answer is kept though he saw another's
+            if ungraded and not (doer == pid and e.kind in WRIT_ANSWERED_KINDS) and _holds_live(w, p, subj, e.kind, True):      # ED-FA-0059: his own answer is kept though he saw another's
                 continue
             cid = (e.id if via_knot and n == 0
                    else H(w.world_seed, w.tick, pid, f"claim:{e.id}:{n}"))
