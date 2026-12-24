@@ -44,7 +44,7 @@ from ..gaps import Forbidden, InstrumentDefect, NoProducer, ShapeGap, Unowned, U
 from ..trace_log import TRACE
 from .attribution import actor_of, anchor_of, cover_at_logging
 from .carriers import (
-    Act, Claim, Event, Letter, Office, Person, Proposition, Question, Receipt, Record, Rung, Said, Site, StateChange, Tenure, Term, Underway,
+    Act, Asked, Claim, Event, Letter, Office, Person, Proposition, Question, Receipt, Record, Rung, Said, Scene, Site, StateChange, Tenure, Term, Underway,
 )
 from .ids import H
 from .acts import ActStore
@@ -406,6 +406,9 @@ def _entity_moved(item: Any, was: dict) -> bool:
 #                                            logging: a live read of the world, so decode must not re-read it) and
 #                                            `subsistence_shortfall` (the last MATTER's `{pid: {kind: units short}}`,
 #                                            read by the next barrier's `subsist_input` as `short_before`).
+#   `scenes`                                 the Scene of each act somebody is still in the middle of (`Person.under_way`, v17
+#                                            M.D1 and M.D8): it ends next season, and who did it then knows what they did it for
+#                                            (`epistemic.py::_occasion_claim`). No other Scene is read after its season.
 # NO GENERATOR STATE: a draw is a function of its key (A-30), so a loaded world continues with the draws the
 # unbroken run would have made. NOT HELD, rebuilt or per-tick: the log's last-emission indexes (re-derived from
 # the log), the gate's receipt serials (re-registered from the receipts the log holds), `draw`, `_departed`, `_kept_days`,
@@ -417,8 +420,8 @@ def _entity_moved(item: Any, was: dict) -> bool:
 _SNAPSHOT_TAG = "snapshot"
 # Class name -> class, for the `o` objects a snapshot may hold; a class defined above this module (`epistemic.Seen`)
 # enters it with `register_snapshot_type`, where it is defined.
-_SNAPSHOT_TYPES: dict = {c.__name__: c for c in (Act, Claim, Event, Letter, Office, Person, Proposition, Receipt, Record, Rung,
-                                                  Said, Site, StateChange, Tenure, Term, Underway, Observation, Question)}
+_SNAPSHOT_TYPES: dict = {c.__name__: c for c in (Act, Asked, Claim, Event, Letter, Office, Person, Proposition, Receipt, Record, Rung,
+                                                  Said, Scene, Site, StateChange, Tenure, Term, Underway, Observation, Question)}
 
 
 class _SnapshotError(ValueError):
@@ -452,7 +455,8 @@ def encode(w: "World", scenario: "str | None" = None) -> bytes:
     frames = [("world_seed", w.world_seed), ("tick", w.tick), ("acts", list(w.acts)),
               ("fixtures", fixtures_digest(w.fixtures)), ("scenario", scenario), ("unowned", list(w._unowned)),
               ("log", list(w.log)), ("covers_logged", w._covers_logged),
-              ("places_logged", w._places_logged), ("subsistence_shortfall", w._subsistence_shortfall)]
+              ("places_logged", w._places_logged), ("subsistence_shortfall", w._subsistence_shortfall),
+              ("scenes", [sc for pid in sorted(w.persons) if (u := w.persons[pid].under_way) is not None and (sc := w.acts.scene(u.act.scene)) is not None])]
     frames += [(n, getattr(w, n)) for n in w._STATE_COLLECTIONS]
     frames += [(n, list(getattr(w, n))) for n in w._STATE_SEQUENCES]
     return canonical((_SNAPSHOT_TAG, tuple(frames)), ordered=True)
@@ -616,6 +620,8 @@ def _world_from(frames: dict, fixtures: Fixtures) -> "World":
     w._tenure_version += 1
     for a in frames["acts"]:
         w.acts.append(a)
+    for sc in frames["scenes"]:
+        w.acts.add_scene(sc)
     # The gate re-registers the receipts the log holds, so the log's identity check passes and the next
     # receipt's serial follows the last one. One receipt sits in several Events and encodes once per Event;
     # a serial names ONE minted object, so the copies of a serial are folded back to the first decoded.

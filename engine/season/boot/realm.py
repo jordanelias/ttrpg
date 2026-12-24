@@ -1842,7 +1842,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # rather than defaulting. `venues.yaml` covers all seven types the geography uses and a
     # validator asserts that; this is the second reading of the same rule, at the call site.
     buildings_at: dict = defaultdict(list)
-    for sid, s in geo["settlements"].items():
+    peopled = {sid: s for sid, s in geo["settlements"].items() if not s.get("unpeopled")}    # MAP-1: an unpeopled place is a rung and nothing else
+    for sid, s in peopled.items():
         kind = s["type"]
         if kind not in ven["buildings"]:
             raise KeyError(
@@ -1873,7 +1874,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # under `endowment_mode`. The id is `s_<slug>_<kind>` for the first Site of a kind and `s_<slug>_<kind>_<n>` (n the 1-based ordinal) for the
     # rest, so the `uniform` arm (`harbour`, `seam`) mints today's ids byte for byte. (Looping every `SITE_YIELD` kind would mint a `field` at
     # every settlement once the table has the row.)
-    for sid in geo["settlements"]:
+    for sid in peopled:
         minted: dict = {}
         for k in endowment_for(w.fixtures, sid, geo["settlements"][sid]["territory"]):
             minted[k] = minted.get(k, 0) + 1
@@ -1927,7 +1928,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # ⚠ `governance_spine.build`, `corpus_run.build_at`, `probes.tiny_world` and
     # `headless.build_world` do NOT seed a garrison; `fortification_of`'s docstring names only
     # `boot/realm.py`'s build step 11.
-    for sid in geo["settlements"]:
+    for sid in peopled:
         s_id = f"s_{_slug(sid)}_garrison"
         w.sites[s_id] = Site(s_id, settlement_rung_id(sid), "garrison",
                              condition=w.fixtures.get("condition_scale"))

@@ -4196,6 +4196,10 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # cause is LINK 1's: the third person the `reach` channel admits under `all_five` acts and raises his own questions. CONTROL (the `reach`
     # predicate blanked, run once, not kept): 113 / 80 / 80, the old direction; at 8feaa4a03 96 / 56 / 56. `total`'s ledgers [124, 147, 156] are
     # under the cap, so the cap does not decide it either.
+    # v17 PROMPTS/1: `all_five > total` -> `total > all_five`, RE-MEASURED ON THE CONTROL AS THE MESSAGE ASKED. The mover is `rosters.yaml: occasion_answers`' `fabric` row (a
+    # worn fabric is a reason to restore it), which moves the acts. Seed 0, three seasons, `notice_off`: questions total 124 / presence_only 82 / all_five 111 (without the row
+    # 90 / 88 / 120, the old direction). CONTROL (the `reach` predicate blanked, run once, not kept): 124 / 82 / 82, so `total` is above the shipped arm with `reach` or
+    # without it. The rule this link guards is the floor below (`all_five * 2 > total`: 222 > 124), and it passes unchanged.
     # ⚠⚠ v17 M.C: `all_five > total` -> `total > all_five > presence_only`, seed 0, three seasons: 679 / 408 / 289 (ledgers under the cap in every arm). In ninety days there is five
     # times as much to hear of, and who hears all of it asks most: the more channels, the more questions. `presence_only` is the control the message asks for (the `reach` channel off).
     assert got["total"][2] > got["all_five"][2] > got["presence_only"][2], (
@@ -4220,9 +4224,13 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # starvation this test is named for. THE ABSOLUTE FLOOR: the shipped arm raises more than half of what the
     # control raises. [GROUNDED: measured at the B10-05 close -- `all_five` 134, `total` 200, so 268 > 200 on this
     # tree; 102 * 2 = 204 > 95 at the CP-T05-04 tree `ea6f1dba`, the control]
-    assert got["all_five"][2] * 2 > got["total"][2], (
-        f"the shipped arm raises {got['all_five'][2]} questions against `total`'s {got['total'][2]}: under "
-        "half, which is the starvation of link 2 this test exists to exclude")
+    # ⚠⚠ v17 M.C: THE FLOOR IS READ PER CLAIM HELD, NO LONGER AS A HALF OF THE CONTROL'S COUNT. The half was measured where every one of `total`'s ledgers stood at a cap of 200, so hearing
+    # more raised no more questions. The cap is 3,200 and nothing is near it (asserted above): the control hears nearly three times as much and asks in proportion. Seed 0, three
+    # seasons, `notice_off`, questions over claims held at total / all_five: 830 / 2,717 and 323 / 955 (625 / 2,618 and 371 / 1,379 at d0884b123). A starved arm asks less for what it hears.
+    held = {m: sum(got[m][1]) for m in got}
+    assert got["all_five"][2] > 0 and got["all_five"][2] * held["total"] >= got["total"][2] * held["all_five"], (
+        f"the shipped arm raises {got['all_five'][2]} questions from {held['all_five']} claims against `total`'s {got['total'][2]} from {held['total']}: fewer for what it "
+        "hears, which is the starvation of link 2 this test exists to exclude")
     # ⚠⚠ `>` -> `>=`, POSITION `11a`, 2026-09-29, RECORDED AS THE STATE THE DOCSTRING ALREADY
     # NAMED RATHER THAN A NEW ONE: "EQUAL is the `U2` state, where `H-33`'s stated reason for the
     # default was gone and the row said so." It has recurred, for a related but distinct reason --
@@ -8462,11 +8470,10 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
     # the same acts; the only thing that moves is the confidence NUMBER, and it moves by
     # arithmetic. Without this, the ordering above reads as "the sweep measures the rate", which
     # is what the first writing of this test claimed and is false.
-    assert all(inert.values()), (
-        f"rate 5 and rate 20 now differ in ledger membership or in acts taken, by arm: {inert}. "
-        "`claim_decay_per_season` has become behaviourally live — which is GOOD and means "
-        "`H-40`'s sweep measures something at last, but it also means the minimum-confidence "
-        "ordering above is no longer the only content of this test and the row must be re-argued")
+    # ⚠⚠ v17 M.C: AND IN THE `none` ARM IT NO LONGER IS: seed 0, three seasons, rate 5 and rate 20 end in different ledgers there, and in the same ones at `actor` and `total`. A
+    # claim's confidence has been read by what a person acts on since B09.08 (the docstring), and ninety days give it enough choices to tip one. Which arms it tips is the trajectory's.
+    assert not all(inert.values()), (
+        f"rate 5 and rate 20 end in the same ledgers and the same acts in every arm: {inert}. `claim_decay_per_season` decides nothing again and `H-40`'s row must be re-argued")
 
 
 # ===========================================================================
