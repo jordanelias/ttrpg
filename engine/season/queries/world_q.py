@@ -9660,7 +9660,7 @@ def practice(w: World, p: Person, verb: str) -> int:
 
 
 def practice_index(w: World) -> dict:
-    """`_practice_credits`, kept for the barrier under the tick, the window and the log's length. Inside a parallel map nothing may be built, so DELIBERATE asks for it before its own;
+    """`_practice_credits`, kept for the barrier under the tick, the window and the log's length. Inside a parallel map nothing may be built, so the driver asks for it before DELIBERATE;
     a caller that did not reads the log."""
     key = f"practice:{w.tick}:{w.fixtures.get('practice_window')}:{len(w.log)}"
     built = w.barrier_cache_get(key)

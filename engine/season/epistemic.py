@@ -380,11 +380,8 @@ def trail_of(w: World, subject: Optional[str], pid: str) -> list:
     if a PERSON did it (`actor_of`; a MATTER write is no one's hand), the person is not `pid` (a man
     knows his own act), and `pid` does not already hold it (`holds_trail`).
 
-    ⚠ REACHABLE ONLY THROUGH A PLANT, AND THAT IS THE DATA, NOT A GAP HIDDEN HERE: the one covert kind
-    today is `record.forged`, a forged Record is minted into the forger's own hand, and an inquiry about
-    it (`research`) is formed by someone else only once a `give` hands it on. The seed-0 realm reaches
-    no trail by `research` (pinned by `engine/season/tests/test_fi03_trail.py::
-    test_the_realm_seed_twice_in_one_process_gives_one_hash_and_reaches_no_find`). The anchor side
+    The seed-0 realm reaches a trail within one season (`engine/season/tests/test_fi03_trail.py::
+    test_the_realm_seed_twice_in_one_process_gives_one_hash_and_reaches_a_find`). The anchor side
     (`written=False`, deeds BY `subject`) is reachable only by a graded inquiry whose subject is a
     PERSON, and no graded inquiry takes one today (`surveil`'s Person case is named absent in
     `verb_table.yaml`; a `surveil` aimed at a person's same-id `person` Rung is refused by its
