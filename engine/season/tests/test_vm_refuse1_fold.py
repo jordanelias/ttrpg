@@ -55,15 +55,12 @@ def test_computing_every_effect_without_performing_it_moves_nothing():
     assert len(computed) >= 40 and {"confer", "conspire", "covenant", "requisition", "retain", "revoke", "tend", "transfer"} <= wrote, (sorted(computed), sorted(wrote))
 
 
-@pytest.mark.parametrize("wronged,kind", [(False, "forgive.refused"), (True, "forgive.failed")])
-def test_a_drawn_task_with_nothing_to_do_is_refused_on_a_lost_draw(wronged, kind):
-    """`forgive` where nothing is held against the man is refused at Failure; CONTROL, one change: with a wrong to forgive the same lost draw fails."""
-    w = P.tiny_world()
-    if wronged:
-        w.persons["p_high"].stance = [("p_other", -1.0, 1.0)]
-    was = list(w.persons["p_high"].stance)
-    assert _fold(w, Act(id="f", actor="p_high", verb="forgive", payload={"subject": "p_other"}), "Failure") == [kind]
-    assert w.persons["p_high"].stance == was
+@pytest.mark.parametrize("verb,kind", [("form_unit", "form_unit.refused"), ("assign_troops", "assign.balked")])
+def test_a_drawn_task_with_nothing_to_do_is_refused_on_a_lost_draw(verb, kind):
+    """A commander with no unit to form is refused at Failure, admission having passed; CONTROL: the same man, army and lost draw, with waiting men to assign, fails."""
+    w = build_realm(0)
+    army = next(t for t in w.tenures if t.kind == "hold" and t.live and t.object in w.records and w.records[t.object].kind == "army")
+    assert _fold(w, Act(id="f", actor=army.subject, verb=verb, payload={"subject": army.object}), "Failure") == [kind]
 
 
 def test_an_act_a_lesser_success_could_have_carried_is_lost_and_not_refused():

@@ -6062,8 +6062,8 @@ def is_spent(rec) -> bool:
 
 
 def challenge_open(w: World, rec, pid: str) -> bool:
-    """WAR/1: IS CHALLENGE `rec` STILL `pid`'s TO ANSWER -- the one reading, asked by the prompt (`challenges_heard`, `writs_addressed`), by the fold
-    (`_eff_kill`) and by a second `challenge` (`_eff_challenge`). Closed once fought (`is_spent`), once his own ledger holds an answer of his (a duel that
+    """WAR/1: IS CHALLENGE `rec` STILL `pid`'s TO ANSWER -- the one reading, asked by the prompt (`challenges_heard`, `writs_addressed`), by `accept`'s cell
+    (`answerable`) and effect (`_eff_kill`) and by a second `challenge` (`_eff_challenge`). Closed once fought (`is_spent`), once his own ledger holds an answer of his (a duel that
     ended untouched spends nothing), or once the answer window has passed since it was served on him (`served_at` + `challenge_answer_ticks`). The season
     the window ends in stays open until the ripening is read: once his ledger holds his own `challenge.declined` of that season, later laps find it closed."""
     if is_spent(rec):
@@ -6084,7 +6084,7 @@ def challenges_heard(w: World, p: Person, named: Optional[frozenset] = None) -> 
     """THE CHALLENGES ADDRESSED TO `p` THAT HE HAS HEARD OF (`addressed_records`, `CHALLENGE_KIND`), the occasion
     `accept` forms on (14_VERBS_PHYSICAL_A A4): a challenge is minted into the challenger's hand and reaches the
     challenged only by a `give`. Stamped by `questions_for` as `Record` (`World.class_of`); `accept`'s cell asks
-    nothing of holding (`names:to`, `names:actor`, `with`, `individual`). `()` for nearly everyone.
+    nothing of holding (`names:to`, `names:actor`, `answerable`, `with`, `individual`). `()` for nearly everyone.
     B28.07 (S1-D edit 6a), widened by WAR/1: a challenge no longer open to him (`challenge_open`: fought, answered or lapsed) is not heard."""
     return tuple(rid for rid in addressed_records(w, p, CHALLENGE_KIND, named) if challenge_open(w, w.records[rid], p.id))
 

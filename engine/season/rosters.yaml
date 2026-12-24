@@ -3892,7 +3892,7 @@ rosters:
       referent) is NOT built here: it reads `p.tenures`, not `p.stance`, and plan row 13 builds
       `forgive`'s decline beside it, not the hook itself. [ASSUMPTION; medium; Jordan to correct;
       revert: build `release`'s hook in the same position.]
-      B10.61 READING, KEPT: `forgive` has no typed cell (`requires_typed` is none) and no stem asks a stance row, so
+      B10.61 READING, KEPT: `forgive`'s cell (REFUSE/2) asks `forgivable`, which only the world's reader answers, so
       `OwnStateReader` cannot decline it. Without the roster `forgive` forms on 5341, 5241 and 5488 more (person, question)
       pairs at seeds 0-2, 243 of them at lap 0.
       B28.05 (S1-D §2) READING: the decline reads `held_against(p, r)` OR `holds_dispute(p, r)` -- a stance row against him, or a

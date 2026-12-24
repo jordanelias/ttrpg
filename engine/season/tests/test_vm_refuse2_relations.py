@@ -1,5 +1,5 @@
-"""REFUSE/2 (v17, `12_verbs.md` W1 step 2): WHAT A FIGHT OR A STORE DECIDES IS ASKED BEFORE THE DICE. Each case reads the refusal's own clause off
-`Event.observed`, beside a control that differs in one fact and is admitted."""
+"""REFUSE/2 (v17, `12_verbs.md` W1 step 2): WHAT A FIGHT OR A STORE DECIDES IS ASKED BEFORE THE DICE. Each case names the read that decided it,
+beside a control that differs in one fact and is admitted."""
 from __future__ import annotations
 
 import pytest
@@ -45,7 +45,7 @@ def test_a_prisoner_commands_no_army(realm, verb):
         assert _cell(w, act) == (False, "at_liberty")
         w.step = Step.RESOLVE
         out = SeasonDriver(w)._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
-        assert [e.kind for e in out] == [f"{verb}.refused"]
+        assert [e.kind for e in out] == [f"{verb}.refused"] and out[0].observed[-1].predicate == f"at_liberty:{commander}", out[0].observed
     finally:
         held.until = w.tick
 
@@ -54,18 +54,26 @@ def test_forgive_asks_whether_there_is_anything_to_forgive():
     w = P.tiny_world()
     act = Act(id="f", actor="p_high", verb="forgive", payload={"subject": "p_other"})
     assert _cell(w, act) == (False, "forgivable")
+    w.step = Step.RESOLVE
+    out = SeasonDriver(w)._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Failure", {}))
+    assert [e.kind for e in out] == ["forgive.refused"] and out[0].observed[-1].predicate == "forgivable:p_high", out[0].observed
     w.persons["p_high"].stance = [("p_other", -1.0, 1.0)]
     assert _cell(w, act)[0] is True
 
 
 @pytest.mark.usefixtures("challenge_at_success")
-def test_an_answered_challenge_is_refused_at_the_cell_and_never_fought(monkeypatch):
+def test_an_answered_challenge_is_refused_before_the_fight(monkeypatch):
     monkeypatch.setattr(world_q, "holds_dispute", lambda p, referent, *read: True)      # the challenger's dispute is `test_cr87_violence_contexts.py`'s subject
-    w, _d = _challenged()
+    w, d = _challenged()
     act = _accept(0)
     assert _cell(w, act)[0] is True, "CONTROL: an open challenge is admitted"
     w.records["rec:ch0"].stages = [*w.records["rec:ch0"].stages, (w.tick, "spent", "act:x", "Wounded")]
     assert _cell(w, act) == (False, "answerable")
+    depth, body = w.fixtures.get("contest_max_depth"), w.persons["p_low"].body
+    w.step = Step.RESOLVE
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [act], depth)
+    out += d.encounter(mint_token(w, WriteClass.ACTS), out, depth)
+    assert [e.kind for e in out] == ["accept.refused"] and w.persons["p_low"].body == body, [e.kind for e in out]
 
 
 def test_a_wrong_done_by_someone_since_dead_can_still_be_forgiven(monkeypatch):

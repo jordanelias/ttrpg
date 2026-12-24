@@ -1,6 +1,6 @@
 """CP-T03-09 -- `capture`: TAKE A BEATEN MAN INTO A SEAT'S CUSTODY (`-08` AM-C-03; a named fold of `fight`).
 
-`verb_table.yaml`'s `capture` row (eligibility `remit:dispatch`, `contests: "the body"`, `fight`'s typed cell) is fought
+`verb_table.yaml`'s `capture` row (eligibility `remit:dispatch`, `contests: "the body"`, `fight`'s typed cell and `holdable`) is fought
 under `rosters.yaml: duel_terms` (`capture: yield`), which `seam/wrappers/combat.py::combat_input` writes into
 `PersonalCombatInput.terms` (default the STRING `'death'`); `loop/effects_combat.py::_eff_capture` is `fight`'s wounds
 plus ONE `detain` edge, captive -> a warrant's court, else the nearest seat at or above the act's `via` seat whose holder

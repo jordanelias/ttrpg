@@ -899,11 +899,11 @@ READS_OTHERWISE_STEM = "reads_otherwise"
 # (`queries/world_q.py::sitting_asked`), `determine`'s sixth conjunct. `fresh` -- *is the matter free to be put before a room again*: no `dismissed` stage names it and no `matter.lapsed` Event cites
 # its docket item, within `docket_lapse` seasons (`world_q.reopening_barred`, the one owner), `open_case`'s and `carry`'s last conjunct; the act that carries `new_items` is read with `fresh` waived
 # (`WorldReader`'s `waived`, `loop/resolve.py::_admits`: a typed conjunct cannot ask about the act's own payload, `04` §F.24a). Both WORLD-ONLY (below), `case_file`'s reason.
-# ⚠ v17 REFUSE/2 (`12_verbs.md` W1 step 2): FOUR `relation` (form 5) stems, each asked before the dice where the fold's own refusal comes too late or teaches nothing.
+# ⚠ v17 REFUSE/2 (`12_verbs.md` W1 step 2): FOUR `relation` (form 5) stems, each asked before the dice or the fight.
 # `at_liberty`, of ONE PERSON (the second side is not read) -- *is `of` not in custody* (`state/carriers.py::in_custody`, the one owner): the four army orders anyone may give as himself (H-293), asked
 # of the actor. `answerable`, of a `challenge` and the actor -- *is it still his to answer* (`world_q.challenge_open`, WAR/1's one reading). `forgivable`, of any referent and the actor -- *does he hold a
 # row or a wrong against it* (`world_q.holds_against`, the effect's own question), `forgive`'s first cell. `holdable`, of a person and the actor -- *would some seat hold him, taken
-# through the exercised seat* (`world_q.custody_seat`): `capture`'s, asked before a fight that cannot be undone. All WORLD-ONLY (below), `individual`'s and `dispute`'s reason: another man's custody, a
+# through the exercised seat* (`world_q.custody_seat`): `capture`'s, asked before a fight that cannot be undone. All WORLD-ONLY (below), `individual`'s and `dispute`'s reason: who is in custody, a
 # paper's state and the actor's own grievances are no belief a witness should hold from a refusal he saw. No form, no operand.
 # roster-exempt: MECHANISM. The grammar's own predicate stems (what a REQUIREMENT MAY ASK), not the game's vocabulary; `rosters.yaml` says what the world contains.
 REQUIRES_STEMS = frozenset({
