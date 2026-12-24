@@ -73,3 +73,5 @@ State at 2026-12-24 08:35 UTC (from sessions' own reports unless marked merged):
 - Waiting: 793 (L4), then 777 and 778 (L5), 782 (L6): each lane run incomplete; re-test on main after B1 lands. 794 (NEWS/4): stacks on 787. 798 (HARDSHIP): after SPANS/1. 799 (PAR-1): card holds it open until VD 8.
 - Asked to start again: PROMPTS, REFUSE, NOTICE, CHOOSE, INST, FIX-1.
 - Findings for Jordan, not decided (PR 797): a field fought by levies opens no strand for their faction; at seed 0 two of four world-gen army mints are spoiled. (PR 793): a razed town's people may leave but know of no settlement, so are never offered `migrate`.
+
+Merged: SPANS/1, PR 800 at b44778b95. PINS owes season_loop +5. Stale court-reads-era text left for owners of sigma.py, fixtures.py, arrangements.yaml, hole_register.yaml H-1148/H-1154.
