@@ -5722,6 +5722,9 @@ rosters:
     # [ASSUMPTION; medium; Jordan to correct: a wronged person weighs petitioning the holder at 2.0 steps, below the common 4.5 -- basis: ED-WR-0025 (b); revert: delete the `steps` key (the row then
     # reads `occasion_steps`), or delete the row.]
     aggrieved:   {answered_by: [petition], steps: 2.0}
+    # ED-SE-0076 (Jordan, 2026-12-24): the common people move only when hungry, homeless or in danger. `uprooted` is `world_q.uprooted`'s term: for a cohort so placed, the settlements it has
+    # heard of; `cohorts_only` (this row's key): a cohort FORMS `migrate` only on those, a named person forms it as before. The occasion is worth `Fixtures.occasion_steps`.
+    uprooted:    {answered_by: [migrate], cohorts_only: true}
     # L1 PROVISIONAL-CONTENT (forces, war and duels; H-1641, H-1642) [ASSUMPTION; medium; Jordan to correct; revert: delete the row]. Precedent: the
     # R08.in/1 rows above (`challenge`, `works`, H-1481), the same shape and the same one-step worth: a circumstance the world already stamps on a man's
     # question that no row answered, so the chooser saw it at the bare `occasion_steps` and never reached it. Like `challenge` and `works` these are

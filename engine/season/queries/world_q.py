@@ -7897,6 +7897,22 @@ def short_here(w: World, p: Person) -> Optional[str]:
     return here if short else None
 
 
+def uprooted(w: World, p: Person) -> bool:
+    """IS `p` HUNGRY, HOMELESS OR IN DANGER (ED-SE-0076, RULED: the common people move only then) -- three facts that already stand, read off `p`'s own ledger and edges:
+      * HUNGRY: `short_here`, the complaint's and the riot's own test (a recent shortfall claim about where he stands);
+      * HOMELESS: no live `contain` (where he is) or no live `reside` (`lives_in`, where he lives) -- a razing closes both;
+      * IN DANGER: his recent ledger (`short_here`'s window) holds a `march.declared` claim about the ground he stands or lives on, that rung or one above it -- an army has
+        marched there. `fronts_known`'s fact, read without its muster seat.
+    The `uprooted` term of `questions_for` is its one caller. [ASSUMPTION; medium; Jordan to correct: "in danger" is a march heard of on his ground, whoever's army it is; a
+    wound, a plague or a ravaged site is not counted. Revert: drop the term, `OCCASION_TERMS`' `uprooted` and the `occasion_answers` row.]"""
+    here, home = containing_rung_of(p), lives_in(p)
+    if here is None or home is None or short_here(w, p) is not None:
+        return True
+    marched = VERB_TABLE["march"].emits_at(DECLARED)[0]
+    named = {c.subject for c in recent_claims(p.ledger, w.fixtures.get("estimate_window_seasons")) if c.predicate == marched}
+    return bool(named) and not named.isdisjoint(set(ancestry(w, here)) | set(ancestry(w, home)))
+
+
 def riot_place(w: World, p: Person) -> Optional[str]:
     """THE ONE PLACE `p` MAY RISE AT (v16 B38.84; B38.51 D1, parity M2: one subject per (person, place), never a Site), or `None`: where he is short
     (`short_here`), provided some seat's purview reaches it (`seats_over(w, here)`): the place IS where he stands, not the rung of the seat over it. (The first
@@ -8131,7 +8147,7 @@ OCCASION_TERMS = (
     "own_referent", "works", "crossed", "joinable", "war_target", "inherited", "standing", "stage", "wounded", "conclusion", "flow_stake",
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
-    "fabric", "resented", "needy", "upkeep", "market", "settlement", "haven",
+    "fabric", "resented", "needy", "upkeep", "market", "settlement", "haven", "uprooted",
     "complaint", "governor", "petition_held", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
     "paper", "damning", "warranted", "consulted", "site", "here",   # v12 B26.09-B26.15: the classed terms the material and physical verbs added (each name its producer's noun)
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
@@ -8947,7 +8963,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # PLACES HE HAS HEARD OF BESIDE HIS OWN (`markets_known`), as `Market`, which `exchange` alone declares; AND THE PLACES HE HAS BEEN TOLD OF THAT ARE SETTLEMENTS (`settlements_named`), as `Settlement`, which `migrate`
     # alone declares. The `Rung` stamp above is kept, exactly as it was, so `move`, `march` and `convene` form as they did. Each is empty for a man who has heard of no such place, and then the output is byte-identical.
     held_terms.append(("market", tuple((r, MARKET_CLASS) for r in markets_known(w, p))))
-    held_terms.append(("settlement", tuple((r, SETTLEMENT_CLASS) for r in settlements_named(w, p, told))))
+    settleable = settlements_named(w, p, told)
+    held_terms.append(("settlement", tuple((r, SETTLEMENT_CLASS) for r in settleable)))
+    # ED-SE-0076: AND THE SAME PLACES AGAIN AS AN OCCASION, for a body of common people (`Person.is_cohort`) who are `uprooted`: `rosters.yaml: occasion_answers` has
+    # `migrate` answer it, and a cohort forms `migrate` only on a place so named (`cohorts_only`). The same pairs, so no class is added.
+    held_terms.append(("uprooted", tuple((r, SETTLEMENT_CLASS) for r in settleable) if p.is_cohort and uprooted(w, p) else ()))
     # S-R04.c6.01 part 2 (H-1347; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `move`'s `referent_class` to `Rung`]): AND EVERY PLACE STAMPED `Rung` ABOVE THAT A PERSON MAY BE PLACED AT BY
     # HIS OWN GOING (`havens_among`: the splice's rungs less the `arrival_only_kinds`), as `Haven`, which `move` alone declares -- so `move` is no longer formed on a territory it always declined. The `Rung`
     # stamp is kept, so `march` (`Field`), `convene`, `seize` and the rest form as they did. Empty where no rung is stamped.
