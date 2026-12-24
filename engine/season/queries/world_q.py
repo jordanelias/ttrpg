@@ -31,6 +31,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_
 from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `mortal_terms`' pool rule, one owner
 from engine.dice_engine.fmath import ltr_sum
 
+from ..data.tensions import CARD_SPELL
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
@@ -63,6 +64,7 @@ from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifi
 from ..data.verbs import KIND_VERB
 from .person_q import instrument_ground, instrument_parties, kept
 from ..data.arrangements import determining_arrangement
+from .person_q import cited_said, held_cites      # v17 OFFER/5: what he could cite
 from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
 from .person_q import DUTY_OATHS, DUTY_PROBATION, SOVEREIGN_FACTION, TIE_KIND, containing_rung_of   # the sovereign's faction; B12c.18: the oath's kind
 # IN-09: the Record kinds a held document is an occasion for, derived off the verb table's rows;
@@ -121,7 +123,7 @@ from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOUR
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
-from ..state.carriers import Claim, Person, Proposition, Question, Said, Site, Tenure, in_custody, subject_of
+from ..state.carriers import Act, Claim, Person, Proposition, Question, Said, Site, Tenure, in_custody, subject_of
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,
 # which may not import this module. These names are the same function objects as `state/containment`'s.
@@ -134,7 +136,7 @@ from ..state.containment import ancestry, home_map, home_of, home_of_one  # noqa
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
-from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, purview_of, provide_land_holder, purview_reaches, scope_reaches, sits_over
+from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, purview_of, provide_land_holder, purview_reaches, scope_reaches, sits_over
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
@@ -845,6 +847,27 @@ def venue_backlog(w: World, venue: str) -> int:
                and (slot_venue(w, d) == venue or venue in ancestry(w, place_of(w, d["matter"]) or "")))
 
 
+def citable_to(w: World, p: Person, matter: str) -> tuple:
+    """v17 OFFER/5 (W5, change 5): THE IDS `p` COULD FILE IN A SPEECH ON `matter` -- his claims about it (`person_q.held_cites`) and the Records he holds, each kept only where `filings`, the one reader the
+    fold itself asks, admits it beside the ones already kept; `()` where the matter names no case file. Stamped on the question (`questions_for`) so `decision/`, which holds no World, offers no empty speech."""
+    case = case_file_for(w, matter)
+    if case is None:
+        return ()
+    # The case file is citable (`filings` admits it: a judge who holds nothing else still has it to file); any other Record counts only for the matter its own content is about (`options._opening_set` reads it so).
+    about = sorted(r for r in held_record_ids(w, p)
+                   if r == case or (isinstance(w.records[r].subject_matter, dict) and w.records[r].subject_matter.get("terms") == matter))
+    p_ids = [c.id for c in held_cites(p.ledger, matter)] + about
+    wanted = set(p_ids)
+    said = {c.id: cited_said(c) for c in p.ledger if c.id in wanted}
+    kept: list = []
+    for cid in p_ids:
+        trial = {"subject": matter, CITES_KEY: [*kept, cid], CITED_KEY: {k: said[k] for k in [*kept, cid] if k in said}}
+        f = filings(w, Act(id="citable", actor=p.id, verb="speak", payload=trial))
+        if f.refused is None and f.case is not None:
+            kept.append(cid)
+    return tuple(kept)
+
+
 def sittings_before(w: World, p: Person) -> list[tuple]:
     """THE FIRED SITTINGS WITH A MATTER BEFORE `p`'s BENCH, AND THE CLAIM BY WHICH HE KNOWS EACH FIRED --
     `[(date id, claim, (matter, ...)), ...]` in docket order. v9 SC-01 fired-slot step (H-163 limit 2,
@@ -992,8 +1015,9 @@ def docket_question(w: World, p: Person) -> Optional[Question]:
     matters = tuple(m for m in dict.fromkeys(d["matter"] for d in w.docket if d.get("matter") is not None)
                     if m in found)
     about = _reader_at(w, [c for c, _ in reached]).belief_among()
-    return Question(f"q:docket:{'|'.join(matters)}", "claim_landed", (), about.id,
-                    classes=tuple((m, MATTER_CLASS) for m in matters))
+    return _stamped(Question(f"q:docket:{'|'.join(matters)}", "claim_landed", (), about.id,
+                             classes=tuple((m, MATTER_CLASS) for m in matters)), (), w,
+                    named=tuple((i, "citable") for m in matters for i in citable_to(w, p, m)))
 
 
 def opening_event_of(w: World, case: Optional[str]) -> Optional[str]:
@@ -1951,14 +1975,31 @@ def season_term(w: World, term: str, tick: Optional[int] = None):
     return SEASON_TERMS[SEASONS_OF_YEAR[season_of_year(w, tick)]][term]
 
 
+def _droughted(w: World, territory: str, tick: int) -> bool:
+    """HAS A `card.spell` FALLEN ON `territory` IN `tick`'s YEAR, AT OR BEFORE `tick`? Read back from the log, newest first and no further than that year's
+    first season; nothing is stored, and a territory no such card ever fell on is answered by the log's own index."""
+    if w.last_emission_of(CARD_SPELL, territory) is None:
+        return False
+    first = tick - tick % len(SEASONS_OF_YEAR)
+    for e in reversed(w.log):
+        if e.emitted_at < first:
+            break
+        if e.kind == CARD_SPELL and e.emitted_at <= tick and any(o.subject == territory for o in e.observed):
+            return True
+    return False
+
+
 def season_spell(w: World, territory: Optional[str] = None, tick: Optional[int] = None) -> float:
     """B12b.03 (R-27): the SPELL TERM over `territory` this year, the obstacle term `season_factor_of` adds to the season's `hardship`: one keyed draw
     on `(world_seed, year, region)` picking from `season_spell_draw` (0 when that is `()`, nothing drawn). `year = tick // len(SEASONS_OF_YEAR)` (the
     year's one owner) and `region` is the territory's parent rung (`"world"` where it has none), so every territory under one region reads one
-    spell for the whole year, the next year may read another, and no state is stored."""
+    spell for the whole year, the next year may read another, and no state is stored. A territory a drought card fell on reads the largest term instead,
+    from that season to its year's end (`_droughted`)."""
     spells = w.fixtures.get("season_spell_draw")
     if not spells:
         return 0
+    if territory and _droughted(w, territory, w.tick if tick is None else tick):
+        return max(spells)
     year = (w.tick if tick is None else tick) // len(SEASONS_OF_YEAR)
     region = (parent_of(w, territory) if territory else None) or "world"
     return draw_factory(w.world_seed, lambda: year)(region, "season_spell").pick(spells)
@@ -1999,7 +2040,7 @@ def season_factor_of(w: World, territory: Optional[str] = None, tick: Optional[i
       * the SPELL: one keyed draw on `(world_seed, year, region)` picks a term of `season_spell_draw`
         (0 when that is `()`); `year = tick // len(SEASONS_OF_YEAR)` and `region` is the territory's PARENT
         rung (`"world"` for a place in none), so every territory under one region reads one spell for a
-        whole year and nothing is stored: the spell is a function of its key;
+        whole year and nothing is stored: the spell is a function of its key, save where a drought card fell (`_droughted`, the largest term);
       * the POOL is the place's endurance (`season_endurance`) and the steward's levels (0: no row names the
         site `settlement_effect` yet), made a pool by the one rule `pool_of`; the OBSTACLE is the season's
         `hardship` (`season_terms`) plus the spell; the roll is keyed `(world_seed, tick, territory, "season_factor")`;
@@ -8281,6 +8322,7 @@ OCCASION_TERMS = (
     "unrest",      # B21s.03: the governors of a town he holds a sign of unrest about
     "aggrieved",      # v14 B51.04: the holders his own ledger says wronged him past the bar, as the matter of a petition (`aggrieved_at`)
     "restive",        # v16 B38.84: the one place a man short where he stands may rise at (`riot_place`), as `Restive`
+    "citable",                                     # v17 OFFER/5: the claims and papers a speech on the matter before him could file (`citable_to`)
     "home_away", "whereabouts",                    # B22.06: where a man stands when away from home, and where his ledger puts a person he was told of
     "occupation", "withdrawal", "held",            # B23.04, S-R04.c4.05, B23.17 (below)
     "party", "restrained", "accused",              # S-R04.c3.02, B32.24, B32.25 (below)
@@ -8294,6 +8336,19 @@ if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
     raise Unspecified(f"`rosters.occasion_answers` names {sorted(set(OCCASION_ANSWERS) - _OCCASION_TERM_SET)!r}, which no term of `OCCASION_TERMS` writes",
                       "rosters.yaml -- rosters.occasion_answers", needs=f"one of {OCCASION_TERMS!r}",
                       law="v14 B48.02 (D-5) -- an occasion row answers a name some producer writes")
+
+
+def _commission_addressees(p: Person) -> tuple:
+    """ORDERS/2: WHOM THE DOCUMENTS HE HAS READ NAME AS ADDRESSEE (`rosters.yaml: record_sourced_operands`' `to` keys, off his own content claims): a held commission
+    seats its addressee whether or not he knows the man, so a vacancy names him beside the persons he knows. His ledger only (AX-2); `may_sit` filters the rest."""
+    keys = tuple(dict.fromkeys(m["to"] for m in RECORD_SOURCED_OPERANDS.values() if "to" in m))
+    out = []
+    for c in p.ledger:
+        said = content_said(c)
+        for key in keys if said else ():
+            v = said.get(key)
+            out += [x for x in (v if isinstance(v, tuple) else (v,)) if isinstance(x, str)]
+    return tuple(dict.fromkeys(out))
 
 
 def _stamped(q: Question, added: tuple, w: World, classed: tuple = (), named: tuple = (), known: frozenset = frozenset()) -> Question:
@@ -8860,8 +8915,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     sittings = sittings_before(w, p)
     for did, c, matters in sittings:
         # B25.03 (S2A edits 1, 3): the matters ride as `Matter`, so `referents` is `()`; REVERT: plain referents again.
-        out.append(Question(f"q:sitting:{did}:{'|'.join(matters)}", "claim_landed", (), c.id,
-                            classes=tuple((m, MATTER_CLASS) for m in matters)))
+        out.append(_stamped(Question(f"q:sitting:{did}:{'|'.join(matters)}", "claim_landed", (), c.id,
+                                     classes=tuple((m, MATTER_CLASS) for m in matters)), (), w,
+                            named=tuple((i, "citable") for m in matters for i in citable_to(w, p, m))))
 
     # v10 CP-T05-04 (B10-05, AM-D-05; [ASSUMPTION; medium; Jordan to correct]): THE SITTING QUESTION'S
     # SIBLING -- ONE STANDING QUESTION PER PERSON ABOUT THE DOCKETED MATTERS WHOSE DOCKETING EVENT HIS
@@ -9182,8 +9238,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     if added or held:
         first = added[0] if added else held[0][0]
         head = out[0] if out else Question(f"q:need:{first}", "need", (), first)
+        # ORDERS/2: AND, BESIDE A VACANCY, THE PERSONS HE KNOWS OF (OR IS) WHO MAY SIT AT ALL (`state/gate.py::may_sit`: a population holds no seat), named only,
+        # under the same occasion -- the conferee `confer`'s `to` is to range over. No class pair, so nothing forms on them; `occasion_answers` matches `vacancy` on the seat slot alone.
+        sitters = tuple((i, "vacancy") for i in (*known_persons(p.ledger, p.id), p.id, *_commission_addressees(p)) if may_sit(w, i)) if any(n == "vacancy" and ids for n, ids in terms) else ()
         stamped = _stamped(head, added, w, held,
-                           tuple((i, n) for n, ids in terms for i in ids) + tuple((i, n) for n, pcs in held_terms for i, _ in pcs), known)
+                           tuple((i, n) for n, ids in terms for i in ids) + tuple((i, n) for n, pcs in held_terms for i, _ in pcs) + sitters, known)
         out[:1] = [stamped]      # v14 B51.04: the post-sort `mandatory` mark of `reached` / `occasion` is deleted -- no reader in `decision/`, `loop/`, `seam/`, `harness/` or `boot/` (the pre-sort `opens_mandatory` stays)
     # v12 B26.18 (SOCIAL-026, EPISTEMIC-020; [ASSUMPTION; medium; Jordan to correct; revert: drop these lines and the `lead` row of `occasion_answers`]), APPENDED LAST: WHAT HIS LEADS
     # ARE ABOUT (`leads_named`), as the occasion `lead`, NAMED ONLY: no classed referent is added, so formation is untouched and only the occasion's worth reads it. Rides the question

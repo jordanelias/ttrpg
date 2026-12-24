@@ -467,6 +467,8 @@ rosters:
       from_stratum: {binding_decision: realm}
       from_unrest: settlement
       duel.yielded: settlement
+      card.spread: territory     # a card on a territory is news to everyone in it
+      card.spell: territory      # and so is the year's turning poor
       duty.lapsed: realm    # S-R01.motion.04: the matured oblige term's close carried `tenure.closed`'s reach (realm, by `from_stratum`) before it changed kind; unchanged
       # v14 B51.12 (R-23 part 3; J-4, J-5): A STRIFE OPENER IS KNOWN IN THE SETTLEMENT WHERE IT HAPPENED. `from_strife` carries the kinds of `strife_kinds.opens` (`compliance.withheld`, `site.damaged`
       # and `arrest.made` among them, which `from_unrest` does not) to the settlement, so its residents hold a claim of it and `world_q.flows_known` / `flow_stakes` reach more than the one or
@@ -3280,12 +3282,14 @@ rosters:
     open: false
     note: >-
       A TENSION is a strain drawn at the world's making that sets some people's aims, as a tension in a household is there before anyone acts
-      on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; it fires nothing later
+      on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; a tension fires nothing later
       and writes no standing, seat, tenure or stance. The closed set of what a card may do, read by `data/tensions.py` (the ONE loader), which
       refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it
-      binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`). A
-      third kind is a new reader, a design change and not a table edit.
-    values: [goal, yield_scale, seed_fact, set_spell]
+      binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`).
+      A card MATTER draws in play (E01) takes the effects that fall on its own place (`data/tensions.py::PLACE_EFFECTS`): `set_spell`,
+      `store_share`, `site_band`, `body_step`, `garrison_loss`; a grievance card takes `seed_fact` and `goal`. A further kind is a new reader,
+      a design change and not a table edit.
+    values: [goal, yield_scale, seed_fact, set_spell, store_share, site_band, body_step, garrison_loss]
 
   card_families:
     source: "X1 (proposals/2026-12-24-coordination/13_content.md section 3.1) -- the families of the one deck."
@@ -3833,8 +3837,8 @@ rosters:
       WHAT A PERSON MUST HAVE BEFORE SOME VERBS ARE OFFERED TO HIM -- `verb: need name`, off the verb rows. Read by one filter in
       `decision/options.py::opening_set`, each need a function of the person's own claims and ties (`decision/options.py::OFFER_NEEDS`,
       which this roster must name or the load refuses). `kin_wrong`: a referent he is tied to by `kin` only where he holds a row against
-      him (`person_q.held_against`); any other referent is untouched. A relative also held by another releasable tie is withheld whole, since one release closes them all. [ASSUMPTION; Jordan to correct; revert: empty `values`.]
-    values: {release: kin_wrong}
+      him (`person_q.held_against`); any other referent is untouched. A relative also held by another releasable tie is withheld whole, since one release closes them all. `stocked`: not where his newest claims about the place he stands show every store he has news of at zero (a fed patient is the fold's question). [ASSUMPTION; Jordan to correct; revert: empty `values`.]
+    values: {release: kin_wrong, tend: stocked}
 
   held_document_declines:
     source: >-

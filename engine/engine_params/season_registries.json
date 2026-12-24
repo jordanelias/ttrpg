@@ -3358,6 +3358,8 @@
             },
             "from_unrest": "settlement",
             "duel.yielded": "settlement",
+            "card.spread": "territory",
+            "card.spell": "territory",
             "duty.lapsed": "realm",
             "from_strife": "settlement",
             "matter.docketed": "realm"
@@ -5336,12 +5338,16 @@
         "tension_effects": {
           "source": "B12b.45 (CL-EVENTS commit (3), the Tensions receiver) -- what a card of `engine/season/tensions.yaml` may do at the world's making.",
           "open": false,
-          "note": "A TENSION is a strain drawn at the world's making that sets some people's aims, as a tension in a household is there before anyone acts on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; it fires nothing later and writes no standing, seat, tenure or stance. The closed set of what a card may do, read by `data/tensions.py` (the ONE loader), which refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`). A third kind is a new reader, a design change and not a table edit.",
+          "note": "A TENSION is a strain drawn at the world's making that sets some people's aims, as a tension in a household is there before anyone acts on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; a tension fires nothing later and writes no standing, seat, tenure or stance. The closed set of what a card may do, read by `data/tensions.py` (the ONE loader), which refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`). A card MATTER draws in play (E01) takes the effects that fall on its own place (`data/tensions.py::PLACE_EFFECTS`): `set_spell`, `store_share`, `site_band`, `body_step`, `garrison_loss`; a grievance card takes `seed_fact` and `goal`. A further kind is a new reader, a design change and not a table edit.",
           "values": [
             "goal",
             "yield_scale",
             "seed_fact",
-            "set_spell"
+            "set_spell",
+            "store_share",
+            "site_band",
+            "body_step",
+            "garrison_loss"
           ]
         },
         "card_families": {
@@ -5662,9 +5668,10 @@
         },
         "offer_needs": {
           "source": "workplan v17 OFFER/3 (VD 05 `release`; `12_verbs.md` \u00a71, L4 item 2).",
-          "note": "WHAT A PERSON MUST HAVE BEFORE SOME VERBS ARE OFFERED TO HIM -- `verb: need name`, off the verb rows. Read by one filter in `decision/options.py::opening_set`, each need a function of the person's own claims and ties (`decision/options.py::OFFER_NEEDS`, which this roster must name or the load refuses). `kin_wrong`: a referent he is tied to by `kin` only where he holds a row against him (`person_q.held_against`); any other referent is untouched. A relative also held by another releasable tie is withheld whole, since one release closes them all. [ASSUMPTION; Jordan to correct; revert: empty `values`.]",
+          "note": "WHAT A PERSON MUST HAVE BEFORE SOME VERBS ARE OFFERED TO HIM -- `verb: need name`, off the verb rows. Read by one filter in `decision/options.py::opening_set`, each need a function of the person's own claims and ties (`decision/options.py::OFFER_NEEDS`, which this roster must name or the load refuses). `kin_wrong`: a referent he is tied to by `kin` only where he holds a row against him (`person_q.held_against`); any other referent is untouched. A relative also held by another releasable tie is withheld whole, since one release closes them all. `stocked`: not where his newest claims about the place he stands show every store he has news of at zero (a fed patient is the fold's question). [ASSUMPTION; Jordan to correct; revert: empty `values`.]",
           "values": {
-            "release": "kin_wrong"
+            "release": "kin_wrong",
+            "tend": "stocked"
           }
         },
         "held_document_declines": {
@@ -15480,7 +15487,7 @@
           ],
           "class": "MATTER",
           "social": "false",
-          "by": "W2/H-49; B12b.38 (`regrow_seasons`): Layer 1 \u00a725 ('envelope weight -- births and deaths' at MATTER; bodies a licensed clock) and \u00a729 (no clock at CENSUS) ground MATTER's rise of a fed, housed, quiet cohort beside B12b.36's fall. \u26a0 PROVENANCE CORRECTED by the adversarial pass: this said \"a \u00a754 fold-in\" and #353 \u00a754's adjudicated items :1893-1908 do NOT include `weight`. The FIELD is real -- `Person :=` at :324 carries it -- and that is the ground the row stands on. H-11's subsistence default reads it ('scaled by weight'), so every season touches it",
+          "by": "W2/H-49; B12b.38 (`regrow_seasons`): Layer 1 \u00a725 ('envelope weight -- births and deaths' at MATTER; bodies a licensed clock) and \u00a729 (no clock at CENSUS) ground MATTER's rise of a fed, housed, quiet cohort beside B12b.36's fall. \u26a0 PROVENANCE CORRECTED by the adversarial pass: this said \"a \u00a754 fold-in\" and #353 \u00a754's adjudicated items :1893-1908 do NOT include `weight`. The FIELD is real -- `Person :=` at :324 carries it -- and that is the ground the row stands on. H-11's subsistence default reads it ('scaled by weight'), so every season touches it. v17 DRW-2: a drawn card may thin a guard cohort (`garrison_loss`)",
           "emits": "`weight.changed`"
         },
         {
@@ -15569,8 +15576,8 @@
           ],
           "class": "MATTER",
           "social": "false",
-          "by": "AX-5's fourth motion; v17 DRW-1 (E01). A card drawn from the deck falls on a place. NOTHING IS STORED on the Rung: the write is the record, and `loop/matter.py::draw_cards` reads recurrence off the `card.drawn` log. What a card may change is each effect's own row (`stores`, `condition`, `body`, `weight`)",
-          "emits": "`card.drawn`"
+          "by": "AX-5's fourth motion; v17 DRW-1 (E01). A card drawn from the deck falls on a place. NOTHING IS STORED on the Rung: the write is the record, and `loop/matter.py::draw_cards` reads recurrence off the log of these three kinds. What a card may change is each effect's own row (`stores`, `condition`, `body`, `weight`)",
+          "emits": "`card.drawn` \u00b7 `card.spread` \u00b7 `card.spell`"
         },
         {
           "kind": "Rung",
