@@ -25,7 +25,8 @@ def test_the_report_places_every_act_by_the_games_own_eras_and_strands_and_chang
     flows = world_q.flows_in(w)
     assert len(r.of("era")) == len(flows.eras)
     act_of = SPANS.CH._act_of(w)
-    strands = r.of("strife")
+    troubles = len(world_q.troubles(w))                 # the report's strife is the strands, then one span per standing or ended trouble
+    strands = r.of("strife")[:len(r.of("strife")) - troubles]
     assert len(strands) == len(flows.strands) >= 1
     assert sorted(sorted(s.acts) for s in strands) == sorted(sorted({act_of[m.event].id for m in s.moves if m.event in act_of}) for s in flows.strands)
     assert r.of("arc") and all(s.people and s.length(r.last) >= 1 for s in r.of("arc"))

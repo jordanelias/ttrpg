@@ -1302,10 +1302,12 @@ def match_beats(w, driver, beats, log=None) -> list:
 
 
 def _check_actors(w: World, case_id, beats) -> None:
-    """A beat's `actor` must be a person the built world holds, by id (`_person`'s rule): a beat naming nobody would never match, silently."""
+    """A beat's `actor` must be a person the built world holds, by id (`_person`'s rule): a beat naming nobody would never match, silently. The world is read after it was
+    played, so one who acted in it and then died was held by it too."""
+    acted = {a.actor for a in w.acts}
     for b in beats:
         for alt in _alternatives(b):
-            if "actor" in alt:
+            if "actor" in alt and alt["actor"] not in acted:
                 _person(w, case_id, alt["actor"])
 
 
