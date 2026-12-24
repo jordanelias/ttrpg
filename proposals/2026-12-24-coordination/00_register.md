@@ -61,7 +61,7 @@ All six branches fork from `806545a9`, the head of `main` at that time.
 
 ## Hand-backs received
 
-Complete: four of five.
+Complete: three of five.
 
 - `…01Ub36iQbAJeMPF38KNwT9ys` (05:20 UTC): #769 @ `ff85b3205`. Notes:
   https://claude.ai/artifact/DXEijw3rfp5UJo7Dfu1pu3. In `proposals/2026-12-23-season-time-model_part*.md`:
@@ -71,6 +71,11 @@ Complete: four of five.
   `ED-IN-0518` and its counter bump are unwritten, pending #771. Waiting on Jordan there: does a war
   that takes hold end an era of peace; the `management_orders` list, which R13 may replace.
   Not verified by it: whether days ever run out; no span read from a run; nothing built.
+
+**#769 is open again** (05:23 UTC): Jordan answered its open question, as relayed: "yes, a war lasting
+two seasons ends an era of peace because a war broke out" (R29, head `e54c34d8`). Jordan also asked that
+session for a Fable critique and correction of its whole design; it will be part 12, superseding parts 3
+to 11 as the current statement. Hold the time model until it sends the new head.
 
 **#773 is open again** (05:20 UTC): Jordan asked the earlier coordinator, "use fable to interrogate each and
 every verb time/action/wiring in terms of coding and architecture then correct and discuss all as required
