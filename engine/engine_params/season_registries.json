@@ -3107,7 +3107,56 @@
         "attend",
         "muster"
       ],
-      "order_kinds": []
+      "order_kinds": [
+        {
+          "id": "carry_word",
+          "deed": "tell",
+          "args": [
+            "person",
+            "message",
+            "recipient"
+          ],
+          "obeyed": "news.told: the recipient holds the message"
+        },
+        {
+          "id": "send_grain",
+          "deed": "transfer",
+          "args": [
+            "person",
+            "from",
+            "to",
+            "amount"
+          ],
+          "obeyed": "the amount of grain that moved by transfer.made, from the one store to the other, reaches the amount asked"
+        },
+        {
+          "id": "mend",
+          "deed": "restore",
+          "args": [
+            "person",
+            "building"
+          ],
+          "obeyed": "site.restored or a work done on the building"
+        },
+        {
+          "id": "attend",
+          "deed": "move",
+          "args": [
+            "person",
+            "date"
+          ],
+          "obeyed": "the person is present at the sitting on that date"
+        },
+        {
+          "id": "muster",
+          "deed": "march",
+          "args": [
+            "person",
+            "place"
+          ],
+          "obeyed": "the commander's army stands at the place"
+        }
+      ]
     },
     "engine/season/rosters.yaml": {
       "rosters": {
@@ -3928,7 +3977,7 @@
             "co_located": "the person shares a live `contain` Tenure with the Event's place -- the presence index S28 already builds and the fan-out never read",
             "surveil": "the person's own `surveil` of a Rung reached a finding band this season, the Event happened at that Rung or under it, and a keyed draw at `Fixtures.surveil_watch_rate[band]` admits him (v12 B26.15; `epistemic._ch_surveil`, `_watches`)",
             "document_key": "the person holds a live `hold` Tenure over something THIS EVENT CHANGED -- a subject named in `changes[]` (a Record, a store). \u26a0 THIS ROW READ *the Event's SUBJECT* until `R8.4`, and that clause is why the channel could not fire on a single act: every fold-emitted Event sets `subject = a.actor` and no `hold` takes a PERSON as object, so the equality held only on `MATTER`/`CALENDAR` kinds, which carry no verb and no actor. The parenthetical was always right and the clause it qualified was wrong. Corrected here in the same change as the predicate, because this row is where the meaning lives (see the note above) and `R5` quotes it verbatim as the channel's definition",
-            "witness_key": "the person IS the Event's anchor (`state/attribution.py::anchor_of` -- the actor where one acted, the written thing otherwise; it read the deleted `Event.subject` until G1b), or shares a live `knot` Tenure with it -- S28's knot deposit, which already reuses the Event id",
+            "witness_key": "the person IS the Event's anchor (`state/attribution.py::anchor_of` -- the actor where one acted, the written thing otherwise; it read the deleted `Event.subject` until G1b), or shares a live `knot` Tenure with it -- S28's knot deposit, which already reuses the Event id; or the Event closed the person's own location (a razing: `epistemic._location_closed`, Jordan 2026-12-24), in which case they also draw no notice",
             "post_remit": "the person is an OBLIGEE of the seat the Event's act was exercised through (`Act.via`) -- a live `oblige` Tenure to it, read through `queries/world_q.py::establishment_of`, the one owner of that set -- AND stands AT that seat: the seat's rung is where they are or above it (`state/gate.py::purview_reaches`). Plan position `17a`, r2 item 9. \u26a0 THIS ROW READ *the person holds a live office Tenure whose remit covers the verb that emitted this kind* until `17a` -- a remit-holder learning of every covered act anywhere in the realm, the place-blind broadcast r2 `02` \u00a7A.7 and `01` both delete. An Event no act caused, or an act exercised through no seat, admits nobody through this predicate. ONE other admission rides this channel's source (`inferred`) and its live/off switch, in `loop/witness.py` (v9 IN-22): an ACTORLESS Event's observation READS (MATTER's recorded shortfall) go to the holders of a live seat whose purview reaches the read rung (`queries/world_q.py::governors_of`) -- reads only, never an event-kind, `seen` or `content:` claim",
             "reach": "the Event's kind has a reach in `event_reach` and the person stands within it -- in the Event's own place for `room`, else inside the rung of that kind that contains the Event's place (CR-29: news of an event reaches persons by the event's kind, at a stated reach)"
           }
@@ -7143,7 +7192,8 @@
               "warrant.ignored",
               "petition.filed",
               "record.created",
-              "challenge.issued"
+              "challenge.issued",
+              "challenge.failed"
             ],
             "Person": [
               "body.changed"
@@ -7279,6 +7329,12 @@
             "slot": "subject",
             "needs": "none",
             "steps": null
+          },
+          "uprooted": {
+            "answered_by": [
+              "migrate"
+            ],
+            "cohorts_only": true
           },
           "needy": {
             "answered_by": [
@@ -9528,7 +9584,7 @@
               }
             ]
           },
-          "requires_typed_note": "\u00a7E3 `:426` \u2014 *the Proposition exists (immutable, \u00a714)*. Definite article: the one the act commits to, which is the act's `subject`. \u00a714 makes a Proposition immutable and `utter` is the only verb that creates one, so this is the clause that makes `utter` a precondition of the social layer rather than a formality. B21.63 (`16_PESSIMIST_FA_B` edit 3, G3; R-04 membership, R-02 an admission sought, granted, refused; [ASSUMPTION; medium; Jordan to correct; revert: drop the second conjunct, which restores the single `existence` cell) ADDED THE SECOND, `relation` of `subject`, `admitted` (`data/requires.py`; `queries/world_q.py::admitted_to`): joining is an offer the faction's side answers, not a sentence the joiner speaks. It is true of every Proposition that is no rostered faction's (a cause, a covenant: `commit` is unchanged there), of a faction nobody belongs to, of a member's re-commit, and of a joiner an admission stands for -- an `OUGHT` naming him and the faction, `commit`ted to by a member who may admit (`state/gate.py::may_admit`: the faction's `head_seat` holder, or a member whose seat's grant carries `confer`; any member where the faction has no such seat) -- unless he belongs to a rostered faction incompatible with it (`rosters.yaml: factions.compatible_with` names the exceptions; the default is incompatible, `data/rosters.py::factions_compatible`). WORLD-ONLY, so a person forms the Candidate on anyone he knows of and the fold refuses a joining no one answered (`commitment.refused`); `world_q.propositions_heard` carries a faction's Proposition into the question of a man an admission names, so he forms the joining the admission offers.",
+          "requires_typed_note": "\u00a7E3 `:426` \u2014 *the Proposition exists (immutable, \u00a714)*. Definite article: the one the act commits to, which is the act's `subject`. \u00a714 makes a Proposition immutable and `utter` is the only verb that creates one, so this is the clause that makes `utter` a precondition of the social layer rather than a formality. B21.63 (`16_PESSIMIST_FA_B` edit 3, G3; R-04 membership, R-02 an admission sought, granted, refused; [ASSUMPTION; medium; Jordan to correct; revert: drop the second conjunct, which restores the single `existence` cell) ADDED THE SECOND, `relation` of `subject`, `admitted` (`data/requires.py`; `queries/world_q.py::admitted_to`): joining is an offer the faction's side answers, not a sentence the joiner speaks. It is true of every Proposition that is no rostered faction's (a cause, a covenant: `commit` is unchanged there), of a faction nobody belongs to, of a member's re-commit, and of a joiner an admission stands for -- an `OUGHT` naming him and the faction, `commit`ted to by a member who may admit (`state/gate.py::may_admit`: the faction's `head_seat` holder, or a member whose seat's grant carries `confer`; any member where the faction has no such seat) -- unless he belongs to a rostered faction incompatible with it (`rosters.yaml: factions.compatible_with` names the exceptions; the default is incompatible, `data/rosters.py::factions_compatible`). WORLD-ONLY, so a person forms the Candidate on anyone he knows of and the fold refuses a joining no one answered (`commitment.refused`); `world_q.propositions_heard` carries a faction's Proposition into the question of a man an admission names, so he forms the joining the admission offers. BONDS/2 (v17): a second live `commit` to one thing is the effect's decline (`commitment.refused`).",
           "writes": [
             "Tenure.since"
           ],
@@ -9862,9 +9918,10 @@
           "counterparty_note": "THE OTHER SEAT'S HOLDER IS THE SECOND SIDE (#453 \u00a79.2, *'counterparty `to` (the other seat's holder)'*), and a covenant with oneself is the `Tenure(X,X)` fiat `ED-IN-0210` ruling 1 names: declined person-side (`opening_set`) and refused by the fold's `counterparty` clause for a hand-built act (`loop/resolve.py::_admits`), `issue`'s and `petition`'s precedent.",
           "writes": [
             "Record.exists",
-            "Record.stages"
+            "Record.stages",
+            "Tenure.since"
           ],
-          "writes_note": "B28.09 (S1-B \u00a73): THE INSTRUMENT'S `force` IS THE DRAFTING DRAW'S BAND (`loop/effects_information.py::_eff_covenant`, `issue`'s key, `rosters.yaml: record_kinds.dispensation`, which B21.56 added), read by `queries/world_q.py::covenant_in_force`; the row's flat `writes:` and `emits:` stand (a task row's, VRES \u00a71 item 4) and a lost draw writes nothing. BEFORE B28.09: v9 IN-12 step 7: `loop/effects_information.py::_eff_covenant` MINTS A `dispensation` through `_mint_document`, the one mint `issue` shares -- `terms` the act's `subject` (the Proposition), `to` the counterparty (`rosters.yaml: record_kinds`' `read_from`), drawn up at the exercised seat's rung (`_seat_rung`), with the maker's `hold`. NO NEW RECORD KIND (#453 K-11, K-54): a covenant is a dispensation distinguished by what its `terms` names. `Record.stages` is the TERM (#453: *'`Record.stages` as the term (matures at MAT)'*), wound by the mint (`_declared_stages`, `H-80`'s default for a computed act); the pair is check-only, as on `open_case`, whose case file is minted the same way. THE COUNTERPARTY LEARNS THE TERMS ONLY BY HOLDING THE RECORD (#453 K-54): the mint holds only the maker and no channel carries a `social` mint, so the instrument is handed on by `give`, and the addressee's acceptance is his own `commit`, formed from the held dispensation (`rosters.yaml: terms_sourced`). ITS READER IS `queries/world_q.py::covenant_in_force` (B28.09); `loop/effects_economy.py::_renewals` reads `oblige` edges only and `queries/world_q.py::mustered` faction members only, so neither tribute nor allied sides read a covenant yet (named, not edited here). No `war` kind (war is a Proposition, K-29); no `truce` (K-32); `proclaim` deferred (K-50); no `debt` kind (deferred with its `seize` reader, K-14).",
+          "writes_note": "B28.09 (S1-B \u00a73): THE INSTRUMENT'S `force` IS THE DRAFTING DRAW'S BAND (`loop/effects_information.py::_eff_covenant`, `issue`'s key, `rosters.yaml: record_kinds.dispensation`, which B21.56 added), read by `queries/world_q.py::covenant_in_force`; the row's flat `writes:` and `emits:` stand (a task row's, VRES \u00a71 item 4) and a lost draw writes nothing. BEFORE B28.09: v9 IN-12 step 7: `loop/effects_information.py::_eff_covenant` MINTS A `dispensation` through `_mint_document`, the one mint `issue` shares -- `terms` the act's `subject` (the Proposition), `to` the counterparty (`rosters.yaml: record_kinds`' `read_from`), drawn up at the exercised seat's rung (`_seat_rung`), with the maker's `hold`. NO NEW RECORD KIND (#453 K-11, K-54): a covenant is a dispensation distinguished by what its `terms` names. `Record.stages` is the TERM (#453: *'`Record.stages` as the term (matures at MAT)'*), wound by the mint (`_declared_stages`, `H-80`'s default for a computed act); the pair is check-only, as on `open_case`, whose case file is minted the same way. THE COUNTERPARTY LEARNS THE TERMS ONLY BY HOLDING THE RECORD (#453 K-54): the mint holds only the maker and no channel carries a `social` mint, so the instrument is handed on by `give`, and the addressee's acceptance is his own `commit`, formed from the held dispensation (`rosters.yaml: terms_sourced`). ITS READER IS `queries/world_q.py::covenant_in_force` (B28.09); `loop/effects_economy.py::_renewals` reads `oblige` edges only and `queries/world_q.py::mustered` faction members only, so neither tribute nor allied sides read a covenant yet (named, not edited here). No `war` kind (war is a Proposition, K-29); no `truce` (K-32); `proclaim` deferred (K-50); no `debt` kind (deferred with its `seize` reader, K-14). BONDS/2 (v17): `Tenure.since` is the maker's own `commit` to the terms, opened in the same write (none where he holds a live one, or the terms are a war or a faction's creed).",
           "emits": [
             "covenant.offered"
           ],
@@ -11476,9 +11533,11 @@
             "Partial": [
               "Record.exists"
             ],
-            "Failure": []
+            "Failure": [
+              "Record.exists"
+            ]
           },
-          "writes_note": "B28.06 (S1-D \u00a73): DEGREE-KEYED. Overwhelming, Success and Partial mint the Record, its `force` the band the issue reached (`rosters.yaml: record_kinds.challenge`, the writ's key and spelling, `_eff_issue`'s: the band label, whose ladder ordinal `DEGREE_ORDINAL` is S1-D's 3 / 2 / 1); Failure writes nothing -- the challenged laughed it off. A computed challenge now names its `stakes` (`rosters.yaml: choice_sourced`, one Candidate per `challenge_terms` member), so none is formed with `stakes: None`. The mint winds the Record's clock (`_declared_stages`), whose ripening is when the answer window is read (`world_q.challenge_declined_by`). BEFORE B28.06: v10 PC-10b (RS-25; H-240 route (1)): A CHALLENGE IS A STANDING `Record` OF KIND `challenge` (`rosters.yaml: record_kinds`), minted into the challenger's hand by `loop/effects_information.py::_eff_challenge` through `_mint_document`, the one mint: `terms` the challenged (the act's `subject`), `to` the same person as its addressee, `stakes` the term the duel is fought under (`challenge_terms`; absent on a computed challenge, which carries no payload, so its duel is fought under `duel_terms`' `accept` line, `blood`, v11 CR-87), `challenger` the actor. It is the carrier `accept` reads (`names:to`, `names:actor`). The `(Record, exists)` matrix row is the tree's. [ASSUMPTION; medium; Jordan to correct; revert: `writes: []` and `accept` reads no Record.] \u26a0 THE RECORD REACHES THE CHALLENGED ONLY BY A `give` (ED-IN-0292 (1) RULED NO: no mint into an addressee's hand; H-229: `give` is unreached in the realm), so in computed play a challenge mints and no `accept` forms on it -- `accept`'s named R-05 residue.",
+          "writes_note": "B28.06 (S1-D \u00a73): DEGREE-KEYED. Every band mints the Record, its `force` the band the issue reached (`rosters.yaml: record_kinds.challenge`, the writ's key and spelling, `_eff_issue`'s: the band label, whose ladder ordinal `DEGREE_ORDINAL` is S1-D's 3 / 2 / 1, and Failure's 0). WAR/1: a challenge spoken face to face STANDS WHATEVER THE DICE SAY -- at Failure the room laughs, and refusing it costs nothing (`world_q.challenge_declined_by`). A second challenge of the same person by the same challenger is declined while one is open (`world_q.challenge_open`). A computed challenge now names its `stakes` (`rosters.yaml: choice_sourced`, one Candidate per `challenge_terms` member), so none is formed with `stakes: None`. The mint winds the Record's clock (`_declared_stages`), whose ripening is when the answer window is read (`world_q.challenge_declined_by`). BEFORE B28.06: v10 PC-10b (RS-25; H-240 route (1)): A CHALLENGE IS A STANDING `Record` OF KIND `challenge` (`rosters.yaml: record_kinds`), minted into the challenger's hand by `loop/effects_information.py::_eff_challenge` through `_mint_document`, the one mint: `terms` the challenged (the act's `subject`), `to` the same person as its addressee, `stakes` the term the duel is fought under (`challenge_terms`; absent on a computed challenge, which carries no payload, so its duel is fought under `duel_terms`' `accept` line, `blood`, v11 CR-87), `challenger` the actor. It is the carrier `accept` reads (`names:to`, `names:actor`). The `(Record, exists)` matrix row is the tree's. [ASSUMPTION; medium; Jordan to correct; revert: `writes: []` and `accept` reads no Record.] \u26a0 THE RECORD REACHES THE CHALLENGED ONLY BY A `give` (ED-IN-0292 (1) RULED NO: no mint into an addressee's hand; H-229: `give` is unreached in the realm), so in computed play a challenge mints and no `accept` forms on it -- `accept`'s named R-05 residue.",
           "emits": {
             "Overwhelming": [
               "challenge.issued",
@@ -11496,8 +11555,8 @@
               "challenge.failed"
             ]
           },
-          "emits_note": "B28.06 (S1-D \u00a73; C3-C7, D-48's precedent): `challenge.declined` IS NO EVENT OF THE FOLD -- `_eff_challenge` earns `challenge.issued` alone (the mint's `earns`, `petition.ignored`'s shape). It is READ at WITNESS off a `term.matured` Event of the challenge's Record (`loop/witness.py`): where it was served on the challenged at least `Fixtures.challenge_answer_ticks` ago and he has not accepted it (`queries/world_q.py::challenge_declined_by`), every holder of a claim of the challenge takes `(the challenged, challenge.declined, True)`, its confidence scaled by the challenge's `force` (the band's ladder ordinal over the top band's). Declared here so the kind is a deed of this row (`data/verbs.py::DEED_KINDS`, `KIND_VERB`), judged at its `deed:` cells.",
-          "draw_note": "B28.06 (S1-D \u00a73; A-81): Failure's `challenge.failed` is the call-out LAUGHED OFF (S1-D's reason), no write, deposited to those present as any Event, and judged against the challenger at its own `deed:challenge.failed` cells. [ASSUMPTION: the kind -- S1-D names `challenge.refused`; that kind is this row's refusal (`emits_on_refusal`), and a refusal kind is no deed (`person_q.is_deed`), so its `deed:` cell would be read by nothing; the lost draw takes `forgive`'s `<verb>.failed` (B28.05). revert: `challenge.refused` here and no cell.]",
+          "emits_note": "B28.06 (S1-D \u00a73; C3-C7, D-48's precedent): `challenge.declined` IS NO EVENT OF THE FOLD -- `_eff_challenge` earns its band's first kind alone (`challenge.issued`, or `challenge.failed` at Failure; the mint's `earns`, `petition.ignored`'s shape). It is READ at WITNESS off a `term.matured` Event of the challenge's Record (`loop/witness.py`): where it was served on the challenged at least `Fixtures.challenge_answer_ticks` ago and he has not accepted it (`queries/world_q.py::challenge_declined_by`), every holder of a claim of the challenge takes `(the challenged, challenge.declined, True)`, its confidence scaled by the challenge's `force` (the band's ladder ordinal over the top band's). Declared here so the kind is a deed of this row (`data/verbs.py::DEED_KINDS`, `KIND_VERB`), judged at its `deed:` cells.",
+          "draw_note": "B28.06 (S1-D \u00a73; A-81): Failure's `challenge.failed` is the call-out LAUGHED OFF (S1-D's reason); WAR/1: it still stands and mints its Record, deposited to those present as any Event, and judged against the challenger at its own `deed:challenge.failed` cells. [ASSUMPTION: the kind -- S1-D names `challenge.refused`; that kind is this row's refusal (`emits_on_refusal`), and a refusal kind is no deed (`person_q.is_deed`), so its `deed:` cell would be read by nothing; the lost draw takes `forgive`'s `<verb>.failed` (B28.05). revert: `challenge.refused` here and no cell.]",
           "emits_on_refusal": [
             "challenge.refused"
           ],
@@ -11521,7 +11580,7 @@
           "beneficiary_note": "`fight`'s column and reason, the retired pursuit-cells draft's \u00a73.4 (*`accept`: `actor`*). As on `fight`, the writes land on the OPPONENT -- here the challenger, the `to` operand since v10 PC-10b -- and a harm is not a benefit to the person harmed.",
           "referent_class": "Record.challenge",
           "referent_named": true,
-          "referent_class_note": "v10 PC-10b (RS-25; H-240 route (1)): FORMED ON A HELD `challenge` ADDRESSED TO THE PERSON, `comply`'s shape on another kind. The cell's `existence` conjunct (`kind: challenge`) puts `challenge` in `data/verbs.py::RECORD_REFERENT_KINDS`, so `queries/world_q.py::writs_held` stamps a challenge on the live `hold` of its addressee onto the question he answers as `Record`, and `referent_named` keeps the Candidate to one his own ledger names (the content claim WITNESS deposits for a new holder). The class is shared; since B11 lane A `decision/options.py::opening_set` keeps a Record referent only where the person's own reading of it says `challenge` (`data/verbs.py::RECORD_SUBKINDS_BY_VERB`, `documents_known_as`), so the other Record-classed referents no longer form it. A CHALLENGE IS MINTED INTO THE CHALLENGER'S HAND (ED-IN-0292 (1), RULED NO on a mint into the addressee's, stands); since B11 lane A (`14_VERBS_PHYSICAL_A` A4) the challenged forms `accept` on a challenge addressed to him that he has heard of (`queries/world_q.py::challenges_heard`), whose content he read when it was put to him (`loop/witness.py`'s content deposit to a witnessing addressee), and `to` is the challenge's own `challenger` (`operand_bags`' document branch), not one Candidate per acquaintance. \u26a0 RESIDUE, NARROWED BY B28.07: a duel fought to `Felled` or `Wounded` SPENDS its challenge (`world_q.SPENT_STAGE`, `is_spent`), and neither route this row forms by -- the challenge heard of (`challenges_heard`) nor the paper held after a `give` (`writs_addressed`) -- offers a spent one again. STILL OPEN: an `Untouched` duel runs no effect and spends nothing, so a challenge whose duel ended untouched is accepted again while it stands. REVERT: drop both columns and restore the person-subject cell.",
+          "referent_class_note": "v10 PC-10b (RS-25; H-240 route (1)): FORMED ON A HELD `challenge` ADDRESSED TO THE PERSON, `comply`'s shape on another kind. The cell's `existence` conjunct (`kind: challenge`) puts `challenge` in `data/verbs.py::RECORD_REFERENT_KINDS`, so `queries/world_q.py::writs_held` stamps a challenge on the live `hold` of its addressee onto the question he answers as `Record`, and `referent_named` keeps the Candidate to one his own ledger names (the content claim WITNESS deposits for a new holder). The class is shared; since B11 lane A `decision/options.py::opening_set` keeps a Record referent only where the person's own reading of it says `challenge` (`data/verbs.py::RECORD_SUBKINDS_BY_VERB`, `documents_known_as`), so the other Record-classed referents no longer form it. A CHALLENGE IS MINTED INTO THE CHALLENGER'S HAND (ED-IN-0292 (1), RULED NO on a mint into the addressee's, stands); since B11 lane A (`14_VERBS_PHYSICAL_A` A4) the challenged forms `accept` on a challenge addressed to him that he has heard of (`queries/world_q.py::challenges_heard`), whose content he read when it was put to him (`loop/witness.py`'s content deposit to a witnessing addressee), and `to` is the challenge's own `challenger` (`operand_bags`' document branch), not one Candidate per acquaintance. \u26a0 RESIDUE, NARROWED BY B28.07: a duel fought to `Felled` or `Wounded` SPENDS its challenge (`world_q.SPENT_STAGE`, `is_spent`), and neither route this row forms by -- the challenge heard of (`challenges_heard`) nor the paper held after a `give` (`writs_addressed`) -- offers a spent one again. STILL OPEN: an `Untouched` duel runs no effect and spends nothing; since WAR/1 the challenged's own answer in his ledger closes it (`world_q.challenge_open`). REVERT: drop both columns and restore the person-subject cell.",
           "requires": "the subject is a challenge Record naming the actor as challenged and the opponent as challenger; the challenger is a living individual, present where the actor is",
           "requires_typed": {
             "all": [
@@ -12191,7 +12250,7 @@
             ]
           },
           "grade": "ruled",
-          "refusal_note": "\u00a7E2 -- 'failure emits, never raises': a verb with a `requires` needs a refusal channel (W3's rule; plan position `17a`). Refusal condition: the subject is no seat, or the seat's `binds` is off `binds_bases`, or the actor holds the seat, or he is already obliged to it. B21.83 (`proposals/2026-11-12-subsystem-audit-suite/proposals/01_CORE_predicates_name_their_clause.md` step two, edit 4; B09.19's channel; B21.80's shape): KEYED PER CLAUSE, ONE KIND FOR EACH CLAUSE `_req_oblige` DECLARES (`loop/predicates.py`'s `requires_predicate(clauses=)` is the owner of the five names; `data/verbs.py::VerbRow.precondition_evaluable` admits the row only while its keys are exactly those plus the fold's own), so a refused `oblige` says WHICH clause refused. The kinds take the row's own `duty` stem (`duty.taken`, `duty.refused`), in branch order: `seat` (the subject is no seat) `duty.no_seat`; `binds` (the seat's `binds` is off the roster) `duty.bad_binds`; `own_seat` (the actor holds the seat) `duty.own_seat`; `one_edge` (a live `oblige` from the actor to it already) `duty.already`; `banned` (the actor holds a live `ban` at the seat's rung) `duty.banned`. The fold's own two clauses keep the kind the flat row emitted: `write` and `counterparty` are `duty.refused` (the row's eligibility is `own`, which cannot decline, so it keys no `eligibility`). [ASSUMPTION: the spelling follows B21.80's `confer` (`<stem>.<word>`), on the row's existing `duty` stem rather than the verb's name -- basis: CLAUDE.md \u00a70 ladder step 4; the source names no kind. The kind names are the FA lane's to correct; each reverts alone by editing its value here, and the flat row is `emits_on_refusal: [\"duty.refused\"]`.]",
+          "refusal_note": "\u00a7E2 -- 'failure emits, never raises': a verb with a `requires` needs a refusal channel (W3's rule; plan position `17a`). Refusal condition: the subject is no seat, or the seat's `binds` is off `binds_bases`, or the actor holds the seat, or he is already obliged to it. B21.83 (`proposals/2026-11-12-subsystem-audit-suite/proposals/01_CORE_predicates_name_their_clause.md` step two, edit 4; B09.19's channel; B21.80's shape): KEYED PER CLAUSE, ONE KIND FOR EACH CLAUSE `_req_oblige` DECLARES (`loop/predicates.py`'s `requires_predicate(clauses=)` is the owner of the five names; `data/verbs.py::VerbRow.precondition_evaluable` admits the row only while its keys are exactly those plus the fold's own), so a refused `oblige` says WHICH clause refused. The kinds take the row's own `duty` stem (`duty.taken`, `duty.refused`), in branch order: `seat` (the subject is no seat) `duty.no_seat`; `binds` (the seat's `binds` is off the roster) `duty.bad_binds`; `own_seat` (the actor holds the seat) `duty.own_seat`; `one_edge` (a live `oblige` from the actor to it already) `duty.already`; `banned` (the actor holds a live `ban` at the seat's rung) `duty.banned`. The fold's own two clauses keep the kind the flat row emitted: `write` and `counterparty` are `duty.refused` (the row's eligibility is `own`, which cannot decline, so it keys no `eligibility`). [ASSUMPTION: the spelling follows B21.80's `confer` (`<stem>.<word>`), on the row's existing `duty` stem rather than the verb's name -- basis: CLAUDE.md \u00a70 ladder step 4; the source names no kind. The kind names are the FA lane's to correct; each reverts alone by editing its value here, and the flat row is `emits_on_refusal: [\"duty.refused\"]`.] BONDS/2 (v17): a seat nobody holds is refused under `seat` (`duty.no_seat`).",
           "formation_decline_note": "A typed `existence` of `subject` kind `Office` is not authored: of the referents `questions_for` stamps none was a seat and no ledger held a claim about an office (plan position `14`, U7-own; `populated.build_realm(0)`), so the cell would form on every referent and refuse on every one, growing the always-refused set. `T4`'s bags supply known PERSONS, not seats, and a known-seat source is a second binding mechanism; formation is the `Office` class's (`referent_class` above). The fold's `counterparty` clause covers the hand-built act.",
           "source": "ARCHITECTURE_V2.md \u00a7E3, transcribed; body, precondition and refusal from r2 item 9 / `03` \u00a7A.9 at plan position `17a`"
         },
@@ -12729,10 +12788,16 @@
                 "of": "to",
                 "relation": "individual",
                 "conjunct": "individual"
+              },
+              {
+                "form": "relation",
+                "of": "to",
+                "relation": "with",
+                "conjunct": "with"
               }
             ]
           },
-          "requires_typed_note": "B21b.16: TWO CONJUNCTS, each on an existing form. `party` -- `petition`'s: the counterparty exists and is a person (only a person swears, AX-1). `individual` -- `challenge`'s and `conceal`'s stem, asked of `to`: ONE PERSON AND NOT A COHORT (`Person.is_cohort`). \u26a0 A GUARD IS A RETAINER ALREADY AND THE OFFER MUST NOT REACH ONE: the default realm's three guard cohorts (`boot/realm.py::seat_guards`, weights 4, 2, 2) are populations sworn to their principal's seat as a post, so a rival seat retaining one would put the same men in two armies (`gate.may_muster`'s `oblige` clause) and double-count the weight the principal's seat stands on (`world_q.guard_weight`). The stem is WORLD-ONLY (a weight can fall), so the person-side reader answers UNKNOWN for a man other than himself and the row still forms on a guard's id; the fold refuses it BEFORE the draw. THE REST IS THE EFFECT'S (`loop/effects_governance.py::_eff_retain`): the seat's `binds` is a rostered basis, the man does not hold the seat, he has no live `oblige` to it already (one edge per pair) and holds no ban within its reach, `_req_oblige`'s clauses read of the retained man; the cell cannot say `not`. A refusal at any is `retain.refused`, nothing opened.",
+          "requires_typed_note": "B21b.16: TWO CONJUNCTS, each on an existing form. `party` -- `petition`'s: the counterparty exists and is a person (only a person swears, AX-1). `individual` -- `challenge`'s and `conceal`'s stem, asked of `to`: ONE PERSON AND NOT A COHORT (`Person.is_cohort`). \u26a0 A GUARD IS A RETAINER ALREADY AND THE OFFER MUST NOT REACH ONE: the default realm's three guard cohorts (`boot/realm.py::seat_guards`, weights 4, 2, 2) are populations sworn to their principal's seat as a post, so a rival seat retaining one would put the same men in two armies (`gate.may_muster`'s `oblige` clause) and double-count the weight the principal's seat stands on (`world_q.guard_weight`). The stem is WORLD-ONLY (a weight can fall), so the person-side reader answers UNKNOWN for a man other than himself and the row still forms on a guard's id; the fold refuses it BEFORE the draw. THE REST IS THE EFFECT'S (`loop/effects_governance.py::_eff_retain`): the seat's `binds` is a rostered basis, the man does not hold the seat, he has no live `oblige` to it already (one edge per pair) and holds no ban within its reach, `_req_oblige`'s clauses read of the retained man; the cell cannot say `not`. A refusal at any is `retain.refused`, nothing opened. BONDS/3 (v17, W3): a THIRD conjunct, `relation` of `to`, `with` -- the offer is made in person, and the fold refuses it where the invited person is not there. \u26a0 Formation does not yet filter it: this cell binds no `subject`, and `decision/options.py`'s presence filter does not read a `to` that is the referent.",
           "counterparty": "to",
           "counterparty_note": "THE PERSON OFFERED SERVICE IS THE SECOND SIDE: the contest's opponent (`loop/resolve.py::_contest` reads `row.counterparty`), the man who may refuse, and the man whose `oblige` a won offer opens. An offer to oneself is declined person-side and refused by the fold's `counterparty` clause (`petition`'s precedent).",
           "writes": {
@@ -12774,6 +12839,9 @@
               "retain.refused"
             ],
             "individual": [
+              "retain.refused"
+            ],
+            "with": [
               "retain.refused"
             ],
             "write": [
@@ -12835,10 +12903,16 @@
                 "of": "to",
                 "relation": "individual",
                 "conjunct": "individual"
+              },
+              {
+                "form": "relation",
+                "of": "to",
+                "relation": "with",
+                "conjunct": "with"
               }
             ]
           },
-          "requires_typed_note": "B21b.18: THREE CONJUNCTS, each on an existing form. `target` and `party` -- `petition`'s `existence` of a person, asked of the seat-holder and of the invitee. `individual` -- `challenge`'s and `retain`'s stem, asked of `to`: ONE PERSON AND NOT A COHORT (a guard is a population sworn to a post, and is no man to plot with). THE REST IS THE EFFECT'S (`loop/effects_information.py::_eff_conspire`): the target holds a seat, the plotter, the invitee and the target are three men, and on a held plot the act is about the plot's own target and the invitee is not committed to it already; the cell cannot say `not`. A refusal at any is `plot.refused`, nothing opened.",
+          "requires_typed_note": "B21b.18: THREE CONJUNCTS, each on an existing form. `target` and `party` -- `petition`'s `existence` of a person, asked of the seat-holder and of the invitee. `individual` -- `challenge`'s and `retain`'s stem, asked of `to`: ONE PERSON AND NOT A COHORT (a guard is a population sworn to a post, and is no man to plot with). THE REST IS THE EFFECT'S (`loop/effects_information.py::_eff_conspire`): the target holds a seat, the plotter, the invitee and the target are three men, and on a held plot the act is about the plot's own target and the invitee is not committed to it already; the cell cannot say `not`. A refusal at any is `plot.refused`, nothing opened. BONDS/3 (v17, W3): a FOURTH conjunct, `relation` of `to`, `with` -- the invitation is made in person; it is formed only on a person believed present and refused in the fold where they are not.",
           "counterparty": "to",
           "counterparty_note": "THE MAN INVITED IS THE SECOND SIDE: the contest's opponent (`loop/resolve.py::_contest` reads `row.counterparty`), the man who may refuse, and the man whose `commit` a won invitation to a held plot opens. An invitation to oneself is declined person-side and refused by the fold's `counterparty` clause (`petition`'s precedent).",
           "writes": {
@@ -12856,7 +12930,7 @@
             ],
             "Failure": []
           },
-          "writes_note": "B21b.18: `loop/effects_information.py::_eff_conspire` runs ONCE on the first pair. A plotter holding no plot LAYS ONE: the plot Proposition through `_mint_utterance` (`_eff_utter`'s one mint, mood OUGHT, `subject` the target's holder, `predicate` `plot:<seat>`) and his own `commit` to it, in one write (`Proposition.exists` and `Tenure.since`, `plot.laid`; the maker's `hold` opens beside it and is not a declared pair, `utter`'s convention). A plotter holding one RECRUITS: the invitee's `commit` to it opens, admitted at the gate under `state/gate.py::RECRUITMENT` (`may_recruit`), `Tenure.since` alone (`plot.joined`); `Proposition.exists` is the second pair, check-only (class, step, partition), as `Tenure.term` is at `retain`. `Partial` writes as `Success` does (`retain`'s, `arrest`'s reading) [ASSUMPTION; medium; Jordan to correct; revert: a `Partial` that writes nothing]. `Failure` writes nothing: he declined, and leaves him a claim against the plotter (WITNESS deposits `plot.declined`, about the plotter; he may `petition`, or `arrest` from a seat).",
+          "writes_note": "B21b.18: `loop/effects_information.py::_eff_conspire` runs ONCE on the first pair. A plotter holding no plot LAYS ONE: the plot Proposition through `_mint_utterance` (`_eff_utter`'s one mint, mood OUGHT, `subject` the target's holder, `predicate` `plot:<seat>`) and his own `commit` to it, in one write (`Proposition.exists` and `Tenure.since`, `plot.laid`; the maker's `hold` opens beside it and is not a declared pair, `utter`'s convention). A plotter holding one RECRUITS: the invitee's `commit` to it opens, admitted at the gate under `state/gate.py::RECRUITMENT` (`may_recruit`), `Tenure.since` alone (`plot.joined`); `Proposition.exists` is the second pair, check-only (class, step, partition), as `Tenure.term` is at `retain`. `Partial` writes as `Success` does (`retain`'s, `arrest`'s reading) [ASSUMPTION; medium; Jordan to correct; revert: a `Partial` that writes nothing]. `Failure` writes nothing: he declined, and leaves him a claim against the plotter (WITNESS deposits `plot.declined`, about the plotter; he may `petition`, or `arrest` from a seat). BONDS/2 (v17): the first won invitation opens both commits, the plotter's and the invited person's.",
           "emits": {
             "Overwhelming": [
               "plot.laid",
@@ -12883,6 +12957,9 @@
               "plot.refused"
             ],
             "individual": [
+              "plot.refused"
+            ],
+            "with": [
               "plot.refused"
             ],
             "write": [
