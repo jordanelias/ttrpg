@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, Iterable, Optional
 
-from ..data.days import FIRST_DAY, MET, REPLY, ROAD, SITTING, WROTE, Reach, season_days
+from ..data.days import FIRST_DAY, MET, REPLY, ROAD, SITTING, SMALL, WROTE, Reach, season_days
 from ..data.verbs import aimed_at, reach_of
 from ..state.carriers import Act, Person, View, effort_of
 from ..trace_log import TRACE
@@ -118,9 +118,9 @@ def first_reply(r: Reach, matter: Any, answered: set) -> Reach:
 
 
 def days_taken(acts: Iterable[Act], reaches: Iterable[Reach]) -> int:
-    """THE DAYS ONE SCENE TAKES: a meeting or a sitting, those of the longest thing done in it; anything else, the sum of its acts'. In the second kind an act done with
+    """THE DAYS ONE SCENE TAKES: a meeting, a sitting or a day about a place (v17 M.D9), those of the longest thing done in it; anything else, the sum of its acts'. In the second kind an act done with
     effort takes its days once more per slot of it, since it has no other slot to spend; on a journey, one day more per slot, whatever its road [ASSUMPTION; Jordan to correct]."""
     acts, reaches = list(acts), list(reaches)
-    if any(r.form in (MET, SITTING) for r in reaches):
+    if any(r.form in (MET, SITTING, SMALL) for r in reaches):
         return max(r.days for r in reaches)
     return sum(r.days + effort_of(a) if r.form == ROAD else r.days * (1 + effort_of(a)) for a, r in zip(acts, reaches))

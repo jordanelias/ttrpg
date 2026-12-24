@@ -41,12 +41,13 @@ from ..state.carriers import Asked, Scene, Sensation, subject_of as _subject_of
 from ..state.ids import H
 
 from copy import deepcopy
+from dataclasses import replace
 from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
 from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, HEAD_SEATS, JOURNEY_VERBS, SEASONS_OF_YEAR
 from ..data.days import LATER, LETTERS, MET, NO, REPLY, ROAD, SITTING, WORK, WROTE, YES, season_days, span, stretch_days, take_days
-from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key
+from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key, seems
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
 from ..queries import world_q
@@ -359,7 +360,7 @@ def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promise
     requests = []
     for a in _canonical_order(w, [lead for _sc, lead, _who in approach.values()]):
         sc, _lead, who = approach[a.id]
-        said = answer(*deciders[who], deepcopy(a))          # a copy: another person's act is not a callback's to write on
+        said = answer(*deciders[who], replace(deepcopy(a), verb=seems(a.verb)))          # a copy: another person's act is not a callback's to write on, and a lie comes as news
         if said not in (YES, NO, LATER):
             raise InstrumentDefect(f"{who} was asked for a day and the answer was {said!r}, which is none of {(YES, NO, LATER)}")
         requests.append(decision.Request(sc.id, a.actor, who, spread[sc.id], said, w.persons[who].is_cohort, world_q.callers_heard(w, who)))
