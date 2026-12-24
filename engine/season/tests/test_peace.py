@@ -175,7 +175,12 @@ def test_a_peace_sent_by_letter_is_offered_and_accepted_by_the_far_combatant(mon
         if form == "peace":      # he hears what it says and holds nothing
             _hold_document(w, w.persons[far], "dispensation", w.records["rec:a_cov"].subject_matter, rec_id="rec:a_cov", held=False)
         assert not any(t.kind == "hold" and t.object == "rec:a_cov" and t.subject == far for t in w.tenures), "control failed -- he holds the paper"
-        offered = any(c.verb == "commit" and c.subject == war for q in Q.questions_for(w, w.persons[far]) for c in _formed(w, far, q))
-        assert offered is answers, (form, offered)
+        def offered():
+            return any(c.verb == "commit" and c.subject == war for q in Q.questions_for(w, w.persons[far]) for c in _formed(w, far, q))
+
+        assert offered() is answers, form
         assert _fold(w, d, _commit(far, war, "c_peace")) == (["peace.accepted"] if answers else ["commitment.refused"]), form
         assert bool(_live(w, far, war)) is not answers, form
+        if answers:
+            d.witness(mint_token(w, WriteClass.INTERIOR), w.log[-1:])
+            assert not offered(), "a peace already accepted is offered again"
