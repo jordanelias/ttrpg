@@ -211,8 +211,8 @@ def test_a_throne_released_by_its_holder_reaches_the_heir_and_he_forms_the_claim
     """The `release` route IN-61's GATE names, CR-26's `_plant` shape: the King's own `release` of the
     throne through the real fold, the real WITNESS, then a real season. The heir is handed a question
     naming the vacant throne (CR-26's chain) and FORMS `succeed` on it (`confer`'s `referent_class: Office`
-    machinery, narrowed by `own_title_declines`). NO OTHER PERSON forms it (the narrowing: everybody heard
-    of the throne by the chronicle). Whether he then executes it is the scorer's draw; it is recorded,
+    machinery, narrowed by `own_title_declines`). NO PERSON FORMS IT WITHOUT A LISTED TITLE at the moment he forms it (the narrowing: everybody heard
+    of the throne by the chronicle); a title handed over mid-season counts, the released King's `off_heir` among them. Whether he then executes it is the scorer's draw; it is recorded,
     not asserted: the execution half was asserted only `if claimed:`, and this fixture's season does
     not claim, so it was deleted (the claim's execution is asserted in the tests around this one)."""
     w, d, king, heir = _realm()
@@ -225,18 +225,21 @@ def test_a_throne_released_by_its_holder_reaches_the_heir_and_he_forms_the_claim
     w.log.extend(events)
     w.step = Step.WITNESS
     d.witness(mint_token(w, WriteClass.INTERIOR), events)
-    formed = []
+    formed, untitled = [], []
     orig = CH.opening_set
 
     def spy(p, v, q, fx):
         out = orig(p, v, q, fx)
-        formed.extend((p.id, c.subject) for c in out if c.verb == "succeed")
+        claims = [(p.id, c.subject) for c in out if c.verb == "succeed"]
+        formed.extend(claims)
+        # the title as he holds it when he forms the claim: a season can hand one over before he does (here the heir confers `off_heir` on the King who released)
+        if claims and not any(t.kind == "hold" and t.live and t.object in SUCCESSIONS[THRONE] for t in p.tenures):
+            untitled.extend(claims)
         return out
     monkeypatch.setattr(CH, "opening_set", spy)
-    titled = {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in SUCCESSIONS[THRONE]}
     _one_season(w, d)
     assert (heir, THRONE) in formed, f"the heir never formed the claim; formed: {formed}"
-    assert {pid for pid, _ in formed} <= titled, f"somebody who holds no listed title formed a claim: {formed}"   # B21.16: any listed title
+    assert not untitled, f"somebody who holds no listed title formed a claim: {untitled}"   # B21.16: any listed title
     claimed = _holder(w, THRONE) == heir
     print(f"\nIN-61 RELEASE ARM: heir {heir} formed `succeed` on {THRONE} {formed.count((heir, THRONE))} "
           f"time(s); executed in the season: {'yes' if claimed else 'no'}")

@@ -5,7 +5,7 @@
     "sha": "72d14e8bb79ebbe1fc24321f2955508c243f0b91"
   },
   "registries": {
-    "engine/engine_params/composition.json": "a3019e648918d0d9d36caa6e71eced4c",
+    "engine/engine_params/composition.json": "b34ccfc5fb0d2e28c17161353883bb33",
     "engine/engine_params/season_registries.json": "a128f6b1c00c6005037505a6f9d3d53e"
   },
   "primitives": {

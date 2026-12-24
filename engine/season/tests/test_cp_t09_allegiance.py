@@ -169,15 +169,24 @@ def _beside_the_lord(w):
     see(w, LORD, SWORN)
 
 
+def _sworn_route_alone(monkeypatch):
+    """B23.17 (#710) later offers `give` on every place he holds (`rosters.yaml: class_sourced`, `give: Held`), sworn man or none, so both arms take that line out:
+    what is left to form `give` of land is `sworn_holdings`, the rule these two tests observe."""
+    from ..decision import options
+    assert options.CLASS_SOURCED.get("give"), "fixture: B23.17's line is what is being removed"
+    monkeypatch.delitem(options.CLASS_SOURCED, "give")
+
+
 def _gives_of_land(w):
     q = _question_about(w, LORD, SWORN)
     return [c for c in _formed(w, LORD, q) if c.verb == "give" and c.subject in w.rungs]
 
 
 @pytest.mark.usefixtures("consent_waived")
-def test_a_holder_with_a_sworn_man_beside_him_forms_give_of_his_territory():
+def test_a_holder_with_a_sworn_man_beside_him_forms_give_of_his_territory(monkeypatch):
     """The king, with `SWORN` live-obliged to `off_king` and standing beside him, answers a question about him: `give {subject: a territory he holds, to: SWORN}`
     forms, and folded the rung is `rung.ceded` and `SWORN` holds it."""
+    _sworn_route_alone(monkeypatch)
     w = build_realm(0)
     d = SeasonDriver(w)
     _beside_the_lord(w)
@@ -189,8 +198,9 @@ def test_a_holder_with_a_sworn_man_beside_him_forms_give_of_his_territory():
     assert Q.hold_force(w, land).subject == SWORN
 
 
-def test_a_holder_with_no_obligee_forms_no_give_of_the_rung():
+def test_a_holder_with_no_obligee_forms_no_give_of_the_rung(monkeypatch):
     """The control, one change from the arm above: `SWORN`'s `oblige` is closed, so he is nobody's sworn man and the same question forms no `give` of land."""
+    _sworn_route_alone(monkeypatch)
     w = build_realm(0)
     _beside_the_lord(w)
     for t in w.tenures:
