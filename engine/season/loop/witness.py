@@ -280,7 +280,7 @@ def _told_value(w, pid: str, e: Event, held, told_hash: str = None, stem: str = 
                if c.firsthand and c.subject == held.subject and c.predicate == held.predicate]
         if own and w.fixtures.get("knower_hears_true"):
             return LedgerReader(own).belief_among().value
-    return lossy_copy(held.value, stem, sel, w.fixtures.get("told_drift_band"), pid)
+    return lossy_copy(held.value, stem, sel, w.fixtures.get("told_drift_band"), pid, ceiling=w.fixtures.get("condition_scale"))
 
 
 def _told_pairing(e: Event, pairing):

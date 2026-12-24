@@ -9763,6 +9763,20 @@ rows:
     cite:      "B51.14's commit body (a991c5dc): 'the link removes every thread at seed 0 and all but one at seed 1. Reported, not investigated or fixed here.'; B51.13's body (8d1a0e18): 'NOT RUN: the four-season grid'"
     source:    "workplan v16 R01.motion/2 (B51.13, B51.14, B51.07); S-R01's close"
 
+  # block EVENTS
+  - id:        H-2276
+    tier:      1
+    hole:      "HOW LITTLE PUT BY MAKES A FAILED HARVEST A DEARTH (DTH-1, v17 card K02). No document gives the number of seasons' need a settlement's stores must cover, so it is injected."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `queries/world_q.py::failed_harvest_at`, the one reader"
+    grade:     "assumption"
+    default:   "2 -- SHIPPED [ASSUMPTION; Jordan to correct]: some eaten grown kind under two seasons of the settlement's own need. 0 is the control: nothing is a dearth"
+    site:      "Fixtures dearth_store_seasons, read only by queries/world_q.py::failed_harvest_at, which no caller reads until OCC-1's `dearth` occasion row"
+    sweep:     [0, 1, 2, 4]
+    unblocks:  "OCC-1's `dearth` occasion (the holder moves or buys grain; residents petition)"
+    cite:      "`engine/season/tests/test_dth1_failed_harvest.py`"
+    source:    "DTH-1, workplan v17 (PROPOSED, branch claude/ecstatic-meitner-s2rpsu)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

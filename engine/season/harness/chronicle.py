@@ -351,6 +351,14 @@ def _person_as_of(w, p, tick: int, keep=None, questions: tuple = ()):
     return p, interior_of(p, tick, w.fixtures.claim_decay()), v
 
 
+def era_finder(flows, log):
+    """`event id -> Era` over `flows.eras`: the era whose moves hold the Event, else the last era opened at or before its place in `log` (`Era.opened_by`; `None` opens before the log)."""
+    place = {e.id: i for i, e in enumerate(log)}
+    starts = [(-1 if era.opened_by is None else place.get(era.opened_by, -1), era) for era in flows.eras]
+    moved = {m.event: era for era in flows.eras for m in era.moves}
+    return lambda event_id: moved.get(event_id) or [era for s, era in starts if s <= place[event_id]][-1]
+
+
 def tell(w, act_of: dict, chain, focus: Optional[str] = None, t: Optional[Telling] = None) -> dict:
     """B38.76 -- `{act id: {"era", "story", "left"}}` for each act of `chain`, read off the finished world and writing nothing:
 
@@ -384,14 +392,12 @@ def tell(w, act_of: dict, chain, focus: Optional[str] = None, t: Optional[Tellin
 
     if focus is None:
         flows = world_q.flows_in(w)
-        place = {e.id: i for i, e in enumerate(w.log)}
-        starts = [(-1 if era.opened_by is None else place.get(era.opened_by, -1), era) for era in flows.eras]
+        era_at = era_finder(flows, w.log)
         for aid in chain:
             if aid not in first:
                 continue
-            pos, tick = first[aid]
-            era = next((era for _s, era in starts if events[aid][0] in {m.event for m in era.moves}), None)
-            era = era or [era for s, era in starts if s <= pos][-1]
+            tick = first[aid][1]
+            era = era_at(events[aid][0])
             standing, holder = era.rule if era.rule else (ERA_UNKNOWN, None)
             strand = next((s for s in flows.strands if {m.event for m in s.moves} & set(events[aid])), None)
             put(aid, era_name(t, standing, era.conditions, SHEET.REGARD_BANDS[1], _name(w.persons, holder) if holder else "", tick // n), strand)
