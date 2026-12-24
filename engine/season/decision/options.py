@@ -73,6 +73,7 @@ _DISPOSAL_KINDS = frozenset(DISPOSAL_EVENTS.values())
 
 # B27.31: the Event kinds whose claim in a judge's own ledger brings a matter before him docketed -- a docketing, or a sitting fired (`data/verbs.py`).
 DOCKET_PREDICATES = DOCKETING_KINDS | {FIRED_KIND}
+CITABLE_OCCASION = "citable"     # `world_q.OCCASION_TERMS`: the claims and papers a speech on the matter could file
 CHARGE_CONJUNCT = "charge"       # the `requires_typed` conjunct name (`verb_table.yaml`) whose `said` is the wrong he holds, not the newest thing about the man
 
 
@@ -818,13 +819,16 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         cand_ops = rig_offer(p, v, verb, subject, cand_ops, fx)
                     if contexts:                 # B15.08: the context that admitted this subject (set above where the decline reads it)
                         cand_ops = {**cand_ops, CONTEXT_KEY: context_of[subject]}
+                    # v17 OFFER/5 (W5): A FILING SPEECH IS OFFERED ONLY WHERE IT HAS SOMETHING TO FILE -- the ids `questions_for` stamped `citable` (`world_q.citable_to`, the fold's own reader).
+                    citable = frozenset(i for i, name in q.occasions if name == CITABLE_OCCASION) if cites_of else frozenset()
                     for place, concl in enumerate(conclusions):
                         c_ops = cand_ops
                         if concl is not None:
                             c_ops = {**cand_ops, CONCLUDED_KEY: concl[0], CITES_KEY: concl[1]}
                             if len(conclusions) > 1:
                                 c_ops[CONCLUDED_RANK_KEY] = place
-                        out.append(Candidate(verb, subject, operands=c_ops))
+                        if not cites_of:
+                            out.append(Candidate(verb, subject, operands=c_ops))
                         # B24.27 (EVID_B edit 6; FI_05_B E-1): AND THE SPEECH THAT CITES, where he holds claims about the matter a speech could be admitted on -- the one variant citing
                         # ALL of them (`held_cites`), each with the `Said` it carries (`CITED_KEY`, copied out of his own ledger now, as `said` is), and the Records he holds whose content names the matter (`held_record_claims`' `subject`, B24.43: a Record's id is cited, its content claim is the reading that names the matter). The variant above, citing nothing, is the
                         # speech as it was. It rides the same score terms; what it costs is the room learning the items and their chain (E-7).
@@ -832,10 +836,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         if cites_of and subject != p.id:
                             if subject not in held_of_entity:
                                 held_of_entity[subject] = held_cites(p.ledger, subject)
-                            cited_held = held_of_entity[subject]      # NOT `held`: that name is the person's titles above (`OWN_TITLE_DECLINES`), read by every later verb of this call
+                            cited_held = tuple(c for c in held_of_entity[subject] if c.id in citable)      # NOT `held`: that name is the person's titles above (`OWN_TITLE_DECLINES`), read by every later verb of this call
                             if records is None:
                                 records = held_record_claims(p, tick, decay)
-                            kept = tuple(dict.fromkeys(c.subject for c in records if _content_answer(c, "subject") == subject))      # B24.43: the Records he holds whose content names the matter
+                            kept = tuple(dict.fromkeys(c.subject for c in records if c.subject in citable and _content_answer(c, "subject") == subject))      # B24.43: the Records he holds whose content names the matter
                             if cited_held or kept:
                                 out.append(Candidate(verb, subject, operands={**c_ops, CITES_KEY: tuple(c.id for c in cited_held) + kept, CITED_KEY: {c.id: cited_said(c) for c in cited_held}}))
     return out
