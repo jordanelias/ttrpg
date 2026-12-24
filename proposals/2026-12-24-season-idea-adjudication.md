@@ -24,6 +24,19 @@ Jordan, verbatim, answering five questions in the order asked: "Plan, yes, yes, 
 
 The fourth answer named only the first half of the recommendation. A follow-up was asked in unclear words ("changing your own seat"), Jordan said "yes, changing your own seat is free", and then said the wording was confusing, not intuitive, and therefore a premise issue. In plain words the point is: **changing a standing rule of a place or office you run, such as setting a toll or making a law, takes none of your days and does not count against the five.** Shown that plain wording, Jordan confirmed: "yes, that's what I meant by free". None of the 75 actions in the game today does that (`issue` writes an order to people under you), so nothing now rests on it. "Seat" meant an office; the phrase "changing your own seat" is not to be used as a term in the model, the code or anything a player reads, here or in the proposed text below. The second answer adds a cap on meetings and fights beside the one on paperwork; it replaces the earlier "I think" position that the count was for administration only.
 
+### Later the same day
+
+Jordan, verbatim, answering four numbered questions: "1 sure / 2 not yet. leave to coordinating session / 3 Yes, yes and yes / 4 Yes"
+
+| asked | answered |
+|---|---|
+| 1. May the draft next plan be published for you to read? Publishing approves nothing. | sure |
+| 2. After reading it, do we build from it? | not yet; left to the coordinating session |
+| 3. Pardon, surrender, inheriting a title? | yes to all three (`ED-FA-0080`) |
+| 4. Is the time session's season the one to design around: ninety days, five meetings or fights and five written pieces, travel and long jobs using up days, free orders to people under you? (recommended: yes, day lengths adjustable) | yes |
+
+[ASSUMPTION: "leave to coordinating session" means the plan is not adopted and the coordinating session decides when it is.]
+
 ## 0. Verdict
 
 **The idea is sound in its three kinds of act and unsound in one step: the reconciliation phase.**
