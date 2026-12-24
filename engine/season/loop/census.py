@@ -160,6 +160,7 @@ def _individuate(w, pid: str, at: str) -> None:
     # `attributes`: the sheet is drawn by the build's own owner (B01a.02), passed to the constructor and not
     # assigned after it; it is a function of (seed, id, key) and never of the tick of the mint.
     # NAM-1: the id is kept; only the shown name and the descent are the crowd's. No crowd there, the id is the name.
+    # `heritage` is so set here as well as at build (`04` §B writes "at world build only"): a constructor argument, as `attributes` is.
     heritage = _heritage_at(w, at)
     name = pid if heritage is None else _name_of(w.world_seed, pid, heritage)
     w.persons[pid] = Person(pid, name, heritage=heritage, born=w.tick - w.fixtures.get("age_at_build"),
