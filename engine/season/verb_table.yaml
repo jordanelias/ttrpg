@@ -73,7 +73,8 @@
 # `how`: `person` (done with someone there), `either` (in person when both stand in the same settlement, in writing otherwise [ASSUMPTION; Jordan to correct]),
 # `writing`, `force`, `journey`, `sitting`, `place`, `alone`. `days`: the days the act takes; for `either`, of the in-person use (the written use takes 0); `road`,
 # a journey takes its road; `ordered`, the days of what was ordered. `small`: a small thing; every other `person` or `either` act done in person is a meeting.
-# THE AT-A-PLACE DAYS ARE [ASSUMPTION; Jordan to correct], inside the ruled model's ten to thirty. Read first by the season in days (M.C).
+# THE AT-A-PLACE DAYS ARE [ASSUMPTION; Jordan to correct]: found, build, restore, craft, surveil and research are inside the ruled model's ten to thirty;
+# destroy_record, sabotage, examine, thread_read and work are 1, outside it. Read first by the season in days (M.C).
 # =============================================================================================
 reach:
   covenant:         {how: person, days: 3, small: false}
