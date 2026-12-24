@@ -1691,8 +1691,9 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     a hidden default -- a run that quietly seated twenty people while reporting on a hundred and
     forty-three would be the confounded arm `CLAUDE.md` §0.1 pt 1 exists to refuse.
 
-    `from_roster` reads `engine/season/npcs.yaml` for each person's institution, home, want and
-    the SUBJECT of their tie. That file is the AUTHORITY on those four fields once it exists.
+    `from_roster` reads `engine/season/npcs.yaml` for each person's institution, home and
+    the SUBJECT of their tie. That file is the AUTHORITY on those fields once it exists. Its `want` is not
+    read: what a person wants is their registry row's aim (the tie block, K10).
     `False` forces the derivation and is what `tools/export_npc_roster.py` calls to regenerate --
     the one caller that must not read the file it is about to write.
 
@@ -2489,10 +2490,6 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         cid = str(case.get("id"))
         pid = f"p_{_slug(cid)}"
         row = (roster or {}).get(cid)
-        # ⚠ THE ROSTER'S `want` APPLIES ON EVERY BRANCH: read only inside the roster-tie branch, a
-        # hand-corrected want would be DISCARDED for any row whose `concerns` is blank -- the file
-        # being the authority on one field and not on the next.
-        want = str(row["want"]) if row and row.get("want") else wants_of(case)
         about = why = None
         if row and row.get("concerns"):
             cand = f"p_{_slug(str(row['concerns']))}"
@@ -2521,10 +2518,17 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         # is not a motive.
         if about is None:
             continue
-        ties[why] += 1
         tie_of[cid] = why
+        # ⚠ A BELIEF CARRIES NO SUBJECT OF ITS OWN (`data/cast.py::beliefs_of` reads sentences), so it concerns the person the tie
+        # names, as a goal does. [ASSUMPTION; medium; Jordan to correct; revert: give `beliefs:` rows a subject and read it here]
+        # [ASSUMPTION; medium; Jordan to correct] one Proposition per person, from the first aim written.
+        r = cast.row(cid) or {}
+        aims = cast.goals_of(r) or cast.beliefs_of(r)
+        if not aims:
+            continue
+        ties[why] += 1
         prop_id = f"prop_{_slug(cid)}"
-        w.propositions[prop_id] = Proposition(prop_id, "OUGHT", about, want, True, 0)
+        w.propositions[prop_id] = Proposition(prop_id, "OUGHT", about, aims[0], True, 0)
         w.add_tenure(Tenure(f"t_{prop_id}_commit", pid, prop_id, "commit", 0))
     w._tie_census = dict(ties)   # reported by `census`, never read by the loop
     # WHICH RULE CHOSE EACH TIE, per case. Read by `tools/export_npc_roster.py` to fill the
