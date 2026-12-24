@@ -28,7 +28,7 @@ import pytest
 from ..data.rosters import OFFICES_SEATS
 from ..loop.effects_information import _docket_item
 from ..state.carriers import Act, Record, Tenure
-from ._gov_fixtures import give_by_hand as _give_by_hand, holders as _holders, seat, vacate
+from ._gov_fixtures import church_land, give_by_hand as _give_by_hand, holders as _holders, seat, vacate
 from ._seat_at_success import seat_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from .test_u7_remit import JUDGE, OPENS, _fold, _kinds, _world
 
@@ -56,6 +56,7 @@ def _shipped_terms(sid):
 def _court(**fx):
     w, d = _world(**fx)
     vacate(w, "off_duke")
+    church_land(w, "R")
     seat(w, THRONE, "King", "R", ["issue", "determine", "confer", "revoke", "convene"], KING, faction=CROWN, **_shipped_terms(THRONE))
     seat(w, DUCHY, "Duke", "D", ["issue", "determine", "confer", "revoke", "convene"], KING, faction=CROWN, **_shipped_terms(DUCHY))
     seat(w, TITLE, "Heir", "R", ["issue"], HEIR, faction=CROWN)
