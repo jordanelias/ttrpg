@@ -25,7 +25,7 @@ already lets a person begin only one scene a round (`engine/season/data/fixtures
 | the budget "should be taken up by important consequential encounters" | a leg of road, a building or a siege round each uses a slot with no encounter in it | contradicted |
 | "5 scenes for a character to play per season" (ruled 2026-09-02, quoted at `engine/season/data/fixtures.py:658`; part 4 does not mention it) | someone two rounds from court has three left on arrival, and one after the road home | contradicted for anyone who travels or builds |
 | "no" to a slot for anything done in person, "alone or with someone, however minor" | small acts ride free, which respects it. Long work done alone costs a whole slot, which does not | half met. The question also ended "with no days at all", so the "no" cannot be read as a yes to either side |
-| proposing a refused scene costs no slot (his standing position) | the round passes whether or not anyone said yes | contradicted once a caller runs out of people to try |
+| proposing a refused scene costs no slot (Jordan's standing position) | the round passes whether or not anyone said yes | contradicted once a caller runs out of people to try |
 | R3, seats get extra answering slots | a king can hear four extra callers inside one round, so for a seat holder a slot is *not* a round | R3 is kept, but the one-sentence rule is false for the people it matters to most |
 | R2, five letters, first replies free | untouched | holds |
 

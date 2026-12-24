@@ -8,25 +8,10 @@ subsystems join it; part 4 is the audit and stress tests. Nothing is built.
 
 ## 0. Where it stands
 
-R8 ruled that encounters and time both run out, and R9 that things set in motion may arrive later in the same
-season. The model below was drafted (part 7) and critiqued (part 8); it is Claude's proposal, not ruled.
-
-**Out of date in two places, by Jordan's later position (2026-12-24, "I think"): time is counted in days, with
-travel; and the count-based cap is for administrative acts that are not orders. A revised model is not yet
-drafted: Jordan has since put a fuller idea of the season (§8, 25), which an adjudication in the coordinating
-session is testing. Scheduling here is held until it returns.**
-
-> A season is five turns. You have five encounters to use in it. A seat gives a few more, only for answering
-> callers. Each turn has two halves. A meeting or a fight takes half. A trial, a treaty sitting, a field battle or a
-> turn on the road takes the whole turn. A stretch of building or a turn of siege takes half. Small talk and letters
-> take none. Whoever you visit gives the same time and an encounter too. They may say no, which costs you nothing
-> and is remembered. Nobody can say no to force, and it does not use up their encounters. A half you do not use is
-> gone.
-
-With it: three tries a turn after refusals; a blocked road gives the time back; rank affects who is seen first;
-visits can be booked and a blocked petition grows more urgent (A-64); every scene changes something (A-81);
-today's loss of an encounter per leg of road is removed. The player sees the turn, encounters left, and this
-turn's two halves.
+Ruled: a season's time is counted in days with travel; five meetings or fights are what a person may start; five
+written pieces; orders go to someone under you and are free of both; the slate is a plan; things set in motion may
+arrive later in the season. **The current statement of the model is `..._part9.md` §2** (proposed; critiqued once,
+2026-12-24). The turns and half-turns of parts 7 and 8 are superseded.
 
 ## 1. The requirement (Jordan, `ED-IN-0516`, verbatim)
 
@@ -52,19 +37,24 @@ sure."; paperwork is free but capped; days were raised as a possibility.
 | R7 | A proposal is put through a curious, adversarial steelman critique by Opus before Jordan is shown it | how this work is done, not how the game plays |
 | R8 | Encounters and time both run out in a season: "Both." | replaces "slots and days seem to be mutually exclusive" |
 | R9 | Something set in motion, such as a letter or a called court, may arrive later in the same season | bookings, letters and sittings can land in a later turn; `04`'s once-a-season limit on the calendar (`loop/driver.py:293`) is owed an amendment |
+| R10 | The opening slate is a plan, not a commitment | |
+| R11 | Five is the cap on meetings and fights you start | those that come to you do not count |
+| R12 | An order may be given after the season opens (asked with: at a rider's pace) | |
+| R13 | An order is something that goes to someone under you | |
+| R14 | An architecture rule may be rewritten so the game counts in days | an approval to amend, not to build |
 
 All five spans are temporal: "the legibility of aggregates of character(s) and events within contexts". The span
 form: context; characters and their parts; events; what opened it; its turns; what closed it, or still open; its
 name as a given person would tell it. Spans overlap; none is forced inside another; a later event may pull an
 earlier act into one.
 
-**Jordan's position, taken as standing:** proposing a refused scene costs no slot ("I think"). It overturns his
+**Jordan's position, taken as standing:** proposing a refused scene costs no slot ("I think"). It overturns their
 earlier ruling A-62 (a refused Scene counts, `04_CODE_ARCHITECTURE.md` Part D row 51).
 
 **Jordan's position, 2026-12-24 ("I think"):** time is days-based, with travel accounted for; the count-based cap
 is for administrative verbs that are not orders, petitioning and the like. It replaces the assumption that time
-is counted in turns. Which acts are orders has one home, `rosters.yaml: management_orders`, which is empty
-because Jordan holds the list (A-104).
+is counted in turns. R11 has since put a cap on meetings and fights as well, and R13 says what an order is.
+`rosters.yaml: management_orders`, the list of free orders, is empty because Jordan holds it (A-104).
 
 ## 3. Stated direction, not settled
 
@@ -76,24 +66,10 @@ because Jordan holds the list (A-104).
 
 ## 4. Open
 
-1. ~~May things come due within the season?~~ Ruled, R9.
-2. Does a letter that asks wait for an answer? [ASSUMPTION: yes]
-3. Do a siege and long building fill a turn or half? [ASSUMPTION: half]
-4. ~~Turns or days?~~ Days, with travel (Jordan's position, §2). Item 3 falls with the turns.
-   Open: whether meetings and fights keep any count, such as the five scenes ruled 2026-09-02.
-5. Extra answering slots by rank: offered 1, 2, 3 and 4 as starting values.
-6. What changes a faction's rules (tentative, set aside).
-7. Whether answering an event that arrives during a season costs an encounter. Belongs with the encounter rule;
-   ready to be taken up now that R9 is ruled. Not decided and not critiqued.
-
-Also open under the days position: what R3's extra answering slots mean in days, and whether orders leave R2's
-five. Peace may be offered by letter or by envoy (ruled; `ED-FA-0058`), so a letter needs a route and a time, to
-be interceptable, and an envoy a journey. Covenants and challenges stay in person (A-21).
-
-**Architecture changes owed when built:** `architecture/holonic_ARCHITECTURE.md:1210` (no reaction inside a season
-at person scale); `04` §C.1 (the calendar runs once a season); `04` Part D row 17 (a fourth clock); §A.3 row 15
-(R3); Part D row 51 (a refused scene, on Jordan's position). Days must still keep row 45 (the season advances in
-one place) and row 21 (no rung has its own clock).
+Kept in `..._part9.md` §4. From before: whether era, regime, strife, arc and story rules for factions are settled
+(tentative); whether a letter that asks for something waits for an answer (assumed yes). Peace may be offered by
+letter or by envoy (ruled; `ED-FA-0058`), so a letter needs a route and a time, to be interceptable, and an envoy a
+journey. Covenants and challenges stay in person (A-21).
 
 ## 5. Withdrawn or corrected
 
@@ -282,4 +258,8 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
     > hm. this is hard. pass this idea to fable to adjudicate by logic stress testing and extrapolating and
     > precedent comparison without pattern matching. it needs to be a blend of crusader kings and romance of the
     > three kingdoms? or the game is just continuous running but gets broken into season chunks for accounting?
+26. "Plan, yes, yes, it goes to someone under you, yes" (2026-12-24, typed in the coordinating session and read
+    there; to, in order: is the opening slate a plan or a commitment; keep a cap of five on meetings and fights
+    you start; can an order be given after the season opens; what makes something an order rather than paperwork;
+    counting in days needs an architecture rule rewritten, approve)
 
