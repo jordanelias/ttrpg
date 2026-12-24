@@ -16,10 +16,8 @@
 - Smaller spans holding harder is a later step again. The game has no weight today that stands for a person's own
   arc or for a story.
 
-**One question.** Does a war that takes hold end an era of peace? R19 closes an era when troubles are resolved and
-a peace has lasted. Nothing closes the era of peace that follows: it would run on through the next war and be
-closed, with that war inside it, only when that war too was settled. *Recommended:* yes, once the war has lasted
-the same two seasons, dated to its outbreak; a short flare does not count.
+**Answered (R29, 2026-12-24):** a war that lasts two seasons ends an era of peace, because a war broke out; the era of
+war is dated to the outbreak. A shorter war does not end it.
 
 ## 2. One form for all five (R4)
 
@@ -30,7 +28,7 @@ a strife, and is renamed.
 
 | span | opens | closes | built from |
 |---|---|---|---|
-| era | when the last closes | every major trouble resolved, then 2 quiet seasons, dated to the resolution (and the question above) | the era cut in `queries/world_q.py` |
+| era | when the last closes | era of war or change: every major trouble resolved, then 2 quiet seasons, dated to the resolution. Era of peace: a war has lasted 2 seasons, dated to its outbreak (R29) | the era cut in `queries/world_q.py` |
 | regime | the faction holding the realm differs from the last known one | the next such change (R5, R26) | the record, point by point: who held the realm (else the sovereign's seat) and their faction **then** |
 | strife | the opening events the game already uses | an act ends it and nothing made in it is still held (R27) | the strands, `flows_in` |
 | arc, person | the first act on an aim that changes both them and the world | the aim met or dropped, or death, each read from the record | the test in `harness/arc.py` |

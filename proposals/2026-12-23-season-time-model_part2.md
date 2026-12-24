@@ -14,7 +14,7 @@ arrive later in the season. **The current statement of the model is `..._part9.m
 critiqued once, 2026-12-24). The turns and half-turns of parts 7 and 8 are superseded.
 
 Era, regime, strife, arc and story: `..._part10.md` (adjudication; its first-page questions are answered, R25 to
-R28) and `..._part11.md` (the design of the reader and of how hard each holds; proposed; one question open).
+R28) and `..._part11.md` (the design of the reader and of how hard each holds; proposed; its question is answered, R29).
 
 ## 1. The requirement (Jordan, `ED-IN-0516`, verbatim)
 
@@ -59,6 +59,7 @@ sure."; paperwork is free but capped; days were raised as a possibility.
 | R26 | A regime is the government (R5) | the like-minded group of A-82, A-83, A-94 is no longer called a regime; [ASSUMPTION] it is called a camp, the plain word A-94's own row uses |
 | R27 | A trouble is resolved when an act ends it and nothing from it is still held; a law both sides keep counts; going quiet does not count toward the ending | |
 | R28 | Once peace has held the needed time, the game ends for certain | replaces the roll at the ending; [ASSUMPTION] the needed time is two seasons (`GD-1`), shown to Jordan and not objected to |
+| R29 | A war that lasts two seasons ends an era of peace, "because a war broke out" | [ASSUMPTION] dated to the outbreak, as the question put it; a shorter war does not end it |
 
 All five spans are temporal: "the legibility of aggregates of character(s) and events within contexts". The span
 form: context; characters and their parts; events; what opened it; its turns; what closed it, or still open; its
@@ -370,3 +371,9 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
     "regime" means the government or the like-minded; when a trouble is resolved, recommended: when an act ends it
     and nobody is still held over it, a kept law counting and going quiet not; whether the game ends for certain once
     peace has held, recommended: yes)
+48. "yes, a war lasting two seasons ends an era of peace because a war broke out" (2026-12-24, typed in this session, to:
+    "should a war that takes hold end an era of peace?", recommended: yes, once it has lasted two seasons, dated to when
+    it broke out, a short flare not counting)
+49. "also from your collation and current proposal state, have Fable perform an intensive steelman adversarial critique
+    to improve upon everything and correct all issues encountered by viewing it against premises and logic and
+    playability and emergence and quality and coherence or whatever" (2026-12-24, typed in this session)
