@@ -2029,11 +2029,11 @@ def resolve(self, token: Token, acts: list[Act],
 
 def _put_off(self, w: "World", token: Token, a: Act, sc) -> list:
     """v17 M.D3: THE MEETING `a` ASKED FOR IS NOT HELD TODAY. On a no, `approach.refused` and nothing else; on another day, `approach.deferred`, and the meeting is written down
-    (`World.booked`) with all that was to be done in it, for `loop/calendar.py::fall_due` to take up. The act itself is not folded."""
+    (`World.booked`) with all that was to be done in it, for `loop/calendar.py::fall_due` to take up: copies, since the asking's own act is marked as no meeting held. The act itself is not folded."""
     if sc.asked.said == LATER:
         season, day = sc.asked.when
         w.write("booked", token, lambda: w.booked.append({"act": a.id, "asker": a.actor, "asked": sc.asked.who, "season": season, "day": day,
-                                                          "days": sc.asked.days, "acts": list(sc.asked.acts)}),
+                                                          "days": sc.asked.days, "acts": [replace(x) for x in sc.asked.acts]}),
                 record_kind="Booking", fieldname="day", driver="Act")
     events = _act_events(self, w, a, (APPROACH_DEFERRED if sc.asked.said == LATER else APPROACH_REFUSED,))
     for e in events:

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import random
 
+import pytest
+
 from ..data.days import LATER, NO, YES
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.rosters import APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED
@@ -11,11 +13,10 @@ from ..decision.choose import Request, answer_request, settle_requests
 from ..harness import probes as P
 from ..loop import deliberate as DEL
 from ..loop.driver import SeasonDriver
-from ..queries.person_q import news_since
 from ..state.carriers import Act, Claim, Tenure
 from ..state.world import canonical, decode, encode
 
-A, B, C = "p_low", "p_mid", "p_other"       # three who stand in one settlement
+A, B, C = "p_other", "p_mid", "p_low"       # three who stand in one settlement
 
 
 def _tie(who, to, n=0):
@@ -25,6 +26,14 @@ def _tie(who, to, n=0):
 def _busy(who, n):
     """`n` things of their own that take a day each."""
     return [Act(f"a_{who}_own_{k}", who, "survey", payload={"subject": f"x_{k}"}) for k in range(n)]
+
+
+def _town(*callers):
+    """The world, in which each caller has heard of `B`: nobody makes a bond with someone he knows nothing of."""
+    w = P.tiny_world()
+    for pid in callers or (A,):
+        w.persons[pid].ledger.append(Claim(f"c_knows_{pid}", pid, B, "seen", True, w.tick, "firsthand", 100, "own"))
+    return w
 
 
 class Run:
@@ -53,7 +62,7 @@ def _grudge(w, who, toward):
 
 
 def test_a_grudge_is_a_no_that_costs_the_asker_the_day_and_no_count_and_both_remember():
-    w = P.tiny_world()
+    w = _town()
     _grudge(w, B, A)
     r = Run(w, lambda pid, lap: [_tie(A, B, lap)] if pid == A and lap in (0, 1) else [])
     seen = {}
@@ -69,25 +78,20 @@ def test_a_grudge_is_a_no_that_costs_the_asker_the_day_and_no_count_and_both_rem
     assert not [e for e in w.log if e.kind.startswith("tie.")], "the act itself is not folded"
 
 
-def test_the_no_stands_into_the_next_season_until_somebody_elses_news():
-    def plan(pid, lap):
-        return [_tie(A, B, (w.tick, lap))] if pid == A and lap == 0 else []
-    w = P.tiny_world()
+@pytest.mark.parametrize("news,asked_again", [(None, False), (dict(source="firsthand", doer=A), False), (dict(source="told_by", chain=(C,)), True)])
+def test_the_no_stands_into_the_next_season_until_somebody_elses_news(news, asked_again):
+    """Nothing heard, a claim of the asker's own doing, and word from a third person."""
+    w = _town()
     _grudge(w, B, A)
-    r = Run(w, plan).season().season()
-    assert len(r.events(APPROACH_REFUSED)) == 1, "a season's end is no news"
-    mine = Claim("c_mine", A, B, "seen", True, w.tick, "firsthand", 100, "own", 1, doer=A)
-    w.persons[A].ledger.append(mine)
-    assert not news_since(w.persons[A], B, 0, 1), "what he did himself is none either"
+    r = Run(w, lambda pid, lap: [_tie(A, B, w.tick)] if pid == A and lap == 0 else []).season()
+    if news:
+        w.persons[A].ledger.append(Claim("c_news", A, B, "seen", True, w.tick, confidence=100, visibility="own", lap=1, **news))
     r.season()
-    assert len(r.events(APPROACH_REFUSED)) == 1
-    w.persons[A].ledger.append(Claim("c_news", A, B, "seen", True, w.tick, "told_by", 100, "own", 1, chain=(C,)))
-    r.season()
-    assert len(r.events(APPROACH_REFUSED)) == 2, "news of the matter from a third person lifts it"
+    assert len(r.events(APPROACH_REFUSED)) == 1 + asked_again
 
 
 def test_with_no_day_left_the_answer_is_another_day_and_the_count_falls_only_when_it_is_held():
-    w = P.tiny_world()
+    w = _town()
     r = Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else _busy(B, 18) if pid == B else []) if lap == 0 else []).season()
     put_off, = r.events(APPROACH_DEFERRED)
     assert put_off.day == 1 and not w.booked
@@ -99,7 +103,7 @@ def test_with_no_day_left_the_answer_is_another_day_and_the_count_falls_only_whe
 
 
 def test_a_meeting_put_off_from_the_last_stretch_is_held_next_season_and_is_state():
-    w = P.tiny_world()
+    w = _town()
     r = Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else _busy(B, 18) if pid == B else []) if (w.tick, lap) == (0, 4) else []).season()
     b, = w.booked
     assert (b["season"], b["day"], b["asker"], b["asked"]) == (1, 1, A, B)
@@ -116,7 +120,7 @@ def test_a_meeting_put_off_from_the_last_stretch_is_held_next_season_and_is_stat
 
 
 def test_a_yes_takes_the_day_of_both_and_moves_to_the_first_both_have_free():
-    w = P.tiny_world()
+    w = _town()
     r = Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else _busy(B, 3) if pid == B else []) if lap == 0 else [], lambda pid, act: YES)
     days = {}
     resolve = r.d.resolve
@@ -129,14 +133,14 @@ def test_a_yes_takes_the_day_of_both_and_moves_to_the_first_both_have_free():
 
 def test_a_promised_meeting_lapses_when_one_of_them_cannot_be_met_and_the_other_learns_why():
     for how, why in (("dies", "dead"), ("held", "held"), ("goes", "elsewhere")):
-        w = P.tiny_world()
+        w = _town()
         r = Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else _busy(B, 18) if pid == B else []) if lap == 0 else [])
         fall_due = r.d.fall_due
 
         def between(t, day):
             if day == 19 and w.booked:
                 if how == "dies":
-                    w.remove_person(B)
+                    w.persons.pop(B)
                 elif how == "held":
                     w.add_tenure(Tenure("t_cell", B, "off_duke", "detain", since=w.tick))
                 else:
@@ -160,7 +164,7 @@ def test_force_asks_nobody_and_neither_does_a_word_in_passing():
 
 def test_two_callers_for_one_day_get_the_same_answers_whatever_order_people_are_stored_in(monkeypatch):
     def run(shuffle):
-        w = P.tiny_world()
+        w = _town(A, C, "p_high")
         monkeypatch.setattr(DEL, "deliberation_order", lambda w: random.Random(shuffle).sample(list(w.persons.values()), len(w.persons)))
         r = Run(w, lambda pid, lap: ([_tie(pid, B)] if pid in (A, C, "p_high") else _busy(B, 17) if pid == B else []) if lap == 0 else [], lambda pid, act: YES).season()
         return sorted((a.actor, a.day) for a in w.acts if a.verb == "tie"), len(r.events(APPROACH_DEFERRED)), w.content_hash()
