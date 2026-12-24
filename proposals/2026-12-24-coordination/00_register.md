@@ -167,6 +167,11 @@ Jordan, build nothing on them: how the player's game ends if someone else brings
 office; whether a war whose prisoners a court sentenced is over; which treaties count as control. Its page A
 table of seven choices has not been seen by Jordan. Nothing in the design has been run.
 
+**Verb session, last hand-back (received 2026-12-24 06:02 UTC).** #773 head `d9834fa17`,
+`proposals/2026-12-24-verb-interrogation/` (start at `00_head.md`): shared faults, work items W0 to W7 and
+T0 to T6 with dependencies, all 75 verbs, corrections to #772. Proposed. Its §8 holds three questions for
+Jordan. All the open design sessions have now handed back.
+
 ## Not covered
 
 - The jurisdiction-research sessions: another project, not reachable from this repository.
