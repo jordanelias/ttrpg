@@ -98,29 +98,25 @@ def parse_content_ids(doc) -> dict:
     return out
 
 
-def _read(path):
-    return load_yaml(path.read_text(encoding="utf-8"))
-
-
 _CACHE: dict = {}
 
 
-def _cached(path, parse):
-    if path not in _CACHE:
-        _CACHE[path] = parse(_read(path))
-    return _CACHE[path]
+def _cached(name: str, read):
+    if name not in _CACHE:
+        _CACHE[name] = read()
+    return _CACHE[name]
 
 
 def offences() -> tuple:
-    return _cached(OFFENCES_YAML, parse_offences)
+    return _cached("offences", lambda: parse_offences(load_yaml(OFFENCES_YAML.read_text(encoding="utf-8"))))
 
 
 def order_kinds() -> tuple:
-    return _cached(ORDER_KINDS_YAML, parse_order_kinds)
+    return _cached("order_kinds", lambda: parse_order_kinds(load_yaml(ORDER_KINDS_YAML.read_text(encoding="utf-8"))))
 
 
 def content_ids() -> dict:
-    return _cached(CONTENT_IDS_YAML, parse_content_ids)
+    return _cached("content_ids", lambda: parse_content_ids(load_yaml(CONTENT_IDS_YAML.read_text(encoding="utf-8"))))
 
 
 def load() -> tuple:
