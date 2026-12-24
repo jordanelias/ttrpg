@@ -183,7 +183,7 @@ def test_c3_confer_revoke_succeed_band_on_a_hand_built_world():
             assert set(kinds) == ({"succession.claimed"} if band == "Partial" else {"succession.claimed", "tenure.closed"}), (band, kinds)
             h = _hold(w, THRONE)
             assert h is not None and h.subject == HEIR and _termed_iff_partial(w, band, h), (band, h)
-            # ED-FA-0080: a half-won claim keeps the title; a won one lays it down
+            # Jordan 2026-12-24: a half-won claim keeps the title; a won one lays it down
             assert (_hold(w, TITLE) is None) == (band != "Partial"), (band, _hold(w, TITLE))
         checked += 1
     assert checked >= 40, checked
@@ -232,7 +232,7 @@ def test_c3_scenario_vacancy_and_succession_bands_and_the_provisional_term():
                     # v12 B11.08: a vacancy is the claims HIS OWN ledger holds of the seat, so the conferrer stops offering it once WITNESS has told him it was filled.
                     d.witness(mint_token(w, WriteClass.INTERIOR), list(evs))
                     assert seat not in world_q.vacancies(w, w.persons[conferrer])
-                    if verb == "succeed":       # ED-FA-0080: only a claim won outright lays a passing title down
+                    if verb == "succeed":       # Jordan 2026-12-24: only a claim won outright lays a passing title down
                         assert titles and all(t.live == (band == "Partial" or not passes_a_seat(w.offices[t.object]))
                                               for t in w.tenures if t.id in titles), (band, titles)
                 if band == "Partial":

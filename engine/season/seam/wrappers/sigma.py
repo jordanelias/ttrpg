@@ -87,7 +87,7 @@ from ...data.rosters import mints_what_it_says                            # B25.
 from ...data.requires import READS_OTHERWISE_STEM                       # B25.16: the stem a reading of a writ's terms asks (`_construes`)
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, STAKES_KEY, matter_of_record)
-from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, RESTRAINT_KINDS, capability_rows, obstacle_bound, require_use_site, roster, when_holds
+from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, capability_rows, obstacle_bound, require_use_site, roster, when_holds
 from ...data.verbs import CHOICE_SOURCED, VOCATION_SOURCED, DELIVERY_SOURCED, OWN_STANCE_DECLINES, PETITION_CARRIED, PLEDGE_SOURCED, TERMS_DRAFTED, WRIT_ANSWERS, BACKED_VERBS, DAMNING_CLASS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...data.verbs import RESTIVE_CLASS                                   # v16 B38.84: the riot-place class `_rises_at_a_place` reads
 from ...epistemic import NOTICE_ROLL, place_concealment, trail_concealment

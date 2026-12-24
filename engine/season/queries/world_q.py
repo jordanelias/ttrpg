@@ -10780,7 +10780,7 @@ def incompatible_span(w: World, strand: Strand) -> bool:
 _ARREST = VERB_TABLE.get("arrest")     # `.get`: a lost row reaches `check_restraint_kinds`, not a KeyError
 KNOWN_RESTRAINT_KINDS = frozenset(k for d, ks in (_ARREST.emits_by_degree.items() if _ARREST else ())
                                   if _ARREST.writes_by_degree.get(d) for k in ks)
-# `pardon` is undrawn (ED-FA-0080), so `emits_at` reads its one column whatever band is asked; every kind in it ends a restraint
+# `pardon` is undrawn (Jordan 2026-12-24), so `emits_at` reads its one column whatever band is asked; every kind in it ends a restraint
 KNOWN_RESTRAINT_ENDED_KINDS = frozenset(VERB_TABLE["pardon"].emits_at(DEGREE_LABEL[Degree.SUCCESS]) if "pardon" in VERB_TABLE else ())
 
 

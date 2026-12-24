@@ -891,7 +891,7 @@ def passes_a_seat(off: Office) -> bool:
     `off_heir`, the Princess, the consort once her standing grant is gone. A claim lays down such a title it claims by -- it was
     the claimant's licence and has no use beside the seat -- and keeps any other: a duke who takes the throne keeps his duchy,
     a consort whose seat still carries a grant keeps hers. A claim that takes its seats only for a term lays down none
-    (ED-FA-0080). `_eff_succeed` closes by it and `tenure_write_basis` counts a title the claim did not close as licence by
+    (Jordan 2026-12-24). `_eff_succeed` closes by it and `tenure_write_basis` counts a title the claim did not close as licence by
     it, so the two cannot disagree."""
     return off.conferral == "appointed" and not off.remit_acts
 
@@ -1532,7 +1532,7 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
                   has no other live `hold`, and whose `successions` title is in `released` -- the
                   actor ended his own `hold` on that title under `T-m` in this same write (v10 IN-61,
                   RS-27: the heir's `succeed`) -- or is a title still held that licenses it: one that
-                  passes no seat (B21.16), or any, where the opening is TERMED (ED-FA-0080). `may_claim`;
+                  passes no seat (B21.16), or any, where the opening is TERMED (Jordan 2026-12-24). `may_claim`;
                   causation-bound like `handover`, no seat exercised. Not spent: one title opens every
                   vacant seat naming it.
       `handover`  an OPENING of a `hold` on something that is NOT a seat, whose object is in
@@ -1824,7 +1824,7 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     # seat that names it (`claimable_seats`), and the seat's own vacancy (`besides=t`) bars a second.
     # B21.16: A TITLE THE CLAIM DOES NOT LAY DOWN (`passes_a_seat` false: a duke's duchy) licenses by being STILL HELD, so it is
     # counted with the ones `released`; a title that exists to pass a seat licenses an outright (untermed) taking only by its closure
-    # in this write. ED-FA-0080: a TERMED taking (a half-won claim) is licensed by it still held, and keeps it.
+    # in this write. Jordan 2026-12-24: a TERMED taking (a half-won claim) is licensed by it still held, and keeps it.
     # B21.60: A SEAT IS HELD BY AN INDIVIDUAL -- `may_sit` of the subject of the opened seat-`hold`, on both openings (`claim`'s subject
     # is the actor, `conferral`'s the conferee). An existing edge's payload re-grant (`establish`'s re-stamp) opens no seat-hold: unchanged.
     if opened and owner == actor and may_sit(w, t.subject) and may_claim(

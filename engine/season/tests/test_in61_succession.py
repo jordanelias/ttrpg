@@ -7,7 +7,7 @@ their throne"*. Built: `off_king` basis `inheritance`, `off_heir` basis `appoint
 basis; refused to `conferral`, so `may_fill` refuses an inheritance seat), `REVOCATION_DISPOSAL
 ["inheritance"]: None`, both refused at import unless total; the `succeed` row as the heir's claim --
 admitted iff the seat has no live `hold` and the actor holds its `successions` title -- whose ONE write
-opens every vacant seat naming that title and closes the title. H-217's `succession` arrangement, the
+opens every vacant seat naming that title and, taking outright, closes the title (a Partial keeps it). H-217's `succession` arrangement, the
 `_disposal` hold site and the contested-succession arms are CR-35's (B10-17), not tested here.
 
 EVERY ARM BELOW FAILS IF THE MECHANISM IS WRONG; each says which conjunct it observes. The hand-built
@@ -207,7 +207,7 @@ def test_one_claim_opens_every_vacant_seat_that_names_the_title_and_closes_the_t
 
 
 def test_a_half_won_claim_keeps_the_title_and_the_heir_claims_again_when_the_term_lapses():
-    """ED-FA-0080 (verb design, change 5): a Partial takes the throne for `provisional_term` only, so it may not destroy the heir's
+    """Jordan 2026-12-24 (verb design, change 5): a Partial takes the throne for `provisional_term` only, so it may not destroy the heir's
     title. The claim folds at a pinned Partial: a termed `hold`, the title still live, nothing closed. At the term MATTER lapses
     the hold and the heir, still titled, claims again; that Success lays the title down. FALSIFIER: the tree before closed the
     title at Partial, so the lapsed throne had no claimant."""

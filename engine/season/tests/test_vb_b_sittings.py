@@ -4,19 +4,19 @@
   B2  `determine` forms only on a `Party`: a person on the docket of a fired sitting before the asker's bench (`world_q.parties_before`).
   B3  `pardon` forms only on a `Restrained` person: a live restraint on a seat the asker holds granting `determine` (`world_q.restrained_on_seats`),
       and is refused through a seat that is not the restraint's object.
-  B4  `pardon` is the seat's own decision, never drawn: custody and a ban both end (ED-FA-0080).
+  B4  `pardon` is the seat's own decision, never drawn: custody and a ban both end (Jordan 2026-12-24).
 All hand-built worlds (`test_u7_remit`'s `tiny_world` Duke, `test_in12_arrest`'s watch seat).
 """
 
 from __future__ import annotations
 
+import copy
 import dataclasses
-from collections import Counter
 
 from ..data.rosters import CONTEST_OWED
 from ..data.verbs import PARTY_CLASS, RESTRAINED_CLASS, VERB_TABLE
 from ..queries import world_q
-from ..state.carriers import Office, Question, Tenure
+from ..state.carriers import Office, Question, Record, Tenure
 from . import test_in12_arrest as ARREST
 from . import test_sc01_fired_slot as FIRED
 from .test_in10_record_operands import _formed
@@ -105,9 +105,9 @@ def test_b3_pardon_through_a_seat_not_the_edge_object_refused():
 
 
 def test_a_pardon_is_the_seats_own_decision_and_is_never_denied_by_the_prisoner():
-    """ED-FA-0080 (verb design, "pardon"): the row is `brute: seat`, so nothing is drawn and the man pardoned has no say. Forty
+    """Jordan 2026-12-24 (verb design, "pardon"): the row is `brute: seat`, so nothing is drawn and the man pardoned has no say. Forty
     seeds, the ablest Will the scale holds: every pardon ends the custody AND the ban and emits no denial. Service is not lifted
-    (an `oblige` on the seat stays), and no record of the earlier proceeding is touched."""
+    (an `oblige` on the seat stays), and the record of the verdict is left as it was."""
     checked = 0
     for seed in range(40):
         w, d = ARREST._world()
@@ -116,7 +116,8 @@ def test_a_pardon_is_the_seats_own_decision_and_is_never_denied_by_the_prisoner(
         him.attributes = {**(him.attributes or {}), "attr.spirit.will": 7}
         for kind in ("detain", "ban", "oblige"):
             _restrain(w, ARREST.PRISONER, kind, SEAT)
-        records = dict(w.records)
+        w.records["rec:verdict"] = Record("rec:verdict", "S", "case", subject_matter={"verdict": ARREST.PRISONER})
+        records = copy.deepcopy(w.records)
         out = ARREST._fold(w, d, _act("p0", "pardon", via=SEAT, subject=ARREST.PRISONER))
         live = sorted(t.kind for t in w.tenures if t.subject == ARREST.PRISONER and t.kind in ("detain", "ban", "oblige") and t.live)
         assert (_kinds(out), live) == (["detention.ended", "ban.ended"], ["oblige"]), (seed, _kinds(out), live)

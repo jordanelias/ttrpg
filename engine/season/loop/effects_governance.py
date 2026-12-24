@@ -204,7 +204,7 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if not listed:
         return NO_CHANGE
     # B21.16 (HAPPENINGS-B edit 3): ANY LISTED TITLE MAY CLAIM, and the claim is by the ones he holds (a title is a seat,
-    # `check_successions`). It lays down each of those that exists only to pass a seat (`passes_a_seat`) and keeps the rest: a duke
+    # `check_successions`). Taking outright, it lays down each of those that exists only to pass a seat (`passes_a_seat`) and keeps the rest: a duke
     # who takes the throne keeps his duchy, a consort whose seat still carries a grant keeps hers. Every such title is the licence
     # of the opened seats (`tenure_write_basis`'s claim arm counts a title not laid down as still held).
     by = [t for t in w.seat_holds(a.actor) if t.object in listed]
@@ -214,7 +214,7 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if seat not in seats:
         return NO_CHANGE
     # B21.14 (BIND_C edit 7): A PARTIAL CLAIM TAKES EACH SEAT PROVISIONALLY -- opened with `_provisional_term`, under the claim basis.
-    # ED-FA-0080 (verb design, change 5): A PROVISIONAL CLAIM KEEPS THE TITLE, so when the term lapses the heir can claim again; only a seat
+    # Jordan 2026-12-24 (verb design, change 5): A PROVISIONAL CLAIM KEEPS THE TITLE, so when the term lapses the heir can claim again; only a seat
     # taken outright lays it down. At the control the term is none, and a Partial is a Success.
     term = _provisional_term(w, a) if _provisional(res) else None
     held = [t for t in by if passes_a_seat(w.offices[t.object])] if term is None else []
@@ -477,8 +477,8 @@ def _eff_pardon(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     end himself, `RELEASABLE_KINDS`), and never an `oblige` (D-5: no obligee-side closer of an
     obligation, #453 §8.3): a pardon lifts custody and a ban, never service, and writes no verdict.
 
-    ED-FA-0080: THE SEAT'S OWN DECISION, NEVER DRAWN (the row is `brute: seat`), so the man pardoned has
-    no say in it. Nothing yet prompts a person to form it.
+    Jordan 2026-12-24: THE SEAT'S OWN DECISION, NEVER DRAWN (the row is `brute: seat`), so the man pardoned has
+    no say in it. It is formed on a restrained person; nothing yet gives a reason for mercy.
 
     THE CLOSURE BASIS (the entry's): `state/gate.py`'s `determination` closes a `detain`/`ban` only
     through the seat that is the edge's object, by a holder `may_determine` admits -- the row's `bench`
