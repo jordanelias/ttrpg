@@ -869,8 +869,7 @@ def sittings_before(w: World, p: Person) -> list[tuple]:
                  and c.when == due]
         if heard and p.id in judging_set(w, venue):
             # REA-1: of the matters before the room, those a seat of his on this bench reaches. An elected matter's bench is its electorate and asks no land.
-            seats = [w.offices[t.object] for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and BENCH_BASIS in t.granted_acts]
-            mine = tuple(m for m in dict.fromkeys(matters) if petitioned_seat(w, m) is not None or any(sits_over(w, s, venue, m) for s in seats))
+            mine = tuple(m for m in dict.fromkeys(matters) if petitioned_seat(w, m) is not None or any(sits_over(w, s, venue, m) for s in bench_seats(w, p)))
             if mine:
                 out.append((did, _reader_at(w, heard).belief_among(), mine))
     return out
@@ -883,13 +882,18 @@ def parties_before(w: World, p: Person, sittings: Optional[list] = None) -> tupl
     return tuple(dict.fromkeys(m for _did, _claim, matters in (sittings_before(w, p) if sittings is None else sittings) for m in matters))
 
 
+def bench_seats(w: World, p: Person) -> tuple:
+    """THE OFFICES `p` HOLDS LIVE THAT GRANT `determine` (his bench seats), custody not asked."""
+    return tuple(w.offices[t.object] for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and BENCH_BASIS in t.granted_acts)
+
+
 def accused_before(w: World, p: Person) -> tuple:
     """S-R04.c3.02 (B27.32) -- THE ACCUSED A LIVE DOCKET ITEM NAMES BEFORE A BENCH OF `p`'S: each person `docket_question` reaches for him (a matter whose docketing his own ledger holds a claim of, the one admission) that
     is a living person other than himself and lies in the place a seat he holds live granting `determine` sits over (`sits_over`, `determine`'s own reach), in docket order, each once. Stamped by `questions_for` as `Docketed`,
     the class only `warrant` declares. `()` for a man in custody, a man who sits no bench, and one whose ledger holds no docketing."""
     if in_custody(p.tenures):
         return ()
-    benches = tuple(w.offices[t.object] for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and BENCH_BASIS in t.granted_acts)
+    benches = bench_seats(w, p)
     if not benches:
         return ()
     found = {m for _, ms in _docketed_in_ledger(w, p) for m in ms}
@@ -8331,7 +8335,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
     @functools.cache
     def benches() -> tuple:
         """The offices `p` holds live that grant `determine` (his bench seats), for the docket tier below."""
-        return () if in_custody(p.tenures) else tuple(w.offices[t.object] for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and BENCH_BASIS in t.granted_acts)
+        return () if in_custody(p.tenures) else bench_seats(w, p)
 
     def judges_over(matter: str) -> bool:
         place = place_of(w, matter)
