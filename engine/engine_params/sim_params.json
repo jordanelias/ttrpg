@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 620,
-    "uncited": 498,
+    "total": 621,
+    "uncited": 499,
     "of_which_assumption_grade": 7
   },
-  "count": 620,
+  "count": 621,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 61,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 327,
+    "engine.season.settings": 328,
     "engine.season.realm": 11
   },
   "params": [
