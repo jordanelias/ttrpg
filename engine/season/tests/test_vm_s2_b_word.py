@@ -87,7 +87,7 @@ def test_oblige_forms_and_admission_is_drawn():
         m = A.measure_world(build_realm, seed, 2)
         c = A.verb_counts(m, ["oblige"], resolvable_verbs())["oblige"]
         assert c["formed"] > 0 and c["att"] >= 1, (seed, c)
-        lost += c["graded"]
+        lost += m["kinds"]["counts"].get("duty.declined", {}).get("events", 0)
         kept += sum(m["kinds"]["counts"].get(k, {}).get("events", 0) for k in ("duty.taken", "duty.probation"))
     assert lost >= 1, "no joiner lost the draw at any seed: admission is still a fiat"
     assert kept >= 1, "no oath stood at any seed"
