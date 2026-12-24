@@ -44,6 +44,7 @@ sure."; paperwork is free but capped; days were raised as a possibility.
 | R14 | An architecture rule may be rewritten so the game counts in days | an approval to amend, not to build |
 | R15 | Changing a standing rule of a place or office you run, such as setting a toll or making a law, takes none of your days and does not count against the five | no action in the game does this yet |
 | R16 | Regimes turn over more often than eras | a change of ruler under the same faction and form starts no new era; what does end an era is not ruled |
+| R17 | In the order era, regime, strife, arc, story, each is subsumed by the one above "in terms of temporal and population scales" | each is smaller in how long it lasts and how many people it takes in; it says nothing about which causes which |
 
 All five spans are temporal: "the legibility of aggregates of character(s) and events within contexts". The span
 form: context; characters and their parts; events; what opened it; its turns; what closed it, or still open; its
@@ -51,8 +52,8 @@ name as a given person would tell it. A later event may pull an earlier act into
 
 **Jordan's order of the five, tentative ("something like that"; §8, 28):** each is subsumed by the one above,
 from the biggest scale and gentlest harness down: era (realm), regime, strife, arc, story. It replaces Claude's
-earlier line that no span sits inside another. [ASSUMPTION] A smaller span need not end when a larger one does:
-an arc may run across a change of regime.
+earlier line that no span sits inside another. "Subsumed" is by time and by number of people (R17).
+[ASSUMPTION] A smaller span need not end when a larger one does: an arc may run across a change of regime.
 
 **Jordan, later the same day, tentative:** "or perhaps it is a diamond where strife causes the biggest changes".
 [ASSUMPTION] Read as: the order of scale stands, and strife, in the middle, is the widest point, where change
@@ -294,4 +295,5 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
     > something like that
 29. "or perhaps it is a diamond where strife causes the biggest changes" (2026-12-24, typed in this session)
 30. "yes, regimes turn over more frequently than eras. that is obvious" (2026-12-24, typed in this session)
+31. "subsumed in terms of temporal and population scales" (2026-12-24, typed in this session)
 
