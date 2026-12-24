@@ -1,4 +1,4 @@
-"""`loop/matter.py` -- MATTER -- barrier 2. `04 §A.2`: owns the three motions and the maturation of declared terms; emits per matrix row; token MATTER. (A Record's act-declared stages, and -- since plan position `17b` -- a Tenure's declared `term`.)
+"""`loop/matter.py` -- MATTER -- barrier 2. `04 §A.2`: owns the motions of `01_AXIOMS.md` AX-5 and the maturation of declared terms; emits per matrix row; token MATTER. (A Record's act-declared stages, and -- since plan position `17b` -- a Tenure's declared `term`.)
 
 ⚠ **THE BODY IS THE DRIVER'S OWN, BOUND BACK ONTO THE CLASS -- NOT A DELEGATING STUB.**
 `loop/driver.py` ends with `SeasonDriver.matter = matter`, so `SeasonDriver.matter` IS this
@@ -21,15 +21,18 @@ from engine.dice_engine.dice_engine import Degree, degree_from_net
 from engine.dice_engine.sigma_leverage import roll_net_continuous
 from .. import manifest
 from ..data.fixtures import ROAD_HAZARD_ON
+from ..data import tensions as tensions_data
 from ..data.geography import adjacent_territories
 from ..data.matrix import Step
 from ..data.requires import SHORTFALL_PREDICATE, Observation
-from ..data.rosters import DEARTH_BEGAN, DEARTH_ENDED, HUNGER_BEGAN, HUNGER_ENDED, STANDING_CROSSED, require_member, roster, roster_map
+from ..data.rosters import (DEARTH_BEGAN, DEARTH_ENDED, DETAIN_KIND, HUNGER_BEGAN, HUNGER_ENDED, STANDING_CROSSED, require_member, roster,
+                            roster_map)
 from ..decision import agreement, standing_of
 from ..decision.budget import bands_below
 from ..gaps import Unspecified
 from ..queries import world_q
 from ..queries.person_q import LedgerReader
+from ..state.containment import ancestry, descendants
 from ..seam.wrappers.combat import party_end
 from .effects_combat import body_observed
 from ..seam.wrappers.mass_battle import provision_input
@@ -549,7 +552,7 @@ def dock_petitions(w: "World", token: Token) -> None:
         seat = next((t.object for to in addressees_of(sm) if to in w.persons and to != matter and not in_custody(w.persons[to].tenures)
                      for t in w.persons[to].tenures
                      if t.kind == "hold" and t.live and t.object in w.offices and t.object not in used
-                     and BENCH_BASIS in t.granted_acts and sits_over(w, w.offices[t.object], place)), None)
+                     and BENCH_BASIS in t.granted_acts and sits_over(w, w.offices[t.object], place, matter)), None)
         if seat is None:
             continue
         used.add(seat)
@@ -590,6 +593,138 @@ def _standing_ration(w: "World", larder_after: dict, short_seen: dict) -> bool:
     return debited
 
 
+# -- E01 (DRW-1): THE SEASON'S DRAW -- the events no character causes (`01_AXIOMS.md` AX-5, the fourth motion) ----------------------
+CARD_DRAWN = "card.drawn"
+CARD_PREDICATE = "card"
+
+
+def _rungs_of(w: "World", kind: str) -> list:
+    return sorted(rid for rid, r in w.rungs.items() if r.kind == kind)
+
+
+def _holding_a_site(w: "World", site_kind: str, rung_kind: str) -> list:
+    """The rungs of `rung_kind` that have a Site of `site_kind` at or beneath them."""
+    return sorted({r for s in w.sites.values() if s.kind == site_kind
+                   for r in ancestry(w, s.rung) if r in w.rungs and w.rungs[r].kind == rung_kind})
+
+
+#: `data/tensions.py::PLACE_SCALES`' kinds, each found in the world; `seat` is the holder's place and reads its card (`_places_for`).
+PLACE_FINDERS = {
+    "territory": lambda w: _rungs_of(w, "territory"),
+    "farming_territory": lambda w: _holding_a_site(w, "field", "territory"),
+    "settlement": lambda w: _rungs_of(w, "settlement"),
+    "harbour_town": lambda w: _holding_a_site(w, "harbour", "settlement"),
+    "garrison": lambda w: _holding_a_site(w, "garrison", "settlement"),
+    "household": lambda w: _rungs_of(w, "hearth"),
+}
+HUNGRY_BANDS = frozenset({world_q.HUNGER_STARVING, world_q.HUNGER_FLOOR_BANDS[0]})
+
+
+def _hungry_and_lived_in(w: "World", rid: str, seen: dict) -> bool:
+    """A household with someone living in it, in a settlement whose hunger band says a mouth is unfed or near it."""
+    if "homes" not in seen:
+        seen["homes"] = world_q.residence_of(w)
+    homes = seen["homes"]
+    if not any(home == rid for home in homes.values()):
+        return False
+    town = next((r for r in ancestry(w, rid) if r in w.rungs and w.rungs[r].kind == "settlement"), None)
+    if town is None:
+        return False
+    if "draw" not in seen:
+        seen["draw"] = world_q.subsistence_draw(w)
+    return world_q.hunger(w, town, seen["draw"])[0] in HUNGRY_BANDS
+
+
+def _stores_above_two_seasons(w: "World", rid: str, seen: dict) -> bool:
+    """Grain at and beneath a settlement above two seasons of its people's need; a place that needs none has no surplus to rot."""
+    need = world_q.demanded(w, rid).get("grain", 0)
+    held = sum((w.rungs[r].stores or {}).get("grain", 0) for r in {rid, *descendants(w, rid)} if r in w.rungs)
+    return need > 0 and held > 2 * need
+
+
+def _borders_broken_site(w: "World", rid: str, seen: dict) -> bool:
+    """A territory next to one holding a broken Site, `_broken_near`'s reading of broken (`condition <= 0`, which a works not yet raised also reads)."""
+    near = adjacent_territories().get(rid, frozenset())
+    return any(s.condition <= 0 and world_q.enclosing_territory(w, s.rung) in near for s in w.sites.values())
+
+
+#: `data/tensions.py::CONDITIONS`, each read of the world. `None` is no condition.
+PLACE_CONDITIONS = {
+    None: lambda w, rid, seen: True,
+    "not_poor_year": lambda w, rid, seen: world_q.season_spell(w, world_q.enclosing_territory(w, rid)) <= 0,
+    "stores_above_two_seasons": _stores_above_two_seasons,
+    "hungry_and_lived_in": _hungry_and_lived_in,
+    "borders_broken_site": _borders_broken_site,
+    "seat_held_free": lambda w, rid, seen: True,     # `_places_for` offers a seat's place only where its holder is live and free
+}
+if set(PLACE_FINDERS) | {tensions_data.SEAT_KIND} != set(tensions_data.PLACE_SCALES) or set(PLACE_CONDITIONS) - {None} != set(tensions_data.CONDITIONS):
+    raise Unspecified("the draw's place finders or conditions are not the card loader's", "loop/matter.py", needs="one list of each")
+
+
+def _places_for(w: "World", card, seen: dict) -> list:
+    """The rungs `card` may fall on this season, its condition held."""
+    if card.place_kind == tensions_data.SEAT_KIND:
+        places = [p for t in w.tenures if t.kind == "hold" and t.live and t.object == card.seat and t.subject in w.persons
+                  and not world_q.restrained(w, t.subject, DETAIN_KIND)
+                  and (p := world_q.place_of(w, t.subject)) in w.rungs]
+    else:
+        places = PLACE_FINDERS[card.place_kind](w)
+    return [p for p in places if PLACE_CONDITIONS[card.condition](w, p, seen)]
+
+
+def _recently_fallen(w: "World", seasons: int) -> set:
+    """`{(card id, place)}` for every card drawn fewer than `seasons` seasons ago, read off the log (AX-5: nothing about a card is stored)."""
+    out: set = set()
+    for e in reversed(w.log):
+        if w.tick - e.emitted_at >= seasons:
+            break
+        if e.kind == CARD_DRAWN:
+            for o in e.observed:
+                stem, _, cid = str(o.predicate).partition(":")
+                if stem == CARD_PREDICATE:
+                    out.add((cid, o.subject))
+    return out
+
+
+def draw_cards(w: "World", token: Token) -> None:
+    """E01 (DRW-1): one card a family a season, within `cards_per_territory`, `cards_per_realm` and `card_recurrence_seasons`. Which place a family falls on,
+    which card among those allowed there, and which family goes first are keyed draws on (seed, tick, place, purpose) -- the tick is the year and the season --
+    so one seed gives one draw. Each card that falls is one actorless `card.drawn` Event at its place, its id carried as the Observation
+    `(place, "card:<id>", True)`: at `learns: addressee` the value is None, which no ledger takes (WITNESS), so who stands there learns that some card
+    fell and not which. The Event reaches WITNESS through MATTER's emission buffer, so nothing is returned. The effects (`DRW-2`) are the card's own
+    writes. [ASSUMPTION; Jordan to correct: there is no chance of nothing; within the limits, each family with somewhere to fall does so each season.]"""
+    deck = [c for c in tensions_data.deck() if c.family in tensions_data.DRAWN_FAMILIES]
+    if not deck:
+        return
+    keyed = draw_factory(w.world_seed, lambda: w.tick)
+    recent = _recently_fallen(w, int(w.fixtures.get("card_recurrence_seasons")))
+    per_territory, per_realm = int(w.fixtures.get("cards_per_territory")), int(w.fixtures.get("cards_per_realm"))
+    used: dict = {}
+    seen: dict = {}
+    fallen = 0
+    families = sorted({c.family for c in deck}, key=lambda f: (keyed("realm", f"card_family:{f}").random(), f))
+    for family in families:
+        if fallen >= per_realm:
+            break
+        allowed: dict = {}
+        for card in sorted((c for c in deck if c.family == family), key=lambda c: c.id):
+            for place in _places_for(w, card, seen):
+                ground = world_q.enclosing_territory(w, place) or place
+                if used.get(ground, 0) < per_territory and (card.id, place) not in recent:
+                    allowed.setdefault(place, []).append(card)
+        if not allowed:
+            continue
+        place = max(sorted(allowed), key=lambda p: keyed(p, f"card:{family}").random())
+        card = keyed(place, f"card_pick:{family}").pick(allowed[place])
+        ground = world_q.enclosing_territory(w, place) or place
+        used[ground] = used.get(ground, 0) + 1
+        prior = w.last_emission_of(CARD_DRAWN, place)
+        fallen += 1
+        w.write("card", token, lambda: None, record_kind="Rung", fieldname="card", driver="Event", emits=CARD_DRAWN, subject=place,
+                causes=[prior] if prior else [ROOT],
+                observed=(Observation(place, f"{CARD_PREDICATE}:{card.id}", True if card.learns == "place" else None),))
+
+
 def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[Event]:
     w = self.w
     w.step = Step.MATTER
@@ -620,6 +755,9 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     for e in (actorless or []):
         w.log.append(e); emitted.append(e)
         TRACE.event(e.id, e.kind, e.causes)
+
+    # E01: THE SEASON'S CARDS, before anything a card may change is read (a drought is read by this season's yield).
+    draw_cards(w, token)
 
     # -- TERM MATURATION (#353 `:491-492`) ------------------------------
     # "MATTER matures terms; each maturation is A PERSON'S PAST ACT RIPENING, with `causes[]`
@@ -928,7 +1066,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
 
     # -- THE SHORTFALL FALLS A BODY (item 3b) -----------------------------------
     #
-    # ⚠⚠ `AX-5` NAMES THREE SELF-MOTIONS: matter wears, memory decays, a body falls. The write
+    # ⚠⚠ `AX-5` NAMES THE WORLD'S SELF-MOTIONS, among them: matter wears, memory decays, a body falls. The write
     # matrix licenses `(Person, body)` at `[MAT, RES]` (`social: false`, emitting `body.changed` /
     # `person.died`), and this is the producer at MATTER, so an empty larder is a fact about
     # somebody and not a number in a trace.
