@@ -9763,6 +9763,33 @@ rows:
     cite:      "B51.14's commit body (a991c5dc): 'the link removes every thread at seed 0 and all but one at seed 1. Reported, not investigated or fixed here.'; B51.13's body (8d1a0e18): 'NOT RUN: the four-season grid'"
     source:    "workplan v16 R01.motion/2 (B51.13, B51.14, B51.07); S-R01's close"
 
+# block HARDSHIP
+  - id:        H-2309
+    tier:      1
+    hole:      "HOW MUCH OF A REALM MUST STARVE FOR IT TO BE A DEARTH (v17 HARDSHIP/1, S3e). No document gives the share. It is read over the peopled settlements (those `world_q.hunger` does not read `empty`) with hunger begun and not ended."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `loop/matter.py::_hardship_crossings`, the one reader"
+    grade:     "assumption"
+    default:   "(1, 2) -- SHIPPED [ASSUMPTION; Jordan to correct]: a dearth begins when at least half the peopled settlements have hunger standing"
+    site:      "Fixtures dearth_opens_share, read ONLY by loop/matter.py::_hardship_crossings"
+    sweep:     [[1, 4], [1, 2], [3, 4]]
+    unblocks:  "the realm condition `dearth` (`world_q.ERA_CONDITION_READERS`), which the era cut reads and the court's `famine` strife row (`arrangements.yaml: context.strife_of`)"
+    cite:      "v17 HARDSHIP/1; `tests/test_hunger.py` (`test_dearth_opens_at_half_the_peopled_towns_and_closes_under_a_quarter`) runs the shipped value; the other arms have not been run (HARDSHIP/2 reads how often the line is crossed)"
+    source:    "workplan v17 part 2, HARDSHIP/1"
+
+  - id:        H-2310
+    tier:      1
+    hole:      "HOW FAR HUNGER MUST RECEDE FOR A DEARTH TO BE OVER (v17 HARDSHIP/1, S3e). A lower line than the opening one, so a realm hovering at it writes one start and no flicker. No document gives it."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `loop/matter.py::_hardship_crossings`, the one reader"
+    grade:     "assumption"
+    default:   "(1, 4) -- SHIPPED [ASSUMPTION; Jordan to correct]: a standing dearth ends when fewer than a quarter of the peopled settlements have hunger standing"
+    site:      "Fixtures dearth_closes_share, read ONLY by loop/matter.py::_hardship_crossings"
+    sweep:     [[1, 10], [1, 4], [1, 2]]
+    unblocks:  "the end of the realm condition `dearth`, which S3d and the era rule read"
+    cite:      "v17 HARDSHIP/1; `tests/test_hunger.py` runs the shipped value; the other arms have not been run"
+    source:    "workplan v17 part 2, HARDSHIP/1"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

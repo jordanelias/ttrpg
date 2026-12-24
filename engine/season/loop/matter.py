@@ -24,7 +24,7 @@ from ..data.fixtures import ROAD_HAZARD_ON
 from ..data.geography import adjacent_territories
 from ..data.matrix import Step
 from ..data.requires import SHORTFALL_PREDICATE, Observation
-from ..data.rosters import STANDING_CROSSED, require_member, roster, roster_map
+from ..data.rosters import DEARTH_BEGAN, DEARTH_ENDED, HUNGER_BEGAN, HUNGER_ENDED, STANDING_CROSSED, require_member, roster, roster_map
 from ..decision import agreement, standing_of
 from ..decision.budget import bands_below
 from ..gaps import Unspecified
@@ -436,6 +436,58 @@ def _standing_crossings(w: "World") -> list:
         TRACE.decision(f"{pid}'s standing gap crossed a band ({before} -> {after})", "19_PLAN step 23/S3-L5",
                        chose="RECORD the crossing; raise a question about the tellers; write nothing",
                        alternatives=["write a stress or a consequence (L5: a crossing MAY NEVER PRODUCE AN OUTCOME)"])
+    return out
+
+
+def _hardship_crossings(w: "World") -> list:
+    """v17 HARDSHIP/1 (S3e): HUNGER AND DEARTH HAVE A START AND AN END, one Event at each and none between.
+
+    A SETTLEMENT's hunger begins when `world_q.hunger` reads `starving` and ends only when it next reads `fed`;
+    the bands between, and `empty`, change nothing. The REALM's dearth begins when the share of its peopled
+    settlements with hunger begun reaches `Fixtures.dearth_opens_share` and ends when it falls below
+    `dearth_closes_share` (`H-2309`, `H-2310`). What stands is read from the log: the last such Event about the place.
+
+    ⚠ IT RECORDS AND DECIDES NOTHING, `_standing_crossings`' shape: no `changes`, no gate write, not returned to
+    be witnessed. `observed` names the place (`(rung, "hunger", band)` / `(realm, "dearth", towns hungry)`);
+    a start cites the place's last `stores.changed` (a dearth, the hunger starts standing), an end cites its start."""
+    standing: dict = {}
+    for e in w.log:
+        if e.kind in (HUNGER_BEGAN, HUNGER_ENDED, DEARTH_BEGAN, DEARTH_ENDED):
+            place = e.observed[0].subject
+            if e.kind in (HUNGER_BEGAN, DEARTH_BEGAN):
+                standing[place] = e.id
+            else:
+                standing.pop(place, None)
+    out: list = []
+
+    def record(kind: str, place: str, predicate: str, value, causes: list) -> str:
+        ev = Event(id=H(w.world_seed, w.tick, place, f"crossing:{kind}"), kind=kind, changes=[], causes=causes or [ROOT],
+                   emitted_at=w.tick, observed=(Observation(place, predicate, value),))
+        w.log.append(ev)
+        out.append(ev)
+        TRACE.event(ev.id, ev.kind, ev.causes)
+        return ev.id
+
+    draw = world_q.subsistence_draw(w)
+    peopled: list = []
+    for rid in sorted(w.rungs):
+        if w.rungs[rid].kind != world_q.HUNGER_KIND:
+            continue
+        band = world_q.hunger(w, rid, draw)[0]
+        if band != world_q.HUNGER_EMPTY:
+            peopled.append(rid)
+        if band == world_q.HUNGER_STARVING and rid not in standing:
+            prior = w.last_emission_of("stores.changed", rid)
+            standing[rid] = record(HUNGER_BEGAN, rid, "hunger", band, [prior] if prior else [])
+        elif band == world_q.HUNGER_FED and rid in standing:
+            record(HUNGER_ENDED, rid, "hunger", band, [standing.pop(rid)])
+    hungry = [standing[rid] for rid in peopled if rid in standing]
+    (on, of_on), (off, of_off) = w.fixtures.get("dearth_opens_share"), w.fixtures.get("dearth_closes_share")
+    for realm in sorted(r for r, g in w.rungs.items() if g.kind == world_q.REALM_KIND):
+        if realm not in standing and peopled and len(hungry) * of_on >= on * len(peopled):
+            record(DEARTH_BEGAN, realm, "dearth", len(hungry), hungry)
+        elif realm in standing and len(hungry) * of_off < off * len(peopled):
+            record(DEARTH_ENDED, realm, "dearth", len(hungry), [standing[realm]])
     return out
 
 
@@ -1280,6 +1332,8 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # emissions are not MATTER's output.
     emitted.extend(w._emitted_by_write)
     w._emitted_by_write.clear()
+    # -- HUNGER AND DEARTH BEGIN AND END (v17 HARDSHIP/1): read off the larders as this barrier leaves them; logged, not witnessed.
+    _hardship_crossings(w)
     TRACE.step("MATTER", "leave")
     w.frozen = True     # S26.2 -- frozen from END OF MATTER to START OF RESOLVE
     return emitted

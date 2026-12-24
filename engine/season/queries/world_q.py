@@ -9583,6 +9583,7 @@ def practice(w: World, p: Person, verb: str) -> int:
 
 from ..data import affiliations as _aff
 from .person_q import ABOUT_KEYS
+from ..data.rosters import DEARTH_BEGAN, DEARTH_ENDED, HUNGER_BEGAN, HUNGER_ENDED
 from ..data.rosters import ERA_CAPTIVE, ERA_CONDITIONS, ERA_HELD, ERA_TROUBLED, ERA_VACANT, FLOW_STAKE_CLASSES, FOREIGN_FACTION_IDS, RECORD_KIND_KEYS, STRAND_LINK_RULES, STRIFE_KINDS
 from ..state.gate import TENURE_CLOSED
 from ..state.containment import home_map
@@ -10382,15 +10383,23 @@ def _occupation_closes(e, a, rd: _StrifeReading) -> bool:
     return False
 
 
+def _kind_is(kind: str) -> Callable:
+    """A row whose Event IS its own turn: MATTER writes one where a hardship begins and one where it ends (`loop/matter.py::_hardship_crossings`)."""
+    return lambda e, a, rd: e.kind == kind
+
+
 #: B38.59: THE ONE TABLE OF THE ERA'S NAMED CONDITIONS, `{condition: (opens(e, a, rd) -> bool, closes(e, a, rd) -> bool)}`, read by `_reader_turns` over the log
 #: in order (`rd.memo` carries what a row remembers). `troubled` is read off the strands (`_troubled_turns`) and has no row. `schism` has none
-#: (`faction_q.influence_rung` exists now; no row reads a schism from it yet) and `dearth` none until the year's spell is an Event (R04.c6's B98.29): each reads `n/a`, never absent
+#: (`faction_q.influence_rung` exists now; no row reads a schism from it yet), so it reads `n/a`, never absent
 #: (`era_condition_na`). `minority` is a rule standing, B39's. A-86's conversion turn needs B38.17's `creed_bodies` and is not read here.
+ERA_HUNGER = "hunger"                  # one settlement's: read, and never an era's cut
 ERA_CONDITION_READERS = {
     "contested": (_contested_opens, _contested_closes),
     "civil_war": (_war_opens("civil_war"), _war_closes("civil_war")),
     "foreign_war": (_war_opens("foreign_war"), _war_closes("foreign_war")),
     "occupation": (_occupation_opens, _occupation_closes),
+    "dearth": (_kind_is(DEARTH_BEGAN), _kind_is(DEARTH_ENDED)),
+    ERA_HUNGER: (_kind_is(HUNGER_BEGAN), _kind_is(HUNGER_ENDED)),
 }
 for _c in ERA_CONDITION_READERS:
     require_member(_c, ERA_CONDITIONS, f"era condition reader {_c!r} is not in the roster", "B38.59", law="rosters.yaml -- era_conditions")
@@ -10401,6 +10410,8 @@ _ERA_EMITS = {
     "civil_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND),
     "foreign_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND),
     "occupation": (ARMY_ARRIVED_KIND, SEIZED_KIND),
+    "dearth": (DEARTH_BEGAN, DEARTH_ENDED),
+    ERA_HUNGER: (HUNGER_BEGAN, HUNGER_ENDED),
 }
 
 
@@ -10438,6 +10449,7 @@ def _eras(w: World, rd: _StrifeReading, strands: tuple) -> tuple:
     `[ASSUMPTION; medium; Jordan to correct; revert: any strife move under the realm, today's rule]` for `troubled`."""
     owner = {m.event: s.id for s in strands for m in s.moves}
     rule, turns = _turns(w, rd, strands)
+    turns = [t for t in turns if t.fact != ERA_HUNGER]      # v17 HARDSHIP/1: a settlement's hunger cuts no era and names none (S4 is the era rule's)
     moves = sorted((m for s in strands for m in s.moves if m.place is not None and rd.realm & set(rd.ancestry(m.place))),
                    key=lambda m: m.index)
     # one item per position: a turn that closes a condition sits after its move (`index + 0.5`), any other turn before it

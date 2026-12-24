@@ -4092,7 +4092,11 @@
           "source": "`04_CODE_ARCHITECTURE.md` \u00a7B.13 loader invariant 7 and `F.20b`: *\"the Event-kind roster is derived from every emission column, and the log accepts no other kind\"*. v9 SC-02 `22b` step 23, found by the B-P `layer-conformance` pass.",
           "note": "\u26a0 THE KINDS `loop/matter.py` LOGS DIRECTLY WITH NO WRITE BEHIND THEM -- an Event with `changes=[]` caused by deposits, which no `write_matrix.yaml` row and no verb row can declare (`\u00a7A.2`: MATTER emits *\"per matrix row\"*; its sibling `condition.band_crossed` is a matrix row's). `standing_crossed` is step 23's person-keyed band crossing: a record that a person's standing gap changed band, read only as a QUESTION about its tellers (`queries/world_q.py::standing_crossed`), never a write. The derived Event-kind roster (`data/verbs.py::EVENT_KINDS`) is the union of every emission column, `fold_kinds` and these.",
           "values": {
-            "standing_crossed": "standing.band_crossed"
+            "standing_crossed": "standing.band_crossed",
+            "hunger_began": "hunger.began",
+            "hunger_ended": "hunger.ended",
+            "dearth_began": "dearth.began",
+            "dearth_ended": "dearth.ended"
           }
         },
         "capabilities": {
@@ -6818,7 +6822,7 @@
         "era_conditions": {
           "source": "v16 B38.57 (`30_WR_A_the_era_is_a_named_period`, \"The resolution, decided\" 2): what is the matter with the realm, as the era reads it. Read by `data/rosters.py::ERA_CONDITIONS`.",
           "cite": "ED-WR-0066",
-          "note": "THE SEVEN CONDITIONS an era may stand under (`queries/world_q.py::Era.conditions`). `troubled` is read off the strands (a realm-rung strand with an opening other than a content opener, until it concludes); four of the other six (`contested`, `civil_war`, `foreign_war`, `occupation`) are read by their own row of `world_q.ERA_CONDITION_READERS`; `schism` (no `influence_rung` until R01.era/2) and `dearth` (no emitter until R04.c6's B98.29) have none, and a condition with no reader or whose Event kind no row emits reads `n/a` in the instrument, never absent. A condition opening while none stood ends the era, a further opening while one stands is of the era, and the last one closing ends it (R11).",
+          "note": "THE EIGHT CONDITIONS an era may stand under (`queries/world_q.py::Era.conditions`). `troubled` is read off the strands (a realm-rung strand with an opening other than a content opener, until it concludes); six of the other seven (`contested`, `civil_war`, `foreign_war`, `occupation`, `dearth`, `hunger`) are read by their own row of `world_q.ERA_CONDITION_READERS`; `schism` (no `influence_rung` until R01.era/2) has none; `hunger` is one settlement's and never cuts an era (`world_q._eras` drops it); and a condition with no reader or whose Event kind no row emits reads `n/a` in the instrument, never absent. A condition opening while none stood ends the era, a further opening while one stands is of the era, and the last one closing ends it (R11).",
           "values": [
             "troubled",
             "contested",
@@ -6826,7 +6830,8 @@
             "foreign_war",
             "occupation",
             "schism",
-            "dearth"
+            "dearth",
+            "hunger"
           ]
         },
         "strand_link_rules": {
