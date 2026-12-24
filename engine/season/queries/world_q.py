@@ -4729,7 +4729,7 @@ def _bound_for(w: World, p: Person, verb: str, payload: Any) -> Optional[str]:
     """v17 M.D1: where an act of `p`'s would take him: the place a journey names, or the one an order to him names that he would obey (`order_destination`); `None` for any other act."""
     named = payload if isinstance(payload, dict) else {}
     if verb in JOURNEY_VERBS:
-        return None if restrained(w, p.id, DETAIN_KIND) else named.get("to", named.get("subject"))
+        return None if restrained(w, p.id, DETAIN_KIND) else named.get("to") or named.get("subject")
     return ordered_to(w, p.id, named.get("subject")) if verb == "comply" else None
 
 
@@ -4794,7 +4794,9 @@ def approached(w: World, a: Act) -> Optional[str]:
 
 
 def stand_together(w: World, a: str, b: str) -> bool:
-    """v17 M.D3: do two living persons stand in one settlement?"""
+    """v17 M.D3: do two living persons stand in one settlement? One who died earlier in the stretch, with a meeting still before him, does not."""
+    if a not in w.persons or b not in w.persons:
+        return False
     at = home_settlement(w, a)
     return at is not None and at == home_settlement(w, b)
 
