@@ -301,8 +301,8 @@ def test_in27_a_king_who_commits_to_a_third_faction_is_no_theocracy():
 def test_in27_a_redundant_commit_by_act_is_not_credited():
     """MAJOR 2's falsifier. Arm 1 of the control below (the King planted into the Church by construction:
     the condition true, nothing reported), then the King folds a `commit` to the Church he already
-    coheres under. `commit` needs only the Proposition and `_eff_commit` mints a fresh edge, so the act
-    executes and changes nothing the condition reads -- it must not be reported as the antecedent."""
+    coheres under. Since BONDS/2
+    `_eff_commit` declines a second live word, so the act changes nothing -- it must not be reported as the antecedent."""
     w = build_realm(0)
     _, king = _king(w)
     for t in _membership(w, king, CROWN):
@@ -311,8 +311,8 @@ def test_in27_a_redundant_commit_by_act_is_not_credited():
     assert Q._ending_edges(w, _row("theocracy")) and Q.endings_reached(w) == [], "fixture"
     kinds = _fold(w, SeasonDriver(w), Act(id="in27_again", actor=king, verb="commit",
                                           payload={"subject": CHURCH}))
-    assert "commitment.made" in kinds and len(_membership(w, king, CHURCH)) == 2, kinds
-    assert Q.faction_holding(w, king) == CHURCH, "two commits to one faction are one faction"
+    assert kinds == ["commitment.refused"] and len(_membership(w, king, CHURCH)) == 1, kinds      # BONDS/2: a second live word opens nothing
+    assert Q.faction_holding(w, king) == CHURCH, "a refused second commit leaves the faction"
     assert Q._ending_edges(w, _row("theocracy")), "the condition still holds"
     assert Q.endings_reached(w) == [], "an act that changed nothing the condition reads was credited"
 
