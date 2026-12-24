@@ -61,11 +61,11 @@ def test_an_answer_to_an_order_names_the_order(kind, classes):
 
 
 def test_an_answer_named_by_another_operand_than_the_subject_names_the_opening_not_the_question():
-    """`transfer` answers `needy` through `to`. The thing is in no class list and is not what the question asks about."""
+    """`transfer` answers `needy` through `to`: the act's subject is the goods, and the place is not what the question asks about."""
     w0 = P.tiny_world()
     short = _opening(w0, "ev_short", "stores.changed", "rg_short")
     origin, dep = _unrelated(w0)
-    q = Question("q", "claim_landed", (), "claim_other", classes=(("rg_short", "Rung"),), occasions=(("rg_short", "needy"),))
+    q = Question("q", "claim_landed", (), "claim_other", classes=(("rg_short", "Needy"),), occasions=(("rg_short", "needy"),))
     w, d = _world(w0, q, origin, dep, short)
     w.persons[ACTOR].ledger.append(Claim("c_short", ACTOR, "rg_short", "shortfall:grain", 1, 0, "firsthand", 100, "own"))
     a = Act(id="a_send", actor=ACTOR, verb="transfer", payload={"subject": "goods", "to": "rg_short"}, scene=SCENE)
@@ -119,7 +119,8 @@ def test_in_a_season_no_prompt_names_a_later_event_and_standing_wants_name_none(
         sc = w.acts.scene_of(aid)
         q = getattr(sc, "occasion", None)
         if p is not None:
-            assert position[p] < first, (a.verb, p)
+            # an engine-formed act names the act that formed it, which is no Event: that act's own first Event comes no later than this one
+            assert (own.get(p, first) <= first) if p in w.acts else (position[p] < first), (a.verb, p)
             prompted += 1
         if q is not None and q.source == "need":
             if p is None:

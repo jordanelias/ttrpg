@@ -6947,6 +6947,15 @@
             ],
             "Wounded": [
               "body.changed"
+            ],
+            "Needy": [
+              "stores.changed"
+            ],
+            "Complaint": [
+              "stores.changed"
+            ],
+            "Unfinished": [
+              "site.built"
             ]
           }
         },

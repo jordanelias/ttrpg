@@ -46,8 +46,9 @@ if TYPE_CHECKING:                       # pragma: no cover
 
 
 def prompt_of(w, act) -> Optional[str]:
-    """v17 S2: THE ID OF THE EVENT THAT PROMPTED `act`, or `None` where no Event did (a standing want, a hand-built act, an act not
-    yet folded). The one read of `Act.prompt`; `loop/resolve.py::_act_events` is its one writer."""
+    """v17 S2: THE ID OF THE EVENT THAT PROMPTED `act` -- for an engine-formed act (a guard's `capture`), the id of the act whose outcome
+    formed it, which is no Event -- or `None` (a standing want, a hand-built act, an act not yet folded). The one reader outside its
+    writer, `loop/resolve.py::_act_events`."""
     return act.prompt
 
 

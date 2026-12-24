@@ -380,7 +380,7 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
     # is the one matcher (the act's subject, or the slot its `occasion_answers` row names). An id the question is itself ABOUT keeps the
     # question's Event below; a thing with no opening Event in the log (a standing want) is prompted by nothing.
     person = w.persons.get(a.actor)
-    if occ is not None and person is not None:
+    if occ is not None and person is not None and w.fixtures.get("standing_occasion_cause"):     # off: the question's Event, as before
         answered = occasion_of(person, SimpleNamespace(verb=a.verb, subject=subject_of(a),
                                                        operands=a.payload if isinstance(a.payload, dict) else {}), occ, w.fixtures)
         if answered is not None and answered[0] not in occ.asked_about():
@@ -2047,8 +2047,7 @@ def _act_events(self, w: "World", a: Act, kinds, changes=None, degree=None,
             "fold_kinds`); a definition living as a literal in a body is what ID-12 refuses.")
     occasion = self._occasion_ids(w, a)
     cited = list(dict.fromkeys([a.id, *((formed_by,) if formed_by else ()), *occasion]))
-    # v17 S2: WHAT PROMPTED THE ACT (`state/attribution.py::prompt_of`). The first fold's answer stands: a deferred act folds again at
-    # ENCOUNTER, after the log has gained this season's Events.
+    # v17 S2: WHAT PROMPTED THE ACT (`state/attribution.py::prompt_of`). A deferred act folds twice; the first fold that finds one wins.
     if a.prompt is None:
         a.prompt = formed_by or (occasion[0] if occasion else None)
     return [Event(H(w.world_seed, w.tick, a.actor, f"{k}:{a.id}"),
