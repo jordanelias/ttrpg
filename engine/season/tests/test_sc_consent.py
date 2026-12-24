@@ -22,7 +22,7 @@ from ..boot.realm import place_person, seed_seat_news
 from ..state.carriers import Act, Event, Office, Record, Tenure, View
 from ..decision import opening_set
 from .test_cr56_matter_stamped import _witnessed
-from .test_u7_remit import DUKE, JUDGE, OUTSIDER, PARTY, _determine, _fold, _kinds, _requisition, _world
+from .test_u7_remit import DUKE, JUDGE, OUTSIDER, _determine, _fold, _kinds, _requisition, _world
 from .test_in45_carry import _carry
 from ._gov_fixtures import give_by_hand
 from ..loop.driver import SeasonDriver
@@ -202,10 +202,10 @@ def test_a_count_petition_is_carried_to_the_polity_bench_and_docks_its_maker(mon
     assert _kinds(out) == ["petition.filed"]
     assert _kinds(_fold(w, d, _carry("c_own", actor=DUKE, subject="pet_D"))) == ["carry.refused"] and not w.docket
     w, d = _world()
-    out = _fold(w, d, Act(id="file_p", actor=OWNER, verb="petition", payload={"record": "pet_P", "subject": PARTY, "to": DUKE, "from": "S"}))
+    out = _fold(w, d, Act(id="file_p", actor=OWNER, verb="petition", payload={"record": "pet_P", "subject": "p_low", "to": DUKE, "from": "S"}))
     assert _kinds(out) == ["petition.filed"] and world_q.carried_row(w, "pet_P") == world_q.FALLBACK_ROW
     assert _kinds(_fold(w, d, _carry("c_acc", actor=OWNER, subject="pet_P"))) == ["petition.carried"]
-    assert world_q.docketed(w, PARTY)[0]["arrangement"] == world_q.FALLBACK_ROW
+    assert world_q.docketed(w, "p_low")[0]["arrangement"] == world_q.FALLBACK_ROW
     w, d = _world()                                          # v17 COURTS/1: `OUTSIDER` stands outside the duchy, so no bench up the Duke's chain can hear an accusation of him
     out = _fold(w, d, Act(id="file_o", actor=OWNER, verb="petition", payload={"record": "pet_O", "subject": OUTSIDER, "to": DUKE, "from": "S"}))
     assert _kinds(out) == ["petition.filed"]
