@@ -40,6 +40,7 @@ from types import SimpleNamespace as NS
 
 import pytest
 
+from ..data.fixtures import DEFAULT_FIXTURES
 from ..harness import arc as ARC
 from ..harness import chronicle as CH
 from ..harness import storybar as SB
@@ -222,7 +223,7 @@ def _rc(subject, field="capability"):
 
 def _world(log):
     """The slice of `World` that `arc.consequence_acts` and `chronicle.main` read."""
-    return NS(log=log, persons={}, tenures=[], offices={}, acts=NS(scene_of=lambda act_id: None),
+    return NS(log=log, persons={}, tenures=[], offices={}, acts=NS(scene_of=lambda act_id: None, get=lambda act_id: None), rungs={}, fixtures=DEFAULT_FIXTURES,
               class_of=lambda sub: "Person" if sub.startswith("p") else None)
 
 
