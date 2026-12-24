@@ -35,7 +35,7 @@ from ..data.matrix import Step, WriteClass
 from ..harness import probes as P
 from ..loop import resolve as _resolve_mod
 from ..loop.driver import SeasonDriver, mint_token
-from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
+from ._commit_helpers import commits_at, declarations_at  # B28.08: a planted `commit` folds at Success (it is drawn); `declarations_at` the same for `create_record`
 from ..queries import world_q
 from ..state.carriers import Act
 
@@ -98,9 +98,10 @@ def _declare(w, d, key, plan, at, actor=ABSENT, terms=3, kind=world_q.WORKS_KIND
     next -- the act declares its stages (§13.1), so the test does not lean on `H-80`'s default."""
     stages = [(w.tick + i + 1, f"term{i + 1}", key) for i in range(terms)]
     content = {"plan": plan, "at": at} if kind == world_q.WORKS_KIND else None
-    return _fold(w, d, Act(id=key, actor=actor, verb="create_record",
-                           payload={"record": key, "kind": kind, "subject_matter": content,
-                                    "rung": at, "stages": stages}))
+    with declarations_at():                              # the declaration is plumbing here (S-R04 drew it): the question of every caller is what follows it
+        return _fold(w, d, Act(id=key, actor=actor, verb="create_record",
+                               payload={"record": key, "kind": kind, "subject_matter": content,
+                                        "rung": at, "stages": stages}))
 
 
 def _stock(w, rung, plan):
