@@ -3225,9 +3225,9 @@ def check_clock_kinds(kinds) -> None:
 
 
 def _load_occasion_answers(raw) -> dict:
-    """v14 B48.02 (D-5): `rosters.yaml: rosters.occasion_answers` -> `{occasion: {answered_by, slot, needs, steps, narrows}}`, the defaults applied (`slot` `subject`,
+    """v14 B48.02 (D-5): `rosters.yaml: rosters.occasion_answers` -> `{occasion: {answered_by, slot, needs, steps, narrows, cohorts_only}}`, the defaults applied (`slot` `subject`,
     `needs` `none`, `steps` `None`: the row carries no worth of its own; `narrows` `False`). Refused at load: a row that is no mapping, a key beyond `answered_by`/`slot`/
-    `needs`/`steps`/`narrows`, `answered_by:` that is not a non-empty list of names, `slot:` that is neither a string nor a non-empty list of strings (B51.15: stored as a tuple of keys, one or several), `needs:` outside `none`/`shortfall`, `steps:` that
+    `needs`/`steps`/`narrows`/`cohorts_only`, `answered_by:` that is not a non-empty list of names, `slot:` that is neither a string nor a non-empty list of strings (B51.15: stored as a tuple of keys, one or several), `needs:` outside `none`/`shortfall`, `steps:` that
     is not a finite number >= 0. Whether each verb is a row is `decision/choose.py`'s, and whether each key names a term `queries/world_q.py`'s (neither
     is read here). `{}` for no block.
     v14 B49.02: `narrows:` (a boolean, default false; any other value is refused, and `true` on a `slot:` other than `subject` is refused, since formation narrows the
@@ -3236,14 +3236,14 @@ def _load_occasion_answers(raw) -> dict:
     out, bad = {}, []
     if raw is not None and not isinstance(raw, dict):
         raise Unspecified(f"`rosters.yaml: rosters.occasion_answers` refused: {raw!r} is no mapping of occasion to row", "rosters.yaml -- rosters.occasion_answers",
-                          needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>}`",
+                          needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>, cohorts_only: <bool>}`",
                           law="v14 B48.02 (D-5) -- an occasion names the verbs that answer it; a row that names none answers nothing")
     for occasion, row in (raw or {}).items():
-        if not isinstance(row, dict) or set(row) - {"answered_by", "slot", "needs", "steps", "narrows"} or "answered_by" not in row:
-            bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], slot: ..., needs: ..., steps: ..., narrows: ...}}`")
+        if not isinstance(row, dict) or set(row) - {"answered_by", "slot", "needs", "steps", "narrows", "cohorts_only"} or "answered_by" not in row:
+            bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], slot: ..., needs: ..., steps: ..., narrows: ..., cohorts_only: ...}}`")
             continue
         vs, slot, needs, steps = row["answered_by"], row.get("slot", "subject"), row.get("needs", "none"), row.get("steps")
-        narrows = row.get("narrows", False)
+        narrows, cohorts_only = row.get("narrows", False), row.get("cohorts_only", False)
         if not (isinstance(vs, list) and vs and all(isinstance(v, str) for v in vs)):
             bad.append(f"{occasion!r}: `answered_by:` {vs!r} is not a list of verb names")
         elif not isinstance(slot, str):
@@ -3254,8 +3254,10 @@ def _load_occasion_answers(raw) -> dict:
             bad.append(f"{occasion!r}: `steps:` {steps!r} is not a finite number >= 0")
         elif not isinstance(narrows, bool) or (narrows and slot != "subject"):
             bad.append(f"{occasion!r}: `narrows:` {narrows!r} is not a boolean, or is true on a `slot:` other than `subject`")
+        elif not isinstance(cohorts_only, bool) or (cohorts_only and slot != "subject"):
+            bad.append(f"{occasion!r}: `cohorts_only:` {cohorts_only!r} is not a boolean, or is true on a `slot:` other than `subject`")
         else:
-            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows}
+            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows, "cohorts_only": cohorts_only}
     if bad:
         raise Unspecified("`rosters.yaml: rosters.occasion_answers` refused: " + "; ".join(bad), "rosters.yaml -- rosters.occasion_answers",
                           needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>}`",
@@ -3272,6 +3274,11 @@ OCCASION_ANSWERS = _load_occasion_answers(_ROSTERS.get("occasion_answers"))
 OCCASION_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() if v in r["answered_by"])
                     for v in {v for r in OCCASION_ANSWERS.values() if r["narrows"] for v in r["answered_by"]}
                     if all(r["narrows"] for r in OCCASION_ANSWERS.values() if v in r["answered_by"])}
+#: (Jordan, 2026-12-24) `{verb: frozenset(occasion names)}` for each verb EVERY row answering it gates for the common people (`cohorts_only: true`): a cohort
+#: (`Person.is_cohort`) forms it only on a question that names one of those (`decision/options.py::_opening_set`); a named person forms it as before.
+OCCASION_COHORT_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() if v in r["answered_by"])
+                           for v in {v for r in OCCASION_ANSWERS.values() if r["cohorts_only"] for v in r["answered_by"]}
+                           if all(r["cohorts_only"] for r in OCCASION_ANSWERS.values() if v in r["answered_by"])}
 
 
 def church_faction() -> Optional[str]:

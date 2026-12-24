@@ -5860,12 +5860,16 @@ def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
         if seat is not None and commands(w, getattr(_creating_act(w, rec.id), "actor", None), seat, p.id):
             out.add(rec.id)
     answered = {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS and c.doer == p.id}
-    return tuple(sorted(rid for rid in out - answered if not is_spent(w.records[rid])))
+    return tuple(sorted(rid for rid in out - answered if (challenge_open(w, w.records[rid], p.id)
+                                                          if w.records[rid].kind == CHALLENGE_KIND else not is_spent(w.records[rid]))))
 
 
 #: B28.02 (S1-B §1): THE KINDS A TENDER OF A DOCUMENT IS WITNESSED AS -- every kind the `rosters.yaml: delivery_sourced` rows emit at any band (`give`: the hold taken,
 #: the protest, the tender declined at Failure), derived off the rows and never spelt here. A ceded rung's kind is among them and names a rung, never a Record, so `served` never reads it.
 TENDER_KINDS = frozenset(k for v in DELIVERY_SOURCED for k in VERB_TABLE[v].emits)
+#: WAR/1: WHAT THE CHALLENGED HEARS WHEN HE IS CALLED OUT TO HIS FACE -- the call-out made (`challenge.issued`) or laughed off (`challenge.failed`),
+#: the first kind of each of those bands of the row. A firsthand claim of either on the challenge's Record serves it (`served_at`).
+CHALLENGE_SPOKEN_KINDS = frozenset(VERB_TABLE["challenge"].emits_at(DEGREE_LABEL[d])[0] for d in (Degree.SUCCESS, Degree.FAILURE))
 
 
 def served(w: World, rid, pid) -> bool:
@@ -5879,12 +5883,14 @@ def served(w: World, rid, pid) -> bool:
 
 def served_at(w: World, rid, pid) -> Optional[int]:
     """THE TICK THE DOCUMENT `rid` WAS FIRST SERVED ON `pid` (B28.06, S1-D §3: the answer window starts from it), or `None` where it is not served (`served`'s reading,
-    of which this is the one body): the earliest `when` among his firsthand claims of a tender of it."""
+    of which this is the one body): the earliest `when` among his firsthand claims of a tender of it, and for a challenge of having heard it in person
+    (`CHALLENGE_SPOKEN_KINDS`, WAR/1)."""
     rec = w.records.get(rid) if isinstance(rid, str) else None
     p = w.persons.get(pid) if isinstance(pid, str) else None
     if rec is None or p is None or pid not in addressees_of(rec.subject_matter):
         return None
-    return min((c.when for c in p.ledger if c.subject == rid and c.predicate in TENDER_KINDS and c.firsthand), default=None)
+    kinds = TENDER_KINDS | CHALLENGE_SPOKEN_KINDS if rec.kind == CHALLENGE_KIND else TENDER_KINDS
+    return min((c.when for c in p.ledger if c.subject == rid and c.predicate in kinds and c.firsthand), default=None)
 
 
 def challenge_declined_by(w: World, rid: str) -> Optional[str]:
@@ -5894,8 +5900,8 @@ def challenge_declined_by(w: World, rid: str) -> Optional[str]:
     a kind that answers it (`CHALLENGE_ANSWER_KINDS`: he never accepted); and no earlier ripening of it at or after that due tick has already read it (a ripening of
     an earlier tick in the log; one decline per challenge). Resolver-side and read-only."""
     rec = w.records.get(rid) if isinstance(rid, str) else None
-    if rec is None or rec.kind != CHALLENGE_KIND:
-        return None
+    if rec is None or rec.kind != CHALLENGE_KIND or rec.subject_matter.get("force") == DEGREE_LABEL[Degree.FAILURE]:
+        return None                                    # WAR/1: a call-out laughed off costs its refuser nothing
     return _served_unanswered(w, rec, CHALLENGE_ANSWER_KINDS)
 
 
@@ -6007,13 +6013,32 @@ def is_spent(rec) -> bool:
     return any(isinstance(st, tuple) and len(st) > 1 and st[1] == SPENT_STAGE for st in rec.stages)
 
 
+def challenge_open(w: World, rec, pid: str) -> bool:
+    """WAR/1: IS CHALLENGE `rec` STILL `pid`'s TO ANSWER -- the one reading, asked by the prompt (`challenges_heard`, `writs_addressed`), by the fold
+    (`_eff_kill`) and by a second `challenge` (`_eff_challenge`). Closed once fought (`is_spent`), once his own ledger holds an answer of his (a duel that
+    ended untouched spends nothing), or once the answer window has passed since it was served on him (`served_at` + `challenge_answer_ticks`). The season
+    the window ends in stays open until the ripening is read: once his ledger holds his own `challenge.declined` of that season, later laps find it closed."""
+    if is_spent(rec):
+        return False
+    p = w.persons.get(pid)
+    declared = VERB_TABLE["accept"].emits_at(DECLARED)     # an `accept` only declared may yet be refused at the fight, and then nothing was answered
+    if p is not None and any(c.doer == pid and c.subject == rec.id and c.predicate in CHALLENGE_ANSWER_KINDS and c.predicate not in declared
+                             for c in p.ledger):
+        return False
+    at = served_at(w, rec.id, pid)
+    if at is None:
+        return True
+    due = at + w.fixtures.get("challenge_answer_ticks")
+    return w.tick < due or (w.tick == due and not any(c.predicate == CHALLENGE_DECLINED_KIND and c.doer == pid and c.when == due for c in p.ledger))
+
+
 def challenges_heard(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
     """THE CHALLENGES ADDRESSED TO `p` THAT HE HAS HEARD OF (`addressed_records`, `CHALLENGE_KIND`), the occasion
     `accept` forms on (14_VERBS_PHYSICAL_A A4): a challenge is minted into the challenger's hand and reaches the
     challenged only by a `give`. Stamped by `questions_for` as `Record` (`World.class_of`); `accept`'s cell asks
     nothing of holding (`names:to`, `names:actor`, `with`, `individual`). `()` for nearly everyone.
-    B28.07 (S1-D edit 6a): a challenge carrying the `SPENT_STAGE` (`is_spent`) is not heard -- it was fought once, and forms no second `accept`."""
-    return tuple(rid for rid in addressed_records(w, p, CHALLENGE_KIND, named) if not is_spent(w.records[rid]))
+    B28.07 (S1-D edit 6a), widened by WAR/1: a challenge no longer open to him (`challenge_open`: fought, answered or lapsed) is not heard."""
+    return tuple(rid for rid in addressed_records(w, p, CHALLENGE_KIND, named) if challenge_open(w, w.records[rid], p.id))
 
 
 def warrants_for(w: World, actor: str, named: str, verb: str = "arrest") -> tuple:
@@ -7102,7 +7127,8 @@ _UNDRAWN_FORCE = _FORCE_BY_BAND[DEGREE_LABEL[Degree.SUCCESS]]
 def _covenant_strength(w: World, rid, at: "int | None" = None) -> float:
     """THE ONE BODY OF `covenant_in_force` AND `breach_strength`: `force x min(commit_weight)` over the parties of the covenant Record `rid`, `0.0` where it is none (no Record, a kind that is no dispensation, an
     instrument no act of a `rosters.yaml: terms_drafted` verb made, terms that name no Proposition) or where a party holds no `commit` on its terms. The parties are its maker (`issuer_of`) and each man its `to` names;
-    a party's commit is his strongest one on the terms that is live, or, for `at` a tick, live or closed at that tick (the moment of a release, `breach_strength`)."""
+    a party's commit is his strongest one on the terms that is live, or, for `at` a tick, live or closed at that tick (the moment of a release, `breach_strength`). BONDS/3 (v17, change 6): a party
+    other than the maker counts only a commit no older than the paper -- a word given before the terms were drawn up is no answer to it."""
     rec = w.records.get(rid) if isinstance(rid, str) else None
     content = getattr(rec, "subject_matter", None)
     if rec is None or rec.kind != "dispensation" or not isinstance(content, dict):
@@ -7112,9 +7138,11 @@ def _covenant_strength(w: World, rid, at: "int | None" = None) -> float:
     if terms not in w.propositions or getattr(act, "verb", None) not in TERMS_DRAFTED:
         return 0.0
     parties = {act.actor, *((to,) if isinstance(to, str) else to or ())}
+    drawn = made_at(w, rid)     # the season, not the lap: no edge carries the lap, so a word given earlier in the drafting season counts
     held = {}
     for t in w.tenures:
-        if t.kind == "commit" and t.object == terms and t.subject in parties and (t.live if at is None else t.until in (None, at)):
+        if (t.kind == "commit" and t.object == terms and t.subject in parties and (t.subject == act.actor or t.since >= drawn)
+                and (t.live if at is None else t.until in (None, at))):
             held[t.subject] = max(held.get(t.subject, 0.0), commit_weight(w, t))
     if set(held) != parties:
         return 0.0
@@ -7948,6 +7976,38 @@ def short_here(w: World, p: Person) -> Optional[str]:
     return here if short else None
 
 
+def place_destroyed(w: World, pid: str) -> bool:
+    """HAS `pid` NO PLACE BECAUSE IT WAS DESTROYED: no live `contain`, and the one that ended last names a rung the world no longer holds. Having no location is not enough
+    (a person on a road stands in no place and their last place still stands)."""
+    p = w.persons.get(pid)
+    if p is None:
+        return False
+    edges = [t for t in p.tenures if t.kind == "contain"]
+    if not edges or any(t.live for t in edges):
+        return False
+    return max(edges, key=lambda t: t.until).object not in w.rungs
+
+
+def uprooted(w: World, p: Person) -> bool:
+    """IS `p` HUNGRY, HOMELESS OR IN DANGER (Jordan, 2026-12-24, ruled: the common people move only then) -- three facts that already stand, read off `p`'s own ledger and edges:
+      * HUNGRY: `short_here`, the complaint's and the riot's own test (a recent shortfall claim about where he stands);
+      * HOMELESS: no live `contain` (where he is) or no live `reside` (`lives_in`, where he lives) -- a razing closes both; or lodged off the ground he lives on (a Partial `migrate`
+        moves `contain` and leaves `reside`, and he may settle from where he stands);
+      * IN DANGER: his recent ledger (`short_here`'s window) holds a `march.declared` claim about the ground he stands or lives on, that rung or one above it -- an army has
+        marched there. `fronts_known`'s fact, read without its muster seat.
+    `questions_for` is its one caller. A claim counts for `Fixtures.estimate_window_seasons` (20 shipped), so one short season or one march frees him for that long.
+    [ASSUMPTION; medium; Jordan to correct: "in danger" is a march heard of on his ground, whoever's army it is; a
+    wound, a plague or a ravaged site is not counted. Revert: drop the term, `OCCASION_TERMS`' `uprooted` and the `occasion_answers` row.]"""
+    here, home = containing_rung_of(p), lives_in(p)
+    if here is None or home is None or short_here(w, p) is not None:
+        return True
+    if home not in ancestry(w, here) and here not in ancestry(w, home):
+        return True
+    marched = VERB_TABLE["march"].emits_at(DECLARED)[0]
+    named = {c.subject for c in recent_claims(p.ledger, w.fixtures.get("estimate_window_seasons")) if c.predicate == marched}
+    return bool(named) and not named.isdisjoint(set(ancestry(w, here)) | set(ancestry(w, home)))
+
+
 def riot_place(w: World, p: Person) -> Optional[str]:
     """THE ONE PLACE `p` MAY RISE AT (v16 B38.84; B38.51 D1, parity M2: one subject per (person, place), never a Site), or `None`: where he is short
     (`short_here`), provided some seat's purview reaches it (`seats_over(w, here)`): the place IS where he stands, not the rung of the seat over it. (The first
@@ -8186,7 +8246,7 @@ OCCASION_TERMS = (
     "complaint", "governor", "petition_held", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
     "paper", "damning", "warranted", "consulted", "site", "here",   # v12 B26.09-B26.15: the classed terms the material and physical verbs added (each name its producer's noun)
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
-    "estate",                                      # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
+    "estate", "uprooted",                          # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
     "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
     "unrest",      # B21s.03: the governors of a town he holds a sign of unrest about
     "aggrieved",      # v14 B51.04: the holders his own ledger says wronged him past the bar, as the matter of a petition (`aggrieved_at`)
@@ -9098,6 +9158,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # v12 B26.18 (SOCIAL-026, EPISTEMIC-020; [ASSUMPTION; medium; Jordan to correct; revert: drop these lines and the `lead` row of `occasion_answers`]), APPENDED LAST: WHAT HIS LEADS
     # ARE ABOUT (`leads_named`), as the occasion `lead`, NAMED ONLY: no classed referent is added, so formation is untouched and only the occasion's worth reads it. Rides the question
     # he answers and never raises one (`Paper`'s shape).
+    if out and p.is_cohort and uprooted(w, p):
+        # (Jordan, 2026-12-24) THE COMMON PEOPLE'S NEED, NAMED ONLY, as `lead`: no classed referent, and the id is the person's own, so no candidate's subject matches it and it adds no
+        # worth. `rosters.yaml: occasion_answers`' `uprooted` row (`cohorts_only`) has a cohort form `migrate` only on a question that names it.
+        out[0] = _stamped(out[0], (), w, named=((p.id, "uprooted"),))
     if out and (lead := leads_named(p)):
         out[:1] = [_stamped(out[0], (), w, (), tuple((i, "lead") for i in lead))]
     # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`); `()` for every man while `upkeep_lead` is `None`.
@@ -9339,6 +9403,10 @@ class WorldReader:
             # reads `floors[use]` and the reading collapses to the prose.
             return min(floors.values())
         if stem == "contain.path":
+            # (Jordan, 2026-12-24) A PERSON WHOSE PLACE WAS DESTROYED (a razing, H-228) MAY SET OUT FOR ANY RUNG -- there is no ground to have no road from, so
+            # this includes a rung across the border (a separate root). `audience` and `room` are still asked of the destination.
+            if subject in w.persons and place_destroyed(w, subject):
+                return True if arg in w.rungs else UNKNOWN
             if subject not in w.rungs or arg not in w.rungs:
                 return UNKNOWN
             if subject == arg:
