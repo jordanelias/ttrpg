@@ -14,7 +14,7 @@ budget.   NO World in scope."*
                    imports `choose`)
 
 `budget`, `opening_set` and `assemble` are the `decision/` members `04:133` names.
-    choose.py      make_chooser · pack_scenes · make_ranker · release
+    choose.py      make_chooser · pack_scenes · make_ranker · release · answer_request · settle_requests
                    (`align` is `data.verbs.align`, `stance_toward` is `queries.person_q.stance_toward`)
     budget.py      budget · body_band_penalty · Allowance · first_reply · days_taken
     sheet.py       v10 REM-30 (IN-47): the character sheet's spaces -- creation_sheet · seat ·
@@ -59,7 +59,7 @@ identical, which is the fabricated null `CLAUDE.md` §0.1 pt 4 calls the worse d
 # by name for its importers, and so not in `__all__`, which lists only what a member of this package defines.
 # ---------------------------------------------------------------------------
 from .budget import Allowance, body_band_penalty, budget, days_taken, first_reply
-from .choose import make_chooser, pack_scenes
+from .choose import Request, answer_request, make_chooser, pack_scenes, settle_requests
 from .options import (
     agreement, containing_rung_of, operand_bags, operands_for, opening_set, project,
     person_side_eligible, standing_of, store_kind_of,

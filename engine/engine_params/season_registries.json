@@ -4307,7 +4307,10 @@
           "note": "\u26a0 THE KINDS THE FOLD EMITS WHEN NO VERB ROW DECLARES ONE -- the two that were body literals in `loop/resolve.py` (`F.20b`: *\"a definition living as a literal in a body is what ID-12 refuses\"*). `ineligible` is the kind of an act whose actor is gone (S27.1) or whose eligibility declined on a row that declares no kind for that clause; `refused` is the fallback of every other refusal point. The CLOSED SET OF KEYS is what `loop/resolve.py` reads and the loader checks (`data/rosters.py::check_fold_kinds`): a key the fold reads and this roster lacks, or a key nothing reads, refuses the load naming this row. The derived Event-kind roster (`data/verbs.py::EVENT_KINDS`) is the union of every emission column and these two. `F.20b` also names `contest.resolved` as a third literal; the live fold emits none of that name (a contest's outcome is the verb row's degree-keyed `emits:`).",
           "values": {
             "ineligible": "act.ineligible",
-            "refused": "act.refused"
+            "refused": "act.refused",
+            "approach_refused": "approach.refused",
+            "approach_deferred": "approach.deferred",
+            "approach_lapsed": "approach.lapsed"
           }
         },
         "logged_kinds": {
@@ -15599,6 +15602,18 @@
           "social": "false",
           "by": "DR-3",
           "emits": "`condition.attached`"
+        },
+        {
+          "kind": "Booking",
+          "field": "day",
+          "steps": [
+            "RES"
+          ],
+          "class": "ACTS",
+          "social": "false",
+          "by": "v17 M.D3: a meeting put off to another day (`World.booked`), written by RESOLVE as it carries out the answer and taken away by `loop/calendar.py::fall_due` on its day. Not social: the agreement was the two persons'; this is the day it falls on.",
+          "emits": "\u2014",
+          "unproduced": "H-2348: no verb writes it. An answer is not an act: it is given at the end of DELIBERATE and `approach.deferred` (`rosters.yaml: fold_kinds`) says it was."
         },
         {
           "kind": "Date",

@@ -17,7 +17,7 @@ from typing import Any, Optional
 from ..data import load_all
 from ..data.matrix import WriteClass
 from ..data.days import season_days, stretch_days
-from ..data.rosters import FOLD_INELIGIBLE, FOLD_REFUSED
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, FOLD_INELIGIBLE, FOLD_REFUSED
 from ..data.verbs import VERB_TABLE, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
 from ..state.carriers import Act, Event, subject_of
@@ -144,9 +144,9 @@ def _other_of(a) -> Optional[str]:
 
 
 def _refusals(verb: str) -> tuple:
-    """The Event kinds that say an act of `verb` was turned away: its row's own, and the fold's two."""
+    """The Event kinds that say an act of `verb` was turned away: its row's own, the fold's two, and (v17 M.D3) that whoever he went to said no, or another day."""
     row = VERB_TABLE.get(verb)
-    return (*(row.emits_on_refusal or () if row is not None else ()), FOLD_INELIGIBLE, FOLD_REFUSED)
+    return (*(row.emits_on_refusal or () if row is not None else ()), FOLD_INELIGIBLE, FOLD_REFUSED, *APPROACH_KINDS)
 
 
 class SeasonDriver:
@@ -262,7 +262,7 @@ class SeasonDriver:
         self._spent: dict = {}
         # v17 M.C: who came to hold what on each day folded and not yet witnessed (`loop/witness.py::keep_holders`).
         self._holders: dict = {}
-        # v17 M.C: the last day each person is taken up to this season; his first free day is the next.
+        # v17 M.C: `{person: {day, ...}}`, the days of this season each has something on (v17 M.D3: a day given to somebody who came to them among them).
         self._busy: dict = {}
         # `(tick, day)` (the first day of the stretch he chose in) of each person's last deliberation — `questions_for`'s `since`.
         self._deliberated_at: dict = {}
@@ -275,7 +275,7 @@ class SeasonDriver:
         # may be retried are different sets; only the second is kept. (S-R03.01 narrows the retry: `_refused`, below.)
         self._realised: dict = {}
         # S-R03.01: a PRECONDITION refusal (a refusal event with no degree) closes its opportunity to the same actor through the same
-        # seat until news of its subject or its counterparty reaches his ledger, within the season: `{actor: {`refusal_key`: (subject, counterparty, tick, day, the first day of its stretch)}}`.
+        # seat until news of its subject or its counterparty reaches his ledger, however many seasons on (v17 M.D3), and so does a no from the person he went to: `{actor: {`refusal_key`: (subject, counterparty, tick, day, the first day of its stretch)}}`.
         # `loop/deliberate.py::_closed_by_refusal` reads it; a refusal event AT a band (a lost contest whose Failure band emits a refusal kind) closes nothing. (A lost task DRAW is `<verb>.failed`, which is realised, as before.)
         self._refused: dict = {}
 
@@ -356,7 +356,8 @@ class SeasonDriver:
         self._scar_tally.clear()   # H-465: the season's scar counts already taken (`_scar_witnesses`), per-tick scratch like the line above
         # `U2`: season-local. See `__init__` for why these reset and the three above it do not.
         self.lap = 0
-        self._spent, self._deliberated_at, self._realised, self._refused, self._busy = {}, {}, {}, {}, {}
+        self._spent, self._deliberated_at, self._realised, self._busy = {}, {}, {}, {}
+        # v17 M.D3: `_refused` IS KEPT ACROSS SEASONS: a no stands until news of the matter reaches the one refused, and a season's end is no news.
         # G2 / `04 §C.1`: ONE TOKEN PER BARRIER, MINTED HERE, PASSED IN, NEVER KEPT. Each is built
         # inline in the call so no local outlives its step -- the pseudocode's `drop` is the end of
         # the expression. DELIBERATE, below, is the one step called with none.
@@ -397,8 +398,16 @@ class SeasonDriver:
             for sc in scenes.values():                                      # release order, as the map was built
                 by_day.setdefault(sc.day, {})[sc.id] = sc
             happened: list = []
-            for self.day in sorted(by_day) or [first]:
+            for self.day in sorted(set(by_day) | due_days(w, first, last)) or [first]:
                 todays, _mark = by_day.get(self.day, {}), len(w.log)
+                # v17 M.D3: WHAT HAD BEEN SET FOR THIS DAY COMES FIRST: a meeting put off to it joins the day's scenes and is one of its asker's five from here.
+                fallen, held = self.fall_due(mint_token(w, WriteClass.ACTS), self.day)
+                for sc in held:
+                    todays[sc.id] = sc
+                    for form, n in sc.spends.items():
+                        self._spent[sc.actor, form] = self._spent.get((sc.actor, form), 0) + n
+                    for pid in (sc.actor, sc.asked.who):
+                        self._busy.setdefault(pid, set()).update(range(self.day, self.day + sc.days))
                 acts = [a for sc in todays.values() for a in sc.acts]
                 events = self.resolve(mint_token(w, WriteClass.ACTS), acts, contest_max_depth, scenes=todays)
                 # M4 (`ED-IN-0279` clause (a), `04 §A.2:134` as amended 2026-09-28): the SEVENTH
@@ -408,8 +417,8 @@ class SeasonDriver:
                 # counts toward `_realised` and reaches the log/WITNESS fan-out exactly as any other
                 # verb's events do -- ENCOUNTER is not a second, parallel accounting.
                 # v10 REM-31: the host rides THIS call only -- the one step a PLAYABLE fight suspends at.
-                events = events + self.encounter(mint_token(w, WriteClass.ACTS), events,
-                                                 contest_max_depth, host)
+                events = fallen + events + self.encounter(mint_token(w, WriteClass.ACTS), events,
+                                                          contest_max_depth, host)
                 # ⚠⚠ **WHAT WAS REALISED, AS OPPOSED TO WHAT WAS ATTEMPTED -- KNOWABLE ONLY HERE,
                 # AFTER THE FOLD.** `deliberate` records an attempt at RELEASE, when the scene-action is
                 # spent. Whether the act DID anything is the fold's answer, and
@@ -433,7 +442,7 @@ class SeasonDriver:
                         _refused_acts.add(a.id)
                         if e.degree is None:
                             _turned.add(a.id)
-                        if e.degree is None and a.after is None:     # a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
+                        if e.degree is None and a.after is None and e.kind != APPROACH_DEFERRED:     # another day is no refusal, and a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
                             _barred_acts.add(a.id)
                     else:
                         _acted.add(a.id)
@@ -504,7 +513,7 @@ class SeasonDriver:
 # `calendar(w,cal)`, `matter(w,mat)`, `resolve(w,act,scenes)`, `witness(w,intr,cache)`,
 # `census(w,mat2)`, and `encounter` -- and `deliberate` takes none.
 # ---------------------------------------------------------------------------
-from .calendar import calendar                                            # noqa: E402
+from .calendar import calendar, due_days, fall_due                         # noqa: E402
 from .census import census                                                # noqa: E402
 from .deliberate import deliberate                                        # noqa: E402
 from .encounter import encounter                                         # noqa: E402
@@ -514,6 +523,7 @@ from .resolve import (_admits, _apply_write, _contest, _eligible, _fold,  # noqa
 from .witness import keep_holders, witness                                              # noqa: E402
 
 SeasonDriver.calendar = calendar
+SeasonDriver.fall_due = fall_due
 SeasonDriver.matter = matter
 SeasonDriver.deliberate = deliberate
 SeasonDriver.resolve = resolve

@@ -13,7 +13,7 @@ from __future__ import annotations
 from typing import Any, Callable, Mapping, Optional, Sequence
 
 from ..data.geography import geography
-from ..decision import make_chooser
+from ..decision import answer_request, make_chooser
 from ..decision.sheet import development_space
 from ..loop.driver import resolvable_verbs
 from ..state.ids import H, draw_factory
@@ -48,6 +48,7 @@ def chooser(w, only=None, verbs=None, draw_seed=None, watch=None):
                          geo=geography())     # B12b.04: the loaded geography, handed beside `w.fixtures`; read only while `route_pricing` is `on`
     def choose(p, v, s, ask_budget):
         return inner(p, v, s, ask_budget) if (only is None or p.id == only) else []
+    choose.answer = lambda p, v, act: answer_request(p, v, act, w.fixtures)
     return choose
 
 
@@ -62,6 +63,12 @@ def dispatching_chooser(auto: Chooser, overrides: Mapping[str, Callback]) -> Cho
         if cb is None:
             return auto(p, v, s, ask_budget)
         return cb(p, v, s, ask_budget, auto)
+
+    def answer(p: Any, v: Any, act: Any) -> str:
+        """v17 M.D3: the second entry: what `p` says to whoever comes to them to do `act` (`data/days.py`: `YES`, `NO`, `LATER`). The callback's own `answer(p, v, act)` where it has one."""
+        return (getattr(overrides.get(p.id), "answer", None) or auto.answer)(p, v, act)
+    if hasattr(auto, "answer"):         # a hand-built `auto` may have none: DELIBERATE then asks the computed one
+        choose.answer = answer
     return choose
 
 

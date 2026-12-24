@@ -37,14 +37,14 @@ Tenure read here is already homed -- and builds the per-person question projecti
 from __future__ import annotations
 from ..decision import standing_of
 from ..gaps import InstrumentDefect
-from ..state.carriers import Scene, Sensation, subject_of as _subject_of
+from ..state.carriers import Asked, Scene, Sensation, subject_of as _subject_of
 from ..state.ids import H
 
 from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
-from ..data.rosters import ABSENT_PREDICATE, HEAD_SEATS, SEASONS_OF_YEAR
-from ..data.days import MET, REPLY, WROTE, season_days, stretch_days
+from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, HEAD_SEATS, SEASONS_OF_YEAR
+from ..data.days import LATER, MET, NO, REPLY, WROTE, YES, season_days, stretch_days
 from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
@@ -54,6 +54,7 @@ from ..seam.wrappers.sigma import believed_odds_query
 from ..state.carriers import Act, Person, interior_of
 from ..state.world import World
 from ..trace_log import TRACE
+from .resolve import _canonical_order
 
 
 
@@ -90,6 +91,9 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     first, last = stretch_days(w.fixtures, self.lap)
     end = season_days(w.fixtures)
     letters = world_q.letters_sent(w)
+    promised = world_q.booked_days(w)       # v17 M.D3: the days each has given to a meeting not yet held, this season's and the next's
+    deciders: dict = {}                     # `{person: (the copy `decision/` was handed, his View)}`: what an answer below is asked of
+    spread: dict = {}                       # `{scene id: the days it takes}`
     w._in_parallel_map = True       # S51: WorkerThreadPool over persons. The one that pays.
     # v10 REM-31 (`04` PART D row 41a): `choose` -- and through it a PLAYABLE host's own callback, which may
     # block for its player's person (`harness/play_surface.py`) -- runs INSIDE this map. The map is a map only if
@@ -159,12 +163,22 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # B4, NAMED AT THE SITE (`layer-conformance`): how an act reaches is a World reading (`world_q.reach_query`: who stands where, who is under whom), handed to the person as a
         # query bound to him, `View.odds`' departure and for its reason: `decision/` names no World.
         reach = world_q.reach_query(w, p, letters)
-        taken, closed = self._realised.get(p.id) or set(), _closed_by_refusal(p, self._refused.get(p.id))
-        free = max(first, self._busy.get(p.id, 0) + 1)
-        ask_budget = lambda p=p, me=me, v=v, reach=reach, taken=taken, closed=closed, free=free: decision.Allowance(
-            max(0, decision.budget(me, v, k_budget, w.fixtures) - self._spent.get((p.id, MET), 0)),
+        # v17 M.D3: a meeting put off to a later day is his already: he does not set out for it again, and it holds back one of his five until it is held.
+        due = [bk for bk in w.booked if bk["asker"] == p.id]
+        held_back = sum(1 for bk in due if bk["season"] == w.tick)
+        taken = (self._realised.get(p.id) or set()) | {opportunity_key(a.verb, _subject_of(a), a.payload) for bk in due for a in bk["acts"]}
+        closed = _closed_by_refusal(p, self._refused.get(p.id))
+        deciders[p.id] = me, v
+        # HIS OWN CALENDAR: the days from here to the season's end he has nothing on. What he packs is counted on these alone, as if the days he has promised were not there, so a long
+        # thing goes on around a meeting.
+        gone = self._busy.get(p.id, set()) | {day for season, day in promised.get(p.id, ()) if season == w.tick}
+        open_days = [day for day in range(first, end + 1) if day not in gone]
+        free = open_days[0] if open_days else end + 1
+        here = sum(1 for day in open_days if day <= last)
+        ask_budget = lambda p=p, me=me, v=v, reach=reach, taken=taken, closed=closed, free=free, here=here, n_open=len(open_days), held_back=held_back: decision.Allowance(
+            max(0, decision.budget(me, v, k_budget, w.fixtures) - self._spent.get((p.id, MET), 0) - held_back),
             wrote=max(0, decision.budget(me, v, k_written, w.fixtures) - self._spent.get((p.id, WROTE), 0)),
-            day=free, last=last, end=end, reach=reach, done=lambda verb, payload, via: _spent_opportunity(verb, payload, via, taken, closed))
+            day=free, last=free + here - 1, end=free + n_open - 1, reach=reach, done=lambda verb, payload, via: _spent_opportunity(verb, payload, via, taken, closed))
         b = ask_budget()
         # -------------------------------------------------------------------
         # `U2`: EVERYONE IS ASKED TO CHOOSE ONCE A STRETCH, AND NO PLAN IS STORED: what `choose` returns is what he does in it, and the next stretch asks again over what he then
@@ -244,16 +258,17 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # this stretch is not kept: he is asked again. One that would run past the season's end is not begun until long work carries over (M.D8).
         # -------------------------------------------------------------------
         produced = []
-        day = b.day
+        at = 0                                  # his place in `open_days`
         for n_kept, sc in enumerate(scenes):
-            if sc.days and (day > last or day + sc.days - 1 > end):
+            if sc.days and (at >= here or at + sc.days > len(open_days)):
                 continue
-            sc.day = min(day, last)
+            sc.day = open_days[at] if at < here else last
             if self.lap:
                 _qualify_by_day(sc, n_kept, w)
-            day += sc.days
             if sc.days:
-                self._busy[p.id] = day - 1
+                spread[sc.id] = tuple(open_days[at:at + sc.days])
+                self._busy.setdefault(p.id, set()).update(spread[sc.id])
+            at += sc.days
             for form, n in sc.spends.items():
                 self._spent[p.id, form] = self._spent.get((p.id, form), 0) + n     # `SeasonDriver.season` gives it back where the rules turned the scene away (X2)
             # ⚠ THE RELEASE RECORDS WHAT WAS *ATTEMPTED*; `season()` PROMOTES ONLY WHAT WAS
@@ -281,8 +296,48 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                     "S3-L1", needs="a named person, and the person deciding is that person",
                     law="L1 -- NO INSTITUTION ACTS, NO FACTION ACTS, NO THRESHOLD ACTS. An institution acts BY A NAMED PERSON AT A VENUE. Without this check the id is a free string and the law is a convention")
     w._in_parallel_map = False
+    _settle_approaches(self, released_scenes, spread, deciders, promised, last,
+                       getattr(choose, "answer", None) or (lambda p, v, act: decision.answer_request(p, v, act, w.fixtures)))
     TRACE.step("DELIBERATE", "leave")
     return released_scenes
+
+
+def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promised: dict, last: int, answer: Callable) -> None:
+    """v17 M.D3: EVERYONE HAS CHOSEN; NOW EACH PERSON SOMEBODY MEANS TO MEET SAYS WHETHER THEY WILL GIVE THE DAY, on the same frozen world, before anything is folded.
+
+    The approaches are taken in the fold's own order (`_canonical_order`: the day first), which does not depend on the order people are stored in; two callers may want one day, so it
+    cannot be settled person by person. `answer(person, view, act)` is the chooser's second entry (`boot/chooser.py`), asked with what that person decided on. What was said is left on
+    the Scene (`Scene.asked`) and in the days each has something on (`_busy`); RESOLVE carries it out and decides nothing."""
+    w = self.w
+    approach: dict = {}                     # lead act id -> (its Scene, whom it asks)
+    for sc in scenes.values():
+        lead = next((a for a in sc.acts if a.form == MET), None)
+        who = world_q.approached(w, lead) if lead is not None and sc.id in spread else None
+        if who is not None:
+            approach[lead.id] = sc, lead, who
+    if not approach:
+        return
+    requests = []
+    for a in _canonical_order(w, [lead for _sc, lead, _who in approach.values()]):
+        sc, _lead, who = approach[a.id]
+        said = answer(*deciders[who], a)
+        if said not in (YES, NO, LATER):
+            raise InstrumentDefect(f"{who} was asked for a day and the answer was {said!r}, which is none of {(YES, NO, LATER)}")
+        requests.append(decision.Request(sc.id, a.actor, who, spread[sc.id], said, w.persons[who].is_cohort))
+    taken = {pid: {(w.tick, day) for day in self._busy.get(pid, ())} | set(promised.get(pid, ()))
+             for r in requests for pid in (r.asker, r.asked)}
+    settled = decision.settle_requests(requests, taken, w.fixtures, w.tick, last)
+    for pid, days in taken.items():
+        self._busy[pid] = {day for season, day in days if season == w.tick}
+    for r in requests:
+        sc, (said, when) = scenes[r.scene], settled[r.scene]
+        sc.asked = Asked(r.asked, said, when, len(r.days), tuple(sc.acts) if said == LATER else ())
+        if said == YES:
+            sc.day = when[1]
+        else:                               # nothing has happened but the asking, which took the day
+            sc.acts, sc.days = [next(a for a in sc.acts if a.form == MET)], 1
+        for a in sc.acts:
+            a.day = sc.day
 
 
 # ---------------------------------------------------------------------------
@@ -298,12 +353,12 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
 
 
 def _closed_by_refusal(p: Person, refused: Optional[dict]) -> set:
-    """S-R03.01 (H-952's ruling): THE `refusal_key` PAIRS (opportunity key, seat) `p` WAS REFUSED THIS SEASON ON A PRECONDITION AND HAS HEARD NOTHING NEW ABOUT SINCE.
+    """S-R03.01 (H-952's ruling): THE `refusal_key` PAIRS (opportunity key, seat) `p` WAS REFUSED ON A PRECONDITION, OR BY THE PERSON HE WENT TO (v17 M.D3), AND HAS HEARD NOTHING NEW ABOUT SINCE, however many seasons ago.
     A refusal is a DELAY while the world can change and a DENIAL while it cannot: the opportunity stays closed to the same person through the same seat
     until a claim about its subject newer than the refusal, or about its counterparty of the stretch it was refused in or after (he heard of it only once he had acted; not the refusal's own claim, nor the `absent` claim a refused `with` leaves, which is the reason for the refusal and no news: a refusal can TEACH its actor who the counterparty is, and that is what makes a retry worth trying), lands in his ledger (`person_q.news_since`; the ranking factor's `refusal_memory_claim` applies its strict subject leg, H-456, and not the counterparty leg), and the filter then lets the attempt through again. A refusal event AT a band (a lost contest) is never recorded: the driver's `_refused` holds degree-less refusals of acts that were not hung on another's band. A lost task draw is realised, as before."""
     lifted = [k for k, (subject, other, tick, day, first) in (refused or {}).items()
               if news_since(p, subject, tick, day)
-              or (other and news_since(p, other, tick, first, at_or_after=True, ignore=(*(VERB_TABLE[k[0][0]].emits_on_refusal or ()), ABSENT_PREDICATE)))]
+              or (other and news_since(p, other, tick, first, at_or_after=True, ignore=(*(VERB_TABLE[k[0][0]].emits_on_refusal or ()), *APPROACH_KINDS, ABSENT_PREDICATE)))]
     for k in lifted:
         del refused[k]          # a lifted bar stays lifted: a claim evicted from a capped ledger must not close it again
     return set(refused or ())

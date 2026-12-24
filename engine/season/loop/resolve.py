@@ -20,13 +20,14 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_
 from engine.dice_engine.sigma_leverage import opposed_ob, pool_of
 from engine.substrate import composition
 from ..gaps import InstrumentDefect
-from ..data.rosters import (CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
+from ..data.rosters import (CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
                             ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, MARGIN_ENDING, STANCE_BANDS, STANCE_DECIDED,
                             SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND,
                             require_member, require_use_site, task_share)
 
 from types import SimpleNamespace
 from typing import Any, Optional
+from ..data.days import LATER, YES
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
 from ..data.verbs import (COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
@@ -1866,6 +1867,11 @@ def resolve(self, token: Token, acts: list[Act],
         if _gone:
             out.extend(_gone)
             continue
+        # v17 M.D3: whoever he went to did not give him this day. What was said was settled as DELIBERATE ended; here it is only carried out.
+        _sc = (scenes or {}).get(a.scene)
+        if _sc is not None and _sc.asked is not None and _sc.asked.said != YES:
+            out.extend(_put_off(self, w, token, a, _sc))
+            continue
         # B08.02 (A-9): AN INTERACTION HUNG ON THE BAND OF THE ONE BEFORE (`Act.after`) is read against the Events in hand,
         # before its own admission -- skipped, it is refused at `sequence` and costs its slot. `loop/encounter.py` asks the same.
         _skipped = _sequence_refusal(self, w, a, out)
@@ -2019,6 +2025,20 @@ def resolve(self, token: Token, acts: list[Act],
                        alternatives=["clamp per delta (arrival-order dependent)"])
     TRACE.step("RESOLVE", "leave")
     return out
+
+
+def _put_off(self, w: "World", token: Token, a: Act, sc) -> list:
+    """v17 M.D3: THE MEETING `a` ASKED FOR IS NOT HELD TODAY. On a no, `approach.refused` and nothing else; on another day, `approach.deferred`, and the meeting is written down
+    (`World.booked`) with all that was to be done in it, for `loop/calendar.py::fall_due` to take up. The act itself is not folded."""
+    if sc.asked.said == LATER:
+        season, day = sc.asked.when
+        w.write("booked", token, lambda: w.booked.append({"act": a.id, "asker": a.actor, "asked": sc.asked.who, "season": season, "day": day,
+                                                          "days": sc.asked.days, "acts": list(sc.asked.acts)}),
+                record_kind="Booking", fieldname="day", driver="Act")
+    events = _act_events(self, w, a, (APPROACH_DEFERRED if sc.asked.said == LATER else APPROACH_REFUSED,))
+    for e in events:
+        self.act_of[e.id] = a
+    return events
 
 
 def _act_events(self, w: "World", a: Act, kinds, changes=None, degree=None,

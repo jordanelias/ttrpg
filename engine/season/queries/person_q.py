@@ -1358,9 +1358,10 @@ def news_since(p: Person, subject: str, when: int, lap: int, *, at_or_after: boo
     """WHETHER `p`'S LEDGER HOLDS A CLAIM ABOUT `subject` NEWER THAN `(when, lap)`. THE ONE OWNER of "news of the subject": it supersedes a refusal memory
     (`refusal_memory_claim`, the ranking factor: strictly newer, a refusal's own deposits share its `(when, lap)`) and lifts a refusal's bar on a retry
     (`loop/deliberate.py::_closed_by_refusal`: `at_or_after`, with the refusal's own kinds in `ignore`, because a refusal can TEACH its actor about an
-    operand in the lap it is made, and that is what makes a retry worth trying)."""
+    operand in the lap it is made, and that is what makes a retry worth trying).
+    v17 M.D3: what he did himself is no news to him (`Claim.doer`)."""
     return any(c.subject == subject and ((c.when, c.lap) >= (when, lap) if at_or_after else (c.when, c.lap) > (when, lap))
-               and c.predicate not in ignore for c in p.ledger)
+               and c.predicate not in ignore and c.doer != p.id for c in p.ledger)
 
 
 def conviction_stand(p: Person, affiliation: str) -> float:
