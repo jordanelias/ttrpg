@@ -104,7 +104,7 @@ from ...data.rosters import SUCCESSIONS, roster_map                             
 from ...state.gate import seat_on_parent_of                                        # B32.14: the rungs directly beneath a claimed seat's (the gate's one owner of the test)
 from ...state.gate import sworn_to                                                 # B32.14: the persons sworn to a claimed seat
 from ...queries.person_q import _lean, projected_axes                        # B28.02: the one scoring of a deed kind by a person's pursuits (`unwelcome`)
-from ...queries.person_q import deeds_judged                                 # B28.05: the one judge of a person's deeds (`grievance`, `scar`)
+from ...queries.person_q import deeds_judged, held_against                   # B28.05: the one judge of a person's deeds (`grievance`, `scar`); BONDS/2: and the grudge he keeps
 # ⚠ THE LEAF, NOT THE PACKAGE'S RE-EXPORT. `manifest/providers.py` imports nothing, so no import
 # here closes a loop back into this package (`_entry.py` says the same of the entry lookup);
 # `manifest/registry.py` imports only `data/` and `gaps` and `queries/` is below `seam/`, so the
@@ -1670,9 +1670,12 @@ def _grievance_of(w: Any, actor: Optional[str], referent: Optional[str]) -> tupl
         return 0.0, 0.0
     fx = w.fixtures
     rest = (fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"), fx.get("scar_primary_mass"), fx.get("kin_bond"))
-    plain = abs(sum(deeds_judged(p, referent, 0.0, *rest)))
+    # BONDS/2 (v17): a grudge kept as feeling (`held_against`, his own stance rows below zero) adds its own size, `-valence x weight` in `stance_toward`'s unit, beside what
+    # the deeds say. [ASSUMPTION; medium; Jordan to correct; revert: drop `felt`.]
+    felt = -sum(float(row[1]) * float(row[2]) for row in held_against(p, referent))
+    plain = abs(sum(deeds_judged(p, referent, 0.0, *rest))) + felt
     shift = fx.get("scar_weight_shift")
-    scarred = abs(sum(deeds_judged(p, referent, shift, *rest))) if shift else plain
+    scarred = abs(sum(deeds_judged(p, referent, shift, *rest))) + felt if shift else plain
     return plain, max(0.0, scarred - plain)
 
 
