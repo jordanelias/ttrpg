@@ -36,8 +36,7 @@ What each block proves, and the control that stops it passing vacuously:
   7. THE ALIAS READS THAT BATCH-CLOSE FOUND (B-Q Phase 1, reproduced red first): (a) CENSUS individuates
      a person demanded by a dead covered actor's `dispatch` at the actor's place and raises no `KeyError`
      (`world_q.event_place` places an act-caused Event by its ACTOR, not by its cover); (b) a covered
-     `move`'s deposit names the alias alone, not the mover (`epistemic.claim_subjects`); (c) a covered
-     mover's `travel.ended` chains to his `travel.moved` (`loop/matter.py`, `written=True`). Each has its
+     `move`'s deposit names the alias alone, not the mover (`epistemic.claim_subjects`). Each has its
      uncovered control.
 
 MUTATIONS, run at the build 2026-10-21 (each RED, then restored and GREEN):

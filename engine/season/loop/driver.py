@@ -16,7 +16,7 @@ from typing import Any, Iterable, Optional
 
 from ..data import load_all
 from ..data.matrix import WriteClass
-from ..data.days import season_days, stretch_days
+from ..data.days import ROAD, season_days, stretch_days
 from ..data.rosters import FOLD_INELIGIBLE, FOLD_REFUSED
 from ..data.verbs import VERB_TABLE, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
@@ -475,6 +475,10 @@ class SeasonDriver:
                             self._spent[sc.actor, form] -= n
                         for a in sc.acts:       # kept on the act, which is saved with the world: what never reached anyone was no meeting and no letter (`world_q.letters_sent`)
                             a.form = ""
+                for e in events:                    # v17 M.D1: one who bungled an order to go somewhere has spent the day, though he never left
+                    a = self.act_of.get(e.id)
+                    if a is not None and a.form == ROAD and e.kind in VERB_TABLE[a.verb].draw_kinds:
+                        self._busy[a.actor] = a.day
                 happened.extend(self.happen(events))
                 happened.extend(self.happen(self.fall_due(mint_token(w, WriteClass.ACTS))))
                 self.stamp_day(_mark, self.day)

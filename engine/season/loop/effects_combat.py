@@ -40,7 +40,7 @@ from ..state.ids import draw_factory
 
 from .effects_economy import _fall
 from .effects_information import _may_close_custody, _warrant_custody_seat
-from .effects_migration import _relocate, at_observed
+from .effects_migration import _relocate, arrived, at_observed
 from .effects_shared import _debit, _detain_edge, _operand, _scaled, effect_for
 
 
@@ -814,8 +814,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
     ⚠ v9 IN-13 (#453 §10.4 step 8, THE ARRIVAL): ONE WRITE IS ADDED, AND IT IS PRESENCE, NOT TITLE. On
     `Won` and `Unopposed` every claimant is relocated to the destination (`_relocate`'s pair, keyed on
-    the mover: his live `contain` closes, one opens to the target, the target is appended to his
-    `travel_leg`), emitting `army.arrived` beside the band's kind; the gate admits another person's
+    the mover: his live `contain` closes and one opens to the target), emitting `army.arrived` beside the band's kind; the gate admits another person's
     legs under its `muster` basis (`state/gate.py::may_muster`). The winner's STANCE is
     never written (his BODY is, under CR-24's `engine` arm, above), and no `hold` moves (R-6, β: title moves by `seize`, `give`, `release` or
     death). `Lost` is unchanged: a routed army stays at its origin (R-7).
@@ -1117,8 +1116,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             w.records[rid].subject_matter = new
     fields = ("stance",) if model == "none" else ("body", "stance")
     # G4 -- WHAT IT NAMES: the losers by the fields the casualty writes (earning as above); the movers
-    # WHOLE, `move`'s reason (a `contain` leg is stored on its Person, so his digest carries the legs
-    # and `travel_leg`).
+    # WHOLE, `move`'s reason (a `contain` leg is stored on its Person, so his digest carries the legs).
     # v9 IN-52: each debited treasury is a subject by its `stores`, earning what the losers earn
     # (`loser_earns`): the band's own kinds beside a moving army, the band's kind alone when nobody
     # moves.
@@ -1141,7 +1139,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                                        observed=broke_observed(pid, side_broke[win_side[pid]]) if pid in win_share else ()),)))
     # B20.05: the field's report rides the band Event, once (`carry_scene`): what each phase cost each side.
     return Change(carry_scene(losers_named + winners_named
-                              + tuple(Subject.entity("persons", pid, earns=own, observed=broke_observed(pid, side_broke[0]) + at_observed(pid, target))
+                              + tuple(Subject.entity("persons", pid, earns=own, observed=broke_observed(pid, side_broke[0]) + arrived(w, pid, target))
                                       for pid in movers)
                               + tuple(Subject.entity("rungs", rid, earns=loser_earns, fields=("stores",))
                                       for rid in dict.fromkeys(rid for rid, _ in debits))
