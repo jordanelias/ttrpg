@@ -192,7 +192,9 @@ characters:
         - {conviction: happiness, weight: 0.02}
         - {conviction: family, weight: 0.04}
         - {conviction: love, weight: 0.03}
-    goals: ["Cultural restoration", "Equity and social contract"]
+    goals: ["Restore Einhir culture", "Win equity and a fair social contract"]  # PEO-1: npc_roster_v30 §3; npc_behavior_v30 §2.6; [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["Violence is the tool of the powerful and the movement wins through community", "Forgetting strips the movement's own heritage and it ought to be relearned"]  # PEO-1: npc_roster_v30 §3; npc_behavior_v30 §2.6; [ASSUMPTION; Jordan to correct: wording]
+    resonant_style: Solidarity  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
     affiliations:  # ED-IN-0293: RM leader; goal: Einhir revival while evading capture (visibility is her vulnerability, reputation .02): Einhir restoration 5, liberty/community .15; diverges from a Movement that calls threadwork folklore: "Thread substrate is probably real" (extract :470), thread_truth 2
       solmund_orthodoxy: 1
       thread_truth: 2
@@ -359,7 +361,8 @@ characters:
         - {conviction: family, weight: 0.04}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.05}
-    goals: ["Maximize Guilds Wealth", "Protect artisan livelihoods"]
+    goals: ["Raise the Guilds' wealth", "Protect artisan livelihoods"]  # PEO-1: npc_roster_v30 §7, §14; [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["Commerce sustains Valoria and whoever threatens trade threatens everyone", "No faction ought to control the guilds"]  # PEO-1: npc_roster_v30 §7, §14; [ASSUMPTION; Jordan to correct: wording]
     affiliations:  # ED-IN-0293: Guilds representative, profit first: nominal orthodoxy; no text on Einhir or Altonia, both low
       solmund_orthodoxy: 2
       einhir_restoration: 1
@@ -474,7 +477,8 @@ characters:
         - {conviction: family, weight: 0.10}
         - {conviction: love, weight: 0.04}
         - {conviction: stewardship, weight: 0.02}
-    goals: ["Maintain Virke trade network", "Protect personal trust relationships"]
+    goals: ["Maintain the Virke trade network", "Protect those inside my circle of trust"]  # PEO-1: npc_roster_v30 §10; [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["My word is my network", "I know what I am selling", "A source ought never to be burned"]  # PEO-1: npc_roster_v30 §10; [ASSUMPTION; Jordan to correct: wording]
     affiliations:  # ED-IN-0293: syndicate broker outside every faction: all three at the floor (no text); family directives carry family .10
       solmund_orthodoxy: 1
       einhir_restoration: 1
@@ -1206,7 +1210,11 @@ characters:
         - {conviction: family, weight: 0.04}
         - {conviction: love, weight: 0.03}
         - {conviction: stewardship, weight: 0.10}
-    goals: null  # [GAP]
+    goals: ["Build the movement's infrastructure", "Protect compromised cells"]  # PEO-1: npc_behavior_v30 §2.7; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["The movement needs infrastructure and not speeches", "Every compromised cell is a community that suffers"]  # PEO-1: npc_behavior_v30 §2.7; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
+    resonant_style: Consequence  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
+    relations:  # PEO-1: npc_behavior_v30 §2.7; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
+      - {to: NPC-003, ground: service, valence: 1, weight: 3}
     affiliations:  # ED-IN-0293: RM visible leadership beside Yrsa Vossen (no authored vector; read off the RM reformist profile); goal: Einhir revival while evading capture: Einhir restoration 5, liberty .20
       solmund_orthodoxy: 1
       einhir_restoration: 5
@@ -1685,6 +1693,10 @@ characters:
         - {conviction: family, weight: 0.03}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.08}
+    goals: ["Turn the guild away from the Comptroller's course"]  # PEO-1: registry role (proposed); CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    beliefs: ["The Guild Comptroller leads the guilds wrong"]  # PEO-1: registry role (proposed); CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    relations:  # PEO-1: registry role (proposed); CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+      - {to: NPC-007, ground: rivalry, valence: -1, weight: 2}
     affiliations:  # ED-IN-0293: Zunftmeisterin (Guilds > Guild), Mandate over Wealth: nominal orthodoxy
       solmund_orthodoxy: 2
       einhir_restoration: 1
@@ -1717,6 +1729,8 @@ characters:
         - {conviction: family, weight: 0.02}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.02}
+    goals: ["Defend the guilds' autonomy at the Crown's court"]  # PEO-1: registry role (proposed); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    beliefs: ["No faction ought to control the guilds"]  # PEO-1: registry role (proposed); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
     affiliations:  # ED-IN-0293: Guild advocate for guild autonomy against the Crown: all three low
       solmund_orthodoxy: 1
       einhir_restoration: 1
@@ -1749,6 +1763,8 @@ characters:
         - {conviction: family, weight: 0.02}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.03}
+    goals: ["Map the maritime boundary and show what bars the southern route"]  # PEO-1: registry role (proposed); CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    beliefs: ["The southern sea route is physically blocked"]  # PEO-1: registry role (proposed); CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
     affiliations:  # ED-IN-0293: Guild surveyor whose data undercuts the Varfell narrative: empirical, all three low; Utility .20 stays dropped
       solmund_orthodoxy: 1
       einhir_restoration: 1
@@ -1781,6 +1797,8 @@ characters:
         - {conviction: family, weight: 0.03}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.08}
+    goals: ["Teach the forbidden Einhir schooling"]  # PEO-1: registry role (proposed: hedge-school teacher); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    beliefs: ["Einhir children ought to be taught their own heritage"]  # PEO-1: registry role (proposed: hedge-school teacher); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
     affiliations:  # ED-IN-0293: hedge-school teacher (RM); goal: Einhir revival (illegal Einhir education) while evading capture: Einhir restoration 4, community .50, liberty .10, reputation .02
       solmund_orthodoxy: 1
       einhir_restoration: 4
@@ -1814,6 +1832,8 @@ characters:
         - {conviction: family, weight: 0.02}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.03}
+    goals: ["Keep the suppressed Einhir texts copied and passed on"]  # PEO-1: registry role (proposed: copyist); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    beliefs: ["A text kept in one hand is one raid from being lost"]  # PEO-1: registry role (proposed: copyist); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
     affiliations:  # ED-IN-0293: copyist of suppressed Einhir texts (RM); goal: Einhir revival while evading capture (each copy a heresy charge): Einhir restoration 5, liberty .60, reputation .02
       solmund_orthodoxy: 1
       einhir_restoration: 5
