@@ -35,3 +35,12 @@ season-test sessions in `claims.md`; which one holds which file is in their brie
 | `engine/tests` | none red (886 passed) | |
 | in play, not a test: `restore` no longer happens | PROMPTS/1 (`ED-IN-0515`: repair, keep all verb rows) | #716 |
 | in play, not a test: `revoke` no longer happens | ORDERS/1 and PROMPTS/6 (`ED-IN-0515`) | #704 |
+
+
+## Left red on purpose (09:40 UTC Dec 24; figures from the choice and odds repair session on tree 6b6de71b9, not re-run by the coordinator)
+
+No test was edited. Each needs a decision that changes play or weakens a test.
+
+- `test_cr17_odds_weighting::test_tau_is_the_largest_grid_value...` (3 seeds): shipped choice temperature 0.1 still keeps over half of readings decided by score, but a larger grid value (0.25) now does too. Keeping 0.1 and dropping "largest" from the test changes nothing in play; moving to 0.25 makes choices more random.
+- `test_regard_unit::test_a_strong_loyalty...`: an act against someone held in loyalty is drawn 196 of 200 times at scale 0.2, 141 at 0.4, 0 at 0.8. Fewer competing verbs form since PRs 714 and 751.
+- `test_in62_decision_spread::...pursuit_share...`: pursuits decide 139 cast choices against 152 with everyone given the realm mean. Not traced.
