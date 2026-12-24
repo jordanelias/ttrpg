@@ -933,7 +933,7 @@ def test_stories_block_moves_no_hash(driven):
 # B36.15 -- the story count's switches and the seat reading.
 # ---------------------------------------------------------------------------------------------
 
-def test_pin_rolls_returns_the_band_for_every_graded_draw():
+def test_pin_rolls_returns_the_band_for_every_graded_draw(monkeypatch):
     """GAME STATE, lane `season_loop`. Under `storybar.pin_rolls(BAND)` every graded draw reads `BAND`: (1) no module of the tree still holds the ladder's own function (by name or in a tuple,
     `seam/ladder.py::_LADDER`), so no site grades a draw on the unpinned ladder; (2) nets drawn from the one `Draw` read `BAND` against every obstacle, while a plain number is graded as the owner
     does (`band_floor`'s bisection of the ladder still works); (3) a driven realm's every Event that carries a band carries `BAND`, at each of the four bands; (4) the control, the same draws
@@ -943,8 +943,11 @@ def test_pin_rolls_returns_the_band_for_every_graded_draw():
     from engine.dice_engine.draw import Draw
     own = DE.degree_from_net
     from ..data.rosters import COMBAT_BANDS, roster
-    # an Event's band need not be a graded draw's: `Declared` is the fold's deferral token (`field_degree_bands`) and `Felled` / `Wounded` / `Untouched` read the fight's own wounds (`combat_degree_bands`, H-98)
-    ungraded = {roster("field_degree_bands", ordered=True)[0], *COMBAT_BANDS}
+    from ..seam.wrappers import sigma
+    # an Event's band need not be a graded draw's: a field's bands are read off its end (`Declared`, the fold's deferral token, `Won`, `Lost`, ...: `field_degree_bands`) and `Felled` / `Wounded` /
+    # `Untouched` off the fight's own wounds (`combat_degree_bands`, H-98). v17 M.C: a season of ninety days marches, so the field's others are met, and a sitting ends in a yield, whose band
+    # is a rule and no draw (`sigma._YIELDS`): it is set to the pinned band below.
+    ungraded = {*roster("field_degree_bands"), *COMBAT_BANDS}
     assert not ungraded & set(DE.DEGREE_LABEL.values()), ungraded
     graded = lambda w: {e.degree for e in w.log if e.degree is not None} - ungraded
     assert DE.degree_from_net(0, 5) is DE.Degree.FAILURE and DE.degree_from_net(9, 5) is DE.Degree.OVERWHELMING
@@ -956,6 +959,7 @@ def test_pin_rolls_returns_the_band_for_every_graded_draw():
     assert len(unpinned) >= 3, unpinned
     for label in DE.DEGREE_LABEL.values():
         want = next(k for k, v in DE.DEGREE_LABEL.items() if v == label)
+        monkeypatch.setattr(sigma, "_YIELDS", {who: want for who in sigma._YIELDS})
         with SB.pin_rolls(label):
             held = [(m.__name__, n) for m in list(sys.modules.values()) if m is not None and hasattr(m, "__dict__")
                     for n, v in list(vars(m).items()) if v is own or (isinstance(v, tuple) and any(x is own for x in v))]
@@ -1043,9 +1047,11 @@ def test_the_entrenched_arm_pins_contested_draws_and_no_others():
     the pinned ladder reads as the challenger's Failure, and the NUMBER is the owner's; the draw of an act whose row declares none, and every purpose that is not a roll, are the owner's own draw (equal
     to its stream, a plain float); the by-name copies of `draw_factory` are put back on exit. (2) On a driven realm the entrenched arm's graded Events of contested acts all read Failure, which the free
     arm's do not, and the two arms choose the same acts up to the first one the pin's consequences moved (an uncontested draw is untouched)."""
+    from ..data.rosters import COMBAT_BANDS, roster
     from ..data.verbs import VERB_TABLE
     from ..loop import resolve
     from ..state import ids
+    ungraded = {*roster("field_degree_bands"), *COMBAT_BANDS}          # read off a field's end or a fight's wounds, as above: no draw to pin
     w, d, _ = SB.drive(SEED, 1, "off", CAP)
     contested = next(a for a in w.acts if VERB_TABLE[a.verb].contests)
     plain = next(a for a in w.acts if not VERB_TABLE[a.verb].contests)
@@ -1064,7 +1070,7 @@ def test_the_entrenched_arm_pins_contested_draws_and_no_others():
         assert checked == 3
     assert resolve.draw_factory is own and ids.draw_factory is own
     (free, df), (held, dh) = SB.drive(SEED, 1, "off", CAP)[:2], SB.drive(SEED, 1, "entrenched", CAP)[:2]
-    graded = lambda w_, d_: [e.degree for e in w_.log if e.id in d_.act_of and VERB_TABLE[d_.act_of[e.id].verb].contests and e.degree is not None]
+    graded = lambda w_, d_: [e.degree for e in w_.log if e.id in d_.act_of and VERB_TABLE[d_.act_of[e.id].verb].contests and e.degree is not None and e.degree not in ungraded]
     assert graded(held, dh) and set(graded(held, dh)) == {"Failure"}, "the arm pinned no graded contested Event, or one escaped"
     assert set(graded(free, df)) - {"Failure"}, "the free arm reads Failure only: the control cannot tell the pin"
     fa, ha = [(a.id, a.actor, a.verb) for a in free.acts], [(a.id, a.actor, a.verb) for a in held.acts]
