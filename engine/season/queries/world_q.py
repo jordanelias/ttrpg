@@ -127,7 +127,7 @@ from ..state.carriers import Claim, Person, Proposition, Question, Said, Site, T
 from ..state.containment import descendants, edges_of, parent_of  # noqa: F401 -- re-exported
 # ⚠ AND `ancestry`/`home_of` BY THE SAME ROUTE: the write gate's `determination` basis asks the
 # bench's containment test of the party's home. Same function objects.
-from ..state.containment import ancestry, home_map, home_of  # noqa: F401 -- re-exported
+from ..state.containment import ancestry, home_map, home_of, home_of_one  # noqa: F401 -- re-exported
 # B21.59: the residence kind and the one-person read live in `state/containment.py` (the gate reads a residence); `RESIDE_KIND` is read as
 # `world_q.RESIDE_KIND` by boot, the loop and the harness, so it is the one name here that is re-exported as well as used.
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
@@ -1648,7 +1648,7 @@ def place_of(w: World, x: Optional[str], homes: Optional[dict] = None) -> Option
     edit to make here."""
     if x in w.persons:
         if homes is None:
-            return home_of(w).get(x)
+            return home_of_one(w, x)
         # `homes` is the barrier's `cache.home_index(w)`: the same map `home_of(w)` would build, read without
         # rebuilding it per call. The row `home_of` would have traced is still written.
         TRACE.query("home_of", "resolver")
