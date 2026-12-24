@@ -15,7 +15,7 @@ The coordinator is `session_01Ub36iMCum4EvtmubSDHb6d`. A successor resumes from 
 | fix checks | `01Ub36iLdExjxJPE5v7N7ne6` | `claude/fix-main-checks` | failing checks outside the season lane | running |
 | L1 speed | `01Ub36iMdTdoJFF4iej44cZL` | `claude/l1-faster-season` | `world_q.py::practice`, `sigma.py::odds_of`, `state/containment.py`, `queries/cache.py`, `person_q.belief_contradicts`, `present_confidence` | MERGED: PR 783 at 7d336c105; oracle_pins.json rebuilt in PR 785, merged; the 05:52 widening was not done, INST-5 takes it |
 | L2 contact table | `01Ub36iM8weGJTdsRYjZz8xv` | `claude/l2-contact-table` | the contact table and both files its exporter writes | running |
-| L3 pass conditions | `01Ub36iPKCLaxVZ4aNBxF7So` | `claude/l3-pass-conditions` | `harness/decision_spread.py`, `aperture.py`, loser's write | running |
+| L3 pass conditions | `01Ub36iPKCLaxVZ4aNBxF7So` | `claude/l3-pass-conditions` | `harness/decision_spread.py`, `aperture.py`, loser's write | MERGED: PR 784 at 888af66a6 (harness only); no close run, coordinator read the diff |
 | L4 migration | `01Ub36iPJywYhDBr9yrQadvD` | `claude/l4-migrate-needs` | `WorldReader`, `_ch_witness_key`, a few lines of `notice`, `_opening_set` | running; merge held |
 | L5 orders | `01Ub36iQ4V6EeunqHyUmip45` | `claude/l5-order-delivery`, `claude/l5-obedience` | order delivery and obedience sites | running; merge held |
 | L6 heir, pardon | `01Ub36iMwWLaxKtfzitwi5Q2` | `claude/l6-heir-pardon` | `_eff_succeed`, `_eff_pardon` | running; merge held |
