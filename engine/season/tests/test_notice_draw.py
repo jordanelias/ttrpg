@@ -231,6 +231,27 @@ def test_the_scope_of_a_draw():
     assert epistemic.notice(w, "p_mid", Event("ev_private", "petition.filed", [], ["a_private"], w.tick), HEAD) in BANDS   # control: the same kind from a row that is not public
 
 
+def test_the_people_an_edge_change_is_about_do_not_draw():
+    """NOTICE/1 (v17; W4, change 2): a change to a seat, to custody or to a paper's holding names the EDGE's id, so the dismissed, the freed and the robbed are parties and no
+    bystanders (`_public_edge_ends` returns both ends). Each beside its control: a man at neither end of the same edge draws."""
+    w, _d, e = _forged(ON)
+    w.records["rec:taken"] = Record("rec:taken", "Hh", "text", stages=[])
+    for tid, kind, obj in (("t_seat", "hold", "off:seat"), ("t_held", "hold", "rec:taken"), ("t_custody", "detain", FORGER)):
+        w.add_tenure(Tenure(tid, "p_mid", obj, kind, since=0))
+        ev = Event(f"ev_{tid}", e.kind, [StateChange(tid, "close", "Tenure", field="until")], list(e.causes), w.tick)
+        assert epistemic.notice(w, "p_mid", ev, HEAD) is None, f"{kind} of {obj}: the end of the edge drew"
+        assert epistemic.notice(w, "p_low", ev, HEAD) in BANDS, f"{kind} of {obj}: the control did not draw"
+
+
+def test_the_man_dispatched_does_not_draw_his_order():
+    """NOTICE/1: the `dispatch` row names its counterparty (`subject`), so the man an order names is a party; a bystander of the same act draws."""
+    w, _d, e = _forged(ON)
+    w.acts.append(Act(id="a_dispatch", actor=FORGER, verb="dispatch", payload={"subject": "p_mid"}))
+    ev = Event("ev_dispatch", e.kind, [], ["a_dispatch"], w.tick)
+    assert epistemic.notice(w, "p_mid", ev, HEAD) is None
+    assert epistemic.notice(w, "p_low", ev, HEAD) in BANDS
+
+
 def test_a_telling_is_not_a_notice_draw(monkeypatch):
     """The source's "a telling ... is unchanged": a `news.told` Event never reaches `notice` through WITNESS, so its hearers keep the told channel at `on` as at `off`. Observed as the
     spy never being asked of that kind over a realm season that held a telling (the control)."""

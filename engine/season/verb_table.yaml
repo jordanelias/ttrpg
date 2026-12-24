@@ -590,6 +590,7 @@ verbs:
     stratum:     "binding_decision"
     eligibility: ["remit:dispatch"]
     beneficiary: "none"
+    counterparty: subject
     brute:       "seat"
     brute_note:  "`remit:dispatch`; *\"their own choose decides\"* (row `writes_note`)"
     governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
