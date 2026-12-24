@@ -549,7 +549,7 @@ def dock_petitions(w: "World", token: Token) -> None:
         seat = next((t.object for to in addressees_of(sm) if to in w.persons and to != matter and not in_custody(w.persons[to].tenures)
                      for t in w.persons[to].tenures
                      if t.kind == "hold" and t.live and t.object in w.offices and t.object not in used
-                     and BENCH_BASIS in t.granted_acts and sits_over(w, w.offices[t.object], place)), None)
+                     and BENCH_BASIS in t.granted_acts and sits_over(w, w.offices[t.object], place, matter)), None)
         if seat is None:
             continue
         used.add(seat)

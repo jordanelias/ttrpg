@@ -133,7 +133,7 @@ from ..state.containment import ancestry, home_map, home_of, home_of_one  # noqa
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
-from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, purview_of, purview_reaches, scope_reaches, sits_over
+from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, purview_of, provide_land_holder, purview_reaches, scope_reaches, sits_over
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
@@ -868,7 +868,10 @@ def sittings_before(w: World, p: Person) -> list[tuple]:
         heard = [c for c in p.ledger if c.subject == venue and c.predicate == FIRED_KIND
                  and c.when == due]
         if heard and p.id in judging_set(w, venue):
-            out.append((did, _reader_at(w, heard).belief_among(), tuple(dict.fromkeys(matters))))
+            # REA-1: of the matters before the room, those a seat of his on this bench reaches. An elected matter's bench is its electorate and asks no land.
+            mine = tuple(m for m in dict.fromkeys(matters) if petitioned_seat(w, m) is not None or any(sits_over(w, s, venue, m) for s in bench_seats(w, p)))
+            if mine:
+                out.append((did, _reader_at(w, heard).belief_among(), mine))
     return out
 
 
@@ -879,19 +882,24 @@ def parties_before(w: World, p: Person, sittings: Optional[list] = None) -> tupl
     return tuple(dict.fromkeys(m for _did, _claim, matters in (sittings_before(w, p) if sittings is None else sittings) for m in matters))
 
 
+def bench_seats(w: World, p: Person) -> tuple:
+    """THE OFFICES `p` HOLDS LIVE THAT GRANT `determine` (his bench seats), custody not asked."""
+    return tuple(w.offices[t.object] for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and BENCH_BASIS in t.granted_acts)
+
+
 def accused_before(w: World, p: Person) -> tuple:
     """S-R04.c3.02 (B27.32) -- THE ACCUSED A LIVE DOCKET ITEM NAMES BEFORE A BENCH OF `p`'S: each person `docket_question` reaches for him (a matter whose docketing his own ledger holds a claim of, the one admission) that
     is a living person other than himself and lies in the place a seat he holds live granting `determine` sits over (`sits_over`, `determine`'s own reach), in docket order, each once. Stamped by `questions_for` as `Docketed`,
     the class only `warrant` declares. `()` for a man in custody, a man who sits no bench, and one whose ledger holds no docketing."""
     if in_custody(p.tenures):
         return ()
-    benches = tuple(w.offices[t.object] for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and BENCH_BASIS in t.granted_acts)
+    benches = bench_seats(w, p)
     if not benches:
         return ()
     found = {m for _, ms in _docketed_in_ledger(w, p) for m in ms}
     live = (d["matter"] for d in w.docket if d.get("matter") is not None)
     return tuple(m for m in dict.fromkeys(live) if m in found and m != p.id and m in w.persons
-                 and any(sits_over(w, seat, place_of(w, m)) for seat in benches))
+                 and any(sits_over(w, seat, place_of(w, m), m) for seat in benches))
 
 
 def _docketing_ref(w: World, e) -> Optional[str]:
@@ -1380,7 +1388,8 @@ def judging_set(w: World, venue: str, matter: Optional[str] = None) -> list[str]
     AST guard that catches a reader of that field; this one reads the Tenure's own snapshot
     instead, the same as `person_side_eligible`.
 
-    ⚠ `matter` IS ACCEPTED, NOT LOAD-BEARING. The signature is `judging_set(w, venue, matter)`
+    ⚠ `matter` names the electorate of an elected matter and, where it is a person, is the accused whose land a Church seat's bench must reach (REA-1,
+    `sits_over`). IT DOES NOT CHOOSE THE REMIT ACT. The signature is `judging_set(w, venue, matter)` partly
     because a per-arrangement `bench_basis` (`engine/season/arrangements.yaml`) is meant to select
     the remit act a matter's disposal reads, and the basis here is `H-32`'s own swept default
     (`BENCH_BASIS`, `"determine"`), because every seeded row's `bench_basis` is `determine`, so
@@ -1428,7 +1437,7 @@ def judging_set(w: World, venue: str, matter: Optional[str] = None) -> list[str]
         if elected is not None:
             if off.id == elected or faction is None or seat_faction(w, off.id) != faction:
                 continue
-        elif not sits_over(w, off, venue):
+        elif not sits_over(w, off, venue, matter):
             continue
         if restrained(w, t.subject, DETAIN_KIND):      # B21.11: a detained holder exercises no seat, `may_determine` asks the same (`_seat_grants`)
             continue
@@ -4333,6 +4342,9 @@ def holder_faction_of(w: World, rung_id: str) -> Optional[str]:
     TRACE.query("holder_faction_of", "resolver")
     t = governing_hold(w, rung_id)
     return faction_holding(w, t.subject) if t is not None else None
+
+
+provide_land_holder(holder_faction_of)      # REA-1: the gate asks whose land an accused stands on and may not import this module
 
 
 def governing_hold(w: World, rung_id: str) -> Optional[Tenure]:
@@ -8354,11 +8366,11 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
     @functools.cache
     def benches() -> tuple:
         """The offices `p` holds live that grant `determine` (his bench seats), for the docket tier below."""
-        return () if in_custody(p.tenures) else tuple(w.offices[t.object] for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and BENCH_BASIS in t.granted_acts)
+        return () if in_custody(p.tenures) else bench_seats(w, p)
 
     def judges_over(matter: str) -> bool:
         place = place_of(w, matter)
-        return any(sits_over(w, seat, place) for seat in benches())
+        return any(sits_over(w, seat, place, matter) for seat in benches())
 
     @functools.cache
     def summoned() -> dict:
@@ -9496,7 +9508,7 @@ class WorldReader:
             # B24a.04 (CR-60): `purview`'s sibling over the seat's SCOPE -- `sits_over`, the bench's ground (`Office.scope_rung`, which a church seat holds wider
             # than its `rung`), the one test `judging_set` and `may_determine` ask. `open_case` asks it; `arrest`, `seize` and `issue` keep `purview`.
             seat = w.offices.get(arg)
-            return UNKNOWN if seat is None else scope_reaches(w, seat, place_of(w, subject))
+            return UNKNOWN if seat is None else scope_reaches(w, seat, place_of(w, subject), subject)
         if stem == "command":
             # B21.20 (`16_PESSIMIST_FA_C` edit 2, A-22): MAY THE SEAT (`arg`) ORDER THE PERSON `subject` -- `purview`'s
             # dispatch over `commands`, the one owner. The actor is asked only by `may_revoke` inside it. UNKNOWN for a
