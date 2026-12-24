@@ -27,8 +27,8 @@ _LAW = "X0 -- a seeded claim says who holds what as the world is made, and why t
 class SeedClaim:
     id: str
     holders: tuple
-    subject: str
-    predicate: str
+    subject: Optional[str]
+    predicate: Optional[str]
     value: object
     source: str
     record: Optional[dict] = None    # `{kind, content}`: a document (one holder) or a clue (none); `subject`, `predicate` and `value` are then None
