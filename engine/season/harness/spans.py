@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from types import SimpleNamespace
 from typing import Optional
 
-from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, SEASONS_OF_YEAR, SOVEREIGN_FACTION
+from ..data.rosters import FACTION_BY_PROP, SEASONS_OF_YEAR, SOVEREIGN_FACTION
 from ..decision import sheet as SHEET
 from ..queries import world_q
 from ..state.carriers import subject_of
@@ -161,12 +161,6 @@ def _eras(w, rd: _Acts, flows, t) -> list:
     return out
 
 
-def _faction_name(w, pid: str, tick: int) -> Optional[str]:
-    """The faction `pid` was committed to in season `tick`, by its roster name (`world_q._faction_at` answers its Proposition), or `None`."""
-    prop = world_q._faction_at(w, pid, tick, world_q.faction_props(w))
-    return FACTION_BY_PROP.get(prop, prop)
-
-
 def _regimes(w, rd: _Acts) -> list:
     """`world_q.regimes`, one span each."""
     realm = _realm(w)
@@ -280,7 +274,7 @@ def _marked(w, p) -> tuple:
         else:
             eras.append([tick, tick, mk.standing, mk.holder, set(mk.conditions), mk.regard])
         if mk.holder:                                       # a dead holder's faction cannot be read: it cuts nothing, as in `_regimes`
-            faction = _faction_name(w, mk.holder, tick) or faction or SOVEREIGN_FACTION
+            faction = world_q._faction_name_at(w, mk.holder, tick) or faction or SOVEREIGN_FACTION
         if regimes and regimes[-1][2] == faction:
             regimes[-1][1] = tick
         else:

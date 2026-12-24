@@ -10517,6 +10517,8 @@ def regimes(w: World) -> list:
     faction = (held if at < 0 else None) or (_faction_name_at(w, start[1], 0) if start[1] else None) or SOVEREIGN_FACTION
     cuts = [(faction, -1, 0)]
     for turn in turns:
+        if turn.after[1] == turn.before[1]:
+            continue                                                  # a standing changed (an arrest, a release): nobody took the office
         season = w.log[turn.index].emitted_at
         f = _faction_name_at(w, turn.after[1], season) if turn.after[1] else None
         if f is not None and f != cuts[-1][0]:

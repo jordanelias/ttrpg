@@ -1502,6 +1502,12 @@ def test_a_regime_is_cut_only_when_another_faction_takes_the_realm_s_highest_off
     w.add_tenure(Tenure("t_usurp", "p_mid", _SEAT, "hold", 4))
     ev(w, "e_usurp", "tenure.opened", ["t_usurp"], tick=4)
     assert [(f, pos, season) for f, pos, season in W.regimes(w)] == [start[0], ("Hafenmark", 2, 4)]
+    turned = _crowned()                                                       # the holder changes creed and is then arrested: nobody takes the office
+    next(t for t in turned.tenures if t.id == "t_commit").until = 3
+    turned.add_tenure(Tenure("t_turn", "p_king", "fac_hafenmark", "commit", 3))
+    turned.add_tenure(Tenure("t_cap", "p_king", "off_duke", DETAIN_KIND, 4))
+    ev(turned, "e_taken", "arrest.made", ["t_cap"], tick=4)
+    assert len(W.regimes(turned)) == 1
 
 
 # --- B38.58: what a person believes the era to be ---------------------------------------------------------------------
