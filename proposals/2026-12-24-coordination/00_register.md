@@ -159,6 +159,14 @@ marked proposed infill or recommended is not ratified. Waiting for Jordan (00_he
 Parliament binds the sovereign; what the Holy See is and who elects; whether Hafenmark is on the sea; and
 a wiki export. Its findings are mostly single-reader and single-seed, and it ran no test suite.
 
+**Time session, hand-back (received 2026-12-24 05:42 UTC).** #769 head `43c59d319`. The current statement of
+season, strife, spans, eras and ending is `proposals/2026-12-23-season-time-model_part12.md`; take it over part 9
+§2, part 10 §4 to §6 and part 11 §2 to §4. Proposed, not ratified, except R1 to R29. Build order in its §B7:
+the read-only span report (R24); then record what prompted each act; then ways for troubles to end. Open with
+Jordan, build nothing on them: how the player's game ends if someone else brings the peace or they hold no
+office; whether a war whose prisoners a court sentenced is over; which treaties count as control. Its page A
+table of seven choices has not been seen by Jordan. Nothing in the design has been run.
+
 ## Not covered
 
 - The jurisdiction-research sessions: another project, not reachable from this repository.
