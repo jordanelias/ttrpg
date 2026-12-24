@@ -1842,7 +1842,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # rather than defaulting. `venues.yaml` covers all seven types the geography uses and a
     # validator asserts that; this is the second reading of the same rule, at the call site.
     buildings_at: dict = defaultdict(list)
-    peopled = {sid: s for sid, s in geo["settlements"].items() if not s.get("unpeopled")}    # MAP-1: an unpeopled place is a rung and nothing else
+    peopled = {sid: s for sid, s in geo["settlements"].items() if not s.get("unpeopled")}    # MAP-1: an unpeopled place is a rung and its ground Site (SIT-1)
     for sid, s in peopled.items():
         kind = s["type"]
         if kind not in ven["buildings"]:
