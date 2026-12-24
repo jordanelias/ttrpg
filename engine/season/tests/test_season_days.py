@@ -7,12 +7,17 @@ from __future__ import annotations
 import pytest
 
 from ..data import days as D
+from ..data.days import ORDER, REPLY, WROTE
 from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.verbs import reach_of
+from ..decision.budget import Allowance
+from ..decision.choose import Ranked, pack_scenes
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver
 from ..loop.resolve import _canonical_order, stratum_of
+from ..queries import world_q
 from ..queries.world_q import FIRED_KIND
-from ..state.carriers import Act, Scene
+from ..state.carriers import Act, Candidate, Person, Scene, Tenure
 
 
 def _season(w, choose=P.NOCHOOSE):
@@ -103,3 +108,153 @@ def test_a_stretch_is_folded_day_by_day_and_the_log_of_day_three_is_there_on_day
     first = calls[:calls.index("witness")]
     assert [(day, ids) for day, ids, _ in first] == [(3, ["a_3"]), (15, ["a_15"])], first
     assert first[0][2] == [] and first[1][2] and set(first[1][2]) == {3}, first
+
+
+# -- WHAT HE MAY STILL DO: the two fives and the days ------------------------------------------------------------------------------------------------------------
+
+def _allow(**kw):
+    """A whole season's allowance in a stretch of ninety days, less what `kw` says."""
+    base = dict(met=5, wrote=5, day=1, last=90, end=90)
+    base.update(kw)
+    return Allowance(base.pop("met"), **base)
+
+
+def _mint(pid, verb, subj):
+    return f"{pid}:{verb}:{subj}"
+
+
+def _pack(cands, allow=None, fx=DEFAULT_FIXTURES):
+    return pack_scenes(Person("p_a"), list(cands), _allow() if allow is None else allow, fx, _mint)
+
+
+def test_a_person_starts_five_meetings_and_what_is_done_in_one_spends_one():
+    six = [Candidate("tie", f"p_{n}", {"to": f"p_{n}"}) for n in range(6)]
+    assert [sc.acts[0].payload["to"] for sc in _pack(six)] == [f"p_{n}" for n in range(5)]
+    three = [Candidate(v, s, {"to": "p_b"}) for v, s in (("tie", "p_b"), ("covenant", "t_x"), ("argue", "t_y"))]
+    one, = _pack(three)
+    assert [a.verb for a in one.acts] == ["tie", "covenant", "argue"] and (one.met, one.days) == (1, 3), "one meeting, as long as its longest part"
+    left = _pack([*three, *(Candidate("tie", f"p_{n}", {"to": f"p_{n}"}) for n in range(9))])
+    assert sum(sc.met for sc in left) == 5 and len(left) == 5, "three things in one meeting leave four"
+
+
+def test_five_written_pieces_go_out_and_an_order_or_a_first_reply_is_not_one_of_them():
+    def reach(verb, payload, via):
+        return reach_of(verb, other=payload["to"], via=via, here=False, order=payload["to"] == "p_mine", reply=payload["to"] == "p_asked")
+    out = [Candidate("commit", f"t_{n}", {"to": "p_far"}) for n in range(6)]
+    got = _pack([*out, Candidate("commit", "t_o", {"to": "p_mine"}), Candidate("commit", "t_r", {"to": "p_asked"})], _allow(reach=reach))
+    assert [sc.acts[0].form for sc in got] == [WROTE] * 5 + [ORDER, REPLY]
+    assert sum(sc.days for sc in got) == 0 and sum(sc.met for sc in got) == 0, "writing takes no days"
+
+
+def test_days_run_out_and_a_thing_that_would_pass_the_season_end_is_not_begun():
+    works = [Candidate("examine", f"s_{n}") for n in range(30)]
+    assert len(_pack(works, _allow(last=18))) == 18, "a day each, and nothing begins after the stretch"
+    assert [sc.acts[0].verb for sc in _pack([Candidate("build", "s_0"), Candidate("examine", "s_1")], _allow(day=70, last=72))] == ["examine"]
+    assert len(_pack([Candidate("build", "s_0")], _allow(day=61, last=72))) == 1, "day 61 to day 90"
+
+
+def test_a_plain_number_and_a_full_day_still_leave_writing_open():
+    assert sum(sc.met for sc in _pack([Candidate("tie", f"p_{n}", {"to": f"p_{n}"}) for n in range(9)], 2)) == 2
+    full = _allow(met=0, day=19, last=18, reach=lambda v, q, via: reach_of(v, here=False))
+    assert [sc.acts[0].verb for sc in _pack([Candidate("examine", "s_0"), Candidate("commit", "t_0")], full)] == ["commit"]
+
+
+def test_the_computed_chooser_does_for_nothing_only_what_he_leans_to_and_orders_a_thing_once():
+    ranked = Ranked([Candidate("issue", "t_x", {"to": f"p_{n}"}) for n in range(4)] + [Candidate("examine", "s_0"), Candidate("tie", "p_z", {"to": "p_z"})])
+    ranked.leans = lambda c: c.verb == "issue"
+    got = pack_scenes(Person("p_a"), ranked, _allow(reach=lambda v, q, via: reach_of(v, other=q.get("to"), via=via, order=True)), DEFAULT_FIXTURES, _mint)
+    assert [(sc.acts[0].verb, sc.acts[0].payload.get("to")) for sc in got] == [("issue", "p_0"), ("tie", "p_z")]
+
+
+def _drive(w, choose):
+    d = SeasonDriver(w)
+    d.season(choose, None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    return d
+
+
+def test_the_rules_turning_an_act_away_cost_its_day_and_no_count_and_both_fives_shrink_with_a_wound():
+    w = P.tiny_world()
+    asked = {}
+
+    def choose(p, v, s, ask):
+        if p.id != "p_low":
+            return []
+        a = ask()
+        asked[d.lap] = (int(a), a.wrote, a.day)
+        # nobody of that name exists: refused at admission
+        return [Act("a_no", p.id, "tie", payload={"subject": "p_nobody", "to": "p_nobody"})] if d.lap == 0 else []
+    d = SeasonDriver(w)
+    d.season(choose, None, contest_max_depth=1)
+    refused = [e for e in w.log if e.causes[0] == "a_no"]
+    assert refused and all(e.degree is None for e in refused), [e.kind for e in refused]
+    assert asked[0] == (5, 5, 1) and asked[1] == (5, 5, 19), asked
+    assert w.acts.scenes()[-1].turned_away and w.acts.scenes()[-1].day == 1
+    hurt = P.tiny_world()
+    hurt.persons["p_low"].body = 1
+    seen = {}
+    _drive(hurt, lambda p, v, s, ask: seen.setdefault(p.id, (int(ask()), ask().wrote)) and [])
+    assert seen["p_mid"] == (5, 5) and seen["p_low"][0] == seen["p_low"][1] < 5, seen
+
+
+def test_what_a_person_did_is_spent_for_the_season_and_what_others_brought_him_is_not():
+    """Six people each meet `p_king`; he still has five to start. One of them meets him and has four."""
+    w = P.tiny_world()
+    asked = {}
+
+    def choose(p, v, s, ask):
+        asked[p.id, d.lap] = int(ask())
+        if d.lap or p.id == "p_king":
+            return []
+        return [Scene(f"sc_{p.id}", p.id, [Act(f"a_{p.id}", p.id, "interview", payload={"subject": "p_king"}), Act(f"b_{p.id}", p.id, "tend", payload={"subject": "p_mid"})])]
+    d = SeasonDriver(w)
+    d.season(choose, None, contest_max_depth=1)
+    assert asked["p_king", 1] == 5
+    held = {sc.actor: sc.turned_away for sc in w.acts.scenes()}
+    assert held and all(asked[who, 1] == (5 if away else 4) for who, away in held.items()), (held, asked)
+    assert not all(held.values()), "at least one meeting must have been held, or nothing was tested"
+
+
+def test_long_work_takes_the_first_days_of_the_next_stretch_and_the_ids_stay_apart():
+    w = P.tiny_world()
+    free = {}
+
+    def choose(p, v, s, ask):
+        if p.id != "p_low":
+            return []
+        free[d.lap] = ask().day
+        return [Act("a_long", p.id, "restore", payload={"subject": "site_harbour"})] if d.lap == 0 else [Act("a_long", p.id, "utter", payload={"subject": ("S", "D", "R", "Hh")[d.lap - 1]})]
+    d = SeasonDriver(w)
+    d.season(choose, None, contest_max_depth=1)
+    assert free[0] == 1 and free[1] == 21, "twenty days from day 1 leave day 21 free"
+    ids = [a.id for a in w.acts]
+    assert len(ids) == len(set(ids)) == 5
+
+
+def test_a_subordinate_is_ordered_a_stranger_is_written_to_and_an_answer_is_free_once():
+    """`world_q.reach_query` over a hand-built world: the Duke (`off_duke`, rung `D`) writes to a man sworn to his seat, to the King, and back to the King who wrote to him first."""
+    w = P.tiny_world()
+    duke, seat = w.persons["p_high"], "off_duke"
+    w.add_tenure(Tenure("t_sworn", "p_mid", seat, "oblige", since=0))
+    reach = world_q.reach_query(w, duke, world_q.letters_sent(w))
+    assert reach("issue", {"subject": "S", "to": "p_mid"}, seat).form == ORDER
+    assert reach("issue", {"subject": "S", "to": "p_king"}, seat).form == WROTE
+    assert reach("issue", {"subject": "S", "to": "p_mid"}, None).form == WROTE, "without the seat he is one man writing to another"
+
+    def sent(aid, who, to, about):              # the King lives in `R`, outside the Duke's town
+        w.acts.append(Act(aid, who, "argue", payload={"subject": about, "to": to}, form=WROTE))
+    sent("l_1", "p_king", "p_high", "t_m")
+    assert reach_at(w, duke, "t_m") == REPLY and reach_at(w, duke, "t_other") == WROTE
+    w.acts.append(Act("l_2", "p_high", "argue", payload={"subject": "t_m", "to": "p_king"}, form=REPLY))
+    assert reach_at(w, duke, "t_m") == WROTE, "the second piece is one of his five"
+
+
+def reach_at(w, p, matter):
+    return world_q.reach_query(w, p, world_q.letters_sent(w))("argue", {"subject": matter, "to": "p_king"}).form
+
+
+def test_the_same_seed_gives_the_same_season_twice():
+    def run():
+        w = P.build_world(0) if hasattr(P, "build_world") else P.tiny_world()
+        d = _drive(w, lambda p, v, s, ask: [Act(P.H(1, w.tick, p.id, f"u{d_of(w)}"), p.id, "utter", payload={"subject": "S"})])
+        return w.content_hash()
+    assert run() == run()

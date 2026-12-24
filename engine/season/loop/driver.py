@@ -454,7 +454,8 @@ class SeasonDriver:
                     if not any(a.id in let_through for a in sc.acts):
                         sc.turned_away = True
                         for form, n in ((MET, sc.met), (WROTE, sc.wrote)):
-                            self._spent[sc.actor, form] -= n
+                            if n:
+                                self._spent[sc.actor, form] -= n
                 for e in events:
                     w.log.append(e)              # S19.5 -- ONE LOG, NOT TWO
                     TRACE.event(e.id, e.kind, e.causes)
