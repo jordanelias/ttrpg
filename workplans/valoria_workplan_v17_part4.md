@@ -1,6 +1,6 @@
 # Valoria workplan v17, part 4: world content, events, institutions and people
 
-## Status: PROPOSED until adopted.
+## Status: ADOPTED 2026-12-24 with the head, by the coordinating session (`ED-IN-0519`); not Jordan's rulings except where quoted.
 
 Follows `workplans/valoria_workplan_v17.md` (the head), which owns the rules, the pass, the owners of shared functions and the
 id blocks. Where this part and the head differ, the head wins.

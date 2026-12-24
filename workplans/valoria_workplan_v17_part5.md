@@ -1,6 +1,6 @@
 # Valoria workplan v17, part 5: instruments and repairs
 
-## Status: PROPOSED until adopted.
+## Status: ADOPTED 2026-12-24 with the head, by the coordinating session (`ED-IN-0519`); not Jordan's rulings except where quoted.
 
 Follows `workplans/valoria_workplan_v17.md` (the head), which owns the rules, the owners of shared functions, the
 id blocks and the queue. Where this part and the head differ, the head wins.

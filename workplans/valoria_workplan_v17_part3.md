@@ -1,6 +1,6 @@
 # Valoria workplan v17, part 3: the verbs
 
-## Status: PROPOSED until adopted.
+## Status: ADOPTED 2026-12-24 with the head, by the coordinating session (`ED-IN-0519`); not Jordan's rulings except where quoted.
 
 Follows `workplans/valoria_workplan_v17.md` (the head), which owns the rules, the pass, the owners and the id blocks.
 Where this part and the head differ, the head wins, except that a card's write set wins over the head's §5 table.

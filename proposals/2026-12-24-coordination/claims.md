@@ -46,6 +46,14 @@ The coordinator is `session_01Ub36iMCum4EvtmubSDHb6d`. A successor resumes from 
 | CHOOSE | `01Ub36iLjCtTh9ZHJGWDCegn` | `claude/choose` | v17 part 3 | QUEUED, start refused for a limit; restart order 10 |
 | INST | `01Ub36iQVFMKjvFDGeYcwapV` | `claude/inst` | v17 part 5 | QUEUED, start refused for a limit; restart order 11 |
 | FIX-1 | `01Ub36iM1EYouRpFFRYiNyKU` | `claude/fix-rally-test` | v17 part 5 | QUEUED, start refused for a limit; restart order 12 |
+| DAYS-CORE | — | `claude/days-spine` (not created; this session creates it from `main`) | v17 part 2 | not started; after B1 merges |
+| DAYS-ROADS | — | `claude/days-roads` | v17 part 2 | not started; after M.C |
+| DAYS-ANSWER | — | `claude/days-answer` | v17 part 2 | not started; after M.C |
+| DAYS-WORK | — | `claude/days-work` | v17 part 2 | not started; after M.C |
+| PEOPLE | — | `claude/people` | v17 part 4 | not started; waits on X (NAM-1 and PAR-1 are running) |
+| EVENTS | — | `claude/events` | v17 part 4 | not started; waits on X |
+| READ-1 | — | `none (reads only)` | v17 part 5 | not started |
+| PINS | — | `claude/pins` | v17 part 5 | not started; after a group closes (head §5.2) |
 
 Held merges (L4 to L6) wait for the reconciled verb design.
 

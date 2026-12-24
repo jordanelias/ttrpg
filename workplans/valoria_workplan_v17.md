@@ -1,11 +1,12 @@
 # Valoria workplan v17: the head
 
-## Status: PROPOSED until the coordinator's adopting commit (planned id `ED-IN-0519`), which also retires v16. Resolves nothing at runtime (CLAUDE.md §0.05).
-## Lane: IN, covering all nine lanes. On adoption, the one active plan (CLAUDE.md §2).
+## Status: ADOPTED 2026-12-24 by the coordinating session, whose call Jordan made it (§1, instruction 3); `ED-IN-0519`, which retires v16. Its choices are the coordinator's and the drafting sessions', not Jordan's rulings, except where his words are quoted. Resolves nothing at runtime (CLAUDE.md §0.05).
+## Lane: IN, covering all nine lanes. The one active plan for every lane (CLAUDE.md §2).
 ## Ends: 2026-12-25 07:59 UTC. All times are UTC and are targets.
 ## Parts: this file (rules) · `_part2` time · `_part3` verbs · `_part4` content and people · `_part5` instruments and repairs.
 
 **If you are a build session, read §2, §3, your row in §5 and your card. Nothing else here is needed to start.**
+v16 is retired: where this plan cites it, read `git show 806545a96:workplans/valoria_workplan_v16.md` (or `_part2` to `_part5`).
 
 Marks: **[DEFAULT: Jn]** Jordan has not answered; this is what we do until he does (§8). **[I]** our inference.
 `COORD/` means `proposals/2026-12-24-coordination/`. Paths starting `loop/`, `decision/`, `queries/`, `data/`,
@@ -208,7 +209,7 @@ This table is provisional [I]. `COORD/20_reconciled.md` settles any function cla
 Content roster rows (offences, kinds of order and the like) go under new keys of `rosters.yaml`, each key owned by the one card that adds it. `COORD/13_content.md` supplies the split.
 
 **DAYS.** The ninety-day season changes how often everyone acts, so it is built on one branch and merges once. One session holds `loop/driver.py`,
-`deliberate.py` and `calendar.py` there; up to three others open their pull requests into `claude/days-spine`, and the holder merges those. The coordinator creates that branch from `main` at adoption. CHOOSE's edits to
+`deliberate.py` and `calendar.py` there; up to three others open their pull requests into `claude/days-spine`, and the holder merges those. Adoption does not create that branch: the DAYS-CORE session creates it from `main` when it starts. CHOOSE's edits to
 `deliberate.py` go to `main` as usual; the DAYS holder takes `main` in every few hours.
 Until DAYS merges, nobody tunes what a reason is worth: a prompt that is offered and outscored is recorded, not re-weighted.
 
@@ -328,7 +329,7 @@ The plan will probably not be finished by then; v16 took about 40 hours to its l
 
 ## 10. The adopting commit (coordinator only)
 
-On the coordinating branch, in one commit:
+Done in the commit that carries `ED-IN-0519`; kept as its record. On the coordinating branch, in one commit:
 
 1. This plan's status line and `ED-IN-0519`, with Jordan's words from §1.
 2. v16's five files deleted, each with an exact `FORK:` row. First, each row v16 still holds open is on a card, in §6, or dropped with its reason in the commit body.
@@ -337,4 +338,4 @@ On the coordinating branch, in one commit:
 5. `skills/methodology-execute` (its TRACKS section and resume check) and `methodology-close` (its v16 slice-close lines) point here.
 6. `COORD/known_reds.md` created, and `COORD/claims.md` given a row per track.
 7. In `registers/editorial_ledger_in.jsonl`: `ED-IN-0518` records R1 to R29, and `ED-IN-0516` becomes ruled, `needs_jordan: false`, its open days and budget items citing R8, R14 and R23 (`10_decisions.md` C14).
-   Both before anything on `main` cites an R number. Create `claude/days-spine` from `main`.
+   Both before anything on `main` cites an R number. `claude/days-spine` is not created here: the DAYS-CORE session creates it from `main` when it starts (§5).

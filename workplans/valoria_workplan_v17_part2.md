@@ -1,6 +1,6 @@
 # Valoria workplan v17, part 2: the season in days, the spans, strife, eras and the ending
 
-## Status: PROPOSED until adopted.
+## Status: ADOPTED 2026-12-24 with the head, by the coordinating session (`ED-IN-0519`); not Jordan's rulings except where quoted.
 
 Follows `workplans/valoria_workplan_v17.md` (the head), which owns the rules, the pass, the owners of shared functions and the
 id blocks. Where this part and the head differ, the head wins, except that a card's write set wins over the head's §5 table.
@@ -47,7 +47,7 @@ M.D11 goes to whichever of the three is free first.
 
 1. **What is held for Jordan.** The amended architecture wording (11_time J1, head J6) is not approved. Everything on `claude/days-spine` rests on it: build it, push it, do not merge the spine into
    `main`. ARCH is held the same way. **Nothing else in this part needs it**: L8, B1, PROMPTED, ADJOURN, SPANS, HARDSHIP, ACCORD and GRADES merge on the head's ordinary checks.
-2. **Pull requests on the spine.** The coordinator creates `claude/days-spine` from `main` at adoption. M.B2, M.B3 and every M.D item open into `claude/days-spine`, with the head's PASS block and one close each. The holder merges them on the head's checks 2 to 8. `base:` is the spine's sha.
+2. **Pull requests on the spine.** Adoption does not create `claude/days-spine`: the DAYS-CORE session creates it from `main` when it starts. M.B2, M.B3 and every M.D item open into `claude/days-spine`, with the head's PASS block and one close each. The holder merges them on the head's checks 2 to 8. `base:` is the spine's sha.
    The coordinator's checks run once, on the spine.
 3. **Stored results.** On the spine they are expected to read red from M.C on. Nobody re-records them there; PINS does it once, when group 4 closes. S3c, S3d, S3e, S4, S7, S8 and S9 may move them on `main`: name the mover in `hash:`.
 4. **Sharing the head's owned functions.** These cards edit functions or keys that another track owns. The card is the permission for the part named, and nothing more.
