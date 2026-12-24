@@ -3633,6 +3633,13 @@ def test_calendar_emits_date_fired_with_the_venue_as_subject_and_chains_by_venue
 # W6 — WITNESS CHANNEL PREDICATES, AND LEDGER FLOOD CONTROL. `H-33`.
 # ===========================================================================
 
+def _no_duel_verbs():
+    """WAR/1: THE CASE-WORLD MEASUREMENTS OF FAN-OUT (`H-33`) AND CLAIM SUBJECTS (`H-79`) ARE READ WITHOUT DUELS. A call-out now stands at every band,
+    so Carin answers the Bailiff's and they fight in this three-person world; the duel kills him before `H-79` reads his ledger, and the arms' act
+    sets diverge far enough that a deposit ratio measures who was still acting, not the fan. The assertions are unchanged."""
+    return resolvable_verbs() - {"challenge"}
+
+
 def _w6_run(mode: str, seasons: int = 3, seed: int = 0, cap: int | None = None):
     from ..harness import headless as HL
     fx = DEFAULT_FIXTURES.sweep("fan_out_mode", mode)
@@ -3643,7 +3650,7 @@ def _w6_run(mode: str, seasons: int = 3, seed: int = 0, cap: int | None = None):
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
     dep = 0
     for _ in range(seasons):
-        dep += d.season(make_chooser(w.fixtures, mint, verbs=resolvable_verbs(),
+        dep += d.season(make_chooser(w.fixtures, mint, verbs=_no_duel_verbs(),
                      draw=draw_factory(w.world_seed, lambda: w.tick)),
                         None,
                         contest_max_depth=w.fixtures.get("contest_max_depth"))["deposits"]
@@ -3874,7 +3881,7 @@ def _r7_run(mode: str, seasons: int = 2, seed: int = 0):
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
     dep = 0
     for _ in range(seasons):
-        dep += d.season(make_chooser(w.fixtures, mint, verbs=resolvable_verbs(),
+        dep += d.season(make_chooser(w.fixtures, mint, verbs=_no_duel_verbs(),
                      draw=draw_factory(w.world_seed, lambda: w.tick)),
                         None,
                         contest_max_depth=w.fixtures.get("contest_max_depth"))["deposits"]
@@ -5856,7 +5863,7 @@ def _h79_bailiff_subjects(seed: int = 0) -> dict:
         d = SeasonDriver(w)
         mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
         for _ in range(2):
-            d.season(make_chooser(w.fixtures, mint, verbs=resolvable_verbs(),
+            d.season(make_chooser(w.fixtures, mint, verbs=_no_duel_verbs(),
                      draw=draw_factory(w.world_seed, lambda: w.tick)),
                      None,
                      contest_max_depth=w.fixtures.get("contest_max_depth"))
