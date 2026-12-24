@@ -252,7 +252,7 @@ def test_a_declined_carry_appends_a_stage_and_keeps_the_petition_held(monkeypatc
 
 
 def test_no_room_declines_with_carry_refused(monkeypatch):
-    """No venue up the petitioner's chain whose row admits petitions: the effect declines, `carry.refused`, and nothing is written (no item, no stage) --
+    """No venue up the addressee's chain whose row admits petitions: the effect declines, `carry.refused`, and nothing is written (no item, no stage) --
     at a winning band and at a lost draw alike."""
     for band in (Degree.SUCCESS, Degree.FAILURE):
         monkeypatch.setitem(ARRANGEMENTS[world_q.FALLBACK_ROW], "admits_petition", False)

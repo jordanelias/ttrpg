@@ -4791,7 +4791,7 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     # RE-ATTRIBUTED AT THE MERGE OF R04.c7 WITH MAIN (2026-12-17), AS THIS MESSAGE ASKS: the hearth read 8 x 6, then 7 x 4 with no granted transfer out of it --
     # ONE `requisition.taken` of 1 grain on `Hh` by `p_high` (season 7). A requisition moves the requisitioned rung's stores into the seat's treasury
     # (`effects_governance._eff_requisition`), an ACT, not a draw; the combined act mix (`commit`, `covenant` and `create_record` each drawn) reaches it.
-    # Its payload `amount` is what left: a band's share is floored and a share of 0 is declined, so a taken requisition of one unit took one.
+    # Its payload `amount` is what left: a band's share is rounded up (GOODS/2) and a share of 0 is declined, so a taken requisition of one unit took one.
     _hh_out += sum(int((a.payload or {}).get("amount", 0)) for a in d.resolved
                    if a.verb == "requisition" and (a.payload or {}).get("subject") == "Hh"
                    and any(e.kind == "requisition.taken" and d.act_of.get(e.id) is a for e in w.log))
