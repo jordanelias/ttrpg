@@ -1975,18 +1975,19 @@ def season_term(w: World, term: str, tick: Optional[int] = None):
     return SEASON_TERMS[SEASONS_OF_YEAR[season_of_year(w, tick)]][term]
 
 
-def _droughted(w: World, territory: str, tick: int) -> bool:
-    """HAS A `card.spell` FALLEN ON `territory` IN `tick`'s YEAR, AT OR BEFORE `tick`? Read back from the log, newest first and no further than that year's
-    first season; nothing is stored, and a territory no such card ever fell on is answered by the log's own index."""
+def drought_on(w: World, territory: str, tick: int) -> Optional[str]:
+    """THE `card.spell` EVENT THAT MAKES `territory`'s year poor at `tick`: the newest fallen on it in `tick`'s year, at or before `tick`, or `None`. Read back
+    from the log, newest first and no further than that year's first season; nothing is stored, and a territory no such card ever fell on is answered by the
+    log's own index. `season_spell` reads it for the term and MATTER for the cause of the smaller harvest."""
     if w.last_emission_of(CARD_SPELL, territory) is None:
-        return False
+        return None
     first = tick - tick % len(SEASONS_OF_YEAR)
     for e in reversed(w.log):
         if e.emitted_at < first:
             break
         if e.kind == CARD_SPELL and e.emitted_at <= tick and any(o.subject == territory for o in e.observed):
-            return True
-    return False
+            return e.id
+    return None
 
 
 def season_spell(w: World, territory: Optional[str] = None, tick: Optional[int] = None) -> float:
@@ -1994,11 +1995,11 @@ def season_spell(w: World, territory: Optional[str] = None, tick: Optional[int] 
     on `(world_seed, year, region)` picking from `season_spell_draw` (0 when that is `()`, nothing drawn). `year = tick // len(SEASONS_OF_YEAR)` (the
     year's one owner) and `region` is the territory's parent rung (`"world"` where it has none), so every territory under one region reads one
     spell for the whole year, the next year may read another, and no state is stored. A territory a drought card fell on reads the largest term instead,
-    from that season to its year's end (`_droughted`)."""
+    from that season to its year's end (`drought_on`)."""
     spells = w.fixtures.get("season_spell_draw")
     if not spells:
         return 0
-    if territory and _droughted(w, territory, w.tick if tick is None else tick):
+    if territory and drought_on(w, territory, w.tick if tick is None else tick):
         return max(spells)
     year = (w.tick if tick is None else tick) // len(SEASONS_OF_YEAR)
     region = (parent_of(w, territory) if territory else None) or "world"
@@ -2040,7 +2041,7 @@ def season_factor_of(w: World, territory: Optional[str] = None, tick: Optional[i
       * the SPELL: one keyed draw on `(world_seed, year, region)` picks a term of `season_spell_draw`
         (0 when that is `()`); `year = tick // len(SEASONS_OF_YEAR)` and `region` is the territory's PARENT
         rung (`"world"` for a place in none), so every territory under one region reads one spell for a
-        whole year and nothing is stored: the spell is a function of its key, save where a drought card fell (`_droughted`, the largest term);
+        whole year and nothing is stored: the spell is a function of its key, save where a drought card fell (`drought_on`, the largest term);
       * the POOL is the place's endurance (`season_endurance`) and the steward's levels (0: no row names the
         site `settlement_effect` yet), made a pool by the one rule `pool_of`; the OBSTACLE is the season's
         `hardship` (`season_terms`) plus the spell; the roll is keyed `(world_seed, tick, territory, "season_factor")`;
