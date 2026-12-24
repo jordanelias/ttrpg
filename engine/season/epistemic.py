@@ -563,7 +563,8 @@ def _ch_document_key(w: "World", e, pid) -> bool:
     # IN-54: read through `cache.tenure_index` (object-side Tenures, a per-barrier cache -- its
     # docstring states why that is valid) rather than scanning `w.tenures` per (event, person). The answer
     # is the scan's: `pid` holds, live, an object some change of this Event wrote.
-    held = cache.tenure_index(w).holds.get(pid)
+    # v17 M.C: as they stood on the Event's own day (`World.keys_on`); the index is of now.
+    held = (w.keys_on(e) or cache.tenure_index(w)).holds.get(pid)
     if not held:
         return False
     return any(c.subject in held for c in e.changes if c.subject)
@@ -584,7 +585,7 @@ def _ch_witness_key(w: "World", e, pid) -> bool:
         return True
     # IN-54: `pid != anchor` here, so a live knot with both in its two ends is exactly the pair
     # `(pid, anchor)` or `(anchor, pid)`. Read through `cache.tenure_index`, as `_ch_document_key` does.
-    knots = cache.tenure_index(w).knots
+    knots = (w.keys_on(e) or cache.tenure_index(w)).knots         # v17 M.C: of the Event's own day, as there
     return (pid, anchor) in knots or (anchor, pid) in knots
 
 

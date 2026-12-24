@@ -193,15 +193,14 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # that carried five, and the `Forbidden` message would misstate what the person returned.
         # The filter runs AFTER both, on a return already judged.
         answered: set = set()
+        reached: dict = {}                      # `id(act)` -> how it reaches: what the scene's days are counted from, once the filter below has said which acts are left in it
         for sc in chosen:
-            reaches = []
             for a in sc.acts:                   # stamped here for every caller, the packer's own included: one reading, no caller's word for it
                 r = decision.first_reply(reach(a.verb, a.payload, a.via), _subject_of(a), answered)
                 a.form = r.form
-                reaches.append(r)
+                reached[id(a)] = r
                 if r.form == REPLY:
                     answered.add((r.other, _subject_of(a)))
-            sc.days = decision.days_taken(sc.acts, reaches)
         met, wrote = sum(sc.met for sc in chosen), sum(sc.wrote for sc in chosen)
         # S26.3: the engine does NOT truncate. Any cap applied here would be AN ENGINE
         # DECIDING A PERSON'S OPTIONS, which is L1. Over-budget is the CALLER'S defect.
@@ -233,6 +232,8 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                     needs="a scene carries 1-3 verb applications; the bound is swept, not constant",
                     law="`H-76`, `assumption`. `player_agency_v30.md` §6.3 -- 'A scene contains 1-3 mechanical interactions' -- which is CANONICAL but pre-#337, so under CLAUDE.md §0.05 it is REFERENCE and this is a swept default, not a rule of the design. Jordan ruled the UNIT and the NUMBER of scenes; he did not rule this")
         scenes = _drop_what_was_already_done(chosen, taken, closed)
+        for sc in scenes:
+            sc.days = decision.days_taken(sc.acts, [reached[id(a)] for a in sc.acts])
         self._deliberated_at[p.id] = (w.tick, self.day)
         # ⚠ THE TRACE IS PER-SCENE, AND THE UNITS MUST NOT BE MIXED: `b` is a SCENE budget, and
         # enumerating the FLATTENED interactions against it would publish `budget_left=-10` for a
@@ -372,8 +373,7 @@ def _drop_what_was_already_done(scenes: list, taken: set, closed: set = frozense
     payload (`P2y` returns four scenes of `speak` with no subject). Every COMPUTED act carries a
     subject when its Candidate has one (`_payload_of`'s unconditional `setdefault`), so the corpus
     is unaffected by the carve-out; what it protects is the honest reading of the key."""
-    if not taken and not closed:
-        return scenes
+    taken = set(taken)          # v17 M.C: and what this very return has already taken: a whole stretch is released at once, so a second try at one opportunity has no later lap to be filtered in
     out = []
     for sc in scenes:
         keep, before_kept, prev_closed = [], True, False
@@ -389,6 +389,8 @@ def _drop_what_was_already_done(scenes: list, taken: set, closed: set = frozense
                     # more -- so it is attempted as a lead is (`None`), never read against another interaction's bands.
                     a.after = None
                 keep.append(a)
+                if key is not None:
+                    taken.add(key)
             before_kept, prev_closed = kept, shut or (prev_closed and not kept and a.after is not None)
         if keep:
             sc.acts = keep

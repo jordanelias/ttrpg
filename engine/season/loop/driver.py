@@ -24,7 +24,7 @@ from ..state.carriers import Act, Event, subject_of
 from ..state.containment import home_map
 from ..state.gate import Token
 from ..state.world import World
-from ..queries import world_q
+from ..queries import cache, world_q
 from ..queries.world_q import questions_for
 # `EFFECTS` and `REQUIRES_PREDICATES` are read below; importing these two modules is also what
 # registers the `@effect_for` bodies and the `@requires_predicate` entries.
@@ -286,6 +286,11 @@ class SeasonDriver:
             if not e.day:
                 e.day = day
 
+    def keep_day(self, day: int) -> None:
+        """v17 M.C: where everyone stands, and who holds and is knotted to what, as `day` ends: WITNESS runs once a stretch and asks both of an Event's own day."""
+        w = self.w
+        w._stood[day], w._keyed[day] = home_map(w), cache.build_tenure_index(w)
+
     # -- the question projection, built at barrier 2 -----------------------
     def _questions_at_barrier(self) -> dict:
         """`{person id: Question[]}` -- the per-person projection `04:976` (PART D row 41) says is
@@ -348,6 +353,7 @@ class SeasonDriver:
         w.draw = 0                 # S33: the draw ordinal is per-TICK, so replay is exact
         w._departed.clear()        # H-206: per-tick scratch (`departed_from` answers only for its own tick)
         w._stood.clear()           # v17 M.C: the same, for `places_on`
+        w._keyed.clear()           # and for `keys_on`
         self._scar_tally.clear()   # H-465: the season's scar counts already taken (`_scar_witnesses`), per-tick scratch like the line above
         # `U2`: season-local. See `__init__` for why these reset and the three above it do not.
         self.lap = 0
@@ -387,7 +393,7 @@ class SeasonDriver:
             # v17 M.C: THE STRETCH IS FOLDED DAY BY DAY (`04` §C.1 as amended): for each day that holds acts, in order, those acts are resolved, their fights fought and
             # their Events logged, so a battle on day 3 stands in the log a letter of day 15 is folded against. A scene's acts are all of its first day. A stretch nobody
             # acts in is still folded once, on its first day: RESOLVE is what thaws the world.
-            w._stood[first] = home_map(w)          # where everyone stands as the stretch opens; each day that holds acts then keeps its own
+            self.keep_day(first)                   # where everyone stands as the stretch opens; each day that holds acts then keeps its own
             by_day: dict = {}
             for sc in scenes.values():                                      # release order, as the map was built
                 by_day.setdefault(sc.day, {})[sc.id] = sc
@@ -454,7 +460,7 @@ class SeasonDriver:
                     w.log.append(e)              # S19.5 -- ONE LOG, NOT TWO
                     TRACE.event(e.id, e.kind, e.causes)
                 self.stamp_day(_mark, self.day)
-                w._stood[self.day] = home_map(w)
+                self.keep_day(self.day)
                 self.keep_holders(events)
                 happened.extend(events)
                 n_acts += len(acts)

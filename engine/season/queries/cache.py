@@ -84,10 +84,11 @@ def tenure_index(w: "World") -> TenureIndex:
     that is valid and what a direct caller must do (discard between a Tenure write and the next ask).
 
     ⚠ NOT FOR `_ch_post_remit` -- `establishment_of` stays a live re-scan (r2 `05` §A.1.5 RULED (d))."""
-    return w.cache_at_barrier("tenures", lambda: _build_tenure_index(w))
+    return w.cache_at_barrier("tenures", lambda: build_tenure_index(w))
 
 
-def _build_tenure_index(w: "World") -> TenureIndex:
+def build_tenure_index(w: "World") -> TenureIndex:
+    """The index as the Tenures stand now, filed nowhere: `tenure_index` keeps it for a barrier, `SeasonDriver.keep_day` for a day."""
     holds: dict = {}
     knots = set()
     for t in w.tenures:

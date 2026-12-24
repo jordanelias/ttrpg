@@ -221,6 +221,30 @@ def test_what_happened_on_a_day_is_seen_by_who_stood_there_that_day(since):
     assert "p_low" in heard and "p_high" not in heard, heard
 
 
+def test_what_happened_on_a_day_reaches_who_was_knotted_or_held_the_thing_that_day():
+    """`p_low` speaks on day 1, knotted to the King, who is in another town; the knot ends on day 10, before WITNESS runs. The King hears of day 1 all the same.
+    And the Duke, who held his seat on day 1 and gave it up on day 10, is kept as its holder on day 1 and not on day 10."""
+    w = P.tiny_world()
+    w.add_tenure(Tenure("t_knot", "p_king", "p_low", "knot", since=0))
+    d = SeasonDriver(w)
+    sc = [Scene(f"sc_{n}", pid, [Act(f"a_{n}", pid, "utter", payload={"subject": "S"}, scene=f"sc_{n}", day=n)], day=n) for n, pid in ((1, "p_low"), (10, "p_other"))]
+    d.deliberate = lambda *_: {x.id: x for x in sc} if d.lap == 0 else {}
+    resolve = d.resolve
+
+    def ending(token, acts, depth, scenes=None):
+        if d.day == 10:
+            for t in w.tenures:
+                if t.id == "t_knot" or (t.subject, t.object) == ("p_high", "off_duke"):
+                    t.until = w.tick
+        return resolve(token, acts, depth, scenes=scenes)
+    d.resolve = ending
+    d.season(P.NOCHOOSE, None, contest_max_depth=1)
+    spoke = {n: next(e for e in w.log if e.causes and e.causes[0] == f"a_{n}" and e.kind != "claim.deposited") for n in (1, 10)}
+    told = {e.changes[0].subject for e in w.log if e.kind == "claim.deposited" and e.causes[0] == spoke[1].id}
+    assert told & {c.id for c in w.persons["p_king"].ledger}
+    assert ["off_duke" in w._keyed[n].holds.get("p_high", ()) for n in (1, 10)] == [True, False]
+
+
 def test_a_figure_read_again_on_a_later_day_is_held_as_he_last_saw_it():
     w = P.tiny_world()
     d = SeasonDriver(w)
@@ -299,6 +323,34 @@ def test_long_work_takes_the_first_days_of_the_next_stretch_and_the_ids_stay_apa
     assert free[0] == 1 and free[1] == 21, "twenty days from day 1 leave day 21 free"
     ids = [a.id for a in w.acts]
     assert len(ids) == len(set(ids)) == 5
+
+
+def test_a_thing_already_done_takes_no_days_of_the_scene_it_is_dropped_from():
+    """Twenty days of work done from day 1, then handed back in one scene with a word said in a day: only the word is left, and it takes the day it takes."""
+    w = P.tiny_world()
+
+    def choose(p, v, s, ask):
+        if p.id != "p_low" or d.lap not in (0, 2):
+            return []
+        work = Act(f"a_work_{d.lap}", p.id, "restore", payload={"subject": "site_harbour"})
+        return [work] if d.lap == 0 else [Scene("sc_two", p.id, [work, Act("a_word", p.id, "utter", payload={"subject": "S"})])]
+    d = SeasonDriver(w)
+    d.season(choose, None, contest_max_depth=1)
+    assert [([a.verb for a in sc.acts], sc.day, sc.days) for sc in w.acts.scenes()] == [(["restore"], 1, 20), (["utter"], 37, 1)]
+
+
+@pytest.mark.parametrize("lap", [0, 1])
+def test_one_opportunity_handed_back_twice_is_taken_once_a_season(lap):
+    """A chooser that packs for itself returns one deed twice, in two scenes, in every stretch from `lap` on. A whole stretch is released at once, so the second is dropped there."""
+    w = P.tiny_world()
+
+    def choose(p, v, s, ask):
+        if p.id != "p_low" or d.lap < lap:
+            return []
+        return [Act(f"a_{d.lap}_{n}", p.id, "create_record", payload={"subject": "S"}) for n in range(2)]
+    d = SeasonDriver(w)
+    d.season(choose, None, contest_max_depth=1)
+    assert [a.verb for a in w.acts] == ["create_record"], [(a.verb, a.day) for a in w.acts]
 
 
 def test_a_subordinate_is_ordered_a_stranger_is_written_to_and_an_answer_is_free_once():

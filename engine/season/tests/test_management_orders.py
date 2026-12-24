@@ -25,14 +25,14 @@ def _swear(w, pid=DS.MAN):
     return w
 
 
-def _order(n):
-    return Scene(f"s{n}", DS.DUKE, [Act(f"o{n}", DS.DUKE, "dispatch", via=DS.SEAT, payload={"subject": DS.MAN, "for": f"r{n}"})])
+def _order(n, man):
+    return Scene(f"s{n}", DS.DUKE, [Act(f"o{n}", DS.DUKE, "dispatch", via=DS.SEAT, payload={"subject": man, "for": f"r{n}"})])
 
 
-def _released(sworn, spent, n=1):
+def _released(sworn, spent, men=(DS.MAN,)):
     w = DS.P.tiny_world()
-    if sworn:
-        _swear(w)
+    for man in men if sworn else ():
+        _swear(w, man)
     w.frozen = True
     d = SeasonDriver(w)
     d._spent = {(pid, form): spent for pid in w.persons for form in ("met", "wrote")}
@@ -42,7 +42,7 @@ def _released(sworn, spent, n=1):
         if p.id != DS.DUKE:
             return []
         left["wrote"] = ask().wrote
-        return [_order(i) for i in range(n)]
+        return [_order(i, man) for i, man in enumerate(men)]
     out = d.deliberate(choose, None, d._questions_at_barrier())
     return left["wrote"], [a.form for sc in out.values() for a in sc.acts], d._spent[DS.DUKE, "wrote"] - spent
 
@@ -52,9 +52,10 @@ def test_the_same_verb_is_an_order_to_a_sworn_man_and_a_written_piece_to_another
     assert _released(True, 0) == (5, [ORDER], 0)
 
 
-def test_a_person_with_nothing_left_to_spend_may_still_order_ten_times():
-    left, forms, spent = _released(True, 10_000, n=10)
-    assert left == 0 and set(forms) == {ORDER} and spent == 0, (left, forms, spent)
+def test_a_person_with_nothing_left_to_spend_may_still_order_every_man_he_has():
+    men = [p for p in sorted(DS.P.tiny_world().persons) if p != DS.DUKE]
+    left, forms, spent = _released(True, 10_000, men)
+    assert left == 0 and forms == [ORDER] * len(men) and len(men) >= 3 and spent == 0, (left, forms, spent)
     with pytest.raises(Exception, match="against a budget of"):
         _released(False, 10_000)
 
