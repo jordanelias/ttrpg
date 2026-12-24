@@ -95,4 +95,4 @@ def test_an_empty_seat_does_not_resist_a_conferral():
     read = lambda: sigma.contest_input(w, ["p_king"], verb="confer", seat="off_reeve", via="off_crown")
     assert read().opposition == 0.0
     w.add_tenure(Tenure("t_reeve", "p_mid", "off_reeve", "hold", since=0))
-    assert read().opposition != 0.0
+    assert sigma.contest_input(w, ["p_king", "p_mid"], verb="confer", subject="p_mid", seat="off_reeve", via="off_crown").opposition > 0      # as `sides_of` hands a held seat over
