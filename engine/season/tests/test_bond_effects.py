@@ -9,7 +9,11 @@ The fourth bond effect (a won first invitation opens both commits) is in `test_c
 """
 from __future__ import annotations
 
+import dataclasses
+
 from engine.season.data.matrix import Step, WriteClass
+from engine.season.data.rosters import FACTION_CREED
+from engine.season.queries.world_q import WAR_MOOD
 from engine.season.harness import probes as P
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.seam.contest import Resolution
@@ -72,3 +76,15 @@ def test_a_vacant_seat_takes_no_oath():
     act = lambda seat, key: Act(id=key, actor="p_mid", verb="oblige", payload={"subject": seat})
     assert _fold(w, d, act(vacant[0], "ob_v")) == ["duty.no_seat"]
     assert _fold(w, d, act("off_duke", "ob_h")) == ["duty.taken"]
+
+
+@pytest.mark.parametrize("what", ["war", "emerged creed", "plain cause"])
+def test_a_drafted_covenant_joins_its_maker_to_no_war_and_no_creed(what):
+    """A paper on a war or a faction's creed opens nobody's `commit` to it: the maker would be waging the war, or enrolled in the faction, by drafting. CONTROL: a plain cause, where he is bound."""
+    w, d = _world()
+    pid = _utter(w, d)
+    old = w.propositions[pid]
+    changed = {"war": {"mood": WAR_MOOD}, "emerged creed": {"mood": FACTION_CREED["mood"], "predicate": FACTION_CREED["predicate"]}, "plain cause": {}}[what]
+    w.propositions[pid] = dataclasses.replace(old, **changed)
+    assert _fold(w, d, _covenant(pid)) == ["covenant.offered"]
+    assert _live(w, DUKE, pid).count("commit") == (1 if what == "plain cause" else 0)
