@@ -2116,7 +2116,7 @@ DEED_BAND_STEP = _load_band_numbers("deed_band_step", roster_map("deed_band_step
 
 def deed_band_operands(band) -> tuple:
     """THE ONE OWNER OF THE `deed_band` OPERAND (B12c.09): `(("deed_band", 1.0, step),)` for a band of the ladder whose step is above 0, else `()` (a member that weighs nothing is not listed). Read by
-    `seam/wrappers/sigma.py::_deed_band_term` (the host function the loader binds) and by `epistemic.py::notice` directly, so neither imports the other (a lazy import made a cycle)."""
+    `seam/wrappers/sigma.py::_deed_band_term` (the host function the loader binds) and by `notice.py::notice` directly, so neither imports the other (a lazy import made a cycle)."""
     step = DEED_BAND_STEP.get(band) if band is not None else None
     return (("deed_band", 1.0, float(step)),) if step else ()
 def _load_crisis_bands(mapping: dict, bands, kinds) -> dict:
