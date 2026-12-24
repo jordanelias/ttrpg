@@ -9779,7 +9779,7 @@ rows:
 
   - id:        H-2310
     tier:      1
-    hole:      "HOW FAR HUNGER MUST RECEDE FOR A DEARTH TO BE OVER (v17 HARDSHIP/1, S3e). A lower line than the opening one, so a realm hovering at it writes one start and no flicker. No document gives it."
+    hole:      "HOW FAR HUNGER MUST RECEDE FOR A DEARTH TO BE OVER (v17 HARDSHIP/1, S3e). A lower line than the opening one, so a realm hovering at it writes one start and no flicker; an arm of this row above the opening share of `H-2309` would open and close in turn, so the two are swept as a pair. No document gives it."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `loop/matter.py::_hardship_crossings`, the one reader"
     grade:     "assumption"

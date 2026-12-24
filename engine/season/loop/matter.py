@@ -439,7 +439,7 @@ def _standing_crossings(w: "World") -> list:
     return out
 
 
-def _hardship_crossings(w: "World") -> list:
+def _hardship_crossings(w: "World") -> None:
     """v17 HARDSHIP/1 (S3e): HUNGER AND DEARTH HAVE A START AND AN END, one Event at each and none between.
 
     A SETTLEMENT's hunger begins when `world_q.hunger` reads `starving` and ends only when it next reads `fed`;
@@ -452,19 +452,15 @@ def _hardship_crossings(w: "World") -> list:
     a start cites the place's last `stores.changed` (a dearth, the hunger starts standing), an end cites its start."""
     standing: dict = {}
     for e in w.log:
-        if e.kind in (HUNGER_BEGAN, HUNGER_ENDED, DEARTH_BEGAN, DEARTH_ENDED):
-            place = e.observed[0].subject
-            if e.kind in (HUNGER_BEGAN, DEARTH_BEGAN):
-                standing[place] = e.id
-            else:
-                standing.pop(place, None)
-    out: list = []
+        if e.kind in (HUNGER_BEGAN, DEARTH_BEGAN):
+            standing[e.observed[0].subject] = e.id
+        elif e.kind in (HUNGER_ENDED, DEARTH_ENDED):
+            standing.pop(e.observed[0].subject, None)
 
     def record(kind: str, place: str, predicate: str, value, causes: list) -> str:
         ev = Event(id=H(w.world_seed, w.tick, place, f"crossing:{kind}"), kind=kind, changes=[], causes=causes or [ROOT],
                    emitted_at=w.tick, observed=(Observation(place, predicate, value),))
         w.log.append(ev)
-        out.append(ev)
         TRACE.event(ev.id, ev.kind, ev.causes)
         return ev.id
 
@@ -481,14 +477,15 @@ def _hardship_crossings(w: "World") -> list:
             standing[rid] = record(HUNGER_BEGAN, rid, "hunger", band, [prior] if prior else [])
         elif band == world_q.HUNGER_FED and rid in standing:
             record(HUNGER_ENDED, rid, "hunger", band, [standing.pop(rid)])
-    hungry = [standing[rid] for rid in peopled if rid in standing]
     (on, of_on), (off, of_off) = w.fixtures.get("dearth_opens_share"), w.fixtures.get("dearth_closes_share")
     for realm in sorted(r for r, g in w.rungs.items() if g.kind == world_q.REALM_KIND):
-        if realm not in standing and peopled and len(hungry) * of_on >= on * len(peopled):
+        under = world_q._subtree(w, realm)
+        towns = [rid for rid in peopled if rid in under]                 # the realm's own: a settlement outside it starves its own side
+        hungry = [standing[rid] for rid in towns if rid in standing]
+        if realm not in standing and towns and len(hungry) * of_on >= on * len(towns):
             record(DEARTH_BEGAN, realm, "dearth", len(hungry), hungry)
-        elif realm in standing and len(hungry) * of_off < off * len(peopled):
+        elif realm in standing and (not towns or len(hungry) * of_off < off * len(towns)):      # nobody left: the shortage is over
             record(DEARTH_ENDED, realm, "dearth", len(hungry), [standing[realm]])
-    return out
 
 
 def _die(w: "World", token: Token, pid: str, cause: Optional[str] = None) -> None:

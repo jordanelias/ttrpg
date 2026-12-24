@@ -618,6 +618,20 @@ def test_dearth_opens_at_half_the_peopled_towns_and_closes_under_a_quarter():
     _season_of_hardship(w)
     assert _hardship(w)[-2:] == [("hunger.ended", "s1"), ("dearth.ended", "R")]
     assert [k for k, _ in _hardship(w)].count("dearth.began") == 1
+    abroad = _four_towns()
+    for sid in ("far0", "far1", "far2"):                                 # settlements under no realm: hungry, and no part of the realm's share
+        abroad.rungs[sid] = Rung(sid, "settlement")
+        place_person(abroad, f"c_{sid}", f"cohort {sid}", sid, weight=2, body=PLANTED_BODY)
+    _season_of_hardship(abroad)
+    assert [k for k, _ in _hardship(abroad)] == ["hunger.began"] * 3, "settlements outside the realm made a dearth of it"
+    empty = _four_towns()
+    _feed(empty, "s0", "s1", seasons=0)
+    _season_of_hardship(empty)
+    for pid in sorted(empty.persons):
+        del empty.persons[pid]
+    empty.tick += 1
+    _hardship_crossings(empty)
+    assert _hardship(empty)[-1] == ("dearth.ended", "R"), "a realm with nobody left kept its dearth"
     w.tick += 1
     assert W.flows_in(w).eras[-1].conditions == ()
 

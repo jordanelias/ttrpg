@@ -2008,7 +2008,7 @@ rosters:
       the B-P `layer-conformance` pass.
     note: >-
       ⚠ THE KINDS `loop/matter.py` LOGS DIRECTLY WITH NO WRITE BEHIND THEM -- an Event with `changes=[]`
-      caused by deposits, which no `write_matrix.yaml` row and no verb row can declare (`§A.2`: MATTER
+      caused by an earlier Event or the root, which no `write_matrix.yaml` row and no verb row can declare (`§A.2`: MATTER
       emits *"per matrix row"*; its sibling `condition.band_crossed` is a matrix row's). `standing_crossed`
       is step 23's person-keyed band crossing: a record that a person's standing gap changed band, read
       only as a QUESTION about its tellers (`queries/world_q.py::standing_crossed`), never a write. The
