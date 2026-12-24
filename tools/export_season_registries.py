@@ -61,6 +61,9 @@ SOURCES = (
     'WRITE_MATRIX_YAML',
 )
 
+# The `files.<NAME>` directories whose `*.yaml` fragments a loader merges (X0); each fragment present is a further `files` entry.
+FRAGMENT_DIRS = ('CLAIMS_DIR', 'DECK_DIR', 'OFFICES_DIR', 'VENUES_DIR')
+
 
 def _refuse_unless_lossless(node, where):
     """Raise on a value JSON would coerce or reject, naming the file and the key path."""
@@ -88,8 +91,8 @@ def _sources():
     """`{repo-relative posix path: absolute Path}` for every file in SOURCES, sorted by path."""
     from engine.season.data import files
     out = {}
-    for name in SOURCES:
-        p = getattr(files, name)
+    fragments = [p for d in FRAGMENT_DIRS for p in sorted(getattr(files, d).glob('*.yaml'))]
+    for p in [getattr(files, name) for name in SOURCES] + fragments:
         out[p.resolve().relative_to(files.REPO_ROOT).as_posix()] = p
     return dict(sorted(out.items()))
 
