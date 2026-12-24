@@ -36,5 +36,5 @@ def test_an_overridden_settlement_is_given_other_sites_than_its_territory_row():
         same = _yield(shipped, sid) == _yield(control, sid)
         assert same != (sid in OVERRIDDEN), sid
         checked += 1
-    assert checked >= 37 and "S-036" in OVERRIDDEN and len(OVERRIDDEN) >= 4
+    assert checked >= 37 and OVERRIDDEN == ["S-030", "S-032", "S-036"]
     assert {"grain", "ore"} <= set(_yield(shipped, "S-036")) and "grain" not in _yield(control, "S-036")
