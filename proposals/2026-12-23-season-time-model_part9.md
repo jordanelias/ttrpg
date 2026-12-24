@@ -1,6 +1,6 @@
 # Season time model, part 9: the model in days
 
-## Status: PROPOSED, except the rulings table. Reference only.
+## Status: RULED as the model to design around (R23); §3 and §4 are not ruled; nothing built. Reference only.
 
 Redraft of part 2 §0 after Jordan's answers of 2026-12-24. Its base is the adjudication of Jordan's season idea
 (`proposals/2026-12-24-season-idea-adjudication.md` §7.1, branch `claude/epic-allen-o75h44`, PR #773); what
@@ -16,6 +16,10 @@ differs from it is marked.
 | R13 | An order is something that goes to someone under you | "it goes to someone under you" |
 | R14 | An architecture rule may be rewritten so the game counts in days | "yes" |
 | R15 | Changing a standing rule of a place or office you run, such as setting a toll or making a law, takes none of your days and does not count against the five | "yes, that's what I meant by free" |
+| R23 | The season in §2 is the one to design around, with its lengths in days adjustable | "Yes" |
+
+R23's question named ninety days, the two limits of five, travel and long jobs using up days, and free orders; it did
+not name the rest of §2 one by one. Full wording: part 2 §8, 45. Building waits on an adopted plan.
 
 R14 rests on the position "I think it should be days-based with travel accounted for". It approves an amendment,
 not a build.
