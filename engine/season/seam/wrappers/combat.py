@@ -70,9 +70,11 @@ that exists rather than a mapping between types that do not meet.
 """
 from __future__ import annotations
 
+import copy
 import dataclasses
 from types import SimpleNamespace
 from typing import Any, Callable, Optional
+from weakref import WeakKeyDictionary
 
 from engine.dice_engine.draw import Draw
 from engine.dice_engine.sigma_leverage import levels_to_net_sigma
@@ -93,6 +95,7 @@ from ...state.carriers import Question, interior_of
 from ....substrate import combat_kit, composition
 from ....substrate.descriptors import attribute_key
 from ...state.ids import draw_factory
+from ...state.world import canonical
 from ..ladder import COMBAT_BANDS, party_degree
 from ._entry import entry_for, played_by
 from ._estimate import rng_of, samples_of
@@ -430,6 +433,10 @@ def _party_gap(a: str, b: str) -> dict:
     return dict(status="PARTY-GAP", why=f"personal combat needs two persons; got {a!r} / {b!r}", module=_PROVIDER)
 
 
+#: `{World: {what an estimate reads: its answer}}` for the World's current tick (`fight_estimate`): five times a season a person weighs the same fights, each worth dozens of them fought out.
+_ESTIMATES: WeakKeyDictionary = WeakKeyDictionary()
+
+
 def fight_estimate(w: Any, actor: str, via: Any, target: Optional[str], verb: str = "",
                    record: Optional[str] = None, *, believed: bool = False, context: Optional[str] = None) -> dict:
     """THE ODDS A FIGHT WOULD DEAL, SAMPLED LIVE (CP-T03-05; `-08` AM-C-02; MODE (a), THE PLAYER'S DISPLAY ONLY).
@@ -457,7 +464,11 @@ def fight_estimate(w: Any, actor: str, via: Any, target: Optional[str], verb: st
     world's where he has seen him, the default kit and an unhurt body where he knows nothing), the sample count is `believed_fight_samples`
     (a belief is not a measurement: the display's `estimate_samples` stays the display's), the stream is keyed `(world_seed, tick, actor,
     "estimate.fight")` (A-30), and the return gains `subject_bands`, the share of the sampled scenes in which `target`'s own band
-    (`ladder.party_degree`, the one grader, at `combat_wounded_above`) was each of `COMBAT_BANDS`. Reads and writes what the display does."""
+    (`ladder.party_degree`, the one grader, at `combat_wounded_above`) was each of `COMBAT_BANDS`. Reads and writes what the display does.
+
+    ASKED TWICE IN A TICK ON THE SAME INPUT, IT IS SAMPLED ONCE. The stream is a function of `(world_seed, tick, actor, purpose)`, so an estimate is a pure function of the entry, its input
+    record, the stream's key, the sample count and the grading edge; the answer is kept under exactly those (`_ESTIMATES`), for this World and this tick, outside the World. A kit, a wound, a
+    skill or a belief that changes changes the record, and the fight is sampled again."""
     claimants = [actor, target]
     pa, pb = w.persons.get(actor), w.persons.get(target)
     if pa is None or pb is None or actor == target:
@@ -467,12 +478,23 @@ def fight_estimate(w: Any, actor: str, via: Any, target: Optional[str], verb: st
     if entry is None:
         return refusal
     inp = combat_input(w, claimants, verb, record, believer=pa if believed else None, mortal_keyed=False, context=context)
-    rng = rng_of(w, actor, "estimate.fight" if believed else "estimate")
+    purpose, edge = "estimate.fight" if believed else "estimate", w.fixtures.get("combat_wounded_above")
+    tick, known = _ESTIMATES.get(w, (None, None))
+    if tick != (w.world_seed, w.tick):
+        known = {}
+        _ESTIMATES[w] = (w.world_seed, w.tick), known
+    key = (entry.fn, canonical(inp), actor, purpose, n, edge)
+    if key not in known:
+        known[key] = _sampled(entry.fn, inp, rng_of(w, actor, purpose), n, edge, actor, target, believed)
+    return copy.deepcopy(known[key])
+
+
+def _sampled(fight: Callable, inp: Any, rng: Draw, n: int, edge: float, actor: str, target: str, believed: bool) -> dict:
+    """`fight_estimate`'s answer, fought out `n` times."""
     tally = dict.fromkeys(ESTIMATE_OUTCOMES, 0)
     bands = dict.fromkeys(COMBAT_BANDS, 0)
-    edge = w.fixtures.get("combat_wounded_above")
     for _ in range(n):
-        got = entry.fn(inp, rng)
+        got = fight(inp, rng)
         tally[scene_outcome(got, actor, target)[0]] += 1
         if believed:
             bands[party_degree(_wound_state(got.wounds.get(target), got.mortal.get(target)), edge)] += 1
