@@ -1,0 +1,125 @@
+"""v17 DRW-1 (E01) -- THE SEASON'S DRAW: `data/tensions.py`'s placed cards, `loop/matter.py::draw_cards`, `(Rung, card)` of the write matrix.
+
+The deck here is PLANTED (`tensions.parse`, `tensions.deck_replaced`) on the real realm; no shipped card is read. THE FALSIFIERS:
+  * a card naming a place, a foreign kind or condition, or the wrong scale loads;
+  * one seed draws two different things;
+  * the limits: two cards on one territory in a season, more than the realm's three, a card back at its place inside eight seasons;
+  * a drawn card changes anything but the record (every write it makes is `(Rung, card)`);
+  * the people of the place never learn which card fell, or a card for one `addressee` is learned by anyone.
+"""
+from __future__ import annotations
+
+import pytest
+
+from ..boot.realm import build_realm
+from ..data import tensions
+from ..gaps import Forbidden, Unspecified
+from ..loop.driver import SeasonDriver, mint_token
+from ..queries import world_q
+from ..state.world import WriteClass
+
+FAMILIES = ("weather", "sickness", "outside", "tear")
+
+
+def _card(cid, family="weather", kind="territory", condition=None, learns="place", scale="territory", **more) -> dict:
+    where = {"kind": kind, **({"condition": condition} if condition else {}), **more}
+    return {"id": cid, "family": family, "text": "a planted card", "source": "test_drw1 [ASSUMPTION]", "effects": [],
+            "scale": scale, "where": where, "learns": learns}
+
+
+def _deck(*rows) -> tuple:
+    return tensions.parse({"tensions": list(rows)})
+
+
+def _draws(w) -> list:
+    """`(tick, place, card)` of every `card.drawn` in the log."""
+    return [(e.emitted_at, o.subject, o.predicate.partition(":")[2])
+            for e in w.log if e.kind == "card.drawn" for o in e.observed]
+
+
+def _matter(w, d, seasons: int) -> None:
+    for _ in range(seasons):
+        d.matter(mint_token(w, WriteClass.MATTER))
+        w.tick += 1
+
+
+def test_a_card_that_names_a_place_or_an_unlisted_kind_condition_or_scale_is_refused():
+    assert len(_deck(_card("c_ok"))) == 1, "control"
+    with pytest.raises(Forbidden, match=r"never a particular one"):
+        _deck(_card("c_named", place="terr_T1"))
+    with pytest.raises(Unspecified, match=r"is no kind of place"):
+        _deck(_card("c_kind", kind="terr_T1"))
+    with pytest.raises(Unspecified, match=r"is not a condition"):
+        _deck(_card("c_cond", condition="hard_winter"))
+    with pytest.raises(Unspecified, match=r"the scale of the kind"):
+        _deck(_card("c_scale", scale="realm"))
+    with pytest.raises(Unspecified, match=r"no seat of"):
+        _deck(_card("c_seat", family="outside", kind="seat", condition="seat_held_free", scale="realm", seat="off_nobody"))
+    with pytest.raises(Forbidden, match=r"does not read"):
+        _deck({"id": "c_start", "family": "grievance", "text": "t", "source": "s", "effects": [], "where": {"kind": "territory"}})
+
+
+def test_one_seed_draws_one_thing_and_seeds_differ():
+    deck = _deck(*(_card(f"c_{f}", family=f) for f in FAMILIES[:2]))
+    out = []
+    for seed in (0, 0, 1, 2):
+        w = build_realm(seed, tensions=False)
+        with tensions.deck_replaced(deck):
+            _matter(w, SeasonDriver(w), 2)
+        out.append(_draws(w))
+    assert len(out[0]) == 4, out[0]                      # two families, two seasons
+    assert out[0] == out[1], "one seed, one draw"
+    assert len({tuple(o) for o in out}) > 1, "the seed moves it"
+
+
+def test_the_limits_one_a_territory_three_a_realm_and_eight_seasons_before_a_card_returns():
+    deck = _deck(*(_card(f"c_{f}", family=f) for f in FAMILIES))       # four families may all fall on any territory
+    w = build_realm(0, tensions=False)
+    with tensions.deck_replaced(deck):
+        _matter(w, SeasonDriver(w), 12)
+    draws = _draws(w)
+    by_tick: dict = {}
+    for tick, place, card in draws:
+        by_tick.setdefault(tick, []).append(place)
+    assert len(by_tick) == 12
+    for places in by_tick.values():
+        assert len(places) == 3, places                  # four families, three cards a season
+        assert len(set(places)) == len(places), places   # one a territory
+    last: dict = {}
+    gaps = []
+    for tick, place, card in draws:
+        if (card, place) in last:
+            gaps.append(tick - last[(card, place)])
+        last[(card, place)] = tick
+    assert all(g >= 8 for g in gaps), gaps
+    w2 = build_realm(0, tensions=False)                  # control: with one place only, a card waits out the eight seasons
+    with tensions.deck_replaced(_deck(_card("c_one", kind="seat", condition="seat_held_free", family="outside", scale="realm",
+                                            seat="off_katepano", learns="addressee"))):
+        _matter(w2, SeasonDriver(w2), 17)
+    assert [t for t, _, _ in _draws(w2)] == [0, 8, 16]
+
+
+def test_a_drawn_card_writes_the_record_and_nothing_else_and_the_place_learns_it():
+    deck = _deck(_card("c_told", kind="settlement", scale="settlement"), _card("c_quiet", family="sickness", learns="addressee"))
+    w = build_realm(0, tensions=False)
+    d = SeasonDriver(w)
+    with tensions.deck_replaced(deck):
+        before = len(w.writes)
+        d.matter(mint_token(w, WriteClass.MATTER))
+    wrote = [wr for wr in w.writes[before:] if wr[4] == "card"]
+    assert len(wrote) == 2 and all((wr[3], wr[4]) == ("Rung", "card") for wr in wrote)
+    events = [e for e in w.log if e.kind == "card.drawn"]
+    assert len(events) == 2 and all([c.field for c in e.changes] == ["card"] for e in events)
+
+    d2 = SeasonDriver(w2 := build_realm(0, tensions=False))
+    with tensions.deck_replaced(deck):
+        d2.season(lambda *a, **k: [], question=None, contest_max_depth=w2.fixtures.get("contest_max_depth"))
+    fell = {card: place for _, place, card in _draws(w2)}
+    place = fell["c_told"]
+    homes = world_q.home_of(w2)
+    there = [p for p in w2.persons.values() if homes.get(p.id) == place]
+    over = [w2.persons[pid] for pid in world_q.governors_of(w2, place)]
+    assert there and over, "someone stands in the drawn town and a seat reaches it"
+    for p in (*there, *over):
+        assert any(c.predicate == "card:c_told" and c.subject == place for c in p.ledger), p.id
+    assert not any(c.predicate == "card:c_quiet" for p in w2.persons.values() for c in p.ledger)

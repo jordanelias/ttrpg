@@ -28,7 +28,7 @@ from . import claims_seed, files
 from .fixtures import DEFAULT_FIXTURES
 from . import goals as goals_data
 from .geography import geography
-from .rosters import load_yaml, read_fragments, require_member, roster, territory_rung_id
+from .rosters import SEAT_ROW_BY_ID, load_yaml, read_fragments, require_member, roster, territory_rung_id
 from ..gaps import Forbidden, Unspecified
 
 TENSIONS_YAML = files.TENSIONS_YAML
@@ -39,6 +39,18 @@ _LAW = ("B12b.45 (CL-EVENTS commit (3)) -- a Tensions card is authored in tensio
 _NOT_DATA = ("a date, a deadline or a firing condition, an outcome, a write to standing, a seat, a tenure or a stance of a person, and a "
              "`closing`, `successor` or `deal` key are not data of a card")
 
+#: E01 (DRW-1): THE FAMILIES MATTER DRAWS FROM IN PLAY. `tension` is drawn once at the world's making and `grievance` beside it (K11); neither is drawn here.
+DRAWN_FAMILIES = ("weather", "sickness", "tear", "outside")
+#: A CARD'S `where: {kind}` AND THE `scale:` IT MUST CARRY. The one closed list of kinds of place; `loop/matter.py::PLACE_FINDERS` finds them, and is held to
+#: these names at import. No kind names a particular place. [ASSUMPTION; Jordan to correct: the list and each scale.]
+PLACE_SCALES = {"territory": "territory", "farming_territory": "territory", "settlement": "settlement", "harbour_town": "settlement",
+                "garrison": "settlement", "household": "household", "seat": "realm"}
+#: THE CLOSED LIST OF CONDITIONS a card may put on its place, what the v17 cards need and no more; `loop/matter.py::PLACE_CONDITIONS` reads them.
+CONDITIONS = ("not_poor_year", "stores_above_two_seasons", "hungry_and_lived_in", "borders_broken_site", "seat_held_free")
+#: WHO IS TOLD WHICH CARD FELL: `place`, those who stand there and the seats over it; `addressee`, nobody by the card's own announcement (an effect tells him).
+LEARNS = ("place", "addressee")
+#: The kind of place a card names a seat for (an office is no person and no place).
+SEAT_KIND = "seat"
 # The one key a `choose_one` mapping carries; a mapping holding it with any other key is no pick, and is refused.
 _PICK = "choose_one"
 
@@ -57,6 +69,11 @@ class Card:
     family: str = "tension"
     seeds: tuple = ()      # `seed_fact` effects, as `claims_seed.SeedClaim`s
     spells: tuple = ()     # `set_spell` effects' obstacle terms (members of `Fixtures season_spell_draw`)
+    scale: Optional[str] = None      # E01, of a card MATTER draws (`DRAWN_FAMILIES`): where it falls, what must hold there, and who is told
+    place_kind: Optional[str] = None
+    condition: Optional[str] = None
+    seat: Optional[str] = None
+    learns: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -143,6 +160,31 @@ def _together(base: dict, rows: list) -> tuple:
     return tuple(out[len(base.get("goals") or []):])
 
 
+def _placed(cid, family: str, left: dict) -> tuple:
+    """`(scale, kind, condition, seat, learns)` popped from `left`. A card of a `DRAWN_FAMILIES` family carries `scale:`, `where:` and `learns:`; any other
+    family carries none of them (they stay in `left` and are refused as keys a card does not read)."""
+    if family not in DRAWN_FAMILIES:
+        return None, None, None, None, None
+    scale, where, learns = left.pop("scale", None), left.pop("where", None), left.pop("learns", None)
+    if not isinstance(where, dict):
+        _refuse(Unspecified, cid, f"`where:` is {where!r}", "`where: {kind: <a kind of place>, condition: <a condition, or left out>}`")
+    where = dict(where)
+    kind, condition = where.pop("kind", None), where.pop("condition", None)
+    require_member(kind, tuple(PLACE_SCALES), f"tension {cid!r}: `where.kind` {kind!r} is no kind of place", f"tensions.yaml -- {cid}", law=_LAW)
+    if condition is not None:
+        require_member(condition, CONDITIONS, f"tension {cid!r}: `where.condition` {condition!r} is not a condition", f"tensions.yaml -- {cid}", law=_LAW)
+    seat = where.pop("seat", None) if kind == SEAT_KIND else None
+    if where:
+        _refuse(Forbidden, cid, f"`where:` carries {sorted(map(str, where))}; a card names a kind of place and never a particular one",
+                "`kind:`, `condition:`, and `seat:` for the kind `seat`")
+    if kind == SEAT_KIND and seat not in SEAT_ROW_BY_ID:
+        _refuse(Unspecified, cid, f"`where.seat` is {seat!r}, no seat of `offices.yaml`", "`seat: <an office id>`")
+    if scale != PLACE_SCALES[kind]:
+        _refuse(Unspecified, cid, f"`scale:` is {scale!r}", f"{PLACE_SCALES[kind]!r}, the scale of the kind {kind!r}")
+    require_member(learns, LEARNS, f"tension {cid!r}: `learns:` {learns!r} is not one of {list(LEARNS)}", f"tensions.yaml -- {cid}", law=_LAW)
+    return scale, kind, condition, seat, learns
+
+
 def _card(row, base: dict) -> Card:
     if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row["id"].strip():
         raise Unspecified(f"a card is {row!r}, with no `id:` string", "tensions.yaml", needs="a unique `id:`", law=_LAW)
@@ -152,6 +194,7 @@ def _card(row, base: dict) -> Card:
     family = left.pop("family", "tension")
     require_member(family, roster("card_families"), f"tension {cid!r}: family {family!r} is not rostered", f"tensions.yaml -- {cid}", law=_LAW)
     effects = left.pop("effects", None)
+    scale, place_kind, condition, seat, learns = _placed(cid, family, left)
     if left:
         _refuse(Forbidden, cid, f"carries {sorted(map(str, left))}, which a card does not read",
                 f"a card is its id, family, text, source and effects and nothing else ({_NOT_DATA})")
@@ -188,7 +231,8 @@ def _card(row, base: dict) -> Card:
     for combo in itertools.product(*(range(len(o)) for o in lists)):
         picks = iter(lists[i][j] for i, j in enumerate(combo))
         _together(base, _filled(goals, picks))
-    return Card(cid, text, source, tuple(goals), tuple(sorted(scales)), tuple(tuple(o) for o in lists), family, tuple(seeds), tuple(spells))
+    return Card(cid, text, source, tuple(goals), tuple(sorted(scales)), tuple(tuple(o) for o in lists), family, tuple(seeds), tuple(spells),
+                scale, place_kind, condition, seat, learns)
 
 
 def parse(doc, goals_doc: Optional[dict] = None) -> tuple:
@@ -257,6 +301,17 @@ def load() -> tuple:
     cards()         # first: an absent `tensions.yaml` refuses by name
     deck()
     return cards()
+
+
+@contextlib.contextmanager
+def deck_replaced(rows: tuple = ()):
+    """`cards_replaced`'s twin for the whole deck: what `deck()` sees, swapped for the block and restored after."""
+    global _DECK
+    saved, _DECK = _DECK, rows
+    try:
+        yield
+    finally:
+        _DECK = saved
 
 
 @contextlib.contextmanager

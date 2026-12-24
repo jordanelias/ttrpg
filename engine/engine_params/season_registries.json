@@ -15354,6 +15354,17 @@
         },
         {
           "kind": "Rung",
+          "field": "card",
+          "steps": [
+            "MAT"
+          ],
+          "class": "MATTER",
+          "social": "false",
+          "by": "AX-5's fourth motion; v17 DRW-1 (E01). A card drawn from the deck falls on a place. NOTHING IS STORED on the Rung: the write is the record, and `loop/matter.py::draw_cards` reads recurrence off the `card.drawn` log. What a card may change is each effect's own row (`stores`, `condition`, `body`, `weight`)",
+          "emits": "`card.drawn`"
+        },
+        {
+          "kind": "Rung",
           "field": "dates",
           "steps": [
             "CAL",

@@ -627,6 +627,11 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `()`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-26 -- `site: Fixtures territory_yield_scale`, graded `assumption`; a card's scale is a drawn world-gen term the source states no value for, so it is injected empty and the cards (`tensions.yaml`) carry the numbers]
     territory_yield_scale=(),         # `H-26`, `()` (control, SHIPPED) / a card's `yield_scale` rows
+    # E01 (v17 DRW-1): THE SEASON DRAW'S LIMITS.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2241 -- `site: Fixtures cards_per_territory, cards_per_realm, card_recurrence_seasons`, graded `assumption`: no source states them]
+    cards_per_territory=1,            # `H-2241`, the most cards one territory takes in a season
+    cards_per_realm=3,                # `H-2241`, the most in the realm in a season
+    card_recurrence_seasons=8,        # `H-2241`, seasons before a card may fall on the same place again
     # B47.08 (H-550): THE TENSION'S GOAL ROWS, the drawn card's `Goal`s, carried by the world that drew them: `build_realm(tensions=True)` sweeps a NEW Fixtures value
     # holding them (never a mutation of this default), and `data/goals.py::goal(id, fx)` and `world_rows(fx)` read them, so the person-side readers (`decision/`, AX-2:
     # no World) and the world-side ones read one source, two worlds in one process keep their own rows and a snapshot resumes only under them (`fixtures_digest`).

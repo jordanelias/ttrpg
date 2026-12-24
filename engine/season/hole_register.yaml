@@ -9764,6 +9764,18 @@ rows:
     source:    "workplan v16 R01.motion/2 (B51.13, B51.14, B51.07); S-R01's close"
 
   # block EVENTS
+  - id:        H-2241
+    tier:      1
+    hole:      "HOW OFTEN THE DECK FALLS (v17 DRW-1, E01). No document gives the number of cards a season may draw, or how long before one returns."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `loop/matter.py::draw_cards`, the one reader"
+    grade:     "assumption"
+    default:   "1 a territory, 3 in the realm, 8 seasons before a card returns to a place -- SHIPPED [ASSUMPTION; Jordan to correct]; each family that may fall somewhere falls once a season"
+    site:      "Fixtures cards_per_territory, cards_per_realm, card_recurrence_seasons"
+    sweep:     []
+    unblocks:  "the rate of weather, sickness, tear and outside events"
+    cite:      "`engine/season/tests/test_drw1_draw.py`"
+    source:    "v17 part 4 §8 DRW-1; COORD/13_content.md E01"
   - id:        H-2276
     tier:      1
     hole:      "HOW LITTLE PUT BY MAKES A FAILED HARVEST A DEARTH (DTH-1, v17 card K02). No document gives the number of seasons' need a settlement's stores must cover, so it is injected."
