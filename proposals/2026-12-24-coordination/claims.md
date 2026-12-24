@@ -60,3 +60,5 @@ Held merges (L4 to L6) wait for the reconciled verb design.
 Queued sessions start only when sent one message after another session ends: one restart per COMPLETE, in the order above. Never create a second session for the same track.
 
 Open, from the knowledge repair: a natural mend at MATTER (`body.changed`, no act behind it) is put through the notice draw like a deed. A design call for NOTICE; not Jordan's.
+
+Tell on merge: ORDERS (01Ub36iPYqt1jrtQPtDdAaRk) when L6 reaches main (ORDERS/2 built at claude/orders-2 f3ac41d3).
