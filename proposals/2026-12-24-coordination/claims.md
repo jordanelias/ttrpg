@@ -10,7 +10,7 @@ The coordinator is `session_01Ub36iMCum4EvtmubSDHb6d`. A successor resumes from 
 | fix military | `01Ub36iP3dDkh8YSttH6JWUP` | `claude/fix-tests-military` | 8 season test files and their causes | running |
 | fix works | `01Ub36iMoNCU3RKCK9eB1aXD` | `claude/fix-tests-works` | 8 season test files and their causes | running |
 | fix knowledge | `01Ub36iMWdNZkKxV8mEh8V7T` | `claude/fix-tests-knowledge` | 10 season test files and their causes | MERGED: PR 776 at 285dd72d2 (merge 029d83ed9); no separate close, coordinator read the test diff |
-| fix decision | `01Ub36iPx9bFkctSHXcSDbAG` | `claude/fix-tests-decision` | 9 season test files and their causes | running |
+| fix decision | `01Ub36iPx9bFkctSHXcSDbAG` | `claude/fix-tests-decision` | 9 season test files and their causes | MERGED: PR 781 at a48e26599; 12 fixed, 5 left red (known_reds.md); no separate close, coordinator read the test diff |
 | fix people | `01Ub36iNyZPpDx4aE16jnLsX` | `claude/fix-tests-people` | 17 season test files and their causes | running |
 | fix checks | `01Ub36iLdExjxJPE5v7N7ne6` | `claude/fix-main-checks` | failing checks outside the season lane | running |
 | L1 speed | `01Ub36iMdTdoJFF4iej44cZL` | `claude/l1-faster-season` | `world_q.py::practice`, `sigma.py::odds_of`, `state/containment.py`, `queries/cache.py`, `person_q.belief_contradicts`, `present_confidence` | running; retargeted 05:53 |

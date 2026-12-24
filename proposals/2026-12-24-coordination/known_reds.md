@@ -19,8 +19,9 @@ season-test sessions in `claims.md`; which one holds which file is in their brie
 | `test_sc01_the_bar` | repair sessions | #750 |
 | `test_kin` | repair sessions | before v16's first merges |
 | `test_vm_mil_c_muster` | repair sessions; ARMY/2 edits the same file | before v16's first merges |
-| `test_in62_decision_spread` x4 | repair sessions | known before the count |
-| `test_cr17_odds_weighting` x3 | repair sessions | known before the count |
+| `test_in62_decision_spread` cast share (R-06.d's failing arm, 139 shipped against 152 control) | CHOOSE, after its cards | readable again from #754; left red by #781 |
+| `test_cr17_odds_weighting` x3 (H-1482: no grid value of `choice_temperature` meets the rule) | coordinator's call, not yet made | left red by #781 |
+| `test_regard_unit` (196 of 200 against a bound of 100; the field of verbs shrank at #714, #751) | OFFER, after its cards | left red by #781 |
 | `test_governance_build` (h2, 24d_i) | repair sessions | known before the count |
 | `tests/valoria`: `test_export_mb_contact` x3, and `export_mb_contact.py --check` | L2 | known before the count |
 | `tests/valoria`: `test_names_chain` x3 | fix checks | known before the count |
