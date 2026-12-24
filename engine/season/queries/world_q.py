@@ -4698,7 +4698,7 @@ def other_party(w: World, verb: str, payload: Any) -> Optional[str]:
 def letters_sent(w: World) -> dict:
     """v17 M.C (X5): `{(writer, addressee, matter): n}`, `n` the place in the act store of the last piece the one sent the other about that matter (the act's subject) in writing
     (`data/days.py::LETTERS`; one turned away was none, X2: the driver takes its form off it). What `reach_query` reads a first reply off. Built once a stretch, before anyone chooses; read-only."""
-    return {(a.actor, other_party(w, a.verb, a.payload), subject_of(a)): n for n, a in enumerate(w.acts) if a.form in LETTERS}
+    return {(a.actor, a.sent_to, subject_of(a)): n for n, a in enumerate(w.acts) if a.form in LETTERS}
 
 
 def _bound_for(w: World, p: Person, verb: str, payload: Any) -> Optional[str]:

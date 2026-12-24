@@ -795,6 +795,8 @@ class Act:
     day: int = field(default=0, kw_only=True)
     # v17 M.C: WHAT IT IS, FOR WHAT ITS DOER MAY STILL DO (`data/verbs.py::Reach`: a meeting, a written piece, an order, ...), stamped at DELIBERATE's release; "" before it. KEYWORD-ONLY.
     form: str = field(default="", kw_only=True)
+    # v17 M.D2: WHOM A PIECE IN WRITING IS SENT TO, stamped with its `form`: a seat's letter goes to whoever sat in it that day (`queries/world_q.py::other_party`). `None` for any other act.
+    sent_to: Optional[str] = field(default=None, kw_only=True)
     # THE SEAT EXERCISED. `04 §B.9`: `Act := (id, actor : PersonId, via : SeatId?, ...)`, and
     # `04:120` (AX-1): *"only a person acts ... a seat enters through `Act.via`"*. An office id, or
     # `None` for a person acting as themselves. It is what `_eligible`'s `remit:` branch, `_req_revoke`,
@@ -872,6 +874,21 @@ def in_custody(tenures) -> bool:
     every seat.) The one reading, asked by `state/gate.py::_seat_grants` and `may_admit` and by `decision/options.py::seat_of`
     (a `decision/` reader holds no `World`)."""
     return any(t.kind == DETAIN_KIND and t.live for t in tenures)
+
+
+@dataclass(frozen=True)
+class Letter:
+    """v17 M.D2: SOMETHING WRITTEN THAT IS STILL ON ITS WAY (`World.under_way`; `loop/post.py` puts it there and takes it out): the news of `event`, to a person, or, for a proclaimed
+    document, to the people of a `place`. `begun` and `until` are `(season, day)`; `channel` is how its reader comes to know. `about`: a letter coming back, and whom it did not find.
+    `lost`: no road could take it."""
+    event: str
+    to: str
+    channel: str
+    begun: tuple
+    until: tuple
+    place: bool = False
+    about: Optional[str] = None
+    lost: bool = False
 
 
 @dataclass(frozen=True)
