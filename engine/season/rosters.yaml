@@ -1610,7 +1610,7 @@ rosters:
       co_located:    "the person shares a live `contain` Tenure with the Event's place -- the presence index S28 already builds and the fan-out never read"
       surveil:       "the person's own `surveil` of a Rung reached a finding band this season, the Event happened at that Rung or under it, and a keyed draw at `Fixtures.surveil_watch_rate[band]` admits him (v12 B26.15; `epistemic._ch_surveil`, `_watches`)"
       document_key:  "the person holds a live `hold` Tenure over something THIS EVENT CHANGED -- a subject named in `changes[]` (a Record, a store). ⚠ THIS ROW READ *the Event's SUBJECT* until `R8.4`, and that clause is why the channel could not fire on a single act: every fold-emitted Event sets `subject = a.actor` and no `hold` takes a PERSON as object, so the equality held only on `MATTER`/`CALENDAR` kinds, which carry no verb and no actor. The parenthetical was always right and the clause it qualified was wrong. Corrected here in the same change as the predicate, because this row is where the meaning lives (see the note above) and `R5` quotes it verbatim as the channel's definition"
-      witness_key:   "the person IS the Event's anchor (`state/attribution.py::anchor_of` -- the actor where one acted, the written thing otherwise; it read the deleted `Event.subject` until G1b), or shares a live `knot` Tenure with it -- S28's knot deposit, which already reuses the Event id"
+      witness_key:   "the person IS the Event's anchor (`state/attribution.py::anchor_of` -- the actor where one acted, the written thing otherwise; it read the deleted `Event.subject` until G1b), or shares a live `knot` Tenure with it -- S28's knot deposit, which already reuses the Event id; or the Event closed the person's own location (a razing: `epistemic._location_closed`, Jordan 2026-12-24), in which case they also draw no notice"
       post_remit:    "the person is an OBLIGEE of the seat the Event's act was exercised through (`Act.via`) -- a live `oblige` Tenure to it, read through `queries/world_q.py::establishment_of`, the one owner of that set -- AND stands AT that seat: the seat's rung is where they are or above it (`state/gate.py::purview_reaches`). Plan position `17a`, r2 item 9. ⚠ THIS ROW READ *the person holds a live office Tenure whose remit covers the verb that emitted this kind* until `17a` -- a remit-holder learning of every covered act anywhere in the realm, the place-blind broadcast r2 `02` §A.7 and `01` both delete. An Event no act caused, or an act exercised through no seat, admits nobody through this predicate. ONE other admission rides this channel's source (`inferred`) and its live/off switch, in `loop/witness.py` (v9 IN-22): an ACTORLESS Event's observation READS (MATTER's recorded shortfall) go to the holders of a live seat whose purview reaches the read rung (`queries/world_q.py::governors_of`) -- reads only, never an event-kind, `seen` or `content:` claim"
       reach:         "the Event's kind has a reach in `event_reach` and the person stands within it -- in the Event's own place for `room`, else inside the rung of that kind that contains the Event's place (CR-29: news of an event reaches persons by the event's kind, at a stated reach)"
 
@@ -1875,7 +1875,7 @@ rosters:
       release:   "14_VERBS_BINDING_A_formation"
       surrender: "14_VERBS_BINDING_E_war_seats"
       # `covenant` left this roster at B28.09 (S1-B §3): drawing it up is drawn (a `graded_tasks` route), and a row is exactly one class.
-      # `challenge` left this roster at B28.06 (S1-D §3, U-6): whether the call-out stands is drawn (`contests: "a standing"`).
+      # `challenge` left this roster at B28.06 (S1-D §3, U-6): how the call-out lands is drawn (`contests: "a standing"`).
       # `interview` left this roster at B25.14 (S2C §3, U-6): whether the questioned man engages is drawn (`contests: "a standing"`).
       # `seize` left this roster at B26.11 (`14_VERBS_MATERIAL_D` §6, P-12; the roster had it under `14_VERBS_BINDING_E_war_seats`): whether a warranted paper is taken is drawn (`contests: "a task"`).
 
@@ -3295,8 +3295,8 @@ rosters:
     open: false
     note: >-
       What a card's `family:` may name, read by `data/tensions.py`. `tension` is `tensions.yaml`'s own family, the one the world's making draws;
-      every other family is written in `deck/*.yaml` and is drawn by nothing yet (E01). `seed_fact` and `set_spell` are effects of those
-      families alone.
+      every other family is written in `deck/*.yaml`; MATTER draws `weather`, `sickness`, `tear` and `outside` each season
+      (`data/tensions.py::DRAWN_FAMILIES`). `seed_fact` and `set_spell` are effects of the families other than `tension`.
     values: [tension, grievance, weather, sickness, tear, outside]
 
   thrust_axes:
@@ -5654,7 +5654,7 @@ rosters:
       are the proposal's reading of each source's docstring in `queries/world_q.py::questions_for`.]
     values:
       Office:      [tenure.closed, office.established]
-      Record:      [dispensation.issued, dispensation.ignored, warrant.issued, warrant.ignored, petition.filed, record.created, challenge.issued]   # B21.56: a writ exists at every band, so its Failure kind opens it too; B28.06: a challenge is a Record its mint earns `challenge.issued` on, so an `accept` cites the challenge
+      Record:      [dispensation.issued, dispensation.ignored, warrant.issued, warrant.ignored, petition.filed, record.created, challenge.issued, challenge.failed]   # B21.56: a writ exists at every band, so its Failure kind opens it too; B28.06, WAR/1: a challenge is a Record its mint earns `challenge.issued` on, or `challenge.failed` when laughed off, so an `accept` cites the challenge
       Person:      [body.changed]              # `wounded_with`
       Detainee:    [person.captured, arrest.made]
       Rung:        [stores.changed, rung.seized]
@@ -5712,6 +5712,7 @@ rosters:
   # reason to act; here, the name of the producer (`queries/world_q.py::OCCASION_TERMS`) that put an id on his question (`Question.occasions`,
   # B48.01). A key is an occasion name; `answered_by:` the verb rows that answer it; `slot:` the slot of a candidate that must hold the occasion's id
   # (`subject`, else an operand key); `needs:` `none` or `shortfall` (the occasion counts only where his own ledger holds a shortfall claim about the id);
+  # `cohorts_only:` (optional, boolean, default false) the common people form the answering verbs only on a question naming the occasion;
   # `steps:` (optional) this occasion's worth in place of `Fixtures.occasion_steps`. `narrows:` (optional, boolean, default false; v14 B49.02) the answering verbs FORM only on ids
   # his question carries under this occasion's name, never on the other ids their row would otherwise take (`decision/options.py::opening_set`; `slot: subject` only; a verb
   # another, unnarrowing row also answers is not narrowed). Loaded by `data/rosters.py::_load_occasion_answers`; a verb the
@@ -5746,6 +5747,10 @@ rosters:
     works:       {answered_by: [found, build, work], steps: 6}      # the ONE repair round: at 4.5 `found` ranked 121st to 134th of ~1,000 (seed 1, probe) and was never reached; at 6 it is attempted 2 / 1 / 2
     # `larder` (B51.17): a stocked larder in the purview of a seat he holds whose grant carries `issue` (`world_q.larders_in_purview`, the `larder` term; `larders_to_requisition` the class `requisition` forms on); `requisition` answers it. No dearth tie: `needs: none`.
     larder:      {answered_by: [requisition], slot: subject, needs: none, steps: null}
+    # (Jordan, 2026-12-24): the common people move only when hungry, homeless or in danger. `uprooted` is named on the question of a cohort `world_q.uprooted` finds so placed.
+    # `cohorts_only` (this row's key, boolean, default false): a cohort FORMS the answering verbs only on a question naming this occasion, a named person as before. It adds no worth: its id is
+    # the person's own, which no `migrate` subject matches, so it restricts and does not pull.
+    uprooted:    {answered_by: [migrate], cohorts_only: true}
     # v14 B11F1.08 (D-20 (1), D-9 (b); c_famine BS-3; `[ASSUMPTION; medium; Jordan to correct; revert: delete the row]`): A NEED IS AN OCCASION FOR RELIEF, `needs: shortfall` (the id counts only where his OWN ledger
     # holds a shortfall claim about it, `decision/choose.py::occasion_of`). `needy` (`world_q.places_in_need`, B12c.12): a rung his own ledger holds short answers `transfer`, `slot: to`, which carries the claim's `kind`
     # and `amount` (`_from_shortfall_about`). TWO PRODUCERS THE ITEM NAMED HAVE NO NEED-GATED ROW, BY MEASUREMENT: `places_named` (`place`: `migrate`, `move`) would value going TO the place his ledger holds short -- the

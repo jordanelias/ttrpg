@@ -202,10 +202,14 @@ def test_a_count_petition_is_carried_to_the_polity_bench_and_docks_its_maker(mon
     assert _kinds(out) == ["petition.filed"]
     assert _kinds(_fold(w, d, _carry("c_own", actor=DUKE, subject="pet_D"))) == ["carry.refused"] and not w.docket
     w, d = _world()
-    out = _fold(w, d, Act(id="file_p", actor=OWNER, verb="petition", payload={"record": "pet_P", "subject": OUTSIDER, "to": DUKE, "from": "S"}))
+    out = _fold(w, d, Act(id="file_p", actor=OWNER, verb="petition", payload={"record": "pet_P", "subject": "p_low", "to": DUKE, "from": "S"}))
     assert _kinds(out) == ["petition.filed"] and world_q.carried_row(w, "pet_P") == world_q.FALLBACK_ROW
     assert _kinds(_fold(w, d, _carry("c_acc", actor=OWNER, subject="pet_P"))) == ["petition.carried"]
-    assert world_q.docketed(w, OUTSIDER)[0]["arrangement"] == world_q.FALLBACK_ROW
+    assert world_q.docketed(w, "p_low")[0]["arrangement"] == world_q.FALLBACK_ROW
+    w, d = _world()                                          # v17 COURTS/1: `OUTSIDER` stands outside the duchy, so no bench up the Duke's chain can hear an accusation of him
+    out = _fold(w, d, Act(id="file_o", actor=OWNER, verb="petition", payload={"record": "pet_O", "subject": OUTSIDER, "to": DUKE, "from": "S"}))
+    assert _kinds(out) == ["petition.filed"]
+    assert _kinds(_fold(w, d, _carry("c_far", actor=OWNER, subject="pet_O"))) == ["carry.refused"] and not w.docket
 
 
 def test_the_bench_mints_the_count_for_the_petitioner_and_it_licenses_nothing_through_the_seat_that_made_it(monkeypatch):

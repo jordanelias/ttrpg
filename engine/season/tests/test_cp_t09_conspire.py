@@ -20,14 +20,26 @@ from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q as Q
 from engine.season.state.carriers import Act, Candidate, Claim, Tenure
 
+from ._gov_fixtures import see as _saw
 from .test_in53_vacancy_need import _formed
 
 PLOTTER, TARGET, TARGET_SEAT, MAN, OTHER = "p_npc_052", "p_npc_050", "off_duchess_hafenmark", "p_npc_002", "p_npc_005"
 
 
-def _world(seed=0):
-    """The realm at `seed`, uncapped."""
+def _bring(w, who, to):
+    """`who` stands where `to` does (BONDS/3: `conspire` is made in person)."""
+    for t in w.tenures:
+        if t.kind == "contain" and t.subject == who and t.live:
+            t.until = w.tick
+    w.add_tenure(Tenure(f"t_bring_{who}", who, Q.place_of(w, to), "contain", since=w.tick))
+
+
+def _world(seed=0, apart=False):
+    """The realm at `seed`, uncapped, MAN and OTHER standing with PLOTTER unless `apart`."""
     w = build_realm(seed)
+    if not apart:
+        _bring(w, MAN, PLOTTER)
+        _bring(w, OTHER, PLOTTER)
     w.fixtures = w.fixtures.sweep("obstacle_ceiling", None)
     return w
 
@@ -67,7 +79,7 @@ def _terms(event):
 
 def test_the_first_conspire_mints_a_plot_and_the_plotters_commit():
     """The first conspire of a man who holds no plot lays one: an OUGHT Proposition (subject the target's holder, predicate naming the seat) with the plotter's own live
-    `commit` and his maker's `hold`, and the invitee is not yet a backer. The control: before it he holds none and no plot is in the world. The reader is built: the plot is
+    `commit` and his maker's `hold`, and the invited person's live `commit` (BONDS/2: the won first invitation opens both). The control: before it he holds none and no plot is in the world. The reader is built: the plot is
     his ambition (`ambitions`)."""
     w0 = _world()
     assert Q.plot_held(w0, w0.persons[PLOTTER]) is None and not any(p.id.startswith("plot:") for p in w0.propositions.values()), "control failed -- a plot existed"
@@ -75,7 +87,8 @@ def test_the_first_conspire_mints_a_plot_and_the_plotters_commit():
     plot = Q.plot_held(w, w.persons[PLOTTER])
     assert plot is not None and plot.mood == "OUGHT" and plot.subject == TARGET and plot.predicate == f"plot:{TARGET_SEAT}"
     assert _commits(w, PLOTTER, plot) and any(t.kind == "hold" and t.object == plot.id and t.live for t in w.persons[PLOTTER].tenures)
-    assert plot.id in Q.ambitions(w, w.persons[PLOTTER]) and not _commits(w, OTHER, plot), "the invitee was enlisted by the act that laid the plot"
+    assert plot.id in Q.ambitions(w, w.persons[PLOTTER])
+    assert len(_commits(w, OTHER, plot)) == 1, "the invited person won over by the first invitation holds no commit"
 
 
 def test_a_won_conspire_on_a_held_plot_opens_the_invitees_commit_only_on_won():
@@ -122,6 +135,15 @@ def test_an_invitee_sworn_to_the_target_seat_refuses_more_often():
     off.fixtures = off.fixtures.sweep("tie_step", 0.0)
     off.add_tenure(Tenure(f"t_tie_{MAN}", MAN, TARGET_SEAT, "oblige", since=0))
     assert "invitee_tie_to_target" not in _terms(_conspire(off, "a_tie_0")[1][0])
+
+
+def test_an_invited_person_elsewhere_is_not_drawn():
+    """BONDS/3 (W3): the invitation is made in person. Apart it is `plot.refused` before the draw and nothing is laid; with them there it is not."""
+    w = _world(apart=True)
+    assert Q.place_of(w, MAN) != Q.place_of(w, PLOTTER), "control failed -- they stand together already"
+    _d, out = _conspire(w, "a_apart")
+    assert [e.kind for e in out] == ["plot.refused"] and Q.plot_held(w, w.persons[PLOTTER]) is None
+    assert _conspire(_world(), "a_apart")[1][0].kind != "plot.refused"
 
 
 def _heard(w, who=PLOTTER):
@@ -174,6 +196,8 @@ def test_a_plotter_is_never_offered_his_target_as_a_backer(monkeypatch):
     w = _world()
     p = w.persons[PLOTTER]
     assert Q.plot_targets(w, p) == (TARGET,), "control failed -- the plotter has no occasion"
+    for who in (MAN, OTHER, TARGET):
+        _saw(w, PLOTTER, who, w.tick)      # BONDS/3: the invited person is offered only where the plotter has seen them
     formed = [c for q in Q.questions_for(w, p) for c in _formed(w, PLOTTER, q) if c.verb == "conspire" and c.subject == TARGET]
     assert any(c.operands.get("to") not in (None, TARGET) for c in formed), "no conspire formed on another invitee"
     assert not [c for c in formed if c.operands.get("to") == c.subject], "a plotter was offered his target as a backer"
