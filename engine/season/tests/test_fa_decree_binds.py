@@ -19,13 +19,15 @@ import pytest
 
 from ._commit_helpers import answers_at                  # B28.03: an answer to a writ, folded at a planted band
 from ..data.matrix import WriteClass
-from ..data.rosters import RECORD_CONTENT
+from ..data.rosters import RECORD_CONTENT, check_record_verb_rosters
 from ..data.verbs import VERB_TABLE
 from ..loop import witness as WIT
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..queries.person_q import addressed_to, said_of
 from ..state.carriers import Act, Claim, Event, Office, Tenure
+from ..gaps import Unspecified
+from ..seam import Resolution
 from ..state.ids import H
 from .test_in10_record_operands import _resolve
 from ._seat_at_success import covenant_at_success  # noqa: F401  (the fixture; its reason is in its module)
@@ -346,3 +348,182 @@ def test_suspicion_floors_at_zero_and_a_complied_season_delays_the_recall():
     w.fixtures = w.fixtures.sweep("recall_suspicion", None)
     assert not _recall_named(w) and world_q.recalls(w, w.persons[DUKE]) == ()
     assert checked >= 6
+
+
+# --- ED-FA-0059 change 3: A WARRANT OR A CHARGE REACHES THE PERSON IT NAMES -------------------------------------------------------------------------------------------------------
+
+FAR = "p_mid"            # lives at `Hh`, not where the Duke stands (`S`): no channel of presence reaches him
+ACCUSED = "p_low"
+
+
+def _fold_and_witness(w, d, act, kind):
+    out = _resolve(w, d, act)
+    assert [e.kind for e in out] == [kind], [e.kind for e in out]
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+
+
+def test_an_officer_across_the_realm_holds_the_warrants_text(monkeypatch):
+    """A warrant is put to its executor (`rosters.yaml: read_to_addressee`): he holds what it says without holding the paper, and the accused does not."""
+    drawn = SeasonDriver._contest
+    monkeypatch.setattr(SeasonDriver, "_contest", lambda self, w, token, a, contests, depth, host=None:
+                        self._fold(w, token, a, Resolution("Success", {})) if a.verb == "warrant" else drawn(self, w, token, a, contests, depth, host))
+    w, d = _world()
+    w.persons[FAR].tenures.append(Tenure("t_oath_far", FAR, SEAT, "oblige", since=0))
+    w.persons[DUKE].ledger.append(Claim("c_fa59_acc", DUKE, ACCUSED, "exists:Person", 1, 0, "firsthand", 100, "own"))
+    _fold_and_witness(w, d, Act(id="fa_wr", actor=DUKE, verb="warrant", via=SEAT, payload={"subject": ACCUSED, "to": FAR}), "warrant.issued")
+    rec = w.records["rec:fa_wr"]
+    assert world_q.hold_force(w, rec.id).subject == DUKE, "the paper stays with its maker"
+    assert [c.value for c in _content(w, FAR, rec)] == [WIT.content_value(rec.subject_matter)]
+    assert _content(w, ACCUSED, rec) == [], "the accused is not the warrant's addressee"
+
+
+def test_the_accused_of_a_case_holds_its_citation():
+    """A charge reaches the man it names: `open_case`'s citation is put to him where he is, far from the bench."""
+    w, d = _world()
+    w.persons[DUKE].ledger.append(Claim("c_fa59_case", DUKE, ACCUSED, "exists:Person", 1, 0, "firsthand", 100, "own"))
+    _fold_and_witness(w, d, Act(id="fa_oc", actor=DUKE, verb="open_case", via=SEAT, payload={"subject": ACCUSED}), "case.opened")
+    cite = w.records["cite:fa_oc"]
+    assert addressed_to(cite.subject_matter, ACCUSED)
+    assert [c.value for c in _content(w, ACCUSED, cite)] == [WIT.content_value(cite.subject_matter)]
+    assert _content(w, FAR, cite) == [], "a man it does not name holds no text"
+
+
+def test_one_kind_may_be_carried_by_both_rosters_under_different_verbs():
+    """The loader compares (kind, verb) pairs: `dispensation` is proclaimed for `issue` and put to its addressee for `warrant`; the same pair in both is refused."""
+    named = {"read_to_addressee": {"dispensation": ["warrant"]}, "proclaimed": {"dispensation": ["issue"]}}
+    out = check_record_verb_rosters(named)
+    assert out["read_to_addressee"]["dispensation"] == frozenset({"warrant"})
+    with pytest.raises(Unspecified):
+        check_record_verb_rosters({"read_to_addressee": {"dispensation": ["issue"]}, "proclaimed": {"dispensation": ["issue"]}})
+
+
+# --- ED-FA-0059 changes 13 and 14: WHO ANSWERS, HOW HE FEELS ABOUT THE SEAT THAT SENT IT, AND WHAT SILENCE COSTS --------------------------------------------------------------
+
+def test_an_answer_is_the_addressees_and_is_given_once():
+    """Change 14 (a): the typed cells ask that the writ be addressed to the actor and unanswered by him, so the author who
+    heard it, and a bystander, are refused, and a second answer is refused."""
+    w, d = _issue_scene()
+    rid = w.records["rec:fa_is"].id
+    for n, (actor, verb) in enumerate(((DUKE, DEFY), ("p_low", COMPLY))):
+        with answers_at():
+            out = _resolve(w, d, Act(id=f"fa_x{n}", actor=actor, verb=verb, payload={"subject": rid}))
+        assert [e.kind for e in out] == ["compliance.impossible"], (actor, [e.kind for e in out])
+    with answers_at():
+        first = _resolve(w, d, Act(id="fa_a1", actor=OTHER, verb=DEFY, payload={"subject": rid}))
+    assert "compliance.withheld" in [e.kind for e in first]
+    d.witness(mint_token(w, WriteClass.INTERIOR), first)
+    with answers_at():
+        again = _resolve(w, d, Act(id="fa_a2", actor=OTHER, verb=COMPLY, payload={"subject": rid}))
+    assert [e.kind for e in again] == ["compliance.impossible"], [e.kind for e in again]
+
+
+def test_regard_for_the_lord_ranks_the_two_answers_in_opposite_order():
+    """Change 14 (b), (c): the same order from a seat whose holder the addressee likes, and from one he hates, ranks
+    `comply` and `evade / defy` in opposite order by the stance term: the question carries the issuing seat, which is
+    regarded through the holder his own ledger names."""
+    from ..decision.choose import stance_term
+    seen = []
+    for valence in (1, -1):
+        w, d = _issue_scene()
+        rid = w.records["rec:fa_is"].id
+        p = w.persons[OTHER]
+        p.ledger.append(Claim("c_fa59_named", OTHER, SEAT, "tenure.opened", True, 0, "firsthand", 100, "own"))
+        p.ledger.append(Claim("c_fa59_named_h", OTHER, DUKE, "tenure.opened", True, 0, "firsthand", 100, "own"))
+        p.stance = [(DUKE, valence, 1)]
+        cands = [c for q in world_q.questions_for(w, p) for c in _formed(w, OTHER, q) if c.subject == rid and c.verb in (COMPLY, DEFY)]
+        by_verb = {c.verb: stance_term(p, c, w.fixtures) for c in cands}
+        assert set(by_verb) == {COMPLY, DEFY}, by_verb
+        seen.append(by_verb[COMPLY] - by_verb[DEFY])
+    assert seen[0] > 0 > seen[1], seen
+
+
+def _mature_all(w, d, rec):
+    """Ripen every declared stage of `rec` through MATTER, witnessing each batch."""
+    due = max(st[0] for st in rec.stages)
+    while w.tick <= due:
+        w.tick += 1
+        out = d.matter(mint_token(w, WriteClass.MATTER), [])
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+
+
+def _withheld_claims(w, rid):
+    return [c for c in w.persons[DUKE].ledger if c.subject == rid and c.predicate == "compliance.withheld"]
+
+
+def test_an_order_heard_and_ignored_counts_once_as_withheld():
+    """Change 13: when an order's last stage falls due unanswered, and its text had reached the addressee, the man who gave
+    it holds one claim that it was withheld, which `suspicions` counts."""
+    from ..queries import person_q
+    w, d = _world()
+    rec = _issue(w, d)
+    assert _content(w, OTHER, rec), "fixture: the text reached him"
+    assert not _withheld_claims(w, rec.id), "not before it falls due"
+    _mature_all(w, d, rec)
+    assert len(_withheld_claims(w, rec.id)) == 1, _withheld_claims(w, rec.id)
+    assert person_q.suspicions(w.persons[DUKE]).get(OTHER) == 1
+    assert not [c for pid in BYSTANDERS for c in w.persons[pid].ledger if c.subject == rec.id and c.predicate == "compliance.withheld"], "it stays private"
+
+
+def test_an_order_never_delivered_leaves_nothing_and_an_answered_one_counts_no_silence():
+    """Change 13's controls."""
+    w, d = _world()
+    rec = _issue(w, d, witness=False)
+    assert not _content(w, OTHER, rec), "fixture: he never had the text"
+    _mature_all(w, d, rec)
+    assert not _withheld_claims(w, rec.id)
+    w, d = _world()
+    rec = _issue(w, d)
+    with answers_at():
+        out = _resolve(w, d, Act(id="fa_ans", actor=OTHER, verb=COMPLY, payload={"subject": rec.id}))
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    _mature_all(w, d, rec)
+    assert not _withheld_claims(w, rec.id)
+
+
+def test_a_lapsed_order_cannot_be_defied():
+    """`evade / defy` asks `stage_open` as `comply` does."""
+    w, d = _world()
+    rec = _issue(w, d)
+    _mature_all(w, d, rec)
+    with answers_at():
+        out = _resolve(w, d, Act(id="fa_late", actor=OTHER, verb=DEFY, payload={"subject": rec.id}))
+    assert [e.kind for e in out] == ["compliance.impossible"], [e.kind for e in out]
+
+
+def test_a_lapsed_order_is_no_longer_offered():
+    w, d = _world()
+    rec = _issue(w, d)
+    assert rec.id in world_q.writs_addressed(w, w.persons[OTHER])
+    _mature_all(w, d, rec)
+    assert world_q.writs_addressed(w, w.persons[OTHER]) == ()
+
+
+def test_handing_on_a_warrant_tells_its_addressee_nothing(monkeypatch):
+    """Delivery is of a newly MADE paper: a later hand-over reaches the addressee only if he stands there."""
+    w, d = _world()
+    w.persons[DUKE].ledger.append(Claim("c_fa59_case2", DUKE, ACCUSED, "exists:Person", 1, 0, "firsthand", 100, "own"))
+    _fold_and_witness(w, d, Act(id="fa_oc2", actor=DUKE, verb="open_case", via=SEAT, payload={"subject": ACCUSED}), "case.opened")
+    cite = w.records["cite:fa_oc2"]
+    w.tick += 1
+    drawn = SeasonDriver._contest
+    monkeypatch.setattr(SeasonDriver, "_contest", lambda self, w, token, a, contests, depth, host=None:
+                        self._fold(w, token, a, Resolution("Success", {})) if a.verb == "give" else drawn(self, w, token, a, contests, depth, host))
+    out = _resolve(w, d, Act(id="fa_gv", actor=DUKE, verb="give", payload={"subject": cite.id, "from": DUKE, "to": OTHER}))
+    assert "record.given" in [e.kind for e in out], [e.kind for e in out]
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    assert not _witnessed(w, ACCUSED, cite, "record.given")
+
+
+def test_each_of_two_addressees_answers_once():
+    w, d = _world()
+    rec = _issue(w, d)
+    rec.subject_matter = {**rec.subject_matter, "to": [OTHER, "p_low"]}
+    for n, pid in enumerate((OTHER, "p_low")):
+        w.persons[pid].ledger.append(Claim(f"c_two{n}", pid, rec.id, f"{_CONTENT}:{rec.kind}", WIT.content_value(rec.subject_matter), 0, "told_by", 100, "own"))
+    for pid, key in ((OTHER, "two_a"), ("p_low", "two_b")):
+        with answers_at():
+            out = _resolve(w, d, Act(id=key, actor=pid, verb=DEFY, payload={"subject": rec.id}))
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    with answers_at():
+        again = _resolve(w, d, Act(id="two_c", actor="p_low", verb=DEFY, payload={"subject": rec.id}))
+    assert [e.kind for e in again] == ["compliance.impossible"], [e.kind for e in again]

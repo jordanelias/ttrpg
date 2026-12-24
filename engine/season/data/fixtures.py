@@ -575,7 +575,7 @@ DEFAULT_FIXTURES = Fixtures(
     standing_band_floors=(500,),       # `H-223`, swept () (control) / (500,) (SHIPPED) / (250, 500, 750)
     # REM-50: WHERE A SETTLEMENT'S HUNGER BANDS FALL, in whole SEASONS OF FOOD ON HAND: the first floor is
     # `hungry`'s, the second `lean`'s (`world_q.HUNGER_FLOOR_BANDS`); `starving` (a shortfall in the next
-    # draw) is not a floor. Read ONLY by `world_q.hunger`; `loop/matter.py::_hardship_crossings` reads its `starving`, `fed` and `empty`. `()` is the
+    # draw) is not a floor. Read ONLY by `world_q.hunger`, which the bodies pass and the season's card draw read; `loop/matter.py::_hardship_crossings` reads its `starving`, `fed` and `empty`. `()` is the
     # CONTROL: no floor band, so `starving` or `fed`.
     # [JUSTIFIED: engine/season/hole_register.yaml H-242 -- `site: Fixtures hunger_band_floors`, graded `assumption`; no document gives where a settlement's hunger bands fall, so the floors are injected and swept () / (1, 2) / (2, 4)]
     hunger_band_floors=(1, 2),         # `H-242`, swept () (control) / (1, 2) (SHIPPED) / (2, 4)
@@ -634,6 +634,11 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `()`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-26 -- `site: Fixtures territory_yield_scale`, graded `assumption`; a card's scale is a drawn world-gen term the source states no value for, so it is injected empty and the cards (`tensions.yaml`) carry the numbers]
     territory_yield_scale=(),         # `H-26`, `()` (control, SHIPPED) / a card's `yield_scale` rows
+    # E01 (v17 DRW-1): THE SEASON DRAW'S LIMITS.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2241 -- `site: Fixtures cards_per_territory, cards_per_realm, card_recurrence_seasons`, graded `assumption`: no source states them]
+    cards_per_territory=1,            # `H-2241`, the most cards one territory takes in a season
+    cards_per_realm=3,                # `H-2241`, the most in the realm in a season
+    card_recurrence_seasons=8,        # `H-2241`, seasons before a card may fall on the same place again
     # B47.08 (H-550): THE TENSION'S GOAL ROWS, the drawn card's `Goal`s, carried by the world that drew them: `build_realm(tensions=True)` sweeps a NEW Fixtures value
     # holding them (never a mutation of this default), and `data/goals.py::goal(id, fx)` and `world_rows(fx)` read them, so the person-side readers (`decision/`, AX-2:
     # no World) and the world-side ones read one source, two worlds in one process keep their own rows and a snapshot resumes only under them (`fixtures_digest`).
@@ -877,6 +882,7 @@ DEFAULT_FIXTURES = Fixtures(
     # selector). The row's pool is the count of its selected Sites still above the band times this, through the one pool rule (`pool_of`, the shared `pool_add`
     # and `pool_floor`), so a realm with every Site fallen still rolls. Read only by a `site_band` row, and none ships. 1.0 is the unscaled count.
     # [ASSUMPTION; medium; Jordan to correct; revert: none, no roster row reads it] [CALIBRATE: pool scale and per-Site obstacle, joint calibration, OWED §B]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1704 -- `site: Fixtures site_band_pool_scale`, graded `assumption`]
     site_band_pool_scale=1.0,
     # B12a.16 (`07_SE_kernel_repairs` D, `H-327`): ARRIVING TEACHES THE TRAVELLER THE PLACE. B98.25 FLIPPED IT to `on` (a declared HASH MOVER). `off` is THE CONTROL, the arm
     # the flip came from: MATTER's `travel.ended` write carries nothing, as before the item. `on` (SHIPPED): it carries `loop/matter.py::_arrival_report` -- the stores of the rung he now stands in (`stores:<default_store_kind>`, as `_stock_report`
@@ -1072,6 +1078,7 @@ DEFAULT_FIXTURES = Fixtures(
     # B20.14 (SCN section G). WHAT A WON FIELD DOES AFTER IT: `withdraw` (SHIPPED) re-homes each routed defender who is not removed to the nearest rung his faction holds
     # above the field and eases one negative row toward his own faction off each winner; `off` is the field as B20.13 left it, and is the control. Read by
     # `loop/effects_combat.py::_eff_march`, which refuses any other string (`rosters.yaml` `field_aftermaths`). The shipped realm fights no field at one season (seeds 0 to 7).
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1702 -- `site: Fixtures field_aftermath`]
     # [JUSTIFIED: B20.14 (SCN section G, `04_MB_playable_field_scenario.md`) -- the item names this switch (`off` the control, `withdraw` shipped); no document gives the aftermath's magnitude beyond one row a winner, and the destination is the faction's own hold, so the arm is declared and swept off (the control) / withdraw]
     field_aftermath="withdraw",  # B20.14, swept off (control) / withdraw (SHIPPED)
     # B23.05 (U5d-LAND D6, edit 4; A-68, A-70): AN UNOPPOSED ENTRY ONTO LAND ANOTHER FACTION HOLDS IS READ BY ONE DRAW. `on` (SHIPPED, v16 §1.2 pt 1): `_eff_march`'s
@@ -1273,6 +1280,7 @@ DEFAULT_FIXTURES = Fixtures(
     # binds `mass_battle` runs `mass_battle.field_estimate(believed=...)` this many times, on the believer's own claims of the defenders' strength and walls
     # and the private stream keyed `estimate.field`. A belief is not a measurement (`believed_fight_samples`' reason), and a field costs more than a fight:
     # the display's `estimate_samples` stays the display's. A whole number >= 1; anything else raises in the reader (`_estimate.samples_of`).
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1703 -- `site: Fixtures believed_field_samples`]
     # [JUSTIFIED: B20.13 (RES §5, `U5b_MB_residue.md`) -- the item names this count (seed 40); no document gives how often a commander runs a field in his head, so it is injected and swept 20 / 40 / 400]
     believed_field_samples=40,         # B20.13, swept 20 / 40 (SHIPPED) / 400
     # `H-202` (v9 IN-25, BOUND-STAKES). HOW HARD §F2's STANCE TERM PULLS ON A CHOICE: the term
@@ -1842,7 +1850,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-483 -- site: Fixtures self_told_floor, graded `assumption`; no document gives how far he must credit a teller before he believes a thing of himself, so it is injected at the control and swept 0 / 0.5 / 0.75]
     self_told_floor=0.0,               # `H-483`, swept 0 (control, SHIPPED) / 0.5 / 0.75
     # `H-496` (B11.66; `18_DETERMINISM_notice_is_a_draw` edit 6). WHETHER A BYSTANDER'S SEEING A DEED IS A DRAW, AND HOW HARD IT IS TO SEE: `notice_arm` `off` is the CONTROL (every pair
-    # `observers_for` admits deposits, today's fan) and `on` SHIPS (v16 R07.fi, B98.18); `on` draws each non-party witness of a deed once (`epistemic.py::notice`, read at `loop/witness.py::witness`), at the obstacle `notice_ob` names --
+    # `observers_for` admits deposits, today's fan) and `on` SHIPS (v16 R07.fi, B98.18); `on` draws each non-party witness of a deed once (`notice.py::notice`, read at `loop/witness.py::witness`), at the obstacle `notice_ob` names --
     # a member of `rosters.yaml: difficulty_levels`, sized by `difficulty_ob` -- plus one level where the channel is not presence, one where the kind is covert, and the doer's live cover's
     # quality. An arm outside `rosters.yaml: notice_arms` is refused at read; a level outside the roster is refused at load. R07.fi B98.18 flipped the arm and B98.19 set the level.
     # [ASSUMPTION; medium; Jordan to correct: the starting level was `routine` -- basis: OBS's control arm uses `routine`; superseded by `plain` below.]
@@ -2410,6 +2418,10 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; shipped True; revert: `False`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1148 -- a read of the era's conditions by the court, shipped on; a switch, not a number, swept False (control, revert) / True (SHIPPED)]
     court_reads_strife=True,          # `H-1148`, swept False (control; revert) / True (SHIPPED, B51.06)
+    # v17 SPANS/3 (S4): how long a war must stand to end an era of peace (R29's own two seasons), and how long the realm must be quiet for one to begin.
+    # [ASSUMPTION; Jordan to correct] for the second; `queries/world_q.py::_peace_cuts` reads both.
+    era_war_seasons=2,                # [JUSTIFIED: Jordan's R29, "a war lasting two seasons ends an era of peace"; hole_register.yaml H-2281]
+    era_quiet_seasons=2,              # [JUSTIFIED: hole_register.yaml H-2282, v17 S4 -- no document gives it; the card drafts two]
     # v16 B38.84 (B38.51 §1, ruling 3's default). WHAT THE WALLS OF A PLACE WEIGH AGAINST A RIOT IN IT, in obstacle: the term `garrison` is `garrison_step x world_q.fortification_of` of the
     # subject rung (in [0, 1]; `sigma.py::_garrison_term`, read for the row offered to `Restive`). DRAFTED AT 1.0, NOT SHIPPED AT 0 (CLAUDE.md §0.2: nothing ships inert): a fully walled
     # place adds one unit of obstacle, an unwalled one none. [ASSUMPTION; medium; CALIBRATE; Jordan to correct; revert: 0, which unlists the term]

@@ -426,6 +426,19 @@ def test_tend_refused_on_an_unfed_cohort():
     assert _tend(short, "tender") == (["body.tended"], scale), "a weight-1 person was refused for a hunger he does not have"
 
 
+def test_tend_heals_the_last_point():
+    """GOODS/2: a person one point short of whole is tended whole at the shipped `tend_share` (a share of one point is not rounded away)."""
+    scale = DEFAULT_FIXTURES.get("condition_scale")
+    w = _shared_world({"grain": 8, "salt": 4})
+    place_person(w, "tender", "tender", "S", body=scale)
+    place_person(w, "hurt", "hurt", "S", body=scale - 1)
+    w.fixtures = w.fixtures.sweep("task_draw_arm", "off")
+    assert w.fixtures.get("tend_share") < 1.0, "the control: at a whole share there is no last point to round"
+    act = Act(id="tend_hurt", actor="tender", verb="tend", payload={"subject": "hurt"})
+    out = SeasonDriver(w).resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))
+    assert ([e.kind for e in out], w.persons["hurt"].body) == (["body.tended"], scale)
+
+
 # B12b.44 (CR-22, H-11): HUNGER BINDS. The per-head weights ship at x5, chosen by the reading rule on `H-11` under its reading (a): a settlement
 # counts as below `fed` only where the per-head term makes it so, i.e. it reads `fed` once the term is dropped (want = `Person.weight`, every
 # kind's weight 1). The dropped-term reading is taken on the same world at the same stores (the fixture swept for the read only; `hunger` and
@@ -610,7 +623,7 @@ def test_dearth_opens_at_half_the_peopled_towns_and_closes_under_a_quarter():
     _feed(w, "s1", seasons=0)
     _season_of_hardship(w)
     assert _hardship(w)[-1] == ("dearth.began", "R")
-    assert W.flows_in(w).eras[-1].conditions == ("dearth",), "the era reads dearth, and reads no settlement's hunger until the era rule does"
+    assert W.flows_in(w).eras[-1].conditions == ("dearth",), "the era reads dearth, and reads no settlement's hunger"
     _feed(w, "s0", seasons=10)
     _season_of_hardship(w)
     assert ("dearth.ended", "R") not in _hardship(w), "exactly a quarter still hungry is not under a quarter"
@@ -633,7 +646,7 @@ def test_dearth_opens_at_half_the_peopled_towns_and_closes_under_a_quarter():
     _hardship_crossings(empty)
     assert _hardship(empty)[-1] == ("dearth.ended", "R"), "a realm with nobody left kept its dearth"
     w.tick += 1
-    assert W.flows_in(w).eras[-1].conditions == ()
+    assert [t.kind for t in W.troubles(w) if t.closed is None] == []      # v17 S4: the era keeps what stood inside it; nothing stands now
 
 
 def test_matter_records_the_hardship_and_it_harms_and_prompts_no_one():

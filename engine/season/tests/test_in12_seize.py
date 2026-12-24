@@ -60,7 +60,7 @@ _PET = {"terms": "p_mid", "to": ["p_mid"], "from": "Hh"}
 
 
 def _warrant(terms):
-    return {"terms": terms, "to": ["p_mid"], "at": None, "force": None}
+    return {"terms": terms, "to": ["p_mid"], "at": None, "force": None, "warrant": True}
 
 
 def _world(warrant_names="rec_pet"):

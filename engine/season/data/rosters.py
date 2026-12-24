@@ -785,6 +785,21 @@ for _k in RECORD_KINDS:
 if FORM_KEY not in RECORD_KIND_OPTIONAL.get(FORM_KIND, ()):
     raise Unspecified(f"`record_kinds.optional.{FORM_KIND}` lacks {FORM_KEY!r}, which `_mint_dispensation` writes (B32.05)", "rosters.yaml -- record_kinds.optional",
                       needs=f"`{FORM_KIND}: [{FORM_KEY}]`", law="v12 B32.03 -- the form a writ or covenant names is written into its content")
+# v17 NOTICE/2 (change 7): WHICH CONTENT KEY MARKS A RECORD OF A KIND AS A WARRANT (`rosters.yaml: warrant_sourced.mark`), written by `_eff_warrant` alone.
+WARRANT_MARK = dict(roster_map("warrant_sourced", "mark"))
+for _k, _m in WARRANT_MARK.items():
+    if _m not in RECORD_KIND_OPTIONAL.get(_k, ()):
+        raise Unspecified(f"`warrant_sourced.mark` names {_k!r}: {_m!r}, which is no `record_kinds.optional` key of that kind", "rosters.yaml -- warrant_sourced.mark",
+                          needs=f"a `record_kinds.optional.{_k}` member", law="change 7 -- a mark no document can carry would make no paper a warrant")
+
+
+def is_warrant(kind, content) -> bool:
+    """IS THIS PAPER A WARRANT? `content` is its `subject_matter` or the dict a content claim says (`person_q.content_said`). The one reading every
+    warrant reader asks: an order or a covenant is a `dispensation` too, and only the mark `warrant`'s effect writes makes it a warrant."""
+    mark = WARRANT_MARK.get(kind)
+    return mark is not None and isinstance(content, dict) and bool(content.get(mark))
+
+
 # v9 IN-12 step 10 (#453 §8.2, §9.3; K-19): THE `record_kinds` MEMBER A CONCEALED IDENTITY IS, and its
 # TWO content keys, read off the roster and never spelt: the first names the person the cover hides (`terms`), the second
 # (B11.64, CP-T06-07) the person whose NAME the cover borrows (`as`, `None` for a plain cover; its payload source is
@@ -901,8 +916,8 @@ if _forge_unread:
 def check_record_verb_rosters(named: dict, kinds=None, keys=None, addressee=None) -> dict:
     """THE LOAD CHECK OF `read_to_addressee` AND `proclaimed`, on the raw maps `{roster name: {kind: [verb, ...]}}`; returns each as
     `{kind: frozenset(verbs)}`. Refuses (a) a key that is no `record_kinds` member, (b) a key whose content keys hold no
-    addressee key (`record_kinds.content.addressee`), (d) a kind named in two of the rosters (a kind is read to its addressee or
-    proclaimed, never both), and an entry that is no non-empty list of verb names. (c), a verb that is no `verb_table.yaml` row
+    addressee key (`record_kinds.content.addressee`), (d) a (kind, verb) pair named in two of the rosters (one mint is read to
+    its addressee or proclaimed, never both; one kind may be in both under different verbs), and an entry that is no non-empty list of verb names. (c), a verb that is no `verb_table.yaml` row
     or whose effect does not mint the kind, is `data/verbs.py`'s. The three arguments default to the live rosters and are
     parameters only so a test can plant a bad line and watch it refuse."""
     kinds = RECORD_KINDS if kinds is None else kinds
@@ -937,12 +952,12 @@ def check_record_verb_rosters(named: dict, kinds=None, keys=None, addressee=None
     names = list(out)
     for i, n1 in enumerate(names):
         for n2 in names[i + 1:]:
-            both = sorted(set(out[n1]) & set(out[n2]))
+            both = sorted((k, v) for k in set(out[n1]) & set(out[n2]) for v in out[n1][k] & out[n2][k])
             if both:
                 raise Unspecified(
                     f"`rosters.yaml`: {both} named in both `{n1}` and `{n2}`", "rosters.yaml",
-                    needs="each record kind in one of them: read to its addressee, or proclaimed",
-                    law="B21.17 (d) -- a kind is carried by one document-reach roster, so which reader reaches a "
+                    needs="each (record kind, verb) pair in one of them: read to its addressee, or proclaimed",
+                    law="B21.17 (d) -- one mint is carried by one document-reach roster, so which reader reaches a "
                         "witness never depends on read order")
     return out
 
@@ -2116,7 +2131,7 @@ DEED_BAND_STEP = _load_band_numbers("deed_band_step", roster_map("deed_band_step
 
 def deed_band_operands(band) -> tuple:
     """THE ONE OWNER OF THE `deed_band` OPERAND (B12c.09): `(("deed_band", 1.0, step),)` for a band of the ladder whose step is above 0, else `()` (a member that weighs nothing is not listed). Read by
-    `seam/wrappers/sigma.py::_deed_band_term` (the host function the loader binds) and by `epistemic.py::notice` directly, so neither imports the other (a lazy import made a cycle)."""
+    `seam/wrappers/sigma.py::_deed_band_term` (the host function the loader binds) and by `notice.py::notice` directly, so neither imports the other (a lazy import made a cycle)."""
     step = DEED_BAND_STEP.get(band) if band is not None else None
     return (("deed_band", 1.0, float(step)),) if step else ()
 def _load_crisis_bands(mapping: dict, bands, kinds) -> dict:
@@ -3225,9 +3240,9 @@ def check_clock_kinds(kinds) -> None:
 
 
 def _load_occasion_answers(raw) -> dict:
-    """v14 B48.02 (D-5): `rosters.yaml: rosters.occasion_answers` -> `{occasion: {answered_by, slot, needs, steps, narrows}}`, the defaults applied (`slot` `subject`,
+    """v14 B48.02 (D-5): `rosters.yaml: rosters.occasion_answers` -> `{occasion: {answered_by, slot, needs, steps, narrows, cohorts_only}}`, the defaults applied (`slot` `subject`,
     `needs` `none`, `steps` `None`: the row carries no worth of its own; `narrows` `False`). Refused at load: a row that is no mapping, a key beyond `answered_by`/`slot`/
-    `needs`/`steps`/`narrows`, `answered_by:` that is not a non-empty list of names, `slot:` that is neither a string nor a non-empty list of strings (B51.15: stored as a tuple of keys, one or several), `needs:` outside `none`/`shortfall`, `steps:` that
+    `needs`/`steps`/`narrows`/`cohorts_only`, `answered_by:` that is not a non-empty list of names, `slot:` that is neither a string nor a non-empty list of strings (B51.15: stored as a tuple of keys, one or several), `needs:` outside `none`/`shortfall`, `steps:` that
     is not a finite number >= 0. Whether each verb is a row is `decision/choose.py`'s, and whether each key names a term `queries/world_q.py`'s (neither
     is read here). `{}` for no block.
     v14 B49.02: `narrows:` (a boolean, default false; any other value is refused, and `true` on a `slot:` other than `subject` is refused, since formation narrows the
@@ -3236,14 +3251,14 @@ def _load_occasion_answers(raw) -> dict:
     out, bad = {}, []
     if raw is not None and not isinstance(raw, dict):
         raise Unspecified(f"`rosters.yaml: rosters.occasion_answers` refused: {raw!r} is no mapping of occasion to row", "rosters.yaml -- rosters.occasion_answers",
-                          needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>}`",
+                          needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>, cohorts_only: <bool>}`",
                           law="v14 B48.02 (D-5) -- an occasion names the verbs that answer it; a row that names none answers nothing")
     for occasion, row in (raw or {}).items():
-        if not isinstance(row, dict) or set(row) - {"answered_by", "slot", "needs", "steps", "narrows"} or "answered_by" not in row:
-            bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], slot: ..., needs: ..., steps: ..., narrows: ...}}`")
+        if not isinstance(row, dict) or set(row) - {"answered_by", "slot", "needs", "steps", "narrows", "cohorts_only"} or "answered_by" not in row:
+            bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], slot: ..., needs: ..., steps: ..., narrows: ..., cohorts_only: ...}}`")
             continue
         vs, slot, needs, steps = row["answered_by"], row.get("slot", "subject"), row.get("needs", "none"), row.get("steps")
-        narrows = row.get("narrows", False)
+        narrows, cohorts_only = row.get("narrows", False), row.get("cohorts_only", False)
         if not (isinstance(vs, list) and vs and all(isinstance(v, str) for v in vs)):
             bad.append(f"{occasion!r}: `answered_by:` {vs!r} is not a list of verb names")
         elif not isinstance(slot, str):
@@ -3254,8 +3269,10 @@ def _load_occasion_answers(raw) -> dict:
             bad.append(f"{occasion!r}: `steps:` {steps!r} is not a finite number >= 0")
         elif not isinstance(narrows, bool) or (narrows and slot != "subject"):
             bad.append(f"{occasion!r}: `narrows:` {narrows!r} is not a boolean, or is true on a `slot:` other than `subject`")
+        elif not isinstance(cohorts_only, bool) or (cohorts_only and slot != "subject"):
+            bad.append(f"{occasion!r}: `cohorts_only:` {cohorts_only!r} is not a boolean, or is true on a `slot:` other than `subject`")
         else:
-            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows}
+            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows, "cohorts_only": cohorts_only}
     if bad:
         raise Unspecified("`rosters.yaml: rosters.occasion_answers` refused: " + "; ".join(bad), "rosters.yaml -- rosters.occasion_answers",
                           needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>}`",
@@ -3272,6 +3289,11 @@ OCCASION_ANSWERS = _load_occasion_answers(_ROSTERS.get("occasion_answers"))
 OCCASION_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() if v in r["answered_by"])
                     for v in {v for r in OCCASION_ANSWERS.values() if r["narrows"] for v in r["answered_by"]}
                     if all(r["narrows"] for r in OCCASION_ANSWERS.values() if v in r["answered_by"])}
+#: (Jordan, 2026-12-24) `{verb: frozenset(occasion names)}` for each verb EVERY row answering it gates for the common people (`cohorts_only: true`): a cohort
+#: (`Person.is_cohort`) forms it only on a question that names one of those (`decision/options.py::_opening_set`); a named person forms it as before.
+OCCASION_COHORT_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() if v in r["answered_by"])
+                           for v in {v for r in OCCASION_ANSWERS.values() if r["cohorts_only"] for v in r["answered_by"]}
+                           if all(r["cohorts_only"] for r in OCCASION_ANSWERS.values() if v in r["answered_by"])}
 
 
 def church_faction() -> Optional[str]:

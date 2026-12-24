@@ -26,6 +26,7 @@ from engine.season.queries import world_q
 from engine.season.seam import Resolution
 from engine.season.seam.wrappers.sigma import HeardAct, audience_of
 from engine.season.state.carriers import Act, Claim, Office, Tenure, View
+from engine.season.state.gate import passes_a_seat
 
 from .test_g3_not_yours import _gov_world, _hold
 
@@ -179,9 +180,11 @@ def test_c3_confer_revoke_succeed_band_on_a_hand_built_world():
             w.persons[HEIR].ledger.append(Claim("c_c3_heir_rehears", HEIR, THRONE, "tenure.closed", True, 1, "firsthand", 100, "own"))
             assert THRONE in _forms(w, HEIR, "succeed"), "the Failed claim does not re-form"
         else:
-            assert set(kinds) == {"succession.claimed", "tenure.closed"}, (band, kinds)
+            assert set(kinds) == ({"succession.claimed"} if band == "Partial" else {"succession.claimed", "tenure.closed"}), (band, kinds)
             h = _hold(w, THRONE)
-            assert h is not None and h.subject == HEIR and _termed_iff_partial(w, band, h) and _hold(w, TITLE) is None, (band, h)
+            assert h is not None and h.subject == HEIR and _termed_iff_partial(w, band, h), (band, h)
+            # Jordan 2026-12-24: a half-won claim keeps the title; a won one lays it down
+            assert (_hold(w, TITLE) is None) == (band != "Partial"), (band, _hold(w, TITLE))
         checked += 1
     assert checked >= 40, checked
     four = {"Overwhelming", "Success", "Partial", "Failure"}
@@ -229,6 +232,9 @@ def test_c3_scenario_vacancy_and_succession_bands_and_the_provisional_term():
                     # v12 B11.08: a vacancy is the claims HIS OWN ledger holds of the seat, so the conferrer stops offering it once WITNESS has told him it was filled.
                     d.witness(mint_token(w, WriteClass.INTERIOR), list(evs))
                     assert seat not in world_q.vacancies(w, w.persons[conferrer])
+                    if verb == "succeed":       # Jordan 2026-12-24: only a claim won outright lays a passing title down
+                        assert titles and all(t.live == (band == "Partial" or not passes_a_seat(w.offices[t.object]))
+                                              for t in w.tenures if t.id in titles), (band, titles)
                 if band == "Partial":
                     matures = h.term.matures_at
                     w.tick = matures - 1
