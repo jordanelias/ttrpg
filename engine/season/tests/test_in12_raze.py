@@ -211,6 +211,17 @@ def test_a_razed_resident_may_set_out_for_another_place():
     assert world_q.place_of(w, cohort) == DEST
 
 
+def test_no_location_without_a_destroyed_place_is_no_licence_to_set_out():
+    """A person whose `contain` ended on a rung that still stands (as a traveller between places would) has no location and may not set out for anywhere."""
+    w = build_realm(0)
+    cohort = f"cohort_{TOWN}"
+    for t in w.persons[cohort].tenures:
+        if t.kind == "contain":
+            t.until = w.tick
+    assert world_q.place_of(w, cohort) is None and TOWN in w.rungs
+    assert world_q.WorldReader(w, cohort).read(cohort, f"contain.path:{DEST}") is not True
+
+
 def test_a_razed_resident_learns_their_place_was_destroyed():
     """The razing closes the `contain` of what stood in the town, so they are placed nowhere the co-located channel reaches. WITNESS still tells them: the Event
     closed their own location. CONTROL: a person elsewhere in the realm, on no other channel, is not told."""

@@ -7922,6 +7922,18 @@ def short_here(w: World, p: Person) -> Optional[str]:
     return here if short else None
 
 
+def place_destroyed(w: World, pid: str) -> bool:
+    """HAS `pid` NO PLACE BECAUSE IT WAS DESTROYED: no live `contain`, and the one that ended last names a rung the world no longer holds. Having no location is not enough
+    (a person on a road stands in no place and their last place still stands)."""
+    p = w.persons.get(pid)
+    if p is None:
+        return False
+    edges = [t for t in p.tenures if t.kind == "contain"]
+    if not edges or any(t.live for t in edges):
+        return False
+    return max(edges, key=lambda t: t.until).object not in w.rungs
+
+
 def uprooted(w: World, p: Person) -> bool:
     """IS `p` HUNGRY, HOMELESS OR IN DANGER (Jordan, 2026-12-24, ruled: the common people move only then) -- three facts that already stand, read off `p`'s own ledger and edges:
       * HUNGRY: `short_here`, the complaint's and the riot's own test (a recent shortfall claim about where he stands);
@@ -9327,9 +9339,9 @@ class WorldReader:
             # reads `floors[use]` and the reading collapses to the prose.
             return min(floors.values())
         if stem == "contain.path":
-            # (Jordan, 2026-12-24) A PERSON WITH NO LOCATION (a razing closed his `contain`, H-228) MAY SET OUT FOR ANY RUNG -- there is no ground to have no road from, so
+            # (Jordan, 2026-12-24) A PERSON WHOSE PLACE WAS DESTROYED (a razing, H-228) MAY SET OUT FOR ANY RUNG -- there is no ground to have no road from, so
             # this includes a rung across the border (a separate root). `audience` and `room` are still asked of the destination.
-            if subject in w.persons and place_of(w, subject) is None:
+            if subject in w.persons and place_destroyed(w, subject):
                 return True if arg in w.rungs else UNKNOWN
             if subject not in w.rungs or arg not in w.rungs:
                 return UNKNOWN
