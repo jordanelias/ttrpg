@@ -3278,6 +3278,9 @@
               "form",
               "warrant"
             ],
+            "case": [
+              "offence"
+            ],
             "account": [
               "to"
             ]
