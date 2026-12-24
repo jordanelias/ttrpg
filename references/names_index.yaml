@@ -507,6 +507,7 @@ entries:
   event.commitment.failed: {canonical: "could not keep a word", category: event_kind, enforce: warn}
   event.commitment.made: {canonical: "commitment made", category: event_kind, enforce: warn}
   event.commitment.refused: {canonical: "commitment refused", category: event_kind, enforce: warn}
+  event.compliance.deferred: {canonical: "decree put off", category: event_kind, enforce: warn}
   event.compliance.failed: {canonical: "obedience botched", category: event_kind, enforce: warn}
   event.compliance.given: {canonical: "decree obeyed", category: event_kind, enforce: warn}
   event.compliance.yielded: {canonical: "defiance given up", category: event_kind, enforce: warn}

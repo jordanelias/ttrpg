@@ -54,7 +54,7 @@ from ..epistemic import (CHANNEL_PREDICATES, RUNG_EXISTS, SEEN_PREDICATE, found_
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import notice, notice_on
 from ..queries import cache, world_q
-from ..queries.person_q import COMPLIANCE_WITHHELD, WRIT_ANSWERED_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, ledger_weigh, lossy_copy, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, WRIT_ANSWERED_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, ledger_weigh, lossy_copy, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said
@@ -909,7 +909,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         admitted = {(pid, e.id) for pid, e, _ch in fan}
         for e in events:
             act = self.act_of.get(e.id)
-            if act is None or act.verb not in WRIT_ANSWERS or e.degree is None:
+            if act is None or act.verb not in WRIT_ANSWERS or (e.degree is None and e.kind != COMPLIANCE_DEFERRED):
                 continue
             issuer = world_q.issuer_of(w, (act.payload or {}).get("subject") if isinstance(act.payload, dict) else None)
             if issuer is not None and issuer != act.actor and (issuer, e.id) not in admitted:

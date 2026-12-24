@@ -35,7 +35,7 @@ from typing import Any, Callable, NamedTuple, Optional
 from engine.dice_engine import fmath
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
-from ..data.days import LATER, MET, NO, ORDER, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
+from ..data.days import LATER, MET, NO, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
 from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import CHALLENGE_KIND, RUNG_KINDS, STANCE_MAX, collection_class
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
@@ -52,12 +52,12 @@ from ..queries.person_q import (
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     holders_named,                                   # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
-    WRIT_ANSWERED_KINDS,                             # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
+    COMPLIANCE_DEFERRED, WRIT_ANSWERED_KINDS,        # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
 from ..data.requires import SHORTFALL_PREDICATE                                # B48.03: the shortfall claim `occasion_of`'s `needs: shortfall` row reads
-from ..state.carriers import EFFORT, Act, Candidate, Person, Question, Scene, Sensation, View, effort_of, fade_of
+from ..state.carriers import EFFORT, PUT_OFF, Act, Candidate, Person, Question, Scene, Sensation, View, effort_of, fade_of, put_off
 from ..trace_log import TRACE
 # `project` is DEFINED in `options.py` (see this module's docstring) and imported here because
 # `make_chooser`'s score calls it; `options` never imports this module.
@@ -1368,6 +1368,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         for each such day, and what else he would do waits until it ends, and is packed last (M.D8, X4; `data/days.py::take_days`). He gives it his days and no effort beside them.
 
     A thing that would begin after the stretch's last day waits for the next stretch, where he is asked again; anything but long work that would run past the season's end is not begun.
+    An order he would obey and cannot begin in the stretch he PUTS OFF (M.D5): it stays in his hands, and its giver hears once that it waits.
     What he has done this season, or been refused with nothing new heard since, he does not pack (`Allowance.done`).
 
     ⚠ WHAT SPENDS NEITHER FIVE HAS NO PRICE BUT DAYS, AND SOMETIMES NOT THAT, so the computed chooser asks two more things of it [ASSUMPTION; Jordan to correct; revert: drop
@@ -1411,6 +1412,24 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     joins: dict = {}                     # whom he meets, or the one sitting -> the scene that has it
     packed, answered = set(), set()      # the opportunities he has taken in this stretch, one each a season (`opportunity_key`), and whom he has answered on what (`first_reply`)
     waiting: list = []                   # what waits for the end of the work that holds him: placed last, so the days he has beside it are not lost to it
+    gone = None                          # the journey he sets out on, if he does
+
+    def begun() -> bool:
+        """Has he anything to do yet? Word that an order waits is nothing done (v17 M.D5)."""
+        return any(not put_off(sc.acts[0].payload) for sc in scenes)
+
+    def wait(c: "Candidate") -> None:
+        """v17 M.D5: `c` cannot be begun in this stretch. Where it is an order he would obey, he sends word back that it waits, the first time: the same act marked `PUT_OFF`, which takes no
+        day, and which goes before he does. Of anything else nothing is said."""
+        row = VERB_TABLE.get(c.verb)
+        if (row is None or COMPLIANCE_DEFERRED not in row.emits or allow.away or (begun() and leans is not None and not leans(c))
+                or any(x.subject == c.subject and x.predicate == COMPLIANCE_DEFERRED and x.doer == p.id for x in p.ledger)):
+            return
+        later = Candidate(c.verb, c.subject, {**(c.operands or {}), PUT_OFF: True})
+        at = scenes.index(gone) if gone is not None else len(scenes)
+        scenes.insert(at, _Packed([act(later, OWN, None)], [later], 0, c, day if gone is None else gone.at, False))
+        packed.add(opportunity_key(c.verb, c.subject, _payload_of(c)))
+
     for n, c in enumerate(chain(ranked, waiting)):
         payload, seat = _payload_of(c), seat_of(p, c)
         chance = opportunity_key(c.verb, c.subject, payload)
@@ -1418,6 +1437,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             continue
         r = first_reply(allow.reach(c.verb, payload, seat), c.subject, answered)
         if away and not (r.form == SITTING and not r.days):
+            wait(c)
             continue
         if r.days and not r.beside and held >= day and n < len(ranked):
             waiting.append(c)
@@ -1448,7 +1468,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             continue
         if r.form in left and left[r.form] <= 0:
             continue
-        if r.form not in left and scenes and leans is not None and not leans(c):
+        if r.form not in left and begun() and leans is not None and not leans(c):
             continue
         if r.form == ORDER and leans is not None and (c.verb, c.subject) in ordered:
             continue
@@ -1461,15 +1481,18 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if days and r.form != WORK and not r.leaves and at + days - 1 > allow.end:
             # An act at effort that no longer fits is done without it, as one the budget could not carry was; anything else waits.
             if need == 1:
+                wait(c)
                 continue
             carried = Candidate(c.verb, c.subject, {k: v for k, v in (c.operands or {}).items() if k != EFFORT})
             a = act(carried, r.form, None)
             days = days_taken([a], [r])
             at, free, holds = take_days(day, held, days, r.form, r.beside)
             if at + days - 1 > allow.end:
+                wait(c)
                 continue
         if days and at > allow.last:
-            continue                     # his days in this stretch are gone, or his work has them: it waits
+            wait(c)                      # his days in this stretch are gone, or his work has them: it waits
+            continue
         sc = _Packed([a], [carried], days, c, at, bool(days) and held >= at)
         day, held = free, holds
         scenes.append(sc)
@@ -1482,7 +1505,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             ordered.add((c.verb, c.subject))
         if (together is not None or r.form == SMALL) and width > 1:
             joins[SMALL if r.form == SMALL else together] = sc
-        away = away or r.leaves
+        if r.leaves and not away:
+            away, gone = True, sc
     # `occasion=` IS NOT DECORATION: `choose` already holds the question, and dropping it here is what left the act with no route back to what raised it (`N3`).
     return [Scene(mint(p.id, "scene", str(n)), p.id, sc.acts, occasion=occasion, days=sc.days,
                   decided="" if decide is None else decide(sc.first),

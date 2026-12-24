@@ -146,7 +146,9 @@ def test_in09_each_row_is_typed_resolvable_classed_and_emission_only(verb):
         assert verb not in EFFECTS, f"{verb}: an effect the fold never calls (`ID-13`)"
     assert (row.referent_class, row.referent_named) == ("Record.dispensation", True)      # B25.15: the qualified class, the kind its cell asks
     # B10.24: `evade / defy` and `construe` also declare `scruple.overridden` (the refusable rows, kept only where the fold finds the act's scruple overridden)
-    emitted = tuple(k for k in row.emits if k not in ("scruple.overridden", "travel.ordered"))
+    # v17 M.D5: `comply` also declares `compliance.deferred`, word that the order waits, which is no answer
+    assert ("compliance.deferred" in row.emits) == (verb == "comply")
+    emitted = tuple(k for k in row.emits if k not in ("scruple.overridden", "travel.ordered", "compliance.deferred"))
     # B25.16: `construe` emits by band (S2B §2), so its kinds are the band union, the Success band's (`EMITS`) first
     want = (EMITS[verb],) if verb != "construe" else (EMITS[verb], "construal.credited", "terms.distorted", "construal.failed")
     assert (emitted, row.emits_on_refusal) == (want, (REFUSAL[verb],))

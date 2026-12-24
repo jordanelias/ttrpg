@@ -8440,6 +8440,7 @@
               "confer": -0.8,
               "evade / defy": 0.9,
               "deed:compliance.failed": 0.45,
+              "deed:compliance.deferred": 0.0,
               "deed:compliance.yielded": 0.0,
               "deed:citation.lapsed": 0.3,
               "establish": -0.7,
@@ -8511,6 +8512,7 @@
               "knot": -0.5,
               "evade / defy": 0.5,
               "deed:compliance.failed": 0.25,
+              "deed:compliance.deferred": 0.0,
               "deed:compliance.yielded": 0.0,
               "reconstruct": -0.4,
               "confer": -0.4,
@@ -8727,6 +8729,7 @@
               "establish": null,
               "evade / defy": null,
               "deed:compliance.failed": 0.0,
+              "deed:compliance.deferred": 0.0,
               "exchange": null,
               "forge": null,
               "lie": null,
@@ -8832,6 +8835,7 @@
               "utter": -0.7,
               "evade / defy": 0.7,
               "deed:compliance.failed": 0.35,
+              "deed:compliance.deferred": 0.0,
               "deed:compliance.yielded": 0.0,
               "construe": 0.7,
               "exchange": 0.6,
@@ -10095,8 +10099,10 @@
           ],
           "emits": [
             "compliance.given",
-            "travel.ordered"
+            "travel.ordered",
+            "compliance.deferred"
           ],
+          "emits_note": "v17 M.D5: `compliance.deferred` is earned only by an act marked `later` (`state/carriers.py::put_off`), which writes nothing and is not drawn.",
           "emits_on_refusal": {
             "write": [
               "compliance.impossible"

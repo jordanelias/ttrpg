@@ -770,6 +770,14 @@ class Scene:
 EFFORT = "effort"       # the payload key (`Candidate.operands` -> `Act.payload`) `effort_of` reads and `decision/choose.py` forms
 
 
+PUT_OFF = "later"       # v17 M.D5: the payload key of an order put off, which `put_off` reads and `decision/choose.py::pack_scenes` sets
+
+
+def put_off(payload: Any) -> bool:
+    """v17 M.D5: is this no obedience yet, but word sent back that the order waits?"""
+    return isinstance(payload, dict) and bool(payload.get(PUT_OFF))
+
+
 def effort_of(act: "Act") -> int:
     """The `effort` an act carries in its payload: a whole number of extra scene slots, `0` when it carries
     none (CP-T01-05). The one reader of the field -- `Scene.slots` counts it and `loop/resolve.py` hands it
