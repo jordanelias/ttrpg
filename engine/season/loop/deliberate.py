@@ -231,11 +231,11 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # this lap, and only while their season remainder covers the cost. The rest is not kept
         # (the next lap asks again); a scene they cannot afford is left unreleased rather than
         # trimmed, because the affordability is a fact about the season and not about the scene.
-        # ⚠ THE ONE-PASS ARM IS `season_laps = 1`, NOT `scenes_per_lap = 5`: five releases a
+        # ⚠ THE ONE-PASS ARM IS `season_laps = scene_budget = 1`, NOT `scenes_per_lap = 5`: five releases a
         # person's whole season in lap 0 only when their triage spends the whole remainder; one
         # that leaves budget UNSPENT empties its queue with remainder left and is asked again in a
         # later lap, which the one-pass loop could not do. The arm that reproduces the one-pass
-        # multisets exactly is the one-LAP arm. See `H-124`.
+        # multisets exactly is that one. See `H-124`.
         # -------------------------------------------------------------------
         produced = []
         left = b

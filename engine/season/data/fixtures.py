@@ -338,8 +338,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-10 -- *the SCENE budget as an integer of the ruled band ~5*; #353 §26.3 gives the band, Jordan's 2026-09-02 ruling the unit, and a band is not an integer]
     scene_budget=5,
     # THE NUMBER OF PASSES (laps) IN A SEASON: how many times DELIBERATE -> RESOLVE -> WITNESS run. It is the count the driver reads;
-    # `scene_budget` above is one person's allowance. The two were one key until the ninety-day season's B1 split them (2026-12-24),
-    # and both ship at 5.
+    # `scene_budget` above is one person's allowance. The two were one key until 2026-12-24, and both ship at 5.
     # [JUSTIFIED: engine/season/hole_register.yaml H-124 -- `Fixtures season_laps`, graded `assumption`; the value is the one the season already ran]
     season_laps=5,                     # `H-124`; the control is 1 (one lap)
     # S20: the ledger cap L. Params-owned; no in-chain value.
@@ -672,9 +671,9 @@ DEFAULT_FIXTURES = Fixtures(
     #
     # ⚠ `5` IS A REAL ARM AND NOT A CONTROL. A person whose triage leaves budget UNSPENT empties
     # their queue with remainder left, so a later lap asks them again and they spend it — where
-    # the one-pass loop simply lost it. THE CONTROL IS THE `season_laps = 1` ARM (one lap).
+    # the one-pass loop simply lost it. THE CONTROL IS THE `season_laps = 1`, `scene_budget = 1` ARM.
     # [JUSTIFIED: engine/season/hole_register.yaml H-124 -- `site: Fixtures scenes_per_lap`, graded `assumption`; Jordan ruled the unit, the per-season count and that the tick is scene-granular, and supplied no number for the lap, so this is injected, declared and swept 1 / 2 / 5]
-    scenes_per_lap=1,                # `H-124`, swept 1 / 2 / 5; the control is `season_laps = 1`
+    scenes_per_lap=1,                # `H-124`, swept 1 / 2 / 5; the control is `season_laps = scene_budget = 1`
     claim_subject_rule="both",         # `H-79`, swept actor / per_change / both
     # `W-B` / `H-122`. WHO RECEIVES A CLAIM MINTED FROM WHAT THE FOLD READ. #353 §28 says WITNESS
     # deposits and never says whether the deposit may carry the reads, or to whom; the arms are

@@ -3776,7 +3776,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-124`, swept 1 / 2 / 5; the control is `season_laps = 1`",
+      "note": "`H-124`, swept 1 / 2 / 5; the control is `season_laps = scene_budget = 1`",
       "citation": null,
       "citation_grade": null
     },

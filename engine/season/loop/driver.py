@@ -312,7 +312,7 @@ class SeasonDriver:
         whole channel R-03 asks for. MATTER's and CALENDAR's events are seasonal, so they join lap
         0's fan-out and no other — carrying them into every lap would deposit one wear five times.
 
-        ⚠ **THE CONTROL IS THE `season_laps = 1` ARM**: one lap, which is the one-pass loop
+        ⚠ **THE CONTROL IS THE `season_laps = 1`, `scene_budget = 1` ARM**: one lap and one scene, which is the one-pass loop
         reproduced THROUGH this code path rather than around it. (`H-124`'s `scenes_per_lap = 5`
         is not that arm: a person whose triage leaves budget UNSPENT empties their queue with
         remainder left, so a later lap asks them again.)
