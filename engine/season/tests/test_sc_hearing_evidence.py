@@ -397,8 +397,8 @@ def test_a_same_side_contradicting_cite_is_refused_at_filing():
 # ---- B24.27: the chooser forms a `speak` that cites (EVID_B edit 6) -----------------------------------------------------------------------------------------
 
 def test_the_chooser_forms_a_citing_variant_only_on_claims_proof_kind_admits():
-    """On `build_hearing`, the accuser holds deed claims about the accused, a cell that is no proof and a deed about himself. His `speak` on the accused's matter is formed TWICE: the one that cites
-    nothing (as before) and the one that cites exactly the held claims about the accused that `proof_kind` has a kind for, each with the `Said` copied from his own ledger. The variant folds as a real
+    """On `build_hearing`, the accuser holds deed claims about the accused, a cell that is no proof and a deed about himself. His `speak` on the accused's matter is formed ONCE (v17 OFFER/5: a speech that cites
+    nothing is no longer offered): the one that cites exactly the held claims about the accused that `proof_kind` has a kind for, each with the `Said` copied from his own ledger. The variant folds as a real
     citing speech (a band, never the refusal). FALSIFIER: a variant citing a claim `proof_kind` has no kind for, one about another subject or an id he does not hold; no variant where he holds a proof;
     or a `cited` that is not the ledger's own claim."""
     from ..decision import assemble
@@ -417,7 +417,7 @@ def test_the_chooser_forms_a_citing_variant_only_on_claims_proof_kind_admits():
         plain = [c for c in speaks if CITES_KEY not in c.operands]
         citing = [c for c in speaks if CITES_KEY in c.operands]
         proofs = tuple(c.id for c in acc.ledger if c.subject == G.ACCUSED and person_q.proof_kind(c) is not None)
-        assert len(plain) == 1 and len(citing) == 1 and len(proofs) >= 2, (seed, [c.operands for c in speaks], proofs)
+        assert plain == [] and len(citing) == 1 and len(proofs) >= 2, (seed, [c.operands for c in speaks], proofs)
         ops = citing[0].operands
         assert ops[CITES_KEY] == proofs and "c_cell" not in proofs and "c_else" not in proofs, (seed, ops[CITES_KEY], proofs)
         held = {c.id: c for c in acc.ledger}
@@ -425,13 +425,26 @@ def test_the_chooser_forms_a_citing_variant_only_on_claims_proof_kind_admits():
         payload = {"subject": G.ACCUSED, CITES_KEY: ops[CITES_KEY], CITED_KEY: ops[CITED_KEY]}
         out = fold_and_witness(w, d, Act(id="sp27", actor=G.ACCUSER, verb="speak", payload=payload))
         assert out and out[0].kind not in refusal and out[0].degree is not None, (seed, [(e.kind, e.degree) for e in out])
-        # A SELF-PLEA forms no citing variant: the ledger arm weighs the opponent's deeds and reads 0.0 where the opponent is the actor (`world_q.proofs`), so a variant citing his own
-        # claims is a speech no proof backs. The plain speech on himself is still formed (the control: the subject is reachable, and `held` below is not empty).
+        # A SELF-PLEA forms no citing variant (the ledger arm weighs the opponent's deeds and reads 0.0 where the opponent is the actor, `world_q.proofs`), and since v17 OFFER/5 no speech at all: it would
+        # cite nothing. The control is `held` below (the subject is reachable and he holds a proof about himself).
         selfq = replace(q, classes=(*q.classes, (G.ACCUSER, "Matter")))              # `c_else` is a proof about himself: held, and never cited on his own plea
         selfspeaks = [c for c in OP.opening_set(acc, assemble(acc, selfq, 12), selfq, w.fixtures) if c.verb == "speak" and c.subject == G.ACCUSER]
-        assert person_q.held_cites(acc.ledger, G.ACCUSER) and selfspeaks and all(CITES_KEY not in c.operands for c in selfspeaks), (seed, [c.operands for c in selfspeaks])
+        assert person_q.held_cites(acc.ledger, G.ACCUSER) and selfspeaks == [], (seed, [c.operands for c in selfspeaks])
         checked += 1
     assert checked == 8
+
+
+def test_offer5_no_speech_with_nothing_to_cite():
+    """v17 OFFER/5 (W5): a speaker with a docketed matter and nothing admissible to cite is offered no `speak`; CONTROL, the same speaker holding a deed claim about the accused is."""
+    from ..decision import assemble
+    from .test_sc_hearing_admission import DEED, G, fold_and_witness
+    w, d, case = _filing_world(0)
+    acc = w.persons[G.ACCUSER]
+    acc.ledger[:] = [c for c in acc.ledger if not (c.subject == G.ACCUSED and person_q.proof_kind(c) is not None)]
+    speaks = lambda: [c for c in OP.opening_set(acc, assemble(acc, world_q.docket_question(w, acc), 12), world_q.docket_question(w, acc), w.fixtures) if c.verb == "speak" and c.subject == G.ACCUSED]
+    assert speaks() == [], "nothing to file, and a speech was offered"
+    acc.ledger.append(Claim("c_proof", G.ACCUSER, G.ACCUSED, DEED, True, 0, "firsthand", 100, "own"))
+    assert speaks()
 
 
 # ---- B24.43: the hearing is priced one way on every path (EVID_B edits 4 to 6, ADM edit 4) -----------------------------------------------------------------------
@@ -589,3 +602,26 @@ def test_a_sittings_held_items_carry_their_relation_and_origin():
     w.persons[G.ACCUSED].ledger.append(Claim("c_self", G.ACCUSED, G.ACCUSED, DEED, True, 0, "firsthand", 100, "own"))      # Phase 3: a person presents nothing about himself (his own deed would count for his side)
     inp, _card = sigma.proceeding_input(w, [G.ACCUSER, G.ACCUSED], verb="determine", subject=G.ACCUSED, topic=G.ACCUSED, effort=0, row=row, form=form)
     assert "c_self" not in {it.id for p in inp.room for it in p.items} and "c_deed" in {it.id for it in next(p for p in inp.room if p.id == G.ACCUSER).items}
+
+
+# --- v17 OFFER/2: A CHARGE IS A WRONG ------------------------------------------------------------
+
+def test_offer2_the_case_charges_the_deed_behind_the_judges_dispute(monkeypatch):
+    """W5 / VD 05 `open_case`: a judge who witnessed the clerk's forgery charges the forgery, not the older news that the clerk exists. CONTROL, the honest-record world: no wrong held, no case offered on him."""
+    from ..data.fixtures import DEFAULT_FIXTURES
+    from ..decision.options import opening_set
+    from . import test_proceedings_residue as residue
+    monkeypatch.setitem(DEFAULT_FIXTURES._v, "notice_arm", "off")          # the witness deposit the dispute is made of (`test_proceedings_residue`'s marks)
+    w = residue._justice_world(True)
+    p = w.persons[residue._CJ_DUKE]
+    said = [c.operands["said"] for q in world_q.questions_for(w, p)
+            for c in opening_set(p, residue.assemble(p, q, w.fixtures.get("view_k")), q, w.fixtures)
+            if c.verb == "open_case" and c.subject == residue._CJ_CLERK]
+    assert said and {s.predicate for s in said} == {"record.forged"}, [s.predicate for s in said]
+    honest = residue._justice_world(False)
+    assert residue._case_offers(honest, residue._CJ_DUKE) == []
+    # STAMPED ACCUSABLE, HOLDING NO WRONG: the branch's own decline, not the class's (the Duke still holds that the clerk exists).
+    from ..state.carriers import Question
+    hp = honest.persons[residue._CJ_DUKE]
+    stamped = Question("q:stamped", "claim_landed", (), None, classes=((residue._CJ_CLERK, "Accusable"),))
+    assert [c for c in opening_set(hp, residue.assemble(hp, stamped, honest.fixtures.get("view_k")), stamped, honest.fixtures) if c.verb == "open_case"] == []
