@@ -31,6 +31,7 @@ from __future__ import annotations
 
 from .. import decision
 from ..queries import world_q
+from ..data import tensions
 from ..data.fixtures import DEFAULT_FIXTURES, Fixtures
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import RUNG_KINDS, STRATA, WITNESS_CHANNELS, roster, table
@@ -2461,43 +2462,44 @@ def a31():
 @probe("A31b", "the world verdict is stable across the wear sweep", "S42.2.1", by="construction",
        tests="a conclusion about how fast the world decays must not depend on a number nobody decided")
 def a31b():
-    out = []
-    for rate in (5, 10, 25):
-        # ⚠ THE KINDS COME FROM THE ROSTER, NOT FROM THREE LITERALS. `W8` moved `wear_per_season`
-        # into `rosters.yaml`, which made `site_kinds` a definition — and the definition guard
-        # immediately caught this line and the `band_floors` sweep below hardcoding it. A sweep
-        # that names its own kinds silently stops sweeping the kind somebody adds tomorrow.
-        f = DEFAULT_FIXTURES.sweep("wear_per_season",
-                                   {k: rate for k in roster("site_kinds")})
-        # ⚠ NOT `_seed_near_floor` HERE, AND THE DIFFERENCE MATTERS. `P18` and `W1` prove a
-        # STRUCTURAL claim and their season count is incidental, so seeding is free. THIS PROBE'S
-        # MEASUREMENT IS THE COUNT — it sweeps the wear rate and reports how many seasons each
-        # takes — so seeding would destroy the thing being measured.
-        # What is safe is narrowing the WITNESS fan-out -- ⚠ BECAUSE THIS PROBE USES `NOCHOOSE`,
-        # not because crossings are generally independent of witnessing. With no chooser no act
-        # reaches RESOLVE, so only MATTER wear moves `Site.condition` and the arm cannot reach any
-        # number in `out`. Under a live chooser it could: deposits -> claims -> §F1 questions ->
-        # acts -> `work`/`restore` -> condition -> crossings. Stated precisely because the loose
-        # version of this sentence, copied into a chooser-driven test, produces a confounded arm.
-        f = f.sweep("fan_out_mode", "presence_only")
-        w = tiny_world(f)
-        site = w.sites["site_harbour"]
-        floors = w.fixtures.get("band_floors")[site.kind]
-        n = 0
-        # A wear rate that never withdraws the verb stops at 500 and is RECORDED as 500 in
-        # `out`, rather than hanging the sweep. Pre-existing; surfaced by step 7's rename.
-        # [JUSTIFIED: loop termination cap for the wear-rate sweep -- not a mechanical value]
-        while "bulk_shipping" in world_q.verbs(w, site, floors) and n < 500:
-            _run(w); n += 1
-        out.append((rate, n))
-    seasons = [n for _, n in out]
-    assert len(set(seasons)) > 1
-    return (f"PASS WITH A FINDING: {out}. 'A harbour silts past the shipping floor in N seasons' "
-            f"ranges {min(seasons)}-{max(seasons)} across a 3-point sweep of a wear rate NO "
-            "IN-CHAIN DOCUMENT SUPPLIES. S22 assigns `wear per site kind` to params; the params "
-            "document proposes NO VALUES. EVERY PACING CLAIM THIS TEST COULD MAKE IS A FUNCTION "
-            "OF AN UNGRADED NUMBER, and S42.2.1 names a wear table with a silent default as the "
-            "exact prior sin -- so an unregistered kind raises here rather than answering 20")
+    with tensions.deck_replaced(()):      # wear alone: a drawn storm lowers the tiny world's harbour and hides the sweep (v17 DEC-2)
+        out = []
+        for rate in (5, 10, 25):
+            # ⚠ THE KINDS COME FROM THE ROSTER, NOT FROM THREE LITERALS. `W8` moved `wear_per_season`
+            # into `rosters.yaml`, which made `site_kinds` a definition — and the definition guard
+            # immediately caught this line and the `band_floors` sweep below hardcoding it. A sweep
+            # that names its own kinds silently stops sweeping the kind somebody adds tomorrow.
+            f = DEFAULT_FIXTURES.sweep("wear_per_season",
+                                       {k: rate for k in roster("site_kinds")})
+            # ⚠ NOT `_seed_near_floor` HERE, AND THE DIFFERENCE MATTERS. `P18` and `W1` prove a
+            # STRUCTURAL claim and their season count is incidental, so seeding is free. THIS PROBE'S
+            # MEASUREMENT IS THE COUNT — it sweeps the wear rate and reports how many seasons each
+            # takes — so seeding would destroy the thing being measured.
+            # What is safe is narrowing the WITNESS fan-out -- ⚠ BECAUSE THIS PROBE USES `NOCHOOSE`,
+            # not because crossings are generally independent of witnessing. With no chooser no act
+            # reaches RESOLVE, so only MATTER wear moves `Site.condition` and the arm cannot reach any
+            # number in `out`. Under a live chooser it could: deposits -> claims -> §F1 questions ->
+            # acts -> `work`/`restore` -> condition -> crossings. Stated precisely because the loose
+            # version of this sentence, copied into a chooser-driven test, produces a confounded arm.
+            f = f.sweep("fan_out_mode", "presence_only")
+            w = tiny_world(f)
+            site = w.sites["site_harbour"]
+            floors = w.fixtures.get("band_floors")[site.kind]
+            n = 0
+            # A wear rate that never withdraws the verb stops at 500 and is RECORDED as 500 in
+            # `out`, rather than hanging the sweep. Pre-existing; surfaced by step 7's rename.
+            # [JUSTIFIED: loop termination cap for the wear-rate sweep -- not a mechanical value]
+            while "bulk_shipping" in world_q.verbs(w, site, floors) and n < 500:
+                _run(w); n += 1
+            out.append((rate, n))
+        seasons = [n for _, n in out]
+        assert len(set(seasons)) > 1
+        return (f"PASS WITH A FINDING: {out}. 'A harbour silts past the shipping floor in N seasons' "
+                f"ranges {min(seasons)}-{max(seasons)} across a 3-point sweep of a wear rate NO "
+                "IN-CHAIN DOCUMENT SUPPLIES. S22 assigns `wear per site kind` to params; the params "
+                "document proposes NO VALUES. EVERY PACING CLAIM THIS TEST COULD MAKE IS A FUNCTION "
+                "OF AN UNGRADED NUMBER, and S42.2.1 names a wear table with a silent default as the "
+                "exact prior sin -- so an unregistered kind raises here rather than answering 20")
 
 
 @probe("A32", "the scene/act identity is settled", "S62", by="construction",
@@ -2763,51 +2765,52 @@ def a37():
        by="construction",
        tests="a conclusion about which actions a place supports must not depend on a number nobody decided")
 def a31c():
-    out = []
-    for floor in (400, 600, 800):
-        # As above: the arm varies ONE cell and inherits the rest of the declared table, so a
-        # new site kind or a re-declared floor reaches this sweep without an edit here.
-        _floors = {k: dict(v) for k, v in table("band_floors").items()}
-        _floors["harbour"]["bulk_shipping"] = floor
-        f = DEFAULT_FIXTURES.sweep("band_floors", _floors)
-        # As `A31b`: the season COUNT is this probe's measurement, so it may not be seeded.
-        # ⚠ THE INVARIANCE IS A PROPERTY OF `NOCHOOSE`, NOT OF BAND CROSSINGS, and the difference
-        # is what a later reader would get wrong. This probe drives the world with no chooser, so
-        # NO ACT REACHES RESOLVE and only MATTER wear moves `Site.condition` -- under that, the
-        # fan-out arm cannot touch a single number here. With a LIVE chooser it could:
-        # deposits -> claims -> §F1 questions -> acts -> `work`/`restore` on the site -> condition
-        # -> crossings. Copying this line into a chooser-driven test would give a confounded arm.
-        f = f.sweep("fan_out_mode", "presence_only")
-        w = tiny_world(f)
-        site = w.sites["site_harbour"]
-        n = 0
-        # ⚠ REV 4: filter on the SWEPT VERB. Rev 3 filtered on the site, so at floor 950 --
-        # above the site's own starting condition, where `bulk_shipping` can never be crossed
-        # -- the loop ran on until the UNRELATED `fishing` floor was crossed at season 81, and
-        # the probe reported "11-81 seasons past the SHIPPING floor". Two different crossings
-        # reported as one range.
-        # ⚠ NO `w.crossings` SINCE POSITION `11a` (deleted; `AX-4`, one owner). Under `NOCHOOSE`
-        # (this probe's own note above) `Site.condition` only ever falls, so "`bulk_shipping` has
-        # left the site's verb set" and "a `bulk_shipping` crossing fired" are the same fact --
-        # `world_q.verbs` is the query that already reads it, one screen above in `A31b`.
-        harbour_floors = w.fixtures.get("band_floors")[site.kind]
-        mine = lambda: "bulk_shipping" not in world_q.verbs(w, site, harbour_floors)
-        assert floor <= site.condition, (
-            f"a floor of {floor} is above the site's starting condition {site.condition}, so "
-            "the crossing under test can never occur and the sweep point is meaningless")
-        while not mine() and n < 400:
-            _run(w); n += 1
-        out.append((floor, n))
-    seasons = [n for _, n in out]
-    assert len(set(seasons)) > 1
-    return (f"PASS WITH A FINDING: {out}. 'A harbour silts past the shipping floor in N seasons' "
-            f"ranges {min(seasons)}-{max(seasons)} across a 3-point sweep of THE SHIPPING BAND "
-            "FLOOR -- A NUMBER NO "
-            "IN-CHAIN DOCUMENT SUPPLIES. S42.2.1 names 'three band edges' as one of the four "
-            "constants a prior instrument in the chain invented; rev 2 fixed the other three and "
-            "LEFT THE BAND EDGES HARDCODED IN PROBE BODIES AND UNSWEPT, so W1's and P18's pacing "
-            "claims were one-dimensional sweeps of a two-parameter model. S22 assigns 'band "
-            "coefficients' to params and the params document proposes NO VALUES")
+    with tensions.deck_replaced(()):      # wear alone: a drawn storm lowers the tiny world's harbour and hides the sweep (v17 DEC-2)
+        out = []
+        for floor in (400, 600, 800):
+            # As above: the arm varies ONE cell and inherits the rest of the declared table, so a
+            # new site kind or a re-declared floor reaches this sweep without an edit here.
+            _floors = {k: dict(v) for k, v in table("band_floors").items()}
+            _floors["harbour"]["bulk_shipping"] = floor
+            f = DEFAULT_FIXTURES.sweep("band_floors", _floors)
+            # As `A31b`: the season COUNT is this probe's measurement, so it may not be seeded.
+            # ⚠ THE INVARIANCE IS A PROPERTY OF `NOCHOOSE`, NOT OF BAND CROSSINGS, and the difference
+            # is what a later reader would get wrong. This probe drives the world with no chooser, so
+            # NO ACT REACHES RESOLVE and only MATTER wear moves `Site.condition` -- under that, the
+            # fan-out arm cannot touch a single number here. With a LIVE chooser it could:
+            # deposits -> claims -> §F1 questions -> acts -> `work`/`restore` on the site -> condition
+            # -> crossings. Copying this line into a chooser-driven test would give a confounded arm.
+            f = f.sweep("fan_out_mode", "presence_only")
+            w = tiny_world(f)
+            site = w.sites["site_harbour"]
+            n = 0
+            # ⚠ REV 4: filter on the SWEPT VERB. Rev 3 filtered on the site, so at floor 950 --
+            # above the site's own starting condition, where `bulk_shipping` can never be crossed
+            # -- the loop ran on until the UNRELATED `fishing` floor was crossed at season 81, and
+            # the probe reported "11-81 seasons past the SHIPPING floor". Two different crossings
+            # reported as one range.
+            # ⚠ NO `w.crossings` SINCE POSITION `11a` (deleted; `AX-4`, one owner). Under `NOCHOOSE`
+            # (this probe's own note above) `Site.condition` only ever falls, so "`bulk_shipping` has
+            # left the site's verb set" and "a `bulk_shipping` crossing fired" are the same fact --
+            # `world_q.verbs` is the query that already reads it, one screen above in `A31b`.
+            harbour_floors = w.fixtures.get("band_floors")[site.kind]
+            mine = lambda: "bulk_shipping" not in world_q.verbs(w, site, harbour_floors)
+            assert floor <= site.condition, (
+                f"a floor of {floor} is above the site's starting condition {site.condition}, so "
+                "the crossing under test can never occur and the sweep point is meaningless")
+            while not mine() and n < 400:
+                _run(w); n += 1
+            out.append((floor, n))
+        seasons = [n for _, n in out]
+        assert len(set(seasons)) > 1
+        return (f"PASS WITH A FINDING: {out}. 'A harbour silts past the shipping floor in N seasons' "
+                f"ranges {min(seasons)}-{max(seasons)} across a 3-point sweep of THE SHIPPING BAND "
+                "FLOOR -- A NUMBER NO "
+                "IN-CHAIN DOCUMENT SUPPLIES. S42.2.1 names 'three band edges' as one of the four "
+                "constants a prior instrument in the chain invented; rev 2 fixed the other three and "
+                "LEFT THE BAND EDGES HARDCODED IN PROBE BODIES AND UNSWEPT, so W1's and P18's pacing "
+                "claims were one-dimensional sweeps of a two-parameter model. S22 assigns 'band "
+                "coefficients' to params and the params document proposes NO VALUES")
 
 
 # Probe A38 ("an attempt at Ob > 2 x Pool is refused and the season is spent", S27.4) was deleted at B03.55 with
