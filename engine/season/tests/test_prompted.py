@@ -92,6 +92,19 @@ def test_a_thing_with_no_opening_event_prompts_nothing():
     assert all(e.causes == [a.id] for e in out), [e.causes for e in out]
 
 
+def test_a_class_the_act_does_not_form_on_prompts_nothing():
+    """One man carried as `Disputant` and `Wounded`: a `challenge` answers his quarrel, not his wound."""
+    w0 = P.tiny_world()
+    wound = _opening(w0, "ev_wound", "body.changed", "p_mid")
+    origin, dep = _unrelated(w0)
+    q = Question("q", "claim_landed", (), "claim_other", classes=(("p_mid", "Disputant"), ("p_mid", "Wounded")))
+    w, d = _world(w0, q, origin, dep, wound)
+    a = Act(id="a_call", actor=ACTOR, verb="challenge", payload={"subject": "p_mid"}, scene=SCENE)
+    out = _fold_one(w, d, a)
+    assert out and prompt_of(w, a) is None, (prompt_of(w, a), [e.causes for e in out])
+    assert all(wound.id not in e.causes for e in out), [e.causes for e in out]
+
+
 def test_a_standing_want_prompts_nothing_and_an_unfolded_act_has_none():
     q = Question("q", "need", (), "amb")
     w, d = _world(P.tiny_world(), q)

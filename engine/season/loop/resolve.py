@@ -407,12 +407,18 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
 
 
 def _opening_of(w: "World", a: Act, occ, thing: str) -> list:
-    """THE EVENT THAT OPENED THE STANDING OCCASION ON `thing` -- at most one id, so `causes[]` does not fan (B09.12). Every class the
-    question carries `thing` as is asked in its order, and the first kind `rosters.yaml: standing_occasion_opened_by` lists that was
-    written about it answers; `[]` where the log holds none, or `standing_occasion_cause` is off."""
+    """THE EVENT THAT OPENED THE STANDING OCCASION ON `thing` -- at most one id, so `causes[]` does not fan (B09.12). Two classes are
+    asked: the first the question carries `thing` as, then the class the act's verb forms on (`referent_class`) where the question
+    carries `thing` as that too (a `Record.<kind>` row, a second stamp). One man may be carried as several things, and a class the
+    act does not answer is never asked. The first kind `rosters.yaml: standing_occasion_opened_by` lists that was written about
+    `thing` answers; `[]` where the log holds none, or `standing_occasion_cause` is off.
+    THE LIMIT: the lookup is by class, not by the occasion's name, so an `arrest` on a `warrant` or a `dispatch` on an `errand` names
+    that man's last `body.changed` or nothing, not the warrant or the need."""
     if not w.fixtures.get("standing_occasion_cause"):
         return []
-    for cls in (c for r, c in occ.classes if r == thing):
+    carried = [c for r, c in occ.classes if r == thing]
+    row = VERB_TABLE.get(a.verb)
+    for cls in dict.fromkeys(carried[:1] + [c for c in carried if row is not None and c == row.referent_class]):
         for kind in STANDING_OCCASION_OPENED_BY.get(cls, ()):
             eid = w.last_emission_of(kind, thing, written=True)
             if eid is not None and eid != a.id:
