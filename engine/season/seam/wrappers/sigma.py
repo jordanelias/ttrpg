@@ -825,6 +825,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     opposition = None
     if "opposes" in roles and subject != claimants[0] and skill is None:
         opposition = _opposing(w, opposite, verb)
+    if verb == "confer" and seat is not None and _world_q.hold_force(w, seat) is None:
+        opposition = 0.0       # ORDERS/2: AN EMPTY SEAT DOES NOT RESIST. Nobody is unseated, so the roll is against the task alone (not the stand-in `None` brings)
     pool = faculty(w, actor, verb, skill=skill) if "dice" in roles else 0
     # THE `capability` SOURCE'S ROWS (B05.10): each `edge` row of the site whose `when` holds, with the value its side holds. A subject
     # who is the actor, or is no person, is read for nothing (nobody opposes himself).

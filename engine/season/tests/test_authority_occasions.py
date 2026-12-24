@@ -12,6 +12,7 @@ from ..decision.choose import occasion_of
 from ..data.rosters import faction_prop_id
 from ..harness import scarce as S
 from ..queries import world_q
+from ..state.carriers import Tenure
 from .test_larder_reach import _reeve_world, _tell
 
 
@@ -83,3 +84,15 @@ def test_a_population_is_not_offered_a_seat():
     assert "p_mid" in named and "p_low" not in named, named
     tos = {c.operands.get("to") for q in qs for c in _options.opening_set(p, _assemble(p, q, 12), q, w.fixtures) if c.verb == "confer"}
     assert "p_mid" in tos and "p_low" not in tos, tos
+
+
+def test_an_empty_seat_does_not_resist_a_conferral():
+    """ORDERS/2(b). `confer` on a seat nobody holds meets no opposition. FALSIFIER: the stand-in opposing it (`opposition` None). CONTROL: the same
+    seat held is opposed."""
+    from ..seam.wrappers import sigma
+    from .test_g3_not_yours import _gov_world
+    w, _ = _gov_world()
+    read = lambda: sigma.contest_input(w, ["p_king"], verb="confer", seat="off_reeve", via="off_crown")
+    assert read().opposition == 0.0
+    w.add_tenure(Tenure("t_reeve", "p_mid", "off_reeve", "hold", since=0))
+    assert read().opposition != 0.0

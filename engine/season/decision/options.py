@@ -2141,6 +2141,11 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     # lord who assumes a vacant seat. Appended after the known, so their bags keep their order.
     if row.counterparty_may_be_self and p.id not in people:
         people = tuple(people) + (p.id,)
+    # ORDERS/2: A ROW THAT ANSWERS A VACANCY FANS ONLY OVER THE PERSONS THE VACANCY NAMES (`world_q.questions_for`'s stamp: those who may sit, `gate.may_sit`), so no seat is offered on a population.
+    sitting = "vacancy" in (OCCASION_NARROWS.get(row.verb) or ())
+    if sitting:
+        sitters = {i for i, name in q.occasions if name == "vacancy"}
+        people = tuple(x for x in people if x in sitters)
     out = []
     for who in people:
         ops = _operands(p, row, q, subject, fx, {n: who for n in fan}, seat)
@@ -2157,7 +2162,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
             continue
         given = {n: _content_answer(c, n) for n in fan}
         key = tuple(given.values())
-        if None in key or key in formed or ((row.counterparty_class or answering) and not set(key) <= allowed):
+        if None in key or key in formed or ((row.counterparty_class or answering or sitting) and not set(key) <= allowed):
             continue
         ops = _operands(p, row, q, subject, fx, given, seat, held=c)
         if ops is not None:
