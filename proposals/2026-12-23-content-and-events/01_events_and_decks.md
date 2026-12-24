@@ -124,6 +124,10 @@ the Church's officers gain the occasion to seize; nothing seizes for them. The r
 recovered from the commit before `245bd401d`, with their tests, and each ships switched on with the act it
 makes possible. Which events feed which count, and where the bands fall, are not ruled.
 
+Weather does not move turmoil by itself; what people do about it does. Changes in peninsular society come
+from characters' choices (§1), and the world's own step "may not sour a town's mood"
+(`architecture/holonic_ARCHITECTURE.md` §25).
+
 ## 7. One deck
 
 Widen the tensions file and its loader (`engine/season/data/tensions.py`) into the one deck. A second file
@@ -139,6 +143,6 @@ its old wrongs; strife start cards are the small first form of it. The v16 plan 
 ## 8. What must change elsewhere
 
 - `architecture/meta/01_AXIOMS.md` AX-5 lists three ways the world moves by itself. It needs a fourth:
-  events drawn from a deck, acting on anything but peninsular society.
+  events drawn from a deck, resting on ED-IN-0517. Drawn events never act on peninsular society.
 - The write table needs the season step's new changes and a kind of event for each.
 - The deck loader needs two new effects: seed a fact; set a year's spell.

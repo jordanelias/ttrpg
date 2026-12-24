@@ -12,7 +12,7 @@ the built realm at seeds 0 to 2 over one to four seasons; they show what did not
 | missing | owner | scale | who acts | step |
 |---|---|---|---|---|
 | **A reason to hold a sitting.** A case waits without a date. Given only a general reason to convene, sittings happened at the wrong bench and no case was heard. The reason must go to the case's own judge, or to a seat above where that judge cannot convene | `rosters.yaml: occasion_answers` | S to R | the judge (`convene`) | 2 |
-| **A bench that hears its sitting.** When the date comes, most benches do not learn of it (PR #770, finding 3), and a sitting cannot be called and held in one season (PR #769, part 4) | the news and time rules; the verb and time work | all | the judge | before 2 |
+| **A bench that hears its sitting.** When the date comes, most benches do not learn of it (PR #770, finding 3). Calling and holding a sitting in one season would also make cases faster; without it, complaint to verdict takes about three seasons (PR #772, `03`, `convene`) | the news and time rules; the verb and time work | all | the judge | before 2 |
 | **Notice and evidence.** The accused is not told and no witness is summoned | `loop/effects_information.py` | all | accused, witnesses (`speak`, `tell`) | 2 |
 | **The court for a case.** A case opened in play names none, so the written hearings are never used. An unbuilt design chooses it by the authority of the judge's seat | `proposals/2026-12-07-strife-triggers-and-context-inputs/02_computed_case.md`; `rosters.yaml` | S to R | the loop | 2 |
 | **Sentences carried out.** A case opened in play can end only in an oath of service. Surety, adjournment, precedent, loss of office or standing and acquittal are promised and not performed. Two sources give the sentence for a degree of success and disagree at Partial (`arrangements.yaml: disposal`; `data/arrangements.py::kind_at`) | `loop/effects_information.py::_eff_determine` | all | the loop | 2 |
@@ -29,7 +29,7 @@ Already written to draw on: the excommunication tribunal and heresy investigatio
 
 | missing | owner | scale | who acts | step |
 |---|---|---|---|---|
-| **An errand separate from a warrant.** Any order naming a person licenses that person's arrest | `rosters.yaml: record_kinds` | all | the sender, the officer | 0 |
+| **An errand separate from a warrant.** Any order naming a person licenses that person's arrest | `rosters.yaml: warrant_sourced`, as designed in PR #772 (`03`, `arrest`) | all | the sender, the officer | 0 |
 | **One-off tasks an order can require.** Over half of orders carry a standing form with duties; complying performs nothing | a new list `rosters.yaml: order_kinds`, kept apart from the player's order menu (`management_orders`, an open question of the plan) | H to R | `comply`, `evade / defy`, by characters and groups | 3 |
 | **Dues, their remission in a bad year, unpaid wages** | the same list, and a due on the place | S, T | holder, payers, soldiers | 3 |
 | **Local officials.** No mayor, magistrate or head of household for any of 38 settlements; no office on any community or household | `offices.yaml` | H, C, S | the holder | 7 |

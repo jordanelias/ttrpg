@@ -68,9 +68,9 @@ carries whatever event raised the question, so a citation can arise by accident.
 
 | step | builds | needs | done when |
 |---|---|---|---|
-| 0. **Two repairs** | `restore` and `revoke` are chosen again (both work when chosen and are always outscored, `verb_premise_check_part11.md`, PR #770; the fix belongs with that verb work); sending a person on an errand no longer creates a warrant for that person | the verb work, for the first | a worn building is restored by its holder; an errand yields no warrant |
+| 0. **Two repairs** | `restore` and `revoke` are chosen again (both work when chosen and are always outscored, `verb_premise_check_part11.md`, PR #770; the fix belongs with that verb work); sending a person on an errand no longer creates a warrant for that person (designed in PR #772, `03_court_custody_seats.md`, under `arrest`) | the verb work | a worn building is restored by its holder; an errand yields no warrant |
 | 1. **A bad year is foreseen and answered** | the `dearth` occasion: a harvest failed and the stores will not last | nothing | the holder moves or buys grain, or the residents petition, before the stores run out |
-| 2. **A case is heard** | the case's own judge has a reason to call a sitting; the accused and witnesses learn the date; the court is chosen by the judge's seat; one source for the sentence; then the offence list | a bench that hears its sitting has met (PR #770, finding 3); a sitting that can be called and held in one season (PR #769, part 4 item 6) | a case opened in play is decided at a dated sitting and the sentence limits what the convicted can do next season |
+| 2. **A case is heard** | the case's own judge has a reason to call a sitting; the accused and witnesses learn the date; the court is chosen by the judge's seat; one source for the sentence; then the offence list | a bench that hears its sitting has met (PR #770, finding 3) | a case opened in play is decided at a dated sitting and the sentence limits what the convicted can do next season |
 | 3. **Orders name deeds** | order kinds; remission of dues | 0 | an order is obeyed as the deed it names, and a refusal is recorded as a refusal of that deed |
 | 4. **Aims, old wrongs and starting strife** | one home for aims; a card effect that puts a fact in someone's head | nothing | a character acts on a wrong seeded at the start, and does not in the control |
 | 5. **Season cards** | weather, then disease, then foreign instructions, then the Southernmost's places and the tear | 1; 0 for the tear | each drawn card is followed by an answering act |
@@ -91,7 +91,6 @@ Settled: each world starts with an old grievance, seeded at the start only (ED-W
 
 | question | what differs in play | recommendation |
 |---|---|---|
-| Does weather by itself unsettle the realm? | If yes, a famine raises turmoil even where nobody acts, and counts twice where people riot. If no, only what people do about it counts | no |
 | How does a settlement group answer a charge? | The groups are more than half of all actors and cannot be tried | they are not tried; once local offices exist, the place's leader answers for them |
 | Do foreign powers act through envoys and trade, or also with armies? | Armies need a commander, a place to stand and a way to raise them, none of which exist for them | envoys and trade for now |
 
