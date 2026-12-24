@@ -19,3 +19,5 @@ def test_the_sworn_and_those_below_are_under_the_giver_and_a_peer_is_not():
     assert not world_q.under(w, peer, seat, "p_npc_008")
     army = "army_fac_valorsmark_0"
     assert world_q.under(w, duke, seat, army) and not world_q.under(w, peer, "off_duke_varfell", army)
+    assert world_q.under(w, duke, "off_king", peer)                  # sworn to the seat the giver sits in
+    assert not world_q.under(w, peer, "off_king", "p_npc_050")       # sworn to that seat too, but the giver does not sit in it
