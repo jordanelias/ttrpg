@@ -4764,9 +4764,12 @@ def other_party(w: World, verb: str, payload: Any) -> Optional[str]:
 
 def at_work(w: World, p: Person) -> Optional[Underway]:
     """v17 M.D8: the long work or the watch `p` is in the middle of, while it still holds him: until he is taken into custody, or no longer stands where it held him (carried off, or the
-    place is gone). `None`: nothing holds him. A thing worked on that is gone is found on the last day, when the act is folded and refused."""
+    place is gone), or the Site he works at is gone. `None`: nothing holds him. A paper worked from that is gone is found on the last day, when the act is folded and refused."""
     u = p.under_way
-    return u if u is not None and u.place is not None and not in_custody(p.tenures) and place_of(w, p.id) == u.place else None
+    if u is None or u.place is None or in_custody(p.tenures) or place_of(w, p.id) != u.place:
+        return None
+    site = u.act.payload.get("site") if isinstance(u.act.payload, dict) else None
+    return u if site is None or site in w.sites else None
 
 
 def held_until(w: World, p: Person) -> int:

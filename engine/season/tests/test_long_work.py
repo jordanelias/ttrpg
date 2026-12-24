@@ -118,7 +118,7 @@ def test_stores_gone_by_the_end_refuse_it_and_stores_never_there_do_not_let_it_b
     assert [e.day for e in w.log if e.kind == "craft.refused"] == [1]
 
 
-@pytest.mark.parametrize("end", ["custody", "carried off", "death"])
+@pytest.mark.parametrize("end", ["custody", "carried off", "workshop gone", "death"])
 def test_what_takes_him_from_the_place_ends_it_with_nothing_left(end):
     w = _world()
 
@@ -127,6 +127,8 @@ def test_what_takes_him_from_the_place_ends_it_with_nothing_left(end):
             return
         if end == "custody":
             w.add_tenure(Tenure("t_held", SMITH, "off_dicastery", "detain", since=0))
+        elif end == "workshop gone":
+            del w.sites["site_mint"]
         elif end == "carried off":
             next(t for t in w.persons[SMITH].tenures if t.kind == "contain" and t.live).until = w.tick
             w.add_tenure(Tenure("t_gone", SMITH, "Hh", "contain", since=0))
@@ -136,7 +138,7 @@ def test_what_takes_him_from_the_place_ends_it_with_nothing_left(end):
                     caused_person_exists=SMITH, emits="tenure.closed", subject=SMITH, causes=[ROOT])
             w.step = step
     _play(w, {(0, 0, SMITH): [_act("craft", SMITH, **COIN)], (0, 0, GUEST): [Act(f"a_g{n}", GUEST, "survey", payload={"subject": f"g_{n}"}) for n in range(10)]}, on_day=take)
-    assert _made(w) == [] and w.rungs["S"].stores["ore"] == 5
+    assert _made(w) == [] and w.rungs["S"].stores["ore"] == 5 and not any(e.kind == "craft.refused" for e in w.log), "it ended when that happened, not on its last day"
     assert SMITH not in w.persons or w.persons[SMITH].under_way is None
 
 
