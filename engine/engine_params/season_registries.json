@@ -1025,6 +1025,82 @@
         "offence_known"
       ]
     },
+    "engine/season/deck/grievance.yaml": {
+      "cards": [
+        {
+          "id": "card_unpaid_garrison",
+          "family": "grievance",
+          "text": "a due owed to a garrison was never paid, and its captain knows it",
+          "source": "v17 DEC-1; 04_first_content.md \u00a71 (Unpaid garrison). [ASSUMPTION; Jordan to correct]",
+          "effects": [
+            {
+              "kind": "seed_fact",
+              "holders": [
+                "NPC-035"
+              ],
+              "subject": "p_npc_037",
+              "predicate": "due_never_paid"
+            },
+            {
+              "kind": "goal",
+              "goal": {
+                "id": "goal_grievance_unpaid_garrison",
+                "org": {
+                  "seat": "off_guard_captain"
+                },
+                "text": "the treasury should answer for the due it never paid the garrison",
+                "object": {
+                  "kind": "person",
+                  "case": "NPC-037"
+                },
+                "stance": -1,
+                "pursuits": {
+                  "justice": 0.5,
+                  "honour": 0.5
+                },
+                "source": "deck/grievance.yaml card_unpaid_garrison. [ASSUMPTION; Jordan to correct]"
+              }
+            }
+          ]
+        },
+        {
+          "id": "card_old_forgery",
+          "family": "grievance",
+          "text": "a charter the commune holds its rights by was forged, and one person knows it and who gained",
+          "source": "v17 DEC-1; 04_first_content.md \u00a71 (The old forgery). [ASSUMPTION; Jordan to correct]",
+          "effects": [
+            {
+              "kind": "seed_fact",
+              "holders": [
+                "NPC-071"
+              ],
+              "subject": "p_npc_081",
+              "predicate": "gained_by_a_forged_charter"
+            },
+            {
+              "kind": "goal",
+              "goal": {
+                "id": "goal_grievance_old_forgery",
+                "org": {
+                  "seat": "off_legal_advisor_hm"
+                },
+                "text": "those who gained by the forged charter should not keep it",
+                "object": {
+                  "kind": "person",
+                  "case": "NPC-081"
+                },
+                "stance": -1,
+                "pursuits": {
+                  "justice": 0.6,
+                  "stewardship": 0.4
+                },
+                "source": "deck/grievance.yaml card_old_forgery. [ASSUMPTION; Jordan to correct]"
+              }
+            }
+          ]
+        }
+      ]
+    },
     "engine/season/goals.yaml": {
       "goals": [
         {

@@ -1,0 +1,36 @@
+# THE OLD GRIEVANCES (v17 DEC-1, K11; at the start only). Read by `data/tensions.py::deck`; the draw of one beside the tension is
+# DRW-2's. Each card is one claim in one person's head and one aim of their seat about it. The claim and the aim name the same person, the one the grievance is against, so it can be told on the aim's own question.
+# No running due exists in the game: the unpaid garrison's is a thing remembered, not a sum still owed.
+# [ASSUMPTION; Jordan to correct: every card, holder, seat and weight, after CN 04 §1.]
+cards:
+  - id: card_unpaid_garrison
+    family: grievance
+    text: a due owed to a garrison was never paid, and its captain knows it
+    source: "v17 DEC-1; 04_first_content.md §1 (Unpaid garrison). [ASSUMPTION; Jordan to correct]"
+    effects:
+      - {kind: seed_fact, holders: [NPC-035], subject: p_npc_037, predicate: due_never_paid}
+      - kind: goal
+        goal:
+          id: goal_grievance_unpaid_garrison
+          org: {seat: off_guard_captain}
+          text: the treasury should answer for the due it never paid the garrison
+          object: {kind: person, case: NPC-037}
+          stance: -1
+          pursuits: {justice: 0.5, honour: 0.5}
+          source: "deck/grievance.yaml card_unpaid_garrison. [ASSUMPTION; Jordan to correct]"
+
+  - id: card_old_forgery
+    family: grievance
+    text: a charter the commune holds its rights by was forged, and one person knows it and who gained
+    source: "v17 DEC-1; 04_first_content.md §1 (The old forgery). [ASSUMPTION; Jordan to correct]"
+    effects:
+      - {kind: seed_fact, holders: [NPC-071], subject: p_npc_081, predicate: gained_by_a_forged_charter}
+      - kind: goal
+        goal:
+          id: goal_grievance_old_forgery
+          org: {seat: off_legal_advisor_hm}
+          text: those who gained by the forged charter should not keep it
+          object: {kind: person, case: NPC-081}
+          stance: -1
+          pursuits: {justice: 0.6, stewardship: 0.4}
+          source: "deck/grievance.yaml card_old_forgery. [ASSUMPTION; Jordan to correct]"
