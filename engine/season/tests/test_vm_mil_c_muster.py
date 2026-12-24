@@ -13,7 +13,7 @@ import pytest
 from dataclasses import replace
 
 from engine.season.boot.realm import build_realm
-from engine.season.tests._dispatch_realm import armyless_fixtures
+from engine.season.tests._dispatch_realm import armyless_fixtures, undrawn
 from engine.season.data.fixtures import REALM_FIXTURES
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.decision.options import opening_set
@@ -27,7 +27,7 @@ from engine.season.state.carriers import Act
 
 
 # by name and inside the call: `engine/` imports no module code, and `test_engine_does_not_import_systems` imports every file here
-def _army():
+def _armyrecord():
     return importlib.import_module("modules.mass_battle.armyrecord")
 
 
@@ -68,7 +68,8 @@ def test_army_state_reads_the_cohorts_the_seat_may_levy():
 # ------------------------------------------------------------------------------------------------ B22.21: the levy is drawn
 def _duke_with_army(w=None):
     w = w or build_realm(0, fixtures=armyless_fixtures())      # B22.33: the realm holds armies; this world mints its own
-    assert "record.created" in _fold(w, MM.act_for(w, DUKE, "create_record"))
+    with undrawn(w):
+        assert "record.created" in _fold(w, MM.act_for(w, DUKE, "create_record"))
     return w, world_q.army_of(w, VARFELL)
 
 
@@ -121,7 +122,7 @@ def test_a_commander_at_strength_does_not_call_the_levy_again():
         d = SeasonDriver(w)
         assert "recruit" in _formed_on(w, DUKE, rid), "control: a commander who has read nothing is offered the levy"
         out = _folded(w, Act(id="lv1", actor=DUKE, verb="recruit", payload={"subject": rid}, via=DUKE_SEAT))
-        assert [e.kind for e in out] == ["army.recruited"] and _army().by_type(w.records[rid].subject_matter), "the step raised men"
+        assert [e.kind for e in out] == ["army.recruited"] and _armyrecord().by_type(w.records[rid].subject_matter), "the step raised men"
         if dropped:
             out = [replace(e, observed=tuple(o for o in e.observed if not o.predicate.startswith("muster_room"))) for e in out]
         _witnessed(w, d, out)
@@ -137,7 +138,7 @@ def _army_of_600_whose_duke_has_fallen(seasons=2):
     w, rid = _duke_with_army()
     cohorts = [c for c, _wt, _s in MM.cohorts_raisable(w, DUKE)][:2]
     rec = w.records[rid]
-    rec.subject_matter = _army().raised(_army().raised(rec.subject_matter, cohorts[0], "levy", 300), cohorts[1], "levy", 300)
+    rec.subject_matter = _armyrecord().raised(_armyrecord().raised(rec.subject_matter, cohorts[0], "levy", 300), cohorts[1], "levy", 300)
     heir = next(p for p in world_q.leaders(w, VARFELL) if p != DUKE and gate.may_wage(w, p, VARFELL))
     w.step = Step.MATTER
     w._emitted_by_write = []
@@ -181,7 +182,8 @@ def test_a_successor_takes_up_the_roll():
     w, rid, heir = _a_thinned_roll()
     alive = world_q.present_strength(w, rid)["levy"]
     assert 0 < alive < 600, "fixture: the roll came back thinned"
-    out = _folded(w, MM.act_for(w, heir, "create_record"))
+    with undrawn(w):                   # the take-up is a `create_record`, drawn like the mint
+        out = _folded(w, MM.act_for(w, heir, "create_record"))
     assert [e.kind for e in out] == ["record.taken_up"], [e.kind for e in out]
     assert world_q.army_of(w, VARFELL) == rid and world_q.hold_force(w, rid).subject == heir
     assert len([r for r in w.records.values() if r.kind == "army"]) == 1, "nothing was minted"
@@ -189,7 +191,7 @@ def test_a_successor_takes_up_the_roll():
     assert left == alive and 0 < left < 600, (left, alive)
     roll = {c: n for c, _t, n in w.records[rid].subject_matter["trained"]}
     for c, n in roll.items():          # the cohort's room is the cap less what the roll still holds (`cohort_claims`, the one reader), whichever seat asks
-        claims = _army().cohort_claims(w.records[rid].subject_matter, (), c)
+        claims = _armyrecord().cohort_claims(w.records[rid].subject_matter, (), c)
         assert _recruitment().recruit_limit("levy", w.persons[c].weight, {}, claims, w.fixtures.get("condition_scale")) == _recruitment().under_arms_cap(w.persons[c].weight) - n, (c, n)
     assert 0 < sum(roll.values()) < 600
 
@@ -200,8 +202,9 @@ def test_the_strength_read_twice_is_one_value_and_an_act_writes_it():
     w, rid, heir = _a_thinned_roll()
     first = world_q.present_strength(w, rid)
     assert first == world_q.present_strength(w, rid) and sum(first.values()) < 600, "vacuous unless the roll thinned"
-    _folded(w, MM.act_for(w, heir, "create_record"))
-    assert world_q.present_strength(w, rid) == first and _army().by_type(w.records[rid].subject_matter) == first, "the act wrote the read value, and nothing is drawn twice"
+    with undrawn(w):
+        assert [e.kind for e in _folded(w, MM.act_for(w, heir, "create_record"))] == ["record.taken_up"]
+    assert world_q.present_strength(w, rid) == first and _armyrecord().by_type(w.records[rid].subject_matter) == first, "the act wrote the read value, and nothing is drawn twice"
     w.tick += 1
     assert world_q.present_strength(w, rid) == first, "a held army is not thinned by the season"
 

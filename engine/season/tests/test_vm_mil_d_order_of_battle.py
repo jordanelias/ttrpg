@@ -8,7 +8,7 @@ import importlib
 import pytest
 
 from engine.season.boot.realm import build_realm
-from engine.season.tests._dispatch_realm import armyless_fixtures
+from engine.season.tests._dispatch_realm import armyless_fixtures, undrawn
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.harness import military_menu as MM
 from engine.season.loop.driver import SeasonDriver, mint_token
@@ -18,8 +18,12 @@ from engine.season.state.carriers import Act
 
 
 # by name and inside the call: `engine/` imports no module code, and `test_engine_does_not_import_systems` imports every file here
-def _army():
+def _armyrecord():
     return importlib.import_module("modules.mass_battle.armyrecord")
+
+
+def _registry():
+    return importlib.import_module("modules.mass_battle.troop_types.registry")
 
 VARFELL, DUKE, DUKE_SEAT = "fac_varfell", "p_npc_052", "off_duke_varfell"
 _N = [0]
@@ -35,7 +39,8 @@ def _fold(w, *acts) -> list:
 
 def _army():
     w = build_realm(0, fixtures=armyless_fixtures())     # B22.33: the realm holds armies; this world mints its own
-    assert "record.created" in [e.kind for e in _fold(w, MM.act_for(w, DUKE, "create_record"))]
+    with undrawn(w):
+        assert "record.created" in [e.kind for e in _fold(w, MM.act_for(w, DUKE, "create_record"))]
     return w, world_q.army_of(w, VARFELL)
 
 
@@ -73,10 +78,10 @@ def test_the_four_stems_read_army_state():
     # a unit ordered off its doctrine row is off doctrine until the step brings it back
     assert [e.kind for e in _step(w, rid, "order_unit", name="levy-1", role="Support")] == ["army.ordered"]
     assert _state(w, rid)["off_doctrine"] is True
-    assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.ordered"] and _state(w, rid)["off_doctrine"] is False and _rec(w, rid)["units"][0]["role"] == "Hold"
+    assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.ordered"] and _state(w, rid)["off_doctrine"] is False and _rec(w, rid)["units"][0]["role"] == _registry().ROLE_OF["levy"]
     # a unit too small to stand, with no man waiting for it
     rec = w.records[rid]
-    rec.subject_matter = _army().assign(_army().form(_army().raised(rec.subject_matter, "cohort_set_s_026", "heavy_infantry", 10), "tiny", "heavy_infantry"), "tiny", "cohort_set_s_026", 10)
+    rec.subject_matter = _armyrecord().assign(_armyrecord().form(_armyrecord().raised(rec.subject_matter, "cohort_set_s_026", "heavy_infantry", 10), "tiny", "heavy_infantry"), "tiny", "cohort_set_s_026", 10)
     assert _state(w, rid)["understrength"] is True
     assert [e.kind for e in _step(w, rid, "disband_unit")] == ["army.disbanded"] and _state(w, rid)["understrength"] is False
     for stem in STEMS:                                       # the grammar asks the same state, `<stem>:<actor>`
@@ -114,28 +119,28 @@ def test_each_of_the_four_has_four_bands():
     w, rid = _army()
     cohort, empty = "cohort_set_s_026", _rec(w, rid)
     # form: 100 levy trained, no unit
-    base = _army().raised(empty, cohort, "levy", 100)
+    base = _armyrecord().raised(empty, cohort, "levy", 100)
     seen = _bands_of(w, rid, "form_unit", base)
     assert set(seen) == {"Overwhelming", "Success", "Partial", "Failure"}, set(seen)
     assert {k for k, _r, _o in seen["Failure"]} == {"unit.unformed"} and all(r == base for _k, r, _o in seen["Failure"]), "a failed draw writes nothing"
     assert {tuple(sf.get("raw", False) for sf in r["units"]) for _k, r, _o in seen["Partial"]} == {(True,)}
     assert {tuple(sf.get("raw", False) for sf in r["units"]) for b in ("Success", "Overwhelming") for _k, r, _o in seen[b]} == {(False,)}
     # assign: a unit of 100 and 60 more waiting
-    base = _army().assign(_army().form(_army().raised(empty, cohort, "levy", 160), "screen", "levy"), "screen", cohort, 100)
+    base = _armyrecord().assign(_armyrecord().form(_armyrecord().raised(empty, cohort, "levy", 160), "screen", "levy"), "screen", cohort, 100)
     seen = _bands_of(w, rid, "assign_troops", base)
     assert set(seen) == {"Overwhelming", "Success", "Partial", "Failure"}
     waiting = lambda r: sum(n for _c, _t, n in r["trained"])
     assert {k for k, _r, _o in seen["Failure"]} == {"assign.balked"}
     assert ({waiting(r) for b in ("Success", "Overwhelming") for _k, r, _o in seen[b]}, {waiting(r) for _k, r, _o in seen["Partial"]}, {waiting(r) for _k, r, _o in seen["Failure"]}) == ({0}, {30}, {60})
     # disband: a unit of 50 men, none waiting
-    base = _army().assign(_army().form(_army().raised(empty, cohort, "levy", 50), "scrap", "levy"), "scrap", cohort, 50)
+    base = _armyrecord().assign(_armyrecord().form(_armyrecord().raised(empty, cohort, "levy", 50), "scrap", "levy"), "scrap", cohort, 50)
     seen = _bands_of(w, rid, "disband_unit", base)
     assert set(seen) == {"Overwhelming", "Success", "Partial", "Failure"} and {k for k, _r, _o in seen["Failure"]} == {"unit.balked"}
     assert {waiting(r) for b in ("Success", "Overwhelming") for _k, r, _o in seen[b]} == {50} and {waiting(r) for _k, r, _o in seen["Partial"]} == {25}
     assert {dict(o).get("army:discharged") for _k, _r, o in seen["Partial"]} == {25}, "the half sent home rides the Event"
     # order: a heavy foot unit on `refuse_to_chase`, posture hold and no standing order, off its row on both
-    base = _army().assign(_army().form(_army().raised({**empty, "doctrine": "refuse_to_chase"}, cohort, "heavy_infantry", 400), "wall", "heavy_infantry"), "wall", cohort, 400)
-    base = _army().order(base, "wall", posture="hold")
+    base = _armyrecord().assign(_armyrecord().form(_armyrecord().raised({**empty, "doctrine": "refuse_to_chase"}, cohort, "heavy_infantry", 400), "wall", "heavy_infantry"), "wall", cohort, 400)
+    base = _armyrecord().order(base, "wall", posture="hold")
     seen = _bands_of(w, rid, "order_unit", base)
     assert set(seen) == {"Overwhelming", "Success", "Partial", "Failure"} and {k for k, _r, _o in seen["Failure"]} == {"order.unheeded"}
     row = lambda r: (r["units"][0]["posture"], r["units"][0]["standing_orders"] != ())
@@ -147,7 +152,7 @@ def test_a_better_commander_makes_more_steady_bodies():
     """Two commanders in one army, `command` 5 and none, 200 `form_unit` acts each on one record of trained men: the share of units formed drilled (not raw) is higher for the one with the skill, by more than three
     standard errors of the difference."""
     w, rid = _army()
-    base = _army().raised(_rec(w, rid), "cohort_set_s_026", "levy", 100)
+    base = _armyrecord().raised(_rec(w, rid), "cohort_set_s_026", "levy", 100)
     steady = {}
     for skill in (0, 5):
         w.persons[DUKE].capability = {**w.persons[DUKE].capability, "command": skill}
