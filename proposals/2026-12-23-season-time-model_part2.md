@@ -42,6 +42,7 @@ sure."; paperwork is free but capped; days were raised as a possibility.
 | R12 | An order may be given after the season opens (asked with: at a rider's pace) | |
 | R13 | An order is something that goes to someone under you | |
 | R14 | An architecture rule may be rewritten so the game counts in days | an approval to amend, not to build |
+| R15 | Changing a standing rule of a place or office you run, such as setting a toll or making a law, takes none of your days and does not count against the five | no action in the game does this yet |
 
 All five spans are temporal: "the legibility of aggregates of character(s) and events within contexts". The span
 form: context; characters and their parts; events; what opened it; its turns; what closed it, or still open; its
@@ -262,4 +263,8 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
     there; to, in order: is the opening slate a plan or a commitment; keep a cap of five on meetings and fights
     you start; can an order be given after the season opens; what makes something an order rather than paperwork;
     counting in days needs an architecture rule rewritten, approve)
+27. "yes, that's what I meant by free" (2026-12-24, typed in the coordinating session and read there; to:
+    "Changing a standing rule of a place or office you run, such as setting a toll or making a law, takes none of
+    your days and doesn't count against your five.") Said of the earlier wording, "changing your own seat":
+    "confusing and not intuitive and therefore a premise issue". That wording is not to be used.
 

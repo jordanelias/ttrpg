@@ -15,6 +15,7 @@ differs from it is marked.
 | R12 | An order may be given after the season opens (asked with: travelling at a rider's pace) | "yes" |
 | R13 | An order is something that goes to someone under you | "it goes to someone under you" |
 | R14 | An architecture rule may be rewritten so the game counts in days | "yes" |
+| R15 | Changing a standing rule of a place or office you run, such as setting a toll or making a law, takes none of your days and does not count against the five | "yes, that's what I meant by free" |
 
 R14 rests on the position "I think it should be days-based with travel accounted for". It approves an amendment,
 not a build.
@@ -28,8 +29,8 @@ not a build.
 > **You start at most five meetings or fights.** Those that come to you do not count against the five.
 >
 > **What you do in person takes days**, the road included, and takes the same day from whoever you meet. They may
-> say no, which costs you no count and is remembered. Force asks nobody. A seat holder may hear several callers
-> in one day.
+> say no, which costs you no count and is remembered. Force asks nobody. Someone who holds an office may hear
+> several callers in one day.
 >
 > **Writing takes none of your days** but takes days to arrive. You may start five written pieces a season, orders
 > excepted. The first reply to you is free; a reply to that reply counts.
@@ -37,6 +38,9 @@ not a build.
 > **An order goes to someone under you.** It costs you no days and no count, may be given any day, and travels at a
 > rider's pace. The person it reaches spends their own days carrying it out, and may obey, delay or refuse; how
 > much you ask of them weighs in that. You learn which when word comes back.
+>
+> **Changing a standing rule of a place or office you run**, such as setting a toll or making a law, takes none
+> of your days and does not count against the five.
 >
 > **Long work takes weeks**: an order to carry out, a building job, a siege, a watch. While it holds you, you may
 > be visited and may meet who is there, but may start nothing elsewhere.
@@ -48,8 +52,8 @@ not a build.
 > carry over into the next season.
 
 Starting values, to live in configuration and be tuned: a meeting or a fight one day; a sitting, a treaty or a
-field battle three; a road leg seven; long work ten to thirty; a seat holder hears one more caller a day for each
-step of rank above a person with no seat (settlement 2, realm 5); a wound reduces the five as it reduces scenes
+field battle three; a road leg seven; long work ten to thirty; someone who holds an office hears one more caller
+a day for each step of rank above a person with none (a settlement's 2, a realm's 5); a wound reduces the five as it reduces scenes
 today. A word in passing is not a meeting.
 
 Underneath: each request is answered once; no asking the same person again until something changes (the rule the
@@ -89,8 +93,7 @@ sitting within the season; more than one season; a chooser that weighs a journey
 
 ## 4. What is left open
 
-- **Own-seat settings** (a toll, a law): held as free and uncounted. [ASSUMPTION] A-104 frees management orders
-  from the scene budget, and setting one twice does nothing more. The coordinating session has put it to Jordan.
+- None of the 75 verbs sets a toll or makes a law today, so R15 has nothing to apply to yet.
 - `rosters.yaml: management_orders` is empty, waiting for Jordan's list. R13 may now supply the test instead of a
   list: an order is what goes to someone under you.
 - Every order is carried out by a named person. [ASSUMPTION] The architecture requires that every act be
