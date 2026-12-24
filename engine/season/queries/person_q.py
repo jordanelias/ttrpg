@@ -45,6 +45,7 @@ from ..data import affiliations as _aff
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
+from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
 from ..data.instruments import INSTRUMENTS                   # v12 B32.01: the forms `kept` reads an instrument's clauses off
 from ..data.pursuits import _AXES, pursuit_cosine_axes, to_axes   # `_AXES`: the sorted axis order, owned once
@@ -2432,7 +2433,34 @@ def _load_slant_arms(arms: dict, values, verb_table, tiers) -> dict:
 SLANT_ARMS = _load_slant_arms(roster_map("said_slants", "arms"), SAID_SLANTS, _verbs.VERB_TABLE, _SLANT_TIERS)
 
 
-def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 0, weigh=None) -> "Said | None":
+def _load_never_news(spec: dict, verb_table) -> tuple:
+    """`rosters.yaml: said_slants` `never_news:` resolved: `(predicates never said, predicate stems never said, kinds never said of one's own deed)`."""
+    missing = sorted(k for k in spec["kinds"] if k not in _verbs.EMITTED_KINDS)
+    if missing:
+        raise ValueError(f"rosters.yaml: said_slants.never_news.kinds names {missing}, which no verb row emits")
+    predicates = set(spec["kinds"])
+    if spec["refused"]:
+        predicates.update(k for r in verb_table.values() for k in r.emits_on_refusal)
+    failed = {k for r in verb_table.values() for k in r.emits_by_degree.get("Failure", ())} if spec["own_failed"] else set()
+    failed -= {k for r in verb_table.values() for band, ks in r.emits_by_degree.items() if band != "Failure" for k in ks}
+    return frozenset(predicates), frozenset(spec["stems"]), frozenset(failed)
+
+
+_NEVER_PREDICATES, _NEVER_STEMS, _NEVER_OWN = _load_never_news(NEVER_NEWS, _verbs.VERB_TABLE)
+
+
+def _is_news(c) -> bool:
+    """v17 NEWS/2: MAY THE CLAIM BE PASSED ON AS NEWS. `doer` is stamped only where the holder did the deed, so `_NEVER_OWN` reads his own failures."""
+    return not (c.predicate in _NEVER_PREDICATES or str(c.predicate).partition(":")[0] in _NEVER_STEMS
+                or (c.predicate in _NEVER_OWN and c.doer is not None and c.doer == c.holder))
+
+
+def _names_a_person(c) -> bool:
+    """A conclusion (`concluded:<deed kind>`) that states who did it."""
+    return str(c.predicate).partition(":")[0] == _verbs.CONCLUDED_STEM and isinstance(c.value, str)
+
+
+def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 0, weigh=None, news: bool = True) -> "Said | None":
     """WHAT THIS PERSON WOULD SAY ABOUT `subject`, as the `Said` a telling carries -- or `None` for
     nothing to say. Asked of the TELLER'S OWN claims at CHOOSE (`decision/options.py::opening_set`),
     never at WITNESS: what a telling passes on is decided when it is chosen, and rides the Act.
@@ -2464,6 +2492,9 @@ def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 
     under a `weigh` ranks `latest_about` ACROSS predicates: a person passes on what he is SUREST of about a subject, not
     the newest thing he holds (decided at B09.07, `16_PESSIMIST_SC_B`).
 
+    ⚠ v17 NEWS/2: WHAT IS NEVER NEWS (`rosters.yaml: said_slants` `never_news:`, `_is_news`) leaves the pool AFTER the subject's deeds join it, and a
+    conclusion that names a person is then picked before anything else, at every arm. `news=False` (a lie's pick, and a reading of what he knows) keeps the whole pool.
+
     ⚠ B11.22 (`08_FI_06` edit 2, `Fixtures.told_pairing` `on`): the pool is also the deeds `subject` DID (`attributed_deeds`: a witness asked about K can say
     `(V, person.died, True)`), and a pick of a `PAIRED_KINDS` deed carries the sighting `deed_doer` pairs it with as `Said.pairing` (`paired_sighting`) -- his own, or
     the told one on the deed's own chain, so the hand survives a retelling. At `off` (the control) the pool and the `Said` are as they were."""
@@ -2479,6 +2510,9 @@ def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 
         # witness asked about K can say the death of V that K's hand did. Ledger order is kept: the comparator's tie goes to the first found.
         kept = {id(c) for c in pool} | {id(c) for c in attributed_deeds(claims, subject)}
         pool = [c for c in claims if id(c) in kept]
+    if news:
+        pool = [c for c in pool if _is_news(c)]
+        pool = [c for c in pool if _names_a_person(c)] or pool
     if teller is not None and fx is not None and pool and _slant(fx) == "valence":
         axis_w = projected_axes(teller, fx.get("scar_weight_shift"), hold=fx.get("scar_hold"), mass=fx.get("scar_primary_mass"))
         strength = {id(c): abs(deed_valence(axis_w, c)) for c in pool}
@@ -2626,7 +2660,7 @@ def lie_said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: in
 
     `weigh` (B09.07) is `said_of`'s: the one comparator the liar reads the cell he lies about by."""
     cells = [c for c in claims if c.subject == subject and is_cell(c)]
-    said = said_of(cells, subject, fx, teller, tick=tick, weigh=weigh)
+    said = said_of(cells, subject, fx, teller, tick=tick, weigh=weigh, news=False)
     if said is None:
         return ()
     held = said.value
@@ -3910,7 +3944,7 @@ def believes(p, matter: str, fx, tick: int) -> float:
     (`present_confidence / Fixtures.confidence_default`: a claim nobody refreshed fades). Only a TRUTH-VALUED claim says which side he holds (the
     pool is the ledger's `bool` claims, as `lie_said_of`'s is its cells): a witnessed sitting about the man (`sitting:*`, a number or a name) is
     not what he believes of him, nor is a bond he holds of him (`bond:<ground>`, `True`: a relationship, `BOND_STEM`). Nothing held is 0 [ASSUMPTION: the matter's `for` side asserts its claim as held; Jordan to correct]."""
-    said = said_of([c for c in p.ledger if isinstance(c.value, bool) and not c.predicate.startswith(BOND_STEM)], matter, fx, p, tick=tick)
+    said = said_of([c for c in p.ledger if isinstance(c.value, bool) and not c.predicate.startswith(BOND_STEM)], matter, fx, p, tick=tick, news=False)
     if said is None:
         return 0.0
     sure =_clip(said.confidence / fx.get("confidence_default"), 0.0, 1.0)

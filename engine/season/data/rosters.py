@@ -1774,6 +1774,11 @@ def _load_utter_mood_by_source(raw) -> dict:
 
 #: v12 B25.06: THE MOOD A PERSON SPEAKS IN, BY THE SOURCE OF THE QUESTION HE ANSWERS (`rosters.yaml: utter_mood_by_source`).
 UTTER_MOOD_BY_SOURCE = _load_utter_mood_by_source(roster_map("utter_mood_by_source", "values"))
+#: v17 NEWS/2: WHAT IS NEVER NEWS (`rosters.yaml: said_slants` `never_news:`), read by `queries/person_q.py::said_of`, which derives the two verb-table sets.
+NEVER_NEWS = dict(roster_map("said_slants", "never_news"))
+if set(NEVER_NEWS) != {"stems", "kinds", "refused", "own_failed"}:
+    raise ValueError(f"rosters.yaml: said_slants.never_news carries {sorted(NEVER_NEWS)}, not stems, kinds, refused, own_failed")
+
 #: v12 B25.06: THE EVENT KINDS ON WHICH WHAT AN ACT SAID IS DEPOSITED AS A TOLD COPY (`rosters.yaml: told_on_kinds`); checked against the Event kinds by
 #: `check_told_on_kinds`, which `loop/witness.py` calls at import (the kinds are derived in `data/verbs.py`, which imports this module).
 TOLD_ON_KINDS = roster("told_on_kinds")
