@@ -37,7 +37,7 @@ from ..queries import faction_q
 from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
-from ..queries.person_q import ABOUT_KEYS, addressees_of, argued_pursuits, attributed_deeds, consequence_pursuits, dispute_grounds, grievance_fade, held_cites, lossy_copy
+from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, consequence_pursuits, dispute_grounds, grievance_fade, held_cites, lossy_copy
 from ..queries.world_q import (
     occupying_faction, place_seizable_by,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
@@ -420,8 +420,10 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
 
     BONDS/2 (v17): THE MAKER IS BOUND BY WHAT HE DRAFTS. His own `commit` to the terms opens in the same write (`_commit_edge`, as `_eff_conspire` does for a plotter's plot),
     unless he already holds a live one, the terms are a war, or they are a faction's creed. No band: the draw was the drafting's, carried by the instrument's `force`, not the strength of his word."""
-    made = _mint_dispensation(w, a, None if res is None else res.degree)
     terms = _operand(a, "subject")
+    if isinstance(a.payload, dict) and a.payload.get(FORM_KEY) == PEACE_FORM and w.propositions[terms].mood != WAR_MOOD:
+        return NO_CHANGE     # BONDS/4: a peace is drawn up on a war and on nothing else
+    made = _mint_dispensation(w, a, None if res is None else res.degree)
     # His word opens only where it is a word of his own to give: not a war (`at_war` reads a live commit as waging it, so offering terms on a war would join him to it), and not a
     # faction's creed, rostered or founded in play (`is_faction_proposition` -- a drafted paper enrols nobody; a member already holds his `commit`).
     if (made is NO_CHANGE or _holds_commit(w, a.actor, terms) or w.propositions[terms].mood == WAR_MOOD
@@ -1979,6 +1981,22 @@ def _holds_commit(w: "World", actor: str, prop_id: str) -> bool:
     return person is not None and any(t.kind == "commit" and t.object == prop_id and t.live for t in person.tenures)
 
 
+PEACE_FORM = "peace"   # the `instruments.yaml` row whose terms are a war (BONDS/4, v17)
+assert PEACE_FORM in INSTRUMENTS, "instruments.yaml lost its `peace` row"
+
+
+def _holds_peace(w: "World", actor: str, war: str) -> bool:
+    """Does `actor` hold, addressed to him, a peace paper on the war `war`? (BONDS/4, v17.)"""
+    person = w.persons.get(actor)
+    for t in (person.tenures if person is not None else ()):
+        rec = w.records.get(t.object) if t.kind == "hold" and t.live else None
+        said = rec.subject_matter if rec is not None and rec.kind == "dispensation" else None
+        if (isinstance(said, dict) and said.get(FORM_KEY) == PEACE_FORM and said.get("terms") == war
+                and addressed_to(said, actor)):
+            return True
+    return False
+
+
 def _commit_edge(w: "World", actor: str, prop_id: str, act_id: str, degree: Optional[str] = None) -> Tenure:
     """THE `commit` EDGE an act opens, salted on the object and the act (`_eff_commit`'s docstring says why): the one construction `_eff_commit` and
     `_eff_declare` (the declarer's own commit, so a war is never 'of one') share. ⚠ `"commit"` IS A LITERAL HERE: the opener walk
@@ -2116,10 +2134,19 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     `queries/world_q.py::commit_weight` reads through `Fixtures.degree_weight`. An act with no band (the arm `off`, a fold by hand) opens an edge with `degree` `None`, which weighs 1.0
     (the edge as before B28.08). The `"commit"` literal stays in `_commit_edge`, for the opener walk."""
     prop_id = _operand(a, "subject")
+    # BONDS/4 (v17, change 17): HIS ANSWER TO A PEACE IN HIS HAND IS TO STOP, NOT TO JOIN. His own live commits to that war close and none opens (`at_war` reads any live
+    # one as waging it). The maker's stay his to release: the gate admits only the owner's closure (`T-m`). Holding none, there is nothing to give up.
+    if w.propositions[prop_id].mood == WAR_MOOD and _holds_peace(w, a.actor, prop_id):
+        waged = [t for t in w.persons[a.actor].tenures if t.kind == "commit" and t.object == prop_id and t.live]
+
+        def give_up() -> None:
+            for t in waged:
+                t.until = w.tick
+        return Change(tuple(Subject.edge(t, "commitment.ended") for t in waged), give_up)
     if _holds_commit(w, a.actor, prop_id):     # BONDS/2: a second live word to one thing changes nothing (`commitment.refused`)
         return NO_CHANGE
     nt = _commit_edge(w, a.actor, prop_id, a.id, None if res is None else res.degree)
-    return Change((Subject.edge(nt),), lambda: w.add_tenure(nt))
+    return Change((Subject.edge(nt, "commitment.made"),), lambda: w.add_tenure(nt))
 
 
 @effect_for("tie")
