@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import itertools
 from typing import Any, Callable, Optional
-from ..data.rosters import AMOUNT_SHARE_KEY, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
+from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from ..data.instruments import forms_made_by                 # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
@@ -45,11 +45,11 @@ from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND   # B28
 from ..gaps import Forbidden, Unspecified
 # B11.21: `agreement` .. `teller_weight` and `belief_contradicts` are `queries/person_q.py`'s now (`loop/witness.py` reads two of them and may not
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
-from ..queries.person_q import addressees_of, grievance_fade   # B51.08: the one fade tuple (`grievance_fade`); B28.02: the one reader of a document's addressee key (the delivery occasion)
+from ..queries.person_q import HAND_PREDICATE, addressees_of, grievance_fade   # B51.08: the one fade tuple (`grievance_fade`); B28.02: the one reader of a document's addressee key (the delivery occasion)
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, belief_contradicts, belief_denies, channel_remove,
-    absent_persons, cited_said, commanded_read, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, held_against, known_persons, ledger_names, ledger_range,
+    absent_persons, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, held_against, known_persons, ledger_names, ledger_range,
     holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named,
@@ -72,6 +72,7 @@ _DISPOSAL_KINDS = frozenset(DISPOSAL_EVENTS.values())
 
 # B27.31: the Event kinds whose claim in a judge's own ledger brings a matter before him docketed -- a docketing, or a sitting fired (`data/verbs.py`).
 DOCKET_PREDICATES = DOCKETING_KINDS | {FIRED_KIND}
+CHARGE_CONJUNCT = "charge"       # the `requires_typed` conjunct name (`verb_table.yaml`) whose `said` is the wrong he holds, not the newest thing about the man
 
 
 def _hears_by_presence(row: "VerbRow") -> bool:
@@ -486,6 +487,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # `reconstruct` share the form unnamed and carry nothing (telling workplan, "From Batch 1").
         ledger_of = row.requires_typed.named_own_ledger_operands() if row.requires_typed else ()
         utters = mints_what_it_says(row)     # B25.06: a row that mints what it says carries a mood (below)
+        # v17 OFFER/2: A ROW WHOSE CONJUNCT IS NAMED `charge` (`open_case`) CHARGES A WRONG: what he holds behind his dispute with the man, not the newest claim about him.
+        charges = CHARGE_CONJUNCT in (getattr(row.requires_typed, "names", ()) or ())
         asks = KIND_VERB.get(ASKED_KIND) == verb     # B25.14: the row whose band asks (`ASKED_KIND`, read off the table's derived map) carries its topic (below)
         opposes_subject = subject_is_opponent(row)
         cites_of = verb in FILING_VERBS and CITES_KEY in CHOICE_SOURCED.get(verb, ())      # B24.27: a filing verb whose choice line names `cites` forms a citing variant
@@ -731,8 +734,17 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         # v12 B11.10 (`08_FI_02` edit 7): AND ONE CANDIDATE PER CLAIM -- the top `said_choices` the slant ranks (`said_set`).
                         # Only a row whose `choice_sourced` line names `said` ranges over several (`issue` shares the form and takes the one pick).
                         # v12 B11.54: a `lie` of an amount says it BOTH ways (`lie_said_of`'s tuple, spread by `said_set`), one Candidate each; the loop below forms them.
+                        heard = p.ledger
+                        if charges:      # the deeds `holds_dispute` counts as wrongs (`dispute_grounds`, at the decline's own fixtures), the newest of them; the `seen` claims stay, to pair a hand with a deed
+                            grounds = dispute_grounds(p, entity, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
+                                                      fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0]))
+                            # `grounds` names the FIRST claim of each deed; the deed is charged by its newest telling, and the newest deed wins.
+                            wronged = {(c.subject, c.predicate, c.value) for c in p.ledger if c.id in grounds}
+                            newest = max((c for c in p.ledger if (c.subject, c.predicate, c.value) in wronged), key=lambda c: (c.when, c.lap), default=None)
+                            # the `seen` claims pair a hand with a deed, and so does the holder's own `struck_by` (`person_q.deed_doer`)
+                            heard = [c for c in p.ledger if c is newest or c.predicate in (SEEN_PREDICATE, HAND_PREDICATE)] if newest else ()
                         said_of_entity[entity] = said_set(
-                            p.ledger, entity, fx, p, pick=lie_said_of if verb in LIE_VERBS else said_of, tick=tick, weigh=weigh,
+                            heard, entity, fx, p, pick=lie_said_of if verb in LIE_VERBS else said_of, tick=tick, weigh=weigh,
                             choose=SAID_KEY in CHOICE_SOURCED.get(verb, ()))
                     saids = said_of_entity[entity]
                     if not saids:
