@@ -36,9 +36,9 @@ def test_a_held_a_lost_and_an_unmoving_argument_pass_nothing():
         assert _passed(kind) == [], kind
 
 
-def test_at_a_rally_only_the_hearers_it_moved_are_left_the_point():
-    """Each man of a crowd is graded on his own draw, so a rally won on the whole still leaves some unmoved: they are not left holding what they rejected. Through the fold and WITNESS."""
-    moved_seen = unmoved_seen = 0
+def test_at_a_rally_the_point_is_left_with_exactly_the_hearers_it_moved():
+    """Each man of a crowd is graded on his own draw, so a rally won on the whole leaves some unmoved and one lost on the whole can still carry some. Through the fold and WITNESS."""
+    seen = set()
     for seed in range(40):
         w = P.tiny_world()
         w.world_seed = seed
@@ -51,13 +51,12 @@ def test_at_a_rally_only_the_hearers_it_moved_are_left_the_point():
         out = d.resolve(mint_token(w, WriteClass.ACTS), [Act("ag", "p_low", "argue", payload={"subject": "m", "to": "c_folk"})], contest_max_depth=w.fixtures.get("contest_max_depth"))
         w.log.extend(out)
         d.witness(mint_token(w, WriteClass.INTERIOR), out)
-        won = [e for e in out if e.kind == "argument.won"]
-        if not won:
+        graded = [e for e in out if e.kind in ("argument.won", "argument.lost")]
+        if not graded:
             continue
-        moved = {c.subject for c in won[0].changes}
+        moved = {c.subject for c in graded[0].changes}
         for pid in ("p_mid", "p_other", "c_folk"):
-            holds = any(c.source == "told_by" and c.predicate == "condition:granary" for c in w.persons[pid].ledger)
-            assert holds is (pid in moved), (seed, pid, sorted(moved))
-            moved_seen += pid in moved
-            unmoved_seen += pid not in moved
-    assert moved_seen and unmoved_seen, (moved_seen, unmoved_seen)
+            holds = sum(c.source == "told_by" and c.predicate == "condition:granary" for c in w.persons[pid].ledger)
+            assert holds == int(pid in moved), (seed, graded[0].kind, pid, sorted(moved))
+            seen.add((graded[0].kind, pid in moved))
+    assert seen == {("argument.won", True), ("argument.won", False), ("argument.lost", True), ("argument.lost", False)}, seen
