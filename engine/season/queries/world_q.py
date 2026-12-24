@@ -3041,6 +3041,29 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
     return band, (Fraction(A, D) if D else Fraction(0)), unmet
 
 
+def failed_harvest_at(w: World, rung_id: str) -> bool:
+    """DTH-1 (v17, K02): HAS THE HARVEST FAILED HERE WITH TOO LITTLE PUT BY? True where the season draw over the settlement's territory landed
+    Failure (`season_band_of`, the band MATTER's yield was scaled by) and, for some grown kind its people eat (`demanded`, `rosters.yaml:
+    grown_kinds`), the stores at and beneath it hold fewer than `Fixtures dearth_store_seasons` seasons of that need. Exactly that many seasons is enough, and a place with nobody to feed has
+    none. Any rung that is not a settlement raises, `hunger`'s rule.
+
+    GROWN KINDS ONLY, KIND BY KIND, unlike `hunger`'s pooled `cover`: the draw substitutes none, so a town out of grain is short however much salt
+    it holds; and a failed season scales no other kind, so salt it lacks is not the harvest's doing. [ASSUMPTION; Jordan to correct] The harvest
+    is the territory's: a town with no field of its own still counts.
+
+    Read it inside a season, after MATTER: the draw is this tick's, so between seasons (the tick already advanced) it reads the harvest not yet
+    taken. A Query: it writes nothing, and it is not the realm-wide `dearth` of `rosters.yaml: era_conditions`. No caller yet: OCC-1's `dearth`
+    occasion row is its reader. LIMIT, `hunger`'s: a treasury ABOVE the settlement, which a draw can reach, is not counted."""
+    rung = w.rungs.get(rung_id)
+    if rung is None or rung.kind != HUNGER_KIND:
+        raise InstrumentDefect(f"`failed_harvest_at` asked of {rung_id!r}, which is not a {HUNGER_KIND!r} rung")
+    if season_band_of(w, enclosing_territory(w, rung_id)) != DEGREE_LABEL[Degree.FAILURE]:
+        return False
+    stores = [w.rungs[rid].stores or {} for rid in _subtree(w, rung_id) if rid in w.rungs]
+    seasons = w.fixtures.get("dearth_store_seasons")
+    return any(sum(held.get(kind, 0) for held in stores) < seasons * need for kind, need in demanded(w, rung_id).items() if kind in GROWN_KINDS)
+
+
 def makeable(w: World, site_id, kind) -> int:
     """HOW MANY UNITS OF `kind` THE SITE `site_id` CAN MAKE NOW (B12c.25, CP-T08-04), the ONE reading of `rosters.yaml: recipes` that `craft`'s typed cell asks (`scalar_threshold`, `makeable:<kind>` against
     `amount`) and `_eff_craft` makes by: `0` where the subject is no Site, the kind has no recipe, the Site's kind is not the recipe's workshop, or its condition is under the recipe's floor; otherwise the
