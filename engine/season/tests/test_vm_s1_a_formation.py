@@ -12,7 +12,8 @@ from __future__ import annotations
 
 from engine.season.data.verbs import VERB_TABLE
 from engine.season.epistemic import SEEN_PREDICATE, Seen
-from engine.season.state.carriers import Claim
+from engine.season.queries.person_q import content_value
+from engine.season.state.carriers import Claim, Question, Record, Tenure
 
 from .test_cr28_propositions_heard import HEARD, _question, _utter_witnessed
 from .test_in53_vacancy_need import _formed, _know
@@ -99,7 +100,7 @@ def test_offer1_a_person_only_heard_of_and_found_absent_is_not_approached():
     assert _on_subject(w, PRESENT, ABSENT), "never sighted and never found absent: he may still be tried once (`04` C.3)"
     _found_absent(w, PRESENT, ABSENT, when=w.tick)
     assert _on_subject(w, PRESENT, ABSENT) == []
-    _moved(w, PRESENT)                                   # the absence names no place: once he has travelled it says nothing
+    _moved(w, PRESENT)                                   # travelled since: the absence is stale
     assert _on_subject(w, PRESENT, ABSENT)
 
 
@@ -114,3 +115,30 @@ def test_offer1_a_requisition_asks_what_the_taking_store_is_short_of():
     assert [a.payload["amount"] for a in _requisitions(w)] == [w.fixtures.get("default_transfer_amount")], "a salt shortfall is no measure of grain"
     ledger.append(Claim("c_short_g", S.REEVE, seat, "shortfall:grain", 9, w.tick, "firsthand", 100, "own"))
     assert [a.payload["amount"] for a in _requisitions(w)] == [9]
+    _tell(w, S.GRANARY, 5, when=w.tick)                  # newer news: the store holds less than the seat is short of
+    assert [a.payload["amount"] for a in _requisitions(w)] == [5], "a levy larger than the known stock forms none at all"
+
+
+def test_offer1_a_requisition_never_asks_more_than_he_believes_the_store_holds():
+    """A later-lap, weaker claim is the newest but not the believed one: capping at it alone formed no levy."""
+    w = _reeve_world()
+    ledger = w.persons[S.REEVE].ledger
+    ledger.append(Claim("c_short", S.REEVE, w.offices[S.REEVE_SEAT].rung, "shortfall:grain", 9, w.tick, "firsthand", 100, "own"))
+    ledger.append(Claim("c_strong", S.REEVE, S.GRANARY, "stores:grain", 3, w.tick, "firsthand", 100, "own"))
+    ledger.append(Claim("c_weak", S.REEVE, S.GRANARY, "stores:grain", 50, w.tick, "inferred", 40, "own", 1))
+    assert [a.payload["amount"] for a in _requisitions(w)] == [3]
+
+
+def test_offer1_a_paper_is_not_tendered_to_an_addressee_found_absent():
+    """A refused `give` never reads the addressee's existence, so he stays unknown and the absence is the only thing stopping a retry."""
+    w, _ = _world(telling_hearers="seen_since_move")
+    w.records["rec_p"] = Record("rec_p", "S", "petition", subject_matter={"terms": "S", "to": [ABSENT], "from": PRESENT})
+    w.add_tenure(Tenure("t_rec_p", PRESENT, "rec_p", "hold", since=0))
+    p = w.persons[PRESENT]
+    p.ledger.append(Claim("c_rec_p", PRESENT, "rec_p", "content:petition", content_value(w.records["rec_p"].subject_matter), 0, "firsthand", 100, "own"))
+    tenders = lambda: [c for c in _formed(w, PRESENT, Question("q_give", "claim_landed", ("rec_p",), None)) if c.verb == "give" and (c.operands or {}).get("to") == ABSENT]
+    assert tenders(), "the control forms no tender: the planted absence below cannot show a removal"
+    _found_absent(w, PRESENT, ABSENT, when=w.tick)
+    assert tenders() == []
+    _moved(w, PRESENT)
+    assert tenders()

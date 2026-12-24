@@ -528,8 +528,6 @@ def scene_sources(d) -> dict:
 #: The verbs that emit them are read off the table (`fought_fields`), not named.
 FIELD_FOUGHT = ("field.won", "field.lost", "field.drawn")
 FIELD_UNOPPOSED = "field.unopposed"
-#: The `Receipt.field` a stance write carries (`write_matrix.yaml`: `(Person, stance)`).
-STANCE_FIELD = "stance"
 
 
 def _carries_a_receipt(events) -> bool:
@@ -538,6 +536,18 @@ def _carries_a_receipt(events) -> bool:
     before ≠ after. Its `delta` is not read: B09.10 fills it (`World.write`), and a Receipt on the Event is
     already the before ≠ after, so a test on the delta would add nothing."""
     return any(isinstance(c, Receipt) for e in events for c in e.changes)
+
+
+def _stance_grew(receipt) -> bool:
+    """Did this receipt's write ADD a stance row? Read off `Receipt.delta`, the `(before, after)` the gate saw, never off
+    `Receipt.field`: a verb writing several cells runs its effect once and files the receipt under the FIRST pair's field
+    (`march` files the losers' stance under `body`; its `(Person, stance)` pair is check-only and mints nothing). `stance` is
+    the last attribute such a subject names, and the only one of them that reads as a list. `False` for a subject with no
+    delta (a whole-entity one, `_delta`): a mover's, or a routed defender re-homed by the march."""
+    if receipt.delta is None:
+        return False
+    before, after = receipt.delta
+    return isinstance(after[-1], list) and isinstance(before[-1], list) and len(after[-1]) > len(before[-1])
 
 
 def _band_declaration(row, events):
@@ -616,8 +626,8 @@ def fought_fields(w, d, rows) -> dict:
     """`{"won_lost", "unopposed", "stance"}` over the acts of `rows` whose verb emits a fought field (the
     table's own: `FIELD_FOUGHT` in its `emits:`), through the Events `d.act_of` ties to each: the field
     Events it left (`won_lost`), its `field.unopposed` Events, and -- for an act that left a fought field --
-    the `Person.stance` Receipts across ALL its Events (`stance`: the losing side's grudge and morale
-    write, `write_matrix.yaml`)."""
+    the persons whose stance it added to, each once per act whichever of the act's Events carry the receipt
+    (`stance`: the losing side's grudge and morale write, `write_matrix.yaml`; `_stance_grew`)."""
     by_act = _events_by_act(w, d)
     fielders = {v for v, r in VERB_TABLE.items() if set(FIELD_FOUGHT) & set(r.emits)}
     won_lost = unopposed = stance = 0
@@ -629,8 +639,8 @@ def fought_fields(w, d, rows) -> dict:
         won_lost += fought
         unopposed += sum(1 for e in events if e.kind == FIELD_UNOPPOSED)
         if fought:
-            stance += sum(1 for e in events for c in e.changes
-                          if isinstance(c, Receipt) and c.field == STANCE_FIELD)
+            stance += len({c.subject for e in events for c in e.changes
+                           if isinstance(c, Receipt) and _stance_grew(c)})
     return {"won_lost": won_lost, "unopposed": unopposed, "stance": stance}
 
 
