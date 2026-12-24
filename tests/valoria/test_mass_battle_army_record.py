@@ -479,6 +479,9 @@ def test_the_organising_step_cuts_a_kind_into_units_none_past_the_ceiling():
     assert min(sizes(a)) > CEILING // 2, ("the units are even, not two full and a remnant", sizes(a))
     huge = organise(A.raised(A.new('fac_valorsmark'), 'c1', 'levy', CEILING * (UNIT_CAP + 3)))
     assert len(huge['units']) == UNIT_CAP and max(sizes(huge)) <= CEILING and sum(n for _c, _t, n in huge['trained']) == CEILING * 3, "what cannot be placed waits"
+    # fewer men past a full unit than a unit can stand on wait: a unit of them would be disbanded and formed again without end
+    over = organise(A.raised(A.new('fac_valorsmark'), 'c1', 'levy', CEILING + 50))
+    assert sizes(over) == [CEILING] and over['trained'] == (('c1', 'levy', 50),) and not A.step(over, 'form', None) and not A.step(over, 'disband', None), sizes(over)
     # a unit that already holds absent men counts them against its room: they come back to it
     held = A.assign(A.form(A.raised(A.new('fac_valorsmark'), 'c1', 'levy', CEILING + 100), 'screen', 'levy'), 'screen', 'c1', CEILING)
     hurt = A.lose(held, 'screen', (('c1', 0, 400, 0, 0),), tick=1)

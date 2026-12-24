@@ -28,7 +28,7 @@ from engine.season.seam.ladder import field_degree
 from engine.season.seam.wrappers import mass_battle as MB
 from engine.season.state.carriers import Site
 from modules.mass_battle import armyrecord as A
-from modules.mass_battle.config import BLOCK_SIZE, CELL_FLOOR, MIN_ARMY_TROOPS, MIN_CELLS_PER_UNIT, MIN_UNITS_PER_ARMY, UNIT_ROUT_FLOOR
+from modules.mass_battle.config import BLOCK_SIZE, CELL_FLOOR, MAX_TROOPS_PER_UNIT, MIN_ARMY_TROOPS, MIN_CELLS_PER_UNIT, MIN_UNITS_PER_ARMY, UNIT_ROUT_FLOOR
 from modules.mass_battle.troop_types import presets as PR
 from modules.mass_battle.troop_types import recruitment as R
 from modules.mass_battle.troop_types import table
@@ -226,6 +226,12 @@ def test_plan_is_pure_and_ordered():
 def test_plan_without_sites_is_levy_alone_and_without_people_is_empty():
     p = _plan(_cohorts(10))
     assert {c["troop_type"] for v, c in p if v == "recruit"} == {"levy"}, "no Site, no trained troops"
+    # v17 ARMY/1: 30,000 levy at peace is cut into units under the ceiling, every man placed
+    put = {}
+    for v, c in p:
+        if v == "assign_troops":
+            put[c["name"]] = put.get(c["name"], 0) + c["count"]
+    assert len(put) >= 3 and max(put.values()) <= MAX_TROOPS_PER_UNIT and sum(put.values()) == sum(c["count"] for v, c in p if v == "recruit") == 30_000, put
     # B17.16: a weight is 1,000 troops, so these sub-block cohorts are the fractions of one that the old 30-a-weight premise meant
     assert _plan(()) == () and _plan(_cohorts(1, weight=0.03)) == ()                       # 30 troops
     # v17 ARMY/1: an army is raised to its PEACE strength (`armyrecord.FOOTING_SHARE`, a quarter), so the same two edges sit at four times the weight
@@ -254,11 +260,9 @@ def test_plan_counts_the_claims_of_other_armies():
     assert free and _plan(cohorts, others=held) == (), "every cohort is already raised in full by another army"
 
 
-#: B17.16: the Crown is eight cohorts of weight 1.2 (1,200 troops each, 9,600 in all) and not the shipped fifteen of weight 2 (30,000:
-#: the preset's heavy-infantry unit alone would be 13,500 troops and its levy-only army one unit of 30,000, past `MAX_TROOPS_PER_UNIT`,
-#: and the module refuses the field: a gap of `troop_types/presets.py` and `armyrecord`, which cut no unit to the ceiling, reported). A
-#: cohort is a person of weight over 1 (`Person.is_cohort`), so 1.2 is the least a cohort weighs here; the seven the fixture drops
-#: are weight-1 individuals, raised by nobody. The preset's largest unit, and the levy-only army, are then under the ceiling.
+#: B17.16: the Crown is eight cohorts of weight 1.2 (1,200 troops each, 9,600 in all) and not the shipped fifteen of weight 2 (30,000), so that each arm is one unit
+#: under `MAX_TROOPS_PER_UNIT` at full strength (the sites test below raises it there). A cohort is a person of weight over 1 (`Person.is_cohort`), so 1.2 is the least
+#: a cohort weighs here; the seven the fixture drops are weight-1 individuals, raised by nobody.
 CROWN_COHORT_WEIGHT, CROWN_COHORTS = 1.2, 8
 
 
