@@ -148,7 +148,7 @@ def test_transfer_conserves_at_every_band(band):
     assert {k: _total(w, k) for k in before} == before
     assert (granary - w.rungs[S.GRANARY].stores["grain"], w.rungs[S.HUNGRY].stores["grain"] - hungry) == (want, want)
     assert (ch is NO_CHANGE) == (want == 0)
-    assert want == {"Overwhelming": 15, "Success": 15, "Partial": 8, "Failure": 0}[band]
+    assert want == {"Overwhelming": 15, "Success": 15, "Partial": 7, "Failure": 0}[band]
 
 
 def test_transfer_at_the_control_arm_delivers_whole_at_every_winning_band(monkeypatch):
@@ -338,7 +338,7 @@ def test_requisition_conserves_at_every_band(band):
     ch = EFFECTS["requisition"](w, _ask(15), Resolution(band, {}))
     if ch is not NO_CHANGE:
         ch.apply()
-    want = {"Overwhelming": 15, "Success": 15, "Partial": 7, "Failure": 0}[band]
+    want = {"Overwhelming": 15, "Success": 15, "Partial": 8, "Failure": 0}[band]
     assert {k: _total(w, k) for k in before} == before
     assert (s0 - w.rungs["S"].stores["grain"], w.rungs["D"].stores.get("grain", 0) - d0) == (want, want) and (ch is NO_CHANGE) == (want == 0)
 

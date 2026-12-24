@@ -1257,7 +1257,7 @@ def _eff_tend(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         return NO_CHANGE
     # v11 CP-T03-07: HEALS TOWARD THE PERSON'S OWN CEILING, never `condition_scale`: a marked man is restored to his mark.
     # B07.02 (18-A edit 5, D-05): the band lets a share of the headroom land (`_scaled`; share 1, or no band, is the whole).
-    # R04.c2d B37p.04 (CP-T10-04 items 3, 4): `tend` HEALS `tend_share` OF THE HEADROOM to the ceiling (floored), then the band's share of that; `tend_share` 1.0 is the whole headroom as before.
+    # R04.c2d B37p.04 (CP-T10-04 items 3, 4): `tend` HEALS `tend_share` OF THE HEADROOM to the ceiling (floored, at least 1 while a gap is open), then the band's share of that; `tend_share` 1.0 is the whole headroom as before.
     gap = max(p.body, p.body_ceiling) - p.body
     headroom = max(int(gap * w.fixtures.get("tend_share")), 1 if gap > 0 else 0)     # GOODS/2 (W5): the last point of healing rounds UP, so a person one point short of whole can be tended
     whole = p.body + _scaled(headroom, res, ceil=True)

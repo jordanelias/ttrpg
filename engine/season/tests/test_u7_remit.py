@@ -289,7 +289,7 @@ def test_19_a_requisition_executes_with_via_set_and_moves_matter_into_the_seats_
 
 @pytest.mark.usefixtures("consent_waived")
 def test_19_a_half_success_on_one_measure_takes_the_one(monkeypatch):
-    """GOODS/2: a licensed requisition of one measure that comes in half takes one, not nothing."""
+    """GOODS/2: a requisition of one measure that comes in half takes one, not nothing (the council count waived, as in this file's other fold tests)."""
     monkeypatch.setattr(_resolve, "degree_of", lambda *a, **k: "Partial")
     w, d = _world(task_draw_arm="on")      # the file folds flat; this asks what a drawn half success writes
     before = {r: dict(w.rungs[r].stores or {}) for r in ("S", TREASURY)}
