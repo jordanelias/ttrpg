@@ -127,7 +127,7 @@ from ..state.carriers import Claim, Person, Proposition, Question, Said, Site, T
 from ..state.containment import descendants, edges_of, parent_of  # noqa: F401 -- re-exported
 # ⚠ AND `ancestry`/`home_of` BY THE SAME ROUTE: the write gate's `determination` basis asks the
 # bench's containment test of the party's home. Same function objects.
-from ..state.containment import ancestry, home_map, home_of  # noqa: F401 -- re-exported
+from ..state.containment import ancestry, home_map, home_of, home_of_one  # noqa: F401 -- re-exported
 # B21.59: the residence kind and the one-person read live in `state/containment.py` (the gate reads a residence); `RESIDE_KIND` is read as
 # `world_q.RESIDE_KIND` by boot, the loop and the harness, so it is the one name here that is re-exported as well as used.
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
@@ -1648,7 +1648,7 @@ def place_of(w: World, x: Optional[str], homes: Optional[dict] = None) -> Option
     edit to make here."""
     if x in w.persons:
         if homes is None:
-            return home_of(w).get(x)
+            return home_of_one(w, x)
         # `homes` is the barrier's `cache.home_index(w)`: the same map `home_of(w)` would build, read without
         # rebuilding it per call. The row `home_of` would have traced is still written.
         TRACE.query("home_of", "resolver")
@@ -3039,6 +3039,29 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
     else:
         band = next((name for name, floor in zip(HUNGER_FLOOR_BANDS, floors) if A < floor * D), HUNGER_FED)
     return band, (Fraction(A, D) if D else Fraction(0)), unmet
+
+
+def failed_harvest_at(w: World, rung_id: str) -> bool:
+    """DTH-1 (v17, K02): HAS THE HARVEST FAILED HERE WITH TOO LITTLE PUT BY? True where the season draw over the settlement's territory landed
+    Failure (`season_band_of`, the band MATTER's yield was scaled by) and, for some grown kind its people eat (`demanded`, `rosters.yaml:
+    grown_kinds`), the stores at and beneath it hold fewer than `Fixtures dearth_store_seasons` seasons of that need. Exactly that many seasons is enough, and a place with nobody to feed has
+    none. Any rung that is not a settlement raises, `hunger`'s rule.
+
+    GROWN KINDS ONLY, KIND BY KIND, unlike `hunger`'s pooled `cover`: the draw substitutes none, so a town out of grain is short however much salt
+    it holds; and a failed season scales no other kind, so salt it lacks is not the harvest's doing. [ASSUMPTION; Jordan to correct] The harvest
+    is the territory's: a town with no field of its own still counts.
+
+    Read it inside a season, after MATTER: the draw is this tick's, so between seasons (the tick already advanced) it reads the harvest not yet
+    taken. A Query: it writes nothing, and it is not the realm-wide `dearth` of `rosters.yaml: era_conditions`. No caller yet: OCC-1's `dearth`
+    occasion row is its reader. LIMIT, `hunger`'s: a treasury ABOVE the settlement, which a draw can reach, is not counted."""
+    rung = w.rungs.get(rung_id)
+    if rung is None or rung.kind != HUNGER_KIND:
+        raise InstrumentDefect(f"`failed_harvest_at` asked of {rung_id!r}, which is not a {HUNGER_KIND!r} rung")
+    if season_band_of(w, enclosing_territory(w, rung_id)) != DEGREE_LABEL[Degree.FAILURE]:
+        return False
+    stores = [w.rungs[rid].stores or {} for rid in _subtree(w, rung_id) if rid in w.rungs]
+    seasons = w.fixtures.get("dearth_store_seasons")
+    return any(sum(held.get(kind, 0) for held in stores) < seasons * need for kind, need in demanded(w, rung_id).items() if kind in GROWN_KINDS)
 
 
 def makeable(w: World, site_id, kind) -> int:
