@@ -14949,7 +14949,7 @@
           "writes": [
             "Record.subject_matter"
           ],
-          "writes_note": "14-VM-C Edit 4: `loop/effects_army.py::_eff_discharge_troops` SENDS HOME troops through `armyrecord.apply`, `share` the band's `task_fraction`; a failed draw writes nothing and emits `discharge.balked`. A payload naming `cohort`, `troop_type` and `count` is one spoken command, bounded by the cap alone; none is the doctrine's step (what the army holds over its target, a cohort the seat may no longer levy sent home whole). [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
+          "writes_note": "14-VM-C Edit 4: `loop/effects_army.py::_eff_discharge_troops` SENDS HOME troops through `armyrecord.apply`, `share` the band's `task_fraction`; a failed draw writes nothing and emits `discharge.balked`. A payload naming `cohort`, `troop_type` and `count` is one spoken command, its count the band's share rounded up (v17 ARMY/2); none is the doctrine's step (what the army holds over its target, a cohort the seat may no longer levy sent home whole). [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
           "emits": [
             "army.discharged"
           ],
@@ -15020,7 +15020,7 @@
           "writes": [
             "Record.subject_matter"
           ],
-          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_order_unit` sets a unit's tactics through `armyrecord.apply` (`order`): the doctrine's step is, for each unit, the fields that differ from its doctrine row, and the army's footing the war wants; a Partial sets only the role and the posture of a unit, an Overwhelming clears `raw`. A failed draw writes nothing and emits `order.unheeded`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
+          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_order_unit` sets a unit's tactics through `armyrecord.apply` (`order`): the doctrine's step is, for each unit, the fields that differ from its doctrine row, and the army's footing the war wants; a Partial sets one field of a unit, the first ordered one that differs, an Overwhelming clears `raw`. A failed draw writes nothing and emits `order.unheeded`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
           "emits": [
             "army.ordered"
           ],
