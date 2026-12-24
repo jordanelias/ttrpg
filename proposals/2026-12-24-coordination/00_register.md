@@ -61,7 +61,7 @@ All six branches fork from `806545a9`, the head of `main` at that time.
 
 ## Hand-backs received
 
-Complete: one of five.
+Complete: three of five.
 
 - `…01Ub36iMiRHh31q6qUtCZnwa` (05:16 UTC): handed over coordination; will not adopt #768 or give siblings
   work. Notes: https://claude.ai/artifact/MNHwavwzbfmn25QRRDA3Ur (seven files, point-in-time; later
@@ -69,6 +69,22 @@ Complete: one of five.
   adjudication is proposed. It asks nothing of Jordan. Older holds it names: the threadwork rows
   (`ED-IN-0515`); requirement 1's pass rule (one run, or two of three); the `management_orders` list.
   Not verified by it: no code or tests run; its CK3 claims are from memory.
+
+- `…01Ub36iLQxGv3Y1g9DwgCNZ2` (05:17 UTC): #768 @ `292f6e574`. Notes:
+  https://claude.ai/artifact/Nhoqc1CZmKtrmg1nhHA5Fs (start at `index.html`: the nine-requirements
+  evaluation, the failing season tests by name, traces, probes, one unpushed patch). The evaluation was
+  read at `806545a9` and is partly overtaken by the 24 December rulings. It reports **78 season tests
+  failing, 52 with no traced cause**. Its plan draft stays an input, not adopted. Its one question to
+  Jordan (push a one-row `HANDOFF_IN.md` fix to #768) is unanswered; the patch is in the artifact.
+- `…01Ub36iQcp1wZNgZd9oBpN4q` (05:17 UTC): #770 @ `3fbfad17`, #772 @ `562c3a57`. Notes:
+  https://claude.ai/artifact/6VCaR4b5HVMkxXZyxEmNtq (reports, reviews, run logs, scripts;
+  `index.html` marks what is superseded). No ruling given to it. Its held question: the threadwork rows.
+  Its calls are **not rulings** (#772 `00_head.md`); in particular change 22, "only a head declares war",
+  rests on the v16 plan's recommendation and its own call, and `ED-FA-0080` rules nothing on it. It did
+  not compare #773's adjudication with #772. Live fault it reports on `main`:
+  `engine/season/tests/test_boot_module.py` fails 2 of 3 (`boot/realm.py` imports `harness/`).
+
+The two session summaries above are those sessions' claims; none has been re-run here.
 
 Jordan's words to that session, **as it relayed them; not checked against its transcript**:
 
