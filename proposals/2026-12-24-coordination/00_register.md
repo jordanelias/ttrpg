@@ -31,6 +31,14 @@ Jordan, 2026-12-24, later the same day, verbatim:
 This widens `CLAUDE.md` §10's limit on `fable` for the sessions open on that date, so stage 3 is Fable's
 to decide and to write. It permits; it orders no new pass. Adopting the stage-4 plan retires v16 in the same commit (`CLAUDE.md` §2).
 
+**Who adopts the plan.** This session told Jordan: "You had left adoption of that draft to 'the
+coordinating session' while that session held the role. I won't treat that as passing to me, so adopting
+the new workplan stays your decision." Jordan, 2026-12-24, verbatim:
+
+> nope. it's yours now.
+
+So adopting the stage-4 plan is this session's call. Merging to `main` is not covered by it.
+
 ## Open work at 2026-12-24 05:15 UTC
 
 All six branches fork from `806545a9`, the head of `main` at that time.
@@ -73,8 +81,8 @@ Jordan's words to that session, **as it relayed them; not checked against its tr
 | "1 sure / 2 not yet. leave to coordinating session / 3 Yes, yes and yes / 4 Yes" | publish the draft plan; its adoption; pardon, surrender, inherit; design around the days season | #773, #768, #769 |
 | "yes, and they move only when hungry, homeless or in danger" | the story reader in the first stage; when the common people move | #773, #768 |
 
-"Leave to coordinating session" was said while that session held the role; it asks that adoption not be
-assumed to pass to this one.
+"Leave to coordinating session" was said while that session held the role. Jordan has since ruled that
+adoption is this session's (below).
 
 - `…01Ub36iP22j7kyyh1tsdjxRf` (05:15 UTC): **#771 is not final; do not collate it as final.** Since the
   pull request was written Jordan asked that session for the world itself (social contest inputs,
