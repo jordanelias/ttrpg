@@ -1402,6 +1402,23 @@ def test_two_petitions_do_not_trouble_the_realm():
     assert era.conditions == () and era.name == "peace" and not era.concluded
 
 
+def test_a_trouble_that_opens_in_the_season_a_peace_is_recognised_does_not_undo_it():
+    """Eras are read every lap: a peace read this season cannot vanish because something other than a war opened later in it."""
+    from engine.season.data.rosters import faction_prop_id
+    w = _crowned()
+    first = _war(w, "war_1", "fac_valorsmark", faction_prop_id("Hafenmark"), tick=1)
+    _release(w, "e_end", first, 3)
+    w.tick = 5
+    assert [e.name for e in _eras(w)] == ["peace", "war", "peace"]
+    w.add_tenure(Tenure("t_haf", "p_other", "fac_hafenmark", "commit", 0))
+    w.acts.append(Act(id="a_arr", actor="p_other", verb="march", payload={"subject": "D"}))
+    w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, "D", "set", "Event", "exists")], ["a_arr"], 5))
+    assert [e.name for e in _eras(w)] == ["peace", "war", "peace"]
+    _war(w, "war_2", "fac_valorsmark", faction_prop_id("Hafenmark"), tick=5)
+    w.tick = 6
+    assert [e.name for e in _eras(w)] == ["peace", "war", "peace", "war"]             # control: a war that stands two seasons does end it
+
+
 def test_a_major_trouble_that_is_no_war_ends_no_peace_and_holds_off_the_next_one():
     """N4: only a war ends a peace. An occupation standing for years cuts nothing, but the realm does not return to peace while it stands."""
     from engine.season.data.rosters import faction_prop_id

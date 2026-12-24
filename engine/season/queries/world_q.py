@@ -3504,7 +3504,7 @@ def open_strands_between(w: World, a: str, b: str) -> int:
     their parties (`faction_of`). Computed when asked."""
     TRACE.query("open_strands_between", "resolver")
     known = lazy_known(w)
-    return sum(1 for s in flows_in(w).strands
+    return sum(1 for s in _world_strands(w, _StrifeReading(w))
                if {a, b} <= {faction_of(w, p) for p in s.parties} and not strand_ended(w, s, known))
 
 
@@ -10808,7 +10808,8 @@ def _peace_cuts(w: World, majors: list, at: dict) -> tuple:
                 first = min(wars, key=lambda t: at[t.opened])
                 cuts.append((at[first.opened], first.opened, False))
                 peace = False
-        elif not any(t.opened_season <= season and (t.closed_season is None or t.closed_season > season) for t in majors):
+        # only what opened BEFORE this season holds a peace off: eras are read every lap, so a peace recognised this season must not vanish when something that is no war opens later in it
+        elif not any(t.opened_season < season and (t.closed_season is None or t.closed_season > season) for t in majors):
             ended = [t for t in majors if t.closed_season is not None and t.closed_season <= season]
             if ended:
                 last = max(ended, key=lambda t: (t.closed_season, at[t.closed]))
