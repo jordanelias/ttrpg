@@ -228,6 +228,15 @@ goals:
       Intent only: `worldbuilding_v30` §6.1 (Ministries execute government services) and `faction_canon_v30`
       §10 (the Ministry of the Peninsula's registrar-to-clerk ladder). [ASSUMPTION; medium; Jordan to
       correct -- the weights.]
+  - id: goal_crown_praefectures_order
+    org: {body: Praefectures}
+    text: the Praefectures keep order and do justice in the Crown's territories
+    object: {kind: orientation}
+    pursuits: {justice: 0.5, stability: 0.4, stewardship: 0.1}
+    source: >-
+      Intent only: `rosters.yaml: office_bodies` (Praefectures: "Local governance. Administer regions.") and workplan v17
+      card AIM-1 (order and justice in the Crown's territories). [ASSUMPTION; medium; Jordan to correct -- the weights.
+      No pursuit is named order; stability stands for it.]
 
   # ---- Church of Solmund -----------------------------------------------------------------------------
   - id: goal_church_solmundan_orthodoxy
