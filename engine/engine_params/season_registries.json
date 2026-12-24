@@ -9148,6 +9148,9 @@
           ]
         },
         "S-031": {
+          "drop": [
+            "court"
+          ],
           "buildings": [
             {
               "slug": "jarls_hall",

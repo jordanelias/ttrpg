@@ -10,6 +10,7 @@ from collections import Counter
 import pytest
 
 from ..boot import realm
+from ..gaps import Unspecified
 from ..queries.world_q import ancestry
 
 IDS = [f"S-{n:03d}" for n in range(26, 36)]
@@ -45,7 +46,11 @@ def test_every_settlement_gains_its_own_buildings_and_nobody_moves(built):
             checked += 1
     assert checked >= len(IDS)
     homes = lambda w: {p: sorted(t.object for t in w.tenures if t.subject == p and t.kind == "reside") for p in w.persons}
-    assert homes(shipped) == homes(control)
+    # The duke and his guard are the two the control cannot house: his `npcs.yaml` home is the jarls' hall, which only the fragment builds.
+    duke = {"p_npc_052", "cohort_guard_off_duke_varfell"}
+    assert homes(shipped)["p_npc_052"] == [f"b_{realm._slug('S-031')}_jarls_hall"]
+    assert homes(shipped)["cohort_guard_off_duke_varfell"] == [realm.settlement_rung_id("S-031")]
+    assert {p: r for p, r in homes(shipped).items() if p not in duke} == {p: r for p, r in homes(control).items() if p not in duke}
 
 
 def test_two_towns_of_one_type_no_longer_answer_alike(built):
@@ -55,3 +60,11 @@ def test_two_towns_of_one_type_no_longer_answer_alike(built):
     added = lambda sid: Counter(_signature(shipped, sid)) - Counter(_signature(control, sid))
     for a, b in [('S-032', 'S-033'), ('S-028', 'S-034'), ('S-032', 'S-034'), ('S-033', 'S-034')]:
         assert added(a) != added(b), (a, b)
+
+
+def test_sigurdshelm_has_no_royal_court_and_an_unknown_drop_is_refused(built):
+    shipped, control = built
+    court = f"b_{realm._slug('S-031')}_court"
+    assert court in control.rungs and court not in shipped.rungs
+    with pytest.raises(Unspecified, match="drop 'palace'"):
+        realm._settlement_block(realm.venues(), "S-031", {"drop": ["palace"]}, "test", {})
