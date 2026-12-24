@@ -6249,19 +6249,18 @@ def works_sites(w: World, p: Person) -> tuple:
 
     A STANDING OCCASION, `records_held_for_holding_rows`' shape: resolver-side and read-only, it reads `p`'s own edges
     and the Sites the works names, and supplies Site IDS that `questions_for` adds to the question he answers as
-    CLASSED referents (`questions_for` stamps them `Unfinished`, B12c.22); whether the act then passes is the fold's (`work`'s typed cell: the site's
-    condition against the floor; its eligibility: he is present at the site; `_eff_work`: the works' rise, which a
+    CLASSED referents (`questions_for` stamps them `Unfinished`, B12c.22); whether the act then passes is the fold's (`work`'s typed cell and eligibility: he is present at the site; `_eff_work`: the works' rise, which a
     site already at its ceiling stages as zero and the fold refuses as `work.unavailable`). ⚠ THE CLASS IS NO LONGER SHARED
     with `restore` (`Worn`, B12c.07): a fabric is offered `work` for the works his hand holds and `restore` for the fall he
     has heard of, by the same formula, `_rise`. ⚠ NO 'ALREADY AT ITS CEILING' DECLINE: a Site the works names
     that stands at full condition is offered and refused until the fabric the works builds is raised -- the cost is
-    named, not prevented. ⚠ ONE LINK LIES BEYOND THIS TERM: `work`'s `floor` read for a kind with no band floors
-    (`dwelling`, `garrison`) is the table's `default_cell` since B12c.22, so a dwelling works is workable; but a fabric `build` has just stood is at condition 0,
-    which clears no floor, so on a kind WITH floors (`harbour`, `seam`) it is `restore` that raises the first course
-    and `work` follows once it clears. REVERT: drop the term in `questions_for`."""
+    named, not prevented. REVERT: drop the term in `questions_for`."""
     targets = {works_target(w.records[t.object].kind, w.records[t.object].subject_matter)
                for t in p.tenures if t.kind == "hold" and t.live and t.object in w.records}
-    return tuple(sorted(s.id for s in w.sites.values() if (s.kind, s.rung) in targets))
+    # GOODS/1: ONLY WHERE HE STANDS, as `fabric_known` reads it. `work` asks presence, so a fabric offered to a man away from it is refused and teaches him that he is not there
+    # (`present_at` False in his own ledger), which then keeps him from it after he arrives.
+    here = place_of(w, p.id) if targets else None
+    return tuple(sorted(s.id for s in w.sites.values() if s.rung == here and (s.kind, s.rung) in targets))
 
 
 #: v12 B12a.66 (`16_PESSIMIST_WR_B` edit 4): the Event kinds WITNESS deposits as a claim whose subject is the Site that crossed or broke.

@@ -245,6 +245,16 @@ def test_24e_work_advances_a_works_and_a_text_record_is_not_advanced(kind):
         assert harbour.condition == 500
 
 
+def test_a_works_offers_work_only_to_the_master_who_stands_at_it():
+    """GOODS/1: a master away from his works' fabric is not offered it (a refusal would teach him he is not there and keep him off the site after he arrives); one standing at it is."""
+    w, d = _world()
+    _declare(w, d, "wk", "harbour", SETTLEMENT, actor=ABSENT)
+    assert world_q.works_sites(w, w.persons[ABSENT]) == ()
+    home = next(t for t in w.tenures if t.subject == ABSENT and t.kind == "contain" and t.live)
+    home.object = SETTLEMENT
+    assert world_q.works_sites(w, w.persons[ABSENT]) == (HARBOUR,)
+
+
 def test_24e_work_on_a_site_of_another_kind_at_the_works_rung_is_not_advanced():
     """A works names a site by KIND at its rung (`works_for`): a harbour works does not advance the
     seam standing beside it. The seam at 100 (its floor, so `work`'s precondition admits) stays."""
