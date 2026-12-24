@@ -868,7 +868,11 @@ def sittings_before(w: World, p: Person) -> list[tuple]:
         heard = [c for c in p.ledger if c.subject == venue and c.predicate == FIRED_KIND
                  and c.when == due]
         if heard and p.id in judging_set(w, venue):
-            out.append((did, _reader_at(w, heard).belief_among(), tuple(dict.fromkeys(matters))))
+            # REA-1: of the matters before the room, those a seat of his on this bench reaches. An elected matter's bench is its electorate and asks no land.
+            seats = [w.offices[t.object] for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and BENCH_BASIS in t.granted_acts]
+            mine = tuple(m for m in dict.fromkeys(matters) if petitioned_seat(w, m) is not None or any(sits_over(w, s, venue, m) for s in seats))
+            if mine:
+                out.append((did, _reader_at(w, heard).belief_among(), mine))
     return out
 
 
@@ -1380,7 +1384,8 @@ def judging_set(w: World, venue: str, matter: Optional[str] = None) -> list[str]
     AST guard that catches a reader of that field; this one reads the Tenure's own snapshot
     instead, the same as `person_side_eligible`.
 
-    ⚠ `matter` IS ACCEPTED, NOT LOAD-BEARING. The signature is `judging_set(w, venue, matter)`
+    ⚠ `matter` names the electorate of an elected matter and, where it is a person, is the accused whose land a Church seat's bench must reach (REA-1,
+    `sits_over`). IT DOES NOT CHOOSE THE REMIT ACT. The signature is `judging_set(w, venue, matter)` partly
     because a per-arrangement `bench_basis` (`engine/season/arrangements.yaml`) is meant to select
     the remit act a matter's disposal reads, and the basis here is `H-32`'s own swept default
     (`BENCH_BASIS`, `"determine"`), because every seeded row's `bench_basis` is `determine`, so

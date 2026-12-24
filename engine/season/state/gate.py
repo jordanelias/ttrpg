@@ -1081,7 +1081,7 @@ def seat_has_authority(seat: Office, authority: Optional[str]) -> bool:
 def scope_reaches(w: "World", seat: Office, rung: Optional[str], accused: Optional[str] = None) -> bool:
     """`open_case`'s ground (v12 B24a.04, CR-60): the seat's bench ground where it has one (`sits_over`), else its purview -- a seat built outside the realm with no
     `scope_rung` (`corpus_run._seat_office`, an untitled post) sits over nothing (`judging_set`'s warning) and keeps `purview_reaches`' reach."""
-    return purview_reaches(w, seat, rung) if seat.scope_rung is None else sits_over(w, seat, rung, accused)
+    return (purview_reaches(w, seat, rung) and _church_reaches(w, seat, accused)) if seat.scope_rung is None else sits_over(w, seat, rung, accused)
 
 
 def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: Optional[str], row: Optional[str] = None) -> bool:

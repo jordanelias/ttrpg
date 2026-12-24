@@ -4953,14 +4953,15 @@ rosters:
       - {id: justification, weighs: {consequence: 1.25, solidarity: 1.25, evidence: 0.75}}
 
   church_reach:
-    source: "workplan v17 card REA-1 (I05a), after `ED-670` (`npc_behavior_v30.md` §2.13a)."
+    source: "workplan v17 card REA-1 (I05a), after `ED-670` (`npc_behavior_v30.md` §2.13a); the leave reading on Crown land is the card's."
     note: >-
       THE FACTIONS ON WHOSE LAND A CHURCH BENCH REACHES AN ACCUSED; on any other faction's land, and on land nobody holds, it does not
-      (`state/gate.py::sits_over`). It narrows the Church seats' realm-wide `scope:`, and decides no order or appointment.
+      (`state/gate.py::sits_over`). It narrows the Church seats' realm-wide `scope:`. It decides no appointment, and no order but a
+      `warrant`, which a Church seat no longer forms on a man it cannot reach (and so no longer has his papers seized).
       `Valorsmark` reaches by leave of the Crown's holder or the Archbishop's representative, and is absent because no record carries leave.
       `Hafenmark` is barred. `Varfell` is in although its Jarl Council resists, which nothing carries yet.
       [ASSUMPTION; Jordan to correct: every faction the source does not name (Altonia among them, and one that has emerged) is barred;
-      a Church seat's pardon of a restraint is narrowed with its determination.]
+      a Church seat's determination test also gates its pardon and the custody a Church warrant opens, so both are narrowed with it: a ban on a man who then stands on barred land cannot be lifted.]
     values: ["Church of Solmund", "Varfell"]
 
   authorities:

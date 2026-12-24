@@ -1,6 +1,8 @@
 """REA-1 (I05a, workplan v17): a Church bench reaches an accused only where the land he stands on admits it (`rosters.yaml: church_reach`).
 
 `build_realm(0)`: the three Church judging seats have the whole realm as their scope, so before this card one could judge a man anywhere."""
+from dataclasses import replace
+
 import pytest
 
 from ..boot.realm import build_realm
@@ -10,7 +12,9 @@ from ..state import gate as G
 from ..state.containment import home_of
 from ..loop.driver import SeasonDriver
 from ..state.carriers import Act, Office, Tenure
-from .test_u7_remit import PARTY, _fold, _kinds, _knows, _world
+from ._gov_fixtures import church_land
+from .test_sc01_fired_slot import VENUE, _sitting
+from .test_u7_remit import DUKE, PARTY, _fold, _kinds, _knows, _open, _world
 
 SEAT = "off_cardinal_justice"
 BARRED = ("Hafenmark", "Valorsmark")          # barred; and by leave, which no record can carry yet
@@ -78,16 +82,37 @@ def test_land_nobody_holds_is_not_reached():
     assert not G.may_determine(w, "p_other", seat.id, PARTY)
     assert "p_other" not in world_q.judging_set(w, world_q.place_of(w, PARTY), PARTY)
     assert "p_other" in world_q.judging_set(w, world_q.place_of(w, PARTY))
+    assert G.purview_reaches(w, seat, world_q.place_of(w, PARTY))      # orders and appointments read purview, which asks no land
 
 
-def test_a_church_order_and_appointment_reach_are_unchanged(realm):
-    """`purview_reaches` decides orders and appointments; the card narrows the bench only."""
-    w, judge = realm
-    seat = w.offices[SEAT]
-    assert G.purview_reaches(w, seat, seat.rung)
+@pytest.mark.parametrize("admitted", [True, False])
+def test_a_fired_sitting_summons_the_church_judge_only_about_men_he_reaches(admitted):
+    w, d = _world()
+    w.offices["off_dicastery"] = Office("off_dicastery", "Dicastery", "S", ["determine"], faction="Church of Solmund", scope_rung="R")
+    w.add_tenure(Tenure("t_cleric", "p_other", "off_dicastery", "hold", since=0))
+    if admitted:
+        church_land(w, "R")
+    did = _sitting(w, d)
+    assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
+    heard, = [c for c in w.persons[DUKE].ledger if c.predicate == "date.fired" and c.subject == VENUE]
+    w.persons["p_other"].ledger.append(replace(heard, id="c_heard", holder="p_other"))
+    got = [(g[0], g[2]) for g in world_q.sittings_before(w, w.persons["p_other"])]
+    assert got == ([(did, (PARTY,))] if admitted else []), got
 
 
 def test_every_listed_faction_is_a_faction():
     from ..data.rosters import roster
     assert roster("church_reach") <= roster("factions")
     assert sorted(roster("church_reach")) == sorted(ADMITTED)
+
+
+def test_an_unscoped_church_seat_opens_no_case_on_barred_land():
+    """A seat with no `scope_rung` sits over nothing and `open_case` reads its purview, which still asks the accused's land."""
+    w, _ = _world()
+    seat = Office("off_dicastery", "Dicastery", "S", ["determine"], faction="Church of Solmund")
+    w.offices[seat.id] = seat
+    assert seat.scope_rung is None
+    place = world_q.place_of(w, PARTY)
+    assert G.purview_reaches(w, seat, place) and not G.scope_reaches(w, seat, place, PARTY)
+    church_land(w, "R")
+    assert G.scope_reaches(w, seat, place, PARTY)
