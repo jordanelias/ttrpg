@@ -51,6 +51,7 @@ sure."; paperwork is free but capped; days were raised as a possibility.
 | R21 | The game is about gaining control of the peninsula by military domination, treaties or both, and ends by ushering in an era of peace and stability, with caste politics, religious conflicts and the rest resolved enough | agrees with canon `GD-1`; the code's ending counts only the territory half (`engine/season/rosters.yaml: endings`) |
 | R22 | States at every scale (characters, settlements and the rest) are understood in terms of that trajectory, and that is how strife functions | each is read by how it bears on control and on what still stands between the realm and peace; the two can pull against each other, and that tension is where choices lie (confirmed, §8, 43) |
 | R23 | The season of `..._part9.md` §2 (ninety days, travel and long jobs using days, five and five, free orders to people under you) is the one to design around | its lengths in days stay adjustable; building waits on an adopted plan |
+| R24 | The part that reads era, regime, strife, arc and story is built in the plan's first stage, once its short design is done | computed after a run, never stored, changes nothing in play; the design follows Jordan's sight of the Fable review |
 
 All five spans are temporal: "the legibility of aggregates of character(s) and events within contexts". The span
 form: context; characters and their parts; events; what opened it; its turns; what closed it, or still open; its
@@ -354,3 +355,6 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
 45. "4 Yes", to: "Is the time session's season the one you want to design around? It has ninety days, your five-and-five
     limits, travel and long jobs using up days, and free orders to people under you. I recommend yes, keeping the day
     lengths adjustable, since nobody has tested whether players run short." (2026-12-24, typed in the coordinating session)
+46. "yes, and they move only when hungry, homeless or in danger" (2026-12-24, typed in the coordinating session; the
+    "yes" answers: "Should the part that reads era, regime, strife, arc and story be built in the first stage instead
+    of near the end? I recommend yes, once its design is done."; the rest answers a question on townspeople moving)
