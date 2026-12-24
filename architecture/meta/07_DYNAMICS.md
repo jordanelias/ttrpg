@@ -190,5 +190,4 @@ seasons.
 # §8 · What must not propagate
 
 No pushed aggregate. No broadcast. **No cascade** — destroying a thing sets `until` on the tenures
-naming it and touches nothing else. **No within-season reaction at person scale:** *you anticipated,
-or you are late.* No signals, no subscription table.
+naming it and touches nothing else. **Reaction inside a season takes as long as the news does.** A person may answer, later in the same season, anything that has reached him; he may not answer what has not. *"You anticipated, or you are late"* holds for whatever happens before word arrives. ⚠ AMENDED 2026-12-24 (Jordan, R9, "1 Yes"; Jordan: "I think it should be days-based with travel accounted for"; R14, "yes"): read "**No within-season reaction at person scale:** *you anticipated, or you are late.*" No signals, no subscription table.
