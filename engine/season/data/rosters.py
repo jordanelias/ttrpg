@@ -785,6 +785,21 @@ for _k in RECORD_KINDS:
 if FORM_KEY not in RECORD_KIND_OPTIONAL.get(FORM_KIND, ()):
     raise Unspecified(f"`record_kinds.optional.{FORM_KIND}` lacks {FORM_KEY!r}, which `_mint_dispensation` writes (B32.05)", "rosters.yaml -- record_kinds.optional",
                       needs=f"`{FORM_KIND}: [{FORM_KEY}]`", law="v12 B32.03 -- the form a writ or covenant names is written into its content")
+# v17 NOTICE/2 (change 7): WHICH CONTENT KEY MARKS A RECORD OF A KIND AS A WARRANT (`rosters.yaml: warrant_sourced.mark`), written by `_eff_warrant` alone.
+WARRANT_MARK = dict(roster_map("warrant_sourced", "mark"))
+for _k, _m in WARRANT_MARK.items():
+    if _m not in RECORD_KIND_OPTIONAL.get(_k, ()):
+        raise Unspecified(f"`warrant_sourced.mark` names {_k!r}: {_m!r}, which is no `record_kinds.optional` key of that kind", "rosters.yaml -- warrant_sourced.mark",
+                          needs=f"a `record_kinds.optional.{_k}` member", law="change 7 -- a mark no document can carry would make no paper a warrant")
+
+
+def is_warrant(kind, content) -> bool:
+    """IS THIS PAPER A WARRANT? `content` is its `subject_matter` or the dict a content claim says (`person_q.content_said`). The one reading every
+    warrant reader asks: an order or a covenant is a `dispensation` too, and only the mark `warrant`'s effect writes makes it a warrant."""
+    mark = WARRANT_MARK.get(kind)
+    return mark is not None and isinstance(content, dict) and bool(content.get(mark))
+
+
 # v9 IN-12 step 10 (#453 §8.2, §9.3; K-19): THE `record_kinds` MEMBER A CONCEALED IDENTITY IS, and its
 # TWO content keys, read off the roster and never spelt: the first names the person the cover hides (`terms`), the second
 # (B11.64, CP-T06-07) the person whose NAME the cover borrows (`as`, `None` for a plain cover; its payload source is

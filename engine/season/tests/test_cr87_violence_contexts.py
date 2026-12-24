@@ -89,9 +89,9 @@ def test_war_context_an_enemy_stamp_forms_fight():
 def test_crime_context_a_warrant_addressed_to_him_forms_fight_and_one_he_only_made_does_not():
     w = P.tiny_world()
     kind = next(iter(set(V.WARRANT_SOURCED.values())))
-    _hold(w, A, "rec:w1", kind, {"terms": B, "to": (B,), "at": None, "force": None})       # he made it; it charges B's addressee
+    _hold(w, A, "rec:w1", kind, {"terms": B, "to": (B,), "at": None, "force": None, "warrant": True})       # he made it; it charges B's addressee
     assert not _fights(w, _q()), "the maker of a writ about B is not charged with it (the addressee test)"
-    _hold(w, A, "rec:w2", kind, {"terms": B, "to": (A,), "at": None, "force": None})
+    _hold(w, A, "rec:w2", kind, {"terms": B, "to": (A,), "at": None, "force": None, "warrant": True})
     assert _fights(w, _q())
 
 
@@ -656,7 +656,7 @@ def test_failure_forms_the_guards_capture_on_the_attacker(monkeypatch):
     from ..state.carriers import Record
     w, d, attacker, king, place = _guarded("hard")
     court = next(s for s in sorted(w.offices) if s != via and _may_close_custody(w, s, attacker))
-    w.records["rec_b3714_w"] = Record("rec_b3714_w", place, "dispensation", subject_matter={"terms": attacker, "to": (guard,), "at": None, "force": None})
+    w.records["rec_b3714_w"] = Record("rec_b3714_w", place, "dispensation", subject_matter={"terms": attacker, "to": (guard,), "at": None, "force": None, "warrant": True})
     w.add_tenure(Tenure("t_b3714_w_held", guard, "rec_b3714_w", "hold", since=0))
     monkeypatch.setattr(world_q, "_creating_act", lambda _w, rid: Act(id="x", actor=king, verb="issue", via=court) if rid == "rec_b3714_w" else None)
     w.discard_caches()

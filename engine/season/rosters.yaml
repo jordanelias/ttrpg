@@ -294,7 +294,7 @@ rosters:
     # that is already the kind's, a kind that is no member, and `form` on any kind but `dispensation`. SYN_A's `amounts` and `recites` (and `resolution`'s `recites`) are NOT
     # here: no act writes either yet, and a key lands with its writer (B32.09 writes `recites`). [ASSUMPTION; medium; Jordan to correct; revert: delete this block.]
     optional:
-      dispensation: [form]
+      dispensation: [form, warrant]
       account:      [to]      # v17 NEWS/3: the person the account concerns, `said.subject` where that is a person and not its writer; `give` then forms to him
 
   rung_kinds:
@@ -3475,7 +3475,8 @@ rosters:
       plan position IN-12 step 6 (`workplans/valoria_master_workplan_v9_part5.md`).
     note: >-
       WHICH VERBS TAKE THEIR `subject` FROM A HELD WARRANT, AND WHICH RECORD KIND IS THE WARRANT --
-      `verb: record kind`. ONE LOADER, `data/verbs.py::WARRANT_SOURCED`, read once beside the verb table and
+      `verb: record kind`. v17 NOTICE/2: A RECORD OF THAT KIND IS A WARRANT ONLY WHERE IT CARRIES `mark`'S KEY (`data/rosters.py::is_warrant`); an
+      order or a covenant is the same kind and licenses nothing, whatever its `terms` names (the sentences below about a `terms` naming a person read as of a marked paper). ONE LOADER, `data/verbs.py::WARRANT_SOURCED`, read once beside the verb table and
       refused at import when a line names a verb the table lacks or a kind `record_sourced_operands`
       gives no `subject` key; both readers below import it from there. A verb named here is formed person-side ONLY on a `subject` that a held
       Record of that kind names (`decision/options.py::opening_set`: `held_record_claims`, answered
@@ -3510,6 +3511,10 @@ rosters:
     values:
       seize: dispensation
       arrest: dispensation
+    # WHICH MARK SAYS A PAPER OF THAT KIND IS A WARRANT (v17 NOTICE/2, change 7): `record kind: content key`, a `record_kinds.optional` key that `warrant`'s
+    # effect alone writes. A `dispensation` without it is an order or a covenant and licenses no arrest or seizure. `data/rosters.py::is_warrant` is the one reading.
+    mark:
+      dispensation: warrant
 
   consent_acts:
     source: >-
