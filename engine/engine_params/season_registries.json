@@ -11443,7 +11443,7 @@
           "beneficiary_note": "`arrest`'s column and reason: custody is taken AGAINST the captive and FOR the seat that issued the warrant where one stands (B29.02), else the seat the act is exercised through, an Office no Candidate carries. (The writes land on the SUBJECT, as `fight`'s do, and a harm is not a benefit to the person harmed.)",
           "referent_class": "Person",
           "referent_class_note": "B11 lane A (the duel chain's reach, `challenge`'s repair and reason): FORMED ONLY ON A `Person`-CLASSED REFERENT, so the row no longer forms on a referent that is no person. The `existence` conjunct stays for a hand-built act. [ASSUMPTION; medium; Jordan to correct; revert: delete this column.]",
-          "requires": "the subject is a living individual, present where the actor is",
+          "requires": "the subject is a living individual, present where the actor is, not already held, and one some seat could hold (REFUSE/2)",
           "requires_typed": {
             "all": [
               {
@@ -11465,10 +11465,15 @@
                 "form": "relation",
                 "of": "actor",
                 "relation": "individual"
+              },
+              {
+                "form": "relation",
+                "of": "subject",
+                "relation": "holdable"
               }
             ]
           },
-          "requires_typed_note": "`fight`'s cell exactly (the `individual` conjuncts of v10 CP-T03-01 and IN-59 (a)'s `with` included), for `fight`'s reason: a cohort is never a party to a personal fight, and an attack needs the attacker where his target is. Refused with the row's one kind (`capture.refused`). [ASSUMPTION; medium; Jordan to correct; revert: hold `capture` until PC-10b's Record route lands.]",
+          "requires_typed_note": "`fight`'s cell and one conjunct more, `holdable` (REFUSE/2: not already held, and some seat could hold him); the rest (the `individual` conjuncts of v10 CP-T03-01 and IN-59 (a)'s `with` included) for `fight`'s reason: a cohort is never a party to a personal fight, and an attack needs the attacker where his target is. Refused with the row's one kind (`capture.refused`). [ASSUMPTION; medium; Jordan to correct; revert: hold `capture` until PC-10b's Record route lands.]",
           "counterparty": "subject",
           "counterparty_note": "THE CAPTIVE IS THE SECOND SIDE, `arrest`'s shape (`counterparty: subject`): the contest's opponent, and a man does not capture himself (the fold's `counterparty` clause refuses a hand-built self-capture; `opening_set` forms none).",
           "contests": "the body",
@@ -11492,7 +11497,7 @@
               "Tenure.since"
             ]
           },
-          "writes_note": "CP-T03-09: `loop/effects_combat.py::_eff_capture` -- `_eff_kill`'s wounds for each party by his own band, and, when the scene's `surrender` names the SUBJECT as the one who yielded, ONE `detain` EDGE, captive -> THE SEAT THAT ISSUED THE WARRANT the actor holds or has heard of where its seat could close the custody (`world_q.warrants_for`; B29.02), else THE SEAT THE ACT IS EXERCISED THROUGH (`Act.via`), opened where `may_warrant` and `_may_close_custody` both hold (`arrest`'s pair of tests, so an admitted act is never killed at the gate and a custody nothing could close is never opened). The captive stays in `w.persons`; a yield by the ACTOR opens nothing. The gate's `warrant` basis is unchanged.",
+          "writes_note": "CP-T03-09: `loop/effects_combat.py::_eff_capture` -- `_eff_kill`'s wounds for each party by his own band, and, when the scene's `surrender` names the SUBJECT as the one who yielded, ONE `detain` EDGE, captive -> THE SEAT THAT ISSUED THE WARRANT the actor holds or has heard of where its seat could close the custody (`world_q.warrants_for`; B29.02), else THE NEAREST SEAT AT OR ABOVE THE EXERCISED ONE (`Act.via`) whose holder could close it (WAR/5; `world_q.custody_seat`, which the cell's `holdable` asks before the fight), opened where `may_warrant` and `_may_close_custody` both hold (`arrest`'s pair of tests, so an admitted act is never killed at the gate and a custody nothing could close is never opened). The captive stays in `w.persons`; a yield by the ACTOR opens nothing. The gate's `warrant` basis is unchanged.",
           "emits": {
             "Declared": [
               "capture.declared"
@@ -11516,7 +11521,7 @@
           "emits_on_refusal": [
             "capture.refused"
           ],
-          "refusal_note": "FLAT: one kind for every failable clause, `fight`'s shape. Refusal conditions: the subject is no living individual, or is not where the actor is (the cell), the actor holds no seat granting `dispatch` (the eligibility clause shares the one kind), or the scene moved nobody: no yield and no wound (the write clause).",
+          "refusal_note": "FLAT: one kind for every failable clause, `fight`'s shape. Refusal conditions: the subject is no living individual, or is not where the actor is, or is already held or one no seat could hold (the cell), the actor holds no seat granting `dispatch` (the eligibility clause shares the one kind), or the scene moved nobody: no yield and no wound (the write clause).",
           "grade": "assumption",
           "grade_note": "[ASSUMPTION; medium; Jordan to correct; revert: hold `capture` until PC-10b's Record route lands] -- `-08` AM-C-03 (ladder step 4): the row, its terms and its custody are the completion item's; the bands and the scene are `fight`'s, ruled.",
           "source": "v10 CP-T03-09 (`workplans/valoria_master_workplan_v11_part13.md`, AM-C-03), on home T03 \u00a72 CP-T03-09 and `fight`'s row"

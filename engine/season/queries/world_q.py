@@ -136,7 +136,7 @@ from ..state.containment import ancestry, home_map, home_of, home_of_one  # noqa
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
-from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, purview_of, provide_land_holder, purview_reaches, scope_reaches, sits_over
+from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, may_warrant, purview_of, provide_land_holder, purview_reaches, scope_reaches, sits_over
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
@@ -6170,6 +6170,47 @@ def consented(w: World, actor: Optional[str], obj, via: Optional[str] = None) ->
     return not needs_count(w, obj) or bool(confirming_resolutions(w, actor, via, obj))
 
 
+def _warrant_custody_seat(w: World, actor: str, prisoner: str, verb: str = "arrest") -> Optional[str]:
+    """THE SEAT A CUSTODY OF `prisoner` GOES TO: the issuing seat (`issuing_seat`) of the first warrant `warrants_for` reads for `actor`
+    (held in tenure order, then addressed and heard of by id) whose seat's holder could close it (`_may_close_custody`); `None` where none
+    does. The one owner of `arrest`'s rule, which `capture`'s custody reads too (`14_VERBS_PHYSICAL_A` A1, A2)."""
+    return next((s for s in (issuing_seat(w, rid) for rid in warrants_for(w, actor, prisoner, verb))
+                 if s is not None and _may_close_custody(w, s, prisoner)), None)
+
+
+def _nearest_custody_seat(w: World, via: str, prisoner: str) -> Optional[str]:
+    """WAR/5: THE NEAREST SEAT AT OR ABOVE THE EXERCISED SEAT `via` WHOSE HOLDER COULD CLOSE A CUSTODY OF `prisoner` (`_may_close_custody`): `via` itself,
+    then the seats anchored on its rung and on each rung above (`containment.ancestry`), in id order at each; `None` where none can. `capture`'s custody,
+    and what a refusal before the fight asks."""
+    if _may_close_custody(w, via, prisoner):
+        return via
+    seat = w.offices.get(via)
+    if seat is None or seat.rung is None:
+        return None
+    for rung in ancestry(w, seat.rung):
+        for oid in sorted(o for o, off in w.offices.items() if off.rung == rung):
+            if _may_close_custody(w, oid, prisoner):
+                return oid
+    return None
+
+
+def _may_close_custody(w: World, seat: str, prisoner: str) -> bool:
+    """Could the seat's LIVE HOLDER close a `detain` the prisoner owns on it -- `may_determine`, the
+    predicate `state/gate.py`'s `determination` clause closes a restraint under (`pardon`'s basis)? An
+    unheld seat closes nothing."""
+    held = hold_force(w, seat)
+    return held is not None and may_determine(w, held.subject, seat, prisoner)
+
+
+def custody_seat(w: World, actor: str, via: Optional[str], prisoner: str) -> Optional[str]:
+    """REFUSE/2: THE SEAT A CAPTURE OF `prisoner` BY `actor` THROUGH `via` WOULD HOLD HIM ON, or `None` where the fight could hold nobody: he is already in custody
+    (`restrained`), the exercised seat may not take him (`may_warrant`), or no warrant's court (`_warrant_custody_seat`) and no seat at or above `via`
+    (`_nearest_custody_seat`) could close the custody. One owner, asked by `capture`'s cell before the fight (`holdable`) and by `_eff_capture` after it."""
+    if via is None or restrained(w, prisoner, DETAIN_KIND) or not may_warrant(w, actor, via, prisoner):
+        return None
+    return _warrant_custody_seat(w, actor, prisoner) or _nearest_custody_seat(w, via, prisoner)
+
+
 def warrants_heard(w: World, p: Person) -> tuple:
     """THE PERSONS A WARRANT ADDRESSED TO `p` AND HEARD OF NAMES (B29.01, A1), sorted, each once: the about-key content
     (`person_q.ABOUT_KEYS`) of each `addressed_records(w, p, <the `arrest` warrant kind>)` that is a person (`World.class_of`) and not `p`
@@ -9548,6 +9589,9 @@ class WorldReader:
             # REFUSE/2: IS `subject` NOT IN CUSTODY (`in_custody`, the reading `_seat_grants` asks). `arg` is not read. UNKNOWN for a side that is no person (`ID-5`).
             p = w.persons.get(subject)
             return UNKNOWN if p is None else not in_custody(p.tenures)
+        if stem == "holdable":
+            # REFUSE/2: WOULD SOME SEAT HOLD `subject` IF THE ACTOR TOOK HIM THROUGH THE EXERCISED SEAT (`custody_seat`, `_eff_capture`'s own question). `arg` is the actor. UNKNOWN for a side that is no person.
+            return UNKNOWN if arg != self._actor or subject not in w.persons else custody_seat(w, arg, self._via, subject) is not None
         if stem == "answerable":
             # REFUSE/2: IS THE CHALLENGE `subject` STILL `arg`'s TO ANSWER (`challenge_open`, WAR/1). UNKNOWN for a subject that is no Record or an `arg` who is no person.
             rec = w.records.get(subject)

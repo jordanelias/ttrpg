@@ -34,12 +34,12 @@ from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
 from ..state.gate import (
-    NO_CHANGE, PERSON_DIED, Change, Subject, death_subjects, may_muster, may_warrant, own_kinds, seat_faction,
+    NO_CHANGE, PERSON_DIED, Change, Subject, death_subjects, may_muster, own_kinds, seat_faction,
 )
 from ..state.ids import draw_factory
 
 from .effects_economy import _fall
-from .effects_information import _may_close_custody, _nearest_custody_seat, _warrant_custody_seat
+from ..queries.world_q import _may_close_custody, custody_seat
 from .effects_migration import _relocate, at_observed
 from .effects_shared import _debit, _detain_edge, _operand, _scaled, effect_for
 
@@ -591,10 +591,10 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     # act; returning `base` keeps the capture.
     if any(PERSON_DIED in s.kinds for s in base.subjects) or restrained(w, prisoner, DETAIN_KIND):
         return base
-    # B37.12 (`HAP_C` edit 8b, A-97): THE EXERCISED SEAT MAY TAKE HIM -- `may_warrant`, or he is the man this encounter's
-    # access draw stopped (`_stopped`), whom the gate's `detention` admits to the guard sworn to `via`.
-    if a.via is None or not (may_warrant(w, a.actor, a.via, prisoner) or stopped == prisoner):
+    if a.via is None:
         return base
+    # B37.12 (`HAP_C` edit 8b, A-97): THE EXERCISED SEAT MAY TAKE HIM -- `may_warrant` (asked in `custody_seat`, REFUSE/2), or he is the man this encounter's
+    # access draw stopped (`_stopped`), whom the gate's `detention` admits to the guard sworn to `via`.
     # B29.02 (`14_VERBS_PHYSICAL_A` A2 [ASSUMPTION; medium; Jordan to correct; revert: `seat = a.via`]): CUSTODY GOES TO THE COURT WHOSE WARRANT IT IS --
     # `_eff_arrest`'s rule (the issuing seat of the first warrant `warrants_for` reads whose holder could close the custody), read here and not
     # re-decided; with no such warrant it is the nearest seat at or above the exercised one whose holder could close it (WAR/5). THE STOPPED MAN IS HELD FOR `via` ALONE: his
@@ -603,7 +603,7 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if stopped == prisoner:
         seat = a.via if _may_close_custody(w, a.via, prisoner) else None
     else:       # WAR/5: a warrant's court first, else the nearest seat at or above the exercised one whose holder could close the custody
-        seat = _warrant_custody_seat(w, a.actor, prisoner) or _nearest_custody_seat(w, a.via, prisoner)
+        seat = custody_seat(w, a.actor, a.via, prisoner)
     if seat is None:
         return base
     nt = _detain_edge(w, a, prisoner, seat)
