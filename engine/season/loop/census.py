@@ -15,16 +15,75 @@ INDIVIDUATION IS A REFUSAL"*): a `dispatch` naming an id the world does not hold
 
 from __future__ import annotations
 
+from functools import lru_cache
+
+from engine.substrate.descriptors import HERITAGES
+
+from ..data import files
 from ..data.matrix import Step
+from ..data.rosters import load_yaml
+from ..gaps import Unspecified
 from ..queries import world_q
 from ..state.attribution import causing_act
 from ..state.carriers import Person, Rung, Tenure, generated_attributes
+from ..state.containment import descendants, parent_of
 from ..state.gate import Token
+from ..state.ids import draw_factory
 from ..state.world import rung_kind_ascends
 from ..trace_log import TRACE
 # The refusal kind a demand rides on: declared on `dispatch`'s row (`verb_table.yaml`), earned at
 # the fold, and spelled once there.
 from .resolve import PERSON_DEMANDED
+
+
+# -- NAM-1 (v17 W02): WHO A NEW PERSON IS CALLED ------------------------
+# ⚠ TO MOVE INTO `data/files.py` once card X, which holds that file, has merged.
+NAMES_YAML = files.REPO_ROOT / "references" / "names_by_heritage.yaml"
+NAME_PARTS = ("given", "family")
+
+
+@lru_cache(maxsize=None)
+def name_lists() -> dict:
+    """`{heritage: {"given": [...], "family": [...]}}` from `references/names_by_heritage.yaml`. Refused: a key set
+    that is not the registry's five heritages, a row that is not the two lists, an empty list, a name twice in one."""
+    raw = load_yaml(NAMES_YAML.read_text(encoding="utf-8")) or {}
+    ok = set(raw) == set(HERITAGES) and all(
+        isinstance(row, dict) and set(row) == set(NAME_PARTS)
+        and all(isinstance(v, list) and v and all(isinstance(n, str) and n for n in v) and len(set(v)) == len(v)
+                for v in row.values())
+        for row in raw.values())
+    if not ok:
+        raise Unspecified(
+            "`names_by_heritage.yaml`", "references/names_by_heritage.yaml",
+            needs=f"exactly the heritages {', '.join(HERITAGES)}, each with non-empty lists {NAME_PARTS} of distinct names",
+            law="NAM-1 -- a name list that does not cover the heritage roster names nobody of the missing heritage")
+    return raw
+
+
+def _heritage_at(w, at: str):
+    """THE HERITAGE OF THE CROWD LIVING WHERE A PERSON IS MINTED, or `None`. A crowd is a `Person` at weight > 1 whose
+    residence is in the rung or under it. The heaviest wins, then the first by id; a crowd with no heritage (a guard)
+    says nothing. Where the rung has none under it, its parents are asked in turn, no higher than the territory, so a
+    newcomer at a hearth is their town's. [ASSUMPTION; Jordan to correct]"""
+    homes = world_q.residence_of(w)
+    rung = at
+    while rung is not None:
+        here = {rung, *descendants(w, rung)}
+        crowds = [p for pid, home in homes.items()
+                  if home in here and (p := w.persons[pid]).is_cohort and p.heritage is not None]
+        if crowds:
+            return min(crowds, key=lambda p: (-p.weight, p.id)).heritage
+        if w.rungs[rung].kind == "territory":
+            break
+        rung = parent_of(w, rung)
+    return None
+
+
+def _name_of(world_seed: int, pid: str, heritage: str) -> str:
+    """A function of (seed, person id, heritage) alone: one keyed draw per list, so a longer list moves only its own."""
+    draw = draw_factory(world_seed, lambda: 0)
+    lists = name_lists()[heritage]
+    return " ".join(lists[part][draw(pid, f"name.{part}").die(0, len(lists[part]) - 1)] for part in NAME_PARTS)
 
 
 # -- CENSUS -- shares WITNESS's join (S29) ------------------------------
@@ -98,7 +157,10 @@ def _individuate(w, pid: str, at: str) -> None:
     # `-age_at_build`, i.e. that old at tick 0, and so older by every season the realm has run.
     # `attributes`: the sheet is drawn by the build's own owner (B01a.02), passed to the constructor and not
     # assigned after it; it is a function of (seed, id, key) and never of the tick of the mint.
-    w.persons[pid] = Person(pid, pid, born=w.tick - w.fixtures.get("age_at_build"),
+    # NAM-1: the id is kept; only the shown name and the descent are the crowd's. No crowd there, the id is the name.
+    heritage = _heritage_at(w, at)
+    name = pid if heritage is None else _name_of(w.world_seed, pid, heritage)
+    w.persons[pid] = Person(pid, name, heritage=heritage, born=w.tick - w.fixtures.get("age_at_build"),
                             attributes=generated_attributes(w.world_seed, pid,
                                                             w.fixtures.get("generated_attribute_range")))
     w.rungs[pid] = Rung(pid, "person")
