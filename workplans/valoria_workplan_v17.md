@@ -254,11 +254,11 @@ Taken in this order when a track has no next card. An item is taken only if it s
 
 1. Cards marked "not ready" at the review, and late hand-backs, once a card is written.
 2. New reds from READ-1; then failing season tests the repair sessions left.
-3. Requirement conditions 4.a, 4.c2, 4.c4 and 4.c5: one session each, following one failed instance by hand to its first missing fact.
+3. Requirement conditions 4.a, 4.c2 and 4.c5: already traced; what is left is part 3's cards. 4.c4: part 5's INST-3.
 4. Content that is data only (`13_content.md`), shipped on and marked `[ASSUMPTION; Jordan to correct]`.
 5. Work held for want of a design: who admits a joiner to a faction, flight from a fight, a council's grant of a levy. Opus or Fable writes one page; it is built only if Jordan answers.
 6. Readings v16 left unrun: `H-1596`'s dose grids and the settings' sweeps. Machine time, few tokens.
-7. The two mass-battle tests recorded as known red (`tests/valoria/conftest.py`, `ED-MB-0061`).
+7. Part 5's FIX-1. The other recorded mass-battle red goes to Jordan (part 5 §9).
 8. Constants still read from `systems/` (rows of `sim_params.json`), leaving threadwork, which is held.
 9. The Godot kernel and view client, only if Jordan adds that repository [DEFAULT: J3, left out].
 

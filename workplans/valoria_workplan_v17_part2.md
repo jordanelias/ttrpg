@@ -103,9 +103,9 @@ Repair the answer where it is wrong [I]: today `_occasion_ids` returns nothing f
 
 **May write.** `state/carriers.py::Act` (the field, outside equality as `after` is); `loop/resolve.py`: `_occasion_ids`, `_act_events`; `state/attribution.py::prompt_of` (new); `rosters.yaml: standing_occasion_opened_by` (missing rows only); one test file, suite `in`.
 
-**Sources.** `11_time.md` S2; `loop/resolve.py::_occasion_ids` and `queries/world_q.py::occasioned_by` docstrings; part 5's RUN-2, if it has reported.
+**Sources.** `11_time.md` S2; `loop/resolve.py::_occasion_ids` and `queries/world_q.py::occasioned_by` docstrings.
 
-**Waits on.** Nothing. If RUN-2 has not reported, trace one such person yourself and quote the three steps.
+**Waits on.** Nothing. Trace one such person yourself and quote the three steps.
 
 **Wrong if.** In one season, a `comply` does not name the order's Event as its prompt; or an act from a standing want names any; or a prompt names an Event later in the log than the act's own. Also quote `python -m engine.season.harness.arc --seed s --seasons 4 --threads` at seeds 0 and 1, before and after:
 unchanged at 0 and 1 means the fault is in `arc.py`, which is SPANS'; say so and stop.
