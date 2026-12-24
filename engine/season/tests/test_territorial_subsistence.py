@@ -47,7 +47,7 @@ from pathlib import Path
 
 import pytest
 
-from ..data import files
+from ..data import files, tensions
 from ..data.fixtures import SUBSISTENCE_X1
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import PURSUITS, table
@@ -295,6 +295,14 @@ def test_se01_the_sweep_has_a_control_and_at_least_one_live_arm():
         "(REM-52 ships H-125's live arm; revert 0 is the delegated pick's own)")
 
 
+@pytest.fixture
+def no_cards():
+    """The clock these tests read alone: no card of the deck falls (v17 DEC-3)."""
+    with tensions.deck_replaced(()):
+        yield
+
+
+@pytest.mark.usefixtures("no_cards")
 @pytest.mark.parametrize("arm", LIVE_ARMS)
 def test_24f_falsifier_in_dearth_the_office_holder_keeps_his_body_and_the_cohort_does_not(arm):
     """`_part2` 24f's FALSIFIER, verbatim: *"Under a non-zero `body_step` arm: a `weight == 1`
@@ -339,7 +347,7 @@ def test_24f_falsifier_in_dearth_the_office_holder_keeps_his_body_and_the_cohort
     assert fell and fell <= set(_cohorts(w)), f"a body.changed about a non-cohort: {fell}"
     assert all(w.persons[pid].body == before[pid] for pid in w.persons if pid not in _cohorts(w))
 
-
+@pytest.mark.usefixtures("no_cards")
 def test_24f_control_at_the_control_body_step_no_body_moves_in_the_same_dearth():
     """THE PAIRED CONTROL: the same realm, the same first draw, `body_step` swept to `H-125`'s control
     arm. The cohorts are short and no body moves, so the fall above is `body_step`'s. v10 REM-52: the
