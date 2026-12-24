@@ -668,7 +668,8 @@ def _organise(record: dict, op: str, facts) -> tuple:
         from modules.mass_battle.troop_types.presets import ROLE_OF       # inside: `presets` reads this module (`cohort_claims`)
         names, cmds = {sf['name'] for sf in units}, []
         kinds = [sf['troop_type'] for sf in units]
-        totals = {t: sum(_held(sf) for sf in units if sf['troop_type'] == t) + sum(n for _c, k, n in record['trained'] if k == t) for t in waiting}
+        under_arms = by_type(record)
+        totals = {t: under_arms[t] for t in waiting}
         for t in units_to_form(totals, {t: kinds.count(t) for t in waiting}, UNIT_CAP - len(units)):
             n = next(i for i in range(1, UNIT_CAP + 2) if f'{t}-{i}' not in names)
             names.add(f'{t}-{n}')

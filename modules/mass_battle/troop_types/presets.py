@@ -24,7 +24,7 @@ the registry's and `config.py`'s. Revert: a faction's army is whatever its leade
 from __future__ import annotations
 
 from modules.mass_battle.armies import UNIT_CAP
-from modules.mass_battle.armyrecord import FOOTING_SHARE, cohort_claims, deal, units_to_form
+from modules.mass_battle.armyrecord import DEFAULT_FOOTING, FOOTING_SHARE, cohort_claims, deal, units_to_form
 from modules.mass_battle.config import BLOCK_SIZE, UNIT_ROUT_FLOOR
 from modules.mass_battle.orderofbattle import doctrine_orders
 from modules.mass_battle.troop_types import table
@@ -50,7 +50,7 @@ def plan(q) -> tuple:
     and `others` (the other armies' records, whose claims on a cohort count against it). An empty plan means the
     faction can raise nobody."""
     cohorts = sorted(q.cohorts)
-    footing = FOOTING_SHARE['peace']                    # W6: an army is raised to its peace strength, so a war has someone to recruit
+    footing = FOOTING_SHARE[DEFAULT_FOOTING]             # peace; W6: an army is raised to its peace strength, so a war has someone to recruit
     shares = table.doctrine_shares(q.doctrine)
     given = {c: cohort_claims(None, q.others, c) for c, _w, _s in cohorts}
     raised: list = []                                   # (cohort, type, count) in the order asked for
