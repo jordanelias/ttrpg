@@ -8919,7 +8919,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # sixteenth entry, with its own measurement: `engine/season/tests/test_vb_d_orders.py::test_d3_a_writ_is_minted_at_every_band_with_its_force`
     # folds it through the real seam over 40 seeds (all four bands; the writ minted at each, its `force` the band).
     # v12 B21b.18 (CP-T09-09, AM-F-17): `conspire` IS contested (`a standing`, `retain`'s prize, against the man invited, `to`), the eighteenth entry, with its own measurement:
-    # `engine/season/tests/test_cp_t09_conspire.py` folds it through the real seam (the first act lays a plot, a won invitation to a held plot opens his `commit`, a lost one is `plot.refused`).
+    # `engine/season/tests/test_cp_t09_conspire.py` folds it through the real seam (the first act lays a plot, a won invitation to a held plot opens his `commit`, a lost one is `plot.declined`).
     # v12 B21b.16 (CP-T09-07 (a), AM-F-15): `retain` IS contested (`a standing`, `tell`'s and `issue`'s prize, against the person offered service, `to`), the
     # seventeenth entry, with its own measurement: `engine/season/tests/test_cp_t09_retain.py` folds it through the real seam (a won offer opens his `oblige`,
     # a lost one is `retain.declined`, and over dice seeds 0-9 a man with a rival tie declines more of the same offers).
