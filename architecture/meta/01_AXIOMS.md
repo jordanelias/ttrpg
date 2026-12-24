@@ -161,9 +161,14 @@ it, including one the chain currently states as a coordinate law.
 
 ---
 
-### **AX-5 · THE WORLD MOVES BY ITSELF IN EXACTLY THREE WAYS: MATTER, BODIES, AND THE FADING OF MEMORY.**
+### **AX-5 · THE WORLD MOVES BY ITSELF IN EXACTLY FOUR WAYS: MATTER, BODIES, THE FADING OF MEMORY, AND EVENTS DRAWN FROM A DECK.**
 
-> Nobody wound any of the three, and you cannot bribe silt.
+> Nobody wound any of the four, and you cannot bribe silt.
+
+⚠ **AMENDED 2026-12-24 (v17 DRW-1; the ruling it rests on is cited on that pull request): THE FOURTH MOTION.** Weather, sickness, tears in
+the substrate and the doings of powers outside the peninsula fall as cards drawn at MATTER (`loop/matter.py::draw_cards`, one row of the write
+matrix per thing a card may change). **A drawn event never acts on peninsular society**: it changes only a physical or outside fact, never a
+stance, a seat, a tenure or a count of strife, and it never chooses or acts for a person. Below, "three" is the list as it stood before this.
 
 **Why it is axiomatic, and why it is stated as a LIST rather than as a prohibition.** ⚠ **This is a
 correction to how the chain states it.** The chain's L5 reads *"every clock … was set by a nameable

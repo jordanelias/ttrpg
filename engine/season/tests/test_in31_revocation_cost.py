@@ -287,11 +287,11 @@ def _realm(place=True):
 
 def _exit_run(place=True):
     """NPC-020 revokes, by hand-built acts through the fold: the appointed Lord Steward through
-    `off_duke_valorsmark` (non-judging), the elected Duke of Varfell and the `None` Duchess of Hafenmark
-    through `off_king`. `{office: (kinds, opened)}`."""
+    `off_duke_valorsmark` (non-judging), the elected Duke of Varfell and the Duchess of Hafenmark
+    (`inheritance` since H-1659, #737; `None` before) through `off_king`. `{office: (kinds, opened)}`."""
     w, d = _realm(place)
     assert {o: w.offices[o].conferral for o in (_STEWARD, _VARFELL, _HAFEN)} == {
-        _STEWARD: "appointed", _VARFELL: "elected", _HAFEN: None}
+        _STEWARD: "appointed", _VARFELL: "elected", _HAFEN: "inheritance"}
     out = {o: _fold(w, d, _revoke(f"rv_in31_{o}", "p_npc_020", o, via))
            for o, via in ((_STEWARD, "off_duke_valorsmark"), (_VARFELL, "off_king"),
                           (_HAFEN, "off_king"))}
