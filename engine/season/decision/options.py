@@ -22,7 +22,7 @@ from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, 
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
-from ..data.instruments import PEACE_FORM, forms_made_by     # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
+from ..data.instruments import PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
@@ -343,7 +343,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 if records is None:
                     records = held_record_claims(p, tick, decay)
                 on -= {_content_answer(c, "subject") for c in records
-                       if (content_said(c) or {}).get(FORM_KEY) == PEACE_FORM and addressed_to(content_said(c), p.id)}
+                       if (content_said(c) or {}).get(FORM_KEY) in PEACE_FORMS and addressed_to(content_said(c), p.id)}
             refs = tuple(r for r in refs if r not in on)
         # v9 IN-12 step 13 (`rosters.yaml: own_stance_declines`): A VERB A PERSON FORMS ONLY ON A REFERENT HE
         # HOLDS A ROW AGAINST -- `forgive` (#453 §9.4's person-side own-state decline). His own stance rows
@@ -2109,7 +2109,9 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None)
     seat = seat if seat is not None else exercised_seat(p, row)
     granted = frozenset(a for t in p.tenures if t.kind == "hold" and t.live and t.object == seat for a in t.granted_acts) if seat else frozenset()
     forms = forms_made_by(row.verb, granted)
-    return [b if f is None else {**b, FORM_KEY: f} for b in bags for f in forms]
+    # BONDS/4 (v17): A PEACE IS OFFERED ONLY ON A WAR HE HAS HEARD DECLARED -- his own ledger's `war.declared` claim on the bag's subject. No World.
+    wars = {c.subject for c in p.ledger if c.predicate == "war.declared"} if not set(PEACE_FORMS).isdisjoint(forms) else frozenset()
+    return [b if f is None else {**b, FORM_KEY: f} for b in bags for f in forms if f not in PEACE_FORMS or b.get("subject") in wars]
 
 
 def _stores_giver(row: "VerbRow") -> Optional[str]:

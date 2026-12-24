@@ -168,8 +168,9 @@ def _load() -> tuple:
 
 
 INSTRUMENTS, BARE_MADE_BY = _load()
-PEACE_FORM = "peace"   # the `instruments.yaml` row whose terms are a war (BONDS/4, v17): the fold and the chooser both ask for it by name
-assert PEACE_FORM in INSTRUMENTS, "instruments.yaml lost its `peace` row"
+PEACE_LETTER = "peace_letter"                 # the peace that is delivered; `peace` goes by envoy (BONDS/4, v17)
+PEACE_FORMS = ("peace", PEACE_LETTER)          # the `instruments.yaml` rows whose terms are a war: the fold, the chooser and WITNESS ask for them by name
+assert set(PEACE_FORMS) <= set(INSTRUMENTS), "instruments.yaml lost a peace row"
 
 
 def forms_made_by(verb: str, granted) -> tuple:

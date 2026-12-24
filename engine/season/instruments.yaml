@@ -90,6 +90,19 @@ forms:
     grade:       assumption
     source:      "ED-FA-0058; v17 part 3 card BONDS/4"
 
+  # BONDS/4: THE SAME PEACE SENT BY LETTER. The maker chooses it as the other form (`choice_sourced`: `covenant: [form]`); WITNESS delivers its text to its addressee wherever they stand
+  # (`loop/witness.py`), while `peace` above goes by envoy, handed over with `give`. No other covenant travels (C29).
+  - id:          peace_letter
+    made_by:     covenant
+    grantor_act: issue
+    term:        null
+    lapse:       reverts
+    due:         []
+    forbears:
+      - {by: grantor, kind: march.declared, over: grantee}
+    grade:       assumption
+    source:      "ED-FA-0058; C29; v17 part 3 card BONDS/4"
+
   - id:          farm
     made_by:     covenant
     grantor_act: issue

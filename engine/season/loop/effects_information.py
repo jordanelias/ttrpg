@@ -21,7 +21,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.substrate import composition
 
 from ..data.arrangements import ARRANGEMENTS, RITES, kind_at, kinds_of
-from ..data.instruments import INSTRUMENTS, PEACE_FORM      # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.instruments import INSTRUMENTS, PEACE_FORMS     # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.rosters import WARRANT_MARK                     # v17 NOTICE/2: the mark `warrant`'s effect writes
 from ..data.rosters import is_faction_proposition
@@ -422,7 +422,7 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     BONDS/2 (v17): THE MAKER IS BOUND BY WHAT HE DRAFTS. His own `commit` to the terms opens in the same write (`_commit_edge`, as `_eff_conspire` does for a plotter's plot),
     unless he already holds a live one, the terms are a war, or they are a faction's creed. No band: the draw was the drafting's, carried by the instrument's `force`, not the strength of his word."""
     terms = _operand(a, "subject")
-    if isinstance(a.payload, dict) and a.payload.get(FORM_KEY) == PEACE_FORM and w.propositions[terms].mood != WAR_MOOD:
+    if isinstance(a.payload, dict) and a.payload.get(FORM_KEY) in PEACE_FORMS and w.propositions[terms].mood != WAR_MOOD:
         return NO_CHANGE     # BONDS/4: a peace is drawn up on a war and on nothing else
     made = _mint_dispensation(w, a, None if res is None else res.degree)
     # His word opens only where it is a word of his own to give: not a war (`at_war` reads a live commit as waging it, so offering terms on a war would join him to it), and not a
@@ -1988,7 +1988,7 @@ def _holds_peace(w: "World", actor: str, war: str) -> bool:
     for t in (person.tenures if person is not None else ()):
         rec = w.records.get(t.object) if t.kind == "hold" and t.live else None
         said = rec.subject_matter if rec is not None and rec.kind == "dispensation" else None
-        if (isinstance(said, dict) and said.get(FORM_KEY) == PEACE_FORM and said.get("terms") == war
+        if (isinstance(said, dict) and said.get(FORM_KEY) in PEACE_FORMS and said.get("terms") == war
                 and addressed_to(said, actor)):
             return True
     return False
