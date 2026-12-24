@@ -228,21 +228,22 @@ def test_plan_without_sites_is_levy_alone_and_without_people_is_empty():
     assert {c["troop_type"] for v, c in p if v == "recruit"} == {"levy"}, "no Site, no trained troops"
     # B17.16: a weight is 1,000 troops, so these sub-block cohorts are the fractions of one that the old 30-a-weight premise meant
     assert _plan(()) == () and _plan(_cohorts(1, weight=0.03)) == ()                       # 30 troops
-    assert _plan(_cohorts(1, weight=0.09)) == (), "90 troops clear a unit's floor but not the army's block: it would rout at once"
-    assert _plan(_cohorts(1, weight=0.12))[0][0] == "recruit", "control: 120 troops clear the block"
+    # v17 ARMY/1: an army is raised to its PEACE strength (`armyrecord.FOOTING_SHARE`, a quarter), so the same two edges sit at four times the weight
+    assert _plan(_cohorts(1, weight=0.36)) == (), "90 troops at peace clear a unit's floor but not the army's block: it would rout at once"
+    assert _plan(_cohorts(1, weight=0.48))[0][0] == "recruit", "control: 120 troops at peace clear the block"
 
 
 def test_plan_drops_a_group_that_would_rout_and_gives_its_room_to_the_levy():
-    # six cohorts of weight 0.3 (300 troops: the premise's weight 10 at 30 a weight, B17.16), a stable in one only: its horse is one
-    # cohort's fifth of its cap, under the floor
+    # six cohorts of weight 1.2 (1,200 troops each, 300 at peace), a stable in one only: its horse is one
+    # cohort's fifth of its peace strength, under the floor
     share = dict((c, s) for c, s, _t in table.doctrine_shares("balanced"))["mounted"]
-    horse = int(R.under_arms_cap(0.3) * share)
+    horse = int(R.under_arms_cap(1.2) * share * A.FOOTING_SHARE['peace'])
     assert horse < UNIT_ROUT_FLOOR <= 2 * horse, "fixture: one cohort's horse routs, two cohorts' do not"
-    one = _cohorts(5, 0.3) + (("c99", 0.3, {"barracks": FULL, "stable": FULL}),)
+    one = _cohorts(5, 1.2) + (("c99", 1.2, {"barracks": FULL, "stable": FULL}),)
     types = {c["troop_type"] for v, c in _plan(one) if v == "recruit"}
     assert "cavalry" not in types and "heavy_infantry" in types
     # CONTROL, one change: a second stable brings the horse over the floor
-    two = _cohorts(4, 0.3) + (("c98", 0.3, {"stable": FULL}), ("c99", 0.3, {"barracks": FULL, "stable": FULL}))
+    two = _cohorts(4, 1.2) + (("c98", 1.2, {"stable": FULL}), ("c99", 1.2, {"barracks": FULL, "stable": FULL}))
     assert "cavalry" in {c["troop_type"] for v, c in _plan(two) if v == "recruit"}
 
 
@@ -282,14 +283,14 @@ def test_install_raises_a_whole_organised_army_through_the_real_fold():
     assert rec["strategy"] == "envelopment" and not rec["trained"], "everything raised is in a unit"
     sizes = {sf["name"]: sum(n for _c, n in sf["assigned"]) for sf in rec["units"]}
     assert set(sizes) == {"heavy_infantry", "crossbow", "cavalry", "levy"}, sizes
-    assert min(sizes.values()) >= UNIT_ROUT_FLOOR and sum(sizes.values()) == CROWN_COHORTS * R.under_arms_cap(CROWN_COHORT_WEIGHT) == 9600
+    assert min(sizes.values()) >= UNIT_ROUT_FLOOR and sum(sizes.values()) == CROWN_COHORTS * R.under_arms_cap(CROWN_COHORT_WEIGHT) * A.FOOTING_SHARE['peace'] == 2400, "raised to peace strength"
     for c in _governed_cohorts(w, CROWN):
         assert sum(A.by_type(rec, c).values()) <= R.under_arms_cap(CROWN_COHORT_WEIGHT), "no cohort over its cap"
-    # the menu agrees: nothing left to raise, and its advisories are exactly what the ruled minimums say of these sizes
+    # the menu agrees: the men above the peace strength are still there for a war to recruit, and its advisories are exactly what the ruled minimums say of these sizes
     # (B17.15: a unit under four cells, an army under 1,000 troops; the shipped scale is B17.16's)
     cmd = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == world_q.army_of(w, CROWN))
     m = MM.menu(w, cmd)
-    assert m.commands and not m.raise_ and not {a[0] for a in m.advisories} & {"army_routs", "unassigned"}
+    assert m.commands and m.raise_ and not {a[0] for a in m.advisories} & {"army_routs", "unassigned"}
     small = {n for n, k in sizes.items() if k < MIN_CELLS_PER_UNIT * CELL_FLOOR}
     assert {a[1] for a in m.advisories if a[0] == "unit_routs"} == small
     assert any(a[0] == "army_troops" for a in m.advisories) == (sum(sizes.values()) < MIN_ARMY_TROOPS)
@@ -358,7 +359,8 @@ def _wins_vs_the_churchs_territory(sites):
     return sum(field_degree(fn(inp, draw.seeded(draw.H2("test_army_menu_presets", s)))) == WON for s in SEEDS)
 
 
-def test_a_preset_army_with_sites_beats_a_town_s_levy_and_the_sites_are_why():
+def test_a_preset_army_with_sites_beats_a_town_s_levy_and_the_sites_are_why(monkeypatch):
+    monkeypatch.setitem(A.FOOTING_SHARE, "peace", 1.0)      # this measures what the SITES are worth, at the full strength the window below was picked at; the peace raise is the test above's
     with_sites, levy_only = _wins_vs_the_churchs_territory(True), _wins_vs_the_churchs_territory(False)
     assert with_sites >= len(SEEDS) // 2, with_sites
     assert with_sites > levy_only, ("CONTROL: the same troops as levy alone", with_sites, levy_only)

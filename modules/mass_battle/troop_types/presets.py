@@ -12,7 +12,7 @@ horse for the flanks, and levy filling whatever room is left, as the reserve. TH
 `references/troops.yaml: doctrines` names the shares an army is raised in (`troop_types/table.py::doctrine_shares`), `balanced` 45% heavy foot, a quarter
 missile, a fifth horse and the rest levy, and `q.doctrine` is the army's own.
 
-Each cohort gives each class its share of its own cap, in the best type of that class its Sites allow. A
+Each cohort gives each class its share of its own peace strength (`armyrecord.FOOTING_SHARE`), in the best type of that class its Sites allow. A
 type the faction has no Site for is skipped (`recruitment.recruit_limit` reads 0), so a realm without a barracks, a
 range or a stable fields levy alone -- which holds a line and cannot press an attack (a named limit, HANDOFF_MB).
 An army that would come to fewer than `BLOCK_SIZE` troops is not raised at all (it routs at once). A group of fewer than `UNIT_ROUT_FLOOR` troops is not raised: it would rout at the first check, and
@@ -23,7 +23,8 @@ the registry's and `config.py`'s. Revert: a faction's army is whatever its leade
 """
 from __future__ import annotations
 
-from modules.mass_battle.armyrecord import cohort_claims
+from modules.mass_battle.armies import UNIT_CAP
+from modules.mass_battle.armyrecord import FOOTING_SHARE, cohort_claims, deal, units_to_form
 from modules.mass_battle.config import BLOCK_SIZE, UNIT_ROUT_FLOOR
 from modules.mass_battle.orderofbattle import doctrine_orders
 from modules.mass_battle.troop_types import table
@@ -49,6 +50,7 @@ def plan(q) -> tuple:
     and `others` (the other armies' records, whose claims on a cohort count against it). An empty plan means the
     faction can raise nobody."""
     cohorts = sorted(q.cohorts)
+    footing = FOOTING_SHARE['peace']                    # W6: an army is raised to its peace strength, so a war has someone to recruit
     shares = table.doctrine_shares(q.doctrine)
     given = {c: cohort_claims(None, q.others, c) for c, _w, _s in cohorts}
     raised: list = []                                   # (cohort, type, count) in the order asked for
@@ -68,7 +70,7 @@ def plan(q) -> tuple:
         trial = []
         snapshot = {c: dict(g) for c, g in given.items()}
         for c, w, sites in cohorts:
-            want = int(under_arms_cap(w) * share)
+            want = int(under_arms_cap(w) * share * footing)
             for t in types:
                 n = min(want, room(c, w, sites, t))
                 if n > 0:
@@ -84,10 +86,10 @@ def plan(q) -> tuple:
         for c, t, n in trial:
             if by_t[t] >= UNIT_ROUT_FLOOR:
                 take(c, t, n)
-    # The levy takes the rest of every cohort's room, as the reserve, if it comes to a standing unit.
+    # The levy takes the rest of every cohort's peace strength, as the reserve, if it comes to a standing unit.
     levy = []
     for c, w, sites in cohorts:
-        n = room(c, w, sites, 'levy')
+        n = min(room(c, w, sites, 'levy'), int(under_arms_cap(w) * footing) - sum(m for k, _t, m in raised if k == c))
         if n > 0:
             levy.append((c, 'levy', n))
     if sum(n for _c, _t, n in levy) >= UNIT_ROUT_FLOOR:
@@ -100,12 +102,17 @@ def plan(q) -> tuple:
     order = [x for _k, _s, ts in shares for x in ts] + ['levy']        # the doctrine's order, the reserve last
     types = sorted({t for _c, t, _n in raised}, key=order.index)
     cmds = [('recruit', {'cohort': c, 'troop_type': t, 'count': n}) for c, t, n in raised]
+    totals = {t: sum(n for _c, k, n in raised if k == t) for t in types}
+    new_units = units_to_form(totals, {}, UNIT_CAP)     # W6: each type cut under the ceiling; what the cap leaves no unit for waits trained
+    names = {t: [t if k == 0 else f'{t}-{k + 1}' for k in range(new_units.count(t))] for t in types}
     for t in types:
         role = ROLE_OF[t]
-        cmds.append(('form_unit', {'name': t, 'troop_type': t, **({'role': role} if role else {})}))
-    cmds += [('assign_troops', {'name': t, 'cohort': c, 'count': n}) for c, t, n in raised]
+        cmds += [('form_unit', {'name': nm, 'troop_type': t, **({'role': role} if role else {})}) for nm in names[t]]
+    for t in types:
+        cmds += [('assign_troops', {'name': nm, 'cohort': c, 'count': n})
+                 for nm, c, n in deal([(nm, 0, 0) for nm in names[t]], [(c, n) for c, k, n in raised if k == t])]
     for t in types:                                     # B20.10: the doctrine's orders, each unit by the row of its class (`balanced` has none: no command)
         post, orders = doctrine_orders(q.doctrine, t)
         if orders:
-            cmds.append(('order_unit', {'name': t, 'standing_orders': orders, **({'post': post} if post else {})}))
+            cmds += [('order_unit', {'name': nm, 'standing_orders': orders, **({'post': post} if post else {})}) for nm in names[t]]
     return tuple(cmds)

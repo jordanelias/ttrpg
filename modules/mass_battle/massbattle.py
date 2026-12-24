@@ -22,6 +22,7 @@ from modules.mass_battle import config as _config
 from modules.mass_battle.config import (STAMINA_MAX, COMMAND_DEFAULT, MAX_TROOPS_PER_UNIT, MIN_ARMY_TROOPS,
                                         MIN_UNITS_PER_ARMY, OCTAGON_DMG_MULT, ROLE_SPEC, TICKS_PER_PHASE)
 from modules.mass_battle.armies import UNIT_CAP
+from modules.mass_battle.armyrecord import units_needed
 from modules.mass_battle.core.contact import (_DEFAULT_ROLLER, _apply_order, _distance_steps, check_orders, command_roll, find_contacts, give_order,
                                                 steadiness)
 from modules.mass_battle.core.contact_draw import COVER_WALLS
@@ -239,7 +240,7 @@ def _unit_counts(troops):
     side that raises at least `MIN_ARMY_TROOPS` is at least `MIN_UNITS_PER_ARMY` units in all, the extra cuts going to the largest
     unit first (the tie to the earlier person). A side below the army's floor is not cut further: it is under the ruled minimum
     and `armyrecord`'s form-time warning is where that is said, as `geometry.footprint_for` leaves a unit below its own."""
-    counts = [max(1, math.ceil(t / MAX_TROOPS_PER_UNIT)) for t in troops]
+    counts = [units_needed(t) for t in troops]
     if sum(troops) >= MIN_ARMY_TROOPS:
         while sum(counts) < MIN_UNITS_PER_ARMY:
             counts[max(range(len(counts)), key=lambda i: (troops[i] / counts[i], -i))] += 1

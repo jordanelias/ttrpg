@@ -459,6 +459,34 @@ def _by(record, op, band, **args):
     return A.apply(_cmd(record, op, band=Degree[band], **args))
 
 
+def test_the_organising_step_cuts_a_kind_into_units_none_past_the_ceiling():
+    """W6 (v17 ARMY/1): `form` gives a kind as many units as `MAX_TROOPS_PER_UNIT` requires and `assign` fills none past it; what `UNIT_CAP` leaves no room for waits.
+    THE FALSIFIER: one unit per kind puts 25,000 men in one unit of 25,000."""
+    from modules.mass_battle.armies import UNIT_CAP
+    from modules.mass_battle.config import MAX_TROOPS_PER_UNIT as CEILING
+
+    def organise(a):
+        for _ in range(5):                      # repeated success, as a commander would give the two orders season on season
+            for op in ('form', 'assign', 'disband'):
+                a = A.apply(_cmd(a, op))
+        return a
+
+    def sizes(a):
+        return [sum(n for _c, n in sf['assigned']) for sf in a['units']]
+
+    a = organise(A.raised(A.raised(A.new('fac_valorsmark'), 'c1', 'levy', 10_000), 'c2', 'levy', 15_000))
+    assert len(sizes(a)) >= 3 and max(sizes(a)) <= CEILING and sum(sizes(a)) == 25_000 and not a['trained'], sizes(a)
+    assert min(sizes(a)) > CEILING // 2, ("the units are even, not two full and a remnant", sizes(a))
+    huge = organise(A.raised(A.new('fac_valorsmark'), 'c1', 'levy', CEILING * (UNIT_CAP + 3)))
+    assert len(huge['units']) == UNIT_CAP and max(sizes(huge)) <= CEILING and sum(n for _c, _t, n in huge['trained']) == CEILING * 3, "what cannot be placed waits"
+    # a unit that already holds absent men counts them against its room: they come back to it
+    held = A.assign(A.form(A.raised(A.new('fac_valorsmark'), 'c1', 'levy', CEILING + 100), 'screen', 'levy'), 'screen', 'c1', CEILING)
+    hurt = A.lose(held, 'screen', (('c1', 0, 400, 0, 0),), tick=1)
+    back = organise(hurt)
+    screen = next(sf for sf in back['units'] if sf['name'] == 'screen')
+    assert sum(n for _c, n in screen['assigned']) + 400 <= CEILING, "the injured are owed their place"
+
+
 def test_each_op_writes_the_record_its_band_names():
     """B22.24's table, one case per cell: a Partial forms a raw unit, moves half (rounded up) and raws a body it more than doubles, sends half of a disbanded unit's men home, and sets
     only the role and posture of an order; an Overwhelming clears `raw`. THE FALSIFIER: the `band` ignored reads the three bands as one record."""

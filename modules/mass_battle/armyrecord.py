@@ -46,7 +46,7 @@ from typing import Callable, Optional
 
 from engine.dice_engine.dice_engine import Degree
 from modules.mass_battle.armies import UNIT_CAP
-from modules.mass_battle.config import BLOCK_SIZE, CELL_FLOOR, MIN_ARMY_TROOPS, MIN_CELLS_PER_UNIT, MIN_UNITS_PER_ARMY, STAMINA_MAX, UNIT_ROUT_FLOOR
+from modules.mass_battle.config import BLOCK_SIZE, CELL_FLOOR, MAX_TROOPS_PER_UNIT, MIN_ARMY_TROOPS, MIN_CELLS_PER_UNIT, MIN_UNITS_PER_ARMY, STAMINA_MAX, UNIT_ROUT_FLOOR
 from modules.mass_battle.orderofbattle import (POSTURES, TARGETINGS, OrderOfBattle, UnitRow, _posts_for, class_of, doctrine_orders, formation_of,
                                                validate_standing_orders)
 from modules.mass_battle.troop_types import table as _troops
@@ -588,6 +588,54 @@ def _strength(sf: dict) -> int:
     return sum(n for _c, n in sf['assigned'])
 
 
+def _held(sf: dict) -> int:
+    """The men a unit has a place for: `assigned` and the absent, who come back to it."""
+    return _strength(sf) + sum(e[2] for e in _unit_absent(sf))
+
+
+def units_needed(troops) -> int:
+    """W6: the fewest units none of which passes `MAX_TROOPS_PER_UNIT` that `troops` of one kind fill. THE ONE CUT: an organised army's
+    (`units_to_form`) and an unorganised side's (`massbattle._unit_counts`)."""
+    return max(1, math.ceil(troops / MAX_TROOPS_PER_UNIT))
+
+
+def units_to_form(totals: dict, have: dict, free: int) -> tuple:
+    """The new units the kinds in `totals` (`{troop type: men}`) need under the ceiling, beyond the `have` (`{troop type: units}`) they hold, one troop
+    type per unit, at most `free`: a kind with none first, then the kind with the most men to a unit. What `free` leaves no room for waits."""
+    have, new = dict(have), []
+    while len(new) < free:
+        short = [t for t in totals if have.get(t, 0) < units_needed(totals[t])]
+        if not short:
+            break
+        t = min(short, key=lambda k: (have.get(k, 0) > 0, -totals[k] / max(1, have.get(k, 0)), k))
+        have[t] = have.get(t, 0) + 1
+        new.append(t)
+    return tuple(new)
+
+
+def deal(units, blocks) -> tuple:
+    """The `(unit name, cohort, count)` that put `blocks` (`(cohort, men)`, one kind) into `units` (`(name, strength, held)` of that kind, in the record's
+    order): each block into the weakest unit with room, up to an even share and never past `MAX_TROOPS_PER_UNIT`. Men with no room are not named."""
+    if not units:
+        return ()
+    strength = {name: s for name, s, _h in units}
+    held = {name: h for name, _s, h in units}
+    even = min(MAX_TROOPS_PER_UNIT, math.ceil((sum(held.values()) + sum(n for _c, n in blocks)) / len(held)))
+    out = []
+    for cohort, n in blocks:
+        while n > 0:
+            open_to = [u for u in held if held[u] < even] or [u for u in held if held[u] < MAX_TROOPS_PER_UNIT]
+            if not open_to:
+                break
+            name = min(open_to, key=strength.get)
+            go = min(n, (even if held[name] < even else MAX_TROOPS_PER_UNIT) - held[name])
+            out.append((name, cohort, go))
+            strength[name] += go
+            held[name] += go
+            n -= go
+    return tuple(out)
+
+
 def _doctrine_row(record: dict, troop_type: str) -> dict:
     """What the record's doctrine says of a unit of `troop_type`, as the unit row's fields: the role its type takes (`presets.ROLE_OF`, the one table), the doctrine row's standing orders and post
     (`orderofbattle.doctrine_orders`), no posture and no targeting preference (a doctrine names neither)."""
@@ -607,8 +655,8 @@ def _organise(record: dict, op: str, facts) -> tuple:
     """B22.24: THE PRIMITIVE COMMANDS A PAYLOAD-LESS `form`, `assign`, `disband` OR `order` STANDS FOR, `((op, args), ...)` in the order `_apply` folds them; `()` where the army needs none (the stem
     that asks it is `bool` of this, so a verb is formed only where it has something to do). `facts` carries `footing_wanted` (`order` only; absent -> the record's own, so none).
 
-      form     one unit per kind in `trained` that has none, while a slot is free (`UNIT_CAP`), named `<kind>-<n>` (the least `n` from 1 that is free), its role the doctrine's (`ROLE_OF`)
-      assign   every trained man into a unit of his kind, each block of one cohort into the weakest unit of the kind at that point (the record's order breaking a tie); a kind with no unit waits
+      form     for each kind in `trained`, as many units as `MAX_TROOPS_PER_UNIT` requires of its men (`units_to_form`), while a slot is free (`UNIT_CAP`), named `<kind>-<n>` (the least `n` from 1 that is free), its role the doctrine's (`ROLE_OF`)
+      assign   every trained man into a unit of his kind, each block of one cohort into the weakest unit of the kind with room (`deal`; the record's order breaking a tie); a kind with no unit, and a man with no room, wait
       disband  every unit under `UNIT_ROUT_FLOOR` men (empty ones included) unless trained men of its kind wait to be assigned to it: a unit `assign` would fill is not understrength, it is waiting
       order    for each unit the fields that differ from its doctrine row (`_off_doctrine`), then the army's `footing` set to `facts.footing_wanted` where it differs
     [ASSUMPTION; medium; Jordan to correct. `understrength` is `disband`'s own floor, not the menu advisory's `MIN_CELLS_PER_UNIT x CELL_FLOOR`, so the stem is true only while `disband` has a command.]"""
@@ -616,24 +664,21 @@ def _organise(record: dict, op: str, facts) -> tuple:
     waiting = {t for _c, t, _n in record['trained']}
     if op == 'form':
         from modules.mass_battle.troop_types.presets import ROLE_OF       # inside: `presets` reads this module (`cohort_claims`)
-        have, names, cmds = {sf['troop_type'] for sf in units}, {sf['name'] for sf in units}, []
-        for t in sorted(waiting - have):
-            if len(units) + len(cmds) >= UNIT_CAP:
-                break
+        names, cmds = {sf['name'] for sf in units}, []
+        kinds = [sf['troop_type'] for sf in units]
+        totals = {t: sum(_held(sf) for sf in units if sf['troop_type'] == t) + sum(n for _c, k, n in record['trained'] if k == t) for t in waiting}
+        for t in units_to_form(totals, {t: kinds.count(t) for t in waiting}, UNIT_CAP - len(units)):
             n = next(i for i in range(1, UNIT_CAP + 2) if f'{t}-{i}' not in names)
             names.add(f'{t}-{n}')
             role = ROLE_OF.get(t)
             cmds.append(('form', {'name': f'{t}-{n}', 'troop_type': t, **({'role': role} if role else {})}))
         return tuple(cmds)
     if op == 'assign':
-        held = {sf['name']: _strength(sf) for sf in units}
         cmds = []
-        for c, t, n in sorted(record['trained']):
-            mine = [sf['name'] for sf in units if sf['troop_type'] == t]
-            if mine:
-                weakest = min(mine, key=lambda nm: held[nm])
-                cmds.append(('assign', {'name': weakest, 'cohort': c, 'count': n}))
-                held[weakest] += n
+        for t in sorted(waiting):
+            mine = [(sf['name'], _strength(sf), _held(sf)) for sf in units if sf['troop_type'] == t]
+            blocks = [(c, n) for c, k, n in sorted(record['trained']) if k == t]
+            cmds += [('assign', {'name': name, 'cohort': c, 'count': n}) for name, c, n in deal(mine, blocks)]
         return tuple(cmds)
     if op == 'disband':
         return tuple(('disband', {'name': sf['name']}) for sf in units if _strength(sf) < UNIT_ROUT_FLOOR and sf['troop_type'] not in waiting)

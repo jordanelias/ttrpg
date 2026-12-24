@@ -255,6 +255,29 @@ def test_a_move_of_an_armed_man_into_held_land_takes_the_entry_draw():
     # its no-draw reading is not evidence about an arrival and is kept only as the refusal's own control (a Failure/blocked move carries no reading)
     assert arrived.get(OWN_TOWN, 0) >= 5, ("the own-faction control must observe arrivals, not turned-back moves", arrived)
 
+def test_the_realm_s_armies_hold_no_unit_past_the_ceiling_and_are_raised_to_peace_strength():
+    """game-state (W6, v17 ARMY/1): across ten seeds the armies the world is made with hold no unit past `config.MAX_TROOPS_PER_UNIT`, also after the organising orders, and no cohort has
+    more under arms than its peace strength, so a war has someone to recruit. THE FALSIFIER: one unit a kind, raised to full strength, puts a levy of 14,000 in one unit at seed 2."""
+    from modules.mass_battle import armyrecord as A
+    from modules.mass_battle.config import MAX_TROOPS_PER_UNIT
+    from modules.mass_battle.troop_types.recruitment import under_arms_cap
+    from engine.season.queries.inputs import ArmyCommand
+    checked = 0
+    for seed in range(10):
+        w = build_realm(seed)
+        for rec in (r.subject_matter for r in w.records.values() if r.kind == "army"):
+            sm = rec
+            for c in {c for c, _t, _n in sm["trained"]} | {c for sf in sm["units"] for c, _n in sf["assigned"]}:
+                assert sum(A.by_type(sm, c).values()) <= under_arms_cap(w.persons[c].weight) * A.FOOTING_SHARE["peace"], (seed, c)
+            for _ in range(3):
+                for op in ("form", "assign"):
+                    sm = A.apply(ArmyCommand(sm, op, {}))
+            for sf in (*rec["units"], *sm["units"]):
+                assert sum(n for _c, n in sf["assigned"]) <= MAX_TROOPS_PER_UNIT, (seed, sm["faction"], sf["name"])
+                checked += 1
+    assert checked >= 10, "vacuous: no army holds a unit"
+
+
 def test_a_move_to_a_place_under_held_land_is_an_entry_onto_it():
     """game-state (F2, the terminal critique's reading): the draw is keyed on the place the man is sent to, and `occupies(TOWN)` reads `entry_reading(TOWN)`: a journey to a rung UNDER the
     held town (a hearth, a building) must be read as an entry onto the town, so a trespass there keeps him out of occupation exactly as one at the town's own id does."""
