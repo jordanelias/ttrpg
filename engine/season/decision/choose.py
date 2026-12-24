@@ -34,9 +34,9 @@ from typing import Any, Callable, Optional
 from engine.dice_engine import fmath
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
+from ..data.days import MET, ORDER, SITTING, SMALL, WROTE
 from ..data.rosters import CHALLENGE_KIND, JOURNEY_VERBS, RUNG_KINDS, STANCE_MAX, collection_class
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
-from ..data import rosters
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
     CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, VERB_TABLE, act_key, align, align_choice, choice_values,
@@ -57,11 +57,12 @@ from ..data.cast import MEMBER_BAND                                           # 
 from ..data.fixtures import ROUTE_PRICING_ON
 from ..data.requires import SHORTFALL_PREDICATE                                # B48.03: the shortfall claim `occasion_of`'s `needs: shortfall` row reads
 from ..data.geography import leg_price
-from ..state.carriers import EFFORT, LEG, Act, Candidate, Person, Question, Scene, Sensation, View, fade_of
+from ..state.carriers import EFFORT, LEG, Act, Candidate, Person, Question, Scene, Sensation, View, effort_of, fade_of
 from ..trace_log import TRACE
 # `project` is DEFINED in `options.py` (see this module's docstring) and imported here because
 # `make_chooser`'s score calls it; `options` never imports this module.
 # `seat_of` is `options.py`'s own G3 helper (`via=seat_of(...)`, below).
+from .budget import Allowance, days_taken
 from .options import VIOLENT_OPPONENT_VERBS, containing_rung_of, opening_set, project, refusal_tolerance, scruple, seat_of
 # `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
@@ -666,6 +667,7 @@ def settle_answers(ranked: list) -> list:
     out = Ranked(kept)
     out.decide = getattr(ranked, "decide", None)
     out.forgone_of = getattr(ranked, "forgone_of", None)
+    out.leans = getattr(ranked, "leans", None)
     return out
 
 
@@ -739,8 +741,8 @@ def settle_efforts(cands: list, scores: dict, score: Callable, fx: "Fixtures") -
     its extra slots push out of the scene; a negative score is no loss, so each counts at least 0). It survives only
     if that net strictly beats the base's own score; a tie keeps the base. With nothing ranked beneath it, effort
     displaces nothing and a believed gain is free in slots. No flat bonus: the only thing that lifts a variant is
-    the believed chance in the pursuit term. The scene BUDGET (an effort scene costs `extended_scene_cost`) is
-    `pack_scenes`'s `take()`, through `Scene.cost`.
+    the believed chance in the pursuit term. What an effort scene takes (a slot of its meeting, or a day more) is
+    `pack_scenes`'s `take()`, through `days_taken`.
 
     `off` returns its arguments untouched (the CONTROL); a verb that has no believed chance to ask, a
     chance of `None`, and `odds_weighting` `none` all leave a variant scoring as its base, so the base stays.
@@ -1047,6 +1049,7 @@ class Ranked(list):
     led by `lead` and carrying `chunk` keeps of what his scruple struck, `pack_scenes` reading it by `getattr` as it reads `decide`.
     The ranker's strike is the carrier's one writer; a list that is not a `Ranked` packs Scenes whose `forgone` is `()`; a `Ranked` without `forgone_of` does the same."""
     decide: Optional[Callable[[Candidate], str]] = None
+    leans: Optional[Callable[[Candidate], bool]] = None         # v17 M.C: does the computed chooser lean to it (a score above 0)? `None` off a player's pick
     forgone_of: Optional[Callable[[Candidate, list], tuple]] = None
 
 
@@ -1228,6 +1231,7 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
         out = Ranked(sampled)
         out.decide = decide
         out.forgone_of = forgone_of
+        out.leans = lambda c: _scores[id(c)] > 0
         return out
     return rank
 
@@ -1237,17 +1241,8 @@ def release(p: Person, ranked: list, n_scenes: int, fx: "Fixtures", mint, q: "Qu
     """A person's ORDERED candidates, as the scenes they spend a budget of `n_scenes` on. The one owner of that step for both choosers: the automated
     (`make_chooser`, over `make_ranker`'s order) and the player's (`decision/sheet.py`, over the player's).
     `pack_scenes` is read BY BARE NAME here, so a rebind of `decision.choose.pack_scenes` reaches both."""
-    # §26.3: the PERSON triages. The slice is the person's own choice of what to leave
-    # undone, taken against a budget they ASKED for -- not an engine truncating a tail.
-    # `W17`: the budgeted unit is the SCENE, so the slice is over scenes and each carries up
-    # to `interactions_per_scene` of the ranked candidates. The default policy fills scenes
-    # greedily in score order -- a person spends a scene on their best option and whatever
-    # else it can carry, which is what "1-3 mechanical interactions" describes.
-    # `U2`: `n_scenes` (the caller's `ask_budget()`) is the person's SEASON REMAINDER, not one lap's
-    # allowance. The person chooses the whole of what they will do with the season they have left; the
-    # driver releases `scenes_per_lap` of it per lap (`H-124`). Nothing is discarded, so S26.3's
-    # *the engine never truncates* is untouched -- what the lap bounds is WHEN a chosen scene
-    # runs, not WHETHER.
+    # §26.3: the PERSON triages: what is packed is his own choice of what to leave undone, taken against an allowance he ASKED for (`n_scenes`, `ask_budget()`'s
+    # `Allowance`) -- not an engine truncating a tail. v17 M.C: he chooses what he will do in this stretch, and all of it is released.
     # B12b.04: `geo`, the loaded geography the host hands the chooser beside `fx`, reaches the packer only when `route_pricing` is `on`, so at `off`
     # (the control) the call is the one it was.
     legs = {"geo": geo} if geo is not None and fx.get("route_pricing") == ROUTE_PRICING_ON else {}
@@ -1274,23 +1269,24 @@ def _payload_of(c: "Candidate") -> Optional[dict]:
     return d or None
 
 
-def pack_scenes(p: Person, ranked: list, n_scenes: int, fx: "Fixtures", mint,
+def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 occasion: Optional["Question"] = None, geo: Optional[dict] = None) -> list:
-    """`H-78`: WHICH interactions share one scene. `H-76` says how many; this says which.
+    """v17 M.C: WHAT HE WILL DO IN THIS STRETCH, IN THE ORDER HE CHOSE IT: down his ranked candidates, each a scene of its own or one more thing done in a meeting already packed.
 
-    `greedy` is the default policy, filling scenes in score order, declared and kept as the control.
-    `one_per_scene` is the pre-ruling
-    accounting. `by_subject` groups the interactions that share a subject, which is what
-    `player_agency_v30.md` §6.3's "one scene opportunity pursued" describes -- an opportunity is
-    an opportunity to do something ABOUT something.
+    `allow` (`decision/budget.py::Allowance`) says what he may still do and how each act would reach. What a candidate costs is read off `data/days.py::Reach` and nowhere else:
 
-    ⚠ `n_scenes` IS A COST BUDGET AND NOT A SCENE COUNT, WHICH IS WHY `U2`'s LAP BOUND IS NOT
-    HERE. `take()` spends it, and an extended scene costs `extended_scene_cost` (2) against a
-    plain one's 1. The scene tick bounds how many of a person's chosen scenes RUN in one lap,
-    and that is a scheduling fact the driver owns (`SeasonDriver.deliberate`, `H-124`) -- not a
-    second bound on the person's triage. Putting it here as a count of 1 would make every extended
-    chunk cost 2 > 1 and be trimmed to a single interaction, so no extended scene could form,
-    `Scene.cost` would return 1 unconditionally, and `H-77`'s three-point sweep would go INERT."""
+      * a MEETING OR FIGHT is one of the five he may start; what else he would do with the same person joins it, up to `interactions_per_scene` slots (R11, X1);
+      * a WRITTEN PIECE is one of his five and takes no days; an order and a first reply spend neither (R13, X5, X21);
+      * everything else takes its days. What is done at a court somebody called shares one sitting, the row's days once.
+
+    A thing that would begin after the stretch's last day waits for the next stretch, where he is asked again; one that would run past the season's end is not begun.
+    What he has done this season, or been refused with nothing new heard since, he does not pack (`Allowance.done`).
+
+    ⚠ WHAT SPENDS NEITHER FIVE HAS NO PRICE BUT DAYS, AND SOMETIMES NOT THAT, so the computed chooser asks two more things of it [ASSUMPTION; Jordan to correct; revert: drop
+    `leans`]: that he leans to it at all (a score above 0; `Ranked.leans`), and that an order about one matter goes to one person a stretch (the ranking forms one `issue` per
+    matter and executor: 210 for one ruler on three matters, seed 0). A player's own pick is asked neither.
+
+    `H-78`: `scene_packing_rule` is `greedy` (his order; shipped), `one_per_scene` (nothing joins a meeting) or `by_subject` (his order, what shares a subject taken together)."""
     rule = fx.get("scene_packing_rule")
     require_member(
         rule,
@@ -1301,122 +1297,95 @@ def pack_scenes(p: Person, ranked: list, n_scenes: int, fx: "Fixtures", mint,
             "outside the roster is a fourth answer nobody declared")
     per = fx.get("interactions_per_scene")
     width = 1 if rule == "one_per_scene" else (len(ranked) if per is None else per)
+    allow = Allowance.of(allow, fx)
 
     decide = getattr(ranked, "decide", None)        # a `Ranked`'s: what decided a candidate (`Scene.decided`); `None` of any other list
     forgone_of = getattr(ranked, "forgone_of", None)    # a `Ranked`'s: what his scruple struck (`Scene.forgone`, B10.24); `None` of any other list
+    leans = getattr(ranked, "leans", None)          # the computed order's: whether he leans to it; `None` of a player's pick
 
     def priced(c: "Candidate") -> "Candidate":
         """B12b.04 (CP-T10-01): A JOURNEY CANDIDATE CARRIES ITS LEG. With `geo` (handed only under `route_pricing` `on`), a candidate of a `journey_verbs`
-        verb is stamped `LEG` = `leg_price` from where the person is (`containing_rung_of`, read off himself) to his subject, and `Scene.cost` charges
-        the points beyond the first. A leg of one point, any other verb, and every candidate at `off` are returned as they came (no `LEG`: one point,
-        today's price). Pure of the World: the price is the two rung ids, `geo` and `leg_unit`."""
+        verb is stamped `LEG` = `leg_price` from where the person is (`containing_rung_of`, read off himself) to his subject, and `days_taken` charges
+        a day a point. A leg of one point, any other verb, and every candidate at `off` are returned as they came. Pure of the World: the price is
+        the two rung ids, `geo` and `leg_unit`."""
         if geo is None or c.verb not in JOURNEY_VERBS or not c.subject:
             return c
         points = leg_price(containing_rung_of(p), c.subject, geo, leg_unit=fx.get("leg_unit"))
         return c if points <= 1 else Candidate(c.verb, c.subject, {**(c.operands or {}), LEG: points})
 
-    def scene(n: int, chunk: list, lead: Optional["Candidate"] = None) -> "Scene":
-        # `lead` is the candidate the Scene's first act was taken from, where `chunk` holds a rebuilt copy of it (the unaffordable effort below)
-        # ⚠ `occasion=` IS NOT DECORATION. `choose` already holds the question — it refuses to
-        # produce anything without one — and dropping it here is what left the act with no route
-        # back to what raised it (`N3`).
-        return Scene(mint(p.id, "scene", str(n)), p.id,
-                     # ⚠ THE CANDIDATE'S SUBJECT REACHES THE ACT: `opening_set` computed a subject
-                     # from the question's referents and `mint` folds it into the act's ID, so the
-                     # act itself must carry it -- `_req_tell` reads `payload["subject"]` and
-                     # `_eff_tell` needs its target.
-                     #
-                     # ⚠ THE OPERANDS RIDE WITH IT (`H-94`, `W-C`). The
-                     # Candidate carries `operands`, derived person-side from the actor's own
-                     # Tenures, the question's referent and two fixtures, so
-                     # `stores(hearth(giver), kind) >= amount` has a `from`, a `kind` and an
-                     # `amount` -- and the act CARRIES them, which is what makes the fold bind
-                     # what the person bound. The subject is written first and the operands over
-                     # it, so a cell that binds the referent under its own name (`to`, `site`)
-                     # cannot disagree with `subject` about which thing that is.
-                     #
-                     # ⚠ G3: AND THE SEAT IT IS EXERCISED THROUGH. `via` is read person-side off
-                     # the grant `person_side_eligible` admitted the verb on (`exercised_seat`,
-                     # the same walk), so a remit act names the seat whose remit it is and an
-                     # `own` act names none. The fold's eligibility, `_req_revoke`/`_req_confer`
-                     # and the write gate ask THIS seat and no other (`04:332`).
-                     # `H-134`: `seat_of` -- the seat `opening_set` formed the Candidate for where
-                     # the person holds several that grant the act, else `exercised_seat`'s one.
-                     # `T4`: the id is of `act_key` -- the subject, plus `tell`'s hearer (`data/verbs.py`);
-                     # `H-134`: plus the seat, for a Candidate formed among several.
-                     # B08.04: `after` -- the bands of the interaction packed just before it, where it hangs on them (`hangs_on`).
-                     [Act(mint(p.id, c.verb, act_key(c.verb, c.subject, c.operands)), p.id, c.verb,
-                          payload=_payload_of(priced(c)),
-                          via=seat_of(p, c),
-                          after=hangs_on(chunk[i - 1], c) if i else None) for i, c in enumerate(chunk)],
-                     # `H-77`: `Scene.cost` prices the scene from the `slots` it fills.
-                     occasion=occasion,
-                     decided="" if decide is None else decide(chunk[0] if lead is None else lead),
-                     forgone=() if forgone_of is None else forgone_of(chunk[0] if lead is None else lead, chunk))
-
-    # ⚠ THE BOUND IS THE COST, NOT THE SCENE COUNT: once `extended` is set, five greedy scenes
-    # cost ten against a budget of five, so a packer bounded by count would overspend by
-    # construction and every season using `make_chooser` would refuse itself. The row and the
-    # packer are the same mechanism seen from two sides.
-    ext = fx.get("extended_scene_cost")
-    orders = rosters.MANAGEMENT_ORDERS      # B34.10 (A-104): read once per call, the name `Scene.cost` reads: a scene of nothing but these costs 0; the list ships empty
-
-    def fill(cands) -> list:
-        """Consecutive runs of `cands`, each filling at most `width` interaction slots (a Candidate at effort `e`
-        fills `1 + e`, `Scene.slots`'s own count). With every effort 0 this is the slice by `width`.
-        NO MIXED SCENE (B34.10): a management order is a run of its own, so it never makes a priced scene free
-        and never rides in one at a price. With `orders` empty the extra test never fires."""
-        runs, cur, used = [], [], 0
-        for c in cands:
-            need = 1 + (c.operands or {}).get(EFFORT, 0)
-            if cur and (used + need > width or c.verb in orders or cur[0].verb in orders):
-                runs.append(cur)
-                cur, used = [], 0
-            cur.append(c)
-            used += need
-        if cur:
-            runs.append(cur)
-        return runs
-
-    def take(chunks) -> list:
-        out, left = [], n_scenes
-        for chunk in chunks:
-            # B34.10: a management order is released at a spent budget too (it costs none), so a spent one skips past the priced
-            # chunks and still reaches the orders ranked after them; with `orders` empty every chunk is priced and this is the `break` it was.
-            if left <= 0:
-                if not orders:
-                    break
-                if not all(c.verb in orders for c in chunk):
-                    continue
-            # THE PRICE IS `Scene.cost`'s, ASKED OF THE BUILT SCENE: the slots it fills, not the number of acts.
-            # An extension the person cannot afford is taken as a PLAIN scene rather than
-            # skipped: they still pursue the opportunity, with less in it. Skipping would be the
-            # engine deciding what they leave undone, which is L1. The same for a single act at effort that
-            # the budget cannot carry: it is done at effort 0.
-            sc = scene(len(out), chunk)
-            if sc.cost(ext) > left:
-                chunk = chunk[:1]
-                sc = scene(len(out), chunk)
-                if sc.cost(ext) > left:
-                    c0 = chunk[0]
-                    sc = scene(len(out), [Candidate(c0.verb, c0.subject,
-                                                    {k: v for k, v in (c0.operands or {}).items() if k != EFFORT})], lead=c0)
-                    if sc.cost(ext) > left:
-                        # B12b.04: a journey whose leg costs more than he has left is LEFT UNDONE -- his triage, not an engine's trim (S26.3: a scene
-                        # over the remainder is the caller's defect, and `deliberate` refuses it). Only a priced journey can reach here: any other
-                        # scene costs the plain point or the extended cost, which the strips above already brought under `left`.
-                        continue
-            out.append(sc)
-            left -= sc.cost(ext)
-        return out
+    def act(c: "Candidate", form: str, prev: Optional["Candidate"]) -> "Act":
+        # THE CANDIDATE'S SUBJECT AND OPERANDS REACH THE ACT (`_payload_of`), which is what makes the fold bind what the person bound (`H-94`, `W-C`).
+        # G3: AND THE SEAT IT IS EXERCISED THROUGH: `seat_of`, the seat `opening_set` formed it for (`H-134`), else the one `person_side_eligible` admitted it on.
+        # `T4`: the id is of `act_key` -- the subject, plus `tell`'s hearer; `H-134`: plus the seat, for a Candidate formed among several.
+        # B08.04: `after` -- the bands of the interaction packed just before it, where it hangs on them (`hangs_on`).
+        return Act(mint(p.id, c.verb, act_key(c.verb, c.subject, c.operands)), p.id, c.verb, payload=_payload_of(c), via=seat_of(p, c), form=form,
+                   after=None if prev is None else hangs_on(prev, c))
 
     if rule == "by_subject":
-        seen: dict = {}
+        groups: dict = {}                # first appearance in the ranked list, never the subject's ID: a name is not a rank
         for c in ranked:
-            seen.setdefault(c.subject or "", []).append(c)
-        # first appearance in the ranked list, never the subject's ID: a name is not a rank (U4 removed the alphabet
-        # as a tie-break for verbs; this is the same defect for subjects)
-        chunks = [run for subj in seen for run in fill(seen[subj])]
-    else:
-        chunks = fill(ranked)
-    return take(chunks)
+            groups.setdefault(c.subject or "", []).append(c)
+        ranked = [c for g in groups.values() for c in g]
+
+    left = {MET: int(allow), WROTE: allow.wrote}
+    day, scenes, ordered = allow.day, [], set()
+    joins: dict = {}                     # whom he meets, or the one sitting -> the scene that has it
+    for c in ranked:
+        if allow.done(c.verb, _payload_of(c), seat_of(p, c)):
+            continue
+        carried = priced(c)
+        r = allow.reach(c.verb, _payload_of(carried), seat_of(p, c))
+        need = 1 + (c.operands or {}).get(EFFORT, 0)
+        together = SITTING if r.form == SITTING else r.other if r.form in (MET, SMALL) else None
+        sc = joins.get(together)
+        if sc is not None and sc.slots + need <= width and (leans is None or leans(c)):
+            longer = max(0, r.days - sc.days)
+            if day + longer - 1 <= allow.end:
+                sc.acts.append(act(carried, r.form, sc.lead[-1]))
+                sc.lead.append(carried)
+                sc.days += longer
+                day += longer
+                continue
+        if r.form in left and left[r.form] <= 0:
+            continue
+        if r.form not in left and leans is not None and not leans(c):
+            continue
+        if r.form == ORDER and leans is not None and (c.verb, c.subject) in ordered:
+            continue
+        a = act(carried, r.form, None)
+        days = days_taken([a], [r])
+        if days and (day > allow.last or day + days - 1 > allow.end):
+            # An act at effort that no longer fits is done without it, as one the budget could not carry was; anything else waits.
+            if need == 1 or day > allow.last:
+                continue
+            carried = Candidate(c.verb, c.subject, {k: v for k, v in (carried.operands or {}).items() if k != EFFORT})
+            a = act(carried, r.form, None)
+            days = days_taken([a], [r])
+            if day + days - 1 > allow.end:
+                continue
+        sc = _Packed([a], [carried], days, c)
+        scenes.append(sc)
+        if r.form in left:
+            left[r.form] -= 1
+        if r.form == ORDER:
+            ordered.add((c.verb, c.subject))
+        if together is not None and r.form != SMALL and width > 1:
+            joins[together] = sc
+        day += days
+    # `occasion=` IS NOT DECORATION: `choose` already holds the question, and dropping it here is what left the act with no route back to what raised it (`N3`).
+    return [Scene(mint(p.id, "scene", str(n)), p.id, sc.acts, occasion=occasion, days=sc.days,
+                  decided="" if decide is None else decide(sc.first),
+                  forgone=() if forgone_of is None else forgone_of(sc.first, sc.lead)) for n, sc in enumerate(scenes)]
+
+
+class _Packed:
+    """One scene while `pack_scenes` fills it: its acts, the candidates they were taken from (`lead`, a priced or stripped copy where one was made), its days, and the candidate
+    that opened it as the ranker holds it (`first`)."""
+    __slots__ = ("acts", "lead", "days", "first")
+
+    def __init__(self, acts: list, lead: list, days: int, first: "Candidate"):
+        self.acts, self.lead, self.days, self.first = acts, lead, days, first
+
+    @property
+    def slots(self) -> int:
+        return sum(1 + effort_of(a) for a in self.acts)

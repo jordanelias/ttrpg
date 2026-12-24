@@ -25,13 +25,15 @@ import math
 from collections import namedtuple
 from dataclasses import dataclass, fields, replace
 from fractions import Fraction
-from typing import Callable, NamedTuple, Optional
+from typing import Any, Callable, NamedTuple, Optional
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_SCALE, Degree, degree_from_net
 from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `mortal_terms`' pool rule, one owner
 from engine.dice_engine.fmath import ltr_sum
 
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
+from ..data.days import LETTERS, Reach                      # v17 M.C: `reach_query`
+from ..data.verbs import counterparty_of, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
 from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's authority, the key a holder's faction reaches a constitution by
@@ -4744,6 +4746,55 @@ def under(w: World, giver: Optional[str], via: Optional[str], addressee: Optiona
         held = hold_force(w, addressee)
         return rec.kind == "army" and held is not None and held.subject == giver
     return seat_hold(w, giver, via) is not None and commands_a_seated(w, giver, via, addressee)
+
+
+def other_party(w: World, verb: str, payload: Any) -> Optional[str]:
+    """v17 M.C: WHOM OR WHAT AN ACT IS DONE WITH OR SENT TO: the operand its row names as `counterparty:`, else its subject; a seat is whoever sits in it. `None`: it names nothing."""
+    ops = payload if isinstance(payload, dict) else {}
+    other = counterparty_of(verb, ops) or ops.get("subject")
+    if other in w.offices:
+        held = hold_force(w, other)
+        return held.subject if held is not None else other
+    return other
+
+
+def letters_sent(w: World) -> dict:
+    """v17 M.C (X5): `{(writer, addressee, matter): n}`, `n` the place in the act store of the last piece the one sent the other about that matter (the act's subject) in writing
+    (`data/days.py::LETTERS`) that was not turned away. What `reach_query` reads a first reply off. Built once a stretch, before anyone chooses; read-only."""
+    out: dict = {}
+    for n, a in enumerate(w.acts):
+        if a.form in LETTERS:
+            sc = w.acts.scene_of(a.id)
+            if sc is None or not sc.turned_away:
+                out[a.actor, other_party(w, a.verb, a.payload), subject_of(a)] = n
+    return out
+
+
+def reach_query(w: World, p: Person, letters: dict) -> Callable:
+    """v17 M.C: `reach(verb, payload, via) -> Reach`, HOW AN ACT OF `p`'S WOULD REACH TODAY: the world's half of `data/verbs.py::reach_of` (the row's half), bound to him. It answers
+    where the other party stands (in the settlement he stands in, or not; a thing with no place, a Proposition, is reached in writing unless it is only spoken), whether they are
+    under him (`under`), and whether this is his first reply to them: a piece about a matter (the act's subject) on which they wrote to him and he has not written back since (X5: a
+    reply answers what was asked) [ASSUMPTION; Jordan to correct: one matter is one subject]. `letters` is `letters_sent(w)`."""
+    mine = home_settlement(w, p.id)
+    towns: dict = {}
+
+    def town(x: str) -> Optional[str]:
+        if x not in towns:
+            at = place_of(w, x)
+            towns[x] = next((r for r in ancestry(w, at) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND), None) if at is not None else None
+        return towns[x]
+
+    def reach(verb: str, payload: Any, via: Optional[str] = None) -> Reach:
+        row, other = VERB_TABLE.get(verb), other_party(w, verb, payload)
+        if row is None or row.how not in ("either", "writing"):
+            return reach_of(verb, other=other, via=via)
+        here = other == p.id or (mine is not None and other is not None and town(other) == mine) or (row.small and not row.counterparty)
+        if row.how == "either" and here:
+            return reach_of(verb, other=other, via=via)
+        matter = payload.get("subject") if isinstance(payload, dict) else None
+        return reach_of(verb, other=other, via=via, here=False, order=under(w, p.id, via, other),
+                        reply=letters.get((other, p.id, matter), -1) > letters.get((p.id, other, matter), -1))
+    return reach
 
 
 def upkeep_of(w: World, office_id: str) -> int:

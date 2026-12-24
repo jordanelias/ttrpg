@@ -11,13 +11,18 @@ string. Enforced BY PATH over this directory (`04 §E.1`).
 
 from __future__ import annotations
 
-from ..state.carriers import Person, View
+from typing import Any, Callable, Iterable, Optional
+
+from ..data.days import FIRST_DAY, MET, SITTING, Reach, season_days
+from ..data.verbs import counterparty_of, reach_of
+from ..state.carriers import Act, Person, View, effort_of, leg_of
 from ..trace_log import TRACE
 
 
 def budget(p: Person, v: View, k: int, fx: "Fixtures") -> int:
     """S26 / `H-28`: `budget : (Person, View) -> int`, PERSON-SIDE, NO WORLD. Returns SCENE
-    ACTIONS, per Jordan's 2026-09-02 ruling.
+    ACTIONS, per Jordan's 2026-09-02 ruling. v17 M.C: asked twice, once for each of the two fives (`k` `scene_budget`: the meetings and fights he may
+    start in a season; `k` `written_budget`: his written pieces), since a wound narrows both alike.
 
     ⚠ IT READS ITS OWN ARGUMENTS, NOT AN INJECTED FIXTURE (a returned fixture is the FIELD S26.3
     forbids). S26 types it with no `World`, and S26.3 says it varies by condition and distance
@@ -75,3 +80,42 @@ def body_band_penalty(p: Person, fx: "Fixtures") -> int:
     floors = fx.get("band_floors")["body"]
     # Descending, so "the top band" is unambiguous and the count is the number of floors passed.
     return bands_below(p.body, floors.values())
+
+
+class Allowance(int):
+    """v17 M.C: WHAT A PERSON MAY STILL DO, the answer to `ask_budget()`. It IS the number of meetings and fights he may still start this season, as the budget has always been one
+    number, and carries the rest: `wrote`, the written pieces he has left; `day`, his first free day; `last`, the last day of this stretch, after which nothing begins; `end`, the
+    last day of the season, which nothing he begins may run past until long work carries over (M.D8); and two questions he may ask, `reach(verb, payload, via)`, how an act would
+    reach (`data/days.py::Reach`), and `done(verb, payload, via)`, whether he has done it already this season or been refused it with nothing new heard since.
+
+    Person-side: it holds numbers and two bound queries, as `View.odds` does, and no World. A plain number handed to `pack_scenes` reads as `of` has it."""
+
+    def __new__(cls, met: int, *, wrote: int, day: int, last: int, end: int, reach: Optional[Callable[..., Reach]] = None,
+                done: Optional[Callable[..., bool]] = None) -> "Allowance":
+        self = super().__new__(cls, met)
+        self.wrote, self.day, self.last, self.end = wrote, day, last, end
+        self.reach = reach or row_reach
+        self.done = done or (lambda verb, payload, via: False)
+        return self
+
+    @classmethod
+    def of(cls, n: Any, fx: "Fixtures") -> "Allowance":
+        """`n` itself, or a plain number read as that many meetings with a whole season of days and written pieces before him."""
+        if isinstance(n, cls):
+            return n
+        return cls(int(n), wrote=fx.get("written_budget"), day=FIRST_DAY, last=season_days(fx), end=season_days(fx))
+
+
+def row_reach(verb: str, payload: Any, via: Optional[str]) -> Reach:
+    """How an act reaches read off its row alone, as if whoever it is with stood beside him and was not under him: what a hand-built allowance answers."""
+    ops = payload if isinstance(payload, dict) else {}
+    return reach_of(verb, other=counterparty_of(verb, ops) or ops.get("subject"), via=via)
+
+
+def days_taken(acts: Iterable[Act], reaches: Iterable[Reach]) -> int:
+    """THE DAYS ONE SCENE TAKES: a meeting or a sitting, those of the longest thing done in it; anything else, the sum of its acts'. In the second kind an act done with
+    effort takes its days once more per slot of it, since it has no other slot to spend, and a priced journey one day a point of its road (`leg_of`) [ASSUMPTION; Jordan to correct]."""
+    acts, reaches = list(acts), list(reaches)
+    if any(r.form in (MET, SITTING) for r in reaches):
+        return max(r.days for r in reaches)
+    return sum(r.days * (1 + effort_of(a)) * leg_of(a) for a, r in zip(acts, reaches))

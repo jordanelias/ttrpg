@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Mapping, NamedTuple, Optional
 
-from ..data import rosters
+from ..data.days import MET, WROTE
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import MATRIX
 from ..data.rosters import (
@@ -693,9 +693,8 @@ class Scene:
     is exactly the triage the budget exists to create. The noun changes; the spray argument does
     not.
 
-    A scene filling more than one interaction slot (`slots`) costs more than one scene action
-    (`H-77`, swept). Both that cost and the interactions bound are FIXTURES and register rows --
-    Jordan ruled the UNIT and the NUMBER and ruled neither of these.
+    v17 M.C: A SCENE TAKES DAYS (`day`, `days`), and spends one of the five meetings its actor may start (`met`) or his written pieces (`wrote`), or neither. Up to
+    `interactions_per_scene` things done in one meeting spend one (R11, X1).
 
     ⚠ LAYER 1 DEPARTURE, NAMED HERE (B4's third disposition; C3-C16): `04` §B.9's `Scene` record is `(id, person, occasion, place,
     interactions)` and has no `decided`. `decided` is not in it and `04` is not edited. Its one reader is `harness/chronicle.py`
@@ -726,15 +725,10 @@ class Scene:
     # the Event. Adding it to match a type signature would be the defect the idiom names.
     occasion: Optional["Question"] = None
     day: int = 0           # v17 M.C: the first day it takes (`data/days.py`), given at DELIBERATE's release; 0 before it
+    days: int = 0          # v17 M.C: how many days it takes, 0 for what is written
+    turned_away: bool = False   # v17 M.C: the rules turned away every act in it, so it was no meeting and no written piece: its days are gone and it spends no count (X2)
     decided: str = ""      # the deciding term of the Scene's first act; the docstring names it (a Layer 1 departure)
     forgone: tuple = ()    # `((verb, subject, margin), ...)`: what his scruple struck that he ranked above his lead act; the docstring names it
-
-    # roster-exempt: MECHANISM. `PLAIN_COST` is the DEFINITION OF THE UNIT -- one ordinary scene
-    # is one scene action -- not a tunable value. `H-77` tunes what an EXTENDED scene costs
-    # relative to it, and a "cost" whose base was itself variable would make the budget's units
-    # undefined. Named rather than inlined because §42.2.1's rule is that no bare literal sits in
-    # a body, and because naming it is what makes the distinction from `extended_cost` visible.
-    PLAIN_COST = 1
 
     @property
     def slots(self) -> int:
@@ -745,18 +739,15 @@ class Scene:
         deliberate.py::_drop_what_was_already_done`) cannot leave it stale."""
         return sum(1 + effort_of(a) for a in self.acts)
 
-    def cost(self, extended_cost: int) -> int:
-        """Scene actions this scene spends: 0 when it carries acts and every act's verb is in `rosters.MANAGEMENT_ORDERS` (B34.10, A-104: a management order
-        is no scene; the roster is read HERE, at call time, by the one price owner, and no caller passes anything; it ships empty, so nothing is free at control);
-        else `extended_cost` when it fills more than one slot, else `PLAIN_COST`. PRICED FROM THE SLOTS (CP-T01-05), not from a flag a
-        caller sets: a scene's price is what it carries, so a play-surface callback returning one effort-2 act pays for three slots. B12b.04: PLUS each act's `leg` points beyond
-        the first (`leg_of`), so a journey the chooser priced (`route_pricing` `on`) costs its leg from the scene budget.
-        THE ONE PRICE OWNER: no caller computes a price of its own."""
-        orders = rosters.MANAGEMENT_ORDERS
-        if orders and self.acts and all(a.verb in orders for a in self.acts):
-            return 0
-        base = extended_cost if self.slots > 1 else self.PLAIN_COST
-        return base + sum(leg_of(a) - 1 for a in self.acts)       # B12b.04: a journey's legs beyond the first point; no act carries one while `route_pricing` is `off`
+    @property
+    def met(self) -> int:
+        """v17 M.C: the meetings it spends of the five its actor may start: one, however much is done in it, where any act of it is one (`Act.form`), else none."""
+        return int(any(a.form == MET for a in self.acts))
+
+    @property
+    def wrote(self) -> int:
+        """v17 M.C: the written pieces it spends of his five: one per act that is one. An order and a first reply are none."""
+        return sum(1 for a in self.acts if a.form == WROTE)
 
 
 EFFORT = "effort"       # the payload key (`Candidate.operands` -> `Act.payload`) `effort_of` reads and `decision/choose.py` forms
@@ -767,8 +758,8 @@ LEG = "leg"             # the payload key (`Candidate.operands` -> `Act.payload`
 
 def leg_of(act: "Act") -> int:
     """B12b.04 (CP-T10-01): the SCENE POINTS a journey act costs, `1` when it carries no `leg` (today's price: one point). `decision/choose.py::pack_scenes`
-    stamps it, from `data/geography.py::leg_price`, on a `move` or `migrate` it priced under `route_pricing` `on`; `Scene.cost` adds its points beyond
-    the first. A `leg` that is not a whole number of at least 1 is REFUSED, as `effort_of` refuses a negative effort: a price below a point would
+    stamps it, from `data/geography.py::leg_price`, on a `move` or `migrate` it priced under `route_pricing` `on`; `decision/budget.py::days_taken` charges a day
+    a point. A `leg` that is not a whole number of at least 1 is REFUSED, as `effort_of` refuses a negative effort: a price below a point would
     pay the person back budget he did not spend."""
     payload = act.payload if isinstance(act.payload, dict) else {}
     n = payload.get(LEG)
@@ -817,6 +808,8 @@ class Act:
     # v17 M.C: THE DAY OF THE SEASON IT IS DONE ON (`data/days.py`), its Scene's, stamped beside `scene` at DELIBERATE's release; the fold's order reads it first. 0: a
     # hand-built act given none. KEYWORD-ONLY.
     day: int = field(default=0, kw_only=True)
+    # v17 M.C: WHAT IT IS, FOR WHAT ITS DOER MAY STILL DO (`data/verbs.py::Reach`: a meeting, a written piece, an order, ...), stamped at DELIBERATE's release; "" before it. KEYWORD-ONLY.
+    form: str = field(default="", kw_only=True)
     # THE SEAT EXERCISED. `04 §B.9`: `Act := (id, actor : PersonId, via : SeatId?, ...)`, and
     # `04:120` (AX-1): *"only a person acts ... a seat enters through `Act.via`"*. An office id, or
     # `None` for a person acting as themselves. It is what `_eligible`'s `remit:` branch, `_req_revoke`,

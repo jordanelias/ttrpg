@@ -16,7 +16,8 @@ from typing import Any, Optional
 
 from ..data import load_all
 from ..data.matrix import WriteClass
-from ..data.days import season_days, stretch_days
+from ..data.days import MET, WROTE, season_days, stretch_days
+from ..data.rosters import FOLD_INELIGIBLE, FOLD_REFUSED
 from ..data.verbs import VERB_TABLE, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
 from ..state.carriers import Act, Event, subject_of
@@ -141,6 +142,12 @@ def _other_of(a) -> Optional[str]:
     return None if other in (subject_of(a), a.actor) else other
 
 
+def _refusals(verb: str) -> tuple:
+    """The Event kinds that say an act of `verb` was turned away: its row's own, and the fold's two."""
+    row = VERB_TABLE.get(verb)
+    return (*(row.emits_on_refusal or () if row is not None else ()), FOLD_INELIGIBLE, FOLD_REFUSED)
+
+
 class SeasonDriver:
     """S23. Six steps, four barriers. DELIBERATE is a MAP, not a barrier; CENSUS SHARES
     WITNESS'S JOIN. S40.3/S44.3: NO RUNG GETS A CLOCK -- there is exactly one `season()`."""
@@ -250,8 +257,10 @@ class SeasonDriver:
         self.lap: int = 0
         # v17 M.C: THE CURRENT DAY (`data/days.py`), held here and by no carrier: `stamp_day` writes it on what happened.
         self.day: int = 0
-        # Scene-action COST each person has spent this season, against `budget(p, v, ...)`.
+        # `{(person, form): n}`: what each has spent this season of his two fives (`data/days.py::COUNTED`), against `budget(p, v, ...)`.
         self._spent: dict = {}
+        # v17 M.C: the last day each person is taken up to this season; his first free day is the next.
+        self._busy: dict = {}
         # `(tick, day)` (the first day of the stretch he chose in) of each person's last deliberation — `questions_for`'s `since`.
         self._deliberated_at: dict = {}
         # WHAT `_drop_what_was_already_done` READS: the REALISED set, not the ATTEMPTED one. An
@@ -353,7 +362,7 @@ class SeasonDriver:
         self._scar_tally.clear()   # H-465: the season's scar counts already taken (`_scar_witnesses`), per-tick scratch like the line above
         # `U2`: season-local. See `__init__` for why these reset and the three above it do not.
         self.lap = 0
-        self._spent, self._deliberated_at, self._realised, self._refused = {}, {}, {}, {}
+        self._spent, self._deliberated_at, self._realised, self._refused, self._busy = {}, {}, {}, {}, {}
         # G2 / `04 §C.1`: ONE TOKEN PER BARRIER, MINTED HERE, PASSED IN, NEVER KEPT. Each is built
         # inline in the call so no local outlives its step -- the pseudocode's `drop` is the end of
         # the expression. DELIBERATE, below, is the one step called with none.
@@ -438,6 +447,14 @@ class SeasonDriver:
                             self._realised.setdefault(a.actor, set()).add(_key)
                     elif a.id in _barred_acts and (_rk := refusal_key(a.verb, subject_of(a), a.payload, a.via)) is not None:
                         self._refused.setdefault(a.actor, {})[_rk] = (subject_of(a), _other_of(a), w.tick, a.day)
+                # v17 M.C (X2): AN ACT THE RULES TURNED AWAY IS NO MEETING AND NO WRITTEN PIECE. Its days are gone; the count comes back. A lost roll is a meeting held:
+                # its Event stands at a band. A scene comes back only where nothing in it was let through.
+                let_through = {a.id for e in events if (a := self.act_of.get(e.id)) is not None and (e.degree is not None or e.kind not in _refusals(a.verb))}
+                for sc in todays.values():
+                    if not any(a.id in let_through for a in sc.acts):
+                        sc.turned_away = True
+                        for form, n in ((MET, sc.met), (WROTE, sc.wrote)):
+                            self._spent[sc.actor, form] -= n
                 for e in events:
                     w.log.append(e)              # S19.5 -- ONE LOG, NOT TWO
                     TRACE.event(e.id, e.kind, e.causes)

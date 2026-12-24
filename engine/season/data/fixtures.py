@@ -336,7 +336,11 @@ DEFAULT_FIXTURES = Fixtures(
     # ⚠ THE KEY SAYS `scene`, NOT `act`: the ruling counts scenes ("a wounded duke gets fewer
     # SCENES than a healthy one"), and a name is where the next reader learns what the number counts.
     # [JUSTIFIED: engine/season/hole_register.yaml H-10 -- *the SCENE budget as an integer of the ruled band ~5*; #353 §26.3 gives the band, Jordan's 2026-09-02 ruling the unit, and a band is not an integer]
+    # v17 M.C: they are the MEETINGS AND FIGHTS he may start (R11).
     scene_budget=5,
+    # v17 M.C: THE WRITTEN PIECES ONE PERSON MAY SEND IN A SEASON (Jordan, R1, R2: five). An order and the first reply to someone are not among them.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2322 -- R2 gives five, and says it is a cap on paperwork, so it is injected and swept 2 / 5 (SHIPPED) / 9]
+    written_budget=5,                  # `H-2322`, swept 2 / 5 (SHIPPED) / 9
     # v17 M.C: THE DAYS IN A SEASON (Jordan, R23: ninety, "lengths adjustable"). `data/days.py` owns the arithmetic; `season_laps` below is how many stretches they are run in.
     # [JUSTIFIED: engine/season/hole_register.yaml H-2321 -- R23 gives ninety and says the length is adjustable, so it is injected and swept 45 / 90 (SHIPPED) / 180]
     season_days=90,                    # `H-2321`, swept 45 / 90 (SHIPPED) / 180
@@ -662,26 +666,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-30 -- `site: Fixtures rival_precedence`, graded measured; the mechanism (a draw, the odds the rivals' skills) is the source's (`proposals/2026-11-12-subsystem-audit-suite/proposals/18_DETERMINISM_rival_acts_in_one_fold.md` "The resolution, decided"), the CONTROL is `hash` (the content-hash order)]
     # [RULED: Jordan, 2026-12-16, "Approve rulings", ED-IN-0405 call (1), B47.04; revert: rival_precedence draw on his word] the SHIPPED value is `hash`, the tie order the tree has run since B08.03; `draw` (B08 UNDECIDED (3)'s first shipping) is the swept arm, the only one that moves a world with a rivalry group
     rival_precedence="hash",           # swept hash (SHIPPED; control) / draw
-    extended_scene_cost=2,             # `H-77`, swept 1 / 2 / 3
     scene_packing_rule="greedy",       # `H-78`, swept greedy / one_per_scene / by_subject
-    # `U2` / `H-124`. HOW MANY OF THE FIVE A PERSON MAY SPEND IN ONE LAP of the scene tick.
-    #
-    # ⚠ THIS IS NOT `scene_budget` UNDER A SECOND NAME. `scene_budget` is 5 and is the person's
-    # season total, RULED (Jordan, 2026-09-02: *"5 scenes for a character to play per season"*). This is
-    # how those five are SPREAD across the season, and nothing rules it.
-    #
-    # ⚠ AND IT BOUNDS THE DRIVER, NOT THE PERSON. The person still chooses against their whole
-    # season remainder — `pack_scenes` takes that as its COST budget, so an extended scene
-    # (`extended_scene_cost` = 2) is still affordable — and the driver releases this many of the
-    # scenes they chose per lap. Nothing is discarded, only deferred, so S26.3's *the engine
-    # never truncates* is untouched. Making this the person's bound instead would have trimmed
-    # every extended chunk to one interaction and driven `H-77`'s sweep inert.
-    #
-    # ⚠ `5` IS A REAL ARM AND NOT A CONTROL. A person whose triage leaves budget UNSPENT empties
-    # their queue with remainder left, so a later lap asks them again and they spend it — where
-    # the one-pass loop simply lost it. THE CONTROL IS THE `season_laps = 1`, `scene_budget = 1` ARM.
-    # [JUSTIFIED: engine/season/hole_register.yaml H-124 -- `site: Fixtures scenes_per_lap`, graded `assumption`; Jordan ruled the unit, the per-season count and that the tick is scene-granular, and supplied no number for the lap, so this is injected, declared and swept 1 / 2 / 5]
-    scenes_per_lap=1,                # `H-124`, swept 1 / 2 / 5; the control is `season_laps = scene_budget = 1`
     claim_subject_rule="both",         # `H-79`, swept actor / per_change / both
     # `W-B` / `H-122`. WHO RECEIVES A CLAIM MINTED FROM WHAT THE FOLD READ. #353 §28 says WITNESS
     # deposits and never says whether the deposit may carry the reads, or to whom; the arms are
@@ -2182,7 +2167,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-2338 -- the card gives 10 days a leg for an army, so it is injected and swept 7 / 10 (SHIPPED) / 14]
     days_per_leg_army=10,             # `H-2338`, swept 7 / 10 (SHIPPED) / 14
     # v12 B12b.02 (CP-T10-01). WHETHER A JOURNEY IS PRICED BY ITS ROUTE: `off` (SHIPPED, the control) prices nothing -- the chooser charges a journey one point and every
-    # hash is what it was; `on` is the arm B12b.04 (the chooser's price: `Scene.cost` adds the leg's points) and B12b.10 build behind. The same-place rule ships on both arms. The on-arm default does not flip here: B98 sets it.
+    # hash is what it was; `on` is the arm B12b.04 (the chooser's price: `days_taken` charges a day a point) and B12b.10 build behind. The same-place rule ships on both arms. The on-arm default does not flip here: B98 sets it.
     # A value but `off` and `on` is refused where shipped and where swept (`CLOSED_ARMS`).
     # [ASSUMPTION; medium; Jordan to correct; revert: `off`]
     # [JUSTIFIED: v12 B12b.02 (CP-T10-01) -- the card ships route pricing off and rules no flip, so both arms are declared and swept off (the control, SHIPPED) / on]

@@ -32,6 +32,7 @@ from . import files, rosters as _rosters
 from ...substrate.descriptors import ATTRIBUTES, CAPABILITIES
 from ..gaps import Forbidden, InstrumentDefect, Ungraded, Unspecified
 from .arrangements import ARRANGEMENTS, CONTEXT, _DISPOSES_LITERALS, kinds_of
+from .days import MET, ORDER, OWN, REPLY, SITTING, SMALL, WROTE, Reach
 from .matrix import MATRIX, Step
 from .requires import (
     CELL_STEMS, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, STOCK_SOURCED_OPERANDS, VIA, AllOf, Basis, Existence, Relation,
@@ -40,7 +41,7 @@ from .requires import (
 from .rosters import (
     CHALLENGE_TERMS, STAKES_KEY,                    # B28.06: `challenge`'s `stakes` choice (`CHOICE_RANGES`)
     FORM_KEY,                                       # v12 B32.05: `issue`'s and `covenant`'s `form` choice (`CHOICE_CARRIER`), `record_kinds.optional`'s key
-    ACTOR_DEED_KINDS, ARMY_COMMAND_KEYS, ARMY_VERBS, AMOUNT_SHARE_KEY, AMOUNT_SHARES, QUESTIONING_KEY, QUESTIONING_LEVELS, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
+    ACTOR_DEED_KINDS, ARMY_COMMAND_KEYS, ARMY_VERBS, AMOUNT_SHARE_KEY, AMOUNT_SHARES, QUESTIONING_KEY, QUESTIONING_LEVELS, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
     RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
     RECORD_CLASS, STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, collection_class, load_yaml, record_qualifier, require_member, roster,
@@ -603,6 +604,24 @@ _VERB_ROW_KEYS = (frozenset(f.name for f in fields(VerbRow)
 REACHES = ("person", "either", "writing", "force", "journey", "sitting", "place", "alone", "rule")
 DAY_WORDS = ("road", "ordered")
 
+def reach_of(verb: str, *, other: Optional[str] = None, via: Optional[str] = None, here: bool = True, order: bool = False, reply: bool = False) -> Reach:
+    """v17 M.C: THE ONE READING OF A ROW'S `how`, `days` AND `small`. `here`: the doer and the other party stand in one settlement; `order`: the other party is under him; `reply`: they
+    wrote to him last. The world's half, which answers those three, is `queries/world_q.py::reach_query`. A verb with no row (a probe's) is his own business for a day.
+
+    A journey takes one day and `comply` one, whatever was ordered, until journeys take their roads (M.D1) [ASSUMPTION; Jordan to correct]. `transfer` from one's own store
+    (no seat exercised) is no written piece."""
+    row = VERB_TABLE.get(verb)
+    if row is None or not row.how:
+        return Reach(OWN, 1, other)
+    days = row.days if type(row.days) is int else 1
+    if row.how == "writing" or (row.how == "either" and not here):
+        if row.how == "writing" and via is None and "hold:<store>" in row.eligibility:
+            return Reach(OWN, 0, other)
+        return Reach(ORDER if order else REPLY if reply else WROTE, 0, other)
+    if row.how in ("person", "either", "force"):
+        return Reach(SMALL if row.small else MET, days, other)
+    return Reach(SITTING if row.how == "sitting" else OWN, days, other)
+
 
 def _apply_reach(rows: dict, block) -> dict:
     """The rows with `how`, `days` and `small` filled from the `reach:` block; refuses a verb with no row, a row for no verb, or a bad value."""
@@ -849,14 +868,13 @@ def _check_resolution_classes(rows: dict) -> None:
     row has `contests:`), `task` (a `graded_tasks` route), `bookkeeping` (a `bookkeeping_verbs` member), and the fourth,
     `contest` owed to the lane named (`contest_owed`). A row that writes or emits a finding (a kind `rosters.yaml:
     inquiry_modules.findings` keys) and is in none, or any row in two, is refused naming it; so is a `contest_owed` member
-    that declares `contests:` (its verb leaves the roster in that commit), a roster member (including a `management_orders` member, B34.10) that is no verb row, a
+    that declares `contests:` (its verb leaves the roster in that commit), a roster member that is no verb row, a
     `bookkeeping` row with no `why:`, and a `bookkeeping` row whose `writes:` touch another's body, holding or stores
     (`_bookkeeping_cells_touched`) unless it declares `brute:` (UNDECIDED (10): the loader's column for a write with no roll),
     or that emits a finding. The loader's refusal per data family (CLAUDE.md §0.05), not a tree-wide guard."""
     findings = frozenset(roster_map("inquiry_modules", "findings"))
     bad = [f"`{name}` names {v!r}, which is no verb row"
            for name, members in (("bookkeeping_verbs", BOOKKEEPING_VERBS), ("contest_owed", CONTEST_OWED),
-                             ("management_orders", MANAGEMENT_ORDERS),     # B34.10 (A-104): a management order is a verb row
                              ("cohort_moves", COHORT_MOVES))                # B38.82 (A-56): a heavy move of the common people is a verb row
            for v in members if v not in rows]
     bad += [f"`bookkeeping_verbs` {v!r} has no `why:` line" for v, r in BOOKKEEPING_VERBS.items()

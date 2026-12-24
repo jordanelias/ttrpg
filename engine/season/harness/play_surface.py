@@ -79,6 +79,7 @@ from ..data import goals as goals_data
 from ..data.geography import geography
 from ..data.rosters import PERSON_DIED
 from ..data.verbs import DEED_KINDS
+from ..decision.budget import row_reach
 from ..decision.choose import TERM_NAMES
 from ..decision.options import seat_of
 from ..decision.sheet import account, chronicle, creation_sheet, development_space, offer, situation, take_ranked
@@ -289,7 +290,7 @@ def seen_at(w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> tuple:
     p = interior_of(w.persons[sheet.person_id], w.tick, w.fixtures.claim_decay())
     v = sheet.view
     return (p, situation(p, v, lambda: sheet.budget),
-            offer(p, v, w.fixtures, resolvable_verbs() if verbs is None else verbs, draw_factory(w.world_seed, lambda: w.tick), sheet.asked_index))
+            offer(p, v, w.fixtures, resolvable_verbs() if verbs is None else verbs, draw_factory(w.world_seed, lambda: w.tick), sheet.asked_index, getattr(sheet.budget, "reach", row_reach)))
 
 
 def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> list:
@@ -310,7 +311,7 @@ def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) ->
         seat = seat_of(p, c)                                                                                          # and the seat the act is exercised through (`Act.via`)
         lines.append(f"   [{i}] " + " ".join(x for x in (c.verb, c.subject or "", said, f"through {seat}" if seat else "") if x)
                      + (f" · for {r.occasion}" if r.occasion else "") + f" · {terms}"
-                     + (f" · believes {r.odds:.2f}" if r.odds is not None else "") + f" · cost {r.cost}")
+                     + (f" · believes {r.odds:.2f}" if r.odds is not None else "") + f" · {r.reach.form}, {r.reach.days} days")
     for x in off.withheld:
         lines.append(f"   withheld {x.verb} {x.subject if x.subject is not None else ''}".rstrip() + f" · unmet {x.unmet}")
     return lines

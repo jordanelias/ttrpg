@@ -16,7 +16,7 @@ budget.   NO World in scope."*
 `budget`, `opening_set` and `assemble` are the `decision/` members `04:133` names.
     choose.py      make_chooser · pack_scenes · make_ranker · release
                    (`align` is `data.verbs.align`, `stance_toward` is `queries.person_q.stance_toward`)
-    budget.py      budget · body_band_penalty
+    budget.py      budget · body_band_penalty · Allowance · days_taken
     sheet.py       v10 REM-30 (IN-47): the character sheet's spaces -- creation_sheet · seat ·
                    development_space · chronicle. NOT a fifth §A.2 member: §A.2's `decision/` row is silent on
                    a player's sheet (it names questions · opening_set · choose · budget and nothing about a
@@ -58,7 +58,7 @@ identical, which is the fabricated null `CLAUDE.md` §0.1 pt 4 calls the worse d
 # `belief_contradicts` are deliberately ABSENT -- see the module docstring. `agreement` is `queries/person_q.py`'s (B11.21): re-bound from `.options`
 # by name for its importers, and so not in `__all__`, which lists only what a member of this package defines.
 # ---------------------------------------------------------------------------
-from .budget import body_band_penalty, budget
+from .budget import Allowance, body_band_penalty, budget, days_taken
 from .choose import make_chooser, pack_scenes
 from .options import (
     agreement, containing_rung_of, operand_bags, operands_for, opening_set, project,
