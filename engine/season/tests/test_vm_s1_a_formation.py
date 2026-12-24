@@ -99,7 +99,7 @@ def test_offer1_a_person_only_heard_of_and_found_absent_is_not_approached():
     assert _on_subject(w, PRESENT, ABSENT), "never sighted and never found absent: he may still be tried once (`04` C.3)"
     _found_absent(w, PRESENT, ABSENT, when=w.tick)
     assert _on_subject(w, PRESENT, ABSENT) == []
-    _moved(w, PRESENT)                                   # the absence names no place: once he has travelled it says nothing
+    _moved(w, PRESENT)                                   # travelled since: the absence is stale
     assert _on_subject(w, PRESENT, ABSENT)
 
 
@@ -114,3 +114,5 @@ def test_offer1_a_requisition_asks_what_the_taking_store_is_short_of():
     assert [a.payload["amount"] for a in _requisitions(w)] == [w.fixtures.get("default_transfer_amount")], "a salt shortfall is no measure of grain"
     ledger.append(Claim("c_short_g", S.REEVE, seat, "shortfall:grain", 9, w.tick, "firsthand", 100, "own"))
     assert [a.payload["amount"] for a in _requisitions(w)] == [9]
+    _tell(w, S.GRANARY, 5, when=w.tick)                  # newer news: the store holds less than the seat is short of
+    assert [a.payload["amount"] for a in _requisitions(w)] == [5], "a levy larger than the known stock forms none at all"

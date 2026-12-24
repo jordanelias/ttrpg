@@ -3237,10 +3237,10 @@ def _sightings(claims, moved) -> dict:
 
 def absent_persons(claims, actor) -> frozenset:
     """THE PERSONS THIS HOLDER'S OWN NEWEST CLAIM SAYS ARE NOT THERE (v17 OFFER/1): those whose newest firsthand, untold `absent` claim (what a refused
-    `with` teaches its actor, `rosters.yaml: absence_claim`) is no older than his own newest movement -- the claim names no place, so once he has travelled
-    since it says nothing -- and no older than his newest firsthand sighting of them. The one reader of it: `present_persons` and `opening_set`. A
-    person with no such claim is not in it, so someone never sighted and never found absent may still be tried (`04` §C.3 forbids an act only on a claim
-    that contradicts it)."""
+    `with` teaches its actor, `rosters.yaml: absence_claim`) is no older than his own newest movement -- once he has travelled since, it is stale (the claim's place is
+    not compared) -- and no older than his newest firsthand sighting of them. The one reader of it: `present_persons` and `opening_set`. A
+    person with no such claim is not in it (`04` §C.3 forbids an act only on a claim that contradicts it); whether someone never sighted is offered at
+    all is `opening_set`'s older presence test, not this reader's."""
     moved = _last_moved(claims, actor)
     seen = _sightings(claims, moved)
     absent: dict = {}
