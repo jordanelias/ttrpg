@@ -1958,6 +1958,7 @@ def a5():
         # committing. Measured when it happened: 893 -> 905 in one arm and not the other.
         w = _one_pass(tiny_world())
         site = w.sites["site_harbour"]
+        next(t for t in w.tenures if t.subject == "p_low" and t.kind == "contain").object = site.rung     # GOODS/1: `work` asks presence
         order = list(reversed(deltas)) if reverse else deltas
         def choose(p, v, s, ask_budget):
             if p.id != "p_low":
@@ -1972,7 +1973,7 @@ def a5():
             # writes `(Site, condition)`; the delta still rides on `changes`, which is what the
             # control is about, and the label no longer has to encode it.
             # ⚠ `payload={"site": ...}` IS NOT DECORATION, AND WITHOUT IT THIS PROBE MEASURES
-            # NOTHING. `W-A` typed `work`'s `requires:` (§E3 `:420`, `condition >= floor(verb)`)
+            # NOTHING. `W-A` typed `work`'s `requires:` (GOODS/1: the actor is present at `site`)
             # and the fold binds `site` from the act's OPERANDS -- an act naming its site only in
             # `changes` leaves the operand unbound, the verdict UNKNOWN, and the act refused. Both
             # arms would then apply zero deltas, agree exactly, and this probe would report
@@ -2027,6 +2028,7 @@ def a5():
     # a five-way collision reduced to a two-way collision is not "fixed", and nothing here could
     # see it because the assertions were only on the condition and the hash.
     assert ca == cb and ha == hb, (ca, cb)
+    assert ca != 890, ("the five `work` acts applied nothing: both arms agree vacuously (900 less one season's wear of 10)", ca)
     assert ia == ib
     assert float_differs, (
         "THE CONTROL DID NOT FIRE. Without a float arm that diverges FOR THE RIGHT REASON -- "

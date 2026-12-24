@@ -755,7 +755,7 @@ def test_in45_work_forms_on_what_the_question_names_and_never_reaches_the_site_a
     monkeypatch.setattr(_options, "VERB_TABLE", classless)        # the row as it stood before REM-22
     (on_works,) = _formed_on(w, ABSENT, "wk", ("work",), q=q)
     assert on_works.payload["site"] == "wk"
-    assert _kinds(_fold(w, d, dataclasses.replace(on_works, actor=PRESENT))) == ["work.unavailable"] and harbour.condition == 500
+    assert _kinds(_fold(w, d, on_works)) == ["work.unavailable"] and harbour.condition == 500
     from ..data.requires import REQUIRES_OPERANDS, RECORD_SOURCED_OPERANDS, _check_record_sourced
     from ..data.rosters import RECORD_KIND_KEYS
     planted = {**RECORD_SOURCED_OPERANDS, "works": {"site": "at"}}
@@ -766,7 +766,7 @@ def test_in45_work_forms_on_what_the_question_names_and_never_reaches_the_site_a
     (planted_act,) = _formed_on(w, ABSENT, "wk", ("work",), q=q)
     assert planted_act.payload["site"] == SETTLEMENT and SETTLEMENT in w.rungs, planted_act
     from dataclasses import replace
-    out = _fold(w, d, replace(planted_act, id=f"{planted_act.id}:planted"))   # one act per id (S27)
+    out = _fold(w, d, replace(planted_act, id=f"{planted_act.id}:planted", actor=PRESENT))   # one act per id (S27)
     assert _kinds(out) == ["work.unavailable"] and harbour.condition == 500, _kinds(out)
 
 

@@ -153,7 +153,8 @@ def test_the_masters_found_and_build_execute_on_the_planned_works_and_a_stranger
     `set_s_002`); the Steward's `build` stands a `dwelling` Site at the Royal Court at condition 0 (`site.built`,
     the timber consumed out of `set_s_008`). CONTROL: the Steward is not the hearth works' master, the Duke is
     not the dwelling works' -- each is refused on the other's works, and nothing is made."""
-    # B12a.99: pinned to the `uniform` endowment arm (every settlement a harbour and a seam, as B12a.54's `test_hunger.py`)
+    # B12a.99: pinned to the `uniform` endowment arm (every settlement a harbour and a seam, as B12a.54's `test_hunger.py`): under `ground` the Duke's
+    # paying settlement, S-002, yields no grain for the hearth's stake
     w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform"))
     d = _tick0(w)
     assert w.rungs["set_s_002"].stores.get("grain", 0) >= 10 and w.rungs["set_s_008"].stores.get("timber", 0) >= 10
