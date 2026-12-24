@@ -3291,8 +3291,8 @@ rosters:
     open: false
     note: >-
       What a card's `family:` may name, read by `data/tensions.py`. `tension` is `tensions.yaml`'s own family, the one the world's making draws;
-      every other family is written in `deck/*.yaml` and is drawn by nothing yet (E01). `seed_fact` and `set_spell` are effects of those
-      families alone.
+      every other family is written in `deck/*.yaml`; MATTER draws `weather`, `sickness`, `tear` and `outside` each season
+      (`data/tensions.py::DRAWN_FAMILIES`). `seed_fact` and `set_spell` are effects of the families other than `tension`.
     values: [tension, grievance, weather, sickness, tear, outside]
 
   thrust_axes:

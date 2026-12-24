@@ -5294,7 +5294,7 @@
         "card_families": {
           "source": "X1 (proposals/2026-12-24-coordination/13_content.md section 3.1) -- the families of the one deck.",
           "open": false,
-          "note": "What a card's `family:` may name, read by `data/tensions.py`. `tension` is `tensions.yaml`'s own family, the one the world's making draws; every other family is written in `deck/*.yaml` and is drawn by nothing yet (E01). `seed_fact` and `set_spell` are effects of those families alone.",
+          "note": "What a card's `family:` may name, read by `data/tensions.py`. `tension` is `tensions.yaml`'s own family, the one the world's making draws; every other family is written in `deck/*.yaml`; MATTER draws `weather`, `sickness`, `tear` and `outside` each season (`data/tensions.py::DRAWN_FAMILIES`). `seed_fact` and `set_spell` are effects of the families other than `tension`.",
           "values": [
             "tension",
             "grievance",
@@ -15505,6 +15505,17 @@
           "social": "true",
           "by": "ED-IN-0306 phase 2 -- AN ARMY IS WRITTEN AFTER ITS MINT, the one Record kind that is. `recruit`, `form_unit`, `assign_troops` and `order_unit` (`loop/effects_army.py`) replace an `army` Record's content with the one `modules/mass_battle/armyrecord.py` returns for that command, so the row that said `subject_matter` is written once, inside `(Record, exists)`'s gate, no longer holds for this kind. Every other kind stays write-once: each effect declines a Record that is not an `army`. [ASSUMPTION; medium; Jordan to correct; revert: delete this row and the four verbs, and mint an army afresh for every change.]",
           "emits": "`army.recruited` \u00b7 `army.formed` \u00b7 `army.assigned` \u00b7 `army.ordered` \u00b7 `army.disbanded` \u00b7 `army.discharged`"
+        },
+        {
+          "kind": "Rung",
+          "field": "card",
+          "steps": [
+            "MAT"
+          ],
+          "class": "MATTER",
+          "social": "false",
+          "by": "AX-5's fourth motion; v17 DRW-1 (E01). A card drawn from the deck falls on a place. NOTHING IS STORED on the Rung: the write is the record, and `loop/matter.py::draw_cards` reads recurrence off the `card.drawn` log. What a card may change is each effect's own row (`stores`, `condition`, `body`, `weight`)",
+          "emits": "`card.drawn`"
         },
         {
           "kind": "Rung",
