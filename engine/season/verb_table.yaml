@@ -71,7 +71,7 @@
 # `reach:` (v17 M.B2) -- HOW EACH VERB REACHES, ITS DAYS, AND WHETHER IT IS A SMALL THING. One block keyed by verb, not three columns on the rows,
 # so that edits to the rows do not collide with it. `data/verbs.py::_apply_reach` refuses a verb with no line, a line for no verb, or a value outside the closed sets.
 # `how`: `person` (done with someone there), `either` (in person when both stand in the same settlement, in writing otherwise [ASSUMPTION; Jordan to correct]),
-# `writing`, `force`, `journey`, `sitting`, `place`, `alone`. `days`: the days the act takes; for `either`, of the in-person use (the written use takes 0); `road`,
+# `writing`, `force`, `journey`, `sitting`, `place`, `alone`, `rule` (it changes a standing rule: no days and no written piece). `days`: the days the act takes; for `either`, of the in-person use (the written use takes 0); `road`,
 # a journey takes its road; `ordered`, the days of what was ordered. `small`: a small thing; every other `person` or `either` act done in person is a meeting.
 # THE AT-A-PLACE DAYS ARE [ASSUMPTION; Jordan to correct]: found, build, restore, craft, surveil and research are inside the ruled model's ten to thirty;
 # destroy_record, sabotage, examine, thread_read and work are 1, outside it. Read first by the season in days (M.C).
@@ -97,15 +97,15 @@ reach:
   retain:           {how: either, days: 1, small: false}
   conspire:         {how: either, days: 1, small: false}
   tell:             {how: either, days: 1, small: true}
-  utter:            {how: either, days: 1, small: false}
+  utter:            {how: either, days: 1, small: true}
   convene:          {how: writing, days: 0, small: false}
   dispatch:         {how: writing, days: 0, small: false}
-  establish:        {how: writing, days: 0, small: false}
+  establish:        {how: rule, days: 0, small: false}
   declare:          {how: writing, days: 0, small: false}
   issue:            {how: writing, days: 0, small: false}
   warrant:          {how: writing, days: 0, small: false}
   requisition:      {how: writing, days: 0, small: false}
-  marshal:          {how: writing, days: 0, small: false}
+  marshal:          {how: rule, days: 0, small: false}
   open_case:        {how: writing, days: 0, small: false}
   pardon:           {how: writing, days: 0, small: false}
   petition:         {how: writing, days: 0, small: false}
@@ -116,8 +116,8 @@ reach:
   assign_troops:    {how: writing, days: 0, small: false}
   disband_unit:     {how: writing, days: 0, small: false}
   discharge_troops: {how: writing, days: 0, small: false}
-  order_unit:       {how: writing, days: 0, small: false}
-  transfer:         {how: writing, days: 0, small: false}
+  order_unit:       {how: rule, days: 0, small: false}
+  transfer:         {how: writing, days: 0, small: false}  # written only through an office: from one's own store it spends no written piece
   arrest:           {how: force, days: 1, small: false}
   fight:            {how: force, days: 1, small: false}
   capture:          {how: force, days: 1, small: false}

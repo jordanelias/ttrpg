@@ -9089,7 +9089,7 @@
         "utter": {
           "how": "either",
           "days": 1,
-          "small": false
+          "small": true
         },
         "convene": {
           "how": "writing",
@@ -9102,7 +9102,7 @@
           "small": false
         },
         "establish": {
-          "how": "writing",
+          "how": "rule",
           "days": 0,
           "small": false
         },
@@ -9127,7 +9127,7 @@
           "small": false
         },
         "marshal": {
-          "how": "writing",
+          "how": "rule",
           "days": 0,
           "small": false
         },
@@ -9182,7 +9182,7 @@
           "small": false
         },
         "order_unit": {
-          "how": "writing",
+          "how": "rule",
           "days": 0,
           "small": false
         },

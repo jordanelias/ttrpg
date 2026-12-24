@@ -600,7 +600,7 @@ _VERB_ROW_KEYS = (frozenset(f.name for f in fields(VerbRow)
                   | {"domain", "source"})
 
 # M.B2: the closed sets of the `reach:` block. `how`, `days` and `small` live only there, so a row's own key of that name is unknown and refused.
-REACHES = ("person", "either", "writing", "force", "journey", "sitting", "place", "alone")
+REACHES = ("person", "either", "writing", "force", "journey", "sitting", "place", "alone", "rule")
 DAY_WORDS = ("road", "ordered")
 
 
