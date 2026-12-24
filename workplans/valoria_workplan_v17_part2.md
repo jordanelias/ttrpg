@@ -7,7 +7,7 @@ id blocks. Where this part and the head differ, the head wins, except that a car
 
 **Sources.** `COORD/11_time.md` decides every row here; its handles (S*n*, X*n*, M.*x*) are used unchanged, and its "shows it wrong" cell is the test unless a card says more.
 `COORD/07_days_season_map.md` ("MAP") lists the code sites. Neither is on `main` yet, so a card's rows from both go in the session's first message.
-Jordan's words are cited by R number (`COORD/01_rulings.md`). **[I]** marks an instruction of mine about code that `11_time.md` leaves to the builder.
+Jordan's words are cited by R number (`COORD/01_rulings.md`). A bare J number is the head's (§8); `11_time.md`'s own questions are written "11_time J1" to "11_time J5". **[I]** marks an instruction of mine about code that `11_time.md` leaves to the builder.
 
 **Contents.** 1 tracks at a glance · 2 rules for this part · 3 running now · 4 what prompted an act, the architecture text, adjourning ·
 5 spans, strife, eras, ending · 6 the season in days · 7 not built, and what Jordan's answers would change.
@@ -23,7 +23,7 @@ Jordan's words are cited by R number (`COORD/01_rulings.md`). **[I]** marks an i
 | L8 | S1 | running, into `main` | running | Sonnet |
 | B1 | M.B1 | running, into `main` | running | Sonnet |
 | PROMPTED | S2 | into `main` | at once | Sonnet |
-| ARCH | M.A | into `main`, **merge held (J6)** | at once | Sonnet |
+| ARCH | M.A | into `main`, **merge held (11_time J1, head J6)** | at once | Sonnet |
 | ADJOURN | M.B4 | into `main`, done by the COURTS session | with COURTS | Sonnet |
 | SPANS | S3c, S3d, S4, S5, S8 | into `main` | S3c at once; its merge after L8 | Sonnet |
 | HARDSHIP | S3e, then the reading S6 | into `main` | write at once; merge after S3c | Sonnet |
@@ -31,9 +31,9 @@ Jordan's words are cited by R number (`COORD/01_rulings.md`). **[I]** marks an i
 | GRADES | S9 | into `main`, done by the PROMPTS session, last | after S2 and the quarrel-closing answers | Sonnet |
 | DAYS-CORE | M.C, then holds the spine | `claude/days-spine` | after B1 merges | **Opus, one session** |
 | DAYS-DATA | M.B2, M.B3, X21's test; then M.D11 | into `claude/days-spine` | at once | Sonnet |
-| DAYS-ROADS | M.D1, M.D2, M.D6 | into `claude/days-spine` | after M.C | Sonnet |
-| DAYS-ANSWER | M.D3, M.D4, M.D5, M.D9 | into `claude/days-spine` | after M.C | Sonnet |
-| DAYS-WORK | M.D8, M.D7, M.D10 | into `claude/days-spine` | after M.C | Sonnet; Opus for M.D7 |
+| DAYS-ROADS | M.D1, M.D2, M.D6 | into `claude/days-spine` | after M.C | **Opus: design page, then build** |
+| DAYS-ANSWER | M.D3, M.D4, M.D5, M.D9 | into `claude/days-spine` | after M.C | **Opus: design page, then build** (M.D4: Sonnet) |
+| DAYS-WORK | M.D8, M.D7, M.D10 | into `claude/days-spine` | after M.C | **Opus: design page, then build** (M.D7: Opus, no page) |
 
 **At 10:00 six new sessions can start:** PROMPTED, ARCH, SPANS, HARDSHIP, DAYS-DATA, and DAYS-CORE if B1 has merged. ADJOURN, ACCORD and GRADES are items
 handed to sessions that part 3 already has. After M.C there are at most three sessions beside the holder (head §5): ROADS, ANSWER and WORK. DAYS-DATA ends before them, and
@@ -45,9 +45,9 @@ M.D11 goes to whichever of the three is free first.
 
 ## 2. Rules for this part
 
-1. **What is held for Jordan.** The amended architecture wording (`11_time.md` J1) is not approved. Everything on `claude/days-spine` rests on it: build it, push it, do not merge the spine into
+1. **What is held for Jordan.** The amended architecture wording (11_time J1, head J6) is not approved. Everything on `claude/days-spine` rests on it: build it, push it, do not merge the spine into
    `main`. ARCH is held the same way. **Nothing else in this part needs it**: L8, B1, PROMPTED, ADJOURN, SPANS, HARDSHIP, ACCORD and GRADES merge on the head's ordinary checks.
-2. **Pull requests on the spine.** M.B2, M.B3 and every M.D item open into `claude/days-spine`, with the head's PASS block and one close each. The holder merges them on the head's checks 2 to 8. `base:` is the spine's sha.
+2. **Pull requests on the spine.** The coordinator creates `claude/days-spine` from `main` at adoption. M.B2, M.B3 and every M.D item open into `claude/days-spine`, with the head's PASS block and one close each. The holder merges them on the head's checks 2 to 8. `base:` is the spine's sha.
    The coordinator's checks run once, on the spine.
 3. **Stored results.** On the spine they are expected to read red from M.C on. Nobody re-records them there; PINS does it once, when group 4 closes. S3c, S3d, S3e, S4, S7, S8 and S9 may move them on `main`: name the mover in `hash:`.
 4. **Sharing the head's owned functions.** These cards edit functions or keys that another track owns. The card is the permission for the part named, and nothing more.
@@ -58,13 +58,19 @@ M.D11 goes to whichever of the three is free first.
    | `loop/effects_information.py::_eff_determine` | COURTS | M.B4 (done by COURTS) |
    | `queries/world_q.py::_covenant_strength`, `instruments.yaml` | BONDS; EVENTS | S7 (done by BONDS) |
    | `rosters.yaml: occasion_answers` | PROMPTS | S9 (done by PROMPTS) |
+   | `decision/choose.py::aim_term` | CHOOSE | S9 |
+   | `queries/world_q.py`: `_war_*`, `_occupation_*` | WAR | S3c (SPANS/1); `_occupation_opens` again in S7 (ACCORD) |
+   | `data/requires.py`, `loop/effects_combat.py`, the war functions of `world_q.py`, on the spine only | REFUSE, WAR | M.D7 |
    | `loop/deliberate.py`, `decision/choose.py`, `loop/resolve.py`, `loop/witness.py`, on the spine only | CHOOSE, REFUSE, NOTICE | M.C and the M.D items. Those tracks go on editing `main`; the holder takes their changes when it merges `main` in |
 
 5. **Hole ids** (head §5): SPANS H-2281..2300 · PROMPTED H-2301..2308 · HARDSHIP H-2309..2320 · DAYS-CORE H-2321..2335 · DAYS-DATA H-2336..2340 · DAYS-ROADS H-2341..2347 ·
    DAYS-ANSWER H-2348..2354 · DAYS-WORK H-2355..2360. ADJOURN, ACCORD and GRADES use the block of the track that builds them.
-6. **Suites** on a card are short: `fa in` means `python tools/tests_for_diff.py --suite fa_season,in_season --run`.
+6. **Suites** on a card are short: `fa in` means `python tools/tests_for_diff.py --suite fa_season,in_season --run`. `mb` adds `mass_battle`, `sc` adds `social_contest`.
+   Every write set also includes the track's hole rows, the item's test file, and the generated files the edit changes.
 7. **Tests.** Build the smallest world that shows the thing (`tests/_gov_fixtures.py`, `_utter_helpers.py`, or `build_realm(0)`). No card here needs more than one season to pass its test, except where it counts two quiet seasons;
    there, set the ticks by hand on planted Events and do not play them out.
+8. **Design first.** Eight M.D cards say *Opus: write one page of design first*. The page goes at the top of the pull request's body, opened as a draft: one answer for each silent point on the card, with the source or `[ASSUMPTION; Jordan to correct]`. Prefer the answer that adds no
+   new number, store or rule. Where two answers would give materially different games, `STOPPED` with that one question. Then build. The lists are what the sources leave silent as I read them; add any the code shows.
 
 ---
 
@@ -78,7 +84,8 @@ It writes nothing in play and marks strife "from today's strands" and eras "as c
 
 ### B1 · M.B1, two readings of one number
 
-Running on `claude/b1-split-scene-budget`; nothing pushed at 05:55. The number of passes in a season gets its own setting, read in `loop/driver.py::season`; `scene_budget` stays a person's allowance; both are five.
+Running on `claude/b1-split-scene-budget`; first push read at 06:05. The number of passes in a season gets its own setting, `season_laps`, read in `loop/driver.py::season`; `scene_budget` stays a person's allowance; both are five.
+**Write set.** `data/fixtures.py`; `loop/driver.py` (`season`, and the refusal in `__init__`, about :191); the comment in `loop/deliberate.py`; `harness/probes.py`; the tests MAP §1.8 names; `H-10` and `H-124`; the `sim_params.json` export.
 **Wrong if** any hash moves. **Then:** DAYS-CORE starts. Needs no architecture text: it changes no rule.
 
 ---
@@ -89,11 +96,12 @@ Running on `claude/b1-split-scene-budget`; nothing pushed at 05:55. The number o
 
 **Why.** R24's stories follow what led to what, and today the record loses it: with the cause link required, the people with a thread fall from 37 and 33 to 0 and 1 (`H-1596`).
 
-**Build.** One field on `Act`, `prompt`: the id of the Event that prompted it, or `None`. The fold sets it from the same answer it already puts into `causes`. A new reader `prompt_of(w, act)` beside `actor_of` is the only way anything reads it.
+**Build.** One field on `Act`, `prompt`: the id of the Event that prompted it, or `None`. `loop/resolve.py::_act_events`, which builds each Event's `causes`, sets it: the `formed_by` id where there is one, else the first id
+`_occasion_ids` returns, else `None`. A new reader `prompt_of(w, act)` beside `actor_of` is the only way anything reads it.
 Repair the answer where it is wrong [I]: today `_occasion_ids` returns nothing for an act on a stamped occasion whose class has no row in `standing_occasion_opened_by`, and falls to the question's own Event otherwise. Look the act's subject (or the `slot` its
 `occasion_answers` row names) up in `Question.occasions` first, then find the Event that opened that thing. A standing want with no Event behind it stays `None`.
 
-**May write.** `state/carriers.py::Act` (the field, outside equality as `after` is); `loop/resolve.py::_occasion_ids`; `state/attribution.py::prompt_of` (new); `rosters.yaml: standing_occasion_opened_by` (missing rows only); one test file, suite `in`.
+**May write.** `state/carriers.py::Act` (the field, outside equality as `after` is); `loop/resolve.py`: `_occasion_ids`, `_act_events`; `state/attribution.py::prompt_of` (new); `rosters.yaml: standing_occasion_opened_by` (missing rows only); one test file, suite `in`.
 
 **Sources.** `11_time.md` S2; `loop/resolve.py::_occasion_ids` and `queries/world_q.py::occasioned_by` docstrings; part 5's RUN-2, if it has reported.
 
@@ -106,26 +114,31 @@ unchanged at 0 and 1 means the fault is in `arc.py`, which is SPANS'; say so and
 
 ### ARCH · M.A, the amended text (merge held)
 
-**Build.** Text only. Put MAP §3.1 to §3.6 into the ratified files as it stands there, each amendment marked with its date and Jordan's words, the old wording kept. Two choices MAP leaves open are settled by `11_time.md`:
+**Build.** Text only. Put MAP §3.1 to §3.6 into the ratified files as it stands there, each amendment dated 2026-12-24 with Jordan's words, the old wording kept. In MAP §3.6's sections change only the words it names. Two choices MAP leaves open are settled by `11_time.md`:
 
-- §C.1 is written with the inner loop over days around the two ACTS lines, since M.C folds day by day (MAP §3.1's note);
+- §C.1 is written with an inner loop, `for d in the days of s that hold acts:`, around resolve, encounter and the append to the log, since M.C folds day by day (MAP §3.1's note);
 - row 51 keeps MAP §3.3's reading of the gap: an act the rules turn away costs its days and no count; a lost roll is a meeting held and counts (X2).
 
-**May write.** `architecture/meta/04_CODE_ARCHITECTURE.md` (§A.2, §A.3 row 15, §B.9, §C.1, Part D rows 17, 36, 51, §F.26, the Status line); `architecture/holonic_ARCHITECTURE.md` (the line at :1210 and MAP §3.6's sections);
+**May write.** `architecture/meta/04_CODE_ARCHITECTURE.md` (§A.2, §A.3 row 15, §B.9, §C.1, Part D rows 17, 36, 51, §F.26, the Status line); `architecture/holonic_ARCHITECTURE.md` (the line at :1210; :1211, "But see §40.2", deleted; MAP §3.6's sections);
 `architecture/meta/07_DYNAMICS.md` (:193). Row 36 gains the day in front of the stratum and nothing else: its rank-weighted draw stays as worded and unbuilt (X10).
 
 **Do not touch** AX-5: that is part 4's, on another ruling.
 
-**Waits on.** Nothing to write. **Merge held** for Jordan's yes to the words (J1, J6). The pull request body lists the five rows, old and new, so he can answer from it alone. Say plainly that row 51 reverses his A-62.
+**Waits on.** Nothing to write. **Merge held** for Jordan's yes to the words (11_time J1, head J6). The pull request body lists the five rows, old and new, so he can answer from it alone. Say plainly that row 51 reverses his A-62.
 
 **Wrong if** any amended row carries no ruling, or two amended rows say different things about one act. No test: text. `python tools/validate_ed_citations.py --path <file>` must show no new failure. **Size** S.
 
 ### ADJOURN · M.B4, adjourning keeps the matter open (a COURTS item)
 
-**Build.** When a sitting's last move is the bench's `adjourn` (`world_q.adjourned_by`), `_eff_determine` opens no disposal edge, leaves the matter on the docket, writes the adjourned stage as it does now, and gives the docket item a new `Date` next season at the same venue and holder.
+**Build.** When a sitting's last move is the bench's `adjourn` (`world_q.adjourned_by`), `_eff_determine` opens no disposal edge, leaves the matter on the docket and writes the adjourned stage as it does now. It mints a `Date` for next season at the same venue and holder and points the matter's own docket item
+at it, so no second slot forms. A sitting whose band is Failure keeps today's path (`_failed`).
+
+- The adjourned sitting emits `matter.undetermined`, earned by the case file's stage. The verb row lists that kind at Failure only, so add it to the other three bands [ASSUMPTION; Jordan to correct]. `emits_at` is unpacked by position in this function: append it last.
+- The venue and holder are those of the `Date` the item already names (the case's `convene`). An item with no Date is `STOPPED`.
+
 Delete the docstring's sentence that the disposal is not held back.
 
-**May write.** `loop/effects_information.py::_eff_determine`; `write_matrix.yaml`'s Date or DocketItem rows if the gate refuses the write; one test beside `tests/test_sc_hearing_sitting.py`.
+**May write.** `loop/effects_information.py::_eff_determine`; `verb_table.yaml`: `determine`'s `emits`; `write_matrix.yaml`'s Date or DocketItem rows if the gate refuses the write; one test beside `tests/test_sc_hearing_sitting.py`.
 
 **Waits on.** The COURTS session, which owns this function: take it with COURTS' own `_eff_determine` changes, as its own commit. No architecture text.
 
@@ -144,6 +157,7 @@ S4 and S8 are correct and rarely turn in play. Their `played:` line then names t
 **Build.** A new query `troubles(w)` beside `ERA_CONDITION_READERS`, returning one row per matter in log order: kind, place, sides, the opening Event and its season, the closing Event and its season or `None`, and `major`. It is worked out at each call and stored nowhere.
 
 - It reads the four existing rows of the table and no new ones. The rows' open and close functions must say *which* matter they open or close, not only that one did.
+- A war's sides are its Proposition's two factions, `subject` and `value`.
 - One matter is one opening. A war is its declared Proposition: a second commit to it is the same war, a new declaration after the first ended is another.
 - **Major:** `civil_war`, `foreign_war`, `occupation`, `contested`, `dearth` and `schism` where they have a reader; or any war, occupation or disputed office between holders of realm or duchy offices, ranked as they stood when it opened. `troubled` by itself is not major.
 - Its first reader is `strife_in_force`: a court reads the conditions standing **now**, not every one that stood at some time in the era.
@@ -153,7 +167,7 @@ S4 and S8 are correct and rarely turn in play. Their `played:` line then names t
 
 **Sources.** `11_time.md` S3c, §1 items 4 and 6; time model part 12 §B4 "Major" (quoted above).
 
-**Waits on.** L8 to merge. Nothing to start.
+**Waits on.** Nothing for `world_q.py`, which goes first; the `harness/spans.py` part follows L8's merge.
 
 **Wrong if.** Two wars between the same two sides, one season apart, read as one matter or carry one length; or a war closed two seasons ago still gives a court the war row; or a second commit to a standing war adds a matter.
 **Suites** `fa sc in`. **Hash** may move, through courts only. **Size** M.
@@ -163,8 +177,9 @@ S4 and S8 are correct and rarely turn in play. Their `played:` line then names t
 **Build.** `open_referents` stops counting any restraint on any party for any cause. A trouble between people is over when its closing act has landed and no `detain` or `ban` *that its own acts made* is still in force. It is also over when one side has nobody left: every
 person on it is dead and no heir, successor or faction carries it. A hardship is over when its shortage ends (S3e). Silence never closes one.
 
+- Only the restraint test changes. `at_war` and `docketed` still hold a trouble open as they do now, and a side with nobody left ends it without a terminal move `[ASSUMPTION; Jordan to correct]`.
 - *Its own acts* [I]: the act that opened the restraint is a move of a strand that also holds one of the trouble's Events, or was done on a field fought between its two sides while it stood.
-- A prisoner sentenced by a court for such an act is still held (`11_time.md` J3's default). Exchanged, released and pardoned are not.
+- A prisoner sentenced by a court for such an act is still held (11_time J3's default). Exchanged, released and pardoned are not.
 
 **May write.** `queries/world_q.py`: `open_referents`, `open_referents_known`, `_concluded`, `concluded`, and the closing half of SPANS/1's query; tests in `tests/test_strife_flows.py`, whose two open-referent tests state the old rule and are rewritten, not loosened.
 
@@ -179,9 +194,11 @@ person on it is dead and no heir, successor or faction carries it. A hardship is
 
 - *Hunger*, for a settlement: opens when `world_q.hunger` reads `starving`; closes only when it reads `fed`. The bands between change nothing. No new number.
 - *Dearth*, for the realm: opens when at least half of its peopled settlements have hunger standing; closes when fewer than a quarter do. `[ASSUMPTION; Jordan to correct]`: two settings in `data/fixtures.py`, with a hole row.
-- Two rows in `ERA_CONDITION_READERS`, `hunger` and `dearth`, and their kinds in `_ERA_EMITS`. `hunger` is added to `rosters.yaml: era_conditions`; it is never major, dearth is. If the loader of `telling.yaml` asks for a name for it, add one neutral row.
+- Two rows in `ERA_CONDITION_READERS`, `hunger` and `dearth`, and their kinds in `_ERA_EMITS`. `hunger` is added to `rosters.yaml: era_conditions`; it is never major, dearth is. `telling.yaml` needs one neutral row for it: `harness/chronicle.py::load_telling` refuses a
+  condition with no name. `_eras` ignores `hunger` until SPANS/3. **This item owns the `dearth` row**; part 4's DTH-1 is a separate reader of one place and registers nothing here.
+- The Event kinds go in `rosters.yaml: logged_kinds`, whose keys `data/rosters.py::check_logged_kinds` holds to a closed set: extend both.
 
-**May write.** `loop/matter.py`: one new function and one call line in `matter`; `rosters.yaml`: `era_conditions` and the roster of Event kinds MATTER emits; `data/fixtures.py`: two keys; `queries/world_q.py`: the two new rows only; one test, suite `se`.
+**May write.** `loop/matter.py`: one new function and one call line in `matter`; `rosters.yaml`: `era_conditions`, `logged_kinds`; `data/rosters.py::check_logged_kinds`; `telling.yaml`, one row; `data/fixtures.py`: two keys; `queries/world_q.py`: the two new rows and their kinds; one test, suite `se`; and `tests/test_strife_flows.py::test_a_condition_whose_event_kind_no_row_emits_reads_na`, whose set of unread conditions becomes `{schism}`.
 
 **Waits on.** Nothing to write the crossing; merge after SPANS/1, whose row shape it fills. Tell EVENTS the call line's place, since that track edits `matter` too.
 
@@ -207,10 +224,12 @@ Do not change the line to make the number better. **Waits on** HARDSHIP/1. **Siz
 | name of a stretch not at peace | `war` if a war stood in it, otherwise `change` |
 | name of a stretch at peace | `peace`; `change` if the realm's highest office changed hands three times in it. The name decides nothing |
 
-Two settings, not one: seasons a trouble must last to end a peace (2, R29) and quiet seasons (2, R28). `Era` keeps its fields, so the readers that take `era.conditions` go on working, and gains its name.
+Two settings, not one: seasons a major trouble must last to end a peace (2; R29 for a war, any other trouble is our call), and quiet seasons (2, `[ASSUMPTION; Jordan to correct]`).
+Counted so: a trouble has *stood* `last - opened + 1` seasons, `last` being its closing season or, if it stands, this one; the realm has been *quiet* `tick - last resolution` seasons. Both need 2 or more.
+ `Era` keeps its fields, so the readers that take `era.conditions` go on working, and gains its name.
 
 **May write.** `queries/world_q.py`: `_eras`, `_era`, `_turns`, `_troubled_turns` (deleted if nothing reads it), `Era`, `open_era`; `rosters.yaml: era_conditions` note; `telling.yaml: era_names`, with rows for the three names; `data/fixtures.py`: two keys;
-`harness/chronicle.py::era_finder` and `harness/spans.py`, to drop "as cut today"; the era tests in `tests/test_strife_flows.py`.
+`harness/chronicle.py`: `era_finder`, `load_telling`, `era_name` (the names are keyed by standing, condition and regard; the three new names are chosen before that key and the loader checks they exist); `harness/spans.py`, to drop "as cut today"; the era tests in `tests/test_strife_flows.py`.
 
 **Waits on.** SPANS/2 and HARDSHIP/1; HARDSHIP/2's report read.
 
@@ -219,14 +238,14 @@ Two settings, not one: seasons a trouble must last to end a peace (2, R29) and q
 
 ### SPANS/4 · S5, regimes
 
-**Build.** A regime is cut where the form of rule changes or another faction takes the realm's highest office, and nowhere else (R5, R26). The rule turns `_turns` used to give the eras become this reading. An empty seat does not end a regime.
+**Build.** A regime is cut where the form of rule changes or another faction takes the realm's highest office, and nowhere else (R5, R26). "Another faction" is `faction_holding` of the newly seated holder differing from that of the last one. The rule turns `_turns` used to give the eras become this reading. An empty seat does not end a regime.
 **May write.** `queries/world_q.py`: `_rule_replay` and one query `regimes(w)` beside it; `harness/spans.py`'s regime section, which then reads it. **Waits on.** SPANS/3 (same function).
 **Wrong if** a successor of the same faction and form cuts a regime, or a different faction taking the office does not. **Suites** `fa in`. **Hash** EQUAL. **Size** S.
 
 ### ACCORD · S7, a treaty that counts as control (a BONDS item)
 
 **Build.** A covenant in which one faction accepts another as holder of the realm's highest office and keeps its own lands binds its territories to that faction. One new instrument form with that one term, on the covenant machinery that exists, and one query
-`bound_to(w, faction)` listing the territories so bound. While it stands, an army of the accepted faction on that ground is there by leave: `_occupation_opens` reads no occupation. No other covenant counts (`11_time.md` J2's default).
+`bound_to(w, faction)` listing the territories so bound. While it stands, an army of the accepted faction on that ground is there by leave: `_occupation_opens` reads no occupation. No other covenant counts (11_time J2's default).
 
 **May write.** `instruments.yaml` (one row; tell EVENTS); `queries/world_q.py`: `bound_to` (new), and in `_occupation_opens` the one test for leave. No new verb: `covenant` makes it, `release` ends it.
 
@@ -240,23 +259,25 @@ Two settings, not one: seasons a trouble must last to end a peace (2, R29) and q
 
 - Delete `ending_draw`, `ending_draw_pool_step`, `ending_draw_ob`, `_ending_draw_rows`, `_ending_degree` and the branches that read them.
 - The quiet count is SPANS/3's setting. The last change of control is the latest opening Event among the holds and covenants the condition stands on.
-- `endings_near` returns the two lists for the same row: places held or bound, and troubles standing, by name and place. Never one figure. `driver.py` keeps calling both functions, so it is not edited.
+- Keep the gate that an act opened at least one edge the condition stands on: the realm as built still reaches nothing.
+- `endings_near` returns `(ending, places held or bound, troubles standing)` for each row, by name and place. Never one figure. `driver.py` keeps calling both functions, so it is not edited.
 - `theocracy` (a report, `victory: false`) stays, read by the same quiet rule `[ASSUMPTION; Jordan to correct]`. The `site_band` form stays as it is; no shipped row uses it.
-- Nothing says "won" or "lost": `harness/scenarios.py::realm_ending` returns `realm_ended` for every seat until J5 is answered.
+- `harness/scenarios.py::realm_ending` no longer asks `has_continuation`: a reached `victory` row ends the run for every seat (R28). It returns `realm_ended`, and nothing says "won" or "lost", until 11_time J5 is answered.
+  `theocracy`, being no victory row, no longer stops a run by itself.
 
-**May write.** `queries/world_q.py`: `endings_reached`, `endings_near`, `_ending_verdict`, `_eligible_endings`, `_reached` and the deletions; `rosters.yaml: endings`; `data/fixtures.py`: the three keys; `harness/scenarios.py::realm_ending`; `harness/play_surface.py`, where it prints an ending; `tests/test_in27_endings.py` and
-the two ending tests in `tests/test_play_surface.py`, rewritten to the new rule. List `H-524` under `for others:`. Do not edit canon (`GD-1`, J4).
+**May write.** `queries/world_q.py`: `endings_reached`, `endings_near`, `_ending_verdict`, `_eligible_endings`, `_reached` and the deletions; `rosters.yaml: endings`; `data/fixtures.py`: the three keys; `harness/scenarios.py::realm_ending`; `harness/play_surface.py`, where it prints an ending; and, rewritten to the new rule and
+not loosened: `tests/test_in27_endings.py`; `tests/test_play_surface.py` at :347, :362, :447 and :474; `tests/test_scenarios_runner.py` at :89; `tests/test_in30_faction_props.py` at :76, which uses `_control` from the first. List `H-524` under `for others:`. Do not edit canon (`GD-1`, 11_time J4).
 
 **Waits on.** SPANS/3. ACCORD for the "binds" half: before it, only holding counts, and the card is still complete.
 
-**Wrong if.** Control and quiet for one season ends it, or for two does not, on any seed; taking the last town does not restart the count; one major trouble standing lets it end; two draw seeds give different answers for one world.
+**Wrong if.** Control and quiet for one season ends it, or for two does not, on any seed; taking the last town does not restart the count; one major trouble standing lets it end; a seat with a living continuation plays on; two draw seeds give different answers for one world.
 **Suites** `in ch`. **Hash** EQUAL (a report, not a write). **Size** M.
 
 ### GRADES · S9, smaller spans hold harder (a PROMPTS item, last)
 
-**Build.** The loader refuses the file unless the grades keep this order: the times < what my office or the law asks < a trouble I am party to < my own aim < something just done to me (R25). Each `occasion_answers` row names which of the five it is; the office and aim weights are the
-existing ones, `duty_weight` and `aim_gain`. `aggrieved` (2.0, under `field` at 6) must rise above it. Change no grade the order does not force. `steps: 0` on `faction_seat` narrows and is outside the order.
-The occasion rows are graded in steps and the two weights are not: if they cannot be put on one scale from what `score_terms` already does, order the rows among themselves, order the two weights between themselves, and say in the pull request that the two were not compared.
+**Build.** The loader refuses the file unless the grades keep this order: the times < what my office or the law asks < a trouble I am party to < my own aim < something just done to me (R25). Each `occasion_answers` row names which of the five it is, under one key, `span: times | office | party | aim | personal`; the office and aim weights are the
+existing ones, `duty_weight` and `aim_gain`. `aggrieved` (2.0, under `field` at 6) must rise above it: 7 `[ASSUMPTION; Jordan to correct]`. Change no grade the order does not force. `steps: 0` on `faction_seat` narrows and is outside the order.
+The rows are ordered among themselves and `duty_weight` below `aim_gain`; the weight check is skipped when either is 0 (the controls). Steps and weights are different scales: do not compare them, and say so in the pull request.
 
 **May write.** `rosters.yaml: occasion_answers` (one key per row, and the grades the order forces); its loader in `data/rosters.py`; the check beside `aim_gain` in `decision/choose.py::aim_term`, agreed with CHOOSE.
 A person's own want scores 0.0 there today, by its docstring; giving it a weight is not decided, so do not.
@@ -273,7 +294,7 @@ A person's own want scores 0.0 there today, by its docstring; giving it a weight
 
 ### DAYS-DATA/1 · M.B2, how each verb reaches
 
-**Build.** Three facts for each of the 75 verbs, in one new top-level block `reach:` of `verb_table.yaml`, keyed by verb, so that tracks editing verb rows on `main` do not collide with it [I]: how it reaches, its days, and whether it is a small thing. The loader puts them on `VerbRow` and refuses a verb
+**Build.** Three facts for each of the 75 verbs, under the keys `how`, `days` and `small`, in one new top-level block `reach:` of `verb_table.yaml`, keyed by verb, so that tracks editing verb rows on `main` do not collide with it [I]: how it reaches, its days, and whether it is a small thing. The loader puts them on `VerbRow` and refuses a verb
 with no row, an unknown value, or a row for no verb.
 
 | reaches | verbs |
@@ -288,7 +309,7 @@ with no row, an unknown value, or a row for no verb.
 | `alone` | comply, conceal, create_record, evade / defy, forge, forgive, construe, survey, reconstruct |
 
 - **Small things:** tell, lie, interview, train, challenge. Every other `person` or `either` verb done in person is a meeting, `argue` included.
-- **Days:** `writing` and the written use of `either`: 0. A meeting, a fight, a small thing, and `alone`: 1. `covenant`, a sitting, and `march`'s field: 3. A journey: its road (M.B3), so the row reads `road`.
+- **Days:** `writing` and the written use of `either`: 0. A meeting, a fight, a small thing, and `alone`: 1. `covenant`, a sitting, and `march`'s field: 3. Every other `force` verb (arrest, capture, accept, raze, riot, seize, seize_place): 1. A journey: its road (M.B3), so the row reads `road`.
   At a place: found and build 30, restore and craft 20, surveil and research 10, the rest 1. The at-a-place values are `[ASSUMPTION; Jordan to correct]`, inside the ruled model's ten to thirty.
 - `comply` takes the days of what was ordered; its row says `ordered`.
 - `either` is in person when both stand in the same settlement and in writing otherwise `[ASSUMPTION; Jordan to correct]`.
@@ -300,12 +321,13 @@ with no row, an unknown value, or a row for no verb.
 
 **Build, two small readers.**
 
-1. `days_between(a, b, kind, geo, ...)` beside `leg_points_of` in `data/geography.py`: legs times 7 for a traveller, 3 for a rider or letter, 10 for an army, in settings. Winter changes nothing and no winter setting is added.
+1. `days_between(a, b, kind, geo, ...)` beside `leg_points_of` in `data/geography.py`: legs times 7 for a traveller, 3 for a rider or letter, 10 for an army, in settings. `a` and `b` are settlement geography ids, as `route_over` takes them; a caller finds them by
+   `ancestry`. The same place is 0 and a blocked road `None`. Winter changes nothing and no winter setting is added.
 2. `under(w, giver, via, addressee)` in `queries/world_q.py` beside `commands`: true when the addressee holds an office beneath the giver's in the chain, or is sworn or retained to them, or is a unit they command. Compose it from `commands`, `faction_q.subordinates` and the
-   existing `retain` and unit readers. It drops `commands`' third class (an unseated person in the seat's land), who is not on the ruled model's list. Delete `rosters.yaml: management_orders`, its reader in `data/rosters.py` and its row in `data/verbs.py`; M.C deletes its last uses in
-   `pack_scenes`, `Scene.cost` and `deliberate`.
+   existing `retain` and unit readers. It drops `commands`' third class (an unseated person in the seat's land), who is not on the ruled model's list. It deletes nothing: **M.C alone deletes
+   `management_orders`**, because three functions it rewrites read it.
 
-**May write.** The functions and keys named; `data/fixtures.py`: three keys; `tests/test_route_leg.py`; `tests/test_management_orders.py`, rewritten to X21's rule.
+**May write.** The functions and keys named; `data/fixtures.py`: three keys; `tests/test_route_leg.py`; one test for `under`.
 **Waits on.** Nothing to write. The first reader is M.D1's and the second M.C's, so 2 lands with M.C and 1 with M.D1.
 **Wrong if** a two-leg road does not read 14, 6 and 20; or one verb sent to a subordinate and to a peer reads the same. **Suites** `wr ch`. **Size** S.
 
@@ -332,7 +354,8 @@ with no row, an unknown value, or a row for no verb.
 `Claim.lap` keeps its name and holds the day. Every claim one Event gives one person carries one day.
 
 **May write.** On the spine: the files of MAP §2.2's table. It alone holds `loop/driver.py`, `loop/deliberate.py` and `loop/calendar.py` throughout; an M.D card that names one of them edits the function it names, in its turn. `data/fixtures.py`: the day settings, each one value, `[ASSUMPTION; Jordan to correct]` where TM 12 marks
-them so. `scenes_per_lap` and `extended_scene_cost` are deleted if nothing reads them. The shape tests of MAP §1.8 are rewritten to the amended rows 17 and 51; the others keep `season(choose, None, contest_max_depth=...)`.
+them so. `scenes_per_lap` and `extended_scene_cost` are deleted if nothing reads them. `management_orders` is deleted whole, here and by nobody else: the roster, `data/rosters.py::MANAGEMENT_ORDERS`, its line in
+`data/verbs.py`, and its reads in `loop/deliberate.py` (:170), `decision/choose.py::pack_scenes` (:1362) and `state/carriers.py::Scene.cost` (:750); `tests/test_management_orders.py` is rewritten to X21's rule. The shape tests of MAP §1.8 are rewritten to the amended rows 17 and 51; the others keep `season(choose, None, contest_max_depth=...)`.
 
 **Waits on.** B1 to merge. PROMPTED, if it is ready, first (same carrier). M.B2 and `under` merge into the spine with it. Writing begins without ARCH; merging does not.
 
@@ -352,6 +375,8 @@ takes weeks: if it is not in, the merge message says so.
 
 ### DAYS-ROADS/1 · M.D1, journeys
 
+**Opus: write one page of design first (§2.8), then build.** Silent in the sources: what each reader that asks where a person is gets while they ride (presence, purview, eating, custody, guards); whether prisoners and companions ride with them; where someone turned back ends up; what happens if they die on the road or the place is razed before they arrive; how the one hazard draw scales with length.
+
 **Build.** A journey is a state on the person: from, to, day of departure, day of arrival, replacing `travel_leg`. While it runs they are in no place, seen by nobody and met by nobody; `calendar` places them on the arrival day, in this season or the next.
 
 - A bad throw lengthens the journey and does not send them home. Only an obstacle stops it: turned back, they lose the days ridden. One that cannot start costs nothing (X19).
@@ -367,6 +392,8 @@ takes weeks: if it is not in, the merge message says so.
 
 ### DAYS-ROADS/2 · M.D2, letters and orders that travel
 
+**Opus: write one page of design first (§2.8), then build.** Silent in the sources: a letter to someone on a road, dead or held; a blocked road, where the days read `None`; when each witness of a proclaimed decree learns of it, by person or by place; whether word may arrive first by another route; a letter written while riding.
+
 **Build.** What is written reaches its addressee on its arrival day, at a rider's pace, this season or next.
 
 - What is under way is one collection on the world [I]: the Event, the addressee and the arrival day, counted from the writer's place to the addressee's place on the day of writing. It is hashed. `witness` delivers what is due by the stretch's end, wherever the addressee then is, and stamps the arrival day.
@@ -381,6 +408,8 @@ takes weeks: if it is not in, the merge message says so.
 
 ### DAYS-ROADS/3 · M.D6, courts by day
 
+**Opus: write one page of design first (§2.8), then build.** Silent in the sources: which day the caller picks beyond the earliest lawful one; what an absent party or judge does to the sitting; how three days are taken from people already busy; how `slot_for` and the once-a-season re-slotting treat days.
+
 **Build.** `convene`'s `when` is a day, no earlier than its summons can arrive. A court called today may sit this season. A sitting takes three days from the bench and from those who attend. A gathering whose people are all under the caller is an order; otherwise one written piece; the caller attends and it is one of their meetings (X6).
 Two dates of one seat and place in one season have two ids. M.B4's adjourned date becomes a day.
 
@@ -388,6 +417,8 @@ Two dates of one seat and place in one season have two ids. M.B4's adjourned dat
 **Wrong if** a court called on day 5 for day 40 does not sit in that season's third stretch; or calling only one's own officers moves the written count, or adding one outsider does not. **Suites** `sc fa`. **Size** M.
 
 ### DAYS-ANSWER/1 · M.D3, the answer
+
+**Opus: write one page of design first (§2.8), then build.** Silent in the sources: when the answer is worked out, since everyone chose before the stretch was folded; which score counts as no; which day "another day" is; how news is judged to be about the matter; a meeting that needs three people; whether the common people answer.
 
 **Build.** Going to someone costs the caller that day. The one approached answers yes, no or another day, ranked by the chooser they already have. Yes takes the same day from them. Force and a summons ask nobody.
 
@@ -405,10 +436,12 @@ Two dates of one seat and place in one season have two ids. M.B4's adjourned dat
 ### DAYS-ANSWER/2 · M.D4, several callers
 
 **Build.** An office holder hears two callers in a day at a settlement, three at a territory, four at a duchy, five at the realm; anyone else one (R3). Their own five do not grow. Callers beyond that are told "another day", in the order acts are ordered today. No rank-weighted draw.
-**May write.** `decision/budget.py::budget`; `data/fixtures.py`: one table, by the rung of the office, separate from `rosters.py::seat_rank`. **Waits on.** M.D3.
+**May write.** `decision/budget.py::budget`; M.D3's request function in `decision/choose.py`; `data/fixtures.py`: one table, by the rung of the office, separate from `rosters.py::seat_rank`. Someone with several offices uses the highest; an office on no rung hears one. **Waits on.** M.D3.
 **Wrong if** three callers on one day are not all heard by a duchy holder, or two are heard by a person with no office; or two input orders of the same callers give two answers. **Suites** `ch fa`. **Size** S.
 
 ### DAYS-ANSWER/3 · M.D5, orders
+
+**Opus: write one page of design first (§2.8), then build.** Silent in the sources: what an order put off is kept as, and until when; how putting off differs from L5's silence that counts as an answer; the order in which someone takes several orders; an order passed further down; an order to a unit.
 
 **Build.** An order costs its giver no days and no count, on any day. The receiver spends their own days, and their own five where it needs a meeting or a letter; they obey, put it off when it does not fit their days, or refuse. Regard for the giver weighs in that (L5's work; do not add a second weight). An order to an empty post lapses, and the
 giver learns why (X22). No tally of what was already asked.
@@ -418,11 +451,15 @@ giver learns why (X22). No tally of what was already asked.
 
 ### DAYS-ANSWER/4 · M.D9, a day about a place
 
+**Opus: write one page of design first (§2.8), then build.** Silent in the sources: how the place and the people are picked; what makes someone decline; how such a day competes with a meeting when days are packed; whether the common people can be spoken to.
+
 **Build.** A day at a place carries up to three small things, to people there. It costs a day and no count, and takes none of the others' day; they may decline. An office holder is reached only as a caller (M.D4).
 **May write.** `decision/choose.py::pack_scenes`; `decision/options.py`, only to hold back an office holder as the target of a small thing. OFFER owns `opening_set`: a filter beside it, not inside. **Waits on.** M.D3, M.D4.
 **Wrong if** the fourth small thing in a day happens; or those spoken to lose a day; or a seat holder is told something in passing. **Suites** `ch fi`. **Size** S.
 
 ### DAYS-WORK/1 · M.D8, long work
+
+**Opus: write one page of design first (§2.8), then build.** Silent in the sources: whether costs are taken at the start or the end; what a half-done work leaves; whether it may be dropped, and by whom; what sickness, capture, a summons or an order does to it; several people on one work.
 
 **Build.** One state on the person: the act, where, the days needed and the days done. It holds them in place: they may be visited, and may meet who is there; that day is added to the work's length (X4). They start nothing elsewhere. It carries over the season's end. The effect lands when the days are done.
 For found, build, restore, craft, surveil and research; a watch counts for every day it lasts.
@@ -445,6 +482,8 @@ changes a rule this card states.
 
 ### DAYS-WORK/3 · M.D10, the plan and the player's calendar
 
+**Opus: write one page of design first (§2.8), then build.** Silent in the sources: where the plan is kept, since choosing may write nothing to the world; what is kept when a person chooses again each stretch; which broken plans are remembered as broken word, and by whom; what halting does to acts already under way.
+
 **Build.** What a person packed is kept as their plan and may change until a thing begins; news received changes only the days after it. For the player: five stretches, said to be stretches; one calendar marked firm, asked or their own; what binds them; what they sent and the last word they have of it. Days run on when nothing is planned, and they may halt
 them (X9). The days stop for them only when something of theirs is about to begin, something asks an answer, a plan can no longer happen, force is used on them, or the season ends. An obeyed order goes to a list; a refused one stops them.
 
@@ -466,10 +505,10 @@ readers for creed and caste, a verb that changes a standing rule.
 
 | Jordan's question (`11_time.md` §6) | built on meanwhile | if he answers otherwise |
 |---|---|---|
-| J1 the words of the five amended rows | ARCH as MAP §3 has them; merge held | ARCH's text changes. If he did not mean to reverse A-62, one line of M.C: a refused approach costs one of the five |
-| J2 which treaties count | only acceptance of the highest office | ACCORD's form list |
-| J3 sentenced prisoners | still held | one clause of SPANS/2 |
-| J4 canon `GD-1` | SPANS/5 reads "no major trouble"; canon is not edited | canon, by him alone |
-| J5 how the ending is told | `realm_ended`, no "won" or "lost" | `realm_ending` in SPANS/5 |
+| 11_time J1, the words of the five amended rows | ARCH as MAP §3 has them; merge held | ARCH's text changes. If he did not mean to reverse A-62, one line of M.C: a refused approach costs one of the five |
+| 11_time J2, which treaties count | only acceptance of the highest office | ACCORD's form list |
+| 11_time J3, sentenced prisoners | still held | one clause of SPANS/2 |
+| 11_time J4, canon `GD-1` | SPANS/5 reads "no major trouble"; canon is not edited | canon, by him alone |
+| 11_time J5, how the ending is told | `realm_ended`, no "won" or "lost" | `realm_ending` in SPANS/5 |
 
 **Known when it ships.** A person with no office has five meetings in ninety days and is approached about once in three seasons, so late stretches may stay empty until letters and gatherings arrive in them. Nobody has tested whether the days ever run short. DAYS-CORE's 21:00 report gives the first figures.

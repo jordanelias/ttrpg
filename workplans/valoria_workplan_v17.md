@@ -46,7 +46,8 @@ branch, one pull request, a few hours at most. A *reader* session runs things an
 2. Read CLAUDE.md §0, §0.1, §0.4 and §10, then your card.
 3. Branch `claude/<track>-<n>` from `main`'s tip. If the item needs your own previous item and that is not merged yet, branch from it and
    merge `main` in once it lands.
-4. The first commit's body names each function, roster key or table row you will edit. That is your write set.
+4. The first commit's body names each function, roster key or table row you will edit. That is your write set. It always includes your track's hole rows,
+   your item's test file and the generated files your edit changes, re-derived by their exporters.
 
 ### 2.2 Build
 
@@ -75,7 +76,9 @@ branch, one pull request, a few hours at most. A *reader* session runs things an
 12. Merge `main` into your branch.
 13. Run **one** `methodology-close` over the item's diff, against its card. This is Jordan's ruling `ED-IN-0502` (a full close on every
     build session's pull request): one close per pull request, none after it, and its fixes are not themselves reviewed.
-    The close's one test run is your suites: `python tools/tests_for_diff.py --suite <your suites> --run`, not the whole season lane. If a fix follows, re-run
+    Skip its CI steps (rule: no session reads CI).
+    The close's one test run is your suites: `python tools/tests_for_diff.py --suite <your suites> --run`, not the whole season lane.
+    A card's suite `X` means `X_season`; `mb` adds `mass_battle` and `sc` adds `social_contest`. If a fix follows, re-run
     only what the fix reaches.
 14. Open a pull request into `main` whose body holds the PASS block (§3.1). If `gh pr create` is refused, use
     `gh api -X POST repos/jordanelias/ttrpg/pulls`.
@@ -93,13 +96,15 @@ branch, one pull request, a few hours at most. A *reader* session runs things an
 | `files:` | output of `git diff --name-only <base>...HEAD` |
 | `tests:` | the exact command and its last output line |
 | `failing:` | every failing test id, each with the result of the same test on `<base>`; or `none` |
-| `hash:` | seed 0, two seasons, before and after, and EQUAL, or the change in this item that moved it |
+| `hash:` | the `hash=` value of `PYTHONHASHSEED=0 python -m engine.season.harness.arc --seed 0 --seasons 2 --threads`, before and after, and EQUAL, or the change in this item that moved it |
 | `played:` | `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 2 --seeds 0 1 2` (or the card's command), beside the same command on `<base>` |
 | `close:` | that the one `methodology-close` ran, on which sha, and what it changed |
-| `rests on:` | the ruling id, or the row of `COORD/20_reconciled.md`. Cite a ruling not yet on `main` here, never in a file |
+| `rests on:` | the ruling id, or the row of `COORD/20_reconciled.md`, `11_time.md` or `13_content.md`. Cite a ruling not yet on `main` here, never in a file |
 | `assumed:` | every `[ASSUMPTION; Jordan to correct]` |
 | `for others:` | the caps, handoff, requirement or ledger lines you did not write (§2.3) |
 | `undone:` | what is not done or not checked |
+
+An item that is text, data or a reading writes `n/a: <why>` for the test written first, `hash:` and `played:` where they cannot apply.
 
 ### 3.2 The coordinator's checks
 
@@ -108,11 +113,11 @@ The coordinator merges when all eight hold. It reads no CI.
 1. The pull request belongs to a session on the claims table, and the message's sha is its head.
 2. `git merge-tree --write-tree origin/main origin/claude/<branch>` exits 0, and no function the item edits has changed on `main` since `base:`.
 3. The files, and the functions in shared files, are inside the card's write set.
-4. The tests ran, and every id under `failing:` also fails on `base:`.
+4. The tests ran, and every id under `failing:` also fails on `base:`, or is a stored result whose mover this item names under `hash:`.
 5. No test was weakened: the diff of its test files is read for removed asserts, new `skip`, `xfail` or `approx`, and looser bounds.
 6. `hash:` and `played:` are filled. The act the card names happens in at least 2 of 3 seeds and more often than on the base, or the line names the unmerged item
    the reading waits for. A repair gives the test's result before and after, and the cause.
-7. What it rests on is a ruling or a row of `COORD/20_reconciled.md`.
+7. What it rests on is a ruling or a row of `COORD/20_reconciled.md`, `11_time.md` or `13_content.md`.
 8. One close ran.
 
 Then: `gh api -X PUT repos/jordanelias/ttrpg/pulls/<n>/merge -f merge_method=merge -f sha=<head>`. A merge commit, never squash or rebase.
@@ -146,6 +151,7 @@ Sent with `send_message` to `session_01Ub36iMCum4EvtmubSDHb6d`. One line and a l
 | `COMPLETE <branch> <PR> <head sha>` | the pull request is ready to be checked |
 | `STOPPED <branch> <the one question>` | outside the write set; a missing decision; a failed repair; an id block used up. Push first |
 | `RED <test id> <first bad merge sha>` | a reader found a new failure on `main` |
+| `REPORT <track> <one line>` | a reading, or a notice another track needs |
 
 A message begins with one of these words, never with `/`. After sending, end the turn.
 
@@ -176,7 +182,10 @@ This table is provisional [I]. `COORD/20_reconciled.md` settles any function cla
 | track | part | lane | owns | its first merge waits on | hole ids |
 |---|---|---|---|---|---|
 | DAYS | 2 | IN | its own branch `claude/days-spine` (below) | J6, and the 22:00 test (§9) | H-2321..2360 |
-| SPANS | 2 | WR | L8's new module under `harness/`; `harness/chronicle.py`, `arc.py`, `strife.py`; readers only, no effect on play | L8, its first item, running | H-2281..2320 |
+| SPANS | 2 | WR | L8's module, `harness/chronicle.py`, `arc.py`, `strife.py`, and the era, trouble and ending functions of `world_q.py` | L8, its first item, running | H-2281..2300 |
+| PROMPTED | 2 | IN | `state/attribution.py`; `loop/resolve.py::_occasion_ids` and `_act_events`; `rosters.yaml: standing_occasion_opened_by` | nothing | H-2301..2308 |
+| HARDSHIP | 2 | SE | the hunger and dearth crossings in `loop/matter.py`; their two rows in `world_q.py::ERA_CONDITION_READERS` | SPANS' first | H-2309..2320 |
+| ARCH | 2 | IN | the amended text in `architecture/` | J6 (merge held) | none |
 | OFFER | 3 | IN | **`decision/options.py::opening_set` and `_opening_set`** | L4 | H-1721..1760 |
 | PROMPTS | 3 | IN | **`rosters.yaml: occasion_answers`**; its stamps in **`queries/world_q.py::questions_for`** | OFFER's first; each row's producer | H-1761..1800 |
 | REFUSE | 3 | IN | **`loop/resolve.py::_fold`**, **`queries/world_q.py::WorldReader`**, `data/requires.py` | L4 | H-1801..1840 |
@@ -189,16 +198,16 @@ This table is provisional [I]. `COORD/20_reconciled.md` settles any function cla
 | ARMY | 3 | MB | `modules/mass_battle/`, `loop/effects_army.py`, `boot/realm.py` | the `boot/` repair; L3 | H-2081..2120 |
 | WAR | 3 | FA | `loop/sides.py`, `loop/effects_combat.py`; the war functions of `world_q.py` | ARMY's first | H-2121..2160 |
 | GOODS | 3 | SE | `venues.yaml`; the work and care rows of `verb_table.yaml` | nothing | H-2161..2200 |
-| PEOPLE | 4 | IN | `goals.yaml`, `cohorts.yaml`, `offices.yaml`, `references/npc_registry.yaml`, `references/names_index.yaml` | nothing | H-2201..2240 |
-| EVENTS | 4 | WR | `tensions.yaml`, `data/tensions.py`, `loop/matter.py`, `arrangements.yaml`, `instruments.yaml` | nothing | H-2241..2280 |
+| PEOPLE | 4 | IN | `goals.yaml`, `cohorts.yaml`, `offices.yaml`, `references/npc_registry.yaml`, `references/names_index.yaml` | X, except NAM-1 and PAR-1 | H-2201..2240 |
+| EVENTS | 4 | WR | `tensions.yaml`, `data/tensions.py`, `loop/matter.py`, `arrangements.yaml`, `instruments.yaml` | X, except NAM-1 and PAR-1 | H-2241..2280 |
 | READ-1, READ-2 | 5 | none | nothing: they change no file | | none |
 | PINS | 5 | IN | **`tests/_realm_goldens.py`**, **`references/test_lane_caps.yaml`** | a closed group (§5.2) | none |
-| L1 to L8, and the six repair sessions | 5 | none | already running; write sets in `COORD/claims.md` | their own checks; L4 to L6 also wait for the adjudication to confirm the design | none |
+| L1 to L6, L8, B1, X, and the six repair sessions | 5 | none | already running; write sets in `COORD/claims.md` | their own checks; L4 to L6 also wait for the adjudication to confirm the design | none |
 
 Content roster rows (offences, kinds of order and the like) go under new keys of `rosters.yaml`, each key owned by the one card that adds it. `COORD/13_content.md` supplies the split.
 
 **DAYS.** The ninety-day season changes how often everyone acts, so it is built on one branch and merges once. One session holds `loop/driver.py`,
-`deliberate.py` and `calendar.py` there; up to three others open their pull requests into `claude/days-spine`, and the holder merges those. CHOOSE's edits to
+`deliberate.py` and `calendar.py` there; up to three others open their pull requests into `claude/days-spine`, and the holder merges those. The coordinator creates that branch from `main` at adoption. CHOOSE's edits to
 `deliberate.py` go to `main` as usual; the DAYS holder takes `main` in every few hours.
 Until DAYS merges, nobody tunes what a reason is worth: a prompt that is offered and outscored is recorded, not re-weighted.
 
@@ -216,10 +225,10 @@ A file not yet written when a card needs it means the card is "not ready". It jo
 
 ### 5.2 Groups for re-recording stored results (CLAUDE.md §2)
 
-(1) repairs and L1 to L8 · (2) the corrections: OFFER, REFUSE, NOTICE, NEWS and the effect repairs · (3) the prompts · (4) DAYS · (5) content.
+(1) repairs, L1 to L6, L8, B1 and X · (2) the corrections: OFFER, REFUSE, NOTICE, NEWS and the effect repairs · (3) the prompts · (4) DAYS · (5) content.
 The coordinator closes a group. PINS then re-records once on `main`'s tip, naming each change that moved a result. In between, a stored realm result or the
-lane-count check may read red; that is expected and nobody chases it. **One exception:** a stored result that a session's own suite reads is reported in its pull request with its cause,
-and the coordinator has PINS record it at once.
+lane-count check may read red; that is expected and nobody chases it. A stored result that a session's own suite reads is listed
+under `failing:` with its mover, and stays red until its group closes.
 
 ### 5.3 Ids (from `references/id_reservations.yaml`, landed there by the adopting commit)
 
@@ -245,14 +254,13 @@ Taken in this order when a track has no next card. An item is taken only if it s
 
 1. Cards marked "not ready" at the review, and late hand-backs, once a card is written.
 2. New reds from READ-1; then failing season tests the repair sessions left.
-3. The eras cut as ruled (R18, R19, R29), after SPANS has read a run and `11_time.md` says the ways for troubles to end are in.
-4. Requirement conditions 4.a, 4.c2, 4.c4 and 4.c5: one session each, following one failed instance by hand to its first missing fact.
-5. Content that is data only (`13_content.md`), shipped on and marked `[ASSUMPTION; Jordan to correct]`.
-6. Work held for want of a design: who admits a joiner to a faction, flight from a fight, a council's grant of a levy. Opus or Fable writes one page; it is built only if Jordan answers.
-7. Readings v16 left unrun: `H-1596`'s dose grids and the settings' sweeps. Machine time, few tokens.
-8. The two mass-battle tests recorded as known red (`tests/valoria/conftest.py`, `ED-MB-0061`).
-9. Constants still read from `systems/` (rows of `sim_params.json`), leaving threadwork, which is held.
-10. The Godot kernel and view client, only if Jordan adds that repository [DEFAULT: J3, left out].
+3. Requirement conditions 4.a, 4.c2, 4.c4 and 4.c5: one session each, following one failed instance by hand to its first missing fact.
+4. Content that is data only (`13_content.md`), shipped on and marked `[ASSUMPTION; Jordan to correct]`.
+5. Work held for want of a design: who admits a joiner to a faction, flight from a fight, a council's grant of a levy. Opus or Fable writes one page; it is built only if Jordan answers.
+6. Readings v16 left unrun: `H-1596`'s dose grids and the settings' sweeps. Machine time, few tokens.
+7. The two mass-battle tests recorded as known red (`tests/valoria/conftest.py`, `ED-MB-0061`).
+8. Constants still read from `systems/` (rows of `sim_params.json`), leaving threadwork, which is held.
+9. The Godot kernel and view client, only if Jordan adds that repository [DEFAULT: J3, left out].
 
 **When the list is empty the work is finished.** No audit, second review or new proposal is started to use up tokens (CLAUDE.md §0).
 
@@ -327,3 +335,5 @@ On the coordinating branch, in one commit:
 4. The blocks of §5.3 in `references/id_reservations.yaml`, and the comment lines in `hole_register.yaml`.
 5. `skills/methodology-execute` (its TRACKS section and resume check) and `methodology-close` (its v16 slice-close lines) point here.
 6. `COORD/known_reds.md` created, and `COORD/claims.md` given a row per track.
+7. In `registers/editorial_ledger_in.jsonl`: `ED-IN-0518` records R1 to R29, and `ED-IN-0516` becomes ruled, `needs_jordan: false`, its open days and budget items citing R8, R14 and R23 (`10_decisions.md` C14).
+   Both before anything on `main` cites an R number. Create `claude/days-spine` from `main`.

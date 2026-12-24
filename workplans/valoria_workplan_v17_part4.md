@@ -83,7 +83,7 @@ Code cards share files with part 3 and take their turn.
 | DTH-1 | K02 | one new reader in `queries/world_q.py`, one fixture | nothing | M | EVENTS |
 | OCC-1 | every content occasion | `rosters.yaml: occasion_answers`, `questions_for` stamps | see card | M | PROMPTS' |
 | CRT-1, CRT-2 | K03, K04 code | court effects, `data/arrangements.py` | LAW-1; VD 3, 8, 23 | M each | COURTS' |
-| ORD-1 | K08 code | one new reader in `queries/world_q.py`; deletes `management_orders` | LAW-2; VD 13, 14 | M | ORDERS' |
+| ORD-1 | K08 code | one new reader in `queries/world_q.py` | LAW-2; VD 13, 14 | M | ORDERS' |
 | REA-1 | I05a | `state/gate.py::sits_over` and its callers there; `queries/world_q.py::judging_set` and the other `sits_over` calls; one call in `loop/matter.py` | nothing | M | COURTS' |
 | SIG-1 | K06 code | `seam/wrappers/sigma.py`, one line of the sitting | LAW-1, PEO-1 | S | EVENTS |
 | KNW-1 | P03 | `queries/person_q.py::known_persons` | VD 9, 11 | S | PEOPLE |
@@ -390,7 +390,7 @@ One pull request, because `13_content` forbids the spread before the card and th
 
 ### ORD-1. Was the order obeyed? (K08), run by ORDERS
 
-- **Do.** One reader, `order_obeyed(w, record)`, that finds the row's named fact (for `send_grain`, a matching `transfer`). VD 13's consequence reads it. Delete `rosters.yaml: management_orders` and its loader in the same pull request.
+- **Do.** One reader, `order_obeyed(w, record)`, that finds the row's named fact (for `send_grain`, a matching `transfer`). VD 13's consequence reads it. `management_orders` is not yours to delete: part 2's day core (M.C) does that.
 - **Wrong if.** An order of `send_grain` counts as obeyed with no matching `transfer`; a refusal does not name the deed refused.
 
 ### REA-1. How far a Church court reaches (I05a), run by COURTS. Can start now
