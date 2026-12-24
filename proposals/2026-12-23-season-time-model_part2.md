@@ -32,7 +32,7 @@ sure."; paperwork is free but capped; days were raised as a possibility.
 | R2 | A person may start five written pieces a season; the first reply to a thing sent to them is free | a reply to that reply counts |
 | R3 | A seat holder has extra slots, only for answering people who approach them in person | overrules `04` §A.3 row 15; the row is owed an amendment when built |
 | R4 | Era, regime, strife, arc and story share one span form; regime becomes a span | story is its own span |
-| R5 | A regime ends when the form of rule changes or a different faction takes the realm's seat | a new ruler of the same faction and form starts an era only |
+| R5 | A regime ends when the form of rule changes or a different faction takes the realm's seat | a new ruler of the same faction and form starts no new regime; whether it starts an era is open (below) |
 | R6 | Rules are how a faction wants to choose, operate and decide | |
 | R7 | A proposal is put through a curious, adversarial steelman critique by Opus before Jordan is shown it | how this work is done, not how the game plays |
 | R8 | Encounters and time both run out in a season: "Both." | replaces "slots and days seem to be mutually exclusive" |
@@ -46,8 +46,15 @@ sure."; paperwork is free but capped; days were raised as a possibility.
 
 All five spans are temporal: "the legibility of aggregates of character(s) and events within contexts". The span
 form: context; characters and their parts; events; what opened it; its turns; what closed it, or still open; its
-name as a given person would tell it. Spans overlap; none is forced inside another; a later event may pull an
-earlier act into one.
+name as a given person would tell it. A later event may pull an earlier act into one.
+
+**Jordan's order of the five, tentative ("something like that"; §8, 28):** each is subsumed by the one above,
+from the biggest scale and gentlest harness down: era (realm), regime, strife, arc, story. It replaces Claude's
+earlier line that no span sits inside another. [ASSUMPTION] A smaller span need not end when a larger one does:
+an arc may run across a change of regime.
+
+**Open:** it clashes with what follows R5, that a new ruler of the same faction and form starts a new era. That
+would make an era turn over more often than a regime, so an era could not sit above it.
 
 **Jordan's position, taken as standing:** proposing a refused scene costs no slot ("I think"). It overturns their
 earlier ruling A-62 (a refused Scene counts, `04_CODE_ARCHITECTURE.md` Part D row 51).
@@ -267,4 +274,15 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
     "Changing a standing rule of a place or office you run, such as setting a toll or making a law, takes none of
     your days and doesn't count against your five.") Said of the earlier wording, "changing your own seat":
     "confusing and not intuitive and therefore a premise issue". That wording is not to be used.
+28. (2026-12-24, typed in this session; tentative.)
+
+    > each word in the following list is subsumed by what is above it, ie in hierarchical order of biggest scale
+    > but gentlest harness:
+    > era (realm)
+    > regime (factions, politics between factions)
+    > strife (stressors that are demands/issues for factions, stressors that impact settlements and characters)
+    > arc (medium to long-term character or settlement narrative trajectory)
+    > story (narrative sequencing of events)
+    >
+    > something like that
 
