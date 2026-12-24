@@ -386,7 +386,7 @@ def season_1():
         out = real(w_, p, since, flows)
         key = world_q.attention_key(w_, p)
         seen.append((p.id, [key(q)[0] for q in out], [q.id for q in out],
-                     [q.id for q in sorted(out, key=old_key)]))
+                     [q.id for q in sorted(out, key=old_key)], [q.mandatory for q in out]))
         return out
 
     DRV.questions_for = spy
@@ -436,13 +436,23 @@ def test_witness_stamps_doer_exactly_on_the_holders_own_acts(season_1):
 
 def test_seed_0_season_1_each_person_answers_a_tier_0_or_1_question_first_where_he_has_one(
         season_1):
-    checked = moved = 0
-    for pid, tiers, ids, old_ids in season_1[0]:
-        if not any(t <= 1 for t in tiers):
+    checked = moved = overtaken = 0
+    for pid, tiers, ids, old_ids, mandatory in season_1[0]:
+        # B10.71 (A-47): a MANDATORY question sorts ahead of every other and the tiers order within each side. Some goals
+        # open mandatory on the shipped realm since the provisional content pass (PR #737, H-1688).
+        assert mandatory == sorted(mandatory, reverse=True), (pid, list(zip(ids, mandatory)))
+        for side in (True, False):
+            group = [t for t, m in zip(tiers, mandatory) if m is side]
+            assert group == sorted(group), (pid, side, list(zip(ids, tiers, mandatory)))      # the tiers order within each side
+        rest = [t for t, m in zip(tiers, mandatory) if not m]
+        if not any(t <= 1 for t in rest):
             continue
         checked += 1
-        assert tiers[0] <= 1, (pid, list(zip(ids, tiers)))
-        moved += ids[0] != old_ids[0]
+        assert rest[0] <= 1, (pid, list(zip(ids, tiers, mandatory)))
+        if mandatory[0]:
+            overtaken += 1
+        else:
+            moved += ids[0] != old_ids[0]
     # MEASURED at IN-57 (with the own-act screen): 390 calls, 133 holding a tier-0/1 question, 80 of
     # those first questions moved against the old key; first-question tiers {0: 28, 1: 105, 2: 1,
     # 3 (need): 108, 4: 105}. Without the screen 299 calls held one: most were his own act's echo.
@@ -452,6 +462,7 @@ def test_seed_0_season_1_each_person_answers_a_tier_0_or_1_question_first_where_
     # 402 calls, 161, 115, {0: 66, 1: 95, 2: 13, 3: 95, 4: 96}.
     assert checked >= 100, checked
     assert moved >= 1, "control: the tiered key changed no person's first question"
+    assert overtaken >= 1, "control: no mandatory question went ahead of a tier-0/1 one, so the mandatory side above did not run"
 
 
 # ---------------------------------------------------------------------------
