@@ -79,7 +79,7 @@ from ..data.verbs import (
     FIELD_CLASS, FRONT_CLASS, HAVEN_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS,
     _OPENERS_FROM_EFFECTS, UNLICENSED_KINDS, COMPLAINT_CLASS, GOVERNOR_CLASS, MATTER_CLASS,
     NEW_ITEMS_KEY, ACCUSABLE_CLASS, HELD_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS,
-    ACTORLESS_DOCKETING_KINDS, DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
+    ACTORLESS_DOCKETING_KINDS, DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND, SCHEDULED_KIND, SITS,       # B27.31: moved to `data/verbs.py`, re-bound by name
 )
 from ..data.verbs import VANTAGE_CLASS            # B26.15 close: `surveil`'s class
 from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED          # B28.02: the rows a document is tendered by (`served`'s kinds); B28.09: the rows that draw up a covenant's terms
@@ -4801,8 +4801,6 @@ def stand_together(w: World, a: str, b: str) -> bool:
 
 # -- COURTS BY DAY (v17 M.D6) ------------------------------------------------
 # A `Date` carries whom its caller called (`called`, himself first, `caller`) beside its day. Who has heard, who can come and who came is worked out here and stored nowhere.
-SITS = "Date.due_at"                               # the cell a summons writes
-SCHEDULED_KIND = VERB_TABLE["convene"].emits[0]
 COURT_DAYS = VERB_TABLE["determine"].days          # what a sitting takes of whoever attends
 
 

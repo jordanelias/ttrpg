@@ -1382,7 +1382,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         ranked = [c for g in groups.values() for c in g]
 
     left = {MET: int(allow), WROTE: allow.wrote}
-    day, held, scenes, ordered, away = allow.day, allow.held, [], set(), False
+    day, held, scenes, ordered, away = allow.day, allow.held, [], set(), allow.away
     joins: dict = {}                     # whom he meets, or the one sitting -> the scene that has it
     packed, answered = set(), set()      # the opportunities he has taken in this stretch, one each a season (`opportunity_key`), and whom he has answered on what (`first_reply`)
     for c in ranked:

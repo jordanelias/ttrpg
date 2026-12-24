@@ -3434,6 +3434,9 @@ if ACCUSABLE_CLASS not in REFERENT_CLASSES:
 DOCKET_KIND = "DocketItem"
 DOCKET_PETITION = "petition"
 FIRED_KIND = "date.fired"
+# v17 M.D6: the kind a summons is known by, off the row that writes a Date's day.
+SITS = "Date.due_at"
+(SCHEDULED_KIND,) = {row.emits[0] for row in VERB_TABLE.values() if SITS in row.writes}
 # v10 CP-T05-04 (B10-05, AM-D-05): THE EVENT KINDS THAT PUT A MATTER BEFORE A ROOM: the success kinds of the rows that write a docket item's `petition` key -- `_docket_item`'s whole shape, which
 # only the two docketing acts declare (`open_case` by remit, `carry` by right; `determine` clears a matter and declares `DocketItem.matter` alone), derived off the rows (no verb name, no kind
 # literal) and refused at import if no row writes it: `docket_question` would otherwise match nothing for ever and read as an honest absence. S-R04.c3.01 adds the kinds MATTER itself writes

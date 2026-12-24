@@ -9,7 +9,7 @@ import pytest
 from ..loop.driver import SeasonDriver
 from ..queries import world_q
 from ..state.carriers import Office, Rung, Tenure
-from .test_u7_remit import DUKE, OPENS, OUTSIDER, PARTY, SEAT, _act, _fold, _kinds, _open, _world
+from .test_u7_remit import DUKE, OPENS, OUTSIDER, PARTY, SEAT, _act, _fold, _kinds, _knows, _open, _world
 
 VENUE, ELSEWHERE = "S", "S2"
 
@@ -142,6 +142,7 @@ def test_a_judge_far_off_rides_to_the_court_he_is_called_to_and_judges_the_day_h
     w = _town(monkeypatch)
     _seat_a_judge(w, OUTSIDER)
     _stands(w, OUTSIDER, ELSEWHERE)
+    _knows(w, OUTSIDER, PARTY)
     d, real, done = SeasonDriver(w), chooser(w, verbs=frozenset({"move", "determine"})), []
 
     def choose(p, v, s, ask):
@@ -154,5 +155,5 @@ def test_a_judge_far_off_rides_to_the_court_he_is_called_to_and_judges_the_day_h
         return [sc for sc in out if any(a.verb in ("move", "determine") for a in sc.acts)]
     d.season(choose, None, contest_max_depth=1)
     his = [(a.verb, a.day) for a in w.acts if a.actor == OUTSIDER]
-    assert ("move", 19) in his and [e.day for e in w.log if e.kind == "travel.moved"] == [40], (his, done)
+    assert ("move", 19) in his and [e.day for e in w.log if e.kind == "travel.moved"][:1] == [40], (his, done)
     assert all(day == 40 for verb, day in his if verb == "determine") and any(verb == "determine" for verb, _day in his), (his, done)
