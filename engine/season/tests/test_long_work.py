@@ -17,9 +17,10 @@ from ..decision.choose import pack_scenes
 from ..epistemic import _surveil_band
 from ..harness import probes as P
 from ..harness.flat_fold import flat_fold
+from ..loop.calendar import work_due
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
-from ..state.carriers import EFFORT, Act, Candidate, Event, Person, Question, Scene, Site, Tenure, Underway, effort_of
+from ..state.carriers import EFFORT, Act, Asked, Candidate, Event, Person, Question, Scene, Site, Tenure, Underway, effort_of
 from ..state.ids import ROOT
 from ..state.world import decode, encode
 
@@ -75,6 +76,17 @@ def test_a_craft_takes_its_twenty_days_and_one_more_for_a_visitor(guests, ends):
     assert _made(w) == [(0, ends)] and w.rungs["S"].stores["coin"] == 2, _made(w)
     assert seen[ends][0].begun == (0, 1) and seen[ends][1] == 0, "nothing is made before the last day"
     assert w.persons[SMITH].under_way is None and w.content_hash() != before
+
+
+def test_a_day_given_to_two_people_at_once_is_given_once():
+    """An office holder hears several in a day: a covenant takes days 3 to 5 and another's visit falls on day 4. Three days are given, not four."""
+    w = _world()
+    w.persons[SMITH].under_way = Underway(_act("craft", SMITH, **COIN), "S", "S", (0, 1), (0, 20))
+    lent = {}
+    for day, n in ((3, 3), (4, 1), (6, 1)):
+        sc = Scene(f"sc_{day}", GUEST, [Act(f"a_{day}", GUEST, "tie", payload={"to": SMITH}, form="met")], day=day, days=n, asked=Asked(SMITH, YES, (0, day), n))
+        work_due(w, mint_token(w, WriteClass.ACTS), day, {sc.id: sc}, lent)
+        assert w.persons[SMITH].under_way.until == (0, 24 if day == 6 else 23), day
 
 
 def test_a_visitor_from_elsewhere_or_a_word_in_passing_does_not_delay_it():

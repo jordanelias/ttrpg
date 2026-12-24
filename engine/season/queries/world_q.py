@@ -3674,8 +3674,7 @@ def garrison_sites(w: World, rung_id: str) -> list:
 
 def _march_acts_this_tick(w: World, band: str):
     """`(act, subject)` FOR EACH `march` ACT WHOSE `band` KIND (`march`'s row, read off it, never spelt here) THE LOG HOLDS FOR THIS `w.tick`, latest first:
-    the one scan of `w.log` that `marches_into` (`Declared`, the cap's count), `march_at_band` and so `siege_pressed_by` (`Invested`) and
-    `world_q.occupying_faction` (`Won`) share. An Event carries no payload, so the place is the causing act's `subject`. The log is
+    the scan of `w.log` that `marches_into` (`Declared`, the cap's count) asks; what a won field licenses is `_march_acts_lately`'s. An Event carries no payload, so the place is the causing act's `subject`. The log is
     monotone in `emitted_at`, so the walk stops at the first earlier tick. ⚠ `w.log` takes a day's Events at the day's END (`loop/driver.py`): the tick's
     EARLIER days are read, never the day folding now."""
     kind = VERB_TABLE["march"].emits_at(band)[0]
@@ -4117,6 +4116,16 @@ def road_days(w: World, a: Optional[str], b: str, kind: str = "traveller") -> Op
     if na is None or nb is None:
         return w.fixtures.get(f"days_per_leg_{kind}")
     return geo_data.days_between(na, nb, kind, fixtures=w.fixtures)
+
+
+def army_days(w: World, a: Optional[str], b: str) -> Optional[int]:
+    """v17 M.D7: THE DAYS OF AN ARMY'S ROAD from rung `a` to rung `b`: `road_days`, and where either is a land with towns in it (a territory, which stands in no settlement), the road
+    between the nearest of its towns: 0 where the two share one. `None` where every road is blocked."""
+    def towns(rid):
+        if rid is None or settlement_at(w, rid) is not None:
+            return [rid]
+        return sorted(r for r in _subtree(w, rid) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND) or [rid]
+    return min((n for x in towns(a) for y in towns(b) if (n := road_days(w, x, y, "army")) is not None), default=None)
 
 
 def closed_uses(w: World, rung_id: str) -> dict:

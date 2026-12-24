@@ -1018,7 +1018,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             # `_not_yet_under` asks of the marchers; a beaten defender is the OTHER faction's, so the gate refuses the whole march (`march.refused`, casualties and all) the
             # moment his `contain` is rewritten under this act. He is asked of here for `_eff_seize`'s reason (an act the precondition admitted is not killed at the gate), which
             # leaves the retreat reaching only a defender the seat may muster. S-R04.c4.05: EVERY OTHER BEATEN DEFENDER WITHDRAWS BY HIS OWN `move` (`T-m`), formed on
-            # `world_q.withdrawals` (the same `withdrawal_rung`) in the season's later laps -- the rival's flight is his own act, not the winner's march.
+            # `world_q.withdrawals` (the same `withdrawal_rung`) on a later day -- the rival's flight is his own act, not the winner's march.
             if (side.conceded or (part.routed if part is not None else side.routed)) and may_muster(w, a.actor, a.via, pid):
                 dest = withdrawal_rung(w, target, pid, homes.get(pid))
                 if dest is not None:

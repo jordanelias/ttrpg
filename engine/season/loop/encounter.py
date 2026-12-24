@@ -8,7 +8,10 @@ fought yet. This step selects the acts that declaration produced and calls `_con
 now that `w.step` is ENCOUNTER, the SAME deferral check inside `_contest` takes the other branch:
 dispatch to the seam, fold at the degree the subsystem's own result decides.
 
-⚠ HOLDS NO STATE BETWEEN STEPS. The declaration is an Event in the lap's own list (this step's
+⚠ HOLDS NO STATE BETWEEN STEPS, but for a march's (v17 M.D7): its army is on its road for days (`Person.under_way`, `_march_off`) and is fought the day it comes up (`_fight_for_it`),
+selected then by that and not by an Event of the day. LAYER 1 (`04` §A.2 gives this step RESOLVE's `Event[]`): an exceedance named here (CONVENTION), as is the write of each soldier's own
+legs under his own name on the day he leaves: the seat's authority over him (`may_muster`) is asked before it, by `_not_yet_under`, since the gate's `muster` basis admits a
+re-homing and no departure. For every other contest: the declaration is an Event in the lap's own list (this step's
 one input, alongside what `self.act_of` already maps it to); the act is already in `w.acts`
 (RESOLVE appended it before folding). No new carrier, no field, no Tenure kind, no clock -- the
 seven ratified Tenure kinds are closed and none of them needed touching to build this.
@@ -43,7 +46,7 @@ from ..data.days import FIRST_DAY, NO_END, day_after, day_from
 from ..data.matrix import Step
 from ..data.rosters import DECLARED, INVESTED, SEEN_COMING_KEY, STOPPED_KEY, SURRENDER_KEY, UNTOUCHED
 from ..data.verbs import ACCESS_CLAUSE, ACCESS_CONTEXTS, GUARD_VERB, VERB_TABLE
-from ..queries.world_q import guard_post, guard_weight, guards_at, march_origin, marching, place_of, road_days
+from ..queries.world_q import enclosing_territory, guard_post, guard_weight, guards_at, march_origin, marching, place_of, army_days
 from ..seam import Resolution
 from ..seam.wrappers.combat import context_of
 from ..seam.wrappers.sigma import access_margin
@@ -75,7 +78,7 @@ def encounter(self, token: Token, events: list,
     w.discard_caches()
     # THE SELECTION. `self.act_of` is cumulative across the whole season (never reset,
     # `loop/resolve.py`'s own note on why), so this reads only the ACTS THIS ROUND'S EVENTS
-    # NAME -- never an earlier lap's declaration, which would already have been fought.
+    # NAME -- never an earlier lap's declaration: that has been fought, or its army is on its road.
     declared: dict = {}
     for e in events:
         if e.degree == DECLARED:
@@ -127,10 +130,12 @@ def _march_off(self, w, token: Token, a: Act, contests: list) -> Optional[list]:
     if a.verb != "march" or target not in w.rungs:
         return None
     who = sides_of(w, a, target, contests[0])[0]
-    goes = _not_yet_under(w, who, target, a.actor, a.via)
+    if not who:
+        return None
+    goes = _not_yet_under(w, dict.fromkeys((a.actor, *who)), target, a.actor, a.via)        # whoever orders a march goes with it, sworn to its faction or not
     if a.actor not in goes:
         return None
-    days = road_days(w, march_origin(w, a.actor), target, "army")
+    days = army_days(w, march_origin(w, a.actor), target)
     if days is None:
         return _refuse_party_gap(self, w, a, "party_gap")
     if not days:
@@ -144,14 +149,16 @@ def _march_off(self, w, token: Token, a: Act, contests: list) -> Optional[list]:
 
 
 def _fight_for_it(self, w, token: Token, a: Act, contest_max_depth: Optional[int], host: Optional[Any]) -> list:
-    """v17 M.D7: THE DAY AN ARMY COMES UP. Its march is fought by whoever set out with it and is alive (`loop/sides.py::sides_of`), and `_eff_march` writes what it always wrote: the winners
-    stand in the place, and everyone else stands again where he set out from, as a traveller turned back does. The field takes the days of the row from the army.
+    """v17 M.D7: THE DAY AN ARMY COMES UP. Its march is fought by whoever set out with it and is alive (`loop/sides.py::sides_of`), unless he who ordered it is dead, and nobody exercises it; and `_eff_march` writes what it always wrote: the winners
+    stand in the place, and everyone else stands again where he set out from, as a traveller turned back does, or, where that is razed, in the first town of his road that stands or the land about the place. The field takes the days of the row from the army.
     An invested place is besieged from today: its commander is in the middle of it until it is lifted (`queries/world_q.py::at_work`)."""
     army = [p for p in w.persons.values() if (on := marching(p)) is not None and on.id == a.id]
     begun, target = army[0].under_way.begun, subject_of(a)
     for p in army:
+        u = p.under_way
+        station = next(r for r in (u.origin, *u.by[:-1], enclosing_territory(w, target), target) if r in w.rungs)
         w.write("under_way", token, None, record_kind="Person", fieldname="under_way", driver="Act", actor=p.id,
-                change=Change((Subject.entity("persons", p.id),), lambda p=p: _relocate(w, a.id, p.under_way.origin, p.id) if p.under_way.origin in w.rungs else setattr(p, "under_way", None)))
+                change=Change((Subject.entity("persons", p.id),), lambda p=p, station=station: _relocate(w, f"{a.id}:station", station, p.id)))
     produced = self._survives(w, a) or self._contest(w, token, a, _contests_of(a, VERB_TABLE[a.verb]), contest_max_depth, host)
     for e in produced:
         self.act_of[e.id] = a
@@ -160,9 +167,8 @@ def _fight_for_it(self, w, token: Token, a: Act, contest_max_depth: Optional[int
         if p.id not in w.persons:
             continue
         self._busy.setdefault(p.id, set()).update(range(max(FIRST_DAY, day_from(w.fixtures, w.tick, begun)), self.day + days))
-        sits_down = p.id == a.actor and any(e.degree == INVESTED for e in produced) and (here := place_of(w, p.id)) is not None
-        if p.under_way is not None:
-            set_under_way(w, token, p, Underway(a, here, here, (w.tick, self.day), NO_END) if sits_down else None)
+        sits_down = p.id == a.actor and any(e.kind in VERB_TABLE[a.verb].emits_at(INVESTED) for e in produced) and (here := place_of(w, p.id)) is not None
+        set_under_way(w, token, p, Underway(a, here, here, (w.tick, self.day), NO_END) if sits_down else None)
     return produced
 
 

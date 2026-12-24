@@ -4,6 +4,8 @@ The Crown's Spymaster marches from his own town (`_dispatch_realm`, `test_march.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from ..data.days import NO_END, season_days
 from ..data.matrix import Step, WriteClass
 from ..loop.driver import SeasonDriver, mint_token
@@ -63,8 +65,47 @@ def test_an_army_is_on_its_road_ten_days_a_leg_and_fights_the_day_it_comes_up():
     assert [k for k in fought if k.startswith("field.")], fought
     assert set(seen["who"]) == host, "those who set out fight, and nobody else"
     assert _army(w) == set() and all(world_q.place_of(w, p) is not None for p in host if p in w.persons)
-    if "field.lost" in fought:
-        assert world_q.place_of(w, SPY) == home, "the beaten stand where they set out from"
+    assert world_q.place_of(w, SPY) == (TARGET if "army.arrived" in fought else home), "the winner stands in the place, and everyone else where he set out from"
+
+
+def test_the_season_brings_an_army_up_on_its_day():
+    """The real loop: declared in the first stretch, fought in a later one, by `SeasonDriver.season` and no hand."""
+    w = build_realm(0)
+    d, days = SeasonDriver(w), _road(w)
+    d.season(lambda p, v, s, ask: [_march(0)] if p.id == SPY and d.lap == 0 else [], None, contest_max_depth=2)
+    got = {e.kind: e.day for e in w.log if e.causes and e.causes[0] in {a.id for a in w.acts if a.verb == "march"} and e.kind.split(".")[0] in ("march", "field")}
+    assert got.pop("march.declared") == 1 and set(got.values()) == {days + 1} and not _army(w), got
+
+
+def test_a_march_on_a_land_takes_the_road_to_its_nearest_town():
+    w = build_realm(0)
+    home, land = world_q.march_origin(w, SPY), world_q.enclosing_territory(w, TARGET)
+    roads = [world_q.road_days(w, home, r, "army") for r in w.rungs if w.rungs[r].kind == "settlement" and world_q.enclosing_territory(w, r) == land]
+    assert world_q.army_days(w, home, land) == min(roads) >= 10
+    assert world_q.army_days(w, home, world_q.enclosing_territory(w, home)) == 0, "his own land is where he stands"
+
+
+def test_a_town_razed_behind_an_army_does_not_lose_it_its_battle():
+    w = build_realm(0)
+    d, days = SeasonDriver(w), _road(w)
+    _on(d, 1, _march(1))
+    host = _army(w)
+    for p in host:                                           # they had stood in the town itself, and it is gone
+        w.persons[p].under_way = replace(w.persons[p].under_way, origin="gone")
+    fought = _on(d, days + 1)
+    assert [k for k in fought if k.startswith("field.")] and all(world_q.place_of(w, p) for p in host if p in w.persons), fought
+
+
+def test_whoever_orders_a_march_goes_with_it():
+    """His own commitment to the faction ended, he still holds the seat: the army takes its road, and he is on it."""
+    w = build_realm(0)
+    for t in w.persons[SPY].tenures:
+        if t.kind == "commit":
+            t.until = 0
+    w.discard_caches()
+    d = SeasonDriver(w)
+    assert SPY not in world_q.seat_people_at(w, SEAT, world_q.march_origin(w, SPY)), "the fixture must leave him out of the muster"
+    assert _on(d, 1, _march(1)) == ["march.declared"] and SPY in _army(w) and len(_army(w)) >= 2
 
 
 def test_a_road_that_runs_over_the_season_end_is_kept_by_a_save():
@@ -86,7 +127,9 @@ def test_a_march_counts_once_in_its_territory_and_its_own_fight_is_not_refused_f
     assert _on(d, 1, _march(1)) == ["march.declared"]
     other = Act("m2", "p_npc_013", "march", payload={"subject": TARGET}, via="off_cardinal_prudence", day=5)
     assert _on(d, 5, other) == ["march.refused"], "a second march into one territory on another day of the season"
-    assert world_q.marches_into(w, TARGET)[0] == 2 and "march.refused" not in _on(d, days + 1)
+    assert world_q.marches_into(w, TARGET)[0] == 2 
+    fought = _on(d, days + 1)
+    assert [k for k in fought if k.startswith("field.")] and "march.refused" not in fought, fought
 
 
 def _besieged():
