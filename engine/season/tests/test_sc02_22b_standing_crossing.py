@@ -221,6 +221,7 @@ def test_step23_cp_t05_04_the_shipped_row_opens_the_case_on_the_origin_only_wher
     q, = _crossing_question(w)
     view = View(BAILIFF, [], w.fixtures.get("view_k"), q)
     assert q.classes == () and q.referents == TELLERS, q
+    _wronged(w, BAILIFF, ORIGIN)                                # v17 OFFER/2: he holds a wrong of the origin, so only the CLASS withholds `open_case` below
     assert not [c for c in opening_set(bailiff, view, q, w.fixtures) if c.verb == "open_case"]
     answered = world_q._stamped(q, world_q.own_referents_of_class(w, q), w)
     assert answered.classes == tuple((t, "Person") for t in TELLERS), answered
@@ -230,7 +231,6 @@ def test_step23_cp_t05_04_the_shipped_row_opens_the_case_on_the_origin_only_wher
     assert not [c for c in opening_set(bailiff, View(BAILIFF, [], w.fixtures.get("view_k"), answered), answered,
                                        w.fixtures) if c.verb == "open_case"]
     import dataclasses
-    _wronged(w, BAILIFF, ORIGIN)                                # v17 OFFER/2: the class says he holds a dispute; the charge is the deed behind it
     accused = dataclasses.replace(answered, classes=answered.classes + ((ORIGIN, "Accusable"),))
     cands = [c for c in opening_set(bailiff, View(BAILIFF, [], w.fixtures.get("view_k"), accused), accused,
                                     w.fixtures) if c.verb == "open_case"]

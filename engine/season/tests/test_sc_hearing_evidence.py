@@ -620,3 +620,8 @@ def test_offer2_the_case_charges_the_deed_behind_the_judges_dispute(monkeypatch)
     assert said and {s.predicate for s in said} == {"record.forged"}, [s.predicate for s in said]
     honest = residue._justice_world(False)
     assert residue._case_offers(honest, residue._CJ_DUKE) == []
+    # STAMPED ACCUSABLE, HOLDING NO WRONG: the branch's own decline, not the class's (the Duke still holds that the clerk exists).
+    from ..state.carriers import Question
+    hp = honest.persons[residue._CJ_DUKE]
+    stamped = Question("q:stamped", "claim_landed", (), None, classes=((residue._CJ_CLERK, "Accusable"),))
+    assert [c for c in opening_set(hp, residue.assemble(hp, stamped, honest.fixtures.get("view_k")), stamped, honest.fixtures) if c.verb == "open_case"] == []

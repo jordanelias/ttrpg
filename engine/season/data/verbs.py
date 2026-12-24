@@ -2737,18 +2737,13 @@ def _load_held_document_declines(values: dict) -> dict:
 HELD_DOCUMENT_DECLINES = _load_held_document_declines(roster_map("held_document_declines", "values"))
 
 
-#: The needs `decision/options.py::OFFER_NEEDS` answers; `rosters.yaml: offer_needs` may name no other.
-OFFER_NEED_NAMES = frozenset({"kin_wrong"})
-
-
 def _load_offer_needs(values: dict) -> dict:
-    """`rosters.yaml: offer_needs`' `values`, checked: each line a verb the table has and a need the filter answers."""
+    """`rosters.yaml: offer_needs`' `values`, checked: each line a verb the table has and a need name. Whether the filter answers the name is `decision/options.py`'s check, beside the readers."""
     out = {v: str(k or "") for v, k in values.items()}
     for v, k in out.items():
-        if v not in VERB_TABLE or k not in OFFER_NEED_NAMES:
-            raise Forbidden(f"`rosters.yaml: offer_needs` names {v!r}: {k!r}, and the verb table carries no such verb, or {k!r} is no need the filter answers "
-                            f"({sorted(OFFER_NEED_NAMES)})", "rosters.yaml", needs="a `verb_table.yaml` verb and a need name",
-                            law="OFFER/3 -- an offer is narrowed by a need the filter can read")
+        if v not in VERB_TABLE or not k:
+            raise Forbidden(f"`rosters.yaml: offer_needs` names {v!r}: {k!r}, and the verb table carries no such verb, or the line names no need", "rosters.yaml",
+                            needs="a `verb_table.yaml` verb and a need name", law="OFFER/3 -- an offer is narrowed by a need the filter can read")
     return out
 
 
