@@ -17,7 +17,7 @@ PRODUCING = ("harbour", "seam", "field")
 
 
 def _yield(w, sid) -> dict:
-    """What one season of the settlement's own producing Sites gives at full condition."""
+    """The base yield of the settlement's own producing Sites, at full condition and before the hands (`site_crew`) scale it."""
     made: dict = {}
     for s in w.sites.values():
         if s.rung == settlement_rung_id(sid) and s.kind in PRODUCING:
@@ -26,7 +26,7 @@ def _yield(w, sid) -> dict:
     return made
 
 
-def test_an_overridden_settlement_yields_differently_from_its_territory_row():
+def test_an_overridden_settlement_is_given_other_sites_than_its_territory_row():
     shipped = build_realm(0)
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(FX, "SITE_ENDOWMENT", {**FX.SITE_ENDOWMENT, "settlement": {}})
@@ -36,5 +36,5 @@ def test_an_overridden_settlement_yields_differently_from_its_territory_row():
         same = _yield(shipped, sid) == _yield(control, sid)
         assert same != (sid in OVERRIDDEN), sid
         checked += 1
-    assert checked >= 37 and "S-036" in OVERRIDDEN and len(OVERRIDDEN) >= 5
+    assert checked >= 37 and "S-036" in OVERRIDDEN and len(OVERRIDDEN) >= 4
     assert {"grain", "ore"} <= set(_yield(shipped, "S-036")) and "grain" not in _yield(control, "S-036")

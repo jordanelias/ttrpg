@@ -2843,7 +2843,6 @@ rosters:
       T16: [harbour]                    # island republic
       T17: [seam, seam]                 # northern mines
     settlement:                         # an override REPLACES the territory's list where the settlement's geography `description` disagrees with it (SIT-1). [ASSUMPTION; Jordan to correct: every row]
-      S-002: [harbour, field]           # Auerheim, "riverside market town": the river and the market's farms
       S-008: [field]                    # Tiefental, "valley village supplying the Fortress", not a mountain seam
       S-030: [field]                    # Yrnastead, "hillside stead", not a fjord harbour
       S-032: [harbour, field]           # Brynjard, "market town" beside the ducal capital
