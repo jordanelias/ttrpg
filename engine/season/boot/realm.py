@@ -17,6 +17,7 @@ The census of what was built, the season run and the creed sweep belong to the i
 from __future__ import annotations
 
 import re
+from copy import deepcopy
 from functools import cache
 from collections import Counter, defaultdict
 
@@ -36,12 +37,13 @@ from ..data.rosters import (SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE,
 from ..data.geography import geography
 from ..data.pursuits import temperament_pursuits
 from ..loop.effects import EFFECTS
+from ..loop.effects_information import _addressed
 from ..data.requires import KNOWN_PERSON_CLAIM
 from ..data.verbs import VERB_TABLE
 from ..epistemic import CHANNEL_PREDICATES, claim_subjects
 from ..state.carriers import (Act, Claim, Event, Office, Person, Proposition, Record, Rung, Site, StateChange, Tenure,
                               generated_attributes)
-from ..state.gate import NO_CHANGE, is_sworn_to, may_dismiss, may_fill, purview_reaches, seat_faction, sworn_to
+from ..state.gate import NO_CHANGE, is_sworn_to, may_claim, may_dismiss, purview_reaches, seat_faction, sworn_to
 from ..state.ids import H, ROOT, draw_factory
 from ..state.world import World
 
@@ -1048,12 +1050,15 @@ def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> l
     (1) Each `claims/*.yaml` row (`data/claims_seed.py`) is one claim on each of its holders, and on nobody else. A `value: true` is written as
     `1`: `True` is a DEED claim (`person_q.is_deed`), which would make the row's subject the doer of its predicate, and what a person remembers
     is not an act anybody did. A holder a `cap` left unseated is skipped (`partial`), and so is a document whose holder it is; in a whole realm a holder with no person is refused.
-    (2) For each row of `seat_rows` with a null `holder:`, every person who may fill the seat through one they hold (`state/gate.py::may_fill`)
+    (2) For each row of `seat_rows` with a null `holder:`, every holder of a seat above it (`state/gate.py::purview_reaches`) and everyone who may
+    claim it by title (`may_claim`)
     holds its founding claim (`SEAT_FOUNDING_KINDS`), which `person_q.vacant_named` reads as empty: `world_q.vacancies` offers a seat only to one who
     has heard it so, and nobody has held or left this one. Returns the claim ids written.
 
     A row with a `record:` is no claim. It is a `Record` of that kind saying that content, with no stages: held by its one holder and drawn up at them
-    (as `create_record` draws one up at its maker), or, with a `place:`, lying at that rung with nobody holding it (a clue).
+    (as `create_record` draws one up at its maker), or, with a `place:`, lying at that rung with nobody holding it (a clue). Its holder gets no
+    content claim: WITNESS deposits one from an Event that opens a hold, and there is none here. A claim's `subject` and a record's `content` name
+    things by world id (`terr_T15`, `p_npc_001`, `off_king`), not by cast id as `holders:` does.
 
     `when` is one season before the first floor and the source `told_by` (the `reach` channel's), `seed_held_by`'s shape: what was always known
     is not news."""
@@ -1083,14 +1088,21 @@ def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> l
             continue                  # refused above in a whole realm
         rid = f"rec:seed:{claim.id}"
         rung = holder if holder is not None else resolve_anchor(w, anchors, claim.place, f"seeded clue {claim.id!r}")
-        w.records[rid] = Record(rid, rung, claim.record["kind"], subject_matter=claim.record["content"])
+        # the mint's own addressee shape (`to` an id list), on a copy: the loader's rows are cached and shared by every world built
+        w.records[rid] = Record(rid, rung, claim.record["kind"], subject_matter=_addressed(deepcopy(claim.record["content"])))
         if holder is not None:
             w.add_tenure(Tenure(f"t_{rid}_hold", holder, rid, "hold", 0))
     founded = sorted(SEAT_FOUNDING_KINDS)[0]
     vacant = sorted(r["id"] for r in seat_rows if r["holder"] is None and r["id"] in w.offices)
     holds = sorted((t.subject, t.object) for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and t.subject in w.persons)
     for seat in vacant:
-        for pid in sorted({who for who, via in holds if may_fill(w, who, via, w.offices[seat])}):
+        off = w.offices[seat]
+        titles: dict = {}
+        for who, via in holds:
+            titles.setdefault(who, set()).add(via)
+        # the seats above it (`purview_reaches`, `may_fill`'s own walk) and whoever may claim it by a title they hold (`may_claim`)
+        above = {who for who, via in holds if via != seat and purview_reaches(w, w.offices[via], off.rung)}
+        for pid in sorted(above | {who for who, held in titles.items() if may_claim(w, who, off, held)}):
             tell(pid, f"c_vacant_{pid}_{seat}", seat, founded, 1)
     return written
 
@@ -2571,7 +2583,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                 if pool:
                     about, why = pool[n % len(pool)], tag
         # ⚠ ONE WRITE, AFTER THE WHOLE CHAIN, so no two paths can disagree about what a tie WRITES.
-        # A person with no tie at all is the one case that writes nothing: an OUGHT about nobody
+        # A person with no tie, or no aim, writes nothing: an OUGHT about nobody
         # is not a motive.
         if about is None:
             continue

@@ -55,6 +55,8 @@ def claim_of(row) -> SeedClaim:
     if unknown:
         raise Unspecified(f"seeded claim {cid!r}: holder(s) {unknown} are no row of the cast registry", where,
                           needs="case ids of references/npc_registry.yaml", law=_LAW)
+    if len(set(holders)) != len(holders):
+        raise Forbidden(f"seeded claim {cid!r} names a holder twice: {holders}", where, needs="each holder once", law=_LAW)
     if "record" not in row:
         if "place" in row:
             raise Forbidden(f"seeded claim {cid!r} carries `place:`", where, needs="`place:` only on a row with a `record:` and no holder", law=_LAW)

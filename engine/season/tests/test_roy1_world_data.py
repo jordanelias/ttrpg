@@ -73,22 +73,22 @@ def test_a_seeded_claim_reaches_its_holders_and_nobody_else(monkeypatch):
             assert c.subject == "terr_T15" and c.value is not True, "a seeded claim is what is held, not a deed of its subject"
 
 
-def test_a_seat_with_no_holder_is_built_vacant_and_heard_by_those_who_may_fill_it(monkeypatch):
-    from engine.season.state.gate import may_fill
+def test_a_seat_with_no_holder_is_built_vacant_and_heard_by_the_seats_above_it(monkeypatch):
+    from engine.season.state.gate import purview_reaches
     row = {**next(r for r in realm.OFFICES_SEATS if r["id"] == "off_lord_steward"), "id": VACANT, "holder": None, "obligees": []}
     monkeypatch.setattr(realm, "OFFICES_SEATS", realm.OFFICES_SEATS + (row,))
     w = realm.build_realm(0)
     assert VACANT in w.offices
     assert not [t for t in w.tenures if t.kind == "hold" and t.live and t.object == VACANT]
     seat = w.offices[VACANT]
-    fillers = {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and t.subject in w.persons
-               and may_fill(w, t.subject, t.object, seat)}
+    above = {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and t.subject in w.persons
+             and purview_reaches(w, w.offices[t.object], seat.rung)}
     heard = {pid for pid, p in w.persons.items() if vacant_named(p.ledger, VACANT)}
-    assert fillers and heard == fillers, (sorted(fillers), sorted(heard))
+    assert above and heard == above, (sorted(above), sorted(heard))
     assert any(VACANT in world_q.vacancies(w, w.persons[pid]) for pid in heard), "nobody is offered the empty seat"
 
 
-DOC = {"kind": "account", "content": {"terms": "off_king", "said": "the charter was sworn"}}
+DOC = {"kind": "account", "content": {"terms": "off_king", "said": "the charter was sworn", "to": "p_npc_001"}}
 PLACE = {"settlement": "S-014"}
 
 
@@ -102,7 +102,8 @@ def test_a_seeded_document_is_held_by_its_holder_and_a_clue_by_nobody_at_its_pla
     holds = {r: [t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == r] for r in (doc.id, clue.id)}
     assert holds == {doc.id: [pid], clue.id: []}
     assert doc.rung == pid and w.rungs[clue.rung].kind == "settlement" and clue.rung == w._anchors[("settlement", "S-014")]
-    assert doc.subject_matter == clue.subject_matter == DOC["content"] and doc.kind == "account"
+    assert doc.subject_matter == clue.subject_matter == {**DOC["content"], "to": ["p_npc_001"]} and doc.kind == "account"
+    assert DOC["content"]["to"] == "p_npc_001", "the loader's row is not rewritten by a build"
 
 
 @pytest.mark.parametrize("row", [
@@ -112,6 +113,7 @@ def test_a_seeded_document_is_held_by_its_holder_and_a_clue_by_nobody_at_its_pla
     {"record": DOC, "place": PLACE, "subject": "x"},                                     # nothing reads a record row's claim keys
     {"record": {**DOC, "extra": 1}, "place": PLACE},
     {"holders": ["A"], "subject": "x", "predicate": "y", "place": PLACE},                # a claim has no place
+    {"holders": ["A", "A"], "subject": "x", "predicate": "y"},                           # one holder, once
 ])
 def test_the_loader_refuses_a_row_that_is_neither_a_claim_a_document_nor_a_clue(monkeypatch, row):
     monkeypatch.setattr(claims_seed.cast, "row", lambda cid: {})

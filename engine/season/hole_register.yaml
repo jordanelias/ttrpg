@@ -9836,7 +9836,7 @@ rows:
     kind:      "MECHANISM"
     owner:     "Jordan, who corrects the assumption; `boot/realm.py::seed_content`"
     grade:     "assumption"
-    default:   "every person who may fill the seat through one they hold, and nobody else -- SHIPPED [ASSUMPTION; medium; Jordan to correct]. No shipped seat is vacant"
+    default:   "every holder of a seat above it and everyone who may claim it by title, and nobody else (a seat with no rung and no title claim: nobody) -- SHIPPED [ASSUMPTION; medium; Jordan to correct]. No shipped seat is vacant"
     site:      "boot/realm.py::seed_content"
     sweep:     []
     unblocks:  "a vacancy heard by the realm at large, as a held seat's news is"
