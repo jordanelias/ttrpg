@@ -3282,6 +3282,45 @@ def vacant_named(ledger, obj) -> bool:
 TELLING_HEARER_ARMS = roster("telling_hearer_arms")
 
 
+def _last_moved(claims, actor):
+    """`(when, lap)` of the holder's newest untold claim of a movement kind about himself (`MOVE_KINDS`), or `None`."""
+    return max(((c.when, c.lap) for c in claims if c.subject == actor and c.predicate in MOVE_KINDS and not c.chain), default=None)
+
+
+def _sightings(claims, moved) -> dict:
+    """`{person: (when, lap)}` of his newest firsthand, untold `seen` claim naming each (`Seen.who`), no older than `moved`."""
+    term = KNOWN_PERSON_CLAIM.get("seen_term")
+    seen: dict = {}
+    for c in claims:
+        key = (c.when, c.lap)
+        if c.predicate == SEEN_PREDICATE and c.source == "firsthand" and not c.chain and (moved is None or key >= moved):
+            who = getattr(c.value, term, None)
+            if key > seen.get(who, (-1 << 60, 0)):
+                seen[who] = key
+    return seen
+
+
+def absent_persons(claims, actor) -> frozenset:
+    """THE PERSONS THIS HOLDER'S OWN NEWEST CLAIM SAYS ARE NOT THERE (v17 OFFER/1): those whose newest firsthand, untold `absent` claim (what a refused
+    `with` teaches its actor, `rosters.yaml: absence_claim`) is no older than his own newest movement -- once he has travelled since, it is stale (the claim's place is
+    not compared) -- and no older than his newest firsthand sighting of them. `present_persons` and `opening_set` read it here. A
+    person with no such claim is not in it (`04` §C.3 forbids an act only on a claim that contradicts it); whether someone never sighted is offered at
+    all is `opening_set`'s older presence test, not this reader's."""
+    moved = _last_moved(claims, actor)
+    return _absent_since(claims, moved, _sightings(claims, moved))
+
+
+def _absent_since(claims, moved, seen: dict) -> frozenset:
+    """`absent_persons`' reading over a movement and sightings the caller already holds."""
+    absent: dict = {}
+    for c in claims:
+        key = (c.when, c.lap)
+        if (c.predicate == ABSENT_PREDICATE and c.source == "firsthand" and not c.chain and (moved is None or key >= moved)
+                and key > absent.get(c.subject, (-1 << 60, 0))):
+            absent[c.subject] = key
+    return frozenset(who for who, key in absent.items() if who not in seen or seen[who] <= key)
+
+
 def present_persons(claims, actor) -> tuple:
     """THE PERSONS THIS HOLDER HAS SEEN SINCE HE LAST MOVED -- the subset of `known_persons` of whom he holds a FIRSTHAND `seen` claim
     naming (`Seen.who`) deposited at a `(when, lap)` no older than his own newest claim of a movement kind about himself
@@ -3291,24 +3330,15 @@ def present_persons(claims, actor) -> tuple:
     was told where somebody is has not seen him.
 
     v12 B11.84 (`U5c_VERBS_residue` §3 step 2): A PERSON HIS NEWEST `absent` CLAIM SAYS IS NOT THERE IS LEFT OUT, until a NEWER firsthand
-    sighting of him. The `absent` claim is the one a refusal on the `with` conjunct leaves its actor (`rosters.yaml: absence_claim`, deposited
+    sighting of him (`absent_persons`' reading). The `absent` claim is the one a refusal on the `with` conjunct leaves its actor (`rosters.yaml: absence_claim`, deposited
     by `loop/witness.py`); the sighting must be strictly newer by `(when, lap)`, so a refusal read at the same moment as a sighting stands. A
     told claim never restores him (the line above: nothing told places a man here), and only the holder's own firsthand `absent` claim counts.
     The claim's value (the place) is not read: a sighting that counts here is already one since the holder last moved, so an `absent` claim
     older than the move is older than any sighting this reads."""
-    term = KNOWN_PERSON_CLAIM.get("seen_term")
-    moved = max(((c.when, c.lap) for c in claims if c.subject == actor and c.predicate in MOVE_KINDS and not c.chain), default=None)
-    seen: dict = {}
-    absent: dict = {}
-    for c in claims:
-        key = (c.when, c.lap)
-        if c.predicate == SEEN_PREDICATE and c.source == "firsthand" and not c.chain and (moved is None or key >= moved):
-            who = getattr(c.value, term, None)
-            if key > seen.get(who, (-1 << 60, 0)):
-                seen[who] = key
-        elif c.predicate == ABSENT_PREDICATE and c.source == "firsthand" and not c.chain and key > absent.get(c.subject, (-1 << 60, 0)):
-            absent[c.subject] = key
-    return tuple(x for x in known_persons(claims, actor) if x in seen and seen[x] > absent.get(x, (-1 << 60, 0)))
+    moved = _last_moved(claims, actor)
+    seen = _sightings(claims, moved)
+    gone = _absent_since(claims, moved, seen)
+    return tuple(x for x in known_persons(claims, actor) if x in seen and x not in gone)
 
 
 def telling_hearers(claims, actor, fx) -> tuple:

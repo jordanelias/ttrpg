@@ -24,12 +24,36 @@ from ..data.verbs import DEED_KINDS, NEEDY_CLASS
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
-from ..state.carriers import Act, Claim, Event, Question
+from ..state.carriers import Act, Claim, Event, Question, Tenure
 from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from .test_in10_record_operands import _acts, _content_claim, _formed, _hold_document, _knows, _reads_sworn, _resolve
 
 SEAT, DUKE, KING, LOW = "off_duke", "p_high", "p_king", "p_low"
 PROP = "prop_s"
+
+
+def test_a_commit_older_than_the_paper_gives_a_covenant_no_force():
+    """BONDS/3 (change 6): a party other than the maker is bound to a covenant only by a `commit` no older than the paper. CONTROL: the same man's commit made at the tick the
+    paper was drafted, and a later one, give it force."""
+    from ._commit_helpers import covenants_at
+    from .test_in12_covenant import DUKE as MAKER, OTHER, _covenant, _utter, _world
+    for given, later, expect in ((-1, False, False), (0, False, True), (1, True, True)):
+        w, d = _world()
+        pid = _utter(w, d)
+        w.tick = 3
+        if not later:
+            w.add_tenure(Tenure("t_c_other", OTHER, pid, "commit", since=w.tick + given))
+        with covenants_at("Success"):      # the drafting is a drawn task; its band is not this test's question
+            out = d.resolve(mint_token(w, WriteClass.ACTS), [_covenant(pid)], contest_max_depth=w.fixtures.get("contest_max_depth"))
+        w.log.extend(out)
+        assert [e.kind for e in out] == ["covenant.offered"], [e.kind for e in out]
+        if later:
+            w.tick += 1
+            w.add_tenure(Tenure("t_c_other", OTHER, pid, "commit", since=w.tick))
+        assert (world_q.covenant_in_force(w, "rec:cv_c") > 0) is expect, (given, later)
+    assert MAKER != OTHER
+
+
 
 
 def _issue_world():
