@@ -397,8 +397,8 @@ def test_a_same_side_contradicting_cite_is_refused_at_filing():
 # ---- B24.27: the chooser forms a `speak` that cites (EVID_B edit 6) -----------------------------------------------------------------------------------------
 
 def test_the_chooser_forms_a_citing_variant_only_on_claims_proof_kind_admits():
-    """On `build_hearing`, the accuser holds deed claims about the accused, a cell that is no proof and a deed about himself. His `speak` on the accused's matter is formed TWICE: the one that cites
-    nothing (as before) and the one that cites exactly the held claims about the accused that `proof_kind` has a kind for, each with the `Said` copied from his own ledger. The variant folds as a real
+    """On `build_hearing`, the accuser holds deed claims about the accused, a cell that is no proof and a deed about himself. His `speak` on the accused's matter is formed ONCE (v17 OFFER/5: a speech that cites
+    nothing is no longer offered): the one that cites exactly the held claims about the accused that `proof_kind` has a kind for, each with the `Said` copied from his own ledger. The variant folds as a real
     citing speech (a band, never the refusal). FALSIFIER: a variant citing a claim `proof_kind` has no kind for, one about another subject or an id he does not hold; no variant where he holds a proof;
     or a `cited` that is not the ledger's own claim."""
     from ..decision import assemble
@@ -417,7 +417,7 @@ def test_the_chooser_forms_a_citing_variant_only_on_claims_proof_kind_admits():
         plain = [c for c in speaks if CITES_KEY not in c.operands]
         citing = [c for c in speaks if CITES_KEY in c.operands]
         proofs = tuple(c.id for c in acc.ledger if c.subject == G.ACCUSED and person_q.proof_kind(c) is not None)
-        assert len(plain) == 1 and len(citing) == 1 and len(proofs) >= 2, (seed, [c.operands for c in speaks], proofs)
+        assert plain == [] and len(citing) == 1 and len(proofs) >= 2, (seed, [c.operands for c in speaks], proofs)
         ops = citing[0].operands
         assert ops[CITES_KEY] == proofs and "c_cell" not in proofs and "c_else" not in proofs, (seed, ops[CITES_KEY], proofs)
         held = {c.id: c for c in acc.ledger}
@@ -425,13 +425,26 @@ def test_the_chooser_forms_a_citing_variant_only_on_claims_proof_kind_admits():
         payload = {"subject": G.ACCUSED, CITES_KEY: ops[CITES_KEY], CITED_KEY: ops[CITED_KEY]}
         out = fold_and_witness(w, d, Act(id="sp27", actor=G.ACCUSER, verb="speak", payload=payload))
         assert out and out[0].kind not in refusal and out[0].degree is not None, (seed, [(e.kind, e.degree) for e in out])
-        # A SELF-PLEA forms no citing variant: the ledger arm weighs the opponent's deeds and reads 0.0 where the opponent is the actor (`world_q.proofs`), so a variant citing his own
-        # claims is a speech no proof backs. The plain speech on himself is still formed (the control: the subject is reachable, and `held` below is not empty).
+        # A SELF-PLEA forms no citing variant (the ledger arm weighs the opponent's deeds and reads 0.0 where the opponent is the actor, `world_q.proofs`), and since v17 OFFER/5 no speech at all: it would
+        # cite nothing. The control is `held` below (the subject is reachable and he holds a proof about himself).
         selfq = replace(q, classes=(*q.classes, (G.ACCUSER, "Matter")))              # `c_else` is a proof about himself: held, and never cited on his own plea
         selfspeaks = [c for c in OP.opening_set(acc, assemble(acc, selfq, 12), selfq, w.fixtures) if c.verb == "speak" and c.subject == G.ACCUSER]
-        assert person_q.held_cites(acc.ledger, G.ACCUSER) and selfspeaks and all(CITES_KEY not in c.operands for c in selfspeaks), (seed, [c.operands for c in selfspeaks])
+        assert person_q.held_cites(acc.ledger, G.ACCUSER) and selfspeaks == [], (seed, [c.operands for c in selfspeaks])
         checked += 1
     assert checked == 8
+
+
+def test_offer5_no_speech_with_nothing_to_cite():
+    """v17 OFFER/5 (W5): a speaker with a docketed matter and nothing admissible to cite is offered no `speak`; CONTROL, the same speaker holding a deed claim about the accused is."""
+    from ..decision import assemble
+    from .test_sc_hearing_admission import DEED, G, fold_and_witness
+    w, d, case = _filing_world(0)
+    acc = w.persons[G.ACCUSER]
+    acc.ledger[:] = [c for c in acc.ledger if not (c.subject == G.ACCUSED and person_q.proof_kind(c) is not None)]
+    speaks = lambda: [c for c in OP.opening_set(acc, assemble(acc, world_q.docket_question(w, acc), 12), world_q.docket_question(w, acc), w.fixtures) if c.verb == "speak" and c.subject == G.ACCUSED]
+    assert speaks() == [], "nothing to file, and a speech was offered"
+    acc.ledger.append(Claim("c_proof", G.ACCUSER, G.ACCUSED, DEED, True, 0, "firsthand", 100, "own"))
+    assert speaks()
 
 
 # ---- B24.43: the hearing is priced one way on every path (EVID_B edits 4 to 6, ADM edit 4) -----------------------------------------------------------------------

@@ -62,6 +62,7 @@ from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifi
 from ..data.verbs import KIND_VERB
 from .person_q import instrument_ground, instrument_parties, kept
 from ..data.arrangements import determining_arrangement
+from .person_q import cited_said, held_cites      # v17 OFFER/5: what he could cite
 from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
 from .person_q import DUTY_OATHS, DUTY_PROBATION, SOVEREIGN_FACTION, TIE_KIND, containing_rung_of   # the sovereign's faction; B12c.18: the oath's kind
 # IN-09: the Record kinds a held document is an occasion for, derived off the verb table's rows;
@@ -120,7 +121,7 @@ from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOUR
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
-from ..state.carriers import Claim, Person, Proposition, Question, Said, Site, Tenure, in_custody, subject_of
+from ..state.carriers import Act, Claim, Person, Proposition, Question, Said, Site, Tenure, in_custody, subject_of
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,
 # which may not import this module. These names are the same function objects as `state/containment`'s.
@@ -836,6 +837,20 @@ def venue_backlog(w: World, venue: str) -> int:
                and (slot_venue(w, d) == venue or venue in ancestry(w, place_of(w, d["matter"]) or "")))
 
 
+def citable_to(w: World, p: Person, matter: str) -> tuple:
+    """v17 OFFER/5 (W5, change 5): THE IDS `p` COULD FILE IN A SPEECH ON `matter` -- his claims about it (`person_q.held_cites`) and the Records he holds, each kept only where `filings`, the one reader the
+    fold itself asks, admits it beside the ones already kept; `()` where the matter names no case file. Stamped on the question (`questions_for`) so `decision/`, which holds no World, offers no empty speech."""
+    p_ids = [c.id for c in held_cites(p.ledger, matter)] + list(held_record_ids(w, p))
+    said = {c.id: cited_said(c) for c in p.ledger if c.id in set(p_ids)}
+    kept: list = []
+    for cid in p_ids:
+        trial = {"subject": matter, CITES_KEY: [*kept, cid], CITED_KEY: {k: said[k] for k in [*kept, cid] if k in said}}
+        f = filings(w, Act(id="citable", actor=p.id, verb="speak", payload=trial))
+        if f.refused is None and f.case is not None:
+            kept.append(cid)
+    return tuple(kept)
+
+
 def sittings_before(w: World, p: Person) -> list[tuple]:
     """THE FIRED SITTINGS WITH A MATTER BEFORE `p`'s BENCH, AND THE CLAIM BY WHICH HE KNOWS EACH FIRED --
     `[(date id, claim, (matter, ...)), ...]` in docket order. v9 SC-01 fired-slot step (H-163 limit 2,
@@ -975,8 +990,9 @@ def docket_question(w: World, p: Person) -> Optional[Question]:
     matters = tuple(m for m in dict.fromkeys(d["matter"] for d in w.docket if d.get("matter") is not None)
                     if m in found)
     about = _reader_at(w, [c for c, _ in reached]).belief_among()
-    return Question(f"q:docket:{'|'.join(matters)}", "claim_landed", (), about.id,
-                    classes=tuple((m, MATTER_CLASS) for m in matters))
+    return _stamped(Question(f"q:docket:{'|'.join(matters)}", "claim_landed", (), about.id,
+                             classes=tuple((m, MATTER_CLASS) for m in matters)), (), w,
+                    named=tuple((i, "citable") for m in matters for i in citable_to(w, p, m)))
 
 
 def opening_event_of(w: World, case: Optional[str]) -> Optional[str]:
@@ -8165,6 +8181,7 @@ OCCASION_TERMS = (
     "unrest",      # B21s.03: the governors of a town he holds a sign of unrest about
     "aggrieved",      # v14 B51.04: the holders his own ledger says wronged him past the bar, as the matter of a petition (`aggrieved_at`)
     "restive",        # v16 B38.84: the one place a man short where he stands may rise at (`riot_place`), as `Restive`
+    "citable",                                     # v17 OFFER/5: the claims and papers a speech on the matter before him could file (`citable_to`)
     "home_away", "whereabouts",                    # B22.06: where a man stands when away from home, and where his ledger puts a person he was told of
     "occupation", "withdrawal", "held",            # B23.04, S-R04.c4.05, B23.17 (below)
     "party", "restrained", "accused",              # S-R04.c3.02, B32.24, B32.25 (below)
@@ -8734,8 +8751,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     sittings = sittings_before(w, p)
     for did, c, matters in sittings:
         # B25.03 (S2A edits 1, 3): the matters ride as `Matter`, so `referents` is `()`; REVERT: plain referents again.
-        out.append(Question(f"q:sitting:{did}:{'|'.join(matters)}", "claim_landed", (), c.id,
-                            classes=tuple((m, MATTER_CLASS) for m in matters)))
+        out.append(_stamped(Question(f"q:sitting:{did}:{'|'.join(matters)}", "claim_landed", (), c.id,
+                                     classes=tuple((m, MATTER_CLASS) for m in matters)), (), w,
+                            named=tuple((i, "citable") for m in matters for i in citable_to(w, p, m))))
 
     # v10 CP-T05-04 (B10-05, AM-D-05; [ASSUMPTION; medium; Jordan to correct]): THE SITTING QUESTION'S
     # SIBLING -- ONE STANDING QUESTION PER PERSON ABOUT THE DOCKETED MATTERS WHOSE DOCKETING EVENT HIS
