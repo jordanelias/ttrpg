@@ -14,7 +14,7 @@ from ..harness.populated import build_realm
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q as Q
 from ..seam.contest import Resolution
-from ..state.carriers import Act, Proposition
+from ..state.carriers import Act, Proposition, Tenure
 
 pytestmark = pytest.mark.notice_off
 
@@ -28,7 +28,7 @@ def _fold(w, d, act):
     return [e.kind for e in out]
 
 
-def _accord(form="accord", acceptor_seat="Hafenmark", release=False):
+def _accord(form="accord", acceptor_seat="Hafenmark", release=False, handed=True):
     """The King drafts `form` to the Duchess, who commits to its terms."""
     w = build_realm(0)
     d = SeasonDriver(w)
@@ -40,6 +40,11 @@ def _accord(form="accord", acceptor_seat="Hafenmark", release=False):
     terms = "prop_accord"
     w.propositions[terms] = Proposition(terms, "OUGHT", king, "crowned", king, 0)
     assert _fold(w, d, Act("a_cov", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": terms, "to": other, "form": form})) == ["covenant.offered"]
+    if handed:      # she is handed the paper (`give`'s two holds, by hand: the two need not stand together here)
+        for t in w.persons[king].tenures:
+            if t.kind == "hold" and t.object == "rec:a_cov":
+                t.until = w.tick
+        w.add_tenure(Tenure("t_paper", other, "rec:a_cov", "hold", since=w.tick))
     assert _fold(w, d, Act("a_yes", other, "commit", payload={"subject": terms})) == ["commitment.made"]
     if release:
         assert "commitment.ended" in _fold(w, d, Act("a_rel", other, "release", payload={"subject": terms}))
@@ -91,3 +96,21 @@ def test_the_accord_is_offered_to_the_highest_head_alone(seat, offered):
     got = {b.get("form") for b in options._form_fan(me, VERB_TABLE["covenant"], [{"subject": "prop_x", "to": "y"}], office)}
     assert "tribute" in got, "control failed -- the seat is offered no covenant form at all"
     assert ("accord" in got) is offered
+
+
+def test_a_word_given_on_the_terms_binds_nothing_to_one_never_handed_the_accord():
+    """The commitment is to the terms, which another paper can share: the accord asks that the acceptor has had this one in hand."""
+    assert Q.bound_to(_accord(handed=False), CROWN) == ()
+
+
+def test_the_leave_does_not_cover_a_town_a_third_faction_holds():
+    from .test_strife_flows import P
+    from ..state.carriers import Event
+    w = _accord()
+    land = _lands(w, HAF)[0]
+    town = next(r for r, g in w.rungs.items() if g.kind == "settlement" and land in Q.ancestry(w, r))
+    third = Q.hold_force(w, HEAD_SEAT["Varfell"]).subject
+    w.add_tenure(Tenure("t_town", third, town, "hold", since=w.tick))
+    w.acts.append(Act(id="a_arr", actor=Q.hold_force(w, HEAD_SEAT["Valorsmark"]).subject, verb="march", payload={"subject": town}))
+    w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, town, "set", "Event", "exists")], ["a_arr"], w.tick))
+    assert any(t.kind == "occupation" and t.closed is None for t in Q.troubles(w)), "an army on a third faction's town read as there by leave"

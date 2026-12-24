@@ -7207,6 +7207,8 @@ def bound_to(w: World, faction: str) -> tuple:
             continue
         for pid in addressees_of(said):
             theirs = faction_of(w, pid)
+            if not any(t.kind == "hold" and t.object == rid for t in (w.persons[pid].tenures if pid in w.persons else ())):
+                continue     # the word is given on the TERMS, which another paper can share: the acceptor must have had THIS one in hand
             head = hold_force(w, HEAD_SEAT[FACTION_BY_PROP[theirs]]) if theirs != faction and FACTION_BY_PROP.get(theirs) in HEAD_SEAT else None
             if head is not None and head.subject == pid:
                 acceptors.add(theirs)
@@ -10639,7 +10641,8 @@ def _occupation_opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
     occ = rd.memo.setdefault("occupying", {})          # commander -> the matter they stand in, `(faction, rung)`
     if holder is None or mine is None or holder == mine or occ.get(a.actor, (None, None))[1] == rung:
         return None                                          # a repeat arrival at the rung he already stands on opens nothing: the one closing would leave it standing
-    if not set(rd.ancestry(rung)).isdisjoint(bound_to(rd.w, mine)):
+    bound = set(bound_to(rd.w, mine))
+    if any(t in bound and holder_faction_of(rd.w, t) == holder for t in rd.ancestry(rung)):     # a town a third faction holds inside it is not covered
         return None                                          # ACCORD (v17): on land bound to his faction he is there by leave, and occupies nothing
     stood = (mine, rung) in occ.values()
     occ[a.actor] = (mine, rung)
