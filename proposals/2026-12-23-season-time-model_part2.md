@@ -317,4 +317,6 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
 36. "ensure fable considers all five spans/types" and "ensure we consider how this would propagate throughout the
     entire season loop complete with subsystems as relevant in terms of how to corral probabilistic events into
     something cohesive and legible" (2026-12-24, typed in this session)
+37. "remember that we can use thresholds and densities and saturations to trigger
+    events/cards/occurrences/conditions" (2026-12-24, typed in this session)
 
