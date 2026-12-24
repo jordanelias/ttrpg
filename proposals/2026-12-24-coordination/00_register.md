@@ -39,6 +39,21 @@ the new workplan stays your decision." Jordan, 2026-12-24, verbatim:
 
 So adopting the stage-4 plan is this session's call. Merging to `main` is not covered by it.
 
+**Build order and deadline.** Jordan, 2026-12-24 (about 05:25 UTC), verbatim:
+
+> as soon as new workplan has been carefully written then reviewed for accuracy and quality, spawn all
+> agents to work on it
+>
+> use workplan v16 as example for how to allow for many agents
+>
+> our goal is to work as much as possible across as many sessions as possible to maximize work with goal
+> of using up all tokens by 23:59 December 24 PST
+
+23:59 December 24 PST is **2026-12-25 07:59 UTC**. This session's readings of it: build sessions start
+when the plan has passed review; groundwork that any plan needs (failing tests, failing checks) starts at
+once; hand-backs for the first plan close at **2026-12-24 08:00 UTC**, later arrivals fold in afterwards;
+work is real work from the plan or the tree, never findings made up to spend tokens.
+
 ## Open work at 2026-12-24 05:15 UTC
 
 All six branches fork from `806545a9`, the head of `main` at that time.
