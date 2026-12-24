@@ -4801,7 +4801,7 @@ def reach_query(w: World, p: Person, letters: dict) -> Callable:
         row, other = VERB_TABLE.get(verb), other_party(w, verb, payload)
         if row is None or row.how not in ("either", "writing"):
             sent = order_destination(w, payload.get("subject")) if row is not None and row.days == "ordered" and isinstance(payload, dict) else None
-            return reach_of(verb, other=other, via=via, stays=sent is None or sent == place_of(w, p.id))
+            return reach_of(verb, other=other, via=via, here=other not in w.persons or town(other) == mine, stays=sent is None or sent == place_of(w, p.id))
         here = other == p.id or (mine is not None and other is not None and town(other) == mine) or (row.small and not row.counterparty)
         if row.how == "either" and here:
             return reach_of(verb, other=other, via=via)

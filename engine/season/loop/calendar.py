@@ -7,7 +7,7 @@ read a step's body rely on (ED-IN-0203 step 9).
 
 ⚠ **THE TOKEN IS HANDED IN BY THE DRIVER (G2).** `SeasonDriver.season` mints a CALENDAR `Token`
 through `loop/driver.py::mint_token` and passes it as `token`; every gate write below presents
-it, but for `fall_due` (v17 M.D3), which the driver hands the ACTS token at the head of each day it folds. This module constructs none and calls no minter -- `tests/test_g2_token.py` fails if it does.
+it, but for `fall_due` (v17 M.D3) and `work_due` (v17 M.D8), which the driver hands the ACTS token at the head of each day it folds. This module constructs none and calls no minter -- `tests/test_g2_token.py` fails if it does.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ def _reslot(w, item: dict, slot: dict) -> None:
     w.docket[:] = [{**item, "date": slot["date"]} if d is slot else d for d in w.docket if d is not item]
 
 
-# -- WHAT FALLS DUE ON A DAY (v17 M.D8) -- the acts' token, at the head of each day the driver folds ----------------------
+# -- LONG WORK (v17 M.D8) -- the ACTS token, at the head of each day the driver folds: `fall_due`'s departure from `04` §A.2's row for this module, and for its reason (CONVENTION) ------
 def set_under_way(w, token: Token, p: Person, u: Optional[Underway]) -> None:
     """The one writer of `Person.under_way`. What it replaces with nothing is kept until the stretch's WITNESS has run (`World._ended`)."""
     if u is None:
@@ -76,7 +76,7 @@ def work_due(w, token: Token, day: int, scenes: dict) -> tuple:
         others = ([sc.asked.who] if sc.asked.said == YES else []) if sc.asked is not None else [
             world_q.other_party(w, a.verb, a.payload) for a in sc.acts if a.form == MET and sc.actor in w.persons]
         for other in others:
-            if (other in held or other in begins) and other != sc.actor and world_q.stand_together(w, sc.actor, other):
+            if (other in held or other in begins) and other != sc.actor and other in w.persons and world_q.stand_together(w, sc.actor, other):
                 given[other] = max(given.get(other, 0), sc.days)
     ends = []
     for pid, u in held.items():
@@ -85,8 +85,7 @@ def work_due(w, token: Token, day: int, scenes: dict) -> tuple:
             set_under_way(w, token, p, replace(u, until=day_after(w.fixtures, u.until, given[pid])))
         elif u.until <= now:
             if u.act.form == WORK and u.act.id not in w.acts:
-                u.act.day = day
-                ends.append(u.act)          # `loop/resolve.py::resolve` clears the state as it folds the act
+                ends.append(replace(u.act, day=day))          # `loop/resolve.py::resolve` clears the state as it folds the act
             else:
                 set_under_way(w, token, p, None)
     return kept, ends, given

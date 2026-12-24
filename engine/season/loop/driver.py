@@ -268,6 +268,7 @@ class SeasonDriver:
         self._busy: dict = {}
         # v17 M.D8: `{person: days}` he gives to others from the day being folded: what long work begun today is lengthened by (`loop/resolve.py::_hold_to`).
         self._given: dict = {}
+        self._why: dict = {}        # `{act id: the Events that occasioned it}` of long work that has ended (`Underway.why`, `loop/resolve.py::_occasion_ids`)
         # `(tick, day)` (the first day of the stretch he chose in) of each person's last deliberation — `questions_for`'s `since`.
         self._deliberated_at: dict = {}
         # WHAT `_drop_what_was_already_done` READS: the REALISED set, not the ATTEMPTED one. An

@@ -1408,6 +1408,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         need = 1 + (c.operands or {}).get(EFFORT, 0)
         together = SITTING if r.form == SITTING else r.other if r.form in (MET, SMALL) else None
         sc = joins.get(together)
+        if sc is not None and sc.beside and not r.beside:
+            sc = None                    # what his work does not let him do is no part of a meeting beside it
         if sc is not None and leans is not None and not leans(c):
             continue                     # what he would not do in a meeting he has is no reason for a second one
         if sc is not None and sc.slots + need <= width:
@@ -1445,8 +1447,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 continue
         if days and at > allow.last:
             continue                     # his days in this stretch are gone, or his work has them: it waits
+        sc = _Packed([a], [carried], days, c, at, bool(days) and held >= at)
         day, held = free, holds
-        sc = _Packed([a], [carried], days, c, at)
         scenes.append(sc)
         packed.add(chance)
         if r.form == REPLY:
@@ -1465,11 +1467,11 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
 
 class _Packed:
     """One scene while `pack_scenes` fills it: its acts, the candidates they were taken from (`lead`, a priced or stripped copy where one was made), its days, the candidate
-    that opened it as the ranker holds it (`first`), and the day it begins (`at`)."""
-    __slots__ = ("acts", "lead", "days", "first", "at")
+    that opened it as the ranker holds it (`first`), the day it begins (`at`) and whether long work holds him that day (`beside`)."""
+    __slots__ = ("acts", "lead", "days", "first", "at", "beside")
 
-    def __init__(self, acts: list, lead: list, days: int, first: "Candidate", at: int):
-        self.acts, self.lead, self.days, self.first, self.at = acts, lead, days, first, at
+    def __init__(self, acts: list, lead: list, days: int, first: "Candidate", at: int, beside: bool):
+        self.acts, self.lead, self.days, self.first, self.at, self.beside = acts, lead, days, first, at, beside
 
     @property
     def slots(self) -> int:

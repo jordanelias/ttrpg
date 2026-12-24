@@ -39,6 +39,7 @@ from .requires import (
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
 from .rosters import (
+    CHALLENGE_KIND,
     CHALLENGE_TERMS, STAKES_KEY,                    # B28.06: `challenge`'s `stakes` choice (`CHOICE_RANGES`)
     FORM_KEY,                                       # v12 B32.05: `issue`'s and `covenant`'s `form` choice (`CHOICE_CARRIER`), `record_kinds.optional`'s key
     ACTOR_DEED_KINDS, ARMY_COMMAND_KEYS, ARMY_VERBS, AMOUNT_SHARE_KEY, AMOUNT_SHARES, QUESTIONING_KEY, QUESTIONING_LEVELS, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
@@ -619,12 +620,12 @@ def reach_of(verb: str, *, other: Optional[str] = None, via: Optional[str] = Non
             return Reach(OWN, 0, other, True)
         return Reach(ORDER if order else REPLY if reply else WROTE, 0, other, True)
     if row.how in ("person", "either", "force"):
-        return Reach(SMALL if row.small else MET, days, other, row.how != "force")
+        return Reach(SMALL if row.small else MET, days, other, here and (row.how != "force" or row.referent_class == f"Record.{CHALLENGE_KIND}"))     # a duel he was called to is a fight brought to him
     if row.how == "sitting":
         return Reach(SITTING, days, other, True)
     if row.how == "place" and days > 1:
         return Reach(WORK, days, other)
-    return Reach(OWN, days, other, not days or (row.days == "ordered" and stays))
+    return Reach(OWN, days, other, not days or (verb in WRIT_ANSWERS and stays))
 
 
 def _apply_reach(rows: dict, block) -> dict:

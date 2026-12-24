@@ -376,6 +376,8 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
     ⚠ **AND IT NEVER RETURNS THE ACT'S OWN EVENT.** The ids here are antecedents already in
     the log when the act folds; an Event cannot cause itself, and `causes[]` must name ids
     that exist."""
+    if a.id in self._why:                         # v17 M.D8: long work cites what occasioned it when it began
+        return list(self._why[a.id])
     sc = w.acts.scene_of(a.id)                    # B09.16: the Scene is kept beside its acts, not on the driver
     if sc is None:
         return []
@@ -1824,10 +1826,9 @@ def _apply_write(self, w: "World", token: Token, a: Act, kind: str, fld: str, ef
 
 def _hold_to(self, w: "World", token: Token, a: Act) -> None:
     """v17 M.D8: `a`, long work, begins today and holds its actor where he stands for the days of its row (`data/days.py::Reach`)."""
-    p, now = w.persons[a.actor], (w.tick, self.day)
-    here = place_of(w, a.actor)
+    p, now, here = w.persons[a.actor], (w.tick, self.day), place_of(w, a.actor)
     if here is not None:
-        set_under_way(w, token, p, Underway(a, here, here, now, day_after(w.fixtures, now, VERB_TABLE[a.verb].days - 1 + self._given.get(a.actor, 0))))
+        set_under_way(w, token, p, Underway(a, here, here, now, day_after(w.fixtures, now, VERB_TABLE[a.verb].days - 1 + self._given.get(a.actor, 0)), tuple(self._occasion_ids(w, a))))
 
 
 def _set_to_work(self, w: "World", token: Token, a: Act) -> "list | None":
@@ -1836,15 +1837,17 @@ def _set_to_work(self, w: "World", token: Token, a: Act) -> "list | None":
     names nothing where it would decline (it writes only when the gate performs it) and whose decline is the row's `write` refusal."""
     p = w.persons[a.actor]
     if p.under_way is not None and p.under_way.act.id == a.id:
+        self._why[a.id] = p.under_way.why
         set_under_way(w, token, p, None)
         return None
     row = VERB_TABLE[a.verb]
-    if place_of(w, a.actor) is None or not self._admits(w, a, row)[0]:
+    if not self._admits(w, a, row)[0]:
         return None
-    would = EFFECTS[a.verb](w, a, None) if row.writes else None
-    if would is not None and not would.subjects:
+    kind, _, fld = row.writes[0].partition(".") if row.writes else ("", "", "")
+    would = w.effect_body_observed(lambda: EFFECTS[a.verb](w, a, None), a.actor, a.via, kind, fld) if row.writes else None
+    if place_of(w, a.actor) is None or (would is not None and not would.subjects):         # someone in no place has nowhere to work
         w.acts.append(a)
-        refused = _act_events(self, w, a, row.refusal_for(WRITE_CLAUSE) or (FOLD_REFUSED,), observed=would.why)
+        refused = _act_events(self, w, a, row.refusal_for(WRITE_CLAUSE) or (FOLD_REFUSED,), observed=would.why if would is not None else ())
         for e in refused:
             self.act_of[e.id] = a
         return refused

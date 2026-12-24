@@ -868,6 +868,7 @@ class Underway:
     origin: Optional[str]       # where he stood when it began
     begun: tuple
     until: tuple                # its last day
+    why: tuple = ()             # the Events that occasioned it: its Scene is not saved with the world, and its own Events cite them on its last day
 
 
 # S27: FIVE STRATA. movement / binding decisions / contested physical / uncontested material / social
