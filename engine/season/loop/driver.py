@@ -303,7 +303,8 @@ class SeasonDriver:
         w = self.w
         # v12 B11F2.07 (CR-100; `H-1593`): THE WORLD READING, once per lap, only while the within-stamp is on -- the unaware's field. `None` otherwise, and `questions_for` is unchanged.
         flows = world_q.flows_in(w) if w.fixtures.get("stamp_flow_within") else None
-        world_q.practice_index(w)       # built here, before the choosing: DELIBERATE owns nothing, and nothing inside its map may build it
+        world_q.practice_index(w)       # built here, before the choosing, as the strife is read: DELIBERATE owns nothing, and nothing inside its map may build it
+        world_q.keep_strife(w)
         extra = () if flows is None else (flows,)          # the shipped call keeps its three-argument shape (a spy on `questions_for` reads it)
         return {p.id: questions_for(w, p, self._deliberated_at.get(p.id), *extra)
                 for p in w.persons.values()}

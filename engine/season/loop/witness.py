@@ -953,10 +953,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # B11 close (Phase 3, F-A4): THE CELLS THIS CALL'S ENDINGS WRITE, per person -- a same-call READ of one (an earlier Event's gating `exists:Person` at 1) is not deposited, so
     # the ending is the ONE same-call claim on the cell. Both at one `when`, `LedgerReader._best` keeps the first appended on a tie and `_believed_gone` the last, so a read
     # deposited beside the ending made the two readers of one cell disagree (the witness read the victim alive and believed him gone).
-    _ended_by_event: dict = {}
+    _ended_by_event = {e.id: tuple(_ended_entities(w, e)) for e in {id(e): e for _p, e, _c in fan}.values()}
     ended_cells = {(pid, entity, f"exists:{kind}")
-                   for pid, e, _c in fan if reported.get((pid, e.id)) is None
-                   for entity, kind in _ended_by_event.setdefault(e.id, tuple(_ended_entities(w, e)))}
+                   for pid, e, _c in fan if _ended_by_event[e.id] and reported.get((pid, e.id)) is None
+                   for entity, kind in _ended_by_event[e.id]}
     # v12 B25.05 (v14 D-21 (e), H-57 [ASSUMPTION; medium; Jordan to correct; revert: drop this and the deposit below]): NEGLECT IS READ WHEN A PETITION'S FIRST STAGE
     # MATURES -- `{Event id: (the petition's holder, the addressee who holds it and answered nothing)}` for each `term.matured` on a petition that is its first
     # (`world_q.petition_ignored_by`), read here, before the parallel map, since it reads the addressee's ledger, which this pass may deposit into.
@@ -1088,7 +1088,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # An Event that ended nothing adds nothing; a governor reached by purview (`only`) gets the reads alone.
         if only is None:
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
-            for entity, kind in _ended_entities(w, e):
+            for entity, kind in _ended_by_event[e.id]:
                 pred = f"exists:{kind}"
                 if (pid, entity, pred) in zero_held:
                     continue      # an ending OVERRIDES an earlier read at 1; only a held 0 makes it a second copy
