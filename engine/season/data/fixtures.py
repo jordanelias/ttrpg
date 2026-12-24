@@ -865,6 +865,7 @@ DEFAULT_FIXTURES = Fixtures(
     # selector). The row's pool is the count of its selected Sites still above the band times this, through the one pool rule (`pool_of`, the shared `pool_add`
     # and `pool_floor`), so a realm with every Site fallen still rolls. Read only by a `site_band` row, and none ships. 1.0 is the unscaled count.
     # [ASSUMPTION; medium; Jordan to correct; revert: none, no roster row reads it] [CALIBRATE: pool scale and per-Site obstacle, joint calibration, OWED §B]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1704 -- `site: Fixtures site_band_pool_scale`, graded `assumption`]
     site_band_pool_scale=1.0,
     # B12a.16 (`07_SE_kernel_repairs` D, `H-327`): ARRIVING TEACHES THE TRAVELLER THE PLACE. B98.25 FLIPPED IT to `on` (a declared HASH MOVER). `off` is THE CONTROL, the arm
     # the flip came from: MATTER's `travel.ended` write carries nothing, as before the item. `on` (SHIPPED): it carries `loop/matter.py::_arrival_report` -- the stores of the rung he now stands in (`stores:<default_store_kind>`, as `_stock_report`
@@ -1060,6 +1061,7 @@ DEFAULT_FIXTURES = Fixtures(
     # B20.14 (SCN section G). WHAT A WON FIELD DOES AFTER IT: `withdraw` (SHIPPED) re-homes each routed defender who is not removed to the nearest rung his faction holds
     # above the field and eases one negative row toward his own faction off each winner; `off` is the field as B20.13 left it, and is the control. Read by
     # `loop/effects_combat.py::_eff_march`, which refuses any other string (`rosters.yaml` `field_aftermaths`). The shipped realm fights no field at one season (seeds 0 to 7).
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1702 -- `site: Fixtures field_aftermath`]
     # [JUSTIFIED: B20.14 (SCN section G, `04_MB_playable_field_scenario.md`) -- the item names this switch (`off` the control, `withdraw` shipped); no document gives the aftermath's magnitude beyond one row a winner, and the destination is the faction's own hold, so the arm is declared and swept off (the control) / withdraw]
     field_aftermath="withdraw",  # B20.14, swept off (control) / withdraw (SHIPPED)
     # B23.05 (U5d-LAND D6, edit 4; A-68, A-70): AN UNOPPOSED ENTRY ONTO LAND ANOTHER FACTION HOLDS IS READ BY ONE DRAW. `on` (SHIPPED, v16 §1.2 pt 1): `_eff_march`'s
@@ -1261,6 +1263,7 @@ DEFAULT_FIXTURES = Fixtures(
     # binds `mass_battle` runs `mass_battle.field_estimate(believed=...)` this many times, on the believer's own claims of the defenders' strength and walls
     # and the private stream keyed `estimate.field`. A belief is not a measurement (`believed_fight_samples`' reason), and a field costs more than a fight:
     # the display's `estimate_samples` stays the display's. A whole number >= 1; anything else raises in the reader (`_estimate.samples_of`).
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1703 -- `site: Fixtures believed_field_samples`]
     # [JUSTIFIED: B20.13 (RES §5, `U5b_MB_residue.md`) -- the item names this count (seed 40); no document gives how often a commander runs a field in his head, so it is injected and swept 20 / 40 / 400]
     believed_field_samples=40,         # B20.13, swept 20 / 40 (SHIPPED) / 400
     # `H-202` (v9 IN-25, BOUND-STAKES). HOW HARD §F2's STANCE TERM PULLS ON A CHOICE: the term

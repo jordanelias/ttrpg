@@ -55,6 +55,7 @@ from ..data.rosters import clocks as clock_rows         # B21d.02: the clock row
 from .clock import ClockEvent, SittingEvent, clock_fold  # B21d.02/.03: the one fold, and the two Events as they read one
 from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determination's kind, `determine`'s disposal
 from ..data.rosters import FABRIC_NEWS, is_season_count
+from ..data.rosters import is_warrant              # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
 from ..data.instruments import INSTRUMENTS, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
@@ -6064,11 +6065,11 @@ def warrants_for(w: World, actor: str, named: str, verb: str = "arrest") -> tupl
             continue
         rec = w.records[t.object]
         sm = rec.subject_matter
-        if rec.kind == kind and isinstance(sm, dict) and sm.get(key) == named:
+        if rec.kind == kind and is_warrant(kind, sm) and sm.get(key) == named:
             out.append(t.object)
     p = w.persons.get(actor)
     if p is not None:
-        out.extend(rid for rid in addressed_records(w, p, kind) if w.records[rid].subject_matter.get(key) == named)
+        out.extend(rid for rid in addressed_records(w, p, kind) if is_warrant(kind, w.records[rid].subject_matter) and w.records[rid].subject_matter.get(key) == named)
     return tuple(dict.fromkeys(out))
 
 
@@ -6138,7 +6139,7 @@ def warrants_heard(w: World, p: Person) -> tuple:
     and stamps nothing here. `()` for nearly everyone."""
     kind = WARRANT_SOURCED["arrest"]
     key = ABOUT_KEYS[kind]
-    named = {w.records[rid].subject_matter.get(key) for rid in addressed_records(w, p, kind)}
+    named = {w.records[rid].subject_matter.get(key) for rid in addressed_records(w, p, kind) if is_warrant(kind, w.records[rid].subject_matter)}
     return tuple(sorted(n for n in named if isinstance(n, str) and n != p.id and w.class_of(n) == "Person"))
 
 
@@ -6245,7 +6246,7 @@ def papers_warranted(w: World, p: Person) -> tuple:
     key = ABOUT_KEYS[kind]
     mine = held_record_ids(w, p)
     named_ids = {w.records[rid].subject_matter.get(key) for rid in mine
-                 if w.records[rid].kind == kind and isinstance(w.records[rid].subject_matter, dict)}
+                 if w.records[rid].kind == kind and is_warrant(kind, w.records[rid].subject_matter)}
     named_ids.discard(None)
     if not named_ids:
         return ()
@@ -6304,19 +6305,18 @@ def works_sites(w: World, p: Person) -> tuple:
 
     A STANDING OCCASION, `records_held_for_holding_rows`' shape: resolver-side and read-only, it reads `p`'s own edges
     and the Sites the works names, and supplies Site IDS that `questions_for` adds to the question he answers as
-    CLASSED referents (`questions_for` stamps them `Unfinished`, B12c.22); whether the act then passes is the fold's (`work`'s typed cell: the site's
-    condition against the floor; its eligibility: he is present at the site; `_eff_work`: the works' rise, which a
+    CLASSED referents (`questions_for` stamps them `Unfinished`, B12c.22); whether the act then passes is the fold's (`work`'s typed cell and eligibility: he is present at the site; `_eff_work`: the works' rise, which a
     site already at its ceiling stages as zero and the fold refuses as `work.unavailable`). ⚠ THE CLASS IS NO LONGER SHARED
     with `restore` (`Worn`, B12c.07): a fabric is offered `work` for the works his hand holds and `restore` for the fall he
     has heard of, by the same formula, `_rise`. ⚠ NO 'ALREADY AT ITS CEILING' DECLINE: a Site the works names
     that stands at full condition is offered and refused until the fabric the works builds is raised -- the cost is
-    named, not prevented. ⚠ ONE LINK LIES BEYOND THIS TERM: `work`'s `floor` read for a kind with no band floors
-    (`dwelling`, `garrison`) is the table's `default_cell` since B12c.22, so a dwelling works is workable; but a fabric `build` has just stood is at condition 0,
-    which clears no floor, so on a kind WITH floors (`harbour`, `seam`) it is `restore` that raises the first course
-    and `work` follows once it clears. REVERT: drop the term in `questions_for`."""
+    named, not prevented. REVERT: drop the term in `questions_for`."""
     targets = {works_target(w.records[t.object].kind, w.records[t.object].subject_matter)
                for t in p.tenures if t.kind == "hold" and t.live and t.object in w.records}
-    return tuple(sorted(s.id for s in w.sites.values() if (s.kind, s.rung) in targets))
+    # GOODS/1: ONLY WHERE HE STANDS, as `fabric_known` reads it. `work` asks presence, so a fabric offered to a man away from it is refused and teaches him that he is not there
+    # (`present_at` False in his own ledger), which then keeps him from it after he arrives.
+    here = place_of(w, p.id) if targets else None
+    return tuple(sorted(s.id for s in w.sites.values() if s.rung == here and (s.kind, s.rung) in targets))
 
 
 #: v12 B12a.66 (`16_PESSIMIST_WR_B` edit 4): the Event kinds WITNESS deposits as a claim whose subject is the Site that crossed or broke.

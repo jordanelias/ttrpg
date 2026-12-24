@@ -3275,7 +3275,8 @@
           },
           "optional": {
             "dispensation": [
-              "form"
+              "form",
+              "warrant"
             ],
             "account": [
               "to"
@@ -5414,19 +5415,23 @@
         },
         "read_to_addressee": {
           "source": "B11 lane A (the duel chain's third link; `14_VERBS_PHYSICAL_A_custody_and_force.md` A4's *heard of*).",
-          "note": "THE RECORD KINDS WHOSE MAKING IS PUT TO THE ADDRESSEE'S FACE -- a map from a `record_kinds` member to the verbs whose mint of that kind is put to its addressee. WITNESS deposits a document's content (`content:<kind>`) to its new holder; for a kind listed here it deposits it too to a witness the document is addressed to (`loop/witness.py::addressee_reads`, the addressee test `person_q.addressed_to`'s), so he reads what was put to him while the Record stays in its maker's hand (ED-IN-0292 (1), RULED NO on a mint into the addressee's, stands). `challenge`: its cell asks the challenged present (`with`), so a challenge is issued to him in person; without this deposit `accept` could not tell it from any other document. A writ is not listed: who learns what it says is `give`'s (`test_give.py`). `petition` (v12 B25.05, S2B \u00a73 with v14 D-21 (c), H-299 [ASSUMPTION; medium; Jordan to correct; revert: drop the line]): a petition is SENT to the man it is addressed to, so he holds what he is asked. Its cell asks no addressee present (no `with` conjunct on the minting row), so WITNESS admits each addressee to the mint's fan where no channel did (`loop/witness.py`, the delivery beside the IN-22 purview append) and this deposit gives him the terms; a row whose cell asks the addressee present (`challenge`) is never so admitted, since he stands there. Refused at import (`data/rosters.py:: check_record_verb_rosters`, `data/verbs.py::_check_record_verb_minting`) for a key that is no record kind, a key whose content keys hold no addressee key, a verb that is no `verb_table.yaml` row or whose effect does not mint that kind, and a kind also in `proclaimed`. [ASSUMPTION; medium; Jordan to correct; revert: `{}`.]",
+          "note": "THE RECORD KINDS WHOSE MAKING IS PUT TO THE ADDRESSEE'S FACE -- a map from a `record_kinds` member to the verbs whose mint of that kind is put to its addressee. WITNESS deposits a document's content (`content:<kind>`) to its new holder; for a kind listed here it deposits it too to a witness the document is addressed to (`loop/witness.py::addressee_reads`, the addressee test `person_q.addressed_to`'s), so he reads what was put to him while the Record stays in its maker's hand (ED-IN-0292 (1), RULED NO on a mint into the addressee's, stands). `challenge`: its cell asks the challenged present (`with`), so a challenge is issued to him in person; without this deposit `accept` could not tell it from any other document. A writ is not listed: who learns what it says is `give`'s (`test_give.py`). `petition` (v12 B25.05, S2B \u00a73 with v14 D-21 (c), H-299 [ASSUMPTION; medium; Jordan to correct; revert: drop the line]): a petition is SENT to the man it is addressed to, so he holds what he is asked. Its cell asks no addressee present (no `with` conjunct on the minting row), so WITNESS admits each addressee to the mint's fan where no channel did (`loop/witness.py`, the delivery beside the IN-22 purview append) and this deposit gives him the terms; a row whose cell asks the addressee present (`challenge`) is never so admitted, since he stands there. Refused at import (`data/rosters.py:: check_record_verb_rosters`, `data/verbs.py::_check_record_verb_minting`) for a key that is no record kind, a key whose content keys hold no addressee key, a verb that is no `verb_table.yaml` row or whose effect does not mint that kind, and a (kind, verb) pair also in `proclaimed`. [ASSUMPTION; medium; Jordan to correct; revert: `{}`.] `dispensation: [warrant, open_case]` (ED-FA-0059; `proposals/2026-12-23-verb-design` change 3): a warrant reaches the officer it is addressed to and a case's citation reaches the accused, wherever they stand. A warrant's act is public, so those present notice one was issued; its text goes to the officer alone, and it is not an order one can obey or defy (those are the `proclaimed` verbs). [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]",
           "values": {
             "challenge": [
               "challenge"
             ],
             "petition": [
               "petition"
+            ],
+            "dispensation": [
+              "warrant",
+              "open_case"
             ]
           }
         },
         "proclaimed": {
           "source": "B21.17 (`06_FA_decree_binds` edit 1; ruling A-21; D-U1-05's sibling-list precedent, `covert_kinds`, `forgeable_kinds`).",
-          "note": "THE RECORD KINDS WHOSE MINT IS MADE PUBLIC -- `read_to_addressee`'s shape (a `record_kinds` member to the verbs whose mint of it is covered), the other property. A-21 rules a decree proclaimed: its content reaches EVERYONE who learns of the mint, addressee or not, where `read_to_addressee` reaches only the addressee. The verb qualifier is the point: `covenant` also mints a `dispensation`, and its counterparty learns the terms only by holding the Record (A-21 keeps covenants in person), so `dispensation` is carried for `issue` and, from B21.57, `dispatch` (an order is a decree to the man it sends, `_eff_dispatch`), and for `covenant` not at all. No record kind is in both rosters (refused at import), and no `record_kinds.dispensation.public_terms` cell exists (it would give one member a second shape). Read by `loop/witness.py::proclaimed` (through `addressee_reads`, since B21.18). Refused at import as `read_to_addressee` is. [ASSUMPTION; medium; Jordan to correct; revert: `{}`, which restores the holder-and-addressee deposits alone.]",
+          "note": "THE RECORD KINDS WHOSE MINT IS MADE PUBLIC -- `read_to_addressee`'s shape (a `record_kinds` member to the verbs whose mint of it is covered), the other property. A-21 rules a decree proclaimed: its content reaches EVERYONE who learns of the mint, addressee or not, where `read_to_addressee` reaches only the addressee. The verb qualifier is the point: `covenant` also mints a `dispensation`, and its counterparty learns the terms only by holding the Record (A-21 keeps covenants in person), so `dispensation` is carried for `issue` and, from B21.57, `dispatch` (an order is a decree to the man it sends, `_eff_dispatch`), and for `covenant` not at all. No (kind, verb) pair is in both rosters (refused at import), and no `record_kinds.dispensation.public_terms` cell exists (it would give one member a second shape). Read by `loop/witness.py::proclaimed` (through `addressee_reads`, since B21.18). Refused at import as `read_to_addressee` is. [ASSUMPTION; medium; Jordan to correct; revert: `{}`, which restores the holder-and-addressee deposits alone.]",
           "values": {
             "dispensation": [
               "issue",
@@ -5465,10 +5470,13 @@
         },
         "warrant_sourced": {
           "source": "#453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) \u00a79.1, the `seize` row: *\"the warrant is the Candidate's source (a held dispensation whose `terms` names the Record)\"*, and the Warrant row of its documents table (*\"`dispensation` whose `terms` is a Person or a Record\"*); plan position IN-12 step 6 (`workplans/valoria_master_workplan_v9_part5.md`).",
-          "note": "WHICH VERBS TAKE THEIR `subject` FROM A HELD WARRANT, AND WHICH RECORD KIND IS THE WARRANT -- `verb: record kind`. ONE LOADER, `data/verbs.py::WARRANT_SOURCED`, read once beside the verb table and refused at import when a line names a verb the table lacks or a kind `record_sourced_operands` gives no `subject` key; both readers below import it from there. A verb named here is formed person-side ONLY on a `subject` that a held Record of that kind names (`decision/options.py::opening_set`: `held_record_claims`, answered through `record_sourced_operands`' `subject` key, the one map of what a Record's content says), and the effect's RECORD half licenses the act on the same reading read WORLD-side (`loop/effects_information.py::_held_warrant_names`, called by `_eff_seize`). \u26a0 WHY A ROSTER AND NOT A FAN: IN-10's held-Record fan (`operand_bags`) is bound to a known-person operand (`known_person_operands`), and `seize` names no second party (#453 K-04), so the fan never reaches it; this is the one place that says a verb's referent comes from a warrant instead of from the question. Without the line a `remit:issue` seat forms `seize` on every Record any question names and the fold refuses it each time -- `requisition`'s scene tax (H-163) for a licence nobody holds. A warrant naming a PERSON (`arrest`, step 5) adds its own line here; a Person `subject` is declined by `seize`'s effect (since v9 IN-13 the row's `existence` conjunct is gone: its object widened to a Rung, and the effect, `_eff_seize`, declines anything that is neither a held Record nor an occupied settlement). The Rung half forms person-side wherever a held dispensation's `terms` names the rung (`test_season_shape.py` plants one on a hearth); at the effect it licenses on OCCUPATION, not on the warrant, so the formation and execution licences differ for the Rung half; no computed source of such a warrant has been measured. [ASSUMPTION; medium; Jordan to correct; revert: drop this roster, its loader (`data/verbs.py::WARRANT_SOURCED`) and its readers (`decision/options.py::opening_set` and `loop/effects_information.py::_held_warrant_names`), and `seize` forms on any referent, refused in the fold.] v9 IN-12 step 5 ADDS `arrest`, the line this note foresaw (*\"a warrant naming a PERSON\"*): it forms person-side only on a person a dispensation he holds, or one addressed to him that he has heard of (B29.01), names, and its effect (`_eff_arrest`) reads the same warrant world-side (`world_q.warrants_for`, `seize`'s reading shared) and opens the `detain` on the seat that ISSUED it. H-94's \"a Person (warrant) term has no route\" is answered for `arrest` by this line. v12 B26.11 (`14_VERBS_MATERIAL_D` \u00a76) [ASSUMPTION; medium; Jordan to correct; revert: `seize` drops its `referent_class`]: `seize` now declares `referent_class: Warranted`, and `opening_set` applies this roster's narrowing only to a row declaring no class, so `seize` forms on the papers `world_q.papers_warranted` stamps (a Record a held warrant names, or one his ledger says a person it names holds) and its Rung half forms nowhere person-side; the line stays because the effect's licence (`_held_warrant_names`, now true also for a warrant naming the paper's holder) reads this roster's kind.",
+          "note": "WHICH VERBS TAKE THEIR `subject` FROM A HELD WARRANT, AND WHICH RECORD KIND IS THE WARRANT -- `verb: record kind`. v17 NOTICE/2: A RECORD OF THAT KIND IS A WARRANT ONLY WHERE IT CARRIES `mark`'S KEY (`data/rosters.py::is_warrant`); an order or a covenant is the same kind and licenses nothing, whatever its `terms` names (the sentences below about a `terms` naming a person read as of a marked paper). ONE LOADER, `data/verbs.py::WARRANT_SOURCED`, read once beside the verb table and refused at import when a line names a verb the table lacks or a kind `record_sourced_operands` gives no `subject` key; both readers below import it from there. A verb named here is formed person-side ONLY on a `subject` that a held Record of that kind names (`decision/options.py::opening_set`: `held_record_claims`, answered through `record_sourced_operands`' `subject` key, the one map of what a Record's content says), and the effect's RECORD half licenses the act on the same reading read WORLD-side (`loop/effects_information.py::_held_warrant_names`, called by `_eff_seize`). \u26a0 WHY A ROSTER AND NOT A FAN: IN-10's held-Record fan (`operand_bags`) is bound to a known-person operand (`known_person_operands`), and `seize` names no second party (#453 K-04), so the fan never reaches it; this is the one place that says a verb's referent comes from a warrant instead of from the question. Without the line a `remit:issue` seat forms `seize` on every Record any question names and the fold refuses it each time -- `requisition`'s scene tax (H-163) for a licence nobody holds. A warrant naming a PERSON (`arrest`, step 5) adds its own line here; a Person `subject` is declined by `seize`'s effect (since v9 IN-13 the row's `existence` conjunct is gone: its object widened to a Rung, and the effect, `_eff_seize`, declines anything that is neither a held Record nor an occupied settlement). The Rung half forms person-side wherever a held dispensation's `terms` names the rung (`test_season_shape.py` plants one on a hearth); at the effect it licenses on OCCUPATION, not on the warrant, so the formation and execution licences differ for the Rung half; no computed source of such a warrant has been measured. [ASSUMPTION; medium; Jordan to correct; revert: drop this roster, its loader (`data/verbs.py::WARRANT_SOURCED`) and its readers (`decision/options.py::opening_set` and `loop/effects_information.py::_held_warrant_names`), and `seize` forms on any referent, refused in the fold.] v9 IN-12 step 5 ADDS `arrest`, the line this note foresaw (*\"a warrant naming a PERSON\"*): it forms person-side only on a person a dispensation he holds, or one addressed to him that he has heard of (B29.01), names, and its effect (`_eff_arrest`) reads the same warrant world-side (`world_q.warrants_for`, `seize`'s reading shared) and opens the `detain` on the seat that ISSUED it. H-94's \"a Person (warrant) term has no route\" is answered for `arrest` by this line. v12 B26.11 (`14_VERBS_MATERIAL_D` \u00a76) [ASSUMPTION; medium; Jordan to correct; revert: `seize` drops its `referent_class`]: `seize` now declares `referent_class: Warranted`, and `opening_set` applies this roster's narrowing only to a row declaring no class, so `seize` forms on the papers `world_q.papers_warranted` stamps (a Record a held warrant names, or one his ledger says a person it names holds) and its Rung half forms nowhere person-side; the line stays because the effect's licence (`_held_warrant_names`, now true also for a warrant naming the paper's holder) reads this roster's kind.",
           "values": {
             "seize": "dispensation",
             "arrest": "dispensation"
+          },
+          "mark": {
+            "dispensation": "warrant"
           }
         },
         "consent_acts": {
@@ -7577,7 +7585,7 @@
           "keys": [
             "site_kinds"
           ],
-          "note": "\u26a0 MOVED OUT OF THE INSTRUMENT BODY BY `W8` for `wear_per_season`'s reason. The verb keys are SITE-USE verbs (what the site is good for at that condition), NOT verb-table rows, so unlike `alignment` this table is not validated against `verb_table.yaml` \u2014 a check that would fail on every cell. The outer key IS validated against `site_kinds`. \u26a0 THE FLOORS ARE INVENTED. #353 states that a band edge crossing emits and may produce no outcome; it supplies no edges. `H-08` is the row, and until `W8` it was an `assumption` with no `site:` and no sweep at all \u2014 one of `PLAN.md` \u00a71.5's unowned residue, now owned. \u26a0 `dwelling: {}` IS EMPTY ON PURPOSE (`24d-i`, the control arm beside `wear_per_season`'s `dwelling: 0`). No floor means no band edge, so `loop/matter.py`'s `_crossings` fires nothing for a dwelling at any wear. `halved` and `doubled` leave an empty cell empty. \u26a0 AN EMPTY CELL IS A SITE WITH NO FLOOR, AND THE `floor` READ SAYS SO (B12c.22, `14_VERBS_MATERIAL_A` \u00a74 [ASSUMPTION; medium; Jordan to correct; revert: the typed `Unspecified` for `{}`, so a dwelling works cannot be worked]): `queries/world_q.py`'s `floor` stem reads a kind whose cell is `{}` as this table's own `default_cell` (0) -- a dwelling clears `work`'s floor at any condition, so `work` can raise a dwelling a `build` has just stood at condition 0 -- where it was a typed `Unspecified` (S12.1). A kind ABSENT from the table is still that refusal (\u00a742.2.1: no plausible number for a kind nobody registered); `min(floors.values())` is never taken of `{}`. A harbour or seam, built at 0, still clears no floor (100, 50) and waits for `restore`'s first course. `24d-i`'s test in `engine/season/tests/test_governance_build.py` asserts the control arm over one populated season. \u26a0 `garrison: {}` IS EMPTY FOR THE SAME REASON, NOT A SEPARATE CHOICE (M4, `ED-IN-0279` clause (a)). A field battle's fortification term reads `Site.condition` DIRECTLY -- `queries/ world_q.fortification_of` -- never through `floor`'s band-crossing read, so the empty cell is never reached: nothing names a garrison as a `work`-style referent, and no march-battle code calls `floor` on one. Filling this in would invent a band-crossed Question a garrison cannot yet answer (no verb writes `Site.exists`/`condition` toward it from the field-battle side except through the unbuilt `restore`), which is `wear_per_season`'s `garrison: 0` note applied to the other half of the same table.",
+          "note": "\u26a0 MOVED OUT OF THE INSTRUMENT BODY BY `W8` for `wear_per_season`'s reason. The verb keys are SITE-USE verbs (what the site is good for at that condition), NOT verb-table rows, so unlike `alignment` this table is not validated against `verb_table.yaml` \u2014 a check that would fail on every cell. The outer key IS validated against `site_kinds`. \u26a0 THE FLOORS ARE INVENTED. #353 states that a band edge crossing emits and may produce no outcome; it supplies no edges. `H-08` is the row, and until `W8` it was an `assumption` with no `site:` and no sweep at all \u2014 one of `PLAN.md` \u00a71.5's unowned residue, now owned. \u26a0 `dwelling: {}` IS EMPTY ON PURPOSE (`24d-i`, the control arm beside `wear_per_season`'s `dwelling: 0`). No floor means no band edge, so `loop/matter.py`'s `_crossings` fires nothing for a dwelling at any wear. `halved` and `doubled` leave an empty cell empty. \u26a0 AN EMPTY CELL IS A SITE WITH NO FLOOR: `queries/world_q.py`'s `floor` stem reads a kind whose cell is `{}` as this table's own `default_cell` (0), and a kind ABSENT from the table is the typed `Unspecified` (\u00a742.2.1). Since GOODS/1 no verb row reads the stem: `work` asks presence, not a floor. `24d-i`'s test in `engine/season/tests/test_governance_build.py` asserts the control arm over one populated season. \u26a0 `garrison: {}` IS EMPTY FOR THE SAME REASON, NOT A SEPARATE CHOICE (M4, `ED-IN-0279` clause (a)). A field battle's fortification term reads `Site.condition` DIRECTLY -- `queries/ world_q.fortification_of` -- never through `floor`'s band-crossing read, so the empty cell is never reached: nothing names a garrison as a `work`-style referent, and no march-battle code calls `floor` on one. Filling this in would invent a band-crossed Question a garrison cannot yet answer (no verb writes `Site.exists`/`condition` toward it from the field-battle side except through the unbuilt `restore`), which is `wear_per_season`'s `garrison: 0` note applied to the other half of the same table.",
           "cells": {
             "harbour": {
               "bulk_shipping": 800,
@@ -15146,17 +15154,15 @@
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
           "beneficiary_note": "the same world read as `restore`: the site's holder is not a carrier the Candidate holds.",
           "referent_class": "Unfinished",
-          "referent_class_note": "B12c.22 (`14_VERBS_MATERIAL_A` \u00a74; was `Site`, v10 REM-22 [ASSUMPTION; medium; Jordan to correct; revert: `Site` here, `works_sites` back in `queries/world_q.py::questions_for`'s `added` splice and the `floor` stem's `{}` read to the typed `Unspecified`]): FORMED ONLY ON AN `Unfinished`-CLASSED REFERENT -- the Sites a works he holds names (`works_sites`) and those at his rung he has heard were begun (`fabric_known`'s `begun` kinds, `rosters.yaml: fabric_news`), stamped by `queries/world_q.py::questions_for`; `decision/options.py::opening_set` forms on those alone. THE CLASS REMOVES WRONG-KIND FORMATIONS ONLY and claims no execution: ED-IN-0297 IS UNTOUCHED, `work` still advances only a works (`loop/effects_economy.py`), and a Site no works names stages nothing. RESIDUE REMOVED: `work` on a `dwelling` or `garrison` Site no longer refuses `condition=UNKNOWN`: the `floor` stem reads their empty `band_floors` cell as the table's `default_cell` (0), so a dwelling a `build` has just stood at condition 0 can be worked. A harbour or seam built at 0 still clears no floor (100, 50) and waits for `restore`'s first course. Pinned by `engine/season/tests/test_vm_mat_a_mending.py`.",
-          "requires": "condition >= floor(verb) (\u00a712.1)",
+          "referent_class_note": "B12c.22 (`14_VERBS_MATERIAL_A` \u00a74; was `Site`, v10 REM-22 [ASSUMPTION; medium; Jordan to correct; revert: `Site` here, `works_sites` back in `queries/world_q.py::questions_for`'s `added` splice and the `floor` stem's `{}` read to the typed `Unspecified`]): FORMED ONLY ON AN `Unfinished`-CLASSED REFERENT -- the Sites a works he holds names (`works_sites`) and those at his rung he has heard were begun (`fabric_known`'s `begun` kinds, `rosters.yaml: fabric_news`), stamped by `queries/world_q.py::questions_for`; `decision/options.py::opening_set` forms on those alone. THE CLASS REMOVES WRONG-KIND FORMATIONS ONLY and claims no execution: ED-IN-0297 IS UNTOUCHED, `work` still advances only a works (`loop/effects_economy.py`), and a Site no works names stages nothing. Pinned by `engine/season/tests/test_vm_mat_a_mending.py`.",
+          "requires": "the actor is present at the site",
           "requires_typed": {
-            "form": "scalar_threshold",
+            "form": "relation",
             "of": "site",
-            "scalar": "condition",
-            "threshold_predicate": "floor",
-            "comparator": ">=",
-            "conjunct": "floor"
+            "relation": "present_at",
+            "conjunct": "present"
           },
-          "requires_typed_note": "\u00a7E3 `:420` \u2014 *`condition >= floor(verb)`* (\u00a712.1). THE THRESHOLD IS A DECLARED READING OF `floor(verb)` FOR A VERB THAT NAMES NO USE: `WorldReader.read`'s `floor` branch returns `min(floors.values())` (B12c.22: the table's `default_cell`, 0, for a kind whose cell is empty) and argues for doing so \u2014 *`work` is the GENERIC labour verb, so a site is workable if it clears the floor of its LEAST demanding use*; `max` refuses a seam surface-gleaning supports, and `UNKNOWN` destroys the gate outright, since `work`'s precondition could then never return False. `floor` reads **100** for `site_harbour` and **50** for `site_seam`, and a named workable site emits `site.worked` (`test_tracer_is_honest.py`). The objection the reading answers is real: `band_floors`' inner keys are SITE-USE verbs (bulk_shipping, fishing, deep_mining \u2026), **NOT verb-table rows**, so `work` is not among them, and on a harbour the cell asks `condition >= 100` where `floor(bulk_shipping)` is 800 -- every condition in 100..800 is ADMITTED WHERE THE PROSE REFUSES, an UNDER-refusal, which `G4` weighs equally with an invention. THE SITE-USE IS AN OPERAND THE CLOSED ROSTER DOES NOT CARRY, so the reader answers with `min` WITH THE READING STATED, not UNKNOWN. What stays open is that a `work` MEANING deep-mining is admitted on a seam only surface-gleaning could support, because nothing on the act says which use is intended. `W-C` binds `site` to the question's referent, so the substitution is reached on every computed `work`. Registered on `H-08`/`H-94`; typing the threshold needs a site-use operand first.",
+          "requires_typed_note": "GOODS/1 (W3; [ASSUMPTION; medium; Jordan to correct; revert: the `scalar_threshold` of `site`'s `condition` against the `floor` stem, conjunct `floor`]): `work where you stand`. The clause is `restore`'s `present_at`: the actor stands at the site's exact rung, so a fabric a `build` has just stood at condition 0 (a harbour or a seam included) is worked by who is there, and a distant one is not. \u00a712.1's minimum-condition check is gone from this row; `present_at` reads a learnable state, so a computed `work` forms as before and the world decides at the fold.",
           "writes": [
             "Site.condition"
           ],
@@ -15168,7 +15174,7 @@
             "eligibility": [
               "work.unavailable"
             ],
-            "floor": [
+            "present": [
               "work.unavailable"
             ],
             "write": [
@@ -15844,11 +15850,14 @@
             ]
           },
           "goals": [
-            "Maintain substrate stability",
-            "Protect Southernmost practitioners",
-            "Continue the work regardless of interference"
+            "Hold the Southernmost as long as I draw breath",
+            "Protect the Southernmost's practitioners"
           ],
           "resonant_style": "Evidence",
+          "beliefs": [
+            "The substrate is failing and the work is all that matters",
+            "No outsider has earned the Wardens' knowledge and competence is the only currency"
+          ],
           "affiliations": {
             "inner_tradition": 4,
             "thread_truth": 5,
@@ -15946,8 +15955,20 @@
             ]
           },
           "goals": [
-            "Serve Varfell intelligence",
-            "Privately sympathize with Restoration Movement"
+            "Serve Varfell without harming the Restoration's communities"
+          ],
+          "beliefs": [
+            "The southern Einhir near the western fjords are my own people",
+            "Knowledge ought to serve the community and not the collector"
+          ],
+          "resonant_style": "Evidence",
+          "relations": [
+            {
+              "to": "NPC-052",
+              "ground": "service",
+              "valence": 1,
+              "weight": 3
+            }
           ],
           "affiliations": {
             "solmund_orthodoxy": 1,
@@ -16045,9 +16066,14 @@
             ]
           },
           "goals": [
-            "Cultural restoration",
-            "Equity and social contract"
+            "Restore Einhir culture",
+            "Win equity and a fair social contract"
           ],
+          "beliefs": [
+            "Violence is the tool of the powerful and the movement wins through community",
+            "The Einhir heritage ought to survive"
+          ],
+          "resonant_style": "Solidarity",
           "affiliations": {
             "solmund_orthodoxy": 1,
             "thread_truth": 2,
@@ -16144,8 +16170,21 @@
             ]
           },
           "goals": [
-            "Investigate heresy",
+            "Investigate heresy by the book",
             "Enforce Church orthodoxy"
+          ],
+          "beliefs": [
+            "Thread sensitivity is a natural capacity and not possession or corruption",
+            "Evidence ought never to be fabricated nor drawn out by torture",
+            "The Church must be protected even where its account of the world is wrong"
+          ],
+          "relations": [
+            {
+              "to": "NPC-038",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            }
           ],
           "affiliations": {
             "solmund_orthodoxy": 5,
@@ -16249,8 +16288,20 @@
             ]
           },
           "goals": [
-            "Mission success",
-            "Minimize Thread collateral"
+            "Complete the mission",
+            "Keep Thread collateral to what is acceptable"
+          ],
+          "beliefs": [
+            "Thread operations do damage that my colleagues cannot see",
+            "Lenneth's archive shows Thread perception was once openly acknowledged"
+          ],
+          "relations": [
+            {
+              "to": "NPC-032",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            }
           ],
           "affiliations": {
             "solmund_orthodoxy": 2,
@@ -16277,7 +16328,8 @@
             "charisma": 4
           },
           "capabilities": {
-            "arms": 5
+            "arms": 5,
+            "command": 5
           },
           "convictions": {
             "primary": [
@@ -16344,8 +16396,21 @@
             ]
           },
           "goals": [
-            "Counter Altonian threat",
-            "Strengthen peninsular defenses"
+            "Counter the Altonian threat",
+            "Strengthen the peninsula's defences"
+          ],
+          "beliefs": [
+            "Altonia will come through the passes and the factions are playing games while it masses",
+            "Ehrenwall ought to act faster",
+            "Survival is a military problem"
+          ],
+          "relations": [
+            {
+              "to": "NPC-070",
+              "ground": "service",
+              "valence": 1,
+              "weight": 3
+            }
           ],
           "affiliations": {
             "solmund_orthodoxy": 2,
@@ -16439,8 +16504,12 @@
             ]
           },
           "goals": [
-            "Maximize Guilds Wealth",
+            "Raise the Guilds' wealth",
             "Protect artisan livelihoods"
+          ],
+          "beliefs": [
+            "Commerce sustains Valoria and whoever threatens trade threatens everyone",
+            "No faction ought to control the guilds"
           ],
           "affiliations": {
             "solmund_orthodoxy": 2,
@@ -16534,8 +16603,12 @@
             ]
           },
           "goals": [
-            "Maintain procedural correctness",
-            "Block radical action through procedure"
+            "Keep procedure correct",
+            "Block radical change through procedure"
+          ],
+          "beliefs": [
+            "A bad outcome of process ought to be reformed through process and never bypassed",
+            "The founding settlement ought to be kept as it was made"
           ],
           "affiliations": {
             "solmund_orthodoxy": 2,
@@ -16632,8 +16705,12 @@
             ]
           },
           "goals": [
-            "Efficient Crown administration",
-            "Maintain personal indispensability"
+            "Run the Crown's administration well enough to be indispensable",
+            "Be acknowledged as an equal by those born to rank"
+          ],
+          "beliefs": [
+            "Competence ought to decide standing",
+            "The founding deed-logic has calcified into birthright"
           ],
           "affiliations": {
             "solmund_orthodoxy": 2,
@@ -16729,8 +16806,13 @@
             ]
           },
           "goals": [
-            "Maintain Virke trade network",
-            "Protect personal trust relationships"
+            "Maintain the Virke trade network",
+            "Protect those inside my circle of trust"
+          ],
+          "beliefs": [
+            "My word is my network",
+            "I know what I am selling",
+            "A source ought never to be burned"
           ],
           "affiliations": {
             "solmund_orthodoxy": 1,
@@ -16826,9 +16908,20 @@
             ]
           },
           "goals": [
-            "Protect Elske's safety",
-            "Maintain province stability",
-            "Sandbag imperial directives"
+            "Keep Elske safe",
+            "Resist invasion and keep the province whole"
+          ],
+          "beliefs": [
+            "The empire's claim on Valoria is lawful but enforcing it would destroy what makes it worth having",
+            "A governor who destroys his province to enforce the law has failed the law's purpose"
+          ],
+          "relations": [
+            {
+              "to": "NPC-030",
+              "ground": "kin",
+              "valence": 1,
+              "weight": 5
+            }
           ],
           "affiliations": {
             "solmund_orthodoxy": 1,
@@ -16931,9 +17024,11 @@
             ]
           },
           "goals": [
-            "Maintain stable trade",
-            "Avoid escalation",
-            "Return home eventually"
+            "Keep the peninsula's trade stable and the arms flows low",
+            "Win a recall home"
+          ],
+          "beliefs": [
+            "Too much supply invites escalation"
           ],
           "affiliations": {
             "solmund_orthodoxy": 1,
@@ -17030,9 +17125,14 @@
             ]
           },
           "goals": [
-            "Maximize Church Wealth throughput",
-            "Aggressive tithe collection"
+            "Raise the Church's wealth from tithes",
+            "Fund the Church's charities"
           ],
+          "beliefs": [
+            "Wealth exists to be deployed for the faithful and deployment requires all that can be raised",
+            "The Church's metrics show the flock is well served"
+          ],
+          "resonant_style": "Evidence",
           "affiliations": {
             "solmund_orthodoxy": 3,
             "einhir_restoration": 1,
@@ -17055,7 +17155,7 @@
           "birthplace": null,
           "heritage": "northern_einhir",
           "territory": "T1 (Valorsplatz)",
-          "ts": 28,
+          "ts": 0,
           "coherence": null,
           "stats": {
             "charisma": 5,
@@ -17128,7 +17228,16 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Keep the order of the realm by never flinching",
+            "Keep Torben out of Altonian hands and have him ratified as heir"
+          ],
+          "beliefs": [
+            "I do not know that the caste that holds the southern Einhir is just",
+            "Acting on what the Restoration claims would destroy everything the Crown maintains",
+            "Torben ought to be kept from Altonian influence"
+          ],
+          "resonant_style": "Consequence",
           "affiliations": {
             "solmund_orthodoxy": 3,
             "thread_truth": 1,
@@ -17164,7 +17273,7 @@
             }
           ],
           "source": "faction_canon_v30 \u00a7Crown",
-          "notes": "TS 28 per character_canon \u2014 no threshold crossing. Honor enters via valorian_court cultural template."
+          "notes": "Honor enters via valorian_court cultural template."
         },
         {
           "id": "NPC-021",
@@ -17250,7 +17359,16 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Root out heresy wherever it is found",
+            "Extend the Church's care to every territory"
+          ],
+          "beliefs": [
+            "Solmund's word is the only truth",
+            "The people need the Church's protection",
+            "Thread practitioners are deluded or deceived and compassion demands they be saved from themselves"
+          ],
+          "resonant_style": "Evidence",
           "affiliations": {
             "solmund_orthodoxy": 5,
             "thread_truth": 1,
@@ -17338,7 +17456,22 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Return home with Alexios kept safe"
+          ],
+          "beliefs": [
+            "The preference for a male heir is unjust",
+            "My own advance could only come through Torben's death"
+          ],
+          "relations": [
+            {
+              "to": "NPC-011",
+              "ground": "kin",
+              "valence": 1,
+              "weight": 4
+            }
+          ],
+          "resonant_style": "Evidence",
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -17444,6 +17577,10 @@
             ]
           },
           "goals": null,
+          "beliefs": [
+            "I am treated as a political asset rather than a person"
+          ],
+          "resonant_style": "Solidarity",
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -17552,8 +17689,12 @@
             ]
           },
           "goals": [
-            "Einhir revival through Crown authority",
-            "Caste dismantlement through royal decree"
+            "Revive Einhir culture under the Crown's patronage",
+            "Dismantle the caste by royal decree"
+          ],
+          "beliefs": [
+            "The suppression of the Einhir is wrong",
+            "The Crown ought to be the instrument of reform"
           ],
           "affiliations": {
             "solmund_orthodoxy": 1,
@@ -17668,7 +17809,21 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Keep the Crown informed"
+          ],
+          "beliefs": [
+            "The Inquisition has twice come too close to my office"
+          ],
+          "resonant_style": "Consequence",
+          "relations": [
+            {
+              "to": "NPC-004",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 2
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 1,
@@ -17765,6 +17920,18 @@
             "Carry the Crown Inner Circle's counsel to Himlensendt",
             "Hold the Church's place at court"
           ],
+          "beliefs": [
+            "The Church ought to have a voice in every decision of the Crown"
+          ],
+          "resonant_style": "Authority",
+          "relations": [
+            {
+              "to": "NPC-021",
+              "ground": "service",
+              "valence": 1,
+              "weight": 4
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 5,
             "einhir_restoration": 1,
@@ -17789,7 +17956,8 @@
             "strength": 4
           },
           "capabilities": {
-            "arms": 5
+            "arms": 5,
+            "command": 3
           },
           "convictions": {
             "primary": [
@@ -17855,7 +18023,21 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Keep the King's person safe"
+          ],
+          "beliefs": [
+            "If the Order and the King pull apart, my allegiance is to the King"
+          ],
+          "resonant_style": "Authority",
+          "relations": [
+            {
+              "to": "NPC-070",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -17880,7 +18062,8 @@
             "charisma": 4
           },
           "capabilities": {
-            "arms": 3
+            "arms": 3,
+            "command": 3
           },
           "convictions": {
             "primary": [
@@ -17946,7 +18129,21 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Keep the L\u00f6wenritter answerable to the Crown's chain of command"
+          ],
+          "beliefs": [
+            "An Order that answers only to its own Grandmaster cannot be trusted"
+          ],
+          "resonant_style": "Authority",
+          "relations": [
+            {
+              "to": "NPC-070",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 2
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -18037,7 +18234,13 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Keep the Crown's accounts sound"
+          ],
+          "beliefs": [
+            "Constitutional procedure ought to be respected"
+          ],
+          "resonant_style": "Evidence",
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -18130,7 +18333,15 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Find heresy and suppress the Restoration",
+            "Keep my dealings with the underworld hidden"
+          ],
+          "beliefs": [
+            "Heresy ought to be met with the full severity of the Inquisition",
+            "The underworld serves the Church when it is used quietly"
+          ],
+          "resonant_style": "Authority",
           "affiliations": {
             "solmund_orthodoxy": 5,
             "einhir_restoration": 0,
@@ -18222,7 +18433,10 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Keep the Church's archives and what they hold in Church hands"
+          ],
+          "resonant_style": "Evidence",
           "affiliations": {
             "solmund_orthodoxy": 4,
             "thread_truth": 1,
@@ -18311,7 +18525,13 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Free the Templars from political authority"
+          ],
+          "beliefs": [
+            "The Church's arm ought to answer to no temporal power"
+          ],
+          "resonant_style": "Consequence",
           "affiliations": {
             "solmund_orthodoxy": 5,
             "einhir_restoration": 1,
@@ -18401,7 +18621,23 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Build the movement's infrastructure",
+            "Protect compromised cells"
+          ],
+          "beliefs": [
+            "The movement needs infrastructure and not speeches",
+            "Every compromised cell is a community that suffers"
+          ],
+          "resonant_style": "Consequence",
+          "relations": [
+            {
+              "to": "NPC-003",
+              "ground": "service",
+              "valence": 1,
+              "weight": 3
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 5,
@@ -18496,10 +18732,15 @@
             ]
           },
           "goals": [
-            "Sovereign Authority Doctrine",
-            "Constitutional framework supersedes Church jurisdiction",
-            "Hafenmark parliamentary sovereignty"
+            "Take the Crown by right of deed",
+            "Subject the Church's jurisdiction to the sovereign's"
           ],
+          "beliefs": [
+            "Constitutional procedure is justice and justice follows when it is followed",
+            "Anyone may commune with Solmund without the Church's mediation",
+            "I hold partial proof that Cardinal Olafsson is compromised"
+          ],
+          "resonant_style": "Evidence",
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 0,
@@ -18509,6 +18750,12 @@
             {
               "to": "NPC-020",
               "ground": "rivalry",
+              "valence": -1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-038",
+              "ground": "feud",
               "valence": -1,
               "weight": 3
             }
@@ -18601,11 +18848,15 @@
             ]
           },
           "goals": [
-            "Einhir cultural revival at any cost",
-            "Varfell military expansion",
-            "Dismantle post-war caste order",
-            "Intelligence-first approach to RM"
+            "Expel the Church and the Altonian residue from the peninsula",
+            "Break the caste between north and south Einhir"
           ],
+          "beliefs": [
+            "Thread reality is the most important discovery of the age",
+            "Varfell alone can be trusted to handle it",
+            "Whatever advantage can be pressed ought to be"
+          ],
+          "resonant_style": "Consequence",
           "affiliations": {
             "solmund_orthodoxy": 1,
             "thread_truth": 2,
@@ -18639,7 +18890,8 @@
             "charisma": 4
           },
           "capabilities": {
-            "arms": 5
+            "arms": 5,
+            "command": 5
           },
           "ts": 0,
           "certainty": 4,
@@ -18708,6 +18960,15 @@
               }
             ]
           },
+          "goals": [
+            "Keep Valoria standing whatever the cost",
+            "Hold the Order ready to act when the King cannot"
+          ],
+          "beliefs": [
+            "The Order's loyalty is to the Crown as an institution and not to a bloodline",
+            "Almud is faltering",
+            "The Riskbreakers exist for the cases where honour is a luxury"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -18804,13 +19065,24 @@
               }
             ]
           },
+          "beliefs": [
+            "The Duchess ought to hear contradiction in private and not in public"
+          ],
+          "relations": [
+            {
+              "to": "NPC-050",
+              "ground": "service",
+              "valence": 1,
+              "weight": 4
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 1,
             "altonian_civics": 1
           },
           "goals": [
-            "Ground the Duchess's Sovereign Authority claim in law",
+            "Ground the Duchess's claim in law",
             "Keep Hafenmark's procedure correct"
           ],
           "source": "behavior_v30 \u00a72.16"
@@ -18827,7 +19099,8 @@
             "charisma": 4
           },
           "capabilities": {
-            "arms": 5
+            "arms": 5,
+            "command": 3
           },
           "certainty": 4,
           "resonant_style": "Consequence",
@@ -18895,6 +19168,21 @@
               }
             ]
           },
+          "goals": [
+            "Keep Hafenmark's border garrisons supplied and held"
+          ],
+          "beliefs": [
+            "Practical competence ought to count before caste",
+            "Hafenmark has no army fit for offence"
+          ],
+          "relations": [
+            {
+              "to": "NPC-050",
+              "ground": "service",
+              "valence": 1,
+              "weight": 3
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -18975,6 +19263,12 @@
               }
             ]
           },
+          "goals": [
+            "Win help to develop the western highlands' settlements"
+          ],
+          "beliefs": [
+            "Varfell's precedents ought to bind those who rule it"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 4,
@@ -19062,6 +19356,12 @@
               }
             ]
           },
+          "goals": [
+            "Keep Varfell's oral law"
+          ],
+          "beliefs": [
+            "No deed-claim in Varfell is good until the Skald-Chief endorses it"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 5,
@@ -19148,7 +19448,10 @@
             ]
           },
           "goals": [
-            "The work. Only the work."
+            "The work, and only the work"
+          ],
+          "beliefs": [
+            "The work ought to come before every other claim"
           ],
           "affiliations": {
             "inner_tradition": 3,
@@ -19242,6 +19545,13 @@
               }
             ]
           },
+          "goals": [
+            "Keep the royal family safe",
+            "Finish what a mission starts"
+          ],
+          "beliefs": [
+            "A doctrine ought to be followed to the end of the mission"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 3,
             "einhir_restoration": 1,
@@ -19332,6 +19642,9 @@
               }
             ]
           },
+          "goals": [
+            "Keep the communes heard in Hafenmark's council"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -19350,7 +19663,8 @@
             "strength": 4
           },
           "capabilities": {
-            "arms": 5
+            "arms": 5,
+            "command": 3
           },
           "resonant_style": "Solidarity",
           "convictions": {
@@ -19417,6 +19731,12 @@
               }
             ]
           },
+          "goals": [
+            "Win the fight for Varfell's cause"
+          ],
+          "beliefs": [
+            "The cause ought to be served before the duke who leads it"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 5,
@@ -19504,6 +19824,9 @@
               }
             ]
           },
+          "goals": [
+            "Keep the roads through Ehrenfeld open and governed"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 3,
             "einhir_restoration": 1,
@@ -19589,6 +19912,20 @@
               }
             ]
           },
+          "goals": [
+            "Turn the guild away from the Comptroller's course"
+          ],
+          "beliefs": [
+            "The Guild Comptroller leads the guilds wrong"
+          ],
+          "relations": [
+            {
+              "to": "NPC-007",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 2
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -19676,6 +20013,12 @@
               }
             ]
           },
+          "goals": [
+            "Defend the guilds' autonomy at the Crown's court"
+          ],
+          "beliefs": [
+            "No faction ought to control the guilds"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 1,
@@ -19762,6 +20105,12 @@
               }
             ]
           },
+          "goals": [
+            "Map the maritime boundary and show what bars the southern route"
+          ],
+          "beliefs": [
+            "The southern sea route is physically blocked"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 1,
@@ -19848,6 +20197,12 @@
               }
             ]
           },
+          "goals": [
+            "Teach the forbidden Einhir schooling"
+          ],
+          "beliefs": [
+            "Einhir children ought to be taught their own heritage"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 4,
@@ -19936,6 +20291,12 @@
               }
             ]
           },
+          "goals": [
+            "Keep the suppressed Einhir texts copied and passed on"
+          ],
+          "beliefs": [
+            "A text kept in one hand is one raid from being lost"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 5,
@@ -20023,6 +20384,12 @@
               }
             ]
           },
+          "goals": [
+            "Bring the frontier under the empire"
+          ],
+          "beliefs": [
+            "The empire's claim on Valoria ought to be enforced"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 1,
@@ -20110,6 +20477,12 @@
               }
             ]
           },
+          "goals": [
+            "Keep the treaty's trade flowing through the Schoenland interface"
+          ],
+          "beliefs": [
+            "The treaty's terms ought to be kept to the letter"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 1,
