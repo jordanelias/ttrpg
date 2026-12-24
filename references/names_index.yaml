@@ -494,6 +494,8 @@ entries:
   event.case.refused: {canonical: "case refused", category: event_kind, enforce: warn}
   event.case.unauthorized: {canonical: "case without authority", category: event_kind, enforce: warn}
   event.challenge.issued: {canonical: "challenge issued", category: event_kind, enforce: warn}
+  event.challenge.declined: {canonical: "challenge left unanswered", category: event_kind, enforce: warn}
+  event.challenge.failed: {canonical: "challenge laughed off", category: event_kind, enforce: warn}
   event.challenge.refused: {canonical: "challenge refused", category: event_kind, enforce: warn}
   event.citation.lapsed: {canonical: "summons left unanswered", category: event_kind, enforce: warn}
   event.claim.deposited: {canonical: "claim recorded", category: event_kind, enforce: warn}
@@ -547,6 +549,7 @@ entries:
   event.date.scheduled: {canonical: "sitting scheduled", category: event_kind, enforce: warn}
   event.declare.refused: {canonical: "declaration of war refused", category: event_kind, enforce: warn}
   event.destroy.refused: {canonical: "record destruction refused", category: event_kind, enforce: warn}
+  event.destroy.seen: {canonical: "destroying a record seen", category: event_kind, enforce: warn}
   event.detention.ended: {canonical: "released from detention", category: event_kind, enforce: warn}
   event.determine.declared: {canonical: "judgment opened", category: event_kind, enforce: warn}
   event.determine.refused: {canonical: "judgment refused", category: event_kind, enforce: warn}
@@ -587,6 +590,7 @@ entries:
   event.field.won: {canonical: "battle won", category: event_kind, enforce: warn}
   event.fight.declared: {canonical: "fight begun", category: event_kind, enforce: warn}
   event.fight.refused: {canonical: "fight refused", category: event_kind, enforce: warn}
+  event.fight.stopped: {canonical: "attacker stopped", category: event_kind, enforce: warn}
   event.finding.made: {canonical: "finding made", category: event_kind, enforce: warn}
   event.finding.none: {canonical: "nothing found", category: event_kind, enforce: warn}
   event.forge.failed: {canonical: "forgery failed", category: event_kind, enforce: warn}
@@ -637,6 +641,7 @@ entries:
   event.warrant.issued: {canonical: "warrant issued", category: event_kind, enforce: warn}
   event.warrant.ignored: {canonical: "warrant ignored", category: event_kind, enforce: warn}
   event.warrant.refused: {canonical: "warrant refused", category: event_kind, enforce: warn}
+  event.watcher.seen: {canonical: "watcher seen", category: event_kind, enforce: warn}
   event.person.captured: {canonical: "taken captive", category: event_kind, enforce: warn}
   event.person.demanded: {canonical: "person demanded", category: event_kind, enforce: warn}
   event.person.died: {canonical: "died", category: event_kind, enforce: warn}
@@ -662,6 +667,7 @@ entries:
   event.record.given: {canonical: "record given", category: event_kind, enforce: warn}
   event.record.protested: {canonical: "gift taken over a protest", category: event_kind, enforce: warn}
   event.record.seized: {canonical: "record seized", category: event_kind, enforce: warn}
+  event.record.spoiled: {canonical: "record spoiled", category: event_kind, enforce: warn}
   event.recruit.refused: {canonical: "recruiting refused", category: event_kind, enforce: warn}
   event.recruit.unauthorized: {canonical: "recruiting without authority", category: event_kind, enforce: warn}
   event.levy.shirked: {canonical: "levy shirked", category: event_kind, enforce: warn}
