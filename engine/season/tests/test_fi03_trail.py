@@ -798,7 +798,7 @@ def test_the_find_lands_through_the_season_loop_in_a_later_round():
     THE LAP OF RELEASE IS SWEPT, NOT THE ACT ID: DELIBERATE re-mints a chosen act's id from the
     world's draw (`(seed, tick, ...)`, the lap entering through the purpose), so the id a chooser
     passes does not reach the roll and only the lap moves it. The sweep is asserted reached."""
-    laps = int(P.tiny_world().fixtures.get("scene_budget"))       # the season's lap count
+    laps = int(P.tiny_world().fixtures.get("season_laps"))       # the season's lap count
     for k in range(2, laps + 1):                                  # release on the k-th call: lap >= 1
         w, d, rid = trail_world()
         cand = chooser_research(w, rid)

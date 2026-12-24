@@ -16,7 +16,7 @@ from collections import Counter
 from ..data.rosters import CONTEST_OWED
 from ..data.verbs import PARTY_CLASS, RESTRAINED_CLASS, VERB_TABLE
 from ..queries import world_q
-from ..state.carriers import Office, Question, Tenure
+from ..state.carriers import Office, Question, Rung, Tenure
 from . import test_in12_arrest as ARREST
 from . import test_sc01_fired_slot as FIRED
 from .test_in10_record_operands import _formed
@@ -43,6 +43,19 @@ def test_b1_two_seats_two_sittings():
     assert _kinds(_fold(w, d, _act("cv1", "convene", via=SEAT, subject=FIRED.VENUE))) == ["date.scheduled"]
     assert _kinds(_fold(w, d, _act("cv2", "convene", via=SEAT, subject=FIRED.VENUE))) == ["convene.refused"]
     assert len(w.dates) == 1
+
+
+def test_b1_a_sitting_is_called_on_the_seats_ground_and_for_no_past_date():
+    """COURTS/1 (a): the Duke (scope `D`) calls no sitting in another duchy, and none for a date behind the tick. CONTROLS, one change each: the same seat convenes on its own ground, for this tick and for a later one."""
+    w, d = FIRED._world()
+    w.rungs["D2"] = Rung("D2", "duchy")
+    w.add_tenure(Tenure("t_d2", "D2", "R", "contain", since=0))
+    assert _kinds(_fold(w, d, _act("cv_far", "convene", via=SEAT, subject="D2"))) == ["convene.refused"]
+    w.tick = 3
+    assert _kinds(_fold(w, d, _act("cv_past", "convene", via=SEAT, subject=FIRED.VENUE, when=2))) == ["convene.refused"]
+    assert not w.dates, w.dates
+    for key, when in (("cv_now", 3), ("cv_next", 4)):
+        assert _kinds(_fold(w, d, _act(key, "convene", via=SEAT, subject=FIRED.VENUE, when=when))) == ["date.scheduled"], when
 
 
 def _determinations(w, who, q):
