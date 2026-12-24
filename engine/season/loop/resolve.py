@@ -491,26 +491,10 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             # grammar that evaluates False. Attaching only to the success would build the
             # channel and leave out the traffic.
             #
-            # ⚠ POSITION `11a`: `S12.1`'s `floor` READ CAN RAISE HERE, AND IT MUST BE CAUGHT THE
-            # WAY `PARTY-GAP` ALREADY IS BELOW (`contest()`'s call, same file) -- NAMED, NARROW,
-            # AND FALLING THROUGH TO THE ORDINARY REFUSAL. `WorldReader.read`'s `floor` stem raises
-            # `Unspecified("S12.1", ...)` for a site KIND with no registered band floors at all
-            # (`dwelling`/`garrison` ship `{}` ON PURPOSE, `24d-i`/M4), and `reach`/`place_of`
-            # (`queries/world_q.py`) make a claim about a co-located Site an ordinary
-            # `claim_landed` question, so `work`'s `site` operand can bind to a dwelling. This
-            # paragraph's own polarity rule decides it: `no band floors for this kind` IS zero
-            # evidence, not a software defect, so it resolves to `UNKNOWN` (refusal) rather than
-            # propagating. `where == "S12.1"` is this ONE raise's own tag, so a FUTURE raise
-            # `WorldReader.read` might grow for a different reason is not silently swallowed with
-            # it -- the same discipline `PARTY-GAP`'s own catch states for `ENGINE-UNAVAILABLE`.
-            # GO-10 (B41.03): the `S12.1` raise comes back as a `Refusal` (`gaps.py::refusal_of`, matched on its `where`); any other raise propagates.
             # B27.01 (PRES §4.5): an act that BRINGS SOMETHING NEW to a matter a dismissal or lapse bars is read with the `fresh` conjunct waived (`something_new`: a typed cell cannot ask about the
             # act's own payload, `04` §F.24a, so the waiver is the reader's, and the rest of the cell is asked as it was).
             # v12 B26.07: `admitting_cell` -- the row's cell, less its `own_ledger` conjuncts for an `admits_unsaid` row's act carrying no `said`.
-            verdict = refusal_of(lambda: evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via), binding_from_act(a)),
-                                 (Unspecified, "no band floors", "S12.1"))
-            if isinstance(verdict, Refusal):
-                verdict = Verdict(UNKNOWN, ())
+            verdict = evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via), binding_from_act(a))
             ok = verdict.value is True
         else:
             pred = REQUIRES_PREDICATES.get(a.verb)

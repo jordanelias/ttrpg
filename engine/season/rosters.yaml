@@ -5944,9 +5944,7 @@ tables:
       ⚠ `dwelling: {}` IS EMPTY ON PURPOSE (`24d-i`, the control arm beside `wear_per_season`'s
       `dwelling: 0`). No floor means no band edge, so `loop/matter.py`'s `_crossings` fires
       nothing for a dwelling at any wear. `halved` and `doubled` leave an empty cell empty.
-      ⚠ AN EMPTY CELL IS A SITE WITH NO FLOOR: `queries/world_q.py`'s `floor` stem reads a kind whose cell is `{}` as this table's own
-      `default_cell` (0), and a kind ABSENT from the table is the typed `Unspecified` (§42.2.1). Since GOODS/1 no verb row reads the stem:
-      `work` asks presence, not a floor.
+      ⚠ NO VERB ROW ASKS A FLOOR OF A SITE: `work` asks presence (GOODS/1), and the `floor` stem it read went with REFUSE/2.
       `24d-i`'s test in `engine/season/tests/test_governance_build.py` asserts the control arm over one populated season.
       ⚠ `garrison: {}` IS EMPTY FOR THE SAME REASON, NOT A SEPARATE CHOICE (M4, `ED-IN-0279` clause
       (a)). A field battle's fortification term reads `Site.condition` DIRECTLY -- `queries/

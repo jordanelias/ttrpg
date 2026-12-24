@@ -87,11 +87,9 @@ class Ungraded(ShapeGap):
 #   `wrote nothing` -- the write gate found no named subject moved (`NoOpReceipt`, F9): `loop/resolve.py::_fold`, and the site-sum
 #                      write in `SeasonDriver.resolve` that refuses every act staged on the site;
 #   `not yours`     -- the write gate refused a Tenure change as not the actor's (`NotYours`, F3): the same two writes;
-#   `no band floors`-- `WorldReader.read`'s `floor` stem for a site kind with no registered band floors (`Unspecified` at `S12.1`):
-#                      `_fold`'s typed precondition, which reads it as UNKNOWN and refuses;
 #   `office refused`-- the office's constructor refused an `establish` (`Unowned`, `Unspecified`, `Forbidden`):
 #                      `loop/predicates.py::_req_establish`'s `office resolves` clause.
-REFUSAL_CODES = frozenset({"wrote nothing", "not yours", "no band floors", "office refused"})
+REFUSAL_CODES = frozenset({"wrote nothing", "not yours", "office refused"})
 
 
 @dataclass(frozen=True)

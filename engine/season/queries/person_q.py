@@ -2324,7 +2324,7 @@ class OwnStateReader:
         person reads nobody else's. `None` (nothing authored) is UNKNOWN, never 0, so it refuses at
         the fold and does not pass a gate swept to 0.
       * `thread_sensitivity.gate` -- the Fixture the gate row names (`thread_sensitivity_gate`), the SECOND READ
-        the value is held against (`work`'s `floor`, `determine`'s `quorum`), the same for every subject.
+        the value is held against (as `determine`'s `quorum`), the same for every subject.
 
       * `held_by`, `dispute`, `individual` (B10.59) -- what he holds, whom his own judgement scores against him, and whether he
         is an individual, each of HIMSELF: `held_by` and `dispute` asked of the actor, `individual` of the actor's own id.

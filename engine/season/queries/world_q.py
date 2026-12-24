@@ -50,7 +50,7 @@ from ..data.rosters import (
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
     remove_distance, require_member, require_mortal_cause,
-    roster, roster_map, table_meta, CONSENT_RUNG_KINDS, OCCASION_ANSWERS, COVERT_KINDS,
+    roster, roster_map, CONSENT_RUNG_KINDS, OCCASION_ANSWERS, COVERT_KINDS,
     ESTATE_HEIR_ORDER, task_share,
 )
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
@@ -4213,7 +4213,7 @@ def closed_uses(w: World, rung_id: str) -> dict:
 
     ⚠ ITS READER IS A REPORT, `harness/populated.py::census` (`uncontrolled`'s precedent: a report, not
     a rule). No decision reads it: what a person meets is the crossing itself, an Event `_crossings`
-    emits and WITNESS fans out, and the use it closed, which the `floor` stem and `yield` already read
+    emits and WITNESS fans out, and the use it closed, which `yield` already reads
     off `Site.condition`. Empty where nothing in the subtree is below a floor."""
     floors_all = w.fixtures.get("band_floors") or {}
     here = _subtree(w, rung_id)
@@ -9499,52 +9499,6 @@ class WorldReader:
         if stem == "condition":
             s = w.sites.get(subject)
             return UNKNOWN if s is None else s.condition
-        if stem == "floor":
-            s = w.sites.get(subject)
-            if s is None:
-                return UNKNOWN
-            floors = w.fixtures.get("band_floors").get(s.kind)
-            # B12c.22 (`14_VERBS_MATERIAL_A` §4; [ASSUMPTION; medium; Jordan to correct; revert: the `not floors` test below, which
-            # raises for `{}` as it did, so a dwelling works cannot be worked]): A KIND REGISTERED WITH NO USES (`{}`: `dwelling`,
-            # `garrison`, whose bands are empty on purpose, `24d-i`) HAS NO FLOOR, AND NO FLOOR IS THE TABLE'S OWN `default_cell` (0): a
-            # site of it clears the floor at any condition, so `work` can raise a dwelling a `build` has just stood at 0. It was the
-            # typed `Unspecified` below, which made a dwelling works unworkable. `min({}.values())` is still never reached.
-            if floors is not None and not floors:
-                return table_meta("band_floors")["default_cell"]
-            if not floors:
-                # `_req_work`'s refusal, carried unchanged: `H-08` owns the per-kind floors and
-                # §42.2.1 forbids picking a plausible number for a kind nobody registered.
-                # `not floors` is now a MISSING kind (`None`) alone: the empty cell is read above.
-                raise Unspecified(
-                    f"no band floors for site kind {s.kind!r}", "S12.1",
-                    needs="a per-kind floor table -- register row H-08",
-                    law="§12.1 gates verbs on `condition` against per-kind FLOORS, and §42.2.1 "
-                        "forbids picking a plausible number for a kind nobody registered")
-            # ⚠ THE LOOSEST FLOOR. `band_floors`' inner keys are SITE-USE verbs (bulk_shipping, fishing,
-            # deep_mining …) which its roster note says are "NOT verb-table rows", so `work` is not among
-            # them and the prose `condition >= floor(verb)` has no floor for it: `min` admits, on a
-            # harbour, every condition in 100..800 where `floor(bulk_shipping)` is 800. This is not
-            # `floor(verb)`, and the site-USE is an operand neither the act nor `requires_operands`
-            # carries (`H-94`).
-            #
-            # WHY `min` STAYS: `work` is the GENERIC labour verb, so the question its precondition asks
-            # is *can this site be worked at all* — and a site is workable if it clears the floor of its
-            # LEAST demanding use. A seam at condition 100 cannot be deep-mined and CAN be
-            # surface-gleaned (`surface_gleaning: 50`); a harbour at 150 cannot take bulk shipping and
-            # can be fished. So `min` is the READING of `floor(verb)` for a verb that names no use, not
-            # a substitute for it.
-            #
-            # `max` refuses a seam at 100 that surface-gleaning supports (`test_w8_...`); `UNKNOWN`
-            # destroys the gate outright — `work`'s precondition could then never return False, so
-            # §12.1's condition gate could not observe the failure it exists to exclude (§0.1 point 2;
-            # `test_w3_...`). `min` is the only one of the three that both refuses an unworkable
-            # site and admits a workable one.
-            #
-            # WHAT REMAINS OPEN: a `work` that MEANS deep-mining is admitted on a seam only
-            # surface-gleaning could support, because nothing on the act says which use is intended.
-            # That is `H-94`'s operand, and when it exists this line
-            # reads `floors[use]` and the reading collapses to the prose.
-            return min(floors.values())
         if stem == "contain.path":
             # (Jordan, 2026-12-24) A PERSON WHOSE PLACE WAS DESTROYED (a razing, H-228) MAY SET OUT FOR ANY RUNG -- there is no ground to have no road from, so
             # this includes a rung across the border (a separate root). `audience` and `room` are still asked of the destination.
@@ -9777,7 +9731,7 @@ class WorldReader:
             venue = place_of(w, subject)
             return UNKNOWN if venue is None else len(set(judging_set(w, venue, subject)))
         if stem == "quorum":
-            # The RIGHT side, a second read on the same subject as `work`'s `floor` is: the fixture
+            # The RIGHT side, a second read on the same subject: the fixture
             # `bench_quorum` (`H-161`), the stand-in for an arrangement's own `quorum:` until a
             # docketed matter maps to its arrangement row. The same for every subject today.
             return w.fixtures.get("bench_quorum")

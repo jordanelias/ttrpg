@@ -321,11 +321,10 @@ class Existence(Requirement):
 @dataclass(frozen=True)
 class ScalarThreshold(Requirement):
     """§F.24a form 2 -- *a computed scalar against a threshold*. `transfer`'s
-    `stores(hearth(giver), kind) >= amount` and `work`'s `condition >= floor(verb)`.
+    `stores(hearth(giver), kind) >= amount` and `determine`'s bench size against its quorum.
 
     The threshold is EITHER an operand (`transfer`'s `amount`) or a SECOND READ on the same
-    entity (`work`'s `floor`, which is `band_floors[site.kind]`'s minimum and lives in Fixtures,
-    `H-08`). Exactly one, checked at load: a cell with both states two thresholds and a cell with
+    entity (`determine`'s `quorum`, a Fixture). Exactly one, checked at load: a cell with both states two thresholds and a cell with
     neither states none."""
     of: str
     scalar: str
@@ -784,7 +783,7 @@ def binding_from_act(a) -> dict:
 # `purview` and `bench` are `Basis`'s (§F.24a form 7) two seat rules -- ruling (4)'s purview and the
 # `determination` basis's bench, each the write gate's own predicate read early; `bench.size` and
 # `quorum` are `determine`'s quorum conjunct, a `scalar_threshold` (form 2) of the bench's size
-# against a SECOND READ, `work`'s `floor` shape, so no operand is added to `cardinality` (the
+# against a SECOND READ, so no operand is added to `cardinality` (the
 # widening `21_RECONCILIATION.md` A.1 struck). `WorldReader.read` answers all four.
 # ⚠ `with` (`ED-IN-0282`): `relation` (form 5) asked of TWO PERSONS --
 # *are `of` and the actor in the same place* -- the person-to-person co-location stem `give`'s
@@ -794,7 +793,7 @@ def binding_from_act(a) -> dict:
 # ASK -- not the game's vocabulary; `rosters.yaml` says what the world contains.
 # ⚠ v9 PC-06 K-3 (`H-85`): TWO STEMS, NOT OPERANDS (`requires_operands` stays closed): `thread_sensitivity`, the actor's own `Person.thread_sensitivity`, and `thread_sensitivity.gate`,
 # the SECOND READ it is held against (`Fixtures thread_sensitivity_gate`) -- `determine`'s `bench.size`
-# against `quorum`, `work`'s `floor` shape. Both are `SENSITIVITY_STEMS` (below).
+# against `quorum`'s shape. Both are `SENSITIVITY_STEMS` (below).
 # THE STEMS A PERSON ANSWERS OF HIMSELF, WITH NO LEDGER AND NO WORLD (v9 PC-06 K-3): his own Thread
 # Sensitivity and the gate it is held against. `queries/person_q.py::OwnStateReader` is their ONE
 # answerer; the fold's `WorldReader` delegates to it for the person the act names, and the person's
@@ -907,7 +906,7 @@ READS_OTHERWISE_STEM = "reads_otherwise"
 # paper's state and the actor's own grievances are no belief a witness should hold from a refusal he saw. No form, no operand.
 # roster-exempt: MECHANISM. The grammar's own predicate stems (what a REQUIREMENT MAY ASK), not the game's vocabulary; `rosters.yaml` says what the world contains.
 REQUIRES_STEMS = frozenset({
-    "exists", "stores", "condition", "floor", "contain.path", "held_by", "present_at",
+    "exists", "stores", "condition", "contain.path", "held_by", "present_at",
     "claim.held", "rank", "purview", "purview_or_occupation", "scope", "command", "bench", "bench.size", "quorum", "with", "audience", "room",
     "individual", "names", "dispute", "stage_open", "admitted",
     "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "sitting", "fresh", "untied", "awaiting", READS_OTHERWISE_STEM,

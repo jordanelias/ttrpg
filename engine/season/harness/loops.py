@@ -97,7 +97,6 @@ _TENURE = (("Tenure.since", "?"), ("Tenure.until", "?"))
 STEM_READS = {
     "stores":       (("Rung.stores", "+"),),
     "condition":    (("Site.condition", "+"),),
-    "floor":        (),                                   # `band_floors`, a fixture: written by none
     "quorum":       (),                                   # `bench_quorum`, a fixture
     "thread_sensitivity":      (),                        # `Person.thread_sensitivity`: set at build, written by none (K-3)
     "thread_sensitivity.gate": (),                        # `thread_sensitivity_gate`, a fixture
