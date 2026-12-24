@@ -87,3 +87,5 @@ Started 09:06 to 09:08 UTC:
 | content: people and seats | 01Ub36iPKqXpydZjqb8RYf4i | claude/content-people | H-2206..2210 | started or queued |
 | content: places and map | 01Ub36iMgQVRnbT5kSBadWYz | claude/content-places | H-2246..2250 | started or queued |
 | content: law, orders, claims | 01Ub36iMk3mVW7xt4fMxi7Ek | claude/content-law | H-2251..2255 | QUEUED |
+
+Merged 09:25 UTC after one combined run (554 passed; the 3 failures are stored results NEWS moved): PRs 787, 788, 789, 794 (NEWS/2, /3, /5, /4), 803 (people and boot test repair), 804 (WAR/2). PINS owes: `test_claim_fade_as_read` fade count, `test_strife_credit` realm hash, `test_task_draw` arm-off hash.
