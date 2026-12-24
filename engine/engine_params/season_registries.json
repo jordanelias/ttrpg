@@ -1025,6 +1025,64 @@
         "offence_known"
       ]
     },
+    "engine/season/deck/weather.yaml": {
+      "cards": [
+        {
+          "id": "card_drought",
+          "family": "weather",
+          "text": "no rain comes, and the fields here will give little for the rest of the year",
+          "source": "CN 04 section 1, Drought [ASSUMPTION; Jordan to correct]",
+          "scale": "territory",
+          "where": {
+            "kind": "farming_territory",
+            "condition": "not_poor_year"
+          },
+          "learns": "place",
+          "effects": [
+            {
+              "kind": "set_spell",
+              "spell": 1
+            }
+          ]
+        },
+        {
+          "id": "card_granary_rot",
+          "family": "weather",
+          "text": "rot gets into the granary and a fifth of the grain is lost",
+          "source": "CN 04 section 1, Rot in the granary: a fifth [ASSUMPTION; Jordan to correct]",
+          "scale": "settlement",
+          "where": {
+            "kind": "settlement",
+            "condition": "stores_above_two_seasons"
+          },
+          "learns": "place",
+          "effects": [
+            {
+              "kind": "store_share",
+              "store": "grain",
+              "per_mille": 200
+            }
+          ]
+        },
+        {
+          "id": "card_storm_on_the_quay",
+          "family": "weather",
+          "text": "a storm breaks on the quay and leaves the harbour the worse for it",
+          "source": "CN 04 section 1, Storm on the quay: the harbour's condition falls a band [ASSUMPTION; Jordan to correct]",
+          "scale": "settlement",
+          "where": {
+            "kind": "harbour_town"
+          },
+          "learns": "place",
+          "effects": [
+            {
+              "kind": "site_band",
+              "site": "harbour"
+            }
+          ]
+        }
+      ]
+    },
     "engine/season/goals.yaml": {
       "goals": [
         {
