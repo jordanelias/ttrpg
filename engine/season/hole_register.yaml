@@ -9868,6 +9868,33 @@ rows:
     cite:      "`engine/season/tests/test_season_days.py::test_the_computed_chooser_does_for_nothing_only_what_he_leans_to_and_orders_a_thing_once`"
     source:    "M.C, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
 
+  # block DAYS-ANSWER
+  - id:        H-2348
+    tier:      1
+    hole:      "WHAT MAKES A PERSON SAY NO TO SOMEONE WHO COMES TO THEM (M.D3, v17 card DAYS-ANSWER/1). The ranking they already have gives the act a score; no source says where on it a no begins."
+    kind:      "FORMULA"
+    owner:     "Jordan, who corrects the assumption; `decision/choose.py::answer_request`"
+    grade:     "assumption"
+    default:   "below zero -- SHIPPED [ASSUMPTION; Jordan to correct]: the act scored as if the one asked had proposed it to the one asking, with regard read toward the one asking. It adds no number, and a day refused would otherwise go unused"
+    site:      "decision/choose.py::answer_request, asked by loop/deliberate.py::_settle_approaches; a player's own answer (`choose.answer`) is asked instead where there is one"
+    sweep:     ["below zero (SHIPPED)", "everybody is received"]
+    unblocks:  "several callers (M.D4), orders put off (M.D5), a day about a place (M.D9)"
+    cite:      "`engine/season/tests/test_the_answer.py::test_the_score_is_the_one_they_already_have`"
+    source:    "M.D3, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
+  - id:        H-2349
+    tier:      1
+    hole:      "WHICH DAY 'ANOTHER DAY' IS (M.D3). A meeting nobody has a day for, or that the one asked puts off, is written down for a later day (`World.booked`), and no act of anybody's names that day."
+    kind:      "FORMULA"
+    owner:     "Jordan, who corrects the assumption; `decision/choose.py::settle_requests`"
+    grade:     "assumption"
+    default:   "the first day after this stretch both have free, in this season or the next -- SHIPPED [ASSUMPTION; Jordan to correct]. Until it is held it holds back one of the asker's five of that season"
+    site:      "decision/choose.py::settle_requests; written by loop/resolve.py::_put_off, taken up by loop/calendar.py::fall_due"
+    sweep:     ["the next stretch (SHIPPED)", "the same stretch only, and otherwise a no"]
+    unblocks:  "several callers (M.D4), the player's calendar (M.D10)"
+    cite:      "`engine/season/tests/test_the_answer.py::test_with_no_day_left_the_answer_is_another_day_and_the_count_falls_only_when_it_is_held`"
+    source:    "M.D3, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
   # block DAYS-DATA
   - id:        H-2336
     tier:      1

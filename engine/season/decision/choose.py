@@ -29,12 +29,12 @@ string. Enforced BY PATH over this directory (`04 §E.1`).
 
 from __future__ import annotations
 
-from typing import Any, Callable, Optional
+from typing import Any, Callable, NamedTuple, Optional
 
 from engine.dice_engine import fmath
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
-from ..data.days import MET, ORDER, REPLY, SITTING, SMALL, WROTE
+from ..data.days import LATER, MET, NO, ORDER, REPLY, SITTING, SMALL, WROTE, YES, day_after, first_free, span
 from ..data.rosters import CHALLENGE_KIND, JOURNEY_VERBS, RUNG_KINDS, STANCE_MAX, collection_class
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
@@ -668,6 +668,67 @@ def settle_answers(ranked: list) -> list:
     out.decide = getattr(ranked, "decide", None)
     out.forgone_of = getattr(ranked, "forgone_of", None)
     out.leans = getattr(ranked, "leans", None)
+    return out
+
+
+def answer_request(p: Person, v: View, act: Act, fx: "Fixtures") -> str:
+    """v17 M.D3: WHAT `p` SAYS TO SOMEONE WHO COMES TO THEM TO DO `act`: `NO` where doing it with that person scores below zero for `p`, else `YES`.
+
+    It is the ranking they already have and no second one: `score_terms` of the same act as if `p` had proposed it to the one asking, with the regard term read toward the one asking.
+    So a no comes from disliking who asks, or from the thing going against what `p` lives for, and a stranger with an ordinary matter is received. Of `p`'s own question and of the odds
+    nothing is read: neither is about whether to give someone a day [ASSUMPTION; Jordan to correct: zero is the line, since a day refused would otherwise go unused, and it adds no number]."""
+    asked = {k: act.actor if v == p.id else v for k, v in act.payload.items()} if isinstance(act.payload, dict) else {}
+    slot = VERB_TABLE[act.verb].counterparty or "subject"
+    asked[slot if slot in asked else "subject"] = act.actor
+    c, memo = Candidate(act.verb, asked.pop("subject", None), asked), deliberation_memo(p, fx)
+    terms = score_terms(p, c, fx, memo)
+    gain, share = stance_scalers(fx)
+    toward = (1.0 + gain) * share * _bounded(regard(p, act.actor, fx), fx.get("stance_clamp")) * admission_weight(p, c, fx, memo)       # as `score_terms` prices its own
+    return NO if score_total((terms[0], toward, *terms[2:])) < 0 else YES
+
+
+class Request(NamedTuple):
+    """One approach, as `settle_requests` reads it: the Scene that makes it, who asks whom, the days of the season it would take, and what was said. `many`: a cohort was asked, which is
+    many people, so it gives no day of its own and puts nobody off."""
+    scene: str
+    asker: str
+    asked: str
+    days: tuple
+    said: str
+    many: bool = False
+
+
+def settle_requests(requests: list, taken: dict, fx: "Fixtures", season: int, last: int) -> dict:
+    """v17 M.D3: `{scene id: (what was said, the (season, day) they meet or None)}`, over `requests` IN THE ORDER GIVEN, which the caller makes the same for every order people are stored in.
+    `taken` is `{person: {(season, day), ...}}`, the days each has something on, the approaches' own included; it is written as each is settled, and is what the caller keeps.
+
+      * no: the one asking has spent the day of asking, and nobody else anything;
+      * yes: both give that day, or the first later one of this stretch (which ends on `last`) both have free. They had not set out, so waiting costs nothing;
+      * yes and no such day, or another day: the day of asking is spent, and they meet on the first day after the stretch both have free, in this season or the next."""
+    out: dict = {}
+    for r in requests:
+        one, other = taken.setdefault(r.asker, set()), taken.setdefault(r.asked, set())
+        own = {(season, day) for day in r.days}
+        asking, when = min(own), None
+        one -= own
+        if r.said == YES and (r.many or not own & (one | other)):
+            one |= own
+            if not r.many:
+                other |= own
+            out[r.scene] = YES, asking
+            continue
+        if r.said == YES:
+            when = first_free(fx, one | other, asking, len(own), (season, last))
+        said = r.said if when is not None or r.said == NO else LATER
+        if said != YES:
+            one.add(asking)
+        if said == LATER:
+            when = first_free(fx, one | other, day_after(fx, (season, last), 1), len(own))
+        if when is not None:
+            meeting = span(when, len(own))
+            one |= meeting
+            other |= meeting
+        out[r.scene] = said, when
     return out
 
 

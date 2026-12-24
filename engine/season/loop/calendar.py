@@ -7,19 +7,23 @@ read a step's body rely on (ED-IN-0203 step 9).
 
 ⚠ **THE TOKEN IS HANDED IN BY THE DRIVER (G2).** `SeasonDriver.season` mints a CALENDAR `Token`
 through `loop/driver.py::mint_token` and passes it as `token`; every gate write below presents
-it. This module constructs none and calls no minter -- `tests/test_g2_token.py` fails if it does.
+it, but for `fall_due` (v17 M.D3), which the driver hands the ACTS token at the head of each day it folds. This module constructs none and calls no minter -- `tests/test_g2_token.py` fails if it does.
 """
 
 from __future__ import annotations
 
-from ..data.days import due_day, stretch_days
+from dataclasses import replace
+
+from ..data.days import YES, due_day, stretch_days
 from ..data.matrix import Step
+from ..data.rosters import APPROACH_LAPSED
 from ..queries import world_q
 from ..queries.world_q import FIRED_KIND
-from ..state.carriers import Event
+from ..state.carriers import Asked, Event, Scene, in_custody
 from ..state.gate import Token
-from ..state.ids import ROOT
+from ..state.ids import H, ROOT
 from ..trace_log import TRACE
+from .deliberate import id_on_day
 
 
 
@@ -115,3 +119,40 @@ def calendar(self, token: Token, lap: int = 0) -> list[Event]:
     self.stamp_day(_mark, first)
     TRACE.step("CALENDAR", "leave")
     return w.log[_mark:]
+
+
+# -- WHAT WAS SET FOR A DAY, ON THAT DAY (v17 M.D3) -----------------------
+def due_days(w, first: int, last: int) -> set:
+    """The days of this season from `first` to `last` on which something falls due (`fall_due`), so the driver folds them whether or not anybody acts on them."""
+    return {b["day"] for b in w.booked if b["season"] == w.tick and first <= b["day"] <= last}
+
+
+def fall_due(self, token: Token, day: int) -> tuple:
+    """`(events, scenes)`: what had been set for `day` of this season and falls on it, called by the driver at the head of each day it folds, with the ACTS token: the Events of it, for the
+    log and for WITNESS, and the Scenes to be folded with the day's own.
+
+    A MEETING PUT OFF TO THIS DAY (`World.booked`) is held: its acts are minted again as this day's, and it is one of the asker's five from now and not before. Where either of the two has
+    died, is in custody, or does not stand where the other does, it lapses: `approach.lapsed`, which carries who was missing and why, spends nothing and takes no day."""
+    w = self.w
+    due = [b for b in w.booked if (b["season"], b["day"]) == (w.tick, day)]
+    if not due:
+        return [], []
+    w.step, w.frozen = Step.RESOLVE, False          # barrier 3's own writes, a moment before RESOLVE opens the day: a departure from `04` §A.2's row for this module, whose token is CALENDAR's (CONVENTION)
+    w.write("booked", token, lambda: w.booked.__setitem__(slice(None), [b for b in w.booked if (b["season"], b["day"]) != (w.tick, day)]),
+            record_kind="Booking", fieldname="day", driver="Event")
+    events, scenes = [], []
+    for b in due:
+        asking, asker, asked = w.acts.get(b["act"]), b["asker"], b["asked"]
+        missing = [(who, "held") for who in (asked, asker) if who in w.persons and in_custody(w.persons[who].tenures)] or world_q.missing_from(w, asker, asked, b["at"])
+        if missing:
+            e = Event(H(w.world_seed, w.tick, asker, f"{APPROACH_LAPSED}:{asking.id}"), APPROACH_LAPSED, [], [asking.id], w.tick, observed=world_q.lapse_reads(missing))
+            self.act_of[e.id], self._asked[e.id] = asking, asked
+            events.append(e)
+            continue
+        sid = H(w.world_seed, w.tick, asker, f"scene:booked:{asking.id}")
+        acts = [replace(a, id=id_on_day(a, day, w), scene=sid, day=day, prompt=None)
+                for a in b["acts"]]
+        scenes.append(Scene(sid, asker, acts, occasion=b["occasion"], decided=b["decided"], forgone=b["forgone"], day=day, days=b["days"],
+                            asked=Asked(asked, YES, (w.tick, day), b["days"])))
+    return events, scenes
+

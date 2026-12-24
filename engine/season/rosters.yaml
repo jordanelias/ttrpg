@@ -1986,6 +1986,10 @@ rosters:
     values:
       ineligible: "act.ineligible"
       refused: "act.refused"
+      # v17 M.D3: what became of going to see someone, where it was not simply held: they said no, or another day; or the day came and it could not be.
+      approach_refused: "approach.refused"
+      approach_deferred: "approach.deferred"
+      approach_lapsed: "approach.lapsed"
 
   logged_kinds:
     source: >-

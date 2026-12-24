@@ -32,7 +32,7 @@ from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `
 from engine.dice_engine.fmath import ltr_sum
 
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
-from ..data.days import LETTERS, Reach                      # v17 M.C: `reach_query`
+from ..data.days import LETTERS, MET, Reach, span                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
@@ -56,7 +56,7 @@ from ..data.rosters import (
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, SittingEvent, clock_fold  # B21d.02/.03: the one fold, and the two Events as they read one
 from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determination's kind, `determine`'s disposal
-from ..data.rosters import FABRIC_NEWS, is_season_count
+from ..data.rosters import APPROACH_LAPSED, FABRIC_NEWS, is_season_count
 from ..data.rosters import is_warrant              # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
@@ -123,7 +123,7 @@ from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOUR
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
-from ..state.carriers import Claim, Person, Proposition, Question, Said, Site, Tenure, in_custody, subject_of
+from ..state.carriers import Act, Claim, Person, Proposition, Question, Said, Site, Tenure, in_custody, subject_of
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,
 # which may not import this module. These names are the same function objects as `state/containment`'s.
@@ -4793,6 +4793,48 @@ def reach_query(w: World, p: Person, letters: dict) -> Callable:
         return reach_of(verb, other=other, via=via, here=False, order=under(w, p.id, via, other),
                         reply=letters.get((other, p.id, matter), -1) > letters.get((p.id, other, matter), -1))
     return reach
+
+
+def approached(w: World, a: Act) -> Optional[str]:
+    """v17 M.D3: WHOSE DAY A MEETING ASKS FOR: the living person the act is done with, where the two stand in one settlement. `None` where nobody is asked: the act is no meeting, or is
+    done by force; it is aimed at himself or at nobody; they are not there (the fold turns it away); or he holds them in custody."""
+    row = VERB_TABLE.get(a.verb)
+    if a.form != MET or row is None or row.how == "force" or a.actor not in w.persons:
+        return None
+    who = other_party(w, a.verb, a.payload)
+    if who == a.actor or who not in w.persons or not stand_together(w, a.actor, who):
+        return None
+    seats = {t.object for t in w.persons[a.actor].tenures if t.kind == "hold" and t.live}
+    return None if any(t.kind == DETAIN_KIND and t.live and t.object in seats for t in w.persons[who].tenures) else who
+
+
+def stand_together(w: World, a: str, b: str) -> bool:
+    """v17 M.D3: do two living persons stand in one settlement?"""
+    at = home_settlement(w, a)
+    return at is not None and at == home_settlement(w, b)
+
+
+def missing_from(w: World, asker: str, asked: str, at: Optional[str]) -> list:
+    """v17 M.D3: `[(person, why)]` for each of two people who cannot now meet as they were to in the settlement `at`: `dead`, or `elsewhere`. `[]` where they can."""
+    gone = [(who, "dead") for who in (asked, asker) if who not in w.persons]
+    if gone or stand_together(w, asker, asked):
+        return gone
+    return [(who, "elsewhere") for who in (asked, asker) if home_settlement(w, who) != at]
+
+
+def lapse_reads(missing: list) -> tuple:
+    """v17 M.D3: what `approach.lapsed` says: who was missing and why, and of the dead that they are."""
+    return tuple(o for who, why in missing
+                 for o in (Observation(who, APPROACH_LAPSED, why), *((Observation(who, "exists:Person", 0),) if why == "dead" else ())))
+
+
+def booked_days(w: World) -> dict:
+    """v17 M.D3: `{person: {(season, day), ...}}`, the days each has promised to a meeting not yet held. A cohort that is asked is many people and gives no day (`settle_requests`)."""
+    out: dict = {}
+    for b in w.booked:
+        for who in (b["asker"], b["asked"]):
+            out.setdefault(who, set()).update(span((b["season"], b["day"]), b["days"]))
+    return out
 
 
 def upkeep_of(w: World, office_id: str) -> int:
