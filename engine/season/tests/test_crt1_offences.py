@@ -73,3 +73,15 @@ def test_a_charge_that_is_no_deed_names_no_offence():
     for kind, value in (("exists:Person", 1), ("confession.made", True)):
         kinds, files, _ = _case(kind, value=value)
         assert kinds == ["case.opened"] and [f.subject_matter["offence"] for f in files] == [None], (kind, kinds)
+
+
+def test_the_officer_is_not_tried_for_resisting_the_arrest_he_made():
+    """`arrest.resisted` is claimed about the officer who tried the arrest; the offender is the man who resisted. A charge on it against the officer opens no case
+    (before this, it opened one as `resisting_arrest`). CONTROL: a listed wrong the opener also holds against him is charged instead."""
+    kinds, files, docket = _case("arrest.resisted")
+    assert kinds == ["case.refused"] and not files and not docket, kinds
+    w, d = _world()
+    w.persons["p_high"].ledger.append(Claim("c_forged", "p_high", PARTY, "record.forged", True, 0, "firsthand", 100, "own"))
+    assert _kinds(_fold(w, d, _open("oc", said=Said(PARTY, "arrest.resisted", True, 100, ())))) == ["case.opened"]
+    file, = [r for r in w.records.values() if r.kind == "case"]
+    assert file.subject_matter["offence"] == "forgery", file.subject_matter

@@ -6971,6 +6971,13 @@
             "record.destroyed"
           ]
         },
+        "wronged_named_kinds": {
+          "source": "Premise check of v17 LAW-1 and CRT-1, run 2026-12-24.",
+          "note": "DEED KINDS WHOSE CLAIM IS ABOUT THE MAN WRONGED, NEVER THE OFFENDER, so no charge may be laid against its subject on it (`queries/person_q.py::charge_offence`). `arrest.resisted`: the claim's subject is the officer who tried the arrest (the act's actor), and the offender is the man who resisted (`offences.yaml: resisting_arrest`), whom no claim names yet.",
+          "values": [
+            "arrest.resisted"
+          ]
+        },
         "falsifying_kinds": {
           "source": "R04.c7 methodology-close (Phase 2): `record.destroyed` joined `covert_kinds`, and `person_q.doubted` and `person_q.impeaches` read the whole covert roster, so a witness who saw a GENUINE paper burned held it false.",
           "note": "THE COVERT DEED KINDS THAT MAKE A PAPER FALSE: a held true claim `(paper, <member>, True)` is a holder who knows the paper lies (`queries/person_q.py::doubted`, so `ledger_names` stops hearing its names) and a filed exhibit with one is impeached (`person_q.impeaches`, read by `world_q.filings`). `record.forged` (`forge`: a false copy) and `cover.assumed` (`conceal`: an alias Record). A burning (`record.destroyed`) ends a paper and says nothing of whether it was true; a damaged site or a death writes no paper. Each member is a `covert_kinds` member, refused at import otherwise (`data/rosters.py`).",
