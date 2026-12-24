@@ -5993,15 +5993,18 @@ def is_spent(rec) -> bool:
 def challenge_open(w: World, rec, pid: str) -> bool:
     """WAR/1: IS CHALLENGE `rec` STILL `pid`'s TO ANSWER -- the one reading, asked by the prompt (`challenges_heard`, `writs_addressed`), by the fold
     (`_eff_kill`) and by a second `challenge` (`_eff_challenge`). Closed once fought (`is_spent`), once his own ledger holds an answer of his (a duel that
-    ended untouched spends nothing), or once the answer window has passed since it was served on him (`served_at` + `challenge_answer_ticks`; the season
-    the window ends in is still open)."""
+    ended untouched spends nothing), or once the answer window has passed since it was served on him (`served_at` + `challenge_answer_ticks`). The season
+    the window ends in stays open until the ripening is read: once his ledger holds his own `challenge.declined` of that season, later laps find it closed."""
     if is_spent(rec):
         return False
     p = w.persons.get(pid)
     if p is not None and any(c.doer == pid and c.subject == rec.id and c.predicate in CHALLENGE_ANSWER_KINDS for c in p.ledger):
         return False
     at = served_at(w, rec.id, pid)
-    return at is None or w.tick <= at + w.fixtures.get("challenge_answer_ticks")
+    if at is None:
+        return True
+    due = at + w.fixtures.get("challenge_answer_ticks")
+    return w.tick < due or (w.tick == due and not any(c.predicate == CHALLENGE_DECLINED_KIND and c.doer == pid and c.when == due for c in p.ledger))
 
 
 def challenges_heard(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:

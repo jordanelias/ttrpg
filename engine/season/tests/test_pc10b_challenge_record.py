@@ -437,6 +437,13 @@ def test_a_spoken_challenge_left_unanswered_reads_declined():
     assert _declined(w), "a challenge made in person and left unanswered was never read as declined"
 
 
+def test_once_the_decline_has_been_read_the_challenge_cannot_be_fought():
+    """The answer window's last season is open until the ripening is read; a later lap of that season finds it closed."""
+    w, d, _ = _spoken()
+    _next_season(w, d)
+    assert _declined(w) and world_q.challenges_heard(w, w.persons[ACC]) == ()
+
+
 def test_a_laughed_off_challenge_stands_and_refusing_it_costs_nothing():
     w, d, out = _spoken(Degree.FAILURE)
     assert _kinds(out) == ["challenge.failed"]

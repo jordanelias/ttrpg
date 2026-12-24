@@ -458,10 +458,9 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     act's caller defect, as `duel_terms_of` refuses a roster term the engine does not name. `challenge_terms` is
     held equal to the engine's `DUEL_TERMS` by a test, never imported here.
 
-    B28.06 (S1-D §3): THE ISSUE IS DRAWN (`contests: "a standing"`, against the challenged). Failure never reaches this body (the row writes
-    nothing there and the fold emits `challenge.failed`: he laughed it off); every other band mints, and the band is written into the content as
+    B28.06 (S1-D §3): THE ISSUE IS DRAWN (`contests: "a standing"`, against the challenged). Every band mints, and the band is written into the content as
     `force` (`FORCE_KEY`, the writ's key and spelling, `_eff_issue`'s), `None` for an undrawn fold. A computed challenge now carries its `stakes`
-    (`rosters.yaml: choice_sourced`). The mint earns `challenge.issued` alone: `challenge.declined` is read at WITNESS when a stage of the Record
+    (`rosters.yaml: choice_sourced`). The mint earns its band's first kind (`challenge.issued`, or `challenge.failed`): `challenge.declined` is read at WITNESS when a stage of the Record
     ripens (`queries/world_q.py::challenge_declined_by`), off the clock the mint winds (`_declared_stages`) and the answer stage its service winds
     (`_eff_give`, `world_q.ANSWER_STAGE`), as `petition.ignored` is.
 

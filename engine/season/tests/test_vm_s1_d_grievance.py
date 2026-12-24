@@ -18,7 +18,7 @@ B28.06 (S1-D §3) -- A CHALLENGE IS DRAWN, NAMES ITS STAKES, AND IS ANSWERED OR 
 King is the `challenge` row's `dispute` conjunct.
 
   3. THE DRAW AND THE STAKES: the Duke forms one `challenge` per `challenge_terms` member and none without stakes; over 20 seeds the drawn
-     issue mints a Record carrying the act's stakes and the band as its `force` (two or more bands), and a Failure (laughed off) mints nothing.
+     issue mints a Record carrying the act's stakes and the band as its `force` (two or more bands), and a Failure (laughed off) mints it too, its `force` Failure.
   4. THE DECLINE: a challenge served on the King (a `give` at its drawn band; a refused tender is service) and not accepted reads as declined
      at the first ripening of its Record at or after the due tick: every holder of a claim of it takes `(King, challenge.declined)` at the
      force's share of full confidence, MATTER writes no stage, a later ripening deposits no second one, and the Duke -- whose planted wrong
@@ -397,7 +397,7 @@ def test_challenges_carry_two_or_more_force_values_and_a_stakes():
         forces.add(band)
         checked += 1
     assert checked >= 20
-    assert len(forces) >= 2, forces
+    assert BANDS[Degree.FAILURE] in forces and len(forces - {BANDS[Degree.FAILURE]}) >= 2, forces
 
 
 @pytest.fixture
@@ -618,6 +618,11 @@ def test_an_accepted_challenge_fought_once_forms_no_second_accept(challenge_at):
         assert world_q.challenges_heard(w, king) == () and world_q.writs_addressed(w, king) == () and _accepts(w) == [], (serve, _accepts(w))
         # B28.06 step 4: the challenge he fought is answered, so the one he holds declines no `challenge` of his.
         assert not holds_own_document(king, CHALLENGE_KIND), serve
+        # THE STAGE ALONE CLOSES IT (WAR/1): with his answer claims struck, the spent stage still does
+        ledger = list(king.ledger)
+        king.ledger[:] = [c for c in ledger if not (c.subject == rid and c.doer == OTHER)]
+        assert len(king.ledger) < len(ledger) and world_q.challenges_heard(w, king) == (), serve
+        king.ledger[:] = ledger
         # CONTROL (the edit reverted): the same world with the stage struck offers the challenge again by both routes and forms the second `accept`.
         w.records[rid].stages = [st for st in w.records[rid].stages if st[1] != world_q.SPENT_STAGE]
         assert world_q.challenges_heard(w, king) == (), (serve, "WAR/1: his own answer in his ledger closes it without the stage")
