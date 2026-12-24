@@ -158,6 +158,7 @@ def test_an_addressee_takes_one_answer_to_a_writ():
         whole = [c.verb for c in ranked if c.subject == rid and c.verb in THREE]
         if not whole:
             continue
+        ranked.leans = None         # v17 M.C: packed as a player's own pick is, so that what he does not lean to is not left out before the rule under test is asked
         scenes = release(rec, ranked, 99, w.fixtures, lambda *a: "_".join(a), q)
         packed = [a.verb for sc in scenes for a in sc.acts if a.payload and a.payload.get("subject") == rid and a.verb in THREE]
         assert set(whole) == set(THREE), whole
