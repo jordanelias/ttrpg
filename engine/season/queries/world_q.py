@@ -133,7 +133,7 @@ from ..state.containment import ancestry, home_map, home_of  # noqa: F401 -- re-
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
-from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, purview_of, purview_reaches, scope_reaches, sits_over
+from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, purview_of, provide_land_holder, purview_reaches, scope_reaches, sits_over
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
@@ -891,7 +891,7 @@ def accused_before(w: World, p: Person) -> tuple:
     found = {m for _, ms in _docketed_in_ledger(w, p) for m in ms}
     live = (d["matter"] for d in w.docket if d.get("matter") is not None)
     return tuple(m for m in dict.fromkeys(live) if m in found and m != p.id and m in w.persons
-                 and any(sits_over(w, seat, place_of(w, m)) for seat in benches))
+                 and any(sits_over(w, seat, place_of(w, m), m) for seat in benches))
 
 
 def _docketing_ref(w: World, e) -> Optional[str]:
@@ -1428,7 +1428,7 @@ def judging_set(w: World, venue: str, matter: Optional[str] = None) -> list[str]
         if elected is not None:
             if off.id == elected or faction is None or seat_faction(w, off.id) != faction:
                 continue
-        elif not sits_over(w, off, venue):
+        elif not sits_over(w, off, venue, matter):
             continue
         if restrained(w, t.subject, DETAIN_KIND):      # B21.11: a detained holder exercises no seat, `may_determine` asks the same (`_seat_grants`)
             continue
@@ -4307,6 +4307,9 @@ def holder_faction_of(w: World, rung_id: str) -> Optional[str]:
     TRACE.query("holder_faction_of", "resolver")
     t = governing_hold(w, rung_id)
     return faction_holding(w, t.subject) if t is not None else None
+
+
+provide_land_holder(holder_faction_of)      # REA-1: the gate asks whose land an accused stands on and may not import this module
 
 
 def governing_hold(w: World, rung_id: str) -> Optional[Tenure]:
@@ -8327,7 +8330,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
 
     def judges_over(matter: str) -> bool:
         place = place_of(w, matter)
-        return any(sits_over(w, seat, place) for seat in benches())
+        return any(sits_over(w, seat, place, matter) for seat in benches())
 
     @functools.cache
     def summoned() -> dict:
@@ -9455,7 +9458,7 @@ class WorldReader:
             # B24a.04 (CR-60): `purview`'s sibling over the seat's SCOPE -- `sits_over`, the bench's ground (`Office.scope_rung`, which a church seat holds wider
             # than its `rung`), the one test `judging_set` and `may_determine` ask. `open_case` asks it; `arrest`, `seize` and `issue` keep `purview`.
             seat = w.offices.get(arg)
-            return UNKNOWN if seat is None else scope_reaches(w, seat, place_of(w, subject))
+            return UNKNOWN if seat is None else scope_reaches(w, seat, place_of(w, subject), subject)
         if stem == "command":
             # B21.20 (`16_PESSIMIST_FA_C` edit 2, A-22): MAY THE SEAT (`arg`) ORDER THE PERSON `subject` -- `purview`'s
             # dispatch over `commands`, the one owner. The actor is asked only by `may_revoke` inside it. UNKNOWN for a
