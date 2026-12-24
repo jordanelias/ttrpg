@@ -55,6 +55,7 @@ def test_the_mend_is_news_a_witnessed_claim_of_the_wound_is_superseded():
         "the rising write carries no (pid, 'body', v) Observation"
 
 
+@pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this test reads what a bystander deposits
 def test_a_witnessed_mend_at_matter_clears_a_believed_wound():
     """The tender believes a man fifty short of whole (a (B, "body", 950) claim); MATTER's mend takes him to 1000, WITNESS deposits the write's Observation, and the tender no
     longer believes him wounded. Control: with `body_mend` off the belief stands."""

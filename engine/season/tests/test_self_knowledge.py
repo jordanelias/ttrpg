@@ -40,7 +40,9 @@ GATE = P.DEFAULT_FIXTURES.get("thread_sensitivity_gate")
 
 def _formed(w, pid) -> bool:
     p = w.persons[pid]
-    cands = opening_set(p, View(pid, [], w.fixtures.get("view_k")), Question("q:sk", "need", ("Hh",)), w.fixtures)
+    # v12 B26.06 ships `thread_read` in `withheld_verbs` (it writes nothing yet); released here so formation is the gate's answer and not the hold's.
+    released = w.fixtures.sweep("withheld_verbs", tuple(v for v in w.fixtures.get("withheld_verbs") if v != "thread_read"))
+    cands = opening_set(p, View(pid, [], released.get("view_k")), Question("q:sk", "need", ("Hh",)), released)
     return any(c.verb == "thread_read" for c in cands)
 
 

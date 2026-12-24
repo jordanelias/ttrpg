@@ -229,6 +229,7 @@ suites:
     - wear_draw
     - works_founding
   wr:
+    - dth1_failed_harvest
     - home_presence_index
     - in34_bodies_clock
     - k3_thread_sensitivity
