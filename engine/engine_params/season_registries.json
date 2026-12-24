@@ -9081,6 +9081,158 @@
         }
       ]
     },
+    "engine/season/venues/varfell.yaml": {
+      "settlements": {
+        "S-026": {
+          "buildings": [
+            {
+              "slug": "hidden_lodge",
+              "name": "Hidden Lodge",
+              "quarter": "backstreets",
+              "serves": [
+                "Einhir"
+              ]
+            }
+          ]
+        },
+        "S-027": {
+          "buildings": [
+            {
+              "slug": "weaving_house",
+              "name": "Weaving Circle House",
+              "quarter": "common",
+              "serves": [
+                "Einhir"
+              ]
+            }
+          ]
+        },
+        "S-028": {
+          "buildings": [
+            {
+              "slug": "shipwright_yard",
+              "name": "Shipwright Yard",
+              "quarter": "backstreets",
+              "serves": [
+                "Guild"
+              ],
+              "site": {
+                "kind": "siege_workshop",
+                "condition": 300
+              }
+            }
+          ]
+        },
+        "S-029": {
+          "buildings": [
+            {
+              "slug": "boat_sheds",
+              "name": "Boat Sheds",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-030": {
+          "buildings": [
+            {
+              "slug": "law_mound",
+              "name": "Law Mound",
+              "quarter": "common",
+              "serves": [
+                "Einhir"
+              ]
+            }
+          ]
+        },
+        "S-031": {
+          "buildings": [
+            {
+              "slug": "jarls_hall",
+              "name": "Jarls' Hall",
+              "quarter": "precinct",
+              "serves": [
+                "Varfell",
+                "court"
+              ]
+            },
+            {
+              "slug": "collection",
+              "name": "Private Collection",
+              "quarter": "close",
+              "serves": [
+                "Varfell"
+              ]
+            }
+          ]
+        },
+        "S-032": {
+          "buildings": [
+            {
+              "slug": "ducal_stables",
+              "name": "Ducal Road Stables",
+              "quarter": "market_quarter",
+              "serves": [
+                "Varfell"
+              ],
+              "site": {
+                "kind": "stable",
+                "condition": 650
+              }
+            }
+          ]
+        },
+        "S-033": {
+          "buildings": [
+            {
+              "slug": "fjord_quay",
+              "name": "Fjord Quay",
+              "quarter": "market_quarter",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-034": {
+          "quarters": [
+            "south_gate"
+          ],
+          "buildings": [
+            {
+              "slug": "shore_shrine",
+              "name": "Shore Shrine",
+              "quarter": "backstreets",
+              "serves": [
+                "Einhir"
+              ]
+            },
+            {
+              "slug": "gate_camp",
+              "name": "Gate Camp",
+              "quarter": "south_gate",
+              "serves": [
+                "Varfell"
+              ]
+            }
+          ]
+        },
+        "S-035": {
+          "buildings": [
+            {
+              "slug": "salt_house",
+              "name": "Salt Boiling House",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        }
+      }
+    },
     "engine/season/verb_table.yaml": {
       "verbs": [
         {
