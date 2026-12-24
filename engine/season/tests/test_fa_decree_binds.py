@@ -211,7 +211,7 @@ def test_writs_addressed_nets_an_answered_writ(verb, netted):
     rec, other = w.records["rec:fa_is"], w.persons[OTHER]
     other.ledger.append(Claim("c_seen_answer", OTHER, rec.id, EMITS["comply"], True, w.tick, "firsthand", 100, "own"))
     assert world_q.writs_addressed(w, other) == (rec.id,), "a witnessed answer is not his own"
-    with answers_at():                     # B28.03: the answer is drawn; the netting is read here, so it folds at Success (`construe` is no writ answer and still draws)
+    with answers_at():                     # B28.03: the answer is drawn; the netting is read here, so it folds at Success (`construe` is contested, not drawn this way, and still draws)
         out = _resolve(w, d, Act(id="a2" if verb == "construe" else "fa_ans", actor=OTHER, verb=verb, payload={"subject": rec.id}))    # "a2": a draw the reading takes
     assert verb != "construe" or out[0].kind == "terms.construed", [e.kind for e in out]
     # B25.16: `construe` is drawn (S2B §2), so its act's kind is its band's -- the reading taking (`terms.construed`) or not (`construal.failed`), never its refusal
@@ -219,7 +219,7 @@ def test_writs_addressed_nets_an_answered_writ(verb, netted):
     assert answered in [e.kind for e in out] and answered in VERB_TABLE[verb].emits, [e.kind for e in out]
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     # B25.16: a construal's Event names the reading he minted where it took (the deposit is about it and about him), never only the writ
-    about = (rec.id,) if verb != "construe" else (rec.id, "prop:fa_ans", OTHER)
+    about = (rec.id,) if verb != "construe" else (rec.id, "prop:a2", OTHER)
     assert any(c.subject in about and c.predicate == answered and c.doer == OTHER for c in other.ledger), \
         "WITNESS deposited no claim of his own answer: the fixture moved"
     assert world_q.writs_addressed(w, other) == (() if netted else (rec.id,))
