@@ -1097,10 +1097,10 @@ FOLD_REFUSED = FOLD_KINDS[_FOLD_KEY_REFUSED]
 
 def check_logged_kinds(mapping: dict) -> dict:
     """LOADER INVARIANT 7 for the kinds MATTER logs with no write behind them (`rosters.yaml:
-    logged_kinds`): the keys are a closed set (`standing_crossed`, the one `loop/matter.py` reads) and
+    logged_kinds`): the keys are a closed set (the ones `loop/matter.py` reads) and
     each value a `<noun>.<verb>` kind, or the load refuses naming the row. A function, so a test can plant
     a drifted mapping."""
-    wanted = frozenset(("standing_crossed",))
+    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended"))
     bad = sorted(k for k, v in mapping.items() if not is_event_kind(v))
     if set(mapping) != wanted or bad:
         raise SystemExit(
@@ -1113,6 +1113,7 @@ def check_logged_kinds(mapping: dict) -> dict:
 
 LOGGED_KINDS = check_logged_kinds(roster_map("logged_kinds", "values"))
 STANDING_CROSSED = LOGGED_KINDS["standing_crossed"]
+HUNGER_BEGAN, HUNGER_ENDED, DEARTH_BEGAN, DEARTH_ENDED = (LOGGED_KINDS[_k] for _k in ("hunger_began", "hunger_ended", "dearth_began", "dearth_ended"))
 RUNG_KINDS = roster("rung_kinds", ordered=True)
 # v12 B24a.01 (CR-58): THE RUNG KINDS WHOSE CESSION OR REQUISITION NEEDS A COUNCIL'S COUNT (`rosters.yaml: consent_acts`), read by the one stem
 # `consent` (`queries/world_q.py::consented`). Refused at import for a kind that is no `rung_kinds` member: it would gate nothing, forever.
@@ -1809,6 +1810,11 @@ def _load_utter_mood_by_source(raw) -> dict:
 
 #: v12 B25.06: THE MOOD A PERSON SPEAKS IN, BY THE SOURCE OF THE QUESTION HE ANSWERS (`rosters.yaml: utter_mood_by_source`).
 UTTER_MOOD_BY_SOURCE = _load_utter_mood_by_source(roster_map("utter_mood_by_source", "values"))
+#: v17 NEWS/2: WHAT IS NEVER NEWS (`rosters.yaml: said_slants` `never_news:`), read by `queries/person_q.py::said_of`, which derives the two verb-table sets.
+NEVER_NEWS = dict(roster_map("said_slants", "never_news"))
+if set(NEVER_NEWS) != {"stems", "kinds", "refused", "own_failed"}:
+    raise ValueError(f"rosters.yaml: said_slants.never_news carries {sorted(NEVER_NEWS)}, not stems, kinds, refused, own_failed")
+
 #: v12 B25.06: THE EVENT KINDS ON WHICH WHAT AN ACT SAID IS DEPOSITED AS A TOLD COPY (`rosters.yaml: told_on_kinds`); checked against the Event kinds by
 #: `check_told_on_kinds`, which `loop/witness.py` calls at import (the kinds are derived in `data/verbs.py`, which imports this module).
 TOLD_ON_KINDS = roster("told_on_kinds")

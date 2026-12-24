@@ -8,9 +8,8 @@ told copy) puts below `condition_scale`. Stamped as `Person` (`World.class_of`) 
 [ASSUMPTION; medium; Jordan to correct; revert: the row's column and the term -- `revert_cp_t03_08`]
 
   FALSIFIER (hand-built): the home's case 5 -- a DETAINED man below his ceiling is stamped for himself, `tend` forms on
-  him, and the real fold raises him to his ceiling (`_eff_tend` restores the WHOLE headroom to
-  `max(body, body_ceiling)`: there is no `tend_share`, that is CP-T10-04's, unbuilt, so case 5's `725` is not this
-  tree's -- 450 -> 799 for a marked man here).
+  him, and the real fold raises him toward `max(body, body_ceiling)` (`_eff_tend`: `tend_share` of the headroom, B37p.04; 1.0, the whole of it, is the control the
+  hand-built case here sweeps to).
   THE LAWFUL-INPUT RULE: the stamper reads no other person's TRUE body. `_lawful_input_violations` checks it by
   moving true bodies and beliefs independently; MUTATION (executed below): a stamper that reads true bodies turns it
   red -- an unwitnessed wound is stamped for a stranger.
@@ -153,7 +152,8 @@ def test_a_believed_wound_beside_him_forms_tend_on_the_other_through_questions_f
 
 def test_rem52s_fall_is_tended_by_31_of_37_while_the_seat_news_floods_oblige():
     """THE REALM READING, PINNED (seed 0, one season), AS IT NOW STANDS: REM-52's hunger lowers every short cohort's body in MATTER,
-    `wounded_with` stamps each for himself below his ceiling, and `_eff_tend` restores the whole headroom to the persons who choose it --
+    `wounded_with` stamps each for himself below his ceiling, and `_eff_tend` restores `tend_share` of the headroom (the whole of it until #745) to the persons who choose it. The history below is in the older terms (whole headroom, tended within short);
+    the assertions are what holds now. History:
     18 of the 40 short (31 at B12b.44's x1 arm, 30 before B34.24's seat-news draw, H-758, 29 since B12a.99, at the `uniform` arm: the pin below), each named by a `body.tended`, every one tended whole, none tended who was not short. THE SIX THE OLD READING TENDED
     ARE A REGRESSION THIS PIN RECORDS, NOT A FINDING: (37, 37) -> (37, 31) at v12 B11.08 (and (37, 30) at B11.14), whose `seed_seat_news` tells every person of every
     seat of his realm, so `seats_named` stamps ~31 Offices on his question and `oblige` forms on them for everyone (`hole_register.yaml`'s
@@ -168,8 +168,14 @@ def test_rem52s_fall_is_tended_by_31_of_37_while_the_seat_news_floods_oblige():
     short = {pid for pid in w._subsistence_shortfall if pid in w.persons}
     tended = {c.subject for e in w.log if e.kind == "body.tended" for c in e.changes}
     assert short, "setup: nobody went hungry"
-    assert tended <= short, sorted(tended - short)
-    assert all(w.persons[pid].body == w.persons[pid].body_ceiling for pid in tended)
+    # RE-RECORDED, SAID PLAINLY (measured merge by merge under this file's own marks, seed 0, `PYTHONHASHSEED=0`): `tended <= short` and (40, 31) held up to #737. Since then others are wounded too
+    # and tend themselves: `p_npc_001`, `p_npc_075` from #737 (provisional content; a `body.changed` with no act) and `p_npc_073` from #750 (a field he lost on his own march, the armies shipped `mustered`).
+    # #743 takes the short from 40 to 54; the hungry who tend read 32 (#737), 29 (#743), 27 (#745), 29 (#750).
+    assert sorted(tended - short) == ["p_npc_001", "p_npc_073", "p_npc_075"], sorted(tended - short)
+    assert all(any(c.subject == pid and e.kind in ("body.changed", "field.lost", "field.won") for e in w.log for c in e.changes) for pid in tended - short), "a tend by a man nothing wounded"
+    # B37p.04 (#745, `tend_share` 0.5): a tend heals that share of the headroom to the ceiling, floored (at least 1, GOODS/2), so a tended man need not end whole. Each receipt's `delta` is ((set, before), (set, after)).
+    share, healed = w.fixtures.get("tend_share"), [c for e in w.log if e.kind == "body.tended" for c in e.changes]
+    assert healed and all(c.delta[1][1] == c.delta[0][1] + max(int((w.persons[c.subject].body_ceiling - c.delta[0][1]) * share), 1) > c.delta[0][1] for c in healed), healed
     # B11 lane A (the duel chain's reach; re-pinned in B01.02): (37, 37) -> (37, 38): one person tended who was not short
     # (`p_npc_033`, wounded by the reach's new formations). With `revert_b11a_scores` alone it reads (37, 38); with
     # `revert_b11a` too, (37, 37) (scratch, not kept).
@@ -189,4 +195,4 @@ def test_rem52s_fall_is_tended_by_31_of_37_while_the_seat_news_floods_oblige():
     # `fed` conjunct (neutralising it alone reads (40, 21), not (40, 31)); 9 choose an `examine` on their own id that the fold refuses (`exists:Site` 0), the act that stands where
     # the tend stood at x1 (one cohort is in both sets: 11 of the 13 accounted for, 2 not) -- why a refused `examine` outranks `tend` is NOT EXPLAINED here, an owner's (B12b/B98) to read.
     # 21 of the 22 untended are below their ceiling at the season's end, none dead.
-    assert (len(short), len(tended)) == (40, 31)      # R08.IN/1 RE-PIN, SAID PLAINLY: (40, 11) -> (40, 30) -> (40, 31) on the merge of e270d4d83 (main reads red here too), seed 0, one season, `uniform` arm, `PYTHONHASHSEED=0`. The mover is the slate repair: `oblige` forms only on a faction's own seats, so the flood this docstring names no longer spends the cohorts' season, and the tends the flood cost (37 of 37 before B11.08) come back, to 30 of 40. (Read on the tree that already holds R06.ch's `tend` cells, B45.01; before the merge, with `tend` uncelled and with an R08.in draft of the cells, the world read (40, 30) both ways.) CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1, H-96's rule after B12c.12; `PYTHONHASHSEED=0`, one season, seed 0): (40, 18) -> (40, 11), a colder draw's re-draw of who tends. B34.24, the seat-news draw (H-758): (40, 30) -> (40, 31), read at PYTHONHASHSEED=0
+    assert (len(short), len(tended & short)) == (54, 29)      # history below read `len(tended)`, the same set while none but the short tended. R08.IN/1 RE-PIN, SAID PLAINLY: (40, 11) -> (40, 30) -> (40, 31) on the merge of e270d4d83 (main reads red here too), seed 0, one season, `uniform` arm, `PYTHONHASHSEED=0`. The mover is the slate repair: `oblige` forms only on a faction's own seats, so the flood this docstring names no longer spends the cohorts' season, and the tends the flood cost (37 of 37 before B11.08) come back, to 30 of 40. (Read on the tree that already holds R06.ch's `tend` cells, B45.01; before the merge, with `tend` uncelled and with an R08.in draft of the cells, the world read (40, 30) both ways.) CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1, H-96's rule after B12c.12; `PYTHONHASHSEED=0`, one season, seed 0): (40, 18) -> (40, 11), a colder draw's re-draw of who tends. B34.24, the seat-news draw (H-758): (40, 30) -> (40, 31), read at PYTHONHASHSEED=0
