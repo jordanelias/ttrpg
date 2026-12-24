@@ -1839,18 +1839,13 @@ def test_w3_the_fold_refuses_rather_than_filling_and_the_gap_is_countable(monkey
         d._fold(w, mint_token(w, WriteClass.ACTS), act)
     assert "precondition" in str(e.value) or "no row" in str(e.value)
 
-    # `work`'s precondition must be able to FAIL. A site below every floor is unworkable.
+    # `work`'s precondition must be able to FAIL. One who does not stand at the site cannot work it (GOODS/1).
     site = w.sites["site_harbour"]
-    kept, site.condition = site.condition, 0
-    try:
-        a_w = Act(id="a_w", actor="p_low", verb="work", payload={"site": site.id})
-        v = evaluate(VERB_TABLE["work"].requires_typed, WorldReader(w, a_w.actor),
-                       binding_from_act(a_w))
-        assert v.value is False, (
-            f"`work`'s precondition returned {v.value!r} for a site at condition 0 -- it cannot "
-            "observe the failure it excludes")
-    finally:
-        site.condition = kept
+    a_w = Act(id="a_w", actor="p_low", verb="work", payload={"site": site.id})
+    v = evaluate(VERB_TABLE["work"].requires_typed, WorldReader(w, a_w.actor), binding_from_act(a_w))
+    assert v.value is False, (
+        f"`work`'s precondition returned {v.value!r} for a person not at the site -- it cannot "
+        "observe the failure it excludes")
 
 
 def test_w3_the_write_class_check_still_refuses_a_wrong_class():
@@ -5099,7 +5094,7 @@ def _w8_work(acts_deltas, site_id="site_seam", condition=None):
         site.condition = condition
     before = site.condition
     d = SeasonDriver(w); w.step = Step.RESOLVE
-    acts = [Act(id=aid, actor="p_low", verb="work", payload={"site": site.id},
+    acts = [Act(id=aid, actor="p_high", verb="work", payload={"site": site.id},
                 changes=([] if dv is None else
                          [P.apparatus_receipt(w, site.id, "alter", "Act", "condition", dv)]))
             for aid, dv in acts_deltas]
@@ -6921,39 +6916,21 @@ def test_wa_work_refuses_for_want_of_a_site_and_that_is_a_polarity_correction():
     one = lambda sid: [P.apparatus_receipt(w, sid, "alter", "Act", "condition", 1)]
     # AND IT STILL ADMITS A NAMED, WORKABLE SITE -- otherwise the refusal above is not the
     # polarity rule, it is the verb being broken (§0.1 point 2: the control the first arm needs).
-    ok = [e.kind for e in d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="wa_w1", actor="p_low", verb="work",
+    ok = [e.kind for e in d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="wa_w1", actor="p_high", verb="work",
                                            payload={"site": "site_harbour"},
                                            changes=one("site_harbour")))]
     assert ok == ["site.worked"], f"a workable site was refused: {ok}"
-    # AND IT REFUSES A SITE BELOW EVERY FLOOR, which is the failure §12.1's gate exists to
-    # observe and the one `_req_work`'s FIRST version (`condition >= 0`) could not.
+    # GOODS/1: WHAT IS ASKED IS PRESENCE, NOT CONDITION. A fabric at 0 is worked by one who stands at it, and the same act by one
+    # who does not is refused -- which is the failure this cell exists to observe.
     site = w.sites["site_harbour"]
     kept, site.condition = site.condition, 0
     try:
-        dead = [e.kind for e in d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="wa_w2", actor="p_low", verb="work",
-                                                 payload={"site": site.id},
-                                                 changes=one(site.id)))]
-        assert dead == ["work.unavailable"], f"a site at condition 0 was worked: {dead}"
+        for who, expect in (("p_high", ["site.worked"]), ("p_low", ["work.unavailable"])):
+            got = [e.kind for e in d._fold(w, mint_token(w, WriteClass.ACTS), Act(id=f"wa_w2_{who}", actor=who, verb="work",
+                                                      payload={"site": site.id}, changes=one(site.id)))]
+            assert got == expect, f"{who} at a harbour standing at condition 0: {got}"
     finally:
         site.condition = kept
-    # ⚠ AND THE THRESHOLD IS THE LOOSEST FLOOR BY READING, NOT BY CONVENIENCE -- pinned here
-    # because an adversarial pass called it an under-refusal and the answer is a judgement that a
-    # later reader may want to re-open. `work` is the GENERIC labour verb, so `floor(verb)` for a
-    # verb naming no use is the floor of the least demanding use: a seam at 100 cannot be
-    # deep-mined (700) and CAN be surface-gleaned (50). MUTATION, BOTH RUN: `max` turns
-    # `test_w8_...` red on `site_seam` at condition 100, which surface-gleaning supports;
-    # `UNKNOWN` turns `test_w3_...` red because the gate can then never return False at all.
-    seam = w.sites["site_seam"]
-    fl = w.fixtures.get("band_floors").get(seam.kind)
-    assert min(fl.values()) <= seam.condition < max(fl.values()), (
-        "the fixture no longer places `site_seam` between its loosest and strictest floor, so "
-        "this pin no longer discriminates the three readings -- re-choose the site")
-    workable = [e.kind for e in d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="wa_w3", actor="p_low", verb="work",
-                                                 payload={"site": seam.id},
-                                                 changes=one(seam.id)))]
-    assert workable == ["site.worked"], (
-        f"a seam at condition {seam.condition} was refused ({workable}); surface_gleaning's "
-        f"floor is {min(fl.values())} and the generic verb reads the loosest")
 
 
 # ===========================================================================
@@ -7405,11 +7382,13 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # v9 IN-12 step 6: A WARRANT IN THE DUKE'S HAND naming `Hh` (a referent of `q`), so the warrant-sourced
     # verb forms and is walked with the four -- the seat is present on both sides for `seize` too.
     from .test_in10_record_operands import _hold_document
-    _hold_document(w, duke, "dispensation", {"terms": "Hh", "to": ["p_mid"], "at": None, "force": None},
+    _hold_document(w, duke, "dispensation", {"terms": "Hh", "to": ["p_mid"], "at": None, "force": None, "warrant": True},
                    rec_id="rec_wc_warrant")
     # B27.31: `determine` forms only on a matter the judge holds docketed in his own ledger (`VerbRow.docketed_operands`; `options.py`'s `DOCKET_PREDICATES`): the question he answers is about a claim of a docketing Event.
     import dataclasses
     from ..decision.options import DOCKET_PREDICATES
+    from .test_u7_remit import _wronged
+    _wronged(w, duke.id, "p_mid")                                          # v17 OFFER/2: `open_case` forms only on a man he holds a wrong of
     duke.ledger.append(Claim("c_wc_docketed", duke.id, "rec_wc_dock", sorted(DOCKET_PREDICATES)[0], True, 0, "firsthand", 100, "own"))
     # v12 B26.11 (R04.c7): `seize` declares `Warranted` and forms on that stamp alone (`world_q.papers_warranted`), so the duke's question carries it on `Hh` for the walk of its binding (this walk is about
     # BINDING, not formation; the warrant above stays the held one the fold reads).
@@ -7441,7 +7420,7 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     _hold_works(w, p, "works", {"plan": "harbour", "at": "Hh"}, rec_id="rec_wc_harbour")
     # B22.23, B22.27: THE SIX ARMY VERBS LEFT `withheld_verbs` AND ASK `held_by` OF AN `army` RECORD, so one is held too (the four organising verbs are `own`; `recruit` and `discharge_troops` are
     # `remit:dispatch`-only and join the office pair below, for the reason `march` is excluded above).
-    from modules.mass_battle import armyrecord as _army
+    _army = importlib.import_module("modules.mass_battle.armyrecord")
     _hold_works(w, p, "army", dict(_army.new("fac_valorsmark")), rec_id="rec_wc_army")
     qh = Question("q:wc_held", "need", ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour", "rec_wc_army"),
                   classes=tuple(pair for rid in ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour", "rec_wc_army") for pair in world_q._class_pairs(w, rid))      # B25.15: both pairs, `_stamped`'s
@@ -8892,8 +8871,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          "give": "a standing",
                          # R04.c5 B28.06: `challenge` IS contested (`a standing`: a drawn call-out against the challenged man; Failure writes nothing), drawn
                          "challenge": "a standing",
-                         # B32.26 (VB-B commit B4): `pardon` IS contested (`a matter`: whether the bench grants it), measured by `test_vb_b_sittings.py::test_b4_pardon_bands` over 40 seeds
-                         "pardon": "a matter", "warrant": "a standing",
+                         "warrant": "a standing",
                          # B23.04: `seize_place` IS contested (`a task`: shape (b)), measured by `test_b23_04_seize_place.py::test_seize_place_bands_spread`;
                          # v12 B26.10, B26.11 (R04.c7): `destroy_record` and `seize` ARE contested (`a task`: shape (b), the paper burned or taken by the band), measured by
                          # `test_vm_mat_d_paper.py::test_a_paper_is_not_destroyed_at_failure` and `::test_a_seized_account_is_cited_by_the_seizer` at each band
@@ -9126,8 +9104,8 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     for v in BOOKKEEPING_VERBS:
         assert v not in contested and v not in drawn, f"the bookkeeping row {v!r} is graded"
         checked += 1
-    # An exact set, not a floor: rows leave this class one at a time as each is typed and drawn (B28.03, B28.08, B28.09, B22's military verbs).
-    assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"convene", "declare", "dispatch", "knot", "open_case", "petition"}, sorted(BOOKKEEPING_VERBS)
+    # An exact set, not a floor: rows leave this class one at a time as each is typed and drawn (B28.03, B28.08, B28.09, B22's military verbs). `pardon` rejoined it undrawn (Jordan 2026-12-24).
+    assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"convene", "declare", "dispatch", "knot", "open_case", "pardon", "petition"}, sorted(BOOKKEEPING_VERBS)
     # Planted: a writing row in no class is refused at load (the loader's class refusal, 18-A gate 6).
     unclassed = next(v for v in BOOKKEEPING_VERBS if VERB_TABLE[v].writes)
     msg = _load(BOOKKEEPING_VERBS={v: r for v, r in BOOKKEEPING_VERBS.items() if v != unclassed})

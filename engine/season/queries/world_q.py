@@ -57,6 +57,7 @@ from ..data.rosters import clocks as clock_rows         # B21d.02: the clock row
 from .clock import ClockEvent, SittingEvent, clock_fold  # B21d.02/.03: the one fold, and the two Events as they read one
 from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determination's kind, `determine`'s disposal
 from ..data.rosters import APPROACH_LAPSED, FABRIC_NEWS, is_season_count
+from ..data.rosters import is_warrant              # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
 from ..data.instruments import INSTRUMENTS, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
@@ -6161,11 +6162,11 @@ def warrants_for(w: World, actor: str, named: str, verb: str = "arrest") -> tupl
             continue
         rec = w.records[t.object]
         sm = rec.subject_matter
-        if rec.kind == kind and isinstance(sm, dict) and sm.get(key) == named:
+        if rec.kind == kind and is_warrant(kind, sm) and sm.get(key) == named:
             out.append(t.object)
     p = w.persons.get(actor)
     if p is not None:
-        out.extend(rid for rid in addressed_records(w, p, kind) if w.records[rid].subject_matter.get(key) == named)
+        out.extend(rid for rid in addressed_records(w, p, kind) if is_warrant(kind, w.records[rid].subject_matter) and w.records[rid].subject_matter.get(key) == named)
     return tuple(dict.fromkeys(out))
 
 
@@ -6235,7 +6236,7 @@ def warrants_heard(w: World, p: Person) -> tuple:
     and stamps nothing here. `()` for nearly everyone."""
     kind = WARRANT_SOURCED["arrest"]
     key = ABOUT_KEYS[kind]
-    named = {w.records[rid].subject_matter.get(key) for rid in addressed_records(w, p, kind)}
+    named = {w.records[rid].subject_matter.get(key) for rid in addressed_records(w, p, kind) if is_warrant(kind, w.records[rid].subject_matter)}
     return tuple(sorted(n for n in named if isinstance(n, str) and n != p.id and w.class_of(n) == "Person"))
 
 
@@ -6342,7 +6343,7 @@ def papers_warranted(w: World, p: Person) -> tuple:
     key = ABOUT_KEYS[kind]
     mine = held_record_ids(w, p)
     named_ids = {w.records[rid].subject_matter.get(key) for rid in mine
-                 if w.records[rid].kind == kind and isinstance(w.records[rid].subject_matter, dict)}
+                 if w.records[rid].kind == kind and is_warrant(kind, w.records[rid].subject_matter)}
     named_ids.discard(None)
     if not named_ids:
         return ()
@@ -6401,19 +6402,18 @@ def works_sites(w: World, p: Person) -> tuple:
 
     A STANDING OCCASION, `records_held_for_holding_rows`' shape: resolver-side and read-only, it reads `p`'s own edges
     and the Sites the works names, and supplies Site IDS that `questions_for` adds to the question he answers as
-    CLASSED referents (`questions_for` stamps them `Unfinished`, B12c.22); whether the act then passes is the fold's (`work`'s typed cell: the site's
-    condition against the floor; its eligibility: he is present at the site; `_eff_work`: the works' rise, which a
+    CLASSED referents (`questions_for` stamps them `Unfinished`, B12c.22); whether the act then passes is the fold's (`work`'s typed cell and eligibility: he is present at the site; `_eff_work`: the works' rise, which a
     site already at its ceiling stages as zero and the fold refuses as `work.unavailable`). ⚠ THE CLASS IS NO LONGER SHARED
     with `restore` (`Worn`, B12c.07): a fabric is offered `work` for the works his hand holds and `restore` for the fall he
     has heard of, by the same formula, `_rise`. ⚠ NO 'ALREADY AT ITS CEILING' DECLINE: a Site the works names
     that stands at full condition is offered and refused until the fabric the works builds is raised -- the cost is
-    named, not prevented. ⚠ ONE LINK LIES BEYOND THIS TERM: `work`'s `floor` read for a kind with no band floors
-    (`dwelling`, `garrison`) is the table's `default_cell` since B12c.22, so a dwelling works is workable; but a fabric `build` has just stood is at condition 0,
-    which clears no floor, so on a kind WITH floors (`harbour`, `seam`) it is `restore` that raises the first course
-    and `work` follows once it clears. REVERT: drop the term in `questions_for`."""
+    named, not prevented. REVERT: drop the term in `questions_for`."""
     targets = {works_target(w.records[t.object].kind, w.records[t.object].subject_matter)
                for t in p.tenures if t.kind == "hold" and t.live and t.object in w.records}
-    return tuple(sorted(s.id for s in w.sites.values() if (s.kind, s.rung) in targets))
+    # GOODS/1: ONLY WHERE HE STANDS, as `fabric_known` reads it. `work` asks presence, so a fabric offered to a man away from it is refused and teaches him that he is not there
+    # (`present_at` False in his own ledger), which then keeps him from it after he arrives.
+    here = place_of(w, p.id) if targets else None
+    return tuple(sorted(s.id for s in w.sites.values() if s.rung == here and (s.kind, s.rung) in targets))
 
 
 #: v12 B12a.66 (`16_PESSIMIST_WR_B` edit 4): the Event kinds WITNESS deposits as a claim whose subject is the Site that crossed or broke.
@@ -6826,7 +6826,7 @@ def requisitionable(w: World, rung_id: str, stores: Optional[dict] = None) -> bo
     correct]): it holds a positive amount of the matter a computed requisition carries, and at least
     that amount -- `held > 0 and held >= amount`, the kind and amount the fixtures' (`default_store_kind`,
     `default_transfer_amount`, H-121 / H-94), which is what `decision/options.py::_derive_operand` puts on
-    a classed `requisition`. THE ONE OWNER OF THE STOCKED TEST: `larders_in_purview` asks it of every named
+    a classed `requisition` whose asker holds no shortfall claim about the taking rung (v17 OFFER/1; with one, it asks the shortfall, capped at the stock he believes). THE ONE OWNER OF THE STOCKED TEST: `larders_in_purview` asks it of every named
     rung, and `loop/matter.py`'s stock report asks it before and after MATTER's writes to a rung, so the
     larder a seat is offered and the crossing that tells the seat of it are one predicate.
     `stores` is the rung's stores to read, by default its own (`Rung.stores`); MATTER passes the level its
@@ -6897,10 +6897,9 @@ def larders_in_purview(w: World, p: Person, named: Optional[frozenset] = None) -
     told falsehood offers or withholds on the told value. A seat whose reach is not `report` reads the World's level at either arm. The fold still judges the World's stock.
     B12c.33 (A-116, J-02 option B): A SEAT WHOSE REACH IS `residence` IS OFFERED THE LARDERS UNDER THE RUNG IT HOLDS (`descendants`) WHETHER OR NOT HIS LEDGER NAMES THEM -- candidates `named | descendants(s.rung)`,
     the World's level, `purview_reaches` still asked. `questions_for` carries `added` as the question's own occasion (`need:<first>` where his ledger raised none), so the offer needs no claim to form on.
-    ⚠ THE AMOUNT AND KIND are the fixtures' (`default_store_kind`, `default_transfer_amount`, H-94 /
-    H-121), because that is what `decision/options.py::_derive_operand` carries on a CLASSED ROW
-    (`requisition`'s `referent_class: Rung`): a claim the question is about (a stores level, a shortfall)
-    does not re-aim it, even when the stamped rung is also the question's plain referent, so the stamp and the act read the same two values. ⚠ PURVIEW IS ASKED LAST, only of a
+    ⚠ THE STAMP'S AMOUNT AND KIND are the fixtures' (`default_store_kind`, `default_transfer_amount`, H-94 /
+    H-121): a claim the question is about does not re-aim `requisition`'s classed referent. The ACT's kind is the same; its amount is the taking rung's known
+    shortfall where the asker holds one (v17 OFFER/1, `_derive_operand`), capped at the stock he believes, else the fixtures'. ⚠ PURVIEW IS ASKED LAST, only of a
     named, stocked rung: `purview_reaches` walks `w.tenures` for its oblige clause when the seat's own
     ground does not reach (the gate's walk, not a new one here). `()` for a person granted no such
     act, which is nearly everyone, so nothing else is read for him. REVERT: drop the term in
@@ -11180,7 +11179,7 @@ def incompatible_span(w: World, strand: Strand) -> bool:
 _ARREST = VERB_TABLE.get("arrest")     # `.get`: a lost row reaches `check_restraint_kinds`, not a KeyError
 KNOWN_RESTRAINT_KINDS = frozenset(k for d, ks in (_ARREST.emits_by_degree.items() if _ARREST else ())
                                   if _ARREST.writes_by_degree.get(d) for k in ks)
-# B32.26: `pardon`'s `emits:` is keyed by band; the kinds that END a restraint are the widest band's (`Success`), and the Failure band's `pardon.denied` ends nothing.
+# `pardon` is undrawn (Jordan 2026-12-24), so `emits_at` reads its one column whatever band is asked; every kind in it ends a restraint
 KNOWN_RESTRAINT_ENDED_KINDS = frozenset(VERB_TABLE["pardon"].emits_at(DEGREE_LABEL[Degree.SUCCESS]) if "pardon" in VERB_TABLE else ())
 
 

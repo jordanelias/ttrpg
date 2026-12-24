@@ -87,7 +87,7 @@ from ...data.rosters import mints_what_it_says                            # B25.
 from ...data.requires import READS_OTHERWISE_STEM                       # B25.16: the stem a reading of a writ's terms asks (`_construes`)
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, STAKES_KEY, matter_of_record)
-from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, RESTRAINT_KINDS, capability_rows, obstacle_bound, require_use_site, roster, when_holds
+from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, capability_rows, obstacle_bound, require_use_site, roster, when_holds
 from ...data.verbs import CHOICE_SOURCED, VOCATION_SOURCED, DELIVERY_SOURCED, OWN_STANCE_DECLINES, PETITION_CARRIED, PLEDGE_SOURCED, TERMS_DRAFTED, WRIT_ANSWERS, BACKED_VERBS, DAMNING_CLASS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...data.verbs import RESTIVE_CLASS                                   # v16 B38.84: the riot-place class `_rises_at_a_place` reads
 from ...epistemic import NOTICE_ROLL, place_concealment, trail_concealment
@@ -866,8 +866,6 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         counts.update(distance=_carriage_of(w, actor, via, subject))
     if _takes_from_a_larder(verb):                                              # B12c.13: a requisition is made harder by how much of the larder it asks (OBS member 5)
         counts.update(stake_thirds=_stake_thirds_of(w, claimants[0], subject, act))
-    if _ends_a_restraint(verb):                                                 # B32.26: a pardon weighs the heaviest restraint it would end on the seat it is exercised through (`stakes`)
-        counts.update(closes=_restraint_closed(w, subject, via))
     if _construes(verb):                                                        # B25.16: a reading of a writ is made harder by plain terms and an issuer he defers to (OBS members 24, 25)
         counts.update(clarity=_clarity_of(w, subject), deference=_deference_of(w, claimants[0], subject))
     if _tenders_a_document(verb):                                              # B28.02: a tender is made harder by terms the receiver takes ill (OBS member 19)
@@ -1143,21 +1141,6 @@ def _stakes_kind(fx: Any, verb: str, docketed: Optional[dict]) -> Optional[str]:
     return disposed if disposed in opened else None
 
 
-def _ends_a_restraint(verb: str) -> bool:
-    """DOES AN ACT OF `verb` END A RESTRAINT (B32.26)? Read off the row, never its name (`_strips_a_seat`'s shape): a won band emits a kind that ends a restraint
-    (`world_q.KNOWN_RESTRAINT_ENDED_KINDS`). `pardon` alone today."""
-    row = VERB_TABLE.get(verb)
-    return row is not None and bool(row.contests) and any(k in _world_q.KNOWN_RESTRAINT_ENDED_KINDS for ks in row.emits_by_degree.values() for k in ks)
-
-
-def _restraint_closed(w: Any, subject: Optional[str], via: Optional[str]) -> Optional[str]:
-    """THE HEAVIEST LIVE RESTRAINT KIND `subject` OWNS ON THE SEAT THE ACT IS EXERCISED THROUGH (B32.26): the kind of `RESTRAINT_KINDS` with the largest `Fixtures.stakes_ob` size, ties by the
-    kind's name; `None` where he owns none (the act then weighs nothing, as an act opening no kind does)."""
-    sized = w.fixtures.get("stakes_ob")
-    held = {t.kind for t in w.tenures if t.subject == subject and t.kind in RESTRAINT_KINDS and t.live and t.object == via}
-    return max(held, key=lambda k: (sized[k], k)) if held else None
-
-
 def _stakes_term(fx: Any, facts: dict) -> dict:
     """`stakes`: the weight of what the act would take or impose (OBS §2 member 5; T13 T4): `Fixtures.stakes_ob` of the Tenure kind the act opens
     (`_stakes_kind`: `arrest` opens `detain`; `determine` the kind its docketed row `disposes:`). Not listed where the act opens no such kind or the
@@ -1165,7 +1148,7 @@ def _stakes_term(fx: Any, facts: dict) -> dict:
     sized = fx.get("stakes_ob")
     if facts["verb"] in sized:     # B12c.13: a verb the table sizes by name weighs it per third of the stock it asks (`stake_thirds`, `_stake_thirds_of`), `requisition`'s
         return _weighing("stakes", float(facts.get("stake_thirds") or 0), float(sized[facts["verb"]]))
-    kind = facts.get("closes") or _stakes_kind(fx, facts["verb"], facts.get("docketed"))     # B32.26: an act that ends a restraint weighs the kind it ends (`_restraint_closed`)
+    kind = _stakes_kind(fx, facts["verb"], facts.get("docketed"))
     return _weighing("stakes", float(sized[kind]) if kind is not None else 0.0, 1.0)
 
 
@@ -1556,7 +1539,7 @@ def _distance_term(fx: Any, facts: dict) -> dict:
 def _deed_band_term(fx: Any, facts: dict) -> dict:
     """`deed_band`: a deed done well is noticed less often (OBS §2; B12c.09, `IS-B3-SE-05`; [ASSUMPTION; medium; Jordan to correct; revert: drop the member from `rosters.yaml: obstacle_terms`
     and `deed_band_step`]): the step of the band `facts["deed_band"]` names (`rosters.yaml: deed_band_step`: Overwhelming most, Failure none), one operand `("deed_band", 1, step)`. Read by the
-    notice draw's composer alone (`epistemic.py::notice`, for a deed Event whose own `degree` is a band of the ladder); no act's own roll carries the fact, so no record lists it. Not listed
+    notice draw's composer alone (`notice.py::notice`, for a deed Event whose own `degree` is a band of the ladder); no act's own roll carries the fact, so no record lists it. Not listed
     where the step is 0 (Failure, or every band at the control)."""
     ops = deed_band_operands(facts.get("deed_band"))
     return {"obstacle_operands": ops} if ops else {}
@@ -2043,7 +2026,7 @@ def _estimating(w: Any, act: Any, role: str) -> tuple:
 
 
 def odds_of(w: Any, act: Any, *, believer: Any = None,
-            believed_room: Optional[dict] = None) -> Optional[tuple]:
+            believed_room: Optional[dict] = None, pools: Optional[dict] = None) -> Optional[tuple]:
     """`(F, P, S, O)` for the social roll `act` would deal, or, for a row whose prize provider is personal combat
     (CP-T03-05), `(actor felled, subject felled, yielded, undecided)`; or `None`. READ-ONLY; no season draw and no write (a combat row's shares are SAMPLED, on a private rng).
 
@@ -2068,6 +2051,9 @@ def odds_of(w: Any, act: Any, *, believer: Any = None,
     Jordan to correct; revert: none needed, the read is read-only and of himself].
     `None` is also the answer where the social roll deals no dice for the act (see `_rolled_as`) or
     S27.4 refuses it.
+
+    `pools` (INST-5) is the believer's own pools already worked out, `_BelievedQuery`'s; `None` works each out here. `faculty` reads the whole log
+    for the practice addend, and a chooser asks of many subjects in one verb.
 
     Mode (b)'s one caller is `believed_chance` (CR-17): the chooser's pursuit term for a contested candidate.
 
@@ -2109,8 +2095,17 @@ def odds_of(w: Any, act: Any, *, believer: Any = None,
     # holds it, not by the stand-in alone; an utterance's (`None`) and any other subject's stay the subject.
     opposite = _opposite_of(w, believer.id, subject, act.verb, believed=True) or subject
     skill = _skill_carried(act.verb, act)       # B22.13 close: the skill the ACT carries, as the dealt roll reads it, and then nobody opposite (`_read_social_roll`)
+    # INST-5: a pool is read once per (verb, skill) while the store is frozen; the season and the log's length in the key retire it when
+    # anything has happened since (a View can outlive the choice: `decision/sheet.py` keeps one).
+    if pools is None or not w.frozen:
+        pool = faculty(w, believer, act.verb, skill=skill)
+    else:
+        key = (act.verb, skill, w.tick, len(w.log))
+        pool = pools.get(key)
+        if pool is None:
+            pool = pools[key] = faculty(w, believer, act.verb, skill=skill)
     inp = believed_input(believer, act.verb, opposite, w.fixtures,
-                         pool=faculty(w, believer, act.verb, skill=skill),
+                         pool=pool,
                          person_subject=skill is None and bool(opposite) and opposite in w.persons,
                          examined_record=examined is not None and examined in w.records,
                          room=believed_room if case is None or believed_room is None else {**believed_room, "proofs": 0.0},
@@ -2126,7 +2121,7 @@ def odds_of(w: Any, act: Any, *, believer: Any = None,
 _BAND_PLACE = {DEGREE_LABEL[d]: n for d, n in DEGREE_ORDINAL.items()}
 
 
-def believed_chance(w: Any, believer: Any, act: Any, bands: Any) -> Optional[float]:
+def believed_chance(w: Any, believer: Any, act: Any, bands: Any, pools: Optional[dict] = None) -> Optional[float]:
     """THE PERSON'S BELIEVED CHANCE THAT THE ROLL OF `act` LANDS IN ANY OF `bands`: the sum of mode (b)'s
     `odds_of` over those bands, or `None` where he cannot say (CR-17). `bands` are the labels the verb
     table's `writes:` map keys by (`dice_engine.DEGREE_LABEL`'s values); a label the social roll's ladder
@@ -2156,7 +2151,7 @@ def believed_chance(w: Any, believer: Any, act: Any, bands: Any) -> Optional[flo
     believed, claimants, target = _estimating(w, act, BELIEVED_ESTIMATE_ROLE)
     if believed is not None:                # a fight or a field: the believer's own estimate, the resolver sampled over the bands asked (B14.24, B20.13)
         return believed(w, believer, act, claimants, tuple(bands), target) if claimants and believer.id == act.actor else None
-    odds = odds_of(w, act, believer=believer)
+    odds = odds_of(w, act, believer=believer, pools=pools)
     if odds is None:
         return None
     held = [_BAND_PLACE.get(b) for b in bands]
@@ -3140,13 +3135,14 @@ class _BelievedQuery:
     """`View.odds`: `believed_chance` closed over `w` and bound to `holder` (`believed_odds_query`), called as `(act, bands) -> chance or None`;
     and `arranged(act, rig)`, what an opener reads of the hearing of the case he would open (B24p.24): `(odds, tilt)` for the sitting
     held under his arrangement at `rig`, from the same believed picture of the room. It answers for its holder alone, as the call does."""
-    __slots__ = ("w", "holder")
+    __slots__ = ("w", "holder", "pools")
 
     def __init__(self, w: Any, holder: Any):
         self.w, self.holder = w, holder
+        self.pools: dict = {}                       # INST-5: `odds_of`'s `pools`, the holder's own
 
     def __call__(self, act: Any, bands: Any) -> Optional[float]:
-        return believed_chance(self.w, self.holder, act, bands)
+        return believed_chance(self.w, self.holder, act, bands, self.pools)
 
     def arranged(self, act: Any, rig: float) -> Optional[tuple]:
         """`(odds that the matter carries for him, the tilt his rig gives the forum)`, or `None` where he cannot say (no hearing, no matter, a
