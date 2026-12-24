@@ -1,6 +1,6 @@
-"""v17 CRT-1: A CASE NAMES THE OFFENCE ITS CHARGE IS (`offences.yaml`, LAW-1's eleven rows), the part that stands alone. A charge that is a deed no row lists is refused, and so is a deed
-a paired deed (a death, a wound) the opener did not see the accused do. A charge that is no deed, or a confession, names no offence and opens as before. Hand-built acts through the real fold.
-The sentence and the rows' conditions are not asked yet (COURTS/4; the conditions need a reading nothing supplies).
+"""v17 CRT-1: A CASE NAMES THE OFFENCE ITS CHARGE IS (`offences.yaml`, LAW-1's eleven rows), the part that stands alone. A deed no row lists opens no case unless the opener also holds a listed wrong
+against the accused, which is then the charge; a death or a wound is charged only where the opener saw, or was told, that the accused did it. A charge that is no deed, or a confession, names no offence
+and opens as before. Hand-built acts through the real fold. The sentence and the rows' other conditions are not asked (COURTS/4; the claim names too little).
 """
 from __future__ import annotations
 
@@ -48,6 +48,18 @@ def test_a_death_or_a_wound_is_charged_only_on_a_hand_seen_behind_it():
         for saw in ("", "p_king"):                  # CONTROLS: no hand seen (a death by illness), and another man's
             kinds, files, docket = _case(kind, subject=VICTIM, saw=saw)
             assert kinds == ["case.refused"] and not files and not docket, (kind, saw, kinds)
+
+
+def test_an_unlisted_first_pick_does_not_hide_a_listed_wrong_he_holds():
+    """A judge who watched a killing holds `fight.declared` beside it, and says that first. The case opens on the death he saw: the file's charge and offence are the listed wrong."""
+    w, d = _world()
+    duke = w.persons["p_high"]
+    duke.ledger.append(Claim("c_fight", duke.id, PARTY, "fight.declared", True, 0, "firsthand", 100, "own"))
+    duke.ledger.append(Claim("c_deed", duke.id, VICTIM, "person.died", True, 0, "firsthand", 100, "own"))
+    duke.ledger.append(Claim("c_seen", duke.id, VICTIM, "seen", Seen(stratum="contested_physical", who=PARTY), 0, "firsthand", 100, "own"))
+    assert _kinds(_fold(w, d, _open("oc", said=Said(PARTY, "fight.declared", True, 100, ())))) == ["case.opened"]
+    file, = [r for r in w.records.values() if r.kind == "case"]
+    assert (file.subject_matter["offence"], file.subject_matter["charge"]["predicate"]) == ("killing", "person.died")
 
 
 def test_a_charge_that_is_no_deed_names_no_offence():
