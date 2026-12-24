@@ -86,7 +86,7 @@ def test_an_unseated_member_cannot_grant_his_factions_leave():
     assert w.seat_holds(guard) == [] and world_q.faction_of(w, guard) == HAFENMARK
     w.propositions["prop:pass"] = Proposition(id="prop:pass", mood="OUGHT", subject=CROWN, predicate="passage", value=TOWN, when=w.tick)
     assert _fold(w, Act(id="cv1", actor=ACTOR, verb="covenant", via=SEAT, payload={"subject": "prop:pass", "to": guard})) == ["covenant.offered"]
-    assert _fold(w, Act(id="c1", actor=ACTOR, verb="commit", payload={"subject": "prop:pass"})) == ["commitment.made"]
+    assert _fold(w, Act(id="c1", actor=ACTOR, verb="commit", payload={"subject": "prop:pass"})) == ["commitment.refused"]      # BONDS/2: the covenant already bound its maker
     assert _fold(w, Act(id="c2", actor=guard, verb="commit", payload={"subject": "prop:pass"})) == ["commitment.made"]
     assert not world_q.passage_granted(w, CROWN, HAFENMARK, TOWN)
     assert world_q.field_defender(w, SEAT, TOWN) == HAFENMARK

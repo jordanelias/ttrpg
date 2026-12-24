@@ -51,7 +51,7 @@ from modules.mass_battle.orderofbattle import (POSTURES, TARGETINGS, OrderOfBatt
                                                validate_standing_orders)
 from modules.mass_battle.troop_types import table as _troops
 from modules.mass_battle.troop_types.recruitment import TRAINING_SITE, TROOPS_PER_WEIGHT, recruit_limit, under_arms_cap
-from modules.mass_battle.troop_types.registry import TROOP_TYPE_STATS, roles_for, stats_for
+from modules.mass_battle.troop_types.registry import ROLE_OF, TROOP_TYPE_STATS, roles_for, stats_for
 
 __all__ = ['KEYS', 'new', 'raised', 'by_type', 'unassigned', 'form', 'assign', 'release', 'order', 'set_strategy', 'set_commander_post',
            'validate', 'to_order_of_battle', 'apply', 'OPS', 'fielded', 'disband', 'discharge', 'cohort_claims', 'options', 'post_holders',
@@ -639,9 +639,8 @@ def deal(units, blocks) -> tuple:
 
 
 def _doctrine_row(record: dict, troop_type: str) -> dict:
-    """What the record's doctrine says of a unit of `troop_type`, as the unit row's fields: the role its type takes (`presets.ROLE_OF`, the one table), the doctrine row's standing orders and post
+    """What the record's doctrine says of a unit of `troop_type`, as the unit row's fields: the role its type takes (`registry.ROLE_OF`, the one table), the doctrine row's standing orders and post
     (`orderofbattle.doctrine_orders`), no posture and no targeting preference (a doctrine names neither)."""
-    from modules.mass_battle.troop_types.presets import ROLE_OF       # inside: `presets` reads this module (`cohort_claims`)
     post, orders = doctrine_orders(record.get('doctrine', DEFAULT_DOCTRINE), troop_type)
     return {'role': ROLE_OF.get(troop_type), 'posture': None, 'target': None, 'standing_orders': tuple(orders), 'post': post}
 
@@ -665,7 +664,6 @@ def _organise(record: dict, op: str, facts) -> tuple:
     units = record['units']
     waiting = {t for _c, t, _n in record['trained']}
     if op == 'form':
-        from modules.mass_battle.troop_types.presets import ROLE_OF       # inside: `presets` reads this module (`cohort_claims`)
         names, cmds = {sf['name'] for sf in units}, []
         kinds = [sf['troop_type'] for sf in units]
         under_arms = by_type(record)

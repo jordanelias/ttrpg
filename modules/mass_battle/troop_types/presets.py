@@ -29,18 +29,9 @@ from modules.mass_battle.config import BLOCK_SIZE, UNIT_ROUT_FLOOR
 from modules.mass_battle.orderofbattle import doctrine_orders
 from modules.mass_battle.troop_types import table
 from modules.mass_battle.troop_types.recruitment import recruit_limit, under_arms_cap
+from modules.mass_battle.troop_types.registry import ROLE_OF
 
 __all__ = ['ROLE_OF', 'plan']
-
-#: type -> the role its unit takes, from `roles_for(type)`: a plain line for the heavy foot, volleys for the
-#: bows, the flank for the horse, the reserve for the levy ([ASSUMPTION; medium; Jordan to correct; revert: 'Hold', B22.32's reading of a levy as a standing line: the preset army with sites then wins 1 of 16 seeds against a town's levy where it won 14 of 16 with Reserve, `test_army_menu_presets`]). None is a plain Line.
-ROLE_OF = {
-    'heavy_infantry': None, 'spearmen': None, 'pike': None, 'light_infantry': None,
-    'crossbow': 'Support', 'archers': 'VolleyLine', 'sling': 'Support', 'skirmishers': 'Skirmish',
-    'knights_templar': 'Support', 'cavalry': 'Flanker', 'light_cavalry': 'Flanker',
-    'levy': 'Reserve',
-}
-
 
 def plan(q) -> tuple:
     """THE ENTRY (`mass_battle.army_preset`, a `query` composition row): `((verb, payload), ...)` that raise and organise
