@@ -54,14 +54,16 @@ def _no_spoilage(monkeypatch):
 
 
 def _build(monkeypatch, rows):
-    """`build_realm(0)` with the venues file's `planned_works` replaced by `rows` (`[]` is the control arm)."""
+    """`build_realm(0)` with the venues file's `planned_works` replaced by `rows` (`[]` is the control arm). The patch is its own `context`: a `monkeypatch.undo()`
+    would also take the file's `flat_fold` mark with it (`conftest.py::_flat_fold_arm`), and the world built after it would draw its armies where this one did not."""
     real = _load
 
     def load(rel):
         d = real(rel)
         return {**d, "planned_works": rows} if rel == VENUES else d
-    monkeypatch.setattr(boot_realm, "_load", load)
-    return build_realm(0)
+    with monkeypatch.context() as patched:
+        patched.setattr(boot_realm, "_load", load)
+        return build_realm(0)
 
 
 def _tick0(w):
@@ -115,7 +117,6 @@ def test_control_an_empty_block_changes_nothing_but_the_rows_records_and_their_h
     Records and the two `hold` edges on them -- no person, rung, site, office, proposition or other tenure
     moved, and the content hash differs."""
     control = _build(monkeypatch, [])
-    monkeypatch.undo()
     shipped = build_realm(0)
     assert not [r for r in control.records.values() if r.kind == world_q.WORKS_KIND]
     ids = sorted(r["id"] for r in _load(VENUES)["planned_works"])
@@ -218,7 +219,6 @@ def _row(**over):
 
 def _control(monkeypatch):
     w = _build(monkeypatch, [])
-    monkeypatch.undo()
     return w
 
 
