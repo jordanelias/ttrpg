@@ -5,6 +5,10 @@
 Adjudication of 2026-12-24, asked for by Jordan, with one round of audit on facts and on reasoning applied. The
 revision was not audited again. Nothing here was built.
 
+**Answered 2026-12-24** (part 2, R25 to R28): smaller spans hold harder; a regime is the government; the other two as
+recommended. So what is said below about arcs, stories and eras influencing nothing is replaced by part 11, and the
+questions on the first page are closed.
+
 ---
 
 ## For Jordan: one page

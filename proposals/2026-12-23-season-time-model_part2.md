@@ -54,6 +54,10 @@ sure."; paperwork is free but capped; days were raised as a possibility.
 | R22 | States at every scale (characters, settlements and the rest) are understood in terms of that trajectory, and that is how strife functions | each is read by how it bears on control and on what still stands between the realm and peace; the two can pull against each other, and that tension is where choices lie (confirmed, §8, 43) |
 | R23 | The season of `..._part9.md` §2 (ninety days, travel and long jobs using days, five and five, free orders to people under you) is the one to design around | its lengths in days stay adjustable; building waits on an adopted plan |
 | R24 | The part that reads era, regime, strife, arc and story is built in the plan's first stage, once its short design is done | computed after a run, never stored, changes nothing in play; the design follows Jordan's sight of the Fable review |
+| R25 | Of the five, the smaller the span, the harder it holds the people in it; an era holds most gently | replaces part 10's view that arcs and stories hold nobody |
+| R26 | A regime is the government (R5) | the like-minded group of A-82, A-83, A-94 is no longer called a regime; [ASSUMPTION] it is called a camp, the plain word A-94's own row uses |
+| R27 | A trouble is resolved when an act ends it and nothing from it is still held; a law both sides keep counts; going quiet does not count toward the ending | |
+| R28 | Once peace has held the needed time, the game ends for certain | replaces the roll at the ending; [ASSUMPTION] the needed time is two seasons (`GD-1`), shown to Jordan and not objected to |
 
 All five spans are temporal: "the legibility of aggregates of character(s) and events within contexts". The span
 form: context; characters and their parts; events; what opened it; its turns; what closed it, or still open; its
@@ -72,7 +76,7 @@ starts and travels both up (regimes, eras) and down (arcs, stories). Today strif
 **Earlier rulings that bear** (`proposals/2026-11-12-subsystem-audit-suite/unified/DECISIONS_ANSWERED.md`, not
 consulted when R5 was proposed):
 - A-82, A-83, A-94: a regime is a camp of persons and bodies who share opinions to some extent and press each other
-  to conform. R5 treats a regime as who rules the realm and how. Not reconciled.
+  to conform. R5 treats a regime as who rules the realm and how. Settled by R26: the government keeps the word.
 - A-84: an era ends on a death, a change of rule, a war or a peace; A-86 adds a ruler's conversion. R18 and R19
   replace these. [ASSUMPTION] A-86 falls with A-84.
 - A-85 with `ED-IN-0352`: flows may weigh decisions; dice and draws are touched only where Jordan names one, and
@@ -360,3 +364,8 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
 46. "yes, and they move only when hungry, homeless or in danger" (2026-12-24, typed in the coordinating session; the
     "yes" answers: "Should the part that reads era, regime, strife, arc and story be built in the first stage instead
     of near the end? I recommend yes, once its design is done."; the rest answers a question on townspeople moving)
+47. "yes, smaller spans hold harder; regime is the government; rest as recommended" (2026-12-24, typed in this
+    session, to four questions: whether "gentlest harness" means smaller spans hold their people harder; whether
+    "regime" means the government or the like-minded; when a trouble is resolved, recommended: when an act ends it
+    and nobody is still held over it, a kept law counting and going quiet not; whether the game ends for certain once
+    peace has held, recommended: yes)
