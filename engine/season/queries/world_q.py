@@ -3555,7 +3555,7 @@ def raisable_by(w: World, cohort_id: str, faction: str) -> bool:
 def levy_cohorts(w: World, person: str) -> tuple:
     """B22.19: `((cohort id, weight, {site kind: best condition}), ...)`, in id order -- THE COHORTS `person` MAY LEVY FOR THE FACTION HE COMMITS TO, the fact the army module's `recruit_limit` needs about
     a place. A cohort is listed when the faction may raise it (`raisable_by`) AND a seat of his that grants the muster act may levy it (`state/gate.py::may_levy`, B21.59: the seat is the exercise, never the
-    membership). The one owner: `army_state` and `harness/military_menu.py::cohorts_raisable` both read it."""
+    membership). The one owner: `army_state` and `boot/army_presets.py::cohorts_raisable` both read it."""
     TRACE.query("levy_cohorts", "resolver")
     faction = faction_holding(w, person) if person in w.persons else None
     if faction is None:
