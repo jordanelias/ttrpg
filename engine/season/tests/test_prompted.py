@@ -6,6 +6,8 @@ names an Event the act's own Events come before.
 """
 from types import SimpleNamespace
 
+import pytest
+
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.decision.choose import occasion_of
 from engine.season.harness import probes as P
@@ -44,11 +46,14 @@ def _fold_one(w, d, act):
     return d.resolve(mint_token(w, WriteClass.ACTS), [act], 2)
 
 
-def test_an_answer_to_an_order_names_the_order():
+@pytest.mark.parametrize("kind, classes", [
+    ("dispensation.issued", (("rec_order", "Record"),)),
+    ("order.given", (("rec_order", "Record"), ("rec_order", "Record.dispensation")))])      # a `dispatch`'s writ
+def test_an_answer_to_an_order_names_the_order(kind, classes):
     w0 = P.tiny_world()
-    order = _opening(w0, "ev_order", "dispensation.issued", "rec_order")
+    order = _opening(w0, "ev_order", kind, "rec_order")
     origin, dep = _unrelated(w0)
-    q = Question("q", "claim_landed", (), "claim_other", classes=(("rec_order", "Record"),), occasions=(("rec_order", "writ"),))
+    q = Question("q", "claim_landed", (), "claim_other", classes=classes, occasions=(("rec_order", "writ"),))
     w, d = _world(w0, q, origin, dep, order)
     a = Act(id="a_comply", actor=ACTOR, verb="comply", payload={"subject": "rec_order"}, scene=SCENE)
     out = _fold_one(w, d, a)

@@ -6941,6 +6941,12 @@
             ],
             "Proposition": [
               "proposition.uttered"
+            ],
+            "Record.dispensation": [
+              "order.given"
+            ],
+            "Wounded": [
+              "body.changed"
             ]
           }
         },
