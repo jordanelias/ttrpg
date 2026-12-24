@@ -3258,8 +3258,7 @@
               "terms",
               "charge",
               "arrangement",
-              "accuser",
-              "offence"
+              "accuser"
             ],
             "account": [
               "terms",
@@ -3277,6 +3276,9 @@
           "optional": {
             "dispensation": [
               "form"
+            ],
+            "case": [
+              "offence"
             ],
             "account": [
               "to"

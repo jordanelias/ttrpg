@@ -258,8 +258,7 @@ rosters:
       # file is about with no new path). READERS: `determine`'s `case` conjunct (`world_q.case_file_held`: a burned file stalls the matter), `_mint_document`'s decline of an id taken, `forge` (a held case file is copied
       # as a forgery) and `open_case`'s restart of a matter whose file is gone. [ASSUMPTION; medium; Jordan to correct; revert: `case: []` and `open_case` mints no content, as at CR-61.]
       # S-R04.c3.04: and `accuser`, the person who opened the case (`Act.actor` of the `open_case`), so the file says whose charge it holds.
-      # v17 CRT-1: and `offence`, the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none.
-      case:         [terms, charge, arrangement, accuser, offence]
+      case:         [terms, charge, arrangement, accuser]
       # v12 B26.07 (`14_VERBS_MATERIAL_D` §2): AN ACCOUNT -- a paper that says what its writer held about something. Minted by a COMPUTED
       # `create_record` (an act carrying `said` and declaring no `kind`, `loop/effects_information.py::_eff_create_record`): `terms` is the
       # act's `subject` (`content.read_from`), `said` the `Said` the row's named `holds` conjunct copied out of the writer's ledger at CHOOSE,
@@ -296,6 +295,7 @@ rosters:
     # here: no act writes either yet, and a key lands with its writer (B32.09 writes `recites`). [ASSUMPTION; medium; Jordan to correct; revert: delete this block.]
     optional:
       dispensation: [form]
+      case:         [offence] # v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
       account:      [to]      # v17 NEWS/3: the person the account concerns, `said.subject` where that is a person and not its writer; `give` then forms to him
 
   rung_kinds:
