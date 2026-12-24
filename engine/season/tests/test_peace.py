@@ -158,3 +158,24 @@ def test_only_a_peace_sent_by_letter_reaches_a_distant_enemy(monkeypatch, form, 
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     got = any(c.subject == "rec:a_cov" and c.predicate == "content:dispensation" for c in w.persons[far].ledger)
     assert got is reaches, (form, got)
+
+
+def test_a_peace_sent_by_letter_is_offered_and_accepted_by_the_far_combatant(monkeypatch):
+    """A letter gives its addressee the text and never the paper. CONTROL: the envoy's form, heard of and not held, is no answer."""
+    for form, answers in (("peace_letter", True), ("peace", False)):
+        w, d, head, seat, war = _declared_and_heard(monkeypatch)
+        here = Q.place_of(w, head)
+        far = next(p for p in sorted(Q.members(w, ENEMY)) if Q.place_of(w, p) != here)
+        assert _fold(w, d, _commit(far, war, "c_far")) == ["commitment.made"]
+        w.step, w.frozen = Step.RESOLVE, False
+        out = d._fold(w, mint_token(w, WriteClass.ACTS), Act("a_cov", head, "covenant", via=seat, payload={"subject": war, "to": far, "form": form}),
+                      Resolution("Success", {}))
+        w.log.extend(out)
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        if form == "peace":      # he hears what it says and holds nothing
+            _hold_document(w, w.persons[far], "dispensation", w.records["rec:a_cov"].subject_matter, rec_id="rec:a_cov", held=False)
+        assert not any(t.kind == "hold" and t.object == "rec:a_cov" and t.subject == far for t in w.tenures), "control failed -- he holds the paper"
+        offered = any(c.verb == "commit" and c.subject == war for q in Q.questions_for(w, w.persons[far]) for c in _formed(w, far, q))
+        assert offered is answers, (form, offered)
+        assert _fold(w, d, _commit(far, war, "c_peace")) == (["peace.accepted"] if answers else ["commitment.refused"]), form
+        assert bool(_live(w, far, war)) is not answers, form

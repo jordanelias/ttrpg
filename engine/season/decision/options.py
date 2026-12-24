@@ -51,7 +51,7 @@ from ..gaps import Forbidden, Unspecified
 from ..queries.person_q import HAND_PREDICATE, addressees_of, grievance_fade   # B51.08: the one fade tuple (`grievance_fade`); B28.02: the one reader of a document's addressee key (the delivery occasion)
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
-    BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, belief_contradicts, belief_denies, channel_remove,
+    BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, belief_contradicts, belief_denies, channel_remove,
     absent_persons, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, held_against, known_persons, ledger_names, ledger_range,
     holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
@@ -347,15 +347,19 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # (`_eff_commit` always opens a fresh Tenure). After every widening above, so it covers each route
         # that carried the referent. His own live Tenures, no World. It NARROWS and widens nothing.
         edge_kind = HELD_EDGE_DECLINES.get(verb)
-        if edge_kind is not None and refs:
+        if edge_kind is not None and (refs or verb == "commit"):
             on = {t.object for t in p.tenures if t.kind == edge_kind and t.live}
-            # BONDS/4 (v17): ONE EXCEPTION -- `commit` on a war he holds a peace paper on, addressed to him, is how he answers it (`loop/effects_information.py::_eff_commit`
-            # closes his word and opens none), so it is no repeat. His own held claims, no World.
-            if verb == "commit" and on.intersection(refs):
+            # BONDS/4 (v17): ONE EXCEPTION -- `commit` on a war he has a peace on is how he answers it (`loop/effects_information.py::_eff_commit` closes his word and opens none),
+            # so it is no repeat. A peace in his hand, or one sent him by letter, whose paper he never holds and which no writ puts on a question, so it is named here. His own
+            # claims, no World.
+            if verb == "commit" and on:
                 if records is None:
                     records = held_record_claims(p, tick, decay)
-                on -= {_content_answer(c, "subject") for c in records
-                       if (content_said(c) or {}).get(FORM_KEY) in PEACE_FORMS and addressed_to(content_said(c), p.id)}
+                answerable = {_content_answer(c, "subject") for c in records
+                              if (content_said(c) or {}).get(FORM_KEY) in PEACE_FORMS and addressed_to(content_said(c), p.id)}
+                posted = on & peace_letters(p)
+                on -= answerable | posted
+                refs = tuple(refs) + tuple(r for r in sorted(posted) if r not in refs)
             refs = tuple(r for r in refs if r not in on)
         # v9 IN-12 step 13 (`rosters.yaml: own_stance_declines`): A VERB A PERSON FORMS ONLY ON A REFERENT HE
         # HOLDS A ROW AGAINST -- `forgive` (#453 §9.4's person-side own-state decline). His own stance rows

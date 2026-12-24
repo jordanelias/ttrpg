@@ -38,7 +38,7 @@ from ..queries import faction_q
 from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
-from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, held_cites, listed_wrong, lossy_copy
+from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, held_cites, listed_wrong, lossy_copy, peace_letters
 from ..queries.world_q import (
     occupying_faction, place_seizable_by,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
@@ -1990,8 +1990,10 @@ def _holds_commit(w: "World", actor: str, prop_id: str) -> bool:
 
 
 def _holds_peace(w: "World", actor: str, war: str) -> bool:
-    """Does `actor` hold, addressed to him, a peace paper on the war `war`? (BONDS/4, v17.)"""
+    """Has `actor`, addressed to him, a peace on the war `war` -- the paper in his hand, or a letter whose text he holds? (BONDS/4, v17.)"""
     person = w.persons.get(actor)
+    if person is not None and war in peace_letters(person):
+        return True
     for t in (person.tenures if person is not None else ()):
         rec = w.records.get(t.object) if t.kind == "hold" and t.live else None
         said = rec.subject_matter if rec is not None and rec.kind == "dispensation" else None
