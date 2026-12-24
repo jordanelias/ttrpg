@@ -1037,8 +1037,8 @@ verbs:
       Overwhelming: ["record.given", "rung.ceded"]
       Success:      ["record.given", "rung.ceded"]
       Partial:      ["record.given", "rung.ceded", "record.protested"]
-      Failure:      ["give.refused"]
-    draw_note:   "B28.02 (S1-B §1; A-81, the durable write of every band): Partial's `record.protested` is a reluctance deed, the hold moved over the receiver's protest, deposited to witnesses beside `record.given`; Failure's `give.refused` is the tender declined (reason `declined`), no write, and WITNESS deposits it to those present as any Event -- the addressee among them, whose firsthand claim of it is SERVICE (`queries/world_q.py::served`). The kind is the refusal's too: a lost draw carries degree `Failure`, which is how a reader tells the two apart (`harness/aperture.py`'s `graded`)."
+      Failure:      ["give.declined"]
+    draw_note:   "B28.02 (S1-B §1; A-81, the durable write of every band): Partial's `record.protested` is a reluctance deed, the hold moved over the receiver's protest, deposited to witnesses beside `record.given`; Failure's `give.declined` is the tender declined (reason `declined`), no write, and WITNESS deposits it to those present as any Event -- the addressee among them, whose firsthand claim of it is SERVICE (`queries/world_q.py::served`). BONDS/1 (W2): the lost draw's kind is now `give.declined`, its own, so the driver reads it as done and not as a refusal to retry."
     emits_on_refusal:
       eligibility: ["give.refused"]
       held:        ["give.refused"]
@@ -1812,8 +1812,8 @@ verbs:
       Overwhelming: ["duty.taken"]
       Success:      ["duty.taken"]
       Partial:      ["duty.probation"]
-      Failure:      ["duty.refused"]
-    emits_note: "B25.04 (S2B §4; A-81): `duty.taken` at Overwhelming and Success, `duty.probation` at Partial (the edge opens at HALF `oblige_term`, `_eff_oblige`), `duty.refused` at Failure (the seat declined him: nothing opens). `duty.refused` is the kind the row's refusal clauses `write`, `counterparty` and `sequence` emit too; a refused act and a lost draw read one kind, as `issue`'s do, and the lost draw's Event carries the band Failure. A-81: it is a witnessed deed deposited to those present (the issuer, the seat's holder): `social`, so it reaches the places the act is done. [ASSUMPTION; medium; Jordan to correct; revert: `emits: [\"duty.taken\"]` and the flat `writes:`.]"
+      Failure:      ["duty.declined"]
+    emits_note: "B25.04 (S2B §4; A-81): `duty.taken` at Overwhelming and Success, `duty.probation` at Partial (the edge opens at HALF `oblige_term`, `_eff_oblige`), `duty.declined` at Failure (the seat declined him: nothing opens). BONDS/1 (W2): a lost draw is `duty.declined`, not the `duty.refused` of the clauses `write`, `counterparty` and `sequence`, so the driver reads it as done. A-81: it is a witnessed deed deposited to those present (the issuer, the seat's holder): `social`, so it reaches the places the act is done. [ASSUMPTION; medium; Jordan to correct; revert: `emits: [\"duty.taken\"]` and the flat `writes:`.]"
     emits_on_refusal:
       seat:         ["duty.no_seat"]
       binds:        ["duty.bad_binds"]
@@ -2151,7 +2151,7 @@ verbs:
       Success:      ["retain.accepted"]
       Partial:      ["retain.accepted"]
       Failure:      ["retain.declined"]
-    emits_note: "B21b.16 (AM-F-15: *'its Lost event `retain.declined`'*, with its Won kind `retain.accepted`, the producer's name [ASSUMPTION; medium; Jordan to correct; revert: `duty.taken`, `oblige`'s kind, which `align_kind` would then read as a shared kind]): two NEW kinds, each emitted by this row alone (`data/verbs.py::KIND_VERB`), so a witnessed offer is judged at this row's alignment cells. `social`, so neither reaches beyond the places the act is done (`event_reach` carries `binding_decision` kinds and the unrest kinds only): a declined offer is a witnessed refusal, a remembered deed against the man who refused, and one the offerer's own people may hold against him."
+    emits_note: "B21b.16 (AM-F-15: *'its Lost event `retain.declined`'*, with its Won kind `retain.accepted`, the producer's name [ASSUMPTION; medium; Jordan to correct; revert: `duty.taken`, `oblige`'s kind, which `align_kind` would then read as a shared kind]): two NEW kinds, each emitted by this row alone (`data/verbs.py::KIND_VERB`), so a witnessed offer is judged at this row's alignment cells. `social`, so neither reaches beyond the places the act is done (`event_reach` carries `binding_decision` kinds and the unrest kinds only): a declined offer is a witnessed refusal."
     emits_on_refusal:
       eligibility:  ["retain.refused"]
       party:        ["retain.refused"]
@@ -2205,13 +2205,13 @@ verbs:
       Success:      ["Tenure.since", "Proposition.exists"]
       Partial:      ["Tenure.since", "Proposition.exists"]
       Failure:      []
-    writes_note: "B21b.18: `loop/effects_information.py::_eff_conspire` runs ONCE on the first pair. A plotter holding no plot LAYS ONE: the plot Proposition through `_mint_utterance` (`_eff_utter`'s one mint, mood OUGHT, `subject` the target's holder, `predicate` `plot:<seat>`) and his own `commit` to it, in one write (`Proposition.exists` and `Tenure.since`, `plot.laid`; the maker's `hold` opens beside it and is not a declared pair, `utter`'s convention). A plotter holding one RECRUITS: the invitee's `commit` to it opens, admitted at the gate under `state/gate.py::RECRUITMENT` (`may_recruit`), `Tenure.since` alone (`plot.joined`); `Proposition.exists` is the second pair, check-only (class, step, partition), as `Tenure.term` is at `retain`. `Partial` writes as `Success` does (`retain`'s, `arrest`'s reading) [ASSUMPTION; medium; Jordan to correct; revert: a `Partial` that writes nothing]. `Failure` writes nothing: he declined, and leaves him a claim against the plotter (WITNESS deposits `plot.refused`; he may `petition`, or `arrest` from a seat)."
+    writes_note: "B21b.18: `loop/effects_information.py::_eff_conspire` runs ONCE on the first pair. A plotter holding no plot LAYS ONE: the plot Proposition through `_mint_utterance` (`_eff_utter`'s one mint, mood OUGHT, `subject` the target's holder, `predicate` `plot:<seat>`) and his own `commit` to it, in one write (`Proposition.exists` and `Tenure.since`, `plot.laid`; the maker's `hold` opens beside it and is not a declared pair, `utter`'s convention). A plotter holding one RECRUITS: the invitee's `commit` to it opens, admitted at the gate under `state/gate.py::RECRUITMENT` (`may_recruit`), `Tenure.since` alone (`plot.joined`); `Proposition.exists` is the second pair, check-only (class, step, partition), as `Tenure.term` is at `retain`. `Partial` writes as `Success` does (`retain`'s, `arrest`'s reading) [ASSUMPTION; medium; Jordan to correct; revert: a `Partial` that writes nothing]. `Failure` writes nothing: he declined, and leaves him a claim against the plotter (WITNESS deposits `plot.declined`, about the plotter; he may `petition`, or `arrest` from a seat)."
     emits:
       Overwhelming: ["plot.laid", "plot.joined"]
       Success:      ["plot.laid", "plot.joined"]
       Partial:      ["plot.laid", "plot.joined"]
-      Failure:      ["plot.refused"]
-    emits_note: "B21b.18 (AM-F-17: *'Lost emits `plot.refused`'*; the Won kinds `plot.laid` and `plot.joined` are the producer's [ASSUMPTION; medium; Jordan to correct; revert: one Won kind]): THREE NEW KINDS, each emitted by this row alone (`data/verbs.py::KIND_VERB`), so a witnessed plot is judged at this row's alignment cells. `_eff_conspire` earns the one its write made (`Subject(earns=)`), so the two Won kinds are never both on one act. `social`, so none reaches beyond the places the act is done (`event_reach` carries `binding_decision` kinds and the unrest kinds only): a plot is exposed by being witnessed (`conceal` does not hide `who` from those present), and a refused invitation is a remembered deed against the man who refused."
+      Failure:      ["plot.declined"]
+    emits_note: "B21b.18 (AM-F-17: *'Lost emits `plot.refused`'*; the Won kinds `plot.laid` and `plot.joined` are the producer's [ASSUMPTION; medium; Jordan to correct; revert: one Won kind]): THREE NEW KINDS, each emitted by this row alone (`data/verbs.py::KIND_VERB`), so a witnessed plot is judged at this row's alignment cells. `_eff_conspire` earns the one its write made (`Subject(earns=)`), so the two Won kinds are never both on one act. `social`, so none reaches beyond the places the act is done (`event_reach` carries `binding_decision` kinds and the unrest kinds only): a plot is exposed by being witnessed (`conceal` does not hide `who` from those present), and a declined invitation (`plot.declined`) is remembered about the one who made it, at no judgement (BONDS/1)."
     emits_on_refusal:
       target:       ["plot.refused"]
       party:        ["plot.refused"]
@@ -2219,7 +2219,7 @@ verbs:
       write:        ["plot.refused"]
       counterparty: ["plot.refused"]
       sequence:     ["plot.refused"]
-    refusal_note: "B21b.18: one kind under every key (`retain`'s shape): a refused `conspire` is an invitation that never reached the draw -- the target or the man invited is no person or is a cohort, he is the plotter, the target holds no seat, the act is about another man than the plot's target, or he is committed to the plot already; the loser of the draw emits `plot.refused` too, as its Failure band."
+    refusal_note: "B21b.18: one kind under every key (`retain`'s shape): a refused `conspire` is an invitation that never reached the draw -- the target or the man invited is no person or is a cohort, he is the plotter, the target holds no seat, the act is about another man than the plot's target, or he is committed to the plot already; the loser of the draw emits `plot.declined`, the Failure band's own kind (BONDS/1, W2)."
     grade:       "assumption"
     grade_note:  "an argued addition (CP-T09-09, AM-F-17; `FA §3.3` S7): the matrix rows `(Tenure, since)` and `(Proposition, exists)` are the tree's; the row, its `Target` class and the three kinds are B21b.18's. Its seven alignment cells are content: [ASSUMPTION; content, Jordan's to correct]."
     source:      "v12 B21b.18 (`workplans/valoria_master_workplan_v12_part21_cont.md`), on CP-T09-09 (`proposals/2026-10-23-subsystem-completion/2026-10-23-subsystem-completion-09-factions-war-diplomacy.md`), AM-F-17"
@@ -2681,8 +2681,8 @@ verbs:
     public:      false
     difficulty:  "routine"
     stratum:     "social"
-    capability:  "copying"
-    capability_note: "[ASSUMPTION; medium; Jordan to correct; revert: Jordan names the skill] carried over from `rosters.yaml: verb_capability` (`03 §A.2`, `#353 §9.2`: the verb names a skill, the skill supplies the dice and gates nothing); which skill a verb tests is stated nowhere in the design."
+    capability:  "argue"
+    capability_note: "v17 NEWS/2: `argue`, the skill the roll already reads (the conversation's drawing moves name it, `seam/wrappers/sigma.py::_rank_key`); telling is speech, as `challenge`'s cell reads. [ASSUMPTION; medium; Jordan to correct; revert: `capability: copying`.]"
     eligibility: ["own"]
     beneficiary: "subject"
     proceeds:    {row: conversation, form: abridged}

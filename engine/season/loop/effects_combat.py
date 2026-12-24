@@ -27,7 +27,7 @@ from ..data.matrix import matrix_row
 from ..data.requires import Observation
 from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATIONS
 from ..gaps import Unspecified
-from ..queries.inputs import ArmyCommand
+from ..queries.inputs import ArmyCommand, RALLY_DRAW
 from ..queries.person_q import HAND_PREDICATE, forgiveness_mark, grievance_fade, held_against, holds_dispute
 from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, faction_holding, field_defender, garrison_sites, holder_faction_of, home_of, passage_granted, restrained, SPENT_STAGE, challenge_open, withdrawal_rung
 from ..seam.ladder import party_degree
@@ -964,7 +964,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     def rally_of(ix: int, pid: str, record: dict):
         """The band of the last rally draw (`FieldReport.draws`) of a unit the cohort `pid` fed on side `ix`, or None where none was drawn."""
         units = {sf["name"] for sf in record["units"] if any(c == pid for c, _n in sf["assigned"])}
-        bands = [d[5] for d in outcome.report.draws if d[2] == "AB"[ix] and d[4] == "rally" and d[3] in units]
+        bands = [d[5] for d in outcome.report.draws if d[2] == "AB"[ix] and d[4] == RALLY_DRAW and d[3] in units]
         return bands[-1] if bands else None
     army_rows, dead_share = _army_aftermath(w, a, outcome, fielded, (seat_faction(w, a.via), field_defender(w, a.via, target)) if outcome is not None else (None, None), scale, rally_of) \
         if (_troops.fatigue()["carry"] == "on" or _troops.aftermath()["recuperation"] == "on") else ((), {})

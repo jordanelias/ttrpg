@@ -1,0 +1,4 @@
+# THE OFFENCE LIST (X1). `ids:` is the list agreed before authoring (X2); `offences:` ships empty (K03 fills it). Read through `data/content.py`.
+# A row: {id: <one of ids>, events: [<event kind on record>], civil: custody|ban, church: custody|ban, tag: <word>} -- civil, church, tag optional.
+ids: [forgery, destroying_record, damaging_building, laying_waste, killing, wounding, unlawful_holding, defying_order, resisting_arrest, conspiracy, false_identity]
+offences: []
