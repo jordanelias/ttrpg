@@ -159,7 +159,7 @@ def test_in12_5_arrest_and_pardon_are_resolvable_typed_uncelled_rows():
     assert "arrest" in _OPENERS_FROM_EFFECTS["detain"], _OPENERS_FROM_EFFECTS["detain"]
     assert p.eligibility == ("remit:determine",) and p.contests == "a matter" and p.writes_at("Success") == ("Tenure.until",) and p.writes_at("Failure") == ()
     assert p.emits_at("Success") == ("detention.ended", "ban.ended") and p.emits_at("Partial") == ("detention.ended",)
-    assert p.emits_at("Failure") == ("pardon.denied",) and p.emits_on_refusal == ("pardon.refused",)
+    assert p.brute == "seat" and p.emits == ("detention.ended", "ban.ended") and p.emits_on_refusal == ("pardon.refused",)
     assert p.requires_typed is not None, "typed on seize's precedent"
     cells, uncelled = table("alignment"), table_meta("alignment")["uncelled"]
     for verb in ("arrest", "pardon"):

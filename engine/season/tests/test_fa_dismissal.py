@@ -142,15 +142,7 @@ def test_dismiss_then_pardon_through_the_ducal_seat():
             if refused != ["appointment.resisted"]:
                 break
         assert refused == ["confer.banned"] and _holder(w, MARSHAL) is None, refused    # the ban bars the reappointment
-        # v16 R04.c3 B98.02: the pardon weighs the `ban` it ends (`stakes_ob` `ban` 1.0 shipped, `sigma._stakes_term`'s `closes`), so it lands less often: MEASURED once and
-        # not kept, `PYTHONHASHSEED=0`, seeds 0-7, the share that ends the ban per try is about 0.06 at seed 1 (0.12 at the control table) and it lands on the 15th try
-        # there; 12 -> 24 tries. [ASSUMPTION; medium; Jordan to correct; revert: 12, with `stakes_ob` `ban` back at 0]
-        for attempt in range(24):                       # B32.26: a pardon is drawn -- a Failure is `pardon.denied` and writes nothing, a Partial ends no ban (a commutation): tried again
-            kinds = _resolve(w, d, Act(id=f"fa_pardon_{seed}_{attempt}", actor=king, verb="pardon", via=DUCHY, payload={"subject": marshal}))
-            assert kinds in (["ban.ended"], ["pardon.denied"], ["pardon.refused"]), kinds
-            if kinds == ["ban.ended"]:
-                break
-            assert _banned(w, marshal)
+        kinds = _resolve(w, d, Act(id=f"fa_pardon_{seed}", actor=king, verb="pardon", via=DUCHY, payload={"subject": marshal}))
         assert kinds == ["ban.ended"], kinds
         pardoned += 1
         assert not _banned(w, marshal)
@@ -177,7 +169,7 @@ def test_pardon_through_off_king_still_refused():
             continue
         checked += 1
         assert _resolve(w, d, Act(id=f"fa_pk_{seed}", actor=king, verb="pardon", via=THRONE, payload={"subject": marshal})) \
-            in (["pardon.refused"], ["pardon.denied"])       # B32.26: drawn -- refused at a winning band (the seat is not the ban's object), denied at Failure; neither ends the ban
+            == ["pardon.refused"]       # ED-FA-0080: undrawn -- refused, the seat not being the ban's object
         assert _banned(w, marshal)
     assert checked >= 3, checked
 
