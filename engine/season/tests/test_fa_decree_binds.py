@@ -427,8 +427,8 @@ def test_regard_for_the_lord_ranks_the_two_answers_in_opposite_order():
         w, d = _issue_scene()
         rid = w.records["rec:fa_is"].id
         p = w.persons[OTHER]
-        p.ledger.append(Claim("c_fa59_named", OTHER, SEAT, "office.conferred", True, 0, "firsthand", 100, "own"))
-        p.ledger.append(Claim("c_fa59_named_h", OTHER, DUKE, "office.conferred", True, 0, "firsthand", 100, "own"))
+        p.ledger.append(Claim("c_fa59_named", OTHER, SEAT, "tenure.opened", True, 0, "firsthand", 100, "own"))
+        p.ledger.append(Claim("c_fa59_named_h", OTHER, DUKE, "tenure.opened", True, 0, "firsthand", 100, "own"))
         p.stance = [(DUKE, valence, 1)]
         cands = [c for q in world_q.questions_for(w, p) for c in _formed(w, OTHER, q) if c.subject == rid and c.verb in (COMPLY, DEFY)]
         by_verb = {c.verb: stance_term(p, c, w.fixtures) for c in cands}

@@ -73,7 +73,7 @@ from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, DOCKETED_CLASS, PARTY_CLASS, RESTRAINED_CLASS, RESTRAINED_REMIT_ACTS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS,
     ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS, HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET,
     RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS, LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS,
-    FIELD_CLASS, FRONT_CLASS, HAVEN_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS,
+    FIELD_CLASS, FRONT_CLASS, HAVEN_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WRIT_ANSWERS, WORN_CLASS, WOUNDED_CLASS,
     _OPENERS_FROM_EFFECTS, UNLICENSED_KINDS, COMPLAINT_CLASS, GOVERNOR_CLASS, MATTER_CLASS,
     NEW_ITEMS_KEY, ACCUSABLE_CLASS, HELD_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS,
     ACTORLESS_DOCKETING_KINDS, DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
@@ -8046,6 +8046,29 @@ if not any(PETITION_IGNORED_KIND in r.emits for r in VERB_TABLE.values()):
                       law="v12 B25.05 -- a neglect read as a deed is a kind the table declares")
 
 
+def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
+    """ED-FA-0059: `(issuer, addressee)` WHERE THE ORDER `rid` HAS RUN OUT UNANSWERED, else `None`: a proclaimed writ (`rosters.yaml: proclaimed`; a warrant or a citation is no order) to one
+    person its issuing seat commands (`writs_addressed`' offer), every declared stage ripened, whose text had reached him (his ledger holds its content claim) and on which he has done nothing:
+    no claim of his own doing of an answer or a lost try at one. Read by WITNESS when a stage ripens. Resolver-side and read-only."""
+    rec = w.records.get(rid) if isinstance(rid, str) else None
+    if rec is None or rec.kind not in PROCLAIMED or not rec.stages or a_stage_unmatured(w, rec):
+        return None
+    to = addressees_of(rec.subject_matter)
+    made = minting_verb(w, rid)
+    if len(to) != 1 or made not in PROCLAIMED[rec.kind]:
+        return None
+    issuer, addressee = issuer_of(w, rid), to[0]
+    q = w.persons.get(addressee)
+    if issuer is None or issuer == addressee or q is None or not commands(w, issuer, issuing_seat(w, rid), addressee):
+        return None
+    if not any(c.subject == rid and content_kind(c) == rec.kind for c in q.ledger):
+        return None
+    answers = WRIT_ANSWERED_KINDS.union(*(VERB_TABLE[v].draw_kinds for v in WRIT_ANSWERS))
+    if any(c.subject == rid and c.doer == addressee and c.predicate in answers for c in q.ledger):
+        return None
+    return issuer, addressee
+
+
 def petition_ignored_by(w: World, rid: str) -> Optional[str]:
     """THE ADDRESSEE WHO HOLDS THE PETITION `rid` AND HAS ANSWERED NOTHING (v12 B25.05, v14 D-21 (e)), or `None`: the first addressee in the Record's own list whose
     ledger holds its content claim (`petitions_held`' reading, guard included: a petition whose matter is a man the world no longer holds is moot in both) and no answer of his since (`_answered`). Read by WITNESS when the petition's first stage matures, so
@@ -9039,6 +9062,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # he answers and never raises one (`Paper`'s shape).
     if out and (lead := leads_named(p)):
         out[:1] = [_stamped(out[0], (), w, (), tuple((i, "lead") for i in lead))]
+    # ED-FA-0059: AND THE SEAT THAT SENT EACH WRIT HE MAY ANSWER rides the question (`Question.issuers`), so the answer's regard is read toward who he believes holds it.
+    if out and (issuers := tuple((rid, seat) for rid in writs_addressed(w, p) if (seat := issuing_seat(w, rid)) is not None)):
+        out[:1] = [replace(out[0], issuers=issuers)]
     # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`); `()` for every man while `upkeep_lead` is `None`.
     if out and owed:
         out[:1] = [replace(out[0], owed=owed)]
@@ -9329,6 +9355,13 @@ class WorldReader:
             if subject not in w.persons or arg not in w.persons:
                 return UNKNOWN
             return not tie_live(w, arg, subject)
+        if stem == "awaiting":
+            # ED-FA-0059: IS THE WRIT `subject` ADDRESSED TO THE ACTOR (`arg`) AND NOT YET ANSWERED BY HIM -- the addressee key off the Record (`person_q.addressed_to`) and no answer of
+            # his own doing in his ledger (`WRIT_ANSWERED_KINDS`, as `writs_addressed` nets). UNKNOWN for an actor who is not this reader's, or a subject that is no Record (`ID-5`).
+            rec = w.records.get(subject)
+            if arg != self._actor or arg not in w.persons or rec is None:
+                return UNKNOWN
+            return addressed_to(rec.subject_matter, arg) and not any(c.subject == subject and c.doer == arg and c.predicate in WRIT_ANSWERED_KINDS for c in w.persons[arg].ledger)
         if stem == "reads_otherwise":      # `data/requires.py::READS_OTHERWISE_STEM`, spelt out: the stem closure reads a reader's source for the literal (`test_wa_an_unknown_predicate_stem_refuses_at_load`)
             # v12 B25.16 (S2B §2, steps 1-2 asked before the draw): DOES THE ACTOR (`arg`) READ THE WRIT `subject`'S TERMS OTHERWISE -- `construal`, the one owner: the terms
             # name a Proposition and his OWN ledger's newest claim on its cell holds another value (F8: this reader's own actor, and no other's ledger). UNKNOWN for an actor

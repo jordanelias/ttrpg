@@ -34,6 +34,7 @@ from typing import Any, Callable, Optional
 from engine.dice_engine import fmath
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
+from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import CHALLENGE_KIND, JOURNEY_VERBS, RUNG_KINDS, STANCE_MAX, collection_class
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data import rosters
@@ -165,6 +166,16 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     row = VERB_TABLE.get(c.verb)
     if fx.get("stance_polarity") == "legacy" or row is None:
         return own
+    # ED-FA-0059: an answer to a writ is regarded toward whoever HIS OWN ledger names as holding the seat that sent it (else the seat id), not toward the paper.
+    sent_by = (c.operands or {}).get(ISSUER_SEAT_KEY)
+    if sent_by is not None:
+        if memo is None:
+            named = holders_named(p.ledger, sent_by)
+        else:
+            named = memo.get(("holders", sent_by))
+            if named is None:
+                named = memo[("holders", sent_by)] = holders_named(p.ledger, sent_by)
+        return next((h for h in named if h != p.id), sent_by)
     # B10.69 (`17_CENSUS_C1A_02` W4, carrying B10.11's omission): at `beneficiary` the regard is read toward the person the act is done FOR
     # (`beneficiary_of`: the row's `beneficiary:` carrier, `to` reading the candidate's `to` operand), not its subject. A row declaring `none`,
     # one whose carrier did not bind, and one whose beneficiary is the actor himself (`actor`) read the subject, so those rows are `declared`'s.
@@ -1269,6 +1280,7 @@ def _payload_of(c: "Candidate") -> Optional[dict]:
     seeing no Candidate, and two acts of one person through two seats must not share an id.
     `opportunity_key` reads the same payload and deliberately ignores the seat (`data/verbs.py`)."""
     d = dict(c.operands or {})
+    d.pop(ISSUER_SEAT_KEY, None)      # ED-FA-0059: a scoring input, no part of what the act says
     if c.subject:
         d.setdefault("subject", c.subject)
     return d or None

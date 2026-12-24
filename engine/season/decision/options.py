@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import itertools
 from typing import Any, Callable, Optional
+from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
@@ -769,6 +770,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         disclosed = asked_about_said(p, q)
                         if disclosed is not None:
                             cand_ops[SAID_KEY] = disclosed
+                    if q is not None and q.issuers and subject in dict(q.issuers) and row.requires_typed is not None and "awaiting" in row.requires_typed.stems():      # ED-FA-0059
+                        cand_ops = {**cand_ops, ISSUER_SEAT_KEY: dict(q.issuers)[subject]}
                     # `H-134`: the seat rides on the Candidate ONLY where it was chosen among several,
                     # under `VIA` -- not a cell operand, so `binding_of` drops it (the seat reaches the
                     # binding as `via=`), exactly as `said` is dropped; `pack_scenes` reads it onto
