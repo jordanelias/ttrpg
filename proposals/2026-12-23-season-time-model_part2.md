@@ -46,6 +46,7 @@ sure."; paperwork is free but capped; days were raised as a possibility.
 | R16 | Regimes turn over more often than eras | |
 | R17 | In the order era, regime, strife, arc, story, each is subsumed by the one above "in terms of temporal and population scales" | each is smaller in how long it lasts and how many people it takes in; it says nothing about which causes which |
 | R18 | A change of ruler does not by itself start a new era; many rulers in a short span make a turbulent era | an era takes its character from what happens in it |
+| R19 | An era is demarcated by major strife being resolved and a period of stability: both | an era's end is known only after the stability has held |
 
 All five spans are temporal: "the legibility of aggregates of character(s) and events within contexts". The span
 form: context; characters and their parts; events; what opened it; its turns; what closed it, or still open; its
@@ -63,7 +64,7 @@ starts and travels both up (regimes, eras) and down (arcs, stories). Today strif
 
 **Settled (R16, R18):** a change of ruler does not start a new era. An era can hold many rulers, and many in a short
 span make it a turbulent one. Owed when built: the game names a reign as an era (`engine/season/telling.yaml:
-era_names`). What does end an era is open.
+era_names`). What ends an era is R19.
 
 **Jordan's position, taken as standing:** proposing a refused scene costs no slot ("I think"). It overturns their
 earlier ruling A-62 (a refused Scene counts, `04_CODE_ARCHITECTURE.md` Part D row 51).
@@ -300,4 +301,6 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
 32. "yes, change of ruler is a new era" (2026-12-24, typed in this session)
 33. "actually, no" and "there could be many different rulers in a shorter span of time which would mean it is a
     turbulent era" (2026-12-24, typed in this session, withdrawing 32)
+34. "so an era requires major strife resolutions as well as a period of stability to demarcate" (2026-12-24,
+    typed in this session)
 
