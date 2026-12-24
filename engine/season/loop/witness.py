@@ -75,6 +75,9 @@ TOLD_KINDS = frozenset({TELLING_KIND}) | check_told_on_kinds(TOLD_ON_KINDS, EVEN
 # B11.66: the bands the notice draw's reading of one pair acts on, as labels of the one ladder, and the term a Partial withholds (`HAND_TERM`, defined below beside the found deposit).
 NOTICE_FAILURE, NOTICE_PARTIAL, NOTICE_OVERWHELMING = (DEGREE_LABEL[d] for d in (Degree.FAILURE, Degree.PARTIAL, Degree.OVERWHELMING))
 
+#: v17 M.D2: the predicate of the claim a writer holds when what he wrote found its reader dead.
+LETTER_LAPSED = "letter.lapsed"
+
 # B09.04 (`H-111`): the arms of the `finding_none_deposit` fixture (`none` | `actor`), bound at import like the roster beside it.
 FINDING_NONE_DEPOSIT_ARMS = roster("finding_none_deposit_arms")
 
@@ -908,16 +911,17 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 fan.append((issuer, e, DELIVERY_CHANNEL))
     # v17 M.D2: WHAT IS WRITTEN IS READ WHEN IT ARRIVES (`loop/post.py`). Everything above says who may learn of an Event; what is still on its way leaves the fan here, and what this stretch
     # brings joins it, dated the day it came. A letter shows nobody the deed, so its reader holds no `seen` claim. Not under `total`, where everyone learns everything at once.
-    post = Post([], [])
+    post = Post([], [], [])
     if mode != "total":
         fan = send(self, fan, {eid: [(rec, proclaimed(rec, made_by.get(rec.id))) for _h, rec in held_by.values()] for eid, held_by in newly_held.items()}, DELIVERY_CHANNEL)
         post = deliver(self, stretch_days(w.fixtures, self.lap)[1])
-        late = [e for _pid, e, _ch in post.pairs if e.id not in newly_held]
+        late = [e for _pid, e, _ch in post.read + post.news if e.id not in newly_held]
+        self.act_of.update((e.id, act) for e in late if e.id not in self.act_of and (act := causing_act(w, e)) is not None)          # a game resumed since it was written
         for eid, (held_by, news) in _holders_by(w, late, None).items():
             newly_held[eid], holders[eid] = held_by, (held_by, news)
             made_by.update((rid, world_q.minting_verb(w, rid)) for rid, (_h, rec) in held_by.items() if rec.kind in READ_TO_ADDRESSEE or rec.kind in PROCLAIMED)
-        for pid, e, ch in post.pairs:
-            band = notice(w, pid, e, ch, notice_trail) if notice_arm else None          # the draw is keyed on the pair: whoever drew when it was written draws the same
+        for n, (pid, e, ch) in enumerate(post.read + post.news):
+            band = notice(w, pid, e, ch, notice_trail) if notice_arm and n >= len(post.read) else None      # a man reads what is sent to him; the town's news he may miss, as when it was near
             if band is not None:
                 noticed[(pid, e.id)] = band
             if band != NOTICE_FAILURE:
@@ -1580,6 +1584,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
             _deposit(p, dc, e)
             _cap(p)
     w._in_parallel_map = False
+    # v17 M.D2: A LETTER THAT FOUND NOBODY CAME BACK. Its writer learns of the one it was for that it lapsed, as one knows by a paper's business; what became of him he is not told.
+    for writer, e, sought, day in post.lapsed:
+        p = w.persons[writer]
+        _deposit(p, Claim(H(w.world_seed, w.tick, writer, f"lapsed:{e.id}:{sought}"), writer, sought, LETTER_LAPSED, True, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", day), e)
+        _cap(p)
     # S9.3/S28: WITNESS NEVER TOUCHES A BELIEF. Nothing above writes `pursuits` -- its row
     # admits RES only, so a WITNESS attempt would raise rather than be caught by inspection.
     TRACE.step("WITNESS", "leave")

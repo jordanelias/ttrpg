@@ -364,10 +364,10 @@ def test_a_subordinate_is_ordered_a_stranger_is_written_to_and_an_answer_is_free
     assert reach("issue", {"subject": "S", "to": "p_mid"}, None).form == WROTE, "without the seat he is one man writing to another"
 
     def sent(aid, who, to, about):              # the King lives in `R`, outside the Duke's town
-        w.acts.append(Act(aid, who, "argue", payload={"subject": about, "to": to}, form=WROTE))
+        w.acts.append(Act(aid, who, "argue", payload={"subject": about, "to": to}, form=WROTE, sent_to=to))
     sent("l_1", "p_king", "p_high", "t_m")
     assert reach_at(w, duke, "t_m") == REPLY and reach_at(w, duke, "t_other") == WROTE
-    w.acts.append(Act("l_2", "p_high", "argue", payload={"subject": "t_m", "to": "p_king"}, form=REPLY))
+    w.acts.append(Act("l_2", "p_high", "argue", payload={"subject": "t_m", "to": "p_king"}, form=REPLY, sent_to="p_king"))
     assert reach_at(w, duke, "t_m") == WROTE, "the second piece is one of his five"
 
 

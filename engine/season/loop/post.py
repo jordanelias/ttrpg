@@ -17,8 +17,8 @@ from ..data.rosters import RECORD_CONTENT, WITNESS_CHANNELS
 from ..epistemic import _public_edge_ends
 from ..queries import world_q
 from ..queries.person_q import addressees_of
-from ..state.attribution import event_by_id
-from ..state.carriers import Letter
+from ..state.attribution import causing_act
+from ..state.carriers import Letter, subject_of
 
 IN_THE_ROOM = ("co_located", "surveil")      # the channels of one who was there, or watched the place himself
 BY_NEWS = "reach"                            # the channel a proclaimed document's news travels a realm by
@@ -27,15 +27,23 @@ if not {*IN_THE_ROOM, BY_NEWS} <= set(WITNESS_CHANNELS):
 
 
 class Post(NamedTuple):
-    """What one stretch's end delivers: `pairs`, `(person, the Event dated the day it reached him, channel)`, and `lapsed`, `(writer, Event, the dead addressee, day)`."""
-    pairs: list
+    """What one stretch's end delivers: `read`, `(person, the Event dated the day it reached him, channel)`, for what was sent to him by name; `news`, the same for the people of a place a
+    proclaimed document has reached; and `lapsed`, `(writer, Event, the dead addressee, day)`."""
+    read: list
+    news: list
     lapsed: list
 
 
 def _place(places: dict, w, pid):
     """Where a letter to `pid` is taken: where he stood, or where his road ends."""
-    p = w.persons[pid]
-    return p.under_way.to if pid not in places and p.under_way is not None else places.get(pid)
+    riding = _riding(places, w, pid)
+    return places.get(pid) if riding is None else riding.to
+
+
+def _riding(places: dict, w, pid):
+    """The journey `pid` was on where nobody stood him in `places`, else `None`."""
+    p = w.persons.get(pid)
+    return p.under_way if p is not None and pid not in places else None
 
 
 def _key(w, place):
@@ -55,12 +63,13 @@ def send(self, fan: list, papers: dict, channel: str) -> list:
         if act is None or not (act.form in LETTERS or answers):
             about[e.id] = None
             continue
-        to = {aid for rec, _p in docs for aid in addressees_of(rec.subject_matter)} | {world_q.issuer_of(w, world_q.subject_of(act)) if answers else act.sent_to}
-        about[e.id] = act, (to & w.persons.keys()) - {act.actor}, any(p for _rec, p in docs)
+        to = {aid for rec, _p in docs for aid in addressees_of(rec.subject_matter)} | {world_q.issuer_of(w, subject_of(act)) if answers else act.sent_to}
+        then = w.places_on(e) or {}                             # one who has died since was alive to be written to
+        about[e.id] = act, {aid for aid in to if aid in w.persons or aid in then} - {act.actor}, any(p for _rec, p in docs)
     admitted = {(pid, e.id) for pid, e, _ch in fan}
-    for e in {e.id: e for _p, e, _c in fan}.values():           # whoever a proclaimed document names is served by name, wherever he is
-        if about[e.id] is not None and about[e.id][2]:
-            fan = fan + [(aid, e, channel) for aid in sorted(about[e.id][1]) if (aid, e.id) not in admitted]
+    for e in {e.id: e for _p, e, _c in fan}.values():           # whoever a proclaimed document names is served by name, wherever he is; and a letter is sent though its reader dies before it comes
+        if about[e.id] is not None:
+            fan = fan + [(aid, e, channel) for aid in sorted(about[e.id][1]) if (aid, e.id) not in admitted and (about[e.id][2] or aid not in w.persons)]
     here = []
     for pid, e, ch in fan:
         if about[e.id] is None or ch in IN_THE_ROOM:
@@ -75,10 +84,12 @@ def send(self, fan: list, papers: dict, channel: str) -> list:
         name = pid if pid in to else _key(w, where)
         if (e.id, name) not in sent:
             days = world_q.road_days(w, places.get(act.actor), where, "rider")
+            if days is None and pid not in to:
+                continue                                        # no road takes the news there
             begun = (e.emitted_at, e.day or FIRST_DAY)
             until = begun if days is None else day_after(w.fixtures, begun, days)
-            if pid in to and w.persons[pid].under_way is not None and pid not in places:
-                until = max(until, w.persons[pid].under_way.until)
+            if pid in to and (riding := _riding(places, w, pid)) is not None:
+                until = max(until, riding.until)
             sent[e.id, name] = Letter(e.id, name, ch, begun, until, place=pid not in to, lost=days is None)
         if sent[e.id, name].until == sent[e.id, name].begun and not sent[e.id, name].lost:
             here.append((pid, e, ch))
@@ -89,25 +100,41 @@ def send(self, fan: list, papers: dict, channel: str) -> list:
 def deliver(self, last: int) -> Post:
     """Everything of `World.under_way` due by day `last` of this season, taken out of it. A letter waits for a reader on a road until the day he arrives. One whose reader has died comes back: its
     writer learns so after as many days again, and so at once of one no road could take."""
-    w, waiting, got = self.w, [], Post([], [])
-    queue, reached = list(w.under_way), set()
+    w, waiting, got = self.w, [], Post([], [], [])
+    queue, reached, towns = list(w.under_way), set(), {}
+    due_now = {x.event for x in queue if x.until <= (w.tick, last)}
+    events = {e.id: e for e in w.log if e.id in due_now} if due_now else {}
+    by_name = {(x.to, x.event) for x in queue if not x.place}   # served by name, and not again with his neighbours
+
+    def townsfolk(day: int) -> dict:
+        """`{place: who stood there on `day`}`, places as `_key` has them."""
+        if day not in towns:
+            there, keys, out = w.places_at(day), {}, {}
+            for pid in sorted(there):
+                at = there[pid]
+                if at not in keys:
+                    keys[at] = _key(w, at)
+                if pid in w.persons:
+                    out.setdefault(keys[at], []).append(pid)
+            towns[day] = out
+        return towns[day]
+
     for x in queue:                                             # a lapsed letter due back in the same stretch joins the end of it
         if x.until > (w.tick, last):
             waiting.append(x)
             continue
-        e, due = event_by_id(w, x.event), x.until[1] if x.until[0] == w.tick else FIRST_DAY
+        e, due = events[x.event], x.until[1] if x.until[0] == w.tick else FIRST_DAY
         if x.place:
-            there = w.places_at(due)
-            for pid in sorted(there):
-                if _key(w, there[pid]) == x.to and pid in w.persons and (pid, e.id) not in reached and not _has(w, w.persons[pid], e):
+            for pid in townsfolk(due).get(x.to, ()):
+                if (pid, e.id) not in reached and (pid, e.id) not in by_name and not _has(w, w.persons[pid], e):
                     reached.add((pid, e.id))
-                    got.pairs.append((pid, replace(e, day=due), x.channel))
+                    got.news.append((pid, replace(e, day=due), x.channel))
             continue
         day = next((d for d in w.days_from(due) if x.to in w.places_at(d)), None)
         if day is None and x.to not in w.persons or x.lost:
             if x.about is None:
                 back = x.until if x.lost else day_after(w.fixtures, x.until, _days(w, x))
-                queue.append(Letter(x.event, world_q.causing_act(w, e).actor, x.channel, x.until, back, about=x.to))
+                queue.append(Letter(x.event, causing_act(w, e).actor, x.channel, x.until, back, about=x.to))
             continue
         p = w.persons.get(x.to)
         if p is None:
@@ -119,7 +146,7 @@ def deliver(self, last: int) -> Post:
         if x.about is not None:
             got.lapsed.append((x.to, e, x.about, day))
         else:
-            got.pairs.append((x.to, replace(e, day=day), x.channel))
+            got.read.append((x.to, replace(e, day=day), x.channel))
     w.under_way[:] = waiting
     return got
 

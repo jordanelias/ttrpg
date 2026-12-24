@@ -48,7 +48,7 @@ from .carriers import (
 )
 from .ids import H
 from .acts import ActStore
-from .containment import home_of
+from .containment import home_map, home_of
 from .gate import (
     EDGE, ENTITY, STAGED, TENURE_WRITE_CLASSES, Change, Gate, NoToken, Subject, Token, no_op,
     not_yours, refuse_unauthored)
@@ -1421,20 +1421,20 @@ class World:
         return self._kept_on(e)[1]
 
     def _kept_on(self, e) -> tuple:
-        """What the driver kept on the last day at or before `e`'s own; `(None, None)` where it kept none."""
+        """What the driver kept on the last day at or before `e`'s own; `(None, None, None)` where it kept none."""
         if not e.day or e.emitted_at != self.tick:
-            return None, None
+            return None, None, None
         return self._kept_at(e.day)
 
     def _kept_at(self, day: int) -> tuple:
         kept = self._kept_days.get(day)
         if kept is None:            # nobody acted on that day: as the last day before it left things
-            kept = self._kept_days.get(max((d for d in self._kept_days if d < day), default=None), (None, None))
+            kept = self._kept_days.get(max((d for d in self._kept_days if d < day), default=None), (None, None, None))
         return kept
 
     def places_at(self, day: int) -> dict:
         """v17 M.D2: where everyone stood on `day` of this season, as `places_on` reads it for an Event; as they stand now where no day was kept."""
-        places = self._kept_at(day)[0]
+        places = self._kept_at(day)[0 if day in self._kept_days else 2]         # who set out on the last day kept was there on it, and is not there after it
         return home_map(self) if places is None else places
 
     def days_from(self, day: int) -> tuple:
