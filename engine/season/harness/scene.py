@@ -77,7 +77,7 @@ def _roll_world(seed: int) -> Any:
     w.offices["off_bench"] = Office("off_bench", "Bench", "ostvik", ["issue", "determine"], scope_rung="ostvik", faction="Crown")
     w.add_tenure(Tenure("t_carin_watch", CARIN, ROLL_SEAT, "hold", since=0))
     w.add_tenure(Tenure("t_warden_bench", WARDEN, "off_bench", "hold", since=0))
-    w.records["rec_warrant"] = Record("rec_warrant", "ostvik", "dispensation", subject_matter=dict(terms=BAILIFF, to=CARIN, at=None, force=None))
+    w.records["rec_warrant"] = Record("rec_warrant", "ostvik", "dispensation", subject_matter=dict(terms=BAILIFF, to=CARIN, at=None, force=None, warrant=True))
     w.add_tenure(Tenure("t_warrant", CARIN, "rec_warrant", "hold", since=0))
     w.acts.append(Act(id="a_warrant", actor=WARDEN, verb="issue", via="off_bench", payload={"subject": BAILIFF, "to": CARIN}))
     w.log.append(Event("e_warrant", "dispensation.issued", [about(w, "rec_warrant")], ["a_warrant"], 0))

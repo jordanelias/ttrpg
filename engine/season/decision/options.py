@@ -21,6 +21,7 @@ from typing import Any, Callable, Optional
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
+from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.instruments import forms_made_by                 # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
@@ -72,6 +73,7 @@ _DISPOSAL_KINDS = frozenset(DISPOSAL_EVENTS.values())
 
 # B27.31: the Event kinds whose claim in a judge's own ledger brings a matter before him docketed -- a docketing, or a sitting fired (`data/verbs.py`).
 DOCKET_PREDICATES = DOCKETING_KINDS | {FIRED_KIND}
+CITABLE_OCCASION = "citable"     # `world_q.OCCASION_TERMS`: the claims and papers a speech on the matter could file
 CHARGE_CONJUNCT = "charge"       # the `requires_typed` conjunct name (`verb_table.yaml`) whose `said` is the wrong he holds, not the newest thing about the man
 
 
@@ -113,7 +115,16 @@ def _kin_wrong(p: Person, referent: str) -> bool:
     return not any(t.kind == "kin" and t.live and t.object == referent for t in p.tenures) or bool(held_against(p, referent))
 
 
-OFFER_NEEDS = {"kin_wrong": _kin_wrong}
+def _stocked(p: Person, referent: str) -> bool:
+    """One man eats at no larder, so he may always rest himself. Otherwise: his newest claims about the place he stands name no food (every kind he has news of is at zero) -> not stocked. No news is no claim against it."""
+    if referent == p.id and not p.is_cohort:
+        return True
+    here = containing_rung_of(p)
+    news = _newest_stores(p, here) if here is not None else {}
+    return not news or any(v > 0 for v in news.values())
+
+
+OFFER_NEEDS = {"kin_wrong": _kin_wrong, "stocked": _stocked}
 if set(OFFER_NEEDS_BY_VERB.values()) - set(OFFER_NEEDS):
     raise Unspecified(f"`rosters.yaml: offer_needs` names {sorted(set(OFFER_NEEDS_BY_VERB.values()) - set(OFFER_NEEDS))}, which no reader answers", "rosters.yaml -- offer_needs",
                       needs="a reader in `decision/options.py::OFFER_NEEDS`", law="OFFER/3 -- an offer is narrowed by a need the filter can read")
@@ -473,7 +484,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if records is None:
                 records = held_record_claims(p, tick, decay)
             warranted = {_content_answer(c, "subject") for c in records
-                         if content_kind(c) == warrant_kind}
+                         if content_kind(c) == warrant_kind and is_warrant(warrant_kind, content_said(c))}
             # B29.01 (`14_VERBS_PHYSICAL_A` A1 [ASSUMPTION; medium; Jordan to correct; revert: drop this block, and `warranted` is
             # the held set alone]): AND THE PERSONS A WARRANT ADDRESSED TO HIM NAMES, which his own ledger reads (`addressed_terms`: a
             # document he saw made or was told of, the maker's hand keeping it) AND the question carries as `Person`
@@ -817,13 +828,16 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         cand_ops = rig_offer(p, v, verb, subject, cand_ops, fx)
                     if contexts:                 # B15.08: the context that admitted this subject (set above where the decline reads it)
                         cand_ops = {**cand_ops, CONTEXT_KEY: context_of[subject]}
+                    # v17 OFFER/5 (W5): A FILING SPEECH IS OFFERED ONLY WHERE IT HAS SOMETHING TO FILE -- the ids `questions_for` stamped `citable` (`world_q.citable_to`, the fold's own reader).
+                    citable = frozenset(i for i, name in q.occasions if name == CITABLE_OCCASION) if cites_of else frozenset()
                     for place, concl in enumerate(conclusions):
                         c_ops = cand_ops
                         if concl is not None:
                             c_ops = {**cand_ops, CONCLUDED_KEY: concl[0], CITES_KEY: concl[1]}
                             if len(conclusions) > 1:
                                 c_ops[CONCLUDED_RANK_KEY] = place
-                        out.append(Candidate(verb, subject, operands=c_ops))
+                        if not cites_of:
+                            out.append(Candidate(verb, subject, operands=c_ops))
                         # B24.27 (EVID_B edit 6; FI_05_B E-1): AND THE SPEECH THAT CITES, where he holds claims about the matter a speech could be admitted on -- the one variant citing
                         # ALL of them (`held_cites`), each with the `Said` it carries (`CITED_KEY`, copied out of his own ledger now, as `said` is), and the Records he holds whose content names the matter (`held_record_claims`' `subject`, B24.43: a Record's id is cited, its content claim is the reading that names the matter). The variant above, citing nothing, is the
                         # speech as it was. It rides the same score terms; what it costs is the room learning the items and their chain (E-7).
@@ -831,10 +845,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         if cites_of and subject != p.id:
                             if subject not in held_of_entity:
                                 held_of_entity[subject] = held_cites(p.ledger, subject)
-                            cited_held = held_of_entity[subject]      # NOT `held`: that name is the person's titles above (`OWN_TITLE_DECLINES`), read by every later verb of this call
+                            cited_held = tuple(c for c in held_of_entity[subject] if c.id in citable)      # NOT `held`: that name is the person's titles above (`OWN_TITLE_DECLINES`), read by every later verb of this call
                             if records is None:
                                 records = held_record_claims(p, tick, decay)
-                            kept = tuple(dict.fromkeys(c.subject for c in records if _content_answer(c, "subject") == subject))      # B24.43: the Records he holds whose content names the matter
+                            kept = tuple(dict.fromkeys(c.subject for c in records if c.subject in citable and _content_answer(c, "subject") == subject))      # B24.43: the Records he holds whose content names the matter
                             if cited_held or kept:
                                 out.append(Candidate(verb, subject, operands={**c_ops, CITES_KEY: tuple(c.id for c in cited_held) + kept, CITED_KEY: {c.id: cited_said(c) for c in cited_held}}))
     return out
@@ -975,12 +989,12 @@ def _crime_context(p: Person, q: Question, r: str, records: list, memo: dict) ->
     maker's hand (B29.02; `addressed_terms`), or `r` is stamped `Detainee` on his question (a live `detain`
     on a seat he holds: `arrest`'s and `capture`'s custody, `world_q.detainees_held`).
     THE ADDRESSEE TEST NARROWS "A WARRANT HIS SEAT ISSUED OR HOLDS" [ASSUMPTION; medium; Jordan to correct; revert:
-    drop the `addressed_to` test]: a dispensation whose `terms` is a person is a warrant to the tree
-    (`warrant_sourced`), so the maker of any writ about the King held a "warrant" against him. The man a warrant charges is its addressee, not its maker."""
+    drop the `addressed_to` test]: the maker of a warrant about the King keeps it in his hand and is not charged by it. The man a warrant charges is its addressee, not its maker.
+    Only a paper carrying the warrant mark counts (`data/rosters.py::is_warrant`, v17 NOTICE/2)."""
     if "heard" not in memo:            # B29.02 (`14_VERBS_PHYSICAL_A` A2): AND A WARRANT ADDRESSED TO HIM THAT HE HAS ONLY HEARD OF, its Record left in its maker's hand (`addressed_terms`, the reading `arrest` forms on)
         memo["heard"] = {t for k in _WARRANT_KINDS for t in addressed_terms(p, k, *memo.get("fade", (0, 0)))}
     return (r in q.referents_for(DETAINEE_CLASS) or r in memo["heard"]
-            or any(content_kind(c) in _WARRANT_KINDS and _content_answer(c, "subject") == r
+            or any(is_warrant(content_kind(c), content_said(c)) and _content_answer(c, "subject") == r
                    and addressed_to(content_said(c), p.id) for c in records))
 
 
@@ -1551,7 +1565,7 @@ def document_read(p: Person, rid, tick: int = 0, decay: int = 0) -> Optional["Cl
 
 
 def addressed_terms(p: Person, kind: str, tick: int = 0, decay: int = 0) -> tuple:
-    """THE `subject` (A DISPENSATION'S `terms`) OF EACH DOCUMENT OF `kind` THAT `p`'S OWN LEDGER READS AS ADDRESSED TO HIM -- B29.01
+    """THE `subject` (A DISPENSATION'S `terms`) OF EACH WARRANT (`is_warrant`) OF `kind` THAT `p`'S OWN LEDGER READS AS ADDRESSED TO HIM -- B29.01
     (`14_VERBS_PHYSICAL_A` A1), the person-side twin of `world_q.addressed_records`' reading: the newest `content:<kind>` claim on each
     document (`document_read`, held or only heard), kept where its addressee list names him (`person_q.addressed_to`, the one owner of the
     test), answered through `record_sourced_operands`' `subject` key. The document may stay in its maker's hand: `loop/witness.py` deposits
@@ -1559,7 +1573,7 @@ def addressed_terms(p: Person, kind: str, tick: int = 0, decay: int = 0) -> tupl
     out = []
     for rid in dict.fromkeys(c.subject for c in p.ledger if content_kind(c) == kind):
         c = document_read(p, rid, tick, decay)
-        if c is not None and content_kind(c) == kind and addressed_to(content_said(c), p.id):
+        if c is not None and content_kind(c) == kind and is_warrant(kind, content_said(c)) and addressed_to(content_said(c), p.id):
             t = _content_answer(c, "subject")
             if t is not None:
                 out.append(t)
@@ -2202,6 +2216,11 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     # lord who assumes a vacant seat. Appended after the known, so their bags keep their order.
     if row.counterparty_may_be_self and p.id not in people:
         people = tuple(people) + (p.id,)
+    # ORDERS/2: A ROW THAT ANSWERS A VACANCY FANS ONLY OVER THE PERSONS THE VACANCY NAMES (`world_q.questions_for`'s stamp: those who may sit, `gate.may_sit`), so no seat is offered on a population.
+    sitting = "vacancy" in (OCCASION_NARROWS.get(row.verb) or ())
+    if sitting:
+        sitters = {i for i, name in q.occasions if name == "vacancy"}
+        people = tuple(x for x in people if x in sitters)
     out = []
     for who in people:
         ops = _operands(p, row, q, subject, fx, {n: who for n in fan}, seat)
@@ -2218,7 +2237,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
             continue
         given = {n: _content_answer(c, n) for n in fan}
         key = tuple(given.values())
-        if None in key or key in formed or ((row.counterparty_class or answering) and not set(key) <= allowed):
+        if None in key or key in formed or ((row.counterparty_class or answering) and not set(key) <= allowed) or (sitting and not set(key) <= sitters):
             continue
         ops = _operands(p, row, q, subject, fx, given, seat, held=c)
         if ops is not None:

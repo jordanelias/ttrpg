@@ -525,3 +525,6 @@ def test_after_the_case_the_bench_is_offered_a_warrant_on_the_accused():
         w.fixtures = played
     assert kinds[0] in ("warrant.issued", "warrant.ignored"), kinds
     assert world_q.warrants_for(w, _CJ_WATCH, _CJ_CLERK) == ("rec:wr",) and world_q.warrants_for(w, _CJ_WATCH, _CJ_COPYIST) == ()
+    # v17 NOTICE/2: AN ERRAND IS NO WARRANT. The same man named in the same place by an unmarked `dispensation` (an order) licenses nothing.
+    assert w.records["rec:wr"].subject_matter.pop("warrant") is True
+    assert world_q.warrants_for(w, _CJ_WATCH, _CJ_CLERK) == ()

@@ -9763,6 +9763,46 @@ rows:
     cite:      "B51.14's commit body (a991c5dc): 'the link removes every thread at seed 0 and all but one at seed 1. Reported, not investigated or fixed here.'; B51.13's body (8d1a0e18): 'NOT RUN: the four-season grid'"
     source:    "workplan v16 R01.motion/2 (B51.13, B51.14, B51.07); S-R01's close"
 
+  # block INST
+  - id:        H-1702
+    tier:      1
+    hole:      "WHAT A WON FIELD DOES AFTER IT (B20.14, SCN section G). The item names the switch and no document gives the aftermath's magnitude beyond one row a winner, so the arm is declared and swept. Rowed by INST-4: the setting was read with no `site:` here, so a case reading it read `HALTS` on check R5."
+    kind:      "ARM"
+    owner:     "`loop/effects_combat.py::_eff_march`, the one reader, which refuses any other string (`rosters.yaml` `field_aftermaths`)"
+    grade:     "assumption"
+    default:   "withdraw -- SHIPPED: each routed defender who is not removed goes to the nearest rung his faction holds above the field, and one negative row toward his own faction eases off each winner. off is the control: the field as B20.13 left it. Revert: `off`."
+    site:      "Fixtures field_aftermath, read by `loop/effects_combat.py::_eff_march`"
+    sweep:     ["off", withdraw]
+    unblocks:  "none: a row for a setting already built"
+    cite:      "`engine/season/tests/test_march.py` (the `field_aftermath: off` control)"
+    source:    "B20.14 (`04_MB_playable_field_scenario.md`); rowed by INST-4, workplan v17 part 5 §6"
+
+  - id:        H-1703
+    tier:      1
+    hole:      "HOW MANY FIELDS A COMMANDER'S BELIEF ABOUT A FIELD SAMPLES (B20.13). The item names the count (seed 40) and no document gives how often a commander runs a field in his head. The sister setting is `believed_fight_samples` (H-568). Rowed by INST-4."
+    kind:      "NUMBER"
+    owner:     "`seam/wrappers/_estimate.py::samples_of`, asked by `seam/wrappers/mass_battle.py` for the believer's call"
+    grade:     "assumption"
+    default:   "40 -- SHIPPED: a belief is not a measurement, and a field costs more than a fight; the display's `estimate_samples` stays the display's. Any whole number >= 1; anything else raises in the reader."
+    site:      "Fixtures believed_field_samples, read by `engine/season/seam/wrappers/_estimate.py::samples_of` through `seam/wrappers/mass_battle.py`"
+    sweep:     [20, 40, 400]
+    unblocks:  "none: a row for a setting already built"
+    cite:      "[ASSUMPTION; Jordan to correct]: the value and sweep B20.13 states in `data/fixtures.py`"
+    source:    "B20.13 (RES §5, `U5b_MB_residue.md`); rowed by INST-4, workplan v17 part 5 §6"
+
+  - id:        H-1704
+    tier:      1
+    hole:      "THE POOL SCALE OF AN ENDING OVER THE CONDITION OF SITES (B12b.05). The row's pool is the count of its selected Sites still above the band times this. NO SHIPPED ENDING READS IT: only a `site_band` row of `rosters.yaml: endings` does, and none ships. Rowed by INST-4."
+    kind:      "NUMBER"
+    owner:     "`queries/world_q.py`, the `site_band` branch of the endings reader"
+    grade:     "assumption"
+    default:   "1.0 -- SHIPPED: the unscaled count. [CALIBRATE: pool scale and per-Site obstacle, joint calibration, OWED §B]. Revert: none, no roster row reads it. No sweep points are stated; they are owed with that calibration."
+    site:      "Fixtures site_band_pool_scale, read by the `site_band` branch of the endings reader in `engine/season/queries/world_q.py`; no shipped row reaches it"
+    sweep:     []
+    unblocks:  "none: a row for a setting already built"
+    cite:      "[ASSUMPTION; medium; Jordan to correct], as `data/fixtures.py` states it"
+    source:    "B12b.05 (`09_WR_B_weather_with_memory_and_the_year` edit 4); rowed by INST-4, workplan v17 part 5 §6"
+
   # block EVENTS
   - id:        H-2241
     tier:      1
@@ -9815,6 +9855,33 @@ rows:
     unblocks:  "the end of the realm condition `dearth`, which S3d and the era rule read"
     cite:      "v17 HARDSHIP/1; `tests/test_hunger.py` runs the shipped value; the other arms have not been run"
     source:    "workplan v17 part 2, HARDSHIP/1"
+
+# block SPANS
+  - id:        H-2281
+    tier:      1
+    hole:      "HOW LONG A WAR MUST STAND BEFORE IT ENDS AN ERA OF PEACE (v17 SPANS/3, S4). Jordan's R29 gives two seasons; only a war ends a peace (`COORD/20_reconciled.md` N4). A trouble has stood `last - opened + 1` seasons."
+    kind:      "NUMBER"
+    owner:     "Jordan (R29); `queries/world_q.py::_peace_cuts`, the one reader"
+    grade:     "assumption"
+    default:   "2 -- SHIPPED, R29's own words"
+    site:      "Fixtures era_war_seasons, read only by queries/world_q.py::_peace_cuts"
+    sweep:     [1, 2, 3, 4]
+    unblocks:  "the era cut; SPANS/4 (regimes) and SPANS/5 (the ending's quiet count uses its sibling H-2282)"
+    cite:      "`tests/test_strife_flows.py` (the S4 tests) runs the shipped value; the other arms have not been run"
+    source:    "workplan v17 part 2, SPANS/3"
+
+  - id:        H-2282
+    tier:      1
+    hole:      "HOW LONG THE REALM MUST BE QUIET FOR A PEACE TO BEGIN (v17 SPANS/3, S4): seasons since the last major trouble was resolved, none standing. No document gives it."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `queries/world_q.py::_peace_cuts`, the one reader"
+    grade:     "assumption"
+    default:   "2 -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures era_quiet_seasons, read by queries/world_q.py::_peace_cuts"
+    sweep:     [1, 2, 3, 4]
+    unblocks:  "the return to peace; SPANS/5's quiet count"
+    cite:      "`tests/test_strife_flows.py` (the S4 tests) runs the shipped value; the other arms have not been run"
+    source:    "workplan v17 part 2, SPANS/3"
 
 discharges:
   D1:   "row:H-01"
