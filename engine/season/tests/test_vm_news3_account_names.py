@@ -31,22 +31,22 @@ def test_an_old_account_without_the_key_still_loads():
 
 
 def test_the_writer_is_offered_give_to_the_person_his_account_concerns():
-    from ..loop.driver import SeasonDriver, mint_token
     from ..data.matrix import WriteClass
+    from ..loop.driver import SeasonDriver, mint_token
+    from .test_in12_covenant import DUKE, OTHER, _world
     for seed in range(20):      # the writing is drawn: take the first seed at which the paper comes out
-        w = P.tiny_world()
+        w, d = _world()
         w.world_seed = seed
-        d = SeasonDriver(w)
-        hear(w, "p_low", "p_mid")
-        said = Said("p_mid", "condition:granary", 7, 1, ())
-        a = Act(id="acc", actor="p_low", verb="create_record", payload={"subject": "p_mid", SAID_KEY: said})
+        hear(w, DUKE, OTHER)
+        said = Said(OTHER, "condition:granary", 7, 1, ())
+        a = Act(id="acc", actor=DUKE, verb="create_record", payload={"subject": OTHER, SAID_KEY: said})
         out = d.resolve(mint_token(w, WriteClass.ACTS), [a], contest_max_depth=w.fixtures.get("contest_max_depth"))
         if "rec:acc" in w.records:
             break
     assert "rec:acc" in w.records, [e.kind for e in out]
     w.log.extend(out)
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
-    p = w.persons["p_low"]
-    q = Question("q:n3", "claim_landed", ("Hh",), None)
+    p = w.persons[DUKE]
+    q = Question("q:n3", "claim_landed", ("S",), None)
     gives = [c for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "give" and c.subject == "rec:acc"]
-    assert [c.operands.get("to") for c in gives] == ["p_mid"], ([e.kind for e in out], gives)
+    assert [c.operands.get("to") for c in gives] == [OTHER], ([e.kind for e in out], gives)
