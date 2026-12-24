@@ -139,7 +139,7 @@ def fall_due(self, token: Token, day: int) -> tuple:
     if not due:
         return [], []
     w.step, w.frozen = Step.RESOLVE, False          # barrier 3's own writes, a moment before RESOLVE opens the day: a departure from `04` §A.2's row for this module, whose token is CALENDAR's (CONVENTION)
-    w.write("booked", token, lambda: w.booked.__setitem__(slice(None), [b for b in w.booked if b not in due]),
+    w.write("booked", token, lambda: w.booked.__setitem__(slice(None), [b for b in w.booked if (b["season"], b["day"]) != (w.tick, day)]),
             record_kind="Booking", fieldname="day", driver="Event")
     events, scenes = [], []
     for b in due:

@@ -29,11 +29,16 @@ def day_after(fx, when: tuple, days: int) -> tuple:
     return season + over, at + FIRST_DAY
 
 
+def span(when: tuple, days: int) -> set:
+    """The `days` running days of one season that begin on `when`, each `(season, day)`."""
+    return {(when[0], when[1] + n) for n in range(days)}
+
+
 def first_free(fx, taken, when: tuple, days: int, last: Optional[tuple] = None) -> Optional[tuple]:
     """The first `(season, day)` from `when` on where `days` running days of one season are none of them in `taken` (a set of such days); `None` where it would begin after `last`."""
     while last is None or when <= last:
         season, day = when
-        if day + days - 1 <= season_days(fx) and not any((season, day + n) in taken for n in range(days)):
+        if day + days - 1 <= season_days(fx) and span(when, days).isdisjoint(taken):
             return when
         when = day_after(fx, when, 1)
     return None

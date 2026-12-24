@@ -32,7 +32,7 @@ from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `
 from engine.dice_engine.fmath import ltr_sum
 
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
-from ..data.days import LETTERS, MET, Reach                      # v17 M.C: `reach_query`
+from ..data.days import LETTERS, MET, Reach, span                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
@@ -4818,7 +4818,7 @@ def booked_days(w: World) -> dict:
     out: dict = {}
     for b in w.booked:
         for who in (b["asker"], b["asked"]):
-            out.setdefault(who, set()).update((b["season"], b["day"] + n) for n in range(b["days"]))
+            out.setdefault(who, set()).update(span((b["season"], b["day"]), b["days"]))
     return out
 
 

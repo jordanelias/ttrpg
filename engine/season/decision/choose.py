@@ -34,7 +34,7 @@ from typing import Any, Callable, NamedTuple, Optional
 from engine.dice_engine import fmath
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
-from ..data.days import LATER, MET, NO, ORDER, REPLY, SITTING, SMALL, WROTE, YES, day_after, first_free
+from ..data.days import LATER, MET, NO, ORDER, REPLY, SITTING, SMALL, WROTE, YES, day_after, first_free, span
 from ..data.rosters import CHALLENGE_KIND, JOURNEY_VERBS, RUNG_KINDS, STANCE_MAX, collection_class
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
@@ -711,16 +711,13 @@ def settle_requests(requests: list, taken: dict, fx: "Fixtures", season: int, la
         own = {(season, day) for day in r.days}
         asking, when = min(own), None
         one -= own
-        if r.said == YES and r.many:
+        if r.said == YES and (r.many or not own & (one | other)):
             one |= own
+            if not r.many:
+                other |= own
             out[r.scene] = YES, asking
             continue
         if r.said == YES:
-            if not own & (one | other):
-                one |= own
-                other |= own
-                out[r.scene] = YES, asking
-                continue
             when = first_free(fx, one | other, asking, len(own), (season, last))
         said = r.said if when is not None or r.said == NO else LATER
         if said != YES:
@@ -728,7 +725,7 @@ def settle_requests(requests: list, taken: dict, fx: "Fixtures", season: int, la
         if said == LATER:
             when = first_free(fx, one | other, day_after(fx, (season, last), 1), len(own))
         if when is not None:
-            meeting = {(when[0], when[1] + n) for n in range(len(own))}
+            meeting = span(when, len(own))
             one |= meeting
             other |= meeting
         out[r.scene] = said, when

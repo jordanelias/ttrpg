@@ -45,7 +45,7 @@ from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
 from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, HEAD_SEATS, JOURNEY_VERBS, SEASONS_OF_YEAR
-from ..data.days import LATER, MET, NO, REPLY, WROTE, YES, season_days, stretch_days
+from ..data.days import LATER, MET, NO, REPLY, WROTE, YES, season_days, span, stretch_days
 from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
@@ -310,7 +310,8 @@ def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promise
 
     The approaches are taken in the fold's own order (`_canonical_order`: the day first), which does not depend on the order people are stored in; two callers may want one day, so it
     cannot be settled person by person. `answer(person, view, act)` is the chooser's second entry (`boot/chooser.py`), asked with what that person decided on. What was said is left on
-    the Scene (`Scene.asked`) and in the days each has something on (`_busy`); RESOLVE carries it out and decides nothing."""
+    the Scene (`Scene.asked`) and in the days each has something on (`_busy`); RESOLVE carries it out and decides nothing.
+    ⚠ `04` §A.2 gives this step the frozen World "for `sense` only"; who stands with whom and what is booked are read here, as `reach_query` is above (CONVENTION, the same departure)."""
     w = self.w
     approach: dict = {}                     # lead act id -> (its Scene, whom it asks)
     for sc in scenes.values():
@@ -344,7 +345,7 @@ def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promise
         said, when = settled[r.scene]
         if said == LATER:
             for pid in (r.asker, r.asked):
-                promised.setdefault(pid, set()).update((when[0], when[1] + n) for n in range(len(r.days)))
+                promised.setdefault(pid, set()).update(span(when, len(r.days)))
     for pid, days in taken.items():
         self._busy[pid] = {day for season, day in days - after.get(pid, set()) - promised.get(pid, set()) if season == w.tick}
     for r in requests:
