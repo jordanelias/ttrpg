@@ -56,7 +56,7 @@ A drought card changes the year's spell and leaves the harvest to the draw.
 
 A foreign power acts through its people, who can be met, bribed, watched or arrested. Instructions that
 reach the envoy alone need a way for an event to inform one person; whether the current news rules allow
-it is the first thing that card must show. Foreign armies wait (`00_head.md` §5).
+it is the first thing that card must show. Foreign powers get no armies for now (ED-WR-0079).
 
 **Limits.** At most one season card in a territory and three in the realm each season; a card does not recur
 in a territory for eight seasons; the card's name is written into the record of the change, so recurrence is

@@ -4,7 +4,7 @@
 
 | file | holds |
 |---|---|
-| this file | the finding, how content reaches play, the order of work, the decisions that are yours |
+| this file | the finding, how content reaches play, the order of work, your decisions |
 | `01_events_and_decks.md` | events no character causes, the card deck, strife, counts |
 | `02_gaps.md` | what is missing, system by system, with its owner file, scale and step |
 | `03_verbs.md` | what each of the 75 verbs lacks |
@@ -85,14 +85,15 @@ seen 20, 13 and 14 times, and 0, 1 and 0 of those were in a territory whose harv
 If full stores nearly always cover a single bad season, the occasion will seldom arise, and the drought
 card (step 5), which lasts a year, is what gives it force.
 
-## 5. Decisions that are yours
+## 5. Your decisions
 
-Settled: each world starts with an old grievance, seeded at the start only (ED-WR-0077).
+| settled | ruling |
+|---|---|
+| Each world starts with an old grievance, seeded at the start only | ED-WR-0077 |
+| A settlement group is not tried; once local offices exist, the place's leader answers for it | ED-WR-0078 |
+| Foreign powers act through envoys and trade, and get no armies for now | ED-WR-0079 |
 
-| question | what differs in play | recommendation |
-|---|---|---|
-| How does a settlement group answer a charge? | The groups are more than half of all actors and cannot be tried | they are not tried; once local offices exist, the place's leader answers for them |
-| Do foreign powers act through envoys and trade, or also with armies? | Armies need a commander, a place to stand and a way to raise them, none of which exist for them | envoys and trade for now |
+None is open.
 
 All other content is drafted, shipped switched on, marked as an assumption and listed for you to correct, as
 the spent plan provided (§1.2 pt 2 of v16).
