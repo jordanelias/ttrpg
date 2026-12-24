@@ -190,17 +190,11 @@ def once(choose):
 
 
 def _one_pass(w: World) -> World:
-    """`U2`: RELEASE EVERYTHING A PERSON CHOSE IN LAP 0. Returns the same world, fixtures swept.
+    """v17 M.C: ONE STRETCH OF THE WHOLE SEASON, so everything a person chose is released in it. Returns the same world, fixtures swept.
 
-    ⚠ A probe whose claim needs several acts to reach ONE `resolve` — `A37`'s stratum ordering is
-    the clear case — cannot observe it under `scenes_per_lap = 1`, where each lap resolves one
-    act and the ordering is trivial by construction. This sweeps the RELEASE bound, not the budget:
-    `scene_budget` is untouched, so `ask_budget()` and every measurement resting on it are what
-    they were.
-
-    ⚠ IT IS NOT `season_laps = 1`, WHICH IS THE TICK'S OWN CONTROL ARM: that changes how many laps
-    the season runs and would change what these probes measure."""
-    w.fixtures = w.fixtures.sweep("scenes_per_lap", w.fixtures.get("scene_budget"))
+    ⚠ A probe whose claim is about ONE return of `choose` (the budget's two bounds, several acts in one fold) cannot be read where the same person is asked again in a later
+    stretch. What he may do in the season is untouched: `scene_budget` and `ask_budget()` are what they were."""
+    w.fixtures = w.fixtures.sweep("season_laps", 1)
     return w
 
 
@@ -391,7 +385,7 @@ def p2x():
     w = tiny_world()
     def choose(p, v, s, ask_budget):
         b = ask_budget()
-        return [Scene(f"sc{i}", p.id, [Act_(w, p, "speak", key=str(i))])
+        return [Scene(f"sc{i}", p.id, [Act_(w, p, "tie", key=str(i))])      # a meeting each: what one of the five is spent on
                 for i in range(b + 1)] if p.id == "p_king" else []
     _run(w, choose)
     return "UNREACHABLE"
@@ -400,16 +394,11 @@ def p2x():
 @probe("P2y", "several interactions inside one budgeted scene are lawful", "S26.3",
        by="construction",
        tests="a character must be able to do several things inside one scene without spending a second scene action "
-             "(at H-77's control cost of 1, which isolates the interaction bound; at the shipped extended cost of 2 "
-             "such a scene is priced and the budget refuses the same return)")
+             "(one meeting spends one of the five, whatever is done in it)")
 def p2y():
     # `U2`: ONE PASS — the claim counts every interaction the person's `b` scenes carry.
-    # ⚠ AT `extended_scene_cost` 1, H-77's CONTROL ARM (CP-T01-05): a scene is priced from the interaction
-    # slots it fills, not from a flag its caller sets, so `b` multi-interaction scenes cost `b x 2` at
-    # the shipped extended cost of 2 and the budget refuses them. The claim here is that the INTERACTION BOUND is separate from the
-    # scene count ("several interactions inside one scene"); at the control cost an extended scene is one
-    # scene action, which is the arm that isolates it.
-    w = _one_pass(tiny_world(DEFAULT_FIXTURES.sweep("extended_scene_cost", 1)))
+    # The claim here is that the INTERACTION BOUND is separate from the scene count: v17 M.C, what is done in one meeting spends one of the five.
+    w = _one_pass(tiny_world())
     cap = w.fixtures.get("interactions_per_scene")
     counted = {}
     def choose(p, v, s, ask_budget):
@@ -1949,19 +1938,12 @@ def a5():
     # ARM 1 -- REPRODUCIBILITY, through the real fold. The act array is shuffled before entry
     # and S32 rest 3's content-derived canonicalization restores one order, so two runs agree.
     def run_fold(reverse: bool) -> tuple[int, str]:
-        # ⚠ `U2`: ONE PASS, AND IT IS §0.1 pt 1 RATHER THAN CONVENIENCE. `choose` slices
-        # `[:ask_budget()]`, and under the scene tick `ask_budget()` is the REMAINDER -- so a
-        # re-deliberated person is handed a SHORTER prefix of `order`, and a prefix of the forward
-        # list is not the same SET as a prefix of the reversed one. The two arms would then be
-        # different experiments and the fixed point would differ for a reason that has nothing to
-        # do with summation order, which is the exact defect rev 3 of this probe recorded itself
-        # committing. Measured when it happened: 893 -> 905 in one arm and not the other.
-        w = _one_pass(tiny_world())
+        # v17 M.C: the five acts are submitted to ONE DAY'S fold, each in a scene of its own. A chooser's five acts would each take a day, and which day an act falls on is then
+        # the order it was chosen in: two orders are two seasons, which is a different experiment.
+        w = tiny_world()
         site = w.sites["site_harbour"]
         order = list(reversed(deltas)) if reverse else deltas
-        def choose(p, v, s, ask_budget):
-            if p.id != "p_low":
-                return []
+        def scenes(p):
             # the label is derived from the DELTA, not from the position, so reversing the
             # list changes only the SEQUENCE -- the set of acts is identical. Rev 3 caught
             # this: pairing the label to the index made the two arms different EXPERIMENTS
@@ -1983,10 +1965,12 @@ def a5():
             # are `work.unavailable` in BOTH arms and the fold applies +3, +4, +2. The order-independence
             # and id-collision assertions below still observe what they claim; the mixed-sign
             # sum-then-clamp-once case lives in `test_in12_step9.py` (a sabotage and a restore).
-            return [Act_(w, p, "work", key=str(d), payload={"site": site.id},
-                         changes=[apparatus_receipt(w, site.id, "alter", "Act", "condition", d)])
-                    for d in order][:ask_budget()]
-        r = _run(w, choose)
+            return {f"sc{d}": Scene(f"sc{d}", p.id, [Act_(w, p, "work", key=str(d), payload={"site": site.id},
+                                                          changes=[apparatus_receipt(w, site.id, "alter", "Act", "condition", d)])], day=1)
+                    for d in order}
+        driver = SeasonDriver(w)
+        driver.deliberate = lambda *_: scenes(w.persons["p_low"]) if driver.lap == 0 else {}
+        r = driver.season(NOCHOOSE, question=None)
         # ⚠ THE FALSIFIER THE ID FIX NEEDED AND DID NOT HAVE. Two of the five deltas were both
         # `3`, so two acts shared `H(seed, tick, actor, "act:work:3")` and minted Events with one
         # id — a five-way collision reduced to a two-way collision is not "fixed", and nothing
@@ -2511,16 +2495,15 @@ def a32():
     p = w.persons["p_king"]
     scenes = [Scene(f"a32s{i}", p.id, [Act_(w, p, "speak", key=f"{i}.{j}") for j in range(cap)])
               for i in range(b)]
-    spent = sum(sc.cost(fx.get("extended_scene_cost")) for sc in scenes)
     assert len(scenes) == b and sum(len(sc.acts) for sc in scenes) == b * cap
-    return (f"PASS BY CONSTRUCTION: {b} scenes carrying {b * cap} interactions, costing {spent} "
-            f"at an extended cost of {fx.get('extended_scene_cost')}. ⚠ REVISIONS 1-4 RAISED A "
+    return (f"PASS BY CONSTRUCTION: {b} scenes carrying {b * cap} interactions"
+            ". ⚠ REVISIONS 1-4 RAISED A "
             "`Collision` HERE -- 'THE BUDGET IS SETTLED AT ~5; THE IDENTITY IS NOT' -- and that "
             "was true when written. JORDAN RULED IT 2026-09-02: '5 scenes for a character to play "
             "per season'. The budgeted unit is the SCENE and #353's verbs are what happens INSIDE "
             "one, so the two readings the collision named are no longer both open. What the "
-            "ruling did NOT settle is `H-76` (how many interactions a scene admits), `H-77` (what "
-            "an extended one costs) and `H-78` (which interactions share one) -- three swept "
+            "ruling did NOT settle is `H-76` (how many interactions a scene admits) and `H-78` "
+            "(which interactions share one) -- two swept "
             "rows, because a ruling on the unit is not a ruling on its contents")
 
 
@@ -2728,25 +2711,22 @@ def f21():
        by="construction",
        tests="movement, binding decisions and social acts must be able to resolve in a fixed order relative to each other")
 def a37():
-    # `U2`: ONE PASS, because the claim is the ORDER of several acts inside one `resolve` — under
-    # the shipped `scenes_per_lap = 1` each lap resolves one act and the ordering is trivial.
+    # The claim is the ORDER of several acts of one day's fold (v17 M.C), so two people act on the first day.
     w = _one_pass(tiny_world())
     # Both acts must be ADMITTED, or `resolved` is empty and the order assertion is vacuous: `move`
     # needs a `contain` path from the mover to `to`, `utter` needs a claim held on its subject.
     _held_self(w, "p_low")
-    w.add_tenure(Tenure("t_a37_in", "p_low", "Hh", "contain", 0))
+    w.add_tenure(Tenure("t_a37_in", "p_other", "Hh", "contain", 0))
     w.add_tenure(Tenure("t_a37_hh", "Hh", "S", "contain", 0))
     seen = []
     def choose(p, v, s, ask_budget):
-        if p.id != "p_low":
-            return []
-        # deliberately submitted in REVERSE stratum order
         # W3: `decide` was an invented verb and the fold refuses it. What this probe tests is
         # that ACTS sort by their verb's stratum (`stratum_of`); the two verbs are at the two ends of S27's order (`social` 4, `movement` 0).
-        # `utter` since v9 SC-01 step 12 (`A28`'s note): a bare `speak` never reaches `resolved`.
+        # `utter` since v9 SC-01 step 12 (`A28`'s note): a bare `speak` never reaches `resolved`. `p_low` is asked before `p_other`, so the submission is in REVERSE stratum order.
         # [JUSTIFIED: stratum 4 is the last of S27's five strata (`STRATA`, 0..4), submitted first so the probe's order is the reverse of the fold's]
-        return [Act_(w, p, "utter", key="s4", payload={"subject": p.id}),
-                Act_(w, p, "move", key="s0", payload={"to": "S"})]
+        if p.id == "p_low":
+            return [Act_(w, p, "utter", key="s4", payload={"subject": p.id})]
+        return [Act_(w, p, "move", key="s0", payload={"to": "S"})] if p.id == "p_other" else []
     # `U2`: the subject is the fold's stratum ORDERING over one submitted set. See `once`.
     # `utter` is a contested cell, so the fold needs the caller's depth bound (`S39.3`).
     seen.extend((stratum_of(a), a.verb) for a in _run_d(w, once(choose), contest_max_depth=3).resolved)

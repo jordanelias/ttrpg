@@ -1283,8 +1283,9 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     What he has done this season, or been refused with nothing new heard since, he does not pack (`Allowance.done`).
 
     ⚠ WHAT SPENDS NEITHER FIVE HAS NO PRICE BUT DAYS, AND SOMETIMES NOT THAT, so the computed chooser asks two more things of it [ASSUMPTION; Jordan to correct; revert: drop
-    `leans`]: that he leans to it at all (a score above 0; `Ranked.leans`), and that an order about one matter goes to one person a stretch (the ranking forms one `issue` per
-    matter and executor: 210 for one ruler on three matters, seed 0). A player's own pick is asked neither.
+    `leans`]: that he leans to it at all (a score above 0; `Ranked.leans`), unless it is what he would do first, and that an order about one matter goes to one person a stretch
+    (the ranking forms one `issue` per matter and executor: 210 for one ruler on three matters, seed 0). So a man who cares for nothing does one thing a stretch, as he did
+    before days, and the rest of the days go to what he wants. A player's own pick is asked neither.
 
     `H-78`: `scene_packing_rule` is `greedy` (his order; shipped), `one_per_scene` (nothing joins a meeting) or `by_subject` (his order, what shares a subject taken together)."""
     rule = fx.get("scene_packing_rule")
@@ -1348,7 +1349,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 continue
         if r.form in left and left[r.form] <= 0:
             continue
-        if r.form not in left and leans is not None and not leans(c):
+        if r.form not in left and scenes and leans is not None and not leans(c):
             continue
         if r.form == ORDER and leans is not None and (c.verb, c.subject) in ordered:
             continue
