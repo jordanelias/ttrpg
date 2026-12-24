@@ -898,7 +898,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `uniform`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1282 -- `site: Fixtures training_mode`, graded `assumption`; the arm ships `ground` (R04.c4/2, ruling: nothing ships turned off), `uniform` is the control]
     training_mode="ground",            # `H-1282`, swept uniform (the control) / ground (SHIPPED) / ground with no row (the failure arm: nothing is planted)
-    # B22.23 (`14_VERBS_MILITARY_C` Edit 7; `04_MB_playable_field_scenario`'s one fixture): WHETHER, AND HOW FULL, THE ARMIES ARE AT THE WORLD'S MAKING (`boot/realm.py::build_realm`, through `harness/army_presets.py::install`).
+    # B22.23 (`14_VERBS_MILITARY_C` Edit 7; `04_MB_playable_field_scenario`'s one fixture): WHETHER, AND HOW FULL, THE ARMIES ARE AT THE WORLD'S MAKING (`boot/realm.py::build_realm`, through `boot/army_presets.py::install`).
     # `off` (the control) holds none, so nobody forms an army verb; `empty` has each faction's first leader who may wage mint an EMPTY army through the fold, which its commander then raises and
     # organises with the six verbs by his own choice; `mustered` is the whole preset army (`install`'s plan), the world-gen arm. Closed (`CLOSED_ARMS`).
     # [ASSUMPTION; medium; Jordan to correct; revert: `off`]
