@@ -25,11 +25,7 @@ from __future__ import annotations
 import pytest
 
 from engine.season.data import rosters as R
-<<<<<<< HEAD
-=======
-from engine.season.data.fixtures import DEFAULT_FIXTURES
 from engine.season.data.geography import geography
->>>>>>> origin/claude/content-places-map1
 from engine.season.data.matrix import WriteClass
 from engine.season.data.rosters import settlement_rung_id
 from engine.season.gaps import Unspecified
