@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from engine.season.data.verbs import VERB_TABLE
 from engine.season.epistemic import SEEN_PREDICATE, Seen
-from engine.season.queries.person_q import content_value
+from engine.season.queries.person_q import ABSENT_PREDICATE, content_value
 from engine.season.state.carriers import Claim, Question, Record, Tenure
 
 from .test_cr28_propositions_heard import HEARD, _question, _utter_witnessed
@@ -157,3 +157,18 @@ def test_offer6_no_tend_where_his_own_news_says_the_store_is_empty():
     assert tends() == []
     w.persons["tender"].ledger.append(Claim("c_full", "tender", "S", "stores:grain", 5, w.tick, "firsthand", 100, "own", 1))
     assert tends()
+
+
+def test_offer1_a_man_found_absent_is_offered_to_no_row_that_needs_him_as_its_to():
+    """`retain` and `tie` ask their `to` to be with the actor and take it from the referent, not from the hearers: a man found absent was still offered both."""
+    w, _ = _world(telling_hearers="seen_since_move")
+    _utter_witnessed(w, PRESENT)
+    _know(w, PRESENT, ABSENT)
+
+    def to_him():
+        return {c.verb for c in _formed(w, PRESENT, _question(w, PRESENT))
+                if any((c.operands or {}).get(k) == ABSENT for k in VERB_TABLE[c.verb].with_operands())}
+
+    assert {"retain", "tie"} <= to_him(), "control: he is offered both before he finds the man gone"
+    w.persons[PRESENT].ledger.append(Claim("c_gone", PRESENT, ABSENT, ABSENT_PREDICATE, "S", w.tick, "firsthand", 100, "own", 1))
+    assert to_him() == set()

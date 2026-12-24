@@ -677,6 +677,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                                               records=records, tick=tick)]
             if subject in delivered and subject not in plain:
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in to_of]
+            # v17 OFFER/1, THE OTHER OPERAND: the subject test above does not see a row whose `with` conjunct is on `to` when `to` is not fanned over hearers (`retain`, `tie`: `to` is the referent) or is
+            # fanned over the man who asked (`operand_bags`), so no bag names, in a `with` operand, a person he has found absent.
+            if gone:
+                bagged = [(st, ops) for st, ops in bagged if not any(ops.get(k) in gone and ops.get(k) != p.id for k in row.with_operands())]
             if vocations:                   # IN-12 step 9: one bag per vocation carried (above)
                 bagged = [(st, {**ops, voc_operand: k}) for st, ops in bagged for k in vocations]
             for st, ops in bagged:
