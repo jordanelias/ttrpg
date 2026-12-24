@@ -1,6 +1,6 @@
 # Jordan's season idea, adjudicated (2026-12-24)
 
-## Status: PROPOSED. Reference only; merging ratifies nothing in this file.
+## Status: PROPOSED, except the section "Jordan's answers", which records what Jordan ruled. Merging ratifies nothing else in this file.
 
 Jordan asked for this adjudication of their season idea (2026-12-24); Fable wrote it. It is one reading to decide from, not a ruling and not a plan.
 
@@ -9,6 +9,20 @@ Correction added by the coordinating session: where it says no obedience to a lo
 Read-only review. Nothing was built, run or committed. Figures about today's game are quoted from the draft time
 model on branch `claude/quirky-davinci-5ti0g2` (parts 2, 5 and 8) and were not re-run. A season is taken as 90
 days throughout; that number is my assumption, not a ruling.
+
+## Jordan's answers (2026-12-24)
+
+Jordan, verbatim, answering five questions in the order asked: "Plan, yes, yes, it goes to someone under you, yes"
+
+| asked | answered |
+|---|---|
+| Is your opening slate a plan or a commitment? (recommended: a plan) | Plan |
+| Keep a cap of five on meetings and fights you start? | yes |
+| Can you give an order after the season opens? (recommended: yes, travelling at a rider's pace) | yes |
+| What makes something an order rather than paperwork? (recommended: it goes to someone under you, or changes your own seat) | "it goes to someone under you" |
+| Counting in days needs an architecture rule rewritten. Approve that? | yes |
+
+The fourth answer names only the first half of the recommendation. Whether a change to your own seat (a toll, a law) also costs no time and no count is not answered here. The second answer adds a cap on meetings and fights beside the one on paperwork; it replaces the earlier "I think" position that the count was for administration only.
 
 ## 0. Verdict
 
