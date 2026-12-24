@@ -9,7 +9,7 @@ import pytest
 from ..data import days as D
 from ..data.days import ORDER, REPLY, WROTE
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..data.matrix import WriteClass
+from ..data.matrix import Step, WriteClass
 from ..data.requires import Observation
 from ..data.verbs import reach_of
 from ..decision.budget import Allowance
@@ -18,8 +18,10 @@ from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.resolve import _canonical_order, stratum_of
 from ..queries import world_q
+from ..queries.person_q import LedgerReader
 from ..queries.world_q import FIRED_KIND
 from ..state.carriers import Act, Candidate, Event, Person, Scene, Tenure
+from ..state.ids import ROOT
 
 
 def _season(w, choose=P.NOCHOOSE):
@@ -181,10 +183,20 @@ def test_what_he_does_not_lean_to_is_no_second_meeting_with_the_man_he_is_meetin
     ranked.leans = lambda c: c.verb == "tie"
     got = pack_scenes(Person("p_a"), ranked, _allow(), DEFAULT_FIXTURES, _mint)
     assert [[a.verb for a in sc.acts] for sc in got] == [["tie"], ["covenant"]]
+    full = Ranked([Candidate(v, s, {"to": "p_b"}) for v, s in (("tie", "p_b"), ("covenant", "t_x"), ("argue", "t_y"), ("argue", "t_z"))])
+    full.leans = lambda c: c.subject != "t_z"
+    assert len(pack_scenes(Person("p_a"), full, _allow(), DEFAULT_FIXTURES, _mint)) == 1, "nor when that meeting is full"
 
 
-def test_what_happened_on_a_day_is_seen_by_who_stood_there_that_day():
-    """`p_mid` speaks at the hearth on day 1 and is up at the settlement by day 10. WITNESS runs after both: the hearth heard him, the settlement did not."""
+def test_staying_on_in_a_meeting_does_not_push_out_what_he_ranked_above_it():
+    """Days 17 and 18 are left. Two meetings of a day fit; the three-day covenant he ranks last would push the second past the stretch."""
+    got = _pack([Candidate("tie", "p_b", {"to": "p_b"}), Candidate("tie", "p_c", {"to": "p_c"}), Candidate("covenant", "t_x", {"to": "p_b"})], _allow(day=17, last=18))
+    assert [(sc.acts[0].payload["to"], len(sc.acts), sc.days) for sc in got] == [("p_b", 1, 1), ("p_c", 1, 1)]
+
+
+@pytest.mark.parametrize("since", ["moved", "died"])
+def test_what_happened_on_a_day_is_seen_by_who_stood_there_that_day(since):
+    """`p_mid` speaks at the hearth on day 1 and by day 10 is up at the settlement, or dead. WITNESS runs after both: the hearth heard him, the settlement did not."""
     w = P.tiny_world()
     d = SeasonDriver(w)
     sc = [Scene(f"sc_{n}", pid, [Act(f"a_{n}", pid, "utter", payload={"subject": "S"}, scene=f"sc_{n}", day=n)], day=n) for n, pid in ((1, "p_mid"), (10, "p_other"))]
@@ -192,13 +204,18 @@ def test_what_happened_on_a_day_is_seen_by_who_stood_there_that_day():
     resolve = d.resolve
 
     def moving(token, acts, depth, scenes=None):          # this world has no road for `move` to draw on, so he is moved by hand on day 10
-        if d.day == 10:
+        if d.day == 10 and since == "died":
+            step, w.step = w.step, Step.MATTER            # a death by the one road that takes a person out, `World.remove_person`
+            w.write("Tenure", mint_token(w, WriteClass.MATTER), lambda: w.remove_person("p_mid"), record_kind="Tenure", fieldname="until", driver="Event",
+                    caused_person_exists="p_mid", emits="tenure.closed", subject="p_mid", causes=[ROOT])
+            w.step = step
+        elif d.day == 10:
             next(t for t in w.persons["p_mid"].tenures if t.kind == "contain" and t.live).until = w.tick
             w.add_tenure(Tenure("t_moved", "p_mid", "S", "contain", since=w.tick))
         return resolve(token, acts, depth, scenes=scenes)
     d.resolve = moving
     d.season(P.NOCHOOSE, None, contest_max_depth=1)
-    assert world_q.place_of(w, "p_mid") == "S", "he must have moved, or nothing was tested"
+    assert world_q.place_of(w, "p_mid") == ("S" if since == "moved" else None), "he must have moved or died, or nothing was tested"
     spoke = {e.id for e in w.log if e.causes and e.causes[0] == "a_1" and e.kind != "claim.deposited"}
     heard = {pid for pid, p in w.persons.items() for c in p.ledger if c.id in {P.H(w.world_seed, 0, pid, f"seen:{x}") for x in spoke}}
     assert "p_low" in heard and "p_high" not in heard, heard
@@ -216,6 +233,7 @@ def test_a_figure_read_again_on_a_later_day_is_held_as_he_last_saw_it():
     d.witness(mint_token(w, WriteClass.INTERIOR), list(w.log))
     held = [(c.lap, c.value) for c in w.persons["p_low"].ledger if c.predicate == "stores:grain"]
     assert held == [(2, 10), (9, 6)], held
+    assert LedgerReader(w.persons["p_low"].ledger).read("S", "stores:grain") == 6, "and it is what he believes"
 
 
 def _drive(w, choose):

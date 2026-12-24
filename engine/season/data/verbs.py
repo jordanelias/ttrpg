@@ -2081,10 +2081,8 @@ def opportunity_key(verb: str, subject, operands) -> Optional[tuple]:
     # realised act be realised again. A refused act through the wrong seat is never in the REALISED set (the
     # driver records realised acts only), and a PRECONDITION refusal is closed per seat by `refusal_key` below, so neither bars the same act
     # through the right seat.
-    # Two seat-acts formed in ONE deliberation share this key and BOTH survive: `loop/deliberate.py`
-    # filters only against what EARLIER laps realised (`_drop_what_was_already_done`, one call
-    # site) and a queued scene is released without re-filtering, so the key bars a twin only across
-    # a re-deliberation.
+    # Two seat-acts formed in ONE deliberation share this key and the packer takes the first (`decision/choose.py::pack_scenes`, v17 M.C);
+    # `loop/deliberate.py::_drop_what_was_already_done` bars one that an earlier stretch realised.
     digest = _command_digest(verb, operands)       # B22.21 item 4: two spoken army commands are two opportunities; the doctrine's step is the one, once a season
     if other is None or other == subject:
         return (verb, subject, digest) if digest else (verb, subject)

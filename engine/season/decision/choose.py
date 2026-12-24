@@ -1341,17 +1341,19 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         need = 1 + (c.operands or {}).get(EFFORT, 0)
         together = SITTING if r.form == SITTING else r.other if r.form in (MET, SMALL) else None
         sc = joins.get(together)
+        if sc is not None and leans is not None and not leans(c):
+            continue                     # what he would not do in a meeting he has is no reason for a second one
         if sc is not None and sc.slots + need <= width:
-            if leans is not None and not leans(c):
-                continue                 # what he would not do in a meeting he has is no reason for a second one
             longer = max(0, r.days - sc.days)
-            if day + longer - 1 <= allow.end:
-                sc.acts.append(act(carried, r.form, sc.lead[-1]))
-                sc.lead.append(carried)
-                sc.days += longer
-                day += longer
-                packed.add(chance)
-                continue
+            after = next((x.days for x in reversed(scenes[scenes.index(sc) + 1:]) if x.days), None)
+            if longer and (day + longer - 1 > allow.end or (after is not None and day - after + longer > allow.last)):
+                continue                 # to stay on for it would push out what he ranked above it
+            sc.acts.append(act(carried, r.form, sc.lead[-1]))
+            sc.lead.append(carried)
+            sc.days += longer
+            day += longer
+            packed.add(chance)
+            continue
         if r.form in left and left[r.form] <= 0:
             continue
         if r.form not in left and scenes and leans is not None and not leans(c):

@@ -1730,15 +1730,19 @@ def event_place(w: World, e, homes: Optional[dict] = None) -> Optional[str]:
     # A cover's anchor is the cover's id, and `place_of` of a Record is its LIVE holder's place
     # (or, once the holder's hold closed, `Record.rung` -- the actor's own id for a computed
     # `conceal`, which `remove_person` pops). Uncovered, the anchor IS the actor (tier 1).
-    # v17 M.C: WITNESS runs once a stretch, when the actor may have moved on: an Event of this season is placed by where people stood on its own day.
-    homes = w.places_on(e) or homes
+    # v17 M.C: WITNESS runs once a stretch, when the actor may have moved on: an Event of this season is placed by where people stood on its own day,
+    # a man who died on a later one included (`place_of` answers for the living alone).
+    then = w.places_on(e) or {}
+    homes = then or homes
     a = causing_act(w, e)
+    who = a.actor if a is not None else anchor_of(w, e)
+    if who in then:
+        return then[who]
     if a is not None:
         here = place_of(w, a.actor, homes)
         if here is None and any(c.subject == a.actor for c in e.changes):
             return w.departed_from(a.actor, e.emitted_at)     # the act's own receipt on a felled actor
         return here
-    who = anchor_of(w, e)
     here = place_of(w, who, homes)
     if here is not None:
         return here

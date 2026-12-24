@@ -605,9 +605,15 @@ def _newly_held_by(w, events) -> dict:
     return out
 
 
-def keep_newly_held(self, events: list) -> None:
-    """v17 M.C: who came to hold what on the day just folded, kept for the stretch's one WITNESS (`_newly_held_by`)."""
-    self._newly_held.update(_newly_held_by(self.w, events))
+def _holders_by(w, events) -> dict:
+    """`{Event id: (_newly_held_by's answer, hold_holder_news')}`: who holds what each Event moved, asked while the answer is still that Event's."""
+    held, news = _newly_held_by(w, events), deposit_holder_on(w)
+    return {e.id: (held[e.id], hold_holder_news(w, e) if news else ()) for e in events}
+
+
+def keep_holders(self, events: list) -> None:
+    """v17 M.C: who came to hold what, a Record or a seat, on the day just folded, kept for the stretch's one WITNESS: by then it may have passed on again."""
+    self._holders.update(_holders_by(self.w, events))
 
 
 # -- WITNESS -- barrier 4 -- THE JOIN (S28) -----------------------------
@@ -804,9 +810,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # `hold` finds no live holder and deposits nothing -- so only a handover newly reaches here.
     content_stem = RECORD_CONTENT.get("predicate")
     # ⚠⚠ `hold_force(w, rec.id)` ANSWERS WHO HOLDS IT NOW, not whom THIS Event's own change installed, so it is asked at the end of the Event's own day
-    # (`keep_newly_held`, v17 M.C): a Record given on day 2 and given on again on day 9 taught both men what it says. Two gives of one Record on ONE day still both name the last holder.
-    kept, self._newly_held = self._newly_held, {}
-    newly_held = {**kept, **_newly_held_by(w, [e for e in events if e.id not in kept])}
+    # (`keep_holders`, v17 M.C): a Record given on day 2 and given on again on day 9 taught both men what it says. Two gives of one Record on ONE day still both name the last holder.
+    kept, self._holders = self._holders, {}
+    holders = {**kept, **_holders_by(w, [e for e in events if e.id not in kept])}
+    newly_held = {eid: held for eid, (held, _news) in holders.items()}
     # B21.18: THE VERB THAT MADE each newly held document of a kind `read_to_addressee` or `proclaimed` names (`world_q.
     # minting_verb`, a log scan), read once per Record here, before the parallel map, and handed to `addressee_reads`.
     made_by = {rid: world_q.minting_verb(w, rid) for held_by in newly_held.values() for rid, (_h, rec) in held_by.items()
@@ -962,7 +969,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             neglected[e.id] = (h.subject, lord)
     # B38.05 (`20_NARRATIVE_C` edit 2): WHO HOLDS THE SEAT OR RUNG AN EVENT'S `hold` CHANGE OPENED OR CLOSED, per Event, read once before the parallel map (it reads `w.tenures`). `{}` at
     # `deposit_holder off` (the control): nothing below deposits a holder.
-    held_news = {e.id: hold_holder_news(w, e) for e in events} if deposit_holder_on(w) else {}
+    held_news = {eid: news for eid, (_held, news) in holders.items()}
     w._in_parallel_map = True
     told: dict = {}                    # Event id -> `_told_items` of it, read at the first hearer who needs it
     for pid, e, channel in fan:

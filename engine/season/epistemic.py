@@ -133,7 +133,7 @@ def hold_holder_news(w: "World", e: "Event") -> tuple:
     change order -- WHO HOLDS IT AFTER THE EVENT (`world_q.hold_force` for a seat; for a rung `world_q.governing_hold`, the nearest held rung at or above it, the meaning `seed_held_by` seeds; a rung BELOW a changed one is not touched here), or `None` where the hold closed and nobody holds it now. `claim_subjects` reads such a
     change as its two ends (`_public_edge_ends`: the holder and the thing held); this is the one claim those two do not say, that THE HOLDER OF THE THING IS THIS MAN, which a witness
     deposits beside them as `(object, "held_by", holder)` (`loop/witness.py`), the shape `seed_held_by` seeds and `person_q.believed_holder` reads. A death is not read here: it names the seat
-    and not the edge (`Subject.seat`), so no belief is corrected on it (A-33). A STATED LIMIT: `w.tenures` is read once per witness barrier (`loop/witness.py`), so two Events of one barrier that change one seat both deposit the holder as the barrier leaves it, as `witness.py` says of a Record's custody. `()` for an Event that opens or closes no `hold` on a seat or a rung (a Record's custody is no holder of a place)."""
+    and not the edge (`Subject.seat`), so no belief is corrected on it (A-33). A STATED LIMIT: `w.tenures` is read at the end of the Event's day (`loop/witness.py::keep_holders`), so two Events of one day that change one seat both deposit the holder as the day leaves it, as `witness.py` says of a Record's custody. `()` for an Event that opens or closes no `hold` on a seat or a rung (a Record's custody is no holder of a place)."""
     news: dict = {}
     for c in e.changes:
         t = _tenure_by_id(w, c.subject) if c.subject else None
@@ -647,7 +647,7 @@ def _ch_post_remit(w: "World", e, pid) -> bool:
     named beats a saving nothing here is currently paying for)."""
     act = causing_act(w, e)
     seat = w.offices.get(act.via) if act is not None and act.via else None
-    if seat is None or pid not in world_q.establishment_of(w, seat.id) or not purview_reaches(w, seat, world_q.place_of(w, pid)):
+    if seat is None or pid not in world_q.establishment_of(w, seat.id) or not purview_reaches(w, seat, world_q.place_of(w, pid, w.places_on(e))):
         return _holds_sworn_seat(w, e, pid)
     return True
 
@@ -758,7 +758,7 @@ def _surveil_band(w: "World", e, pid) -> Optional[str]:
         return None
     above = ancestry(w, at)
     rates = w.fixtures.get("surveil_watch_rate")
-    held = [(rates[band], DEGREE_STEP[band], band) for rung, band, day in mine if rung in above and day <= e.day]     # v17 M.C: a watch shows him nothing of the days before it
+    held = [(rates[band], DEGREE_STEP[band], band) for rung, band, day in mine if rung in above and (day <= e.day or not e.day)]     # v17 M.C: a watch shows him nothing of the days before it (an Event with no day yet is being folded: today's)
     if not held:
         return None
     rate, _, band = max(held)          # a tie on rate goes to the higher band, by the ladder's ordinal (`DEGREE_STEP`, `DEGREE_ORDINAL` keyed by label), never the label's spelling

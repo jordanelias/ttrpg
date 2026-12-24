@@ -2169,7 +2169,7 @@ class LedgerReader:
         return [support[i] for i in idx]
 
     def _best(self, match):
-        """THE COMPARATOR, ONCE. *Most recent, then most confident*, over whatever `match` admits
+        """THE COMPARATOR, ONCE. *Most recent (the season, then the day, v17 M.C), then most confident*, over whatever `match` admits
         -- and, under a `weigh`, *best supported* first (`_support`). Strict `>`, so the first
         found wins a tie, in both forms.
 
@@ -2186,12 +2186,12 @@ class LedgerReader:
         if self._weigh is None:
             best = None
             for c in matches:
-                if best is None or (c.when, self.present(c)) > (best.when, self.present(best)):
+                if best is None or (c.when, c.lap, self.present(c)) > (best.when, best.lap, self.present(best)):
                     best = c
             return best
         best, best_key = None, None
         for c, s in zip(matches, self._support(matches)):
-            key = (s, c.when, self.present(c))
+            key = (s, c.when, c.lap, self.present(c))
             if best is None or key > best_key:
                 best, best_key = c, key
         return best

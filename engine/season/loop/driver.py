@@ -260,8 +260,8 @@ class SeasonDriver:
         self.day: int = 0
         # `{(person, form): n}`: what each has spent this season of his two fives (`data/days.py::COUNTED`), against `budget(p, v, ...)`.
         self._spent: dict = {}
-        # v17 M.C: `{Event id: {Record id: (its holder, the Record)}}`, who came to hold what on each day folded and not yet witnessed (`loop/witness.py::keep_newly_held`).
-        self._newly_held: dict = {}
+        # v17 M.C: who came to hold what on each day folded and not yet witnessed (`loop/witness.py::keep_holders`).
+        self._holders: dict = {}
         # v17 M.C: the last day each person is taken up to this season; his first free day is the next.
         self._busy: dict = {}
         # `(tick, day)` (the first day of the stretch he chose in) of each person's last deliberation — `questions_for`'s `since`.
@@ -455,7 +455,7 @@ class SeasonDriver:
                     TRACE.event(e.id, e.kind, e.causes)
                 self.stamp_day(_mark, self.day)
                 w._stood[self.day] = home_map(w)
-                self.keep_newly_held(events)
+                self.keep_holders(events)
                 happened.extend(events)
                 n_acts += len(acts)
             # MATTER's events are seasonal and join the FIRST stretch's fan-out only: the alternative deposits one wear once per stretch. CALENDAR's join their own stretch's.
@@ -507,7 +507,7 @@ from .encounter import encounter                                         # noqa:
 from .matter import STEP_CALLS as MATTER_STEP_CALLS, matter              # noqa: E402
 from .resolve import (_admits, _apply_write, _contest, _eligible, _fold,  # noqa: E402
                        _grade, _occasion_ids, _survives, resolve)
-from .witness import keep_newly_held, witness                                              # noqa: E402
+from .witness import keep_holders, witness                                              # noqa: E402
 
 SeasonDriver.calendar = calendar
 SeasonDriver.matter = matter
@@ -516,7 +516,7 @@ SeasonDriver.resolve = resolve
 # `SeasonDriver.encounter` IS `encounter.encounter` after this line, not a delegating stub.
 SeasonDriver.encounter = encounter
 SeasonDriver.witness = witness
-SeasonDriver.keep_newly_held = keep_newly_held
+SeasonDriver.keep_holders = keep_holders
 SeasonDriver.census = census
 # RESOLVE's own machinery, bound for the same reason: `_fold` reaches all three through `self`, and
 # two source-scanning guards read `_apply_write`'s and `_fold`'s spans by name.
