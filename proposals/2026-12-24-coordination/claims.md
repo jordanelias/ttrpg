@@ -36,8 +36,8 @@ The coordinator is `session_01Ub36iMCum4EvtmubSDHb6d`. A successor resumes from 
 | ORDERS | `01Ub36iPYqt1jrtQPtDdAaRk` | `claude/orders` | v17 part 3 | running |
 | ARMY | `01Ub36iLZo6BXGPyehh7cL6P` | `claude/army` | v17 part 3 | running |
 | WAR | `01Ub36iPMz254sBMgW6bSSqH` | `claude/war` | v17 part 3 | running |
-| GOODS | `01Ub36iNGGCxiVXwvV8UQ9YD` | `claude/goods` | v17 part 3 | QUEUED, start refused for a limit; restart order 3 |
-| OFFER | `01Ub36iLG9x3myKRHNBvJdLT` | `claude/offer` | v17 part 3 | QUEUED, start refused for a limit; restart order 4 |
+| GOODS | `01Ub36iNGGCxiVXwvV8UQ9YD` | `claude/goods` | v17 part 3 | running |
+| OFFER | `01Ub36iLG9x3myKRHNBvJdLT` | `claude/offer` | v17 part 3 | running |
 | PROMPTS | `01Ub36iPDoPaNPKL9AqbCU9F` | `claude/prompts` | v17 part 3 | QUEUED, start refused for a limit; restart order 5 |
 | READ-2 | `01Ub36iPkSPRyk5zZiNT4HJd` | `none (reads only)` | v17 part 5 | QUEUED, start refused for a limit; restart order 6 |
 | COURTS | `01Ub36iLV5KVoghvEej79vJe` | `claude/courts` | v17 part 3 | QUEUED, start refused for a limit; restart order 7 |
