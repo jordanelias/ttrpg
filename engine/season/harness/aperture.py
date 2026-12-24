@@ -623,12 +623,25 @@ def is_built_out(c: dict) -> bool:
     return c["clean"] >= 1 and c["one"]
 
 
-def fought_fields(w, d, rows) -> dict:
-    """`{"won_lost", "unopposed", "stance"}` over the acts of `rows` whose verb emits a fought field (the
+def fought_fields(w, d, rows, offers) -> dict:
+    """`{"won_lost", "unopposed", "stance", "won", "offered", "left"}` over the acts of `rows` whose verb emits a fought field (the
     table's own: `FIELD_FOUGHT` in its `emits:`), through the Events `d.act_of` ties to each: the field
     Events it left (`won_lost`), its `field.unopposed` Events, and -- for an act that left a fought field --
     the persons whose stance it added to, each once per act whichever of the act's Events carry the receipt
-    (`stance`: the losing side's grudge and morale write, `write_matrix.yaml`; `_stance_grew`)."""
+    (`stance`: the losing side's grudge and morale write, `write_matrix.yaml`; `_stance_grew`).
+
+    DOES THE BEATEN SIDE LEAVE (INST-3; R-04.c4). `offers` is `{(tick, person id): (the place he stood, the
+    log's length)}` as they were the FIRST time that season `world_q.withdrawals` offered him a way out when
+    he chose (`instrumented_season`'s `watched_choose`, which only reads).
+
+      won      `field.won` Events in the log whose causing act is one of `rows`
+      offered  the entries of `offers`: a person, once per season he was offered it
+      left     those whose person then OFF that ground `move`d (a `travel.moved` Event of the same season, logged
+               after the offer and after a `field.won` on ground he stood on -- the act's `subject`, over his
+               place -- to a rung not under that ground); a move within it is not leaving
+
+    A LOST MARCH IS NOT COUNTED: `withdrawals` offers a way out only after a won one, so the defender's win
+    offers nobody and reads nothing here."""
     by_act = _events_by_act(w, d)
     fielders = {v for v, r in VERB_TABLE.items() if set(FIELD_FOUGHT) & set(r.emits)}
     won_lost = unopposed = stance = 0
@@ -642,7 +655,19 @@ def fought_fields(w, d, rows) -> dict:
         if fought:
             stance += len({c.subject for e in events for c in e.changes
                            if isinstance(c, Receipt) and _stance_grew(c)})
-    return {"won_lost": won_lost, "unopposed": unopposed, "stance": stance}
+    at = {e.id: i for i, e in enumerate(w.log)}
+    mine = {a.id: a for a, _, _ in rows}
+    wins = [(at[e.id], e.emitted_at, mine[c].payload.get("subject"))
+            for e in w.log if e.kind == "field.won" for c in (e.causes or ()) if c in mine]
+    moves = [(at[e.id], e.emitted_at, a.actor, a.payload.get("to")) for a, _, _ in rows if a.verb == "move"
+             for _, e in by_act.get(a.id, ()) if e.kind == "travel.moved"]
+    left = sum(1 for (tick, pid), (place, since) in offers.items()
+               if any(mover == pid and t == tick and i >= since
+                      and any(i > j and u == tick and ground in world_q.ancestry(w, place)
+                              and ground not in world_q.ancestry(w, dest) for j, u, ground in wins)
+                      for i, t, mover, dest in moves))
+    return {"won_lost": won_lost, "unopposed": unopposed, "stance": stance,
+            "won": len(wins), "offered": len(offers), "left": left}
 
 
 def instrumented_season(w, seasons: int) -> dict:
@@ -697,6 +722,8 @@ def instrumented_season(w, seasons: int) -> dict:
         q = getattr(v, "question", None)
         real_cands = opening_set(p, v, q, fx) if q is not None else []
         formed[p.id] |= {c.verb for c in real_cands}
+        if world_q.withdrawals(w, p):
+            offers.setdefault((w.tick, p.id), (world_q.place_of(w, p.id), len(w.log)))
         answered[source_key(q, fx)] += 1
         qs = delivered.get(p.id) or []
         for rule in QUESTION_AGGREGATION:
@@ -711,6 +738,7 @@ def instrumented_season(w, seasons: int) -> dict:
                                    frozenset(c.verb for c in cands)))
         return real(p, v, s, ask_budget)
 
+    offers: dict = {}                    # (tick, person id) -> (where he stood, the log's length), first offer, for `fought_fields` (INST-3)
     marks: list = []                     # per season, at its START: (log length, seats), for the death census
     # THE WORLD'S BUILDING IS NOT PLAY (INST-1; R-05.b: "a hand-built execution never counts"). The acts in
     # the store before the first season are `boot/realm.py`'s raising of the opening armies; every count
@@ -755,7 +783,7 @@ def instrumented_season(w, seasons: int) -> dict:
             "executed": dict(executed), "refused": dict(refused), "neither": dict(neither),
             "both": dict(both), "graded": dict(graded), "unrowed": unrowed_acts(w),
             "foreign": {f"{v} -> {k}": n for (v, k), n in sorted(foreign_kinds(w).items())},
-            "built_out": built_out(w, d, rows), "fought": fought_fields(w, d, rows),
+            "built_out": built_out(w, d, rows), "fought": fought_fields(w, d, rows, offers),
             "null_scenes": null_scenes(w, seasons, rows=rows, graded=frozenset(a.id for a in graded_acts)),
             "build": {"acts": len(build_rows), "null": sum(null_scenes(
                 w, seasons, rows=build_rows, graded=frozenset(a.id for a in all_graded))["null"].values())},
@@ -890,7 +918,8 @@ def built_out_lines(m: dict) -> list:
     out.append(f"    built out {sum(1 for c in rows.values() if is_built_out(c))} of {len(VERB_TABLE)}")
     f = m["fought"]
     out.append(f"  FOUGHT FIELDS  won+lost+drawn {f['won_lost']}  unopposed {f['unopposed']}  "
-               f"stance receipts on the losing side {f['stance']}")
+               f"stance receipts on the losing side {f['stance']}  ·  won {f['won']}  offered a way out "
+               f"{f['offered']}  left {f['left']}")
     return out
 
 
