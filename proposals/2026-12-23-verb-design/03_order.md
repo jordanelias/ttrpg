@@ -62,7 +62,7 @@ dates. Where no dependency is stated, there is none known.
 
 - 16 lands one row at a time; rows compete, and a joint run hides which displaced which. Each waits for its own
   producer.
-- 21 (c) (common people move for a reason) waits for your decision. It should be read **before** the `restore` row
+- 21 (c) (common people move for a reason) is ruled (`ED-SE-0076`, PR #773). It should land and be read **before** the `restore` row
   is judged: the plan's own search found mending stopped at the change that let common people move.
 - 12 is held (`02_changes.md`).
 

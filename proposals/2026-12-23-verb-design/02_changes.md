@@ -33,7 +33,7 @@ function and its test; L = several owners. "The fold" is the step that carries o
 | 18 | A letter can be read on the way | reason | M | 17 |
 | 19 | Armies at the start of a world | correction, then content | M | |
 | 20 | Count people, not heads; fronts and sieges | correction | M | |
-| 21 | The homeless can leave; common people move for a reason | correction (a, b); reason (c) | S and M | (c): your decision in `00_head.md` |
+| 21 | The homeless can leave; common people move for a reason | correction (a, b); reason (c) | S and M | (c): ruled, `ED-SE-0076` (PR #773) |
 | 22 | Only a head declares war | correction | M | read the war and peace changes first, or on worlds set up at war |
 | 23 | The court's sentence follows from the charge | reason | M | 8 |
 
@@ -347,7 +347,7 @@ paid by liking or disliking is not allowed (the roster's own rule D-8), and a pr
   closed is a witness of that event. (c) `uprooted` is stamped on those hungry, homeless or in danger, and answered by `migrate`,
   which is then offered only to them.
 - **Evidence** for (a) [run, one hand-built razing]: refused 8 of 8 today; with the edit refused 0 of 8.
-- **Order:** (a) and (b) at any time. (c) last and alone, since it removes most of a quarter of all acts. It waits for your decision in `00_head.md`.
+- **Order:** (a) and (b) at any time. (c) last and alone, since it removes most of a quarter of all acts. Ruled by you on 24 December (`ED-SE-0076`, PR #773).
 - **Test first:** `tests/test_in12_raze.py`: a razed resident's migration is drawn, not refused, and they hold a claim of the
   razing. The pinned test for H-228 stays true, because they are still left with no location.
 - **Shows it failed:** hungry towns that never empty.

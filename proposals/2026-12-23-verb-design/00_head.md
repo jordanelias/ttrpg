@@ -47,21 +47,12 @@ The last row is the only one shown to work. In an earlier trial, mending was tri
 worlds and worked 3, 8 and 12 times, against none in six runs without the change. Five data rows were added
 together in that trial, so it shows nothing about the other four.
 
-## The one decision that is yours
+## The decision you made
 
-Each open question was put through the five tests in `CLAUDE.md` §0 (superseded, irrelevant, answered by a design
-document, by precedent, by what suits the code). One survives.
-
-**When do the common people move?** Migration is about a quarter of everything that happens, mostly whole
-communities moving again and again with no stated need.
-
-- *Option A, recommended:* they move only when hungry, homeless or in danger. The map is steadier, and a crowd on
-  the road means something is wrong where it came from.
-- *Option B:* as now. The map keeps churning and other acts stay crowded out.
-
-Why it is yours: you ruled migration one of the few heavy moves the common people have (A-56), and the two
-options give visibly different worlds. Why it matters beyond migration: the plan's own search found that mending
-stopped (88 tries to none) at the change that let common people move.
+**The common people move only when hungry, homeless or in danger** (your answer of 24 December, `ED-SE-0076` on PR
+#773). Today migration is about a quarter of everything that happens, mostly whole communities moving again and again
+with no stated need. Migration stays one of their few heavy moves (A-56); this rules what prompts it. The plan's own
+search also found that mending stopped (88 tries to none) at the change that let common people move.
 
 **Still yours, not asked here:** the threadwork rows (`tie`, `knot`, `thread_read`). Your ruling of 18 December
 (ED-IN-0515) kept 25 other rows and named these as yours; your ruling of 24 December settled `pardon`, `surrender`
