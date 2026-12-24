@@ -10796,6 +10796,8 @@ def _peace_cuts(w: World, majors: list, at: dict) -> tuple:
     Only a WAR ends a peace, once it has stood `Fixtures era_war_seasons` seasons, dated to its opening. A peace begins when no major trouble
     has stood for `Fixtures era_quiet_seasons` seasons, dated to the last resolution. The start is peace unless a major trouble stood before
     the first season. A trouble has stood `last - opened + 1` seasons; the realm has been quiet `season - last resolution`."""
+    if not majors:
+        return True, []                                          # nothing to cut: neither the clock nor a setting is read
     need, quiet = w.fixtures.get("era_war_seasons"), w.fixtures.get("era_quiet_seasons")
     horizon = max([w.tick, *(t.opened_season for t in majors), *(t.closed_season or 0 for t in majors)])
     peace = not any(t.opened_season < 0 and (t.closed_season is None or t.closed_season >= 0) for t in majors)
