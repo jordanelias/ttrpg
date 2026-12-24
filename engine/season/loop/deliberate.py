@@ -345,7 +345,7 @@ def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promise
         said = answer(*deciders[who], deepcopy(a))          # a copy: another person's act is not a callback's to write on
         if said not in (YES, NO, LATER):
             raise InstrumentDefect(f"{who} was asked for a day and the answer was {said!r}, which is none of {(YES, NO, LATER)}")
-        requests.append(decision.Request(sc.id, a.actor, who, spread[sc.id], said, w.persons[who].is_cohort))
+        requests.append(decision.Request(sc.id, a.actor, who, spread[sc.id], said, w.persons[who].is_cohort, world_q.callers_heard(w, who)))
     taken = {pid: {(w.tick, day) for day in self._busy.get(pid, ())} | set(promised.get(pid, ()))
              for r in requests for pid in (r.asker, r.asked)}
     # No meeting is moved past the day one of them sets out.
@@ -353,7 +353,11 @@ def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promise
     for pid, days in after.items():
         after[pid] = days - taken[pid]
         taken[pid] |= days
-    settled = decision.settle_requests(requests, taken, w.fixtures, w.tick, last)
+    callers: dict = {}                      # whom each hears already on a day promised
+    for b in w.booked:
+        for day in span((b["season"], b["day"]), b["days"]):
+            callers[b["asked"], day] = callers.get((b["asked"], day), 0) + 1
+    settled = decision.settle_requests(requests, taken, w.fixtures, w.tick, last, callers)
     # A day promised is not kept here: it is the booking's (`booked_days`), and there is none where the one asking does not live to ask.
     for r in requests:
         said, when = settled[r.scene]
