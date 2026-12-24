@@ -166,7 +166,7 @@ def test_in10a_a_precondition_refusal_closes_the_seat_for_the_season_and_a_lost_
     real_closed = DEL._closed_by_refusal
 
     def season(closure=True, band=None):
-        w = P.tiny_world(DEFAULT_FIXTURES.sweep("scene_budget", 5))
+        w = P.tiny_world(DEFAULT_FIXTURES.sweep("season_laps", 5))
         d = SeasonDriver(w)
         _told(w, "p_high", SEAT)
         _of_its_faction(w, "p_high")

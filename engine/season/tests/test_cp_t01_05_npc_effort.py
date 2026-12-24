@@ -329,9 +329,9 @@ def test_wound_level_none_is_todays_bytes():
     assert sigma.odds_of(w, _arrest("p_mid")) == sigma.odds_of(_wound_world(wound_level=None), _arrest("p_mid"))
 
 
-def test_wounds_is_the_channels_last_member_and_a_stack_is_capped_at_the_maximum():
+def test_wounds_keeps_its_place_and_a_stack_is_capped_at_the_maximum():
     from ..data.rosters import roster
-    assert roster("advantage_sources", ordered=True)[-1] == "wounds" and set(sigma.ADVANTAGE_SOURCES) == set(roster("advantage_sources"))
+    assert list(roster("advantage_sources", ordered=True))[-2:] == ["wounds", "approach"] and set(sigma.ADVANTAGE_SOURCES) == set(roster("advantage_sources"))    # B26.01 (#747) appended `approach`, last
     fx = DEFAULT_FIXTURES
     ceiling, step = fx.get("condition_scale"), fx.get("wound_step")
     ops = lambda lost, other=0: {"body": ceiling - lost, "body_ceiling": ceiling, "subject_body": ceiling - other, "subject_body_ceiling": ceiling}

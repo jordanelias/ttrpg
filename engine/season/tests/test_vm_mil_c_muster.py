@@ -11,7 +11,7 @@ import pytest
 from dataclasses import replace
 
 from engine.season.boot.realm import build_realm
-from engine.season.tests._dispatch_realm import armyless_fixtures
+from engine.season.tests._dispatch_realm import armyless_fixtures, undrawn
 from engine.season.data.fixtures import REALM_FIXTURES
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.decision.options import opening_set
@@ -59,7 +59,8 @@ def test_army_state_reads_the_cohorts_the_seat_may_levy():
 # ------------------------------------------------------------------------------------------------ B22.21: the levy is drawn
 def _duke_with_army(w=None):
     w = w or build_realm(0, fixtures=armyless_fixtures())      # B22.33: the realm holds armies; this world mints its own
-    assert "record.created" in _fold(w, MM.act_for(w, DUKE, "create_record"))
+    with undrawn(w):
+        assert "record.created" in _fold(w, MM.act_for(w, DUKE, "create_record"))
     return w, world_q.army_of(w, VARFELL)
 
 
@@ -172,7 +173,8 @@ def test_a_successor_takes_up_the_roll():
     w, rid, heir = _a_thinned_roll()
     alive = world_q.present_strength(w, rid)["levy"]
     assert 0 < alive < 600, "fixture: the roll came back thinned"
-    out = _folded(w, MM.act_for(w, heir, "create_record"))
+    with undrawn(w):                   # the take-up is a `create_record`, drawn like the mint
+        out = _folded(w, MM.act_for(w, heir, "create_record"))
     assert [e.kind for e in out] == ["record.taken_up"], [e.kind for e in out]
     assert world_q.army_of(w, VARFELL) == rid and world_q.hold_force(w, rid).subject == heir
     assert len([r for r in w.records.values() if r.kind == "army"]) == 1, "nothing was minted"
@@ -191,7 +193,8 @@ def test_the_strength_read_twice_is_one_value_and_an_act_writes_it():
     w, rid, heir = _a_thinned_roll()
     first = world_q.present_strength(w, rid)
     assert first == world_q.present_strength(w, rid) and sum(first.values()) < 600, "vacuous unless the roll thinned"
-    _folded(w, MM.act_for(w, heir, "create_record"))
+    with undrawn(w):
+        assert [e.kind for e in _folded(w, MM.act_for(w, heir, "create_record"))] == ["record.taken_up"]
     assert world_q.present_strength(w, rid) == first and A.by_type(w.records[rid].subject_matter) == first, "the act wrote the read value, and nothing is drawn twice"
     w.tick += 1
     assert world_q.present_strength(w, rid) == first, "a held army is not thinned by the season"
