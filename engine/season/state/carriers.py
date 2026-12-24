@@ -859,6 +859,19 @@ class Act:
             self.via = SeatId(self.via)
 
 
+@dataclass(frozen=True)
+class Underway:
+    """v17 M.D8 and M.D1: WHAT A PERSON IS IN THE MIDDLE OF, long work or a journey, one at most (`Person.under_way`). Days are `(season, day)` (`data/days.py`).
+
+    Long work is folded ONCE, on its last day, by the effect its verb has always had; a watch on its first, since how well he watches decides what he sees. Replaced whole, never edited."""
+    act: Act                    # what began it
+    place: Optional[str]        # the rung it holds him in; `None` on a road
+    origin: Optional[str]       # where he stood when it began
+    begun: tuple
+    until: tuple                # its last day
+    why: tuple = ()             # the Events that occasioned it: its Scene is not saved with the world, and its own Events cite them on its last day
+
+
 # S27: FIVE STRATA. movement / binding decisions / contested physical / uncontested material / social
 
 
@@ -1002,6 +1015,8 @@ class Person:
     # holds is absent, never 0.0. ONE READER: `queries/person_q.py::projected_axes` adds it to the projected axis; the refusal gate asks for the projection without it.
     manner_offset: Mapping[str, float] = field(default_factory=dict)
     travel_leg: list[str] = field(default_factory=list)
+    # v17 M.D8: what he is in the middle of (`Underway`), across the season's end. Written by `loop/effects_shared.py::set_under_way` alone; `queries/world_q.py::at_work` reads whether it still holds him.
+    under_way: Optional[Underway] = None
     # ⚠ THE TENURE STORE IS HERE, as `Tenure`'s OWN DOCSTRING says: "S15 -- THE ONE EDGE. Owned by its
     # SUBJECT (S15.1)." The person-side readers of it (`person_side_eligible`, `questions_for`) take no
     # `World`, which a flat world list would make UNSATISFIABLE and would make them non-decision functions taking a

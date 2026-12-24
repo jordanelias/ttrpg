@@ -682,6 +682,7 @@ def test_rem25_found_and_build_form_on_the_works_the_maker_holds_and_a_text_form
     for key in ("wh", "wd"):
         for a in sorted((a for a in acts if a.payload.get("subject") == key),
                         key=lambda a: a.verb != "found"):
+            a.form = ""             # folded as on its last day (v17 M.D8)
             got[(key, a.verb)] = _kinds(_fold(w, d, a))
     assert got == {("wh", "found"): ["rung.founded"], ("wd", "build"): ["site.built"]}, got
     assert "hearth:wh" in w.rungs and w.sites["dwelling:wd"].condition == 0

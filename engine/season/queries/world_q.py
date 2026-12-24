@@ -32,7 +32,7 @@ from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `
 from engine.dice_engine.fmath import ltr_sum
 
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
-from ..data.days import LETTERS, MET, Reach, span                      # v17 M.C: `reach_query`
+from ..data.days import LETTERS, MET, Reach, day_from, span                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
@@ -123,7 +123,7 @@ from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOUR
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
-from ..state.carriers import Act, Claim, Person, Proposition, Question, Said, Site, Tenure, in_custody, subject_of
+from ..state.carriers import Act, Claim, Person, Proposition, Question, Said, Site, Tenure, Underway, in_custody, subject_of
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,
 # which may not import this module. These names are the same function objects as `state/containment`'s.
@@ -4763,6 +4763,22 @@ def other_party(w: World, verb: str, payload: Any) -> Optional[str]:
     return other
 
 
+def at_work(w: World, p: Person) -> Optional[Underway]:
+    """v17 M.D8: the long work or the watch `p` is in the middle of, while it still holds him: until he is taken into custody, or no longer stands where it held him (carried off, or the
+    place is gone), or the Site he works at is gone. `None`: nothing holds him. A paper worked from that is gone is found on the last day, when the act is folded and refused."""
+    u = p.under_way
+    if u is None or u.place is None or in_custody(p.tenures) or place_of(w, p.id) != u.place:
+        return None
+    site = u.act.payload.get("site") if isinstance(u.act.payload, dict) else None
+    return u if site is None or site in w.sites else None
+
+
+def held_until(w: World, p: Person) -> int:
+    """v17 M.D8: the last day `at_work` holds `p`, counted from this season's first; 0 where nothing does."""
+    u = at_work(w, p)
+    return 0 if u is None else day_from(w.fixtures, w.tick, u.until)
+
+
 def letters_sent(w: World) -> dict:
     """v17 M.C (X5): `{(writer, addressee, matter): n}`, `n` the place in the act store of the last piece the one sent the other about that matter (the act's subject) in writing
     (`data/days.py::LETTERS`; one turned away was none, X2: the driver takes its form off it). What `reach_query` reads a first reply off. Built once a stretch, before anyone chooses; read-only."""
@@ -4785,7 +4801,8 @@ def reach_query(w: World, p: Person, letters: dict) -> Callable:
     def reach(verb: str, payload: Any, via: Optional[str] = None) -> Reach:
         row, other = VERB_TABLE.get(verb), other_party(w, verb, payload)
         if row is None or row.how not in ("either", "writing"):
-            return reach_of(verb, other=other, via=via)
+            sent = order_destination(w, payload.get("subject")) if row is not None and row.days == "ordered" and isinstance(payload, dict) else None
+            return reach_of(verb, other=other, via=via, here=other not in w.persons or town(other) == mine, stays=sent is None or sent == place_of(w, p.id))
         here = other == p.id or (mine is not None and other is not None and town(other) == mine) or (row.small and not row.counterparty)
         if row.how == "either" and here:
             return reach_of(verb, other=other, via=via)
@@ -4809,7 +4826,9 @@ def approached(w: World, a: Act) -> Optional[str]:
 
 
 def stand_together(w: World, a: str, b: str) -> bool:
-    """v17 M.D3: do two living persons stand in one settlement?"""
+    """v17 M.D3: do two living persons stand in one settlement? One who died earlier in the stretch, with a meeting still before him, does not."""
+    if a not in w.persons or b not in w.persons:
+        return False
     at = home_settlement(w, a)
     return at is not None and at == home_settlement(w, b)
 

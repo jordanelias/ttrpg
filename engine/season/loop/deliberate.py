@@ -45,7 +45,7 @@ from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
 from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, HEAD_SEATS, JOURNEY_VERBS, SEASONS_OF_YEAR
-from ..data.days import LATER, MET, NO, REPLY, WROTE, YES, season_days, span, stretch_days
+from ..data.days import LATER, MET, NO, REPLY, WORK, WROTE, YES, season_days, span, stretch_days, take_days
 from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
@@ -169,7 +169,11 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # What is written in it is held back the same way, from his written pieces.
         kept = [Scene("", p.id, bk["acts"]) for bk in due if bk["season"] == w.tick]
         held_back = {MET: sum(sc.met for sc in kept), WROTE: sum(sc.wrote for sc in kept)}
-        taken = (self._realised.get(p.id) or set()) | {opportunity_key(a.verb, _subject_of(a), a.payload) for bk in due for a in bk["acts"]}
+        held = world_q.held_until(w, p)
+        for season, day in sorted(promised.get(p.id, ())):          # a day promised in it makes the work that much longer (`loop/calendar.py::work_due`)
+            held += bool(held) and season == w.tick and day <= held
+        doing = [p.under_way.act] if held else []       # v17 M.D8: what he is in the middle of is an opportunity taken, though nothing has come of it yet
+        taken = (self._realised.get(p.id) or set()) | {opportunity_key(a.verb, _subject_of(a), a.payload) for a in (*doing, *(x for bk in due for x in bk["acts"]))}
         closed = _closed_by_refusal(p, self._refused.get(p.id))
         deciders[p.id] = me, v
         # HIS OWN CALENDAR: the days from here to the season's end he has nothing on. What he packs is counted on these alone, as if the days he has promised were not there, so a long
@@ -178,10 +182,11 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         open_days = [day for day in range(first, end + 1) if day not in gone]
         free = open_days[0] if open_days else end + 1
         here = sum(1 for day in open_days if day <= last)
-        ask_budget = lambda p=p, me=me, v=v, reach=reach, taken=taken, closed=closed, free=free, here=here, n_open=len(open_days), held_back=held_back: decision.Allowance(
+        held = free - 1 + sum(1 for day in open_days if day <= held) + max(0, held - end) if held else 0        # the same count of days: along his open ones
+        ask_budget = lambda p=p, me=me, v=v, reach=reach, taken=taken, closed=closed, free=free, here=here, held=held, n_open=len(open_days), held_back=held_back: decision.Allowance(
             max(0, decision.budget(me, v, k_budget, w.fixtures) - self._spent.get((p.id, MET), 0) - held_back[MET]),
             wrote=max(0, decision.budget(me, v, k_written, w.fixtures) - self._spent.get((p.id, WROTE), 0) - held_back[WROTE]),
-            day=free, last=free + here - 1, end=free + n_open - 1, reach=reach, done=lambda verb, payload, via: _spent_opportunity(verb, payload, via, taken, closed))
+            day=free, last=free + here - 1, end=free + n_open - 1, held=held, reach=reach, done=lambda verb, payload, via: _spent_opportunity(verb, payload, via, taken, closed))
         b = ask_budget()
         # -------------------------------------------------------------------
         # `U2`: EVERYONE IS ASKED TO CHOOSE ONCE A STRETCH, AND NO PLAN IS STORED: what `choose` returns is what he does in it, and the next stretch asks again over what he then
@@ -258,20 +263,23 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # unit. `scene_left` is scenes; `interaction` is the position inside the scene.
         # -------------------------------------------------------------------
         # v17 M.C: THE RELEASE. Each scene takes his first free day, in the order he chose them (what is written takes none and is dated that day). One that would begin after
-        # this stretch is not kept: he is asked again. One that would run past the season's end is not begun until long work carries over (M.D8).
+        # this stretch is not kept: he is asked again. One that would run past the season's end is not begun, but for long work, which holds
+        # him where he is until it is done; what cannot be done beside it waits (M.D8, `data/days.py::take_days`).
         # -------------------------------------------------------------------
         produced = []
-        at = 0                                  # his place in `open_days`
+        day, held = b.day, b.held               # counted along `open_days`, whose first is `free`
         for n_kept, sc in enumerate(scenes):
-            if sc.days and (at >= here or at + sc.days > len(open_days)):
+            work = any(a.form == WORK for a in sc.acts)
+            at, then, holds = take_days(day, held, sc.days, WORK if work else "", all(reached[id(a)].beside for a in sc.acts))
+            if sc.days and (at > b.last or (not work and at + sc.days - 1 > b.end)):
                 continue
-            sc.day = open_days[at] if at < here else last
+            day, held, n = then, holds, at - free
+            sc.day = open_days[n] if at <= b.last else last
             if self.lap:
                 _qualify_by_day(sc, n_kept, w)
             if sc.days:
-                spread[sc.id] = tuple(open_days[at:at + sc.days])
+                spread[sc.id] = (sc.day,) if work else tuple(open_days[n:n + sc.days])       # work holds him past its first day and gives none away: those may be asked of him
                 self._busy.setdefault(p.id, set()).update(spread[sc.id])
-            at += sc.days
             for form, n in sc.spends.items():
                 self._spent[p.id, form] = self._spent.get((p.id, form), 0) + n     # `SeasonDriver.season` gives it back where the rules turned the scene away (X2)
             # ⚠ THE RELEASE RECORDS WHAT WAS *ATTEMPTED*; `season()` PROMOTES ONLY WHAT WAS

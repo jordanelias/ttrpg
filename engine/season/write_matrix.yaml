@@ -319,6 +319,15 @@ rows:
     # -- "the declaration is stale; delete it" -- which is exactly what caught this the moment
     # `march`'s row was added, rather than trusting the plan's own note that this step was owed.
   - kind:    "Person"
+    field:   "under_way"
+    # v17 M.D8: what a person is in the middle of (`state/carriers.py::Underway`). It emits nothing: long work is known by what it makes, on its last day, and one that ends early by what ended it.
+    steps:   [RES]
+    class:   "ACTS"
+    social:  "false"
+    by:      "v17 M.D8 (14_days_design.md, X4): written by `loop/effects_shared.py::set_under_way`, when long work begins (`loop/resolve.py::resolve`) and when a day falls due (`loop/calendar.py::work_due`)"
+    emits:   ""
+    unproduced: "no hole row -- invariant 2 counts verb writes only and no verb row declares this one: `loop/effects_shared.py::set_under_way` writes it for any verb whose `reach:` row takes more than a day at a place"
+  - kind:    "Person"
     field:   "travel_leg"
     steps:   [MAT, RES, ENC]
     # ⚠ `ENC` ADDED AT v9 IN-13 (#453 §10.4 step 8, THE ARRIVAL), ON M4's PRECEDENT for `(Person,
