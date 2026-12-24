@@ -9291,11 +9291,7 @@
               "quarter": "market_quarter",
               "serves": [
                 "Crown"
-              ],
-              "site": {
-                "kind": "stable",
-                "condition": 650
-              }
+              ]
             }
           ]
         },
@@ -9342,16 +9338,24 @@
               ]
             },
             {
+              "slug": "ford_smithy",
+              "name": "Ford Smithy",
+              "quarter": "backstreets",
+              "serves": [
+                "Guild"
+              ],
+              "site": {
+                "kind": "smithy",
+                "condition": 650
+              }
+            },
+            {
               "slug": "toll_post",
               "name": "Toll Post",
               "quarter": "market_quarter",
               "serves": [
                 "Crown"
-              ],
-              "site": {
-                "kind": "barracks",
-                "condition": 300
-              }
+              ]
             }
           ]
         },
@@ -9426,11 +9430,7 @@
               "quarter": "south_gate",
               "serves": [
                 "Crown"
-              ],
-              "site": {
-                "kind": "archery_range",
-                "condition": 300
-              }
+              ]
             },
             {
               "slug": "vigil_chapel",
@@ -9478,11 +9478,7 @@
               "quarter": "muster_field",
               "serves": [
                 "Crown"
-              ],
-              "site": {
-                "kind": "barracks",
-                "condition": 1000
-              }
+              ]
             },
             {
               "slug": "safe_house",
@@ -9502,11 +9498,7 @@
               "quarter": "common",
               "serves": [
                 "L\u00f6wenritter"
-              ],
-              "site": {
-                "kind": "stable",
-                "condition": 650
-              }
+              ]
             }
           ]
         }
