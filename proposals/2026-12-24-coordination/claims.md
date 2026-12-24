@@ -27,7 +27,7 @@ The coordinator is `session_01Ub36iMCum4EvtmubSDHb6d`. A successor resumes from 
 | REA-1 | `01Ub36iM3etkg5twf3rn6zod` | `claude/rea-1` | card REA-1 | running |
 | DTH-1 | `01Ub36iLCiaGpG1BviLRPop4` | `claude/dth-1` | card DTH-1 | running |
 | PROMPTED | `01Ub36iMDZhofyPxZx2N4mmS` | `claude/prompted` | v17 part 2 | running |
-| ARCH | `01Ub36iLp7Z7W4c9p6FuLxVy` | `claude/arch-days` | v17 part 2; merge held for Jordan | running |
+| ARCH | `01Ub36iLp7Z7W4c9p6FuLxVy` | `claude/arch-days` | v17 part 2 | done: PR 775 at 63d50f75f; HELD for Jordan and for ED-IN-0518 |
 | SPANS | `01Ub36iP1agCZtJZaqgoEuQg` | `claude/spans` | v17 part 2 | running |
 | HARDSHIP | `01Ub36iPqJLPnwh6PQyQwFu5` | `claude/hardship` | v17 part 2 | running |
 | DAYS-DATA | `01Ub36iLE7vFYjXprHyar5LF` | `claude/days-data` | v17 part 2 | running |
