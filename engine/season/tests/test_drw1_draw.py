@@ -4,7 +4,8 @@ The deck here is PLANTED (`tensions.parse`, `tensions.deck_replaced`) on the rea
   * a card naming a place, a foreign kind or condition, or the wrong scale loads;
   * one seed draws two different things;
   * the limits: two cards on one territory in a season, more than the realm's three, a card back at its place inside eight seasons;
-  * a drawn card changes anything but the record (every write it makes is `(Rung, card)`);
+  * a drawn card changes anything but the record (its barrier writes what a deckless one writes, plus `(Rung, card)`), or reaches WITNESS twice;
+  * a condition on a kind of place it can never hold on loads, or a kind of place is never found;
   * the people of the place never learn which card fell, or a card for one `addressee` is learned by anyone.
 """
 from __future__ import annotations
@@ -51,6 +52,8 @@ def test_a_card_that_names_a_place_or_an_unlisted_kind_condition_or_scale_is_ref
         _deck(_card("c_kind", kind="terr_T1"))
     with pytest.raises(Unspecified, match=r"is not a condition"):
         _deck(_card("c_cond", condition="hard_winter"))
+    with pytest.raises(Unspecified, match=r"cannot hold on the kind"):
+        _deck(_card("c_pair", kind="settlement", condition="borders_broken_site", scale="settlement"))
     with pytest.raises(Unspecified, match=r"the scale of the kind"):
         _deck(_card("c_scale", scale="realm"))
     with pytest.raises(Unspecified, match=r"no seat of"):
@@ -101,15 +104,18 @@ def test_the_limits_one_a_territory_three_a_realm_and_eight_seasons_before_a_car
 
 def test_a_drawn_card_writes_the_record_and_nothing_else_and_the_place_learns_it():
     deck = _deck(_card("c_told", kind="settlement", scale="settlement"), _card("c_quiet", family="sickness", learns="addressee"))
-    w = build_realm(0, tensions=False)
-    d = SeasonDriver(w)
-    with tensions.deck_replaced(deck):
-        before = len(w.writes)
-        d.matter(mint_token(w, WriteClass.MATTER))
-    wrote = [wr for wr in w.writes[before:] if wr[4] == "card"]
-    assert len(wrote) == 2 and all((wr[3], wr[4]) == ("Rung", "card") for wr in wrote)
-    events = [e for e in w.log if e.kind == "card.drawn"]
-    assert len(events) == 2 and all([c.field for c in e.changes] == ["card"] for e in events)
+    wrote = []
+    for rows in ((), deck):                              # control, then the deck
+        w = build_realm(0, tensions=False)
+        d = SeasonDriver(w)
+        with tensions.deck_replaced(rows):
+            before = len(w.writes)
+            emitted = d.matter(mint_token(w, WriteClass.MATTER))
+        wrote.append([(wr[3], wr[4]) for wr in w.writes[before:]])
+    cards = [c for c in wrote[1] if c == ("Rung", "card")]
+    assert len(cards) == 2 and sorted(wrote[1]) == sorted(wrote[0] + cards), "nothing but the two records differs"
+    assert len({e.id for e in emitted}) == len(emitted), "each Event goes to WITNESS once"
+    assert sum(e.kind == "card.drawn" for e in emitted) == 2
 
     d2 = SeasonDriver(w2 := build_realm(0, tensions=False))
     with tensions.deck_replaced(deck):
@@ -123,3 +129,15 @@ def test_a_drawn_card_writes_the_record_and_nothing_else_and_the_place_learns_it
     for p in (*there, *over):
         assert any(c.predicate == "card:c_told" and c.subject == place for c in p.ledger), p.id
     assert not any(c.predicate == "card:c_quiet" for p in w2.persons.values() for c in p.ledger)
+
+
+def test_every_kind_of_place_is_found_and_each_card_falls_where_its_condition_holds():
+    rows = (("territory", "borders_broken_site", "territory"), ("farming_territory", "not_poor_year", "territory"),
+            ("settlement", "stores_above_two_seasons", "settlement"), ("harbour_town", None, "settlement"),
+            ("garrison", None, "settlement"), ("household", "hungry_and_lived_in", "household"))
+    for kind, condition, scale in rows:
+        w = build_realm(0, tensions=False, wound=True)
+        d = SeasonDriver(w)
+        with tensions.deck_replaced(_deck(_card("c_k", kind=kind, condition=condition, scale=scale))):
+            _matter(w, d, 8)                             # two years: a year of poor spells everywhere is possible
+        assert _draws(w), (kind, condition)

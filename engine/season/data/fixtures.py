@@ -575,7 +575,7 @@ DEFAULT_FIXTURES = Fixtures(
     standing_band_floors=(500,),       # `H-223`, swept () (control) / (500,) (SHIPPED) / (250, 500, 750)
     # REM-50: WHERE A SETTLEMENT'S HUNGER BANDS FALL, in whole SEASONS OF FOOD ON HAND: the first floor is
     # `hungry`'s, the second `lean`'s (`world_q.HUNGER_FLOOR_BANDS`); `starving` (a shortfall in the next
-    # draw) is not a floor. Read ONLY by `world_q.hunger`, a report the loop never reads. `()` is the
+    # draw) is not a floor. Read ONLY by `world_q.hunger`, which the bodies pass and the season's card draw read. `()` is the
     # CONTROL: no floor band, so `starving` or `fed`.
     # [JUSTIFIED: engine/season/hole_register.yaml H-242 -- `site: Fixtures hunger_band_floors`, graded `assumption`; no document gives where a settlement's hunger bands fall, so the floors are injected and swept () / (1, 2) / (2, 4)]
     hunger_band_floors=(1, 2),         # `H-242`, swept () (control) / (1, 2) (SHIPPED) / (2, 4)

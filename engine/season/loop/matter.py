@@ -543,7 +543,7 @@ def _standing_ration(w: "World", larder_after: dict, short_seen: dict) -> bool:
     return debited
 
 
-# -- E01 (DRW-1): THE SEASON'S DRAW -- the events no character causes (`ED-IN-0517`) -----------------------------------------------
+# -- E01 (DRW-1): THE SEASON'S DRAW -- the events no character causes (`01_AXIOMS.md` AX-5, the fourth motion) ----------------------
 CARD_DRAWN = "card.drawn"
 CARD_PREDICATE = "card"
 
@@ -570,12 +570,14 @@ PLACE_FINDERS = {
     "garrison": lambda w: _holding_a_site(w, "garrison", "settlement"),
     "household": lambda w: _rungs_of(w, "hearth"),
 }
-HUNGRY_BANDS = frozenset({world_q.HUNGER_STARVING, "hungry"})
+HUNGRY_BANDS = frozenset({world_q.HUNGER_STARVING, world_q.HUNGER_FLOOR_BANDS[0]})
 
 
 def _hungry_and_lived_in(w: "World", rid: str, seen: dict) -> bool:
     """A household with someone living in it, in a settlement whose hunger band says a mouth is unfed or near it."""
-    homes = seen.setdefault("homes", world_q.residence_of(w))
+    if "homes" not in seen:
+        seen["homes"] = world_q.residence_of(w)
+    homes = seen["homes"]
     if not any(home == rid for home in homes.values()):
         return False
     town = next((r for r in ancestry(w, rid) if r in w.rungs and w.rungs[r].kind == "settlement"), None)
@@ -594,9 +596,9 @@ def _stores_above_two_seasons(w: "World", rid: str, seen: dict) -> bool:
 
 
 def _borders_broken_site(w: "World", rid: str, seen: dict) -> bool:
-    """A territory next to one holding a Site of a kind that wears, worn to nothing (a built Site of an unwearing kind at 0 is unbuilt, not broken)."""
+    """A territory next to one holding a broken Site, `_broken_near`'s reading of broken (`condition <= 0`, which a works not yet raised also reads)."""
     near = adjacent_territories().get(rid, frozenset())
-    return any(s.condition == 0 and w.fixtures.wear(s.kind) > 0 and world_q.enclosing_territory(w, s.rung) in near for s in w.sites.values())
+    return any(s.condition <= 0 and world_q.enclosing_territory(w, s.rung) in near for s in w.sites.values())
 
 
 def _seat_held_free(w: "World", rid: str, seen: dict) -> bool:
@@ -606,7 +608,7 @@ def _seat_held_free(w: "World", rid: str, seen: dict) -> bool:
 #: `data/tensions.py::CONDITIONS`, each read of the world. `None` is no condition.
 PLACE_CONDITIONS = {
     None: lambda w, rid, seen: True,
-    "not_poor_year": lambda w, rid, seen: world_q.season_spell(w, rid) <= 0,
+    "not_poor_year": lambda w, rid, seen: world_q.season_spell(w, world_q.enclosing_territory(w, rid)) <= 0,
     "stores_above_two_seasons": _stores_above_two_seasons,
     "hungry_and_lived_in": _hungry_and_lived_in,
     "borders_broken_site": _borders_broken_site,
@@ -641,25 +643,25 @@ def _recently_fallen(w: "World", seasons: int) -> dict:
     return out
 
 
-def draw_cards(w: "World", token: Token) -> list:
+def draw_cards(w: "World", token: Token) -> None:
     """E01 (DRW-1): one card a family a season, within `cards_per_territory`, `cards_per_realm` and `card_recurrence_seasons`. Which place a family falls on,
     which card among those allowed there, and which family goes first are keyed draws on (seed, tick, place, purpose) -- the tick is the year and the season --
-    so one seed gives one draw and no other stream moves. Each card that falls is one actorless `card.drawn` Event at its place, its id carried as the
-    Observation `(place, "card:<id>", True)`: at `learns: addressee` the value is None, which no ledger takes (WITNESS), so the card is on the record and
-    told to nobody. The effects (`DRW-2`) are the card's own writes. [ASSUMPTION; Jordan to correct: a family that may fall somewhere does fall each
-    season; there is no chance of nothing.]"""
+    so one seed gives one draw. Each card that falls is one actorless `card.drawn` Event at its place, its id carried as the Observation
+    `(place, "card:<id>", True)`: at `learns: addressee` the value is None, which no ledger takes (WITNESS), so who stands there learns that some card
+    fell and not which. The Event reaches WITNESS through MATTER's emission buffer, so nothing is returned. The effects (`DRW-2`) are the card's own
+    writes. [ASSUMPTION; Jordan to correct: there is no chance of nothing; within the limits, each family with somewhere to fall does so each season.]"""
     deck = [c for c in tensions_data.deck() if c.family in tensions_data.DRAWN_FAMILIES]
     if not deck:
-        return []
+        return
     keyed = draw_factory(w.world_seed, lambda: w.tick)
     recent = _recently_fallen(w, int(w.fixtures.get("card_recurrence_seasons")))
     per_territory, per_realm = int(w.fixtures.get("cards_per_territory")), int(w.fixtures.get("cards_per_realm"))
     used: dict = {}
     seen: dict = {}
-    out: list = []
+    fallen = 0
     families = sorted({c.family for c in deck}, key=lambda f: (keyed("realm", f"card_family:{f}").random(), f))
     for family in families:
-        if len(out) >= per_realm:
+        if fallen >= per_realm:
             break
         allowed: dict = {}
         for card in sorted((c for c in deck if c.family == family), key=lambda c: c.id):
@@ -674,12 +676,10 @@ def draw_cards(w: "World", token: Token) -> list:
         ground = world_q.enclosing_territory(w, place) or place
         used[ground] = used.get(ground, 0) + 1
         prior = w.last_emission_of(CARD_DRAWN, place)
-        mark = len(w._emitted_by_write)
+        fallen += 1
         w.write("card", token, lambda: None, record_kind="Rung", fieldname="card", driver="Event", emits=CARD_DRAWN, subject=place,
                 causes=[prior] if prior else [ROOT],
                 observed=(Observation(place, f"{CARD_PREDICATE}:{card.id}", True if card.learns == "place" else None),))
-        out.extend(w._emitted_by_write[mark:])
-    return out
 
 
 def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[Event]:
@@ -714,7 +714,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
         TRACE.event(e.id, e.kind, e.causes)
 
     # E01: THE SEASON'S CARDS, before anything a card may change is read (a drought is read by this season's yield).
-    emitted.extend(draw_cards(w, token))
+    draw_cards(w, token)
 
     # -- TERM MATURATION (#353 `:491-492`) ------------------------------
     # "MATTER matures terms; each maturation is A PERSON'S PAST ACT RIPENING, with `causes[]`

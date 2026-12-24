@@ -5192,7 +5192,7 @@
         "card_families": {
           "source": "X1 (proposals/2026-12-24-coordination/13_content.md section 3.1) -- the families of the one deck.",
           "open": false,
-          "note": "What a card's `family:` may name, read by `data/tensions.py`. `tension` is `tensions.yaml`'s own family, the one the world's making draws; every other family is written in `deck/*.yaml` and is drawn by nothing yet (E01). `seed_fact` and `set_spell` are effects of those families alone.",
+          "note": "What a card's `family:` may name, read by `data/tensions.py`. `tension` is `tensions.yaml`'s own family, the one the world's making draws; every other family is written in `deck/*.yaml`; MATTER draws `weather`, `sickness`, `tear` and `outside` each season (`data/tensions.py::DRAWN_FAMILIES`). `seed_fact` and `set_spell` are effects of the families other than `tension`.",
           "values": [
             "tension",
             "grievance",

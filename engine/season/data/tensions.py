@@ -2,11 +2,11 @@
 
 `engine/season/tensions.yaml` authors the cards; `boot/realm.py::build_realm(tensions=True)` draws ONE at the world's making and applies it.
 A TENSION is a strain drawn at the world's making that sets some people's aims (`rosters.yaml: tension_effects`' note); it is read once, at
-build, by no step of the season loop. This module READS and VALIDATES and, given a picker, fills a card's `choose_one` lists; it draws nothing
+build. The cards of `deck/*.yaml` whose family is one of `DRAWN_FAMILIES` are drawn each season at MATTER. This module READS and VALIDATES and, given a picker, fills a card's `choose_one` lists; it draws nothing
 (the draw is the realm's, keyed on the world seed) and guesses nothing. Every name a card carries is resolved against the one owner of that fact,
 and a card that does not resolve is REFUSED by name, never skipped or coerced (`data/goals.py`'s line, one layer down):
 
-  * a key outside the schema (`id`, `text`, `source`, `effects`) -- a date, deadline or firing condition, an outcome, a write to standing, a seat,
+  * a key outside the schema (`id`, `family`, `text`, `source`, `effects`, and for a drawn family `scale`, `where`, `learns`) -- a date, deadline or firing condition, an outcome, a write to standing, a seat,
     a tenure or a stance, `closing`, `successor`, `deal` -- is refused, naming it (M20's line applied to a card);
   * an effect `kind:` is a member of `rosters.yaml: tension_effects`; its own keys are the kind's and no others;
   * a `goal` effect's row is parsed TOGETHER WITH `goals.yaml`'s rows by `data/goals.py::parse` -- ONE VALIDATOR, so a seat, an org, a `derives`
@@ -47,7 +47,11 @@ PLACE_SCALES = {"territory": "territory", "farming_territory": "territory", "set
                 "garrison": "settlement", "household": "household", "seat": "realm"}
 #: THE CLOSED LIST OF CONDITIONS a card may put on its place, what the v17 cards need and no more; `loop/matter.py::PLACE_CONDITIONS` reads them.
 CONDITIONS = ("not_poor_year", "stores_above_two_seasons", "hungry_and_lived_in", "borders_broken_site", "seat_held_free")
-#: WHO IS TOLD WHICH CARD FELL: `place`, those who stand there and the seats over it; `addressee`, nobody by the card's own announcement (an effect tells him).
+#: THE KINDS OF PLACE EACH CONDITION CAN HOLD ON; any other pair would always pass or never pass, so it is refused.
+CONDITION_KINDS = {"not_poor_year": ("territory", "farming_territory", "settlement", "harbour_town", "garrison", "household"),
+                   "stores_above_two_seasons": ("settlement", "harbour_town", "garrison"), "hungry_and_lived_in": ("household",),
+                   "borders_broken_site": ("territory", "farming_territory"), "seat_held_free": ("seat",)}
+#: WHO IS TOLD WHICH CARD FELL: `place`, those who stand at the place's own rung and the seats over it; `addressee`, nobody by the card's own announcement (an effect tells him).
 LEARNS = ("place", "addressee")
 #: The kind of place a card names a seat for (an office is no person and no place).
 SEAT_KIND = "seat"
@@ -173,6 +177,8 @@ def _placed(cid, family: str, left: dict) -> tuple:
     require_member(kind, tuple(PLACE_SCALES), f"tension {cid!r}: `where.kind` {kind!r} is no kind of place", f"tensions.yaml -- {cid}", law=_LAW)
     if condition is not None:
         require_member(condition, CONDITIONS, f"tension {cid!r}: `where.condition` {condition!r} is not a condition", f"tensions.yaml -- {cid}", law=_LAW)
+        if kind not in CONDITION_KINDS[condition]:
+            _refuse(Unspecified, cid, f"`where.condition` {condition!r} cannot hold on the kind {kind!r}", f"one of the kinds {list(CONDITION_KINDS[condition])}")
     seat = where.pop("seat", None) if kind == SEAT_KIND else None
     if where:
         _refuse(Forbidden, cid, f"`where:` carries {sorted(map(str, where))}; a card names a kind of place and never a particular one",
@@ -197,7 +203,7 @@ def _card(row, base: dict) -> Card:
     scale, place_kind, condition, seat, learns = _placed(cid, family, left)
     if left:
         _refuse(Forbidden, cid, f"carries {sorted(map(str, left))}, which a card does not read",
-                f"a card is its id, family, text, source and effects and nothing else ({_NOT_DATA})")
+                f"a card is its id, family, text, source and effects (and, where MATTER draws it, `scale`, `where`, `learns`) and nothing else ({_NOT_DATA})")
     if not isinstance(effects, list):
         _refuse(Unspecified, cid, f"`effects:` is {effects!r}, not a list", "`effects: []` or a list of effects")
     kinds = roster("tension_effects")
