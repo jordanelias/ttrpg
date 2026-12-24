@@ -1,116 +1,132 @@
-# How every verb should work, and how characters should come to choose it
+# Making the verbs work in play
 
-## Status: PROPOSED. Merging this ratifies nothing; every item is held back. No game code changes.
+## Status: PROPOSED. Input to the next plan; nothing here is built.
 
-Judged against the game as it stands on 2026-12-23 and the earlier verb-by-verb check (PR #770).
+**Verdict.** Most of the 75 verbs already work when tried by hand. They fail in play for a small number of shared
+reasons, and each reason has one place in the code where it can be repaired. Repair those first, in the order of
+dependencies in `03_order.md`, and measure before doing anything to a single verb.
 
-## The answer
+**Recommendation.** Take the shared changes in `02_changes.md` (twenty-three; one is held as half designed). About
+half are corrections that hold under any design of time or content and can start now. The rest give people reasons to
+act, and their effect should be read again once the days-based season you accepted is built. If the measure of breadth has not moved after the
+reasons-to-act changes, stop.
 
-All 75 verbs can be made to fit. None was judged to have no place; 31 fit their subsystem as they stand, 41 fit after a change, and the 3 threadwork verbs stay held. Little of this needs new machinery:
+This proposal was reviewed adversarially once and rewritten. It is a design. **One change in it has been seen to
+work in the running game** (mending buildings). Everything else is designed and not run.
 
-| what a verb needs | verbs |
+## Where this sits in the work
+
+You described the work as filling content gaps, wiring in verbs, time and action budgets that make more verbs
+available, and the era, regime and strife story. This is the second: wiring in verbs. It relies on, and does not
+repeat, the days-based season (PRs #768 and #769), which you accepted on 24 December as the one to design around, and
+the content proposal (PR #771). It carries out rulings of yours recorded on PR #773.
+
+## What goes wrong today
+
+From the verb check in PR #770: three starting worlds, four seasons each. Quoted, not recounted.
+
+- 4,246 acts were chosen. 26% succeeded, 39% lost the dice and 35% were refused.
+- 27 of the 75 verbs were never chosen. Ten were never offered, fourteen were offered and always outscored, three
+  were queued and never reached.
+- Tried by hand, 73 of the 75 succeeded at least once.
+
+## What would change in play
+
+| today | after |
 |---|---|
-| nothing of its own (some still gain from the shared repairs) | 11 |
-| a settings change only | 6 |
-| an edit to existing code, many of them small and shared | 53 |
-| something new | 2 (telling a lie about who did a deed; making goods) |
-| held | 3 |
+| A judge hears of cases and never calls a court | A case waiting to be heard is a reason to call one |
+| An officer is sent a warrant and never learns whom to arrest | The warrant's text reaches the officer it names |
+| People obey alike whether they like or hate their lord | Liking whoever holds the seat that gave the order makes obeying likelier; hating them, less |
+| Ignoring an order costs nothing | The person who gave it learns it went unanswered, and it counts against you |
+| A dismissed officer standing in the room may fail to notice | Someone an act is done to, where word of it reaches them, does not have to roll to notice |
+| An impossible act rolls dice, "fails", and is tried again | It is refused |
+| A war has no practical way to end | Peace can be offered by letter or by envoy; a letter can be read by an enemy on the way |
+| Ruined buildings stay ruined | People mend them |
 
-[CONFIDENCE: medium — "fits" is a judgement, and several of the premises judged against are only proposed.]
+The last row is the only one shown to work. In an earlier trial, mending was tried 6, 15 and 30 times in three
+worlds and worked 3, 8 and 12 times, against none in six runs without the change. Five data rows were added
+together in that trial, so it shows nothing about the other four.
 
-## Why verbs behave oddly or go unused
+## The one decision that is yours
 
-1. **People are given no reason.** 10 of the 27 unused verbs are offered and lose to anything else. A person who knows a harbour beside them is damaged has, today, no reason to mend it unless they heard of the damage that same moment.
-2. **The situation never happens.** Above all no court is ever called, so nobody judges, speaks at a hearing or pardons; also no prisoner is taken and no titled seat has fallen empty. This covers 8 verbs. No motive should be invented for these.
-3. **People do not learn what concerns them:** that an office was taken from them, that a warrant names them as the officer to act, who holds the town they live in.
-4. **People try what they should know cannot work,** above all acts on someone who is not there. A refusal usually teaches them nothing, so they try again.
-5. **The dice are thrown before the game checks whether the act is possible,** so "you had no authority" reads as "you failed".
-6. **Some acts report success and change nothing,** and a few do more harm on a half success than on a full one.
+Each open question was put through the five tests in `CLAUDE.md` §0 (superseded, irrelevant, answered by a design
+document, by precedent, by what suits the code). One survives.
 
-Starting armies are a separate fault: the dice are thrown while the world is being made, so only 6 of 12 armies exist.
+**When do the common people move?** Migration is about a quarter of everything that happens, mostly whole
+communities moving again and again with no stated need.
 
-## How people should choose
+- *Option A, recommended:* they move only when hungry, homeless or in danger. The map is steadier, and a crowd on
+  the road means something is wrong where it came from.
+- *Option B:* as now. The map keeps churning and other acts stay crowded out.
 
-A verb is chosen properly when four things hold. **Reach:** someone whose situation calls for it, and who knows that, is offered it. **Reason:** they take it for a motive you could name. **Restraint:** others seldom do, and nobody keeps trying what they know is impossible. **Difference:** two people in the same spot can choose differently.
+Why it is yours: you ruled migration one of the few heavy moves the common people have (A-56), and the two
+options give visibly different worlds. Why it matters beyond migration: the plan's own search found that mending
+stopped (88 tries to none) at the change that let common people move.
 
-This does not mean every verb equally often, or the best move every time.
+**Still yours, not asked here:** the threadwork rows (`tie`, `knot`, `thread_read`). Your ruling of 18 December
+(ED-IN-0515) kept 25 other rows and named these as yours; your ruling of 24 December settled `pardon`, `surrender`
+and `succeed` and left threadwork alone.
 
-Three examples of the intended play:
+## Calls taken, yours to overrule
 
-- **A damaged harbour.** A resident who knows it is worn has mending it as a reason. In a small trial people tried this 6, 15 and 30 times and succeeded 3, 8 and 12 times; with only the luck changed, they never tried.
-- **A wrong done.** The victim complains to their lord. The waiting case is now the lord's reason to call a court; the judge and the accused are told; the judge rules; the sentence can later be pardoned. In a trial, courts were called and one judge chose to rule. The ruling was refused because the accused had left, which is the case for sending an officer after them.
-- **A failed officer.** An officer ignores order after order. The lord can think of dismissing them; another lord, fonder of the officer or with a war to fight, may not. This form has not been tried.
+| call | basis |
+|---|---|
+| A crown court sentences to custody; a church court to a ban on office and oaths. The offence list in PR #771 chooses otherwise when it lands | precedent: the forms in `arrangements.yaml` already say this, and every church form is a ban. A ban sends nobody away |
+| A person may lie about **who** did a deed, once courts work | precedent: D-44 and D-45, closed by the five tests and not by you ("only people cause errors"; wrong conclusions come from lies and forgeries) |
+| An ordinary journey is slowed by a bad throw, not turned back | the code: next door fails 64% of the time, which no design asks for. H-1343 records the difficulty as yours to correct, so this is the likeliest call to overrule |
+| An order left unanswered counts the same as an open refusal in what the sender holds against you | the code: the ignored petition already works this way. No ruling or research was found either way |
+| Three seasons of defiance before dismissal is prompted | the code and ED-IN-0047: suspicion is meant to build |
+| The head of a faction may declare war if **any** seat of that faction can wage it | needed for the Church: its head cannot send troops, two of its other seats can. Otherwise "only a head declares" would leave the Church unable to declare at all |
+| Verb names in code are not changed; only the words on screen | renaming changes that verb's dice and leaves old saves naming an unknown verb |
 
-Today personality decides little: about one first choice in ten turns on character, one in twenty on goals.
+## Followed here
 
-## Fit: verb, subsystem, game
+| what | standing |
+|---|---|
+| Peace by letter and by envoy (ED-FA-0058); feeling toward a lord affects obedience, and disobedience has consequences (ED-FA-0059) | your rulings of 23 December; ratified on PR #773, still `proposed` on this branch |
+| A slate is a plan; five meetings and fights **started** per person; an order may be given after the season opens and goes to someone under you; changing a standing rule of a place or office you run takes no days and no count | your answers of 24 December, on PR #773 |
+| Keep the verb rows; `restore` and `revoke` at zero are regressions to repair (ED-IN-0515) | your ruling of 18 December |
+| Rulers may pardon prisoners, the losing side in a war may surrender, heirs may inherit a title | your ruling of 24 December, on PR #773 (its ledger row is not on this branch). It says these three are in the game; it does not say how they work. They are designed in `05_court_custody_seats.md` and `07_force_land_goods.md` |
+| The season is ninety days: five meetings or fights and five written pieces, travel and long jobs use up days, orders to people under you are free; day lengths adjustable | accepted by you on 24 December as the one to design around, on PR #773 |
+| Rows, not new scoring code (ED-FA-0057); one question at a time (A-48) | your rulings |
+| Suspicion builds and is worked off by obeying (ED-IN-0047); fighting is exceptional (ED-IN-0337, ED-IN-0340) | your rulings |
+| Only a faction's head declares war; a pardon lifts the sentence and leaves the verdict standing; theft is out of scope | recommendations in the v16 plan, approved on 16 December by your "Approve rulings". The plan marks as its own assumption that this covered them, and left their rows deferred |
+| The council's licence for a levy stays (ED-WR-0025) | decided under your delegation; overrulable |
+| Foreign powers act by envoys and trade, without armies; groups are not tried (PR #771) | your answers of 24 December |
 
-Each verb sits in a subsystem, and each subsystem serves one of your stated requirements. [ASSUMPTION: which requirement each serves is my reading.]
+## The strongest objections
 
-| subsystem | what it is for, and how firmly that is stated | requirement it serves | verbs: fit / fit after change |
-|---|---|---|---|
-| Debate and hearings | bring a case before someone who decides (proposed; hearings approved as intent) | decisions carry forward | 4 / 9 |
-| Investigation and papers | "its own thing", not a contest (ruled) | imperfect knowledge | 5 / 5 |
-| Orders, offices, custody | officers manage places (stated as intent only) | decisions at differing scales | 4 / 8 |
-| Settlements and goods | labour makes food, hunger undoes order (proposed). **Trade and craft have no stated purpose** | differing scales | 4 / 5 |
-| Factions, bonds, strife | a faction acts through a person in a seat; strife must be able to happen (approved) | decisions carry forward | 4 / 5 |
-| Armies | the army's make-up lives in the season (ruled) | differing scales | 6 / 4 |
-| Personal combat | what a person chooses, at what cost, and what stays (proposed) | decisions carry forward | 2 / 2 |
-| Persons' own lives | characters develop (ruled scale; detail proposed) | rich characters and memories | 2 / 3 |
-| Threadwork | in scope, held | — | 3 held |
+1. **Cut verbs instead.** Seventy-five is many, several do not do what their word says, and three are switched off
+   or raise an error. *Answer:* you ruled on 18 December to keep the rows, because a zero is a missing feed and not
+   a dead verb. The proposal follows that. It names which rows remain yours (above).
+2. **Fix how people choose first.** Feeling toward a person decides 1,953 of 4,246 acts; character and goals
+   decide 14. More prompt rows are more hand-set weights. *Conceded in part.* Rows are the ruled route
+   (ED-FA-0057), and whether character should weigh more cannot be judged while most reasons are missing. But this
+   proposal does not make people act more from who they are, and two requirements ask for that. It should be the
+   next question after the reasons-to-act changes are read.
+3. **Wait for time and content.** Counting in days changes what is crowded out. *Answer:* the corrections do not
+   depend on it. The prompt rows do, and `03_order.md` says so.
+4. **Rebuild around plans people hold.** *Answer:* a new subsystem, when one data row has been seen to move a dead
+   verb. The stop rule tests whether rows are enough.
+5. **Nothing can be measured.** The tool for balance over a campaign is retired with no successor. *Conceded.*
+   This proposal claims only that something happens where it did not. It sets no rates.
 
-The weak link is in the middle column: where a purpose is only proposed, or missing, "fits" is only as firm as that.
+## What is not verified
 
-## Decisions for you
+- No season was run with any change in place, apart from the mending trial.
+- The figures from PR #770, and each verb's "today" line, are quoted from that check.
+- Whether a person sent an order knows which seat sent it (`02_changes.md`, change 14).
+- The fold rule in change 4 was checked by reading and by a scan of the effect functions, not by running it.
+- Three seeds can show whether something happens. They cannot show how often.
 
-Nothing is built either way until you say.
+## The parts
 
-1. **What does a court sentence someone to?** Today every verdict is a term of service, so nobody is ever jailed, banished or pardoned. *I recommend the judge's seat decides it: crown courts jail, church courts banish.* Prisons fill and pardons matter; lords in custody leave offices unworked. A list of offences with a civil and a church sentence for each is now drafted in the content proposal (not approved). The two combine: the judge's seat picks which column, the offence picks the row.
-2. **May a person lie about who did something?** *I recommend yes.* Innocent people could be accused, believed and charged. Without it, removing today's silly lies ("you do not exist") leaves almost no lying.
-3. **May an ordinary journey fail?** Today about two trips in three to the next town turn back. *I recommend that a bad throw makes the trip slow, and only something in the way stops it.* An envoy's danger would then come from being stopped or taken on the road, not from bad luck.
-4. **Should common groups move only when hungry or homeless?** *I recommend yes.* About a quarter of all acts disappear, and many groups would then do nothing in that moment.
-5. **Should character weigh more against circumstance?** *I recommend not yet.* First repair the reasons; people in the same post will still act much alike until then. Simply shrinking circumstance was tried and made people livelier but less purposeful.
-
-## What you have answered since (23 December)
-
-These are settled; the parts have been updated to them.
-
-- **Things set in motion may arrive later in the same season.** A court can sit, and a letter can land, in the season it is sent.
-- **Peace can be offered by letter and by envoy.** A letter is quick, risks no one and reaches a distant enemy, but can be intercepted. An envoy delivers in person and can argue the case, but the journey is dangerous. Intercepting a letter does not exist yet and would have to be built.
-- **Feeling toward a lord affects whether an order is obeyed, and not obeying has consequences.** Open refusal already has some: others judge it and it stirs strife. Ignoring an order has none today; the design makes it count the same as refusing. Under your earlier ruling that suspicion builds up and is worked off by obeying, a lord thinks of dismissing only after refusals in three seasons not offset by obedience. Because liking weighs far more than luck, a strongly liked or hated lord would be obeyed or refused almost every time.
-
-## Calls I took, for you to overrule
-
-- A warrant is marked as a warrant. Today any order naming a person also licenses their arrest.
-- People may still try to see someone they have only heard of. Once they find them absent, they stop until they see them.
-
-- "Marshal" means setting battle orders, not gathering troops.
-- Armies start at a quarter of full strength, which is what "peace" is already written to mean.
-- People do not pass on as news that something exists, failed or was refused.
-- "Oblige" is renamed "pledge"; in English "oblige" means binding someone else.
-- Liking for oneself stops being a motive, except for tending one's own wounds or answering a charge against oneself.
-
-## Things to know
-
-- Dismissing officers may stay rare. Letting any grudge prompt it would count the grudge twice, against a rule already written into the game; if it stays rare, changing that rule is yours to decide.
-- Your ruling that only a faction's head may declare war removes four of the five wars in the saved runs. Army, capture and surrender verbs become rarer unless heads are given reasons. Factions with no head can be attacked but cannot attack.
-- Your 16 December approval keeps deferred the plan items for pardons, peace offers and who may declare war. You have since settled how peace is offered; whether that lifts its deferral is for the next plan. The other two stay deferred.
-- Two other proposals in progress (turns and timing; content and events) are relied on in places. Neither is approved.
-
-## What has to go together
-
-- The three starting-army repairs; applying one alone leaves armies that cannot fight.
-- The "only on people who are there" rule and the fix for how a lord learns a council must vote; today the lord learns it by being refused.
-- Stopping people joining a faction that has not admitted them, and giving them a way to ask.
-- New reasons added one at a time, because they compete with each other.
-- Courts in order: people are told; a waiting case calls a court; sentences restrain; pardons follow.
-
-## Not verified
-
-- Nothing here is built or tested. The trials were altered copies run for one or two seasons on up to three seeds: they show direction, not how often.
-- Only the mending reason is shown to work. Five new reasons were run together, and most other changes were never run.
-- The full test suite was not run; these are documents.
-
-## Parts
-
-`01` shared repairs and a line for every verb · `02` how choices are made · `03` court, custody, orders, seats · `04` information, papers, bonds · `05` force, land, goods.
+| file | for |
+|---|---|
+| `01_architecture.md` | where each behaviour lives, what the changes cost in saves and in the Godot port |
+| `02_changes.md` | each shared change: owner, today, change, test, what would show it failed, size |
+| `03_order.md` | what must land before what |
+| `04_choice.md` | why people choose what they choose |
+| `05_court_custody_seats.md` | 23 verbs |
+| `06_information_papers_bonds.md` | 23 verbs |
+| `07_force_land_goods.md` | 29 verbs |
