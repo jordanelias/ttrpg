@@ -5734,7 +5734,6 @@ rosters:
   occasion_answers:
     vacancy:     {answered_by: [confer], narrows: true}    # v14 B49.02: `confer` FORMS only on a seat his question carries as a `vacancy` (his own ledger holds it empty and his seat's grant may fill it)
     writ:        {answered_by: [comply, "evade / defy"]}
-    crossed:     {answered_by: [restore]}
     holding:     {answered_by: [establish]}
     warrant:     {answered_by: [arrest]}     # Jordan, 2026-12-07: "warrant should be a thing" -- rostered over step 0's class (ii) reading of `warrants_heard`
     heir:        {answered_by: [succeed]}    # v14 B43.07: the seat he may claim and has heard empty (`heirs_named`: his own titles, his own ledger); `succeed`'s `subject` is the seat
@@ -5800,8 +5799,8 @@ rosters:
     # every row reads -- the deed's place and its witness are no id his ledger holds; revert: delete the row and the `lead` term.]
     lead:        {answered_by: [research, examine, reconstruct, surveil, interview]}
     # PROMPTS/1 (v17 part 3 §6): A FABRIC HE HAS HEARD IS WORN. `fabric` (`world_q.fabric_known`: the newest claim of a `fabric_news` kind in his own ledger about a Site where
-    # he stands is a fall) is answered by `restore`, which forms only on `Worn`. `crossed` above also names `restore`, but only in the season the fall lands
-    # (`landing_floor`); this one stands until a later claim says it rose, so both are needed. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    # he stands is a fall) is answered by `restore`, which forms only on `Worn`, a class `fabric_known` alone stamps. It replaces the `crossed` -> `restore` row, which could
+    # name no `restore` this one does not (`crossed_sites` stamps `Site`, on which no `restore` forms). [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     fabric:      {answered_by: [restore]}
     # PROMPTS/2 (v17 part 3 §6): A QUESTION PUT TO HIM. `asked` is `world_q.asked_questions`' topic, stamped on the asked question alone; `tell` and `lie` there fan to the
     # asker (`decision/options.py::operand_bags`). Silence stays possible: the term adds worth, it forces no act. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]

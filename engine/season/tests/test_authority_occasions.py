@@ -71,11 +71,11 @@ def _restore_rank(w, p):
 
 
 def test_a_fabric_heard_worn_gives_a_reason_to_restore_it(monkeypatch):
-    """PROMPTS/1 (v17 part 3 §6): a man who has heard the harbour is worn ranks `restore` on it in his first three, past the season the news lands (where `crossed` says nothing)."""
+    """PROMPTS/1 (v17 part 3 §6): a man who has heard the harbour is worn ranks `restore` on it in his first three, seasons after the news landed."""
     checked = 0
     for seed in (0, 1, 2):
         w, _d = _worn_world(seed)
-        w.tick += 2                         # the news is old: `crossed`'s window has closed, the standing `fabric` reading has not
+        w.tick += 2                         # the news is old: the standing reading still holds
         rank, name, worth = _restore_rank(w, w.persons[DUKE])
         assert rank < 3 and name == "fabric", (seed, rank, name)
         unheard, _d = _worn_world(seed, news=False)
@@ -132,7 +132,6 @@ def test_a_question_put_to_him_is_a_reason_to_answer_it_until_he_has():
 
 def test_without_its_row_the_larder_carries_no_occasion_on_requisition(monkeypatch):
     """The control the larder row needs: the term and its producer pre-date the row, so a told larder is named either way; what the ROW adds is that `requisition` answers it."""
-    from ..decision import choose as CH
     w = _reeve_world()
     p = w.persons[S.REEVE]
     _tell(w, S.GRANARY, 60)
