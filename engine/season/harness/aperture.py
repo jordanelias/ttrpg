@@ -630,14 +630,15 @@ def fought_fields(w, d, rows, offers) -> dict:
     the persons whose stance it added to, each once per act whichever of the act's Events carry the receipt
     (`stance`: the losing side's grudge and morale write, `write_matrix.yaml`; `_stance_grew`).
 
-    DOES THE BEATEN SIDE LEAVE (INST-3; R-04.c4). `offers` is `{(tick, person id): the place he stood}` for
-    every person `world_q.withdrawals` offered a way out when he chose (`instrumented_season`'s
-    `watched_choose`, which only reads).
+    DOES THE BEATEN SIDE LEAVE (INST-3; R-04.c4). `offers` is `{(tick, person id): (the place he stood, the
+    log's length)}` as they were the FIRST time that season `world_q.withdrawals` offered him a way out when
+    he chose (`instrumented_season`'s `watched_choose`, which only reads).
 
       won      `field.won` Events in the log whose causing act is one of `rows`
       offered  the entries of `offers`: a person, once per season he was offered it
-      left     those whose person then `move`d with a `travel.moved` Event, in the same season, later in the
-               log than a `field.won` on ground he stood on (the act's `subject`, over his place)
+      left     those whose person then OFF that ground `move`d (a `travel.moved` Event of the same season, logged
+               after the offer and after a `field.won` on ground he stood on -- the act's `subject`, over his
+               place -- to a rung not under that ground); a move within it is not leaving
 
     A LOST MARCH IS NOT COUNTED: `withdrawals` offers a way out only after a won one, so the defender's win
     offers nobody and reads nothing here."""
@@ -658,12 +659,13 @@ def fought_fields(w, d, rows, offers) -> dict:
     mine = {a.id: a for a, _, _ in rows}
     wins = [(at[e.id], e.emitted_at, mine[c].payload.get("subject"))
             for e in w.log if e.kind == "field.won" for c in (e.causes or ()) if c in mine]
-    moves = [(at[e.id], e.emitted_at, a.actor) for a, _, _ in rows if a.verb == "move"
+    moves = [(at[e.id], e.emitted_at, a.actor, a.payload.get("to")) for a, _, _ in rows if a.verb == "move"
              for _, e in by_act.get(a.id, ()) if e.kind == "travel.moved"]
-    left = sum(1 for (tick, pid), place in offers.items()
-               if any(mover == pid and t == tick and any(i > j and u == tick and ground in world_q.ancestry(w, place)
-                                                         for j, u, ground in wins)
-                      for i, t, mover in moves))
+    left = sum(1 for (tick, pid), (place, since) in offers.items()
+               if any(mover == pid and t == tick and i >= since
+                      and any(i > j and u == tick and ground in world_q.ancestry(w, place)
+                              and ground not in world_q.ancestry(w, dest) for j, u, ground in wins)
+                      for i, t, mover, dest in moves))
     return {"won_lost": won_lost, "unopposed": unopposed, "stance": stance,
             "won": len(wins), "offered": len(offers), "left": left}
 
@@ -721,7 +723,7 @@ def instrumented_season(w, seasons: int) -> dict:
         real_cands = opening_set(p, v, q, fx) if q is not None else []
         formed[p.id] |= {c.verb for c in real_cands}
         if world_q.withdrawals(w, p):
-            offers[(w.tick, p.id)] = world_q.place_of(w, p.id)
+            offers.setdefault((w.tick, p.id), (world_q.place_of(w, p.id), len(w.log)))
         answered[source_key(q, fx)] += 1
         qs = delivered.get(p.id) or []
         for rule in QUESTION_AGGREGATION:
@@ -736,7 +738,7 @@ def instrumented_season(w, seasons: int) -> dict:
                                    frozenset(c.verb for c in cands)))
         return real(p, v, s, ask_budget)
 
-    offers: dict = {}                    # (tick, person id) -> where he stood, for `fought_fields` (INST-3)
+    offers: dict = {}                    # (tick, person id) -> (where he stood, the log's length), first offer, for `fought_fields` (INST-3)
     marks: list = []                     # per season, at its START: (log length, seats), for the death census
     # THE WORLD'S BUILDING IS NOT PLAY (INST-1; R-05.b: "a hand-built execution never counts"). The acts in
     # the store before the first season are `boot/realm.py`'s raising of the opening armies; every count
