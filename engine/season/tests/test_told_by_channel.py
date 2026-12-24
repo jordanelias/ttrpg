@@ -992,7 +992,7 @@ def test_t4b_a_second_hearer_is_a_distinct_opportunity():
     MUTATION (run 2026-10-01, `T4b`): `opportunity_key` reverted to `(verb, subject)` -- the telling
     to `p_other` is dropped with the repeat and the `kept` assertion goes RED. Restored, GREEN."""
     from ..data.fixtures import DEFAULT_FIXTURES
-    w = P.tiny_world(DEFAULT_FIXTURES.sweep("scene_budget", 5))   # five rounds, so a later one exists
+    w = P.tiny_world(DEFAULT_FIXTURES.sweep("season_laps", 5))   # five rounds, so a later one exists
     teller, subject = "p_low", "Hh"
     w.persons[teller].ledger.append(
         Claim("c_held", teller, subject, "stores:grain", 8, 0, "firsthand", 37, "own"))
@@ -1767,7 +1767,7 @@ def test_g3_the_strongly_valenced_older_claim_is_told_under_valence_the_newer_at
     """THE PLAN'S FALSIFIER (§5 row G3): *"the strongly valenced older claim is told under
     `valence`, the newer neutral one at control."* The teller holds, about `p_other`, an OLDER deed
     claim their own pursuits judge strongly (`_g1_split`'s kind, read off the shipped tables) and a
-    NEWER claim no pursuit judges (`exists:Person`). At `newest` -- and with no teller, and at no
+    NEWER claim no pursuit judges (`stores:grain`; an existence reading is never news since v17 NEWS/2). At `newest` -- and with no teller, and at no
     `fx` -- the newer is said; at `valence` the older deed. A teller whose pursuits judge nothing
     says the newer at `valence` too (no valenced claim: the unslanted pick exactly).
 
@@ -1781,14 +1781,14 @@ def test_g3_the_strongly_valenced_older_claim_is_told_under_valence_the_newer_at
     p = w.persons["p_low"]
     p.pursuits = {pro: 1.0}
     old = Claim("c_g3_old", p.id, "p_other", kind, True, 0, "firsthand", 100, "own")
-    new = Claim("c_g3_new", p.id, "p_other", "exists:Person", 1, 3, "firsthand", 100, "own")
+    new = Claim("c_g3_new", p.id, "p_other", "stores:grain", 8, 3, "firsthand", 100, "own")
     p.ledger.extend([old, new])
     slant = DEFAULT_FIXTURES.sweep("said_slant", "valence")
     for fx, teller in ((DEFAULT_FIXTURES, p), (slant, None), (None, p)):
-        assert said_of(p.ledger, "p_other", fx, teller=teller).predicate == "exists:Person"
+        assert said_of(p.ledger, "p_other", fx, teller=teller).predicate == "stores:grain"
     assert said_of(p.ledger, "p_other", slant, teller=p).predicate == kind
     p.pursuits = {}
-    assert said_of(p.ledger, "p_other", slant, teller=p).predicate == "exists:Person"
+    assert said_of(p.ledger, "p_other", slant, teller=p).predicate == "stores:grain"
 
 
 def test_g3_an_unknown_slant_refuses():
