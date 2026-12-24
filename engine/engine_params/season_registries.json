@@ -7141,6 +7141,12 @@
             "needs": "none",
             "steps": null
           },
+          "uprooted": {
+            "answered_by": [
+              "migrate"
+            ],
+            "cohorts_only": true
+          },
           "needy": {
             "answered_by": [
               "transfer"
@@ -7165,12 +7171,6 @@
               "petition"
             ],
             "steps": 2.0
-          },
-          "uprooted": {
-            "answered_by": [
-              "migrate"
-            ],
-            "cohorts_only": true
           },
           "field": {
             "answered_by": [

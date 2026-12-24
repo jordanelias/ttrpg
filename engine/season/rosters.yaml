@@ -5707,6 +5707,10 @@ rosters:
     works:       {answered_by: [found, build, work], steps: 6}      # the ONE repair round: at 4.5 `found` ranked 121st to 134th of ~1,000 (seed 1, probe) and was never reached; at 6 it is attempted 2 / 1 / 2
     # `larder` (B51.17): a stocked larder in the purview of a seat he holds whose grant carries `issue` (`world_q.larders_in_purview`, the `larder` term; `larders_to_requisition` the class `requisition` forms on); `requisition` answers it. No dearth tie: `needs: none`.
     larder:      {answered_by: [requisition], slot: subject, needs: none, steps: null}
+    # (Jordan, 2026-12-24): the common people move only when hungry, homeless or in danger. `uprooted` is named on the question of a cohort `world_q.uprooted` finds so placed.
+    # `cohorts_only` (this row's key, boolean, default false): a cohort FORMS the answering verbs only on a question naming this occasion, a named person as before. It adds no worth: its id is
+    # the person's own, which no `migrate` subject matches, so it restricts and does not pull.
+    uprooted:    {answered_by: [migrate], cohorts_only: true}
     # v14 B11F1.08 (D-20 (1), D-9 (b); c_famine BS-3; `[ASSUMPTION; medium; Jordan to correct; revert: delete the row]`): A NEED IS AN OCCASION FOR RELIEF, `needs: shortfall` (the id counts only where his OWN ledger
     # holds a shortfall claim about it, `decision/choose.py::occasion_of`). `needy` (`world_q.places_in_need`, B12c.12): a rung his own ledger holds short answers `transfer`, `slot: to`, which carries the claim's `kind`
     # and `amount` (`_from_shortfall_about`). TWO PRODUCERS THE ITEM NAMED HAVE NO NEED-GATED ROW, BY MEASUREMENT: `places_named` (`place`: `migrate`, `move`) would value going TO the place his ledger holds short -- the
@@ -5731,10 +5735,6 @@ rosters:
     # [ASSUMPTION; medium; Jordan to correct: a wronged person weighs petitioning the holder at 2.0 steps, below the common 4.5 -- basis: ED-WR-0025 (b); revert: delete the `steps` key (the row then
     # reads `occasion_steps`), or delete the row.]
     aggrieved:   {answered_by: [petition], steps: 2.0}
-    # (Jordan, 2026-12-24): the common people move only when hungry, homeless or in danger. `uprooted` is named on the question of a cohort `world_q.uprooted` finds so placed.
-    # `cohorts_only` (this row's key, boolean, default false): a cohort FORMS the answering verbs only on a question naming this occasion, a named person as before. It adds no worth: its id is
-    # the person's own, which no `migrate` subject matches, so it restricts and does not pull.
-    uprooted:    {answered_by: [migrate], cohorts_only: true}
     # L1 PROVISIONAL-CONTENT (forces, war and duels; H-1641, H-1642) [ASSUMPTION; medium; Jordan to correct; revert: delete the row]. Precedent: the
     # R08.in/1 rows above (`challenge`, `works`, H-1481), the same shape and the same one-step worth: a circumstance the world already stamps on a man's
     # question that no row answered, so the chooser saw it at the bare `occasion_steps` and never reached it. Like `challenge` and `works` these are
