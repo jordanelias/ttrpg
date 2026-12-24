@@ -294,7 +294,7 @@ rosters:
     # that is already the kind's, a kind that is no member, and `form` on any kind but `dispensation`. SYN_A's `amounts` and `recites` (and `resolution`'s `recites`) are NOT
     # here: no act writes either yet, and a key lands with its writer (B32.09 writes `recites`). [ASSUMPTION; medium; Jordan to correct; revert: delete this block.]
     optional:
-      dispensation: [form]
+      dispensation: [form, warrant]
       account:      [to]      # v17 NEWS/3: the person the account concerns, `said.subject` where that is a person and not its writer; `give` then forms to him
 
   rung_kinds:
@@ -1848,6 +1848,7 @@ rosters:
       # `tie` left this class at B25.19 (S2D edit 1, U-6): whether the bond takes is drawn (`contests: "a standing"`), and a row is exactly one class.
       knot:             {why: "declined; owned by the Thread lane (A-28, B35): the row writes `Tenure.since` and no effect opens it, so it never forms [ASSUMPTION: B25.19 reads the loader's refusal, `a row that writes ... and is in none of the classes`, and lists the declined `knot` here]"}
       open_case:        {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write (UNDECIDED (10))"}
+      pardon:           {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write (Jordan 2026-12-24)"}
       # `issue` left this class at B21.56 (BIND_D commit D3): it is drawn (`contests: "a standing"`), and a row is exactly one class.
       # `destroy_record` left this class at B26.10 (`14_VERBS_MATERIAL_D` §5): whether a burning is seen is drawn (`contests: "a task"`), and a row is exactly one class.
 
@@ -1918,7 +1919,7 @@ rosters:
     source: "B12c.09 (`IS-B3-SE-05`; `18_DETERMINISM_notice_is_a_draw` composer; `U5c_SC_one_obstacle_form.md` §2): what a deed's own band adds to the obstacle of a bystander's notice draw"
     note: >-
       THE OBSTACLE A DEED'S OWN BAND ADDS TO A BYSTANDER'S NOTICE DRAW, keyed by the ladder's four band names (`data/rosters.py::DEED_BAND_STEP`, whose load refuses a missing band, a band off
-      the ladder or a value that is no non-negative number). Read through the `deed_band` member of `obstacle_terms` (`sigma.py::_deed_band_term`), by `epistemic.py::notice`, for a deed Event
+      the ladder or a value that is no non-negative number). Read through the `deed_band` member of `obstacle_terms` (`sigma.py::_deed_band_term`), by `notice.py::notice`, for a deed Event
       whose `degree` is one of the four. Overwhelming raises the obstacle most and Failure not at all. In obstacle units: `difficulty_ob` sizes one level at 0.8, so Success is one level and
       Overwhelming a level and a half. `[ASSUMPTION; medium; Jordan to correct -- the source gives the ORDER (Overwhelming most, Failure none) and no figures; the steps are the producer's, set
       at calibration (B98); revert: 0 on every band, the control, under which no notice draw lists `deed_band`.]`
@@ -2068,7 +2069,7 @@ rosters:
     choice_temper: decision/choose.py::temper
     own_state_gate: queries/person_q.py::OwnStateReader
     crisis: loop/resolve.py::_crisis_net_sigma   # B10.15: the crisis of faith's roll, read only at `Fixtures.crisis_arm: drawn`
-    notice: epistemic.py::notice   # B11.66: whether a bystander sees a deed done in front of him, read only at `Fixtures.notice_arm: on`; the pool and the edge are built at the barrier (`queries/cache.py::notice_pools`, `notice_edges`)
+    notice: notice.py::notice   # B11.66: whether a bystander sees a deed done in front of him, read only at `Fixtures.notice_arm: on`; the pool and the edge are built at the barrier (`queries/cache.py::notice_pools`, `notice_edges`)
     mortal: seam/wrappers/combat.py::_mortal_operands   # B15.07 (PHY_A A3): the mortal-wound draw's levels, carried on `PersonalCombatInput.mortal`
     field: seam/wrappers/mass_battle.py::command_record   # B19.70 (27A-6): a commander's and an officer's record on `MassBattleInput.commanders` and `UnitRow.officer`; the dice row's pair rides the input raw
 
@@ -2219,7 +2220,7 @@ rosters:
       row does not name it: each raw's reader lands with its first verb (`wound`, B12c.06: read for the row offered to `Wounded`, `sigma.py::_mends_a_body`, by `_floors_above`; `ruin`, B12c.07: read for the row offered to `Worn`, `_mends_a_fabric`, by the same function; `watch`, B12c.08: read for the row offered to `Resented`, `_guards_a_fabric`, by `world_q.guard_weight` of the site's rung).
       B12c.09 adds `deed_band` (host, last; OBS §2's closed roster admits it, `IS-B3-SE-05` [ASSUMPTION: the member's name -- basis: OBS §2 is the one roster of obstacle terms]): how well the deed
       was done, as a bystander's notice draw meets it -- the deed Event's own band (`Event.degree`, where it is one of the ladder's four) sized by `deed_band_step` (below), listed only where
-      it weighs (Failure's step is 0). Read by ONE host function (`sigma.py::_deed_band_term`), reached only through `epistemic.py::notice`'s obstacle: no act's own roll carries it. A deed done
+      it weighs (Failure's step is 0). Read by ONE host function (`sigma.py::_deed_band_term`), reached only through `notice.py::notice`'s obstacle: no act's own roll carries it. A deed done
       well is noticed less often.
       B12c.12 adds `distance` (host, last; OBS §2 member 20, U5c C-21; `14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `distance_step`]): how far
       a store has to be carried -- `distance_step` x the count of `contain` edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`), listed only where it weighs
@@ -3382,10 +3383,15 @@ rosters:
       Refused at import (`data/rosters.py::
       check_record_verb_rosters`, `data/verbs.py::_check_record_verb_minting`) for a key that is no record kind, a key
       whose content keys hold no addressee key, a verb that is no `verb_table.yaml` row or whose effect does not mint
-      that kind, and a kind also in `proclaimed`. [ASSUMPTION; medium; Jordan to correct; revert: `{}`.]
+      that kind, and a (kind, verb) pair also in `proclaimed`. [ASSUMPTION; medium; Jordan to correct; revert: `{}`.]
+      `dispensation: [warrant, open_case]` (ED-FA-0059; `proposals/2026-12-23-verb-design` change 3): a warrant reaches the
+      officer it is addressed to and a case's citation reaches the accused, wherever they stand. A warrant's act is public,
+      so those present notice one was issued; its text goes to the officer alone, and it is not an order one can obey or
+      defy (those are the `proclaimed` verbs). [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]
     values:
       challenge: [challenge]
       petition: [petition]
+      dispensation: [warrant, open_case]
 
   proclaimed:
     source: >-
@@ -3396,7 +3402,7 @@ rosters:
       addressee or not, where `read_to_addressee` reaches only the addressee. The verb qualifier is the point: `covenant`
       also mints a `dispensation`, and its counterparty learns the terms only by holding the Record (A-21 keeps covenants in
       person), so `dispensation` is carried for `issue` and, from B21.57, `dispatch` (an order is a decree to the man it sends,
-      `_eff_dispatch`), and for `covenant` not at all. No record kind is in both rosters (refused at import), and no
+      `_eff_dispatch`), and for `covenant` not at all. No (kind, verb) pair is in both rosters (refused at import), and no
       `record_kinds.dispensation.public_terms` cell exists (it would give one member a second shape). Read by
       `loop/witness.py::proclaimed` (through `addressee_reads`, since B21.18). Refused at import as `read_to_addressee` is. [ASSUMPTION; medium;
       Jordan to correct; revert: `{}`, which restores the holder-and-addressee deposits alone.]
@@ -3473,7 +3479,8 @@ rosters:
       plan position IN-12 step 6 (`workplans/valoria_master_workplan_v9_part5.md`).
     note: >-
       WHICH VERBS TAKE THEIR `subject` FROM A HELD WARRANT, AND WHICH RECORD KIND IS THE WARRANT --
-      `verb: record kind`. ONE LOADER, `data/verbs.py::WARRANT_SOURCED`, read once beside the verb table and
+      `verb: record kind`. v17 NOTICE/2: A RECORD OF THAT KIND IS A WARRANT ONLY WHERE IT CARRIES `mark`'S KEY (`data/rosters.py::is_warrant`); an
+      order or a covenant is the same kind and licenses nothing, whatever its `terms` names (the sentences below about a `terms` naming a person read as of a marked paper). ONE LOADER, `data/verbs.py::WARRANT_SOURCED`, read once beside the verb table and
       refused at import when a line names a verb the table lacks or a kind `record_sourced_operands`
       gives no `subject` key; both readers below import it from there. A verb named here is formed person-side ONLY on a `subject` that a held
       Record of that kind names (`decision/options.py::opening_set`: `held_record_claims`, answered
@@ -3508,6 +3515,10 @@ rosters:
     values:
       seize: dispensation
       arrest: dispensation
+    # WHICH MARK SAYS A PAPER OF THAT KIND IS A WARRANT (v17 NOTICE/2, change 7): `record kind: content key`, a `record_kinds.optional` key that `warrant`'s
+    # effect alone writes. A `dispensation` without it is an order or a covenant and licenses no arrest or seizure. `data/rosters.py::is_warrant` is the one reading.
+    mark:
+      dispensation: warrant
 
   consent_acts:
     source: >-
@@ -3818,6 +3829,16 @@ rosters:
       decline (a Rung kind is `found`'s, a Site kind `build`'s). `data/rosters.py::WORKS_VERBS` is the loader: each value must be a roster this file carries, and `data/verbs.py` refuses a verb the
       table lacks. ⚠ THE CLASS IS STILL `Record` (the interim; `Record.works` replaces it when `14_VERBS_SOCIAL2_A` edit 2 lands, B25), so the plan rides the question rather than the class pair.
     values: {found: rung_kinds, build: site_kinds}
+
+  offer_needs:
+    source: >-
+      workplan v17 OFFER/3 (VD 05 `release`; `12_verbs.md` §1, L4 item 2).
+    note: >-
+      WHAT A PERSON MUST HAVE BEFORE SOME VERBS ARE OFFERED TO HIM -- `verb: need name`, off the verb rows. Read by one filter in
+      `decision/options.py::opening_set`, each need a function of the person's own claims and ties (`decision/options.py::OFFER_NEEDS`,
+      which this roster must name or the load refuses). `kin_wrong`: a referent he is tied to by `kin` only where he holds a row against
+      him (`person_q.held_against`); any other referent is untouched. A relative also held by another releasable tie is withheld whole, since one release closes them all. [ASSUMPTION; Jordan to correct; revert: empty `values`.]
+    values: {release: kin_wrong}
 
   held_document_declines:
     source: >-
@@ -4556,7 +4577,7 @@ rosters:
     note: >-
       THE ARMS OF `Fixtures.notice_arm` (`H-496`), read by `loop/witness.py::witness` (once per barrier) and refused outside this set. `off` is the CONTROL: every pair
       `observers_for` admits deposits, as before the item. `on`: a pair `(person, Event)` where the Event is a deed and the person neither its doer nor a subject of its changes
-      draws (`epistemic.py::notice`) -- a Failure deposits nothing, a Partial the deed with the hand withheld, a Success as at `off`, an Overwhelming at the full confidence.
+      draws (`notice.py::notice`) -- a Failure deposits nothing, a Partial the deed with the hand withheld, a Success as at `off`, an Overwhelming at the full confidence.
     values: ["off", "on"]    # quoted: bare `off` and `on` are YAML 1.1 booleans
 
   rival_precedence_arms:
@@ -5841,7 +5862,7 @@ tables:
       # [ASSUMPTION; medium; Jordan to correct: Spirit governs faith, and by one `minor` step a point -- basis: the source's "will governs faith"; the CHAR content pass may
       # substitute; revert: delete this row, and the crisis reads no attribute.]
       - {use: crisis,            role: edge,      key: attr.spirit.will, side: actor, level: minor, per: mid}
-      # B11.66 (`18_DETERMINISM_notice_is_a_draw` edit 5; U1 §3 site `notice`): WHAT A BYSTANDER BRINGS TO SEEING A DEED DONE IN FRONT OF HIM, read at `epistemic.py::notice` (through the two
+      # B11.66 (`18_DETERMINISM_notice_is_a_draw` edit 5; U1 §3 site `notice`): WHAT A BYSTANDER BRINGS TO SEEING A DEED DONE IN FRONT OF HIM, read at `notice.py::notice` (through the two
       # barrier maps of `queries/cache.py`) and only at `Fixtures.notice_arm: on`. The `dice` row keys his `inquiry` skill, read through the one pool rule (`pool_of`) at the
       # skill's held rank, `pool_default` where he holds none; it names no `add:` or `floor:`, so the pool is the score. The `edge` row keys his Perception, one `minor` step of
       # sigma for each point above or below the scale's mid-point (as `crisis`'s Spirit row), read by the one `edge` reader. A reader reads one row of each role, at exactly this
@@ -5924,12 +5945,9 @@ tables:
       ⚠ `dwelling: {}` IS EMPTY ON PURPOSE (`24d-i`, the control arm beside `wear_per_season`'s
       `dwelling: 0`). No floor means no band edge, so `loop/matter.py`'s `_crossings` fires
       nothing for a dwelling at any wear. `halved` and `doubled` leave an empty cell empty.
-      ⚠ AN EMPTY CELL IS A SITE WITH NO FLOOR, AND THE `floor` READ SAYS SO (B12c.22, `14_VERBS_MATERIAL_A` §4 [ASSUMPTION; medium; Jordan
-      to correct; revert: the typed `Unspecified` for `{}`, so a dwelling works cannot be worked]): `queries/world_q.py`'s `floor` stem
-      reads a kind whose cell is `{}` as this table's own `default_cell` (0) -- a dwelling clears `work`'s floor at any condition, so
-      `work` can raise a dwelling a `build` has just stood at condition 0 -- where it was a typed `Unspecified` (S12.1). A kind
-      ABSENT from the table is still that refusal (§42.2.1: no plausible number for a kind nobody registered); `min(floors.values())` is
-      never taken of `{}`. A harbour or seam, built at 0, still clears no floor (100, 50) and waits for `restore`'s first course.
+      ⚠ AN EMPTY CELL IS A SITE WITH NO FLOOR: `queries/world_q.py`'s `floor` stem reads a kind whose cell is `{}` as this table's own
+      `default_cell` (0), and a kind ABSENT from the table is the typed `Unspecified` (§42.2.1). Since GOODS/1 no verb row reads the stem:
+      `work` asks presence, not a floor.
       `24d-i`'s test in `engine/season/tests/test_governance_build.py` asserts the control arm over one populated season.
       ⚠ `garrison: {}` IS EMPTY FOR THE SAME REASON, NOT A SEPARATE CHOICE (M4, `ED-IN-0279` clause
       (a)). A field battle's fortification term reads `Site.condition` DIRECTLY -- `queries/

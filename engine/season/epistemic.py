@@ -41,16 +41,12 @@ from __future__ import annotations
 from dataclasses import dataclass, fields as _dc_fields
 from typing import Optional
 
-from engine.dice_engine.dice_engine import DEGREE_LABEL, degree_from_net
-from engine.substrate import composition
 
-from .data.requires import Observation
 from .data.rosters import (
-    CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DIFFICULTY_LEVELS, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
+    CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEAT_NEWS_ARMS, SEAT_NEWS_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
-from .data.rosters import deed_band_operands
-from .data.verbs import ACTOR_DEED_KINDS, DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS, counterparty_of
+from .data.verbs import ACTOR_DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
 from .state.containment import ancestry
@@ -58,9 +54,8 @@ from .state.gate import purview_reaches
 from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .queries import cache, world_q
-from .queries.inputs import SocialContestInput
 from .queries.person_q import DUTY_OATHS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
-from .state.carriers import EFFORT, OBEYED_WRIT, Event, Person, effort_of, subject_of
+from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
 
@@ -82,7 +77,7 @@ def act_refs(a) -> list:
 def _tenure_by_id(w: "World", tid: str):
     """The Tenure with this id, or `None`. Linear, and deliberately not indexed -- the same
     precedent `state/attribution.py::event_by_id` states for the log: a lookup that is not hot
-    does not earn a second structure to keep in step with `w.tenures`. Not called on a hot path
+    does not earn a second structure to keep in step with `w.tenures`. `notice.py::notice` asks it once per change for each pair that reaches its last test
     (`ED-IN-0267`); `loop/witness.py`'s deposit trigger also reads every change of every Event
     through `_public_edge_ends`, and `hold_holder_news` makes the same lookup once more per change; two scans of a few hundred tenures per hold change, which is not enough to earn an index either."""
     for t in w.tenures:
@@ -1022,84 +1017,7 @@ def observers_for(w: "World", e: "Event", mode: str, everyone: list) -> list:
     return out
 
 
-# ---------------------------------------------------------------------------
-# B11.66 (`18_DETERMINISM_notice_is_a_draw`, A-24, A-30; closes C-02) -- WHETHER A BYSTANDER NOTICES A DEED IS A DRAW.
-#
-# `observers_for` says who a channel ADMITS to an Event; at `notice_arm: on` an admitted bystander of a DEED then draws once whether he saw it, and what he saw. THE ARM SHIPS `on` (R07.fi, B98.18);
-# at `off` (the control) nothing below is read, the fan is the channels' alone. The odds are state: his pool is the `notice` site's `dice` row (his `inquiry` skill through the one pool rule,
-# `queries/cache.py::notice_pools`), his Perception is its `edge` row (`notice_edges`), and the obstacle is the one composer's (`social_contest.roll`'s own `obstacle`). The draw is the
-# one sampler on a stream keyed to the pair, so it moves no other draw and does not depend on deposit order.
-# ---------------------------------------------------------------------------
-NOTICE_ARMS = roster("notice_arms")
 NOTICE_ROLL = "social_contest.roll"      # [canonical: references/module_contracts.yaml §composition_roles social_contest.roll] the composition row whose module composes the obstacle and rolls one draw
-
-
-def notice_on(w: "World") -> bool:
-    """IS `Fixtures.notice_arm` `on` (B11.66, `H-496`), held to `rosters.yaml: notice_arms`: an unknown arm raises, as `told_pairing_on` does, so a misspelt arm cannot read as the control."""
-    arm = w.fixtures.get("notice_arm")
-    require_member(arm, NOTICE_ARMS, f"notice_arm {arm!r} is not in the roster", "H-496",
-                   law="`told_pairing_on`'s precedent: an unrecognised arm silently reading `off` would make a sweep of the arm report the control twice")
-    return arm == "on"
-
-
-def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = None) -> Optional[str]:
-    """THE BAND OF `pid`'s NOTICE OF `e`, admitted by channel `ch` -- a label of the one ladder -- or `None` where the pair is out of scope and deposits as the channel gives it.
-
-    SCOPE. A pair draws iff `e` is a deed (`DEED_KINDS`, the kinds a deed Event deposits) and `pid` is neither the doer of the act that caused `e` (read from the act store through
-    `e.causes`; an Event carries no actor), nor the person that act is aimed at (the operand its verb row names as `counterparty`), nor a subject of its changes. A `public` verb row's deed deposits to the co-present, those the PRECEDENCE HEAD channel (`WITNESS_CHANNELS[0]`,
-    presence) admitted, without a draw: the act's publicity is the channel's eligibility. [ASSUMPTION; medium; Jordan to correct: a public deed still draws for a person a later channel
-    admitted -- basis: the source says "to the co-present", and a seat or a document is not presence.]
-
-    ODDS. His pool is `queries/cache.py::notice_pools`' and his net sigma `notice_edges`' (both barrier maps, built beside the presence index: WITNESS computes neither). The obstacle is
-    composed by the one composer (`social_contest.roll`, which composes `modules/social_contest/roll.py::obstacle` and rolls `roll_net_continuous` on it): the difficulty of the
-    level `Fixtures.notice_ob` names, raised ONE LEVEL (to the next member of `difficulty_levels`, the heaviest holding at the heaviest) where `ch` is not the precedence head and one
-    more where the kind is in `rosters.yaml: covert_kinds`, the doer's live cover's `forgery_quality` (`conceal`'s band, as an examination of the cover reads it) where he holds one, and
-    (B12c.09, `IS-B3-SE-05`) the `deed_band` member where the deed Event's own `degree` is a band of the ladder: `rosters.yaml: deed_band_step`'s step for it, Overwhelming most and Failure
-    not at all (a deed done well is noticed less often; a deed with no band, or a combat degree, lists no term).
-    [ASSUMPTION; medium; Jordan to correct: "one level" is the next member of the ladder -- basis: `difficulty_levels` is the one ordered ladder, sized by `difficulty_ob`.]
-    THE DRAW is keyed `H(world_seed, tick, pid, "notice:" + e.id)` (A-30): his own stream for this Event, so it moves no other draw. Nothing is written.
-
-    `trail`, where given, is filled `{(pid, e.id): (Observation, ...)}` with the reason trail (D-U1-06): the band, the level `notice_ob` names, the two level steps, the cover's quality,
-    and every term the composer made the obstacle of -- WITNESS records it on the deposit's `observed`."""
-    if e.kind not in DEED_KINDS:
-        return None
-    act = causing_act(w, e)
-    row = VERB_TABLE.get(act.verb) if act is not None else None
-    # THE PERSON THE ACT IS AIMED AT is a party, not a bystander: the operand the verb row names as its `counterparty` (`data/verbs.py::counterparty_of`; `give`'s `to`, `challenge`'s `subject`) holds the deed as the doer does
-    aimed = act is not None and counterparty_of(act.verb, act.payload) == pid
-    if (act is not None and act.actor == pid) or aimed or any(c.subject == pid for c in e.changes) or _location_closed(w, e, pid):
-        return None
-    head = ch == WITNESS_CHANNELS[0]
-    if head and row is not None and row.public:
-        return None
-    from .seam.wrappers.pool import pool_pair, untrained       # at the call: `seam/` imports this module
-    fx = w.fixtures
-    levels = DIFFICULTY_LEVELS
-    base = fx.get("notice_ob")
-    steps = (not head) + (e.kind in COVERT_KINDS)
-    raised = levels[min(levels.index(base) + steps, len(levels) - 1)]
-    cover = live_cover(w, act.actor) if act is not None else None
-    quality = float(w.records[cover].forgery_quality) if cover is not None else 0.0
-    pool = cache.notice_pools(w)[pid]
-    # B12c.10 (`IS-B3-SE-06` (5); design (8)): A DEEPER ACT IS LIKELIER TO BE SEEN -- the act's `effort` (CP-T01-05, `Fixtures effort_level` per slot) brings the watcher the levels the roller's own effort
-    # brings the roller (`sigma.advantage_sigma`, the one summing of named levels), added to his own edge. An act at effort 0 (the shipped chooser forms none) adds nothing and the draw is the old one exactly.
-    effort = effort_of(act) if act is not None else 0
-    edge = cache.notice_edges(w)[pid]
-    if effort:
-        from .seam.wrappers.sigma import advantage_sigma
-        edge = edge + advantage_sigma(fx, {EFFORT: effort})
-    operands = deed_band_operands(e.degree)       # a deed whose own band the fold knows (B12c.09): the ladder's four labels; a combat degree or none is no band; the one owner is `data/rosters.py`
-    inp = SocialContestInput(
-        pool=pool, opposition=None, obstacle_operands=operands, obstacle_ceiling=fx.get("obstacle_ceiling"), obstacle_refusal_multiple=fx.get("obstacle_refusal_multiple"),
-        leverage=edge, difficulty=fx.get("difficulty_ob")[raised], pool_default=untrained(fx), pool_add=pool_pair(fx, cache.NOTICE_SITE)[0],
-        opposition_rate=fx.get("opposition_rate"), forgery_quality=quality, ceiling_per_pool=fx.get("ceiling_per_pool"), ceiling_form=fx.get("ceiling_form"))
-    margin = composition.require(NOTICE_ROLL)(inp, draw_factory(w.world_seed, lambda: w.tick)(pid, f"notice:{e.id}"))
-    band = DEGREE_LABEL[degree_from_net(margin.net, margin.ob)]
-    if trail is not None:
-        trail[(pid, e.id)] = tuple(Observation(e.id, f"notice:{name}", value) for name, value in
-                                   (("band", band), ("level", base), ("channel_step", int(not head)), ("covert_step", int(e.kind in COVERT_KINDS)),
-                                    ("cover_quality", quality), *((("effort", effort),) if effort else ()), *margin.terms))
-    return band
 
 
 # ---------------------------------------------------------------------------
