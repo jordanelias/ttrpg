@@ -81,7 +81,7 @@ def _name_of(world_seed: int, pid: str, heritage: str) -> str:
     """A function of (seed, person id, heritage) alone: one keyed draw per list, so a longer list moves only its own."""
     draw = draw_factory(world_seed, lambda: 0)
     lists = name_lists()[heritage]
-    return " ".join(lists[part][draw(pid, f"name.{part}").die(0, len(lists[part]) - 1)] for part in NAME_PARTS)
+    return " ".join(draw(pid, f"name.{part}").pick(lists[part]) for part in NAME_PARTS)
 
 
 # -- CENSUS -- shares WITNESS's join (S29) ------------------------------

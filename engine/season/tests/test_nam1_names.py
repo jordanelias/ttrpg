@@ -57,7 +57,6 @@ def test_two_runs_of_one_seed_give_one_name_and_the_draw_reads_seed_and_id():
     assert _mint(NORTHERN).name == _mint(NORTHERN).name
     names = {(seed, pid): _mint(NORTHERN, seed=seed, pid=pid).name
              for seed in (0, 1) for pid in ("p_a", "p_b", "p_c")}
-    assert len(set(names.values())) > 1
     assert any(names[0, p] != names[1, p] for p in ("p_a", "p_b", "p_c"))
     assert len({names[0, p] for p in ("p_a", "p_b", "p_c")}) > 1, "the draw ignores the person id"
 
