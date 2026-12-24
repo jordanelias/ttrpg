@@ -11,6 +11,10 @@ subsystems join it; part 4 is the audit and stress tests. Nothing is built.
 R8 ruled that encounters and time both run out, and R9 that things set in motion may arrive later in the same
 season. The model below was drafted (part 7) and critiqued (part 8); it is Claude's proposal, not ruled.
 
+**Out of date in two places, by Jordan's later position (2026-12-24, "I think"): time is counted in days, with
+travel; and the count-based cap is for administrative acts that are not orders. A revised model is not yet
+drafted: whether meetings and fights keep any count is being asked.**
+
 > A season is five turns. You have five encounters to use in it. A seat gives a few more, only for answering
 > callers. Each turn has two halves. A meeting or a fight takes half. A trial, a treaty sitting, a field battle or a
 > turn on the road takes the whole turn. A stretch of building or a turn of siege takes half. Small talk and letters
@@ -56,6 +60,11 @@ earlier act into one.
 **Jordan's position, taken as standing:** proposing a refused scene costs no slot ("I think"). It overturns his
 earlier ruling A-62 (a refused Scene counts, `04_CODE_ARCHITECTURE.md` Part D row 51).
 
+**Jordan's position, 2026-12-24 ("I think"):** time is days-based, with travel accounted for; the count-based cap
+is for administrative verbs that are not orders, petitioning and the like. It replaces the assumption that time
+is counted in turns. Which verbs are orders and which administrative must come from `verb_table.yaml`; no
+column says so today, and the list of orders (`rosters.yaml: management_orders`) is empty.
+
 ## 3. Stated direction, not settled
 
 - Slots and days "seem to be mutually exclusive to me" (replaced by R8).
@@ -69,7 +78,8 @@ earlier ruling A-62 (a refused Scene counts, `04_CODE_ARCHITECTURE.md` Part D ro
 1. ~~May things come due within the season?~~ Ruled, R9.
 2. Does a letter that asks wait for an answer? [ASSUMPTION: yes]
 3. Do a siege and long building fill a turn or half? [ASSUMPTION: half]
-4. Is time counted in turns, not days? [ASSUMPTION: turns]
+4. ~~Turns or days?~~ Days, with travel (Jordan's position, §2). Item 3 falls with the turns.
+   Open: whether meetings and fights keep any count, such as the five scenes ruled 2026-09-02.
 5. Extra answering slots by rank: offered 1, 2, 3 and 4 as starting values.
 6. What changes a faction's rules (tentative, set aside).
 7. Whether answering an event that arrives during a season costs an encounter. Belongs with the encounter rule;
@@ -237,3 +247,6 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
     read in its transcript; to: "May something you set in motion, such as a letter or a called court, arrive
     later in the same season? If not, it waits until next season and much of the new time model falls away. I
     recommend yes.")
+24. "2 I think it should be days-based with travel accounted for. I think the count-based cap should be for
+    administrative verbs that are not orders like petitioning, etc" (2026-12-24, typed in the coordinating
+    session and read there; to: "Does answering an event that arrives mid-season use up an encounter?")
