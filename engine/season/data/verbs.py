@@ -306,6 +306,11 @@ class VerbRow:
     # B12c.14 (`14_VERBS_MATERIAL_B` §3): THE OPERANDS A ROW READS OFF THE ASKER'S OWN `stores:<kind>` CLAIMS ABOUT ITS TWO PLACES -- `exchange`'s `[kind, return_kind]` (`rosters.yaml:
     # stock_sourced_operands`; `decision/options.py::_stock_kinds`). `()` is the declared absence (every other row). The loader requires the pair, in the roster's order, bound by the row's typed cell.
     stock_sourced: tuple = ()
+    # M.B2 (v17 DAYS-DATA/1): HOW THE VERB REACHES, ITS DAYS, AND WHETHER IT IS A SMALL THING. Filled from `verb_table.yaml`'s own `reach:` block and never from the
+    # verb's row (`_apply_reach`), which requires all three for every verb. `days` is a count, `road` (a journey takes its road) or `ordered` (the days of what was ordered).
+    how: str = ""
+    days: object = None
+    small: bool = False
 
     def sits_after_draw(self) -> bool:
         """B28.13 (`IS-B2-SC-05` step 2): THE SITTING THIS ROW'S `proceeds:` NAMES FOLLOWS THE ACT'S OWN DRAW -- the row proceeds AND has a `graded_tasks` route, so its dice are
@@ -584,13 +589,42 @@ class VerbRow:
                     "union, which would write more than the contest actually resolved")
         return tuple(self.writes_by_degree[degree])
 
+_REACH_KEYS = frozenset(("how", "days", "small"))   # M.B2: the three `VerbRow` fields the `reach:` block fills
+
 # Loader invariant 10's verb-row key set, DERIVED from `VerbRow` rather than listed: every field a
 # YAML column fills (the two `*_by_degree` maps are built from `writes:`/`emits:`, and
 # `refusals_by_clause` from `emits_on_refusal:`, not read), plus `domain` (read for `release`,
 # invariant 6) and `source` (every row's provenance column).
 _VERB_ROW_KEYS = (frozenset(f.name for f in fields(VerbRow)
-                            if not f.name.endswith(("_by_degree", "_by_clause")))
+                            if not f.name.endswith(("_by_degree", "_by_clause")) and f.name not in _REACH_KEYS)
                   | {"domain", "source"})
+
+# M.B2: the closed sets of the `reach:` block. `how`, `days` and `small` live only there, so a row's own key of that name is unknown and refused.
+REACHES = ("person", "either", "writing", "force", "journey", "sitting", "place", "alone", "rule")
+DAY_WORDS = ("road", "ordered")
+
+
+def _apply_reach(rows: dict, block) -> dict:
+    """The rows with `how`, `days` and `small` filled from the `reach:` block; refuses a verb with no row, a row for no verb, or a bad value."""
+    if not isinstance(block, dict):
+        raise SystemExit("verb_table.yaml: no `reach:` block. Every verb says how it reaches, its days and whether it is small.")
+    bad = [f"{v!r}: no `reach:` row" for v in rows if v not in block] + [f"{v!r}: a `reach:` row for no verb" for v in block if v not in rows]
+    for verb, cell in block.items():
+        if not isinstance(cell, dict) or set(cell) != _REACH_KEYS:
+            bad.append(f"{verb!r}: keys {sorted(map(str, cell)) if isinstance(cell, dict) else cell!r}, not {sorted(_REACH_KEYS)}")
+            continue
+        how, days, small = cell["how"], cell["days"], cell["small"]
+        if how not in REACHES:
+            bad.append(f"{verb!r}: `how: {how!r}` is none of {list(REACHES)}")
+        if not (days in DAY_WORDS or (type(days) is int and days >= 0)):
+            bad.append(f"{verb!r}: `days: {days!r}` is neither a whole number of days nor one of {list(DAY_WORDS)}")
+        if type(small) is not bool:
+            bad.append(f"{verb!r}: `small: {small!r}` is not a boolean")
+    if bad:
+        raise SystemExit(f"verb_table.yaml: `reach:` block: {bad}.")
+    return {v: replace(row, **block[v]) for v, row in rows.items()}
+
+
 
 # THE TWO FAILABLE CLAUSES THE FOLD OWNS, BESIDE A ROW'S OWN NAMED CONJUNCTS --
 # the keys a keyed `emits_on_refusal:` uses for them. `ELIGIBILITY_CLAUSE` is `04 §C.4`'s own
@@ -1708,7 +1742,7 @@ def _load_verb_table() -> dict:
     # B05.25: EVERY ROW IS ONE OF FOUR KINDS (`_check_governing_attributes`; B24p.16 added `proceeds`), and a `proceeds:` cell is routing the load checks.
     _check_governing_attributes(out, _PRIZES)
     _check_proceeds(out)
-    return out
+    return _apply_reach(out, doc.get("reach"))
 
 
 def _produced_pairs(table: dict) -> set:

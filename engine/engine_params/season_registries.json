@@ -9082,6 +9082,383 @@
       ]
     },
     "engine/season/verb_table.yaml": {
+      "reach": {
+        "covenant": {
+          "how": "person",
+          "days": 3,
+          "small": false
+        },
+        "challenge": {
+          "how": "person",
+          "days": 1,
+          "small": true
+        },
+        "tend": {
+          "how": "person",
+          "days": 1,
+          "small": false
+        },
+        "interview": {
+          "how": "person",
+          "days": 1,
+          "small": true
+        },
+        "interrogate": {
+          "how": "person",
+          "days": 1,
+          "small": false
+        },
+        "tie": {
+          "how": "person",
+          "days": 1,
+          "small": false
+        },
+        "knot": {
+          "how": "person",
+          "days": 1,
+          "small": false
+        },
+        "train": {
+          "how": "person",
+          "days": 1,
+          "small": true
+        },
+        "argue": {
+          "how": "either",
+          "days": 1,
+          "small": false
+        },
+        "commit": {
+          "how": "either",
+          "days": 1,
+          "small": false
+        },
+        "confer": {
+          "how": "either",
+          "days": 1,
+          "small": false
+        },
+        "exchange": {
+          "how": "either",
+          "days": 1,
+          "small": false
+        },
+        "lie": {
+          "how": "either",
+          "days": 1,
+          "small": true
+        },
+        "give": {
+          "how": "either",
+          "days": 1,
+          "small": false
+        },
+        "surrender": {
+          "how": "either",
+          "days": 1,
+          "small": false
+        },
+        "oblige": {
+          "how": "either",
+          "days": 1,
+          "small": false
+        },
+        "release": {
+          "how": "either",
+          "days": 1,
+          "small": false
+        },
+        "retain": {
+          "how": "either",
+          "days": 1,
+          "small": false
+        },
+        "conspire": {
+          "how": "either",
+          "days": 1,
+          "small": false
+        },
+        "tell": {
+          "how": "either",
+          "days": 1,
+          "small": true
+        },
+        "utter": {
+          "how": "either",
+          "days": 1,
+          "small": true
+        },
+        "convene": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "dispatch": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "establish": {
+          "how": "rule",
+          "days": 0,
+          "small": false
+        },
+        "declare": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "issue": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "warrant": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "requisition": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "marshal": {
+          "how": "rule",
+          "days": 0,
+          "small": false
+        },
+        "open_case": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "pardon": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "petition": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "revoke": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "succeed": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "recruit": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "form_unit": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "assign_troops": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "disband_unit": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "discharge_troops": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "order_unit": {
+          "how": "rule",
+          "days": 0,
+          "small": false
+        },
+        "transfer": {
+          "how": "writing",
+          "days": 0,
+          "small": false
+        },
+        "arrest": {
+          "how": "force",
+          "days": 1,
+          "small": false
+        },
+        "fight": {
+          "how": "force",
+          "days": 1,
+          "small": false
+        },
+        "capture": {
+          "how": "force",
+          "days": 1,
+          "small": false
+        },
+        "accept": {
+          "how": "force",
+          "days": 1,
+          "small": false
+        },
+        "march": {
+          "how": "force",
+          "days": 3,
+          "small": false
+        },
+        "raze": {
+          "how": "force",
+          "days": 1,
+          "small": false
+        },
+        "riot": {
+          "how": "force",
+          "days": 1,
+          "small": false
+        },
+        "seize": {
+          "how": "force",
+          "days": 1,
+          "small": false
+        },
+        "seize_place": {
+          "how": "force",
+          "days": 1,
+          "small": false
+        },
+        "carry": {
+          "how": "journey",
+          "days": "road",
+          "small": false
+        },
+        "migrate": {
+          "how": "journey",
+          "days": "road",
+          "small": false
+        },
+        "move": {
+          "how": "journey",
+          "days": "road",
+          "small": false
+        },
+        "determine": {
+          "how": "sitting",
+          "days": 3,
+          "small": false
+        },
+        "speak": {
+          "how": "sitting",
+          "days": 3,
+          "small": false
+        },
+        "destroy_record": {
+          "how": "place",
+          "days": 1,
+          "small": false
+        },
+        "found": {
+          "how": "place",
+          "days": 30,
+          "small": false
+        },
+        "build": {
+          "how": "place",
+          "days": 30,
+          "small": false
+        },
+        "restore": {
+          "how": "place",
+          "days": 20,
+          "small": false
+        },
+        "craft": {
+          "how": "place",
+          "days": 20,
+          "small": false
+        },
+        "sabotage": {
+          "how": "place",
+          "days": 1,
+          "small": false
+        },
+        "examine": {
+          "how": "place",
+          "days": 1,
+          "small": false
+        },
+        "research": {
+          "how": "place",
+          "days": 10,
+          "small": false
+        },
+        "surveil": {
+          "how": "place",
+          "days": 10,
+          "small": false
+        },
+        "thread_read": {
+          "how": "place",
+          "days": 1,
+          "small": false
+        },
+        "work": {
+          "how": "place",
+          "days": 1,
+          "small": false
+        },
+        "comply": {
+          "how": "alone",
+          "days": "ordered",
+          "small": false
+        },
+        "conceal": {
+          "how": "alone",
+          "days": 1,
+          "small": false
+        },
+        "create_record": {
+          "how": "alone",
+          "days": 1,
+          "small": false
+        },
+        "evade / defy": {
+          "how": "alone",
+          "days": 1,
+          "small": false
+        },
+        "forge": {
+          "how": "alone",
+          "days": 1,
+          "small": false
+        },
+        "forgive": {
+          "how": "alone",
+          "days": 1,
+          "small": false
+        },
+        "construe": {
+          "how": "alone",
+          "days": 1,
+          "small": false
+        },
+        "survey": {
+          "how": "alone",
+          "days": 1,
+          "small": false
+        },
+        "reconstruct": {
+          "how": "alone",
+          "days": 1,
+          "small": false
+        }
+      },
       "verbs": [
         {
           "verb": "carry",

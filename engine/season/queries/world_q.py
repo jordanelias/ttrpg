@@ -143,6 +143,7 @@ from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, sea
 from ..state.gate import sworn_to
 # B21.58 (A-20): `at_war`'s last line asks the gate's `may_wage` of each live commit's subject.
 from ..state.gate import commands_a_seated, may_admit, may_levy, may_wage
+from ..state.gate import seat_hold          # M.B3: `under` asks that the giver sits in the seat
 # B21b.18 (CP-T09-09): a plot's shape and its one reader live in the gate (`may_recruit` asks it too); `plot_id`, `plot_held`, `plot_targets` below compose on them.
 from ..state.gate import PLOT_PREDICATE, is_plot
 from ..state.ids import H, ROOT, draw_factory
@@ -4726,6 +4727,23 @@ def commands(w: World, actor: Optional[str], via: Optional[str], person_id: str)
     if commands_a_seated(w, actor, via, person_id):         # (i) and (ii): B21.59 moved their one body to the gate (`may_levy` asks it too)
         return True
     return not w.seat_holds(person_id) and purview_reaches(w, seat, place_of(w, person_id))
+
+
+def under(w: World, giver: Optional[str], via: Optional[str], addressee: Optional[str]) -> bool:
+    """M.B3 / X21 (v17 DAYS-DATA/2): IS `addressee` UNDER `giver`, EXERCISING `via` -- so that what is sent is an order and costs the giver nothing? Read-only.
+
+    True where the giver sits in `via` and the addressee is sworn or retained to it, or holds an office beneath it that the giver may dismiss
+    (`commands_a_seated`, `commands`' first two classes, one body); or where `addressee` is the army Record the giver holds, an army being where its
+    commander is [ASSUMPTION; Jordan to correct: a unit is addressed as its army]. `commands`' third class, the unseated who live on the seat's
+    ground, is NOT under him. The giver is not under themselves."""
+    TRACE.query("under", "resolver")
+    if addressee is None or addressee == giver:
+        return False
+    rec = w.records.get(addressee)
+    if rec is not None:
+        held = hold_force(w, addressee)
+        return rec.kind == "army" and held is not None and held.subject == giver
+    return seat_hold(w, giver, via) is not None and commands_a_seated(w, giver, via, addressee)
 
 
 def upkeep_of(w: World, office_id: str) -> int:
