@@ -6,13 +6,13 @@ from __future__ import annotations
 
 import pytest
 
-from ..data.matrix import WriteClass
+from ..data.matrix import Step, WriteClass
 from ..harness.flat_fold import flat_fold
 from ..loop import resolve as R
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import LETTER_LAPSED
 from ..queries import world_q
-from ..state.carriers import Act, Letter
+from ..state.carriers import Act, Event, Letter
 from ..state.gate import Change, death_subjects
 from ..state.world import decode, encode
 from .test_travel import FAR, HOME, NEAR, STAYS, WHO, _drive, _move, _world as _roads
@@ -115,22 +115,23 @@ def test_one_who_sets_out_before_it_comes_reads_it_on_the_day_he_arrives(monkeyp
 def test_one_written_to_a_man_on_a_road_is_taken_to_where_he_is_going():
     """The petition of day 10 to a man riding from `FAR` to `NEAR` until day 30: one leg from `HOME`, it would be there on day 13, and he reads it when he comes."""
     from ..loop.post import send
-    from ..state.carriers import Event, Underway
+    from ..state.carriers import Underway
     w = _world()
     p = w.persons[WHO]
     for t in p.tenures:
         if t.kind == "contain":
             t.until = 0
-    p.under_way = Underway("ride", (0, 9), (0, 30), origin=FAR, to=NEAR, by=(NEAR,))
+    p.under_way = Underway(Act("ride", WHO, "move"), None, FAR, (0, 9), (0, 30), to=NEAR, by=(NEAR,))
     d = SeasonDriver(w)
     act = w.acts.append(Act("pet", DUKE, "petition", payload={"subject": WHO}, day=10, form="wrote", sent_to=WHO))
     e = Event("ev", "petition.filed", [], ["pet"], 0, day=10)
     d.act_of["ev"] = act
-    assert send(d, [(DUKE, e, "co_located"), (WHO, e, "document_key")], {}, "document_key") == [(DUKE, e, "co_located")]
+    w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
+    assert send(d, token, [(DUKE, e, "co_located"), (WHO, e, "document_key")], [], {}, "document_key") == [(DUKE, e, "co_located")]
     assert [(x.to, x.until) for x in w.under_way] == [(WHO, (0, 30))]
-    p.under_way = Underway("ride", (0, 9), (0, 12), origin=FAR, to=NEAR, by=(NEAR,))
+    p.under_way = Underway(Act("ride", WHO, "move"), None, FAR, (0, 9), (0, 12), to=NEAR, by=(NEAR,))
     w.under_way.clear()
-    send(d, [(WHO, e, "document_key")], {}, "document_key")
+    send(d, token, [(WHO, e, "document_key")], [], {}, "document_key")
     assert [(x.to, x.until) for x in w.under_way] == [(WHO, (0, 13))]
 
 
@@ -152,3 +153,50 @@ def test_the_answer_goes_back_to_its_giver_at_the_same_pace():
     given = sorted({(c.when, c.lap) for c in w.persons[DUKE].ledger if c.predicate == "compliance.given"})
     assert given == [(1, 11)], given
     assert {(c.when, c.lap) for c in w.persons[WHO].ledger if c.predicate == "compliance.given"} == {(1, 5)}
+
+
+def test_one_written_to_a_rider_who_arrives_in_the_same_stretch_is_read_where_he_rode_to(monkeypatch):
+    """He leaves `FAR` on day 1 and is at `NEAR`, two legs away, on day 15; a petition of day 3 is there on day 6 and waits for him. By the stretch's end he is off the road, and it is of day 3 that it is asked."""
+    from ..harness.flat_fold import journeys_arrive
+    journeys_arrive(monkeypatch)
+    w = _world()
+    _drive(w, [(WHO, 1, _move(NEAR)), (DUKE, 3, Act("pet", DUKE, "petition", payload={"subject": SEAT, "to": WHO, "from": HOME}))])
+    assert [e.day for e in w.log if e.kind == "travel.moved"] == [15]
+    assert {c.lap for c in w.persons[WHO].ledger if c.predicate == "content:petition"} == {15}, [(e.kind, e.day) for e in w.log]
+
+
+def test_what_the_dead_wrote_is_still_read():
+    """The Duke writes on day 17 and dies on day 18, and nobody holds the paper any more; his man reads on day 23 what it says."""
+    w = _world()
+
+    def die(d, day):
+        if day == 18 and DUKE in w.persons:
+            w.write("exists", mint_token(w, WriteClass.ACTS), None, record_kind="Person", fieldname="exists", driver="Act", actor=DUKE, emits=None,
+                    change=Change(death_subjects(w, DUKE, "person.died"), lambda: w.remove_person(DUKE)))
+            SeasonDriver.keep_day(d, day)
+    _drive(w, [(DUKE, 17, _order()), (STAYS, 18, Act("u", STAYS, "utter", payload={"subject": "S"}))], watch=die)
+    assert DUKE not in w.persons and world_q.hold_force(w, _writ(w)) is None
+    assert _heard(w, WHO) == [(0, 23)]
+
+
+def test_the_news_of_a_town_is_sent_though_nobody_there_would_have_noticed_it_on_the_day(monkeypatch):
+    """Each of them draws on the day it comes, and on no day before."""
+    from ..loop import witness
+    drawn = []
+    monkeypatch.setattr(witness, "notice", lambda w, pid, e, ch, trail=None: (drawn.append((pid, e.day)) or ("Failure" if e.day == 10 else "Success")) if pid == "p_mid" else None)
+    w = _world(**{"p_mid": FAR})
+    w.fixtures = w.fixtures.sweep("notice_arm", "on")
+    _drive(w, [(DUKE, 10, _order())])
+    assert _heard(w, "p_mid") == [(0, 16)] and [x for x in drawn if x[1] != 1] == [("p_mid", 10), ("p_mid", 16)], drawn
+
+
+def test_a_letter_that_lapsed_over_the_turn_of_the_year_is_counted_from_the_day_it_was_found_out():
+    from ..loop.post import deliver
+    w = _world()
+    d = SeasonDriver(w)
+    w.tick, w.step = 1, Step.WITNESS
+    w.acts.append(Act("pet", DUKE, "petition", payload={"subject": WHO}, day=80, form="wrote", sent_to=WHO))
+    w.log.append(e := Event("ev", "petition.filed", [], ["pet"], 0, day=80))
+    d.act_of["ev"] = w.acts.get("pet")
+    w.under_way[:] = [Letter("ev", "p_dead", "document_key", (0, 80), (0, 86))]
+    assert deliver(d, mint_token(w, WriteClass.INTERIOR), 18).lapsed == [(DUKE, e, "p_dead", 7)]

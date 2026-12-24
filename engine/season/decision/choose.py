@@ -29,12 +29,12 @@ string. Enforced BY PATH over this directory (`04 §E.1`).
 
 from __future__ import annotations
 
-from typing import Any, Callable, Optional
+from typing import Any, Callable, NamedTuple, Optional
 
 from engine.dice_engine import fmath
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
-from ..data.days import MET, ORDER, REPLY, ROAD, SITTING, SMALL, WROTE
+from ..data.days import LATER, MET, NO, ORDER, REPLY, ROAD, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, take_days
 from ..data.rosters import CHALLENGE_KIND, RUNG_KINDS, STANCE_MAX, collection_class
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
@@ -669,6 +669,69 @@ def settle_answers(ranked: list) -> list:
     return out
 
 
+def answer_request(p: Person, v: View, act: Act, fx: "Fixtures") -> str:
+    """v17 M.D3: WHAT `p` SAYS TO SOMEONE WHO COMES TO THEM TO DO `act`: `NO` where doing it with that person scores below zero for `p`, else `YES`.
+
+    It is the ranking they already have and no second one: `score_terms` of the same act as if `p` had proposed it to the one asking, with the regard term read toward the one asking.
+    So a no comes from disliking who asks, or from the thing going against what `p` lives for, and a stranger with an ordinary matter is received. Of `p`'s own question and of the odds
+    nothing is read: neither is about whether to give someone a day [ASSUMPTION; Jordan to correct: zero is the line, since a day refused would otherwise go unused, and it adds no number]."""
+    asked = {k: act.actor if v == p.id else v for k, v in act.payload.items()} if isinstance(act.payload, dict) else {}
+    slot = VERB_TABLE[act.verb].counterparty or "subject"
+    asked[slot if slot in asked else "subject"] = act.actor
+    terms = score_terms(p, Candidate(act.verb, asked.pop("subject", None), asked), fx, deliberation_memo(p, fx))
+    gain, share = stance_scalers(fx)
+    toward = (1.0 + gain) * share * _bounded(regard(p, act.actor, fx), fx.get("stance_clamp"))
+    return NO if score_total((terms[0], toward, *terms[2:])) < 0 else YES
+
+
+class Request(NamedTuple):
+    """One approach, as `settle_requests` reads it: the Scene that makes it, who asks whom, the days of the season it would take, and what was said. `many`: a cohort was asked, which is
+    many people, so it gives no day of its own and puts nobody off."""
+    scene: str
+    asker: str
+    asked: str
+    days: tuple
+    said: str
+    many: bool = False
+
+
+def settle_requests(requests: list, taken: dict, fx: "Fixtures", season: int, last: int) -> dict:
+    """v17 M.D3: `{scene id: (what was said, the (season, day) they meet or None)}`, over `requests` IN THE ORDER GIVEN, which the caller makes the same for every order people are stored in.
+    `taken` is `{person: {(season, day), ...}}`, the days each has something on, the approaches' own included; it is written as each is settled, and is what the caller keeps.
+
+      * no: the one asking has spent the day of asking, and nobody else anything;
+      * yes: both give that day, or the first later one of this stretch (which ends on `last`) both have free. They had not set out, so waiting costs nothing;
+      * yes and no such day, or another day: the day of asking is spent, and they meet on the first day after the stretch both have free, in this season or the next."""
+    out: dict = {}
+    for r in requests:
+        one, other = taken.setdefault(r.asker, set()), taken.setdefault(r.asked, set())
+        own = {(season, day) for day in r.days}
+        asking, when = min(own), None
+        one -= own
+        if r.said == YES and r.many:
+            one |= own
+            out[r.scene] = YES, asking
+            continue
+        if r.said == YES:
+            if not own & (one | other):
+                one |= own
+                other |= own
+                out[r.scene] = YES, asking
+                continue
+            when = first_free(fx, one | other, asking, len(own), (season, last))
+        said = r.said if when is not None or r.said == NO else LATER
+        if said != YES:
+            one.add(asking)
+        if said == LATER:
+            when = first_free(fx, one | other, day_after(fx, (season, last), 1), len(own))
+        if when is not None:
+            meeting = {(when[0], when[1] + n) for n in range(len(own))}
+            one |= meeting
+            other |= meeting
+        out[r.scene] = said, when
+    return out
+
+
 def _gumbel(draw, pid, purpose: str) -> float:
     """ONE KEYED GUMBEL DRAW, `-log(-log(u))`, the noise `_sample_order` and `settle_conclusions` rank by. `u` is re-read from the SAME stream while it is
     0.0 (`random()` is [0,1) and log(0) is the one unusable draw): the stream advances, so the loop terminates; re-seeding would return the same value
@@ -1273,7 +1336,10 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
       * a JOURNEY takes the days of its road, runs on into the next season where it must, and is the last thing he does in the stretch: what is at its far end he does not know yet;
       * everything else takes its days. What is done at a court somebody called shares one sitting, the row's days once.
 
-    A thing that would begin after the stretch's last day waits for the next stretch, where he is asked again; one that would run past the season's end is not begun.
+      * LONG WORK holds him in its place until its days are done, over the season's end if need be; beside it he writes, meets who is there and sits in a court there, a day longer
+        for each such day, and what else he would do waits until it ends (M.D8, X4; `data/days.py::take_days`). He gives it his days and no effort beside them.
+
+    A thing that would begin after the stretch's last day waits for the next stretch, where he is asked again; anything but long work that would run past the season's end is not begun.
     What he has done this season, or been refused with nothing new heard since, he does not pack (`Allowance.done`).
 
     ⚠ WHAT SPENDS NEITHER FIVE HAS NO PRICE BUT DAYS, AND SOMETIMES NOT THAT, so the computed chooser asks two more things of it [ASSUMPTION; Jordan to correct; revert: drop
@@ -1313,7 +1379,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         ranked = [c for g in groups.values() for c in g]
 
     left = {MET: int(allow), WROTE: allow.wrote}
-    day, scenes, ordered = allow.day, [], set()
+    day, held, scenes, ordered = allow.day, allow.held, [], set()
     joins: dict = {}                     # whom he meets, or the one sitting -> the scene that has it
     packed, answered = set(), set()      # the opportunities he has taken in this stretch, one each a season (`opportunity_key`), and whom he has answered on what (`first_reply`)
     for c in ranked:
@@ -1325,17 +1391,20 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         need = 1 + (c.operands or {}).get(EFFORT, 0)
         together = SITTING if r.form == SITTING else r.other if r.form in (MET, SMALL) else None
         sc = joins.get(together)
+        if sc is not None and sc.beside and not r.beside:
+            sc = None                    # what his work does not let him do is no part of a meeting beside it
         if sc is not None and leans is not None and not leans(c):
             continue                     # what he would not do in a meeting he has is no reason for a second one
         if sc is not None and sc.slots + need <= width:
             longer = max(0, r.days - sc.days)
-            after = next((x.days for x in reversed(scenes[scenes.index(sc) + 1:]) if x.days), None)
-            if longer and (day + longer - 1 > allow.end or (after is not None and day - after + longer > allow.last)):
+            after = next((x.at for x in reversed(scenes[scenes.index(sc) + 1:]) if x.days), None)
+            if longer and (sc.at + r.days - 1 > allow.end or (after is not None and after + longer > allow.last)):
                 continue                 # to stay on for it would push out what he ranked above it
             sc.acts.append(act(c, r.form, sc.lead[-1]))
             sc.lead.append(c)
             sc.days += longer
             day += longer
+            held += longer if held >= sc.at else 0
             packed.add(chance)
             continue
         if r.form in left and left[r.form] <= 0:
@@ -1344,20 +1413,26 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             continue
         if r.form == ORDER and leans is not None and (c.verb, c.subject) in ordered:
             continue
-        if r.days and day > allow.last:
-            continue                     # his days in this stretch are gone: it waits
-        carried, a = c, act(c, r.form, None)
+        carried = c
+        if r.form == WORK and need > 1:      # H-2355 [ASSUMPTION; Jordan to correct; revert: drop this branch]
+            carried = Candidate(c.verb, c.subject, {k: v for k, v in (c.operands or {}).items() if k != EFFORT})
+        a = act(carried, r.form, None)
         days = days_taken([a], [r])
-        if days and day + days - 1 > allow.end and r.form != ROAD:
+        at, free, holds = take_days(day, held, days, r.form, r.beside)
+        if days and r.form not in (WORK, ROAD) and at + days - 1 > allow.end:
             # An act at effort that no longer fits is done without it, as one the budget could not carry was; anything else waits.
             if need == 1:
                 continue
             carried = Candidate(c.verb, c.subject, {k: v for k, v in (c.operands or {}).items() if k != EFFORT})
             a = act(carried, r.form, None)
             days = days_taken([a], [r])
-            if day + days - 1 > allow.end:
+            at, free, holds = take_days(day, held, days, r.form, r.beside)
+            if at + days - 1 > allow.end:
                 continue
-        sc = _Packed([a], [carried], days, c)
+        if days and at > allow.last:
+            continue                     # his days in this stretch are gone, or his work has them: it waits
+        sc = _Packed([a], [carried], days, c, at, bool(days) and held >= at)
+        day, held = free, holds
         scenes.append(sc)
         packed.add(chance)
         if r.form == REPLY:
@@ -1368,7 +1443,6 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             ordered.add((c.verb, c.subject))
         if together is not None and r.form != SMALL and width > 1:
             joins[together] = sc
-        day += days
         if r.form == ROAD:
             break
     # `occasion=` IS NOT DECORATION: `choose` already holds the question, and dropping it here is what left the act with no route back to what raised it (`N3`).
@@ -1378,12 +1452,12 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
 
 
 class _Packed:
-    """One scene while `pack_scenes` fills it: its acts, the candidates they were taken from (`lead`, a stripped copy where one was made), its days, and the candidate
-    that opened it as the ranker holds it (`first`)."""
-    __slots__ = ("acts", "lead", "days", "first")
+    """One scene while `pack_scenes` fills it: its acts, the candidates they were taken from (`lead`, a stripped copy where one was made), its days, the candidate
+    that opened it as the ranker holds it (`first`), the day it begins (`at`) and whether long work holds him that day (`beside`)."""
+    __slots__ = ("acts", "lead", "days", "first", "at", "beside")
 
-    def __init__(self, acts: list, lead: list, days: int, first: "Candidate"):
-        self.acts, self.lead, self.days, self.first = acts, lead, days, first
+    def __init__(self, acts: list, lead: list, days: int, first: "Candidate", at: int, beside: bool):
+        self.acts, self.lead, self.days, self.first, self.at, self.beside = acts, lead, days, first, at, beside
 
     @property
     def slots(self) -> int:

@@ -29,6 +29,21 @@ def day_after(fx, when: tuple, days: int) -> tuple:
     return season + over, at + FIRST_DAY
 
 
+def day_from(fx, season: int, when: tuple) -> int:
+    """`when` as a day counted on from the first of `season`: day 5 of the season after is day 95. What a sum over days of one season compares."""
+    return (when[0] - season) * season_days(fx) + when[1]
+
+
+def first_free(fx, taken, when: tuple, days: int, last: Optional[tuple] = None) -> Optional[tuple]:
+    """The first `(season, day)` from `when` on where `days` running days of one season are none of them in `taken` (a set of such days); `None` where it would begin after `last`."""
+    while last is None or when <= last:
+        season, day = when
+        if day + days - 1 <= season_days(fx) and not any((season, day + n) in taken for n in range(days)):
+            return when
+        when = day_after(fx, when, 1)
+    return None
+
+
 def due_day(date: dict) -> int:
     """The day of its season a `Date` falls on: `due_day`, else the season's first (a Date that names only its season)."""
     return int(date.get("due_day") or FIRST_DAY)
@@ -37,12 +52,31 @@ def due_day(date: dict) -> int:
 # v17 M.C: WHAT ONE ACT IS, FOR WHAT ITS DOER MAY STILL DO (`Act.form`). `MET`: a day two people give each other, a fight included; one meeting spends one of the five he may
 # start (R11), whatever is done in it. `WROTE`: one of his five written pieces (R1, R2). `ORDER`: written to someone under him, and `REPLY`, the first piece written to someone since that person
 # last wrote to him, spend neither (R13, X5, X21). `SMALL`: a small thing said or asked. `SITTING`: done at a court somebody called. `ROAD`: a journey to another settlement, `days` its road (M.D1). `OWN`: his own business. These spend days alone.
-MET, WROTE, ORDER, REPLY, SMALL, SITTING, ROAD, OWN = "met", "wrote", "order", "reply", "small", "sitting", "road", "own"
+# `WORK` (M.D8): long work, more than one day's of something done at a place: it holds him there until its days are done (`state/carriers.py::Underway`).
+MET, WROTE, ORDER, REPLY, SMALL, SITTING, ROAD, OWN, WORK = "met", "wrote", "order", "reply", "small", "sitting", "road", "own", "work"
 LETTERS = (WROTE, ORDER, REPLY)                 # what is sent in writing
 
 
+# v17 M.D3: WHAT A PERSON SAYS TO SOMEONE WHO COMES TO THEM: yes, no, or another day.
+YES, NO, LATER = "yes", "no", "later"
+
+
 class Reach(NamedTuple):
-    """How one act reaches, for one doer at one time: its `form`, the days it takes, and the other party (`None`: nobody)."""
+    """How one act reaches, for one doer at one time: its `form`, the days it takes, the other party (`None`: nobody), and whether it may be done `beside` long work, in the place
+    that holds him: he may write, meet who is there and sit in a court there, and starts nothing else (M.D8)."""
     form: str
     days: int
     other: Optional[str] = None
+    beside: bool = False
+
+
+def take_days(day: int, held: int, days: int, form: str, beside: bool) -> tuple:
+    """`(the day a thing begins, the first day free after it, the last day long work holds him)`, for one who is free from `day` and held by long work until `held` (0: by none).
+    The one reckoning of a person's days, asked by the packer and again at the release. Long work takes the day it begins and holds him for the rest; what may be done beside it is done
+    on the next day and makes it that much longer (X4); anything else waits until it ends. What takes no days is done where he stands in them."""
+    if not days:
+        return day, day, held
+    at = day if beside else max(day, held + 1)
+    if form == WORK:
+        return at, at + 1, at + days - 1
+    return at, at + days, held + days if held >= at else held

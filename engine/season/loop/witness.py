@@ -32,7 +32,7 @@ from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the 
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE)
 from ..data.verbs import EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
-from ..data.rosters import QUESTIONED_ABOUT, QUESTIONING_KEY
+from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
 # in `queries/person_q.py` (B11.21, D-74: `ledger_weigh` and `refracted_confidence` moved there; this step imports nothing from `decision/`);
@@ -367,7 +367,7 @@ def _ended_entities(w, e: Event) -> list:
     out = []
     for c in e.changes:
         after = c.delta[1] if isinstance(c.delta, tuple) and len(c.delta) == 2 else None
-        if not c.subject or not (c.mode == "delete" or after == (False,) or c.field == "exists"):
+        if not c.subject or not (c.mode == "delete" or after == (False,) or (c.field == "exists" and c.mode != "create")):      # M.D2: a letter tells of a making whose maker's paper may be gone since
             continue
         kinds = {k for (k, f) in MATRIX if f == c.field}
         if len(kinds) > 1:
@@ -596,7 +596,7 @@ def _breach_confidence(w, e: Event, conf: int) -> int:
 
 def _newly_held_by(w, events, since) -> dict:
     """`{Event id: {Record id: (its holder, the Record)}}` for each Record with content an Event of `events` put into a hold opened in season `since`, `{}` for an Event that did not: the deposit
-    rule's trigger, read in `witness`. `since` `None` (a letter's, M.D2): whenever the hold was opened."""
+    rule's trigger, read in `witness`. `since` `None` (a letter's, M.D2): whenever the hold was opened, and with no holder where nobody has it any more."""
     out: dict = {e.id: {} for e in events}
     for e in events:
         for c in e.changes:
@@ -605,15 +605,15 @@ def _newly_held_by(w, events, since) -> dict:
                 if rec is None or rec.subject_matter is None:
                     continue
                 h = hold_force(w, rec.id)
-                if h is not None and since in (None, h.since):
-                    out[e.id][rec.id] = (h.subject, rec)
+                if since is None or (h is not None and h.since == since):
+                    out[e.id][rec.id] = (None if h is None else h.subject, rec)
     return out
 
 
 def _holders_by(w, events, since) -> dict:
     """`{Event id: (_newly_held_by's answer, hold_holder_news')}`: who holds what each Event moved, asked while the answer is still that Event's."""
     held, news = _newly_held_by(w, events, since), deposit_holder_on(w)
-    return {e.id: (held[e.id], hold_holder_news(w, e) if news else ()) for e in events}
+    return {e.id: (held[e.id], hold_holder_news(w, e, late=since is None) if news else ()) for e in events}
 
 
 def keep_holders(self, events: list) -> None:
@@ -685,7 +685,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         events = [e for e in events if e.kind not in UNDEPOSITED_KINDS]
     fan: list[tuple[str, Event, str]] = [
         (pid, e, ch) for e in events
-        if not changes_only_held_claims(w, e, held, mode)
+        if not changes_only_held_claims(w, e, held, mode) and (mode == "total" or e.kind not in APPROACH_KINDS)
         for pid, ch in observers_for(w, e, mode, everyone)]
     # B11.66: AT `notice_arm: on` EACH ADMITTED BYSTANDER OF A DEED DRAWS ONCE (`epistemic.notice`, one call per pair, before the parallel map: the maps it reads are barrier caches).
     # `noticed` is `{(pid, event id): band}` for the pairs that drew; a Failure leaves the fan -- he was there and did not see; a later telling can still reach him -- and a Partial
@@ -693,6 +693,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # holds what he was told, and that deposit stays the told channel's (the source's "a telling ... is unchanged"). At `off`, `noticed` is empty and the fan is untouched.
     noticed: dict = {}
     notice_trail: dict = {}
+    missed: list = []                # v17 M.D2: whom the draw took out of the fan
     if notice_arm:
         drawn = []
         for pid, e, ch in fan:
@@ -701,6 +702,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 noticed[(pid, e.id)] = band
             if band != NOTICE_FAILURE:
                 drawn.append((pid, e, ch))
+            else:
+                missed.append((pid, e, ch))
         fan = drawn
     # (this count is the FAN alone: IN-22's purview extension below appends after it)
     TRACE.decision(f"fan-out over {n_handed} events -> {len(fan)} deposits", "S28/S61",
@@ -909,12 +912,17 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if issuer is not None and issuer != act.actor and (issuer, e.id) not in admitted:
                 admitted.add((issuer, e.id))
                 fan.append((issuer, e, DELIVERY_CHANNEL))
+        # v17 M.D3: WHAT BECAME OF GOING TO SEE SOMEONE IS HELD BY THE TWO OF THEM, whichever still lives, and by nobody else: a no, another day, or a day that came and could not be kept.
+        # Neither is drawn for: it was said to one by the other.
+        for e in events:
+            if e.kind in APPROACH_KINDS:
+                fan += [(pid, e, WITNESS_CHANNELS[0]) for pid in (self.act_of[e.id].actor, self._asked.pop(e.id)) if pid in w.persons]
     # v17 M.D2: WHAT IS WRITTEN IS READ WHEN IT ARRIVES (`loop/post.py`). Everything above says who may learn of an Event; what is still on its way leaves the fan here, and what this stretch
     # brings joins it, dated the day it came. A letter shows nobody the deed, so its reader holds no `seen` claim. Not under `total`, where everyone learns everything at once.
     post = Post([], [], [])
     if mode != "total":
-        fan = send(self, fan, {eid: [(rec, proclaimed(rec, made_by.get(rec.id))) for _h, rec in held_by.values()] for eid, held_by in newly_held.items()}, DELIVERY_CHANNEL)
-        post = deliver(self, stretch_days(w.fixtures, self.lap)[1])
+        fan = send(self, token, fan, missed, {eid: [(rec, proclaimed(rec, made_by.get(rec.id))) for _h, rec in held_by.values()] for eid, held_by in newly_held.items()}, DELIVERY_CHANNEL)
+        post = deliver(self, token, stretch_days(w.fixtures, self.lap)[1])
         late = [e for _pid, e, _ch in post.read + post.news if e.id not in newly_held]
         self.act_of.update((e.id, act) for e in late if e.id not in self.act_of and (act := causing_act(w, e)) is not None)          # a game resumed since it was written
         for eid, (held_by, news) in _holders_by(w, late, None).items():
@@ -922,7 +930,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
             made_by.update((rid, world_q.minting_verb(w, rid)) for rid, (_h, rec) in held_by.items() if rec.kind in READ_TO_ADDRESSEE or rec.kind in PROCLAIMED)
         for n, (pid, e, ch) in enumerate(post.read + post.news):
             band = notice(w, pid, e, ch, notice_trail) if notice_arm and n >= len(post.read) else None      # a man reads what is sent to him; the town's news he may miss, as when it was near
-            if band is not None:
+            noticed.pop((pid, e.id), None)          # what he drew on the day it was written, if he did, was for the room
+            if band is None:
+                notice_trail.pop((pid, e.id), None)
+            else:
                 noticed[(pid, e.id)] = band
             if band != NOTICE_FAILURE:
                 seen_by.pop((pid, e.id), None)
@@ -1182,7 +1193,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # relative to no holder, and it is what anyone standing at the drained larder or holding it
         # saw. `none` is still the control and deposits nothing.
         if (obs_mode != "none" and e.observed
-                and (obs_mode == "total" or actor is None or pid == actor)):
+                and (obs_mode == "total" or actor is None or pid == actor or e.kind == APPROACH_LAPSED)):      # v17 M.D3: either of the two learns who was missing, and why
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
             # B11.71: the reads this Event's row LOOKS AT (`observes:`), by stem -- `()` for every row that declares none.
             looks = frozenset(lk.read for lk in getattr(VERB_TABLE.get(getattr(self.act_of.get(e.id), "verb", None)), "observes", ()))

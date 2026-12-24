@@ -150,11 +150,11 @@ def test_five_written_pieces_go_out_and_an_order_or_a_first_reply_is_not_one_of_
     assert sum(sc.days for sc in got) == 0 and sum(sc.met for sc in got) == 0, "writing takes no days"
 
 
-def test_days_run_out_and_a_thing_that_would_pass_the_season_end_is_not_begun():
+def test_days_run_out_and_long_work_is_begun_though_it_runs_past_the_season_end():
     works = [Candidate("examine", f"s_{n}") for n in range(30)]
     assert len(_pack(works, _allow(last=18))) == 18, "a day each, and nothing begins after the stretch"
-    assert [sc.acts[0].verb for sc in _pack([Candidate("build", "s_0"), Candidate("examine", "s_1")], _allow(day=70, last=72))] == ["examine"]
-    assert len(_pack([Candidate("build", "s_0")], _allow(day=61, last=72))) == 1, "day 61 to day 90"
+    assert [sc.acts[0].verb for sc in _pack([Candidate("build", "s_0"), Candidate("examine", "s_1")], _allow(day=70, last=72))] == ["build"], "thirty days from day 70 (M.D8); what cannot be done beside it waits"
+    assert _pack([Candidate("covenant", "t_x", {"to": "p_b"})], _allow(day=89)) == [], "a meeting is not begun that would run past the season"
 
 
 def test_a_plain_number_and_a_full_day_still_leave_writing_open():
@@ -309,18 +309,18 @@ def test_what_a_person_did_is_spent_for_the_season_and_what_others_brought_him_i
     assert not all(held.values()), "at least one meeting must have been held, or nothing was tested"
 
 
-def test_long_work_takes_the_first_days_of_the_next_stretch_and_the_ids_stay_apart():
+def test_long_work_holds_him_into_the_next_stretch_and_the_ids_stay_apart():
     w = P.tiny_world()
     free = {}
 
     def choose(p, v, s, ask):
-        if p.id != "p_low":
+        if p.id != "p_high":
             return []
-        free[d.lap] = ask().day
-        return [Act("a_long", p.id, "restore", payload={"subject": "site_harbour"})] if d.lap == 0 else [Act("a_long", p.id, "utter", payload={"subject": ("S", "D", "R", "Hh")[d.lap - 1]})]
+        free[d.lap] = ask().day, ask().held
+        return [Act("a_long", p.id, "restore", payload={"subject": "site_harbour", "site": "site_harbour"})] if d.lap == 0 else [Act("a_long", p.id, "utter", payload={"subject": ("S", "D", "R", "Hh")[d.lap - 1]})]
     d = SeasonDriver(w)
     d.season(choose, None, contest_max_depth=1)
-    assert free[0] == 1 and free[1] == 21, "twenty days from day 1 leave day 21 free"
+    assert free[0] == (1, 0) and free[1] == (19, 20), "twenty days from day 1 hold him until day 20: from day 19 he may do what can be done beside it"
     ids = [a.id for a in w.acts]
     assert len(ids) == len(set(ids)) == 5
 

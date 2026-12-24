@@ -9734,6 +9734,46 @@ rows:
     cite:      "`engine/season/tests/test_season_days.py::test_the_computed_chooser_does_for_nothing_only_what_he_leans_to_and_orders_a_thing_once`"
     source:    "M.C, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
 
+  # block DAYS-ANSWER
+  - id:        H-2340
+    tier:      1
+    hole:      "WHAT BECOMES OF A LETTER WHOSE READER HAS DIED (M.D2, v17 card DAYS-ROADS/2). No act names the day it is read, and none can name the day it is found out that it will not be."
+    kind:      "FORMULA"
+    owner:     "Jordan, who corrects the assumption; `loop/post.py::deliver`"
+    grade:     "assumption"
+    default:   "it comes back by the road it went, and its writer learns that day that it lapsed, and not why -- SHIPPED [ASSUMPTION; Jordan to correct]. What no road can take is known lost on the day it was written"
+    site:      "loop/post.py::deliver; the claim `letter.lapsed`, deposited by loop/witness.py::witness"
+    sweep:     ["it comes back (SHIPPED)", "nobody is told"]
+    unblocks:  "a paper mislaid or stopped on its way (M.D9)"
+    cite:      "`engine/season/tests/test_letters.py::test_one_that_finds_its_reader_dead_comes_back_to_its_writer`"
+    source:    "M.D2, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
+  - id:        H-2348
+    tier:      1
+    hole:      "WHAT MAKES A PERSON SAY NO TO SOMEONE WHO COMES TO THEM (M.D3, v17 card DAYS-ANSWER/1). The ranking they already have gives the act a score; no source says where on it a no begins."
+    kind:      "FORMULA"
+    owner:     "Jordan, who corrects the assumption; `decision/choose.py::answer_request`"
+    grade:     "assumption"
+    default:   "below zero -- SHIPPED [ASSUMPTION; Jordan to correct]: the act scored as if the one asked had proposed it to the one asking, with regard read toward the one asking. It adds no number, and a day refused would otherwise go unused"
+    site:      "decision/choose.py::answer_request, asked by loop/deliberate.py::_settle_approaches; a player's own answer (`choose.answer`) is asked instead where there is one"
+    sweep:     ["below zero (SHIPPED)", "everybody is received"]
+    unblocks:  "several callers (M.D4), orders put off (M.D5), a day about a place (M.D9)"
+    cite:      "`engine/season/tests/test_the_answer.py::test_the_score_is_the_one_they_already_have`"
+    source:    "M.D3, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
+  - id:        H-2349
+    tier:      1
+    hole:      "WHICH DAY 'ANOTHER DAY' IS (M.D3). A meeting nobody has a day for, or that the one asked puts off, is written down for a later day (`World.booked`), and no act of anybody's names that day."
+    kind:      "FORMULA"
+    owner:     "Jordan, who corrects the assumption; `decision/choose.py::settle_requests`"
+    grade:     "assumption"
+    default:   "the first day after this stretch both have free, in this season or the next -- SHIPPED [ASSUMPTION; Jordan to correct]. Until it is held it holds back one of the asker's five of that season"
+    site:      "decision/choose.py::settle_requests; written by loop/resolve.py::_put_off, taken up by loop/calendar.py::fall_due"
+    sweep:     ["the next stretch (SHIPPED)", "the same stretch only, and otherwise a no"]
+    unblocks:  "several callers (M.D4), the player's calendar (M.D10)"
+    cite:      "`engine/season/tests/test_the_answer.py::test_with_no_day_left_the_answer_is_another_day_and_the_count_falls_only_when_it_is_held`"
+    source:    "M.D3, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
   # block DAYS-DATA
   - id:        H-2336
     tier:      1
@@ -9800,6 +9840,20 @@ rows:
     unblocks:  "the end of the realm condition `dearth`, which S3d and the era rule read"
     cite:      "v17 HARDSHIP/1; `tests/test_hunger.py` runs the shipped value; the other arms have not been run"
     source:    "workplan v17 part 2, HARDSHIP/1"
+
+  # block DAYS-WORK
+  - id:        H-2355
+    tier:      1
+    hole:      "WHETHER LONG WORK MAY BE DONE WITH EFFORT, AND WHAT EFFORT WOULD COST IT (M.D8, v17 card DAYS-WORK/1). Effort's price is the acts not taken beside it, and long work has all its doer's days already; at M.C's price, its days once more per slot, a craft at effort 2 takes sixty days where the design has thirty the longest."
+    kind:      "FORMULA"
+    owner:     "Jordan, who corrects the assumption; `decision/choose.py::pack_scenes`"
+    grade:     "assumption"
+    default:   "without effort: founding, building, restoring, crafting, watching and researching take the days of their `reach:` rows and no extra dice [ASSUMPTION; Jordan to correct]"
+    site:      "decision/choose.py::pack_scenes, the `WORK` branch that takes the effort off"
+    sweep:     ["without effort (SHIPPED)", "at effort, its days once more per slot (`decision/budget.py::days_taken`)"]
+    unblocks:  "long work that ends inside a season"
+    cite:      "`engine/season/tests/test_long_work.py::test_long_work_is_done_without_effort_and_the_days_beside_it_are_counted_once`"
+    source:    "M.D8, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
 
 discharges:
   D1:   "row:H-01"

@@ -1,0 +1,218 @@
+"""v17 M.D8 (DAYS-WORK/1): LONG WORK. Founding, building, restoring, crafting, watching and researching take the days of their `reach:` rows and hold whoever does them in place.
+
+A mint at the settlement `S` of `probes.tiny_world`, and the man who works it: a craft takes twenty days. The worlds are played by the real season with choosers that do one thing on one day."""
+
+from __future__ import annotations
+
+import pytest
+
+from ..data.days import WORK, take_days
+from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.matrix import Step, WriteClass
+from ..data.verbs import reach_of
+from ..decision.budget import Allowance
+from ..decision.choose import pack_scenes
+from ..epistemic import _surveil_band
+from ..harness import probes as P
+from ..harness.flat_fold import flat_fold
+from ..loop.driver import SeasonDriver, mint_token
+from ..queries import world_q
+from ..state.carriers import EFFORT, Act, Candidate, Event, Person, Site, Tenure, Underway, effort_of
+from ..state.ids import ROOT
+from ..state.world import decode, encode
+
+SMITH, GUEST = "p_high", "p_king"       # both stand in `S`
+COIN = {"subject": "site_mint", "site": "site_mint", "kind": "coin", "amount": 2}
+
+
+def _world(fixtures=DEFAULT_FIXTURES):
+    w = flat_fold(P.tiny_world(fixtures))
+    w.sites["site_mint"] = Site("site_mint", "S", "mint", condition=1000)
+    w.rungs["S"].stores["ore"] = 5
+    del w.sites["site_seam"]            # it would dig more
+    next(t for t in w.persons[GUEST].tenures if t.kind == "contain").until = w.tick
+    w.add_tenure(Tenure("t_guest", GUEST, "S", "contain", since=0))
+    return w
+
+
+def _act(verb, who, **payload):
+    return Act(f"a_{verb}_{who}_{len(payload)}", who, verb, payload=payload)
+
+
+def _play(w, plan, seasons=1, on_day=None):
+    """`plan`: `{(season, stretch, person): [Act, ...]}`. `on_day(w, driver)` runs at the head of each day's fold. Returns the driver."""
+    d = SeasonDriver(w)
+    resolve = d.resolve
+
+    def resolving(token, acts, depth, scenes=None):
+        if on_day is not None:
+            on_day(w, d)
+        return resolve(token, acts, depth, scenes=scenes)
+    d.resolve = resolving
+    for _ in range(seasons):
+        d.season(lambda p, v, s, ask: plan.get((w.tick, d.lap, p.id), []), None, contest_max_depth=1)
+    return d
+
+
+def _made(w):
+    return [(e.emitted_at, e.day) for e in w.log if e.kind == "goods.made"]
+
+
+def _waits(day):
+    """Acts that fill the days before `day` of a stretch: a day's survey each."""
+    return [Act(f"a_wait_{n}", SMITH, "survey", payload={"subject": f"x_{n}"}) for n in range(day - 1)]
+
+
+@pytest.mark.parametrize("guests,ends", [(0, 20), (1, 21)])
+def test_a_craft_takes_its_twenty_days_and_one_more_for_a_visitor(guests, ends):
+    w = _world()
+    before = w.content_hash()
+    plan = {(0, 0, SMITH): [_act("craft", SMITH, **COIN)], (0, 0, GUEST): [_act("tie", GUEST, subject=SMITH, to=SMITH)] * guests}
+    seen = {}
+    _play(w, plan, on_day=lambda w, d: seen.setdefault(d.day, (w.persons[SMITH].under_way, w.rungs["S"].stores.get("coin", 0))))
+    assert _made(w) == [(0, ends)] and w.rungs["S"].stores["coin"] == 2, _made(w)
+    assert seen[ends][0].begun == (0, 1) and seen[ends][1] == 0, "nothing is made before the last day"
+    assert w.persons[SMITH].under_way is None and w.content_hash() != before
+
+
+def test_a_visitor_from_elsewhere_or_a_word_in_passing_does_not_delay_it():
+    w = _world()
+    next(t for t in w.persons["p_mid"].tenures if t.kind == "contain").until = w.tick
+    w.add_tenure(Tenure("t_far", "p_mid", "D", "contain", since=0))
+    _play(w, {(0, 0, SMITH): [_act("craft", SMITH, **COIN)], (0, 0, "p_mid"): [_act("tie", "p_mid", subject=SMITH, to=SMITH)],
+              (0, 0, GUEST): [_act("challenge", GUEST, subject=SMITH, to=SMITH)]})
+    assert _made(w) == [(0, 20)]
+
+
+def test_while_he_works_he_meets_who_is_there_and_starts_nothing_else():
+    """In the second stretch he would see his guest, survey, and strike the same coin again. He sees his guest, a day longer at the mint; the survey waits for day 22, and the same craft is not begun twice."""
+    w = _world()
+    second = [_act("tie", SMITH, subject=GUEST, to=GUEST), _act("survey", SMITH, subject="x"), _act("craft", SMITH, **COIN)]
+    _play(w, {(0, 0, SMITH): [_act("craft", SMITH, **COIN), _act("survey", SMITH, subject="y")], (0, 1, SMITH): second})
+    days = {a.verb: a.day for a in w.acts if a.actor == SMITH}
+    assert days == {"craft": 21, "survey": 22, "tie": 19}, days
+    assert _made(w) == [(0, 21)]
+
+
+def test_work_begun_late_is_carried_over_the_season_end():
+    """Begun on day 80 (the eighth of the fifth stretch), it ends on day 9 of the next season, and as it would have in a world saved and loaded between the two."""
+    w = _world()
+    plan = {(0, 4, SMITH): [*_waits(8), _act("craft", SMITH, **COIN)]}
+    d = _play(w, plan)
+    u = w.persons[SMITH].under_way
+    assert _made(w) == [] and (u.begun, u.until, u.place) == ((0, 80), (1, 9), "S")
+    saved = decode(encode(w, None), w.fixtures).world
+    for x in (d, SeasonDriver(saved)):
+        x.season(P.NOCHOOSE, None, contest_max_depth=1)
+    assert _made(w) == [(1, 9)] and saved.content_hash() == w.content_hash()
+
+
+def test_a_watch_ended_in_the_stretch_is_still_read_at_its_end_and_not_after():
+    """Ten days from day 1. When the first stretch is witnessed, a word said on day 5 was within it and one said on day 12 was not; by the second stretch nothing of it is left."""
+    w = _world()
+    d = SeasonDriver(w)
+    witness, seen = d.witness, []
+    d.witness = lambda t, events: (seen.append([(pid, u.begun, u.until) for pid, u in w._ended]), witness(t, events))[1]
+    says = [Act(f"a_g{n}", GUEST, "survey", payload={"subject": f"g_{n}"}) for n in range(12)]
+    d.season(lambda p, v, s, ask: {SMITH: [_act("surveil", SMITH, subject="S")], GUEST: says}.get(p.id, []) if d.lap == 0 else [], None, contest_max_depth=1)
+    assert seen[0] == [(SMITH, (0, 1), (0, 10))] and seen[1] == [] and w.persons[SMITH].under_way is None
+
+
+def test_stores_gone_by_the_end_refuse_it_and_stores_never_there_do_not_let_it_begin():
+    w = _world()
+
+    def rob(w, d):
+        if d.day == 10:
+            w.rungs["S"].stores["ore"] = 0
+    _play(w, {(0, 0, SMITH): [_act("craft", SMITH, **COIN)], (0, 0, GUEST): [Act(f"a_g{n}", GUEST, "survey", payload={"subject": f"g_{n}"}) for n in range(10)]}, on_day=rob)
+    assert _made(w) == [] and [(e.day, e.kind) for e in w.log if e.kind == "craft.refused"] == [(20, "craft.refused")]
+    assert "coin" not in w.rungs["S"].stores and w.persons[SMITH].under_way is None
+    w = _world()
+    w.rungs["S"].stores["ore"] = 0
+    _play(w, {(0, 0, SMITH): [_act("craft", SMITH, **COIN)]})
+    assert [e.day for e in w.log if e.kind == "craft.refused"] == [1]
+
+
+@pytest.mark.parametrize("end", ["custody", "carried off", "workshop gone", "death"])
+def test_what_takes_him_from_the_place_ends_it_with_nothing_left(end):
+    w = _world()
+
+    def take(w, d):
+        if d.day != 10:
+            return
+        if end == "custody":
+            w.add_tenure(Tenure("t_held", SMITH, "off_dicastery", "detain", since=0))
+        elif end == "workshop gone":
+            del w.sites["site_mint"]
+        elif end == "carried off":
+            next(t for t in w.persons[SMITH].tenures if t.kind == "contain" and t.live).until = w.tick
+            w.add_tenure(Tenure("t_gone", SMITH, "Hh", "contain", since=0))
+        else:
+            step, w.step = w.step, Step.MATTER
+            w.write("Tenure", mint_token(w, WriteClass.MATTER), lambda: w.remove_person(SMITH), record_kind="Tenure", fieldname="until", driver="Event",
+                    caused_person_exists=SMITH, emits="tenure.closed", subject=SMITH, causes=[ROOT])
+            w.step = step
+    _play(w, {(0, 0, SMITH): [_act("craft", SMITH, **COIN)], (0, 0, GUEST): [Act(f"a_g{n}", GUEST, "survey", payload={"subject": f"g_{n}"}) for n in range(10)]}, on_day=take)
+    assert _made(w) == [] and w.rungs["S"].stores["ore"] == 5 and not any(e.kind == "craft.refused" for e in w.log), "it ended when that happened, not on its last day"
+    assert SMITH not in w.persons or w.persons[SMITH].under_way is None
+
+
+def test_a_watch_sees_every_day_it_lasts_and_no_other():
+    """Ten days from day 85: day 3 of the next season is within it, day 6 and day 84 are not."""
+    w = _world(DEFAULT_FIXTURES.sweep("surveil_watch_rate", {"Success": 1.0, "Overwhelming": 1.0, "Partial": 1.0}))
+    d = _play(w, {(0, 4, SMITH): [*_waits(13), _act("surveil", SMITH, subject="S")]})
+    u = w.persons[SMITH].under_way
+    assert (u.begun, u.until) == ((0, 85), (1, 4))
+    found = next(n for n, e in enumerate(w.log) if e.causes[0] == u.act.id)
+    w.log._events[found].degree = "Success"          # the roll is not what is tested: he watches well
+    w.discard_caches()
+
+    def sees(season, day):
+        w.tick = season
+        return _surveil_band(w, Event(f"e_{season}_{day}", "proposition.uttered", [], causes=["a_said"], emitted_at=season, day=day), SMITH) is not None
+    w.acts.append(Act("a_said", GUEST, "utter", payload={"subject": "S"}))
+    assert [sees(*x) for x in ((0, 84), (0, 85), (1, 3), (1, 6))] == [False, True, True, False]
+
+
+def test_a_man_planned_to_be_visited_who_died_first_stops_nothing():
+    """He was to begin on day 8 and a guest to see him that day; he died on day 5."""
+    w = _world()
+
+    def kill(w, d):
+        if d.day == 5:
+            step, w.step = w.step, Step.MATTER
+            w.write("Tenure", mint_token(w, WriteClass.MATTER), lambda: w.remove_person(SMITH), record_kind="Tenure", fieldname="until", driver="Event",
+                    caused_person_exists=SMITH, emits="tenure.closed", subject=SMITH, causes=[ROOT])
+            w.step = step
+    _play(w, {(0, 0, SMITH): [*_waits(8), _act("craft", SMITH, **COIN)],
+              (0, 0, GUEST): [*(Act(f"a_g{n}", GUEST, "survey", payload={"subject": f"g_{n}"}) for n in range(7)), _act("fight", GUEST, subject=SMITH)]}, on_day=kill)
+    assert SMITH not in w.persons and _made(w) == []
+
+
+def test_someone_in_no_place_does_not_do_long_work_in_a_moment():
+    w = _world()
+    next(t for t in w.persons[SMITH].tenures if t.kind == "contain").until = w.tick
+    _play(w, {(0, 0, SMITH): [_act("research", SMITH, subject="S")]})
+    his = [(e.kind, e.degree, e.day) for e in w.log if e.causes[0].startswith("a_research")]
+    assert w.persons[SMITH].under_way is None and his == [("act.refused", None, 1)], his
+
+
+def test_beside_his_work_he_does_not_fight_nor_meet_a_man_in_another_town():
+    w = _world()
+    w.persons[SMITH].under_way = Underway(_act("craft", SMITH, **COIN), "S", "S", (0, 0), (0, 20))
+    next(t for t in w.persons["p_mid"].tenures if t.kind == "contain").until = w.tick
+    w.add_tenure(Tenure("t_far", "p_mid", "D", "contain", since=0))
+    reach = world_q.reach_query(w, w.persons[SMITH], {})
+    assert reach("covenant", {"subject": "t_x", "to": GUEST}).beside and not reach("covenant", {"subject": "t_x", "to": "p_mid"}).beside
+    assert reach_of("accept").beside and not reach_of("fight").beside, "he answers a duel he was called to, and starts no fight"
+    allow = Allowance(5, wrote=5, day=2, last=18, end=90, held=20, reach=reach)
+    got = pack_scenes(w.persons[SMITH], [Candidate("tie", GUEST, {"to": GUEST}), Candidate("fight", GUEST)], allow, DEFAULT_FIXTURES, lambda *a: ":".join(a))
+    assert [[a.verb for a in sc.acts] for sc in got] == [["tie"]], "the meeting stands, and the fight waits for the work to end"
+
+
+def test_long_work_is_done_without_effort_and_the_days_beside_it_are_counted_once():
+    sc, = pack_scenes(Person("p_a"), [Candidate("research", "s_x", {EFFORT: 2})], Allowance(5, wrote=5, day=85, last=90, end=90), DEFAULT_FIXTURES, lambda *a: ":".join(a))
+    assert (effort_of(sc.acts[0]), sc.days) == (0, 10)
+    assert take_days(1, 0, 20, WORK, False) == (1, 2, 20)
+    assert take_days(2, 20, 1, "met", True) == (2, 3, 21) and take_days(2, 20, 1, "own", False) == (21, 22, 20)
+    assert take_days(2, 20, 0, "wrote", True) == (2, 2, 20)
