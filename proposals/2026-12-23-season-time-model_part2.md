@@ -314,4 +314,7 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
 34. "so an era requires major strife resolutions as well as a period of stability to demarcate" (2026-12-24,
     typed in this session)
 35. "eg an era of peace, an era of war, an era of change" (2026-12-24, typed in this session)
+36. "ensure fable considers all five spans/types" and "ensure we consider how this would propagate throughout the
+    entire season loop complete with subsystems as relevant in terms of how to corral probabilistic events into
+    something cohesive and legible" (2026-12-24, typed in this session)
 
