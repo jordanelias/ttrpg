@@ -638,7 +638,7 @@ def test_a_season_with_nothing_planned_stops_only_as_a_season_opens():
     assert [(day, [why for why, _ in reasons]) for day, _c, _s, reasons in got] == [(1, [SEASON]), (19, []), (37, []), (55, []), (73, [])] * 2
 
 
-def test_what_is_booked_begins_and_what_was_done_to_him_stops_the_days():
+def test_what_is_booked_begins_and_one_that_lapsed_stops_the_days():
     from ..harness import play_surface as PS
     from .test_letters import DUKE, WHO, _world
     w = _world()
@@ -649,12 +649,10 @@ def test_what_is_booked_begins_and_what_was_done_to_him_stops_the_days():
     early = PS.noted(w, p, blank, PS.Kept(), (0, 19, 36))
     assert PS.stop_reasons(p, early, early) == ()
     assert PS.calendar_rows(p, early) == ({"mark": "firm", "what": "tie", "subject": DUKE, "with": WHO, "from": (0, 40), "until": (0, 41)},)
-    p.ledger.append(Claim("hit", DUKE, DUKE, "fight.declared", True, 0, "firsthand", 90, "own", 30))
-    p.ledger.append(Claim("hungry", DUKE, DUKE, "body.changed", True, 0, "firsthand", 90, "own", 30))
-    p.ledger.append(Claim("lost", DUKE, WHO, "approach.lapsed", "dead", 0, "firsthand", 90, "own", 31))
+    p.ledger.append(Claim("lost", DUKE, WHO, "approach.lapsed", "dead", 0, "firsthand", 90, "own", 31, doer=DUKE))     # as WITNESS stamps it for the one who asked
     p.ledger.append(Claim("not_his", DUKE, "p_low", "approach.lapsed", "dead", 0, "firsthand", 90, "own", 31))
     due = PS.noted(w, p, blank, early, (0, 37, 54))
-    assert PS.stop_reasons(p, due, early) == ((PS.BEGINS, ((0, 40), 2, WHO, "tie", DUKE)), (PS.FORCE, "hit"), (PS.BROKEN, "lost"))
+    assert PS.stop_reasons(p, due, early) == ((PS.BEGINS, ((0, 40), 2, WHO, "tie", DUKE)), (PS.BROKEN, "lost"))
     assert PS.stop_reasons(p, due, due) == ((PS.BEGINS, ((0, 40), 2, WHO, "tie", DUKE)),), "what he was stopped for once does not stop him again"
 
 
@@ -708,3 +706,29 @@ def test_the_days_run_on_until_he_halts_them(monkeypatch):
     # He has heard nothing when the first stretch opens, so nobody asks him anything there, and the season's own stop waits for the second.
     assert where == [("deliberation", 2, ["a season opens"]), ("runs_on", 3, []), ("deliberation", 3, []), ("runs_on", 4, []), ("runs_on", 5, []), ("end", None, [])], where
     assert len(halting) == 1 and said[0]["stretch"] == {"season": 0, "stretch": 2, "of": 5, "days": [19, 36]}
+
+
+def test_one_who_is_set_upon_is_stopped_and_one_who_looked_on_is_not(monkeypatch):
+    from ..harness.play_surface import FORCE, SEASON
+    from ..loop import resolve as R
+    from . import test_letters as TL
+    from .test_letters import DUKE, STAYS, WHO, _world
+    from .test_travel import HOME
+    monkeypatch.setattr(TL, "flat_fold", lambda w: w)
+    monkeypatch.setattr(R, "degree_of", lambda *a, **k: "Wounded")
+    for pid, stops in ((DUKE, True), (STAYS, False)):
+        w = _world(**{WHO: HOME, STAYS: HOME})
+        got = _openings(w, pid, [(WHO, 5, Act("hit", WHO, "fight", payload={"subject": DUKE}))])
+        assert any(c.predicate == "fight.declared" for c in w.persons[pid].ledger), "both hold that there was a fight"
+        assert [{why for why, _ in x[3]} for x in got][:3] == [{SEASON}, {FORCE} if stops else set(), set()], got
+
+
+def test_an_order_that_ran_out_unanswered_stops_the_days_and_one_answered_does_not():
+    from ..harness import play_surface as PS
+    from .test_letters import DUKE, WHO, _world
+    p = _world().persons[DUKE]
+    kept = PS.Kept(now=(1, 1, 18), sent=(PS.Sent("o1", "issue", "order", WHO, "S", (0, 5), "rec:o1"),))
+    p.ledger.append(Claim("out", DUKE, "rec:o1", "term.matured", True, 1, "firsthand", 90, "own", 1))
+    assert PS.stop_reasons(p, kept, PS.Kept(now=(1, 1, 18))) == ((PS.BROKEN, "out"),)
+    p.ledger.append(Claim("yes", DUKE, "rec:o1", "compliance.given", True, 0, "told_by", 90, "own", 30))
+    assert PS.stop_reasons(p, kept, PS.Kept(now=(1, 1, 18))) == () and PS.sent_rows(p, kept)[0]["word"]["claim"] == "yes"

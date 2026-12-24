@@ -79,14 +79,14 @@ from ..boot.realm import build_realm
 from ..data import goals as goals_data
 from ..data.days import LATER, LETTERS, NO, NO_END, REPLY, YES, due_day, stretch_days
 from ..data.geography import geography
-from ..data.rosters import APPROACH_LAPSED, PERSON_DIED, SEEN_PREDICATE
-from ..data.verbs import DEED_KINDS, RECORD_REFERENT_KINDS, VERB_TABLE, act_key
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_LAPSED, PERSON_DIED, SEEN_PREDICATE
+from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, act_key
 from ..decision.budget import Allowance
 from ..decision.choose import TERM_NAMES
 from ..decision.options import seat_of
 from ..decision.sheet import account, chronicle, creation_sheet, development_space, offer, situation, take_ranked
 from ..gaps import Forbidden
-from ..loop.driver import SeasonDriver, resolvable_verbs
+from ..loop.driver import SeasonDriver, _refusals, resolvable_verbs
 from ..loop.witness import LETTER_LAPSED
 from ..queries import faction_q, world_q
 from ..queries.person_q import COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, believed_holder, believed_holder_claim, content_kind, content_said, deed_doer_claims, deed_doers, dossier, holders_named, is_deed
@@ -391,12 +391,11 @@ def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[
 FIRM, ASKED, OWN = "firm", "asked", "own"
 #: Why the days stop for him. There is no sixth: an empty plan is not a reason.
 BEGINS, ASKS, BROKEN, FORCE, SEASON = "something of his begins", "something asks an answer", "something can no longer happen", "force was used on him", "a season opens"
-#: The kinds of what is done to a person by force: a forced row's (`VerbRow.how`) that no other row emits. Not `body.changed`, which is hunger's and sickness's as well.
-FORCE_KINDS = frozenset(k for row in VERB_TABLE.values() if row.how == "force" for k in row.emits) - {k for row in VERB_TABLE.values() if row.how != "force" for k in row.emits} - {"body.changed"}
-
 #: The classes of paper that ask an answer of whoever they are addressed to (an order, a challenge), and the kind by which a sitting is heard to have been called.
 ANSWERED_CLASSES = frozenset(f"Record.{k}" for k in RECORD_REFERENT_KINDS)
 CALLED_KIND = VERB_TABLE["convene"].emits[0]
+#: WITNESS's own Event, which ties a claim to the Event it came from, and MATTER's, a paper's last term running out.
+DEPOSITED, RAN_OUT = "claim.deposited", "term.matured"
 
 
 @dataclass(frozen=True)
@@ -404,11 +403,13 @@ class Kept:
     """What the surface keeps for one seated person from one stretch to the next (a harness record: never in `World`, never hashed). `noted` fills it, from what is his alone."""
     now: tuple = ()             # `(season, first day, last day)` of the stretch that is opening
     picks: tuple = ()           # `plan_key`s, what he means to do and has not begun, in his order
-    gone: tuple = ()            # those of `picks` that can no longer happen: he has heard news of what they are about, and the offer holds them no more
+    gone: tuple = ()            # those of `picks` that can no longer happen: he has heard that someone or something they are about is no more
+    turned: tuple = ()          # what he meant to do and was turned away from since the last opening: the rules refused it, or whoever he went to said no
     asks: tuple = ()            # what waits on his answer: `("order", the paper)`, `("reply", whom, the matter)`
     booked: tuple = ()          # his meetings to come: `(when, days, the other, verb, the matter)`
     called: tuple = ()          # the sittings to come that are his to be at and that he has heard of: `(when, the room, the claim he knows it by)`
     sent: tuple = ()            # `Sent`, what he has written
+    struck: tuple = ()          # of the claims new to him, those of what somebody did to him by force (`VerbRow.how`), one an Event
     folded: int = 0             # how much of the log his own acts have been read from
     known: frozenset = frozenset()      # the ids of the claims he held
 
@@ -426,20 +427,33 @@ class Sent:
 
 
 def plan_key(verb: str, subject: Any, operands: Any) -> tuple:
-    """`(verb, key, whom or what it is about)`: what makes a kept pick and a row of a later offer, or the act it became, one thing (`data/verbs.py::act_key`)."""
-    return verb, act_key(verb, subject, operands), tuple(x for x in (subject, operands.get("to") if isinstance(operands, dict) else None) if isinstance(x, str))
+    """`(verb, key, whom or what it is about)`: what makes a kept pick and a row of a later offer, or the act it became, one thing (`data/verbs.py::act_key`). What is
+    said or concluded is named by what it says and not by its place among what he might say, which moves as he learns more."""
+    ops = operands if isinstance(operands, dict) else {}
+    said = ops.get(SAID_KEY)
+    what = (*((said.subject, said.predicate, str(said.value)) if said is not None else ()), *((str(ops[CONCLUDED_KEY]),) if ops.get(CONCLUDED_KEY) is not None else ()))
+    key = act_key(verb, subject, {k: v for k, v in ops.items() if k not in (SAID_RANK_KEY, CONCLUDED_RANK_KEY)})
+    return verb, "=".join((key, *what)), tuple(x for x in (subject, ops.get("to")) if isinstance(x, str) and x)
 
 
 def noted(w: Any, p: Any, off: Any, kept: Kept, now: tuple) -> Kept:
     """HIS NOTEBOOK BROUGHT UP TO THIS OPENING, the one place the host reads the world for it, and it reads only what is his: his own acts and what they were done on, his bookings, the
     offer he is shown, and of the sittings that are his the ones he has heard were called. `off` is that offer; `now` is the stretch. What he has begun, or has a day set for, is a plan no longer."""
-    sent, begun = list(kept.sent), set()
+    sent, begun, turned, blows, struck, ledger = list(kept.sent), set(), {}, set(), {}, {c.id for c in p.ledger}
     known = {s.act for s in sent}
     for e in w.log[kept.folded:]:
+        if e.kind == DEPOSITED and e.causes[0] in blows:            # what he holds of it names whoever did it, so it is known for his by the deed and not by its subject
+            struck.update((e.causes[0], s.subject) for s in e.changes if s.subject in ledger and e.causes[0] not in struck)
+            continue
         a = w.acts.get(e.causes[0]) if e.causes else None
         if a is None or a.actor != p.id:
+            if a is not None and VERB_TABLE[a.verb].how == "force" and world_q.other_party(w, a.verb, a.payload) == p.id and e.kind not in (VERB_TABLE[a.verb].emits_on_refusal or ()):
+                blows.add(e.id)
             continue
-        begun.add(plan_key(a.verb, subject_of(a), a.payload))
+        key = plan_key(a.verb, subject_of(a), a.payload)
+        begun.add(key)
+        if key in kept.picks and e.degree is None and e.kind in _refusals(a.verb) and e.kind not in (APPROACH_DEFERRED, APPROACH_LAPSED):
+            turned[key] = None
         if a.form in LETTERS:
             paper = next((s.subject for s in e.changes if s.subject in w.records), None)
             if a.id not in known:
@@ -455,23 +469,25 @@ def noted(w: Any, p: Any, off: Any, kept: Kept, now: tuple) -> Kept:
     booked = tuple(((b["season"], b["day"]), b["days"], b["asked"] if b["asker"] == p.id else b["asker"], b["acts"][0].verb, subject_of(b["acts"][0])) for b in mine)
     heard = {c.subject: c.id for c in p.ledger if c.predicate == CALLED_KIND}
     called = tuple(((d["due_at"], due_day(d)), d["venue"], heard.get(i) or heard[d["venue"]]) for i, d in w.dates.items()
-                   if not d.get("fired") and d.get("due_at") is not None and (i in heard or d["venue"] in heard)
+                   if d.get("due_at") is not None and (d["due_at"], due_day(d)) >= now[:2] and (i in heard or d["venue"] in heard)
                    and (p.id in world_q.judging_set(w, d["venue"]) or any(m["date"] == i and m["matter"] == p.id for m in w.docket)))
-    # An offer is formed on what is asked of him, so a pick may be missing from one and be in the next: it is past doing only where news of someone or something it is about came with its going.
-    news = {c.subject for c in p.ledger if c.id not in kept.known and c.doer != p.id} - {p.id}
-    gone = tuple(k for k in picks if k not in open_now and (k in kept.gone or not news.isdisjoint(k[2])))
-    return replace(kept, now=now, picks=picks, gone=gone, asks=tuple(dict.fromkeys(asks)),
-                   booked=tuple(sorted(booked)), called=tuple(sorted(called)), sent=tuple(sent), folded=len(w.log),
+    # An offer is formed on what is asked of him, so a pick may be missing from one and be in the next: it is past doing only where, by the newest he has heard, what it is about is no more.
+    stands: dict = {}
+    for c in sorted((c for c in p.ledger if c.predicate == PERSON_DIED or c.predicate.startswith("exists:")), key=lambda c: (c.when, c.lap)):
+        stands[c.subject] = c.predicate != PERSON_DIED and bool(c.value)
+    gone = tuple(k for k in picks if k not in open_now and any(stands.get(x) is False for x in k[2]))
+    return replace(kept, now=now, picks=picks, gone=gone, turned=tuple(turned), asks=tuple(dict.fromkeys(asks)),
+                   booked=tuple(sorted(booked)), called=tuple(sorted(called)), sent=tuple(sent), struck=tuple(struck.values()), folded=len(w.log),
                    known=frozenset(c.id for c in p.ledger))
 
 
 def last_word(p: Any, s: Sent) -> Any:
     """The newest claim in his ledger that is word of what he sent: of the paper it made, of what the one he wrote to has said of the matter since, or that it found its reader dead.
-    `None` where he has heard nothing. Never the truth, only what has reached him."""
+    That its paper ran out is word only where there is no other. `None` where he has heard nothing. Never the truth, only what has reached him."""
     since = [c for c in p.ledger if (c.when, c.lap) >= s.when and c.doer != p.id and c.predicate != SEEN_PREDICATE and not c.predicate.startswith("content:")]
     of_it = [c for c in since if (s.paper is not None and c.subject == s.paper) or (c.teller is not None and c.teller == s.to and c.subject == s.subject)
              or (c.predicate == LETTER_LAPSED and c.subject == s.to)]
-    return max(of_it, key=lambda c: (c.when, c.lap), default=None)
+    return max(of_it, key=lambda c: (c.predicate != RAN_OUT, c.when, c.lap), default=None)
 
 
 def sent_rows(p: Any, kept: Kept) -> tuple:
@@ -500,22 +516,22 @@ def calendar_rows(p: Any, kept: Kept) -> tuple:
 
 def stop_reasons(p: Any, kept: Kept, since: Optional[Kept]) -> tuple:
     """WHY THE DAYS STOP FOR HIM AT THIS OPENING, `(reason, what)` each, `()` where they run on. `since` is his notebook at the opening before (`None`: there was none).
-    An order obeyed, or tried and failed, is word on his list and stops nothing; one refused stops him."""
+    An order obeyed, or tried and failed, is word on his list and stops nothing; one refused, or run out unanswered, stops him."""
     season, first, last = kept.now
     out = [] if since is not None and since.now[0] == season else [(SEASON, season)]
     out += [(BEGINS, x) for x in (*kept.booked, *kept.called) if (season, first) <= x[0] <= (season, last)]
     out += [(ASKS, x) for x in kept.asks if since is None or x not in since.asks]
-    out += [(BROKEN, x) for x in kept.gone if since is None or x not in since.gone]
+    out += [(BROKEN, x) for x in (*kept.turned, *(x for x in kept.gone if since is None or x not in since.gone))]
+    out += [(FORCE, x) for x in kept.struck]
     papers = {s.paper for s in kept.sent if s.paper is not None}
+    ran_out = {c.id for s in kept.sent if (c := last_word(p, s)) is not None and c.predicate == RAN_OUT}
     parties = {p.id, *(x[2] for x in (since.booked if since is not None else ()))}
     for c in p.ledger:
-        if (since is not None and c.id in since.known) or c.doer == p.id:
+        if since is not None and c.id in since.known:
             continue
-        if ((c.predicate == APPROACH_LAPSED and c.subject in parties) or c.predicate == LETTER_LAPSED
-                or (c.predicate == COMPLIANCE_WITHHELD and c.subject in papers)):
+        if ((c.predicate == APPROACH_LAPSED and c.subject in parties) or c.predicate == LETTER_LAPSED        # a lapse is told him as his own doing where it was he who asked
+                or (c.predicate == COMPLIANCE_WITHHELD and c.subject in papers and c.doer != p.id) or c.id in ran_out):
             out.append((BROKEN, c.id))
-        elif c.predicate in FORCE_KINDS and c.subject == p.id:
-            out.append((FORCE, c.id))
     return tuple(out)
 
 
@@ -565,7 +581,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
 
     WHERE THE DAYS STOP (v17 M.D10): at a stretch's opening with a reason (`stop_reasons`), or one he asked to be stopped at, `deliberation_message` goes out with `stretch` (which of how
     many, and their days: a stretch is folded whole, so what he sends is answered at the next one at the soonest), `why`, `calendar`, `sent`, and `kept`, the rows his kept picks match, in his order. The reply is
-    `{"pick": [row index, ...]}` in the order he would spend his budget (`[]` takes nothing and drops his plan); with no `pick` his plan stands. `"halt": true` beside it stops him at his next opening whatever happens.
+    `{"pick": [row index, ...]}` in the order he would spend his budget (`[]` takes nothing and drops his plan; any other takes the place of what `kept` showed, and leaves what this offer did not hold); with no `pick` his plan stands. `"halt": true` beside it stops him at his next opening whatever happens.
     He is not stopped on a road, nor where nothing at all is asked of him (`View.question` is `None`): there he chooses nothing, and what would have stopped him does at the next opening.
     WHERE THEY RUN ON: `{"runs_on": {...}}`, and his kept picks are taken, or nothing where there are none. The reply is `{}`, or `{"halt": true}`: he is stopped here and asked.
     WHERE SOMEBODY COMES TO HIM (v17 M.D3): `{"approach": {...}}`, and the reply is `{"answer": "yes" | "no" | "later"}`, or `null` for what he would say of himself.
@@ -619,15 +635,18 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
         needs = 'one JSON line `{"pick": [row index, ...]}` per deliberation'
         reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "why": wire(why), "calendar": wire(calendar_rows(p, kept)),
                      "sent": wire(sent_rows(p, kept)), "kept": mine}, needs)
-        chosen = reply.get("pick", mine)
+        if reply.get("halt"):
+            halted.add(pid)
+        if "pick" not in reply:
+            return mine
+        chosen = reply["pick"]
         if not isinstance(chosen, list) or not all(type(i) is int for i in chosen):
             raise refused(reply, "`pick` is not a list of row indices", needs)
         if len(set(chosen)) != len(chosen) or not all(0 <= i < len(sheet.candidates) for i in chosen):
             raise refused(reply, f"`pick` repeats a row or names one the offer ({len(sheet.candidates)} rows) does not hold", needs)
-        if reply.get("halt"):
-            halted.add(pid)
-        rows = [off.rows[i].candidate for i in chosen]
-        books[pid] = replace(kept, picks=tuple(dict.fromkeys(plan_key(c.verb, c.subject, c.operands) for c in rows)), gone=())
+        rows = [plan_key(c.verb, c.subject, c.operands) for c in (off.rows[i].candidate for i in chosen)]
+        waits = [k for k in kept.picks if chosen and k not in at and k not in kept.gone]            # what this offer does not hold he had no way to pick again
+        books[pid] = replace(kept, picks=tuple(dict.fromkeys((*rows, *waits))), gone=())
         return chosen
 
     def answer(p: Any, v: Any, act: Any) -> Optional[str]:
