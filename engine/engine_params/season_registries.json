@@ -9081,6 +9081,51 @@
         }
       ]
     },
+    "engine/season/venues/church.yaml": {
+      "settlements": {
+        "S-036": {
+          "quarters": [
+            "lay_city",
+            "seminary"
+          ],
+          "buildings": [
+            {
+              "slug": "city_chancery",
+              "name": "Lay Chancery",
+              "quarter": "lay_city",
+              "serves": [
+                "Church"
+              ]
+            },
+            {
+              "slug": "seminary",
+              "name": "Seminary",
+              "quarter": "seminary",
+              "serves": [
+                "Church"
+              ],
+              "site": {
+                "kind": "school",
+                "condition": 1000
+              }
+            }
+          ]
+        },
+        "S-037": {
+          "buildings": [
+            {
+              "slug": "port_house",
+              "name": "Port House",
+              "quarter": "market_quarter",
+              "serves": [
+                "Schoenland",
+                "Guild"
+              ]
+            }
+          ]
+        }
+      }
+    },
     "engine/season/verb_table.yaml": {
       "verbs": [
         {
