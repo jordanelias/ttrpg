@@ -6670,7 +6670,9 @@
           "cite": "B27.29",
           "note": "`epistemic.claim_subjects` mints the claim of an Event whose `changes[]` name nothing about WHAT THE ACT NAMED (a telling, a speech: *a claim minted from a telling is about what was told*), so a witness of an answering speech that fell would hold \"the accused did\" a failed impeachment it was the accuser who attempted. A member is deposited about the actor (the anchor), as a violent row's declared deed is (B42.09, `data/verbs.py::VIOLENT_DECLARED_KINDS`), so the judge who saw it holds the deed of the man who did it and `person_q.deeds_judged` reads it as his. Each member must be a deed kind the verb table emits (`data/verbs.py::_check_actor_deed_kinds`, refused at import). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster, `data/rosters.py::ACTOR_DEED_KINDS`, its check and the exception in `claim_subjects`: the claim is about the accused]",
           "values": [
-            "impeachment.failed"
+            "impeachment.failed",
+            "duty.declined",
+            "plot.declined"
           ]
         },
         "counterparty_kinds": {
@@ -8113,6 +8115,7 @@
               "march": -0.5,
               "declare": -0.5,
               "conspire": 0.4,
+              "deed:plot.declined": 0.0,
               "retain": -0.6,
               "carry": null,
               "build": null,
@@ -8166,6 +8169,7 @@
               "confer": -0.4,
               "open_case": -0.4,
               "oblige": -0.3,
+              "deed:duty.declined": 0.0,
               "release": 0.3,
               "construe": 0.5,
               "challenge": -0.3,
@@ -8181,6 +8185,7 @@
               "march": null,
               "declare": null,
               "conspire": 0.3,
+              "deed:plot.declined": 0.0,
               "retain": null,
               "carry": null,
               "commit": null,
@@ -8232,6 +8237,7 @@
               "march": -0.4,
               "declare": -0.5,
               "conspire": -0.5,
+              "deed:plot.declined": 0.0,
               "retain": -0.5,
               "build": null,
               "found": null,
@@ -8350,6 +8356,7 @@
               "commit": -0.4,
               "release": 0.3,
               "oblige": -0.3,
+              "deed:duty.declined": 0.0,
               "accept": -0.3,
               "tie": -0.2,
               "knot": -0.2,
@@ -8488,6 +8495,7 @@
               "work": 0.4,
               "research": 0.3,
               "oblige": -0.3,
+              "deed:duty.declined": 0.0,
               "tie": -0.4,
               "knot": -0.4,
               "fight": -0.3,
@@ -8498,11 +8506,13 @@
               "deed:person.died": 0.6,
               "deed:body.changed": 0.3,
               "give": -0.2,
+              "deed:give.declined": 0.0,
               "forgive": -0.3,
               "deed:forgive.failed": 0.0,
               "march": 0.4,
               "declare": 0.3,
               "conspire": 0.5,
+              "deed:plot.declined": 0.0,
               "retain": 0.3,
               "migrate": 0.4,
               "survey": 0.3,
@@ -10750,7 +10760,7 @@
               "give.declined"
             ]
           },
-          "draw_note": "B28.02 (S1-B \u00a71; A-81, the durable write of every band): Partial's `record.protested` is a reluctance deed, the hold moved over the receiver's protest, deposited to witnesses beside `record.given`; Failure's `give.refused` is the tender declined (reason `declined`), no write, and WITNESS deposits it to those present as any Event -- the addressee among them, whose firsthand claim of it is SERVICE (`queries/world_q.py::served`). The kind is the refusal's too: a lost draw carries degree `Failure`, which is how a reader tells the two apart (`harness/aperture.py`'s `graded`).",
+          "draw_note": "B28.02 (S1-B \u00a71; A-81, the durable write of every band): Partial's `record.protested` is a reluctance deed, the hold moved over the receiver's protest, deposited to witnesses beside `record.given`; Failure's `give.declined` is the tender declined (reason `declined`), no write, and WITNESS deposits it to those present as any Event -- the addressee among them, whose firsthand claim of it is SERVICE (`queries/world_q.py::served`). BONDS/1 (W2): the lost draw's kind is now `give.declined`, its own, so the driver reads it as done and not as a refusal to retry.",
           "emits_on_refusal": {
             "eligibility": [
               "give.refused"
@@ -11921,7 +11931,7 @@
               "duty.declined"
             ]
           },
-          "emits_note": "B25.04 (S2B \u00a74; A-81): `duty.taken` at Overwhelming and Success, `duty.probation` at Partial (the edge opens at HALF `oblige_term`, `_eff_oblige`), `duty.refused` at Failure (the seat declined him: nothing opens). `duty.refused` is the kind the row's refusal clauses `write`, `counterparty` and `sequence` emit too; a refused act and a lost draw read one kind, as `issue`'s do, and the lost draw's Event carries the band Failure. A-81: it is a witnessed deed deposited to those present (the issuer, the seat's holder): `social`, so it reaches the places the act is done. [ASSUMPTION; medium; Jordan to correct; revert: `emits: [\"duty.taken\"]` and the flat `writes:`.]",
+          "emits_note": "B25.04 (S2B \u00a74; A-81): `duty.taken` at Overwhelming and Success, `duty.probation` at Partial (the edge opens at HALF `oblige_term`, `_eff_oblige`), `duty.declined` at Failure (the seat declined him: nothing opens). BONDS/1 (W2): a lost draw is `duty.declined`, not the `duty.refused` of the clauses `write`, `counterparty` and `sequence`, so the driver reads it as done. A-81: it is a witnessed deed deposited to those present (the issuer, the seat's holder): `social`, so it reaches the places the act is done. [ASSUMPTION; medium; Jordan to correct; revert: `emits: [\"duty.taken\"]` and the flat `writes:`.]",
           "emits_on_refusal": {
             "seat": [
               "duty.no_seat"
@@ -12614,7 +12624,7 @@
             ],
             "Failure": []
           },
-          "writes_note": "B21b.18: `loop/effects_information.py::_eff_conspire` runs ONCE on the first pair. A plotter holding no plot LAYS ONE: the plot Proposition through `_mint_utterance` (`_eff_utter`'s one mint, mood OUGHT, `subject` the target's holder, `predicate` `plot:<seat>`) and his own `commit` to it, in one write (`Proposition.exists` and `Tenure.since`, `plot.laid`; the maker's `hold` opens beside it and is not a declared pair, `utter`'s convention). A plotter holding one RECRUITS: the invitee's `commit` to it opens, admitted at the gate under `state/gate.py::RECRUITMENT` (`may_recruit`), `Tenure.since` alone (`plot.joined`); `Proposition.exists` is the second pair, check-only (class, step, partition), as `Tenure.term` is at `retain`. `Partial` writes as `Success` does (`retain`'s, `arrest`'s reading) [ASSUMPTION; medium; Jordan to correct; revert: a `Partial` that writes nothing]. `Failure` writes nothing: he declined, and leaves him a claim against the plotter (WITNESS deposits `plot.refused`; he may `petition`, or `arrest` from a seat). BONDS/2 (v17): the first won invitation opens both commits, the plotter's and the invited person's.",
+          "writes_note": "B21b.18: `loop/effects_information.py::_eff_conspire` runs ONCE on the first pair. A plotter holding no plot LAYS ONE: the plot Proposition through `_mint_utterance` (`_eff_utter`'s one mint, mood OUGHT, `subject` the target's holder, `predicate` `plot:<seat>`) and his own `commit` to it, in one write (`Proposition.exists` and `Tenure.since`, `plot.laid`; the maker's `hold` opens beside it and is not a declared pair, `utter`'s convention). A plotter holding one RECRUITS: the invitee's `commit` to it opens, admitted at the gate under `state/gate.py::RECRUITMENT` (`may_recruit`), `Tenure.since` alone (`plot.joined`); `Proposition.exists` is the second pair, check-only (class, step, partition), as `Tenure.term` is at `retain`. `Partial` writes as `Success` does (`retain`'s, `arrest`'s reading) [ASSUMPTION; medium; Jordan to correct; revert: a `Partial` that writes nothing]. `Failure` writes nothing: he declined, and leaves him a claim against the plotter (WITNESS deposits `plot.declined`, about the plotter; he may `petition`, or `arrest` from a seat). BONDS/2 (v17): the first won invitation opens both commits, the plotter's and the invited person's.",
           "emits": {
             "Overwhelming": [
               "plot.laid",
@@ -12653,7 +12663,7 @@
               "plot.refused"
             ]
           },
-          "refusal_note": "B21b.18: one kind under every key (`retain`'s shape): a refused `conspire` is an invitation that never reached the draw -- the target or the man invited is no person or is a cohort, he is the plotter, the target holds no seat, the act is about another man than the plot's target, or he is committed to the plot already; the loser of the draw emits `plot.refused` too, as its Failure band.",
+          "refusal_note": "B21b.18: one kind under every key (`retain`'s shape): a refused `conspire` is an invitation that never reached the draw -- the target or the man invited is no person or is a cohort, he is the plotter, the target holds no seat, the act is about another man than the plot's target, or he is committed to the plot already; the loser of the draw emits `plot.declined`, the Failure band's own kind (BONDS/1, W2).",
           "grade": "assumption",
           "grade_note": "an argued addition (CP-T09-09, AM-F-17; `FA \u00a73.3` S7): the matrix rows `(Tenure, since)` and `(Proposition, exists)` are the tree's; the row, its `Target` class and the three kinds are B21b.18's. Its seven alignment cells are content: [ASSUMPTION; content, Jordan's to correct].",
           "source": "v12 B21b.18 (`workplans/valoria_master_workplan_v12_part21_cont.md`), on CP-T09-09 (`proposals/2026-10-23-subsystem-completion/2026-10-23-subsystem-completion-09-factions-war-diplomacy.md`), AM-F-17"
