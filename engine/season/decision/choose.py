@@ -680,9 +680,10 @@ def answer_request(p: Person, v: View, act: Act, fx: "Fixtures") -> str:
     asked = {k: act.actor if v == p.id else v for k, v in act.payload.items()} if isinstance(act.payload, dict) else {}
     slot = VERB_TABLE[act.verb].counterparty or "subject"
     asked[slot if slot in asked else "subject"] = act.actor
-    terms = score_terms(p, Candidate(act.verb, asked.pop("subject", None), asked), fx, deliberation_memo(p, fx))
+    c, memo = Candidate(act.verb, asked.pop("subject", None), asked), deliberation_memo(p, fx)
+    terms = score_terms(p, c, fx, memo)
     gain, share = stance_scalers(fx)
-    toward = (1.0 + gain) * share * _bounded(regard(p, act.actor, fx), fx.get("stance_clamp"))
+    toward = (1.0 + gain) * share * _bounded(regard(p, act.actor, fx), fx.get("stance_clamp")) * admission_weight(p, c, fx, memo)       # as `score_terms` prices its own
     return NO if score_total((terms[0], toward, *terms[2:])) < 0 else YES
 
 

@@ -18,13 +18,13 @@ from ..data.days import YES, due_day, stretch_days
 from ..data.matrix import Step
 from ..data.rosters import APPROACH_LAPSED
 from ..data.requires import Observation
-from ..data.verbs import act_key
 from ..queries import world_q
 from ..queries.world_q import FIRED_KIND
-from ..state.carriers import Asked, Event, Scene, in_custody, subject_of
+from ..state.carriers import Asked, Event, Scene, in_custody
 from ..state.gate import Token
 from ..state.ids import H, ROOT
 from ..trace_log import TRACE
+from .deliberate import id_on_day
 
 
 
@@ -146,7 +146,7 @@ def fall_due(self, token: Token, day: int) -> tuple:
         asking, asker, asked = w.acts.get(b["act"]), b["asker"], b["asked"]
         missing = [(who, why) for who in (asked, asker) if (why := _not_there(w, who))]
         if not missing and not world_q.stand_together(w, asker, asked):
-            missing = [(asked, "elsewhere")]
+            missing = [(who, "elsewhere") for who in (asked, asker) if world_q.home_settlement(w, who) != b["at"]]
         if missing:
             read = tuple(o for who, why in missing for o in ((Observation(who, APPROACH_LAPSED, why),)
                                                              + ((Observation(who, "exists:Person", 0),) if why == "dead" else ())))
@@ -154,11 +154,10 @@ def fall_due(self, token: Token, day: int) -> tuple:
             self.act_of[e.id], self._asked[e.id] = asking, asked
             events.append(e)
             continue
-        was = w.acts.scene_of(asking.id)
         sid = H(w.world_seed, w.tick, asker, f"scene:booked:{asking.id}")
-        acts = [replace(a, id=H(w.world_seed, w.tick, asker, f"act:{a.verb}:{act_key(a.verb, subject_of(a), a.payload)}:d{day}"), scene=sid, day=day, prompt=None)
+        acts = [replace(a, id=id_on_day(a, day, w), scene=sid, day=day, prompt=None)
                 for a in b["acts"]]
-        scenes.append(Scene(sid, asker, acts, occasion=None if was is None else was.occasion, day=day, days=b["days"],
+        scenes.append(Scene(sid, asker, acts, occasion=b["occasion"], decided=b["decided"], forgone=b["forgone"], day=day, days=b["days"],
                             asked=Asked(asked, YES, (w.tick, day), b["days"])))
     return events, scenes
 

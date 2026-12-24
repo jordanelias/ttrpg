@@ -44,7 +44,7 @@ from ..gaps import Forbidden, InstrumentDefect, NoProducer, ShapeGap, Unowned, U
 from ..trace_log import TRACE
 from .attribution import actor_of, anchor_of, cover_at_logging
 from .carriers import (
-    Act, Claim, Event, Office, Person, Proposition, Receipt, Record, Rung, Said, Site, StateChange, Tenure, Term,
+    Act, Claim, Event, Office, Person, Proposition, Question, Receipt, Record, Rung, Said, Site, StateChange, Tenure, Term,
 )
 from .ids import H
 from .acts import ActStore
@@ -418,7 +418,7 @@ _SNAPSHOT_TAG = "snapshot"
 # Class name -> class, for the `o` objects a snapshot may hold; a class defined above this module (`epistemic.Seen`)
 # enters it with `register_snapshot_type`, where it is defined.
 _SNAPSHOT_TYPES: dict = {c.__name__: c for c in (Act, Claim, Event, Office, Person, Proposition, Receipt, Record, Rung,
-                                                  Said, Site, StateChange, Tenure, Term, Observation)}
+                                                  Said, Site, StateChange, Tenure, Term, Observation, Question)}
 
 
 class _SnapshotError(ValueError):
@@ -728,7 +728,8 @@ class World:
         # 'Unclaimed' is read, not stored: an object is claimable while `world_q.hold_force(obj)` is `None`. Read by `world_q.heir_of`.
         self.estates: dict[str, dict] = {}
         self.docket: list[dict] = []
-        # v17 M.D3: THE MEETINGS TWO PEOPLE HAVE AGREED TO AND NOT YET HELD, in the order they were agreed: `{"act": the asking's id, "asker", "asked", "season", "day", "days", "acts"}`.
+        # v17 M.D3: THE MEETINGS TWO PEOPLE HAVE AGREED TO AND NOT YET HELD, in the order they were agreed: `{"act": the asking's id, "asker", "asked", "season", "day", "days", "at": the settlement, "acts"}`, and why he set out
+        # (`"occasion"`, `"decided"`, `"forgone"`, the asking Scene's own: the Scene store is not saved, and the meeting's acts are folded against them).
         # Written by RESOLVE, which carries out what was answered, and emptied by `loop/calendar.py::fall_due` on the day.
         self.booked: list[dict] = []
         self.manifest: dict[str, str] = {}      # S43 -- role -> provider, resolved AT BOOT

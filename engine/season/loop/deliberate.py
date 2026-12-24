@@ -40,7 +40,7 @@ from ..gaps import InstrumentDefect
 from ..state.carriers import Asked, Scene, Sensation, subject_of as _subject_of
 from ..state.ids import H
 
-from dataclasses import replace
+from copy import deepcopy
 from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
@@ -166,7 +166,9 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         reach = world_q.reach_query(w, p, letters)
         # v17 M.D3: a meeting put off to a later day is his already: he does not set out for it again, and it holds back one of his five until it is held.
         due = [bk for bk in w.booked if bk["asker"] == p.id]
-        held_back = sum(1 for bk in due if bk["season"] == w.tick)
+        # What is written in it is held back the same way, from his written pieces.
+        kept = [Scene("", p.id, bk["acts"]) for bk in due if bk["season"] == w.tick]
+        held_back = {MET: sum(sc.met for sc in kept), WROTE: sum(sc.wrote for sc in kept)}
         taken = (self._realised.get(p.id) or set()) | {opportunity_key(a.verb, _subject_of(a), a.payload) for bk in due for a in bk["acts"]}
         closed = _closed_by_refusal(p, self._refused.get(p.id))
         deciders[p.id] = me, v
@@ -177,8 +179,8 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         free = open_days[0] if open_days else end + 1
         here = sum(1 for day in open_days if day <= last)
         ask_budget = lambda p=p, me=me, v=v, reach=reach, taken=taken, closed=closed, free=free, here=here, n_open=len(open_days), held_back=held_back: decision.Allowance(
-            max(0, decision.budget(me, v, k_budget, w.fixtures) - self._spent.get((p.id, MET), 0) - held_back),
-            wrote=max(0, decision.budget(me, v, k_written, w.fixtures) - self._spent.get((p.id, WROTE), 0)),
+            max(0, decision.budget(me, v, k_budget, w.fixtures) - self._spent.get((p.id, MET), 0) - held_back[MET]),
+            wrote=max(0, decision.budget(me, v, k_written, w.fixtures) - self._spent.get((p.id, WROTE), 0) - held_back[WROTE]),
             day=free, last=free + here - 1, end=free + n_open - 1, reach=reach, done=lambda verb, payload, via: _spent_opportunity(verb, payload, via, taken, closed))
         b = ask_budget()
         # -------------------------------------------------------------------
@@ -322,7 +324,7 @@ def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promise
     requests = []
     for a in _canonical_order(w, [lead for _sc, lead, _who in approach.values()]):
         sc, _lead, who = approach[a.id]
-        said = answer(*deciders[who], replace(a))          # a copy: another person's act is not a callback's to write on
+        said = answer(*deciders[who], deepcopy(a))          # a copy: another person's act is not a callback's to write on
         if said not in (YES, NO, LATER):
             raise InstrumentDefect(f"{who} was asked for a day and the answer was {said!r}, which is none of {(YES, NO, LATER)}")
         requests.append(decision.Request(sc.id, a.actor, who, spread[sc.id], said, w.persons[who].is_cohort))
@@ -337,8 +339,14 @@ def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promise
         after[pid] = days - taken[pid]
         taken[pid] |= days
     settled = decision.settle_requests(requests, taken, w.fixtures, w.tick, last)
+    # A day promised is not kept here: it is the booking's (`booked_days`), and there is none where the one asking does not live to ask.
+    for r in requests:
+        said, when = settled[r.scene]
+        if said == LATER:
+            for pid in (r.asker, r.asked):
+                promised.setdefault(pid, set()).update((when[0], when[1] + n) for n in range(len(r.days)))
     for pid, days in taken.items():
-        self._busy[pid] = {day for season, day in days - after.get(pid, set()) if season == w.tick}
+        self._busy[pid] = {day for season, day in days - after.get(pid, set()) - promised.get(pid, set()) if season == w.tick}
     for r in requests:
         sc, (said, when) = scenes[r.scene], settled[r.scene]
         sc.asked = Asked(r.asked, said, when, len(r.days), tuple(sc.acts) if said == LATER else ())
@@ -366,7 +374,7 @@ def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promise
 
 
 def _closed_by_refusal(p: Person, refused: Optional[dict]) -> set:
-    """S-R03.01 (H-952's ruling): THE `refusal_key` PAIRS (opportunity key, seat) `p` WAS REFUSED ON A PRECONDITION, OR BY THE PERSON HE WENT TO (v17 M.D3), AND HAS HEARD NOTHING NEW ABOUT SINCE, however many seasons ago.
+    """S-R03.01 (H-952's ruling): THE `refusal_key` PAIRS (opportunity key, seat) `p` WAS REFUSED THIS SEASON ON A PRECONDITION, OR IN ANY BY THE PERSON HE WENT TO (v17 M.D3), AND HAS HEARD NOTHING NEW ABOUT SINCE.
     A refusal is a DELAY while the world can change and a DENIAL while it cannot: the opportunity stays closed to the same person through the same seat
     until a claim about its subject newer than the refusal, or about its counterparty of the stretch it was refused in or after (he heard of it only once he had acted; not the refusal's own claim, nor the `absent` claim a refused `with` leaves, which is the reason for the refusal and no news: a refusal can TEACH its actor who the counterparty is, and that is what makes a retry worth trying), lands in his ledger (`person_q.news_since`; the ranking factor's `refusal_memory_claim` applies its strict subject leg, H-456, and not the counterparty leg), and the filter then lets the attempt through again. A refusal event AT a band (a lost contest) is never recorded: the driver's `_refused` holds degree-less refusals of acts that were not hung on another's band. A lost task draw is realised, as before."""
     lifted = []
@@ -469,6 +477,12 @@ def _drop_what_was_already_done(scenes: list, taken: set, closed: set = frozense
     return out
 
 
+def id_on_day(a: Act, day: int, w: World) -> str:
+    """The id of `a` as done on `day`: the one owner of the purpose, for `_qualify_by_day` and for a booked meeting's acts (`loop/calendar.py::fall_due`)."""
+    what = act_key(a.verb, _subject_of(a), a.payload) if _subject_of(a) else a.id
+    return H(w.world_seed, w.tick, a.actor, f"act:{a.verb}:{what}:d{day}")
+
+
 def _qualify_by_day(sc: Scene, n: int, w: World) -> None:
     """`U2` / `R-03`: A RE-DELIBERATION MINTS INSIDE THE SAME TICK, SO ITS IDS NEED THE DAY (v17 M.C; the lap before it).
 
@@ -482,8 +496,7 @@ def _qualify_by_day(sc: Scene, n: int, w: World) -> None:
     since that is all that tells two of them apart. The scene is derived from `(actor, index, day)`, `pack_scenes`'s own purpose shape with the day added. `04 PART D row 35` allows
     exactly this: `H(seed, tick, subject, purpose)`, *no counter, no service*."""
     for a in sc.acts:
-        what = act_key(a.verb, _subject_of(a), a.payload) if _subject_of(a) else a.id
-        a.id = H(w.world_seed, w.tick, a.actor, f"act:{a.verb}:{what}:d{sc.day}")
+        a.id = id_on_day(a, sc.day, w)
     sc.id = H(w.world_seed, w.tick, sc.actor, f"scene:{n}:d{sc.day}")
 
 

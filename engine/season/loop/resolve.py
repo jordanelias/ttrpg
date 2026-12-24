@@ -49,7 +49,7 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, occasioned_by, place_of, something_new
+from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, home_settlement, occasioned_by, place_of, something_new
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -2033,7 +2033,8 @@ def _put_off(self, w: "World", token: Token, a: Act, sc) -> list:
     if sc.asked.said == LATER:
         season, day = sc.asked.when
         w.write("booked", token, lambda: w.booked.append({"act": a.id, "asker": a.actor, "asked": sc.asked.who, "season": season, "day": day,
-                                                          "days": sc.asked.days, "acts": [replace(x) for x in sc.asked.acts]}),
+                                                          "days": sc.asked.days, "at": home_settlement(w, a.actor), "acts": [replace(x) for x in sc.asked.acts],
+                                                          "occasion": sc.occasion, "decided": sc.decided, "forgone": sc.forgone}),
                 record_kind="Booking", fieldname="day", driver="Act")
     events = _act_events(self, w, a, (APPROACH_DEFERRED if sc.asked.said == LATER else APPROACH_REFUSED,))
     for e in events:
