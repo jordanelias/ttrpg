@@ -321,4 +321,7 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
     events/cards/occurrences/conditions" (2026-12-24, typed in this session)
 38. "it doesn't all have to be 100% granular bottom up--we can still have set pieces that are probabilistic
     gatherings as per strife cards" (2026-12-24, typed in this session)
+39. "it's not chance so much as what are the saturations/aggregates of character/settlement/territory/faction
+    states/matrices and consequently what kind of strife card is called upon to coalesce and orchestrate activity"
+    (2026-12-24, typed in this session; corrects Claude's reading of 38 as a draw by chance)
 
