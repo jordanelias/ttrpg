@@ -6719,12 +6719,12 @@ def conclusions_held(w: World, p: Person) -> tuple:
 
 
 def open_conclusions(w: World, p: Person) -> tuple:
-    """THE ONE DEED HE COULD REASON OUT AND HAS NOT (v17 PROMPTS/4; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and the
-    `open_conclusion` row]): the one it was done to, first by id, of the covert deeds his OWN ledger names a doer for (`person_q.conclusion_cites`, `reconstruct`'s own
-    value space) about which he holds no `concluded:` claim of that deed's kind. At most one, `()` for nearly everyone. His own ledger only (D-6, AX-2)."""
+    """THE DEEDS HE COULD REASON OUT AND HAS NOT (v17 PROMPTS/4; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and the
+    `open_conclusion` row]): the ones done to, of the covert deeds his OWN ledger names a doer for (`person_q.conclusion_cites`, `reconstruct`'s own
+    value space) about which he holds no `concluded:` claim of that deed's kind. `()` for nearly everyone. His own ledger only (D-6, AX-2)."""
     drawn = {(c.subject, c.predicate) for c in p.ledger}
     reach = sorted(to for to, kind, _doer in conclusion_cites(p.ledger, p.id, COVERT_KINDS) if (to, f"{CONCLUDED_STEM}:{kind}") not in drawn)
-    return tuple(reach[:1])
+    return tuple(reach)
 
 
 def requisitionable(w: World, rung_id: str, stores: Optional[dict] = None) -> bool:
@@ -8199,7 +8199,7 @@ def heirs_named(w: World, p: Person) -> tuple:
 def leads_named(p: Person) -> tuple:
     """WHAT HIS LEADS ARE ABOUT (v12 B26.18; SOCIAL-026, EPISTEMIC-020): the subject of each deed claim his own ledger names no doer for (`person_q.leads_held`), in ledger
     order, each once -- the one a deed was done to (a `PAIRED_KINDS` claim's subject, its patient), which is what the answering inquiry takes as its `subject`: `interview`
-    asks the man it was done to, `reconstruct` reasons about him, and a lead about a Site, a Record or a Rung is `examine`'s, `research`'s or `surveil`'s (each row forms
+    asks the man it was done to, and a lead about a Site, a Record or a Rung is `examine`'s, `research`'s or `surveil`'s (each row forms
     on its own class only, so one id answers the row of its class). Stamped by `questions_for` as the occasion `lead` (`rosters.yaml: rosters.occasion_answers`), NAMED
     ONLY: it adds no classed referent, so it forms nothing and is read only by the occasion's worth. Standing, as `vacancies` is, not bounded by `since`: a lead is an
     occasion while he holds it unanswered (EPISTEMIC-020). His own ledger only (D-6, AX-2); `()` for a man who holds no lead."""
@@ -8991,7 +8991,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              ("crossed", crossed_sites(w, p, since)), ("joinable", joinable(w, p, heard_props)),
              ("war_target", war_targets(w, p, heard_props)), ("inherited", inherited_terms(w, p)), ("standing", tuple(standing)),
              ("stage", stage_referents(w, p, ambs)),
-             ("conclusion", conclusions_held(w, p)), ("open_conclusion", open_conclusions(w, p)),
+             ("conclusion", conclusions_held(w, p)),
              # v12 B11F2.07 (CR-100; `H-1593`, [ASSUMPTION; medium; Jordan to correct; revert: ship `Fixtures stamp_flow_within` off, which it ships]): AND, AFTER IT, WHAT IS AT STAKE
              # IN THE FLOWS HE LIVES WITHIN WHETHER OR NOT HE HOLDS ANY MOVE OF THEM (`flow_stakes_within`), under the same name and the same closed classes. `flows` is the driver's
              # world reading, passed only while `Fixtures stamp_flow_within` is on (`loop/driver.py::_questions_at_barrier`); `None` computes nothing, and the output is byte-identical.
@@ -9181,6 +9181,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
         out[0] = _stamped(out[0], (), w, named=((p.id, "uprooted"),))
     if out and (lead := leads_named(p)):
         out[:1] = [_stamped(out[0], (), w, (), tuple((i, "lead") for i in lead))]
+    # v17 PROMPTS/4: AND THE CONCLUSION WITHIN HIS REACH, NAMED ONLY, on each question already about the one it was done to: no classed referent, so a dead victim or a
+    # burned paper the world no longer holds needs no class, and it opens no other row on him.
+    if open_to := set(open_conclusions(w, p)):
+        out = [_stamped(q, (), w, named=tuple((i, "open_conclusion") for i in q.referents if i in open_to)) if open_to.intersection(q.referents) else q for q in out]
     # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`); `()` for every man while `upkeep_lead` is `None`.
     if out and owed:
         out[:1] = [replace(out[0], owed=owed)]

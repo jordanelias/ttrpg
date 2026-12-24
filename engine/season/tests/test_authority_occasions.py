@@ -163,6 +163,10 @@ def test_a_conclusion_within_reach_is_a_reason_to_reason_it_out():
     assert world_q.open_conclusions(drawn, q) == ()
     hit = _reconstruct_rank(drawn, q)
     assert hit is None or (hit[1] is None and hit[2] < worth), ("control: the conclusion is drawn", hit)
+    dead, r = _two_suspects()                 # a victim the world no longer holds: named only, so no class is asked for and nothing raises
+    del dead.persons[VICTIM]
+    assert world_q.open_conclusions(dead, r) == (VICTIM,)
+    world_q.questions_for(dead, r)
 
 
 def test_without_its_row_the_larder_carries_no_occasion_on_requisition(monkeypatch):
