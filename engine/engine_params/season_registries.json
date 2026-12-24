@@ -9348,6 +9348,11 @@
                 "form": "relation",
                 "of": "subject",
                 "relation": "stage_open"
+              },
+              {
+                "form": "relation",
+                "of": "subject",
+                "relation": "awaiting"
               }
             ]
           },
@@ -10138,6 +10143,8 @@
             "own"
           ],
           "beneficiary": "actor",
+          "regard_sign": -1,
+          "regard_sign_note": "ED-FA-0059 (RULED: regard toward the issuer affects whether an order is obeyed): liking whoever he believes holds the issuing seat pulls him from defiance, and `comply` reads +1, so the two rank in opposite order. [ASSUMPTION; medium; Jordan to correct; revert: delete the cell, the default +1.] All three answer rows also ask `awaiting` (the writ is addressed to him and he has not answered it).",
           "difficulty": "routine",
           "difficulty_note": "B28.03 (S1-B \u00a72): `routine`. NOT BUILT: S1-B's per-mode terms (`evade`: `purview`, `watch`; `defy`: `opposition`, `regard`), since the row's `mode` split is not built (`writes_note`). [ASSUMPTION; medium; Jordan to correct; revert: no `difficulty:`.]",
           "capability": "none",
@@ -10161,6 +10168,11 @@
               {
                 "form": "own_ledger",
                 "of": "subject"
+              },
+              {
+                "form": "relation",
+                "of": "subject",
+                "relation": "awaiting"
               }
             ]
           },
@@ -12213,6 +12225,11 @@
                 "form": "relation",
                 "of": "subject",
                 "relation": "reads_otherwise"
+              },
+              {
+                "form": "relation",
+                "of": "subject",
+                "relation": "awaiting"
               }
             ]
           },
