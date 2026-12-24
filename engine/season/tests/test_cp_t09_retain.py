@@ -112,10 +112,11 @@ def test_a_man_elsewhere_is_not_sworn():
     assert _retain(_world(), 0)[1][0].kind != "retain.refused"
 
 
-def test_a_guard_is_not_offered_service():
+def test_a_guard_is_not_offered_service():   # BONDS/3: the guard stands with the duke, so presence is not what refuses
     """A guard cohort is a retainer already: an offer to one is refused before the draw (`retain.refused`), nothing opens, and it is sworn to its own seat only.
     The control: the same duke's offer to an individual is drawn (accepted or declined, never refused)."""
     w = _world()
+    _bring(w, GUARD, DUKE)
     guard_oath = [(t.subject, t.object) for t in w.tenures if t.kind == "oblige" and t.subject == GUARD and t.live]
     assert w.persons[GUARD].is_cohort and guard_oath == [(GUARD, "off_duchess_hafenmark")]
     _d, out = _retain(w, 0, GUARD)
