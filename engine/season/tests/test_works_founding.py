@@ -76,6 +76,8 @@ def _world(**fx):
 
 def _fold(w, d, *acts):
     """One RESOLVE pass -- the staged clamp included -- its Events logged as `season` logs them."""
+    for a in acts:
+        a.form = ""             # long work is folded here as on its last day (v17 M.D8): what is asked is what it does
     with commits_at():                                   # B28.08: `commit` is drawn; a planted commit is plumbing here, so it folds at Success
         out = d.resolve(mint_token(w, WriteClass.ACTS), list(acts),
                         contest_max_depth=w.fixtures.get("contest_max_depth"))
@@ -682,7 +684,6 @@ def test_rem25_found_and_build_form_on_the_works_the_maker_holds_and_a_text_form
     for key in ("wh", "wd"):
         for a in sorted((a for a in acts if a.payload.get("subject") == key),
                         key=lambda a: a.verb != "found"):
-            a.form = ""             # folded as on its last day (v17 M.D8)
             got[(key, a.verb)] = _kinds(_fold(w, d, a))
     assert got == {("wh", "found"): ["rung.founded"], ("wd", "build"): ["site.built"]}, got
     assert "hearth:wh" in w.rungs and w.sites["dwelling:wd"].condition == 0
