@@ -205,7 +205,7 @@ def _strifes(w, rd: _Acts, flows, t) -> list:
     out = []
     for s in flows.strands:
         ids = {rd.act_of[m.event].id for m in s.moves if m.event in rd.act_of}
-        closed = ticks[s.moves[-1].event] if world_q.concluded(w, s) else None
+        closed = world_q.strand_closing(w, s).emitted_at if world_q.concluded(w, s) else None
         out.append(_strife_span(w, rd, t, s, ticks[s.moves[0].event], closed, ids))
     return out + _troubles(w, rd)
 

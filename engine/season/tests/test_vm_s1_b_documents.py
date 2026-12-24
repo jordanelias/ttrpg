@@ -216,7 +216,7 @@ def test_a_covenant_is_in_force_only_while_both_keep_their_word_and_a_breach_is_
     deeds = disputes = checked = 0
     for seed in range(20):
         w, d, pid, rid, _ = _drafted(seed, SUCCESS)
-        assert world_q.covenant_in_force(w, rid) == 0.0, "in force before either gave his word"
+        assert world_q.covenant_in_force(w, rid) == 0.0, "in force before the counterparty gave his word"
         _give_word(w, d, DUKE, pid)
         assert world_q.covenant_in_force(w, rid) == 0.0, "in force with the counterparty uncommitted"
         _give_word(w, d, OTHER, pid)
@@ -233,22 +233,20 @@ def test_a_covenant_is_in_force_only_while_both_keep_their_word_and_a_breach_is_
 
 
 def test_a_covenants_strength_is_its_force_times_the_weaker_word_and_a_weaker_breach_is_a_lighter_deed():
-    """`covenant_in_force` = force x min(commit weight): drafted at each taking band, the King's word given at each, the reading is `{3, 2, 1} x {1.5, 1.0, 0.5}` as `Fixtures.degree_weight` weighs a band. And
+    """`covenant_in_force` = force x min(commit weight): drafted at each taking band, the King's word given at each, the reading is `{3, 2, 1} x {1.0, 1.0, 0.5}` (BONDS/2: the maker's word, given by the drafting, weighs 1.0) as `Fixtures.degree_weight` weighs a band. And
     the breach of a covenant weaker than a plain one (Success force, Success words: 2.0) is deposited at a lower confidence than a plain one's, by their ratio, and a stronger one at the full default."""
     grid = {}
     for drafted, force in ((BANDS[Degree.OVERWHELMING], 3), (SUCCESS, 2), (PARTIAL, 1)):
         for given, weight in ((BANDS[Degree.OVERWHELMING], 1.5), (SUCCESS, 1.0), (PARTIAL, 0.5)):
             w, d, pid, rid, _ = _drafted(1, drafted)
-            _give_word(w, d, DUKE, pid, BANDS[Degree.OVERWHELMING])
             _give_word(w, d, OTHER, pid, given)
-            grid[drafted, given] = (world_q.covenant_in_force(w, rid), force * weight)       # the Duke gave his word at Overwhelming (1.5), so the King's is the weaker
+            grid[drafted, given] = (world_q.covenant_in_force(w, rid), force * min(1.0, weight))       # BONDS/2: the Duke's word is given by the drafting, undrawn (weight 1.0)
     assert len(grid) == 9 and all(got == want for got, want in grid.values()), grid
     default, seen = DEFAULT_FIXTURES.get("confidence_default"), {}
     for drafted in (BANDS[Degree.OVERWHELMING], SUCCESS, PARTIAL):
         held, strength = [], set()
         for seed in range(20):                     # the notice draw is the room's: read every seed's deposit
             w, d, pid, rid, _ = _drafted(seed, drafted)
-            _give_word(w, d, DUKE, pid)
             _give_word(w, d, OTHER, pid)
             out = _resolve(w, d, Act(id="b28_rel", actor=OTHER, verb="release", payload={"subject": pid}))
             (ended,) = [e for e in out if e.kind == "commitment.ended"]
