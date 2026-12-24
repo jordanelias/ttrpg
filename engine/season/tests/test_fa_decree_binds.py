@@ -19,13 +19,15 @@ import pytest
 
 from ._commit_helpers import answers_at                  # B28.03: an answer to a writ, folded at a planted band
 from ..data.matrix import WriteClass
-from ..data.rosters import RECORD_CONTENT
+from ..data.rosters import RECORD_CONTENT, check_record_verb_rosters
 from ..data.verbs import VERB_TABLE
 from ..loop import witness as WIT
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..queries.person_q import addressed_to, said_of
 from ..state.carriers import Act, Claim, Event, Office, Tenure
+from ..gaps import Unspecified
+from ..seam import Resolution
 from ..state.ids import H
 from .test_in10_record_operands import _resolve
 from ._seat_at_success import covenant_at_success  # noqa: F401  (the fixture; its reason is in its module)
@@ -346,3 +348,50 @@ def test_suspicion_floors_at_zero_and_a_complied_season_delays_the_recall():
     w.fixtures = w.fixtures.sweep("recall_suspicion", None)
     assert not _recall_named(w) and world_q.recalls(w, w.persons[DUKE]) == ()
     assert checked >= 6
+
+
+# --- ED-FA-0059 change 3: A WARRANT OR A CHARGE REACHES THE PERSON IT NAMES -------------------------------------------------------------------------------------------------------
+
+FAR = "p_mid"            # lives at `Hh`, not where the Duke stands (`S`): no channel of presence reaches him
+ACCUSED = "p_low"
+
+
+def _fold_and_witness(w, d, act, kind):
+    out = _resolve(w, d, act)
+    assert [e.kind for e in out] == [kind], [e.kind for e in out]
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+
+
+def test_an_officer_across_the_realm_holds_the_warrants_text(monkeypatch):
+    """A warrant is put to its executor (`rosters.yaml: read_to_addressee`): he holds what it says without holding the paper, and the accused does not."""
+    drawn = SeasonDriver._contest
+    monkeypatch.setattr(SeasonDriver, "_contest", lambda self, w, token, a, contests, depth, host=None:
+                        self._fold(w, token, a, Resolution("Success", {})) if a.verb == "warrant" else drawn(self, w, token, a, contests, depth, host))
+    w, d = _world()
+    w.persons[FAR].tenures.append(Tenure("t_oath_far", FAR, SEAT, "oblige", since=0))
+    w.persons[DUKE].ledger.append(Claim("c_fa59_acc", DUKE, ACCUSED, "exists:Person", 1, 0, "firsthand", 100, "own"))
+    _fold_and_witness(w, d, Act(id="fa_wr", actor=DUKE, verb="warrant", via=SEAT, payload={"subject": ACCUSED, "to": FAR}), "warrant.issued")
+    rec = w.records["rec:fa_wr"]
+    assert world_q.hold_force(w, rec.id).subject == DUKE, "the paper stays with its maker"
+    assert [c.value for c in _content(w, FAR, rec)] == [WIT.content_value(rec.subject_matter)]
+    assert _content(w, ACCUSED, rec) == [], "the accused is not the warrant's addressee"
+
+
+def test_the_accused_of_a_case_holds_its_citation():
+    """A charge reaches the man it names: `open_case`'s citation is put to him where he is, far from the bench."""
+    w, d = _world()
+    w.persons[DUKE].ledger.append(Claim("c_fa59_case", DUKE, ACCUSED, "exists:Person", 1, 0, "firsthand", 100, "own"))
+    _fold_and_witness(w, d, Act(id="fa_oc", actor=DUKE, verb="open_case", via=SEAT, payload={"subject": ACCUSED}), "case.opened")
+    cite = w.records["cite:fa_oc"]
+    assert addressed_to(cite.subject_matter, ACCUSED)
+    assert [c.value for c in _content(w, ACCUSED, cite)] == [WIT.content_value(cite.subject_matter)]
+    assert _content(w, FAR, cite) == [], "a man it does not name holds no text"
+
+
+def test_one_kind_may_be_carried_by_both_rosters_under_different_verbs():
+    """The loader compares (kind, verb) pairs: `dispensation` is proclaimed for `issue` and put to its addressee for `warrant`; the same pair in both is refused."""
+    named = {"read_to_addressee": {"dispensation": ["warrant"]}, "proclaimed": {"dispensation": ["issue"]}}
+    out = check_record_verb_rosters(named)
+    assert out["read_to_addressee"]["dispensation"] == frozenset({"warrant"})
+    with pytest.raises(Unspecified):
+        check_record_verb_rosters({"read_to_addressee": {"dispensation": ["issue"]}, "proclaimed": {"dispensation": ["issue"]}})
