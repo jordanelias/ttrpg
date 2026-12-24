@@ -635,7 +635,6 @@ entries:
   event.order.marshaled: {canonical: "standing order given", category: event_kind, enforce: warn}
   event.order_unit.refused: {canonical: "unit order refused", category: event_kind, enforce: warn}
   event.pardon.refused: {canonical: "pardon refused", category: event_kind, enforce: warn}
-  event.pardon.denied: {canonical: "pardon denied", category: event_kind, enforce: warn}
   event.impeachment.failed: {canonical: "impeachment failed", category: event_kind, enforce: warn}
   event.warrant.issued: {canonical: "warrant issued", category: event_kind, enforce: warn}
   event.warrant.ignored: {canonical: "warrant ignored", category: event_kind, enforce: warn}

@@ -87,7 +87,7 @@ from ...data.rosters import mints_what_it_says                            # B25.
 from ...data.requires import READS_OTHERWISE_STEM                       # B25.16: the stem a reading of a writ's terms asks (`_construes`)
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, STAKES_KEY, matter_of_record)
-from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, RESTRAINT_KINDS, capability_rows, obstacle_bound, require_use_site, roster, when_holds
+from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, capability_rows, obstacle_bound, require_use_site, roster, when_holds
 from ...data.verbs import CHOICE_SOURCED, VOCATION_SOURCED, DELIVERY_SOURCED, OWN_STANCE_DECLINES, PETITION_CARRIED, PLEDGE_SOURCED, TERMS_DRAFTED, WRIT_ANSWERS, BACKED_VERBS, DAMNING_CLASS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...data.verbs import RESTIVE_CLASS                                   # v16 B38.84: the riot-place class `_rises_at_a_place` reads
 from ...epistemic import NOTICE_ROLL, place_concealment, trail_concealment
@@ -866,8 +866,6 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         counts.update(distance=_carriage_of(w, actor, via, subject))
     if _takes_from_a_larder(verb):                                              # B12c.13: a requisition is made harder by how much of the larder it asks (OBS member 5)
         counts.update(stake_thirds=_stake_thirds_of(w, claimants[0], subject, act))
-    if _ends_a_restraint(verb):                                                 # B32.26: a pardon weighs the heaviest restraint it would end on the seat it is exercised through (`stakes`)
-        counts.update(closes=_restraint_closed(w, subject, via))
     if _construes(verb):                                                        # B25.16: a reading of a writ is made harder by plain terms and an issuer he defers to (OBS members 24, 25)
         counts.update(clarity=_clarity_of(w, subject), deference=_deference_of(w, claimants[0], subject))
     if _tenders_a_document(verb):                                              # B28.02: a tender is made harder by terms the receiver takes ill (OBS member 19)
@@ -1143,21 +1141,6 @@ def _stakes_kind(fx: Any, verb: str, docketed: Optional[dict]) -> Optional[str]:
     return disposed if disposed in opened else None
 
 
-def _ends_a_restraint(verb: str) -> bool:
-    """DOES AN ACT OF `verb` END A RESTRAINT (B32.26)? Read off the row, never its name (`_strips_a_seat`'s shape): a won band emits a kind that ends a restraint
-    (`world_q.KNOWN_RESTRAINT_ENDED_KINDS`). `pardon` alone today."""
-    row = VERB_TABLE.get(verb)
-    return row is not None and bool(row.contests) and any(k in _world_q.KNOWN_RESTRAINT_ENDED_KINDS for ks in row.emits_by_degree.values() for k in ks)
-
-
-def _restraint_closed(w: Any, subject: Optional[str], via: Optional[str]) -> Optional[str]:
-    """THE HEAVIEST LIVE RESTRAINT KIND `subject` OWNS ON THE SEAT THE ACT IS EXERCISED THROUGH (B32.26): the kind of `RESTRAINT_KINDS` with the largest `Fixtures.stakes_ob` size, ties by the
-    kind's name; `None` where he owns none (the act then weighs nothing, as an act opening no kind does)."""
-    sized = w.fixtures.get("stakes_ob")
-    held = {t.kind for t in w.tenures if t.subject == subject and t.kind in RESTRAINT_KINDS and t.live and t.object == via}
-    return max(held, key=lambda k: (sized[k], k)) if held else None
-
-
 def _stakes_term(fx: Any, facts: dict) -> dict:
     """`stakes`: the weight of what the act would take or impose (OBS §2 member 5; T13 T4): `Fixtures.stakes_ob` of the Tenure kind the act opens
     (`_stakes_kind`: `arrest` opens `detain`; `determine` the kind its docketed row `disposes:`). Not listed where the act opens no such kind or the
@@ -1165,7 +1148,7 @@ def _stakes_term(fx: Any, facts: dict) -> dict:
     sized = fx.get("stakes_ob")
     if facts["verb"] in sized:     # B12c.13: a verb the table sizes by name weighs it per third of the stock it asks (`stake_thirds`, `_stake_thirds_of`), `requisition`'s
         return _weighing("stakes", float(facts.get("stake_thirds") or 0), float(sized[facts["verb"]]))
-    kind = facts.get("closes") or _stakes_kind(fx, facts["verb"], facts.get("docketed"))     # B32.26: an act that ends a restraint weighs the kind it ends (`_restraint_closed`)
+    kind = _stakes_kind(fx, facts["verb"], facts.get("docketed"))
     return _weighing("stakes", float(sized[kind]) if kind is not None else 0.0, 1.0)
 
 

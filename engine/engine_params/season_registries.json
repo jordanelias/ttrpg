@@ -4227,6 +4227,9 @@
             },
             "open_case": {
               "why": "`brute: seat` -- the row's `brute_note:` says what authorises the write (UNDECIDED (10))"
+            },
+            "pardon": {
+              "why": "`brute: seat` -- the row's `brute_note:` says what authorises the write (Jordan 2026-12-24)"
             }
           }
         },
@@ -12354,19 +12357,8 @@
           "beneficiary": "subject",
           "referent_class": "Restrained",
           "referent_class_note": "B32.25 (VB-B commit B3 [ASSUMPTION; medium; Jordan to correct; revert: delete this column, the `restrained` term in `world_q.questions_for` and the roster value]): FORMED ONLY ON A `Restrained`-CLASS REFERENT -- a living person with a live restraint (`RESTRAINT_KINDS`) whose object is a seat the asker holds granting `determine` (`world_q.restrained_on_seats`). `Detainee` stays `detain`-only, for `interrogate`.",
-          "contests": "a matter",
-          "contests_note": "B32.26 (VB-B commit B4 [ASSUMPTION; medium; Jordan to correct; revert: `brute: seat`, the one-band `writes:` and `emits:`, and `pardon` back in `rosters.yaml: contest_owed`]): WHETHER THE BENCH GRANTS THE PARDON IS DRAWN. The row declares no `counterparty`, so it is contested against its subject (`VerbRow.opponent_operand`), and the man pardoned enters the obstacle as `opposition` (his skill and the row's `opposed_attribute`; MEASURED by reading, not by a test, 2026-12-17: the abler the prisoner, the harder the pardon); the bench hears the matter (`heard_by: bench`), so `reception` reads the seat's bench (`judging_set`).",
-          "difficulty": "routine",
-          "difficulty_note": "B32.26: `routine`, the level a bench's grace is asked at; the weight of what is lifted is the `stakes` term (the heaviest live restraint on the seat, `Fixtures.stakes_ob`) and the room's demand the `standard` term, neither a level.",
-          "capability": "argue",
-          "capability_note": "B32.26 [ASSUMPTION; medium; Jordan to correct; revert: Jordan names the skill]: `determine`'s skill (`argue`), the bench's own; BIND_B names none.",
-          "governing": [
-            "attr.social.grace"
-          ],
-          "opposed_attribute": "attr.spirit.will",
-          "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]. B32.26 [ASSUMPTION; medium; Jordan to correct at BA1.13 -- basis: BIND_B names none; `forgive`'s `attr.social.grace` (a mercy is a grace) and `construe`'s opposing `attr.spirit.will`, the attribute the loader asks of a row contested on a `pool` prize]: the man pardoned is no opponent (the row declares no `counterparty`), so `opposed_attribute` is read by no one (`seam/wrappers/sigma.py::contest_input`).",
-          "regard_sign": 1,
-          "regard_sign_note": "B32.26 [ASSUMPTION; medium; Jordan to correct; revert: delete the cell]: `+1`, as the row read before it was drawn. `contests:` with no `counterparty` makes the row contested against its subject (`VerbRow.opposed_to_subject`), whose default sign is `-1`; but a pardon is done FOR the man (`beneficiary: subject`), so the stance arm still reads it toward him.",
+          "brute": "seat",
+          "brute_note": "Jordan 2026-12-24 (verb design, \"pardon\"): a seat's pardon is its own decision (`remit:determine`, the bench conjunct), so nothing is drawn and the man pardoned has no say. Before it, B32.26 drew the row against him, and his skill and Will raised the obstacle.",
           "beneficiary_note": "#453 \u00a79.1: *'beneficiary `subject`'* -- the man released.",
           "requires": "the subject is a person over whom the exercised seat sits as a bench",
           "requires_typed": {
@@ -12389,36 +12381,15 @@
             "ban"
           ],
           "domain_note": "#453 \u00a78.2: THE LOADER'S CLOSER CLAUSE READS THIS COLUMN ON EVERY ROW (`data/verbs.py`, loader invariant 6's closer clause, v9 IN-12 step 5): every Tenure kind outside `RELEASABLE_KINDS` and the two that end by a relocation (`contain`, `reside`) -- `data/rosters.py::RESTRAINT_KINDS` -- must sit in some row's declared `domain:`; the load is red without this row's `[detain, ban]`. `_eff_pardon` closes `RESTRAINT_KINDS`, the gate's closable pair; the loader refuses a domain naming any other kind (a releasable kind is `release`'s).",
-          "writes": {
-            "Overwhelming": [
-              "Tenure.until"
-            ],
-            "Success": [
-              "Tenure.until"
-            ],
-            "Partial": [
-              "Tenure.until"
-            ],
-            "Failure": []
-          },
-          "writes_note": "#453 \u00a79.1: *'writes: `Tenure.until`, under the widened `determination` basis (closing `detain` and `ban` only, \u00a78.3)'*. `_eff_pardon` closes EVERY live restraint the subject owns on `Act.via` -- a custody and a ban on one seat both end (*'grant wholly'*) [ASSUMPTION; medium; Jordan to correct; revert: the oldest one only]. Never an `oblige` (D-5: no obligee-side closer of an obligation, \u00a78.3); the gate's `determination` clause closes `RESTRAINT_KINDS` only.",
-          "emits": {
-            "Overwhelming": [
-              "detention.ended",
-              "ban.ended"
-            ],
-            "Success": [
-              "detention.ended",
-              "ban.ended"
-            ],
-            "Partial": [
-              "detention.ended"
-            ],
-            "Failure": [
-              "pardon.denied"
-            ]
-          },
-          "emits_note": "#453 \u00a79.1: *'`detention.ended` / `ban.ended`, per-kind closers on R-3's `commitment.ended` precedent'*. EACH CLOSED EDGE EARNS ITS OWN KIND (`Subject.earns`), so a pardoned custody never publishes an ended ban. ORDER IS READ: `_eff_pardon` unpacks this column `detain` then `ban` (`seize`'s precedent). Two NEW kinds; `binding_decision`, so `reach` carries them at `realm`.",
+          "writes": [
+            "Tenure.until"
+          ],
+          "writes_note": "#453 \u00a79.1: *'writes: `Tenure.until`, under the widened `determination` basis (closing `detain` and `ban` only, \u00a78.3)'*. `_eff_pardon` closes EVERY live restraint the subject owns on `Act.via` -- a custody and a ban on one seat both end (*'grant wholly'*) [ASSUMPTION; medium; Jordan to correct; revert: the oldest one only]. Never an `oblige` (D-5: no obligee-side closer of an obligation, \u00a78.3), and no verdict is touched; the gate's `determination` clause closes `RESTRAINT_KINDS` only.",
+          "emits": [
+            "detention.ended",
+            "ban.ended"
+          ],
+          "emits_note": "#453 \u00a79.1: *'`detention.ended` / `ban.ended`, per-kind closers on R-3's `commitment.ended` precedent'*. EACH CLOSED EDGE EARNS ITS OWN KIND (`Subject.earns`), so a pardoned custody never publishes an ended ban. ORDER IS READ: `_eff_pardon` unpacks this column `detain` then `ban` (`seize`'s precedent). Two kinds; `binding_decision`, so `reach` carries them at `realm`.",
           "emits_on_refusal": [
             "pardon.refused"
           ],
@@ -13605,7 +13576,7 @@
             ],
             "Failure": []
           },
-          "writes_note": "B32.33 (v14 D-26): `Person.stance` -- a landed claim writes one grudge row `(winner, -1.0, field_grudge_weight)` on every OTHER living holder of a `successions` title of a seat it opens (`_eff_succeed`), the lost field's grudge; the `(Person, stance)` pair is a `write_matrix.yaml` row (`[RES, ENC]`). DEGREE-KEYED since B21.14 (edit 7): Overwhelming and Success take every claimable seat and lay the title down; Partial does the same with each seat opened termed (`_provisional_term`, `loop/effects_governance.py::_eff_succeed`; the title laid down, as at Success, so the claim basis is licensed by the closure in the same write -- the variant that kept the title needed a `state/gate.py` clause `04` \u00a7C.2 does not list and is not built); at the control, `provisional_term` None, a Partial takes the seat as a Success does. Failure writes nothing: the seat stays vacant, the title held, and the claim may form again. v10 IN-61: ONE ACT, ONE WRITE (`loop/effects_governance.py::_eff_succeed`): it opens the claimant's `hold` on EVERY vacant seat whose `successions` title is the one he claims by (`state/gate.py::claimable_seats`) -- `Tenure.since`, the write gate's claim basis -- and closes his `hold` on that title -- `Tenure.until`, `T-m`. The claim basis is licensed by that closure in the same write, so the two cannot be split. The opened `hold` is a literal `Tenure(..., \"hold\")`, so `data/verbs.py::_derive_openers_from_effects` lists `succeed` among `hold`'s openers and `world_q.endings_reached` credits a seat taken by claim. It writes no `succeed` Tenure: that kind (`rosters.yaml: tenure_kinds`) keeps no opener.",
+          "writes_note": "Jordan 2026-12-24 (verb design, change 5): a Partial takes each seat for `provisional_term` and KEEPS the title, so it writes no `Tenure.until` and earns no `tenure.closed` (the column keeps both for the control, `provisional_term` none, where a Partial is a Success). B32.33 (v14 D-26): `Person.stance` -- a landed claim writes one grudge row `(winner, -1.0, field_grudge_weight)` on every OTHER living holder of a `successions` title of a seat it opens (`_eff_succeed`), the lost field's grudge; the `(Person, stance)` pair is a `write_matrix.yaml` row (`[RES, ENC]`). DEGREE-KEYED since B21.14 (edit 7): Overwhelming and Success take every claimable seat and lay the title down; Partial takes each seat termed (`_provisional_term`, `loop/effects_governance.py::_eff_succeed`), the title still held licensing the termed opening (`state/gate.py`, the claim basis); at the control, `provisional_term` None, a Partial takes the seat as a Success does. Failure writes nothing: the seat stays vacant, the title held, and the claim may form again. v10 IN-61: ONE ACT, ONE WRITE (`loop/effects_governance.py::_eff_succeed`): at Success it opens the claimant's `hold` on EVERY vacant seat whose `successions` title is the one he claims by (`state/gate.py::claimable_seats`) -- `Tenure.since`, the write gate's claim basis -- and closes his `hold` on that title -- `Tenure.until`, `T-m`. The claim basis is licensed by that closure in the same write, so the two cannot be split. The opened `hold` is a literal `Tenure(..., \"hold\")`, so `data/verbs.py::_derive_openers_from_effects` lists `succeed` among `hold`'s openers and `world_q.endings_reached` credits a seat taken by claim. It writes no `succeed` Tenure: that kind (`rosters.yaml: tenure_kinds`) keeps no opener.",
           "emits": {
             "Overwhelming": [
               "succession.claimed",
