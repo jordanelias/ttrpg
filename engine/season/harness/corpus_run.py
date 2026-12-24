@@ -1530,9 +1530,10 @@ def unrowed_acts(w: World) -> int:
 
 def foreign_kinds(w: World) -> Counter:
     """`Counter({(verb, kind): n})` over Events in the log that name an act of the store in
-    `causes[]` and whose kind is in NEITHER of that act's row's columns (`emits`,
-    `emits_on_refusal`) -- what an act's Events say that its row does not declare
-    (`act.ineligible` lands here). Acts with no row are `unrowed_acts`'s."""
+    `causes[]` and whose kind that act's row declares nowhere: not in `emits`, `emits_on_refusal`,
+    `draw_kinds` or `access_kinds` (the last two are the kinds of a lost roll, kept out of the refusal
+    union) -- what an act's Events say that its row does not declare (`act.ineligible` lands here).
+    Acts with no row are `unrowed_acts`'s."""
     out: Counter = Counter()
     for e in w.log:
         for c in (e.causes or ()):
@@ -1540,7 +1541,8 @@ def foreign_kinds(w: World) -> Counter:
             row = VERB_TABLE.get(a.verb) if a is not None else None
             if row is None:
                 continue
-            if e.kind not in (row.emits or ()) and e.kind not in (row.emits_on_refusal or ()):
+            if not any(e.kind in (k or ()) for k in
+                       (row.emits, row.emits_on_refusal, row.draw_kinds, row.access_kinds)):
                 out[(a.verb, e.kind)] += 1
     return out
 

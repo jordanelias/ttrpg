@@ -79,8 +79,8 @@ def give_at_success(monkeypatch):
     monkeypatch.setattr(SeasonDriver, "_fold", fold)
 
 
-# B28.06 (S1-D §3): `challenge` contests `a standing` against the challenged, so the seam's draw decides whether the call-out stands (a Failure, laughed off,
-# mints nothing and emits `challenge.failed`). A test whose question is what follows the issue -- the Record, its stakes, `accept` on it, the duel -- and not the
+# B28.06 (S1-D §3): `challenge` contests `a standing` against the challenged, so the seam's draw decides how the call-out lands (a Failure, laughed off,
+# still mints and emits `challenge.failed`). A test whose question is what follows the issue -- the Record, its stakes, `accept` on it, the duel -- and not the
 # draw asks for `challenge_at_success`: every `challenge` is folded at Success through the real `_fold`, by either road (`give_at_success`'s shape). Keyed on the
 # VERB. The draw's own tests are `test_vm_s1_d_grievance.py`, which must NOT use it.
 CHALLENGE = "challenge"
