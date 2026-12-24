@@ -26,7 +26,7 @@ from ..gaps import Unspecified
 from ..queries import world_q
 from ..state.attribution import causing_act
 from ..state.carriers import Person, Rung, Tenure, generated_attributes
-from ..state.containment import descendants, parent_of
+from ..state.containment import ancestry, descendants
 from ..state.gate import Token
 from ..state.ids import draw_factory
 from ..state.world import rung_kind_ascends
@@ -38,7 +38,7 @@ from .resolve import PERSON_DEMANDED
 
 # -- NAM-1 (v17 W02): WHO A NEW PERSON IS CALLED ------------------------
 # ⚠ TO MOVE INTO `data/files.py` once card X, which holds that file, has merged.
-NAMES_YAML = files.REPO_ROOT / "references" / "names_by_heritage.yaml"
+NAMES_YAML = files.REFERENCES_DIR / "names_by_heritage.yaml"
 NAME_PARTS = ("given", "family")
 
 
@@ -66,8 +66,7 @@ def _heritage_at(w, at: str):
     says nothing. Where the rung has none under it, its parents are asked in turn, no higher than the territory, so a
     newcomer at a hearth is their town's. [ASSUMPTION; Jordan to correct]"""
     homes = world_q.residence_of(w)
-    rung = at
-    while rung is not None:
+    for rung in ancestry(w, at):
         here = {rung, *descendants(w, rung)}
         crowds = [p for pid, home in homes.items()
                   if home in here and (p := w.persons[pid]).is_cohort and p.heritage is not None]
@@ -75,7 +74,6 @@ def _heritage_at(w, at: str):
             return min(crowds, key=lambda p: (-p.weight, p.id)).heritage
         if w.rungs[rung].kind == "territory":
             break
-        rung = parent_of(w, rung)
     return None
 
 

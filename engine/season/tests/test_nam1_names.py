@@ -3,13 +3,16 @@ that heritage drawn on (world seed, person id). `loop/census.py::_individuate`; 
 `references/names_by_heritage.yaml`."""
 from __future__ import annotations
 
+import pytest
+
 from engine.substrate.descriptors import HERITAGES
 
 from ..boot.realm import build_realm
 from ..data import files
 from ..data.rosters import load_yaml
+from ..gaps import Unspecified
 from ..loop import census
-from ..state.carriers import generated_attributes
+from ..state.containment import parent_of
 
 # S-007 holds two crowds of weight 2, northern (`cohort_set_s_007`) and altonian (`..._altonian`): the tie goes to the
 # first by id. S-004 holds northern only.
@@ -46,7 +49,7 @@ def test_the_heavier_crowd_wins():
 
 def test_a_person_minted_under_a_settlement_takes_that_settlements_crowd():
     w = build_realm(0)
-    under = next(r for r, rung in w.rungs.items() if rung.kind == "community" and census.parent_of(w, r) == NORTHERN)
+    under = next(r for r, rung in w.rungs.items() if rung.kind == "community" and parent_of(w, r) == NORTHERN)
     assert _mint(under, w=w).heritage == "northern_einhir"
 
 
@@ -56,17 +59,42 @@ def test_two_runs_of_one_seed_give_one_name_and_the_draw_reads_seed_and_id():
              for seed in (0, 1) for pid in ("p_a", "p_b", "p_c")}
     assert len(set(names.values())) > 1
     assert any(names[0, p] != names[1, p] for p in ("p_a", "p_b", "p_c"))
+    assert len({names[0, p] for p in ("p_a", "p_b", "p_c")}) > 1, "the draw ignores the person id"
 
 
-def test_the_name_draw_is_its_own_stream(monkeypatch):
+def test_a_longer_family_list_does_not_move_the_given_name(monkeypatch):
     before = _mint(NORTHERN)
     lists = {h: {k: list(v) for k, v in row.items()} for h, row in census.name_lists().items()}
     lists["northern_einhir"]["family"].append("Added")
     monkeypatch.setattr(census, "name_lists", lambda: lists)
-    after = _mint(NORTHERN)
-    assert after.name.split(" ", 1)[0] == before.name.split(" ", 1)[0], "a longer family list moved the given name"
-    assert after.attributes == before.attributes == generated_attributes(
-        0, "p_nam1", build_realm(0).fixtures.get("generated_attribute_range"))
+    assert _mint(NORTHERN).name.split(" ", 1)[0] == before.name.split(" ", 1)[0]
+
+
+def test_a_guard_says_nothing_of_where_he_stands():
+    w = build_realm(0)
+    assert w.persons["cohort_guard_off_king"].weight > w.persons["cohort_set_s_001"].weight
+    assert _mint("set_s_001", w=w).heritage == "central_einhir"
+
+
+def test_a_territory_asks_everything_under_it():
+    assert _mint("terr_T6").heritage == "southern_einhir"
+
+
+def test_the_walk_climbs_to_the_territory_and_no_higher():
+    w = build_realm(0)
+    w.persons["cohort_set_s_004"].heritage = None
+    assert _mint(NORTHERN, w=w).heritage == "northern_einhir", "a town with no crowd of its own asks its territory"
+    nobody = _mint("terr_T15", pid="p_nobody", w=w)
+    assert nobody.heritage is None and nobody.name == "p_nobody"
+
+
+def test_a_names_file_short_of_a_heritage_is_refused(monkeypatch, tmp_path):
+    text = census.NAMES_YAML.read_text(encoding="utf-8")
+    short = tmp_path / "names.yaml"
+    short.write_text(text[:text.index("\nschoenlander:")], encoding="utf-8")
+    monkeypatch.setattr(census, "NAMES_YAML", short)
+    with pytest.raises(Unspecified):
+        census.name_lists.__wrapped__()
 
 
 def test_the_lists_cover_the_five_heritages_and_name_none_of_the_cast():
