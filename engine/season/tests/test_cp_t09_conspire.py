@@ -20,6 +20,7 @@ from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q as Q
 from engine.season.state.carriers import Act, Candidate, Claim, Tenure
 
+from ._gov_fixtures import see as _saw
 from .test_in53_vacancy_need import _formed
 
 PLOTTER, TARGET, TARGET_SEAT, MAN, OTHER = "p_npc_052", "p_npc_050", "off_duchess_hafenmark", "p_npc_002", "p_npc_005"
@@ -193,6 +194,8 @@ def test_a_plotter_is_never_offered_his_target_as_a_backer(monkeypatch):
     w = _world()
     p = w.persons[PLOTTER]
     assert Q.plot_targets(w, p) == (TARGET,), "control failed -- the plotter has no occasion"
+    for who in (MAN, OTHER, TARGET):
+        _saw(w, PLOTTER, who, w.tick)      # BONDS/3: the invited person is offered only where the plotter has seen them
     formed = [c for q in Q.questions_for(w, p) for c in _formed(w, PLOTTER, q) if c.verb == "conspire" and c.subject == TARGET]
     assert any(c.operands.get("to") not in (None, TARGET) for c in formed), "no conspire formed on another invitee"
     assert not [c for c in formed if c.operands.get("to") == c.subject], "a plotter was offered his target as a backer"
