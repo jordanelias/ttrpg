@@ -1,0 +1,24 @@
+# Claims: who holds what
+
+## Status: WORKING RECORD, written only by the coordinating session.
+
+The coordinator is `session_01Ub36iMCum4EvtmubSDHb6d`. A successor resumes from this file, `00_register.md`,
+`04_operations.md` and the pushed branches. Session ids below drop the `session_` prefix.
+
+| handle | session | branch | holds (write set) | state |
+|---|---|---|---|---|
+| fix military | `01Ub36iP3dDkh8YSttH6JWUP` | `claude/fix-tests-military` | 8 season test files and their causes | running |
+| fix works | `01Ub36iMoNCU3RKCK9eB1aXD` | `claude/fix-tests-works` | 8 season test files and their causes | running |
+| fix knowledge | `01Ub36iMWdNZkKxV8mEh8V7T` | `claude/fix-tests-knowledge` | 10 season test files and their causes | running |
+| fix decision | `01Ub36iPx9bFkctSHXcSDbAG` | `claude/fix-tests-decision` | 9 season test files and their causes | running |
+| fix people | `01Ub36iNyZPpDx4aE16jnLsX` | `claude/fix-tests-people` | 17 season test files and their causes | running |
+| fix checks | `01Ub36iLdExjxJPE5v7N7ne6` | `claude/fix-main-checks` | failing checks outside the season lane | running |
+| L1 speed | `01Ub36iMdTdoJFF4iej44cZL` | `claude/l1-faster-season` | `observers_for`; `state/containment.py`; `person_q.belief_contradicts`, `present_confidence` | running; widened 05:48 |
+| L2 contact table | `01Ub36iM8weGJTdsRYjZz8xv` | `claude/l2-contact-table` | the contact table and both files its exporter writes | running |
+| L3 pass conditions | `01Ub36iPKCLaxVZ4aNBxF7So` | `claude/l3-pass-conditions` | `harness/decision_spread.py`, `aperture.py`, loser's write | running |
+| L4 migration | `01Ub36iPJywYhDBr9yrQadvD` | `claude/l4-migrate-needs` | `WorldReader`, `_ch_witness_key`, a few lines of `notice`, `_opening_set` | running; merge held |
+| L5 orders | `01Ub36iQ4V6EeunqHyUmip45` | `claude/l5-order-delivery`, `claude/l5-obedience` | order delivery and obedience sites | running; merge held |
+| L6 heir, pardon | `01Ub36iMwWLaxKtfzitwi5Q2` | `claude/l6-heir-pardon` | `_eff_succeed`, `_eff_pardon` | running; merge held |
+| L8 span report | `01Ub36iPx9aq3kdzYzsJNcub` | `claude/l8-span-report` | new module under `harness/` | running |
+
+Held merges (L4 to L6) wait for the reconciled verb design.
