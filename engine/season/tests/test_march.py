@@ -1300,6 +1300,14 @@ def test_a_town_is_taken_when_the_seat_faction_outnumbers_the_holder():
     assert world_q.holder_faction_of(w, "set_s_036") == CROWN
 
 
+def test_a_held_town_is_taken_by_the_heavier_side_and_not_the_longer_list():
+    """WAR/2 (W6), the held town: the Crown's one resident against the Church's six takes it when he stands for seven heads and the six for one each."""
+    w = build_realm(0)
+    assert len(world_q.mustered(w, "set_s_036", CROWN)) == 1 and _seize_kinds(w, "set_s_036") == ["seize.refused"]
+    _weigh(w, world_q.mustered(w, "set_s_036", CROWN), 7)
+    assert _seize_kinds(w, "set_s_036", act_id="z2") == ["rung.seized"]
+
+
 # ---- THE RE-HOMED REGARD FALSIFIER (#457 CARRY-INTERIOR `:161`, #445 P-1; IN-18 G1) ------------------
 
 def _leaning_pursuit(kind):

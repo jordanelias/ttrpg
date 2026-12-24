@@ -6408,10 +6408,8 @@ def fronts_known(w: World, p: Person) -> tuple:
 
     WAR/2 (change 20): OF SEVERAL CLAIMS ABOUT ONE PLACE THE NEWEST THAT NAMES AN ATTACKER IS READ, so a later one naming none does not hide the front."""
     kind = VERB_TABLE["march"].emits_at(DECLARED)[0]
-    named: dict = {}
-    for c in p.ledger:
-        if c.predicate == kind and c.subject in w.rungs and (c.doer is not None or getattr(named.get(c.subject), "doer", None) is None):
-            named[c.subject] = c
+    named = {c.subject: c for c in sorted((c for c in p.ledger if c.predicate == kind and c.subject in w.rungs),     # newest by when heard, not by
+                                          key=lambda c: (c.doer is not None, c.when, c.lap))}                           # ledger position, which eviction re-sorts
     if not named:
         return ()
     out: set = set()
