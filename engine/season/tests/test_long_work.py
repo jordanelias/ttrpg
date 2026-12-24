@@ -189,6 +189,15 @@ def test_a_man_planned_to_be_visited_who_died_first_stops_nothing():
     assert SMITH not in w.persons and _made(w) == []
 
 
+def test_what_waits_for_the_work_to_end_does_not_cost_him_the_days_beside_it():
+    allow = Allowance(5, wrote=5, day=19, last=36, end=90, held=35)
+    got = pack_scenes(Person("p_a"), [Candidate("survey", "s_x"), Candidate("tie", "p_b", {"to": "p_b"})], allow, DEFAULT_FIXTURES, lambda *a: ":".join(a))
+    assert [(sc.acts[0].verb) for sc in got] == ["tie"], "the visit makes the work end on day 36, and the survey waits for the next stretch"
+    allow = Allowance(5, wrote=5, day=19, last=36, end=90, held=30)
+    got = pack_scenes(Person("p_a"), [Candidate("survey", "s_x"), Candidate("tie", "p_b", {"to": "p_b"})], allow, DEFAULT_FIXTURES, lambda *a: ":".join(a))
+    assert [(sc.acts[0].verb) for sc in got] == ["tie", "survey"]
+
+
 def test_someone_in_no_place_does_not_do_long_work_in_a_moment():
     w = _world()
     next(t for t in w.persons[SMITH].tenures if t.kind == "contain").until = w.tick

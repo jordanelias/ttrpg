@@ -29,12 +29,13 @@ string. Enforced BY PATH over this directory (`04 §E.1`).
 
 from __future__ import annotations
 
+from itertools import chain
 from typing import Any, Callable, NamedTuple, Optional
 
 from engine.dice_engine import fmath
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
-from ..data.days import LATER, MET, NO, ORDER, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, take_days
+from ..data.days import LATER, MET, NO, ORDER, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
 from ..data.rosters import CHALLENGE_KIND, JOURNEY_VERBS, RUNG_KINDS, STANCE_MAX, collection_class
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
@@ -680,9 +681,10 @@ def answer_request(p: Person, v: View, act: Act, fx: "Fixtures") -> str:
     asked = {k: act.actor if v == p.id else v for k, v in act.payload.items()} if isinstance(act.payload, dict) else {}
     slot = VERB_TABLE[act.verb].counterparty or "subject"
     asked[slot if slot in asked else "subject"] = act.actor
-    terms = score_terms(p, Candidate(act.verb, asked.pop("subject", None), asked), fx, deliberation_memo(p, fx))
+    c, memo = Candidate(act.verb, asked.pop("subject", None), asked), deliberation_memo(p, fx)
+    terms = score_terms(p, c, fx, memo)
     gain, share = stance_scalers(fx)
-    toward = (1.0 + gain) * share * _bounded(regard(p, act.actor, fx), fx.get("stance_clamp"))
+    toward = (1.0 + gain) * share * _bounded(regard(p, act.actor, fx), fx.get("stance_clamp")) * admission_weight(p, c, fx, memo)       # as `score_terms` prices its own
     return NO if score_total((terms[0], toward, *terms[2:])) < 0 else YES
 
 
@@ -710,16 +712,13 @@ def settle_requests(requests: list, taken: dict, fx: "Fixtures", season: int, la
         own = {(season, day) for day in r.days}
         asking, when = min(own), None
         one -= own
-        if r.said == YES and r.many:
+        if r.said == YES and (r.many or not own & (one | other)):
             one |= own
+            if not r.many:
+                other |= own
             out[r.scene] = YES, asking
             continue
         if r.said == YES:
-            if not own & (one | other):
-                one |= own
-                other |= own
-                out[r.scene] = YES, asking
-                continue
             when = first_free(fx, one | other, asking, len(own), (season, last))
         said = r.said if when is not None or r.said == NO else LATER
         if said != YES:
@@ -727,7 +726,7 @@ def settle_requests(requests: list, taken: dict, fx: "Fixtures", season: int, la
         if said == LATER:
             when = first_free(fx, one | other, day_after(fx, (season, last), 1), len(own))
         if when is not None:
-            meeting = {(when[0], when[1] + n) for n in range(len(own))}
+            meeting = span(when, len(own))
             one |= meeting
             other |= meeting
         out[r.scene] = said, when
@@ -1343,7 +1342,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
       * everything else takes its days. What is done at a court somebody called shares one sitting, the row's days once.
 
       * LONG WORK holds him in its place until its days are done, over the season's end if need be; beside it he writes, meets who is there and sits in a court there, a day longer
-        for each such day, and what else he would do waits until it ends (M.D8, X4; `data/days.py::take_days`). He gives it his days and no effort beside them.
+        for each such day, and what else he would do waits until it ends, and is packed last (M.D8, X4; `data/days.py::take_days`). He gives it his days and no effort beside them.
 
     A thing that would begin after the stretch's last day waits for the next stretch, where he is asked again; anything but long work that would run past the season's end is not begun.
     What he has done this season, or been refused with nothing new heard since, he does not pack (`Allowance.done`).
@@ -1398,13 +1397,17 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     day, held, scenes, ordered = allow.day, allow.held, [], set()
     joins: dict = {}                     # whom he meets, or the one sitting -> the scene that has it
     packed, answered = set(), set()      # the opportunities he has taken in this stretch, one each a season (`opportunity_key`), and whom he has answered on what (`first_reply`)
-    for c in ranked:
+    waiting: list = []                   # what waits for the end of the work that holds him: placed last, so the days he has beside it are not lost to it
+    for n, c in enumerate(chain(ranked, waiting)):
         payload, seat = _payload_of(c), seat_of(p, c)
         chance = opportunity_key(c.verb, c.subject, payload)
         if (chance is not None and chance in packed) or allow.done(c.verb, payload, seat):
             continue
         carried = priced(c)
         r = first_reply(allow.reach(c.verb, payload if carried is c else _payload_of(carried), seat), c.subject, answered)
+        if r.days and not r.beside and held >= day and n < len(ranked):
+            waiting.append(c)
+            continue
         need = 1 + (c.operands or {}).get(EFFORT, 0)
         together = SITTING if r.form == SITTING else r.other if r.form in (MET, SMALL) else None
         sc = joins.get(together)
