@@ -2562,13 +2562,14 @@ def drifted(before, band: float, sel: int, whole_band: bool = False):
     return after
 
 
-def lossy_copy(value, stem: str, sel: int, band: float, spare: Optional[str] = None):
+def lossy_copy(value, stem: str, sel: int, band: float, spare: Optional[str] = None, ceiling: Optional[int] = None):
     """v12 B26.07: A COPY MADE AT `Partial`, BY EXACTLY ONE OF TWO MECHANISMS AND NEVER BOTH -- the shape dispatch of `loop/witness.py::
     _told_value` (v10 `15b`, r2 `02` §A.10), moved here so a told copy and a written one (`create_record`'s `account`,
     `loop/effects_information.py`) are ONE rule. (1) A `content:<kind>` value whose addressee list holds more than one id loses exactly
     one, picked by `sel`, never `spare` (the hearer: a rumour never relieves him of a duty) and never the last (§A.10.1). (2) An AMOUNT
     (`value` a number on a `data/verbs.py: QUANTITY_STEMS` stem) moves within `band` (`drifted`, §A.10.2). Anything else is copied
-    verbatim. Spends no draw: `sel` is the caller's hash."""
+    verbatim. A drifted CONDITION never passes `ceiling` (the callers pass `Fixtures.condition_scale`: a condition has a top and no other amount here does).
+    Spends no draw: `sel` is the caller's hash."""
     if stem == RECORD_CONTENT.get("predicate") and isinstance(value, tuple):
         addressee = RECORD_CONTENT.get("addressee")
         to_ids = dict(value).get(addressee)
@@ -2580,7 +2581,8 @@ def lossy_copy(value, stem: str, sel: int, band: float, spare: Optional[str] = N
                 return tuple((k, new_to if k == addressee else v) for k, v in value)
         return value
     if isinstance(value, (int, float)) and not isinstance(value, bool) and stem in _verbs.QUANTITY_STEMS:
-        return drifted(value, band, sel)
+        after = drifted(value, band, sel)
+        return min(after, ceiling) if ceiling is not None and stem == "condition" else after
     return value
 
 
