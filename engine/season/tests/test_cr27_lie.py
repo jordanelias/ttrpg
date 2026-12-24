@@ -34,7 +34,7 @@ from ..seam.wrappers import sigma
 from engine.substrate import composition
 from ..queries import person_q as PQ
 from ..queries.inputs import Margin
-from ..queries.person_q import drifted, lie_said_of, said_of
+from ..queries.person_q import drifted, lie_said_of, lossy_copy, said_of
 from ..state.carriers import Act, Claim, Event, Question, Scene, View
 from ..state.ids import H
 
@@ -236,6 +236,14 @@ def test_a_number_moves_one_whole_step_sign_preserving_and_never_across_zero():
         for s in said:
             assert s.value != v and (s.value > 0) == (v > 0), (v, s.value)
             assert s.chain == () and s.confidence == 70 and (s.subject, s.predicate) == ("S", "stores:grain")
+
+
+def test_a_lie_or_a_half_report_about_a_sites_condition_still_drifts_the_number():
+    """GOODS/1: a Site's `condition` is an amount though no verb row compares it now -- a liar moves it a step either way (never `0 if held else 1`), and a lossy copy moves it too."""
+    fx = DEFAULT_FIXTURES
+    said = lie_said_of([_claim("condition", 900)], "S", fx)
+    assert sorted(x.value for x in said) not in ([0], [1]) and len(said) == 2 and all(x.value > 0 for x in said), said
+    assert any(lossy_copy("condition", 900, fx.get("told_drift_band"), sel) != 900 for sel in range(40))
 
 
 def test_numeric_lie_forms_both_directions_on_a_quantity():

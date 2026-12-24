@@ -1785,7 +1785,9 @@ def _quantity_stems(table: dict) -> frozenset:
     for row in table.values():
         if row.requires_typed is not None:
             walk(row.requires_typed.requirement)
-    return frozenset(out) & CELL_STEMS
+    # GOODS/1: `condition` is an amount whether or not a row compares it (`work`'s clause, which was its only comparison, asks presence now); a lie or a Partial report of a site's
+    # condition must still move the number, never negate it as an existence reading.
+    return frozenset(out | {"condition"}) & CELL_STEMS
 
 
 QUANTITY_STEMS = _quantity_stems(VERB_TABLE)
