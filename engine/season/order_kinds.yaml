@@ -1,0 +1,4 @@
+# THE ORDER KINDS (X1). `ids:` is the list agreed before authoring (X2); `order_kinds:` ships empty (K08 fills it). Read through `data/content.py`.
+# A row: {id: <one of ids>, deed: <a verb of verb_table.yaml>, args: [<name>], obeyed: <the fact that shows it obeyed>}.
+ids: [carry_word, send_grain, mend, attend, muster]
+order_kinds: []

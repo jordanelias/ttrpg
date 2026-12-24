@@ -8,8 +8,11 @@ re-stamped through `World._grant_remit(force=True)`, the writer `establish` uses
 untouched (which rows name `dispatch` is ruled); `off_parliamentary_clerk` is left without it (`test_march.py`'s refusal test)."""
 from __future__ import annotations
 
+from contextlib import contextmanager
+
 from ..boot.realm import build_realm as _shipped_realm
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP
+from ..harness.flat_fold import flat_fold_fixtures
 
 MARCH_SEATS = (("p_npc_033", "off_spymaster"), ("p_npc_013", "off_cardinal_prudence"))
 
@@ -17,6 +20,17 @@ def armyless_fixtures():
     """B22.33: THE SHIPPED REALM'S FIXTURES AT `armies_at_build: off` (the control), read at call time as `build_realm` reads its own (`DEFAULT_FIXTURES.sweep(*REALM_SWEEP)`: a mark that sets a `DEFAULT_FIXTURES` value, `flat_fold`'s, is covered; `REALM_FIXTURES` is a copy made at import, and
     is not). For a test whose world mints, plants or compares the armies itself; one owner of the sweep."""
     return DEFAULT_FIXTURES.sweep(*REALM_SWEEP).sweep("armies_at_build", "off")
+
+
+@contextmanager
+def undrawn(w):
+    """`w` with the task draw off for the length of a `with`, then its own fixtures again: for a MINT that is a test's premise. `create_record` is a drawn task (v12 B26.07; `verb_table.yaml`, the row's `admits_unsaid_note`: a mint folded at shipped fixtures can come out
+    `record.spoiled`), and its draw is keyed on an act id hashed from the payload, so a premise left to the draw turns on fields the test does not ask about. The draws the test does ask about run outside the `with`."""
+    shipped, w.fixtures = w.fixtures, flat_fold_fixtures(w.fixtures)
+    try:
+        yield w
+    finally:
+        w.fixtures = shipped
 
 
 def realm_seating_dispatch(seed, **kw):

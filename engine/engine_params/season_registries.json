@@ -967,6 +967,64 @@
         }
       ]
     },
+    "engine/season/content_ids.yaml": {
+      "seats": [
+        "off_minister_law",
+        "off_minister_taxation",
+        "off_minister_water",
+        "off_minister_granaries",
+        "off_minister_guilds",
+        "off_logothete",
+        "off_magistrate_valorsmark",
+        "off_magistrate_hafenmark",
+        "off_magistrate_varfell",
+        "off_knight_of_the_peace",
+        "off_investigator",
+        "off_warden_chief",
+        "off_warden"
+      ],
+      "places": [
+        "S-101",
+        "S-102",
+        "S-103",
+        "S-104",
+        "S-105"
+      ],
+      "cards": {
+        "grievance": [
+          "card_unpaid_garrison",
+          "card_old_forgery"
+        ],
+        "weather": [
+          "card_drought",
+          "card_granary_rot",
+          "card_storm_on_the_quay"
+        ],
+        "sickness": [
+          "card_hearth_fever",
+          "card_camp_flux"
+        ],
+        "outside": [
+          "card_katepano_instructed",
+          "card_schoenland_ship_late"
+        ],
+        "tear": [
+          "card_failing_together"
+        ]
+      },
+      "occasions": [
+        "matter",
+        "council",
+        "party",
+        "asked",
+        "recall",
+        "dearth",
+        "sickness",
+        "instructed",
+        "summoned",
+        "offence_known"
+      ]
+    },
     "engine/season/goals.yaml": {
       "goals": [
         {
@@ -2110,6 +2168,22 @@
         }
       ]
     },
+    "engine/season/offences.yaml": {
+      "ids": [
+        "forgery",
+        "destroying_record",
+        "damaging_building",
+        "laying_waste",
+        "killing",
+        "wounding",
+        "unlawful_holding",
+        "defying_order",
+        "resisting_arrest",
+        "conspiracy",
+        "false_identity"
+      ],
+      "offences": []
+    },
     "engine/season/offices.yaml": {
       "meta": {
         "source": "engine/season/offices.yaml -- the governance ladder's titles, and 32 authored seats (29, then the two Riskbreakers rows at v9 IN-64, then NPC-084's at B21.03).",
@@ -2930,6 +3004,16 @@
           "note": "[NEW]. The Kommerkiarios, trade prefect at the Schoenland interface. FA-01 (not built here) names which seat offers the trade demand."
         }
       ]
+    },
+    "engine/season/order_kinds.yaml": {
+      "ids": [
+        "carry_word",
+        "send_grain",
+        "mend",
+        "attend",
+        "muster"
+      ],
+      "order_kinds": []
     },
     "engine/season/rosters.yaml": {
       "rosters": {
@@ -4105,7 +4189,6 @@
             "age",
             "birthplace",
             "territory",
-            "goals",
             "notes",
             "source",
             "certainty",
@@ -5102,7 +5185,22 @@
           "note": "A TENSION is a strain drawn at the world's making that sets some people's aims, as a tension in a household is there before anyone acts on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; it fires nothing later and writes no standing, seat, tenure or stance. The closed set of what a card may do, read by `data/tensions.py` (the ONE loader), which refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`). A third kind is a new reader, a design change and not a table edit.",
           "values": [
             "goal",
-            "yield_scale"
+            "yield_scale",
+            "seed_fact",
+            "set_spell"
+          ]
+        },
+        "card_families": {
+          "source": "X1 (proposals/2026-12-24-coordination/13_content.md section 3.1) -- the families of the one deck.",
+          "open": false,
+          "note": "What a card's `family:` may name, read by `data/tensions.py`. `tension` is `tensions.yaml`'s own family, the one the world's making draws; every other family is written in `deck/*.yaml` and is drawn by nothing yet (E01). `seed_fact` and `set_spell` are effects of those families alone.",
+          "values": [
+            "tension",
+            "grievance",
+            "weather",
+            "sickness",
+            "tear",
+            "outside"
           ]
         },
         "thrust_axes": {
@@ -15445,7 +15543,9 @@
           "manner",
           "relations",
           "kin",
-          "unaware"
+          "unaware",
+          "goals",
+          "beliefs"
         ]
       },
       "characters": [
