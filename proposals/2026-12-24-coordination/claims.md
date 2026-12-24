@@ -13,7 +13,7 @@ The coordinator is `session_01Ub36iMCum4EvtmubSDHb6d`. A successor resumes from 
 | fix decision | `01Ub36iPx9bFkctSHXcSDbAG` | `claude/fix-tests-decision` | 9 season test files and their causes | MERGED: PR 781 at a48e26599; 12 fixed, 5 left red (known_reds.md); no separate close, coordinator read the test diff |
 | fix people | `01Ub36iNyZPpDx4aE16jnLsX` | `claude/fix-tests-people` | 17 season test files and their causes | running |
 | fix checks | `01Ub36iLdExjxJPE5v7N7ne6` | `claude/fix-main-checks` | failing checks outside the season lane | running |
-| L1 speed | `01Ub36iMdTdoJFF4iej44cZL` | `claude/l1-faster-season` | `world_q.py::practice`, `sigma.py::odds_of`, `state/containment.py`, `queries/cache.py`, `person_q.belief_contradicts`, `present_confidence` | running; retargeted 05:53 |
+| L1 speed | `01Ub36iMdTdoJFF4iej44cZL` | `claude/l1-faster-season` | `world_q.py::practice`, `sigma.py::odds_of`, `state/containment.py`, `queries/cache.py`, `person_q.belief_contradicts`, `present_confidence` | MERGED: PR 783 at 7d336c105; owed by PINS: rebuild oracle_pins.json |
 | L2 contact table | `01Ub36iM8weGJTdsRYjZz8xv` | `claude/l2-contact-table` | the contact table and both files its exporter writes | running |
 | L3 pass conditions | `01Ub36iPKCLaxVZ4aNBxF7So` | `claude/l3-pass-conditions` | `harness/decision_spread.py`, `aperture.py`, loser's write | running |
 | L4 migration | `01Ub36iPJywYhDBr9yrQadvD` | `claude/l4-migrate-needs` | `WorldReader`, `_ch_witness_key`, a few lines of `notice`, `_opening_set` | running; merge held |
@@ -34,7 +34,7 @@ The coordinator is `session_01Ub36iMCum4EvtmubSDHb6d`. A successor resumes from 
 | BONDS | `01Ub36iLVRuYmEBMckREnsRP` | `claude/bonds` | v17 part 3 | running |
 | NEWS | `01Ub36iQcLzjXv9YE2rzwsAt` | `claude/news` | v17 part 3 | running |
 | ORDERS | `01Ub36iPYqt1jrtQPtDdAaRk` | `claude/orders` | v17 part 3 | running |
-| ARMY | `01Ub36iLZo6BXGPyehh7cL6P` | `claude/army` | v17 part 3 | QUEUED, start refused for a limit; restart order 1 |
+| ARMY | `01Ub36iLZo6BXGPyehh7cL6P` | `claude/army` | v17 part 3 | running |
 | WAR | `01Ub36iPMz254sBMgW6bSSqH` | `claude/war` | v17 part 3 | running |
 | GOODS | `01Ub36iNGGCxiVXwvV8UQ9YD` | `claude/goods` | v17 part 3 | QUEUED, start refused for a limit; restart order 3 |
 | OFFER | `01Ub36iLG9x3myKRHNBvJdLT` | `claude/offer` | v17 part 3 | QUEUED, start refused for a limit; restart order 4 |
