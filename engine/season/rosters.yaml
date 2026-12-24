@@ -5799,6 +5799,10 @@ rosters:
     # `research` a Record, `surveil` a Rung. Named only: the lead forms nothing, it is worth answering. [ASSUMPTION; medium; Jordan to correct: the subject as the slot
     # every row reads -- the deed's place and its witness are no id his ledger holds; revert: delete the row and the `lead` term.]
     lead:        {answered_by: [research, examine, reconstruct, surveil, interview]}
+    # PROMPTS/1 (v17 part 3 §6): A FABRIC HE HAS HEARD IS WORN. `fabric` (`world_q.fabric_known`: the newest claim of a `fabric_news` kind in his own ledger about a Site where
+    # he stands is a fall) is answered by `restore`, which forms only on `Worn`. `crossed` above also names `restore`, but only in the season the fall lands
+    # (`landing_floor`); this one stands until a later claim says it rose, so both are needed. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    fabric:      {answered_by: [restore]}
 
   # v12 B26.09 (`14_VERBS_MATERIAL_D` §3): WHICH PAPERS A `forge` COPIES, and WHICH KEY OF EACH THE COPY FALSIFIES. Read by `data/rosters.py` (`FORGEABLE_KINDS`, `FORGED_KEY`, refused at
   # import against `record_kinds`' key lists), by `queries/world_q.py::papers_held` (the held papers `forge` forms on) and by `loop/effects_information.py::_eff_forge` (the key set to `to`).

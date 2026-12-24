@@ -7391,6 +7391,11 @@
               "surveil",
               "interview"
             ]
+          },
+          "fabric": {
+            "answered_by": [
+              "restore"
+            ]
           }
         },
         "forgeable_kinds": {
