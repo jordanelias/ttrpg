@@ -1393,6 +1393,51 @@ def test_an_occupier_on_a_rung_it_does_not_hold_opens_occupation_until_it_seizes
     assert [e.conditions for e in _eras(own)] == [()]
 
 
+# --- S3c: one reading of the troubles that stand ---------------------------------------------------------------------------------
+
+def _release(w, eid, tid, tick):
+    w.log.append(Event(eid, "commitment.ended", [P.apparatus_receipt(w, tid, "set", "Tenure", "until")], [ROOT], tick))
+
+
+def test_troubles_reads_one_row_per_matter_and_a_court_reads_only_the_standing_ones():
+    """S3c (v17): two wars between the same two sides are two matters with two lengths; a second commit to a standing war adds
+    none, and it closes only when the last commit goes; a war closed two seasons ago gives a court no war row."""
+    from engine.season.data.rosters import faction_prop_id
+    foe = faction_prop_id("Hafenmark")
+    w = _crowned()
+    first = _war(w, "war_1", "fac_valorsmark", foe, tick=1)
+    w.add_tenure(Tenure("t_second", "p_low", "war_1", "commit", 2))                 # a member who joins the same war
+    joined = P.apparatus_receipt(w, "t_second", "set", "Tenure", "since")
+    w.log.append(Event("e_join", "war.declared", [joined], [ROOT], 2))
+    w.fixtures = w.fixtures.sweep("court_reads_strife", True)
+    assert [(t.kind, t.opened, t.closed) for t in W.troubles(w)] == [("civil_war", "e_war_1", None)]
+    assert W.strife_in_force(w) == "war"
+    _release(w, "e_end_1", first, 3)
+    assert [t.closed for t in W.troubles(w)] == [None]                              # one commit still wages it
+    _release(w, "e_end_join", "t_second", 3)
+    (t,) = W.troubles(w)
+    assert (t.kind, t.opened_season, t.closed_season, t.sides, t.major) == ("civil_war", 1, 3, ("fac_valorsmark", foe), True)
+    _war(w, "war_2", "fac_valorsmark", foe, tick=4)
+    rows = W.troubles(w)
+    assert [(t.opened, t.opened_season, t.closed_season) for t in rows] == [("e_war_1", 1, 3), ("e_war_2", 4, None)]
+    _release(w, "e_end_2", "t_war_2", 5)
+    w.tick = 7
+    assert [t.closed for t in W.troubles(w)].count(None) == 0 and W.strife_in_force(w) is None
+
+
+def test_troubles_names_the_matter_of_a_contest_and_of_an_occupation():
+    w = _crowned()
+    ev(w, "e_close", "tenure.closed", [_SEAT], tick=1)
+    ev(w, "c1", "succession.claimed", ["S"], actor="p_low", verb="claim", payload={"subject": _SEAT}, tick=2)
+    ev(w, "c2", "succession.claimed", ["S"], actor="p_mid", verb="claim", payload={"subject": _SEAT}, tick=3)
+    w.add_tenure(Tenure("t_haf", "p_other", "fac_hafenmark", "commit", 0))
+    w.acts.append(Act(id="a_arr", actor="p_other", verb="march", payload={"subject": "D"}))
+    w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, "D", "set", "Event", "exists")], ["a_arr"], 3))
+    got = [(t.kind, t.place, t.sides, t.opened) for t in W.troubles(w)]
+    assert got == [("contested", w.offices[_SEAT].rung, ("p_low", "p_mid"), "c2"),
+                   ("occupation", "D", (W.faction_of(w, "p_other"), W.holder_faction_of(w, "D")), "e_arr")], got
+
+
 # --- B38.60: a strand concludes on its closing move's drawn degree ----------------------------------------------------------------
 
 def _closing(degree, kind="matter.determined"):
