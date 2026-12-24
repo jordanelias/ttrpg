@@ -62,7 +62,7 @@
 # takes `-1` where the act is done against its subject (`VerbRow.opposed_to_subject`), else `1`; `conspire` and `declare` author `-1` (B21b.30): a plot and a war are done against their subject, which the loader's default misses (`conspire` contests `to`, `declare` names no prize).
 #
 # `public:` ON EVERY ROW (B11.65; `data/verbs.py::VerbRow.public`): `true` or `false`, REQUIRED, never derived from the verb's name -- a deed done to be
-# seen, which those present learn without a draw, as a public act in ordinary speech is one done openly. Read by `epistemic.py::notice` (B11.66): a `public`
+# seen, which those present learn without a draw, as a public act in ordinary speech is one done openly. Read by `notice.py::notice` (B11.66): a `public`
 # row's deed draws no notice for a person its precedence-head channel admits. `speak`, `utter`, `issue`, `march`, `determine`, `convene` and `petition` are `true` [ASSUMPTION: the acts done to be seen; `convene` and
 # `petition` added as sittings; the verb lanes correct the rest]; every other row is `false`. The loader refuses a row without it or with a non-boolean.
 # =============================================================================================
@@ -2389,7 +2389,7 @@ verbs:
   # ===========================================================================================
   - verb:        "riot"
     public:      true
-    public_note: "B38.84 [ASSUMPTION]: a riot is done to be seen; those present learn it without a draw (`epistemic.py::notice`)."
+    public_note: "B38.84 [ASSUMPTION]: a riot is done to be seen; those present learn it without a draw (`notice.py::notice`)."
     difficulty:  "demanding"
     difficulty_note: "B38.84 (B38.51 §1) [ASSUMPTION; CALIBRATE; revert: `plain`]: `sabotage`'s level, PLUS the obstacle's `garrison` term (OBS, B38.84): `Fixtures.garrison_step` x `world_q.fortification_of` of the subject rung (`seam/wrappers/sigma.py::contest_input`, read for a row offered to `Restive`), so a walled town is harder to rise in."
     capability:  "none"
