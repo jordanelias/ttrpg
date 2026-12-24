@@ -155,6 +155,12 @@ STEM_READS = {
     # B27.01: `sitting_asked` -- the docket item, its Date's `due_at` and the case file's stages; `reopening_barred` -- a `dismissed` stage or a `matter.lapsed` Event on the docket
     "sitting":       (("DocketItem.case", "?"), ("Date.due_at", "?"), ("Record.stages", "?")),
     "fresh":         (("DocketItem.matter", "?"), ("Record.stages", "?"), (EVENT, "?")),
+    # REFUSE/2: `in_custody` -- the person's own live `detain`; `challenge_open` -- the challenge's stages, its addressees and the challenged man's own claims; `holds_against` -- his stance rows, then
+    # `dispute`'s reads; `custody_seat` -- the captive's restraint, the seats that reach him, and the warrants held or heard of with the Event that minted each
+    "at_liberty":    _TENURE,
+    "answerable":    (("Record.stages", "?"), ("Record.subject_matter", "?"), ("Person.claim_ledger", "?")),
+    "forgivable":    (("Person.stance", "?"), ("Person.claim_ledger", "?")) + _TENURE,
+    "holdable":      (("Office.exists", "?"), ("Record.exists", "?"), ("Record.subject_matter", "?"), ("Person.claim_ledger", "?"), (EVENT, "?")) + _TENURE,
     "exists":       None,
 }
 
