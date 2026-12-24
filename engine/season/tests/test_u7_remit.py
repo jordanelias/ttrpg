@@ -108,6 +108,14 @@ def _knows(w, holder, subject, kind="Person"):
     w.persons[holder].ledger.append(Claim(f"c_knows_{holder}_{subject}", holder, subject, f"exists:{kind}", 1, 0, "firsthand", 100, "own"))
 
 
+def _wronged(w, judge, target):
+    """v17 OFFER/2: A CASE IS OPENED ON A WRONG -- `judge` holds that `target` forged a paper and, with pursuits that condemn it, holds a dispute with him (`person_q.holds_dispute`)."""
+    from ..data.rosters import PURSUITS
+    p = w.persons[judge]
+    p.pursuits = {k: (1.0 if k == "justice" else 0.5) for k in PURSUITS}
+    p.ledger.append(Claim(f"c_wrong_{judge}_{target}", judge, target, "record.forged", True, 0, "firsthand", 100, "own"))
+
+
 def _fold(w, d, *acts):
     """One RESOLVE pass over `acts` and then ENCOUNTER over what it declared, every Event logged as `SeasonDriver.season` logs them. B24.10: `determine` is
     the bench's own close, DECLARED at RESOLVE and sat at ENCOUNTER (`rosters.yaml: contest_subsystems` `a verdict`, `step: ENCOUNTER`), so a determination is
@@ -285,6 +293,18 @@ def test_19_a_requisition_executes_with_via_set_and_moves_matter_into_the_seats_
     assert after["S"]["grain"] == before["S"]["grain"] - 5
     assert after[TREASURY].get("grain", 0) == before[TREASURY].get("grain", 0) + 5
     assert sorted(c.subject for c in out[0].changes) == sorted(["S", TREASURY])
+
+
+@pytest.mark.usefixtures("consent_waived")
+def test_19_a_half_success_on_one_measure_takes_the_one(monkeypatch):
+    """GOODS/2: a requisition of one measure that comes in half takes one, not nothing (the council count waived, as in this file's other fold tests)."""
+    monkeypatch.setattr(_resolve, "degree_of", lambda *a, **k: "Partial")
+    w, d = _world(task_draw_arm="on")      # the file folds flat; this asks what a drawn half success writes
+    before = {r: dict(w.rungs[r].stores or {}) for r in ("S", TREASURY)}
+    out = _fold(w, d, _requisition("rq_one", amount=1))
+    assert _kinds(out) == ["requisition.taken"], _kinds(out)
+    assert w.rungs["S"].stores["grain"] == before["S"]["grain"] - 1
+    assert w.rungs[TREASURY].stores.get("grain", 0) == before[TREASURY].get("grain", 0) + 1
 
 
 def test_19_two_requisitions_on_one_larder_in_one_fold_the_second_refuses():

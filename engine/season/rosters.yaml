@@ -1610,7 +1610,7 @@ rosters:
       co_located:    "the person shares a live `contain` Tenure with the Event's place -- the presence index S28 already builds and the fan-out never read"
       surveil:       "the person's own `surveil` of a Rung reached a finding band this season, the Event happened at that Rung or under it, and a keyed draw at `Fixtures.surveil_watch_rate[band]` admits him (v12 B26.15; `epistemic._ch_surveil`, `_watches`)"
       document_key:  "the person holds a live `hold` Tenure over something THIS EVENT CHANGED -- a subject named in `changes[]` (a Record, a store). ⚠ THIS ROW READ *the Event's SUBJECT* until `R8.4`, and that clause is why the channel could not fire on a single act: every fold-emitted Event sets `subject = a.actor` and no `hold` takes a PERSON as object, so the equality held only on `MATTER`/`CALENDAR` kinds, which carry no verb and no actor. The parenthetical was always right and the clause it qualified was wrong. Corrected here in the same change as the predicate, because this row is where the meaning lives (see the note above) and `R5` quotes it verbatim as the channel's definition"
-      witness_key:   "the person IS the Event's anchor (`state/attribution.py::anchor_of` -- the actor where one acted, the written thing otherwise; it read the deleted `Event.subject` until G1b), or shares a live `knot` Tenure with it -- S28's knot deposit, which already reuses the Event id"
+      witness_key:   "the person IS the Event's anchor (`state/attribution.py::anchor_of` -- the actor where one acted, the written thing otherwise; it read the deleted `Event.subject` until G1b), or shares a live `knot` Tenure with it -- S28's knot deposit, which already reuses the Event id; or the Event closed the person's own location (a razing: `epistemic._location_closed`, Jordan 2026-12-24), in which case they also draw no notice"
       post_remit:    "the person is an OBLIGEE of the seat the Event's act was exercised through (`Act.via`) -- a live `oblige` Tenure to it, read through `queries/world_q.py::establishment_of`, the one owner of that set -- AND stands AT that seat: the seat's rung is where they are or above it (`state/gate.py::purview_reaches`). Plan position `17a`, r2 item 9. ⚠ THIS ROW READ *the person holds a live office Tenure whose remit covers the verb that emitted this kind* until `17a` -- a remit-holder learning of every covered act anywhere in the realm, the place-blind broadcast r2 `02` §A.7 and `01` both delete. An Event no act caused, or an act exercised through no seat, admits nobody through this predicate. ONE other admission rides this channel's source (`inferred`) and its live/off switch, in `loop/witness.py` (v9 IN-22): an ACTORLESS Event's observation READS (MATTER's recorded shortfall) go to the holders of a live seat whose purview reaches the read rung (`queries/world_q.py::governors_of`) -- reads only, never an event-kind, `seen` or `content:` claim"
       reach:         "the Event's kind has a reach in `event_reach` and the person stands within it -- in the Event's own place for `room`, else inside the rung of that kind that contains the Event's place (CR-29: news of an event reaches persons by the event's kind, at a stated reach)"
 
@@ -1848,6 +1848,7 @@ rosters:
       # `tie` left this class at B25.19 (S2D edit 1, U-6): whether the bond takes is drawn (`contests: "a standing"`), and a row is exactly one class.
       knot:             {why: "declined; owned by the Thread lane (A-28, B35): the row writes `Tenure.since` and no effect opens it, so it never forms [ASSUMPTION: B25.19 reads the loader's refusal, `a row that writes ... and is in none of the classes`, and lists the declined `knot` here]"}
       open_case:        {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write (UNDECIDED (10))"}
+      pardon:           {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write (Jordan 2026-12-24)"}
       # `issue` left this class at B21.56 (BIND_D commit D3): it is drawn (`contests: "a standing"`), and a row is exactly one class.
       # `destroy_record` left this class at B26.10 (`14_VERBS_MATERIAL_D` §5): whether a burning is seen is drawn (`contests: "a task"`), and a row is exactly one class.
 
@@ -1875,7 +1876,7 @@ rosters:
       release:   "14_VERBS_BINDING_A_formation"
       surrender: "14_VERBS_BINDING_E_war_seats"
       # `covenant` left this roster at B28.09 (S1-B §3): drawing it up is drawn (a `graded_tasks` route), and a row is exactly one class.
-      # `challenge` left this roster at B28.06 (S1-D §3, U-6): whether the call-out stands is drawn (`contests: "a standing"`).
+      # `challenge` left this roster at B28.06 (S1-D §3, U-6): how the call-out lands is drawn (`contests: "a standing"`).
       # `interview` left this roster at B25.14 (S2C §3, U-6): whether the questioned man engages is drawn (`contests: "a standing"`).
       # `seize` left this roster at B26.11 (`14_VERBS_MATERIAL_D` §6, P-12; the roster had it under `14_VERBS_BINDING_E_war_seats`): whether a warranted paper is taken is drawn (`contests: "a task"`).
 
@@ -1918,7 +1919,7 @@ rosters:
     source: "B12c.09 (`IS-B3-SE-05`; `18_DETERMINISM_notice_is_a_draw` composer; `U5c_SC_one_obstacle_form.md` §2): what a deed's own band adds to the obstacle of a bystander's notice draw"
     note: >-
       THE OBSTACLE A DEED'S OWN BAND ADDS TO A BYSTANDER'S NOTICE DRAW, keyed by the ladder's four band names (`data/rosters.py::DEED_BAND_STEP`, whose load refuses a missing band, a band off
-      the ladder or a value that is no non-negative number). Read through the `deed_band` member of `obstacle_terms` (`sigma.py::_deed_band_term`), by `epistemic.py::notice`, for a deed Event
+      the ladder or a value that is no non-negative number). Read through the `deed_band` member of `obstacle_terms` (`sigma.py::_deed_band_term`), by `notice.py::notice`, for a deed Event
       whose `degree` is one of the four. Overwhelming raises the obstacle most and Failure not at all. In obstacle units: `difficulty_ob` sizes one level at 0.8, so Success is one level and
       Overwhelming a level and a half. `[ASSUMPTION; medium; Jordan to correct -- the source gives the ORDER (Overwhelming most, Failure none) and no figures; the steps are the producer's, set
       at calibration (B98); revert: 0 on every band, the control, under which no notice draw lists `deed_band`.]`
@@ -2008,7 +2009,7 @@ rosters:
       the B-P `layer-conformance` pass.
     note: >-
       ⚠ THE KINDS `loop/matter.py` LOGS DIRECTLY WITH NO WRITE BEHIND THEM -- an Event with `changes=[]`
-      caused by deposits, which no `write_matrix.yaml` row and no verb row can declare (`§A.2`: MATTER
+      caused by an earlier Event or the root, which no `write_matrix.yaml` row and no verb row can declare (`§A.2`: MATTER
       emits *"per matrix row"*; its sibling `condition.band_crossed` is a matrix row's). `standing_crossed`
       is step 23's person-keyed band crossing: a record that a person's standing gap changed band, read
       only as a QUESTION about its tellers (`queries/world_q.py::standing_crossed`), never a write. The
@@ -2016,6 +2017,11 @@ rosters:
       `fold_kinds` and these.
     values:
       standing_crossed: "standing.band_crossed"
+      # v17 HARDSHIP/1 (`loop/matter.py::_hardship_crossings`): a settlement's hunger and the realm's dearth, one Event at the start and one at the end.
+      hunger_began: "hunger.began"
+      hunger_ended: "hunger.ended"
+      dearth_began: "dearth.began"
+      dearth_ended: "dearth.ended"
 
   # B04.04 (U1 §1): the skills, by the `pursuit_axes` precedent -- this row POINTS at the one owner
   # (`references/descriptor_registry.yaml: capabilities`, read through `engine/substrate/descriptors.py::CAPABILITIES`)
@@ -2063,7 +2069,7 @@ rosters:
     choice_temper: decision/choose.py::temper
     own_state_gate: queries/person_q.py::OwnStateReader
     crisis: loop/resolve.py::_crisis_net_sigma   # B10.15: the crisis of faith's roll, read only at `Fixtures.crisis_arm: drawn`
-    notice: epistemic.py::notice   # B11.66: whether a bystander sees a deed done in front of him, read only at `Fixtures.notice_arm: on`; the pool and the edge are built at the barrier (`queries/cache.py::notice_pools`, `notice_edges`)
+    notice: notice.py::notice   # B11.66: whether a bystander sees a deed done in front of him, read only at `Fixtures.notice_arm: on`; the pool and the edge are built at the barrier (`queries/cache.py::notice_pools`, `notice_edges`)
     mortal: seam/wrappers/combat.py::_mortal_operands   # B15.07 (PHY_A A3): the mortal-wound draw's levels, carried on `PersonalCombatInput.mortal`
     field: seam/wrappers/mass_battle.py::command_record   # B19.70 (27A-6): a commander's and an officer's record on `MassBattleInput.commanders` and `UnitRow.officer`; the dice row's pair rides the input raw
 
@@ -2214,7 +2220,7 @@ rosters:
       row does not name it: each raw's reader lands with its first verb (`wound`, B12c.06: read for the row offered to `Wounded`, `sigma.py::_mends_a_body`, by `_floors_above`; `ruin`, B12c.07: read for the row offered to `Worn`, `_mends_a_fabric`, by the same function; `watch`, B12c.08: read for the row offered to `Resented`, `_guards_a_fabric`, by `world_q.guard_weight` of the site's rung).
       B12c.09 adds `deed_band` (host, last; OBS §2's closed roster admits it, `IS-B3-SE-05` [ASSUMPTION: the member's name -- basis: OBS §2 is the one roster of obstacle terms]): how well the deed
       was done, as a bystander's notice draw meets it -- the deed Event's own band (`Event.degree`, where it is one of the ladder's four) sized by `deed_band_step` (below), listed only where
-      it weighs (Failure's step is 0). Read by ONE host function (`sigma.py::_deed_band_term`), reached only through `epistemic.py::notice`'s obstacle: no act's own roll carries it. A deed done
+      it weighs (Failure's step is 0). Read by ONE host function (`sigma.py::_deed_band_term`), reached only through `notice.py::notice`'s obstacle: no act's own roll carries it. A deed done
       well is noticed less often.
       B12c.12 adds `distance` (host, last; OBS §2 member 20, U5c C-21; `14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `distance_step`]): how far
       a store has to be carried -- `distance_step` x the count of `contain` edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`), listed only where it weighs
@@ -3286,8 +3292,8 @@ rosters:
     open: false
     note: >-
       What a card's `family:` may name, read by `data/tensions.py`. `tension` is `tensions.yaml`'s own family, the one the world's making draws;
-      every other family is written in `deck/*.yaml` and is drawn by nothing yet (E01). `seed_fact` and `set_spell` are effects of those
-      families alone.
+      every other family is written in `deck/*.yaml`; MATTER draws `weather`, `sickness`, `tear` and `outside` each season
+      (`data/tensions.py::DRAWN_FAMILIES`). `seed_fact` and `set_spell` are effects of the families other than `tension`.
     values: [tension, grievance, weather, sickness, tear, outside]
 
   thrust_axes:
@@ -3809,6 +3815,16 @@ rosters:
       decline (a Rung kind is `found`'s, a Site kind `build`'s). `data/rosters.py::WORKS_VERBS` is the loader: each value must be a roster this file carries, and `data/verbs.py` refuses a verb the
       table lacks. ⚠ THE CLASS IS STILL `Record` (the interim; `Record.works` replaces it when `14_VERBS_SOCIAL2_A` edit 2 lands, B25), so the plan rides the question rather than the class pair.
     values: {found: rung_kinds, build: site_kinds}
+
+  offer_needs:
+    source: >-
+      workplan v17 OFFER/3 (VD 05 `release`; `12_verbs.md` §1, L4 item 2).
+    note: >-
+      WHAT A PERSON MUST HAVE BEFORE SOME VERBS ARE OFFERED TO HIM -- `verb: need name`, off the verb rows. Read by one filter in
+      `decision/options.py::opening_set`, each need a function of the person's own claims and ties (`decision/options.py::OFFER_NEEDS`,
+      which this roster must name or the load refuses). `kin_wrong`: a referent he is tied to by `kin` only where he holds a row against
+      him (`person_q.held_against`); any other referent is untouched. A relative also held by another releasable tie is withheld whole, since one release closes them all. [ASSUMPTION; Jordan to correct; revert: empty `values`.]
+    values: {release: kin_wrong}
 
   held_document_declines:
     source: >-
@@ -4555,7 +4571,7 @@ rosters:
     note: >-
       THE ARMS OF `Fixtures.notice_arm` (`H-496`), read by `loop/witness.py::witness` (once per barrier) and refused outside this set. `off` is the CONTROL: every pair
       `observers_for` admits deposits, as before the item. `on`: a pair `(person, Event)` where the Event is a deed and the person neither its doer nor a subject of its changes
-      draws (`epistemic.py::notice`) -- a Failure deposits nothing, a Partial the deed with the hand withheld, a Success as at `off`, an Overwhelming at the full confidence.
+      draws (`notice.py::notice`) -- a Failure deposits nothing, a Partial the deed with the hand withheld, a Success as at `off`, an Overwhelming at the full confidence.
     values: ["off", "on"]    # quoted: bare `off` and `on` are YAML 1.1 booleans
 
   rival_precedence_arms:
@@ -4977,6 +4993,19 @@ rosters:
       - {id: definition,    weighs: {authority: 1.25, consequence: 0.75}}
       - {id: justification, weighs: {consequence: 1.25, solidarity: 1.25, evidence: 0.75}}
 
+  church_reach:
+    source: "workplan v17 card REA-1 (I05a), after `ED-670` (`npc_behavior_v30.md` §2.13a); the leave reading on Crown land is the card's."
+    note: >-
+      THE FACTIONS ON WHOSE LAND A CHURCH BENCH REACHES AN ACCUSED; on any other faction's land, and on land nobody holds, it does not
+      (`state/gate.py::sits_over`). It narrows the Church seats' realm-wide `scope:`. It decides no appointment made by `confer`, but a Church seat can no longer OPEN an
+      election for a candidate on barred land (`open_case`, a hand-built act only). It decides no order but a
+      `warrant`, which a Church seat no longer forms on a man it cannot reach (and so no longer has his papers seized).
+      `Valorsmark` reaches by leave of the Crown's holder or the Archbishop's representative, and is absent because no record carries leave.
+      `Hafenmark` is barred. `Varfell` is in although its Jarl Council resists, which nothing carries yet.
+      [ASSUMPTION; Jordan to correct: every faction the source does not name (Altonia among them, and one that has emerged) is barred;
+      a Church seat's determination test also gates its pardon and the custody a Church warrant opens, so both are narrowed with it: a ban on a man who then stands on barred land cannot be lifted.]
+    values: ["Church of Solmund", "Varfell"]
+
   authorities:
     source: "V2 p2 §H and §I -- who sits above a proceeding, and the regime's weight for his authority in `power`."
     cite: "B24p.01"
@@ -5330,7 +5359,7 @@ rosters:
       answering speech that fell would hold "the accused did" a failed impeachment it was the accuser who attempted. A member is deposited about the actor (the anchor), as a violent row's declared deed is
       (B42.09, `data/verbs.py::VIOLENT_DECLARED_KINDS`), so the judge who saw it holds the deed of the man who did it and `person_q.deeds_judged` reads it as his. Each member must be a deed kind the verb table emits
       (`data/verbs.py::_check_actor_deed_kinds`, refused at import). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster, `data/rosters.py::ACTOR_DEED_KINDS`, its check and the exception in `claim_subjects`: the claim is about the accused]
-    values: ["impeachment.failed"]
+    values: ["impeachment.failed", "duty.declined", "plot.declined"]    # BONDS/1 (W2): an oath or an invitation turned down is held against the one who asked, never the seat or the plot's target
 
   counterparty_kinds:
     source: >-
@@ -5398,7 +5427,7 @@ rosters:
               detention.ended, ban.ended, record.given, transfer.made, record.destroyed, tenure.closed,
               tenure.opened, office.established, rung.founded, army.recruited, army.formed, army.assigned,
               plot.laid, plot.joined]    # B21s.04: the two plot kinds, the one of the eight emitted kinds `joins` takes (a mover; neither concludes, OP and SP end no case)
-      never: [argument.lost, argument.won, commitment.ended, commitment.made, date.scheduled, duty.probation, duty.refused,
+      never: [argument.lost, argument.won, commitment.ended, commitment.made, date.scheduled, duty.declined, duty.probation, duty.refused,
               duty.taken, duty.lapsed, news.told, order.given, residence.changed, stance.moved, travel.moved, travel.ordered,
               war.declared, person.captured, place.surrendered, order.marshaled, siege.pressed, field.drawn]
               # B21s.04: the other six of the eight, read by the instrument and no strand's move. [ASSUMPTION; Jordan to correct; revert: move one to `joins`.] ⚠ `war.declared`, `place.surrendered`,
@@ -5456,11 +5485,11 @@ rosters:
       `data/rosters.py::ERA_CONDITIONS`.
     cite: "ED-WR-0066"
     note: >-
-      THE SEVEN CONDITIONS an era may stand under (`queries/world_q.py::Era.conditions`). `troubled` is read off the strands (a realm-rung strand with an
-      opening other than a content opener, until it concludes); four of the other six (`contested`, `civil_war`, `foreign_war`, `occupation`) are read by their own row of `world_q.ERA_CONDITION_READERS`; `schism` (no `influence_rung` until R01.era/2) and `dearth` (no emitter until R04.c6's B98.29) have none, and a
+      THE EIGHT CONDITIONS an era may stand under (`queries/world_q.py::Era.conditions`). `troubled` is read off the strands (a realm-rung strand with an
+      opening other than a content opener, until it concludes); six of the other seven (`contested`, `civil_war`, `foreign_war`, `occupation`, `dearth`, `hunger`) are read by their own row of `world_q.ERA_CONDITION_READERS`; `schism` (no `influence_rung` until R01.era/2) has none; `hunger` is one settlement's and never cuts an era (`world_q._eras` drops it); and a
       condition with no reader or whose Event kind no row emits reads `n/a` in the instrument, never absent. A condition opening while none stood ends the
       era, a further opening while one stands is of the era, and the last one closing ends it (R11).
-    values: [troubled, contested, civil_war, foreign_war, occupation, schism, dearth]
+    values: [troubled, contested, civil_war, foreign_war, occupation, schism, dearth, hunger]
 
   strand_link_rules:
     source: >-
@@ -5640,12 +5669,21 @@ rosters:
       are the proposal's reading of each source's docstring in `queries/world_q.py::questions_for`.]
     values:
       Office:      [tenure.closed, office.established]
-      Record:      [dispensation.issued, dispensation.ignored, warrant.issued, warrant.ignored, petition.filed, record.created, challenge.issued]   # B21.56: a writ exists at every band, so its Failure kind opens it too; B28.06: a challenge is a Record its mint earns `challenge.issued` on, so an `accept` cites the challenge
+      Record:      [dispensation.issued, dispensation.ignored, warrant.issued, warrant.ignored, petition.filed, record.created, challenge.issued, challenge.failed]   # B21.56: a writ exists at every band, so its Failure kind opens it too; B28.06, WAR/1: a challenge is a Record its mint earns `challenge.issued` on, or `challenge.failed` when laughed off, so an `accept` cites the challenge
       Person:      [body.changed]              # `wounded_with`
       Detainee:    [person.captured, arrest.made]
       Rung:        [stores.changed, rung.seized]
       Site:        [condition.band_crossed, site.ruptured]       # B12a.64: a rupture is a Site's standing occasion too (`world_q.CROSSING_KINDS`)
       Proposition: [proposition.uttered]
+      # v17 S2 (PROMPTED): rows an act's prompt needed. A writ a `dispatch` wrote is created by `order.given`, not `dispensation.issued`, so it is listed under the
+      # qualified class (asked after `Record`); a wounded man is read, as `Person` is, by the last `body.changed` written about him (hunger and the road write it too);
+      # a place in need or a town complained of by its last `stores.changed` (a person complained of has none); an unfinished site by the `site.built` that began it.
+      # [ASSUMPTION; medium; Jordan to correct; revert: delete the five rows]
+      Record.dispensation: [order.given]
+      Wounded:     [body.changed]
+      Needy:       [stores.changed]
+      Complaint:   [stores.changed]
+      Unfinished:  [site.built]
 
   # ── B12b.13 (`09_WR_provided_arcs` edit 1; A-47, A-48, L3 clause 1, L5): THE CLOSED REGISTRY OF A PERSON'S PRIVATE TALLIES ──
   tally_axes:
@@ -5689,6 +5727,7 @@ rosters:
   # reason to act; here, the name of the producer (`queries/world_q.py::OCCASION_TERMS`) that put an id on his question (`Question.occasions`,
   # B48.01). A key is an occasion name; `answered_by:` the verb rows that answer it; `slot:` the slot of a candidate that must hold the occasion's id
   # (`subject`, else an operand key); `needs:` `none` or `shortfall` (the occasion counts only where his own ledger holds a shortfall claim about the id);
+  # `cohorts_only:` (optional, boolean, default false) the common people form the answering verbs only on a question naming the occasion;
   # `steps:` (optional) this occasion's worth in place of `Fixtures.occasion_steps`. `narrows:` (optional, boolean, default false; v14 B49.02) the answering verbs FORM only on ids
   # his question carries under this occasion's name, never on the other ids their row would otherwise take (`decision/options.py::opening_set`; `slot: subject` only; a verb
   # another, unnarrowing row also answers is not narrowed). Loaded by `data/rosters.py::_load_occasion_answers`; a verb the
@@ -5723,6 +5762,10 @@ rosters:
     works:       {answered_by: [found, build, work], steps: 6}      # the ONE repair round: at 4.5 `found` ranked 121st to 134th of ~1,000 (seed 1, probe) and was never reached; at 6 it is attempted 2 / 1 / 2
     # `larder` (B51.17): a stocked larder in the purview of a seat he holds whose grant carries `issue` (`world_q.larders_in_purview`, the `larder` term; `larders_to_requisition` the class `requisition` forms on); `requisition` answers it. No dearth tie: `needs: none`.
     larder:      {answered_by: [requisition], slot: subject, needs: none, steps: null}
+    # (Jordan, 2026-12-24): the common people move only when hungry, homeless or in danger. `uprooted` is named on the question of a cohort `world_q.uprooted` finds so placed.
+    # `cohorts_only` (this row's key, boolean, default false): a cohort FORMS the answering verbs only on a question naming this occasion, a named person as before. It adds no worth: its id is
+    # the person's own, which no `migrate` subject matches, so it restricts and does not pull.
+    uprooted:    {answered_by: [migrate], cohorts_only: true}
     # v14 B11F1.08 (D-20 (1), D-9 (b); c_famine BS-3; `[ASSUMPTION; medium; Jordan to correct; revert: delete the row]`): A NEED IS AN OCCASION FOR RELIEF, `needs: shortfall` (the id counts only where his OWN ledger
     # holds a shortfall claim about it, `decision/choose.py::occasion_of`). `needy` (`world_q.places_in_need`, B12c.12): a rung his own ledger holds short answers `transfer`, `slot: to`, which carries the claim's `kind`
     # and `amount` (`_from_shortfall_about`). TWO PRODUCERS THE ITEM NAMED HAVE NO NEED-GATED ROW, BY MEASUREMENT: `places_named` (`place`: `migrate`, `move`) would value going TO the place his ledger holds short -- the
@@ -5813,7 +5856,7 @@ tables:
       # [ASSUMPTION; medium; Jordan to correct: Spirit governs faith, and by one `minor` step a point -- basis: the source's "will governs faith"; the CHAR content pass may
       # substitute; revert: delete this row, and the crisis reads no attribute.]
       - {use: crisis,            role: edge,      key: attr.spirit.will, side: actor, level: minor, per: mid}
-      # B11.66 (`18_DETERMINISM_notice_is_a_draw` edit 5; U1 §3 site `notice`): WHAT A BYSTANDER BRINGS TO SEEING A DEED DONE IN FRONT OF HIM, read at `epistemic.py::notice` (through the two
+      # B11.66 (`18_DETERMINISM_notice_is_a_draw` edit 5; U1 §3 site `notice`): WHAT A BYSTANDER BRINGS TO SEEING A DEED DONE IN FRONT OF HIM, read at `notice.py::notice` (through the two
       # barrier maps of `queries/cache.py`) and only at `Fixtures.notice_arm: on`. The `dice` row keys his `inquiry` skill, read through the one pool rule (`pool_of`) at the
       # skill's held rank, `pool_default` where he holds none; it names no `add:` or `floor:`, so the pool is the score. The `edge` row keys his Perception, one `minor` step of
       # sigma for each point above or below the scale's mid-point (as `crisis`'s Spirit row), read by the one `edge` reader. A reader reads one row of each role, at exactly this
@@ -6672,6 +6715,7 @@ tables:
         march:          -0.5    # reasoned: `remit:dispatch`-eligible -- an army sent under an office's remit, `dispatch`'s own cell
         declare:        -0.5    # B21b.11 [ASSUMPTION; content, Jordan to correct]: `remit:dispatch`-eligible -- a war opened under an office's remit, `march`'s and `dispatch`'s own cell
         conspire:        0.4    # B21b.18 [ASSUMPTION; content, Jordan to correct]: `own`-eligible, a plot against a seat's holder -- rank defied where `retain`'s and `declare`'s rank is exercised, the opposite lean at a smaller size
+        "deed:plot.declined": 0.0   # BONDS/1 (W2): `deed:forgive.failed`'s reason -- a lost draw writes nothing, and without a cell it would be judged as the act it failed to be [ASSUMPTION; medium; Jordan to correct]
         retain:         -0.6    # B21b.16 [ASSUMPTION; content, Jordan to correct]: `remit:confer`-eligible -- a seat taking a man into its service under its own remit, `confer`'s -0.8 and `dispatch`'s -0.5 between: the offer is rank exercised, and the man may refuse it
         carry:          null    # carried absence: the old table refused this cell as "the lowest-magnitude, weakest-justified cell in the set"
         build:          null    # reasoned: `own`-eligible, and the row names no rank -- a works held by its maker, whoever he is
@@ -6727,6 +6771,7 @@ tables:
         confer:         -0.4    # carried: office and title pass down established forms of investiture
         open_case:      -0.4    # carried: a case runs the stage-and-terms template -- procedure by precedent
         oblige:         -0.3    # carried: duty-taking has the same ancestral shape as any tie
+        "deed:duty.declined": 0.0
         release:         0.3    # carried: the un-binding -- runs opposite `tie / knot`
         construe:        0.5    # derived: a deliberate reading of the terms for THIS case rather than as they have been read
         challenge:      -0.3    # derived (weak): the duel pair is a formal, established form (ED-IN-0261)
@@ -6742,6 +6787,7 @@ tables:
         march:          null    # reasoned: the row says nothing of where the decision to march is sought
         declare:        null    # B21b.11 [ASSUMPTION; content, Jordan to correct]: the row says nothing of whether a declaration returns to or breaks a form -- considered, no lean
         conspire:        0.3    # B21b.18 [ASSUMPTION; content, Jordan to correct]: a plot ends a holder by no form -- the end over the way, smaller than `succeed`'s -0.6 the other way
+        "deed:plot.declined": 0.0
         retain:         null    # B21b.16 [ASSUMPTION; content, Jordan to correct]: the row says nothing of whether an offer of service returns to a form or breaks one -- considered, no lean
         # no source (draft §3.2, "the other 28")
         carry:          null
@@ -6795,6 +6841,7 @@ tables:
         march:          -0.4    # reasoned: `sides_of` divides the claimants into sides and the loss lands on the other one -- war for one's own against another; `requisition`'s reason, stronger
         declare:        -0.5    # B21b.11 [ASSUMPTION; content, Jordan to correct]: war declared for one's own faction against another, `march`'s -0.4 a notch stronger -- the act names the side before any field is fought
         conspire:       -0.5    # B21b.18 [ASSUMPTION; content, Jordan to correct]: a plot gathers a faction's men against another's holder -- for one's own, `retain`'s -0.5
+        "deed:plot.declined": 0.0
         retain:         -0.5    # B21b.16 [ASSUMPTION; content, Jordan to correct]: a man bound to one's own seat, and against a rival's tie where he has one -- for one's own, `declare`'s -0.5 (a seat's gain, not a faction's war)
         build:          null    # reasoned: beneficiary `none` -- who gains from the fabric is a world read (its `beneficiary_note`)
         found:          null    # reasoned: beneficiary `none`, for `build`'s reason
@@ -6925,6 +6972,7 @@ tables:
         commit:         -0.4    # derived: binds regardless of what later calculation would recommend
         release:         0.3    # derived: the un-binding
         oblige:         -0.3    # derived: duty-taken -- the vow's own form
+        "deed:duty.declined": 0.0
         accept:         -0.3    # v11 CR-87: `fight`'s cell (accepting is fighting); was -0.3, "accepting the challenge as offered"
         tie:            -0.2    # derived: a bound tie
         knot:           -0.2    # B25.19: the `tie / knot` cell, carried to each half of the split
@@ -7076,6 +7124,7 @@ tables:
         work:            0.4    # carried: presence converted into yield
         research:        0.3    # carried: the lower-cost, calculated route to a finding
         oblige:         -0.3    # derived (re-homed from the old sacred cell): duty-taken has the vow-shape of `commit`
+        "deed:duty.declined": 0.0
         tie:            -0.4    # derived (re-homed from the old sacred cell): the consecrated bond -- binding oneself, as `commit`
         knot:           -0.4    # B25.19: the `tie / knot` cell, carried to each half of the split
         fight:          -0.3    # v11 CR-87 (ED-IN-0340): violence costs on every axis; was +0.3, "derived: the attempt (ED-IN-0261)"
@@ -7087,11 +7136,13 @@ tables:
         "deed:person.died":   0.6   # derived: `fight`'s attempt (+0.3) carried to its end -- the disagreeable act done for the outcome, twice the attempt
         "deed:body.changed":  0.3   # derived: `fight`'s attempt landed short of death -- `fight`'s own cell
         give:           -0.2    # reasoned: the row writes no return to the giver -- the non-ledger counterpart of `exchange` and `transfer`; mild
+        "deed:give.declined": 0.0
         forgive:        -0.3    # B28.05 [ASSUMPTION; content; Jordan to correct; revert: the cell null and `forgive` back in `uncelled:` with its old reason]: reasoned -- `give`'s reading, larger: the row writes no return to the forgiver at all, so it is done because it is right and for no end it buys
         "deed:forgive.failed": 0.0   # as `selfish_selfless`'s cell above: same reason, revert together
         march:           0.4    # reasoned: `fight`'s attempt, larger because the casualties land on many others -- defenders and one's own claimants -- for the outcome
         declare:        0.3     # B21b.11 [ASSUMPTION; content, Jordan to correct]: a war opened as the means to an end, smaller than `march`'s 0.4 because no casualty is yet caused
         conspire:        0.5    # B21b.18 [ASSUMPTION; content, Jordan to correct]: men gathered as the means to a holder's fall -- `retain`'s 0.3, the outcome over a scruple, larger because the end is a man's seat
+        "deed:plot.declined": 0.0
         retain:          0.3    # B21b.16 [ASSUMPTION; content, Jordan to correct]: a man's loyalty sought as the means to a seat's strength -- `declare`'s 0.3, the outcome over a scruple about whose service it is
         migrate:         0.4    # reasoned: `move`'s journey (`_relocate`, one body for both) and `move`'s reason, smaller for a settled choice than for flight
         survey:          0.3    # reasoned: intelligence before action -- `research`'s calculated route to a finding

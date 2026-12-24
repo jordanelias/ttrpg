@@ -575,7 +575,7 @@ DEFAULT_FIXTURES = Fixtures(
     standing_band_floors=(500,),       # `H-223`, swept () (control) / (500,) (SHIPPED) / (250, 500, 750)
     # REM-50: WHERE A SETTLEMENT'S HUNGER BANDS FALL, in whole SEASONS OF FOOD ON HAND: the first floor is
     # `hungry`'s, the second `lean`'s (`world_q.HUNGER_FLOOR_BANDS`); `starving` (a shortfall in the next
-    # draw) is not a floor. Read ONLY by `world_q.hunger`, a report the loop never reads. `()` is the
+    # draw) is not a floor. Read ONLY by `world_q.hunger`, which the bodies pass and the season's card draw read; `loop/matter.py::_hardship_crossings` reads its `starving`, `fed` and `empty`. `()` is the
     # CONTROL: no floor band, so `starving` or `fed`.
     # [JUSTIFIED: engine/season/hole_register.yaml H-242 -- `site: Fixtures hunger_band_floors`, graded `assumption`; no document gives where a settlement's hunger bands fall, so the floors are injected and swept () / (1, 2) / (2, 4)]
     hunger_band_floors=(1, 2),         # `H-242`, swept () (control) / (1, 2) (SHIPPED) / (2, 4)
@@ -584,6 +584,13 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; Jordan to correct; revert: `0`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2276 -- `site: Fixtures dearth_store_seasons`, graded `assumption`; no document gives the number, the card ships 2]
     dearth_store_seasons=2,            # `H-2276`, swept 0 (control) / 1 / 2 (SHIPPED) / 4
+    # v17 HARDSHIP/1: THE SHARE OF THE REALM'S PEOPLED SETTLEMENTS, as (numerator, denominator), whose hunger makes a dearth and ends one. Read ONLY by
+    # `loop/matter.py::_hardship_crossings`: a dearth begins when the hungry towns reach the first and ends when they fall below the second.
+    # [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2309 -- `site: Fixtures dearth_opens_share`, graded `assumption`; no document gives how much of a realm must starve for it to be a dearth]
+    dearth_opens_share=(1, 2),         # `H-2309`, swept (1, 4) / (1, 2) (SHIPPED) / (3, 4)
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2310 -- `site: Fixtures dearth_closes_share`, graded `assumption`; no document gives how far hunger must recede for a dearth to be over]
+    dearth_closes_share=(1, 4),        # `H-2310`, swept (1, 10) / (1, 4) (SHIPPED) / (1, 2)
     # S12.1 gates verbs on `condition` against per-kind band FLOORS. S22 assigns "band
     # coefficients" and "the obstacle floor" to params; the params document proposes NO
     # VALUES, so these are harness fixtures and A31c sweeps them. S42.2.1 names "three band
@@ -627,6 +634,11 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `()`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-26 -- `site: Fixtures territory_yield_scale`, graded `assumption`; a card's scale is a drawn world-gen term the source states no value for, so it is injected empty and the cards (`tensions.yaml`) carry the numbers]
     territory_yield_scale=(),         # `H-26`, `()` (control, SHIPPED) / a card's `yield_scale` rows
+    # E01 (v17 DRW-1): THE SEASON DRAW'S LIMITS.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2241 -- `site: Fixtures cards_per_territory, cards_per_realm, card_recurrence_seasons`, graded `assumption`: no source states them]
+    cards_per_territory=1,            # `H-2241`, the most cards one territory takes in a season
+    cards_per_realm=3,                # `H-2241`, the most in the realm in a season
+    card_recurrence_seasons=8,        # `H-2241`, seasons before a card may fall on the same place again
     # B47.08 (H-550): THE TENSION'S GOAL ROWS, the drawn card's `Goal`s, carried by the world that drew them: `build_realm(tensions=True)` sweeps a NEW Fixtures value
     # holding them (never a mutation of this default), and `data/goals.py::goal(id, fx)` and `world_rows(fx)` read them, so the person-side readers (`decision/`, AX-2:
     # no World) and the world-side ones read one source, two worlds in one process keep their own rows and a snapshot resumes only under them (`fixtures_digest`).
@@ -1835,7 +1847,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-483 -- site: Fixtures self_told_floor, graded `assumption`; no document gives how far he must credit a teller before he believes a thing of himself, so it is injected at the control and swept 0 / 0.5 / 0.75]
     self_told_floor=0.0,               # `H-483`, swept 0 (control, SHIPPED) / 0.5 / 0.75
     # `H-496` (B11.66; `18_DETERMINISM_notice_is_a_draw` edit 6). WHETHER A BYSTANDER'S SEEING A DEED IS A DRAW, AND HOW HARD IT IS TO SEE: `notice_arm` `off` is the CONTROL (every pair
-    # `observers_for` admits deposits, today's fan) and `on` SHIPS (v16 R07.fi, B98.18); `on` draws each non-party witness of a deed once (`epistemic.py::notice`, read at `loop/witness.py::witness`), at the obstacle `notice_ob` names --
+    # `observers_for` admits deposits, today's fan) and `on` SHIPS (v16 R07.fi, B98.18); `on` draws each non-party witness of a deed once (`notice.py::notice`, read at `loop/witness.py::witness`), at the obstacle `notice_ob` names --
     # a member of `rosters.yaml: difficulty_levels`, sized by `difficulty_ob` -- plus one level where the channel is not presence, one where the kind is covert, and the doer's live cover's
     # quality. An arm outside `rosters.yaml: notice_arms` is refused at read; a level outside the roster is refused at load. R07.fi B98.18 flipped the arm and B98.19 set the level.
     # [ASSUMPTION; medium; Jordan to correct: the starting level was `routine` -- basis: OBS's control arm uses `routine`; superseded by `plain` below.]
