@@ -144,7 +144,7 @@ def _offered(w, pid, rid):
 
 def test_an_addressee_takes_one_answer_to_a_writ():
     """B43.11 (ED-FA-0059): `opening_set` forms `comply`, `evade / defy` and `construe` on one writ (the test after it), the ranker's list (the player's sheet) holds all three, and the
-    scenes `release` packs from it carry ONE answer, the first in his sampled order, `construe` counted among them (ORDERS/3): so no man answers the one writ twice in one deliberation, whether
+    scenes `release` packs from it carry ONE answer, the first in his sampled order, and `construe` (a reading) beside it (ORDERS/3: a reading that may be impossible never displaces the answer): so no man complies and defies the one writ in one deliberation, whether
     the automated chooser or a player who named both packs it. CONTROL: the ranker's own list holds both answers. Drawn per candidate, so the order is the sampler's and not the score's."""
     from random import Random
     from engine.season.decision import assemble
@@ -152,7 +152,7 @@ def test_an_addressee_takes_one_answer_to_a_writ():
     w, d = _issue_scene()
     rec = w.persons[OTHER]
     rid = w.records["rec:fa_is"].id
-    answers, checked = set(THREE), 0
+    answers, checked = {"comply", "evade / defy"}, 0
     for q in world_q.questions_for(w, rec):
         ranked = make_ranker(w.fixtures, draw=lambda pid, purpose: Random(f"{pid}{purpose}"))(rec, assemble(rec, q, 12))
         whole = [c.verb for c in ranked if c.subject == rid and c.verb in THREE]
@@ -161,7 +161,7 @@ def test_an_addressee_takes_one_answer_to_a_writ():
         scenes = release(rec, ranked, 99, w.fixtures, lambda *a: "_".join(a), q)
         packed = [a.verb for sc in scenes for a in sc.acts if a.payload and a.payload.get("subject") == rid and a.verb in THREE]
         assert set(whole) == set(THREE), whole
-        assert packed == [next(v for v in whole if v in answers)], (whole, packed)
+        assert [v for v in packed if v in answers] == [next(v for v in whole if v in answers)] and "construe" in packed, (whole, packed)
         checked += 1
     assert checked >= 1
 
