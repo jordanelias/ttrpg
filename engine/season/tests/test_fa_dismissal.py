@@ -11,6 +11,7 @@ from ..boot.realm import build_realm
 from ..data.matrix import Step, WriteClass
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.matter import _die
+from ..queries.person_q import vacant_named
 from ..queries.world_q import commands
 from ..state import gate as G
 from ..state.carriers import Act
@@ -120,6 +121,31 @@ def _dismissed(w, d, king, marshal, tag) -> bool:
                                                 payload={"subject": MARSHAL})):
             break
     return _banned(w, marshal)
+
+
+def test_a_dismissal_tells_no_hearer_the_dismissers_seat_is_empty():
+    """ORDERS/1 (W5). The ban a dismissal opens is on the dismisser's own seat; a hearer must read the DISMISSED man's seat as empty and
+    learn nothing of the dismisser's. FALSIFIER: any ledger naming the duchy vacant. CONTROL: somebody names the Marshal's seat vacant."""
+    checked = 0
+    for seed in range(8):
+        w = build_realm(seed)
+        d = SeasonDriver(w)
+        king, marshal = _holder(w, THRONE), _holder(w, MARSHAL)
+        for attempt in range(6):
+            w.step, w.frozen = Step.RESOLVE, False
+            out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id=f"fa_hear_{seed}_{attempt}", actor=king, verb="revoke", via=DUCHY,
+                            payload={"subject": MARSHAL})], contest_max_depth=w.fixtures.get("contest_max_depth"))
+            if "tenure.closed" in [e.kind for e in out]:
+                break
+        if not _banned(w, marshal):                  # a Partial or a resisted strip opens no ban
+            continue
+        checked += 1
+        w.log.extend(out)
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        heard = [p for p in w.persons.values() if vacant_named(p.ledger, MARSHAL)]
+        assert heard, "nobody heard the Marshal's seat fell empty"
+        assert not [p.id for p in w.persons.values() if vacant_named(p.ledger, DUCHY)], "the dismisser's seat read as empty"
+    assert checked >= 3, checked
 
 
 def test_dismiss_then_pardon_through_the_ducal_seat():

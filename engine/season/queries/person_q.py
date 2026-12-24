@@ -2114,11 +2114,12 @@ class LedgerReader:
     deposited at and fading is computed here, where it is read (`state/ledgers.py::present_confidence`);
     weighing never rewrites a claim."""
 
-    def __init__(self, claims, weigh=None, *, tick: int = 0, decay: int = 0):
+    def __init__(self, claims, weigh=None, *, tick: int = 0, decay: int = 0, fades: bool = False):
         self._claims = list(claims or [])
         self._weigh = weigh
         self._tick = tick
         self._decay = decay
+        self._fades = fades                 # `Fixtures grievance_fades`: a claim read at present confidence 0 is not admitted (`_rank`)
 
     def present(self, c) -> int:
         """`c`'s confidence AS THIS READER HOLDS IT, at the `tick` it was constructed with: the deposit less
@@ -2171,17 +2172,22 @@ class LedgerReader:
         -- and, under a `weigh`, *best supported* first (`_support`). Strict `>`, so the first
         found wins a tie, in both forms.
 
-        ⚠ ONE OWNER: `read` and `latest_about` both call it, so neither carries its own copy of the
+        ⚠ ONE OWNER: the comparison is `_rank`'s, which this, `read` and `latest_about` call, so none carries its own copy of the
         loop (`ci_common.load_yaml`'s docstring records the anti-pattern: *"a single-owner comment
         asserting a property the tree lacks is worse than no comment"*)."""
+        return self._rank([c for c in self._claims if match(c)])
+
+    def _rank(self, matches):
+        """`_best`'s comparator over claims already matched. The fade is read here, on the matches alone, so a question about
+        one cell does not price every claim in the ledger."""
+        if self._fades:
+            matches = [c for c in matches if self.present(c) > 0]
         if self._weigh is None:
             best = None
-            for c in self._claims:
-                if match(c) and (best is None
-                                 or (c.when, self.present(c)) > (best.when, self.present(best))):
+            for c in matches:
+                if best is None or (c.when, self.present(c)) > (best.when, self.present(best)):
                     best = c
             return best
-        matches = [c for c in self._claims if match(c)]
         best, best_key = None, None
         for c, s in zip(matches, self._support(matches)):
             key = (s, c.when, self.present(c))
@@ -2194,7 +2200,7 @@ class LedgerReader:
         # (`data/requires.py: WORLD_ONLY_STEMS`) -- UNKNOWN, so clause 4 never declines on it.
         if str(predicate).partition(":")[0] in WORLD_ONLY_STEMS:
             return UNKNOWN
-        best = self._best(lambda c: c.subject == subject and c.predicate == predicate)
+        best = self._rank([c for c in self._claims if c.subject == subject and c.predicate == predicate])
         return UNKNOWN if best is None else best.value
 
     def latest_about(self, subject):
@@ -2205,20 +2211,20 @@ class LedgerReader:
         predicate the caller already knows, and a telling does not know one -- `tell`'s `requires`
         cell is *the teller holds a claim on the subject*, with no predicate in it.
 
-        ⚠ AND IT REUSES `read`'s COMPARATOR RATHER THAN RESTATING IT -- through `_best`, which
+        ⚠ AND IT REUSES `read`'s COMPARATOR RATHER THAN RESTATING IT -- through `_rank`, which
         both methods call. `CLAUDE.md` §8: the rule lives once. MOST RECENT, THEN MOST
         CONFIDENT is this class's answer to *a ledger may hold two claims about one thing*, and a
         second copy of that key anywhere would be a second owner of which belief a person holds --
         free to drift, and drifting silently, because both orderings agree until the day two
         claims tie on `when`."""
-        return self._best(lambda c: c.subject == subject)
+        return self._rank([c for c in self._claims if c.subject == subject])
 
     def belief_among(self):
         """THE ONE CLAIM THIS READER WOULD ANSWER FROM, over every claim it holds -- `_best`'s
         comparator with no subject or predicate filter. For a caller that has already narrowed the
         ledger to one cell (`person_q._pair`) and wants `read`'s ordering without reaching
         into a private name."""
-        return self._best(lambda _c: True)
+        return self._rank(self._claims)
 
 
 #: The site whose `gate` row names the held value and the threshold fixture the Thread gate reads (B04.06; U1 §8). It is the one
@@ -2562,13 +2568,14 @@ def drifted(before, band: float, sel: int, whole_band: bool = False):
     return after
 
 
-def lossy_copy(value, stem: str, sel: int, band: float, spare: Optional[str] = None):
+def lossy_copy(value, stem: str, sel: int, band: float, spare: Optional[str] = None, ceiling: Optional[int] = None):
     """v12 B26.07: A COPY MADE AT `Partial`, BY EXACTLY ONE OF TWO MECHANISMS AND NEVER BOTH -- the shape dispatch of `loop/witness.py::
     _told_value` (v10 `15b`, r2 `02` §A.10), moved here so a told copy and a written one (`create_record`'s `account`,
     `loop/effects_information.py`) are ONE rule. (1) A `content:<kind>` value whose addressee list holds more than one id loses exactly
     one, picked by `sel`, never `spare` (the hearer: a rumour never relieves him of a duty) and never the last (§A.10.1). (2) An AMOUNT
     (`value` a number on a `data/verbs.py: QUANTITY_STEMS` stem) moves within `band` (`drifted`, §A.10.2). Anything else is copied
-    verbatim. Spends no draw: `sel` is the caller's hash."""
+    verbatim. A drifted CONDITION never passes `ceiling` (the callers pass `Fixtures.condition_scale`: a condition has a top and no other amount here does).
+    Spends no draw: `sel` is the caller's hash."""
     if stem == RECORD_CONTENT.get("predicate") and isinstance(value, tuple):
         addressee = RECORD_CONTENT.get("addressee")
         to_ids = dict(value).get(addressee)
@@ -2580,7 +2587,8 @@ def lossy_copy(value, stem: str, sel: int, band: float, spare: Optional[str] = N
                 return tuple((k, new_to if k == addressee else v) for k, v in value)
         return value
     if isinstance(value, (int, float)) and not isinstance(value, bool) and stem in _verbs.QUANTITY_STEMS:
-        return drifted(value, band, sel)
+        after = drifted(value, band, sel)
+        return min(after, ceiling) if ceiling is not None and stem == "condition" else after
     return value
 
 
@@ -3320,8 +3328,7 @@ def belief_contradicts(p: Person, row: "VerbRow", subject: str, operands: dict,
     `False` is the reading above, exactly."""
     if (row.requires or "").strip() in NO_PRECONDITION:
         return False
-    ledger = [c for c in p.ledger if present_confidence(c.confidence, c.when, tick, decay) > 0] if fades else p.ledger
-    return evaluate(row.requires_typed, LedgerReader(ledger, weigh, tick=tick, decay=decay),
+    return evaluate(row.requires_typed, LedgerReader(p.ledger, weigh, tick=tick, decay=decay, fades=fades),
                     binding_of(p.id if actor is None else actor, operands, via)).value is False
 
 
