@@ -7,13 +7,13 @@ Times are UTC and are targets, not measurements.
 
 ## 1. Launch now
 
-Seven, beside the six repair sessions already running. All branch from `main`.
+Seven, beside the six repair sessions already running (an eighth, L8, has been added since: 1.6). All branch from `main`.
 
 **1.1 Three that no design can change.** Merge each as soon as it passes (§3.4).
 
 | # | title | model | may write | why it is certain |
 |---|---|---|---|---|
-| L1 | Make a season run faster, same result | Sonnet | `engine/season/epistemic.py::observers_for`, its caller in `loop/witness.py` | open, not started, in `HANDOFF_IN.md` (row "Test-suite and season-loop speed work"). One seed of a two-season `aperture` did not finish in 110 s here [V]. Every track reads three seeds, twice, so this is paid back many times |
+| L1 | Make a season run faster, same result | Sonnet | see 1.6: `world_q.py::practice`, `sigma.py::odds_of`, `containment.py::descendants`, `queries/cache.py` | open, not started, in `HANDOFF_IN.md` (row "Test-suite and season-loop speed work"). Two seasons at one seed take minutes [V]. Every track reads three seeds, twice, so this is paid back many times |
 | L2 | Re-measure the battle contact table | Sonnet | `references/mb_contact/duel_grid.json`, `engine/engine_params/mb_contact.json` | `python tools/export_mb_contact.py --check` refuses: table `32c4cee2531c`, tree `a42db1e31d15` [V]. `H-1325` says a full re-run is owed. 1,842 cells [V]. v16 took 5 to 8 hours (`03_planning_inputs.md` §2). Machine time, few tokens |
 | L3 | Make two pass conditions readable | Sonnet | `engine/season/harness/decision_spread.py`, `harness/aperture.py`, and, only if the trace ends there, the loser's write in `loop/effects_army.py` | R-08.a stands `unread`: nothing prints a tied pair's score. R-07.c stands `no`: the losing side's receipt reads 0, 0, 0 while fields are fought 9, 4, 3 [V, `requirements.yaml`] |
 
@@ -31,7 +31,7 @@ the mechanism. The risk is some rework.
 
 | # | title | model | writes | why |
 |---|---|---|---|---|
-| L7 | Map the code the ninety-day season must change | Opus subagent of the coordinator | `proposals/2026-12-24-coordination/07_days_season_map.md` | the season is ruled (`R14`, `R23`, #769 part 9 §2) and is the largest build. The words "lap" or "laps" are on lines of 45 or so season files, most in `queries/person_q.py`, `queries/world_q.py`, `loop/driver.py`, `loop/witness.py`, `loop/deliberate.py` [V, by grep]. Nobody has listed what each use needs to become |
+| L7 | Map the code the ninety-day season must change | Opus subagent of the coordinator | `proposals/2026-12-24-coordination/07_days_season_map.md` | the season is ruled (`R14`, `R23`, #769 part 9 §2) and is the largest build. The words "lap" or "laps" appear in 39 season files outside the tests, most in `queries/person_q.py`, `queries/world_q.py`, `loop/driver.py`, `loop/witness.py`, `loop/deliberate.py` [V, by grep]. Nobody has listed what each use needs to become |
 
 ### 1.4 The briefs (paste as they stand)
 
@@ -55,7 +55,7 @@ the mechanism. The risk is some rework.
 > `played:` the command, and its counts at seeds 0, 1, 2 beside the same command on `<base>`. `undone:` what is not
 > done or not checked.
 
-**L1.** "Make a season cheaper to run with no change to any result. Profile first
+**L1** (superseded by 1.6). "Make a season cheaper to run with no change to any result. Profile first
 (`python -m engine.season.harness.aperture 1 --seeds 0` under `cProfile`), and quote the profile. The recorded
 suspect is `epistemic.py::observers_for`, about a fifth of a run when last measured; if the profile now names
 something else within `epistemic.py` or `loop/witness.py`, take that. Proof: `World.content_hash()` equal before and
@@ -108,25 +108,42 @@ with the ruling it rests on. Redesign nothing. Mark whatever part 12 could chang
   245 merges [V, replayed], 321 Python files mention it [V], and five repair sessions are in it now. The split would cost more than it saves today.
 - **Moving the army installer into `boot/`** (#772 change 19, first half): the people/history/boot repair session has it, since the red test is
   `test_boot_module.py` [I: confirm with that session].
-- **The span reader** (#769 part 11 §5.1): ruled for the first stage, but part 12 is rewriting its statement. Launch it the moment part 12 lands (§2.2).
+- **The span reader** (#769 part 11 §5.1): ruled for the first stage, but part 12 is rewriting its statement. Part 12 landed at 05:42 and it is launched as L8.
 - **Peace by letter or envoy** (`ED-FA-0058`): needs L5's first pull request and change 6. It is a plan track.
 - **Four-season base readings:** wait until the repair sessions have merged; before that they measure broken play.
 - **The Godot kernel and view client** (exempt from the port gate, `CLAUDE.md` §6): `valoria-game` is not attached (§5, J3).
 
-### 1.6 Launched at about 05:43, and one message still to send
+### 1.6 Launched at about 05:43, and two messages still to send
 
-L1 to L6 are running as sessions and L7 as a subagent (it writes `07_days_season_map.md`; `05` and `06` are collations). They got the tail above, which lacks four things
-the planning collation shows are needed. Send L1 to L6 this, and put it in every later brief:
+**L1 is aimed at the wrong place, and needs this now.** I gave it the handoff's recorded suspect. A profile I ran since (two seasons, seed 0,
+`harness/populated.py::run`, 433 s under `cProfile`) reads `observers_for` at 4.8 s, about 1% [V]. The time is in scoring what people might do:
+
+| where (cumulative, overlapping) | seconds |
+|---|---|
+| `decision/choose.py::rank`, of which `settle_efforts` 168 | 307 |
+| `seam/wrappers/sigma.py::odds_of`, about 199,000 calls | 199 |
+| `queries/world_q.py::practice`, about 200,000 calls, **63 s in its own body** | 85 |
+| `queries/world_q.py::questions_for` | 91 |
+| `decision/options.py::_opening_set` | 49 |
+| `state/containment.py::descendants` | 46 |
+
+> Your target is wrong; it was mine. `observers_for` is about 1% of a run. Start with `queries/world_q.py::practice` (called about 200,000 times in two
+> seasons, 63 of 433 s in its own body), then `seam/wrappers/sigma.py::odds_of` and `state/containment.py::descendants`. Your write set is now
+> those three functions and `queries/cache.py`. Do not touch `decision/choose.py` or `epistemic.py`. A cached answer must be dropped by every write it depends on: name
+> those writes. The proof is unchanged: equal `content_hash()` at seeds 0, 1 and 2, two seasons, and the time before and after.
+
+L1 to L6 are running as sessions, L7 as a subagent (it writes `07_days_season_map.md`; `05` and `06` are collations), and the span reader as **L8**, since
+#769 part 12 has landed. They got the tail above, which lacks four things the planning collation shows are needed. Send L1 to L6 and L8 this, and put it in every later brief:
 
 > Four additions. (1) Run `python tools/session_provision.py` first, and read hashes under Python 3.11 (a `python` and `python3` shim to
 > `/usr/bin/python3.11`, first on PATH): 3.13 gives different ones. (2) Before the pull request, run the test files covering your edit and the
 > subsystem suites they belong to (`python tools/tests_for_diff.py --suite <names> --run`; `--list` names them), not the whole season lane, which can take
-> three hours. (3) Cite a ruling that is not yet on `main` in the pull request, not in a file. (4) Run `methodology-close` once over
+> three hours, but do say which suites you ran. (3) Cite a ruling that is not yet on `main` in the pull request, not in a file. (4) Run `methodology-close` once over
 > your diff before you report `COMPLETE`.
 
 ## 2. The critical path to an adopted plan
 
-Collations `01` to `03` are in, and #771 handed back complete at 05:40 (`79b578b13`). What still moves is #769 part 12 and #773's verb interrogation.
+Collations `01` to `03` are in, #771 handed back at 05:40 (`79b578b13`), and #769 part 12 landed at 05:42 (`43c59d319`). Only #773's verb interrogation still moves.
 Reading and judging split by subject; only the last step is shared.
 
 ### 2.1 Two rules that keep it short
@@ -143,7 +160,7 @@ All are subagents of the coordinator and write into `proposals/2026-12-24-coordi
 | node | model | reads | writes | starts | done by |
 |---|---|---|---|---|---|
 | **F1** conflicts and calls | Fable | `01` (C1 to C36, "Stated as ruled", "Still open"), the seven calls in #772 `00_head.md` | `10_decisions.md` | now | 06:30 |
-| **F2** time and the five spans | Fable | `06_time.md`; #769 parts 2, 9, 11, 12; #773 season adjudication §7; `07_days_season_map.md` | `11_time.md` | part 12 lands, or 07:15 | +35 min |
+| **F2** time and the five spans | Fable | `06_time.md`; #769 part 12 (the current statement) and part 2 (the rulings); #773 season adjudication §7; `07_days_season_map.md`, whose `[P12]` marks it settles | `11_time.md` | now | 07:00 |
 | **F3a, b, c** verbs: courts, orders, seats · news, papers, bonds · force, land, goods | Fable, three at once | `02_verbs.md`; #772 `05`, `06`, `07`; the matching part of #773's interrogation | `12a`, `12b`, `12c` | each when its part of #773 is pushed, or 07:30 | +40 min |
 | **F4** content, the world, institutions | Fable | `05_content.md`; #771 at `79b578b13` | `13_content.md` | as soon as `05` lands | 07:00 |
 | **F5** join | Fable, one | `10` to `13` only | `20_reconciled.md` | when F1 to F4 are in, or 08:30 | +25 min |
@@ -153,7 +170,7 @@ All are subagents of the coordinator and write into `proposals/2026-12-24-coordi
 | **R** review | see 2.4 | the plan | findings | 09:15 | 09:35 |
 | fixes, adoption, launch | O1; the coordinator | the findings | the adopting commit | 09:35 | **10:00** |
 
-If part 12 or the verb interrogation is thin at its cut-off, the plan is adopted at 10:00 without it. About 22 hours then remain.
+If the verb interrogation is thin at its cut-off, the plan is adopted at 10:00 without it. If it is early, every later node moves up; no clock time here is a reason to wait. About 22 hours then remain.
 
 ### 2.3 What each adjudication file must hold
 
@@ -204,11 +221,11 @@ Provisional: O1 to O6 set the final list. Paths are under `engine/season/`. A bo
 
 | track | owns | carries (labels as in `02_verbs.md`) | its merge waits on |
 |---|---|---|---|
-| **OFFER** | **`decision/options.py::opening_set`** | *first pull request:* a verb row can state a need, read by one filter, so that others add rows and stay out of this function. Then 1, 5 (speech), the offer halves of the W items | L4 |
+| **OFFER** | **`decision/options.py::_opening_set`** | *first pull request:* a verb row can state a need, read by one filter, so that others add rows and stay out of this function. Then 1, 5 (speech), the offer halves of the W items | L4 |
 | **PROMPTS** | **`rosters.yaml: occasion_answers`** and its producers' stamps in `questions_for` | 8, 11, 15, 16, 17's row, #771's rows: one at a time, each read alone | OFFER/1; each row's producer |
 | **REFUSE** | **`loop/resolve.py::_fold`**, `data/requires.py`, `WorldReader` | 4, then W-transfer, W-exchange | L4 |
-| **NOTICE** | **`epistemic.py::notice`**, delivery in `loop/witness.py` | 2, W-surveil, 18 last (after 17; its saves with 19) | L1, L5 |
-| **CHOOSE** | `loop/deliberate.py`, `decision/choose.py` | 10; 9 after 4, read alone | L5 |
+| **NOTICE** | **`epistemic.py::notice`**, delivery in `loop/witness.py` | 2, W-surveil, 18 last (after 17; its saves with 19) | L4, L5 |
+| **CHOOSE** | `loop/deliberate.py`, `decision/choose.py` | 10; what prompted each act, recorded on it (part 12 §B7 step 2; stories cannot be read without it); 9 after 4, read alone | L5 |
 | **COURTS** | the court effects in `effects_information.py` and `effects_governance.py`; `world_q` venue functions | 7, W-carry, W-convene, W-determine, W-argue, W-warrant; 23 after 8 | L5/1 |
 | **ORDERS** | order and seat effects | W-construe, W-defy, W-dispatch, W-confer, W-revoke, W-requisition, W-custody | L5/2 |
 | **NEWS** | `person_q.said_of`, `lie_said_of`, `lossy_copy` | W-said_of first, then the paper and telling repairs | none |
@@ -218,10 +235,13 @@ Provisional: O1 to O6 set the final list. Paths are under `engine/season/`. A bo
 | **GOODS** | `venues.yaml`, work and care rows | W-work, W-build, W-train, W-tend, the salt balance | none |
 | **PEOPLE** | `goals.yaml`, `references/npc_registry.yaml` | wants, ties, the old grievance per world (`ED-WR-0077`) | F4 |
 | **EVENTS** | the deck file, `loop/matter.py` | weather, disease, foreign instructions, as data | F4 |
-| **SPANS** | `harness/chronicle.py`, `arc.py`, `strife.py` | the reader; no effect on play | part 12 |
+| **SPANS** (L8, running) | `harness/chronicle.py`, `arc.py`, `strife.py` | the reader; no effect on play. Then the readers for dearth and schism, and the table of troubles (part 12 §B7 step 3) | none |
 | **DAYS** | its own branch, see 3.7 | the ninety-day season | F2; the amended text |
 | **READ-1, READ-2** | nothing in the game | the state of `main` (3.5) | none |
 | **PINS** | `tests/_realm_goldens.py`, `test_lane_caps.yaml`, the two generated files after a bad merge | re-records only when a named group closes | a group |
+
+Part 12 §B7 puts ways for troubles to end (BONDS, WAR, COURTS here) before the era rule, the season in days, the cards and the ending. This list keeps that order. The era rule and
+the ending are not tracks yet: they wait for those three and for J8.
 
 All start at 10:00 and build at once; only a *merge* waits. PROMPTS is the one long chain: its rows follow OFFER and their producers.
 
@@ -285,7 +305,7 @@ seen after the merge, not before.
   push for 90 minutes gets one message; at the next wake with no push, its item is given to another session, starting from its last push.
 - **A limit hit part way.** Everything pushed survives, at most 30 minutes lost. On resuming: read the claims table, wake the sessions in the order of the next line,
   and leave the rest stopped until those are moving.
-- **What must not be starved.** Until 10:00: the F, O and R nodes, the six repair sessions and L1 to L7, nothing else. After it, if limits appear, stop from the bottom: GOODS, EVENTS and
+- **What must not be starved.** Until 10:00: the F, O and R nodes, the six repair sessions and L1 to L8, nothing else. After it, if limits appear, stop from the bottom: GOODS, EVENTS and
   PEOPLE first; DAYS, REFUSE, OFFER and READ-1 last.
 
 ### 3.7 DAYS
@@ -303,7 +323,7 @@ slices that leave half a calendar on `main` (nothing ships switched off, `CLAUDE
 
 | UTC | |
 |---|---|
-| now | F1, F4, O1, O5 beside L1 to L7 |
+| now | F1, F2, F4, O1, O5 beside L1 to L8 |
 | 10:00 | plan adopted; tracks start |
 | 16:00 | group 1 and most of group 2 on `main`; first pin record; first read of requirement 5 |
 | 22:00 | DAYS decision; the stop test of #772 `03_order.md` §3: if requirement 5 has not moved past re-run spread, no more prompt rows, and those sessions move to §4 |
@@ -320,7 +340,7 @@ In this order. An item is taken only if it still holds when it is read.
 
 1. Items marked "not ready" at the review, and late hand-backs, once a card is written.
 2. New reds from READ-1; then failing season tests that survive the repair sessions (52 of 78 had no recorded cause, `00_register.md`).
-3. The span reader's second step: eras cut as ruled in R18, R19 and R29 (#769 part 11 §3). It changes play.
+3. The era rule as ruled in R18, R19 and R29 (#769 part 12 §B5; §B7 step 4), once wars can end. It changes play. The ending follows it, if J8 is answered.
 4. Conditions 4.a, 4.c2, 4.c4 and 4.c5, one session each, following one failed instance by hand to its first missing fact.
 5. Content that is data only: offences, kinds of order, cards, institutions (F4), each shipped on and marked `[ASSUMPTION; Jordan to correct]`.
 6. Work held only for want of a design: the admitting side of joining a faction, flight from a fight (ruled 14 December), a council's grant of a levy.
@@ -346,6 +366,7 @@ started to use them (`CLAUDE.md` §0).
 | **J5** | Only a faction's head may declare war: is that yours? The collation found no words of yours for it | build it last, in one change that can be removed | four of the five wars seen in saved runs would not have happened |
 | **J6** | The ninety-day season amends ratified architecture. You approved the amendment, not its text. May it merge before you have read the text? | build on the branch; hold its merge until you have | the largest piece may miss the deadline waiting for you |
 | **J7** | Requirement 1 is judged on one run. Read it as two of three? | leave the condition as it is and report both readings | requirement 1 may read unmet for a reason that is not in the game |
+| **J8** | #769 part 12 §A asks three: how your game ends if someone else brings the peace; whether prisoners a court sentenced keep a war open; which treaties count as control | take its three recommendations wherever a built item needs one, and leave the ending unbuilt | the ending cannot be reached today in any case, because no trouble ever ends |
 
 ### 5.2 Risks
 
@@ -356,7 +377,7 @@ started to use them (`CLAUDE.md` §0).
 | Common people stop moving (about a quarter of all acts, L4), and nothing fills the gap | act counts fall and nothing rises | it merges alone and READ-2 reads next. The ruling stands either way |
 | Six repair sessions and L1 to L6 meet in the same functions | condition 2 fails | the repairs merge first; the others take `main` in again |
 | A test is repaired by recording what the broken game now does | condition 5; a pin moved with no cause named | goes back |
-| The season is too slow to read often | a two-season, one-seed reading was stopped unfinished at 110 s [V] | L1 first; readings at two seasons; four seasons only at the end |
+| The season is too slow to read often | two seasons at one seed took 433 s under the profiler, and a plain `aperture 2` reading was stopped unfinished at 110 s [V] | L1 first; readings at two seasons; four seasons only at the end |
 | The coordinator's own context fills | it repeats a check or loses a claim | its state is the claims table, the known-red list and this file, all pushed; a successor can start from them |
 | The plan is not finished by the stop | expected: v16 needed about 40 hours to its last track (`03` §3.1) | the order in §3.6 and §4 decides what is lost |
 
