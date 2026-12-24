@@ -36,7 +36,7 @@ def _deck(*rows) -> tuple:
 def _draws(w) -> list:
     """`(tick, place, card)` of every `card.drawn` in the log."""
     return [(e.emitted_at, o.subject, o.predicate.partition(":")[2])
-            for e in w.log if e.kind == "card.drawn" for o in e.observed]
+            for e in w.log if e.kind in tensions.CARD_KINDS for o in e.observed]
 
 
 def _matter(w, d, seasons: int) -> None:
@@ -120,7 +120,7 @@ def test_a_drawn_card_writes_the_record_and_nothing_else_and_the_place_learns_it
     cards = [c for c in wrote[1] if c == ("Rung", "card")]
     assert len(cards) == 2 and sorted(wrote[1]) == sorted(wrote[0] + cards), "nothing but the two records differs"
     assert len({e.id for e in emitted}) == len(emitted), "each Event goes to WITNESS once"
-    assert sum(e.kind == "card.drawn" for e in emitted) == 2
+    assert sum(e.kind in tensions.CARD_KINDS for e in emitted) == 2
 
     d2 = SeasonDriver(w2 := build_realm(0, tensions=False))
     with tensions.deck_replaced(deck):

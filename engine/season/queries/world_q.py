@@ -31,6 +31,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_
 from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `mortal_terms`' pool rule, one owner
 from engine.dice_engine.fmath import ltr_sum
 
+from ..data.tensions import CARD_SPELL
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
@@ -63,6 +64,7 @@ from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifi
 from ..data.verbs import KIND_VERB
 from .person_q import instrument_ground, instrument_parties, kept
 from ..data.arrangements import determining_arrangement
+from .person_q import cited_said, held_cites      # v17 OFFER/5: what he could cite
 from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
 from .person_q import DUTY_OATHS, DUTY_PROBATION, SOVEREIGN_FACTION, TIE_KIND, containing_rung_of   # the sovereign's faction; B12c.18: the oath's kind
 # IN-09: the Record kinds a held document is an occasion for, derived off the verb table's rows;
@@ -121,7 +123,7 @@ from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOUR
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
-from ..state.carriers import Claim, Person, Proposition, Question, Said, Site, Tenure, in_custody, subject_of
+from ..state.carriers import Act, Claim, Person, Proposition, Question, Said, Site, Tenure, in_custody, subject_of
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,
 # which may not import this module. These names are the same function objects as `state/containment`'s.
@@ -134,7 +136,7 @@ from ..state.containment import ancestry, home_map, home_of, home_of_one  # noqa
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
-from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, purview_of, provide_land_holder, purview_reaches, scope_reaches, sits_over
+from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, purview_of, provide_land_holder, purview_reaches, scope_reaches, sits_over
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
@@ -845,6 +847,27 @@ def venue_backlog(w: World, venue: str) -> int:
                and (slot_venue(w, d) == venue or venue in ancestry(w, place_of(w, d["matter"]) or "")))
 
 
+def citable_to(w: World, p: Person, matter: str) -> tuple:
+    """v17 OFFER/5 (W5, change 5): THE IDS `p` COULD FILE IN A SPEECH ON `matter` -- his claims about it (`person_q.held_cites`) and the Records he holds, each kept only where `filings`, the one reader the
+    fold itself asks, admits it beside the ones already kept; `()` where the matter names no case file. Stamped on the question (`questions_for`) so `decision/`, which holds no World, offers no empty speech."""
+    case = case_file_for(w, matter)
+    if case is None:
+        return ()
+    # The case file is citable (`filings` admits it: a judge who holds nothing else still has it to file); any other Record counts only for the matter its own content is about (`options._opening_set` reads it so).
+    about = sorted(r for r in held_record_ids(w, p)
+                   if r == case or (isinstance(w.records[r].subject_matter, dict) and w.records[r].subject_matter.get("terms") == matter))
+    p_ids = [c.id for c in held_cites(p.ledger, matter)] + about
+    wanted = set(p_ids)
+    said = {c.id: cited_said(c) for c in p.ledger if c.id in wanted}
+    kept: list = []
+    for cid in p_ids:
+        trial = {"subject": matter, CITES_KEY: [*kept, cid], CITED_KEY: {k: said[k] for k in [*kept, cid] if k in said}}
+        f = filings(w, Act(id="citable", actor=p.id, verb="speak", payload=trial))
+        if f.refused is None and f.case is not None:
+            kept.append(cid)
+    return tuple(kept)
+
+
 def sittings_before(w: World, p: Person) -> list[tuple]:
     """THE FIRED SITTINGS WITH A MATTER BEFORE `p`'s BENCH, AND THE CLAIM BY WHICH HE KNOWS EACH FIRED --
     `[(date id, claim, (matter, ...)), ...]` in docket order. v9 SC-01 fired-slot step (H-163 limit 2,
@@ -992,8 +1015,9 @@ def docket_question(w: World, p: Person) -> Optional[Question]:
     matters = tuple(m for m in dict.fromkeys(d["matter"] for d in w.docket if d.get("matter") is not None)
                     if m in found)
     about = _reader_at(w, [c for c, _ in reached]).belief_among()
-    return Question(f"q:docket:{'|'.join(matters)}", "claim_landed", (), about.id,
-                    classes=tuple((m, MATTER_CLASS) for m in matters))
+    return _stamped(Question(f"q:docket:{'|'.join(matters)}", "claim_landed", (), about.id,
+                             classes=tuple((m, MATTER_CLASS) for m in matters)), (), w,
+                    named=tuple((i, "citable") for m in matters for i in citable_to(w, p, m)))
 
 
 def opening_event_of(w: World, case: Optional[str]) -> Optional[str]:
@@ -1951,14 +1975,31 @@ def season_term(w: World, term: str, tick: Optional[int] = None):
     return SEASON_TERMS[SEASONS_OF_YEAR[season_of_year(w, tick)]][term]
 
 
+def _droughted(w: World, territory: str, tick: int) -> bool:
+    """HAS A `card.spell` FALLEN ON `territory` IN `tick`'s YEAR, AT OR BEFORE `tick`? Read back from the log, newest first and no further than that year's
+    first season; nothing is stored, and a territory no such card ever fell on is answered by the log's own index."""
+    if w.last_emission_of(CARD_SPELL, territory) is None:
+        return False
+    first = tick - tick % len(SEASONS_OF_YEAR)
+    for e in reversed(w.log):
+        if e.emitted_at < first:
+            break
+        if e.kind == CARD_SPELL and e.emitted_at <= tick and any(o.subject == territory for o in e.observed):
+            return True
+    return False
+
+
 def season_spell(w: World, territory: Optional[str] = None, tick: Optional[int] = None) -> float:
     """B12b.03 (R-27): the SPELL TERM over `territory` this year, the obstacle term `season_factor_of` adds to the season's `hardship`: one keyed draw
     on `(world_seed, year, region)` picking from `season_spell_draw` (0 when that is `()`, nothing drawn). `year = tick // len(SEASONS_OF_YEAR)` (the
     year's one owner) and `region` is the territory's parent rung (`"world"` where it has none), so every territory under one region reads one
-    spell for the whole year, the next year may read another, and no state is stored."""
+    spell for the whole year, the next year may read another, and no state is stored. A territory a drought card fell on reads the largest term instead,
+    from that season to its year's end (`_droughted`)."""
     spells = w.fixtures.get("season_spell_draw")
     if not spells:
         return 0
+    if territory and _droughted(w, territory, w.tick if tick is None else tick):
+        return max(spells)
     year = (w.tick if tick is None else tick) // len(SEASONS_OF_YEAR)
     region = (parent_of(w, territory) if territory else None) or "world"
     return draw_factory(w.world_seed, lambda: year)(region, "season_spell").pick(spells)
@@ -1999,7 +2040,7 @@ def season_factor_of(w: World, territory: Optional[str] = None, tick: Optional[i
       * the SPELL: one keyed draw on `(world_seed, year, region)` picks a term of `season_spell_draw`
         (0 when that is `()`); `year = tick // len(SEASONS_OF_YEAR)` and `region` is the territory's PARENT
         rung (`"world"` for a place in none), so every territory under one region reads one spell for a
-        whole year and nothing is stored: the spell is a function of its key;
+        whole year and nothing is stored: the spell is a function of its key, save where a drought card fell (`_droughted`, the largest term);
       * the POOL is the place's endurance (`season_endurance`) and the steward's levels (0: no row names the
         site `settlement_effect` yet), made a pool by the one rule `pool_of`; the OBSTACLE is the season's
         `hardship` (`season_terms`) plus the spell; the roll is keyed `(world_seed, tick, territory, "season_factor")`;
@@ -3505,7 +3546,7 @@ def open_strands_between(w: World, a: str, b: str) -> int:
     their parties (`faction_of`). Computed when asked."""
     TRACE.query("open_strands_between", "resolver")
     known = lazy_known(w)
-    return sum(1 for s in flows_in(w).strands
+    return sum(1 for s in _world_strands(w, _StrifeReading(w))
                if {a, b} <= {faction_of(w, p) for p in s.parties} and not strand_ended(w, s, known))
 
 
@@ -8281,6 +8322,7 @@ OCCASION_TERMS = (
     "unrest",      # B21s.03: the governors of a town he holds a sign of unrest about
     "aggrieved",      # v14 B51.04: the holders his own ledger says wronged him past the bar, as the matter of a petition (`aggrieved_at`)
     "restive",        # v16 B38.84: the one place a man short where he stands may rise at (`riot_place`), as `Restive`
+    "citable",                                     # v17 OFFER/5: the claims and papers a speech on the matter before him could file (`citable_to`)
     "home_away", "whereabouts",                    # B22.06: where a man stands when away from home, and where his ledger puts a person he was told of
     "occupation", "withdrawal", "held",            # B23.04, S-R04.c4.05, B23.17 (below)
     "party", "restrained", "accused",              # S-R04.c3.02, B32.24, B32.25 (below)
@@ -8294,6 +8336,19 @@ if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
     raise Unspecified(f"`rosters.occasion_answers` names {sorted(set(OCCASION_ANSWERS) - _OCCASION_TERM_SET)!r}, which no term of `OCCASION_TERMS` writes",
                       "rosters.yaml -- rosters.occasion_answers", needs=f"one of {OCCASION_TERMS!r}",
                       law="v14 B48.02 (D-5) -- an occasion row answers a name some producer writes")
+
+
+def _commission_addressees(p: Person) -> tuple:
+    """ORDERS/2: WHOM THE DOCUMENTS HE HAS READ NAME AS ADDRESSEE (`rosters.yaml: record_sourced_operands`' `to` keys, off his own content claims): a held commission
+    seats its addressee whether or not he knows the man, so a vacancy names him beside the persons he knows. His ledger only (AX-2); `may_sit` filters the rest."""
+    keys = tuple(dict.fromkeys(m["to"] for m in RECORD_SOURCED_OPERANDS.values() if "to" in m))
+    out = []
+    for c in p.ledger:
+        said = content_said(c)
+        for key in keys if said else ():
+            v = said.get(key)
+            out += [x for x in (v if isinstance(v, tuple) else (v,)) if isinstance(x, str)]
+    return tuple(dict.fromkeys(out))
 
 
 def _stamped(q: Question, added: tuple, w: World, classed: tuple = (), named: tuple = (), known: frozenset = frozenset()) -> Question:
@@ -8860,8 +8915,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     sittings = sittings_before(w, p)
     for did, c, matters in sittings:
         # B25.03 (S2A edits 1, 3): the matters ride as `Matter`, so `referents` is `()`; REVERT: plain referents again.
-        out.append(Question(f"q:sitting:{did}:{'|'.join(matters)}", "claim_landed", (), c.id,
-                            classes=tuple((m, MATTER_CLASS) for m in matters)))
+        out.append(_stamped(Question(f"q:sitting:{did}:{'|'.join(matters)}", "claim_landed", (), c.id,
+                                     classes=tuple((m, MATTER_CLASS) for m in matters)), (), w,
+                            named=tuple((i, "citable") for m in matters for i in citable_to(w, p, m))))
 
     # v10 CP-T05-04 (B10-05, AM-D-05; [ASSUMPTION; medium; Jordan to correct]): THE SITTING QUESTION'S
     # SIBLING -- ONE STANDING QUESTION PER PERSON ABOUT THE DOCKETED MATTERS WHOSE DOCKETING EVENT HIS
@@ -9183,8 +9239,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     if added or held:
         first = added[0] if added else held[0][0]
         head = out[0] if out else Question(f"q:need:{first}", "need", (), first)
+        # ORDERS/2: AND, BESIDE A VACANCY, THE PERSONS HE KNOWS OF (OR IS) WHO MAY SIT AT ALL (`state/gate.py::may_sit`: a population holds no seat), named only,
+        # under the same occasion -- the conferee `confer`'s `to` is to range over. No class pair, so nothing forms on them; `occasion_answers` matches `vacancy` on the seat slot alone.
+        sitters = tuple((i, "vacancy") for i in (*known_persons(p.ledger, p.id), p.id, *_commission_addressees(p)) if may_sit(w, i)) if any(n == "vacancy" and ids for n, ids in terms) else ()
         stamped = _stamped(head, added, w, held,
-                           tuple((i, n) for n, ids in terms for i in ids) + tuple((i, n) for n, pcs in held_terms for i, _ in pcs), known)
+                           tuple((i, n) for n, ids in terms for i in ids) + tuple((i, n) for n, pcs in held_terms for i, _ in pcs) + sitters, known)
         out[:1] = [stamped]      # v14 B51.04: the post-sort `mandatory` mark of `reached` / `occasion` is deleted -- no reader in `decision/`, `loop/`, `seam/`, `harness/` or `boot/` (the pre-sort `opens_mandatory` stays)
     # v12 B26.18 (SOCIAL-026, EPISTEMIC-020; [ASSUMPTION; medium; Jordan to correct; revert: drop these lines and the `lead` row of `occasion_answers`]), APPENDED LAST: WHAT HIS LEADS
     # ARE ABOUT (`leads_named`), as the occasion `lead`, NAMED ONLY: no classed referent is added, so formation is untouched and only the occasion's worth reads it. Rides the question
@@ -9983,17 +10042,24 @@ class Strand(NamedTuple):
 
 
 class Era(NamedTuple):
-    """THE ERA (B38.57, `30_WR_A`): a named period of the realm, a SCOPE over the strand moves between two turns, not a connected
-    component (R4, R11). Its rung is the realm. It is cut by a RULE TURN (the head seat changes hands, `_rule_replay`) and by a CONDITION
-    TURN under the turn rule (`_eras`); there is always one, the first opening at the built realm (`opened_by` `None`)."""
-    id: str                # the Event id of its first move, else of the turn that opened it, else `ERA_BUILT`
+    """THE ERA (B38.57; v17 S4): a named stretch of the realm, a SCOPE over the strand moves between two turns, not a connected
+    component (R4, R11). Its rung is the realm. The realm is at peace or it is not (`_peace_cuts`); nothing else cuts an era, and there is
+    always one, the first opening at the built realm (`opened_by` `None`)."""
+    id: str                # the Event id of its first move, else of the Event that opened it, else `ERA_BUILT`
     moves: tuple
     strands: tuple         # ids of the strands with a move inside it
     concluded: bool        # a turn ended it (`closed_by`); the last era reads `False`
-    rule: tuple = ()       # `(standing, holder)`: a `rosters.yaml: era_rule_standings` member and the head seat's holder as the replay stood
-    conditions: tuple = () # the `rosters.yaml: era_conditions` members that stood at any point inside it, in roster order
-    opened_by: Optional[str] = None   # the Event id of the turn that opened it; `None` for the first
-    closed_by: Optional[str] = None   # the Event id of the turn that ended it; `None` while it stands
+    rule: tuple = ()       # `(standing, holder)`: a `rosters.yaml: era_rule_standings` member and the head seat's holder as the replay stood at its end
+    conditions: tuple = () # the `rosters.yaml: era_conditions` kinds of `troubles` that stood at any point inside it, in roster order (never `hunger`)
+    opened_by: Optional[str] = None   # the Event id it is dated to; `None` for the first
+    closed_by: Optional[str] = None   # the Event id the next era is dated to; `None` while it stands
+    name: str = "peace"    # an `ERA_NAMES` member; it decides nothing
+    begins: float = -1.0   # the log position it starts at: half past `opened_by`'s for a peace, whose dating Event is the old era's last
+
+
+#: v17 S4: the names a stretch may take (`telling.yaml: era_names` holds a row for each).
+ERA_WAR, ERA_PEACE, ERA_CHANGE = "war", "peace", "change"
+ERA_NAMES = (ERA_WAR, ERA_PEACE, ERA_CHANGE)
 
 
 class Flows(NamedTuple):
@@ -10394,9 +10460,15 @@ def flows_in(w: World, terminal: Optional[Callable] = None) -> Flows:
     from the LIVE tenures at reading time, not as they stood at the move's tick, so a seizure after a march
     changes how the march reads (whether it opens, what it links to). The real fix is a read at the log tick.
 
-    THE ERA. Cut by `_eras` (B38.57): the built era, then each rule turn and condition turn `_turns` reads; the strand moves under the realm
+    THE ERA. Cut by `_eras` (B38.57, v17 S4): the peace rule over `troubles`; the strand moves under the realm
     fall in the era they stand in. `Flows.eras` is that reading; the old rule (a first move opens an era, a realm terminal concludes it) is gone."""
     rd = _StrifeReading(w)
+    strands = _world_strands(w, rd, terminal)
+    return Flows(strands, _eras(w, rd, strands))
+
+
+def _world_strands(w: World, rd: _StrifeReading, terminal: Optional[Callable] = None) -> tuple:
+    """`flows_in`'s strands alone, in first-move order: what `troubles` reads, since the eras are cut off `troubles` (v17 S4)."""
     term = terminal or default_terminal
     rule = link_rule(w)
     live: list = []
@@ -10431,8 +10503,7 @@ def flows_in(w: World, terminal: Optional[Callable] = None) -> Flows:
             _merge(live, s0, [s for s in live if s is not s0 and _links(p, up, s, rule)])
         if prior is not None:
             prior.append(m)
-    strands = tuple(sorted((_strand_of(rd, s) for s in live), key=lambda s: s.moves[0].index))
-    return Flows(strands, _eras(w, rd, strands))
+    return tuple(sorted((_strand_of(rd, s) for s in live), key=lambda s: s.moves[0].index))
 
 
 # The opened twin of `state/gate.py::TENURE_CLOSED` (the gate spells only the closing kind), and the custody kinds a rule turn reads.
@@ -10480,7 +10551,7 @@ def _seat_named(rd: _StrifeReading, e, seat: str) -> tuple:
 
 def _rule_replay(w: World, rd: _StrifeReading, seat: Optional[str] = None) -> tuple:
     """`((standing, holder), [Turn, ...])`: the head seat's rule as the LOG says it stood at the start, and each turn of it, by one replay (the
-    holder is a local; the Tenures an Event names are read from the live store, so a holder who has since DIED is not found (`state/world.py` drops a dead person's tenures): A STATED LIMIT: a missed rule turn leaves two eras merged, and `presented` and `within_stamped` read the merged one). A turn is an Event of `tenure.opened` or `tenure.closed` naming the seat, or an `arrest.made` /
+    holder is a local; the Tenures an Event names are read from the live store, so a holder who has since DIED is not found (`state/world.py` drops a dead person's tenures): A STATED LIMIT: a missed rule turn is missed by the era's `rule` and by a peace's count of changes of hand). A turn is an Event of `tenure.opened` or `tenure.closed` naming the seat, or an `arrest.made` /
     `detention.ended` whose `detain` edge's subject is the seat's holder at that point of the replay; a closing and an opening of one act
     (a conferral) are ONE turn, at the later Event. The start is the seat's `hold` Tenure no log Event opened, else vacant, else, when the
     first Event on the seat is a closing, a holder the log never names. `[ASSUMPTION; medium; Jordan to correct; revert: rule turns on
@@ -10524,37 +10595,6 @@ def _rule_replay(w: World, rd: _StrifeReading, seat: Optional[str] = None) -> tu
             turns.append(Turn(e.id, i, "rule", before, after))
         before, last = after, e
     return start, turns
-
-
-def _troubled_turns(w: World, rd: _StrifeReading, strands: tuple) -> list:
-    """`troubled`: each realm-rung strand is a condition that stands from its first non-content opening move until a terminal move after which no
-    open referent remains (`_concluded`, read over the strand's moves up to that index), and again from a later move that reopens it. The
-    open referents are read once, from the world as it stands at the reading: A STATED LIMIT, as `open_referents` says, so a past strand is
-    judged by today's restraints and war. One Turn per change of a strand's standing; the era walk counts the strands standing."""
-    out: list = []
-    for s in strands:
-        if s.rung not in rd.realm:
-            continue
-        began, up, opens = False, False, None
-        wiped = strand_wiped_out(w, s)
-        for k, m in enumerate(s.moves):
-            if wiped is not None and (m.index > wiped[0] or (m.index == wiped[0] and not m.opens)):
-                break                                            # over at that death: no later move (none opens) stirs it again
-            if m.kind in KNOWN_RESTRAINT_ENDED_KINDS and not m.terminal:
-                continue
-            began = began or (m.opens and m.kind not in CONTENT_OPENING_KINDS)
-            if not began:
-                continue
-            ended = False
-            if k >= 1 and m.terminal:
-                opens = open_referents(w, s.parties, s.referents, _own_moves(w, s)) if opens is None else opens
-                ended = not opens
-            if up == ended:                                  # standing flips: it was up and ended, or was down and a move reopens it
-                out.append(Turn(m.event, m.index, ERA_TROUBLED, up, not up))
-                up = not up
-        if up and wiped is not None:                             # S3d: a side with nobody left ends it with no terminal move
-            out.append(Turn(wiped[1].id, wiped[0], ERA_TROUBLED, True, False))
-    return out
 
 
 # --- B38.59: the era's named conditions, one reader row each ---------------------------------------------------------------------
@@ -10711,7 +10751,7 @@ def _hardship_closes(kind: str) -> Callable:
 
 
 #: B38.59: THE ONE TABLE OF THE ERA'S NAMED CONDITIONS, `{condition: (opens(e, a, rd) -> Opening | None, closes(e, a, rd) -> (matter, ...))}`, read by
-#: `_reader_marks` over the log in order (`rd.memo` carries what a row remembers). `troubled` is read off the strands (`_troubled_turns`) and has no row. `schism` has none
+#: `_reader_marks` over the log in order (`rd.memo` carries what a row remembers). `troubled` has no row (no trouble of `troubles` is it; `person_q.era_known` reads it from a ledger). `schism` has none
 #: (`faction_q.influence_rung` exists now; no row reads a schism from it yet), so it reads `n/a`, never absent
 #: (`era_condition_na`). `minority` is a rule standing, B39's. A-86's conversion turn needs B38.17's `creed_bodies` and is not read here.
 ERA_HUNGER = "hunger"                  # one settlement's: read, and never an era's cut
@@ -10760,11 +10800,6 @@ def _reader_marks(w: World, rd: _StrifeReading):
                 yield i, e, cond, opening.matter, opening
 
 
-def _reader_turns(w: World, rd: _StrifeReading) -> list:
-    """`_reader_marks` as `Turn`s of each row's condition."""
-    return [Turn(e.id, i, cond, opening is None, opening is not None) for i, e, cond, _, opening in _reader_marks(w, rd)]
-
-
 #: S3c: the kinds of trouble that are MAJOR: while one stands the realm does not enter peace and the game does not end (v17 S4, S8; only a war ENDS a
 #: standing peace, `COORD/20_reconciled.md` N4). `troubled` by itself is not major; a hardship of one place is not.
 MAJOR_TROUBLES = ("contested", "civil_war", "foreign_war", "occupation", "dearth", "schism")
@@ -10787,7 +10822,7 @@ class Trouble(NamedTuple):
     major: bool
 
 
-def troubles(w: World) -> list:
+def troubles(w: World, strands: Optional[tuple] = None) -> list:
     """THE ONE READING OF THE TROUBLES (S3c): one `Trouble` per matter, in the log order of its opening, computed when read, stored nowhere.
     STATED LIMITS, each of the live world read over the old log. The Tenures an Event names are read from the live store, and a dead person's
     are dropped (`state/world.py`), so a war waged only by the dead is not listed, and one they opened dates from its oldest living commit.
@@ -10802,7 +10837,7 @@ def troubles(w: World) -> list:
         else:
             standing[(cond, matter)] = len(out)
             out.append(Trouble(cond, opening.place, opening.sides, e.id, e.emitted_at, None, None, cond in MAJOR_TROUBLES))
-    return _trouble_over(w, out)
+    return _trouble_over(w, out, strands)
 
 
 def _own_restraints(w: World, t: Trouble, strands: tuple, openers: dict) -> list:
@@ -10826,11 +10861,12 @@ def _own_restraints(w: World, t: Trouble, strands: tuple, openers: dict) -> list
     return out
 
 
-def _trouble_over(w: World, rows: list) -> list:
+def _trouble_over(w: World, rows: list, strands: Optional[tuple] = None) -> list:
     """WHEN IT IS OVER (S3d). A row its reader closed stands on while a restraint its own acts made is in force, and is closed by the Event that
     ended the last of them; a contest one of whose claimants is wiped out (`_wiped_out`) is over at that death. Silence closes nothing."""
     openers = restraint_openers(w)
-    strands = flows_in(w).strands if openers else ()
+    if openers and strands is None:
+        strands = _world_strands(w, _StrifeReading(w))
     deaths = _deaths(w)
     at = {e.id: i for i, e in enumerate(w.log)}
     out = []
@@ -10853,64 +10889,77 @@ def _trouble_over(w: World, rows: list) -> list:
     return out
 
 
-def _turns(w: World, rd: _StrifeReading, strands: tuple) -> tuple:
-    start, rule = _rule_replay(w, rd)
-    return start, sorted([*rule, *_troubled_turns(w, rd, strands), *_reader_turns(w, rd)], key=lambda t: t.index)
+_WAR_KINDS = ("civil_war", "foreign_war")
+
+
+def _peace_cuts(w: World, majors: list, at: dict) -> tuple:
+    """THE ONE ERA RULE (v17 S4; R18, R19, R29; `COORD/20_reconciled.md` N4): `(at peace at the start, [(log position, Event id, at peace after)])`.
+    Only a WAR ends a peace, once it has stood `Fixtures era_war_seasons` seasons, dated to its opening. A peace begins when no major trouble
+    has stood for `Fixtures era_quiet_seasons` seasons, dated to the last resolution. The start is peace unless a major trouble stood before
+    the first season. A trouble has stood `last - opened + 1` seasons; the realm has been quiet `season - last resolution`."""
+    if not majors:
+        return True, []                                          # nothing to cut: neither the clock nor a setting is read
+    need, quiet = w.fixtures.get("era_war_seasons"), w.fixtures.get("era_quiet_seasons")
+    horizon = max([w.tick, *(t.opened_season for t in majors), *(t.closed_season or 0 for t in majors)])
+    peace = not any(t.opened_season < 0 and (t.closed_season is None or t.closed_season >= 0) for t in majors)
+    start, cuts = peace, []
+    for season in range(horizon + 1):
+        if peace:
+            wars = [t for t in majors if t.kind in _WAR_KINDS and t.opened_season <= season and (t.closed_season is None or season <= t.closed_season)
+                    and season - t.opened_season + 1 >= need]
+            if wars:
+                first = min(wars, key=lambda t: at[t.opened])
+                cuts.append((at[first.opened], first.opened, False))
+                peace = False
+        # only what opened BEFORE this season holds a peace off: eras are read every lap, so a peace recognised this season must not vanish when something that is no war opens later in it
+        elif not any(t.opened_season < season and (t.closed_season is None or t.closed_season > season) for t in majors):
+            ended = [t for t in majors if t.closed_season is not None and t.closed_season <= season]
+            if ended:
+                last = max(ended, key=lambda t: (t.closed_season, at[t.closed]))
+                if season - last.closed_season >= quiet:
+                    cuts.append((at[last.closed] + 0.5, last.closed, True))
+                    peace = True
+    return start, cuts
+
+
+def _changes_of_hand(turns: list, start: Optional[str]) -> int:
+    """How many times the head seat passed to a new holder over `turns`, from `start`'s."""
+    n, last = 0, start
+    for t in turns:
+        holder = t.after[1]
+        if holder is not None and holder != last:
+            n, last = n + 1, holder
+    return n
 
 
 def _eras(w: World, rd: _StrifeReading, strands: tuple) -> tuple:
-    """THE ERAS (B38.57): the strand moves within the realm in log order, cut by `_turns` under the turn rule. A turn that CLOSES a condition
-    (or the last of them) leaves its own move in the era it ends; a turn that OPENS one, and every rule turn, starts the next era with it.
-    The first era opens at the built realm and there is always one. A condition standing at a rule turn stands on into the next era.
-    `[ASSUMPTION; medium; Jordan to correct; revert: any strife move under the realm, today's rule]` for `troubled`."""
+    """THE ERAS (B38.57; v17 S4): the strand moves within the realm in log order, cut by `_peace_cuts`. A war's opening starts the next era with
+    it; the Event a peace is dated to stays in the era it ends. The first era opens at the built realm and there is always one."""
     owner = {m.event: s.id for s in strands for m in s.moves}
-    rule, turns = _turns(w, rd, strands)
-    turns = [t for t in turns if t.fact != ERA_HUNGER]      # v17 HARDSHIP/1: a settlement's hunger cuts no era and names none (S4 is the era rule's)
+    at = {e.id: i for i, e in enumerate(w.log)}
+    rows = [t for t in troubles(w, strands) if t.kind != ERA_HUNGER]  # a settlement's hunger is one place's: it cuts no era and names none
+    peace, cuts = _peace_cuts(w, [t for t in rows if t.major], at)
+    rule0, ruled = _rule_replay(w, rd)
     moves = sorted((m for s in strands for m in s.moves if m.place is not None and rd.realm & set(rd.ancestry(m.place))),
                    key=lambda m: m.index)
-    # one item per position: a turn that closes a condition sits after its move (`index + 0.5`), any other turn before it
-    ruled = {t.index for t in turns if t.fact == "rule"}      # a closing at a rule turn's own Event is part of that turn's cut
-    items = sorted([(t.index + (0.5 if t.fact != "rule" and t.before and t.index not in ruled else 0), 0, t) for t in turns]
-                   + [(m.index, 1, m) for m in moves], key=lambda x: x[:2])
+    edges = [(-1.0, None, peace), *cuts]
     out: list = []
-    cur: list = []
-    stood: dict = {}                      # condition -> strands or readings standing now
-    seen: set = set()                     # the conditions that stood inside the era being read
-    opened_by = None
-
-    def close(by: str, carried: set) -> None:
-        nonlocal cur, seen, opened_by
-        out.append(_era(cur, owner, rule, seen, opened_by, by))
-        cur, seen, opened_by = [], set(carried), by
-
-    pos = 0
-    while pos < len(items):
-        at, kind, x = items[pos]
-        if kind == 1:
-            cur.append(x)
-            pos += 1
-            continue
-        group = []
-        while pos < len(items) and items[pos][0] == at and items[pos][1] == 0:
-            group.append(items[pos][2])
-            pos += 1
-        now = dict(stood)
-        for t in group:
-            if t.fact != "rule":
-                now[t.fact] = max(0, now.get(t.fact, 0) + (1 if t.after else -1))
-        new_rule = next((t.after for t in group if t.fact == "rule"), None)
-        if new_rule is not None or any(stood.values()) != any(now.values()):
-            close(group[0].event, {c for c, n in now.items() if n > 0})
-            rule = new_rule if new_rule is not None else rule
+    for n, (low, opened_by, at_peace) in enumerate(edges):
+        high, closed_by = (edges[n + 1][0], edges[n + 1][1]) if n + 1 < len(edges) else (float("inf"), None)
+        cur = [m for m in moves if low <= m.index < high]
+        before = [t for t in ruled if t.index < low]
+        inside = [t for t in ruled if low <= t.index < high]
+        rule = (inside or before or [None])[-1]
+        rule = rule.after if rule is not None else rule0
+        stood = [t for t in rows if at[t.opened] < high and (t.closed is None or at[t.closed] >= low)]
+        if not at_peace:
+            name = ERA_WAR if any(t.kind in _WAR_KINDS for t in stood) else ERA_CHANGE
         else:
-            seen |= {c for c, n in now.items() if n > 0}
-        stood = now
-    return (*out, _era(cur, owner, rule, seen, opened_by, None))
-
-
-def _era(cur: list, owner: dict, rule: tuple, seen: set, opened_by: Optional[str], closed_by: Optional[str]) -> Era:
-    return Era(cur[0].event if cur else (opened_by or ERA_BUILT), tuple(cur), tuple(dict.fromkeys(owner[m.event] for m in cur)),
-               closed_by is not None, rule, tuple(c for c in ERA_CONDITIONS if c in seen), opened_by, closed_by)
+            start = (before[-1].after if before else rule0)[1]
+            name = ERA_CHANGE if _changes_of_hand(inside, start) >= 3 else ERA_PEACE
+        out.append(Era(cur[0].event if cur else (opened_by or ERA_BUILT), tuple(cur), tuple(dict.fromkeys(owner[m.event] for m in cur)),
+                       closed_by is not None, rule, tuple(c for c in ERA_CONDITIONS if c in {t.kind for t in stood}), opened_by, closed_by, name, low))
+    return tuple(out)
 
 
 def open_era(flows: Flows) -> Era:
