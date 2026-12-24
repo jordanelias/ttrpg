@@ -60,6 +60,7 @@ from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the 
 from ..data.instruments import INSTRUMENTS, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
 from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.verbs import KIND_VERB
+from .person_q import conclusion_cites
 from .person_q import instrument_ground, instrument_parties, kept
 from ..data.arrangements import determining_arrangement
 from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
@@ -6717,6 +6718,15 @@ def conclusions_held(w: World, p: Person) -> tuple:
                          and isinstance(prop.value, str) and prop.value in w.persons and prop.value != p.id}))
 
 
+def open_conclusions(w: World, p: Person) -> tuple:
+    """THE ONE DEED HE COULD REASON OUT AND HAS NOT (v17 PROMPTS/4; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and the
+    `open_conclusion` row]): the one it was done to, first by id, of the covert deeds his OWN ledger names a doer for (`person_q.conclusion_cites`, `reconstruct`'s own
+    value space) about which he holds no `concluded:` claim of that deed's kind. At most one, `()` for nearly everyone. His own ledger only (D-6, AX-2)."""
+    drawn = {(c.subject, c.predicate) for c in p.ledger}
+    reach = sorted(to for to, kind, _doer in conclusion_cites(p.ledger, p.id, COVERT_KINDS) if (to, f"{CONCLUDED_STEM}:{kind}") not in drawn)
+    return tuple(reach[:1])
+
+
 def requisitionable(w: World, rung_id: str, stores: Optional[dict] = None) -> bool:
     """IS THIS LARDER WORTH A REQUISITION (v10 CR-23, M17 taken (a), [ASSUMPTION; medium; Jordan to
     correct]): it holds a positive amount of the matter a computed requisition carries, and at least
@@ -8238,7 +8248,7 @@ def estates_named(w: World, p: Person) -> tuple:
 # `grievance_creed`, `claim_creed`, `detainee` -- and every other term by its producer's noun in the singular. `Question.occasions` carries these.
 OCCASION_TERMS = (
     "asked", "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
-    "own_referent", "works", "crossed", "joinable", "war_target", "inherited", "standing", "stage", "wounded", "conclusion", "flow_stake",
+    "own_referent", "works", "crossed", "joinable", "war_target", "inherited", "standing", "stage", "wounded", "conclusion", "open_conclusion", "flow_stake",
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement", "haven",
@@ -8981,7 +8991,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              ("crossed", crossed_sites(w, p, since)), ("joinable", joinable(w, p, heard_props)),
              ("war_target", war_targets(w, p, heard_props)), ("inherited", inherited_terms(w, p)), ("standing", tuple(standing)),
              ("stage", stage_referents(w, p, ambs)),
-             ("conclusion", conclusions_held(w, p)),
+             ("conclusion", conclusions_held(w, p)), ("open_conclusion", open_conclusions(w, p)),
              # v12 B11F2.07 (CR-100; `H-1593`, [ASSUMPTION; medium; Jordan to correct; revert: ship `Fixtures stamp_flow_within` off, which it ships]): AND, AFTER IT, WHAT IS AT STAKE
              # IN THE FLOWS HE LIVES WITHIN WHETHER OR NOT HE HOLDS ANY MOVE OF THEM (`flow_stakes_within`), under the same name and the same closed classes. `flows` is the driver's
              # world reading, passed only while `Fixtures stamp_flow_within` is on (`loop/driver.py::_questions_at_barrier`); `None` computes nothing, and the output is byte-identical.

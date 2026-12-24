@@ -5797,7 +5797,11 @@ rosters:
     # answering row takes it as its `subject`, each on its own class: `interview` the man it was done to (Person), `reconstruct` reasoning about him, `examine` a Site,
     # `research` a Record, `surveil` a Rung. Named only: the lead forms nothing, it is worth answering. [ASSUMPTION; medium; Jordan to correct: the subject as the slot
     # every row reads -- the deed's place and its witness are no id his ledger holds; revert: delete the row and the `lead` term.]
-    lead:        {answered_by: [research, examine, reconstruct, surveil, interview]}
+    lead:        {answered_by: [research, examine, surveil, interview]}
+    # PROMPTS/4 (v17 part 3 §6): A CONCLUSION WITHIN REACH. `open_conclusion` (`world_q.open_conclusions`: one deed his claims name a doer for and no `concluded:` claim of
+    # his answers) is answered by `reconstruct`, which leaves the `lead` row: a lead names no doer, so it gives a reasoning nothing to reason from. The card calls the row
+    # `conclusion`; that term already names the doers of conclusions he has asserted (`conclusions_held`), so this one has its own. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    open_conclusion: {answered_by: [reconstruct]}
     # PROMPTS/1 (v17 part 3 §6): A FABRIC HE HAS HEARD IS WORN. `fabric` (`world_q.fabric_known`: the newest claim of a `fabric_news` kind in his own ledger about a Site where
     # he stands is a fall) is answered by `restore`, which forms only on `Worn`, a class `fabric_known` alone stamps. It replaces the `crossed` -> `restore` row, which could
     # name no `restore` this one does not (`crossed_sites` stamps `Site`, on which no `restore` forms). [ASSUMPTION; medium; Jordan to correct; revert: delete the row]

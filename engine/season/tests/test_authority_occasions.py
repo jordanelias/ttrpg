@@ -14,7 +14,8 @@ from ..data.rosters import faction_prop_id
 from ..harness import scarce as S
 from ..harness import scenarios
 from ..queries import world_q
-from ..state.carriers import Question
+from ..state.carriers import Claim, Question
+from .test_conclusion import CONCLUDER, VICTIM, _two_suspects, _view
 from .test_larder_reach import _reeve_world, _tell
 from .test_vm_mat_a_mending import DUKE, SITE, _worn_world
 from .test_vm_s2_c_case import ASKED, ASKER, TOPIC, _asking_world, _interview_act
@@ -136,6 +137,32 @@ def test_a_question_put_to_him_is_a_reason_to_answer_it_until_he_has():
     p = unasked.persons[ASKED]
     hit = _answer_rank(unasked, p, Question("q:claim:c_held", "claim_landed", (TOPIC,), "c_held"))
     assert hit is None, ("control: unasked, he is offered no telling to the asker at all", hit and hit[:2])
+
+
+def _reconstruct_rank(w, p):
+    """The best rank, by score, of `reconstruct` about the dead man in `p`'s first question, with the occasion it answers and its score."""
+    for q in world_q.questions_for(w, p)[:1]:
+        fx, memo = w.fixtures, CH.deliberation_memo(p, w.fixtures)
+        cands = _options.opening_set(p, _assemble(p, q, 12), q, fx)
+        score = {id(c): CH.score_total(CH.score_terms(p, c, fx, memo, None, q)) for c in cands}
+        for i, c in enumerate(sorted(cands, key=lambda c: -score[id(c)])):
+            if c.verb == "reconstruct" and c.subject == VICTIM:
+                hit = occasion_of(p, c, q, fx)
+                return i, hit and hit[1], score[id(c)]
+    return None
+
+
+def test_a_conclusion_within_reach_is_a_reason_to_reason_it_out():
+    """PROMPTS/4 (v17 part 3 §6): a man whose own claims name who did a deed, and who has not drawn the conclusion, ranks `reconstruct` in his first three; once
+    he holds the concluded claim nothing raises it."""
+    w, p = _two_suspects()
+    rank, name, worth = _reconstruct_rank(w, p)
+    assert rank < 3 and name == "open_conclusion", (rank, name, worth)
+    drawn, q = _two_suspects()
+    q.ledger.append(Claim("c_drawn", CONCLUDER, VICTIM, "concluded:person.died", "p_other", 1, "inferred", 100, "own"))
+    assert world_q.open_conclusions(drawn, q) == ()
+    hit = _reconstruct_rank(drawn, q)
+    assert hit is None or (hit[1] is None and hit[2] < worth), ("control: the conclusion is drawn", hit)
 
 
 def test_without_its_row_the_larder_carries_no_occasion_on_requisition(monkeypatch):

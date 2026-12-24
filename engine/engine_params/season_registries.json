@@ -7382,9 +7382,13 @@
             "answered_by": [
               "research",
               "examine",
-              "reconstruct",
               "surveil",
               "interview"
+            ]
+          },
+          "open_conclusion": {
+            "answered_by": [
+              "reconstruct"
             ]
           },
           "fabric": {
