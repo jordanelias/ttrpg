@@ -47,6 +47,7 @@ from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..loop.effects import EFFECTS
 from ..queries.world_q import hold_force
+from ..seam.contest import Resolution
 from ..state import gate as G
 from ..state.carriers import Act, Office, Question, Tenure
 from ..state.gate import SEIZURE, T_M, Change, NotYours, Subject
@@ -155,6 +156,18 @@ def test_control_no_held_warrant_is_a_refusal_and_nothing_moves():
     assert _kinds(out) == ["seize.refused"], _kinds(out)
     assert hold_force(w, "rec_pet").subject == HOLDER
     assert not [e for e in w.log if e.kind == "record.seized"]
+
+
+@pytest.mark.parametrize("band", ["Partial", "Failure"])
+def test_an_unwarranted_seizure_is_refused_on_a_losing_roll_too(band):
+    """REFUSE/1 (v17, W1): a Partial and a Failure take nothing, and an act that no roll could have carried is refused at them as at a won one,
+    not reported as resisted. CONTROL, one change: with the warrant the same losing roll is a resisted seizure."""
+    for warrant, kind in ((None, "seize.refused"), ("rec_pet", "seize.resisted")):
+        w, d = _world(warrant_names=warrant)
+        w.step = Step.RESOLVE
+        out = d._fold(w, mint_token(w, WriteClass.ACTS), _seize(), Resolution(band, {}))
+        assert _kinds(out) == [kind], (warrant, _kinds(out))
+        assert hold_force(w, "rec_pet").subject == HOLDER
 
 
 def test_control_a_warrant_naming_another_record_licenses_nothing():
