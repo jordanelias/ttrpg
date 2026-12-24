@@ -122,6 +122,25 @@ def _load_rosters() -> tuple:
 _ROSTERS, _TABLES = _load_rosters()
 
 OFFICES_YAML = files.OFFICES_YAML
+OFFICES_DIR = files.OFFICES_DIR
+
+
+def read_fragments(directory, keys: dict) -> list:
+    """THE FRAGMENT FILES OF ONE DATA FAMILY, `[(file name, doc), ...]` in file-name order; `[]` where the directory is absent, and an empty
+    file is `{}`. `keys` maps each top-level key a fragment may carry to its type (`list` or `dict`); any other key, or another shape, is
+    refused. The merge, and the refusal of an id met twice, stay with the family's own loader."""
+    out = []
+    for path in sorted(directory.glob("*.yaml")) if directory.is_dir() else ():
+        where = f"{directory.name}/{path.name}"
+        doc = load_yaml(path.read_text(encoding="utf-8"))
+        doc = {} if doc is None else doc
+        stray = sorted(str(k) for k in doc if k not in keys) if isinstance(doc, dict) else None
+        if stray is None or stray or any(not isinstance(v, keys[k]) for k, v in doc.items()):
+            raise Forbidden(f"{where} carries " + (f"the top-level key(s) {stray}" if stray else "a value of the wrong shape"), where,
+                            needs="a mapping of " + ", ".join(f"`{k}:` (a {t.__name__})" for k, t in keys.items()) + " and nothing else",
+                            law="X0 -- a fragment carries only the keys its family's loader reads")
+        out.append((path.name, doc))
+    return out
 
 
 def is_nonneg_number(x) -> bool:
@@ -186,6 +205,9 @@ def _load_offices() -> dict:
     if not OFFICES_YAML.exists():
         raise SystemExit(f"offices.yaml not found at {OFFICES_YAML}")
     doc = load_yaml(OFFICES_YAML.read_text()) or {}
+    for _, more in read_fragments(OFFICES_DIR, {"seats": list, "foreign_seats": list}):   # X0; the one-row-per-id check below covers them
+        for key, rows in more.items():
+            doc[key] = [*(doc.get(key) or []), *rows]
     domains = (doc.get("titles") or {}).get("domains")
     if not isinstance(domains, dict) or not domains:
         raise Unspecified(

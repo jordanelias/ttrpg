@@ -27,10 +27,11 @@ from typing import Optional
 from . import files
 from . import goals as goals_data
 from .geography import geography
-from .rosters import load_yaml, require_member, roster, territory_rung_id
+from .rosters import load_yaml, read_fragments, require_member, roster, territory_rung_id
 from ..gaps import Forbidden, Unspecified
 
 TENSIONS_YAML = files.TENSIONS_YAML
+DECK_DIR = files.DECK_DIR
 
 _LAW = ("B12b.45 (CL-EVENTS commit (3)) -- a Tensions card is authored in tensions.yaml and names what is strained at the world's making, "
         "never what happens")
@@ -200,6 +201,7 @@ def resolve(card: Card, pick, goals_doc: Optional[dict] = None) -> Drawn:
 
 
 _CACHE: Optional[tuple] = None
+_DECK: Optional[tuple] = None
 
 
 def cards() -> tuple:
@@ -216,9 +218,23 @@ def cards() -> tuple:
     return _CACHE
 
 
+def deck() -> tuple:
+    """Every card of the whole deck: `tensions.yaml`'s, then `deck/*.yaml`'s (`cards:`) in file-name order, under one schema, an id met twice
+    refused. The draw at the world's making reads `cards()`, the tension family alone; no fragment's card is drawn by it."""
+    global _DECK
+    if _DECK is None:
+        rows = list((load_yaml(TENSIONS_YAML.read_text(encoding="utf-8")) or {}).get("tensions") or [])
+        for _, more in read_fragments(DECK_DIR, {"cards": list}):
+            rows.extend(more.get("cards") or [])
+        _DECK = parse({"tensions": rows})
+    return _DECK
+
+
 def load() -> tuple:
     """`data.load_all`'s handle on this loader: read the file now, so a malformed card refuses at the one entry rather than at the first world
     that draws one. The same cache `cards()` fills."""
+    cards()         # first: an absent `tensions.yaml` refuses by name
+    deck()
     return cards()
 
 

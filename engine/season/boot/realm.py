@@ -31,7 +31,7 @@ from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for
 from ..data.rosters import (SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
-                            faction_prop_id, load_yaml, refuse_a_titled_post_off_its_rung,
+                            faction_prop_id, load_yaml, read_fragments, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
 from ..data.geography import geography
 from ..data.pursuits import temperament_pursuits
@@ -47,6 +47,7 @@ from ..state.world import World
 
 GEOGRAPHY = files.GEOGRAPHY_YAML.relative_to(files.REPO_ROOT).as_posix()  # the path's one owner is `data/files.py`
 VENUES = "engine/season/venues.yaml"
+VENUES_DIR = files.VENUES_DIR
 ROSTER = "engine/season/npcs.yaml"
 
 
@@ -274,6 +275,19 @@ def _load(rel):
     return load_yaml((files.REPO_ROOT / rel).read_text(encoding="utf-8"))
 
 
+def venues() -> dict:
+    """`venues.yaml` with its fragments (`venues/*.yaml`, X0) merged; a planned-works id met twice is refused."""
+    ven = _load(VENUES)
+    for name, more in read_fragments(VENUES_DIR, {"planned_works": list}):
+        ven["planned_works"] = [*(ven.get("planned_works") or []), *(more.get("planned_works") or [])]
+    ids = [r.get("id") for r in ven.get("planned_works") or [] if isinstance(r, dict)]
+    repeated = sorted({str(i) for i in ids if ids.count(i) > 1})
+    if repeated:
+        raise Forbidden(f"venues.yaml and venues/*.yaml carry more than one `planned_works` row under the id(s) {repeated}",
+                        "engine/season/venues -- planned_works", needs="one row per `id`", law="X0 -- an id met twice is refused")
+    return ven
+
+
 _slug = slug  # an id fragment, `data/rosters.py::slug`'s: one owner, since `settlement_rung_id` is built on it
 
 
@@ -399,7 +413,7 @@ def _institutions() -> list:
     global _INST_CACHE
     if _INST_CACHE is not None:
         return _INST_CACHE
-    ven = _load(VENUES)
+    ven = venues()
     order = list(ven.get("seat_precedence") or [])
     seats = set(ven.get("seats") or {})
     if set(order) != seats:
@@ -1639,7 +1653,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     declared-but-unread row and `01_AXIOMS.md` ID-13 calls such a thing *"a mechanism that does not
     exist, wearing a schema's clothes"*.
     """
-    geo, ven = _load(GEOGRAPHY), _load(VENUES)
+    geo, ven = _load(GEOGRAPHY), venues()
     # `H-241`, B22.36: THE SHIPPED REALM'S FIXTURES are `DEFAULT_FIXTURES.sweep(*REALM_SWEEP)` (`data/fixtures.py`, the one sweep, named once), which is
     # `REALM_FIXTURES`; since B22.36 its one override is False (the levy decides a field's size, not the treasury's ration). A capped realm is a reduced
     # harness realm whose treasuries are not the shipped ones and reads `DEFAULT_FIXTURES`; a caller that hands its own `fixtures` (a sweep, a control)
