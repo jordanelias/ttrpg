@@ -313,11 +313,15 @@ def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promise
     the Scene (`Scene.asked`) and in the days each has something on (`_busy`); RESOLVE carries it out and decides nothing.
     ⚠ `04` §A.2 gives this step the frozen World "for `sense` only"; who stands with whom and what is booked are read here, as `reach_query` is above (CONVENTION, the same departure)."""
     w = self.w
+    leaves: dict = {}                       # person -> the first day of this stretch they set out on: they cannot be met here after it, and can go to nobody here
+    for sc in scenes.values():
+        if any(a.verb in JOURNEY_VERBS for a in sc.acts):
+            leaves[sc.actor] = min(sc.day, leaves.get(sc.actor, sc.day))
     approach: dict = {}                     # lead act id -> (its Scene, whom it asks)
     for sc in scenes.values():
         lead = next((a for a in sc.acts if a.form == MET), None)
         forced = any(a.verb in VERB_TABLE and VERB_TABLE[a.verb].how == "force" for a in sc.acts)       # nobody is asked for a day somebody means to take by force
-        who = world_q.approached(w, lead) if lead is not None and not forced and sc.id in spread else None
+        who = world_q.approached(w, lead) if lead is not None and not forced and sc.id in spread and sc.day <= leaves.get(sc.actor, sc.day) else None
         if who is not None:
             approach[lead.id] = sc, lead, who
     if not approach:
@@ -331,11 +335,8 @@ def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promise
         requests.append(decision.Request(sc.id, a.actor, who, spread[sc.id], said, w.persons[who].is_cohort))
     taken = {pid: {(w.tick, day) for day in self._busy.get(pid, ())} | set(promised.get(pid, ()))
              for r in requests for pid in (r.asker, r.asked)}
-    # Whoever sets out in this stretch cannot be met here after that day, so no meeting is moved past it.
-    after: dict = {}
-    for sc in scenes.values():
-        if sc.actor in taken and any(a.verb in JOURNEY_VERBS for a in sc.acts):
-            after.setdefault(sc.actor, set()).update((w.tick, day) for day in range(sc.day + 1, last + 1))
+    # No meeting is moved past the day one of them sets out.
+    after = {pid: {(w.tick, day) for day in range(leaves[pid] + 1, last + 1)} for pid in taken if pid in leaves}
     for pid, days in after.items():
         after[pid] = days - taken[pid]
         taken[pid] |= days
@@ -350,7 +351,7 @@ def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promise
         self._busy[pid] = {day for season, day in days - after.get(pid, set()) - promised.get(pid, set()) if season == w.tick}
     for r in requests:
         sc, (said, when) = scenes[r.scene], settled[r.scene]
-        sc.asked = Asked(r.asked, said, when, len(r.days), tuple(sc.acts) if said == LATER else ())
+        sc.asked = Asked(r.asked, said, when, len(r.days), world_q.home_settlement(w, r.asker), tuple(sc.acts) if said == LATER else ())
         if said == YES:
             sc.day = when[1]
         else:                               # nothing has happened but the asking, which took the day

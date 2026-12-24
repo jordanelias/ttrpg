@@ -179,6 +179,28 @@ def test_a_meeting_is_not_moved_past_the_day_one_of_them_sets_out():
     assert r.left[B, 0, 1] == 5
 
 
+@pytest.mark.parametrize("busy", [0, 18])
+def test_someone_who_has_left_town_asks_nobody_there(busy):
+    w = _town()
+    _grudge(w, B, A)
+    asked = []
+    r = Run(w, lambda pid, lap: ([Act("a_go", A, "move", payload={"subject": "S"}), _tie(A, B)] if pid == A else _busy(B, busy) if pid == B else []) if lap == 0 else [],
+            lambda pid, act: asked.append(pid) or NO).season()
+    assert not asked and not r.events(APPROACH_REFUSED) and not w.booked
+
+
+@pytest.mark.parametrize("said", [NO, LATER])
+def test_nobody_answers_from_the_grave(said):
+    w = _town()
+    r = Run(w, lambda pid, lap: ([*_busy(A, 2), _tie(A, B)] if pid == A else [Act("a_c", C, "survey", payload={"subject": "x"})] if pid == C else []) if lap == 0 else [], lambda pid, act: said)
+    resolve = r.d.resolve
+    r.d.resolve = lambda t, acts, depth, scenes=None: (r.d.day == 3 and w.persons.pop(B, None), resolve(t, acts, depth, scenes=scenes))[1]
+    r.season()
+    gone, = r.events(APPROACH_LAPSED)
+    assert gone.day == 3 and not w.booked and not r.events(APPROACH_REFUSED) and not r.events(APPROACH_DEFERRED)
+    assert A not in r.d._refused or not any(v[-1] for v in r.d._refused[A].values()), "and it is no one's no"
+
+
 def test_a_promise_that_lapses_after_the_world_is_loaded_is_still_told():
     w = _town()
     Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else _busy(B, 18) if pid == B else []) if lap == 4 else []).season()

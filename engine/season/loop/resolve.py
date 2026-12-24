@@ -20,7 +20,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_
 from engine.dice_engine.sigma_leverage import opposed_ob, pool_of
 from engine.substrate import composition
 from ..gaps import InstrumentDefect
-from ..data.rosters import (CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
+from ..data.rosters import (CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
                             ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, MARGIN_ENDING, STANCE_BANDS, STANCE_DECIDED,
                             SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND,
                             require_member, require_use_site, task_share)
@@ -49,7 +49,7 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, home_settlement, occasioned_by, place_of, something_new
+from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, lapse_reads, missing_from, occasioned_by, place_of, something_new
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -2029,14 +2029,17 @@ def resolve(self, token: Token, acts: list[Act],
 
 def _put_off(self, w: "World", token: Token, a: Act, sc) -> list:
     """v17 M.D3: THE MEETING `a` ASKED FOR IS NOT HELD TODAY. On a no, `approach.refused` and nothing else; on another day, `approach.deferred`, and the meeting is written down
-    (`World.booked`) with all that was to be done in it, for `loop/calendar.py::fall_due` to take up: copies, since the asking's own act is marked as no meeting held. The act itself is not folded."""
-    if sc.asked.said == LATER:
+    (`World.booked`) with all that was to be done in it, for `loop/calendar.py::fall_due` to take up: copies, since the asking's own act is marked as no meeting held. The act itself is not folded.
+    Where one of them has died or left before the day of asking, `approach.lapsed`, and it is no one's no."""
+    missing = missing_from(w, a.actor, sc.asked.who, sc.asked.at)       # what was done on an earlier day may have parted them: then nobody was asked, and nothing was said
+    if sc.asked.said == LATER and not missing:
         season, day = sc.asked.when
         w.write("booked", token, lambda: w.booked.append({"act": a.id, "asker": a.actor, "asked": sc.asked.who, "season": season, "day": day,
-                                                          "days": sc.asked.days, "at": home_settlement(w, a.actor), "acts": [replace(x) for x in sc.asked.acts],
+                                                          "days": sc.asked.days, "at": sc.asked.at, "acts": [replace(x) for x in sc.asked.acts],
                                                           "occasion": sc.occasion, "decided": sc.decided, "forgone": sc.forgone}),
                 record_kind="Booking", fieldname="day", driver="Act")
-    events = _act_events(self, w, a, (APPROACH_DEFERRED if sc.asked.said == LATER else APPROACH_REFUSED,))
+    kind = APPROACH_LAPSED if missing else APPROACH_DEFERRED if sc.asked.said == LATER else APPROACH_REFUSED
+    events = _act_events(self, w, a, (kind,), observed=lapse_reads(missing))
     for e in events:
         self.act_of[e.id], self._asked[e.id] = a, sc.asked.who
     return events

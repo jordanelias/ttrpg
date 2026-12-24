@@ -406,7 +406,7 @@ class Claim:
     # when the claim records HIS OWN act, else `None`. WITNESS stamps it only where the witness is
     # the actor (`loop/witness.py`, `pid == act.actor`) on the event-kind, `obs`, `seen` and content
     # deposits, never on a told copy: a person always knows his own act, so it leaks nothing a
-    # channel withholds. Its one reader in game code is `queries/world_q.py::attention_key`, which
+    # channel withholds. Its readers in game code are `queries/person_q.py::news_since` (v17 M.D3) and `queries/world_q.py::attention_key`, which
     # sorts the echo of his own deed last -- it is not news (`harness/soak.py` serialises it). Not
     # `person_q.deed_doer`, which infers the DOER OF ANOTHER'S deed from `seen.who`; this field is only
     # the holder's own id on his own act's deposits. KEYWORD-ONLY, default `None`: every other
@@ -680,11 +680,12 @@ class Candidate:
 
 class Asked(NamedTuple):
     """v17 M.D3: WHOM A MEETING ASKED FOR A DAY, AND WHAT THEY SAID (`data/days.py`: `YES`, `NO`, `LATER`), settled as DELIBERATE ends. `when` is the `(season, day)` the two
-    meet, `None` on a no, and `days` how many running days they need. `acts` is all that was to be done in a meeting put off: its Scene keeps the asking alone, since nothing else has happened yet."""
+    meet, `None` on a no, and `days` how many running days they need; `at` the settlement both stood in. `acts` is all that was to be done in a meeting put off: its Scene keeps the asking alone, since nothing else has happened yet."""
     who: str
     said: str
     when: Optional[tuple] = None
     days: int = 1
+    at: Optional[str] = None
     acts: tuple = ()
 
 

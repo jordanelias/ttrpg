@@ -17,7 +17,6 @@ from dataclasses import replace
 from ..data.days import YES, due_day, stretch_days
 from ..data.matrix import Step
 from ..data.rosters import APPROACH_LAPSED
-from ..data.requires import Observation
 from ..queries import world_q
 from ..queries.world_q import FIRED_KIND
 from ..state.carriers import Asked, Event, Scene, in_custody
@@ -144,13 +143,9 @@ def fall_due(self, token: Token, day: int) -> tuple:
     events, scenes = [], []
     for b in due:
         asking, asker, asked = w.acts.get(b["act"]), b["asker"], b["asked"]
-        missing = [(who, why) for who in (asked, asker) if (why := _not_there(w, who))]
-        if not missing and not world_q.stand_together(w, asker, asked):
-            missing = [(who, "elsewhere") for who in (asked, asker) if world_q.home_settlement(w, who) != b["at"]]
+        missing = [(who, "held") for who in (asked, asker) if who in w.persons and in_custody(w.persons[who].tenures)] or world_q.missing_from(w, asker, asked, b["at"])
         if missing:
-            read = tuple(o for who, why in missing for o in ((Observation(who, APPROACH_LAPSED, why),)
-                                                             + ((Observation(who, "exists:Person", 0),) if why == "dead" else ())))
-            e = Event(H(w.world_seed, w.tick, asker, f"{APPROACH_LAPSED}:{asking.id}"), APPROACH_LAPSED, [], [asking.id], w.tick, observed=read)
+            e = Event(H(w.world_seed, w.tick, asker, f"{APPROACH_LAPSED}:{asking.id}"), APPROACH_LAPSED, [], [asking.id], w.tick, observed=world_q.lapse_reads(missing))
             self.act_of[e.id], self._asked[e.id] = asking, asked
             events.append(e)
             continue
@@ -161,8 +156,3 @@ def fall_due(self, token: Token, day: int) -> tuple:
                             asked=Asked(asked, YES, (w.tick, day), b["days"])))
     return events, scenes
 
-
-def _not_there(w, pid: str) -> str:
-    """Why a person cannot be met at all: dead, or held; "" where they can."""
-    p = w.persons.get(pid)
-    return "dead" if p is None else "held" if in_custody(p.tenures) else ""
