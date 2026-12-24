@@ -3013,7 +3013,56 @@
         "attend",
         "muster"
       ],
-      "order_kinds": []
+      "order_kinds": [
+        {
+          "id": "carry_word",
+          "deed": "tell",
+          "args": [
+            "person",
+            "message",
+            "recipient"
+          ],
+          "obeyed": "news.told: the recipient holds the message"
+        },
+        {
+          "id": "send_grain",
+          "deed": "transfer",
+          "args": [
+            "person",
+            "from",
+            "to",
+            "amount"
+          ],
+          "obeyed": "transfer.made: that amount of grain, from the one store to the other"
+        },
+        {
+          "id": "mend",
+          "deed": "restore",
+          "args": [
+            "person",
+            "building"
+          ],
+          "obeyed": "site.restored or a work done on the building"
+        },
+        {
+          "id": "attend",
+          "deed": "move",
+          "args": [
+            "person",
+            "date"
+          ],
+          "obeyed": "the person is present at the sitting on that date"
+        },
+        {
+          "id": "muster",
+          "deed": "march",
+          "args": [
+            "person",
+            "place"
+          ],
+          "obeyed": "army.arrived: the commander's army stands at the place"
+        }
+      ]
     },
     "engine/season/rosters.yaml": {
       "rosters": {
