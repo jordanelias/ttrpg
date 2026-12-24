@@ -3137,6 +3137,13 @@ rosters:
       ⚠ SCALE IS NOT HERE. An office's scale is the rung it is seated at (`rung_kinds`), which the
       case's `scale.is` already carries. A body does not fix a rung: `Praefectures` administer
       regions and `Ministries` serve the realm, but the SEAT is where the person sits.
+    # ⚠ WHO SITS IN A BODY, WHERE THE BODY IS NOT ONE SEAT'S ORGAN (v17 PAR-1, I01). Derived from the seats, never a list of names: `ED-IN-0353` rules "One
+    # parliament." and no more; who sits is that row's assumption. Read by `queries/world_q.py::members_of`; a body with no row here refuses there.
+    # [ASSUMPTION; Jordan to correct: a member is the live holder of any seat on a rung of `territory` kind or above, whatever the seat's faction, so Church,
+    # Order and Risk Breaker seats on such ground sit too. The other half of `ED-IN-0353`'s assumption, holders of a recorded service deed, is not built:
+    # nothing records such a deed. Revert: delete the `members:` map and `members_of`.]
+    members:
+      "Court Parliament": {seat_rung_at_least: territory}
     # ⚠ MEMBERSHIP LIVES IN `faction:`, NOT IN A `values:` LIST — the `titles` precedent (§8),
     # which also carries its membership in its mapping. A body with no faction is not a body.
     faction:

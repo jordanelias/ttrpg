@@ -3530,6 +3530,34 @@ def parliament_sits(w: World) -> bool:
     return False
 
 
+def _load_body_members() -> dict:
+    """`rosters.yaml: office_bodies.members` as `{body: the lowest rung kind a member's seat sits on}`. Refuses at import a body that is no `office_bodies`
+    member, a rule with any key but `seat_rung_at_least`, and a kind that is no `rung_kinds` member: each would seat nobody, or somebody else, silently."""
+    bodies, out = roster_map("office_bodies", "faction"), {}
+    for body, rule in roster_map("office_bodies", "members").items():
+        require_member(body, bodies, f"`office_bodies.members` names {body!r}, which is no body", "rosters.yaml -- office_bodies", law="a body is a member of `office_bodies.faction`")
+        kind = rule.get("seat_rung_at_least") if isinstance(rule, dict) and set(rule) == {"seat_rung_at_least"} else None
+        require_member(kind, RUNG_KINDS, f"`office_bodies.members` row {body!r} is not `{{seat_rung_at_least: <rung kind>}}`: {rule!r}", "rosters.yaml -- office_bodies",
+                       law="the one membership rule there is")
+        out[body] = kind
+    return out
+
+
+_BODY_MEMBERS = _load_body_members()
+
+
+def members_of(w: World, body: str) -> tuple:
+    """WHO SITS IN `body` (v17 PAR-1; `ED-IN-0353`, "One parliament."), sorted by id: every living person with the live `hold` on a seat whose own rung is of
+    the kind `rosters.yaml: office_bodies.members` names for `body` or a higher one. Derived from the seats on each call, never stored; a seat with no rung
+    sits nowhere. A body with no rule there refuses rather than answering an empty roll."""
+    TRACE.query("members_of", "resolver")
+    require_member(body, _BODY_MEMBERS, f"`office_bodies.members` gives no rule for {body!r}", "rosters.yaml -- office_bodies", law="an empty roll would read as nobody sits")
+    floor = RUNG_KINDS.index(_BODY_MEMBERS[body])
+    return tuple(sorted({t.subject for oid, off in w.offices.items()
+                         if off.rung in w.rungs and RUNG_KINDS.index(w.rungs[off.rung].kind) >= floor
+                         for t in (hold_force(w, oid),) if t is not None and t.subject in w.persons}))
+
+
 def standing_at(w: World, rung_id: str, faction: str) -> list:
     """ED-IN-0306 phase 5. The members of `faction` whose live `contain` is AT `rung_id` itself, not anywhere beneath it:
     who an army that has arrived at a territory is made of. `mustered` is the subtree reading (a settlement's people
