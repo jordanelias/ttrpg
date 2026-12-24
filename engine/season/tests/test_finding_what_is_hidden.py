@@ -143,14 +143,15 @@ def _hidden_world(fixtures=ON, seed: int = 1, cover=None, hidden: bool = True):
 
 
 def _surveil(w, d, act_id: str = "sv", planted: str = None, effort: int = 0, actor: str = SEARCHER):
-    """The searcher surveils the settlement, drawn (or, with `planted`, at that band). Returns the one Event."""
+    """The searcher surveils the settlement, drawn (or, with `planted`, at that band). Returns the one finding Event (B26.15: a `Failure` or `Partial` also emits `watcher.seen`)."""
     payload = {"subject": SETTLEMENT, **({"effort": effort} if effort else {})}
     act = Act(id=act_id, actor=actor, verb="surveil", payload=payload)
     if planted is None:
-        (e,) = step(w, d, act)
-        return e
-    with mock.patch.object(_resolve_mod, "degree_of", lambda *a, **k: planted):
-        (e,) = step(w, d, act)
+        events = step(w, d, act)
+    else:
+        with mock.patch.object(_resolve_mod, "degree_of", lambda *a, **k: planted):
+            events = step(w, d, act)
+    (e,) = [e for e in events if e.kind != "watcher.seen"]
     return e
 
 
@@ -228,10 +229,10 @@ def test_a_kept_place_is_found_less_often():
 
 
 def test_a_deep_search_is_noticed_more_often():
-    """A co-located watcher's notice of the search (the notice draw, `epistemic.notice`) rises with the act's `effort`: over 200 world seeds the share of draws that SAW it
+    """A co-located watcher's notice of the search (the notice draw, `notice.notice`) rises with the act's `effort`: over 200 world seeds the share of draws that SAW it
     (any band above Failure) is strictly ordered across effort 0, 1, 2, and at no seed does a deeper search go unseen that a shallower one was seen."""
     from engine.season.data.rosters import WITNESS_CHANNELS
-    from engine.season import epistemic
+    from engine.season import notice as N
     seen = {}
     for effort in EFFORTS:
         row = []
@@ -239,7 +240,7 @@ def test_a_deep_search_is_noticed_more_often():
             w, d = _hidden_world(ON, seed=s)
             w.add_tenure(Tenure("t_watch", WATCHER, SETTLEMENT, "contain", since=0))
             e = _surveil(w, d, planted="Success", effort=effort)
-            row.append(epistemic.notice(w, WATCHER, e, WITNESS_CHANNELS[0]) not in (None, "Failure"))
+            row.append(N.notice(w, WATCHER, e, WITNESS_CHANNELS[0]) not in (None, "Failure"))
         seen[effort] = row
     checked = len(seen[0])
     assert checked >= 200 and all(len(r) == checked for r in seen.values())

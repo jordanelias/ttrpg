@@ -7,12 +7,16 @@ forms what he did; off, everybody forms what they did (the control and the rever
 """
 from __future__ import annotations
 
+import pytest
+
+from ..boot.realm import build_realm
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.rosters import COHORT_MOVES
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..harness import scarce as S
-from ..queries import world_q
+from ..queries import person_q, world_q
+from ..state.carriers import Claim, Tenure
 from .test_aggrieved import LORD, _grieved_town
 
 _ON, _OFF = DEFAULT_FIXTURES.sweep("cohort_moves_on", True), DEFAULT_FIXTURES.sweep("cohort_moves_on", False)
@@ -53,3 +57,63 @@ def test_a_named_person_is_unrestricted():
         formed[name] = _formed(w, S.POPULACE)
     assert formed["on"] == formed["off"]
     assert formed["on"] - set(COHORT_MOVES), "control failed -- the named person forms nothing outside the roster"
+
+
+# ---- Jordan 2026-12-24 (verb design change 21 (c)): the common people migrate only when hungry, homeless or in danger ------------------------------------------------
+
+_COHORT, _DEST = "cohort_set_s_016", "set_s_002"
+
+
+def _placed(person=None):
+    """`build_realm(0)`'s cohort of `set_s_016`, who has heard of another settlement (so `migrate` has somewhere to form on) and holds no sign of any need."""
+    w = build_realm(0)
+    p = w.persons[person or _COHORT]
+    _hears(w, p, _DEST, "stores:grain", 40)
+    return w, p
+
+
+def _hears(w, p, subject, predicate, value):
+    p.ledger.append(Claim(f"c_{subject}_{predicate}", p.id, subject, predicate, value, 0, "firsthand", w.fixtures.get("confidence_default"), "own", 0))
+
+
+def test_the_common_people_migrate_only_in_need():
+    """Fed, housed and unthreatened, a cohort that knows of another settlement forms no `migrate`. CONTROL: the settlement is a referent of their question (so the
+    refusal to form is the need's and not an empty destination); the needs below form it from the same world."""
+    w, p = _placed()
+    assert p.is_cohort
+    qs = world_q.questions_for(w, p)
+    assert any(_DEST in q.referents_for("Settlement") for q in qs), "fixture: no destination"
+    assert not world_q.uprooted(w, p)
+    assert "migrate" not in _formed(w, p.id)
+
+
+@pytest.mark.parametrize("need", ["hungry", "homeless", "in_danger"])
+def test_each_of_the_three_needs_offers_migrate(need):
+    w, p = _placed()
+    here = person_q.containing_rung_of(p)
+    if need == "hungry":
+        _hears(w, p, here, "shortfall:grain", 3)
+    elif need == "homeless":
+        for t in p.tenures:
+            if t.kind == "reside":
+                t.until = w.tick
+    else:
+        _hears(w, p, here, "march.declared", True)
+    assert world_q.uprooted(w, p)
+    assert "migrate" in _formed(w, p.id)
+
+
+def test_a_cohort_lodged_off_its_own_ground_may_still_settle():
+    """A Partial `migrate` moves where a cohort stands and leaves where it lives; it is not stuck there."""
+    w, p = _placed()
+    for t in p.tenures:
+        if t.kind == "contain":
+            t.until = w.tick
+    w.add_tenure(Tenure("t_lodged", p.id, "set_s_001", "contain", w.tick))
+    assert world_q.uprooted(w, p) and "migrate" in _formed(w, p.id)
+
+
+def test_a_named_person_migrates_with_no_need():
+    w, p = _placed()
+    p.weight = 1
+    assert "migrate" in _formed(w, p.id)

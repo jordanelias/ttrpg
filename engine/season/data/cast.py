@@ -160,6 +160,7 @@ def load() -> dict:
     for r in rows.values():
         faction_of(r), pursuits_of(r), conviction_of(r), thread_sensitivity_of(r), attributes_of(r), heritage_of(r), traits_of(r)
         manner_offset_of(r, bound), relations_of(r), kin_of(r), unaware_of(r), capabilities_of(r), capability_of(r, pool), title_of(r)
+        goals_of(r), beliefs_of(r)
     return rows
 
 
@@ -650,6 +651,27 @@ def title_of(r: dict) -> Optional[str]:
     them onto the eight-rung ladder would invent a placement canon does not make."""
     t = r.get("title")
     return str(t).strip() if t else None
+
+
+def _statements(r: dict, key: str) -> tuple:
+    """The row's `goals:` or `beliefs:`, a list of non-empty strings; `()` where the key is absent or null."""
+    v = r.get(key)
+    if v is None:
+        return ()
+    if not isinstance(v, list) or not all(isinstance(s, str) and s.strip() for s in v):
+        raise Unspecified(f"{r.get('id', '?')}: `{key}:` is {v!r}", "references/npc_registry.yaml",
+                          needs=f"`{key}: [<a sentence>, ...]`, or no key", law="X1 -- a row's aims and beliefs are a list of sentences")
+    return tuple(v)
+
+
+def goals_of(r: dict) -> tuple:
+    """The row's authored aims. Validated at load; no build reads them yet (K10)."""
+    return _statements(r, "goals")
+
+
+def beliefs_of(r: dict) -> tuple:
+    """The row's authored beliefs. Validated at load; no build reads them yet (K10)."""
+    return _statements(r, "beliefs")
 
 
 # ⭐ RULED by Jordan, 2026-09-13: *"Loyalty can be invented. Just do it on a scale of 0-100."* The

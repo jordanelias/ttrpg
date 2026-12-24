@@ -7,7 +7,7 @@ their throne"*. Built: `off_king` basis `inheritance`, `off_heir` basis `appoint
 basis; refused to `conferral`, so `may_fill` refuses an inheritance seat), `REVOCATION_DISPOSAL
 ["inheritance"]: None`, both refused at import unless total; the `succeed` row as the heir's claim --
 admitted iff the seat has no live `hold` and the actor holds its `successions` title -- whose ONE write
-opens every vacant seat naming that title and closes the title. H-217's `succession` arrangement, the
+opens every vacant seat naming that title and, taking outright, closes the title (a Partial keeps it). H-217's `succession` arrangement, the
 `_disposal` hold site and the contested-succession arms are CR-35's (B10-17), not tested here.
 
 EVERY ARM BELOW FAILS IF THE MECHANISM IS WRONG; each says which conjunct it observes. The hand-built
@@ -32,11 +32,12 @@ from ..state import gate as G
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..queries import world_q
-from ..state.carriers import Act, Claim, Proposition, Tenure
+from ..state.carriers import Act, Claim, Proposition, Tenure, Term, View
 from ..state.ids import H
 from ._seat_at_success import seat_at_success, writ_at_success  # noqa: F401  (the fixtures; their reason is in their module)
 from .test_u7_remit import DUKE, PARTY, SEAT, _act as _u7_act, _fold, _world
 from .test_in61_heir_hears_vacancy import _holder, _one_season
+from .test_in12_arrest import _fold_at
 
 THRONE, TITLE, DUCHY = "off_king", "off_heir", "off_duke_valorsmark"
 
@@ -205,14 +206,57 @@ def test_one_claim_opens_every_vacant_seat_that_names_the_title_and_closes_the_t
     assert _act(w, d, heir, "succeed", "again", subject=DUCHY) == ["succession.refused"]
 
 
+def test_a_half_won_claim_keeps_the_title_and_the_heir_claims_again_when_the_term_lapses():
+    """Jordan 2026-12-24 (verb design, change 5): a Partial takes the throne for `provisional_term` only, so it may not destroy the heir's
+    title. The claim folds at a pinned Partial: a termed `hold`, the title still live, nothing closed. At the term MATTER lapses
+    the hold and the heir, still titled, claims again; that Success lays the title down. FALSIFIER: the tree before closed the
+    title at Partial, so the lapsed throne had no claimant."""
+    w, d, king, heir = _realm()
+    _vacate_by_release(w, d, king)
+    n = w.fixtures.get("provisional_term")
+    assert n is not None, "fixture: the Partial is not provisional at the control"
+    out = _fold_at(w, d, "Partial", _u7_act("fa80_half", "succeed", None, heir, subject=THRONE))
+    assert [e.kind for e in out] == ["succession.claimed"], [e.kind for e in out]
+    hold = next(t for t in w.tenures if t.kind == "hold" and t.live and t.object == THRONE)
+    assert hold.subject == heir and hold.term is not None and hold.term.matures_at == w.tick + n, hold
+    assert _live_hold(w, heir, TITLE), "the half-won claim destroyed the heir's title"
+    w.step, w.tick = Step.MATTER, hold.term.matures_at
+    n_log = len(w.log)
+    d.matter(mint_token(w, WriteClass.MATTER), None)
+    assert _holder(w, THRONE) is None and _live_hold(w, heir, TITLE), "the provisional reign did not lapse to a titled heir"
+    d.witness(mint_token(w, WriteClass.INTERIOR), list(w.log[n_log:]))     # the lapse reaches his ledger by WITNESS
+    p = w.persons[heir]
+    offered = {c.subject for q in world_q.questions_for(w, p)
+               for c in opening_set(p, View(heir, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "succeed"}
+    assert THRONE in offered, f"the half-won heir is not offered the claim again: {sorted(offered)}"
+    out = _fold_at(w, d, "Success", _u7_act("fa80_again", "succeed", None, heir, subject=THRONE))
+    assert {e.kind for e in out} == {"succession.claimed", "tenure.closed"}, [e.kind for e in out]
+    assert _holder(w, THRONE) == heir and not _live_hold(w, heir, TITLE)
+
+
+def test_the_gate_admits_a_kept_title_only_for_a_termed_opening():
+    """The licence itself, below the effect: with `off_heir` still held and nothing closed, the heir's own TERMED `hold` on the
+    vacant throne is admitted and the UNTERMED one is refused (a title that passes a seat licenses a permanent taking only by
+    its closure)."""
+    w, d, king, heir = _realm()
+    _vacate_by_release(w, d, king)
+
+    def refused(term):
+        nt = Tenure(H(w.world_seed, w.tick, heir, f"hold:{THRONE}"), heir, THRONE, "hold", w.tick, term=term)
+        return G.refuse_unauthored(w, [(nt, None)], heir, None, frozenset())
+
+    assert refused(None), "an untermed seat was taken with the passing title still held"
+    assert not refused(Term(matures_at=w.tick + 2, declared_by="a_claim")), "the termed claim was refused"
+
+
 # --- A THRONE VACATED BY ITS HOLDER'S `release` REACHES THE HEIR, WHO FORMS THE CLAIM -------------
 
 def test_a_throne_released_by_its_holder_reaches_the_heir_and_he_forms_the_claim(monkeypatch):
     """The `release` route IN-61's GATE names, CR-26's `_plant` shape: the King's own `release` of the
     throne through the real fold, the real WITNESS, then a real season. The heir is handed a question
     naming the vacant throne (CR-26's chain) and FORMS `succeed` on it (`confer`'s `referent_class: Office`
-    machinery, narrowed by `own_title_declines`). NO OTHER PERSON forms it (the narrowing: everybody heard
-    of the throne by the chronicle). Whether he then executes it is the scorer's draw; it is recorded,
+    machinery, narrowed by `own_title_declines`). NO PERSON FORMS IT WITHOUT A LISTED TITLE at the moment he forms it (the narrowing: everybody heard
+    of the throne by the chronicle); a title handed over mid-season counts, the released King's `off_heir` among them. Whether he then executes it is the scorer's draw; it is recorded,
     not asserted: the execution half was asserted only `if claimed:`, and this fixture's season does
     not claim, so it was deleted (the claim's execution is asserted in the tests around this one)."""
     w, d, king, heir = _realm()
@@ -225,18 +269,21 @@ def test_a_throne_released_by_its_holder_reaches_the_heir_and_he_forms_the_claim
     w.log.extend(events)
     w.step = Step.WITNESS
     d.witness(mint_token(w, WriteClass.INTERIOR), events)
-    formed = []
+    formed, untitled = [], []
     orig = CH.opening_set
 
     def spy(p, v, q, fx):
         out = orig(p, v, q, fx)
-        formed.extend((p.id, c.subject) for c in out if c.verb == "succeed")
+        claims = [(p.id, c.subject) for c in out if c.verb == "succeed"]
+        formed.extend(claims)
+        # the title as he holds it when he forms the claim: a season can hand one over before he does (here the heir confers `off_heir` on the King who released)
+        if claims and not any(t.kind == "hold" and t.live and t.object in SUCCESSIONS[THRONE] for t in p.tenures):
+            untitled.extend(claims)
         return out
     monkeypatch.setattr(CH, "opening_set", spy)
-    titled = {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in SUCCESSIONS[THRONE]}
     _one_season(w, d)
     assert (heir, THRONE) in formed, f"the heir never formed the claim; formed: {formed}"
-    assert {pid for pid, _ in formed} <= titled, f"somebody who holds no listed title formed a claim: {formed}"   # B21.16: any listed title
+    assert not untitled, f"somebody who holds no listed title formed a claim: {untitled}"   # B21.16: any listed title
     claimed = _holder(w, THRONE) == heir
     print(f"\nIN-61 RELEASE ARM: heir {heir} formed `succeed` on {THRONE} {formed.count((heir, THRONE))} "
           f"time(s); executed in the season: {'yes' if claimed else 'no'}")

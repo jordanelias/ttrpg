@@ -15,7 +15,7 @@ from modules.mass_battle.troop_types import table as _table
 __all__ = ['MOUNTED_TYPES', 'is_mounted', 'roles_for', 'role_allowed', 'TROOP_TYPE_STATS', 'stats_for',
            'REACH_MELEE_DEFAULT', 'reach_for', 'charge_for', 'wheels_fast', 'default_role_for',
            'support_ranks_for', 'support_weight',
-           'unit_type_for']
+           'unit_type_for', 'ROLE_OF']
 
 
 def is_mounted(troop_type):
@@ -30,6 +30,16 @@ def roles_for(troop_type):
 def role_allowed(troop_type, role):
     """True iff `role` is in `troop_type`'s gated menu."""
     return role in roles_for(troop_type)
+
+
+#: type -> the role its unit takes, from `roles_for(type)`: a plain line for the heavy foot, volleys for the
+#: bows, the flank for the horse, the reserve for the levy ([ASSUMPTION; medium; Jordan to correct; revert: 'Hold', B22.32's reading of a levy as a standing line: the preset army with sites then wins 1 of 16 seeds against a town's levy where it won 14 of 16 with Reserve, `test_army_menu_presets`]). None is a plain Line.
+ROLE_OF = {
+    'heavy_infantry': None, 'spearmen': None, 'pike': None, 'light_infantry': None,
+    'crossbow': 'Support', 'archers': 'VolleyLine', 'sling': 'Support', 'skirmishers': 'Skirmish',
+    'knights_templar': 'Support', 'cavalry': 'Flanker', 'light_cavalry': 'Flanker',
+    'levy': 'Reserve',
+}
 
 
 # ─── CANONICAL TROOP-TYPE STAT PRESETS ──────────────────────────────────────

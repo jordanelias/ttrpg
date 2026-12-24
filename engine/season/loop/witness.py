@@ -50,7 +50,8 @@ from ..data.rosters import QUESTIONED_ABOUT, QUESTIONING_KEY
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
 from ..epistemic import (CHANNEL_PREDICATES, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
-                         connects, non_anchor_subjects, notice, notice_on, observers_for, seen_showing, seen_subject, shown_terms)
+                         connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
+from ..notice import notice, notice_on
 from ..queries import cache, world_q
 from ..queries.person_q import HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, ledger_weigh, lossy_copy, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
@@ -140,6 +141,8 @@ def _told_content(act):
 
 
 _BAND_LABELS = frozenset(DEGREE_LABEL.values())
+WISH_STEM = "ought"      # v17 NEWS/2: the predicate stem of a told wish
+ARGUED_KIND = "argument.won"      # v17 NEWS/4: a `told_on_kinds` member whose point is the act's subject, not a `said` it carries
 
 
 def _told_items(w, e: Event, act, conf) -> tuple:
@@ -155,9 +158,19 @@ def _told_items(w, e: Event, act, conf) -> tuple:
     items = []
     # B25.06: `TELLING_KIND` or a `told_on_kinds` member (`TOLD_KINDS`) -- B24.24's "`said` or `cites`" arm keys the `said` on the Event's kind, and the roster arm is beside it.
     said = _told_content(act) if e.kind in TOLD_KINDS else None
-    if said is not None:
-        items.append(said)
     pay = getattr(act, "payload", None)
+    if e.kind == ARGUED_KIND and isinstance(pay, dict):
+        # v17 NEWS/4: A WON ARGUMENT LEAVES ITS POINT -- the argued Proposition is passed on as something the arguer told, by this one told route. `argument.won`
+        # is emitted only where the hearer moved (`Partial` holds, `Failure` is lost, an unmoved mind is `argument.moot`).
+        prop = w.propositions.get(pay.get("subject"))
+        if prop is not None:
+            stem = f"{WISH_STEM}:{prop.predicate}" if prop.mood == "OUGHT" else prop.predicate
+            items.append(Said(prop.subject, stem, prop.value, conf))
+    if said is not None:
+        # v17 NEWS/2: A WISH IS PASSED ON AS A WISH -- an utterance in the `OUGHT` mood says what should be, and its hearer holds `ought:<predicate>`, never the fact.
+        if e.kind != TELLING_KIND and isinstance(pay, dict) and pay.get("mood") == "OUGHT":
+            said = said._replace(predicate=f"{WISH_STEM}:{said.predicate}")
+        items.append(said)
     cites = pay.get(CITES_KEY) if isinstance(pay, dict) else None
     if isinstance(cites, (list, tuple)) and e.degree in _BAND_LABELS and KIND_VERB.get(e.kind) == act.verb:
         cited = pay.get(CITED_KEY) or {}
@@ -279,7 +292,7 @@ def _told_value(w, pid: str, e: Event, held, told_hash: str = None, stem: str = 
                if c.firsthand and c.subject == held.subject and c.predicate == held.predicate]
         if own and w.fixtures.get("knower_hears_true"):
             return LedgerReader(own).belief_among().value
-    return lossy_copy(held.value, stem, sel, w.fixtures.get("told_drift_band"), pid)
+    return lossy_copy(held.value, stem, sel, w.fixtures.get("told_drift_band"), pid, ceiling=w.fixtures.get("condition_scale"))
 
 
 def _told_pairing(e: Event, pairing):
@@ -643,7 +656,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         (pid, e, ch) for e in events
         if not changes_only_held_claims(w, e, held, mode)
         for pid, ch in observers_for(w, e, mode, everyone)]
-    # B11.66: AT `notice_arm: on` EACH ADMITTED BYSTANDER OF A DEED DRAWS ONCE (`epistemic.notice`, one call per pair, before the parallel map: the maps it reads are barrier caches).
+    # B11.66: AT `notice_arm: on` EACH ADMITTED BYSTANDER OF A DEED DRAWS ONCE (`notice.notice`, one call per pair, before the parallel map: the maps it reads are barrier caches).
     # `noticed` is `{(pid, event id): band}` for the pairs that drew; a Failure leaves the fan -- he was there and did not see; a later telling can still reach him -- and a Partial
     # deposits the deed with the hand withheld (below); `notice_trail` is the reason trail, written on each of his deposits' `observed`. A telling is no deed SEEN: its hearer
     # holds what he was told, and that deposit stays the told channel's (the source's "a telling ... is unchanged"). At `off`, `noticed` is empty and the fan is untouched.
