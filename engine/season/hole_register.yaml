@@ -9782,7 +9782,7 @@ rows:
     owner:     "Jordan, who corrects the assumption; `data/geography.py::days_between`, the one reader"
     grade:     "assumption"
     default:   "7 -- SHIPPED [ASSUMPTION; Jordan to correct]"
-    site:      "Fixtures days_per_leg_traveller, read only by data/geography.py::days_between, which no run calls until the journeys item (M.D1)"
+    site:      "Fixtures days_per_leg_traveller and leg_unit (the route cost one leg is), read by data/geography.py::days_between"
     sweep:     [5, 7, 10]
     unblocks:  "journeys, letters and marches that take days (M.D1, M.D2, M.D7)"
     cite:      "`engine/season/tests/test_route_leg.py`"
@@ -9795,7 +9795,7 @@ rows:
     owner:     "Jordan, who corrects the assumption; `data/geography.py::days_between`, the one reader"
     grade:     "assumption"
     default:   "3 -- SHIPPED [ASSUMPTION; Jordan to correct]"
-    site:      "Fixtures days_per_leg_rider, read only by data/geography.py::days_between, which no run calls until the journeys item (M.D1)"
+    site:      "Fixtures days_per_leg_rider, read by data/geography.py::days_between"
     sweep:     [2, 3, 5]
     unblocks:  "journeys, letters and marches that take days (M.D1, M.D2, M.D7)"
     cite:      "`engine/season/tests/test_route_leg.py`"
@@ -9808,7 +9808,7 @@ rows:
     owner:     "Jordan, who corrects the assumption; `data/geography.py::days_between`, the one reader"
     grade:     "assumption"
     default:   "10 -- SHIPPED [ASSUMPTION; Jordan to correct]"
-    site:      "Fixtures days_per_leg_army, read only by data/geography.py::days_between, which no run calls until the journeys item (M.D1)"
+    site:      "Fixtures days_per_leg_army, read by data/geography.py::days_between"
     sweep:     [7, 10, 14]
     unblocks:  "journeys, letters and marches that take days (M.D1, M.D2, M.D7)"
     cite:      "`engine/season/tests/test_route_leg.py`"
