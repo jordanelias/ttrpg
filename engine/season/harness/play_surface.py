@@ -79,7 +79,7 @@ from ..data import goals as goals_data
 from ..data.geography import geography
 from ..data.rosters import PERSON_DIED
 from ..data.verbs import DEED_KINDS
-from ..decision.budget import row_reach
+from ..decision.budget import Allowance
 from ..decision.choose import TERM_NAMES
 from ..decision.options import seat_of
 from ..decision.sheet import account, chronicle, creation_sheet, development_space, offer, situation, take_ranked
@@ -290,7 +290,7 @@ def seen_at(w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> tuple:
     p = interior_of(w.persons[sheet.person_id], w.tick, w.fixtures.claim_decay())
     v = sheet.view
     return (p, situation(p, v, lambda: sheet.budget),
-            offer(p, v, w.fixtures, resolvable_verbs() if verbs is None else verbs, draw_factory(w.world_seed, lambda: w.tick), sheet.asked_index, getattr(sheet.budget, "reach", row_reach)))
+            offer(p, v, w.fixtures, resolvable_verbs() if verbs is None else verbs, draw_factory(w.world_seed, lambda: w.tick), sheet.asked_index, Allowance.of(sheet.budget, w.fixtures).reach))
 
 
 def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> list:

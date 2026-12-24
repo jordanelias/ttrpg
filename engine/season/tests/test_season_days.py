@@ -242,7 +242,7 @@ def test_what_happened_on_a_day_reaches_who_was_knotted_or_held_the_thing_that_d
     spoke = {n: next(e for e in w.log if e.causes and e.causes[0] == f"a_{n}" and e.kind != "claim.deposited") for n in (1, 10)}
     told = {e.changes[0].subject for e in w.log if e.kind == "claim.deposited" and e.causes[0] == spoke[1].id}
     assert told & {c.id for c in w.persons["p_king"].ledger}
-    assert ["off_duke" in w._keyed[n].holds.get("p_high", ()) for n in (1, 10)] == [True, False]
+    assert ["off_duke" in w._kept_days[n][1].holds.get("p_high", ()) for n in (1, 10)] == [True, False]
 
 
 def test_a_figure_read_again_on_a_later_day_is_held_as_he_last_saw_it():

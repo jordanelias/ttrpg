@@ -33,7 +33,7 @@ from engine.dice_engine.fmath import ltr_sum
 
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.days import LETTERS, Reach                      # v17 M.C: `reach_query`
-from ..data.verbs import counterparty_of, reach_of
+from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
 from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's authority, the key a holder's faction reaches a constitution by
@@ -2104,10 +2104,14 @@ def age_of(w: World, pid: str) -> int:
     return w.tick - w.persons[pid].born
 
 
+def settlement_at(w: World, rung_id: Optional[str]) -> Optional[str]:
+    """The settlement at or above a rung, `None` for a place in none and for no place."""
+    return next((r for r in ancestry(w, rung_id) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND), None) if rung_id is not None else None
+
+
 def home_settlement(w: World, pid: str) -> Optional[str]:
     """R04.c2d B37.02: THE SETTLEMENT `pid` STANDS IN -- the first rung of kind `HUNGER_KIND` on the walk up from his own live `contain` rung, or `None` when he has none."""
-    home = containing_rung_of(w.persons[pid])
-    return next((r for r in ancestry(w, home) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND), None) if home is not None else None
+    return settlement_at(w, containing_rung_of(w.persons[pid]))
 
 
 def body_hazard(w: World, pid: str, draw: Optional[dict] = None) -> float:
@@ -4779,8 +4783,7 @@ def under(w: World, giver: Optional[str], via: Optional[str], addressee: Optiona
 
 def other_party(w: World, verb: str, payload: Any) -> Optional[str]:
     """v17 M.C: WHOM OR WHAT AN ACT IS DONE WITH OR SENT TO: the operand its row names as `counterparty:`, else its subject; a seat is whoever sits in it. `None`: it names nothing."""
-    ops = payload if isinstance(payload, dict) else {}
-    other = counterparty_of(verb, ops) or ops.get("subject")
+    other = aimed_at(verb, payload)
     if other in w.offices:
         held = hold_force(w, other)
         return held.subject if held is not None else other
@@ -4803,8 +4806,7 @@ def reach_query(w: World, p: Person, letters: dict) -> Callable:
 
     def town(x: str) -> Optional[str]:
         if x not in towns:
-            at = place_of(w, x)
-            towns[x] = next((r for r in ancestry(w, at) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND), None) if at is not None else None
+            towns[x] = settlement_at(w, place_of(w, x))
         return towns[x]
 
     def reach(verb: str, payload: Any, via: Optional[str] = None) -> Reach:
@@ -9748,9 +9750,9 @@ def practice(w: World, p: Person, verb: str) -> int:
 
 
 def practice_index(w: World) -> dict:
-    """`_practice_credits`, kept for the barrier under the tick, the window and the log's length. Inside a parallel map nothing may be built, so the driver asks for it before DELIBERATE;
+    """`_practice_credits`, kept for the barrier under the tick and the window (it reads only seasons that are over, which nothing a barrier logs can add to). Inside a parallel map nothing may be built, so the driver asks for it before DELIBERATE;
     a caller that did not reads the log."""
-    key = f"practice:{w.tick}:{w.fixtures.get('practice_window')}:{len(w.log)}"
+    key = f"practice:{w.tick}:{w.fixtures.get('practice_window')}"
     built = w.barrier_cache_get(key)
     if built is not None:
         return built

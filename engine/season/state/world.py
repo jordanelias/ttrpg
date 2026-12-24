@@ -408,7 +408,7 @@ def _entity_moved(item: Any, was: dict) -> bool:
 #                                            read by the next barrier's `subsist_input` as `short_before`).
 # NO GENERATOR STATE: a draw is a function of its key (A-30), so a loaded world continues with the draws the
 # unbroken run would have made. NOT HELD, rebuilt or per-tick: the log's last-emission indexes (re-derived from
-# the log), the gate's receipt serials (re-registered from the receipts the log holds), `draw`, `_departed`, `_stood`, `_keyed`,
+# the log), the gate's receipt serials (re-registered from the receipts the log holds), `draw`, `_departed`, `_kept_days`,
 # `_staged`, the barrier cache and the tenure shadow (all empty at a season boundary),
 # `manifest` (resolved by `boot`), `event_kinds` (the default roster), and the realm builder's census attributes
 # (`_office_census`, `_tie_of` and the like: reported by the harness, read by no step of the loop).
@@ -748,11 +748,10 @@ class World:
         # tick, so everything it decides reaches the hashed log as `claim.deposited` that same tick.
         # Unhashed for that reason, not because it is derived (`test_h118`'s underscore exclusion).
         self._departed: dict[str, tuple] = {}
-        # v17 M.C: `{day: {person: the rung he stood in when that day ended}}`, for the days of THIS season on which anyone acted. WITNESS runs once a stretch, after people have moved on,
-        # and what happened on a day was seen by who stood there on it. Per-tick scratch, `_departed`'s kind: the driver writes and clears it, `places_on` reads it, nothing hashes it.
-        self._stood: dict[int, dict] = {}
-        # Beside it, `{day: who held what, and who was knotted to whom, when that day ended}` (`queries/cache.py::TenureIndex`), read by `keys_on`.
-        self._keyed: dict[int, Any] = {}
+        # v17 M.C: `{day: (where everyone stood, who held what and was knotted to whom)}` as that day ended (`{person: rung}`, `queries/cache.py::TenureIndex`), for the days of THIS season
+        # on which anyone acted. WITNESS runs once a stretch, after people have moved on, and what happened on a day was seen by who stood there on it. Per-tick scratch, `_departed`'s
+        # kind: the driver writes and clears it (`SeasonDriver.keep_day`), `places_on` and `keys_on` read it, nothing hashes it.
+        self._kept_days: dict[int, tuple] = {}
         # WHO WAS SHORT OF FOOD IN THE LAST MATTER, `{pid: {kind: units short}}`: set by `loop/matter.py`'s
         # subsistence pass (overwritten at its end), read by `harness/populated.py::census`, by tests and (B12b.40) by the NEXT
         # barrier's `world_q.subsist_input` as `short_before`, the crossing test. Not state: the content hash does not fold it; the snapshot holds it (`encode`'s `subsistence_shortfall` frame).
@@ -1411,18 +1410,22 @@ class World:
 
     def places_on(self, e) -> Optional[dict]:
         """v17 M.C: where everyone stood on the day of `e`, an Event of this season: the last day kept at or before it. `None`: no day was kept (another season's Event, one not logged yet,
-        a hand-built one), and where people stand now is the answer. The reader of `_stood`; `world_q.event_place` and the co-presence channels ask it."""
-        return self._kept_on(self._stood, e)
+        a hand-built one), and where people stand now is the answer. `world_q.event_place` and the co-presence channels ask it."""
+        return self._kept_on(e)[0]
 
     def keys_on(self, e) -> Any:
-        """v17 M.C: who held what and who was knotted to whom on the day of `e`, as `places_on` answers where they stood, `None` in the same cases. The reader of `_keyed`;
-        the `document_key` and `witness_key` channels ask it."""
-        return self._kept_on(self._keyed, e)
+        """v17 M.C: who held what and who was knotted to whom on the day of `e`, as `places_on` answers where they stood, `None` in the same cases. The `document_key` and
+        `witness_key` channels ask it."""
+        return self._kept_on(e)[1]
 
-    def _kept_on(self, kept: dict, e) -> Any:
-        """What the driver kept in `kept` on the last day at or before `e`'s own; `None` where it kept none."""
-        day = max((d for d in kept if d <= e.day), default=None) if e.day and e.emitted_at == self.tick else None
-        return None if day is None else kept[day]
+    def _kept_on(self, e) -> tuple:
+        """What the driver kept on the last day at or before `e`'s own; `(None, None)` where it kept none."""
+        if not e.day or e.emitted_at != self.tick:
+            return None, None
+        kept = self._kept_days.get(e.day)
+        if kept is None:            # nobody acted on that day: as the last day before it left things
+            kept = self._kept_days.get(max((d for d in self._kept_days if d < e.day), default=None), (None, None))
+        return kept
 
     def _departed_at(self, who: str, tick: int):
         """`_departed`'s record for `who` -- `(rung, tick, was_a_cohort)` -- only where `remove_person` took him out at `tick` and he is gone (the one guard of both readers)."""
@@ -1994,7 +1997,7 @@ class World:
     _STATE_SEQUENCES = ("docket",)
 
     def content_hash(self) -> str:
-        """`H-118`: folds EVERY game-state collection (`_STATE_COLLECTIONS` + `_STATE_SEQUENCES` + `tenures`; `_departed`, `_stood` and `_keyed` are the per-tick exceptions, cleared at each season and read only for their own tick) --
+        """`H-118`: folds EVERY game-state collection (`_STATE_COLLECTIONS` + `_STATE_SEQUENCES` + `tenures`; `_departed` and `_kept_days` are the per-tick exceptions, cleared at each season and read only for their own tick) --
         IN ID ORDER -- ahead of the log, so a state divergence that never reaches the log is visible to it
         (delete a person from one of two identical worlds with no Event appended, and the hashes differ).
 

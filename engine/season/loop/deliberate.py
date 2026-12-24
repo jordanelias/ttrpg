@@ -254,7 +254,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
             day += sc.days
             if sc.days:
                 self._busy[p.id] = day - 1
-            for form, n in ((MET, sc.met), (WROTE, sc.wrote)):
+            for form, n in sc.spends.items():
                 self._spent[p.id, form] = self._spent.get((p.id, form), 0) + n     # `SeasonDriver.season` gives it back where the rules turned the scene away (X2)
             # ⚠ THE RELEASE RECORDS WHAT WAS *ATTEMPTED*; `season()` PROMOTES ONLY WHAT WAS
             # *REALISED*. See `_drop_what_was_already_done` and `SeasonDriver.season` for why a

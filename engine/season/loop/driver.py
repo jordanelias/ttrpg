@@ -16,7 +16,7 @@ from typing import Any, Optional
 
 from ..data import load_all
 from ..data.matrix import WriteClass
-from ..data.days import MET, WROTE, season_days, stretch_days
+from ..data.days import season_days, stretch_days
 from ..data.rosters import FOLD_INELIGIBLE, FOLD_REFUSED
 from ..data.verbs import VERB_TABLE, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
@@ -258,7 +258,7 @@ class SeasonDriver:
         self.lap: int = 0
         # v17 M.C: THE CURRENT DAY (`data/days.py`), held here and by no carrier: `stamp_day` writes it on what happened.
         self.day: int = 0
-        # `{(person, form): n}`: what each has spent this season of his two fives (`data/days.py::COUNTED`), against `budget(p, v, ...)`.
+        # `{(person, form): n}`: what each has spent this season of his two fives (`Scene.spends`), against `budget(p, v, ...)`.
         self._spent: dict = {}
         # v17 M.C: who came to hold what on each day folded and not yet witnessed (`loop/witness.py::keep_holders`).
         self._holders: dict = {}
@@ -289,7 +289,7 @@ class SeasonDriver:
     def keep_day(self, day: int) -> None:
         """v17 M.C: where everyone stands, and who holds and is knotted to what, as `day` ends: WITNESS runs once a stretch and asks both of an Event's own day."""
         w = self.w
-        w._stood[day], w._keyed[day] = home_map(w), cache.build_tenure_index(w)
+        w._kept_days[day] = home_map(w), cache.build_tenure_index(w)
 
     # -- the question projection, built at barrier 2 -----------------------
     def _questions_at_barrier(self) -> dict:
@@ -352,8 +352,7 @@ class SeasonDriver:
         # reach a contest passes `contest_max_depth=<world>.fixtures.get("contest_max_depth")`.
         w.draw = 0                 # S33: the draw ordinal is per-TICK, so replay is exact
         w._departed.clear()        # H-206: per-tick scratch (`departed_from` answers only for its own tick)
-        w._stood.clear()           # v17 M.C: the same, for `places_on`
-        w._keyed.clear()           # and for `keys_on`
+        w._kept_days.clear()       # v17 M.C: the same, for `places_on` and `keys_on`
         self._scar_tally.clear()   # H-465: the season's scar counts already taken (`_scar_witnesses`), per-tick scratch like the line above
         # `U2`: season-local. See `__init__` for why these reset and the three above it do not.
         self.lap = 0
@@ -451,9 +450,8 @@ class SeasonDriver:
                 let_through = (_acted | _refused_acts) - _turned
                 for sc in todays.values():
                     if not any(a.id in let_through for a in sc.acts):
-                        for form, n in ((MET, sc.met), (WROTE, sc.wrote)):
-                            if n:
-                                self._spent[sc.actor, form] -= n
+                        for form, n in sc.spends.items():
+                            self._spent[sc.actor, form] -= n
                         for a in sc.acts:       # kept on the act, which is saved with the world: what never reached anyone was no meeting and no letter (`world_q.letters_sent`)
                             a.form = ""
                 for e in events:

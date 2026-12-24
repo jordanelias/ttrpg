@@ -38,7 +38,6 @@ def due_day(date: dict) -> int:
 # start (R11), whatever is done in it. `WROTE`: one of his five written pieces (R1, R2). `ORDER`: written to someone under him, and `REPLY`, the first piece written to someone since that person
 # last wrote to him, spend neither (R13, X5, X21). `SMALL`: a small thing said or asked. `SITTING`: done at a court somebody called. `OWN`: his own business. These spend days alone.
 MET, WROTE, ORDER, REPLY, SMALL, SITTING, OWN = "met", "wrote", "order", "reply", "small", "sitting", "own"
-COUNTED = (MET, WROTE)                          # the two fives
 LETTERS = (WROTE, ORDER, REPLY)                 # what is sent in writing
 
 

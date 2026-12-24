@@ -748,6 +748,11 @@ class Scene:
         """v17 M.C: the written pieces it spends of his five: one per act that is one. An order and a first reply are none."""
         return sum(1 for a in self.acts if a.form == WROTE)
 
+    @property
+    def spends(self) -> dict:
+        """v17 M.C: what it spends of his two fives, `{form: n}`, a form it spends none of left out."""
+        return {form: n for form, n in ((MET, self.met), (WROTE, self.wrote)) if n}
+
 
 EFFORT = "effort"       # the payload key (`Candidate.operands` -> `Act.payload`) `effort_of` reads and `decision/choose.py` forms
 

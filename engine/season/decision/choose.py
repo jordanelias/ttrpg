@@ -1333,11 +1333,12 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     joins: dict = {}                     # whom he meets, or the one sitting -> the scene that has it
     packed, answered = set(), set()      # the opportunities he has taken in this stretch, one each a season (`opportunity_key`), and whom he has answered on what (`first_reply`)
     for c in ranked:
-        chance = opportunity_key(c.verb, c.subject, _payload_of(c))
-        if (chance is not None and chance in packed) or allow.done(c.verb, _payload_of(c), seat_of(p, c)):
+        payload, seat = _payload_of(c), seat_of(p, c)
+        chance = opportunity_key(c.verb, c.subject, payload)
+        if (chance is not None and chance in packed) or allow.done(c.verb, payload, seat):
             continue
         carried = priced(c)
-        r = first_reply(allow.reach(c.verb, _payload_of(carried), seat_of(p, c)), c.subject, answered)
+        r = first_reply(allow.reach(c.verb, payload if carried is c else _payload_of(carried), seat), c.subject, answered)
         need = 1 + (c.operands or {}).get(EFFORT, 0)
         together = SITTING if r.form == SITTING else r.other if r.form in (MET, SMALL) else None
         sc = joins.get(together)
@@ -1360,11 +1361,13 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             continue
         if r.form == ORDER and leans is not None and (c.verb, c.subject) in ordered:
             continue
+        if r.days and day > allow.last:
+            continue                     # his days in this stretch are gone: it waits
         a = act(carried, r.form, None)
         days = days_taken([a], [r])
-        if days and (day > allow.last or day + days - 1 > allow.end):
+        if days and day + days - 1 > allow.end:
             # An act at effort that no longer fits is done without it, as one the budget could not carry was; anything else waits.
-            if need == 1 or day > allow.last:
+            if need == 1:
                 continue
             carried = Candidate(c.verb, c.subject, {k: v for k, v in (carried.operands or {}).items() if k != EFFORT})
             a = act(carried, r.form, None)

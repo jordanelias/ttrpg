@@ -2053,6 +2053,11 @@ def counterparty_of(verb: str, operands) -> Optional[str]:
     return operands.get(row.counterparty) if row is not None and row.counterparty and isinstance(operands, dict) else None
 
 
+def aimed_at(verb: str, operands) -> Optional[str]:
+    """v17 M.C: whom or what an act names as its other side: the operand its row names as `counterparty:`, else its subject."""
+    return counterparty_of(verb, operands) or (operands.get("subject") if isinstance(operands, dict) else None)
+
+
 def opportunity_key(verb: str, subject, operands) -> Optional[tuple]:
     """WHAT MAKES TWO ACTS ONE OPPORTUNITY, FOR THE ONCE-PER-SEASON FILTER: `(verb, subject)`, plus
     the counterparty where the row names one -- `(verb, subject, <the operand its `counterparty:`
