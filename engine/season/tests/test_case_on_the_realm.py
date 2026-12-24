@@ -73,18 +73,21 @@ def _kinds_by(w, who: str) -> set:
     return out
 
 
+SEED = 3        # a seed at which his creed shows: read at seeds 0 to 3, the ninety-day season gives no example at 0 and the one-act season none at 1; 2 and 3 give both on either
+
+
 def test_a_cast_shuffle_fails_an_actor_keyed_beat_in_most_permutations(tmp_path, monkeypatch):
-    # The two beat kinds are READ OFF the template world as the game plays it now (the template's `p_a`, seed 0, two seasons), not named, so a change to the game that
+    # The two beat kinds are READ OFF the template world as the game plays it now (the template's `p_a`, seed `SEED`, two seasons), not named, so a change to the game that
     # moves what he does cannot turn this red for want of an example: b1 is a kind he does on the arm and in fewer than half of the six creed shuffles (the creed's own), b2 one he
     # does under every creed (the control that CAN fail: a beat that holds under every creed was never about him).
     probe = _overlay(tmp_path, monkeypatch, {"setup": _template()})[CASE]
     case = _case()
-    w0 = C.build_case(case, 0, probe)
+    w0 = C.build_case(case, SEED, probe)
     C.play(w0, C.case_chooser(w0, probe.setup), 2)
     on_kinds = _kinds_by(w0, "p_a")
     shuffled = []
     for k in range(6):
-        wk = C.build_case(case, 0, probe, shuffle=(k, ("p_a",)))
+        wk = C.build_case(case, SEED, probe, shuffle=(k, ("p_a",)))
         C.play(wk, C.case_chooser(wk, probe.setup), 2)
         shuffled.append(_kinds_by(wk, "p_a"))
     own = sorted((kd for kd in on_kinds if 2 * sum(kd in ks for ks in shuffled) < len(shuffled)), key=lambda kd: (sum(kd in ks for ks in shuffled), kd))
@@ -93,15 +96,15 @@ def test_a_cast_shuffle_fails_an_actor_keyed_beat_in_most_permutations(tmp_path,
     doc = {"setup": _template(), "beats": [{"id": "b1", "kind": own[0], "actor": "p_a"}, {"id": "b2", "kind": every[0], "actor": "p_a"}]}
     a = _overlay(tmp_path, monkeypatch, doc)[CASE]
     monkeypatch.setitem(C.AUTHORED, CASE, a)
-    w = C.build_case(case, 0, a)
+    w = C.build_case(case, SEED, a)
     d = C.play(w, C.case_chooser(w, a.setup), 2)
-    reading = C._read_beats(case, 0, 2, a, w, d, permutations=6)
+    reading = C._read_beats(case, SEED, 2, a, w, d, permutations=6)
     checked = reading["permutations"]
     assert checked >= 6 and [r.held for r in reading["on"]] == [True, True]
     assert 2 * reading["shuffled"]["b1"] < checked                    # the creed-keyed beat fails in the majority of permutations
     assert 2 * reading["shuffled"]["b2"] >= checked                   # the control CAN fail: a beat that holds under every creed was never about him
     assert reading["uncontrolled"] == ["b2"]
-    assert C.run_case(case, 0, "NPC", permutations=6)["status"] == "BEATS-UNCONTROLLED"
+    assert C.run_case(case, SEED, "NPC", permutations=6)["status"] == "BEATS-UNCONTROLLED"
 
 
 def test_unauthored_cases_hash_as_before(tmp_path, monkeypatch):
