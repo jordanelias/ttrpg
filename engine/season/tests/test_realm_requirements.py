@@ -211,7 +211,7 @@ def test_r07_a_planted_regard_changes_what_a_person_ranks_first():
         q = DS.decision_question(DS.common_referents(w)[0][1])
         # the first person, by id, who holds TWO candidates about one other person (with one, the top about him cannot move); his subject is the best-ranked such one
         found = next(((i, o, s) for i, o in ((i, _ranked(w, i, q)) for i in sorted(w.persons))
-                      for _v, s in o if s not in (None, i) and sum(x == s for _u, x in o) >= 2), None)
+                      for _v, s in o if s not in (None, i) and len({u for u, x in o if x == s}) >= 2), None)
         assert found is not None, f"seed {seed}: nobody holds two candidates about one other person"
         pid, before, subject = found
         assert _ranked(w, pid, q) == before, f"seed {seed}: the unplanted world ranked {pid} differently on a second read"
