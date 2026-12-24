@@ -173,9 +173,9 @@ def test_rem52s_fall_is_tended_by_31_of_37_while_the_seat_news_floods_oblige():
     # #743 takes the short from 40 to 54; the hungry who tend read 32 (#737), 29 (#743), 27 (#745), 29 (#750).
     assert sorted(tended - short) == ["p_npc_001", "p_npc_073", "p_npc_075"], sorted(tended - short)
     assert all(any(c.subject == pid and e.kind in ("body.changed", "field.lost", "field.won") for e in w.log for c in e.changes) for pid in tended - short), "a tend by a man nothing wounded"
-    # B37p.04 (#745, `tend_share` 0.5): a tend heals that share of the headroom to the ceiling, floored, so a tended man need not end whole. Each receipt's `delta` is ((set, before), (set, after)).
+    # B37p.04 (#745, `tend_share` 0.5): a tend heals that share of the headroom to the ceiling, floored (at least 1, GOODS/2), so a tended man need not end whole. Each receipt's `delta` is ((set, before), (set, after)).
     share, healed = w.fixtures.get("tend_share"), [c for e in w.log if e.kind == "body.tended" for c in e.changes]
-    assert healed and all(c.delta[1][1] == c.delta[0][1] + int((w.persons[c.subject].body_ceiling - c.delta[0][1]) * share) > c.delta[0][1] for c in healed), healed
+    assert healed and all(c.delta[1][1] == c.delta[0][1] + max(int((w.persons[c.subject].body_ceiling - c.delta[0][1]) * share), 1) > c.delta[0][1] for c in healed), healed
     # B11 lane A (the duel chain's reach; re-pinned in B01.02): (37, 37) -> (37, 38): one person tended who was not short
     # (`p_npc_033`, wounded by the reach's new formations). With `revert_b11a_scores` alone it reads (37, 38); with
     # `revert_b11a` too, (37, 37) (scratch, not kept).
