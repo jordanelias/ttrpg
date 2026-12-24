@@ -6737,7 +6737,7 @@ def open_conclusions(w: World, p: Person) -> tuple:
     value space) about which he holds no `concluded:` claim of that deed's kind. `()` for nearly everyone. His own ledger only (D-6, AX-2)."""
     drawn = {(c.subject, c.predicate) for c in p.ledger}
     reach = sorted(to for to, kind, _doer in conclusion_cites(p.ledger, p.id, COVERT_KINDS) if (to, f"{CONCLUDED_STEM}:{kind}") not in drawn)
-    return tuple(reach)
+    return tuple(dict.fromkeys(reach))
 
 
 def requisitionable(w: World, rung_id: str, stores: Optional[dict] = None) -> bool:
