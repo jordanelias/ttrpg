@@ -66,7 +66,10 @@ def _fold_kinds(w, key: str = "") -> list:
 def _formed(w, fx=None) -> bool:
     p = w.persons[ACTOR]
     q = Question("q:k3", "need", ("Hh",))
-    cands = opening_set(p, View(ACTOR, [], w.fixtures.get("view_k")), q, fx or w.fixtures)
+    # v12 B26.06 ships `thread_read` in `withheld_verbs` (it writes nothing yet); released here so formation is the gate's answer and not the hold's.
+    fx = fx or w.fixtures
+    fx = fx.sweep("withheld_verbs", tuple(v for v in fx.get("withheld_verbs") if v != VERB))
+    cands = opening_set(p, View(ACTOR, [], w.fixtures.get("view_k")), q, fx)
     return any(c.verb == VERB for c in cands)
 
 
