@@ -7298,11 +7298,6 @@
               "evade / defy"
             ]
           },
-          "crossed": {
-            "answered_by": [
-              "restore"
-            ]
-          },
           "holding": {
             "answered_by": [
               "establish"
@@ -7408,6 +7403,11 @@
               "reconstruct",
               "surveil",
               "interview"
+            ]
+          },
+          "fabric": {
+            "answered_by": [
+              "restore"
             ]
           }
         },
