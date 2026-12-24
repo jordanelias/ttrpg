@@ -216,6 +216,8 @@ _BODY_WRITES = {
     # `loop/effects_economy.py::_eff_riot` (B38.84), a Failure: the rioter's own body lowered to the next `band_floors.body` floor BENEATH it
     # (`after = max(f for f in floors if f < p.body)`, no write where none lies beneath), so it can only lower a body.
     "p.body = after": "lowers",
+    # `loop/matter.py::_card_body_step` (v17 DRW-2), a sickness card: `max(1, was - spell_step)`, a LOWERING write -- it can only hold or lower a body.
+    'w.write("body", token, lambda person=person, lowered=max(1, was - step): setattr(person, "body", lowered),': "lowers",
 }
 
 _ASSIGN = re.compile(r'^\s*(?:if [^:]+:\s*)?(?:[^;#]*;\s*)*([A-Za-z_][\w.\[\]]*\.body\s*(?:=|-=|\+=)[^=].*?)\s*(?:#.*)?$')
