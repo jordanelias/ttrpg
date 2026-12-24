@@ -105,8 +105,9 @@ executions through a seat), then `built out <k> of <len(VERB_TABLE)>` and a `FOU
 reading, never a threshold.
 
 **NULL SCENES (IS-A-07).** After BUILT OUT, the acts none of whose Events carries a durable write, by verb
-and by outcome class (made, refused, graded loss), then the line `storybar --null-scenes` prints.
-`harness/storybar.py::null_scenes` owns the count and the definition; this module prints it.
+and by outcome class (made, refused, graded loss), then a line in `storybar --null-scenes`' format, over the
+acts of play alone (`storybar` also counts the world's building). `harness/storybar.py::null_scenes` owns the
+count and the definition; this module prints it.
 
 **WHAT THIS DOES NOT DO.** It grades nothing, pins nothing and is wired into no gate. Its output is a
 measurement of one seeded season, re-runnable: `python -m engine.season.harness.aperture [seasons]
@@ -712,8 +713,9 @@ def instrumented_season(w, seasons: int) -> dict:
 
     marks: list = []                     # per season, at its START: (log length, seats), for the death census
     # THE WORLD'S BUILDING IS NOT PLAY (INST-1; R-05.b: "a hand-built execution never counts"). The acts in
-    # the store before the first season are `boot/realm.py`'s raising of the opening armies; every per-act
-    # count below is of the acts taken after them, and the report prints the building's own count beside.
+    # the store before the first season are `boot/realm.py`'s raising of the opening armies; every count
+    # taken from `rows` and `graded_acts` is of the acts taken after them (`unrowed` and `foreign` still include
+    # the building), and the report prints the building's own count beside.
     built = frozenset(a.id for a in w.acts)
     for _ in range(seasons):
         marks.append((len(w.log), seats(w)))
@@ -901,7 +903,7 @@ def built_out_lines(m: dict) -> list:
 def null_scene_lines(m: dict) -> list:
     """The NULL SCENES block of one world's `report`, after BUILT OUT: the acts none of whose Events carries
     a durable write (`storybar.null_scenes` owns the definition and the count), by verb and by outcome
-    class, then the line `storybar --null-scenes` prints. The scene budget's debit is a Query and writes no
+    class, then a line in `storybar --null-scenes`' format over the acts of play. The scene budget's debit is a Query and writes no
     cell, so it is not counted (A-81). A reading, never a threshold."""
     r = m["null_scenes"]
     out = ["\n  NULL SCENES (acts whose Events carry no durable write)"]
@@ -1062,7 +1064,8 @@ def _refusal_blocks(m: dict) -> list:
     out.append(f"\n  DECLARED KINDS NEVER EMITTED — {len(k['never'])} of {k['declared']} "
                f"(`EMITTED_KINDS` with the write matrix's `emits:`, minus the log): {k['never']}")
     out.append(f"\n  EMITTED KINDS — {len(k['counts'])} in the log: events · distinct acts "
-               f"(through `d.act_of`) · events with no act")
+               f"(through `d.act_of`) · events with no act "
+               f"(the world's building included: its Events read as no-act)")
     for kind, c in k["counts"].items():
         out.append(f"    {kind:<28} events {c['events']:>5}  acts {c['acts']:>5}  no-act {c['no_act']:>5}")
     return out
