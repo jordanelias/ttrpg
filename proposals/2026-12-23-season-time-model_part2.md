@@ -13,6 +13,8 @@ written pieces; orders go to someone under you and are free of both; the slate i
 arrive later in the season. **The current statement of the model is `..._part9.md` §2** (ruled as the model to design around, R23;
 critiqued once, 2026-12-24). The turns and half-turns of parts 7 and 8 are superseded.
 
+Era, regime, strife, arc and story: `..._part10.md` (proposed; its open questions are on its first page).
+
 ## 1. The requirement (Jordan, `ED-IN-0516`, verbatim)
 
 "Basically there needs to be a temporal container (a season) within which all actions resolve and events occur.
