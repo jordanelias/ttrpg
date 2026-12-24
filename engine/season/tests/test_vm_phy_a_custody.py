@@ -133,8 +133,6 @@ def test_accept_forms_on_a_heard_challenge(monkeypatch, challenge_at_success):  
                 for r in w.records.values():                                       # the challenges as they stood before any was fought
                     if r.kind == CHALLENGE_KIND:
                         r.stages = [st for st in r.stages if st[1] != world_q.SPENT_STAGE]
-                w.persons[B].ledger[:] = [c for c in w.persons[B].ledger             # WAR/1: his own answer in his ledger closes it too
-                                          if not (c.doer == B and w.records.get(c.subject) is not None and w.records[c.subject].kind == CHALLENGE_KIND)]
                 # CONTROL: B's opening set has `accept` while the stamp stands, and none with the stamp's reader at `()`
                 assert _accepts_formed(w, B), (seed, "the challenged holds an `accept` with the stamp")
                 m.setattr(world_q, "challenges_heard", lambda w, p, named=None: ())

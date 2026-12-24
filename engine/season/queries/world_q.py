@@ -5998,7 +5998,9 @@ def challenge_open(w: World, rec, pid: str) -> bool:
     if is_spent(rec):
         return False
     p = w.persons.get(pid)
-    if p is not None and any(c.doer == pid and c.subject == rec.id and c.predicate in CHALLENGE_ANSWER_KINDS for c in p.ledger):
+    declared = VERB_TABLE["accept"].emits_at(DECLARED)     # an `accept` only declared may yet be refused at the fight, and then nothing was answered
+    if p is not None and any(c.doer == pid and c.subject == rec.id and c.predicate in CHALLENGE_ANSWER_KINDS and c.predicate not in declared
+                             for c in p.ledger):
         return False
     at = served_at(w, rec.id, pid)
     if at is None:

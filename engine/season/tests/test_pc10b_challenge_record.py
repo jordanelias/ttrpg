@@ -44,6 +44,7 @@ from ..queries import world_q
 from ..seam import Resolution
 from ..seam.wrappers import combat
 from ..state.carriers import Act, Office, Record, Tenure
+from ..state.world import Claim
 
 from ._seat_at_success import challenge_at_success  # noqa: F401  (the fixture; its reason is in its module)
 
@@ -483,6 +484,12 @@ def test_a_lapsed_challenge_is_closed_to_the_prompt_and_the_fold():
         out = _run(w, d, _accept(i))
         assert "body.changed" not in _kinds(out) and "person.died" not in _kinds(out), (i, _kinds(out))
     assert {pid: w.persons[pid].body for pid in (ACC, CHAL)} == body
+
+
+def test_an_accept_declared_and_never_fought_leaves_the_challenge_open():
+    w, d, _ = _spoken()
+    w.persons[ACC].ledger.append(Claim("c_declared", ACC, SPOKEN, "accept.declared", True, w.tick, "firsthand", 100, "own", doer=ACC))
+    assert world_q.challenges_heard(w, w.persons[ACC]) == (SPOKEN,)
 
 
 def test_an_answered_challenge_is_not_offered_again_whatever_the_duel_did():

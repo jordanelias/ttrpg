@@ -618,15 +618,8 @@ def test_an_accepted_challenge_fought_once_forms_no_second_accept(challenge_at):
         assert world_q.challenges_heard(w, king) == () and world_q.writs_addressed(w, king) == () and _accepts(w) == [], (serve, _accepts(w))
         # B28.06 step 4: the challenge he fought is answered, so the one he holds declines no `challenge` of his.
         assert not holds_own_document(king, CHALLENGE_KIND), serve
-        # THE STAGE ALONE CLOSES IT (WAR/1): with his answer claims struck, the spent stage still does
-        ledger = list(king.ledger)
-        king.ledger[:] = [c for c in ledger if not (c.subject == rid and c.doer == OTHER)]
-        assert len(king.ledger) < len(ledger) and world_q.challenges_heard(w, king) == (), serve
-        king.ledger[:] = ledger
         # CONTROL (the edit reverted): the same world with the stage struck offers the challenge again by both routes and forms the second `accept`.
         w.records[rid].stages = [st for st in w.records[rid].stages if st[1] != world_q.SPENT_STAGE]
-        assert world_q.challenges_heard(w, king) == (), (serve, "WAR/1: his own answer in his ledger closes it without the stage")
-        king.ledger[:] = [c for c in king.ledger if not (c.subject == rid and c.doer == OTHER)]
         assert world_q.challenges_heard(w, king) == (rid,) and (rid in world_q.writs_addressed(w, king)) == serve, serve
         assert (rid, DUKE) in _accepts(w), (serve, _accepts(w))
         checked += 1
