@@ -395,3 +395,19 @@ def test_one_kind_may_be_carried_by_both_rosters_under_different_verbs():
     assert out["read_to_addressee"]["dispensation"] == frozenset({"warrant"})
     with pytest.raises(Unspecified):
         check_record_verb_rosters({"read_to_addressee": {"dispensation": ["issue"]}, "proclaimed": {"dispensation": ["issue"]}})
+
+
+def test_handing_on_a_warrant_tells_its_addressee_nothing(monkeypatch):
+    """Delivery is of a newly MADE paper: a later hand-over reaches the addressee only if he stands there."""
+    w, d = _world()
+    w.persons[DUKE].ledger.append(Claim("c_fa59_case2", DUKE, ACCUSED, "exists:Person", 1, 0, "firsthand", 100, "own"))
+    _fold_and_witness(w, d, Act(id="fa_oc2", actor=DUKE, verb="open_case", via=SEAT, payload={"subject": ACCUSED}), "case.opened")
+    cite = w.records["cite:fa_oc2"]
+    w.tick += 1
+    drawn = SeasonDriver._contest
+    monkeypatch.setattr(SeasonDriver, "_contest", lambda self, w, token, a, contests, depth, host=None:
+                        self._fold(w, token, a, Resolution("Success", {})) if a.verb == "give" else drawn(self, w, token, a, contests, depth, host))
+    out = _resolve(w, d, Act(id="fa_gv", actor=DUKE, verb="give", payload={"subject": cite.id, "from": DUKE, "to": OTHER}))
+    assert "record.given" in [e.kind for e in out], [e.kind for e in out]
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    assert not _witnessed(w, ACCUSED, cite, "record.given")

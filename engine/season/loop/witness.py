@@ -847,6 +847,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 verb = made_by.get(rec.id)
                 if rec.kind not in READ_TO_ADDRESSEE or verb not in READ_TO_ADDRESSEE[rec.kind] or VERB_TABLE[verb].with_operands():
                     continue
+                if w.first_event_naming(rec.id).id != e.id:      # ED-FA-0059: the MAKING is delivered; a later hand-over reaches him only if he is there
+                    continue
                 for aid in addressees_of(rec.subject_matter):
                     if aid in w.persons and (aid, e.id) not in admitted:
                         admitted.add((aid, e.id))
