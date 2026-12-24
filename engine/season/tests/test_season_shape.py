@@ -1838,18 +1838,13 @@ def test_w3_the_fold_refuses_rather_than_filling_and_the_gap_is_countable(monkey
         d._fold(w, mint_token(w, WriteClass.ACTS), act)
     assert "precondition" in str(e.value) or "no row" in str(e.value)
 
-    # `work`'s precondition must be able to FAIL. A site below every floor is unworkable.
+    # `work`'s precondition must be able to FAIL. One who does not stand at the site cannot work it (GOODS/1).
     site = w.sites["site_harbour"]
-    kept, site.condition = site.condition, 0
-    try:
-        a_w = Act(id="a_w", actor="p_low", verb="work", payload={"site": site.id})
-        v = evaluate(VERB_TABLE["work"].requires_typed, WorldReader(w, a_w.actor),
-                       binding_from_act(a_w))
-        assert v.value is False, (
-            f"`work`'s precondition returned {v.value!r} for a site at condition 0 -- it cannot "
-            "observe the failure it excludes")
-    finally:
-        site.condition = kept
+    a_w = Act(id="a_w", actor="p_low", verb="work", payload={"site": site.id})
+    v = evaluate(VERB_TABLE["work"].requires_typed, WorldReader(w, a_w.actor), binding_from_act(a_w))
+    assert v.value is False, (
+        f"`work`'s precondition returned {v.value!r} for a person not at the site -- it cannot "
+        "observe the failure it excludes")
 
 
 def test_w3_the_write_class_check_still_refuses_a_wrong_class():
@@ -5174,7 +5169,7 @@ def _w8_work(acts_deltas, site_id="site_seam", condition=None):
         site.condition = condition
     before = site.condition
     d = SeasonDriver(w); w.step = Step.RESOLVE
-    acts = [Act(id=aid, actor="p_low", verb="work", payload={"site": site.id},
+    acts = [Act(id=aid, actor="p_high", verb="work", payload={"site": site.id},
                 changes=([] if dv is None else
                          [P.apparatus_receipt(w, site.id, "alter", "Act", "condition", dv)]))
             for aid, dv in acts_deltas]
@@ -6990,39 +6985,21 @@ def test_wa_work_refuses_for_want_of_a_site_and_that_is_a_polarity_correction():
     one = lambda sid: [P.apparatus_receipt(w, sid, "alter", "Act", "condition", 1)]
     # AND IT STILL ADMITS A NAMED, WORKABLE SITE -- otherwise the refusal above is not the
     # polarity rule, it is the verb being broken (§0.1 point 2: the control the first arm needs).
-    ok = [e.kind for e in d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="wa_w1", actor="p_low", verb="work",
+    ok = [e.kind for e in d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="wa_w1", actor="p_high", verb="work",
                                            payload={"site": "site_harbour"},
                                            changes=one("site_harbour")))]
     assert ok == ["site.worked"], f"a workable site was refused: {ok}"
-    # AND IT REFUSES A SITE BELOW EVERY FLOOR, which is the failure §12.1's gate exists to
-    # observe and the one `_req_work`'s FIRST version (`condition >= 0`) could not.
+    # GOODS/1: WHAT IS ASKED IS PRESENCE, NOT CONDITION. A fabric at 0 is worked by one who stands at it, and the same act by one
+    # who does not is refused -- which is the failure this cell exists to observe.
     site = w.sites["site_harbour"]
     kept, site.condition = site.condition, 0
     try:
-        dead = [e.kind for e in d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="wa_w2", actor="p_low", verb="work",
-                                                 payload={"site": site.id},
-                                                 changes=one(site.id)))]
-        assert dead == ["work.unavailable"], f"a site at condition 0 was worked: {dead}"
+        for who, expect in (("p_high", ["site.worked"]), ("p_low", ["work.unavailable"])):
+            got = [e.kind for e in d._fold(w, mint_token(w, WriteClass.ACTS), Act(id=f"wa_w2_{who}", actor=who, verb="work",
+                                                      payload={"site": site.id}, changes=one(site.id)))]
+            assert got == expect, f"{who} at a harbour standing at condition 0: {got}"
     finally:
         site.condition = kept
-    # ⚠ AND THE THRESHOLD IS THE LOOSEST FLOOR BY READING, NOT BY CONVENIENCE -- pinned here
-    # because an adversarial pass called it an under-refusal and the answer is a judgement that a
-    # later reader may want to re-open. `work` is the GENERIC labour verb, so `floor(verb)` for a
-    # verb naming no use is the floor of the least demanding use: a seam at 100 cannot be
-    # deep-mined (700) and CAN be surface-gleaned (50). MUTATION, BOTH RUN: `max` turns
-    # `test_w8_...` red on `site_seam` at condition 100, which surface-gleaning supports;
-    # `UNKNOWN` turns `test_w3_...` red because the gate can then never return False at all.
-    seam = w.sites["site_seam"]
-    fl = w.fixtures.get("band_floors").get(seam.kind)
-    assert min(fl.values()) <= seam.condition < max(fl.values()), (
-        "the fixture no longer places `site_seam` between its loosest and strictest floor, so "
-        "this pin no longer discriminates the three readings -- re-choose the site")
-    workable = [e.kind for e in d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="wa_w3", actor="p_low", verb="work",
-                                                 payload={"site": seam.id},
-                                                 changes=one(seam.id)))]
-    assert workable == ["site.worked"], (
-        f"a seam at condition {seam.condition} was refused ({workable}); surface_gleaning's "
-        f"floor is {min(fl.values())} and the generic verb reads the loosest")
 
 
 # ===========================================================================
@@ -7474,7 +7451,7 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # v9 IN-12 step 6: A WARRANT IN THE DUKE'S HAND naming `Hh` (a referent of `q`), so the warrant-sourced
     # verb forms and is walked with the four -- the seat is present on both sides for `seize` too.
     from .test_in10_record_operands import _hold_document
-    _hold_document(w, duke, "dispensation", {"terms": "Hh", "to": ["p_mid"], "at": None, "force": None},
+    _hold_document(w, duke, "dispensation", {"terms": "Hh", "to": ["p_mid"], "at": None, "force": None, "warrant": True},
                    rec_id="rec_wc_warrant")
     # B27.31: `determine` forms only on a matter the judge holds docketed in his own ledger (`VerbRow.docketed_operands`; `options.py`'s `DOCKET_PREDICATES`): the question he answers is about a claim of a docketing Event.
     import dataclasses
