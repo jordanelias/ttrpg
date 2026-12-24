@@ -11,6 +11,7 @@ from ..boot.realm import build_realm, settlement_rung_id
 from ..data import fixtures as FX
 from ..data.fixtures import SITE_YIELD
 from ..data.geography import geography
+from ..harness.populated import run
 
 OVERRIDDEN = sorted(FX.SITE_ENDOWMENT["settlement"])
 PRODUCING = ("harbour", "seam", "field")
@@ -32,9 +33,21 @@ def test_an_overridden_settlement_is_given_other_sites_than_its_territory_row():
         mp.setattr(FX, "SITE_ENDOWMENT", {**FX.SITE_ENDOWMENT, "settlement": {}})
         control = build_realm(0)
     checked = 0
-    for sid in geography()["settlements"]:
+    for sid in [s for s, row in geography()["settlements"].items() if not row.get("unpeopled")]:
         same = _yield(shipped, sid) == _yield(control, sid)
-        assert same != (sid in OVERRIDDEN), sid
+        assert same != (sid in OVERRIDDEN), sid          # the ruins have no territory row to differ from; their ground is asserted below
         checked += 1
-    assert checked >= 37 and OVERRIDDEN == ["S-030", "S-032", "S-036"]
+    assert checked >= 37 and [s for s in OVERRIDDEN if s < "S-101"] == ["S-030", "S-032", "S-036"]
     assert {"grain", "ore"} <= set(_yield(shipped, "S-036")) and "grain" not in _yield(control, "S-036")
+
+
+def test_the_three_ruins_are_given_their_ground_and_only_locked_ground_does_not_wear():
+    w = build_realm(0)
+    rates = w.fixtures.get("wear_per_season")
+    seen = {sid: [s.kind for s in w.sites.values() if s.rung == settlement_rung_id(sid)] for sid in ("S-101", "S-102", "S-103")}
+    assert seen == {"S-101": ["locked_ground"], "S-102": ["snapped_ground"], "S-103": ["oscillating_ground"]}
+    assert [rates[k[0]] == 0 for k in seen.values()] == [True, False, False]
+    run(seasons=1, w=w)
+    conditions = {k: s.condition for s in w.sites.values() for k in [s.kind] if k.endswith("_ground")}
+    full = w.fixtures.get("condition_scale")
+    assert conditions["locked_ground"] == full and conditions["snapped_ground"] < full and conditions["oscillating_ground"] < full

@@ -1,6 +1,6 @@
 """MAP-1 (workplan v17 part 4, E05a): three unpeopled ruins inside T15, reached from Oastad and Stillhelm alone.
 
-An `unpeopled` row is built as a settlement rung with no quarter, building, Site or person (`arms_at_build` still arms it, as every settlement). The control is S-034, a peopled settlement in the same build.
+An `unpeopled` row is built as a settlement rung with no quarter, building, garrison or person, and no Site but the ground SIT-1 gives it (`arms_at_build` still arms it, as every settlement). The control is S-034, a peopled settlement in the same build.
 """
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from ..queries.world_q import ancestry, enclosing_territory, home_of, place_of
 from ..state.carriers import Act
 
 RUINS = ("S-101", "S-102", "S-103")
+GROUND = dict(zip(RUINS, ("locked_ground", "snapped_ground", "oscillating_ground")))
 
 
 def _within(w, sid):
@@ -22,11 +23,12 @@ def _within(w, sid):
             [t.subject for t in w.tenures if t.kind in ("reside", "hold") and t.object in rungs])
 
 
-def test_a_ruin_is_a_place_with_nothing_and_nobody_in_it():
+def test_a_ruin_is_a_place_with_its_ground_and_nobody_in_it():
     w = build_realm(0)
     for sid in RUINS:
         rungs, sites, people = _within(w, sid)
-        assert rungs == {settlement_rung_id(sid)} and not sites and not people, sid
+        assert rungs == {settlement_rung_id(sid)} and not people, sid
+        assert [s.kind for s in sites] == [GROUND[sid]], sid          # SIT-1 (b): its ground, and no other Site
         assert not {"grain", "salt"} & set(w.rungs[settlement_rung_id(sid)].stores or {}), sid      # no harvest; `arms_at_build` still arms every settlement rung
         assert enclosing_territory(w, settlement_rung_id(sid)) == "terr_T15", sid
     rungs, sites, people = _within(w, "S-034")                 # a peopled place keeps its buildings, sites and residents
