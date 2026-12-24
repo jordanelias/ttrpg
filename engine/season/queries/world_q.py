@@ -10505,25 +10505,26 @@ def _faction_name_at(w: World, pid: str, season: int) -> Optional[str]:
 def regimes(w: World) -> list:
     """THE REGIMES OF THE REALM (v17 S5; R5, R26): `[(faction, log position, season)]`, the first at the built realm (`-1`, 0). A regime is cut
     where another faction takes the realm's highest office, and nowhere else: the faction of whoever holds the sovereign faction's head seat,
-    turn by turn (`_rule_replay`), and, where someone holds the realm rung itself, that holder's faction from the hold's first mention. A
+    turn by turn (`_rule_replay`), and, where someone holds the realm rung itself, that holder's faction: at the start for a hold the build made, else from
+    the hold's first mention. A
     successor of the same faction cuts none and an empty seat ends none. STATED LIMITS: the form of rule has no record, so it cuts nothing; a
     dead holder's tenures are gone (that turn is missed); and a realm hold since closed is not read."""
     realm = next(iter(sorted(r for r, g in w.rungs.items() if g.kind == REALM_KIND)), None)
     start, turns = _rule_replay(w, _StrifeReading(w), HEAD_SEAT.get(SOVEREIGN_FACTION))
-    faction = (_faction_name_at(w, start[1], 0) if start[1] else None) or SOVEREIGN_FACTION
+    hold = governing_hold(w, realm) if realm else None
+    at, opened = next(((i, e.emitted_at) for i, e in enumerate(w.log) for c in e.changes if hold is not None and c.subject == hold.id), (-1, 0))
+    held = _faction_name_at(w, hold.subject, opened) if hold is not None else None
+    faction = (held if at < 0 else None) or (_faction_name_at(w, start[1], 0) if start[1] else None) or SOVEREIGN_FACTION
     cuts = [(faction, -1, 0)]
     for turn in turns:
         season = w.log[turn.index].emitted_at
         f = _faction_name_at(w, turn.after[1], season) if turn.after[1] else None
         if f is not None and f != cuts[-1][0]:
             cuts.append((f, turn.index, season))
-    hold = governing_hold(w, realm) if realm else None
-    at, season = next(((i, e.emitted_at) for i, e in enumerate(w.log) for c in e.changes if hold is not None and c.subject == hold.id), (-1, 0))
-    f = _faction_name_at(w, hold.subject, season) if hold is not None else None
-    if f is not None:
+    if held is not None and at >= 0:                              # a realm taken in play outranks the head seat from then on
         cuts = [c for c in cuts if c[1] < at]
-        if not cuts or cuts[-1][0] != f:
-            cuts.append((f, at, season))
+        if cuts[-1][0] != held:
+            cuts.append((held, at, opened))
     return cuts
 
 
