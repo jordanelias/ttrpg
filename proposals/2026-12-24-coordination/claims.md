@@ -25,7 +25,7 @@ The coordinator is `session_01Ub36iMCum4EvtmubSDHb6d`. A successor resumes from 
 | NAM-1 | `01Ub36iPuDE8U4CfwkWNuDRe` | `claude/nam-1` | card NAM-1 | running |
 | PAR-1 | `01Ub36iM96a9MdUHMaVj7zL8` | `claude/par-1` | card PAR-1 | running |
 | REA-1 | `01Ub36iM3etkg5twf3rn6zod` | `claude/rea-1` | card REA-1 | running |
-| DTH-1 | `01Ub36iLCiaGpG1BviLRPop4` | `claude/dth-1` | card DTH-1 | running |
+| DTH-1 | `01Ub36iLCiaGpG1BviLRPop4` | `claude/dth-1` | card DTH-1 | MERGED: PR 780 at 08a4455fc; OCC-1 must add the caller; PINS owes season_loop +8 (DTH-1); hole id H-2276 used |
 | PROMPTED | `01Ub36iMDZhofyPxZx2N4mmS` | `claude/prompted` | v17 part 2 | running |
 | ARCH | `01Ub36iLp7Z7W4c9p6FuLxVy` | `claude/arch-days` | v17 part 2 | done: PR 775 at 63d50f75f; HELD for Jordan and for ED-IN-0518 |
 | SPANS | `01Ub36iP1agCZtJZaqgoEuQg` | `claude/spans` | v17 part 2 | running |
@@ -35,7 +35,7 @@ The coordinator is `session_01Ub36iMCum4EvtmubSDHb6d`. A successor resumes from 
 | NEWS | `01Ub36iQcLzjXv9YE2rzwsAt` | `claude/news` | v17 part 3 | running |
 | ORDERS | `01Ub36iPYqt1jrtQPtDdAaRk` | `claude/orders` | v17 part 3 | running |
 | ARMY | `01Ub36iLZo6BXGPyehh7cL6P` | `claude/army` | v17 part 3 | QUEUED, start refused for a limit; restart order 1 |
-| WAR | `01Ub36iPMz254sBMgW6bSSqH` | `claude/war` | v17 part 3 | QUEUED, start refused for a limit; restart order 2 |
+| WAR | `01Ub36iPMz254sBMgW6bSSqH` | `claude/war` | v17 part 3 | running |
 | GOODS | `01Ub36iNGGCxiVXwvV8UQ9YD` | `claude/goods` | v17 part 3 | QUEUED, start refused for a limit; restart order 3 |
 | OFFER | `01Ub36iLG9x3myKRHNBvJdLT` | `claude/offer` | v17 part 3 | QUEUED, start refused for a limit; restart order 4 |
 | PROMPTS | `01Ub36iPDoPaNPKL9AqbCU9F` | `claude/prompts` | v17 part 3 | QUEUED, start refused for a limit; restart order 5 |
