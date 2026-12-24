@@ -29,6 +29,7 @@ from modules.mass_battle import armyrecord as A
 from modules.mass_battle.config import MIN_ARMY_TROOPS
 from modules.mass_battle.troop_types import recruitment as R
 import pytest
+from engine.season.tests._march_road import comes_up
 
 pytestmark = pytest.mark.flat_fold
 
@@ -44,6 +45,7 @@ def _fold(w, *acts):
     w.frozen = False
     ev = d.resolve(mint_token(w, WriteClass.ACTS), list(acts), 2)
     ev = ev + d.encounter(mint_token(w, WriteClass.ACTS), ev, 2)
+    ev = ev + comes_up(w, d)
     w.log.extend(ev)
     return [e.kind for e in ev]
 

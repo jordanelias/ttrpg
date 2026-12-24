@@ -72,7 +72,7 @@ def _docketed(pleader="p_low", *, file_kind=None, holder=None, accuser=None):
     rid = None
     if file_kind == "case":
         rid = "rec_case"
-        w.records[rid] = Record(rid, "S", "case", subject_matter={"terms": pleader, "charge": None, "arrangement": None, "accuser": accuser})
+        w.records[rid] = Record(rid, "S", "case", subject_matter={"terms": pleader, "charge": None, "arrangement": None, "accuser": accuser, "offence": None})
     elif file_kind == "petition":
         rid = "rec_pet"
         w.records[rid] = Record(rid, "S", "petition", subject_matter={"terms": pleader, "to": "p_high", "from": holder})

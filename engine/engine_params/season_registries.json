@@ -1273,6 +1273,29 @@
           "source": "Intent only: `worldbuilding_v30` \u00a76.1 (Ministries execute government services) and `faction_canon_v30` \u00a710 (the Ministry of the Peninsula's registrar-to-clerk ladder). [ASSUMPTION; medium; Jordan to correct -- the weights.]"
         },
         {
+          "id": "goal_crown_praefectures_order",
+          "org": {
+            "body": "Praefectures"
+          },
+          "text": "the Praefectures keep order and do justice -- whoever a Praefect knows to have raised a riot or laid a place waste",
+          "object": {
+            "kind": "deed_doers",
+            "kinds": [
+              "riot.made",
+              "site.razed",
+              "rung.razed",
+              "site.ravaged"
+            ]
+          },
+          "stance": -1,
+          "pursuits": {
+            "justice": 0.5,
+            "stability": 0.4,
+            "stewardship": 0.1
+          },
+          "source": "Intent only: `rosters.yaml: office_bodies` (Praefectures: \"Local governance. Administer regions.\") and workplan v17 card AIM-1 (order and justice in the Crown's territories). A row that mints, so a Praefect's commitment bears on what he attends to. [ASSUMPTION; medium; Jordan to correct -- the weights (no pursuit is named order; stability stands for it) and which deed kinds break order.]"
+        },
+        {
           "id": "goal_church_solmundan_orthodoxy",
           "org": {
             "faction": "Church of Solmund"
@@ -3278,6 +3301,9 @@
               "form",
               "warrant"
             ],
+            "case": [
+              "offence"
+            ],
             "account": [
               "to"
             ]
@@ -5087,7 +5113,19 @@
               "seam"
             ]
           },
-          "settlement": {}
+          "settlement": {
+            "S-030": [
+              "field"
+            ],
+            "S-032": [
+              "harbour",
+              "field"
+            ],
+            "S-036": [
+              "seam",
+              "field"
+            ]
+          }
         },
         "training_endowment": {
           "source": "proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_campaign_supply_and_muster.md \u00a74 (f), \u00a75 \"For (f)\", R-SE-35; U5b_MB_residue \u00a73; ED-IN-0306",
@@ -6051,7 +6089,7 @@
         },
         "journey_verbs": {
           "source": "v12 B12b.04 (CP-T10-01; `09_WR_B_weather` edit 3: \"`decision/` prices a `move`/`travel` candidate\"): the verbs whose act is a journey over the road. [ASSUMPTION; medium; Jordan to correct; revert: `[move]` -- `migrate` is `move`'s journey and a settling, `verb_table.yaml`: both go by `loop/effects_migration.py::_journey`.]",
-          "note": "THE VERBS THAT NAME A PLACE AND GO TO IT, read by `queries/world_q.py::_bound_for`: such an act takes the days of its road (v17 M.D1). `march` is not here: an army's march is not a person's journey and `march_postures` own it.",
+          "note": "THE VERBS THAT NAME A PLACE AND GO TO IT, read by `queries/world_q.py::_bound_for`: such an act takes the days of its road (v17 M.D1). `march` is not here: an army's road is `loop/encounter.py`'s (v17 M.D7).",
           "values": [
             "move",
             "migrate"
@@ -7290,11 +7328,6 @@
               "evade / defy"
             ]
           },
-          "crossed": {
-            "answered_by": [
-              "restore"
-            ]
-          },
           "holding": {
             "answered_by": [
               "establish"
@@ -7400,6 +7433,11 @@
               "reconstruct",
               "surveil",
               "interview"
+            ]
+          },
+          "fabric": {
+            "answered_by": [
+              "restore"
             ]
           }
         },
@@ -8402,6 +8440,7 @@
               "confer": -0.8,
               "evade / defy": 0.9,
               "deed:compliance.failed": 0.45,
+              "deed:compliance.deferred": 0.0,
               "deed:compliance.yielded": 0.0,
               "deed:citation.lapsed": 0.3,
               "establish": -0.7,
@@ -8473,6 +8512,7 @@
               "knot": -0.5,
               "evade / defy": 0.5,
               "deed:compliance.failed": 0.25,
+              "deed:compliance.deferred": 0.0,
               "deed:compliance.yielded": 0.0,
               "reconstruct": -0.4,
               "confer": -0.4,
@@ -8689,6 +8729,7 @@
               "establish": null,
               "evade / defy": null,
               "deed:compliance.failed": 0.0,
+              "deed:compliance.deferred": 0.0,
               "exchange": null,
               "forge": null,
               "lie": null,
@@ -8794,6 +8835,7 @@
               "utter": -0.7,
               "evade / defy": 0.7,
               "deed:compliance.failed": 0.35,
+              "deed:compliance.deferred": 0.0,
               "deed:compliance.yielded": 0.0,
               "construe": 0.7,
               "exchange": 0.6,
@@ -10057,8 +10099,10 @@
           ],
           "emits": [
             "compliance.given",
-            "travel.ordered"
+            "travel.ordered",
+            "compliance.deferred"
           ],
+          "emits_note": "v17 M.D5: `compliance.deferred` is earned only by an act marked `later` (`state/carriers.py::put_off`), which writes nothing and is not drawn.",
           "emits_on_refusal": {
             "write": [
               "compliance.impossible"
@@ -12231,7 +12275,7 @@
             ]
           },
           "writes_provision_note": "v9 IN-52 (the levy-to-field feed, [ASSUMPTION LF-3, delegated-ruled]): `Won` and `Lost` gain `Rung.stores` ONCE PER SIDE, `requisition`'s \u00d72 shape -- a fought field eats its ration from the attacker's treasury (the rung of `Act.via`'s office) and the defender's (the nearest held rung at or above the target), `settlements.provision`'s `consumed`, debited by `_eff_march` last, after the casualties and the arrival. Both pairs are check-only (the effect runs once, on `Person.body`). `Unopposed` fights no field and eats nothing. While `field_provisioning` is off (OFF in a hand-built world, ON in the shipped (uncapped) realm) the entry consumes nothing and no store moves; the pairs are still gated, as every declared pair is. Revert: delete both pairs from both bands.",
-          "writes_note": "v9 IN-13 (#453 \u00a710.4 step 8, THE ARRIVAL): `Won` and `Unopposed` add `move`'s three pairs -- every claimant's live `contain` closes (`Tenure.until`) and one opens to the destination (`Tenure.since`) -- through the one body of an arrival (`loop/effects_migration.py::_relocate`; an army takes no road until M.D7, keyed on the mover), at ENCOUNTER (`write_matrix.yaml`'s three `ENC` cells, M4's precedent). The gate admits the marcher's own legs as `T-m` and every other claimant's under `muster` (`state/gate.py::may_muster`: the seat granted `dispatch`, the claimant committed to its faction). `Lost` is unchanged -- a routed army stays at its origin (#453 R-7, [ASSUMPTION; medium; Jordan to correct]). No `hold` is written on any band: a won field moves presence, never title (#453 R-6, \u03b2). CP-T04-06 (B10-12, AM-C-11): `Invested` writes `(Site, condition)` ALONE -- under the `besiege` posture (`march_postures`) an OPPOSED march fights no field, relocates nobody and hurts nobody, and `loop/effects_combat.py::_eff_march` lowers each garrison Site in the target's subtree by `condition -= _fall(w, site)` (`loop/effects_economy.py`, `sabotage`'s one formula) WRITTEN DIRECTLY through the gate: wear staged through `World.stage` at ENCOUNTER is never applied (`loop/encounter.py` has no `take_staged`; the accumulator is RESOLVE-scoped). No accumulator, no fixture, no ratio. A besieger makes no journey. An unopposed `besiege` is `Unopposed`, as a storm would be. A band whose subtree holds no garrison with condition to lose writes nothing and declines to `march.refused`. Revert: delete the `Invested` band.",
+          "writes_note": "v9 IN-13 (#453 \u00a710.4 step 8, THE ARRIVAL): `Won` and `Unopposed` add `move`'s three pairs -- every claimant's live `contain` closes (`Tenure.until`) and one opens to the destination (`Tenure.since`) -- through the one body of an arrival (`loop/effects_migration.py::_relocate`; an army takes its road first, M.D7, `loop/encounter.py`; keyed on the mover), at ENCOUNTER (`write_matrix.yaml`'s three `ENC` cells, M4's precedent). The gate admits the marcher's own legs as `T-m` and every other claimant's under `muster` (`state/gate.py::may_muster`: the seat granted `dispatch`, the claimant committed to its faction). `Lost` is unchanged -- a routed army stays at its origin (#453 R-7, [ASSUMPTION; medium; Jordan to correct]). No `hold` is written on any band: a won field moves presence, never title (#453 R-6, \u03b2). CP-T04-06 (B10-12, AM-C-11): `Invested` writes `(Site, condition)` ALONE -- under the `besiege` posture (`march_postures`) an OPPOSED march fights no field, relocates nobody and hurts nobody, and `loop/effects_combat.py::_eff_march` lowers each garrison Site in the target's subtree by `condition -= _fall(w, site)` (`loop/effects_economy.py`, `sabotage`'s one formula) WRITTEN DIRECTLY through the gate: wear staged through `World.stage` at ENCOUNTER is never applied (`loop/encounter.py` has no `take_staged`; the accumulator is RESOLVE-scoped). No accumulator, no fixture, no ratio. A besieger makes no journey INTO the place: his army marches as any does, and the siege stands until he leaves (v17 M.D7). An unopposed `besiege` is `Unopposed`, as a storm would be. A band whose subtree holds no garrison with condition to lose writes nothing and declines to `march.refused`. Revert: delete the `Invested` band.",
           "writes_grade_note": "M4 (`ED-IN-0279` clause (a)), Jordan's ruling on the second open clause: a loss writes \"casualties only, decrease in morale, and a grudge token\" -- nothing else, and nothing specified for the winner. `Won`/`Lost` here are the ATTACKER's own outcome (`seam/ladder.py::field_degree`), so `_eff_march` reads which SIDE actually lost from `resolution.result`'s `parties` and writes there -- the defenders on `Won`, the attacker's own claimants on `Lost`. CR-24 (`field_winner_casualties`, `H-360`, shipped `engine`): the winners take their own engine casualties on `body` only, each at his own side's or subunit's survivor ratio -- no stance row, no morale hit, and a winner is not a loser (`touched`); `off` is the field as it was. `Declared` writes nothing: it is RESOLVE's own deferral fold (`loop/resolve.py::_contest`). \u26a0 SINCE v9 IN-13 an unopposed march, which has no losing side to write on, writes the ARRIVAL (`writes_note`), as `Won` does beside its casualties. v9 IN-52: the ration debit on `Won`/`Lost` (`writes_provision_note`) is not a loss effect: both sides of a fought field eat (LF-2/LF-3, delegated-ruled, `_part5` section J.2), and the sentences above govern casualties, morale and the grudge token: nothing specified for the winner, and CR-24 gives the winner a `body` casualty only. B17.01 (A-67, A-68, A-70, A-80, A-81): `Drawn` is the band of a field in which both sides are out (routed or conceded) or neither is (`seam/ladder.py::field_degree`): every band names its durable write, and `Drawn`'s is each side's `body`, scaled by its own side's (or own subunit's) share exactly as a winner's is (`field_casualty_model`), the ration debit as on `Won` and `Lost`, and `field.drawn` told to those present. No stance row is written (nobody lost), nobody is relocated (each army stands at its station: the aggressor where the march began, the defender at its own base, so there is no journey to write), and the fatigue half of A-69 is `27_MB_E`'s write (B22).",
           "emits": {
             "Declared": [
@@ -12340,7 +12384,7 @@
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
           "beneficiary_note": "`seize`'s column, for the same reason mirrored: the place passes to the person who pressed the siege, who is no operand of this act (nothing in the row binds him; he is read off the threat), and the yielder gains no more than the end of the war's cost, which no operand carries.",
           "referent_class": "Rung",
-          "referent_class_note": "v11 CP-T04-07: FORMED ONLY ON A `Rung`-CLASSED REFERENT, `march`'s and `marshal`'s class, so a seat granting `dispatch` is offered the same Rungs for all three and the fold disposes (`surrender.unauthorized`: the exercised seat's purview must reach the place; `surrender.refused`: the effect declines a place that is no settlement, is not held, is under no siege this season, or is held by a faction other than the seat's). [ASSUMPTION; medium; Jordan to correct; revert: drop this row, `cession` and `siege_pressed_by`, and a town changes hands only by blood or by `give`.]",
+          "referent_class_note": "v11 CP-T04-07: FORMED ONLY ON A `Rung`-CLASSED REFERENT, `march`'s and `marshal`'s class, so a seat granting `dispatch` is offered the same Rungs for all three and the fold disposes (`surrender.unauthorized`: the exercised seat's purview must reach the place; `surrender.refused`: the effect declines a place that is no settlement, is not held, is under no siege that stands, or is held by a faction other than the seat's). [ASSUMPTION; medium; Jordan to correct; revert: drop this row, `cession` and `siege_pressed_by`, and a town changes hands only by blood or by `give`.]",
           "requires": "the exercised seat's purview reaches the subject, a settlement",
           "requires_typed": {
             "form": "basis",
@@ -12372,7 +12416,7 @@
               "surrender.refused"
             ]
           },
-          "refusal_note": "KEYED PER CLAUSE, `seize`'s shape. `surrender.unauthorized` -- the SEAT, at `authority`: none exercised grants `dispatch`, or its purview does not reach the place. `surrender.refused` -- the WORLD, at `write`: the subject is no settlement or nobody holds it, no `siege.pressed` names it this season, the person who pressed it is not a living person of another faction, the seat's faction is not the place's holder faction, or the yielding hold is one the seat may not close.",
+          "refusal_note": "KEYED PER CLAUSE, `seize`'s shape. `surrender.unauthorized` -- the SEAT, at `authority`: none exercised grants `dispatch`, or its purview does not reach the place. `surrender.refused` -- the WORLD, at `write`: the subject is no settlement or nobody holds it, no siege of it stands, the person who pressed it is not a living person of another faction, the seat's faction is not the place's holder faction, or the yielding hold is one the seat may not close.",
           "grade": "assumption",
           "grade_note": "an argued addition (v11 CP-T04-07, AM-C-12): the matrix rows `(Tenure, until)` and `(Tenure, since)` are the tree's; the verb, its `remit:dispatch` eligibility, the `cession` basis and the threat reading are this item's.",
           "source": "v11 CP-T04-07 (`proposals/2026-10-24-master-workplan-v10/2026-10-24-v10-09-build-B10-12.md`), AM-C-12 (`workplans/valoria_master_workplan_v11_part13.md`); home `proposals/2026-10-23-subsystem-completion/2026-10-23-subsystem-completion-04-mass-battle.md` \u00a72 CP-T04-07"
@@ -15902,7 +15946,8 @@
           "kind": "Person",
           "field": "under_way",
           "steps": [
-            "RES"
+            "RES",
+            "ENC"
           ],
           "class": "ACTS",
           "social": "false",
@@ -21486,7 +21531,11 @@
           "fort_level": 0,
           "spiritual_weight": 5,
           "proximity_calamity": 0,
-          "settlements": [],
+          "settlements": [
+            "S-101",
+            "S-102",
+            "S-103"
+          ],
           "wound": {
             "kind": "harbour",
             "condition": 0
@@ -22159,6 +22208,57 @@
             4
           ],
           "description": "Independent island republic. Altonian trade. Naval choke control. Harbor collapses into this settlement as a port district (PP-726). Single sea-edge to Valorsplatz; awaiting ED-055 naval-scope expansion."
+        },
+        "S-101": {
+          "name": "Askeheim City",
+          "territory": "T15",
+          "type": "Ruin",
+          "controller": "Uncontrolled",
+          "unpeopled": true,
+          "coords": [
+            900,
+            2650
+          ],
+          "stats": [
+            0,
+            0,
+            0
+          ],
+          "description": "The locked city. It stands whole and shut, and nobody lives there."
+        },
+        "S-102": {
+          "name": "Broken Ground",
+          "territory": "T15",
+          "type": "Ruin",
+          "controller": "Uncontrolled",
+          "unpeopled": true,
+          "coords": [
+            1050,
+            2600
+          ],
+          "stats": [
+            0,
+            0,
+            0
+          ],
+          "description": "A former settled district where the ground is snapped and displaced."
+        },
+        "S-103": {
+          "name": "Trembling Ground",
+          "territory": "T15",
+          "type": "Ruin",
+          "controller": "Uncontrolled",
+          "unpeopled": true,
+          "coords": [
+            880,
+            2750
+          ],
+          "stats": [
+            0,
+            0,
+            0
+          ],
+          "description": "A former settled district where the ground still oscillates."
         }
       },
       "adjacency": [
@@ -22623,6 +22723,36 @@
           "to": "S-035",
           "type": "road",
           "note": "Sigurdshelm\u2194Oastad second route (salt-pans coastal alt)"
+        },
+        {
+          "from": "S-034",
+          "to": "S-101",
+          "type": "gate",
+          "note": "Oastad gate\u2194the locked city"
+        },
+        {
+          "from": "S-012",
+          "to": "S-102",
+          "type": "gate",
+          "note": "Stillhelm gate\u2194snapped ground"
+        },
+        {
+          "from": "S-101",
+          "to": "S-102",
+          "type": "road",
+          "note": "intra-Askeheim"
+        },
+        {
+          "from": "S-101",
+          "to": "S-103",
+          "type": "road",
+          "note": "intra-Askeheim"
+        },
+        {
+          "from": "S-102",
+          "to": "S-103",
+          "type": "road",
+          "note": "intra-Askeheim"
         }
       ],
       "terrain": [

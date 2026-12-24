@@ -253,7 +253,7 @@ rosters:
       resolution:   [terms, to]
       # THE CASE FILE (v12 B24a.05, CR-61): the Record `open_case` mints for a docketed matter, its stages the RITE'S (`loop/effects_information.py::_declared_stages`, the rite's issues as its labels), found through
       # `world_q.case_file_of`. v12 B25.09 (S2C §1) GIVES IT ITS KEYS: `terms` is the matter (the party the case is opened on, `read_from`'s own), `charge` the opener's own claim about him -- the `Said`
-      # the row's named `charge` conjunct copied out of his ledger at CHOOSE (`person_q.said_of`), as a dict, `None` for a hand-built act that carried none -- and `arrangement` the row the act named
+      # the row's named `charge` conjunct copied out of his ledger at CHOOSE (`person_q.said_of`; v17 CRT-1: or the listed wrong he holds where that is one no row lists), as a dict, `None` for a hand-built act that carried none -- and `arrangement` the row the act named
       # (`None` for a computed case, which names none). `record_sourced_operands` maps `subject: terms` (so `person_q.ABOUT_KEYS['case']` is `terms`: `ledger_names` and a speech's cited Records read what a case
       # file is about with no new path). READERS: `determine`'s `case` conjunct (`world_q.case_file_held`: a burned file stalls the matter), `_mint_document`'s decline of an id taken, `forge` (a held case file is copied
       # as a forgery) and `open_case`'s restart of a matter whose file is gone. [ASSUMPTION; medium; Jordan to correct; revert: `case: []` and `open_case` mints no content, as at CR-61.]
@@ -295,6 +295,7 @@ rosters:
     # here: no act writes either yet, and a key lands with its writer (B32.09 writes `recites`). [ASSUMPTION; medium; Jordan to correct; revert: delete this block.]
     optional:
       dispensation: [form, warrant]
+      case:         [offence] # v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
       account:      [to]      # v17 NEWS/3: the person the account concerns, `said.subject` where that is a person and not its writer; `give` then forms to him
 
   rung_kinds:
@@ -2840,7 +2841,10 @@ rosters:
       T14: [field]                      # central plains
       T16: [harbour]                    # island republic
       T17: [seam, seam]                 # northern mines
-    settlement: {}                      # optional override, keyed by geography code (S-NNN)
+    settlement:                         # an override REPLACES the territory's list where the settlement's geography `description` disagrees with it (SIT-1). [ASSUMPTION; Jordan to correct: every row]
+      S-030: [field]                    # Yrnastead, "hillside stead", not a fjord harbour
+      S-032: [harbour, field]           # Brynjard, "market town" beside the ducal capital
+      S-036: [seam, field]              # Himmelenger, a sovereign city-state on the ridge (the card's row)
 
   training_endowment:
     source: "proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_campaign_supply_and_muster.md §4 (f), §5 \"For (f)\", R-SE-35; U5b_MB_residue §3; ED-IN-0306"
@@ -4489,8 +4493,8 @@ rosters:
       v12 B12b.04 (CP-T10-01; `09_WR_B_weather` edit 3: "`decision/` prices a `move`/`travel` candidate"): the verbs whose act is a journey over the road.
       [ASSUMPTION; medium; Jordan to correct; revert: `[move]` -- `migrate` is `move`'s journey and a settling, `verb_table.yaml`: both go by `loop/effects_migration.py::_journey`.]
     note: >-
-      THE VERBS THAT NAME A PLACE AND GO TO IT, read by `queries/world_q.py::_bound_for`: such an act takes the days of its road (v17 M.D1). `march` is not here: an army's march is not a
-      person's journey and `march_postures` own it.
+      THE VERBS THAT NAME A PLACE AND GO TO IT, read by `queries/world_q.py::_bound_for`: such an act takes the days of its road (v17 M.D1). `march` is not here: an
+      army's road is `loop/encounter.py`'s (v17 M.D7).
     values: [move, migrate]
 
   said_slants:
@@ -5735,7 +5739,6 @@ rosters:
   occasion_answers:
     vacancy:     {answered_by: [confer], narrows: true}    # v14 B49.02: `confer` FORMS only on a seat his question carries as a `vacancy` (his own ledger holds it empty and his seat's grant may fill it)
     writ:        {answered_by: [comply, "evade / defy"]}
-    crossed:     {answered_by: [restore]}
     holding:     {answered_by: [establish]}
     warrant:     {answered_by: [arrest]}     # Jordan, 2026-12-07: "warrant should be a thing" -- rostered over step 0's class (ii) reading of `warrants_heard`
     heir:        {answered_by: [succeed]}    # v14 B43.07: the seat he may claim and has heard empty (`heirs_named`: his own titles, his own ledger); `succeed`'s `subject` is the seat
@@ -5800,6 +5803,10 @@ rosters:
     # `research` a Record, `surveil` a Rung. Named only: the lead forms nothing, it is worth answering. [ASSUMPTION; medium; Jordan to correct: the subject as the slot
     # every row reads -- the deed's place and its witness are no id his ledger holds; revert: delete the row and the `lead` term.]
     lead:        {answered_by: [research, examine, reconstruct, surveil, interview]}
+    # PROMPTS/1 (v17 part 3 §6): A FABRIC HE HAS HEARD IS WORN. `fabric` (`world_q.fabric_known`: the newest claim of a `fabric_news` kind in his own ledger about a Site where
+    # he stands is a fall) is answered by `restore`, which forms only on `Worn`, a class `fabric_known` alone stamps. It replaces the `crossed` -> `restore` row, which could
+    # name no `restore` this one does not (`crossed_sites` stamps `Site`, on which no `restore` forms). [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    fabric:      {answered_by: [restore]}
 
   # v12 B26.09 (`14_VERBS_MATERIAL_D` §3): WHICH PAPERS A `forge` COPIES, and WHICH KEY OF EACH THE COPY FALSIFIES. Read by `data/rosters.py` (`FORGEABLE_KINDS`, `FORGED_KEY`, refused at
   # import against `record_kinds`' key lists), by `queries/world_q.py::papers_held` (the held papers `forge` forms on) and by `loop/effects_information.py::_eff_forge` (the key set to `to`).
@@ -6683,6 +6690,7 @@ tables:
         confer:         -0.8    # carried: conferral seats an office; the paradigm top-down act
         evade / defy:    0.9    # carried: refusing a demand outright is the direct negation of command
         "deed:compliance.failed": 0.45   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its three twins] S1-B §2: a botched obedience is judged LIGHTLY, at half of `compliance.withheld`'s cell (the `evade / defy` row's, which `align_kind` reads for it); without a cell it would fall back to `comply`'s own and be judged as an obedience
+        "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         "deed:compliance.yielded": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
         "deed:citation.lapsed": 0.3   # R04.c3 B28.33 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its two twins] the party lets a court's summons lapse unanswered -- a defiance by omission, judged LIGHTLY against him: `deed:challenge.declined`'s 0.3, on the side of `evade / defy`'s cell; doer the party (`world_q.citation_lapsed_by`); without a cell it would read `open_case`'s own and judge him as the man who opened the case
         establish:      -0.7    # carried: founding an office adds a rung to the ladder that was not there
@@ -6756,6 +6764,7 @@ tables:
         knot:           -0.5    # B25.19: the `tie / knot` cell, carried to each half of the split
         evade / defy:    0.5    # carried: breaks with the expected, established course
         "deed:compliance.failed": 0.25   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here
+        "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         "deed:compliance.yielded": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
         reconstruct:    -0.4    # carried: assembling what stands, not creating what is new
         confer:         -0.4    # carried: office and title pass down established forms of investiture
@@ -6987,6 +6996,7 @@ tables:
         establish:      null
         evade / defy:   null
         "deed:compliance.failed": 0.0   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here (it has none: 0.0, so `comply`'s cell is not read for a botch)
+        "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         exchange:       null
         forge:          null
         lie:            null    # CR-27 [ASSUMPTION]: considered, no source and no lean on this axis
@@ -7104,6 +7114,7 @@ tables:
         utter:          -0.7    # carried: the uttered word binds the utterer whatever advantage later counsels
         evade / defy:    0.7    # carried: putting your own calculus over a demand
         "deed:compliance.failed": 0.35   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here
+        "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         "deed:compliance.yielded": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
         construe:        0.7    # carried: calculated to serve the construer's aim
         exchange:        0.6    # carried: ledger-logic, no oath behind either side

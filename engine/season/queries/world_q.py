@@ -34,7 +34,7 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data.tensions import CARD_SPELL
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import JOURNEY_VERBS
-from ..data.days import FIRST_DAY, LETTERS, MET, OWN, ROAD, SITTING, SMALL, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
+from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
@@ -45,7 +45,7 @@ from ..data.requires import (SPELL_STEM,
 from ..data.rosters import (
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES, SUCCESSIONS,
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
-    DECLARED, GROWN_KINDS, INVESTED, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS,
+    DECLARED, GROWN_KINDS, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
     RECIPES, RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
@@ -127,7 +127,7 @@ from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOUR
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
-from ..state.carriers import Act, Claim, Person, Proposition, Question, Said, Site, Tenure, Underway, in_custody, subject_of
+from ..state.carriers import Act, Claim, Person, Proposition, Question, Said, Site, Tenure, Underway, in_custody, put_off, subject_of
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,
 # which may not import this module. These names are the same function objects as `state/containment`'s.
@@ -3246,7 +3246,13 @@ def admitted_to(w: World, person: str, prop: str) -> bool:
                if other != prop and person in members(w, other))
 
 
-def marches_into(w: World, target: str) -> Optional[tuple]:
+def marching(p: Person) -> Optional[Act]:
+    """v17 M.D7: the `march` whose road `p` is on, or `None`: he stands in no place until the day it is fought (`loop/encounter.py`)."""
+    u = p.under_way
+    return u.act if u is not None and u.act.verb == "march" and u.until != NO_END else None
+
+
+def marches_into(w: World, target: str, by: Optional[str] = None) -> Optional[tuple]:
     """`(nth, cap)` -- THE MARCH CAP'S TWO READINGS FOR A MARCH ON `target` (B21b.01, IN-36 (a), A-103; the `march.nth` and `march.cap` stems, one owner).
     `nth` is how many marches the current `w.tick` has ADMITTED into `target`'s territory, with the one asked; `cap` is `Fixtures march_cap_per_territory`.
     A march is ADMITTED when the log holds its `march.declared` (`march`'s `Declared` kind, read off the row; RESOLVE's deferral fold emits it only past
@@ -3254,13 +3260,15 @@ def marches_into(w: World, target: str) -> Optional[tuple]:
     territory that contains it, a territory for itself; a target with no territory above it is its own count). `0` or `None` is NO CAP and reads `(0, 0)`:
     nothing is counted and `0 <= 0` holds. `None` for a `target` that is no rung (the stems read UNKNOWN, `ID-5`).
     ⚠ THE LOG TAKES A DAY'S EVENTS AT THE DAY'S END (`loop/driver.py`), so two marches folded on ONE day both read `nth` 1: the cap binds across the season's days
-    and not within one (H-620's STATED REACH). A march on a settlement razed since is not counted (its subject is no rung)."""
+    and not within one (H-620's STATED REACH). A march counts in the season it is DECLARED, whenever it is fought (v17 M.D7). A march on a settlement razed since is not counted (its subject is no rung)."""
     TRACE.query("marches_into", "resolver")
     if target not in w.rungs:
         return None
     cap = w.fixtures.get("march_cap_per_territory")
     if not cap:
         return (0, 0)
+    if by in w.persons and marching(w.persons[by]) is not None:
+        return (0, cap)                 # v17 M.D7: `by` asks it of the march he is on, admitted the day it was declared: nobody on a road declares another
     here = enclosing_territory(w, target) or target
     n = sum(1 for _a, subj in _march_acts_this_tick(w, DECLARED)
             if subj in w.rungs and (enclosing_territory(w, subj) or subj) == here)
@@ -3710,8 +3718,7 @@ def garrison_sites(w: World, rung_id: str) -> list:
 
 def _march_acts_this_tick(w: World, band: str):
     """`(act, subject)` FOR EACH `march` ACT WHOSE `band` KIND (`march`'s row, read off it, never spelt here) THE LOG HOLDS FOR THIS `w.tick`, latest first:
-    the one scan of `w.log` that `marches_into` (`Declared`, the cap's count), `march_at_band` and so `siege_pressed_by` (`Invested`) and
-    `world_q.occupying_faction` (`Won`) share. An Event carries no payload, so the place is the causing act's `subject`. The log is
+    the scan of `w.log` that `marches_into` (`Declared`, the cap's count) asks; what a won field licenses is `_march_acts_lately`'s. An Event carries no payload, so the place is the causing act's `subject`. The log is
     monotone in `emitted_at`, so the walk stops at the first earlier tick. ⚠ `w.log` takes a day's Events at the day's END (`loop/driver.py`): the tick's
     EARLIER days are read, never the day folding now."""
     kind = VERB_TABLE["march"].emits_at(band)[0]
@@ -3725,10 +3732,35 @@ def _march_acts_this_tick(w: World, band: str):
             yield a, a.payload.get("subject")
 
 
+def _march_acts_lately(w: World, band: str) -> tuple:
+    """v17 M.D7: `_march_acts_this_tick`'s pairs, latest first, FOR THE LAST SEASON'S LENGTH OF DAYS, over the season's end: ninety days back from the day of the last Event logged. What
+    a won field licenses and what a beaten man may flee are read by day, so a field won on a season's last day counts in the next as one won on its first counts to its last."""
+    log = w.log
+    if not len(log):
+        return ()
+    today = log[-1].day if log[-1].emitted_at == w.tick else 0
+    key = f"marches_lately:{band}:{len(log)}"
+    got = w.barrier_cache_get(key)
+    if got is None:
+        kind, found = VERB_TABLE["march"].emits_at(band)[0], []
+        for e in reversed(log):
+            if e.emitted_at < w.tick - 1:
+                break
+            if e.kind != kind or (e.emitted_at < w.tick and e.day <= today):
+                continue
+            a = causing_act(w, e)
+            if a is not None and a.verb == "march" and isinstance(a.payload, dict):
+                found.append((a, a.payload.get("subject")))
+        got = tuple(found)
+        if not w._in_parallel_map:
+            w.cache_at_barrier(key, lambda: got)
+    return got
+
+
 def march_at_band(w: World, place: str, band: str):
-    """THE LATEST `march` ACT OF `band` THIS SEASON NAMING `place` AS ITS SUBJECT, or `None` (`_march_acts_this_tick`'s scan)."""
+    """THE LATEST `march` ACT OF `band` IN THE LAST SEASON'S LENGTH OF DAYS NAMING `place` AS ITS SUBJECT, or `None` (`_march_acts_lately`'s scan)."""
     TRACE.query("march_at_band", "resolver")
-    return next((a for a, subj in _march_acts_this_tick(w, band) if subj == place), None)
+    return next((a for a, subj in _march_acts_lately(w, band) if subj == place), None)
 
 
 def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Optional[str]:
@@ -3751,7 +3783,7 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
     `march` named the place (`world_q.march_at_band`; an Event carries no payload, the act's `subject` is the field's rung), and the log takes a day's
     Events at the day's END (`loop/driver.py`), so it reads the tick's EARLIER days, never the day folding now -- which a `seize` of the same day precedes,
     RESOLVE before ENCOUNTER, so it could not have read it either. The seat's side is `seat_people_at` (the faction's members and the seat's sworn there), the
-    holder's `mustered`; for a settlement held through a taken territory the territory is read too (either place licenses). THE WON FIELD IS READ OFF THE SEASON'S EARLIER DAYS: a field won on a season's LAST day exempts nothing, and the next season's seizure meets the plurality against defenders the win did not remove. Every decline is a `NO_CHANGE` at the effect, so the order of these tests is not observable; a caller adds its own declines (`seize`: the actor must be
+    holder's `mustered`; for a settlement held through a taken territory the territory is read too (either place licenses). THE WON FIELD IS READ BY DAY, over the season's end (v17 M.D7, `_march_acts_lately`); a seizure meets the plurality against defenders the win did not remove. Every decline is a `NO_CHANGE` at the effect, so the order of these tests is not observable; a caller adds its own declines (`seize`: the actor must be
     committed to the seat's faction, and `may_seize` over the hold it replaces)."""
     rung = w.rungs.get(rid)
     mine = seat_faction(w, via)
@@ -3784,7 +3816,7 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
             if holder:
                 return heads(mustered(w, at, holder))
             return max((heads(mustered(w, at, f)) for f in faction_props(w) if f != mine), default=0)
-        if not any(march_at_band(w, at, WON) or heads(people if at == rid else seat_people_at(w, via, at)) > rivals(at)
+        if not any(((won := march_at_band(w, at, WON)) is not None and seat_faction(w, won.via) == mine) or heads(people if at == rid else seat_people_at(w, via, at)) > rivals(at)
                    for at in places):
             return None
     return mine
@@ -3805,10 +3837,11 @@ def place_seizable_by(w: World, via: str, rid: str) -> Optional[str]:
 
 def siege_pressed_by(w: World, place: str):
     """THE THREAT A `surrender` ANSWERS (CP-T04-07, AM-C-12): the `march` Act whose `Invested` band pressed a siege on `place`
-    THIS SEASON -- `march_at_band(place, Invested)` -- or `None`. The Act, not its actor: the actor is who receives the place, and `via`
-    names the seat he pressed it through. Read-only over `w.log`; the declared unfought `march` (CP-T04-04, held) joins it here when it lands."""
+    AND STILL STANDS -- its commander is in the middle of it (v17 M.D7: `Person.under_way`, `at_work`), in this season or a later one -- or `None`; of several, the one begun last. The Act, not its actor: the actor is who receives the place, and `via`
+    names the seat he pressed it through. Read-only; the declared unfought `march` (CP-T04-04, held) joins it here when it lands."""
     TRACE.query("siege_pressed_by", "resolver")
-    return march_at_band(w, place, INVESTED)
+    on = [u for p in w.persons.values() if p.under_way is not None and p.under_way.until == NO_END and (u := at_work(w, p)) is not None and subject_of(u.act) == place]
+    return max(on, key=lambda u: (u.begun, u.act.id)).act if on else None
 
 
 def training_sites(w: World, person_id: str) -> dict:
@@ -4025,11 +4058,13 @@ def away(w: World) -> dict:
     out: dict = {}
     for rec, read in _armies(w):
         held = hold_force(w, rec.id)
-        place = march_origin(w, held.subject) if held is not None else None
-        theirs = holder_faction_of(w, place) if place is not None else None
-        if theirs is None or theirs == read["faction"]:
-            continue
-        treasury = _marched_through(w, held.subject)
+        on = marching(w.persons[held.subject]) if held is not None and held.subject in w.persons else None
+        if on is None:
+            place = march_origin(w, held.subject) if held is not None else None
+            theirs = holder_faction_of(w, place) if place is not None else None
+            if theirs is None or theirs == read["faction"]:
+                continue
+        treasury = _marched_through(w, held.subject) if on is None else seat_treasury(w, on.via)        # v17 M.D7: an army on its road is abroad, and eats of the march it is on
         if treasury is None:
             continue
         for cohort, units in _entry(UNDER_ARMS)((read,)):
@@ -4127,6 +4162,16 @@ def road_days(w: World, a: Optional[str], b: str, kind: str = "traveller") -> Op
     if na is None or nb is None:
         return w.fixtures.get(f"days_per_leg_{kind}")
     return geo_data.days_between(na, nb, kind, fixtures=w.fixtures)
+
+
+def army_days(w: World, a: Optional[str], b: str) -> Optional[int]:
+    """v17 M.D7: THE DAYS OF AN ARMY'S ROAD from rung `a` to rung `b`: `road_days`, and where either is a land with towns in it (a territory, which stands in no settlement), the road
+    between the nearest of its towns: 0 where the two share one. `None` where every road is blocked."""
+    def towns(rid):
+        if rid is None or settlement_at(w, rid) is not None:
+            return [rid]
+        return sorted(r for r in _subtree(w, rid) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND) or [rid]
+    return min((n for x in towns(a) for y in towns(b) if (n := road_days(w, x, y, "army")) is not None), default=None)
 
 
 def closed_uses(w: World, rung_id: str) -> dict:
@@ -4613,7 +4658,7 @@ def _site_band_degree(w: World, name: str, row) -> Degree:
 
 def _ending_edges(w: World, row) -> tuple:
     """The live edges an `endings` row's condition reads, or `()` when it does not hold. A `rung_kind` row with
-    `settled: true` selects only the rungs with a `settlement` among their descendants (an unsettled territory,
+    `settled: true` selects only the rungs with a peopled `settlement` among their descendants (an unsettled territory,
     `terr_T15`, is not asked for: no verb holds it, `H-186`). A `site_band` row (B12b.05) reads the Sites at or below its band: its edges are
     the fallen Sites, `()` when none is (eligibility; `endings_reached` says what then decides)."""
     sel, val = row.holds
@@ -4624,7 +4669,9 @@ def _ending_edges(w: World, row) -> tuple:
     elif sel == "rung_kind":
         # `settled: true` (B12a.09): a SETTLED rung has a `settlement` rung among its descendants, read as the ancestry of
         # every settlement rung (`descendants` writes a `TRACE.query` row, and this step must write none: the docstring above)
-        settled = {a for r in w.rungs if w.rungs[r].kind == "settlement" for a in ancestry(w, r)} if row.settled else None
+        # MAP-1: an `unpeopled` place (the Southernmost's ruins) settles nothing -- nobody can hold it for a faction, so it must not be asked for
+        ruins = {settlement_rung_id(sid) for sid, s in geo_data.geography()["settlements"].items() if s.get("unpeopled")}
+        settled = {a for r in w.rungs if w.rungs[r].kind == "settlement" and r not in ruins for a in ancestry(w, r)} if row.settled else None
         holds = [governing_hold(w, r) for r in sorted(w.rungs) if w.rungs[r].kind == val
                  and any(a in w.rungs and w.rungs[a].kind == "realm" for a in ancestry(w, r))
                  and (settled is None or r in settled)]
@@ -4752,14 +4799,17 @@ def at_work(w: World, p: Person) -> Optional[Underway]:
     u = p.under_way
     if u is None or u.place is None or in_custody(p.tenures) or place_of(w, p.id) != u.place:
         return None
+    if u.until == NO_END:               # M.D7: A SIEGE stands while somebody of another faction holds the place; its commander lifts it by going elsewhere, or by beginning something that holds him
+        holder = holder_faction_of(w, subject_of(u.act)) if subject_of(u.act) in w.rungs else None
+        return u if holder is not None and holder != seat_faction(w, u.act.via) else None
     site = u.act.payload.get("site") if isinstance(u.act.payload, dict) else None
     return u if site is None or site in w.sites else None
 
 
 def held_until(w: World, p: Person) -> int:
-    """v17 M.D8: the last day `at_work` holds `p`, counted from this season's first; 0 where nothing does."""
+    """v17 M.D8: the last day `at_work` holds `p`, counted from this season's first; 0 where nothing does. A siege has no last day and bars him from nothing: to leave it is to lift it."""
     u = at_work(w, p)
-    return 0 if u is None else day_from(w.fixtures, w.tick, u.until)
+    return 0 if u is None or u.until == NO_END else day_from(w.fixtures, w.tick, u.until)
 
 
 def letters_sent(w: World) -> dict:
@@ -4813,6 +4863,8 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         return r._replace(form=MET) if r.other in officers and r.other != p.id else r          # to practise alone is to call on nobody
 
     def by_row(verb: str, payload: Any, via: Optional[str]) -> Reach:
+        if put_off(payload):
+            return Reach(OWN, 0, None, True)        # v17 M.D5: word sent back takes no day
         row, other = VERB_TABLE.get(verb), other_party(w, verb, payload)
         to = _bound_for(w, p, verb, payload)
         if to is not None and (days := road_days(w, stands, to)) != 0:
@@ -4823,7 +4875,8 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             return reach_of(verb, other=other, via=via, here=False, order=all(under(w, p.id, via, pid) for pid in called_to(w, payload.get("subject")) if pid != p.id))
         if row is None or row.how not in ("either", "writing"):
             sent = order_destination(w, payload.get("subject")) if row is not None and row.days == "ordered" and isinstance(payload, dict) else None
-            return reach_of(verb, other=other, via=via, here=other not in w.persons or town(other) == mine, stays=sent is None or sent == place_of(w, p.id))
+            r = reach_of(verb, other=other, via=via, here=other not in w.persons or town(other) == mine, stays=sent is None or sent == place_of(w, p.id))
+            return r._replace(marches=True) if verb == "march" and other in w.rungs and army_days(w, march_origin(w, p.id), other) else r
         here = other == p.id or (mine is not None and other is not None and town(other) == mine) or (row.small and not row.counterparty)
         if row.how == "either" and here:
             return reach_of(verb, other=other, via=via)
@@ -6599,7 +6652,7 @@ def crossed_sites(w: World, p: Person, since: Optional[tuple] = None) -> tuple:
     """THE SITES AT HIS OWN RUNG THAT A CROSSING OR A BREAK HAS JUST BEEN WITNESSED OF (v12 B12a.66, `16_PESSIMIST_WR_B` edit 4, [ASSUMPTION; medium;
     Jordan to correct; revert: drop the term in `questions_for`]), sorted by id: each Site that a claim NEW to `p` (`landing_floor`, the boundary Q2 reads)
     holds a `CROSSING_KINDS` Event of, where the Site stands at the rung `p` does (`place_of`, `with`'s one owner). A STANDING OCCASION, `works_sites`'
-    shape: `questions_for` adds the ids to the question he answers as CLASSED referents (`_stamped`, `Site`), so `restore` forms for him. Without it the
+    shape: `questions_for` adds the ids to the question he answers as CLASSED referents (`_stamped`, `Site`), so a row declaring `Site` forms for him (`restore` declares `Worn`, `fabric_known`'s). Without it the
     Site reaches a question's classes only as the plain referent of its own `claim_landed` question, and only when that question sorts first.
     Resolver-side and read-only: `p`'s own ledger, and where the Site and he stand. `()` for a man who has witnessed no crossing beside him."""
     floor = landing_floor(w, since)
@@ -6874,16 +6927,16 @@ def withdrawal_rung(w: World, target: str, pid: str, home: Optional[str], entera
 
 def withdrawals(w: World, p: Person) -> tuple:
     """THE PLACE `p` MAY WITHDRAW TO FROM A FIELD HIS SIDE LOST (S-R04.c4.05; findings R-S-R04c-4, -5; [ASSUMPTION; medium; Jordan to correct; revert: drop the term
-    in `questions_for`]): `(rung,)` when a `march` was `Won` this season on a field `target` above where he stands (`_march_acts_this_tick`, the one scan
+    in `questions_for`]): `(rung,)` when a `march` was `Won` in the last season's length of days on a field `target` above where he stands (`_march_acts_lately`, the one scan
     `march_at_band` reads), by a seat of a faction not his that stands there still (`mustered`), and his faction held the field or is at war with the victor (he was
     of the beaten side); the rung is `withdrawal_rung`'s, `enterable`. Else `()`. THE BEATEN MAN'S OWN `move` IS THE RETREAT: the victor's march re-homes only a man
     its seat may muster (`state/gate.py::may_muster`, K-33/K-52, unchanged), so a rival's flight is his own act (`T-m`), formed on this as on any `Rung` he names.
-    LIMIT: read this season only; a field won in a season's last lap offers no retreat after it."""
+    READ BY DAY, over the season's end (v17 M.D7, `_march_acts_lately`)."""
     mine = faction_holding(w, p.id)
     here = place_of(w, p.id)
     if mine is None or here is None:
         return ()
-    won = list(_march_acts_this_tick(w, WON))
+    won = _march_acts_lately(w, WON)
     if not won:
         return ()
     chain = ancestry(w, here)
@@ -9233,7 +9286,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # v10 IN-45 (ii) (B10-06; M5 option (B), [ASSUMPTION; medium; Jordan to correct]): AND THE SITES A WORKS HE HOLDS NAMES (`works_sites`) --
     # the channel from a held works to the fabric `work` raises, which no question a master answers carried. Since B12c.22 they are stamped `Unfinished`, below, beside `fabric_known`. REVERT: drop the term.
     # v12 B12a.66 (`16_PESSIMIST_WR_B` edit 4; [ASSUMPTION; medium; Jordan to correct; revert: drop the term]): AND, BESIDE THEM, THE SITES AT HIS RUNG A
-    # CROSSING OR A BREAK HAS JUST BEEN WITNESSED OF (`crossed_sites`), as `Site` -- `restore` forms on them. A world with no crossing is byte-identical.
+    # CROSSING OR A BREAK HAS JUST BEEN WITNESSED OF (`crossed_sites`), as `Site` (`restore` forms on `Worn`, not on these). A world with no crossing is byte-identical.
     # v11 CR-28 (G-04 (a); CP-T02-05's re-take; [ASSUMPTION; medium; Jordan to correct]): AND, APPENDED, THE
     # PROPOSITIONS HE HAS HEARD OF FROM ANOTHER (`propositions_heard`), as `Proposition` -- `commit` and `argue`
     # form on them; `commit` is declined on a cause he already holds (`rosters.yaml: held_edge_declines`).
@@ -9840,7 +9893,7 @@ class WorldReader:
             # no rung (`ID-5`). The person side never answers either (`WORLD_ONLY_STEMS`): the count is the lap's, not a belief.
             if subject not in w.rungs:
                 return UNKNOWN
-            return marches_into(w, subject)[0] if stem == "march.nth" else (w.fixtures.get("march_cap_per_territory") or 0)
+            return marches_into(w, subject, self._actor)[0] if stem == "march.nth" else (w.fixtures.get("march_cap_per_territory") or 0)
         if stem == "makeable":
             # B12c.25 (CP-T08-04): WHAT THE SITE `subject` CAN MAKE OF `arg` -- `makeable`, the one owner (the recipe's workshop, floor and inputs in one read). UNKNOWN for a subject that is no Site.
             # The person side never answers it (`WORLD_ONLY_STEMS`): what a rung holds NOW is the world's to decide, not a belief.

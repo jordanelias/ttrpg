@@ -213,7 +213,7 @@ def _check_works_cost(costs, plans: set, mk: set) -> dict:
 def _load_site_endowment() -> dict:
     """B12a.51 (CP-T08-02 as amended): `rosters.yaml: site_endowment`, `{uniform: [kind, ...], ground: {territory: [kind, ...]}, settlement:
     {geography code: [kind, ...]}}`, the geography file's settlements read once (`data/geography.py`'s cache) for the check below."""
-    settled = {sid: row["territory"] for sid, row in (geography().get("settlements") or {}).items()}
+    settled = {sid: row["territory"] for sid, row in (geography().get("settlements") or {}).items() if not row.get("unpeopled")}   # MAP-1: given nothing
     return _check_site_endowment(roster_list("site_endowment", "uniform"), roster_map("site_endowment", "ground"),
                                  roster_map("site_endowment", "settlement"), set(roster("site_kinds")), settled,
                                  set(geography().get("provinces") or {}))

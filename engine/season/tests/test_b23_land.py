@@ -18,6 +18,7 @@ from .test_b23_04_seize_place import _copy, _planted
 from ._dispatch_realm import armyless_fixtures
 from .test_in12_raze import ACTOR, CROWN, SEAT, TOWN, _occupy
 from .test_march import _fold_one, _patch_won, _station
+from ._march_road import comes_up
 
 HAFENMARK = "fac_hafenmark"
 DUCHESS, DUCHY_SEAT = "p_npc_050", "off_duchess_hafenmark"     # the Hafenmark seat granting `issue`: she grants the leave
@@ -42,6 +43,7 @@ def _march(w, act_id="m1"):
     depth = w.fixtures.get("contest_max_depth")
     out = d.resolve(mint_token(w, WriteClass.ACTS), [a], depth)
     out = out + d.encounter(mint_token(w, WriteClass.ACTS), out, depth)
+    out = out + comes_up(w, d, depth)
     w.log.extend(out)
     return next(e for e in out if e.kind == "army.arrived")
 

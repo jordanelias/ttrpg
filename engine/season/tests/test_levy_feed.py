@@ -39,6 +39,7 @@ from engine.substrate import composition
 
 pytestmark = pytest.mark.flat_fold
 from ._field_outcomes import field_outcome
+from ._march_road import comes_up
 
 # `build_realm(0)`'s fixture facts this file stands on (each re-asserted where it is used): the Crown's two
 # at `set_s_014` march through `off_spymaster` (rung `terr_T1`, the treasury `requisition` fills) on
@@ -226,6 +227,7 @@ def _fold(w, *acts):
     w.frozen = False
     events = d.resolve(mint_token(w, WriteClass.ACTS), list(acts), 2)
     events = events + d.encounter(mint_token(w, WriteClass.ACTS), events, 2)
+    events = events + comes_up(w, d)
     w.log.extend(events)
     return events
 

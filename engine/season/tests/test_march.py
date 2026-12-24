@@ -70,6 +70,7 @@ from engine.season.state.ids import H, draw_factory
 
 from ._dispatch_realm import realm_seating_dispatch as build_realm   # B21.03 fixture edit, named there
 from ._field_outcomes import SCALE, field_outcome
+from ._march_road import comes_up
 
 
 def _march_act(actor: str, target: str, via: str, act_id: str = "m1") -> Act:
@@ -85,7 +86,7 @@ def _fold_one(w, act, contest_max_depth=2):
     w.frozen = False
     events = d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth)
     events = events + d.encounter(mint_token(w, WriteClass.ACTS), events, contest_max_depth)
-    return events
+    return events + comes_up(w, d, contest_max_depth)
 
 
 def _weigh(w, pids, weight):
@@ -249,6 +250,7 @@ def test_a_march_act_reaches_self_resolved_exactly_once_across_both_folds():
     assert [a.id for a in d.resolved] == ["m1"], (
         "the Declared fold at RESOLVE should record the act exactly once")
     d.encounter(mint_token(w, WriteClass.ACTS), events, 2)
+    assert comes_up(w, d), "no army came up: ENCOUNTER's fold is not observed"
     assert [a.id for a in d.resolved] == ["m1"], (
         f"the act was recorded {len([a for a in d.resolved if a.id == 'm1'])} times after "
         "ENCOUNTER's real fold, not once")
@@ -1348,6 +1350,7 @@ def _witnessed_field(monkeypatch, won):
     act = _march_act("p_npc_033", "set_s_036", "off_spymaster")
     evs = d.resolve(mint_token(w, WriteClass.ACTS), [act], 2)
     evs = evs + d.encounter(mint_token(w, WriteClass.ACTS), evs, 2)
+    evs = evs + comes_up(w, d)
     assert kind in [e.kind for e in evs], [e.kind for e in evs]
     w.log.extend(evs)
     w.step = Step.WITNESS

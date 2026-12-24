@@ -578,3 +578,170 @@ def test_reveal_returns_what_the_line_believed_beside_what_was_so():
     bad = [g for g in shown if not g.agrees]           # the planted three, the doer's claims that rest on the one altered sighting, and nothing else
     assert sum(1 for g in shown if g.agrees) >= 1 and sorted(g.kind for g in bad if g.kind != "doer") == ["death", "held_by", "holder"], bad
     assert [g for g in bad if g.kind == "doer"] and all(g.believed == wrong for g in bad if g.kind == "doer"), bad
+
+
+# -- v17 M.D10: his plan from one stretch to the next, his calendar, and when the days stop ------------------------------------------------
+def _openings(w, pid, plan, seasons=1):
+    """`[(the day, his calendar, what he sent, why the days stop)]` at each opening of `pid`, who plans nothing and is offered nothing; `plan` as `test_travel.py::_drive`'s."""
+    from ..data.days import stretch_days
+    from ..decision.sheet import Offer
+    from ..harness import play_surface as PS
+    from .test_travel import _drive
+    out, book = [], [None]
+    off = Offer((), ())
+
+    def opening(d):
+        p = w.persons[pid]
+        before = book[0]
+        kept = PS.noted(w, p, off, before or PS.Kept(), (w.tick, *stretch_days(w.fixtures, d.lap)))
+        out.append((d.day, PS.calendar_rows(p, kept), PS.sent_rows(p, kept), PS.stop_reasons(p, kept, before)))
+        book[0] = kept
+    real = SeasonDriver.deliberate
+
+    def deliberate(d, *a):
+        if pid in w.persons:
+            opening(d)
+        return real(d, *a)
+    SeasonDriver.deliberate = deliberate
+    try:
+        for n in range(seasons):
+            _drive(w, plan if n == 0 else [])
+    finally:
+        SeasonDriver.deliberate = real
+    return out
+
+
+def test_an_order_obeyed_goes_on_the_list_and_one_refused_stops_the_days(monkeypatch):
+    from ..harness.play_surface import BROKEN, SEASON
+    from ..loop import resolve as R
+    from . import test_letters as TL
+    from .test_letters import DUKE, WHO, _order, _world
+    from .test_travel import NEAR
+    monkeypatch.setattr(TL, "flat_fold", lambda w: w)              # an answer to an order is drawn for, and the draw is what its giver hears of
+    monkeypatch.setattr(R, "degree_of", lambda *a, **k: "Success")
+    other = "p_mid"
+    w = _world(**{WHO: NEAR, other: NEAR})
+    answer = lambda key, who, verb: Act(f"a_{key}", who, verb, payload={"subject": f"rec:{key}"})
+    got = _openings(w, DUKE, [(DUKE, 1, _order("o1", WHO)), (DUKE, 2, _order("o2", other)), (WHO, 20, answer("o1", WHO, "comply")), (other, 40, answer("o2", other, "evade / defy"))])
+    assert [day for day, *_ in got] == [1, 19, 37, 55, 73]
+    words = [{r["to"]: r["word"] and (r["word"]["says"], r["word"]["when"]) for r in sent} for _day, _cal, sent, _why in got]
+    yes, no = ("compliance.given", (0, 23)), ("compliance.withheld", (0, 43))       # each three days after it was said: a rider's road of one leg
+    assert words == [{}, {WHO: None, other: None}, {WHO: yes, other: None}, {WHO: yes, other: no}, {WHO: yes, other: no}]
+    assert [[why for why, _ in x[3]] for x in got] == [[SEASON], [], [], [BROKEN], []], got
+    assert [sorted((r["mark"], r["with"]) for r in x[1]) for x in got] == [[], sorted([("asked", WHO), ("asked", other)]), [("asked", other)], [], []]
+
+
+def test_a_season_with_nothing_planned_stops_only_as_a_season_opens():
+    from ..harness.play_surface import SEASON
+    from .test_letters import DUKE, _world
+    got = _openings(_world(), DUKE, [], seasons=2)
+    assert [(day, [why for why, _ in reasons]) for day, _c, _s, reasons in got] == [(1, [SEASON]), (19, []), (37, []), (55, []), (73, [])] * 2
+
+
+def test_what_is_booked_begins_and_one_that_lapsed_stops_the_days():
+    from ..harness import play_surface as PS
+    from .test_letters import DUKE, WHO, _world
+    w = _world()
+    p = w.persons[DUKE]
+    tie = Act("t", WHO, "tie", payload={"subject": DUKE, "to": DUKE})
+    w.booked.append({"act": "t", "asker": WHO, "asked": DUKE, "season": 0, "day": 40, "days": 2, "at": None, "acts": [tie], "occasion": None, "decided": None, "forgone": ()})
+    blank = type("Off", (), {"rows": ()})()
+    early = PS.noted(w, p, blank, PS.Kept(), (0, 19, 36))
+    assert PS.stop_reasons(p, early, early) == ()
+    assert PS.calendar_rows(p, early) == ({"mark": "firm", "what": "tie", "subject": DUKE, "with": WHO, "from": (0, 40), "until": (0, 41)},)
+    p.ledger.append(Claim("lost", DUKE, WHO, "approach.lapsed", "dead", 0, "firsthand", 90, "own", 31, doer=DUKE))     # as WITNESS stamps it for the one who asked
+    p.ledger.append(Claim("not_his", DUKE, "p_low", "approach.lapsed", "dead", 0, "firsthand", 90, "own", 31))
+    due = PS.noted(w, p, blank, early, (0, 37, 54))
+    assert PS.stop_reasons(p, due, early) == ((PS.BEGINS, ((0, 40), 2, WHO, "tie", DUKE)), (PS.BROKEN, "lost"))
+    assert PS.stop_reasons(p, due, due) == ((PS.BEGINS, ((0, 40), 2, WHO, "tie", DUKE)),), "what he was stopped for once does not stop him again"
+
+
+def test_a_pick_stays_until_it_begins_or_he_hears_it_cannot_happen():
+    from ..harness import play_surface as PS
+    from .test_letters import DUKE, WHO, _world
+    w = _world()
+    p = w.persons[DUKE]
+    row = lambda verb, subject, **ops: type("Row", (), {"candidate": O.Candidate(verb, subject, {"subject": subject, **ops}), "reach": type("R", (), {"form": "met", "other": None})()})()
+    offered = lambda *rows: type("Off", (), {"rows": rows})()
+    a, b = row("tie", WHO, to=WHO), row("survey", "x_1")
+    key = lambda r: PS.plan_key(r.candidate.verb, r.candidate.subject, r.candidate.operands)
+    kept = PS.noted(w, p, offered(a, b), PS.Kept(picks=(key(a), key(b))), (0, 19, 36))
+    assert kept.picks == (key(a), key(b)) and kept.gone == () and PS.stop_reasons(p, kept, kept) == ()
+    waits = PS.noted(w, p, offered(b), kept, (0, 37, 54))
+    assert waits.gone == () and PS.stop_reasons(p, waits, kept) == (), "one that nobody asks about this time is his plan still"
+    p.ledger.append(Claim("dead", DUKE, WHO, "exists:Person", 0, 0, "told_by", 90, "own", 40))
+    gone = PS.noted(w, p, offered(b), kept, (0, 37, 54))
+    assert PS.stop_reasons(p, gone, kept) == ((PS.BROKEN, key(a)),)
+    assert [(r["what"], r["possible"]) for r in PS.calendar_rows(p, gone)] == [("tie", False), ("survey", True)]
+    # What he is in the middle of is a plan no longer: it has begun, and the calendar says it is firm.
+    from ..state.carriers import Underway
+    p.under_way = Underway(Act("s", DUKE, "survey", payload={"subject": "x_1"}, form="work"), "S", "S", (0, 20), (0, 60))
+    begun = PS.noted(w, p, offered(b), kept, (0, 37, 54))
+    assert begun.picks == (key(a),) and [(r["mark"], r["what"]) for r in PS.calendar_rows(p, begun)] == [("firm", "survey"), ("own", "tie")]
+
+
+def _piped(monkeypatch, w, seat, replies, seasons=1):
+    """`serve` over the hand-built `w`, its lines answered by `replies(message)`: every line it wrote."""
+    import json
+    from ..harness import play_surface as PS
+    monkeypatch.setattr(PS, "build_realm", lambda seed: w)
+    said: list = []
+    out = type("Out", (), {"write": lambda s, x: said.append(json.loads(x)), "flush": lambda s: None})()
+    rin = type("In", (), {"readline": lambda s: json.dumps(replies(said[-1]))})()
+    PS.serve(0, seasons, [seat], rin, out)
+    return said
+
+
+def test_the_days_run_on_until_he_halts_them(monkeypatch):
+    from .test_letters import DUKE, _world
+    halting = []
+
+    def reply(m):
+        if "runs_on" in m and m["runs_on"]["stretch"] == 3:
+            halting.append(m)
+            return {"halt": True}
+        return {"pick": []} if "deliberation" in m else {"answer": "no"} if "approach" in m else {}
+    said = _piped(monkeypatch, _world(), DUKE, reply)
+    where = [(next(iter(m)), (m.get("runs_on") or m.get("stretch") or {}).get("stretch"), [x[0] for x in m.get("why", ())]) for m in said if "approach" not in m]
+    # He has heard nothing when the first stretch opens, so nobody asks him anything there, and the season's own stop waits for the second.
+    assert where == [("deliberation", 2, ["a season opens"]), ("runs_on", 3, []), ("deliberation", 3, []), ("runs_on", 4, []), ("runs_on", 5, []), ("end", None, [])], where
+    assert len(halting) == 1 and said[0]["stretch"] == {"season": 0, "stretch": 2, "of": 5, "days": [19, 36]}
+
+
+def test_one_who_is_set_upon_is_stopped_and_one_who_looked_on_is_not(monkeypatch):
+    from ..harness.play_surface import FORCE, SEASON
+    from ..loop import resolve as R
+    from . import test_letters as TL
+    from .test_letters import DUKE, STAYS, WHO, _world
+    from .test_travel import HOME
+    monkeypatch.setattr(TL, "flat_fold", lambda w: w)
+    monkeypatch.setattr(R, "degree_of", lambda *a, **k: "Wounded")
+    for pid, stops in ((DUKE, True), (STAYS, False)):
+        w = _world(**{WHO: HOME, STAYS: HOME})
+        got = _openings(w, pid, [(WHO, 5, Act("hit", WHO, "fight", payload={"subject": DUKE}))])
+        assert any(c.predicate == "fight.declared" for c in w.persons[pid].ledger), "both hold that there was a fight"
+        assert [{why for why, _ in x[3]} for x in got][:3] == [{SEASON}, {FORCE} if stops else set(), set()], got
+
+
+def test_an_order_that_ran_out_unanswered_stops_the_days_and_one_answered_does_not():
+    from ..harness import play_surface as PS
+    from .test_letters import DUKE, WHO, _world
+    p = _world().persons[DUKE]
+    kept = PS.Kept(now=(1, 1, 18), sent=(PS.Sent("o1", "issue", "order", WHO, "S", (0, 5), "rec:o1"),))
+    p.ledger.append(Claim("out", DUKE, "rec:o1", "term.matured", True, 1, "firsthand", 90, "own", 1))
+    assert PS.stop_reasons(p, kept, PS.Kept(now=(1, 1, 18))) == ((PS.BROKEN, "out"),)
+    p.ledger.append(Claim("yes", DUKE, "rec:o1", "compliance.given", True, 0, "told_by", 90, "own", 30))
+    assert PS.stop_reasons(p, kept, PS.Kept(now=(1, 1, 18))) == () and PS.sent_rows(p, kept)[0]["word"]["claim"] == "yes"
+
+
+def test_a_court_he_is_called_to_is_on_his_calendar_from_the_day_he_hears_and_stops_him_when_it_sits(monkeypatch):
+    from ..harness.play_surface import BEGINS, SEASON
+    from .test_courts import VENUE, _town
+    from .test_u7_remit import DUKE, _act
+    w = _town(monkeypatch)
+    got = _openings(w, DUKE, [(DUKE, 5, _act("cv", "convene", subject=VENUE, when=0, day=40))])
+    sits = [[(r["subject"], r["from"], r["until"]) for r in cal if r["what"] == "sitting" and r["mark"] == "firm"] for _day, cal, _sent, _why in got]
+    assert sits == [[], [(VENUE, (0, 40), (0, 42))], [(VENUE, (0, 40), (0, 42))], [], []]
+    assert [[why for why, _ in reasons] for *_, reasons in got] == [[SEASON], [], [BEGINS], [], []]
+    held = {c.id for c in w.persons[DUKE].ledger}
+    assert all(r["claim"] in held for _d, cal, *_ in got for r in cal if r["what"] == "sitting"), "a claim of his says so"

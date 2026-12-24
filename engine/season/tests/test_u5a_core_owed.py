@@ -16,6 +16,7 @@ from engine.season.boot.realm import build_realm
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.seam.wrappers import sigma
 from engine.season.state.carriers import Act
+from engine.season.tests._march_road import comes_up
 from engine.season.tests.test_u7_remit import _world
 
 
@@ -34,7 +35,7 @@ def test_contest_error_at_depth_zero_emits_one_refusal():
     w.frozen = False
     declared = d.resolve(mint_token(w, WriteClass.ACTS), [act], 0)
     assert [e.kind for e in declared] == ["march.declared"], "the act did not reach the contest as a declaration"
-    produced = d.encounter(mint_token(w, WriteClass.ACTS), declared, 0)
+    produced = d.encounter(mint_token(w, WriteClass.ACTS), declared, 0) + comes_up(w, d, 0)       # v17 M.D7: it is fought the day the army comes up
     row = VERB_TABLE["march"]
     assert [e.kind for e in produced] == [row.emits_on_refusal[0]], (
         f"a contest at depth cap 0 left {[e.kind for e in produced]}, not the one refusal {row.emits_on_refusal}")

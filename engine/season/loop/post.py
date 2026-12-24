@@ -16,7 +16,7 @@ from ..data.verbs import WRIT_ANSWERS
 from ..data.rosters import RECORD_CONTENT, WITNESS_CHANNELS
 from ..epistemic import _public_edge_ends
 from ..queries import world_q
-from ..queries.person_q import addressees_of
+from ..queries.person_q import COMPLIANCE_DEFERRED, addressees_of
 from ..state.attribution import causing_act
 from ..state.carriers import Letter, subject_of
 
@@ -54,7 +54,7 @@ def send(self, token, fan: list, missed: list, papers: dict, channel: str) -> li
         if e.id in about:
             continue
         act, docs = self.act_of.get(e.id), papers.get(e.id, ())
-        answers = act is not None and act.verb in WRIT_ANSWERS and e.degree is not None
+        answers = act is not None and act.verb in WRIT_ANSWERS and (e.degree is not None or e.kind == COMPLIANCE_DEFERRED)
         if act is None or not (act.form in LETTERS or answers):
             about[e.id] = None
             continue

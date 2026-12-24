@@ -14,7 +14,7 @@ from ..harness.flat_fold import journeys_arrive
 from ..loop import resolve as R
 from ..loop.driver import SeasonDriver
 from ..queries import world_q
-from ..state.carriers import Act, Record, Rung, Tenure
+from ..state.carriers import Act, Claim, Question, Record, Rung, Scene, Tenure
 from ..state.world import decode, encode
 
 HOME, NEAR, FAR = (settlement_rung_id(s) for s in ("S-001", "S-002", "S-005"))
@@ -98,6 +98,23 @@ def test_a_two_leg_ride_from_day_80_is_on_the_road_on_day_85_and_arrives_on_day_
     assert world_q.home_of(w)[WHO] == FAR and p.under_way is None
     assert [day for who, day in d.asked if who == WHO] == [19, 37, 55, 73], "he is asked nothing until a stretch opens with him off the road"
     assert world_q.residence_of(w)[WHO] == HOME, "he moved; he did not go to live there"
+
+
+def test_a_game_saved_while_he_rides_still_knows_why_he_went(monkeypatch):
+    """He rides on news of the town he goes to. What he holds of his own arrival names that news, in the world that was saved and read back as in the one that was not."""
+    _band(monkeypatch, "Success")
+    w = _world()
+    w.persons[WHO].ledger.append(Claim("c_news", WHO, FAR, "stores:grain", 40, 0, "firsthand", 100, "own"))
+    act = _move(FAR)
+    act.scene = "sc_ride"
+    _drive(w, [(WHO, 80, Scene("sc_ride", WHO, [act], occasion=Question("q_news", "claim_landed", (FAR,), "c_news"), days=14))])
+    assert w.persons[WHO].under_way is not None
+    saved = decode(encode(w)).world
+    for world in (w, saved):
+        _drive(world, [])
+        own = [c.value.why for c in world.persons[WHO].ledger if c.predicate == "seen" and c.when == 1 and c.doer == WHO]
+        assert own == ["c_news"], own
+    assert saved.content_hash() == w.content_hash()
 
 
 def test_who_meets_him_on_the_day_he_leaves_and_on_no_day_after(monkeypatch):

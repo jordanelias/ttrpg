@@ -52,7 +52,7 @@ def test_truncating_pick_changes_every_digest_and_not_the_hash(plain, traced):
     per = plain["per"]
     trunc_rows, h = _trace(plain["seats"], pick=lambda sheet: range(min(len(sheet.candidates), sheet.budget * per)))
     assert h == plain["hash"]
-    assert [(r.tick, r.lap, r.person) for r in trunc_rows] == [(r.tick, r.lap, r.person) for r in base_rows]
+    assert [(r.tick, r.day, r.person) for r in trunc_rows] == [(r.tick, r.day, r.person) for r in base_rows]
     moved = {pid: False for pid in plain["seats"]}
     cut = 0
     for a, b in zip(base_rows, trunc_rows):
