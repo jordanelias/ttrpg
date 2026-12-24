@@ -81,10 +81,9 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     # release order -- RETURNED, and stored nowhere. RESOLVE, which holds the ACTS token, stores each (`ActStore.add_scene`).
     released_scenes: dict = {}
     k_view = w.fixtures.get("view_k")
-    # ⚠⚠ `scene_budget` HAS TWO READERS AND THEY READ IT AS TWO DIFFERENT QUANTITIES. Here it is the
-    # BASE a person's own budget starts from, before `H-70`'s condition/leg modifiers --
-    # `H-10`'s declared `site:`. In `driver.py::season` it is the COUNT OF LAPS. The register row
-    # names both; a session changing one must decide whether it means the other.
+    # `scene_budget` is the BASE a person's own budget starts from, before `H-70`'s condition/leg
+    # modifiers -- `H-10`'s declared `site:`. The number of laps in a season is a different fixture,
+    # `season_laps`, read by `driver.py::season`.
     k_budget = w.fixtures.get("scene_budget")
     q_rule = w.fixtures.get("question_aggregation_rule")
     per_lap = w.fixtures.get("scenes_per_lap")
@@ -232,7 +231,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # this lap, and only while their season remainder covers the cost. The rest is not kept
         # (the next lap asks again); a scene they cannot afford is left unreleased rather than
         # trimmed, because the affordability is a fact about the season and not about the scene.
-        # ⚠ THE ONE-PASS ARM IS `scene_budget = 1`, NOT `scenes_per_lap = 5`: five releases a
+        # ⚠ THE ONE-PASS ARM IS `season_laps = 1`, NOT `scenes_per_lap = 5`: five releases a
         # person's whole season in lap 0 only when their triage spends the whole remainder; one
         # that leaves budget UNSPENT empties its queue with remainder left and is asked again in a
         # later lap, which the one-pass loop could not do. The arm that reproduces the one-pass
@@ -404,7 +403,7 @@ def _qualify_by_lap(scenes: list, w: World, r: int) -> None:
 
     ⚠ **LAP 0 IS UNTOUCHED, WHICH IS WHAT KEEPS THE CONTROL A CONTROL.** `r == 0` returns
     immediately, so a one-lap season mints byte-identical ids to the pre-tick loop and the
-    `scene_budget = 1` arm reproduces its Event multiset exactly. Only a re-deliberation — the case
+    `season_laps = 1` arm (with `scene_budget = 1`) reproduces its Event multiset exactly. Only a re-deliberation — the case
     that could not arise before — is qualified.
 
     ⚠ **RE-DERIVED, NOT RE-HASHED.** The new purpose is the original purpose plus `:r{n}`, so a
