@@ -4723,7 +4723,7 @@ def _bound_for(w: World, p: Person, verb: str, payload: Any) -> Optional[str]:
     """v17 M.D1: where an act of `p`'s would take him: the place a journey names, or the one an order to him names that he would obey (`order_destination`); `None` for any other act."""
     named = payload if isinstance(payload, dict) else {}
     if verb in JOURNEY_VERBS:
-        return None if restrained(w, p.id, DETAIN_KIND) else named.get("to", named.get("subject"))
+        return None if restrained(w, p.id, DETAIN_KIND) else named.get("to") or named.get("subject")
     return ordered_to(w, p.id, named.get("subject")) if verb == "comply" else None
 
 

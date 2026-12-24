@@ -50,6 +50,7 @@ from ..loop.effects import EFFECTS
 from ..seam import ContestError, contest
 from ..state.attribution import anchor_of
 from ..state.carriers import (
+    Act,
     Candidate, Claim, Event, Office, Person, Proposition, Question, Record, Rung, Scene, Sensation, Site, Tenure, Underway, View,
 )
 from ..state.ids import H, ROOT, draw_factory
