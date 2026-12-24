@@ -3,13 +3,13 @@
 `verb_table.yaml`'s `capture` row (eligibility `remit:dispatch`, `contests: "the body"`, `fight`'s typed cell) is fought
 under `rosters.yaml: duel_terms` (`capture: yield`), which `seam/wrappers/combat.py::combat_input` writes into
 `PersonalCombatInput.terms` (default the STRING `'death'`); `loop/effects_combat.py::_eff_capture` is `fight`'s wounds
-plus ONE `detain` edge, captive -> the act's `via` seat, where the scene's `surrender` names the subject and
-`may_warrant` and `_may_close_custody` both hold. The gate is unchanged.
+plus ONE `detain` edge, captive -> a warrant's court, else the nearest seat at or above the act's `via` seat whose holder
+could close the custody (WAR/5), where the scene's `surrender` names the subject and `may_warrant` holds. The gate is unchanged.
 
   FALSIFIER: a seeded `capture` whose subject yields leaves him in `w.persons` with exactly one live `detain` to the
   actor's `via` seat, `person.captured` emitted, no `person.died`, and a `move` by the captive declined
-  (`travel.blocked`). A `capture` by a seat granting no `dispatch`, or whose holder could not close the custody, or
-  whose purview does not reach the captive, opens nothing; one across settlements is refused at the cell, before any
+  (`travel.blocked`). A `capture` by a seat granting no `dispatch`, or with no seat at or above it able to close the
+  custody, or whose purview does not reach the captive, opens nothing; one across settlements is refused at the cell, before any
   fight; a scene with no yield reports `capture.refused`, not `contest.undecided`.
   MUTATION (run in `test_mutation_...`): route the yield to `remove_person` and the SAME predicate that passes on the
   shipped effect FAILS -- the captive is gone and no edge exists.
