@@ -1901,6 +1901,7 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     if name == "amount":
         # v17 OFFER/1: A ROW THAT TAKES FROM ITS SUBJECT (a levy: `takes_from_subject`) ASKS WHAT THE TAKING STORE IS SHORT OF, THE SEAT'S RUNG (else where he stands): the newest shortfall
         # claim he holds about it for the matter the act takes (`_from_shortfall_about`, `transfer`'s reader). No such claim leaves the fixture's one unit.
+        # LIMITS, read not fixed [ASSUMPTION; Jordan to correct]: each larder offered is asked the whole shortfall, so several levies can exceed the need; and the claim is read as it stands, not netted against newer stock news about the taking rung.
         if takes_subject:
             taker = treasury_of(p, seat) if seat is not None else containing_rung_of(p)
             kind = _derive_operand(p, "kind", q, subject, fx, seat, held, on_referent, shortfall_sourced, stock_sourced)
