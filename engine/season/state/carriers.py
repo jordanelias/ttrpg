@@ -826,6 +826,11 @@ class Act:
     # A-9 clause names the hang without naming its carrier; it rides the Act, not the Scene, because the chooser sets it per interaction from
     # the row and the fold reads it per act (CONVENTION departure from §B.9, as `changes` and `contests` are).
     after: Optional[tuple] = field(default=None, compare=False)   # out of equality: `ActStore.append` treats equal acts on one id as a no-op (acts.py:71-82)
+    # v17 S2 (PROMPTED): THE ID OF THE EVENT THAT PROMPTED THE ACT, or, for an engine-formed act, the id of the ACT whose outcome formed it
+    # (`formed_by`); `None` for a standing want with no Event behind it. Set by the fold where it builds the act's `causes`
+    # (`loop/resolve.py::_act_events`); readers use `state/attribution.py::prompt_of`. Out of equality, as `after` is. `04` §B.9's `Act` tuple names no
+    # `prompt` (CONVENTION departure, as `after` is).
+    prompt: Optional[str] = field(default=None, compare=False)
 
     def __post_init__(self) -> None:
         # `04` §B.9 `via : SeatId?`, §B.1: the seat exercised is a TYPED seat id -- the same string,

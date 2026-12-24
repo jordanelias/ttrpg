@@ -7052,6 +7052,21 @@
             ],
             "Proposition": [
               "proposition.uttered"
+            ],
+            "Record.dispensation": [
+              "order.given"
+            ],
+            "Wounded": [
+              "body.changed"
+            ],
+            "Needy": [
+              "stores.changed"
+            ],
+            "Complaint": [
+              "stores.changed"
+            ],
+            "Unfinished": [
+              "site.built"
             ]
           }
         },
