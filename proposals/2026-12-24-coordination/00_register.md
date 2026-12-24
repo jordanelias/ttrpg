@@ -63,6 +63,12 @@ All six branches fork from `806545a9`, the head of `main` at that time.
 
 Complete: three of five.
 
+**#773 is open again** (05:20 UTC): Jordan asked the earlier coordinator, "use fable to interrogate each and
+every verb time/action/wiring in terms of coding and architecture then correct and discuss all as required
+for use in comprehensive workplan" (as it relayed). It is running all 75 verbs against #772 @ `562c3a578`
+and the days model, to land in `proposals/2026-12-24-verb-interrogation/`. Wait for its head commit
+before collating #773.
+
 - `…01Ub36iMiRHh31q6qUtCZnwa` (05:16 UTC): handed over coordination; will not adopt #768 or give siblings
   work. Notes: https://claude.ai/artifact/MNHwavwzbfmn25QRRDA3Ur (seven files, point-in-time; later
   rulings override). Final on #773: `ED-FA-0058`, `0059`, `0080`, `ED-SE-0076`; the rest of its
