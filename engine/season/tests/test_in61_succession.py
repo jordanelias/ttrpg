@@ -32,7 +32,7 @@ from ..state import gate as G
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..queries import world_q
-from ..state.carriers import Act, Claim, Proposition, Tenure, Term
+from ..state.carriers import Act, Claim, Proposition, Tenure, Term, View
 from ..state.ids import H
 from ._seat_at_success import seat_at_success, writ_at_success  # noqa: F401  (the fixtures; their reason is in their module)
 from .test_u7_remit import DUKE, PARTY, SEAT, _act as _u7_act, _fold, _world
@@ -221,8 +221,14 @@ def test_a_half_won_claim_keeps_the_title_and_the_heir_claims_again_when_the_ter
     assert hold.subject == heir and hold.term is not None and hold.term.matures_at == w.tick + n, hold
     assert _live_hold(w, heir, TITLE), "the half-won claim destroyed the heir's title"
     w.step, w.tick = Step.MATTER, hold.term.matures_at
+    n_log = len(w.log)
     d.matter(mint_token(w, WriteClass.MATTER), None)
     assert _holder(w, THRONE) is None and _live_hold(w, heir, TITLE), "the provisional reign did not lapse to a titled heir"
+    d.witness(mint_token(w, WriteClass.INTERIOR), list(w.log[n_log:]))     # the lapse reaches his ledger by WITNESS
+    p = w.persons[heir]
+    offered = {c.subject for q in world_q.questions_for(w, p)
+               for c in opening_set(p, View(heir, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "succeed"}
+    assert THRONE in offered, f"the half-won heir is not offered the claim again: {sorted(offered)}"
     out = _fold_at(w, d, "Success", _u7_act("fa80_again", "succeed", None, heir, subject=THRONE))
     assert {e.kind for e in out} == {"succession.claimed", "tenure.closed"}, [e.kind for e in out]
     assert _holder(w, THRONE) == heir and not _live_hold(w, heir, TITLE)
