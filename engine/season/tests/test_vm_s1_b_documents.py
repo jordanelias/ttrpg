@@ -81,7 +81,7 @@ def test_a_refused_tender_is_service(give_at):
     assert not world_q.served(w, RID, OTHER), "served before any tender"
     give_at["band"] = BANDS[Degree.FAILURE]
     out = _tender(w, d)
-    assert [e.kind for e in out] == ["give.refused"], [e.kind for e in out]
+    assert [e.kind for e in out] == ["give.declined"], [e.kind for e in out]
     assert world_q.hold_force(w, RID).subject == DUKE, "a refused tender moved the hold"
     assert world_q.served(w, RID, OTHER), "the addressee's firsthand claim of the refused tender is not service"
     # CONTROL: the issuer witnessed the same tender and is no addressee; a man who saw nothing is not served either.
@@ -100,8 +100,8 @@ def test_a_taking_band_moves_the_hold_and_a_failure_deposits_the_tender(give_at)
         holder = world_q.hold_force(w, RID).subject
         moved = stance_toward(w.persons[OTHER], DUKE) - before
         if deg == Degree.FAILURE:
-            assert holder == DUKE and kinds == ["give.refused"], (band, holder, kinds)
-            assert any(c.subject == RID and c.predicate == "give.refused" and c.firsthand
+            assert holder == DUKE and kinds == ["give.declined"], (band, holder, kinds)
+            assert any(c.subject == RID and c.predicate == "give.declined" and c.firsthand
                        for c in w.persons[OTHER].ledger), "a Failure deposited no tender"
         else:
             assert holder == OTHER, (band, holder)

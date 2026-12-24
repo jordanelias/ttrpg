@@ -337,6 +337,10 @@ DEFAULT_FIXTURES = Fixtures(
     # SCENES than a healthy one"), and a name is where the next reader learns what the number counts.
     # [JUSTIFIED: engine/season/hole_register.yaml H-10 -- *the SCENE budget as an integer of the ruled band ~5*; #353 §26.3 gives the band, Jordan's 2026-09-02 ruling the unit, and a band is not an integer]
     scene_budget=5,
+    # THE NUMBER OF PASSES (laps) IN A SEASON: how many times DELIBERATE -> RESOLVE -> WITNESS run. It is the count the driver reads;
+    # `scene_budget` above is one person's allowance. The two were one key until 2026-12-24, and both ship at 5.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-124 -- `Fixtures season_laps`, graded `assumption`; the value is the one the season already ran]
+    season_laps=5,                     # `H-124`; the control is 1 (one lap)
     # S20: the ledger cap L. Params-owned; no in-chain value.
     # CR-82 (ED-IN-0319: people remember one another for years): the cap is large enough that the
     # eviction comparator (S20/S34, `state/ledgers.py::eviction_key`), which drops the acquaintance
@@ -571,10 +575,22 @@ DEFAULT_FIXTURES = Fixtures(
     standing_band_floors=(500,),       # `H-223`, swept () (control) / (500,) (SHIPPED) / (250, 500, 750)
     # REM-50: WHERE A SETTLEMENT'S HUNGER BANDS FALL, in whole SEASONS OF FOOD ON HAND: the first floor is
     # `hungry`'s, the second `lean`'s (`world_q.HUNGER_FLOOR_BANDS`); `starving` (a shortfall in the next
-    # draw) is not a floor. Read ONLY by `world_q.hunger`, a report the loop never reads. `()` is the
+    # draw) is not a floor. Read ONLY by `world_q.hunger`, which the bodies pass and the season's card draw read; `loop/matter.py::_hardship_crossings` reads its `starving`, `fed` and `empty`. `()` is the
     # CONTROL: no floor band, so `starving` or `fed`.
     # [JUSTIFIED: engine/season/hole_register.yaml H-242 -- `site: Fixtures hunger_band_floors`, graded `assumption`; no document gives where a settlement's hunger bands fall, so the floors are injected and swept () / (1, 2) / (2, 4)]
     hunger_band_floors=(1, 2),         # `H-242`, swept () (control) / (1, 2) (SHIPPED) / (2, 4)
+    # DTH-1 (v17, K02): HOW MANY SEASONS OF ITS OWN NEED A SETTLEMENT MUST HAVE PUT BY for a failed harvest not to be a dearth, read by
+    # `world_q.failed_harvest_at` for each grown kind eaten; exactly this many is enough. `0` is the control: nothing is ever a dearth.
+    # [ASSUMPTION; Jordan to correct; revert: `0`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2276 -- `site: Fixtures dearth_store_seasons`, graded `assumption`; no document gives the number, the card ships 2]
+    dearth_store_seasons=2,            # `H-2276`, swept 0 (control) / 1 / 2 (SHIPPED) / 4
+    # v17 HARDSHIP/1: THE SHARE OF THE REALM'S PEOPLED SETTLEMENTS, as (numerator, denominator), whose hunger makes a dearth and ends one. Read ONLY by
+    # `loop/matter.py::_hardship_crossings`: a dearth begins when the hungry towns reach the first and ends when they fall below the second.
+    # [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2309 -- `site: Fixtures dearth_opens_share`, graded `assumption`; no document gives how much of a realm must starve for it to be a dearth]
+    dearth_opens_share=(1, 2),         # `H-2309`, swept (1, 4) / (1, 2) (SHIPPED) / (3, 4)
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2310 -- `site: Fixtures dearth_closes_share`, graded `assumption`; no document gives how far hunger must recede for a dearth to be over]
+    dearth_closes_share=(1, 4),        # `H-2310`, swept (1, 10) / (1, 4) (SHIPPED) / (1, 2)
     # S12.1 gates verbs on `condition` against per-kind band FLOORS. S22 assigns "band
     # coefficients" and "the obstacle floor" to params; the params document proposes NO
     # VALUES, so these are harness fixtures and A31c sweeps them. S42.2.1 names "three band
@@ -618,6 +634,11 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `()`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-26 -- `site: Fixtures territory_yield_scale`, graded `assumption`; a card's scale is a drawn world-gen term the source states no value for, so it is injected empty and the cards (`tensions.yaml`) carry the numbers]
     territory_yield_scale=(),         # `H-26`, `()` (control, SHIPPED) / a card's `yield_scale` rows
+    # E01 (v17 DRW-1): THE SEASON DRAW'S LIMITS.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2241 -- `site: Fixtures cards_per_territory, cards_per_realm, card_recurrence_seasons`, graded `assumption`: no source states them]
+    cards_per_territory=1,            # `H-2241`, the most cards one territory takes in a season
+    cards_per_realm=3,                # `H-2241`, the most in the realm in a season
+    card_recurrence_seasons=8,        # `H-2241`, seasons before a card may fall on the same place again
     # B47.08 (H-550): THE TENSION'S GOAL ROWS, the drawn card's `Goal`s, carried by the world that drew them: `build_realm(tensions=True)` sweeps a NEW Fixtures value
     # holding them (never a mutation of this default), and `data/goals.py::goal(id, fx)` and `world_rows(fx)` read them, so the person-side readers (`decision/`, AX-2:
     # no World) and the world-side ones read one source, two worlds in one process keep their own rows and a snapshot resumes only under them (`fixtures_digest`).
@@ -654,8 +675,8 @@ DEFAULT_FIXTURES = Fixtures(
     scene_packing_rule="greedy",       # `H-78`, swept greedy / one_per_scene / by_subject
     # `U2` / `H-124`. HOW MANY OF THE FIVE A PERSON MAY SPEND IN ONE LAP of the scene tick.
     #
-    # ⚠ THIS IS NOT `scene_budget` UNDER A SECOND NAME. `scene_budget` is 5 and is the season's
-    # total, RULED (Jordan, 2026-09-02: *"5 scenes for a character to play per season"*). This is
+    # ⚠ THIS IS NOT `scene_budget` UNDER A SECOND NAME. `scene_budget` is 5 and is the person's
+    # season total, RULED (Jordan, 2026-09-02: *"5 scenes for a character to play per season"*). This is
     # how those five are SPREAD across the season, and nothing rules it.
     #
     # ⚠ AND IT BOUNDS THE DRIVER, NOT THE PERSON. The person still chooses against their whole
@@ -667,9 +688,9 @@ DEFAULT_FIXTURES = Fixtures(
     #
     # ⚠ `5` IS A REAL ARM AND NOT A CONTROL. A person whose triage leaves budget UNSPENT empties
     # their queue with remainder left, so a later lap asks them again and they spend it — where
-    # the one-pass loop simply lost it. THE CONTROL IS THE `scene_budget = 1` ARM (one lap).
+    # the one-pass loop simply lost it. THE CONTROL IS THE `season_laps = 1`, `scene_budget = 1` ARM.
     # [JUSTIFIED: engine/season/hole_register.yaml H-124 -- `site: Fixtures scenes_per_lap`, graded `assumption`; Jordan ruled the unit, the per-season count and that the tick is scene-granular, and supplied no number for the lap, so this is injected, declared and swept 1 / 2 / 5]
-    scenes_per_lap=1,                # `H-124`, swept 1 / 2 / 5; the control is `scene_budget = 1`
+    scenes_per_lap=1,                # `H-124`, swept 1 / 2 / 5; the control is `season_laps = scene_budget = 1`
     claim_subject_rule="both",         # `H-79`, swept actor / per_change / both
     # `W-B` / `H-122`. WHO RECEIVES A CLAIM MINTED FROM WHAT THE FOLD READ. #353 §28 says WITNESS
     # deposits and never says whether the deposit may carry the reads, or to whom; the arms are
@@ -882,7 +903,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `uniform`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1282 -- `site: Fixtures training_mode`, graded `assumption`; the arm ships `ground` (R04.c4/2, ruling: nothing ships turned off), `uniform` is the control]
     training_mode="ground",            # `H-1282`, swept uniform (the control) / ground (SHIPPED) / ground with no row (the failure arm: nothing is planted)
-    # B22.23 (`14_VERBS_MILITARY_C` Edit 7; `04_MB_playable_field_scenario`'s one fixture): WHETHER, AND HOW FULL, THE ARMIES ARE AT THE WORLD'S MAKING (`boot/realm.py::build_realm`, through `harness/army_presets.py::install`).
+    # B22.23 (`14_VERBS_MILITARY_C` Edit 7; `04_MB_playable_field_scenario`'s one fixture): WHETHER, AND HOW FULL, THE ARMIES ARE AT THE WORLD'S MAKING (`boot/realm.py::build_realm`, through `boot/army_presets.py::install`).
     # `off` (the control) holds none, so nobody forms an army verb; `empty` has each faction's first leader who may wage mint an EMPTY army through the fold, which its commander then raises and
     # organises with the six verbs by his own choice; `mustered` is the whole preset army (`install`'s plan), the world-gen arm. Closed (`CLOSED_ARMS`).
     # [ASSUMPTION; medium; Jordan to correct; revert: `off`]

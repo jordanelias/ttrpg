@@ -391,7 +391,8 @@ def _eff_revoke(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     in the world. The kind is spelled LITERALLY so `data/verbs.py::_derive_openers_from_effects` reads
     `revoke` as a `ban` opener (`_disposal`'s precedent); any other disposal kind has no site here and
     opens nothing. The ban carries no term. Only `_eff_pardon` closes one (every live restraint of the subject whose object is
-    `Act.via`, by a holder the dismissing seat's bench admits), so otherwise it lasts until his death (the cascade). Both edges earn `None` -- the row's one kind, `tenure.closed` -- so an
+    `Act.via`, by a holder the dismissing seat's bench admits), so otherwise it lasts until his death (the cascade). The closed holds earn the row's one kind, `tenure.closed`, and the ban
+    rides no Event (ORDERS/1, at the write below), so an
     appointed and an elected revocation emit the same Event, and the ban is no event of its own
     (`determine`'s precedent: its disposal edge earns only `matter.determined`). The write gate admits
     the ban under `T-o`, licensed by the closure in the same write (`refuse_unauthored`'s `revoked`).
@@ -443,8 +444,16 @@ def _eff_revoke(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
             t.until = w.tick
         for b in bans:
             w.add_tenure(b)
-    return Change(tuple(Subject.edge(t) for t in closed) + tuple(Subject.edge(b) for b in bans),
-                  perform)
+    # ORDERS/1 (W5): THE BAN RIDES NO EVENT. Its object is the DISMISSER'S seat, so on the `tenure.closed` Event it expanded to
+    # `(dismisser's seat, tenure.closed)` and hearers read that seat as empty. Where one subject names its kinds all must (H-141):
+    # each closed hold names the row's kind, the ban `_UNTOLD`, which no column emits, so `loop/resolve.py::_fold` puts it on no
+    # Event. The write still moves it and the gate still licenses it. So its receipt sits in no Event:
+    # a reader of `Event.changes` sees the dismissal and not the ban.
+    return Change(tuple(Subject.edge(t, TENURE_CLOSED) for t in closed) + tuple(Subject.edge(b, _UNTOLD) for b in bans), perform)
+
+
+#: ORDERS/1: the `Subject.earns` of an edge a write moves and no Event reports. A name no `emits:` column holds; never emitted.
+_UNTOLD = "unannounced"
 
 
 # v9 IN-12 step 5: THE KIND EACH CLOSED RESTRAINT EARNS -- the `pardon` row's `emits:` in its declared
@@ -701,9 +710,9 @@ def _eff_requisition(w: "World", a: "Act", res: "Resolution | None" = None) -> C
     kind, amount = _operand(a, "kind"), _operand(a, "amount")
     if src is None or dst is None:
         return NO_CHANGE
-    # B07.02 (18-A edit 5): "the share of `amount` taken" is the band's (`_scaled`; no band, or a full one, takes it all).
-    amount = _scaled(amount, res) if isinstance(amount, int) else amount
-    if not whole_amount(amount):    # H-306: a requisition of 0 (or a band's share of it floored to 0) is declined here
+    # B07.02 (18-A edit 5): "the share of `amount` taken" is the band's (`_scaled`; no band, or a full one, takes it all). GOODS/2 (W5): rounded UP, so a half success on one measure takes the one.
+    amount = _scaled(amount, res, ceil=True) if isinstance(amount, int) else amount
+    if not whole_amount(amount):    # H-306: a requisition of 0 (a share of none, Failure's) is declined here
         return _decline_amount("requisition", amount)
     return Change((Subject.entity("rungs", src.id), Subject.entity("rungs", dst.id)),
                   lambda: _shift(src, dst, kind, amount))
