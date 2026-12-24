@@ -57,7 +57,7 @@ from ..queries.person_q import (
 from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
 from ..data.requires import SHORTFALL_PREDICATE                                # B48.03: the shortfall claim `occasion_of`'s `needs: shortfall` row reads
-from ..state.carriers import EFFORT, PUT_OFF, Act, Candidate, Person, Question, Scene, Sensation, View, effort_of, fade_of
+from ..state.carriers import EFFORT, PUT_OFF, Act, Candidate, Person, Question, Scene, Sensation, View, effort_of, fade_of, put_off
 from ..trace_log import TRACE
 # `project` is DEFINED in `options.py` (see this module's docstring) and imported here because
 # `make_chooser`'s score calls it; `options` never imports this module.
@@ -1414,11 +1414,15 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     waiting: list = []                   # what waits for the end of the work that holds him: placed last, so the days he has beside it are not lost to it
     gone = None                          # the journey he sets out on, if he does
 
+    def begun() -> bool:
+        """Has he anything to do yet? Word that an order waits is nothing done (v17 M.D5)."""
+        return any(not put_off(sc.acts[0].payload) for sc in scenes)
+
     def wait(c: "Candidate") -> None:
         """v17 M.D5: `c` cannot be begun in this stretch. Where it is an order he would obey, he sends word back that it waits, the first time: the same act marked `PUT_OFF`, which takes no
         day, and which goes before he does. Of anything else nothing is said."""
         row = VERB_TABLE.get(c.verb)
-        if (row is None or COMPLIANCE_DEFERRED not in row.emits or allow.away or (scenes and leans is not None and not leans(c))
+        if (row is None or COMPLIANCE_DEFERRED not in row.emits or allow.away or (begun() and leans is not None and not leans(c))
                 or any(x.subject == c.subject and x.predicate == COMPLIANCE_DEFERRED and x.doer == p.id for x in p.ledger)):
             return
         later = Candidate(c.verb, c.subject, {**(c.operands or {}), PUT_OFF: True})
@@ -1464,7 +1468,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             continue
         if r.form in left and left[r.form] <= 0:
             continue
-        if r.form not in left and scenes and leans is not None and not leans(c):
+        if r.form not in left and begun() and leans is not None and not leans(c):
             continue
         if r.form == ORDER and leans is not None and (c.verb, c.subject) in ordered:
             continue

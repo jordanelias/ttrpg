@@ -10,7 +10,7 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
 from ..data.verbs import ALIGNMENT, WRIT_ANSWERS, align_kind
 from ..decision.budget import Allowance
-from ..decision.choose import make_ranker, pack_scenes
+from ..decision.choose import Ranked, make_ranker, pack_scenes
 from ..decision.questions import assemble
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
@@ -40,7 +40,7 @@ def _reach(verb, payload, via):
 
 def _pack(cands, person=None, **kw):
     allow = Allowance(5, **{"wrote": 5, "day": 1, "last": 18, "end": 90, "reach": _reach, **kw})
-    got = pack_scenes(person or Person(ME), list(cands), allow, DEFAULT_FIXTURES, lambda *a: ":".join(a))
+    got = pack_scenes(person or Person(ME), cands if isinstance(cands, Ranked) else list(cands), allow, DEFAULT_FIXTURES, lambda *a: ":".join(a))
     return [(a.verb, a.subject if hasattr(a, "subject") else a.payload["subject"], bool(a.payload.get(PUT_OFF)), sc.days) for sc in got for a in sc.acts]
 
 
@@ -63,6 +63,14 @@ def test_one_already_put_off_is_not_put_off_again_and_a_refusal_with_no_day_send
 
 def test_two_orders_to_two_places_one_is_obeyed_and_word_of_the_other_goes_before_they_leave():
     assert _pack(_orders(2, "far")) == [(COMPLY, "far1", True, 0), (COMPLY, "far0", False, 7)]
+
+
+def test_sending_word_is_not_the_first_thing_somebody_does():
+    """What they would do first they do without leaning to it, and an order that only waits does not take that place."""
+    ranked = Ranked([Candidate("build", "s_0"), Candidate(COMPLY, "far0"), Candidate("survey", "s_1")])
+    ranked.leans = lambda c: False
+    reach = lambda verb, payload, via: Reach(OWN, 0, None, True) if payload.get(PUT_OFF) or verb == "survey" else Reach(OWN, 1, None)
+    assert _pack(ranked, day=5, last=4, reach=reach) == [(COMPLY, "far0", True, 0), ("survey", "s_1", False, 0)]
 
 
 def test_long_work_puts_off_only_what_sends_them_elsewhere():
