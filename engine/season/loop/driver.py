@@ -21,6 +21,7 @@ from ..data.rosters import FOLD_INELIGIBLE, FOLD_REFUSED
 from ..data.verbs import VERB_TABLE, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
 from ..state.carriers import Act, Event, subject_of
+from ..state.containment import home_map
 from ..state.gate import Token
 from ..state.world import World
 from ..queries import world_q
@@ -259,6 +260,8 @@ class SeasonDriver:
         self.day: int = 0
         # `{(person, form): n}`: what each has spent this season of his two fives (`data/days.py::COUNTED`), against `budget(p, v, ...)`.
         self._spent: dict = {}
+        # v17 M.C: `{Event id: {Record id: (its holder, the Record)}}`, who came to hold what on each day folded and not yet witnessed (`loop/witness.py::keep_newly_held`).
+        self._newly_held: dict = {}
         # v17 M.C: the last day each person is taken up to this season; his first free day is the next.
         self._busy: dict = {}
         # `(tick, day)` (the first day of the stretch he chose in) of each person's last deliberation — `questions_for`'s `since`.
@@ -344,6 +347,7 @@ class SeasonDriver:
         # reach a contest passes `contest_max_depth=<world>.fixtures.get("contest_max_depth")`.
         w.draw = 0                 # S33: the draw ordinal is per-TICK, so replay is exact
         w._departed.clear()        # H-206: per-tick scratch (`departed_from` answers only for its own tick)
+        w._stood.clear()           # v17 M.C: the same, for `places_on`
         self._scar_tally.clear()   # H-465: the season's scar counts already taken (`_scar_witnesses`), per-tick scratch like the line above
         # `U2`: season-local. See `__init__` for why these reset and the three above it do not.
         self.lap = 0
@@ -383,6 +387,7 @@ class SeasonDriver:
             # v17 M.C: THE STRETCH IS FOLDED DAY BY DAY (`04` §C.1 as amended): for each day that holds acts, in order, those acts are resolved, their fights fought and
             # their Events logged, so a battle on day 3 stands in the log a letter of day 15 is folded against. A scene's acts are all of its first day. A stretch nobody
             # acts in is still folded once, on its first day: RESOLVE is what thaws the world.
+            w._stood[first] = home_map(w)          # where everyone stands as the stretch opens; each day that holds acts then keeps its own
             by_day: dict = {}
             for sc in scenes.values():                                      # release order, as the map was built
                 by_day.setdefault(sc.day, {})[sc.id] = sc
@@ -407,20 +412,22 @@ class SeasonDriver:
                 # must be retryable in lap 3, because a later lap's world may have made its
                 # precondition true (R-03's own channel) -- once news of what it asked about has reached the
                 # person's ledger (S-R03.01, `_refused`); a refusal at a band (a lost contest) is retryable at once.
-                # ⚠ A REFUSAL IS THE ROW'S OWN `emits_on_refusal` KIND, WHICH IS THE ONLY DECLARATION
+                # ⚠ A REFUSAL IS THE ROW'S OWN `emits_on_refusal` KIND OR ONE OF THE FOLD'S TWO (`_refusals`), WHICH ARE THE ONLY DECLARATIONS
                 # OF WHAT A REFUSAL LOOKS LIKE (§E2: *failure emits, never raises*). An act that emitted
                 # nothing at all — eligibility declined before the fold reached the table — is not
                 # promoted either, for the same reason: nothing happened.
                 _refused_acts = set()
                 _barred_acts = set()
                 _acted = set()
+                _turned = set()
                 for e in events:
                     a = self.act_of.get(e.id)
                     if a is None:
                         continue
-                    _row = VERB_TABLE.get(a.verb)
-                    if _row is not None and e.kind in (_row.emits_on_refusal or ()):
+                    if e.kind in _refusals(a.verb):
                         _refused_acts.add(a.id)
+                        if e.degree is None:
+                            _turned.add(a.id)
                         if e.degree is None and a.after is None:     # a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
                             _barred_acts.add(a.id)
                     else:
@@ -434,17 +441,21 @@ class SeasonDriver:
                         self._refused.setdefault(a.actor, {})[_rk] = (subject_of(a), _other_of(a), w.tick, a.day, first)
                 # v17 M.C (X2): AN ACT THE RULES TURNED AWAY IS NO MEETING AND NO WRITTEN PIECE. Its days are gone; the count comes back. A lost roll is a meeting held:
                 # its Event stands at a band. A scene comes back only where nothing in it was let through.
-                let_through = {a.id for e in events if (a := self.act_of.get(e.id)) is not None and (e.degree is not None or e.kind not in _refusals(a.verb))}
+                # A battle is let through when it is declared and may still be turned away when it is fought, so one refusal at no band settles it.
+                let_through = (_acted | _refused_acts) - _turned
                 for sc in todays.values():
                     if not any(a.id in let_through for a in sc.acts):
-                        sc.turned_away = True
                         for form, n in ((MET, sc.met), (WROTE, sc.wrote)):
                             if n:
                                 self._spent[sc.actor, form] -= n
+                        for a in sc.acts:       # kept on the act, which is saved with the world: what never reached anyone was no meeting and no letter (`world_q.letters_sent`)
+                            a.form = ""
                 for e in events:
                     w.log.append(e)              # S19.5 -- ONE LOG, NOT TWO
                     TRACE.event(e.id, e.kind, e.causes)
                 self.stamp_day(_mark, self.day)
+                w._stood[self.day] = home_map(w)
+                self.keep_newly_held(events)
                 happened.extend(events)
                 n_acts += len(acts)
             # MATTER's events are seasonal and join the FIRST stretch's fan-out only: the alternative deposits one wear once per stretch. CALENDAR's join their own stretch's.
@@ -496,7 +507,7 @@ from .encounter import encounter                                         # noqa:
 from .matter import STEP_CALLS as MATTER_STEP_CALLS, matter              # noqa: E402
 from .resolve import (_admits, _apply_write, _contest, _eligible, _fold,  # noqa: E402
                        _grade, _occasion_ids, _survives, resolve)
-from .witness import witness                                              # noqa: E402
+from .witness import keep_newly_held, witness                                              # noqa: E402
 
 SeasonDriver.calendar = calendar
 SeasonDriver.matter = matter
@@ -505,6 +516,7 @@ SeasonDriver.resolve = resolve
 # `SeasonDriver.encounter` IS `encounter.encounter` after this line, not a delegating stub.
 SeasonDriver.encounter = encounter
 SeasonDriver.witness = witness
+SeasonDriver.keep_newly_held = keep_newly_held
 SeasonDriver.census = census
 # RESOLVE's own machinery, bound for the same reason: `_fold` reaches all three through `self`, and
 # two source-scanning guards read `_apply_write`'s and `_fold`'s spans by name.

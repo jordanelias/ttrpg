@@ -51,8 +51,8 @@ def test_take_ranked_reproduces_the_automated_hash(seed):
 def test_a_scripted_deviation_moves_the_hash(tmp_path):
     """One pick changed at lap 1, seed 0. If the hash did not move the pick is not load-bearing and 'plays' is false."""
     lines, base = _recorded(0, 2)
-    assert lines and len(lines[0].split()) >= 2, "lap 1 offered the seat fewer than two candidates; a deviation has nothing to drop"
-    deviant = " ".join(lines[0].split()[:1])                          # lap 1: the first candidate only, the rest unpicked
+    assert lines and len(lines[0].split()) >= 2, "lap 1 offered the seat fewer than two candidates; a deviation has nothing to choose"
+    deviant = lines[0].split()[-1]                                    # lap 1: the last candidate alone, in place of the first (v17 M.C: the first alone may be all the ranking did)
     out = SC.run("season", 0, 2, pick=_script(tmp_path, [deviant]))      # once the script is spent the ranking is taken whole
     assert out["hash"] != base["hash"]
 

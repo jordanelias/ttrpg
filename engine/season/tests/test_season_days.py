@@ -9,15 +9,17 @@ import pytest
 from ..data import days as D
 from ..data.days import ORDER, REPLY, WROTE
 from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.matrix import WriteClass
+from ..data.requires import Observation
 from ..data.verbs import reach_of
 from ..decision.budget import Allowance
 from ..decision.choose import Ranked, pack_scenes
 from ..harness import probes as P
-from ..loop.driver import SeasonDriver
+from ..loop.driver import SeasonDriver, mint_token
 from ..loop.resolve import _canonical_order, stratum_of
 from ..queries import world_q
 from ..queries.world_q import FIRED_KIND
-from ..state.carriers import Act, Candidate, Person, Scene, Tenure
+from ..state.carriers import Act, Candidate, Event, Person, Scene, Tenure
 
 
 def _season(w, choose=P.NOCHOOSE):
@@ -166,6 +168,56 @@ def test_the_computed_chooser_does_for_nothing_only_what_he_leans_to_and_orders_
     assert [(sc.acts[0].verb, sc.acts[0].payload.get("to")) for sc in got] == [("issue", "p_0"), ("tie", "p_z")]
 
 
+def test_only_the_first_answer_is_free_and_a_thing_is_done_once_in_a_stretch():
+    reach = lambda v, q, via: reach_of(v, other=q.get("to"), here=False, reply=True)
+    got = _pack([Candidate(v, "t_m", {"to": "p_b"}) for v in ("commit", "argue", "tell")] + [Candidate("commit", "t_n", {"to": "p_b"})], _allow(reach=reach))
+    assert [sc.acts[0].form for sc in got] == [REPLY, WROTE, WROTE, REPLY], "one free answer a matter"
+    twins = _pack([Candidate("challenge", "p_b", {"stakes": x}) for x in ("life", "honour")])
+    assert [a.payload["stakes"] for sc in twins for a in sc.acts] == ["life"], "one opportunity, however many ways there are to take it"
+
+
+def test_what_he_does_not_lean_to_is_no_second_meeting_with_the_man_he_is_meeting():
+    ranked = Ranked([Candidate("tie", "p_b", {"to": "p_b"}), Candidate("argue", "t_x", {"to": "p_b"}), Candidate("covenant", "t_y", {"to": "p_c"})])
+    ranked.leans = lambda c: c.verb == "tie"
+    got = pack_scenes(Person("p_a"), ranked, _allow(), DEFAULT_FIXTURES, _mint)
+    assert [[a.verb for a in sc.acts] for sc in got] == [["tie"], ["covenant"]]
+
+
+def test_what_happened_on_a_day_is_seen_by_who_stood_there_that_day():
+    """`p_mid` speaks at the hearth on day 1 and is up at the settlement by day 10. WITNESS runs after both: the hearth heard him, the settlement did not."""
+    w = P.tiny_world()
+    d = SeasonDriver(w)
+    sc = [Scene(f"sc_{n}", pid, [Act(f"a_{n}", pid, "utter", payload={"subject": "S"}, scene=f"sc_{n}", day=n)], day=n) for n, pid in ((1, "p_mid"), (10, "p_other"))]
+    d.deliberate = lambda *_: {x.id: x for x in sc} if d.lap == 0 else {}
+    resolve = d.resolve
+
+    def moving(token, acts, depth, scenes=None):          # this world has no road for `move` to draw on, so he is moved by hand on day 10
+        if d.day == 10:
+            next(t for t in w.persons["p_mid"].tenures if t.kind == "contain" and t.live).until = w.tick
+            w.add_tenure(Tenure("t_moved", "p_mid", "S", "contain", since=w.tick))
+        return resolve(token, acts, depth, scenes=scenes)
+    d.resolve = moving
+    d.season(P.NOCHOOSE, None, contest_max_depth=1)
+    assert world_q.place_of(w, "p_mid") == "S", "he must have moved, or nothing was tested"
+    spoke = {e.id for e in w.log if e.causes and e.causes[0] == "a_1" and e.kind != "claim.deposited"}
+    heard = {pid for pid, p in w.persons.items() for c in p.ledger if c.id in {P.H(w.world_seed, 0, pid, f"seen:{x}") for x in spoke}}
+    assert "p_low" in heard and "p_high" not in heard, heard
+
+
+def test_a_figure_read_again_on_a_later_day_is_held_as_he_last_saw_it():
+    w = P.tiny_world()
+    d = SeasonDriver(w)
+    for n, (day, units) in enumerate(((2, 10), (5, 10), (9, 6))):
+        a = Act(f"a_{n}", "p_low", "utter", payload={"subject": "S"})
+        w.acts.append(a)
+        e = Event(f"e_{n}", "proposition.uttered", [], causes=[a.id], emitted_at=w.tick, observed=(Observation("S", "stores:grain", units),), day=day)
+        d.act_of[e.id] = a
+        w.log.append(e)
+    d.witness(mint_token(w, WriteClass.INTERIOR), list(w.log))
+    held = [(c.lap, c.value) for c in w.persons["p_low"].ledger if c.predicate == "stores:grain"]
+    assert held == [(2, 10), (9, 6)], held
+
+
 def _drive(w, choose):
     d = SeasonDriver(w)
     d.season(choose, None, contest_max_depth=w.fixtures.get("contest_max_depth"))
@@ -188,7 +240,8 @@ def test_the_rules_turning_an_act_away_cost_its_day_and_no_count_and_both_fives_
     refused = [e for e in w.log if e.causes[0] == "a_no"]
     assert refused and all(e.degree is None for e in refused), [e.kind for e in refused]
     assert asked[0] == (5, 5, 1) and asked[1] == (5, 5, 19), asked
-    assert w.acts.scenes()[-1].turned_away and w.acts.scenes()[-1].day == 1
+    assert w.acts.scenes()[-1].met == 0 and w.acts.scenes()[-1].day == 1
+    assert w.acts.get("a_no").form == "", "kept on the act, which is saved with the world: it was no meeting and no letter"
     hurt = P.tiny_world()
     hurt.persons["p_low"].body = 1
     seen = {}
@@ -209,7 +262,7 @@ def test_what_a_person_did_is_spent_for_the_season_and_what_others_brought_him_i
     d = SeasonDriver(w)
     d.season(choose, None, contest_max_depth=1)
     assert asked["p_king", 1] == 5
-    held = {sc.actor: sc.turned_away for sc in w.acts.scenes()}
+    held = {sc.actor: sc.met == 0 for sc in w.acts.scenes()}
     assert held and all(asked[who, 1] == (5 if away else 4) for who, away in held.items()), (held, asked)
     assert not all(held.values()), "at least one meeting must have been held, or nothing was tested"
 

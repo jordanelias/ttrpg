@@ -1730,6 +1730,8 @@ def event_place(w: World, e, homes: Optional[dict] = None) -> Optional[str]:
     # A cover's anchor is the cover's id, and `place_of` of a Record is its LIVE holder's place
     # (or, once the holder's hold closed, `Record.rung` -- the actor's own id for a computed
     # `conceal`, which `remove_person` pops). Uncovered, the anchor IS the actor (tier 1).
+    # v17 M.C: WITNESS runs once a stretch, when the actor may have moved on: an Event of this season is placed by where people stood on its own day.
+    homes = w.places_on(e) or homes
     a = causing_act(w, e)
     if a is not None:
         here = place_of(w, a.actor, homes)
@@ -3219,7 +3221,7 @@ def marches_into(w: World, target: str) -> Optional[tuple]:
     `_admits`), and it lies in a territory by its act's `subject`, the target the act named, which counts against `enclosing_territory` (a settlement for the
     territory that contains it, a territory for itself; a target with no territory above it is its own count). `0` or `None` is NO CAP and reads `(0, 0)`:
     nothing is counted and `0 <= 0` holds. `None` for a `target` that is no rung (the stems read UNKNOWN, `ID-5`).
-    ⚠ THE LOG TAKES A LAP'S EVENTS AT THE LAP'S END (`loop/driver.py`), so two marches folded in ONE lap both read `nth` 1: the cap binds across the tick's laps
+    ⚠ THE LOG TAKES A DAY'S EVENTS AT THE DAY'S END (`loop/driver.py`), so two marches folded on ONE day both read `nth` 1: the cap binds across the season's days
     and not within one (H-620's STATED REACH). A march on a settlement razed since is not counted (its subject is no rung)."""
     TRACE.query("marches_into", "resolver")
     if target not in w.rungs:
@@ -3678,8 +3680,8 @@ def _march_acts_this_tick(w: World, band: str):
     """`(act, subject)` FOR EACH `march` ACT WHOSE `band` KIND (`march`'s row, read off it, never spelt here) THE LOG HOLDS FOR THIS `w.tick`, latest first:
     the one scan of `w.log` that `marches_into` (`Declared`, the cap's count), `march_at_band` and so `siege_pressed_by` (`Invested`) and
     `world_q.occupying_faction` (`Won`) share. An Event carries no payload, so the place is the causing act's `subject`. The log is
-    monotone in `emitted_at`, so the walk stops at the first earlier tick. ⚠ `w.log` takes a lap's Events at the lap's END (`loop/driver.py`): the tick's
-    EARLIER laps are read, never the lap folding now."""
+    monotone in `emitted_at`, so the walk stops at the first earlier tick. ⚠ `w.log` takes a day's Events at the day's END (`loop/driver.py`): the tick's
+    EARLIER days are read, never the day folding now."""
     kind = VERB_TABLE["march"].emits_at(band)[0]
     for e in reversed(w.log):
         if e.emitted_at < w.tick:
@@ -3714,10 +3716,10 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
     after a won field the licence is unchanged; a territory's is `occupies` alone. An UNHELD town (`unheld=True`) has no holder to outnumber, so the seat's
     people there must be strictly more than EVERY other faction's `mustered` there (B21b.06, CP-T09-04 (a); HR-4's first residue: every mustered faction counts;
     its second, two armies arriving at one empty target, is a stated limit -- the licence goes to the one faction that outnumbers). B21b.04, the limit: "a won field" is a `field.won` in `w.log` at this `w.tick` whose causing
-    `march` named the place (`world_q.march_at_band`; an Event carries no payload, the act's `subject` is the field's rung), and the log takes a lap's
-    Events at the lap's END (`loop/driver.py`), so it reads the tick's EARLIER laps, never the lap folding now -- which a `seize` of the same lap precedes,
+    `march` named the place (`world_q.march_at_band`; an Event carries no payload, the act's `subject` is the field's rung), and the log takes a day's
+    Events at the day's END (`loop/driver.py`), so it reads the tick's EARLIER days, never the day folding now -- which a `seize` of the same day precedes,
     RESOLVE before ENCOUNTER, so it could not have read it either. The seat's side is `seat_people_at` (the faction's members and the seat's sworn there), the
-    holder's `mustered`; for a settlement held through a taken territory the territory is read too (either place licenses). THE WON FIELD IS READ OFF THE SEASON'S EARLIER LAPS: a field won in a season's LAST lap exempts nothing, and the next season's seizure meets the plurality against defenders the win did not remove. Every decline is a `NO_CHANGE` at the effect, so the order of these tests is not observable; a caller adds its own declines (`seize`: the actor must be
+    holder's `mustered`; for a settlement held through a taken territory the territory is read too (either place licenses). THE WON FIELD IS READ OFF THE SEASON'S EARLIER DAYS: a field won on a season's LAST day exempts nothing, and the next season's seizure meets the plurality against defenders the win did not remove. Every decline is a `NO_CHANGE` at the effect, so the order of these tests is not observable; a caller adds its own declines (`seize`: the actor must be
     committed to the seat's faction, and `may_seize` over the hold it replaces)."""
     rung = w.rungs.get(rid)
     mine = seat_faction(w, via)
@@ -4783,21 +4785,15 @@ def other_party(w: World, verb: str, payload: Any) -> Optional[str]:
 
 def letters_sent(w: World) -> dict:
     """v17 M.C (X5): `{(writer, addressee, matter): n}`, `n` the place in the act store of the last piece the one sent the other about that matter (the act's subject) in writing
-    (`data/days.py::LETTERS`) that was not turned away. What `reach_query` reads a first reply off. Built once a stretch, before anyone chooses; read-only."""
-    out: dict = {}
-    for n, a in enumerate(w.acts):
-        if a.form in LETTERS:
-            sc = w.acts.scene_of(a.id)
-            if sc is None or not sc.turned_away:
-                out[a.actor, other_party(w, a.verb, a.payload), subject_of(a)] = n
-    return out
+    (`data/days.py::LETTERS`; one turned away was none, X2: the driver takes its form off it). What `reach_query` reads a first reply off. Built once a stretch, before anyone chooses; read-only."""
+    return {(a.actor, other_party(w, a.verb, a.payload), subject_of(a)): n for n, a in enumerate(w.acts) if a.form in LETTERS}
 
 
 def reach_query(w: World, p: Person, letters: dict) -> Callable:
     """v17 M.C: `reach(verb, payload, via) -> Reach`, HOW AN ACT OF `p`'S WOULD REACH TODAY: the world's half of `data/verbs.py::reach_of` (the row's half), bound to him. It answers
     where the other party stands (in the settlement he stands in, or not; a thing with no place, a Proposition, is reached in writing unless it is only spoken), whether they are
     under him (`under`), and whether this is his first reply to them: a piece about a matter (the act's subject) on which they wrote to him and he has not written back since (X5: a
-    reply answers what was asked) [ASSUMPTION; Jordan to correct: one matter is one subject]. `letters` is `letters_sent(w)`."""
+    reply answers what was asked) [ASSUMPTION; Jordan to correct: one matter is one subject, and `utter`, which addresses nobody, is spoken where he stands and is no written piece]. `letters` is `letters_sent(w)`."""
     mine = home_settlement(w, p.id)
     towns: dict = {}
 
@@ -8527,7 +8523,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
 
 
 def landing_floor(w: World, since: Optional[tuple] = None) -> tuple:
-    """THE `(tick, lap)` A CLAIM MUST HAVE LANDED AT OR AFTER TO BE NEW: `since` (the person's last
+    """THE `(tick, day)` A CLAIM MUST HAVE LANDED AT OR AFTER TO BE NEW: `since` (the person's last
     deliberation, `U2`), else `(w.tick - 1, 0)` -- last season's WITNESS. `questions_for` reads it as
     Q2's boundary and `loop/matter.py::_standing_crossings` as the cut between the past claims and all
     of them (v9 SC-02 `22b` step 23), so the two agree on what *new* means."""
@@ -8699,7 +8695,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     the previous season's WITNESS stamped `when = tick - 1` and DELIBERATE read it at `tick`. Once
     a season is several laps, a claim can land in lap 1 and be new to a person deliberating in
     lap 2 of the SAME tick, which `when` cannot express. `since` is the driver-owned
-    `(tick, lap)` of that person's LAST deliberation, and `Claim.lap` is the field that makes
+    `(tick, day)` of that person's LAST deliberation, and `Claim.lap`, which holds the day, is the field that makes
     the pair comparable.
     ⚠ THE DEFAULT IS THE SINGLE-PASS READING. `since=None` means `(w.tick - 1, 0)`; every claim carries
     `when <= tick - 1` at DELIBERATE, because WITNESS stamps `when = t` and the tick advances after it

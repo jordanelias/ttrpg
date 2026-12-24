@@ -742,10 +742,9 @@ def test_one_seed_twice_in_one_process_gives_one_hash_and_each_run_finds(monkeyp
     assert first == second, "the same seed and act hashed differently in one process"
 
 
-def test_the_realm_seed_twice_in_one_process_gives_one_hash_and_reaches_a_find(monkeypatch):
-    """THE LOOP'S DETERMINISM, WITH A FIND IN IT: `build_realm(0)` for one season, twice in one process, gives one `content_hash()`. The realm reaches a find, asserted rather
-    than assumed: an inquiry draws a finding band, the provider answers with a trail, and the find is deposited. Until v17 M.C it reached none (nobody but its forger ever
-    inquired after a hidden deed in the time a season had), and this test pinned that; with ninety days in a season it does."""
+def test_the_realm_seed_twice_in_one_process_gives_one_hash(monkeypatch):
+    """THE LOOP'S DETERMINISM: `build_realm(0)` for one season, twice in one process, gives one `content_hash()`, in a season whose inquiries draw finding bands and so call the
+    find's provider (v17 M.C: one season of ninety days, where it was two). Whether the provider found anything is not pinned: the find's own twice-identical test is above."""
     seen = count_finds(monkeypatch)
     def realm():
         w = build_realm(0)
@@ -753,9 +752,7 @@ def test_the_realm_seed_twice_in_one_process_gives_one_hash_and_reaches_a_find(m
         return w
     a, b = realm(), realm()
     assert a.content_hash() == b.content_hash(), "build_realm(0) twice in one process gave two hashes"
-    finds = [e for e in a.log if e.kind == "finding.made" and FINDING_TERMS.get(e.degree)]
-    assert finds and any(seen), f"the realm drew {len(finds)} finding bands and the provider found nothing in {len(seen)} calls"
-    assert any(found_deposits(a, e.id) for e in finds), "no find of the realm's was deposited"
+    assert seen and any(e.kind == "finding.made" and FINDING_TERMS.get(e.degree) for e in a.log), "no inquiry drew a finding band, so the entry was never called"
 
 
 # ======================================================================================

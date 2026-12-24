@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, Iterable, Optional
 
-from ..data.days import FIRST_DAY, MET, SITTING, Reach, season_days
+from ..data.days import FIRST_DAY, MET, REPLY, SITTING, WROTE, Reach, season_days
 from ..data.verbs import counterparty_of, reach_of
 from ..state.carriers import Act, Person, View, effort_of, leg_of
 from ..trace_log import TRACE
@@ -110,6 +110,12 @@ def row_reach(verb: str, payload: Any, via: Optional[str]) -> Reach:
     """How an act reaches read off its row alone, as if whoever it is with stood beside him and was not under him: what a hand-built allowance answers."""
     ops = payload if isinstance(payload, dict) else {}
     return reach_of(verb, other=counterparty_of(verb, ops) or ops.get("subject"), via=via)
+
+
+def first_reply(r: Reach, matter: Any, answered: set) -> Reach:
+    """`r`, or one of his five written pieces where it would be a second answer to one person on one matter (X5: the FIRST reply is free). `answered` holds the `(person, matter)`
+    pairs he has answered in this stretch, which the letters read at its start (`queries/world_q.py::letters_sent`) cannot."""
+    return r._replace(form=WROTE) if r.form == REPLY and (r.other, matter) in answered else r
 
 
 def days_taken(acts: Iterable[Act], reaches: Iterable[Reach]) -> int:

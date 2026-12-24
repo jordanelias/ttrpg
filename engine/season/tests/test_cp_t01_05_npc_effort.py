@@ -6,9 +6,8 @@ THE CLAIMS, AND WHAT WOULD SHOW EACH WRONG:
     take. Through `make_chooser`'s real ranking and packing, the payload read off the scenes' acts.
   * EFFORT IS PRICED BY THE ACTS IT DISPLACES: with a strong rival ranked below, the same rising chance no longer
     pays for the slots and the base stays; with nothing below it, effort displaces nothing and is formed.
-  * NO SCENE IS EVER OVERSPENT: `make_chooser`'s scenes, priced by `Scene.cost`, total no more than the budget, and no
-    scene fills more than `interactions_per_scene` slots. PLANTED FAILURE (d): the price of a scene taken as one
-    slot per act (`len(acts) > 1`, the second owner `take()` used to be) overspends, so (c) is red under it.
+  * NO SCENE IS EVER OVERSPENT: `make_chooser`'s scenes start no more meetings than the budget, and no
+    scene fills more than `interactions_per_scene` slots.
   * THE CONTROL: `npc_effort` `off` forms no effort on the same case, and returns its arguments untouched.
   * THE ARM IS A ROSTER: an arm outside `rosters.yaml: npc_efforts` raises.
   * THE ODDS ARE ASKED ABOUT THE ACT WITH ITS EFFORT: on a real world, `sigma.believed_chance` rises with the

@@ -318,7 +318,7 @@ def test_scene_budget_overlay_gives_three_scenes():
     changed = {k for k in built[0]._v if built[0]._v[k] != w.fixtures._v[k]}
     assert changed == {"scene_budget"}, changed
     assert budgets and budgets[0] == 3, budgets
-    spent = sum(sc.met for sc in w.acts.scenes() if sc.actor == SEATED and not sc.turned_away)
+    spent = sum(sc.met for sc in w.acts.scenes() if sc.actor == SEATED)
     assert 1 <= spent <= 3, spent
     plain = build_realm(0)
     POP.run(1, 0, w=plain)

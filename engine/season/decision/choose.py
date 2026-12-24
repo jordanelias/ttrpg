@@ -34,12 +34,12 @@ from typing import Any, Callable, Optional
 from engine.dice_engine import fmath
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
-from ..data.days import MET, ORDER, SITTING, SMALL, WROTE
+from ..data.days import MET, ORDER, REPLY, SITTING, SMALL, WROTE
 from ..data.rosters import CHALLENGE_KIND, JOURNEY_VERBS, RUNG_KINDS, STANCE_MAX, collection_class
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
-    CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, VERB_TABLE, act_key, align, align_choice, choice_values,
+    CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, VERB_TABLE, act_key, align, align_choice, choice_values, opportunity_key,
     counterparty_of, prize_step,
 )
 from ..gaps import Unspecified
@@ -62,7 +62,7 @@ from ..trace_log import TRACE
 # `project` is DEFINED in `options.py` (see this module's docstring) and imported here because
 # `make_chooser`'s score calls it; `options` never imports this module.
 # `seat_of` is `options.py`'s own G3 helper (`via=seat_of(...)`, below).
-from .budget import Allowance, days_taken
+from .budget import Allowance, days_taken, first_reply
 from .options import VIOLENT_OPPONENT_VERBS, containing_rung_of, opening_set, project, refusal_tolerance, scruple, seat_of
 # `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
@@ -894,7 +894,7 @@ def _sample_order(ranked: list, score, p: Person, fx: "Fixtures", draw) -> list:
     `U4` says *"the draw `purpose` includes the lap (U2)"*. The purpose is instead
     `choice:<verb>:<subject>`, seeded per `(world_seed, tick, person)` by the factory.
     `season()` runs DELIBERATE `season_laps` times, `SeasonDriver.lap` is the index, and
-    `_qualify_by_lap` re-derives act and scene ids through it. The clause is unmet for two
+    `_qualify_by_day` re-derives act and scene ids through it. The clause is unmet for two
     reasons, and NEITHER is "there is no lap".
 
     **(1) STRUCTURAL — THE LAP CANNOT REACH THIS FUNCTION, AND IT IS THE SAME TENSION AS CLAUSE
@@ -1260,7 +1260,7 @@ def _payload_of(c: "Candidate") -> Optional[dict]:
 
     ⚠ `H-134`: A Candidate formed among several seats carries `VIA` in its operands, and it STAYS on
     the payload -- not as a binding (`binding_of` drops it; `Act.via` is what the fold reads) but
-    because `loop/deliberate.py::_qualify_by_lap` re-mints the id with `act_key` from the payload,
+    because `loop/deliberate.py::_qualify_by_day` re-mints the id with `act_key` from the payload,
     seeing no Candidate, and two acts of one person through two seats must not share an id.
     `opportunity_key` reads the same payload and deliberately ignores the seat (`data/verbs.py`)."""
     d = dict(c.operands or {})
@@ -1284,8 +1284,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
 
     ⚠ WHAT SPENDS NEITHER FIVE HAS NO PRICE BUT DAYS, AND SOMETIMES NOT THAT, so the computed chooser asks two more things of it [ASSUMPTION; Jordan to correct; revert: drop
     `leans`]: that he leans to it at all (a score above 0; `Ranked.leans`), unless it is what he would do first, and that an order about one matter goes to one person a stretch
-    (the ranking forms one `issue` per matter and executor: 210 for one ruler on three matters, seed 0). So a man who cares for nothing does one thing a stretch, as he did
-    before days, and the rest of the days go to what he wants. A player's own pick is asked neither.
+    (the ranking forms one `issue` per matter and executor: 210 for one ruler on three matters, seed 0). So a man who cares for nothing spends his
+    two fives, as he spent his five scenes before days, and his other days go to what he wants. A player's own pick is asked neither.
 
     `H-78`: `scene_packing_rule` is `greedy` (his order; shipped), `one_per_scene` (nothing joins a meeting) or `by_subject` (his order, what shares a subject taken together)."""
     rule = fx.get("scene_packing_rule")
@@ -1331,21 +1331,26 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     left = {MET: int(allow), WROTE: allow.wrote}
     day, scenes, ordered = allow.day, [], set()
     joins: dict = {}                     # whom he meets, or the one sitting -> the scene that has it
+    packed, answered = set(), set()      # the opportunities he has taken in this stretch, one each a season (`opportunity_key`), and whom he has answered on what (`first_reply`)
     for c in ranked:
-        if allow.done(c.verb, _payload_of(c), seat_of(p, c)):
+        chance = opportunity_key(c.verb, c.subject, _payload_of(c))
+        if (chance is not None and chance in packed) or allow.done(c.verb, _payload_of(c), seat_of(p, c)):
             continue
         carried = priced(c)
-        r = allow.reach(c.verb, _payload_of(carried), seat_of(p, c))
+        r = first_reply(allow.reach(c.verb, _payload_of(carried), seat_of(p, c)), c.subject, answered)
         need = 1 + (c.operands or {}).get(EFFORT, 0)
         together = SITTING if r.form == SITTING else r.other if r.form in (MET, SMALL) else None
         sc = joins.get(together)
-        if sc is not None and sc.slots + need <= width and (leans is None or leans(c)):
+        if sc is not None and sc.slots + need <= width:
+            if leans is not None and not leans(c):
+                continue                 # what he would not do in a meeting he has is no reason for a second one
             longer = max(0, r.days - sc.days)
             if day + longer - 1 <= allow.end:
                 sc.acts.append(act(carried, r.form, sc.lead[-1]))
                 sc.lead.append(carried)
                 sc.days += longer
                 day += longer
+                packed.add(chance)
                 continue
         if r.form in left and left[r.form] <= 0:
             continue
@@ -1366,6 +1371,9 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 continue
         sc = _Packed([a], [carried], days, c)
         scenes.append(sc)
+        packed.add(chance)
+        if r.form == REPLY:
+            answered.add((r.other, c.subject))
         if r.form in left:
             left[r.form] -= 1
         if r.form == ORDER:

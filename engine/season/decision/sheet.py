@@ -330,11 +330,11 @@ class Offer:
 
 def offer(p: PersonInterior, v: View, fx: Any, verbs: Optional[frozenset] = None,
           draw: Optional[Callable[[str, str], Any]] = None, asked_index: int = 0, reach: Callable[..., Reach] = row_reach) -> Offer:
-    """WHAT HE MAY DO: the rows `make_ranker(fx, verbs, draw)` orders for him, each with the terms its `watch` hook reported, his believed odds and its
-    cost, and the verbs his own state withheld. `fx`, `verbs` and `draw` are the ones the chooser was built with (`rank` needs `fx`; a different `verbs`
+    """WHAT HE MAY DO: the rows `make_ranker(fx, verbs, draw)` orders for him, each with the terms its `watch` hook reported, his believed odds and how
+    it reaches (its form and days), and the verbs his own state withheld. `fx`, `verbs` and `draw` are the ones the chooser was built with (`rank` needs `fx`; a different `verbs`
     or `draw` is a different offer, as `development_space` says); the source's `offer(p, v)` has no way to reach them. Forms nothing, ranks nothing of its
     own, and writes nothing. A View with no question offers nothing. `asked_index` is `DevelopmentSheet.asked_index`: the rows in the order `development_space`
-    gave that pick; `reach` is his allowance's own (`Allowance.reach`), else what the row alone says (ranked on `v.questions[asked_index]`, as `development_space` does), so `[i]` is the index a pick names."""
+    gave that pick (ranked on `v.questions[asked_index]`), so `[i]` is the index a pick names. `reach` is his allowance's own (`Allowance.reach`), else what the row alone says."""
     q = getattr(v, "question", None)
     if q is None:
         return Offer((), ())

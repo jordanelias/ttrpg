@@ -1080,7 +1080,7 @@ def seed_creed_news(w: World) -> list:
     HOLDS THE CLAIMS A WITNESS OF ITS UTTERANCE WOULD -- `seed_seat_news`' shape: the Event is the one WITNESS would deposit for an
     `utter` (the kind read off its row, the change the Proposition itself), the subjects are `epistemic.claim_subjects`' own (`per_change`:
     the Proposition), the source the `reach` channel's (`told_by`, an empty chain), `when` one season before the first floor, `value` `1`
-    (not a deed), `lap` the creed's own index. `propositions_heard` then names the creed, so `joinable` and `war_targets` can read it.
+    (not a deed), `lap` negative, off the creed's own index (no day of play). `propositions_heard` then names the creed, so `joinable` and `war_targets` can read it.
     ⚠ WHO HEARS IS NOT THE `reach` CHANNEL'S ANSWER, AND CANNOT BE: `rosters.yaml: witness_channels.event_reach` gives the utterance's kind
     no reach (`utter` is of stratum `social`) and a Proposition has no place, so the channel admits nobody. [ASSUMPTION; medium; Jordan to
     correct; revert: delete the build step, and every muster-seat holder again starts with no rival creed heard] the seated persons

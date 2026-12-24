@@ -380,8 +380,7 @@ def trail_of(w: World, subject: Optional[str], pid: str) -> list:
     if a PERSON did it (`actor_of`; a MATTER write is no one's hand), the person is not `pid` (a man
     knows his own act), and `pid` does not already hold it (`holds_trail`).
 
-    The seed-0 realm reaches a trail within one season (`engine/season/tests/test_fi03_trail.py::
-    test_the_realm_seed_twice_in_one_process_gives_one_hash_and_reaches_a_find`). The anchor side
+    The anchor side
     (`written=False`, deeds BY `subject`) is reachable only by a graded inquiry whose subject is a
     PERSON, and no graded inquiry takes one today (`surveil`'s Person case is named absent in
     `verb_table.yaml`; a `surveil` aimed at a person's same-id `person` Rung is refused by its
@@ -491,8 +490,8 @@ def _ch_co_located(w: "World", e, pid) -> bool:
     place = world_q.event_place(w, e, homes=cache.home_index(w))
     if place is None:
         return False
-    index = cache.presence_index(w)
-    return pid in index.get(place, ())
+    then = w.places_on(e)                       # v17 M.C: who stood there on the Event's own day; the index is of now
+    return then.get(pid) == place if then is not None else pid in cache.presence_index(w).get(place, ())
 
 
 def _ch_document_key(w: "World", e, pid) -> bool:
@@ -702,7 +701,7 @@ def _ch_reach(w: "World", e, pid) -> bool:
     reach = _reach_of(w, e.kind)
     if reach is None or (e.kind in SEAT_NEWS_KINDS and _seat_news(w) == "local"):
         return False
-    homes = cache.home_index(w)
+    homes = w.places_on(e) or cache.home_index(w)
     at, here = world_q.event_place(w, e, homes=homes) or _seat_place(w, e), world_q.place_of(w, pid, homes=homes)
     if at is None or here is None:
         return False
@@ -726,7 +725,7 @@ if WATCH_CHANNEL not in WITNESS_CHANNELS or WATCH_CHANNEL not in VERB_TABLE:
 
 
 def _watches(w: "World") -> dict:
-    """`{watcher: ((rung, band), ...)}` -- every finding of the watch verb (`WATCH_CHANNEL`) this season: an Event of this tick whose causing act is of that verb and
+    """`{watcher: ((rung, band, day), ...)}` -- every finding of the watch verb (`WATCH_CHANNEL`) this season: an Event of this tick whose causing act is of that verb and
     whose `degree` is a band `Fixtures.surveil_watch_rate` names (Failure names none, a refusal carries no band). The rung is the act's `subject`, read off the act
     (`causing_act`; no new state). A barrier cache: built at the first ask after a barrier, so a later lap of the season sees the earlier laps' findings."""
     def build() -> dict:
@@ -742,7 +741,7 @@ def _watches(w: "World") -> dict:
                 continue
             rung = (act.payload or {}).get("subject")
             if rung in w.rungs:
-                out.setdefault(act.actor, []).append((rung, e.degree))
+                out.setdefault(act.actor, []).append((rung, e.degree, e.day))
         return {pid: tuple(v) for pid, v in out.items()}
     return w.cache_at_barrier("surveil_watches", build)
 
@@ -759,7 +758,7 @@ def _surveil_band(w: "World", e, pid) -> Optional[str]:
         return None
     above = ancestry(w, at)
     rates = w.fixtures.get("surveil_watch_rate")
-    held = [(rates[band], DEGREE_STEP[band], band) for rung, band in mine if rung in above]
+    held = [(rates[band], DEGREE_STEP[band], band) for rung, band, day in mine if rung in above and day <= e.day]     # v17 M.C: a watch shows him nothing of the days before it
     if not held:
         return None
     rate, _, band = max(held)          # a tie on rate goes to the higher band, by the ladder's ordinal (`DEGREE_STEP`, `DEGREE_ORDINAL` keyed by label), never the label's spelling

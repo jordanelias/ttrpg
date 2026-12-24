@@ -589,6 +589,27 @@ def _breach_confidence(w, e: Event, conf: int) -> int:
     return conf if strength <= 0 else max(1, min(conf, int(round(conf * strength / world_q.breach_par(w)))))
 
 
+def _newly_held_by(w, events) -> dict:
+    """`{Event id: {Record id: (its holder, the Record)}}` for each Record with content an Event of `events` put into a hold opened this season, `{}` for an Event that did not: the deposit
+    rule's trigger, read in `witness`."""
+    out: dict = {e.id: {} for e in events}
+    for e in events:
+        for c in e.changes:
+            for named in (_public_edge_ends(w, c.subject) if c.subject else ()):
+                rec = w.records.get(named)
+                if rec is None or rec.subject_matter is None:
+                    continue
+                h = hold_force(w, rec.id)
+                if h is not None and h.since == w.tick:
+                    out[e.id][rec.id] = (h.subject, rec)
+    return out
+
+
+def keep_newly_held(self, events: list) -> None:
+    """v17 M.C: who came to hold what on the day just folded, kept for the stretch's one WITNESS (`_newly_held_by`)."""
+    self._newly_held.update(_newly_held_by(self.w, events))
+
+
 # -- WITNESS -- barrier 4 -- THE JOIN (S28) -----------------------------
 def witness(self, token: Token, events: list[Event]) -> int:
     w = self.w
@@ -728,10 +749,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # `Rung.stores` during RESOLVE, so two transfers on one rung in one season read 8 then 7
     # (`test_wb_two_reads_of_one_cell_in_one_barrier_deposit_exactly_one_claim` builds it).
     # ⚠ WHICH READ SURVIVES IS STATED HERE, NOT LEFT TO A COMPARATOR IN ANOTHER CLASS.
-    # Within one barrier every read is equally recent BY `when`, so `LedgerReader` cannot rank
-    # them and something must: the first read the fan reaches -- i.e. the earliest Event in
+    # Within one DAY every read is equally recent (v17 M.C: a read of a later day is a later claim, and is
+    # kept beside the earlier where the value changed), so `LedgerReader` cannot rank them and something must: the first read the fan reaches -- i.e. the earliest Event in
     # RESOLVE order -- is kept, which is the answer `LedgerReader`'s strict `>` gives.
     seen_obs_by_pid: dict = {}
+    last_read: dict = {}             # v17 M.C: `(witness, subject, predicate)` -> the value this call last deposited for him
     # `(pid, entity, predicate)` this call has deposited at ZERO -- an ENDING (`_ended_entities`) or a read of 0. The ending deposit is skipped only when the
     # held value is already 0, so a read of the same cell at 1 earlier in the call never suppresses the ending that follows it.
     zero_held: set = set()
@@ -781,30 +803,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # named directly (`record.created`) passes through unchanged, and a `release` of a Record's
     # `hold` finds no live holder and deposits nothing -- so only a handover newly reaches here.
     content_stem = RECORD_CONTENT.get("predicate")
-    newly_held: dict = {}
-    # ⚠⚠ `hold_force(w, rec.id)` ANSWERS THE RECORD'S FINAL HOLDER FOR THE WHOLE BARRIER, NOT WHO
-    # THIS EVENT'S OWN CHANGE INSTALLED. If
-    # the same Record changes hold TWICE within one `witness()` call's `events` (e.g. two chained
-    # `give`s in one lap, A->B then B->C), both events' entries here resolve to the SAME final
-    # holder (C) -- so B, who genuinely held the Record however briefly and is the one who received
-    # it at their own event, never gets listed as a holder anywhere and mints no `content:<kind>`
-    # claim for it; the later dedup (below) then suppresses even the eventual C-side deposit if C
-    # also witnessed the first event. UNREACHABLE ON THE CURRENT TREE: `give` is the only verb this
-    # loop's `_public_edge_ends` scan reaches (`oblige` opens no `hold`, so it never enters
-    # `newly_held` at all), and `give` is chooser-unreachable (untyped, `operands_for` never derives
-    # it) -- no hand-built test exercises two gives of one Record in one lap either. A real fix
-    # keys this off the CHANGE's own before/after Tenure diff (`_public_edge_ends` already walks
-    # it) rather than a fresh `hold_force` read; not taken here, since nothing on the tree reaches
-    # this branch to verify a fix against.
-    for e in events:
-        for c in e.changes:
-            for named in (_public_edge_ends(w, c.subject) if c.subject else ()):
-                rec = w.records.get(named)
-                if rec is None or rec.subject_matter is None:
-                    continue
-                h = hold_force(w, rec.id)
-                if h is not None and h.since == w.tick:
-                    newly_held.setdefault(e.id, {})[rec.id] = (h.subject, rec)
+    # ⚠⚠ `hold_force(w, rec.id)` ANSWERS WHO HOLDS IT NOW, not whom THIS Event's own change installed, so it is asked at the end of the Event's own day
+    # (`keep_newly_held`, v17 M.C): a Record given on day 2 and given on again on day 9 taught both men what it says. Two gives of one Record on ONE day still both name the last holder.
+    kept, self._newly_held = self._newly_held, {}
+    newly_held = {**kept, **_newly_held_by(w, [e for e in events if e.id not in kept])}
     # B21.18: THE VERB THAT MADE each newly held document of a kind `read_to_addressee` or `proclaimed` names (`world_q.
     # minting_verb`, a log scan), read once per Record here, before the parallel map, and handed to `addressee_reads`.
     made_by = {rid: world_q.minting_verb(w, rid) for held_by in newly_held.values() for rid, (_h, rec) in held_by.items()
@@ -1090,15 +1092,15 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # `(questioner, questioned_about, <the question's subject>)`, with the act's own `when`, through the observation deposit (`observation_deposit_mode`: `none` deposits nothing, the control).
         # The topic is the one the act carried (`on`, as `world_q.asked_questions` reads it), else himself. The general presence deposit already gives him `(his rung, seen, Seen(who=questioner))`
         # and `(himself, interview.asked, True)`; neither names the question's subject, and the first is about a rung, not the questioner. A refusal deposits nothing (nobody was asked).
-        # De-duplicated on `(questioner, questioned_about)` through `seen_obs`, as every observation is.
+        # De-duplicated on `(questioner, questioned_about, day)` through `seen_obs`, as every observation is.
         asking = self.act_of.get(e.id)
         if (obs_mode != "none" and only is None and asking is not None and QUESTIONING_KEY in CHOICE_SOURCED.get(asking.verb, ())
                 and asking.actor != pid and binding_from_act(asking).get(VERB_TABLE[asking.verb].counterparty) == pid):
             qrow = VERB_TABLE[asking.verb]
             asked_kinds = {k for ks in qrow.emits_by_degree.values() for k in ks}      # the kinds of an act that was folded and asked him: a refusal, a lost draw or a fold's own `act.ineligible` is none of them
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
-            if e.kind in asked_kinds and (asking.actor, QUESTIONED_ABOUT) not in seen_obs:
-                seen_obs.add((asking.actor, QUESTIONED_ABOUT))
+            if e.kind in asked_kinds and (asking.actor, QUESTIONED_ABOUT, e.day) not in seen_obs:
+                seen_obs.add((asking.actor, QUESTIONED_ABOUT, e.day))
                 topic = (asking.payload.get(TOPIC_OPERAND) if isinstance(asking.payload, dict) else None) or pid
                 _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"questioned:{asking.id}"), pid, asking.actor, QUESTIONED_ABOUT, topic, w.tick, src, conf, "own", e.day), e)
         # `W-B`. THE SECOND DEPOSIT: ONE CLAIM PER READ THE FOLD MADE, IN THE `requires`
@@ -1191,9 +1193,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     # A read the world could not answer (UNKNOWN) never reaches here, and a read of himself teaches nothing.
                     if (o is e.observed[-1] and actor is not None and pid == actor and o.value is False and o.subject != pid
                             and str(o.predicate).partition(":")[0] == WITH_STEM
-                            and (here := world_q.event_place_at(w, e)) is not None
-                            and (o.subject, ABSENT_PREDICATE) not in seen_obs):
-                        seen_obs.add((o.subject, ABSENT_PREDICATE))
+                            and (here := world_q.event_place(w, e)) is not None
+                            and (o.subject, ABSENT_PREDICATE, e.day) not in seen_obs):
+                        seen_obs.add((o.subject, ABSENT_PREDICATE, e.day))
                         _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"absent:{e.id}:{o.subject}"), pid, o.subject, ABSENT_PREDICATE, here,
                                           w.tick, src, conf, "own", e.day, doer=doer), e)
                     continue
@@ -1212,10 +1214,12 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 if (pid, o.subject, o.predicate) in ended_cells:
                     continue      # the ending (above) is this call's one claim on the cell
                 # v17 M.C: who struck him is paired with its own Event's wound by the day (`person_q._seen_index`), and one WITNESS now covers a stretch of days: two fights are two reads.
-                key = (o.subject, o.predicate) if o.predicate != HAND_PREDICATE else (o.subject, o.predicate, e.day)
-                if key in seen_obs:
+                # And a thing read again on a later day is a second claim where it has changed, so what he holds is the last he saw and not the first.
+                key = (o.subject, o.predicate, e.day)
+                if key in seen_obs or (o.predicate != HAND_PREDICATE and last_read.get((pid, o.subject, o.predicate), UNKNOWN) == value):
                     continue
                 seen_obs.add(key)
+                last_read[pid, o.subject, o.predicate] = value
                 if value == 0 and not isinstance(value, bool):
                     zero_held.add((pid, o.subject, o.predicate))
                 # `e.id` is in the digest, so the per-person counter need only separate

@@ -35,7 +35,9 @@ from typing import Any, Callable, Optional
 from engine.substrate import battle_orders
 
 from ..boot.army_presets import _empty_army, act_for, cohorts_raisable
+from ..data.days import MET, WROTE
 from ..data.rosters import FACTION_BY_PROP
+from ..decision.budget import Allowance
 from ..loop.effects_army import faction_officers
 from ..loop.effects_information import _army_mintable
 from ..queries import world_q
@@ -118,14 +120,22 @@ def menu(w, actor: str) -> MilitaryMenu:
 def callback(w, select: Callable[[MilitaryMenu], list]) -> Callable[..., list]:
     """A `play_surface.dispatching_chooser` callback for one person: it shows `select` that person's menu and returns the
     Acts `select` chose (built with `act_for`). `auto`, the shipped policy, is ignored: a person given a menu decides
-    for themselves. Build one per person and pass `{person id: callback(...)}`. The acts are cut to the person's scene
-    budget (`ask_budget()`), since DELIBERATE raises on a return over it.
+    for themselves. Build one per person and pass `{person id: callback(...)}`. An act past the meetings or the written
+    pieces he has left (`ask_budget()`) is left out, since DELIBERATE raises on a return over them; an order to his own army is neither.
 
     ⚠ A SPOKEN COMMAND IS ONE OPPORTUNITY OF ITS OWN (B22.21: `data/verbs.py::opportunity_key` adds a digest of the payload's command keys, `rosters.yaml: army_command_keys`), so a person may give
     several of them a season (one `recruit` per cohort); the doctrine's step, an act that names none, is once a season, and a command given twice is one.
     """
     def cb(p: Any, v: Any, s: Any, ask_budget: Callable[[], int], auto: Callable[..., list]) -> list:
-        return list(select(menu(w, p.id)))[:max(0, int(ask_budget()))]
+        allow, out = Allowance.of(ask_budget(), w.fixtures), []
+        left = {MET: int(allow), WROTE: allow.wrote}
+        for a in select(menu(w, p.id)):
+            form = allow.reach(a.verb, a.payload, a.via).form
+            if left.get(form, 1) > 0:
+                out.append(a)
+                if form in left:
+                    left[form] -= 1
+        return out
     return cb
 
 

@@ -458,7 +458,7 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
     the contest branch would be the second resolver §27.2 forbids, arriving as a guard.
 
     ⚠ A REFUSED CONTESTED ACT EMITS AND IS WITNESSED. It does not raise and it is not dropped:
-    `emits_on_refusal` is what a reader sees, the act still cost a scene, and the distinction
+    `emits_on_refusal` is what a reader sees, the act still cost its days, and the distinction
     between a LOSS (the contest ran and went against you) and a REFUSAL (it never ran) is the
     one the row's degree bands were built to keep."""
     # ⚠ PLAN POSITION `19`: EVERY REFUSAL BELOW IS `row.refusal_for(<clause>)` -- `04 §C.4`'s own

@@ -46,13 +46,11 @@ from __future__ import annotations
 
 import pytest
 
-from ..data.days import season_days
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
 from ..data.rosters import RECORD_CONTENT
 from ..data.verbs import VERB_TABLE, act_key
 from ..decision import assemble
-from ..decision.budget import Allowance
 from ..decision.choose import pack_scenes
 from ..decision.options import _derive_operand, held_record_claims, opening_set
 from ..harness import probes as P
@@ -112,9 +110,7 @@ def _formed(w, pid, q):
 
 def _acts(w, pid, cands):
     mint = lambda who, verb, subj: H(w.world_seed, w.tick, who, f"act:{verb}:{subj}")
-    end = season_days(w.fixtures) * 99
-    many = Allowance(99, wrote=99, day=1, last=end, end=end)        # every candidate becomes an act: no five and no day runs out
-    acts = [a for s in pack_scenes(w.persons[pid], cands, many, w.fixtures, mint) for a in s.acts]
+    acts = [a for c in cands for s in pack_scenes(w.persons[pid], [c], 1, w.fixtures, mint) for a in s.acts]        # each alone: together they would be triaged
     for a in acts:
         a.after = None      # B08.04: each act is folded ALONE below, out of its scene, so none has a previous interaction to hang on
     return acts

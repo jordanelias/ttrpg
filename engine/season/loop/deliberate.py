@@ -44,7 +44,7 @@ from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
 from ..data.rosters import ABSENT_PREDICATE, HEAD_SEATS, SEASONS_OF_YEAR
-from ..data.days import MET, WROTE, season_days, stretch_days
+from ..data.days import MET, REPLY, WROTE, season_days, stretch_days
 from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
@@ -183,8 +183,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # remainder that had since shrunk, and a person holding one unreleased scene with a
         # remainder of 0 would be accused of "returning 1 scene against a budget of 0" -- about
         # a call made three laps earlier that was lawful when made. The release loop below
-        # enforces the remainder by DEFERRING rather than refusing, the only reading that leaves
-        # the person's triage intact.
+        # asks only for days.
         #
         # ⚠⚠ **AND THEY READ `chosen`, WHAT `choose` RETURNED, NOT THE FILTERED QUEUE.** A
         # `choose` returning ten scenes against a remainder of three would PASS whenever
@@ -193,10 +192,15 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # rewrites `sc.acts` in place, so an interaction check after it would read two on a scene
         # that carried five, and the `Forbidden` message would misstate what the person returned.
         # The filter runs AFTER both, on a return already judged.
+        answered: set = set()
         for sc in chosen:
-            reaches = [reach(a.verb, a.payload, a.via) for a in sc.acts]
-            for a, r in zip(sc.acts, reaches):
-                a.form = r.form                 # stamped here for every caller, the packer's own included: one reading, no caller's word for it
+            reaches = []
+            for a in sc.acts:                   # stamped here for every caller, the packer's own included: one reading, no caller's word for it
+                r = decision.first_reply(reach(a.verb, a.payload, a.via), _subject_of(a), answered)
+                a.form = r.form
+                reaches.append(r)
+                if r.form == REPLY:
+                    answered.add((r.other, _subject_of(a)))
             sc.days = decision.days_taken(sc.acts, reaches)
         met, wrote = sum(sc.met for sc in chosen), sum(sc.wrote for sc in chosen)
         # S26.3: the engine does NOT truncate. Any cap applied here would be AN ENGINE
@@ -305,8 +309,8 @@ def _closed_by_refusal(p: Person, refused: Optional[dict]) -> set:
 
 
 def _spent_opportunity(verb: str, payload: Any, via: Optional[str], taken: set, closed: set) -> bool:
-    """Has he DONE this already this season (`taken`), or been refused it on a precondition with nothing new heard since (`closed`)? The one test, asked by the chooser as he packs
-    (`Allowance.done`) and by `_drop_what_was_already_done` of what any chooser returned. An act that names nothing is neither."""
+    """Has he DONE this already this season (`taken`), or been refused it on a precondition with nothing new heard since (`closed`)? What the chooser asks as he packs
+    (`Allowance.done`); `_drop_what_was_already_done` asks the same two sets of what any chooser returned, and needs to know which of them answered. An act that names nothing is neither."""
     subject = payload.get("subject") if isinstance(payload, dict) else None
     key = opportunity_key(verb, subject, payload)
     return key is not None and (key in taken or refusal_key(verb, subject, payload, via) in closed)
@@ -343,10 +347,10 @@ def _drop_what_was_already_done(scenes: list, taken: set, closed: set = frozense
     release a tenure they did not yet hold could never try again once they did.
     `SeasonDriver.season` promotes a pair into this set only after the fold has run and only
     when the act's Event was not one of its row's `emits_on_refusal` kinds. A failed attempt costs
-    the scene-action -- the budget is spent either way -- and leaves the opportunity open to a retry
+    its days, and its place among the five where the roll was lost and not where the rules turned it away (X2), and leaves the opportunity open to a retry
     in a later lap, EXCEPT a precondition refusal, which closes it until news of its subject
     reaches the person's ledger (S-R03.01, `closed`).
-    ⚠ THIS FILTER READS `_realised` AND `closed` (`_closed_by_refusal`, S-R03.01): the budget is spent on the attempt, and the
+    ⚠ THIS FILTER READS `_realised` AND `closed` (`_closed_by_refusal`, S-R03.01): the days are spent on the attempt, and the
     retry is barred by the realisation, or by a PRECONDITION refusal until news of its subject reaches the person's ledger (a refusal at a band bars nothing).
 
     ⚠ AND THE KEY IS `(verb, subject)`, NOT `verb`. A person may write two records about two

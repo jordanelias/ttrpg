@@ -21,6 +21,8 @@ from engine.season.harness.play_surface import dispatching_chooser
 from engine.season.boot.realm import COHORT_PREFIX, build_realm
 from engine.season.tests._dispatch_realm import armyless_fixtures
 from engine.season.data.rosters import WON
+from engine.season.data.verbs import reach_of
+from engine.season.decision.budget import Allowance
 from engine.season.manifest.registrar import MODULE_ENTRIES
 from engine.season.queries import world_q
 from engine.season.queries.inputs import ArmyOptionsQuery, ArmyPresetQuery
@@ -196,8 +198,11 @@ def test_callback_hands_the_menu_to_the_client_and_returns_its_acts():
     assert len(got) == 1 and got[0].verb == "create_record" and seen[0].mint
     assert choose(SimpleNamespace(id="someone_else"), None, None, lambda: 3) == ["AUTO"], "control: nobody else is overridden"
     assert "record.created" in _fold(w, got[0])
-    many = dispatching_chooser(lambda *a: [], {who: MM.callback(w, lambda m: [MM.act_for(w, who, "create_record")] * 5)})
-    assert len(many(SimpleNamespace(id=who), None, None, lambda: 2)) == 2, "DELIBERATE raises on a return over the budget"
+    raised = MM.act_for(w, who, "recruit", cohort="c", troop_type="levy", count=1)
+    many = dispatching_chooser(lambda *a: [], {who: MM.callback(w, lambda m: [raised] * 5)})
+    left = lambda order: lambda: Allowance(5, wrote=2, day=1, last=18, end=90, reach=lambda v, ops, via: reach_of(v, via="off", here=False, order=order))
+    assert len(many(SimpleNamespace(id=who), None, None, left(False))) == 2, "DELIBERATE raises on a return over the written pieces he has left"
+    assert len(many(SimpleNamespace(id=who), None, None, left(True))) == 5, "an order to his own army is none of them"
     assert len(many(SimpleNamespace(id=who), None, None, lambda: 9)) == 5, "control: within budget, all of it"
 
 

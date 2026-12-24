@@ -726,7 +726,6 @@ class Scene:
     occasion: Optional["Question"] = None
     day: int = 0           # v17 M.C: the first day it takes (`data/days.py`), given at DELIBERATE's release; 0 before it
     days: int = 0          # v17 M.C: how many days it takes, 0 for what is written
-    turned_away: bool = False   # v17 M.C: the rules turned away every act in it, so it was no meeting and no written piece: its days are gone and it spends no count (X2)
     decided: str = ""      # the deciding term of the Scene's first act; the docstring names it (a Layer 1 departure)
     forgone: tuple = ()    # `((verb, subject, margin), ...)`: what his scruple struck that he ranked above his lead act; the docstring names it
 

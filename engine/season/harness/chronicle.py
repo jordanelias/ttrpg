@@ -584,8 +584,8 @@ def tell(w, act_of: dict, chain, focus: Optional[str] = None, t: Optional[Tellin
         if aid not in first:
             continue
         tick = first[aid][1]
-        # his ledger as it stood when the act reached him: the claims up to the `(when, lap)` of his last claim of the act's Events at that tick (claims carry the lap, Events do not),
-        # so a claim of a later lap of the same tick (told later) is not yet held; the tick's end where he holds none then
+        # his ledger as it stood when the act reached him: the claims up to the `(when, lap)` of his last claim of the act's Events at that tick (`Claim.lap` holds the Event's day),
+        # so a claim of a later day of the same tick (told later) is not yet held; the tick's end where he holds none then
         at = (tick, max((held[c].lap for c in deposited.get(aid, ()) if held[c].when == tick), default=float("inf")))
         then, me, v = _person_as_of(w, p, tick, lambda c: (c.when, c.lap) <= at)
         mk = SHEET.marker(me, v, fx)

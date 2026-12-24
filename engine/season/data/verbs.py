@@ -2023,7 +2023,7 @@ def act_key(verb: str, subject, operands) -> str:
     deliberation share `(actor, verb, subject)` and `state/acts.py` refuses the second. Present only on
     a row `vocation_sourced` names.
     ONE OWNER for both minting sites: `decision/choose.py::pack_scenes` and
-    `loop/deliberate.py::_qualify_by_lap` (`04 PART D row 35`: purpose uniqueness is a
+    `loop/deliberate.py::_qualify_by_day` (`04 PART D row 35`: purpose uniqueness is a
     convention, and this is where it is kept)."""
     key = "" if subject is None else str(subject)
     row = VERB_TABLE.get(verb)

@@ -100,7 +100,7 @@ def slice1(seed: int, trace_functions: bool = True) -> dict:
 
 
 def slice2(seed: int) -> dict:
-    """Slice 2 at `seed`: two seasons by the shipped chooser, one row per lap `[tick, lap, acts handed to RESOLVE, their digest]`."""
+    """Slice 2 at `seed`: two seasons by the shipped chooser, one row per RESOLVE, a day that holds acts `[tick, lap, acts handed to RESOLVE, their digest]`."""
     w = build_realm(seed)
     d = SeasonDriver(w)
     laps: list = []
