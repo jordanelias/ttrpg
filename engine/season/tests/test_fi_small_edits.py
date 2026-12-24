@@ -75,7 +75,8 @@ def test_inquiry_refused_is_split_from_finding_none():
         assert set(row.emits_on_refusal) == {refused}, (verb, row.emits_on_refusal)   # the refusal union, no `draw` kind
         checked += 1
         if row.emits_by_degree:                      # the graded rows keep their `Failure` kind
-            assert row.emits_at("Failure") == (failed,), verb
+            # v12 B26.15: a failed `surveil` also shows the watcher (`watcher.seen`).
+            assert row.emits_at("Failure") == (failed,) + (("watcher.seen",) if verb == "surveil" else ()), verb
             checked += 1
     assert checked >= 10 and {"inquiry.refused", "finding.none"} <= set(EVENT_KINDS) and {"inquiry.refused", "interview.refused"} <= UNDEPOSITED_KINDS
 
