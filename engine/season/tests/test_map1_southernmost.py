@@ -1,12 +1,15 @@
 """MAP-1 (workplan v17 part 4, E05a): three unpeopled ruins inside T15, reached from Oastad and Stillhelm alone.
 
-An `unpeopled` row is built as a settlement rung and nothing else. The control is the same seed with the flag taken off a copy of the map.
+An `unpeopled` row is built as a settlement rung with no quarter, building, Site or person (`arms_at_build` still arms it, as every settlement). The control is the same seed with the flag taken off a copy of the map.
 """
 from __future__ import annotations
 
 from ..boot.realm import build_realm, settlement_rung_id
+from ..data.matrix import WriteClass
 from ..data.geography import geography, route_over, settlement_neighbours
-from ..queries.world_q import ancestry, enclosing_territory
+from ..loop.driver import SeasonDriver, mint_token
+from ..queries.world_q import ancestry, enclosing_territory, home_of, place_of
+from ..state.carriers import Act
 
 RUINS = ("S-101", "S-102", "S-103")
 
@@ -35,3 +38,14 @@ def test_the_locked_city_is_reached_from_oastad_and_the_ruins_from_the_two_gates
     outside = {n for sid in RUINS for n in settlement_neighbours()[sid] if n not in RUINS}
     assert outside == {"S-012", "S-034"}
     assert all(geography()["settlements"][sid]["unpeopled"] for sid in RUINS)
+
+
+def test_a_move_from_oastad_ends_in_the_locked_city():
+    """A hand-built `move` folds. No offer proposes one yet: nothing anybody holds names a ruin."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    pid = min(p for p, home in home_of(w).items() if settlement_rung_id("S-034") in (home, *ancestry(w, home)))
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="map1_go", actor=pid, verb="move", payload={"to": settlement_rung_id("S-101")})],
+                    contest_max_depth=w.fixtures.get("contest_max_depth"))
+    assert [e.kind for e in out] == ["travel.moved"], [e.kind for e in out]
+    assert settlement_rung_id("S-101") in (place_of(w, pid), *ancestry(w, place_of(w, pid)))
