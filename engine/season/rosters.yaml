@@ -3140,7 +3140,7 @@ rosters:
     # ⚠ WHO SITS IN A BODY, WHERE THE BODY IS NOT ONE SEAT'S ORGAN (v17 PAR-1, I01). Derived from the seats, never a list of names: `ED-IN-0353` rules "One
     # parliament." and no more; who sits is that row's assumption. Read by `queries/world_q.py::members_of`; a body with no row here refuses there.
     # [ASSUMPTION; Jordan to correct: a member is the live holder of any seat on a rung of `territory` kind or above, whatever the seat's faction, so Church,
-    # Order and Risk Breaker seats on such ground sit too. So does the Chief Parliamentary Clerk, whose seat is at territory rank, though
+    # Order, Risk Breaker and Restoration Movement seats on such ground sit too. So does the Chief Parliamentary Clerk, whose seat is at territory rank, though
     # `engine/season/cases/exercises/NPC-008.yaml` reads him as not a member (a clerk is no service aristocrat); the rank rule is followed. The other half of `ED-IN-0353`'s assumption, holders of a recorded service deed, is not built:
     # nothing records such a deed. Revert: delete the `members:` map and `members_of`.]
     members:
