@@ -119,3 +119,7 @@ To bring to Jordan: with M.D8 fewer works land (built, founded and restored plac
 Held: 778 (two heritage-regard tests), 849/843/848/859 (endowment ids; the places tests fail on one another), 851, 852, 856, 863, 867 (conflicts, each back with its session).
 In the full run started about 20:00: 839, 822, 854, 860, 842, 862, 865, 866.
 To bring to Jordan: SPANS S8 changes a result already seen (an ending is counted after a quiet stretch, never drawn); with every office holder out of reach of a passing word (the default of X8) news told in one season falls from 110/111/150 to 60/49/44 at seeds 0 to 2 (M.D9, PR 868).
+
+21:30 UTC Dec 24. Merged since the last note: PRs 778, 839, 822, 854, 860, 842, 866 (main a39b9021).
+Held: 862 (three card tests red), 852 and 869 (conflicts). In the full run started 21:30: 867, 863, 856, 872, 851, 849, 843, 848, 859, 816, 827.
+Days, 21:00 reading (DAYS-CORE, spine c3404bfbb): all three seeds finish two seasons; acts attempted 4,492/4,492/4,953 against 524/532/515 on main; deaths 3/2/7 against 0/0/0, 11 of 12 under `accept`; season 2 costs over twice season 1, cause not yet looked for. The spine stays out of main: PR 813 is held for Jordan's approval of the architecture wording.
