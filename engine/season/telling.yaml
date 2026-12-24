@@ -40,6 +40,10 @@ era_names:
   - {standing: "*", condition: schism,      regard: "*", template: "the schism, year {year}"}
   - {standing: "*", condition: dearth,      regard: "*", template: "the dearth, year {year}"}
   - {standing: "*", condition: hunger,      regard: "*", template: "the hungry time, year {year}"}
+  # v17 S4: a world era's own name, chosen before the key above
+  - {name: war,    template: "the war years, year {year}"}
+  - {name: peace,  template: "the peace, year {year}"}
+  - {name: change, template: "years of change, year {year}"}
   # one that reads the holder: a civil war told by one who regards the holder ill
   - {standing: held, condition: civil_war, regard: ill, template: "the war against {holder}"}
 

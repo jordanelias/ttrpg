@@ -569,17 +569,13 @@ def _standing_ration(w: "World", larder_after: dict, short_seen: dict) -> bool:
 
 
 # -- E01 (DRW-1): THE SEASON'S DRAW -- the events no character causes (`01_AXIOMS.md` AX-5, the fourth motion) ----------------------
-CARD_DRAWN = "card.drawn"
-CARD_PREDICATE = "card"
-
-
 def _rungs_of(w: "World", kind: str) -> list:
     return sorted(rid for rid, r in w.rungs.items() if r.kind == kind)
 
 
-def _holding_a_site(w: "World", site_kind: str, rung_kind: str) -> list:
-    """The rungs of `rung_kind` that have a Site of `site_kind` at or beneath them."""
-    return sorted({r for s in w.sites.values() if s.kind == site_kind
+def _holding_a_site(w: "World", site_kind: str, rung_kind: str, standing: bool = False) -> list:
+    """The rungs of `rung_kind` that have a Site of `site_kind` at or beneath them; `standing`, only one not worn to nothing (a storm needs a harbour left)."""
+    return sorted({r for s in w.sites.values() if s.kind == site_kind and (s.condition > 0 or not standing)
                    for r in ancestry(w, s.rung) if r in w.rungs and w.rungs[r].kind == rung_kind})
 
 
@@ -588,11 +584,16 @@ PLACE_FINDERS = {
     "territory": lambda w: _rungs_of(w, "territory"),
     "farming_territory": lambda w: _holding_a_site(w, "field", "territory"),
     "settlement": lambda w: _rungs_of(w, "settlement"),
-    "harbour_town": lambda w: _holding_a_site(w, "harbour", "settlement"),
-    "garrison": lambda w: _holding_a_site(w, "garrison", "settlement"),
+    "harbour_town": lambda w: _holding_a_site(w, "harbour", "settlement", standing=True),
+    "garrison": lambda w: [s for s in _rungs_of(w, "settlement") if _guard_cohorts(w, s)],   # men, not walls [ASSUMPTION; Jordan to correct]
     "household": lambda w: _rungs_of(w, "hearth"),
 }
 HUNGRY_BANDS = frozenset({world_q.HUNGER_STARVING, world_q.HUNGER_FLOOR_BANDS[0]})
+
+
+def _guard_cohorts(w: "World", rid: str) -> list:
+    """The guard cohorts standing at or beneath `rid`: `world_q.guards_at`'s sworn weight, the cohorts among it. A garrison is these men."""
+    return sorted({p for r in {rid, *descendants(w, rid)} if r in w.rungs for p in world_q.guards_at(w, r) if w.persons[p].is_cohort})
 
 
 def _hungry_and_lived_in(w: "World", rid: str, seen: dict) -> bool:
@@ -644,6 +645,8 @@ def _places_for(w: "World", card, seen: dict) -> list:
                   and (p := world_q.place_of(w, t.subject)) in w.rungs]
     else:
         places = PLACE_FINDERS[card.place_kind](w)
+    if any(kind == "garrison_loss" for kind, _ in card.effects):          # only where there are heads to lose (two is the floor)
+        places = [p for p in places if any(w.persons[m].weight > 2 for m in _guard_cohorts(w, p))]
     return [p for p in places if PLACE_CONDITIONS[card.condition](w, p, seen)]
 
 
@@ -653,24 +656,100 @@ def _recently_fallen(w: "World", seasons: int) -> set:
     for e in reversed(w.log):
         if w.tick - e.emitted_at >= seasons:
             break
-        if e.kind == CARD_DRAWN:
+        if e.kind in tensions_data.CARD_KINDS:
             for o in e.observed:
                 stem, _, cid = str(o.predicate).partition(":")
-                if stem == CARD_PREDICATE:
+                if stem == tensions_data.CARD_PREDICATE:
                     out.add((cid, o.subject))
     return out
 
 
-def draw_cards(w: "World", token: Token) -> None:
-    """E01 (DRW-1): one card a family a season, within `cards_per_territory`, `cards_per_realm` and `card_recurrence_seasons`. Which place a family falls on,
+def _sites_of(w: "World", place: str, kind: str) -> list:
+    here = {place, *descendants(w, place)}
+    return sorted((s for s in w.sites.values() if s.kind == kind and s.rung in here), key=lambda s: s.id)
+
+
+def _card_store_share(w: "World", token: Token, place: str, args: dict, cause: str) -> list:
+    """A share of the fullest store of that kind at or beneath the place is lost; rounded up, so a stocked place always loses at least one."""
+    kind = args["store"]
+    held = [(-(w.rungs[r].stores or {}).get(kind, 0), r) for r in {place, *descendants(w, place)} if r in w.rungs]
+    most, rid = min(held)
+    lost = -(-(-most) * args["per_mille"] // PER_MILLE)
+    if lost:
+        rung = w.rungs[rid]
+        left = {kind: -most - lost}
+        # A store emptied has no later debit or spoilage write to report it, so this one does.
+        seen = _stock_report(w, rid, left, w.fixtures.get("stock_report"), {}, spoiled=True) if not left[kind] else ()
+        w.write("stores", token, lambda: rung.stores.update(left), record_kind="Rung", fieldname="stores", driver="Event",
+                emits="stores.changed", subject=rid, causes=[cause], observed=seen)
+    return []
+
+
+def _card_site_band(w: "World", token: Token, place: str, args: dict, cause: str) -> list:
+    """The first standing Site of that kind at or beneath the place falls one band: to just under the highest floor it stands at, or to nothing."""
+    floors = w.fixtures.get("band_floors")[args["site"]]
+    for s in _sites_of(w, place, args["site"]):
+        if s.condition <= 0:
+            continue
+        before = s.condition
+        after = max((f for f in floors.values() if f <= before), default=1) - 1
+        mark = len(w._emitted_by_write)
+        w.write("condition", token, lambda s=s, after=after: setattr(s, "condition", max(0, after)), record_kind="Site", fieldname="condition",
+                driver="Event", emits="condition.worn", subject=s.id, causes=[cause])
+        worn = w._emitted_by_write[mark] if len(w._emitted_by_write) > mark else None
+        return _crossings(w, s.id, floors, before, s.condition, worn.id if worn else None)
+    return []
+
+
+def _card_body_step(w: "World", token: Token, place: str, args: dict, cause: str) -> list:
+    """Those who live at the household, or the garrison's men, are lowered one spell step (`Fixtures spell_step`). A card does not kill: a body stops at 1.
+    A named person mends `recovery_step` in the same barrier, so he is down less than a cohort is. [ASSUMPTION; Jordan to correct]"""
+    if w.rungs[place].kind == "hearth":
+        sick = sorted(p for p, home in world_q.residence_of(w).items() if home == place)
+    else:
+        sick = _guard_cohorts(w, place)
+    floors, step, out = w.fixtures.get("band_floors").get("body", {}), int(w.fixtures.get("spell_step")), []
+    for pid in sick:
+        person = w.persons.get(pid)
+        if person is None or person.body <= 1:
+            continue
+        was = person.body
+        mark = len(w._emitted_by_write)
+        w.write("body", token, lambda person=person, lowered=max(1, was - step): setattr(person, "body", lowered),
+                record_kind="Person", fieldname="body", driver="Event", emits="body.changed", subject=pid, causes=[cause])
+        fell = w._emitted_by_write[mark] if len(w._emitted_by_write) > mark else None
+        out.extend(_crossings(w, pid, floors, was, person.body, fell.id if fell else None))
+    return out
+
+
+def _card_garrison_loss(w: "World", token: Token, place: str, args: dict, cause: str) -> list:
+    """Each guard cohort at the place loses a share of its heads, at least one, never below two: a cohort of one is a man and no garrison (`Person.is_cohort`)."""
+    for pid in _guard_cohorts(w, place):
+        person = w.persons[pid]
+        after = max(2, person.weight - max(1, person.weight * args["per_mille"] // PER_MILLE))
+        if after < person.weight:
+            w.write("weight", token, lambda person=person, after=after: setattr(person, "weight", after), record_kind="Person", fieldname="weight",
+                    driver="Event", emits="weight.changed", subject=pid, causes=[cause])
+    return []
+
+
+#: `data/tensions.py::PLACE_EFFECTS` (`set_spell` writes nothing: `world_q.season_spell` reads the `card.spell` Event back), each through the gate.
+CARD_EFFECTS = {"store_share": _card_store_share, "site_band": _card_site_band, "body_step": _card_body_step, "garrison_loss": _card_garrison_loss}
+if set(CARD_EFFECTS) != set(tensions_data.PLACE_EFFECTS) - {"set_spell"}:
+    raise Unspecified("the draw's effects are not the card loader's", "loop/matter.py", needs="one list of effects")
+
+
+def draw_cards(w: "World", token: Token) -> list:
+    """E01 (DRW-1, DRW-2): one card a family a season, within `cards_per_territory`, `cards_per_realm` and `card_recurrence_seasons`. Which place a family falls on,
     which card among those allowed there, and which family goes first are keyed draws on (seed, tick, place, purpose) -- the tick is the year and the season --
-    so one seed gives one draw. Each card that falls is one actorless `card.drawn` Event at its place, its id carried as the Observation
+    so one seed gives one draw. Each card that falls is one actorless Event of `data/tensions.py::CARD_KINDS` at its place, its id carried as the Observation
     `(place, "card:<id>", True)`: at `learns: addressee` the value is None, which no ledger takes (WITNESS), so who stands there learns that some card
-    fell and not which. The Event reaches WITNESS through MATTER's emission buffer, so nothing is returned. The effects (`DRW-2`) are the card's own
-    writes. [ASSUMPTION; Jordan to correct: there is no chance of nothing; within the limits, each family with somewhere to fall does so each season.]"""
+    fell and not which. Its effects (`CARD_EFFECTS`) follow it, each its own write. Every write's Event reaches WITNESS through MATTER's emission buffer;
+    what is returned is the band crossings, which the caller adds. [ASSUMPTION; Jordan to correct: there is no chance of nothing; within the limits, each family with somewhere to fall does so each season.]"""
     deck = [c for c in tensions_data.deck() if c.family in tensions_data.DRAWN_FAMILIES]
     if not deck:
-        return
+        return []
+    crossings: list = []
     keyed = draw_factory(w.world_seed, lambda: w.tick)
     recent = _recently_fallen(w, int(w.fixtures.get("card_recurrence_seasons")))
     per_territory, per_realm = int(w.fixtures.get("cards_per_territory")), int(w.fixtures.get("cards_per_realm"))
@@ -693,11 +772,19 @@ def draw_cards(w: "World", token: Token) -> None:
         card = keyed(place, f"card_pick:{family}").pick(allowed[place])
         ground = world_q.enclosing_territory(w, place) or place
         used[ground] = used.get(ground, 0) + 1
-        prior = w.last_emission_of(CARD_DRAWN, place)
+        kind = (tensions_data.CARD_SPELL if card.spells else
+                tensions_data.CARD_SPREAD if card.scale == "territory" and card.learns == "place" else tensions_data.CARD_DRAWN)
+        prior = w.last_emission_of(kind, place)
         fallen += 1
-        w.write("card", token, lambda: None, record_kind="Rung", fieldname="card", driver="Event", emits=CARD_DRAWN, subject=place,
+        mark = len(w._emitted_by_write)
+        w.write("card", token, lambda: None, record_kind="Rung", fieldname="card", driver="Event", emits=kind, subject=place,
                 causes=[prior] if prior else [ROOT],
-                observed=(Observation(place, f"{CARD_PREDICATE}:{card.id}", True if card.learns == "place" else None),))
+                observed=(Observation(place, f"{tensions_data.CARD_PREDICATE}:{card.id}", True if card.learns == "place" else None),))
+        fell = w._emitted_by_write[mark].id
+        for effect, args in card.effects:
+            crossings.extend(CARD_EFFECTS[effect](w, token, place, args, fell))
+        seen.clear()                                     # a later family's condition reads the world this one left
+    return crossings
 
 
 def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[Event]:
@@ -731,8 +818,16 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
         w.log.append(e); emitted.append(e)
         TRACE.event(e.id, e.kind, e.causes)
 
+    # `requisitionable` is read at the barrier's entry, before the cards and the debit write any `Rung.stores`.
+    stock_mode = w.fixtures.get("stock_report")
+    require_member(stock_mode, STOCK_REPORTS, f"stock report {stock_mode!r} is not in the roster", "H-243",
+                   law="§G -- declare it, default it, sweep it; an unknown arm silently reading `off` would "
+                       "make the sweep report the control twice")
+    stocked_before = ({rid: world_q.requisitionable(w, rid) for rid in w.rungs}
+                      if stock_mode == "crossing" else {})
+
     # E01: THE SEASON'S CARDS, before anything a card may change is read (a drought is read by this season's yield).
-    draw_cards(w, token)
+    emitted.extend(draw_cards(w, token))
 
     # -- TERM MATURATION (#353 `:491-492`) ------------------------------
     # "MATTER matures terms; each maturation is A PERSON'S PAST ACT RIPENING, with `causes[]`
@@ -951,20 +1046,14 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # A larder's stock reaches the seats over it at a CROSSING: MATTER's LAST actorless `stores` write to
     # a rung in this barrier -- the credit write where the rung yields, else the debit write -- carries
     # `_stock_report`'s Observation, and WITNESS deposits it to `world_q.governors_of` and to the write's other witnesses (IN-22's seat
-    # route, unchanged). `requisitionable` is read here, before the debit, which IS the barrier's entry:
-    # no MATTER step above writes `Rung.stores` (the two writes below are the barrier's only ones before the wear step's spoilage write, B12c.03, which
+    # route, unchanged). `requisitionable` was read at the barrier's entry, above the cards (which may
+    # write `Rung.stores`) and the debit (the two writes below are the barrier's only ones before the wear step's spoilage write, B12c.03, which
     # is a rung's last when its rate is nonzero and reports from the stock it leaves). The
     # act-side writers are NOT crossings by this definition and report nothing: `loop/effects_shared.py`'s
     # debit and credit (every effect calling `_debit`/`_shift`: `transfer`, `exchange`, `requisition`, `found`, `build`
     # at RESOLVE, `march` at ENCOUNTER) run actor-borne, between barriers (a larder
     # an act drains or fills enters the next MATTER at its new level, so the act's own flip is never reported), and
     # `harness/scarce.py`'s planted treasury is a builder's write before any season.
-    stock_mode = w.fixtures.get("stock_report")
-    require_member(stock_mode, STOCK_REPORTS, f"stock report {stock_mode!r} is not in the roster", "H-243",
-                   law="§G -- declare it, default it, sweep it; an unknown arm silently reading `off` would "
-                       "make the sweep report the control twice")
-    stocked_before = ({rid: world_q.requisitionable(w, rid) for rid in w.rungs}
-                      if stock_mode == "crossing" else {})
     sub_in = world_q.subsist_input(w)
     sub = _step_call(SUBSIST)(sub_in)
     short_by_person = {pid: dict(kinds) for pid, kinds in sub.short_by_person}
@@ -1074,7 +1163,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                                   fell.id if fell else None))
         # B12b.36 (`07_SE_population_census` (b), (c)): A STARVING COHORT THINS BEFORE IT DIES. `famine_loss` is the per-mille of its weight a cohort whose body stands
         # under the lowest body band's floor loses this season; 0 is THE CONTROL (no read of the floor, no write, death at body 0 as before). The cause is the
-        # `body.changed` just written (`fell`), not a log search. `Person.weight` has TWO runtime writers, both at MATTER: this thinning and the regrowth below (B12b.38, `weight.changed`). ⚠ THE LAYER AMBIGUITY, NAMED AND PICKED (layer-conformance B4):
+        # `body.changed` just written (`fell`), not a log search. `Person.weight` has THREE runtime writers, all at MATTER: this thinning, the regrowth below (B12b.38, `weight.changed`) and a card (`_card_garrison_loss`). ⚠ THE LAYER AMBIGUITY, NAMED AND PICKED (layer-conformance B4):
         # `04` §A.2 lists `weight` under `loop/census`; `holonic` §25 and §29 put deaths at MATTER and bar a clock at CENSUS. The cell is `[MAT, CEN]` (the write matrix),
         # the thinning is written here beside the death it defers, and CENSUS keeps individuation; `04` is not edited.
         loss = w.fixtures.get("famine_loss")

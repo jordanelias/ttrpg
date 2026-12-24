@@ -46,12 +46,12 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
 
     SCOPE. A pair draws iff `e` is a deed (`DEED_KINDS`, the kinds a deed Event deposits) and `pid` is neither the doer of the act that caused `e` (read from the act store through
     `e.causes`; an Event carries no actor), nor the person that act is aimed at (the operand its verb row names as `counterparty`), nor a subject of its changes, nor an end of an edge its changes name (`epistemic._public_edge_ends`: the dismissed, the freed, the robbed). A `public` verb row's deed deposits to the co-present, those the PRECEDENCE HEAD channel (`WITNESS_CHANNELS[0]`,
-    presence) admitted, without a draw: the act's publicity is the channel's eligibility. [ASSUMPTION; medium; Jordan to correct: a public deed still draws for a person a later channel
-    admitted -- basis: the source says "to the co-present", and a seat or a document is not presence.]
+    presence) or his own watch (`WATCH_CHANNEL`, v17 NOTICE/3) admitted, without a draw: the act's publicity is the channel's eligibility. [ASSUMPTION; medium; Jordan to correct: a public deed
+    still draws for a person any other later channel admitted -- basis: the source says "to the co-present", and a seat or a document is not presence.]
 
     ODDS. His pool is `queries/cache.py::notice_pools`' and his net sigma `notice_edges`' (both barrier maps, built beside the presence index: WITNESS computes neither). The obstacle is
     composed by the one composer (`social_contest.roll`, which composes `modules/social_contest/roll.py::obstacle` and rolls `roll_net_continuous` on it): the difficulty of the
-    level `Fixtures.notice_ob` names, raised ONE LEVEL (to the next member of `difficulty_levels`, the heaviest holding at the heaviest) where `ch` is not the precedence head and one
+    level `Fixtures.notice_ob` names, raised ONE LEVEL (to the next member of `difficulty_levels`, the heaviest holding at the heaviest) where `ch` is neither the precedence head nor his own watch (`WATCH_CHANNEL`) and one
     more where the kind is in `rosters.yaml: covert_kinds`, the doer's live cover's `forgery_quality` (`conceal`'s band, as an examination of the cover reads it) where he holds one, and
     (B12c.09, `IS-B3-SE-05`) the `deed_band` member where the deed Event's own `degree` is a band of the ladder: `rosters.yaml: deed_band_step`'s step for it, Overwhelming most and Failure
     not at all (a deed done well is noticed less often; a deed with no band, or a combat degree, lists no term).
@@ -68,7 +68,7 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     aimed = act is not None and counterparty_of(act.verb, act.payload) == pid
     if (act is not None and act.actor == pid) or aimed or EP._location_closed(w, e, pid):
         return None
-    head = ch == EP.WITNESS_CHANNELS[0]
+    head = ch in (EP.WITNESS_CHANNELS[0], EP.WATCH_CHANNEL)      # v17 NOTICE/3: a watch is no harder than standing there
     if head and row is not None and row.public:
         return None
     if any(c.subject and pid in EP._public_edge_ends(w, c.subject) for c in e.changes):      # last: `_tenure_by_id` scans every tenure
