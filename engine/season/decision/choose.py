@@ -898,7 +898,7 @@ def _sample_order(ranked: list, score, p: Person, fx: "Fixtures", draw) -> list:
     ⚠ **ONE CLAUSE OF THE UNIT'S SPEC IS NOT MET, AND IT IS DECLARED RATHER THAN QUIETLY DROPPED.**
     `U4` says *"the draw `purpose` includes the lap (U2)"*. The purpose is instead
     `choice:<verb>:<subject>`, seeded per `(world_seed, tick, person)` by the factory.
-    `season()` runs DELIBERATE `scene_budget` times, `SeasonDriver.lap` is the index, and
+    `season()` runs DELIBERATE `season_laps` times, `SeasonDriver.lap` is the index, and
     `_qualify_by_lap` re-derives act and scene ids through it. The clause is unmet for two
     reasons, and NEITHER is "there is no lap".
 

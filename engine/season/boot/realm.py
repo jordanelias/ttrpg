@@ -31,7 +31,7 @@ from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for
 from ..data.rosters import (SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
-                            faction_prop_id, load_yaml, refuse_a_titled_post_off_its_rung,
+                            faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
 from ..data.geography import geography
 from ..data.pursuits import temperament_pursuits
@@ -47,6 +47,7 @@ from ..state.world import World
 
 GEOGRAPHY = files.GEOGRAPHY_YAML.relative_to(files.REPO_ROOT).as_posix()  # the path's one owner is `data/files.py`
 VENUES = "engine/season/venues.yaml"
+VENUES_DIR = files.VENUES_DIR
 ROSTER = "engine/season/npcs.yaml"
 
 
@@ -274,6 +275,62 @@ def _load(rel):
     return load_yaml((files.REPO_ROOT / rel).read_text(encoding="utf-8"))
 
 
+def venues() -> dict:
+    """`venues.yaml` with its fragments (`venues/*.yaml`, X0) merged; a planned-works id met twice is refused.
+
+    X1: a fragment MAY carry `settlements: {<geography code>: {quarters: [...], buildings: [...]}}`, the quarters and buildings THAT settlement
+    has beside its type's. One block per settlement across the fragments; a building row is a type row's shape; its quarter is one the settlement
+    has; a quarter or slug the settlement already has is refused."""
+    ven = _load(VENUES)
+    blocks: dict = {}
+    for name, more in read_fragments(VENUES_DIR, {"planned_works": list, "settlements": dict}):
+        ven["planned_works"] = [*(ven.get("planned_works") or []), *(more.get("planned_works") or [])]
+        for sid, block in (more.get("settlements") or {}).items():
+            _settlement_block(ven, sid, block, f"venues/{name} -- {sid}", blocks)
+    if blocks:
+        ven["settlements"] = blocks
+    ids = [r.get("id") for r in ven.get("planned_works") or [] if isinstance(r, dict)]
+    repeated = sorted({str(i) for i in ids if ids.count(i) > 1})
+    if repeated:
+        raise Forbidden(f"venues.yaml and venues/*.yaml carry more than one `planned_works` row under the id(s) {repeated}",
+                        "engine/season/venues -- planned_works", needs="one row per `id`", law="X0 -- an id met twice is refused")
+    return ven
+
+
+BUILDING_REQUIRED = frozenset({"slug", "name", "quarter", "serves"})
+
+
+def _settlement_block(ven: dict, sid, block, where: str, blocks: dict) -> None:
+    """One fragment's per-settlement block, checked against geography and the settlement's type, into `blocks`."""
+    def refuse(what: str, needs: str):
+        raise Unspecified(f"{where}: {what}", where, needs=needs, law="X1 -- a settlement's own quarters and buildings")
+    places = _load(GEOGRAPHY)["settlements"]
+    if sid not in places:
+        refuse("no settlement of the geography file", "a geography code, `S-nnn`")
+    if sid in blocks:
+        refuse("a second block for this settlement", "one block per settlement")
+    if not isinstance(block, dict) or set(block) - {"quarters", "buildings"}:
+        refuse(f"the block is {block!r}", "`quarters:` and `buildings:` and nothing else")
+    kind = places[sid]["type"]
+    quarters, buildings = list(ven["quarters"][kind]), [b["slug"] for b in ven["buildings"][kind]]
+    if any(not isinstance(block.get(k, []), list) for k in ("quarters", "buildings")):
+        refuse(f"the block is {block!r}", "`quarters:` and `buildings:` are lists")
+    for q in block.get("quarters") or []:
+        if not isinstance(q, str) or q in quarters:
+            refuse(f"quarter {q!r}", "a new quarter name")
+        quarters.append(q)
+    for b in block.get("buildings") or []:
+        if not isinstance(b, dict) or not BUILDING_REQUIRED <= set(b) or set(b) - BUILDING_REQUIRED - {"site"}:
+            refuse(f"building {b!r}", f"the keys {sorted(BUILDING_REQUIRED)}, and `site` if it has one")
+        if not all(isinstance(b[k], str) and b[k] for k in ("slug", "name", "quarter")) or not isinstance(b["serves"], list) \
+                or not all(isinstance(s, str) for s in b["serves"]):
+            refuse(f"building {b!r}", "`slug`, `name` and `quarter` strings and a `serves:` list of strings")
+        if b["quarter"] not in quarters or b["slug"] in buildings:
+            refuse(f"building {b['slug']!r}", "a new slug, a quarter the settlement has and a `serves:` list")
+        buildings.append(b["slug"])
+    blocks[sid] = block
+
+
 _slug = slug  # an id fragment, `data/rosters.py::slug`'s: one owner, since `settlement_rung_id` is built on it
 
 
@@ -399,7 +456,7 @@ def _institutions() -> list:
     global _INST_CACHE
     if _INST_CACHE is not None:
         return _INST_CACHE
-    ven = _load(VENUES)
+    ven = venues()
     order = list(ven.get("seat_precedence") or [])
     seats = set(ven.get("seats") or {})
     if set(order) != seats:
@@ -496,7 +553,7 @@ def concerns_of(case: dict, by_name: dict) -> tuple:
 # them reads as it always did (CR-107): `label` (one word), `heritage` (a `Person.heritage` member) and `conviction`
 # (`data/affiliations.py::conviction_map`'s `{affiliation: intensity}`). `faction:` is HELD (CR-107b) and so refused as undeclared.
 COHORT_REQUIRED = frozenset({"rung", "weight"})
-COHORT_FIELDS = COHORT_REQUIRED | {"label", "heritage", "conviction"}
+COHORT_FIELDS = COHORT_REQUIRED | {"label", "heritage", "conviction", "side"}
 # The id a cohort's `Person` (and its `person` rung) is minted under: this prefix, the rung it lives in and, where the row
 # carries a `label`, `_<label>`. One cohort per `(rung, label)`, so those two are the whole of what distinguishes two of them.
 COHORT_PREFIX = "cohort_"
@@ -514,6 +571,14 @@ def _cohort_label(row: dict, n: int) -> str | None:
             needs="one lowercase word (letters and digits, a letter first), or no label",
             law="CR-107 -- a label closes the cohort's id, so it is one word and not free text")
     return v
+
+
+def _cohort_side(row: dict, n: int) -> None:
+    """X1: a row MAY name its `side:`, a `rosters.yaml: factions` member. Validated only; nothing is minted from it (P02). Not `faction:`,
+    which stays refused while CR-107b is held."""
+    if row.get("side") is not None:
+        require_member(row["side"], FACTIONS, f"`cohorts.yaml` row {n} ({row['rung']!r}) has side {row['side']!r}, which is no faction",
+                       "engine/season/cohorts.yaml", law="X1 -- a cohort's side is a rostered faction")
 
 
 def _cohort_traits(row: dict, n: int) -> tuple:
@@ -570,6 +635,7 @@ def cohort_rows(text: str | None = None) -> list:
                     "individual, which this file never does")
         label = _cohort_label(row, n)
         _cohort_traits(row, n)
+        _cohort_side(row, n)
         if (row["rung"], label) in seen:
             raise Unspecified(
                 f"`cohorts.yaml` names {row['rung']!r} twice" + (f" with the label {label!r}" if label else " with no label"),
@@ -1639,7 +1705,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     declared-but-unread row and `01_AXIOMS.md` ID-13 calls such a thing *"a mechanism that does not
     exist, wearing a schema's clothes"*.
     """
-    geo, ven = _load(GEOGRAPHY), _load(VENUES)
+    geo, ven = _load(GEOGRAPHY), venues()
     # `H-241`, B22.36: THE SHIPPED REALM'S FIXTURES are `DEFAULT_FIXTURES.sweep(*REALM_SWEEP)` (`data/fixtures.py`, the one sweep, named once), which is
     # `REALM_FIXTURES`; since B22.36 its one override is False (the levy decides a field's size, not the treasury's ration). A capped realm is a reduced
     # harness realm whose treasuries are not the shipped ones and reads `DEFAULT_FIXTURES`; a caller that hands its own `fixtures` (a sweep, a control)
@@ -1762,11 +1828,12 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                 f"A settlement with no building holds nobody and would vanish from the world "
                 f"silently. Known: {sorted(ven['buildings'])}")
         srid = settlement_rung_id(sid)
-        for q in ven["quarters"][kind]:
+        own = (ven.get("settlements") or {}).get(sid) or {}          # X1: what this settlement has beside its type's
+        for q in [*ven["quarters"][kind], *(own.get("quarters") or [])]:
             qid = f"q_{_slug(sid)}_{q}"
             w.rungs[qid] = Rung(qid, "community")
             w.add_tenure(Tenure(f"t_{qid}_in", qid, srid, "contain", 0))
-        for b in ven["buildings"][kind]:
+        for b in [*ven["buildings"][kind], *(own.get("buildings") or [])]:
             bid = f"b_{_slug(sid)}_{b['slug']}"
             w.rungs[bid] = Rung(bid, "hearth")
             # THE FIFTH ANCHOR FORM (v10 IN-45): a building is `{hearth: "<geography code>:<slug>"}`, so a
@@ -2541,6 +2608,6 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # B22.23 (`14_VERBS_MILITARY_C` Edit 7; `Fixtures armies_at_build`): THE ARMIES THE WORLD IS MADE WITH, the last step, through the fold: `off` (shipped) none, `empty` each faction's first waging leader's empty army,
     # `mustered` the preset army raised and organised. A realm capped to a reduced cast seats whoever it seats, and the arm reads that.
     if w.fixtures.get("armies_at_build") != "off":
-        from ..harness import army_presets      # inside: the harness folds acts through the loop, which reads this module
+        from . import army_presets              # inside: it folds acts through the loop, which reads this module
         army_presets.install(w, organise=w.fixtures.get("armies_at_build") == "mustered")
     return w
