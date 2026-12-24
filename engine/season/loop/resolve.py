@@ -25,12 +25,14 @@ from ..data.rosters import (CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVE
                             SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND,
                             require_member, require_use_site, task_share)
 
+from types import SimpleNamespace
 from typing import Any, Optional
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
 from ..data.verbs import (COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
                           PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, social_roll_verbs)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
+from ..decision.choose import occasion_of
 from ..loop.effects import EFFECTS
 from ..loop.predicates import REQUIRES_PREDICATES, office_named_by
 from ..loop.sides import _contests_of, seat_named_by, sides_of    # `_contests_of` lives in sides.py (B10-08 close)
@@ -374,6 +376,15 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
     if sc is None:
         return []
     occ = getattr(sc, "occasion", None)
+    # v17 S2: AN ACT THAT ANSWERS A STAMPED OCCASION IS PROMPTED BY WHAT OPENED THAT THING, not by the question it rode on. `occasion_of`
+    # is the one matcher (the act's subject, or the slot its `occasion_answers` row names). An id the question is itself ABOUT keeps the
+    # question's Event below; a thing with no opening Event in the log (a standing want) is prompted by nothing.
+    person = w.persons.get(a.actor)
+    if occ is not None and person is not None:
+        answered = occasion_of(person, SimpleNamespace(verb=a.verb, subject=subject_of(a),
+                                                       operands=a.payload if isinstance(a.payload, dict) else {}), occ, w.fixtures)
+        if answered is not None and answered[0] not in occ.asked_about():
+            return _opening_of(w, a, occ, answered[0])
     # Batch B-I close (F1): AN ACT ON A CLASSED REFERENT ANSWERS THE STANDING OCCASION, NOT THE
     # QUESTION IT RODE ON. A vacancy, a seat told of or a writ held is stamped onto whatever
     # question the person answers (`queries/world_q.py::questions_for`, IN-53 D1), so that
@@ -391,15 +402,22 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
     subj = subject_of(a)
     if (subj and subj not in (occ.asked_about() if occ is not None else ())
             and any(r == subj for r, _ in getattr(occ, "classes", ()))):
-        if not w.fixtures.get("standing_occasion_cause"):
-            return []
-        cls = next(c for r, c in occ.classes if r == subj)
+        return _opening_of(w, a, occ, subj)
+    return [c for c in occasioned_by(w, occ) if c != a.id]
+
+
+def _opening_of(w: "World", a: Act, occ, thing: str) -> list:
+    """THE EVENT THAT OPENED THE STANDING OCCASION ON `thing` -- at most one id, so `causes[]` does not fan (B09.12). Every class the
+    question carries `thing` as is asked in its order, and the first kind `rosters.yaml: standing_occasion_opened_by` lists that was
+    written about it answers; `[]` where the log holds none, or `standing_occasion_cause` is off."""
+    if not w.fixtures.get("standing_occasion_cause"):
+        return []
+    for cls in (c for r, c in occ.classes if r == thing):
         for kind in STANDING_OCCASION_OPENED_BY.get(cls, ()):
-            eid = w.last_emission_of(kind, subj, written=True)
+            eid = w.last_emission_of(kind, thing, written=True)
             if eid is not None and eid != a.id:
                 return [eid]
-        return []
-    return [c for c in occasioned_by(w, occ) if c != a.id]
+    return []
 
 def _clause_read(a: Act, clause: str) -> Observation:
     """B25.27: THE READ A REFUSAL NAMES ITS CLAUSE BY, `(the act's subject, "clause:<name>", False)` -- the subject is the operand the act names (the actor for an act naming
@@ -2027,7 +2045,12 @@ def _act_events(self, w: "World", a: Act, kinds, changes=None, degree=None,
             "declares. 04 §B.13 #7 / F.20b -- the Event-kind roster is derived from every emission "
             "column (verb rows' `emits`/`emits_on_refusal`, `write_matrix.yaml`, `rosters.yaml: "
             "fold_kinds`); a definition living as a literal in a body is what ID-12 refuses.")
-    cited = list(dict.fromkeys([a.id, *((formed_by,) if formed_by else ()), *self._occasion_ids(w, a)]))
+    occasion = self._occasion_ids(w, a)
+    cited = list(dict.fromkeys([a.id, *((formed_by,) if formed_by else ()), *occasion]))
+    # v17 S2: WHAT PROMPTED THE ACT (`state/attribution.py::prompt_of`). The first fold's answer stands: a deferred act folds again at
+    # ENCOUNTER, after the log has gained this season's Events.
+    if a.prompt is None:
+        a.prompt = formed_by or (occasion[0] if occasion else None)
     return [Event(H(w.world_seed, w.tick, a.actor, f"{k}:{a.id}"),
                   k, list(changes or []), list(cited), w.tick,
                   degree=degree, observed=observed, ending=ending)
