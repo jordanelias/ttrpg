@@ -98,6 +98,11 @@ questions about process (its J1, J2, J3, J7) are not repeated here.
 | 8 | The ninety-day season rewrites five ratified architecture rows. One of them reverses your earlier ruling that a refused approach costs a slot, on the strength of "I think proposing a refused scene shouldn't cost a slot". Are the words yours to approve before the day season merges? | `11_time.md` J1; head J6; part 2 rule 1 | Yes: it is built on its own branch and not merged until you have read the text. A refused approach costs the day and none of the five. | If you would word a row differently, the text changes. If you did not mean to reverse the earlier ruling, being refused costs one of the five again. If you do not answer, the game keeps five laps a season. |
 | 9 | When an officer holds a meeting, makes an arrest or fights because they were ordered to, does it use one of their own five? | new: `11_time.md` X7 against the verb interrogation | Yes. | Under the default an officer carries out at most five such orders a season and puts the rest off, so a lord needs several officers. If no, a lord with willing officers meets, arrests and fights through them without limit, held back only by their days. |
 
+Two more from the day-season design pages (`14_days_design.md`), both affecting only the held spine:
+
+| 10 | Must a judge be at the court to judge? | M.D6 | Yes. | At seed 0, 36 settlements have a bench and a judge stands in 7 of them, so there are fewer rulings. If no, judges rule from wherever they are. |
+| 11 | Is every office holder out of reach of a passing word, so that one must go and see them? | the time model's X8 | Yes. | That is 33 of the 46 named people: speaking to them costs a meeting. If no, a passing word reaches them free. |
+
 One thing only Jordan can supply, which is not a decision: an export of the Valoria wiki (`13_content.md` §6).
 
 ## 7. Not settled here
