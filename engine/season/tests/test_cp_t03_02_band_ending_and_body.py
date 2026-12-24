@@ -255,7 +255,7 @@ def test_the_struck_man_names_who_struck_him():
     ACTOR in every one, and he forms `fight` on him in the `defence` context."""
     from ..decision.options import _OPPONENT_DEED_KINDS, opening_set
     from ..state.carriers import Question, View
-    checked = 0
+    checked, too_hurt = 0, 0
     for i in range(40):
         w = P.tiny_world()
         d = SeasonDriver(w)
@@ -277,9 +277,15 @@ def test_the_struck_man_names_who_struck_him():
         q = Question("q:sk", "need", (ACTOR,), ACTOR, classes=())
         opened = [c for c in opening_set(w.persons[SUBJECT], View(SUBJECT, [], w.fixtures.get("view_k"), q), q, w.fixtures)
                   if c.verb == "fight" and c.subject == ACTOR]
+        # B51.10 (R-12, R-27; `Fixtures body_band_offers`): strictly under the lowest body band a person is offered no contest he would start, a `fight` back included
+        floor = w.fixtures.get("band_floors")["body"]["withdrawal_only"]
+        if w.persons[SUBJECT].body < floor:
+            assert not opened, (i, w.persons[SUBJECT].body, "a man under the lowest band was offered a `fight`")
+            too_hurt += 1
+            continue
         assert opened, (i, "no `fight` on his attacker in the defence context")
         checked += 1
-    assert checked >= 7, checked
+    assert checked >= 7 and too_hurt >= 1, (checked, too_hurt)
 
 
 def _own_wound_doer(w, holder, pid):
