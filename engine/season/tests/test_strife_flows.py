@@ -1393,6 +1393,112 @@ def test_an_occupier_on_a_rung_it_does_not_hold_opens_occupation_until_it_seizes
     assert [e.conditions for e in _eras(own)] == [()]
 
 
+# --- S3c: one reading of the troubles that stand ---------------------------------------------------------------------------------
+
+def _release(w, eid, tid, tick):
+    w.log.append(Event(eid, "commitment.ended", [P.apparatus_receipt(w, tid, "set", "Tenure", "until")], [ROOT], tick))
+
+
+def test_troubles_reads_one_row_per_matter_and_a_court_reads_only_the_standing_ones():
+    """S3c (v17): two wars between the same two sides are two matters with two lengths; a second commit to a standing war adds
+    none, and it closes only when the last commit goes; a war closed two seasons ago gives a court no war row."""
+    from engine.season.data.rosters import faction_prop_id
+    foe = faction_prop_id("Hafenmark")
+    w = _crowned()
+    first = _war(w, "war_1", "fac_valorsmark", foe, tick=1)
+    w.add_tenure(Tenure("t_second", "p_low", "war_1", "commit", 2))                 # a member who joins the same war
+    joined = P.apparatus_receipt(w, "t_second", "set", "Tenure", "since")
+    w.log.append(Event("e_join", "war.declared", [joined], [ROOT], 2))
+    w.fixtures = w.fixtures.sweep("court_reads_strife", True)
+    assert [(t.kind, t.opened, t.closed) for t in W.troubles(w)] == [("civil_war", "e_war_1", None)]
+    assert W.strife_in_force(w) == "war"
+    _release(w, "e_end_1", first, 3)
+    assert [t.closed for t in W.troubles(w)] == [None]                              # one commit still wages it
+    _release(w, "e_end_join", "t_second", 3)
+    (t,) = W.troubles(w)
+    assert (t.kind, t.opened_season, t.closed_season, t.sides, t.major) == ("civil_war", 1, 3, ("fac_valorsmark", foe), True)
+    _war(w, "war_2", "fac_valorsmark", foe, tick=4)
+    rows = W.troubles(w)
+    assert [(t.opened, t.opened_season, t.closed_season) for t in rows] == [("e_war_1", 1, 3), ("e_war_2", 4, None)]
+    _release(w, "e_end_2", "t_war_2", 5)
+    w.tick = 7
+    assert [t.closed for t in W.troubles(w)].count(None) == 0 and W.strife_in_force(w) is None
+
+
+def _seize(w, rung, taker, tick):
+    """A `rung.seized` as `_eff_seize` writes it: the `hold` on the rung closes, the seizer's opens, both named by the Event."""
+    edges = [t for t in w.tenures if t.kind == "hold" and t.live and t.object == rung]
+    for t in edges:
+        t.until = tick
+    w.add_tenure(Tenure(f"t_seize_{rung}_{tick}", taker, rung, "hold", tick))
+    w.acts.append(Act(id=f"a_seize_{tick}", actor=taker, verb="seize", payload={"subject": rung}))
+    receipts = [P.apparatus_receipt(w, f"t_seize_{rung}_{tick}", "set", "Tenure", "since")]
+    receipts += [P.apparatus_receipt(w, t.id, "set", "Tenure", "until") for t in edges]
+    w.log.append(Event(f"e_seize_{tick}", "rung.seized", receipts, [f"a_seize_{tick}"], tick))
+    return f"e_seize_{tick}"
+
+
+def test_troubles_names_the_matter_of_a_contest_and_of_an_occupation():
+    w = _crowned()
+    ev(w, "e_close", "tenure.closed", [_SEAT], tick=1)
+    ev(w, "c1", "succession.claimed", ["S"], actor="p_low", verb="claim", payload={"subject": _SEAT}, tick=2)
+    ev(w, "c2", "succession.claimed", ["S"], actor="p_mid", verb="claim", payload={"subject": _SEAT}, tick=3)
+    w.add_tenure(Tenure("t_haf", "p_other", "fac_hafenmark", "commit", 0))
+    w.acts.append(Act(id="a_arr", actor="p_other", verb="march", payload={"subject": "D"}))
+    w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, "D", "set", "Event", "exists")], ["a_arr"], 3))
+    got = [(t.kind, t.place, t.sides, t.opened) for t in W.troubles(w)]
+    assert got == [("contested", w.offices[_SEAT].rung, ("p_low", "p_mid"), "c2"),
+                   ("occupation", "D", (W.faction_of(w, "p_other"), W.holder_faction_of(w, "D")), "e_arr")], got
+    w.add_tenure(Tenure("t_haf2", "p_mid", "fac_hafenmark", "commit", 0))            # a second occupier of the same rung
+    w.acts.append(Act(id="a_arr2", actor="p_mid", verb="march", payload={"subject": "D"}))
+    w.log.append(Event("e_arr2", "army.arrived", [P.apparatus_receipt(w, "D", "set", "Event", "exists")], ["a_arr2"], 4))
+    before = W.holder_faction_of(w, "D")
+    seized = _seize(w, "D", "p_other", 5)                                            # one seizure ends it for both commanders
+    occupations = [t for t in W.troubles(w) if t.kind == "occupation"]
+    assert [(t.opened, t.closed) for t in occupations] == [("e_arr", seized)]          # two commanders of one faction: one matter
+    assert {t.sides for t in occupations} == {(W.faction_of(w, "p_other"), before)}  # against the holder as they stood, not today's
+    assert W.holder_faction_of(w, "D") != before                                     # control: the rung did change hands
+
+
+def test_two_commanders_of_one_faction_in_one_town_are_one_occupation_until_the_last_leaves():
+    w = _crowned()
+    def march(eid, who, to, tick):
+        w.acts.append(Act(id=f"a_{eid}", actor=who, verb="march", payload={"subject": to}))
+        w.log.append(Event(eid, "army.arrived", [P.apparatus_receipt(w, to, "set", "Event", "exists")], [f"a_{eid}"], tick))
+    for who in ("p_other", "p_mid"):
+        w.add_tenure(Tenure(f"t_haf_{who}", who, "fac_hafenmark", "commit", 0))
+    march("m1", "p_other", "D", 2)
+    march("m2", "p_mid", "D", 2)
+    march("m3", "p_other", "S3", 3)                                                   # one commander leaves: it stands on
+    assert [(t.opened, t.closed) for t in W.troubles(w) if t.place == "D"] == [("m1", None)]
+    march("m4", "p_mid", "S3", 4)
+    assert [(t.opened, t.closed) for t in W.troubles(w) if t.place == "D"] == [("m1", "m4")]
+
+
+def test_the_span_report_reads_each_war_off_troubles_with_its_own_opening_and_closing():
+    from engine.season.data.rosters import faction_prop_id
+    from engine.season.harness import spans as SPANS
+    foe = faction_prop_id("Hafenmark")
+    w = _crowned()
+    first = _war(w, "war_1", "fac_valorsmark", foe, tick=1)
+    _release(w, "e_end_1", first, 3)
+    _war(w, "war_2", "fac_valorsmark", foe, tick=4)
+    w.tick = 6
+    wars = [(s.opened, s.closed, len(s.acts)) for s in SPANS.report(w).of("strife") if s.name.startswith("civil war")]
+    assert wars == [(1, 3, 1), (4, None, 1)]
+
+
+def test_one_seizure_ending_two_occupations_leaves_no_occupation_standing():
+    w = _crowned()
+    for n, who in enumerate(("p_other", "p_mid"), 2):
+        w.add_tenure(Tenure(f"t_haf_{who}", who, "fac_hafenmark", "commit", 0))
+        w.acts.append(Act(id=f"a_arr_{who}", actor=who, verb="march", payload={"subject": "D"}))
+        w.log.append(Event(f"e_arr_{who}", "army.arrived", [P.apparatus_receipt(w, "D", "set", "Event", "exists")], [f"a_arr_{who}"], n))
+    assert _eras(w)[-1].conditions == ("occupation",)                                   # control: it stands before the seizure
+    _seize(w, "D", "p_other", 5)
+    assert _eras(w)[-1].conditions == ()
+
+
 # --- B38.60: a strand concludes on its closing move's drawn degree ----------------------------------------------------------------
 
 def _closing(degree, kind="matter.determined"):

@@ -127,7 +127,7 @@ from ..state.carriers import Claim, Person, Proposition, Question, Said, Site, T
 from ..state.containment import descendants, edges_of, parent_of  # noqa: F401 -- re-exported
 # ⚠ AND `ancestry`/`home_of` BY THE SAME ROUTE: the write gate's `determination` basis asks the
 # bench's containment test of the party's home. Same function objects.
-from ..state.containment import ancestry, home_map, home_of  # noqa: F401 -- re-exported
+from ..state.containment import ancestry, home_map, home_of, home_of_one  # noqa: F401 -- re-exported
 # B21.59: the residence kind and the one-person read live in `state/containment.py` (the gate reads a residence); `RESIDE_KIND` is read as
 # `world_q.RESIDE_KIND` by boot, the loop and the harness, so it is the one name here that is re-exported as well as used.
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
@@ -1648,7 +1648,7 @@ def place_of(w: World, x: Optional[str], homes: Optional[dict] = None) -> Option
     edit to make here."""
     if x in w.persons:
         if homes is None:
-            return home_of(w).get(x)
+            return home_of_one(w, x)
         # `homes` is the barrier's `cache.home_index(w)`: the same map `home_of(w)` would build, read without
         # rebuilding it per call. The row `home_of` would have traced is still written.
         TRACE.query("home_of", "resolver")
@@ -10236,7 +10236,7 @@ def _seat_named(rd: _StrifeReading, e, seat: str) -> tuple:
 
 def _rule_replay(w: World, rd: _StrifeReading, seat: Optional[str] = None) -> tuple:
     """`((standing, holder), [Turn, ...])`: the head seat's rule as the LOG says it stood at the start, and each turn of it, by one replay (the
-    holder is a local; the Tenures an Event names are read from the live store, so a holder who has since DIED is not found (`state/world.py` drops a dead person's tenures): A STATED LIMIT: a missed rule turn leaves two eras merged, and `presented`, `within_stamped` and `strife_in_force` (the court's read, `court_reads_strife`) read the merged one). A turn is an Event of `tenure.opened` or `tenure.closed` naming the seat, or an `arrest.made` /
+    holder is a local; the Tenures an Event names are read from the live store, so a holder who has since DIED is not found (`state/world.py` drops a dead person's tenures): A STATED LIMIT: a missed rule turn leaves two eras merged, and `presented` and `within_stamped` read the merged one). A turn is an Event of `tenure.opened` or `tenure.closed` naming the seat, or an `arrest.made` /
     `detention.ended` whose `detain` edge's subject is the seat's holder at that point of the replay; a closing and an opening of one act
     (a conferral) are ONE turn, at the later Event. The start is the seat's `hold` Tenure no log Event opened, else vacant, else, when the
     first Event on the seat is a closing, a holder the log never names. `[ASSUMPTION; medium; Jordan to correct; revert: rule turns on
@@ -10314,24 +10314,36 @@ def _claims_standing(rd: _StrifeReading) -> list:
     return rd.memo.setdefault("claims", [])
 
 
-def _contested_opens(e, a, rd: _StrifeReading) -> bool:
+class Opening(NamedTuple):
+    """What an opening row of `ERA_CONDITION_READERS` says it opened (S3c): `matter` tells one trouble of a kind from another
+    while it stands (a closing row answers the same key), `place` the rung it is at or `None`, `sides` who stands against whom."""
+    matter: str
+    place: Optional[str]
+    sides: tuple
+
+
+def _contested_opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
     """`contested` opens on the SECOND `succession.claimed` on the head seat (`_claimed_seat`, `_content_matter`'s reader): one claim is a claim."""
     if e.kind != "succession.claimed" or rd.head_seat is None:
-        return False
+        return None
     hit = _claimed_seat(rd, e, a)
     if hit is None or hit[1] != rd.head_seat:
-        return False
-    _claims_standing(rd).append(e.id)
-    return len(_claims_standing(rd)) == 2
+        return None
+    claims = _claims_standing(rd)
+    claims.append(a.actor if a is not None else None)
+    if len(claims) != 2:
+        return None
+    office = rd.w.offices.get(rd.head_seat)
+    return Opening(rd.head_seat, office.rung if office is not None else None, tuple(dict.fromkeys(x for x in claims if x is not None)))
 
 
-def _contested_closes(e, a, rd: _StrifeReading) -> bool:
+def _contested_closes(e, a, rd: _StrifeReading) -> tuple:
     """`contested` closes when a holder is seated on the head seat (`SEAT_OPENING_KINDS`: a conferral's `tenure.opened`, or an heir's `succession.claimed`), so no claim stands."""
     if e.kind not in SEAT_OPENING_KINDS or rd.head_seat is None or not _seat_named(rd, e, rd.head_seat)[0]:
-        return False
+        return ()
     claims = _claims_standing(rd)
     was, claims[:] = len(claims) >= 2, []
-    return was
+    return (rd.head_seat,) if was else ()
 
 
 def _war_commit(rd: _StrifeReading, e) -> Optional[tuple]:
@@ -10351,70 +10363,104 @@ def _war_side(p) -> str:
 
 
 def _war_opens(side: str) -> Callable:
-    def opens(e, a, rd: _StrifeReading) -> bool:
-        """A commit to a WAR Proposition opens the war it is: the declarer's own, as `declare` writes it (`war.declared`, whose act the gate held to
-        a seat that wages), or a `commitment.made` by a member who `may_wage` NOW (a stated live-state limit). Counted once per edge."""
+    def opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
+        """A commit to a WAR Proposition wages the war it is: the declarer's own, as `declare` writes it (`war.declared`, whose act the gate held to
+        a seat that wages), or a `commitment.made` by a member who `may_wage` NOW (a stated live-state limit). THE WAR IS ITS PROPOSITION (S3c): it
+        opens on the first counted commit while none stands, and a further one is the same war. `declare` mints a Proposition per act, so a new
+        declaration after the war ended is another. Its sides are the Proposition's two factions; it is at no one rung."""
         if e.kind not in (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND):
-            return False
+            return None
         hit = _war_commit(rd, e)
-        if hit is None or _war_side(hit[1]) != side or hit[0].id in rd.memo.setdefault("wars", {}):
-            return False
+        wars = rd.memo.setdefault("wars", {})          # counted commit edge -> (side, its war's Proposition)
+        if hit is None or _war_side(hit[1]) != side or hit[0].id in wars:
+            return None
         t, p = hit
         if e.kind == COMMITMENT_MADE_KIND and not any(t.subject in members(rd.w, f) and may_wage(rd.w, t.subject, f) for f in (p.subject, p.value)):
-            return False
-        rd.memo["wars"][t.id] = side
-        return True
+            return None
+        stood = any(war == p.id for _, war in wars.values())
+        wars[t.id] = (side, p.id)
+        return None if stood else Opening(p.id, None, (p.subject, p.value))
     return opens
 
 
 def _war_closes(side: str) -> Callable:
-    def closes(e, a, rd: _StrifeReading) -> bool:
+    def closes(e, a, rd: _StrifeReading) -> tuple:
         """The closing of a counted commit (`commitment.ended`, the owner's own `until`): the war stands while any one does."""
         if e.kind != CREED_RELEASE_KIND:
-            return False
+            return ()
         wars = rd.memo.setdefault("wars", {})
-        gone = [c.subject for c in e.changes if wars.get(c.subject) == side]
-        for g in gone:
-            del wars[g]
-        return bool(gone)
+        gone = [c.subject for c in e.changes if wars.get(c.subject, (None,))[0] == side]
+        ended = {wars.pop(g)[1] for g in gone if g in wars}
+        return tuple(sorted(ended - {war for _, war in wars.values()}))
     return closes
 
 
-def _occupation_opens(e, a, rd: _StrifeReading) -> bool:
+def _occupation_opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
     """`occupation` opens on an army's arrival (`army.arrived`) at a rung held by a faction other than its own commander's. The rung is the arrival
     act's `subject` operand, as `march_side` reads it; the holder is read from the live holds (the stated limit of `holder_faction_of`)."""
     if e.kind != ARMY_ARRIVED_KIND or a is None or not isinstance(a.payload, dict) or a.payload.get("subject") not in rd.w.rungs:
-        return False
+        return None
     rung = a.payload["subject"]
-    holder, mine = holder_faction_of(rd.w, rung), faction_of(rd.w, a.actor)
-    if holder is None or mine is None or holder == mine or rd.memo.get("occupying", {}).get(a.actor) == rung:
-        return False                                          # a repeat arrival at the rung he already stands on opens nothing: the one closing would leave it standing
-    rd.memo.setdefault("occupying", {})[a.actor] = rung
-    return True
+    holder, mine = _holder_before_taking(rd, rung), faction_of(rd.w, a.actor)
+    occ = rd.memo.setdefault("occupying", {})          # commander -> the matter they stand in, `(faction, rung)`
+    if holder is None or mine is None or holder == mine or occ.get(a.actor, (None, None))[1] == rung:
+        return None                                          # a repeat arrival at the rung he already stands on opens nothing: the one closing would leave it standing
+    stood = (mine, rung) in occ.values()
+    occ[a.actor] = (mine, rung)
+    return None if stood else Opening(_occupation_matter(mine, rung), rung, (mine, holder))
 
 
-def _occupation_closes(e, a, rd: _StrifeReading) -> bool:
-    """`occupation` closes when the occupier leaves (his army arrives at another rung) or a `rung.seized` names the rung he stands on."""
+def _holder_before_taking(rd: _StrifeReading, rung: str) -> Optional[str]:
+    """The faction holding `rung` at the Event being read (`rd.memo["at"]`, its log position). A later `seize` moves the hold, so an arrival read
+    against today's holder would find the occupier on its own ground: the first later `rung.seized` that writes a `hold` on this rung answers with
+    the holder of the edge it closed, or, closing none, with the holder above it. No such Event: today's holder (`holder_faction_of`)."""
+    for x in rd.w.log[rd.memo["at"] + 1:]:
+        if x.kind != SEIZED_KIND:
+            continue
+        edges = [(c, t) for c in x.changes for t in [rd.tenures.get(c.subject)] if t is not None and t.kind == "hold" and t.object == rung]
+        if not edges:
+            continue
+        closed = next((t for c, t in edges if c.field == "until"), None)
+        if closed is not None:
+            return faction_holding(rd.w, closed.subject)
+        above = rd.ancestry(rung)[1:]
+        return holder_faction_of(rd.w, above[0]) if above else None
+    return holder_faction_of(rd.w, rung)
+
+
+def _occupation_matter(faction: str, rung: str) -> str:
+    return f"{faction}@{rung}"
+
+
+def _occupation_closes(e, a, rd: _StrifeReading) -> tuple:
+    """`occupation` closes when its last commander leaves (their army arrives at another rung) or a `rung.seized` names the rung. It is ONE matter per
+    faction and rung, however many of that faction's commanders stand there."""
     occ = rd.memo.setdefault("occupying", {})
-    if e.kind == ARMY_ARRIVED_KIND and a is not None and isinstance(a.payload, dict) and occ.get(a.actor) not in (None, a.payload.get("subject")):
-        del occ[a.actor]
-        return True
+    if e.kind == ARMY_ARRIVED_KIND and a is not None and isinstance(a.payload, dict) and a.actor in occ and occ[a.actor][1] != a.payload.get("subject"):
+        left = occ.pop(a.actor)
+        return () if left in occ.values() else (_occupation_matter(*left),)
     if e.kind == SEIZED_KIND:
         named = {c.subject for c in e.changes} | ({a.payload.get("subject")} if a is not None and isinstance(a.payload, dict) else set())
-        gone = [who for who, r in occ.items() if r in named]
-        for who in gone:
-            del occ[who]
-        return bool(gone)
-    return False
+        gone = [who for who, (_, rung) in occ.items() if rung in named]
+        return tuple(sorted({_occupation_matter(*occ.pop(who)) for who in gone}))
+    return ()
 
 
-def _kind_is(kind: str) -> Callable:
-    """A row whose Event IS its own turn: MATTER writes one where a hardship begins and one where it ends (`loop/matter.py::_hardship_crossings`)."""
-    return lambda e, a, rd: e.kind == kind
+def _hardship_opens(kind: str) -> Callable:
+    """A row whose Event IS its own turn: MATTER writes one where a hardship begins (`loop/matter.py::_hardship_crossings`), naming the place in `observed`. One matter per place, between no one."""
+    def opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
+        place = e.observed[0].subject if e.kind == kind else None
+        return Opening(place, place, ()) if place is not None else None
+    return opens
 
 
-#: B38.59: THE ONE TABLE OF THE ERA'S NAMED CONDITIONS, `{condition: (opens(e, a, rd) -> bool, closes(e, a, rd) -> bool)}`, read by `_reader_turns` over the log
-#: in order (`rd.memo` carries what a row remembers). `troubled` is read off the strands (`_troubled_turns`) and has no row. `schism` has none
+def _hardship_closes(kind: str) -> Callable:
+    """The end MATTER writes where a hardship's shortage is over: it closes the matter of the place it names."""
+    return lambda e, a, rd: (e.observed[0].subject,) if e.kind == kind else ()
+
+
+#: B38.59: THE ONE TABLE OF THE ERA'S NAMED CONDITIONS, `{condition: (opens(e, a, rd) -> Opening | None, closes(e, a, rd) -> (matter, ...))}`, read by
+#: `_reader_marks` over the log in order (`rd.memo` carries what a row remembers). `troubled` is read off the strands (`_troubled_turns`) and has no row. `schism` has none
 #: (`faction_q.influence_rung` exists now; no row reads a schism from it yet), so it reads `n/a`, never absent
 #: (`era_condition_na`). `minority` is a rule standing, B39's. A-86's conversion turn needs B38.17's `creed_bodies` and is not read here.
 ERA_HUNGER = "hunger"                  # one settlement's: read, and never an era's cut
@@ -10423,8 +10469,8 @@ ERA_CONDITION_READERS = {
     "civil_war": (_war_opens("civil_war"), _war_closes("civil_war")),
     "foreign_war": (_war_opens("foreign_war"), _war_closes("foreign_war")),
     "occupation": (_occupation_opens, _occupation_closes),
-    "dearth": (_kind_is(DEARTH_BEGAN), _kind_is(DEARTH_ENDED)),
-    ERA_HUNGER: (_kind_is(HUNGER_BEGAN), _kind_is(HUNGER_ENDED)),
+    "dearth": (_hardship_opens(DEARTH_BEGAN), _hardship_closes(DEARTH_ENDED)),
+    ERA_HUNGER: (_hardship_opens(HUNGER_BEGAN), _hardship_closes(HUNGER_ENDED)),
 }
 for _c in ERA_CONDITION_READERS:
     require_member(_c, ERA_CONDITIONS, f"era condition reader {_c!r} is not in the roster", "B38.59", law="rosters.yaml -- era_conditions")
@@ -10446,19 +10492,65 @@ def era_condition_na() -> tuple:
                  and (c not in ERA_CONDITION_READERS or any(k not in EVENT_KINDS for k in _ERA_EMITS.get(c, ("<no kind>",)))))
 
 
-def _reader_turns(w: World, rd: _StrifeReading) -> list:
-    """Each `ERA_CONDITION_READERS` row over the log, in order: a closing then an opening per Event, as `Turn`s of the row's condition."""
+def _reader_marks(w: World, rd: _StrifeReading):
+    """Each `ERA_CONDITION_READERS` row over the log, in order, a closing then an opening per Event: `(position, Event, condition, matter, Opening)`,
+    one per matter opened or closed; `Opening` is `None` for a closing."""
     kinds = frozenset(k for c in ERA_CONDITION_READERS for k in _ERA_EMITS.get(c, ()))
-    out: list = []
     for i, e in enumerate(w.log):
         if e.kind not in kinds:
             continue
         a = causing_act(w, e)
+        rd.memo["at"] = i
         for cond, (opens, closes) in ERA_CONDITION_READERS.items():
-            if closes(e, a, rd):
-                out.append(Turn(e.id, i, cond, True, False))
-            if opens(e, a, rd):
-                out.append(Turn(e.id, i, cond, False, True))
+            for matter in closes(e, a, rd):
+                yield i, e, cond, matter, None
+            opening = opens(e, a, rd)
+            if opening is not None:
+                yield i, e, cond, opening.matter, opening
+
+
+def _reader_turns(w: World, rd: _StrifeReading) -> list:
+    """`_reader_marks` as `Turn`s of each row's condition."""
+    return [Turn(e.id, i, cond, opening is None, opening is not None) for i, e, cond, _, opening in _reader_marks(w, rd)]
+
+
+#: S3c: the kinds of trouble that are MAJOR: while one stands the realm does not enter peace and the game does not end (v17 S4, S8; only a war ENDS a
+#: standing peace, `COORD/20_reconciled.md` N4). `troubled` by itself is not major; a hardship of one place is not.
+MAJOR_TROUBLES = ("contested", "civil_war", "foreign_war", "occupation", "dearth", "schism")
+for _c in MAJOR_TROUBLES:
+    require_member(_c, ERA_CONDITIONS, f"major trouble {_c!r} is not in the roster", "B38.59", law="rosters.yaml -- era_conditions")
+del _c
+
+
+class Trouble(NamedTuple):
+    """One matter that has troubled the realm (S3c): its kind (an `ERA_CONDITION_READERS` row), where and between whom, the Event and
+    season that opened it, and those that closed it, `None` while it stands. `sides` are read at the opening: the two claimants (person ids)
+    of a `contested`, faction ids for every other kind."""
+    kind: str
+    place: Optional[str]
+    sides: tuple
+    opened: str
+    opened_season: int
+    closed: Optional[str]
+    closed_season: Optional[int]
+    major: bool
+
+
+def troubles(w: World) -> list:
+    """THE ONE READING OF THE TROUBLES (S3c): one `Trouble` per matter, in the log order of its opening, computed when read, stored nowhere.
+    STATED LIMITS, each of the live world read over the old log. The Tenures an Event names are read from the live store, and a dead person's
+    are dropped (`state/world.py`), so a war waged only by the dead is not listed, and one they opened dates from its oldest living commit.
+    An occupation's commander is read by today's faction, so one whose commander has died or left is not listed or names the new side; its holder is
+    read back across a later `seize` (`_holder_before_taking`) but not across a conferral. A joiner's commit counts only while he `may_wage`."""
+    out: list = []
+    standing: dict = {}                       # (kind, matter) -> its row's position in `out`
+    for _, e, cond, matter, opening in _reader_marks(w, _StrifeReading(w)):
+        if opening is None:
+            at = standing.pop((cond, matter))
+            out[at] = out[at]._replace(closed=e.id, closed_season=e.emitted_at)
+        else:
+            standing[(cond, matter)] = len(out)
+            out.append(Trouble(cond, opening.place, opening.sides, e.id, e.emitted_at, None, None, cond in MAJOR_TROUBLES))
     return out
 
 
@@ -10973,12 +11065,12 @@ def lawful(w: World, row: dict, in_force: Optional[str] = None) -> bool:
 
 
 def strife_in_force(w: World) -> Optional[str]:
-    """B51.06 (J-3; R-8): THE STRIFE ROW A COURT READS -- the `arrangements.yaml: context.strife` key of the era's standing conditions, or `None` where none of them is mapped (the caller's
-    own `peace`). A Query computed when read, nothing stored (T-a): the conditions the realm's open era (B38.57) has stood under, `Era.conditions`, each mapped by
-    `context.strife_of` (a condition the map does not name, `troubled`, `contested`, `occupation`, reads nothing); where several map, the row with the highest `unrest`, the first in the
-    roster's order on a tie `[ASSUMPTION; medium; Jordan to correct; revert: the first standing]`. `Era.conditions` is every condition that stood at any point inside the era, so one that
-    closed while another still stood is read with it. The age is not read here: it stays `plain` (R-7)."""
-    rows = [CONTEXT["strife_of"][c] for c in open_era(flows_in(w)).conditions if c in CONTEXT["strife_of"]]
+    """B51.06 (J-3; R-8): THE STRIFE ROW A COURT READS -- the `arrangements.yaml: context.strife` key of the conditions standing NOW, or `None` where none of them is mapped (the caller's
+    own `peace`). A Query computed when read, nothing stored (T-a): the kinds of the `troubles` still open (S3c; a trouble that has closed is not read, though the era it stood in runs
+    on), each mapped by `context.strife_of` (a condition the map does not name, `contested`, `occupation`, reads nothing); where several map, the row with the highest `unrest`, the first in
+    the roster's order on a tie `[ASSUMPTION; medium; Jordan to correct; revert: the first standing]`. The age is not read here: it stays `plain` (R-7)."""
+    standing = {t.kind for t in troubles(w) if t.closed is None}
+    rows = [CONTEXT["strife_of"][c] for c in ERA_CONDITIONS if c in standing and c in CONTEXT["strife_of"]]
     return max(rows, key=lambda r: CONTEXT["strife"][r]["unrest"]) if rows else None
 
 

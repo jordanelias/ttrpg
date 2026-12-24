@@ -645,3 +645,14 @@ def test_matter_records_the_hardship_and_it_harms_and_prompts_no_one():
     logged = [e for e in w.log if e.kind.startswith(("hunger.", "dearth."))]
     assert [e.kind for e in logged] == ["hunger.began", "hunger.began", "dearth.began"]
     assert all(e.changes == [] for e in logged) and not {e.id for e in logged} & {e.id for e in emitted}
+
+
+def test_troubles_reads_each_towns_hunger_as_its_own_matter_and_the_dearth_as_major():
+    """v17 S3c's reading over the hardship rows: one matter per town and one for the realm, each closed by its own Event."""
+    w = _four_towns()
+    _feed(w, "s0", "s1", seasons=0)
+    _season_of_hardship(w)
+    _feed(w, "s0", seasons=10)
+    _season_of_hardship(w)
+    got = [(t.kind, t.place, t.closed is None, t.major) for t in W.troubles(w)]
+    assert got == [("hunger", "s0", False, False), ("hunger", "s1", True, False), ("dearth", "R", True, True)], got
