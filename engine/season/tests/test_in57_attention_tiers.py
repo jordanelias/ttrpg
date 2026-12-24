@@ -415,7 +415,7 @@ def test_witness_stamps_doer_exactly_on_the_holders_own_acts(season_1):
         for c in p.ledger:
             if c.id not in dep:
                 continue
-            if c.predicate in sat:
+            if c.predicate in sat and not c.chain:         # what he saw there himself; told of a sitting by another he may well be its subject, and is asked as any told claim is
                 # B24p.99: a SITTING claim (B24p.22) is what a man saw ANOTHER do in a room (`_sitting_claims`: "a man holds no claim of
                 # himself"), so it records no act of its holder's whatever caused the Event, even a sitting his own act opened: `doer` None.
                 assert c.doer is None and c.subject != p.id, (p.id, c)
