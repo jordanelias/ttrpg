@@ -34,7 +34,7 @@ pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on
 CHANCE = DEFAULT_FIXTURES.get("connection_chance")   # the shipped on-arm; the control is the sweep to 0.0 (not the notice arm)
 SEASONS = 1                   # the fewest that give `checked >= 100` (CLAUDE.md §0.4 pt 6)
 SEED = 0                     # the one-seed fixtures' realm; the band claim (3) is NOT read off one seed: it pools BAND_SEEDS (below)
-BAND_SEEDS = (0, 1, 2, 3, 4, 5, 6, 7)    # R04.c7: one seed's keyed draws are one sample of a draw, and a single-seed band picks its seed (seed 1 read 71/147 = 0.483 at 0.6, z -2.9; seeds 0 / 2 / 3 read 129/215, 130/214, 111/180), so the share is pooled; eight seeds, not four, since seeds 0-3 later read 521/935 = 0.557 (z -2.7) while seeds 4-19 read 2335/3915 = 0.596 (n about 1970)
+BAND_SEEDS = tuple(range(16))    # v17 NEWS/2: seeds 0-7 then read 1112/1957 = 0.568 (z -2.9) with every eligible witness connected exactly when his draw was under the chance (0 of 3867 otherwise, seeds 0-15), and 8-15 read 1156/1910 = 0.605; the sample is doubled, which narrows the band. R04.c7: one seed's keyed draws are one sample of a draw, and a single-seed band picks its seed (seed 1 read 71/147 = 0.483 at 0.6, z -2.9; seeds 0 / 2 / 3 read 129/215, 130/214, 111/180), so the share is pooled; eight seeds, not four, since seeds 0-3 later read 521/935 = 0.557 (z -2.7) while seeds 4-19 read 2335/3915 = 0.596 (n about 1970)
 
 
 def _play(chance=None, seasons=SEASONS, seed=SEED):

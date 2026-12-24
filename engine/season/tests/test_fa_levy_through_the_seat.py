@@ -143,13 +143,15 @@ def test_army_presets_mint_three_armies_by_seated_leaders():
     # B21b.02 (the guards ship on): the three guard cohorts are governed by the Crown's holdings, 15 -> 18 (`_governed_cohorts`' reading)
     # B11F1.04 (51 authored cohort rows, 14 settlements now hold two cohorts): the Crown's holdings hold 6 more and Varfell's 8 more, 18 -> 24 and 10 -> 18; Hafenmark's
     # settlements take none. The raised set is still compared with the faction's raisable cohorts, by name, above: that is what this test observes; the count only pins the realm.
-    assert counts == {HAFEN: 10, CROWN: 24, VARFELL: 18}, counts
+    # B37.16 (the four heads live on their seat's ground): the Duchess's and the Duke's guard cohorts moved with them off the Crown's ground, 10 -> 11, 24 -> 22, 18 -> 19.
+    assert counts == {HAFEN: 11, CROWN: 22, VARFELL: 19}, counts
     assert "heavy_infantry" in foot_seen, "vacuous unless some faction's cohorts reach a fortress's barracks"
 
 
 def test_a_seated_resident_is_not_levied_unless_sworn_or_revocable():
     w = _duke_with_army()
-    cohort = _cohorts(w, VARFELL)[0]
+    # B37.16: the Duke's own guard now lives on Varfell ground and is sworn to his seat already, which is the tie this test plants below; it asks of a cohort that is not sworn
+    cohort = next(c for c in _cohorts(w, VARFELL) if not any(t.subject == c and t.kind == "oblige" and t.object == DUKE_SEAT and t.live for t in w.tenures))
     assert gate.may_levy(w, DUKE, DUKE_SEAT, cohort, VARFELL), "control: an unseated resident is levied through the seat whose land he lives on"
     # he comes to hold a seat of his own, on the same ground: living there is no longer enough
     w.offices["off_hall_warden"] = Office("off_hall_warden", "Warden", "terr_T12", [], faction="Varfell")
