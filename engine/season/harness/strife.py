@@ -841,7 +841,7 @@ def strands_block(w, seed: int, resolvable=None, earlier=None, numbers=None) -> 
                    f"opening {opened_on(s):<18} {'concluded' if done[s.id] else 'open':<9} "
                    f"state={state[s.id]:<9} subject={len(s.subject)} "
                    f"incompatible-span {world_q.incompatible_span(w, s)}  {seq[:60]}")
-    arms = Counter(r[0] for s in fl.strands for r in world_q.open_referents(w, s.parties, s.referents))
+    arms = Counter(r[0] for s in fl.strands for r in world_q.open_referents(w, s.parties, s.referents, frozenset(m.event for m in s.moves)))
     out.append("  open referents over the strands, by arm (an arm at 0 is vacuous in this world): "
                + ", ".join(f"{k} {arms[k]}" for k in (DETAIN_KIND, BAN_KIND, "at_war", "docketed")))
     slots, grouped = world_q.presented(w, fl)

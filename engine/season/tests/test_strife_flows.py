@@ -223,6 +223,60 @@ def _st(rung, *moves, parties=()):
                     frozenset(parties))
 
 
+def test_a_restraint_its_own_acts_did_not_make_leaves_the_strand_concluded():
+    """S3d (v17): a captive taken in an unrelated matter holds nothing open."""
+    w, _, _ = _ceded_world()
+    w.add_tenure(Tenure("t_other", "p_low", "off_duke", DETAIN_KIND, 0))                 # no Event of the strand opened it
+    (s,) = W.flows_in(w).strands
+    assert W.open_referents(w, s.parties, s.referents, frozenset(m.event for m in s.moves)) == [] and W.concluded(w, s)
+
+
+def _captured(w, captive, captor, tick):
+    """A `person.captured` as `capture` writes it: the edge, and the act of the man who took them."""
+    w.add_tenure(Tenure("t_cap", captive, "off_duke", DETAIN_KIND, tick))
+    ev(w, "e_cap", "person.captured", ["t_cap", captive], actor=captor, verb="capture", payload={"subject": captive}, tick=tick)
+
+
+def test_a_war_with_a_captive_of_it_still_held_reads_open_until_the_release():
+    from engine.season.data.rosters import faction_prop_id
+    foe = faction_prop_id("Hafenmark")
+    w = _crowned()
+    w.add_tenure(Tenure("t_haf", "p_low", "fac_hafenmark", "commit", 0))
+    w.add_tenure(Tenure("t_val", "p_mid", "fac_valorsmark", "commit", 0))
+    first = _war(w, "war_1", "fac_valorsmark", foe, tick=1)
+    _captured(w, "p_low", "p_mid", 2)                                                  # taken between the two sides while it stands
+    _release(w, "e_end", first, 3)
+    assert [t.closed for t in W.troubles(w)] == [None]                                 # the commits have ended, the captive is held
+    next(t for t in w.tenures if t.id == "t_cap").until = 5
+    w.log.append(Event("e_free", "detention.ended", [P.apparatus_receipt(w, "t_cap", "set", "Tenure", "until")], [ROOT], 5))
+    assert [(t.closed, t.closed_season) for t in W.troubles(w)] == [("e_free", 5)]
+
+
+def test_a_captive_taken_in_an_unrelated_matter_does_not_hold_a_war_open():
+    from engine.season.data.rosters import faction_prop_id
+    w = _crowned()
+    w.add_tenure(Tenure("t_haf", "p_low", "fac_hafenmark", "commit", 0))
+    first = _war(w, "war_1", "fac_valorsmark", faction_prop_id("Hafenmark"), tick=1)
+    _captured(w, "p_far", "p_mid", 2)                                                  # neither on a side of this war
+    _release(w, "e_end", first, 3)
+    assert [t.closed for t in W.troubles(w)] == ["e_end"]
+
+
+def test_a_quarrel_whose_other_side_is_wholly_dead_with_no_kin_is_over():
+    for kin in (False, True):
+        w = _world()
+        if kin:
+            w.add_tenure(Tenure("t_kin", "p_other", "p_mid", "kin", 0, payload="parent"))
+        e = ev(w, "e1", "field.lost", ["S", "p_mid"], actor="p_low", verb="fight", tick=1)
+        ev(w, "e_died", "person.died", ["p_mid"], tick=2)
+        for t in w.tenures:
+            if t.kind == "kin" and t.object == "p_mid":
+                t.until = 2                                                             # the death cascade closes it
+        w.persons.pop("p_mid")
+        (s,) = [s for s in W.flows_in(w).strands if e.id in {m.event for m in s.moves}]
+        assert W.concluded(w, s) is (not kin), kin
+
+
 def test_presented_types_a_duchy_s_two_slots_and_groups_the_rest_under_the_era():
     """A1, A2 on a hand-built reading (`flows_in` merges any strand sharing a referent with an era move into
     that move's strand, so a duchy tributary is built here by hand). At duchy D: a TRIBUTARY (shares S2 with
@@ -259,14 +313,17 @@ def test_an_open_referent_keeps_the_era_open(arm, monkeypatch):
     w, _, _ = _ceded_world()
     assert W.open_era(W.flows_in(w)).conditions == ()               # control: with nothing open it concludes
     if arm == "detain":
-        w.add_tenure(Tenure("t_cr76_held", "p_low", "off_duke", DETAIN_KIND, 0))
+        w.add_tenure(Tenure("t_cr76_held", "p_low", "off_duke", DETAIN_KIND, 2))
+        ev(w, "e_taken", "arrest.made", ["t_cr76_held", "p_low", "p_mid"], tick=2)      # the strand's own act made it
+        ev(w, "e3", "rung.ceded", ["S", "S2", "p_low", "p_mid"], tick=3)                # and a terminal move lands after
     elif arm == "docket":
         w.docket.append({"date": None, "matter": "S2", W.DOCKET_ARRANGEMENT: None, W.DOCKET_PETITION: None})
     else:
         _fake_war(monkeypatch)
     fl = W.flows_in(w)
     assert W.open_era(fl).conditions == ("troubled",), arm
-    assert W.open_referents(w, fl.strands[0].parties, fl.strands[0].referents), arm
+    s0 = fl.strands[0]
+    assert W.open_referents(w, s0.parties, s0.referents, frozenset(m.event for m in s0.moves)), arm
 
 
 def test_a_person_within_the_realm_flow_need_not_hold_any_of_its_moves():
@@ -775,9 +832,9 @@ def test_an_arrester_once_a_prisoner_is_not_restrained_by_the_arrest_he_made():
     p = w.persons["p_other"]
     # the stratum of the `arrest` row (`contested_physical`): a sighting of the arrester at ANOTHER stratum (giving, speaking) is not a sighting of the arrest (B27 close, `_KIND_STRATA` as `person_q.deed_doer` reads it)
     p.ledger.append(Claim("c_seen_other", "p_other", "p_low", "seen", Seen("binding_decision", None, "p_mid", None), 1, "firsthand", 50, "own"))
-    assert W.open_referents_known(w, p, {"p_low", "p_mid"}) == [("restrained", "p_low"), ("restrained", "p_mid")]      # CONTROL: a sighting at another stratum exonerates no one
+    assert W.open_referents_known(w, p, {"p_low", "p_mid"}, moves=frozenset(c.id for c in p.ledger)) == [("restrained", "p_low"), ("restrained", "p_mid")]      # CONTROL: a sighting at another stratum exonerates no one
     p.ledger.append(Claim("c_seen_arrest", "p_other", "p_low", "seen", Seen("contested_physical", None, "p_mid", None), 1, "firsthand", 50, "own"))
-    assert W.open_referents_known(w, p, {"p_low", "p_mid"}) == [("restrained", "p_low")]
+    assert W.open_referents_known(w, p, {"p_low", "p_mid"}, moves=frozenset(c.id for c in p.ledger)) == [("restrained", "p_low")]
 
 
 def test_his_reading_of_a_record_claim_does_not_move_when_the_record_changes_hands():
@@ -917,7 +974,7 @@ def test_the_person_reading_reads_no_act_store(monkeypatch):
     p = w.persons["p_low"]
     want = read_ids(w, p)
     assert want and not all(done for _, _, done in want)              # the stubs below meet a real reading, one held open by the scan
-    assert W.open_referents_known(w, p, {"p_other"}) == [("restrained", "p_other")]
+    assert W.open_referents_known(w, p, {"p_other"}, moves=frozenset(c.id for c in p.ledger)) == [("restrained", "p_other")]
     monkeypatch.setattr(w, "acts", _NoStore())
     monkeypatch.setattr(w, "log", _NoStore())
     from engine.season.state import attribution
@@ -1209,6 +1266,7 @@ def test_the_last_condition_closing_ends_the_era():
     # control: an open referent keeps it troubled (a live `detain`)
     w2 = _crowned()
     w2.add_tenure(Tenure("t_held", "p_low", "off_duke", DETAIN_KIND, 0))
+    ev(w2, "e0", "arrest.made", ["t_held", "p_low", "S"], tick=1)   # the strand's own act made the restraint
     ev(w2, "e1", "field.lost", ["S", "S2", "p_low"], tick=1)
     ev(w2, "e2", "rung.ceded", ["S", "S2", "p_low"], tick=2)
     assert _eras(w2)[-1].conditions == ("troubled",) and not _eras(w2)[-1].concluded
