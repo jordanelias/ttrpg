@@ -18,7 +18,6 @@ from ..data.rosters import _ROSTERS, PURSUIT_AXES, refusable
 from ..decision import choose as _choose
 from ..decision import options as _options
 from ..loop.driver import SeasonDriver, resolvable_verbs
-from ..state.carriers import effort_of, subject_of
 from .test_cr21_cells import _deontological_axis
 
 
@@ -103,32 +102,34 @@ def test_forgone_scores_exceed_released_lead(monkeypatch):
     monkeypatch.setattr(data_verbs, "ALIGNMENT", table)
     monkeypatch.setitem(_ROSTERS["pursuit_axes"], "refusable", {axis: [planted]})
 
-    scored: list = []                     # (actor, verb, subject, score), in scoring order, cleared at each release
+    # Keyed by the CANDIDATE, held here so no id is reused (v17 M.C): a person packs as many scenes as his days carry, and two may be led by one verb on one subject.
+    scored: list = []                     # (candidate, score), in scoring order, cleared at each release
     inner_terms, inner_release = _choose.score_terms, _choose.release
     seen = {"scenes": 0, "forgone": 0, "struck_persons": 0}
 
     def spy_terms(p, c, fx, memo, odds=None, q=None):
         t = inner_terms(p, c, fx, memo, odds, q)
-        scored.append((p.id, c.verb, c.subject or "", (c.operands or {}).get("effort", 0), _choose.score_total(t)))
+        scored.append((c, _choose.score_total(t)))
         return t
 
     def spy_release(p, ranked, n_scenes, fx, mint, q, geo=None):
+        # the Scene's lead is the candidate the packer asks `forgone_of` about, once a Scene, in the Scenes' order: the settled one, whatever effort the packing strips off its act
+        leads, ask = [], ranked.forgone_of
+        ranked.forgone_of = lambda lead, chunk: (leads.append(lead), ask(lead, chunk))[1]
         scenes = inner_release(p, ranked, n_scenes, fx, mint, q, geo)
-        # B25.04: a drawn act is scored once per effort it may spend and the Scene's lead is the settled one, so the oracle keys a score by (verb, subject, effort), as the act carries it
-        seg, scored[:] = dict(((v, s, e), sc) for _, v, s, e, sc in scored), []
+        score, struck = {id(c): sc for c, sc in scored}, [(c.subject or "", sc) for c, sc in scored if c.verb == planted]
+        assert len(leads) == len(scenes)
         margin = _options.scruple(planted, axis, _options.refusal_tolerance(p, axis))
         seen["struck_persons"] += margin > 0
-        for sc in scenes:
+        for sc, first in zip(scenes, leads):
             lead = sc.acts[0]
-            # R08.in/1: the Scene's lead scored what the chooser SETTLED for it, the kept effort variant's score, though the budget may strip the effort off the act it packs
-            # (`pack_scenes`, "done at effort 0"); the settled candidate is the one `ranked` carries for that (verb, subject)
-            settled = {(c.verb, c.subject): (c.operands or {}).get("effort", 0) for c in ranked}
-            lead_score = seg[(lead.verb, subject_of(lead), settled.get((lead.verb, subject_of(lead)), effort_of(lead)))]
-            want = {(planted, s) for (v, s, e) in seg if v == planted and margin > 0 and seg[(v, s, e)] > lead_score}
+            assert first.verb == lead.verb
+            want = {(planted, s) for s, one in struck if margin > 0 and one > score[id(first)]}
             assert {(v, s) for v, s, _ in sc.forgone} == want, (p.id, lead.verb, sc.forgone, want)
             assert all(m == margin and m > 0 for _, _, m in sc.forgone)
             seen["scenes"] += 1
             seen["forgone"] += len(sc.forgone)
+        scored.clear()
         return scenes
 
     monkeypatch.setattr(_choose, "score_terms", spy_terms)

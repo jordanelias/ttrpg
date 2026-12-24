@@ -23,6 +23,7 @@ from ..queries import world_q
 from ..seam.wrappers.sigma import _bench_of
 from ..state import gate as G
 from ..state.carriers import Office, Tenure
+from ._gov_fixtures import church_land
 from .test_u7_remit import DUKE, OUTSIDER, PARTY, SEAT, _act, _determine, _fold, _kinds, _knows, _open, _petition, _world
 
 CHURCH, CLERIC = "off_dicastery", "p_other"              # `tiny_world`'s Church seat, and the man given it
@@ -34,6 +35,7 @@ def _church_world(scope: bool, **fx):
     w, d = _world(**fx)
     w.offices[CHURCH] = Office(CHURCH, "Dicastery", "S", ["issue", "determine"], faction="Church of Solmund", scope_rung="R" if scope else "S")
     w.add_tenure(Tenure("t_cleric", CLERIC, CHURCH, "hold", since=0))
+    church_land(w, "R")
     return w, d
 
 
@@ -80,6 +82,8 @@ def test_the_king_neither_sits_nor_judges_a_church_row_matter():
     king = next(t.subject for t in w.tenures if t.kind == "hold" and t.object == "off_king" and t.live)
     cleric = next(t.subject for t in w.tenures if t.kind == "hold" and t.object == "off_confessor" and t.live)
     assert AUTHORITY_BY_FACTION[w.offices["off_king"].faction] == "polity" and AUTHORITY_BY_FACTION[w.offices["off_confessor"].faction] == "church"
+    for on in (king, cleric):                      # REA-1: both stand on Crown land at build, which no Church court reaches without leave
+        church_land(w, world_q.place_of(w, on))
     assert G.may_determine(w, king, "off_king", cleric, CROWN_ROW) and not G.may_determine(w, king, "off_king", cleric, CHURCH_ROW)
     assert G.may_determine(w, cleric, "off_confessor", king, CHURCH_ROW) and not G.may_determine(w, cleric, "off_confessor", king, CROWN_ROW)
     venue = world_q.place_of(w, cleric)

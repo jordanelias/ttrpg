@@ -25,10 +25,12 @@ def test_the_report_places_every_act_by_the_games_own_eras_and_strands_and_chang
     flows = world_q.flows_in(w)
     assert len(r.of("era")) == len(flows.eras)
     act_of = SPANS.CH._act_of(w)
-    troubles = len(world_q.troubles(w))                 # the report's strife is the strands, then one span per standing or ended trouble
-    strands = r.of("strife")[:len(r.of("strife")) - troubles]
-    assert len(strands) == len(flows.strands) >= 1
-    assert sorted(sorted(s.acts) for s in strands) == sorted(sorted({act_of[m.event].id for m in s.moves if m.event in act_of}) for s in flows.strands)
+    strands = r.of("strife")
+    rows = world_q.troubles(w)                                                  # the report adds one strife span per trouble to the strands'
+    assert len(flows.strands) >= 1 and len(strands) == len(flows.strands) + len(rows)
+    assert sorted(sorted(s.acts) for s in strands) == sorted([sorted({act_of[m.event].id for m in s.moves if m.event in act_of}) for s in flows.strands]
+                                                             + [sorted({act_of[e].id for e in (t.opened, t.closed) if e in act_of}) for t in rows])
+    assert rows and not any(s.name.endswith(": ") for s in strands)             # a trouble between no one is named by its place
     assert r.of("arc") and all(s.people and s.length(r.last) >= 1 for s in r.of("arc"))
     acted = SPANS._Acts(w).tick
     assert all(acted[a] >= s.opened for s in r.of("arc") if s.place is None for a in s.acts)
