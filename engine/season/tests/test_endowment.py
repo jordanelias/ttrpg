@@ -16,6 +16,7 @@ import hashlib
 
 import pytest
 
+from ..boot import realm as boot_realm
 from ..boot.realm import _slug, build_realm
 from ..data import fixtures as FX
 from ..data.fixtures import DEFAULT_FIXTURES, SUBSISTENCE_X1, endowment_for
@@ -96,9 +97,19 @@ def test_a_territory_with_a_settlement_and_no_row_refuses_at_load():
     assert refused == 6
 
 
-def test_uniform_mints_todays_site_ids():
+def test_uniform_mints_todays_site_ids(tmp_path, monkeypatch):
+    """The stored digest is of the world the type rows alone build. The shipped world is exactly that id set, plus each `venues/` fragment building's own
+    Sites (its dwelling, and its `site:` if it has one), less the dwelling of a building a fragment `drop`s."""
+    shipped = build_realm(0, fixtures=UNIFORM)
+    blocks = boot_realm.venues().get("settlements") or {}
+    added = {f"s_{_slug(sid)}_{b['slug']}_{kind}" for sid, block in blocks.items() for b in block.get("buildings") or []
+             for kind in ["dwelling", *([b["site"]["kind"]] if "site" in b else [])]}
+    dropped = {f"s_{_slug(sid)}_{slug}_dwelling" for sid, block in blocks.items() for slug in block.get("drop") or []}
+    monkeypatch.setattr(boot_realm, "VENUES_DIR", tmp_path)
     w = build_realm(0, fixtures=UNIFORM)
     ids = sorted(w.sites)
+    assert added and not added & set(ids) and dropped <= set(ids)
+    assert set(shipped.sites) == (set(ids) - dropped) | added
     assert (len(ids), hashlib.md5("\n".join(ids).encode()).hexdigest()) == (UNIFORM_SITE_COUNT, UNIFORM_SITE_DIGEST)
     checked = 0
     for sid in geography()["settlements"]:

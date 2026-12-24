@@ -159,7 +159,7 @@ def notice_pools(w: "World") -> dict:
     """The barrier-scoped `{person id: his pool for noticing a deed}` map (B11.66; `18_DETERMINISM_notice_is_a_draw` edit 2, D-74 B), built once per barrier, for every
     person, from the `notice` site's `dice` row: the one pool rule (`sigma_leverage.pool_of`) on his held rank in the row's skill, `pool_default` where he holds none (an
     untrained witness reads the untrained score, as `pool.score` does) -- the row's own `add:` and `floor:` fixtures through `pool.pool_pair`, `(0, 0)` where it names none.
-    It exists so `epistemic.notice`, which runs inside WITNESS, reads a map and computes no pool there (04 §A.2); WITNESS builds it at its entry, beside `presence_index`, and
+    It exists so `notice.notice`, which runs inside WITNESS, reads a map and computes no pool there (04 §A.2); WITNESS builds it at its entry, beside `presence_index`, and
     only at `notice_arm: on`, so at the control nothing is read.
 
     VALID FOR THE SAME REASON AND ONLY WHERE `presence_index` IS: the barrier is the invalidation, and nothing WITNESS writes moves a held skill. A direct caller that
