@@ -24,6 +24,7 @@ from engine.season.seam.contest import Resolution
 from engine.season.seam.ladder import field_degree
 from engine.season.state.carriers import Act, Proposition
 
+from ._dispatch_realm import undrawn
 from ._field_outcomes import field_outcome, side
 from .test_b23_04_seize_place import _copy, _formed
 from .test_b23_land import DUCHESS, DUCHY_SEAT, HAFENMARK, _fold, _march
@@ -46,6 +47,7 @@ def _patch_field(monkeypatch, outcome):
     from engine.season.seam.wrappers import mass_battle as MB
     entry = SimpleNamespace(fn=lambda inp, rng, **_: outcome)
     monkeypatch.setattr(MB, "entry_for", lambda prize, module: (entry, None))
+    monkeypatch.setattr(MB, "squad_field", lambda w, inp: False)      # B30.05: a person-vs-person field routes to the squad entry, which this patch does not stand in for (`test_march.py::_patch_won`)
 
 
 def _seated_field(w):
@@ -66,7 +68,8 @@ def _mint_army(w, commander):
     """Mints the commander's faction's army through the real fold. The holder of the Record is its commander."""
     w.step, w.frozen = Step.RESOLVE, False
     a = w.acts.append(MM.act_for(w, commander, "create_record"))
-    assert "record.created" in [e.kind for e in SeasonDriver(w).resolve(mint_token(w, WriteClass.ACTS), [a], w.fixtures.get("contest_max_depth"))]
+    with undrawn(w):
+        assert "record.created" in [e.kind for e in SeasonDriver(w).resolve(mint_token(w, WriteClass.ACTS), [a], w.fixtures.get("contest_max_depth"))]
 
 
 # ---- B23.08 ----------------------------------------------------------------------------------------------------------------------

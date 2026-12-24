@@ -198,8 +198,8 @@ def _one_pass(w: World) -> World:
     `scene_budget` is untouched, so `ask_budget()` and every measurement resting on it are what
     they were.
 
-    ⚠ IT IS NOT `scene_budget = 1`, WHICH IS THE TICK'S OWN CONTROL ARM: that shrinks the budget
-    too and would change what these probes measure."""
+    ⚠ IT IS NOT `season_laps = 1`, WHICH IS THE TICK'S OWN CONTROL ARM: that changes how many laps
+    the season runs and would change what these probes measure."""
     w.fixtures = w.fixtures.sweep("scenes_per_lap", w.fixtures.get("scene_budget"))
     return w
 
@@ -2160,7 +2160,7 @@ def a13():
 def a14():
     """THE WITHIN-SEASON HALF OF `H-56`, RE-POINTED AT `R-03` (plan position IN-43). This probe
     raised `Collision` -- 'no reaction inside a season' (S34.1) against the seam's nested DELIBERATE
-    (S40.2) -- until `R-03` was met: the season is `R = scene_budget` laps, each deposit lands in
+    (S40.2) -- until `R-03` was met: the season is `R = season_laps` laps, each deposit lands in
     the hearers' ledgers at the lap's WITNESS, and the next lap's DELIBERATE reads them
     (`requirements.yaml` R-03, `loop/driver.py::SeasonDriver.season`). So the question this probe
     names -- may a person react inside the season to what another just did -- is answered by running
@@ -2437,7 +2437,8 @@ def a30():
 def a31():
     results = []
     for v in (2, 5, 9):
-        f = DEFAULT_FIXTURES.sweep("scene_budget", v)
+        # The count below is one release a lap, so the passes are swept with the allowance: at five passes and nine scenes, five would run.
+        f = DEFAULT_FIXTURES.sweep("scene_budget", v).sweep("season_laps", v)
         w = tiny_world(f)
         got = []
         def choose(p, v_, s, ask_budget):
