@@ -10601,6 +10601,8 @@ def _rule_replay(w: World, rd: _StrifeReading, seat: Optional[str] = None) -> tu
 
 # --- B38.59: the era's named conditions, one reader row each ---------------------------------------------------------------------
 WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, ARMY_ARRIVED_KIND, SEIZED_KIND = "war.declared", "commitment.made", "army.arrived", "rung.seized"
+#: A place handed over rather than taken (`give`'s Rung half, `surrender`): it moves the `hold` as `rung.seized` does, so the occupation readers ask it too.
+HANDED_KINDS = ("rung.ceded", "place.surrendered")
 
 
 def _claims_standing(rd: _StrifeReading) -> list:
@@ -10704,16 +10706,18 @@ def _occupation_opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
 
 
 def _holder_before_taking(rd: _StrifeReading, rung: str) -> Optional[str]:
-    """The faction holding `rung` at the Event being read (`rd.memo["at"]`, its log position). A later `seize` moves the hold, so an arrival read
-    against today's holder would find the occupier on its own ground: the first later `rung.seized` that writes a `hold` on this rung answers with
-    the holder of the edge it closed, or, closing none, with the holder above it. No such Event: today's holder (`holder_faction_of`)."""
+    """The faction holding `rung` at the Event being read (`rd.memo["at"]`, its log position). A later `seize`, cession or surrender moves the hold, so an
+    arrival read against today's holder would find the occupier on its own ground: the first later such Event (`SEIZED_KIND`, `HANDED_KINDS`) that writes a
+    `hold` on this rung answers with the holder of the edge it closed, or, closing none, with the holder above it. No such Event: today's holder."""
     for x in rd.w.log[rd.memo["at"] + 1:]:
-        if x.kind != SEIZED_KIND:
+        if x.kind != SEIZED_KIND and x.kind not in HANDED_KINDS:
             continue
-        edges = [(c, t) for c in x.changes for t in [rd.tenures.get(c.subject)] if t is not None and t.kind == "hold" and t.object == rung]
+        edges = [t for c in x.changes for t in [rd.tenures.get(c.subject)] if t is not None and t.kind == "hold" and t.object == rung]
         if not edges:
             continue
-        closed = next((t for c, t in edges if c.field == "until"), None)
+        # THE DISPLACED EDGE IS READ OFF THE TENURES, NOT THE RECEIPT'S `field`: one write names one field, so the opened edge's receipt says `until`
+        # too. `_take_hold` names the opened edge first; a lone edge is the displaced one only if it was held before this Event.
+        closed = next((t for i, t in enumerate(edges) if t.until is not None and (i or t.since < x.emitted_at)), None)
         if closed is not None:
             return faction_holding(rd.w, closed.subject)
         above = rd.ancestry(rung)[1:]
@@ -10726,8 +10730,9 @@ def _occupation_matter(faction: str, rung: str) -> str:
 
 
 def _occupation_closes(e, a, rd: _StrifeReading) -> tuple:
-    """`occupation` closes when its last commander leaves (their army arrives at another rung) or a `rung.seized` names the rung. It is ONE matter per
-    faction and rung, however many of that faction's commanders stand there."""
+    """`occupation` closes when its last commander leaves (their army arrives at another rung), a `rung.seized` names the rung, or the rung is ceded or
+    surrendered (`HANDED_KINDS`) to the occupying faction -- a cession to anyone else leaves it standing. It is ONE matter per faction and rung,
+    however many of that faction's commanders stand there."""
     occ = rd.memo.setdefault("occupying", {})
     if e.kind == ARMY_ARRIVED_KIND and a is not None and isinstance(a.payload, dict) and a.actor in occ and occ[a.actor][1] != a.payload.get("subject"):
         left = occ.pop(a.actor)
@@ -10735,6 +10740,11 @@ def _occupation_closes(e, a, rd: _StrifeReading) -> tuple:
     if e.kind == SEIZED_KIND:
         named = {c.subject for c in e.changes} | ({a.payload.get("subject")} if a is not None and isinstance(a.payload, dict) else set())
         gone = [who for who, (_, rung) in occ.items() if rung in named]
+        return tuple(sorted({_occupation_matter(*occ.pop(who)) for who in gone}))
+    if e.kind in HANDED_KINDS:
+        opened = next((t for c in e.changes for t in [rd.tenures.get(c.subject)] if t is not None and t.kind == "hold"), None)     # `_take_hold`'s first
+        took = set() if opened is None else {(faction_holding(rd.w, opened.subject), opened.object)}
+        gone = [who for who, matter in occ.items() if matter in took]
         return tuple(sorted({_occupation_matter(*occ.pop(who)) for who in gone}))
     return ()
 
@@ -10773,7 +10783,7 @@ _ERA_EMITS = {
     "contested": ("succession.claimed", TENURE_OPENED),
     "civil_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND),
     "foreign_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND),
-    "occupation": (ARMY_ARRIVED_KIND, SEIZED_KIND),
+    "occupation": (ARMY_ARRIVED_KIND, SEIZED_KIND, *HANDED_KINDS),
     "dearth": (DEARTH_BEGAN, DEARTH_ENDED),
     ERA_HUNGER: (HUNGER_BEGAN, HUNGER_ENDED),
 }
