@@ -1118,6 +1118,29 @@ def test_an_unheld_town_goes_to_the_strict_plurality_of_the_factions_mustered_th
     assert world_q.holder_faction_of(w, "set_s_037") == CROWN
 
 
+def test_the_plurality_is_counted_in_heads_and_not_in_entries():
+    """WAR/2 (W6): a `Person.weight` is the heads he stands for, so three men of weight 1 do not outnumber one cohort of 300, and one cohort of 300 does
+    outnumber three men. CONTROL: at weight 1 throughout, three against one takes the town (the test above)."""
+    for heavy, licensed in ((CHURCH, False), (CROWN, True)):
+        w = _unheld_town_with(3 if heavy == CHURCH else 1, 1 if heavy == CHURCH else 3)
+        _weigh(w, world_q.mustered(w, "set_s_037", heavy), 300)
+        assert occupying_faction(w, "off_king", "set_s_037", unheld=True) == (CROWN if licensed else None), heavy
+
+
+def test_a_later_unnamed_claim_does_not_hide_a_front_named_earlier():
+    """WAR/2 (change 20): `world_q.fronts_known` keeps the newest claim about a place that names an attacker."""
+    w = build_realm(0)
+    king, marshal, town = "p_npc_020", "p_npc_036", "set_s_016"            # a Hafenmark town within the King's purview; the marshal is the Crown's
+    for i, doer in enumerate((marshal, None)):
+        w.persons[king].ledger.append(_front_claim(i, king, town, doer, w.tick))
+    assert world_q.fronts_known(w, w.persons[king]) == (town,)
+
+
+def _front_claim(n, pid, place, doer, tick):
+    from engine.season.state.world import Claim
+    return Claim(f"c_front_{n}", pid, place, "march.declared", True, tick, "firsthand", 100, "own", 0, doer=doer)
+
+
 def test_a_seat_holder_is_offered_the_uncontrolled_territory_his_faction_stands_in(monkeypatch):
     """B21b.06, CP-T09-04 (d), IN-30's EXIT: the King dead, the territories nobody holds (`terr_T1` among them) are a standing occasion for a holder of a seat
     that may `seize` (`uncontrolled_in_purview`), stamped on the question he answers as a `Rung`; `march` -- which forms on a stamped `Rung` -- is formed on

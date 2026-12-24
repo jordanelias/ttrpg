@@ -3695,6 +3695,9 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
     # the territory is the subtree's (the holder's people in the territory's other towns count against the army), a harder test than seizing the territory
     # itself, which `occupies` alone licenses [ASSUMPTION; medium; Jordan to correct; revert: the plurality at every held place, or at the town alone].
     if town:
+        def heads(ids) -> int:                  # WAR/2 (W6): PEOPLE ARE COUNTED BY `Person.weight`, the heads each stands for, never by entries in a list
+            return sum(w.persons[p].weight for p in ids)
+
         held = governing_hold(w, rid)
         places = [rid] + ([held.object] if held is not None and held.object != rid and occupies(w, held.object, mine) else [])
         # B21b.06 (CP-T09-04 (a), HR-4's first residue; [ASSUMPTION; medium; Jordan to correct; revert: an unheld town's rival count 0, one seat person licenses it]): an
@@ -3702,9 +3705,9 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
         # the rival is the most of them (`faction_props`, the one owner of what a faction is); a held town's rival is still the holder's alone.
         def rivals(at: str) -> int:
             if holder:
-                return len(mustered(w, at, holder))
-            return max((len(mustered(w, at, f)) for f in faction_props(w) if f != mine), default=0)
-        if not any(march_at_band(w, at, WON) or len(people if at == rid else seat_people_at(w, via, at)) > rivals(at)
+                return heads(mustered(w, at, holder))
+            return max((heads(mustered(w, at, f)) for f in faction_props(w) if f != mine), default=0)
+        if not any(march_at_band(w, at, WON) or heads(people if at == rid else seat_people_at(w, via, at)) > rivals(at)
                    for at in places):
             return None
     return mine
@@ -6378,9 +6381,14 @@ def fronts_known(w: World, p: Person) -> tuple:
     reaches it, the target is HELD BY THE SEAT'S FACTION (`holder_faction_of`) or the MARCHING SIDE is the seat's faction (`faction_holding(doer)`; a claim that names no doer says
     no side, so only the first arm reads it). It reads no army, no field and no other man's ledger -- what he has heard of marches is what he knows of fronts -- and the purview
     conjunct is `marshal`'s own `authority` clause, so a front is never offered a place the fold would refuse as `marshal.unauthorized`. `()` for a man who holds no such seat
-    or has heard of no march, and then the output is byte-identical."""
+    or has heard of no march, and then the output is byte-identical.
+
+    WAR/2 (change 20): OF SEVERAL CLAIMS ABOUT ONE PLACE THE NEWEST THAT NAMES AN ATTACKER IS READ, so a later one naming none does not hide the front."""
     kind = VERB_TABLE["march"].emits_at(DECLARED)[0]
-    named = {c.subject: c for c in p.ledger if c.predicate == kind and c.subject in w.rungs}
+    named: dict = {}
+    for c in p.ledger:
+        if c.predicate == kind and c.subject in w.rungs and (c.doer is not None or getattr(named.get(c.subject), "doer", None) is None):
+            named[c.subject] = c
     if not named:
         return ()
     out: set = set()
