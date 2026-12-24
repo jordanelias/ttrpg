@@ -67,3 +67,19 @@ def test_without_its_row_the_larder_carries_no_occasion_on_requisition(monkeypat
                 assert occasion_of(p, c, q, w.fixtures) is None
                 hits += 1
     assert hits >= 1, "no requisition formed on the told larder: the control observed nothing"
+
+def test_a_population_is_not_offered_a_seat():
+    """ORDERS/2(a). A vacancy names the persons who may sit (`may_sit`), and `confer`'s conferee is one of them. FALSIFIER: a seat offered on a
+    group. CONTROL: an individual he knows is offered it."""
+    from ..state.carriers import Claim
+    from .test_in53_vacancy_need import _heard_world, _know
+    w, _ = _heard_world()
+    _know(w, "p_king", "p_mid", "p_low")
+    w.persons["p_low"].weight = 50
+    assert w.persons["p_low"].is_cohort
+    p = w.persons["p_king"]
+    qs = world_q.questions_for(w, p)
+    named = {i for q in qs for i, n in q.occasions if n == "vacancy"}
+    assert "p_mid" in named and "p_low" not in named, named
+    tos = {c.operands.get("to") for q in qs for c in _options.opening_set(p, _assemble(p, q, 12), q, w.fixtures) if c.verb == "confer"}
+    assert "p_mid" in tos and "p_low" not in tos, tos
