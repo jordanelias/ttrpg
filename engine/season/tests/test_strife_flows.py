@@ -1583,6 +1583,21 @@ def test_a_foreign_march_with_no_claim_still_opens_foreign_war():
     assert _eras(civil)[-1].conditions == ("civil_war",)
 
 
+def test_a_war_ended_by_an_accepted_peace_stops_reading_as_war():
+    """BONDS/4: `peace.accepted` closes the accepter's commit as `commitment.ended` does. CONTROL: the other war, still waged, goes on reading."""
+    from engine.season.data.rosters import FOREIGN_FACTION_IDS, faction_prop_id
+    w = _crowned()
+    tid = _war(w, "war_f", "fac_valorsmark", sorted(FOREIGN_FACTION_IDS)[0])
+    _war(w, "war_c", "fac_valorsmark", faction_prop_id("Hafenmark"))
+    def standing():
+        return sorted(t.kind for t in W.troubles(w) if t.closed is None)
+
+    assert standing() == ["civil_war", "foreign_war"], "control failed -- both wars should be standing"
+    ev(w, "e_peace", "peace.accepted", [tid], actor="p_king", verb="commit", tick=3)
+    w.log[-1].changes[0] = P.apparatus_receipt(w, tid, "set", "Tenure", "until")
+    assert standing() == ["civil_war"], "the war ended by peace still reads as war, or the other stopped"
+
+
 def test_an_occupier_on_a_rung_it_does_not_hold_opens_occupation_until_it_seizes():
     w = _crowned()
     w.add_tenure(Tenure("t_haf", "p_other", "fac_hafenmark", "commit", 0))                 # the occupier's faction

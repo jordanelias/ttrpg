@@ -9738,6 +9738,7 @@ PETITION_RECORD_KIND = "petition"
 # `release` of a creed `commit` earns (`verb_table.yaml: release` emits `commitment.ended` when an edge it closes is
 # a `commit`). A head seat's release is already a move through `joins` (`tenure.closed`).
 CREED_RELEASE_KIND = "commitment.ended"
+PEACE_ACCEPTED_KIND = "peace.accepted"   # BONDS/4: a war commit given up by accepting a peace
 # What a petition is about: `person_q.ABOUT_KEYS`, the one owner of what a document is about (`_eff_petition`
 # mints it from the act's `subject`). `.get`, so a lost row reaches `check_strife_openers`'s refusal, not a KeyError.
 PETITION_MATTER_KEY = ABOUT_KEYS.get(PETITION_RECORD_KIND)
@@ -10595,8 +10596,8 @@ def _war_opens(side: str) -> Callable:
 
 def _war_closes(side: str) -> Callable:
     def closes(e, a, rd: _StrifeReading) -> tuple:
-        """The closing of a counted commit (`commitment.ended`, the owner's own `until`): the war stands while any one does."""
-        if e.kind != CREED_RELEASE_KIND:
+        """The closing of a counted commit (`commitment.ended` or, BONDS/4, `peace.accepted`: the owner's own `until`): the war stands while any one does."""
+        if e.kind not in (CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND):
             return ()
         wars = rd.memo.setdefault("wars", {})
         gone = [c.subject for c in e.changes if wars.get(c.subject, (None,))[0] == side]
@@ -10688,8 +10689,8 @@ del _c
 #: The Event kinds each row reads, so `era_condition_na` can say a kind no verb row or MATTER pass emits (`data/verbs.py::EVENT_KINDS`).
 _ERA_EMITS = {
     "contested": ("succession.claimed", TENURE_OPENED),
-    "civil_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND),
-    "foreign_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND),
+    "civil_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND),
+    "foreign_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND),
     "occupation": (ARMY_ARRIVED_KIND, SEIZED_KIND),
     "dearth": (DEARTH_BEGAN, DEARTH_ENDED),
     ERA_HUNGER: (HUNGER_BEGAN, HUNGER_ENDED),
