@@ -32,6 +32,7 @@ from ..harness.flat_fold import flat_fold, flat_fold_fixtures
 from ._seat_at_success import seat_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from .. import decision
 from .. import seam
+from ..data import tensions
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import (
     MATRIX, MATRIX_RETIRED, STEP_CLASS, Step, WRITE_MATRIX_YAML, partition_lookup,
@@ -906,11 +907,12 @@ def test_r3_the_l5_crossing_emits_a_witnessable_event():
     # for, exactly as the deleted tuple's element 0 did.
     crossed_at = lambda: [e for e in w.log if e.kind == "condition.band_crossed"
                           and anchor_of(w, e) == site.id]
-    for _ in range(3):
-        d.season(P.NOCHOOSE, None)
-    assert not crossed_at(), "no band was crossed yet"
-    for _ in range(20):
-        d.season(P.NOCHOOSE, None)
+    with tensions.deck_replaced(()):      # wear alone: no card falls (v17 DEC-2)
+        for _ in range(3):
+            d.season(P.NOCHOOSE, None)
+        assert not crossed_at(), "no band was crossed yet"
+        for _ in range(20):
+            d.season(P.NOCHOOSE, None)
     mine = crossed_at()
     assert mine
     ev = mine[0]
