@@ -22,7 +22,6 @@ from modules.mass_battle import config as _config
 from modules.mass_battle.config import (STAMINA_MAX, COMMAND_DEFAULT, MAX_TROOPS_PER_UNIT, MIN_ARMY_TROOPS,
                                         MIN_UNITS_PER_ARMY, OCTAGON_DMG_MULT, ROLE_SPEC, TICKS_PER_PHASE)
 from modules.mass_battle.armies import UNIT_CAP
-from modules.mass_battle.armyrecord import units_needed
 from modules.mass_battle.core.contact import (_DEFAULT_ROLLER, _apply_order, _distance_steps, check_orders, command_roll, find_contacts, give_order,
                                                 steadiness)
 from modules.mass_battle.core.contact_draw import COVER_WALLS
@@ -32,7 +31,7 @@ from modules.mass_battle.percell import file_key
 from modules.mass_battle.resolution import tracing
 from modules.mass_battle.troop_types import table as _table
 from modules.mass_battle.orderofbattle import (OrderOfBattle, UnitRow, _SIDE_DIR, _place, cells_for, class_of,
-                                               build_unit as _build_oob_unit, validate_standing_orders)
+                                               build_unit as _build_oob_unit, validate_standing_orders, units_needed)
 from modules.mass_battle.troop_types.recruitment import under_arms_cap
 from modules.mass_battle.terrain import (TERRAIN_DICE, WALLS, WALLS_DEFENDER_DR,
                                              river_crossed, terrain_row_for_territory)

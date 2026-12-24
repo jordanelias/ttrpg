@@ -48,7 +48,7 @@ from engine.dice_engine.dice_engine import Degree
 from modules.mass_battle.armies import UNIT_CAP
 from modules.mass_battle.config import BLOCK_SIZE, CELL_FLOOR, MAX_TROOPS_PER_UNIT, MIN_ARMY_TROOPS, MIN_CELLS_PER_UNIT, MIN_UNITS_PER_ARMY, STAMINA_MAX, UNIT_ROUT_FLOOR
 from modules.mass_battle.orderofbattle import (POSTURES, TARGETINGS, OrderOfBattle, UnitRow, _posts_for, class_of, doctrine_orders, formation_of,
-                                               validate_standing_orders)
+                                               validate_standing_orders, units_needed)
 from modules.mass_battle.troop_types import table as _troops
 from modules.mass_battle.troop_types.recruitment import TRAINING_SITE, TROOPS_PER_WEIGHT, recruit_limit, under_arms_cap
 from modules.mass_battle.troop_types.registry import ROLE_OF, TROOP_TYPE_STATS, roles_for, stats_for
@@ -591,12 +591,6 @@ def _strength(sf: dict) -> int:
 def _held(sf: dict) -> int:
     """The men a unit has a place for: `assigned` and the absent, who come back to it."""
     return _strength(sf) + sum(e[2] for e in _unit_absent(sf))
-
-
-def units_needed(troops) -> int:
-    """W6: the fewest units none of which passes `MAX_TROOPS_PER_UNIT` that `troops` of one kind fill. THE ONE CUT: an organised army's
-    (`units_to_form`) and an unorganised side's (`massbattle._unit_counts`)."""
-    return max(1, math.ceil(troops / MAX_TROOPS_PER_UNIT))
 
 
 def units_to_form(totals: dict, have: dict, free: int) -> tuple:

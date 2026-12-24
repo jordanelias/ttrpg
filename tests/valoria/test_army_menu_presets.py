@@ -17,13 +17,15 @@ import pytest
 
 from engine.season.harness import army_presets as AP
 from engine.season.harness import military_menu as MM
+from engine.season.harness.flat_fold import flat_fold_fixtures
+from engine.season.loop.driver import SeasonDriver
 from engine.season.harness.play_surface import dispatching_chooser
 from engine.season.boot.realm import COHORT_PREFIX, build_realm
 from engine.season.tests._dispatch_realm import armyless_fixtures
 from engine.season.data.rosters import WON
 from engine.season.manifest.registrar import MODULE_ENTRIES
 from engine.season.queries import world_q
-from engine.season.queries.inputs import ArmyOptionsQuery, ArmyPresetQuery
+from engine.season.queries.inputs import ArmyCommand, ArmyOptionsQuery, ArmyPresetQuery
 from engine.season.seam.ladder import field_degree
 from engine.season.seam.wrappers import mass_battle as MB
 from engine.season.state.carriers import Site
@@ -369,6 +371,37 @@ def test_a_preset_army_with_sites_beats_a_town_s_levy_and_the_sites_are_why(monk
     assert with_sites >= len(SEEDS) // 2, with_sites
     assert with_sites > levy_only, ("CONTROL: the same troops as levy alone", with_sites, levy_only)
 
+
+
+def test_the_realm_s_armies_hold_no_unit_past_the_ceiling_and_are_raised_to_peace_strength():
+    """game-state (W6, v17 ARMY/1): across ten seeds the armies the world is made with hold no unit past `config.MAX_TROOPS_PER_UNIT`, also after the organising orders, and no cohort has
+    more under arms than its peace strength, so a war has someone to recruit. THE FALSIFIER: one unit a kind, raised to full strength, puts a levy of 14,000 in one unit at seed 2."""
+    checked = at_war = 0
+    for seed in range(10):
+        w = build_realm(seed)
+        for rec in (r.subject_matter for r in w.records.values() if r.kind == "army"):
+            sm = rec
+            for c in {c for c, _t, _n in sm["trained"]} | {c for sf in sm["units"] for c, _n in sf["assigned"]}:
+                assert sum(A.by_type(sm, c).values()) <= R.under_arms_cap(w.persons[c].weight) * A.FOOTING_SHARE["peace"], (seed, c)
+            for _ in range(3):
+                for op in ("form", "assign"):
+                    sm = A.apply(ArmyCommand(sm, op, {}))
+            for sf in (*rec["units"], *sm["units"]):
+                assert sum(n for _c, n in sf["assigned"]) <= MAX_TROOPS_PER_UNIT, (seed, sm["faction"], sf["name"])
+                checked += 1
+        # the same armies at war strength, raised through the fold (flat: every order lands), where the ceiling binds
+        w.fixtures = flat_fold_fixtures(w.fixtures)
+        driver = SeasonDriver(w)
+        for rid, r in [(i, r) for i, r in w.records.items() if r.kind == "army"]:
+            who = world_q.hold_force(w, rid).subject
+            for verb, payload in (("order_unit", {"footing": "war"}), ("recruit", {}), ("form_unit", {}), ("assign_troops", {})):
+                AP._fold(w, driver, MM.act_for(w, who, verb, **payload))
+            for sf in w.records[rid].subject_matter["units"]:
+                held = sum(n for _c, n in sf["assigned"])
+                assert held <= MAX_TROOPS_PER_UNIT, (seed, r.subject_matter["faction"], sf["name"], held)
+                at_war += held > MAX_TROOPS_PER_UNIT // 2
+    assert checked >= 10, "vacuous: no army holds a unit"
+    assert at_war >= 1, "vacuous: no army at war strength fills a unit past half the ceiling"
 
 
 # ------------------------------------------------------------------------------- B20.17 (27D-3): who commands, where he rides
