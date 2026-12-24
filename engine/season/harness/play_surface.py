@@ -472,8 +472,10 @@ def noted(w: Any, p: Any, off: Any, kept: Kept, now: tuple) -> Kept:
                    if d.get("due_at") is not None and (d["due_at"], due_day(d)) >= now[:2] and (i in heard or d["venue"] in heard)
                    and (p.id in world_q.judging_set(w, d["venue"]) or any(m["date"] == i and m["matter"] == p.id for m in w.docket)))
     # An offer is formed on what is asked of him, so a pick may be missing from one and be in the next: it is past doing only where, by the newest he has heard, what it is about is no more.
-    stands: dict = {}
-    for c in sorted((c for c in p.ledger if c.predicate == PERSON_DIED or c.predicate.startswith("exists:")), key=lambda c: (c.when, c.lap)):
+    # `exists:<class>` is also what a refusal reads of the wrong kind of thing (a Record of a person's id), which says nothing of whether it stands.
+    stands: dict = {p.id: True}
+    for c in sorted((c for c in p.ledger if c.subject != p.id and (c.predicate == PERSON_DIED or (c.predicate.startswith("exists:") and w.class_of(c.subject) in (None, c.predicate[7:])))),
+                    key=lambda c: (c.when, c.lap)):
         stands[c.subject] = c.predicate != PERSON_DIED and bool(c.value)
     gone = tuple(k for k in picks if k not in open_now and any(stands.get(x) is False for x in k[2]))
     return replace(kept, now=now, picks=picks, gone=gone, turned=tuple(turned), asks=tuple(dict.fromkeys(asks)),
