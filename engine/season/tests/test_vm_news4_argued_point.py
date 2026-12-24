@@ -4,8 +4,11 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+from ..data.matrix import WriteClass
+from ..harness import probes as P
+from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import TOLD_KINDS, _told_items
-from ..state.carriers import Proposition
+from ..state.carriers import Act, Proposition
 
 
 def _world(mood, value):
@@ -31,3 +34,30 @@ def test_a_wish_argued_stays_a_wish():
 def test_a_held_a_lost_and_an_unmoving_argument_pass_nothing():
     for kind in ("argument.held", "argument.lost", "argument.moot"):
         assert _passed(kind) == [], kind
+
+
+def test_at_a_rally_only_the_hearers_it_moved_are_left_the_point():
+    """Each man of a crowd is graded on his own draw, so a rally won on the whole still leaves some unmoved: they are not left holding what they rejected. Through the fold and WITNESS."""
+    moved_seen = unmoved_seen = 0
+    for seed in range(40):
+        w = P.tiny_world()
+        w.world_seed = seed
+        P.plant_cohort(w, "c_folk", "Hh", weight=5)
+        w.propositions["m"] = Proposition("m", "HOLDS", "Hh", "condition:granary", 8, 0)
+        w.persons["p_low"].pursuits = {"Order": 1.0}
+        for pid in ("p_mid", "p_other", "c_folk"):
+            w.persons[pid].pursuits = {"Liberty": 1.0}
+        d = SeasonDriver(w)
+        out = d.resolve(mint_token(w, WriteClass.ACTS), [Act("ag", "p_low", "argue", payload={"subject": "m", "to": "c_folk"})], contest_max_depth=w.fixtures.get("contest_max_depth"))
+        w.log.extend(out)
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        won = [e for e in out if e.kind == "argument.won"]
+        if not won:
+            continue
+        moved = {c.subject for c in won[0].changes}
+        for pid in ("p_mid", "p_other", "c_folk"):
+            holds = any(c.source == "told_by" and c.predicate == "condition:granary" for c in w.persons[pid].ledger)
+            assert holds is (pid in moved), (seed, pid, sorted(moved))
+            moved_seen += pid in moved
+            unmoved_seen += pid not in moved
+    assert moved_seen and unmoved_seen, (moved_seen, unmoved_seen)

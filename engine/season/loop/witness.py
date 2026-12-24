@@ -27,6 +27,7 @@ from ..data.rosters import (
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
+from ..data.rosters import ENDING_VERDICT
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE)
@@ -143,6 +144,13 @@ def _told_content(act):
 _BAND_LABELS = frozenset(DEGREE_LABEL.values())
 WISH_STEM = "ought"      # v17 NEWS/2: the predicate stem of a told wish
 ARGUED_KIND = "argument.won"      # v17 NEWS/4: a `told_on_kinds` member whose point is the act's subject, not a `said` it carries
+
+
+def _heard_unmoved(e: Event, pid: str) -> bool:
+    """v17 NEWS/4: `pid` HAS HIS OWN VERDICT ON THIS ARGUMENT AND IT MOVED HIM NOT AT ALL. A rally is graded per hearer (`_eff_argue`), so a won one still leaves
+    unmoved men: they heard the point and did not take it. Read off the Event alone: the sitting's verdicts and whom it changed. A man with no verdict is a bystander."""
+    return (any(line[0] == ENDING_VERDICT and line[1] == pid for line in e.ending)
+            and not any(c.subject == pid for c in e.changes))
 
 
 def _told_items(w, e: Event, act, conf) -> tuple:
@@ -1341,6 +1349,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if e.id not in told:                  # what an Event's telling passes on is the Event's, not the hearer's: read once for the fan
                 told[e.id] = _told_items(w, e, _act, conf)
             _passed = told[e.id]
+            if e.kind == ARGUED_KIND and _heard_unmoved(e, pid):
+                _passed = _passed[1:]             # the argued point is `_told_items`' first; what was cited is still heard
         else:
             _passed = ()
         for _i, _held in enumerate(_passed):
