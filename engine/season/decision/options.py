@@ -2223,7 +2223,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
             continue
         given = {n: _content_answer(c, n) for n in fan}
         key = tuple(given.values())
-        if None in key or key in formed or ((row.counterparty_class or answering or sitting) and not set(key) <= allowed):
+        if None in key or key in formed or ((row.counterparty_class or answering) and not set(key) <= allowed) or (sitting and not set(key) <= sitters):
             continue
         ops = _operands(p, row, q, subject, fx, given, seat, held=c)
         if ops is not None:

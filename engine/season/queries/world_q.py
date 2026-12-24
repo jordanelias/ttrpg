@@ -8265,6 +8265,19 @@ if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
                       law="v14 B48.02 (D-5) -- an occasion row answers a name some producer writes")
 
 
+def _commission_addressees(p: Person) -> tuple:
+    """ORDERS/2: WHOM THE DOCUMENTS HE HAS READ NAME AS ADDRESSEE (`rosters.yaml: record_sourced_operands`' `to` keys, off his own content claims): a held commission
+    seats its addressee whether or not he knows the man, so a vacancy names him beside the persons he knows. His ledger only (AX-2); `may_sit` filters the rest."""
+    keys = tuple(dict.fromkeys(m["to"] for m in RECORD_SOURCED_OPERANDS.values() if "to" in m))
+    out = []
+    for c in p.ledger:
+        said = content_said(c)
+        for key in keys if said else ():
+            v = said.get(key)
+            out += [x for x in (v if isinstance(v, tuple) else (v,)) if isinstance(x, str)]
+    return tuple(dict.fromkeys(out))
+
+
 def _stamped(q: Question, added: tuple, w: World, classed: tuple = (), named: tuple = (), known: frozenset = frozenset()) -> Question:
     """`q` carrying the ids in `added` as CLASSED referents (IN-53, DECISION 2026-10-13 D1) -- the
     one stamp site. Each id's class is the collection the World holds it in (`World.class_of`:
@@ -9153,7 +9166,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
         head = out[0] if out else Question(f"q:need:{first}", "need", (), first)
         # ORDERS/2: AND, BESIDE A VACANCY, THE PERSONS HE KNOWS OF (OR IS) WHO MAY SIT AT ALL (`state/gate.py::may_sit`: a population holds no seat), named only,
         # under the same occasion -- the conferee `confer`'s `to` is to range over. No class pair, so nothing forms on them; `occasion_answers` matches `vacancy` on the seat slot alone.
-        sitters = tuple((i, "vacancy") for i in (*known_persons(p.ledger, p.id), p.id) if may_sit(w, i)) if any(n == "vacancy" and ids for n, ids in terms) else ()
+        sitters = tuple((i, "vacancy") for i in (*known_persons(p.ledger, p.id), p.id, *_commission_addressees(p)) if may_sit(w, i)) if any(n == "vacancy" and ids for n, ids in terms) else ()
         stamped = _stamped(head, added, w, held,
                            tuple((i, n) for n, ids in terms for i in ids) + tuple((i, n) for n, pcs in held_terms for i, _ in pcs) + sitters, known)
         out[:1] = [stamped]      # v14 B51.04: the post-sort `mandatory` mark of `reached` / `occasion` is deleted -- no reader in `decision/`, `loop/`, `seam/`, `harness/` or `boot/` (the pre-sort `opens_mandatory` stays)
