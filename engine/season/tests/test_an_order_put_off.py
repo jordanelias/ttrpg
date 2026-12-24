@@ -8,7 +8,7 @@ import pytest
 from ..data.days import OWN, ROAD, WORK, Reach
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
-from ..data.verbs import WRIT_ANSWERS
+from ..data.verbs import ALIGNMENT, WRIT_ANSWERS, align_kind
 from ..decision.budget import Allowance
 from ..decision.choose import make_ranker, pack_scenes
 from ..decision.questions import assemble
@@ -48,8 +48,10 @@ def _orders(n, stem="o"):
     return [Candidate(COMPLY, f"{stem}{k}") for k in range(n)]
 
 
-def test_no_more_are_obeyed_than_there_are_days_and_the_rest_are_put_off():
-    got = _pack(_orders(10), last=4)
+@pytest.mark.parametrize("end", [90, 4])
+def test_no_more_are_obeyed_than_there_are_days_and_the_rest_are_put_off(end):
+    """In any stretch, and in the season's last."""
+    got = _pack(_orders(10), last=4, end=end)
     assert got == [(COMPLY, f"o{k}", False, 1) for k in range(4)] + [(COMPLY, f"o{k}", True, 0) for k in range(4, 10)]
 
 
@@ -89,6 +91,11 @@ def test_an_order_put_off_changes_nothing_stays_theirs_and_its_giver_hears():
     assert "compliance.given" in [e.kind for e in out] and COMPLIANCE_DEFERRED not in [e.kind for e in out]
 
 
+def test_word_that_an_order_waits_is_judged_as_nothing():
+    assert any(align_kind("compliance.given", ax) for ax in ALIGNMENT), "the control: obeying is judged"
+    assert not any(align_kind(COMPLIANCE_DEFERRED, ax) for ax in ALIGNMENT)
+
+
 def test_put_off_and_never_done_counts_once_and_obeyed_in_time_not_at_all():
     for obeyed, n in ((False, 1), (True, 0)):
         w, d = _world()
@@ -123,6 +130,25 @@ def test_put_off_in_one_stretch_it_is_obeyed_in_the_next_and_the_giver_spends_no
     assert kinds == [(COMPLIANCE_DEFERRED, 19), ("compliance.given", 37)], kinds
     assert told[DUKE, 0] == told[DUKE, 4], "an order to someone under him is none of his five of either kind"
     assert not any(day < 37 for day in d._busy.get(OTHER, ())), "and word sent back takes no day"
+
+
+def test_the_computed_chooser_sends_word_once_however_long_it_waits():
+    """An officer with no free day in the first three stretches, asked through the packer each time."""
+    w, _d = _world()
+    d = SeasonDriver(w)
+    w.persons[DUKE].ledger.append(Claim("c_t", DUKE, "S", "stores:grain", 8, 0, "firsthand", 100, "own"))
+
+    def choose(p, v, s, ask):
+        if p.id == DUKE and d.lap == 0:
+            return [Act("fa_is", DUKE, "issue", via=SEAT, payload={"subject": "S", "to": OTHER})]
+        if p.id == OTHER and d.lap in (1, 2, 3):
+            allow = ask()
+            allow.last = allow.day - 1 if d.lap < 3 else allow.last         # nothing is free until the fourth
+            return pack_scenes(p, [Candidate(COMPLY, "rec:fa_is")], allow, w.fixtures, lambda *a: ":".join((*a, str(d.lap))))
+        return []
+    with answers_at():
+        d.season(choose, None, contest_max_depth=1)
+    assert [(e.kind, e.day) for e in w.log if e.kind.startswith("compliance.")] == [(COMPLIANCE_DEFERRED, 19), ("compliance.given", 55)]
 
 
 def test_whoever_dislikes_the_giver_refuses_more_often():

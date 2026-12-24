@@ -1477,12 +1477,14 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if days and r.form != WORK and not r.leaves and at + days - 1 > allow.end:
             # An act at effort that no longer fits is done without it, as one the budget could not carry was; anything else waits.
             if need == 1:
+                wait(c)
                 continue
             carried = Candidate(c.verb, c.subject, {k: v for k, v in (c.operands or {}).items() if k != EFFORT})
             a = act(carried, r.form, None)
             days = days_taken([a], [r])
             at, free, holds = take_days(day, held, days, r.form, r.beside)
             if at + days - 1 > allow.end:
+                wait(c)
                 continue
         if days and at > allow.last:
             wait(c)                      # his days in this stretch are gone, or his work has them: it waits
