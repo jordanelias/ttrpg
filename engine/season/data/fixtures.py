@@ -576,7 +576,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-242 -- `site: Fixtures hunger_band_floors`, graded `assumption`; no document gives where a settlement's hunger bands fall, so the floors are injected and swept () / (1, 2) / (2, 4)]
     hunger_band_floors=(1, 2),         # `H-242`, swept () (control) / (1, 2) (SHIPPED) / (2, 4)
     # DTH-1 (v17, K02): HOW MANY SEASONS OF ITS OWN NEED A SETTLEMENT MUST HAVE PUT BY for a failed harvest not to be a dearth, read by
-    # `world_q.failed_harvest_at` against `hunger`'s cover; exactly this many is enough. `0` is the control: nothing is ever a dearth.
+    # `world_q.failed_harvest_at` kind by kind; exactly this many is enough. `0` is the control: nothing is ever a dearth.
     # [ASSUMPTION; Jordan to correct; revert: `0`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2276 -- `site: Fixtures dearth_store_seasons`, graded `assumption`; no document gives the number, the card ships 2]
     dearth_store_seasons=2,            # `H-2276`, swept 0 (control) / 1 / 2 (SHIPPED) / 4
