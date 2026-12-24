@@ -324,13 +324,13 @@ def test_census_raises_nothing_for_a_dead_covered_actors_demand():
     d.census(mint_token(w, WriteClass.MATTER))           # raised KeyError at census.py:91 before the fix
 
 
-def test_a_covered_moves_deposit_names_the_alias_and_not_the_mover_and_his_travel_ends_on_his_move():
+def test_a_covered_moves_deposit_names_the_alias_and_not_the_mover():
     from ..epistemic import claim_subjects
     for cover in (True, False):
         w, d = _world()
         if cover:
             _resolve(w, d, Act(id="cc", actor=WATCHER, verb="conceal", payload={"subject": WATCHER}))
-        # B12a.15: a `move` to where the mover stands is refused, and `_world` stands the watcher at S; he leaves for `Hh`, the deposit and the travel end being the same
+        # B12a.15: a `move` to where the mover stands is refused, and `_world` stands the watcher at S; he leaves for `Hh`, the deposit being the same
         mv = _resolve(w, d, Act(id="mv", actor=WATCHER, verb="move", payload={"to": "Hh"}))
         (moved,) = [e for e in mv if e.kind == "travel.moved"]
         subjects = claim_subjects(w, moved, "both")
@@ -338,8 +338,3 @@ def test_a_covered_moves_deposit_names_the_alias_and_not_the_mover_and_his_trave
             assert subjects == [COVER], subjects            # the mover's id left the deposit
         else:
             assert subjects == [WATCHER], subjects          # control: uncovered, he is the subject
-        w.tick += 1
-        w.discard_caches()
-        d.matter(mint_token(w, WriteClass.MATTER), [])
-        ended = [e for e in w.log if e.kind == "travel.ended"]
-        assert ended and all(e.causes == [moved.id] for e in ended), [e.causes for e in ended]

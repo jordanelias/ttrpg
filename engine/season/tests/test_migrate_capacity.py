@@ -28,7 +28,7 @@ from ..data.matrix import WriteClass
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
 from ..state.carriers import Act
-from ._gov_fixtures import roads_end
+from ..harness.scenarios import roads_end
 import pytest
 
 pytestmark = pytest.mark.flat_fold

@@ -46,6 +46,7 @@ from typing import Callable, Mapping, Optional
 
 from ...substrate import composition
 from ..data import goals as goals_data
+from ..data.days import season_days
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_FIXTURES, Fixtures
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import COVERT_KINDS, SEEN_PREDICATE, faction_prop_id
@@ -56,6 +57,7 @@ from ..decision.sheet import DevelopmentSheet, creation_sheet, development_space
 from ..boot.chooser import chooser
 from ..boot.realm import build_realm, draw_tension, place_person, seed_goals, with_tension
 from ..gaps import Forbidden
+from ..loop.effects_migration import SET_OUT
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..queries import world_q
 from ..state.attribution import actor_of, anchor_of, causing_act, event_by_id, live_cover
@@ -289,6 +291,20 @@ def step(w, d, *acts):
     return out
 
 
+def roads_end(w, d) -> list:
+    """v17 M.D1: everyone whose road ends this season arrives, all on its last day, as the driver folds a day somebody arrives on. Returns the arrivals' Events, logged."""
+    d.day = season_days(w.fixtures)
+    return d.happen(d.fall_due(mint_token(w, WriteClass.ACTS)))
+
+
+def walk(w, d, act):
+    """`step` of a journey, with its road gone to the end and WITNESS over the arrival: `act`'s Events but the setting out."""
+    out = [e for e in step(w, d, act) if e.kind != SET_OUT]
+    came = roads_end(w, d)
+    d.witness(mint_token(w, WriteClass.INTERIOR), came)
+    return out + came
+
+
 def hand_over(w, d, act):
     """PLANT a hand-over: the `give` of `act` folded at Success, as `step` folds an act but with no draw (B28.02 made `give` a drawn row, so a world that
     needs the paper in the addressee's hand must not leave it to a band). The Events reach `w.log` and WITNESS as `step`'s do. Returns the Events."""
@@ -352,7 +368,7 @@ def trail_world(verb="forge", kind="record.forged", second=None, fixtures=None, 
         assert [e.kind for e in out] == [kind], [e.kind for e in out]
     w.tick += 1
     with journeys_arrive_here():                     # B22.08: a journey is drawn whatever the arm reads, and the premise needs the forger THERE
-        assert [e.kind for e in step(w, d, Act(id="fi03_move", actor=FORGER, verb="move",
+        assert [e.kind for e in walk(w, d, Act(id="fi03_move", actor=FORGER, verb="move",
                                                payload={"to": "S"}))] == ["travel.moved"]
     assert [e.kind for e in hand_over(w, d, Act(id="fi03_give", actor=FORGER, verb="give",
                                                 payload={"subject": rid, "to": INVESTIGATOR}))] == [
@@ -426,7 +442,7 @@ def inquiry_world(seed: int = 0) -> World:
         w.tick += 1
         with journeys_arrive_here():                 # B22.08: a journey is drawn whatever the arm reads, and the premise needs the forger THERE
             for n, to in enumerate((TOWN, HAND_PLACE)):
-                assert [e.kind for e in step(w, d, Act(id=f"inq_move_{n}", actor="p_forger", verb="move", payload={"to": to}))] == ["travel.moved"]
+                assert [e.kind for e in walk(w, d, Act(id=f"inq_move_{n}", actor="p_forger", verb="move", payload={"to": to}))] == ["travel.moved"]
         assert [e.kind for e in hand_over(w, d, Act(id="inq_give", actor="p_forger", verb="give",
                                                     payload={"subject": rid, "to": "p_holder"}))] == ["record.given"]
     finally:

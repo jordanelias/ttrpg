@@ -137,7 +137,7 @@ def _journey(verb: str, n: int):
     `(band, the kinds emitted from setting out to arriving, the days between, where he stands then, where he lives then)`."""
     from ..harness.scenarios import step
     from ..state.carriers import Act
-    from ._gov_fixtures import roads_end
+    from ..harness.scenarios import roads_end
     from .test_travel import NEAR, WHO, _world
     w = _world()
     w.tick = n % 7

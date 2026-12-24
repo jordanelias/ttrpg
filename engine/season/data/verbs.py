@@ -608,7 +608,7 @@ def reach_of(verb: str, *, other: Optional[str] = None, via: Optional[str] = Non
     """v17 M.C: THE ONE READING OF A ROW'S `how`, `days` AND `small`. `here`: the doer and the other party stand in one settlement; `order`: the other party is under him; `reply`: they
     wrote to him last. The world's half, which answers those three, is `queries/world_q.py::reach_query`. A verb with no row (a probe's) is his own business for a day.
 
-    A journey takes one day and `comply` one, whatever was ordered, until journeys take their roads (M.D1) [ASSUMPTION; Jordan to correct]. `transfer` from one's own store
+    A journey reads one day here, and `comply` one: the road is the world's half (`reach_query`, M.D1), and what else was ordered is not counted [ASSUMPTION; Jordan to correct]. `transfer` from one's own store
     (no seat exercised) is no written piece."""
     row = VERB_TABLE.get(verb)
     if row is None or not row.how:

@@ -1156,7 +1156,7 @@ def _siege(w: "World", target: str) -> Change:
     share), so a siege and a saboteur are one quantity with one owner. B12c.04: IT PASSES `_fall` NO `res` -- the siege is no task, its band `Invested` is a `march` band off the task ladder (`task_share` would refuse it), so the fall is whole. WRITTEN DIRECTLY through the gate, in `perform`: wear
     staged through `World.stage` at ENCOUNTER is never applied (`loop/encounter.py` has no `take_staged`; the accumulator is
     RESOLVE-scoped, `World.stage`). No accumulator, no fixture and no ratio, and nobody is hurt or relocated: no `Person` and
-    no `contain` edge. Every fall is read before any is applied, and each Site is its own Subject.
+    no `contain` edge is written. Every fall is read before any is applied, and each Site is its own Subject.
 
     A SITE THAT WOULD NOT FALL IS NOT NAMED (no condition to lose, or a share that rounds the fall to 0); a subtree with none
     that would declines `NO_CHANGE`, so the band's act is `march.refused`, as a band that moves nobody always has been.

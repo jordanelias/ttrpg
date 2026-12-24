@@ -14,7 +14,7 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
 from ..state.carriers import Act, Tenure
 from ..state.gate import may_muster
-from ._gov_fixtures import roads_end
+from ..harness.scenarios import roads_end
 from .test_in10_record_operands import _resolve
 
 import pytest

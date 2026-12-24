@@ -15,7 +15,7 @@ from unittest import mock
 from engine.season.data.fixtures import DEFAULT_FIXTURES
 from engine.season.loop import resolve as _resolve_mod
 from engine.season.harness import probes as P
-from engine.season.harness.scenarios import hear, step
+from engine.season.harness.scenarios import hear, step, walk
 from engine.season.loop.driver import SeasonDriver
 from engine.season.state.attribution import live_cover
 from engine.season.boot.realm import place_person
@@ -46,8 +46,8 @@ def _deed(fixtures, seed: int = 1, cover=None, bystander: bool = False):
     with pytest.MonkeyPatch.context() as mp:                                           # B22.08: a journey is drawn (`a task`); the walk to the Site is planted to arrive, the question is the find
         journeys_arrive(mp)
         if bystander:
-            assert [e.kind for e in step(w, d, Act(id="by_mv", actor=BYSTANDER, verb="move", payload={"to": "D"}))] == ["travel.moved"]
-        assert [e.kind for e in step(w, d, Act(id="mv", actor=DOER, verb="move", payload={"to": "D"}))] == ["travel.moved"]
+            assert [e.kind for e in walk(w, d, Act(id="by_mv", actor=BYSTANDER, verb="move", payload={"to": "D"}))] == ["travel.moved"]
+        assert [e.kind for e in walk(w, d, Act(id="mv", actor=DOER, verb="move", payload={"to": "D"}))] == ["travel.moved"]
     with mock.patch.object(_resolve_mod, "degree_of", lambda *a, **k: "Success"):       # B12c.08: `sabotage` is drawn (`a task`); the deed is planted at Success, the question is the find
         assert [e.kind for e in step(w, d, Act(id="sab", actor=DOER, verb="sabotage", payload={"site": SITE}))] == [DEED]
     w.tick += 1

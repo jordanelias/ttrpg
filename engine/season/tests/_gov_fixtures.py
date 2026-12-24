@@ -79,12 +79,3 @@ def see(w, who, whom, when=0):
     (`fight`, `give`, `argue`, `tell`, `lie`, `accept`) is offered only to a person he has seen; a hand-built world holds no sighting. A sighting alone forms nothing:
     `present_persons` is a subset of the persons he knows, so pair it with the `exists:Person` claim where the world does not already hold one."""
     w.persons[who].ledger.append(Claim(f"c_saw_{who}_{whom}", who, whom, SEEN_PREDICATE, Seen(stratum="speech", who=whom), when, "firsthand", 100, "own", 0))
-
-
-def roads_end(w, d) -> list:
-    """v17 M.D1: everyone whose road ends this season arrives, all on its last day, as the driver folds a day somebody arrives on. Returns the arrivals' Events, logged."""
-    from ..data.days import season_days
-    from ..data.matrix import WriteClass
-    from ..loop.driver import mint_token
-    d.day = season_days(w.fixtures)
-    return d.happen(d.fall_due(mint_token(w, WriteClass.ACTS)))

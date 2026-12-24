@@ -81,7 +81,8 @@ def _canonical_order(w: "World", acts: list) -> list:
     each is keyed `(stratum_of(a), H(seed, tick, actor, "order:<verb>:<act id>"))` as before, so one interaction per
     scene reproduces today's order.
     v17 M.C: THE DAY COMES FIRST (`Act.day`), before the stratum: what was done on day 3 is folded before what was done on day 15, whatever each is.
-    M.D1: and on one day whoever sets out on a road goes last: what he wrote that morning he wrote from home, and whoever met him that day found him there.
+    M.D1: and on one day whoever sets out on a road goes last: what he wrote that morning he wrote from home, and whoever met him that day found him there (a fight, fought
+    after the day's other business, does not: he is gone).
     B08.05 (`Fixtures rival_precedence: draw`, shipped at B08.05 and reverted by B47.04 to `hash`): AFTER that sort, scenes whose acts want one exclusive thing
     (`rival_key`: a seat, a Record, the stores of a larder beyond its stock), by two or more persons, are re-ordered among the
     positions they already hold by a keyed draw per scene, the highest net first (`_precedence_order`); `hash` stops at the sort.
