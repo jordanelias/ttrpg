@@ -36,9 +36,9 @@ class _LiveEdges:
     since the view was built reads as closed. What a held object cannot show is a Tenure ADDED or REMOVED, which
     `stamp` (`World.tenure_extent`) catches: `_view` rebuilds on a changed stamp.
 
-    THE BOUND. The edges are filed by `subject` (`by`) and by `object` (`children`, the walk `descendants` makes). Either end
-    rewritten in place, or a list edited by hand, moves no stamp and is not seen until the next `discard_caches`. The game does
-    neither outside the store's own writers, which all move it; a harness that rewrites an edge by hand discards."""
+    THE BOUND. The edges are filed by `kind` and `subject` (`by`) and by `object` (`children`, the walk `descendants` makes). Any
+    of the three rewritten in place, or a list edited by hand, moves no stamp and is not seen until the next `discard_caches`.
+    The game does neither outside the store's own writers, which all move it; a harness that rewrites an edge by hand must discard."""
     __slots__ = ("stamp", "by", "children")
 
     def __init__(self) -> None:
