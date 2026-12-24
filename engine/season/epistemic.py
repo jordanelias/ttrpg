@@ -77,7 +77,7 @@ def act_refs(a) -> list:
 def _tenure_by_id(w: "World", tid: str):
     """The Tenure with this id, or `None`. Linear, and deliberately not indexed -- the same
     precedent `state/attribution.py::event_by_id` states for the log: a lookup that is not hot
-    does not earn a second structure to keep in step with `w.tenures`. Not called on a hot path
+    does not earn a second structure to keep in step with `w.tenures`. `notice.py::notice` asks it once per change for each pair that reaches its last test
     (`ED-IN-0267`); `loop/witness.py`'s deposit trigger also reads every change of every Event
     through `_public_edge_ends`, and `hold_holder_news` makes the same lookup once more per change; two scans of a few hundred tenures per hold change, which is not enough to earn an index either."""
     for t in w.tenures:
