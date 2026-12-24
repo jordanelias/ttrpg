@@ -2737,6 +2737,19 @@ def _load_held_document_declines(values: dict) -> dict:
 HELD_DOCUMENT_DECLINES = _load_held_document_declines(roster_map("held_document_declines", "values"))
 
 
+def _load_offer_needs(values: dict) -> dict:
+    """`rosters.yaml: offer_needs`' `values`, checked: each line a verb the table has and a need name. Whether the filter answers the name is `decision/options.py`'s check, beside the readers."""
+    out = {v: str(k or "") for v, k in values.items()}
+    for v, k in out.items():
+        if v not in VERB_TABLE or not k:
+            raise Forbidden(f"`rosters.yaml: offer_needs` names {v!r}: {k!r}, and the verb table carries no such verb, or the line names no need", "rosters.yaml",
+                            needs="a `verb_table.yaml` verb and a need name", law="OFFER/3 -- an offer is narrowed by a need the filter can read")
+    return out
+
+
+OFFER_NEEDS_BY_VERB = _load_offer_needs(roster_map("offer_needs", "values"))
+
+
 # B28.06 (S1-D §3): THE KINDS THAT ANSWER A CHALLENGE -- every kind a row classed on a held `challenge` Record emits at any band (`accept`, `referent_class:
 # Record.challenge`), derived off the rows and never spelt, as `queries/world_q.py::TENDER_KINDS` is. Read by `world_q.challenge_declined_by` (an answered
 # challenge never reads declined) and by `decision/options.py::holds_own_document` (an answered challenge is no longer live, B28.06 step 4).
