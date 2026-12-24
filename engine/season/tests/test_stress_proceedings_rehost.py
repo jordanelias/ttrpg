@@ -60,6 +60,7 @@ import dataclasses                                                       # noqa:
 from ..data.rosters import DEGREE_BANDS                                 # noqa: E402
 from ..state.carriers import Act as _Act                                 # noqa: E402
 from ..state.carriers import Proposition, Tenure                         # noqa: E402
+from ._gov_fixtures import church_land                                    # noqa: E402
 from .test_sc01_speak import _docket, _speak                             # noqa: E402
 from .test_u7_remit import (                                             # noqa: E402
     JUDGE, OPENS, PARTY, SEAT, _determine, _edges, _fold, _kinds, _open, _petition, _world,
@@ -162,6 +163,7 @@ def test_st14_a_verdict_is_a_tenure_its_determiner_opened_and_disposes_has_a_wri
             # B24.10: the sitting seats the row's own authority (`sigma._bench_of`), so the Church's rows are heard by a seat of the Church's: the Duke's seat
             # is made one for them (what is under test is the kind a determination opens, not whose bench it is)
             w.offices[SEAT].faction = "Church of Solmund"
+            church_land(w, "R")
         out = _fold(w, d, _determine("dt"))
         assert _kinds(out) == ["matter.determined"] and out[0].degree in OPENS, (name, _kinds(out))
         edge, = _edges(w, row["disposes"])

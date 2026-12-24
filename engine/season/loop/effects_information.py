@@ -111,7 +111,7 @@ def _eff_create_record(w: "World", a: "Act", res: "Resolution | None" = None) ->
     # copied it at CHOOSE -- WRITES AN ACCOUNT (`_account_of`); a declared kind mints as below. A lost draw never reaches here (the fold's `draw` clause).
     # The PAYLOAD's key is the act's `SAID_KEY` (`data/verbs.py`); `ACCOUNT_SAID_KEY` is the account RECORD's content key (`_account_of`), a different carrier.
     if d.get("kind") is None and isinstance(d.get(SAID_KEY), Said):
-        return _mint_document(w, a, ACCOUNT_KIND, _account_of(w, a, d[SAID_KEY], res), d.get("rung") or a.actor)
+        return _mint_document(w, a, ACCOUNT_KIND, _account_of(w, a, d[SAID_KEY], res), d.get("rung") or a.actor, earns="record.created")
     kind = d.get("kind") or "text"
     plan, at = works_target(kind, d.get("subject_matter"))      # (None, None) for any other kind
     if works_for(w, at, plan):
@@ -155,9 +155,12 @@ def _account_of(w: "World", a: "Act", said: Said, res: "Resolution | None") -> d
     value = said.value
     if task_share(res.degree if res is not None else None) < 1:      # a share short of whole -- `Partial`, read through the one fraction (B07.02)
         sel = int(H(w.world_seed, w.tick, a.actor, f"account:{a.id}"), 16)
-        value = lossy_copy(value, str(said.predicate).partition(":")[0], sel, w.fixtures.get("told_drift_band"))
+        value = lossy_copy(value, str(said.predicate).partition(":")[0], sel, w.fixtures.get("told_drift_band"),
+                           ceiling=w.fixtures.get("condition_scale"))
     content = _content_of(a, ACCOUNT_KIND)
     content[ACCOUNT_SAID_KEY] = said._replace(value=value, chain=tuple(said.chain) + (a.actor,))._asdict()
+    if said.subject in w.persons and said.subject != a.actor:       # v17 NEWS/3: whom it concerns (`record_kinds.optional.account`)
+        content[RECORD_CONTENT["addressee"]] = [said.subject]
     return content
 
 
@@ -749,7 +752,7 @@ def _eff_carry(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     matter = carried_matter(w, pid)
     if matter is None or docketed(w, matter):
         return NO_CHANGE
-    # B28.04: THE ROOM IT IS CARRIED TO, named before anything is written; none up the carrier's chain declines the carriage (`carry.refused`, no room).
+    # B28.04: THE ROOM IT IS CARRIED TO, named before anything is written; none up the addressee's chain (v17 COURTS/1, `petition_venue`) declines the carriage (`carry.refused`, no room).
     room = petition_venue(w, a.actor, pid)
     if room is None:
         return NO_CHANGE
