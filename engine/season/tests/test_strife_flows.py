@@ -1524,7 +1524,7 @@ def _war(w, pid, a, b, declarer="p_king", tick=1, kind="war.declared"):
 
 def test_a_condition_whose_event_kind_no_row_emits_reads_na(monkeypatch):
     na = W.era_condition_na()
-    assert set(na) == {"schism", "dearth"}, na              # no reader row yet: no row reads a schism off `influence_rung`, the spell Event is R04.c6's
+    assert set(na) == {"schism"}, na                        # no reader row yet: no row reads a schism off `influence_rung`
     assert all(c in W.ERA_CONDITIONS for c in na) and "contested" not in na
     monkeypatch.setitem(W._ERA_EMITS, "contested", ("kind.no.row.emits",))
     assert "contested" in W.era_condition_na()               # control: a kind outside `EVENT_KINDS` reads n/a, never absent
