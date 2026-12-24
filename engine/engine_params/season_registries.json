@@ -9557,10 +9557,10 @@
             "Tenure.since",
             "Tenure.until"
           ],
-          "writes_note": "B28.08 (S1-D \u00a74): the actor's own `commit` edge opens at the three bands that take, its `Tenure.degree` the band (`loop/effects_information.py::_eff_commit`; the band is the strength of his word, `Fixtures.degree_weight`, read by `queries/world_q.py::commit_weight`), and nothing at the lost draw. The row's flat `writes:` and `emits:` stand: the band rides the edge, not a keyed write (VRES \u00a71 item 4). BONDS/4 (v17, change 17): an answer to a `peace` paper held by its addressee opens nothing and closes his own live `commit`s to that war (`Tenure.until`, `commitment.ended`).",
+          "writes_note": "B28.08 (S1-D \u00a74): the actor's own `commit` edge opens at the three bands that take, its `Tenure.degree` the band (`loop/effects_information.py::_eff_commit`; the band is the strength of his word, `Fixtures.degree_weight`, read by `queries/world_q.py::commit_weight`), and nothing at the lost draw. The row's flat `writes:` and `emits:` stand: the band rides the edge, not a keyed write (VRES \u00a71 item 4). BONDS/4 (v17, change 17): an answer to a `peace` paper held by its addressee opens nothing and closes his own live `commit`s to that war (`Tenure.until`, `peace.accepted`).",
           "emits": [
             "commitment.made",
-            "commitment.ended"
+            "peace.accepted"
           ],
           "emits_on_refusal": {
             "write": [

@@ -2138,7 +2138,7 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         def give_up() -> None:
             for t in waged:
                 t.until = w.tick
-        return Change(tuple(Subject.edge(t, "commitment.ended") for t in waged), give_up)
+        return Change(tuple(Subject.edge(t, "peace.accepted") for t in waged), give_up)
     if _holds_commit(w, a.actor, prop_id):     # BONDS/2: a second live word to one thing changes nothing (`commitment.refused`)
         return NO_CHANGE
     nt = _commit_edge(w, a.actor, prop_id, a.id, None if res is None else res.degree)

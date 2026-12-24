@@ -49,7 +49,7 @@ def test_accepting_a_peace_releases_the_accepters_commit_and_opens_none():
     _war(w, d)
     assert _fold(w, d, _commit(OTHER, WAR, "c_again")) == ["commitment.refused"], "control failed -- a second word was taken"
     _peace_in_hand(w, OTHER, WAR)
-    assert _fold(w, d, _commit(OTHER, WAR, "c_peace")) == ["commitment.ended"]
+    assert _fold(w, d, _commit(OTHER, WAR, "c_peace")) == ["peace.accepted"]
     assert _live(w, OTHER, WAR) == []
     assert _live(w, DUKE, WAR) == ["commit"], "the accepter's act closed another man's word"
 
@@ -88,7 +88,7 @@ def test_a_war_ends_when_both_heads_have_accepted_and_released():
     assert _fold(w, d, _commit(other, war, "c_other")) == ["commitment.made"]
     assert Q.at_war(w, OWN, ENEMY)
     _peace_in_hand(w, other, war)
-    assert _fold(w, d, _commit(other, war, "c_peace")) == ["commitment.ended"]
+    assert _fold(w, d, _commit(other, war, "c_peace")) == ["peace.accepted"]
     assert Q.at_war(w, OWN, ENEMY), "control failed -- the maker's own commit was gone before he released it"
     assert "commitment.ended" in _fold(w, d, Act("a_rel", head, "release", payload={"subject": war}))
     assert not Q.at_war(w, OWN, ENEMY)
