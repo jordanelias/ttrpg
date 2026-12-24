@@ -623,7 +623,7 @@ def test_dearth_opens_at_half_the_peopled_towns_and_closes_under_a_quarter():
     _feed(w, "s1", seasons=0)
     _season_of_hardship(w)
     assert _hardship(w)[-1] == ("dearth.began", "R")
-    assert W.flows_in(w).eras[-1].conditions == ("dearth",), "the era reads dearth, and reads no settlement's hunger until the era rule does"
+    assert W.flows_in(w).eras[-1].conditions == ("dearth",), "the era reads dearth, and reads no settlement's hunger"
     _feed(w, "s0", seasons=10)
     _season_of_hardship(w)
     assert ("dearth.ended", "R") not in _hardship(w), "exactly a quarter still hungry is not under a quarter"
@@ -646,7 +646,7 @@ def test_dearth_opens_at_half_the_peopled_towns_and_closes_under_a_quarter():
     _hardship_crossings(empty)
     assert _hardship(empty)[-1] == ("dearth.ended", "R"), "a realm with nobody left kept its dearth"
     w.tick += 1
-    assert W.flows_in(w).eras[-1].conditions == ()
+    assert [t.kind for t in W.troubles(w) if t.closed is None] == []      # v17 S4: the era keeps what stood inside it; nothing stands now
 
 
 def test_matter_records_the_hardship_and_it_harms_and_prompts_no_one():
