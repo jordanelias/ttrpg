@@ -9814,6 +9814,19 @@ rows:
     cite:      "`engine/season/tests/test_the_answer.py::test_with_no_day_left_the_answer_is_another_day_and_the_count_falls_only_when_it_is_held`"
     source:    "M.D3, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
 
+  - id:        H-2350
+    tier:      1
+    hole:      "HOW MANY CALLERS SOMEONE HEARS IN ONE DAY (M.D4, v17 card DAYS-ANSWER/2). Their own five meetings do not grow with it."
+    kind:      "NUMBER"
+    owner:     "Jordan (R3: two at a settlement, three at a territory, four at a duchy, five at the realm; anyone else one); `queries/world_q.py::callers_heard`, the one reader"
+    grade:     "assumption"
+    default:   "{settlement: 2, territory: 3, duchy: 4, realm: 5} -- SHIPPED"
+    site:      "Fixtures callers_heard_at, read only by queries/world_q.py::callers_heard; `decision/choose.py::settle_requests` applies it"
+    sweep:     [{settlement: 2, territory: 3, duchy: 4, realm: 5}, {}]
+    unblocks:  "a day about a place (M.D9), where an office holder is reached only as a caller"
+    cite:      "`engine/season/tests/test_several_callers.py`"
+    source:    "M.D4, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
   # block DAYS-DATA
   - id:        H-2336
     tier:      1

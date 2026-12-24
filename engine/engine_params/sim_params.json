@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 624,
-    "uncited": 502,
+    "total": 625,
+    "uncited": 503,
     "of_which_assumption_grade": 7
   },
-  "count": 624,
+  "count": 625,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 62,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 330,
+    "engine.season.settings": 331,
     "engine.season.realm": 11
   },
   "params": [
@@ -3358,6 +3358,22 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-2322`, swept 2 / 5 (SHIPPED) / 9",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.callers_heard_at",
+      "name": "callers_heard_at",
+      "value": {
+        "settlement": 2,
+        "territory": 3,
+        "duchy": 4,
+        "realm": 5
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2350`",
       "citation": null,
       "citation_grade": null
     },

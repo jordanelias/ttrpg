@@ -341,6 +341,9 @@ DEFAULT_FIXTURES = Fixtures(
     # v17 M.C: THE WRITTEN PIECES ONE PERSON MAY SEND IN A SEASON (Jordan, R1, R2: five). An order and the first reply to someone are not among them.
     # [JUSTIFIED: engine/season/hole_register.yaml H-2322 -- R2 gives five, and says it is a cap on paperwork, so it is injected and swept 2 / 5 (SHIPPED) / 9]
     written_budget=5,                  # `H-2322`, swept 2 / 5 (SHIPPED) / 9
+    # v17 M.D4: HOW MANY CALLERS THE HOLDER OF AN OFFICE HEARS IN ONE DAY, by the kind of rung the office sits at (Jordan, R3). A kind not listed, an office on no rung and no office hear one.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2350 -- R3 gives two, three, four and five; injected and swept against one for everybody]
+    callers_heard_at={"settlement": 2, "territory": 3, "duchy": 4, "realm": 5},      # `H-2350`
     # v17 M.C: THE DAYS IN A SEASON (Jordan, R23: ninety, "lengths adjustable"). `data/days.py` owns the arithmetic; `season_laps` below is how many stretches they are run in.
     # [JUSTIFIED: engine/season/hole_register.yaml H-2321 -- R23 gives ninety and says the length is adjustable, so it is injected and swept 45 / 90 (SHIPPED) / 180]
     season_days=90,                    # `H-2321`, swept 45 / 90 (SHIPPED) / 180

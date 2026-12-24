@@ -4808,11 +4808,11 @@ def reach_query(w: World, p: Person, letters: dict) -> Callable:
         row, other = VERB_TABLE.get(verb), other_party(w, verb, payload)
         to = _bound_for(w, p, verb, payload)
         if to is not None and (days := road_days(w, stands, to)) != 0:
-            return Reach(OWN, 0, other) if days is None else Reach(ROAD, days, other, leaves=True)       # a blocked road: he is refused at no cost, and does what else he would
+            return Reach(OWN, 0, other) if days is None else Reach(ROAD, days, other)       # a blocked road: he is refused at no cost, and does what else he would
         if row is None or row.how not in ("either", "writing"):
             sent = order_destination(w, payload.get("subject")) if row is not None and row.days == "ordered" and isinstance(payload, dict) else None
             r = reach_of(verb, other=other, via=via, here=other not in w.persons or town(other) == mine, stays=sent is None or sent == place_of(w, p.id))
-            return r._replace(leaves=True) if verb == "march" and other in w.rungs and army_days(w, march_origin(w, p.id), other) else r
+            return r._replace(marches=True) if verb == "march" and other in w.rungs and army_days(w, march_origin(w, p.id), other) else r
         here = other == p.id or (mine is not None and other is not None and town(other) == mine) or (row.small and not row.counterparty)
         if row.how == "either" and here:
             return reach_of(verb, other=other, via=via)
@@ -4833,6 +4833,16 @@ def approached(w: World, a: Act) -> Optional[str]:
         return None
     seats = {t.object for t in w.persons[a.actor].tenures if t.kind == "hold" and t.live}
     return None if any(t.kind == DETAIN_KIND and t.live and t.object in seats for t in w.persons[who].tenures) else who
+
+
+def callers_heard(w: World, pid: str) -> int:
+    """v17 M.D4 (R3): HOW MANY CALLERS `pid` HEARS IN ONE DAY: the most any office they hold allows, by the kind of rung it sits at (`Fixtures callers_heard_at`); one, with no such office,
+    and one in custody, which suspends a holder's every seat (A-23)."""
+    if in_custody(w.persons[pid].tenures):
+        return 1
+    at = w.fixtures.get("callers_heard_at")
+    seats = (w.offices[t.object] for t in w.persons[pid].tenures if t.kind == "hold" and t.live and t.object in w.offices)
+    return max((at.get(w.rungs[o.rung].kind, 1) for o in seats if o.rung in w.rungs), default=1)
 
 
 def stand_together(w: World, a: str, b: str) -> bool:
