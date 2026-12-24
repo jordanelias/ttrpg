@@ -78,7 +78,7 @@ forms:
     source:      "audits/15_INSTITUTIONS_COLONIAL.md §4.3 (the march)"
 
   # BONDS/4 (v17, change 17; `ED-FA-0058`): A PEACE -- a covenant whose terms are the war (`loop/effects_information.py`: drawn up on a WAR Proposition only; its addressee's `commit` to it
-  # gives up his own part in that war). ⚠ IT HOLDS NOBODY TO A CLAUSE TODAY: accepting leaves no live `commit`, so `covenant_in_force` reads 0. The one clause is here because a form must name one.
+  # gives up his own part in that war). ⚠ AFTER ACCEPTANCE IT HOLDS NOBODY: no live `commit` remains, so `covenant_in_force` reads 0. It binds only in the odd case where its addressee joins the war after the drafting and both wage it. The one clause is here because a form must name one.
   - id:          peace
     made_by:     covenant
     grantor_act: issue
