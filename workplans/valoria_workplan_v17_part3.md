@@ -27,7 +27,7 @@ Rules added to the head's §2:
    rewritten to the new one and named in the pull request, never loosened.
 2. **A verb row edit** moves `season_registries.json`: re-derive it (`tools/export_season_registries.py --build`).
 3. **A new event kind** needs a line wherever the kind it replaces is listed: `git grep -n "<old kind>"` over
-   `engine/season/*.yaml`, `*/*.yaml`, `*.py` and `references/names_index.yaml`. Give each hit a decision in the pull request.
+   `engine/season/*.yaml`, `*/*.yaml`, `*.py` and `references/names_index.yaml`. Give each hit a decision in the pull request. A card that adds a kind may always write that kind's one row in `references/names_index.yaml`, and re-derives with `tools/export_names.py --build`.
 4. **Every card here moves the season's hash** unless it says EQUAL. Name the mover; PINS re-records.
 5. **`played:`** uses `python -m engine.season.harness.aperture 2 --seeds 0 1 2`. It shows whether a thing happens, not how often.
    A verb that needs an unmerged card to happen says which.
@@ -81,7 +81,7 @@ other six write now and merge behind L4, L5 or REA-1, all running. A session who
 | `rosters.yaml: writ_answers` | ORDERS/3 |
 | `data/requires.py`, `world_q.py::WorldReader` | REFUSE alone. Other cards use only relations that exist |
 | `epistemic.py::notice` | NOTICE/1, then NOTICE/3 |
-| `loop/witness.py` | `_told_items` NEWS/2; the delivery block NOTICE |
+| `loop/witness.py` | `_told_value` NEWS/1; `_told_items` NEWS/2; the delivery block NOTICE |
 | `loop/effects_information.py` | `_eff_create_record`, `_eff_argue`, `_argued` NEWS · `_eff_commit`, `_eff_covenant`, `_eff_conspire` BONDS · `_eff_open_case`, `_eff_determine` COURTS · `_eff_warrant` NOTICE · `_eff_conceal`, `_eff_speak` OFFER · `_eff_challenge`, `_eff_declare`, `_eff_surrender` WAR |
 | `loop/effects_governance.py` | `_eff_revoke`, `_eff_confer` ORDERS · `_eff_requisition` GOODS |
 | `loop/effects_combat.py` | `_eff_tend` GOODS · `_siege`, `_eff_march`, `_eff_capture` WAR |
@@ -99,6 +99,7 @@ other six write now and merge behind L4, L5 or REA-1, all running. A session who
 | rows `work`, `craft` | GOODS |
 | row `tell`: `capability` | NEWS/2 |
 | `instruments.yaml` | BONDS/4 adds `peace`; ACCORD its own row. Part 4 edits neither |
+| `boot/realm.py` | ROY-1, then ARMY/4, then DRW-2 and SPR-1, each its own function |
 
 On the days spine the same functions are edited by part 2's cards; the spine's holder takes `main` in.
 
@@ -139,14 +140,14 @@ and one of −1 are dropped at the same difficulty; an empty seat takes a pledge
 
 **Build,** one commit each:
 
-1. `queries/person_q.py::lossy_copy` keeps a condition within `Fixtures.condition_scale`.
+1. `queries/person_q.py::lossy_copy` takes a `ceiling`, applied to a condition only. Its two callers pass `Fixtures.condition_scale`: `loop/witness.py::_told_value` and `loop/effects_information.py::_account_of`.
 2. `loop/effects_information.py::_eff_create_record`: the account branch passes `earns="record.created"` to `_mint_document`, as the last line
    does (without it the event also reports an army roll taken up). No other branch changes.
 3. `rosters.yaml: told_on_kinds` loses `interview.disclosed`; correct the note above it.
 4. `rosters.yaml: forge_quality.bands`: `Overwhelming` 2, so the best forgery is harder to find `[ASSUMPTION; Jordan to correct]`.
 
 **Sources.** W5; VD 06, `examine`, `create_record`, `interview`, `forge`; change 5's table. **Waits on.** Nothing. L1 edits other functions of `person_q.py`.
-**May write.** The above; tests `test_information_cluster.py` and one new file.
+**May write.** The above, both callers included; tests `test_information_cluster.py` and one new file.
 **Wrong if** any of 100 half-good looks at condition 900 reports above the scale; an account's events hold `record.taken_up`; the person interviewed
 holds the asker's own claim as news; over many seeds `research` exposes a brilliant and a good forgery equally often.
 **Suites** `fi in`. **Model** Sonnet. **Size** S.
@@ -191,16 +192,16 @@ candidate is chosen in formation and not in the stamp, stamp the admissible pers
 ### ARMY/1 · W6, units under the ceiling
 
 **Build.** `modules/mass_battle/armyrecord.py::_organise`: `form` gives a kind of troops as many units as `config.py::MAX_TROOPS_PER_UNIT` requires, within `UNIT_CAP`; `assign` never fills a unit past it.
-What cannot be placed waits. The rule is the one `massbattle.py::_cut` applies to unorganised sides: read it and use its arithmetic, not a second one. Then
-`troop_types/presets.py::plan` raises an army to its peace strength and not its full strength, so a war has someone to recruit. If the module names no peace share, one named constant beside `plan`: half `[ASSUMPTION; Jordan to correct]`.
-**May write.** `_organise`; `plan`; one test in `tests/valoria/` for the module; `test_b23_land.py` for the realm.
+What cannot be placed waits. The rule is the one `massbattle.py::_unit_counts` works out for unorganised sides: read it and use its arithmetic, not a second one. Then
+`troop_types/presets.py::plan` raises an army to its peace strength and not its full strength, so a war has someone to recruit. The peace share is `armyrecord.py::FOOTING_SHARE['peace']`; add no constant. `plan` forms its units itself, one per type: it splits each type by the same ceiling.
+**May write.** `_organise`; `plan`; one test in `tests/valoria/` for the module; `test_b23_land.py` for the realm; `_unit_counts`, only to move it to a file both can import.
 **Sources.** W6; VD 07, "The army". **Waits on.** Nothing.
 **Wrong if** 25,000 waiting men end, after repeated success, in fewer than three units; or a unit passes the ceiling on any of ten seeds. **Suites** `mb`. **Model** Sonnet. **Size** M.
 
 ### ARMY/2 · two army orders
 
-**Build.** In `loop/effects_army.py`: (a) `discharge_troops` with a named number is scaled by the band, as the unnamed form is (`loop/effects_shared.py::_scaled`). (b) `order_unit` at `Partial` keeps the
-first ordered field **that differs**, so a change of standing order alone is not refused. Trace where the fields are cut first: there is a second `_apply` in `armyrecord.py`; edit the one that cuts them and name it.
+**Build.** In `loop/effects_army.py`: (a) `discharge_troops` with a named number is scaled by the band, as the unnamed form is (`loop/effects_shared.py::_scaled(..., ceil=True)`). (b) `order_unit` at `Partial` keeps the
+first ordered field **that differs**, so a change of standing order alone is not refused. The cut is in `modules/mass_battle/armyrecord.py::_apply`, the `Partial` branch of `order_unit`; edit that one.
 **May write.** `_apply` and the discharge effect there, or the module's `_apply` for (b); test `test_vm_mil_c_muster.py`.
 **Sources.** W5; VD 07, `discharge_troops`, `order_unit`. **Waits on.** Nothing. The military repair session edits that test file: take its merge in.
 **Wrong if** a named 100 at a half success reduces the army by 100; or a half success that would change only the standing order is refused. **Suites** `mb`. **Model** Sonnet. **Size** S.
@@ -209,7 +210,7 @@ first ordered field **that differs**, so a change of standing order alone is not
 
 **Build.** `seam/wrappers/mass_battle.py::field_input` looks up the attacker's standing order under the place marched *from*; `marshal` writes it for the place marched *on*. Read it for the target.
 `modules/mass_battle/massbattle.py::_oob_unit` uses it for a unit that has no order of its own. Views show "battle orders" for `marshal`.
-**May write.** Those two functions; test `test_vm_mil_d_order_of_battle.py`. **Sources.** VD 07, `marshal`; VI `03_force_goods.md`, `marshal`. **Waits on.** Nothing.
+**May write.** `field_input`; `_oob_unit` (one new argument, its side's `retreat_at`) and its two calls in `resolve_field`, with the docstrings there that say an army's side ignores the order; test `test_vm_mil_d_order_of_battle.py`. **Sources.** VD 07, `marshal`; VI `03_force_goods.md`, `marshal`. **Waits on.** Nothing.
 **Wrong if** the same battle at the same seed ends the same way with the order set high and then absent, with an army on either side. **Suites** `mb`. **Model** Sonnet. **Size** M.
 
 ### WAR/1 · challenges
@@ -245,14 +246,14 @@ planned for the court (`works_dwelling_court`, S-001 has no timber) to a settlem
 
 ### GOODS/2 · W5, half a measure
 
-**Build.** `loop/effects_governance.py::_eff_requisition`: a half success on one measure takes one (round up through `_scaled`), and the amount asked, where the act names none, is the taking store's known shortfall, as `transfer` works out its own.
+**Build.** `_eff_requisition`: a half success on one measure takes one (`_scaled(..., ceil=True)`; `_scaled` rounds down by default).
 The council's licence stays (O6). `loop/effects_combat.py::_eff_tend`: the last point of healing rounds up.
 **May write.** The two functions; tests `test_u7_remit.py`, `test_hunger.py`. **Sources.** W5; change 5; VD 07, `requisition`, `tend`. **Waits on.** Nothing.
 **Wrong if** a licensed half success takes nothing; or a fed patient one point short of whole cannot be tended. **Suites** `se in`. **Model** Sonnet. **Size** S.
 
 ### GOODS/3 · a teacher's skill
 
-**Build.** In `seam/wrappers/sigma.py::contest_input`, `train` with a pupil who is not the actor rolls the teacher's rank in the skill taught, through the one pool rule (`pool.py`). Practising alone is unchanged. An unskilled teacher may still try.
+**Build.** Write the test first: a master and a novice each teach `kind` over many seeds. `contest_input` already rolls the skill the act carries (`_skill_carried`, `vocation_sourced`). If the test passes on `main`, change no code, keep the test, and close the card. If it fails, repair only the link that drops the rank and name it. Practising alone is unchanged. An unskilled teacher may still try.
 **May write.** `contest_input`, the `train` case, by the row and not by the verb's name if a row cell can say it; the `train` row's `capability`; test `test_vm_mil_b_train.py`. **Sources.** VD 07, `train`. **Waits on.** Nothing; merge after L6, which edits the file.
 **Wrong if** a master and a novice teach the same skill equally well over many seeds. **Suites** `mb in`. **Model** Sonnet. **Size** M.
 
@@ -268,8 +269,8 @@ The answer is computed and never performed. This one rule covers `arrest`, `seiz
 
 ### COURTS/1 · the right room
 
-**Build.** (a) `loop/predicates.py::_req_convene` also asks that the seat's ground covers the place (`sits_over`, as REA-1 leaves it) and that the date is ahead. (b) `queries/world_q.py::petition_venue` starts from the seat the paper is addressed to (its `to`) and walks up
-from that seat's rung, not from where the carrier stands. A matter no bench there can hear gives no venue.
+**Build.** (a) `loop/predicates.py::_req_convene` also asks that the seat's ground covers the place (`sits_over`, as REA-1 leaves it) and that the date is ahead. (b) `queries/world_q.py::petition_venue` starts from the person the paper is addressed to (`to` is a list of person ids; take the first) and walks up
+from the rung of the live seat they hold, not from where the carrier stands. If they hold several, take the first whose walk finds a bench; if they hold none, start where they are **[I]**. A matter no bench there can hear gives no venue.
 **May write.** The two functions; tests `test_sc_hearing_admission.py`, `test_vb_b_sittings.py`. **Sources.** VD 05, `carry`, `convene`; VI `01_court.md`. **Waits on.** Nothing to write; merge after REA-1.
 **Wrong if** a duke calls a sitting in another duchy, or for a past date; or a paper to a judge in another duchy is docketed at home. **Suites** `sc in`. **Model** Sonnet. **Size** M.
 
@@ -296,8 +297,8 @@ A razed town's residents are L4's and stay as L4 leaves them.
 
 ### OFFER/1 · change 1, not someone already found absent
 
-**Build.** One reader in `queries/person_q.py`, used by `present_persons` and `_opening_set`: the people this person's own newest claim says are `absent`. The claim stops counting once the person has travelled since. Someone never sighted may still be tried once: `04` §C.3 forbids an act only on a claim that contradicts it.
-**May write.** The reader; `present_persons`; one line of `_opening_set`; test `test_vm_s1_a_formation.py`. **Sources.** W3; change 1. **Waits on.** Nothing to write; merge after L4 and L5's second, which both edit `_opening_set`.
+**Build.** One reader in `queries/person_q.py`, used by `present_persons` and `_opening_set`: the people this person's own newest claim says are `absent`. The claim stops counting once the person has travelled since. Someone never sighted may still be tried once: `04` §C.3 forbids an act only on a claim that contradicts it. `requisition`'s `amount` is the taking store's known shortfall, by the `shortfall_sourced` reader `transfer` uses in `_derive_operand`.
+**May write.** The reader; `present_persons`; one line of `_opening_set`, and `requisition`'s amount in `_derive_operand`; test `test_vm_s1_a_formation.py`. **Sources.** W3; change 1. **Waits on.** Nothing to write; merge after L4 and L5's second, which both edit `_opening_set`.
 **Wrong if** an `interview` forms on a fresh `absent` claim, or none forms after a journey, or a person never sighted is skipped. Quote refusals for absence before and after. **Suites** `in fi`. **Model** Sonnet. **Size** S.
 
 ### OFFER/2 · a charge is a wrong
