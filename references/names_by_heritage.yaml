@@ -1,6 +1,7 @@
 # Given and family names by heritage (workplan v17 card NAM-1, W02). READ AT RUNTIME by `engine/season/loop/census.py::_individuate`:
 # a person individuated in play takes the heritage of the crowd living where they are minted and one name of each list, drawn on
 # (world seed, person id). The keys are `descriptor_registry.yaml: heritage_roster`'s five; no list may name a word of the cast's 46 names.
+# No sex is recorded on a person, so no family name is a `-sson` or `-sdottir` patronymic: the Einhir carry saga bynames.
 # Norse saga names for the three Einhir, imperial Greek for Altonia, Hanseatic German for Schoenland.
 # Every name here is [ASSUMPTION; Jordan to correct]. Adding a name is safe: each list has its own keyed draw.
 
@@ -8,22 +9,22 @@ northern_einhir:
   given: [Arnvid, Asmund, Brand, Eldrid, Eyvind, Finnbogi, Geirmund, Gudrun, Gunnlaug, Hallbera,
           Hallstein, Herdis, Hrafnkel, Ingolf, Jorunn, Ketil, Ljot, Oddny, Ozur, Ragnvald,
           Runa, Skarphedin, Snorri, Solveig, Steinvor, Thorbjorg, Thorgeir, Thorstein, Ulfhild, Vemund]
-  family: [Arnvidsson, Askelsson, Brandsdottir, Eyvindsson, Frostbeard, Geirmundsson, Hallsteinsdottir, Ironside, Ketilsson, Longstride,
-           Oddsson, Ragnvaldsson, Snorrasson, Stormwise, Thorgeirsdottir, Ulfsson, Vemundsson, Whitecloak, Fellwalker, Icefarer]
+  family: [Blacktooth, Coldharbour, Deepwater, Fellwalker, Frostbeard, Greycloak, Hardaxe, Icefarer, Ironside, Longstride,
+           Oarbreaker, Ravenfeeder, Rimehand, Sealhunter, Skerryborn, Snowshoe, Stormwise, Whitecloak, Whalebone, Wolfpelt]
 
 central_einhir:
   given: [Alfdis, Amundi, Asleif, Bergthora, Bodvar, Egil, Einar, Freydis, Gauk, Gest,
           Gizur, Grima, Hallgerd, Hauk, Helga, Hjalti, Hoskuld, Illugi, Kari, Mord,
           Ragnhild, Sigvat, Svala, Teit, Thjodolf, Thordis, Thorkatla, Valgard, Vigdis, Yngvild]
-  family: [Amundason, Barleyhand, Bodvarsson, Egilsdottir, Einarsson, Fairhair, Gestsson, Gizurarson, Haukdal, Hjaltason,
-           Hoskuldsson, Karason, Millward, Mordsson, Sigvatsson, Teitsdottir, Thatcher, Valgardsson, Wainwright, Fordkeeper]
+  family: [Barleyhand, Beechwood, Bridgewright, Cartwright, Fairhair, Fordkeeper, Greenfield, Hayward, Highmeadow, Lawspeaker,
+           Millward, Oakshield, Orchardman, Plowright, Ringgiver, Saddler, Stonewall, Thatcher, Wainwright, Wellwarden]
 
 southern_einhir:
   given: [Aldis, Alof, Bersi, Dagny, Eirny, Eyjolf, Finna, Floki, Glum, Groa,
           Halldis, Hrefna, Ivar, Kalf, Kormak, Liv, Modolf, Nidbjorg, Orlyg, Osvif,
           Rannveig, Saxi, Steinunn, Sunniva, Thangbrand, Tofa, Ulfar, Unn, Vestein, Yngvar]
-  family: [Ashgatherer, Bersason, Dagsdottir, Eyjolfsson, Glumsson, Ivarsson, Kalfsson, Kormaksdottir, Loomkeeper, Modolfsson,
-           Orlygsson, Osvifsson, Reedcutter, Saxason, Shoreborn, Stonesinger, Ulfarsdottir, Vesteinsson, Emberwarden, Saltgleaner]
+  family: [Ashgatherer, Brinewader, Emberwarden, Fenwalker, Glassreader, Loomkeeper, Marshlight, Mossback, Netmender, Peatcutter,
+           Reedcutter, Rootdigger, Saltgleaner, Shoreborn, Silentfoot, Stonesinger, Threadbare, Tidewatcher, Willowbind, Cinderfoot]
 
 altonian:
   given: [Anastasios, Andronikos, Anna, Basileios, Demetria, Eirene, Eudokia, Georgios, Gregoras, Helena,
