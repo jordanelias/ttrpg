@@ -1,6 +1,6 @@
 """v17 DEC-2 -- THE THREE WEATHER CARDS AS SHIPPED (`deck/weather.yaml`), read on the real realm. THE CONTROL for each is the same seed with that one row
-taken out of the deck; the card must change its place and the control must not. FALSIFIERS: a card never falls; its effect is not on the record; a drought
-lowers a year that is already poor."""
+taken out of the deck. FALSIFIERS: a row's condition or amount is not the card's; a card never falls; its effect is not on the record; a drought falls on a
+year already poor. The amounts' arithmetic is `test_drw2_effects.py`'s."""
 from __future__ import annotations
 
 from ..boot.realm import build_realm
@@ -29,7 +29,11 @@ def _weather() -> tuple:
     return tuple(c for c in tensions.deck() if c.family == "weather")
 
 
-def test_the_three_rows_are_the_files():
+def test_the_three_rows_are_the_files_with_their_conditions_and_amounts():
+    assert {c.id: (c.place_kind, c.condition, c.learns, c.spells, c.effects) for c in _weather()} == {
+        "card_drought": ("farming_territory", "not_poor_year", "place", (1,), ()),
+        "card_granary_rot": ("settlement", "stores_above_two_seasons", "place", (), (("store_share", {"store": "grain", "per_mille": 200}),)),
+        "card_storm_on_the_quay": ("harbour_town", None, "place", (), (("site_band", {"site": "harbour"}),))}
     assert {c.id: c.place_kind for c in _weather()} == ROWS
 
 
