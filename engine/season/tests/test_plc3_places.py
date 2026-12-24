@@ -58,7 +58,7 @@ def test_two_towns_of_one_type_no_longer_answer_alike(built):
     card's change to the ground (SIT-1) does not move the reading."""
     shipped, control = built
     added = lambda sid: Counter(_signature(shipped, sid)) - Counter(_signature(control, sid))
-    for a, b in [('S-032', 'S-033'), ('S-028', 'S-034'), ('S-032', 'S-034'), ('S-033', 'S-034')]:
+    for a, b in [('S-032', 'S-033'), ('S-028', 'S-033'), ('S-028', 'S-032'), ('S-028', 'S-034'), ('S-032', 'S-034'), ('S-033', 'S-034')]:
         assert added(a) != added(b), (a, b)
 
 

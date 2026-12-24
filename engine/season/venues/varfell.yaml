@@ -12,7 +12,7 @@ settlements:
       - {slug: weaving_house, name: "Weaving Circle House", quarter: common, serves: [Einhir]}
   S-028:   # Halvardshelm: central fjord settlement
     buildings:
-      - {slug: shipwright_yard, name: "Shipwright Yard", quarter: backstreets, serves: [Guild], site: {kind: siege_workshop, condition: 300}}
+      - {slug: boat_smithy, name: "Boatwright's Smithy", quarter: backstreets, serves: [Guild], site: {kind: smithy, condition: 650}}
   S-029:   # Geirsvik: fjord-inlet fishing village
     buildings:
       - {slug: boat_sheds, name: "Boat Sheds", quarter: common, serves: [Guild]}

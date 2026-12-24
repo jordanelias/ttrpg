@@ -9257,15 +9257,15 @@
         "S-028": {
           "buildings": [
             {
-              "slug": "shipwright_yard",
-              "name": "Shipwright Yard",
+              "slug": "boat_smithy",
+              "name": "Boatwright's Smithy",
               "quarter": "backstreets",
               "serves": [
                 "Guild"
               ],
               "site": {
-                "kind": "siege_workshop",
-                "condition": 300
+                "kind": "smithy",
+                "condition": 650
               }
             }
           ]
