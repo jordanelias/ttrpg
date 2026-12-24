@@ -193,3 +193,31 @@ def test_in12_11_h228_what_stood_in_the_town_is_left_placeless_pinned_as_it_read
     assert not [s for s in w.sites.values() if s.rung == TOWN], "B22.31 closed H-228's Site half: the razed town's Sites end with it"
     POP.run(seasons=1, seed=0, w=w)
     assert TOWN not in w.rungs
+
+
+# ---- ED-SE-0076 (verb design change 21 (a), (b)): the razed may set out, and learn their place was destroyed ------------------------------------------------
+
+def test_a_razed_resident_may_set_out_for_another_place():
+    """A person with no location has no path by the ladder; he may set out for any rung all the same. The migration is folded at a planted band, so what is read
+    is the row's admission and not the draw. CONTROL: a person who has a location and no `contain` path is still refused one (a Rung he is not under)."""
+    w = _occupy(build_realm(0))
+    cohort = f"cohort_{TOWN}"
+    assert _raze(w) == ["rung.razed", "site.razed"]
+    assert world_q.place_of(w, cohort) is None
+    assert world_q.WorldReader(w, cohort).read(cohort, f"contain.path:{ORIGIN}") is True
+    d = SeasonDriver(w)
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="mg1", actor=cohort, verb="migrate", payload={"to": ORIGIN}), Resolution("Success", {}))
+    assert [e.kind for e in out] == ["residence.changed"]
+    assert world_q.place_of(w, cohort) == ORIGIN
+
+
+def test_a_razed_resident_learns_their_place_was_destroyed():
+    """The razing closes the `contain` of what stood in the town, so they are placed nowhere the co-located channel reaches. WITNESS still tells them: the Event
+    closed their own location. CONTROL: a person elsewhere in the realm, on no other channel, is not told."""
+    w = _occupy(build_realm(0))
+    cohort = f"cohort_{TOWN}"
+    assert _raze(w) == ["rung.razed", "site.razed"]
+    ev, = [e for e in w.log if e.kind == "rung.razed"]
+    SeasonDriver(w).witness(mint_token(w, WriteClass.INTERIOR), [ev])
+    assert any(c.predicate == ev.kind and c.subject == TOWN for c in w.persons[cohort].ledger)
+    assert not any(c.predicate == ev.kind for c in w.persons[f"cohort_{ORIGIN}"].ledger)
