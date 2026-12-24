@@ -539,7 +539,7 @@ characters:
     status: canonical
     age: null  # [GAP]
     birthplace: Schoenland
-    heritage: schoenlander  # this row's own text: `birthplace: Schoenland`, "Return home eventually" and homesickness; birthplace alone is not descent
+    heritage: schoenlander  # this row's own text: `birthplace: Schoenland`, the recall home in `goals:` and homesickness; birthplace alone is not descent
     territory: T16 (Schoenland)
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -648,7 +648,7 @@ characters:
         - {conviction: love, weight: 0.04}
         - {conviction: stewardship, weight: 0.08}
     goals: ["Keep the order of the realm by never flinching", "Keep Torben out of Altonian hands and have him ratified as heir"]  # PEO-1: canon/03_canonical_timeline.md:138; npc_behavior_v30 §2.1; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
-    beliefs: ["I do not know that the caste that holds the southern Einhir is just", "Acting on the Restoration's truth would destroy everything the Crown maintains", "Torben ought to be kept from Altonian influence"]  # PEO-1: canon/03_canonical_timeline.md:138; npc_behavior_v30 §2.1; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["I do not know that the caste that holds the southern Einhir is just", "Acting on what the Restoration claims would destroy everything the Crown maintains", "Torben ought to be kept from Altonian influence"]  # PEO-1: canon/03_canonical_timeline.md:138; npc_behavior_v30 §2.1; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
     resonant_style: Consequence  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
     affiliations:  # ED-IN-0293: King (Crown); head diverges: privately sympathizes with Restoration, thinks the Thread may be real, does not act (extract :460): einhir_restoration 2, thread_truth 1 under orthodoxy 3
       solmund_orthodoxy: 3
@@ -1045,8 +1045,6 @@ characters:
     goals: ["Keep the Crown's accounts sound"]  # PEO-1: faction_politics_v30 §1.1d; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
     beliefs: ["Constitutional procedure ought to be respected"]  # PEO-1: faction_politics_v30 §1.1d; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
     resonant_style: Evidence  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
-    relations:  # PEO-1: faction_politics_v30 §1.1d; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
-      - {to: NPC-007, ground: kin, valence: 1, weight: 1}
     affiliations:  # ED-IN-0293: Lord Treasurer (Crown > Inner Circle), no further text: nominal orthodoxy; Einhir, Altonia low
       solmund_orthodoxy: 2
       einhir_restoration: 1
@@ -1396,7 +1394,7 @@ characters:
     role: Military Commander
     status: canonical
     stats: {endurance: 4, charisma: 4}
-    capabilities: {arms: 5, command: 5}  # PEO-1: command from the written military office [ASSUMPTION; Jordan to correct]
+    capabilities: {arms: 5, command: 3}  # PEO-1: command from the written military office [ASSUMPTION; Jordan to correct]
     certainty: 4
     resonant_style: Consequence
     convictions:

@@ -17014,7 +17014,7 @@
           ],
           "beliefs": [
             "I do not know that the caste that holds the southern Einhir is just",
-            "Acting on the Restoration's truth would destroy everything the Crown maintains",
+            "Acting on what the Restoration claims would destroy everything the Crown maintains",
             "Torben ought to be kept from Altonian influence"
           ],
           "resonant_style": "Consequence",
@@ -18027,14 +18027,6 @@
             "Constitutional procedure ought to be respected"
           ],
           "resonant_style": "Evidence",
-          "relations": [
-            {
-              "to": "NPC-007",
-              "ground": "kin",
-              "valence": 1,
-              "weight": 1
-            }
-          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -18894,7 +18886,7 @@
           },
           "capabilities": {
             "arms": 5,
-            "command": 5
+            "command": 3
           },
           "certainty": 4,
           "resonant_style": "Consequence",
