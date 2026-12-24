@@ -3,7 +3,7 @@
 Lane: the season loop's governance acts (game-state: each test observes the acts a person forms and the Events and edges the fold leaves).
 
   * `test_oblige_forms_and_admission_is_drawn` -- the gate's §4 line, `build_realm(s)`, s = 0-2, two seasons: `oblige` is formed at every seed and attempted; the
-    draw refuses some joiner (a graded loss: `duty.refused` at the Failure band) and the oaths that stand are `duty.taken` or `duty.probation`; planted at each
+    draw refuses some joiner (a lost draw: `duty.declined` at the Failure band) and the oaths that stand are `duty.taken` or `duty.probation`; planted at each
     band the fold opens the edge a Success band opens (full term), a Partial band opens (half the term, `duty.probation`) and a Failure opens none;
   * `test_a_seats_crowd_raises_the_obstacle` (B25.25) -- a seat with ten men sworn draws a joiner's oath against a larger obstacle than an empty one at the shipped step, and
     an equal one at the control step 0;
@@ -99,7 +99,7 @@ def test_oblige_forms_and_admission_is_drawn():
     (edge_p,) = _oaths(w_p, seat)
     assert [e.kind for e in out_p] == ["duty.probation"] and 0 < edge_p.term.matures_at - w_p.tick < edge_s.term.matures_at - w_s.tick
     w_f, seat, out_f = _planted("Failure")
-    assert [e.kind for e in out_f] == ["duty.refused"] and _oaths(w_f, seat) == [] and MAN not in world_q.establishment_of(w_f, seat), "a planted Failure opened an edge"
+    assert [e.kind for e in out_f] == ["duty.declined"] and _oaths(w_f, seat) == [] and MAN not in world_q.establishment_of(w_f, seat), "a planted Failure opened an edge"
 
 
 def _obstacle_to_join(step, sworn):

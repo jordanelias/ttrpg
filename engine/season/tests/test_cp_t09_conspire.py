@@ -3,7 +3,7 @@
 Any person (`own`) invites a known person `to` a plot against the holder of a seat (`subject`, a `Target`-classed holder `world_q.plot_targets` offers). The invitation is a
 draw on the invitee (`contests: "a standing"`), its obstacle the one composer's, with the invitee's bond to the target (`invitee_tie_to_target`) and his regard of the
 target (`regard_of_target`) among its terms. A plotter who holds no plot LAYS one (the OUGHT Proposition and his own `commit`, `plot.laid`); one who holds a plot RECRUITS:
-won, the invitee's own `commit` to it opens (`plot.joined`, the gate's `recruitment` basis); lost, `plot.refused` and nothing opens. All drive the built realm, the uncapped
+won, the invitee's own `commit` to it opens (`plot.joined`, the gate's `recruitment` basis); lost, `plot.declined` and nothing opens. All drive the built realm, the uncapped
 arm (`obstacle_ceiling` None: `H-213`'s control, where every term is read), folding through the shipped `SeasonDriver.resolve`. The Duke of Varfell plots against the
 Duchess of Hafenmark (the first act's occasion at tick 0: he reads her below 0), inviting a Varfell man with no seat and no oath.
 """
@@ -79,7 +79,7 @@ def test_the_first_conspire_mints_a_plot_and_the_plotters_commit():
 
 
 def test_a_won_conspire_on_a_held_plot_opens_the_invitees_commit_only_on_won():
-    """On a held plot the invitation is the invitee's draw: won (`plot.joined`) his own `commit` to the plot opens, admitted at the gate; lost (`plot.refused`) nothing opens,
+    """On a held plot the invitation is the invitee's draw: won (`plot.joined`) his own `commit` to the plot opens, admitted at the gate; lost (`plot.declined`) nothing opens,
     and witnessed, a person at the place holds the refusal as a claim (his claim against the plotter). The control: before the act he holds no commit to it."""
     seen = {}
     for n in range(40):
@@ -87,17 +87,17 @@ def test_a_won_conspire_on_a_held_plot_opens_the_invitees_commit_only_on_won():
         plot = Q.plot_held(w, w.persons[PLOTTER])
         assert not _commits(w, MAN, plot), "control failed -- the invitee was committed already"
         d, out = _conspire(w, f"a_rec_{n}")
-        assert out[0].kind in ("plot.joined", "plot.refused"), [e.kind for e in out]
+        assert out[0].kind in ("plot.joined", "plot.declined"), [e.kind for e in out]
         seen[out[0].kind] = (w, d, out, plot)
         if len(seen) == 2:
             break
-    assert set(seen) == {"plot.joined", "plot.refused"}, sorted(seen)
+    assert set(seen) == {"plot.joined", "plot.declined"}, sorted(seen)
     w, _d, _out, plot = seen["plot.joined"]
     assert len(_commits(w, MAN, plot)) == 1
-    w, d, out, plot = seen["plot.refused"]
+    w, d, out, plot = seen["plot.declined"]
     assert not _commits(w, MAN, plot)
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
-    assert any(c.predicate == "plot.refused" for p in w.persons.values() for c in p.ledger), "no one holds the witnessed refusal"
+    assert any(c.predicate == "plot.declined" for p in w.persons.values() for c in p.ledger), "no one holds the witnessed refusal"
 
 
 def test_an_invitee_sworn_to_the_target_seat_refuses_more_often():
@@ -111,7 +111,7 @@ def test_an_invitee_sworn_to_the_target_seat_refuses_more_often():
             b.add_tenure(Tenure(f"t_tie_{MAN}", MAN, TARGET_SEAT, "oblige", since=0))
             f, t = _conspire(a, f"a_tie_{n}")[1][0], _conspire(b, f"a_tie_{n}")[1][0]
             assert "invitee_tie_to_target" not in _terms(f) and "invitee_tie_to_target" in _terms(t), (_terms(f), _terms(t))
-            free_refused, tied_refused = f.kind == "plot.refused", t.kind == "plot.refused"
+            free_refused, tied_refused = f.kind == "plot.declined", t.kind == "plot.declined"
             assert tied_refused or not free_refused, "a higher obstacle accepted what the lower one refused"
             free, tied, checked = free + free_refused, tied + tied_refused, checked + 1
     assert checked >= 10
