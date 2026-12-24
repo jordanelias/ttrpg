@@ -516,6 +516,8 @@ entries:
   event.conceal.refused: {canonical: "cover refused", category: event_kind, enforce: warn}
   event.conclusion.reached: {canonical: "conclusion reached", category: event_kind, enforce: warn}
   event.card.drawn: {canonical: "an event befell a place", category: event_kind, enforce: warn}
+  event.card.spell: {canonical: "the year turned poor", category: event_kind, enforce: warn}
+  event.card.spread: {canonical: "an event befell a territory", category: event_kind, enforce: warn}
   event.condition.attached: {canonical: "condition attached to a sitting", category: event_kind, enforce: warn}
   event.condition.band_crossed: {canonical: "site condition crossed a band", category: event_kind, enforce: warn}
   event.condition.worn: {canonical: "site wore down", category: event_kind, enforce: warn}
