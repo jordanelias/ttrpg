@@ -1015,7 +1015,7 @@ class Person:
     # holds is absent, never 0.0. ONE READER: `queries/person_q.py::projected_axes` adds it to the projected axis; the refusal gate asks for the projection without it.
     manner_offset: Mapping[str, float] = field(default_factory=dict)
     travel_leg: list[str] = field(default_factory=list)
-    # v17 M.D8: what he is in the middle of (`Underway`), across the season's end. Written by `loop/calendar.py::set_under_way` alone; `queries/world_q.py::at_work` reads whether it still holds him.
+    # v17 M.D8: what he is in the middle of (`Underway`), across the season's end. Written by `loop/effects_shared.py::set_under_way` alone; `queries/world_q.py::at_work` reads whether it still holds him.
     under_way: Optional[Underway] = None
     # ⚠ THE TENURE STORE IS HERE, as `Tenure`'s OWN DOCSTRING says: "S15 -- THE ONE EDGE. Owned by its
     # SUBJECT (S15.1)." The person-side readers of it (`person_side_eligible`, `questions_for`) take no

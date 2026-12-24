@@ -40,7 +40,7 @@ from ..loop.sides import _contests_of, seat_named_by, sides_of    # `_contests_o
 from .. import manifest
 from ..data.days import WORK, day_after
 from ..epistemic import WATCH_CHANNEL, observers_for
-from .calendar import set_under_way
+from .effects_shared import set_under_way
 from ..data import affiliations as _aff     # read at call time (`_aff.ENGAGEMENT`, `_aff.INCOMPATIBLE`): a rebound table is what is read
 from ..data.affiliations import engagement
 from .effects_combat import MARK_ROLE, _stopped

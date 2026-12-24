@@ -25,6 +25,7 @@ from ..state.gate import Token
 from ..state.ids import H, ROOT
 from ..trace_log import TRACE
 from .deliberate import id_on_day
+from .effects_shared import set_under_way
 
 
 
@@ -36,13 +37,6 @@ def _reslot(w, item: dict, slot: dict) -> None:
 
 
 # -- LONG WORK (v17 M.D8) -- the ACTS token, at the head of each day the driver folds: `fall_due`'s departure from `04` §A.2's row for this module, and for its reason (CONVENTION) ------
-def set_under_way(w, token: Token, p: Person, u: Optional[Underway]) -> None:
-    """The one writer of `Person.under_way`. What it replaces with nothing is kept until the stretch's WITNESS has run (`World._ended`)."""
-    if u is None:
-        w._ended.append((p.id, p.under_way))
-    w.write("under_way", token, lambda: setattr(p, "under_way", u), record_kind="Person", fieldname="under_way", driver="Act", actor=p.id)
-
-
 def work_due(w, token: Token, day: int, scenes: dict) -> tuple:
     """v17 M.D8: `(the scenes of `day` that can happen, the acts of long work that ends today, {person: days he gives to others from today})`, before the day is folded.
 
