@@ -549,7 +549,7 @@ def _req_oblige(w: "World", a: "Act") -> Answer:
     job."* So clause 1 is the reversion's own lesson.
 
     FIVE CLAUSES (four until v9 SC-03a), EACH A REFUSAL (`duty.refused`) AND NONE A RAISE:
-      1. the subject is a seat -- `w.offices`. A person, a rung, a Record or a bare string refuses.
+      1. the subject is a seat somebody holds -- `w.offices` and a live `hold` (BONDS/2). A person, a rung, a Record, a bare string or a vacant seat refuses.
          (`holonic §15` also allows `oblige : Person -> Person`; no position builds that half, and
          `establishment_of` asks only about seats, so admitting it here would open edges nothing
          reads.)
@@ -590,6 +590,10 @@ def _req_oblige(w: "World", a: "Act") -> Answer:
     off = w.offices.get(seat) if seat else None
     if off is None:
         # 1. an opener takes a SEAT's id (ED-IN-0211)
+        return _refuse_at("seat", f"{a.actor} on {seat!r}")
+    if not any(t.kind == "hold" and t.object == seat and t.live for t in w.tenures):
+        # 1b. BONDS/2 (v17): a seat nobody holds takes no oath -- there is no one to swear to. Scanned, not `hold_force`, which raises on two holders (clause 3's reason). The
+        # clause is `seat`'s (`duty.no_seat`): to the joiner an empty chair is no seat to serve. [ASSUMPTION; medium; Jordan to correct; revert: delete these two lines.]
         return _refuse_at("seat", f"{a.actor} on {seat!r}")
     if off.binds not in BINDS_BASES:
         # 2. ARCH F.17: the seat's `binds` admits the joiner
