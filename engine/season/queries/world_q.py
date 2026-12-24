@@ -9004,11 +9004,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              ("crossed", crossed_sites(w, p, since)), ("joinable", joinable(w, p, heard_props)),
              ("war_target", war_targets(w, p, heard_props)), ("inherited", inherited_terms(w, p)), ("standing", tuple(standing)),
              ("stage", stage_referents(w, p, ambs)),
-<<<<<<< HEAD
-             ("conclusion", conclusions_held(w, p)), ("open_conclusion", open_conclusions(w, p)), ("seat_unsworn", unsworn_company(w, p)),
-=======
-             ("conclusion", conclusions_held(w, p)),
->>>>>>> claude/prompts-4
+             ("conclusion", conclusions_held(w, p)), ("seat_unsworn", unsworn_company(w, p)),
              # v12 B11F2.07 (CR-100; `H-1593`, [ASSUMPTION; medium; Jordan to correct; revert: ship `Fixtures stamp_flow_within` off, which it ships]): AND, AFTER IT, WHAT IS AT STAKE
              # IN THE FLOWS HE LIVES WITHIN WHETHER OR NOT HE HOLDS ANY MOVE OF THEM (`flow_stakes_within`), under the same name and the same closed classes. `flows` is the driver's
              # world reading, passed only while `Fixtures stamp_flow_within` is on (`loop/driver.py::_questions_at_barrier`); `None` computes nothing, and the output is byte-identical.
