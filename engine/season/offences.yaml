@@ -10,10 +10,10 @@ offences:
   - {id: destroying_record, events: [record.destroyed], civil: custody, church: ban, tag: scholastics}
   - {id: damaging_building, events: [site.damaged], tag: stewardship}
   - {id: laying_waste, events: [site.ravaged, rung.razed], civil: custody, church: ban, tag: community}    # only outside a declared war
-  - {id: killing, events: [person.died], civil: custody, church: ban, tag: family}                         # only with an act behind the death
+  - {id: killing, events: [person.died], civil: custody, church: ban, tag: family}                         # only with an act behind the death; the source exempts no duel or battle
   - {id: wounding, events: [body.changed], tag: honour}                                                    # Church: none. Only by a fight that was no accepted challenge
-  - {id: unlawful_holding, events: [person.captured], civil: custody, church: ban, tag: liberty}           # only without a warrant
+  - {id: unlawful_holding, events: [person.captured], civil: custody, church: ban, tag: liberty}           # only without a warrant (a door guard's own detention needs none: loop/effects_combat.py)
   - {id: defying_order, events: [compliance.withheld], church: ban, tag: stability}                        # the charge names the order
-  - {id: resisting_arrest, events: [arrest.resisted], civil: custody, tag: justice}                        # Church: none
+  - {id: resisting_arrest, events: [arrest.resisted], civil: custody, tag: justice}                        # Church: none. The offender is the arrest's subject, not its actor
   - {id: conspiracy, events: [plot.joined], civil: custody, church: ban, tag: stability}                   # needs a witness inside
   - {id: false_identity, events: [cover.assumed], civil: custody, tag: reputation}                   # Church: none
