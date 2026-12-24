@@ -108,6 +108,14 @@ def _knows(w, holder, subject, kind="Person"):
     w.persons[holder].ledger.append(Claim(f"c_knows_{holder}_{subject}", holder, subject, f"exists:{kind}", 1, 0, "firsthand", 100, "own"))
 
 
+def _wronged(w, judge, target):
+    """v17 OFFER/2: A CASE IS OPENED ON A WRONG -- `judge` holds that `target` forged a paper and, with pursuits that condemn it, holds a dispute with him (`person_q.holds_dispute`)."""
+    from ..data.rosters import PURSUITS
+    p = w.persons[judge]
+    p.pursuits = {k: (1.0 if k == "justice" else 0.5) for k in PURSUITS}
+    p.ledger.append(Claim(f"c_wrong_{judge}_{target}", judge, target, "record.forged", True, 0, "firsthand", 100, "own"))
+
+
 def _fold(w, d, *acts):
     """One RESOLVE pass over `acts` and then ENCOUNTER over what it declared, every Event logged as `SeasonDriver.season` logs them. B24.10: `determine` is
     the bench's own close, DECLARED at RESOLVE and sat at ENCOUNTER (`rosters.yaml: contest_subsystems` `a verdict`, `step: ENCOUNTER`), so a determination is

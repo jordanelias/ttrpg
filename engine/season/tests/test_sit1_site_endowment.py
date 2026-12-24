@@ -33,11 +33,11 @@ def test_an_overridden_settlement_is_given_other_sites_than_its_territory_row():
         mp.setattr(FX, "SITE_ENDOWMENT", {**FX.SITE_ENDOWMENT, "settlement": {}})
         control = build_realm(0)
     checked = 0
-    for sid in geography()["settlements"]:
+    for sid in [s for s, row in geography()["settlements"].items() if not row.get("unpeopled")]:
         same = _yield(shipped, sid) == _yield(control, sid)
-        assert same != (sid in OVERRIDDEN), sid
+        assert same != (sid in OVERRIDDEN), sid          # the ruins have no territory row to differ from; their ground is asserted below
         checked += 1
-    assert checked >= 37 and "S-036" in OVERRIDDEN and len(OVERRIDDEN) >= 4
+    assert checked >= 37 and [s for s in OVERRIDDEN if s < "S-101"] == ["S-030", "S-032", "S-036"]
     assert {"grain", "ore"} <= set(_yield(shipped, "S-036")) and "grain" not in _yield(control, "S-036")
 
 
