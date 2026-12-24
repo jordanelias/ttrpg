@@ -297,8 +297,20 @@ def test_in62_under_the_null_every_realm_top_is_draw_or_tiebreak_and_the_shipped
     for row in null["rows"]:
         seen_null |= set(row["deciders"])
         checked += sum(row["deciders"].values())
-    assert checked >= 400, checked
-    assert seen_null <= {"draw", "tiebreak"}, f"under the null a top was attributed to {seen_null}"
+    # Only the cast forms a common set since `cohort_moves_on` (B38.88, PR #716): a cohort forms only the heavy moves. So the floor is
+    # the cast itself, each referent's every handed person read, where it was 400 readings over cast and cohorts.
+    cast = [row for row in null["rows"] if row["stratum"] == "cast"]
+    assert len(cast) >= 6 and all(row["forming"] == row["handed"] > 0 for row in cast), cast
+    assert checked == sum(row["handed"] for row in cast) >= 200, checked
+    # `sole` is a person offered one candidate. `stance` is not the alignment the null flattens: rows of the common set carry opposite
+    # `regard_sign` (`utter` +1 against -1), so what a person holds toward the referent separates them with every alignment cell equal.
+    assert seen_null <= {"draw", "tiebreak", "sole", "stance"}, f"under the null a top was attributed to {seen_null}"
+    # THE CONTROL FOR THAT: under the `legacy` polarity every row takes regard with one sign, so stance separates nothing.
+    unsigned = build_realm(seed)
+    unsigned.fixtures = unsigned.fixtures.sweep("stance_polarity", "legacy")
+    with DS.null_alignment():
+        flat = {d for row in DS.read_decisions(unsigned)["rows"] for d in row["deciders"]}
+    assert flat <= {"draw", "tiebreak", "sole"}, f"under the null with unsigned regard a top was attributed to {flat}"
     assert _pursuit_tops(null) == 0, null["rows"]
     assert _pursuit_tops(shipped) > _pursuit_tops(null), (
         f"seed {seed}: the shipped reading attributed {_pursuit_tops(shipped)} tops to pursuit, the null "

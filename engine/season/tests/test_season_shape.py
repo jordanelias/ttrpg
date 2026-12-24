@@ -5792,7 +5792,7 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
     # whether growth returns — a mechanism claim resting on a sentence. Run twice, and the second
     # run is the one that matters because `U2` moved the ceiling:
     #
-    #   BEFORE `U2` (one pass per season)      AFTER `U2` (`scene_budget` laps per season)
+    #   BEFORE `U2` (one pass per season)      AFTER `U2` (`season_laps` laps per season)
     #     seasons  3 stages   6 stages           seasons  3 stages    6 stages
     #        7      13 / 7     15 / 7                5     20 /  9     21 /  9
     #        9      19 / 9     26 / 9                7     34 / 12     43 / 12
@@ -9171,14 +9171,20 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     from ..data.rosters import BOOKKEEPING_VERBS, graded_route
     from .test_task_draw import _load
     armed = {v for v, r in GRADED_TASKS.items() if r.get("armed_by") == "task_draw_arm"}
-    assert len(armed) == 19 and "reconstruct" in armed, sorted(armed)       # merge of R04.c7 with main: 17 -> 19, B28.08 `commit` and B28.09 `covenant` joined `graded_tasks` (each is drawn). v12 B26.07 (R04.c7): 16 -> 17, `create_record` joined `graded_tasks` (an account is drawn). R04.c6/1 B22.08, B22.13 and the merge of B22.31 (`raze` left the roster): 19 -> 16, `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route); `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route). R04.c3/1 B28.05 (PR #711): 19 -> 20, `forgive` joined `graded_tasks` (forgiveness is drawn). B12c.25: 18 -> 19, `craft` joined `graded_tasks`. B12c.21: 20 -> 18, `found` and `build` left the roster for the prize `a task`. B12c.14: 19 -> 20, `exchange` joined `graded_tasks`. B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
+    assert armed == {
+        "carry", "commit", "conceal", "covenant", "craft", "create_record", "exchange", "forge", "forgive", "marshal", "reconstruct",
+        "recruit", "requisition", "restore", "survey", "tend", "thread_read", "transfer", "work",
+        "assign_troops", "disband_unit", "discharge_troops", "form_unit", "order_unit",     # R04.c4/2 (PR #750): the levy's and the unit's acts are drawn
+        "comply", "evade / defy",                                                           # R04.c3 (PR #752): B28.03, obeying and defying a writ are drawn
+    }, sorted(armed)       # merge of R04.c7 with main: 17 -> 19, B28.08 `commit` and B28.09 `covenant` joined `graded_tasks` (each is drawn). v12 B26.07 (R04.c7): 16 -> 17, `create_record` joined `graded_tasks` (an account is drawn). R04.c6/1 B22.08, B22.13 and the merge of B22.31 (`raze` left the roster): 19 -> 16, `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route); `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route). R04.c3/1 B28.05 (PR #711): 19 -> 20, `forgive` joined `graded_tasks` (forgiveness is drawn). B12c.25: 18 -> 19, `craft` joined `graded_tasks`. B12c.21: 20 -> 18, `found` and `build` left the roster for the prize `a task`. B12c.14: 19 -> 20, `exchange` joined `graded_tasks`. B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
     drawn = {v for v in VERB_TABLE if graded_route(v, DEFAULT_FIXTURES)}
     assert not drawn & set(contested), "a routed verb declares `contests:` -- one degree, one source"
     checked = 0
     for v in BOOKKEEPING_VERBS:
         assert v not in contested and v not in drawn, f"the bookkeeping row {v!r} is graded"
         checked += 1
-    assert checked >= 10, checked
+    # An exact set, not a floor: rows leave this class one at a time as each is typed and drawn (B28.03, B28.08, B28.09, B22's military verbs).
+    assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"convene", "declare", "dispatch", "knot", "open_case", "petition"}, sorted(BOOKKEEPING_VERBS)
     # Planted: a writing row in no class is refused at load (the loader's class refusal, 18-A gate 6).
     unclassed = next(v for v in BOOKKEEPING_VERBS if VERB_TABLE[v].writes)
     msg = _load(BOOKKEEPING_VERBS={v: r for v, r in BOOKKEEPING_VERBS.items() if v != unclassed})
@@ -9393,14 +9399,14 @@ def test_r8_4_document_key_reaches_a_non_author_through_a_store():
 
 def test_u2_the_one_round_arm_resolves_acts():
     """**U2's ONE-LAP ARM RESOLVES ACTS; ITS EQUALITY WITH THE PRE-TICK LOOP WAS MEASURED, NOT KEPT (B02.01 D).** At
-    `scene_budget = 1` the season is ONE lap, so the laps loop and
+    `season_laps = 1` the season is ONE lap, so the laps loop and
     the release both run and must produce what the one-pass loop produced. An implementation whose
     `R = 1` limit is not the current behaviour changed two things at once.
 
     ⚠ **THE HASH IS NOT ASSERTED, AND NEITHER IS THE EVENT CENSUS.** `Claim` gained a `lap` field
     and `_entity_digest` encodes every declared field, so the content hash MOVES by construction and
     asserting it would pin the field rather than the behaviour. Measured 2026-09-11: at
-    `scene_budget = 1` the `(actor, verb, subject)` act multiset and the Event-kind multiset were
+    `season_laps = 1` with `scene_budget = 1` the `(actor, verb, subject)` act multiset and the Event-kind multiset were
     IDENTICAL to the pre-tick loop's. The exact census (a count per Event kind) was a trajectory
     literal that every later world move re-recorded; it is not kept, and the run is asserted to have
     resolved acts.
@@ -9412,7 +9418,7 @@ def test_u2_the_one_round_arm_resolves_acts():
     asks them again. The one-pass loop simply lost that remainder. `H-124` carries the retraction."""
     from ..harness import headless as HL
 
-    fx = DEFAULT_FIXTURES.sweep("scene_budget", 1).sweep("scenes_per_lap", 1)
+    fx = DEFAULT_FIXTURES.sweep("season_laps", 1).sweep("scene_budget", 1).sweep("scenes_per_lap", 1)
     w = HL.build_world(0, fx)
     d = SeasonDriver(w)
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
