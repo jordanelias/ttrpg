@@ -12,7 +12,6 @@ from __future__ import annotations
 
 from typing import Any, Callable, Mapping, Optional, Sequence
 
-from ..data.geography import geography
 from ..decision import make_chooser
 from ..decision.sheet import development_space
 from ..loop.driver import resolvable_verbs
@@ -31,8 +30,7 @@ def chooser(w, only=None, verbs=None, draw_seed=None, watch=None):
     here. `interactions` alone still composes it by hand, because its `run` reads `mint` again below
     the composition (`mint(p.id, ...)`, to match the chooser's acts to its table), so it needs the
     part and not only the chooser. `watch` is `make_chooser`'s observer hook (B09.13), passed through
-    untouched: `None` is the chooser as it was. B12b.04: `geo` is the loaded geography (`data/geography.py::geography`), handed beside `fx` for `leg_price`; a chooser
-    reads it only while `Fixtures.route_pricing` is `on`. `only`
+    untouched: `None` is the chooser as it was. `only`
     narrows to one person so a probe can watch a single decision; `verbs` narrows the option set to
     the ones under test; `draw_seed`, when given, replaces `w.world_seed` as the seed of the
     CHOOSER'S `draw_factory` and of nothing else (the act-id mint keeps `w.world_seed`) -- the
@@ -44,8 +42,7 @@ def chooser(w, only=None, verbs=None, draw_seed=None, watch=None):
     inner = make_chooser(w.fixtures, mint, verbs=verbs,
                          draw=draw_factory(w.world_seed if draw_seed is None else draw_seed,
                                            lambda: w.tick),
-                         watch=watch,
-                         geo=geography())     # B12b.04: the loaded geography, handed beside `w.fixtures`; read only while `route_pricing` is `on`
+                         watch=watch)
     def choose(p, v, s, ask_budget):
         return inner(p, v, s, ask_budget) if (only is None or p.id == only) else []
     return choose
@@ -66,11 +63,11 @@ def dispatching_chooser(auto: Chooser, overrides: Mapping[str, Callback]) -> Cho
 
 
 def seat_space(w: Any, pick: Callable[[Any], Sequence[int]], verbs: Optional[frozenset] = None) -> Callable:
-    """`development_space` over `w` with `boot/chooser.py::chooser`'s own mint, draw and geography, so a seat on `take_ranked` decides as the automated chooser
+    """`development_space` over `w` with `boot/chooser.py::chooser`'s own mint and draw, so a seat on `take_ranked` decides as the automated chooser
     does (same scenes, same hash). The one place a seat's space is built (`play_surface.surface_trace`, `storybar.seat_impact`, `corpus_run`)."""
     mint = lambda who, verb, subj: H(w.world_seed, w.tick, who, f"act:{verb}:{subj}")
     return development_space(w.fixtures, mint, pick, verbs=resolvable_verbs() if verbs is None else verbs,
-                             draw=draw_factory(w.world_seed, lambda: w.tick), geo=geography())
+                             draw=draw_factory(w.world_seed, lambda: w.tick))
 
 
 def take_reversed(sheet: Any) -> list:

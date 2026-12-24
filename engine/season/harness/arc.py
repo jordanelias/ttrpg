@@ -23,10 +23,10 @@ the dead holder held, which is no record the death wrote, so `read_arcs` skips t
 WHY THE ROSTERS EXIST (the failure the planted worlds observe). Every witnessed act deposits a claim
 (`loop/witness.py`: `w.write("claim_ledger", ... emits="claim.deposited", subject=c.id, ...)`), so a
 reading over ANY Receipt meets clause (3) after every seen act, and clause (2) by any self-write such
-as `move`'s `Person.travel_leg`: "moved and was seen" would read as an arc, and a shuffled-`causes`
+as `move`'s `Person.under_way`: "moved and was seen" would read as an arc, and a shuffled-`causes`
 null could not catch it because the links are real. The rosters therefore name `(kind, field)` pairs
 restricted to ACTS-class cells (rows of `write_matrix.yaml` whose `steps` include `RES`) and exclude by
-name `claim_ledger`, every INTERIOR (`WIT`) cell and `Person.travel_leg`. `validate_roster` REFUSES a
+name `claim_ledger`, every INTERIOR (`WIT`) cell and `Person.under_way`. `validate_roster` REFUSES a
 pair that is not a `write_matrix.yaml` key, has no `RES` step, or is one of those exclusions, and it
 runs at import and on every `read_arcs` call, so a roster handed in is refused the same way.
 
@@ -66,7 +66,7 @@ graded loss counts as refused, as the driver counts it. Pass `refused=` to overr
 THE TWO NULLS (controls, not verdicts). `shuffled_causes(log, seed)` permutes the `causes` lists among the
 Events; a reading over it keeps every roster and every Receipt and breaks only the links. `unrestricted=True`
 is the BOOKKEEPING NULL: the same log with every Receipt counting as a write (self when its record is `p`'s,
-world otherwise, claim deposits and `travel_leg` included, a death still counted apart); it must read
+world otherwise, claim deposits and `under_way` included, a death still counted apart); it must read
 HIGHER than the restricted reading on a log with witnessed acts, and when it does not the roster is
 leaking and is fixed before anything else.
 
@@ -119,7 +119,7 @@ class ArcRosterRefused(ValueError):
 
 #: What no roster may name, besides a non-RES cell: the walking self-write and the death cell.
 #: `claim_ledger` is matched on the FIELD (TL §1.2 "names `claim_ledger`").
-_EXCLUDED_CELLS = frozenset({("Person", "travel_leg"), ("Person", "exists")})
+_EXCLUDED_CELLS = frozenset({("Person", "under_way"), ("Person", "exists")})
 _EXCLUDED_FIELDS = frozenset({"claim_ledger"})
 
 # roster-exempt: THIS INSTRUMENT'S OWN ROSTERS, homed here by the B0.1 piece (not in `rosters.yaml`)
@@ -142,7 +142,7 @@ ARC_WORLD = frozenset({
 def validate_roster(pairs) -> frozenset:
     """`pairs` as a frozenset, or `ArcRosterRefused`: every pair must be a key of the write matrix
     (`data/matrix.py::MATRIX`), carry a `RES` step (an ACTS-class cell), carry no `WIT` step (an
-    INTERIOR cell), and be neither `claim_ledger` (any kind), `Person.travel_leg` nor `Person.exists`."""
+    INTERIOR cell), and be neither `claim_ledger` (any kind), `Person.under_way` nor `Person.exists`."""
     out = set()
     for pair in pairs:
         kind, field = pair
@@ -152,7 +152,7 @@ def validate_roster(pairs) -> frozenset:
         if field in _EXCLUDED_FIELDS:
             raise ArcRosterRefused(f"{kind}.{field}: claim_ledger is witness bookkeeping, never an arc effect")
         if pair in _EXCLUDED_CELLS:
-            raise ArcRosterRefused(f"{kind}.{field} is excluded by name (travel_leg is the walking self-write; "
+            raise ArcRosterRefused(f"{kind}.{field} is excluded by name (under_way is the walking self-write; "
                                    "exists is a death, counted apart)")
         if Step.RESOLVE not in row.steps:
             raise ArcRosterRefused(f"{kind}.{field} has no RES step: not an ACTS-class cell")

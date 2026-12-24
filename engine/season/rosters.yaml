@@ -4459,11 +4459,10 @@ rosters:
   journey_verbs:
     source: >-
       v12 B12b.04 (CP-T10-01; `09_WR_B_weather` edit 3: "`decision/` prices a `move`/`travel` candidate"): the verbs whose act is a journey over the road.
-      [ASSUMPTION; medium; Jordan to correct; revert: `[move]` -- `migrate` is `move`'s journey and a settling, `verb_table.yaml`: both write through `_relocate`.]
+      [ASSUMPTION; medium; Jordan to correct; revert: `[move]` -- `migrate` is `move`'s journey and a settling, `verb_table.yaml`: both go by `loop/effects_migration.py::_journey`.]
     note: >-
-      THE VERBS `decision/choose.py::pack_scenes` prices by `data/geography.py::leg_price` when `Fixtures.route_pricing` is `on`: a Candidate of one of
-      them is stamped with its leg (`carriers.LEG`) and its scene costs the leg's points. `march` is not here: an army's march is not a person's
-      journey and `march_postures` own it. At `off` nothing reads the roster's members.
+      THE VERBS THAT NAME A PLACE AND GO TO IT, read by `queries/world_q.py::_bound_for`: such an act takes the days of its road (v17 M.D1). `march` is not here: an army's march is not a
+      person's journey and `march_postures` own it.
     values: [move, migrate]
 
   said_slants:
@@ -4588,9 +4587,9 @@ rosters:
     source: >-
       v12 B12a.16 (`07_SE_kernel_repairs` D, `H-327`): *"`arrival_report` (`off`, shipped; `on`)"*.
     note: >-
-      THE ARMS OF `Fixtures.arrival_report` (`H-525`), read by `loop/matter.py` at MATTER's `travel.ended` write (once per barrier) and refused outside this set. `off` is the CONTROL,
-      shipped: the write carries no Observation, the tree before the item exactly. `on`: it carries `Observation(rung, "stores:<default_store_kind>", units)` and
-      `Observation(rung, "held_by", holder id or None)` about the rung the traveller now stands in, which WITNESS deposits to the write's witnesses, the traveller among them.
+      THE ARMS OF `Fixtures.arrival_report` (`H-525`), read by `loop/effects_migration.py::arrived` for the Event of an arrival and refused outside this set. `off` is the CONTROL:
+      the Event carries nothing of the place. `on` (shipped): it carries `Observation(rung, "stores:<default_store_kind>", units)` and
+      `Observation(rung, "held_by", holder id or None)` about the rung the traveller now stands in, which WITNESS deposits to the Event's witnesses, the traveller among them.
       `"off"` is QUOTED: bare, YAML reads it as the boolean false.
     values: ["off", "on"]    # quoted: bare `off` and `on` are YAML 1.1 booleans
 

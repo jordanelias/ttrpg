@@ -27,6 +27,7 @@ from ..data.rosters import (CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVE
 
 from types import SimpleNamespace
 from typing import Any, Optional
+from ..data.days import ROAD
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
 from ..data.verbs import (COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
@@ -80,6 +81,7 @@ def _canonical_order(w: "World", acts: list) -> list:
     each is keyed `(stratum_of(a), H(seed, tick, actor, "order:<verb>:<act id>"))` as before, so one interaction per
     scene reproduces today's order.
     v17 M.C: THE DAY COMES FIRST (`Act.day`), before the stratum: what was done on day 3 is folded before what was done on day 15, whatever each is.
+    M.D1: and on one day whoever sets out on a road goes last: what he wrote that morning he wrote from home, and whoever met him that day found him there.
     B08.05 (`Fixtures rival_precedence: draw`, shipped at B08.05 and reverted by B47.04 to `hash`): AFTER that sort, scenes whose acts want one exclusive thing
     (`rival_key`: a seat, a Record, the stores of a larder beyond its stock), by two or more persons, are re-ordered among the
     positions they already hold by a keyed draw per scene, the highest net first (`_precedence_order`); `hash` stops at the sort.
@@ -108,7 +110,7 @@ def _canonical_order_with_precedence(w: "World", acts: list) -> tuple:
         # forces to stay)] the key depends on how many members ARRIVE, and ENCOUNTER's subset may hold fewer than the scene's.
         label = (f"order:scene:{first.scene}" if len(members) > 1 and first.scene is not None
                  else f"order:{first.verb}:{first.id}")
-        return (first.day, stratum_of(first), H(w.world_seed, w.tick, first.actor, label))
+        return (first.day, first.form == ROAD, stratum_of(first), H(w.world_seed, w.tick, first.actor, label))
 
     ordered = sorted(scenes.values(), key=key)
     nets: dict = {}

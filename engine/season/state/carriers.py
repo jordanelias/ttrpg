@@ -757,25 +757,6 @@ class Scene:
 EFFORT = "effort"       # the payload key (`Candidate.operands` -> `Act.payload`) `effort_of` reads and `decision/choose.py` forms
 
 
-LEG = "leg"             # the payload key (`Candidate.operands` -> `Act.payload`) `leg_of` reads and `decision/choose.py::pack_scenes` forms (B12b.04)
-
-
-def leg_of(act: "Act") -> int:
-    """B12b.04 (CP-T10-01): the SCENE POINTS a journey act costs, `1` when it carries no `leg` (today's price: one point). `decision/choose.py::pack_scenes`
-    stamps it, from `data/geography.py::leg_price`, on a `move` or `migrate` it priced under `route_pricing` `on`; `decision/budget.py::days_taken` charges a day
-    a point. A `leg` that is not a whole number of at least 1 is REFUSED, as `effort_of` refuses a negative effort: a price below a point would
-    pay the person back budget he did not spend."""
-    payload = act.payload if isinstance(act.payload, dict) else {}
-    n = payload.get(LEG)
-    if n is None:
-        return 1
-    if isinstance(n, bool) or not isinstance(n, int) or n < 1:
-        raise Forbidden(f"act {act.id!r} carries leg {n!r}", "B12b.04",
-                        needs="`leg` a whole number of scene points, at least 1",
-                        law="a journey costs `max(1, ceil(cost / leg_unit))` scene points (`geography.leg_price`); a fraction or a price under one point would refund budget")
-    return n
-
-
 def effort_of(act: "Act") -> int:
     """The `effort` an act carries in its payload: a whole number of extra scene slots, `0` when it carries
     none (CP-T01-05). The one reader of the field -- `Scene.slots` counts it and `loop/resolve.py` hands it
@@ -893,6 +874,23 @@ def in_custody(tenures) -> bool:
     return any(t.kind == DETAIN_KIND and t.live for t in tenures)
 
 
+@dataclass(frozen=True)
+class Underway:
+    """v17 M.D1 (and M.D8): WHAT A PERSON IS IN THE MIDDLE OF, something that takes a run of days: a journey now. One at most, `Person.under_way`; while it stands he is asked nothing.
+
+    `act` began it; `begun` and `until` are `(season, day)`, the day he set out and the day it falls due (`loop/calendar.py::fall_due`). `place` is where it holds him, `None` on a road:
+    then he stands nowhere, having no live `contain` edge, `origin` is where he left, `to` where he is going and `by` the settlements his road
+    goes through, the last one's own included. `settles`: he goes to live there, and not to visit (`migrate`)."""
+    act: str
+    begun: tuple
+    until: tuple
+    place: Optional[str] = None
+    origin: Optional[str] = None
+    to: Optional[str] = None
+    by: tuple = ()
+    settles: bool = False
+
+
 @dataclass
 class Person:
     """S9. A COHORT IS A PERSON AT weight > 1. ONE CLASS (S9.1)."""
@@ -905,10 +903,10 @@ class Person:
     # A belief is a `commit` to an OUGHT, not a field (`04:179` / `04:980`, PART D row 44): `Person`
     # carries no `beliefs`.
     ledger: list[Claim] = field(default_factory=list)
-    # Part D carries `(Person, body)` and `(Person, travel_leg)`; a row naming a field the class lacks is
-    # the `(Record, held_by)` defect (see `matrix_rows_without_a_field`). `budget` reads both, person-side, which is PLAN §3.3's
-    # smaller amendment: a Person owns every Tenure whose subject they are, so office-holding,
-    # body and travel are all the person's own state and `sense()` keeps §18.2's "the ONE".
+    # Part D carries `(Person, body)`; a row naming a field the class lacks is
+    # the `(Record, held_by)` defect (see `matrix_rows_without_a_field`). `budget` reads it, person-side, which is PLAN §3.3's
+    # smaller amendment: a Person owns every Tenure whose subject they are, so office-holding
+    # and body are the person's own state and `sense()` keeps §18.2's "the ONE".
     # `condition_scale`, not a literal 1000: a person at full body is at the top of the same
     # fixed-point scale `Site.condition` uses, which is what `H-38` closing on "`Site.condition`
     # is the model" MEANS. A bare 1000 here would be a second, silent copy of that scale — the
@@ -989,7 +987,7 @@ class Person:
     # (`data/cast.py::manner_offset_of`), written at build only (`write_matrix.yaml`'s `Person.manner_offset` row has no step), and EMPTY where unauthored: an axis nobody
     # holds is absent, never 0.0. ONE READER: `queries/person_q.py::projected_axes` adds it to the projected axis; the refusal gate asks for the projection without it.
     manner_offset: Mapping[str, float] = field(default_factory=dict)
-    travel_leg: list[str] = field(default_factory=list)
+    under_way: Optional[Underway] = None      # v17 M.D1: the journey he is on (`Underway`). Written by the acts that begin one and by `loop/calendar.py::fall_due`, which ends it
     # ⚠ THE TENURE STORE IS HERE, as `Tenure`'s OWN DOCSTRING says: "S15 -- THE ONE EDGE. Owned by its
     # SUBJECT (S15.1)." The person-side readers of it (`person_side_eligible`, `questions_for`) take no
     # `World`, which a flat world list would make UNSATISFIABLE and would make them non-decision functions taking a
@@ -1043,7 +1041,6 @@ class PersonInterior:
     body: int
     thread_sensitivity: Optional[int]
     stance: tuple
-    travel_leg: tuple
     tenures: tuple
     ledger: tuple
     weight: int = 1       # S9: a cohort is a Person at weight > 1; a chooser's callback may ask (harness/probes.py P21)
@@ -1076,7 +1073,7 @@ def interior_of(p: Person, tick: int, claim_decay: int) -> PersonInterior:
     return PersonInterior(
         p.id, p.name, frozen(p.capability), frozen(p.pursuits), frozen(p.conviction), frozen(p.scar),
         frozen(p.attributes), frozen(p.manner_offset),
-        p.body, p.thread_sensitivity, tuple(p.stance), tuple(p.travel_leg), tuple(p.tenures), tuple(p.ledger),
+        p.body, p.thread_sensitivity, tuple(p.stance), tuple(p.tenures), tuple(p.ledger),
         p.weight, p.heritage, tick, claim_decay)
 
 

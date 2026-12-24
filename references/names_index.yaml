@@ -738,10 +738,9 @@ entries:
   event.transfer.made: {canonical: "transfer made", category: event_kind, enforce: warn}
   event.transfer.refused: {canonical: "transfer refused", category: event_kind, enforce: warn}
   event.travel.blocked: {canonical: "travel blocked", category: event_kind, enforce: warn}
-  event.travel.delayed: {canonical: "travel delayed", category: event_kind, enforce: warn}
-  event.travel.ended: {canonical: "journey ended", category: event_kind, enforce: warn}
   event.travel.moved: {canonical: "travelled", category: event_kind, enforce: warn}
   event.travel.ordered: {canonical: "travel ordered", category: event_kind, enforce: warn}
+  event.travel.set_out: {canonical: "set out", category: event_kind, enforce: warn}
   event.travel.turned_back: {canonical: "journey turned back", category: event_kind, enforce: warn}
   event.utter.refused: {canonical: "speaking refused", category: event_kind, enforce: warn}
   event.utterance.empty: {canonical: "nothing to say", category: event_kind, enforce: warn}

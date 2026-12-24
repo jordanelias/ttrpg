@@ -12,7 +12,7 @@ binds the seven steps onto `SeasonDriver` and owns `resolvable_verbs`.
 """
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any, Iterable, Optional
 
 from ..data import load_all
 from ..data.matrix import WriteClass
@@ -286,10 +286,27 @@ class SeasonDriver:
             if not e.day:
                 e.day = day
 
+    def happen(self, events: list) -> list:
+        """`events`, logged as of the day being folded."""
+        _mark = len(self.w.log)
+        for e in events:
+            self.w.log.append(e)              # S19.5 -- ONE LOG, NOT TWO
+            TRACE.event(e.id, e.kind, e.causes)
+        self.stamp_day(_mark, self.day)
+        return events
+
     def keep_day(self, day: int) -> None:
         """v17 M.C: where everyone stands, and who holds and is knotted to what, as `day` ends: WITNESS runs once a stretch and asks both of an Event's own day."""
         w = self.w
-        w._kept_days[day] = home_map(w), cache.build_tenure_index(w)
+        # v17 M.D1: one who set out today was here today; from the next day he stands nowhere until he arrives.
+        leaving = {p.id: p.under_way.origin for p in w.persons.values()
+                   if p.under_way is not None and p.under_way.begun == (w.tick, day) and p.under_way.origin is not None}
+        w._kept_days[day] = {**home_map(w), **leaving}, cache.build_tenure_index(w)
+
+    def next_day(self, after: int, last: int, acted: Iterable[int]) -> Optional[int]:
+        """v17 M.D1: the next day of the stretch on which there is anything to fold: one that holds acts, or one on which something somebody is in the middle of falls due."""
+        due = (p.under_way.until for p in self.w.persons.values() if p.under_way is not None)
+        return min((d for d in (*acted, *(day for season, day in due if season == self.w.tick)) if after < d <= last), default=None)
 
     # -- the question projection, built at barrier 2 -----------------------
     def _questions_at_barrier(self) -> dict:
@@ -385,6 +402,7 @@ class SeasonDriver:
             # the owner of barrier lifetimes (04:155). DELIBERATE owns nothing (04:158). `_rehome`
             # exists so a Tenure added before its subject Person existed still reaches its owner;
             # `person_side_eligible` and `questions_for` read `p.tenures` directly (`budget` reads none since B43.01).
+            happened: list = self.happen(self.fall_due(mint_token(w, WriteClass.ACTS)))      # v17 M.D1: who arrives on the stretch's first day is there to be asked
             w._rehome()
             w.frozen = True
             scenes = self.deliberate(choose, question,
@@ -396,8 +414,11 @@ class SeasonDriver:
             by_day: dict = {}
             for sc in scenes.values():                                      # release order, as the map was built
                 by_day.setdefault(sc.day, {})[sc.id] = sc
-            happened: list = []
-            for self.day in sorted(by_day) or [first]:
+            # v17 M.D1: a day nobody acts on is folded too where somebody arrives on it: `fall_due` opens each day, and closes it for whom the day's acts have stopped on the way.
+            day = self.next_day(first - 1, last, by_day) or first
+            while day is not None:
+                self.day = day
+                happened.extend(self.happen(self.fall_due(mint_token(w, WriteClass.ACTS))))
                 todays, _mark = by_day.get(self.day, {}), len(w.log)
                 acts = [a for sc in todays.values() for a in sc.acts]
                 events = self.resolve(mint_token(w, WriteClass.ACTS), acts, contest_max_depth, scenes=todays)
@@ -454,14 +475,13 @@ class SeasonDriver:
                             self._spent[sc.actor, form] -= n
                         for a in sc.acts:       # kept on the act, which is saved with the world: what never reached anyone was no meeting and no letter (`world_q.letters_sent`)
                             a.form = ""
-                for e in events:
-                    w.log.append(e)              # S19.5 -- ONE LOG, NOT TWO
-                    TRACE.event(e.id, e.kind, e.causes)
+                happened.extend(self.happen(events))
+                happened.extend(self.happen(self.fall_due(mint_token(w, WriteClass.ACTS))))
                 self.stamp_day(_mark, self.day)
                 self.keep_day(self.day)
                 self.keep_holders(events)
-                happened.extend(events)
                 n_acts += len(acts)
+                day = self.next_day(day, last, by_day)
             # MATTER's events are seasonal and join the FIRST stretch's fan-out only: the alternative deposits one wear once per stretch. CALENDAR's join their own stretch's.
             _mark = len(w.log)
             deposits += self.witness(mint_token(w, WriteClass.INTERIOR), pending_matter + happened)
@@ -504,7 +524,7 @@ class SeasonDriver:
 # `calendar(w,cal)`, `matter(w,mat)`, `resolve(w,act,scenes)`, `witness(w,intr,cache)`,
 # `census(w,mat2)`, and `encounter` -- and `deliberate` takes none.
 # ---------------------------------------------------------------------------
-from .calendar import calendar                                            # noqa: E402
+from .calendar import calendar, fall_due                                          # noqa: E402
 from .census import census                                                # noqa: E402
 from .deliberate import deliberate                                        # noqa: E402
 from .encounter import encounter                                         # noqa: E402
@@ -514,6 +534,7 @@ from .resolve import (_admits, _apply_write, _contest, _eligible, _fold,  # noqa
 from .witness import keep_holders, witness                                              # noqa: E402
 
 SeasonDriver.calendar = calendar
+SeasonDriver.fall_due = fall_due
 SeasonDriver.matter = matter
 SeasonDriver.deliberate = deliberate
 SeasonDriver.resolve = resolve

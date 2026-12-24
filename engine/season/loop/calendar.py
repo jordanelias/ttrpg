@@ -18,8 +18,9 @@ from ..queries import world_q
 from ..queries.world_q import FIRED_KIND
 from ..state.carriers import Event
 from ..state.gate import Token
-from ..state.ids import ROOT
+from ..state.ids import H, ROOT
 from ..trace_log import TRACE
+from .effects_migration import arrival, turning_back
 
 
 
@@ -115,3 +116,35 @@ def calendar(self, token: Token, lap: int = 0) -> list[Event]:
     self.stamp_day(_mark, first)
     TRACE.step("CALENDAR", "leave")
     return w.log[_mark:]
+
+
+# -- v17 M.D1 -- what somebody was in the middle of falls due -----------------------------------------
+def fall_due(self, token: Token) -> list[Event]:
+    """v17 M.D1: ON THE DAY BEING FOLDED (`SeasonDriver.day`), WHO ARRIVES, AND WHO IS STOPPED ON THE WAY. The driver calls it as each day opens and again as it closes, with the ACTS
+    token: the arrival is the end of the act that set him out (`Underway.act`), and its Event cites that act, so what a `move` is read by reads this. Several who arrive on one
+    day are taken in a keyed order, never by their names, since the first may fill the last room. It returns its Events; the driver logs them.
+
+    LAYER 1 (`04` §A.2 gives CALENDAR its own token and state): it is a RESOLVE-class write made on a day of the calendar, as `loop/effects_migration.py` writes under."""
+    w, now, out = self.w, (self.w.tick, self.day), []
+    for p in sorted((p for p in w.persons.values() if p.under_way is not None and p.under_way.place is None),
+                    key=lambda p: H(w.world_seed, w.tick, p.id, f"order:arrive:{p.under_way.act}")):
+        u = p.under_way
+        change = turning_back(w, p.id)
+        spent = self.day
+        if change is None:
+            if u.until > now:
+                continue
+            change, spent = arrival(w, p.id), self.day - 1
+        if not out:
+            w.step, w.frozen = Step.RESOLVE, False
+            w.discard_caches()
+        got = w.write("under_way", token, None, record_kind="Person", fieldname="under_way", driver="Act", actor=p.id, change=change)
+        w.discard_caches()
+        self._busy[p.id] = spent
+        for s, receipt in got:
+            e = Event(H(w.world_seed, w.tick, p.id, f"{s.earns}:{u.act}"), s.earns, [receipt], [u.act], w.tick, observed=s.observed, ending=change.ending)
+            act = w.acts.get(u.act)
+            if act is not None:
+                self.act_of[e.id] = act
+            out.append(e)
+    return out

@@ -44,7 +44,7 @@ from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
 from ..data.rosters import ABSENT_PREDICATE, HEAD_SEATS, SEASONS_OF_YEAR
-from ..data.days import MET, REPLY, WROTE, season_days, stretch_days
+from ..data.days import MET, REPLY, ROAD, WROTE, season_days, stretch_days
 from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
@@ -97,6 +97,8 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     # and the permutation falsifier varies it (`tests/test_rem31_grid_suspension.py`: the `Scene` set and the
     # season hash identical under a shuffle, PLAYABLE on and off; a callback writing shared state reds it).
     for p in deliberation_order(w):
+        if p.under_way is not None:
+            continue                            # v17 M.D1: he is on the road, or at long work: he is asked again when it is done
         s = sense(p, w)                         # a Sensation, per S26's signature
         # §F1 / `H-04`. The four question sources are computed at the barrier, from the loop's own
         # output.
@@ -246,13 +248,15 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         produced = []
         day = b.day
         for n_kept, sc in enumerate(scenes):
-            if sc.days and (day > last or day + sc.days - 1 > end):
+            leaves = any(a.form == ROAD for a in sc.acts)
+            if sc.days and (day > last or (day + sc.days - 1 > end and not leaves)):
                 continue
             sc.day = min(day, last)
             if self.lap:
                 _qualify_by_day(sc, n_kept, w)
             day += sc.days
-            if sc.days:
+            # v17 M.D1: a journey's days are kept by the journey (`Person.under_way`), so one the rules turn away costs none of them (X19).
+            if sc.days and not leaves:
                 self._busy[p.id] = day - 1
             for form, n in sc.spends.items():
                 self._spent[p.id, form] = self._spent.get((p.id, form), 0) + n     # `SeasonDriver.season` gives it back where the rules turned the scene away (X2)
@@ -270,6 +274,8 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                 a.scene = sc.id
                 a.day = sc.day
                 produced.append(a)
+            if leaves:
+                break                           # what is at the far end he does not know yet: nothing follows a journey in the stretch
         for a in produced:
             # L1 -- THE PERSON IS THE ONLY ACTOR. `Act.actor` is a bare id, so without this check
             # `Act("x", "the_church", "excommunicate")` would reach `resolve` intact and A6's and F3's

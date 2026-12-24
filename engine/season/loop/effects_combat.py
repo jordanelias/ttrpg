@@ -1067,10 +1067,10 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         _casualties()
         # THE ARRIVAL, AFTER THE CASUALTIES: on `Won` the losers are the defenders, never a mover.
         for pid in movers:
-            _relocate(w, a, target, mover=pid)
+            _relocate(w, a.id, target, pid)
         # B20.14: THE BEATEN WITHDRAW, and each winner's newest row against his own faction is eased (read now, after the casualties: a loser's own rows are not his).
         for pid, dest in retreat.items():
-            _relocate(w, a, dest, mover=pid)
+            _relocate(w, a.id, dest, pid)
         for pid, fac in eased.items():
             p = w.persons[pid]
             row = held_against(p, fac)[-1]
@@ -1156,7 +1156,7 @@ def _siege(w: "World", target: str) -> Change:
     share), so a siege and a saboteur are one quantity with one owner. B12c.04: IT PASSES `_fall` NO `res` -- the siege is no task, its band `Invested` is a `march` band off the task ladder (`task_share` would refuse it), so the fall is whole. WRITTEN DIRECTLY through the gate, in `perform`: wear
     staged through `World.stage` at ENCOUNTER is never applied (`loop/encounter.py` has no `take_staged`; the accumulator is
     RESOLVE-scoped, `World.stage`). No accumulator, no fixture and no ratio, and nobody is hurt or relocated: no `Person` and
-    no `travel_leg` is written. Every fall is read before any is applied, and each Site is its own Subject.
+    no `contain` edge. Every fall is read before any is applied, and each Site is its own Subject.
 
     A SITE THAT WOULD NOT FALL IS NOT NAMED (no condition to lose, or a share that rounds the fall to 0); a subtree with none
     that would declines `NO_CHANGE`, so the band's act is `march.refused`, as a band that moves nobody always has been.

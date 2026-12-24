@@ -311,19 +311,13 @@ rows:
     # -- "the declaration is stale; delete it" -- which is exactly what caught this the moment
     # `march`'s row was added, rather than trusting the plan's own note that this step was owed.
   - kind:    "Person"
-    field:   "travel_leg"
-    steps:   [MAT, RES, ENC]
-    # ⚠ `ENC` ADDED AT v9 IN-13 (#453 §10.4 step 8, THE ARRIVAL), ON M4's PRECEDENT for `(Person,
-    # body)`/`(Person, stance)` above: a won or unopposed `march` relocates its army at ENCOUNTER,
-    # where the field is decided, through `move`'s one journey body (`_relocate`), which appends the
-    # destination to every arriving claimant's leg. `class:` is unchanged (ENCOUNTER shares
-    # RESOLVE's write class).
-    class:   "MATTER/ACTS"
+    field:   "under_way"
+    # v17 M.D1: written at RESOLVE by the act that begins a journey, and by `loop/calendar.py::fall_due` on the day it ends, in RESOLVE's class: the end of that act.
+    steps:   [RES]
+    class:   "ACTS"
     social:  "false"
-    by:      "DR-1, D10 — see §D4. ⚠ THE `MAT` STEP GAINED ITS WRITER AT PLAN POSITION `19c` (2026-09-30): `loop/matter.py`'s travel pass ends every leg at the next MATTER, so `decision/budget.py`'s distance penalty is a cost of the season travelled in and not, as it was, of every season after. `travel.ended` is that write's emission (`H-12`: MATTER emits per write, and `travel.moved` would report a move that did not happen)"
-    # B12b.11 (`16_PESSIMIST_WR_A` edit 7): `travel.delayed` is the Partial of the road's draw (`road_hazard` on) -- a traveller SPENT, his leg not ended this barrier. It is an
-    # Event with no write (the list is left as it is), caused by the `travel.moved` that laid the leg; `(Person, body)`'s emission is unchanged.
-    emits:   "`travel.moved` · `travel.ended` · `travel.delayed`"
+    by:      "v17 M.D1 (`COORD/14_days_design.md`): what a person is in the middle of, one thing at most"
+    emits:   "`travel.set_out` · `travel.moved` · `residence.changed` · `travel.turned_back`"
   - kind:    "Person"
     field:   "weight"
     steps:   [MAT, CEN]
@@ -471,7 +465,7 @@ rows:
     steps:   [RES, ENC]
     # ⚠ `ENC` ADDED AT v9 IN-13 (the arrival): a won or unopposed `march` opens each arriving
     # claimant's `contain` on the destination at ENCOUNTER (`_relocate`, under the gate's `muster`
-    # basis). M4's precedent, as `(Person, travel_leg)` above; `class:` unchanged.
+    # basis). M4's precedent; `class:` unchanged.
     class:   "ACTS"
     social:  "true"
     by:      "DR-2 — `confer`, `commit`, `oblige`, `tie`"

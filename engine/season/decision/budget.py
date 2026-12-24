@@ -13,9 +13,9 @@ from __future__ import annotations
 
 from typing import Any, Callable, Iterable, Optional
 
-from ..data.days import FIRST_DAY, MET, REPLY, SITTING, WROTE, Reach, season_days
+from ..data.days import FIRST_DAY, MET, REPLY, ROAD, SITTING, WROTE, Reach, season_days
 from ..data.verbs import aimed_at, reach_of
-from ..state.carriers import Act, Person, View, effort_of, leg_of
+from ..state.carriers import Act, Person, View, effort_of
 from ..trace_log import TRACE
 
 
@@ -26,14 +26,13 @@ def budget(p: Person, v: View, k: int, fx: "Fixtures") -> int:
 
     ⚠ IT READS ITS OWN ARGUMENTS, NOT AN INJECTED FIXTURE (a returned fixture is the FIELD S26.3
     forbids). S26 types it with no `World`, and S26.3 says it varies by condition and distance
-    (its "office" clause is superseded by `04` §A.3 row 15, below); none of those is
-    resolver-side. `(Person, body)` and `(Person, travel_leg)` are Part D rows on Person, and it reads no
+    (its "office" clause is superseded by `04` §A.3 row 15, below). Distance is not here: a journey costs the days of its road, and a man on it is asked nothing
+    (v17 M.D1). `(Person, body)` is a Part D row on Person, and it reads no
     tenure (B43.01: no seat buys a scene). That is PLAN §3.3's SMALLER AMENDMENT,
     and taking it is what lets `:634`'s "the ONE non-decision function permitted a `World`" stay
     true -- V2 §F3 took the larger one and made `budget` a second such function.
 
         budget = base - condition_penalty(own body band)
-                      - distance_penalty(own travel legs)
 
     No seat buys a scene (`04` §A.3 row 15): a seat's capacity is its establishment.
 
@@ -43,8 +42,7 @@ def budget(p: Person, v: View, k: int, fx: "Fixtures") -> int:
     and a dying one still gets one, because a budget of 0 would delete the person from the
     season silently rather than narrowing them (S26.3's triage is the point).
 
-    `k` remains the injected base so the sweep site is unchanged. The two modifier magnitudes
-    are fixtures (`H-70`); the DIRECTIONS are #353 `:912-913` and are not open.
+    `k` remains the injected base so the sweep site is unchanged.
 
     ⚠ `fx` IS NOT A WORLD, and the distinction is the one L2 actually draws. A `World` is other
     people's state -- persons, rungs, sites, the tenure store -- and reading it person-side is
@@ -56,7 +54,6 @@ def budget(p: Person, v: View, k: int, fx: "Fixtures") -> int:
     TRACE.query("budget", "person")
     b = k
     b -= body_band_penalty(p, fx)
-    b -= len(p.travel_leg) * fx.get("budget_leg_penalty")
     return max(1, b)
 
 
@@ -119,8 +116,8 @@ def first_reply(r: Reach, matter: Any, answered: set) -> Reach:
 
 def days_taken(acts: Iterable[Act], reaches: Iterable[Reach]) -> int:
     """THE DAYS ONE SCENE TAKES: a meeting or a sitting, those of the longest thing done in it; anything else, the sum of its acts'. In the second kind an act done with
-    effort takes its days once more per slot of it, since it has no other slot to spend, and a priced journey one day a point of its road (`leg_of`) [ASSUMPTION; Jordan to correct]."""
+    effort takes its days once more per slot of it, since it has no other slot to spend; on a journey, one day more per slot, whatever its road [ASSUMPTION; Jordan to correct]."""
     acts, reaches = list(acts), list(reaches)
     if any(r.form in (MET, SITTING) for r in reaches):
         return max(r.days for r in reaches)
-    return sum(r.days * (1 + effort_of(a)) * leg_of(a) for a, r in zip(acts, reaches))
+    return sum(r.days + effort_of(a) if r.form == ROAD else r.days * (1 + effort_of(a)) for a, r in zip(acts, reaches))
