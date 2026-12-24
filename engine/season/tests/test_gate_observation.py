@@ -25,7 +25,7 @@ from engine.season.harness import probes as P
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.state.attribution import anchor_of
 from engine.season.state.carriers import Act, Site, Tenure
-from engine.season.state.containment import descendants, edges_of, home_of_one
+from engine.season.state.containment import descendants, edges_of, home_of, home_of_one
 from engine.season.state.gate import Change, Subject
 
 from .test_g4_no_op_receipt import _driver, _plant
@@ -115,18 +115,22 @@ def test_the_live_edge_view_follows_a_membership_change_that_keeps_the_counts():
 
     # THE SUBTREE WALK AND ONE MAN'S HOME READ THE SAME VIEW. Each write below lands INSIDE one barrier (no `discard_caches`), by the
     # two ways the game changes containment: `add_tenure` (the store's version moves) and `t.until` set on the held object (re-read live).
-    assert descendants(w, "R") == [] and home_of_one(w, "p_low") is None
-    w.add_tenure(Tenure("t_in", "D", "R", "contain", since=0))
-    assert descendants(w, "R") == ["D", "Hh"], "an edge added inside the barrier is not in the walk"
-    w.add_tenure(Tenure("t_low", "p_low", "Hh", "contain", since=0))
-    assert home_of_one(w, "p_low") == "Hh" and descendants(w, "R") == ["D", "Hh", "p_low"]
-    w._in_parallel_map = True                                     # a built view is read, never rebuilt; a stale one is scanned past
-    assert descendants(w, "R") == ["D", "Hh", "p_low"] and home_of_one(w, "p_low") == "Hh"
-    w.add_tenure(Tenure("t_high", "p_high", "Hh", "contain", since=0))
-    assert descendants(w, "D") == ["Hh", "p_low", "p_high"] and home_of_one(w, "p_high") == "Hh"
+    walk = lambda: descendants(w, "Hh")
+    scanned = lambda: [t.subject for t in w.tenures if t.kind == "contain" and t.live and t.object == "Hh"]   # nobody is held by these people, so the walk is one level
+    before = walk()                                               # the fixture's people in the hearth; builds the view
+    assert before and "n1" not in before and home_of_one(w, "p_high") == "S"
+    w.add_tenure(Tenure("t_n1", "n1", "Hh", "contain", since=0))
+    assert walk() == scanned() and "n1" in walk(), "an edge added inside the barrier is not in the walk"
+    w.add_tenure(Tenure("t_later", "p_high", "Hh", "contain", since=0))
+    assert home_of_one(w, "p_high") == "Hh" == home_of(w)["p_high"], "the last live edge is not the home"
+    w._in_parallel_map = True                                     # a current view is read, never rebuilt; a stale one is scanned past
+    assert walk() == scanned() and "p_high" in walk() and home_of_one(w, "p_high") == "Hh"
+    w.add_tenure(Tenure("t_n2", "n2", "Hh", "contain", since=0))
+    assert walk() == scanned() and "n2" in walk(), "a stale view was read inside the map"
     w._in_parallel_map = False
-    next(t for t in w.tenures if t.id == "t_low").until = 1
-    assert home_of_one(w, "p_low") is None and descendants(w, "R") == ["D", "Hh", "p_high"], "a closed edge is still walked"
+    assert walk() == scanned()
+    next(t for t in w.tenures if t.id == "t_later").until = 1
+    assert home_of_one(w, "p_high") == "S" and walk() == scanned() and "p_high" not in walk(), "a closed edge is still walked"
 
 
 def _matter(w):

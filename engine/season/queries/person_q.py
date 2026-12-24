@@ -2114,11 +2114,12 @@ class LedgerReader:
     deposited at and fading is computed here, where it is read (`state/ledgers.py::present_confidence`);
     weighing never rewrites a claim."""
 
-    def __init__(self, claims, weigh=None, *, tick: int = 0, decay: int = 0):
+    def __init__(self, claims, weigh=None, *, tick: int = 0, decay: int = 0, fades: bool = False):
         self._claims = list(claims or [])
         self._weigh = weigh
         self._tick = tick
         self._decay = decay
+        self._fades = fades                 # `Fixtures grievance_fades`: a claim read at present confidence 0 is not admitted (`_rank`)
 
     def present(self, c) -> int:
         """`c`'s confidence AS THIS READER HOLDS IT, at the `tick` it was constructed with: the deposit less
@@ -2174,14 +2175,20 @@ class LedgerReader:
         ⚠ ONE OWNER: `read` and `latest_about` both call it, so neither carries its own copy of the
         loop (`ci_common.load_yaml`'s docstring records the anti-pattern: *"a single-owner comment
         asserting a property the tree lacks is worse than no comment"*)."""
+        return self._rank([c for c in self._claims if match(c)])
+
+    def _rank(self, matches):
+        """`_best`'s comparator over claims already matched. The fade is read here, on the matches alone, so a question about
+        one cell does not price every claim in the ledger."""
+        if self._fades:
+            matches = [c for c in matches if self.present(c) > 0]
         if self._weigh is None:
             best = None
-            for c in self._claims:
-                if match(c) and (best is None
+            for c in matches:
+                if (best is None
                                  or (c.when, self.present(c)) > (best.when, self.present(best))):
                     best = c
             return best
-        matches = [c for c in self._claims if match(c)]
         best, best_key = None, None
         for c, s in zip(matches, self._support(matches)):
             key = (s, c.when, self.present(c))
@@ -2194,7 +2201,7 @@ class LedgerReader:
         # (`data/requires.py: WORLD_ONLY_STEMS`) -- UNKNOWN, so clause 4 never declines on it.
         if str(predicate).partition(":")[0] in WORLD_ONLY_STEMS:
             return UNKNOWN
-        best = self._best(lambda c: c.subject == subject and c.predicate == predicate)
+        best = self._rank([c for c in self._claims if c.subject == subject and c.predicate == predicate])
         return UNKNOWN if best is None else best.value
 
     def latest_about(self, subject):
@@ -2205,20 +2212,20 @@ class LedgerReader:
         predicate the caller already knows, and a telling does not know one -- `tell`'s `requires`
         cell is *the teller holds a claim on the subject*, with no predicate in it.
 
-        ⚠ AND IT REUSES `read`'s COMPARATOR RATHER THAN RESTATING IT -- through `_best`, which
+        ⚠ AND IT REUSES `read`'s COMPARATOR RATHER THAN RESTATING IT -- through `_rank`, which
         both methods call. `CLAUDE.md` §8: the rule lives once. MOST RECENT, THEN MOST
         CONFIDENT is this class's answer to *a ledger may hold two claims about one thing*, and a
         second copy of that key anywhere would be a second owner of which belief a person holds --
         free to drift, and drifting silently, because both orderings agree until the day two
         claims tie on `when`."""
-        return self._best(lambda c: c.subject == subject)
+        return self._rank([c for c in self._claims if c.subject == subject])
 
     def belief_among(self):
         """THE ONE CLAIM THIS READER WOULD ANSWER FROM, over every claim it holds -- `_best`'s
         comparator with no subject or predicate filter. For a caller that has already narrowed the
         ledger to one cell (`person_q._pair`) and wants `read`'s ordering without reaching
         into a private name."""
-        return self._best(lambda _c: True)
+        return self._rank(self._claims)
 
 
 #: The site whose `gate` row names the held value and the threshold fixture the Thread gate reads (B04.06; U1 §8). It is the one
@@ -3320,8 +3327,7 @@ def belief_contradicts(p: Person, row: "VerbRow", subject: str, operands: dict,
     `False` is the reading above, exactly."""
     if (row.requires or "").strip() in NO_PRECONDITION:
         return False
-    ledger = [c for c in p.ledger if present_confidence(c.confidence, c.when, tick, decay) > 0] if fades else p.ledger
-    return evaluate(row.requires_typed, LedgerReader(ledger, weigh, tick=tick, decay=decay),
+    return evaluate(row.requires_typed, LedgerReader(p.ledger, weigh, tick=tick, decay=decay, fades=fades),
                     binding_of(p.id if actor is None else actor, operands, via)).value is False
 
 
