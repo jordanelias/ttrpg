@@ -40,7 +40,7 @@ Marks: **[run]** seen by building the world (`build_realm`, seed 0 unless said);
 
 ### Written in the data and never read [code, grep over engine/, modules/, tools/, systems/*.py]
 
-In `systems/settlements/valoria_geography_v30.yaml`: every `description`; settlement `stats` [Prosperity, Defense, Order]; `controller`, `controller_subordinate`; territory `region`, `sub`, `fort_level`, `spiritual_weight`, `proximity_calamity`; `poi_catalog` (counts only, no names); `radiation_bands`, `altonian_passes`, `bridges`, `forgetting_zone`, `vision_range`, `march_budget`, `scale_anchors`. Travel does read `settlement_adjacency`, settlement `coords` and the terrain cost table (`engine/season/data/geography.py`, `route_over`); an older list (`proposals/2026-11-04-content-parameters-docket/03_geography_territory.md`) still calls those unread.
+In `systems/settlements/valoria_geography_v30.yaml`: every `description`; settlement `stats` [Prosperity, Defense, Order]; `controller`, `controller_subordinate`; territory `region`, `sub`, `fort_level`, `spiritual_weight`, `proximity_calamity`; `poi_catalog` (counts only, no names); `radiation_bands`, `altonian_passes`, `bridges`, `forgetting_zone`, `vision_range`, `march_budget`, `scale_anchors`. Code to price a journey from `settlement_adjacency`, settlement `coords` and the terrain cost table exists (`engine/season/data/geography.py`, `route_over`) but is switched off (`route_pricing="off"`); an older list (`proposals/2026-11-04-content-parameters-docket/03_geography_territory.md`) still calls those unread.
 
 ### Territory and household
 
