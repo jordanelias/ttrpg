@@ -29,6 +29,8 @@ def test_the_report_places_every_act_by_the_games_own_eras_and_strands_and_chang
     assert len(strands) == len(flows.strands) >= 1
     assert sorted(sorted(s.acts) for s in strands) == sorted(sorted({act_of[m.event].id for m in s.moves if m.event in act_of}) for s in flows.strands)
     assert r.of("arc") and all(s.people and s.length(r.last) >= 1 for s in r.of("arc"))
+    acted = SPANS._Acts(w).tick
+    assert all(acted[a] >= s.opened for s in r.of("arc") if s.place is None for a in s.acts)
 
     # one person's side holds only what they heard: fewer acts, their own strands, no other person's aim
     assert 0 < len(theirs.acts) < len(r.acts) and set(theirs.acts) <= set(r.acts)

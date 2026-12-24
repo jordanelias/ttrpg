@@ -1,17 +1,15 @@
 """`harness.spans` -- THE SPAN REPORT: for any act, which era, regime, strife, arc and story it falls in.
 
 A reader over a finished World. It stores nothing, no choice and no roll consults it, and it changes
-nothing in play (`tests/test_span_report.py` observes the content hash). It is the first stage of
-`proposals/2026-12-23-season-time-model_part12.md` §B3 and §B7 step 1 (reference only; R24 is the
-ruling that it comes first).
+nothing in play (`tests/test_span_report.py` observes the content hash).
 
 A SPAN is its kind, what opened it, what closed it if anything, where, who is in it, and its name.
 Each kind is read off an owner that already exists:
 
   * era     `world_q.flows_in(w).eras`, cut AS THE CODE CUTS THEM (a change at the head seat, or the
-            first named condition rising or the last falling), not by the proposed peace rule;
+            first named condition rising or the last falling), not by any rule about peace;
   * regime  the faction at the realm's seat, over the log (`_regimes`); form of rule has no carrier;
-  * strife  the strands the code links today (`world_q.flows_in(w).strands`), not the table of §B4;
+  * strife  the strands the code links today (`world_q.flows_in(w).strands`), not a table of troubles by place;
   * arc     a person's: `arc.read_arcs` over `arc.ambition_thrusts`. A place's: the stretches in which
             any strife stands there;
   * story   none: acts do not record what prompted them.
@@ -44,10 +42,10 @@ KINDS = ("era", "regime", "strife", "arc", "story")
 
 #: Printed with every report: what each column is read from, and what it cannot read.
 MARKS = (
-    "eras are cut as the code cuts them today (head seat or named condition), not by the peace rule",
+    "eras are cut as the code cuts them today (head seat or named condition), not by any rule about peace",
     "regimes follow the faction at the realm's seat; the form of rule has no record of its own",
     "strife is read from the strands the code links today (flows_in); going quiet closes none",
-    "a person's arc closes only on a released commitment; an aim met has no dated record, and the dead have no arc",
+    "a person's arc closes only on a released commitment; an aim met has no dated record, and the dead have no arc; a faction creed a member holds reads as an aim",
     "the story column is empty: acts do not yet record the act that prompted them",
 )
 #: Printed under `--as` besides.
@@ -89,7 +87,7 @@ class SpanReport:
         return {k: tuple(s.name for s in self.of(k) if act_id in s.acts) for k in KINDS}
 
     def size(self, kind: str) -> dict:
-        """R17: how many spans of `kind`, how many still stand, and their length and number of people."""
+        """How many spans of `kind`, how many still stand, and their length and number of people."""
         ss = self.of(kind)
         lengths, heads = [s.length(self.last) for s in ss], [len(s.people) for s in ss]
         return {"spans": len(ss), "standing": sum(1 for s in ss if s.closed is None),
@@ -198,7 +196,7 @@ def _regimes(w, rd: _Acts) -> list:
 
 
 def _strife_span(w, rd: _Acts, t, strand, opened: int, closed: Optional[int], ids) -> Span:
-    return rd.span("strife", CH._strand_name(w, t, strand), opened, closed, strand.rung, ids, strand.parties)
+    return rd.span("strife", CH._strand_name(w, t, strand), opened, closed, strand.rung, ids, strand.parties | rd.people(ids))
 
 
 def _strifes(w, rd: _Acts, flows, t) -> list:
@@ -235,8 +233,8 @@ def _person_arcs(w, rd: _Acts) -> list:
             opened = min(rd.tick[a] for a in found)
             edges = [t for t in w.persons[pid].tenures if t.kind == "commit" and t.object == aim]
             closed = None if not edges or any(t.live for t in edges) else max(t.until for t in edges)
-            out.append(rd.span("arc", f"{CH._name(w.persons, pid)}: {aim}", opened, closed, None,
-                               mine.get((pid, aim), found), {pid}))
+            ids = [a for a in mine.get((pid, aim), found) if rd.tick[a] >= opened]
+            out.append(rd.span("arc", f"{CH._name(w.persons, pid)}: {aim}", opened, closed, None, ids, {pid}))
     return out
 
 
@@ -283,8 +281,8 @@ def _marked(w, p) -> tuple:
             eras[-1][5] = mk.regard
         else:
             eras.append([tick, tick, mk.standing, mk.holder, set(mk.conditions), mk.regard])
-        if mk.holder:                                       # a dead holder's faction cannot be read: named by the holder
-            faction = _faction_name(w, mk.holder, tick) or f"{CH._name(w.persons, mk.holder)}'s house"
+        if mk.holder:                                       # a dead holder's faction cannot be read: it cuts nothing, as in `_regimes`
+            faction = _faction_name(w, mk.holder, tick) or faction or SOVEREIGN_FACTION
         if regimes and regimes[-1][2] == faction:
             regimes[-1][1] = tick
         else:
@@ -303,7 +301,7 @@ def _focused(w, rd: _Acts, t, pid: str) -> tuple:
     rd.known = {a: set() for a in heard}                                        # from here on, people come from claims
     for cid, ids in by_claim.items():
         c = held[cid]
-        named = {x for x in (c.subject, c.value) if isinstance(x, str) and x in rd.persons}
+        named = {x for x in (c.subject, c.value, getattr(c.value, "who", None)) if isinstance(x, str) and x in rd.persons}   # `who`: a sighting's doer
         for a in ids & heard:
             rd.known[a] |= named | ({pid} if rd.by_id[a].actor == pid else set())
             rd.heard_as.setdefault(a, set()).add(c.predicate)
@@ -362,7 +360,7 @@ def _when(tick: int) -> str:
 
 
 def lines(r: SpanReport, top: int = 10) -> list:
-    """The report as printed: the marks, R17's sizes, then each kind's spans (the `top` largest by people)."""
+    """The report as printed: the marks, the sizes, then each kind's spans (the `top` largest by people)."""
     out = [f"SPANS{f' as {r.focus} has heard of them' if r.focus else ''}: {r.seasons} season(s), {len(r.acts)} acts placed"
            + ("" if r.focus else f", {r.unplaced} not (no Event)")]
     out += [f"  note: {m}" for m in MARKS + (FOCUS_MARKS if r.focus else ())]
