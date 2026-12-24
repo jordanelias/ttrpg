@@ -91,7 +91,7 @@ def test_rally_keeps_pressured_yielding_subunit():
     C, _, _, _, E, O = _reload(MB_YIELD_RALLY=True)
     ua = E.build_unit('Line', 3, 'A', 'A', 20)
     ua.units[0].yielding = True
-    ua.morale = 3  # eff_morale 3 < 0.75*6 = 4.5
+    ua.set_morale(3)  # eff_morale 3 < 0.75*6 = 4.5
     M.between_turn_recovery(ua)
     assert ua.units[0].yielding is True, "morale below rally fraction must stay yielding"
 

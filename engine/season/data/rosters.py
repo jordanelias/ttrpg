@@ -122,6 +122,25 @@ def _load_rosters() -> tuple:
 _ROSTERS, _TABLES = _load_rosters()
 
 OFFICES_YAML = files.OFFICES_YAML
+OFFICES_DIR = files.OFFICES_DIR
+
+
+def read_fragments(directory, keys: dict) -> list:
+    """THE FRAGMENT FILES OF ONE DATA FAMILY, `[(file name, doc), ...]` in file-name order; `[]` where the directory is absent, and an empty
+    file is `{}`. `keys` maps each top-level key a fragment may carry to its type (`list` or `dict`); any other key, or another shape, is
+    refused. The merge, and the refusal of an id met twice, stay with the family's own loader."""
+    out = []
+    for path in sorted(directory.glob("*.yaml")) if directory.is_dir() else ():
+        where = f"{directory.name}/{path.name}"
+        doc = load_yaml(path.read_text(encoding="utf-8"))
+        doc = {} if doc is None else doc
+        stray = sorted(str(k) for k in doc if k not in keys) if isinstance(doc, dict) else None
+        if stray is None or stray or any(not isinstance(v, keys[k]) for k, v in doc.items()):
+            raise Forbidden(f"{where} carries " + (f"the top-level key(s) {stray}" if stray else "a value of the wrong shape"), where,
+                            needs="a mapping of " + ", ".join(f"`{k}:` (a {t.__name__})" for k, t in keys.items()) + " and nothing else",
+                            law="X0 -- a fragment carries only the keys its family's loader reads")
+        out.append((path.name, doc))
+    return out
 
 
 def is_nonneg_number(x) -> bool:
@@ -172,6 +191,17 @@ def _larder_reach_refusals(rows) -> list:
     return [row for row in rows if isinstance(row, dict) and "larder_reach" in row]
 
 
+def _refuse_unlike_seats(rows: list, known: list) -> None:
+    """A FRAGMENT'S SEAT ROW carries only keys some `offices.yaml` seat carries, and every key all of them carry: the schema is read off the
+    base file, never listed twice, so a misspelt key is refused instead of being skipped."""
+    allowed, required = set().union(*map(set, known)), set.intersection(*map(set, known))
+    for row in rows:
+        if not isinstance(row, dict) or set(row) - allowed or required - set(row):
+            raise Forbidden(f"offices/*.yaml carries the seat row {row!r}", "offices/*.yaml -- seats",
+                            needs=f"the keys {sorted(required)}, and of {sorted(allowed - required)} only those",
+                            law="X0 -- a fragment's seat row is an offices.yaml seat row")
+
+
 def _load_offices() -> dict:
     """`engine/season/offices.yaml`, parsed once at import -- world-gen content: the governance
     ladder's titles and the authored seats (`seats:`, and `foreign_seats:` for a foreign faction). Not a `rosters.yaml` row, so it does not go through `_load_rosters`'s
@@ -186,6 +216,11 @@ def _load_offices() -> dict:
     if not OFFICES_YAML.exists():
         raise SystemExit(f"offices.yaml not found at {OFFICES_YAML}")
     doc = load_yaml(OFFICES_YAML.read_text()) or {}
+    base = dict(doc)
+    for _, more in read_fragments(OFFICES_DIR, {"seats": list, "foreign_seats": list}):   # X0; the one-row-per-id check below covers them
+        for key, rows in more.items():
+            _refuse_unlike_seats(rows, [r for k in ("seats", "foreign_seats") for r in base.get(k) or [] if isinstance(r, dict)])
+            doc[key] = [*(doc.get(key) or []), *rows]
     domains = (doc.get("titles") or {}).get("domains")
     if not isinstance(domains, dict) or not domains:
         raise Unspecified(
@@ -1774,6 +1809,11 @@ def _load_utter_mood_by_source(raw) -> dict:
 
 #: v12 B25.06: THE MOOD A PERSON SPEAKS IN, BY THE SOURCE OF THE QUESTION HE ANSWERS (`rosters.yaml: utter_mood_by_source`).
 UTTER_MOOD_BY_SOURCE = _load_utter_mood_by_source(roster_map("utter_mood_by_source", "values"))
+#: v17 NEWS/2: WHAT IS NEVER NEWS (`rosters.yaml: said_slants` `never_news:`), read by `queries/person_q.py::said_of`, which derives the two verb-table sets.
+NEVER_NEWS = dict(roster_map("said_slants", "never_news"))
+if set(NEVER_NEWS) != {"stems", "kinds", "refused", "own_failed"}:
+    raise ValueError(f"rosters.yaml: said_slants.never_news carries {sorted(NEVER_NEWS)}, not stems, kinds, refused, own_failed")
+
 #: v12 B25.06: THE EVENT KINDS ON WHICH WHAT AN ACT SAID IS DEPOSITED AS A TOLD COPY (`rosters.yaml: told_on_kinds`); checked against the Event kinds by
 #: `check_told_on_kinds`, which `loop/witness.py` calls at import (the kinds are derived in `data/verbs.py`, which imports this module).
 TOLD_ON_KINDS = roster("told_on_kinds")
