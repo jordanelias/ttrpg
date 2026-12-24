@@ -325,7 +325,7 @@ rows:
     steps:   [RES]
     class:   "ACTS"
     social:  "false"
-    by:      "v17 M.D8 (14_days_design.md, X4), M.D1: long work by `loop/calendar.py::set_under_way`; a journey by `loop/effects_migration.py::_set_out` and `loop/calendar.py::arrivals`"
+    by:      "v17 M.D8 (14_days_design.md, X4), M.D1: long work by `loop/effects_shared.py::set_under_way`; a journey by `loop/effects_migration.py::_set_out` and `loop/calendar.py::arrivals`"
     emits:   "`travel.set_out` · `travel.moved` · `residence.changed` · `travel.turned_back`"
   - kind:    "Person"
     field:   "weight"

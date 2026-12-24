@@ -132,10 +132,10 @@ def test_a_yes_takes_the_day_of_both_and_moves_to_the_first_both_have_free():
 
 
 def test_a_promised_meeting_lapses_when_one_of_them_cannot_be_met_and_the_other_learns_why():
-    for how, why in (("dies", "dead"), ("held", "held"), ("goes", "elsewhere")):
+    for how, why in (("dies", "dead"), ("held", "held"), ("goes", "elsewhere"), ("asker goes", "elsewhere")):
         w = _town()
         r = Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else _busy(B, 18) if pid == B else []) if lap == 0 else [])
-        fall_due = r.d.fall_due
+        fall_due, missing = r.d.fall_due, A if how == "asker goes" else B
 
         def between(t, day):
             if day == 19 and w.booked:
@@ -144,14 +144,14 @@ def test_a_promised_meeting_lapses_when_one_of_them_cannot_be_met_and_the_other_
                 elif how == "held":
                     w.add_tenure(Tenure("t_cell", B, "off_duke", "detain", since=w.tick))
                 else:
-                    next(t for t in w.persons[B].tenures if t.kind == "contain" and t.live).until = w.tick
+                    next(t for t in w.persons[missing].tenures if t.kind == "contain" and t.live).until = w.tick
                 w.discard_caches()
             return fall_due(t, day)
         r.d.fall_due = between
         r.season()
         gone, = r.events(APPROACH_LAPSED)
         assert gone.day == 19 and not w.booked and r.d._spent.get((A, "met"), 0) == 0, how
-        assert [c.value for c in w.persons[A].ledger if (c.subject, c.predicate) == (B, APPROACH_LAPSED) and c.value is not True] == [why], how
+        assert [c.value for c in w.persons[B if missing == A else A].ledger if (c.subject, c.predicate) == (missing, APPROACH_LAPSED) and c.value is not True] == [why], how
 
 
 def test_force_asks_nobody_and_neither_does_a_word_in_passing():
@@ -181,6 +181,30 @@ def test_a_meeting_is_not_moved_past_the_day_one_of_them_sets_out(monkeypatch):
     assert r.left[B, 0, 1] == 5
 
 
+@pytest.mark.parametrize("busy", [0, 18])
+def test_someone_who_has_left_town_asks_nobody_there(monkeypatch, busy):
+    from ..queries import world_q
+    monkeypatch.setattr(world_q, "road_days", lambda *a, **k: 10)        # as above: a road out of the one town
+    w = _town()
+    _grudge(w, B, A)
+    asked = []
+    r = Run(w, lambda pid, lap: ([Act("a_go", A, "move", payload={"subject": "S"}), _tie(A, B)] if pid == A else _busy(B, busy) if pid == B else []) if lap == 0 else [],
+            lambda pid, act: asked.append(pid) or NO).season()
+    assert not asked and not r.events(APPROACH_REFUSED) and not w.booked
+
+
+@pytest.mark.parametrize("said", [NO, LATER])
+def test_nobody_answers_from_the_grave(said):
+    w = _town()
+    r = Run(w, lambda pid, lap: ([*_busy(A, 2), _tie(A, B)] if pid == A else [Act("a_c", C, "survey", payload={"subject": "x"})] if pid == C else []) if lap == 0 else [], lambda pid, act: said)
+    resolve = r.d.resolve
+    r.d.resolve = lambda t, acts, depth, scenes=None: (r.d.day == 3 and w.persons.pop(B, None), resolve(t, acts, depth, scenes=scenes))[1]
+    r.season()
+    gone, = r.events(APPROACH_LAPSED)
+    assert gone.day == 3 and not w.booked and not r.events(APPROACH_REFUSED) and not r.events(APPROACH_DEFERRED)
+    assert A not in r.d._refused or not any(v[-1] for v in r.d._refused[A].values()), "and it is no one's no"
+
+
 def test_a_promise_that_lapses_after_the_world_is_loaded_is_still_told():
     w = _town()
     Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else _busy(B, 18) if pid == B else []) if lap == 4 else []).season()
@@ -189,6 +213,26 @@ def test_a_promise_that_lapses_after_the_world_is_loaded_is_still_told():
     r = Run(back, lambda pid, lap: []).season()
     assert len(r.events(APPROACH_LAPSED)) == 1
     assert "dead" in [c.value for c in back.persons[A].ledger if c.predicate == APPROACH_LAPSED]
+
+
+def test_a_rules_refusal_is_let_go_with_the_season_and_a_persons_no_is_not():
+    w = _town()
+    _grudge(w, B, A)
+    r = Run(w, lambda pid, lap: [_tie(A, B), Act("a_x", A, "survey", payload={"subject": "nowhere"})] if (pid, w.tick, lap) == (A, 0, 4) else []).season()
+    assert sorted(v[-1] for v in r.d._refused[A].values()) == [False, True]
+    kept, deliberate = [], r.d.deliberate
+    r.d.deliberate = lambda *a: (kept.append([v[-1] for v in r.d._refused.get(A, {}).values()]), deliberate(*a))[1]
+    r.season()
+    assert kept[0] == [True]
+
+
+def test_an_asker_who_dies_before_asking_leaves_the_other_their_day():
+    w = _town()
+    r = Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else _busy(B, 18) if pid == B else []) if lap == 0 else [])
+    resolve = r.d.resolve
+    r.d.resolve = lambda t, acts, depth, scenes=None: (r.d.lap == 0 and w.persons.pop(A, None), resolve(t, acts, depth, scenes=scenes))[1]
+    r.season()
+    assert not w.booked and max(r.d._busy[B]) == 18
 
 
 def test_two_callers_for_one_day_get_the_same_answers_whatever_order_people_are_stored_in(monkeypatch):
@@ -215,3 +259,37 @@ def test_a_cohort_gives_no_day_and_never_puts_anyone_off():
     got = settle_requests([Request("s", A, "coh", (3,), YES, True)], {A: {(0, 3)}, "coh": set(full)}, DEFAULT_FIXTURES, 0, 18)
     assert got == {"s": (YES, (0, 3))}
     assert settle_requests([Request("s", A, B, (3,), LATER)], {A: {(0, 3)}, B: set()}, DEFAULT_FIXTURES, 0, 18) == {"s": (LATER, (0, 19))}
+
+
+def test_a_meeting_put_off_keeps_its_nameless_acts_apart_and_holds_back_what_is_written_in_it():
+    from ..state.carriers import Scene
+    w, wrote = _town(), {}
+    acts = [_tie(A, B), Act("a_n1", A, "utter", payload={"said": "x"}), Act("a_n2", A, "utter", payload={"said": "y"}), Act("a_p", A, "petition", payload={"subject": "p_far", "to": "p_far"})]
+    r = Run(w, lambda pid, lap: ([Scene("sc_x", A, acts)] if pid == A else _busy(B, 18) if pid == B else []) if lap == 0 else [])
+    inner = r.choose
+
+    def choose(p, v, s, ask):
+        wrote[p.id, r.d.lap] = ask().wrote
+        return inner(p, v, s, ask)
+    w.fixtures = w.fixtures.sweep("interactions_per_scene", 4)
+    r.choose = choose
+    r.season()
+    assert sorted(a.payload["said"] for a in w.acts if a.verb == "utter" and a.day == 19) == ["x", "y"]
+    assert wrote[A, 1] == wrote[A, 0] - 1
+
+
+@pytest.mark.parametrize("load", (False, True))
+def test_a_meeting_put_off_keeps_why_he_set_out_through_a_save(load):
+    from ..state.carriers import Question, Scene
+    why = Question(id="q_x", source="claim_landed", referents=(B,), about="c_x")
+    w = _town()
+
+    def plan(pid, lap):
+        return [Scene("sc_x", A, [_tie(A, B)], occasion=why, decided="stance", forgone=(("tie", B, 1.0),))] if (pid, lap) == (A, 4) else _busy(B, 18) if (pid, lap) == (B, 4) else []
+    Run(w, plan).season()
+    if load:
+        w = decode(encode(w), w.fixtures).world
+    Run(w, lambda pid, lap: []).season()
+    held, = [a for a in w.acts if a.verb == "tie" and w.acts.scene_of(a.id) is not None and w.acts.scene_of(a.id).asked.said == YES]
+    sc = w.acts.scene_of(held.id)
+    assert (sc.occasion, sc.decided, sc.forgone) == (why, "stance", (("tie", B, 1.0),))

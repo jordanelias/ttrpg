@@ -756,7 +756,7 @@ def _watches(w: "World") -> dict:
             pid, u = kept[act.id]
             rung = (act.payload or {}).get("subject")
             if rung in w.rungs:
-                out.setdefault(pid, []).append((rung, e.degree, u.begun, u.until, w.persons[pid].under_way is u if pid in w.persons else False))
+                out.setdefault(pid, []).append((rung, e.degree, u.begun, u.until, act.id in w._last_watch or (pid in w.persons and w.persons[pid].under_way is u)))
         return {pid: tuple(v) for pid, v in out.items()}
     return w.cache_at_barrier("surveil_watches", build)
 

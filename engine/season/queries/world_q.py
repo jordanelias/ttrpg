@@ -33,7 +33,7 @@ from engine.dice_engine.fmath import ltr_sum
 
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import JOURNEY_VERBS
-from ..data.days import LETTERS, MET, OWN, ROAD, Reach, day_from                      # v17 M.C: `reach_query`
+from ..data.days import LETTERS, MET, OWN, ROAD, Reach, day_from, span                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
@@ -57,7 +57,7 @@ from ..data.rosters import (
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, SittingEvent, clock_fold  # B21d.02/.03: the one fold, and the two Events as they read one
 from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determination's kind, `determine`'s disposal
-from ..data.rosters import FABRIC_NEWS, is_season_count
+from ..data.rosters import APPROACH_LAPSED, FABRIC_NEWS, is_season_count
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
 from ..data.instruments import INSTRUMENTS, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
@@ -4789,12 +4789,26 @@ def stand_together(w: World, a: str, b: str) -> bool:
     return at is not None and at == home_settlement(w, b)
 
 
+def missing_from(w: World, asker: str, asked: str, at: Optional[str]) -> list:
+    """v17 M.D3: `[(person, why)]` for each of two people who cannot now meet as they were to in the settlement `at`: `dead`, or `elsewhere`. `[]` where they can."""
+    gone = [(who, "dead") for who in (asked, asker) if who not in w.persons]
+    if gone or stand_together(w, asker, asked):
+        return gone
+    return [(who, "elsewhere") for who in (asked, asker) if home_settlement(w, who) != at]
+
+
+def lapse_reads(missing: list) -> tuple:
+    """v17 M.D3: what `approach.lapsed` says: who was missing and why, and of the dead that they are."""
+    return tuple(o for who, why in missing
+                 for o in (Observation(who, APPROACH_LAPSED, why), *((Observation(who, "exists:Person", 0),) if why == "dead" else ())))
+
+
 def booked_days(w: World) -> dict:
     """v17 M.D3: `{person: {(season, day), ...}}`, the days each has promised to a meeting not yet held. A cohort that is asked is many people and gives no day (`settle_requests`)."""
     out: dict = {}
     for b in w.booked:
         for who in (b["asker"], b["asked"]):
-            out.setdefault(who, set()).update((b["season"], b["day"] + n) for n in range(b["days"]))
+            out.setdefault(who, set()).update(span((b["season"], b["day"]), b["days"]))
     return out
 
 

@@ -406,7 +406,7 @@ class Claim:
     # when the claim records HIS OWN act, else `None`. WITNESS stamps it only where the witness is
     # the actor (`loop/witness.py`, `pid == act.actor`) on the event-kind, `obs`, `seen` and content
     # deposits, never on a told copy: a person always knows his own act, so it leaks nothing a
-    # channel withholds. Its one reader in game code is `queries/world_q.py::attention_key`, which
+    # channel withholds. Its readers in game code are `queries/person_q.py::news_since` (v17 M.D3) and `queries/world_q.py::attention_key`, which
     # sorts the echo of his own deed last -- it is not news (`harness/soak.py` serialises it). Not
     # `person_q.deed_doer`, which infers the DOER OF ANOTHER'S deed from `seen.who`; this field is only
     # the holder's own id on his own act's deposits. KEYWORD-ONLY, default `None`: every other
@@ -680,11 +680,12 @@ class Candidate:
 
 class Asked(NamedTuple):
     """v17 M.D3: WHOM A MEETING ASKED FOR A DAY, AND WHAT THEY SAID (`data/days.py`: `YES`, `NO`, `LATER`), settled as DELIBERATE ends. `when` is the `(season, day)` the two
-    meet, `None` on a no, and `days` how many running days they need. `acts` is all that was to be done in a meeting put off: its Scene keeps the asking alone, since nothing else has happened yet."""
+    meet, `None` on a no, and `days` how many running days they need; `at` the settlement both stood in. `acts` is all that was to be done in a meeting put off: its Scene keeps the asking alone, since nothing else has happened yet."""
     who: str
     said: str
     when: Optional[tuple] = None
     days: int = 1
+    at: Optional[str] = None
     acts: tuple = ()
 
 
@@ -998,7 +999,7 @@ class Person:
     # (`data/cast.py::manner_offset_of`), written at build only (`write_matrix.yaml`'s `Person.manner_offset` row has no step), and EMPTY where unauthored: an axis nobody
     # holds is absent, never 0.0. ONE READER: `queries/person_q.py::projected_axes` adds it to the projected axis; the refusal gate asks for the projection without it.
     manner_offset: Mapping[str, float] = field(default_factory=dict)
-    # v17 M.D8, M.D1: what he is in the middle of (`Underway`), across the season's end: long work, written by `loop/calendar.py::set_under_way` (`queries/world_q.py::at_work` reads whether it still holds
+    # v17 M.D8, M.D1: what he is in the middle of (`Underway`), across the season's end: long work, written by `loop/effects_shared.py::set_under_way` (`queries/world_q.py::at_work` reads whether it still holds
     # him), or a journey, written by the act that begins it and by `loop/calendar.py::arrivals`, which ends it.
     under_way: Optional[Underway] = None
     # ⚠ THE TENURE STORE IS HERE, as `Tenure`'s OWN DOCSTRING says: "S15 -- THE ONE EDGE. Owned by its

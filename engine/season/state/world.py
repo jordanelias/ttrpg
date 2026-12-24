@@ -44,7 +44,7 @@ from ..gaps import Forbidden, InstrumentDefect, NoProducer, ShapeGap, Unowned, U
 from ..trace_log import TRACE
 from .attribution import actor_of, anchor_of, cover_at_logging
 from .carriers import (
-    Act, Claim, Event, Office, Person, Proposition, Receipt, Record, Rung, Said, Site, StateChange, Tenure, Underway, Term,
+    Act, Claim, Event, Office, Person, Proposition, Question, Receipt, Record, Rung, Said, Site, StateChange, Tenure, Term, Underway,
 )
 from .ids import H
 from .acts import ActStore
@@ -418,7 +418,7 @@ _SNAPSHOT_TAG = "snapshot"
 # Class name -> class, for the `o` objects a snapshot may hold; a class defined above this module (`epistemic.Seen`)
 # enters it with `register_snapshot_type`, where it is defined.
 _SNAPSHOT_TYPES: dict = {c.__name__: c for c in (Act, Claim, Event, Office, Person, Proposition, Receipt, Record, Rung,
-                                                  Said, Site, StateChange, Tenure, Term, Underway, Observation)}
+                                                  Said, Site, StateChange, Tenure, Term, Underway, Observation, Question)}
 
 
 class _SnapshotError(ValueError):
@@ -728,7 +728,8 @@ class World:
         # 'Unclaimed' is read, not stored: an object is claimable while `world_q.hold_force(obj)` is `None`. Read by `world_q.heir_of`.
         self.estates: dict[str, dict] = {}
         self.docket: list[dict] = []
-        # v17 M.D3: THE MEETINGS TWO PEOPLE HAVE AGREED TO AND NOT YET HELD, in the order they were agreed: `{"act": the asking's id, "asker", "asked", "season", "day", "days", "acts"}`.
+        # v17 M.D3: THE MEETINGS TWO PEOPLE HAVE AGREED TO AND NOT YET HELD, in the order they were agreed: `{"act": the asking's id, "asker", "asked", "season", "day", "days", "at": the settlement, "acts"}`, and why he set out
+        # (`"occasion"`, `"decided"`, `"forgone"`, the asking Scene's own: the Scene store is not saved, and the meeting's acts are folded against them).
         # Written by RESOLVE, which carries out what was answered, and emptied by `loop/calendar.py::fall_due` on the day.
         self.booked: list[dict] = []
         self.manifest: dict[str, str] = {}      # S43 -- role -> provider, resolved AT BOOT
@@ -758,6 +759,8 @@ class World:
         # v17 M.D8: `(person id, Underway)` of each work or watch that ended in this stretch: WITNESS runs at the stretch's end and must still read a watch kept on its third day
         # (`epistemic.py::_watches`). Per-stretch scratch, emptied by CALENDAR; not state, as `_kept_days` is not.
         self._ended: list[tuple] = []
+        # The act ids of the watches whose last day is the one being folded: a fold still sees them. Reset at the head of each day (`loop/calendar.py::work_due`); scratch, as `_ended` is.
+        self._last_watch: set = set()
         # WHO WAS SHORT OF FOOD IN THE LAST MATTER, `{pid: {kind: units short}}`: set by `loop/matter.py`'s
         # subsistence pass (overwritten at its end), read by `harness/populated.py::census`, by tests and (B12b.40) by the NEXT
         # barrier's `world_q.subsist_input` as `short_before`, the crossing test. Not state: the content hash does not fold it; the snapshot holds it (`encode`'s `subsistence_shortfall` frame).
