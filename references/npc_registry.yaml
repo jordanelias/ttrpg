@@ -106,8 +106,9 @@ characters:
         - {conviction: happiness, weight: 0.02}
         - {conviction: family, weight: 0.03}
         - {conviction: love, weight: 0.03}
-    goals: ["Maintain substrate stability", "Protect Southernmost practitioners", "Continue the work regardless of interference"]
+    goals: ["Hold the Southernmost as long as I draw breath", "Protect the Southernmost's practitioners"]  # PEO-1: npc_roster_v30 §1; npc_behavior_v30 §2.9; [ASSUMPTION; Jordan to correct: wording]
     resonant_style: Evidence  # per edeyja_npc.md
+    beliefs: ["The substrate is failing and the work is all that matters", "No outsider has earned the Wardens' knowledge and competence is the only currency"]  # PEO-1: npc_roster_v30 §1; npc_behavior_v30 §2.9; [ASSUMPTION; Jordan to correct: wording]
     affiliations:  # ED-IN-0293: Warden-Chief, highest-TS practitioner under Church pressure: inner tradition + thread truth; Einhir, Altonia low (the work, not politics; no outsider has earned the wardens' knowledge, extract :471)
       inner_tradition: 4
       thread_truth: 5
@@ -517,7 +518,10 @@ characters:
         - {conviction: family, weight: 0.10}
         - {conviction: love, weight: 0.12}
         - {conviction: stewardship, weight: 0.08}
-    goals: ["Protect Elske's safety", "Maintain province stability", "Sandbag imperial directives"]
+    goals: ["Keep Elske safe", "Resist invasion and keep the province whole"]  # PEO-1: npc_roster_v30 §11; npc_character_analyses §11; CN 10 (c6); [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["The empire's claim on Valoria is lawful but enforcing it would destroy what makes it worth having", "A governor who destroys his province to enforce the law has failed the law's purpose"]  # PEO-1: npc_roster_v30 §11; npc_character_analyses §11; CN 10 (c6); [ASSUMPTION; Jordan to correct: wording]
+    relations:  # PEO-1: npc_roster_v30 §11; npc_character_analyses §11; CN 10 (c6); [ASSUMPTION; Jordan to correct: wording]
+      - {to: NPC-030, ground: kin, valence: 1, weight: 5}
     affiliations:  # ED-IN-0293: Altonian Doux; faction aim: Altonia generically wants to conquer Valoria; head diverges: he sandbags imperial directives for Elske, so imperial civics 3, not the ceiling, and leans toward the Crown through love .12 / family .10
       solmund_orthodoxy: 1
       einhir_restoration: 1
@@ -558,7 +562,8 @@ characters:
         - {conviction: family, weight: 0.08}
         - {conviction: love, weight: 0.04}
         - {conviction: stewardship, weight: 0.03}
-    goals: ["Maintain stable trade", "Avoid escalation", "Return home eventually"]
+    goals: ["Keep the peninsula's trade stable and the arms flows low", "Win a recall home"]  # PEO-1: npc_roster_v30 §12; [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["Too much supply invites escalation"]  # PEO-1: npc_roster_v30 §12; [ASSUMPTION; Jordan to correct: wording]
     affiliations:  # ED-IN-0293: Schoenland factor, homesick, trading under Altonian treaties: foreign to the Church; treaty trade order at 2
       solmund_orthodoxy: 1
       einhir_restoration: 1
@@ -1519,7 +1524,8 @@ characters:
         - {conviction: happiness, weight: 0.02}
         - {conviction: family, weight: 0.02}
         - {conviction: love, weight: 0.02}
-    goals: ["The work. Only the work."]
+    goals: ["The work, and only the work"]  # PEO-1: registry goals; arc_expansion_v30; [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["The work ought to come before every other claim"]  # PEO-1: registry goals; arc_expansion_v30; [ASSUMPTION; Jordan to correct: wording]
     affiliations:  # ED-IN-0293: Second Senior Warden, 31 years at the Southernmost, einhir_traditional: inner tradition + thread truth; Einhir 2 by tradition
       inner_tradition: 3
       thread_truth: 4
@@ -1868,6 +1874,8 @@ characters:
         - {conviction: family, weight: 0.03}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.04}
+    goals: ["Bring the frontier under the empire"]  # PEO-1: registry role (proposed: Katepano); CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    beliefs: ["The empire's claim on Valoria ought to be enforced"]  # PEO-1: registry role (proposed: Katepano); CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
     affiliations:  # ED-IN-0293: Katepano; faction aim: Altonia generically wants to conquer Valoria, and she decides probe/press/invade as a sincere imperialist: Altonian civics 5, reputation .12, honour .10, wealth .06; Valorian Church and Einhir low; Identity .50 stays dropped
       solmund_orthodoxy: 1
       einhir_restoration: 1
@@ -1900,6 +1908,8 @@ characters:
         - {conviction: family, weight: 0.02}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.02}
+    goals: ["Keep the treaty's trade flowing through the Schoenland interface"]  # PEO-1: registry role (proposed: Kommerkiarios); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    beliefs: ["The treaty's terms ought to be kept to the letter"]  # PEO-1: registry role (proposed: Kommerkiarios); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
     affiliations:  # ED-IN-0293: Kommerkiarios; faction aim: Altonia generically wants to conquer Valoria, pressed here through the ancient trade treaties (stability .80, wealth .10): Altonian civics 4, the instrument rather than the decider
       solmund_orthodoxy: 1
       einhir_restoration: 1
