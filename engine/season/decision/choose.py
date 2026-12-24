@@ -108,7 +108,7 @@ def stance_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = 
       * `declared`: `regard(p, c.subject, fx)` times the row's `regard_sign` (B10.11; `+1`, `-1` or `0`), whose default
         is `-1` where the subject is the act's opponent (`options.subject_is_opponent`) and `+1` elsewhere (on oneself: `_stance_arm`): a grudge makes
         `fight` on its object score higher, where `legacy` scored it lower. With no cell authored the arms differ on
-        contested rows only. `regard` is G1's, so its judged and told halves enter at their own gains
+        contested rows and on acts on oneself only. `regard` is G1's, so its judged and told halves enter at their own gains
         (0.5 each, shipped).
 
     A Rung subject reads 0 at G1's control; at live gains it reads the deed claims held about it
