@@ -17,8 +17,7 @@ seats:
   # offices/orders.yaml (I06a, I07a, I09a)
   - off_knight_of_the_peace
   - off_investigator
-  - off_riskbreaker_commander
-  - off_riskbreaker_agent
+  # the Risk Breakers' two seats are already authored: off_riskbreaker_covert, off_riskbreaker_doctrine (offices.yaml)
   - off_warden_chief
   - off_warden
 

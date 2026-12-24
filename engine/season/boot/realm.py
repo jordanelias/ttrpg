@@ -313,6 +313,8 @@ def _settlement_block(ven: dict, sid, block, where: str, blocks: dict) -> None:
         refuse(f"the block is {block!r}", "`quarters:` and `buildings:` and nothing else")
     kind = places[sid]["type"]
     quarters, buildings = list(ven["quarters"][kind]), [b["slug"] for b in ven["buildings"][kind]]
+    if any(not isinstance(block.get(k, []), list) for k in ("quarters", "buildings")):
+        refuse(f"the block is {block!r}", "`quarters:` and `buildings:` are lists")
     for q in block.get("quarters") or []:
         if not isinstance(q, str) or q in quarters:
             refuse(f"quarter {q!r}", "a new quarter name")
@@ -320,7 +322,10 @@ def _settlement_block(ven: dict, sid, block, where: str, blocks: dict) -> None:
     for b in block.get("buildings") or []:
         if not isinstance(b, dict) or not BUILDING_REQUIRED <= set(b) or set(b) - BUILDING_REQUIRED - {"site"}:
             refuse(f"building {b!r}", f"the keys {sorted(BUILDING_REQUIRED)}, and `site` if it has one")
-        if b["quarter"] not in quarters or b["slug"] in buildings or not isinstance(b["serves"], list):
+        if not all(isinstance(b[k], str) and b[k] for k in ("slug", "name", "quarter")) or not isinstance(b["serves"], list) \
+                or not all(isinstance(s, str) for s in b["serves"]):
+            refuse(f"building {b!r}", "`slug`, `name` and `quarter` strings and a `serves:` list of strings")
+        if b["quarter"] not in quarters or b["slug"] in buildings:
             refuse(f"building {b['slug']!r}", "a new slug, a quarter the settlement has and a `serves:` list")
         buildings.append(b["slug"])
     blocks[sid] = block

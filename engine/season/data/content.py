@@ -57,8 +57,8 @@ def _rows(doc, key: str, fields: tuple, where: str):
     for row in rows:
         _keys(row, fields, f"{where}: a row")
         rid = row.get("id")
-        if rid not in ids or rid in seen:
-            raise Unspecified(f"{where}: row id {rid!r} is " + ("written twice" if rid in seen else "not in `ids:`"), where,
+        if not isinstance(rid, str) or rid not in ids or rid in seen:
+            raise Unspecified(f"{where}: row id {rid!r} is " + ("written twice" if isinstance(rid, str) and rid in seen else "not in `ids:`"), where,
                               needs="one row per id of `ids:`", law=_LAW)
         seen.add(rid)
         yield row, f"{where} -- {rid}"
