@@ -76,6 +76,14 @@ def test_whoever_holds_an_office_so_far_as_they_have_heard_is_met_and_not_told_i
     assert [reach("tell", {"subject": "S", "to": x}).form for x in (DUKE, "p_mid")] == [SMALL, MET]
 
 
+def test_an_office_holder_who_practises_alone_calls_on_nobody():
+    w = _town()
+    w.persons[ME].ledger.append(Claim("c_mine", ME, "off_dicastery", "held_by", ME, w.tick, "told_by", 100, "own"))
+    assert reach_query(w, w.persons[ME], {})("train", {"subject": ME}).form == SMALL
+    w.persons["p_mid"].ledger.append(Claim("c_his", "p_mid", "off_dicastery", "held_by", ME, w.tick, "told_by", 100, "own"))
+    assert reach_query(w, w.persons["p_mid"], {})("train", {"subject": ME}).form == MET, "the control: another who trains them"
+
+
 def test_a_word_to_an_office_holder_is_asked_for_and_counted_and_one_to_anybody_else_is_neither():
     w = _town()
     asked = []

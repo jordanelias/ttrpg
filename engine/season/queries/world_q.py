@@ -4765,7 +4765,7 @@ def reach_query(w: World, p: Person, letters: dict) -> Callable:
             return r
         if r.other in w.persons and town(r.other) != mine:
             return r._replace(form=OWN)         # nobody stands there to be spoken to: no part of a day among those who do
-        return r._replace(form=MET) if r.other in officers else r
+        return r._replace(form=MET) if r.other in officers and r.other != p.id else r          # to practise alone is to call on nobody
 
     def by_row(verb: str, payload: Any, via: Optional[str]) -> Reach:
         row, other = VERB_TABLE.get(verb), other_party(w, verb, payload)
