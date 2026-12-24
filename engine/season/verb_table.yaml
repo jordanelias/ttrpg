@@ -2681,8 +2681,8 @@ verbs:
     public:      false
     difficulty:  "routine"
     stratum:     "social"
-    capability:  "copying"
-    capability_note: "[ASSUMPTION; medium; Jordan to correct; revert: Jordan names the skill] carried over from `rosters.yaml: verb_capability` (`03 §A.2`, `#353 §9.2`: the verb names a skill, the skill supplies the dice and gates nothing); which skill a verb tests is stated nowhere in the design."
+    capability:  "argue"
+    capability_note: "v17 NEWS/2: `argue`, the skill the roll already reads (the conversation's drawing moves name it, `seam/wrappers/sigma.py::_rank_key`); telling is speech, as `challenge`'s cell reads. [ASSUMPTION; medium; Jordan to correct; revert: `capability: copying`.]"
     eligibility: ["own"]
     beneficiary: "subject"
     proceeds:    {row: conversation, form: abridged}

@@ -172,6 +172,22 @@ def _room_items(monkeypatch, verb):
     return seen
 
 
+@pytest.mark.parametrize("saw_at, said, caught", [(5, 0, True), (5, 1, False), (4, 0, False)],
+                         ids=["a lie about what he saw", "the truth", "a sighting from an earlier season may be stale"])
+def test_v17_news5_a_newly_told_claim_is_set_against_what_the_hearer_already_saw(saw_at, said, caught):
+    """v17 NEWS/5: he saw the cell BEFORE he last deliberated and hears of it now; the existing path reads only a look that lands after."""
+    from ..queries import world_q
+    w = P.tiny_world()
+    p = w.persons["p_mid"]
+    w.tick = 5
+    p.ledger.append(Claim("c_saw", "p_mid", "Hh", "condition:granary", 1, saw_at, "firsthand", 1, "own", 0))
+    p.ledger.append(Claim("c_told", "p_mid", "Hh", "condition:granary", said, 5, "told_by", 1, "own", 2, chain=("p_low",)))
+    qs = world_q.contradicted_tellers(w, p, since=(5, 1))
+    assert bool(qs) is caught, qs
+    if caught:
+        assert qs[0].about == "c_told" and tuple(qs[0].referents) == ("p_low",), qs
+
+
 def test_a_spoken_lie_brings_its_false_word_to_the_sitting_and_a_tell_does_not(monkeypatch):
     lied = _room_items(monkeypatch, "lie")
     assert any(i.sincere is False and i.kind == "testimony" and i.source == T for i in lied), lied
@@ -327,7 +343,7 @@ def test_unshared_first_prefers_a_deed_to_a_quantity_to_an_existence_reading():
     assert said_of([d, q, e], "S", fx).predicate == deed
     assert said_of([q, e], "S", fx).predicate == "stores:grain"
     assert said_of([e], "S", fx).predicate == "exists:Person"                       # an existence reading is still said when it is all he holds (`other`)
-    assert said_of([d, q, e], "S", DEFAULT_FIXTURES).predicate == "exists:Person"     # the control: `newest`
+    assert said_of([d, q, e], "S", DEFAULT_FIXTURES).predicate == "stores:grain"      # v17 NEWS/2: nor does `newest` say it while he holds anything else
 
 
 
