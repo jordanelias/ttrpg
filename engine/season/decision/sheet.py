@@ -225,6 +225,10 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
         # automated chooser's does; `decide` stays off (a pick is no sampled order, `Ranked`'s note).
         picked = Ranked(cands[i] for i in chosen)
         picked.forgone_of = getattr(cands, "forgone_of", None)
+        # v17 M.C: to take the offer whole, in its order, is to let the shipped policy decide, so it is packed as the automated chooser packs it (`Ranked.leans`). Anything he picks
+        # out himself is what he means to do and is asked nothing.
+        if chosen == list(range(len(cands))):
+            picked.leans = getattr(cands, "leans", None)
         return release(p, picked, n, fx, mint, q, geo)
     return space
 

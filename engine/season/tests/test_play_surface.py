@@ -295,8 +295,8 @@ def _offer_at(p, v, asked_index):
 def test_scene_budget_overlay_gives_three_scenes():
     """FIDELITY GATE 3 (B34.08): difficulty is a `Fixtures` overlay chosen at world build, and nothing else in the engine reads one. A realm built with `scene_budget`
     swept to 3 (`on_build`, before the seat is bound) is played one season with `p_npc_001` seated on the shipped ranking. (a) The overlay differs from the shipped
-    `Fixtures` in that one key. (b) His own `budget` at his first deliberation is 3, the shipped 5's replacement, and he spends no more than three scene actions in
-    the season (the sum of `Scene.cost` over the scenes the fold stored with him as actor), at least one. (c) The season's `content_hash` is not the plain run's,
+    `Fixtures` in that one key. (b) His own `budget` at his first deliberation is 3, the shipped 5's replacement, and he starts no more than three meetings in
+    the season (over the scenes the fold stored with him as actor, less those the rules turned away), at least one. (c) The season's `content_hash` is not the plain run's,
     which is the control: the same seed and the same chooser, with the shipped fixtures, are `test_transcript_hash_equals_plain_run`'s hash."""
     from ..data.fixtures import DEFAULT_FIXTURES
     from ..decision.sheet import take_ranked
@@ -318,8 +318,7 @@ def test_scene_budget_overlay_gives_three_scenes():
     changed = {k for k in built[0]._v if built[0]._v[k] != w.fixtures._v[k]}
     assert changed == {"scene_budget"}, changed
     assert budgets and budgets[0] == 3, budgets
-    ext = w.fixtures.get("extended_scene_cost")
-    spent = sum(sc.cost(ext) for sc in w.acts.scenes() if sc.actor == SEATED)
+    spent = sum(sc.met for sc in w.acts.scenes() if sc.actor == SEATED and not sc.turned_away)
     assert 1 <= spent <= 3, spent
     plain = build_realm(0)
     POP.run(1, 0, w=plain)

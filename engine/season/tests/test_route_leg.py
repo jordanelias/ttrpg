@@ -15,6 +15,7 @@ import pytest
 from ..boot.realm import build_realm
 from ..data import geography as geo_data
 from ..data.rosters import settlement_rung_id
+from ..decision.budget import Allowance
 from ..loop.effects_migration import _eff_move
 from ..queries import world_q
 from ..state.carriers import Act
@@ -121,28 +122,27 @@ def test_leg_price_is_pure_and_equals_route_points(realm):
 
 
 def test_off_arm_charges_one_point(realm):
-    """`route_pricing` `off` (shipped): a journey to the far end of the realm is one scene point, as it was, and carries no `leg`."""
+    """`route_pricing` `off` (shipped): a journey to the far end of the realm is one day, and carries no `leg`."""
     from ..state.carriers import leg_of
     _, here = _settler(realm)
     far = max(geo_data.settlement_by_rung(geo_data.geography()), key=lambda r: world_q.leg_points(realm, here, r) or 0)
     assert realm.fixtures.get("route_pricing") == "off" and world_q.leg_points(realm, here, far) > 1
     (scene,) = _journey_scenes(realm, realm.fixtures, far)
-    assert scene.cost(realm.fixtures.get("extended_scene_cost")) == 1 and leg_of(scene.acts[0]) == 1
+    assert (scene.days, scene.met, scene.wrote) == (1, 0, 0) and leg_of(scene.acts[0]) == 1
 
 
 def test_on_arm_prices_a_far_move_above_a_near_one(realm):
-    """`on`: the journey costs its leg's points from the scene budget (the world-side `leg_points` is the oracle); a person who cannot afford it leaves
-    it undone rather than being handed a scene over his remainder."""
+    """`on`: the journey costs a day for each of its leg's points (the world-side `leg_points` is the oracle); a person with fewer days before the season ends leaves
+    it undone."""
     on, geo = realm.fixtures.sweep("route_pricing", "on"), geo_data.geography()
     _, here = _settler(realm)
-    ext = on.get("extended_scene_cost")
     by_points = {r: world_q.leg_points(realm, here, r) for r in sorted(geo_data.settlement_by_rung(geo)) if r != here}
     near = next(r for r, n in by_points.items() if n == 1)
     far = max(by_points, key=lambda r: by_points[r] or 0)
     (near_scene,), (far_scene,) = _journey_scenes(realm, on, near), _journey_scenes(realm, on, far)
-    assert near_scene.cost(ext) == 1
-    assert far_scene.cost(ext) == by_points[far] > near_scene.cost(ext)
-    assert _journey_scenes(realm, on, far, budget=by_points[far] - 1) == []
+    assert near_scene.days == 1
+    assert far_scene.days == by_points[far] > near_scene.days
+    assert _journey_scenes(realm, on, far, budget=Allowance(5, wrote=5, day=1, last=90, end=by_points[far] - 1)) == []
 
 
 # --- B12b.10: the journey appends one leg per point of its price -------------------------------------------------------------------------------

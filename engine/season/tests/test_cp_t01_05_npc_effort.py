@@ -29,6 +29,7 @@ from ..data import verbs as V
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.verbs import VERB_TABLE
 from ..decision import choose as CH
+from ..decision.budget import Allowance
 from ..gaps import Unspecified
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver
@@ -181,36 +182,26 @@ def test_no_room_for_a_second_slot_forms_no_effort(cells, monkeypatch):
 
 
 # ---------------------------------------------------------------------------------------------
-# (c) / (d) a scene holding an effort Candidate is never overspent, asserted through Scene.cost
+# (c) / (d) effort takes its slots of the meeting, or its days where there is no meeting (v17 M.C), and overspends neither
 # ---------------------------------------------------------------------------------------------
 
-def _spent(scenes, ext):
-    return sum(sc.cost(ext) for sc in scenes)
-
-
-def _six(monkeypatch, budget, fx=None):
-    cands = [_argue(f"prop_{i}") for i in range(6)]
-    return _run(monkeypatch, cands, _curve(RISING), budget=budget, fx=fx)
-
-
-def test_c_a_scene_with_an_effort_candidate_is_never_overspent(cells, monkeypatch):
-    ext = DEFAULT_FIXTURES.get("extended_scene_cost")
+def test_c_meetings_with_an_effort_candidate_are_never_overspent(cells, monkeypatch):
     per = DEFAULT_FIXTURES.get("interactions_per_scene")
     formed = 0
     for budget in (1, 2, 3, 4, 5, 6):
-        scenes = _six(monkeypatch, budget)
-        assert _spent(scenes, ext) <= budget, (budget, _spent(scenes, ext), [sc.slots for sc in scenes])
+        scenes = _run(monkeypatch, [_argue(f"prop_{i}") for i in range(6)], _curve(RISING), budget=budget)
+        assert 1 <= sum(sc.met for sc in scenes) <= budget, (budget, [sc.slots for sc in scenes])
         assert all(sc.slots <= per for sc in scenes), [sc.slots for sc in scenes]
         formed += sum(1 for e in _efforts(scenes) if e)
     assert formed >= 1, "no effort was formed in any case: the overspend check observed nothing"
 
 
-def test_c_the_budget_that_cannot_carry_an_effort_scene_does_it_plain(cells, monkeypatch):
-    # budget 3: the first scene is an effort-2 act alone (slots 3, cost 2), leaving 1; the next cannot afford an
-    # extended scene, so its act is taken at effort 0 (a plain scene), not skipped
-    scenes = _six(monkeypatch, 3)
-    assert [effort_of(sc.acts[0]) for sc in scenes] == [2, 0], [effort_of(a) for sc in scenes for a in sc.acts]
-    assert _spent(scenes, DEFAULT_FIXTURES.get("extended_scene_cost")) == 3
+def test_c_a_thing_done_alone_takes_its_days_again_for_effort_and_is_done_plain_where_they_do_not_fit():
+    """`research` takes ten days and is nobody's meeting: at effort 1 it takes twenty. With fifteen days left before the season ends it is done without the effort, not skipped."""
+    def pack(end):
+        sc, = CH.pack_scenes(_person(), [Candidate("research", "s_x", {EFFORT: 1})], Allowance(5, wrote=5, day=1, last=90, end=end), DEFAULT_FIXTURES, lambda *a: ":".join(a))
+        return effort_of(sc.acts[0]), sc.days
+    assert pack(90) == (1, 20) and pack(15) == (0, 10)
 
 
 def test_effort_scenes_are_packed_by_slots_not_by_count(cells, monkeypatch):
