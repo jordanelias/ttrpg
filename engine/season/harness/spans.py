@@ -205,7 +205,7 @@ def _strifes(w, rd: _Acts, flows, t) -> list:
     out = []
     for s in flows.strands:
         ids = {rd.act_of[m.event].id for m in s.moves if m.event in rd.act_of}
-        closed = ticks[s.moves[-1].event] if world_q.concluded(w, s) else None
+        closed = world_q.strand_closing(w, s).emitted_at if world_q.concluded(w, s) else None
         out.append(_strife_span(w, rd, t, s, ticks[s.moves[0].event], closed, ids))
     return out + _troubles(w, rd)
 
@@ -218,7 +218,7 @@ def _troubles(w, rd: _Acts) -> list:
     out = []
     for tr in world_q.troubles(w):
         ids = {rd.act_of[e].id for e in (tr.opened, tr.closed) if e in rd.act_of}
-        name = f"{tr.kind.replace('_', ' ')}: {' and '.join(side(x) for x in tr.sides)}"
+        name = f"{tr.kind.replace('_', ' ')}: {' and '.join(side(x) for x in tr.sides) or tr.place}"      # a hardship is between no one: named by its place
         out.append(rd.span("strife", name, tr.opened_season, tr.closed_season, tr.place, ids,
                            frozenset(x for x in tr.sides if x in rd.persons) | rd.people(ids)))
     return out
@@ -257,7 +257,7 @@ def _place_arcs(w, rd: _Acts, strifes: list) -> list:
     """A place's arc: it opens with a strife there and closes when none is left standing there."""
     by_place: dict = {}
     for s in strifes:
-        if s.place is not None:
+        if s.place is not None and (s.people or s.acts):            # a place's arc is someone's: a hardship, between no one, opens none
             by_place.setdefault(s.place, []).append(s)
     out = []
     for place, ss in sorted(by_place.items()):

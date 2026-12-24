@@ -5652,7 +5652,7 @@ rows:
     site:      "Fixtures wound_step, read ONLY by `seam/wrappers/sigma.py::_wound_count` (through `_wound_levels`, `advantage_levels`); and, under `carried_wound_model` `level`, by `seam/wrappers/combat.py::_carried_of` (the party's own body, through `ADVANTAGE_SOURCES[WOUNDS]`)"
     sweep:     ["a sixth of `condition_scale`", "a third of `condition_scale` (SHIPPED)", "a half of `condition_scale`"]
     unblocks:  "how fast a body's loss becomes a level on the roll (`wounds`); B15's calibration of the in-fight wound sigma"
-    cite:      "[ASSUMPTION: the sweep's first and third points are this row's, ADV Edit D names the third only -- basis: none; a sixth makes the first threshold twice as near and a half halves the thresholds to one]. CONTROL: `wound_level` None reads no step (H-431's). FALSIFIER: `engine/season/tests/test_cp_t01_05_npc_effort.py::test_the_wound_step_is_a_third_of_the_scale_read_from_the_fixtures` and `::test_wounds_is_the_channels_last_member_and_a_stack_is_capped_at_the_maximum` (short of one step: no level; one step: one; the cap). READINGS: H-431's."
+    cite:      "[ASSUMPTION: the sweep's first and third points are this row's, ADV Edit D names the third only -- basis: none; a sixth makes the first threshold twice as near and a half halves the thresholds to one]. CONTROL: `wound_level` None reads no step (H-431's). FALSIFIER: `engine/season/tests/test_cp_t01_05_npc_effort.py::test_the_wound_step_is_a_third_of_the_scale_read_from_the_fixtures` and `::test_wounds_keeps_its_place_and_a_stack_is_capped_at_the_maximum` (short of one step: no level; one step: one; the cap). READINGS: H-431's."
     source:    "workplan v12 B05.60 (ADV Edit D; U1-B step 2: hole_register.yaml NUMBER rows)"
 
   - id:        H-433
@@ -5665,7 +5665,7 @@ rows:
     site:      "Fixtures wound_levels_max, read ONLY by `seam/wrappers/sigma.py::_wound_count` (through `_wound_levels`, `advantage_levels`); and, under `carried_wound_model` `level`, by `seam/wrappers/combat.py::_carried_of` (the party's own body, through `ADVANTAGE_SOURCES[WOUNDS]`)"
     sweep:     [1, 2, 3]
     unblocks:  "a bounded wound spiral (the loop wound -> worse rolls is capped here and damped by `tend` and healing, which write `body`); the `wounds` member"
-    cite:      "[ASSUMPTION: the sweep's first and third points are this row's, ADV Edit D names the shipped 2 only -- basis: none; one level is the least a wound can cost and three is one past the thresholds the shipped step gives]. CONTROL: `wound_level` None reads no cap (H-431's). FALSIFIER: `engine/season/tests/test_cp_t01_05_npc_effort.py::test_wounds_is_the_channels_last_member_and_a_stack_is_capped_at_the_maximum` (a body at zero is still two levels) and `::test_the_largest_stack_against_still_leaves_a_chance_of_partial_or_better`. READINGS: H-431's."
+    cite:      "[ASSUMPTION: the sweep's first and third points are this row's, ADV Edit D names the shipped 2 only -- basis: none; one level is the least a wound can cost and three is one past the thresholds the shipped step gives]. CONTROL: `wound_level` None reads no cap (H-431's). FALSIFIER: `engine/season/tests/test_cp_t01_05_npc_effort.py::test_wounds_keeps_its_place_and_a_stack_is_capped_at_the_maximum` (a body at zero is still two levels) and `::test_the_largest_stack_against_still_leaves_a_chance_of_partial_or_better`. READINGS: H-431's."
     source:    "workplan v12 B05.60 (ADV Edit D; U1-B step 2: hole_register.yaml NUMBER rows)"
 
   - id:        H-434
@@ -6062,12 +6062,12 @@ rows:
 
   - id:        H-496
     tier:      1
-    hole:      "HOW HARD A BYSTANDER FINDS IT TO SEE A DEED DONE IN FRONT OF HIM -- `notice_ob` (v12 B11.66; `18_DETERMINISM_notice_is_a_draw` edits 3 and 6, C-02, A-24). Today every pair `observers_for` admits deposits the deed's claims, so whether a man in the market saw the cutpurse is a function of where he stood. At `notice_arm: on` a person admitted to a deed Event, who is neither its doer nor a subject of its changes, draws once (`epistemic.py::notice`): the obstacle is the level `notice_ob` names (a member of `rosters.yaml: difficulty_levels`, sized by `difficulty_ob`), raised one level where the admitting channel is not presence and one where the kind is covert, plus the doer's live cover's quality, composed by the one obstacle composer; his pool is his `inquiry` skill and his net sigma his Perception (`rosters.yaml: capability_uses`, site `notice`). Failure deposits nothing, Partial the deed with the hand withheld, Success as at `off`, Overwhelming at the full confidence. The member is set at calibration, not by a document; `notice_arm` ships `off` and B11.67 reads the gate and flips it"
+    hole:      "HOW HARD A BYSTANDER FINDS IT TO SEE A DEED DONE IN FRONT OF HIM -- `notice_ob` (v12 B11.66; `18_DETERMINISM_notice_is_a_draw` edits 3 and 6, C-02, A-24). Today every pair `observers_for` admits deposits the deed's claims, so whether a man in the market saw the cutpurse is a function of where he stood. At `notice_arm: on` a person admitted to a deed Event, who is neither its doer nor a subject of its changes, draws once (`notice.py::notice`): the obstacle is the level `notice_ob` names (a member of `rosters.yaml: difficulty_levels`, sized by `difficulty_ob`), raised one level where the admitting channel is not presence and one where the kind is covert, plus the doer's live cover's quality, composed by the one obstacle composer; his pool is his `inquiry` skill and his net sigma his Perception (`rosters.yaml: capability_uses`, site `notice`). Failure deposits nothing, Partial the deed with the hand withheld, Success as at `off`, Overwhelming at the full confidence. The member is set at calibration, not by a document; `notice_arm` ships `off` and B11.67 reads the gate and flips it"
     kind:      "NUMBER"
-    owner:     "epistemic.py::notice"
+    owner:     "notice.py::notice"
     grade:     "assumption"
     default:   "`notice_arm: on` and `notice_ob: plain` since v16 R07.fi B98.18/B98.19 (they were `off`, the control, and `routine`, the starting level, OBS's control arm using it) [ASSUMPTION; medium; Jordan to correct; revert: `notice_arm: off`, `notice_ob: routine`]"
-    site:      "Fixtures notice_ob (checked at load to be a level of `difficulty_levels`, `data/fixtures.py::load`) and Fixtures notice_arm (refused outside `rosters.yaml: notice_arms` at `epistemic.notice_on`); read by `epistemic.py::notice` once per (witness, deed Event) and by `loop/witness.py::witness` once per barrier"
+    site:      "Fixtures notice_ob (checked at load to be a level of `difficulty_levels`, `data/fixtures.py::load`) and Fixtures notice_arm (refused outside `rosters.yaml: notice_arms` at `notice.notice_on`); read by `notice.py::notice` once per (witness, deed Event) and by `loop/witness.py::witness` once per barrier"
     sweep:     ["plain (the lightest level, SHIPPED)", "routine", "demanding", "hard (the heaviest level)"]
     unblocks:  "DONE at v16 R07.fi (B98.18 flipped `notice_arm` to `on`, B98.19 set `plain`); was: B11.67's flip of `notice_arm` to `on` on the gate (all four bands occur at seeds 0 to 2, one season; deed claims to non-parties strictly below the `off` arm and above 0; doer and subject deposits equal across arms; the 200-seed planted shares strictly ordered, none 0 or 1), and B98's calibration of the level (no target figure is stated: B98 reads the gate or writes it BLOCKED)"
     cite:      "`proposals/2026-11-12-subsystem-audit-suite/proposals/18_DETERMINISM_notice_is_a_draw.md` The resolution, decided (Odds: \"`notice_ob` ... its member is set at calibration, `routine` at landing [ASSUMPTION: the starting level -- basis: OBS's control arm uses `routine`]\") and Exact edits 6 and 7 (`notice_ob`, `notice_arm: off | on`; one row graded `assumption` with its sweep). [ASSUMPTION; medium; Jordan to correct: that one level is the next member of `difficulty_levels` (the heaviest holding at the heaviest), the roster being the tree's one ordered ladder; that a `public` row's deed deposits without a draw only to those the precedence-head channel admits (the source says to the co-present); that an Overwhelming notice lands unrefracted at `confidence_default`, which is the full confidence on this scale; that a telling (`news.told`) is not a deed seen, so no draw reaches its hearer, the source listing it among the deposits left unchanged; the pool's `add:` and `floor:` are those the `notice` `dice` row names, none shipping.] CONTROL: the realm content hash at seed 0, one season, equal at `notice_arm: off` to B11.70's reading, because nothing reads either fixture before `notice_on`'s answer is `on`."
@@ -8760,12 +8760,12 @@ rows:
 
   - id:        H-1283
     tier:      1
-    hole:      "WHETHER THE WORLD IS MADE WITH ARMIES IN IT. `Fixtures.armies_at_build` (`14_VERBS_MILITARY_C` Edit 7; `04_MB_playable_field_scenario`'s one fixture): `off` holds no army Record, so no person holds one and no army verb forms; `empty` has each faction's first leader who may wage (`gate.may_wage`) mint an EMPTY army through the fold at the build, which its commander then raises and organises by his own choice; `mustered` is the whole preset army (`harness/army_presets.py::install`'s plan: raised, formed, assigned), the world-gen arm. The source gives the three arms and no flip."
+    hole:      "WHETHER THE WORLD IS MADE WITH ARMIES IN IT. `Fixtures.armies_at_build` (`14_VERBS_MILITARY_C` Edit 7; `04_MB_playable_field_scenario`'s one fixture): `off` holds no army Record, so no person holds one and no army verb forms; `empty` has each faction's first leader who may wage (`gate.may_wage`) mint an EMPTY army through the fold at the build, which its commander then raises and organises by his own choice; `mustered` is the whole preset army (`boot/army_presets.py::install`'s plan: raised, formed, assigned), the world-gen arm. The source gives the three arms and no flip."
     kind:      "WIRING"
-    owner:     "Jordan, who corrects the assumption and the flip; `engine/season/data/fixtures.py::Fixtures.armies_at_build` the one home; READER: `engine/season/boot/realm.py::build_realm`'s last step, through `harness/army_presets.py::install`"
+    owner:     "Jordan, who corrects the assumption and the flip; `engine/season/data/fixtures.py::Fixtures.armies_at_build` the one home; READER: `engine/season/boot/realm.py::build_realm`'s last step, through `boot/army_presets.py::install`"
     grade:     "assumption"
-    default:   "armies_at_build mustered -- SHIPPED from B22.33 [ASSUMPTION; medium; Jordan to correct; revert: `off`, the control]: the realm is made with each faction's preset army, raised and organised through the fold by the faction's first leader who may mint one (`harness/army_presets.py::install`, the doctrine `balanced`); `off` is the control, no army at the build."
-    site:      "Fixtures armies_at_build, read ONLY by `engine/season/boot/realm.py::build_realm` (the closing step), which hands the arm to `harness/army_presets.py::install`"
+    default:   "armies_at_build mustered -- SHIPPED from B22.33 [ASSUMPTION; medium; Jordan to correct; revert: `off`, the control]: the realm is made with each faction's preset army, raised and organised through the fold by the faction's first leader who may mint one (`boot/army_presets.py::install`, the doctrine `balanced`); `off` is the control, no army at the build."
+    site:      "Fixtures armies_at_build, read ONLY by `engine/season/boot/realm.py::build_realm` (the closing step), which hands the arm to `boot/army_presets.py::install`"
     sweep:     ["off (the control: no army)", "empty (each faction's first waging leader mints an empty army)", "mustered (the preset army, raised and organised: SHIPPED, B22.33)"]
     unblocks:  "the six army verbs forming in the realm (`recruit`, `form_unit`, `assign_troops`, `disband_unit`, `discharge_troops`, `order_unit`): a person who holds an army record is offered them, and a world with none offers none"
     cite:      "B22.23. CONTROL and FALSIFIERS: `engine/season/tests/test_vm_mil_c_muster.py::test_armies_at_build_off_holds_no_army_record` and `::test_empty_mints_one_empty_army_per_faction_leader`; the realm content hash at `off` equals the shipped realm's, read before and after."
@@ -9764,6 +9764,18 @@ rows:
     source:    "workplan v16 R01.motion/2 (B51.13, B51.14, B51.07); S-R01's close"
 
   # block EVENTS
+  - id:        H-2241
+    tier:      1
+    hole:      "HOW OFTEN THE DECK FALLS (v17 DRW-1, E01). No document gives the number of cards a season may draw, or how long before one returns."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `loop/matter.py::draw_cards`, the one reader"
+    grade:     "assumption"
+    default:   "1 a territory, 3 in the realm, 8 seasons before a card returns to a place -- SHIPPED [ASSUMPTION; Jordan to correct]; within those, each family with somewhere to fall does so once a season"
+    site:      "Fixtures cards_per_territory, cards_per_realm, card_recurrence_seasons"
+    sweep:     [["1", "3", "8"], ["1", "1", "8"], ["1", "3", "4"]]
+    unblocks:  "the rate of weather, sickness, tear and outside events"
+    cite:      "`engine/season/tests/test_drw1_draw.py`"
+    source:    "v17 part 4 §8 DRW-1; COORD/13_content.md E01"
   - id:        H-2276
     tier:      1
     hole:      "HOW LITTLE PUT BY MAKES A FAILED HARVEST A DEARTH (DTH-1, v17 card K02). No document gives the number of seasons' need a settlement's stores must cover, so it is injected."
@@ -9776,6 +9788,33 @@ rows:
     unblocks:  "OCC-1's `dearth` occasion (the holder moves or buys grain; residents petition)"
     cite:      "`engine/season/tests/test_dth1_failed_harvest.py`"
     source:    "DTH-1, workplan v17 (PROPOSED, branch claude/ecstatic-meitner-s2rpsu)"
+
+# block HARDSHIP
+  - id:        H-2309
+    tier:      1
+    hole:      "HOW MUCH OF A REALM MUST STARVE FOR IT TO BE A DEARTH (v17 HARDSHIP/1, S3e). No document gives the share. It is read over the peopled settlements (those `world_q.hunger` does not read `empty`) with hunger begun and not ended."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `loop/matter.py::_hardship_crossings`, the one reader"
+    grade:     "assumption"
+    default:   "(1, 2) -- SHIPPED [ASSUMPTION; Jordan to correct]: a dearth begins when at least half the peopled settlements have hunger standing"
+    site:      "Fixtures dearth_opens_share, read ONLY by loop/matter.py::_hardship_crossings"
+    sweep:     [[1, 4], [1, 2], [3, 4]]
+    unblocks:  "the realm condition `dearth` (`world_q.ERA_CONDITION_READERS`), which the era cut reads and the court's `famine` strife row (`arrangements.yaml: context.strife_of`)"
+    cite:      "v17 HARDSHIP/1; `tests/test_hunger.py` (`test_dearth_opens_at_half_the_peopled_towns_and_closes_under_a_quarter`) runs the shipped value; the other arms have not been run (HARDSHIP/2 reads how often the line is crossed)"
+    source:    "workplan v17 part 2, HARDSHIP/1"
+
+  - id:        H-2310
+    tier:      1
+    hole:      "HOW FAR HUNGER MUST RECEDE FOR A DEARTH TO BE OVER (v17 HARDSHIP/1, S3e). A lower line than the opening one, so a realm hovering at it writes one start and no flicker; an arm of this row above the opening share of `H-2309` would open and close in turn, so the two are swept as a pair. No document gives it."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `loop/matter.py::_hardship_crossings`, the one reader"
+    grade:     "assumption"
+    default:   "(1, 4) -- SHIPPED [ASSUMPTION; Jordan to correct]: a standing dearth ends when fewer than a quarter of the peopled settlements have hunger standing"
+    site:      "Fixtures dearth_closes_share, read ONLY by loop/matter.py::_hardship_crossings"
+    sweep:     [[1, 10], [1, 4], [1, 2]]
+    unblocks:  "the end of the realm condition `dearth`, which S3d and the era rule read"
+    cite:      "v17 HARDSHIP/1; `tests/test_hunger.py` runs the shipped value; the other arms have not been run"
+    source:    "workplan v17 part 2, HARDSHIP/1"
 
 discharges:
   D1:   "row:H-01"

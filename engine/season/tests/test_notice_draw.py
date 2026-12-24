@@ -4,7 +4,7 @@ B11.65 (Exact edits 1). A deed is public only when its verb row says so, and the
 that is not a boolean, never loads. Each test plants the defect in a copy of `verb_table.yaml` and observes `_load_verb_table` refuse it;
 the unplanted copy is the control.
 
-B11.66 (Exact edits 2 to 7). At `notice_arm: on` a bystander admitted to a deed draws once whether he saw it (`epistemic.notice`); the arm
+B11.66 (Exact edits 2 to 7). At `notice_arm: on` a bystander admitted to a deed draws once whether he saw it (`notice.notice`); the arm
 SHIPS `on` (R07.fi, B98.18), and each test below sets the arm it reads. The hand world is `harness/scenarios.py`'s forging (`FORGER` forges in the room of
 two non-party witnesses, `p_low` and `p_mid`), flat-folded so the forging lands; `notice` is asked of the logged Event over many world
 seeds (the key is `H(seed, tick, pid, "notice:" + event id)`, so the seed is the sample), and the realm tests read the seeded realm.
@@ -14,7 +14,7 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import replace
 
-from engine.season import epistemic
+from engine.season import epistemic, notice as N
 from engine.season.data import rosters
 from engine.season.data.fixtures import DEFAULT_FIXTURES
 from engine.season.data.rosters import WITNESS_CHANNELS
@@ -72,7 +72,7 @@ def _bands(w, pid: str, e, ch: str = HEAD, seeds=SEEDS) -> list:
     for s in seeds:
         w.world_seed = s
         w.discard_caches()
-        out.append(epistemic.notice(w, pid, e, ch))
+        out.append(N.notice(w, pid, e, ch))
     return out
 
 
@@ -130,7 +130,7 @@ def test_a_partial_notice_names_the_event_and_not_the_hand_and_a_failure_nothing
         w_off, _d, e_off = _forged(OFF, seed)
         w_on, _d2, e_on = _forged(ON, seed)
         w_on.discard_caches()
-        band = epistemic.notice(w_on, "p_mid", e_on, HEAD)
+        band = N.notice(w_on, "p_mid", e_on, HEAD)
         held_off, held_on = w_off.persons["p_mid"].ledger, w_on.persons["p_mid"].ledger
         who_off = [c.value.who for c in held_off if c.predicate == epistemic.SEEN_PREDICATE]
         who_on = [c.value.who for c in held_on if c.predicate == epistemic.SEEN_PREDICATE]
@@ -158,7 +158,7 @@ def test_an_overwhelming_and_a_success_notice_both_deposit_the_default_confidenc
         (w_off, _d, e_off), (w_on, _d2, e_on) = (_forged(OFF, seed, plant=trained_witness),
                                                  _forged(ON.sweep("notice_ob", "plain"), seed, plant=trained_witness))
         w_on.discard_caches()
-        band = epistemic.notice(w_on, "p_mid", e_on, HEAD)
+        band = N.notice(w_on, "p_mid", e_on, HEAD)
         kind_conf = lambda w, e: [c.confidence for c in w.persons["p_mid"].ledger if c.predicate == e.kind]      # noqa: E731
         if band == "Overwhelming":
             assert kind_conf(w_on, e_on) and set(kind_conf(w_on, e_on)) == {full} and kind_conf(w_off, e_off) and set(kind_conf(w_off, e_off)) == {full}, seed
@@ -213,22 +213,22 @@ def test_the_scope_of_a_draw():
     """A pair draws iff the Event is a deed and he is neither its doer, nor the person its act is aimed at (the verb row's `counterparty`), nor a subject of its changes; a `public` row's deed deposits without a draw to those presence admitted and still
     draws for one a later channel did. Each clause beside its control: the same Event asked of a person in scope reads a band."""
     w, _d, e = _forged(ON)
-    assert epistemic.notice(w, "p_mid", e, HEAD) in BANDS                                 # control: a non-party at the head channel draws
-    assert epistemic.notice(w, FORGER, e, HEAD) is None                                    # the doer
+    assert N.notice(w, "p_mid", e, HEAD) in BANDS                                 # control: a non-party at the head channel draws
+    assert N.notice(w, FORGER, e, HEAD) is None                                    # the doer
     subject_event = Event("ev_subject", e.kind, [StateChange("p_low", "set", "Event", field="body")], list(e.causes), w.tick)
-    assert epistemic.notice(w, "p_low", subject_event, HEAD) is None                       # a subject of the changes (the forger's act caused it; p_low is what it changed)
+    assert N.notice(w, "p_low", subject_event, HEAD) is None                       # a subject of the changes (the forger's act caused it; p_low is what it changed)
     w.acts.append(Act(id="a_aimed", actor=FORGER, verb="give", payload={"to": "p_mid", "subject": "x"}))
     aimed_event = Event("ev_aimed", e.kind, [], ["a_aimed"], w.tick)
-    assert epistemic.notice(w, "p_mid", aimed_event, HEAD) is None                         # the person the act is aimed at (`give`'s `to`, the row's `counterparty`)
-    assert epistemic.notice(w, "p_low", aimed_event, HEAD) in BANDS                        # control: a bystander of the same act draws
+    assert N.notice(w, "p_mid", aimed_event, HEAD) is None                         # the person the act is aimed at (`give`'s `to`, the row's `counterparty`)
+    assert N.notice(w, "p_low", aimed_event, HEAD) in BANDS                        # control: a bystander of the same act draws
     not_a_deed = Event("ev_plain", "claim.deposited", list(e.changes), list(e.causes), w.tick)
-    assert epistemic.notice(w, "p_mid", not_a_deed, HEAD) is None                          # not a deed kind
+    assert N.notice(w, "p_mid", not_a_deed, HEAD) is None                          # not a deed kind
     w.acts.append(Act(id="a_public", actor=FORGER, verb="petition", payload=None))
     public = Event("ev_public", "petition.filed", [], ["a_public"], w.tick)
-    assert epistemic.notice(w, "p_mid", public, HEAD) is None                              # a public row's deed, presence-admitted
-    assert epistemic.notice(w, "p_mid", public, "document_key") in BANDS                    # the same deed, admitted by a later channel, draws (a watch does not: NOTICE/3)
+    assert N.notice(w, "p_mid", public, HEAD) is None                              # a public row's deed, presence-admitted
+    assert N.notice(w, "p_mid", public, "document_key") in BANDS                    # the same deed, admitted by a later channel, draws (a watch does not: NOTICE/3)
     w.acts.append(Act(id="a_private", actor=FORGER, verb="forge", payload=None))
-    assert epistemic.notice(w, "p_mid", Event("ev_private", "petition.filed", [], ["a_private"], w.tick), HEAD) in BANDS   # control: the same kind from a row that is not public
+    assert N.notice(w, "p_mid", Event("ev_private", "petition.filed", [], ["a_private"], w.tick), HEAD) in BANDS   # control: the same kind from a row that is not public
 
 
 def test_the_people_an_edge_change_is_about_do_not_draw():
@@ -239,8 +239,8 @@ def test_the_people_an_edge_change_is_about_do_not_draw():
     for tid, kind, obj in (("t_seat", "hold", "off:seat"), ("t_held", "hold", "rec:taken"), ("t_custody", "detain", FORGER)):
         w.add_tenure(Tenure(tid, "p_mid", obj, kind, since=0))
         ev = Event(f"ev_{tid}", e.kind, [StateChange(tid, "close", "Tenure", field="until")], list(e.causes), w.tick)
-        assert epistemic.notice(w, "p_mid", ev, HEAD) is None, f"{kind} of {obj}: the end of the edge drew"
-        assert epistemic.notice(w, "p_low", ev, HEAD) in BANDS, f"{kind} of {obj}: the control did not draw"
+        assert N.notice(w, "p_mid", ev, HEAD) is None, f"{kind} of {obj}: the end of the edge drew"
+        assert N.notice(w, "p_low", ev, HEAD) in BANDS, f"{kind} of {obj}: the control did not draw"
 
 
 def test_the_man_dispatched_does_not_draw_his_order():
@@ -248,8 +248,8 @@ def test_the_man_dispatched_does_not_draw_his_order():
     w, _d, e = _forged(ON)
     w.acts.append(Act(id="a_dispatch", actor=FORGER, verb="dispatch", payload={"subject": "p_mid"}))
     ev = Event("ev_dispatch", e.kind, [], ["a_dispatch"], w.tick)
-    assert epistemic.notice(w, "p_mid", ev, HEAD) is None
-    assert epistemic.notice(w, "p_low", ev, HEAD) in BANDS
+    assert N.notice(w, "p_mid", ev, HEAD) is None
+    assert N.notice(w, "p_low", ev, HEAD) in BANDS
 
 
 def test_a_watch_is_no_blindfold():
@@ -262,7 +262,7 @@ def test_a_watch_is_no_blindfold():
     assert seen(other) < seen(present), "the control channel draws no harder: the test observes nothing"
     w.acts.append(Act(id="a_pub", actor=FORGER, verb="petition", payload=None))
     public = Event("ev_pub", "petition.filed", [], ["a_pub"], w.tick)
-    assert epistemic.notice(w, "p_mid", public, "surveil") is None
+    assert N.notice(w, "p_mid", public, "surveil") is None
 
 
 def test_a_telling_is_not_a_notice_draw(monkeypatch):

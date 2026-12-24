@@ -18,7 +18,7 @@ B28.06 (S1-D §3) -- A CHALLENGE IS DRAWN, NAMES ITS STAKES, AND IS ANSWERED OR 
 King is the `challenge` row's `dispute` conjunct.
 
   3. THE DRAW AND THE STAKES: the Duke forms one `challenge` per `challenge_terms` member and none without stakes; over 20 seeds the drawn
-     issue mints a Record carrying the act's stakes and the band as its `force` (two or more bands), and a Failure (laughed off) mints nothing.
+     issue mints a Record carrying the act's stakes and the band as its `force` (two or more bands), and a Failure (laughed off) mints it too, its `force` Failure.
   4. THE DECLINE: a challenge served on the King (a `give` at its drawn band; a refused tender is service) and not accepted reads as declined
      at the first ripening of its Record at or after the due tick: every holder of a claim of it takes `(King, challenge.declined)` at the
      force's share of full confidence, MATTER writes no stage, a later ripening deposits no second one, and the Duke -- whose planted wrong
@@ -252,7 +252,7 @@ def test_a_declined_carry_appends_a_stage_and_keeps_the_petition_held(monkeypatc
 
 
 def test_no_room_declines_with_carry_refused(monkeypatch):
-    """No venue up the petitioner's chain whose row admits petitions: the effect declines, `carry.refused`, and nothing is written (no item, no stage) --
+    """No venue up the addressee's chain whose row admits petitions: the effect declines, `carry.refused`, and nothing is written (no item, no stage) --
     at a winning band and at a lost draw alike."""
     for band in (Degree.SUCCESS, Degree.FAILURE):
         monkeypatch.setitem(ARRANGEMENTS[world_q.FALLBACK_ROW], "admits_petition", False)
@@ -391,15 +391,13 @@ def test_challenges_carry_two_or_more_force_values_and_a_stakes():
         term = CHALLENGE_TERMS[seed % len(CHALLENGE_TERMS)]
         out = _act(w, d, "challenge", {"subject": OTHER, "stakes": term}, "b28_c")
         band, rec = out[0].degree, w.records.get("rec:b28_c")
-        if band == BANDS[Degree.FAILURE]:
-            assert [e.kind for e in out] == ["challenge.failed"] and rec is None, (seed, [e.kind for e in out])
-        else:
-            assert [e.kind for e in out] == ["challenge.issued"], (seed, [e.kind for e in out])
-            assert rec.subject_matter["stakes"] == term and rec.subject_matter["force"] == band, (seed, rec.subject_matter)
-            forces.add(band)
+        # WAR/1: a call-out made face to face stands at every band; only the kind the room hears differs
+        assert [e.kind for e in out] == ["challenge.failed" if band == BANDS[Degree.FAILURE] else "challenge.issued"], (seed, [e.kind for e in out])
+        assert rec.subject_matter["stakes"] == term and rec.subject_matter["force"] == band, (seed, rec.subject_matter)
+        forces.add(band)
         checked += 1
     assert checked >= 20
-    assert len(forces) >= 2, forces
+    assert BANDS[Degree.FAILURE] in forces and len(forces - {BANDS[Degree.FAILURE]}) >= 2, forces
 
 
 @pytest.fixture
@@ -474,6 +472,8 @@ def test_a_challenge_served_after_its_mint_stages_ripened_still_reads_declined_a
         w, d = _scene()
         rid = "rec:b28_late"
         _act(w, d, "challenge", {"subject": OTHER, "stakes": "blood"}, "b28_late")
+        # WAR/1: a challenge spoken to him is served by the hearing; this test is of one he did NOT hear, served later by the paper
+        w.persons[OTHER].ledger[:] = [c for c in w.persons[OTHER].ledger if c.subject != rid]
         minted = [st for st in w.records[rid].stages if is_clock_stage(st)]
         while w.tick < max(st[0] for st in minted):                          # every stage the mint wound ripens, unserved: no decline
             _ripen(w, d)

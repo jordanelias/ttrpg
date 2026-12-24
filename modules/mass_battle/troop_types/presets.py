@@ -3,7 +3,7 @@
 A faction the player does not play still needs an army. This is the rule for the one it raises: a PURE PLAN from what a
 faction's cohorts can raise to the commands that mint-fill-organise an army, as the commands a player would give
 (`recruit`, `form_unit`, `assign_troops`, and `order_unit` for a doctrine that gives orders, B20.10; the army's strategy is set when it is minted). It reads no `World` and draws nothing, so the same facts give
-the same army. The engine side (`engine/season/harness/army_presets.py`) turns the plan into acts for the faction's
+the same army. The engine side (`engine/season/boot/army_presets.py`) turns the plan into acts for the faction's
 leader; the verbs refuse what the world does not allow, so this plan adds no rule of its own beyond WHAT TO ASK FOR.
 
 THE SHARES (ASSUMPTION; medium; Jordan to correct -- `balanced`'s are the common shape of the Romance of the Three Kingdoms and
@@ -28,18 +28,9 @@ from modules.mass_battle.config import BLOCK_SIZE, UNIT_ROUT_FLOOR
 from modules.mass_battle.orderofbattle import doctrine_orders
 from modules.mass_battle.troop_types import table
 from modules.mass_battle.troop_types.recruitment import recruit_limit, under_arms_cap
+from modules.mass_battle.troop_types.registry import ROLE_OF
 
 __all__ = ['ROLE_OF', 'plan']
-
-#: type -> the role its unit takes, from `roles_for(type)`: a plain line for the heavy foot, volleys for the
-#: bows, the flank for the horse, the reserve for the levy ([ASSUMPTION; medium; Jordan to correct; revert: 'Hold', B22.32's reading of a levy as a standing line: the preset army with sites then wins 1 of 16 seeds against a town's levy where it won 14 of 16 with Reserve, `test_army_menu_presets`]). None is a plain Line.
-ROLE_OF = {
-    'heavy_infantry': None, 'spearmen': None, 'pike': None, 'light_infantry': None,
-    'crossbow': 'Support', 'archers': 'VolleyLine', 'sling': 'Support', 'skirmishers': 'Skirmish',
-    'knights_templar': 'Support', 'cavalry': 'Flanker', 'light_cavalry': 'Flanker',
-    'levy': 'Reserve',
-}
-
 
 def plan(q) -> tuple:
     """THE ENTRY (`mass_battle.army_preset`, a `query` composition row): `((verb, payload), ...)` that raise and organise
