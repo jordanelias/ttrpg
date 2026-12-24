@@ -105,7 +105,7 @@ def _speak_formed(w, pid=PARTY):
     return [(c.verb, c.subject) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "speak"]
 
 
-def test_a_docketed_party_forms_the_self_plea_under_the_column_and_none_without_it(monkeypatch):
+def test_a_docketed_party_is_offered_no_self_plea_since_he_has_nothing_to_cite():
     w, _ = _docketed_party()
     assert VERB_TABLE["speak"].subject_may_be_self is True
     # v17 OFFER/5: a speech is offered only with something to file, and a man cites nothing on his own plea (B24.27), so the accused is offered none; the column still admits the

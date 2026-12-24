@@ -840,8 +840,15 @@ def venue_backlog(w: World, venue: str) -> int:
 def citable_to(w: World, p: Person, matter: str) -> tuple:
     """v17 OFFER/5 (W5, change 5): THE IDS `p` COULD FILE IN A SPEECH ON `matter` -- his claims about it (`person_q.held_cites`) and the Records he holds, each kept only where `filings`, the one reader the
     fold itself asks, admits it beside the ones already kept; `()` where the matter names no case file. Stamped on the question (`questions_for`) so `decision/`, which holds no World, offers no empty speech."""
-    p_ids = [c.id for c in held_cites(p.ledger, matter)] + list(held_record_ids(w, p))
-    said = {c.id: cited_said(c) for c in p.ledger if c.id in set(p_ids)}
+    case = case_file_for(w, matter)
+    if case is None:
+        return ()
+    # The case file is the matter itself and proves nothing about it; a Record counts only for the matter its own content is about (`options._opening_set` reads it so).
+    about = sorted(r for r in held_record_ids(w, p)
+                   if r != case and isinstance(w.records[r].subject_matter, dict) and w.records[r].subject_matter.get("terms") == matter)
+    p_ids = [c.id for c in held_cites(p.ledger, matter)] + about
+    wanted = set(p_ids)
+    said = {c.id: cited_said(c) for c in p.ledger if c.id in wanted}
     kept: list = []
     for cid in p_ids:
         trial = {"subject": matter, CITES_KEY: [*kept, cid], CITED_KEY: {k: said[k] for k in [*kept, cid] if k in said}}

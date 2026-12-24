@@ -92,6 +92,7 @@ def test_speak_and_open_case_partition_the_docket():
     w, _ = _docketed_party()                                   # the Duke (`p_high`, holds `off_duke`) opened a case on P; P holds the docketing claim
     duke, P, Q = "p_high", "p_mid", OTHER
     _know(w, duke, P, Q)
+    w.persons[duke].ledger.append(Claim("c_proof_p", duke, P, "record.forged", True, 0, "firsthand", 100, "own"))     # v17 OFFER/5: something to cite about P
 
     def formed(q):
         """What the Duke forms when `q` is the question delivered first: its own referents of a declared class stamped as that class (`questions_for`'s term)."""
