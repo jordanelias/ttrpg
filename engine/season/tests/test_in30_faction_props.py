@@ -16,6 +16,9 @@ its commit, not kept here (CLAUDE.md §0.1 pt 3).
 """
 from __future__ import annotations
 
+from engine.season.data.geography import geography
+from engine.season.data.rosters import settlement_rung_id
+
 from engine.season.boot.realm import build_realm
 from engine.season.data import rosters as R
 from engine.season.data.matrix import WriteClass
@@ -40,8 +43,9 @@ def _settled_territories(w):
     """The realm's territories with a `settlement` rung beneath them (what `endings.peninsular_sovereignty`'s
     `settled: true` selects), read off the containment walk, not off the Query under test."""
     root = _realm_root(w)
+    ruins = {settlement_rung_id(sid) for sid, s in geography()["settlements"].items() if s.get("unpeopled")}     # MAP-1: a ruin settles nothing
     return sorted(r for r in Q.descendants(w, root) if r in w.rungs and w.rungs[r].kind == "territory"
-                  and any(x in w.rungs and w.rungs[x].kind == "settlement" for x in Q.descendants(w, r)))
+                  and any(x in w.rungs and x not in ruins and w.rungs[x].kind == "settlement" for x in Q.descendants(w, r)))
 
 
 def _land_holding_seat_holder(w):

@@ -43,8 +43,10 @@ def _play_headless(seasons: int = 2, seed: int = 0):
 
 #: THE WORLD THE "PLAYED" CLAIMS READ, PICKED BY WHAT THEY NEED: a season that released at least 25 acts, so that "every stored act" and "the driver holds no scenes" are not vacuous.
 #: `HL.build_world(0)` over two seasons released 22 at v14 B49's merge (#672; the drawn chooser movers, B49.04's counterparty tie draw and `telling_hearers` among them), under the floor;
-#: read at `PYTHONHASHSEED=0` over seeds 0..7: 22, 26, 23, 26, 25, 28, 24, 22. Seed 5 (28) is the one with a margin; the floors below are unchanged.
-PLAYED_SEED = 5
+#: read at `PYTHONHASHSEED=0` over seeds 0..7: 22, 26, 23, 26, 25, 28, 24, 22. Seed 5 (28) was the one with a margin.
+#: v17 PROMPTS/1 (the `fabric` row: a man who has heard a fabric is worn now restores it, which takes a scene he spent elsewhere) moved them; seeds 0..7 read 34, 21, 22,
+#: 22, 23, 22, 23, 20, so seed 0 is the one with a margin; the floors below are unchanged.
+PLAYED_SEED = 0
 
 
 @pytest.fixture(scope="module")

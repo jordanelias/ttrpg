@@ -2478,7 +2478,9 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
     from ..data.rosters import FOREIGN_CAST
     from ..boot.realm import _slug
     alt = {f"set_{_slug(p['settlement']['code'])}" for p in FOREIGN_CAST.values()}
-    settlements = [r for r in w.rungs.values() if r.kind == "settlement" and r.id not in alt]
+    from ..data.geography import geography                      # MAP-1: nor an `unpeopled` ruin, which is given nothing
+    ruins = {f"set_{_slug(sid)}" for sid, s in geography()["settlements"].items() if s.get("unpeopled")}
+    settlements = [r for r in w.rungs.values() if r.kind == "settlement" and r.id not in alt | ruins]
     outside = [r for r in w.rungs.values() if r.id in alt]
     # B12a.51: the producing Sites a realm mints are its `endowment_mode`'s list (`uniform`, shipped: `harbour`, `seam`), not every `SITE_YIELD` kind (`field` is the `ground` arm's).
     producing = [k for k in SITE_ENDOWMENT["uniform"] if SITE_YIELD[k]]
