@@ -18,6 +18,7 @@ from ._dispatch_realm import realm_seating_dispatch as build_realm
 from ._field_outcomes import SCALE
 
 import pytest
+from ._march_road import comes_up
 
 pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
@@ -55,6 +56,7 @@ def _fought_field(monkeypatch, plant=None):
     w.step, w.frozen = Step.RESOLVE, False
     events = d.resolve(mint_token(w, WriteClass.ACTS), [act], 2)
     events = events + d.encounter(mint_token(w, WriteClass.ACTS), events, 2)
+    events = events + comes_up(w, d)
     monkeypatch.setattr(MB, "entry_for", real_entry_for)     # undone here, so a test may fold two fields (the spy would otherwise wrap itself)
     assert len(seen) == 1, "the field was fought once"
     phases, others = {}, {}
@@ -198,6 +200,7 @@ class _Captured:
             act = Act(id="m1", actor=self.actor, verb="march", payload={"subject": FS.TARGET}, via=via)
             events = d.resolve(mint_token(w, WriteClass.ACTS), [act], 2)
             self.events = events + d.encounter(mint_token(w, WriteClass.ACTS), events, 2, host=host)
+            self.events = self.events + comes_up(w, d, 2, host)
         finally:
             MB.entry_for = real_entry_for
         assert len(seen) == 1, "the march drew one field"

@@ -31,7 +31,7 @@ from ..data.rosters import SUBTREE_OCCUPATION_KINDS
 from ..data.verbs import VerbRow
 from ..manifest.registry import OPPOSED_BY_HOLDER
 from ..queries.world_q import (
-    DETAIN_KIND, field_defender, hold_force, is_field_kind, march_origin, place_of, restrained, seat_people_at, standing_at,
+    DETAIN_KIND, field_defender, hold_force, is_field_kind, march_origin, marching, place_of, restrained, seat_people_at, standing_at,
 )
 from .predicates import office_named_by
 from ..state.carriers import Act
@@ -117,6 +117,10 @@ def sides_of(w: World, a: Act, target: Optional[str],
                                          "nothing)"])
             return ([], None, target or "R")
         faction = seat_faction(w, a.via)
+        # v17 M.D7: AN ARMY THAT HAS COME UP IS WHO SET OUT WITH IT, and nobody who came to its old station since.
+        host = [p.id for p in w.persons.values() if (on := marching(p)) is not None and on.id == a.id]
+        if host:
+            return (sorted(p for p in host if not restrained(w, p, DETAIN_KIND)), field_defender(w, a.via, target), target)
         # ED-IN-0306 phase 5: the origin is the nearest place a march can reach in the actor's home chain -- a
         # settlement for anyone housed in one, the territory itself for an army that has arrived at it and so lives
         # there (`world_q.march_origin`, the one owner since CP-T04-02, which reads the standing order about it). A

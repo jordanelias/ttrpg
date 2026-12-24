@@ -23,6 +23,7 @@ from engine.season.queries import world_q
 from engine.season.state import gate as G
 from engine.season.state.carriers import Act, Tenure
 import pytest
+from ._march_road import comes_up
 
 pytestmark = pytest.mark.flat_fold
 
@@ -42,6 +43,7 @@ def _fold(w, act, encounter=False):
     out = d.resolve(mint_token(w, WriteClass.ACTS), [act], depth)
     if encounter:
         out = out + d.encounter(mint_token(w, WriteClass.ACTS), out, depth)
+        out = out + comes_up(w, d, depth)
     w.log.extend(out)
     return [e.kind for e in out]
 

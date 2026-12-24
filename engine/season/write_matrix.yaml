@@ -330,7 +330,8 @@ rows:
     field:   "under_way"
     # What a person is in the middle of (`state/carriers.py::Underway`). v17 M.D8: long work, which emits nothing: it is known by what it makes, on its last day, and one that ends early by what ended it.
     # M.D1: a journey, written at RESOLVE by the act that begins it, and by `loop/calendar.py::arrivals` on the day it ends, in RESOLVE's class: the end of that act.
-    steps:   [RES]
+    # M.D7: `ENC`: an army sets out, stands on its field and sits down before a place at ENCOUNTER (`loop/encounter.py`), where its march is fought. `class:` is unchanged.
+    steps:   [RES, ENC]
     class:   "ACTS"
     social:  "false"
     by:      "v17 M.D8 (14_days_design.md, X4), M.D1: long work by `loop/effects_shared.py::set_under_way`; a journey by `loop/effects_migration.py::_set_out` and `loop/calendar.py::arrivals`"

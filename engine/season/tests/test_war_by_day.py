@@ -1,0 +1,136 @@
+"""v17 M.D7 (DAYS-WORK/2): WAR BY DAY. A march takes ten days a leg and is fought the day the army comes up; a siege stands until it is lifted; a won field is read by day.
+
+The Crown's Spymaster marches from his own town (`_dispatch_realm`, `test_march.py`'s world) by the driver's own steps, on the days the season would take them."""
+
+from __future__ import annotations
+
+from ..data.days import NO_END, season_days
+from ..data.matrix import Step, WriteClass
+from ..loop.driver import SeasonDriver, mint_token
+from ..loop.sides import sides_of
+from ..queries import world_q
+from ..state.carriers import Act, Event
+from ..state.world import decode, encode
+from ._dispatch_realm import realm_seating_dispatch as build_realm
+
+SPY, SEAT, TARGET = "p_npc_033", "off_spymaster", "set_s_036"
+
+
+def _on(d, day, *acts) -> list:
+    """What the driver does on `day` with these acts: whoever arrives, RESOLVE, ENCOUNTER, the log."""
+    w, d.day = d.w, day
+    out = list(d.happen(d.arrivals(mint_token(w, WriteClass.ACTS))))
+    w.step, w.frozen = Step.RESOLVE, False
+    events = d.resolve(mint_token(w, WriteClass.ACTS), list(acts), 2)
+    events = events + d.encounter(mint_token(w, WriteClass.ACTS), events, 2)
+    out += d.happen(events)
+    for e in out:
+        e.day = e.day or day
+    d.keep_day(day)
+    w.discard_caches()
+    return [e.kind for e in out]
+
+
+def _march(day, target=TARGET, name="m1", **payload):
+    return Act(name, SPY, "march", payload={"subject": target, **payload}, via=SEAT, day=day)
+
+
+def _road(w):
+    return world_q.road_days(w, world_q.march_origin(w, SPY), TARGET, "army")
+
+
+def _army(w):
+    return {p.id for p in w.persons.values() if world_q.marching(p) is not None}
+
+
+def test_an_army_is_on_its_road_ten_days_a_leg_and_fights_the_day_it_comes_up():
+    w = build_realm(0)
+    d, days, home = SeasonDriver(w), _road(w), world_q.place_of(w, SPY)
+    town = world_q.march_origin(w, SPY)
+    host = set(world_q.seat_people_at(w, SEAT, town))
+    assert days >= 20 and days % 10 == 0 and len(host) >= 2, (days, host)
+    assert _on(d, 1, _march(1)) == ["march.declared"]
+    assert _army(w) == host and all(world_q.place_of(w, p) is None for p in host), "all of them are on it, and in no place"
+    late = next(p for p in world_q.members(w, "fac_valorsmark") if p not in host and world_q.place_of(w, p) is not None)
+    for t in w.persons[late].tenures:
+        if t.kind == "contain" and t.live:
+            t.object = home                                      # one who comes to the old station while they are gone
+    assert _on(d, days) == [], "the day before, nothing is fought"
+    seen = {}
+    contest = d._contest
+    d._contest = lambda w_, t, a, *rest: (seen.update(who=sides_of(w_, a, TARGET, "a field")[0]), contest(w_, t, a, *rest))[1]
+    fought = _on(d, days + 1)
+    assert [k for k in fought if k.startswith("field.")], fought
+    assert set(seen["who"]) == host, "those who set out fight, and nobody else"
+    assert _army(w) == set() and all(world_q.place_of(w, p) is not None for p in host if p in w.persons)
+    if "field.lost" in fought:
+        assert world_q.place_of(w, SPY) == home, "the beaten stand where they set out from"
+
+
+def test_a_road_that_runs_over_the_season_end_is_kept_by_a_save():
+    w = build_realm(0)
+    d, days = SeasonDriver(w), _road(w)
+    _on(d, 85, _march(85))
+    until = w.persons[SPY].under_way.until
+    assert until == (1, 85 + days - season_days(w.fixtures))
+    host = _army(w)
+    w2 = decode(encode(w, None), w.fixtures).world
+    assert _army(w2) == host
+    w2.tick, d2 = 1, SeasonDriver(w2)
+    assert _on(d2, until[1] - 1) == [] and [k for k in _on(d2, until[1]) if k.startswith("field.")]
+
+
+def test_a_march_counts_once_in_its_territory_and_its_own_fight_is_not_refused_for_it():
+    w = build_realm(0)
+    d, days = SeasonDriver(w), _road(w)
+    assert _on(d, 1, _march(1)) == ["march.declared"]
+    other = Act("m2", "p_npc_013", "march", payload={"subject": TARGET}, via="off_cardinal_prudence", day=5)
+    assert _on(d, 5, other) == ["march.refused"], "a second march into one territory on another day of the season"
+    assert world_q.marches_into(w, TARGET)[0] == 2 and "march.refused" not in _on(d, days + 1)
+
+
+def _besieged():
+    from ..data import rosters
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    was = rosters.MARCH_POSTURES
+    rosters.MARCH_POSTURES = ("storm", "besiege")
+    try:
+        _on(d, 1, _march(1, posture="besiege"))
+        got = _on(d, 1 + _road_from(w))
+    finally:
+        rosters.MARCH_POSTURES = was
+    return w, d, got
+
+
+def _road_from(w):
+    u = w.persons[SPY].under_way
+    return u.until[1] - u.begun[1]
+
+
+def test_a_siege_stands_into_the_next_season_and_ends_when_its_commander_goes():
+    w, d, got = _besieged()
+    assert got == ["siege.pressed"], got
+    assert w.persons[SPY].under_way.until == NO_END and world_q.siege_pressed_by(w, TARGET).id == "m1"
+    assert world_q.held_until(w, w.persons[SPY]) == 0, "it bars him from nothing"
+    w.tick += 1
+    assert _on(d, 40) == [] and world_q.siege_pressed_by(w, TARGET).id == "m1"
+    for t in w.persons[SPY].tenures:
+        if t.kind == "contain" and t.live:
+            t.object = "set_s_002"
+    w.discard_caches()
+    assert world_q.siege_pressed_by(w, TARGET) is None
+
+
+def test_a_won_field_is_read_for_ninety_days_and_not_for_a_season():
+    w = build_realm(0)
+    a = _march(80)
+    w.acts.append(a)
+    w.log.append(Event("e_won", "field.won", [], causes=["m1"], emitted_at=0, day=80))
+
+    def won(season, day):
+        w.tick = season
+        w.acts.append(Act(f"a_{season}_{day}", SPY, "utter", payload={"subject": TARGET}))
+        w.log.append(Event(f"e_{season}_{day}", "proposition.uttered", [], causes=[f"a_{season}_{day}"], emitted_at=season, day=day))
+        return world_q.march_at_band(w, TARGET, "Won") is not None
+    assert [won(*x) for x in ((0, 90), (1, 5), (1, 79), (1, 80))] == [True, True, True, False]

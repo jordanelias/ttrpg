@@ -49,6 +49,10 @@ def first_free(fx, taken, when: tuple, days: int, last: Optional[tuple] = None) 
     return None
 
 
+#: v17 M.D7: the last day of what has no last day set, a siege: it stands until something lifts it (`queries/world_q.py::at_work`).
+NO_END = (1 << 40, FIRST_DAY)
+
+
 def due_day(date: dict) -> int:
     """The day of its season a `Date` falls on: `due_day`, else the season's first (a Date that names only its season)."""
     return int(date.get("due_day") or FIRST_DAY)

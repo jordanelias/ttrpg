@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from ..data.days import FIRST_DAY, MET, WORK, YES, day_after, day_from, due_day, stretch_days
+from ..data.days import FIRST_DAY, MET, NO_END, WORK, YES, day_after, day_from, due_day, stretch_days
 from ..data.matrix import Step
 from ..data.rosters import APPROACH_LAPSED
 from ..queries import world_q
@@ -51,7 +51,8 @@ def work_due(w, token: Token, day: int, scenes: dict) -> tuple:
         if p.under_way is None or p.under_way.place is None:        # a journey (M.D1) is held in no place
             continue
         if (u := world_q.at_work(w, p)) is not None:
-            held[p.id] = u
+            if u.until != NO_END:           # a siege (M.D7) bars its commander from nothing, and no visit moves an end it has not
+                held[p.id] = u
         else:
             set_under_way(w, token, p, replace(p.under_way, until=min(p.under_way.until, (w.tick, day - 1))))
             set_under_way(w, token, p, None)
@@ -225,7 +226,7 @@ def arrivals(self, token: Token) -> list[Event]:
         change = turning_back(w, p.id)
         spent = self.day + 1                    # turned back: today is gone too
         if change is None:
-            if u.until > now:
+            if u.until > now or world_q.marching(p) is not None:         # an army that has come up is fought for its place, and not let in (M.D7, `loop/encounter.py`)
                 continue
             change, spent = arrival(w, p.id), self.day
         if not out:

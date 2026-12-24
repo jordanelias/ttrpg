@@ -15872,7 +15872,8 @@
           "kind": "Person",
           "field": "under_way",
           "steps": [
-            "RES"
+            "RES",
+            "ENC"
           ],
           "class": "ACTS",
           "social": "false",
