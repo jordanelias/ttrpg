@@ -55,6 +55,32 @@ def _planted(degree):
     return w, seat, out
 
 
+def test_a_lost_pledge_is_not_formed_again_that_season(monkeypatch):
+    """W2: a `oblige` lost to the dice is `duty.declined`, not the refusal's kind, so the driver records it as done: a chooser that
+    offers it every lap draws it once. CONTROL: a precondition refusal keeps `duty.refused` / `duty.own_seat` (`test_in10a...`)."""
+    from engine.season.harness.play_surface import dispatching_chooser
+    from engine.season.loop import resolve as R
+    from engine.season.state.carriers import Scene
+    from .test_in10a_oblige_formable import SEAT, _of_its_faction, _oblige_formed, _payload_of, _told
+
+    w = P.tiny_world(DEFAULT_FIXTURES.sweep("scene_budget", 5))
+    d = SeasonDriver(w)
+    _told(w, "p_low", SEAT)
+    _of_its_faction(w, "p_low")
+    payload = _payload_of(_oblige_formed(w, "p_low")[0])
+    n = [0]
+
+    def choose(p, v, s, ask_budget, auto):
+        n[0] += 1
+        return [Scene(f"sc_{n[0]}", p.id, [Act(id=f"ob_lost_{n[0]}", actor=p.id, verb="oblige", payload=payload)])]
+
+    monkeypatch.setattr(R, "degree_of", lambda *a, **k: "Failure")
+    d.season(dispatching_chooser(P.NOCHOOSE, {"p_low": choose}), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    kinds = [e.kind for e in w.log if e.kind.startswith("duty.")]
+    assert n[0] >= 2, "control failed -- the chooser was asked once, so a single draw shows nothing"
+    assert kinds == ["duty.declined"], kinds
+
+
 def test_oblige_forms_and_admission_is_drawn():
     lost = kept = 0
     for seed in range(3):
