@@ -1,4 +1,4 @@
-"""v17 NEWS/2: what is worth saying. `said_of` never passes on that something exists, one's own failures, refusals or "a conclusion was reached"; a conclusion naming a person comes first;
+"""v17 NEWS/2: what is worth saying. `said_of` passes on that something exists, one's own failures, refusals or "a conclusion was reached" only when there is nothing else; a conclusion naming a person comes first;
 a wish is passed on as a wish; `tell`'s row names the skill its roll reads."""
 
 from __future__ import annotations
@@ -17,19 +17,19 @@ def _claim(n, predicate, value=True, *, doer=None, holder="p_low", subject="Hh",
     return Claim(f"c{n}", holder, subject, predicate, value, when, "firsthand", 1, "own", doer=doer)
 
 
-def test_what_is_never_news_is_never_said_however_new():
+def test_what_is_never_news_gives_way_to_any_news_however_new():
     news = _claim(0, "condition:granary", 900)
     noise = [_claim(1, "exists:Rung", 1, when=5), _claim(2, "conclusion.reached", when=6), _claim(3, "tell.refused", when=7),
              _claim(4, "finding.none", doer="p_low", when=8)]
     got = said_of([news, *noise], "Hh", FX)
     assert got is not None and got.predicate == "condition:granary", got
-    assert said_of(noise, "Hh", FX) is None, said_of(noise, "Hh", FX)
+    assert said_of(noise, "Hh", FX) is not None, "with nothing else to say he still says it, or `issue` and `create_record` are never offered"
 
 
 def test_another_mans_failure_is_still_news():
-    failed = _claim(1, "finding.none", doer=None)
-    got = said_of([failed], "Hh", FX)
-    assert got is not None and got.predicate == "finding.none", got
+    failed = _claim(1, "finding.none", doer=None, when=5)
+    got = said_of([failed, _claim(0, "condition:granary", 900)], "Hh", FX)
+    assert got.predicate == "finding.none", got
 
 
 def test_a_conclusion_that_names_a_person_is_said_first():
