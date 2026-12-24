@@ -2741,7 +2741,7 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
         "compliance.failed", "compliance.yielded", "citation.lapsed",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
-        "challenge.declined", "challenge.failed"}, (
+        "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined"}, (
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]
@@ -4783,7 +4783,7 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     # RE-ATTRIBUTED AT THE MERGE OF R04.c7 WITH MAIN (2026-12-17), AS THIS MESSAGE ASKS: the hearth read 8 x 6, then 7 x 4 with no granted transfer out of it --
     # ONE `requisition.taken` of 1 grain on `Hh` by `p_high` (season 7). A requisition moves the requisitioned rung's stores into the seat's treasury
     # (`effects_governance._eff_requisition`), an ACT, not a draw; the combined act mix (`commit`, `covenant` and `create_record` each drawn) reaches it.
-    # Its payload `amount` is what left: a band's share is floored and a share of 0 is declined, so a taken requisition of one unit took one.
+    # Its payload `amount` is what left: a band's share is rounded up (GOODS/2) and a share of 0 is declined, so a taken requisition of one unit took one.
     _hh_out += sum(int((a.payload or {}).get("amount", 0)) for a in d.resolved
                    if a.verb == "requisition" and (a.payload or {}).get("subject") == "Hh"
                    and any(e.kind == "requisition.taken" and d.act_of.get(e.id) is a for e in w.log))
@@ -5792,7 +5792,7 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
     # whether growth returns — a mechanism claim resting on a sentence. Run twice, and the second
     # run is the one that matters because `U2` moved the ceiling:
     #
-    #   BEFORE `U2` (one pass per season)      AFTER `U2` (`scene_budget` laps per season)
+    #   BEFORE `U2` (one pass per season)      AFTER `U2` (`season_laps` laps per season)
     #     seasons  3 stages   6 stages           seasons  3 stages    6 stages
     #        7      13 / 7     15 / 7                5     20 /  9     21 /  9
     #        9      19 / 9     26 / 9                7     34 / 12     43 / 12
@@ -8921,7 +8921,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # sixteenth entry, with its own measurement: `engine/season/tests/test_vb_d_orders.py::test_d3_a_writ_is_minted_at_every_band_with_its_force`
     # folds it through the real seam over 40 seeds (all four bands; the writ minted at each, its `force` the band).
     # v12 B21b.18 (CP-T09-09, AM-F-17): `conspire` IS contested (`a standing`, `retain`'s prize, against the man invited, `to`), the eighteenth entry, with its own measurement:
-    # `engine/season/tests/test_cp_t09_conspire.py` folds it through the real seam (the first act lays a plot, a won invitation to a held plot opens his `commit`, a lost one is `plot.refused`).
+    # `engine/season/tests/test_cp_t09_conspire.py` folds it through the real seam (the first act lays a plot, a won invitation to a held plot opens his `commit`, a lost one is `plot.declined`).
     # v12 B21b.16 (CP-T09-07 (a), AM-F-15): `retain` IS contested (`a standing`, `tell`'s and `issue`'s prize, against the person offered service, `to`), the
     # seventeenth entry, with its own measurement: `engine/season/tests/test_cp_t09_retain.py` folds it through the real seam (a won offer opens his `oblige`,
     # a lost one is `retain.declined`, and over dice seeds 0-9 a man with a rival tie declines more of the same offers).
@@ -9402,14 +9402,14 @@ def test_r8_4_document_key_reaches_a_non_author_through_a_store():
 
 def test_u2_the_one_round_arm_resolves_acts():
     """**U2's ONE-LAP ARM RESOLVES ACTS; ITS EQUALITY WITH THE PRE-TICK LOOP WAS MEASURED, NOT KEPT (B02.01 D).** At
-    `scene_budget = 1` the season is ONE lap, so the laps loop and
+    `season_laps = 1` the season is ONE lap, so the laps loop and
     the release both run and must produce what the one-pass loop produced. An implementation whose
     `R = 1` limit is not the current behaviour changed two things at once.
 
     ⚠ **THE HASH IS NOT ASSERTED, AND NEITHER IS THE EVENT CENSUS.** `Claim` gained a `lap` field
     and `_entity_digest` encodes every declared field, so the content hash MOVES by construction and
     asserting it would pin the field rather than the behaviour. Measured 2026-09-11: at
-    `scene_budget = 1` the `(actor, verb, subject)` act multiset and the Event-kind multiset were
+    `season_laps = 1` with `scene_budget = 1` the `(actor, verb, subject)` act multiset and the Event-kind multiset were
     IDENTICAL to the pre-tick loop's. The exact census (a count per Event kind) was a trajectory
     literal that every later world move re-recorded; it is not kept, and the run is asserted to have
     resolved acts.
@@ -9421,7 +9421,7 @@ def test_u2_the_one_round_arm_resolves_acts():
     asks them again. The one-pass loop simply lost that remainder. `H-124` carries the retraction."""
     from ..harness import headless as HL
 
-    fx = DEFAULT_FIXTURES.sweep("scene_budget", 1).sweep("scenes_per_lap", 1)
+    fx = DEFAULT_FIXTURES.sweep("season_laps", 1).sweep("scene_budget", 1).sweep("scenes_per_lap", 1)
     w = HL.build_world(0, fx)
     d = SeasonDriver(w)
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
