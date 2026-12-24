@@ -188,11 +188,11 @@ class SeasonDriver:
         check_preconditions(VERB_TABLE, REQUIRES_PREDICATES)
         # `U5a_CORE_owed_edits` §B row 18: a season with no lap is not a season. The fixture's own refusal,
         # at construction (a boot refusal, never a raise in play), naming the fixture.
-        if int(w.fixtures.get("scene_budget")) < 1:
+        if int(w.fixtures.get("season_laps")) < 1:
             raise Forbidden(
-                f"scene_budget is {w.fixtures.get('scene_budget')}, under one: a season with no lap deposits nothing",
+                f"season_laps is {w.fixtures.get('season_laps')}, under one: a season with no lap deposits nothing",
                 "loop/driver.py::SeasonDriver.__init__",
-                needs="a `scene_budget` of at least one",
+                needs="a `season_laps` of at least one",
                 law="a season with no lap is not a season (a loader-family refusal, at boot)")
         # B12b.24 (`16_PESSIMIST_SE_B` R4; H-241's sweep arm 'True on empty treasuries'): a loader-family refusal at boot. `field_provisioning` ON
         # bounds each side's troops by the treasury the field reads (`seam/wrappers/mass_battle.py::provision_input`: the attacker's the seat rung
@@ -312,7 +312,7 @@ class SeasonDriver:
         whole channel R-03 asks for. MATTER's and CALENDAR's events are seasonal, so they join lap
         0's fan-out and no other — carrying them into every lap would deposit one wear five times.
 
-        ⚠ **THE CONTROL IS THE `scene_budget = 1` ARM**: one lap, which is the one-pass loop
+        ⚠ **THE CONTROL IS THE `season_laps = 1`, `scene_budget = 1` ARM**: one lap and one scene, which is the one-pass loop
         reproduced THROUGH this code path rather than around it. (`H-124`'s `scenes_per_lap = 5`
         is not that arm: a person whose triage leaves budget UNSPENT empties their queue with
         remainder left, so a later lap asks them again.)
@@ -349,7 +349,7 @@ class SeasonDriver:
         # the expression. DELIBERATE, below, is the one step called with none.
         calendar_events = self.calendar(mint_token(w, WriteClass.CALENDAR))
         matter_events = self.matter(mint_token(w, WriteClass.MATTER), actorless)
-        laps = int(w.fixtures.get("scene_budget"))
+        laps = int(w.fixtures.get("season_laps"))
         n_acts, n_events, deposits = 0, len(matter_events), 0
         # IN-29: CALENDAR's own Events (`date.fired`) are seasonal like MATTER's and ride the same
         # first-lap fan-out, in barrier order. `n_events` does not count them (it counts MATTER's

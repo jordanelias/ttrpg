@@ -337,6 +337,10 @@ DEFAULT_FIXTURES = Fixtures(
     # SCENES than a healthy one"), and a name is where the next reader learns what the number counts.
     # [JUSTIFIED: engine/season/hole_register.yaml H-10 -- *the SCENE budget as an integer of the ruled band ~5*; #353 §26.3 gives the band, Jordan's 2026-09-02 ruling the unit, and a band is not an integer]
     scene_budget=5,
+    # THE NUMBER OF PASSES (laps) IN A SEASON: how many times DELIBERATE -> RESOLVE -> WITNESS run. It is the count the driver reads;
+    # `scene_budget` above is one person's allowance. The two were one key until 2026-12-24, and both ship at 5.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-124 -- `Fixtures season_laps`, graded `assumption`; the value is the one the season already ran]
+    season_laps=5,                     # `H-124`; the control is 1 (one lap)
     # S20: the ledger cap L. Params-owned; no in-chain value.
     # CR-82 (ED-IN-0319: people remember one another for years): the cap is large enough that the
     # eviction comparator (S20/S34, `state/ledgers.py::eviction_key`), which drops the acquaintance
@@ -575,6 +579,11 @@ DEFAULT_FIXTURES = Fixtures(
     # CONTROL: no floor band, so `starving` or `fed`.
     # [JUSTIFIED: engine/season/hole_register.yaml H-242 -- `site: Fixtures hunger_band_floors`, graded `assumption`; no document gives where a settlement's hunger bands fall, so the floors are injected and swept () / (1, 2) / (2, 4)]
     hunger_band_floors=(1, 2),         # `H-242`, swept () (control) / (1, 2) (SHIPPED) / (2, 4)
+    # DTH-1 (v17, K02): HOW MANY SEASONS OF ITS OWN NEED A SETTLEMENT MUST HAVE PUT BY for a failed harvest not to be a dearth, read by
+    # `world_q.failed_harvest_at` for each grown kind eaten; exactly this many is enough. `0` is the control: nothing is ever a dearth.
+    # [ASSUMPTION; Jordan to correct; revert: `0`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2276 -- `site: Fixtures dearth_store_seasons`, graded `assumption`; no document gives the number, the card ships 2]
+    dearth_store_seasons=2,            # `H-2276`, swept 0 (control) / 1 / 2 (SHIPPED) / 4
     # S12.1 gates verbs on `condition` against per-kind band FLOORS. S22 assigns "band
     # coefficients" and "the obstacle floor" to params; the params document proposes NO
     # VALUES, so these are harness fixtures and A31c sweeps them. S42.2.1 names "three band
@@ -654,8 +663,8 @@ DEFAULT_FIXTURES = Fixtures(
     scene_packing_rule="greedy",       # `H-78`, swept greedy / one_per_scene / by_subject
     # `U2` / `H-124`. HOW MANY OF THE FIVE A PERSON MAY SPEND IN ONE LAP of the scene tick.
     #
-    # ⚠ THIS IS NOT `scene_budget` UNDER A SECOND NAME. `scene_budget` is 5 and is the season's
-    # total, RULED (Jordan, 2026-09-02: *"5 scenes for a character to play per season"*). This is
+    # ⚠ THIS IS NOT `scene_budget` UNDER A SECOND NAME. `scene_budget` is 5 and is the person's
+    # season total, RULED (Jordan, 2026-09-02: *"5 scenes for a character to play per season"*). This is
     # how those five are SPREAD across the season, and nothing rules it.
     #
     # ⚠ AND IT BOUNDS THE DRIVER, NOT THE PERSON. The person still chooses against their whole
@@ -667,9 +676,9 @@ DEFAULT_FIXTURES = Fixtures(
     #
     # ⚠ `5` IS A REAL ARM AND NOT A CONTROL. A person whose triage leaves budget UNSPENT empties
     # their queue with remainder left, so a later lap asks them again and they spend it — where
-    # the one-pass loop simply lost it. THE CONTROL IS THE `scene_budget = 1` ARM (one lap).
+    # the one-pass loop simply lost it. THE CONTROL IS THE `season_laps = 1`, `scene_budget = 1` ARM.
     # [JUSTIFIED: engine/season/hole_register.yaml H-124 -- `site: Fixtures scenes_per_lap`, graded `assumption`; Jordan ruled the unit, the per-season count and that the tick is scene-granular, and supplied no number for the lap, so this is injected, declared and swept 1 / 2 / 5]
-    scenes_per_lap=1,                # `H-124`, swept 1 / 2 / 5; the control is `scene_budget = 1`
+    scenes_per_lap=1,                # `H-124`, swept 1 / 2 / 5; the control is `season_laps = scene_budget = 1`
     claim_subject_rule="both",         # `H-79`, swept actor / per_change / both
     # `W-B` / `H-122`. WHO RECEIVES A CLAIM MINTED FROM WHAT THE FOLD READ. #353 §28 says WITNESS
     # deposits and never says whether the deposit may carry the reads, or to whom; the arms are
