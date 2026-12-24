@@ -105,8 +105,9 @@ executions through a seat), then `built out <k> of <len(VERB_TABLE)>` and a `FOU
 reading, never a threshold.
 
 **NULL SCENES (IS-A-07).** After BUILT OUT, the acts none of whose Events carries a durable write, by verb
-and by outcome class (made, refused, graded loss), then the line `storybar --null-scenes` prints.
-`harness/storybar.py::null_scenes` owns the count and the definition; this module prints it.
+and by outcome class (made, refused, graded loss), then a line in `storybar --null-scenes`' format, over the
+acts of play alone (`storybar` also counts the world's building). `harness/storybar.py::null_scenes` owns the
+count and the definition; this module prints it.
 
 **WHAT THIS DOES NOT DO.** It grades nothing, pins nothing and is wired into no gate. Its output is a
 measurement of one seeded season, re-runnable: `python -m engine.season.harness.aperture [seasons]
@@ -711,6 +712,11 @@ def instrumented_season(w, seasons: int) -> dict:
         return real(p, v, s, ask_budget)
 
     marks: list = []                     # per season, at its START: (log length, seats), for the death census
+    # THE WORLD'S BUILDING IS NOT PLAY (INST-1; R-05.b: "a hand-built execution never counts"). The acts in
+    # the store before the first season are `boot/realm.py`'s raising of the opening armies; every count
+    # taken from `rows` and `graded_acts` is of the acts taken after them (`unrowed` and `foreign` still include
+    # the building), and the report prints the building's own count beside.
+    built = frozenset(a.id for a in w.acts)
     for _ in range(seasons):
         marks.append((len(w.log), seats(w)))
         d.season(watched_choose, question=None,
@@ -722,7 +728,9 @@ def instrumented_season(w, seasons: int) -> dict:
     neither: Counter = Counter()
     both: Counter = Counter()
     refusal_kinds: dict = defaultdict(Counter)   # verb -> Counter(emits_on_refusal kind)
-    rows = attempts(w, seasons)
+    all_rows = attempts(w, seasons)
+    rows = [r for r in all_rows if r[0].id not in built]
+    build_rows = [r for r in all_rows if r[0].id in built]
     for a, made, no in rows:
         attempted[a.actor][a.verb] += 1
         if made:
@@ -734,7 +742,8 @@ def instrumented_season(w, seasons: int) -> dict:
             both[a.verb] += 1
         if not (made or no):
             neither[a.verb] += 1
-    graded_acts = graded_losses(w, seasons)
+    all_graded = graded_losses(w, seasons)
+    graded_acts = [a for a in all_graded if a.id not in built]
     graded = Counter(a.verb for a in graded_acts)
     why = refusal_reading(w, d, rows)
     census = kind_census(w, d)
@@ -748,6 +757,8 @@ def instrumented_season(w, seasons: int) -> dict:
             "foreign": {f"{v} -> {k}": n for (v, k), n in sorted(foreign_kinds(w).items())},
             "built_out": built_out(w, d, rows), "fought": fought_fields(w, d, rows),
             "null_scenes": null_scenes(w, seasons, rows=rows, graded=frozenset(a.id for a in graded_acts)),
+            "build": {"acts": len(build_rows), "null": sum(null_scenes(
+                w, seasons, rows=build_rows, graded=frozenset(a.id for a in all_graded))["null"].values())},
             "pools": {v: {a: dict(c) for a, c in per.items()} for v, per in pools.items()},
             "refusal_kinds": {v: dict(c) for v, c in refusal_kinds.items()},
             "wrong_kind": wrong_kind(w, d, rows, why["post_acts"], cast),
@@ -886,7 +897,7 @@ def built_out_lines(m: dict) -> list:
 def null_scene_lines(m: dict) -> list:
     """The NULL SCENES block of one world's `report`, after BUILT OUT: the acts none of whose Events carries
     a durable write (`storybar.null_scenes` owns the definition and the count), by verb and by outcome
-    class, then the line `storybar --null-scenes` prints. The scene budget's debit is a Query and writes no
+    class, then a line in `storybar --null-scenes`' format over the acts of play. The scene budget's debit is a Query and writes no
     cell, so it is not counted (A-81). A reading, never a threshold."""
     r = m["null_scenes"]
     out = ["\n  NULL SCENES (acts whose Events carry no durable write)"]
@@ -1047,7 +1058,8 @@ def _refusal_blocks(m: dict) -> list:
     out.append(f"\n  DECLARED KINDS NEVER EMITTED — {len(k['never'])} of {k['declared']} "
                f"(`EMITTED_KINDS` with the write matrix's `emits:`, minus the log): {k['never']}")
     out.append(f"\n  EMITTED KINDS — {len(k['counts'])} in the log: events · distinct acts "
-               f"(through `d.act_of`) · events with no act")
+               f"(through `d.act_of`) · events with no act "
+               f"(the world's building included: its Events read as no-act)")
     for kind, c in k["counts"].items():
         out.append(f"    {kind:<28} events {c['events']:>5}  acts {c['acts']:>5}  no-act {c['no_act']:>5}")
     return out
@@ -1300,6 +1312,11 @@ def seed_row(m: dict, verbs, foldable) -> dict:
             "scenes": m["scenes"]["scenes"], "delib": m["deliberations"]}
 
 
+def _build_line(b: dict) -> str:
+    """The world's building, counted apart from play (`instrumented_season`)."""
+    return f"  BUILD  acts folded before the first season: {b['acts']}, of them writing nothing: {b['null']}"
+
+
 def pooled_report(results: list) -> list:
     """The realm pooled over `results` (each `measure`'s dict): a PER SEED table of the headline
     figures with a POOLED row; the PER VERB block summed; REM-11's lines pooled; the CR-14 blocks.
@@ -1334,7 +1351,9 @@ def pooled_report(results: list) -> list:
     out.extend(pooled_engine_lines(ms))
     out.extend(pooled_built_out_lines(ms))
     pm = pool_worlds(ms)
-    out.append("  FOREIGN  Events of a kind the acting verb's row declares in neither column: "
+    out.append(_build_line({k: sum(m["build"][k] for m in ms) for k in ("acts", "null")}))
+    out.append("  FOREIGN  Events of a kind the acting verb's row declares in neither column (the "
+               "world's building included): "
                + (", ".join(f"{pair} {n}" for pair, n in pm["foreign"].items()) or "none"))
     out.extend(_refusal_blocks(pm))
     out.extend(cr14_blocks(pm))
@@ -1368,8 +1387,11 @@ def report(res: dict) -> list:
                      if v not in m["eligible"].get(pid, ()))
         out.append(f"  FUNNEL  (person, verb) pairs attempted but never offered: {stray} · "
                    f"formed but not eligible at build: {gained}")
-        out.append(f"  UNROWED  acts in the act store whose verb is no table row: {m['unrowed']}")
-        out.append("  FOREIGN  Events of a kind the acting verb's row declares in neither column: "
+        out.append(f"  UNROWED  acts in the act store whose verb is no table row (the world's building "
+                   f"included): {m['unrowed']}")
+        out.append(_build_line(m["build"]))
+        out.append("  FOREIGN  Events of a kind the acting verb's row declares in neither column (the "
+                   "world's building included): "
                    + (", ".join(f"{pair} {n}" for pair, n in m["foreign"].items()) or "none"))
         nobody = sorted(v for v in verbs if not any(v in e for e in m["eligible"].values()))
         out.append(f"\n  UNFORMABLE FOR EVERY PERSON IN THIS WORLD (a property of the ROW): {nobody}")
