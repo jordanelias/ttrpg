@@ -10,8 +10,7 @@ A faction with no player still needs an army when the battle looks for one. `ins
 doctrine builds from what it can raise (`modules/mass_battle/troop_types/presets.py`, reached by the `mass_battle.army_preset`
 row): the faction's leader mints the army, then gives the same six commands a player would -- `recruit`, `form_unit`,
 `assign_troops` -- through the real fold, so every limit (the cohort's cap, the Site, who governs the cohort)
-is the verbs' own and a refusal is a refusal. THE PLAN is deterministic: it draws nothing. THE RESULT is not the plan's alone (B22.27): its commands are the army verbs, which are drawn
-on the commander's `command` (B22.21, B22.26), so each folded command lands as its band says, and the same plan gives the same army only at the same seed.
+is the verbs' own and a refusal is a refusal. THE PLAN is deterministic: it draws nothing. THE RESULT is the plan's (v17 ARMY/4): the builder folds with the task draw off, so a command lands whole or is refused by a rule.
 
 ⚠ THIS IS `Fixtures armies_at_build`'s `mustered` ARM (B22.23): `boot/realm.py::build_realm`'s last step calls it for `mustered`, and for `empty` with `organise=False` (the empty army each faction's first waging leader
 mints, to be raised by the commander's own acts). Shipped `off`, so nothing calls it and no seeded run moves; any other caller (a test, a probe) gives the one line of its own.
@@ -127,24 +126,28 @@ def install(w, factions: Optional[Iterable[str]] = None, strategy: str = "line",
     """Mint and organise an army for each faction in `factions` (default: every faction the world holds a Proposition for)
     that has none and has a leader who may mint one; `organise=False` mints the empty army and gives it no command (`armies_at_build: empty`); `doctrine` is the one each leader's `create_record` names (B22.32: the world-gen arm names one for every faction, `balanced` -- which a leader picks for himself is the chooser's, on cells CHAR owns, and none is authored). Returns `{faction: (event kind, ...)}` for the factions it acted for,
     in the order the commands were folded; a faction with no army, no leader or nothing it can raise is absent. Mutates
-    `w` through the fold only."""
+    `w` through the fold only. The commands are folded with the task draw off (`task_draw_arm`), put back after."""
     driver = SeasonDriver(w)
     out: dict = {}
-    for faction in (list(factions) if factions is not None else sorted(f for f in FACTION_BY_PROP if f in w.propositions)):
-        if faction not in FACTION_BY_PROP or world_q.army_of(w, faction) is not None:
-            continue
-        who = _commander(w, faction)
-        if who is None:
-            continue
-        commands = plan_for(w, who, doctrine) if organise else ()
-        if organise and not commands:
-            continue                                     # nothing to raise: no empty army is minted for nothing
-        kinds = _fold(w, driver, act_for(w, who, "create_record", strategy=strategy, doctrine=doctrine))
-        rid = world_q.army_of(w, faction)
-        if rid is None:                                  # the mint was refused; the kinds say why
+    drawn, w.fixtures = w.fixtures, w.fixtures.sweep("task_draw_arm", "off")     # W0: THE BUILDER THROWS NO DICE -- a world-gen army is raised whole, or a command is refused by a rule
+    try:
+        for faction in (list(factions) if factions is not None else sorted(f for f in FACTION_BY_PROP if f in w.propositions)):
+            if faction not in FACTION_BY_PROP or world_q.army_of(w, faction) is not None:
+                continue
+            who = _commander(w, faction)
+            if who is None:
+                continue
+            commands = plan_for(w, who, doctrine) if organise else ()
+            if organise and not commands:
+                continue                                     # nothing to raise: no empty army is minted for nothing
+            kinds = _fold(w, driver, act_for(w, who, "create_record", strategy=strategy, doctrine=doctrine))
+            rid = world_q.army_of(w, faction)
+            if rid is None:                                  # the mint was refused; the kinds say why
+                out[faction] = tuple(kinds)
+                continue
+            for verb, payload in commands:
+                kinds += _fold(w, driver, act_for(w, who, verb, **payload))
             out[faction] = tuple(kinds)
-            continue
-        for verb, payload in commands:
-            kinds += _fold(w, driver, act_for(w, who, verb, **payload))
-        out[faction] = tuple(kinds)
+    finally:
+        w.fixtures = drawn
     return out

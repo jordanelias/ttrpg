@@ -257,6 +257,28 @@ def test_a_move_of_an_armed_man_into_held_land_takes_the_entry_draw():
     # its no-draw reading is not evidence about an arrival and is kept only as the refusal's own control (a Failure/blocked move carries no reading)
     assert arrived.get(OWN_TOWN, 0) >= 5, ("the own-faction control must observe arrivals, not turned-back moves", arrived)
 
+def test_every_faction_able_to_raise_an_army_starts_with_one_raised_whole():
+    """game-state (W0, v17 ARMY/4): on the shipped realm every faction with a leader and something to raise holds an army whose men stand in units, none left waiting, and one seed builds one
+    world. THE FALSIFIER: the builder folding with the task draw on leaves factions with no army and armies with empty units."""
+    from engine.season.boot import army_presets as AP
+    from engine.season.data.fixtures import REALM_FIXTURES
+    from engine.season.data.rosters import FACTION_BY_PROP
+    checked = 0
+    for seed in range(3):
+        bare = build_realm(seed, fixtures=REALM_FIXTURES.sweep("armies_at_build", "off"))
+        able = [f for f in sorted(FACTION_BY_PROP) if f in bare.propositions and (who := AP._commander(bare, f)) and AP.plan_for(bare, who)]
+        assert len(able) >= 3, (seed, able)
+        w = build_realm(seed)
+        for f in able:
+            rid = world_q.army_of(w, f)
+            assert rid is not None, (seed, f, "no army")
+            sm = w.records[rid].subject_matter
+            assert not sm["trained"] and sum(n for sf in sm["units"] for _c, n in sf["assigned"]) > 0, (seed, f, sm["trained"])
+            checked += 1
+        assert build_realm(seed).content_hash() == w.content_hash(), seed
+    assert checked >= 9
+
+
 def test_a_move_to_a_place_under_held_land_is_an_entry_onto_it():
     """game-state (F2, the terminal critique's reading): the draw is keyed on the place the man is sent to, and `occupies(TOWN)` reads `entry_reading(TOWN)`: a journey to a rung UNDER the
     held town (a hearth, a building) must be read as an entry onto the town, so a trespass there keeps him out of occupation exactly as one at the town's own id does."""
