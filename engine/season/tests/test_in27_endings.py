@@ -25,7 +25,13 @@ from __future__ import annotations
 import pytest
 
 from engine.season.data import rosters as R
+<<<<<<< HEAD
+=======
+from engine.season.data.fixtures import DEFAULT_FIXTURES
+from engine.season.data.geography import geography
+>>>>>>> origin/claude/content-places-map1
 from engine.season.data.matrix import WriteClass
+from engine.season.data.rosters import settlement_rung_id
 from engine.season.gaps import Unspecified
 from engine.season.boot.realm import build_realm
 from engine.season.harness import probes as P
@@ -193,10 +199,12 @@ def test_in27_peninsular_sovereignty_is_reached_by_the_last_holders_act_and_not_
 
 
 def _settled_territories(w):
-    """The realm's territories with a `settlement` rung among their descendants -- what the shipped
-    `peninsular_sovereignty` row's `settled: true` selects (B12a.09)."""
+    """The realm's territories with a peopled `settlement` rung among their descendants -- what the shipped
+    `peninsular_sovereignty` row's `settled: true` selects (B12a.09; MAP-1: an `unpeopled` ruin settles nothing)."""
+    ruins = {settlement_rung_id(sid) for sid, s in geography()["settlements"].items() if s.get("unpeopled")}
+    assert ruins and ruins <= set(w.rungs), "fixture: the ruins are in this world"
     return [r for r in _realm_territories(w)
-            if any(x in w.rungs and w.rungs[x].kind == "settlement" for x in Q.descendants(w, r))]
+            if any(x in w.rungs and x not in ruins and w.rungs[x].kind == "settlement" for x in Q.descendants(w, r))]
 
 
 def _settled_all_but_one_under_the_crown(w):
