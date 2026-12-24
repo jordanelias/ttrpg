@@ -328,6 +328,19 @@ class SeasonDriver:
             day = first if due is None else due
             yield day
 
+    # -- one act between seasons -------------------------------------------
+    def fold_between(self, act: Act) -> list:
+        """One hand-built act through RESOLVE, its Events appended to the log as the season loop appends a round's; returns their kinds. The world's step and freeze
+        are put back, since this runs between seasons and not inside one. THE DRIVER MINTS THE TOKEN (G2): game code outside it hands an Act in."""
+        w = self.w
+        step, frozen = w.step, w.frozen
+        try:
+            ev = self.resolve(mint_token(w, WriteClass.ACTS), [act], 2)
+            w.log.extend(ev)
+        finally:
+            w.step, w.frozen = step, frozen
+        return [e.kind for e in ev]
+
     # -- the question projection, built at barrier 2 -----------------------
     def _questions_at_barrier(self) -> dict:
         """`{person id: Question[]}` -- the per-person projection `04:976` (PART D row 41) says is

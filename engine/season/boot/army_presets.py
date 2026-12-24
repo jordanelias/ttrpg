@@ -28,11 +28,10 @@ from typing import Any, Iterable, Optional
 
 from engine.substrate import composition
 
-from ..data.matrix import WriteClass
 from ..data.rosters import ARMY_VERBS, FACTION_BY_PROP
 from ..data.verbs import VERB_TABLE
 from ..decision.options import exercisable_seats
-from ..loop.driver import SeasonDriver, mint_token
+from ..loop.driver import SeasonDriver
 from ..loop.effects_information import _army_mintable
 from ..queries import world_q
 from ..queries.inputs import ArmyPresetQuery
@@ -105,15 +104,8 @@ def act_for(w, actor: str, verb: str, **payload: Any) -> Act:
 
 
 def _fold(w, driver: SeasonDriver, act: Act) -> list:
-    """One hand-built act through RESOLVE, its Events appended to the log as the season loop appends a round's. The world's
-    step and freeze are put back, since this runs between seasons and not inside one."""
-    step, frozen = w.step, w.frozen
-    try:
-        ev = driver.resolve(mint_token(w, WriteClass.ACTS), [act], 2)
-        w.log.extend(ev)
-    finally:
-        w.step, w.frozen = step, frozen
-    return [e.kind for e in ev]
+    """One hand-built act through RESOLVE between seasons (`SeasonDriver.fold_between`); `w` is the driver's world."""
+    return driver.fold_between(act)
 
 
 def _commander(w, faction: str) -> Optional[str]:
