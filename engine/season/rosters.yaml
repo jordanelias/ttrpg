@@ -2848,7 +2848,11 @@ rosters:
       T14: [field]                      # central plains
       T16: [harbour]                    # island republic
       T17: [seam, seam]                 # northern mines
-    settlement: {}                      # optional override, keyed by geography code (S-NNN)
+    settlement:                         # an override REPLACES the territory's list where the settlement's geography `description` disagrees with it (SIT-1). [ASSUMPTION; Jordan to correct: every row]
+      S-008: [field]                    # Tiefental, "valley village supplying the Fortress", not a mountain seam
+      S-030: [field]                    # Yrnastead, "hillside stead", not a fjord harbour
+      S-032: [harbour, field]           # Brynjard, "market town" beside the ducal capital
+      S-036: [seam, field]              # Himmelenger, a sovereign city-state on the ridge (the card's row)
 
   training_endowment:
     source: "proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_campaign_supply_and_muster.md §4 (f), §5 \"For (f)\", R-SE-35; U5b_MB_residue §3; ED-IN-0306"
