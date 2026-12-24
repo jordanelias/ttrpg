@@ -287,6 +287,18 @@ def test_19_a_requisition_executes_with_via_set_and_moves_matter_into_the_seats_
     assert sorted(c.subject for c in out[0].changes) == sorted(["S", TREASURY])
 
 
+@pytest.mark.usefixtures("consent_waived")
+def test_19_a_half_success_on_one_measure_takes_the_one(monkeypatch):
+    """GOODS/2: a requisition of one measure that comes in half takes one, not nothing (the council count waived, as in this file's other fold tests)."""
+    monkeypatch.setattr(_resolve, "degree_of", lambda *a, **k: "Partial")
+    w, d = _world(task_draw_arm="on")      # the file folds flat; this asks what a drawn half success writes
+    before = {r: dict(w.rungs[r].stores or {}) for r in ("S", TREASURY)}
+    out = _fold(w, d, _requisition("rq_one", amount=1))
+    assert _kinds(out) == ["requisition.taken"], _kinds(out)
+    assert w.rungs["S"].stores["grain"] == before["S"]["grain"] - 1
+    assert w.rungs[TREASURY].stores.get("grain", 0) == before[TREASURY].get("grain", 0) + 1
+
+
 def test_19_two_requisitions_on_one_larder_in_one_fold_the_second_refuses():
     """THE PLAN'S ADDED FALSIFIER (§27.1, `test_lb3a_two_eaters_cannot_spend_the_same_unit`'s shape):
     a larder holding exactly one requisition's worth, two requisitions in ONE fold -- the first takes it, the second

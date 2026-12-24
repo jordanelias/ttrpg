@@ -1118,6 +1118,29 @@ def test_an_unheld_town_goes_to_the_strict_plurality_of_the_factions_mustered_th
     assert world_q.holder_faction_of(w, "set_s_037") == CROWN
 
 
+def test_the_plurality_is_counted_in_heads_and_not_in_entries():
+    """WAR/2 (W6): a `Person.weight` is the heads he stands for, so three men of weight 1 do not outnumber one cohort of 300, and one cohort of 300 does
+    outnumber three men. CONTROL: at weight 1 throughout, three against two takes the town (the test above)."""
+    for heavy, licensed in ((CHURCH, False), (CROWN, True)):
+        w = _unheld_town_with(3 if heavy == CHURCH else 1, 1 if heavy == CHURCH else 3)
+        _weigh(w, world_q.mustered(w, "set_s_037", heavy), 300)
+        assert occupying_faction(w, "off_king", "set_s_037", unheld=True) == (CROWN if licensed else None), heavy
+
+
+def test_a_later_unnamed_claim_does_not_hide_a_front_named_earlier():
+    """WAR/2 (change 20): `world_q.fronts_known` keeps the newest claim about a place that names an attacker."""
+    w = build_realm(0)
+    king, town = "p_npc_020", "set_s_016"            # a Hafenmark town within the King's purview
+    for i, doer in enumerate((king, None)):          # his own march names him (WITNESS stamps `doer` on the holder's own deeds only); a later claim names nobody
+        w.persons[king].ledger.append(_front_claim(i, king, town, doer, w.tick))
+    assert world_q.fronts_known(w, w.persons[king]) == (town,)
+
+
+def _front_claim(n, pid, place, doer, tick):
+    from engine.season.state.world import Claim
+    return Claim(f"c_front_{n}", pid, place, "march.declared", True, tick, "firsthand", 100, "own", 0, doer=doer)
+
+
 def test_a_seat_holder_is_offered_the_uncontrolled_territory_his_faction_stands_in(monkeypatch):
     """B21b.06, CP-T09-04 (d), IN-30's EXIT: the King dead, the territories nobody holds (`terr_T1` among them) are a standing occasion for a holder of a seat
     that may `seize` (`uncontrolled_in_purview`), stamped on the question he answers as a `Rung`; `march` -- which forms on a stamped `Rung` -- is formed on
@@ -1275,6 +1298,14 @@ def test_a_town_is_taken_when_the_seat_faction_outnumbers_the_holder():
     assert len(world_q.mustered(w, "set_s_036", CROWN)) == 7 and world_q.mustered(w, "set_s_036", CHURCH) == church
     assert _seize_kinds(w, "set_s_036", act_id="z2") == ["rung.seized"]
     assert world_q.holder_faction_of(w, "set_s_036") == CROWN
+
+
+def test_a_held_town_is_taken_by_the_heavier_side_and_not_the_longer_list():
+    """WAR/2 (W6), the held town: the Crown's one resident against the Church's six takes it when he stands for seven heads and the six for one each."""
+    w = build_realm(0)
+    assert len(world_q.mustered(w, "set_s_036", CROWN)) == 1 and _seize_kinds(w, "set_s_036") == ["seize.refused"]
+    _weigh(w, world_q.mustered(w, "set_s_036", CROWN), 7)
+    assert _seize_kinds(w, "set_s_036", act_id="z2") == ["rung.seized"]
 
 
 # ---- THE RE-HOMED REGARD FALSIFIER (#457 CARRY-INTERIOR `:161`, #445 P-1; IN-18 G1) ------------------

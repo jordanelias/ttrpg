@@ -6,9 +6,10 @@ from __future__ import annotations
 
 import pytest
 
+from engine.season.data.rosters import faction_prop_id
 from engine.season.epistemic import SEEN_PREDICATE, Seen
 from engine.season.queries import world_q
-from engine.season.state.carriers import Claim, Office, Proposition, Tenure
+from engine.season.state.carriers import Claim, Office, Person, Proposition, Rung, Tenure
 
 
 @pytest.fixture
@@ -34,6 +35,18 @@ def vacate(w, sid):
     for t in list(w.tenures):
         if t.kind == "hold" and t.object == sid:
             t.until = 0
+
+
+def church_land(w, rung):
+    """REA-1: a Church court reaches an accused only on land that admits it (`rosters.yaml: church_reach`), and a hand-built world gives no faction any
+    land. This gives the Church `rung`: a seatless churchman, committed to the Church, holds it."""
+    fac = faction_prop_id("Church of Solmund")
+    w.propositions.setdefault(fac, Proposition(fac, "OUGHT", fac, "creed", True, 0))
+    if "p_abbot" not in w.persons:
+        w.persons["p_abbot"] = Person("p_abbot", "an abbot")
+        w.rungs["p_abbot"] = Rung("p_abbot", "person")
+        commit(w, "p_abbot", fac)
+    w.add_tenure(Tenure(f"t_church_land_{rung}", "p_abbot", rung, "hold", since=0))
 
 
 def holders(w, obj):
