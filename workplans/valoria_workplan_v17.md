@@ -186,18 +186,18 @@ This table is provisional [I]. `COORD/20_reconciled.md` settles any function cla
 | PROMPTED | 2 | IN | `state/attribution.py`; `loop/resolve.py::_occasion_ids` and `_act_events`; `rosters.yaml: standing_occasion_opened_by` | nothing | H-2301..2308 |
 | HARDSHIP | 2 | SE | the hunger and dearth crossings in `loop/matter.py`; their two rows in `world_q.py::ERA_CONDITION_READERS` | SPANS' first | H-2309..2320 |
 | ARCH | 2 | IN | the amended text in `architecture/` | J6 (merge held) | none |
-| OFFER | 3 | IN | **`decision/options.py::opening_set` and `_opening_set`** | L4 | H-1721..1760 |
-| PROMPTS | 3 | IN | **`rosters.yaml: occasion_answers`**; its stamps in **`queries/world_q.py::questions_for`** | OFFER's first; each row's producer | H-1761..1800 |
-| REFUSE | 3 | IN | **`loop/resolve.py::_fold`**, **`queries/world_q.py::WorldReader`**, `data/requires.py` | L4 | H-1801..1840 |
-| NOTICE | 3 | WR | **`epistemic.py::notice`**; delivery in **`loop/witness.py`**; `rosters.yaml: read_to_addressee` after L5 | L1, L4, L5 | H-1841..1880 |
+| OFFER | 3 | IN | **`decision/options.py::opening_set` and `_opening_set`** | L4, then L5's second | H-1721..1760 |
+| PROMPTS | 3 | IN | **`rosters.yaml: occasion_answers`**; its stamps in **`queries/world_q.py::questions_for`** | L4; each row's producer | H-1761..1800 |
+| REFUSE | 3 | IN | **`loop/resolve.py::_fold`**, **`queries/world_q.py::WorldReader`**, `data/requires.py` | L4, then L5's second | H-1801..1840 |
+| NOTICE | 3 | WR | **`epistemic.py::notice`**; delivery in **`loop/witness.py`**; `rosters.yaml: read_to_addressee` after L5 | L4 for its first; L5's first for its second | H-1841..1880 |
 | CHOOSE | 3 | IN | `loop/deliberate.py`, `decision/choose.py` | L5 | H-1881..1920 |
-| COURTS | 3 | SC | the court effects in `loop/effects_information.py` and `effects_governance.py`; the venue functions of `world_q.py` | L5's first | H-1921..1960 |
-| ORDERS | 3 | FA | the order and seat effects | L5's second | H-1961..2000 |
-| NEWS | 3 | WR | `queries/person_q.py::said_of`, `lie_said_of`, `lossy_copy` | nothing | H-2001..2040 |
-| BONDS | 3 | FA | `world_q.py::_covenant_strength`; the bond effects | L5's first | H-2041..2080 |
-| ARMY | 3 | MB | `modules/mass_battle/`, `loop/effects_army.py`, `boot/realm.py` | the `boot/` repair; L3 | H-2081..2120 |
-| WAR | 3 | FA | `loop/sides.py`, `loop/effects_combat.py`; the war functions of `world_q.py` | ARMY's first | H-2121..2160 |
-| GOODS | 3 | SE | `venues.yaml`; the work and care rows of `verb_table.yaml` | nothing | H-2161..2200 |
+| COURTS | 3 | SC | the court effects in `loop/effects_information.py` and `effects_governance.py`; the venue functions of `world_q.py` | REA-1 | H-1921..1960 |
+| ORDERS | 3 | FA | the order and seat effects | nothing | H-1961..2000 |
+| NEWS | 3 | WR | `queries/person_q.py::said_of`, `lie_said_of`, `lossy_copy`; `_eff_argue`, `_told_items` | nothing | H-2001..2040 |
+| BONDS | 3 | FA | `world_q.py::_covenant_strength`; the bond effects; `_eff_commit`, `_eff_covenant`, `_eff_conspire` | nothing | H-2041..2080 |
+| ARMY | 3 | MB | `modules/mass_battle/`, `loop/effects_army.py`, `boot/realm.py`; `field_input` | nothing | H-2081..2120 |
+| WAR | 3 | FA | `loop/sides.py`, `loop/effects_combat.py`; the war functions of `world_q.py`; `_eff_challenge`, `_eff_declare`, `served_at` | nothing | H-2121..2160 |
+| GOODS | 3 | SE | `venues.yaml`; the work and care rows of `verb_table.yaml`; `_eff_requisition`, `_eff_tend`, `contest_input` | nothing | H-2161..2200 |
 | PEOPLE | 4 | IN | `goals.yaml`, `cohorts.yaml`, `offices.yaml`, `references/npc_registry.yaml`, `references/names_index.yaml` | X, except NAM-1 and PAR-1 | H-2201..2240 |
 | EVENTS | 4 | WR | `tensions.yaml`, `data/tensions.py`, `loop/matter.py`, `arrangements.yaml`, `instruments.yaml` | X, except NAM-1 and PAR-1 | H-2241..2280 |
 | READ-1, READ-2 | 5 | none | nothing: they change no file | | none |
@@ -217,7 +217,7 @@ Until DAYS merges, nobody tunes what a reason is worth: a prompt that is offered
 |---|---|---|
 | the shared calls between sources | `10_decisions.md` | all |
 | time, seasons, spans, endings | `11_time.md` | part 2 |
-| verbs: courts, orders, seats · news, papers, bonds · force, land, goods | `12a`, `12b`, `12c` | part 3 |
+| verbs: courts, orders, seats · news, papers, bonds · force, land, goods | `12_verbs.md` | part 3 |
 | content, people, institutions | `13_content.md` | part 4 |
 | one function or prompt claimed by two of them | `20_reconciled.md` | all |
 
