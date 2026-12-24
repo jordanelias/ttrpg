@@ -181,6 +181,8 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         held_back = {MET: sum(sc.met for sc in kept) + world_q.courts_called(w, p.id), WROTE: sum(sc.wrote for sc in kept)}
         court = None if riding else world_q.leaves_for_court(w, p, courts)
         held = world_q.held_until(w, p)
+        for season, day in sorted(promised.get(p.id, ())):          # a day promised in it makes the work that much longer (`loop/calendar.py::work_due`)
+            held += bool(held) and season == w.tick and day <= held
         doing = [p.under_way.act] if held else []       # v17 M.D8: what he is in the middle of is an opportunity taken, though nothing has come of it yet
         taken = (self._realised.get(p.id) or set()) | {opportunity_key(a.verb, _subject_of(a), a.payload) for a in (*doing, *(x for bk in due for x in bk["acts"]))}
         closed = _closed_by_refusal(p, self._refused.get(p.id))
