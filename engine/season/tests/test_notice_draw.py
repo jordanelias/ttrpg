@@ -239,8 +239,8 @@ def test_the_people_an_edge_change_is_about_do_not_draw():
     for tid, kind, obj in (("t_seat", "hold", "off:seat"), ("t_held", "hold", "rec:taken"), ("t_custody", "detain", FORGER)):
         w.add_tenure(Tenure(tid, "p_mid", obj, kind, since=0))
         ev = Event(f"ev_{tid}", e.kind, [StateChange(tid, "close", "Tenure", field="until")], list(e.causes), w.tick)
-        assert epistemic.notice(w, "p_mid", ev, HEAD) is None, f"{kind} of {obj}: the end of the edge drew"
-        assert epistemic.notice(w, "p_low", ev, HEAD) in BANDS, f"{kind} of {obj}: the control did not draw"
+        assert N.notice(w, "p_mid", ev, HEAD) is None, f"{kind} of {obj}: the end of the edge drew"
+        assert N.notice(w, "p_low", ev, HEAD) in BANDS, f"{kind} of {obj}: the control did not draw"
 
 
 def test_the_man_dispatched_does_not_draw_his_order():
@@ -248,8 +248,8 @@ def test_the_man_dispatched_does_not_draw_his_order():
     w, _d, e = _forged(ON)
     w.acts.append(Act(id="a_dispatch", actor=FORGER, verb="dispatch", payload={"subject": "p_mid"}))
     ev = Event("ev_dispatch", e.kind, [], ["a_dispatch"], w.tick)
-    assert epistemic.notice(w, "p_mid", ev, HEAD) is None
-    assert epistemic.notice(w, "p_low", ev, HEAD) in BANDS
+    assert N.notice(w, "p_mid", ev, HEAD) is None
+    assert N.notice(w, "p_low", ev, HEAD) in BANDS
 
 
 def test_a_telling_is_not_a_notice_draw(monkeypatch):
