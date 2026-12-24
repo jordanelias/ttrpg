@@ -3,7 +3,7 @@
 Lane: the season loop's governance acts (game-state: each test observes the acts a person forms and the Events and edges the fold leaves).
 
   * `test_oblige_forms_and_admission_is_drawn` -- the gate's §4 line, `build_realm(s)`, s = 0-2, two seasons: `oblige` is formed at every seed and attempted; the
-    draw refuses some joiner (a graded loss: `duty.refused` at the Failure band) and the oaths that stand are `duty.taken` or `duty.probation`; planted at each
+    draw refuses some joiner (a lost draw: `duty.declined` at the Failure band) and the oaths that stand are `duty.taken` or `duty.probation`; planted at each
     band the fold opens the edge a Success band opens (full term), a Partial band opens (half the term, `duty.probation`) and a Failure opens none;
   * `test_a_seats_crowd_raises_the_obstacle` (B25.25) -- a seat with ten men sworn draws a joiner's oath against a larger obstacle than an empty one at the shipped step, and
     an equal one at the control step 0;
@@ -55,13 +55,39 @@ def _planted(degree):
     return w, seat, out
 
 
+def test_a_lost_pledge_is_not_formed_again_that_season(monkeypatch):
+    """W2: a `oblige` lost to the dice is `duty.declined`, not the refusal's kind, so the driver records it as done: a chooser that
+    offers it every lap draws it once. CONTROL: a precondition refusal keeps `duty.refused` / `duty.own_seat` (`test_in10a...`)."""
+    from engine.season.harness.play_surface import dispatching_chooser
+    from engine.season.loop import resolve as R
+    from engine.season.state.carriers import Scene
+    from .test_in10a_oblige_formable import SEAT, _of_its_faction, _oblige_formed, _payload_of, _told
+
+    w = P.tiny_world(DEFAULT_FIXTURES.sweep("scene_budget", 5))
+    d = SeasonDriver(w)
+    _told(w, "p_low", SEAT)
+    _of_its_faction(w, "p_low")
+    payload = _payload_of(_oblige_formed(w, "p_low")[0])
+    n = [0]
+
+    def choose(p, v, s, ask_budget, auto):
+        n[0] += 1
+        return [Scene(f"sc_{n[0]}", p.id, [Act(id=f"ob_lost_{n[0]}", actor=p.id, verb="oblige", payload=payload)])]
+
+    monkeypatch.setattr(R, "degree_of", lambda *a, **k: "Failure")
+    d.season(dispatching_chooser(P.NOCHOOSE, {"p_low": choose}), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    kinds = [e.kind for e in w.log if e.kind.startswith("duty.")]
+    assert n[0] >= 2, "control failed -- the chooser was asked once, so a single draw shows nothing"
+    assert kinds == ["duty.declined"], kinds
+
+
 def test_oblige_forms_and_admission_is_drawn():
     lost = kept = 0
     for seed in range(3):
         m = A.measure_world(build_realm, seed, 2)
         c = A.verb_counts(m, ["oblige"], resolvable_verbs())["oblige"]
         assert c["formed"] > 0 and c["att"] >= 1, (seed, c)
-        lost += c["graded"]
+        lost += m["kinds"]["counts"].get("duty.declined", {}).get("events", 0)
         kept += sum(m["kinds"]["counts"].get(k, {}).get("events", 0) for k in ("duty.taken", "duty.probation"))
     assert lost >= 1, "no joiner lost the draw at any seed: admission is still a fiat"
     assert kept >= 1, "no oath stood at any seed"
@@ -73,7 +99,7 @@ def test_oblige_forms_and_admission_is_drawn():
     (edge_p,) = _oaths(w_p, seat)
     assert [e.kind for e in out_p] == ["duty.probation"] and 0 < edge_p.term.matures_at - w_p.tick < edge_s.term.matures_at - w_s.tick
     w_f, seat, out_f = _planted("Failure")
-    assert [e.kind for e in out_f] == ["duty.refused"] and _oaths(w_f, seat) == [] and MAN not in world_q.establishment_of(w_f, seat), "a planted Failure opened an edge"
+    assert [e.kind for e in out_f] == ["duty.declined"] and _oaths(w_f, seat) == [] and MAN not in world_q.establishment_of(w_f, seat), "a planted Failure opened an edge"
 
 
 def _obstacle_to_join(step, sworn):
