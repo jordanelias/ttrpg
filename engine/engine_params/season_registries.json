@@ -3033,7 +3033,7 @@
             "to",
             "amount"
           ],
-          "obeyed": "transfer.made: that amount of grain, from the one store to the other"
+          "obeyed": "the amount of grain that moved by transfer.made, from the one store to the other, reaches the amount asked"
         },
         {
           "id": "mend",
@@ -3060,7 +3060,7 @@
             "person",
             "place"
           ],
-          "obeyed": "army.arrived: the commander's army stands at the place"
+          "obeyed": "the commander's army stands at the place"
         }
       ]
     },
