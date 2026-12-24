@@ -4274,9 +4274,13 @@
         },
         "logged_kinds": {
           "source": "`04_CODE_ARCHITECTURE.md` \u00a7B.13 loader invariant 7 and `F.20b`: *\"the Event-kind roster is derived from every emission column, and the log accepts no other kind\"*. v9 SC-02 `22b` step 23, found by the B-P `layer-conformance` pass.",
-          "note": "\u26a0 THE KINDS `loop/matter.py` LOGS DIRECTLY WITH NO WRITE BEHIND THEM -- an Event with `changes=[]` caused by deposits, which no `write_matrix.yaml` row and no verb row can declare (`\u00a7A.2`: MATTER emits *\"per matrix row\"*; its sibling `condition.band_crossed` is a matrix row's). `standing_crossed` is step 23's person-keyed band crossing: a record that a person's standing gap changed band, read only as a QUESTION about its tellers (`queries/world_q.py::standing_crossed`), never a write. The derived Event-kind roster (`data/verbs.py::EVENT_KINDS`) is the union of every emission column, `fold_kinds` and these.",
+          "note": "\u26a0 THE KINDS `loop/matter.py` LOGS DIRECTLY WITH NO WRITE BEHIND THEM -- an Event with `changes=[]` caused by an earlier Event or the root, which no `write_matrix.yaml` row and no verb row can declare (`\u00a7A.2`: MATTER emits *\"per matrix row\"*; its sibling `condition.band_crossed` is a matrix row's). `standing_crossed` is step 23's person-keyed band crossing: a record that a person's standing gap changed band, read only as a QUESTION about its tellers (`queries/world_q.py::standing_crossed`), never a write. The derived Event-kind roster (`data/verbs.py::EVENT_KINDS`) is the union of every emission column, `fold_kinds` and these.",
           "values": {
-            "standing_crossed": "standing.band_crossed"
+            "standing_crossed": "standing.band_crossed",
+            "hunger_began": "hunger.began",
+            "hunger_ended": "hunger.ended",
+            "dearth_began": "dearth.began",
+            "dearth_ended": "dearth.ended"
           }
         },
         "capabilities": {
@@ -5293,7 +5297,7 @@
         "card_families": {
           "source": "X1 (proposals/2026-12-24-coordination/13_content.md section 3.1) -- the families of the one deck.",
           "open": false,
-          "note": "What a card's `family:` may name, read by `data/tensions.py`. `tension` is `tensions.yaml`'s own family, the one the world's making draws; every other family is written in `deck/*.yaml` and is drawn by nothing yet (E01). `seed_fact` and `set_spell` are effects of those families alone.",
+          "note": "What a card's `family:` may name, read by `data/tensions.py`. `tension` is `tensions.yaml`'s own family, the one the world's making draws; every other family is written in `deck/*.yaml`; MATTER draws `weather`, `sickness`, `tear` and `outside` each season (`data/tensions.py::DRAWN_FAMILIES`). `seed_fact` and `set_spell` are effects of the families other than `tension`.",
           "values": [
             "tension",
             "grievance",
@@ -6454,6 +6458,14 @@
             }
           ]
         },
+        "church_reach": {
+          "source": "workplan v17 card REA-1 (I05a), after `ED-670` (`npc_behavior_v30.md` \u00a72.13a); the leave reading on Crown land is the card's.",
+          "note": "THE FACTIONS ON WHOSE LAND A CHURCH BENCH REACHES AN ACCUSED; on any other faction's land, and on land nobody holds, it does not (`state/gate.py::sits_over`). It narrows the Church seats' realm-wide `scope:`. It decides no appointment made by `confer`, but a Church seat can no longer OPEN an election for a candidate on barred land (`open_case`, a hand-built act only). It decides no order but a `warrant`, which a Church seat no longer forms on a man it cannot reach (and so no longer has his papers seized). `Valorsmark` reaches by leave of the Crown's holder or the Archbishop's representative, and is absent because no record carries leave. `Hafenmark` is barred. `Varfell` is in although its Jarl Council resists, which nothing carries yet. [ASSUMPTION; Jordan to correct: every faction the source does not name (Altonia among them, and one that has emerged) is barred; a Church seat's determination test also gates its pardon and the custody a Church warrant opens, so both are narrowed with it: a ban on a man who then stands on barred land cannot be lifted.]",
+          "values": [
+            "Church of Solmund",
+            "Varfell"
+          ]
+        },
         "authorities": {
           "source": "V2 p2 \u00a7H and \u00a7I -- who sits above a proceeding, and the regime's weight for his authority in `power`.",
           "cite": "B24p.01",
@@ -7029,7 +7041,7 @@
         "era_conditions": {
           "source": "v16 B38.57 (`30_WR_A_the_era_is_a_named_period`, \"The resolution, decided\" 2): what is the matter with the realm, as the era reads it. Read by `data/rosters.py::ERA_CONDITIONS`.",
           "cite": "ED-WR-0066",
-          "note": "THE SEVEN CONDITIONS an era may stand under (`queries/world_q.py::Era.conditions`). `troubled` is read off the strands (a realm-rung strand with an opening other than a content opener, until it concludes); four of the other six (`contested`, `civil_war`, `foreign_war`, `occupation`) are read by their own row of `world_q.ERA_CONDITION_READERS`; `schism` (no `influence_rung` until R01.era/2) and `dearth` (no emitter until R04.c6's B98.29) have none, and a condition with no reader or whose Event kind no row emits reads `n/a` in the instrument, never absent. A condition opening while none stood ends the era, a further opening while one stands is of the era, and the last one closing ends it (R11).",
+          "note": "THE EIGHT CONDITIONS an era may stand under (`queries/world_q.py::Era.conditions`). `troubled` is read off the strands (a realm-rung strand with an opening other than a content opener, until it concludes); six of the other seven (`contested`, `civil_war`, `foreign_war`, `occupation`, `dearth`, `hunger`) are read by their own row of `world_q.ERA_CONDITION_READERS`; `schism` (no `influence_rung` until R01.era/2) has none; `hunger` is one settlement's and never cuts an era (`world_q._eras` drops it); and a condition with no reader or whose Event kind no row emits reads `n/a` in the instrument, never absent. A condition opening while none stood ends the era, a further opening while one stands is of the era, and the last one closing ends it (R11).",
           "values": [
             "troubled",
             "contested",
@@ -7037,7 +7049,8 @@
             "foreign_war",
             "occupation",
             "schism",
-            "dearth"
+            "dearth",
+            "hunger"
           ]
         },
         "strand_link_rules": {
@@ -15456,6 +15469,17 @@
           "social": "true",
           "by": "ED-IN-0306 phase 2 -- AN ARMY IS WRITTEN AFTER ITS MINT, the one Record kind that is. `recruit`, `form_unit`, `assign_troops` and `order_unit` (`loop/effects_army.py`) replace an `army` Record's content with the one `modules/mass_battle/armyrecord.py` returns for that command, so the row that said `subject_matter` is written once, inside `(Record, exists)`'s gate, no longer holds for this kind. Every other kind stays write-once: each effect declines a Record that is not an `army`. [ASSUMPTION; medium; Jordan to correct; revert: delete this row and the four verbs, and mint an army afresh for every change.]",
           "emits": "`army.recruited` \u00b7 `army.formed` \u00b7 `army.assigned` \u00b7 `army.ordered` \u00b7 `army.disbanded` \u00b7 `army.discharged`"
+        },
+        {
+          "kind": "Rung",
+          "field": "card",
+          "steps": [
+            "MAT"
+          ],
+          "class": "MATTER",
+          "social": "false",
+          "by": "AX-5's fourth motion; v17 DRW-1 (E01). A card drawn from the deck falls on a place. NOTHING IS STORED on the Rung: the write is the record, and `loop/matter.py::draw_cards` reads recurrence off the `card.drawn` log. What a card may change is each effect's own row (`stores`, `condition`, `body`, `weight`)",
+          "emits": "`card.drawn`"
         },
         {
           "kind": "Rung",

@@ -30,7 +30,7 @@ from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import (
     AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
-    SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition,
+    SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 from .carriers import Office, Receipt, Tenure, in_custody
@@ -1018,7 +1018,30 @@ def may_renew(w: "World", actor: Optional[str], via: Optional[str], off: Office)
     return via == off.id and seat_hold(w, actor, via) is not None
 
 
-def sits_over(w: "World", seat: Office, rung: Optional[str]) -> bool:
+# REA-1 (I05a): the factions on whose land a Church bench reaches an accused (`rosters.yaml: church_reach`), as Proposition ids.
+CHURCH_REACH = frozenset(faction_prop_id(f) for f in roster("church_reach"))
+# WHICH FACTION HOLDS A RUNG, HANDED IN: `queries/world_q.py::holder_faction_of` is the one owner and `state/` may not import a Query, so that module
+# provides it at import. Asked before it is provided, the bench refuses loudly and never answers on a guess.
+_land_holder: Optional[Callable] = None
+
+
+def provide_land_holder(reader: Callable) -> None:
+    global _land_holder
+    _land_holder = reader
+
+
+def _church_reaches(w: "World", seat: Office, accused: Optional[str]) -> bool:
+    """MAY THIS SEAT'S BENCH REACH `accused`, BY WHOSE LAND HE STANDS ON? Asks nothing of a seat of any authority but the church's, and nothing where
+    no person is accused. Land nobody holds is in no faction's row, so it is not reached."""
+    if AUTHORITY_BY_FACTION.get(seat.faction) != "church" or accused not in w.persons:
+        return True
+    if _land_holder is None:
+        raise InstrumentDefect("a Church bench was asked whose land a man stands on before `queries/world_q.py` provided the reader")
+    at = home_of(w).get(accused)
+    return at is not None and _land_holder(w, at) in CHURCH_REACH
+
+
+def sits_over(w: "World", seat: Office, rung: Optional[str], accused: Optional[str] = None) -> bool:
     """THE BENCH'S CONTAINMENT TEST, ONCE: does `seat` sit in judgment over `rung`?
 
     `H-32`'s ruled default, verbatim in substance: *"an Office ... whose `scope_rung` contains the
@@ -1033,10 +1056,13 @@ def sits_over(w: "World", seat: Office, rung: Optional[str]) -> bool:
     (`Office.__post_init__` sets `scope_rung = rung` for a titled post) and differ on a ranked,
     untitled seat with no authored `scope_rung`, which purview reaches and no bench seats. Whether a
     bench's ground IS its purview is `H-32`'s sweep (*"remit+scope · remit only · scope only"*), not
-    this function's to decide. A rung of `None` is judged by nobody."""
+    this function's to decide. A rung of `None` is judged by nobody.
+
+    REA-1: where a person is `accused`, a Church seat's bench reaches him only if `_church_reaches` also says so. A caller asking about a room or about
+    one seat's ground against another's names nobody, and gets containment alone."""
     if seat.scope_rung is None or rung is None:
         return False
-    return seat.scope_rung in ancestry(w, rung)
+    return seat.scope_rung in ancestry(w, rung) and _church_reaches(w, seat, accused)
 
 
 # v12 B24a.04 (CR-60): the authorities an OFFICE bears -- the members `rosters.yaml: authorities.by_faction` maps a faction to. The rest (`parties`, `none`) are
@@ -1053,10 +1079,10 @@ def seat_has_authority(seat: Office, authority: Optional[str]) -> bool:
     return authority is None or authority not in OFFICE_AUTHORITIES or AUTHORITY_BY_FACTION.get(seat.faction) == authority
 
 
-def scope_reaches(w: "World", seat: Office, rung: Optional[str]) -> bool:
+def scope_reaches(w: "World", seat: Office, rung: Optional[str], accused: Optional[str] = None) -> bool:
     """`open_case`'s ground (v12 B24a.04, CR-60): the seat's bench ground where it has one (`sits_over`), else its purview -- a seat built outside the realm with no
     `scope_rung` (`corpus_run._seat_office`, an untitled post) sits over nothing (`judging_set`'s warning) and keeps `purview_reaches`' reach."""
-    return purview_reaches(w, seat, rung) if seat.scope_rung is None else sits_over(w, seat, rung)
+    return (purview_reaches(w, seat, rung) and _church_reaches(w, seat, accused)) if seat.scope_rung is None else sits_over(w, seat, rung, accused)
 
 
 def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: Optional[str], row: Optional[str] = None) -> bool:
@@ -1115,7 +1141,7 @@ def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: O
         return False
     if party is None or party == actor or party not in w.persons:
         return False
-    return seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")) and sits_over(w, w.offices[via], home_of(w).get(party))
+    return seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")) and sits_over(w, w.offices[via], home_of(w).get(party), party)
 
 
 def may_appeal(w: "World", actor: Optional[str], via: Optional[str], edge: Tenure) -> bool:

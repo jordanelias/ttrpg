@@ -2453,7 +2453,7 @@ def _bench_of(w: Any, venue: Optional[str], topic: Optional[str], authority: str
         return ids
     return [p for p in ids if any(t.kind == "hold" and t.live and BENCH_BASIS in t.granted_acts and t.object in w.offices
                                   and seat_has_authority(w.offices[t.object], authority)
-                                  and sits_over(w, w.offices[t.object], venue) for t in w.persons[p].tenures)]
+                                  and sits_over(w, w.offices[t.object], venue, topic) for t in w.persons[p].tenures)]
 
 
 def _watchers(w: Any, here: list, floor: str, basis: Optional[str]) -> list:

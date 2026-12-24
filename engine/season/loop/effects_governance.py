@@ -707,9 +707,9 @@ def _eff_requisition(w: "World", a: "Act", res: "Resolution | None" = None) -> C
     kind, amount = _operand(a, "kind"), _operand(a, "amount")
     if src is None or dst is None:
         return NO_CHANGE
-    # B07.02 (18-A edit 5): "the share of `amount` taken" is the band's (`_scaled`; no band, or a full one, takes it all).
-    amount = _scaled(amount, res) if isinstance(amount, int) else amount
-    if not whole_amount(amount):    # H-306: a requisition of 0 (or a band's share of it floored to 0) is declined here
+    # B07.02 (18-A edit 5): "the share of `amount` taken" is the band's (`_scaled`; no band, or a full one, takes it all). GOODS/2 (W5): rounded UP, so a half success on one measure takes the one.
+    amount = _scaled(amount, res, ceil=True) if isinstance(amount, int) else amount
+    if not whole_amount(amount):    # H-306: a requisition of 0 (a share of none, Failure's) is declined here
         return _decline_amount("requisition", amount)
     return Change((Subject.entity("rungs", src.id), Subject.entity("rungs", dst.id)),
                   lambda: _shift(src, dst, kind, amount))

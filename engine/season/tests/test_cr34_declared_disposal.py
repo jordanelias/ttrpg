@@ -20,7 +20,7 @@ from ..data import arrangements as A
 from ..data.verbs import VERB_TABLE
 from ..queries import world_q
 from ..state.carriers import Proposition
-from ._gov_fixtures import ought, seat, vacate
+from ._gov_fixtures import church_land, ought, seat, vacate
 from .test_u7_remit import JUDGE, PARTY, _determine, _fold, _kinds, _world
 
 ROW = "excommunication_deliberation"
@@ -33,6 +33,7 @@ def _church_world(row=ROW, **fx):
     """`tiny_world` with its Duke's hold ended and three Church seats on `D`; the accused `p_mid` docketed under `row`."""
     w, d = _world(**{**JUDGE, **fx})
     vacate(w, "off_duke")
+    church_land(w, "R")
     for n, (sid, who) in enumerate(SEATS.items()):
         seat(w, sid, "Dicastery", "D", ["issue", "determine"], who, f"t_hold_{n}", faction=CHURCH)
     w.docket.append({"date": None, "matter": PARTY, world_q.DOCKET_ARRANGEMENT: row,
