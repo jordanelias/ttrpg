@@ -5805,6 +5805,9 @@ rosters:
     # PROMPTS/2 (v17 part 3 §6): A QUESTION PUT TO HIM. `asked` is `world_q.asked_questions`' topic, stamped on the asked question alone; `tell` and `lie` there fan to the
     # asker (`decision/options.py::operand_bags`). Silence stays possible: the term adds worth, it forces no act. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     asked:       {answered_by: [tell, lie]}
+    # PROMPTS/7a (v17 part 3 §6): A SEAT NOBODY IS SWORN TO. `seat_unsworn` (`world_q.unsworn_company`: the people he knows who stand with him, where a seat of his granting
+    # `confer` has no sworn man) is answered by `retain`. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    seat_unsworn: {answered_by: [retain]}
 
   # v12 B26.09 (`14_VERBS_MATERIAL_D` §3): WHICH PAPERS A `forge` COPIES, and WHICH KEY OF EACH THE COPY FALSIFIES. Read by `data/rosters.py` (`FORGEABLE_KINDS`, `FORGED_KEY`, refused at
   # import against `record_kinds`' key lists), by `queries/world_q.py::papers_held` (the held papers `forge` forms on) and by `loop/effects_information.py::_eff_forge` (the key set to `to`).

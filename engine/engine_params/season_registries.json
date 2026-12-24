@@ -7397,6 +7397,11 @@
               "tell",
               "lie"
             ]
+          },
+          "seat_unsworn": {
+            "answered_by": [
+              "retain"
+            ]
           }
         },
         "forgeable_kinds": {
