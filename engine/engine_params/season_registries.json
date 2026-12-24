@@ -15851,7 +15851,7 @@
           ],
           "beliefs": [
             "Violence is the tool of the powerful and the movement wins through community",
-            "Forgetting strips the movement's own heritage and it ought to be relearned"
+            "The Einhir heritage ought to survive"
           ],
           "resonant_style": "Solidarity",
           "affiliations": {
@@ -16068,7 +16068,7 @@
             ]
           },
           "goals": [
-            "Complete the mission and keep the royal family safe",
+            "Complete the mission",
             "Keep Thread collateral to what is acceptable"
           ],
           "beliefs": [
@@ -17009,11 +17009,11 @@
             ]
           },
           "goals": [
-            "Keep the order of the realm from flinching",
+            "Keep the order of the realm by never flinching",
             "Keep Torben out of Altonian hands and have him ratified as heir"
           ],
           "beliefs": [
-            "The caste that holds the southern Einhir is wrong",
+            "I do not know that the caste that holds the southern Einhir is just",
             "Acting on the Restoration's truth would destroy everything the Crown maintains",
             "Torben ought to be kept from Altonian influence"
           ],
@@ -17251,6 +17251,7 @@
               "weight": 4
             }
           ],
+          "resonant_style": "Evidence",
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -17473,8 +17474,7 @@
           ],
           "beliefs": [
             "The suppression of the Einhir is wrong",
-            "The Crown ought to be the instrument of reform",
-            "The archive holds proof that Thread sensitivity was once openly acknowledged"
+            "The Crown ought to be the instrument of reform"
           ],
           "affiliations": {
             "solmund_orthodoxy": 1,
@@ -18230,9 +18230,6 @@
           "goals": [
             "Keep the Church's archives and what they hold in Church hands"
           ],
-          "beliefs": [
-            "The originary relics are not what the Church teaches them to be"
-          ],
           "resonant_style": "Evidence",
           "affiliations": {
             "solmund_orthodoxy": 4,
@@ -18329,9 +18326,6 @@
             "The Church's arm ought to answer to no temporal power"
           ],
           "resonant_style": "Consequence",
-          "capabilities": {
-            "command": 3
-          },
           "affiliations": {
             "solmund_orthodoxy": 5,
             "einhir_restoration": 1,
@@ -18538,7 +18532,7 @@
           "beliefs": [
             "Constitutional procedure is justice and justice follows when it is followed",
             "Anyone may commune with Solmund without the Church's mediation",
-            "I hold proof that Cardinal Olafsson is compromised"
+            "I hold partial proof that Cardinal Olafsson is compromised"
           ],
           "resonant_style": "Evidence",
           "affiliations": {
@@ -18656,6 +18650,7 @@
             "Varfell alone can be trusted to handle it",
             "Whatever advantage can be pressed ought to be"
           ],
+          "resonant_style": "Consequence",
           "affiliations": {
             "solmund_orthodoxy": 1,
             "thread_truth": 2,

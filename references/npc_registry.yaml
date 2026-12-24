@@ -106,7 +106,7 @@ characters:
         - {conviction: happiness, weight: 0.02}
         - {conviction: family, weight: 0.03}
         - {conviction: love, weight: 0.03}
-    goals: ["Hold the Southernmost as long as I draw breath", "Protect the Southernmost's practitioners"]  # PEO-1: npc_roster_v30 §1; npc_behavior_v30 §2.9; [ASSUMPTION; Jordan to correct: wording]
+    goals: ["Hold the Southernmost as long as I draw breath", "Protect the Southernmost's practitioners"]  # PEO-1: this row's earlier goals; npc_roster_v30 §1; npc_behavior_v30 §2.9; [ASSUMPTION; Jordan to correct: wording]
     resonant_style: Evidence  # per edeyja_npc.md
     beliefs: ["The substrate is failing and the work is all that matters", "No outsider has earned the Wardens' knowledge and competence is the only currency"]  # PEO-1: npc_roster_v30 §1; npc_behavior_v30 §2.9; [ASSUMPTION; Jordan to correct: wording]
     affiliations:  # ED-IN-0293: Warden-Chief, highest-TS practitioner under Church pressure: inner tradition + thread truth; Einhir, Altonia low (the work, not politics; no outsider has earned the wardens' knowledge, extract :471)
@@ -194,7 +194,7 @@ characters:
         - {conviction: family, weight: 0.04}
         - {conviction: love, weight: 0.03}
     goals: ["Restore Einhir culture", "Win equity and a fair social contract"]  # PEO-1: npc_roster_v30 §3; npc_behavior_v30 §2.6; [ASSUMPTION; Jordan to correct: wording]
-    beliefs: ["Violence is the tool of the powerful and the movement wins through community", "Forgetting strips the movement's own heritage and it ought to be relearned"]  # PEO-1: npc_roster_v30 §3; npc_behavior_v30 §2.6; [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["Violence is the tool of the powerful and the movement wins through community", "The Einhir heritage ought to survive"]  # PEO-1: npc_roster_v30 §3; npc_behavior_v30 §2.6; [ASSUMPTION; Jordan to correct: wording]
     resonant_style: Solidarity  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
     affiliations:  # ED-IN-0293: RM leader; goal: Einhir revival while evading capture (visibility is her vulnerability, reputation .02): Einhir restoration 5, liberty/community .15; diverges from a Movement that calls threadwork folklore: "Thread substrate is probably real" (extract :470), thread_truth 2
       solmund_orthodoxy: 1
@@ -280,7 +280,7 @@ characters:
         - {conviction: happiness, weight: 0.02}
         - {conviction: family, weight: 0.03}
         - {conviction: love, weight: 0.03}
-    goals: ["Complete the mission and keep the royal family safe", "Keep Thread collateral to what is acceptable"]  # PEO-1: npc_roster_v30 §5; npc_character_analyses §5; [ASSUMPTION; Jordan to correct: wording]
+    goals: ["Complete the mission", "Keep Thread collateral to what is acceptable"]  # PEO-1: this row's earlier goals; npc_roster_v30 §5; npc_character_analyses §5; [ASSUMPTION; Jordan to correct: wording]
     beliefs: ["Thread operations do damage that my colleagues cannot see", "Lenneth's archive shows Thread perception was once openly acknowledged"]  # PEO-1: npc_roster_v30 §5; npc_character_analyses §5; [ASSUMPTION; Jordan to correct: wording]
     relations:  # PEO-1: npc_roster_v30 §5; npc_character_analyses §5; [ASSUMPTION; Jordan to correct: wording]
       - {to: NPC-032, ground: service, valence: 1, weight: 2}
@@ -363,7 +363,7 @@ characters:
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.05}
     goals: ["Raise the Guilds' wealth", "Protect artisan livelihoods"]  # PEO-1: npc_roster_v30 §7, §14; [ASSUMPTION; Jordan to correct: wording]
-    beliefs: ["Commerce sustains Valoria and whoever threatens trade threatens everyone", "No faction ought to control the guilds"]  # PEO-1: npc_roster_v30 §7, §14; [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["Commerce sustains Valoria and whoever threatens trade threatens everyone", "No faction ought to control the guilds"]  # PEO-1: npc_behavior_v30 §2.11, the Guildmaster Council's collective beliefs, given to its Comptroller [ASSUMPTION; Jordan to correct]
     affiliations:  # ED-IN-0293: Guilds representative, profit first: nominal orthodoxy; no text on Einhir or Altonia, both low
       solmund_orthodoxy: 2
       einhir_restoration: 1
@@ -647,8 +647,8 @@ characters:
         - {conviction: family, weight: 0.08}
         - {conviction: love, weight: 0.04}
         - {conviction: stewardship, weight: 0.08}
-    goals: ["Keep the order of the realm from flinching", "Keep Torben out of Altonian hands and have him ratified as heir"]  # PEO-1: canon/03_canonical_timeline.md:138; npc_behavior_v30 §2.1; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
-    beliefs: ["The caste that holds the southern Einhir is wrong", "Acting on the Restoration's truth would destroy everything the Crown maintains", "Torben ought to be kept from Altonian influence"]  # PEO-1: canon/03_canonical_timeline.md:138; npc_behavior_v30 §2.1; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
+    goals: ["Keep the order of the realm by never flinching", "Keep Torben out of Altonian hands and have him ratified as heir"]  # PEO-1: canon/03_canonical_timeline.md:138; npc_behavior_v30 §2.1; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["I do not know that the caste that holds the southern Einhir is just", "Acting on the Restoration's truth would destroy everything the Crown maintains", "Torben ought to be kept from Altonian influence"]  # PEO-1: canon/03_canonical_timeline.md:138; npc_behavior_v30 §2.1; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
     resonant_style: Consequence  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
     affiliations:  # ED-IN-0293: King (Crown); head diverges: privately sympathizes with Restoration, thinks the Thread may be real, does not act (extract :460): einhir_restoration 2, thread_truth 1 under orthodoxy 3
       solmund_orthodoxy: 3
@@ -744,6 +744,7 @@ characters:
     beliefs: ["The preference for a male heir is unjust", "My own advance could only come through Torben's death"]  # PEO-1: CN 10 (a) citing R-70, R-72; [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
     relations:  # PEO-1: CN 10 (a) citing R-70, R-72; [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
       - {to: NPC-011, ground: kin, valence: 1, weight: 4}
+    resonant_style: Evidence  # PEO-1: npc_character_analyses_v30_infill [ASSUMPTION; Jordan to correct]
     affiliations:  # ED-IN-0293: Valorian princess (Crown > Royal Family) married into Altonia: family/love lead; leans Altonian by marriage (civics 2) but Valorian-born, so not toward the conquest Altonia wants; orthodoxy 2 by birth
       solmund_orthodoxy: 2
       einhir_restoration: 1
@@ -832,7 +833,7 @@ characters:
         - {conviction: love, weight: 0.04}
         - {conviction: stewardship, weight: 0.06}
     goals: ["Revive Einhir culture under the Crown's patronage", "Dismantle the caste by royal decree"]  # PEO-1: canon/03_canonical_timeline.md:139; npc_character_analyses §2; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
-    beliefs: ["The suppression of the Einhir is wrong", "The Crown ought to be the instrument of reform", "The archive holds proof that Thread sensitivity was once openly acknowledged"]  # PEO-1: canon/03_canonical_timeline.md:139; npc_character_analyses §2; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["The suppression of the Einhir is wrong", "The Crown ought to be the instrument of reform"]  # PEO-1: canon/03_canonical_timeline.md:139; npc_character_analyses §2; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
     affiliations:  # ED-IN-0293: Queen (Crown > Royal Family); sympathizes with Restoration Movement (allied with Yrsa Vossen): einhir_restoration 5 + justice/liberty carry it; archivist (scholastics)
       solmund_orthodoxy: 1
       einhir_restoration: 5
@@ -1132,7 +1133,6 @@ characters:
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.04}
     goals: ["Keep the Church's archives and what they hold in Church hands"]  # PEO-1: CN 10 (a); npc_behavior_v30 §2.13; [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
-    beliefs: ["The originary relics are not what the Church teaches them to be"]  # PEO-1: CN 10 (a); npc_behavior_v30 §2.13; [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
     resonant_style: Evidence  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
     affiliations:  # ED-IN-0293: Cardinal for Temperance (Church > Cardinal of Temperance, archives): orthodoxy 4; Scholar's Dilemma, protects Thread-significant texts (extract :464), so thread_truth 1, in strain
       solmund_orthodoxy: 4
@@ -1174,7 +1174,6 @@ characters:
     goals: ["Free the Templars from political authority"]  # PEO-1: CN 10 (a); npc_behavior_v30 §2.13; [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
     beliefs: ["The Church's arm ought to answer to no temporal power"]  # PEO-1: CN 10 (a); npc_behavior_v30 §2.13; [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
     resonant_style: Consequence  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
-    capabilities: {command: 3}  # PEO-1: command from the written military office [ASSUMPTION; Jordan to correct]
     affiliations:  # ED-IN-0293: Cardinal for Fortitude (Church > Cardinal of Fortitude, the military arm): orthodoxy at ceiling
       solmund_orthodoxy: 5
       einhir_restoration: 1
@@ -1259,7 +1258,7 @@ characters:
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.04}
     goals: ["Take the Crown by right of deed", "Subject the Church's jurisdiction to the sovereign's"]  # PEO-1: canon/03_canonical_timeline.md:143; npc_behavior_v30 §2.3; baralta_v30 §21; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
-    beliefs: ["Constitutional procedure is justice and justice follows when it is followed", "Anyone may commune with Solmund without the Church's mediation", "I hold proof that Cardinal Olafsson is compromised"]  # PEO-1: canon/03_canonical_timeline.md:143; npc_behavior_v30 §2.3; baralta_v30 §21; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["Constitutional procedure is justice and justice follows when it is followed", "Anyone may commune with Solmund without the Church's mediation", "I hold partial proof that Cardinal Olafsson is compromised"]  # PEO-1: canon/03_canonical_timeline.md:143; npc_behavior_v30 §2.3; baralta_v30 §21; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
     resonant_style: Evidence  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
     affiliations:  # ED-IN-0293: Duchess; head diverges: a divine-right claimant behind the procedural frame, faith privatised, Church to be subordinated (extract :465): orthodoxy 2; Einhir 0 (total opposition to Vaynard); parliamentary, not imperial, so altonian_civics 0 (both considered rejections, IN-63)
       solmund_orthodoxy: 2
@@ -1304,6 +1303,7 @@ characters:
         - {conviction: stewardship, weight: 0.04}
     goals: ["Expel the Church and the Altonian residue from the peninsula", "Break the caste between north and south Einhir"]  # PEO-1: canon/03_canonical_timeline.md:144; npc_behavior_v30 §2.4 (ED-787: not intelligence-themed); [ASSUMPTION; Jordan to correct: wording]
     beliefs: ["Thread reality is the most important discovery of the age", "Varfell alone can be trusted to handle it", "Whatever advantage can be pressed ought to be"]  # PEO-1: canon/03_canonical_timeline.md:144; npc_behavior_v30 §2.4 (ED-787: not intelligence-themed); [ASSUMPTION; Jordan to correct: wording]
+    resonant_style: Consequence  # PEO-1: npc_behavior_v30 §2.4 [ASSUMPTION; Jordan to correct]
     affiliations:  # ED-IN-0293: Duke of Varfell, Einhir revival at any cost: einhir_restoration 5; head diverges: holds Thread knowledge no faction can be trusted with (extract :466): thread_truth 2, individuality .30 against the Jarls' community
       solmund_orthodoxy: 1
       thread_truth: 2
@@ -1379,7 +1379,7 @@ characters:
         - {conviction: family, weight: 0.02}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.03}
-    beliefs: ["The Duchess ought to hear contradiction in private and not in public"]  # PEO-1: npc_behavior_v30 §2.16; faction_politics_v30 §1.2c; [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["The Duchess ought to hear contradiction in private and not in public"]  # PEO-1: this row's earlier goals; npc_behavior_v30 §2.16; faction_politics_v30 §1.2c; [ASSUMPTION; Jordan to correct: wording]
     relations:  # PEO-1: npc_behavior_v30 §2.16; faction_politics_v30 §1.2c; [ASSUMPTION; Jordan to correct: wording]
       - {to: NPC-050, ground: service, valence: 1, weight: 4}
     affiliations:  # ED-IN-0293: legal advisor to Baralta (Hafenmark > Inner Council), the constitutional line: all three low
