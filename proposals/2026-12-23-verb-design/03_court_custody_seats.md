@@ -91,7 +91,7 @@ So calling, holding and being asked now connect. The ruling itself was **refused
 - **Proposed behaviour:** a seat with the power to convene, over its own ground, for a date to come; no roll. As a summons in writing it takes no slot (TIME R1). Its bench and the parties are told when the sitting opens. Refused visibly outside its ground.
 - **Change:** data plus owner. (a) `queries/world_q.py::matters_awaiting`: return only the rungs of persons' cases, where the seat is on the bench or above it; stamp the council-vote rungs under their own name (M). Then `rosters.yaml: occasion_answers`: `matter: {answered_by: [convene], narrows: true}` (S), CONTENT §4's "waiting case". (b) `loop/predicates.py::_req_convene`: also ask `state/gate.py::purview_reaches` of the seat, and that `due_at` is later than now (M). (c) `rosters.yaml: witness_channels.event_reach`: `date.fired: realm`, exactly the line that already carries `matter.docketed: realm` (S). It reaches bench, accused and witnesses alike.
 - **Should be chosen by:** the seat over a waiting matter. `narrows` stops empty sittings: with no matter waiting it is not offered.
-- **Depends on TIME:** a sitting is held one season after it is called. Holding it in the same season needs TIME's amendment (part 4 item 6, `loop/driver.py:293`). The chain works without it, one season slower: a case takes about three seasons from complaint to verdict.
+- **Timing:** today a sitting is held one season after it is called. Ruled 2026-12-23: what is set in motion may arrive later in the same season, so a sitting may be held in the season it is called. The amendment is TIME's (part 4 item 6, `loop/driver.py:293`). The chain works without it, one season slower: about three seasons from complaint to verdict.
 - **Proved wrong by:** the trial above; and a duke convening in another duchy must be refused.
 - **Known:** H-278, H-297. ED-FA-0057 licenses occasion rows.
 
@@ -230,7 +230,7 @@ So calling, holding and being asked now connect. The ruling itself was **refused
 - **Gap:** For a journey, it does it. For anything else it only opens a duty to the seat. Anyone who heard the order can "comply", even the issuer (8 of 10), and repeatedly by hand.
 - **Proposed behaviour:** the addressee only, once, while the order stands. A journey is made; any other order opens the duty, as now. With `dispatch` carrying a place, journeys become doable. "Obeyed when" for every other order is CONTENT §3's table; until it lands, the duty edge is the honest limit.
 - **Change:** edit owner. `verb_table.yaml: comply.requires_typed`: an `addressed` relation (its reader `person_q.addressed_to` exists), and "not already answered" from `world_q.writs_addressed`. The same two on `evade / defy` and `construe`. M.
-- **Should be chosen by:** the addressee who respects the seat or fears it. The occasion `writ` exists.
+- **Should be chosen by:** the addressee who likes the one who ordered it. Ruled 2026-12-23 (ED-FA-0059, PR #773): feeling toward the issuer affects obedience. See `evade / defy`.
 - **Proved wrong by:** issuer, bystander, second answer: all `compliance.impossible`.
 - **Known:** H-259, H-260 (partly repaired), H-44.
 
@@ -240,8 +240,10 @@ So calling, holding and being asked now connect. The ruling itself was **refused
 - **Gap:** The issuer is always told, so there is no evading. It works on one's own, lapsed or already obeyed orders. Doing nothing is free, so defiance is only ever a worse silence. A failed defiance says "yielded" and nothing is obeyed (8 of 10).
 - **Proposed behaviour:** one row, defiance: the addressee, once, while the order stands. The quiet form is silence, and silence stops being free: when an order's last stage passes unanswered, its issuer counts it as withheld. A failed defiance leaves the order standing, still to be answered.
 - **Change:** edit owner. (a) `requires_typed`: `stage_open`, addressee and unanswered, as `comply` (S/M). (b) `queries/person_q.py::suspicions`: also count a writ of his own making whose last stage he knows has matured with no answer claim (M). (c) Failure kind: `compliance.wavered` in place of `yielded`, or keep the kind and drop it from anything read as an answer (S) [readers of `compliance.yielded` not all traced: UNVERIFIED].
-- **Should be chosen by:** the addressee who thinks the order wrong and dares say so. Not everyone too busy to answer.
-- **Proved wrong by:** three orders ignored: the issuer's `suspicions` reads 3 and `recalls` names the person.
+- **Should be chosen by:** the addressee who dislikes the one who ordered it and dares say so. Not everyone too busy to answer.
+- **Regard toward the issuer** (ED-FA-0059, ruled): (a) what the addressee learns of an order must name who gave it; no reading on the person's side holds that today (H-1484). (b) `decision/choose.py::stance_referent` reads regard through the issuer for the rows that answer a writ, as it already reads an office through its holder; `regard_sign` +1 on `comply`, −1 on `evade / defy`, 0 on `construe`. It is read from the rows, not from verb names. M. (c) The answer is still one draw. Chance is small beside regard (`choice_temperature` 0.1 against regard of up to 20 and more), so a strongly held feeling decides almost every time; more doubt is a tuning value.
+- **Consequences of not obeying** (ED-FA-0059, ruled): open defiance already opens a strand of strife and is a judged deed (`rosters.yaml`, `compliance.withheld`). Silence has none: when the last stage matures unanswered, emit the same deed against the addressee, so whatever follows refusal follows silence. The issuer's recourse is `revoke` (next section) and, once CONTENT names the offence, a court. Whether the issuer's own liking for the defier falls was not checked [UNVERIFIED].
+- **Proved wrong by:** one order ignored: the issuer's `suspicions` reads 1 and `recalls` names the person.
 - **Needs CONTENT** §2: "defying a lawful order" as an offence gives the issuer a court as well as `revoke`.
 - **Known:** H-260, H-1222, H-1422, H-1144. The two-row split is designed but not needed for this.
 
@@ -263,10 +265,10 @@ So calling, holding and being asked now connect. The ruling itself was **refused
 - **Gap, why it is never chosen:** it is offered to four people and always outscored. The one prompt that names someone to strip (`world_q.recalls`) counts only *known refusals of orders*, needs three, and the most anyone reached is two; and no row says revoking answers it. Lowering the bar to two was tried and changed nothing (H-1222), because the row was missing. Yet lords do hold grounds: at season 4 the king held a wrong against 4 of the 6 officers he could dismiss (seed 2), and the Duke of Varfell against 1 of 3 (seed 0). `recalls` named nobody.
 - **Gap, what it does:** the officer is also banned from the revoker's seat, and that ban is announced with the same word as the emptied seat, so witnesses conclude the *revoker's* seat is empty. The officer learned of it in 7 of 60 trials.
 - **Proposed behaviour:** a superior seat; contested against the holder; the seat empties and the ban stands. The holder is told. Witnesses believe only that the holder lost *that* seat. A lord thinks of it when an officer has defied them, ignored orders included; a lord's other grudges already weigh through liking.
-- **Change:** (a) `rosters.yaml: occasion_answers`: `recall: {answered_by: [revoke]}` at the common worth, with the D-6 exception recorded (S). The prompt `recalls` is not widened: rule D-8 (`02_choice.md` §2.9). It is reached through counting ignored orders (`evade / defy`, change (b)). (b) `loop/effects_governance.py::_eff_revoke`: the ban edge earns no claim about the revoker's seat; `epistemic.py::_public_edge_ends` reads a ban by its person only (M). Keep `recall_suspicion` at 3. Trimmed powers keep the word `tenure.closed` for now: the code warns that the alternative unprices `establish`.
+- **Change:** (a) `rosters.yaml: occasion_answers`: `recall: {answered_by: [revoke]}` at the common worth, with the D-6 exception recorded (S). The prompt `recalls` is not widened: rule D-8 (`02_choice.md` §2.9). It is reached through counting ignored orders (`evade / defy`, change (b)). (b) `loop/effects_governance.py::_eff_revoke`: the ban edge earns no claim about the revoker's seat; `epistemic.py::_public_edge_ends` reads a ban by its person only (M). Lower `recall_suspicion` from 3 to 1, a draft value, so that one refusal can cost an office (ED-FA-0059); lowering it was tried only without the row. Trimmed powers keep the word `tenure.closed` for now: the code warns that the alternative unprices `establish`.
 - **Is this the special case H-207 (A) forbids?** No. It adds no score term, weight or motive for `revoke`; it lists the answer to a prompt in the same table as `vacancy → confer`, which ED-FA-0057 licensed.
 - **Should be chosen by:** the king, the duchess, the duke, over their own officers. A plot against that seat may end here (ruled). Not a peer; not over plain dislike.
-- **Proved wrong by:** after three ignored orders the issuer is not offered it, or ranks it below third. After one: `person_q.vacant_named(witness, revoker's seat)` is False. If it is offered and never tried, H-1222 stays open.
+- **Proved wrong by:** after one ignored order the issuer is not offered it, or ranks it below third. After one: `person_q.vacant_named(witness, revoker's seat)` is False. If it is offered and never tried, H-1222 stays open.
 - **Known:** H-1222, H-207, H-295. ED-IN-0515: "a regression to repair".
 
 #### succeed
@@ -298,7 +300,7 @@ So calling, holding and being asked now connect. The ruling itself was **refused
 - **Should be chosen by:** a head with a grievance against, or a claim on, the target. This removes four of the five wars of the saved runs: expect far less war. A faction with no head cannot declare, which follows the ruling.
 - **Proved wrong by:** 12 seasons: every `war.declared` by a head-seat holder.
 - **Trap found:** `head()` prefers "the last person with a graded commitment" over the head seat. A drawn `commit` now writes such a grade, so someone who joins a faction by `commit` could read as its head. Not seen in the saved worlds (all six heads read right). Drop that branch before relying on it.
-- **Known:** ruling 2026-12-16; ED-FA-0058; B21.58. The same approval leaves the plan rows it touches **deferred**: designed here, not buildable until that deferral lifts.
+- **Known:** ruling 2026-12-16; ED-FA-0058 (ruled: peace by letter and by envoy, PR #773); B21.58. The same approval leaves the plan rows it touches **deferred**: designed here, not buildable until that deferral lifts.
 
 ---
 
@@ -314,7 +316,7 @@ So calling, holding and being asked now connect. The ruling itself was **refused
 ## Upstream needs
 
 - **CONTENT** §2 offences and sentences (`open_case`, `determine`, `warrant`), §3 orders (`dispatch`, `comply`), §4 occasions (agrees with shared cause 3).
-- **TIME**: same-season sittings (item 6); whether carrying a petition is "in writing". Nothing in this proposal sets a turn or slot rule.
+- **TIME**: same-season sittings (item 6), now ruled; whether carrying a petition is "in writing". Nothing in this proposal sets a turn or slot rule.
 - **H-54** (a person answers only their first question): a judge with a sitting is asked about it first, so the court is safe. `revoke`, `declare` and `pardon` sit behind other business. Not changed here.
 - **War** (family B): `capture` and `interrogate` need war or crime near an officer.
 - **Vacancies**: `succeed` needs a titled seat to fall empty; none did in 12 seasons.

@@ -175,7 +175,8 @@ Two parallel proposals are cited, not redesigned: **Content** (`origin/claude/ho
 - **Change**: `_covenant_strength` counts the counterparty's commitment only if opened at or after `world_q.made_at(rid)`. `_eff_covenant` opens the maker's own `commit` in the same write, as `_eff_conspire` does with `_commit_edge`, when they hold none. **M.** A counterparty already committed to the terms must be able to accept: let `accept` or a renewed `commit` count as the later act.
 - **Should be chosen by**: a seat-holder with a rival or neighbour whose support they need.
 - **Proved wrong by**: a covenant in force whose counterparty holds no claim of it.
-- **Known**: ED-FA-0056(i)/0057 name covenant; ED-FA-0058 (PROPOSED) asks how an offer reaches a distant enemy: same delivery question. The ruling that a peace offer is the defender's way out stands.
+- **Peace offered two ways** (ED-FA-0058, ruled, PR #773). *By envoy:* the paper is carried and handed over with `give`, as built. In person the envoy can argue for it; the cost is the journey, and the envoy can be taken. *By letter:* the covenant is delivered to its `to` wherever they are (`rosters.yaml: read_to_addressee`, to the addressee only), takes no scene, and may arrive the same season. Its cost is interception, which **does not exist and must be built**: the lightest form is a draw at delivery when the way crosses ground held by an enemy of the sender, the paper then going to that holder, who can read it or forge it. Not checked against the code. Either way the attacker's `release` must be given a reason by an occasion row on the offer they hold (ED-FA-0057): today it ranks about 1,560th. Its term and slot are not designed.
+- **Known**: ED-FA-0056(i)/0057 name covenant; ED-FA-0058 as above. The ruling that a peace offer is the defender's way out stands.
 
 #### oblige
 - **Meant to** (as built): swear oneself to the service of a seat.
@@ -266,7 +267,7 @@ Two parallel proposals are cited, not redesigned: **Content** (`origin/claude/ho
 | `create_record`, `forge` | `forge`: what else a copy may falsify (`rosters.yaml: forged_key`) | RULED R1 and R2: written acts take no scene slot, and five may be started a season. Better accounts matter more under that limit |
 | `conceal`, `conspire`, `forge`, `destroy_record` | the offence table (§2). It charges conspiracy on `plot.joined`, which today the first recruit never triggers; my change makes it fire | `conspire` spends a slot |
 | `seize` | an order kind that alone licenses, and `warrant` read to its officer (`03`, shared cause 2) so they learn what it names. **My `seize` prompt must land after this**, or an errand would prompt a seizure | spends a slot |
-| `covenant`, `commit` | written forms for peace, cession and the rest (`instruments.yaml`) | the offer by letter, and "refusing costs nothing". My rule (bound only by a later act) holds for either route |
+| `covenant`, `commit` | written forms for peace, cession and the rest (`instruments.yaml`) | the offer by letter (ruled for peace), and "refusing costs nothing". My rule (bound only by a later act) holds for either route |
 | `oblige`, `retain` | an oath of service is also a sentence there; the rename touches that wording | spend a slot; in person or by letter |
 | `forgive`, `survey`, `utter` | none | none; Time lists `forgive` and `survey` as done alone, which agrees with the code |
 

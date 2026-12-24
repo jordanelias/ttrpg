@@ -39,7 +39,7 @@ Three examples of the intended play:
 
 - **A damaged harbour.** A resident who knows it is worn has mending it as a reason. In a small trial people tried this 6, 15 and 30 times and succeeded 3, 8 and 12 times; with only the luck changed, they never tried.
 - **A wrong done.** The victim complains to their lord. The waiting case is now the lord's reason to call a court; the judge and the accused are told; the judge rules; the sentence can later be pardoned. In a trial, courts were called and one judge chose to rule. The ruling was refused because the accused had left, which is the case for sending an officer after them.
-- **A failed officer.** An officer ignores order after order. The lord can think of dismissing them; another lord, fonder of the officer or with a war to fight, may not. This form has not been tried.
+- **A failed officer.** An officer ignores an order. The lord can think of dismissing them; another lord, fonder of the officer or with a war to fight, may not. This form has not been tried.
 
 Today personality decides little: about one first choice in ten turns on character, one in twenty on goals.
 
@@ -67,9 +67,17 @@ Nothing is built either way until you say.
 
 1. **What does a court sentence someone to?** Today every verdict is a term of service, so nobody is ever jailed, banished or pardoned. *I recommend the judge's seat decides it: crown courts jail, church courts banish.* Prisons fill and pardons matter; lords in custody leave offices unworked. Deciding by the offence instead is finer but waits for a list of offences.
 2. **May a person lie about who did something?** *I recommend yes.* Innocent people could be accused, believed and charged. Without it, removing today's silly lies ("you do not exist") leaves almost no lying.
-3. **May an ordinary journey fail?** Today about two trips in three to the next town turn back. *I recommend that a bad throw makes the trip slow, and only something in the way stops it.*
+3. **May an ordinary journey fail?** Today about two trips in three to the next town turn back. *I recommend that a bad throw makes the trip slow, and only something in the way stops it.* An envoy's danger would then come from being stopped or taken on the road, not from bad luck.
 4. **Should common groups move only when hungry or homeless?** *I recommend yes.* About a quarter of all acts disappear, and many groups would then do nothing in that moment.
 5. **Should character weigh more against circumstance?** *I recommend not yet.* First repair the reasons; people in the same post will still act much alike until then. Simply shrinking circumstance was tried and made people livelier but less purposeful.
+
+## What you have answered since (23 December)
+
+These are settled; the parts have been updated to them.
+
+- **Things set in motion may arrive later in the same season.** A court can sit, and a letter can land, in the season it is sent.
+- **Peace can be offered by letter and by envoy.** A letter is quick, risks no one and reaches a distant enemy, but can be intercepted. An envoy delivers in person and can argue the case, but the journey is dangerous. Intercepting a letter does not exist yet and would have to be built.
+- **Feeling toward a lord affects whether an order is obeyed, and not obeying has consequences.** Open refusal already has some: others judge it and it stirs strife. Ignoring an order has none today; the design makes it count the same as refusing, and lets the lord think of dismissing after one refusal. Because liking weighs far more than luck, a strongly liked or hated lord would be obeyed or refused almost every time.
 
 ## Calls I took, for you to overrule
 
@@ -83,7 +91,7 @@ Nothing is built either way until you say.
 
 - Dismissing officers may stay rare. Letting any grudge prompt it would count the grudge twice, against a rule already written into the game; if it stays rare, changing that rule is yours to decide.
 - Your ruling that only a faction's head may declare war removes four of the five wars in the saved runs. Army, capture and surrender verbs become rarer unless heads are given reasons. Factions with no head can be attacked but cannot attack.
-- Your 16 December approval keeps deferred the plan items for pardons, peace offers and who may declare war. They are designed here and cannot be built until that lifts.
+- Your 16 December approval keeps deferred the plan items for pardons, peace offers and who may declare war. You have since settled how peace is offered; whether that lifts its deferral is for the next plan. The other two stay deferred.
 - Two other proposals in progress (turns and timing; content and events) are relied on in places. Neither is approved.
 
 ## What has to go together
