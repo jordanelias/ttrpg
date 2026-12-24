@@ -46,6 +46,7 @@ from __future__ import annotations
 
 import pytest
 
+from ..data.days import WORK
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
 from ..data.rosters import RECORD_CONTENT
@@ -117,6 +118,9 @@ def _acts(w, pid, cands):
 
 
 def _resolve(w, d, *acts):
+    """The acts folded. Long work is folded as on its last day (v17 M.D8): what is asked here is what it does, not when."""
+    for a in acts:
+        a.form = "" if a.form == WORK else a.form
     out = d.resolve(mint_token(w, WriteClass.ACTS), list(acts),
                     contest_max_depth=w.fixtures.get("contest_max_depth"))
     w.log.extend(out)
