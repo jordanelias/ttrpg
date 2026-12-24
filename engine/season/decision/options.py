@@ -49,7 +49,7 @@ from ..queries.person_q import addressees_of, grievance_fade   # B51.08: the one
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, belief_contradicts, belief_denies, channel_remove,
-    cited_said, commanded_read, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, held_against, known_persons, ledger_names, ledger_range,
+    absent_persons, cited_said, commanded_read, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, held_against, known_persons, ledger_names, ledger_range,
     holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named,
@@ -189,6 +189,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             f"`Fixtures withheld_verbs` names {sorted(withheld - VERB_TABLE.keys())}, which the verb table "
             "lacks", "H-156", needs="`verb_table.yaml` verbs only",
             law="IN-26 -- a withheld verb is one the table forms; a name it lacks withholds nothing")
+    gone = absent_persons(p.ledger, p.id)    # v17 OFFER/1: who his own newest claim says is not there
     # B21d.05: the duty decline's band, read and held to its floor once per call; what it derives from the actor alone is read at most once per
     # call and only when a row needs it (`duty`: whom his ledger names on his faction's seats; `lifted`: grievance per referent; `memo_duty`).
     band = betrayal_band(fx)
@@ -505,7 +506,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # cannot ask what kind of thing an id is (L2).
         # v12 B11.69 (`14_VERBS_SOCIAL1_A` edit 3): A ROW WHOSE CELL ASKS ITS `subject` TO BE WITH THE ACTOR (`tend`, `train`, `fight`, `capture`,
         # `challenge`) forms only on a referent his OWN ledger places with him -- `telling_hearers`' reading, the one reader of believed co-location
-        # (`known`, the control, is every person he knows, so it drops none). Read off the cell (`VerbRow.with_operands`), never a verb name; the
+        # (`known`, the control, is every person he knows, so it drops none of them; v17 OFFER/1's `gone` below is a second test, under either arm). Read off the cell (`VerbRow.with_operands`), never a verb name; the
         # fold's `with` stays world-only, so a man who is wrong is still refused there. TWO KEPT: a person stands with himself, and a referent he
         # does not know at all -- no belief places him elsewhere, and clause 4's polarity is that only a belief declines (`to` is fanned over known persons alone).
         with_subject = "subject" in row.with_operands()
@@ -518,6 +519,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             docket_claim = _claim_by_id(p, q.about)
             docket_claim = docket_claim if docket_claim is not None and docket_claim.predicate in DOCKET_PREDICATES else None
         for subject in refs:
+            # v17 OFFER/1: AN ACT ASKING ITS SUBJECT TO BE WITH THE ACTOR IS NOT FORMED ON A MAN HE HAS FOUND ABSENT since he last travelled, known to him or only heard of.
+            if with_subject and subject != p.id and subject in gone:
+                continue
             if told is not None and subject not in told:
                 continue
             if docket_read and (docket_claim is None or subject == docket_claim.subject):
@@ -632,7 +636,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     hearers = telling_hearers(p.ledger, p.id, fx)
                 if people is None:
                     people = known_persons(p.ledger, p.id)
-                to_of = tuple(t for t in to_of if t not in people or t in hearers)
+                to_of = tuple(t for t in to_of if t not in gone and (t not in people or t in hearers))
                 if not to_of and subject not in plain:
                     continue
                 fanned = tuple(dict.fromkeys(tuple(fanned or ()) + to_of)) if subject in plain else to_of
@@ -1664,7 +1668,7 @@ def _from_shortfall_claim(p: Person, q: "Question", name: str, subject=None):
     return None
 
 
-def _from_shortfall_about(p: Person, rung, name: str):
+def _from_shortfall_about(p: Person, rung, name: str, only: Optional[str] = None):
     """AN OPERAND READ OFF THE NEWEST SHORTFALL CLAIM ABOUT `rung`, A PLACE STAMPED AS NEEDY (B12c.12, `14_VERBS_MATERIAL_B` §2 "Formation": *"`kind` and `amount` are read from the newest
     shortfall claim about the bound `to`"*). `_from_shortfall_claim`'s reading, keyed on the rung instead of on the claim `q.about` names: a classed row's subject rides the question
     without being what it is about, so that reader answers it nothing and its operands were the fixtures'. Newest by `(when, lap, ledger position)`, `wounded_with`'s rule, among the
@@ -1672,11 +1676,11 @@ def _from_shortfall_about(p: Person, rung, name: str):
     no such claim (a rung stamped for a works or an obligee, or an empty larder), or an amount that is no positive whole number, and the caller falls through to the fixtures.
     [ASSUMPTION; medium; Jordan to correct; revert: drop the amount from the key, which leaves ledger position -- the kinds' sorted order, so the LAST kind alphabetically -- to decide]
     MATTER records every kind a larder ran short of in one write, so its claims share `(when, lap)` and "newest" alone cannot choose among them: THE LARGER SHORTFALL IS THE NEWER NEED,
-    then ledger position. Without it the scarce world's steward sends salt (8) every season and grain (15 short) never (F-SE-04's "one kind, once")."""
+    then ledger position. Without it the scarce world's steward sends salt (8) every season and grain (15 short) never (F-SE-04's "one kind, once"). `only` narrows to the claims of that one kind (the amount a levy of it asks)."""
     best = None
     for i, c in enumerate(p.ledger):
         stem, sep, kind = str(c.predicate).partition(":")
-        if c.subject == rung and sep and kind and stem == SHORTFALL_PREDICATE:
+        if c.subject == rung and sep and kind and stem == SHORTFALL_PREDICATE and only in (None, kind):
             n = c.value if isinstance(c.value, int) and not isinstance(c.value, bool) else 0
             if best is None or (c.when, c.lap, n, i) > best[0]:
                 best = ((c.when, c.lap, n, i), kind, c.value)
@@ -1726,7 +1730,7 @@ def _stock_kinds(p: Person, name: str, frm, to, fx: "Fixtures"):
 
 def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures",
                     seat: Optional[str] = None, held: Optional["Claim"] = None,
-                    on_referent: bool = True, shortfall_sourced: bool = False, stock_sourced: tuple = ()):
+                    on_referent: bool = True, shortfall_sourced: bool = False, stock_sourced: tuple = (), takes_subject: bool = False):
     """ONE OPERAND, FROM THE PERSON'S OWN STATE. `None` means THIS PERSON CANNOT SUPPLY IT.
 
     `on_referent` is False when the ROW forms on a classed referent (`not VerbRow.referent_class`,
@@ -1747,7 +1751,7 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     it nothing below moves.
 
     `seat` is the seat the act will be exercised through (`seat_of`), `None` for an act the
-    person performs as himself. It moves ONE operand, `from`: through a seat, the giver gives from
+    person performs as himself. It moves `from` (and, for a row that takes from its subject, `amount`: what that rung is short of): through a seat, the giver gives from
     the seat's rung (`treasury_of`, `H-160` limit 1); as himself, from where he stands.
 
     ⚠ THE CHAIN IS NOT THE ROUTER `G2` FORBIDS, on `WorldReader.read`'s own precedent. It
@@ -1900,6 +1904,21 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     if name == "kind":
         return (store_kind_of(p, q, subject) if on_referent else None) or fx.get("default_store_kind")
     if name == "amount":
+        # v17 OFFER/1: A ROW THAT TAKES FROM ITS SUBJECT (a levy: `takes_from_subject`) ASKS WHAT THE TAKING STORE IS SHORT OF, THE SEAT'S RUNG (else where he stands): the newest shortfall
+        # claim he holds about it for the matter the act takes (`_from_shortfall_about`, `transfer`'s reader). No such claim leaves the fixture's one unit.
+        # LIMITS, read not fixed [ASSUMPTION; Jordan to correct]: each larder offered is asked the whole shortfall, so several levies can exceed the need; and the claim is read as it stands, not netted against newer stock news about the taking rung.
+        if takes_subject:
+            taker = treasury_of(p, seat) if seat is not None else containing_rung_of(p)
+            kind = _derive_operand(p, "kind", q, subject, fx, seat, held, on_referent, shortfall_sourced, stock_sourced)
+            short = _from_shortfall_about(p, taker, "amount", only=kind) if taker is not None else None
+            if short is not None:
+                # NEVER MORE THAN HIS OWN NEWS SAYS THE STORE HOLDS: a larger ask would be known-false against `stores >= amount` and no levy would form at all
+                # [ASSUMPTION; Jordan to correct; revert: ask the whole shortfall]. TWO READINGS CAP IT: his newest claim, and the one the belief test reads (`belief_contradicts`: weighed, faded, lap ignored) -- the two can differ.
+                tick, decay = fade_of(p)
+                believed = LedgerReader(p.ledger, ledger_weigh(p, fx, tick), tick=tick, decay=decay,
+                                        fades=fx.get("grievance_fades")).read(subject, f"{STOCK_PREDICATE}:{kind}")
+                return min([short] + [n for n in (_newest_stores(p, subject).get(kind), believed)
+                                      if isinstance(n, int) and not isinstance(n, bool) and n > 0])
         return fx.get("default_transfer_amount")
     # v9 IN-33 (H-58), restored at v10 REM-2B [ASSUMPTION; medium; Jordan to correct]: WHAT THE ACTOR
     # RECEIVES IN RETURN -- `exchange`'s other side. The question names what the actor gives (`kind`/
@@ -2058,6 +2077,18 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None)
     return [b if f is None else {**b, FORM_KEY: f} for b in bags for f in forms]
 
 
+def _stores_giver(row: "VerbRow") -> Optional[str]:
+    """The operand whose `stores` the row's `>= amount` conjunct reads (`of:`: `requisition`'s `subject`, `transfer`'s `from`), or `None`; read off the cell, never a verb name."""
+    req = getattr(row.requires_typed, "requirement", None)
+    return next((c.of for c in getattr(req, "clauses", (req,) if req is not None else ())
+                 if isinstance(c, ScalarThreshold) and c.scalar == "stores" and c.threshold == "amount"), None)
+
+
+def takes_from_subject(row: "VerbRow") -> bool:
+    """Whether the act takes its `amount` out of its subject's stores, so that the other store (the actor's seat's) is the one that wants it."""
+    return _stores_giver(row) == "subject"
+
+
 def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures", tick: int = 0) -> list:
     """B12b.19 (`07_SE_arc_needs` (b); A-56): A CHOSEN SHARE BECOMES THE BAG'S `amount`. A bag the choice fan gave an `amount_share` (`rosters.yaml: amount_shares`,
     ranged by `choice_sourced` on `requisition` and `transfer`; a one-member range is never fanned, so a shipped bag carries none and is returned as it was) takes
@@ -2068,9 +2099,7 @@ def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures", tick
     PERSON-SIDE AND WORLD-FREE: a claim he holds is the only stock he can know, and a refusal at `stores` is what a stale or absent one costs him."""
     if not any(AMOUNT_SHARE_KEY in b for b in bags):
         return bags
-    req = row.requires_typed.requirement
-    giver = next((c.of for c in getattr(req, "clauses", (req,))
-                  if isinstance(c, ScalarThreshold) and c.scalar == "stores" and c.threshold == "amount"), None)
+    giver = _stores_giver(row)
     reader = LedgerReader(p.ledger, tick=tick, decay=fx.claim_decay())
     out = []
     for b in bags:
@@ -2195,11 +2224,12 @@ def _operands(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixtures",
     names = bound + tuple(n for n in _REFERENT_OPERANDS if n in admitted and n not in bound)
     # The seat the act will be exercised through -- the walk `pack_scenes` names `Act.via` by -- so
     # the operands and the act's `via` cannot disagree about whether the actor acts as a seat.
-    # `_derive_operand` reads it for `from` alone, so the (untraced) walk runs only for a bag
-    # carrying `from`. `H-134`: a `seat` the caller names (`opening_set`, forming one Candidate per
+    # `_derive_operand` reads it for `from`, and for a levy's `amount` (`takes_from_subject`), so the (untraced) walk runs only for a bag
+    # carrying `from` or a row that levies. `H-134`: a `seat` the caller names (`opening_set`, forming one Candidate per
     # seat) is the one the act will be exercised through and is used as given; `None` is the walk's
     # first seat.
-    if seat is None and "from" in names:
+    takes_subject = takes_from_subject(row)
+    if seat is None and ("from" in names or takes_subject):
         seat = exercised_seat(p, row)
     out: dict = {}
     for name in names:
@@ -2207,7 +2237,7 @@ def _operands(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixtures",
         if name == "actor":
             continue
         v = given[name] if name in given else _derive_operand(
-            p, name, q, subject, fx, seat, held, on_referent=not bool(row.referent_class), shortfall_sourced=row.shortfall_sourced, stock_sourced=row.stock_sourced)
+            p, name, q, subject, fx, seat, held, on_referent=not bool(row.referent_class), shortfall_sourced=row.shortfall_sourced, stock_sourced=row.stock_sourced, takes_subject=takes_subject)
         if v is None:
             if name not in bound:
                 # An operand the CELL does not read cannot make the act malformed -- it is simply
