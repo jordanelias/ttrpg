@@ -2182,7 +2182,101 @@
         "conspiracy",
         "false_identity"
       ],
-      "offences": []
+      "offences": [
+        {
+          "id": "forgery",
+          "events": [
+            "record.forged"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "justice"
+        },
+        {
+          "id": "destroying_record",
+          "events": [
+            "record.destroyed"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "scholastics"
+        },
+        {
+          "id": "damaging_building",
+          "events": [
+            "site.damaged"
+          ],
+          "tag": "stewardship"
+        },
+        {
+          "id": "laying_waste",
+          "events": [
+            "site.ravaged",
+            "rung.razed"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "community"
+        },
+        {
+          "id": "killing",
+          "events": [
+            "person.died"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "family"
+        },
+        {
+          "id": "wounding",
+          "events": [
+            "body.changed"
+          ],
+          "tag": "honour"
+        },
+        {
+          "id": "unlawful_holding",
+          "events": [
+            "person.captured"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "liberty"
+        },
+        {
+          "id": "defying_order",
+          "events": [
+            "compliance.withheld"
+          ],
+          "church": "ban",
+          "tag": "stability"
+        },
+        {
+          "id": "resisting_arrest",
+          "events": [
+            "arrest.resisted"
+          ],
+          "civil": "custody",
+          "tag": "justice"
+        },
+        {
+          "id": "conspiracy",
+          "events": [
+            "plot.joined"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "stability"
+        },
+        {
+          "id": "false_identity",
+          "events": [
+            "cover.assumed"
+          ],
+          "civil": "custody",
+          "tag": "reputation"
+        }
+      ]
     },
     "engine/season/offices.yaml": {
       "meta": {
