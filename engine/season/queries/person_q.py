@@ -42,6 +42,7 @@ from engine.substrate.descriptors import (
 from ..data import requires as _requires
 from ..data import verbs as _verbs
 from ..data import affiliations as _aff
+from ..data.content import offences                        # v17 CRT-1: the offence rows a charge is read against
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
@@ -1046,6 +1047,22 @@ def impeaches(c, record_id: str) -> bool:
     false, never a burning (`record.destroyed`), which ends a paper and says nothing of its truth. World-free: it reads the claim and the id. The told
     copy keeps its subject (the kind is unpaired), so a hearer of the finder's telling impeaches too."""
     return is_deed(c) and c.subject == record_id and c.predicate in FALSIFYING_KINDS
+
+
+def charge_offence(ledger, matter: str, said) -> tuple:
+    """v17 CRT-1: `(may a case open, offence id)` FOR A CHARGE `said` laid against `matter` by the holder of `ledger`; `offences.yaml` is the one list. World-free, so the chooser can ask what the fold asks.
+
+    A charge that is a DEED names the offence whose row lists its kind; a deed no row lists is no wrong to try and opens no case. A PAIRED deed (`person.died`, `body.changed`: the claim's subject may be the
+    doer or the one it was done to) is charged only where the ledger names `matter` as doing one (`attributed_deeds`), so a death with no hand seen behind it charges nobody. A charge that is no deed
+    (`exists:`, a cell, a `concluded:`), a confession (it names no offence of itself) and no charge at all name none and open as before. [ASSUMPTION; medium; Jordan to correct]
+    NOT ASKED YET: the rows' other conditions (laying waste only outside a declared war, unlawful holding only without a warrant, wounding not in an accepted challenge), and who did an UNPAIRED deed: a
+    captive's own `person.captured` claim reads as theirs."""
+    if not isinstance(said, Said) or not is_deed(said) or said.predicate.startswith(CONFESSION_FAMILY):
+        return True, None
+    if said.predicate in PAIRED_KINDS and not any(c.predicate == said.predicate for c in attributed_deeds(ledger, matter)):
+        return False, None
+    row = next((o for o in offences() if said.predicate in o.events), None)
+    return row is not None, row.id if row is not None else None
 
 
 def cited_said(c) -> Said:

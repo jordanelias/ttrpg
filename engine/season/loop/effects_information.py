@@ -21,7 +21,6 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.substrate import composition
 
 from ..data.arrangements import ARRANGEMENTS, RITES, kind_at, kinds_of
-from ..data.content import offences                          # v17 CRT-1: the offence rows a charge is read against
 from ..data.instruments import INSTRUMENTS                  # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.matrix import matrix_row
@@ -37,7 +36,7 @@ from ..queries import faction_q
 from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
-from ..queries.person_q import CONFESSION_FAMILY, PAIRED_KINDS, ABOUT_KEYS, addressees_of, argued_pursuits, attributed_deeds, consequence_pursuits, dispute_grounds, grievance_fade, held_cites, is_deed, lossy_copy
+from ..queries.person_q import ABOUT_KEYS, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, held_cites, lossy_copy
 from ..queries.world_q import (
     occupying_faction, place_seizable_by,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
@@ -522,19 +521,6 @@ def _eff_marshal(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     return _mint_document(w, a, ORDER_KIND, content, _seat_rung(w, a))
 
 
-def _case_offence(matter, said) -> tuple:
-    """v17 CRT-1: `(may the case open, offence id)` FOR A CHARGE, `offences.yaml` the one list. A charge that is a DEED names the offence whose row lists its kind; a deed no row lists is no wrong to try,
-    and a paired deed whose subject is the accused was done TO them (their own death is no killing by them): both open no case. A charge that is no deed (`exists:`, a cell), a confession (it names
-    no offence of itself) and an act carrying no charge name none and open as before. [ASSUMPTION; medium; Jordan to correct] NOT ASKED YET: the rows' conditions (laying waste only outside a declared
-    war, unlawful holding only without a warrant, wounding not in an accepted challenge), for which the claim names too little."""
-    if not isinstance(said, Said) or not is_deed(said) or said.predicate.startswith(CONFESSION_FAMILY):
-        return True, None
-    if said.predicate in PAIRED_KINDS and said.subject == matter:
-        return False, None
-    row = next((o for o in offences() if said.predicate in o.events), None)
-    return row is not None, row.id if row is not None else None
-
-
 @effect_for("open_case")
 def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """PLAN POSITION `19` -- A CASE IS OPENED: the matter goes on the docket, and a case file is
@@ -622,7 +608,7 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     # (`d["said"]`, as a dict; `None` for a hand-built act that carried none), beside the matter and the arrangement the act named (`None` for a computed case).
     said = d.get("said")
     # v17 CRT-1: THE CHARGE NAMES AN OFFENCE, or the case is refused (`case.refused`).
-    admitted, offence = _case_offence(matter, said)
+    admitted, offence = charge_offence(w.persons[a.actor].ledger, matter, said)
     if not admitted:
         return NO_CHANGE
     # S-R04.c3.04: the file records its accuser, the opener. B27.33: and rests on what he can cite -- his held claims about the accused, entered as `filed` stages by the one filer (`_filed_stages`).
