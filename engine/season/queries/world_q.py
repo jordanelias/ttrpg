@@ -10456,7 +10456,8 @@ del _c
 
 class Trouble(NamedTuple):
     """One matter that has troubled the realm (S3c): its kind (an `ERA_CONDITION_READERS` row), where and between whom, the Event and
-    season that opened it, and those that closed it, `None` while it stands. `sides` are as they stood at the opening."""
+    season that opened it, and those that closed it, `None` while it stands. `sides` are read at the opening: the two claimants (person ids)
+    of a `contested`, faction ids for every other kind."""
     kind: str
     place: Optional[str]
     sides: tuple
@@ -10469,8 +10470,10 @@ class Trouble(NamedTuple):
 
 def troubles(w: World) -> list:
     """THE ONE READING OF THE TROUBLES (S3c): one `Trouble` per matter, in the log order of its opening, computed when read, stored nowhere.
-    A STATED LIMIT: the Tenures an Event names are read from the live store, and a dead person's are dropped (`state/world.py`), so a war
-    waged only by the dead is not listed, and one they opened dates from its oldest living commit."""
+    STATED LIMITS, each of the live world read over the old log. The Tenures an Event names are read from the live store, and a dead person's
+    are dropped (`state/world.py`), so a war waged only by the dead is not listed, and one they opened dates from its oldest living commit.
+    A rung's holder is today's (`holder_faction_of`), so an occupation whose faction has since taken the rung (a `seize`) is not listed at all,
+    and one of a rung that has since passed to a third faction names it as a side. A joiner's commit counts only while he `may_wage`."""
     out: list = []
     standing: dict = {}                       # (kind, matter) -> its row's position in `out`
     for _, e, cond, matter, opening in _reader_marks(w, _StrifeReading(w)):
