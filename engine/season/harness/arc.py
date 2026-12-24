@@ -170,7 +170,7 @@ validate_roster(ARC_WORLD)
 # CLAUSE (1): the thrust an act is on. Callers pass the predicate; the default reads nothing.
 # ---------------------------------------------------------------------------------------------
 
-def ambition_thrusts(w):
+def ambition_thrusts(w, aims=world_q.ambitions):
     """`on_thrust` for `read_arcs`: TL §1.2 clause (1), literally, over the ambitions of `w`. For an act
     by `p` with an `occasion` row, the first of `world_q.ambitions(w, p)` (in the order the edges opened)
     that the question is about -- `source == "need"` and `about` the Proposition's id -- or whose
@@ -179,7 +179,7 @@ def ambition_thrusts(w):
         p = w.persons.get(act.actor)
         if p is None or occasion is None:
             return None
-        for prop_id in world_q.ambitions(w, p):
+        for prop_id in aims(w, p):
             if occasion["source"] == "need" and occasion["about"] == prop_id:
                 return prop_id
             if set(occasion["referents"]) & set(world_q.goal_referents(w, p, w.propositions[prop_id])):

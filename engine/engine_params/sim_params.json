@@ -3,11 +3,19 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
+<<<<<<< HEAD
     "total": 621,
     "uncited": 499,
     "of_which_assumption_grade": 7
   },
   "count": 621,
+=======
+    "total": 620,
+    "uncited": 498,
+    "of_which_assumption_grade": 7
+  },
+  "count": 620,
+>>>>>>> origin/main
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 61,
@@ -16,7 +24,11 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
+<<<<<<< HEAD
     "engine.season.settings": 328,
+=======
+    "engine.season.settings": 327,
+>>>>>>> origin/main
     "engine.season.realm": 11
   },
   "params": [
@@ -3645,6 +3657,7 @@
       "citation_grade": null
     },
     {
+<<<<<<< HEAD
       "key": "engine.season.settings.dearth_opens_share",
       "name": "dearth_opens_share",
       "value": [
@@ -3669,6 +3682,15 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-2310`, swept (1, 10) / (1, 4) (SHIPPED) / (1, 2)",
+=======
+      "key": "engine.season.settings.dearth_store_seasons",
+      "name": "dearth_store_seasons",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2276`, swept 0 (control) / 1 / 2 (SHIPPED) / 4",
+>>>>>>> origin/main
       "citation": null,
       "citation_grade": null
     },
