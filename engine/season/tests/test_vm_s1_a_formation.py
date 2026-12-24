@@ -116,3 +116,13 @@ def test_offer1_a_requisition_asks_what_the_taking_store_is_short_of():
     assert [a.payload["amount"] for a in _requisitions(w)] == [9]
     _tell(w, S.GRANARY, 5, when=w.tick)                  # newer news: the store holds less than the seat is short of
     assert [a.payload["amount"] for a in _requisitions(w)] == [5], "a levy larger than the known stock forms none at all"
+
+
+def test_offer1_a_requisition_never_asks_more_than_he_believes_the_store_holds():
+    """A later-lap, weaker claim is the newest but not the believed one: capping at it alone formed no levy."""
+    w = _reeve_world()
+    ledger = w.persons[S.REEVE].ledger
+    ledger.append(Claim("c_short", S.REEVE, w.offices[S.REEVE_SEAT].rung, "shortfall:grain", 9, w.tick, "firsthand", 100, "own"))
+    ledger.append(Claim("c_strong", S.REEVE, S.GRANARY, "stores:grain", 3, w.tick, "firsthand", 100, "own"))
+    ledger.append(Claim("c_weak", S.REEVE, S.GRANARY, "stores:grain", 50, w.tick, "inferred", 40, "own", 1))
+    assert [a.payload["amount"] for a in _requisitions(w)] == [3]

@@ -1746,7 +1746,7 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     it nothing below moves.
 
     `seat` is the seat the act will be exercised through (`seat_of`), `None` for an act the
-    person performs as himself. It moves `from` (and, for a row that takes from its subject, `amount`): through a seat, the giver gives from
+    person performs as himself. It moves `from` (and, for a row that takes from its subject, `amount`: what that rung is short of): through a seat, the giver gives from
     the seat's rung (`treasury_of`, `H-160` limit 1); as himself, from where he stands.
 
     ⚠ THE CHAIN IS NOT THE ROUTER `G2` FORBIDS, on `WorldReader.read`'s own precedent. It
@@ -1907,9 +1907,12 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
             short = _from_shortfall_about(p, taker, "amount", only=kind) if taker is not None else None
             if short is not None:
                 # NEVER MORE THAN HIS OWN NEWS SAYS THE STORE HOLDS: a larger ask would be known-false against `stores >= amount` and no levy would form at all
-                # [ASSUMPTION; Jordan to correct; revert: ask the whole shortfall].
-                stock = _newest_stores(p, subject).get(kind, 0)
-                return min(short, stock) if stock > 0 else short
+                # [ASSUMPTION; Jordan to correct; revert: ask the whole shortfall]. TWO READINGS CAP IT: his newest claim, and the one the belief test reads (`belief_contradicts`: weighed, faded, lap ignored) -- the two can differ.
+                tick, decay = fade_of(p)
+                believed = LedgerReader(p.ledger, ledger_weigh(p, fx, tick), tick=tick, decay=decay,
+                                        fades=fx.get("grievance_fades")).read(subject, f"{STOCK_PREDICATE}:{kind}")
+                return min([short] + [n for n in (_newest_stores(p, subject).get(kind), believed)
+                                      if isinstance(n, int) and not isinstance(n, bool) and n > 0])
         return fx.get("default_transfer_amount")
     # v9 IN-33 (H-58), restored at v10 REM-2B [ASSUMPTION; medium; Jordan to correct]: WHAT THE ACTOR
     # RECEIVES IN RETURN -- `exchange`'s other side. The question names what the actor gives (`kind`/
@@ -2215,8 +2218,8 @@ def _operands(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixtures",
     names = bound + tuple(n for n in _REFERENT_OPERANDS if n in admitted and n not in bound)
     # The seat the act will be exercised through -- the walk `pack_scenes` names `Act.via` by -- so
     # the operands and the act's `via` cannot disagree about whether the actor acts as a seat.
-    # `_derive_operand` reads it for `from`, and for a levy's `amount` (`takes_from_subject`),, so the (untraced) walk runs only for a bag
-    # carrying `from`. `H-134`: a `seat` the caller names (`opening_set`, forming one Candidate per
+    # `_derive_operand` reads it for `from`, and for a levy's `amount` (`takes_from_subject`), so the (untraced) walk runs only for a bag
+    # carrying `from` or a row that levies. `H-134`: a `seat` the caller names (`opening_set`, forming one Candidate per
     # seat) is the one the act will be exercised through and is used as given; `None` is the walk's
     # first seat.
     takes_subject = takes_from_subject(row)
