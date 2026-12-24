@@ -1,5 +1,5 @@
 """DTH-1 (workplan v17, card K02) -- `world_q.failed_harvest_at(w, rung)`: this season's harvest draw over a settlement's ground landed Failure AND
-its stores of some kind it eats last fewer than `Fixtures dearth_store_seasons` seasons.
+its stores of some grown kind it eats last fewer than `Fixtures dearth_store_seasons` seasons.
 
 The two halves are planted apart on `harness/scarce.build`: the year's SPELL is swept to a term no roll can clear (every draw Failure) or none can
 miss (every draw Overwhelming), and the stores are written by hand. A Query: it writes nothing."""
@@ -43,21 +43,26 @@ def test_the_line_is_the_fixtures_number_of_seasons_and_exactly_that_many_is_eno
     assert DEFAULT_FIXTURES.get("dearth_store_seasons") == 2
     w = _town(BAD, 2)
     assert world_q.failed_harvest_at(w, S.HUNGRY) is False
-    kind = next(k for k, v in w.rungs[S.HUNGRY].stores.items() if v)
-    w.rungs[S.HUNGRY].stores[kind] -= 1
+    w.rungs[S.HUNGRY].stores["grain"] -= 1
     assert world_q.failed_harvest_at(w, S.HUNGRY) is True
     assert world_q.failed_harvest_at(_town(BAD.sweep("dearth_store_seasons", 1), 1), S.HUNGRY) is False
 
 
-def test_one_eaten_kind_running_out_is_enough_however_much_of_another_is_held():
+def test_grain_running_out_is_enough_however_much_salt_is_held():
     w = _town(BAD, 3)
     need = world_q.demanded(w, S.HUNGRY)
-    assert len(need) >= 2, "vacuous: one kind eaten, nothing to mask it"
-    short, plenty = sorted(need)[:2]
-    w.rungs[S.HUNGRY].stores[short] = 0
-    w.rungs[S.HUNGRY].stores[plenty] = 100 * sum(need.values())     # pooled, the cover is far over two seasons
+    w.rungs[S.HUNGRY].stores["grain"] = 0
+    w.rungs[S.HUNGRY].stores["salt"] = 100 * sum(need.values())     # pooled, the cover is far over two seasons
     assert world_q.hunger(w, S.HUNGRY)[1] > 2
     assert world_q.failed_harvest_at(w, S.HUNGRY) is True
+
+
+def test_a_kind_no_harvest_grows_running_out_is_not_a_failed_harvest():
+    """A Failure draw scales grain alone (`grown_kinds`): a town with a full granary and no salt is not short through its harvest."""
+    w = _town(BAD, 3)
+    assert world_q.demanded(w, S.HUNGRY)["salt"] > 0, "vacuous: nobody eats salt"
+    w.rungs[S.HUNGRY].stores["salt"] = 0
+    assert world_q.failed_harvest_at(w, S.HUNGRY) is False
 
 
 def test_it_reads_this_seasons_draw_over_this_settlements_territory():

@@ -9770,7 +9770,7 @@ rows:
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `queries/world_q.py::failed_harvest_at`, the one reader"
     grade:     "assumption"
-    default:   "2 -- SHIPPED [ASSUMPTION; Jordan to correct]: some eaten kind under two seasons of the settlement's own need. 0 is the control: nothing is a dearth"
+    default:   "2 -- SHIPPED [ASSUMPTION; Jordan to correct]: some eaten grown kind under two seasons of the settlement's own need. 0 is the control: nothing is a dearth"
     site:      "Fixtures dearth_store_seasons, read only by queries/world_q.py::failed_harvest_at, which no caller reads until OCC-1's `dearth` occasion row"
     sweep:     [0, 1, 2, 4]
     unblocks:  "OCC-1's `dearth` occasion (the holder moves or buys grain; residents petition)"
