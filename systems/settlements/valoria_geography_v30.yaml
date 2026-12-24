@@ -599,10 +599,10 @@ adjacency:
 #
 # 14 provinces in 3 duchies (Valorsmark/Almud, Hafenmark/Baralta, Varfell/Vaynard) = 35 settlements;
 # Himmelenger Church city-state = 1; Schoenland foreign Altonian island = 1; total 37.
-# Askeheim has 0 settlements (Calamity wilderness, no siege targets until healing).
+# Askeheim (T15) holds S-101..103, unpeopled ruins (MAP-1); the counts here are of the 37 peopled settlements.
 #
 # Total edges: 55 (28 intra-province + 24 primary inter-province + 1 Schoenland sea + 3 second-routes
-# satisfying ≥2-connection rule for 2-settlement-province spokes).
+# satisfying ≥2-connection rule for 2-settlement-province spokes), plus MAP-1's 5 edges to and among the ruins.
 # Composes with the territory-level adjacency block above for two-tier strategic-tactical resolution
 # (the territory-level edges = inter-province edges; settlement-level edges = full march-route graph).
 

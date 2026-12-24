@@ -1,6 +1,6 @@
 """MAP-1 (workplan v17 part 4, E05a): three unpeopled ruins inside T15, reached from Oastad and Stillhelm alone.
 
-An `unpeopled` row is built as a settlement rung with no quarter, building, Site or person (`arms_at_build` still arms it, as every settlement). The control is the same seed with the flag taken off a copy of the map.
+An `unpeopled` row is built as a settlement rung with no quarter, building, Site or person (`arms_at_build` still arms it, as every settlement). The control is S-034, a peopled settlement in the same build.
 """
 from __future__ import annotations
 
