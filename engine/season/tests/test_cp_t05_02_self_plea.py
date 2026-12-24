@@ -108,9 +108,9 @@ def _speak_formed(w, pid=PARTY):
 def test_a_docketed_party_forms_the_self_plea_under_the_column_and_none_without_it(monkeypatch):
     w, _ = _docketed_party()
     assert VERB_TABLE["speak"].subject_may_be_self is True
-    assert _speak_formed(w) == [("speak", PARTY)]
-    revert_cp_t05_02(monkeypatch)
-    assert _speak_formed(w) == []                  # the decline is the revert: the column
+    # v17 OFFER/5: a speech is offered only with something to file, and a man cites nothing on his own plea (B24.27), so the accused is offered none; the column still admits the
+    # hand-built self-plea at the fold (`test_the_self_plea_executes_through_the_fold_at_a_band`).
+    assert _speak_formed(w) == []
 
 
 def test_the_column_is_on_speak_and_utter_alone_and_confers_own_column_is_another():
