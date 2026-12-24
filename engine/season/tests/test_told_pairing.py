@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
+from ..data.requires import Observation
 from ..epistemic import SEEN_PREDICATE, Seen
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
@@ -147,3 +148,38 @@ def test_an_unpaired_telling_names_nobody():
     for told in ([], [((W,), SEEN_PREDICATE, _sight(K)), ((W,), SEEN_PREDICATE, _sight("p_z"))], [((W,), SEEN_PREDICATE, _sight(None))]):
         ledger = _ledger(own, ((W,), DIED, True), *told)
         assert PQ.deed_doer(ledger[1], PQ._seen_index(ledger)) is None, told
+
+
+def test_two_deeds_of_one_hand_told_on_two_days_each_keep_it():
+    """v17 M.C: one WITNESS covers a stretch of days. W tells J on day 3 that K wounded V and on day 4 that K killed him; what W saw reads the same both times, and the second
+    telling still carries its own sighting, so J names K for the death. A hand that struck two men on two days is likewise held once a day."""
+    w = P.tiny_world(DEFAULT_FIXTURES.sweep("told_pairing", "on"))
+    d = SeasonDriver(w)
+    events = []
+    for day, kind in ((3, "body.changed"), (4, DIED)):
+        act = Act(f"a_tp_day{day}", W, "tell", payload={"subject": V, "said": Said(V, kind, True, 100, (), SIGHTING)}, day=day)
+        w.acts.append(act)
+        ev = Event(f"ev_tp_day{day}", "news.told", [], [act.id], w.tick, "Success", (), day=day)
+        w.log.append(ev)
+        d.act_of[ev.id] = act
+        events.append(ev)
+    d.witness(mint_token(w, WriteClass.INTERIOR), events)
+    ledger = w.persons[J].ledger
+    seen = PQ._seen_index(ledger)
+    named = {(c.predicate, c.lap): PQ.deed_doer(c, seen) for c in ledger if c.subject == V and c.chain and c.predicate in ("body.changed", DIED)}
+    assert named == {("body.changed", 3): K, (DIED, 4): K}, named
+
+
+def test_who_struck_him_is_held_for_each_day_he_was_struck():
+    w = P.tiny_world()
+    d = SeasonDriver(w)
+    events = []
+    for day, other in ((3, K), (10, V)):
+        act = Act(f"a_hit_{day}", W, "fight", payload={"subject": other}, day=day)
+        w.acts.append(act)
+        ev = Event(f"ev_hit_{day}", "body.changed", [], [act.id], w.tick, "Wounded", (Observation(W, PQ.HAND_PREDICATE, other),), day=day)
+        w.log.append(ev)
+        d.act_of[ev.id] = act
+        events.append(ev)
+    d.witness(mint_token(w, WriteClass.INTERIOR), events)
+    assert {(c.lap, c.value) for c in w.persons[W].ledger if c.predicate == PQ.HAND_PREDICATE} == {(3, K), (10, V)}
