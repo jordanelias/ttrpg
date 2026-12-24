@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 626,
-    "uncited": 504,
+    "total": 625,
+    "uncited": 503,
     "of_which_assumption_grade": 7
   },
-  "count": 626,
+  "count": 625,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 62,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 332,
+    "engine.season.settings": 331,
     "engine.season.realm": 11
   },
   "params": [
@@ -3351,6 +3351,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.written_budget",
+      "name": "written_budget",
+      "value": 5,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2322`, swept 2 / 5 (SHIPPED) / 9",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.season_days",
       "name": "season_days",
       "value": 90,
@@ -3781,17 +3792,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.extended_scene_cost",
-      "name": "extended_scene_cost",
-      "value": 2,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-77`, swept 1 / 2 / 3",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.scene_packing_rule",
       "name": "scene_packing_rule",
       "value": "greedy",
@@ -3799,17 +3799,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-78`, swept greedy / one_per_scene / by_subject",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.scenes_per_lap",
-      "name": "scenes_per_lap",
-      "value": 1,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-124`, swept 1 / 2 / 5; the control is `season_laps = scene_budget = 1`",
       "citation": null,
       "citation_grade": null
     },
