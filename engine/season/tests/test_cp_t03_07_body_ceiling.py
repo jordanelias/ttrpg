@@ -200,7 +200,7 @@ _BODY_WRITES = {
     "p.body = 0": "lowers",
     # (B17.03: the loser's own part's share, an integer on `condition_scale` clamped to `0..scale` at the write, so it can only hold
     # or lower a body.)
-    "p.body = max(1, int(p.body) * min(scale, max(0, share_of(loser_side, pid))) // scale)": "lowers",
+    "p.body = max(1, int(p.body) * min(scale, max(0, body_share(loser_side, pid))) // scale)": "lowers",
     # `_eff_march` (CR-24, `field_winner_casualties: engine`): the winners' own casualties, `body` only; `win_share` is clamped
     # to `0..scale` at its one write (`min(scale, max(0, mine))`), so the write can only hold or lower a body.
     'p.body = 0 if model == "total" else max(1, int(p.body) * win_share[pid] // scale)': "lowers",

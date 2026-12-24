@@ -3,7 +3,7 @@
 A faction the player does not play still needs an army. This is the rule for the one it raises: a PURE PLAN from what a
 faction's cohorts can raise to the commands that mint-fill-organise an army, as the commands a player would give
 (`recruit`, `form_unit`, `assign_troops`, and `order_unit` for a doctrine that gives orders, B20.10; the army's strategy is set when it is minted). It reads no `World` and draws nothing, so the same facts give
-the same army. The engine side (`engine/season/harness/army_presets.py`) turns the plan into acts for the faction's
+the same army. The engine side (`engine/season/boot/army_presets.py`) turns the plan into acts for the faction's
 leader; the verbs refuse what the world does not allow, so this plan adds no rule of its own beyond WHAT TO ASK FOR.
 
 THE SHARES (ASSUMPTION; medium; Jordan to correct -- `balanced`'s are the common shape of the Romance of the Three Kingdoms and
