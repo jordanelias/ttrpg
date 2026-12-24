@@ -67,7 +67,7 @@ def _terms(event):
 
 def test_the_first_conspire_mints_a_plot_and_the_plotters_commit():
     """The first conspire of a man who holds no plot lays one: an OUGHT Proposition (subject the target's holder, predicate naming the seat) with the plotter's own live
-    `commit` and his maker's `hold`, and the invitee is not yet a backer. The control: before it he holds none and no plot is in the world. The reader is built: the plot is
+    `commit` and his maker's `hold`, and the invited person's live `commit` (BONDS/2: the won first invitation opens both). The control: before it he holds none and no plot is in the world. The reader is built: the plot is
     his ambition (`ambitions`)."""
     w0 = _world()
     assert Q.plot_held(w0, w0.persons[PLOTTER]) is None and not any(p.id.startswith("plot:") for p in w0.propositions.values()), "control failed -- a plot existed"
@@ -75,7 +75,8 @@ def test_the_first_conspire_mints_a_plot_and_the_plotters_commit():
     plot = Q.plot_held(w, w.persons[PLOTTER])
     assert plot is not None and plot.mood == "OUGHT" and plot.subject == TARGET and plot.predicate == f"plot:{TARGET_SEAT}"
     assert _commits(w, PLOTTER, plot) and any(t.kind == "hold" and t.object == plot.id and t.live for t in w.persons[PLOTTER].tenures)
-    assert plot.id in Q.ambitions(w, w.persons[PLOTTER]) and not _commits(w, OTHER, plot), "the invitee was enlisted by the act that laid the plot"
+    assert plot.id in Q.ambitions(w, w.persons[PLOTTER])
+    assert len(_commits(w, OTHER, plot)) == 1, "the invited person won over by the first invitation holds no commit"
 
 
 def test_a_won_conspire_on_a_held_plot_opens_the_invitees_commit_only_on_won():

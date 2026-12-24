@@ -23,6 +23,7 @@ from engine.substrate import composition
 from ..data.arrangements import ARRANGEMENTS, RITES, kind_at, kinds_of
 from ..data.instruments import INSTRUMENTS                  # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
+from ..data.rosters import is_faction_proposition
 from ..data.matrix import matrix_row
 from ..data.requires import REQUIRES_OPERANDS, Observation
 from ..data.rosters import (
@@ -415,8 +416,23 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     `mustered`) are named and not yet wired (#453 §10.4 step 7).
 
     B28.09 (S1-B §3): THE DRAFTING IS DRAWN (`rosters.yaml: graded_tasks`), AND THE BAND IS THE INSTRUMENT'S `force` -- written as `issue` writes it (`_eff_issue`), the key B21.56 added. A lost draw
-    folds to `covenant.failed` before this effect and mints no Record; an undrawn fold (`res` None, the arm `off`) writes `None`, which `covenant_in_force` reads as Success."""
-    return _mint_dispensation(w, a, None if res is None else res.degree)
+    folds to `covenant.failed` before this effect and mints no Record; an undrawn fold (`res` None, the arm `off`) writes `None`, which `covenant_in_force` reads as Success.
+
+    BONDS/2 (v17): THE MAKER IS BOUND BY WHAT HE DRAFTS. His own `commit` to the terms opens in the same write (`_commit_edge`, as `_eff_conspire` does for a plotter's plot),
+    unless he already holds a live one, the terms are a war, or they are a faction's creed. No band: the draw was the drafting's, carried by the instrument's `force`, not the strength of his word."""
+    made = _mint_dispensation(w, a, None if res is None else res.degree)
+    terms = _operand(a, "subject")
+    # His word opens only where it is a word of his own to give: not a war (`at_war` reads a live commit as waging it, so offering terms on a war would join him to it), and not a
+    # faction's creed, rostered or founded in play (`is_faction_proposition` -- a drafted paper enrols nobody; a member already holds his `commit`).
+    if (made is NO_CHANGE or _holds_commit(w, a.actor, terms) or w.propositions[terms].mood == WAR_MOOD
+            or is_faction_proposition(terms, w.propositions[terms])):
+        return made
+    own = _commit_edge(w, a.actor, terms, a.id)
+
+    def perform() -> None:
+        made.apply()
+        w.add_tenure(own)
+    return Change((*made.subjects, Subject.edge(own)), perform)
 
 
 @effect_for("conceal")
@@ -1957,6 +1973,12 @@ def _eff_construe(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     return Change((Subject.entity("propositions", pid),), perform)
 
 
+def _holds_commit(w: "World", actor: str, prop_id: str) -> bool:
+    """Does `actor` hold a live `commit` to `prop_id`? (BONDS/2, v17: one person, one thing, one live word.)"""
+    person = w.persons.get(actor)
+    return person is not None and any(t.kind == "commit" and t.object == prop_id and t.live for t in person.tenures)
+
+
 def _commit_edge(w: "World", actor: str, prop_id: str, act_id: str, degree: Optional[str] = None) -> Tenure:
     """THE `commit` EDGE an act opens, salted on the object and the act (`_eff_commit`'s docstring says why): the one construction `_eff_commit` and
     `_eff_declare` (the declarer's own commit, so a war is never 'of one') share. ⚠ `"commit"` IS A LITERAL HERE: the opener walk
@@ -2012,16 +2034,16 @@ def _eff_conspire(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
 
     A PLOTTER WHO HOLDS NO PLOT (`world_q.plot_held`: no live `hold` and `commit` of a plot of his own) LAYS ONE: the plot Proposition (mood OUGHT, `subject` the target's
     holder, `predicate` `plot:<seat>` for the seat he holds that stands highest, `world_q.target_seat`) is minted through `_mint_utterance`, `_eff_utter`'s one mint, and
-    the plotter's own `commit` to it opens in the SAME write (`_commit_edge`, as `_eff_declare`'s declarer's does), so a plot is never of no man's ambition. The invitee is
-    not yet a backer: there was no plot when he was invited (`plot.laid`). A PLOTTER WHO HOLDS ONE RECRUITS: the invitee's own `commit` to it opens, under
+    the plotter's own `commit` to it opens in the SAME write (`_commit_edge`, as `_eff_declare`'s declarer's does), so a plot is never of no man's ambition. BONDS/2 (v17): the
+    invited person, whose draw was won, is a backer from the same write (`plot.laid`, one deed for the one act). A PLOTTER WHO HOLDS ONE RECRUITS: the invitee's own `commit` to it opens, under
     `state/gate.py::RECRUITMENT` (`may_recruit`: the plotter holds and is committed to the plot; the edge is the invitee's, so `T-m` cannot admit it) (`plot.joined`). Because a
     `commit` to an OUGHT is an ambition (`world_q.ambitions`) and an ambition's referent is tier 0, the plotter and every backer then attend to the target first, and the hostile acts
     already on the table form on him: nothing here reads or writes the reader.
 
     DECLINES (`NO_CHANGE` -> `plot.refused`, nothing minted and no edge opened): an operand that is no person, a cohort on either side, the plotter, the invitee and the
     target not three men; the target holds no seat; the plot's id was already uttered; on a held plot, an invitation about another man than the plot's target, or to a man
-    already committed to it. G4 -- WHAT IT NAMES: the first act names the Proposition and the plotter's edge, the recruit the invitee's edge; each earns the one kind
-    it made. [ASSUMPTION; medium; Jordan to correct; revert: delete the row and this effect.]"""
+    already committed to it. G4 -- WHAT IT NAMES: the first act names the Proposition, the plotter's edge and the invited person's, all earning `plot.laid`; a later
+    recruit names the invitee's edge (`plot.joined`). [ASSUMPTION; medium; Jordan to correct; revert: delete the row and this effect.]"""
     target, invitee = _operand(a, "subject"), _operand(a, "to")
     plotter, man, mark = w.persons.get(a.actor), w.persons.get(invitee), w.persons.get(target)
     if (plotter is None or man is None or mark is None or plotter.is_cohort or man.is_cohort or len({a.actor, invitee, target}) < 3):
@@ -2034,12 +2056,14 @@ def _eff_conspire(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
             return NO_CHANGE
         prop, hold = _mint_utterance(w, a.actor, pid, PLOT_MOOD, target, f"{PLOT_PREDICATE}:{seat}", None)
         edge = _commit_edge(w, a.actor, pid, a.id)
+        joined = _commit_edge(w, invitee, pid, a.id)      # BONDS/2: the invitation that won the draw opens the invited person's word too
 
         def perform() -> None:
             w.propositions[pid] = prop
             w.add_tenure(hold)
             w.add_tenure(edge)
-        return Change((Subject.entity("propositions", pid, earns=PLOT_LAID), Subject.edge(edge, earns=PLOT_LAID)), perform)
+            w.add_tenure(joined)
+        return Change((Subject.entity("propositions", pid, earns=PLOT_LAID), Subject.edge(edge, earns=PLOT_LAID), Subject.edge(joined, earns=PLOT_LAID)), perform)      # one act, one deed: `plot.laid`, not a second `plot.joined`
     if held.subject != target or any(t.kind == "commit" and t.object == held.id and t.live for t in man.tenures):
         return NO_CHANGE
     joined = _commit_edge(w, invitee, held.id, a.id)
@@ -2062,11 +2086,8 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     its seat/incumbent-closure logic does not apply here, because nothing closes and no `via` is
     read.
 
-    G4 -- WHAT IT NAMES: THE EDGE, whole -- the one write the row declares. It always moves
-    (absent -> present: `add_tenure` mints a fresh Tenure, never overwrites one), so a `commit`
-    that reaches this effect is never a no-op; the row's one refusal (the Proposition does not
-    exist) is the typed precondition's, asked before this ever runs, and there is nothing left for
-    the effect itself to decline.
+    G4 -- WHAT IT NAMES: THE EDGE, whole -- the one write the row declares. A second live word to one thing is the effect's own decline (BONDS/2, v17: `commitment.refused`); any other
+    refusal (the Proposition does not exist) is the typed precondition's, asked before this ever runs.
 
     THE ID SALTS ON THE OBJECT AND THE ACT, `_eff_give`'s `f"hold:{rid}:{a.id}"` pattern (`H`'s
     `subject_id` slot is the new Tenure's own subject, its `purpose` is `f"{kind}:{object}:{act}"`):
@@ -2095,6 +2116,8 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     `queries/world_q.py::commit_weight` reads through `Fixtures.degree_weight`. An act with no band (the arm `off`, a fold by hand) opens an edge with `degree` `None`, which weighs 1.0
     (the edge as before B28.08). The `"commit"` literal stays in `_commit_edge`, for the opener walk."""
     prop_id = _operand(a, "subject")
+    if _holds_commit(w, a.actor, prop_id):     # BONDS/2: a second live word to one thing changes nothing (`commitment.refused`)
+        return NO_CHANGE
     nt = _commit_edge(w, a.actor, prop_id, a.id, None if res is None else res.degree)
     return Change((Subject.edge(nt),), lambda: w.add_tenure(nt))
 
