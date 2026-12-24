@@ -157,6 +157,7 @@ def test_g2_season_hands_six_steps_a_token_and_deliberate_none():
         "calendar": "WriteClass.CALENDAR", "matter": "WriteClass.MATTER",
         "deliberate": None, "resolve": "WriteClass.ACTS",
         "fall_due": "WriteClass.ACTS",      # v17 M.D3: no step of its own, the head of each day RESOLVE folds
+        "arrivals": "WriteClass.ACTS",      # v17 M.D1: who arrives on a day, at the head of it
         "encounter": "WriteClass.ACTS",
         "witness": "WriteClass.INTERIOR", "census": "WriteClass.MATTER",
     }, handed
