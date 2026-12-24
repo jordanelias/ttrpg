@@ -811,22 +811,30 @@ def carried_matter(w: World, petition: Optional[str]) -> Optional[str]:
 
 
 def petition_venue(w: World, actor: str, petition: Optional[str]) -> Optional[tuple]:
-    """B28.04 (S1-D §1, "Exact edits" 2) -- THE ROOM A PETITION IS CARRIED TO: `(venue, arrangement)` or `None`. The first rung up the actor's containment chain (`place_of`, then `ancestry`, the place itself
-    first) at which a bench sits (a seat live in a `hold` granted `BENCH_BASIS` whose own `scope_rung` is that rung: the court OF the place, where `judging_set` finds the bench that sits OVER it) and whose arrangement
-    row (`carried_row`: `FALLBACK_ROW`, or B50.02's `determining_arrangement()` for a petition naming a rung that needs a count) admits petitions (`arrangements.yaml: admits_petition`), skipping a venue whose bench already
-    determined the matter (`carried_matter`; the appeal goes up). `None`: no such venue, and `_eff_carry` declines (`carry.refused`). B50.02: for a row that `disposes` a `Record` a rung is a room only if some bench seat
-    sitting there whose holder `may_determine` the matter (the party: the petitioner) under that row -- one call carrying the row's authority and conjunct 2, so a man's own bench is no room for his own cause (the walk would
-    otherwise name a room that refuses every determination). WORLD-SIDE ONLY: the person-side half (the act not formed where he holds no claim of such a venue) has no reader to stand on -- no claim names a bench or a room -- so the
-    decline stands and is the next link. [ASSUMPTION; medium; Jordan to correct; revert: return `(place_of(w, actor), FALLBACK_ROW)`, the room is where he stands.]"""
-    here, row, matter = place_of(w, actor), carried_row(w, petition), carried_matter(w, petition)
-    if here is None or row is None or matter is None:
+    """B28.04 (S1-D §1, "Exact edits" 2) -- THE ROOM A PETITION IS CARRIED TO: `(venue, arrangement)` or `None`.
+
+    WHERE THE WALK STARTS (v17 COURTS/1): at the `Office.rung` of each live seat the first addressee (`to`) holds, in `seat_holds` order; an addressee with no seat at a rung: where they are; a paper addressed to
+    nobody: where the actor is; an addressee who is nowhere (dead): no venue. [ASSUMPTION; medium; Jordan to correct]
+
+    THE ROOM: the first rung up each start's `ancestry`, the start itself first, at which a bench sits (a seat live in a `hold` granted `BENCH_BASIS` whose own `scope_rung` is that rung: the court OF the place,
+    where `judging_set` finds the bench that sits OVER it), whose arrangement row (`carried_row`: `FALLBACK_ROW`, or B50.02's `determining_arrangement()` for a petition naming a rung that needs a count) admits
+    petitions (`arrangements.yaml: admits_petition`), skipping a venue whose bench already determined the matter (`carried_matter`; the appeal goes up). Where the matter is a person, or the row `disposes` a
+    `Record`, the bench must also `may_determine` the matter (the row's authority and conjunct 2), so no room is named that could not bind the accused, and a man's own bench is no room for his own cause.
+    `None`: no such venue, and `_eff_carry` declines (`carry.refused`). WORLD-SIDE ONLY: the person-side half (the act not formed where he holds no claim of such a venue) has no reader to stand on -- no claim
+    names a bench or a room -- so the decline stands and is the next link. [ASSUMPTION; medium; Jordan to correct; revert: return `(place_of(w, actor), FALLBACK_ROW)`, the room is where he stands.]"""
+    row, matter = carried_row(w, petition), carried_matter(w, petition)
+    if row is None or matter is None:
         return None
-    judged = ARRANGEMENTS[row]["disposes"] == RECORD_DISPOSAL
+    rec = w.records.get(petition)
+    to = next(iter(addressees_of(rec.subject_matter)), None) if rec is not None else None
+    seats = [w.offices[t.object].rung for t in w.seat_holds(to) if w.offices[t.object].rung is not None] if to else []
+    starts = seats or [s for s in (place_of(w, to or actor),) if s is not None]
+    asked = ARRANGEMENTS[row]["disposes"] == RECORD_DISPOSAL or _is_person_id(w, matter)
     sat = {w.offices[t.object].scope_rung for t in w.tenures
            if t.kind == "hold" and t.live and BENCH_BASIS in t.granted_acts and t.object in w.offices
-           and (not judged or may_determine(w, t.subject, t.object, matter, row))}
+           and (not asked or may_determine(w, t.subject, t.object, matter, row))}
     determined = _determined_at(w, matter)
-    return next(((r, row) for r in ancestry(w, here) if r in sat and r not in determined), None)
+    return next(((r, row) for start in starts for r in ancestry(w, start) if r in sat and r not in determined), None)
 
 
 def venue_backlog(w: World, venue: str) -> int:
