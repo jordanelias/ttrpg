@@ -151,3 +151,19 @@ def test_a_need_he_has_heard_of_in_his_purview_is_the_errand_dispatch_answers():
             if c.verb == "dispatch" and c.subject == MAN]
     assert sent, "the errand's man is offered the order"
     assert all((occasion_of(duke, c, q, w.fixtures) or ())[:2] == (MAN, "errand") for c in sent), "the order answers the errand"
+
+
+def test_a_sworn_man_who_obeys_has_answered():
+    """ED-FA-0059: a man already sworn to the seat opens no new obedience by complying, and the move changes only him. His answer is still
+    recorded against the order: a second one is refused, and the issuer counts no silence when its last stage ripens."""
+    w, d = _world()
+    _dispatch(w, d, dest=TO)
+    w.add_tenure(Tenure("t_sworn", MAN, SEAT, "oblige", since=0))
+    rec = w.records["rec:d1"]
+    assert _kinds(_answer(w, d, "comply", rec.id)) == ["compliance.given", "travel.ordered"]
+    assert _kinds(_answer(w, d, "comply", rec.id, key="ans2")) == ["compliance.impossible"], "answered once"
+    while w.tick <= max(st[0] for st in rec.stages):
+        w.tick += 1
+        _witnessed(w, d, d.matter(mint_token(w, WriteClass.MATTER), []))
+    said = [c.predicate for c in w.persons[DUKE].ledger if c.subject == rec.id and c.predicate.startswith("compliance.")]
+    assert "compliance.given" in said and "compliance.withheld" not in said, said

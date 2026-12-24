@@ -158,9 +158,20 @@ def _bounded(v: float, clamp: bool) -> float:
     return max(-STANCE_MAX, min(STANCE_MAX, v)) if clamp else v
 
 
+def _holders_of(p: Person, seat: str, memo: Optional[dict]) -> tuple:
+    """`holders_named` of `seat` off `p`'s own ledger, cached in `memo` under `("holders", seat)`."""
+    if memo is None:
+        return holders_named(p.ledger, seat)
+    named = memo.get(("holders", seat))
+    if named is None:
+        named = memo[("holders", seat)] = holders_named(p.ledger, seat)
+    return named
+
+
 def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = None) -> str:
     """The id `_stance_arm` regards for `c`, the one owner of that substitution: the subject, or at
-    `stance_polarity` `beneficiary` the person the act is done FOR, or the first holder of an Office subject, or the second side of a Record subject.
+    `stance_polarity` `beneficiary` the person the act is done FOR, or the first holder of an Office subject, or the second side of a Record subject; on an answer to a writ, whoever
+    the person's ledger names as holding the seat that sent it (`ISSUER_SEAT_KEY`, ED-FA-0059), else the seat.
     A `memo` caches the seat's named holders under `("holders", seat)`: they depend on `p`'s ledger and the seat alone, so a fan of candidates on one seat reads them once."""
     own = subject = c.subject or ""
     row = VERB_TABLE.get(c.verb)
@@ -169,13 +180,7 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     # ED-FA-0059: an answer to a writ is regarded toward whoever HIS OWN ledger names as holding the seat that sent it (else the seat id), not toward the paper.
     sent_by = (c.operands or {}).get(ISSUER_SEAT_KEY)
     if sent_by is not None:
-        if memo is None:
-            named = holders_named(p.ledger, sent_by)
-        else:
-            named = memo.get(("holders", sent_by))
-            if named is None:
-                named = memo[("holders", sent_by)] = holders_named(p.ledger, sent_by)
-        return next((h for h in named if h != p.id), sent_by)
+        return next((h for h in _holders_of(p, sent_by, memo) if h != p.id), sent_by)
     # B10.69 (`17_CENSUS_C1A_02` W4, carrying B10.11's omission): at `beneficiary` the regard is read toward the person the act is done FOR
     # (`beneficiary_of`: the row's `beneficiary:` carrier, `to` reading the candidate's `to` operand), not its subject. A row declaring `none`,
     # one whose carrier did not bind, and one whose beneficiary is the actor himself (`actor`) read the subject, so those rows are `declared`'s.
@@ -187,13 +192,7 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     # (`holders_named`, newest first; over-inclusive by its docstring [ASSUMPTION; medium; Jordan to correct; revert: the seat id's own regard]); a seat his ledger
     # names no other holder of reads the seat id, as before.
     if row.referent_class == "Office" and subject == own:
-        if memo is None:
-            named = holders_named(p.ledger, subject)
-        else:
-            named = memo.get(("holders", subject))
-            if named is None:
-                named = memo[("holders", subject)] = holders_named(p.ledger, subject)
-        subject = next((h for h in named if h != p.id), subject)
+        subject = next((h for h in _holders_of(p, subject, memo) if h != p.id), subject)
     # v14 B49.06 (e): a Record subject on a row that declares `counterparty: to` (`accept`: the subject is the challenge, the second side is `to`, its challenger) is
     # regarded through that second side, as the Office subject above is through its holder; the sign below is the row's own. A candidate with no `to` reads the subject.
     if collection_class(row.referent_class) == "Record" and row.counterparty == "to" and subject == own:       # B25.15: `accept`'s class is `Record.challenge`, still a Record

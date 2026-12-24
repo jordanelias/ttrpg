@@ -5785,6 +5785,11 @@ if _unanswering:
         law="B21.22 (`06_FA_decree_binds` edit 3) -- an answered writ is one the actor's own ledger holds his answer to")
 
 
+def answered_writs(p: Person) -> set:
+    """THE WRITS `p` HAS COMPLIED WITH OR DEFIED, by his own ledger (`WRIT_ANSWERED_KINDS`, his own doing): `writs_addressed` nets them and the `awaiting` stem refuses a second answer."""
+    return {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS and c.doer == p.id}
+
+
 def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
     """THE WRITS ADDRESSED TO `p` THAT ARE HIS TO ANSWER (B21.22, `06_FA_decree_binds` edit 3, rulings A-21, A-22;
     was `writs_held`, v9 IN-09, H-203), sorted by id: the Records of a `RECORD_REFERENT_KINDS` kind
@@ -5836,7 +5841,7 @@ def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
         seat = issuing_seat(w, rec.id, frozenset(PROCLAIMED[rec.kind]))
         if seat is not None and commands(w, getattr(_creating_act(w, rec.id), "actor", None), seat, p.id):
             out.add(rec.id)
-    answered = {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS and c.doer == p.id}
+    answered = answered_writs(p)
     return tuple(sorted(rid for rid in out - answered if not is_spent(w.records[rid])))
 
 
@@ -8071,6 +8076,10 @@ if not any(PETITION_IGNORED_KIND in r.emits for r in VERB_TABLE.values()):
                       law="v12 B25.05 -- a neglect read as a deed is a kind the table declares")
 
 
+#: ED-FA-0059: what counts as not staying silent -- each `writ_answers` row's own answer kind and its lost try.
+_ORDER_ANSWER_KINDS = frozenset(k for v in WRIT_ANSWERS for k in (VERB_TABLE[v].emits[0], *VERB_TABLE[v].draw_kinds))
+
+
 def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
     """ED-FA-0059: `(issuer, addressee)` WHERE THE ORDER `rid` HAS RUN OUT UNANSWERED, else `None`: a proclaimed writ (`rosters.yaml: proclaimed`; a warrant or a citation is no order) to one
     person its issuing seat commands (`writs_addressed`' offer), every declared stage ripened, whose text had reached him (his ledger holds its content claim) and on which he has done nothing:
@@ -8088,8 +8097,7 @@ def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
         return None
     if not any(c.subject == rid and content_kind(c) == rec.kind for c in q.ledger):
         return None
-    answers = {k for v in WRIT_ANSWERS for k in (VERB_TABLE[v].emits[0], *VERB_TABLE[v].draw_kinds)}      # each answering row's own answer kind and lost try
-    if any(c.subject == rid and c.doer == addressee and c.predicate in answers for c in q.ledger):
+    if any(c.subject == rid and c.doer == addressee and c.predicate in _ORDER_ANSWER_KINDS for c in q.ledger):
         return None
     return issuer, addressee
 
@@ -8884,7 +8892,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # v14 B48.01: THE SPLICE AS NAMED TERMS, in the order it stood (`OCCASION_TERMS`): `added` is their ids concatenated, so it, and `classes`, are unchanged;
     # the pairs `(name, ids)` are what `_stamped` keeps as `Question.occasions`. Each term is read once, left to right, as the concatenation read it.
     seats = seats_named(w, p, told)      # read once: the `seat` term and `faction_seat`'s source
-    terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats), ("writ", writs_addressed(w, p)),
+    writs = writs_addressed(w, p)        # read once: the `writ` term and `Question.issuers`
+    terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats), ("writ", writs),
              ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
              ("record", records_held_for_holding_rows(w, p)),
              ("place", places_named(w, p, told)),
@@ -9088,7 +9097,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     if out and (lead := leads_named(p)):
         out[:1] = [_stamped(out[0], (), w, (), tuple((i, "lead") for i in lead))]
     # ED-FA-0059: AND THE SEAT THAT SENT EACH WRIT HE MAY ANSWER rides the question (`Question.issuers`), so the answer's regard is read toward who he believes holds it.
-    if out and (issuers := tuple((rid, seat) for rid in writs_addressed(w, p) if (seat := issuing_seat(w, rid)) is not None)):
+    if out and (issuers := tuple((rid, seat) for rid in writs if (seat := issuing_seat(w, rid)) is not None)):
         out[:1] = [replace(out[0], issuers=issuers)]
     # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`); `()` for every man while `upkeep_lead` is `None`.
     if out and owed:
@@ -9386,7 +9395,7 @@ class WorldReader:
             rec = w.records.get(subject)
             if arg != self._actor or arg not in w.persons or rec is None:
                 return UNKNOWN
-            return addressed_to(rec.subject_matter, arg) and not any(c.subject == subject and c.doer == arg and c.predicate in WRIT_ANSWERED_KINDS for c in w.persons[arg].ledger)
+            return addressed_to(rec.subject_matter, arg) and subject not in answered_writs(w.persons[arg])
         if stem == "reads_otherwise":      # `data/requires.py::READS_OTHERWISE_STEM`, spelt out: the stem closure reads a reader's source for the literal (`test_wa_an_unknown_predicate_stem_refuses_at_load`)
             # v12 B25.16 (S2B §2, steps 1-2 asked before the draw): DOES THE ACTOR (`arg`) READ THE WRIT `subject`'S TERMS OTHERWISE -- `construal`, the one owner: the terms
             # name a Proposition and his OWN ledger's newest claim on its cell holds another value (F8: this reader's own actor, and no other's ledger). UNKNOWN for an actor

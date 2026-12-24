@@ -5,7 +5,8 @@ WRIT (J-2 arm A, one `evade / defy` row) and formed only on a writ the person ho
 the real chooser; H-203's IN-09 OUTCOME and AMENDED, checkpoints `a1c83e62`, `60073e75`), and RESTORED
 at v10 REM-2B as a declared mover, with no realm execution required (P9).
 
-The cell, all three: `existence` of `subject` kind `dispensation` + `own_ledger` of `subject`.
+The cell, all three: `existence` of `subject` kind `dispensation` + `own_ledger` of `subject` (ED-FA-0059 adds
+`awaiting`: addressed to the actor and unanswered by him; `comply` and `evade / defy` also `stage_open`).
 (`construe` does NOT carry the checkpoint's third conjunct, `relation` `held_by`: on the current loader a
 `Record` row asking `held_by` is a HOLDING row, `data/verbs.py::HOLDING_RECORD_KINDS`, which would stamp
 every holder's dispensation for every `Record` row -- (5)'s custodian test is its control.) Formation:
@@ -19,7 +20,7 @@ held writ his own ledger names.
       ledger holds no claim of the terms -> `compliance.impossible`; `construe` likewise ->
       `construal.impossible`; the control, his content claim in hand -> executed;
   (3) a claim on a person, or on a text, answers no writ (the `existence` conjunct);
-  (4) the cell does not ask for the writ in hand: a reader of its terms who does not hold it is admitted
+  (4) the cell does not ask for the writ in hand: the addressee who has its terms and does not hold it is admitted
       by the fold (formation (5) is what offers it to the holder alone in computed play);
   (5) FORMATION: `writs_addressed`/`questions_for` stamp a held writ and nothing else; the three form on it
       only once his ledger names it; a witness or a custodian who is not its addressee is offered none;
@@ -278,7 +279,7 @@ def test_in09_the_three_form_on_the_held_writ_once_his_ledger_names_it():
 def test_in09_a_witness_who_does_not_hold_the_writ_is_offered_none_of_the_three(monkeypatch):
     """B10-05 close (REM-2C released `Record` to the own-referent term): a person who merely SAW the writ
     issued holds a claim on it (`claim_subject_rule: both`), so his question names it and each row's cell
-    -- a claim on the writ, nothing about being its addressee -- would pass the fold (test (4) above).
+    -- a claim on the writ, nothing about being its addressee -- is no longer enough for the fold (`awaiting`, test (4) above).
     The own-referent term skips a Record of a writ kind, so `writs_addressed`'s addressee test stays the whole
     formation. The control is the same witness with the skip switched off: he then IS offered all three, so
     the assertion could have failed (and the non-holder control below holds an empty ledger, which has no
