@@ -228,10 +228,10 @@ def test_a_negotiation_reaches_eff_oblige_the_opener_of_the_kind_it_disposes(mon
     # swearing to a seat is a draw (B25.04): the fold is given a PLANTED Success band, so this observes the edge the act opens and not the dice
     d = SeasonDriver(w)
     w.step, w.frozen = Step.RESOLVE, False
-    w.log.extend(d._fold(w, mint_token(w, WriteClass.ACTS), P.Act_(w, w.persons["p_low"], "oblige", payload={"subject": "off_dicastery"}),
+    w.log.extend(d._fold(w, mint_token(w, WriteClass.ACTS), P.Act_(w, w.persons["p_low"], "oblige", payload={"subject": "off_duke"}),
                          Resolution("Success", {})))
     edges = [t for t in w.tenures if t.kind == row["disposes"] and t.subject == "p_low" and t.live]
-    assert [t.object for t in edges] == ["off_dicastery"] and "duty.taken" in {e.kind for e in w.log}
+    assert [t.object for t in edges] == ["off_duke"] and "duty.taken" in {e.kind for e in w.log}
     monkeypatch.setitem(_OPENERS_FROM_EFFECTS, "oblige", ())
     assert _verbs.arrangements_without_a_disposal_opener() == ["arbitration", "negotiation", "audience"]
 

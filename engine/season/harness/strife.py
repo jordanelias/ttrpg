@@ -477,14 +477,14 @@ def plot_reading(w, strands, causes_log=None) -> dict:
 
 
 def closure_class(w, s, done=None, log_ix=None) -> str:
-    """(a') CLOSURE CLASS of strand `s` from its latest terminal move: `open` if it is not concluded at the horizon (`world_q.concluded`); `threshold` if that move's
+    """(a') CLOSURE CLASS of strand `s` from its latest terminal move, or from the death that left a side with nobody (S3d) where that is what ended it: `open` if it is not concluded at the horizon (`world_q.concluded`); `threshold` if that move's
     Event has no causing act (a MATTER or CALENDAR Event); `roll` if the act's verb declares a `contests:` prize or is a `graded_tasks` route (the roll decides);
     else `decider` (an act settles it with no draw against another). The labels borrow `ENDINGS_CLASSIFIED.yaml`'s vocabulary and read nothing from it."""
     if not (world_q.concluded(w, s) if done is None else done):
         return "open"
     log_ix = {e.id: e for e in w.log} if log_ix is None else log_ix
-    last = next(m for m in reversed(s.moves) if m.terminal)
-    a = causing_act(w, log_ix[last.event])
+    last = world_q.strand_closing(w, s).id
+    a = causing_act(w, log_ix[last])
     if a is None:
         return "threshold"
     row = VERB_TABLE.get(a.verb)
@@ -738,7 +738,7 @@ def strands_block(w, seed: int, resolvable=None, earlier=None, numbers=None) -> 
                    f"opening {opened_on(s):<18} {'concluded' if done[s.id] else 'open':<9} "
                    f"state={state[s.id]:<9} subject={len(s.subject)} "
                    f"incompatible-span {world_q.incompatible_span(w, s)}  {seq[:60]}")
-    arms = Counter(r[0] for s in fl.strands for r in world_q.open_referents(w, s.parties, s.referents))
+    arms = Counter(r[0] for s in fl.strands for r in world_q.open_referents(w, s.parties, s.referents, frozenset(m.event for m in s.moves)))
     out.append("  open referents over the strands, by arm (an arm at 0 is vacuous in this world): "
                + ", ".join(f"{k} {arms[k]}" for k in (DETAIN_KIND, BAN_KIND, "at_war", "docketed")))
     slots, grouped = world_q.presented(w, fl)

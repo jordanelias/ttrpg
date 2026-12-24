@@ -466,6 +466,10 @@ entries:
   event.army.ordered: {canonical: "unit ordered", category: event_kind, enforce: warn}
   event.army.recruited: {canonical: "troops recruited", category: event_kind, enforce: warn}
   event.assign.balked: {canonical: "assignment balked", category: event_kind, enforce: warn}
+  event.dearth.began: {canonical: "dearth began", category: event_kind, enforce: warn}
+  event.dearth.ended: {canonical: "dearth ended", category: event_kind, enforce: warn}
+  event.hunger.began: {canonical: "hunger began", category: event_kind, enforce: warn}
+  event.hunger.ended: {canonical: "hunger ended", category: event_kind, enforce: warn}
   event.order.unheeded: {canonical: "order unheeded", category: event_kind, enforce: warn}
   event.unit.balked: {canonical: "disbanding balked", category: event_kind, enforce: warn}
   event.unit.unformed: {canonical: "unit not formed", category: event_kind, enforce: warn}
@@ -508,6 +512,7 @@ entries:
   event.conceal.failed: {canonical: "cover failed", category: event_kind, enforce: warn}
   event.conceal.refused: {canonical: "cover refused", category: event_kind, enforce: warn}
   event.conclusion.reached: {canonical: "conclusion reached", category: event_kind, enforce: warn}
+  event.card.drawn: {canonical: "an event befell a place", category: event_kind, enforce: warn}
   event.condition.attached: {canonical: "condition attached to a sitting", category: event_kind, enforce: warn}
   event.condition.band_crossed: {canonical: "site condition crossed a band", category: event_kind, enforce: warn}
   event.condition.worn: {canonical: "site wore down", category: event_kind, enforce: warn}

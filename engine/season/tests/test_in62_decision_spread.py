@@ -370,5 +370,7 @@ def test_in62_under_control_the_temperature_zero_column_reads_fewer_distinct_mul
     # B11 merge with main re-traced it 350 -> 300 (measured 392 shipped / 348 control): both arms still play a whole season, which is all the floor is for.
     # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1) re-traced it 300 -> 250 (measured 357 shipped / 289 control): the hotter draw spreads over more verbs, so a season holds fewer acts at the control.
     # B38.88 (`cohort_moves_on` shipped) re-traced it 250 -> 200 (measured 242 shipped / 243 control): a cohort forms only the heavy moves, so a season holds fewer acts; both arms still play a whole season.
-    assert shipped["acts"] >= 200 and control["acts"] >= 200, (shipped["acts"], control["acts"])
+    # THE COMMON PEOPLE'S MOVES (Jordan, 2026-12-24) re-traced it 200 -> 150 (measured 199 shipped / 209 control; 238 / 250 with `OCCASION_COHORT_NARROWS` emptied): a cohort forms `migrate`
+    # only when hungry, homeless or in danger, so a season holds fewer acts. The comparison below still holds (41 against 49).
+    assert shipped["acts"] >= 150 and control["acts"] >= 150, (shipped["acts"], control["acts"])
     assert control["distinct_multisets_t0"] < shipped["distinct_multisets"], (control["distinct_multisets_t0"], shipped["distinct_multisets"])

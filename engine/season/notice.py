@@ -66,7 +66,7 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     row = VERB_TABLE.get(act.verb) if act is not None else None
     # THE PERSON THE ACT IS AIMED AT is a party, not a bystander: the operand the verb row names as its `counterparty` (`data/verbs.py::counterparty_of`; `give`'s `to`, `challenge`'s `subject`) holds the deed as the doer does
     aimed = act is not None and counterparty_of(act.verb, act.payload) == pid
-    if (act is not None and act.actor == pid) or aimed or any(c.subject == pid for c in e.changes):
+    if (act is not None and act.actor == pid) or aimed or any(c.subject == pid for c in e.changes) or EP._location_closed(w, e, pid):
         return None
     head = ch == EP.WITNESS_CHANNELS[0]
     if head and row is not None and row.public:
