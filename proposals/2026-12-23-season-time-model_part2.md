@@ -319,4 +319,6 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
     something cohesive and legible" (2026-12-24, typed in this session)
 37. "remember that we can use thresholds and densities and saturations to trigger
     events/cards/occurrences/conditions" (2026-12-24, typed in this session)
+38. "it doesn't all have to be 100% granular bottom up--we can still have set pieces that are probabilistic
+    gatherings as per strife cards" (2026-12-24, typed in this session)
 
