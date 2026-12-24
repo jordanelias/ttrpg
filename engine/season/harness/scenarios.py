@@ -294,7 +294,7 @@ def step(w, d, *acts):
 def roads_end(w, d) -> list:
     """v17 M.D1: everyone whose road ends this season arrives, all on its last day, as the driver folds a day somebody arrives on. Returns the arrivals' Events, logged."""
     d.day = season_days(w.fixtures)
-    return d.happen(d.fall_due(mint_token(w, WriteClass.ACTS)))
+    return d.happen(d.arrivals(mint_token(w, WriteClass.ACTS)))
 
 
 def walk(w, d, act):

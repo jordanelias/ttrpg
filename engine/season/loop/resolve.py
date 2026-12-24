@@ -20,14 +20,14 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_
 from engine.dice_engine.sigma_leverage import opposed_ob, pool_of
 from engine.substrate import composition
 from ..gaps import InstrumentDefect
-from ..data.rosters import (CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
+from ..data.rosters import (CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
                             ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, MARGIN_ENDING, STANCE_BANDS, STANCE_DECIDED,
                             SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND,
                             require_member, require_use_site, task_share)
 
 from types import SimpleNamespace
 from typing import Any, Optional
-from ..data.days import ROAD
+from ..data.days import LATER, ROAD, YES
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
 from ..data.verbs import (COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
@@ -38,7 +38,9 @@ from ..loop.effects import EFFECTS
 from ..loop.predicates import REQUIRES_PREDICATES, office_named_by
 from ..loop.sides import _contests_of, seat_named_by, sides_of    # `_contests_of` lives in sides.py (B10-08 close)
 from .. import manifest
-from ..epistemic import observers_for
+from ..data.days import WORK, day_after
+from ..epistemic import WATCH_CHANNEL, observers_for
+from .calendar import set_under_way
 from ..data import affiliations as _aff     # read at call time (`_aff.ENGAGEMENT`, `_aff.INCOMPATIBLE`): a rebound table is what is read
 from ..data.affiliations import engagement
 from .effects_combat import MARK_ROLE, _stopped
@@ -53,7 +55,7 @@ from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_perso
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
-from ..state.carriers import Act, Event, StateChange, effort_of, operand_of, subject_of
+from ..state.carriers import Act, Event, StateChange, Underway, effort_of, operand_of, subject_of
 from ..state.gate import Change, NoOpReceipt, NotYours, Subject, Token, _seat_grants, in_holdings
 from ..state.containment import edges_of
 from ..state.ids import SeatId, draw_factory, H
@@ -377,6 +379,8 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
     ⚠ **AND IT NEVER RETURNS THE ACT'S OWN EVENT.** The ids here are antecedents already in
     the log when the act folds; an Event cannot cause itself, and `causes[]` must name ids
     that exist."""
+    if a.id in self._why:                         # v17 M.D8: long work cites what occasioned it when it began
+        return list(self._why[a.id])
     sc = w.acts.scene_of(a.id)                    # B09.16: the Scene is kept beside its acts, not on the driver
     if sc is None:
         return []
@@ -1823,6 +1827,37 @@ def _apply_write(self, w: "World", token: Token, a: Act, kind: str, fld: str, ef
     # (`before == after`) comes to be admitted by the log.
     return [r for _s, r in got]
 
+def _hold_to(self, w: "World", token: Token, a: Act) -> None:
+    """v17 M.D8: `a`, long work, begins today and holds its actor where he stands for the days of its row (`data/days.py::Reach`)."""
+    p, now, here = w.persons[a.actor], (w.tick, self.day), place_of(w, a.actor)
+    if here is not None:
+        set_under_way(w, token, p, Underway(a, here, here, now, day_after(w.fixtures, now, VERB_TABLE[a.verb].days - 1 + self._given.get(a.actor, 0)), tuple(self._occasion_ids(w, a))))
+
+
+def _set_to_work(self, w: "World", token: Token, a: Act) -> "list | None":
+    """v17 M.D8: LONG WORK IS FOLDED ONCE, ON ITS LAST DAY. `None`: fold it now -- it ends today, or the rules turn it away before it begins (the fold says so). `[]`: it begins today
+    and nothing has come of it yet. Its conditions are asked today as well, so nobody begins what he could not pay for: the row's own (`_admits`), then the effect's, which
+    names nothing where it would decline (it writes only when the gate performs it) and whose decline is the row's `write` refusal."""
+    p = w.persons[a.actor]
+    if p.under_way is not None and p.under_way.act.id == a.id:
+        self._why[a.id] = p.under_way.why
+        set_under_way(w, token, p, None)
+        return None
+    row = VERB_TABLE[a.verb]
+    if not self._admits(w, a, row)[0]:
+        return None
+    kind, _, fld = row.writes[0].partition(".") if row.writes else ("", "", "")
+    would = w.effect_body_observed(lambda: EFFECTS[a.verb](w, a, None), a.actor, a.via, kind, fld) if row.writes else None
+    if place_of(w, a.actor) is None or (would is not None and not would.subjects):         # someone in no place has nowhere to work
+        w.acts.append(a)
+        refused = _act_events(self, w, a, row.refusal_for(WRITE_CLAUSE) or (FOLD_REFUSED,), observed=would.why if would is not None else ())
+        for e in refused:
+            self.act_of[e.id] = a
+        return refused
+    _hold_to(self, w, token, a)
+    return []
+
+
 def resolve(self, token: Token, acts: list[Act],
             contest_max_depth: Optional[int] = None, scenes: Optional[dict] = None) -> list[Event]:
     w = self.w
@@ -1855,6 +1890,10 @@ def resolve(self, token: Token, acts: list[Act],
     # fold directly -- and belongs to no ordered fold, so it is discarded rather than applied.
     w.take_staged()
     for a in ordered:
+        # v17 M.D8: LONG WORK BEGINS HERE AND IS FOLDED BELOW ON ITS LAST DAY. Before the store, which keeps an act as it was folded.
+        if a.form == WORK and a.verb != WATCH_CHANNEL and a.actor in w.persons and (_begun := _set_to_work(self, w, token, a)) is not None:
+            out.extend(_begun)
+            continue
         # G1a. THE ACT ENTERS THE STORE BEFORE IT IS FOLDED, and the order is the whole point:
         # every branch below emits `causes=[a.id]` plus the occasion ids (`_act_events`), INCLUDING the two refusal branches, so an
         # act recorded only on success would leave every refusal chain unresolvable -- which is
@@ -1869,6 +1908,11 @@ def resolve(self, token: Token, acts: list[Act],
         _gone = self._survives(w, a)
         if _gone:
             out.extend(_gone)
+            continue
+        # v17 M.D3: whoever he went to did not give him this day. What was said was settled as DELIBERATE ended; here it is only carried out.
+        _sc = (scenes or {}).get(a.scene)
+        if _sc is not None and _sc.asked is not None and _sc.asked.said != YES:
+            out.extend(_put_off(self, w, token, a, _sc))
             continue
         # B08.02 (A-9): AN INTERACTION HUNG ON THE BAND OF THE ONE BEFORE (`Act.after`) is read against the Events in hand,
         # before its own admission -- skipped, it is refused at `sequence` and costs its slot. `loop/encounter.py` asks the same.
@@ -1954,6 +1998,9 @@ def resolve(self, token: Token, acts: list[Act],
         # accumulator WHICH acts a site's total came from, which judging that total's write needs.
         # `_eff_work` stages its own delta through the gate instead (`World.stage`).
         out.extend(produced)
+        # v17 M.D8: A WATCH IS FOLDED ON ITS FIRST DAY (how well he watches decides what he sees) and then holds him; one the rules turned away holds nobody.
+        if a.form == WORK and a.verb == WATCH_CHANNEL and any(_e.degree is not None for _e in produced):
+            _hold_to(self, w, token, a)
 
     # B08.05 (`RIVAL` 3): THE REASON AN ACT FOLDED WHERE IT DID RIDES ITS EVENTS -- the net of the precedence draw that placed it, as a read
     # (`Observation(actor, "precedence", net)`; `PRECEDENCE_STEM` is world-only, so WITNESS deposits no claim of it). Set once here, after the fold,
@@ -2023,6 +2070,20 @@ def resolve(self, token: Token, acts: list[Act],
                        alternatives=["clamp per delta (arrival-order dependent)"])
     TRACE.step("RESOLVE", "leave")
     return out
+
+
+def _put_off(self, w: "World", token: Token, a: Act, sc) -> list:
+    """v17 M.D3: THE MEETING `a` ASKED FOR IS NOT HELD TODAY. On a no, `approach.refused` and nothing else; on another day, `approach.deferred`, and the meeting is written down
+    (`World.booked`) with all that was to be done in it, for `loop/calendar.py::fall_due` to take up: copies, since the asking's own act is marked as no meeting held. The act itself is not folded."""
+    if sc.asked.said == LATER:
+        season, day = sc.asked.when
+        w.write("booked", token, lambda: w.booked.append({"act": a.id, "asker": a.actor, "asked": sc.asked.who, "season": season, "day": day,
+                                                          "days": sc.asked.days, "acts": [replace(x) for x in sc.asked.acts]}),
+                record_kind="Booking", fieldname="day", driver="Act")
+    events = _act_events(self, w, a, (APPROACH_DEFERRED if sc.asked.said == LATER else APPROACH_REFUSED,))
+    for e in events:
+        self.act_of[e.id], self._asked[e.id] = a, sc.asked.who
+    return events
 
 
 def _act_events(self, w: "World", a: Act, kinds, changes=None, degree=None,

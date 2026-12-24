@@ -82,15 +82,16 @@ def body_band_penalty(p: Person, fx: "Fixtures") -> int:
 class Allowance(int):
     """v17 M.C: WHAT A PERSON MAY STILL DO, the answer to `ask_budget()`. It IS the number of meetings and fights he may still start this season, as the budget has always been one
     number, and carries the rest: `wrote`, the written pieces he has left; `day`, his first free day; `last`, the last day of this stretch, after which nothing begins; `end`, the
-    last day of the season, which nothing he begins may run past until long work carries over (M.D8); and two questions he may ask, `reach(verb, payload, via)`, how an act would
+    last day of the season, which nothing but long work may run past; `held`, the last day the long work he is in holds him (0: he is in none; past `end` it is the next season's, M.D8),
+    all four counted over the days he has free, as if those promised (v17 M.D3) were not there; and two questions he may ask, `reach(verb, payload, via)`, how an act would
     reach (`data/days.py::Reach`), and `done(verb, payload, via)`, whether he has done it already this season or been refused it with nothing new heard since.
 
     Person-side: it holds numbers and two bound queries, as `View.odds` does, and no World. A plain number handed to `pack_scenes` reads as `of` has it."""
 
-    def __new__(cls, met: int, *, wrote: int, day: int, last: int, end: int, reach: Optional[Callable[..., Reach]] = None,
+    def __new__(cls, met: int, *, wrote: int, day: int, last: int, end: int, held: int = 0, reach: Optional[Callable[..., Reach]] = None,
                 done: Optional[Callable[..., bool]] = None) -> "Allowance":
         self = super().__new__(cls, met)
-        self.wrote, self.day, self.last, self.end = wrote, day, last, end
+        self.wrote, self.day, self.last, self.end, self.held = wrote, day, last, end, held
         self.reach = reach or row_reach
         self.done = done or (lambda verb, payload, via: False)
         return self

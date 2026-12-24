@@ -98,6 +98,14 @@ rows:
     social:  "false"
     by:      "DR-3"
     emits:   "`condition.attached`"
+  - kind:    "Booking"
+    field:   "day"
+    steps:   [RES]
+    class:   "ACTS"
+    social:  "false"
+    by:      "v17 M.D3: a meeting put off to another day (`World.booked`), written by RESOLVE as it carries out the answer and taken away by `loop/calendar.py::fall_due` on its day. Not social: the agreement was the two persons'; this is the day it falls on."
+    emits:   "—"
+    unproduced: "H-2349: no verb writes it. An answer is not an act: it is given at the end of DELIBERATE and `approach.deferred` (`rosters.yaml: fold_kinds`) says it was."
   - kind:    "Date"
     field:   "due_at"
     steps:   [RES]
@@ -312,11 +320,12 @@ rows:
     # `march`'s row was added, rather than trusting the plan's own note that this step was owed.
   - kind:    "Person"
     field:   "under_way"
-    # v17 M.D1: written at RESOLVE by the act that begins a journey, and by `loop/calendar.py::fall_due` on the day it ends, in RESOLVE's class: the end of that act.
+    # What a person is in the middle of (`state/carriers.py::Underway`). v17 M.D8: long work, which emits nothing: it is known by what it makes, on its last day, and one that ends early by what ended it.
+    # M.D1: a journey, written at RESOLVE by the act that begins it, and by `loop/calendar.py::arrivals` on the day it ends, in RESOLVE's class: the end of that act.
     steps:   [RES]
     class:   "ACTS"
     social:  "false"
-    by:      "v17 M.D1 (`COORD/14_days_design.md`): what a person is in the middle of, one thing at most"
+    by:      "v17 M.D8 (14_days_design.md, X4), M.D1: long work by `loop/calendar.py::set_under_way`; a journey by `loop/effects_migration.py::_set_out` and `loop/calendar.py::arrivals`"
     emits:   "`travel.set_out` · `travel.moved` · `residence.changed` · `travel.turned_back`"
   - kind:    "Person"
     field:   "weight"

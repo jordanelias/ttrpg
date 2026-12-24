@@ -44,7 +44,7 @@ from ..gaps import Forbidden, InstrumentDefect, NoProducer, ShapeGap, Unowned, U
 from ..trace_log import TRACE
 from .attribution import actor_of, anchor_of, cover_at_logging
 from .carriers import (
-    Act, Claim, Event, Office, Person, Proposition, Receipt, Record, Rung, Said, Site, StateChange, Tenure, Term, Underway,
+    Act, Claim, Event, Office, Person, Proposition, Receipt, Record, Rung, Said, Site, StateChange, Tenure, Underway, Term,
 )
 from .ids import H
 from .acts import ActStore
@@ -728,6 +728,9 @@ class World:
         # 'Unclaimed' is read, not stored: an object is claimable while `world_q.hold_force(obj)` is `None`. Read by `world_q.heir_of`.
         self.estates: dict[str, dict] = {}
         self.docket: list[dict] = []
+        # v17 M.D3: THE MEETINGS TWO PEOPLE HAVE AGREED TO AND NOT YET HELD, in the order they were agreed: `{"act": the asking's id, "asker", "asked", "season", "day", "days", "acts"}`.
+        # Written by RESOLVE, which carries out what was answered, and emptied by `loop/calendar.py::fall_due` on the day.
+        self.booked: list[dict] = []
         self.manifest: dict[str, str] = {}      # S43 -- role -> provider, resolved AT BOOT
         self.step: Optional[Step] = None
         self.frozen = False
@@ -752,6 +755,9 @@ class World:
         # on which anyone acted. WITNESS runs once a stretch, after people have moved on, and what happened on a day was seen by who stood there on it. Per-tick scratch, `_departed`'s
         # kind: the driver writes and clears it (`SeasonDriver.keep_day`), `places_on` and `keys_on` read it, nothing hashes it.
         self._kept_days: dict[int, tuple] = {}
+        # v17 M.D8: `(person id, Underway)` of each work or watch that ended in this stretch: WITNESS runs at the stretch's end and must still read a watch kept on its third day
+        # (`epistemic.py::_watches`). Per-stretch scratch, emptied by CALENDAR; not state, as `_kept_days` is not.
+        self._ended: list[tuple] = []
         # WHO WAS SHORT OF FOOD IN THE LAST MATTER, `{pid: {kind: units short}}`: set by `loop/matter.py`'s
         # subsistence pass (overwritten at its end), read by `harness/populated.py::census`, by tests and (B12b.40) by the NEXT
         # barrier's `world_q.subsist_input` as `short_before`, the crossing test. Not state: the content hash does not fold it; the snapshot holds it (`encode`'s `subsistence_shortfall` frame).
@@ -1994,7 +2000,7 @@ class World:
     # roster-exempt: MECHANISM, as `_STATE_COLLECTIONS` directly above -- the one state field that
     # is a LIST rather than a mapping, split out because its order is semantic (S31's queue) and
     # it is therefore folded positionally rather than sorted.
-    _STATE_SEQUENCES = ("docket",)
+    _STATE_SEQUENCES = ("docket", "booked")
 
     def content_hash(self) -> str:
         """`H-118`: folds EVERY game-state collection (`_STATE_COLLECTIONS` + `_STATE_SEQUENCES` + `tenures`; `_departed` and `_kept_days` are the per-tick exceptions, cleared at each season and read only for their own tick) --

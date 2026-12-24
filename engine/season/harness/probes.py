@@ -2875,7 +2875,7 @@ def p42():
     wounded = decision.budget(p, v, k, fx)
     p.body = 1000
     d = SeasonDriver(w)                      # v17 M.D1: distance is paid in days, on the road, where he is asked nothing
-    p.under_way = Underway("a", (w.tick, 1), (w.tick + 1, 1))
+    p.under_way = Underway(Act("a", p.id, "move"), None, None, (w.tick, 1), (w.tick + 1, 1))
     asked = []
     d.season(lambda me, v, s, ask: asked.append(me.id) or [], None)
     assert with_office == base > wounded and asked and p.id not in asked, (base, with_office, wounded, asked)

@@ -49,7 +49,7 @@ def _drive(w, plan, watch=None):
     def deliberate(chooser, question, questions):
         for who, day, _act in plan:             # he is taken up until the day before, so the day the act takes is the day named
             if d.day <= day < d.day + 18:
-                d._busy[who] = max(d._busy.get(who, 0), day - 1)
+                d._busy.setdefault(who, set()).update(range(1, day))
         return release(chooser, question, questions)
     d.deliberate = deliberate
     if watch is not None:
@@ -106,20 +106,30 @@ def test_who_meets_him_on_the_day_he_leaves_and_on_no_day_after(monkeypatch):
     seen = {}
     _drive(w, [(WHO, 3, _move(NEAR)), (STAYS, 3, _tend("day3"))], watch=lambda d, day: seen.setdefault(day, d.w._kept_days[day][0].get(WHO)))
     assert seen[3] == HOME and seen[10] == NEAR and sorted(seen)[:4] == [1, 3, 10, 19], seen
-    assert _was_with(w, "day3") is True, "he leaves when the day's business is done"
+    assert _asked(w, "day3") == [("approach.deferred", 3), ("approach.lapsed", 19)], "he is packing: come another day, and by then he has gone"
     w = _world()
     _drive(w, [(WHO, 3, _move(NEAR)), (STAYS, 5, _tend("day5"))])
-    assert _was_with(w, "day5") is not True and [e.kind for e in w.log if "day5" in e.causes] == ["tend.refused"], "nobody is met on a road"
+    assert _asked(w, "day5") == [("approach.deferred", 5), ("approach.lapsed", 19)], "nobody is met on a road"
+
+
+def test_nobody_goes_to_see_a_man_on_a_road(monkeypatch):
+    """He is far off when the second stretch opens: whoever means to visit him then is not put to him at all."""
+    _band(monkeypatch, "Success")
+    monkeypatch.setattr(world_q, "road_days", lambda w, a, b, kind="traveller": 40)
+    from ..loop import effects_migration
+    monkeypatch.setattr(effects_migration, "road_days", lambda *a, **k: 40)
+    w = _world()
+    _drive(w, [(WHO, 1, _move(NEAR)), (STAYS, 20, _tend("day20"))])
+    assert [(e.kind, e.day) for e in w.log if e.kind.startswith(("tend.", "approach."))] == [("tend.refused", 20)] and w.persons[WHO].under_way is None
 
 
 def _tend(name):
     return Act(name, STAYS, "tend", payload={"subject": WHO})
 
 
-def _was_with(w, act):
-    """What the fold read of whether the two stood together when `act` was tried."""
-    (read,) = {o.value for e in w.log if act in e.causes for o in e.observed if o.predicate == f"with:{STAYS}"}
-    return read
+def _asked(w, act):
+    """What came of `act`, and on what day."""
+    return [(e.kind, e.day) for e in w.log if act in e.causes]
 
 
 @pytest.mark.parametrize("band,day", [("Overwhelming", 8), ("Success", 8), ("Partial", 8), ("Failure", 15)])
@@ -134,9 +144,9 @@ def _raze(w, day, *rungs):
     """The driver's fold of `day` ends with `rungs` gone, as `_eff_raze` leaves them."""
     def watch(d, now):
         pass
-    d_fall = SeasonDriver.fall_due
+    d_fall = SeasonDriver.arrivals
 
-    def fall_due(self, token):
+    def arrivals(self, token):
         if self.day == day and self.w is w:
             for r in rungs:
                 if w.rungs.pop(r, None) is not None:
@@ -144,19 +154,19 @@ def _raze(w, day, *rungs):
                         if t.live and r in (t.subject, t.object):
                             t.until = w.tick
         return d_fall(self, token)
-    return fall_due
+    return arrivals
 
 
 @pytest.mark.parametrize("gone,stands", [((NEAR,), HOME), ((NEAR, HOME), None)])
 def test_a_razing_on_the_way_turns_him_back_with_the_days_ridden_spent(monkeypatch, gone, stands):
     _band(monkeypatch, "Success")
     w = _world()
-    monkeypatch.setattr(SeasonDriver, "fall_due", _raze(w, 4, *gone))
+    monkeypatch.setattr(SeasonDriver, "arrivals", _raze(w, 4, *gone))
     busy = {}
-    _drive(w, [(WHO, 1, _move(NEAR)), (STAYS, 4, Act("u4", STAYS, "utter", payload={"subject": "S"}))], watch=lambda d, day: busy.setdefault(day, d._busy.get(WHO)))
+    _drive(w, [(WHO, 1, _move(NEAR)), (STAYS, 4, Act("u4", STAYS, "utter", payload={"subject": "S"}))], watch=lambda d, day: busy.setdefault(day, set(d._busy.get(WHO, ()))))
     assert _events(w, *TRAVEL) == [("travel.set_out", 0, 1), ("travel.turned_back", 0, 4)]
     assert world_q.home_of(w).get(WHO) == stands and w.persons[WHO].under_way is None
-    assert busy[4] == 4, "four days are gone, and no more"
+    assert busy[4] == {1, 2, 3, 4}, "four days are gone, and no more"
     assert world_q.uprooted(w, w.persons[WHO]) is (stands is None)
 
 
@@ -176,7 +186,7 @@ def test_a_blocked_road_is_not_set_out_on_and_costs_no_day(monkeypatch):
         return [_move(NEAR)] if d.day == 1 else []
     d.season(choose, None, contest_max_depth=1)
     assert _events(w, *TRAVEL) == [("travel.blocked", 0, 1)] and world_q.home_of(w)[WHO] == HOME
-    assert free[0] == 1 and WHO not in d._busy
+    assert free[0] == 1 and not d._busy.get(WHO)
 
 
 def test_a_journey_inside_one_settlement_takes_no_road(monkeypatch):
@@ -261,7 +271,7 @@ def test_a_man_sent_away_overnight_does_nothing_more_that_he_had_meant_to(monkey
 def test_the_razing_of_the_town_he_left_is_not_seen_from_the_road(monkeypatch):
     _band(monkeypatch, "Success")
     w = _world()
-    monkeypatch.setattr(SeasonDriver, "fall_due", _raze(w, 5, HOME))
+    monkeypatch.setattr(SeasonDriver, "arrivals", _raze(w, 5, HOME))
     held = {}
     _drive(w, [(WHO, 1, _move(FAR)), (STAYS, 5, Act("u5", STAYS, "utter", payload={"subject": "S"}))], watch=lambda d, day: held.setdefault(day, dict(w._kept_days[day][0])))
     assert WHO in held[5] and held[5][WHO] is None and world_q.home_of(w)[WHO] == FAR, "he rides on, and is written down as nowhere and not as made homeless"

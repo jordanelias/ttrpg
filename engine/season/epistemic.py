@@ -740,29 +740,29 @@ if WATCH_CHANNEL not in WITNESS_CHANNELS or WATCH_CHANNEL not in VERB_TABLE:
 
 
 def _watches(w: "World") -> dict:
-    """`{watcher: ((rung, band, day), ...)}` -- every finding of the watch verb (`WATCH_CHANNEL`) this season: an Event of this tick whose causing act is of that verb and
-    whose `degree` is a band `Fixtures.surveil_watch_rate` names (Failure names none, a refusal carries no band). The rung is the act's `subject`, read off the act
-    (`causing_act`; no new state). A barrier cache: built at the first ask after a barrier, so a later lap of the season sees the earlier laps' findings."""
+    """`{watcher: ((rung, band, first, last, still kept), ...)}` -- every watch kept or ended in this stretch (v17 M.D8: `Person.under_way`, `World._ended`), with its first and last day, `(season, day)`: a watch
+    counts on every day it lasts, over the season's end. Its band is its finding's: that of the Event its act caused, one `Fixtures.surveil_watch_rate` names (Failure names none, a
+    refusal carries no band). The rung is the act's `subject`. A barrier cache: a day's fold sees the watches of the days before it."""
     def build() -> dict:
         rates = w.fixtures.get("surveil_watch_rate") or {}
         out: dict = {}
-        for e in reversed(w.log):
-            if e.emitted_at != w.tick:
+        kept = {u.act.id: (pid, u) for pid, u in (*((p.id, p.under_way) for p in w.persons.values() if p.under_way is not None), *w._ended) if u.act.verb == WATCH_CHANNEL}
+        since = min((u.begun[0] for _, u in kept.values()), default=None)
+        for e in reversed(w.log if kept else ()):
+            if e.emitted_at < since:
                 break
-            if e.degree not in rates:
+            if e.degree not in rates or (act := causing_act(w, e)) is None or act.id not in kept:
                 continue
-            act = causing_act(w, e)
-            if act is None or act.verb != WATCH_CHANNEL:
-                continue
+            pid, u = kept[act.id]
             rung = (act.payload or {}).get("subject")
             if rung in w.rungs:
-                out.setdefault(act.actor, []).append((rung, e.degree, e.day))
+                out.setdefault(pid, []).append((rung, e.degree, u.begun, u.until, w.persons[pid].under_way is u if pid in w.persons else False))
         return {pid: tuple(v) for pid, v in out.items()}
     return w.cache_at_barrier("surveil_watches", build)
 
 
 def _surveil_band(w: "World", e, pid) -> Optional[str]:
-    """THE BAND OF `pid`'s WATCH THAT ADMITS HIM TO `e`, or `None` (v12 B26.15): among his watches this season (`_watches`) whose rung is `e`'s place or lies above it
+    """THE BAND OF `pid`'s WATCH THAT ADMITS HIM TO `e`, or `None` (v12 B26.15): among his watches (`_watches`) that cover the day of `e` and whose rung is `e`'s place or lies above it
     (`ancestry` of the place), the one of the highest rate; then ONE keyed draw, `H(world_seed, tick, e.id, "surveil.watch:<pid>")` through the one draw owner
     (`state/ids.py::draw_factory`, A-30), below `Fixtures.surveil_watch_rate[band]`. A person who watched nothing is answered without a draw."""
     mine = _watches(w).get(pid)
@@ -773,7 +773,7 @@ def _surveil_band(w: "World", e, pid) -> Optional[str]:
         return None
     above = ancestry(w, at)
     rates = w.fixtures.get("surveil_watch_rate")
-    held = [(rates[band], DEGREE_STEP[band], band) for rung, band, day in mine if rung in above and (day <= e.day or not e.day)]     # v17 M.C: a watch shows him nothing of the days before it (an Event with no day yet is being folded: today's)
+    held = [(rates[band], DEGREE_STEP[band], band) for rung, band, begun, until, on in mine if rung in above and (begun <= (e.emitted_at, e.day) <= until if e.day else on)]     # an Event with no day yet is being folded: today's
     if not held:
         return None
     rate, _, band = max(held)          # a tie on rate goes to the higher band, by the ladder's ordinal (`DEGREE_STEP`, `DEGREE_ORDINAL` keyed by label), never the label's spelling
@@ -781,7 +781,7 @@ def _surveil_band(w: "World", e, pid) -> Optional[str]:
 
 
 def _ch_surveil(w: "World", e, pid) -> bool:
-    """THE WATCH CHANNEL (v12 B26.15, `14_VERBS_PHYSICAL_C` C2): `pid`'s `surveil` of a Rung reached a finding band this season, `e` happened at that Rung or under it,
+    """THE WATCH CHANNEL (v12 B26.15, `14_VERBS_PHYSICAL_C` C2): `pid`'s `surveil` of a Rung reached a finding band, `e` happened at that Rung or under it on a day the watch lasts,
     and his keyed draw at `surveil_watch_rate[band]` admits him (`_surveil_band`). He watched it himself: `firsthand` (`witness_channels.claim_source`)."""
     return _surveil_band(w, e, pid) is not None
 

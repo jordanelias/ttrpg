@@ -678,6 +678,16 @@ class Candidate:
     operands: dict = field(default_factory=dict)
 
 
+class Asked(NamedTuple):
+    """v17 M.D3: WHOM A MEETING ASKED FOR A DAY, AND WHAT THEY SAID (`data/days.py`: `YES`, `NO`, `LATER`), settled as DELIBERATE ends. `when` is the `(season, day)` the two
+    meet, `None` on a no, and `days` how many running days they need. `acts` is all that was to be done in a meeting put off: its Scene keeps the asking alone, since nothing else has happened yet."""
+    who: str
+    said: str
+    when: Optional[tuple] = None
+    days: int = 1
+    acts: tuple = ()
+
+
 @dataclass
 class Scene:
     """THE BUDGETED UNIT. Ruled by Jordan, 2026-09-02: *"5 scenes for a character to play per
@@ -726,6 +736,7 @@ class Scene:
     occasion: Optional["Question"] = None
     day: int = 0           # v17 M.C: the first day it takes (`data/days.py`), given at DELIBERATE's release; 0 before it
     days: int = 0          # v17 M.C: how many days it takes, 0 for what is written
+    asked: Optional[Asked] = None      # v17 M.D3: whose day it asked for and what they said; `None` where nobody was asked. Kept here for the fold, which carries the answer out
     decided: str = ""      # the deciding term of the Scene's first act; the docstring names it (a Layer 1 departure)
     forgone: tuple = ()    # `((verb, subject, margin), ...)`: what his scruple struck that he ranked above his lead act; the docstring names it
 
@@ -828,6 +839,23 @@ class Act:
             self.via = SeatId(self.via)
 
 
+@dataclass(frozen=True)
+class Underway:
+    """v17 M.D8 and M.D1: WHAT A PERSON IS IN THE MIDDLE OF, long work or a journey, one at most (`Person.under_way`). Days are `(season, day)` (`data/days.py`).
+
+    On a road he stands nowhere: he has no live `contain` edge, nobody meets him, and he is asked nothing until it ends (`loop/calendar.py::arrivals`).
+    Long work is folded ONCE, on its last day, by the effect its verb has always had; a watch on its first, since how well he watches decides what he sees. Replaced whole, never edited."""
+    act: Act                    # what began it
+    place: Optional[str]        # the rung it holds him in; `None` on a road
+    origin: Optional[str]       # where he stood when it began
+    begun: tuple
+    until: tuple                # its last day
+    why: tuple = ()             # the Events that occasioned it: its Scene is not saved with the world, and its own Events cite them on its last day
+    to: Optional[str] = None    # M.D1, a journey's: the rung he is going to; `until` is the day he is there
+    by: tuple = ()              # the settlements his road goes through, the last one's own included
+    settles: bool = False       # he goes to live there, and not to visit (`migrate`)
+
+
 # S27: FIVE STRATA. movement / binding decisions / contested physical / uncontested material / social
 
 
@@ -872,23 +900,6 @@ def in_custody(tenures) -> bool:
     every seat.) The one reading, asked by `state/gate.py::_seat_grants` and `may_admit` and by `decision/options.py::seat_of`
     (a `decision/` reader holds no `World`)."""
     return any(t.kind == DETAIN_KIND and t.live for t in tenures)
-
-
-@dataclass(frozen=True)
-class Underway:
-    """v17 M.D1 (and M.D8): WHAT A PERSON IS IN THE MIDDLE OF, something that takes a run of days: a journey now. One at most, `Person.under_way`; while it stands he is asked nothing.
-
-    `act` began it; `begun` and `until` are `(season, day)`, the day he set out and the day it falls due (`loop/calendar.py::fall_due`). `place` is where it holds him, `None` on a road:
-    then he stands nowhere, having no live `contain` edge, `origin` is where he left, `to` where he is going and `by` the settlements his road
-    goes through, the last one's own included. `settles`: he goes to live there, and not to visit (`migrate`)."""
-    act: str
-    begun: tuple
-    until: tuple
-    place: Optional[str] = None
-    origin: Optional[str] = None
-    to: Optional[str] = None
-    by: tuple = ()
-    settles: bool = False
 
 
 @dataclass
@@ -987,7 +998,9 @@ class Person:
     # (`data/cast.py::manner_offset_of`), written at build only (`write_matrix.yaml`'s `Person.manner_offset` row has no step), and EMPTY where unauthored: an axis nobody
     # holds is absent, never 0.0. ONE READER: `queries/person_q.py::projected_axes` adds it to the projected axis; the refusal gate asks for the projection without it.
     manner_offset: Mapping[str, float] = field(default_factory=dict)
-    under_way: Optional[Underway] = None      # v17 M.D1: the journey he is on (`Underway`). Written by the acts that begin one and by `loop/calendar.py::fall_due`, which ends it
+    # v17 M.D8, M.D1: what he is in the middle of (`Underway`), across the season's end: long work, written by `loop/calendar.py::set_under_way` (`queries/world_q.py::at_work` reads whether it still holds
+    # him), or a journey, written by the act that begins it and by `loop/calendar.py::arrivals`, which ends it.
+    under_way: Optional[Underway] = None
     # ⚠ THE TENURE STORE IS HERE, as `Tenure`'s OWN DOCSTRING says: "S15 -- THE ONE EDGE. Owned by its
     # SUBJECT (S15.1)." The person-side readers of it (`person_side_eligible`, `questions_for`) take no
     # `World`, which a flat world list would make UNSATISFIABLE and would make them non-decision functions taking a

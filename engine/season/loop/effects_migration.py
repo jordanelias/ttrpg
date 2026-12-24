@@ -4,7 +4,7 @@ Holds the presence/residence pair:
 `move` re-homes `contain` alone; `migrate` re-homes `contain` AND `reside` on its two upper bands, `contain`
 alone below them (he lodges), and `reside` alone for a man already standing in the destination.
 v17 M.D1: A JOURNEY TAKES THE DAYS OF ITS ROAD. `_set_out` closes the traveller's live `contain` edge and writes `Person.under_way`; while it stands he is in no
-place. `arrival` and `turning_back` are how it ends, and `loop/calendar.py::fall_due` asks both. `_relocate` re-homes at once: an arrival, a journey inside one
+place. `arrival` and `turning_back` are how it ends, and `loop/calendar.py::arrivals` asks both. `_relocate` re-homes at once: an arrival, a journey inside one
 settlement, and `loop/effects_combat.py::_eff_march`, once per claimant it moves (an army takes no road until M.D7). See `effects_shared.py`
 for `effect_for`, `_operand` and the shared §10-ladder refusal `_decline_ascent`.
 """
@@ -131,7 +131,7 @@ def _set_out(w: "World", a: "Act", who: str, dest: str, days: int, settles: bool
     origin, begun = place_of(w, who), (w.tick, a.day or FIRST_DAY)
     by = tuple(r for r in route(w, origin, dest)[0][1:] if r in w.rungs)       # a town razed before he set out is a ruin on the road, and stops nobody
     _leave(w, who)
-    w.persons[who].under_way = Underway(a.id, begun, day_after(w.fixtures, begun, days), origin=origin, to=dest, by=by, settles=settles)
+    w.persons[who].under_way = Underway(a, None, origin, begun, day_after(w.fixtures, begun, days), to=dest, by=by, settles=settles)
 
 
 def _leave(w: "World", who: str) -> None:
@@ -174,13 +174,12 @@ def arrival(w: "World", who: str) -> Change:
     """v17 M.D1: THE DAY HE ARRIVES. Room is asked again where he goes to live: a place filled up since lodges him and does not house him, as a Partial `migrate` is lodged."""
     u = w.persons[who].under_way
     settles = u.settles and has_room(w, who, u.to, residence_of(w))
-    act = w.acts.get(u.act)
 
     def perform() -> None:
         w.persons[who].under_way = None
-        _come_to(w, u.act, who, u.to, settles)
+        _come_to(w, u.act.id, who, u.to, settles)
     return Change((Subject.entity("persons", who, earns=SETTLED if settles else MOVED, observed=arrived(w, who, u.to)),), perform,
-                  ending=() if act is None else _entry_of(w, act, u.origin, u.to))
+                  ending=_entry_of(w, u.act, u.origin, u.to))
 
 
 def turning_back(w: "World", who: str) -> Optional[Change]:
@@ -193,7 +192,7 @@ def turning_back(w: "World", who: str) -> Optional[Change]:
     def perform() -> None:
         w.persons[who].under_way = None
         if u.origin in w.rungs:
-            _relocate(w, u.act, u.origin, who)
+            _relocate(w, u.act.id, u.origin, who)
     seen = at_observed(who, u.origin) if u.origin in w.rungs else ()
     return Change((Subject.entity("persons", who, earns=TURNED_BACK, observed=seen),), perform)
 
@@ -297,7 +296,7 @@ def _decline_custody(a: "Act", dest: str) -> Change:
 
 def _relocate(w: "World", act_id: str, dest: str, who: str) -> None:
     """HE STANDS IN `dest` FROM NOW: his live `contain` edges close and a new one opens. Called
-    inside an effect's `perform` (or `fall_due`'s), so the gate observes every edge it writes. One body for `move`, `migrate`, an obeyed order and a `march`: a second copy of
+    inside an effect's `perform` (or `arrivals`'s), so the gate observes every edge it writes. One body for `move`, `migrate`, an obeyed order and a `march`: a second copy of
     *what an arrival writes* would let the verbs disagree about it (§8).
 
     v9 IN-13 (#453 §9.6, the arrival): a won or unopposed `march` relocates EVERY claimant of its army through this body (`_eff_march`), so
