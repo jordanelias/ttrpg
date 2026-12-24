@@ -52,7 +52,7 @@ from ..epistemic import (CHANNEL_PREDICATES, RUNG_EXISTS, SEEN_PREDICATE, found_
                          claim_subjects, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, notice, notice_on, observers_for, seen_showing, seen_subject, shown_terms)
 from ..queries import cache, world_q
-from ..queries.person_q import HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, ledger_weigh, lossy_copy, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, ledger_weigh, lossy_copy, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said
@@ -1211,7 +1211,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
                                         str(o.predicate).partition(":")[0])
                 if (pid, o.subject, o.predicate) in ended_cells:
                     continue      # the ending (above) is this call's one claim on the cell
-                key = (o.subject, o.predicate)
+                # v17 M.C: who struck him is paired with its own Event's wound by the day (`person_q._seen_index`), and one WITNESS now covers a stretch of days: two fights are two reads.
+                key = (o.subject, o.predicate) if o.predicate != HAND_PREDICATE else (o.subject, o.predicate, e.day)
                 if key in seen_obs:
                     continue
                 seen_obs.add(key)
@@ -1430,8 +1431,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     _pairing = getattr(_held, "pairing", None)
                     if _pairing is not None:
                         _pv = _told_pairing(e, _pairing)
+                        # v17 M.C: skipped only for the copy it would be, one of this very telling's day and chain. A deed told on another day needs its own sighting to be paired
+                        # with; an equal one of an earlier telling left it with no doer.
                         if not any(c.subject == _held.subject and c.predicate == SEEN_PREDICATE and c.value == _pv
-                                   and (not c.chain or c.chain[0] == _origin) for c in p.ledger):
+                                   and (c.when, c.lap, c.chain) == (w.tick, e.day, _held.chain + (_act.actor,)) for c in p.ledger):
                             pc = Claim(H(w.world_seed, w.tick, pid, f"{_tid}:seen"),
                                        pid, _held.subject, SEEN_PREDICATE, _pv, w.tick,
                                        "told_by", _held.confidence, _circle or "own", e.day,
