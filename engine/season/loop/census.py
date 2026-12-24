@@ -64,7 +64,11 @@ def _heritage_at(w, at: str):
     """THE HERITAGE OF THE CROWD LIVING WHERE A PERSON IS MINTED, or `None`. A crowd is a `Person` at weight > 1 whose
     residence is in the rung or under it. The heaviest wins, then the first by id; a crowd with no heritage (a guard)
     says nothing. Where the rung has none under it, its parents are asked in turn, no higher than the territory, so a
-    newcomer at a hearth is their town's. [ASSUMPTION; Jordan to correct]"""
+    newcomer at a hearth is their town's. [ASSUMPTION; Jordan to correct]
+
+    ⚠ `04` §A.2's `loop/census` row gives CENSUS *"post-eviction ledgers once; the log for demand kinds"* to read; this
+    reads persons, residence and the containment walk as well. Card NAM-1 asks for the crowd and the row has no other
+    carrier for it (the same kind of gap `census` below names for the act store)."""
     homes = world_q.residence_of(w)
     for rung in ancestry(w, at):
         here = {rung, *descendants(w, rung)}
