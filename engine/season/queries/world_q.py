@@ -10096,7 +10096,7 @@ def default_terminal(e, a) -> bool:
 def restraint_openers(w: World) -> dict:
     """`{Tenure id: (the restraint Tenure, the Event that opened it)}` for every `detain` and `ban` the store still carries, live or ended:
     the first Event in the log that names it and does not end it. A dead person's tenures are gone, so theirs are not listed (the store's limit);
-    a `ban` rides no Event (`_eff_revoke`), so one is listed by no opening and holds nothing open."""
+    a `ban` a `revoke` writes rides no Event (`_eff_revoke`), so it is listed by no opening and holds nothing open."""
     held = {t.id: t for t in w.tenures if t.kind in RESTRAINT_KINDS}
     out: dict = {}
     if held:
@@ -10134,15 +10134,15 @@ def _deaths(w: World) -> dict:
     return {c.subject: (i, e) for i, e in enumerate(w.log) if e.kind == PERSON_DIED for c in e.changes if c.subject not in w.persons}
 
 
-def _wiped_out(w: World, side, deaths: dict) -> bool:
+def _wiped_out(w: World, side, deaths: dict, against=frozenset()) -> bool:
     """A SIDE WITH NOBODY LEFT (S3d): it names someone, every one of them is dead (`deaths`), and nobody carries them on, which is a living
-    person's `kin` edge naming the dead that stood at the death (`remove_person` closes it in that season; one released earlier is forfeit,
+    person's (never one of those `against` them) `kin` edge naming the dead that stood at the death (`remove_person` closes it in that season; one released earlier is forfeit,
     `heir_of`'s rule). STATED LIMITS: only kin carry a person (no successor of a seat, and no faction: a dead person's `commit` edges leave with them), and a
     faction is never read as wiped out, for the same reason."""
     if not side or any(x not in deaths for x in side):
         return False
     return not any(t.kind == "kin" and t.object in side and (t.until is None or t.until >= deaths[t.object][1].emitted_at)
-                   for p in w.persons.values() for t in p.tenures)
+                   for p in w.persons.values() if p.id not in against for t in p.tenures)
 
 
 def _quarrel_sides(w: World, strand: Strand) -> tuple:
@@ -10158,17 +10158,37 @@ def _quarrel_sides(w: World, strand: Strand) -> tuple:
 
 
 def strand_wiped_out(w: World, strand: Strand) -> Optional[tuple]:
-    """`(log position, Event)` of the death that left one side of the quarrel with nobody (`_wiped_out`, `_quarrel_sides`), or `None`. A later
-    opening move reopens it. Cheap where both sides have someone alive: the log is scanned for deaths only when an id named is in no store."""
-    sides = _quarrel_sides(w, strand)
-    if not any(side and all(x not in w.persons for x in side) for side in sides):
+    """`(log position, Event)` of the first death that left one side of the quarrel with nobody (`_wiped_out`, `_quarrel_sides`) with no opening
+    move after it (a later one reopens), or `None`. Cheap where both sides have someone alive: the log is scanned for deaths only when an id named
+    is in no store."""
+    mine, others = _quarrel_sides(w, strand)
+    if not any(side and all(x not in w.persons for x in side) for side in (mine, others)):
         return None
     deaths = _deaths(w)
-    gone = [max((deaths[x] for x in side), key=lambda d: d[0]) for side in sides if _wiped_out(w, side, deaths)]
-    if not gone:
-        return None
-    end = min(gone, key=lambda d: d[0])
-    return None if any(m.opens and m.index > end[0] for m in strand.moves) else end
+    ends = []
+    for side, against in ((mine, others), (others, mine)):
+        dead = frozenset(x for x in side if x in deaths or x in w.persons)   # an id in neither is nobody (a dead man's Tenure, a Site)
+        if dead and _wiped_out(w, dead, deaths, against):
+            ends.append(max((deaths[x] for x in dead), key=lambda d: d[0]))
+    open_after = [m.index for m in strand.moves if m.opens]
+    ends = [e for e in ends if not any(i > e[0] for i in open_after)]
+    return min(ends, key=lambda d: d[0]) if ends else None
+
+
+def _latest_move(strand: Strand) -> Move:
+    """The strand's latest move that bears on whether it is over: letting a prisoner go (`KNOWN_RESTRAINT_ENDED_KINDS`) settles nothing and
+    reopens nothing (S3d: releasing the captive is how a settled quarrel closes)."""
+    return next((m for m in reversed(strand.moves) if m.terminal or m.kind not in KNOWN_RESTRAINT_ENDED_KINDS), strand.moves[-1])
+
+
+def strand_closing(w: World, strand: Strand) -> Optional[Event]:
+    """The Event that closed a concluded strand, for dating it: the terminal move that settled it, else the death that left a side with
+    nobody (`strand_wiped_out`) where that came first."""
+    last = _latest_move(strand)
+    wiped = strand_wiped_out(w, strand)
+    if wiped is not None and (not last.terminal or wiped[0] < last.index):
+        return wiped[1]
+    return next((e for e in w.log if e.id == last.event), None)
 
 
 def _own_moves(w: World, strand: Strand) -> frozenset:
@@ -10198,7 +10218,7 @@ def _concluded(strand: Strand, open_fn: Callable) -> bool:
     """`strife-00` §4 rule (b) (A10), ONE OWNER FOR BOTH READINGS: a strand is concluded while its LATEST move is
     terminal and no open referent remains (`open_fn()`, asked only then, is empty); a later conflict move reopens
     it (it is then the latest). Never on its own opening move: a strand of one move is open whatever that move is."""
-    if len(strand.moves) < 2 or not strand.moves[-1].terminal:
+    if len(strand.moves) < 2 or not _latest_move(strand).terminal:
         return False
     return not open_fn()
 
@@ -10372,8 +10392,10 @@ def _troubled_turns(w: World, rd: _StrifeReading, strands: tuple) -> list:
         began, up, opens = False, False, None
         wiped = strand_wiped_out(w, s)
         for k, m in enumerate(s.moves):
-            if wiped is not None and m.index > wiped[0]:
+            if wiped is not None and (m.index > wiped[0] or (m.index == wiped[0] and not m.opens)):
                 break                                            # over at that death: no later move (none opens) stirs it again
+            if m.kind in KNOWN_RESTRAINT_ENDED_KINDS and not m.terminal:
+                continue
             began = began or (m.opens and m.kind not in CONTENT_OPENING_KINDS)
             if not began:
                 continue

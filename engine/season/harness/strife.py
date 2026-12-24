@@ -586,11 +586,7 @@ def closure_class(w, s, done=None, log_ix=None) -> str:
     if not (world_q.concluded(w, s) if done is None else done):
         return "open"
     log_ix = {e.id: e for e in w.log} if log_ix is None else log_ix
-    wiped, m = world_q.strand_wiped_out(w, s), s.moves[-1]
-    if wiped and not (m.terminal and m.index < wiped[0]):       # S3d: the death ended it, not an earlier terminal move
-        last = wiped[1].id
-    else:
-        last = next(x.event for x in reversed(s.moves) if x.terminal)
+    last = world_q.strand_closing(w, s).id
     a = causing_act(w, log_ix[last])
     if a is None:
         return "threshold"

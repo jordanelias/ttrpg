@@ -374,6 +374,57 @@ def test_a_realm_era_stays_over_after_a_wipe_out_though_later_moves_join_the_str
     assert W.concluded(w, s) and "troubled" not in _eras(w)[-1].conditions
 
 
+def _quarrel(w):
+    (s,) = [s for s in W.flows_in(w).strands if "e1" in {m.event for m in s.moves}]
+    return s
+
+
+def test_releasing_the_captive_does_not_reopen_a_settled_quarrel():
+    w = _crowned()
+    ev(w, "e1", "field.lost", ["S", "p_mid"], actor="p_low", verb="fight", tick=1)
+    w.add_tenure(Tenure("t_cap", "p_mid", "off_duke", DETAIN_KIND, 1))
+    ev(w, "e_cap", "arrest.made", ["t_cap", "p_mid"], actor="p_low", verb="arrest", payload={"subject": "p_mid"}, tick=1)
+    ev(w, "e2", "rung.ceded", ["S", "p_mid"], tick=2)
+    next(t for t in w.tenures if t.id == "t_cap").until = 3
+    ev(w, "e_free", "detention.ended", ["t_cap", "p_mid"], actor="p_high", verb="pardon", tick=3)
+    s = _quarrel(w)
+    assert "e_free" in {m.event for m in s.moves} and W.concluded(w, s) and "troubled" not in _eras(w)[-1].conditions
+
+
+def test_a_quarrel_an_arrest_opened_ends_when_the_prisoner_dies_without_kin():
+    w = _world()
+    w.add_tenure(Tenure("t_cap", "p_mid", "off_duke", DETAIN_KIND, 1))
+    ev(w, "e1", "arrest.made", ["t_cap"], actor="p_low", verb="arrest", payload={"subject": "p_mid"}, tick=1)
+    _kill(w, "e_died", "p_mid", 2)
+    assert W.concluded(w, _quarrel(w))                       # the dead Tenure's raw id is nobody, not a living man
+
+
+def test_the_opposing_side_does_not_carry_the_dead_man_s_quarrel():
+    w = _world()
+    w.add_tenure(Tenure("t_kin", "p_low", "p_mid", "kin", 0, payload="sibling"))        # the killer is the dead man's brother
+    ev(w, "e1", "field.lost", ["S", "p_mid"], actor="p_low", verb="fight", tick=1)
+    _kill(w, "e_died", "p_mid", 2)
+    assert W.concluded(w, _quarrel(w))
+
+
+def test_a_second_side_wiped_out_after_a_reopening_ends_it_again():
+    w = _world()
+    ev(w, "e1", "field.lost", ["S", "p_mid"], actor="p_low", verb="fight", tick=1)
+    _kill(w, "e_died1", "p_mid", 2)
+    ev(w, "e3", "field.lost", ["S", "p_low"], actor="p_high", verb="fight", tick=3)     # reopened
+    assert not W.concluded(w, _quarrel(w))
+    _kill(w, "e_died2", "p_low", 4)
+    assert W.concluded(w, _quarrel(w))
+
+
+def test_a_quarrel_settled_first_is_dated_at_the_settlement_not_a_later_death():
+    w = _world()
+    ev(w, "e1", "field.lost", ["S", "p_mid"], actor="p_low", verb="fight", tick=1)
+    ev(w, "e2", "rung.ceded", ["S", "p_mid"], tick=2)
+    _kill(w, "e_died", "p_low", 30)
+    assert W.strand_closing(w, _quarrel(w)).id == "e2"
+
+
 def test_presented_types_a_duchy_s_two_slots_and_groups_the_rest_under_the_era():
     """A1, A2 on a hand-built reading (`flows_in` merges any strand sharing a referent with an era move into
     that move's strand, so a duchy tributary is built here by hand). At duchy D: a TRIBUTARY (shares S2 with
