@@ -1097,10 +1097,10 @@ FOLD_REFUSED = FOLD_KINDS[_FOLD_KEY_REFUSED]
 
 def check_logged_kinds(mapping: dict) -> dict:
     """LOADER INVARIANT 7 for the kinds MATTER logs with no write behind them (`rosters.yaml:
-    logged_kinds`): the keys are a closed set (`standing_crossed`, the one `loop/matter.py` reads) and
+    logged_kinds`): the keys are a closed set (the ones `loop/matter.py` reads) and
     each value a `<noun>.<verb>` kind, or the load refuses naming the row. A function, so a test can plant
     a drifted mapping."""
-    wanted = frozenset(("standing_crossed",))
+    wanted = frozenset(("standing_crossed", "hunger_began", "hunger_ended", "dearth_began", "dearth_ended"))
     bad = sorted(k for k, v in mapping.items() if not is_event_kind(v))
     if set(mapping) != wanted or bad:
         raise SystemExit(
@@ -1113,6 +1113,7 @@ def check_logged_kinds(mapping: dict) -> dict:
 
 LOGGED_KINDS = check_logged_kinds(roster_map("logged_kinds", "values"))
 STANDING_CROSSED = LOGGED_KINDS["standing_crossed"]
+HUNGER_BEGAN, HUNGER_ENDED, DEARTH_BEGAN, DEARTH_ENDED = (LOGGED_KINDS[_k] for _k in ("hunger_began", "hunger_ended", "dearth_began", "dearth_ended"))
 RUNG_KINDS = roster("rung_kinds", ordered=True)
 # v12 B24a.01 (CR-58): THE RUNG KINDS WHOSE CESSION OR REQUISITION NEEDS A COUNCIL'S COUNT (`rosters.yaml: consent_acts`), read by the one stem
 # `consent` (`queries/world_q.py::consented`). Refused at import for a kind that is no `rung_kinds` member: it would gate nothing, forever.
@@ -1809,6 +1810,11 @@ def _load_utter_mood_by_source(raw) -> dict:
 
 #: v12 B25.06: THE MOOD A PERSON SPEAKS IN, BY THE SOURCE OF THE QUESTION HE ANSWERS (`rosters.yaml: utter_mood_by_source`).
 UTTER_MOOD_BY_SOURCE = _load_utter_mood_by_source(roster_map("utter_mood_by_source", "values"))
+#: v17 NEWS/2: WHAT IS NEVER NEWS (`rosters.yaml: said_slants` `never_news:`), read by `queries/person_q.py::said_of`, which derives the two verb-table sets.
+NEVER_NEWS = dict(roster_map("said_slants", "never_news"))
+if set(NEVER_NEWS) != {"stems", "kinds", "refused", "own_failed"}:
+    raise ValueError(f"rosters.yaml: said_slants.never_news carries {sorted(NEVER_NEWS)}, not stems, kinds, refused, own_failed")
+
 #: v12 B25.06: THE EVENT KINDS ON WHICH WHAT AN ACT SAID IS DEPOSITED AS A TOLD COPY (`rosters.yaml: told_on_kinds`); checked against the Event kinds by
 #: `check_told_on_kinds`, which `loop/witness.py` calls at import (the kinds are derived in `data/verbs.py`, which imports this module).
 TOLD_ON_KINDS = roster("told_on_kinds")
@@ -3219,9 +3225,9 @@ def check_clock_kinds(kinds) -> None:
 
 
 def _load_occasion_answers(raw) -> dict:
-    """v14 B48.02 (D-5): `rosters.yaml: rosters.occasion_answers` -> `{occasion: {answered_by, slot, needs, steps, narrows}}`, the defaults applied (`slot` `subject`,
+    """v14 B48.02 (D-5): `rosters.yaml: rosters.occasion_answers` -> `{occasion: {answered_by, slot, needs, steps, narrows, cohorts_only}}`, the defaults applied (`slot` `subject`,
     `needs` `none`, `steps` `None`: the row carries no worth of its own; `narrows` `False`). Refused at load: a row that is no mapping, a key beyond `answered_by`/`slot`/
-    `needs`/`steps`/`narrows`, `answered_by:` that is not a non-empty list of names, `slot:` that is neither a string nor a non-empty list of strings (B51.15: stored as a tuple of keys, one or several), `needs:` outside `none`/`shortfall`, `steps:` that
+    `needs`/`steps`/`narrows`/`cohorts_only`, `answered_by:` that is not a non-empty list of names, `slot:` that is neither a string nor a non-empty list of strings (B51.15: stored as a tuple of keys, one or several), `needs:` outside `none`/`shortfall`, `steps:` that
     is not a finite number >= 0. Whether each verb is a row is `decision/choose.py`'s, and whether each key names a term `queries/world_q.py`'s (neither
     is read here). `{}` for no block.
     v14 B49.02: `narrows:` (a boolean, default false; any other value is refused, and `true` on a `slot:` other than `subject` is refused, since formation narrows the
@@ -3230,14 +3236,14 @@ def _load_occasion_answers(raw) -> dict:
     out, bad = {}, []
     if raw is not None and not isinstance(raw, dict):
         raise Unspecified(f"`rosters.yaml: rosters.occasion_answers` refused: {raw!r} is no mapping of occasion to row", "rosters.yaml -- rosters.occasion_answers",
-                          needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>}`",
+                          needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>, cohorts_only: <bool>}`",
                           law="v14 B48.02 (D-5) -- an occasion names the verbs that answer it; a row that names none answers nothing")
     for occasion, row in (raw or {}).items():
-        if not isinstance(row, dict) or set(row) - {"answered_by", "slot", "needs", "steps", "narrows"} or "answered_by" not in row:
-            bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], slot: ..., needs: ..., steps: ..., narrows: ...}}`")
+        if not isinstance(row, dict) or set(row) - {"answered_by", "slot", "needs", "steps", "narrows", "cohorts_only"} or "answered_by" not in row:
+            bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], slot: ..., needs: ..., steps: ..., narrows: ..., cohorts_only: ...}}`")
             continue
         vs, slot, needs, steps = row["answered_by"], row.get("slot", "subject"), row.get("needs", "none"), row.get("steps")
-        narrows = row.get("narrows", False)
+        narrows, cohorts_only = row.get("narrows", False), row.get("cohorts_only", False)
         if not (isinstance(vs, list) and vs and all(isinstance(v, str) for v in vs)):
             bad.append(f"{occasion!r}: `answered_by:` {vs!r} is not a list of verb names")
         elif not isinstance(slot, str):
@@ -3248,8 +3254,10 @@ def _load_occasion_answers(raw) -> dict:
             bad.append(f"{occasion!r}: `steps:` {steps!r} is not a finite number >= 0")
         elif not isinstance(narrows, bool) or (narrows and slot != "subject"):
             bad.append(f"{occasion!r}: `narrows:` {narrows!r} is not a boolean, or is true on a `slot:` other than `subject`")
+        elif not isinstance(cohorts_only, bool) or (cohorts_only and slot != "subject"):
+            bad.append(f"{occasion!r}: `cohorts_only:` {cohorts_only!r} is not a boolean, or is true on a `slot:` other than `subject`")
         else:
-            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows}
+            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows, "cohorts_only": cohorts_only}
     if bad:
         raise Unspecified("`rosters.yaml: rosters.occasion_answers` refused: " + "; ".join(bad), "rosters.yaml -- rosters.occasion_answers",
                           needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>}`",
@@ -3266,6 +3274,11 @@ OCCASION_ANSWERS = _load_occasion_answers(_ROSTERS.get("occasion_answers"))
 OCCASION_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() if v in r["answered_by"])
                     for v in {v for r in OCCASION_ANSWERS.values() if r["narrows"] for v in r["answered_by"]}
                     if all(r["narrows"] for r in OCCASION_ANSWERS.values() if v in r["answered_by"])}
+#: (Jordan, 2026-12-24) `{verb: frozenset(occasion names)}` for each verb EVERY row answering it gates for the common people (`cohorts_only: true`): a cohort
+#: (`Person.is_cohort`) forms it only on a question that names one of those (`decision/options.py::_opening_set`); a named person forms it as before.
+OCCASION_COHORT_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() if v in r["answered_by"])
+                           for v in {v for r in OCCASION_ANSWERS.values() if r["cohorts_only"] for v in r["answered_by"]}
+                           if all(r["cohorts_only"] for r in OCCASION_ANSWERS.values() if v in r["answered_by"])}
 
 
 def church_faction() -> Optional[str]:

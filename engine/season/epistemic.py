@@ -573,6 +573,15 @@ def _ch_document_key(w: "World", e, pid) -> bool:
     return any(c.subject in held for c in e.changes if c.subject)
 
 
+def _location_closed(w: "World", e, pid) -> bool:
+    """DID `e` CLOSE `pid`'s OWN LOCATION? A razing closes the `contain` of what stood in the town: the person has no live `contain` now, and one ended with this Event's
+    tick on a rung the Event names and the world no longer holds (one who left earlier in the season stands elsewhere and is not meant). Such a person is a party to
+    the Event and no bystander: `_ch_witness_key` admits them and `notice` draws nothing."""
+    person = w.persons.get(pid)
+    return person is not None and not any(t.kind == "contain" and t.live for t in person.tenures) and any(t.kind == "contain" and t.until == e.emitted_at and t.object not in w.rungs
+                                      and any(c.subject == t.object for c in e.changes) for t in person.tenures)
+
+
 def _ch_witness_key(w: "World", e, pid) -> bool:
     # The witness key is the Event's anchor -- the actor where one acted, the written thing otherwise.
     # v9 IN-12 step 10 (#453 §9.3; K-19): IT CHANGES WITH `anchor_of`.
@@ -581,6 +590,9 @@ def _ch_witness_key(w: "World", e, pid) -> bool:
     # knot-partners stop witnessing his covered acts through this channel. He himself, and anyone else
     # present, still witness through `co_located` (`event_place` places an act-caused Event by its
     # actor), which precedes this channel.
+    # AND A PERSON WHOSE OWN LOCATION THE EVENT CLOSED, whom `co_located` places nowhere (`_location_closed`). It credits this channel's `claim_source`.
+    if _location_closed(w, e, pid):
+        return True
     anchor = anchor_of(w, e)
     if anchor is None:
         return False
@@ -1055,7 +1067,7 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     row = VERB_TABLE.get(act.verb) if act is not None else None
     # THE PERSON THE ACT IS AIMED AT is a party, not a bystander: the operand the verb row names as its `counterparty` (`data/verbs.py::counterparty_of`; `give`'s `to`, `challenge`'s `subject`) holds the deed as the doer does
     aimed = act is not None and counterparty_of(act.verb, act.payload) == pid
-    if (act is not None and act.actor == pid) or aimed:
+    if (act is not None and act.actor == pid) or aimed or _location_closed(w, e, pid):
         return None
     head = ch == WITNESS_CHANNELS[0]
     if head and row is not None and row.public:

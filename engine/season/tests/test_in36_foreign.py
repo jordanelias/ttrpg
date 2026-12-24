@@ -44,6 +44,7 @@ from engine.season.boot.realm import COHORT_PREFIX, _slug, build_realm, guard_ro
 from engine.season.queries.world_q import ancestry
 from engine.season.queries import world_q
 from engine.season.seam.wrappers import mass_battle as wrapper
+from engine.season.state.attribution import causing_act
 from engine.season.state.carriers import Claim, Question, Sensation, Tenure, View
 from engine.season.state.ids import H, draw_factory
 
@@ -364,7 +365,7 @@ def test_the_witness_seed_reaches_the_seam_in_a_full_one_season_run_too():
     """The fold above takes the chosen act in isolation. H-233 records seeds whose same march folds to the seam alone
     and arrives `field.unopposed` in the full run, so a witness is not honest until the whole season is run:
     `aperture.instrumented_season` (the realm section's own instrument, the unrestricted chooser throughout) on each
-    witness seed (`_witness_seeds`) reaches `mass_battle.field_input` at least once, from the empire's root. The
+    witness seed (`_witness_seeds`) reaches `mass_battle.field_input` at least once, from the empire's root or on a field she fought on her own march from ground an earlier one reached. The
     Katepano is told of the capital first (`_told_of_the_capital`, REM-27)."""
     witnesses = _witness_seeds()
     assert len(witnesses) == _WITNESS_COUNT, "fewer than two seeds in 0-79 are witnesses (see the test above)"
@@ -383,8 +384,13 @@ def _the_witness_seed_reaches_the_seam_in_a_full_season(seed):
     finally:
         wrapper.field_input = real
     assert run["attempted"]["p_npc_089"].get("march", 0) >= 1, run["attempted"]["p_npc_089"]
-    assert any(r.origin == FOREIGN_CAST[EMPIRE]["territory"]["code"] for r in records), (
-        f"witness seed {seed} does not reach the seam in a full season ({len(records)} entries)")
+    # HER ENTRY: from the empire's root, or -- where her host has already marched into the realm (seed 0 since #737) -- the field she fought on her own march, from ground an earlier march of hers reached
+    code = lambda rung: (world_q.enclosing_territory(w, rung) or "").removeprefix("terr_")
+    hers = [(e.kind, a.payload["subject"]) for e in w.log if (a := causing_act(w, e)) and a.actor == KATEPANO and a.verb == "march"]
+    fought = {code(at) for kind, at in hers if kind in ("field.won", "field.lost")}
+    reached = {code(at) for kind, at in hers if kind == "army.arrived"}
+    assert any(r.origin == FOREIGN_CAST[EMPIRE]["territory"]["code"] or (r.origin in reached and r.territory in fought) for r in records), (
+        f"witness seed {seed} does not reach the seam in a full season ({len(records)} entries; hers: {hers})")
 
 
 # ---------------------------------------------------------------------------------------------- (e)

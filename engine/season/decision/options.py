@@ -28,7 +28,7 @@ from ..data.requires import (
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS,
+    CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS,
     FACTION_BY_PROP, refusable, refusing_pole, require_member,
 )
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
@@ -375,6 +375,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # OCCASIONS' NAMES (`Question.occasions`) -- `confer` only on a seat he believes vacant and his seat may fill, not on every seat he was told of. The roster names the
         # verb, never this line. His question and no World; it NARROWS and widens nothing. [ASSUMPTION; medium; Jordan to correct; revert: drop the key.]
         named_for = OCCASION_NARROWS.get(verb)
+        # (Jordan, 2026-12-24; `cohorts_only: true`) AND FOR THE COMMON PEOPLE ALONE: a cohort forms `migrate` only on a question that names their need (`uprooted`).
+        needed = OCCASION_COHORT_NARROWS.get(verb) if p.is_cohort else None
+        if needed is not None and not any(name in needed for _, name in q.occasions):
+            refs = ()
         if named_for is not None and refs:
             on = {i for i, name in q.occasions if name in named_for}
             refs = tuple(r for r in refs if r in on)
@@ -1593,7 +1597,8 @@ def _challenge_answered(p: Person, read: Claim, said: dict) -> bool:
         return False
     to = set(addressees_of(said))
     first = min(c.when for c in p.ledger if c.subject == read.subject and content_kind(c) == CHALLENGE_KIND)
-    return any((c.subject == read.subject and c.predicate in CHALLENGE_ANSWER_KINDS)
+    # WAR/1: A CALL-OUT LAUGHED OFF (`challenge.failed`) IS CLOSED TO ITS HOLDER -- it reads declined to no one, so without this he would call out nobody again.
+    return any((c.subject == read.subject and (c.predicate in CHALLENGE_ANSWER_KINDS or c.predicate == "challenge.failed"))
                or (c.predicate == CHALLENGE_DECLINED_KIND and c.subject in to and c.when > first) for c in p.ledger)
 
 

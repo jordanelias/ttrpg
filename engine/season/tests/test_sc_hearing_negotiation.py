@@ -143,7 +143,7 @@ def test_each_oblige_is_opened_by_its_own_partys_act():
     w.docket.append(_docket_item(U.PARTY, "negotiation", None))
     assert U._kinds(U._fold(w, d, U._determine("dt"))) == ["determine.refused"] and U._obliges(w) == []
 
-    seat, parties = "off_dicastery", ("p_low", "p_mid")
+    seat, parties = "off_duke", ("p_low", "p_mid")      # a held seat (BONDS/2: an empty chair takes no oath)
     for who in parties:
         assert U._kinds(U._fold(w, d, Act(id=f"ob_{who}", actor=who, verb="oblige", payload={"subject": seat}))) == ["duty.taken"], who
     edges = [t for t in w.tenures if t.kind == "oblige" and t.object == seat and t.live]
@@ -228,9 +228,9 @@ def test_a_computed_covenant_opens_a_negotiation():
 
 
 def test_each_party_binds_by_his_own_act_after_acceptance():
-    """`IS-B2-SC-05` steps 4, 6 (R-23, R-29; C-07): the covenant opens no word for anyone; the King's accept puts the terms in both parties' own ledgers (`sitting:accepted`) and
+    """`IS-B2-SC-05` steps 4, 6 (R-23, R-29; C-07): the covenant, as amended by v17 BONDS/2, opens its maker's word and no other; the King's accept puts the terms in both parties' own ledgers (`sitting:accepted`) and
     nothing else does, so the King's own `commit` on them forms exactly where he accepted; given, each binding edge's opener is the party it binds. FALSIFIER: a `commit` edge the
-    covenant opened, a King's `commit` formed with no accept or missing after one, an accept one party does not hold, or an edge opened under the other party's act."""
+    covenant opened for anyone but its maker, a King's `commit` formed with no accept or missing after one, an accept one party does not hold, or an edge opened under the other party's act."""
     sat = took = refused = 0
     for seed in COVENANT_SEEDS:
         w, d, pid, act, out = _computed_covenant(seed)
@@ -238,7 +238,7 @@ def test_each_party_binds_by_his_own_act_after_acceptance():
         if not beats:
             continue
         sat += 1
-        assert not [t for t in w.tenures if t.kind == "commit" and t.object == pid], seed               # the opener's draw binds nobody
+        assert [t.subject for t in w.tenures if t.kind == "commit" and t.object == pid] == [DUKE], seed      # BONDS/2: the drafting binds its maker and nobody else
         accept = world_q.ending_sitting(out[0]).ended == "yielded" and beats[-1].mover == OTHER and beats[-1].move == "concede"
         assert _took(w, OTHER, pid) == _took(w, DUKE, pid) == accept, (seed, accept)
         formed = _commits_formed(w, pid)
@@ -249,7 +249,7 @@ def test_each_party_binds_by_his_own_act_after_acceptance():
         took += 1
         his, = _acts(w, OTHER, formed[:1])
         with commits_at():
-            _resolve(w, d, his, Act(id=f"cm_{DUKE}", actor=DUKE, verb="commit", payload={"subject": pid}))
+            _resolve(w, d, his)
         edges = [t for t in w.tenures if t.kind == "commit" and t.object == pid and t.live]
         assert sorted(t.subject for t in edges) == sorted((DUKE, OTHER)) and all(_opener(w, t) == t.subject for t in edges), seed
     assert sat >= 2 and took >= 1 and refused >= 1, (sat, took, refused)

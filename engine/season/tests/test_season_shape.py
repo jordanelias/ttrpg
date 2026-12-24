@@ -2741,7 +2741,7 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
         "compliance.failed", "compliance.yielded", "citation.lapsed",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
-        "challenge.declined", "challenge.failed"}, (
+        "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined"}, (
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]
@@ -3322,8 +3322,9 @@ def test_w9_check5_every_declared_exercises_verb_runs_or_is_recorded_not_assesse
     # EVERY act-Event's subject to its actor. It never traversed one `causes[]` edge, so the
     # clause "with `causes[]` walking back to her act" was never executed. Walking to an ACT id
     # is the thing the plan asks for and is now what this tests.
-    hers = {c for e in w.log for c in e.causes
-            if c not in by_id and c != "ROOT" and anchor_of(w, e) == HL.CARIN}
+    # WAR/1: HER ACTS ARE READ OFF `w.acts`, not off the Events anchored on her: an Event of an actor holding a live cover is anchored on the cover
+    # (`state/attribution.py::anchor_of`), so an anchor reading disowns an act she performed under one.
+    hers = {a.id for a in w.acts if a.actor == HL.CARIN}
 
     def walks_back(e, seen=()):
         if any(c in hers for c in e.causes):
@@ -3632,6 +3633,13 @@ def test_calendar_emits_date_fired_with_the_venue_as_subject_and_chains_by_venue
 # W6 — WITNESS CHANNEL PREDICATES, AND LEDGER FLOOD CONTROL. `H-33`.
 # ===========================================================================
 
+def _no_duel_verbs():
+    """WAR/1: THE CASE-WORLD MEASUREMENTS OF FAN-OUT (`H-33`) AND CLAIM SUBJECTS (`H-79`) ARE READ WITHOUT DUELS. A call-out now stands at every band,
+    so Carin answers the Bailiff's and they fight in this three-person world; the duel kills him before `H-79` reads his ledger, and the arms' act
+    sets diverge far enough that a deposit ratio measures who was still acting, not the fan. The assertions are unchanged."""
+    return resolvable_verbs() - {"challenge"}
+
+
 def _w6_run(mode: str, seasons: int = 3, seed: int = 0, cap: int | None = None):
     from ..harness import headless as HL
     fx = DEFAULT_FIXTURES.sweep("fan_out_mode", mode)
@@ -3642,7 +3650,7 @@ def _w6_run(mode: str, seasons: int = 3, seed: int = 0, cap: int | None = None):
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
     dep = 0
     for _ in range(seasons):
-        dep += d.season(make_chooser(w.fixtures, mint, verbs=resolvable_verbs(),
+        dep += d.season(make_chooser(w.fixtures, mint, verbs=_no_duel_verbs(),
                      draw=draw_factory(w.world_seed, lambda: w.tick)),
                         None,
                         contest_max_depth=w.fixtures.get("contest_max_depth"))["deposits"]
@@ -3873,7 +3881,7 @@ def _r7_run(mode: str, seasons: int = 2, seed: int = 0):
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
     dep = 0
     for _ in range(seasons):
-        dep += d.season(make_chooser(w.fixtures, mint, verbs=resolvable_verbs(),
+        dep += d.season(make_chooser(w.fixtures, mint, verbs=_no_duel_verbs(),
                      draw=draw_factory(w.world_seed, lambda: w.tick)),
                         None,
                         contest_max_depth=w.fixtures.get("contest_max_depth"))["deposits"]
@@ -4783,7 +4791,7 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     # RE-ATTRIBUTED AT THE MERGE OF R04.c7 WITH MAIN (2026-12-17), AS THIS MESSAGE ASKS: the hearth read 8 x 6, then 7 x 4 with no granted transfer out of it --
     # ONE `requisition.taken` of 1 grain on `Hh` by `p_high` (season 7). A requisition moves the requisitioned rung's stores into the seat's treasury
     # (`effects_governance._eff_requisition`), an ACT, not a draw; the combined act mix (`commit`, `covenant` and `create_record` each drawn) reaches it.
-    # Its payload `amount` is what left: a band's share is floored and a share of 0 is declined, so a taken requisition of one unit took one.
+    # Its payload `amount` is what left: a band's share is rounded up (GOODS/2) and a share of 0 is declined, so a taken requisition of one unit took one.
     _hh_out += sum(int((a.payload or {}).get("amount", 0)) for a in d.resolved
                    if a.verb == "requisition" and (a.payload or {}).get("subject") == "Hh"
                    and any(e.kind == "requisition.taken" and d.act_of.get(e.id) is a for e in w.log))
@@ -5855,7 +5863,7 @@ def _h79_bailiff_subjects(seed: int = 0) -> dict:
         d = SeasonDriver(w)
         mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
         for _ in range(2):
-            d.season(make_chooser(w.fixtures, mint, verbs=resolvable_verbs(),
+            d.season(make_chooser(w.fixtures, mint, verbs=_no_duel_verbs(),
                      draw=draw_factory(w.world_seed, lambda: w.tick)),
                      None,
                      contest_max_depth=w.fixtures.get("contest_max_depth"))
@@ -8919,7 +8927,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # sixteenth entry, with its own measurement: `engine/season/tests/test_vb_d_orders.py::test_d3_a_writ_is_minted_at_every_band_with_its_force`
     # folds it through the real seam over 40 seeds (all four bands; the writ minted at each, its `force` the band).
     # v12 B21b.18 (CP-T09-09, AM-F-17): `conspire` IS contested (`a standing`, `retain`'s prize, against the man invited, `to`), the eighteenth entry, with its own measurement:
-    # `engine/season/tests/test_cp_t09_conspire.py` folds it through the real seam (the first act lays a plot, a won invitation to a held plot opens his `commit`, a lost one is `plot.refused`).
+    # `engine/season/tests/test_cp_t09_conspire.py` folds it through the real seam (the first act lays a plot, a won invitation to a held plot opens his `commit`, a lost one is `plot.declined`).
     # v12 B21b.16 (CP-T09-07 (a), AM-F-15): `retain` IS contested (`a standing`, `tell`'s and `issue`'s prize, against the person offered service, `to`), the
     # seventeenth entry, with its own measurement: `engine/season/tests/test_cp_t09_retain.py` folds it through the real seam (a won offer opens his `oblige`,
     # a lost one is `retain.declined`, and over dice seeds 0-9 a man with a rival tie declines more of the same offers).
