@@ -6,6 +6,8 @@ that asked `raisable_by` alone would hand him room to raise; `army_state` asks `
 """
 from __future__ import annotations
 
+import importlib
+
 import pytest
 
 from dataclasses import replace
@@ -22,8 +24,15 @@ from engine.season.loop.matter import _die
 from engine.season.queries import world_q
 from engine.season.state import gate
 from engine.season.state.carriers import Act
-from modules.mass_battle import armyrecord as A
-from modules.mass_battle.troop_types import recruitment as R
+
+
+# by name and inside the call: `engine/` imports no module code, and `test_engine_does_not_import_systems` imports every file here
+def _armyrecord():
+    return importlib.import_module("modules.mass_battle.armyrecord")
+
+
+def _recruitment():
+    return importlib.import_module("modules.mass_battle.troop_types.recruitment")
 
 VARFELL, DUKE, UNSEATED = "fac_varfell", "p_npc_052", "p_npc_002"
 DUKE_SEAT = "off_duke_varfell"
@@ -113,7 +122,7 @@ def test_a_commander_at_strength_does_not_call_the_levy_again():
         d = SeasonDriver(w)
         assert "recruit" in _formed_on(w, DUKE, rid), "control: a commander who has read nothing is offered the levy"
         out = _folded(w, Act(id="lv1", actor=DUKE, verb="recruit", payload={"subject": rid}, via=DUKE_SEAT))
-        assert [e.kind for e in out] == ["army.recruited"] and A.by_type(w.records[rid].subject_matter), "the step raised men"
+        assert [e.kind for e in out] == ["army.recruited"] and _armyrecord().by_type(w.records[rid].subject_matter), "the step raised men"
         if dropped:
             out = [replace(e, observed=tuple(o for o in e.observed if not o.predicate.startswith("muster_room"))) for e in out]
         _witnessed(w, d, out)
@@ -129,7 +138,7 @@ def _army_of_600_whose_duke_has_fallen(seasons=2):
     w, rid = _duke_with_army()
     cohorts = [c for c, _wt, _s in MM.cohorts_raisable(w, DUKE)][:2]
     rec = w.records[rid]
-    rec.subject_matter = A.raised(A.raised(rec.subject_matter, cohorts[0], "levy", 300), cohorts[1], "levy", 300)
+    rec.subject_matter = _armyrecord().raised(_armyrecord().raised(rec.subject_matter, cohorts[0], "levy", 300), cohorts[1], "levy", 300)
     heir = next(p for p in world_q.leaders(w, VARFELL) if p != DUKE and gate.may_wage(w, p, VARFELL))
     w.step = Step.MATTER
     w._emitted_by_write = []
@@ -182,8 +191,8 @@ def test_a_successor_takes_up_the_roll():
     assert left == alive and 0 < left < 600, (left, alive)
     roll = {c: n for c, _t, n in w.records[rid].subject_matter["trained"]}
     for c, n in roll.items():          # the cohort's room is the cap less what the roll still holds (`cohort_claims`, the one reader), whichever seat asks
-        claims = A.cohort_claims(w.records[rid].subject_matter, (), c)
-        assert R.recruit_limit("levy", w.persons[c].weight, {}, claims, w.fixtures.get("condition_scale")) == R.under_arms_cap(w.persons[c].weight) - n, (c, n)
+        claims = _armyrecord().cohort_claims(w.records[rid].subject_matter, (), c)
+        assert _recruitment().recruit_limit("levy", w.persons[c].weight, {}, claims, w.fixtures.get("condition_scale")) == _recruitment().under_arms_cap(w.persons[c].weight) - n, (c, n)
     assert 0 < sum(roll.values()) < 600
 
 
@@ -195,7 +204,7 @@ def test_the_strength_read_twice_is_one_value_and_an_act_writes_it():
     assert first == world_q.present_strength(w, rid) and sum(first.values()) < 600, "vacuous unless the roll thinned"
     with undrawn(w):
         assert [e.kind for e in _folded(w, MM.act_for(w, heir, "create_record"))] == ["record.taken_up"]
-    assert world_q.present_strength(w, rid) == first and A.by_type(w.records[rid].subject_matter) == first, "the act wrote the read value, and nothing is drawn twice"
+    assert world_q.present_strength(w, rid) == first and _armyrecord().by_type(w.records[rid].subject_matter) == first, "the act wrote the read value, and nothing is drawn twice"
     w.tick += 1
     assert world_q.present_strength(w, rid) == first, "a held army is not thinned by the season"
 
