@@ -5,6 +5,8 @@ venue fragment at all, which must build none of them and house every person exac
 """
 from __future__ import annotations
 
+from collections import Counter
+
 import pytest
 
 from ..boot import realm
@@ -47,8 +49,9 @@ def test_every_settlement_gains_its_own_buildings_and_nobody_moves(built):
 
 
 def test_two_towns_of_one_type_no_longer_answer_alike(built):
-    """Each pair the card must tell apart: the same Sites in the control, different Sites as shipped."""
+    """Each pair the card must tell apart: the fragment gives the two different Sites. Read as what the fragment ADDS to each, so another
+    card's change to the ground (SIT-1) does not move the reading."""
     shipped, control = built
+    added = lambda sid: Counter(_signature(shipped, sid)) - Counter(_signature(control, sid))
     for a, b in [('S-032', 'S-033'), ('S-028', 'S-034'), ('S-032', 'S-034'), ('S-033', 'S-034')]:
-        assert _signature(control, a) == _signature(control, b), (a, b)
-        assert _signature(shipped, a) != _signature(shipped, b), (a, b)
+        assert added(a) != added(b), (a, b)
