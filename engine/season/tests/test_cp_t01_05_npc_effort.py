@@ -196,11 +196,12 @@ def test_c_meetings_with_an_effort_candidate_are_never_overspent(cells, monkeypa
 
 
 def test_c_a_thing_done_alone_takes_its_day_again_for_effort_and_long_work_is_done_plain():
-    """`examine` takes a day and is nobody's meeting: at effort 1 it takes two. `research` takes ten and has them all: it is done without the effort (M.D8), not skipped."""
-    def pack(verb):
-        sc, = CH.pack_scenes(_person(), [Candidate(verb, "s_x", {EFFORT: 1})], Allowance(5, wrote=5, day=1, last=90), DEFAULT_FIXTURES, lambda *a: ":".join(a))
+    """`examine` takes a day and is nobody's meeting: at effort 1 it takes two. `research` takes ten and has them all: it is done without the effort (M.D8), not skipped; so is `examine` on
+    the season's last day."""
+    def pack(verb, end=90):
+        sc, = CH.pack_scenes(_person(), [Candidate(verb, "s_x", {EFFORT: 1})], Allowance(5, wrote=5, day=1, last=90, end=end), DEFAULT_FIXTURES, lambda *a: ":".join(a))
         return effort_of(sc.acts[0]), sc.days
-    assert pack("examine") == (1, 2) and pack("research") == (0, 10)
+    assert pack("examine") == (1, 2) and pack("research") == (0, 10) and pack("examine", 1) == (0, 1)
 
 
 def test_effort_scenes_are_packed_by_slots_not_by_count(cells, monkeypatch):

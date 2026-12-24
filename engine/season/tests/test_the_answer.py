@@ -1,0 +1,215 @@
+"""v17 M.D3 (DAYS-ANSWER): GOING TO SOMEONE ASKS FOR THEIR DAY, AND THEY ANSWER. The worlds are `probes.tiny_world` and hand-written choosers; none needs more than two seasons."""
+
+from __future__ import annotations
+
+import random
+
+import pytest
+
+from ..data.days import LATER, NO, YES
+from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED
+from ..decision.choose import Request, answer_request, settle_requests
+from ..harness import probes as P
+from ..loop import deliberate as DEL
+from ..loop.driver import SeasonDriver
+from ..state.carriers import Act, Claim, Tenure
+from ..state.world import canonical, decode, encode
+
+A, B, C = "p_other", "p_mid", "p_low"       # three who stand in one settlement
+
+
+def _tie(who, to, n=0):
+    return Act(f"a_{who}_{to}_{n}", who, "tie", payload={"subject": to, "to": to})
+
+
+def _busy(who, n):
+    """`n` things of their own that take a day each."""
+    return [Act(f"a_{who}_own_{k}", who, "survey", payload={"subject": f"x_{k}"}) for k in range(n)]
+
+
+def _town(*callers):
+    """The world, in which each caller has heard of `B`: nobody makes a bond with someone he knows nothing of."""
+    w = P.tiny_world()
+    for pid in callers or (A,):
+        w.persons[pid].ledger.append(Claim(f"c_knows_{pid}", pid, B, "seen", True, w.tick, "firsthand", 100, "own"))
+    return w
+
+
+class Run:
+    """A driver over `plan(pid, lap) -> [Act]`; `said` overrides the computed answer; `left` is what each was told they may still start, by (season, lap)."""
+
+    def __init__(self, w, plan, said=None):
+        self.w, self.d, self.left = w, SeasonDriver(w), {}
+
+        def choose(p, v, s, ask):
+            self.left[p.id, w.tick, self.d.lap] = int(ask())
+            return plan(p.id, self.d.lap)
+        if said is not None:
+            choose.answer = lambda p, v, act: said(p.id, act)
+        self.choose = choose
+
+    def season(self):
+        self.d.season(self.choose, None, contest_max_depth=1)
+        return self
+
+    def events(self, kind):
+        return [e for e in self.w.log if e.kind == kind]
+
+
+def _grudge(w, who, toward):
+    w.persons[who].stance.append((toward, -5.0, 5.0))
+
+
+def test_a_grudge_is_a_no_that_costs_the_asker_the_day_and_no_count_and_both_remember():
+    w = _town()
+    _grudge(w, B, A)
+    r = Run(w, lambda pid, lap: [_tie(A, B, lap)] if pid == A and lap in (0, 1) else [])
+    seen = {}
+    release = r.d.resolve
+    r.d.resolve = lambda t, acts, depth, scenes=None: (seen.setdefault(r.d.lap, {k: set(x) for k, x in r.d._busy.items()}), release(t, acts, depth, scenes=scenes))[1]
+    r.season()
+    no, = r.events(APPROACH_REFUSED)
+    assert (no.day, no.degree, no.changes) == (1, None, []) and len(w.acts) == 1, "once: the second asking is not made while nothing new is heard"
+    assert r.left[A, 0, 0] == r.left[A, 0, 1] == r.left[A, 0, 4], r.left
+    assert seen[0].get(A) == {1} and not seen[0].get(B), seen[0]
+    holders = {pid for pid, p in w.persons.items() if any(c.predicate == APPROACH_REFUSED for c in p.ledger)}
+    assert holders == {A, B}, holders
+    assert not [e for e in w.log if e.kind.startswith("tie.")], "the act itself is not folded"
+
+
+@pytest.mark.parametrize("news,asked_again", [(None, False), (dict(source="firsthand", doer=A), False), (dict(source="told_by", chain=(C,)), True)])
+def test_the_no_stands_into_the_next_season_until_somebody_elses_news(news, asked_again):
+    """Nothing heard, a claim of the asker's own doing, and word from a third person."""
+    w = _town()
+    _grudge(w, B, A)
+    r = Run(w, lambda pid, lap: [_tie(A, B, w.tick)] if pid == A and lap == 0 else []).season()
+    if news:
+        w.persons[A].ledger.append(Claim("c_news", A, B, "seen", True, w.tick, confidence=100, visibility="own", lap=1, **news))
+    r.season()
+    assert len(r.events(APPROACH_REFUSED)) == 1 + asked_again
+
+
+def test_with_no_day_left_the_answer_is_another_day_and_the_count_falls_only_when_it_is_held():
+    w = _town()
+    r = Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else _busy(B, 18) if pid == B else []) if lap == 0 else []).season()
+    put_off, = r.events(APPROACH_DEFERRED)
+    assert put_off.day == 1 and not w.booked
+    held = [a for a in w.acts if a.verb == "tie" and a.day != 1]
+    assert [a.day for a in held] == [19], "the first day of the next stretch"
+    assert [e.day for e in w.log if held[0].id in e.causes and not e.kind.startswith("claim.")][:1] == [19]
+    assert r.left[A, 0, 1] == r.left[A, 0, 0] - 1, "one of the five is held back while it is promised"
+    assert r.d._spent[A, "met"] == 1
+
+
+def test_a_meeting_put_off_from_the_last_stretch_is_held_next_season_and_is_state():
+    w = _town()
+    r = Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else _busy(B, 18) if pid == B else []) if (w.tick, lap) == (0, 4) else []).season()
+    b, = w.booked
+    assert (b["season"], b["day"], b["asker"], b["asked"]) == (1, 1, A, B)
+    assert r.d._spent.get((A, "met"), 0) == 0
+    told = w.content_hash()
+    back = decode(encode(w), w.fixtures).world
+    assert canonical(back.booked) == canonical(w.booked), "it is saved with the world"
+    w.booked[0]["day"] = 2
+    assert w.content_hash() != told, "and hashed"
+    w.booked[0]["day"] = 1
+    r.season()
+    assert not w.booked and r.left[A, 1, 0] == r.left[A, 0, 0] - 1
+    assert r.d._spent[A, "met"] == 1, "and it is one of that season's five"
+
+
+def test_a_yes_takes_the_day_of_both_and_moves_to_the_first_both_have_free():
+    w = _town()
+    r = Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else _busy(B, 3) if pid == B else []) if lap == 0 else [], lambda pid, act: YES)
+    days = {}
+    resolve = r.d.resolve
+    r.d.resolve = lambda t, acts, depth, scenes=None: (days.setdefault(r.d.lap, {k: set(x) for k, x in r.d._busy.items()}), resolve(t, acts, depth, scenes=scenes))[1]
+    r.season()
+    assert [a.day for a in w.acts if a.verb == "tie"] == [4]
+    assert days[0][A] == {4} and days[0][B] == {1, 2, 3, 4}, "he had not set out, so waiting costs him nothing"
+    assert r.d._spent[A, "met"] == 1 and (B, "met") not in r.d._spent, "being asked spends none of theirs"
+
+
+def test_a_promised_meeting_lapses_when_one_of_them_cannot_be_met_and_the_other_learns_why():
+    for how, why in (("dies", "dead"), ("held", "held"), ("goes", "elsewhere")):
+        w = _town()
+        r = Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else _busy(B, 18) if pid == B else []) if lap == 0 else [])
+        fall_due = r.d.fall_due
+
+        def between(t, day):
+            if day == 19 and w.booked:
+                if how == "dies":
+                    w.persons.pop(B)
+                elif how == "held":
+                    w.add_tenure(Tenure("t_cell", B, "off_duke", "detain", since=w.tick))
+                else:
+                    next(t for t in w.persons[B].tenures if t.kind == "contain" and t.live).until = w.tick
+                w.discard_caches()
+            return fall_due(t, day)
+        r.d.fall_due = between
+        r.season()
+        gone, = r.events(APPROACH_LAPSED)
+        assert gone.day == 19 and not w.booked and r.d._spent.get((A, "met"), 0) == 0, how
+        assert [c.value for c in w.persons[A].ledger if (c.subject, c.predicate) == (B, APPROACH_LAPSED) and c.value is not True] == [why], how
+
+
+def test_force_asks_nobody_and_neither_does_a_word_in_passing():
+    w = P.tiny_world()
+    asked = []
+    r = Run(w, lambda pid, lap: [Act("a_f", A, "fight", payload={"subject": B}), Act("a_t", A, "tell", payload={"subject": "S", "to": C})] if (pid, lap) == (A, 0) else [],
+            lambda pid, act: asked.append((pid, act.verb)) or NO).season()
+    assert not asked and not r.events(APPROACH_REFUSED)
+
+
+def test_a_meeting_that_means_force_asks_nobody_whatever_else_is_done_in_it():
+    from ..state.carriers import Scene
+    w = _town()
+    asked = []
+    r = Run(w, lambda pid, lap: [Scene("sc_x", A, [_tie(A, B), Act("a_f", A, "fight", payload={"subject": B})])] if (pid, lap) == (A, 0) else [],
+            lambda pid, act: asked.append(pid) or NO).season()
+    assert not asked and {a.verb for a in w.acts} >= {"tie", "fight"} and not r.events(APPROACH_REFUSED)
+
+
+def test_a_meeting_is_not_moved_past_the_day_one_of_them_sets_out():
+    w = _town()
+    r = Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else [Act("a_go", B, "move", payload={"subject": "S"})] if pid == B else []) if lap == 0 else [],
+            lambda pid, act: YES).season()
+    assert len(r.events(APPROACH_DEFERRED)) == 1, "day 2 is free for both, and one of them has left by then"
+    assert r.left[B, 0, 1] == 5
+
+
+def test_a_promise_that_lapses_after_the_world_is_loaded_is_still_told():
+    w = _town()
+    Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else _busy(B, 18) if pid == B else []) if lap == 4 else []).season()
+    back = decode(encode(w), w.fixtures).world
+    back.persons.pop(B)
+    r = Run(back, lambda pid, lap: []).season()
+    assert len(r.events(APPROACH_LAPSED)) == 1
+    assert "dead" in [c.value for c in back.persons[A].ledger if c.predicate == APPROACH_LAPSED]
+
+
+def test_two_callers_for_one_day_get_the_same_answers_whatever_order_people_are_stored_in(monkeypatch):
+    def run(shuffle):
+        w = _town(A, C, "p_high")
+        monkeypatch.setattr(DEL, "deliberation_order", lambda w: random.Random(shuffle).sample(list(w.persons.values()), len(w.persons)))
+        r = Run(w, lambda pid, lap: ([_tie(pid, B)] if pid in (A, C, "p_high") else _busy(B, 17) if pid == B else []) if lap == 0 else [], lambda pid, act: YES).season()
+        return sorted((a.actor, a.day) for a in w.acts if a.verb == "tie"), len(r.events(APPROACH_DEFERRED)), w.content_hash()
+    got = [run(n) for n in range(4)]
+    assert all(x == got[0] for x in got) and got[0][1] == 2, got[0]
+    assert sorted(day for _who, day in got[0][0]) == [1, 1, 18, 19, 20], "one on the day left, the others on the first two of the next stretch"
+
+
+def test_the_score_is_the_one_they_already_have():
+    w, fx = P.tiny_world(), DEFAULT_FIXTURES
+    assert answer_request(w.persons[B], None, _tie(A, B), fx) == YES, "a stranger with an ordinary matter is received"
+    _grudge(w, B, A)
+    assert answer_request(w.persons[B], None, _tie(A, B), fx) == NO
+    assert answer_request(w.persons[B], None, _tie(C, B), fx) == YES, "the grudge is toward one person"
+
+
+def test_a_cohort_gives_no_day_and_never_puts_anyone_off():
+    full = {(0, day) for day in range(1, 19)}
+    got = settle_requests([Request("s", A, "coh", (3,), YES, True)], {A: {(0, 3)}, "coh": set(full)}, DEFAULT_FIXTURES, 0, 18)
+    assert got == {"s": (YES, (0, 3))}
+    assert settle_requests([Request("s", A, B, (3,), LATER)], {A: {(0, 3)}, B: set()}, DEFAULT_FIXTURES, 0, 18) == {"s": (LATER, (0, 19))}

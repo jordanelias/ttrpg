@@ -160,7 +160,7 @@ def test_a_watch_sees_every_day_it_lasts_and_no_other():
 
 
 def test_long_work_is_done_without_effort_and_the_days_beside_it_are_counted_once():
-    sc, = pack_scenes(Person("p_a"), [Candidate("research", "s_x", {EFFORT: 2})], Allowance(5, wrote=5, day=85, last=90), DEFAULT_FIXTURES, lambda *a: ":".join(a))
+    sc, = pack_scenes(Person("p_a"), [Candidate("research", "s_x", {EFFORT: 2})], Allowance(5, wrote=5, day=85, last=90, end=90), DEFAULT_FIXTURES, lambda *a: ":".join(a))
     assert (effort_of(sc.acts[0]), sc.days) == (0, 10)
     assert take_days(1, 0, 20, WORK, False) == (1, 2, 20)
     assert take_days(2, 20, 1, "met", True) == (2, 3, 21) and take_days(2, 20, 1, "own", False) == (21, 22, 20)

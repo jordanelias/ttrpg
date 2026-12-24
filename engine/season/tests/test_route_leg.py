@@ -132,8 +132,8 @@ def test_off_arm_charges_one_point(realm):
 
 
 def test_on_arm_prices_a_far_move_above_a_near_one(realm):
-    """`on`: the journey costs a day for each of its leg's points (the world-side `leg_points` is the oracle); it is begun however few
-    days are left of the season (v17 M.D8)."""
+    """`on`: the journey costs a day for each of its leg's points (the world-side `leg_points` is the oracle); a person with fewer days before the season ends leaves
+    it undone."""
     on, geo = realm.fixtures.sweep("route_pricing", "on"), geo_data.geography()
     _, here = _settler(realm)
     by_points = {r: world_q.leg_points(realm, here, r) for r in sorted(geo_data.settlement_by_rung(geo)) if r != here}
@@ -142,7 +142,7 @@ def test_on_arm_prices_a_far_move_above_a_near_one(realm):
     (near_scene,), (far_scene,) = _journey_scenes(realm, on, near), _journey_scenes(realm, on, far)
     assert near_scene.days == 1
     assert far_scene.days == by_points[far] > near_scene.days
-    assert len(_journey_scenes(realm, on, far, budget=Allowance(5, wrote=5, day=90, last=90))) == 1
+    assert _journey_scenes(realm, on, far, budget=Allowance(5, wrote=5, day=1, last=90, end=by_points[far] - 1)) == []
 
 
 # --- B12b.10: the journey appends one leg per point of its price -------------------------------------------------------------------------------

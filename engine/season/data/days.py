@@ -34,6 +34,16 @@ def day_from(fx, season: int, when: tuple) -> int:
     return (when[0] - season) * season_days(fx) + when[1]
 
 
+def first_free(fx, taken, when: tuple, days: int, last: Optional[tuple] = None) -> Optional[tuple]:
+    """The first `(season, day)` from `when` on where `days` running days of one season are none of them in `taken` (a set of such days); `None` where it would begin after `last`."""
+    while last is None or when <= last:
+        season, day = when
+        if day + days - 1 <= season_days(fx) and not any((season, day + n) in taken for n in range(days)):
+            return when
+        when = day_after(fx, when, 1)
+    return None
+
+
 def due_day(date: dict) -> int:
     """The day of its season a `Date` falls on: `due_day`, else the season's first (a Date that names only its season)."""
     return int(date.get("due_day") or FIRST_DAY)
@@ -45,6 +55,10 @@ def due_day(date: dict) -> int:
 # `WORK` (M.D8): long work, more than one day's of something done at a place: it holds him there until its days are done (`state/carriers.py::Underway`).
 MET, WROTE, ORDER, REPLY, SMALL, SITTING, OWN, WORK = "met", "wrote", "order", "reply", "small", "sitting", "own", "work"
 LETTERS = (WROTE, ORDER, REPLY)                 # what is sent in writing
+
+
+# v17 M.D3: WHAT A PERSON SAYS TO SOMEONE WHO COMES TO THEM: yes, no, or another day.
+YES, NO, LATER = "yes", "no", "later"
 
 
 class Reach(NamedTuple):

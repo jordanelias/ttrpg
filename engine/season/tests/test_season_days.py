@@ -118,7 +118,7 @@ def test_a_stretch_is_folded_day_by_day_and_the_log_of_day_three_is_there_on_day
 
 def _allow(**kw):
     """A whole season's allowance in a stretch of ninety days, less what `kw` says."""
-    base = dict(met=5, wrote=5, day=1, last=90)
+    base = dict(met=5, wrote=5, day=1, last=90, end=90)
     base.update(kw)
     return Allowance(base.pop("met"), **base)
 
@@ -154,6 +154,7 @@ def test_days_run_out_and_long_work_is_begun_though_it_runs_past_the_season_end(
     works = [Candidate("examine", f"s_{n}") for n in range(30)]
     assert len(_pack(works, _allow(last=18))) == 18, "a day each, and nothing begins after the stretch"
     assert [sc.acts[0].verb for sc in _pack([Candidate("build", "s_0"), Candidate("examine", "s_1")], _allow(day=70, last=72))] == ["build"], "thirty days from day 70 (M.D8); what cannot be done beside it waits"
+    assert _pack([Candidate("covenant", "t_x", {"to": "p_b"})], _allow(day=89)) == [], "a meeting is not begun that would run past the season"
 
 
 def test_a_plain_number_and_a_full_day_still_leave_writing_open():
