@@ -4739,12 +4739,13 @@ def upkeep_of(w: World, office_id: str) -> int:
     return v
 
 
-def ambitions(w: World, p: Person) -> list:
+def ambitions(w: World, p: Person, ended: bool = False) -> list:
     """WHAT THIS PERSON IS COMMITTED TO AS AN OUGHT: the Proposition ids on `p`'s own LIVE `commit`
     edges whose Proposition (looked up in `w.propositions`) is mood OUGHT, in the order the edges
     were opened, each once. Plan position `17`; `R-06`'s *"a READ over it"*. A belief is a `commit`
     to an OUGHT, not a field (`04` PART D row 44), so this READS the edge and keeps nothing: it is
-    computed when asked and never stored.
+    computed when asked and never stored. `ended=True` also reads the edges since released
+    (`harness/spans.py`, to say an aim was dropped); every decision reads the live ones.
 
     ⚠ IT LIVES HERE, NOT IN `person_q`, BECAUSE IT READS A STORE. A `commit` edge's object is only
     an id, and the same edge kind also binds a person to a faction, a treaty and a WAR, so the edge
@@ -4768,7 +4769,7 @@ def ambitions(w: World, p: Person) -> list:
     Q4 calls this once per person per deliberation."""
     out: list = []
     for t in p.tenures:
-        if t.kind != "commit" or not t.live or t.object in out:
+        if t.kind != "commit" or not (t.live or ended) or t.object in out:
             continue
         prop = w.propositions.get(t.object)
         if prop is not None and str(prop.mood).upper() == "OUGHT":
