@@ -36,6 +36,7 @@ from ..data.matrix import Step, WriteClass
 from ..data.requires import CELL_STEMS, REQUIRES_STEMS, UNKNOWN, WORLD_ONLY_STEMS, Relation, build_typed_requires
 from ..data.rosters import CHALLENGE_TERMS, COMBAT_BANDS
 from ..data.verbs import KIND_VERB, RECORD_REFERENT_KINDS, VERB_TABLE
+from ..decision.options import holds_own_document
 from ..gaps import Forbidden
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
@@ -442,6 +443,14 @@ def test_once_the_decline_has_been_read_the_challenge_cannot_be_fought():
     w, d, _ = _spoken()
     _next_season(w, d)
     assert _declined(w) and world_q.challenges_heard(w, w.persons[ACC]) == ()
+
+
+def test_a_laughed_off_challenger_can_challenge_again():
+    """The paper stays in his hand, but the room laughed: by his own ledger it is closed, so it declines no new `challenge` of his. CONTROL: one that
+    landed still does."""
+    for band, holds in ((Degree.FAILURE, False), (Degree.SUCCESS, True)):
+        w, d, _ = _spoken(band)
+        assert holds_own_document(w.persons[CHAL], "challenge") == holds, band
 
 
 def test_a_laughed_off_challenge_stands_and_refusing_it_costs_nothing():
