@@ -12,10 +12,12 @@ from __future__ import annotations
 
 from engine.season.data.verbs import VERB_TABLE
 from engine.season.epistemic import SEEN_PREDICATE, Seen
-from engine.season.state.carriers import Claim
+from engine.season.queries.person_q import content_value
+from engine.season.state.carriers import Claim, Question, Record, Tenure
 
 from .test_cr28_propositions_heard import HEARD, _question, _utter_witnessed
 from .test_in53_vacancy_need import _formed, _know
+from .test_larder_reach import S, _reeve_world, _requisitions, _tell
 from .test_works_founding import ABSENT, PRESENT, _world
 
 
@@ -73,3 +75,85 @@ def test_covenant_forms_only_on_a_proposition():
     covenants = [c for c in _formed(w, PRESENT, _question(w, PRESENT)) if c.verb == "covenant"]
     assert covenants and {c.subject for c in covenants} == {HEARD}, covenants
     assert VERB_TABLE["covenant"].referent_class == "Proposition"
+
+
+# --- v17 OFFER/1: NOT SOMEONE ALREADY FOUND ABSENT ----------------------------------------------
+
+def _found_absent(w, pid, who, when=2, cid="c_absent"):
+    """The claim a refused `with` leaves its actor (`rosters.yaml: absence_claim`): `who` was not where `pid` sought him."""
+    w.persons[pid].ledger.append(Claim(cid, pid, who, "absent", "S", when, "firsthand", 100, "own", 0))
+
+
+def _heard_of(w, pid, who):
+    """A claim about `who` that names him and makes him no known person (nobody told it, nobody saw him): a `claim_landed` question then carries him as its referent."""
+    w.persons[pid].ledger.append(Claim("c_heard_of", pid, who, "person.wounded", True, w.tick, "firsthand", 100, "own"))
+
+
+def _moved(w, pid):
+    w.persons[pid].ledger.append(Claim("c_moved", pid, pid, "travel.moved", "Hh", w.tick, "firsthand", 100, "own", 1))
+
+
+def test_offer1_a_person_only_heard_of_and_found_absent_is_not_approached():
+    """W3, change 1: a person only heard of is tried once; after a `with` refusal left an `absent` claim, no act asking him to be there forms, until the actor travels."""
+    w, _ = _world(telling_hearers="seen_since_move")
+    _heard_of(w, PRESENT, ABSENT)
+    assert _on_subject(w, PRESENT, ABSENT), "never sighted and never found absent: he may still be tried once (`04` C.3)"
+    _found_absent(w, PRESENT, ABSENT, when=w.tick)
+    assert _on_subject(w, PRESENT, ABSENT) == []
+    _moved(w, PRESENT)                                   # travelled since: the absence is stale
+    assert _on_subject(w, PRESENT, ABSENT)
+
+
+def test_offer1_a_requisition_asks_what_the_taking_store_is_short_of():
+    """W3: the levy's `amount` is the seat rung's known shortfall of the matter taken (`transfer`'s reader); with no such news it is the fixture's one unit."""
+    w = _reeve_world()
+    _tell(w, S.GRANARY, 60)
+    seat = w.offices[S.REEVE_SEAT].rung
+    assert [a.payload["amount"] for a in _requisitions(w)] == [w.fixtures.get("default_transfer_amount")]
+    ledger = w.persons[S.REEVE].ledger
+    ledger.append(Claim("c_short", S.REEVE, seat, "shortfall:salt", 7, w.tick, "firsthand", 100, "own"))
+    assert [a.payload["amount"] for a in _requisitions(w)] == [w.fixtures.get("default_transfer_amount")], "a salt shortfall is no measure of grain"
+    ledger.append(Claim("c_short_g", S.REEVE, seat, "shortfall:grain", 9, w.tick, "firsthand", 100, "own"))
+    assert [a.payload["amount"] for a in _requisitions(w)] == [9]
+    _tell(w, S.GRANARY, 5, when=w.tick)                  # newer news: the store holds less than the seat is short of
+    assert [a.payload["amount"] for a in _requisitions(w)] == [5], "a levy larger than the known stock forms none at all"
+
+
+def test_offer1_a_requisition_never_asks_more_than_he_believes_the_store_holds():
+    """A later-lap, weaker claim is the newest but not the believed one: capping at it alone formed no levy."""
+    w = _reeve_world()
+    ledger = w.persons[S.REEVE].ledger
+    ledger.append(Claim("c_short", S.REEVE, w.offices[S.REEVE_SEAT].rung, "shortfall:grain", 9, w.tick, "firsthand", 100, "own"))
+    ledger.append(Claim("c_strong", S.REEVE, S.GRANARY, "stores:grain", 3, w.tick, "firsthand", 100, "own"))
+    ledger.append(Claim("c_weak", S.REEVE, S.GRANARY, "stores:grain", 50, w.tick, "inferred", 40, "own", 1))
+    assert [a.payload["amount"] for a in _requisitions(w)] == [3]
+
+
+def test_offer1_a_paper_is_not_tendered_to_an_addressee_found_absent():
+    """A refused `give` never reads the addressee's existence, so he stays unknown and the absence is the only thing stopping a retry."""
+    w, _ = _world(telling_hearers="seen_since_move")
+    w.records["rec_p"] = Record("rec_p", "S", "petition", subject_matter={"terms": "S", "to": [ABSENT], "from": PRESENT})
+    w.add_tenure(Tenure("t_rec_p", PRESENT, "rec_p", "hold", since=0))
+    p = w.persons[PRESENT]
+    p.ledger.append(Claim("c_rec_p", PRESENT, "rec_p", "content:petition", content_value(w.records["rec_p"].subject_matter), 0, "firsthand", 100, "own"))
+    tenders = lambda: [c for c in _formed(w, PRESENT, Question("q_give", "claim_landed", ("rec_p",), None)) if c.verb == "give" and (c.operands or {}).get("to") == ABSENT]
+    assert tenders(), "the control forms no tender: the planted absence below cannot show a removal"
+    _found_absent(w, PRESENT, ABSENT, when=w.tick)
+    assert tenders() == []
+    _moved(w, PRESENT)
+    assert tenders()
+
+
+def test_offer6_no_tend_where_his_own_news_says_the_store_is_empty():
+    """v17 OFFER/6: a tender whose newest claim about where he stands shows no store is offered no `tend`; CONTROL, with no news or a stocked store he is."""
+    from .test_hunger import PLANTED_BODY, _shared_world, place_person
+    w = _shared_world({"grain": 8, "salt": 4})
+    place_person(w, "tender", "tender", "S", body=PLANTED_BODY)
+    w.persons["tender"].ledger.append(Claim("c_hurt", "tender", "c0", "body", 10, w.tick, "firsthand", 100, "own"))
+    q = Question("q_tend", "claim_landed", ("c0",), "c_hurt", classes=(("c0", "Wounded"),))
+    tends = lambda: [c for c in _formed(w, "tender", q) if c.verb == "tend" and c.subject == "c0"]
+    assert tends(), "no control tend: the planted empty store below cannot show a removal"
+    w.persons["tender"].ledger.append(Claim("c_empty", "tender", "S", "stores:grain", 0, w.tick, "firsthand", 100, "own"))
+    assert tends() == []
+    w.persons["tender"].ledger.append(Claim("c_full", "tender", "S", "stores:grain", 5, w.tick, "firsthand", 100, "own", 1))
+    assert tends()

@@ -40,7 +40,7 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..state.carriers import Act, Claim, Event, Said, View
 from ..state.ids import H
-from .test_u7_remit import _knows
+from .test_u7_remit import _knows, _wronged
 
 BAILIFF = "p_high"
 ORIGIN = "p_low"                    # told p_mid; never spoke to the bailiff
@@ -192,6 +192,7 @@ def test_step23_he_opens_a_case_against_one_of_them_who_may_have_said_nothing(mo
     _matter(w, d)
     bailiff = w.persons[BAILIFF]
     q, = _crossing_question(w)
+    _wronged(w, BAILIFF, ORIGIN)                                # v17 OFFER/2: a case is opened on a wrong he holds (after the crossing, so it is not one of its causes)
     cands = [c for c in opening_set(bailiff, View(BAILIFF, [], w.fixtures.get("view_k"), q), q, w.fixtures)
              if c.verb == "open_case" and c.subject == ORIGIN]
     assert cands, "no `open_case` on the silent origin formed from the crossing's question"
@@ -220,6 +221,7 @@ def test_step23_cp_t05_04_the_shipped_row_opens_the_case_on_the_origin_only_wher
     q, = _crossing_question(w)
     view = View(BAILIFF, [], w.fixtures.get("view_k"), q)
     assert q.classes == () and q.referents == TELLERS, q
+    _wronged(w, BAILIFF, ORIGIN)                                # v17 OFFER/2: he holds a wrong of the origin, so only the CLASS withholds `open_case` below
     assert not [c for c in opening_set(bailiff, view, q, w.fixtures) if c.verb == "open_case"]
     answered = world_q._stamped(q, world_q.own_referents_of_class(w, q), w)
     assert answered.classes == tuple((t, "Person") for t in TELLERS), answered
