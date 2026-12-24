@@ -112,6 +112,12 @@ def test_fever_lowers_the_household_and_flux_thins_the_garrison():
         if e.kind == "body.changed" and e.changes[0].subject in men:
             first.setdefault(e.changes[0].subject, e)
     assert set(first) == set(men) and all(fell[0].id in e.causes for e in first.values()), "the sickness cites its card"
+    loses = _card("c_h", family="sickness", kind="garrison", scale="settlement")
+    loses["effects"] = [{"kind": "garrison_loss", "per_mille": 250}]
+    card, = _deck(loses)
+    for m in (m for r in posts for m in matter._guard_cohorts(w, r)):
+        w.persons[m].weight = 2
+    assert matter._places_for(w, card, {}) == [], "no heads to lose, no such card"
     w.persons[men[0]].weight = 2
     matter.CARD_EFFECTS["garrison_loss"](w, mint_token(w, WriteClass.MATTER), place, {"per_mille": 250}, ROOT)
     assert w.persons[men[0]].weight == 2, "never below a cohort of two"

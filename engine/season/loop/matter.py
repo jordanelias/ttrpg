@@ -670,6 +670,8 @@ def _places_for(w: "World", card, seen: dict) -> list:
                   and (p := world_q.place_of(w, t.subject)) in w.rungs]
     else:
         places = PLACE_FINDERS[card.place_kind](w)
+    if any(kind == "garrison_loss" for kind, _ in card.effects):          # only where there are heads to lose (two is the floor)
+        places = [p for p in places if any(w.persons[m].weight > 2 for m in _guard_cohorts(w, p))]
     return [p for p in places if PLACE_CONDITIONS[card.condition](w, p, seen)]
 
 
@@ -700,8 +702,11 @@ def _card_store_share(w: "World", token: Token, place: str, args: dict, cause: s
     lost = -(-(-most) * args["per_mille"] // PER_MILLE)
     if lost:
         rung = w.rungs[rid]
-        w.write("stores", token, lambda: rung.stores.update({kind: -most - lost}), record_kind="Rung", fieldname="stores", driver="Event",
-                emits="stores.changed", subject=rid, causes=[cause])
+        left = {kind: -most - lost}
+        # A store emptied has no later debit or spoilage write to report it, so this one does.
+        seen = _stock_report(w, rid, left, w.fixtures.get("stock_report"), {}, spoiled=True) if not left[kind] else ()
+        w.write("stores", token, lambda: rung.stores.update(left), record_kind="Rung", fieldname="stores", driver="Event",
+                emits="stores.changed", subject=rid, causes=[cause], observed=seen)
     return []
 
 
@@ -1180,7 +1185,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                                   fell.id if fell else None))
         # B12b.36 (`07_SE_population_census` (b), (c)): A STARVING COHORT THINS BEFORE IT DIES. `famine_loss` is the per-mille of its weight a cohort whose body stands
         # under the lowest body band's floor loses this season; 0 is THE CONTROL (no read of the floor, no write, death at body 0 as before). The cause is the
-        # `body.changed` just written (`fell`), not a log search. `Person.weight` has THREE runtime writers, both at MATTER: this thinning and the regrowth below (B12b.38, `weight.changed`). ⚠ THE LAYER AMBIGUITY, NAMED AND PICKED (layer-conformance B4):
+        # `body.changed` just written (`fell`), not a log search. `Person.weight` has THREE runtime writers, all at MATTER: this thinning, the regrowth below (B12b.38, `weight.changed`) and a card (`_card_garrison_loss`). ⚠ THE LAYER AMBIGUITY, NAMED AND PICKED (layer-conformance B4):
         # `04` §A.2 lists `weight` under `loop/census`; `holonic` §25 and §29 put deaths at MATTER and bar a clock at CENSUS. The cell is `[MAT, CEN]` (the write matrix),
         # the thinning is written here beside the death it defers, and CENSUS keeps individuation; `04` is not edited.
         loss = w.fixtures.get("famine_loss")
