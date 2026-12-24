@@ -899,12 +899,18 @@ READS_OTHERWISE_STEM = "reads_otherwise"
 # (`queries/world_q.py::sitting_asked`), `determine`'s sixth conjunct. `fresh` -- *is the matter free to be put before a room again*: no `dismissed` stage names it and no `matter.lapsed` Event cites
 # its docket item, within `docket_lapse` seasons (`world_q.reopening_barred`, the one owner), `open_case`'s and `carry`'s last conjunct; the act that carries `new_items` is read with `fresh` waived
 # (`WorldReader`'s `waived`, `loop/resolve.py::_admits`: a typed conjunct cannot ask about the act's own payload, `04` §F.24a). Both WORLD-ONLY (below), `case_file`'s reason.
+# ⚠ v17 REFUSE/2 (`12_verbs.md` W1 step 2): THREE `relation` (form 5) stems, each asked before the dice where the fold's own refusal comes too late or teaches nothing.
+# `at_liberty`, of ONE PERSON (the second side is not read) -- *is `of` not in custody* (`state/carriers.py::in_custody`, the one owner): the four army orders anyone may give as himself (H-293), asked
+# of the actor. `answerable`, of a `challenge` and the actor -- *is it still his to answer* (`world_q.challenge_open`, WAR/1's one reading). `forgivable`, of any referent and the actor -- *does he hold a
+# row or a wrong against it* (`person_q.held_against`, or the `dispute` stem's own answer), `forgive`'s first cell. All WORLD-ONLY (below), `individual`'s and `dispute`'s reason: another man's custody, a
+# paper's state and the actor's own grievances are no belief a witness should hold from a refusal he saw. No form, no operand.
 # roster-exempt: MECHANISM. The grammar's own predicate stems (what a REQUIREMENT MAY ASK), not the game's vocabulary; `rosters.yaml` says what the world contains.
 REQUIRES_STEMS = frozenset({
     "exists", "stores", "condition", "floor", "contain.path", "held_by", "present_at",
     "claim.held", "rank", "purview", "purview_or_occupation", "scope", "command", "bench", "bench.size", "quorum", "with", "audience", "room",
     "individual", "names", "dispute", "stage_open", "admitted",
     "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "sitting", "fresh", "untied", "awaiting", READS_OTHERWISE_STEM,
+    "at_liberty", "answerable", "forgivable",
 }) | OWN_STATE_STEMS | frozenset(ARMY_STATE_STEMS)
 
 # THE STEMS A `relation` CELL SPELLS `<stem>:<operand>` (v10 PC-10b): asked of `of` and the named operand,
@@ -957,6 +963,7 @@ SPELL_STEM = "spell"      # R04.c2d B37.04: the stem of `spell:season/want/age`,
 WORLD_ONLY_STEMS = frozenset({WITH_STEM, "audience", "individual", "names", "dispute", SPELL_STEM,
                               "stage_open", "command", "admitted", "purview_or_occupation",
                               "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "sitting", "fresh", "untied", "awaiting", READS_OTHERWISE_STEM, PRECEDENCE_STEM,
+                              "at_liberty", "answerable", "forgivable",
                               CLAUSE_STEM}) | SENSITIVITY_STEMS
 
 # THE STEMS A LEDGER CLAIM IS A *CELL* OF -- one `(subject, predicate)` slot that holds one value at a

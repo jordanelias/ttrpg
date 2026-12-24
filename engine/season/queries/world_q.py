@@ -9544,6 +9544,20 @@ class WorldReader:
             # answers this (`WORLD_ONLY_STEMS`).
             p = w.persons.get(subject)
             return UNKNOWN if p is None else not p.is_cohort
+        if stem == "at_liberty":
+            # REFUSE/2: IS `subject` NOT IN CUSTODY (`in_custody`, the reading `_seat_grants` asks). `arg` is not read. UNKNOWN for a side that is no person (`ID-5`).
+            p = w.persons.get(subject)
+            return UNKNOWN if p is None else not in_custody(p.tenures)
+        if stem == "answerable":
+            # REFUSE/2: IS THE CHALLENGE `subject` STILL `arg`'s TO ANSWER (`challenge_open`, WAR/1). UNKNOWN for a subject that is no Record or an `arg` who is no person.
+            rec = w.records.get(subject)
+            return UNKNOWN if rec is None or arg not in w.persons else challenge_open(w, rec, arg)
+        if stem == "forgivable":
+            # REFUSE/2: DOES THE ACTOR HOLD ANYTHING AGAINST `subject` -- a row of his own (`held_against`) or a wrong (the `dispute` stem): `_eff_forgive`'s two grounds. Never another's (`arg` is the actor).
+            p = w.persons.get(self._actor)
+            if p is None or arg != self._actor:
+                return UNKNOWN
+            return bool(held_against(p, subject)) or self.read(subject, f"dispute:{arg}") is True
         if stem == "untied":
             # v12 B25.28: HAS THE ACTOR (`arg`) NO LIVE `tie` TO `subject` -- `tie_live` negated, the one owner. The grammar has no `not`, so the negation is the stem's (`case_file`'s and
             # `stage_open`'s shape: a positive name for an absence). UNKNOWN for a side that is no person (`ID-5`). The person side never answers this (`WORLD_ONLY_STEMS`): whether a bond is

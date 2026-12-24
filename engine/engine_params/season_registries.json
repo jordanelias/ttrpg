@@ -10789,8 +10789,15 @@
           "regard_sign": 0,
           "regard_sign_note": "B28.05 (v14 D-23; COMBAT-026, o1 B4) [ASSUMPTION; medium; Jordan to correct; revert: delete the cell]: `forgive` forms only on a grudge (`rosters.yaml: own_stance_declines`), so the grudge must not also price it -- under the default (+1, the row is not opposed to its subject) a man's dislike of the one he would forgive scored every candidate down, at most -2.0, by construction, and none was ever chosen. At 0 the stance arm reads nothing, and temperament (`tables.alignment`'s `forgive` cells) decides whether a man lets a wrong go.",
           "beneficiary_note": "v9 IN-12 step 13 (#453 \u00a79.4: *'beneficiary `subject`'*): THE ONE FORGIVEN -- the referent the forgiver stops holding his rows against. Structural only: a faction's Proposition or a person, whoever the rows named.",
-          "requires": "\u2014",
-          "requires_note": "#453 \u00a79.4: *'requires: \u2014 (no precondition)'*. Untyped: a computed `forgive` forms on its question's referents and carries `subject`. \u26a0 ONE PERSON-SIDE DECLINE, NOT A PRECONDITION (#453: *'that a negative row naming `subject` exists is a read of the actor's own state (`p.stance`), so it is a person-side decline in `opening_set`, not a stem'*): a person forms `forgive` only on a referent he holds a row against (`rosters.yaml: own_stance_declines`, read in `decision/options.py::opening_set` through `queries/person_q.py::held_against`) or a wrong against (B28.05: `queries/person_q.py::holds_dispute`, the deed half of `grievance_against`). A hand-built act is not declined by the formation; the effect refuses one with nothing to end (`forgive.refused`).",
+          "requires": "the actor holds something against the subject",
+          "requires_typed": {
+            "form": "relation",
+            "of": "subject",
+            "relation": "forgivable",
+            "conjunct": "wrong"
+          },
+          "requires_typed_note": "REFUSE/2 (v17, W1 step 2): the row's first cell -- a row of his own or a wrong against the subject, the two grounds `_eff_forgive` reads -- so an act with nothing to forgive is refused before the dice.",
+          "requires_note": "#453 \u00a79.4: *'requires: \u2014 (no precondition)'*, until REFUSE/2 gave the row its cell (`requires_typed`). A computed `forgive` forms on its question's referents and carries `subject`. \u26a0 AND ONE PERSON-SIDE DECLINE (#453: *'that a negative row naming `subject` exists is a read of the actor's own state (`p.stance`), so it is a person-side decline in `opening_set`, not a stem'*): a person forms `forgive` only on a referent he holds a row against (`rosters.yaml: own_stance_declines`, read in `decision/options.py::opening_set` through `queries/person_q.py::held_against`) or a wrong against (B28.05: `queries/person_q.py::holds_dispute`, the deed half of `grievance_against`). A hand-built act is not declined by the formation; the cell refuses one with nothing to end (`forgive.refused`).",
           "writes": [
             "Person.stance"
           ],
@@ -10800,6 +10807,9 @@
           ],
           "emits_note": "#453 \u00a79.4: the matrix row's declared kind (`write_matrix.yaml` `(Person, stance)`), emitted by this row alone (`march` emits its field kinds), so `data/verbs.py::KIND_VERB` maps it here and a witnessed forgiveness is judged at this row's alignment cells (B28.05: drafted, `rosters.yaml: alignment`; no `deed:stance.moved` cell is authored, as it would copy them).",
           "emits_on_refusal": {
+            "wrong": [
+              "forgive.refused"
+            ],
             "write": [
               "forgive.refused"
             ],
@@ -11624,7 +11634,7 @@
           "referent_class": "Record.challenge",
           "referent_named": true,
           "referent_class_note": "v10 PC-10b (RS-25; H-240 route (1)): FORMED ON A HELD `challenge` ADDRESSED TO THE PERSON, `comply`'s shape on another kind. The cell's `existence` conjunct (`kind: challenge`) puts `challenge` in `data/verbs.py::RECORD_REFERENT_KINDS`, so `queries/world_q.py::writs_held` stamps a challenge on the live `hold` of its addressee onto the question he answers as `Record`, and `referent_named` keeps the Candidate to one his own ledger names (the content claim WITNESS deposits for a new holder). The class is shared; since B11 lane A `decision/options.py::opening_set` keeps a Record referent only where the person's own reading of it says `challenge` (`data/verbs.py::RECORD_SUBKINDS_BY_VERB`, `documents_known_as`), so the other Record-classed referents no longer form it. A CHALLENGE IS MINTED INTO THE CHALLENGER'S HAND (ED-IN-0292 (1), RULED NO on a mint into the addressee's, stands); since B11 lane A (`14_VERBS_PHYSICAL_A` A4) the challenged forms `accept` on a challenge addressed to him that he has heard of (`queries/world_q.py::challenges_heard`), whose content he read when it was put to him (`loop/witness.py`'s content deposit to a witnessing addressee), and `to` is the challenge's own `challenger` (`operand_bags`' document branch), not one Candidate per acquaintance. \u26a0 RESIDUE, NARROWED BY B28.07: a duel fought to `Felled` or `Wounded` SPENDS its challenge (`world_q.SPENT_STAGE`, `is_spent`), and neither route this row forms by -- the challenge heard of (`challenges_heard`) nor the paper held after a `give` (`writs_addressed`) -- offers a spent one again. STILL OPEN: an `Untouched` duel runs no effect and spends nothing; since WAR/1 the challenged's own answer in his ledger closes it (`world_q.challenge_open`). REVERT: drop both columns and restore the person-subject cell.",
-          "requires": "the subject is a challenge Record naming the actor as challenged and the opponent as challenger; the challenger is a living individual, present where the actor is",
+          "requires": "the subject is a challenge Record still open to answer, naming the actor as challenged and the opponent as challenger; the challenger is a living individual, present where the actor is",
           "requires_typed": {
             "all": [
               {
@@ -11641,6 +11651,11 @@
                 "form": "relation",
                 "of": "subject",
                 "relation": "names:actor"
+              },
+              {
+                "form": "relation",
+                "of": "subject",
+                "relation": "answerable"
               },
               {
                 "form": "relation",
@@ -14685,7 +14700,7 @@
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
           "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
-          "requires": "the subject is an army record the actor holds, and the army's state asks the act",
+          "requires": "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act",
           "requires_typed": {
             "all": [
               {
@@ -14699,6 +14714,12 @@
                 "of": "subject",
                 "relation": "held_by",
                 "conjunct": "command"
+              },
+              {
+                "form": "relation",
+                "of": "actor",
+                "relation": "at_liberty",
+                "conjunct": "liberty"
               }
             ]
           },
@@ -14715,6 +14736,9 @@
               "form_unit.refused"
             ],
             "command": [
+              "form_unit.refused"
+            ],
+            "liberty": [
               "form_unit.refused"
             ],
             "write": [
@@ -14753,7 +14777,7 @@
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
           "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
-          "requires": "the subject is an army record the actor holds, and the army's state asks the act",
+          "requires": "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act",
           "requires_typed": {
             "all": [
               {
@@ -14767,6 +14791,12 @@
                 "of": "subject",
                 "relation": "held_by",
                 "conjunct": "command"
+              },
+              {
+                "form": "relation",
+                "of": "actor",
+                "relation": "at_liberty",
+                "conjunct": "liberty"
               }
             ]
           },
@@ -14783,6 +14813,9 @@
               "assign_troops.refused"
             ],
             "command": [
+              "assign_troops.refused"
+            ],
+            "liberty": [
               "assign_troops.refused"
             ],
             "write": [
@@ -14821,7 +14854,7 @@
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
           "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
-          "requires": "the subject is an army record the actor holds, and the army's state asks the act",
+          "requires": "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act",
           "requires_typed": {
             "all": [
               {
@@ -14835,6 +14868,12 @@
                 "of": "subject",
                 "relation": "held_by",
                 "conjunct": "command"
+              },
+              {
+                "form": "relation",
+                "of": "actor",
+                "relation": "at_liberty",
+                "conjunct": "liberty"
               }
             ]
           },
@@ -14851,6 +14890,9 @@
               "disband_unit.refused"
             ],
             "command": [
+              "disband_unit.refused"
+            ],
+            "liberty": [
               "disband_unit.refused"
             ],
             "write": [
@@ -14961,7 +15003,7 @@
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
           "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
-          "requires": "the subject is an army record the actor holds, and the army's state asks the act",
+          "requires": "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act",
           "requires_typed": {
             "all": [
               {
@@ -14975,6 +15017,12 @@
                 "of": "subject",
                 "relation": "held_by",
                 "conjunct": "command"
+              },
+              {
+                "form": "relation",
+                "of": "actor",
+                "relation": "at_liberty",
+                "conjunct": "liberty"
               }
             ]
           },
@@ -14991,6 +15039,9 @@
               "order_unit.refused"
             ],
             "command": [
+              "order_unit.refused"
+            ],
+            "liberty": [
               "order_unit.refused"
             ],
             "write": [
