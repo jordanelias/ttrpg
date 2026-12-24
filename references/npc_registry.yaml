@@ -30,10 +30,10 @@
 
 schema:
   required: [id, faction, role, status]
-  optional: [heritage, lifepath, ts, stats, convictions, affiliations, title, capabilities, resonant_style, manner, relations, kin, unaware]
+  optional: [heritage, lifepath, ts, stats, convictions, affiliations, title, capabilities, resonant_style, manner, relations, kin, unaware, goals, beliefs]
   # B04.12: `engine/season/data/cast.py` reads `required` + `optional` as the keys a row may carry THAT A READER TAKES BY NAME, and
   # REFUSES any other, except the keys it declares unread (`cast.UNREAD_KEYS`, the one list: authored prose and threadwork's tracks
-  # that no engine code reads -- `first_name`, `last_name`, `age`, `birthplace`, `territory`, `goals`, `notes`, `source`, `certainty`,
+  # that no engine code reads -- `first_name`, `last_name`, `age`, `birthplace`, `territory`, `notes`, `source`, `certainty`,
   # `coherence`). A key leaves `UNREAD_KEYS` by gaining a reader (and joining this block) or by leaving the registry.
   # `heritage:` (v10 CR-30) is one of `references/descriptor_registry.yaml: heritage_roster`, read by
   # `engine/season/data/cast.py::heritage_of` into `Person.heritage`, which RAISES on any other value. Authored

@@ -992,7 +992,7 @@ def test_t4b_a_second_hearer_is_a_distinct_opportunity():
     MUTATION (run 2026-10-01, `T4b`): `opportunity_key` reverted to `(verb, subject)` -- the telling
     to `p_other` is dropped with the repeat and the `kept` assertion goes RED. Restored, GREEN."""
     from ..data.fixtures import DEFAULT_FIXTURES
-    w = P.tiny_world(DEFAULT_FIXTURES.sweep("scene_budget", 5))   # five rounds, so a later one exists
+    w = P.tiny_world(DEFAULT_FIXTURES.sweep("season_laps", 5))   # five rounds, so a later one exists
     teller, subject = "p_low", "Hh"
     w.persons[teller].ledger.append(
         Claim("c_held", teller, subject, "stores:grain", 8, 0, "firsthand", 37, "own"))

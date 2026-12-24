@@ -156,6 +156,11 @@ def _sitting(w):
     return rite.turns, rite.unrest, rite.gravity
 
 
+def _standing(*kinds):
+    """`world_q.troubles` rows still open, one per kind: the reading handed to `strife_in_force` for a kind with no emitter yet."""
+    return [world_q.Trouble(k, None, (), f"e_{k}", 0, None, None, True) for k in kinds]
+
+
 def test_a_court_in_a_realm_at_war_reads_the_war_row(monkeypatch):
     """A realm with a `civil_war` or `foreign_war` standing is tried under the `war` row with `court_reads_strife` on and under `peace` off; one with no condition mapped reads `peace` on;
     a `dearth` and a `schism` read their own rows; two conditions read the row of the higher `unrest`. FALSIFIER: the map read with the switch off reddens the off arm (a mutation run once)."""
@@ -178,10 +183,10 @@ def test_a_court_in_a_realm_at_war_reads_the_war_row(monkeypatch):
             assert _sitting(w) == (war if on else peace), (cond, on)
             checked += 1
     for cond, row in (("dearth", "famine"), ("schism", "schism")):                                    # no emitter yet: the reader is handed the conditions
-        monkeypatch.setattr(world_q, "open_era", lambda fl, c=cond: type("E", (), {"conditions": (c,)})())
+        monkeypatch.setattr(world_q, "troubles", lambda w, c=cond: _standing(c))
         assert world_q.strife_in_force(_realm()) == row, cond
         checked += 1
-    monkeypatch.setattr(world_q, "open_era", lambda fl: type("E", (), {"conditions": ("civil_war", "dearth", "schism")})())
+    monkeypatch.setattr(world_q, "troubles", lambda w: _standing("civil_war", "dearth", "schism"))
     assert world_q.strife_in_force(_realm()) == "famine"                                               # `famine` has the highest `unrest` of the three rows
     monkeypatch.setitem(A.CONTEXT["strife_of"], "dearth", "peace")
     assert world_q.strife_in_force(_realm()) == "war"                                                  # the highest of what is left
