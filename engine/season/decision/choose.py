@@ -178,7 +178,7 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     if fx.get("stance_polarity") == "legacy" or row is None:
         return own
     # ED-FA-0059: an answer to a writ is regarded toward whoever HIS OWN ledger names as holding the seat that sent it (else the seat id), not toward the paper.
-    sent_by = (c.operands or {}).get(ISSUER_SEAT_KEY)
+    sent_by = (getattr(c, "operands", None) or {}).get(ISSUER_SEAT_KEY)        # a bare stand-in candidate carries no operands
     if sent_by is not None:
         return next((h for h in _holders_of(p, sent_by, memo) if h != p.id), sent_by)
     # B10.69 (`17_CENSUS_C1A_02` W4, carrying B10.11's omission): at `beneficiary` the regard is read toward the person the act is done FOR
