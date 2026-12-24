@@ -25,9 +25,20 @@ from .test_in53_vacancy_need import _formed
 PLOTTER, TARGET, TARGET_SEAT, MAN, OTHER = "p_npc_052", "p_npc_050", "off_duchess_hafenmark", "p_npc_002", "p_npc_005"
 
 
-def _world(seed=0):
-    """The realm at `seed`, uncapped."""
+def _bring(w, who, to):
+    """`who` stands where `to` does (BONDS/3: `conspire` is made in person)."""
+    for t in w.tenures:
+        if t.kind == "contain" and t.subject == who and t.live:
+            t.until = w.tick
+    w.add_tenure(Tenure(f"t_bring_{who}", who, Q.place_of(w, to), "contain", since=w.tick))
+
+
+def _world(seed=0, apart=False):
+    """The realm at `seed`, uncapped, MAN and OTHER standing with PLOTTER unless `apart`."""
     w = build_realm(seed)
+    if not apart:
+        _bring(w, MAN, PLOTTER)
+        _bring(w, OTHER, PLOTTER)
     w.fixtures = w.fixtures.sweep("obstacle_ceiling", None)
     return w
 
@@ -121,6 +132,15 @@ def test_an_invitee_sworn_to_the_target_seat_refuses_more_often():
     off.fixtures = off.fixtures.sweep("tie_step", 0.0)
     off.add_tenure(Tenure(f"t_tie_{MAN}", MAN, TARGET_SEAT, "oblige", since=0))
     assert "invitee_tie_to_target" not in _terms(_conspire(off, "a_tie_0")[1][0])
+
+
+def test_an_invited_person_elsewhere_is_not_drawn():
+    """BONDS/3 (W3): the invitation is made in person. Apart it is `plot.refused` before the draw and nothing is laid; with them there it is not."""
+    w = _world(apart=True)
+    assert Q.place_of(w, MAN) != Q.place_of(w, PLOTTER), "control failed -- they stand together already"
+    _d, out = _conspire(w, "a_apart")
+    assert [e.kind for e in out] == ["plot.refused"] and Q.plot_held(w, w.persons[PLOTTER]) is None
+    assert _conspire(_world(), "a_apart")[1][0].kind != "plot.refused"
 
 
 def _heard(w, who=PLOTTER):

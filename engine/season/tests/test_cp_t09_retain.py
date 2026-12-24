@@ -19,9 +19,19 @@ DUKE, SEAT, MAN, RIVAL_SEAT = "p_npc_052", "off_duke_varfell", "p_npc_002", "off
 GUARD = "cohort_guard_off_duchess_hafenmark"
 
 
-def _world(seed=0, tied=False, step=None):
-    """The realm at `seed`, uncapped; `tied` gives MAN a live oath to a seat of another faction (the rival tie); `step` sweeps `tie_step`."""
+def _bring(w, who, to):
+    """`who` stands where `to` does (BONDS/3: `retain` is made in person)."""
+    for t in w.tenures:
+        if t.kind == "contain" and t.subject == who and t.live:
+            t.until = w.tick
+    w.add_tenure(Tenure(f"t_bring_{who}", who, Q.place_of(w, to), "contain", since=w.tick))
+
+
+def _world(seed=0, tied=False, step=None, apart=False):
+    """The realm at `seed`, uncapped, MAN standing with DUKE unless `apart`; `tied` gives MAN a live oath to a seat of another faction (the rival tie); `step` sweeps `tie_step`."""
     w = build_realm(seed)
+    if not apart:
+        _bring(w, MAN, DUKE)
     w.fixtures = w.fixtures.sweep("obstacle_ceiling", None)
     if step is not None:
         w.fixtures = w.fixtures.sweep("tie_step", step)
@@ -91,6 +101,15 @@ def test_a_man_sworn_to_a_rival_seat_declines_more_often():
             free, tied, checked = free + free_declined, tied + tied_declined, checked + 1
     assert checked >= 10
     assert tied > free, (free, tied)
+
+
+def test_a_man_elsewhere_is_not_sworn():
+    """BONDS/3 (W3): the offer is made in person. Apart, it is `retain.refused` before the draw and no oath opens; the control is the same offer with him standing there."""
+    w = _world(apart=True)
+    assert Q.place_of(w, MAN) != Q.place_of(w, DUKE), "control failed -- they stand together already"
+    _d, out = _retain(w, 0)
+    assert [e.kind for e in out] == ["retain.refused"] and _oaths(w) == []
+    assert _retain(_world(), 0)[1][0].kind != "retain.refused"
 
 
 def test_a_guard_is_not_offered_service():
