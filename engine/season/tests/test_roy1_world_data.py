@@ -70,7 +70,15 @@ def test_a_seeded_claim_reaches_its_holders_and_nobody_else(monkeypatch):
     assert {pid for pid, cs in got.items() if cs} == {f"p_{realm._slug(h)}" for h in holders}
     for cs in got.values():
         for c in cs:
-            assert c.subject == "terr_T15" and c.value is not True, "a seeded claim is what is held, not a deed of its subject"
+            assert c.subject == "terr_T15" and c.value is True, "a predicate that is no deed kind keeps the value its readers ask for"
+
+
+def test_a_seeded_claim_under_a_deed_kind_is_no_deed_of_its_subject(monkeypatch):
+    holder = sorted(str(c["id"]) for c in realm.load_cases("NPC"))[0]
+    _plant_claims(monkeypatch, {"id": "roy1_deed", "holders": [holder], "subject": "terr_T15", "predicate": "tenure.opened", "source": "test"})
+    w = realm.build_realm(0)
+    (got,) = [c for c in w.persons[f"p_{realm._slug(holder)}"].ledger if c.id.startswith("c_seed_")]
+    assert got.value is not True
 
 
 def test_a_seat_with_no_holder_is_built_vacant_and_heard_by_the_seats_above_it(monkeypatch):
@@ -114,6 +122,8 @@ def test_a_seeded_document_is_held_by_its_holder_and_a_clue_by_nobody_at_its_pla
     {"record": {**DOC, "extra": 1}, "place": PLACE},
     {"holders": ["A"], "subject": "x", "predicate": "y", "place": PLACE},                # a claim has no place
     {"holders": ["A", "A"], "subject": "x", "predicate": "y"},                           # one holder, once
+    {"holders": ["A"], "record": {"kind": "army", "content": None}},                      # armies are the army module's
+    {"record": {"kind": "petition", "content": None}, "place": PLACE},                    # MATTER dockets an unheld petition
 ])
 def test_the_loader_refuses_a_row_that_is_neither_a_claim_a_document_nor_a_clue(monkeypatch, row):
     monkeypatch.setattr(claims_seed.cast, "row", lambda cid: {})

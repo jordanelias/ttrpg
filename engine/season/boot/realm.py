@@ -39,7 +39,7 @@ from ..data.pursuits import temperament_pursuits
 from ..loop.effects import EFFECTS
 from ..loop.effects_information import _addressed
 from ..data.requires import KNOWN_PERSON_CLAIM
-from ..data.verbs import VERB_TABLE
+from ..data.verbs import DEED_KINDS, VERB_TABLE
 from ..epistemic import CHANNEL_PREDICATES, claim_subjects
 from ..state.carriers import (Act, Claim, Event, Office, Person, Proposition, Record, Rung, Site, StateChange, Tenure,
                               generated_attributes)
@@ -1047,9 +1047,9 @@ def seed_seat_news(w: World) -> list:
 def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> list:
     """WHAT THE CONTENT FRAGMENTS PUT IN PEOPLE'S HEADS AS THE WORLD IS MADE (ROY-1; K07a, W03), and what is heard of an empty seat.
 
-    (1) Each `claims/*.yaml` row (`data/claims_seed.py`) is one claim on each of its holders, and on nobody else. A `value: true` is written as
-    `1`: `True` is a DEED claim (`person_q.is_deed`), which would make the row's subject the doer of its predicate, and what a person remembers
-    is not an act anybody did. A holder a `cap` left unseated is skipped (`partial`), and so is a document whose holder it is; in a whole realm a holder with no person is refused.
+    (1) Each `claims/*.yaml` row (`data/claims_seed.py`) is one claim on each of its holders, and on nobody else. A `value: true` under a DEED kind
+    is written as `1`: `True` there is a deed claim (`person_q.is_deed`), which would make the row's subject the doer of its predicate, and what a
+    person remembers is not an act anybody did. Any other predicate (`bond:kin`) keeps `True`, which its readers ask for. A holder a `cap` left unseated is skipped (`partial`), and so is a document whose holder it is; in a whole realm a holder with no person is refused.
     (2) For each row of `seat_rows` with a null `holder:`, every holder of a seat above it (`state/gate.py::purview_reaches`) and everyone who may
     claim it by title (`may_claim`)
     holds its founding claim (`SEAT_FOUNDING_KINDS`), which `person_q.vacant_named` reads as empty: `world_q.vacancies` offers a seat only to one who
@@ -1080,7 +1080,7 @@ def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> l
                 raise Unspecified(f"seeded claim {claim.id!r} names the holder {holder!r}, who is not in the cast this realm built",
                                   "claims/*.yaml", needs="a holder from the built cast", law="X0 -- a holder is a case id in the cast")
             if claim.record is None:
-                tell(pid, f"c_seed_{pid}_{claim.id}", claim.subject, claim.predicate, 1 if claim.value is True else claim.value)
+                tell(pid, f"c_seed_{pid}_{claim.id}", claim.subject, claim.predicate, 1 if claim.value is True and claim.predicate in DEED_KINDS else claim.value)
         if claim.record is None:
             continue
         holder = f"p_{_slug(claim.holders[0])}" if claim.holders else None
@@ -2434,6 +2434,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         if row["id"] in authored:
             continue
         # A ROW WHOSE `holder:` IS NULL IS A VACANT SEAT: built, with no `hold`, and filled in play (`seed_content` tells those who may).
+        # ⚠ A NEW row only: nulling a shipped row's holder leaves the per-case loop to seat that person again from their registry role.
         pid = None if row["holder"] is None else f"p_{_slug(row['holder'])}"
         if pid is not None and pid not in w.persons and cap is not None:
             continue                  # a deliberately partial cast: the per-case loop skips its absent too

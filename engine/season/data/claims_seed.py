@@ -73,6 +73,11 @@ def claim_of(row) -> SeedClaim:
     if len(holders) > 1 or bool(holders) == ("place" in row):
         raise Unspecified(f"seeded record {cid!r} names {len(holders)} holder(s) and {'a' if 'place' in row else 'no'} `place:`", where,
                           needs="one holder and no `place:` (a document), or no holder and a `place:` (a clue)", law=_LAW)
+    if record["kind"] == "army":
+        raise Forbidden(f"seeded record {cid!r} is an army", where, needs="an army raised by `boot/army_presets.py`, which the army module validates", law=_LAW)
+    if "place" in row and record["kind"] == "petition":
+        raise Forbidden(f"seeded record {cid!r} is a petition nobody holds", where,
+                        needs="a petition with its holder: MATTER dockets every petition there is, held or not (`loop/matter.py::dock_petitions`)", law=_LAW)
     if "place" in row and (not isinstance(place, dict) or len(place) != 1):
         raise Unspecified(f"seeded record {cid!r}: `place:` is {place!r}", where, needs="a one-entry mapping `{<rung kind>: <key>}`", law=_LAW)
     return SeedClaim(cid, tuple(holders), None, None, None, row["source"], record, place)
