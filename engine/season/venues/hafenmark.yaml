@@ -1,10 +1,11 @@
 # PLC-2 (workplan v17 part 4): what each Hafenmark settlement, S-016 to S-025, has beside its type's buildings (`venues.yaml`).
-# AUTHORED FOR PLAY, NOT CANON. [ASSUMPTION; Jordan to correct: every row.] Each follows the geography file's `description`.
+# AUTHORED FOR PLAY, NOT CANON. No row mints a training kind (barracks, stable, archery range, siege workshop): `recruit` reads them.
+# [ASSUMPTION; Jordan to correct: every row.] Each follows the geography file's `description`.
 # No parliament chamber at Gransol: there is one parliament (ED-IN-0353). Every building serves an institution (see `crown.yaml`).
 settlements:
   S-016:   # Rendstad: timber processing
     buildings:
-      - {slug: timber_yard, name: "Timber Yard and Shops", quarter: backstreets, serves: [Guild], site: {kind: siege_workshop, condition: 300}}
+      - {slug: timber_yard, name: "Timber Yard and Shops", quarter: backstreets, serves: [Guild]}
   S-017:   # Holzbrück: timber-bridge village
     buildings:
       - {slug: bridge_yard, name: "Bridge Timber Yard", quarter: common, serves: [Guild]}
@@ -19,12 +20,13 @@ settlements:
   S-020:   # Saltbrück: salt-trade town
     buildings:
       - {slug: salt_store, name: "Salt Store", quarter: backstreets, serves: [Guild]}
+      - {slug: pan_smithy, name: "Salt Pan Smithy", quarter: backstreets, serves: [Guild], site: {kind: smithy, condition: 650}}
   S-021:   # Spartfell: the village is a civilian district of the fortress
     buildings:
       - {slug: village_hall, name: "Fortress Village Hall", quarter: ward, serves: [Guild]}
   S-022:   # Gelbgrund: foothills village
     buildings:
-      - {slug: pack_pens, name: "Pack Animal Pens", quarter: common, serves: [Guild], site: {kind: stable, condition: 300}}
+      - {slug: pack_pens, name: "Pack Animal Pens", quarter: common, serves: [Guild]}
   S-023:   # Halvarshelm Town: the mines, the guild's labour
     buildings:
       - {slug: mine_works, name: "Mine Works Forge", quarter: backstreets, serves: [Guild], site: {kind: smithy, condition: 650}}
