@@ -1875,7 +1875,7 @@ rosters:
       release:   "14_VERBS_BINDING_A_formation"
       surrender: "14_VERBS_BINDING_E_war_seats"
       # `covenant` left this roster at B28.09 (S1-B §3): drawing it up is drawn (a `graded_tasks` route), and a row is exactly one class.
-      # `challenge` left this roster at B28.06 (S1-D §3, U-6): whether the call-out stands is drawn (`contests: "a standing"`).
+      # `challenge` left this roster at B28.06 (S1-D §3, U-6): how the call-out lands is drawn (`contests: "a standing"`).
       # `interview` left this roster at B25.14 (S2C §3, U-6): whether the questioned man engages is drawn (`contests: "a standing"`).
       # `seize` left this roster at B26.11 (`14_VERBS_MATERIAL_D` §6, P-12; the roster had it under `14_VERBS_BINDING_E_war_seats`): whether a warranted paper is taken is drawn (`contests: "a task"`).
 
@@ -5650,7 +5650,7 @@ rosters:
       are the proposal's reading of each source's docstring in `queries/world_q.py::questions_for`.]
     values:
       Office:      [tenure.closed, office.established]
-      Record:      [dispensation.issued, dispensation.ignored, warrant.issued, warrant.ignored, petition.filed, record.created, challenge.issued]   # B21.56: a writ exists at every band, so its Failure kind opens it too; B28.06: a challenge is a Record its mint earns `challenge.issued` on, so an `accept` cites the challenge
+      Record:      [dispensation.issued, dispensation.ignored, warrant.issued, warrant.ignored, petition.filed, record.created, challenge.issued, challenge.failed]   # B21.56: a writ exists at every band, so its Failure kind opens it too; B28.06, WAR/1: a challenge is a Record its mint earns `challenge.issued` on, or `challenge.failed` when laughed off, so an `accept` cites the challenge
       Person:      [body.changed]              # `wounded_with`
       Detainee:    [person.captured, arrest.made]
       Rung:        [stores.changed, rung.seized]

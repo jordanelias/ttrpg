@@ -46,6 +46,7 @@ from ..queries.world_q import (
     HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
     seats_on,                                              # B23.12: MOVED to `world_q` (the march's `claim` occasion reads it); re-exported, `faction_q.head`'s precedent
     ANSWER_STAGE, served_at,                               # B28.06 step 3: a challenge's answer window, wound at its service (`_eff_give`)
+    challenge_open,                                        # WAR/1: the one reading of a challenge still open
     is_citation,                                           # v16 R04.c3 B28.33: a citation's answer window, wound as a challenge's
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
@@ -445,11 +446,6 @@ def _eff_conceal(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     return _mint_document(w, a, COVER_KIND, content, d.get("rung") or a.actor, forgery_quality=quality)
 
 
-#: B28.06: the one kind a challenge's mint earns -- the first of the row's Success band (`challenge.issued`), read off the table, never spelt; the band's other
-#: kind (`challenge.declined`) is WITNESS's reading, never the mint's.
-_CHALLENGE_ISSUED = VERB_TABLE["challenge"].emits_at(DEGREE_LABEL[Degree.SUCCESS])[0]
-
-
 @effect_for("challenge")
 def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """v10 PC-10b (RS-25; H-240 route (1)): A CHALLENGE IS A `Record` OF KIND `challenge`, minted with the
@@ -465,12 +461,17 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     act's caller defect, as `duel_terms_of` refuses a roster term the engine does not name. `challenge_terms` is
     held equal to the engine's `DUEL_TERMS` by a test, never imported here.
 
-    B28.06 (S1-D §3): THE ISSUE IS DRAWN (`contests: "a standing"`, against the challenged). Failure never reaches this body (the row writes
-    nothing there and the fold emits `challenge.failed`: he laughed it off); every other band mints, and the band is written into the content as
+    B28.06 (S1-D §3): THE ISSUE IS DRAWN (`contests: "a standing"`, against the challenged). Every band mints, and the band is written into the content as
     `force` (`FORCE_KEY`, the writ's key and spelling, `_eff_issue`'s), `None` for an undrawn fold. A computed challenge now carries its `stakes`
-    (`rosters.yaml: choice_sourced`). The mint earns `challenge.issued` alone: `challenge.declined` is read at WITNESS when a stage of the Record
+    (`rosters.yaml: choice_sourced`). The mint earns its band's first kind (`challenge.issued`, or `challenge.failed`): `challenge.declined` is read at WITNESS when a stage of the Record
     ripens (`queries/world_q.py::challenge_declined_by`), off the clock the mint winds (`_declared_stages`) and the answer stage its service winds
     (`_eff_give`, `world_q.ANSWER_STAGE`), as `petition.ignored` is.
+
+    WAR/1: SPOKEN FACE TO FACE IT STANDS WHATEVER THE DICE SAY. The row's cell asks the challenged be where the challenger is, so this body runs at Failure
+    too: the Record is minted with that `force`, the mint earns `challenge.failed` (the room laughs), and refusing it costs nothing
+    (`challenge_declined_by`). Hearing it serves it (`served_at`); the ripening that reads it declined is one of the mint's own default stages
+    (`record_stages_default` x `record_stage_term` covers every swept `challenge_answer_ticks`). A SECOND CHALLENGE OF THE SAME PERSON BY THE
+    SAME CHALLENGER IS DECLINED while the first is open (`challenge_open`).
 
     B28.38 (v14 D-23; c_feud BS-8): THE RECORD NAMES ITS GROUNDS -- `grounds` (`GROUNDS_KEY`), the challenger's deed-claim ids his dispute with the
     challenged rests on (`person_q.dispute_grounds`, one per distinct deed, at the World's fixtures as the `dispute` conjunct reads them), so wrong
@@ -490,11 +491,16 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
                if key in RECORD_KIND_KEYS[CHALLENGE_KIND]}
     content.update({RECORD_CONTENT.get("addressee"): _operand(a, "subject"),
                     STAKES_KEY: stakes, CHALLENGER_KEY: a.actor, FORCE_KEY: None if res is None else res.degree})
+    who = _operand(a, "subject")
+    if any(r.kind == CHALLENGE_KIND and r.subject_matter.get(CHALLENGER_KEY) == a.actor and who in addressees_of(r.subject_matter)
+           and challenge_open(w, r, who) for r in w.records.values()):
+        return NO_CHANGE
     p, fx = w.persons.get(a.actor), w.fixtures
     content[GROUNDS_KEY] = [] if p is None else list(dispute_grounds(
         p, _operand(a, "subject"), fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
         fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick)))     # B51.08: faded, as the `dispute` stem that admits it reads it
-    return _mint_document(w, a, CHALLENGE_KIND, content, d.get("rung") or a.actor, earns=_CHALLENGE_ISSUED)
+    band = DEGREE_LABEL[Degree.SUCCESS] if res is None else res.degree
+    return _mint_document(w, a, CHALLENGE_KIND, content, d.get("rung") or a.actor, earns=VERB_TABLE["challenge"].emits_at(band)[0])
 
 
 @effect_for("marshal")
@@ -636,7 +642,7 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
 
 
 #: v16 R04.c3 B28.33: the one kind an opening earns, for the case file and the citation alike -- the row's first `emits:` (`case.opened`), read off the table; its other kind
-#: (`citation.lapsed`) is WITNESS's reading, never the mint's (`_CHALLENGE_ISSUED`'s shape).
+#: (`citation.lapsed`) is WITNESS's reading, never the mint's (`_eff_challenge`'s shape).
 _CASE_OPENED = VERB_TABLE["open_case"].emits[0]
 #: the id the citation is minted under: the act's, beside the file's `rec:<act>` (`_mint_document`'s default), so one opening mints two Records without a collision.
 CITATION_PREFIX = "cite:"

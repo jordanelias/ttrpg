@@ -5860,12 +5860,16 @@ def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
         if seat is not None and commands(w, getattr(_creating_act(w, rec.id), "actor", None), seat, p.id):
             out.add(rec.id)
     answered = {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS and c.doer == p.id}
-    return tuple(sorted(rid for rid in out - answered if not is_spent(w.records[rid])))
+    return tuple(sorted(rid for rid in out - answered if (challenge_open(w, w.records[rid], p.id)
+                                                          if w.records[rid].kind == CHALLENGE_KIND else not is_spent(w.records[rid]))))
 
 
 #: B28.02 (S1-B §1): THE KINDS A TENDER OF A DOCUMENT IS WITNESSED AS -- every kind the `rosters.yaml: delivery_sourced` rows emit at any band (`give`: the hold taken,
 #: the protest, the tender declined at Failure), derived off the rows and never spelt here. A ceded rung's kind is among them and names a rung, never a Record, so `served` never reads it.
 TENDER_KINDS = frozenset(k for v in DELIVERY_SOURCED for k in VERB_TABLE[v].emits)
+#: WAR/1: WHAT THE CHALLENGED HEARS WHEN HE IS CALLED OUT TO HIS FACE -- the call-out made (`challenge.issued`) or laughed off (`challenge.failed`),
+#: the first kind of each of those bands of the row. A firsthand claim of either on the challenge's Record serves it (`served_at`).
+CHALLENGE_SPOKEN_KINDS = frozenset(VERB_TABLE["challenge"].emits_at(DEGREE_LABEL[d])[0] for d in (Degree.SUCCESS, Degree.FAILURE))
 
 
 def served(w: World, rid, pid) -> bool:
@@ -5879,12 +5883,14 @@ def served(w: World, rid, pid) -> bool:
 
 def served_at(w: World, rid, pid) -> Optional[int]:
     """THE TICK THE DOCUMENT `rid` WAS FIRST SERVED ON `pid` (B28.06, S1-D §3: the answer window starts from it), or `None` where it is not served (`served`'s reading,
-    of which this is the one body): the earliest `when` among his firsthand claims of a tender of it."""
+    of which this is the one body): the earliest `when` among his firsthand claims of a tender of it, and for a challenge of having heard it in person
+    (`CHALLENGE_SPOKEN_KINDS`, WAR/1)."""
     rec = w.records.get(rid) if isinstance(rid, str) else None
     p = w.persons.get(pid) if isinstance(pid, str) else None
     if rec is None or p is None or pid not in addressees_of(rec.subject_matter):
         return None
-    return min((c.when for c in p.ledger if c.subject == rid and c.predicate in TENDER_KINDS and c.firsthand), default=None)
+    kinds = TENDER_KINDS | CHALLENGE_SPOKEN_KINDS if rec.kind == CHALLENGE_KIND else TENDER_KINDS
+    return min((c.when for c in p.ledger if c.subject == rid and c.predicate in kinds and c.firsthand), default=None)
 
 
 def challenge_declined_by(w: World, rid: str) -> Optional[str]:
@@ -5894,8 +5900,8 @@ def challenge_declined_by(w: World, rid: str) -> Optional[str]:
     a kind that answers it (`CHALLENGE_ANSWER_KINDS`: he never accepted); and no earlier ripening of it at or after that due tick has already read it (a ripening of
     an earlier tick in the log; one decline per challenge). Resolver-side and read-only."""
     rec = w.records.get(rid) if isinstance(rid, str) else None
-    if rec is None or rec.kind != CHALLENGE_KIND:
-        return None
+    if rec is None or rec.kind != CHALLENGE_KIND or rec.subject_matter.get("force") == DEGREE_LABEL[Degree.FAILURE]:
+        return None                                    # WAR/1: a call-out laughed off costs its refuser nothing
     return _served_unanswered(w, rec, CHALLENGE_ANSWER_KINDS)
 
 
@@ -6007,13 +6013,32 @@ def is_spent(rec) -> bool:
     return any(isinstance(st, tuple) and len(st) > 1 and st[1] == SPENT_STAGE for st in rec.stages)
 
 
+def challenge_open(w: World, rec, pid: str) -> bool:
+    """WAR/1: IS CHALLENGE `rec` STILL `pid`'s TO ANSWER -- the one reading, asked by the prompt (`challenges_heard`, `writs_addressed`), by the fold
+    (`_eff_kill`) and by a second `challenge` (`_eff_challenge`). Closed once fought (`is_spent`), once his own ledger holds an answer of his (a duel that
+    ended untouched spends nothing), or once the answer window has passed since it was served on him (`served_at` + `challenge_answer_ticks`). The season
+    the window ends in stays open until the ripening is read: once his ledger holds his own `challenge.declined` of that season, later laps find it closed."""
+    if is_spent(rec):
+        return False
+    p = w.persons.get(pid)
+    declared = VERB_TABLE["accept"].emits_at(DECLARED)     # an `accept` only declared may yet be refused at the fight, and then nothing was answered
+    if p is not None and any(c.doer == pid and c.subject == rec.id and c.predicate in CHALLENGE_ANSWER_KINDS and c.predicate not in declared
+                             for c in p.ledger):
+        return False
+    at = served_at(w, rec.id, pid)
+    if at is None:
+        return True
+    due = at + w.fixtures.get("challenge_answer_ticks")
+    return w.tick < due or (w.tick == due and not any(c.predicate == CHALLENGE_DECLINED_KIND and c.doer == pid and c.when == due for c in p.ledger))
+
+
 def challenges_heard(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
     """THE CHALLENGES ADDRESSED TO `p` THAT HE HAS HEARD OF (`addressed_records`, `CHALLENGE_KIND`), the occasion
     `accept` forms on (14_VERBS_PHYSICAL_A A4): a challenge is minted into the challenger's hand and reaches the
     challenged only by a `give`. Stamped by `questions_for` as `Record` (`World.class_of`); `accept`'s cell asks
     nothing of holding (`names:to`, `names:actor`, `with`, `individual`). `()` for nearly everyone.
-    B28.07 (S1-D edit 6a): a challenge carrying the `SPENT_STAGE` (`is_spent`) is not heard -- it was fought once, and forms no second `accept`."""
-    return tuple(rid for rid in addressed_records(w, p, CHALLENGE_KIND, named) if not is_spent(w.records[rid]))
+    B28.07 (S1-D edit 6a), widened by WAR/1: a challenge no longer open to him (`challenge_open`: fought, answered or lapsed) is not heard."""
+    return tuple(rid for rid in addressed_records(w, p, CHALLENGE_KIND, named) if challenge_open(w, w.records[rid], p.id))
 
 
 def warrants_for(w: World, actor: str, named: str, verb: str = "arrest") -> tuple:

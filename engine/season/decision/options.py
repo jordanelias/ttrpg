@@ -1597,7 +1597,8 @@ def _challenge_answered(p: Person, read: Claim, said: dict) -> bool:
         return False
     to = set(addressees_of(said))
     first = min(c.when for c in p.ledger if c.subject == read.subject and content_kind(c) == CHALLENGE_KIND)
-    return any((c.subject == read.subject and c.predicate in CHALLENGE_ANSWER_KINDS)
+    # WAR/1: A CALL-OUT LAUGHED OFF (`challenge.failed`) IS CLOSED TO ITS HOLDER -- it reads declined to no one, so without this he would call out nobody again.
+    return any((c.subject == read.subject and (c.predicate in CHALLENGE_ANSWER_KINDS or c.predicate == "challenge.failed"))
                or (c.predicate == CHALLENGE_DECLINED_KIND and c.subject in to and c.when > first) for c in p.ledger)
 
 
