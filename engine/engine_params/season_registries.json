@@ -7391,6 +7391,11 @@
               "reconstruct"
             ]
           },
+          "seat_unsworn": {
+            "answered_by": [
+              "retain"
+            ]
+          },
           "fabric": {
             "answered_by": [
               "restore"

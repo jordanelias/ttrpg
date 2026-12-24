@@ -15,6 +15,7 @@ from ..harness import scarce as S
 from ..harness import scenarios
 from ..queries import world_q
 from ..state.carriers import Claim, Question
+from .test_cp_t09_retain import DUKE as LORD, MAN, SEAT as LORD_SEAT, _world as _retain_world
 from .test_conclusion import CONCLUDER, VICTIM, _two_suspects, _view
 from .test_larder_reach import _reeve_world, _tell
 from .test_vm_mat_a_mending import DUKE, SITE, _worn_world
@@ -163,6 +164,37 @@ def test_a_conclusion_within_reach_is_a_reason_to_reason_it_out():
     assert world_q.open_conclusions(drawn, q) == ()
     hit = _reconstruct_rank(drawn, q)
     assert hit is None or (hit[1] is None and hit[2] < worth), ("control: the conclusion is drawn", hit)
+
+
+def _retain_rank(w, p):
+    """The best rank, by score, of `retain` of MAN in `p`'s first question, with the occasion it answers and its score."""
+    for q in world_q.questions_for(w, p)[:1]:
+        fx, memo = w.fixtures, CH.deliberation_memo(p, w.fixtures)
+        cands = _options.opening_set(p, _assemble(p, q, 12), q, fx)
+        score = {id(c): CH.score_total(CH.score_terms(p, c, fx, memo, None, q)) for c in cands}
+        for i, c in enumerate(sorted(cands, key=lambda c: -score[id(c)])):
+            if c.verb == "retain" and (c.operands or {}).get("to") == MAN:
+                hit = occasion_of(p, c, q, fx)
+                return i, hit and hit[1], score[id(c)]
+    return None
+
+
+def test_a_seat_nobody_is_sworn_to_is_a_reason_to_retain(monkeypatch):
+    """PROMPTS/7a (v17 part 3 §6): a lord whose seat nobody is sworn to ranks `retain` of a man standing with him in his first three; with a man sworn nothing raises it."""
+    monkeypatch.delitem(CH.OCCASION_ANSWERS, "holding")          # this lord also holds four territories he could give a warden: the same worth, a tie, not the question
+    w = _retain_world()
+    w.persons[LORD].ledger.append(Claim("c_man", LORD, MAN, "exists:Person", True, w.tick, "firsthand", 100, "own"))
+    for t in w.tenures:
+        if t.kind == "oblige" and t.object == LORD_SEAT and t.live:
+            t.until = w.tick
+    assert world_q.unsworn_company(w, w.persons[LORD])
+    rank, name, worth = _retain_rank(w, w.persons[LORD])
+    assert rank < 3 and name == "seat_unsworn", (rank, name, worth)
+    sworn = _retain_world()
+    sworn.persons[LORD].ledger.append(Claim("c_man", LORD, MAN, "exists:Person", True, sworn.tick, "firsthand", 100, "own"))
+    assert world_q.unsworn_company(sworn, sworn.persons[LORD]) == (), "control: a sworn seat gives no reason"
+    hit = _retain_rank(sworn, sworn.persons[LORD])
+    assert hit is None or (hit[1] is None and hit[2] < worth), hit
 
 
 def test_without_its_row_the_larder_carries_no_occasion_on_requisition(monkeypatch):

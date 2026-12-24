@@ -5802,6 +5802,9 @@ rosters:
     # his answers) is answered by `reconstruct`, which leaves the `lead` row: a lead names no doer, so it gives a reasoning nothing to reason from. The card calls the row
     # `conclusion`; that term already names the doers of conclusions he has asserted (`conclusions_held`), so this one has its own. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     open_conclusion: {answered_by: [reconstruct]}
+    # PROMPTS/7a (v17 part 3 §6): A SEAT NOBODY IS SWORN TO. `seat_unsworn` (`world_q.unsworn_company`: the people he knows who stand with him, where a seat of his granting
+    # `confer` has no sworn man) is answered by `retain`. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    seat_unsworn: {answered_by: [retain]}
     # PROMPTS/1 (v17 part 3 §6): A FABRIC HE HAS HEARD IS WORN. `fabric` (`world_q.fabric_known`: the newest claim of a `fabric_news` kind in his own ledger about a Site where
     # he stands is a fall) is answered by `restore`, which forms only on `Worn`, a class `fabric_known` alone stamps. It replaces the `crossed` -> `restore` row, which could
     # name no `restore` this one does not (`crossed_sites` stamps `Site`, on which no `restore` forms). [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
