@@ -2734,7 +2734,7 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # ⚠ RE-RECORDED AT R04.c3 (B28.33's kind), THE SAME TRIPWIRE FIRED AS DESIGNED: `citation.lapsed` is a single-emitter kind (`open_case`, read at WITNESS) and the pass authors its
     # `deed:` cells on `open_case`'s three celled axes ([ASSUMPTION; medium]): a summons let lapse judged lightly against the party, at `challenge.declined`'s 0.3, so he is not judged as the case's opener.
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
-        "compliance.failed", "compliance.yielded", "citation.lapsed",
+        "compliance.failed", "defiance.failed", "citation.lapsed",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
         "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined"}, (
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
