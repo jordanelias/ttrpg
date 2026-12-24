@@ -679,8 +679,8 @@ rosters:
       is still the last tiebreak.
       `asked` (v12 B25.14, `14_VERBS_SOCIAL2_C_case_question_confession` §3; [ASSUMPTION; medium; Jordan to correct; revert: drop the value and
       `questions_for`'s asked loop]): A PERSON ASKED A QUESTION ATTENDS TO IT -- one question per `interview.asked` claim his own ledger holds of
-      himself this tick (`queries/world_q.py::questions_for`), about the topic the interview carried; ordered after `claim_landed` and before
-      `need`, which `attention_key` reads as the tiebreak within a tier (a source added later takes its tier from its referents).
+      himself this tick or the last and not yet answered (`queries/world_q.py::asked_questions`), about the topic the interview carried; `attention_key`
+      puts it just below a summons (v17 PROMPTS/2); the roster's order (after `claim_landed`, before `need`) breaks a tie.
     values: [claim_landed, asked, need]
 
   utter_mood_by_source:

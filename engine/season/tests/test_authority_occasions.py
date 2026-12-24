@@ -14,6 +14,7 @@ from ..data.rosters import faction_prop_id
 from ..harness import scarce as S
 from ..harness import scenarios
 from ..queries import world_q
+from ..state.carriers import Question
 from .test_larder_reach import _reeve_world, _tell
 from .test_vm_mat_a_mending import DUKE, SITE, _worn_world
 from .test_vm_s2_c_case import ASKED, ASKER, TOPIC, _asking_world, _interview_act
@@ -117,6 +118,12 @@ def test_a_question_put_to_him_is_a_reason_to_answer_it_until_he_has():
         assert hit is not None and hit[0] < 3 and hit[1] == "asked", (i, hit and hit[:2])
         key = world_q.attention_key(w, p)
         assert min(world_q.questions_for(w, p), key=key).source == "asked", "nothing but a sitting he must judge comes before it"
+        later = w.tick
+        w.tick = later + 1                  # a question put in a season's last lap is still heard the next
+        assert [q for q in world_q.questions_for(w, p) if q.source == "asked"]
+        w.tick = later + 2
+        assert not [q for q in world_q.questions_for(w, p) if q.source == "asked"], "silence is allowed: it lapses"
+        w.tick = later
         checked += 1
         _rank, _name, c = hit
         from ..decision.choose import _payload_of
@@ -125,9 +132,10 @@ def test_a_question_put_to_him_is_a_reason_to_answer_it_until_he_has():
             assert not [q for q in world_q.questions_for(w, p) if q.source == "asked"], "he has answered, yet is asked again"
             answered += 1
     assert checked >= 1 and answered >= 1, (checked, answered)
-    unasked, _d = _asking_world()
+    unasked, _d = _asking_world()          # control: the same man with the same claim, asked nothing: no answer to the asker is raised for him
     p = unasked.persons[ASKED]
-    assert not [q for q in world_q.questions_for(unasked, p) if (TOPIC, "asked") in q.occasions], "control: nobody asked him"
+    hit = _answer_rank(unasked, p, Question("q:claim:c_held", "claim_landed", (TOPIC,), "c_held"))
+    assert hit is None, ("control: unasked, he is offered no telling to the asker at all", hit and hit[:2])
 
 
 def test_without_its_row_the_larder_carries_no_occasion_on_requisition(monkeypatch):
