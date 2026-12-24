@@ -33,8 +33,12 @@ class _LiveEdges:
     """The barrier's view of the Tenures a hot reader asks by `(kind, subject)`: Tenure OBJECTS, in
     `w.tenures` order, for the kinds in `_VIEWED`. Objects, not ids, because `seat_hold` returns the
     Tenure; so a reader re-asks `t.live` / `t.until` of the object it is handed, and a Tenure closed
-    since the view was built reads as closed. What the view cannot see is a Tenure ADDED or REMOVED, which
-    `stamp` (`World.tenure_extent`) catches: `edges_of` rebuilds on a changed stamp."""
+    since the view was built reads as closed. What a held object cannot show is a Tenure ADDED or REMOVED, which
+    `stamp` (`World.tenure_extent`) catches: `_view` rebuilds on a changed stamp.
+
+    THE BOUND. The edges are filed by `subject` (`by`) and by `object` (`children`, the walk `descendants` makes). Either end
+    rewritten in place, or a list edited by hand, moves no stamp and is not seen until the next `discard_caches`. The game does
+    neither outside the store's own writers, which all move it; a harness that rewrites an edge by hand discards."""
     __slots__ = ("stamp", "by", "children")
 
     def __init__(self) -> None:
