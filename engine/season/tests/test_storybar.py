@@ -655,16 +655,21 @@ def test_g5_told_claim_across_an_incompatible_pair_reads_minus_one():
     old = next((c for c in hearer.ledger if c.id == claim_id), None)
     told = (dataclasses.replace(old, chain=(teller.id,), source="told_by") if old is not None
             else Claim(claim_id, hearer.id, teller.id, "stores:grain", 8, 0, "told_by", 50, "own", chain=(teller.id,)))
-    for p in w.persons.values():                          # every other telling becomes his own knowledge, so the planted claim is the one the split reads
-        p.ledger = [dataclasses.replace(c, chain=(), source="firsthand") if c.source == "told_by" else c for c in p.ledger]
-    hearer.ledger = [c for c in hearer.ledger if c.id != claim_id] + [told]
+    without = [c for c in hearer.ledger if c.id != claim_id]
     x, y = sorted(next(iter(sorted(INCOMPATIBLE, key=sorted))))
+
+    def added() -> dict:
+        """What the planted telling adds to each sign's counts: people in the run act on what others really told them too."""
+        reads = []
+        for ledger in (without, without + [told]):
+            hearer.ledger = ledger
+            reads.append(SB.overlaps(w, d, bounds, [SB.told_snapshot(w)])["G5"]["signs"])
+        return {sign: {k: reads[1][sign][k] - reads[0][sign][k] for k in ("acts", "convinced")} for sign in reads[1]}
     hearer.conviction, teller.conviction = {x: 3}, {y: 3}
-    got = SB.overlaps(w, d, bounds, [SB.told_snapshot(w)])["G5"]
-    assert got["signs"][-1]["acts"] == n and got["signs"][-1]["convinced"] == n and got["signs"][0]["acts"] == 0, got
+    none = {"acts": 0, "convinced": 0}
+    assert (got := added()) == {-1: {"acts": n, "convinced": n}, 0: none, 1: none}, got
     hearer.conviction = teller.conviction = {}
-    got = SB.overlaps(w, d, bounds, [SB.told_snapshot(w)])["G5"]
-    assert got["signs"][-1]["acts"] == 0 and got["signs"][0]["acts"] == n and got["signs"][0]["convinced"] == 0, got
+    assert (got := added()) == {-1: none, 0: {"acts": n, "convinced": 0}, 1: none}, got
 
 
 def test_g6_counts_a_conviction_moved_event_only_with_a_deposit_in_another_ledger():

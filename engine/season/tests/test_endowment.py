@@ -135,8 +135,9 @@ def test_ground_reaches_produce_the_settlements_do_not_share_one_band():
     g, u = _bands(ground), _bands(uniform)
     # B11F1.04: cohorts now migrate within the season, and a hungry arm empties a different number of settlements than a fed one, so the arms no longer hold the SAME number of
     # POPULATED settlements (36 against 35, measured). What stays comparable is the census's cover: each arm reads every settlement of the realm once, `empty` ones included.
-    covered = [sum(POP.census(w)["hunger_by_settlement"].values()) for w in (ground, uniform)]
-    assert covered[0] == covered[1] == sum(1 for r in ground.rungs.values() if r.kind == "settlement") >= 30, covered
+    # v17 M.D: each against its OWN settlements: a raze that succeeds in one arm leaves it a settlement fewer than the other (`set_s_006`, day 3, under `ground`).
+    covered = [(sum(POP.census(w)["hunger_by_settlement"].values()), sum(1 for r in w.rungs.values() if r.kind == "settlement")) for w in (ground, uniform)]
+    assert all(read == standing >= 30 for read, standing in covered), covered
     assert sum(g.values()) >= 30 and sum(u.values()) >= 30, (g, u)
     assert len(g) >= 2, g
     assert len(u) == 1, u
