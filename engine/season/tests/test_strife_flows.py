@@ -1425,6 +1425,19 @@ def test_troubles_reads_one_row_per_matter_and_a_court_reads_only_the_standing_o
     assert [t.closed for t in W.troubles(w)].count(None) == 0 and W.strife_in_force(w) is None
 
 
+def _seize(w, rung, taker, tick):
+    """A `rung.seized` as `_eff_seize` writes it: the `hold` on the rung closes, the seizer's opens, both named by the Event."""
+    edges = [t for t in w.tenures if t.kind == "hold" and t.live and t.object == rung]
+    for t in edges:
+        t.until = tick
+    w.add_tenure(Tenure(f"t_seize_{rung}_{tick}", taker, rung, "hold", tick))
+    w.acts.append(Act(id=f"a_seize_{tick}", actor=taker, verb="seize", payload={"subject": rung}))
+    receipts = [P.apparatus_receipt(w, f"t_seize_{rung}_{tick}", "set", "Tenure", "since")]
+    receipts += [P.apparatus_receipt(w, t.id, "set", "Tenure", "until") for t in edges]
+    w.log.append(Event(f"e_seize_{tick}", "rung.seized", receipts, [f"a_seize_{tick}"], tick))
+    return f"e_seize_{tick}"
+
+
 def test_troubles_names_the_matter_of_a_contest_and_of_an_occupation():
     w = _crowned()
     ev(w, "e_close", "tenure.closed", [_SEAT], tick=1)
@@ -1439,9 +1452,12 @@ def test_troubles_names_the_matter_of_a_contest_and_of_an_occupation():
     w.add_tenure(Tenure("t_haf2", "p_mid", "fac_hafenmark", "commit", 0))            # a second occupier of the same rung
     w.acts.append(Act(id="a_arr2", actor="p_mid", verb="march", payload={"subject": "D"}))
     w.log.append(Event("e_arr2", "army.arrived", [P.apparatus_receipt(w, "D", "set", "Event", "exists")], ["a_arr2"], 4))
-    ev(w, "e_seize", "rung.seized", ["D"], actor="p_other", verb="seize", tick=5)     # one seizure ends both, each on its own row
+    before = W.holder_faction_of(w, "D")
+    seized = _seize(w, "D", "p_other", 5)                                            # one seizure ends both, each on its own row
     occupations = [t for t in W.troubles(w) if t.kind == "occupation"]
-    assert [(t.opened, t.closed) for t in occupations] == [("e_arr", "e_seize"), ("e_arr2", "e_seize")]
+    assert [(t.opened, t.closed) for t in occupations] == [("e_arr", seized), ("e_arr2", seized)]
+    assert {t.sides for t in occupations} == {(W.faction_of(w, "p_other"), before)}  # against the holder as they stood, not today's
+    assert W.holder_faction_of(w, "D") != before                                     # control: the rung did change hands
 
 
 def test_one_seizure_ending_two_occupations_leaves_no_occupation_standing():
@@ -1451,7 +1467,7 @@ def test_one_seizure_ending_two_occupations_leaves_no_occupation_standing():
         w.acts.append(Act(id=f"a_arr_{who}", actor=who, verb="march", payload={"subject": "D"}))
         w.log.append(Event(f"e_arr_{who}", "army.arrived", [P.apparatus_receipt(w, "D", "set", "Event", "exists")], [f"a_arr_{who}"], n))
     assert _eras(w)[-1].conditions == ("occupation",)                                   # control: it stands before the seizure
-    ev(w, "e_seize", "rung.seized", ["D"], actor="p_other", verb="seize", tick=5)
+    _seize(w, "D", "p_other", 5)
     assert _eras(w)[-1].conditions == ()
 
 

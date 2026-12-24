@@ -10375,11 +10375,29 @@ def _occupation_opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
     if e.kind != ARMY_ARRIVED_KIND or a is None or not isinstance(a.payload, dict) or a.payload.get("subject") not in rd.w.rungs:
         return None
     rung = a.payload["subject"]
-    holder, mine = holder_faction_of(rd.w, rung), faction_of(rd.w, a.actor)
+    holder, mine = _holder_before_taking(rd, rung), faction_of(rd.w, a.actor)
     if holder is None or mine is None or holder == mine or rd.memo.get("occupying", {}).get(a.actor) == rung:
         return None                                          # a repeat arrival at the rung he already stands on opens nothing: the one closing would leave it standing
     rd.memo.setdefault("occupying", {})[a.actor] = rung
     return Opening(_occupation_matter(a.actor, rung), rung, (mine, holder))
+
+
+def _holder_before_taking(rd: _StrifeReading, rung: str) -> Optional[str]:
+    """The faction holding `rung` at the Event being read (`rd.memo["at"]`, its log position). A later `seize` moves the hold, so an arrival read
+    against today's holder would find the occupier on its own ground: the first later `rung.seized` that writes a `hold` on this rung answers with
+    the holder of the edge it closed, or, closing none, with the holder above it. No such Event: today's holder (`holder_faction_of`)."""
+    for x in rd.w.log[rd.memo["at"] + 1:]:
+        if x.kind != SEIZED_KIND:
+            continue
+        edges = [(c, t) for c in x.changes for t in [rd.tenures.get(c.subject)] if t is not None and t.kind == "hold" and t.object == rung]
+        if not edges:
+            continue
+        closed = next((t for c, t in edges if c.field == "until"), None)
+        if closed is not None:
+            return faction_holding(rd.w, closed.subject)
+        above = rd.ancestry(rung)[1:]
+        return holder_faction_of(rd.w, above[0]) if above else None
+    return holder_faction_of(rd.w, rung)
 
 
 def _occupation_matter(who: str, rung: str) -> str:
@@ -10434,6 +10452,7 @@ def _reader_marks(w: World, rd: _StrifeReading):
         if e.kind not in kinds:
             continue
         a = causing_act(w, e)
+        rd.memo["at"] = i
         for cond, (opens, closes) in ERA_CONDITION_READERS.items():
             for matter in closes(e, a, rd):
                 yield i, e, cond, matter, None
@@ -10472,8 +10491,8 @@ def troubles(w: World) -> list:
     """THE ONE READING OF THE TROUBLES (S3c): one `Trouble` per matter, in the log order of its opening, computed when read, stored nowhere.
     STATED LIMITS, each of the live world read over the old log. The Tenures an Event names are read from the live store, and a dead person's
     are dropped (`state/world.py`), so a war waged only by the dead is not listed, and one they opened dates from its oldest living commit.
-    A rung's holder is today's (`holder_faction_of`), so an occupation whose faction has since taken the rung (a `seize`) is not listed at all,
-    and one of a rung that has since passed to a third faction names it as a side. A joiner's commit counts only while he `may_wage`."""
+    An occupation's commander is read by today's faction, so one whose commander has died or left is not listed or names the new side; its holder is
+    read back across a later `seize` (`_holder_before_taking`) but not across a conferral. A joiner's commit counts only while he `may_wage`."""
     out: list = []
     standing: dict = {}                       # (kind, matter) -> its row's position in `out`
     for _, e, cond, matter, opening in _reader_marks(w, _StrifeReading(w)):
