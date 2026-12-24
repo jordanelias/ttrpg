@@ -1,6 +1,6 @@
 # Content the game lacks, how content reaches play, and the order to fill it
 
-## Status: PROPOSED (2026-12-23). Lane: IN, touching all. Reference under CLAUDE.md §0.05; it builds nothing. The v16 plan is spent (`registers/handoffs/HANDOFF_IN.md`), so this is input to the next plan. Merging it ratifies neither its order of work nor its card design.
+## Status: PROPOSED (2026-12-23, extended 2026-12-24). Lane: IN, touching all. Reference under CLAUDE.md §0.05; it builds nothing. The v16 plan is spent (`registers/handoffs/HANDOFF_IN.md`), so this is input to the next plan. Merging it ratifies neither its order of work nor its card design.
 
 | file | holds |
 |---|---|
@@ -9,6 +9,12 @@
 | `02_gaps.md` | what is missing, system by system, with its owner file, scale and step |
 | `03_verbs.md` | what each of the 75 verbs lacks |
 | `04_first_content.md` | a first set of actual cards, offences, orders and occasions |
+| `05_social_contests.md` | what a hearing, debate or bargain needs from the world |
+| `06_settlements.md` | what makes a town, territory or household what it is |
+| `07_institutions.md` | the Church, Crown, duchies, courts, guilds and other bodies |
+| `08_orders_and_parliament.md` | the Löwenritter, the Risk Breakers and Parliament |
+| `09_world_custom.md` | peoples, rank, family, calendar, faith, trade, news, memory, neighbours |
+| `11_geography_and_threadwork.md` | maps, climate, travel, threadwork and world stability |
 
 ## 1. The finding
 
@@ -20,6 +26,28 @@ that tells the world when to use that machinery or what follows. Three cases:
   reason to do anything.
 - A deck of six cards ships. One is drawn as the world is made; a review found the drawn card changed one
   act in 972 in one run and none in 995 in another.
+
+### The world itself
+
+The game also holds little of what the world is. Much of what is missing has been written and was never
+carried into data.
+
+- **Contests.** No matter has a subject (`sigma.py:2712`), so what a person wants or believes has no bearing
+  on what is argued. In forced hearings, replacing the matter with nonsense changed nothing in six kinds of
+  sitting (`05`).
+- **Places.** A settlement holds its kind and its stores. Eight towns are physically identical, and the
+  Varfell seat copies the capital (`06`).
+- **Institutions.** The heads exist; almost nothing under them does. The Church is the most fully written and
+  the game has none of its rites, tithe or ordination (`07`).
+- **Parliament and the orders.** Parliament has no members and never met, so the rule that a council must
+  consent refused 27 of 28 requisitions. The Löwenritter are four people and the Risk Breakers two (`08`).
+- **Custom.** No festival, calendar, marriage, birth, burial or coin in use, and no language (`09`).
+- **Land and thread.** Travel is not priced by distance or ground, winter plays like summer, and no measure of
+  world stability is running (`11`).
+
+The Valoria wiki is the root of the lore (ED-WR-0081) and has not been read. Where the earliest writing held
+here differs from later text with no decision recorded, the parts say so. The largest is the Altonian
+conquest: 122 years before Solmund in the early text, about 50 years after in canon.
 
 ## 2. How content reaches play
 
@@ -80,6 +108,11 @@ carries whatever event raised the question, so a citation can arise by accident.
 
 Steps 1, 2 and 4 open the three routes the rest uses: an occasion, a sitting, and a seeded fact.
 
+**The world content in this order.** Matter subjects, the court for a case and a council that can be
+summoned belong to step 2; the last also unblocks requisition and cession. Local officials belong to step 7.
+What makes places differ, names, the calendar and custom are data with few readers yet: each is filled with
+the first step that reads it.
+
 The first thing to measure in step 1 is how often its condition is met at all. In three runs, hunger was
 seen 20, 13 and 14 times, and 0, 1 and 0 of those were in a territory whose harvest had failed that season.
 If full stores nearly always cover a single bad season, the occasion will seldom arise, and the drought
@@ -93,7 +126,13 @@ card (step 5), which lasts a year, is what gives it force.
 | A settlement group is not tried; once local offices exist, the place's leader answers for it | ED-WR-0078 |
 | Foreign powers act through envoys and trade, and get no armies for now | ED-WR-0079 |
 
-None is open.
+Open:
+
+| question | what differs in play | recommendation |
+|---|---|---|
+| How far does Parliament bind the sovereign? | The early text has it recommend and the sovereign decide, with a veto. The built consent rule lets it block an act outright | it must be asked and may refuse; the sovereign may override it at a cost in loyalty |
+| Is the Holy See the head of the Church, or a body above the Confessor, and who elects? | Whether the head can be made, checked or opposed by the bishops or by a college of five | follow the early text: the Holy See is the head's office, elected by the bishops |
+| Is Hafenmark on the sea? | Whether Gransol trades with Schoenland by its own harbour | yes, as the game data has it |
 
 All other content is drafted, shipped switched on, marked as an assumption and listed for you to correct, as
 the spent plan provided (§1.2 pt 2 of v16).
