@@ -171,6 +171,8 @@ INSTRUMENTS, BARE_MADE_BY = _load()
 PEACE_LETTER = "peace_letter"                 # the peace that is delivered; `peace` goes by envoy (BONDS/4, v17)
 PEACE_FORMS = ("peace", PEACE_LETTER)          # the `instruments.yaml` rows whose terms are a war: the fold, the chooser and WITNESS ask for them by name
 assert set(PEACE_FORMS) <= set(INSTRUMENTS), "instruments.yaml lost a peace row"
+ACCORD_FORM = "accord"                          # the one covenant that binds land (ACCORD, v17): `queries/world_q.py::bound_to`
+assert ACCORD_FORM in INSTRUMENTS, "instruments.yaml lost its `accord` row"
 
 
 def forms_made_by(verb: str, granted) -> tuple:

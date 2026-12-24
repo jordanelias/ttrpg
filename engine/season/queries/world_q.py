@@ -58,7 +58,7 @@ from ..data.rosters import FABRIC_NEWS, is_season_count
 from ..data.rosters import is_warrant              # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
-from ..data.instruments import INSTRUMENTS, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
+from ..data.instruments import ACCORD_FORM, INSTRUMENTS, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
 from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.verbs import KIND_VERB
 from .person_q import instrument_ground, instrument_parties, kept
@@ -7191,6 +7191,30 @@ def instrument_of(w: World, record_id) -> "Optional[Form]":
     return INSTRUMENTS.get(content.get(FORM_KEY))
 
 
+def bound_to(w: World, faction: str) -> tuple:
+    """THE TERRITORIES BOUND TO `faction` BY AN ACCORD IN FORCE (ACCORD, v17 part 2 S7), sorted; `()` for nearly every faction. `faction` must be that of the person holding
+    the realm's highest office (`realm_head_seat`), who drew the accord up; each addressee who heads their own faction keeps their lands, and those lands -- the territories
+    `governing_hold` gives their faction now, no stored list -- are bound. In force is the covenant's own reading (`covenant_in_force`): a `release` ends it.
+    [ASSUMPTION; medium; Jordan to correct: the accepted side is the maker, both sides are heads of factions, and it lapses when the maker loses the office.]"""
+    seat = realm_head_seat(w)
+    top = hold_force(w, seat) if seat is not None else None
+    if top is None or faction_of(w, top.subject) != faction:
+        return ()
+    acceptors = set()
+    for rid, rec in w.records.items():
+        said = rec.subject_matter
+        if not (isinstance(said, dict) and said.get(FORM_KEY) == ACCORD_FORM) or issuer_of(w, rid) != top.subject or covenant_in_force(w, rid) <= 0:
+            continue
+        for pid in addressees_of(said):
+            theirs = faction_of(w, pid)
+            head = hold_force(w, HEAD_SEAT[FACTION_BY_PROP[theirs]]) if theirs != faction and FACTION_BY_PROP.get(theirs) in HEAD_SEAT else None
+            if head is not None and head.subject == pid:
+                acceptors.add(theirs)
+    if not acceptors:
+        return ()
+    return tuple(sorted(r for r, g in w.rungs.items() if g.kind == "territory" and holder_faction_of(w, r) in acceptors))
+
+
 def made_at(w: World, record_id) -> Optional[int]:
     """THE TICK AN INSTRUMENT WAS MADE: its creating Event's (`World.first_event_naming`, `issuing_seat`'s read), `None` for a Record no Event made."""
     e = w.first_event_naming(record_id) if isinstance(record_id, str) else None
@@ -10615,6 +10639,8 @@ def _occupation_opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
     occ = rd.memo.setdefault("occupying", {})          # commander -> the matter they stand in, `(faction, rung)`
     if holder is None or mine is None or holder == mine or occ.get(a.actor, (None, None))[1] == rung:
         return None                                          # a repeat arrival at the rung he already stands on opens nothing: the one closing would leave it standing
+    if not set(rd.ancestry(rung)).isdisjoint(bound_to(rd.w, mine)):
+        return None                                          # ACCORD (v17): on land bound to his faction he is there by leave, and occupies nothing
     stood = (mine, rung) in occ.values()
     occ[a.actor] = (mine, rung)
     return None if stood else Opening(_occupation_matter(mine, rung), rung, (mine, holder))

@@ -1,0 +1,76 @@
+"""v17 ACCORD (S7): a treaty that counts as control (lane: the season loop's governance acts).
+
+A faction's head accepts the holder of the realm's highest office and keeps their own lands: those territories are bound to that faction, and its armies there occupy nothing.
+"""
+from __future__ import annotations
+
+import pytest
+
+from ..data.matrix import Step, WriteClass
+from ..data.rosters import HEAD_SEAT, faction_prop_id
+from ..harness.populated import build_realm
+from ..loop.driver import SeasonDriver, mint_token
+from ..queries import world_q as Q
+from ..seam.contest import Resolution
+from ..state.carriers import Act, Proposition
+
+pytestmark = pytest.mark.notice_off
+
+CROWN, HAF = faction_prop_id("Valorsmark"), faction_prop_id("Hafenmark")
+
+
+def _fold(w, d, act):
+    w.step, w.frozen = Step.RESOLVE, False
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
+    w.log.extend(out)
+    return [e.kind for e in out]
+
+
+def _accord(form="accord", acceptor_seat="Hafenmark", release=False):
+    """The King drafts `form` to the Duchess, who commits to its terms."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    king = Q.hold_force(w, HEAD_SEAT["Valorsmark"]).subject
+    other = Q.hold_force(w, HEAD_SEAT[acceptor_seat]).subject
+    for t in w.persons[king].tenures:
+        if t.kind == "hold" and t.object == HEAD_SEAT["Valorsmark"]:
+            t.payload = {**(t.payload or {}), "remit_acts": tuple(dict.fromkeys((*t.granted_acts, "issue")))}
+    terms = "prop_accord"
+    w.propositions[terms] = Proposition(terms, "OUGHT", king, "crowned", king, 0)
+    assert _fold(w, d, Act("a_cov", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": terms, "to": other, "form": form})) == ["covenant.offered"]
+    assert _fold(w, d, Act("a_yes", other, "commit", payload={"subject": terms})) == ["commitment.made"]
+    if release:
+        assert "commitment.ended" in _fold(w, d, Act("a_rel", other, "release", payload={"subject": terms}))
+    return w
+
+
+def _lands(w, faction):
+    return sorted(t for t, g in w.rungs.items() if g.kind == "territory" and Q.holder_faction_of(w, t) == faction)
+
+
+def test_an_accord_binds_the_acceptors_lands():
+    w = _accord()
+    assert _lands(w, HAF), "control failed -- the acceptor holds no territory"
+    assert sorted(Q.bound_to(w, CROWN)) == _lands(w, HAF)
+    assert Q.bound_to(w, HAF) == (), "the acceptor gained the accepted faction's lands"
+
+
+def test_a_released_accord_binds_nothing():
+    assert Q.bound_to(_accord(release=True), CROWN) == ()
+
+
+def test_no_other_form_binds():
+    assert Q.bound_to(_accord(form="tribute"), CROWN) == ()
+
+
+def test_an_army_on_bound_ground_is_there_by_leave():
+    from .test_strife_flows import P
+    from ..state.carriers import Event
+    for form, occupied in (("accord", False), ("tribute", True)):
+        w = _accord(form=form)
+        land = _lands(w, HAF)[0]
+        captain = Q.hold_force(w, HEAD_SEAT["Valorsmark"]).subject
+        w.acts.append(Act(id="a_arr", actor=captain, verb="march", payload={"subject": land}))
+        w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, land, "set", "Event", "exists")], ["a_arr"], w.tick))
+        standing = any(t.kind == "occupation" and t.closed is None for t in Q.troubles(w))
+        assert standing is occupied, (form, standing)
