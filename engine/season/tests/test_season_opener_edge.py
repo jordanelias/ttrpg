@@ -140,7 +140,7 @@ def test_no_edge_on_accept_or_resisted_arrest(_a_dispute_behind_the_challenge):
     kind = next(iter(sorted(set(V.WARRANT_SOURCED.values()))))
     w.add_tenure(Tenure("t_w", TGT, "rec:w", "hold", since=0))
     w.persons[TGT].ledger.append(Claim("c_w", TGT, "rec:w", f"content:{kind}",
-                                       content_value({"terms": ACT, "to": (TGT,), "at": None, "force": None}), 0, "firsthand", 100, "own"))
+                                       content_value({"terms": ACT, "to": (TGT,), "at": None, "force": None, "warrant": True}), 0, "firsthand", 100, "own"))
     assert combat.combat_input(w, [ACT, TGT], "fight").opener_edge is None
 
 
