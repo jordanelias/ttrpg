@@ -2738,7 +2738,7 @@ HELD_DOCUMENT_DECLINES = _load_held_document_declines(roster_map("held_document_
 
 
 #: The needs `decision/options.py::OFFER_NEEDS` answers; `rosters.yaml: offer_needs` may name no other.
-OFFER_NEED_NAMES = frozenset({"kin_wrong", "secret"})
+OFFER_NEED_NAMES = frozenset({"kin_wrong"})
 
 
 def _load_offer_needs(values: dict) -> dict:

@@ -66,7 +66,7 @@ from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..queries.world_q import event_place, hold_force, questions_for
 from ..state.attribution import anchor_of, live_cover, matured_terms
-from ..state.carriers import Claim, Act, Question, Tenure
+from ..state.carriers import Act, Question, Tenure
 from ..epistemic import _ch_witness_key
 from .test_in10_record_operands import _resolve
 
@@ -288,21 +288,8 @@ def _conceals_formed(w, pid=DUKE):
     return [c for q in qs for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "conceal"]
 
 
-def _hides_a_deed(w, pid=DUKE):
-    """v17 OFFER/3: A COVER IS OFFERED ONLY TO SOMEONE WITH SOMETHING TO HIDE -- `pid` holds his own claim of a covert deed he did."""
-    w.persons[pid].ledger.append(Claim(f"c_covert_{pid}", pid, pid, "record.forged", True, 0, "firsthand", 100, "own", doer=pid))
-
-
-def test_a_person_with_nothing_to_hide_forms_no_conceal():
-    w, _d = _world()
-    assert _conceals_formed(w) == [], "nothing to hide, no cover"
-    _hides_a_deed(w)
-    assert _conceals_formed(w)
-
-
 def test_a_person_holding_a_cover_forms_no_conceal():
     w, d = _world()
-    _hides_a_deed(w)
     assert _conceals_formed(w), "control: with no cover held the Duke forms `conceal`"
     _witness(w, d, _conceal(w, d))
     assert [c for c in w.persons[DUKE].ledger if c.subject == COVER and c.predicate == "content:cover"], (
