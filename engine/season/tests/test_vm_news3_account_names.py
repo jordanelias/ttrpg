@@ -6,10 +6,11 @@ from ..data.verbs import SAID_KEY
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..harness import probes as P
-from ..harness.scenarios import hear
 from ..loop.effects_information import _eff_create_record
+from ..epistemic import Seen
+from ..queries.person_q import SEEN_PREDICATE
 from ..seam.contest import Resolution
-from ..state.carriers import Act, Question, Record, Said
+from ..state.carriers import Act, Claim, Question, Record, Said
 
 
 def _write(w, key, subject):
@@ -37,7 +38,8 @@ def test_the_writer_is_offered_give_to_the_person_his_account_concerns():
     for seed in range(20):      # the writing is drawn: take the first seed at which the paper comes out
         w, d = _world()
         w.world_seed = seed
-        hear(w, DUKE, OTHER)
+        w.persons[DUKE].ledger.append(Claim("c_saw", DUKE, OTHER, SEEN_PREDICATE, Seen("uncontested_material", (), OTHER, None), w.tick,      # he has seen him here: a tender asks it
+                                             "firsthand", 1, "own"))
         said = Said(OTHER, "condition:granary", 7, 1, ())
         a = Act(id="acc", actor=DUKE, verb="create_record", payload={"subject": OTHER, SAID_KEY: said})
         out = d.resolve(mint_token(w, WriteClass.ACTS), [a], contest_max_depth=w.fixtures.get("contest_max_depth"))
