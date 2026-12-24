@@ -8063,7 +8063,7 @@ def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
         return None
     if not any(c.subject == rid and content_kind(c) == rec.kind for c in q.ledger):
         return None
-    answers = WRIT_ANSWERED_KINDS.union(*(VERB_TABLE[v].draw_kinds for v in WRIT_ANSWERS))
+    answers = {k for v in WRIT_ANSWERS for k in (VERB_TABLE[v].emits[0], *VERB_TABLE[v].draw_kinds)}      # each answering row's own answer kind and lost try
     if any(c.subject == rid and c.doer == addressee and c.predicate in answers for c in q.ledger):
         return None
     return issuer, addressee

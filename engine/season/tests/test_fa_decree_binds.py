@@ -478,3 +478,13 @@ def test_an_order_never_delivered_leaves_nothing_and_an_answered_one_counts_no_s
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     _mature_all(w, d, rec)
     assert not _withheld_claims(w, rec.id)
+
+
+def test_a_lapsed_order_cannot_be_defied():
+    """`evade / defy` asks `stage_open` as `comply` does."""
+    w, d = _world()
+    rec = _issue(w, d)
+    _mature_all(w, d, rec)
+    with answers_at():
+        out = _resolve(w, d, Act(id="fa_late", actor=OTHER, verb=DEFY, payload={"subject": rec.id}))
+    assert [e.kind for e in out] == ["compliance.impossible"], [e.kind for e in out]

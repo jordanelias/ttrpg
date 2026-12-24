@@ -705,6 +705,9 @@ verbs:
         - form:      relation
           of:        subject
           relation:  awaiting
+        - form:      relation
+          of:        subject
+          relation:  stage_open
     requires_typed_note: "v10 REM-2B restores v9 IN-09's typing (`19b`, J-2 arm A: ONE ROW, NOT TWO), `comply`'s cell VERBATIM (§E3 `:431` — *as `comply`*): the act's `subject` is a writ (`existence`, kind `dispensation`) and the actor's own ledger holds a claim on it (`own_ledger`); `comply`'s note carries the reading, its operand (no name coined, `H-94` not filled) and its limit (`claim.held` accepts any claim on the writ). #453's K-24 split (`evade` = no transfer before the term matures, `defy` = a public refusal) is not built. It is a declared mover, with no realm execution required (P9); the hand-built proof is `tests/test_in09_dispensation_answer.py`."
     writes:      []
     emits:       ["compliance.withheld", "scruple.overridden"]
