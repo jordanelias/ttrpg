@@ -447,8 +447,8 @@ def _eff_revoke(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     # ORDERS/1 (W5): THE BAN RIDES NO EVENT. Its object is the DISMISSER'S seat, so on the `tenure.closed` Event it expanded to
     # `(dismisser's seat, tenure.closed)` and hearers read that seat as empty. Where one subject names its kinds all must (H-141):
     # each closed hold names the row's kind, the ban `_UNTOLD`, which no column emits, so `loop/resolve.py::_fold` puts it on no
-    # Event. The write still moves it and the gate still licenses it. So its receipt sits in no Event, the one such receipt an act
-    # leaves: a reader of `Event.changes` sees the dismissal and not the ban.
+    # Event. The write still moves it and the gate still licenses it. So its receipt sits in no Event:
+    # a reader of `Event.changes` sees the dismissal and not the ban.
     return Change(tuple(Subject.edge(t, TENURE_CLOSED) for t in closed) + tuple(Subject.edge(b, _UNTOLD) for b in bans), perform)
 
 
