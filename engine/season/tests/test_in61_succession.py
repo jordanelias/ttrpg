@@ -211,8 +211,8 @@ def test_a_throne_released_by_its_holder_reaches_the_heir_and_he_forms_the_claim
     """The `release` route IN-61's GATE names, CR-26's `_plant` shape: the King's own `release` of the
     throne through the real fold, the real WITNESS, then a real season. The heir is handed a question
     naming the vacant throne (CR-26's chain) and FORMS `succeed` on it (`confer`'s `referent_class: Office`
-    machinery, narrowed by `own_title_declines`). NO OTHER PERSON forms it (the narrowing: everybody heard
-    of the throne by the chronicle). Whether he then executes it is the scorer's draw; it is recorded,
+    machinery, narrowed by `own_title_declines`). NO PERSON FORMS IT WITHOUT A LISTED TITLE at the moment he forms it (the narrowing: everybody heard
+    of the throne by the chronicle); a title handed over mid-season counts, the released King's `off_heir` among them. Whether he then executes it is the scorer's draw; it is recorded,
     not asserted: the execution half was asserted only `if claimed:`, and this fixture's season does
     not claim, so it was deleted (the claim's execution is asserted in the tests around this one)."""
     w, d, king, heir = _realm()

@@ -8,9 +8,8 @@ told copy) puts below `condition_scale`. Stamped as `Person` (`World.class_of`) 
 [ASSUMPTION; medium; Jordan to correct; revert: the row's column and the term -- `revert_cp_t03_08`]
 
   FALSIFIER (hand-built): the home's case 5 -- a DETAINED man below his ceiling is stamped for himself, `tend` forms on
-  him, and the real fold raises him to his ceiling (`_eff_tend` restores the WHOLE headroom to
-  `max(body, body_ceiling)`: there is no `tend_share`, that is CP-T10-04's, unbuilt, so case 5's `725` is not this
-  tree's -- 450 -> 799 for a marked man here).
+  him, and the real fold raises him toward `max(body, body_ceiling)` (`_eff_tend`: `tend_share` of the headroom, B37p.04; 1.0, the whole of it, is the control the
+  hand-built case here sweeps to).
   THE LAWFUL-INPUT RULE: the stamper reads no other person's TRUE body. `_lawful_input_violations` checks it by
   moving true bodies and beliefs independently; MUTATION (executed below): a stamper that reads true bodies turns it
   red -- an unwitnessed wound is stamped for a stranger.
@@ -153,7 +152,8 @@ def test_a_believed_wound_beside_him_forms_tend_on_the_other_through_questions_f
 
 def test_rem52s_fall_is_tended_by_31_of_37_while_the_seat_news_floods_oblige():
     """THE REALM READING, PINNED (seed 0, one season), AS IT NOW STANDS: REM-52's hunger lowers every short cohort's body in MATTER,
-    `wounded_with` stamps each for himself below his ceiling, and `_eff_tend` restores the whole headroom to the persons who choose it --
+    `wounded_with` stamps each for himself below his ceiling, and `_eff_tend` restores `tend_share` of the headroom (the whole of it until #745) to the persons who choose it. The history below is in the older terms (whole headroom, tended within short);
+    the assertions are what holds now. History:
     18 of the 40 short (31 at B12b.44's x1 arm, 30 before B34.24's seat-news draw, H-758, 29 since B12a.99, at the `uniform` arm: the pin below), each named by a `body.tended`, every one tended whole, none tended who was not short. THE SIX THE OLD READING TENDED
     ARE A REGRESSION THIS PIN RECORDS, NOT A FINDING: (37, 37) -> (37, 31) at v12 B11.08 (and (37, 30) at B11.14), whose `seed_seat_news` tells every person of every
     seat of his realm, so `seats_named` stamps ~31 Offices on his question and `oblige` forms on them for everyone (`hole_register.yaml`'s
