@@ -2008,7 +2008,7 @@ rosters:
       the B-P `layer-conformance` pass.
     note: >-
       ⚠ THE KINDS `loop/matter.py` LOGS DIRECTLY WITH NO WRITE BEHIND THEM -- an Event with `changes=[]`
-      caused by deposits, which no `write_matrix.yaml` row and no verb row can declare (`§A.2`: MATTER
+      caused by an earlier Event or the root, which no `write_matrix.yaml` row and no verb row can declare (`§A.2`: MATTER
       emits *"per matrix row"*; its sibling `condition.band_crossed` is a matrix row's). `standing_crossed`
       is step 23's person-keyed band crossing: a record that a person's standing gap changed band, read
       only as a QUESTION about its tellers (`queries/world_q.py::standing_crossed`), never a write. The
@@ -2016,6 +2016,11 @@ rosters:
       `fold_kinds` and these.
     values:
       standing_crossed: "standing.band_crossed"
+      # v17 HARDSHIP/1 (`loop/matter.py::_hardship_crossings`): a settlement's hunger and the realm's dearth, one Event at the start and one at the end.
+      hunger_began: "hunger.began"
+      hunger_ended: "hunger.ended"
+      dearth_began: "dearth.began"
+      dearth_ended: "dearth.ended"
 
   # B04.04 (U1 §1): the skills, by the `pursuit_axes` precedent -- this row POINTS at the one owner
   # (`references/descriptor_registry.yaml: capabilities`, read through `engine/substrate/descriptors.py::CAPABILITIES`)
@@ -5448,11 +5453,11 @@ rosters:
       `data/rosters.py::ERA_CONDITIONS`.
     cite: "ED-WR-0066"
     note: >-
-      THE SEVEN CONDITIONS an era may stand under (`queries/world_q.py::Era.conditions`). `troubled` is read off the strands (a realm-rung strand with an
-      opening other than a content opener, until it concludes); four of the other six (`contested`, `civil_war`, `foreign_war`, `occupation`) are read by their own row of `world_q.ERA_CONDITION_READERS`; `schism` (no `influence_rung` until R01.era/2) and `dearth` (no emitter until R04.c6's B98.29) have none, and a
+      THE EIGHT CONDITIONS an era may stand under (`queries/world_q.py::Era.conditions`). `troubled` is read off the strands (a realm-rung strand with an
+      opening other than a content opener, until it concludes); six of the other seven (`contested`, `civil_war`, `foreign_war`, `occupation`, `dearth`, `hunger`) are read by their own row of `world_q.ERA_CONDITION_READERS`; `schism` (no `influence_rung` until R01.era/2) has none; `hunger` is one settlement's and never cuts an era (`world_q._eras` drops it); and a
       condition with no reader or whose Event kind no row emits reads `n/a` in the instrument, never absent. A condition opening while none stood ends the
       era, a further opening while one stands is of the era, and the last one closing ends it (R11).
-    values: [troubled, contested, civil_war, foreign_war, occupation, schism, dearth]
+    values: [troubled, contested, civil_war, foreign_war, occupation, schism, dearth, hunger]
 
   strand_link_rules:
     source: >-
