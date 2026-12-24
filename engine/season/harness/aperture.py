@@ -724,6 +724,11 @@ def instrumented_season(w, seasons: int) -> dict:
     executed: dict = defaultdict(Counter)
     refused: dict = defaultdict(Counter)
     neither: Counter = Counter()
+    lost: Counter = Counter()                    # INST-2: neither made nor refused, and a lost roll's kind was emitted
+    emitted: dict = defaultdict(set)             # act id -> the kinds of the Events that cite it
+    for e in w.log:
+        for c in (e.causes or ()):
+            emitted[c].add(e.kind)
     both: Counter = Counter()
     refusal_kinds: dict = defaultdict(Counter)   # verb -> Counter(emits_on_refusal kind)
     all_rows = attempts(w, seasons)
@@ -739,7 +744,8 @@ def instrumented_season(w, seasons: int) -> dict:
         if made and no:
             both[a.verb] += 1
         if not (made or no):
-            neither[a.verb] += 1
+            row = VERB_TABLE[a.verb]
+            (lost if emitted[a.id] & set(row.draw_kinds + row.access_kinds) else neither)[a.verb] += 1
     all_graded = graded_losses(w, seasons)
     graded_acts = [a for a in all_graded if a.id not in built]
     graded = Counter(a.verb for a in graded_acts)
@@ -750,7 +756,7 @@ def instrumented_season(w, seasons: int) -> dict:
     return {"acts": len(d.resolved), "reasons": why["reasons"],
             "post_admission": why["post_admission"], "kinds": census,
             "formed": dict(formed), "attempted": dict(attempted),
-            "executed": dict(executed), "refused": dict(refused), "neither": dict(neither),
+            "executed": dict(executed), "refused": dict(refused), "neither": dict(neither), "lost": dict(lost),
             "both": dict(both), "graded": dict(graded), "unrowed": unrowed_acts(w),
             "foreign": {f"{v} -> {k}": n for (v, k), n in sorted(foreign_kinds(w).items())},
             "built_out": built_out(w, d, rows), "fought": fought_fields(w, d, rows),
@@ -1065,7 +1071,7 @@ def _refusal_blocks(m: dict) -> list:
 # The PER VERB row's columns, one owner for the per-seed block and the pooled one. `elig_s` / `elig_u`
 # are PERSONS (seated / unseated); every column is a count that sums over seeds.
 VERB_COLUMNS = ("elig_s", "elig_u", "formed", "offered", "att", "ex", "ref", "both", "graded",
-                "neither")
+                "lost", "neither")
 
 
 def verb_counts(m: dict, verbs, foldable) -> dict:
@@ -1081,7 +1087,7 @@ def verb_counts(m: dict, verbs, foldable) -> dict:
                   "ex": sum(c.get(v, 0) for c in m["executed"].values()),
                   "ref": sum(c.get(v, 0) for c in m["refused"].values()),
                   "both": m["both"].get(v, 0), "graded": m["graded"].get(v, 0),
-                  "neither": m["neither"].get(v, 0),
+                  "lost": m["lost"].get(v, 0), "neither": m["neither"].get(v, 0),
                   "refused_as": dict(m["refusal_kinds"].get(v, {}))}
     return out
 
@@ -1104,7 +1110,7 @@ def _verb_line(v: str, c: dict, foldable) -> str:
     return (f"    {v:<16} {'R' if v in foldable else '.'}  elig {c['elig_s']:>3}/{c['elig_u']:<3} "
             f"formed {c['formed']:>3}  offered {c['offered']:>3}  att {c['att']:>4}  ex {c['ex']:>4}  "
             f"ref {c['ref']:>4}  both {c['both']:>3}  graded {c['graded']:>3}  "
-            f"neither {c['neither']}"
+            f"lost {c['lost']:>3}  neither {c['neither']}"
             + (f"   refused as {c['refused_as']}" if c["refused_as"] else ""))
 
 
@@ -1143,14 +1149,14 @@ def pools_lines(m: dict) -> list:
 
 
 def _verb_total_line(vc: dict) -> str:
-    """The sum of every verb row's attempted / executed / refused / both / graded / neither, with
+    """The sum of every verb row's attempted / executed / refused / both / graded / lost / neither, with
     `att - ref` beside them (the acts that drew no refusal kind; `ex` also counts a graded loss and an act
     refused at admission whose refusal kind is an emitted kind -- the larger part of `both` -- so `att - ref`
     and `ex` are not the same number)."""
     t = verb_totals(vc)
     return (f"    {'TOTAL':<16}    att {t['att']:>5}  ex {t['ex']:>5}  ref {t['ref']:>5}  "
             f"att-ref {t['att'] - t['ref']:>5}  both {t['both']:>4}  graded {t['graded']:>4}  "
-            f"neither {t['neither']}")
+            f"lost {t['lost']:>4}  neither {t['neither']}")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1327,12 +1333,12 @@ def pooled_report(results: list) -> list:
     out.append("  CONTROL per seed: " + " · ".join(
         f"seed {m['seed']} {'EQUAL' if _control_same(m) else 'DIFFERENT'}"
         for m in ms))
-    cols = ("att", "ex", "ref", "att-ref", "both", "graded", "neither", "first", "subkind", "docket",
+    cols = ("att", "ex", "ref", "att-ref", "both", "graded", "lost", "neither", "first", "subkind", "docket",
             "absent", "other", "after", "deaths", "holders", "told", "untold", "need", "need_goal",
             "scenes", "delib")
     rows = [seed_row(m, verbs, foldable) for m in ms]
     pooled = {k: sum(r[k] for r in rows) for k in cols}
-    out.append("\n  PER SEED — att/ex/ref/att-ref/both/graded/neither: the PER VERB totals · first "
+    out.append("\n  PER SEED — att/ex/ref/att-ref/both/graded/lost/neither: the PER VERB totals · first "
                "wrong-kind class, then sub-kind/docket/absent/other/after · deaths, seat-holders · "
                "news.told/untold · need scenes, of them about a goal · scenes · deliberations")
     out.append("    " + f"{'seed':>6} " + " ".join(f"{c:>8}" for c in cols))
@@ -1340,7 +1346,8 @@ def pooled_report(results: list) -> list:
         out.append("    " + f"{m['seed']:>6} " + " ".join(f"{r[c]:>8}" for c in cols))
     out.append("    " + f"{'POOLED':>6} " + " ".join(f"{pooled[c]:>8}" for c in cols))
     out.append("\n  PER VERB, POOLED — persons eligible (seated/unseated) · persons formed · persons "
-               "offered · ACTS attempted · executed · refused · both · graded · neither")
+               "offered · ACTS attempted · executed · refused · both · graded · lost (neither made nor "
+               "refused, a lost roll's kind emitted) · neither")
     vc = pool_verb_counts([verb_counts(m, verbs, foldable) for m in ms])
     for v in verbs:
         out.append(_verb_line(v, vc[v], foldable))
@@ -1349,7 +1356,7 @@ def pooled_report(results: list) -> list:
     out.extend(pooled_built_out_lines(ms))
     pm = pool_worlds(ms)
     out.append(_build_line({k: sum(m["build"][k] for m in ms) for k in ("acts", "null")}))
-    out.append("  FOREIGN  Events of a kind the acting verb's row declares in neither column (the "
+    out.append("  FOREIGN  Events of a kind the acting verb's row declares nowhere (the "
                "world's building included): "
                + (", ".join(f"{pair} {n}" for pair, n in pm["foreign"].items()) or "none"))
     out.extend(_refusal_blocks(pm))
@@ -1387,7 +1394,7 @@ def report(res: dict) -> list:
         out.append(f"  UNROWED  acts in the act store whose verb is no table row (the world's building "
                    f"included): {m['unrowed']}")
         out.append(_build_line(m["build"]))
-        out.append("  FOREIGN  Events of a kind the acting verb's row declares in neither column (the "
+        out.append("  FOREIGN  Events of a kind the acting verb's row declares nowhere (the "
                    "world's building included): "
                    + (", ".join(f"{pair} {n}" for pair, n in m["foreign"].items()) or "none"))
         nobody = sorted(v for v in verbs if not any(v in e for e in m["eligible"].values()))
@@ -1421,7 +1428,8 @@ def report(res: dict) -> list:
                    "columns matched: two Events for `march`, ONE graded-loss Event for `tell`, and "
                    "an admission refusal whose kind is also an emitted kind, `finding.none` on "
                    "`examine`/`research`, the larger part — see `corpus_run._attribute_acts`) · graded (a lost contest: a kind in both "
-                   "columns at degree Failure, always also `both`) · neither")
+                   "columns at degree Failure, always also `both`) · lost (neither made nor refused, and an "
+                   "Event of a lost roll's kind: `draw` or `access`) · neither (none of these)")
         seated = set(m["seats"])
         vc = verb_counts(m, verbs, foldable)
         for v in verbs:
