@@ -47,3 +47,20 @@ def test_release_of_a_spouse_edge_is_one_sided():
                     contest_max_depth=w.fixtures.get("contest_max_depth"))
     assert "tenure.closed" in {e.kind for e in out}, [e.kind for e in out]
     assert not mine.live and hers.live
+
+
+def test_offer3_a_kin_tie_is_offered_for_release_only_over_a_wrong():
+    """v17 OFFER/3: nobody disowns blood over nothing -- `release` forms on a kinsman only where the person holds a row against him (`held_against`)."""
+    from ..decision import assemble
+    from ..decision.options import opening_set
+    from ..state.carriers import Question
+    w = build_realm(0)
+    p = w.persons[PRINCESS]
+    q = Question("q_kin", "claim_landed", (DOUX,), None)
+
+    def releases():
+        return [c for c in opening_set(p, assemble(p, q, w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "release" and c.subject == DOUX]
+
+    assert releases() == [], "no wrong held: kin are not let go"
+    p.stance.append((DOUX, -2, 1))
+    assert releases()

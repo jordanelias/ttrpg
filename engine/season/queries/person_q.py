@@ -66,6 +66,7 @@ from .clock import clock_fold                # B21d.02: the one fold of a clock
 from .clock import sittings_failed_of        # B21d.03: the breaking point's count
 from ..state.carriers import Claim, Person, PersonInterior, Said, fade_of
 from .inputs import SIDE_SIGN, Item
+from ..state.gate import PLOT_PREDICATE      # one owner of a plot's spelling (`may_recruit`, `world_q.plot_id`)
 from ..state.ledgers import present_confidence
 from ..trace_log import TRACE
 
@@ -3250,6 +3251,13 @@ def absent_persons(claims, actor) -> frozenset:
                 and key > absent.get(c.subject, (-1 << 60, 0))):
             absent[c.subject] = key
     return frozenset(who for who, key in absent.items() if who not in seen or seen[who] <= key)
+
+
+def has_secret(p: Person) -> bool:
+    """v17 OFFER/3: HAS `p` SOMETHING TO HIDE, from his own state -- a covert deed of his own in his ledger (`attributed_deeds` over `covert_kinds`) or a live
+    `commit` to a plot (its Proposition's id, `queries/world_q.py::plot_id`). Person-side (AX-2)."""
+    return (any(c.predicate in COVERT_KINDS for c in attributed_deeds(p.ledger, p.id))
+            or any(t.kind == "commit" and t.live and t.object.startswith(f"{PLOT_PREDICATE}:") for t in p.tenures))
 
 
 def present_persons(claims, actor) -> tuple:
