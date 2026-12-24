@@ -8371,7 +8371,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
 
     `(order[source], q.id)` stays the final tiebreak, so within a tier
     (and a salience, and a need) the old order holds. A source added later
-    takes its tier from its referents, so `question_sources`' order is not edited. `ambs` is
+    takes its tier from its referents (`asked` excepted, above), so `question_sources`' order is not edited. `ambs` is
     `ambitions(w, p)` where the caller already holds it (`questions_for`); `None` computes it. `sittings`
     is `sittings_before(w, p)` where the caller already holds it (`questions_for`); `None` computes it once, when
     first asked.
@@ -8621,7 +8621,7 @@ def asked_questions(w: World, p: Person) -> tuple:
     ⚠ READS HIS OWN LEDGER AND THE LOG, AND WRITES NOTHING."""
     out: list = []
     acts: set = set()
-    for i, c in enumerate(p.ledger):
+    for c in p.ledger:
         if c.predicate != ASKED_KIND or c.subject != p.id or c.when < w.tick - 1 or c.chain or c.doer == p.id:
             continue
         dep = w.last_emission_of("claim.deposited", c.id)
@@ -8632,8 +8632,9 @@ def asked_questions(w: World, p: Person) -> tuple:
             continue
         pay = act.payload if isinstance(act.payload, dict) else {}
         on = pay.get(TOPIC_OPERAND) or p.id
-        # an answer is a telling he landed AFTER the question: a later (when, lap), or later in the ledger within one. The claim names the topic, not the hearer.
-        if any(a.doer == p.id and a.subject == on and a.predicate in ("news.told", "news.untold") and (a.when, a.lap, j) > (c.when, c.lap, i) for j, a in enumerate(p.ledger)):
+        # an answer is a telling he landed in a LATER (when, lap): one of the same lap was chosen before he heard the question. And a man who holds no claim on the
+        # topic cannot answer (`tell`'s and `lie`'s cell), so no question is raised that would only hold his attention.
+        if not any(a.subject == on for a in p.ledger) or any(a.doer == p.id and a.subject == on and a.predicate in ("news.told", "news.untold") and (a.when, a.lap) > (c.when, c.lap) for a in p.ledger):
             continue
         out.append(Question(f"q:asked:{c.id}", ASKED_SOURCE, (on,), c.id, classes=((act.actor, ASKER_CLASS),)))
         acts.add(act.id)
