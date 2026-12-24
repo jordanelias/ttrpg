@@ -13,6 +13,7 @@ The falsifier the plan names, observed rather than assumed:
 from __future__ import annotations
 
 import dataclasses
+import importlib
 from types import SimpleNamespace as NS
 
 import pytest
@@ -946,7 +947,7 @@ def test_pin_rolls_returns_the_band_for_every_graded_draw():
     free = {e.degree for e in SB.drive(SEED, 1, "off", CAP)[0].log if e.degree is not None}
     assert len(free) >= 2, free
     checked = 0
-    from modules.combat.core import band_floor
+    band_floor = importlib.import_module("modules.combat.core").band_floor
     unpinned = {DE.degree_from_net(DE.continuous_engine_sample(pool, rng=Draw(f"{k:016x}")), ob) for pool in (1, 4, 9) for k in (7, 99, 12345) for ob in (0.1, 3, 9, 30)}
     assert len(unpinned) >= 3, unpinned
     for label in DE.DEGREE_LABEL.values():
