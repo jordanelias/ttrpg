@@ -971,8 +971,8 @@ class Unit:
             self._node_pos = {}; self._node_rel = {}
             self._node_anchor = (0.0, 0.0); self._node_prev_pos = {}
             return
-        ar = math.fsum(p[0] for p in pos.values()) / len(pos)
-        ac = math.fsum(p[1] for p in pos.values()) / len(pos)
+        ar = sum(p[0] for p in pos.values()) / len(pos)
+        ac = sum(p[1] for p in pos.values()) / len(pos)
         self._node_anchor = (ar, ac)
         self._node_rel = {cid: (p[0] - ar, p[1] - ac) for cid, p in pos.items()}
         self._node_pos = dict(pos)
@@ -1129,8 +1129,8 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         if not offs:
             self._node_pos = {}; self._node_rel = {}; self._node_prev_pos = {}
             return
-        mr = math.fsum(p[0] for p in offs.values()) / len(offs)
-        mc = math.fsum(p[1] for p in offs.values()) / len(offs)
+        mr = sum(p[0] for p in offs.values()) / len(offs)
+        mc = sum(p[1] for p in offs.values()) / len(offs)
         ar, ac = self._node_anchor
         self._node_rel = {cid: (o[0] - mr, o[1] - mc) for cid, o in offs.items()}
         self._node_pos = {cid: (ar + rel[0], ac + rel[1]) for cid, rel in self._node_rel.items()}
@@ -1838,7 +1838,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
     def centroid(self):
         c = self.cells()
         if not c: return self.starting_position
-        return (math.fsum(r for r, x in c) / len(c), math.fsum(x for r, x in c) / len(c))
+        return (sum(r for r, x in c) / len(c), sum(x for r, x in c) / len(c))
 
     def translate(self, dr, dc):
         """B20.09: the whole unit moved `(dr, dc)` as it stands, every cell by the same step, nothing else changed (its facing, its files, its troops and
@@ -1856,7 +1856,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         them. `pos` is `cell_positions()` when the caller has it already."""
         pos = self.cell_positions() if pos is None else pos
         pts = [pos[c] for c in cids if c in pos]
-        return (math.fsum(p[0] for p in pts) / len(pts), math.fsum(p[1] for p in pts) / len(pts)) if pts else None
+        return (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)) if pts else None
 
     def advance_cells(self, discipline, target_centroid, enemy_cells=None, enemy_cells_float=None):
         """
@@ -2418,8 +2418,8 @@ def turn_to_face_aggressors(unit_a, unit_b):
     for i in sorted(near):
         atom, cid, _side, p = items[i]
         js = near[i]
-        dr = math.fsum(pos[j][0] for j in js) / len(js) - p[0]
-        dc = math.fsum(pos[j][1] for j in js) / len(js) - p[1]
+        dr = sum(pos[j][0] for j in js) / len(js) - p[0]
+        dc = sum(pos[j][1] for j in js) / len(js) - p[1]
         if fmath.hypot(dr, dc) < _FACE_BALANCE_TOL:
             continue
         cur = atom.cell_facing_vec.get(cid, (atom.advance_dir, 0))
@@ -2537,7 +2537,7 @@ def resolve_toi_and_commit(all_atoms_a, all_atoms_b):
         if not pts:
             pts = [atom._node_pos[cid] for cid in prop]
         if pts:
-            atom._node_anchor = (math.fsum(p[0] for p in pts) / len(pts), math.fsum(p[1] for p in pts) / len(pts))
+            atom._node_anchor = (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
         del atom._node_pending_proposal
         del atom._node_pending_target_centroid
         del atom._node_pending_discipline
