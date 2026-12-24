@@ -44,7 +44,7 @@ from ..gaps import Forbidden, InstrumentDefect, NoProducer, ShapeGap, Unowned, U
 from ..trace_log import TRACE
 from .attribution import actor_of, anchor_of, cover_at_logging
 from .carriers import (
-    Act, Claim, Event, Office, Person, Proposition, Receipt, Record, Rung, Said, Site, StateChange, Tenure, Term,
+    Act, Claim, Event, Office, Person, Proposition, Receipt, Record, Rung, Said, Site, StateChange, Tenure, Underway, Term,
 )
 from .ids import H
 from .acts import ActStore
@@ -418,7 +418,7 @@ _SNAPSHOT_TAG = "snapshot"
 # Class name -> class, for the `o` objects a snapshot may hold; a class defined above this module (`epistemic.Seen`)
 # enters it with `register_snapshot_type`, where it is defined.
 _SNAPSHOT_TYPES: dict = {c.__name__: c for c in (Act, Claim, Event, Office, Person, Proposition, Receipt, Record, Rung,
-                                                  Said, Site, StateChange, Tenure, Term, Observation)}
+                                                  Said, Site, StateChange, Tenure, Term, Underway, Observation)}
 
 
 class _SnapshotError(ValueError):
@@ -752,6 +752,9 @@ class World:
         # on which anyone acted. WITNESS runs once a stretch, after people have moved on, and what happened on a day was seen by who stood there on it. Per-tick scratch, `_departed`'s
         # kind: the driver writes and clears it (`SeasonDriver.keep_day`), `places_on` and `keys_on` read it, nothing hashes it.
         self._kept_days: dict[int, tuple] = {}
+        # v17 M.D8: `(person id, Underway)` of each work or watch that ended in this stretch: WITNESS runs at the stretch's end and must still read a watch kept on its third day
+        # (`epistemic.py::_watches`). Per-stretch scratch, emptied by CALENDAR; not state, as `_kept_days` is not.
+        self._ended: list[tuple] = []
         # WHO WAS SHORT OF FOOD IN THE LAST MATTER, `{pid: {kind: units short}}`: set by `loop/matter.py`'s
         # subsistence pass (overwritten at its end), read by `harness/populated.py::census`, by tests and (B12b.40) by the NEXT
         # barrier's `world_q.subsist_input` as `short_before`, the crossing test. Not state: the content hash does not fold it; the snapshot holds it (`encode`'s `subsistence_shortfall` frame).

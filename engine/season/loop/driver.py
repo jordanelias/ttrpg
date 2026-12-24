@@ -16,7 +16,7 @@ from typing import Any, Optional
 
 from ..data import load_all
 from ..data.matrix import WriteClass
-from ..data.days import season_days, stretch_days
+from ..data.days import day_from, season_days, stretch_days
 from ..data.rosters import FOLD_INELIGIBLE, FOLD_REFUSED
 from ..data.verbs import VERB_TABLE, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
@@ -264,6 +264,8 @@ class SeasonDriver:
         self._holders: dict = {}
         # v17 M.C: the last day each person is taken up to this season; his first free day is the next.
         self._busy: dict = {}
+        # v17 M.D8: `{person: days}` he gives to others from the day being folded: what long work begun today is lengthened by (`loop/resolve.py::_hold_to`).
+        self._given: dict = {}
         # `(tick, day)` (the first day of the stretch he chose in) of each person's last deliberation — `questions_for`'s `since`.
         self._deliberated_at: dict = {}
         # WHAT `_drop_what_was_already_done` READS: the REALISED set, not the ATTEMPTED one. An
@@ -290,6 +292,23 @@ class SeasonDriver:
         """v17 M.C: where everyone stands, and who holds and is knotted to what, as `day` ends: WITNESS runs once a stretch and asks both of an Event's own day."""
         w = self.w
         w._kept_days[day] = home_map(w), cache.build_tenure_index(w)
+
+    def _give_back(self, sc) -> None:
+        """What `sc` spent of its actor's two fives is his again: it did not happen, or the rules turned it away."""
+        for form, n in sc.spends.items():
+            self._spent[sc.actor, form] -= n
+
+    def _days_folded(self, by_day: dict, first: int, last: int):
+        """The days of a stretch to fold, in order: those that hold an act and those on which something falls due (v17 M.D8), asked again after each, since a visit moves the end of a
+        work; the first alone where there is none."""
+        w, day = self.w, first - 1
+        while True:
+            ends = (day_from(w.fixtures, w.tick, p.under_way.until) for p in w.persons.values() if p.under_way is not None)
+            due = min((d for d in (*by_day, *ends) if day < d <= last), default=None)
+            if due is None and day >= first:
+                return
+            day = first if due is None else due
+            yield day
 
     # -- the question projection, built at barrier 2 -----------------------
     def _questions_at_barrier(self) -> dict:
@@ -356,7 +375,8 @@ class SeasonDriver:
         self._scar_tally.clear()   # H-465: the season's scar counts already taken (`_scar_witnesses`), per-tick scratch like the line above
         # `U2`: season-local. See `__init__` for why these reset and the three above it do not.
         self.lap = 0
-        self._spent, self._deliberated_at, self._realised, self._refused, self._busy = {}, {}, {}, {}, {}
+        self._spent, self._deliberated_at, self._realised, self._refused = {}, {}, {}, {}
+        self._busy = {pid: over for pid, day in self._busy.items() if (over := day - season_days(w.fixtures)) > 0}     # v17 M.D8: a sitting begun on day 89 takes the first of the next season too
         # G2 / `04 §C.1`: ONE TOKEN PER BARRIER, MINTED HERE, PASSED IN, NEVER KEPT. Each is built
         # inline in the call so no local outlives its step -- the pseudocode's `drop` is the end of
         # the expression. DELIBERATE, below, is the one step called with none.
@@ -397,9 +417,12 @@ class SeasonDriver:
             for sc in scenes.values():                                      # release order, as the map was built
                 by_day.setdefault(sc.day, {})[sc.id] = sc
             happened: list = []
-            for self.day in sorted(by_day) or [first]:
-                todays, _mark = by_day.get(self.day, {}), len(w.log)
-                acts = [a for sc in todays.values() for a in sc.acts]
+            for self.day in self._days_folded(by_day, first, last):
+                planned, _mark = by_day.get(self.day, {}), len(w.log)
+                todays, ended, self._given = fall_due(w, mint_token(w, WriteClass.ACTS), self.day, planned)     # v17 M.D8: long work that ends today is folded today
+                for sid in planned.keys() - todays.keys():
+                    self._give_back(planned[sid])
+                acts = ended + [a for sc in todays.values() for a in sc.acts]
                 events = self.resolve(mint_token(w, WriteClass.ACTS), acts, contest_max_depth, scenes=todays)
                 # M4 (`ED-IN-0279` clause (a), `04 §A.2:134` as amended 2026-09-28): the SEVENTH
                 # step, sharing barrier 3 -- no `TRACE.barrier(...)` call, so "four barriers" stays
@@ -447,11 +470,10 @@ class SeasonDriver:
                 # v17 M.C (X2): AN ACT THE RULES TURNED AWAY IS NO MEETING AND NO WRITTEN PIECE. Its days are gone; the count comes back. A lost roll is a meeting held:
                 # its Event stands at a band. A scene comes back only where nothing in it was let through.
                 # A battle is let through when it is declared and may still be turned away when it is fought, so one refusal at no band settles it.
-                let_through = (_acted | _refused_acts) - _turned
+                let_through = (_acted | _refused_acts) - _turned | {p.under_way.act.id for p in w.persons.values() if p.under_way is not None}      # what began today was let through
                 for sc in todays.values():
                     if not any(a.id in let_through for a in sc.acts):
-                        for form, n in sc.spends.items():
-                            self._spent[sc.actor, form] -= n
+                        self._give_back(sc)
                         for a in sc.acts:       # kept on the act, which is saved with the world: what never reached anyone was no meeting and no letter (`world_q.letters_sent`)
                             a.form = ""
                 for e in events:
@@ -461,7 +483,7 @@ class SeasonDriver:
                 self.keep_day(self.day)
                 self.keep_holders(events)
                 happened.extend(events)
-                n_acts += len(acts)
+                n_acts += len(acts) - len(ended)            # counted on the day it began
             # MATTER's events are seasonal and join the FIRST stretch's fan-out only: the alternative deposits one wear once per stretch. CALENDAR's join their own stretch's.
             _mark = len(w.log)
             deposits += self.witness(mint_token(w, WriteClass.INTERIOR), pending_matter + happened)
@@ -504,7 +526,7 @@ class SeasonDriver:
 # `calendar(w,cal)`, `matter(w,mat)`, `resolve(w,act,scenes)`, `witness(w,intr,cache)`,
 # `census(w,mat2)`, and `encounter` -- and `deliberate` takes none.
 # ---------------------------------------------------------------------------
-from .calendar import calendar                                            # noqa: E402
+from .calendar import calendar, fall_due                                            # noqa: E402
 from .census import census                                                # noqa: E402
 from .deliberate import deliberate                                        # noqa: E402
 from .encounter import encounter                                         # noqa: E402

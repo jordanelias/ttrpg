@@ -44,7 +44,7 @@ from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
 from ..data.rosters import ABSENT_PREDICATE, HEAD_SEATS, SEASONS_OF_YEAR
-from ..data.days import MET, REPLY, WROTE, season_days, stretch_days
+from ..data.days import MET, REPLY, WORK, WROTE, stretch_days, take_days
 from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
@@ -88,7 +88,6 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     q_rule = w.fixtures.get("question_aggregation_rule")
     k_written = w.fixtures.get("written_budget")
     first, last = stretch_days(w.fixtures, self.lap)
-    end = season_days(w.fixtures)
     letters = world_q.letters_sent(w)
     w._in_parallel_map = True       # S51: WorkerThreadPool over persons. The one that pays.
     # v10 REM-31 (`04` PART D row 41a): `choose` -- and through it a PLAYABLE host's own callback, which may
@@ -160,11 +159,13 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # query bound to him, `View.odds`' departure and for its reason: `decision/` names no World.
         reach = world_q.reach_query(w, p, letters)
         taken, closed = self._realised.get(p.id) or set(), _closed_by_refusal(p, self._refused.get(p.id))
-        free = max(first, self._busy.get(p.id, 0) + 1)
-        ask_budget = lambda p=p, me=me, v=v, reach=reach, taken=taken, closed=closed, free=free: decision.Allowance(
+        free, held = max(first, self._busy.get(p.id, 0) + 1), world_q.held_until(w, p)
+        if held:        # v17 M.D8: what he is in the middle of is an opportunity taken, though nothing has come of it yet
+            taken = taken | {opportunity_key(p.under_way.act.verb, _subject_of(p.under_way.act), p.under_way.act.payload)}
+        ask_budget = lambda p=p, me=me, v=v, reach=reach, taken=taken, closed=closed, free=free, held=held: decision.Allowance(
             max(0, decision.budget(me, v, k_budget, w.fixtures) - self._spent.get((p.id, MET), 0)),
             wrote=max(0, decision.budget(me, v, k_written, w.fixtures) - self._spent.get((p.id, WROTE), 0)),
-            day=free, last=last, end=end, reach=reach, done=lambda verb, payload, via: _spent_opportunity(verb, payload, via, taken, closed))
+            day=free, last=last, held=held, reach=reach, done=lambda verb, payload, via: _spent_opportunity(verb, payload, via, taken, closed))
         b = ask_budget()
         # -------------------------------------------------------------------
         # `U2`: EVERYONE IS ASKED TO CHOOSE ONCE A STRETCH, AND NO PLAN IS STORED: what `choose` returns is what he does in it, and the next stretch asks again over what he then
@@ -241,17 +242,18 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # unit. `scene_left` is scenes; `interaction` is the position inside the scene.
         # -------------------------------------------------------------------
         # v17 M.C: THE RELEASE. Each scene takes his first free day, in the order he chose them (what is written takes none and is dated that day). One that would begin after
-        # this stretch is not kept: he is asked again. One that would run past the season's end is not begun until long work carries over (M.D8).
+        # this stretch is not kept: he is asked again. Long work holds him where he is, and what cannot be done beside it waits for its end (M.D8, `data/days.py::take_days`).
         # -------------------------------------------------------------------
         produced = []
-        day = b.day
+        day, held = b.day, b.held
         for n_kept, sc in enumerate(scenes):
-            if sc.days and (day > last or day + sc.days - 1 > end):
+            at, free, holds = take_days(day, held, sc.days, WORK if any(a.form == WORK for a in sc.acts) else "", all(reached[id(a)].beside for a in sc.acts))
+            if sc.days and at > last:
                 continue
-            sc.day = min(day, last)
+            day, held = free, holds
+            sc.day = min(at, last)
             if self.lap:
                 _qualify_by_day(sc, n_kept, w)
-            day += sc.days
             if sc.days:
                 self._busy[p.id] = day - 1
             for form, n in sc.spends.items():

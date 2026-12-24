@@ -32,7 +32,7 @@ from . import files, rosters as _rosters
 from ...substrate.descriptors import ATTRIBUTES, CAPABILITIES
 from ..gaps import Forbidden, InstrumentDefect, Ungraded, Unspecified
 from .arrangements import ARRANGEMENTS, CONTEXT, _DISPOSES_LITERALS, kinds_of
-from .days import MET, ORDER, OWN, REPLY, SITTING, SMALL, WROTE, Reach
+from .days import MET, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, Reach
 from .matrix import MATRIX, Step
 from .requires import (
     CELL_STEMS, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, STOCK_SOURCED_OPERANDS, VIA, AllOf, Basis, Existence, Relation,
@@ -604,9 +604,9 @@ _VERB_ROW_KEYS = (frozenset(f.name for f in fields(VerbRow)
 REACHES = ("person", "either", "writing", "force", "journey", "sitting", "place", "alone", "rule")
 DAY_WORDS = ("road", "ordered")
 
-def reach_of(verb: str, *, other: Optional[str] = None, via: Optional[str] = None, here: bool = True, order: bool = False, reply: bool = False) -> Reach:
+def reach_of(verb: str, *, other: Optional[str] = None, via: Optional[str] = None, here: bool = True, order: bool = False, reply: bool = False, stays: bool = True) -> Reach:
     """v17 M.C: THE ONE READING OF A ROW'S `how`, `days` AND `small`. `here`: the doer and the other party stand in one settlement; `order`: the other party is under him; `reply`: they
-    wrote to him last. The world's half, which answers those three, is `queries/world_q.py::reach_query`. A verb with no row (a probe's) is his own business for a day.
+    wrote to him last; `stays`: an order he answers does not send him elsewhere. The world's half, which answers those three, is `queries/world_q.py::reach_query`. A verb with no row (a probe's) is his own business for a day.
 
     A journey takes one day and `comply` one, whatever was ordered, until journeys take their roads (M.D1) [ASSUMPTION; Jordan to correct]. `transfer` from one's own store
     (no seat exercised) is no written piece."""
@@ -616,11 +616,15 @@ def reach_of(verb: str, *, other: Optional[str] = None, via: Optional[str] = Non
     days = row.days if type(row.days) is int else 1
     if row.how == "writing" or (row.how == "either" and not here):
         if row.how == "writing" and via is None and "hold:<store>" in row.eligibility:
-            return Reach(OWN, 0, other)
-        return Reach(ORDER if order else REPLY if reply else WROTE, 0, other)
+            return Reach(OWN, 0, other, True)
+        return Reach(ORDER if order else REPLY if reply else WROTE, 0, other, True)
     if row.how in ("person", "either", "force"):
-        return Reach(SMALL if row.small else MET, days, other)
-    return Reach(SITTING if row.how == "sitting" else OWN, days, other)
+        return Reach(SMALL if row.small else MET, days, other, row.how != "force")
+    if row.how == "sitting":
+        return Reach(SITTING, days, other, True)
+    if row.how == "place" and days > 1:
+        return Reach(WORK, days, other)
+    return Reach(OWN, days, other, not days or (row.days == "ordered" and stays))
 
 
 def _apply_reach(rows: dict, block) -> dict:

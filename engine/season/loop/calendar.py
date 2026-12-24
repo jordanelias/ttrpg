@@ -12,11 +12,14 @@ it. This module constructs none and calls no minter -- `tests/test_g2_token.py` 
 
 from __future__ import annotations
 
-from ..data.days import due_day, stretch_days
+from dataclasses import replace
+from typing import Optional
+
+from ..data.days import MET, WORK, day_after, due_day, stretch_days
 from ..data.matrix import Step
 from ..queries import world_q
 from ..queries.world_q import FIRED_KIND
-from ..state.carriers import Event
+from ..state.carriers import Event, Person, Underway
 from ..state.gate import Token
 from ..state.ids import ROOT
 from ..trace_log import TRACE
@@ -30,6 +33,60 @@ def _reslot(w, item: dict, slot: dict) -> None:
     w.docket[:] = [{**item, "date": slot["date"]} if d is slot else d for d in w.docket if d is not item]
 
 
+# -- WHAT FALLS DUE ON A DAY (v17 M.D8) -- the acts' token, at the head of each day the driver folds ----------------------
+def set_under_way(w, token: Token, p: Person, u: Optional[Underway]) -> None:
+    """The one writer of `Person.under_way`. What it replaces with nothing is kept until the stretch's WITNESS has run (`World._ended`)."""
+    if u is None:
+        w._ended.append((p.id, p.under_way))
+    w.write("under_way", token, lambda: setattr(p, "under_way", u), record_kind="Person", fieldname="under_way", driver="Act", actor=p.id)
+
+
+def fall_due(w, token: Token, day: int, scenes: dict) -> tuple:
+    """v17 M.D8: `(the scenes of `day` that can happen, the acts of long work that ends today, {person: days he gives to others from today})`, before the day is folded.
+
+    Someone at work starts nothing else, so a scene of his that cannot be done beside it is left out (a visitor made the work a day longer after he had chosen). Each day he gives to a
+    meeting, his own or a visitor's who stands in the same settlement, a fight brought to him included, makes the work that much longer (X4), however many come that day; two meetings of several days that overlap
+    are both counted. Work that no longer holds him ends with nothing left (`world_q.at_work`). Work whose last day this is, is handed over to be folded; a watch, folded on its first day, just ends."""
+    w.step, w.frozen = Step.RESOLVE, False
+    w.discard_caches()
+    held = {}
+    for p in w.persons.values():
+        if p.under_way is None or p.under_way.place is None:        # a journey (M.D1) is held in no place
+            continue
+        if (u := world_q.at_work(w, p)) is not None:
+            held[p.id] = u
+        else:
+            set_under_way(w, token, p, replace(p.under_way, until=min(p.under_way.until, (w.tick, day - 1))))
+            set_under_way(w, token, p, None)
+    begins = {sc.actor for sc in scenes.values() if any(a.form == WORK for a in sc.acts)}      # one who begins today may be visited today too
+    if not held and not begins:
+        return scenes, [], {}
+    now, kept, given = (w.tick, day), {}, {}
+    for sid, sc in scenes.items():
+        if sc.actor in held and held[sc.actor].until >= now:
+            reach = world_q.reach_query(w, w.persons[sc.actor], {})
+            if not all(reach(a.verb, a.payload, a.via).beside for a in sc.acts):
+                continue
+            given[sc.actor] = max(given.get(sc.actor, 0), sc.days)
+        kept[sid] = sc
+        for a in sc.acts:
+            other = world_q.other_party(w, a.verb, a.payload) if a.form == MET else None
+            if (other in held or other in begins) and other != sc.actor and sc.actor in w.persons and world_q.home_settlement(w, sc.actor) == world_q.home_settlement(w, other):
+                given[other] = max(given.get(other, 0), sc.days)
+    ends = []
+    for pid, u in held.items():
+        p = w.persons[pid]
+        if u.until >= now and given.get(pid):
+            set_under_way(w, token, p, replace(u, until=day_after(w.fixtures, u.until, given[pid])))
+        elif u.until <= now:
+            if u.act.form == WORK and u.act.id not in w.acts:
+                u.act.day = day
+                ends.append(u.act)          # `loop/resolve.py::resolve` clears the state as it folds the act
+            else:
+                set_under_way(w, token, p, None)
+    return kept, ends, given
+
+
 # -- CALENDAR -- barrier 1 -- DECIDES NOTHING (S24) ----------------------
 def calendar(self, token: Token, lap: int = 0) -> list[Event]:
     """v17 M.C: CALENDAR OPENS EACH STRETCH. A Date fires in the stretch that holds its day (`data/days.py::due_day`), its Events carrying that day; one overdue from an
@@ -39,6 +96,7 @@ def calendar(self, token: Token, lap: int = 0) -> list[Event]:
     w.step = Step.CALENDAR
     TRACE.step("CALENDAR", "enter"); TRACE.barrier(1, "CALENDAR")
     w.discard_caches()
+    w._ended.clear()        # v17 M.D8: the works and watches the last stretch ended were read by its WITNESS
     # ⚠ RETURNS ITS OWN EMISSIONS, SO `season()` CAN HAND THEM TO WITNESS BESIDE MATTER'S (IN-29).
     # `World.write` buffers an emission for fan-out ONLY at `Step.MATTER` (`state/world.py`, the
     # `_emitted_by_write` guard, which exists to keep WITNESS's own `claim.deposited` from looping),
