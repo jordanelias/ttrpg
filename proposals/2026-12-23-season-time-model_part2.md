@@ -32,7 +32,7 @@ sure."; paperwork is free but capped; days were raised as a possibility.
 | R2 | A person may start five written pieces a season; the first reply to a thing sent to them is free | a reply to that reply counts |
 | R3 | A seat holder has extra slots, only for answering people who approach them in person | overrules `04` §A.3 row 15; the row is owed an amendment when built |
 | R4 | Era, regime, strife, arc and story share one span form; regime becomes a span | story is its own span |
-| R5 | A regime ends when the form of rule changes or a different faction takes the realm's seat | a new ruler of the same faction and form starts no new regime; whether it starts an era is open (below) |
+| R5 | A regime ends when the form of rule changes or a different faction takes the realm's seat | a new ruler of the same faction and form starts no new regime, and no new era (R16) |
 | R6 | Rules are how a faction wants to choose, operate and decide | |
 | R7 | A proposal is put through a curious, adversarial steelman critique by Opus before Jordan is shown it | how this work is done, not how the game plays |
 | R8 | Encounters and time both run out in a season: "Both." | replaces "slots and days seem to be mutually exclusive" |
@@ -43,6 +43,7 @@ sure."; paperwork is free but capped; days were raised as a possibility.
 | R13 | An order is something that goes to someone under you | |
 | R14 | An architecture rule may be rewritten so the game counts in days | an approval to amend, not to build |
 | R15 | Changing a standing rule of a place or office you run, such as setting a toll or making a law, takes none of your days and does not count against the five | no action in the game does this yet |
+| R16 | Regimes turn over more often than eras | a change of ruler under the same faction and form starts no new era; what does end an era is not ruled |
 
 All five spans are temporal: "the legibility of aggregates of character(s) and events within contexts". The span
 form: context; characters and their parts; events; what opened it; its turns; what closed it, or still open; its
@@ -58,8 +59,9 @@ an arc may run across a change of regime.
 starts and travels both up (regimes, eras) and down (arcs, stories). Today strife covers little of what happens
 (§7).
 
-**Open:** it clashes with what follows R5, that a new ruler of the same faction and form starts a new era. That
-would make an era turn over more often than a regime, so an era could not sit above it.
+**Settled (R16):** Claude's rule that a new ruler of the same faction and form starts an era was wrong. Owed when
+built: the game names a reign or a year's trouble as an era (`engine/season/telling.yaml: era_names`).
+What does end an era is open.
 
 **Jordan's position, taken as standing:** proposing a refused scene costs no slot ("I think"). It overturns their
 earlier ruling A-62 (a refused Scene counts, `04_CODE_ARCHITECTURE.md` Part D row 51).
@@ -291,4 +293,5 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
     >
     > something like that
 29. "or perhaps it is a diamond where strife causes the biggest changes" (2026-12-24, typed in this session)
+30. "yes, regimes turn over more frequently than eras. that is obvious" (2026-12-24, typed in this session)
 
