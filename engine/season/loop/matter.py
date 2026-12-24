@@ -176,7 +176,7 @@ def _write_body(w: "World", token, pid: str, person, after: int, observed: tuple
     """THE HUNGER PASS'S ONE BODY WRITE (a fall, and since B12b.14 a mend): `Person.body` set to `after` through the gate, emitting `body.changed`
     chained to the Event that last WROTE `pid`'s body; returns that Event or `None`. `written=True` (H-129, REM-52): the anchor read chains a
     combat-caused write on the wrong person -- the fold's `body.changed` anchors on the combatant, not on `pid`. The Event that WROTE `pid`'s
-    body is the one to chain to, as `_die`'s and `travel.ended`'s reads are.
+    body is the one to chain to, as `_die`'s read is.
     B12b.41 (`16_PESSIMIST_SE_A` R3): A FALL BY HUNGER CITES THE STORE. `short_at` is the rung its cohort was short at (`SubsistOutcome.short_at`); where that
     rung has a `stores.changed` the fall's cause is the last one, else (and for a mend, which passes none) the prior body write as before. No reader in the
     loop branches on a cause, so nothing a person does moves; a chronicle can now read *died of hunger at X*."""

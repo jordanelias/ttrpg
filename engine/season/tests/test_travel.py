@@ -86,6 +86,7 @@ def test_a_two_leg_ride_from_day_80_is_on_the_road_on_day_85_and_arrives_on_day_
     assert p.under_way is not None and p.under_way.until == (1, 4)
     assert WHO not in world_q.home_of(w), "on day 85, as at the season's end, he stands in neither town"
     assert not any(WHO in world_q.presence(w, r) for r in (HOME, FAR))
+    assert not world_q.uprooted(w, p), "he stands nowhere because he is going somewhere"
     saved = decode(encode(w)).world
     assert saved.content_hash() == w.content_hash() and saved.persons[WHO].under_way == p.under_way, "a saved game keeps him on his road"
     before = w.content_hash()
@@ -156,7 +157,7 @@ def test_a_razing_on_the_way_turns_him_back_with_the_days_ridden_spent(monkeypat
     assert _events(w, *TRAVEL) == [("travel.set_out", 0, 1), ("travel.turned_back", 0, 4)]
     assert world_q.home_of(w).get(WHO) == stands and w.persons[WHO].under_way is None
     assert busy[4] == 4, "four days are gone, and no more"
-    assert world_q.uprooted(w, w.persons[WHO]) is True or stands is not None
+    assert world_q.uprooted(w, w.persons[WHO]) is (stands is None)
 
 
 def test_a_blocked_road_is_not_set_out_on_and_costs_no_day(monkeypatch):
@@ -211,6 +212,9 @@ def test_an_order_obeyed_sends_him_by_the_road_and_the_arrival_cites_his_answer(
     reach = world_q.reach_query(w, p, {})
     assert reach("comply", {"subject": "writ"})[:2] == ("road", 14)
     assert reach("comply", {"subject": "nothing"})[:2] == ("own", 1)
+    held = w.add_tenure(Tenure("t_held", WHO, "off_duke", world_q.DETAIN_KIND, since=0))
+    assert reach("comply", {"subject": "writ"})[:2] == ("own", 1), "an order he cannot go on is answered in a day, and is no journey"
+    w.persons[WHO].tenures = [t for t in w.persons[WHO].tenures if t.id != "t_held"]
     from ..loop.effects_migration import _eff_comply
     from ..data.matrix import Step
     a = Act("obeys", WHO, "comply", payload={"subject": "writ"}, day=5)

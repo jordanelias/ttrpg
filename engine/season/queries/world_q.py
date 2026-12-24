@@ -1725,8 +1725,7 @@ def event_place(w: World, e, homes: Optional[dict] = None) -> Optional[str]:
     The limb places every ACTORLESS Event anchored on a person removed in that Event's own tick, so
     at MATTER also the same dying cohort's `body.changed` and its tier-3 `condition.band_crossed`
     (reachable only at `body_step > 0`, unmeasured; H-206), and an actorless MATTER Event about a
-    person killed at RESOLVE later in the same tick, e.g. `travel.ended` (`loop/matter.py`'s travel
-    pass), which is reachable at shipped defaults and unmeasured (H-206)."""
+    person killed at RESOLVE later in the same tick (H-206)."""
     # AN ACT-CAUSED EVENT IS PLACED WHERE ITS ACTOR STOOD, NOT WHERE ITS ANCHOR IS.
     # A cover's anchor is the cover's id, and `place_of` of a Record is its LIVE holder's place
     # (or, once the holder's hold closed, `Record.rung` -- the actor's own id for a computed
@@ -1948,7 +1947,7 @@ def season_spell(w: World, territory: Optional[str] = None, tick: Optional[int] 
 def season_band_of(w: World, territory: Optional[str] = None, tick: Optional[int] = None) -> Optional[str]:
     """B12b.09 (`16_PESSIMIST_WR_A` edit 4): THE BAND THIS TICK'S SEASON DRAW LANDED IN OVER `territory` -- `"Overwhelming"`, `"Success"`, `"Partial"` or
     `"Failure"`, the key of `season_band_factors` -- or `None` with `season_factor_draw` at `()` (the control: nothing is drawn). THE ONE OWNER of the
-    draw `season_factor_of` reads its band factor by, and the one `road_input` asks "did this territory's season land Failure". The draw is keyed
+    draw `season_factor_of` reads its band factor by. The draw is keyed
     `(world_seed, tick, territory, "season_factor")`, so asking twice agrees and no ordinal moves. Refuses a swept arm that is no year, as `season_factor_of` did. `tick` (default `w.tick`) recomputes a
     PAST season's draw from its key (B21s.01): nothing is recorded during the run, so a reading after it asks again."""
     at = w.tick if tick is None else tick
@@ -4706,8 +4705,17 @@ def _bound_for(w: World, p: Person, verb: str, payload: Any) -> Optional[str]:
     named = payload if isinstance(payload, dict) else {}
     if verb in JOURNEY_VERBS:
         return named.get("to", named.get("subject"))
-    writ = w.records.get(named.get("subject")) if verb == "comply" else None
-    return order_destination(w, writ.id) if writ is not None and addressed_to(writ.subject_matter, p.id) else None
+    return ordered_to(w, p.id, named.get("subject")) if verb == "comply" else None
+
+
+def ordered_to(w: World, pid: str, rid) -> Optional[str]:
+    """v17 M.D1: where the order `rid` sends `pid` if he obeys it, `None` where it sends him nowhere: it names no place, it is not addressed to him, he is there, or he cannot go: in custody, a rung only an
+    army is placed at, or one the §10 ladder will not seat him in. `loop/effects_migration.py::_eff_comply` sends him there."""
+    dest = order_destination(w, rid)
+    if (dest is None or not addressed_to(w.records[rid].subject_matter, pid) or restrained(w, pid, DETAIN_KIND) or arrival_only(w, dest)
+            or dest == place_of(w, pid) or not w.contain_ascends(pid, dest)):
+        return None
+    return dest
 
 
 def reach_query(w: World, p: Person, letters: dict) -> Callable:

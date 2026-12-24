@@ -16,8 +16,7 @@ from typing import Optional
 from ..data.days import FIRST_DAY, day_after
 from ..data.requires import Observation
 from ..data.rosters import require_member, roster
-from ..queries.person_q import addressed_to
-from ..queries.world_q import AT_STEM, DETAIN_KIND, ancestry, arrival_entry, arrival_only, bears_arms, faction_holding, holder_faction_of, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, order_destination, place_of, residence_of, restrained, road_days, route
+from ..queries.world_q import AT_STEM, DETAIN_KIND, ancestry, arrival_entry, arrival_only, bears_arms, faction_holding, holder_faction_of, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, ordered_to, place_of, residence_of, restrained, road_days, route
 from ..queries.world_q import governing_hold, hold_force, issuing_seat                     # B28.03: the seat he may sit in and the seat the writ was issued through
 from ..state.carriers import OBEYED_WRIT, Tenure, Term, Underway, effort_of, is_clock_stage, subject_of
 from ..state.gate import NO_CHANGE, Change, Subject, declined
@@ -243,12 +242,10 @@ def _eff_comply(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         subjects += (Subject.edge(nt, _ANSWERED),)
     # Only an ADDRESSEE is sent by the order: the fold's `comply` cell asks a claim of the terms in the actor's own ledger, which every
     # witness of a proclaimed `dispatch` holds (B21.18), so the addressee test is asked here, `person_q.addressed_to`'s, the one owner.
-    dest = order_destination(w, writ) if rec is not None and addressed_to(rec.subject_matter, a.actor) else None
-    here = place_of(w, a.actor)
-    days = None if (dest is None or restrained(w, a.actor, DETAIN_KIND) or _arrival_only(w, dest) or dest == here
-                    or not w.contain_ascends(a.actor, dest)) else road_days(w, here, dest)
+    dest = ordered_to(w, a.actor, writ)
+    days = None if dest is None else road_days(w, place_of(w, a.actor), dest)
     if days is not None:
-        subjects += (Subject.entity("persons", a.actor, earns=(*_ANSWERED, *_ORDERED)),)
+        subjects += (Subject.entity("persons", a.actor, earns=(*_ANSWERED, *_ORDERED), observed=() if days else arrived(w, a.actor, dest)),)
     if not subjects:
         return NO_CHANGE
 
