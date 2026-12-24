@@ -13,7 +13,7 @@ The coordinator is `session_01Ub36iMCum4EvtmubSDHb6d`. A successor resumes from 
 | fix decision | `01Ub36iPx9bFkctSHXcSDbAG` | `claude/fix-tests-decision` | 9 season test files and their causes | running |
 | fix people | `01Ub36iNyZPpDx4aE16jnLsX` | `claude/fix-tests-people` | 17 season test files and their causes | running |
 | fix checks | `01Ub36iLdExjxJPE5v7N7ne6` | `claude/fix-main-checks` | failing checks outside the season lane | running |
-| L1 speed | `01Ub36iMdTdoJFF4iej44cZL` | `claude/l1-faster-season` | `observers_for`; `state/containment.py`; `person_q.belief_contradicts`, `present_confidence` | running; widened 05:48 |
+| L1 speed | `01Ub36iMdTdoJFF4iej44cZL` | `claude/l1-faster-season` | `world_q.py::practice`, `sigma.py::odds_of`, `state/containment.py`, `queries/cache.py`, `person_q.belief_contradicts`, `present_confidence` | running; retargeted 05:53 |
 | L2 contact table | `01Ub36iM8weGJTdsRYjZz8xv` | `claude/l2-contact-table` | the contact table and both files its exporter writes | running |
 | L3 pass conditions | `01Ub36iPKCLaxVZ4aNBxF7So` | `claude/l3-pass-conditions` | `harness/decision_spread.py`, `aperture.py`, loser's write | running |
 | L4 migration | `01Ub36iPJywYhDBr9yrQadvD` | `claude/l4-migrate-needs` | `WorldReader`, `_ch_witness_key`, a few lines of `notice`, `_opening_set` | running; merge held |
