@@ -63,6 +63,15 @@ earlier line that no span sits inside another. "Subsumed" is by time and by numb
 starts and travels both up (regimes, eras) and down (arcs, stories). Today strife covers little of what happens
 (§7).
 
+**Earlier rulings that bear** (`proposals/2026-11-12-subsystem-audit-suite/unified/DECISIONS_ANSWERED.md`, not
+consulted when R5 was proposed):
+- A-82, A-83, A-94: a regime is a camp of persons and bodies who share opinions to some extent and press each other
+  to conform. R5 treats a regime as who rules the realm and how. Not reconciled.
+- A-84: an era ends on a death, a change of rule, a war or a peace; A-86 adds a ruler's conversion. R18 and R19
+  replace these. [ASSUMPTION] A-86 falls with A-84.
+- A-85 with `ED-IN-0352`: flows may weigh decisions; dice and draws are touched only where Jordan names one, and
+  A-85 names one (the strife level on an unopposed entry onto held land).
+
 **Settled (R16, R18):** a change of ruler does not start a new era. An era can hold many rulers, and many in a short
 span make it a turbulent one. Owed when built: the game names a reign as an era (`engine/season/telling.yaml:
 era_names`). What ends an era is R19.
