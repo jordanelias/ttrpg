@@ -10210,7 +10210,7 @@ def _seat_named(rd: _StrifeReading, e, seat: str) -> tuple:
 
 def _rule_replay(w: World, rd: _StrifeReading) -> tuple:
     """`((standing, holder), [Turn, ...])`: the head seat's rule as the LOG says it stood at the start, and each turn of it, by one replay (the
-    holder is a local; the Tenures an Event names are read from the live store, so a holder who has since DIED is not found (`state/world.py` drops a dead person's tenures): A STATED LIMIT: a missed rule turn leaves two eras merged, and `presented`, `within_stamped` and `strife_in_force` (the court's read, `court_reads_strife`) read the merged one). A turn is an Event of `tenure.opened` or `tenure.closed` naming the seat, or an `arrest.made` /
+    holder is a local; the Tenures an Event names are read from the live store, so a holder who has since DIED is not found (`state/world.py` drops a dead person's tenures): A STATED LIMIT: a missed rule turn leaves two eras merged, and `presented` and `within_stamped` read the merged one). A turn is an Event of `tenure.opened` or `tenure.closed` naming the seat, or an `arrest.made` /
     `detention.ended` whose `detain` edge's subject is the seat's holder at that point of the replay; a closing and an opening of one act
     (a conferral) are ONE turn, at the later Event. The start is the seat's `hold` Tenure no log Event opened, else vacant, else, when the
     first Event on the seat is a closing, a holder the log never names. `[ASSUMPTION; medium; Jordan to correct; revert: rule turns on
@@ -10308,7 +10308,7 @@ def _contested_opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
     if len(claims) != 2:
         return None
     office = rd.w.offices.get(rd.head_seat)
-    return Opening(rd.head_seat, office.rung if office is not None else None, tuple(x for x in claims if x is not None))
+    return Opening(rd.head_seat, office.rung if office is not None else None, tuple(dict.fromkeys(x for x in claims if x is not None)))
 
 
 def _contested_closes(e, a, rd: _StrifeReading) -> tuple:
@@ -10468,7 +10468,9 @@ class Trouble(NamedTuple):
 
 
 def troubles(w: World) -> list:
-    """THE ONE READING OF THE TROUBLES (S3c): one `Trouble` per matter, in the log order of its opening, computed when read, stored nowhere."""
+    """THE ONE READING OF THE TROUBLES (S3c): one `Trouble` per matter, in the log order of its opening, computed when read, stored nowhere.
+    A STATED LIMIT: the Tenures an Event names are read from the live store, and a dead person's are dropped (`state/world.py`), so a war
+    waged only by the dead is not listed, and one they opened dates from its oldest living commit."""
     out: list = []
     standing: dict = {}                       # (kind, matter) -> its row's position in `out`
     for _, e, cond, matter, opening in _reader_marks(w, _StrifeReading(w)):

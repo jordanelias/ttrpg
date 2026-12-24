@@ -1444,6 +1444,17 @@ def test_troubles_names_the_matter_of_a_contest_and_of_an_occupation():
     assert [(t.opened, t.closed) for t in occupations] == [("e_arr", "e_seize"), ("e_arr2", "e_seize")]
 
 
+def test_one_seizure_ending_two_occupations_leaves_no_occupation_standing():
+    w = _crowned()
+    for n, who in enumerate(("p_other", "p_mid"), 2):
+        w.add_tenure(Tenure(f"t_haf_{who}", who, "fac_hafenmark", "commit", 0))
+        w.acts.append(Act(id=f"a_arr_{who}", actor=who, verb="march", payload={"subject": "D"}))
+        w.log.append(Event(f"e_arr_{who}", "army.arrived", [P.apparatus_receipt(w, "D", "set", "Event", "exists")], [f"a_arr_{who}"], n))
+    assert _eras(w)[-1].conditions == ("occupation",)                                   # control: it stands before the seizure
+    ev(w, "e_seize", "rung.seized", ["D"], actor="p_other", verb="seize", tick=5)
+    assert _eras(w)[-1].conditions == ()
+
+
 # --- B38.60: a strand concludes on its closing move's drawn degree ----------------------------------------------------------------
 
 def _closing(degree, kind="matter.determined"):
