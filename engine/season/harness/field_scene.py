@@ -205,8 +205,10 @@ def build(seed: int = 0) -> World:
         driver = SeasonDriver(w)
         for faction in (PLAYED, FOE):
             who = _army_holder(w, faction)
-            for verb, payload in (("order_unit", {"footing": "war"}), ("recruit", {}), ("form_unit", {}), ("assign_troops", {})):
-                _fold(w, driver, military_menu.act_for(w, who, verb, **payload))
+            for verb, payload in (("order_unit", {"footing": "war"}), ("recruit", {}), ("assign_troops", {})):      # every kind already has a unit
+                kinds = _fold(w, driver, military_menu.act_for(w, who, verb, **payload))
+                if f"{verb}.refused" in kinds:
+                    raise RuntimeError(f"field scene: {faction}'s {verb} was refused ({kinds}); the scene would open under war strength")
     finally:
         w.fixtures = played
     scenarios.hear(w, _army_holder(w, PLAYED), TARGET)
