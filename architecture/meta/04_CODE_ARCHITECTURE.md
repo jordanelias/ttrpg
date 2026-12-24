@@ -454,7 +454,8 @@ it, and *an arc is a chain of these links*.
 > ⚠ AMENDED 2026-12-24 (Jordan, R11, "yes"; R2, "Yes, five you start, first replies free"; R23, "4 Yes"; "I think proposing a refused scene shouldn't cost a slot"; Jordan: "I think it should be days-based with travel accounted for"; R14, "yes"): **the budget is two
 > counts and a person's days.** A person starts at most five meetings or fights and at most five written
 > pieces; what comes to him counts against neither, a first reply included, and nor does an order (something
-> that goes to someone under him). Each act also uses days of the season. Read `budget` above as these, not as one bound
+> that goes to someone under him). An act may also use days of the season; an order uses
+> none of its giver's (PART D row 51). Read `budget` above as these, not as one bound
 > on the summed `Scene.cost`; a refused meeting is PART D row 51.
 
 ## §B.10–§B.12 · Season-local values, calendar objects, Queries
@@ -571,8 +572,8 @@ season(w):
 > MATTER, CENSUS and the advance of `t` stay once a season. Each barrier's guarantee holds within a stretch: the world
 > is frozen from the end of CALENDAR (in the first stretch, of MATTER) to the start of RESOLVE. Read: one pass of
 > CALENDAR, MATTER, DELIBERATE, RESOLVE, ENCOUNTER, WITNESS, CENSUS a season. Cutting the season into stretches,
-> and choosing once a stretch, is our reading of those rulings and not itself ruled. WITNESS deposits each Event once,
-> in the stretch that logged it. The block as it read:
+> and choosing once a stretch, is our reading of those rulings and not itself ruled. WITNESS never deposits one Event twice to the
+> same person; what travels is deposited in the stretch it arrives in. The block as it read:
 
 ```
 season(w):

@@ -926,7 +926,9 @@ would destroy (§40).
 > ⚠ AMENDED 2026-12-24 (Jordan, R11, "yes"; R2, "Yes, five you start, first replies free"; R23, "4 Yes"): five meetings or fights a person starts, and five written pieces; what comes to him and
 > the orders he gives count against neither (`04` §B.9). Read the heading "The act budget is ~5, and it is
 > RULED", and "~5 acts" below as five and five. A petition is a written piece and counts among the five written:
-> "no cap" below means no cap of its own for petitions. No office adds to either five (`04` §A.3 row 15).
+> "no cap" below means no cap of its own for petitions (Jordan: "the count-based cap should be for administrative
+> verbs that are not orders like petitioning, etc"). The pricing sentences below are read the same way: petitions
+> spend the written five, not the meetings. No office adds to either five (`04` §A.3 row 15).
 
 > **`02_SCENE_BUDGET_RULING.md` (#351), Jordan, verbatim:** *"please note for the ideal proposal that
 > i expect a character to get ~5 playable scenes per season, which may mean that they get ~5
