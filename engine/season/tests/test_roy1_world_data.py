@@ -86,3 +86,34 @@ def test_a_seat_with_no_holder_is_built_vacant_and_heard_by_those_who_may_fill_i
     heard = {pid for pid, p in w.persons.items() if vacant_named(p.ledger, VACANT)}
     assert fillers and heard == fillers, (sorted(fillers), sorted(heard))
     assert any(VACANT in world_q.vacancies(w, w.persons[pid]) for pid in heard), "nobody is offered the empty seat"
+
+
+DOC = {"kind": "account", "content": {"terms": "off_king", "said": "the charter was sworn"}}
+PLACE = {"settlement": "S-014"}
+
+
+def test_a_seeded_document_is_held_by_its_holder_and_a_clue_by_nobody_at_its_place(monkeypatch):
+    holder = sorted(str(c["id"]) for c in realm.load_cases("NPC"))[0]
+    _plant_claims(monkeypatch, {"id": "roy1_doc", "holders": [holder], "record": DOC, "source": "test"},
+                  {"id": "roy1_clue", "record": DOC, "place": PLACE, "source": "test"})
+    w = realm.build_realm(0)
+    pid = f"p_{realm._slug(holder)}"
+    doc, clue = w.records["rec:seed:roy1_doc"], w.records["rec:seed:roy1_clue"]
+    holds = {r: [t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == r] for r in (doc.id, clue.id)}
+    assert holds == {doc.id: [pid], clue.id: []}
+    assert doc.rung == pid and w.rungs[clue.rung].kind == "settlement" and clue.rung == w._anchors[("settlement", "S-014")]
+    assert doc.subject_matter == clue.subject_matter == DOC["content"] and doc.kind == "account"
+
+
+@pytest.mark.parametrize("row", [
+    {"record": DOC, "holders": ["A", "B"]},                                              # one document, one holder
+    {"record": DOC},                                                                     # a clue with no place
+    {"record": DOC, "holders": ["A"], "place": PLACE},                                   # a held document is where its holder is
+    {"record": DOC, "place": PLACE, "subject": "x"},                                     # nothing reads a record row's claim keys
+    {"record": {**DOC, "extra": 1}, "place": PLACE},
+    {"holders": ["A"], "subject": "x", "predicate": "y", "place": PLACE},                # a claim has no place
+])
+def test_the_loader_refuses_a_row_that_is_neither_a_claim_a_document_nor_a_clue(monkeypatch, row):
+    monkeypatch.setattr(claims_seed.cast, "row", lambda cid: {})
+    with pytest.raises((claims_seed.Forbidden, claims_seed.Unspecified)):
+        claims_seed.claim_of({"id": "roy1_bad", "source": "test", **row})
