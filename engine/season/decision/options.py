@@ -504,7 +504,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # (`known`, the control, is every person he knows, so it drops none). Read off the cell (`VerbRow.with_operands`), never a verb name; the
         # fold's `with` stays world-only, so a man who is wrong is still refused there. TWO KEPT: a person stands with himself, and a referent he
         # does not know at all -- no belief places him elsewhere, and clause 4's polarity is that only a belief declines (`to` is fanned over known persons alone).
-        with_subject = "subject" in row.with_operands()
+        # A `with` on a `to` that is NOT fanned (`tie`: `to` IS the referent, `_derive_operand`) is the same ask of the referent: the fan's filter below never reaches it.
+        with_operands = row.with_operands()
+        with_subject = "subject" in with_operands or ("to" in with_operands and "to" not in row.known_person_operands())
         # B27.31: A ROW WHOSE CELL ASKS ITS `subject` TO BE ON A DOCKET (`VerbRow.docketed_operands`) FORMS ONLY ON A MATTER THE JUDGE HOLDS DOCKETED IN HIS OWN LEDGER: the question he answers is about a claim he
         # holds of a docketing Event (`DOCKETING_KINDS`: a `case.opened`, a `petition.carried`) or of a sitting fired (`FIRED_KIND`), and the referent is the matter that claim brought, not what the claim
         # itself names (the case file, the petition, the venue). `world_q.docket_question` and `sittings_before` are the producers of exactly that question; a claim question about anything else names no
