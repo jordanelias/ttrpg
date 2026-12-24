@@ -253,7 +253,7 @@ rosters:
       resolution:   [terms, to]
       # THE CASE FILE (v12 B24a.05, CR-61): the Record `open_case` mints for a docketed matter, its stages the RITE'S (`loop/effects_information.py::_declared_stages`, the rite's issues as its labels), found through
       # `world_q.case_file_of`. v12 B25.09 (S2C §1) GIVES IT ITS KEYS: `terms` is the matter (the party the case is opened on, `read_from`'s own), `charge` the opener's own claim about him -- the `Said`
-      # the row's named `charge` conjunct copied out of his ledger at CHOOSE (`person_q.said_of`), as a dict, `None` for a hand-built act that carried none -- and `arrangement` the row the act named
+      # the row's named `charge` conjunct copied out of his ledger at CHOOSE (`person_q.said_of`; v17 CRT-1: or the listed wrong he holds where that is one no row lists), as a dict, `None` for a hand-built act that carried none -- and `arrangement` the row the act named
       # (`None` for a computed case, which names none). `record_sourced_operands` maps `subject: terms` (so `person_q.ABOUT_KEYS['case']` is `terms`: `ledger_names` and a speech's cited Records read what a case
       # file is about with no new path). READERS: `determine`'s `case` conjunct (`world_q.case_file_held`: a burned file stalls the matter), `_mint_document`'s decline of an id taken, `forge` (a held case file is copied
       # as a forgery) and `open_case`'s restart of a matter whose file is gone. [ASSUMPTION; medium; Jordan to correct; revert: `case: []` and `open_case` mints no content, as at CR-61.]
@@ -295,6 +295,7 @@ rosters:
     # here: no act writes either yet, and a key lands with its writer (B32.09 writes `recites`). [ASSUMPTION; medium; Jordan to correct; revert: delete this block.]
     optional:
       dispensation: [form, warrant]
+      case:         [offence] # v17 CRT-1: the `offences.yaml` row the charge's deed is (`queries/person_q.py::charge_offence`), `None` for a charge that names none; `open_case` always writes it
       account:      [to]      # v17 NEWS/3: the person the account concerns, `said.subject` where that is a person and not its writer; `give` then forms to him
 
   rung_kinds:
@@ -467,6 +468,8 @@ rosters:
       from_stratum: {binding_decision: realm}
       from_unrest: settlement
       duel.yielded: settlement
+      card.spread: territory     # a card on a territory is news to everyone in it
+      card.spell: territory      # and so is the year's turning poor
       duty.lapsed: realm    # S-R01.motion.04: the matured oblige term's close carried `tenure.closed`'s reach (realm, by `from_stratum`) before it changed kind; unchanged
       # v14 B51.12 (R-23 part 3; J-4, J-5): A STRIFE OPENER IS KNOWN IN THE SETTLEMENT WHERE IT HAPPENED. `from_strife` carries the kinds of `strife_kinds.opens` (`compliance.withheld`, `site.damaged`
       # and `arrest.made` among them, which `from_unrest` does not) to the settlement, so its residents hold a claim of it and `world_q.flows_known` / `flow_stakes` reach more than the one or
@@ -2849,7 +2852,10 @@ rosters:
       T14: [field]                      # central plains
       T16: [harbour]                    # island republic
       T17: [seam, seam]                 # northern mines
-    settlement: {}                      # optional override, keyed by geography code (S-NNN)
+    settlement:                         # an override REPLACES the territory's list where the settlement's geography `description` disagrees with it (SIT-1). [ASSUMPTION; Jordan to correct: every row]
+      S-030: [field]                    # Yrnastead, "hillside stead", not a fjord harbour
+      S-032: [harbour, field]           # Brynjard, "market town" beside the ducal capital
+      S-036: [seam, field]              # Himmelenger, a sovereign city-state on the ridge (the card's row)
 
   training_endowment:
     source: "proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_campaign_supply_and_muster.md §4 (f), §5 \"For (f)\", R-SE-35; U5b_MB_residue §3; ED-IN-0306"
@@ -3280,12 +3286,14 @@ rosters:
     open: false
     note: >-
       A TENSION is a strain drawn at the world's making that sets some people's aims, as a tension in a household is there before anyone acts
-      on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; it fires nothing later
+      on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; a tension fires nothing later
       and writes no standing, seat, tenure or stance. The closed set of what a card may do, read by `data/tensions.py` (the ONE loader), which
       refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it
-      binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`). A
-      third kind is a new reader, a design change and not a table edit.
-    values: [goal, yield_scale, seed_fact, set_spell]
+      binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`).
+      A card MATTER draws in play (E01) takes the effects that fall on its own place (`data/tensions.py::PLACE_EFFECTS`): `set_spell`,
+      `store_share`, `site_band`, `body_step`, `garrison_loss`; a grievance card takes `seed_fact` and `goal`. A further kind is a new reader,
+      a design change and not a table edit.
+    values: [goal, yield_scale, seed_fact, set_spell, store_share, site_band, body_step, garrison_loss]
 
   card_families:
     source: "X1 (proposals/2026-12-24-coordination/13_content.md section 3.1) -- the families of the one deck."
@@ -3370,8 +3378,7 @@ rosters:
       document is addressed to (`loop/witness.py::addressee_reads`, the addressee test `person_q.addressed_to`'s), so he reads
       what was put to him while the Record stays in its maker's hand (ED-IN-0292 (1), RULED NO on a mint into the
       addressee's, stands). `challenge`: its cell asks the challenged present (`with`), so a challenge is issued to him
-      in person; without this deposit `accept` could not tell it from any other document. A writ is not listed: who
-      learns what it says is `give`'s (`test_give.py`). `petition` (v12 B25.05, S2B §3 with v14 D-21 (c), H-299 [ASSUMPTION; medium;
+      in person; without this deposit `accept` could not tell it from any other document. A `covenant`'s dispensation is not listed: who learns what it says is `give`'s (`test_give.py`). `petition` (v12 B25.05, S2B §3 with v14 D-21 (c), H-299 [ASSUMPTION; medium;
       Jordan to correct; revert: drop the line]): a petition is SENT to the man it is addressed to, so he holds what he is asked.
       Its cell asks no addressee present (no `with` conjunct on the minting row), so WITNESS admits each addressee to the mint's
       fan where no channel did (`loop/witness.py`, the delivery beside the IN-22 purview append) and this deposit gives him the
@@ -3383,7 +3390,7 @@ rosters:
       `dispensation: [warrant, open_case]` (ED-FA-0059; `proposals/2026-12-23-verb-design` change 3): a warrant reaches the
       officer it is addressed to and a case's citation reaches the accused, wherever they stand. A warrant's act is public,
       so those present notice one was issued; its text goes to the officer alone, and it is not an order one can obey or
-      defy (those are the `proclaimed` verbs). [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]
+      defy (those are the `proclaimed` verbs): its text alone offers him no answer. [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]
     values:
       challenge: [challenge]
       petition: [petition]
@@ -3757,7 +3764,7 @@ rosters:
     source: >-
       B28.03 (S1-B §2; v16 R04.c3's card: "the distant issuer's ledger holds the answer"): an order is obeyed or refused by a draw, and the man who issued it learns which.
     note: >-
-      THE VERBS THAT ANSWER A WRIT ADDRESSED TO THE ACTOR -- a list. Two reads, one concept (the answer is owed to the writ's issuer): (1) WITNESS (`loop/witness.py`)
+      THE VERBS THAT ANSWER A WRIT ADDRESSED TO THE ACTOR -- a list. Three reads, one concept (the answer is owed to the writ's issuer; (3) `world_q.order_ignored_by` reads which kinds count as one): (1) WITNESS (`loop/witness.py`)
       admits the writ's issuer (`world_q.issuer_of`, its maker) to the fan of every Event the act emits at a band -- the answer and the lost draw, never a
       precondition refusal -- through `DELIVERY_CHANNEL` (`document_key`: he knows it by the business of his own paper), wherever he stands; (2) the host
       (`seam/wrappers/sigma.py::_obeys_a_writ`) prices an answer that opens an `oblige` (an obedience) at how far the writ's making leans against the man's own
@@ -3833,8 +3840,8 @@ rosters:
       WHAT A PERSON MUST HAVE BEFORE SOME VERBS ARE OFFERED TO HIM -- `verb: need name`, off the verb rows. Read by one filter in
       `decision/options.py::opening_set`, each need a function of the person's own claims and ties (`decision/options.py::OFFER_NEEDS`,
       which this roster must name or the load refuses). `kin_wrong`: a referent he is tied to by `kin` only where he holds a row against
-      him (`person_q.held_against`); any other referent is untouched. A relative also held by another releasable tie is withheld whole, since one release closes them all. [ASSUMPTION; Jordan to correct; revert: empty `values`.]
-    values: {release: kin_wrong}
+      him (`person_q.held_against`); any other referent is untouched. A relative also held by another releasable tie is withheld whole, since one release closes them all. `stocked`: not where his newest claims about the place he stands show every store he has news of at zero (a fed patient is the fold's question). [ASSUMPTION; Jordan to correct; revert: empty `values`.]
+    values: {release: kin_wrong, tend: stocked}
 
   held_document_declines:
     source: >-
@@ -5477,7 +5484,7 @@ rosters:
     note: >-
       THE FOUR STANDINGS OF THE REALM'S HEAD SEAT, one per era (`queries/world_q.py::Era.rule`, `(standing, holder)`): `held` (someone holds it and is free),
       `vacant` (nobody holds it), `captive` (its holder stands in a live `detain`), `minority` (its holder is under `majority_age`; read once B39's
-      `23_STORY_B` lands, no emitter before it). `world_q._turns` reads the first three off the log by replay; a change of standing or of holder is a rule turn.
+      `23_STORY_B` lands, no emitter before it). `world_q._rule_replay` reads the first three off the log by replay; a change of standing or of holder is a rule turn.
       [ASSUMPTION; medium; Jordan to correct; revert: rule turns on tenure Events only (drop `captive`).]
     values: [held, vacant, minority, captive]
 
@@ -5487,10 +5494,10 @@ rosters:
       `data/rosters.py::ERA_CONDITIONS`.
     cite: "ED-WR-0066"
     note: >-
-      THE EIGHT CONDITIONS an era may stand under (`queries/world_q.py::Era.conditions`). `troubled` is read off the strands (a realm-rung strand with an
-      opening other than a content opener, until it concludes); six of the other seven (`contested`, `civil_war`, `foreign_war`, `occupation`, `dearth`, `hunger`) are read by their own row of `world_q.ERA_CONDITION_READERS`; `schism` (no `influence_rung` until R01.era/2) has none; `hunger` is one settlement's and never cuts an era (`world_q._eras` drops it); and a
-      condition with no reader or whose Event kind no row emits reads `n/a` in the instrument, never absent. A condition opening while none stood ends the
-      era, a further opening while one stands is of the era, and the last one closing ends it (R11).
+      THE KINDS an era may hold (`queries/world_q.py::Era.conditions`): since v17 S4 the kinds of `world_q.troubles` that stood at any point inside it,
+      `hunger` excepted. `contested`, `civil_war`, `foreign_war`, `occupation`, `dearth` and `hunger` are each read by their own row of
+      `world_q.ERA_CONDITION_READERS`; `schism` has none yet. `troubled` is no trouble of `troubles`: only a person's marker reads it, from their ledger
+      (`person_q.era_known`). THE ERA ITSELF is cut by the peace rule and nothing else (`world_q._peace_cuts`): only a war ends a peace.
     values: [troubled, contested, civil_war, foreign_war, occupation, schism, dearth, hunger]
 
   strand_link_rules:
@@ -5744,7 +5751,6 @@ rosters:
   occasion_answers:
     vacancy:     {answered_by: [confer], narrows: true}    # v14 B49.02: `confer` FORMS only on a seat his question carries as a `vacancy` (his own ledger holds it empty and his seat's grant may fill it)
     writ:        {answered_by: [comply, "evade / defy"]}
-    crossed:     {answered_by: [restore]}
     holding:     {answered_by: [establish]}
     warrant:     {answered_by: [arrest]}     # Jordan, 2026-12-07: "warrant should be a thing" -- rostered over step 0's class (ii) reading of `warrants_heard`
     heir:        {answered_by: [succeed]}    # v14 B43.07: the seat he may claim and has heard empty (`heirs_named`: his own titles, his own ledger); `succeed`'s `subject` is the seat
@@ -5809,6 +5815,10 @@ rosters:
     # `research` a Record, `surveil` a Rung. Named only: the lead forms nothing, it is worth answering. [ASSUMPTION; medium; Jordan to correct: the subject as the slot
     # every row reads -- the deed's place and its witness are no id his ledger holds; revert: delete the row and the `lead` term.]
     lead:        {answered_by: [research, examine, reconstruct, surveil, interview]}
+    # PROMPTS/1 (v17 part 3 §6): A FABRIC HE HAS HEARD IS WORN. `fabric` (`world_q.fabric_known`: the newest claim of a `fabric_news` kind in his own ledger about a Site where
+    # he stands is a fall) is answered by `restore`, which forms only on `Worn`, a class `fabric_known` alone stamps. It replaces the `crossed` -> `restore` row, which could
+    # name no `restore` this one does not (`crossed_sites` stamps `Site`, on which no `restore` forms). [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    fabric:      {answered_by: [restore]}
 
   # v12 B26.09 (`14_VERBS_MATERIAL_D` §3): WHICH PAPERS A `forge` COPIES, and WHICH KEY OF EACH THE COPY FALSIFIES. Read by `data/rosters.py` (`FORGEABLE_KINDS`, `FORGED_KEY`, refused at
   # import against `record_kinds`' key lists), by `queries/world_q.py::papers_held` (the held papers `forge` forms on) and by `loop/effects_information.py::_eff_forge` (the key set to `to`).

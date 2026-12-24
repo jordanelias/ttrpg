@@ -1349,6 +1349,29 @@
           "source": "Intent only: `worldbuilding_v30` \u00a76.1 (Ministries execute government services) and `faction_canon_v30` \u00a710 (the Ministry of the Peninsula's registrar-to-clerk ladder). [ASSUMPTION; medium; Jordan to correct -- the weights.]"
         },
         {
+          "id": "goal_crown_praefectures_order",
+          "org": {
+            "body": "Praefectures"
+          },
+          "text": "the Praefectures keep order and do justice -- whoever a Praefect knows to have raised a riot or laid a place waste",
+          "object": {
+            "kind": "deed_doers",
+            "kinds": [
+              "riot.made",
+              "site.razed",
+              "rung.razed",
+              "site.ravaged"
+            ]
+          },
+          "stance": -1,
+          "pursuits": {
+            "justice": 0.5,
+            "stability": 0.4,
+            "stewardship": 0.1
+          },
+          "source": "Intent only: `rosters.yaml: office_bodies` (Praefectures: \"Local governance. Administer regions.\") and workplan v17 card AIM-1 (order and justice in the Crown's territories). A row that mints, so a Praefect's commitment bears on what he attends to. [ASSUMPTION; medium; Jordan to correct -- the weights (no pursuit is named order; stability stands for it) and which deed kinds break order.]"
+        },
+        {
           "id": "goal_church_solmundan_orthodoxy",
           "org": {
             "faction": "Church of Solmund"
@@ -3354,6 +3377,9 @@
               "form",
               "warrant"
             ],
+            "case": [
+              "offence"
+            ],
             "account": [
               "to"
             ]
@@ -3434,6 +3460,8 @@
             },
             "from_unrest": "settlement",
             "duel.yielded": "settlement",
+            "card.spread": "territory",
+            "card.spell": "territory",
             "duty.lapsed": "realm",
             "from_strife": "settlement",
             "matter.docketed": "realm"
@@ -5166,7 +5194,19 @@
               "seam"
             ]
           },
-          "settlement": {}
+          "settlement": {
+            "S-030": [
+              "field"
+            ],
+            "S-032": [
+              "harbour",
+              "field"
+            ],
+            "S-036": [
+              "seam",
+              "field"
+            ]
+          }
         },
         "training_endowment": {
           "source": "proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_campaign_supply_and_muster.md \u00a74 (f), \u00a75 \"For (f)\", R-SE-35; U5b_MB_residue \u00a73; ED-IN-0306",
@@ -5412,12 +5452,16 @@
         "tension_effects": {
           "source": "B12b.45 (CL-EVENTS commit (3), the Tensions receiver) -- what a card of `engine/season/tensions.yaml` may do at the world's making.",
           "open": false,
-          "note": "A TENSION is a strain drawn at the world's making that sets some people's aims, as a tension in a household is there before anyone acts on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; it fires nothing later and writes no standing, seat, tenure or stance. The closed set of what a card may do, read by `data/tensions.py` (the ONE loader), which refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`). A third kind is a new reader, a design change and not a table edit.",
+          "note": "A TENSION is a strain drawn at the world's making that sets some people's aims, as a tension in a household is there before anyone acts on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; a tension fires nothing later and writes no standing, seat, tenure or stance. The closed set of what a card may do, read by `data/tensions.py` (the ONE loader), which refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`). A card MATTER draws in play (E01) takes the effects that fall on its own place (`data/tensions.py::PLACE_EFFECTS`): `set_spell`, `store_share`, `site_band`, `body_step`, `garrison_loss`; a grievance card takes `seed_fact` and `goal`. A further kind is a new reader, a design change and not a table edit.",
           "values": [
             "goal",
             "yield_scale",
             "seed_fact",
-            "set_spell"
+            "set_spell",
+            "store_share",
+            "site_band",
+            "body_step",
+            "garrison_loss"
           ]
         },
         "card_families": {
@@ -5491,7 +5535,7 @@
         },
         "read_to_addressee": {
           "source": "B11 lane A (the duel chain's third link; `14_VERBS_PHYSICAL_A_custody_and_force.md` A4's *heard of*).",
-          "note": "THE RECORD KINDS WHOSE MAKING IS PUT TO THE ADDRESSEE'S FACE -- a map from a `record_kinds` member to the verbs whose mint of that kind is put to its addressee. WITNESS deposits a document's content (`content:<kind>`) to its new holder; for a kind listed here it deposits it too to a witness the document is addressed to (`loop/witness.py::addressee_reads`, the addressee test `person_q.addressed_to`'s), so he reads what was put to him while the Record stays in its maker's hand (ED-IN-0292 (1), RULED NO on a mint into the addressee's, stands). `challenge`: its cell asks the challenged present (`with`), so a challenge is issued to him in person; without this deposit `accept` could not tell it from any other document. A writ is not listed: who learns what it says is `give`'s (`test_give.py`). `petition` (v12 B25.05, S2B \u00a73 with v14 D-21 (c), H-299 [ASSUMPTION; medium; Jordan to correct; revert: drop the line]): a petition is SENT to the man it is addressed to, so he holds what he is asked. Its cell asks no addressee present (no `with` conjunct on the minting row), so WITNESS admits each addressee to the mint's fan where no channel did (`loop/witness.py`, the delivery beside the IN-22 purview append) and this deposit gives him the terms; a row whose cell asks the addressee present (`challenge`) is never so admitted, since he stands there. Refused at import (`data/rosters.py:: check_record_verb_rosters`, `data/verbs.py::_check_record_verb_minting`) for a key that is no record kind, a key whose content keys hold no addressee key, a verb that is no `verb_table.yaml` row or whose effect does not mint that kind, and a (kind, verb) pair also in `proclaimed`. [ASSUMPTION; medium; Jordan to correct; revert: `{}`.] `dispensation: [warrant, open_case]` (ED-FA-0059; `proposals/2026-12-23-verb-design` change 3): a warrant reaches the officer it is addressed to and a case's citation reaches the accused, wherever they stand. A warrant's act is public, so those present notice one was issued; its text goes to the officer alone, and it is not an order one can obey or defy (those are the `proclaimed` verbs). [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]",
+          "note": "THE RECORD KINDS WHOSE MAKING IS PUT TO THE ADDRESSEE'S FACE -- a map from a `record_kinds` member to the verbs whose mint of that kind is put to its addressee. WITNESS deposits a document's content (`content:<kind>`) to its new holder; for a kind listed here it deposits it too to a witness the document is addressed to (`loop/witness.py::addressee_reads`, the addressee test `person_q.addressed_to`'s), so he reads what was put to him while the Record stays in its maker's hand (ED-IN-0292 (1), RULED NO on a mint into the addressee's, stands). `challenge`: its cell asks the challenged present (`with`), so a challenge is issued to him in person; without this deposit `accept` could not tell it from any other document. A `covenant`'s dispensation is not listed: who learns what it says is `give`'s (`test_give.py`). `petition` (v12 B25.05, S2B \u00a73 with v14 D-21 (c), H-299 [ASSUMPTION; medium; Jordan to correct; revert: drop the line]): a petition is SENT to the man it is addressed to, so he holds what he is asked. Its cell asks no addressee present (no `with` conjunct on the minting row), so WITNESS admits each addressee to the mint's fan where no channel did (`loop/witness.py`, the delivery beside the IN-22 purview append) and this deposit gives him the terms; a row whose cell asks the addressee present (`challenge`) is never so admitted, since he stands there. Refused at import (`data/rosters.py:: check_record_verb_rosters`, `data/verbs.py::_check_record_verb_minting`) for a key that is no record kind, a key whose content keys hold no addressee key, a verb that is no `verb_table.yaml` row or whose effect does not mint that kind, and a (kind, verb) pair also in `proclaimed`. [ASSUMPTION; medium; Jordan to correct; revert: `{}`.] `dispensation: [warrant, open_case]` (ED-FA-0059; `proposals/2026-12-23-verb-design` change 3): a warrant reaches the officer it is addressed to and a case's citation reaches the accused, wherever they stand. A warrant's act is public, so those present notice one was issued; its text goes to the officer alone, and it is not an order one can obey or defy (those are the `proclaimed` verbs): its text alone offers him no answer. [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]",
           "values": {
             "challenge": [
               "challenge"
@@ -5701,7 +5745,7 @@
         },
         "writ_answers": {
           "source": "B28.03 (S1-B \u00a72; v16 R04.c3's card: \"the distant issuer's ledger holds the answer\"): an order is obeyed or refused by a draw, and the man who issued it learns which.",
-          "note": "THE VERBS THAT ANSWER A WRIT ADDRESSED TO THE ACTOR -- a list. Two reads, one concept (the answer is owed to the writ's issuer): (1) WITNESS (`loop/witness.py`) admits the writ's issuer (`world_q.issuer_of`, its maker) to the fan of every Event the act emits at a band -- the answer and the lost draw, never a precondition refusal -- through `DELIVERY_CHANNEL` (`document_key`: he knows it by the business of his own paper), wherever he stands; (2) the host (`seam/wrappers/sigma.py::_obeys_a_writ`) prices an answer that opens an `oblige` (an obedience) at how far the writ's making leans against the man's own pursuits (`violated`, `_unwelcome_of`'s reading). ONE LOADER, `data/verbs.py::WRIT_ANSWERS`, refused at import for a verb the table lacks, a row not formed on a writ (`referent_class: Record.dispensation`) or one with no `draw` clause. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and an answer reaches only those who notice it and obeying is priced at `routine` and `stakes` alone.]",
+          "note": "THE VERBS THAT ANSWER A WRIT ADDRESSED TO THE ACTOR -- a list. Three reads, one concept (the answer is owed to the writ's issuer; (3) `world_q.order_ignored_by` reads which kinds count as one): (1) WITNESS (`loop/witness.py`) admits the writ's issuer (`world_q.issuer_of`, its maker) to the fan of every Event the act emits at a band -- the answer and the lost draw, never a precondition refusal -- through `DELIVERY_CHANNEL` (`document_key`: he knows it by the business of his own paper), wherever he stands; (2) the host (`seam/wrappers/sigma.py::_obeys_a_writ`) prices an answer that opens an `oblige` (an obedience) at how far the writ's making leans against the man's own pursuits (`violated`, `_unwelcome_of`'s reading). ONE LOADER, `data/verbs.py::WRIT_ANSWERS`, refused at import for a verb the table lacks, a row not formed on a writ (`referent_class: Record.dispensation`) or one with no `draw` clause. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and an answer reaches only those who notice it and obeying is priced at `routine` and `stakes` alone.]",
           "values": [
             "comply",
             "evade / defy"
@@ -5738,9 +5782,10 @@
         },
         "offer_needs": {
           "source": "workplan v17 OFFER/3 (VD 05 `release`; `12_verbs.md` \u00a71, L4 item 2).",
-          "note": "WHAT A PERSON MUST HAVE BEFORE SOME VERBS ARE OFFERED TO HIM -- `verb: need name`, off the verb rows. Read by one filter in `decision/options.py::opening_set`, each need a function of the person's own claims and ties (`decision/options.py::OFFER_NEEDS`, which this roster must name or the load refuses). `kin_wrong`: a referent he is tied to by `kin` only where he holds a row against him (`person_q.held_against`); any other referent is untouched. A relative also held by another releasable tie is withheld whole, since one release closes them all. [ASSUMPTION; Jordan to correct; revert: empty `values`.]",
+          "note": "WHAT A PERSON MUST HAVE BEFORE SOME VERBS ARE OFFERED TO HIM -- `verb: need name`, off the verb rows. Read by one filter in `decision/options.py::opening_set`, each need a function of the person's own claims and ties (`decision/options.py::OFFER_NEEDS`, which this roster must name or the load refuses). `kin_wrong`: a referent he is tied to by `kin` only where he holds a row against him (`person_q.held_against`); any other referent is untouched. A relative also held by another releasable tie is withheld whole, since one release closes them all. `stocked`: not where his newest claims about the place he stands show every store he has news of at zero (a fed patient is the fold's question). [ASSUMPTION; Jordan to correct; revert: empty `values`.]",
           "values": {
-            "release": "kin_wrong"
+            "release": "kin_wrong",
+            "tend": "stocked"
           }
         },
         "held_document_declines": {
@@ -7170,7 +7215,7 @@
         "era_rule_standings": {
           "source": "v16 B38.57 (`30_WR_A_the_era_is_a_named_period`, \"The resolution, decided\" 1): who rules, as the era reads it. Read by `data/rosters.py::ERA_RULE_STANDINGS`.",
           "cite": "ED-WR-0066",
-          "note": "THE FOUR STANDINGS OF THE REALM'S HEAD SEAT, one per era (`queries/world_q.py::Era.rule`, `(standing, holder)`): `held` (someone holds it and is free), `vacant` (nobody holds it), `captive` (its holder stands in a live `detain`), `minority` (its holder is under `majority_age`; read once B39's `23_STORY_B` lands, no emitter before it). `world_q._turns` reads the first three off the log by replay; a change of standing or of holder is a rule turn. [ASSUMPTION; medium; Jordan to correct; revert: rule turns on tenure Events only (drop `captive`).]",
+          "note": "THE FOUR STANDINGS OF THE REALM'S HEAD SEAT, one per era (`queries/world_q.py::Era.rule`, `(standing, holder)`): `held` (someone holds it and is free), `vacant` (nobody holds it), `captive` (its holder stands in a live `detain`), `minority` (its holder is under `majority_age`; read once B39's `23_STORY_B` lands, no emitter before it). `world_q._rule_replay` reads the first three off the log by replay; a change of standing or of holder is a rule turn. [ASSUMPTION; medium; Jordan to correct; revert: rule turns on tenure Events only (drop `captive`).]",
           "values": [
             "held",
             "vacant",
@@ -7181,7 +7226,7 @@
         "era_conditions": {
           "source": "v16 B38.57 (`30_WR_A_the_era_is_a_named_period`, \"The resolution, decided\" 2): what is the matter with the realm, as the era reads it. Read by `data/rosters.py::ERA_CONDITIONS`.",
           "cite": "ED-WR-0066",
-          "note": "THE EIGHT CONDITIONS an era may stand under (`queries/world_q.py::Era.conditions`). `troubled` is read off the strands (a realm-rung strand with an opening other than a content opener, until it concludes); six of the other seven (`contested`, `civil_war`, `foreign_war`, `occupation`, `dearth`, `hunger`) are read by their own row of `world_q.ERA_CONDITION_READERS`; `schism` (no `influence_rung` until R01.era/2) has none; `hunger` is one settlement's and never cuts an era (`world_q._eras` drops it); and a condition with no reader or whose Event kind no row emits reads `n/a` in the instrument, never absent. A condition opening while none stood ends the era, a further opening while one stands is of the era, and the last one closing ends it (R11).",
+          "note": "THE KINDS an era may hold (`queries/world_q.py::Era.conditions`): since v17 S4 the kinds of `world_q.troubles` that stood at any point inside it, `hunger` excepted. `contested`, `civil_war`, `foreign_war`, `occupation`, `dearth` and `hunger` are each read by their own row of `world_q.ERA_CONDITION_READERS`; `schism` has none yet. `troubled` is no trouble of `troubles`: only a person's marker reads it, from their ledger (`person_q.era_known`). THE ERA ITSELF is cut by the peace rule and nothing else (`world_q._peace_cuts`): only a war ends a peace.",
           "values": [
             "troubled",
             "contested",
@@ -7364,11 +7409,6 @@
               "evade / defy"
             ]
           },
-          "crossed": {
-            "answered_by": [
-              "restore"
-            ]
-          },
           "holding": {
             "answered_by": [
               "establish"
@@ -7474,6 +7514,11 @@
               "reconstruct",
               "surveil",
               "interview"
+            ]
+          },
+          "fabric": {
+            "answered_by": [
+              "restore"
             ]
           }
         },
@@ -9722,7 +9767,7 @@
           "referent_class": "Record.dispensation",
           "referent_named": true,
           "referent_class_note": "v9 IN-09 (H-203, DECISION 2026-10-13 [ASSUMPTION; medium; Jordan to correct]): FORMED ON A WRIT THE PERSON HOLDS AND IS ADDRESSED BY, AND HIS OWN LEDGER NAMES. `queries/world_q.py::writs_held` stamps the dispensations on his live `hold` edges onto the question he answers as `Record` (IN-53 D1's partition, `_stamped`), and `referent_named` (IN-10 (a)'s column) keeps the Candidate to a writ `person_q.ledger_names` names -- the content claim WITNESS deposits for a new holder. A WRIT is stamped by `writs_held` alone (the own-referent term skips it), so a bystander who merely saw it issued is offered no `comply`; the shared `Record` class also forms the row on a held petition or works and on a Record the question names, which the fold refuses on `exists:dispensation`. REVERT: drop both columns.",
-          "requires": "a claim of the dispensation's terms is in the actor's own ledger, and the writ's last stage has not matured",
+          "requires": "a claim of the dispensation's terms is in the actor's own ledger, and the writ's last stage has not matured; and the writ is addressed to him and he has not answered it",
           "requires_typed": {
             "all": [
               {
@@ -9738,10 +9783,15 @@
                 "form": "relation",
                 "of": "subject",
                 "relation": "stage_open"
+              },
+              {
+                "form": "relation",
+                "of": "subject",
+                "relation": "awaiting"
               }
             ]
           },
-          "requires_typed_note": "v12 B11.17 (`08_FI_04` \u00a74; the `ttl` field deleted): THIRD CONJUNCT, `stage_open` of `subject` -- the writ's last declared stage has not matured, a writ ending when its last stage matures (`issue` winds the stages, `_declared_stages`; MATTER matures them). One reader, `state/attribution.py::a_stage_unmatured`; a writ declaring no stage never lapses. WORLD-ONLY (`data/requires.py::WORLD_ONLY_STEMS`) and unnamed, so a lapsed writ is refused with the row's one kind (`compliance.impossible`). [ASSUMPTION: the conjunct's stem, `stage_open`, is new -- no existing stem reads a Record's stages; revert: drop this clause and the stem.] v9 IN-09 (`19b`, J-2 arm A, J-10) TYPES THIS CELL. \u00a7E3 `:430` \u2014 *a claim of the dispensation's terms is in the actor's **own** ledger*. \u00a7F.24a form 6, `tell`'s form, and THE OPERAND IS THE ACT'S `subject`, READ AS THE WRIT: after plan positions `15`/`15c` a dispensation is a `Record` of kind `dispensation` (`rosters.yaml: record_kinds`), and its holder holds `(writ, content:dispensation, <terms>)` by the content deposit (`loop/witness.py`), so the act's subject IS the dispensation whose terms are sought and no operand is coined (`H-94` is not filled; the closed roster stands). TWO CONJUNCTS, UNNAMED (`survey`'s precedent: an unnamed own-ledger clause carries no `said`): `existence` of `subject` kind `dispensation` -- the act answers a WRIT, so a person, a rung or another kind of document is refused; `own_ledger` of `subject` -- the actor's own ledger holds a claim on that writ (the `F8` carve-out, `claim.held`). \u26a0 LIMIT: `claim.held` accepts ANY claim on the writ, not only its `content:` claim, so a person who saw the writ issued and never read it passes the fold; a predicate-typed ledger read is a grammar change. In computed play the formation (`referent_class` above) offers it only to a writ's addressee who holds it (`writs_held`), who holds the content claim; the own-referent term never stamps a writ (the B10-05 close), so a non-addressee whose question names it is offered no `comply`, though this cell would admit him (`test_in09_dispensation_answer.py`'s fourth test). ARM (A)'s `dispatch`ed ORDER IS ANSWERED SINCE B21.57: `_eff_dispatch` mints it as a `dispensation`, so it is a writ to bind, and `comply` on one that names a place relocates the man (`writes_note`).",
+          "requires_typed_note": "v12 B11.17 (`08_FI_04` \u00a74; the `ttl` field deleted): THIRD CONJUNCT, `stage_open` of `subject` -- the writ's last declared stage has not matured, a writ ending when its last stage matures (`issue` winds the stages, `_declared_stages`; MATTER matures them). One reader, `state/attribution.py::a_stage_unmatured`; a writ declaring no stage never lapses. WORLD-ONLY (`data/requires.py::WORLD_ONLY_STEMS`) and unnamed, so a lapsed writ is refused with the row's one kind (`compliance.impossible`). [ASSUMPTION: the conjunct's stem, `stage_open`, is new -- no existing stem reads a Record's stages; revert: drop this clause and the stem.] v9 IN-09 (`19b`, J-2 arm A, J-10) TYPES THIS CELL. \u00a7E3 `:430` \u2014 *a claim of the dispensation's terms is in the actor's **own** ledger*. \u00a7F.24a form 6, `tell`'s form, and THE OPERAND IS THE ACT'S `subject`, READ AS THE WRIT: after plan positions `15`/`15c` a dispensation is a `Record` of kind `dispensation` (`rosters.yaml: record_kinds`), and its holder holds `(writ, content:dispensation, <terms>)` by the content deposit (`loop/witness.py`), so the act's subject IS the dispensation whose terms are sought and no operand is coined (`H-94` is not filled; the closed roster stands). TWO CONJUNCTS, UNNAMED (`survey`'s precedent: an unnamed own-ledger clause carries no `said`): `existence` of `subject` kind `dispensation` -- the act answers a WRIT, so a person, a rung or another kind of document is refused; `own_ledger` of `subject` -- the actor's own ledger holds a claim on that writ (the `F8` carve-out, `claim.held`). \u26a0 LIMIT: `claim.held` accepts ANY claim on the writ, not only its `content:` claim, so a person who saw the writ issued and never read it passes the fold; a predicate-typed ledger read is a grammar change. In computed play the formation (`referent_class` above) offers it only to a writ's addressee who holds it (`writs_held`), who holds the content claim; the own-referent term never stamps a writ (the B10-05 close), so a non-addressee whose question names it is offered no `comply` (`test_in09_dispensation_answer.py`'s fourth test). ARM (A)'s `dispatch`ed ORDER IS ANSWERED SINCE B21.57: `_eff_dispatch` mints it as a `dispensation`, so it is a writ to bind, and `comply` on one that names a place relocates the man (`writes_note`).",
           "writes": [
             "Person.travel_leg",
             "Tenure.until",
@@ -10530,6 +10580,8 @@
             "own"
           ],
           "beneficiary": "actor",
+          "regard_sign": -1,
+          "regard_sign_note": "ED-FA-0059 (RULED: regard toward the issuer affects whether an order is obeyed): liking whoever he believes holds the issuing seat pulls him from defiance, and `comply` reads +1, so the two rank in opposite order. [ASSUMPTION; medium; Jordan to correct; revert: delete the cell, the default +1.] All three answer rows also ask `awaiting` (the writ is addressed to him and he has not answered it).",
           "difficulty": "routine",
           "difficulty_note": "B28.03 (S1-B \u00a72): `routine`. NOT BUILT: S1-B's per-mode terms (`evade`: `purview`, `watch`; `defy`: `opposition`, `regard`), since the row's `mode` split is not built (`writes_note`). [ASSUMPTION; medium; Jordan to correct; revert: no `difficulty:`.]",
           "capability": "none",
@@ -10553,6 +10605,16 @@
               {
                 "form": "own_ledger",
                 "of": "subject"
+              },
+              {
+                "form": "relation",
+                "of": "subject",
+                "relation": "awaiting"
+              },
+              {
+                "form": "relation",
+                "of": "subject",
+                "relation": "stage_open"
               }
             ]
           },
@@ -12551,12 +12613,13 @@
             "own"
           ],
           "beneficiary": "actor",
+          "regard_sign_note": "ED-FA-0059: no cell, so the loader fills -1 (the row contests its subject): liking who he believes holds the issuing seat now pulls him from construing, as from defiance.",
           "governing": [
             "attr.mind.acuity"
           ],
           "opposed_attribute": "attr.spirit.will",
           "governing_note": "B25.16 (S2B \u00a72: whether a reading takes is drawn, the standing rule; the row was `brute: own` while it rolled nothing, B05.25) [ASSUMPTION; medium; Jordan to correct at BA1.13 -- basis: no source names `construe`'s attribute; reading an instrument to one's own advantage is wit, so Acuity leads it. The loader asks an `opposed_attribute:` of every row contested on a `pool` prize (`utter`'s Will, the sibling `a standing`/`a proposition` acts'); no person reads it here, since nobody stands opposite a writ (the composer's stand-in). revert: `brute: own` with its note, and no `governing:`/`opposed_attribute:`.]",
-          "requires": "the writ is a dispensation, the construer holds a claim of it, and he reads its terms otherwise (its terms are a Proposition on whose cell his own ledger holds another value)",
+          "requires": "the writ is a dispensation, the construer holds a claim of it, and he reads its terms otherwise (its terms are a Proposition on whose cell his own ledger holds another value); and the writ is addressed to him and he has not answered it",
           "referent_class": "Record.dispensation",
           "referent_named": true,
           "referent_class_note": "v10 REM-2B: as `comply` -- FORMED ON A WRIT THE PERSON HOLDS AND IS ADDRESSED BY, AND HIS OWN LEDGER NAMES (`queries/world_q.py::writs_held`, `referent_named`). THE HOLDING IS CARRIED BY THIS FORMATION, NOT BY A CONJUNCT: `construe` is the HOLDER's reading, and the only persons offered it are the holder-addressees `writs_held` stamps. REVERT: drop both columns and the typed cell AND restore the row's `requires_decline_note:` (IN-41; the row returns to `requires_typed: none`, which `resolvable_verbs()` drops, and a dropped row must say why).",
@@ -12575,6 +12638,11 @@
                 "form": "relation",
                 "of": "subject",
                 "relation": "reads_otherwise"
+              },
+              {
+                "form": "relation",
+                "of": "subject",
+                "relation": "awaiting"
               }
             ]
           },
@@ -15556,7 +15624,7 @@
           ],
           "class": "MATTER",
           "social": "false",
-          "by": "W2/H-49; B12b.38 (`regrow_seasons`): Layer 1 \u00a725 ('envelope weight -- births and deaths' at MATTER; bodies a licensed clock) and \u00a729 (no clock at CENSUS) ground MATTER's rise of a fed, housed, quiet cohort beside B12b.36's fall. \u26a0 PROVENANCE CORRECTED by the adversarial pass: this said \"a \u00a754 fold-in\" and #353 \u00a754's adjudicated items :1893-1908 do NOT include `weight`. The FIELD is real -- `Person :=` at :324 carries it -- and that is the ground the row stands on. H-11's subsistence default reads it ('scaled by weight'), so every season touches it",
+          "by": "W2/H-49; B12b.38 (`regrow_seasons`): Layer 1 \u00a725 ('envelope weight -- births and deaths' at MATTER; bodies a licensed clock) and \u00a729 (no clock at CENSUS) ground MATTER's rise of a fed, housed, quiet cohort beside B12b.36's fall. \u26a0 PROVENANCE CORRECTED by the adversarial pass: this said \"a \u00a754 fold-in\" and #353 \u00a754's adjudicated items :1893-1908 do NOT include `weight`. The FIELD is real -- `Person :=` at :324 carries it -- and that is the ground the row stands on. H-11's subsistence default reads it ('scaled by weight'), so every season touches it. v17 DRW-2: a drawn card may thin a guard cohort (`garrison_loss`)",
           "emits": "`weight.changed`"
         },
         {
@@ -15645,8 +15713,8 @@
           ],
           "class": "MATTER",
           "social": "false",
-          "by": "AX-5's fourth motion; v17 DRW-1 (E01). A card drawn from the deck falls on a place. NOTHING IS STORED on the Rung: the write is the record, and `loop/matter.py::draw_cards` reads recurrence off the `card.drawn` log. What a card may change is each effect's own row (`stores`, `condition`, `body`, `weight`)",
-          "emits": "`card.drawn`"
+          "by": "AX-5's fourth motion; v17 DRW-1 (E01). A card drawn from the deck falls on a place. NOTHING IS STORED on the Rung: the write is the record, and `loop/matter.py::draw_cards` reads recurrence off the log of these three kinds. What a card may change is each effect's own row (`stores`, `condition`, `body`, `weight`)",
+          "emits": "`card.drawn` \u00b7 `card.spread` \u00b7 `card.spell`"
         },
         {
           "kind": "Rung",
@@ -21124,7 +21192,11 @@
           "fort_level": 0,
           "spiritual_weight": 5,
           "proximity_calamity": 0,
-          "settlements": [],
+          "settlements": [
+            "S-101",
+            "S-102",
+            "S-103"
+          ],
           "wound": {
             "kind": "harbour",
             "condition": 0
@@ -21797,6 +21869,57 @@
             4
           ],
           "description": "Independent island republic. Altonian trade. Naval choke control. Harbor collapses into this settlement as a port district (PP-726). Single sea-edge to Valorsplatz; awaiting ED-055 naval-scope expansion."
+        },
+        "S-101": {
+          "name": "Askeheim City",
+          "territory": "T15",
+          "type": "Ruin",
+          "controller": "Uncontrolled",
+          "unpeopled": true,
+          "coords": [
+            900,
+            2650
+          ],
+          "stats": [
+            0,
+            0,
+            0
+          ],
+          "description": "The locked city. It stands whole and shut, and nobody lives there."
+        },
+        "S-102": {
+          "name": "Broken Ground",
+          "territory": "T15",
+          "type": "Ruin",
+          "controller": "Uncontrolled",
+          "unpeopled": true,
+          "coords": [
+            1050,
+            2600
+          ],
+          "stats": [
+            0,
+            0,
+            0
+          ],
+          "description": "A former settled district where the ground is snapped and displaced."
+        },
+        "S-103": {
+          "name": "Trembling Ground",
+          "territory": "T15",
+          "type": "Ruin",
+          "controller": "Uncontrolled",
+          "unpeopled": true,
+          "coords": [
+            880,
+            2750
+          ],
+          "stats": [
+            0,
+            0,
+            0
+          ],
+          "description": "A former settled district where the ground still oscillates."
         }
       },
       "adjacency": [
@@ -22261,6 +22384,36 @@
           "to": "S-035",
           "type": "road",
           "note": "Sigurdshelm\u2194Oastad second route (salt-pans coastal alt)"
+        },
+        {
+          "from": "S-034",
+          "to": "S-101",
+          "type": "gate",
+          "note": "Oastad gate\u2194the locked city"
+        },
+        {
+          "from": "S-012",
+          "to": "S-102",
+          "type": "gate",
+          "note": "Stillhelm gate\u2194snapped ground"
+        },
+        {
+          "from": "S-101",
+          "to": "S-102",
+          "type": "road",
+          "note": "intra-Askeheim"
+        },
+        {
+          "from": "S-101",
+          "to": "S-103",
+          "type": "road",
+          "note": "intra-Askeheim"
+        },
+        {
+          "from": "S-102",
+          "to": "S-103",
+          "type": "road",
+          "note": "intra-Askeheim"
         }
       ],
       "terrain": [

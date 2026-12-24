@@ -213,7 +213,7 @@ def _check_works_cost(costs, plans: set, mk: set) -> dict:
 def _load_site_endowment() -> dict:
     """B12a.51 (CP-T08-02 as amended): `rosters.yaml: site_endowment`, `{uniform: [kind, ...], ground: {territory: [kind, ...]}, settlement:
     {geography code: [kind, ...]}}`, the geography file's settlements read once (`data/geography.py`'s cache) for the check below."""
-    settled = {sid: row["territory"] for sid, row in (geography().get("settlements") or {}).items()}
+    settled = {sid: row["territory"] for sid, row in (geography().get("settlements") or {}).items() if not row.get("unpeopled")}   # MAP-1: given nothing
     return _check_site_endowment(roster_list("site_endowment", "uniform"), roster_map("site_endowment", "ground"),
                                  roster_map("site_endowment", "settlement"), set(roster("site_kinds")), settled,
                                  set(geography().get("provinces") or {}))
@@ -2418,6 +2418,10 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; shipped True; revert: `False`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1148 -- a read of the era's conditions by the court, shipped on; a switch, not a number, swept False (control, revert) / True (SHIPPED)]
     court_reads_strife=True,          # `H-1148`, swept False (control; revert) / True (SHIPPED, B51.06)
+    # v17 SPANS/3 (S4): how long a war must stand to end an era of peace (R29's own two seasons), and how long the realm must be quiet for one to begin.
+    # [ASSUMPTION; Jordan to correct] for the second; `queries/world_q.py::_peace_cuts` reads both.
+    era_war_seasons=2,                # [JUSTIFIED: Jordan's R29, "a war lasting two seasons ends an era of peace"; hole_register.yaml H-2281]
+    era_quiet_seasons=2,              # [JUSTIFIED: hole_register.yaml H-2282, v17 S4 -- no document gives it; the card drafts two]
     # v16 B38.84 (B38.51 §1, ruling 3's default). WHAT THE WALLS OF A PLACE WEIGH AGAINST A RIOT IN IT, in obstacle: the term `garrison` is `garrison_step x world_q.fortification_of` of the
     # subject rung (in [0, 1]; `sigma.py::_garrison_term`, read for the row offered to `Restive`). DRAFTED AT 1.0, NOT SHIPPED AT 0 (CLAUDE.md §0.2: nothing ships inert): a fully walled
     # place adds one unit of obstacle, an unwalled one none. [ASSUMPTION; medium; CALIBRATE; Jordan to correct; revert: 0, which unlists the term]

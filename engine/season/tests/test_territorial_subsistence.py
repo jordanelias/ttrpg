@@ -444,7 +444,9 @@ def test_24f_drain_guard_a_cohort_draws_stock_on_the_built_realm_and_matter_is_c
     # B12b.44: the second draw's surplus is sized at the x1 arm. B98.29: and with no year's spell (`season_spell_draw`'s control): the shipped spell draws a regional
     # hardship for the year, and at seed 0 it lands on s_001..s_003 (six cohorts short, measured; with the spell off none is, at the 54 cohorts the 51 rows and the guards make),
     # so "the realm is in surplus" is a precondition of this guard's draw and the weather is not what it observes (the drawing, the conservation).
-    w = build_realm(0, fixtures=UNIFORM.sweep("subsistence_weight", SUBSISTENCE_X1).sweep("season_spell_draw", ()))
+    # v17 ARMY/1: and with no army at the build: a cohort under arms does not farm, and which cohorts the world-gen army holds is the draw's, so at seed 0 it can leave s_001 short. The surplus is
+    # this guard's precondition and the armies are not what it observes.
+    w = build_realm(0, fixtures=UNIFORM.sweep("subsistence_weight", SUBSISTENCE_X1).sweep("season_spell_draw", ()).sweep("armies_at_build", "off"))
     _matter(w)
     w.tick += 1
     seen: list = []
