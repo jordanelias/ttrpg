@@ -48,7 +48,13 @@ All six branches fork from `806545a9`, the head of `main` at that time.
 
 ## Hand-backs received
 
-None yet.
+None complete.
+
+- `…01Ub36iP22j7kyyh1tsdjxRf` (05:15 UTC): **#771 is not final; do not collate it as final.** Since the
+  pull request was written Jordan asked that session for the world itself (social contest inputs,
+  settlements, political and religious institutions, leaders, Löwenritter, Risk Breakers, Parliament,
+  maps, threadwork, custom), traced through the whole history. It reports settlements done, readers
+  running, and will send its hand-back when finished (head then `7640da972`).
 
 ## Not covered
 
