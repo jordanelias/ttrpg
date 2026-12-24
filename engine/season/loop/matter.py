@@ -197,7 +197,7 @@ def _crossings(w: "World", subject_id: str, floors: dict, before, after,
     return out
 
 
-def _write_body(w: "World", token, pid: str, person, after: int, observed: tuple = (), short_at: Optional[str] = None, cause: Optional[str] = None):
+def _write_body(w: "World", token, pid: str, person, after: int, observed: tuple = (), short_at: Optional[str] = None):
     """THE HUNGER PASS'S ONE BODY WRITE (a fall, and since B12b.14 a mend): `Person.body` set to `after` through the gate, emitting `body.changed`
     chained to the Event that last WROTE `pid`'s body; returns that Event or `None`. `written=True` (H-129, REM-52): the anchor read chains a
     combat-caused write on the wrong person -- the fold's `body.changed` anchors on the combatant, not on `pid`. The Event that WROTE `pid`'s
@@ -205,7 +205,7 @@ def _write_body(w: "World", token, pid: str, person, after: int, observed: tuple
     B12b.41 (`16_PESSIMIST_SE_A` R3): A FALL BY HUNGER CITES THE STORE. `short_at` is the rung its cohort was short at (`SubsistOutcome.short_at`); where that
     rung has a `stores.changed` the fall's cause is the last one, else (and for a mend, which passes none) the prior body write as before. No reader in the
     loop branches on a cause, so nothing a person does moves; a chronicle can now read *died of hunger at X*."""
-    prior_b = (cause or (w.last_emission_of("stores.changed", short_at) if short_at else None)
+    prior_b = ((w.last_emission_of("stores.changed", short_at) if short_at else None)
                or w.last_emission_of("body.changed", pid, written=True))
     _m = len(w._emitted_by_write)
     w.write("body", token,
@@ -739,7 +739,10 @@ def _card_body_step(w: "World", token: Token, place: str, args: dict, cause: str
         if person is None or person.body <= 1:
             continue
         was = person.body
-        fell = _write_body(w, token, pid, person, max(1, was - step), cause=cause)
+        mark = len(w._emitted_by_write)
+        w.write("body", token, lambda person=person, lowered=max(1, was - step): setattr(person, "body", lowered),
+                record_kind="Person", fieldname="body", driver="Event", emits="body.changed", subject=pid, causes=[cause])
+        fell = w._emitted_by_write[mark] if len(w._emitted_by_write) > mark else None
         out.extend(_crossings(w, pid, floors, was, person.body, fell.id if fell else None))
     return out
 
