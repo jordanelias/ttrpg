@@ -7,7 +7,7 @@ read a step's body rely on (ED-IN-0203 step 9).
 
 ⚠ **THE TOKEN IS HANDED IN BY THE DRIVER (G2).** `SeasonDriver.season` mints a CALENDAR `Token`
 through `loop/driver.py::mint_token` and passes it as `token`; every gate write below presents
-it. This module constructs none and calls no minter -- `tests/test_g2_token.py` fails if it does.
+it, but for `fall_due` (v17 M.D3), which the driver hands the ACTS token at the head of each day it folds. This module constructs none and calls no minter -- `tests/test_g2_token.py` fails if it does.
 """
 
 from __future__ import annotations
@@ -138,7 +138,7 @@ def fall_due(self, token: Token, day: int) -> tuple:
     due = [b for b in w.booked if (b["season"], b["day"]) == (w.tick, day)]
     if not due:
         return [], []
-    w.step, w.frozen = Step.RESOLVE, False          # barrier 3's own writes, a moment before RESOLVE opens the day
+    w.step, w.frozen = Step.RESOLVE, False          # barrier 3's own writes, a moment before RESOLVE opens the day: a departure from `04` §A.2's row for this module, whose token is CALENDAR's (CONVENTION)
     w.write("booked", token, lambda: w.booked.__setitem__(slice(None), [b for b in w.booked if b not in due]),
             record_kind="Booking", fieldname="day", driver="Event")
     events, scenes = [], []
@@ -151,7 +151,7 @@ def fall_due(self, token: Token, day: int) -> tuple:
             read = tuple(o for who, why in missing for o in ((Observation(who, APPROACH_LAPSED, why),)
                                                              + ((Observation(who, "exists:Person", 0),) if why == "dead" else ())))
             e = Event(H(w.world_seed, w.tick, asker, f"{APPROACH_LAPSED}:{asking.id}"), APPROACH_LAPSED, [], [asking.id], w.tick, observed=read)
-            self.act_of[e.id] = asking
+            self.act_of[e.id], self._asked[e.id] = asking, asked
             events.append(e)
             continue
         was = w.acts.scene_of(asking.id)

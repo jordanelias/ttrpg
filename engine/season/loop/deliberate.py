@@ -40,10 +40,11 @@ from ..gaps import InstrumentDefect
 from ..state.carriers import Asked, Scene, Sensation, subject_of as _subject_of
 from ..state.ids import H
 
+from dataclasses import replace
 from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
-from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, HEAD_SEATS, SEASONS_OF_YEAR
+from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, HEAD_SEATS, JOURNEY_VERBS, SEASONS_OF_YEAR
 from ..data.days import LATER, MET, NO, REPLY, WROTE, YES, season_days, stretch_days
 from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key
 from ..decision import aggregate_questions
@@ -312,7 +313,8 @@ def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promise
     approach: dict = {}                     # lead act id -> (its Scene, whom it asks)
     for sc in scenes.values():
         lead = next((a for a in sc.acts if a.form == MET), None)
-        who = world_q.approached(w, lead) if lead is not None and sc.id in spread else None
+        forced = any(a.verb in VERB_TABLE and VERB_TABLE[a.verb].how == "force" for a in sc.acts)       # nobody is asked for a day somebody means to take by force
+        who = world_q.approached(w, lead) if lead is not None and not forced and sc.id in spread else None
         if who is not None:
             approach[lead.id] = sc, lead, who
     if not approach:
@@ -320,22 +322,33 @@ def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promise
     requests = []
     for a in _canonical_order(w, [lead for _sc, lead, _who in approach.values()]):
         sc, _lead, who = approach[a.id]
-        said = answer(*deciders[who], a)
+        said = answer(*deciders[who], replace(a))          # a copy: another person's act is not a callback's to write on
         if said not in (YES, NO, LATER):
             raise InstrumentDefect(f"{who} was asked for a day and the answer was {said!r}, which is none of {(YES, NO, LATER)}")
         requests.append(decision.Request(sc.id, a.actor, who, spread[sc.id], said, w.persons[who].is_cohort))
     taken = {pid: {(w.tick, day) for day in self._busy.get(pid, ())} | set(promised.get(pid, ()))
              for r in requests for pid in (r.asker, r.asked)}
+    # Whoever sets out in this stretch cannot be met here after that day, so no meeting is moved past it.
+    after: dict = {}
+    for sc in scenes.values():
+        if sc.actor in taken and any(a.verb in JOURNEY_VERBS for a in sc.acts):
+            after.setdefault(sc.actor, set()).update((w.tick, day) for day in range(sc.day + 1, last + 1))
+    for pid, days in after.items():
+        after[pid] = days - taken[pid]
+        taken[pid] |= days
     settled = decision.settle_requests(requests, taken, w.fixtures, w.tick, last)
     for pid, days in taken.items():
-        self._busy[pid] = {day for season, day in days if season == w.tick}
+        self._busy[pid] = {day for season, day in days - after.get(pid, set()) if season == w.tick}
     for r in requests:
         sc, (said, when) = scenes[r.scene], settled[r.scene]
         sc.asked = Asked(r.asked, said, when, len(r.days), tuple(sc.acts) if said == LATER else ())
         if said == YES:
             sc.day = when[1]
         else:                               # nothing has happened but the asking, which took the day
+            spent = sc.spends
             sc.acts, sc.days = [next(a for a in sc.acts if a.form == MET)], 1
+            for form, n in spent.items():
+                self._spent[sc.actor, form] -= n - sc.spends.get(form, 0)       # what was to be done beside the asking was not done
         for a in sc.acts:
             a.day = sc.day
 
@@ -356,9 +369,12 @@ def _closed_by_refusal(p: Person, refused: Optional[dict]) -> set:
     """S-R03.01 (H-952's ruling): THE `refusal_key` PAIRS (opportunity key, seat) `p` WAS REFUSED ON A PRECONDITION, OR BY THE PERSON HE WENT TO (v17 M.D3), AND HAS HEARD NOTHING NEW ABOUT SINCE, however many seasons ago.
     A refusal is a DELAY while the world can change and a DENIAL while it cannot: the opportunity stays closed to the same person through the same seat
     until a claim about its subject newer than the refusal, or about its counterparty of the stretch it was refused in or after (he heard of it only once he had acted; not the refusal's own claim, nor the `absent` claim a refused `with` leaves, which is the reason for the refusal and no news: a refusal can TEACH its actor who the counterparty is, and that is what makes a retry worth trying), lands in his ledger (`person_q.news_since`; the ranking factor's `refusal_memory_claim` applies its strict subject leg, H-456, and not the counterparty leg), and the filter then lets the attempt through again. A refusal event AT a band (a lost contest) is never recorded: the driver's `_refused` holds degree-less refusals of acts that were not hung on another's band. A lost task draw is realised, as before."""
-    lifted = [k for k, (subject, other, tick, day, first) in (refused or {}).items()
-              if news_since(p, subject, tick, day)
-              or (other and news_since(p, other, tick, first, at_or_after=True, ignore=(*(VERB_TABLE[k[0][0]].emits_on_refusal or ()), *APPROACH_KINDS, ABSENT_PREDICATE)))]
+    lifted = []
+    for k, (subject, other, tick, day, first, *no) in (refused or {}).items():
+        ignore = (*(VERB_TABLE[k[0][0]].emits_on_refusal or ()), *APPROACH_KINDS, ABSENT_PREDICATE)
+        if (news_since(p, subject, tick, day, others_only=any(no))
+                or (other and news_since(p, other, tick, first, at_or_after=True, ignore=ignore, others_only=any(no)))):
+            lifted.append(k)
     for k in lifted:
         del refused[k]          # a lifted bar stays lifted: a claim evicted from a capped ledger must not close it again
     return set(refused or ())

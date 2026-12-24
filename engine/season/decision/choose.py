@@ -677,7 +677,7 @@ def answer_request(p: Person, v: View, act: Act, fx: "Fixtures") -> str:
     It is the ranking they already have and no second one: `score_terms` of the same act as if `p` had proposed it to the one asking, with the regard term read toward the one asking.
     So a no comes from disliking who asks, or from the thing going against what `p` lives for, and a stranger with an ordinary matter is received. Of `p`'s own question and of the odds
     nothing is read: neither is about whether to give someone a day [ASSUMPTION; Jordan to correct: zero is the line, since a day refused would otherwise go unused, and it adds no number]."""
-    asked = dict(act.payload) if isinstance(act.payload, dict) else {}
+    asked = {k: act.actor if v == p.id else v for k, v in act.payload.items()} if isinstance(act.payload, dict) else {}
     slot = VERB_TABLE[act.verb].counterparty or "subject"
     asked[slot if slot in asked else "subject"] = act.actor
     terms = score_terms(p, Candidate(act.verb, asked.pop("subject", None), asked), fx, deliberation_memo(p, fx))
@@ -715,6 +715,11 @@ def settle_requests(requests: list, taken: dict, fx: "Fixtures", season: int, la
             out[r.scene] = YES, asking
             continue
         if r.said == YES:
+            if not own & (one | other):
+                one |= own
+                other |= own
+                out[r.scene] = YES, asking
+                continue
             when = first_free(fx, one | other, asking, len(own), (season, last))
         said = r.said if when is not None or r.said == NO else LATER
         if said != YES:

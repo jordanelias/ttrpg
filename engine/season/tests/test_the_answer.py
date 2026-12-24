@@ -162,6 +162,33 @@ def test_force_asks_nobody_and_neither_does_a_word_in_passing():
     assert not asked and not r.events(APPROACH_REFUSED)
 
 
+def test_a_meeting_that_means_force_asks_nobody_whatever_else_is_done_in_it():
+    from ..state.carriers import Scene
+    w = _town()
+    asked = []
+    r = Run(w, lambda pid, lap: [Scene("sc_x", A, [_tie(A, B), Act("a_f", A, "fight", payload={"subject": B})])] if (pid, lap) == (A, 0) else [],
+            lambda pid, act: asked.append(pid) or NO).season()
+    assert not asked and {a.verb for a in w.acts} >= {"tie", "fight"} and not r.events(APPROACH_REFUSED)
+
+
+def test_a_meeting_is_not_moved_past_the_day_one_of_them_sets_out():
+    w = _town()
+    r = Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else [Act("a_go", B, "move", payload={"subject": "S"})] if pid == B else []) if lap == 0 else [],
+            lambda pid, act: YES).season()
+    assert len(r.events(APPROACH_DEFERRED)) == 1, "day 2 is free for both, and one of them has left by then"
+    assert r.left[B, 0, 1] == 5
+
+
+def test_a_promise_that_lapses_after_the_world_is_loaded_is_still_told():
+    w = _town()
+    Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else _busy(B, 18) if pid == B else []) if lap == 4 else []).season()
+    back = decode(encode(w), w.fixtures).world
+    back.persons.pop(B)
+    r = Run(back, lambda pid, lap: []).season()
+    assert len(r.events(APPROACH_LAPSED)) == 1
+    assert "dead" in [c.value for c in back.persons[A].ledger if c.predicate == APPROACH_LAPSED]
+
+
 def test_two_callers_for_one_day_get_the_same_answers_whatever_order_people_are_stored_in(monkeypatch):
     def run(shuffle):
         w = _town(A, C, "p_high")

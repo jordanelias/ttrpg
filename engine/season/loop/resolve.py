@@ -2037,7 +2037,7 @@ def _put_off(self, w: "World", token: Token, a: Act, sc) -> list:
                 record_kind="Booking", fieldname="day", driver="Act")
     events = _act_events(self, w, a, (APPROACH_DEFERRED if sc.asked.said == LATER else APPROACH_REFUSED,))
     for e in events:
-        self.act_of[e.id] = a
+        self.act_of[e.id], self._asked[e.id] = a, sc.asked.who
     return events
 
 

@@ -17,7 +17,7 @@ from typing import Any, Optional
 from ..data import load_all
 from ..data.matrix import WriteClass
 from ..data.days import season_days, stretch_days
-from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, FOLD_INELIGIBLE, FOLD_REFUSED
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED
 from ..data.verbs import VERB_TABLE, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
 from ..state.carriers import Act, Event, subject_of
@@ -241,6 +241,8 @@ class SeasonDriver:
         # event-keyed, driver-owned, resolver-side, and read by no person-side Query. Unlike `act_of` it
         # does not accumulate: an entry lives from its lap's RESOLVE to that lap's WITNESS.
         self.findings: dict = {}
+        # v17 M.D3: `{approach Event id: whom it asked}`, `findings`' shape and life: written where the Event is made, taken by WITNESS, which tells the two of them.
+        self._asked: dict = {}
         # ---------------------------------------------------------------------
         # `U2` / `R-03` -- THE SCENE TICK'S OWN STATE, AND ALL OF IT LIVES HERE.
         #
@@ -253,7 +255,7 @@ class SeasonDriver:
         # SEASON-LOCAL, UNLIKE `resolved` / `act_of` ABOVE (and the Scene store in `World.acts`): those are the fold's
         # cumulative record and R3 depends on them crossing seasons, while a scene budget and a
         # "when did this person last deliberate" stamp reset at the season boundary by definition.
-        # `season()` clears them.
+        # `season()` clears them, all but `_refused` (v17 M.D3).
         # ---------------------------------------------------------------------
         self.lap: int = 0
         # v17 M.C: THE CURRENT DAY (`data/days.py`), held here and by no carrier: `stamp_day` writes it on what happened.
@@ -432,6 +434,7 @@ class SeasonDriver:
                 # promoted either, for the same reason: nothing happened.
                 _refused_acts = set()
                 _barred_acts = set()
+                _no = set()                 # v17 M.D3: of those, the ones a person turned away and not a rule
                 _acted = set()
                 _turned = set()
                 for e in events:
@@ -444,6 +447,8 @@ class SeasonDriver:
                             _turned.add(a.id)
                         if e.degree is None and a.after is None and e.kind != APPROACH_DEFERRED:     # another day is no refusal, and a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
                             _barred_acts.add(a.id)
+                            if e.kind == APPROACH_REFUSED:
+                                _no.add(a.id)
                     else:
                         _acted.add(a.id)
                 for a in acts:
@@ -452,7 +457,7 @@ class SeasonDriver:
                         if _key is not None:        # an act that names nothing is never recorded
                             self._realised.setdefault(a.actor, set()).add(_key)
                     elif a.id in _barred_acts and (_rk := refusal_key(a.verb, subject_of(a), a.payload, a.via)) is not None:
-                        self._refused.setdefault(a.actor, {})[_rk] = (subject_of(a), _other_of(a), w.tick, a.day, first)
+                        self._refused.setdefault(a.actor, {})[_rk] = (subject_of(a), _other_of(a), w.tick, a.day, first, a.id in _no)
                 # v17 M.C (X2): AN ACT THE RULES TURNED AWAY IS NO MEETING AND NO WRITTEN PIECE. Its days are gone; the count comes back. A lost roll is a meeting held:
                 # its Event stands at a band. A scene comes back only where nothing in it was let through.
                 # A battle is let through when it is declared and may still be turned away when it is fought, so one refusal at no band settles it.

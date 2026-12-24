@@ -85,7 +85,7 @@ def body_band_penalty(p: Person, fx: "Fixtures") -> int:
 class Allowance(int):
     """v17 M.C: WHAT A PERSON MAY STILL DO, the answer to `ask_budget()`. It IS the number of meetings and fights he may still start this season, as the budget has always been one
     number, and carries the rest: `wrote`, the written pieces he has left; `day`, his first free day; `last`, the last day of this stretch, after which nothing begins; `end`, the
-    last day of the season, which nothing he begins may run past until long work carries over (M.D8); and two questions he may ask, `reach(verb, payload, via)`, how an act would
+    last day of the season, which nothing he begins may run past until long work carries over (M.D8), all three counted over the days he has free, as if those promised (v17 M.D3) were not there; and two questions he may ask, `reach(verb, payload, via)`, how an act would
     reach (`data/days.py::Reach`), and `done(verb, payload, via)`, whether he has done it already this season or been refused it with nothing new heard since.
 
     Person-side: it holds numbers and two bound queries, as `View.odds` does, and no World. A plain number handed to `pack_scenes` reads as `of` has it."""

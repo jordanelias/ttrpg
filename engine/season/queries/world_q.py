@@ -4814,7 +4814,7 @@ def stand_together(w: World, a: str, b: str) -> bool:
 
 
 def booked_days(w: World) -> dict:
-    """v17 M.D3: `{person: {(season, day), ...}}`, the days each has promised to a meeting not yet held. A cohort is many people and promises none."""
+    """v17 M.D3: `{person: {(season, day), ...}}`, the days each has promised to a meeting not yet held. A cohort that is asked is many people and gives no day (`settle_requests`)."""
     out: dict = {}
     for b in w.booked:
         for who in (b["asker"], b["asked"]):

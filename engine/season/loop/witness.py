@@ -908,8 +908,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # Neither is drawn for: it was said to one by the other.
         for e in events:
             if e.kind in APPROACH_KINDS:
-                asking = self.act_of[e.id]
-                fan += [(pid, e, WITNESS_CHANNELS[0]) for pid in (asking.actor, w.acts.scene_of(asking.id).asked.who) if pid in w.persons]
+                fan += [(pid, e, WITNESS_CHANNELS[0]) for pid in (self.act_of[e.id].actor, self._asked.pop(e.id)) if pid in w.persons]
     # THE CAP, ONE BODY FOR EVERY DEPOSIT THAT CAN FILL A LEDGER: the fan's, and since v9 FI-03 the found
     # deposit after it (one rule, two callers -- the loop below called it inline until then).
     def _cap(p, w=w, token=token, cap=cap) -> None:
