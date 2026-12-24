@@ -324,7 +324,7 @@ rows:
     steps:   [RES]
     class:   "ACTS"
     social:  "false"
-    by:      "v17 M.D8 (14_days_design.md, X4): written by `loop/effects_shared.py::set_under_way`, when long work begins (`loop/resolve.py::resolve`) and when a day falls due (`loop/calendar.py::fall_due`)"
+    by:      "v17 M.D8 (14_days_design.md, X4): written by `loop/effects_shared.py::set_under_way`, when long work begins (`loop/resolve.py::resolve`) and when a day falls due (`loop/calendar.py::work_due`)"
     emits:   ""
     unproduced: "no hole row -- invariant 2 counts verb writes only and no verb row declares this one: `loop/effects_shared.py::set_under_way` writes it for any verb whose `reach:` row takes more than a day at a place"
   - kind:    "Person"

@@ -4,6 +4,8 @@ A mint at the settlement `S` of `probes.tiny_world`, and the man who works it: a
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from ..data.days import MET, WORK, Reach, take_days
@@ -197,6 +199,17 @@ def test_a_man_planned_to_be_visited_who_died_first_stops_nothing():
     assert SMITH not in w.persons and _made(w) == []
 
 
+def test_a_meeting_promised_inside_the_work_is_counted_in_when_it_ends():
+    """Twenty days from day 5 end on day 24. A meeting is promised for day 19, so they end on day 25 and what he plans at the second opening is for day 26, and is done."""
+    w = _world()
+    asking = _act("tie", GUEST, subject=SMITH, to=SMITH)
+    w.acts.append(asking)
+    w.booked.append({"act": asking.id, "asker": GUEST, "asked": SMITH, "season": 0, "day": 19, "days": 1, "at": "S", "acts": [replace(asking, form="met")],
+                     "occasion": None, "decided": "", "forgone": ()})
+    _play(w, {(0, 0, SMITH): [*_waits(5), _act("craft", SMITH, **COIN)], (0, 1, SMITH): [_act("survey", SMITH, subject="late")]})
+    assert _made(w) == [(0, 25)] and [a.day for a in w.acts if a.verb == "survey" and (a.payload or {}).get("subject") == "late"] == [26]
+
+
 def test_what_waits_for_the_work_to_end_does_not_cost_him_the_days_beside_it():
     allow = Allowance(5, wrote=5, day=19, last=36, end=90, held=35)
     got = pack_scenes(Person("p_a"), [Candidate("survey", "s_x"), Candidate("tie", "p_b", {"to": "p_b"})], allow, DEFAULT_FIXTURES, lambda *a: ":".join(a))
@@ -221,6 +234,7 @@ def test_beside_his_work_he_does_not_fight_nor_meet_a_man_in_another_town():
     w.add_tenure(Tenure("t_far", "p_mid", "D", "contain", since=0))
     reach = world_q.reach_query(w, w.persons[SMITH], {})
     assert reach("covenant", {"subject": "t_x", "to": GUEST}).beside and not reach("covenant", {"subject": "t_x", "to": "p_mid"}).beside
+    assert reach_of("determine").beside and not reach_of("determine", here=False).beside, "he judges no man in another town"
     assert reach_of("accept").beside and not reach_of("fight").beside, "he answers a duel he was called to, and starts no fight"
     allow = Allowance(5, wrote=5, day=2, last=18, end=90, held=20, reach=reach)
     got = pack_scenes(w.persons[SMITH], [Candidate("tie", GUEST, {"to": GUEST}), Candidate("fight", GUEST)], allow, DEFAULT_FIXTURES, lambda *a: ":".join(a))
