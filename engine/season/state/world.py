@@ -758,6 +758,8 @@ class World:
         # v17 M.D8: `(person id, Underway)` of each work or watch that ended in this stretch: WITNESS runs at the stretch's end and must still read a watch kept on its third day
         # (`epistemic.py::_watches`). Per-stretch scratch, emptied by CALENDAR; not state, as `_kept_days` is not.
         self._ended: list[tuple] = []
+        # The act ids of the watches whose last day is the one being folded: a fold still sees them. Reset at the head of each day (`loop/calendar.py::work_due`); scratch, as `_ended` is.
+        self._last_watch: set = set()
         # WHO WAS SHORT OF FOOD IN THE LAST MATTER, `{pid: {kind: units short}}`: set by `loop/matter.py`'s
         # subsistence pass (overwritten at its end), read by `harness/populated.py::census`, by tests and (B12b.40) by the NEXT
         # barrier's `world_q.subsist_input` as `short_before`, the crossing test. Not state: the content hash does not fold it; the snapshot holds it (`encode`'s `subsistence_shortfall` frame).

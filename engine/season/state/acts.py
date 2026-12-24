@@ -128,6 +128,10 @@ class ActStore:
         sid = getattr(act, "scene", None)
         return self._scenes.get(sid) if sid else None
 
+    def scene(self, sid: Optional[str]) -> Optional[Scene]:
+        """The Scene `sid`, or `None`: for an act released in it and not stored yet (long work, v17 M.D8: stored on its last day)."""
+        return self._scenes.get(sid) if sid else None
+
     def scenes(self) -> tuple:
         """Every Scene stored, in release order. A tuple copy: the caller cannot reach the backing map."""
         return tuple(self._scenes.values())

@@ -52,6 +52,7 @@ def work_due(w, token: Token, day: int, scenes: dict) -> tuple:
     are both counted. Work that no longer holds him ends with nothing left (`world_q.at_work`). Work whose last day this is, is handed over to be folded; a watch, folded on its first day, just ends."""
     w.step, w.frozen = Step.RESOLVE, False
     w.discard_caches()
+    w._last_watch.clear()
     held = {}
     for p in w.persons.values():
         if p.under_way is None or p.under_way.place is None:        # a journey (M.D1) is held in no place
@@ -73,8 +74,8 @@ def work_due(w, token: Token, day: int, scenes: dict) -> tuple:
             given[sc.actor] = max(given.get(sc.actor, 0), sc.days)
         kept[sid] = sc
         # Whoever gave him the day is counted with him: one who was asked and said yes, or one a fight is brought to, who is not asked.
-        others = ([sc.asked.who] if sc.asked.said == YES else []) if sc.asked is not None else [
-            world_q.other_party(w, a.verb, a.payload) for a in sc.acts if a.form == MET and sc.actor in w.persons]
+        others = [] if sc.actor not in w.persons else ([sc.asked.who] if sc.asked.said == YES else []) if sc.asked is not None else [        # a visitor who died before the day gives nobody one
+            world_q.other_party(w, a.verb, a.payload) for a in sc.acts if a.form == MET]
         for other in others:
             if (other in held or other in begins) and other != sc.actor and other in w.persons and world_q.stand_together(w, sc.actor, other):
                 given[other] = max(given.get(other, 0), sc.days)
@@ -87,6 +88,7 @@ def work_due(w, token: Token, day: int, scenes: dict) -> tuple:
             if u.act.form == WORK and u.act.id not in w.acts:
                 ends.append(replace(u.act, day=day))          # `loop/resolve.py::resolve` clears the state as it folds the act
             else:
+                w._last_watch.add(u.act.id)                   # it lasts through today (`epistemic.py::_watches`)
                 set_under_way(w, token, p, None)
     return kept, ends, given
 

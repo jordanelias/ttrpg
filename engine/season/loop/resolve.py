@@ -55,7 +55,7 @@ from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_perso
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
-from ..state.carriers import Act, Event, StateChange, Underway, effort_of, operand_of, subject_of
+from ..state.carriers import Act, Event, StateChange, Underway, effort_of, in_custody, operand_of, subject_of
 from ..state.gate import Change, NoOpReceipt, NotYours, Subject, Token, _seat_grants, in_holdings
 from ..state.containment import edges_of
 from ..state.ids import SeatId, draw_factory, H
@@ -378,7 +378,7 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
     that exist."""
     if a.id in self._why:                         # v17 M.D8: long work cites what occasioned it when it began
         return list(self._why[a.id])
-    sc = w.acts.scene_of(a.id)                    # B09.16: the Scene is kept beside its acts, not on the driver
+    sc = w.acts.scene_of(a.id) or w.acts.scene(a.scene)       # B09.16: the Scene is kept beside its acts, not on the driver; long work asks before its act is stored (v17 M.D8)
     if sc is None:
         return []
     occ = getattr(sc, "occasion", None)
@@ -1176,7 +1176,7 @@ def _scar_witnesses(w: "World", token: Token, a: Act, events: list, tally: set) 
     # filtered list yields the same persons, in `everyone`'s order, as WITNESS's call would.
     candidates = [pid for pid in everyone
                   if (broken_of[pid] or healable_of.get(pid)) and not (exclude_actor and pid == a.actor)]
-    # A WATCH TAKEN THIS LAP DOES NOT SCAR HERE (R04.c7): `_ch_surveil`'s `_watches` reads `w.log`, which gets this lap's events only after RESOLVE (`loop/driver.py`), so a same-lap watch is read from the next lap.
+    # A WATCH TAKEN TODAY DOES NOT SCAR HERE (R04.c7): `_ch_surveil`'s `_watches` reads `w.log`, which gets this day's events only after the day is folded (`loop/driver.py`), so a watch is read here from its second day to its last.
     seen = {pid for e in events for pid, _ch in observers_for(w, e, mode, candidates)}
     hits = [(pid, broken_of[pid]) for pid in candidates if pid in seen and broken_of[pid]]
     healed = {pid: _most_upheld(w.persons[pid], a.verb, healable_of[pid]) for pid in candidates
@@ -1845,7 +1845,7 @@ def _set_to_work(self, w: "World", token: Token, a: Act) -> "list | None":
         return None
     kind, _, fld = row.writes[0].partition(".") if row.writes else ("", "", "")
     would = w.effect_body_observed(lambda: EFFECTS[a.verb](w, a, None), a.actor, a.via, kind, fld) if row.writes else None
-    if place_of(w, a.actor) is None or (would is not None and not would.subjects):         # someone in no place has nowhere to work
+    if place_of(w, a.actor) is None or in_custody(p.tenures) or (would is not None and not would.subjects):         # someone in no place has nowhere to work, and custody ends work (`world_q.at_work`)
         w.acts.append(a)
         refused = _act_events(self, w, a, row.refusal_for(WRITE_CLAUSE) or (FOLD_REFUSED,), observed=would.why if would is not None else ())
         for e in refused:

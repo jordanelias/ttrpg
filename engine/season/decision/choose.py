@@ -1414,9 +1414,12 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             continue                     # what he would not do in a meeting he has is no reason for a second one
         if sc is not None and sc.slots + need <= width:
             longer = max(0, r.days - sc.days)
-            after = next((x.at for x in reversed(scenes[scenes.index(sc) + 1:]) if x.days), None)
-            if longer and (sc.at + r.days - 1 > allow.end or (after is not None and after + longer > allow.last)):
+            after = [x for x in scenes[scenes.index(sc) + 1:] if x.days]
+            if longer and (sc.at + r.days - 1 > allow.end or any(
+                    x.at + longer > allow.last or (x.acts[0].form != WORK and x.at + longer + x.days - 1 > allow.end) for x in after)):
                 continue                 # to stay on for it would push out what he ranked above it
+            for x in after:
+                x.at += longer
             sc.acts.append(act(carried, r.form, sc.lead[-1]))
             sc.lead.append(carried)
             sc.days += longer
