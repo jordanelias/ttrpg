@@ -216,7 +216,7 @@ def test_non_member_commit_refused_without_admission():
     assert "commitment.ended" in _do(w, d, liege, "release", {"subject": "fac_valorsmark"}, "elig_leave_liege")
     assert _do(w, d, liege, "commit", {"subject": RESTORATION}, "elig_join_liege") == ["commitment.made"] and joins(liege)
     # CONTROL: a member's re-commit is no joining, and a `commit` to a Proposition no faction owns is asked of nobody
-    assert _do(w, d, admitter, "commit", {"subject": RESTORATION}, "elig_recommit") == ["commitment.made"]
+    assert _do(w, d, admitter, "commit", {"subject": RESTORATION}, "elig_recommit") == ["commitment.refused"] and joins(admitter), "BONDS/2: a second live word changes nothing"
     assert _do(w, d, king, "commit", {"subject": "prop:elig_weak"}, "elig_plain") == ["commitment.made"], \
         "a commit to a non-faction Proposition was asked an admission"
 
