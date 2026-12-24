@@ -347,7 +347,7 @@ DEFAULT_FIXTURES = Fixtures(
     # THE NUMBER OF PASSES (laps, each a stretch of days) IN A SEASON: how many times DELIBERATE -> RESOLVE -> WITNESS run. It is the count the driver reads;
     # `scene_budget` above is one person's allowance. The two were one key until 2026-12-24, and both ship at 5.
     # [JUSTIFIED: engine/season/hole_register.yaml H-124 -- `Fixtures season_laps`, graded `assumption`; the value is the one the season already ran]
-    season_laps=5,                     # `H-124`; the control is 1 (one lap)
+    season_laps=5,                     # `H-124`, swept 1 (control: one stretch) / 3 / 5 (SHIPPED)
     # S20: the ledger cap L. Params-owned; no in-chain value.
     # CR-82 (ED-IN-0319: people remember one another for years): the cap is large enough that the
     # eviction comparator (S20/S34, `state/ledgers.py::eviction_key`), which drops the acquaintance

@@ -65,7 +65,7 @@ from ..queries.world_q import WorldReader
 from ..queries.world_q import occasioned_by, questions_for
 from ..seam import combat_degree, contest, degree_ladder, degree_of, party_degree
 from ..state.carriers import (
-    Act, Claim, Event, Office, Person, Proposition, Question, Record, Scene, Sensation, Site, StateChange, Tenure, View,
+    Act, Candidate, Claim, Event, Office, Person, Proposition, Question, Record, Scene, Sensation, Site, StateChange, Tenure, View,
 )
 from ..state.ids import H, ROOT, draw_factory
 from ..state.ledgers import present_confidence
@@ -2894,7 +2894,7 @@ def test_w17_the_budget_bounds_scenes_and_the_interaction_bound_is_separate():
             if p.id != "p_king":
                 return []
             return [Scene(f"s{i}", p.id,
-                            [P.Act_(w, p, "speak", key=f"{i}.{j}") for j in range(per)])
+                            [P.Act_(w, p, "tie", key=f"{i}.{j}") for j in range(per)])      # a meeting: what one of the five is spent on
                     for i in range(n)]
         return choose
 
@@ -2922,12 +2922,8 @@ def test_w17_the_budget_bounds_scenes_and_the_interaction_bound_is_separate():
     assert "scene" in str(over.value).lower(), f"the message lost its unit: {over.value}"
 
     # ---- and the SAME NUMBER of interactions, packed into a lawful number of scenes, PASSES ----
-    # ⚠ AT `extended_scene_cost` 1, H-77's control arm (CP-T01-05): `Scene.cost` prices a scene from the
-    # interaction slots it fills, not from the caller's `extended` flag, so these `b` multi-interaction
-    # scenes cost `b x 2` at the shipped extended cost of 2 and are refused for the BUDGET. This arm is about
-    # the INTERACTION bound being separate from the scene count, which the control cost isolates.
-    SeasonDriver(_1p(P.tiny_world(DEFAULT_FIXTURES.sweep("extended_scene_cost", 1)))).season(
-        _once(scenes(b, cap)), None)   # must not raise
+    # v17 M.C (R11): what is done in one meeting spends one of the five, so this is lawful as shipped.
+    SeasonDriver(_1p(_w())).season(_once(scenes(b, cap)), None)   # must not raise
     assert b * cap > b + 1, (
         f"the fixture cannot demonstrate the ruling: {b} scenes x {cap} interactions is not more "
         f"than the {b + 1} acts the first arm refused, so 'more interactions, fewer scenes' is "
@@ -2951,10 +2947,7 @@ def test_w17_the_interaction_bound_flips_across_its_sweep_and_the_flip_is_printe
     that does not move between `3` and `unbounded` is a verdict this bound was never deciding."""
     def run_at(bound):
         w = _w()
-        # `extended_scene_cost` 1 (H-77's control): the scene is priced from its slots (CP-T01-05), so at the
-        # shipped cost of 2 this 4-interaction scene would be refused for the BUDGET before the bound under
-        # test is read; the control cost leaves the interaction bound the only thing the sweep moves.
-        w.fixtures = w.fixtures.sweep("interactions_per_scene", bound).sweep("extended_scene_cost", 1)
+        w.fixtures = w.fixtures.sweep("interactions_per_scene", bound)
         def choose(p, v, s, ask_budget):
             return ([Scene("s0", p.id, [P.Act_(w, p, "speak", key=str(j)) for j in range(4)])]
                     if p.id == "p_king" else [])
@@ -2982,72 +2975,22 @@ def test_w17_the_interaction_bound_flips_across_its_sweep_and_the_flip_is_printe
     assert flipped, "the sweep does not move the verdict — H-76 would be declared and inert"
 
 
-def test_w17_the_packing_rule_and_the_extended_cost_are_both_live():
-    """`H-78` and `H-77`, and both existed as declared-but-dead before the W17 adversarial pass.
+def test_w17_the_packing_rule_is_live():
+    """`H-78`: which things share one meeting is a rule with three arms, and each packs one set of candidates differently (v17 M.C).
 
-    ⚠ `H-77` WAS INERT AND PASSED `R2` ANYWAY. Nothing priced a scene by what it carried, so
-    `Scene.cost()` returned 1 at every sweep point and the row's declared `1 · 2 · 3` could not
-    move any verdict — a row satisfying the injectable rule by being WRITTEN, which is exactly the
-    laundering `R2` exists to stop. A scene carrying more than one interaction slot is the extended
-    one (`Scene.cost` prices it from its `slots`), which is what the word means.
-
-    ⚠ `H-78` WAS A COMMENT. `make_chooser` packed scenes greedily in score order with no row, and
-    that decides how many interactions a season produces at all — `greedy` gives a five-scene
-    person up to fifteen, `one_per_scene` gives five. No probe VERDICT observes that, which is why
-    the "zero probe flips" control could not see it; the counter that moves is the act count, and
-    this asserts it."""
-    w = _w()
-    fx = w.fixtures
-    p = next(iter(w.persons.values()))
-    pr = Proposition("pr_pk", "OUGHT", "rec_writ", "x", True, 0)
-    w.propositions[pr.id] = pr
-    w.add_tenure(Tenure("t_pk", p.id, pr.id, "commit", since=0))
-    # ⚠ A MULTI-REFERENT QUESTION, DELIBERATELY. With ONE referent every candidate shares a
-    # subject, so `by_subject` is a no-op and is indistinguishable from `greedy` — correctly, but
-    # then the sweep cannot tell the two arms apart and would report a real rule as inert. The
-    # produced Q4 question carries one referent, so this builds a wider one.
-    assert len(questions_for(w, p)[0].referents) == 1, "the fixture changed; re-check the setup"
-    q = Question("q_pack", "need", ("rec_writ", "S", "p_low"))
-    v = View(p.id, [], fx.get("view_k"), q)
+    Two people, three things to do with each, and the order taken from him: `greedy` meets each once and does all three there; `one_per_scene` lets nothing join, so the
+    five meetings run out before the sixth thing; `by_subject` takes what shares a subject together, so it meets them in another order."""
+    fx = DEFAULT_FIXTURES
+    verbs = ("tie", "covenant", "argue")
+    cands = [Candidate(v, f"t_{n}_{q}", {"to": q}) for n, v in enumerate(verbs) for q in ("p_x", "p_y")]
+    cands[-1] = Candidate("argue", "t_0_p_x", {"to": "p_y"})          # about what the first is about, with the other person
     mint = lambda a, b, c: f"{a}:{b}:{c}"
-
-    # ---- H-78: the rule changes how many interactions a season produces. ----
-    counts, shapes, grouping = {}, {}, {}
-    for rule in sorted(SCENE_PACKING_RULES):
-        # `U4`: tau=0 is the ARGMAX control. These arms measure PACKING, so the choice must
-        # not be sampled or the shape they compare moves for a reason they do not name.
-        f2 = fx.sweep("scene_packing_rule", rule).sweep("choice_temperature", 0)
-        scenes = make_chooser(f2, mint)(p, v, Sensation(), lambda: 5)
-        counts[rule] = sum(len(sc.acts) for sc in scenes)
-        shapes[rule] = [len(sc.acts) for sc in scenes]
-        # ⚠ THE GROUPING, NOT THE SHAPE. `by_subject` and `greedy` produce the same SHAPE
-        # whenever every scene fills to the bound — only WHICH interactions share a scene
-        # differs, which is the whole of what H-78 decides. Comparing `[3,3,3]` to `[3,3,3]`
-        # would report two different rules as one arm.
-        grouping[rule] = tuple(tuple(a.verb for a in sc.acts) for sc in scenes)
-    print(f"\n  H-78 packing sweep (budget 5): shapes={shapes}")
-    print(f"    greedy      groups: {grouping['greedy']}")
-    print(f"    by_subject  groups: {grouping['by_subject']}")
-    assert counts["one_per_scene"] < counts["greedy"], (
-        f"packing does not change the interaction count: {counts} — H-78 would be declared and "
-        "inert, and the 'zero probe flips' control cannot observe it either")
-    assert len(set(grouping.values())) == 3, (
-        f"two of H-78's three rules group interactions identically, so one is not an arm: "
-        f"{ {r: g for r, g in grouping.items()} }")
-
-    # ---- H-77: `extended` is set, so the cost sweep can move the budget. ----
-    f_greedy = fx.sweep("scene_packing_rule", "greedy").sweep("choice_temperature", 0)
-    scenes = make_chooser(f_greedy, mint)(p, v, Sensation(), lambda: 5)
-    multi = [sc for sc in scenes if len(sc.acts) > 1]
-    assert multi, f"no scene carries more than one interaction: {shapes} — `extended` can never " \
-                  "be True and H-77's sweep is inert whatever the row says"
-    assert all(sc.slots > 1 and sc.cost(2) == 2 for sc in multi), \
-        "a multi-interaction scene is not priced as the extended one"
-    spend = {c: sum(sc.cost(c) for sc in scenes) for c in (1, 2, 3)}
-    print(f"  H-77 cost sweep — total spend at extended_scene_cost 1/2/3: {spend}")
-    assert len(set(spend.values())) == 3, (
-        f"the extended-scene cost does not change what a season spends: {spend}. The row declares "
-        "a three-point sweep and would pass R2 while being unexecutable.")
+    got = {rule: tuple(tuple((a.verb, a.payload["to"]) for a in sc.acts)
+                       for sc in decision.choose.pack_scenes(Person("p_a"), list(cands), 5, fx.sweep("scene_packing_rule", rule), mint))
+           for rule in sorted(SCENE_PACKING_RULES)}
+    assert got["greedy"] == tuple(tuple((v, q) for v in verbs) for q in ("p_x", "p_y")), got["greedy"]
+    assert [len(sc) for sc in got["one_per_scene"]] == [1] * 5, got["one_per_scene"]
+    assert len(set(got.values())) == 3, got
 
 
 # ===========================================================================
@@ -9412,14 +9355,10 @@ def test_u2_the_one_round_arm_resolves_acts():
     literal that every later world move re-recorded; it is not kept, and the run is asserted to have
     resolved acts.
 
-    ⚠ **AND `scenes_per_lap = 5` IS NOT THIS CONTROL, WHICH THE UNIT'S FIRST WRITING CLAIMED.**
-    Measured: at `scene_budget = 5, scenes_per_lap = 5` the multiset is NOT the pre-tick one
-    (`claim.deposited` 50 -> 53, `claim.decayed` 21 -> 24, `finding.made` 2 -> 3), because a person
-    whose triage leaves budget UNSPENT empties their queue with remainder left and a later lap
-    asks them again. The one-pass loop simply lost that remainder. `H-124` carries the retraction."""
+    v17 M.C: ONE LAP IS ONE STRETCH OF NINETY DAYS, and `scene_budget` 1 one meeting in it."""
     from ..harness import headless as HL
 
-    fx = DEFAULT_FIXTURES.sweep("season_laps", 1).sweep("scene_budget", 1).sweep("scenes_per_lap", 1)
+    fx = DEFAULT_FIXTURES.sweep("season_laps", 1).sweep("scene_budget", 1)
     w = HL.build_world(0, fx)
     d = SeasonDriver(w)
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
@@ -9436,7 +9375,7 @@ def test_u2_two_acts_by_one_person_on_one_subject_in_two_rounds_have_distinct_id
     `mint(pid, verb, subj)` derives `H(seed, tick, pid, f"act:{verb}:{subj}")` and `tick` advances
     once per SEASON, so a person re-deliberated in a later lap who chooses the same verb on the
     same subject mints the same act id — and the fold derives each Event id from the act's.
-    Measured over the 27 NPC rung cases at seed 0, 3 seasons, before `_qualify_by_lap` existed:
+    Measured over the 27 NPC rung cases at seed 0, 3 seasons, before `_qualify_by_day` existed:
     **27 of 27 cases carried duplicate act ids (13-22 apiece) and duplicate Event ids.**
 
     ⚠ THE SLICE IS THE CORPUS LANE AND NOT ONE WORLD, because the duplication was universal and a
@@ -9446,7 +9385,7 @@ def test_u2_two_acts_by_one_person_on_one_subject_in_two_rounds_have_distinct_id
     pass, correctional finding): `loop/resolve.py::_fold` dedupes `self.resolved` by id (M4,
     `ED-IN-0279` clause (a) build step's own review round -- march's declare/defer split folds
     the same Act twice), so `Counter(a.id for a in d.resolved)` can never show `n > 1` regardless
-    of whether `_qualify_by_lap` still works. `dup_evs`, over `w.log` (never deduped by that
+    of whether `_qualify_by_day` still works. `dup_evs`, over `w.log` (never deduped by that
     fix -- `d.resolved` and the log are separate structures), is what still catches the
     regression this test names: a colliding act id still mints a colliding Event id, and that
     collision lands in the log whether or not `_fold` dedupes the act itself."""
@@ -9471,7 +9410,7 @@ def test_u2_two_acts_by_one_person_on_one_subject_in_two_rounds_have_distinct_id
         assert not dup_acts, (
             f"{case.get('id')}: {len(dup_acts)} act id(s) minted twice inside one tick. A "
             "re-deliberation is minting against the season's tick with no lap term — see "
-            "`loop/deliberate.py::_qualify_by_lap`")
+            "`loop/deliberate.py::_qualify_by_day`")
         assert not dup_evs, (
             f"{case.get('id')}: {len(dup_evs)} Event id(s) appear twice in the log. Event ids are "
             "derived from act ids, so this is the same defect one layer down")
@@ -9503,6 +9442,15 @@ def test_u2_the_round_index_is_a_driver_local_and_no_carrier_but_claim_has_one()
         f"carriers declaring a `lap`: {with_lap}. `D-21` gives the lap index to the DRIVER; "
         "`Claim.lap` is the one exception and it records when a claim landed, not where the loop "
         "is. A second one is a fourth clock arriving as a field")
+
+    # v17 M.C (`04` Part D row 17, as amended): A DAY IS NO CLOCK. A carrier stores the day something happened (or will: a Date), nothing on the World is a current day, and
+    # nothing in `loop/` advances a stored one: every write of a `.day` is a plain assignment.
+    with_day = sorted(n for n in carrier_names if "day" in getattr(getattr(CAR, n), "__annotations__", {}))
+    assert with_day == ["Act", "Event", "Scene"], with_day
+    assert not [n for n in vars(P.tiny_world()) if n in ("day", "days", "lap")], "the current day is the driver's"
+    advanced = [n for src in files.loop_modules() for n in _ast.walk(_ast.parse(src.read_text()))
+                if isinstance(n, _ast.AugAssign) and isinstance(n.target, _ast.Attribute) and n.target.attr == "day"]
+    assert not advanced, "a stored day that is added to is a fourth clock"
 
     # ⚠ EVERY `loop/` MODULE, NOT ONLY `driver.py` (`files.loop_modules()`). A fixed path to
     # `driver.py` alone -- this scan's own shape until this line -- went narrow the moment the six
