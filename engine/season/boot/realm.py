@@ -2371,10 +2371,11 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     for row in seat_rows:
         if row["id"] in authored:
             continue
-        pid = f"p_{_slug(row['holder'])}"
-        if pid not in w.persons and cap is not None:
+        # A ROW WHOSE `holder:` IS NULL IS A VACANT SEAT: built, with no `hold`, and filled in play (`seed_content` tells those who may).
+        pid = None if row["holder"] is None else f"p_{_slug(row['holder'])}"
+        if pid is not None and pid not in w.persons and cap is not None:
             continue                  # a deliberately partial cast: the per-case loop skips its absent too
-        if pid not in w.persons:
+        if pid is not None and pid not in w.persons:
             raise Unspecified(
                 f"{row['id']} names the holder {row['holder']!r}, who is not in the cast this "
                 f"realm built", "offices.yaml -- seats",
@@ -2382,8 +2383,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                 law="r2 03 §A.14 -- the holder is a case id in the cast")
         # a person the cast built may still have no registry row (the per-case loop above skips
         # `r is None` for the same reason), and the seat's `proposed` status is read off that row
-        holder_row = cast.row(row["holder"])
-        if holder_row is None:
+        holder_row = None if pid is None else cast.row(row["holder"])
+        if pid is not None and holder_row is None:
             raise Unspecified(
                 f"{row['id']} names the holder {row['holder']!r}, who is in the cast this realm "
                 f"built but has no `npc_registry.yaml` row", "offices.yaml -- seats",
@@ -2405,11 +2406,12 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
             row["id"], row["post"], rung, authored_remit(row), scope_rung=seat_scope(w, anchors, row, rung),
             body=row.get("body"), faction=row.get("faction"),
             conferral=row.get("conferral"), revocation=row.get("revocation"), modifier=row.get("modifier"))
-        w.add_tenure(Tenure(f"t_{row['id']}_hold", pid, row["id"], "hold", 0))
+        if pid is not None:
+            w.add_tenure(Tenure(f"t_{row['id']}_hold", pid, row["id"], "hold", 0))
+            seated += 1
         authored[row["id"]] = row["id"]
         minted.append(row["id"])
-        seated += 1
-        if str(holder_row.get("status")) != "canonical":
+        if holder_row is not None and str(holder_row.get("status")) != "canonical":
             proposed.append(row["holder"])
     # -- A SEAT'S OBLIGEES SERVE IT (`obligees:`; `04 §B.7` call 2: a council is one seat and many
     # holders, through `oblige`). Opened with no term: `term?` is lawful null, and a seat seeded at
@@ -2418,7 +2420,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         seat = authored.get(row["id"])
         if seat is None:
             continue                  # a `cap` dropped this seat's holder, so the seat does not exist
-        holder_pid = f"p_{_slug(row['holder'])}"
+        holder_pid = None if row["holder"] is None else f"p_{_slug(row['holder'])}"
         for ob in row.get("obligees") or ():
             opid = f"p_{_slug(ob)}"
             if opid == holder_pid:
@@ -2451,8 +2453,10 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # a live `commit` to (Q4). A world seeded with none of those gives every person an empty
     # option set, and an empty option set is not a quiet world -- it is no world at all.
     #
-    # ⚠ THE WANT IS THE CASE'S OWN, NOT A CONSTANT. `wants_of` reads the first `core` row of
-    # `season_requires`.
+    # ⚠ THE WANT IS THE PERSON'S OWN AIM (K10): the first of their registry row's `goals:`, else the first of its `beliefs:`.
+    # A case's `season_requires` says what the CASE needs of the engine, which nobody in the world wants; `wants_of` is not
+    # read here (the corpus harness still reads it). A person whose row states neither holds no Proposition and no
+    # `commit`. The roster's `want` column is what `tools/export_npc_roster.py` derives and is not read back.
     #
     # ⚠ THE SUBJECT IS A PERSON, WHICH IS RULED RATHER THAN CHOSEN. `ED-IN-0210` Ruling 1
     # (Jordan, 2026-09-10): *"verbs invoke mechanisms or interactions between a character and
