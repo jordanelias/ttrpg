@@ -50,7 +50,8 @@ from ..data.rosters import QUESTIONED_ABOUT, QUESTIONING_KEY
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
 from ..epistemic import (CHANNEL_PREDICATES, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
-                         connects, non_anchor_subjects, notice, notice_on, observers_for, seen_showing, seen_subject, shown_terms)
+                         connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
+from ..notice import notice, notice_on
 from ..queries import cache, world_q
 from ..queries.person_q import HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, ledger_weigh, lossy_copy, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
@@ -643,7 +644,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         (pid, e, ch) for e in events
         if not changes_only_held_claims(w, e, held, mode)
         for pid, ch in observers_for(w, e, mode, everyone)]
-    # B11.66: AT `notice_arm: on` EACH ADMITTED BYSTANDER OF A DEED DRAWS ONCE (`epistemic.notice`, one call per pair, before the parallel map: the maps it reads are barrier caches).
+    # B11.66: AT `notice_arm: on` EACH ADMITTED BYSTANDER OF A DEED DRAWS ONCE (`notice.notice`, one call per pair, before the parallel map: the maps it reads are barrier caches).
     # `noticed` is `{(pid, event id): band}` for the pairs that drew; a Failure leaves the fan -- he was there and did not see; a later telling can still reach him -- and a Partial
     # deposits the deed with the hand withheld (below); `notice_trail` is the reason trail, written on each of his deposits' `observed`. A telling is no deed SEEN: its hearer
     # holds what he was told, and that deposit stays the told channel's (the source's "a telling ... is unchanged"). At `off`, `noticed` is empty and the fan is untouched.

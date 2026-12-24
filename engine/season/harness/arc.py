@@ -100,70 +100,15 @@ import dataclasses
 import sys
 from collections import Counter, defaultdict
 
-from ..data.matrix import MATRIX, Step
+from ..data.matrix import MATRIX
 from ..queries import world_q
 from ..state.carriers import Receipt, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED
 from .corpus_run import _Records, _reach, match_beats, refusal_sets, shuffled_causes   # the beat matcher moved to `corpus_run` (it reads the case builder's beats, and `corpus_run` may not import this module)
 from ..decision.choose import ATTRIBUTION_EPS as EPS_TIE
 from .soak import _occasion_row
-
-
-class ArcRosterRefused(ValueError):
-    """A roster named a pair the ARC rosters may not hold (`validate_roster`)."""
-
-
-# ---------------------------------------------------------------------------------------------
-# THE ROSTERS. `(kind, field)` pairs; every one is checked against `write_matrix.yaml` at import.
-# ---------------------------------------------------------------------------------------------
-
-#: What no roster may name, besides a non-RES cell: the walking self-write and the death cell.
-#: `claim_ledger` is matched on the FIELD (TL §1.2 "names `claim_ledger`").
-_EXCLUDED_CELLS = frozenset({("Person", "travel_leg"), ("Person", "exists")})
-_EXCLUDED_FIELDS = frozenset({"claim_ledger"})
-
-# roster-exempt: THIS INSTRUMENT'S OWN ROSTERS, homed here by the B0.1 piece (not in `rosters.yaml`)
-# and checked against `write_matrix.yaml` below, which is the head of every cell they name.
-ARC_SELF = frozenset({
-    ("Tenure", "since"), ("Tenure", "until"), ("Tenure", "term"), ("Tenure", "degree"),
-    ("Person", "capability"), ("Person", "stance"), ("Person", "pursuits"),
-})
-ARC_WORLD = frozenset({
-    ("Record", "exists"), ("Record", "stages"),
-    ("DocketItem", "matter"), ("DocketItem", "arrangement"), ("DocketItem", "petition"),
-    ("Site", "condition"),
-    ("Rung", "exists"), ("Rung", "stores"),
-    ("Office", "exists"), ("Office", "remit_acts"),
-    ("Tenure", "since"), ("Tenure", "until"), ("Tenure", "term"), ("Tenure", "degree"),
-    ("Person", "stance"), ("Person", "pursuits"), ("Person", "body"),
-})
-
-
-def validate_roster(pairs) -> frozenset:
-    """`pairs` as a frozenset, or `ArcRosterRefused`: every pair must be a key of the write matrix
-    (`data/matrix.py::MATRIX`), carry a `RES` step (an ACTS-class cell), carry no `WIT` step (an
-    INTERIOR cell), and be neither `claim_ledger` (any kind), `Person.travel_leg` nor `Person.exists`."""
-    out = set()
-    for pair in pairs:
-        kind, field = pair
-        row = MATRIX.get(pair)
-        if row is None:
-            raise ArcRosterRefused(f"{kind}.{field} is not a key of write_matrix.yaml")
-        if field in _EXCLUDED_FIELDS:
-            raise ArcRosterRefused(f"{kind}.{field}: claim_ledger is witness bookkeeping, never an arc effect")
-        if pair in _EXCLUDED_CELLS:
-            raise ArcRosterRefused(f"{kind}.{field} is excluded by name (travel_leg is the walking self-write; "
-                                   "exists is a death, counted apart)")
-        if Step.RESOLVE not in row.steps:
-            raise ArcRosterRefused(f"{kind}.{field} has no RES step: not an ACTS-class cell")
-        if Step.WITNESS in row.steps:
-            raise ArcRosterRefused(f"{kind}.{field} has a WIT step: an INTERIOR cell")
-        out.add(pair)
-    return frozenset(out)
-
-
-validate_roster(ARC_SELF)
-validate_roster(ARC_WORLD)
+from .consequence import ARC_SELF, ARC_WORLD, ArcRosterRefused, consequence_kinds, validate_roster   # noqa: F401  (moved; re-bound for their readers)
+from .strife_codes import terminal_for
 
 
 # ---------------------------------------------------------------------------------------------
@@ -210,49 +155,11 @@ class ArcReading:
         return sum(1 for pid in self.persons if self.holds(pid))
 
 
-def consequence_kinds(w, act_of: dict, log=None) -> dict:
-    """CR-68/CR-69 -- THE ONE OWNER of the consequence predicate: `{act id: (the distinct kinds, in log
-    order, of the Events the act caused that carry a Receipt whose `(kind, field)` is in
-    `ARC_SELF | ARC_WORLD`)}`. An act is a consequence act iff it is a key. Reads only.
-
-    NO SECOND ROSTER: the pairs are the two above, classified by OWNERSHIP as `read_arcs` does (`read_arcs` also skips `PERSON_DIED` Events and this does not, so a
-    `person.died` can appear in CR-69's histogram; the killing act counts through its `body.changed` either way) (a
-    pair in `ARC_SELF` counts only when the record is the ACTOR's own, a pair in `ARC_WORLD` only when it is
-    someone else's, so an actor's write to his own `Person.body` -- a self-tend -- and a pupil's `capability`
-    are NOT consequences; a graded loss that writes -- a `field.lost` -- is one; a refusal writes nothing and
-    is not). `Event.changes`
-    is read by `_Records.of`, exactly as `read_arcs` reads it; the seat Receipts a death mints on a
-    `tenure.closed` Event name an Office and are no write of a record, so they are skipped as `read_arcs`
-    skips them. An Event the act caused is the Event `act_of` maps to it (what the act emitted); the
-    Events other people's acts and MATTER chained after it are not counted. `log` defaults to `w.log`.
-    The kinds are READ OFF the log (CR-69's histogram); no list of kinds is kept here.
-    [ASSUMPTION; medium; Jordan to correct; revert: restore `--executed-only` and the depth-only pick]"""
-    selfs, worlds = validate_roster(ARC_SELF), validate_roster(ARC_WORLD)
-    records = _Records(w)
-    out: dict = {}
-    for ev in (w.log if log is None else log):
-        act = act_of.get(ev.id)
-        if act is None:
-            continue
-        for r in ev.changes:
-            if not isinstance(r, Receipt):
-                continue
-            if ev.kind == TENURE_CLOSED and r.subject in w.offices:
-                continue
-            pair, owner = records.of(r, ev)
-            if pair in (selfs if owner == act.actor else worlds):
-                ks = out.setdefault(act.id, [])
-                if ev.kind not in ks:
-                    ks.append(ev.kind)
-                break
-    return {a: tuple(ks) for a, ks in out.items()}
-
-
 def consequence_acts(w, act_of: dict, log=None) -> frozenset:
     """CR-68 -- THE ACTS THAT LEFT A MARK: the ids of the acts in `act_of` that caused an Event carrying
     a Receipt whose `(kind, field)` is in `ARC_SELF | ARC_WORLD`; the keys of `consequence_kinds`, which
     holds the predicate (`harness/chronicle.py` picks its chain over this; it lives here, beside the
-    roster, because this module imports `storybar` and `storybar` must not import this one)."""
+    roster in `harness/consequence.py`, the leaf `storybar` imports because it must not import this module)."""
     return frozenset(consequence_kinds(w, act_of, log))
 
 
@@ -401,7 +308,7 @@ def ld_tables(w, d, bounds: list, picks=()) -> dict:
       L1  acts with a person or world antecedent (class not `none`), and of those the acts whose class is `world`;
       L2  chain ends at cross-person depth `CHAIN_MIN_DEPTH` or more (acts no other act answers), and the greatest depth;
       L3  of those ends, the share on the single commonest verb sequence (along the deepest path) and that sequence;
-      L4  closings: the Events of `L4_KINDS`, and the strands `world_q.concluded` reads concluded (`strife.terminal_for`);
+      L4  closings: the Events of `L4_KINDS`, and the strands `world_q.concluded` reads concluded (`strife_codes.terminal_for`);
       L5  persons who appear on three or more of those chains (a chain is the deepest path to one end);
       L6  chains whose acts name records of three or more subject kinds (`SUBJECT_KINDS`), of the chains;
       D   pressure to choice (= L1); choice to a consequence another answers (acts at depth `CHAIN_MIN_DEPTH` or more);
@@ -412,7 +319,6 @@ def ld_tables(w, d, bounds: list, picks=()) -> dict:
           0), and the on-thrust acts behind a death. ⚠ The default `on_thrust=None` reads false for every person, so
           a reading that omits the predicate reads the base as 0 for everyone."""
     from . import storybar as SB
-    from . import strife
     rows = SB.read(w.log, d.act_of, bounds)["acts"]
     verb_of = {a.id: a.verb for a in d.act_of.values()}
     actor_of = {a.id: a.actor for a in d.act_of.values()}
@@ -427,7 +333,7 @@ def ld_tables(w, d, bounds: list, picks=()) -> dict:
     three_kinds = sum(1 for p in paths
                       if len({SUBJECT_KINDS[k] for a in p if (k := w.class_of(subject_of_act[a])) in SUBJECT_KINDS}) >= 3)
     kinds = Counter(e.kind for e in w.log)
-    fl = strife.world_q.flows_in(w, strife.terminal_for(w))
+    fl = world_q.flows_in(w, terminal_for(w))
     memory = Counter(name for _pid, name in picks)
     on = ambition_thrusts(w)
     read = read_arcs(w, d, on)
@@ -437,7 +343,7 @@ def ld_tables(w, d, bounds: list, picks=()) -> dict:
         "L2": {"ends": len(ends), "max_depth": max((rows[e]["depth"] for e in ends), default=0)},
         "L3": {"top": top_n, "of": len(paths), "sequence": top_seq},
         "L4": {**{name: sum(kinds[k] for k in ks) for name, ks in L4_KINDS},
-               "strands concluded": sum(1 for s in fl.strands if strife.world_q.concluded(w, s))},
+               "strands concluded": sum(1 for s in fl.strands if world_q.concluded(w, s))},
         "L5": {"persons_on_3_or_more": sum(1 for c in on_chains.values() if c >= 3)},
         "L6": {"three_kinds": three_kinds, "of": len(paths)},
         "D": {"pressure_to_choice": n - cls.get("none", 0),

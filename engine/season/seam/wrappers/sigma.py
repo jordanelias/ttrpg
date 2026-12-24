@@ -1556,7 +1556,7 @@ def _distance_term(fx: Any, facts: dict) -> dict:
 def _deed_band_term(fx: Any, facts: dict) -> dict:
     """`deed_band`: a deed done well is noticed less often (OBS §2; B12c.09, `IS-B3-SE-05`; [ASSUMPTION; medium; Jordan to correct; revert: drop the member from `rosters.yaml: obstacle_terms`
     and `deed_band_step`]): the step of the band `facts["deed_band"]` names (`rosters.yaml: deed_band_step`: Overwhelming most, Failure none), one operand `("deed_band", 1, step)`. Read by the
-    notice draw's composer alone (`epistemic.py::notice`, for a deed Event whose own `degree` is a band of the ladder); no act's own roll carries the fact, so no record lists it. Not listed
+    notice draw's composer alone (`notice.py::notice`, for a deed Event whose own `degree` is a band of the ladder); no act's own roll carries the fact, so no record lists it. Not listed
     where the step is 0 (Failure, or every band at the control)."""
     ops = deed_band_operands(facts.get("deed_band"))
     return {"obstacle_operands": ops} if ops else {}
