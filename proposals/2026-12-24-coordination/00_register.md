@@ -54,6 +54,16 @@ when the plan has passed review; groundwork that any plan needs (failing tests, 
 once; hand-backs for the first plan close at **2026-12-24 08:00 UTC**, later arrivals fold in afterwards;
 work is real work from the plan or the tree, never findings made up to spend tokens.
 
+**Merging.** This session asked: "Do you want me to merge the build sessions' pull requests into `main`
+myself as they pass, as v16's coordinator did?" Jordan, 2026-12-24, verbatim:
+
+> yes, merge them into main yourself as they pass
+
+Covers the build sessions' pull requests. #768 to #774 are design and coordination pull requests and are
+not covered. "Pass", as this session applies it: the session's own test files run green on the merged tree
+(known reds named), no test skipped, disabled or weakened, no pin re-recorded without its mover. Merge
+commit only, never squash or rebase.
+
 ## Open work at 2026-12-24 05:15 UTC
 
 All six branches fork from `806545a9`, the head of `main` at that time.
