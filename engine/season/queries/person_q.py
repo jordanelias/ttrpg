@@ -2172,7 +2172,7 @@ class LedgerReader:
         -- and, under a `weigh`, *best supported* first (`_support`). Strict `>`, so the first
         found wins a tie, in both forms.
 
-        ⚠ ONE OWNER: `read` and `latest_about` both call it, so neither carries its own copy of the
+        ⚠ ONE OWNER: the comparison is `_rank`'s, which this, `read` and `latest_about` call, so none carries its own copy of the
         loop (`ci_common.load_yaml`'s docstring records the anti-pattern: *"a single-owner comment
         asserting a property the tree lacks is worse than no comment"*)."""
         return self._rank([c for c in self._claims if match(c)])
@@ -2185,8 +2185,7 @@ class LedgerReader:
         if self._weigh is None:
             best = None
             for c in matches:
-                if (best is None
-                                 or (c.when, self.present(c)) > (best.when, self.present(best))):
+                if best is None or (c.when, self.present(c)) > (best.when, self.present(best)):
                     best = c
             return best
         best, best_key = None, None
