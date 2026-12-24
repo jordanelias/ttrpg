@@ -56,7 +56,7 @@ from ..data.fixtures import DEFAULT_FIXTURES, SITE_ENDOWMENT
 from ..data.matrix import MATRIX, Step, WriteClass
 # `CONVICTIONS` dropped 2026-09-16: `seed_pursuits` moved to `run_cases.py`, which is its
 # single owner, and nothing here reads the roster any more.
-from ..data.rosters import GRADED_TASKS, PURSUIT_AXES, RUNG_KINDS, SITE_KINDS, refuse_a_titled_post_off_its_rung, roster
+from ..data.rosters import APPROACH_KINDS, GRADED_TASKS, PURSUIT_AXES, RUNG_KINDS, SITE_KINDS, refuse_a_titled_post_off_its_rung, roster
 from ..data.pursuits import pursuit as _pursuit
 from ..data.verbs import EVENT_KINDS, REFUSAL_KINDS, VERB_TABLE, align, celled_verbs
 from ..decision import make_chooser
@@ -1510,7 +1510,7 @@ def _attribute_acts(w: World, acts, n: int) -> list:
         made, refused = (
             tuple(k for k in (kinds or ())
                   if any(_emission_id(w, t, a, k) in ids for t in range(n + 1)))
-            for kinds in (row.emits, row.emits_on_refusal))
+            for kinds in (row.emits, (*(row.emits_on_refusal or ()), *APPROACH_KINDS)))      # v17 M.D3: turned away or put off by the person he went to: not made
         out.append((a, made, refused))
     return out
 

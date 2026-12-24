@@ -33,7 +33,7 @@ from engine.dice_engine.fmath import ltr_sum
 
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import JOURNEY_VERBS
-from ..data.days import FIRST_DAY, LETTERS, MET, OWN, ROAD, SITTING, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, stretch_days                      # v17 M.C: `reach_query`
+from ..data.days import FIRST_DAY, LETTERS, MET, OWN, ROAD, SITTING, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
@@ -57,7 +57,7 @@ from ..data.rosters import (
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, SittingEvent, clock_fold  # B21d.02/.03: the one fold, and the two Events as they read one
 from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determination's kind, `determine`'s disposal
-from ..data.rosters import FABRIC_NEWS, is_season_count
+from ..data.rosters import APPROACH_LAPSED, FABRIC_NEWS, is_season_count
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
 from ..data.instruments import INSTRUMENTS, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
@@ -4801,6 +4801,20 @@ def stand_together(w: World, a: str, b: str) -> bool:
     return at is not None and at == home_settlement(w, b)
 
 
+def missing_from(w: World, asker: str, asked: str, at: Optional[str]) -> list:
+    """v17 M.D3: `[(person, why)]` for each of two people who cannot now meet as they were to in the settlement `at`: `dead`, or `elsewhere`. `[]` where they can."""
+    gone = [(who, "dead") for who in (asked, asker) if who not in w.persons]
+    if gone or stand_together(w, asker, asked):
+        return gone
+    return [(who, "elsewhere") for who in (asked, asker) if home_settlement(w, who) != at]
+
+
+def lapse_reads(missing: list) -> tuple:
+    """v17 M.D3: what `approach.lapsed` says: who was missing and why, and of the dead that they are."""
+    return tuple(o for who, why in missing
+                 for o in (Observation(who, APPROACH_LAPSED, why), *((Observation(who, "exists:Person", 0),) if why == "dead" else ())))
+
+
 # -- COURTS BY DAY (v17 M.D6) ------------------------------------------------
 # A `Date` carries whom its caller called (`called`, himself first, `caller`) beside its day. Who has heard, who can come and who came is worked out here and stored nowhere.
 COURT_DAYS = VERB_TABLE["determine"].days          # what a sitting takes of whoever attends
@@ -4884,7 +4898,7 @@ def courts_of(w: World, p: Person) -> list[tuple]:
             back = min((day for day in taken if day > when), default=None)          # what he has promised already is here, and he must be back for it
             comes = (sets_out is not None and at_work(w, p) is None and day_after(fx, sets_out, road) <= when and not any(sets_out <= day <= when for day in taken)
                      and (back is None or day_after(fx, when, COURT_DAYS + road) <= back))
-        days = {(when[0], when[1] + n) for n in range(COURT_DAYS)}
+        days = span(when, COURT_DAYS)
         if comes and not days & taken:
             taken |= days
             out.append((did, when))
@@ -4912,7 +4926,7 @@ def leaves_for_court(w: World, p: Person, courts: list) -> Optional[str]:
 
 def days_called(w: World, pid: str) -> set:
     """The days of every sitting that `pid` was called to, whether or not he has heard."""
-    return {(d["due_at"], due_day(d) + n) for d in w.dates.values() if pid in d.get("called", ()) for n in range(COURT_DAYS)}
+    return {day for d in w.dates.values() if pid in d.get("called", ()) for day in span((d["due_at"], due_day(d)), COURT_DAYS)}
 
 
 def courts_called(w: World, pid: str) -> int:
@@ -4933,7 +4947,7 @@ def booked_days(w: World) -> dict:
     out: dict = {}
     for b in w.booked:
         for who in (b["asker"], b["asked"]):
-            out.setdefault(who, set()).update((b["season"], b["day"] + n) for n in range(b["days"]))
+            out.setdefault(who, set()).update(span((b["season"], b["day"]), b["days"]))
     return out
 
 
@@ -9402,9 +9416,9 @@ def occasioned_by(w: "World", q: Optional["Question"]) -> list:
     if not about or q.source == "need":
         return []
     if q.source == "claim_landed":
-        for e in reversed(w.log):
-            if e.kind == "claim.deposited" and any(c.subject == about for c in e.changes):
-                return [x for x in (e.causes or []) if x != ROOT]
+        dep = w.last_emission_of("claim.deposited", about, written=True)          # the last deposit that names it
+        if dep is not None:
+            return [x for x in (event_by_id(w, dep).causes or []) if x != ROOT]
         # v9 SC-02 `22b` step 23: a standing crossing's question is about the crossing itself, which no
         # deposit names (nobody witnesses it), so the occasion IS that record -- whose own causes are the
         # deposits. Reached only after the deposit search finds nothing, so no earlier route moves.
@@ -10831,8 +10845,10 @@ def _holder_before_taking(rd: _StrifeReading, rung: str) -> Optional[str]:
     """The faction holding `rung` at the Event being read (`rd.memo["at"]`, its log position). A later `seize` moves the hold, so an arrival read
     against today's holder would find the occupier on its own ground: the first later `rung.seized` that writes a `hold` on this rung answers with
     the holder of the edge it closed, or, closing none, with the holder above it. No such Event: today's holder (`holder_faction_of`)."""
-    for x in rd.w.log[rd.memo["at"] + 1:]:
-        if x.kind != SEIZED_KIND:
+    if "seizures" not in rd.memo:                        # the log does not grow under one reading, so its seizures are found once
+        rd.memo["seizures"] = [(i, x) for i, x in enumerate(rd.w.log) if x.kind == SEIZED_KIND]
+    for i, x in rd.memo["seizures"]:
+        if i <= rd.memo["at"]:
             continue
         edges = [(c, t) for c in x.changes for t in [rd.tenures.get(c.subject)] if t is not None and t.kind == "hold" and t.object == rung]
         if not edges:
@@ -11533,10 +11549,20 @@ def strife_in_force(w: World) -> Optional[str]:
     """B51.06 (J-3; R-8): THE STRIFE ROW A COURT READS -- the `arrangements.yaml: context.strife` key of the conditions standing NOW, or `None` where none of them is mapped (the caller's
     own `peace`). A Query computed when read, nothing stored (T-a): the kinds of the `troubles` still open (S3c; a trouble that has closed is not read, though the era it stood in runs
     on), each mapped by `context.strife_of` (a condition the map does not name, `contested`, `occupation`, reads nothing); where several map, the row with the highest `unrest`, the first in
-    the roster's order on a tie `[ASSUMPTION; medium; Jordan to correct; revert: the first standing]`. The age is not read here: it stays `plain` (R-7)."""
+    the roster's order on a tie `[ASSUMPTION; medium; Jordan to correct; revert: the first standing]`. The age is not read here: it stays `plain` (R-7).
+
+    ONE READING SERVES EVERYONE WHO CHOOSES (v17 M.C): the driver asks it once before DELIBERATE (`keep_strife`), whose world is frozen, and a chooser inside the map is answered from that;
+    anyone else, and a caller whose driver did not ask, reads the log."""
+    if w._in_parallel_map and (kept := w.barrier_cache_get("strife")) is not None:
+        return kept[0]
     standing = {t.kind for t in troubles(w) if t.closed is None}
     rows = [CONTEXT["strife_of"][c] for c in ERA_CONDITIONS if c in standing and c in CONTEXT["strife_of"]]
     return max(rows, key=lambda r: CONTEXT["strife"][r]["unrest"]) if rows else None
+
+
+def keep_strife(w: World) -> None:
+    """`strife_in_force`, kept for the barrier (`(answer,)`, since the answer may be `None`)."""
+    w.cache_at_barrier("strife", lambda: (strife_in_force(w),))
 
 
 def errands(w: World, p: Person) -> tuple:

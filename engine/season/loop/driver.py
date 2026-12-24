@@ -17,7 +17,7 @@ from typing import Any, Optional
 from ..data import load_all
 from ..data.matrix import WriteClass
 from ..data.days import ROAD, season_days, stretch_days
-from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED
 from ..data.verbs import VERB_TABLE, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
 from ..state.carriers import Act, Event, subject_of
@@ -255,7 +255,7 @@ class SeasonDriver:
         # SEASON-LOCAL, UNLIKE `resolved` / `act_of` ABOVE (and the Scene store in `World.acts`): those are the fold's
         # cumulative record and R3 depends on them crossing seasons, while a scene budget and a
         # "when did this person last deliberate" stamp reset at the season boundary by definition.
-        # `season()` clears them, all but `_refused` (v17 M.D3).
+        # `season()` clears them, all but the noes in `_refused` (v17 M.D3).
         # ---------------------------------------------------------------------
         self.lap: int = 0
         # v17 M.C: THE CURRENT DAY (`data/days.py`), held here and by no carrier: `stamp_day` writes it on what happened.
@@ -280,7 +280,7 @@ class SeasonDriver:
         # may be retried are different sets; only the second is kept. (S-R03.01 narrows the retry: `_refused`, below.)
         self._realised: dict = {}
         # S-R03.01: a PRECONDITION refusal (a refusal event with no degree) closes its opportunity to the same actor through the same
-        # seat until news of its subject or its counterparty reaches his ledger, however many seasons on (v17 M.D3), and so does a no from the person he went to: `{actor: {`refusal_key`: (subject, counterparty, tick, day, the first day of its stretch)}}`.
+        # seat until news of its subject or its counterparty reaches his ledger, within the season; and so does a no from the person he went to, however many seasons on (v17 M.D3), the last element saying which: `{actor: {`refusal_key`: (subject, counterparty, tick, day, the first day of its stretch, was it a person)}}`.
         # `loop/deliberate.py::_closed_by_refusal` reads it; a refusal event AT a band (a lost contest whose Failure band emits a refusal kind) closes nothing. (A lost task DRAW is `<verb>.failed`, which is realised, as before.)
         self._refused: dict = {}
 
@@ -335,7 +335,8 @@ class SeasonDriver:
         w = self.w
         # v12 B11F2.07 (CR-100; `H-1593`): THE WORLD READING, once per lap, only while the within-stamp is on -- the unaware's field. `None` otherwise, and `questions_for` is unchanged.
         flows = world_q.flows_in(w) if w.fixtures.get("stamp_flow_within") else None
-        world_q.practice_index(w)       # built here, before the choosing: DELIBERATE owns nothing, and nothing inside its map may build it
+        world_q.practice_index(w)       # built here, before the choosing, as the strife is read: DELIBERATE owns nothing, and nothing inside its map may build it
+        world_q.keep_strife(w)
         extra = () if flows is None else (flows,)          # the shipped call keeps its three-argument shape (a spy on `questions_for` reads it)
         return {p.id: questions_for(w, p, self._deliberated_at.get(p.id), *extra)
                 for p in w.persons.values()}
@@ -391,7 +392,9 @@ class SeasonDriver:
         # `U2`: season-local. See `__init__` for why these reset and the three above it do not.
         self.lap = 0
         self._spent, self._deliberated_at, self._realised, self._busy = {}, {}, {}, {}
-        # v17 M.D3: `_refused` IS KEPT ACROSS SEASONS: a no stands until news of the matter reaches the one refused, and a season's end is no news.
+        # v17 M.D3: A PERSON'S NO IS KEPT ACROSS SEASONS: it stands until news of the matter reaches the one refused, and a season's end is no news. A rule's refusal is let go with the
+        # season, as it was, since a rule may count by the season (`march`'s cap) and nobody makes news of the count starting again.
+        self._refused = {pid: noes for pid, bars in self._refused.items() if (noes := {k: v for k, v in bars.items() if v[-1]})}
         # G2 / `04 §C.1`: ONE TOKEN PER BARRIER, MINTED HERE, PASSED IN, NEVER KEPT. Each is built
         # inline in the call so no local outlives its step -- the pseudocode's `drop` is the end of
         # the expression. DELIBERATE, below, is the one step called with none.
@@ -483,7 +486,7 @@ class SeasonDriver:
                         _refused_acts.add(a.id)
                         if e.degree is None:
                             _turned.add(a.id)
-                        if e.degree is None and a.after is None and e.kind != APPROACH_DEFERRED:     # another day is no refusal, and a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
+                        if e.degree is None and a.after is None and e.kind not in (APPROACH_DEFERRED, APPROACH_LAPSED):     # another day is no refusal, nor is someone gone, and a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
                             _barred_acts.add(a.id)
                             if e.kind == APPROACH_REFUSED:
                                 _no.add(a.id)

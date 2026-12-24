@@ -267,14 +267,8 @@ def matured_terms(w, rid: str, stop: Optional[int] = None) -> int:
 
 
 def event_by_id(w, eid: str):
-    """The logged Event with this id, or `None`. Linear, and deliberately not indexed: the log
-    is small, and an index would be a second structure to keep in step with `EventLog` for a lookup
-    that is not hot. Callers: `anchor_of`'s tier-3 path, and since v9 FI-03
-    `epistemic.trail_of` (once per covert kind per side of an inquiry's subject) and
-    `loop/witness.py::_found_claims` (once per uncovered trail Event) -- both bounded by the
-    findings, which are few -- and, since v9 SC-02 `22b` step 23, `world_q.standing_crossed` and
-    `occasioned_by`, each behind `EventLog.has_id`'s O(1) guard."""
-    for prior in getattr(w, "log", ()) or ():
-        if prior.id == eid:
-            return prior
-    return None
+    """The logged Event with this id, or `None`. `EventLog.by_id`'s map, kept by the one append; a stand-in world whose log is a plain list is scanned.
+    (It was a scan of the whole log for everyone until v17 M.C: a season of ninety days asks it some thousands of times over some sixty thousand Events.)"""
+    log = getattr(w, "log", ()) or ()
+    by_id = getattr(log, "by_id", None)
+    return by_id(eid) if by_id is not None else next((e for e in log if e.id == eid), None)

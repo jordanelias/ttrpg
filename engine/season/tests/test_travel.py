@@ -109,7 +109,7 @@ def test_who_meets_him_on_the_day_he_leaves_and_on_no_day_after(monkeypatch):
     assert _asked(w, "day3") == [("approach.deferred", 3), ("approach.lapsed", 19)], "he is packing: come another day, and by then he has gone"
     w = _world()
     _drive(w, [(WHO, 3, _move(NEAR)), (STAYS, 5, _tend("day5"))])
-    assert _asked(w, "day5") == [("approach.deferred", 5), ("approach.lapsed", 19)], "nobody is met on a road"
+    assert _asked(w, "day5") == [("approach.lapsed", 5)], "nobody is met on a road"
 
 
 def test_nobody_goes_to_see_a_man_on_a_road(monkeypatch):

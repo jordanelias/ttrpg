@@ -20,7 +20,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_
 from engine.dice_engine.sigma_leverage import opposed_ob, pool_of
 from engine.substrate import composition
 from ..gaps import InstrumentDefect
-from ..data.rosters import (CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
+from ..data.rosters import (CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
                             ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, MARGIN_ENDING, STANCE_BANDS, STANCE_DECIDED,
                             SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND,
                             require_member, require_use_site, task_share)
@@ -40,7 +40,7 @@ from ..loop.sides import _contests_of, seat_named_by, sides_of    # `_contests_o
 from .. import manifest
 from ..data.days import WORK, day_after
 from ..epistemic import WATCH_CHANNEL, observers_for
-from .calendar import set_under_way
+from .effects_shared import set_under_way
 from ..data import affiliations as _aff     # read at call time (`_aff.ENGAGEMENT`, `_aff.INCOMPATIBLE`): a rebound table is what is read
 from ..data.affiliations import engagement
 from .effects_combat import MARK_ROLE, _stopped
@@ -51,11 +51,11 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, occasioned_by, place_of, something_new
+from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, lapse_reads, missing_from, occasioned_by, place_of, something_new
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
-from ..state.carriers import Act, Event, StateChange, Underway, effort_of, operand_of, subject_of
+from ..state.carriers import Act, Event, StateChange, Underway, effort_of, in_custody, operand_of, subject_of
 from ..state.gate import Change, NoOpReceipt, NotYours, Subject, Token, _seat_grants, in_holdings
 from ..state.containment import edges_of
 from ..state.ids import SeatId, draw_factory, H
@@ -381,7 +381,7 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
     that exist."""
     if a.id in self._why:                         # v17 M.D8: long work cites what occasioned it when it began
         return list(self._why[a.id])
-    sc = w.acts.scene_of(a.id)                    # B09.16: the Scene is kept beside its acts, not on the driver
+    sc = w.acts.scene_of(a.id) or w.acts.scene(a.scene)       # B09.16: the Scene is kept beside its acts, not on the driver; long work asks before its act is stored (v17 M.D8)
     if sc is None:
         return []
     occ = getattr(sc, "occasion", None)
@@ -1179,7 +1179,7 @@ def _scar_witnesses(w: "World", token: Token, a: Act, events: list, tally: set) 
     # filtered list yields the same persons, in `everyone`'s order, as WITNESS's call would.
     candidates = [pid for pid in everyone
                   if (broken_of[pid] or healable_of.get(pid)) and not (exclude_actor and pid == a.actor)]
-    # A WATCH TAKEN THIS LAP DOES NOT SCAR HERE (R04.c7): `_ch_surveil`'s `_watches` reads `w.log`, which gets this lap's events only after RESOLVE (`loop/driver.py`), so a same-lap watch is read from the next lap.
+    # A WATCH TAKEN TODAY DOES NOT SCAR HERE (R04.c7): `_ch_surveil`'s `_watches` reads `w.log`, which gets this day's events only after the day is folded (`loop/driver.py`), so a watch is read here from its second day to its last.
     seen = {pid for e in events for pid, _ch in observers_for(w, e, mode, candidates)}
     hits = [(pid, broken_of[pid]) for pid in candidates if pid in seen and broken_of[pid]]
     healed = {pid: _most_upheld(w.persons[pid], a.verb, healable_of[pid]) for pid in candidates
@@ -1848,7 +1848,7 @@ def _set_to_work(self, w: "World", token: Token, a: Act) -> "list | None":
         return None
     kind, _, fld = row.writes[0].partition(".") if row.writes else ("", "", "")
     would = w.effect_body_observed(lambda: EFFECTS[a.verb](w, a, None), a.actor, a.via, kind, fld) if row.writes else None
-    if place_of(w, a.actor) is None or (would is not None and not would.subjects):         # someone in no place has nowhere to work
+    if place_of(w, a.actor) is None or in_custody(p.tenures) or (would is not None and not would.subjects):         # someone in no place has nowhere to work, and custody ends work (`world_q.at_work`)
         w.acts.append(a)
         refused = _act_events(self, w, a, row.refusal_for(WRITE_CLAUSE) or (FOLD_REFUSED,), observed=would.why if would is not None else ())
         for e in refused:
@@ -2074,13 +2074,17 @@ def resolve(self, token: Token, acts: list[Act],
 
 def _put_off(self, w: "World", token: Token, a: Act, sc) -> list:
     """v17 M.D3: THE MEETING `a` ASKED FOR IS NOT HELD TODAY. On a no, `approach.refused` and nothing else; on another day, `approach.deferred`, and the meeting is written down
-    (`World.booked`) with all that was to be done in it, for `loop/calendar.py::fall_due` to take up: copies, since the asking's own act is marked as no meeting held. The act itself is not folded."""
-    if sc.asked.said == LATER:
+    (`World.booked`) with all that was to be done in it, for `loop/calendar.py::fall_due` to take up: copies, since the asking's own act is marked as no meeting held. The act itself is not folded.
+    Where one of them has died or left before the day of asking, `approach.lapsed`, and it is no one's no."""
+    missing = missing_from(w, a.actor, sc.asked.who, sc.asked.at)       # what was done on an earlier day may have parted them: then nobody was asked, and nothing was said
+    if sc.asked.said == LATER and not missing:
         season, day = sc.asked.when
         w.write("booked", token, lambda: w.booked.append({"act": a.id, "asker": a.actor, "asked": sc.asked.who, "season": season, "day": day,
-                                                          "days": sc.asked.days, "acts": [replace(x) for x in sc.asked.acts]}),
+                                                          "days": sc.asked.days, "at": sc.asked.at, "acts": [replace(x) for x in sc.asked.acts],
+                                                          "occasion": sc.occasion, "decided": sc.decided, "forgone": sc.forgone}),
                 record_kind="Booking", fieldname="day", driver="Act")
-    events = _act_events(self, w, a, (APPROACH_DEFERRED if sc.asked.said == LATER else APPROACH_REFUSED,))
+    kind = APPROACH_LAPSED if missing else APPROACH_DEFERRED if sc.asked.said == LATER else APPROACH_REFUSED
+    events = _act_events(self, w, a, (kind,), observed=lapse_reads(missing))
     for e in events:
         self.act_of[e.id], self._asked[e.id] = a, sc.asked.who
     return events
