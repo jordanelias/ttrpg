@@ -298,10 +298,9 @@ class SeasonDriver:
     def keep_day(self, day: int) -> None:
         """v17 M.C: where everyone stands, and who holds and is knotted to what, as `day` ends: WITNESS runs once a stretch and asks both of an Event's own day."""
         w = self.w
-        # v17 M.D1: one who set out today was here today; from the next day he stands nowhere until he arrives.
-        leaving = {p.id: p.under_way.origin for p in w.persons.values()
-                   if p.under_way is not None and p.under_way.begun == (w.tick, day) and p.under_way.origin is not None}
-        w._kept_days[day] = {**home_map(w), **leaving}, cache.build_tenure_index(w)
+        # v17 M.D1: one who set out today was here today; from the next day until he arrives he is written down as nowhere, which is not the same as having no place (`epistemic.py::_location_closed`).
+        riding = {p.id: p.under_way.origin if p.under_way.begun == (w.tick, day) else None for p in w.persons.values() if p.under_way is not None and p.under_way.place is None}
+        w._kept_days[day] = {**home_map(w), **riding}, cache.build_tenure_index(w)
 
     def next_day(self, after: int, last: int, acted: Iterable[int]) -> Optional[int]:
         """v17 M.D1: the next day of the stretch on which there is anything to fold: one that holds acts, or one on which something somebody is in the middle of falls due."""

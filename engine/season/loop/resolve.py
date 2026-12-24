@@ -273,7 +273,7 @@ def _precedence_order(w: "World", scenes: list) -> tuple:
 
 def _survives(self, w: "World", a: Act) -> list:
     """S27.1: a predecessor act can remove the actor. `[]` if `a.actor` is still in `w.persons`
-    -- the caller folds normally. Otherwise an `act.ineligible` Event (already registered in
+    and on no road -- the caller folds normally. Otherwise an `act.ineligible` Event (already registered in
     `self.act_of`) that the caller should emit INSTEAD of folding.
 
     Shared with `loop/encounter.py`: a predecessor's act can remove a person just as easily inside
@@ -291,7 +291,8 @@ def _survives(self, w: "World", a: Act) -> list:
         raise InstrumentDefect(
             f"act {a.id!r} ({a.verb}) names a SeatId as its actor: {str(a.actor)!r}. 04 §B.1 / AX-1 -- "
             "only a person acts; a seat enters through `Act.via`, and `Act.actor` is a PersonId.")
-    if a.actor in w.persons:
+    p = w.persons.get(a.actor)
+    if p is not None and (p.under_way is None or p.under_way.place is not None):        # v17 M.D1: whoever is on a road does nothing there, whatever he had meant to do that day
         return []
     TRACE.decision(f"{a.actor} does not survive to act", "S27.1",
                    chose="emit `act.ineligible`; a predecessor removed the actor",

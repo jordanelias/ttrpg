@@ -243,6 +243,30 @@ def test_nothing_follows_a_journey_in_the_stretch_and_a_long_road_is_still_begun
     assert [(s.acts[0].verb, s.days) for s in got] == [("work", 1), ("move", 21)]
 
 
+def test_a_man_sent_away_overnight_does_nothing_more_that_he_had_meant_to(monkeypatch):
+    """He meant to cross his own town on day 2 and to write a paper on day 3. An army has taken him to another town meanwhile, so the first is a journey now, and there is no second."""
+    _band(monkeypatch, "Success")
+    w = _world()
+
+    def carried(d, day):
+        if day == 1:
+            for t in w.persons[WHO].tenures:
+                if t.kind == "contain" and t.live:
+                    t.object = FAR
+    d = _drive(w, [(WHO, 2, _move(HOME)), (WHO, 3, Act("paper", WHO, "create_record", payload={"subject": "S"})), (STAYS, 1, Act("u", STAYS, "utter", payload={"subject": "S"}))], watch=carried)
+    assert [a.verb for a in w.acts if a.actor == WHO][:1] == ["move"], [(a.verb, a.day) for a in w.acts]
+    assert not any(e.kind == "record.created" for e in w.log), "nobody writes on a road"
+
+
+def test_the_razing_of_the_town_he_left_is_not_seen_from_the_road(monkeypatch):
+    _band(monkeypatch, "Success")
+    w = _world()
+    monkeypatch.setattr(SeasonDriver, "fall_due", _raze(w, 5, HOME))
+    held = {}
+    _drive(w, [(WHO, 1, _move(FAR)), (STAYS, 5, Act("u5", STAYS, "utter", payload={"subject": "S"}))], watch=lambda d, day: held.setdefault(day, dict(w._kept_days[day][0])))
+    assert WHO in held[5] and held[5][WHO] is None and world_q.home_of(w)[WHO] == FAR, "he rides on, and is written down as nowhere and not as made homeless"
+
+
 def test_a_man_on_a_road_is_arrested_by_nobody():
     from ..loop import effects_information as EI
     w = _world()

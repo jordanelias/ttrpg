@@ -1741,6 +1741,9 @@ def event_place(w: World, e, homes: Optional[dict] = None) -> Optional[str]:
     if a is not None:
         here = place_of(w, a.actor, homes)
         if here is None and any(c.subject == a.actor for c in e.changes):
+            u = getattr(w.persons.get(a.actor), "under_way", None)
+            if u is not None and u.act == a.id:               # v17 M.D1: read as he sets out, before the day is kept: he was where he left
+                return u.origin
             return w.departed_from(a.actor, e.emitted_at)     # the act's own receipt on a felled actor
         return here
     here = place_of(w, who, homes)
