@@ -622,7 +622,7 @@ def reach_of(verb: str, *, other: Optional[str] = None, via: Optional[str] = Non
     if row.how in ("person", "either", "force"):
         return Reach(SMALL if row.small else MET, days, other, here and (row.how != "force" or row.referent_class == f"Record.{CHALLENGE_KIND}"))     # a duel he was called to is a fight brought to him
     if row.how == "sitting":
-        return Reach(SITTING, days, other, True)
+        return Reach(SITTING, days, other, here or not row.counterparty)       # whom he judges stands where he does
     if row.how == "place" and days > 1:
         return Reach(WORK, days, other)
     return Reach(OWN, days, other, not days or (verb in WRIT_ANSWERS and stays))
