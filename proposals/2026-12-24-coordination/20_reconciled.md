@@ -103,6 +103,10 @@ Two more from the day-season design pages (`14_days_design.md`), both affecting 
 | 10 | Must a judge be at the court to judge? | M.D6 | Yes. | At seed 0, 36 settlements have a bench and a judge stands in 7 of them, so there are fewer rulings. If no, judges rule from wherever they are. |
 | 11 | Is every office holder out of reach of a passing word, so that one must go and see them? | the time model's X8 | Yes. | That is 33 of the 46 named people: speaking to them costs a meeting. If no, a passing word reaches them free. |
 
+From the instrument cards (part 5 §9), neither urgent: `examine` carries "no lean" on all seven temperament axes, which keeps
+requirement R-06.a unmet, and giving it one is content; and one mass-battle test is recorded as failing on a gap that
+holds at 160 battles (`test_per_cell_break_subsumes_the_body_level_one`), which needs a ruling on which behaviour is right.
+
 One thing only Jordan can supply, which is not a decision: an export of the Valoria wiki (`13_content.md` §6).
 
 ## 7. Not settled here

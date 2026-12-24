@@ -31,5 +31,22 @@ The coordinator is `session_01Ub36iMCum4EvtmubSDHb6d`. A successor resumes from 
 | SPANS | `01Ub36iP1agCZtJZaqgoEuQg` | `claude/spans` | v17 part 2 | running |
 | HARDSHIP | `01Ub36iPqJLPnwh6PQyQwFu5` | `claude/hardship` | v17 part 2 | running |
 | DAYS-DATA | `01Ub36iLE7vFYjXprHyar5LF` | `claude/days-data` | v17 part 2 | running |
+| BONDS | `01Ub36iLVRuYmEBMckREnsRP` | `claude/bonds` | v17 part 3 | running |
+| NEWS | `01Ub36iQcLzjXv9YE2rzwsAt` | `claude/news` | v17 part 3 | running |
+| ORDERS | `01Ub36iPYqt1jrtQPtDdAaRk` | `claude/orders` | v17 part 3 | running |
+| ARMY | `01Ub36iLZo6BXGPyehh7cL6P` | `claude/army` | v17 part 3 | QUEUED, start refused for a limit; restart order 1 |
+| WAR | `01Ub36iPMz254sBMgW6bSSqH` | `claude/war` | v17 part 3 | QUEUED, start refused for a limit; restart order 2 |
+| GOODS | `01Ub36iNGGCxiVXwvV8UQ9YD` | `claude/goods` | v17 part 3 | QUEUED, start refused for a limit; restart order 3 |
+| OFFER | `01Ub36iLG9x3myKRHNBvJdLT` | `claude/offer` | v17 part 3 | QUEUED, start refused for a limit; restart order 4 |
+| PROMPTS | `01Ub36iPDoPaNPKL9AqbCU9F` | `claude/prompts` | v17 part 3 | QUEUED, start refused for a limit; restart order 5 |
+| READ-2 | `01Ub36iPkSPRyk5zZiNT4HJd` | `none (reads only)` | v17 part 5 | QUEUED, start refused for a limit; restart order 6 |
+| COURTS | `01Ub36iLV5KVoghvEej79vJe` | `claude/courts` | v17 part 3 | QUEUED, start refused for a limit; restart order 7 |
+| REFUSE | `01Ub36iMv2neLEzR29yLScWj` | `claude/refuse` | v17 part 3 | QUEUED, start refused for a limit; restart order 8 |
+| NOTICE | `01Ub36iMkjS1A2AURSThKVGf` | `claude/notice` | v17 part 3 | QUEUED, start refused for a limit; restart order 9 |
+| CHOOSE | `01Ub36iLjCtTh9ZHJGWDCegn` | `claude/choose` | v17 part 3 | QUEUED, start refused for a limit; restart order 10 |
+| INST | `01Ub36iQVFMKjvFDGeYcwapV` | `claude/inst` | v17 part 5 | QUEUED, start refused for a limit; restart order 11 |
+| FIX-1 | `01Ub36iM1EYouRpFFRYiNyKU` | `claude/fix-rally-test` | v17 part 5 | QUEUED, start refused for a limit; restart order 12 |
 
 Held merges (L4 to L6) wait for the reconciled verb design.
+
+Queued sessions start only when sent one message after another session ends: one restart per COMPLETE, in the order above. Never create a second session for the same track.

@@ -67,6 +67,7 @@ branch, one pull request, a few hours at most. A *reader* session runs things an
 - Skip, delete or loosen a test to get green, or re-record a stored result to hide a change.
 - Hand-merge `sim_params.json` or `season_registries.json`. Take either side, then run `python tools/export_sim_params.py --build` or
   `python tools/export_season_registries.py --build`.
+- Edit `modules/combat/*.py`, `engine/dice_engine/*.py` or `combat_engine_v1.json` without saying so in the pull request: after L2 merges, any such edit makes the battle contact table stale again.
 - Rebase, force-push, use `--no-verify`, or merge your own pull request.
 - Arm a timer, poll, subscribe to a pull request or read CI (CLAUDE.md §11). This includes `methodology-execute`'s checkpoint timer: rule 10 replaces it here.
 - Start a second review, or an audit nobody asked for.
