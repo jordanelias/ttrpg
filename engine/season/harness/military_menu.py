@@ -29,21 +29,17 @@ loop calls `window_menu`; a `resolve_field` decider is handed the view and no ar
 """
 from __future__ import annotations
 
-import hashlib
 from dataclasses import dataclass
 from typing import Any, Callable, Optional
 
 from engine.substrate import battle_orders
 
-from ..data.rosters import ARMY_VERBS, FACTION_BY_PROP
-from ..data.verbs import VERB_TABLE
-from ..decision.options import exercisable_seats
+from ..boot.army_presets import _empty_army, act_for, cohorts_raisable
+from ..data.rosters import FACTION_BY_PROP
 from ..loop.effects_army import faction_officers
 from ..loop.effects_information import _army_mintable
 from ..queries import world_q
 from ..queries.world_q import faction_holding, hold_force
-from ..state.carriers import Act
-from ..state.gate import may_levy
 
 #: How many "can raise" rows `describe` spells out before saying "and N more". [canonical: none -- a display length]
 SHOWN = 12  # [canonical: ED-IN-0306 -- display length only, no game meaning]
@@ -89,36 +85,6 @@ class MilitaryMenu:
     post_names_no_unit: tuple = ()
 
 
-#: The army verbs a SEAT licenses (`verb_table.yaml`: eligibility `remit:dispatch`, B21.59): the act names the seat it is exercised through.
-#: Derived from the row's own column, never from a verb name (`recruit` and `discharge_troops` today).
-_SEATED_VERBS = frozenset(v for v in ARMY_VERBS if VERB_TABLE[v].eligibility == ("remit:dispatch",))
-
-
-def _levy_seats(w, person: str, verb: str = "recruit") -> tuple:
-    """The seats `person` may exercise `verb` through, in his Tenure order: `decision/options.py::exercisable_seats`, the one owner
-    of *which seats grant this* (what `seat_of` reads for a computed act), so the menu's acts are admitted as a chooser's would be."""
-    p = w.persons.get(person)
-    return exercisable_seats(p, VERB_TABLE[verb]) if p is not None else ()
-
-
-def _levy_seat(w, person: str, faction: str, cohort: Optional[str], verb: str = "recruit") -> Optional[str]:
-    """The seat `person` levies `cohort` through: the first of his seats that `may_levy` it, else his first seat, else None."""
-    seats = _levy_seats(w, person, verb)
-    return next((s for s in seats if may_levy(w, person, s, cohort, faction)), seats[0] if seats else None)
-
-
-def cohorts_raisable(w, person: str) -> tuple:
-    """`((cohort id, weight, {site kind: best condition}), ...)` for each cohort `person` may raise for the faction he commits to, in id order: `world_q.levy_cohorts`, the one owner (the
-    menu lists no row the fold refuses for want of a seat)."""
-    return world_q.levy_cohorts(w, person)
-
-
-def _empty_army(faction: str, strategy: str = "line", doctrine: str = "balanced") -> dict:
-    """The content an army is minted with (`_army_mintable` checks it is well formed and empty). The key set is
-    `rosters.yaml: record_kinds.army`; `line` is the neutral strategy, which `order_unit` changes; the commander's `create_record` names the doctrine (B22.32: a key of `references/troops.yaml: doctrines`)."""
-    return {"faction": faction, "strategy": strategy, "trained": (), "units": (), "commander_post": None, "doctrine": doctrine, "footing": "peace"}
-
-
 def menu(w, actor: str) -> MilitaryMenu:
     """The military menu for `actor`. Empty (nothing legal, no faction) for a person committed to no faction that has
     an army, and for an unknown person. Read-only."""
@@ -147,37 +113,6 @@ def menu(w, actor: str) -> MilitaryMenu:
                     "standing_order_cap": battle_orders.STANDING_ORDER_CAP},
         advisories=opts["advisories"], commander_posts=tuple(sf["name"] for sf in sfs), officers=faction_officers(w, faction),
         unofficered=opts["unofficered"], post_names_no_unit=opts["post_names_no_unit"])
-
-
-def act_for(w, actor: str, verb: str, **payload: Any) -> Act:
-    """The Act that gives one army command. `verb` is `create_record` (mint the faction's empty army; the payload may name its
-    `strategy` and its `doctrine`) or one of the six army verbs, whose payload is the command (`recruit`: cohort, troop_type, count;
-    `form_unit`: name, troop_type, role?; `assign_troops`: name, cohort, count (negative releases); `order_unit`: name and
-    any of role, posture, target, standing_orders (`((trigger, behaviour[, ally]), ...)` from `menu`'s `vocabulary`), post, officer (one of `menu`'s `officers`), or strategy alone, or
-    `commander_post` alone (one of `menu`'s `commander_posts`); `disband_unit`: name; `discharge_troops`: cohort,
-    troop_type, count). The army is the actor's faction's. `recruit` and `discharge_troops` carry `via`: the actor's seat that may levy the cohort. The id is derived from the tick, the actor, the verb and the
-    payload (the same command gives the same id; folding it twice applies it twice). Builds, does not check: the fold's refusals are the check."""
-    faction = faction_holding(w, actor)
-    if verb == "create_record":
-        home = world_q.home_of(w).get(actor)
-        rid = f"army_{faction}_{w.tick}"
-        while rid in w.records:                       # a dead holder's army is still a Record; never overwrite it
-            rid += "_"
-        body = {"record": rid, "kind": "army", "rung": home,
-                "subject_matter": _empty_army(faction, payload.get("strategy", "line"), payload.get("doctrine", "balanced"))}
-    elif verb in ARMY_VERBS:
-        rid = world_q.army_of(w, faction)
-        if rid is None:
-            raise ValueError(f"{faction!r} has no army to {verb}: mint one first")
-        body = {"subject": rid, **payload}
-    else:
-        raise ValueError(f"{verb!r} is not an army command (known: create_record, {', '.join(sorted(ARMY_VERBS))})")
-    if verb in _SEATED_VERBS:                         # B21.59: a levy is exercised through a seat (`verb_table.yaml`: `remit:dispatch`)
-        via = _levy_seat(w, actor, faction, payload.get("cohort"), verb)
-    else:
-        via = None
-    key = hashlib.sha1(repr((w.tick, actor, verb, sorted(body.items(), key=lambda kv: kv[0]))).encode()).hexdigest()[:10]
-    return Act(id=f"mil_{key}", actor=actor, verb=verb, payload=body, via=via)
 
 
 def callback(w, select: Callable[[MilitaryMenu], list]) -> Callable[..., list]:

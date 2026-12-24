@@ -119,7 +119,8 @@ def test_a_covenant_mints_a_dispensation_naming_the_proposition_held_by_its_make
     assert rec.kind == "dispensation"
     assert rec.subject_matter["terms"] == pid
     assert list(rec.subject_matter["to"]) == [OTHER]
-    assert rec.subject_matter["force"] is None, "B21.56: `force` is the issuing draw's band, written by `_eff_issue` alone"
+    offered = next(e for e in w.log if e.kind == "covenant.offered")
+    assert offered.degree is not None and rec.subject_matter["force"] == offered.degree, "B28.09 (#747): the drafting is drawn and its band is the instrument's `force`"
     assert rec.rung == w.offices[SEAT].rung, "drawn up at the exercised seat's rung"
     assert rec.stages, "the term is wound (H-80's default for an act declaring none)"
     assert hold_force(w, "rec:cv_c").subject == DUKE, "the mint holds only the maker (K-54)"

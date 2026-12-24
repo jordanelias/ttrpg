@@ -71,7 +71,7 @@
       "kind": "callable",
       "entry": "query",
       "verb": null,
-      "needed_by": "engine/season/harness/army_presets.py \u2014 the preset orders of battle for factions nobody plays (ED-IN-0306 phase 5c, shipped off: nothing in the season loop calls it) build the typed input record (`ArmyPresetQuery`, `queries/inputs.py`: the faction, the cohorts it may raise with their weights and training Sites, `condition_scale`, and the other armies' records) and call this entry by role string through `engine.substrate.composition.require`, turning the returned commands into acts for the faction's leader. Declared in `world_q.QUERY_ENTRIES` and held by `manifest/registrar.py::require_entries`, as `mass_battle.army` is."
+      "needed_by": "engine/season/boot/army_presets.py \u2014 the preset orders of battle for factions nobody plays (ED-IN-0306 phase 5c, shipped off: nothing in the season loop calls it) build the typed input record (`ArmyPresetQuery`, `queries/inputs.py`: the faction, the cohorts it may raise with their weights and training Sites, `condition_scale`, and the other armies' records) and call this entry by role string through `engine.substrate.composition.require`, turning the returned commands into acts for the faction's leader. Declared in `world_q.QUERY_ENTRIES` and held by `manifest/registrar.py::require_entries`, as `mass_battle.army` is."
     },
     "mass_battle.resolve_field": {
       "target": "modules.mass_battle.massbattle:resolve_field",

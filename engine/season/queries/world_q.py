@@ -3581,7 +3581,7 @@ def raisable_by(w: World, cohort_id: str, faction: str) -> bool:
 def levy_cohorts(w: World, person: str) -> tuple:
     """B22.19: `((cohort id, weight, {site kind: best condition}), ...)`, in id order -- THE COHORTS `person` MAY LEVY FOR THE FACTION HE COMMITS TO, the fact the army module's `recruit_limit` needs about
     a place. A cohort is listed when the faction may raise it (`raisable_by`) AND a seat of his that grants the muster act may levy it (`state/gate.py::may_levy`, B21.59: the seat is the exercise, never the
-    membership). The one owner: `army_state` and `harness/military_menu.py::cohorts_raisable` both read it."""
+    membership). The one owner: `army_state` and `boot/army_presets.py::cohorts_raisable` both read it."""
     TRACE.query("levy_cohorts", "resolver")
     faction = faction_holding(w, person) if person in w.persons else None
     if faction is None:
@@ -3693,7 +3693,7 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
     MARCH: one that lost never arrived, so nothing occupies and nothing is seized. Occupation is PRESENCE (R-6, ruled
     for settlements at #453), but not presence by the holder's leave nor presence an entry draw read as a trespass (`occupies`, B23.05; A-68,
     A-70); people placed on a territory by a `move` occupy it as presence does. A held TOWN taken
-    without a won field this lap goes to the faction with strictly more persons mustered there (CP-T09-04 (b), Pax Pamir's rule);
+    without a won field this lap goes to the faction with strictly more heads (`Person.weight`) mustered there (CP-T09-04 (b), Pax Pamir's rule);
     after a won field the licence is unchanged; a territory's is `occupies` alone. An UNHELD town (`unheld=True`) has no holder to outnumber, so the seat's
     people there must be strictly more than EVERY other faction's `mustered` there (B21b.06, CP-T09-04 (a); HR-4's first residue: every mustered faction counts;
     its second, two armies arriving at one empty target, is a stated limit -- the licence goes to the one faction that outnumbers). B21b.04, the limit: "a won field" is a `field.won` in `w.log` at this `w.tick` whose causing
@@ -3721,6 +3721,9 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
     # the territory is the subtree's (the holder's people in the territory's other towns count against the army), a harder test than seizing the territory
     # itself, which `occupies` alone licenses [ASSUMPTION; medium; Jordan to correct; revert: the plurality at every held place, or at the town alone].
     if town:
+        def heads(ids) -> int:                  # WAR/2 (W6): PEOPLE ARE COUNTED BY `Person.weight`, the heads each stands for, never by entries in a list
+            return sum(w.persons[p].weight for p in ids)
+
         held = governing_hold(w, rid)
         places = [rid] + ([held.object] if held is not None and held.object != rid and occupies(w, held.object, mine) else [])
         # B21b.06 (CP-T09-04 (a), HR-4's first residue; [ASSUMPTION; medium; Jordan to correct; revert: an unheld town's rival count 0, one seat person licenses it]): an
@@ -3728,9 +3731,9 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
         # the rival is the most of them (`faction_props`, the one owner of what a faction is); a held town's rival is still the holder's alone.
         def rivals(at: str) -> int:
             if holder:
-                return len(mustered(w, at, holder))
-            return max((len(mustered(w, at, f)) for f in faction_props(w) if f != mine), default=0)
-        if not any(march_at_band(w, at, WON) or len(people if at == rid else seat_people_at(w, via, at)) > rivals(at)
+                return heads(mustered(w, at, holder))
+            return max((heads(mustered(w, at, f)) for f in faction_props(w) if f != mine), default=0)
+        if not any(march_at_band(w, at, WON) or heads(people if at == rid else seat_people_at(w, via, at)) > rivals(at)
                    for at in places):
             return None
     return mine
@@ -6470,9 +6473,12 @@ def fronts_known(w: World, p: Person) -> tuple:
     reaches it, the target is HELD BY THE SEAT'S FACTION (`holder_faction_of`) or the MARCHING SIDE is the seat's faction (`faction_holding(doer)`; a claim that names no doer says
     no side, so only the first arm reads it). It reads no army, no field and no other man's ledger -- what he has heard of marches is what he knows of fronts -- and the purview
     conjunct is `marshal`'s own `authority` clause, so a front is never offered a place the fold would refuse as `marshal.unauthorized`. `()` for a man who holds no such seat
-    or has heard of no march, and then the output is byte-identical."""
+    or has heard of no march, and then the output is byte-identical.
+
+    WAR/2 (change 20): OF SEVERAL CLAIMS ABOUT ONE PLACE THE NEWEST THAT NAMES AN ATTACKER IS READ, so a later one naming none does not hide the front."""
     kind = VERB_TABLE["march"].emits_at(DECLARED)[0]
-    named = {c.subject: c for c in p.ledger if c.predicate == kind and c.subject in w.rungs}
+    named = {c.subject: c for c in sorted((c for c in p.ledger if c.predicate == kind and c.subject in w.rungs),     # newest by when heard, not by
+                                          key=lambda c: (c.doer is not None, c.when, c.lap))}                           # ledger position, which eviction re-sorts
     if not named:
         return ()
     out: set = set()
@@ -8551,24 +8557,34 @@ def contradicted_tellers(w: World, p: Person, since: Optional[tuple] = None) -> 
     telling on it, and at `record_gain` 0, where a contradicted teller reads neutral. ⚠ IT READS `p`'S OWN LEDGER AND WRITES NOTHING."""
     floor = landing_floor(w, since)
     fresh = [c for c in p.ledger if c.firsthand and is_cell(c) and (c.when, c.lap) >= floor]
-    if not fresh:
-        return []
-    cells = {(c.subject, c.predicate) for c in fresh}
-    told = [t for t in p.ledger if t.teller is not None and t.teller != p.id and (t.subject, t.predicate) in cells]
-    if not told:
+    heard = [t for t in p.ledger if t.teller is not None and t.teller != p.id and is_cell(t) and (t.when, t.lap) >= floor]
+    if not fresh and not heard:
         return []
     tick, below = w.tick, {}                  # `below`: teller -> is his record under neutral (read once per teller)
-    out = []
+
+    def caught(teller) -> bool:
+        if teller not in below:
+            below[teller] = record_of(p, teller, w.fixtures, tick) < 1.0
+        return below[teller]
+    out, asked = [], set()
+    cells = {(c.subject, c.predicate) for c in fresh}
+    told = [t for t in p.ledger if t.teller is not None and t.teller != p.id and (t.subject, t.predicate) in cells]
     for c in fresh:
         tellers: list = []
         for t in told:
-            if (t.subject, t.predicate) == (c.subject, c.predicate) and t.teller not in tellers and contradicts(t, c):
-                if t.teller not in below:
-                    below[t.teller] = record_of(p, t.teller, w.fixtures, tick) < 1.0
-                if below[t.teller]:
-                    tellers.append(t.teller)
+            if (t.subject, t.predicate) == (c.subject, c.predicate) and t.teller not in tellers and contradicts(t, c) and caught(t.teller):
+                tellers.append(t.teller)
+                asked.add(t.id)
         if tellers:
             out.append(Question(f"q:liar:{c.id}", "claim_landed", tuple(tellers), c.id))
+    # v17 NEWS/5: A LIE MET BY WHAT HE ALREADY SAW -- each newly told cell against his belief among his own firsthand claims of it observed no earlier than the season he
+    # heard it (an older sighting may be stale, and an honest teller is not caught over it). A claim stores no time of observation, so a teller's own stale figure is not told apart.
+    for t in heard:
+        if t.id in asked:
+            continue
+        mine = [c for c in p.ledger if c.firsthand and (c.subject, c.predicate) == (t.subject, t.predicate) and c.when >= t.when]
+        if mine and contradicts(t, LedgerReader(mine, tick=tick).belief_among()) and caught(t.teller):
+            out.append(Question(f"q:liar:{t.id}", "claim_landed", (t.teller,), t.id))
     return out
 
 
