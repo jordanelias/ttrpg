@@ -575,7 +575,7 @@ DEFAULT_FIXTURES = Fixtures(
     standing_band_floors=(500,),       # `H-223`, swept () (control) / (500,) (SHIPPED) / (250, 500, 750)
     # REM-50: WHERE A SETTLEMENT'S HUNGER BANDS FALL, in whole SEASONS OF FOOD ON HAND: the first floor is
     # `hungry`'s, the second `lean`'s (`world_q.HUNGER_FLOOR_BANDS`); `starving` (a shortfall in the next
-    # draw) is not a floor. Read ONLY by `world_q.hunger`, a report the loop never reads. `()` is the
+    # draw) is not a floor. Read ONLY by `world_q.hunger`; `loop/matter.py::_hardship_crossings` reads its `starving`, `fed` and `empty`. `()` is the
     # CONTROL: no floor band, so `starving` or `fed`.
     # [JUSTIFIED: engine/season/hole_register.yaml H-242 -- `site: Fixtures hunger_band_floors`, graded `assumption`; no document gives where a settlement's hunger bands fall, so the floors are injected and swept () / (1, 2) / (2, 4)]
     hunger_band_floors=(1, 2),         # `H-242`, swept () (control) / (1, 2) (SHIPPED) / (2, 4)
@@ -584,6 +584,13 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; Jordan to correct; revert: `0`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-2276 -- `site: Fixtures dearth_store_seasons`, graded `assumption`; no document gives the number, the card ships 2]
     dearth_store_seasons=2,            # `H-2276`, swept 0 (control) / 1 / 2 (SHIPPED) / 4
+    # v17 HARDSHIP/1: THE SHARE OF THE REALM'S PEOPLED SETTLEMENTS, as (numerator, denominator), whose hunger makes a dearth and ends one. Read ONLY by
+    # `loop/matter.py::_hardship_crossings`: a dearth begins when the hungry towns reach the first and ends when they fall below the second.
+    # [ASSUMPTION; Jordan to correct]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2309 -- `site: Fixtures dearth_opens_share`, graded `assumption`; no document gives how much of a realm must starve for it to be a dearth]
+    dearth_opens_share=(1, 2),         # `H-2309`, swept (1, 4) / (1, 2) (SHIPPED) / (3, 4)
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2310 -- `site: Fixtures dearth_closes_share`, graded `assumption`; no document gives how far hunger must recede for a dearth to be over]
+    dearth_closes_share=(1, 4),        # `H-2310`, swept (1, 10) / (1, 4) (SHIPPED) / (1, 2)
     # S12.1 gates verbs on `condition` against per-kind band FLOORS. S22 assigns "band
     # coefficients" and "the obstacle floor" to params; the params document proposes NO
     # VALUES, so these are harness fixtures and A31c sweeps them. S42.2.1 names "three band
@@ -891,7 +898,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `uniform`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1282 -- `site: Fixtures training_mode`, graded `assumption`; the arm ships `ground` (R04.c4/2, ruling: nothing ships turned off), `uniform` is the control]
     training_mode="ground",            # `H-1282`, swept uniform (the control) / ground (SHIPPED) / ground with no row (the failure arm: nothing is planted)
-    # B22.23 (`14_VERBS_MILITARY_C` Edit 7; `04_MB_playable_field_scenario`'s one fixture): WHETHER, AND HOW FULL, THE ARMIES ARE AT THE WORLD'S MAKING (`boot/realm.py::build_realm`, through `harness/army_presets.py::install`).
+    # B22.23 (`14_VERBS_MILITARY_C` Edit 7; `04_MB_playable_field_scenario`'s one fixture): WHETHER, AND HOW FULL, THE ARMIES ARE AT THE WORLD'S MAKING (`boot/realm.py::build_realm`, through `boot/army_presets.py::install`).
     # `off` (the control) holds none, so nobody forms an army verb; `empty` has each faction's first leader who may wage mint an EMPTY army through the fold, which its commander then raises and
     # organises with the six verbs by his own choice; `mustered` is the whole preset army (`install`'s plan), the world-gen arm. Closed (`CLOSED_ARMS`).
     # [ASSUMPTION; medium; Jordan to correct; revert: `off`]
