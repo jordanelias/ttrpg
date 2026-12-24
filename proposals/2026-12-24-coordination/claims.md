@@ -89,3 +89,11 @@ Started 09:06 to 09:08 UTC:
 | content: law, orders, claims | 01Ub36iMk3mVW7xt4fMxi7Ek | claude/content-law | H-2251..2255 | QUEUED |
 
 Merged 09:25 UTC after one combined run (554 passed; the 3 failures are stored results NEWS moved): PRs 787, 788, 789, 794 (NEWS/2, /3, /5, /4), 803 (people and boot test repair), 804 (WAR/2). PINS owes: `test_claim_fade_as_read` fade count, `test_strife_credit` realm hash, `test_task_draw` arm-off hash.
+
+09:48 UTC Dec 24. Merged: PRs 807 (PROMPTED, S2), 808 (BONDS/1), after 758 passed and 6 stored results moved or already red. PINS owes, added: `test_go07_canonical_digest` control, `test_scene_sequence` hash, `test_scene_store` realm hash, five `test_oracle_pins` registry digests.
+DAYS-DATA/1 and /2 are complete and inside `claude/days-spine` (PR 802 closed). DAYS-CORE steps 1 to 4 pushed: seed 0, one season, about 2,900 acts in play against about 410, about 2.5 minutes of machine time against half a minute.
+
+For Jordan, found by sessions and not decided:
+- DAYS-CORE assumption: the computed chooser does an act that spends neither five only if it scores above zero, and gives one order per matter per stretch.
+- DAYS-DATA: "beneath" means a seat the giver may dismiss, so the King acting as King does not order his Spymaster, Royal Marshal or Steward.
+- BONDS/1: a declined offer judges nobody and is held against the one who asked (assumption).
