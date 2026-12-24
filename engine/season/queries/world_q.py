@@ -9278,6 +9278,10 @@ class WorldReader:
             # reads `floors[use]` and the reading collapses to the prose.
             return min(floors.values())
         if stem == "contain.path":
+            # ED-SE-0076: A PERSON WITH NO LOCATION (a razing closed his `contain`, H-228) MAY SET OUT FOR ANY RUNG -- there is no ground to have no road from.
+            # `audience` and `room` are still asked of the destination.
+            if subject in w.persons and place_of(w, subject) is None:
+                return True if arg in w.rungs else UNKNOWN
             if subject not in w.rungs or arg not in w.rungs:
                 return UNKNOWN
             if subject == arg:

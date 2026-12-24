@@ -29,6 +29,7 @@ CROWN = "fac_valorsmark"
 TOWN = "set_s_016"            # Hafenmark-held; no Crown member stands there at build
 ACTOR, SEAT = "p_npc_036", "off_royal_marshal"   # a Crown seat granted `dispatch` (the Spymaster's grant is `issue` alone, B21.03); his army stands at `set_s_001`
 ORIGIN = "set_s_001"          # the Crown town the army marches from (the Marshal's home)
+DEST = "set_s_002"            # a settlement with room for the razed town's cohort (`set_s_001` is full)
 
 
 def _fold(w, act, encounter=False):
@@ -204,11 +205,11 @@ def test_a_razed_resident_may_set_out_for_another_place():
     cohort = f"cohort_{TOWN}"
     assert _raze(w) == ["rung.razed", "site.razed"]
     assert world_q.place_of(w, cohort) is None
-    assert world_q.WorldReader(w, cohort).read(cohort, f"contain.path:{ORIGIN}") is True
+    assert world_q.WorldReader(w, cohort).read(cohort, f"contain.path:{DEST}") is True
     d = SeasonDriver(w)
-    out = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="mg1", actor=cohort, verb="migrate", payload={"to": ORIGIN}), Resolution("Success", {}))
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="mg1", actor=cohort, verb="migrate", payload={"to": DEST}), Resolution("Success", {}))
     assert [e.kind for e in out] == ["residence.changed"]
-    assert world_q.place_of(w, cohort) == ORIGIN
+    assert world_q.place_of(w, cohort) == DEST
 
 
 def test_a_razed_resident_learns_their_place_was_destroyed():
