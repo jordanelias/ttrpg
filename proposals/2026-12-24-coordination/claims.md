@@ -97,3 +97,7 @@ For Jordan, found by sessions and not decided:
 - DAYS-CORE assumption: the computed chooser does an act that spends neither five only if it scores above zero, and gives one order per matter per stretch.
 - DAYS-DATA: "beneath" means a seat the giver may dismiss, so the King acting as King does not order his Spymaster, Royal Marshal or Steward.
 - BONDS/1: a declined offer judges nobody and is held against the one who asked (assumption).
+
+12:35 UTC Dec 24. Merged since the last note: PRs 798, 805, 809, 810, 811, 812, 828. Under attribution (full run of 5,345 on df6dcab04 plus eight branches: 57 failed, 47 of them also on base): PRs 793, 814, 819, 820, 821, 822, 823, 818.
+READ-2 final at 806545a9: R-01.a holds in neither form (seed 0: 90 of 97 arcs; two-of-three: 94 of 97, ARC-43, SCN-03 and SCN-13 failing); R-05.a and R-06.a do not hold.
+Open gap, not fixed: `tie` binds its target from the referent, so no absent-person filter reaches it.
