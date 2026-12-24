@@ -307,24 +307,34 @@ def test_an_answering_speak_meets_answer_ob():
     assert checked == 24 and any("answer" in t for _, t in seen) and any(o == 0.0 for o, _ in seen), (checked, seen[:3])
 
 
-def _petition_to(addressee: str, grants: tuple = ("determine",)):
-    """`test_in45_carry`'s filed petition with a second duchy `D2` under the realm, whose seat `grants` and is held by `p_other`; `p_low`, at home in `D`, holds the petition, addressed to `addressee`."""
+def _petition_to(addressee: str, grants: tuple = ("determine",), party_home: str = "", rungless: str = ""):
+    """`test_in45_carry`'s filed petition with a second duchy `D2` under the realm, whose seat `grants` and is held by `p_other`; `p_low`, at home in `D`, holds the petition, addressed to `addressee`. `party_home`
+    moves the accused (`p_mid`) there; `rungless` also seats that person on the fixture's rungless office."""
     w, d = CARRY._world()
     w.rungs["D2"] = Rung("D2", "duchy")
     w.add_tenure(Tenure("t_d2", "D2", "R", "contain", since=0))
     w.offices["off_far"] = Office("off_far", "Duke", "D2", list(grants), faction="Valorsmark")
     w.add_tenure(Tenure("t_far", "p_other", "off_far", "hold", since=0))
+    if party_home:
+        for t in w.tenures:
+            if t.subject == CARRY.PARTY and t.kind == "contain" and t.live:
+                t.until = w.tick
+        w.add_tenure(Tenure("t_moved", CARRY.PARTY, party_home, "contain", since=0))
+    if rungless:
+        w.add_tenure(Tenure("t_rungless", rungless, "off_dicastery", "hold", since=0))
     out = _fold(w, d, Act(id="file", actor=CARRY.PETITIONER, verb="petition", payload={"record": CARRY.PETITION, "subject": CARRY.PARTY, "to": addressee, "from": "Hh"}))
     assert [e.kind for e in out] == ["petition.filed"], out
     return w
 
 
-@pytest.mark.parametrize("addressee,grants,room", [
-    ("p_other", ("determine",), "D2"),     # a judge in another duchy: the paper is heard at his bench, not at the carrier's home
-    ("p_other", ("issue",), None),         # his seat's ground has no bench above it: no venue, though the carrier's own duchy has one
-    ("p_high", ("determine",), "D"),       # CONTROL: the addressee's seat is the home duchy's
-    ("p_mid", ("determine",), "D"),        # he holds no seat: the walk starts where he is
+@pytest.mark.parametrize("case,room", [
+    (dict(addressee="p_other", party_home="D2"), "D2"),   # a judge in another duchy, the accused on his ground: heard at his bench, not at the carrier's home
+    (dict(addressee="p_other"), None),                    # the same bench cannot bind a man who is not on its ground
+    (dict(addressee="p_other", grants=("issue",)), None), # no bench up the addressee's chain, though the carrier's duchy has one
+    (dict(addressee="p_king"), None),                     # he holds no seat: the walk starts where HE is (the realm), not where the carrier is
+    (dict(addressee="p_mid", rungless="p_mid"), "D"),     # a seat at no rung is no starting point: the walk starts where he is
+    (dict(addressee="p_high"), "D"),                      # CONTROL: the addressee's seat is the home duchy's
 ])
-def test_a_petition_is_heard_where_its_addressee_sits(addressee, grants, room):
-    venue = world_q.petition_venue(_petition_to(addressee, grants), CARRY.PETITIONER, CARRY.PETITION)
+def test_a_petition_is_heard_where_its_addressee_sits(case, room):
+    venue = world_q.petition_venue(_petition_to(**case), CARRY.PETITIONER, CARRY.PETITION)
     assert (venue and venue[0]) == room, venue

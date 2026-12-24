@@ -857,6 +857,10 @@ def _req_convene(w: "World", a: "Act") -> bool:
     `WorldReader.read`) for whatever next needs it typed; this predicate reads the same roster
     ordinal directly rather than smuggling a second stem in to dodge the constant."""
     d = a.payload if isinstance(a.payload, dict) else {}
+    # v17 COURTS/1: no sitting for a date behind the tick, with a venue or without one. A date of this tick still fires at the next CALENDAR, so it is ahead.
+    when = int(d.get("when", w.tick + 1))
+    if when < w.tick:
+        return _refuse("a convene for a past date", f"{a.actor} for {when} at {w.tick}")
     if d.get("subject") is None:
         return True                        # §6.2's carve-out: tested on the RAW key, before the read below
     subject = subject_of(a)                # a non-string `subject` (a list is unhashable) reads as "": refused, never raised
@@ -867,13 +871,10 @@ def _req_convene(w: "World", a: "Act") -> bool:
     if RUNG_KINDS.index(r.kind) <= 0:
         return _refuse("a convene at a person-rung (an address, not a place)",
                        f"{a.actor} at {subject!r}")
-    # v17 COURTS/1: a seat calls a sitting only on its own ground (`scope_reaches`: `sits_over`, the bench's test, or purview for a seat with no authored ground) and for no date behind the tick. A date of this tick still fires at the next CALENDAR, so it is ahead.
+    # v17 COURTS/1: a seat calls a sitting only on its own ground (`scope_reaches`: `sits_over`, the bench's test, or purview for a seat with no authored ground).
     seat = w.offices.get(a.via)
     if seat is not None and not scope_reaches(w, seat, subject):
         return _refuse("a convene outside the seat's ground", f"{a.actor} through {a.via} at {subject!r}")
-    when = int(d.get("when", w.tick + 1))
-    if when < w.tick:
-        return _refuse("a convene for a past date", f"{a.actor} at {subject!r}, for {when} at {w.tick}")
     return True
 
 
