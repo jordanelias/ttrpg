@@ -12739,10 +12739,16 @@
                 "of": "to",
                 "relation": "individual",
                 "conjunct": "individual"
+              },
+              {
+                "form": "relation",
+                "of": "to",
+                "relation": "with",
+                "conjunct": "with"
               }
             ]
           },
-          "requires_typed_note": "B21b.16: TWO CONJUNCTS, each on an existing form. `party` -- `petition`'s: the counterparty exists and is a person (only a person swears, AX-1). `individual` -- `challenge`'s and `conceal`'s stem, asked of `to`: ONE PERSON AND NOT A COHORT (`Person.is_cohort`). \u26a0 A GUARD IS A RETAINER ALREADY AND THE OFFER MUST NOT REACH ONE: the default realm's three guard cohorts (`boot/realm.py::seat_guards`, weights 4, 2, 2) are populations sworn to their principal's seat as a post, so a rival seat retaining one would put the same men in two armies (`gate.may_muster`'s `oblige` clause) and double-count the weight the principal's seat stands on (`world_q.guard_weight`). The stem is WORLD-ONLY (a weight can fall), so the person-side reader answers UNKNOWN for a man other than himself and the row still forms on a guard's id; the fold refuses it BEFORE the draw. THE REST IS THE EFFECT'S (`loop/effects_governance.py::_eff_retain`): the seat's `binds` is a rostered basis, the man does not hold the seat, he has no live `oblige` to it already (one edge per pair) and holds no ban within its reach, `_req_oblige`'s clauses read of the retained man; the cell cannot say `not`. A refusal at any is `retain.refused`, nothing opened.",
+          "requires_typed_note": "B21b.16: TWO CONJUNCTS, each on an existing form. `party` -- `petition`'s: the counterparty exists and is a person (only a person swears, AX-1). `individual` -- `challenge`'s and `conceal`'s stem, asked of `to`: ONE PERSON AND NOT A COHORT (`Person.is_cohort`). \u26a0 A GUARD IS A RETAINER ALREADY AND THE OFFER MUST NOT REACH ONE: the default realm's three guard cohorts (`boot/realm.py::seat_guards`, weights 4, 2, 2) are populations sworn to their principal's seat as a post, so a rival seat retaining one would put the same men in two armies (`gate.may_muster`'s `oblige` clause) and double-count the weight the principal's seat stands on (`world_q.guard_weight`). The stem is WORLD-ONLY (a weight can fall), so the person-side reader answers UNKNOWN for a man other than himself and the row still forms on a guard's id; the fold refuses it BEFORE the draw. THE REST IS THE EFFECT'S (`loop/effects_governance.py::_eff_retain`): the seat's `binds` is a rostered basis, the man does not hold the seat, he has no live `oblige` to it already (one edge per pair) and holds no ban within its reach, `_req_oblige`'s clauses read of the retained man; the cell cannot say `not`. A refusal at any is `retain.refused`, nothing opened. BONDS/3 (v17, W3): a THIRD conjunct, `relation` of `to`, `with` -- the offer is made in person, and the fold refuses it where the invited person is not there. \u26a0 Formation does not yet filter it: this cell binds no `subject`, and `decision/options.py`'s presence filter does not read a `to` that is the referent.",
           "counterparty": "to",
           "counterparty_note": "THE PERSON OFFERED SERVICE IS THE SECOND SIDE: the contest's opponent (`loop/resolve.py::_contest` reads `row.counterparty`), the man who may refuse, and the man whose `oblige` a won offer opens. An offer to oneself is declined person-side and refused by the fold's `counterparty` clause (`petition`'s precedent).",
           "writes": {
@@ -12784,6 +12790,9 @@
               "retain.refused"
             ],
             "individual": [
+              "retain.refused"
+            ],
+            "with": [
               "retain.refused"
             ],
             "write": [
@@ -12845,10 +12854,16 @@
                 "of": "to",
                 "relation": "individual",
                 "conjunct": "individual"
+              },
+              {
+                "form": "relation",
+                "of": "to",
+                "relation": "with",
+                "conjunct": "with"
               }
             ]
           },
-          "requires_typed_note": "B21b.18: THREE CONJUNCTS, each on an existing form. `target` and `party` -- `petition`'s `existence` of a person, asked of the seat-holder and of the invitee. `individual` -- `challenge`'s and `retain`'s stem, asked of `to`: ONE PERSON AND NOT A COHORT (a guard is a population sworn to a post, and is no man to plot with). THE REST IS THE EFFECT'S (`loop/effects_information.py::_eff_conspire`): the target holds a seat, the plotter, the invitee and the target are three men, and on a held plot the act is about the plot's own target and the invitee is not committed to it already; the cell cannot say `not`. A refusal at any is `plot.refused`, nothing opened.",
+          "requires_typed_note": "B21b.18: THREE CONJUNCTS, each on an existing form. `target` and `party` -- `petition`'s `existence` of a person, asked of the seat-holder and of the invitee. `individual` -- `challenge`'s and `retain`'s stem, asked of `to`: ONE PERSON AND NOT A COHORT (a guard is a population sworn to a post, and is no man to plot with). THE REST IS THE EFFECT'S (`loop/effects_information.py::_eff_conspire`): the target holds a seat, the plotter, the invitee and the target are three men, and on a held plot the act is about the plot's own target and the invitee is not committed to it already; the cell cannot say `not`. A refusal at any is `plot.refused`, nothing opened. BONDS/3 (v17, W3): a FOURTH conjunct, `relation` of `to`, `with` -- the invitation is made in person; it is formed only on a person believed present and refused in the fold where they are not.",
           "counterparty": "to",
           "counterparty_note": "THE MAN INVITED IS THE SECOND SIDE: the contest's opponent (`loop/resolve.py::_contest` reads `row.counterparty`), the man who may refuse, and the man whose `commit` a won invitation to a held plot opens. An invitation to oneself is declined person-side and refused by the fold's `counterparty` clause (`petition`'s precedent).",
           "writes": {
@@ -12893,6 +12908,9 @@
               "plot.refused"
             ],
             "individual": [
+              "plot.refused"
+            ],
+            "with": [
               "plot.refused"
             ],
             "write": [
