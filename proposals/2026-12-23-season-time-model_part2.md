@@ -13,7 +13,8 @@ season. The model below was drafted (part 7) and critiqued (part 8); it is Claud
 
 **Out of date in two places, by Jordan's later position (2026-12-24, "I think"): time is counted in days, with
 travel; and the count-based cap is for administrative acts that are not orders. A revised model is not yet
-drafted: whether meetings and fights keep any count is being asked.**
+drafted: Jordan has since put a fuller idea of the season (§8, 25), which an adjudication in the coordinating
+session is testing. Scheduling here is held until it returns.**
 
 > A season is five turns. You have five encounters to use in it. A seat gives a few more, only for answering
 > callers. Each turn has two halves. A meeting or a fight takes half. A trial, a treaty sitting, a field battle or a
@@ -250,3 +251,26 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
 24. "2 I think it should be days-based with travel accounted for. I think the count-based cap should be for
     administrative verbs that are not orders like petitioning, etc" (2026-12-24, typed in the coordinating
     session and read there; to: "Does answering an event that arrives mid-season use up an encounter?")
+25. (2026-12-24, typed in the coordinating session and read there; an idea, not a ruling: "hm. this is hard.")
+
+    > I think the idea is thus:
+    > (1) there is a cap on the amount of paperwork that can be produced to prevent spamming
+    > (2) verbs that call forward interactions/events that are processed by subsystems cost days of time
+    > (3) verbs that are administration or orders are queued for processing at season start
+    >
+    > each season you have a starting slate of actions/orders/verbs that you plan to perform that occur along a
+    > calendar based schedule. the starting slate is preliminary, you submit alongside all other characters, then
+    > there's a reconciliation phase to make the calendar work for everyone where the player gets to
+    > confirm/deny/change their schedule as required in order for the game to process correctly while allowing
+    > player agency?
+    >
+    > so you can do all of your faction and settlement management without eating up any time/slots, but it gets
+    > executed/performed throughout the season in probabilistic propagation if fiat isn't reasonable
+    >
+    > and then you have your actions/events you queue where you interact directly with other characters through
+    > fieldwork or duration based verbs and subsystems and stuff?
+    >
+    > hm. this is hard. pass this idea to fable to adjudicate by logic stress testing and extrapolating and
+    > precedent comparison without pattern matching. it needs to be a blend of crusader kings and romance of the
+    > three kingdoms? or the game is just continuous running but gets broken into season chunks for accounting?
+
