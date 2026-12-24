@@ -302,39 +302,23 @@ class SeasonDriver:
                actorless: Optional[list[Event]] = None,
                contest_max_depth: Optional[int] = None,
                host: Optional[Any] = None) -> dict:
-        """`U2` / `R-03`: **a season is R LAPS, and MATTER and CALENDAR are not among them.**
+        """v17 M.C (Jordan, R9, R14, R23): **A SEASON IS NINETY DAYS, RUN IN `season_laps` STRETCHES OF CONSECUTIVE DAYS** (a stretch is what `lap` counts).
 
-        R-03 reads *seasons must tick scene-by-scene, so what occurs after one scene can impact
-        the next scene*. DELIBERATE, RESOLVE and WITNESS run once per lap, so what happens in one
-        scene reaches a later scene inside the same season.
+        Each stretch: CALENDAR fires the dates whose day falls in it; everyone chooses ONCE; then, for each day that holds acts, in order, those acts are resolved, their fights
+        fought and their Events logged; then WITNESS runs once. So what happens in one stretch reaches a later one of the same season (R-03), and what happens on day 3 stands in the
+        log that day 15 is folded against, though nobody has heard of it yet.
 
-        ⚠ **MATTER AND CALENDAR STAY ONCE PER SEASON, AND THAT IS A LAYER-1 CONSTRAINT RATHER THAN
-        A PERFORMANCE CHOICE.** `01_AXIOMS.md:151` names AX-5's three motions — *"MATTER, BODIES,
-        AND THE FADING OF MEMORY"* — as seasonal, and `04 §C.1:504`'s barrier 1 with D-17/D-21 make
-        a docket that formed five times a season A FOURTH CLOCK. **Laps subdivide ACTS, not
-        matter.** So the wear, the decay and the calendar tick once and the scene tick runs inside
-        them.
+        ⚠ **MATTER, CENSUS AND THE TICK STAY ONCE PER SEASON, AND THAT IS A LAYER-1 CONSTRAINT**: `01_AXIOMS.md` names AX-5's motions as seasonal. A day is a position in the
+        season and not a clock (`04` Part D row 17, as amended): nothing grows or fades because one passed. The driver holds the current one (`self.day`), and a carrier only the day
+        something happened or is due.
 
-        ⚠ **`w.tick` ADVANCES ONCE (D-45, `04:979`), AND `w.draw` RESETS ONCE.** The lap is not a
-        tick: ids stay derived from `(seed, tick, subject, purpose)` and the lap enters through
-        `purpose`, which is what `04 PART D row 35` requires of a new draw (*no counter, no
-        service*). U2's falsifier (d) is an AST scan for exactly one assignment to `w.tick` in this
-        module.
+        ⚠ **`w.tick` ADVANCES ONCE (D-45), AND `w.draw` RESETS ONCE.** Ids stay derived from `(seed, tick, subject, purpose)`, and the day enters through `purpose`.
 
-        ⚠ **THE FREEZE IS PER LAP.** S26.2 freezes the world from the end of MATTER to the start
-        of RESOLVE, and RESOLVE thaws it (`resolve.py`, `w.frozen = False`). With one pass that was
-        one freeze; with R laps each lap re-freezes before its DELIBERATE, which is the same
-        rule applied R times rather than a second rule.
+        ⚠ **THE FREEZE IS PER STRETCH.** S26.2 freezes the world from the end of MATTER to the start of RESOLVE, and RESOLVE thaws it.
 
-        ⚠ **WITNESS RUNS PER LAP AND MATTER'S EVENTS ARE WITNESSED ONCE.** A deposit that only
-        landed at the end of the season could not reach a later lap's deliberation, which is the
-        whole channel R-03 asks for. MATTER's and CALENDAR's events are seasonal, so they join lap
-        0's fan-out and no other — carrying them into every lap would deposit one wear five times.
+        ⚠ **MATTER'S EVENTS ARE WITNESSED ONCE**, in the first stretch, and fall on the season's first day; CALENDAR's in the stretch it opened.
 
-        ⚠ **THE CONTROL IS THE `season_laps = 1`, `scene_budget = 1` ARM**: one lap and one scene, which is the one-pass loop
-        reproduced THROUGH this code path rather than around it. (`H-124`'s `scenes_per_lap = 5`
-        is not that arm: a person whose triage leaves budget UNSPENT empties their queue with
-        remainder left, so a later lap asks them again.)
+        ⚠ **THE CONTROL IS `season_laps` 1**: one stretch of the whole season.
 
         ⚠ `host` (v10 REM-31, IN-46: the grid mode's suspension) IS THE PLAYABLE MODE'S ONE ARGUMENT
         (`queries/inputs.py::PlayHost`), and it reaches ENCOUNTER ALONE: RESOLVE is called without it, so
@@ -462,9 +446,7 @@ class SeasonDriver:
                 self.stamp_day(_mark, self.day)
                 happened.extend(events)
                 n_acts += len(acts)
-            # MATTER's and CALENDAR's events are seasonal and join the FIRST lap's fan-out only;
-            # the alternative deposits one wear once per lap, which is the fourth clock this
-            # docstring refuses.
+            # MATTER's events are seasonal and join the FIRST stretch's fan-out only: the alternative deposits one wear once per stretch. CALENDAR's join their own stretch's.
             _mark = len(w.log)
             deposits += self.witness(mint_token(w, WriteClass.INTERIOR), pending_matter + happened)
             self.stamp_day(_mark, last)             # what WITNESS logged (its deposits), at the stretch's end
