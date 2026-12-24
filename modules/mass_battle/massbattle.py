@@ -455,7 +455,7 @@ def _cohort_namer(oob):
 _HEADCOUNT_LINE_TYPE = 'light_infantry'
 
 
-def _oob_unit(oob, weight, side, morale_start, foe=None):
+def _oob_unit(oob, weight, side, morale_start, foe=None, retreat_at=None):
     """The Army for a side when the field carries orders of battle (ED-IN-0306). `oob` None -> a single
     `_HEADCOUNT_LINE_TYPE` `UnitRow`, so both sides deploy by the same rule. Its size is the most the side's
     `weight` could put under arms, `under_arms_cap(weight)` (`troop_types/recruitment.py`), NOT the bare weight:
@@ -470,7 +470,12 @@ def _oob_unit(oob, weight, side, morale_start, foe=None):
         sizes, _owners = _cut([max(float(under_arms_cap(weight)), _MIN_TROOPS)])
         oob = OrderOfBattle(tuple(UnitRow(_line_name(i), _HEADCOUNT_LINE_TYPE, t)
                                   for i, t in enumerate(sizes)))
-    return _build_oob_unit(oob, f'side_{side.lower()}', side, morale_start=morale_start, foe=foe)
+    army = _build_oob_unit(oob, f'side_{side.lower()}', side, morale_start=morale_start, foe=foe)
+    if (fall_back := _retreat_orders(retreat_at)):                  # v17 ARMY/3: the side's marshalled fall-back point, to each unit that carries no order of its own
+        for row, unit in zip(oob.units, army.units):
+            if not row.standing_orders:
+                unit.orders = list(fall_back)
+    return army
 
 
 # ─── B20.03 (MGR §4): ONE COMMANDER'S ACTION AT EACH WINDOW OF THE SAME CALL ──────────────────────────────────────────────
@@ -979,9 +984,8 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
 
     CP-T04-02 (`H-361`): `inp.orders` is `(attacker, defender)`, each a record with `retreat_at`, or `None` (B22.32: the order carries no
     `role`; `_role_fields` is the module's, for a caller that names one). A side with `None` is the line it always was, so no order held is today's
-    field. A side that holds an army's order of battle, or faces one, fights as that order says and an order of battle
-    here is not read. CP-T04-03: a side's `retreat_at` is each of its headcount line's units' `own_strength` retreat Order
-    (`_retreat_orders`), on either `units` arm; `'none'`, or no order, is no Order. `_grade` reads the side's concession.
+    field. CP-T04-03: a side's `retreat_at` is each of its headcount line's units' `own_strength` retreat Order
+    (`_retreat_orders`), on either `units` arm, and (v17 ARMY/3) on a field with an order of battle each unit's that carries no standing order of its own; `'none'`, or no order, is no Order. `_grade` reads the side's concession.
 
     B19.22: THE FIELD IS BOUTS WITH LULLS. `inp.max_bouts` bounds the bouts; the loop is in `_run_and_grade` (one `run_battle` a bout, the
     armies' troops, stamina and morale carried on the two `Army`s of this call, `orchestration.between_turn_recovery` the lull between
@@ -1039,8 +1043,8 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
         # ED-IN-0306: a side with an order of battle fights as that order says. Its headcounts are authoritative,
         # so `troops_a`/`troops_b` (the provisioning feed) are not applied to it -- recruiting is what bounds an
         # order of battle's size (phase 2), and scaling it here would silently overrule that.
-        unit_a = _oob_unit(oob_a, weight_a, 'A', morale_a, oob_b)
-        unit_b = _oob_unit(oob_b, weight_b, 'B', morale_b, oob_a)
+        unit_a = _oob_unit(oob_a, weight_a, 'A', morale_a, oob_b, retreat_a)
+        unit_b = _oob_unit(oob_b, weight_b, 'B', morale_b, oob_a, retreat_b)
         # B17.03: an army's parts are its cohorts; a headcount side facing one names none.
         namers = tuple(None if oob is None else _cohort_namer(oob) for oob in (oob_a, oob_b))
     refused = _refusal(unit_a, unit_b)

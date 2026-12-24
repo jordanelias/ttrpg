@@ -174,3 +174,38 @@ def test_an_npc_raised_army_has_an_order_of_battle():
     oob = MB._order_of_battle(w, VARFELL, [DUKE])
     assert oob is not None and oob.units and sum(u.troops for u in oob.units) == sum(n for sf in _rec(w, rid)["units"] for _c, n in sf["assigned"]) > 0
     assert not any(u.raw for u in oob.units), "a unit formed at Success is drilled"
+
+
+def test_a_marshals_order_is_read_for_the_place_marched_on():
+    """W (v17 ARMY/3): `marshal` writes a standing order about the place marched ON, so the field reads the attacker's under the target, not under the place it marched from. THE FALSIFIER: reading the
+    origin finds no order here."""
+    w, _rid = _army()
+    target, origin = "set_s_001", "set_s_002"
+    seen = []
+    real = world_q.standing_order
+
+    def standing_order(world, faction, place):
+        seen.append((faction, place))
+        return real(world, faction, place)
+
+    mp = pytest.MonkeyPatch()
+    mp.setattr(world_q, "standing_order", standing_order)
+    try:
+        MB.field_input(w, [DUKE], [DUKE], target, factions=(VARFELL, None))
+    finally:
+        mp.undo()
+    assert (VARFELL, target) in seen and (VARFELL, origin) not in seen, seen
+
+
+def test_a_sides_marshalled_fall_back_reaches_each_army_unit_with_no_order_of_its_own():
+    """v17 ARMY/3: on a field with an order of battle, a unit with no standing order of its own carries its side's marshalled fall-back point; a unit with its own keeps its own. THE FALSIFIER: the
+    army's side built without the order. WHAT IT CANNOT SEE: whether the point is ever reached -- see the pull request."""
+    MBm = importlib.import_module("modules.mass_battle.massbattle")
+    OOB = importlib.import_module("modules.mass_battle.orderofbattle")
+    own = (("own_strength:0.9", {"stance": "retreat"}),)
+    oob = OOB.OrderOfBattle((OOB.UnitRow("bare", "levy", 500), OOB.UnitRow("ordered", "levy", 500, standing_orders=own)))
+    for side in ("A", "B"):
+        bare, ordered = MBm._oob_unit(oob, 1.0, side, 6, retreat_at="0.5").units
+        assert [o.trigger for o in bare.orders] == ["own_strength:0.5"], (side, bare.orders)
+        assert [o.trigger for o in ordered.orders] == ["own_strength:0.9"], (side, ordered.orders)
+        assert not MBm._oob_unit(oob, 1.0, side, 6).units[0].orders, (side, "control: no order held")
