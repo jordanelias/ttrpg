@@ -20,11 +20,11 @@ import re
 from functools import cache
 from collections import Counter, defaultdict
 
-from ..data import cast, files
+from ..data import cast, claims_seed, files
 from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
-from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SELF_STEM, holds_self_key, known_persons
+from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, holds_self_key, known_persons
 from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
@@ -41,7 +41,7 @@ from ..data.verbs import VERB_TABLE
 from ..epistemic import CHANNEL_PREDICATES, claim_subjects
 from ..state.carriers import (Act, Claim, Event, Office, Person, Proposition, Rung, Site, StateChange, Tenure,
                               generated_attributes)
-from ..state.gate import NO_CHANGE, is_sworn_to, may_dismiss, purview_reaches, seat_faction, sworn_to
+from ..state.gate import NO_CHANGE, is_sworn_to, may_dismiss, may_fill, purview_reaches, seat_faction, sworn_to
 from ..state.ids import H, ROOT, draw_factory
 from ..state.world import World
 
@@ -1039,6 +1039,45 @@ def seed_seat_news(w: World) -> list:
                 cid = f"c_seat_{pid}_{seat}_{n}"
                 w.persons[pid].ledger.append(Claim(cid, pid, subject, e.kind, 1, when, source, conf, "own", lap))
                 written.append(cid)
+    return written
+
+
+def seed_content(w: World, seat_rows, partial: bool = False) -> list:
+    """WHAT THE CONTENT FRAGMENTS PUT IN PEOPLE'S HEADS AS THE WORLD IS MADE (ROY-1; K07a, W03), and what is heard of an empty seat.
+
+    (1) Each `claims/*.yaml` row (`data/claims_seed.py`) is one claim on each of its holders, and on nobody else. A `value: true` is written as
+    `1`: `True` is a DEED claim (`person_q.is_deed`), which would make the row's subject the doer of its predicate, and what a person remembers
+    is not an act anybody did. A holder a `cap` left unseated is skipped (`partial`); in a whole realm a holder with no person is refused.
+    (2) For each row of `seat_rows` with a null `holder:`, every person who may fill the seat through one they hold (`state/gate.py::may_fill`)
+    holds its founding claim (`SEAT_FOUNDING_KINDS`), which `person_q.vacant_named` reads as empty: `world_q.vacancies` offers a seat only to one who
+    has heard it so, and nobody has held or left this one. Returns the claim ids written.
+
+    `when` is one season before the first floor and the source `told_by` (the `reach` channel's), `seed_held_by`'s shape: what was always known
+    is not news."""
+    conf = w.fixtures.get("confidence_default")
+    when = landing_floor(w)[0] - 1
+    source = CHANNEL_CLAIM_SOURCE["reach"]
+    written = []
+
+    def tell(pid, cid, subject, predicate, value):
+        w.persons[pid].ledger.append(Claim(cid, pid, subject, predicate, value, when, source, conf, "own"))
+        written.append(cid)
+
+    for claim in claims_seed.claims():
+        for holder in claim.holders:
+            pid = f"p_{_slug(holder)}"
+            if pid not in w.persons:
+                if partial:
+                    continue
+                raise Unspecified(f"seeded claim {claim.id!r} names the holder {holder!r}, who is not in the cast this realm built",
+                                  "claims/*.yaml", needs="a holder from the built cast", law="X0 -- a holder is a case id in the cast")
+            tell(pid, f"c_seed_{pid}_{claim.id}", claim.subject, claim.predicate, 1 if claim.value is True else claim.value)
+    founded = sorted(SEAT_FOUNDING_KINDS)[0]
+    vacant = sorted(r["id"] for r in seat_rows if r["holder"] is None and r["id"] in w.offices)
+    holds = sorted((t.subject, t.object) for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and t.subject in w.persons)
+    for seat in vacant:
+        for pid in sorted({who for who, via in holds if may_fill(w, who, via, w.offices[seat])}):
+            tell(pid, f"c_vacant_{pid}_{seat}", seat, founded, 1)
     return written
 
 
@@ -2597,6 +2636,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         seed_held_by(w)
     # v14 B43.08 (c_war BS-1; A-32 by precedent): AND WHICH PARTIES THE REALM HOLDS, as its seated persons heard their creeds -- beside the seat news.
     w._creed_news = seed_creed_news(w)
+    # ROY-1 (K07a, K10): THE CLAIMS THE CONTENT FRAGMENTS SEED, and the vacancy of every seat built empty. No row and no vacant seat writes nothing.
+    seed_content(w, seat_rows, partial=cap is not None)
     # B21.55 repair (A-22): WHAT EACH SEAT'S HOLDER KNOWS OF WHOM IT COMMANDS -- after every seat, oath (the guards' too) and
     # acquaintance exists, so only the sworn men he does not already know are made known.
     seed_command_knowledge(w)
