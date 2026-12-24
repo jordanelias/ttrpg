@@ -2182,7 +2182,101 @@
         "conspiracy",
         "false_identity"
       ],
-      "offences": []
+      "offences": [
+        {
+          "id": "forgery",
+          "events": [
+            "record.forged"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "justice"
+        },
+        {
+          "id": "destroying_record",
+          "events": [
+            "record.destroyed"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "scholastics"
+        },
+        {
+          "id": "damaging_building",
+          "events": [
+            "site.damaged"
+          ],
+          "tag": "stewardship"
+        },
+        {
+          "id": "laying_waste",
+          "events": [
+            "site.ravaged",
+            "rung.razed"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "community"
+        },
+        {
+          "id": "killing",
+          "events": [
+            "person.died"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "family"
+        },
+        {
+          "id": "wounding",
+          "events": [
+            "body.changed"
+          ],
+          "tag": "honour"
+        },
+        {
+          "id": "unlawful_holding",
+          "events": [
+            "person.captured"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "liberty"
+        },
+        {
+          "id": "defying_order",
+          "events": [
+            "compliance.withheld"
+          ],
+          "church": "ban",
+          "tag": "stability"
+        },
+        {
+          "id": "resisting_arrest",
+          "events": [
+            "arrest.resisted"
+          ],
+          "civil": "custody",
+          "tag": "justice"
+        },
+        {
+          "id": "conspiracy",
+          "events": [
+            "plot.joined"
+          ],
+          "civil": "custody",
+          "church": "ban",
+          "tag": "stability"
+        },
+        {
+          "id": "false_identity",
+          "events": [
+            "cover.assumed"
+          ],
+          "civil": "custody",
+          "tag": "reputation"
+        }
+      ]
     },
     "engine/season/offices.yaml": {
       "meta": {
@@ -3133,6 +3227,9 @@
           "optional": {
             "dispensation": [
               "form"
+            ],
+            "account": [
+              "to"
             ]
           }
         },
@@ -3355,7 +3452,8 @@
           "source": "v12 B25.06 (`14_VERBS_SOCIAL2_B_a_word_with_content.md` \u00a71; W3-4a, R4 \u00a71.6): *the told deposit fires for an Event whose kinds include a member of a new closed roster `rosters.yaml: told_on_kinds` (`values: [proposition.believed]`, checked against `EVENT_KINDS` at load)*",
           "note": "THE EVENT KINDS ON WHICH WHAT AN ACT SAID IS DEPOSITED AS A TOLD COPY ON THOSE PRESENT (the told channel, the utterer on its chain), beside the telling's own `news.told` (`loop/witness.py::TELLING_KIND`, unchanged). An utterance the room BELIEVES (`proposition.believed`, Overwhelming and Success) passes on its `said`; one it does not (Partial, Failure) lands only as the ordinary deposit of `proposition.uttered` about the speaker. The trigger keys on this roster, never on the verb (a verb literal in a WITNESS body is `04` PART D 27's defect). Each member is refused at import unless it is an Event kind (`data/rosters.py::check_told_on_kinds`, called by `loop/witness.py` with `data/verbs.py::EVENT_KINDS`). [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and an utterance passes its `said` on to nobody.] v17 NEWS/1 (W5): `interview.disclosed` left the roster -- the person interviewed is not handed the asker's own claim as news.",
           "values": [
-            "proposition.believed"
+            "proposition.believed",
+            "argument.won"
           ]
         },
         "referent_classes": {
@@ -4173,9 +4271,13 @@
         },
         "logged_kinds": {
           "source": "`04_CODE_ARCHITECTURE.md` \u00a7B.13 loader invariant 7 and `F.20b`: *\"the Event-kind roster is derived from every emission column, and the log accepts no other kind\"*. v9 SC-02 `22b` step 23, found by the B-P `layer-conformance` pass.",
-          "note": "\u26a0 THE KINDS `loop/matter.py` LOGS DIRECTLY WITH NO WRITE BEHIND THEM -- an Event with `changes=[]` caused by deposits, which no `write_matrix.yaml` row and no verb row can declare (`\u00a7A.2`: MATTER emits *\"per matrix row\"*; its sibling `condition.band_crossed` is a matrix row's). `standing_crossed` is step 23's person-keyed band crossing: a record that a person's standing gap changed band, read only as a QUESTION about its tellers (`queries/world_q.py::standing_crossed`), never a write. The derived Event-kind roster (`data/verbs.py::EVENT_KINDS`) is the union of every emission column, `fold_kinds` and these.",
+          "note": "\u26a0 THE KINDS `loop/matter.py` LOGS DIRECTLY WITH NO WRITE BEHIND THEM -- an Event with `changes=[]` caused by an earlier Event or the root, which no `write_matrix.yaml` row and no verb row can declare (`\u00a7A.2`: MATTER emits *\"per matrix row\"*; its sibling `condition.band_crossed` is a matrix row's). `standing_crossed` is step 23's person-keyed band crossing: a record that a person's standing gap changed band, read only as a QUESTION about its tellers (`queries/world_q.py::standing_crossed`), never a write. The derived Event-kind roster (`data/verbs.py::EVENT_KINDS`) is the union of every emission column, `fold_kinds` and these.",
           "values": {
-            "standing_crossed": "standing.band_crossed"
+            "standing_crossed": "standing.band_crossed",
+            "hunger_began": "hunger.began",
+            "hunger_ended": "hunger.ended",
+            "dearth_began": "dearth.began",
+            "dearth_ended": "dearth.ended"
           }
         },
         "capabilities": {
@@ -5895,6 +5997,16 @@
             "unshared",
             "unshared_first"
           ],
+          "never_news": {
+            "stems": [
+              "exists"
+            ],
+            "kinds": [
+              "conclusion.reached"
+            ],
+            "refused": true,
+            "own_failed": true
+          },
           "arms": {
             "unshared": {
               "excludes_kinds_of": [
@@ -6343,6 +6455,14 @@
             }
           ]
         },
+        "church_reach": {
+          "source": "workplan v17 card REA-1 (I05a), after `ED-670` (`npc_behavior_v30.md` \u00a72.13a); the leave reading on Crown land is the card's.",
+          "note": "THE FACTIONS ON WHOSE LAND A CHURCH BENCH REACHES AN ACCUSED; on any other faction's land, and on land nobody holds, it does not (`state/gate.py::sits_over`). It narrows the Church seats' realm-wide `scope:`. It decides no appointment made by `confer`, but a Church seat can no longer OPEN an election for a candidate on barred land (`open_case`, a hand-built act only). It decides no order but a `warrant`, which a Church seat no longer forms on a man it cannot reach (and so no longer has his papers seized). `Valorsmark` reaches by leave of the Crown's holder or the Archbishop's representative, and is absent because no record carries leave. `Hafenmark` is barred. `Varfell` is in although its Jarl Council resists, which nothing carries yet. [ASSUMPTION; Jordan to correct: every faction the source does not name (Altonia among them, and one that has emerged) is barred; a Church seat's determination test also gates its pardon and the custody a Church warrant opens, so both are narrowed with it: a ban on a man who then stands on barred land cannot be lifted.]",
+          "values": [
+            "Church of Solmund",
+            "Varfell"
+          ]
+        },
         "authorities": {
           "source": "V2 p2 \u00a7H and \u00a7I -- who sits above a proceeding, and the regime's weight for his authority in `power`.",
           "cite": "B24p.01",
@@ -6767,7 +6887,9 @@
           "cite": "B27.29",
           "note": "`epistemic.claim_subjects` mints the claim of an Event whose `changes[]` name nothing about WHAT THE ACT NAMED (a telling, a speech: *a claim minted from a telling is about what was told*), so a witness of an answering speech that fell would hold \"the accused did\" a failed impeachment it was the accuser who attempted. A member is deposited about the actor (the anchor), as a violent row's declared deed is (B42.09, `data/verbs.py::VIOLENT_DECLARED_KINDS`), so the judge who saw it holds the deed of the man who did it and `person_q.deeds_judged` reads it as his. Each member must be a deed kind the verb table emits (`data/verbs.py::_check_actor_deed_kinds`, refused at import). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster, `data/rosters.py::ACTOR_DEED_KINDS`, its check and the exception in `claim_subjects`: the claim is about the accused]",
           "values": [
-            "impeachment.failed"
+            "impeachment.failed",
+            "duty.declined",
+            "plot.declined"
           ]
         },
         "counterparty_kinds": {
@@ -6836,6 +6958,7 @@
               "commitment.ended",
               "commitment.made",
               "date.scheduled",
+              "duty.declined",
               "duty.probation",
               "duty.refused",
               "duty.taken",
@@ -6915,7 +7038,7 @@
         "era_conditions": {
           "source": "v16 B38.57 (`30_WR_A_the_era_is_a_named_period`, \"The resolution, decided\" 2): what is the matter with the realm, as the era reads it. Read by `data/rosters.py::ERA_CONDITIONS`.",
           "cite": "ED-WR-0066",
-          "note": "THE SEVEN CONDITIONS an era may stand under (`queries/world_q.py::Era.conditions`). `troubled` is read off the strands (a realm-rung strand with an opening other than a content opener, until it concludes); four of the other six (`contested`, `civil_war`, `foreign_war`, `occupation`) are read by their own row of `world_q.ERA_CONDITION_READERS`; `schism` (no `influence_rung` until R01.era/2) and `dearth` (no emitter until R04.c6's B98.29) have none, and a condition with no reader or whose Event kind no row emits reads `n/a` in the instrument, never absent. A condition opening while none stood ends the era, a further opening while one stands is of the era, and the last one closing ends it (R11).",
+          "note": "THE EIGHT CONDITIONS an era may stand under (`queries/world_q.py::Era.conditions`). `troubled` is read off the strands (a realm-rung strand with an opening other than a content opener, until it concludes); six of the other seven (`contested`, `civil_war`, `foreign_war`, `occupation`, `dearth`, `hunger`) are read by their own row of `world_q.ERA_CONDITION_READERS`; `schism` (no `influence_rung` until R01.era/2) has none; `hunger` is one settlement's and never cuts an era (`world_q._eras` drops it); and a condition with no reader or whose Event kind no row emits reads `n/a` in the instrument, never absent. A condition opening while none stood ends the era, a further opening while one stands is of the era, and the last one closing ends it (R11).",
           "values": [
             "troubled",
             "contested",
@@ -6923,7 +7046,8 @@
             "foreign_war",
             "occupation",
             "schism",
-            "dearth"
+            "dearth",
+            "hunger"
           ]
         },
         "strand_link_rules": {
@@ -7038,6 +7162,21 @@
             ],
             "Proposition": [
               "proposition.uttered"
+            ],
+            "Record.dispensation": [
+              "order.given"
+            ],
+            "Wounded": [
+              "body.changed"
+            ],
+            "Needy": [
+              "stores.changed"
+            ],
+            "Complaint": [
+              "stores.changed"
+            ],
+            "Unfinished": [
+              "site.built"
             ]
           }
         },
@@ -8209,6 +8348,7 @@
               "march": -0.5,
               "declare": -0.5,
               "conspire": 0.4,
+              "deed:plot.declined": 0.0,
               "retain": -0.6,
               "carry": null,
               "build": null,
@@ -8262,6 +8402,7 @@
               "confer": -0.4,
               "open_case": -0.4,
               "oblige": -0.3,
+              "deed:duty.declined": 0.0,
               "release": 0.3,
               "construe": 0.5,
               "challenge": -0.3,
@@ -8277,6 +8418,7 @@
               "march": null,
               "declare": null,
               "conspire": 0.3,
+              "deed:plot.declined": 0.0,
               "retain": null,
               "carry": null,
               "commit": null,
@@ -8328,6 +8470,7 @@
               "march": -0.4,
               "declare": -0.5,
               "conspire": -0.5,
+              "deed:plot.declined": 0.0,
               "retain": -0.5,
               "build": null,
               "found": null,
@@ -8446,6 +8589,7 @@
               "commit": -0.4,
               "release": 0.3,
               "oblige": -0.3,
+              "deed:duty.declined": 0.0,
               "accept": -0.3,
               "tie": -0.2,
               "knot": -0.2,
@@ -8584,6 +8728,7 @@
               "work": 0.4,
               "research": 0.3,
               "oblige": -0.3,
+              "deed:duty.declined": 0.0,
               "tie": -0.4,
               "knot": -0.4,
               "fight": -0.3,
@@ -8594,11 +8739,13 @@
               "deed:person.died": 0.6,
               "deed:body.changed": 0.3,
               "give": -0.2,
+              "deed:give.declined": 0.0,
               "forgive": -0.3,
               "deed:forgive.failed": 0.0,
               "march": 0.4,
               "declare": 0.3,
               "conspire": 0.5,
+              "deed:plot.declined": 0.0,
               "retain": 0.3,
               "migrate": 0.4,
               "survey": 0.3,
@@ -10997,10 +11144,10 @@
               "record.protested"
             ],
             "Failure": [
-              "give.refused"
+              "give.declined"
             ]
           },
-          "draw_note": "B28.02 (S1-B \u00a71; A-81, the durable write of every band): Partial's `record.protested` is a reluctance deed, the hold moved over the receiver's protest, deposited to witnesses beside `record.given`; Failure's `give.refused` is the tender declined (reason `declined`), no write, and WITNESS deposits it to those present as any Event -- the addressee among them, whose firsthand claim of it is SERVICE (`queries/world_q.py::served`). The kind is the refusal's too: a lost draw carries degree `Failure`, which is how a reader tells the two apart (`harness/aperture.py`'s `graded`).",
+          "draw_note": "B28.02 (S1-B \u00a71; A-81, the durable write of every band): Partial's `record.protested` is a reluctance deed, the hold moved over the receiver's protest, deposited to witnesses beside `record.given`; Failure's `give.declined` is the tender declined (reason `declined`), no write, and WITNESS deposits it to those present as any Event -- the addressee among them, whose firsthand claim of it is SERVICE (`queries/world_q.py::served`). BONDS/1 (W2): the lost draw's kind is now `give.declined`, its own, so the driver reads it as done and not as a refusal to retry.",
           "emits_on_refusal": {
             "eligibility": [
               "give.refused"
@@ -12168,10 +12315,10 @@
               "duty.probation"
             ],
             "Failure": [
-              "duty.refused"
+              "duty.declined"
             ]
           },
-          "emits_note": "B25.04 (S2B \u00a74; A-81): `duty.taken` at Overwhelming and Success, `duty.probation` at Partial (the edge opens at HALF `oblige_term`, `_eff_oblige`), `duty.refused` at Failure (the seat declined him: nothing opens). `duty.refused` is the kind the row's refusal clauses `write`, `counterparty` and `sequence` emit too; a refused act and a lost draw read one kind, as `issue`'s do, and the lost draw's Event carries the band Failure. A-81: it is a witnessed deed deposited to those present (the issuer, the seat's holder): `social`, so it reaches the places the act is done. [ASSUMPTION; medium; Jordan to correct; revert: `emits: [\"duty.taken\"]` and the flat `writes:`.]",
+          "emits_note": "B25.04 (S2B \u00a74; A-81): `duty.taken` at Overwhelming and Success, `duty.probation` at Partial (the edge opens at HALF `oblige_term`, `_eff_oblige`), `duty.declined` at Failure (the seat declined him: nothing opens). BONDS/1 (W2): a lost draw is `duty.declined`, not the `duty.refused` of the clauses `write`, `counterparty` and `sequence`, so the driver reads it as done. A-81: it is a witnessed deed deposited to those present (the issuer, the seat's holder): `social`, so it reaches the places the act is done. [ASSUMPTION; medium; Jordan to correct; revert: `emits: [\"duty.taken\"]` and the flat `writes:`.]",
           "emits_on_refusal": {
             "seat": [
               "duty.no_seat"
@@ -12773,7 +12920,7 @@
               "retain.declined"
             ]
           },
-          "emits_note": "B21b.16 (AM-F-15: *'its Lost event `retain.declined`'*, with its Won kind `retain.accepted`, the producer's name [ASSUMPTION; medium; Jordan to correct; revert: `duty.taken`, `oblige`'s kind, which `align_kind` would then read as a shared kind]): two NEW kinds, each emitted by this row alone (`data/verbs.py::KIND_VERB`), so a witnessed offer is judged at this row's alignment cells. `social`, so neither reaches beyond the places the act is done (`event_reach` carries `binding_decision` kinds and the unrest kinds only): a declined offer is a witnessed refusal, a remembered deed against the man who refused, and one the offerer's own people may hold against him.",
+          "emits_note": "B21b.16 (AM-F-15: *'its Lost event `retain.declined`'*, with its Won kind `retain.accepted`, the producer's name [ASSUMPTION; medium; Jordan to correct; revert: `duty.taken`, `oblige`'s kind, which `align_kind` would then read as a shared kind]): two NEW kinds, each emitted by this row alone (`data/verbs.py::KIND_VERB`), so a witnessed offer is judged at this row's alignment cells. `social`, so neither reaches beyond the places the act is done (`event_reach` carries `binding_decision` kinds and the unrest kinds only): a declined offer is a witnessed refusal.",
           "emits_on_refusal": {
             "eligibility": [
               "retain.refused"
@@ -12864,7 +13011,7 @@
             ],
             "Failure": []
           },
-          "writes_note": "B21b.18: `loop/effects_information.py::_eff_conspire` runs ONCE on the first pair. A plotter holding no plot LAYS ONE: the plot Proposition through `_mint_utterance` (`_eff_utter`'s one mint, mood OUGHT, `subject` the target's holder, `predicate` `plot:<seat>`) and his own `commit` to it, in one write (`Proposition.exists` and `Tenure.since`, `plot.laid`; the maker's `hold` opens beside it and is not a declared pair, `utter`'s convention). A plotter holding one RECRUITS: the invitee's `commit` to it opens, admitted at the gate under `state/gate.py::RECRUITMENT` (`may_recruit`), `Tenure.since` alone (`plot.joined`); `Proposition.exists` is the second pair, check-only (class, step, partition), as `Tenure.term` is at `retain`. `Partial` writes as `Success` does (`retain`'s, `arrest`'s reading) [ASSUMPTION; medium; Jordan to correct; revert: a `Partial` that writes nothing]. `Failure` writes nothing: he declined, and leaves him a claim against the plotter (WITNESS deposits `plot.refused`; he may `petition`, or `arrest` from a seat).",
+          "writes_note": "B21b.18: `loop/effects_information.py::_eff_conspire` runs ONCE on the first pair. A plotter holding no plot LAYS ONE: the plot Proposition through `_mint_utterance` (`_eff_utter`'s one mint, mood OUGHT, `subject` the target's holder, `predicate` `plot:<seat>`) and his own `commit` to it, in one write (`Proposition.exists` and `Tenure.since`, `plot.laid`; the maker's `hold` opens beside it and is not a declared pair, `utter`'s convention). A plotter holding one RECRUITS: the invitee's `commit` to it opens, admitted at the gate under `state/gate.py::RECRUITMENT` (`may_recruit`), `Tenure.since` alone (`plot.joined`); `Proposition.exists` is the second pair, check-only (class, step, partition), as `Tenure.term` is at `retain`. `Partial` writes as `Success` does (`retain`'s, `arrest`'s reading) [ASSUMPTION; medium; Jordan to correct; revert: a `Partial` that writes nothing]. `Failure` writes nothing: he declined, and leaves him a claim against the plotter (WITNESS deposits `plot.declined`, about the plotter; he may `petition`, or `arrest` from a seat).",
           "emits": {
             "Overwhelming": [
               "plot.laid",
@@ -12879,10 +13026,10 @@
               "plot.joined"
             ],
             "Failure": [
-              "plot.refused"
+              "plot.declined"
             ]
           },
-          "emits_note": "B21b.18 (AM-F-17: *'Lost emits `plot.refused`'*; the Won kinds `plot.laid` and `plot.joined` are the producer's [ASSUMPTION; medium; Jordan to correct; revert: one Won kind]): THREE NEW KINDS, each emitted by this row alone (`data/verbs.py::KIND_VERB`), so a witnessed plot is judged at this row's alignment cells. `_eff_conspire` earns the one its write made (`Subject(earns=)`), so the two Won kinds are never both on one act. `social`, so none reaches beyond the places the act is done (`event_reach` carries `binding_decision` kinds and the unrest kinds only): a plot is exposed by being witnessed (`conceal` does not hide `who` from those present), and a refused invitation is a remembered deed against the man who refused.",
+          "emits_note": "B21b.18 (AM-F-17: *'Lost emits `plot.refused`'*; the Won kinds `plot.laid` and `plot.joined` are the producer's [ASSUMPTION; medium; Jordan to correct; revert: one Won kind]): THREE NEW KINDS, each emitted by this row alone (`data/verbs.py::KIND_VERB`), so a witnessed plot is judged at this row's alignment cells. `_eff_conspire` earns the one its write made (`Subject(earns=)`), so the two Won kinds are never both on one act. `social`, so none reaches beyond the places the act is done (`event_reach` carries `binding_decision` kinds and the unrest kinds only): a plot is exposed by being witnessed (`conceal` does not hide `who` from those present), and a declined invitation (`plot.declined`) is remembered about the one who made it, at no judgement (BONDS/1).",
           "emits_on_refusal": {
             "target": [
               "plot.refused"
@@ -12903,7 +13050,7 @@
               "plot.refused"
             ]
           },
-          "refusal_note": "B21b.18: one kind under every key (`retain`'s shape): a refused `conspire` is an invitation that never reached the draw -- the target or the man invited is no person or is a cohort, he is the plotter, the target holds no seat, the act is about another man than the plot's target, or he is committed to the plot already; the loser of the draw emits `plot.refused` too, as its Failure band.",
+          "refusal_note": "B21b.18: one kind under every key (`retain`'s shape): a refused `conspire` is an invitation that never reached the draw -- the target or the man invited is no person or is a cohort, he is the plotter, the target holds no seat, the act is about another man than the plot's target, or he is committed to the plot already; the loser of the draw emits `plot.declined`, the Failure band's own kind (BONDS/1, W2).",
           "grade": "assumption",
           "grade_note": "an argued addition (CP-T09-09, AM-F-17; `FA \u00a73.3` S7): the matrix rows `(Tenure, since)` and `(Proposition, exists)` are the tree's; the row, its `Target` class and the three kinds are B21b.18's. Its seven alignment cells are content: [ASSUMPTION; content, Jordan's to correct].",
           "source": "v12 B21b.18 (`workplans/valoria_master_workplan_v12_part21_cont.md`), on CP-T09-09 (`proposals/2026-10-23-subsystem-completion/2026-10-23-subsystem-completion-09-factions-war-diplomacy.md`), AM-F-17"
@@ -13706,8 +13853,8 @@
           "public": false,
           "difficulty": "routine",
           "stratum": "social",
-          "capability": "copying",
-          "capability_note": "[ASSUMPTION; medium; Jordan to correct; revert: Jordan names the skill] carried over from `rosters.yaml: verb_capability` (`03 \u00a7A.2`, `#353 \u00a79.2`: the verb names a skill, the skill supplies the dice and gates nothing); which skill a verb tests is stated nowhere in the design.",
+          "capability": "argue",
+          "capability_note": "v17 NEWS/2: `argue`, the skill the roll already reads (the conversation's drawing moves name it, `seam/wrappers/sigma.py::_rank_key`); telling is speech, as `challenge`'s cell reads. [ASSUMPTION; medium; Jordan to correct; revert: `capability: copying`.]",
           "eligibility": [
             "own"
           ],

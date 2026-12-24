@@ -2612,6 +2612,6 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # B22.23 (`14_VERBS_MILITARY_C` Edit 7; `Fixtures armies_at_build`): THE ARMIES THE WORLD IS MADE WITH, the last step, through the fold: `off` (shipped) none, `empty` each faction's first waging leader's empty army,
     # `mustered` the preset army raised and organised. A realm capped to a reduced cast seats whoever it seats, and the arm reads that.
     if w.fixtures.get("armies_at_build") != "off":
-        from ..harness import army_presets      # inside: the harness folds acts through the loop, which reads this module
+        from . import army_presets              # inside: it folds acts through the loop, which reads this module
         army_presets.install(w, organise=w.fixtures.get("armies_at_build") == "mustered")
     return w
