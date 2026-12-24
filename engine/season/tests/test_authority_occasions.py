@@ -14,7 +14,7 @@ from ..data.rosters import faction_prop_id
 from ..harness import scarce as S
 from ..harness import scenarios
 from ..queries import world_q
-from ..state.carriers import Claim, Question
+from ..state.carriers import Claim, Question, Tenure
 from .test_cp_t09_retain import DUKE as LORD, MAN, SEAT as LORD_SEAT, _world as _retain_world
 from .test_larder_reach import _reeve_world, _tell
 from .test_vm_mat_a_mending import DUKE, SITE, _worn_world
@@ -159,12 +159,13 @@ def test_a_seat_nobody_is_sworn_to_is_a_reason_to_retain(monkeypatch):
     w = _retain_world()
     w.persons[LORD].ledger.append(Claim("c_man", LORD, MAN, "exists:Person", True, w.tick, "firsthand", 100, "own"))
     for t in w.tenures:
-        if t.kind == "oblige" and t.object == LORD_SEAT and t.live:
+        if t.kind == "oblige" and t.object == LORD_SEAT and t.live and not w.persons[t.subject].is_cohort:     # his guard stays sworn
             t.until = w.tick
     assert world_q.unsworn_company(w, w.persons[LORD])
     rank, name, worth = _retain_rank(w, w.persons[LORD])
     assert rank < 3 and name == "seat_unsworn", (rank, name, worth)
-    sworn = _retain_world()
+    sworn = _retain_world()                 # control: a PERSON is sworn to the seat (at boot only his guard is)
+    sworn.add_tenure(Tenure("t_sworn_person", MAN, LORD_SEAT, "oblige", since=0))
     sworn.persons[LORD].ledger.append(Claim("c_man", LORD, MAN, "exists:Person", True, sworn.tick, "firsthand", 100, "own"))
     assert world_q.unsworn_company(sworn, sworn.persons[LORD]) == (), "control: a sworn seat gives no reason"
     hit = _retain_rank(sworn, sworn.persons[LORD])

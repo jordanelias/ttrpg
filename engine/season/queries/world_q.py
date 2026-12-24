@@ -5667,12 +5667,13 @@ def vacancies(w: World, p: Person) -> tuple:
 
 def unsworn_company(w: World, p: Person) -> tuple:
     """WHOM A LORD WITH AN EMPTY HOUSEHOLD COULD ASK (v17 PROMPTS/7a; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and the
-    `seat_unsworn` row]): where `p` holds a seat granting `confer` that no person has SWORN to (`sworn_to`, an imposed oblige being no oath), the persons he knows
+    `seat_unsworn` row]): where `p` holds a seat granting `confer` that no person has SWORN to (`sworn_to`; an imposed oblige is no oath, and a guard cohort no person), the persons he knows
     (`known_persons`, his own ledger) who stand where he does; `()` for nearly everyone. Ids are from his ledger; the store is asked only to gate them (`sworn_to`, as the
     `sworn` tie reader does over his seats). Stamped classed so `retain` forms on them, which opens the other `Person` rows on them too (`errands`' accepted price). The
     occasion names no seat, so a lord with a second, sworn seat is moved to retain through either."""
     seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and "confer" in t.granted_acts]
-    if not any(not any(t.sworn for t in sworn_to(w, s)) for s in seats):
+    sworn_men = lambda s: any(t.sworn and t.subject in w.persons and not w.persons[t.subject].is_cohort for t in sworn_to(w, s))     # a guard cohort is a post, no retainer
+    if all(sworn_men(s) for s in seats):
         return ()
     here = place_of(w, p.id)
     return tuple(sorted(q for q in known_persons(p.ledger, p.id) if q in w.persons and q != p.id and not w.persons[q].is_cohort and place_of(w, q) == here))
