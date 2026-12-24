@@ -33,7 +33,7 @@ from engine.dice_engine.fmath import ltr_sum
 
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import JOURNEY_VERBS
-from ..data.days import LETTERS, MET, OWN, ROAD, Reach, day_from, span                      # v17 M.C: `reach_query`
+from ..data.days import LETTERS, MET, OWN, ROAD, SMALL, Reach, day_from, span                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
@@ -89,6 +89,7 @@ from ..data.verbs import RESTIVE_CLASS             # v16 B38.84: the riot-place 
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # The asker-first module's readers (it may not import this one; this edge runs the other way).
+from .person_q import HELD_BY_PREDICATE
 from .person_q import (
     COMPLIANCE_GIVEN, WRIT_ANSWERED_KINDS, LedgerReader, OwnStateReader, addressed_to, content_said, content_value, ledger_names,
     suspicions)
@@ -4750,6 +4751,7 @@ def reach_query(w: World, p: Person, letters: dict) -> Callable:
     stands = containing_rung_of(p)
     mine = settlement_at(w, stands)
     towns: dict = {}
+    officers = officers_heard_of(w, p)
 
     def town(x: str) -> Optional[str]:
         if x not in towns:
@@ -4757,6 +4759,12 @@ def reach_query(w: World, p: Person, letters: dict) -> Callable:
         return towns[x]
 
     def reach(verb: str, payload: Any, via: Optional[str] = None) -> Reach:
+        r = by_row(verb, payload, via)
+        # v17 M.D9 (X8): who holds an office is reached only as a caller. `utter` addresses nobody: whom it is of is not spoken to.
+        spoken_to = r.form == SMALL and (VERB_TABLE[verb].counterparty or VERB_TABLE[verb].how == "person")
+        return r._replace(form=MET) if spoken_to and r.other in officers and town(r.other) == mine else r
+
+    def by_row(verb: str, payload: Any, via: Optional[str]) -> Reach:
         row, other = VERB_TABLE.get(verb), other_party(w, verb, payload)
         to = _bound_for(w, p, verb, payload)
         if to is not None and (days := road_days(w, stands, to)) != 0:
@@ -4771,6 +4779,16 @@ def reach_query(w: World, p: Person, letters: dict) -> Callable:
         return reach_of(verb, other=other, via=via, here=False, order=under(w, p.id, via, other),
                         reply=letters.get((other, p.id, matter), -1) > letters.get((p.id, other, matter), -1))
     return reach
+
+
+def officers_heard_of(w: World, p: Person) -> frozenset:
+    """v17 M.D9: WHOM `p` BELIEVES TO HOLD AN OFFICE, of any rung: for each seat his own ledger names, the holder in his newest `held_by` claim (`person_q.believed_holder`'s reading, for
+    every seat in one pass). It may be wrong, and stays wrong until he hears."""
+    newest: dict = {}
+    for c in p.ledger:
+        if c.predicate == HELD_BY_PREDICATE and c.subject in w.offices and (c.subject not in newest or (c.when, c.lap) >= (newest[c.subject].when, newest[c.subject].lap)):
+            newest[c.subject] = c
+    return frozenset(c.value for c in newest.values() if c.value is not None)
 
 
 def approached(w: World, a: Act) -> Optional[str]:
