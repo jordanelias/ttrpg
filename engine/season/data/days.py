@@ -44,6 +44,13 @@ def first_free(fx, taken, when: tuple, days: int, last: Optional[tuple] = None) 
     return None
 
 
+def next_opening(fx, when: tuple) -> tuple:
+    """The first day of the next stretch after `when`: when whoever hears of something on that day next chooses."""
+    season, day = when
+    opens = next((first for first, _last in (stretch_days(fx, n) for n in range(int(fx.get("season_laps")))) if first > day), None)
+    return (season + 1, FIRST_DAY) if opens is None else (season, opens)
+
+
 def due_day(date: dict) -> int:
     """The day of its season a `Date` falls on: `due_day`, else the season's first (a Date that names only its season)."""
     return int(date.get("due_day") or FIRST_DAY)

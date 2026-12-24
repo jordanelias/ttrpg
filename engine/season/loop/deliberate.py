@@ -45,7 +45,7 @@ from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
 from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, HEAD_SEATS, SEASONS_OF_YEAR
-from ..data.days import LATER, LETTERS, MET, NO, REPLY, ROAD, WORK, WROTE, YES, season_days, stretch_days, take_days
+from ..data.days import LATER, LETTERS, MET, NO, REPLY, ROAD, SITTING, WORK, WROTE, YES, season_days, stretch_days, take_days
 from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
@@ -102,8 +102,14 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     # and the permutation falsifier varies it (`tests/test_rem31_grid_suspension.py`: the `Scene` set and the
     # season hash identical under a shuffle, PLAYABLE on and off; a callback writing shared state reds it).
     for p in deliberation_order(w):
-        if p.under_way is not None and p.under_way.place is None:
-            continue                            # v17 M.D1: he is on the road: he is asked again when it is done
+        # v17 M.D6: the sittings he will be at. Those three days are promised; one that opens in this stretch is dated and packed below, on its own day.
+        courts = world_q.courts_of(w, p)
+        riding = p.under_way is not None and p.under_way.place is None
+        sits = [(did, when) for did, when in courts if (w.tick, first) <= when <= (w.tick, last)]
+        if riding and not sits:
+            continue                            # v17 M.D1: he is on the road: he is asked again when it is done, or before, for what he will do at a court he arrives in time for
+        if courts:
+            promised.setdefault(p.id, set()).update((season, day + n) for _did, (season, day) in courts for n in range(world_q.COURT_DAYS))
         s = sense(p, w)                         # a Sensation, per S26's signature
         # §F1 / `H-04`. The four question sources are computed at the barrier, from the loop's own
         # output.
@@ -165,10 +171,11 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # what he has spent. v17 M.C: beside them, his days -- the first he has free, and where the stretch and the season end (`decision/budget.py::Allowance`).
         # B4, NAMED AT THE SITE (`layer-conformance`): how an act reaches is a World reading (`world_q.reach_query`: who stands where, who is under whom), handed to the person as a
         # query bound to him, `View.odds`' departure and for its reason: `decision/` names no World.
-        reach = world_q.reach_query(w, p, letters)
+        reach = world_q.reach_query(w, p, letters, sits)
         # v17 M.D3: a meeting put off to a later day is his already: he does not set out for it again, and it holds back one of his five until it is held.
         due = [bk for bk in w.booked if bk["asker"] == p.id]
-        held_back = sum(1 for bk in due if bk["season"] == w.tick)
+        held_back = sum(1 for bk in due if bk["season"] == w.tick) + world_q.courts_called(w, p.id)       # M.D6: a court he called is one of his five (X6)
+        court = None if riding else world_q.leaves_for_court(w, p, courts)
         held = world_q.held_until(w, p)
         doing = [p.under_way.act] if held else []       # v17 M.D8: what he is in the middle of is an opportunity taken, though nothing has come of it yet
         taken = {opportunity_key(a.verb, _subject_of(a), a.payload) for a in doing} | (self._realised.get(p.id) or set()) | {opportunity_key(a.verb, _subject_of(a), a.payload) for bk in due for a in bk["acts"]}
@@ -181,10 +188,10 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         free = open_days[0] if open_days else end + 1
         here = sum(1 for day in open_days if day <= last)
         held = free - 1 + sum(1 for day in open_days if day <= held) + max(0, held - end) if held else 0        # the same count of days: along his open ones
-        ask_budget = lambda p=p, me=me, v=v, reach=reach, taken=taken, closed=closed, free=free, here=here, held=held, n_open=len(open_days), held_back=held_back: decision.Allowance(
+        ask_budget = lambda p=p, me=me, v=v, reach=reach, taken=taken, closed=closed, free=free, here=here, held=held, n_open=len(open_days), held_back=held_back, court=court: decision.Allowance(
             max(0, decision.budget(me, v, k_budget, w.fixtures) - self._spent.get((p.id, MET), 0) - held_back),
             wrote=max(0, decision.budget(me, v, k_written, w.fixtures) - self._spent.get((p.id, WROTE), 0)),
-            day=free, last=free + here - 1, end=free + n_open - 1, held=held, reach=reach, done=lambda verb, payload, via: _spent_opportunity(verb, payload, via, taken, closed))
+            day=free, last=free + here - 1, end=free + n_open - 1, held=held, reach=reach, court=court, done=lambda verb, payload, via: _spent_opportunity(verb, payload, via, taken, closed))
         b = ask_budget()
         # -------------------------------------------------------------------
         # `U2`: EVERYONE IS ASKED TO CHOOSE ONCE A STRETCH, AND NO PLAN IS STORED: what `choose` returns is what he does in it, and the next stretch asks again over what he then
@@ -266,7 +273,11 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # -------------------------------------------------------------------
         produced = []
         day, held = b.day, b.held               # counted along `open_days`, whose first is `free`
+        away = riding
         for n_kept, sc in enumerate(scenes):
+            sitting = next((on for a in sc.acts if a.form == SITTING and not reached[id(a)].days and (on := world_q.court_day(w, _subject_of(a), sits)) is not None), None)
+            if away and sitting is None:
+                continue                        # what is at the far end he does not know yet, but for a court he is called to: nothing else follows a journey in the stretch
             leaves = any(a.form == ROAD for a in sc.acts)
             work = any(a.form == WORK for a in sc.acts)
             at, then, holds = take_days(day, held, sc.days, WORK if work else "", all(reached[id(a)].beside for a in sc.acts))
@@ -274,9 +285,11 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                 continue
             day, held, n = then, holds, at - free
             sc.day = open_days[n] if at <= b.last else last
+            if sitting is not None:
+                sc.day, sc.days = sitting, world_q.COURT_DAYS        # on the first of the days he had promised it
             if self.lap:
                 _qualify_by_day(sc, n_kept, w)
-            if sc.days:
+            if sc.days and sitting is None:
                 spread[sc.id] = (sc.day,) if work or leaves else tuple(open_days[n:n + sc.days])       # work holds him past its first day and gives none away: those may be asked of him; a road takes its own (`Person.under_way`)
                 self._busy.setdefault(p.id, set()).update(spread[sc.id])
             for form, n in sc.spends.items():
@@ -295,8 +308,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                 a.scene = sc.id
                 a.day = sc.day
                 produced.append(a)
-            if leaves:
-                break                           # what is at the far end he does not know yet: nothing follows a journey in the stretch
+            away = away or leaves
         for a in produced:
             # L1 -- THE PERSON IS THE ONLY ACTOR. `Act.actor` is a bare id, so without this check
             # `Act("x", "the_church", "excommunicate")` would reach `resolve` intact and A6's and F3's

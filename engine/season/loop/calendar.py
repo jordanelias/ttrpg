@@ -95,7 +95,7 @@ def work_due(w, token: Token, day: int, scenes: dict) -> tuple:
 # -- CALENDAR -- barrier 1 -- DECIDES NOTHING (S24) ----------------------
 def calendar(self, token: Token, lap: int = 0) -> list[Event]:
     """v17 M.C: CALENDAR OPENS EACH STRETCH. A Date fires in the stretch that holds its day (`data/days.py::due_day`), its Events carrying that day; one overdue from an
-    earlier season fires at the first barrier that reaches it, on that stretch's first day. A waiting matter is re-slotted once a season, in the first stretch (M.D6 widens this)."""
+    earlier season fires at the first barrier that reaches it, on that stretch's first day. A waiting matter is re-slotted when one does, and at the season's opening."""
     w = self.w
     first, last = stretch_days(w.fixtures, lap)
     w.step = Step.CALENDAR
@@ -141,9 +141,9 @@ def calendar(self, token: Token, lap: int = 0) -> list[Event]:
                     emits="docket.formed", subject=d.get("venue"),
                     causes=[fired] if fired else [ROOT])
         self.stamp_day(_at, day)
-    if lap:
+    if lap and len(w.log) == _mark:         # v17 M.D6: a waiting matter is re-slotted whenever a date comes due, and at the season's opening, when a slot emptied since may take it
         TRACE.step("CALENDAR", "leave")
-        return w.log[_mark:]
+        return []
     # -- v11 CR-56: A WAITING MATTER IS RE-SLOTTED (reasons-to-convene §0 line 1, RL1's re-slot step;
     # [ASSUMPTION; medium; Jordan to correct; revert: drop this loop]). No act back-fills a matter already
     # waiting: `open_case` and `carry` both decline a docketed matter, and only `open_case` fills a slot, at

@@ -1158,7 +1158,10 @@ def make_chooser(fx: "Fixtures", mint: Callable[[str, str, str], str],
         q = getattr(v, "question", None)
         if q is None:
             return []
-        return release(p, rank(p, v), ask_budget(), fx, mint, q)
+        ranked, allow = rank(p, v), ask_budget()
+        if getattr(allow, "court", None) is not None:       # v17 M.D6: the road to a court he is called to comes before anything he would rather do; a player may leave it out
+            ranked.insert(0, Candidate("move", allow.court, {"to": allow.court}))
+        return release(p, ranked, allow, fx, mint, q)
     return choose
 
 
@@ -1333,8 +1336,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
 
       * a MEETING OR FIGHT is one of the five he may start; what else he would do with the same person joins it, up to `interactions_per_scene` slots (R11, X1);
       * a WRITTEN PIECE is one of his five and takes no days; an order and a first reply spend neither (R13, X5, X21);
-      * a JOURNEY takes the days of its road, runs on into the next season where it must, and is the last thing he does in the stretch: what is at its far end he does not know yet;
-      * everything else takes its days. What is done at a court somebody called shares one sitting, the row's days once.
+      * a JOURNEY takes the days of its road, runs on into the next season where it must, and is the last thing he does in the stretch, but for what he does at a court he rode to and will be at in time: what else is at its far end he does not know yet;
+      * everything else takes its days. What is done at a court somebody called shares one sitting, the row's days once, or none where he had promised them (M.D6).
 
       * LONG WORK holds him in its place until its days are done, over the season's end if need be; beside it he writes, meets who is there and sits in a court there, a day longer
         for each such day, and what else he would do waits until it ends (M.D8, X4; `data/days.py::take_days`). He gives it his days and no effort beside them.
@@ -1379,7 +1382,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         ranked = [c for g in groups.values() for c in g]
 
     left = {MET: int(allow), WROTE: allow.wrote}
-    day, held, scenes, ordered = allow.day, allow.held, [], set()
+    day, held, scenes, ordered, away = allow.day, allow.held, [], set(), False
     joins: dict = {}                     # whom he meets, or the one sitting -> the scene that has it
     packed, answered = set(), set()      # the opportunities he has taken in this stretch, one each a season (`opportunity_key`), and whom he has answered on what (`first_reply`)
     for c in ranked:
@@ -1388,6 +1391,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if (chance is not None and chance in packed) or allow.done(c.verb, payload, seat):
             continue
         r = first_reply(allow.reach(c.verb, payload, seat), c.subject, answered)
+        if away and not (r.form == SITTING and not r.days):
+            continue
         need = 1 + (c.operands or {}).get(EFFORT, 0)
         together = SITTING if r.form == SITTING else r.other if r.form in (MET, SMALL) else None
         sc = joins.get(together)
@@ -1443,8 +1448,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             ordered.add((c.verb, c.subject))
         if together is not None and r.form != SMALL and width > 1:
             joins[together] = sc
-        if r.form == ROAD:
-            break
+        away = away or r.form == ROAD
     # `occasion=` IS NOT DECORATION: `choose` already holds the question, and dropping it here is what left the act with no route back to what raised it (`N3`).
     return [Scene(mint(p.id, "scene", str(n)), p.id, sc.acts, occasion=occasion, days=sc.days,
                   decided="" if decide is None else decide(sc.first),
