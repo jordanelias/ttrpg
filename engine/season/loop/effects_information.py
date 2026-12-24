@@ -2021,16 +2021,16 @@ def _eff_conspire(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
 
     A PLOTTER WHO HOLDS NO PLOT (`world_q.plot_held`: no live `hold` and `commit` of a plot of his own) LAYS ONE: the plot Proposition (mood OUGHT, `subject` the target's
     holder, `predicate` `plot:<seat>` for the seat he holds that stands highest, `world_q.target_seat`) is minted through `_mint_utterance`, `_eff_utter`'s one mint, and
-    the plotter's own `commit` to it opens in the SAME write (`_commit_edge`, as `_eff_declare`'s declarer's does), so a plot is never of no man's ambition. The invitee is
-    not yet a backer: there was no plot when he was invited (`plot.laid`). A PLOTTER WHO HOLDS ONE RECRUITS: the invitee's own `commit` to it opens, under
+    the plotter's own `commit` to it opens in the SAME write (`_commit_edge`, as `_eff_declare`'s declarer's does), so a plot is never of no man's ambition. BONDS/2 (v17): the
+    invited person, whose draw was won, is a backer from the same write (`plot.laid` and `plot.joined`). A PLOTTER WHO HOLDS ONE RECRUITS: the invitee's own `commit` to it opens, under
     `state/gate.py::RECRUITMENT` (`may_recruit`: the plotter holds and is committed to the plot; the edge is the invitee's, so `T-m` cannot admit it) (`plot.joined`). Because a
     `commit` to an OUGHT is an ambition (`world_q.ambitions`) and an ambition's referent is tier 0, the plotter and every backer then attend to the target first, and the hostile acts
     already on the table form on him: nothing here reads or writes the reader.
 
     DECLINES (`NO_CHANGE` -> `plot.refused`, nothing minted and no edge opened): an operand that is no person, a cohort on either side, the plotter, the invitee and the
     target not three men; the target holds no seat; the plot's id was already uttered; on a held plot, an invitation about another man than the plot's target, or to a man
-    already committed to it. G4 -- WHAT IT NAMES: the first act names the Proposition and the plotter's edge, the recruit the invitee's edge; each earns the one kind
-    it made. [ASSUMPTION; medium; Jordan to correct; revert: delete the row and this effect.]"""
+    already committed to it. G4 -- WHAT IT NAMES: the first act names the Proposition, the plotter's edge and the invited person's, a later recruit the invitee's edge; each earns the
+    kind it made. [ASSUMPTION; medium; Jordan to correct; revert: delete the row and this effect.]"""
     target, invitee = _operand(a, "subject"), _operand(a, "to")
     plotter, man, mark = w.persons.get(a.actor), w.persons.get(invitee), w.persons.get(target)
     if (plotter is None or man is None or mark is None or plotter.is_cohort or man.is_cohort or len({a.actor, invitee, target}) < 3):
@@ -2043,12 +2043,14 @@ def _eff_conspire(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
             return NO_CHANGE
         prop, hold = _mint_utterance(w, a.actor, pid, PLOT_MOOD, target, f"{PLOT_PREDICATE}:{seat}", None)
         edge = _commit_edge(w, a.actor, pid, a.id)
+        joined = _commit_edge(w, invitee, pid, a.id)      # BONDS/2: the invitation that won the draw opens the invited person's word too
 
         def perform() -> None:
             w.propositions[pid] = prop
             w.add_tenure(hold)
             w.add_tenure(edge)
-        return Change((Subject.entity("propositions", pid, earns=PLOT_LAID), Subject.edge(edge, earns=PLOT_LAID)), perform)
+            w.add_tenure(joined)
+        return Change((Subject.entity("propositions", pid, earns=PLOT_LAID), Subject.edge(edge, earns=PLOT_LAID), Subject.edge(joined, earns=PLOT_JOINED)), perform)
     if held.subject != target or any(t.kind == "commit" and t.object == held.id and t.live for t in man.tenures):
         return NO_CHANGE
     joined = _commit_edge(w, invitee, held.id, a.id)
