@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 621,
-    "uncited": 499,
+    "total": 623,
+    "uncited": 501,
     "of_which_assumption_grade": 7
   },
-  "count": 621,
+  "count": 623,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 61,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 328,
+    "engine.season.settings": 330,
     "engine.season.realm": 11
   },
   "params": [
@@ -3663,6 +3663,34 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-2276`, swept 0 (control) / 1 / 2 (SHIPPED) / 4",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.dearth_opens_share",
+      "name": "dearth_opens_share",
+      "value": [
+        1,
+        2
+      ],
+      "kind": "vector",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2309`, swept (1, 4) / (1, 2) (SHIPPED) / (3, 4)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.dearth_closes_share",
+      "name": "dearth_closes_share",
+      "value": [
+        1,
+        4
+      ],
+      "kind": "vector",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2310`, swept (1, 10) / (1, 4) (SHIPPED) / (1, 2)",
       "citation": null,
       "citation_grade": null
     },
