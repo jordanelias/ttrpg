@@ -8,8 +8,8 @@ subsystems join it; part 4 is the audit and stress tests. Nothing is built.
 
 ## 0. Where it stands
 
-R8 ruled that encounters and time both run out. The model below was drafted (part 7) and critiqued (part 8);
-it is Claude's proposal, not ruled.
+R8 ruled that encounters and time both run out, and R9 that things set in motion may arrive later in the same
+season. The model below was drafted (part 7) and critiqued (part 8); it is Claude's proposal, not ruled.
 
 > A season is five turns. You have five encounters to use in it. A seat gives a few more, only for answering
 > callers. Each turn has two halves. A meeting or a fight takes half. A trial, a treaty sitting, a field battle or a
@@ -46,6 +46,7 @@ sure."; paperwork is free but capped; days were raised as a possibility.
 | R6 | Rules are how a faction wants to choose, operate and decide | |
 | R7 | A proposal is put through a curious, adversarial steelman critique by Opus before Jordan is shown it | how this work is done, not how the game plays |
 | R8 | Encounters and time both run out in a season: "Both." | replaces "slots and days seem to be mutually exclusive" |
+| R9 | Something set in motion, such as a letter or a called court, may arrive later in the same season | bookings, letters and sittings can land in a later turn; `04`'s once-a-season limit on the calendar (`loop/driver.py:293`) is owed an amendment |
 
 All five spans are temporal: "the legibility of aggregates of character(s) and events within contexts". The span
 form: context; characters and their parts; events; what opened it; its turns; what closed it, or still open; its
@@ -65,15 +66,14 @@ earlier ruling A-62 (a refused Scene counts, `04_CODE_ARCHITECTURE.md` Part D ro
 
 ## 4. Open
 
-1. May things people set in motion come due within the season? Recommended: yes. The architecture limits it now
-   (`engine/season/loop/driver.py:293`), so it needs Jordan.
+1. ~~May things come due within the season?~~ Ruled, R9.
 2. Does a letter that asks wait for an answer? [ASSUMPTION: yes]
 3. Do a siege and long building fill a turn or half? [ASSUMPTION: half]
 4. Is time counted in turns, not days? [ASSUMPTION: turns]
 5. Extra answering slots by rank: offered 1, 2, 3 and 4 as starting values.
 6. What changes a faction's rules (tentative, set aside).
-7. Whether answering an event that arrives during a season costs an encounter. Belongs with the encounter rule,
-   after question 1. Not decided and not critiqued.
+7. Whether answering an event that arrives during a season costs an encounter. Belongs with the encounter rule;
+   ready to be taken up now that R9 is ruled. Not decided and not critiqued.
 
 ## 5. Withdrawn or corrected
 
@@ -233,3 +233,7 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
     no, that must be done before you show it as a proposal"
 21. "yes, add that rule to CLAUDE.md."
 22. "Both." (to: "What should run out in a season: your encounters, or your time?")
+23. "1 Yes" (2026-12-24, typed in the session coordinating the others, `session_01Ub36iMiRHh31q6qUtCZnwa`, and
+    read in its transcript; to: "May something you set in motion, such as a letter or a called court, arrive
+    later in the same season? If not, it waits until next season and much of the new time model falls away. I
+    recommend yes.")
