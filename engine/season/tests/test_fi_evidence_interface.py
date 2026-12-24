@@ -11,7 +11,7 @@ from fractions import Fraction
 
 from ..data import verbs as _verbs
 from ..data.matrix import WriteClass
-from ..data.rosters import COVERT_KINDS, MATTERS
+from ..data.rosters import COVERT_KINDS, FALSIFYING_KINDS, MATTERS
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q
@@ -42,17 +42,18 @@ def test_proof_kind_follows_the_e1_table():
 
 
 def test_impeaches_reads_only_a_covert_deed_on_the_record():
-    """E-5 item 2: a held deed claim whose subject is the cited Record and whose kind is a `covert_kinds` member impeaches it; the same kind
-    on another subject, an overt deed on the Record, and a claim that is no deed do not."""
+    """E-5 item 2, narrowed at the R04.c7 close: a held deed claim whose subject is the cited Record and whose kind is a `falsifying_kinds` member impeaches it; the same kind
+    on another subject, any other deed on the Record (a covert one too: a paper seen burned is still heard), and a claim that is no deed do not."""
     rec = "rec_x"
     overt = sorted(_verbs.DEED_KINDS - set(COVERT_KINDS))
-    assert COVERT_KINDS and overt
-    for k in sorted(COVERT_KINDS):
+    covert_only = sorted(set(COVERT_KINDS) - FALSIFYING_KINDS)
+    assert FALSIFYING_KINDS and covert_only and overt
+    for k in sorted(FALSIFYING_KINDS):
         assert person_q.impeaches(_claim(k, subject=rec), rec), k
         assert not person_q.impeaches(_claim(k, subject="rec_other"), rec), k
         assert not person_q.impeaches(_claim(k, subject=rec, value=False), rec), k
-    assert not any(person_q.impeaches(_claim(k, subject=rec), rec) for k in overt)
-    assert person_q.impeaches(Said(rec, sorted(COVERT_KINDS)[0], True, 3), rec)                            # the told copy keeps its subject (E-5)
+    assert not any(person_q.impeaches(_claim(k, subject=rec), rec) for k in overt + covert_only)
+    assert person_q.impeaches(Said(rec, sorted(FALSIFYING_KINDS)[0], True, 3), rec)                            # the told copy keeps its subject (E-5)
 
 
 def test_a_withheld_confession_is_no_proof_and_a_full_one_is():

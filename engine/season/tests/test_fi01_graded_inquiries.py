@@ -99,7 +99,8 @@ def test_the_rosters_name_three_graded_and_the_skip_names_finding_none():
     for verb in GRADED:
         row = VERB_TABLE[verb]
         assert set(row.emits_by_degree) == {"Overwhelming", "Success", "Partial", "Failure"}, verb
-        assert row.emits_at("Failure") == ("finding.none",) and "inquiry.refused" in row.emits_on_refusal
+        # v12 B26.15: a failed `surveil` also shows the watcher (`watcher.seen`).
+        assert row.emits_at("Failure") == ("finding.none",) + (("watcher.seen",) if verb == "surveil" else ()) and "inquiry.refused" in row.emits_on_refusal
     off = DEFAULT_FIXTURES.sweep("task_draw_arm", "off")
     # v12 B25.14 (S2C §3): the prompt is drawn now -- its band is its own contest (`contests: "a standing"`, against the man questioned), never a task route.
     assert graded_route(PROMPT, off) is None and VERB_TABLE[PROMPT].contests == "a standing", PROMPT
