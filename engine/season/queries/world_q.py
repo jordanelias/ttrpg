@@ -4465,7 +4465,7 @@ class EndingReached:
     acts: tuple
 
 
-def endings_reached(w: World) -> list:
+def endings_reached(w: World, season: Optional[int] = None) -> list:
     """v9 IN-27 (H-176, GD-1; #457 D6: *"a Query over holds and seats that the season reports -- never
     an actor"*). The `rosters.yaml: endings` rows the realm has reached, in file order, each an
     `EndingReached`: the hold ids its condition reads, and its ANTECEDENTS -- the logged Events that
@@ -4508,17 +4508,18 @@ def endings_reached(w: World) -> list:
     reason.
 
     v17 S8 (R21, R28): AN ENDING IS COUNTED, NEVER ROLLED. An eligible row is reached once no major trouble stands and `Fixtures era_quiet_seasons`
-    seasons have passed since the later of the last major resolution and the last change of control (`_settled`).
+    seasons have passed since the later of the last major resolution and the last change of control (`_settled`). `season` is the last season PLAYED:
+    `None` for the season's own report (read before the clock moves on); a reader between seasons passes `w.tick - 1`.
 
     B12b.05: A `site_band` ROW IS A LOSS AND IS DRAWN (`_ending_verdict`): it is eligible when a Site of its kinds is at or
     below the band, no act among its antecedents (`_band_crossings`: the crossing Events), and a Failure reaches it."""
-    return _reached_rows(w)
+    return _reached_rows(w, season)
 
 
-def _reached_rows(w: World) -> list:
+def _reached_rows(w: World, season: Optional[int] = None) -> list:
     return [_reached(name, row, edges, opened)
             for name, row, edges, opened in _eligible_endings(w)
-            if _ending_verdict(w, name, row, edges, opened) == "reached"]
+            if _ending_verdict(w, name, row, edges, opened, season) == "reached"]
 
 
 @dataclass(frozen=True)
@@ -4554,23 +4555,26 @@ def endings_near(w: World) -> list:
     return out
 
 
-def _settled(w: World, edges: tuple, opened: dict) -> bool:
+def _settled(w: World, edges: tuple, opened: dict, season: Optional[int] = None) -> bool:
     """Is the condition SETTLED (v17 S8): no major trouble stands, and `Fixtures era_quiet_seasons` seasons have passed since the later of the last
     major resolution and the last change of control, the latest opening Event among the edges the condition stands on that an act opened (the
     holds, and the commits that make their holders one faction) `[ASSUMPTION; Jordan to correct: a conversion is a change of control]`."""
     major = [t for t in troubles(w) if t.major]
     if any(t.closed is None for t in major):
         return False
-    since = max([t.closed_season for t in major] + [opened[x.id][0].emitted_at for x in edges if x.id in opened], default=0)
-    return w.tick - since >= w.fixtures.get("era_quiet_seasons")
+    # control also passes when a holder gives up a second oath (`faction_holding` then answers one faction), so a holder's ended commit restarts it too
+    holders = [w.persons[s] for s in sorted({x.subject for x in edges if x.kind == "hold"}) if s in w.persons]
+    since = max([t.closed_season for t in major] + [opened[x.id][0].emitted_at for x in edges if x.id in opened]
+                + [t.until for p in holders for t in p.tenures if t.kind == "commit" and t.until is not None], default=0)
+    return (w.tick if season is None else season) - since >= w.fixtures.get("era_quiet_seasons")
 
 
-def _ending_verdict(w: World, name: str, row, edges: tuple, opened: dict) -> str:
+def _ending_verdict(w: World, name: str, row, edges: tuple, opened: dict, season: Optional[int] = None) -> str:
     """`"reached"` or `"none"` for one eligible row. A `site_band` row (B12b.05, `09_WR_B_weather_with_memory_and_the_year` edit 4) is drawn
     (`_site_band_degree`) and is a LOSS: Failure reaches it. Any other row is reached when `_settled`, and no draw is taken."""
     if row.holds[0] == "site_band":
         return "reached" if _site_band_degree(w, name, row) is Degree.FAILURE else "none"
-    return "reached" if _settled(w, edges, opened) else "none"
+    return "reached" if _settled(w, edges, opened, season) else "none"
 
 
 def _reached(name: str, row, edges: tuple, opened: dict) -> EndingReached:

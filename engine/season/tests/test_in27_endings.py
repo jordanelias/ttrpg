@@ -188,6 +188,7 @@ def test_in27_peninsular_sovereignty_is_reached_by_the_last_holders_act_and_not_
     last = _all_but_one_under_the_crown(control)
     control.add_tenure(Tenure("t_in27_last_crown", last, CROWN, "commit", 0))
     assert Q._ending_edges(control, row), "control: the planted condition does not hold"
+    control.fixtures = control.fixtures.sweep("era_quiet_seasons", 0)   # only the gate and the condition can hold it now
     assert Q.endings_reached(control) == [], "GD-1's row fired with no person's act among its antecedents"
 
 
@@ -256,6 +257,7 @@ def test_it_is_not_reached_when_one_settled_territory_is_held_by_another_faction
     assert Q.faction_holding(w, other) == CHURCH, "fixture"
     _admit(w, last, CROWN, "crown9b")
     _fold(w, SeasonDriver(w), Act(id="in27_swear9b", actor=last, verb="commit", payload={"subject": CROWN}))
+    w.fixtures = w.fixtures.sweep("era_quiet_seasons", 0)   # only the gate and the condition can hold it now
     assert Q.endings_reached(w) == [], "a Church man's territory was read as one faction's"
     for t in w.persons[other].tenures:
         if t.kind == "commit" and t.live and t.object == CHURCH:
@@ -275,6 +277,7 @@ def test_in27_one_faction_is_not_met_by_a_holder_who_commits_elsewhere():
     kinds = _fold(w, SeasonDriver(w), Act(id="in27_stray", actor=last, verb="commit", payload={"subject": CHURCH}))
     assert kinds[-1] == "commitment.made" and Q.faction_holding(w, last) == CHURCH, kinds
     assert not Q._ending_edges(w, _row("peninsular_sovereignty"))
+    w.fixtures = w.fixtures.sweep("era_quiet_seasons", 0)   # only the gate and the condition can hold it now
     assert Q.endings_reached(w) == [], "holders under two factions were read as under one"
 
 
@@ -308,6 +311,7 @@ def test_in27_a_redundant_commit_by_act_is_not_credited():
     assert kinds == ["commitment.refused"] and len(_membership(w, king, CHURCH)) == 1, kinds      # BONDS/2: a second live word opens nothing
     assert Q.faction_holding(w, king) == CHURCH, "a refused second commit leaves the faction"
     assert Q._ending_edges(w, _row("theocracy")), "the condition still holds"
+    w.fixtures = w.fixtures.sweep("era_quiet_seasons", 0)   # only the gate and the condition can hold it now
     assert Q.endings_reached(w) == [], "an act that changed nothing the condition reads was credited"
 
 
@@ -328,6 +332,7 @@ def test_in27_a_condition_planted_with_no_act_is_true_and_reports_nothing(monkey
         t.until = w.tick
     w.add_tenure(Tenure("t_king_church_planted", king, CHURCH, "commit", 0))
     assert Q._ending_edges(w, _row("theocracy")), "control: the planted condition does not hold"
+    w.fixtures = w.fixtures.sweep("era_quiet_seasons", 0)   # only the gate and the condition can hold it now
     assert Q.endings_reached(w) == [], "an ending fired with no person's act among its antecedents"
     checked += 1
     # arm 2: the governance world, its Reeve seated by construction (the planted row)
@@ -340,6 +345,7 @@ def test_in27_a_condition_planted_with_no_act_is_true_and_reports_nothing(monkey
     # answers `None`, and it is neither an opening nor a raise (A-F6)
     w.log.append(Event("ev_in27_root", "tenure.opened", [P.about(w, "t_reeve_planted")], [ROOT], w.tick))
     assert Q.causing_act(w, w.log[-1]) is None, "fixture: the planted Event has a causing act"
+    w.fixtures = w.fixtures.sweep("era_quiet_seasons", 0)   # only the gate and the condition can hold it now
     assert Q.endings_reached(w) == [], "an ending fired with no person's act among its antecedents"
     checked += 1
     # arm 3: an act NAMES the planted hold without opening it -- `establish` re-stamps a sitting
@@ -351,6 +357,7 @@ def test_in27_a_condition_planted_with_no_act_is_true_and_reports_nothing(monkey
     w.log.extend(out)
     assert "tenure.payload_set" in [e.kind for e in out], [e.kind for e in out]
     assert Q._ending_edges(w, REEVE_ROW["crowned_reeve"]), "control: the planted condition does not hold"
+    w.fixtures = w.fixtures.sweep("era_quiet_seasons", 0)   # only the gate and the condition can hold it now
     assert Q.endings_reached(w) == [], "a re-grant naming a seeded hold was read as its opening"
     checked += 1
     assert checked == 3
@@ -548,6 +555,28 @@ def test_a_change_of_control_restarts_the_count_and_a_major_trouble_standing_hol
     w.tick = 7
     assert Q.endings_reached(w) == [], "one quiet season since the last resolution"
     w.tick = 8
+    assert [r.ending for r in Q.endings_reached(w)] == ["crowned_reeve"]
+
+
+def test_a_season_report_and_the_run_loop_agree_on_the_season_it_ends(monkeypatch):
+    """The season's own report reads before the clock moves on; the run loop reads after. Both end it after the same season."""
+    w = _confer_world(monkeypatch)
+    taken = w.tick
+    for played in (taken, taken + 1, taken + 2):
+        w.tick = played
+        during = [r.ending for r in Q.endings_reached(w)]
+        w.tick = played + 1
+        assert [r.ending for r in Q.endings_reached(w, w.tick - 1)] == during, played
+    assert during == ["crowned_reeve"]
+
+
+def test_a_holder_giving_up_a_second_oath_restarts_the_count(monkeypatch):
+    w = _confer_world(monkeypatch)
+    w.tick = 9
+    w.add_tenure(Tenure("t_second_oath", "p_mid", CHURCH, "commit", 1))
+    next(t for t in w.tenures if t.id == "t_second_oath").until = 9
+    assert Q.endings_reached(w) == []
+    w.tick = 11
     assert [r.ending for r in Q.endings_reached(w)] == ["crowned_reeve"]
 
 

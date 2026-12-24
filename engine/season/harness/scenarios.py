@@ -104,10 +104,10 @@ class Scenario:
 
 
 def realm_ending(w: World, pid: Optional[str]) -> Optional[str]:
-    """THE REALM ENDING'S NAME: `realm_ended` when `world_q.endings_reached(w)` holds a row with `victory`, else `None` (a reached `theocracy` is
+    """THE REALM ENDING'S NAME: `realm_ended` when `world_q.endings_reached` holds a row with `victory` (read between seasons, so at the last season played), else `None` (a reached `theocracy` is
     nobody's win and stops nothing). v17 S8 (R28): a reached victory ends the run for every seat, with a continuation or without, and nothing says
     who won or lost until 11_time J5 is answered. `pid` is the seated person, unread. Reads `w`, writes nothing."""
-    return "realm_ended" if any(e.victory for e in world_q.endings_reached(w)) else None
+    return "realm_ended" if any(e.victory for e in world_q.endings_reached(w, w.tick - 1)) else None
 
 
 def season_ending(w: World, pid: Optional[str], seasons_left: int) -> Optional[str]:

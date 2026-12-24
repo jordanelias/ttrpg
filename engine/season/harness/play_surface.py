@@ -479,7 +479,7 @@ def transcript(name: str, seed: int, seasons: int, person: Optional[str] = None,
     recorded: list = []                                # the realm endings reached while the run went on (`endings_reached`'s ids, in the order first seen)
 
     def note_endings(w: Any, pid: Optional[str]) -> None:
-        for e in world_q.endings_reached(w):
+        for e in world_q.endings_reached(w, w.tick - 1):
             if e.ending not in recorded:
                 recorded.append(e.ending)
                 out(f"   realm ending reached: {e.ending}")

@@ -333,7 +333,7 @@ def test_scene_budget_overlay_gives_three_scenes():
 def _planted_ending(monkeypatch):
     from ..queries import world_q
     monkeypatch.setattr(world_q, "endings_reached",
-                        lambda w: [world_q.EndingReached("planted_end", True, (), (), ())] if w.tick > 0 else [])
+                        lambda w, season=None: [world_q.EndingReached("planted_end", True, (), (), ())] if w.tick > 0 else [])
 
 
 def _seats():
@@ -369,7 +369,7 @@ def test_an_ending_that_is_no_victory_is_recorded_and_plays_on(monkeypatch):
     from ..queries import world_q
     _, heir = _seats()
     monkeypatch.setattr(world_q, "endings_reached",
-                        lambda w: [world_q.EndingReached("planted_end", False, (), (), ())] if w.tick > 0 else [])
+                        lambda w, season=None: [world_q.EndingReached("planted_end", False, (), (), ())] if w.tick > 0 else [])
     lines: list = []
     r = PS.transcript("life", 0, 2, heir, out=lines.append)
     assert (r["seasons"], r["ending"]) == (2, "unfinished"), (r["seasons"], r["ending"])
@@ -457,7 +457,7 @@ def test_a_reached_victory_ends_the_run_for_every_seat_and_names_nobody_the_winn
     from ..queries import world_q as Q
     w, reached = _reeve_world(monkeypatch)
     assert [(e.ending, e.victory) for e in reached] == [("crowned_reeve", True)] and len(reached[0].holds) == 1, reached
-    monkeypatch.setattr(Q, "endings_reached", lambda world: reached)
+    monkeypatch.setattr(Q, "endings_reached", lambda world, season=None: reached)
     checked = 0
     for pid in ("p_other", "p_high", "p_low", None):
         for row in ("season", "life"):
@@ -468,9 +468,9 @@ def test_a_reached_victory_ends_the_run_for_every_seat_and_names_nobody_the_winn
             assert got == "realm_ended" and SC.SCENARIOS[row].kinds[got] == "drawn", (row, pid, got)
             checked += 1
     assert checked == 7
-    monkeypatch.setattr(Q, "endings_reached", lambda world: [dataclasses.replace(reached[0], victory=False)])
+    monkeypatch.setattr(Q, "endings_reached", lambda world, season=None: [dataclasses.replace(reached[0], victory=False)])
     assert SC.season_ending(w, "p_other", 1) is None and SC.life_ending(w, "p_other", 1) is None
-    monkeypatch.setattr(Q, "endings_reached", lambda world: [])
+    monkeypatch.setattr(Q, "endings_reached", lambda world, season=None: [])
     assert SC.season_ending(w, "p_other", 1) is None and SC.life_ending(w, "p_other", 1) is None
 
 
@@ -484,10 +484,13 @@ def test_line_extinct_is_lost_and_a_victory_ends_it_for_a_seat_with_a_continuati
     alone, heir = next(p for p, n in by.items() if n == 0), next(p for p, n in by.items() if n >= 1)
     assert SC.season_ending(w, None, 3) == "line_extinct" and SC.SCENARIOS["season"].kinds["line_extinct"] == "lost"
     assert SC.life_ending(w, None, 3) == "line_extinct" and SC.SCENARIOS["life"].kinds["line_extinct"] == "lost"
-    monkeypatch.setattr(Q, "endings_reached", lambda world: [Q.EndingReached("planted_end", True, (), (), ())])
+    monkeypatch.setattr(Q, "endings_reached", lambda world, season=None: [Q.EndingReached("planted_end", True, (), (), ())])
     for pid in (heir, alone):
         assert SC.season_ending(w, pid, 3) == "realm_ended" and SC.life_ending(w, pid, 3) == "realm_ended", pid
 
+
+# -- B38.77: the end reveal, gated on the run's ending (`IS-B3-GO-04`, A-49) ------------------------------------------------------------------------
+# GAME-STATE, lane season_loop. The refusal is observed on the built realm (no season played): the same call with the ending named (or the line dead) is the control that it can pass.
 
 def test_reveal_is_refused_while_a_person_of_the_line_lives():
     """A-49: no ending and a person of the line alive is REFUSED, and so is a line that is empty or names an id the world never held. The controls: the same world and line with an ending named is
