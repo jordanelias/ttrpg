@@ -62,33 +62,33 @@ Code cards share files with part 3 and take their turn.
 | SEA-2 | I05b, Church | `offices.yaml` | X | S | PEOPLE |
 | SEA-3 | I06a, I07a | `offices/orders.yaml` | X, AIM-1, ROY-1 | S | PEOPLE |
 | PLC-1 to PLC-4 | S01, S02a, I07a | `venues/crown.yaml`, `venues/hafenmark.yaml`, `venues/varfell.yaml`, `venues/church.yaml` | X | M each | EVENTS |
-| MAP-1 | E05a, place names | `systems/settlements/valoria_geography_v30.yaml` | X | M | EVENTS |
+| MAP-1 | E05a | `systems/settlements/valoria_geography_v30.yaml` | X | M | EVENTS |
 | DEC-1 | K11 | `deck/grievance.yaml` | X | S | EVENTS |
-| DEC-2 | E02 | `deck/weather.yaml` | X | S | EVENTS |
-| DEC-3 | E03 | `deck/sickness.yaml` | X | S | EVENTS |
-| DEC-4 | E04 | `deck/outside.yaml` | X | S | EVENTS |
+| DEC-2 | E02 | `deck/weather.yaml` | DRW-1, DRW-2 | S | EVENTS |
+| DEC-3 | E03 | `deck/sickness.yaml` | DRW-1, DRW-2 | S | EVENTS |
+| DEC-4 | E04 | `deck/outside.yaml` | DRW-1, DRW-2, VD 3 | S | EVENTS |
 | LAW-1 | K03, K06 tags | `offences.yaml` | X | S | EVENTS |
 | LAW-2 | K08 data | `order_kinds.yaml` | X | S | EVENTS |
 | CLM-1 | K07a | `claims/charters.yaml` | X | S | EVENTS |
 | CLM-2 | W03, S02a | `claims/histories.yaml` | X | L | EVENTS |
 | CLM-3 | E07 | `claims/clues.yaml` | X, MAP-1 | M | EVENTS |
-| NAM-1 | W02 | `references/names_by_heritage.yaml`, `loop/census.py::_individuate` | **nothing** | M | PEOPLE |
+| NAM-1 | W02 | `references/names_by_heritage.yaml`, `loop/census.py::_individuate` | nothing to write; X to merge | M | PEOPLE |
 | SIT-1 | S01, E05a kinds | `rosters.yaml`: `site_endowment`, `site_kinds` and their number rows | X2 for three ids | M | EVENTS |
 | PAR-1 | I01, I02 | `rosters.yaml: office_bodies`; one new reader in `queries/world_q.py` | **nothing** to start | M | PEOPLE |
 | DRW-1 | E01 | `data/tensions.py`, `loop/matter.py`, `write_matrix.yaml`, `architecture/meta/01_AXIOMS.md`, three fixtures | X | M | EVENTS |
-| DRW-2 | K11, card effects | `data/tensions.py`, `loop/matter.py` | DRW-1 | M | EVENTS |
+| DRW-2 | K11, card effects | `data/tensions.py`, `loop/matter.py`, `rosters.yaml: tension_effects`, one line of `season_spell`, one call in `boot/realm.py` | DRW-1 | M | EVENTS |
 | DRW-3 | E05a harm | `loop/matter.py` | DRW-2, MAP-1, SIT-1 | S | EVENTS |
-| SPR-1 | E05b, T01 | `deck/tear.yaml`, `lattice_coupling`, one geography row, `boot/realm.py` default, one reader | DRW-3, MAP-1, OCC-1 | M | EVENTS |
-| ROY-1 | K10, seed readers, vacant seats | `boot/realm.py::wants_of`, one new seeder, the seat loop | X, the `boot/` repair | M | PEOPLE |
-| DTH-1 | K02 | one new reader in `queries/world_q.py`, one fixture | X; not L1's functions | M | EVENTS |
+| SPR-1 | E05b, T01 | `deck/tear.yaml`, `lattice_coupling`, the `wound:` row's kind, `boot/realm.py` default, `loop/matter.py::_lattice_strain` and `_rupture_rows`, one reader | DRW-3, MAP-1, SIT-1 | M | EVENTS |
+| ROY-1 | K10, seed readers, vacant seats | `boot/realm.py`: `build_realm`'s tie block, one new seeder, the seat loop | X, the `boot/` repair | M | PEOPLE |
+| DTH-1 | K02 | one new reader in `queries/world_q.py`, one fixture | nothing | M | EVENTS |
 | OCC-1 | every content occasion | `rosters.yaml: occasion_answers`, `questions_for` stamps | see card | M | PROMPTS' |
 | CRT-1, CRT-2 | K03, K04 code | court effects, `data/arrangements.py` | LAW-1; VD 3, 8, 23 | M each | COURTS' |
 | ORD-1 | K08 code | one new reader in `queries/world_q.py`; deletes `management_orders` | LAW-2; VD 13, 14 | M | ORDERS' |
-| REA-1 | I05a | `state/gate.py`, `queries/world_q.py::judging_set` | nothing | M | COURTS' |
+| REA-1 | I05a | `state/gate.py::sits_over` and its callers there; `queries/world_q.py::judging_set` and the other `sits_over` calls; one call in `loop/matter.py` | nothing | M | COURTS' |
 | SIG-1 | K06 code | `seam/wrappers/sigma.py`, one line of the sitting | LAW-1, PEO-1 | S | EVENTS |
 | KNW-1 | P03 | `queries/person_q.py::known_persons` | VD 9, 11 | S | PEOPLE |
 
-**Can start before X merges:** NAM-1, PAR-1, REA-1. **First once it merges:** DRW-1 and ROY-1, because most controls need one of them.
+**Can start before X merges:** NAM-1 (merges after it), PAR-1, REA-1, DTH-1. **First once it merges:** DRW-1 and ROY-1, because most controls need one of them.
 
 **Who runs the code cards.** OCC-1 goes to the PROMPTS session, CRT-1, CRT-2 and REA-1 to COURTS, ORD-1 to ORDERS, as items of theirs. ROY-1
 edits a file ARMY owns: it merges before ARMY's first item, or ARMY's session takes it. `COORD/20_reconciled.md` overrides this when it exists.
@@ -139,17 +139,18 @@ the new families are in `tools/export_season_registries.py`'s list (today `venue
 
 - **Do.** Give each of the 51 `cohorts` rows a `faction`: the faction that controls its settlement in the geography file (`controller`, resolved as the cast resolves it).
   One exception, because it is written: the southern Einhir cohort at Oastad (S-034) leans to the Restoration Movement (CN 06, worked example 2).
-  Each of the 3 `guards` rows takes its seat's faction. Then one new `guards` row, `{seat: off_grand_master, weight: 2}`, the weight the two dukes' guards have.
+  The 3 `guards` rows get no new field: a guard's side is its seat's. Then one new `guards` row, `{seat: off_grand_master, weight: 2}`, the weight the two dukes' guards have.
   All [ASSUMPTION; Jordan to correct].
 - **Wire the side into one reading:** the one that answers whose a place is. If X1 already did, only the data is left. The shape
   `test_cr107_cohort_identity.py` records for it is one `commit` tie per side (CR-107b). If X1 left it unread, `STOPPED`: the loader is X's.
+- **Danger, written at `cohorts.yaml:74-76`:** a `commit` makes the faction occupy the settlement at build. Compare who governs each settlement before and after. If any changes, Oastad above all, `STOPPED`.
 - **Wrong if.** Changing one crowd's side leaves the answer to "whose place is this" unchanged (hand-built); or a row with no side loads.
-- **Covering test today.** `test_cr107_cohort_identity.py`, which asserts `faction` is refused: X1 changes that assertion, not this card.
+- **Covering test.** `test_cr107_cohort_identity.py`. This card changes the assertion at :122, that no shipped row carries `faction:`. X1 changes the one at :107, that the loader refuses the key.
 
 ### SEA-1. A Crown magistrate (I04)
 
 - **Do.** One seat, because one of the 46 fits: `off_governor_ehrenfeld`, holder NPC-083 (registry role "Governor of Ehrenfeld (T14)"), rung `{territory: T14}`,
-  body `Praefectures`, remit `[determine, convene]`, conferral `appointed`, revocation as `off_lord_steward`'s row. No minister is authored: no writing names one of the 46 as a minister.
+  body `Praefectures`, remit `[determine, convene]`, conferral `appointed`, revocation as `off_lord_steward`'s row, and `modifier: minor`, which the bench seats below a duke carry. No minister is authored: no writing names one of the 46 as a minister.
 - **Sources.** CN 07 §2 (magistrates chair local councils); the registry row; `offices.yaml: off_lord_steward` for shape.
 - **Wrong if.** In three seeds over two seasons no act is done through the seat. Then the row comes out and the pull request says so.
 
@@ -160,6 +161,7 @@ The election is already built: a vacant `elected` seat is filled by the holders 
 
 - **Do.** (a) In `offices.yaml` add `determine` to the remits of `off_cardinal_fortitude`, `off_cardinal_prudence` and `off_cardinal_temperance`, so the four Cardinals elect the Confessor.
   (b) Varfell: `off_senior_jarl_west` and `off_skald_chief` can already elect the duke; add `determine` to `off_military_jarl` so all three council seats do.
+- **`modifier: minor`** goes on all four, as on `off_senior_jarl_west` and `off_skald_chief`. It bears on every act through the seat, not only judging: say so.
 - **Two effects to state in the pull request.** `off_senior_inquisitor` also has `determine`, so the Church has five electors, not four. And each of
   these seats may now judge on its own ground. Both [ASSUMPTION; Jordan to correct].
 - **Sources.** CN 07 §1.1, §5; the seat rows; `state/gate.py` from the comment above `FILLED_BY`.
@@ -178,7 +180,7 @@ Ehrenwall, Torsvald and Haldorsen already have seats. Brandt has none.
 | `off_royal_investigator` | none | Royal Investigators | T1 | `[issue, convene]` |
 | `off_riskbreaker_commander` | none | Riskbreakers | T14 | `[dispatch, convene]` |
 
-- **Do.** These four rows. All `conferral: appointed`, `revocation: null` (as `off_grand_master`). Rungs and remits are [ASSUMPTION; Jordan to correct]; T14 is
+- **Do.** These four rows. All `conferral: appointed`, `revocation: null` (as `off_grand_master`). `off_knight_of_the_peace` judges, so it carries `modifier: minor`; the other three do not. Rungs and remits are [ASSUMPTION; Jordan to correct]; T14 is
   Ehrenfeld, the Order's citadel in the writing. The three empty seats need ROY-1's vacant-seat step; they give whoever may confer them a `vacancy` occasion, which is what makes them more than names.
 - **Sources.** CN 08 §1b, §1c, §2b, §2c, §5.
 - **Wrong if.** In three seeds over two seasons an empty seat is neither filled nor the object of any `confer`, or Brandt's is never used. That row then comes out.
@@ -208,12 +210,12 @@ Four cards, one file each, all the same work. Together they cover all 37 settlem
 - **Sources.** CN 06 (b) "Sub-places" and "Local customs"; `git show cadf9c756^:proposals/2026-07-17-cast-and-culture-expansion.md` C.3; the geography file's `settlements:`.
 - **Wrong if.** Two towns of one type and one duchy answer the same to every reader an act uses. Sigurdshelm still has a Royal Court.
 
-### MAP-1. The Southernmost, and a name on every place (E05a)
+### MAP-1. The Southernmost (E05a)
 
 - **Do.** In the geography file: (a) under T15, three unpeopled ruined places with X2's ids: a locked city, snapped ground, oscillating ground; each with name, coordinates inside T15 and a
-  `description`; (b) neighbours for them, reached from the two existing gates T13 to T15 (Oastad) and T6 to T15 (Stillhelm), and from nowhere else; (c) a `name` wherever a place lacks one the world build can read.
-- **Do not** move the `wound:` row: SPR-1 does. Do not touch passes, sea lanes, distances or climate.
-- **Watch.** Loaders expect a crowd, a controller and an endowment row for a settlement. An unpeopled place needs whatever flag X agreed; none agreed is `STOPPED`. Edeyja, Orm and Vossen stand at T15 today: they must not be placed on harmful ground.
+  `description`; (b) their links in the `settlement_adjacency` block: from S-034 (Oastad) and from S-012 (Stillhelm), and among themselves, and from nowhere else.
+- **Do not** touch the `wound:` row: SPR-1 does. Do not touch passes, sea lanes, distances or climate. Every place in the file already has a name.
+- **Watch.** Loaders expect a crowd, a controller and an endowment row for a settlement. An unpeopled place needs whatever flag X agreed; none agreed is `STOPPED`. Nobody lives at T15 in the built world (`npcs.yaml` homes Edeyja and Vossen at S-004 and Orm at S-001): move no one.
 - **Sources.** CN 04 §1, second table; CN 01 §4 "The Southernmost"; CN 11 §4, row "Former settlements of the Calamity site"; `canon/philosophy/08_history.md` §8.5.
 - **Wrong if.** Nobody can reach the locked city from Oastad by `move`; or any crowd, ruler or harvest appears there.
 
@@ -221,16 +223,17 @@ Four cards, one file each, all the same work. Together they cover all 37 settlem
 
 ## 6. Cards, law and seeded claims
 
-**Every card row** has: id, family, scale, where it may fall written as a kind of place and a condition (never a named place), what it changes, who learns of it. The table in CN 04 §1 is the source; its "who answers" column is OCC-1's.
+**Every card row** has: `id`, `text`, `source`, `family`, `scale`, `where: {kind, condition}` (a kind of place and a condition from DRW-1's closed list, never a named place), `effects`, `learns`. The table in CN 04 §1 is the source; its "who answers" column is OCC-1's.
 
 | card | rows | what changes | own rule | wrong if |
 |---|---|---|---|---|
 | **DEC-1** `deck/grievance.yaml` | `old_forgery`: one person knows a charter was forged and who gained. `unpaid_garrison`: a garrison's captain knows a due was never paid | `seed_fact` only: one claim in one person's head and one aim about it | drawn once, beside the tension, at world build. No running due exists; the row says so | control over the first two seasons; or one is drawn after world build |
-| **DEC-2** `deck/weather.yaml` | `drought`: a farming territory not already in a poor year. `granary_rot`: stores above two seasons' need. `quay_storm`: a harbour town | drought sets the year's spell and never the harvest; rot takes a fifth of the grain; the storm lowers the harbour one band | no hard winter, no delay to travellers | control for each; a harvest already drawn poor is lowered again |
+| **DEC-2** `deck/weather.yaml` | `drought`: a farming territory not already in a poor year. `granary_rot`: stores above two seasons' need. `quay_storm`: a harbour town | drought sets that territory's spell for the rest of the year and never the harvest; rot takes a fifth of the grain; the storm lowers the harbour one band | no hard winter, no delay to travellers | control for each; a harvest already drawn poor is lowered again |
 | **DEC-3** `deck/sickness.yaml` | `hearth_fever`: a hungry household with someone living in it. `camp_flux`: a garrison | bodies worsen one step; the garrison's numbers fall | about 21 of 211 households have anyone in them (CN 06): the condition must ask | control for each; or it falls on an empty house |
 | **DEC-4** `deck/outside.yaml` | `katepano_instructed`: the envoy learns of a demand for tutors for Prince Torben (`canon/03_canonical_timeline.md:141`). `schoenland_ship_late`: expected goods do not come to a trading harbour | a paper addressed to the envoy alone; the harbour's incoming stores | written against the seat `off_katepano`, not the man. The factor is the Schoenland person already in the cast. No second one | control; or anyone but the envoy holds the instruction before it is told |
 
-All four: size S, sources CN 04 §1 and CN 01 §4, wait on X to load and on DRW-1 and DRW-2 for their control. DEC-4 also waits on VD 3 for delivery, `quay_storm` on VD 16's first row for an answer.
+All four: size S, sources CN 04 §1 and CN 01 §4. DEC-1 uses only X1's fields, and waits on DRW-2 for its control. DEC-2 to DEC-4 do not load before DRW-1 and DRW-2.
+DEC-4 also waits on VD 3 for delivery, `quay_storm` on VD 16's first row for an answer.
 
 ### LAW-1. Eleven offences (K03, K06 tags)
 
@@ -264,9 +267,9 @@ All four: size S, sources CN 04 §1 and CN 01 §4, wait on X to load and on DRW-
 
 ### CLM-3. Things to be found (E07)
 
-- **Do.** Eight to twelve clues that sit at a place and are in nobody's head: at least one in each Southernmost place, one at Grauwald's hidden lodge, one bearing on each DEC-1 row. Each: place, what an examiner learns, which of `examine`, `research`, `surveil` finds it.
+- **Do.** Eight to twelve clues. Each is a Record at a place that nobody holds: its kind (an existing one, with that kind's exact content keys), its place, and what it says. At least one in each Southernmost place, one at Grauwald's hidden lodge, one bearing on each DEC-1 row. They are found by `research`.
 - **Sources.** CN 04 §1, second table; CN 11 §8; CN 06 (b).
-- **Wrong if.** Hand-built: a person who examines the place does not gain the claim, or somebody held it at the start.
+- **Wrong if.** Hand-built, after ROY-1: a person at the place who researches does not come to hold what the Record says, or somebody held the Record at the start. If `research` cannot reach a Record nobody holds, `STOPPED`.
 
 ### NAM-1. Names for new people (W02). Can start now
 
@@ -284,19 +287,21 @@ All four: size S, sources CN 04 §1 and CN 01 §4, wait on X to load and on DRW-
 
 ### SIT-1. What each settlement's ground gives (S01, E05a)
 
-Holds the `rosters.yaml` keys `site_endowment` and `site_kinds`, with the rows those kinds need in the wear, band and yield tables.
+Holds the `rosters.yaml` keys `site_endowment` and `site_kinds`, with the rows those kinds need in `wear_per_season`, `band_floors` and `capacity_floor`.
 
-- **Do.** (a) `site_endowment.settlement` overrides, using **only site kinds that exist**, wherever a settlement's `description` disagrees with its territory's row: Himmelenger gains a field; the T17 mining towns
-  keep their seams; the eight identical towns differ where the description allows. (b) Three new kinds with X2's ids: locked, snapped and oscillating ground, endowed to MAP-1's three places. None yields anything.
-- **The new kinds are read by** DRW-3 (harm) and SPR-1 (spread). Locked ground never wears.
+- **Do.** (a) `site_endowment.settlement` overrides, using **only site kinds that exist**, wherever a settlement's `description` disagrees with its territory's row: an override replaces the territory's list, so Himmelenger is `[seam, field]`; the T17 mining towns
+  keep their seams; the eight identical towns differ where the description allows. (b) Three new kinds with X2's ids: locked, snapped and oscillating ground, endowed to MAP-1's three places. Each needs a row in `wear_per_season`, `band_floors` and `capacity_floor`,
+  which the loaders check; none gets a `site_yield` or `works_cost` row. Locked ground's wear is 0.
+- **The new kinds are read by** DRW-3 (harm) and SPR-1 (spread). Locked ground is spared the spread by SPR-1's rule for kinds that do not wear.
 - **Sources.** CN 06 (d) items 7 and 8; the geography descriptions; CN 01 §4.
 - **Wrong if.** Two such towns give the same yield in the same year; or a new kind has no reader once DRW-3 and SPR-1 are in.
 - **Order.** (a) can merge alone, before MAP-1. (b) merges after it.
 
 ### PAR-1. Who sits in Parliament (I01, I02). Can start now
 
-- **Rule, from `ED-IN-0353`.** One Parliament, at Valorsplatz. Its members are not listed: they are the live holders of a seat at territory rank or above, and holders of a recorded service deed [ASSUMPTION in that row].
-- **Do.** (a) One reader in `queries/world_q.py`, `members_of(w, body)`, reading a membership rule kept on the `Court Parliament` row of `rosters.yaml: office_bodies`. If no deed of service is recorded anywhere, build the seat half and say so.
+- **Rule, from `ED-IN-0353`.** Only "One parliament." is Jordan's. That it sits at Valorsplatz is that row's [ASSUMPTION]. Its members are not listed: they are the live holders of a seat at territory rank or above, and holders of a recorded service deed [ASSUMPTION in that row].
+- **Do.** (a) One reader in `queries/world_q.py`, `members_of(w, body)`, reading a new map in `rosters.yaml: office_bodies`:
+  `members: {"Court Parliament": {seat_rung_at_least: territory}}`. If no deed of service is recorded anywhere, build the seat half and say so.
   Read as written the rule also seats Church, Order and Risk Breaker seats, since their ground is a territory: list the roll in the pull request.
   (b) Its use: when VD 8's `council` row convenes the realm's council because a seat was refused for want of a vote (`rungs_lacking`), the members are who is told and who may sit. Until VD 8 merges, build and test (a) and hold the pull request open.
 - **Leave alone** the consent rule (`rosters.yaml: consent_acts`) and the bench's quorum. No Speaker, no veto.
@@ -311,6 +316,8 @@ Holds the `rosters.yaml` keys `site_endowment` and `site_kinds`, with the rows t
 
 - **Do.** At the MATTER step draw from the deck. For each family: find the places its cards allow, draw with the world's keyed draw on seed, year, season and place. Limits, three new fixtures: one card per territory a season, three in the realm,
   eight seasons before a card returns to the same place. "When last" is read from the event log, never stored. Each drawn card writes one `actorless` event naming card and place.
+- **Extend the card loader** in `data/tensions.py`, which refuses any key it does not read: `scale`, `where: {kind, condition}`, `learns`, and a closed list of conditions. The list is what the cards in §6 need and no more:
+  not already in a poor year; stores above two seasons' need; hungry with someone living there; borders a broken site; the seat is held and its holder free.
 - **Also** the `write_matrix.yaml` rows for exactly what cards may change, and AX-5 in `architecture/meta/01_AXIOMS.md` gains its fourth motion, citing `ED-IN-0517` in the pull request only.
 - **The grievance and tension families are never drawn here.**
 - **Sources.** CN 01 §3, §6, §7; `loop/matter.py::matter`; `data/tensions.py::cards`.
@@ -318,40 +325,47 @@ Holds the `rosters.yaml` keys `site_endowment` and `site_kinds`, with the rows t
 
 ### DRW-2. What a card does (K11 and the effects)
 
-- **Do.** Apply the effects X1's loader admits. `seed_fact`: a claim to one holder, with an aim about it, at world build. `set_spell`: `queries/world_q.py::season_spell` stores nothing, so it reads this year's drought event for that region before
-  it draws. Physical effects: a store reduced, a site down one band, a body worsened. Each through the function that already owns that write. Then draw one grievance beside `draw_tension`.
-- **Asks for** one line of `season_spell`: tell the coordinator before starting, since `world_q.py` is shared.
+- **Do.** (a) Add five effects to `rosters.yaml: tension_effects`, each with its loader and its write: `store_share` (a share of one store is lost), `site_band` (a site falls a band), `body_step` (a body worsens one step), `garrison_loss` (a garrison's numbers fall),
+  `paper_to` (a paper addressed to a seat's holder). Each writes through the function that already owns that write.
+  (b) Apply X1's two. `seed_fact`: a claim to one holder, with an aim about it, at world build. `set_spell`: `queries/world_q.py::season_spell` stores nothing, so it reads the drought event back from the log. A drought covers **that territory only, from the event's tick to the end of
+  that year, at the largest value in `season_spell_draw`**. (c) Draw one grievance beside `draw_tension` at world build.
+- **Shared code.** One line of `season_spell`, and the grievance call in `boot/realm.py`: tell the coordinator before starting.
 - **Then** re-read the grievance trigger's "no starting state trips it" note and correct it.
-- **Wrong if.** DEC-1's and DEC-2's tests; or a drought year's harvest is drawn from any spell but poor.
+- **Wrong if.** An effect kind off the list loads; DEC-1's and DEC-2's tests; or a drought in one territory changes the harvest of another under the same region, or lasts into the next year.
 
 ### DRW-3. Harm on arrival (E05a)
 
 - **Do.** A person whose stay in snapped or oscillating ground began this season worsens one band of body. Once per arrival, by site kind, nobody exempt by name. Locked ground does no harm.
-- **Wrong if.** Hand-built: someone who moves in is unhurt; or one who has lived in T15 since the start worsens without moving.
+- **Wrong if.** Hand-built: someone who moves in is unhurt; or someone planted there from the start worsens without moving. Nobody lives at T15 in the built world, so the test plants them.
 
 ### SPR-1. The spread, its card and the territory's damage band (E05b, T01)
 
-One pull request, because `13_content` forbids the spread before the card and the occasion both exist.
+One pull request, because `13_content` forbids the spread before the card and the occasion both exist. PROMPTS commits OCC-1's `failing_together` row onto this branch.
 
-- **Do.** (a) Move the geography file's `wound:` row from the harbour kind to the oscillating ground, and make `build_realm`'s `wound` true by default. (b) `lattice_coupling` from 0 to 250, the lower value `H-235` swept [ASSUMPTION; Jordan to correct].
-  (c) `deck/tear.yaml`, one card `failing_together`: falls on a territory bordering a broken site; changes nothing; tells those who stand at two such places. (d) One reader, `territory_band(w, territory)`: the mean condition of its sites on the existing four-band scale.
-- **Changes an existing assertion on purpose:** `tests/test_in35_lattice_coupling.py:329` says the shipped value is 0. That assertion moves to 250 and the pull request names it.
+- **Do.** (a) The `wound:` row stays on T15 with condition 0; change only its `kind`, from harbour to X2's oscillating-ground id. That site is the source. Make `build_realm`'s `wound` true by default. (b) `lattice_coupling` from 0 to 250, the lower value `H-235` swept [ASSUMPTION; Jordan to correct].
+  (c) Kinds whose `wear_per_season` is 0 are exempt from the pull and from the break's draw (`_lattice_strain`, `_rupture_rows` in `loop/matter.py`) [ASSUMPTION; Jordan to correct]. This spares dwellings, garrisons and training grounds as well as locked ground. Correct the docstring that says "every site, whatever its kind".
+  (d) `deck/tear.yaml`, one card `failing_together`: falls on a territory bordering a broken site; changes nothing; tells those who stand at two such places. (e) One reader, `territory_band(w, territory)`: the mean condition of its sites on the existing four-band scale.
+- **Changes two existing tests on purpose,** in `tests/test_in35_lattice_coupling.py`; the pull request names both. `test_in35_the_shipped_weight_is_the_control` says the shipped value is 0: it moves to 250.
+  `test_the_wound_switch_mints_one_site_on_t15_and_off_is_byte_identical` says a plain build equals `wound=False`: it now equals `wound=True`.
 - **`territory_band` must have a caller:** the card's own condition uses it.
-- **Wrong if.** Control: decay beside the source is not followed by `examine`, `research` or a Church `open_case`; decay starts at a harbour; a territory's band does not move when its sites are lowered.
+- **Wrong if.** Control: decay beside the source is not followed by `examine`, `research` or a Church `open_case`; decay starts at a harbour; a dwelling decays; a territory's band does not move when its sites are lowered.
 - **Report** how many territories have decayed after four seasons, coupling 0 against 250.
 
 ### ROY-1. World build reads the new data (K10, K07a, S02a, E07)
 
-- **Do.** (a) `wants_of`: a person's aim comes from their registry `goals` and `beliefs`; no aim there means none, never requirement text. (b) One seeder reads every claims fragment and deposits each claim or document with its holder or at its place.
-  (c) A seat row whose holder is null is built vacant. (d) Place `name` and `description` are put on the built place if a reader exists after X; otherwise leave them out.
+- **Do.** (a) `build_realm`'s tie block (`boot/realm.py`, about :2419 to :2461) gives each person the proposition they are committed to. It takes the text from `npcs.yaml`'s `want` first, and from `wants_of` only where that is blank. Read the person's registry `goals` and `beliefs` there instead, with the belief's own
+  subject as what it is about. A person with neither gets no proposition and no commitment. Leave `wants_of` and the generated `npcs.yaml` alone.
+  (b) One seeder reads every claims fragment. A claim goes to its holder, a held document to its holder. **A clue is a Record of an existing kind, its rung the place, with no holder.**
+  (c) A seat row whose holder is null is built vacant. (d) A place's `name` and `description` are put on the built place if a reader exists after X; otherwise leave them out.
 - **Push (a), (b), (c) as separate commits.** Each is tested with one planted row, so the card does not wait for the data cards.
-- **Wrong if.** Any commitment holds requirement text at seeds 0 to 2; a planted claim reaches anyone but its holder; a vacant seat has a holder or is unknown to the seat above it.
+- **Wrong if.** Any commitment holds requirement text at seeds 0 to 2; a person with no registry aim has a proposition; a planted claim reaches anyone but its holder; a planted clue is held by someone; a vacant seat has a holder or is unknown to the seat above it.
 - **Covering tests.** `test_boot_module.py`, `test_in64_cast_integration.py`, `test_in68_goal_seeding.py`.
 
-### DTH-1. Dearth (K02)
+### DTH-1. Failed harvest and thin stores (K02)
 
-- **Do.** First run three seeds, four seasons, and report how often a place has both a failed harvest and stores below two seasons' need. The two earlier counts disagree (`13_content` K02). Then one reader, `dearth_at(w, rung)`: both conditions, the number of seasons a new
-  fixture, 2 [ASSUMPTION; Jordan to correct]. Register it as `dearth` in `ERA_CONDITION_READERS`, which has no reader for it today. Part 2's strife work reads this one; it writes no second.
+- **Do.** First run three seeds, four seasons, and report how often a place has both a failed harvest and stores below two seasons' need. The two earlier counts disagree (`13_content` K02). Then one reader, `failed_harvest_at(w, rung)`: both conditions, the number of seasons a new
+  fixture, 2 [ASSUMPTION; Jordan to correct]. It is local to one place and read only by OCC-1's `dearth` row.
+- **Do not touch `ERA_CONDITION_READERS`.** Its `dearth` row is the realm-wide trouble and belongs to part 2's HARDSHIP/1.
 - **Sources.** CN 04 §4; `season_band_of`, `larder_input`, `hunger` in `queries/world_q.py`.
 - **Wrong if.** Hand-built: a failed harvest with full stores counts, or empty stores after a good harvest do. If it never holds in three seeds, that is the finding: report it and do not tune the number.
 
@@ -364,7 +378,7 @@ One pull request, because `13_content` forbids the spread before the card and th
 | `instructed` | the envoy holding an instruction | `tell`, `issue`, `conceal` | DEC-4, VD 3 |
 | `summoned` | an accused or witness who learned a date | `speak`, `tell`, `move` | CRT-2 |
 | `offence_known` | a judge who knows of a listed offence | `open_case` | LAW-1, CRT-1 |
-| `failing_together` | someone who has stood at two decaying places | `examine`, `research`; Church seat: `open_case`, `utter` | with SPR-1 |
+| `failing_together` | someone who has stood at two decaying places | `examine`, `research`; Church seat: `open_case`, `utter` | committed onto SPR-1's branch |
 
 - **Do.** Add a row and its stamp only when its producer is merged; several pull requests are expected. `migrate` is on no row. The rows `matter`, `council`, `party` and `writ` are VD 8's: do not add CN's names for them.
 - **Wrong if.** Two rows match one situation; or per row, the control.
@@ -382,20 +396,23 @@ One pull request, because `13_content` forbids the spread before the card and th
 ### REA-1. How far a Church court reaches (I05a), run by COURTS. Can start now
 
 - **Do.** For a Church judging seat, reach depends on whose land the accused stands on: Church land, yes; Crown land, yes only if the Crown's holder or `off_archbishops_rep` has given leave on record; Hafenmark, no; Varfell, yes (the writing has the Jarl Council resist, and nothing carries that yet: say so); land nobody holds, no.
-  Keep it as a small table by faction beside the reach test, not as `if` lines on names. Both places that ask must agree: `state/gate.py::purview_reaches` and `judging_set`, which reads the seat's `scope_rung`.
+  Keep it as a small table by faction, not as `if` lines on names.
+- **Where.** Where a bench's ground is asked, which is `sits_over`: in `state/gate.py` through `scope_reaches`, `may_determine` and `may_appeal`; in `queries/world_q.py` through `judging_set` and its other callers; and one call in `loop/matter.py`. Every caller must agree, so grep `sits_over(` and name each in the pull request.
+  **Not `purview_reaches`,** which also decides orders and appointments. `gate.py` may not import `queries/`, so the faction holding the land (`world_q.holder_faction_of`) is passed in.
 - **If no existing record can carry "leave"** Crown land reads as no, and the pull request says so. If the table would need a new roster key, name it `church_reach`, and this card owns it.
 - **`offices.yaml` is not edited:** `off_confessor`, `off_cardinal_justice` and `off_senior_inquisitor` keep `scope: {realm: true}`; the table narrows it.
 - **Sources.** CN 07 §1.1 "Jurisdiction by who holds the land".
-- **Wrong if.** Hand-built: a Church case against a resident of Gransol is docketed; the same case at Himmelenger is not.
+- **Wrong if.** Hand-built: a Church case against an accused standing at Gransol is docketed or decided; the same case at Himmelenger is not. An order or appointment by a Church seat changes.
 
 ### SIG-1. What the case is about matters to those who judge it (K06)
 
-- **Do.** In the sitting, `bears` is an empty dict (`seam/wrappers/sigma.py:2712`, whose comment says it has no carrier). Fill it from the tag of the offence on the matter's docket item. `bearing`, `conflict` and `_holds` already read it. An offence with no tag, or a matter with no offence, leaves it empty.
-- **Wrong if.** Swapping the offence for one with another tag leaves the pool of a person whose pursuit or conviction carries the tag unchanged.
+- **Do.** In the sitting, `bears` is an empty dict (`seam/wrappers/sigma.py:2712`, whose comment says it has no carrier). Fill it from the tag of the offence on the matter's docket item: `{tag: 1.0}` where the side called "for" is the accuser, `{tag: -1.0}` where it is the accused. `bearing`, `conflict` and `_holds` already read it. An offence with no tag, or a matter with no offence, leaves it empty.
+- **Wrong if.** Swapping the offence for one with another tag leaves the pool of a person whose pursuit or conviction carries the tag unchanged, or accuser and accused get the same sign.
 
 ### KNW-1. Known by standing (P03)
 
-- **Do.** `known_persons` also returns those known by standing: the holder of any seat whose ground contains the place the actor lives in. It must stay a reading of what the actor holds: take it from the claims about seats and holders he already has. If those claims do not cover the King, seed them at world build through ROY-1's seeder, not by reading the world here.
+- **Do.** `known_persons` also returns those known by standing. The claims exist: `boot/realm.py::seed_held_by` already gives everyone a `held_by` claim for each seat whose ground covers their home. For each seat and rung the holder has such a claim about, add the person `believed_holder` names. Seed nothing and read nothing from the world.
+- **Watch.** `known_persons` takes claims and an actor id, and `believed_holder` takes the person. Share its newest-claim scan; do not write a second.
 - **Wrong if.** A villager cannot name the King, or can name a villager two duchies away. Report the change in candidates per person: this widens every list built from it.
 
 ---
