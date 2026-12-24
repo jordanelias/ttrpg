@@ -34,7 +34,7 @@ from typing import Optional
 from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, SEASONS_OF_YEAR, SOVEREIGN_FACTION
 from ..decision import sheet as SHEET
 from ..queries import world_q
-from ..state.gate import PERSON_DIED
+from ..state.carriers import subject_of
 from . import arc as ARC
 from . import chronicle as CH
 from .corpus_run import refusal_sets
@@ -45,11 +45,13 @@ KINDS = ("era", "regime", "strife", "arc", "story")
 #: Printed with every report: what each column is read from, and what it cannot read.
 MARKS = (
     "eras are cut as the code cuts them today (head seat or named condition), not by the peace rule",
-    "regimes follow the faction at the realm's seat; the form of rule is recorded nowhere",
+    "regimes follow the faction at the realm's seat; the form of rule has no record of its own",
     "strife is read from the strands the code links today (flows_in); going quiet closes none",
-    "a person's arc closes only on a released commitment; an aim met is recorded nowhere, and the dead have no arc",
-    "the story column is empty: acts do not yet record what prompted them",
+    "a person's arc closes only on a released commitment; an aim met has no dated record, and the dead have no arc",
+    "the story column is empty: acts do not yet record the act that prompted them",
 )
+#: Printed under `--as` besides.
+FOCUS_MARKS = ("a ruler's faction is read as it stands now, not as this person last heard it",)
 
 
 @dataclass(frozen=True)
@@ -73,9 +75,11 @@ class Span:
 class SpanReport:
     spans: tuple
     focus: Optional[str]
-    last: int                       # the last season played
+    seasons: int                    # seasons played
+    last: int                       # the last of them
     acts: tuple                     # the act ids placed (all that left an Event; under a focus, those he heard of)
-    unplaced: int                   # acts that left no Event, or that he heard nothing of
+    unplaced: int                   # acts that left no Event; under a focus 0 (how much they missed is not theirs to know)
+    heard_as: dict                  # under a focus, act id -> (the doer where their claims of it name one, what they say happened)
 
     def of(self, kind: str) -> tuple:
         return tuple(s for s in self.spans if s.kind == kind)
@@ -95,7 +99,8 @@ class SpanReport:
 
 
 class _Acts:
-    """The acts in view and, per act, its Events, season and persons (its actor, and its subject where that is a person)."""
+    """The acts in view and, per act, its Events, season and persons (its actor, and its subject where that is a person).
+    `known`, set under a focus, is `{act id: the persons their claims of it name}`: who did it may be withheld from them."""
 
     def __init__(self, w):
         self.act_of = CH._act_of(w)
@@ -110,15 +115,20 @@ class _Acts:
             self.tick.setdefault(a.id, e.emitted_at)
             self.pos.setdefault(a.id, i)
         self.by_id = {a.id: a for a in w.acts}
-        self.persons = frozenset(w.persons)
+        self.persons = frozenset(w.persons) | {a.actor for a in self.by_id.values()}
+        self.known: Optional[dict] = None
+        self.heard_as: dict = {}                                # act id -> the predicates their claims of it carry
 
     def people(self, ids) -> frozenset:
         out: set = set()
         for i in ids:
+            if self.known is not None:
+                out |= self.known.get(i, set())
+                continue
             a = self.by_id[i]
-            sub = a.payload.get("subject") if isinstance(a.payload, dict) else None
             out.add(a.actor)
-            if sub in self.persons:
+            sub = subject_of(a)
+            if isinstance(sub, str) and sub in self.persons:
                 out.add(sub)
         return frozenset(out)
 
@@ -140,7 +150,7 @@ def _eras(w, rd: _Acts, flows, t) -> list:
     ticks = {e.id: e.emitted_at for e in w.log}
     members: dict = {}
     for aid, evs in rd.events.items():
-        members.setdefault(era_at(evs[0]).id, []).append(aid)
+        members.setdefault(era_at(evs[0]), []).append(aid)                # by the era, not its id: two can share an id
     out = []
     for era in flows.eras:
         opened = ticks.get(era.opened_by, 0)
@@ -148,7 +158,7 @@ def _eras(w, rd: _Acts, flows, t) -> list:
         name = CH.era_name(t, standing, era.conditions, SHEET.REGARD_BANDS[1],
                            CH._name(w.persons, holder) if holder else "", opened // len(SEASONS_OF_YEAR))
         out.append(rd.span("era", name, opened, ticks.get(era.closed_by) if era.closed_by else None, _realm(w),
-                           members.get(era.id, ())))
+                           members.get(era, ())))
     return out
 
 
@@ -159,30 +169,30 @@ def _faction_name(w, pid: str) -> Optional[str]:
 
 
 def _regimes(w, rd: _Acts) -> list:
-    """THE FACTION AT THE REALM'S SEAT, over the log: it starts as the faction holding the realm rung at the
-    build, else `SOVEREIGN_FACTION`, and changes when a `hold` on the realm rung, or on the ruling faction's
-    head seat, opens to a person of another faction. An empty seat does not end it. STATED LIMITS: the
-    holder's faction is read as it stands at the reading, and a dead holder's tenures are gone, so a change
-    of rule by someone since dead is missed."""
+    """THE FACTION AT THE REALM'S SEAT, over the log: the faction of whoever holds the sovereign faction's head
+    seat, turn by turn (`world_q._rule_replay`, the eras' own replay), and, where someone holds the realm rung
+    itself, that holder's faction from the hold's first mention. An empty seat does not end it. STATED LIMITS:
+    a holder's faction is read as it stands at the reading, a dead holder's tenures are gone (that turn is
+    missed), and a realm hold since closed is not read."""
     realm = _realm(w)
-    tenures = {t.id: t for t in w.tenures}
-    opened = [(i, e.emitted_at, tenures[c.subject]) for i, e in enumerate(w.log) for c in e.changes
-              if c.field == "since" and c.subject in tenures and tenures[c.subject].kind == "hold"]
-    new = {t.id for _i, _k, t in opened}
-    built = next((t for t in tenures.values() if t.kind == "hold" and t.object == realm and t.id not in new), None)
-    faction = (_faction_name(w, built.subject) if built is not None else None) or SOVEREIGN_FACTION
+    start, turns = world_q._rule_replay(w, world_q._StrifeReading(w), HEAD_SEAT.get(SOVEREIGN_FACTION))
+    faction = (_faction_name(w, start[1]) if start[1] else None) or SOVEREIGN_FACTION
     cuts = [(-1, 0, faction)]                                                  # (log position, season, faction)
-    for i, tick, t in opened:
-        if t.object != realm and t.object != HEAD_SEAT.get(faction):
-            continue
-        f = _faction_name(w, t.subject)
-        if f is not None and f != faction:
-            faction = f
-            cuts.append((i, tick, f))
+    for turn in turns:
+        f = _faction_name(w, turn.after[1]) if turn.after[1] else None
+        if f is not None and f != cuts[-1][2]:
+            cuts.append((turn.index, w.log[turn.index].emitted_at, f))
+    hold = world_q.governing_hold(w, realm) if realm else None
+    f = _faction_name(w, hold.subject) if hold is not None else None
+    if f is not None:
+        at, tick = next(((i, e.emitted_at) for i, e in enumerate(w.log) for c in e.changes if c.subject == hold.id), (-1, 0))
+        cuts = [c for c in cuts if c[0] < at]
+        if not cuts or cuts[-1][2] != f:
+            cuts.append((at, tick, f))
     out = []
-    for n, (start, tick, f) in enumerate(cuts):
+    for n, (begin, tick, f) in enumerate(cuts):
         end, closed = (cuts[n + 1][0], cuts[n + 1][1]) if n + 1 < len(cuts) else (len(w.log), None)
-        ids = [a for a, p in rd.pos.items() if start <= p < end]
+        ids = [a for a, p in rd.pos.items() if begin <= p < end]
         out.append(rd.span("regime", f"the rule of {f}", tick, closed, realm, ids))
     return out
 
@@ -203,12 +213,14 @@ def _strifes(w, rd: _Acts, flows, t) -> list:
 
 
 def _person_arcs(w, rd: _Acts) -> list:
-    """One arc per person and aim `arc.read_arcs` finds. It opens at their first such act, takes in every
-    unrefused act of theirs on that aim while it stands, and closes when the commitment is released."""
-    def aims(world, p):
-        return world_q.ambitions(world, p, ended=True)
+    """One arc per person and aim `arc.read_arcs` finds. An act is read against the aims held in ITS season. The
+    arc opens at their first such act, takes in every unrefused act of theirs on that aim while it stands, and
+    closes when the commitment is released."""
+    def thrust(act, occasion):
+        if act.id not in rd.tick:
+            return None
+        return ARC.ambition_thrusts(w, lambda world, p: world_q.ambitions(world, p, at=rd.tick[act.id]))(act, occasion)
 
-    thrust = ARC.ambition_thrusts(w, aims)
     shim = SimpleNamespace(w=w)                                                 # `read_arcs` reads a driver's `w` and no more
     reading = ARC.read_arcs(w, shim, thrust)
     refused = refusal_sets(w, w.tick)[0]
@@ -224,8 +236,8 @@ def _person_arcs(w, rd: _Acts) -> list:
             opened = min(rd.tick[a] for a in found)
             edges = [t for t in w.persons[pid].tenures if t.kind == "commit" and t.object == aim]
             closed = None if not edges or any(t.live for t in edges) else max(t.until for t in edges)
-            ids = [a for a in mine.get((pid, aim), found) if opened <= rd.tick[a] and (closed is None or rd.tick[a] <= closed)]
-            out.append(rd.span("arc", f"{CH._name(w.persons, pid)}: {aim}", opened, closed, None, ids, {pid}))
+            out.append(rd.span("arc", f"{CH._name(w.persons, pid)}: {aim}", opened, closed, None,
+                               mine.get((pid, aim), found), {pid}))
     return out
 
 
@@ -255,11 +267,11 @@ def _place_arcs(w, rd: _Acts, strifes: list) -> list:
 # ONE PERSON'S SPANS, from what they have heard
 # ---------------------------------------------------------------------------------------------
 
-def _marked(w, p, t) -> tuple:
+def _marked(w, p) -> tuple:
     """`(eras, regimes)` as `p` holds them: their marker at each season played, over the claims they held by then.
     An era is cut where the head seat's standing or holder changes, or where the realm starts or stops being
     troubled (the code's own cut); a regime where the faction of the holder they know of changes."""
-    eras: list = []                                         # [first season, last season, standing, holder, conditions]
+    eras: list = []                                         # [first season, last season, standing, holder, conditions, regard]
     regimes: list = []                                      # [first season, last season, faction]
     faction = None
     for tick in range(w.tick):
@@ -269,9 +281,11 @@ def _marked(w, p, t) -> tuple:
         if eras and (eras[-1][2], eras[-1][3], bool(eras[-1][4])) == key:
             eras[-1][1] = tick
             eras[-1][4] |= set(mk.conditions)
+            eras[-1][5] = mk.regard
         else:
-            eras.append([tick, tick, mk.standing, mk.holder, set(mk.conditions)])
-        faction = (_faction_name(w, mk.holder) if mk.holder else None) or faction
+            eras.append([tick, tick, mk.standing, mk.holder, set(mk.conditions), mk.regard])
+        if mk.holder:                                       # a dead holder's faction cannot be read: named by the holder
+            faction = _faction_name(w, mk.holder) or faction or f"{CH._name(w.persons, mk.holder)}'s house"
         if regimes and regimes[-1][2] == faction:
             regimes[-1][1] = tick
         else:
@@ -287,12 +301,19 @@ def _focused(w, rd: _Acts, t, pid: str) -> tuple:
     for cid, a in CH._deposited_from(w.log, rd.act_of, held):
         by_claim.setdefault(cid, set()).add(a.id)
     heard = {a for ids in by_claim.values() for a in ids if a in rd.tick}
-    eras, regimes = _marked(w, p, t)
+    rd.known = {a: set() for a in heard}                                        # from here on, people come from claims
+    for cid, ids in by_claim.items():
+        c = held[cid]
+        named = {x for x in (c.subject, c.value) if isinstance(x, str) and x in rd.persons}
+        for a in ids & heard:
+            rd.known[a] |= named | ({pid} if rd.by_id[a].actor == pid else set())
+            rd.heard_as.setdefault(a, set()).add(c.predicate)
+    eras, regimes = _marked(w, p)
     spans = []
-    for n, (first, last, standing, holder, conditions) in enumerate(eras):
+    for n, (first, last, standing, holder, conditions, regard) in enumerate(eras):
         ids = [a for a in heard if first <= rd.tick[a] <= last]
         order = tuple(c for c in world_q.ERA_CONDITIONS if c in conditions)
-        name = CH.era_name(t, standing, order, SHEET.REGARD_BANDS[1], CH._name(w.persons, holder) if holder else "",
+        name = CH.era_name(t, standing, order, regard, CH._name(w.persons, holder) if holder else "",
                            first // len(SEASONS_OF_YEAR))
         spans.append(rd.span("era", name, first, None if n == len(eras) - 1 else last + 1, _realm(w), ids))
     for n, (first, last, faction) in enumerate(regimes):
@@ -307,7 +328,10 @@ def _focused(w, rd: _Acts, t, pid: str) -> tuple:
         closed = claims[-1].when if world_q.concluded_known(w, p, s, facts) else None
         strifes.append(_strife_span(w, rd, t, s, min(c.when for c in claims), closed, ids))
     spans += strifes
-    spans += [a for a in _person_arcs(w, rd) if a.people == {pid}]     # their own aims only: another's aim is not a thing heard
+    for arc in _person_arcs(w, _Acts(w)):                   # their own aims only: another's aim is not a thing heard
+        ids = arc.acts & heard
+        if arc.people == {pid} and ids:
+            spans.append(rd.span("arc", arc.name, min(rd.tick[i] for i in ids), arc.closed, None, ids, {pid}))
     spans += _place_arcs(w, rd, strifes)
     return spans, heard
 
@@ -325,8 +349,9 @@ def report(w, focus: Optional[str] = None) -> SpanReport:
         seen = set(rd.tick)
     else:
         spans, seen = _focused(w, rd, t, focus)
-    return SpanReport(tuple(spans), focus, max(w.tick - 1, 0), tuple(a for a in rd.by_id if a in seen),
-                      len(rd.by_id) - len(seen))
+    return SpanReport(tuple(spans), focus, w.tick, max(w.tick - 1, 0), tuple(a for a in rd.by_id if a in seen),
+                      0 if focus is not None else len(rd.by_id) - len(seen),
+                      {a: (rd.by_id[a].actor if rd.by_id[a].actor in rd.known[a] else None, tuple(sorted(v))) for a, v in rd.heard_as.items()})
 
 
 # ---------------------------------------------------------------------------------------------
@@ -339,37 +364,44 @@ def _when(tick: int) -> str:
 
 def lines(r: SpanReport, top: int = 10) -> list:
     """The report as printed: the marks, R17's sizes, then each kind's spans (the `top` largest by people)."""
-    out = [f"SPANS{f' as {r.focus} has heard of them' if r.focus else ''}: {r.last + 1} season(s), {len(r.acts)} acts "
-           f"placed, {r.unplaced} not ({'unheard' if r.focus else 'no Event'})"]
-    out += [f"  note: {m}" for m in MARKS]
+    out = [f"SPANS{f' as {r.focus} has heard of them' if r.focus else ''}: {r.seasons} season(s), {len(r.acts)} acts placed"
+           + ("" if r.focus else f", {r.unplaced} not (no Event)")]
+    out += [f"  note: {m}" for m in MARKS + (FOCUS_MARKS if r.focus else ())]
     out.append(f"  {'kind':<8}{'spans':>6}{'standing':>9}{'seasons mean/max':>18}{'people mean/max':>17}{'acts':>6}")
     for k in KINDS:
         s = r.size(k)
         out.append(f"  {k:<8}{s['spans']:>6}{s['standing']:>9}{s['seasons_mean']:>13.1f} / {s['seasons_max']:<3}"
                    f"{s['people_mean']:>11.1f} / {s['people_max']:<3}{s['acts']:>5}")
     for k in KINDS:
-        ss = sorted(r.of(k), key=lambda s: (s.opened, s.name) if k in ("era", "regime") else (-len(s.people), -len(s.acts), s.name))
+        timed = k in ("era", "regime")                      # listed in order of time and in full
+        ss = list(r.of(k)) if timed else sorted(r.of(k), key=lambda s: (-len(s.people), -len(s.acts), s.name))
+        shown = len(ss) if timed else top
         if not ss:
             out.append(f"  {k}: none")
             continue
         out.append(f"  {k}:")
         out += [f"    {s.name} [{_when(s.opened)} to {'now' if s.closed is None else _when(s.closed)}]"
-                f"{f' at {s.place}' if s.place else ''}: {len(s.people)} people, {len(s.acts)} acts" for s in ss[:top]]
-        if len(ss) > top:
-            out.append(f"    ... and {len(ss) - top} more")
+                f"{f' at {s.place}' if s.place else ''}: {len(s.people)} people, {len(s.acts)} acts" for s in ss[:shown]]
+        if len(ss) > shown:
+            out.append(f"    ... and {len(ss) - shown} more")
     return out
 
 
 def act_line(w, r: SpanReport, act_id: str) -> str:
     a = next(a for a in w.acts if a.id == act_id)
     where = r.falls_in(act_id)
-    return f"{act_id} {CH._name(w.persons, a.actor)} {a.verb}: " + "  ".join(f"{k}={'; '.join(where[k]) or '-'}" for k in KINDS)
+    if r.focus is None:
+        who, what = CH._name(w.persons, a.actor), a.verb
+    else:                                                   # what they heard: the deed, and the doer only if theirs or named
+        doer, said = r.heard_as.get(act_id, (None, ()))
+        who, what = CH._name(w.persons, doer) if doer else "someone", ", ".join(said)
+    return f"{act_id} {who} {what}: " + "  ".join(f"{k}={'; '.join(where[k]) or '-'}" for k in KINDS)
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m engine.season.harness.spans", description=__doc__.split("\n\n")[0])
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--seasons", type=int, default=3)
+    ap.add_argument("--seasons", type=int, default=3)     # [JUSTIFIED: a run length for the printed report, not a game value: nothing in the model reads it]
     ap.add_argument("--cap", type=int, default=None, help="a smaller realm (`build_realm`'s cap)")
     ap.add_argument("--as", dest="focus", default=None, help="tell it from this person's side")
     ap.add_argument("--top", type=int, default=10, help="spans listed per kind")

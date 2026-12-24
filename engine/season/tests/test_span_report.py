@@ -34,3 +34,5 @@ def test_the_report_places_every_act_by_the_games_own_eras_and_strands_and_chang
     assert 0 < len(theirs.acts) < len(r.acts) and set(theirs.acts) <= set(r.acts)
     assert len(theirs.of("strife")) == len(world_q.flows_known(w, w.persons[pid]))
     assert all(s.people == {pid} for s in theirs.of("arc") if s.place is None)
+    assert all(s.acts <= set(theirs.acts) for s in theirs.spans)
+    assert all(doer is None or any(c.subject == doer for c in w.persons[pid].ledger) or doer == pid for doer, _said in theirs.heard_as.values())
