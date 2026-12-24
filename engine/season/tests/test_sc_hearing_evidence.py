@@ -589,3 +589,21 @@ def test_a_sittings_held_items_carry_their_relation_and_origin():
     w.persons[G.ACCUSED].ledger.append(Claim("c_self", G.ACCUSED, G.ACCUSED, DEED, True, 0, "firsthand", 100, "own"))      # Phase 3: a person presents nothing about himself (his own deed would count for his side)
     inp, _card = sigma.proceeding_input(w, [G.ACCUSER, G.ACCUSED], verb="determine", subject=G.ACCUSED, topic=G.ACCUSED, effort=0, row=row, form=form)
     assert "c_self" not in {it.id for p in inp.room for it in p.items} and "c_deed" in {it.id for it in next(p for p in inp.room if p.id == G.ACCUSER).items}
+
+
+# --- v17 OFFER/2: A CHARGE IS A WRONG ------------------------------------------------------------
+
+def test_offer2_the_case_charges_the_deed_behind_the_judges_dispute(monkeypatch):
+    """W5 / VD 05 `open_case`: a judge who witnessed the clerk's forgery charges the forgery, not the older news that the clerk exists. CONTROL, the honest-record world: no wrong held, no case offered on him."""
+    from ..data.fixtures import DEFAULT_FIXTURES
+    from ..decision.options import opening_set
+    from . import test_proceedings_residue as residue
+    monkeypatch.setitem(DEFAULT_FIXTURES._v, "notice_arm", "off")          # the witness deposit the dispute is made of (`test_proceedings_residue`'s marks)
+    w = residue._justice_world(True)
+    p = w.persons[residue._CJ_DUKE]
+    said = [c.operands["said"] for q in world_q.questions_for(w, p)
+            for c in opening_set(p, residue.assemble(p, q, w.fixtures.get("view_k")), q, w.fixtures)
+            if c.verb == "open_case" and c.subject == residue._CJ_CLERK]
+    assert said and {s.predicate for s in said} == {"record.forged"}, [s.predicate for s in said]
+    honest = residue._justice_world(False)
+    assert residue._case_offers(honest, residue._CJ_DUKE) == []
