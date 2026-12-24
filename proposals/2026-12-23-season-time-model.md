@@ -35,7 +35,8 @@ cost no scene budget.
 Not measured yet: how often one person is the object of several scenes in one round, and how often two
 people do what should be one thing. A tracer was started for this in the originating session.
 
-**Options a person weighs** (one season, realm seed 0, 381 ranked lists): median 2, 75th percentile
+**Options a person weighs** (one season, realm seed 0, 381 ranked lists, crowds included; the low median is the crowds, and
+the 46 characters alone have 105 to 144 at a middle choice): median 2, 75th percentile
 98, 90th 256, largest 2,536. The largest unranked set was 5,987: `tell` 1,926 (76 subjects, 9
 listeners, 107 things said), `lie` 1,314, `covenant` 1,120, `issue` 490. An option is verb, subject,
 addressee and content, which is why options far outnumber the verbs.
