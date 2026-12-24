@@ -1948,6 +1948,12 @@ def _eff_construe(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     return Change((Subject.entity("propositions", pid),), perform)
 
 
+def _holds_commit(w: "World", actor: str, prop_id: str) -> bool:
+    """Does `actor` hold a live `commit` to `prop_id`? (BONDS/2, v17: one person, one thing, one live word.)"""
+    person = w.persons.get(actor)
+    return person is not None and any(t.kind == "commit" and t.object == prop_id and t.live for t in person.tenures)
+
+
 def _commit_edge(w: "World", actor: str, prop_id: str, act_id: str, degree: Optional[str] = None) -> Tenure:
     """THE `commit` EDGE an act opens, salted on the object and the act (`_eff_commit`'s docstring says why): the one construction `_eff_commit` and
     `_eff_declare` (the declarer's own commit, so a war is never 'of one') share. ⚠ `"commit"` IS A LITERAL HERE: the opener walk
@@ -2086,6 +2092,8 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     `queries/world_q.py::commit_weight` reads through `Fixtures.degree_weight`. An act with no band (the arm `off`, a fold by hand) opens an edge with `degree` `None`, which weighs 1.0
     (the edge as before B28.08). The `"commit"` literal stays in `_commit_edge`, for the opener walk."""
     prop_id = _operand(a, "subject")
+    if _holds_commit(w, a.actor, prop_id):     # BONDS/2: a second live word to one thing changes nothing (`commitment.refused`)
+        return NO_CHANGE
     nt = _commit_edge(w, a.actor, prop_id, a.id, None if res is None else res.degree)
     return Change((Subject.edge(nt),), lambda: w.add_tenure(nt))
 
