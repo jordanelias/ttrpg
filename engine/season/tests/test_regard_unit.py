@@ -19,7 +19,8 @@ from ..decision.options import opening_set, subject_is_opponent
 from ..data.matrix import Step, WriteClass
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
-from ..state.carriers import Act, Question, View
+from ..queries.person_q import content_value
+from ..state.carriers import Claim, Record, Tenure, Act, Question, View
 from ._scar_helpers import scars, wounded
 
 A, B = "p_mid", "p_low"          # `probes.tiny_world`: both at the hearth `Hh`
@@ -40,7 +41,11 @@ def _takes_the_act_against_him(v: float) -> tuple[int, int]:
     p.pursuits = {pursuit("stewardship"): -2.0}
     # v12 B25.03: `speak` forms only on a `Matter`-classed referent (a docketed party), so the question carries B as one; without it no opponent row forms at all.
     from ..data.verbs import MATTER_CLASS
-    q = Question("q:regard-unit", "need", (B,), B, classes=((B, MATTER_CLASS),))
+    # v17 OFFER/5: `speak` forms only with something to file, so he holds one paper about B (a Record, no deed claim: nothing that moves his regard), stamped `citable` as `questions_for` would.
+    w.records["rec_regard"] = Record("rec_regard", "S", "petition", subject_matter={"terms": B, "to": [A], "from": A})
+    w.add_tenure(Tenure("t_rec_regard", A, "rec_regard", "hold", since=0))
+    p.ledger.append(Claim("c_regard", A, "rec_regard", "content:petition", content_value(w.records["rec_regard"].subject_matter), 0, "firsthand", 100, "own"))
+    q = Question("q:regard-unit", "need", (B,), B, classes=((B, MATTER_CLASS),), occasions=(("rec_regard", "citable"),))
     cands = opening_set(p, View(A, [], fx.get("view_k"), q), q, fx)
     memo = CH.deliberation_memo(p, fx)
     scores = {id(c): CH.score_total(CH.score_terms(p, c, fx, memo, None)) for c in cands}
