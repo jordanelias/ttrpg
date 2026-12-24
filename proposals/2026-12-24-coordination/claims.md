@@ -22,5 +22,14 @@ The coordinator is `session_01Ub36iMCum4EvtmubSDHb6d`. A successor resumes from 
 | L8 span report | `01Ub36iPx9aq3kdzYzsJNcub` | `claude/l8-span-report` | new module under `harness/` | running |
 | B1 season counts | `01Ub36iQ5AXBC6ti3iC8tq4S` | `claude/b1-split-scene-budget` | `scene_budget` split: `fixtures.py`, `driver.py`, `probes.py` | running |
 | X content schema | `01Ub36iPSvfyukBPnJqdz4BA` | `claude/x-content-schema` | `data/files.py`, the family loaders, two new data files | running; content tracks wait on it |
+| NAM-1 | `01Ub36iPuDE8U4CfwkWNuDRe` | `claude/nam-1` | card NAM-1 | running |
+| PAR-1 | `01Ub36iM96a9MdUHMaVj7zL8` | `claude/par-1` | card PAR-1 | running |
+| REA-1 | `01Ub36iM3etkg5twf3rn6zod` | `claude/rea-1` | card REA-1 | running |
+| DTH-1 | `01Ub36iLCiaGpG1BviLRPop4` | `claude/dth-1` | card DTH-1 | running |
+| PROMPTED | `01Ub36iMDZhofyPxZx2N4mmS` | `claude/prompted` | v17 part 2 | running |
+| ARCH | `01Ub36iLp7Z7W4c9p6FuLxVy` | `claude/arch-days` | v17 part 2; merge held for Jordan | running |
+| SPANS | `01Ub36iP1agCZtJZaqgoEuQg` | `claude/spans` | v17 part 2 | running |
+| HARDSHIP | `01Ub36iPqJLPnwh6PQyQwFu5` | `claude/hardship` | v17 part 2 | running |
+| DAYS-DATA | `01Ub36iLE7vFYjXprHyar5LF` | `claude/days-data` | v17 part 2 | running |
 
 Held merges (L4 to L6) wait for the reconciled verb design.
