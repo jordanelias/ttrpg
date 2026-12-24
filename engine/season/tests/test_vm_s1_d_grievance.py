@@ -59,11 +59,12 @@ from ..data.matrix import Step, WriteClass
 from ..data.rosters import CHALLENGE_KIND, CHALLENGE_TERMS, ENDING_UNDECIDED
 from ..data.verbs import VERB_TABLE
 from ..decision import assemble
+from ..decision import choose as CH
 from ..decision.options import holds_own_document, opening_set
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
 from ..seam import Resolution
-from ..state.carriers import Act, Claim, Question, is_clock_stage
+from ..state.carriers import Act, Candidate, Claim, Question, is_clock_stage
 from ._gov_fixtures import see
 from .test_in10_record_operands import _resolve
 from .test_in12_covenant import DUKE, OTHER, _world
@@ -189,6 +190,24 @@ def test_a_larger_grudge_is_harder_to_let_go_and_only_while_the_step_is_on():
 from ..data.arrangements import ARRANGEMENTS                      # noqa: E402
 from ..queries import world_q                                       # noqa: E402
 from .test_in45_carry import PETITION, PETITIONER, _carry, _filed   # noqa: E402
+
+
+def test_liking_counts_only_where_it_is_a_reason():
+    """Change 10. A man who thinks well of himself: it is no reason to train, speak out or hide; it is one to tend his own wound and to plead
+    his own case (`rosters.yaml: self_regard_classes`). Liking a friend is no reason to hide "about" them or to survey them. CONTROL: the
+    same regard toward another still pulls him to train them, so the term is read at all."""
+    w, _ = _scene()
+    p = w.persons[DUKE]
+    p.stance += [(DUKE, 5, 5), (OTHER, 5, 5)]
+    def term(verb, subject):
+        return CH.stance_term(p, Candidate(verb, subject), w.fixtures)
+    assert term("train", OTHER) > 0, "control: regard toward another is scored"
+    for verb in ("train", "utter", "move"):
+        assert term(verb, DUKE) == 0, (verb, "regard for oneself added to an act")
+    for verb in ("tend", "speak"):
+        assert term(verb, DUKE) != 0, (verb, "the wounded and the accused lost their reason")
+    for verb in ("conceal", "survey"):
+        assert term(verb, OTHER) == 0, (verb, "liking scored where it is no reason")
 
 
 def _carried_at(monkeypatch, band, key="b28_c"):

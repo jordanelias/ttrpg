@@ -5649,6 +5649,14 @@
             "stands"
           ]
         },
+        "self_regard_classes": {
+          "source": "Workplan v17 CHOOSE/1; `proposals/2026-12-23-verb-design/02_changes.md` change 10: *\"an act on oneself scores no regard, except on one's own wound or when one is on trial\"*.",
+          "note": "`verb_table.yaml: referent_class` values on which an act on oneself still reads the actor's regard, read by `decision/choose.py::_stance_arm` under `regard` signs (`stance_polarity: declared`): `Wounded` is one's own wound, `Matter` a docketed case one answers.",
+          "values": [
+            "Wounded",
+            "Matter"
+          ]
+        },
         "regard_signs": {
           "source": "B10.11 (`02_CHAR_scar_cap_and_regard_unit` Addendum, H-337, H-282; `17_CENSUS_C1A_02` W4): the sign of regard, a column of the verb row.",
           "note": "THE VALUES OF `verb_table.yaml: regard_sign`, read by `data/verbs.py::_load_verb_table` (a value outside this set is refused) and by `decision/choose.py::_stance_arm` under `stance_polarity: declared`. `+1`: a person's liking for the act's subject pulls him toward the act; `-1`: away from it; `0`: it reads nothing (regard for a person says nothing about whether to look into him or travel to him). A row naming none is given the sign the table read before the column: `-1` where the act is done against its subject (`VerbRow.opposed_to_subject`: contested against it, or an `opposed_without_prize` row), else `+1`. No cell is authored (BA1's content).",
@@ -9404,6 +9412,8 @@
             "Record.exists"
           ],
           "writes_note": "v9 IN-12 step 10 (#453 \u00a79.3; K-19): `loop/effects_information.py::_eff_conceal` MINTS A `Record` OF KIND `cover` through `_mint_document` -- `terms` THE ACTOR, written by the effect whatever the act's `subject` (#453: *'`terms` = the actor, written by the effect whatever the act's `subject`'*); the Record's own id is the alias; the maker's `hold` opens with it; its stages are the mint's (`_declared_stages`, `H-80`'s default for a computed act), which MATTER matures. `forge`'s declaration, the one pair the mint writes as its declared write (the stages are wound inside it). WHAT THE COVER CHANGES IS ATTRIBUTION AFTERWARDS, NOT WITNESSING (K-19): `state/attribution.py::anchor_of` answers the cover's id at tier 1 for an act by a person holding a cover whose `terms` is himself while a stage is unmatured (`live_cover`), so the deposits about his later acts are about the alias and his knot-partners stop witnessing by key (`epistemic._ch_witness_key` tests `pid == anchor`); `seen.who` still names him for those present (`epistemic._term_who` reads the act). Ended by `destroy_record` or by its stages maturing (#453 \u00a78.1).",
+          "regard_sign": 0,
+          "regard_sign_note": "Workplan v17 CHOOSE/1 (change 10) [ASSUMPTION; medium; Jordan to correct; revert: delete the cell]: liking the one a question names is no reason to hide one's own name 'about' them, so the act reads no regard, as `forgive`'s does.",
           "emits": [
             "cover.assumed"
           ],
@@ -13345,6 +13355,8 @@
             "Record.exists"
           ],
           "writes_note": "`issue`'s and `petition`'s column: one `(Record, exists)` write through `_mint_document`, the one mint, with the surveyor's `hold` riding on the Record's receipt (admitted as `T-m`, `create_record`'s). The content is `faction_q.resolve`'s view AT THE MOMENT OF WRITING (`asdict`, fresh lists), keyed as `rosters.yaml: record_kinds.faction_sheet`, which `faction_q.py` checks against `Faction`'s fields at import. No `write_matrix.yaml` row is added; `faction.surveyed` joins `(Record, exists)`'s `emits:` in the same commit.",
+          "regard_sign": 0,
+          "regard_sign_note": "Workplan v17 CHOOSE/1 (change 10) [ASSUMPTION; medium; Jordan to correct; revert: delete the cell]: liking someone is no reason to draw up a sheet of what is theirs, so the act reads no regard, as `forgive`'s does.",
           "emits": [
             "faction.surveyed"
           ],

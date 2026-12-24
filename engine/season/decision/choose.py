@@ -190,6 +190,10 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     return subject
 
 
+#: The referent classes on which an act on oneself still reads regard (`rosters.yaml: self_regard_classes`).
+SELF_REGARD_CLASSES = roster("self_regard_classes")
+
+
 def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -> float:
     """`stance_term`'s value at §F2's weight (gain 0): the arm `Fixtures.stance_polarity` names (H-194)."""
     arm = fx.get("stance_polarity")
@@ -210,12 +214,15 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
     r = _bounded(memo[subject], clamp)
     if arm == "regard":
         return r
-    # CP-T05-02 (B10-13): self-regard is read here as `regard(p, p.id)` (stored stance plus his own deeds), while `_bond`
-    # treats a judge as his own full ally; the two are not routed together. `subject_is_opponent` encodes 'a person is not his own adversary'; a self-plea
-    # (`subject_may_be_self`) is an act FOR himself, so the sign applies only where the subject is somebody else.
-    # B10.11: the sign is the row's own column (`VerbRow.regard_sign`: +1, -1 or 0), whose default is `-1` where the act is contested
-    # against its subject (`subject_is_opponent`), else `+1` -- so a row with no cell reads exactly as it did.
-    return row.regard_sign * r if row is not None and subject != p.id else r
+    # AN ACT ON ONESELF SCORES NO REGARD (workplan v17 CHOOSE/1; verb design change 10): liking oneself is no reason to train or speak out, and it outweighed every other act.
+    # The exception is a row whose referent class names one's own state -- a wound to tend, a case one answers (`rosters.yaml: self_regard_classes`) -- which reads the regard
+    # unsigned: it is done FOR oneself. Toward anyone else the sign is the row's own column (`VerbRow.regard_sign`: +1, -1 or 0; B10.11), whose default is `-1` where
+    # the act is contested against its subject (`subject_is_opponent`), else `+1`.
+    if row is None:
+        return r
+    if subject == p.id:
+        return r if row.referent_class in SELF_REGARD_CLASSES else 0.0
+    return row.regard_sign * r
 
 
 # IN-62: the keys under which `make_chooser` hoists a deliberation's candidate-independent factors
