@@ -17,7 +17,7 @@ from typing import Optional
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..data.rosters import BINDS_BASES, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID, SUCCESSIONS
-from ..data.days import FIRST_DAY, first_free
+from ..data.days import FIRST_DAY, day_after, first_free, season_days
 from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
 from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_named_by
@@ -535,7 +535,7 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     makes the sitting decide.
 
     v17 M.D6: IT SITS ON A DAY, `when` (a season) and `day`, of this season or a later one. An act that names neither, or a season alone, sits on the earliest lawful day of it on which the
-    caller has the days of a sitting free (`world_q.earliest_sitting`, `COURT_DAYS`) [ASSUMPTION; Jordan to correct: he weighs nothing else]; one that names a day before that is refused.
+    caller has the days of a sitting free (`world_q.earliest_sitting`, `COURT_DAYS`) [ASSUMPTION; Jordan to correct: he weighs nothing else]; one that names a day before that, or one too near a season's end for a whole sitting, is refused.
     `called`, on the Date, is the caller and whom he calls; each hears of it as of any letter (`loop/post.py`).
 
     G4 -- WHAT IT NAMES: THE DATE, whole. Its id is `H(seed, tick, actor, seat, venue, day)`, so two sittings of one seat and place are two Dates, and a SECOND
@@ -578,8 +578,8 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     called = world_q.called_to(w, venue)
     lawful = world_q.earliest_sitting(w, a.actor, venue, now, called)
     if d.get("day") is not None:
-        due = int(named if named is not None else w.tick), int(d["day"])
-        if due < lawful:
+        due = day_after(w.fixtures, (int(named if named is not None else w.tick), FIRST_DAY), int(d["day"]) - FIRST_DAY)      # a day past the season's end is one of the next
+        if due < lawful or due[1] + world_q.COURT_DAYS - 1 > season_days(w.fixtures):
             return NO_CHANGE
     else:
         if any(not x.get("fired") and named in (None, x["due_at"]) and (x.get("caller"), x["venue"], x["holder"]) == (a.actor, venue, a.via) for x in w.dates.values()):

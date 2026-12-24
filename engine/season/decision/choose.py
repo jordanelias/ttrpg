@@ -1394,7 +1394,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if away and not (r.form == SITTING and not r.days):
             continue
         need = 1 + (c.operands or {}).get(EFFORT, 0)
-        together = SITTING if r.form == SITTING else r.other if r.form in (MET, SMALL) else None
+        together = (SITTING, r.court) if r.form == SITTING else r.other if r.form in (MET, SMALL) else None
         sc = joins.get(together)
         if sc is not None and sc.beside and not r.beside:
             sc = None                    # what his work does not let him do is no part of a meeting beside it

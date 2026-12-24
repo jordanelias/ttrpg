@@ -4764,8 +4764,8 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         to = _bound_for(w, p, verb, payload)
         if to is not None and (days := road_days(w, stands, to)) != 0:
             return Reach(OWN, 0, other) if days is None else Reach(ROAD, days, other)       # a blocked road: he is refused at no cost, and does what else he would
-        if row is not None and row.how == "sitting" and courts and isinstance(payload, dict) and court_day(w, payload.get("subject"), courts) is not None:
-            return Reach(SITTING, 0, other, True)
+        if row is not None and row.how == "sitting" and courts and isinstance(payload, dict) and (on := court_day(w, payload.get("subject"), courts)) is not None:
+            return Reach(SITTING, 0, other, True, on)
         if row is not None and SITS in row.writes and isinstance(payload, dict):
             return reach_of(verb, other=other, via=via, here=False, order=all(under(w, p.id, via, pid) for pid in called_to(w, payload.get("subject")) if pid != p.id))
         if row is None or row.how not in ("either", "writing"):
@@ -4878,7 +4878,10 @@ def courts_of(w: World, p: Person) -> list[tuple]:
             comes = True
         else:
             road = road_days(w, at, venue) if at is not None else None
-            comes = road is not None and day_after(fx, now, road) <= when and at_work(w, p) is None
+            sets_out = first_free(fx, taken, _last_opening(w, now, road, when), 1) if road is not None else None
+            back = min((day for day in taken if day > when), default=None)          # what he has promised already is here, and he must be back for it
+            comes = (sets_out is not None and at_work(w, p) is None and day_after(fx, sets_out, road) <= when and not any(sets_out <= day <= when for day in taken)
+                     and (back is None or day_after(fx, when, COURT_DAYS + road) <= back))
         days = {(when[0], when[1] + n) for n in range(COURT_DAYS)}
         if comes and not days & taken:
             taken |= days
@@ -4886,21 +4889,28 @@ def courts_of(w: World, p: Person) -> list[tuple]:
     return sorted(out, key=lambda x: x[1])
 
 
+def _last_opening(w: World, now: tuple, road: int, when: tuple) -> tuple:
+    """The last opening of a stretch, from `now` on, at which whoever sets out on a road of `road` days is there by `when`; `now` where there is none."""
+    while day_after(w.fixtures, nxt := next_opening(w.fixtures, now), road) <= when:
+        now = nxt
+    return now
+
+
 def leaves_for_court(w: World, p: Person, courts: list) -> Optional[str]:
     """The venue `p` must set out for in this stretch, or arrive too late if he waits for the next; `None` where he need not."""
-    fx, now = w.fixtures, opening(w)
+    now = opening(w)
     for did, when in courts:
         venue = w.dates[did]["venue"]
         if p.under_way is not None or in_court(w, p.id, venue):
             continue
-        if day_after(fx, next_opening(fx, now), road_days(w, place_of(w, p.id), venue)) > when:
+        if _last_opening(w, now, road_days(w, place_of(w, p.id), venue), when) == now:
             return venue
     return None
 
 
 def days_called(w: World, pid: str) -> set:
-    """The days of every sitting to come that `pid` was called to, whether or not he has heard."""
-    return {(d["due_at"], due_day(d) + n) for d in w.dates.values() if pid in d.get("called", ()) and not d.get("fired") for n in range(COURT_DAYS)}
+    """The days of every sitting that `pid` was called to, whether or not he has heard."""
+    return {(d["due_at"], due_day(d) + n) for d in w.dates.values() if pid in d.get("called", ()) for n in range(COURT_DAYS)}
 
 
 def courts_called(w: World, pid: str) -> int:

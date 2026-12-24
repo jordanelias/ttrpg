@@ -44,7 +44,7 @@ from dataclasses import replace
 from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
-from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, HEAD_SEATS, SEASONS_OF_YEAR
+from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, HEAD_SEATS, JOURNEY_VERBS, SEASONS_OF_YEAR
 from ..data.days import LATER, LETTERS, MET, NO, REPLY, ROAD, SITTING, WORK, WROTE, YES, season_days, stretch_days, take_days
 from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key
 from ..decision import aggregate_questions
@@ -110,6 +110,8 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
             continue                            # v17 M.D1: he is on the road: he is asked again when it is done, or before, for what he will do at a court he arrives in time for
         if courts:
             promised.setdefault(p.id, set()).update((season, day + n) for _did, (season, day) in courts for n in range(world_q.COURT_DAYS))
+            # What sits in this stretch is his day's work from now: a sitting that runs into the next stretch is not given back when that one opens.
+            self._busy.setdefault(p.id, set()).update(day + n for _did, (_season, day) in sits for n in range(world_q.COURT_DAYS))
         s = sense(p, w)                         # a Sensation, per S26's signature
         # §F1 / `H-04`. The four question sources are computed at the barrier, from the loop's own
         # output.
@@ -180,6 +182,9 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         doing = [p.under_way.act] if held else []       # v17 M.D8: what he is in the middle of is an opportunity taken, though nothing has come of it yet
         taken = {opportunity_key(a.verb, _subject_of(a), a.payload) for a in doing} | (self._realised.get(p.id) or set()) | {opportunity_key(a.verb, _subject_of(a), a.payload) for bk in due for a in bk["acts"]}
         closed = _closed_by_refusal(p, self._refused.get(p.id))
+        if court is not None:                   # he may have ridden there once already this season
+            ridden = {opportunity_key(verb, court, {"subject": court, "to": court}) for verb in JOURNEY_VERBS}
+            taken, closed = taken - ridden, {k for k in closed if k[0] not in ridden}
         deciders[p.id] = me, v
         # HIS OWN CALENDAR: the days from here to the season's end he has nothing on. What he packs is counted on these alone, as if the days he has promised were not there, so a long
         # thing goes on around a meeting.

@@ -8,7 +8,7 @@ import pytest
 
 from ..loop.driver import SeasonDriver
 from ..queries import world_q
-from ..state.carriers import Office, Rung, Tenure
+from ..state.carriers import Claim, Office, Rung, Tenure
 from .test_u7_remit import DUKE, OPENS, OUTSIDER, PARTY, SEAT, _act, _fold, _kinds, _knows, _open, _world
 
 VENUE, ELSEWHERE = "S", "S2"
@@ -65,7 +65,13 @@ def _play(w, plan, watch=None):
 
 
 def _judged(w):
-    return [(a.actor, a.day) for a in w.acts if a.verb == "determine"]
+    """`(judge, day)` of each sitting that came to something: an act refused, or a bench found empty, is none."""
+    out = []
+    for e in w.log:
+        a = next((w.acts.get(c) for c in e.causes if w.acts.get(c) is not None), None)
+        if a is not None and a.verb == "determine" and e.kind.startswith("matter."):
+            out.append((a.actor, e.day))
+    return out
 
 
 def _date(w):
@@ -126,6 +132,45 @@ def test_a_judge_who_is_not_there_is_not_on_the_bench(monkeypatch):
     assert rd.read(PARTY, "bench.size") == 1
 
 
+def test_a_party_who_is_in_another_town_is_judged_without_being_there(monkeypatch):
+    w = _town(monkeypatch)
+    _stands(w, PARTY, ELSEWHERE)          # the court is the duchy's, which holds both towns
+    _play(w, [(DUKE, 5, _act("cv", "convene", subject="D", when=0, day=40))])
+    assert _judged(w)[:1] == [(DUKE, 40)]
+
+
+def test_two_matters_at_two_courts_of_one_stretch_are_each_judged_on_their_own_day(monkeypatch):
+    w = _town(monkeypatch)
+    _knows(w, DUKE, "p_low")
+    assert _kinds(_fold(w, SeasonDriver(w), _open("oc2", subject="p_low"))) == ["case.opened"]
+    _play(w, [(DUKE, 5, _act("c1", "convene", subject=VENUE, when=0, day=40)), (DUKE, 5, _act("c2", "convene", subject=VENUE, when=0, day=45))])
+    assert [day for _who, day in _judged(w)][:2] == [40, 45], _judged(w)
+
+
+def test_a_sitting_that_runs_into_the_next_stretch_keeps_its_days(monkeypatch):
+    w = _town(monkeypatch)
+    seen = _play(w, [(DUKE, 5, _act("cv", "convene", subject=VENUE, when=0, day=54)), *((DUKE, 55, _act(f"s{n}", "survey", via=None, subject=f"x{n}")) for n in range(2))])
+    assert _judged(w)[0] == (DUKE, 54) and [a.day for a in w.acts if a.verb == "survey"] == [57, 58], [(a.verb, a.day) for a in w.acts]
+
+
+def test_an_earlier_promise_stands_against_a_court_he_would_have_to_ride_to(monkeypatch):
+    """He is called to `VENUE` for day 40 and then, 21 days off, for day 45: he keeps the first, and does not ride."""
+    w = _town(monkeypatch)
+    p = w.persons[DUKE]
+    for n, (did, venue, day) in enumerate((("d1", VENUE, 40), ("d2", ELSEWHERE, 45))):
+        w.dates[did] = {"id": did, "venue": venue, "holder": SEAT, "due_at": 0, "due_day": day, "called": (DUKE,)}
+        p.ledger.append(Claim(f"c_{did}", DUKE, did, "date.scheduled", True, 0, "told_by", 100, "own", n + 1))
+    assert world_q.courts_of(w, p) == [("d1", (0, 40))]
+    p.ledger[:] = [c for c in p.ledger if c.id != "c_d1"]
+    assert world_q.courts_of(w, p) == [("d2", (0, 45))], "CONTROL: with the first unheard of he would go"
+
+
+def test_a_day_named_past_the_season_is_one_of_the_next_and_a_refused_day_costs_nothing(monkeypatch):
+    w = _town(monkeypatch)
+    _play(w, [(DUKE, 5, _act("c0", "convene", subject=VENUE, when=0, day=7)), (DUKE, 20, _act("c1", "convene", subject=VENUE, when=0, day=95))])
+    assert (_date(w)["due_at"], _date(w)["due_day"]) == (1, 5)
+
+
 def test_two_courts_of_one_seat_and_place_are_two(monkeypatch):
     w = _town(monkeypatch)
     d = SeasonDriver(w)
@@ -154,6 +199,7 @@ def test_a_judge_far_off_rides_to_the_court_he_is_called_to_and_judges_the_day_h
         done.extend((d.day, a.verb, a.day) for sc in out for a in sc.acts)
         return [sc for sc in out if any(a.verb in ("move", "determine") for a in sc.acts)]
     d.season(choose, None, contest_max_depth=1)
+    assert _judged(w)[0] == (OUTSIDER, 40), _judged(w)
     his = [(a.verb, a.day) for a in w.acts if a.actor == OUTSIDER]
     assert ("move", 19) in his and [e.day for e in w.log if e.kind == "travel.moved"][:1] == [40], (his, done)
     assert all(day == 40 for verb, day in his if verb == "determine") and any(verb == "determine" for verb, _day in his), (his, done)

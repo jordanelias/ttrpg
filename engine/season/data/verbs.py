@@ -3026,6 +3026,8 @@ ARMY_ASKS = _load_army_asks(roster_map("army_asks", "values"))
 def _command_digest(verb: str, ops) -> str:
     """B22.21 item 4: THE DIGEST OF A SPOKEN ARMY COMMAND -- the payload keys `rosters.yaml: army_command_keys` names, sorted, the values as written -- `""` for a verb that is no army verb and for the doctrine's step, which names none
     (so it is once a season, MB R-17's disposition). The choice suffix's shape (`#...`); the one owner for `act_key` and `opportunity_key`, so two spoken commands of one season are two opportunities and one step is one."""
+    if isinstance(ops, dict) and ops.get("day") is not None and SITS in getattr(VERB_TABLE.get(verb), "writes", ()):
+        return f"#{ops.get('when')}.{ops['day']}"           # v17 M.D6: a court for a day he names is not the one for another
     if verb not in ARMY_VERBS or not isinstance(ops, dict):
         return ""
     cmd = sorted((k, repr(ops[k])) for k in ARMY_COMMAND_KEYS if ops.get(k) is not None)

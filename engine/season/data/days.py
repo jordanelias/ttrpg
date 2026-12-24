@@ -75,6 +75,7 @@ class Reach(NamedTuple):
     days: int
     other: Optional[str] = None
     beside: bool = False
+    court: int = 0               # M.D6: the day of the court it is done at, where he has promised that court its days
 
 
 def take_days(day: int, held: int, days: int, form: str, beside: bool) -> tuple:
