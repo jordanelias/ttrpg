@@ -33,7 +33,7 @@ from engine.dice_engine.fmath import ltr_sum
 
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import JOURNEY_VERBS
-from ..data.days import LETTERS, ROAD, Reach                      # v17 M.C: `reach_query`
+from ..data.days import LETTERS, OWN, ROAD, Reach                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
@@ -4704,7 +4704,7 @@ def _bound_for(w: World, p: Person, verb: str, payload: Any) -> Optional[str]:
     """v17 M.D1: where an act of `p`'s would take him: the place a journey names, or the one an order to him names that he would obey (`order_destination`); `None` for any other act."""
     named = payload if isinstance(payload, dict) else {}
     if verb in JOURNEY_VERBS:
-        return named.get("to", named.get("subject"))
+        return None if restrained(w, p.id, DETAIN_KIND) else named.get("to", named.get("subject"))
     return ordered_to(w, p.id, named.get("subject")) if verb == "comply" else None
 
 
@@ -4736,7 +4736,7 @@ def reach_query(w: World, p: Person, letters: dict) -> Callable:
         row, other = VERB_TABLE.get(verb), other_party(w, verb, payload)
         to = _bound_for(w, p, verb, payload)
         if to is not None and (days := road_days(w, stands, to)) != 0:
-            return Reach(ROAD, days or 1, other)                # a blocked road: he tries it, and is refused at no cost
+            return Reach(OWN, 0, other) if days is None else Reach(ROAD, days, other)       # a blocked road: he is refused at no cost, and does what else he would
         if row is None or row.how not in ("either", "writing"):
             return reach_of(verb, other=other, via=via)
         here = other == p.id or (mine is not None and other is not None and town(other) == mine) or (row.small and not row.counterparty)
