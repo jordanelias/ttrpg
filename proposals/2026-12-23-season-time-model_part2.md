@@ -48,6 +48,7 @@ sure."; paperwork is free but capped; days were raised as a possibility.
 | R18 | A change of ruler does not by itself start a new era; many rulers in a short span make a turbulent era | an era takes its character from what happens in it |
 | R19 | An era is demarcated by major strife being resolved and a period of stability: both | an era's end is known only after the stability has held |
 | R20 | An era is known by its character: "an era of peace, an era of war, an era of change" | named for what happened in it, not for who ruled |
+| R21 | The game is about gaining control of the peninsula by military domination, treaties or both, and ends by ushering in an era of peace and stability, with caste politics, religious conflicts and the rest resolved enough | agrees with canon `GD-1`; the code's ending counts only the territory half (`engine/season/rosters.yaml: endings`) |
 
 All five spans are temporal: "the legibility of aggregates of character(s) and events within contexts". The span
 form: context; characters and their parts; events; what opened it; its turns; what closed it, or still open; its
@@ -333,4 +334,10 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
     > state of the world in terms of territorial control, political legitimacy, governmental success, stressors, etc
     >
     > it's like it needs to be a crazy vectorized system
+41. (2026-12-24, typed in this session)
+
+    > the game is, overall, about trying someone trying to gain control over the peninsula be it through some
+    > combination of direct military domination and diplomatic machinations with treaties, both soft power and hard
+    > power, and it needs to end by ushering in an era of peace and stability which means that all of the caste
+    > politics and religious conflicts and so on are all resolved enough
 
