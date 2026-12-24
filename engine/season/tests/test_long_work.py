@@ -8,7 +8,7 @@ from dataclasses import replace
 
 import pytest
 
-from ..data.days import MET, WORK, Reach, take_days
+from ..data.days import MET, WORK, YES, Reach, take_days
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
 from ..data.verbs import reach_of
