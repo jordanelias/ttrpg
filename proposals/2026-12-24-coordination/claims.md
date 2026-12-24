@@ -9,7 +9,7 @@ The coordinator is `session_01Ub36iMCum4EvtmubSDHb6d`. A successor resumes from 
 |---|---|---|---|---|
 | fix military | `01Ub36iP3dDkh8YSttH6JWUP` | `claude/fix-tests-military` | 8 season test files and their causes | running |
 | fix works | `01Ub36iMoNCU3RKCK9eB1aXD` | `claude/fix-tests-works` | 8 season test files and their causes | running |
-| fix knowledge | `01Ub36iMWdNZkKxV8mEh8V7T` | `claude/fix-tests-knowledge` | 10 season test files and their causes | running |
+| fix knowledge | `01Ub36iMWdNZkKxV8mEh8V7T` | `claude/fix-tests-knowledge` | 10 season test files and their causes | MERGED: PR 776 at 285dd72d2 (merge 029d83ed9); no separate close, coordinator read the test diff |
 | fix decision | `01Ub36iPx9bFkctSHXcSDbAG` | `claude/fix-tests-decision` | 9 season test files and their causes | running |
 | fix people | `01Ub36iNyZPpDx4aE16jnLsX` | `claude/fix-tests-people` | 17 season test files and their causes | running |
 | fix checks | `01Ub36iLdExjxJPE5v7N7ne6` | `claude/fix-main-checks` | failing checks outside the season lane | running |
@@ -50,3 +50,5 @@ The coordinator is `session_01Ub36iMCum4EvtmubSDHb6d`. A successor resumes from 
 Held merges (L4 to L6) wait for the reconciled verb design.
 
 Queued sessions start only when sent one message after another session ends: one restart per COMPLETE, in the order above. Never create a second session for the same track.
+
+Open, from the knowledge repair: a natural mend at MATTER (`body.changed`, no act behind it) is put through the notice draw like a deed. A design call for NOTICE; not Jordan's.
