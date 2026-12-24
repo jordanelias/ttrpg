@@ -8457,24 +8457,34 @@ def contradicted_tellers(w: World, p: Person, since: Optional[tuple] = None) -> 
     telling on it, and at `record_gain` 0, where a contradicted teller reads neutral. ⚠ IT READS `p`'S OWN LEDGER AND WRITES NOTHING."""
     floor = landing_floor(w, since)
     fresh = [c for c in p.ledger if c.firsthand and is_cell(c) and (c.when, c.lap) >= floor]
-    if not fresh:
-        return []
-    cells = {(c.subject, c.predicate) for c in fresh}
-    told = [t for t in p.ledger if t.teller is not None and t.teller != p.id and (t.subject, t.predicate) in cells]
-    if not told:
+    heard = [t for t in p.ledger if t.teller is not None and t.teller != p.id and is_cell(t) and (t.when, t.lap) >= floor]
+    if not fresh and not heard:
         return []
     tick, below = w.tick, {}                  # `below`: teller -> is his record under neutral (read once per teller)
-    out = []
+
+    def caught(teller) -> bool:
+        if teller not in below:
+            below[teller] = record_of(p, teller, w.fixtures, tick) < 1.0
+        return below[teller]
+    out, asked = [], set()
+    cells = {(c.subject, c.predicate) for c in fresh}
+    told = [t for t in p.ledger if t.teller is not None and t.teller != p.id and (t.subject, t.predicate) in cells]
     for c in fresh:
         tellers: list = []
         for t in told:
-            if (t.subject, t.predicate) == (c.subject, c.predicate) and t.teller not in tellers and contradicts(t, c):
-                if t.teller not in below:
-                    below[t.teller] = record_of(p, t.teller, w.fixtures, tick) < 1.0
-                if below[t.teller]:
-                    tellers.append(t.teller)
+            if (t.subject, t.predicate) == (c.subject, c.predicate) and t.teller not in tellers and contradicts(t, c) and caught(t.teller):
+                tellers.append(t.teller)
+                asked.add(t.id)
         if tellers:
             out.append(Question(f"q:liar:{c.id}", "claim_landed", tuple(tellers), c.id))
+    # v17 NEWS/5: A LIE MET BY WHAT HE ALREADY SAW -- each newly told cell against his belief among his own firsthand claims of it observed no earlier than the season he
+    # heard it (an older sighting may be stale, and an honest teller is not caught over it). A claim stores no time of observation, so a teller's own stale figure is not told apart.
+    for t in heard:
+        if t.id in asked:
+            continue
+        mine = [c for c in p.ledger if c.firsthand and (c.subject, c.predicate) == (t.subject, t.predicate) and c.when >= t.when]
+        if mine and contradicts(t, LedgerReader(mine, tick=tick).belief_among()) and caught(t.teller):
+            out.append(Question(f"q:liar:{t.id}", "claim_landed", (t.teller,), t.id))
     return out
 
 
