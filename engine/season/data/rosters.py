@@ -866,8 +866,8 @@ if _forge_unread:
 def check_record_verb_rosters(named: dict, kinds=None, keys=None, addressee=None) -> dict:
     """THE LOAD CHECK OF `read_to_addressee` AND `proclaimed`, on the raw maps `{roster name: {kind: [verb, ...]}}`; returns each as
     `{kind: frozenset(verbs)}`. Refuses (a) a key that is no `record_kinds` member, (b) a key whose content keys hold no
-    addressee key (`record_kinds.content.addressee`), (d) a kind named in two of the rosters (a kind is read to its addressee or
-    proclaimed, never both), and an entry that is no non-empty list of verb names. (c), a verb that is no `verb_table.yaml` row
+    addressee key (`record_kinds.content.addressee`), (d) a (kind, verb) pair named in two of the rosters (one mint is read to
+    its addressee or proclaimed, never both; one kind may be in both under different verbs), and an entry that is no non-empty list of verb names. (c), a verb that is no `verb_table.yaml` row
     or whose effect does not mint the kind, is `data/verbs.py`'s. The three arguments default to the live rosters and are
     parameters only so a test can plant a bad line and watch it refuse."""
     kinds = RECORD_KINDS if kinds is None else kinds
@@ -902,12 +902,12 @@ def check_record_verb_rosters(named: dict, kinds=None, keys=None, addressee=None
     names = list(out)
     for i, n1 in enumerate(names):
         for n2 in names[i + 1:]:
-            both = sorted(set(out[n1]) & set(out[n2]))
+            both = sorted((k, v) for k in set(out[n1]) & set(out[n2]) for v in out[n1][k] & out[n2][k])
             if both:
                 raise Unspecified(
                     f"`rosters.yaml`: {both} named in both `{n1}` and `{n2}`", "rosters.yaml",
-                    needs="each record kind in one of them: read to its addressee, or proclaimed",
-                    law="B21.17 (d) -- a kind is carried by one document-reach roster, so which reader reaches a "
+                    needs="each (record kind, verb) pair in one of them: read to its addressee, or proclaimed",
+                    law="B21.17 (d) -- one mint is carried by one document-reach roster, so which reader reaches a "
                         "witness never depends on read order")
     return out
 

@@ -643,7 +643,7 @@ def _citation(w: "World", a: "Act", matter, case: str) -> Change:
     """v16 R04.c3 B28.33 (CR-61's citation clause): THE PARTY IS CITED -- a `dispensation` addressed to the matter's person, its `terms` the case file just minted (`world_q.is_citation`
     reads it so), its `at` the rung the file is drawn up at (where he is summoned to appear: `comply` on it takes him there, `_eff_comply`, and owes the opening seat the obedience),
     `force` `None` (opening is not drawn), minted through the one mint into the OPENER's hand with the H-80 stages of a computed act (`_declared_stages`). The writ-to-addressee mint stays
-    refused: the party learns of it when the opener serves it by `give`, which winds its answer window (`_eff_give`); unanswered past it, WITNESS deposits `citation.lapsed`.
+    refused: the party holds its text at the mint (`rosters.yaml: read_to_addressee`, ED-FA-0059) but not the paper, which the opener serves by `give`, winding its answer window (`_eff_give`); unanswered past it, WITNESS deposits `citation.lapsed`.
     `NO_CHANGE` where the matter is no person of the world (no party to cite). [ASSUMPTION; medium; Jordan to correct -- basis: CR-61, "the citation is a `dispensation` addressed to the
     party and served by ... `give`"; `at` read as the file's rung; revert: no citation, and `open_case` mints the file alone.]"""
     if matter not in w.persons:
