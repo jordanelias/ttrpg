@@ -127,13 +127,13 @@ def surface_seats(w: World) -> tuple:
 
 
 def surface(seed: int) -> dict:
-    """The surface block at `seed`: the seats, one row `[tick, lap, person, budget, [question ids], rows, digest]` per deliberation of a seat
+    """The surface block at `seed`: the seats, one row `[tick, day, person, budget, [question ids], rows, digest]` per deliberation of a seat
     (`SurfaceRow`, in the order they happened), and the hash of the run."""
     seats = surface_seats(build_realm(seed))
     built: list = []
     rows = surface_trace(seed, SEASONS, seats, on_build=built.append)
     return {"seats": list(seats),
-            "rows": [[r.tick, r.lap, r.person, r.budget, list(r.questions), r.rows, r.digest] for r in rows],
+            "rows": [[r.tick, r.day, r.person, r.budget, list(r.questions), r.rows, r.digest] for r in rows],
             "content_hash": built[0].content_hash()}
 
 
