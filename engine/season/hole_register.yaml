@@ -9883,6 +9883,33 @@ rows:
     cite:      "`engine/season/tests/test_roy1_world_data.py`"
     source:    "ROY-1, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
 
+# block SPANS
+  - id:        H-2281
+    tier:      1
+    hole:      "HOW LONG A WAR MUST STAND BEFORE IT ENDS AN ERA OF PEACE (v17 SPANS/3, S4). Jordan's R29 gives two seasons; only a war ends a peace (`COORD/20_reconciled.md` N4). A trouble has stood `last - opened + 1` seasons."
+    kind:      "NUMBER"
+    owner:     "Jordan (R29); `queries/world_q.py::_peace_cuts`, the one reader"
+    grade:     "assumption"
+    default:   "2 -- SHIPPED, R29's own words"
+    site:      "Fixtures era_war_seasons, read only by queries/world_q.py::_peace_cuts"
+    sweep:     [1, 2, 3, 4]
+    unblocks:  "the era cut; SPANS/4 (regimes) and SPANS/5 (the ending's quiet count uses its sibling H-2282)"
+    cite:      "`tests/test_strife_flows.py` (the S4 tests) runs the shipped value; the other arms have not been run"
+    source:    "workplan v17 part 2, SPANS/3"
+
+  - id:        H-2282
+    tier:      1
+    hole:      "HOW LONG THE REALM MUST BE QUIET FOR A PEACE TO BEGIN (v17 SPANS/3, S4): seasons since the last major trouble was resolved, none standing. No document gives it."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `queries/world_q.py::_peace_cuts`, the one reader"
+    grade:     "assumption"
+    default:   "2 -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures era_quiet_seasons, read by queries/world_q.py::_peace_cuts"
+    sweep:     [1, 2, 3, 4]
+    unblocks:  "the return to peace; SPANS/5's quiet count"
+    cite:      "`tests/test_strife_flows.py` (the S4 tests) runs the shipped value; the other arms have not been run"
+    source:    "workplan v17 part 2, SPANS/3"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

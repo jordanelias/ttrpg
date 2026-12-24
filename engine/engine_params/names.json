@@ -3,7 +3,7 @@
   "schema_version": 1,
   "source": "references/names_index.yaml",
   "registry_version": 3,
-  "count": 510,
+  "count": 512,
   "canonical": {
     "act.accept": "accept a challenge",
     "act.argue": "argue a point",
@@ -146,6 +146,8 @@
     "event.capture.declared": "capture attempted",
     "event.capture.refused": "capture refused",
     "event.card.drawn": "an event befell a place",
+    "event.card.spell": "the year turned poor",
+    "event.card.spread": "an event befell a territory",
     "event.carry.failed": "petition not carried",
     "event.carry.refused": "carrying refused",
     "event.case.opened": "case opened",
