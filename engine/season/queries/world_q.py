@@ -10495,7 +10495,8 @@ def _reader_turns(w: World, rd: _StrifeReading) -> list:
     return [Turn(e.id, i, cond, opening is None, opening is not None) for i, e, cond, _, opening in _reader_marks(w, rd)]
 
 
-#: S3c: the kinds of trouble that are MAJOR (they alone end a peace, v17 S4). `troubled` by itself is not; a hardship of one place is not.
+#: S3c: the kinds of trouble that are MAJOR: while one stands the realm does not enter peace and the game does not end (v17 S4, S8; only a war ENDS a
+#: standing peace, `COORD/20_reconciled.md` N4). `troubled` by itself is not major; a hardship of one place is not.
 MAJOR_TROUBLES = ("contested", "civil_war", "foreign_war", "occupation", "dearth", "schism")
 for _c in MAJOR_TROUBLES:
     require_member(_c, ERA_CONDITIONS, f"major trouble {_c!r} is not in the roster", "B38.59", law="rosters.yaml -- era_conditions")
