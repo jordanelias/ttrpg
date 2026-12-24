@@ -39,7 +39,7 @@ from ..state.gate import (
 from ..state.ids import draw_factory
 
 from .effects_economy import _fall
-from .effects_information import _may_close_custody, _warrant_custody_seat
+from .effects_information import _may_close_custody, _nearest_custody_seat, _warrant_custody_seat
 from .effects_migration import _relocate, at_observed
 from .effects_shared import _debit, _detain_edge, _operand, _scaled, effect_for
 
@@ -552,7 +552,8 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     `arrest`'s rule, one owner (B29.02, `14_VERBS_PHYSICAL_A` A2): the issuing seat (`issuing_seat`) of the first warrant
     the actor holds or was addressed and heard of (`world_q.warrants_for`) naming him whose seat's holder could close the
     custody (`_may_close_custody`). Where no such warrant stands -- a capture in war, or on a man no warrant names -- it is the
-    seat the act is exercised through (`Act.via`), as before (PC-10b's challenge Record is `accept`'s, not `capture`'s).
+    nearest seat at or above the exercised one (`Act.via`) whose holder could close it (WAR/5, `_nearest_custody_seat`); PC-10b's challenge Record is
+    `accept`'s, not `capture`'s.
 
     WHAT LICENSES THE EDGE, EACH ONE OWNER OF ITS RULE (`_eff_arrest`'s tests, minus the warrant): (1) the scene's
     `surrender` (`modules/combat/fight.py::_surrender`, lifted off the trace) names the SUBJECT as the one who
@@ -596,14 +597,15 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         return base
     # B29.02 (`14_VERBS_PHYSICAL_A` A2 [ASSUMPTION; medium; Jordan to correct; revert: `seat = a.via`]): CUSTODY GOES TO THE COURT WHOSE WARRANT IT IS --
     # `_eff_arrest`'s rule (the issuing seat of the first warrant `warrants_for` reads whose holder could close the custody), read here and not
-    # re-decided; with no such warrant it is the seat the act is exercised through, as before. THE STOPPED MAN IS HELD FOR `via` ALONE: his
+    # re-decided; with no such warrant it is the nearest seat at or above the exercised one whose holder could close it (WAR/5). THE STOPPED MAN IS HELD FOR `via` ALONE: his
     # detention is the gate's `detention` basis, which admits a `detain` on the seat the guard is sworn to and no other, so a warrant from
     # another seat the guard happens to hold is not read for him (it would point the edge at a seat that basis does not reach).
-    seat = None if stopped == prisoner else _warrant_custody_seat(w, a.actor, prisoner)
+    if stopped == prisoner:
+        seat = a.via if _may_close_custody(w, a.via, prisoner) else None
+    else:       # WAR/5: a warrant's court first, else the nearest seat at or above the exercised one whose holder could close the custody
+        seat = _warrant_custody_seat(w, a.actor, prisoner) or _nearest_custody_seat(w, a.via, prisoner)
     if seat is None:
-        seat = a.via
-        if not _may_close_custody(w, seat, prisoner):
-            return base
+        return base
     nt = _detain_edge(w, a, prisoner, seat)
 
     def perform() -> None:

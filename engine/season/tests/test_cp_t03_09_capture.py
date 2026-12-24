@@ -3,13 +3,13 @@
 `verb_table.yaml`'s `capture` row (eligibility `remit:dispatch`, `contests: "the body"`, `fight`'s typed cell) is fought
 under `rosters.yaml: duel_terms` (`capture: yield`), which `seam/wrappers/combat.py::combat_input` writes into
 `PersonalCombatInput.terms` (default the STRING `'death'`); `loop/effects_combat.py::_eff_capture` is `fight`'s wounds
-plus ONE `detain` edge, captive -> the act's `via` seat, where the scene's `surrender` names the subject and
-`may_warrant` and `_may_close_custody` both hold. The gate is unchanged.
+plus ONE `detain` edge, captive -> a warrant's court, else the nearest seat at or above the act's `via` seat whose holder
+could close the custody (WAR/5), where the scene's `surrender` names the subject and `may_warrant` holds. The gate is unchanged.
 
   FALSIFIER: a seeded `capture` whose subject yields leaves him in `w.persons` with exactly one live `detain` to the
   actor's `via` seat, `person.captured` emitted, no `person.died`, and a `move` by the captive declined
-  (`travel.blocked`). A `capture` by a seat granting no `dispatch`, or whose holder could not close the custody, or
-  whose purview does not reach the captive, opens nothing; one across settlements is refused at the cell, before any
+  (`travel.blocked`). A `capture` by a seat granting no `dispatch`, or with no seat at or above it able to close the
+  custody, or whose purview does not reach the captive, opens nothing; one across settlements is refused at the cell, before any
   fight; a scene with no yield reports `capture.refused`, not `contest.undecided`.
   MUTATION (run in `test_mutation_...`): route the yield to `remove_person` and the SAME predicate that passes on the
   shipped effect FAILS -- the captive is gone and no edge exists.
@@ -209,16 +209,31 @@ def test_a_capture_whose_subject_yields_holds_him_in_the_actors_seat_and_a_move_
 
 
 def test_a_seat_that_could_not_close_the_custody_opens_nothing():
-    """`dispatch` without `determine`: the act is admitted (the eligibility reads `dispatch`) and the captive is
-    fought and wounded as in `fight`, but no custody nothing could release is opened."""
+    """`dispatch` without `determine`, and no other seat held (WAR/5: else a seat above would take him): the act is admitted (the eligibility reads
+    `dispatch`) and the captive is fought and wounded as in `fight`, but no custody nothing could release is opened."""
     fought = 0
     for i in range(TRIES):
         w, d = _world(grants=("dispatch",))
+        for t in w.tenures:
+            if t.kind == "hold" and t.live and t.object in w.offices and t.object != SEAT:
+                t.until = w.tick
         out = _run(w, d, _capture(i))
         assert "capture.declared" in _kinds(out) and not _detains(w), (i, _kinds(out))
         assert "person.captured" not in _kinds(out), _kinds(out)
         fought += "body.changed" in _kinds(out)
     assert fought >= 1, "no scene wounded anybody: the control observed nothing"
+
+
+def test_a_captor_whose_own_seat_cannot_hold_hands_him_to_the_nearest_seat_above_that_can():
+    """WAR/5: the actor's seat sits at `S` and grants no `determine`, so it could never close the custody. A judging seat on the same rung takes him before
+    one above; without it the seat above (`off_duke` at `D`, held by another) does. The control with no seat able to hold is the test below."""
+    for near in (True, False):
+        w, d = _world(grants=("dispatch",), seat_rung="S", scope="S")
+        if near:
+            w.offices["off_near"] = Office("off_near", "Bailiff's Court", "S", ["determine"], scope_rung="S", faction="Crown")
+            w.add_tenure(Tenure("t_near", "p_other", "off_near", "hold", since=0))
+        _fold_at(w, d, _capture(0), "Wounded", _scene(captive=_state(1, 3), surrender=dict(by=CAPTIVE, turn=3, accepted=True)))
+        assert [t.object for t in _detains(w)] == ["off_near" if near else "off_duke"], (near, _detains(w))
 
 
 def test_a_seat_granting_no_dispatch_is_refused_before_any_fight():
