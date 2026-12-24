@@ -40,7 +40,7 @@ from ..trace_log import TRACE
 # `has_conferral_basis` still reaches both preconditions that call it by that name.
 from ..state.gate import (  # noqa: F401 -- `REVOCATION_RULES`, `in_holdings`, `seated_on_the_rung_above` re-exported
     CONCURRED_BASES, CONFIRMED_BASES, REVOCATION_RULES, across_chains, has_conferral_basis, has_filler, has_revocation_disposal, in_holdings,
-    may_claim, may_fill, may_revoke, may_sit, may_wage, purview_reaches, seat_hold, seated_on_the_rung_above)
+    may_claim, may_fill, may_revoke, may_sit, may_wage, purview_reaches, seat_hold, seated_on_the_rung_above, scope_reaches)
 
 
 # A `requires:` predicate. The table states preconditions in PROSE, which the fold cannot read --
@@ -857,6 +857,10 @@ def _req_convene(w: "World", a: "Act") -> bool:
     `WorldReader.read`) for whatever next needs it typed; this predicate reads the same roster
     ordinal directly rather than smuggling a second stem in to dodge the constant."""
     d = a.payload if isinstance(a.payload, dict) else {}
+    # v17 COURTS/1: no sitting for a date behind the tick, with a venue or without one. A date of this tick still fires at the next CALENDAR, so it is ahead.
+    when = int(d.get("when", w.tick + 1))
+    if when < w.tick:
+        return _refuse("a convene for a past date", f"{a.actor} for {when} at {w.tick}")
     if d.get("subject") is None:
         return True                        # §6.2's carve-out: tested on the RAW key, before the read below
     subject = subject_of(a)                # a non-string `subject` (a list is unhashable) reads as "": refused, never raised
@@ -864,10 +868,14 @@ def _req_convene(w: "World", a: "Act") -> bool:
     if r is None:
         return _refuse("a convene at a venue that is no rung the world holds",
                        f"{a.actor} at {subject!r}")
-    if RUNG_KINDS.index(r.kind) > 0:
-        return True
-    return _refuse("a convene at a person-rung (an address, not a place)",
-                   f"{a.actor} at {subject!r}")
+    if RUNG_KINDS.index(r.kind) <= 0:
+        return _refuse("a convene at a person-rung (an address, not a place)",
+                       f"{a.actor} at {subject!r}")
+    # v17 COURTS/1: a seat calls a sitting only on its own ground (`scope_reaches`: `sits_over`, the bench's test, or purview for a seat with no authored ground).
+    seat = w.offices.get(a.via)
+    if seat is not None and not scope_reaches(w, seat, subject):
+        return _refuse("a convene outside the seat's ground", f"{a.actor} through {a.via} at {subject!r}")
+    return True
 
 
 # ---------------------------------------------------------------------------
