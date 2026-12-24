@@ -19,12 +19,17 @@ Coordinating session: `session_01Ub36iMCum4EvtmubSDHb6d`, branch `claude/ecstati
 |---|---|---|---|
 | 1. Hand-back | each open session | now | pushed branch, a private artifact of scratch files, a reply |
 | 2. Collation | this session | every hand-back is in | this directory: one index by subject, pointing at the sources |
-| 3. Adjudication | Fable decides; Sonnet or Opus writes | stage 2 done | one reconciled account; the questions only Jordan can answer |
+| 3. Adjudication | Fable | stage 2 done | one reconciled account; the questions only Jordan can answer |
 | 4. Build plan | Opus | stage 3 done and those questions answered | a new workplan whose tracks can run at once |
 | 5. Build | fanned-out Sonnet sessions | the plan is adopted | code |
 
-Stage 3 divides deciding from writing because `CLAUDE.md` §10 rules that `fable` does not author
-artifacts. Adopting the stage-4 plan retires v16 in the same commit (`CLAUDE.md` §2).
+Jordan, 2026-12-24, later the same day, verbatim:
+
+> All open sessions are allowed to use Fable to carefully interrogate ideas/concepts/proposals as well as
+> to unify/orchestrate/reconcile/design contents
+
+This widens `CLAUDE.md` §10's limit on `fable` for the sessions open on that date, so stage 3 is Fable's
+to decide and to write. It permits; it orders no new pass. Adopting the stage-4 plan retires v16 in the same commit (`CLAUDE.md` §2).
 
 ## Open work at 2026-12-24 05:15 UTC
 
