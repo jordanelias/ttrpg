@@ -1699,7 +1699,7 @@ class ArmyOptionsQuery:
 @dataclass(frozen=True)
 class ArmyPresetQuery:
     """What `mass_battle.army_preset` (`modules/mass_battle/troop_types/presets.py::plan`) reads (ED-IN-0306 phase 5c). Built
-    by `harness/army_presets.py`: `faction` (its Proposition id), and `cohorts`, `full` and `others` as
+    by `boot/army_presets.py`: `faction` (its Proposition id), and `cohorts`, `full` and `others` as
     `ArmyOptionsQuery` has them. The entry returns the commands, in order."""
     faction: str
     cohorts: tuple
