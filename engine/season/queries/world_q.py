@@ -9316,9 +9316,9 @@ def occasioned_by(w: "World", q: Optional["Question"]) -> list:
     if not about or q.source == "need":
         return []
     if q.source == "claim_landed":
-        for e in reversed(w.log):
-            if e.kind == "claim.deposited" and any(c.subject == about for c in e.changes):
-                return [x for x in (e.causes or []) if x != ROOT]
+        dep = w.last_emission_of("claim.deposited", about, written=True)          # the last deposit that names it
+        if dep is not None:
+            return [x for x in (event_by_id(w, dep).causes or []) if x != ROOT]
         # v9 SC-02 `22b` step 23: a standing crossing's question is about the crossing itself, which no
         # deposit names (nobody witnesses it), so the occasion IS that record -- whose own causes are the
         # deposits. Reached only after the deposit search finds nothing, so no earlier route moves.
@@ -10744,8 +10744,10 @@ def _holder_before_taking(rd: _StrifeReading, rung: str) -> Optional[str]:
     """The faction holding `rung` at the Event being read (`rd.memo["at"]`, its log position). A later `seize` moves the hold, so an arrival read
     against today's holder would find the occupier on its own ground: the first later `rung.seized` that writes a `hold` on this rung answers with
     the holder of the edge it closed, or, closing none, with the holder above it. No such Event: today's holder (`holder_faction_of`)."""
-    for x in rd.w.log[rd.memo["at"] + 1:]:
-        if x.kind != SEIZED_KIND:
+    if "seizures" not in rd.memo:                        # the log does not grow under one reading, so its seizures are found once
+        rd.memo["seizures"] = [(i, x) for i, x in enumerate(rd.w.log) if x.kind == SEIZED_KIND]
+    for i, x in rd.memo["seizures"]:
+        if i <= rd.memo["at"]:
             continue
         edges = [(c, t) for c in x.changes for t in [rd.tenures.get(c.subject)] if t is not None and t.kind == "hold" and t.object == rung]
         if not edges:
@@ -11446,10 +11448,20 @@ def strife_in_force(w: World) -> Optional[str]:
     """B51.06 (J-3; R-8): THE STRIFE ROW A COURT READS -- the `arrangements.yaml: context.strife` key of the conditions standing NOW, or `None` where none of them is mapped (the caller's
     own `peace`). A Query computed when read, nothing stored (T-a): the kinds of the `troubles` still open (S3c; a trouble that has closed is not read, though the era it stood in runs
     on), each mapped by `context.strife_of` (a condition the map does not name, `contested`, `occupation`, reads nothing); where several map, the row with the highest `unrest`, the first in
-    the roster's order on a tie `[ASSUMPTION; medium; Jordan to correct; revert: the first standing]`. The age is not read here: it stays `plain` (R-7)."""
+    the roster's order on a tie `[ASSUMPTION; medium; Jordan to correct; revert: the first standing]`. The age is not read here: it stays `plain` (R-7).
+
+    ONE READING SERVES EVERYONE WHO CHOOSES (v17 M.C): the driver asks it once before DELIBERATE (`keep_strife`), whose world is frozen, and a chooser inside the map is answered from that;
+    anyone else, and a caller whose driver did not ask, reads the log."""
+    if w._in_parallel_map and (kept := w.barrier_cache_get("strife")) is not None:
+        return kept[0]
     standing = {t.kind for t in troubles(w) if t.closed is None}
     rows = [CONTEXT["strife_of"][c] for c in ERA_CONDITIONS if c in standing and c in CONTEXT["strife_of"]]
     return max(rows, key=lambda r: CONTEXT["strife"][r]["unrest"]) if rows else None
+
+
+def keep_strife(w: World) -> None:
+    """`strife_in_force`, kept for the barrier (`(answer,)`, since the answer may be `None`)."""
+    w.cache_at_barrier("strife", lambda: (strife_in_force(w),))
 
 
 def errands(w: World, p: Person) -> tuple:
