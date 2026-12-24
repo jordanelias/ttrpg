@@ -203,13 +203,14 @@ planned_works:
      rung: {settlement: "S-002"}, master: off_duke_valorsmark, terms: 3}
   # [ASSUMPTION; medium; Jordan to correct; revert: option (A), a works-declaring operand or verb with
   # its own position, re-pin and J-4 re-measure] The Lord Steward, who lives at the Royal Court
-  # (`b_s_001_court`), builds a dwelling there; Valorsplatz's seam pays the timber UNDER `uniform` ONLY: under the shipped `ground` S-001 is in T1, a harbour alone, and holds no timber, so this works cannot be paid (a content call: an `site_endowment` override for S-001 or another `rung:`; B12a.99 close; test_in45 pins `uniform`).
+  # (`b_s_001_court`), builds a dwelling there. S-001 is in T1, a harbour alone under the shipped `ground`
+  # endowment, so the timber is paid from S-008, a Crown settlement in T3 whose own seam yields it
+  # [ASSUMPTION; medium; Jordan to correct; revert: `rung: {settlement: "S-001"}`].
   - {id: works_dwelling_court, kind: works, plan: dwelling, at: {hearth: "S-001:court"},
-     rung: {settlement: "S-001"}, master: off_lord_steward, terms: 3}
+     rung: {settlement: "S-008"}, master: off_lord_steward, terms: 3}
   # ---- PROVISIONAL-CONTENT (lane L3, economy/places/roads; hole rows H-1671 .. H-1673). Three works the shipped `ground`
   # world CAN PAY: each `rung:` is a settlement whose own Sites (`site_endowment.ground`) yield the plan's `works_cost`
-  # kinds, so `build`/`found` reach their effect instead of `build.refused` (`clause:write`, the unpayable court works
-  # above: S-001 is in T1, a harbour alone, and holds no timber). Rows are appended; the two above are untouched.
+  # kinds, so `build`/`found` reach their effect instead of `build.refused` (`clause:write`).
   #
   # PROVISIONAL-CONTENT [ASSUMPTION; medium; Jordan to correct; revert: delete this row (H-1671)] A SMITHY AT SCHMIEDHOF,
   # the Guild's. Canon: geography S-025 Schmiedhof *"Smithing village"* in T17 *"Northern mines. Iron and copper. Guild

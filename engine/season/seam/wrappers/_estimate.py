@@ -27,7 +27,7 @@ def samples_of(w: Any, fixture: str = "estimate_samples") -> int:
     n = w.fixtures.get(fixture)
     if isinstance(n, bool) or not isinstance(n, int) or n < 1:
         raise Forbidden(f"`{fixture}` must be a whole number of at least 1; got {n!r}",
-                        {"believed_fight_samples": "H-568", "believed_field_samples": "B20.13"}.get(fixture, "H-251"),
+                        {"believed_fight_samples": "H-568", "believed_field_samples": "H-1703"}.get(fixture, "H-251"),
                         law="a sampler of no fights has no shares, and shares of a fraction of one are not shares")
     return n
 

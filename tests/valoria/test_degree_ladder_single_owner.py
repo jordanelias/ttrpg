@@ -322,6 +322,8 @@ LADDER_OWNERS = {
     'engine/dice_engine/dice_engine.py': 'THE owner — the ladder itself and its label map',
 }
 
+_PLANTED_DEGREE = 'A test that plants a degree on a hand-built act; it derives none from a margin.'
+
 DECLARED_ADAPTERS = {
     # — imports the owner and RELABELS its output; trips the detector only on the fold's labels —
     'systems/threadwork/sim/opposing.py': (
@@ -342,6 +344,12 @@ DECLARED_ADAPTERS = {
     'tests/sim/v32-combat-balance/m4a_bout_state_graph.py': _FROZEN_ORACLE,
     'tests/sim/v32-combat-balance/m4b_subaction_mechanics.py': _FROZEN_ORACLE,
     'tests/sim/v32-combat-balance/r1_sigma_resolution.py': _FROZEN_ORACLE,
+
+    # — tests that PLANT a degree on a hand-built act (`planted="Failure"`, `degree="Success"`, `band="Failure"`):
+    #   keyword arguments the `=` branch of the detector reads as production. None computes a band from a margin. —
+    'engine/season/tests/test_finding_what_is_hidden.py': _PLANTED_DEGREE,
+    'engine/season/tests/test_proceedings_residue.py': _PLANTED_DEGREE,
+    'engine/season/tests/test_storybar.py': _PLANTED_DEGREE,
 
     # — this file, which necessarily contains every band literal in order to detect them —
     'tests/valoria/test_degree_ladder_single_owner.py': 'The detector itself.',
