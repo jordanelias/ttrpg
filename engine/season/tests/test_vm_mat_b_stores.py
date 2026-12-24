@@ -330,21 +330,21 @@ def test_requisition_amount_taken_varies_over_seeds(monkeypatch):
 
 @pytest.mark.parametrize("band", ["Overwhelming", "Success", "Partial", "Failure"])
 def test_requisition_conserves_at_every_band(band):
-    """Total stores of each kind over all rungs are equal before and after, and what the seat's treasury gains is the band's share of the ask, floored (`_scaled`): 15 at Overwhelming and Success,
-    7 at Partial, nothing at Failure (which moves nothing)."""
+    """Total stores of each kind over all rungs are equal before and after, and what the seat's treasury gains is the band's share of the ask, rounded up (`_scaled(..., ceil=True)`, GOODS/2): 15 at Overwhelming and Success,
+    8 at Partial, nothing at Failure (which moves nothing)."""
     w, _d = _larder_world()
     before = {k: _total(w, k) for k in ("grain", "salt")}
     s0, d0 = w.rungs["S"].stores["grain"], (w.rungs["D"].stores or {}).get("grain", 0)
     ch = EFFECTS["requisition"](w, _ask(15), Resolution(band, {}))
     if ch is not NO_CHANGE:
         ch.apply()
-    want = {"Overwhelming": 15, "Success": 15, "Partial": 7, "Failure": 0}[band]
+    want = {"Overwhelming": 15, "Success": 15, "Partial": 8, "Failure": 0}[band]
     assert {k: _total(w, k) for k in before} == before
     assert (s0 - w.rungs["S"].stores["grain"], w.rungs["D"].stores.get("grain", 0) - d0) == (want, want) and (ch is NO_CHANGE) == (want == 0)
 
 
 def test_requisition_at_the_control_arm_takes_the_whole_at_a_planted_partial(monkeypatch):
-    """CONTROL (`task_fraction` at `1 / 1 / 1 / 0`): a planted Partial takes the whole of the ask, as a Success does; the shipped table's Partial (half, floored) is the arm above."""
+    """CONTROL (`task_fraction` at `1 / 1 / 1 / 0`): a planted Partial takes the whole of the ask, as a Success does; the shipped table's Partial (half, rounded up) is the arm above."""
     from fractions import Fraction
     for band in ("Overwhelming", "Success", "Partial"):
         monkeypatch.setitem(TASK_FRACTION, band, Fraction(1))
