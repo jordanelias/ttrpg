@@ -191,6 +191,17 @@ def _larder_reach_refusals(rows) -> list:
     return [row for row in rows if isinstance(row, dict) and "larder_reach" in row]
 
 
+def _refuse_unlike_seats(rows: list, known: list) -> None:
+    """A FRAGMENT'S SEAT ROW carries only keys some `offices.yaml` seat carries, and every key all of them carry: the schema is read off the
+    base file, never listed twice, so a misspelt key is refused instead of being skipped."""
+    allowed, required = set().union(*map(set, known)), set.intersection(*map(set, known))
+    for row in rows:
+        if not isinstance(row, dict) or set(row) - allowed or required - set(row):
+            raise Forbidden(f"offices/*.yaml carries the seat row {row!r}", "offices/*.yaml -- seats",
+                            needs=f"the keys {sorted(required)}, and of {sorted(allowed - required)} only those",
+                            law="X0 -- a fragment's seat row is an offices.yaml seat row")
+
+
 def _load_offices() -> dict:
     """`engine/season/offices.yaml`, parsed once at import -- world-gen content: the governance
     ladder's titles and the authored seats (`seats:`, and `foreign_seats:` for a foreign faction). Not a `rosters.yaml` row, so it does not go through `_load_rosters`'s
@@ -205,8 +216,10 @@ def _load_offices() -> dict:
     if not OFFICES_YAML.exists():
         raise SystemExit(f"offices.yaml not found at {OFFICES_YAML}")
     doc = load_yaml(OFFICES_YAML.read_text()) or {}
+    base = dict(doc)
     for _, more in read_fragments(OFFICES_DIR, {"seats": list, "foreign_seats": list}):   # X0; the one-row-per-id check below covers them
         for key, rows in more.items():
+            _refuse_unlike_seats(rows, [r for k in ("seats", "foreign_seats") for r in base.get(k) or [] if isinstance(r, dict)])
             doc[key] = [*(doc.get(key) or []), *rows]
     domains = (doc.get("titles") or {}).get("domains")
     if not isinstance(domains, dict) or not domains:
