@@ -9081,6 +9081,171 @@
         }
       ]
     },
+    "engine/season/venues/hafenmark.yaml": {
+      "settlements": {
+        "S-016": {
+          "buildings": [
+            {
+              "slug": "timber_yard",
+              "name": "Timber Yard and Shops",
+              "quarter": "backstreets",
+              "serves": [
+                "Guild"
+              ],
+              "site": {
+                "kind": "siege_workshop",
+                "condition": 300
+              }
+            }
+          ]
+        },
+        "S-017": {
+          "buildings": [
+            {
+              "slug": "bridge_yard",
+              "name": "Bridge Timber Yard",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-018": {
+          "buildings": [
+            {
+              "slug": "archive",
+              "name": "Ducal Archive",
+              "quarter": "precinct",
+              "serves": [
+                "Crown",
+                "court"
+              ]
+            },
+            {
+              "slug": "lake_harbour",
+              "name": "Lake Harbour House",
+              "quarter": "market_quarter",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-019": {
+          "buildings": [
+            {
+              "slug": "lake_quay",
+              "name": "Lake Quay",
+              "quarter": "market_quarter",
+              "serves": [
+                "Guild"
+              ]
+            },
+            {
+              "slug": "shore_exchange",
+              "name": "Shore Exchange",
+              "quarter": "market_quarter",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-020": {
+          "buildings": [
+            {
+              "slug": "salt_store",
+              "name": "Salt Store",
+              "quarter": "backstreets",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-021": {
+          "buildings": [
+            {
+              "slug": "village_hall",
+              "name": "Fortress Village Hall",
+              "quarter": "ward",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-022": {
+          "buildings": [
+            {
+              "slug": "pack_pens",
+              "name": "Pack Animal Pens",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ],
+              "site": {
+                "kind": "stable",
+                "condition": 300
+              }
+            }
+          ]
+        },
+        "S-023": {
+          "buildings": [
+            {
+              "slug": "mine_works",
+              "name": "Mine Works Forge",
+              "quarter": "backstreets",
+              "serves": [
+                "Guild"
+              ],
+              "site": {
+                "kind": "smithy",
+                "condition": 650
+              }
+            },
+            {
+              "slug": "mine_office",
+              "name": "Mine Office",
+              "quarter": "market_quarter",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-024": {
+          "buildings": [
+            {
+              "slug": "ore_washery",
+              "name": "Ore Washery",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-025": {
+          "buildings": [
+            {
+              "slug": "forge",
+              "name": "Village Forge",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ],
+              "site": {
+                "kind": "smithy",
+                "condition": 650
+              }
+            }
+          ]
+        }
+      }
+    },
     "engine/season/verb_table.yaml": {
       "verbs": [
         {
