@@ -1270,6 +1270,11 @@ class PhaseSummary:
     flanked: tuple = (False, False)
 
 
+#: THE DRAW KIND a rally is traced under (`FieldReport.draws`' fifth member), named because the word is also an `arrangements.yaml` row id: a reader comparing it names this, and the
+#: comparison is not read as a branch on that arrangement (`tests/test_sc01_the_bar.py`'s closure scan).
+RALLY_DRAW = "rally"
+
+
 @dataclass(frozen=True)
 class FieldReport:
     """The report of a field, what a commander's after-action report says (B20.05, U-6): the members are declared here, each with a default so a

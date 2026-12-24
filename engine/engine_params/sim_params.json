@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 622,
-    "uncited": 500,
+    "total": 623,
+    "uncited": 501,
     "of_which_assumption_grade": 7
   },
-  "count": 622,
+  "count": 623,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 61,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 329,
+    "engine.season.settings": 330,
     "engine.season.realm": 11
   },
   "params": [
@@ -3340,6 +3340,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.season_laps",
+      "name": "season_laps",
+      "value": 5,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-124`; the control is 1 (one lap)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.ledger_cap",
       "name": "ledger_cap",
       "value": 3200,
@@ -3804,7 +3815,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-124`, swept 1 / 2 / 5; the control is `scene_budget = 1`",
+      "note": "`H-124`, swept 1 / 2 / 5; the control is `season_laps = scene_budget = 1`",
       "citation": null,
       "citation_grade": null
     },
