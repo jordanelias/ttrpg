@@ -61,7 +61,16 @@ All six branches fork from `806545a9`, the head of `main` at that time.
 
 ## Hand-backs received
 
-Complete: three of five.
+Complete: four of five.
+
+- `…01Ub36iQbAJeMPF38KNwT9ys` (05:20 UTC): #769 @ `ff85b3205`. Notes:
+  https://claude.ai/artifact/DXEijw3rfp5UJo7Dfu1pu3. In `proposals/2026-12-23-season-time-model_part*.md`:
+  **current** are part 2 (rulings R1–R28 in §2, Jordan's numbered words in §8), part 9 §2 (the
+  ninety-day season), part 10 as amended by part 11, and part 11 (proposed). Parts 3, 4, 6, 7, 8 are
+  superseded as the time model (3 and 4 keep subsystem hooks and measurements); part 5 is a record.
+  `ED-IN-0518` and its counter bump are unwritten, pending #771. Waiting on Jordan there: does a war
+  that takes hold end an era of peace; the `management_orders` list, which R13 may replace.
+  Not verified by it: whether days ever run out; no span read from a run; nothing built.
 
 **#773 is open again** (05:20 UTC): Jordan asked the earlier coordinator, "use fable to interrogate each and
 every verb time/action/wiring in terms of coding and architecture then correct and discuss all as required
