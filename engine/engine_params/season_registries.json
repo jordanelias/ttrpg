@@ -5421,7 +5421,7 @@
         },
         "read_to_addressee": {
           "source": "B11 lane A (the duel chain's third link; `14_VERBS_PHYSICAL_A_custody_and_force.md` A4's *heard of*).",
-          "note": "THE RECORD KINDS WHOSE MAKING IS PUT TO THE ADDRESSEE'S FACE -- a map from a `record_kinds` member to the verbs whose mint of that kind is put to its addressee. WITNESS deposits a document's content (`content:<kind>`) to its new holder; for a kind listed here it deposits it too to a witness the document is addressed to (`loop/witness.py::addressee_reads`, the addressee test `person_q.addressed_to`'s), so he reads what was put to him while the Record stays in its maker's hand (ED-IN-0292 (1), RULED NO on a mint into the addressee's, stands). `challenge`: its cell asks the challenged present (`with`), so a challenge is issued to him in person; without this deposit `accept` could not tell it from any other document. A writ is not listed: who learns what it says is `give`'s (`test_give.py`). `petition` (v12 B25.05, S2B \u00a73 with v14 D-21 (c), H-299 [ASSUMPTION; medium; Jordan to correct; revert: drop the line]): a petition is SENT to the man it is addressed to, so he holds what he is asked. Its cell asks no addressee present (no `with` conjunct on the minting row), so WITNESS admits each addressee to the mint's fan where no channel did (`loop/witness.py`, the delivery beside the IN-22 purview append) and this deposit gives him the terms; a row whose cell asks the addressee present (`challenge`) is never so admitted, since he stands there. Refused at import (`data/rosters.py:: check_record_verb_rosters`, `data/verbs.py::_check_record_verb_minting`) for a key that is no record kind, a key whose content keys hold no addressee key, a verb that is no `verb_table.yaml` row or whose effect does not mint that kind, and a (kind, verb) pair also in `proclaimed`. [ASSUMPTION; medium; Jordan to correct; revert: `{}`.] `dispensation: [warrant, open_case]` (ED-FA-0059; `proposals/2026-12-23-verb-design` change 3): a warrant reaches the officer it is addressed to and a case's citation reaches the accused, wherever they stand. A warrant's act is public, so those present notice one was issued; its text goes to the officer alone, and it is not an order one can obey or defy (those are the `proclaimed` verbs). [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]",
+          "note": "THE RECORD KINDS WHOSE MAKING IS PUT TO THE ADDRESSEE'S FACE -- a map from a `record_kinds` member to the verbs whose mint of that kind is put to its addressee. WITNESS deposits a document's content (`content:<kind>`) to its new holder; for a kind listed here it deposits it too to a witness the document is addressed to (`loop/witness.py::addressee_reads`, the addressee test `person_q.addressed_to`'s), so he reads what was put to him while the Record stays in its maker's hand (ED-IN-0292 (1), RULED NO on a mint into the addressee's, stands). `challenge`: its cell asks the challenged present (`with`), so a challenge is issued to him in person; without this deposit `accept` could not tell it from any other document. A `covenant`'s dispensation is not listed: who learns what it says is `give`'s (`test_give.py`). `petition` (v12 B25.05, S2B \u00a73 with v14 D-21 (c), H-299 [ASSUMPTION; medium; Jordan to correct; revert: drop the line]): a petition is SENT to the man it is addressed to, so he holds what he is asked. Its cell asks no addressee present (no `with` conjunct on the minting row), so WITNESS admits each addressee to the mint's fan where no channel did (`loop/witness.py`, the delivery beside the IN-22 purview append) and this deposit gives him the terms; a row whose cell asks the addressee present (`challenge`) is never so admitted, since he stands there. Refused at import (`data/rosters.py:: check_record_verb_rosters`, `data/verbs.py::_check_record_verb_minting`) for a key that is no record kind, a key whose content keys hold no addressee key, a verb that is no `verb_table.yaml` row or whose effect does not mint that kind, and a (kind, verb) pair also in `proclaimed`. [ASSUMPTION; medium; Jordan to correct; revert: `{}`.] `dispensation: [warrant, open_case]` (ED-FA-0059; `proposals/2026-12-23-verb-design` change 3): a warrant reaches the officer it is addressed to and a case's citation reaches the accused, wherever they stand. A warrant's act is public, so those present notice one was issued; its text goes to the officer alone, and it is not an order one can obey or defy (those are the `proclaimed` verbs): its text alone offers him no answer. [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]",
           "values": {
             "challenge": [
               "challenge"
@@ -5631,7 +5631,7 @@
         },
         "writ_answers": {
           "source": "B28.03 (S1-B \u00a72; v16 R04.c3's card: \"the distant issuer's ledger holds the answer\"): an order is obeyed or refused by a draw, and the man who issued it learns which.",
-          "note": "THE VERBS THAT ANSWER A WRIT ADDRESSED TO THE ACTOR -- a list. Two reads, one concept (the answer is owed to the writ's issuer): (1) WITNESS (`loop/witness.py`) admits the writ's issuer (`world_q.issuer_of`, its maker) to the fan of every Event the act emits at a band -- the answer and the lost draw, never a precondition refusal -- through `DELIVERY_CHANNEL` (`document_key`: he knows it by the business of his own paper), wherever he stands; (2) the host (`seam/wrappers/sigma.py::_obeys_a_writ`) prices an answer that opens an `oblige` (an obedience) at how far the writ's making leans against the man's own pursuits (`violated`, `_unwelcome_of`'s reading). ONE LOADER, `data/verbs.py::WRIT_ANSWERS`, refused at import for a verb the table lacks, a row not formed on a writ (`referent_class: Record.dispensation`) or one with no `draw` clause. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and an answer reaches only those who notice it and obeying is priced at `routine` and `stakes` alone.]",
+          "note": "THE VERBS THAT ANSWER A WRIT ADDRESSED TO THE ACTOR -- a list. Three reads, one concept (the answer is owed to the writ's issuer; (3) `world_q.order_ignored_by` reads which kinds count as one): (1) WITNESS (`loop/witness.py`) admits the writ's issuer (`world_q.issuer_of`, its maker) to the fan of every Event the act emits at a band -- the answer and the lost draw, never a precondition refusal -- through `DELIVERY_CHANNEL` (`document_key`: he knows it by the business of his own paper), wherever he stands; (2) the host (`seam/wrappers/sigma.py::_obeys_a_writ`) prices an answer that opens an `oblige` (an obedience) at how far the writ's making leans against the man's own pursuits (`violated`, `_unwelcome_of`'s reading). ONE LOADER, `data/verbs.py::WRIT_ANSWERS`, refused at import for a verb the table lacks, a row not formed on a writ (`referent_class: Record.dispensation`) or one with no `draw` clause. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and an answer reaches only those who notice it and obeying is priced at `routine` and `stakes` alone.]",
           "values": [
             "comply",
             "evade / defy"
@@ -9653,7 +9653,7 @@
           "referent_class": "Record.dispensation",
           "referent_named": true,
           "referent_class_note": "v9 IN-09 (H-203, DECISION 2026-10-13 [ASSUMPTION; medium; Jordan to correct]): FORMED ON A WRIT THE PERSON HOLDS AND IS ADDRESSED BY, AND HIS OWN LEDGER NAMES. `queries/world_q.py::writs_held` stamps the dispensations on his live `hold` edges onto the question he answers as `Record` (IN-53 D1's partition, `_stamped`), and `referent_named` (IN-10 (a)'s column) keeps the Candidate to a writ `person_q.ledger_names` names -- the content claim WITNESS deposits for a new holder. A WRIT is stamped by `writs_held` alone (the own-referent term skips it), so a bystander who merely saw it issued is offered no `comply`; the shared `Record` class also forms the row on a held petition or works and on a Record the question names, which the fold refuses on `exists:dispensation`. REVERT: drop both columns.",
-          "requires": "a claim of the dispensation's terms is in the actor's own ledger, and the writ's last stage has not matured",
+          "requires": "a claim of the dispensation's terms is in the actor's own ledger, and the writ's last stage has not matured; and the writ is addressed to him and he has not answered it",
           "requires_typed": {
             "all": [
               {
@@ -9669,10 +9669,15 @@
                 "form": "relation",
                 "of": "subject",
                 "relation": "stage_open"
+              },
+              {
+                "form": "relation",
+                "of": "subject",
+                "relation": "awaiting"
               }
             ]
           },
-          "requires_typed_note": "v12 B11.17 (`08_FI_04` \u00a74; the `ttl` field deleted): THIRD CONJUNCT, `stage_open` of `subject` -- the writ's last declared stage has not matured, a writ ending when its last stage matures (`issue` winds the stages, `_declared_stages`; MATTER matures them). One reader, `state/attribution.py::a_stage_unmatured`; a writ declaring no stage never lapses. WORLD-ONLY (`data/requires.py::WORLD_ONLY_STEMS`) and unnamed, so a lapsed writ is refused with the row's one kind (`compliance.impossible`). [ASSUMPTION: the conjunct's stem, `stage_open`, is new -- no existing stem reads a Record's stages; revert: drop this clause and the stem.] v9 IN-09 (`19b`, J-2 arm A, J-10) TYPES THIS CELL. \u00a7E3 `:430` \u2014 *a claim of the dispensation's terms is in the actor's **own** ledger*. \u00a7F.24a form 6, `tell`'s form, and THE OPERAND IS THE ACT'S `subject`, READ AS THE WRIT: after plan positions `15`/`15c` a dispensation is a `Record` of kind `dispensation` (`rosters.yaml: record_kinds`), and its holder holds `(writ, content:dispensation, <terms>)` by the content deposit (`loop/witness.py`), so the act's subject IS the dispensation whose terms are sought and no operand is coined (`H-94` is not filled; the closed roster stands). TWO CONJUNCTS, UNNAMED (`survey`'s precedent: an unnamed own-ledger clause carries no `said`): `existence` of `subject` kind `dispensation` -- the act answers a WRIT, so a person, a rung or another kind of document is refused; `own_ledger` of `subject` -- the actor's own ledger holds a claim on that writ (the `F8` carve-out, `claim.held`). \u26a0 LIMIT: `claim.held` accepts ANY claim on the writ, not only its `content:` claim, so a person who saw the writ issued and never read it passes the fold; a predicate-typed ledger read is a grammar change. In computed play the formation (`referent_class` above) offers it only to a writ's addressee who holds it (`writs_held`), who holds the content claim; the own-referent term never stamps a writ (the B10-05 close), so a non-addressee whose question names it is offered no `comply`, though this cell would admit him (`test_in09_dispensation_answer.py`'s fourth test). ARM (A)'s `dispatch`ed ORDER IS ANSWERED SINCE B21.57: `_eff_dispatch` mints it as a `dispensation`, so it is a writ to bind, and `comply` on one that names a place relocates the man (`writes_note`).",
+          "requires_typed_note": "v12 B11.17 (`08_FI_04` \u00a74; the `ttl` field deleted): THIRD CONJUNCT, `stage_open` of `subject` -- the writ's last declared stage has not matured, a writ ending when its last stage matures (`issue` winds the stages, `_declared_stages`; MATTER matures them). One reader, `state/attribution.py::a_stage_unmatured`; a writ declaring no stage never lapses. WORLD-ONLY (`data/requires.py::WORLD_ONLY_STEMS`) and unnamed, so a lapsed writ is refused with the row's one kind (`compliance.impossible`). [ASSUMPTION: the conjunct's stem, `stage_open`, is new -- no existing stem reads a Record's stages; revert: drop this clause and the stem.] v9 IN-09 (`19b`, J-2 arm A, J-10) TYPES THIS CELL. \u00a7E3 `:430` \u2014 *a claim of the dispensation's terms is in the actor's **own** ledger*. \u00a7F.24a form 6, `tell`'s form, and THE OPERAND IS THE ACT'S `subject`, READ AS THE WRIT: after plan positions `15`/`15c` a dispensation is a `Record` of kind `dispensation` (`rosters.yaml: record_kinds`), and its holder holds `(writ, content:dispensation, <terms>)` by the content deposit (`loop/witness.py`), so the act's subject IS the dispensation whose terms are sought and no operand is coined (`H-94` is not filled; the closed roster stands). TWO CONJUNCTS, UNNAMED (`survey`'s precedent: an unnamed own-ledger clause carries no `said`): `existence` of `subject` kind `dispensation` -- the act answers a WRIT, so a person, a rung or another kind of document is refused; `own_ledger` of `subject` -- the actor's own ledger holds a claim on that writ (the `F8` carve-out, `claim.held`). \u26a0 LIMIT: `claim.held` accepts ANY claim on the writ, not only its `content:` claim, so a person who saw the writ issued and never read it passes the fold; a predicate-typed ledger read is a grammar change. In computed play the formation (`referent_class` above) offers it only to a writ's addressee who holds it (`writs_held`), who holds the content claim; the own-referent term never stamps a writ (the B10-05 close), so a non-addressee whose question names it is offered no `comply` (`test_in09_dispensation_answer.py`'s fourth test). ARM (A)'s `dispatch`ed ORDER IS ANSWERED SINCE B21.57: `_eff_dispatch` mints it as a `dispensation`, so it is a writ to bind, and `comply` on one that names a place relocates the man (`writes_note`).",
           "writes": [
             "Person.travel_leg",
             "Tenure.until",
@@ -10461,6 +10466,8 @@
             "own"
           ],
           "beneficiary": "actor",
+          "regard_sign": -1,
+          "regard_sign_note": "ED-FA-0059 (RULED: regard toward the issuer affects whether an order is obeyed): liking whoever he believes holds the issuing seat pulls him from defiance, and `comply` reads +1, so the two rank in opposite order. [ASSUMPTION; medium; Jordan to correct; revert: delete the cell, the default +1.] All three answer rows also ask `awaiting` (the writ is addressed to him and he has not answered it).",
           "difficulty": "routine",
           "difficulty_note": "B28.03 (S1-B \u00a72): `routine`. NOT BUILT: S1-B's per-mode terms (`evade`: `purview`, `watch`; `defy`: `opposition`, `regard`), since the row's `mode` split is not built (`writes_note`). [ASSUMPTION; medium; Jordan to correct; revert: no `difficulty:`.]",
           "capability": "none",
@@ -10484,6 +10491,16 @@
               {
                 "form": "own_ledger",
                 "of": "subject"
+              },
+              {
+                "form": "relation",
+                "of": "subject",
+                "relation": "awaiting"
+              },
+              {
+                "form": "relation",
+                "of": "subject",
+                "relation": "stage_open"
               }
             ]
           },
@@ -12482,12 +12499,13 @@
             "own"
           ],
           "beneficiary": "actor",
+          "regard_sign_note": "ED-FA-0059: no cell, so the loader fills -1 (the row contests its subject): liking who he believes holds the issuing seat now pulls him from construing, as from defiance.",
           "governing": [
             "attr.mind.acuity"
           ],
           "opposed_attribute": "attr.spirit.will",
           "governing_note": "B25.16 (S2B \u00a72: whether a reading takes is drawn, the standing rule; the row was `brute: own` while it rolled nothing, B05.25) [ASSUMPTION; medium; Jordan to correct at BA1.13 -- basis: no source names `construe`'s attribute; reading an instrument to one's own advantage is wit, so Acuity leads it. The loader asks an `opposed_attribute:` of every row contested on a `pool` prize (`utter`'s Will, the sibling `a standing`/`a proposition` acts'); no person reads it here, since nobody stands opposite a writ (the composer's stand-in). revert: `brute: own` with its note, and no `governing:`/`opposed_attribute:`.]",
-          "requires": "the writ is a dispensation, the construer holds a claim of it, and he reads its terms otherwise (its terms are a Proposition on whose cell his own ledger holds another value)",
+          "requires": "the writ is a dispensation, the construer holds a claim of it, and he reads its terms otherwise (its terms are a Proposition on whose cell his own ledger holds another value); and the writ is addressed to him and he has not answered it",
           "referent_class": "Record.dispensation",
           "referent_named": true,
           "referent_class_note": "v10 REM-2B: as `comply` -- FORMED ON A WRIT THE PERSON HOLDS AND IS ADDRESSED BY, AND HIS OWN LEDGER NAMES (`queries/world_q.py::writs_held`, `referent_named`). THE HOLDING IS CARRIED BY THIS FORMATION, NOT BY A CONJUNCT: `construe` is the HOLDER's reading, and the only persons offered it are the holder-addressees `writs_held` stamps. REVERT: drop both columns and the typed cell AND restore the row's `requires_decline_note:` (IN-41; the row returns to `requires_typed: none`, which `resolvable_verbs()` drops, and a dropped row must say why).",
@@ -12506,6 +12524,11 @@
                 "form": "relation",
                 "of": "subject",
                 "relation": "reads_otherwise"
+              },
+              {
+                "form": "relation",
+                "of": "subject",
+                "relation": "awaiting"
               }
             ]
           },

@@ -65,7 +65,8 @@ def _kinds(out):
 def test_a_complied_dispatch_moves_the_man_and_charges_him_the_leg():
     """The sender's act moves nobody: it deposits the order (a `dispensation` addressed to the man, `at` the place) and the man
     learns it. His `comply` is the act that moves him, through `_relocate`, and the journey is charged to him (`travel_leg`).
-    CONTROL: the same act before the answer, and a second `comply` on the order (he is there already) moves nothing."""
+    CONTROL: the same act before the answer; a second `comply` on the order is refused (ED-FA-0059: an order is answered once), and a
+    `comply` on a second order to the place he is now at moves nothing."""
     w, d = _world()
     sent = _dispatch(w, d, dest=TO)
     assert _kinds(sent) == ["order.given"], _kinds(sent)
@@ -79,7 +80,9 @@ def test_a_complied_dispatch_moves_the_man_and_charges_him_the_leg():
     assert _kinds(done) == ["compliance.given", "travel.ordered"], _kinds(done)
     assert _place(w, MAN) == TO, "his own comply moved him"
     assert w.persons[MAN].travel_leg == [TO], "and charged him the leg (`budget`'s distance penalty reads its length)"
-    again = _answer(w, d, "comply", rec.id, key="ans2")
+    assert _kinds(_answer(w, d, "comply", rec.id, key="ans2")) == ["compliance.impossible"], "answered once"
+    assert _kinds(_dispatch(w, d, key="d2", dest=TO)) == ["order.given"]
+    again = _answer(w, d, "comply", "rec:d2", key="ans3")
     assert _kinds(again) == ["compliance.given"] and w.persons[MAN].travel_leg == [TO], "already there: answered, nothing to go to"
 
 
@@ -148,3 +151,19 @@ def test_a_need_he_has_heard_of_in_his_purview_is_the_errand_dispatch_answers():
             if c.verb == "dispatch" and c.subject == MAN]
     assert sent, "the errand's man is offered the order"
     assert all((occasion_of(duke, c, q, w.fixtures) or ())[:2] == (MAN, "errand") for c in sent), "the order answers the errand"
+
+
+def test_a_sworn_man_who_obeys_has_answered():
+    """ED-FA-0059: a man already sworn to the seat opens no new obedience by complying, and the move changes only him. His answer is still
+    recorded against the order: a second one is refused, and the issuer counts no silence when its last stage ripens."""
+    w, d = _world()
+    _dispatch(w, d, dest=TO)
+    w.add_tenure(Tenure("t_sworn", MAN, SEAT, "oblige", since=0))
+    rec = w.records["rec:d1"]
+    assert _kinds(_answer(w, d, "comply", rec.id)) == ["compliance.given", "travel.ordered"]
+    assert _kinds(_answer(w, d, "comply", rec.id, key="ans2")) == ["compliance.impossible"], "answered once"
+    while w.tick <= max(st[0] for st in rec.stages):
+        w.tick += 1
+        _witnessed(w, d, d.matter(mint_token(w, WriteClass.MATTER), []))
+    said = [c.predicate for c in w.persons[DUKE].ledger if c.subject == rec.id and c.predicate.startswith("compliance.")]
+    assert "compliance.given" in said and "compliance.withheld" not in said, said
