@@ -1749,34 +1749,6 @@ def event_place(w: World, e, homes: Optional[dict] = None) -> Optional[str]:
     return w.departed_from(who, e.emitted_at)     # `departed_from(None, t)` is None
 
 
-def event_place_at(w: World, e) -> Optional[str]:
-    """WHERE AN EVENT HAPPENED, AT THE TIME IT HAPPENED -- the rung of the actor's `contain` edge LIVE AT
-    `e.emitted_at` (`since <= t` and `until` unset or after `t`), where `event_place` answers where the actor
-    stands NOW. `event_place` is unchanged and stays WITNESS's read at the Event's own tick; this one is for a
-    reader that comes later (a chronicle line, a reason trail): a closed edge is kept with its `since`/`until`
-    (`Tenure`), so the earlier place is recoverable.
-
-    The actor is `event_place`'s: the causing act's actor for an act-caused Event, else `anchor_of(w, e)`. The
-    edges are `containment.edges_of`'s, the one view of them (live or closed), not a second scan. An edge closed at
-    tick `t` is not live at `t`: the edge the mover opened then (`since == t`) is, so an Event of the very tick of a
-    move reads the new place; the tick is the grain, and the edge carries no finer order. LAST WRITE WINS where a
-    person has two edges live at `t`, as `home_map` does.
-
-    NOT PLACED, AND SAID SO: a person the world no longer holds has no edges (a Tenure is owned by its subject and
-    leaves the store with him), so he is placed only by `World.departed_from` at his own tick, exactly as
-    `event_place` does; an Event whose actor is not a person (a rung, a site, a record) is placed by `event_place`,
-    which is not time-indexed for them. `None` is the answer to both of the rest."""
-    a = causing_act(w, e)
-    who = a.actor if a is not None else anchor_of(w, e)
-    if who not in w.persons:
-        return event_place(w, e)
-    at = None
-    for t in edges_of(w, "contain", who):
-        if t.since <= e.emitted_at and (t.until is None or e.emitted_at < t.until):
-            at = t.object
-    return at
-
-
 def ever_named(w: World, eid: str) -> bool:
     """Has the world held or recorded this id? `class_of` has no `dates` and forgets the dead, so
     "unheld" is not "never was": a date is held (`place_of` admits it as a referent), and a recorded

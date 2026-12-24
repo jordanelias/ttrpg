@@ -20,7 +20,7 @@ from engine.season.seam.contest import Resolution
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q
 from engine.season.state import gate as G
-from engine.season.state.carriers import Act
+from engine.season.state.carriers import Act, Tenure
 import pytest
 
 pytestmark = pytest.mark.flat_fold
@@ -222,13 +222,19 @@ def test_no_location_without_a_destroyed_place_is_no_licence_to_set_out():
     assert world_q.WorldReader(w, cohort).read(cohort, f"contain.path:{DEST}") is not True
 
 
-def test_a_razed_resident_learns_their_place_was_destroyed():
+@pytest.mark.parametrize("gone_since", [False, True])
+def test_a_razed_resident_learns_their_place_was_destroyed(gone_since):
     """The razing closes the `contain` of what stood in the town, so they are placed nowhere the co-located channel reaches. WITNESS still tells them: the Event
-    closed their own location. CONTROL: a person elsewhere in the realm, on no other channel, is not told."""
+    closed their own location, and tells them though they have set out for another town by the time it runs (v17 M.C). CONTROL: a person elsewhere in the realm, on no other channel, is not told."""
     w = _occupy(build_realm(0))
     cohort = f"cohort_{TOWN}"
     assert _raze(w) == ["rung.razed", "site.razed"]
     ev, = [e for e in w.log if e.kind == "rung.razed"]
-    SeasonDriver(w).witness(mint_token(w, WriteClass.INTERIOR), [ev])
+    d = SeasonDriver(w)
+    if gone_since:
+        ev.day = 5
+        d.keep_day(5)
+        w.add_tenure(Tenure("t_set_out", cohort, ORIGIN, "contain", since=w.tick))
+    d.witness(mint_token(w, WriteClass.INTERIOR), [ev])
     assert any(c.predicate == ev.kind and c.subject == TOWN for c in w.persons[cohort].ledger)
     assert not any(c.predicate == ev.kind for c in w.persons[f"cohort_{ORIGIN}"].ledger)

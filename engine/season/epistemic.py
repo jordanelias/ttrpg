@@ -571,12 +571,14 @@ def _ch_document_key(w: "World", e, pid) -> bool:
 
 
 def _location_closed(w: "World", e, pid) -> bool:
-    """DID `e` CLOSE `pid`'s OWN LOCATION? A razing closes the `contain` of what stood in the town: the person has no live `contain` now, and one ended with this Event's
+    """DID `e` CLOSE `pid`'s OWN LOCATION? A razing closes the `contain` of what stood in the town: the person had no live `contain` as the Event's day ended, and one ended with this Event's
     tick on a rung the Event names and the world no longer holds (one who left earlier in the season stands elsewhere and is not meant). Such a person is a party to
     the Event and no bystander: `_ch_witness_key` admits them and `notice` draws nothing."""
-    person = w.persons.get(pid)
-    return person is not None and not any(t.kind == "contain" and t.live for t in person.tenures) and any(t.kind == "contain" and t.until == e.emitted_at and t.object not in w.rungs
-                                      and any(c.subject == t.object for c in e.changes) for t in person.tenures)
+    person, then = w.persons.get(pid), w.places_on(e)
+    if person is None or (pid in then if then is not None else any(t.kind == "contain" and t.live for t in person.tenures)):
+        return False
+    return any(t.kind == "contain" and t.until == e.emitted_at and t.object not in w.rungs
+               and any(c.subject == t.object for c in e.changes) for t in person.tenures)
 
 
 def _ch_witness_key(w: "World", e, pid) -> bool:
