@@ -22,7 +22,7 @@ Jordan, verbatim, answering five questions in the order asked: "Plan, yes, yes, 
 | What makes something an order rather than paperwork? (recommended: it goes to someone under you, or changes your own seat) | "it goes to someone under you" |
 | Counting in days needs an architecture rule rewritten. Approve that? | yes |
 
-The fourth answer names only the first half of the recommendation. Whether a change to your own seat (a toll, a law) also costs no time and no count is not answered here. The second answer adds a cap on meetings and fights beside the one on paperwork; it replaces the earlier "I think" position that the count was for administration only.
+The fourth answer named only the first half of the recommendation. Asked afterwards whether changing your own seat (a toll, a law) also costs no time and counts against no cap, Jordan said: "yes, changing your own seat is free". The second answer adds a cap on meetings and fights beside the one on paperwork; it replaces the earlier "I think" position that the count was for administration only.
 
 ## 0. Verdict
 
