@@ -682,10 +682,11 @@ def _refusal_degree(row: "VerbRow", degree):
 _FAILURE = DEGREE_LABEL[Degree.FAILURE]
 
 
-def _declines_when_won(w: "World", a: Act, row: "VerbRow", resolution: "Resolution | None") -> "Change | None":
-    """REFUSE/1 (v17, `12_verbs.md` W1): ON A LOST ROLL, WHAT WOULD THE EFFECT HAVE DONE ON A WINNING ONE? Its decline (`NO_CHANGE` or `declined`: a
-    `Change` naming no subject), or `None` where it would have written, or where the question does not arise. An act that no roll could have carried is
-    refused, never reported as lost: the fold already refuses it on a won roll, and this asks the same judge.
+def _no_band_carries(w: "World", a: Act, row: "VerbRow", resolution: "Resolution | None") -> "Change | None":
+    """REFUSE/1 (v17, `12_verbs.md` W1): ON A LOST ROLL, WHAT WOULD THE EFFECT HAVE DONE ON A BETTER ONE? Its decline (`NO_CHANGE` or `declined`: a `Change`
+    naming no subject; Success's, for its reason) where it declines at every band that writes, or `None` where some band would have written, or where the
+    question does not arise. An act that no roll could have carried is refused, never reported as lost: the fold already refuses it on a won roll, and this asks
+    the same judge. Every band is asked, not Success alone: `seize_place` may break a garrison's works at Partial where its seizer can take no title.
 
     COMPUTED, NEVER PERFORMED: an effect returns its write and does not make it, and `effect_body_observed` refuses one whose body does.
 
@@ -703,10 +704,17 @@ def _declines_when_won(w: "World", a: Act, row: "VerbRow", resolution: "Resoluti
             return None
     elif row.writes_at(degree) or row.emits_at(degree) != row.emits_at(_FAILURE):
         return None
-    won = replace(resolution, degree=DEGREE_LABEL[Degree.SUCCESS])
-    kind, _, fld = row.writes_at(won.degree)[0].partition(".")
-    change = w.effect_body_observed(lambda: EFFECTS[a.verb](w, a, won), a.actor, a.via, kind, fld)
-    return None if change.subjects else change
+    declined = None
+    for band in (DEGREE_LABEL[d] for d in (Degree.SUCCESS, Degree.PARTIAL, Degree.OVERWHELMING)):
+        pairs = row.writes_at(band)
+        if not pairs:
+            continue
+        kind, _, fld = pairs[0].partition(".")
+        change = w.effect_body_observed(lambda: EFFECTS[a.verb](w, a, replace(resolution, degree=band)), a.actor, a.via, kind, fld)
+        if change.subjects:
+            return None
+        declined = declined or change
+    return declined
 
 
 def _fold(self, w: "World", token: Token, a: Act,
@@ -806,7 +814,7 @@ def _fold(self, w: "World", token: Token, a: Act,
     if row.observes:
         looked = WorldReader(w, a.actor).looks(row, binding_from_act(a))
     # REFUSE/1: AN ACT NO ROLL COULD HAVE CARRIED IS REFUSED ON A LOST ONE TOO, with the write clause's kinds and the effect's reason, as on a won one below.
-    _declined = _declines_when_won(w, a, row, resolution)
+    _declined = _no_band_carries(w, a, row, resolution)
     if _declined is not None:
         return refuse(_demand_earned(w, a, row.refusal_for(WRITE_CLAUSE), False) or (FOLD_REFUSED,), _declined.why)
     # B07.05 (18-A "The resolution, decided" 4, A-81): A LOST DRAW WRITES NOTHING AND EMITS THE ROW'S `draw` CLAUSE. A drawn

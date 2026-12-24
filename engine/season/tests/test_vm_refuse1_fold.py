@@ -1,5 +1,5 @@
-"""REFUSE/1 (v17, `12_verbs.md` W1): AN IMPOSSIBLE ACT IS REFUSED, NEVER REPORTED AS LOST. On a lost roll the fold asks the effect what a won one would have done
-(`loop/resolve.py::_declines_when_won`), so the effects must be safe to compute and not perform: the first test is that safety case, the rest the rule on a
+"""REFUSE/1 (v17, `12_verbs.md` W1): AN IMPOSSIBLE ACT IS REFUSED, NEVER REPORTED AS LOST. On a lost roll the fold asks the effect what every other band would have done
+(`loop/resolve.py::_no_band_carries`), so the effects must be safe to compute and not perform: the first test is that safety case, the rest the rule on a
 hand-built world at a planted band (`test_in12_seize.py` holds the contested row whose Partial is a loss too)."""
 from __future__ import annotations
 
@@ -11,8 +11,10 @@ from ..gaps import Forbidden, InstrumentDefect
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.effects import EFFECTS
+from ..queries.world_q import garrison_sites
 from ..seam.contest import Resolution
 from ..state.carriers import Act
+from .test_in12_raze import ACTOR, SEAT, TOWN, _occupy
 
 FOUGHT = {"fight", "accept", "capture", "march"}      # they leave for a scene before the fold and land on bands of their own, so the rule never asks them
 BANDS = ("Overwhelming", "Success", "Partial", "Failure")
@@ -47,7 +49,7 @@ def test_computing_every_effect_without_performing_it_moves_nothing():
                     if change.subjects:
                         wrote.add(verb)
     assert reading() == before, "an effect wrote while it was being computed"
-    assert len(computed) >= 40 and len(wrote) >= 20, (sorted(computed), sorted(wrote))
+    assert len(computed) >= 40 and {"confer", "conspire", "requisition", "retain", "revoke", "tend", "transfer"} <= wrote, (sorted(computed), sorted(wrote))
 
 
 @pytest.mark.parametrize("wronged,kind", [(False, "forgive.refused"), (True, "forgive.failed")])
@@ -59,3 +61,20 @@ def test_a_drawn_task_with_nothing_to_do_is_refused_on_a_lost_draw(wronged, kind
     was = list(w.persons["p_high"].stance)
     assert _fold(w, Act(id="f", actor="p_high", verb="forgive", payload={"subject": "p_other"}), "Failure") == [kind]
     assert w.persons["p_high"].stance == was
+
+
+def test_an_act_a_lesser_success_could_have_carried_is_lost_and_not_refused():
+    """`seize_place` by a man sworn to no faction: he can take no title, so Success declines, but Partial breaks the garrison's works, so a Failure is a loss
+    (`seize.resisted`). CONTROL, one change: the place has no works standing either, no band could carry it, and the same Failure is refused."""
+    for standing, kind in ((True, "seize.resisted"), (False, "seize.refused")):
+        w = _occupy(build_realm(0))
+        for t in w.persons[ACTOR].tenures:
+            if t.kind == "commit" and t.live:
+                t.until = w.tick
+        if not standing:
+            for s in garrison_sites(w, TOWN):
+                s.condition = 0
+        act = Act(id="sp", actor=ACTOR, verb="seize_place", payload={"subject": TOWN}, via=SEAT)
+        assert not EFFECTS["seize_place"](w, act, Resolution("Success", {})).subjects
+        w.frozen = False
+        assert _fold(w, act, "Failure") == [kind]
