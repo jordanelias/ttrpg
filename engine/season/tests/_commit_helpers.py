@@ -48,6 +48,18 @@ def covenants_at(band: str = PLANTED_BAND):
 
 
 @contextmanager
+def declarations_at(band: str = PLANTED_BAND):
+    """S-R04 drew `create_record` (a `graded_tasks` row: a lost draw is `record.spoiled` and no Record): every `create_record` resolved inside the block is folded at `band`; every
+    other verb draws as it would. For a test that declares a works as plumbing and asks what is then founded, built or asked of it."""
+    grade, planted = _planted("create_record", band)
+    SeasonDriver._grade = planted
+    try:
+        yield
+    finally:
+        SeasonDriver._grade = grade
+
+
+@contextmanager
 def answers_at(band: str = PLANTED_BAND):
     """B28.03: every answer to a writ (`rosters.yaml: writ_answers`: `comply`, `evade / defy`) resolved inside the block is folded at `band`; every other verb draws as it would.
     Success reads as the answer before it was drawn (`compliance.given`, `compliance.withheld`). For a test whose question is the answer's plumbing, never its draw
