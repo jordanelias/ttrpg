@@ -51,7 +51,7 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, lapse_reads, missing_from, occasioned_by, place_of, something_new
+from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, in_the_same_town, lapse_reads, missing_from, occasioned_by, other_party, place_of, something_new
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -1717,6 +1717,9 @@ def _sat(w: "World", a: Act, route: dict, r: dict, band: str) -> dict:
     (`sigma._rite_of` reads it for a bench), read here as whether attendees at a sitting spend exchanges at all.]"""
     row = VERB_TABLE.get(a.verb)
     if row is None or not row.sits_after_draw() or not w.fixtures.get("sitting_exchanges") or band not in _SITS_AT:
+        return r
+    # v17 M.D1: NOBODY SITS ACROSS A TABLE FROM SOMEONE IN ANOTHER TOWN OR ON A ROAD. The paper is drawn up where its maker is; the two negotiate only where they are together.
+    if not in_the_same_town(w, a.actor, other_party(w, a.verb, a.payload)):
         return r
     held = sit(w, a, route, rng=draw_factory(w.world_seed, lambda: w.tick)(a.actor, f"sitting:{a.id}"),
                topic=topic_of(a, (a.payload or {}).get("subject") if isinstance(a.payload, dict) else None), effort=effort_of(a))
