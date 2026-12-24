@@ -47,6 +47,7 @@ sure."; paperwork is free but capped; days were raised as a possibility.
 | R17 | In the order era, regime, strife, arc, story, each is subsumed by the one above "in terms of temporal and population scales" | each is smaller in how long it lasts and how many people it takes in; it says nothing about which causes which |
 | R18 | A change of ruler does not by itself start a new era; many rulers in a short span make a turbulent era | an era takes its character from what happens in it |
 | R19 | An era is demarcated by major strife being resolved and a period of stability: both | an era's end is known only after the stability has held |
+| R20 | An era is known by its character: "an era of peace, an era of war, an era of change" | named for what happened in it, not for who ruled |
 
 All five spans are temporal: "the legibility of aggregates of character(s) and events within contexts". The span
 form: context; characters and their parts; events; what opened it; its turns; what closed it, or still open; its
@@ -303,4 +304,5 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
     turbulent era" (2026-12-24, typed in this session, withdrawing 32)
 34. "so an era requires major strife resolutions as well as a period of stability to demarcate" (2026-12-24,
     typed in this session)
+35. "eg an era of peace, an era of war, an era of change" (2026-12-24, typed in this session)
 
