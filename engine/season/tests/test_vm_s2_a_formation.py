@@ -102,6 +102,8 @@ def test_speak_and_open_case_partition_the_docket():
         return out
 
     qs = world_q.questions_for(w, w.persons[duke])
+    from .test_u7_remit import _wronged
+    _wronged(w, duke, Q)                                                                        # v17 OFFER/2: he holds a wrong of Q, so only the CLASS withholds `open_case` below (after `qs`, so no stamp)
     docket = next(q for q in qs if q.id.startswith("q:docket:"))
     assert docket.classes == ((P, "Matter"),) and docket.referents == (), docket
     on_docket = formed(docket)
@@ -111,8 +113,6 @@ def test_speak_and_open_case_partition_the_docket():
     # B27.30 (c_justice BS-1) moved `open_case` from `Person` to `Accusable`, a man the asker holds a dispute with (stamped by `world_q.accusables_held`): a man merely known and undocketed is
     # offered no `open_case` any more, and no `speak` (the half B25.03 owns), and stamped as an accusable he is offered `open_case` and still no `speak`
     assert "open_case" not in on_q and "speak" not in on_q, on_q
-    from .test_u7_remit import _wronged
-    _wronged(w, duke, Q)                                                                        # v17 OFFER/2: a case is charged on a wrong he holds
     on_accusable = formed(dataclasses.replace(q_known, classes=q_known.classes + ((Q, "Accusable"),)))
     assert on_accusable.get("open_case") == {Q} and "speak" not in on_accusable, on_accusable
 
