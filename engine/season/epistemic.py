@@ -82,7 +82,7 @@ def act_refs(a) -> list:
 def _tenure_by_id(w: "World", tid: str):
     """The Tenure with this id, or `None`. Linear, and deliberately not indexed -- the same
     precedent `state/attribution.py::event_by_id` states for the log: a lookup that is not hot
-    does not earn a second structure to keep in step with `w.tenures`. Not called on a hot path
+    does not earn a second structure to keep in step with `w.tenures`. `notice` asks it once per change for each pair that reaches its last test
     (`ED-IN-0267`); `loop/witness.py`'s deposit trigger also reads every change of every Event
     through `_public_edge_ends`, and `hold_holder_news` makes the same lookup once more per change; two scans of a few hundred tenures per hold change, which is not enough to earn an index either."""
     for t in w.tenures:
@@ -1055,10 +1055,12 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     row = VERB_TABLE.get(act.verb) if act is not None else None
     # THE PERSON THE ACT IS AIMED AT is a party, not a bystander: the operand the verb row names as its `counterparty` (`data/verbs.py::counterparty_of`; `give`'s `to`, `challenge`'s `subject`) holds the deed as the doer does
     aimed = act is not None and counterparty_of(act.verb, act.payload) == pid
-    if (act is not None and act.actor == pid) or aimed or any(c.subject and pid in _public_edge_ends(w, c.subject) for c in e.changes):
+    if (act is not None and act.actor == pid) or aimed:
         return None
     head = ch == WITNESS_CHANNELS[0]
     if head and row is not None and row.public:
+        return None
+    if any(c.subject and pid in _public_edge_ends(w, c.subject) for c in e.changes):      # last: `_tenure_by_id` scans every tenure
         return None
     from .seam.wrappers.pool import pool_pair, untrained       # at the call: `seam/` imports this module
     fx = w.fixtures
