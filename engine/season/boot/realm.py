@@ -1042,6 +1042,18 @@ def seed_seat_news(w: World) -> list:
     return written
 
 
+def seed_grievance(w: World, seeds: tuple, person_of: dict) -> None:
+    """A DRAWN CARD'S `seed_fact` CLAIMS, into each holder's own ledger (K11): the old wrong he knows of. `seed_held_by`'s shape -- the `reach` channel's
+    source, `confidence_default`, `when` one season before the first floor -- and no draw. `person_of` is case id -> person id (a claim names a holder by
+    his cast row); a holder the world did not seat (`cap`) is skipped."""
+    for seed in seeds:
+        for case in sorted(seed.holders):
+            pid = person_of.get(str(case))
+            if pid in w.persons:
+                w.persons[pid].ledger.append(Claim(f"c_wrong_{pid}_{seed.id}", pid, seed.subject, seed.predicate, seed.value, landing_floor(w)[0] - 1,
+                                                   CHANNEL_CLAIM_SOURCE["reach"], w.fixtures.get("confidence_default"), "own"))
+
+
 def seed_held_by(w: World) -> None:
     """WHO HOLDS WHAT IS SOMETHING PEOPLE KNOW, FROM THE START (B38.04, `20_NARRATIVE_C` edit 1; A-32): FOR EVERY PERSON AND EVERY SEAT WITH A LIVE HOLDER,
     ONE CLAIM `(seat, "held_by", holder)` WHEN THE PERSON'S HOME IS WITHIN THE SEAT'S PURVIEW (`state/gate.py::purview_reaches`, the one owner of that walk)
@@ -1605,11 +1617,21 @@ def draw_tension(world_seed: int, cards: tuple | None = None):
     the list's ordinal (`(card id, "choose_one:<ordinal>")`). A function of the seed alone: it reads no World and writes none, so asking twice agrees.
     `cards` (default: `tensions.yaml`, `data/tensions.py::cards`) is the deck."""
     deck = tensions_data.cards() if cards is None else cards
-    if not deck:
-        return None
     draw = draw_factory(world_seed, lambda: 0)
-    card = draw("world", "tension").pick(deck)
-    return tensions_data.resolve(card, lambda cid, i, options: draw(cid, f"choose_one:{i}").pick(options))
+
+    def pick(card):
+        return tensions_data.resolve(card, lambda cid, i, options: draw(cid, f"choose_one:{i}").pick(options))
+
+    drawn = pick(draw("world", "tension").pick(deck)) if deck else None
+    # K11 (`ED-WR-0077`, DRW-2): ONE OLD GRIEVANCE beside the tension, from the deck's `grievance` family, drawn here and nowhere after. Its aims and
+    # claims join the tension's in one `Drawn`, so the world (and a resumed one, `harness/scenarios.py`) carries them the one way.
+    old = [c for c in tensions_data.deck() if c.family == "grievance"]
+    if not old:
+        return drawn
+    wrong = pick(draw("world", "grievance").pick(old))
+    if drawn is None:
+        return wrong
+    return tensions_data.Drawn(drawn.card, drawn.goals + wrong.goals, drawn.yield_scale, drawn.seeds + wrong.seeds)
 
 
 def with_tension(fixtures, tension):
@@ -2587,6 +2609,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # `seed_holders=False` is the control arm.
     if seed_holders:
         seed_held_by(w)
+    seed_grievance(w, tension.seeds if tension is not None else (), {str(c.get("id")): f"p_{_slug(str(c.get('id')))}" for c in cases})
     # v14 B43.08 (c_war BS-1; A-32 by precedent): AND WHICH PARTIES THE REALM HOLDS, as its seated persons heard their creeds -- beside the seat news.
     w._creed_news = seed_creed_news(w)
     # B21.55 repair (A-22): WHAT EACH SEAT'S HOLDER KNOWS OF WHOM IT COMMANDS -- after every seat, oath (the guards' too) and

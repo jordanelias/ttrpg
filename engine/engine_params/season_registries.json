@@ -3214,6 +3214,8 @@
             },
             "from_unrest": "settlement",
             "duel.yielded": "settlement",
+            "card.spread": "territory",
+            "card.spell": "territory",
             "duty.lapsed": "realm",
             "from_strife": "settlement",
             "matter.docketed": "realm"
@@ -5185,12 +5187,16 @@
         "tension_effects": {
           "source": "B12b.45 (CL-EVENTS commit (3), the Tensions receiver) -- what a card of `engine/season/tensions.yaml` may do at the world's making.",
           "open": false,
-          "note": "A TENSION is a strain drawn at the world's making that sets some people's aims, as a tension in a household is there before anyone acts on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; it fires nothing later and writes no standing, seat, tenure or stance. The closed set of what a card may do, read by `data/tensions.py` (the ONE loader), which refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`). A third kind is a new reader, a design change and not a table edit.",
+          "note": "A TENSION is a strain drawn at the world's making that sets some people's aims, as a tension in a household is there before anyone acts on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; it fires nothing later and writes no standing, seat, tenure or stance. The closed set of what a card may do, read by `data/tensions.py` (the ONE loader), which refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`). A card MATTER draws in play (E01) takes the effects that fall on its own place (`data/tensions.py::PLACE_EFFECTS`): `set_spell`, `store_share`, `site_band`, `body_step`, `garrison_loss`; a grievance card takes `seed_fact` and `goal`. A further kind is a new reader, a design change and not a table edit.",
           "values": [
             "goal",
             "yield_scale",
             "seed_fact",
-            "set_spell"
+            "set_spell",
+            "store_share",
+            "site_band",
+            "body_step",
+            "garrison_loss"
           ]
         },
         "card_families": {
@@ -15401,7 +15407,7 @@
           "class": "MATTER",
           "social": "false",
           "by": "AX-5's fourth motion; v17 DRW-1 (E01). A card drawn from the deck falls on a place. NOTHING IS STORED on the Rung: the write is the record, and `loop/matter.py::draw_cards` reads recurrence off the `card.drawn` log. What a card may change is each effect's own row (`stores`, `condition`, `body`, `weight`)",
-          "emits": "`card.drawn`"
+          "emits": "`card.drawn` \u00b7 `card.spread` \u00b7 `card.spell`"
         },
         {
           "kind": "Rung",
