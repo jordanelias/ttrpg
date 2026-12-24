@@ -1,4 +1,12 @@
-# THE ORDER KINDS (X1). `ids:` is the list agreed before authoring (X2); `order_kinds:` ships empty (K08 fills it). Read through `data/content.py`.
+# THE ORDER KINDS (X1). `ids:` is the list agreed before authoring (X2); the rows are K08's. Read through `data/content.py`.
 # A row: {id: <one of ids>, deed: <a verb of verb_table.yaml>, args: [<name>], obeyed: <the fact that shows it obeyed>}.
 ids: [carry_word, send_grain, mend, attend, muster]
-order_kinds: []
+order_kinds:
+  # [ASSUMPTION; Jordan to correct: every row, after CN 04 §3.] The first argument is the one named person the order is sent to (13_content D3).
+  # `obeyed` states the fact on record; ORD-1's reader judges it. CN's `arrest` is left out (only a warrant licenses it), and `bar the road` and
+  # `remit a due` (nothing performs them).
+  - {id: carry_word, deed: tell, args: [person, message, recipient], obeyed: "news.told: the recipient holds the message"}
+  - {id: send_grain, deed: transfer, args: [person, from, to, amount], obeyed: "the amount of grain that moved by transfer.made, from the one store to the other, reaches the amount asked"}
+  - {id: mend, deed: restore, args: [person, building], obeyed: "site.restored or a work done on the building"}
+  - {id: attend, deed: move, args: [person, date], obeyed: "the person is present at the sitting on that date"}
+  - {id: muster, deed: march, args: [person, place], obeyed: "the commander's army stands at the place"}
