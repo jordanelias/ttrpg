@@ -324,4 +324,13 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
 39. "it's not chance so much as what are the saturations/aggregates of character/settlement/territory/faction
     states/matrices and consequently what kind of strife card is called upon to coalesce and orchestrate activity"
     (2026-12-24, typed in this session; corrects Claude's reading of 38 as a draw by chance)
+40. (2026-12-24, typed in this session)
+
+    > it's this idea of recording states and generating matrices from primitives which is the most difficult thing to
+    > code and harness: how do we gather settlement cohort demands/obligations/needs over a period of time, the
+    > influence of characters individually and consequently the weighting of their desires/ambitions/stressors, the
+    > influence of factions and consequently the weighting of their desires/ambitions/stressors and understanding the
+    > state of the world in terms of territorial control, political legitimacy, governmental success, stressors, etc
+    >
+    > it's like it needs to be a crazy vectorized system
 
