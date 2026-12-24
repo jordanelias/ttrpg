@@ -8,12 +8,14 @@ from __future__ import annotations
 
 from ..decision import assemble as _assemble
 from ..decision import options as _options
+from ..decision import choose as CH
 from ..decision.choose import occasion_of
 from ..data.rosters import faction_prop_id
 from ..harness import scarce as S
 from ..queries import world_q
 from ..state.carriers import Tenure
 from .test_larder_reach import _reeve_world, _tell
+from .test_vm_mat_a_mending import DUKE, SITE, _worn_world
 
 
 def _formed(w, p, verb):
@@ -54,9 +56,41 @@ def test_a_ruler_told_of_a_stocked_larder_carries_the_larder_occasion_on_requisi
     assert not any((S.GRANARY, "larder") in q.occasions for q in world_q.questions_for(unknown, unknown.persons[S.REEVE], since=(unknown.tick, 0))), "control: a larder he was not told of carries no occasion"
 
 
+def _restore_rank(w, p):
+    """`restore` on the harbour in `p`'s first question: `(rank from 0 by score, the occasion it answers, score)`, or `None` where none forms."""
+    for q in world_q.questions_for(w, p)[:1]:
+        fx, memo = w.fixtures, CH.deliberation_memo(p, w.fixtures)
+        cands = _options.opening_set(p, _assemble(p, q, 12), q, fx)
+        score = {id(c): CH.score_total(CH.score_terms(p, c, fx, memo, None, q)) for c in cands}
+        for i, c in enumerate(sorted(cands, key=lambda c: -score[id(c)])):
+            if c.verb == "restore" and c.operands.get("site") == SITE:
+                hit = occasion_of(p, c, q, fx)
+                return i, hit and hit[1], score[id(c)]
+    return None
+
+
+def test_a_fabric_heard_worn_gives_a_reason_to_restore_it(monkeypatch):
+    """PROMPTS/1 (v17 part 3 §6): a man who has heard the harbour is worn ranks `restore` on it in his first three, seasons after the news landed."""
+    checked = 0
+    for seed in (0, 1, 2):
+        w, _d = _worn_world(seed)
+        w.tick += 2                         # the news is old: the standing reading still holds
+        rank, name, worth = _restore_rank(w, w.persons[DUKE])
+        assert rank < 3 and name == "fabric", (seed, rank, name)
+        unheard, _d = _worn_world(seed, news=False)
+        unheard.tick += 2
+        assert _restore_rank(unheard, unheard.persons[DUKE]) is None, "control: a man with no news is offered no restore"
+        checked += 1
+    assert checked == 3
+    monkeypatch.delitem(CH.OCCASION_ANSWERS, "fabric")
+    w, _d = _worn_world()
+    w.tick += 2
+    _rank, name, bare = _restore_rank(w, w.persons[DUKE])          # a tie at 0 among the few candidates of this small world can place it anywhere, so the worth is read
+    assert name is None and bare < worth, ("control: without the row nothing raises it", name, bare, worth)
+
+
 def test_without_its_row_the_larder_carries_no_occasion_on_requisition(monkeypatch):
     """The control the larder row needs: the term and its producer pre-date the row, so a told larder is named either way; what the ROW adds is that `requisition` answers it."""
-    from ..decision import choose as CH
     w = _reeve_world()
     p = w.persons[S.REEVE]
     _tell(w, S.GRANARY, 60)

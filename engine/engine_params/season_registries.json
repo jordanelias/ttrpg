@@ -1273,6 +1273,29 @@
           "source": "Intent only: `worldbuilding_v30` \u00a76.1 (Ministries execute government services) and `faction_canon_v30` \u00a710 (the Ministry of the Peninsula's registrar-to-clerk ladder). [ASSUMPTION; medium; Jordan to correct -- the weights.]"
         },
         {
+          "id": "goal_crown_praefectures_order",
+          "org": {
+            "body": "Praefectures"
+          },
+          "text": "the Praefectures keep order and do justice -- whoever a Praefect knows to have raised a riot or laid a place waste",
+          "object": {
+            "kind": "deed_doers",
+            "kinds": [
+              "riot.made",
+              "site.razed",
+              "rung.razed",
+              "site.ravaged"
+            ]
+          },
+          "stance": -1,
+          "pursuits": {
+            "justice": 0.5,
+            "stability": 0.4,
+            "stewardship": 0.1
+          },
+          "source": "Intent only: `rosters.yaml: office_bodies` (Praefectures: \"Local governance. Administer regions.\") and workplan v17 card AIM-1 (order and justice in the Crown's territories). A row that mints, so a Praefect's commitment bears on what he attends to. [ASSUMPTION; medium; Jordan to correct -- the weights (no pursuit is named order; stability stands for it) and which deed kinds break order.]"
+        },
+        {
           "id": "goal_church_solmundan_orthodoxy",
           "org": {
             "faction": "Church of Solmund"
@@ -3278,6 +3301,9 @@
               "form",
               "warrant"
             ],
+            "case": [
+              "offence"
+            ],
             "account": [
               "to"
             ]
@@ -5092,7 +5118,19 @@
               "seam"
             ]
           },
-          "settlement": {}
+          "settlement": {
+            "S-030": [
+              "field"
+            ],
+            "S-032": [
+              "harbour",
+              "field"
+            ],
+            "S-036": [
+              "seam",
+              "field"
+            ]
+          }
         },
         "training_endowment": {
           "source": "proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_campaign_supply_and_muster.md \u00a74 (f), \u00a75 \"For (f)\", R-SE-35; U5b_MB_residue \u00a73; ED-IN-0306",
@@ -7296,11 +7334,6 @@
               "evade / defy"
             ]
           },
-          "crossed": {
-            "answered_by": [
-              "restore"
-            ]
-          },
           "holding": {
             "answered_by": [
               "establish"
@@ -7406,6 +7439,11 @@
               "reconstruct",
               "surveil",
               "interview"
+            ]
+          },
+          "fabric": {
+            "answered_by": [
+              "restore"
             ]
           }
         },
@@ -21079,7 +21117,11 @@
           "fort_level": 0,
           "spiritual_weight": 5,
           "proximity_calamity": 0,
-          "settlements": [],
+          "settlements": [
+            "S-101",
+            "S-102",
+            "S-103"
+          ],
           "wound": {
             "kind": "harbour",
             "condition": 0
@@ -21752,6 +21794,57 @@
             4
           ],
           "description": "Independent island republic. Altonian trade. Naval choke control. Harbor collapses into this settlement as a port district (PP-726). Single sea-edge to Valorsplatz; awaiting ED-055 naval-scope expansion."
+        },
+        "S-101": {
+          "name": "Askeheim City",
+          "territory": "T15",
+          "type": "Ruin",
+          "controller": "Uncontrolled",
+          "unpeopled": true,
+          "coords": [
+            900,
+            2650
+          ],
+          "stats": [
+            0,
+            0,
+            0
+          ],
+          "description": "The locked city. It stands whole and shut, and nobody lives there."
+        },
+        "S-102": {
+          "name": "Broken Ground",
+          "territory": "T15",
+          "type": "Ruin",
+          "controller": "Uncontrolled",
+          "unpeopled": true,
+          "coords": [
+            1050,
+            2600
+          ],
+          "stats": [
+            0,
+            0,
+            0
+          ],
+          "description": "A former settled district where the ground is snapped and displaced."
+        },
+        "S-103": {
+          "name": "Trembling Ground",
+          "territory": "T15",
+          "type": "Ruin",
+          "controller": "Uncontrolled",
+          "unpeopled": true,
+          "coords": [
+            880,
+            2750
+          ],
+          "stats": [
+            0,
+            0,
+            0
+          ],
+          "description": "A former settled district where the ground still oscillates."
         }
       },
       "adjacency": [
@@ -22216,6 +22309,36 @@
           "to": "S-035",
           "type": "road",
           "note": "Sigurdshelm\u2194Oastad second route (salt-pans coastal alt)"
+        },
+        {
+          "from": "S-034",
+          "to": "S-101",
+          "type": "gate",
+          "note": "Oastad gate\u2194the locked city"
+        },
+        {
+          "from": "S-012",
+          "to": "S-102",
+          "type": "gate",
+          "note": "Stillhelm gate\u2194snapped ground"
+        },
+        {
+          "from": "S-101",
+          "to": "S-102",
+          "type": "road",
+          "note": "intra-Askeheim"
+        },
+        {
+          "from": "S-101",
+          "to": "S-103",
+          "type": "road",
+          "note": "intra-Askeheim"
+        },
+        {
+          "from": "S-102",
+          "to": "S-103",
+          "type": "road",
+          "note": "intra-Askeheim"
         }
       ],
       "terrain": [
