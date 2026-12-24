@@ -67,3 +67,9 @@ Merged: ORDERS/1, PR 790 at 61f4c555d. Owed by whoever next edits `queries/world
 
 Merged: NEWS/1, PR 786 at 4d8c318e1. Item 4 (harder forgeries) has no effect: the obstacle cap hides it. PINS owes two stored results it moved: `test_claim_fade_as_read.py::test_season_one_log_holds_no_fade_events`, `test_strife_credit.py::test_the_realm_reaches_commensurate_at_the_value_given_and_never_at_the_control`, and `test_task_draw.py::test_task_draw_arm_off_reproduces_the_pinned_hash`.
 Sent back: PRs 787, 788, 789 (NEWS/2, /3, /5) over two behaviour tests.
+
+State at 2026-12-24 08:35 UTC (from sessions' own reports unless marked merged):
+- Being tested by the coordinator, together: PRs 791 and 792 (X content schema), 795 (B1), 796 (L3 follow-up), 797 (military test repair).
+- Waiting: 793 (L4), then 777 and 778 (L5), 782 (L6): each lane run incomplete; re-test on main after B1 lands. 794 (NEWS/4): stacks on 787. 798 (HARDSHIP): after SPANS/1. 799 (PAR-1): card holds it open until VD 8.
+- Asked to start again: PROMPTS, REFUSE, NOTICE, CHOOSE, INST, FIX-1.
+- Findings for Jordan, not decided (PR 797): a field fought by levies opens no strand for their faction; at seed 0 two of four world-gen army mints are spoiled. (PR 793): a razed town's people may leave but know of no settlement, so are never offered `migrate`.
