@@ -443,11 +443,6 @@ def _eff_conceal(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     return _mint_document(w, a, COVER_KIND, content, d.get("rung") or a.actor, forgery_quality=quality)
 
 
-#: WAR/1: the label of the answer stage a spoken challenge winds at its mint. Not `ANSWER_STAGE`, which `_eff_give` takes as proof a hand-over has already
-#: wound the window: a paper handed to one who did not hear it winds its own.
-SPOKEN_STAGE = "spoken"
-
-
 @effect_for("challenge")
 def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """v10 PC-10b (RS-25; H-240 route (1)): A CHALLENGE IS A `Record` OF KIND `challenge`, minted with the
@@ -472,7 +467,8 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
 
     WAR/1: SPOKEN FACE TO FACE IT STANDS WHATEVER THE DICE SAY. The row's cell asks the challenged be where the challenger is, so this body runs at Failure
     too: the Record is minted with that `force`, the mint earns `challenge.failed` (the room laughs), and refusing it costs nothing
-    (`challenge_declined_by`). Hearing it serves it (`served_at`), so its own answer stage is wound here. A SECOND CHALLENGE OF THE SAME PERSON BY THE
+    (`challenge_declined_by`). Hearing it serves it (`served_at`); the ripening that reads it declined is one of the mint's own default stages
+    (`record_stages_default` x `record_stage_term` covers every swept `challenge_answer_ticks`). A SECOND CHALLENGE OF THE SAME PERSON BY THE
     SAME CHALLENGER IS DECLINED while the first is open (`challenge_open`).
 
     B28.38 (v14 D-23; c_feud BS-8): THE RECORD NAMES ITS GROUNDS -- `grounds` (`GROUNDS_KEY`), the challenger's deed-claim ids his dispute with the
@@ -502,8 +498,7 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         p, _operand(a, "subject"), fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
         fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick)))     # B51.08: faded, as the `dispute` stem that admits it reads it
     band = DEGREE_LABEL[Degree.SUCCESS] if res is None else res.degree
-    stages = _declared_stages(w, a) + [(w.tick + fx.get("challenge_answer_ticks"), SPOKEN_STAGE, a.id)]
-    return _mint_document(w, a, CHALLENGE_KIND, content, d.get("rung") or a.actor, earns=VERB_TABLE["challenge"].emits_at(band)[0], stages=stages)
+    return _mint_document(w, a, CHALLENGE_KIND, content, d.get("rung") or a.actor, earns=VERB_TABLE["challenge"].emits_at(band)[0])
 
 
 @effect_for("marshal")

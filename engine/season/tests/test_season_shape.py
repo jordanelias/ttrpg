@@ -3322,8 +3322,9 @@ def test_w9_check5_every_declared_exercises_verb_runs_or_is_recorded_not_assesse
     # EVERY act-Event's subject to its actor. It never traversed one `causes[]` edge, so the
     # clause "with `causes[]` walking back to her act" was never executed. Walking to an ACT id
     # is the thing the plan asks for and is now what this tests.
-    hers = {c for e in w.log for c in e.causes
-            if c not in by_id and c != "ROOT" and anchor_of(w, e) == HL.CARIN}
+    # WAR/1: HER ACTS ARE READ OFF `w.acts`, not off the Events anchored on her: the Events of an `accept` of hers are anchored on the challenge
+    # Record it answers, so an anchor reading disowns an act she performed.
+    hers = {a.id for a in w.acts if a.actor == HL.CARIN}
 
     def walks_back(e, seen=()):
         if any(c in hers for c in e.causes):
