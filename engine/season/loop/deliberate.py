@@ -45,7 +45,7 @@ from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
 from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, HEAD_SEATS, SEASONS_OF_YEAR
-from ..data.days import LATER, MET, NO, REPLY, ROAD, WORK, WROTE, YES, season_days, span, stretch_days, take_days
+from ..data.days import LATER, LETTERS, MET, NO, REPLY, ROAD, WORK, WROTE, YES, season_days, span, stretch_days, take_days
 from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
@@ -221,7 +221,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         for sc in chosen:
             for a in sc.acts:                   # stamped here for every caller, the packer's own included: one reading, no caller's word for it
                 r = decision.first_reply(reach(a.verb, a.payload, a.via), _subject_of(a), answered)
-                a.form = r.form
+                a.form, a.sent_to = r.form, r.other if r.form in LETTERS else None
                 reached[id(a)] = r
                 if r.form == REPLY:
                     answered.add((r.other, _subject_of(a)))

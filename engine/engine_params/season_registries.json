@@ -15615,6 +15615,18 @@
           "unproduced": "H-2349: no verb writes it. An answer is not an act: it is given at the end of DELIBERATE and `approach.deferred` (`rosters.yaml: fold_kinds`) says it was."
         },
         {
+          "kind": "Letter",
+          "field": "until",
+          "steps": [
+            "WIT"
+          ],
+          "class": "INTERIOR",
+          "social": "false",
+          "by": "v17 M.D2: what is written and not yet read (`World.under_way`), put there and taken out by `loop/post.py`, WITNESS's own half",
+          "emits": "\u2014",
+          "unproduced": "H-2340: no verb writes it. The act of writing is the Event; what is on its way is when each reader's claim of it falls due."
+        },
+        {
           "kind": "Date",
           "field": "due_at",
           "steps": [

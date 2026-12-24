@@ -305,7 +305,9 @@ class SeasonDriver:
         w = self.w
         # v17 M.D1: one who set out today was here today; from the next day until he arrives he is written down as nowhere, which is not the same as having no place (`epistemic.py::_location_closed`).
         riding = {p.id: p.under_way.origin if p.under_way.begun == (w.tick, day) else None for p in w.persons.values() if p.under_way is not None and p.under_way.place is None}
-        w._kept_days[day] = {**home_map(w), **riding}, cache.build_tenure_index(w)
+        # M.D2: and where the day left them, for a day after it on which nothing was folded; and who was on what road, for whoever wrote to him.
+        homes, roads = home_map(w), {pid: w.persons[pid].under_way for pid in riding}
+        w._kept_days[day] = {**homes, **riding}, cache.build_tenure_index(w), homes, roads
 
     def _give_back(self, sc) -> None:
         """What `sc` spent of its actor's two fives is his again: it did not happen, or the rules turned it away."""

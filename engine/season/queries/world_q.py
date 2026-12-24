@@ -360,11 +360,15 @@ def construal(w: World, actor: Optional[str], writ) -> Optional[tuple]:
     return None if his is UNKNOWN or his == terms.value else (terms, his)
 
 
+def maker_of(w: World, rid) -> Optional[str]:
+    """THE PERSON WHO MADE THE RECORD `rid`, alive or not: the actor of its creating Act, or `None` where there is none."""
+    return getattr(_creating_act(w, rid) if isinstance(rid, str) else None, "actor", None)
+
+
 def issuer_of(w: World, rid) -> Optional[str]:
     """v12 B25.16 (OBS §2 member 25): THE PERSON WHO MADE THE RECORD `rid` -- the actor of the Act that caused its creating Event (`_creating_act`, `issuing_seat`'s read),
     or `None` (a hand-planted Record, an Event no act caused). The issuer a construer may hold above himself (`seam/wrappers/sigma.py::_deference_of`)."""
-    act = _creating_act(w, rid) if isinstance(rid, str) else None
-    actor = getattr(act, "actor", None)
+    actor = maker_of(w, rid)
     return actor if actor in w.persons else None
 
 
@@ -4717,7 +4721,7 @@ def held_until(w: World, p: Person) -> int:
 def letters_sent(w: World) -> dict:
     """v17 M.C (X5): `{(writer, addressee, matter): n}`, `n` the place in the act store of the last piece the one sent the other about that matter (the act's subject) in writing
     (`data/days.py::LETTERS`; one turned away was none, X2: the driver takes its form off it). What `reach_query` reads a first reply off. Built once a stretch, before anyone chooses; read-only."""
-    return {(a.actor, other_party(w, a.verb, a.payload), subject_of(a)): n for n, a in enumerate(w.acts) if a.form in LETTERS}
+    return {(a.actor, a.sent_to, subject_of(a)): n for n, a in enumerate(w.acts) if a.form in LETTERS}
 
 
 def _bound_for(w: World, p: Person, verb: str, payload: Any) -> Optional[str]:

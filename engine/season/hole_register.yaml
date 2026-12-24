@@ -9775,6 +9775,19 @@ rows:
     source:    "M.C, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
 
   # block DAYS-ANSWER
+  - id:        H-2340
+    tier:      1
+    hole:      "WHAT BECOMES OF A LETTER WHOSE READER HAS DIED (M.D2, v17 card DAYS-ROADS/2). No act names the day it is read, and none can name the day it is found out that it will not be."
+    kind:      "FORMULA"
+    owner:     "Jordan, who corrects the assumption; `loop/post.py::deliver`"
+    grade:     "assumption"
+    default:   "it comes back by the road it went, and its writer learns that day that it lapsed, and not why -- SHIPPED [ASSUMPTION; Jordan to correct]. What no road can take is known lost on the day it was written"
+    site:      "loop/post.py::deliver; the claim `letter.lapsed`, deposited by loop/witness.py::witness"
+    sweep:     ["it comes back (SHIPPED)", "nobody is told"]
+    unblocks:  "a paper mislaid or stopped on its way (M.D9)"
+    cite:      "`engine/season/tests/test_letters.py::test_one_that_finds_its_reader_dead_comes_back_to_its_writer`"
+    source:    "M.D2, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
   - id:        H-2348
     tier:      1
     hole:      "WHAT MAKES A PERSON SAY NO TO SOMEONE WHO COMES TO THEM (M.D3, v17 card DAYS-ANSWER/1). The ranking they already have gives the act a score; no source says where on it a no begins."
