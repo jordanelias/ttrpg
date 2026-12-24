@@ -1,0 +1,65 @@
+"""v17 DRW-3 (E05a) -- HARM ON ARRIVAL: `loop/matter.py::_arrival_harm`. Nobody lives in the Southernmost in the built world, so the tests PLANT a move.
+FALSIFIERS: someone who moves into snapped or oscillating ground is unhurt; someone placed there from the start worsens without moving; locked ground
+harms; the harm falls twice for one arrival."""
+from __future__ import annotations
+
+from ..boot.realm import build_realm
+from ..data import tensions
+from ..loop.driver import SeasonDriver, mint_token
+from ..loop import matter
+from ..queries import world_q
+from ..state.carriers import Tenure
+from ..state.world import WriteClass
+
+
+def _world():
+    w = build_realm(0, tensions=False)
+    w.fixtures = w.fixtures.sweep("illness_rate", 0.0).sweep("age_step", 0.0).sweep("recovery_step", 0)    # no mend in the same barrier
+    ground = {s.kind: s.rung for s in w.sites.values() if s.kind.endswith("_ground")}
+    who = sorted(p for p, x in w.persons.items() if not x.is_cohort)[:3]
+    return w, ground, who
+
+
+def _move(w, pid, rung):
+    """End the person's `contain` edge now and open one at `rung`, as a journey does."""
+    for t in w.tenures:
+        if t.kind == "contain" and t.live and t.subject == pid:
+            t.until = w.tick
+    w.add_tenure(Tenure(f"t_{pid}_to_{rung}_{w.tick}", pid, rung, "contain", w.tick))
+    w.discard_caches()
+
+
+def _barrier(w, d):
+    w.tick += 1
+    with tensions.deck_replaced(()):
+        d.matter(mint_token(w, WriteClass.MATTER), [])
+
+
+def test_an_arrival_in_broken_ground_costs_one_band_once_and_locked_ground_none():
+    w, ground, (a, b, c) = _world()
+    assert {"snapped_ground", "oscillating_ground", "locked_ground"} <= set(ground)
+    d = SeasonDriver(w)
+    before = {p: w.persons[p].body for p in (a, b, c)}
+    _move(w, a, ground["snapped_ground"])
+    _move(w, b, ground["oscillating_ground"])
+    _move(w, c, ground["locked_ground"])
+    _barrier(w, d)
+    floors = sorted(w.fixtures.get("band_floors")["body"].values())
+    for p in (a, b):
+        assert w.persons[p].body == max(f for f in floors if f <= before[p]) - 1, p
+    assert w.persons[c].body == before[c], "locked ground does no harm"
+    after = {p: w.persons[p].body for p in (a, b)}
+    _barrier(w, d)
+    assert all(w.persons[p].body >= after[p] for p in (a, b)), "once per arrival"
+
+
+def test_one_placed_there_from_the_start_is_not_harmed():
+    w, ground, (a, _, _) = _world()
+    d = SeasonDriver(w)
+    for t in w.tenures:                                    # the world is made with the man there: no edge he left
+        if t.kind == "contain" and t.live and t.subject == a:
+            t.object = ground["snapped_ground"]
+    w.discard_caches()
+    was = w.persons[a].body
+    _barrier(w, d)
+    assert w.persons[a].body == was
