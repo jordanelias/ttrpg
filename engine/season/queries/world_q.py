@@ -2984,8 +2984,8 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
         RAISES `Forbidden` (the sweep arm would otherwise mislabel a band).
 
     ⚠ A DERIVED QUERY, OWNED BY NOBODY (T-a): it writes no World store and appends no Event, and reuses
-    `demanded` and `delivered`, so the band cannot disagree with the draw that runs (§8). THE LOOP READS IT ONLY
-    THROUGH `body_hazard` and `spell_terms` (R04.c2d B37.02, one call per person, each with its own `subsistence_draw`). ID-13 (a Query nobody calls) WAS WAIVED: REM-51, its first game caller, is CUT (AM-A-03), so its
+    `demanded` and `delivered`, so the band cannot disagree with the draw that runs (§8). THE LOOP READS IT
+    THROUGH `body_hazard` and `spell_terms` (R04.c2d B37.02, one call per person, each with its own `subsistence_draw`) and, once a season per settlement, `loop/matter.py::_hardship_crossings` (v17 HARDSHIP/1). ID-13 (a Query nobody calls) WAS WAIVED: REM-51, its first game caller, is CUT (AM-A-03), so its
     other reader is `harness/populated.py::census` until CP-T10-05's `illness_by_hunger` lands (CP-T10-03 reads
     its `cover` in a falsifier; CP-T08-06's `unrest` shares this band method, AM-E-17, and does not call it),
     and `tests/test_hunger.py` is what catches a wrong band. The floors are an injected, swept assumption
@@ -9624,6 +9624,7 @@ def practice(w: World, p: Person, verb: str) -> int:
 
 from ..data import affiliations as _aff
 from .person_q import ABOUT_KEYS
+from ..data.rosters import DEARTH_BEGAN, DEARTH_ENDED, HUNGER_BEGAN, HUNGER_ENDED
 from ..data.rosters import ERA_CAPTIVE, ERA_CONDITIONS, ERA_HELD, ERA_TROUBLED, ERA_VACANT, FLOW_STAKE_CLASSES, FOREIGN_FACTION_IDS, RECORD_KIND_KEYS, STRAND_LINK_RULES, STRIFE_KINDS
 from ..state.gate import TENURE_CLOSED
 from ..state.containment import home_map
@@ -10461,15 +10462,31 @@ def _occupation_closes(e, a, rd: _StrifeReading) -> tuple:
     return ()
 
 
+def _hardship_opens(kind: str) -> Callable:
+    """A row whose Event IS its own turn: MATTER writes one where a hardship begins (`loop/matter.py::_hardship_crossings`), naming the place in `observed`. One matter per place, between no one."""
+    def opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
+        place = e.observed[0].subject if e.kind == kind else None
+        return Opening(place, place, ()) if place is not None else None
+    return opens
+
+
+def _hardship_closes(kind: str) -> Callable:
+    """The end MATTER writes where a hardship's shortage is over: it closes the matter of the place it names."""
+    return lambda e, a, rd: (e.observed[0].subject,) if e.kind == kind else ()
+
+
 #: B38.59: THE ONE TABLE OF THE ERA'S NAMED CONDITIONS, `{condition: (opens(e, a, rd) -> Opening | None, closes(e, a, rd) -> (matter, ...))}`, read by
 #: `_reader_marks` over the log in order (`rd.memo` carries what a row remembers). `troubled` is read off the strands (`_troubled_turns`) and has no row. `schism` has none
-#: (`faction_q.influence_rung` exists now; no row reads a schism from it yet) and `dearth` none until the year's spell is an Event (R04.c6's B98.29): each reads `n/a`, never absent
+#: (`faction_q.influence_rung` exists now; no row reads a schism from it yet), so it reads `n/a`, never absent
 #: (`era_condition_na`). `minority` is a rule standing, B39's. A-86's conversion turn needs B38.17's `creed_bodies` and is not read here.
+ERA_HUNGER = "hunger"                  # one settlement's: read, and never an era's cut
 ERA_CONDITION_READERS = {
     "contested": (_contested_opens, _contested_closes),
     "civil_war": (_war_opens("civil_war"), _war_closes("civil_war")),
     "foreign_war": (_war_opens("foreign_war"), _war_closes("foreign_war")),
     "occupation": (_occupation_opens, _occupation_closes),
+    "dearth": (_hardship_opens(DEARTH_BEGAN), _hardship_closes(DEARTH_ENDED)),
+    ERA_HUNGER: (_hardship_opens(HUNGER_BEGAN), _hardship_closes(HUNGER_ENDED)),
 }
 for _c in ERA_CONDITION_READERS:
     require_member(_c, ERA_CONDITIONS, f"era condition reader {_c!r} is not in the roster", "B38.59", law="rosters.yaml -- era_conditions")
@@ -10480,6 +10497,8 @@ _ERA_EMITS = {
     "civil_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND),
     "foreign_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND),
     "occupation": (ARMY_ARRIVED_KIND, SEIZED_KIND),
+    "dearth": (DEARTH_BEGAN, DEARTH_ENDED),
+    ERA_HUNGER: (HUNGER_BEGAN, HUNGER_ENDED),
 }
 
 
@@ -10563,6 +10582,7 @@ def _eras(w: World, rd: _StrifeReading, strands: tuple) -> tuple:
     `[ASSUMPTION; medium; Jordan to correct; revert: any strife move under the realm, today's rule]` for `troubled`."""
     owner = {m.event: s.id for s in strands for m in s.moves}
     rule, turns = _turns(w, rd, strands)
+    turns = [t for t in turns if t.fact != ERA_HUNGER]      # v17 HARDSHIP/1: a settlement's hunger cuts no era and names none (S4 is the era rule's)
     moves = sorted((m for s in strands for m in s.moves if m.place is not None and rd.realm & set(rd.ancestry(m.place))),
                    key=lambda m: m.index)
     # one item per position: a turn that closes a condition sits after its move (`index + 0.5`), any other turn before it

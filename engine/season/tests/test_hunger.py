@@ -20,7 +20,9 @@ from ..data.requires import SHORTFALL_PREDICATE
 from ..gaps import Unspecified, expect_refusal
 from ..harness import scarce as S
 from ..loop.driver import SeasonDriver, mint_token
+from ..loop.matter import _hardship_crossings
 from ..queries import world_q
+from ..queries import world_q as W
 from ..queries.inputs import Eater, LarderInput, SubsistInput
 from ..state.attribution import anchor_of
 from ..state.carriers import Act, Rung, Site, Tenure
@@ -550,3 +552,107 @@ def test_a_starving_towns_resident_is_asked_about_its_governor():
     assert S.REEVE in stamped and S.FAR_REEVE not in stamped, stamped
     p.ledger[:] = [c for c in p.ledger if str(c.predicate).partition(":")[0] != SHORTFALL_PREDICATE]
     assert stability(p, S.HUNGRY, w.fixtures.get("estimate_window_seasons")) == 0 and S.REEVE not in _person_stamped(w, S.POPULACE), "a resident with no sign of unrest was asked about his governor"
+
+
+# v17 HARDSHIP/1 (S3e): HUNGER AND DEARTH HAVE A START AND AN END. `loop/matter.py::_hardship_crossings` writes one Event where a settlement starts starving and
+# one where it next reads `fed`, and the same pair for the realm; it records and does nothing else.
+def _four_towns() -> World:
+    w = World(world_seed=0, fixtures=X1)
+    w.rungs["R"], w.rungs["T"] = Rung("R", "realm"), Rung("T", "territory")
+    w.add_tenure(Tenure("t_T", "T", "R", "contain", since=0))
+    for sid in ("s0", "s1", "s2", "s3"):
+        w.rungs[sid] = Rung(sid, "settlement")
+        w.add_tenure(Tenure(f"t_{sid}", sid, "T", "contain", since=0))
+        place_person(w, f"c_{sid}", f"cohort {sid}", sid, weight=2, body=PLANTED_BODY)
+    w.manifest = {"contest": "seam.contest_resolver", "order": "core.canonical_order"}
+    _feed(w, "s0", "s1", "s2", "s3", seasons=10)
+    return w
+
+
+def _feed(w: World, *towns: str, seasons: int) -> None:
+    """Set each town's stores to `seasons` of its own need: 0 starves it, 1 leaves it `lean` (no mouth unfed, under two seasons), 10 is `fed`."""
+    for sid in towns:
+        need = world_q.demanded(w, sid)
+        w.rungs[sid].stores = {kind: units * seasons for kind, units in need.items()}
+
+
+def _hardship(w: World) -> list:
+    """`(kind, place)` of every hunger and dearth Event, in log order."""
+    return [(e.kind, e.observed[0].subject) for e in w.log if e.kind.startswith(("hunger.", "dearth."))]
+
+
+def _season_of_hardship(w: World) -> None:
+    w.tick += 1
+    _hardship_crossings(w)
+
+
+def test_stores_hovering_at_the_line_write_one_start_and_a_fed_town_writes_one_end():
+    w = _four_towns()
+    _season_of_hardship(w)
+    assert _hardship(w) == [], "a fed realm recorded a hardship"
+    for seasons_held in (0, 1, 0, 1):
+        _feed(w, "s0", seasons=seasons_held)
+        _season_of_hardship(w)
+    assert (world_q.hunger(w, "s0")[0], _hardship(w)) == ("lean", [("hunger.began", "s0")]), "the bands between starving and fed move nothing"
+    _feed(w, "s0", seasons=10)
+    _season_of_hardship(w)
+    _season_of_hardship(w)
+    assert _hardship(w) == [("hunger.began", "s0"), ("hunger.ended", "s0")]
+    began, ended = [e for e in w.log if e.kind.startswith("hunger.")]
+    assert ended.causes == [began.id] and ended.emitted_at > began.emitted_at
+
+
+def test_dearth_opens_at_half_the_peopled_towns_and_closes_under_a_quarter():
+    w = _four_towns()
+    _feed(w, "s0", seasons=0)
+    _season_of_hardship(w)
+    assert ("dearth.began", "R") not in _hardship(w), "a quarter of the towns opened a dearth"
+    _feed(w, "s1", seasons=0)
+    _season_of_hardship(w)
+    assert _hardship(w)[-1] == ("dearth.began", "R")
+    assert W.flows_in(w).eras[-1].conditions == ("dearth",), "the era reads dearth, and reads no settlement's hunger until the era rule does"
+    _feed(w, "s0", seasons=10)
+    _season_of_hardship(w)
+    assert ("dearth.ended", "R") not in _hardship(w), "exactly a quarter still hungry is not under a quarter"
+    _feed(w, "s1", seasons=10)
+    _season_of_hardship(w)
+    assert _hardship(w)[-2:] == [("hunger.ended", "s1"), ("dearth.ended", "R")]
+    assert [k for k, _ in _hardship(w)].count("dearth.began") == 1
+    abroad = _four_towns()
+    for sid in ("far0", "far1", "far2"):                                 # settlements under no realm: hungry, and no part of the realm's share
+        abroad.rungs[sid] = Rung(sid, "settlement")
+        place_person(abroad, f"c_{sid}", f"cohort {sid}", sid, weight=2, body=PLANTED_BODY)
+    _season_of_hardship(abroad)
+    assert [k for k, _ in _hardship(abroad)] == ["hunger.began"] * 3, "settlements outside the realm made a dearth of it"
+    empty = _four_towns()
+    _feed(empty, "s0", "s1", seasons=0)
+    _season_of_hardship(empty)
+    for pid in sorted(empty.persons):
+        del empty.persons[pid]
+    empty.tick += 1
+    _hardship_crossings(empty)
+    assert _hardship(empty)[-1] == ("dearth.ended", "R"), "a realm with nobody left kept its dearth"
+    w.tick += 1
+    assert W.flows_in(w).eras[-1].conditions == ()
+
+
+def test_matter_records_the_hardship_and_it_harms_and_prompts_no_one():
+    """Through the barrier: the Event is logged, is not among what MATTER returns to be witnessed, and carries no change."""
+    w = _four_towns()
+    _feed(w, "s0", "s1", seasons=0)
+    w.tick += 1
+    emitted = SeasonDriver(w).matter(mint_token(w, WriteClass.MATTER), [])
+    logged = [e for e in w.log if e.kind.startswith(("hunger.", "dearth."))]
+    assert [e.kind for e in logged] == ["hunger.began", "hunger.began", "dearth.began"]
+    assert all(e.changes == [] for e in logged) and not {e.id for e in logged} & {e.id for e in emitted}
+
+
+def test_troubles_reads_each_towns_hunger_as_its_own_matter_and_the_dearth_as_major():
+    """v17 S3c's reading over the hardship rows: one matter per town and one for the realm, each closed by its own Event."""
+    w = _four_towns()
+    _feed(w, "s0", "s1", seasons=0)
+    _season_of_hardship(w)
+    _feed(w, "s0", seasons=10)
+    _season_of_hardship(w)
+    got = [(t.kind, t.place, t.closed is None, t.major) for t in W.troubles(w)]
+    assert got == [("hunger", "s0", False, False), ("hunger", "s1", True, False), ("dearth", "R", True, True)], got
