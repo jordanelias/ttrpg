@@ -5969,6 +5969,9 @@ tables:
       siege_workshop: {}
       field: {}          # [ASSUMPTION; JQ-6] B12a.51: `dwelling`'s empty control cell -- no floor, no band edge, no crossing Event
       smithy: {}         # B12c.25: a workshop's floor is its recipe's own (`recipes`), not a band edge, so no crossing Event fires at its wear
+      locked_ground: {}      # SIT-1 (b): no band edge; what reads the ground (DRW-3, SPR-1) reads the kind
+      snapped_ground: {}
+      oscillating_ground: {}
       mint: {}
       # [ASSUMPTION; medium; Jordan to correct] B11F1.01: one three-floor ladder per Church kind, the shape of `body`'s (800/500/100); the floor names are the building's scale
       worship:                    # chapel / church / cathedral are bands of ONE Site's condition

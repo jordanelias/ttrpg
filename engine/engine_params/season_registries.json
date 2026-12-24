@@ -7623,6 +7623,9 @@
             "siege_workshop": {},
             "field": {},
             "smithy": {},
+            "locked_ground": {},
+            "snapped_ground": {},
+            "oscillating_ground": {},
             "mint": {},
             "worship": {
               "chapel": 100,
