@@ -1436,6 +1436,12 @@ def test_troubles_names_the_matter_of_a_contest_and_of_an_occupation():
     got = [(t.kind, t.place, t.sides, t.opened) for t in W.troubles(w)]
     assert got == [("contested", w.offices[_SEAT].rung, ("p_low", "p_mid"), "c2"),
                    ("occupation", "D", (W.faction_of(w, "p_other"), W.holder_faction_of(w, "D")), "e_arr")], got
+    w.add_tenure(Tenure("t_haf2", "p_mid", "fac_hafenmark", "commit", 0))            # a second occupier of the same rung
+    w.acts.append(Act(id="a_arr2", actor="p_mid", verb="march", payload={"subject": "D"}))
+    w.log.append(Event("e_arr2", "army.arrived", [P.apparatus_receipt(w, "D", "set", "Event", "exists")], ["a_arr2"], 4))
+    ev(w, "e_seize", "rung.seized", ["D"], actor="p_other", verb="seize", tick=5)     # one seizure ends both, each on its own row
+    occupations = [t for t in W.troubles(w) if t.kind == "occupation"]
+    assert [(t.opened, t.closed) for t in occupations] == [("e_arr", "e_seize"), ("e_arr2", "e_seize")]
 
 
 # --- B38.60: a strand concludes on its closing move's drawn degree ----------------------------------------------------------------
