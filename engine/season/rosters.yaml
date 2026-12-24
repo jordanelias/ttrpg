@@ -3463,7 +3463,8 @@ rosters:
       plan position IN-12 step 6 (`workplans/valoria_master_workplan_v9_part5.md`).
     note: >-
       WHICH VERBS TAKE THEIR `subject` FROM A HELD WARRANT, AND WHICH RECORD KIND IS THE WARRANT --
-      `verb: record kind`. ONE LOADER, `data/verbs.py::WARRANT_SOURCED`, read once beside the verb table and
+      `verb: record kind`. v17 NOTICE/2: A RECORD OF THAT KIND IS A WARRANT ONLY WHERE IT CARRIES `mark`'S KEY (`data/rosters.py::is_warrant`); an
+      order or a covenant is the same kind and licenses nothing, whatever its `terms` names (the sentences below about a `terms` naming a person read as of a marked paper). ONE LOADER, `data/verbs.py::WARRANT_SOURCED`, read once beside the verb table and
       refused at import when a line names a verb the table lacks or a kind `record_sourced_operands`
       gives no `subject` key; both readers below import it from there. A verb named here is formed person-side ONLY on a `subject` that a held
       Record of that kind names (`decision/options.py::opening_set`: `held_record_claims`, answered

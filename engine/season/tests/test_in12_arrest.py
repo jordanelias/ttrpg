@@ -310,6 +310,7 @@ def test_in12_5_control_no_held_warrant_no_custody():
     w, d = _world(**JUDGE)
     assert _kinds(_fold(w, d, _act("w1", "issue", DUKE, SEAT, subject=PRISONER, to=PRISONER))) \
         == ["dispensation.issued"]
+    w.records["rec:w1"].subject_matter["warrant"] = True      # a warrant in the Duke's hand, so only WHO holds it differs
     assert _kinds(_fold(w, d, _act("a1", "arrest", WATCHMAN, WATCH, subject=PRISONER))) \
         == ["arrest.refused"]
     assert not _restraints(w)

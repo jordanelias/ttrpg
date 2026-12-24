@@ -1655,7 +1655,7 @@ def _seize_rung(w: "World", a: "Act", rid: str) -> Change:
         (`may_seize` with the rung as the place, so an act the precondition admitted is never killed
         at the gate; asked only when `hold_force` returns a holder to seize from).
     ⚠ THE RUNG HALF'S FORMATION AND EXECUTION LICENCES DIFFER: it forms person-side wherever a held
-    dispensation's `terms` names the rung (`rosters.yaml: warrant_sourced`; `test_season_shape.py` plants
+    warrant's (`is_warrant`) `terms` names the rung (`rosters.yaml: warrant_sourced`; `test_season_shape.py` plants
     one on a hearth), but at the effect it licenses on OCCUPATION, not on the warrant. No computed source
     of such a warrant has been measured -- a named residue, not a wiring gap in this effect."""
     mine = occupying_faction(w, a.via, rid, unheld=True)

@@ -941,8 +941,8 @@ def _crime_context(p: Person, q: Question, r: str, records: list, memo: dict) ->
     maker's hand (B29.02; `addressed_terms`), or `r` is stamped `Detainee` on his question (a live `detain`
     on a seat he holds: `arrest`'s and `capture`'s custody, `world_q.detainees_held`).
     THE ADDRESSEE TEST NARROWS "A WARRANT HIS SEAT ISSUED OR HOLDS" [ASSUMPTION; medium; Jordan to correct; revert:
-    drop the `addressed_to` test]: a dispensation whose `terms` is a person is a warrant to the tree
-    (`warrant_sourced`), so the maker of any writ about the King held a "warrant" against him. The man a warrant charges is its addressee, not its maker."""
+    drop the `addressed_to` test]: the maker of a warrant about the King keeps it in his hand and is not charged by it. The man a warrant charges is its addressee, not its maker.
+    Only a paper carrying the warrant mark counts (`data/rosters.py::is_warrant`, v17 NOTICE/2)."""
     if "heard" not in memo:            # B29.02 (`14_VERBS_PHYSICAL_A` A2): AND A WARRANT ADDRESSED TO HIM THAT HE HAS ONLY HEARD OF, its Record left in its maker's hand (`addressed_terms`, the reading `arrest` forms on)
         memo["heard"] = {t for k in _WARRANT_KINDS for t in addressed_terms(p, k, *memo.get("fade", (0, 0)))}
     return (r in q.referents_for(DETAINEE_CLASS) or r in memo["heard"]
