@@ -4507,40 +4507,70 @@ def endings_reached(w: World) -> list:
     step must move no artifact. It reads through `governing_hold`, not `holder_faction_of`, for the same
     reason.
 
-    B12a.12 (`09_WR_B_draws_not_thresholds` edit 3): UNDER `ending_draw` THE CONDITION IS ELIGIBILITY AND A KEYED DRAW DECIDES (A-47: the crossing
-    decides nothing): an eligible row is reached on Success or Overwhelming (`_ending_degree` says how the draw is sized) and `endings_near` reports
-    it on Partial. At the control (`ending_draw: False`, shipped) an eligible row is reached, as before, and no draw is taken.
+    v17 S8 (R21, R28): AN ENDING IS COUNTED, NEVER ROLLED. An eligible row is reached once no major trouble stands and `Fixtures era_quiet_seasons`
+    seasons have passed since the later of the last major resolution and the last change of control (`_settled`).
 
-    B12b.05: A `site_band` ROW IS A LOSS AND IS ALWAYS DRAWN, whatever `ending_draw` says (`_ending_verdict`): it is eligible when a Site of its kinds is at or
+    B12b.05: A `site_band` ROW IS A LOSS AND IS DRAWN (`_ending_verdict`): it is eligible when a Site of its kinds is at or
     below the band, no act among its antecedents (`_band_crossings`: the crossing Events), and a Failure reaches it."""
-    arm = _ending_draw_rows(w)
+    return _reached_rows(w)
+
+
+def _reached_rows(w: World) -> list:
     return [_reached(name, row, edges, opened)
             for name, row, edges, opened in _eligible_endings(w)
-            if _ending_verdict(w, name, row, edges, opened, arm) == "reached"]
+            if _ending_verdict(w, name, row, edges, opened) == "reached"]
+
+
+@dataclass(frozen=True)
+class EndingNear:
+    """One ending not yet reached, as `endings_near` reports it: the row's id, who holds what of the places it asks for (`((faction, (place ids)),
+    ...)`, by name), and the major troubles that stand (`((kind, place), ...)`). Never one figure."""
+    ending: str
+    places: tuple
+    troubles: tuple
 
 
 def endings_near(w: World) -> list:
-    """B12a.12 (`09_WR_B_draws_not_thresholds` edit 3): THE ENDINGS THE DRAW READ PARTIAL -- `endings_reached`'s own eligibility and the SAME keyed
-    draw, so a row is in one answer or the other or neither, never both. `[]` at the control (`ending_draw: False`: nothing is drawn, so nothing
-    is near). Each is an `EndingReached`, in file order. A read like `endings_reached`: no token, no Event, no write; the season reports it
-    as `near` and nothing reads it back [ASSUMPTION: a second Query rather than a widened return -- basis: CLAUDE.md §5.1, the reading that changes less]."""
-    arm = _ending_draw_rows(w)
-    return [_reached(name, row, edges, opened) for name, row, edges, opened in _eligible_endings(w)
-            if _ending_verdict(w, name, row, edges, opened, arm) == "near"]
+    """v17 S8: EACH ENDING ROW NOT REACHED, IN FILE ORDER, as an `EndingNear`: the places held (by faction) and the major troubles standing. A
+    `site_band` row (a loss) is listed only where its draw reads Partial, with its fallen Sites. A read like `endings_reached`: no token, no Event,
+    no write; the season reports it as `near` and nothing reads it back."""
+    reached = {e.ending for e in _reached_rows(w)}
+    standing = tuple(sorted((t.kind, t.place or "") for t in troubles(w) if t.major and t.closed is None))
+    out: list = []
+    for name, row in ENDINGS.items():
+        if name in reached:
+            continue
+        if row.holds[0] == "site_band":
+            fallen = _ending_edges(w, row)
+            if fallen and _site_band_degree(w, name, row) is Degree.PARTIAL:
+                out.append(EndingNear(name, ((None, tuple(s.id for s in fallen)),), ()))
+            continue
+        held: dict = {}
+        for place, t in _ending_selected(w, row):
+            faction = faction_holding(w, t.subject) if t is not None else None
+            if faction is not None:
+                held.setdefault(FACTION_BY_PROP.get(faction, faction), []).append(place)
+        out.append(EndingNear(name, tuple((f, tuple(sorted(p))) for f, p in sorted(held.items())), standing))
+    return out
 
 
-def _ending_verdict(w: World, name: str, row, edges: tuple, opened: dict, arm: Optional[tuple]) -> str:
-    """`"reached"`, `"near"` or `"none"` for one eligible row: the one place the two answers are cut, so a row is in one or neither. A `site_band` row
-    (B12b.05, `09_WR_B_weather_with_memory_and_the_year` edit 4) is ALWAYS drawn (`_site_band_degree`) and is a LOSS: Failure reaches it, Partial is `near`,
-    Success or better nothing. Any other row is reached outright at the control (`arm` None) and otherwise by `_ending_degree`: Success or Overwhelming
-    reaches it, Partial is `near`."""
+def _settled(w: World, edges: tuple, opened: dict) -> bool:
+    """Is the condition SETTLED (v17 S8): no major trouble stands, and `Fixtures era_quiet_seasons` seasons have passed since the later of the last
+    major resolution and the last change of control, the latest opening Event among the edges the condition stands on that an act opened (the
+    holds, and the commits that make their holders one faction) `[ASSUMPTION; Jordan to correct: a conversion is a change of control]`."""
+    major = [t for t in troubles(w) if t.major]
+    if any(t.closed is None for t in major):
+        return False
+    since = max([t.closed_season for t in major] + [opened[x.id][0].emitted_at for x in edges if x.id in opened], default=0)
+    return w.tick - since >= w.fixtures.get("era_quiet_seasons")
+
+
+def _ending_verdict(w: World, name: str, row, edges: tuple, opened: dict) -> str:
+    """`"reached"` or `"none"` for one eligible row. A `site_band` row (B12b.05, `09_WR_B_weather_with_memory_and_the_year` edit 4) is drawn
+    (`_site_band_degree`) and is a LOSS: Failure reaches it. Any other row is reached when `_settled`, and no draw is taken."""
     if row.holds[0] == "site_band":
-        degree = _site_band_degree(w, name, row)
-        return "reached" if degree is Degree.FAILURE else "near" if degree is Degree.PARTIAL else "none"
-    if arm is None:
-        return "reached"
-    degree = _ending_degree(w, name, edges, opened, arm)
-    return "reached" if degree in (Degree.OVERWHELMING, Degree.SUCCESS) else "near" if degree is Degree.PARTIAL else "none"
+        return "reached" if _site_band_degree(w, name, row) is Degree.FAILURE else "none"
+    return "reached" if _settled(w, edges, opened) else "none"
 
 
 def _reached(name: str, row, edges: tuple, opened: dict) -> EndingReached:
@@ -4584,37 +4614,6 @@ def _band_crossings(w: World, sites: tuple) -> dict:
     return out
 
 
-def _ending_draw_rows(w: World) -> Optional[tuple]:
-    """`(pool_step, ob)` when the fixture `ending_draw` is on, `None` when it is off (the control: today's reaching, no draw taken). The two
-    `[CALIBRATE]` rows ship `None` (E-14), and an arm on an unset row REFUSES naming the row rather than drawing on a default (`H-524`)."""
-    if not w.fixtures.get("ending_draw"):
-        return None
-    rows = tuple(w.fixtures.get(name) for name in ("ending_draw_pool_step", "ending_draw_ob"))
-    for name, value in zip(("ending_draw_pool_step", "ending_draw_ob"), rows):
-        if value is None:
-            raise Unspecified(
-                f"`ending_draw` is on and the fixture `{name}` is unset", "B12a.12 / H-524",
-                needs=f"a value for `{name}` (a [CALIBRATE] row, set by B98); the control is `ending_draw: False`")
-    return rows
-
-
-def _ending_degree(w: World, name: str, edges: tuple, opened: dict, rows: tuple) -> Degree:
-    """The band of an eligible row's ONE keyed draw `(world_seed, tick, "realm", "ending:<name>")` (a Query's draw advances no ordinal:
-    `season_factor_of`'s precedent), rolled by the one roller and graded on the one ladder. The pool is `pool_step` per season the condition has
-    stood times the share of the edges it reads that an act opened; the obstacle is `ob` plus one per edge it reads that no act opened (inherited
-    at build, so conquest counts for more than inheritance). The seasons stood are read off the antecedent Events' ticks, none stored: the
-    latest opening Event's `emitted_at` through this season, counted inclusively (the season an ending is first reachable is its first), the
-    nearest the record places the crossing [ASSUMPTION; medium; Jordan to correct: the crossing may be authorless and later (`T-a`); revert:
-    none, the arm ships off]. The edges read are the holds AND the sole commits the condition stands on (`_ending_edges`), as `T-b` credits
-    them: a king who converts opens a commit, not a hold."""
-    pool_step, ob = rows
-    stood = w.tick - max(e.emitted_at for e, _ in opened.values()) + 1
-    acted = sum(1 for t in edges if t.id in opened)
-    pool = pool_step * stood * acted / len(edges)
-    net = _sigma_leverage.roll_net_continuous(pool, rng=draw_factory(w.world_seed, lambda: w.tick)("realm", f"ending:{name}"))
-    return degree_from_net(net, ob + (len(edges) - acted))
-
-
 def _site_band_sites(w: World, row) -> tuple:
     """`(selected, fallen, below)` for a `site_band` row (B12b.05): the Sites under a `realm` rung of the kinds `of:` names (`all`: every kind whose floors
     name the band), in id order; the ones whose condition stands AT or below that kind's floor for the band; and the number of bands below the named one
@@ -4642,26 +4641,30 @@ def _site_band_degree(w: World, name: str, row) -> Degree:
     return degree_from_net(net, len(fallen) + below)
 
 
-def _ending_edges(w: World, row) -> tuple:
-    """The live edges an `endings` row's condition reads, or `()` when it does not hold. A `rung_kind` row with
-    `settled: true` selects only the rungs with a `settlement` among their descendants (an unsettled territory,
-    `terr_T15`, is not asked for: no verb holds it, `H-186`). A `site_band` row (B12b.05) reads the Sites at or below its band: its edges are
-    the fallen Sites, `()` when none is (eligibility; `endings_reached` says what then decides)."""
+def _ending_selected(w: World, row) -> list:
+    """`[(place id, live `hold` or None)]` for each place an `endings` row asks for: every Office with a `post`, or every realm rung of a
+    `rung_kind` (only SETTLED ones where the row says `settled`, B12a.09: a `settlement` among its descendants, read as the ancestry of every
+    settlement rung, since `descendants` writes a `TRACE.query` row and this read writes none)."""
     sel, val = row.holds
-    if sel == "site_band":
-        return _site_band_sites(w, row)[1]
     if sel == "post":
-        holds = [hold_force(w, o) for o in sorted(w.offices) if w.offices[o].post == val]
-    elif sel == "rung_kind":
-        # `settled: true` (B12a.09): a SETTLED rung has a `settlement` rung among its descendants, read as the ancestry of
-        # every settlement rung (`descendants` writes a `TRACE.query` row, and this step must write none: the docstring above)
+        return [(o, hold_force(w, o)) for o in sorted(w.offices) if w.offices[o].post == val]
+    if sel == "rung_kind":
         settled = {a for r in w.rungs if w.rungs[r].kind == "settlement" for a in ancestry(w, r)} if row.settled else None
-        holds = [governing_hold(w, r) for r in sorted(w.rungs) if w.rungs[r].kind == val
-                 and any(a in w.rungs and w.rungs[a].kind == "realm" for a in ancestry(w, r))
-                 and (settled is None or r in settled)]
-    else:       # the loader admits `ENDING_SELECTORS` only; a third must be given a branch here
-        raise Forbidden(f"ending selector {sel!r} has no enumerator", "queries/world_q.py::_ending_edges",
-                        f"a branch for it, beside `ENDING_SELECTORS`' three")
+        return [(r, governing_hold(w, r)) for r in sorted(w.rungs) if w.rungs[r].kind == val
+                and any(a in w.rungs and w.rungs[a].kind == "realm" for a in ancestry(w, r))
+                and (settled is None or r in settled)]
+    # the loader admits `ENDING_SELECTORS` only; a third must be given a branch here
+    raise Forbidden(f"ending selector {sel!r} has no enumerator", "queries/world_q.py::_ending_selected",
+                    f"a branch for it, beside `ENDING_SELECTORS`' three")
+
+
+def _ending_edges(w: World, row) -> tuple:
+    """The live edges an `endings` row's condition reads, or `()` when it does not hold (`_ending_selected`; `terr_T15`, unsettled, is not asked
+    for: no verb holds it, `H-186`). A `site_band` row (B12b.05) reads the Sites at or below its band: its edges are the fallen Sites, `()` when
+    none is (eligibility; `endings_reached` says what then decides)."""
+    if row.holds[0] == "site_band":
+        return _site_band_sites(w, row)[1]
+    holds = [t for _, t in _ending_selected(w, row)]
     if not holds or any(t is None for t in holds):
         return ()
     facs = [faction_holding(w, t.subject) for t in holds]

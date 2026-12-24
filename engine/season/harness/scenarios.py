@@ -69,7 +69,7 @@ from . import probes as P
 from . import valley                                      # the `valley` row's own module; it reaches `run` below by a function-local import
 from .carin import build_world
 from .governance_spine import ACCUSED, ACCUSER, HEARING_ENDINGS, build_hearing, hearing_ending, sitting_events, sitting_exchanges, sitting_writes
-from .play_surface import board, carry_on, creation_lines, deliberation_lines, dispatching_chooser, has_continuation
+from .play_surface import board, carry_on, creation_lines, deliberation_lines, dispatching_chooser
 
 #: What an ending is for the seated person. The one closed tuple; a row's `kinds` values are members of it.
 ENDING_KINDS = ("won", "lost", "drawn")
@@ -104,29 +104,14 @@ class Scenario:
 
 
 def realm_ending(w: World, pid: Optional[str]) -> Optional[str]:
-    """THE REALM ENDING'S NAME, read from the seated person's side (`IS-B3-GO-02`): `None` while `world_q.endings_reached(w)` is empty or the seat has a continuation
-    (`play_surface.has_continuation`; with one the run plays on, B34.19). Only a reached row with `EndingReached.victory` names a holding side: `realm_ended` where none
-    does (a reached `theocracy` is `victory: false`, nobody's win) or with nobody seated (`pid` is `None` or no longer in the world). Else `realm_held` when one of his own live
-    `commit`s is to the faction the reached victory rows'
-    holders cohere under (`world_q.faction_holding` of each hold's holder), his Tenures read as `Situation.holdings` reads them (`decision/sheet.py::holdings_pairs`);
-    `realm_fallen` when none is. The names' kinds are each row's `kinds`.
-    [ASSUMPTION: a seat of the faction that holds the peninsula has won -- basis: GD-1 as `rosters.yaml: endings` quotes it names the one victory, and the roster row's
-    `under: one_faction` names the winner as a faction; the split is an amendment to `IS-B2-CORE-02`'s reader (B34.20); Jordan to correct; revert: return `realm_ended` here,
-    which every row's `kinds` holds as `drawn`.] Reads `w`, writes nothing."""
-    reached = world_q.endings_reached(w)
-    if not reached or has_continuation(w, pid):
-        return None
-    victories = [e for e in reached if e.victory]
-    if not victories or pid not in w.persons:
-        return "realm_ended"
-    held = {t.id: t for t in w.tenures if t.kind == "hold"}
-    holders = {world_q.faction_holding(w, held[h].subject) for e in victories for h in e.holds if h in held}
-    return "realm_held" if any(t.kind == "commit" and t.live and t.subject == pid and t.object in holders for t in w.tenures) else "realm_fallen"
+    """THE REALM ENDING'S NAME: `realm_ended` when `world_q.endings_reached(w)` holds a row with `victory`, else `None` (a reached `theocracy` is
+    nobody's win and stops nothing). v17 S8 (R28): a reached victory ends the run for every seat, with a continuation or without, and nothing says
+    who won or lost until 11_time J5 is answered. `pid` is the seated person, unread. Reads `w`, writes nothing."""
+    return "realm_ended" if any(e.victory for e in world_q.endings_reached(w)) else None
 
 
 def season_ending(w: World, pid: Optional[str], seasons_left: int) -> Optional[str]:
-    """The `season` row's reader: `realm_ending(w, pid)`'s name (`realm_held`, `realm_fallen`, or `realm_ended` with nobody seated) when an ending is reached and the seat has
-    no continuation; `line_extinct` when the seat has no person (`carry_on` found no living tie); `time` when no season is left; else `None`. In that order."""
+    """The `season` row's reader: `realm_ending(w, pid)`'s `realm_ended` when a victory ending is reached; `line_extinct` when the seat has no person (`carry_on` found no living tie); `time` when no season is left; else `None`. In that order."""
     named = realm_ending(w, pid)
     if named is not None:
         return named
@@ -137,10 +122,9 @@ def season_ending(w: World, pid: Optional[str], seasons_left: int) -> Optional[s
 
 #: The one mapping from a scenario's name to its row; every lane registers its own in its batch. `season` is Carin's case
 #: (`headless.build_world`) as a played scenario, seated on its first person in id order; the world is built to need no role.
-#: `realm_ended` is `realm_held` or `realm_fallen` by the seat's side (`realm_ending`, `IS-B3-GO-02`, B34.20).
 SCENARIOS: dict[str, Scenario] = {
     "season": Scenario(build=build_world, seat=lambda w: sorted(w.persons)[0], ending=season_ending,
-                       kinds={"realm_held": "won", "realm_fallen": "lost", "realm_ended": "drawn", "line_extinct": "lost", "time": "drawn"}),
+                       kinds={"realm_ended": "drawn", "line_extinct": "lost", "time": "drawn"}),
 }
 
 
@@ -545,7 +529,7 @@ SCENARIOS["inquiry"] = Scenario(build=inquiry_world, seat=lambda w: INVESTIGATOR
 # ======================================================================================
 # THE LIFE ROW (B11.79, `IS-B2-CHAR-01`): the realm as built, a person of it seated by `--person`, and four endings read off the world.
 # ======================================================================================
-LIFE_KINDS = {"fulfilled": "won", "line_extinct": "lost", "realm_held": "won", "realm_fallen": "lost", "realm_ended": "drawn", "unfinished": "drawn"}
+LIFE_KINDS = {"fulfilled": "won", "line_extinct": "lost", "realm_ended": "drawn", "unfinished": "drawn"}
 
 
 def met_ambitions(w: World, pid: Optional[str]) -> list:
@@ -559,7 +543,7 @@ def life_ending(w: World, pid: Optional[str], seasons_left: int) -> Optional[str
     """THE LIFE'S ENDING, the first true of (`IS-B2-CHAR-01` (2); computed, stored nowhere, read by no chooser), or `None`:
       * `line_extinct` -- `pid` is `None`: `carry_on` found no living tie to carry the seat on (read first, since no ambition can be read of nobody);
       * `fulfilled`    -- one of his ambitions reads `met` (`met_ambitions`);
-      * `realm_held`, `realm_fallen`, `realm_ended` -- `realm_ending(w, pid)`'s: `world_q.endings_reached(w)` is non-empty and he has no continuation (B34.19), named by his side (B34.20);
+      * `realm_ended` -- `realm_ending(w, pid)`'s: a victory ending is reached (v17 S8);
       * `unfinished`   -- no season is left."""
     if pid is None:
         return "line_extinct"

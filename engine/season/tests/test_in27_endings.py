@@ -25,7 +25,6 @@ from __future__ import annotations
 import pytest
 
 from engine.season.data import rosters as R
-from engine.season.data.fixtures import DEFAULT_FIXTURES
 from engine.season.data.matrix import WriteClass
 from engine.season.gaps import Unspecified
 from engine.season.boot.realm import build_realm
@@ -72,12 +71,6 @@ def _admit(w, joiner, fac, tag):
     assert said == ["proposition.uttered"] and yes == ["commitment.made"], (said, yes)
 
 
-def _control(w):
-    """The world on the control arm (`ending_draw` False): an eligible row is reached outright. The shipped realm draws (B98.24); the eligibility tests read the row, not the draw."""
-    w.fixtures = w.fixtures.sweep("ending_draw", False)
-    return w
-
-
 def _king(w):
     """The King's seat in the built realm and the person on it (`off_<holder>`, not `offices.yaml`'s id)."""
     off = next(o for o in sorted(w.offices) if w.offices[o].post == "King")
@@ -100,7 +93,7 @@ def test_in27_the_king_converts_and_the_realm_reaches_theocracy_by_his_act():
     """THE EXIT. The built realm's King coheres under the Crown; he releases that membership and commits
     to the Church of Solmund, two `own` acts through the real fold. The shipped `theocracy` row is then
     reached, and its antecedents are his `commit` act and the Event it emitted."""
-    w = _control(build_realm(0))
+    w = build_realm(0)
     d = SeasonDriver(w)
     off, king = _king(w)
     assert Q.faction_holding(w, king) == CROWN and CHURCH in w.propositions, "fixture"
@@ -110,6 +103,8 @@ def test_in27_the_king_converts_and_the_realm_reaches_theocracy_by_his_act():
                   Act(id="in27_commit", actor=king, verb="commit", payload={"subject": CHURCH}))
     assert "commitment.made" in kinds and not _membership(w, king, CROWN), kinds
     assert Q.faction_holding(w, king) == CHURCH, "the conversion did not move his faction"
+    assert Q.endings_reached(w) == [], "reached the season of the act"
+    w.tick += 2
     got = {r.ending: r for r in Q.endings_reached(w)}
     assert set(got) == {"theocracy"}, got
     th = got["theocracy"]
@@ -125,12 +120,12 @@ def test_in27_a_confer_opens_the_selected_hold_and_the_report_names_it(monkeypat
     membership it also reads opened by no act."""
     monkeypatch.setattr(Q, "ENDINGS", REEVE_ROW)
     w, d = _gov_world()
-    _control(w)
     w.add_tenure(Tenure("t_mid_crown", "p_mid", CROWN, "commit", 0))
     assert _hold(w, "off_reeve") is None and Q.endings_reached(w) == [], "fixture"
     kinds = _fold(w, d, Act(id="in27_cf", actor="p_king", verb="confer", via="off_crown",
                             payload={"subject": "off_reeve", "office": "off_reeve", "to": "p_mid"}))
     assert kinds == ["tenure.opened"], kinds
+    w.tick += 2
     (got,) = Q.endings_reached(w)
     assert got.ending == "crowned_reeve" and got.acts == ("in27_cf",), got
     assert got.holds == (_hold(w, "off_reeve").id,), got
@@ -170,7 +165,7 @@ def test_in27_peninsular_sovereignty_is_reached_by_the_last_holders_act_and_not_
     holder's (by construction) the condition fails; that holder's own `commit` to the Crown reaches the
     row, naming his act. CONTROL: the same membership planted by construction makes the condition true
     and reports nothing."""
-    w = _control(build_realm(0))
+    w = build_realm(0)
     last = _all_but_one_under_the_crown(w)
     row = _row("peninsular_sovereignty")
     assert w.rungs["terr_T16"].kind == "territory" and "terr_T16" not in _realm_territories(w), "fixture"
@@ -179,6 +174,7 @@ def test_in27_peninsular_sovereignty_is_reached_by_the_last_holders_act_and_not_
     _admit(w, last, CROWN, "crown")
     kinds = _fold(w, SeasonDriver(w), Act(id="in27_swear", actor=last, verb="commit", payload={"subject": CROWN}))
     assert kinds[-1] == "commitment.made", kinds
+    w.tick += 2
     (got,) = Q.endings_reached(w)
     assert got.ending == "peninsular_sovereignty" and got.victory is True, got
     assert got.acts == ("in27_swear",) and len(got.holds) > 1, got
@@ -223,7 +219,7 @@ def test_peninsular_sovereignty_is_reached_when_every_settled_territory_is_held_
     SETTLED territory is a Crown man's but one holder's, and that holder's own `commit` reaches the shipped
     row, naming his act; the selected holds are the settled territories and no other. FALSIFIER: the row
     reached with a SETTLED territory unheld (the last arm)."""
-    w = _control(build_realm(0))
+    w = build_realm(0)
     last = _settled_all_but_one_under_the_crown(w)
     settled = set(_settled_territories(w))
     assert len(settled) >= 14 and "terr_T15" not in settled, settled
@@ -231,6 +227,7 @@ def test_peninsular_sovereignty_is_reached_when_every_settled_territory_is_held_
     _admit(w, last, CROWN, "crown9")
     kinds = _fold(w, SeasonDriver(w), Act(id="in27_swear9", actor=last, verb="commit", payload={"subject": CROWN}))
     assert kinds[-1] == "commitment.made", kinds
+    w.tick += 2
     (got,) = Q.endings_reached(w)
     assert got.ending == "peninsular_sovereignty" and got.victory is True and got.acts == ("in27_swear9",), got
     selected = {t.object for t in Q._ending_edges(w, _row("peninsular_sovereignty")) if t.kind == "hold"}
@@ -247,7 +244,7 @@ def test_peninsular_sovereignty_is_reached_when_every_settled_territory_is_held_
 def test_it_is_not_reached_when_one_settled_territory_is_held_by_another_faction():
     """The same planted world, but one settled territory's holder coheres under the Church: not reached; with
     that holder back under the Crown it is (the same act is credited), so the one difference is the holder."""
-    w = _control(build_realm(0))
+    w = build_realm(0)
     last = _settled_all_but_one_under_the_crown(w)
     king = _king(w)[1]
     other = next(Q.governing_hold(w, r).subject for r in sorted(_settled_territories(w))
@@ -264,6 +261,7 @@ def test_it_is_not_reached_when_one_settled_territory_is_held_by_another_faction
         if t.kind == "commit" and t.live and t.object == CHURCH:
             t.until = w.tick
     w.add_tenure(Tenure("t_in27_other_crown", other, CROWN, "commit", 0))
+    w.tick += 2
     assert [r.ending for r in Q.endings_reached(w)] == ["peninsular_sovereignty"]
 
 
@@ -376,10 +374,10 @@ def test_in27_nothing_selected_reaches_nothing(monkeypatch):
 def _reached_world(monkeypatch):
     monkeypatch.setattr(Q, "ENDINGS", REEVE_ROW)
     w, d = _gov_world()
-    _control(w)
     w.add_tenure(Tenure("t_mid_crown", "p_mid", CROWN, "commit", 0))
     _fold(w, d, Act(id="in27_cf", actor="p_king", verb="confer", via="off_crown",
                     payload={"subject": "off_reeve", "office": "off_reeve", "to": "p_mid"}))
+    w.fixtures = w.fixtures.sweep("era_quiet_seasons", 0)        # read the step on a settled world: no seasons are skipped to make it so
     return w
 
 
@@ -503,124 +501,70 @@ def test_in27_a_selector_the_query_cannot_enumerate_is_refused_not_read_as_a_run
 
 
 # ======================================================================================
-# (f) B12a.12: AN ENDING IS REACHED BY A DRAW, BEHIND `ending_draw` (`09_WR_B_draws_not_thresholds` edit 3)
+# (f) v17 S8: AN ENDING IS COUNTED, NEVER ROLLED (R21, R22, R28)
 # ======================================================================================
-# The arms read the two `[CALIBRATE]` rows B98.24 shipped (H-524) from `DEFAULT_FIXTURES`; a refusal arm plants `None` with `Fixtures.sweep`.
-# THE PLANTED WORLD is `_reached_world`'s: a hold opened by a `confer` act and a Crown commit planted by construction, so the condition
-# stands on two edges, one opened by an act and one inherited (a pool share of one half, one unacted edge in the obstacle).
+# THE PLANTED WORLD is `_reached_world`'s act (a `confer` that opens the Reeve's hold) read at set seasons.
 
-POOL_STEP, ENDING_OB = DEFAULT_FIXTURES.get("ending_draw_pool_step"), DEFAULT_FIXTURES.get("ending_draw_ob")     # the shipped rows (B98.24)
-SEEDS = range(200)
-
-
-def _drawn(w, pool_step=POOL_STEP, ob=ENDING_OB, arm=True):
-    w.fixtures = (w.fixtures.sweep("ending_draw", arm).sweep("ending_draw_pool_step", pool_step)
-                  .sweep("ending_draw_ob", ob))
-    return w
-
-
-def _stood(w, seasons):
-    """Put the clock so the planted condition has stood `seasons` seasons (the opening Event's tick counts as the first)."""
-    opened = next(e.emitted_at for e in w.log if e.kind == "tenure.opened")
-    w.tick = opened + seasons - 1
-
-
-def _tally(w, seasons):
-    """`(reached, near)` counts over seeds 0..199 at a condition that has stood `seasons` seasons; each seed's two answers are disjoint."""
-    _stood(w, seasons)
-    reached = near = 0
-    for seed in SEEDS:
-        w.world_seed = seed
-        got, close = Q.endings_reached(w), Q.endings_near(w)
-        assert not ({r.ending for r in got} & {r.ending for r in close}), (seed, got, close)
-        reached += bool(got)
-        near += bool(close)
-    return reached, near
-
-
-def test_a_planted_condition_is_reached_at_some_seeds_and_not_others_over_200_seeds(monkeypatch):
-    """`09_WR_B_draws_not_thresholds` gate (3). The control reaches the planted row at every seed (an outcome identical across 200 seeds); the
-    arm reaches it at some and not at others, and reports `near` at some. FALSIFIER: an ending reached while ineligible -- the same world before
-    the `confer`, and the same condition with no act among its antecedents, reach nothing and are near nothing at any of the 200 seeds."""
-    w = _reached_world(monkeypatch)
-    checked = 0
-    _stood(w, 2)
-    for seed in SEEDS:
-        w.world_seed = seed
-        assert [r.ending for r in Q.endings_reached(w)] == ["crowned_reeve"], seed      # the control: today's reaching, every seed
-        checked += 1
-    reached, near = _tally(_drawn(w), 2)
-    assert 0 < reached < len(SEEDS) and near > 0, (reached, near)
-    # ineligible: the condition does not stand, then stands with no act among its antecedents
+def _confer_world(monkeypatch):
     monkeypatch.setattr(Q, "ENDINGS", REEVE_ROW)
-    for build in (lambda: _gov_world()[0], lambda: _planted_no_act()):
-        v = _drawn(build())
-        assert (not Q._ending_edges(v, REEVE_ROW["crowned_reeve"])) or Q.opened_by_acts(
-            v, Q._ending_edges(v, REEVE_ROW["crowned_reeve"])) == {}, "fixture: the row is ineligible"
-        v.tick = 50
-        for seed in SEEDS:
-            v.world_seed = seed
-            assert Q.endings_reached(v) == [] and Q.endings_near(v) == [], seed
-            checked += 1
-    assert checked >= 3 * len(SEEDS), checked
-
-
-def _planted_no_act():
-    """The Reeve seated by construction (no act opened the hold), a Crown man: the condition holds and no act is among its antecedents."""
-    w, _ = _gov_world()
+    w, d = _gov_world()
     w.add_tenure(Tenure("t_mid_crown", "p_mid", CROWN, "commit", 0))
-    w.add_tenure(Tenure("t_reeve_planted", "p_mid", "off_reeve", "hold", 0))
+    _fold(w, d, Act(id="in27_cf", actor="p_king", verb="confer", via="off_crown",
+                    payload={"subject": "off_reeve", "office": "off_reeve", "to": "p_mid"}))
     return w
 
 
-def test_it_is_reached_more_often_the_longer_it_has_stood(monkeypatch):
-    """The pool grows with the seasons the condition has stood (read off the opening Event's tick; no counter is stored), so over the same 200
-    seeds a condition that has stood 1, 2, 3 and 4 seasons (the close horizon) is reached more often at each, at some seeds and not others at every
-    standing, and at standing 1 at most 160 of 200 (B98.24's rule). FALSIFIER: a draw that ignores the standing time."""
-    w = _drawn(_reached_world(monkeypatch))
-    rates = [_tally(w, s)[0] for s in (1, 2, 3, 4)]
-    assert all(0 < r < len(SEEDS) for r in rates), rates
-    assert rates[0] < rates[1] < rates[2] < rates[3] and rates[0] <= 160, rates
+def _war(w, pid, tick):
+    """A war standing from `tick`, as `declare` writes it."""
+    from engine.season.state.carriers import Proposition
+    w.propositions[pid] = Proposition(pid, Q.WAR_MOOD, CROWN, "war", CHURCH, 0)
+    tid = f"t_{pid}"
+    w.add_tenure(Tenure(tid, "p_king", pid, "commit", tick))
+    w.acts.append(Act(id=f"a_{pid}", actor="p_king", verb="declare", payload={"subject": CROWN, "value": CHURCH}))
+    w.log.append(Event(f"e_{pid}", "war.declared", [P.apparatus_receipt(w, pid, "set", "Event", "exists"),
+                       P.apparatus_receipt(w, tid, "set", "Event", "exists")], [f"a_{pid}"], tick))
+    return tid
 
 
-def test_the_ending_draw_writes_nothing(monkeypatch):
-    """The arm's two Queries leave the log, the gate's writes and the content hash as they were, and a season on the drawn world reports `near`
-    from `endings_near` and moves the world no differently from the same season with both Queries answering `[]`."""
-    w = _drawn(_reached_world(monkeypatch))
-    before, home = _state(w), w.world_seed
-    for seed in range(20):
-        w.world_seed = seed
-        assert Q.endings_reached(w) is not None and Q.endings_near(w) is not None
-        w.world_seed = home
-        assert _state(w) == before, f"calling the drawn Queries at seed {seed} moved the world"
-    real, calls = Q.endings_near, []
-
-    def spy(x):
-        got = real(x)
-        calls.append(got)
-        return got
-    monkeypatch.setattr(Q, "endings_near", spy)
-    kw = dict(contest_max_depth=w.fixtures.get("contest_max_depth"))
-    out = SeasonDriver(w).season(P.NOCHOOSE, question=None, **kw)
-    assert len(calls) == 1 and out["near"] is calls[0], (calls, out.get("near"))
-    other = _drawn(_reached_world(monkeypatch))
-    monkeypatch.setattr(Q, "endings_reached", lambda _w: [])
-    monkeypatch.setattr(Q, "endings_near", lambda _w: [])
-    skipped = SeasonDriver(other).season(P.NOCHOOSE, question=None, **kw)
-    assert skipped["near"] == [] and _state(w) == _state(other), "the ending draw moved the season"
+def test_control_and_one_quiet_season_does_not_end_it_and_two_do_on_every_seed(monkeypatch):
+    w = _confer_world(monkeypatch)
+    taken = w.tick
+    for quiet, want in ((0, []), (1, []), (2, ["crowned_reeve"]), (9, ["crowned_reeve"])):
+        w.tick = taken + quiet
+        got = set()
+        for seed in range(30):
+            w.world_seed = seed
+            got.add(tuple(r.ending for r in Q.endings_reached(w)))
+        assert got == {tuple(want)}, (quiet, got)
 
 
-def test_the_ending_draw_refuses_an_unset_row(monkeypatch):
-    """`ending_draw` True with either `[CALIBRATE]` row `None` raises `Unspecified` naming the row; the control reads neither."""
-    w = _reached_world(monkeypatch)
-    assert [r.ending for r in Q.endings_reached(w)] == ["crowned_reeve"] and Q.endings_near(w) == []
-    for name in ("ending_draw_pool_step", "ending_draw_ob"):
-        v = _drawn(w)
-        v.fixtures = v.fixtures.sweep(name, None)
-        with pytest.raises(Unspecified, match=name):
-            Q.endings_reached(v)
-        with pytest.raises(Unspecified, match=name):
-            Q.endings_near(v)
+def test_a_change_of_control_restarts_the_count_and_a_major_trouble_standing_holds_it_off(monkeypatch):
+    w = _confer_world(monkeypatch)
+    w.tick = 5
+    assert [r.ending for r in Q.endings_reached(w)] == ["crowned_reeve"]
+    tid = _war(w, "war_1", 5)
+    assert Q.endings_reached(w) == [], "a standing war let it end"
+    w.log.append(Event("e_end", "commitment.ended", [P.apparatus_receipt(w, tid, "set", "Tenure", "until")], [ROOT], 6))
+    w.tick = 7
+    assert Q.endings_reached(w) == [], "one quiet season since the last resolution"
+    w.tick = 8
+    assert [r.ending for r in Q.endings_reached(w)] == ["crowned_reeve"]
+
+
+def test_the_endings_not_reached_are_listed_by_name_and_place_never_as_one_figure(monkeypatch):
+    w = _confer_world(monkeypatch)
+    _war(w, "war_1", w.tick)
+    (near,) = Q.endings_near(w)
+    assert near.ending == "crowned_reeve" and near.places == (("Valorsmark", ("off_reeve",)),), near
+    assert [kind for kind, _ in near.troubles] == ["civil_war"], near
+
+
+def test_the_queries_write_nothing(monkeypatch):
+    w = _confer_world(monkeypatch)
+    w.tick += 5
+    before = _state(w)
+    assert Q.endings_reached(w) and Q.endings_near(w) == []
+    assert _state(w) == before
 
 
 # ======================================================================================
@@ -629,6 +573,7 @@ def test_the_ending_draw_refuses_an_unset_row(monkeypatch):
 # THE PLANTED WORLD: the built realm cut to THREE harbours (`_three_harbours`), each set to a condition. The row is the loader's own product, so the
 # grammar the loader admits is the grammar the Query reads. Nothing here is a shipped row: none uses the selector.
 
+SEEDS = range(200)
 BAND_ROW = {"victory": False, "holds": {"site_band": "bulk_shipping", "of": "harbour"}, "source": "a test fixture"}
 
 

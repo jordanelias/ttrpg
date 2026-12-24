@@ -86,7 +86,7 @@ def test_the_run_stops_on_an_ending_or_a_dead_seat_with_no_continuation(monkeypa
 
     monkeypatch.setattr(SC.world_q, "endings_reached", lambda w: [world_q.EndingReached("planted_end", True, (), (), ())])
     out = SC.run("season", 0, 2)
-    assert (out["ending"], out["kind"], out["seasons"], out["seat_deliberations"]) == ("realm_fallen", "lost", 0, 0)
+    assert (out["ending"], out["kind"], out["seasons"], out["seat_deliberations"]) == ("realm_ended", "drawn", 0, 0)
 
 
 # --- the two per-row checks (B11.05 left them for the first registered row) ---------------------------------------------
