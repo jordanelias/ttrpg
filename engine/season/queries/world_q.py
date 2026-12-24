@@ -10198,16 +10198,28 @@ def default_terminal(e, a) -> bool:
     return e.kind in CONCLUDING_KINDS
 
 
-def open_referents(w: World, parties, referents) -> list:
-    """What keeps a flow open (`strife-00` §4, A10), each as a tuple: a live `detain` or `ban` on a party
-    (`restrained`), a pair of the parties' factions `at_war`, a referent `docketed`. Read
-    from the world AS IT STANDS AT THE READING -- each owner reads live state only (the docket keeps no history),
+def restraint_openers(w: World) -> dict:
+    """`{Tenure id: (the restraint Tenure, the Event that opened it)}` for every `detain` and `ban` the store still carries, live or ended:
+    the first Event in the log that names it and does not end it. A dead person's tenures are gone, so theirs are not listed (the store's limit);
+    a `ban` a `revoke` writes rides no Event (`_eff_revoke`), so it is listed by no opening and holds nothing open."""
+    held = {t.id: t for t in w.tenures if t.kind in RESTRAINT_KINDS}
+    out: dict = {}
+    if held:
+        for e in w.log:
+            for c in e.changes:
+                if c.subject in held and c.subject not in out and c.field != "until":
+                    out[c.subject] = (held[c.subject], e)
+    return out
+
+
+def open_referents(w: World, parties, referents, moves: frozenset = frozenset()) -> list:
+    """What keeps a flow open (`strife-00` §4, A10; S3d), each as a tuple: a live `detain` or `ban` THAT THE FLOW'S OWN ACTS MADE (`moves` are its
+    Events: the restraint was opened by one of them), a pair of the parties' factions `at_war`, a referent `docketed`. A restraint from any other
+    cause holds nothing open. Read from the world AS IT STANDS AT THE READING -- each owner reads live state only (the docket keeps no history),
     so a past era is judged by today's restraints. Empty means no open referent remains."""
     out: list = []
-    for p in sorted(parties):
-        for k in (DETAIN_KIND, BAN_KIND):
-            if restrained(w, p, k):
-                out.append((k, p))
+    if moves and any(t.kind in RESTRAINT_KINDS and t.live for t in w.tenures):
+        out = sorted({(t.kind, t.subject) for t, e in restraint_openers(w).values() if t.live and e.id in moves})
     factions = faction_props(w)
     facs = sorted({f for f in (faction_of(w, x) if x in w.persons else
                                (x if x in factions and x in w.propositions else None)
@@ -10222,18 +10234,104 @@ def open_referents(w: World, parties, referents) -> list:
     return out
 
 
+def _deaths(w: World) -> dict:
+    """`{person id: (log position, the Event that named their death)}`."""
+    return {c.subject: (i, e) for i, e in enumerate(w.log) if e.kind == PERSON_DIED for c in e.changes if c.subject not in w.persons}
+
+
+def _wiped_out(w: World, side, deaths: dict, against=frozenset()) -> bool:
+    """A SIDE WITH NOBODY LEFT (S3d): it names someone, every one of them is dead (`deaths`), and nobody carries them on, which is a living
+    person's (never one of those `against` them) `kin` edge naming the dead that stood at the death (`remove_person` closes it in that season; one released earlier is forfeit,
+    `heir_of`'s rule). STATED LIMITS: only kin carry a person (no successor of a seat, and no faction: a dead person's `commit` edges leave with them), and a
+    faction is never read as wiped out, for the same reason."""
+    if not side or any(x not in deaths for x in side):
+        return False
+    return not any(t.kind == "kin" and t.object in side and (t.until is None or t.until >= deaths[t.object][1].emitted_at)
+                   for p in w.persons.values() if p.id not in against for t in p.tenures)
+
+
+def _quarrel_sides(w: World, strand: Strand) -> tuple:
+    """THE TWO SIDES OF A QUARREL, read off its FIRST opening move: who did it, and the persons (living or gone) it names besides them. A later
+    blow struck back changes no side. Empty where the strand has no opening move with a doer."""
+    first = next((m for m in strand.moves if m.opens and m.doer is not None), None)
+    if first is None:
+        return (frozenset(), frozenset())
+    mine = frozenset((first.doer,))
+    others = frozenset(r for r in first.referents
+                       if r in w.persons or not (r in w.offices or r in w.records or (r in w.rungs and w.rungs[r].kind != "person"))) - mine
+    return mine, others
+
+
+def strand_wiped_out(w: World, strand: Strand) -> Optional[tuple]:
+    """`(log position, Event)` of the first death that left one side of the quarrel with nobody (`_wiped_out`, `_quarrel_sides`) with no opening
+    move after it (a later one reopens), or `None`. Cheap where both sides have someone alive: the log is scanned for deaths only when an id named
+    is in no store."""
+    mine, others = _quarrel_sides(w, strand)
+    if not any(side and all(x not in w.persons for x in side) for side in (mine, others)):
+        return None
+    deaths = _deaths(w)
+    ends = []
+    for side, against in ((mine, others), (others, mine)):
+        dead = frozenset(x for x in side if x in deaths or x in w.persons)   # an id in neither is nobody (a dead man's Tenure, a Site)
+        if dead and _wiped_out(w, dead, deaths, against):
+            ends.append(max((deaths[x] for x in dead), key=lambda d: d[0]))
+    open_after = [m.index for m in strand.moves if m.opens]
+    ends = [e for e in ends if not any(i > e[0] for i in open_after)]
+    return min(ends, key=lambda d: d[0]) if ends else None
+
+
+def _latest_move(strand: Strand) -> Move:
+    """The strand's latest move that bears on whether it is over: letting a prisoner go (`KNOWN_RESTRAINT_ENDED_KINDS`) settles nothing and
+    reopens nothing (S3d: releasing the captive is how a settled quarrel closes)."""
+    return next((m for m in reversed(strand.moves) if m.terminal or m.kind not in KNOWN_RESTRAINT_ENDED_KINDS), strand.moves[-1])
+
+
+def strand_closing(w: World, strand: Strand) -> Optional[Event]:
+    """The Event that closed a concluded strand, for dating it: the terminal move that settled it, else the death that left a side with
+    nobody (`strand_wiped_out`) where that came first."""
+    last = _latest_move(strand)
+    wiped = strand_wiped_out(w, strand)
+    if wiped is not None and (not last.terminal or wiped[0] < last.index):
+        return wiped[1]
+    return next((e for e in w.log if e.id == last.event), None)
+
+
+def _own_moves(w: World, strand: Strand) -> frozenset:
+    """`strand`'s own acts for the restraint test (S3d): its moves, and any taking by force (`person.captured`) between its two sides since it
+    opened, which is no move (`rosters.yaml`) `[ASSUMPTION; Jordan to correct: any capture between the sides, not only one on a field]`."""
+    moves = _move_events(strand)
+    mine, others = _quarrel_sides(w, strand)
+    if not mine or not others or not any(t.kind == DETAIN_KIND and t.live and t.subject in mine | others for t in w.tenures):
+        return moves
+    start = strand.moves[0].index
+    takings, openers = set(), restraint_openers(w)
+    for i, e in enumerate(w.log):
+        if i < start or e.kind != CAPTURED_KIND:
+            continue
+        a = causing_act(w, e)
+        held = {t.subject for t, opened in openers.values() if opened.id == e.id}
+        if a is not None and ((a.actor in mine and held & others) or (a.actor in others and held & mine)):
+            takings.add(e.id)
+    return moves | takings
+
+
+def _move_events(strand: Strand) -> frozenset:
+    return frozenset(m.event for m in strand.moves)
+
+
 def _concluded(strand: Strand, open_fn: Callable) -> bool:
     """`strife-00` §4 rule (b) (A10), ONE OWNER FOR BOTH READINGS: a strand is concluded while its LATEST move is
     terminal and no open referent remains (`open_fn()`, asked only then, is empty); a later conflict move reopens
     it (it is then the latest). Never on its own opening move: a strand of one move is open whatever that move is."""
-    if len(strand.moves) < 2 or not strand.moves[-1].terminal:
+    if len(strand.moves) < 2 or not _latest_move(strand).terminal:
         return False
     return not open_fn()
 
 
 def concluded(w: World, strand: Strand) -> bool:
-    """Rule (b) (`_concluded`) over a strand of the world reading, against `open_referents`."""
-    return _concluded(strand, lambda: open_referents(w, strand.parties, strand.referents))
+    """Rule (b) (`_concluded`) over a strand of the world reading, against `open_referents`; or one of its sides has nobody left (`strand_wiped_out`,
+    which ends it with no terminal move `[ASSUMPTION; Jordan to correct]`)."""
+    return strand_wiped_out(w, strand) is not None or _concluded(strand, lambda: open_referents(w, strand.parties, strand.referents, _own_moves(w, strand)))
 
 
 def flows_in(w: World, terminal: Optional[Callable] = None) -> Flows:
@@ -10301,6 +10399,7 @@ TENURE_OPENED = "tenure.opened"
 # A SEAT IS TAKEN BY AN OPENING (`confer`'s `tenure.opened`) OR BY AN HEIR'S CLAIM (`_eff_succeed` opens its `hold` under `succession.claimed`, never `tenure.opened`).
 SEAT_OPENING_KINDS = (TENURE_OPENED, "succession.claimed")
 ARREST_KIND, DETENTION_ENDED_KIND = "arrest.made", "detention.ended"
+CAPTURED_KIND = "person.captured"
 ERA_BUILT = "era@built"            # the id of the first era while it holds no move (every other id is an Event's)
 
 
@@ -10396,17 +10495,24 @@ def _troubled_turns(w: World, rd: _StrifeReading, strands: tuple) -> list:
         if s.rung not in rd.realm:
             continue
         began, up, opens = False, False, None
+        wiped = strand_wiped_out(w, s)
         for k, m in enumerate(s.moves):
+            if wiped is not None and (m.index > wiped[0] or (m.index == wiped[0] and not m.opens)):
+                break                                            # over at that death: no later move (none opens) stirs it again
+            if m.kind in KNOWN_RESTRAINT_ENDED_KINDS and not m.terminal:
+                continue
             began = began or (m.opens and m.kind not in CONTENT_OPENING_KINDS)
             if not began:
                 continue
             ended = False
             if k >= 1 and m.terminal:
-                opens = open_referents(w, s.parties, s.referents) if opens is None else opens
+                opens = open_referents(w, s.parties, s.referents, _own_moves(w, s)) if opens is None else opens
                 ended = not opens
             if up == ended:                                  # standing flips: it was up and ended, or was down and a move reopens it
                 out.append(Turn(m.event, m.index, ERA_TROUBLED, up, not up))
                 up = not up
+        if up and wiped is not None:                             # S3d: a side with nobody left ends it with no terminal move
+            out.append(Turn(wiped[1].id, wiped[0], ERA_TROUBLED, True, False))
     return out
 
 
@@ -10655,6 +10761,54 @@ def troubles(w: World) -> list:
         else:
             standing[(cond, matter)] = len(out)
             out.append(Trouble(cond, opening.place, opening.sides, e.id, e.emitted_at, None, None, cond in MAJOR_TROUBLES))
+    return _trouble_over(w, out)
+
+
+def _own_restraints(w: World, t: Trouble, strands: tuple, openers: dict) -> list:
+    """The restraints `t`'s own acts made (S3d): the act that opened each is a move of a strand that also holds one of the trouble's Events,
+    or it was a taking by force (`person.captured`) between its two sides while it stood `[ASSUMPTION; Jordan to correct]`: a side is a
+    faction, or for a contest a claimant."""
+    mine = {t.opened, t.closed} - {None}
+    events = frozenset(m.event for s in strands if mine & _move_events(s) for m in s.moves)
+    until = w.tick if t.closed_season is None else t.closed_season
+    out = []
+    for tenure, e in openers.values():
+        if e.id in events and e.emitted_at <= until:                # a later act of the same strand does not reopen an old trouble
+            out.append(tenure)
+        elif e.kind == CAPTURED_KIND and t.opened_season <= e.emitted_at <= until:
+            a = causing_act(w, e)
+            if a is None:
+                continue
+            captor, captive = (x if x in t.sides else faction_of(w, x) for x in (a.actor, tenure.subject))
+            if captive in t.sides and (a.actor not in w.persons or (captor != captive and captor in t.sides)):
+                out.append(tenure)
+    return out
+
+
+def _trouble_over(w: World, rows: list) -> list:
+    """WHEN IT IS OVER (S3d). A row its reader closed stands on while a restraint its own acts made is in force, and is closed by the Event that
+    ended the last of them; a contest one of whose claimants is wiped out (`_wiped_out`) is over at that death. Silence closes nothing."""
+    openers = restraint_openers(w)
+    strands = flows_in(w).strands if openers else ()
+    deaths = _deaths(w)
+    at = {e.id: i for i, e in enumerate(w.log)}
+    out = []
+    for t in rows:
+        if t.closed is not None and openers:
+            own = _own_restraints(w, t, strands, openers)
+            if any(x.live for x in own):
+                t = t._replace(closed=None, closed_season=None)
+            else:
+                ids = {x.id for x in own}
+                for i, e in enumerate(w.log):
+                    if i > at[t.closed] and any(c.subject in ids and c.field == "until" for c in e.changes):
+                        t = t._replace(closed=e.id, closed_season=e.emitted_at)
+        gone = [x for x in t.sides if t.kind == "contested" and _wiped_out(w, frozenset((x,)), deaths)]
+        if gone:                                                 # nobody left on a side: over at that death, held captives or not
+            pos = max(min(deaths[x][0] for x in gone), at[t.opened])   # a claimant dead before the second claim: over as it opens
+            if t.closed is None or pos < at[t.closed]:
+                t = t._replace(closed=w.log[pos].id, closed_season=w.log[pos].emitted_at)
+        out.append(t)
     return out
 
 
@@ -10967,9 +11121,9 @@ def strand_facts_known(w: World, p: Person, strands: tuple, rd: Optional[_Strife
                   flow_capacity(w.rungs[s.rung].kind) if s.rung is not None else 0) for s in strands)
 
 
-def open_referents_known(w: World, p: Person, referents, rd: Optional[_StrifeReading] = None) -> list:
+def open_referents_known(w: World, p: Person, referents, rd: Optional[_StrifeReading] = None, moves: frozenset = frozenset()) -> list:
     """The person-side A10 test, AS HIS LEDGER HOLDS IT (named gap (1), above): each referent he holds under a
-    live restraint, as `("restrained", x)` -- an `arrest.made` claim on `x`, `x` a PRISONER (the subject of a
+    live restraint THAT THE FLOW'S OWN ACTS MADE (S3d; `moves` are its claims), as `("restrained", x)` -- an `arrest.made` claim on `x`, `x` a PRISONER (the subject of a
     `RESTRAINT_KINDS` Tenure, B27.03) not seen acting in that lap, and no release claim on `x` landed after it. The docket and war
     arms have no ledger source and are dropped. `w` is read for the tenure index only (`rd`'s, when a reading
     passes one), and only for an edge's kind and subject (immutable): never whether the edge, or anyone on it, is live. Empty
@@ -10983,7 +11137,7 @@ def open_referents_known(w: World, p: Person, referents, rd: Optional[_StrifeRea
     live: set = set()
     for c in _ledger_in_order(p, lambda c: c.subject in refs and c.value is True):
         if c.predicate in KNOWN_RESTRAINT_KINDS:
-            if not any((c.subject, st) in acting.get((c.when, c.lap), ()) for st in _KIND_STRATA[c.predicate]):
+            if c.id in moves and not any((c.subject, st) in acting.get((c.when, c.lap), ()) for st in _KIND_STRATA[c.predicate]):
                 live.add(c.subject)
         elif c.predicate in KNOWN_RESTRAINT_ENDED_KINDS:
             live.discard(c.subject)
@@ -11003,7 +11157,7 @@ def concluded_known(w: World, p: Person, strand: Strand, rd: Optional[_StrifeRea
     if missing:
         raise InstrumentDefect(f"concluded_known: strand {strand.id!r} is not {p.id}'s reading "
                                "(read his strands with `flows_known`)")
-    return _concluded(strand, lambda: open_referents_known(w, p, strand.referents, rd))
+    return _concluded(strand, lambda: open_referents_known(w, p, strand.referents, rd, _move_events(strand)))
 
 
 # B38.64 (`30_WR_C` commit 2): a strand's STATE in the world reading. Landed here, not in the harness, so a loop step may read it (B51.05's lapse).
@@ -11036,7 +11190,7 @@ def strand_state(w: World, strand: Strand, known: dict, rd: Optional[_StrifeRead
 
 def _passed_out_of_use(w: World, strand: Strand) -> bool:
     """B51.05 (J-2): THE TWO CONJUNCTS OF A LAPSE THAT NEED NO PERSON'S READING -- `Fixtures strand_lapse` is set; the strand has NO OPEN REFERENT (`open_referents`, the test `concluded` applies, called
-    and not copied: no live restraint on a party, no `at_war` among their factions, no docketed matter on its referents); and its LAST MOVE is `strand_lapse` or more seasons old (`Event.emitted_at`
+    and not copied: no live restraint its own acts made, no `at_war` among their factions, no docketed matter on its referents); and its LAST MOVE is `strand_lapse` or more seasons old (`Event.emitted_at`
     against `w.tick`; the count starts at the last move and a new move resets it). `strand` is of the world reading (`flows_in(w)`), whose `Move.index` is a position in `w.log`.
     A last move the log does not hold at that index (a hand-planted strand) has no beginning to count from and does not lapse: an unknown age is not an old one (`lapsing_items`' precedent).
     The third conjunct, that no living person holds it (`held_by_anyone`), is the caller's: it is the dear one."""
@@ -11046,7 +11200,7 @@ def _passed_out_of_use(w: World, strand: Strand) -> bool:
     last = max(strand.moves, key=lambda m: m.index)
     if not 0 <= last.index < len(w.log) or w.log[last.index].id != last.event:
         return False
-    return w.tick - w.log[last.index].emitted_at >= lapse and not open_referents(w, strand.parties, strand.referents)
+    return w.tick - w.log[last.index].emitted_at >= lapse and not open_referents(w, strand.parties, strand.referents, _own_moves(w, strand))
 
 
 def lazy_known(w: World) -> Callable:
