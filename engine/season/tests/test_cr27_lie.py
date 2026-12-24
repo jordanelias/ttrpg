@@ -334,8 +334,8 @@ def test_unshared_first_prefers_a_deed_to_a_quantity_to_an_existence_reading():
     fx = DEFAULT_FIXTURES.sweep("said_slant", "unshared_first")
     assert said_of([d, q, e], "S", fx).predicate == deed
     assert said_of([q, e], "S", fx).predicate == "stores:grain"
-    assert said_of([e], "S", fx) is None                                            # v17 NEWS/2: that something exists is never news, even when it is all he holds
-    assert said_of([d, q, e], "S", DEFAULT_FIXTURES).predicate != "exists:Person"     # v17 NEWS/2: nor at `newest`, where it is the newest thing he holds
+    assert said_of([e], "S", fx).predicate == "exists:Person"                       # an existence reading is still said when it is all he holds (`other`)
+    assert said_of([d, q, e], "S", DEFAULT_FIXTURES).predicate == "stores:grain"      # v17 NEWS/2: nor does `newest` say it while he holds anything else
 
 
 
@@ -369,8 +369,8 @@ def test_partial_telling_passes_an_existence_reading_whole():
 
 def test_a_hand_built_lie_on_a_man_s_existence_declines_the_hearers_challenge_only_as_the_negation_it_is(monkeypatch):
     """`p1c_exists.py` (i), the lie produced by a hand-built `lie` and not a plant: T tells HOLDER `(p_other, exists:Person, v)`. After the lie HOLDER holds the
-    negation `0` and his own ledger contradicts a `challenge` on `p_other` (§F1 clause 4: no such Candidate forms). The control: T is offered no `tell` of it
-    (v17 NEWS/2: that something exists is never news) and HOLDER, told nothing, declines nothing. Before B11.51 the lie said `2`, which `exists` reads as `>= 1` -- a lie that declined nothing."""
+    negation `0` and his own ledger contradicts a `challenge` on `p_other` (§F1 clause 4: no such Candidate forms); after a `tell` (the control) he holds `1`
+    and it does not. Before B11.51 the lie said `2`, which `exists` reads as `>= 1` -- a lie that declined nothing."""
     def hearer_declines_the_challenge(verb):
         w = _world()
         w.persons[T].ledger[:] = [c for c in w.persons[T].ledger if (c.subject, c.predicate) != ("p_other", "exists:Person")]
@@ -380,11 +380,7 @@ def test_a_hand_built_lie_on_a_man_s_existence_declines_the_hearers_challenge_on
         assert len(told) == 1, told
         return told[0].value, PQ.belief_contradicts(w.persons[HOLDER], VERB_TABLE["challenge"], "p_other", {"subject": "p_other"})
     assert hearer_declines_the_challenge("lie") == (0, True)
-    w = _world()
-    w.persons[T].ledger[:] = [c for c in w.persons[T].ledger if (c.subject, c.predicate) != ("p_other", "exists:Person")]
-    w.persons[T].ledger.append(Claim("c_exists", T, "p_other", "exists:Person", 1, 0, "firsthand", 80, "own"))
-    assert _candidate(w, "tell", HOLDER, "p_other") is None
-    assert not PQ.belief_contradicts(w.persons[HOLDER], VERB_TABLE["challenge"], "p_other", {"subject": "p_other"})
+    assert hearer_declines_the_challenge("tell") == (1, False)
 
 
 # ---- a hearer who knows the figure hears it as he holds it (v12 B11.55, `16_PESSIMIST_SC_E` edit 1) ----------------
