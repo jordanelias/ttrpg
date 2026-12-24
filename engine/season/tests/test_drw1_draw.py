@@ -15,6 +15,7 @@ import pytest
 from ..boot.realm import build_realm
 from ..data import tensions
 from ..gaps import Forbidden, Unspecified
+from ..loop import matter
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..state.world import WriteClass
@@ -58,6 +59,10 @@ def test_a_card_that_names_a_place_or_an_unlisted_kind_condition_or_scale_is_ref
         _deck(_card("c_scale", scale="realm"))
     with pytest.raises(Unspecified, match=r"no seat of"):
         _deck(_card("c_seat", family="outside", kind="seat", condition="seat_held_free", scale="realm", seat="off_nobody"))
+    for effect in ({"kind": "yield_scale", "territory": "T4", "scale": 0.5},
+                   {"kind": "seed_fact", "holders": ["NPC-083"], "subject": "x", "predicate": "y"}):
+        with pytest.raises(Forbidden, match=r"on a card MATTER draws"):
+            _deck({**_card("c_eff"), "effects": [effect]})
     with pytest.raises(Forbidden, match=r"does not read"):
         _deck({"id": "c_start", "family": "grievance", "text": "t", "source": "s", "effects": [], "where": {"kind": "territory"}})
 
@@ -141,3 +146,19 @@ def test_every_kind_of_place_is_found_and_each_card_falls_where_its_condition_ho
         with tensions.deck_replaced(_deck(_card("c_k", kind=kind, condition=condition, scale=scale))):
             _matter(w, d, 8)                             # two years: a year of poor spells everywhere is possible
         assert _draws(w), (kind, condition)
+
+
+def test_each_condition_refuses_some_place_of_its_kind():
+    w = build_realm(0, tensions=False, wound=True)
+    full = next(r for r in matter.PLACE_FINDERS["settlement"](w) if world_q.demanded(w, r).get("grain"))
+    w.rungs[full].stores = {**(w.rungs[full].stores or {}), "grain": 100 * world_q.demanded(w, full)["grain"]}     # a full granary
+    for kind, condition, scale in (("territory", "borders_broken_site", "territory"), ("settlement", "stores_above_two_seasons", "settlement"),
+                                   ("household", "hungry_and_lived_in", "household")):
+        card, = _deck(_card("c_k", kind=kind, condition=condition, scale=scale))
+        held = matter._places_for(w, card, {})
+        assert 0 < len(held) < len(matter.PLACE_FINDERS[kind](w)), (kind, condition, len(held))
+    poor = w.fixtures.get("season_spell_draw")
+    assert poor, "the spell is drawn"
+    w.fixtures = w.fixtures.sweep("season_spell_draw", (1,))          # every region's year is poor
+    card, = _deck(_card("c_k", kind="farming_territory", condition="not_poor_year"))
+    assert matter._places_for(w, card, {}) == []

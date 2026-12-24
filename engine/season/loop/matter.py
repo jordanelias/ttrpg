@@ -1,4 +1,4 @@
-"""`loop/matter.py` -- MATTER -- barrier 2. `04 §A.2`: owns the three motions and the maturation of declared terms; emits per matrix row; token MATTER. (A Record's act-declared stages, and -- since plan position `17b` -- a Tenure's declared `term`.)
+"""`loop/matter.py` -- MATTER -- barrier 2. `04 §A.2`: owns the motions of `01_AXIOMS.md` AX-5 and the maturation of declared terms; emits per matrix row; token MATTER. (A Record's act-declared stages, and -- since plan position `17b` -- a Tenure's declared `term`.)
 
 ⚠ **THE BODY IS THE DRIVER'S OWN, BOUND BACK ONTO THE CLASS -- NOT A DELEGATING STUB.**
 `loop/driver.py` ends with `SeasonDriver.matter = matter`, so `SeasonDriver.matter` IS this
@@ -1016,7 +1016,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
 
     # -- THE SHORTFALL FALLS A BODY (item 3b) -----------------------------------
     #
-    # ⚠⚠ `AX-5` NAMES THREE SELF-MOTIONS: matter wears, memory decays, a body falls. The write
+    # ⚠⚠ `AX-5` NAMES THE WORLD'S SELF-MOTIONS, among them: matter wears, memory decays, a body falls. The write
     # matrix licenses `(Person, body)` at `[MAT, RES]` (`social: false`, emitting `body.changed` /
     # `person.died`), and this is the producer at MATTER, so an empty larder is a fact about
     # somebody and not a number in a trace.

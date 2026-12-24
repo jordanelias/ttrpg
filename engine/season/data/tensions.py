@@ -217,6 +217,9 @@ def _card(row, base: dict) -> Card:
         if kind in ("seed_fact", "set_spell") and family == "tension":
             _refuse(Forbidden, cid, f"a `{kind}` effect on a tension card, which the world's making would draw and not apply",
                     "a card of another family, in deck/*.yaml")
+        if family in DRAWN_FAMILIES and kind in ("goal", "seed_fact", "yield_scale"):
+            _refuse(Forbidden, cid, f"a `{kind}` effect on a card MATTER draws names a person or a particular territory",
+                    "an effect that falls on the card's own place")
         if kind == "goal":
             goals.append(_goal_effect(cid, left))
         elif kind == "seed_fact":
