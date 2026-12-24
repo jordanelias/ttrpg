@@ -851,9 +851,9 @@ def citable_to(w: World, p: Person, matter: str) -> tuple:
     case = case_file_for(w, matter)
     if case is None:
         return ()
-    # The case file is the matter itself and proves nothing about it; a Record counts only for the matter its own content is about (`options._opening_set` reads it so).
+    # The case file is citable (`filings` admits it: a judge who holds nothing else still has it to file); any other Record counts only for the matter its own content is about (`options._opening_set` reads it so).
     about = sorted(r for r in held_record_ids(w, p)
-                   if r != case and isinstance(w.records[r].subject_matter, dict) and w.records[r].subject_matter.get("terms") == matter)
+                   if r == case or (isinstance(w.records[r].subject_matter, dict) and w.records[r].subject_matter.get("terms") == matter))
     p_ids = [c.id for c in held_cites(p.ledger, matter)] + about
     wanted = set(p_ids)
     said = {c.id: cited_said(c) for c in p.ledger if c.id in wanted}
