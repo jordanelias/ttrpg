@@ -13,19 +13,18 @@ it, but for `fall_due` (v17 M.D3) and `work_due` (v17 M.D8), which the driver ha
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import Optional
 
 from ..data.days import FIRST_DAY, MET, WORK, YES, day_after, day_from, due_day, stretch_days
 from ..data.matrix import Step
 from ..data.rosters import APPROACH_LAPSED
-from ..data.requires import Observation
-from ..data.verbs import act_key
 from ..queries import world_q
 from ..queries.world_q import FIRED_KIND
-from ..state.carriers import Asked, Event, Person, Scene, Underway, in_custody, subject_of
+from ..state.carriers import Asked, Event, Scene, in_custody
 from ..state.gate import Token
 from ..state.ids import H, ROOT
 from ..trace_log import TRACE
+from .deliberate import id_on_day
+from .effects_shared import set_under_way
 from .effects_migration import arrival, turning_back
 
 
@@ -38,13 +37,6 @@ def _reslot(w, item: dict, slot: dict) -> None:
 
 
 # -- LONG WORK (v17 M.D8) -- the ACTS token, at the head of each day the driver folds: `fall_due`'s departure from `04` §A.2's row for this module, and for its reason (CONVENTION) ------
-def set_under_way(w, token: Token, p: Person, u: Optional[Underway]) -> None:
-    """The one writer of `Person.under_way`. What it replaces with nothing is kept until the stretch's WITNESS has run (`World._ended`)."""
-    if u is None:
-        w._ended.append((p.id, p.under_way))
-    w.write("under_way", token, lambda: setattr(p, "under_way", u), record_kind="Person", fieldname="under_way", driver="Act", actor=p.id)
-
-
 def work_due(w, token: Token, day: int, scenes: dict) -> tuple:
     """v17 M.D8: `(the scenes of `day` that can happen, the acts of long work that ends today, {person: days he gives to others from today})`, before the day is folded.
 
@@ -53,6 +45,7 @@ def work_due(w, token: Token, day: int, scenes: dict) -> tuple:
     are both counted. Work that no longer holds him ends with nothing left (`world_q.at_work`). Work whose last day this is, is handed over to be folded; a watch, folded on its first day, just ends."""
     w.step, w.frozen = Step.RESOLVE, False
     w.discard_caches()
+    w._last_watch.clear()
     held = {}
     for p in w.persons.values():
         if p.under_way is None or p.under_way.place is None:        # a journey (M.D1) is held in no place
@@ -74,8 +67,8 @@ def work_due(w, token: Token, day: int, scenes: dict) -> tuple:
             given[sc.actor] = max(given.get(sc.actor, 0), sc.days)
         kept[sid] = sc
         # Whoever gave him the day is counted with him: one who was asked and said yes, or one a fight is brought to, who is not asked.
-        others = ([sc.asked.who] if sc.asked.said == YES else []) if sc.asked is not None else [
-            world_q.other_party(w, a.verb, a.payload) for a in sc.acts if a.form == MET and sc.actor in w.persons]
+        others = [] if sc.actor not in w.persons else ([sc.asked.who] if sc.asked.said == YES else []) if sc.asked is not None else [        # a visitor who died before the day gives nobody one
+            world_q.other_party(w, a.verb, a.payload) for a in sc.acts if a.form == MET]
         for other in others:
             if (other in held or other in begins) and other != sc.actor and other in w.persons and world_q.stand_together(w, sc.actor, other):
                 given[other] = max(given.get(other, 0), sc.days)
@@ -88,6 +81,7 @@ def work_due(w, token: Token, day: int, scenes: dict) -> tuple:
             if u.act.form == WORK and u.act.id not in w.acts:
                 ends.append(replace(u.act, day=day))          # `loop/resolve.py::resolve` clears the state as it folds the act
             else:
+                w._last_watch.add(u.act.id)                   # it lasts through today (`epistemic.py::_watches`)
                 set_under_way(w, token, p, None)
     return kept, ends, given
 
@@ -198,34 +192,23 @@ def fall_due(self, token: Token, day: int) -> tuple:
     if not due:
         return [], []
     w.step, w.frozen = Step.RESOLVE, False          # barrier 3's own writes, a moment before RESOLVE opens the day: a departure from `04` §A.2's row for this module, whose token is CALENDAR's (CONVENTION)
-    w.write("booked", token, lambda: w.booked.__setitem__(slice(None), [b for b in w.booked if b not in due]),
+    w.write("booked", token, lambda: w.booked.__setitem__(slice(None), [b for b in w.booked if (b["season"], b["day"]) != (w.tick, day)]),
             record_kind="Booking", fieldname="day", driver="Event")
     events, scenes = [], []
     for b in due:
         asking, asker, asked = w.acts.get(b["act"]), b["asker"], b["asked"]
-        missing = [(who, why) for who in (asked, asker) if (why := _not_there(w, who))]
-        if not missing and not world_q.stand_together(w, asker, asked):
-            missing = [(asked, "elsewhere")]
+        missing = [(who, "held") for who in (asked, asker) if who in w.persons and in_custody(w.persons[who].tenures)] or world_q.missing_from(w, asker, asked, b["at"])
         if missing:
-            read = tuple(o for who, why in missing for o in ((Observation(who, APPROACH_LAPSED, why),)
-                                                             + ((Observation(who, "exists:Person", 0),) if why == "dead" else ())))
-            e = Event(H(w.world_seed, w.tick, asker, f"{APPROACH_LAPSED}:{asking.id}"), APPROACH_LAPSED, [], [asking.id], w.tick, observed=read)
+            e = Event(H(w.world_seed, w.tick, asker, f"{APPROACH_LAPSED}:{asking.id}"), APPROACH_LAPSED, [], [asking.id], w.tick, observed=world_q.lapse_reads(missing))
             self.act_of[e.id], self._asked[e.id] = asking, asked
             events.append(e)
             continue
-        was = w.acts.scene_of(asking.id)
         sid = H(w.world_seed, w.tick, asker, f"scene:booked:{asking.id}")
-        acts = [replace(a, id=H(w.world_seed, w.tick, asker, f"act:{a.verb}:{act_key(a.verb, subject_of(a), a.payload)}:d{day}"), scene=sid, day=day, prompt=None)
+        acts = [replace(a, id=id_on_day(a, day, w), scene=sid, day=day, prompt=None)
                 for a in b["acts"]]
-        scenes.append(Scene(sid, asker, acts, occasion=None if was is None else was.occasion, day=day, days=b["days"],
+        scenes.append(Scene(sid, asker, acts, occasion=b["occasion"], decided=b["decided"], forgone=b["forgone"], day=day, days=b["days"],
                             asked=Asked(asked, YES, (w.tick, day), b["days"])))
     return events, scenes
-
-
-def _not_there(w, pid: str) -> str:
-    """Why a person cannot be met at all: dead, or held; "" where they can."""
-    p = w.persons.get(pid)
-    return "dead" if p is None else "held" if in_custody(p.tenures) else ""
 
 
 # -- v17 M.D1 -- what somebody was in the middle of falls due -----------------------------------------

@@ -453,6 +453,9 @@ entries:
   event.act.ineligible: {canonical: "act ruled out", category: event_kind, enforce: warn}
   event.act.refused: {canonical: "act refused", category: event_kind, enforce: warn}
   event.appointment.resisted: {canonical: "appointment resisted", category: event_kind, enforce: warn}
+  event.approach.deferred: {canonical: "meeting put off", category: event_kind, enforce: warn}
+  event.approach.lapsed: {canonical: "meeting lapsed", category: event_kind, enforce: warn}
+  event.approach.refused: {canonical: "visitor turned away", category: event_kind, enforce: warn}
   event.argument.held: {canonical: "argument held its ground", category: event_kind, enforce: warn}
   event.argument.lost: {canonical: "argument lost", category: event_kind, enforce: warn}
   event.argument.moot: {canonical: "argument moot", category: event_kind, enforce: warn}
