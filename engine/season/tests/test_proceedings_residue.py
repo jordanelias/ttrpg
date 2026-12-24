@@ -33,7 +33,7 @@ from ..state.ids import draw_factory
 from .test_in10_record_operands import _resolve
 from .test_in12_step9 import ARGUER, HEARER, _argue, _argue_world, _kinds as _argue_kinds
 from .test_cr36_nomination import NOMINEE, PETITION, ROW as MOTION_ROW, _court, _determine as _motion
-from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _determine, _row_disposing, _fold, _kinds, _open, _ready, _world as _world_ready          # noqa: F401  (the fixture and its acts)
+from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _determine, _row_disposing, _fold, _kinds, _open, _ready, _wronged, _world as _world_ready          # noqa: F401  (the fixture and its acts)
 
 pytestmark = [pytest.mark.flat_fold, pytest.mark.notice_off]
 
@@ -176,6 +176,7 @@ def test_no_case_is_opened_on_its_actor():
     the hand-built self act (`case.refused`, opening nothing)."""
     w, d = _world_ready()
     duke = w.persons[DUKE]
+    _wronged(w, DUKE, PARTY)                                       # v17 OFFER/2: and on a man only where he holds a wrong of him
     formed = {}
     for matter in (DUKE, PARTY):
         q = Question("q_self", "claim_landed", (matter,), matter, classes=((matter, VERB_TABLE["open_case"].referent_class),))
