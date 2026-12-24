@@ -31,6 +31,7 @@ from ..gaps import Unspecified
 from ..boot import realm as boot_realm
 from ..boot.realm import VENUES, _load, build_realm, mint_planned_works, resolve_anchor
 from ..data.fixtures import DEFAULT_FIXTURES
+from ..harness.probes import apparatus_receipt
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..state.carriers import Act
@@ -98,7 +99,7 @@ def test_the_shipped_rows_mint_one_works_each_held_by_the_seat_they_name(monkeyp
     assert {DWELLING_WORKS, HEARTH_WORKS} <= set(works), sorted(works)
     hearth, dwelling = works[HEARTH_WORKS], works[DWELLING_WORKS]
     assert hearth.subject_matter == {"plan": "hearth", "at": "set_s_002"} and hearth.rung == "set_s_002"
-    assert dwelling.subject_matter == {"plan": "dwelling", "at": "b_s_001_court"} and dwelling.rung == "set_s_001"
+    assert dwelling.subject_matter == {"plan": "dwelling", "at": "b_s_001_court"} and dwelling.rung == "set_s_008"
     assert [s[:2] for s in hearth.stages] == [(1, "term1"), (2, "term2"), (3, "term3")]
     assert world_q.hold_force(w, HEARTH_WORKS).subject == DUKE
     assert world_q.hold_force(w, DWELLING_WORKS).subject == STEWARD
@@ -150,12 +151,12 @@ def test_the_masters_found_and_build_execute_on_the_planned_works_and_a_stranger
     """After the tick-0 yield the paying settlements hold the stake and the timber. The Duke's `found` of
     his works makes a `hearth` Rung under Auerheim (`rung.founded`, his `hold` on it, the grain staked out of
     `set_s_002`); the Steward's `build` stands a `dwelling` Site at the Royal Court at condition 0 (`site.built`,
-    the timber consumed out of `set_s_001`). CONTROL: the Steward is not the hearth works' master, the Duke is
+    the timber consumed out of `set_s_008`). CONTROL: the Steward is not the hearth works' master, the Duke is
     not the dwelling works' -- each is refused on the other's works, and nothing is made."""
-    # B12a.99: pinned to the `uniform` endowment arm (every settlement a harbour and a seam, as B12a.54's `test_hunger.py`): the shipped `ground` leaves nothing short and holds no seam in S-001, from which the timber for the Royal Court is paid (`set_s_001` is in T1, whose `ground` row is a harbour alone)
+    # B12a.99: pinned to the `uniform` endowment arm (every settlement a harbour and a seam, as B12a.54's `test_hunger.py`)
     w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform"))
     d = _tick0(w)
-    assert w.rungs["set_s_002"].stores.get("grain", 0) >= 10 and w.rungs["set_s_001"].stores.get("timber", 0) >= 10
+    assert w.rungs["set_s_002"].stores.get("grain", 0) >= 10 and w.rungs["set_s_008"].stores.get("timber", 0) >= 10
     rungs, sites = len(w.rungs), len(w.sites)
     assert _kinds(_fold(w, d, Act(id="x1", actor=STEWARD, verb="found", payload={"subject": HEARTH_WORKS}))) \
         == ["found.refused"]
@@ -169,12 +170,40 @@ def test_the_masters_found_and_build_execute_on_the_planned_works_and_a_stranger
     assert founded.kind == "hearth" and founded.stores.get("grain") == 10
     assert w.rungs["set_s_002"].stores["grain"] == grain - 10
     assert world_q.hold_force(w, founded.id).subject == DUKE
-    timber = w.rungs["set_s_001"].stores["timber"]
+    timber = w.rungs["set_s_008"].stores["timber"]
     out = _fold(w, d, Act(id="b1", actor=STEWARD, verb="build", payload={"subject": DWELLING_WORKS}))
     assert _kinds(out) == ["site.built"], _kinds(out)
     built = w.sites[f"dwelling:{DWELLING_WORKS}"]
     assert (built.rung, built.kind, built.condition) == ("b_s_001_court", "dwelling", 0)
-    assert w.rungs["set_s_001"].stores.get("timber", 0) == timber - 10      # B12b.28: an emptied kind is dropped, read as 0
+    assert w.rungs["set_s_008"].stores.get("timber", 0) == timber - 10      # B12b.28: an emptied kind is dropped, read as 0
+
+
+def test_the_court_dwelling_is_payable_where_the_shipped_world_puts_its_price():
+    """GOODS/1: the court works' paying settlement holds the timber in the SHIPPED (`ground`) world, so the Steward's
+    `build` stands the dwelling there instead of refusing at the write."""
+    w = build_realm(0)
+    d = _tick0(w)
+    payer = w.records[DWELLING_WORKS].rung
+    assert w.rungs[payer].stores.get("timber", 0) >= 10, (payer, w.rungs[payer].stores)
+    out = _fold(w, d, Act(id="b1", actor=STEWARD, verb="build", payload={"subject": DWELLING_WORKS}))
+    assert _kinds(out) == ["site.built"], _kinds(out)
+
+
+def test_a_new_fabric_is_worked_by_who_stands_at_it_and_not_by_one_who_does_not():
+    """GOODS/1: `work` asks that the actor be present at the site (`restore`'s relation), not that the fabric clear a
+    floor: a harbour standing at condition 0 is worked by someone there, and refused to someone elsewhere."""
+    w = build_realm(0)
+    d = _tick0(w)
+    site = next(s for s in sorted(w.sites.values(), key=lambda s: s.id)
+                if s.kind == "harbour" and world_q.presence(w, s.rung))
+    site.condition = 0
+    here = world_q.presence(w, site.rung)[0]
+    away = next(p for p in sorted(w.persons) if world_q.place_of(w, p) not in (None, site.rung))
+    def work(aid, who):
+        return _fold(w, d, Act(id=aid, actor=who, verb="work", payload={"site": site.id},
+                               changes=[apparatus_receipt(w, site.id, "alter", "Act", "condition", 1)]))
+    assert _kinds(work("wk_away", away)) == ["work.unavailable"] and site.condition == 0
+    assert _kinds(work("wk_here", here)) == ["site.worked"] and site.condition > 0
 
 
 def test_matter_ripens_a_planned_works_terms_with_root_as_their_cause():

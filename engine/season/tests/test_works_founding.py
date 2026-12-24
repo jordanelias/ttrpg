@@ -119,7 +119,7 @@ def _ripen(w, d, n):
         _season(w, d)
 
 
-def _work(key, actor=ABSENT, site=HARBOUR):
+def _work(key, actor=PRESENT, site=HARBOUR):
     return Act(id=key, actor=actor, verb="work", payload={"site": site})
 
 
@@ -270,7 +270,7 @@ def test_24e_the_declared_delta_still_wins_and_the_ceiling_bounds_its_rise_but_n
             _declare(w, d, "wk", "harbour", SETTLEMENT)
         harbour = w.sites[HARBOUR]
         harbour.condition = 900
-        out = _fold(w, d, Act(id="wd", actor=ABSENT, verb="work", payload={"site": HARBOUR},
+        out = _fold(w, d, Act(id="wd", actor=PRESENT, verb="work", payload={"site": HARBOUR},
                               changes=[P.apparatus_receipt(w, HARBOUR, "alter", "Act", "condition", 5)]))
         assert _kinds(out) == kinds and harbour.condition == expect, (with_works, _kinds(out),
                                                                         harbour.condition)
@@ -731,6 +731,7 @@ def test_in45_work_forms_on_what_the_question_names_and_never_reaches_the_site_a
         binds `site` to the Rung `S`, and the act is still `work.unavailable`. No mapping of
         `{plan, at}` onto the closed eight names a Site. (Read on the classless row as above: the
         shipped row never forms on the Record, so the mapping has nothing to re-aim.)"""
+    import dataclasses
     w, d = _world()
     d.witness(mint_token(w, WriteClass.INTERIOR), _declare(w, d, "wk", "harbour", SETTLEMENT, terms=1))
     _ripen(w, d, 1)
@@ -738,9 +739,9 @@ def test_in45_work_forms_on_what_the_question_names_and_never_reaches_the_site_a
     harbour.condition, seam.condition = 500, 500
     (on_harbour,) = _formed_on(w, ABSENT, HARBOUR, ("work",), klass="Unfinished")
     assert on_harbour.payload["site"] == HARBOUR
-    assert _kinds(_fold(w, d, on_harbour)) == ["site.worked"] and harbour.condition == 1000
+    assert _kinds(_fold(w, d, dataclasses.replace(on_harbour, actor=PRESENT))) == ["site.worked"] and harbour.condition == 1000
     (on_seam,) = _formed_on(w, ABSENT, "site_seam", ("work",), klass="Unfinished")
-    assert _kinds(_fold(w, d, on_seam)) == ["work.unavailable"] and seam.condition == 500
+    assert _kinds(_fold(w, d, dataclasses.replace(on_seam, actor=PRESENT))) == ["work.unavailable"] and seam.condition == 500
     harbour.condition = 500
     # The question about the works' CONTENT claim. That claim is what the candidate reads
     # (`_from_content_claim`, by `q.about`).
@@ -749,13 +750,12 @@ def test_in45_work_forms_on_what_the_question_names_and_never_reaches_the_site_a
     q = next(q for q in world_q.questions_for(w, w.persons[ABSENT], since=(0, 0))
              if q.referents == ("wk",) and q.about in content)
     assert _formed_on(w, ABSENT, "wk", ("work",), q=q) == []      # v10 REM-22: the class declines the Record
-    import dataclasses
     classless = {**_options.VERB_TABLE,
                  "work": dataclasses.replace(_options.VERB_TABLE["work"], referent_class="")}
     monkeypatch.setattr(_options, "VERB_TABLE", classless)        # the row as it stood before REM-22
     (on_works,) = _formed_on(w, ABSENT, "wk", ("work",), q=q)
     assert on_works.payload["site"] == "wk"
-    assert _kinds(_fold(w, d, on_works)) == ["work.unavailable"] and harbour.condition == 500
+    assert _kinds(_fold(w, d, dataclasses.replace(on_works, actor=PRESENT))) == ["work.unavailable"] and harbour.condition == 500
     from ..data.requires import REQUIRES_OPERANDS, RECORD_SOURCED_OPERANDS, _check_record_sourced
     from ..data.rosters import RECORD_KIND_KEYS
     planted = {**RECORD_SOURCED_OPERANDS, "works": {"site": "at"}}
