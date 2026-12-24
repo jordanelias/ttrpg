@@ -239,13 +239,14 @@ def test_in09_a_claim_on_a_person_or_a_text_answers_no_writ(verb):
 
 @pytest.mark.parametrize("verb", THREE)
 def test_in09_a_reader_of_the_terms_who_does_not_hold_the_writ_is_admitted(verb):
-    """A claim of its terms is the whole cell (§E3 `:430`, `:431`, `:432`); formation (5) is what offers
-    it to the holder alone in computed play. `construe` is the HOLDER's reading by that formation and not
-    by a `held_by` conjunct (the checkpoint's third conjunct, not ported: the module docstring)."""
-    w, d = _writ_for(verb)
+    """The cell asks no `held_by`: the addressee who has read the terms and holds no paper is admitted. ED-FA-0059 (change 14 (a)):
+    a reader the writ is not addressed to is refused."""
+    w, d = _writ_for(verb)                     # addressed to HOLDER
     _read_terms(w, OTHER)
     _reads_otherwise(w, verb, OTHER)
-    assert _fold(w, d, OTHER, verb, WRIT, "c3") == [EMITS[verb]]
+    assert _fold(w, d, OTHER, verb, WRIT, "c3") == [REFUSAL[verb]]
+    w.records[WRIT].subject_matter = {**w.records[WRIT].subject_matter, "to": [OTHER]}
+    assert _fold(w, d, OTHER, verb, WRIT, "c4") == [EMITS[verb]]
 
 
 # (5) FORMATION -------------------------------------------------------------------------------------

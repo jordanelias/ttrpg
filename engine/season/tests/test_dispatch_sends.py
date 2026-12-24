@@ -65,7 +65,8 @@ def _kinds(out):
 def test_a_complied_dispatch_moves_the_man_and_charges_him_the_leg():
     """The sender's act moves nobody: it deposits the order (a `dispensation` addressed to the man, `at` the place) and the man
     learns it. His `comply` is the act that moves him, through `_relocate`, and the journey is charged to him (`travel_leg`).
-    CONTROL: the same act before the answer, and a second `comply` on the order (he is there already) moves nothing."""
+    CONTROL: the same act before the answer; a second `comply` on the order is refused (ED-FA-0059: an order is answered once), and a
+    `comply` on a second order to the place he is now at moves nothing."""
     w, d = _world()
     sent = _dispatch(w, d, dest=TO)
     assert _kinds(sent) == ["order.given"], _kinds(sent)
@@ -79,7 +80,9 @@ def test_a_complied_dispatch_moves_the_man_and_charges_him_the_leg():
     assert _kinds(done) == ["compliance.given", "travel.ordered"], _kinds(done)
     assert _place(w, MAN) == TO, "his own comply moved him"
     assert w.persons[MAN].travel_leg == [TO], "and charged him the leg (`budget`'s distance penalty reads its length)"
-    again = _answer(w, d, "comply", rec.id, key="ans2")
+    assert _kinds(_answer(w, d, "comply", rec.id, key="ans2")) == ["compliance.impossible"], "answered once"
+    assert _kinds(_dispatch(w, d, key="d2", dest=TO)) == ["order.given"]
+    again = _answer(w, d, "comply", "rec:d2", key="ans3")
     assert _kinds(again) == ["compliance.given"] and w.persons[MAN].travel_leg == [TO], "already there: answered, nothing to go to"
 
 
