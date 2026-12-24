@@ -492,7 +492,7 @@ def test_the_organising_step_cuts_a_kind_into_units_none_past_the_ceiling():
 
 def test_each_op_writes_the_record_its_band_names():
     """B22.24's table, one case per cell: a Partial forms a raw unit, moves half (rounded up) and raws a body it more than doubles, sends half of a disbanded unit's men home, and sets
-    only the role and posture of an order; an Overwhelming clears `raw`. THE FALSIFIER: the `band` ignored reads the three bands as one record."""
+    only one field of an order, the first that differs; an Overwhelming clears `raw`. THE FALSIFIER: the `band` ignored reads the three bands as one record."""
     a = _drilled()
     forms = {b: _by(a, 'form', b, name='guard', troop_type='levy') for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')}
     assert [A_unit(forms[b], 'guard').get('raw', False) for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')] == [False, False, True]
@@ -506,10 +506,10 @@ def test_each_op_writes_the_record_its_band_names():
     # disband: the unit's 100 men and 60 trained; a Partial returns half of the unit's men and sends half home
     gone = {b: _by(a, 'disband', b, name='screen') for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')}
     assert [sum(n for _c, _t, n in gone[b]['trained']) for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')] == [160, 160, 110] and all(not gone[b]['units'] for b in gone)
-    # order: a Partial sets the role and the posture and leaves the target
+    # order: a Partial sets the first field that differs (the role) and leaves the rest (v17 ARMY/2)
     ordered = _by(a, 'order', 'PARTIAL', name='screen', role='Support', posture='hold', target='weakest')
     unit = A_unit(ordered, 'screen')
-    assert (unit['role'], unit['posture'], unit['target']) == ('Support', 'hold', None)
+    assert (unit['role'], unit['posture'], unit['target']) == ('Support', None, None)
     full = A_unit(_by(a, 'order', 'SUCCESS', name='screen', role='Support', posture='hold', target='weakest'), 'screen')
     assert (full['role'], full['posture'], full['target']) == ('Support', 'hold', 'weakest')
     assert len({str(forms[b]) for b in forms}) == 2 and len({str(gone[b]) for b in gone}) == 2, "the band reaches the record"
