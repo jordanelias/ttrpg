@@ -151,6 +151,14 @@ adoption is this session's (below).
   maps, threadwork, custom), traced through the whole history. It reports settlements done, readers
   running, and will send its hand-back when finished (head then `7640da972`).
 
+**Content session, final hand-back (received 2026-12-24 05:40 UTC).** #771 head `79b578b13`, complete, no
+addendum planned. Read `proposals/2026-12-23-content-and-events/00_head.md` first; parts 05 to 11 add
+contests, settlements, institutions, orders, custom, leaders, maps and threadwork. Jordan's rulings are
+recorded on that branch only: ED-IN-0517, ED-WR-0076 to 0081. Order of work, card design and everything
+marked proposed infill or recommended is not ratified. Waiting for Jordan (00_head §5): how far
+Parliament binds the sovereign; what the Holy See is and who elects; whether Hafenmark is on the sea; and
+a wiki export. Its findings are mostly single-reader and single-seed, and it ran no test suite.
+
 ## Not covered
 
 - The jurisdiction-research sessions: another project, not reachable from this repository.
