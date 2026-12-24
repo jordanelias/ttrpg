@@ -16,7 +16,7 @@ from ..decision import assemble
 from ..decision.options import opening_set
 from ..harness import scarce as S
 from ..queries import person_q, world_q
-from ..state.carriers import Claim
+from ..state.carriers import Claim, Tenure
 from .test_aggrieved import LORD, _grieved_town
 
 _ON, _OFF = DEFAULT_FIXTURES.sweep("cohort_moves_on", True), DEFAULT_FIXTURES.sweep("cohort_moves_on", False)
@@ -59,7 +59,7 @@ def test_a_named_person_is_unrestricted():
     assert formed["on"] - set(COHORT_MOVES), "control failed -- the named person forms nothing outside the roster"
 
 
-# ---- ED-SE-0076 (verb design change 21 (c)): the common people migrate only when hungry, homeless or in danger ------------------------------------------------
+# ---- Jordan 2026-12-24 (verb design change 21 (c)): the common people migrate only when hungry, homeless or in danger ------------------------------------------------
 
 _COHORT, _DEST = "cohort_set_s_016", "set_s_002"
 
@@ -101,6 +101,16 @@ def test_each_of_the_three_needs_offers_migrate(need):
         _hears(w, p, here, "march.declared", True)
     assert world_q.uprooted(w, p)
     assert "migrate" in _formed(w, p.id)
+
+
+def test_a_cohort_lodged_off_its_own_ground_may_still_settle():
+    """A Partial `migrate` moves where a cohort stands and leaves where it lives; it is not stuck there."""
+    w, p = _placed()
+    for t in p.tenures:
+        if t.kind == "contain":
+            t.until = w.tick
+    w.add_tenure(Tenure("t_lodged", p.id, "set_s_001", "contain", w.tick))
+    assert world_q.uprooted(w, p) and "migrate" in _formed(w, p.id)
 
 
 def test_a_named_person_migrates_with_no_need():

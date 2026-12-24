@@ -159,9 +159,8 @@ def test_in12_11_somebody_learns_of_the_razing():
     Event is handed to WITNESS directly because a season run after the fold fans only its own Events.
     POSITIVE CONTROL, same world: before the razing the march's `army.arrived` (act-caused, placed at
     the town) has observers, so an empty fan here would be the razing's, not the instrument's.
-    ⚠ MEASURED 2026-10-22, NOT PINNED: the razer's own `contain` closes in the razing write, so
-    `event_place` is `None` and the co-located channel admits nobody; the one observer is the razer
-    (`witness_key`), and the others who stood in the town learn nothing."""
+    ⚠ The razer's own `contain` closes in the razing write, so `event_place` is `None` and the
+    co-located channel admits nobody; `witness_key` admits the razer and those whose location it closed."""
     w = _occupy(build_realm(0))
     mode = w.fixtures.get("fan_out_mode")
     arrived = [e for e in w.log if e.kind == "army.arrived"][-1]
@@ -196,7 +195,7 @@ def test_in12_11_h228_what_stood_in_the_town_is_left_placeless_pinned_as_it_read
     assert TOWN not in w.rungs
 
 
-# ---- ED-SE-0076 (verb design change 21 (a), (b)): the razed may set out, and learn their place was destroyed ------------------------------------------------
+# ---- Jordan 2026-12-24 (verb design change 21 (a), (b)): the razed may set out, and learn their place was destroyed ------------------------------------------------
 
 def test_a_razed_resident_may_set_out_for_another_place():
     """A person with no location has no path by the ladder; he may set out for any rung all the same. The migration is folded at a planted band, so what is read

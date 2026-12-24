@@ -375,9 +375,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # OCCASIONS' NAMES (`Question.occasions`) -- `confer` only on a seat he believes vacant and his seat may fill, not on every seat he was told of. The roster names the
         # verb, never this line. His question and no World; it NARROWS and widens nothing. [ASSUMPTION; medium; Jordan to correct; revert: drop the key.]
         named_for = OCCASION_NARROWS.get(verb)
-        # ED-SE-0076 (`cohorts_only: true`): AND FOR THE COMMON PEOPLE ALONE -- a cohort forms `migrate` only on a place an occasion of theirs names (`uprooted`).
-        if named_for is None and p.is_cohort:
-            named_for = OCCASION_COHORT_NARROWS.get(verb)
+        # (Jordan, 2026-12-24; `cohorts_only: true`) AND FOR THE COMMON PEOPLE ALONE: a cohort forms `migrate` only on a question that names their need (`uprooted`).
+        needed = OCCASION_COHORT_NARROWS.get(verb) if p.is_cohort else None
+        if needed is not None and not any(name in needed for _, name in q.occasions):
+            refs = ()
         if named_for is not None and refs:
             on = {i for i, name in q.occasions if name in named_for}
             refs = tuple(r for r in refs if r in on)

@@ -7898,15 +7898,19 @@ def short_here(w: World, p: Person) -> Optional[str]:
 
 
 def uprooted(w: World, p: Person) -> bool:
-    """IS `p` HUNGRY, HOMELESS OR IN DANGER (ED-SE-0076, RULED: the common people move only then) -- three facts that already stand, read off `p`'s own ledger and edges:
+    """IS `p` HUNGRY, HOMELESS OR IN DANGER (Jordan, 2026-12-24, ruled: the common people move only then) -- three facts that already stand, read off `p`'s own ledger and edges:
       * HUNGRY: `short_here`, the complaint's and the riot's own test (a recent shortfall claim about where he stands);
-      * HOMELESS: no live `contain` (where he is) or no live `reside` (`lives_in`, where he lives) -- a razing closes both;
+      * HOMELESS: no live `contain` (where he is) or no live `reside` (`lives_in`, where he lives) -- a razing closes both; or lodged off the ground he lives on (a Partial `migrate`
+        moves `contain` and leaves `reside`, and he may settle from where he stands);
       * IN DANGER: his recent ledger (`short_here`'s window) holds a `march.declared` claim about the ground he stands or lives on, that rung or one above it -- an army has
         marched there. `fronts_known`'s fact, read without its muster seat.
-    The `uprooted` term of `questions_for` is its one caller. [ASSUMPTION; medium; Jordan to correct: "in danger" is a march heard of on his ground, whoever's army it is; a
+    `questions_for` is its one caller. A claim counts for `Fixtures.estimate_window_seasons` (20 shipped), so one short season or one march frees him for that long.
+    [ASSUMPTION; medium; Jordan to correct: "in danger" is a march heard of on his ground, whoever's army it is; a
     wound, a plague or a ravaged site is not counted. Revert: drop the term, `OCCASION_TERMS`' `uprooted` and the `occasion_answers` row.]"""
     here, home = containing_rung_of(p), lives_in(p)
     if here is None or home is None or short_here(w, p) is not None:
+        return True
+    if home not in ancestry(w, here) and here not in ancestry(w, home):
         return True
     marched = VERB_TABLE["march"].emits_at(DECLARED)[0]
     named = {c.subject for c in recent_claims(p.ledger, w.fixtures.get("estimate_window_seasons")) if c.predicate == marched}
@@ -8147,11 +8151,11 @@ OCCASION_TERMS = (
     "own_referent", "works", "crossed", "joinable", "war_target", "inherited", "standing", "stage", "wounded", "conclusion", "flow_stake",
     "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
-    "fabric", "resented", "needy", "upkeep", "market", "settlement", "haven", "uprooted",
+    "fabric", "resented", "needy", "upkeep", "market", "settlement", "haven",
     "complaint", "governor", "petition_held", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
     "paper", "damning", "warranted", "consulted", "site", "here",   # v12 B26.09-B26.15: the classed terms the material and physical verbs added (each name its producer's noun)
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
-    "estate",                                      # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
+    "estate", "uprooted",                          # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
     "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
     "unrest",      # B21s.03: the governors of a town he holds a sign of unrest about
     "aggrieved",      # v14 B51.04: the holders his own ledger says wronged him past the bar, as the matter of a petition (`aggrieved_at`)
@@ -8963,11 +8967,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # PLACES HE HAS HEARD OF BESIDE HIS OWN (`markets_known`), as `Market`, which `exchange` alone declares; AND THE PLACES HE HAS BEEN TOLD OF THAT ARE SETTLEMENTS (`settlements_named`), as `Settlement`, which `migrate`
     # alone declares. The `Rung` stamp above is kept, exactly as it was, so `move`, `march` and `convene` form as they did. Each is empty for a man who has heard of no such place, and then the output is byte-identical.
     held_terms.append(("market", tuple((r, MARKET_CLASS) for r in markets_known(w, p))))
-    settleable = settlements_named(w, p, told)
-    held_terms.append(("settlement", tuple((r, SETTLEMENT_CLASS) for r in settleable)))
-    # ED-SE-0076: AND THE SAME PLACES AGAIN AS AN OCCASION, for a body of common people (`Person.is_cohort`) who are `uprooted`: `rosters.yaml: occasion_answers` has
-    # `migrate` answer it, and a cohort forms `migrate` only on a place so named (`cohorts_only`). The same pairs, so no class is added.
-    held_terms.append(("uprooted", tuple((r, SETTLEMENT_CLASS) for r in settleable) if p.is_cohort and uprooted(w, p) else ()))
+    held_terms.append(("settlement", tuple((r, SETTLEMENT_CLASS) for r in settlements_named(w, p, told))))
     # S-R04.c6.01 part 2 (H-1347; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `move`'s `referent_class` to `Rung`]): AND EVERY PLACE STAMPED `Rung` ABOVE THAT A PERSON MAY BE PLACED AT BY
     # HIS OWN GOING (`havens_among`: the splice's rungs less the `arrival_only_kinds`), as `Haven`, which `move` alone declares -- so `move` is no longer formed on a territory it always declined. The `Rung`
     # stamp is kept, so `march` (`Field`), `convene`, `seize` and the rest form as they did. Empty where no rung is stamped.
@@ -9057,6 +9057,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # v12 B26.18 (SOCIAL-026, EPISTEMIC-020; [ASSUMPTION; medium; Jordan to correct; revert: drop these lines and the `lead` row of `occasion_answers`]), APPENDED LAST: WHAT HIS LEADS
     # ARE ABOUT (`leads_named`), as the occasion `lead`, NAMED ONLY: no classed referent is added, so formation is untouched and only the occasion's worth reads it. Rides the question
     # he answers and never raises one (`Paper`'s shape).
+    if out and p.is_cohort and uprooted(w, p):
+        # (Jordan, 2026-12-24) THE COMMON PEOPLE'S NEED, NAMED ONLY, as `lead`: no classed referent, and the id is the person's own, so no candidate's subject matches it and it adds no
+        # worth. `rosters.yaml: occasion_answers`' `uprooted` row (`cohorts_only`) has a cohort form `migrate` only on a question that names it.
+        out[0] = _stamped(out[0], (), w, named=((p.id, "uprooted"),))
     if out and (lead := leads_named(p)):
         out[:1] = [_stamped(out[0], (), w, (), tuple((i, "lead") for i in lead))]
     # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`); `()` for every man while `upkeep_lead` is `None`.
@@ -9298,8 +9302,8 @@ class WorldReader:
             # reads `floors[use]` and the reading collapses to the prose.
             return min(floors.values())
         if stem == "contain.path":
-            # ED-SE-0076: A PERSON WITH NO LOCATION (a razing closed his `contain`, H-228) MAY SET OUT FOR ANY RUNG -- there is no ground to have no road from.
-            # `audience` and `room` are still asked of the destination.
+            # (Jordan, 2026-12-24) A PERSON WITH NO LOCATION (a razing closed his `contain`, H-228) MAY SET OUT FOR ANY RUNG -- there is no ground to have no road from, so
+            # this includes a rung across the border (a separate root). `audience` and `room` are still asked of the destination.
             if subject in w.persons and place_of(w, subject) is None:
                 return True if arg in w.rungs else UNKNOWN
             if subject not in w.rungs or arg not in w.rungs:

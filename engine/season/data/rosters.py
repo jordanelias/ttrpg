@@ -3195,11 +3195,11 @@ def _load_occasion_answers(raw) -> dict:
     out, bad = {}, []
     if raw is not None and not isinstance(raw, dict):
         raise Unspecified(f"`rosters.yaml: rosters.occasion_answers` refused: {raw!r} is no mapping of occasion to row", "rosters.yaml -- rosters.occasion_answers",
-                          needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>}`",
+                          needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>, cohorts_only: <bool>}`",
                           law="v14 B48.02 (D-5) -- an occasion names the verbs that answer it; a row that names none answers nothing")
     for occasion, row in (raw or {}).items():
         if not isinstance(row, dict) or set(row) - {"answered_by", "slot", "needs", "steps", "narrows", "cohorts_only"} or "answered_by" not in row:
-            bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], slot: ..., needs: ..., steps: ..., narrows: ...}}`")
+            bad.append(f"{occasion!r}: {row!r} is not `{{answered_by: [...], slot: ..., needs: ..., steps: ..., narrows: ..., cohorts_only: ...}}`")
             continue
         vs, slot, needs, steps = row["answered_by"], row.get("slot", "subject"), row.get("needs", "none"), row.get("steps")
         narrows, cohorts_only = row.get("narrows", False), row.get("cohorts_only", False)
@@ -3233,8 +3233,8 @@ OCCASION_ANSWERS = _load_occasion_answers(_ROSTERS.get("occasion_answers"))
 OCCASION_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() if v in r["answered_by"])
                     for v in {v for r in OCCASION_ANSWERS.values() if r["narrows"] for v in r["answered_by"]}
                     if all(r["narrows"] for r in OCCASION_ANSWERS.values() if v in r["answered_by"])}
-#: ED-SE-0076: `{verb: frozenset(occasion names)}` for each verb EVERY row answering it narrows for the common people (`cohorts_only: true`): a cohort (`Person.is_cohort`)
-#: forms it only on ids its question carries under one of those names (`decision/options.py::_opening_set`); a named person forms it as before.
+#: (Jordan, 2026-12-24) `{verb: frozenset(occasion names)}` for each verb EVERY row answering it gates for the common people (`cohorts_only: true`): a cohort
+#: (`Person.is_cohort`) forms it only on a question that names one of those (`decision/options.py::_opening_set`); a named person forms it as before.
 OCCASION_COHORT_NARROWS = {v: frozenset(o for o, r in OCCASION_ANSWERS.items() if v in r["answered_by"])
                            for v in {v for r in OCCASION_ANSWERS.values() if r["cohorts_only"] for v in r["answered_by"]}
                            if all(r["cohorts_only"] for r in OCCASION_ANSWERS.values() if v in r["answered_by"])}
