@@ -45,11 +45,14 @@ def test_computing_every_effect_without_performing_it_moves_nothing():
                         change = EFFECTS[verb](w, act, Resolution(band, {}))
                     except (Forbidden, InstrumentDefect):      # this act's operands are not the verb's
                         continue
+                    except KeyError as e:                      # nor is `x` the kind of thing it names (`covenant` on a person): admission refuses that before the effect
+                        assert e.args[0] == x, (verb, e)
+                        continue
                     computed.add(verb)
                     if change.subjects:
                         wrote.add(verb)
     assert reading() == before, "an effect wrote while it was being computed"
-    assert len(computed) >= 40 and {"confer", "conspire", "requisition", "retain", "revoke", "tend", "transfer"} <= wrote, (sorted(computed), sorted(wrote))
+    assert len(computed) >= 40 and {"confer", "conspire", "covenant", "requisition", "retain", "revoke", "tend", "transfer"} <= wrote, (sorted(computed), sorted(wrote))
 
 
 @pytest.mark.parametrize("wronged,kind", [(False, "forgive.refused"), (True, "forgive.failed")])
