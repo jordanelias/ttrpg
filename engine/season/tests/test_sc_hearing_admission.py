@@ -27,7 +27,8 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
 from ..queries.inputs import FILED_CELLS, FIRST_CELLS, is_filed, is_first
 from ..seam.wrappers import sigma
-from ..state.carriers import Act, Claim, Said
+from ..state.carriers import Act, Claim, Office, Rung, Said, Tenure
+from . import test_in45_carry as CARRY
 from .test_u7_remit import _fold
 
 BANDS = ("Failure", "Partial", "Success", "Overwhelming")
@@ -304,3 +305,26 @@ def test_an_answering_speak_meets_answer_ob():
                     assert (terms.get("answer") == 0.25 * expect) if expect else ("answer" not in terms), (seed, planted, terms)
                 checked += 1
     assert checked == 24 and any("answer" in t for _, t in seen) and any(o == 0.0 for o, _ in seen), (checked, seen[:3])
+
+
+def _petition_to(addressee: str, grants: tuple = ("determine",)):
+    """`test_in45_carry`'s filed petition with a second duchy `D2` under the realm, whose seat `grants` and is held by `p_other`; `p_low`, at home in `D`, holds the petition, addressed to `addressee`."""
+    w, d = CARRY._world()
+    w.rungs["D2"] = Rung("D2", "duchy")
+    w.add_tenure(Tenure("t_d2", "D2", "R", "contain", since=0))
+    w.offices["off_far"] = Office("off_far", "Duke", "D2", list(grants), faction="Valorsmark")
+    w.add_tenure(Tenure("t_far", "p_other", "off_far", "hold", since=0))
+    out = _fold(w, d, Act(id="file", actor=CARRY.PETITIONER, verb="petition", payload={"record": CARRY.PETITION, "subject": CARRY.PARTY, "to": addressee, "from": "Hh"}))
+    assert [e.kind for e in out] == ["petition.filed"], out
+    return w
+
+
+@pytest.mark.parametrize("addressee,grants,room", [
+    ("p_other", ("determine",), "D2"),     # a judge in another duchy: the paper is heard at his bench, not at the carrier's home
+    ("p_other", ("issue",), None),         # his seat's ground has no bench above it: no venue, though the carrier's own duchy has one
+    ("p_high", ("determine",), "D"),       # CONTROL: the addressee's seat is the home duchy's
+    ("p_mid", ("determine",), "D"),        # he holds no seat: the walk starts where he is
+])
+def test_a_petition_is_heard_where_its_addressee_sits(addressee, grants, room):
+    venue = world_q.petition_venue(_petition_to(addressee, grants), CARRY.PETITIONER, CARRY.PETITION)
+    assert (venue and venue[0]) == room, venue
