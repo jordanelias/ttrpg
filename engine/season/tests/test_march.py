@@ -209,7 +209,6 @@ def test_an_unopposed_march_arrives_and_writes_no_casualty_or_stance():
         assert w.persons[pid].body == before_a[pid], f"{pid} took casualties in an unopposed march"
         assert list(w.persons[pid].stance or []) == before_stance[pid], (
             f"{pid} gained a stance row from an unopposed march")
-        assert w.persons[pid].travel_leg[-1] == "set_s_003", "the journey's leg was not laid"
     # ONE LEG PER MOVER: the leg id keys on the mover (`_relocate`), so two claimants moved by one act
     # get two distinct edges, not one id minted twice.
     legs = [t.id for t in w.tenures
@@ -704,7 +703,7 @@ def _drawn_fold(w, model=None):
     attackers = world_q.mustered(w, "set_s_014", CROWN)
     defenders = world_q.mustered(w, "set_s_036", CHURCH)
     assert len(attackers) == 2 and len(defenders) == 6, f"fixture moved ({attackers}, {defenders}): re-read it"
-    snap = {pid: (w.persons[pid].body, list(w.persons[pid].stance or []), list(w.persons[pid].travel_leg or []),
+    snap = {pid: (w.persons[pid].body, list(w.persons[pid].stance or []), [t.id for t in w.tenures if t.subject == pid and t.kind == "contain"],
                   world_q.home_of(w).get(pid)) for pid in attackers + defenders}
     res = Resolution("Drawn", {"parties": {"claimants": attackers, "subject_members": defenders},
                                "result": field_outcome(0.8, 0.6)})
@@ -740,7 +739,7 @@ def test_a_drawn_field_writes_both_sides_losses():
 def test_a_drawn_field_returns_each_army_to_its_station():
     """B17.01 gate 4, the station half (A-67, A-68, A-70): after a stalemate each army stands where it stood --
     the aggressor where the march began, the defender at its own base -- and nobody has made a journey: every
-    person's home and `travel_leg` are as they were, and no `army.arrived` is told. CONTROL, same world: a `Won`
+    person's home and `contain` edges are as they were, and no `army.arrived` is told. CONTROL, same world: a `Won`
     over the same sides DOES move the aggressor onto the target, so the equality is the band's and not a fold that
     never moves anybody."""
     w = _no_resident_crown(build_realm(0))
@@ -749,7 +748,7 @@ def test_a_drawn_field_returns_each_army_to_its_station():
     homes = world_q.home_of(w)
     for pid in attackers + defenders:
         assert homes.get(pid) == snap[pid][3], f"{pid} no longer stands where he stood"
-        assert list(w.persons[pid].travel_leg or []) == snap[pid][2], f"{pid} made a journey"
+        assert [t.id for t in w.tenures if t.subject == pid and t.kind == "contain"] == snap[pid][2], f"{pid} made a journey"
     assert world_q.mustered(w, "set_s_014", CROWN) == attackers
     assert world_q.mustered(w, "set_s_036", CHURCH) == defenders
     control = _no_resident_crown(build_realm(0))
@@ -944,12 +943,12 @@ def _rehome(w, actor, via, pid, dest):
     """A bare gate write that re-homes `pid` to `dest` (`_relocate`'s pair), nothing else asked."""
     from engine.season.loop.effects_migration import _relocate
     act = _march_act(actor, dest, via, act_id="g1")
-    w.step = Step.ENCOUNTER
+    w.step = Step.RESOLVE
     w.frozen = False
-    return w.write("travel_leg", mint_token(w, WriteClass.ACTS), None, record_kind="Person",
-                   fieldname="travel_leg", driver="Act", actor=actor, via=via,
+    return w.write("under_way", mint_token(w, WriteClass.ACTS), None, record_kind="Person",
+                   fieldname="under_way", driver="Act", actor=actor, via=via,
                    change=G.Change((G.Subject.entity("persons", pid),),
-                                   lambda: _relocate(w, act, dest, mover=pid)))
+                                   lambda: _relocate(w, act.id, dest, pid)))
 
 
 def test_in13_the_muster_basis_admits_a_member_and_refuses_everyone_else():
@@ -984,10 +983,10 @@ def test_in13_the_muster_basis_admits_a_member_and_refuses_everyone_else():
     # actor, seat and subject of the admitting row above, one change: (a) a PURE CLOSURE (an eviction
     # with no destination), (b) an OPENING with no closure beside it (a presence with nothing re-homed).
     def _gate_contain(pid, perform):
-        w.step = Step.ENCOUNTER
+        w.step = Step.RESOLVE
         w.frozen = False
-        return w.write("travel_leg", mint_token(w, WriteClass.ACTS), None, record_kind="Person",
-                       fieldname="travel_leg", driver="Act", actor="p_npc_033", via="off_spymaster",
+        return w.write("under_way", mint_token(w, WriteClass.ACTS), None, record_kind="Person",
+                       fieldname="under_way", driver="Act", actor="p_npc_033", via="off_spymaster",
                        change=G.Change((G.Subject.entity("persons", pid),), perform))
 
     def _close(pid):
@@ -1567,7 +1566,7 @@ def test_won_rehomes_a_routed_defender():
     CONTROLS, one change each: `field_aftermath: off` leaves all six where the field beat them; a defender whose own part held stays (the write follows the
     part, not the side); a `Lost` band re-homes nobody; and the SHIPPED realm's defenders, sworn to nobody of the aggressor's, stay mustered and the march
     is not refused -- the gate's muster basis is the seat's own people's law (K-33, K-52), so a beaten rival's flight is not this act's to write (the
-    remainder is `hole_register.yaml`'s B20 row). Game state: the `contain` edges and `travel_leg` the real fold writes. Lane: season_loop; suite: mb."""
+    remainder is `hole_register.yaml`'s B20 row). Game state: the `contain` edges the real fold writes. Lane: season_loop; suite: mb."""
     def sworn(w):
         for i, pid in enumerate(world_q.mustered(w, "set_s_036", CHURCH)):
             _swear(w, pid, "off_spymaster", f"t_b2014_{i}")
@@ -1576,7 +1575,6 @@ def test_won_rehomes_a_routed_defender():
     assert w.fixtures.get("field_aftermath") == "withdraw"
     defenders = sworn(w)
     assert len(defenders) == 6
-    legs = {pid: len(w.persons[pid].travel_leg or []) for pid in defenders}
     events = _won_planted(w)
     assert ("field.won", "Won") in [(e.kind, e.degree) for e in events], [(e.kind, e.degree) for e in events]
     assert world_q.mustered(w, "set_s_036", CHURCH) == [], "a routed defender was left on the field he lost"
@@ -1584,7 +1582,6 @@ def test_won_rehomes_a_routed_defender():
     for pid in defenders:
         assert pid in w.persons, f"{pid} was removed: a withdrawal is no death"
         assert homes[pid] == "terr_T9" and "set_s_036" not in world_q.ancestry(w, homes[pid]), (pid, homes[pid])
-        assert len(w.persons[pid].travel_leg) == legs[pid] + 1, f"{pid} made no journey"
     off = build_realm(0)
     sworn(off)
     off.fixtures = off.fixtures.sweep("field_aftermath", "off")

@@ -132,53 +132,53 @@ def test_a_traveller_is_believed_at_his_destination():
         assert [c.value for c in w.persons[pid].ledger if c.subject == mover and c.predicate == "at"] == [dest], pid
 
 
-def _journey(verb: str, n: int, mover: str = "p_high", dest: str = "Hh"):
-    """B22.08: ONE JOURNEY through the fold on a fresh hand-built world with the draw ARMED (no `flat_fold`): act id `n` varies the roll key (`roll:<prize>:<act id>`). Returns
-    `(w, the Event the act emitted, legs laid, where the mover stands afterwards, where he lives afterwards)`. `p_high` stands at `S` and lives there; `p_low` stands in `Hh`."""
+def _journey(verb: str, n: int):
+    """B22.08: ONE JOURNEY of one leg (`test_travel.py`'s world) through the fold with the draw ARMED (no `flat_fold`): act id `n` varies the roll key (`roll:<prize>:<act id>`). Returns
+    `(band, the kinds emitted from setting out to arriving, the days between, where he stands then, where he lives then)`."""
     from ..harness.scenarios import step
     from ..state.carriers import Act
-    w = P.tiny_world()
+    from ._gov_fixtures import roads_end
+    from .test_travel import NEAR, WHO, _world
+    w = _world()
     w.tick = n % 7
     d = SeasonDriver(w)
-    (e,) = step(w, d, Act(id=f"jr_{verb}_{n}", actor=mover, verb=verb, payload={"to": dest}))
-    return w, e, len(w.persons[mover].travel_leg), world_q.place_of(w, mover), world_q.residence_of(w).get(mover)
+    (e,) = step(w, d, Act(id=f"jr_{verb}_{n}", actor=WHO, verb=verb, payload={"to": NEAR}))
+    u = w.persons[WHO].under_way
+    kinds = (e.kind, *(x.kind for x in roads_end(w, d)))
+    return e.degree, (kinds, u.until[1] - u.begun[1], world_q.place_of(w, WHO), world_q.residence_of(w).get(WHO))
+
+
+def _bands(verb: str) -> dict:
+    seen: dict = {}
+    for n in range(400):
+        band, got = _journey(verb, n)
+        seen.setdefault(band, set()).add(got)
+        if n >= 80 and len(seen) == 4:
+            break
+    return seen
 
 
 def test_each_band_of_move_occurs():
-    """B22.08 (14-VM-A Edit 1, reading (iii)): `move` is ONE draw, written by band -- over hand-built worlds each of its four bands occurs, and each writes its own cells:
-    Overwhelming arrives with no leg laid, Success arrives with one, Partial arrives with two, Failure is turned back (`travel.turned_back`, one leg, he still stands where he did).
-    GAME-STATE, lane in_season. FALSIFIER: `_eff_move` ignoring `res.degree` -> no `travel.turned_back`; `legs` dropped -> Partial and Success leave equal `travel_leg` lengths."""
-    seen: dict = {}
-    for n in range(80):
-        _w, e, legs, at, _home = _journey("move", n)
-        seen.setdefault(e.degree, []).append((e.kind, legs, at))
-    assert set(seen) == {"Overwhelming", "Success", "Partial", "Failure"}, {b: len(v) for b, v in seen.items()}
-    assert set(seen["Overwhelming"]) == {("travel.moved", 0, "Hh")}, seen["Overwhelming"]
-    assert set(seen["Success"]) == {("travel.moved", 1, "Hh")}, seen["Success"]
-    assert set(seen["Partial"]) == {("travel.moved", 2, "Hh")}, seen["Partial"]
-    assert set(seen["Failure"]) == {("travel.turned_back", 1, "S")}, seen["Failure"]
+    """B22.08 (14-VM-A Edit 1, reading (iii)) as v17 M.D1 has it: `move` is ONE draw, and over hand-built worlds each of its four bands occurs. All arrive; a lost throw a leg late.
+    GAME-STATE, lane in_season. FALSIFIER: `_journey` ignoring `res.degree` -> Failure in seven days."""
+    from .test_travel import HOME, NEAR
+    there = ("travel.set_out", "travel.moved")
+    assert _bands("move") == {b: {(there, 14 if b == "Failure" else 7, NEAR, HOME)} for b in ("Overwhelming", "Success", "Partial", "Failure")}
 
 
 def test_a_partial_migrate_lodges_and_does_not_house():
-    """B22.08 (14-VM-A Edit 5, reading (iv)): a `migrate` that draws Partial makes the journey (`travel.moved`, he stands in the destination `S`, two legs) and leaves his `reside` edge
-    where it was; Overwhelming and Success settle him (`residence.changed`, residence moved); Failure turns him back. Act ids are drawn until all four bands have occurred. GAME-STATE, lane in_season."""
-    seen: dict = {}
-    n = 0
-    while len(seen) < 4 and n < 400:
-        _w, e, legs, at, home = _journey("migrate", n, mover="p_other", dest="S")
-        seen.setdefault(e.degree, []).append((e.kind, legs, at, home))
-        n += 1
-    assert set(seen) == {"Overwhelming", "Success", "Partial", "Failure"}, {b: len(v) for b, v in seen.items()}
-    assert set(seen["Partial"]) == {("travel.moved", 2, "S", "Hh")}, seen["Partial"]
-    assert set(seen["Success"]) == {("residence.changed", 1, "S", "S")}, seen["Success"]
-    assert set(seen["Failure"]) == {("travel.turned_back", 1, "Hh", "Hh")}, seen["Failure"]
-    assert set(seen["Overwhelming"]) == {("residence.changed", 0, "S", "S")}, seen["Overwhelming"]
+    """B22.08 (14-VM-A Edit 5, reading (iv)): a `migrate` that draws Partial makes the journey and leaves his `reside` edge where it was, and so does a lost one, a leg late;
+    Overwhelming and Success settle him on the day he arrives. GAME-STATE, lane in_season."""
+    from .test_travel import HOME, NEAR
+    lodged, housed = ("travel.set_out", "travel.moved"), ("travel.set_out", "residence.changed")
+    assert _bands("migrate") == {"Overwhelming": {(housed, 7, NEAR, NEAR)}, "Success": {(housed, 7, NEAR, NEAR)},
+                                 "Partial": {(lodged, 7, NEAR, HOME)}, "Failure": {(lodged, 14, NEAR, HOME)}}
 
 
 def test_a_lodged_migrant_settles_without_a_second_journey():
     """B22.08 close (`H-140`, `_eff_move`'s backstop on `_eff_migrate`): a Partial `migrate` lodges `p_other` in `S`; a Success `migrate` to `S` from there settles him (his
-    `reside` edge opens on `S`, `residence.changed`) and makes no second journey -- his `contain` edge is the one the Partial opened and `travel_leg` is unchanged. Both acts are
-    folded at a fixed band (`d._fold`, `scenarios.hand_over`'s shape). GAME-STATE, lane in_season. FALSIFIER: the backstop removed -> a new `contain` id and one more leg."""
+    `reside` edge opens on `S`, `residence.changed`) and makes no second journey -- his `contain` edge is the one the Partial opened and he is on no road. Both acts are
+    folded at a fixed band (`d._fold`, `scenarios.hand_over`'s shape). GAME-STATE, lane in_season. FALSIFIER: the backstop removed -> a new `contain` id."""
     from ..data.matrix import Step, WriteClass
     from ..loop.driver import mint_token
     from ..seam import Resolution
@@ -195,8 +195,8 @@ def test_a_lodged_migrant_settles_without_a_second_journey():
     contain = lambda: [t.id for t in w.tenures if t.subject == "p_other" and t.kind == "contain" and t.until is None]
     fold(1, Degree.PARTIAL)
     assert world_q.place_of(w, "p_other") == "S" and world_q.residence_of(w).get("p_other") == "Hh", "control failed -- the Partial did not lodge him"
-    edge, legs = contain(), list(w.persons["p_other"].travel_leg)
+    edge = contain()
     out = fold(2, Degree.SUCCESS)
     assert [e.kind for e in out] == ["residence.changed"], [e.kind for e in out]
     assert world_q.residence_of(w).get("p_other") == "S"
-    assert contain() == edge and w.persons["p_other"].travel_leg == legs, (edge, contain(), legs, w.persons["p_other"].travel_leg)
+    assert contain() == edge and w.persons["p_other"].under_way is None, (edge, contain())

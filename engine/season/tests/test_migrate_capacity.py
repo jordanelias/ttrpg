@@ -1,12 +1,9 @@
-"""Plan position `19c` -- MIGRATE, carrying `24d-ii`'s `capacity`, and the `travel_leg` ride-along.
+"""Plan position `19c` -- MIGRATE, carrying `24d-ii`'s `capacity`.
 `workplans/2026-09-18-governance-settlement-behaviour-plan_part2.md` "19c — MIGRATE" and "24d-ii —
 CAPACITY"; the ruling is `RULINGS.yaml` RR-2 (*"must be able to build hearths and accept people who
 move settlements"*; *"migration is a verb persons take"*).
 
 What the position built, each asked of the real fold, the real MATTER barrier and the real gate:
-  * THE RIDE-ALONG: a `travel_leg` ends at the next MATTER (`loop/matter.py`'s travel pass), the
-    `MAT` half of `(Person, travel_leg)`'s `steps: [MAT, RES]`, emitting `travel.ended`. Before it
-    nothing emptied the list and `decision/budget.py` charged every past leg in every season.
   * THE SPLIT: `contain` is where a person IS; `reside` (a Tenure kind, one live per person, minted
     by every builder) is where he LIVES. `move` re-homes the first and leaves the second; `migrate`
     makes the same journey and re-homes both (`loop/effects.py::_eff_migrate` argues the carrier).
@@ -15,7 +12,6 @@ What the position built, each asked of the real fold, the real MATTER barrier an
     a NEWCOMER whose weight would take `population` past `capacity` is refused.
 
 THE FALSIFIERS (the plan's own), and the control each carries:
-  * after N moves and the legs' end, `len(travel_leg)` is 0 -- and the budget penalty is back to 0;
   * a `migrate` from chain `a` to chain `b` of the spine changes residence; a `move` does not;
   * a `migrate` into a rung at capacity refuses -- and the same act is admitted once a dwelling is
     BUILT there (RR-2's lever), while a `move` into the full rung is never refused;
@@ -29,10 +25,10 @@ from __future__ import annotations
 
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
-from ..decision import budget
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
 from ..state.carriers import Act
+from ._gov_fixtures import roads_end
 import pytest
 
 pytestmark = pytest.mark.flat_fold
@@ -59,6 +55,11 @@ def _fold(w, d, *acts):
     return out
 
 
+def _went(w, d, act):
+    """`act` folded, and its road ridden to the end: the kinds of both days."""
+    return _kinds(_fold(w, d, act)) + _kinds(roads_end(w, d))
+
+
 def _season(w, d):
     """The next season's MATTER barrier and nothing else: the tick advances, MATTER runs."""
     w.tick += 1
@@ -73,51 +74,12 @@ def _move(key, to, actor=TRAVELLER):
     return Act(id=key, actor=actor, verb="move", payload={"to": to})
 
 
-# ======================================================================================
-# 1 -- THE RIDE-ALONG: A LEG ENDS AT THE NEXT MATTER
-# ======================================================================================
-
-def test_19c_after_n_moves_the_legs_end_at_the_next_matter_and_the_penalty_returns_to_zero():
-    """The plan's falsifier, *after N moves and the legs' end, `len(travel_leg)` is 0*, with the
-    budget read BOTH sides of the end so the fix is observed where the defect bit (a write nobody
-    reads would pass the length half alone -- `CLAUDE.md` §0.1 pt 1).
-
-    Two moves in one season (`Hh` -> `S` -> `D`, each a strict ascent from a person-rung) lay two
-    legs and cost two scenes; the next MATTER ends both in ONE write, emitting ONE `travel.ended`
-    whose cause is the second move's `travel.moved` -- so the walk runs back to the act. CONTROLS:
-    the person who never moved emits no `travel.ended` and keeps the full budget throughout; and the
-    leg's end is not a return -- the traveller is still contained where the last leg took him."""
-    w, d = _world()
-    fx, k = w.fixtures, 5
-    base = budget(w.persons[TRAVELLER], None, k, fx)
-    assert base == budget(w.persons[STAYER], None, k, fx), "the two start unequal"
-    first = _fold(w, d, _move("m1", "S"))
-    second = _fold(w, d, _move("m2", "D"))
-    assert _kinds(first) == _kinds(second) == ["travel.moved"], (_kinds(first), _kinds(second))
-    traveller = w.persons[TRAVELLER]
-    n = len(traveller.travel_leg)
-    assert n == 2, traveller.travel_leg
-    assert budget(traveller, None, k, fx) == base - n * fx.get("budget_leg_penalty") < base
-
-    ended = [e for e in _season(w, d) if e.kind == "travel.ended"]
-    assert traveller.travel_leg == [], traveller.travel_leg
-    assert budget(traveller, None, k, fx) == base, "the distance penalty outlived its leg"
-    assert len(ended) == 1, [e.kind for e in ended]
-    assert ended[0].causes == [second[0].id], (ended[0].causes, second[0].id)
-    assert budget(w.persons[STAYER], None, k, fx) == base
-    home = next(t.object for t in traveller.tenures if t.kind == "contain" and t.live)
-    assert home == "D", home
-
-    # ... and a season with no move ends nothing: the pass is keyed on a leg, not on a person.
-    assert not [e for e in _season(w, d) if e.kind == "travel.ended"]
-
-
 def test_h140_a_move_to_where_the_mover_stands_is_refused_and_one_rung_up_moves():
     """B12a.15 (`H-140`; ruling A-81 consequence 1): a `move` whose `to` is the rung its mover already
-    stands in is no journey -- it used to close his leg and open an identical one, pad `travel_leg`
+    stands in is no journey -- it used to close his leg and open an identical one
     and publish `travel.moved`. It declines now, so the fold emits the row's refusal, `travel.blocked`,
-    and writes nothing: his `contain` legs (the Tenure ids, not only the rung) and his `travel_leg` are
-    what they were. CONTROL, same world and mover: one rung up (`Hh` -> `S`) is a journey and moves.
+    and writes nothing: his `contain` legs (the Tenure ids, not only the rung) are
+    what they were, and he is on no road. CONTROL, same world and mover: one rung up (`Hh` -> `S`) is a journey and moves.
     The two keys are those whose draw succeeds, so the refusal read is the effect's, not a failed draw's."""
     w, d = _world()
     who = w.persons[TRAVELLER]
@@ -128,11 +90,10 @@ def test_h140_a_move_to_where_the_mover_stands_is_refused_and_one_rung_up_moves(
     same = _fold(w, d, _move("same", stands))
     assert _kinds(same) == ["travel.blocked"], _kinds(same)
     assert [(t.id, t.object, t.live) for t in who.tenures if t.kind == "contain"] == legs
-    assert who.travel_leg == []
+    assert who.under_way is None
 
     up = _fold(w, d, _move("m1", "S"))
     assert _kinds(up) == ["travel.moved"], _kinds(up)
-    assert who.travel_leg == ["S"]
     assert next(t.object for t in who.tenures if t.kind == "contain" and t.live) == "S"
 
 
@@ -205,7 +166,7 @@ def test_19c_a_migrate_from_chain_a_to_chain_b_changes_residence_and_a_move_does
     assert world_q.population(w, there) + 1 <= world_q.capacity(w, there) == 2
 
     moved = _fold(w, d, _move("mv", there, actor=who))
-    assert _kinds(moved) == ["travel.moved"], _kinds(moved)
+    assert _kinds(moved) == ["travel.set_out"] and _kinds(roads_end(w, d)) == ["travel.moved"], _kinds(moved)
     assert world_q.home_of(w)[who] == there, "the move did not re-home presence"
     assert world_q.residence_of(w)[who] == home, "a `move` changed where he lives"
 
@@ -217,8 +178,8 @@ def test_19c_a_migrate_from_chain_a_to_chain_b_changes_residence_and_a_move_does
     ended = [t for t in w.tenures if t.subject == who and t.kind == world_q.RESIDE_KIND
              and not t.live]
     assert [(t.object, t.until) for t in ended] == [(home, w.tick)], ended
-    # B22.08 close (`H-140`, `_eff_migrate`'s backstop): the `move` already stood him in `there`, so the `migrate` settles him and makes no second journey (one leg, the move's).
-    assert w.persons[who].travel_leg == [there], "a migrant already standing in his destination made a second journey"
+    # B22.08 close (`H-140`, `_eff_migrate`'s backstop): the `move` already stood him in `there`, so the `migrate` settles him that day and makes no second journey.
+    assert w.persons[who].under_way is None, "a migrant already standing in his destination made a second journey"
 
 
 def test_19c_a_migrate_declines_where_it_changes_no_residence_and_where_the_ladder_refuses():
@@ -235,13 +196,13 @@ def test_19c_a_migrate_declines_where_it_changes_no_residence_and_where_the_ladd
     from ..queries import world_q
     w, d = _world(lambda: G.build(0))
     who = "lp_hearth_a"
-    before = (world_q.residence_of(w)[who], list(w.persons[who].travel_leg))
+    before = (world_q.residence_of(w)[who], w.persons[who].under_way)
     for key, to, kind in (("same", "lr_hearth_a", "migrate.refused"),
                           ("sideways", "lp_hearth_b", "migrate.refused"),
                           ("nowhere", "ls_hearth_b_dwelling", "travel.blocked")):
         out = _fold(w, d, Act(id=key, actor=who, verb="migrate", payload={"to": to}))
         assert _kinds(out) == [kind], (key, _kinds(out))
-        assert (world_q.residence_of(w)[who], list(w.persons[who].travel_leg)) == before, key
+        assert (world_q.residence_of(w)[who], w.persons[who].under_way) == before, key
     town = "lr_settlement_a"
     assert world_q.population(w, town) == 3 > world_q.capacity(w, town) == 1
     ok = _fold(w, d, Act(id="ok", actor=who, verb="migrate", payload={"to": town}))
@@ -252,18 +213,18 @@ def test_19c_a_migrate_declines_where_it_changes_no_residence_and_where_the_ladd
 def test_c6_a_migrate_to_no_rung_or_to_a_rung_nobody_lives_in_is_refused_and_says_why():
     """S-R04.c6.01 (three refusals say why), each case's kind and clause asserted. An id that is no rung is the row's `path` clause failing: `travel.blocked` (the same fact
     `move`'s refusal states), the read `clause:path` False riding the Event. A rung kind people do not live in (the realm: its `room` reads True, since its dwellings are summed
-    below it) is the effect's decline, `migrate.refused`, and the Event carries `(rung, lived_in, False)`; he stays where he lived and lays no leg. CONTROL: a lawful settlement
+    below it) is the effect's decline, `migrate.refused`, and the Event carries `(rung, lived_in, False)`; he stays where he lived and sets out nowhere. CONTROL: a lawful settlement
     seats him, and persons are conserved across all three acts."""
     from ..harness import governance_spine as G
     from ..queries import world_q
     w, d = _world(lambda: G.build(0))
     who, n_persons = "lp_hearth_a", len(w.persons)
-    before = (world_q.residence_of(w)[who], world_q.home_of(w)[who], list(w.persons[who].travel_leg))
+    before = (world_q.residence_of(w)[who], world_q.home_of(w)[who], w.persons[who].under_way)
     seen = {}
     for key, to, kind in (("ghost", "zzz_no_such_rung", "travel.blocked"), ("realm", "lr_realm", "migrate.refused")):
         out = _fold(w, d, Act(id=key, actor=who, verb="migrate", payload={"to": to}))
         assert _kinds(out) == [kind], (key, _kinds(out))
-        assert (world_q.residence_of(w)[who], world_q.home_of(w)[who], list(w.persons[who].travel_leg)) == before, key
+        assert (world_q.residence_of(w)[who], world_q.home_of(w)[who], w.persons[who].under_way) == before, key
         seen[key] = {(o.subject, o.predicate, o.value) for e in out for o in e.observed}
     assert (who, "clause:path", False) in seen["ghost"], seen["ghost"]
     assert ("lr_realm", "lived_in", False) in seen["realm"], seen["realm"]
@@ -290,20 +251,20 @@ def test_19c_a_migrate_into_a_rung_at_capacity_refuses_and_a_built_dwelling_admi
     w, d = _world(lambda: G.build(0))
     who, full = "lp_hearth_a", "lr_hearth_b"
     assert world_q.population(w, full) == world_q.capacity(w, full) == 1
-    before = (world_q.residence_of(w)[who], world_q.home_of(w)[who], list(w.persons[who].travel_leg))
+    before = (world_q.residence_of(w)[who], world_q.home_of(w)[who], w.persons[who].under_way)
     refused = _fold(w, d, Act(id="mg1", actor=who, verb="migrate", payload={"to": full}))
     assert _kinds(refused) == ["migrate.refused"], _kinds(refused)
     assert (world_q.residence_of(w)[who], world_q.home_of(w)[who],
-            list(w.persons[who].travel_leg)) == before
+            w.persons[who].under_way) == before
 
     visitor = _fold(w, d, _move("mv", full, actor="lp_settlement_a"))
-    assert _kinds(visitor) == ["travel.moved"], "a full rung refused a visitor"
+    assert _kinds(visitor) == ["travel.set_out"], "a full rung refused a visitor"
     assert world_q.population(w, full) == 1, "a visitor was counted as a resident"
 
     _build_dwelling(w, d, full, by="lp_hearth_b")
     assert world_q.capacity(w, full) == 2
-    admitted = _fold(w, d, Act(id="mg2", actor=who, verb="migrate", payload={"to": full}))
-    assert _kinds(admitted) == ["residence.changed"], _kinds(admitted)
+    admitted = _went(w, d, Act(id="mg2", actor=who, verb="migrate", payload={"to": full}))
+    assert admitted[0] == "travel.set_out" and sorted(admitted[1:]) == ["residence.changed", "travel.moved"], admitted     # the visitor's road ends too
     assert world_q.residence_of(w)[who] == full and world_q.population(w, full) == 2
     again = _fold(w, d, Act(id="mg3", actor="lp_community_a", verb="migrate", payload={"to": full}))
     assert _kinds(again) == ["migrate.refused"], "the second newcomer found room that was taken"
@@ -331,13 +292,13 @@ def test_19c_the_throttle_on_the_populated_realm_admits_an_empty_hearth_once():
                  and town_of[first] not in world_q.ancestry(w, r)
                  and town_of[second] not in world_q.ancestry(w, r))
     assert world_q.capacity(w, empty) == 1
-    ok = _fold(w, d, Act(id="r1", actor=first, verb="migrate", payload={"to": empty}))
-    assert _kinds(ok) == ["residence.changed"], _kinds(ok)
+    ok = _went(w, d, Act(id="r1", actor=first, verb="migrate", payload={"to": empty}))
+    assert ok == ["travel.set_out", "residence.changed"], ok
     no = _fold(w, d, Act(id="r2", actor=second, verb="migrate", payload={"to": empty}))
     assert _kinds(no) == ["migrate.refused"], _kinds(no)
     assert world_q.residence_of(w)[second] == lives[second]
-    visit = _fold(w, d, _move("r3", empty, actor=second))
-    assert _kinds(visit) == ["travel.moved"] and world_q.residence_of(w)[second] == lives[second]
+    visit = _went(w, d, _move("r3", empty, actor=second))
+    assert visit == ["travel.set_out", "travel.moved"] and world_q.residence_of(w)[second] == lives[second]
     # AND A COHORT IS THROTTLED BY ITS WEIGHT (`24f`): the next empty hearth houses one, and a
     # settlement's people -- weight 2 -- are refused there where a single newcomer was admitted.
     crowd = sorted(p for p in lives if w.persons[p].is_cohort)[0]
@@ -387,9 +348,9 @@ def test_24d_ii_a_rung_with_no_dwelling_reads_exactly_the_floor_and_the_sweep_re
         assert _kinds(made) == ["record.created"] and _kinds(founded) == ["rung.founded"]
         new = next(r for r in world_q.descendants(w, "S") if r.endswith(":wf"))
         assert world_q.capacity(w, new) == expect and world_q.population(w, new) == 0, floor
-        out = _fold(w, d, Act(id="k", actor="p_king", verb="migrate", payload={"to": new}))
-        want = "residence.changed" if expect >= 1 else "migrate.refused"
-        assert _kinds(out) == [want], (floor, _kinds(out))
+        out = _went(w, d, Act(id="k", actor="p_king", verb="migrate", payload={"to": new}))
+        want = ["travel.set_out", "residence.changed"] if expect >= 1 else ["migrate.refused"]
+        assert out == want, (floor, out)
 
 
 def test_24d_ii_one_more_dwelling_raises_capacity_at_the_rung_and_every_ancestor_by_one_step():
@@ -494,14 +455,14 @@ def test_in45_a_computed_migrate_reaches_a_place_he_was_told_of_and_its_capacity
     assert full.payload.get("to") == THERE == full.payload.get("subject"), full.payload
     assert world_q.population(w, THERE) + w.persons[WHO].weight > world_q.capacity(w, THERE)
     assert _kinds(_fold(w, d, full)) == ["migrate.refused"]
-    assert world_q.residence_of(w)[WHO] == HOME and w.persons[WHO].travel_leg == []
+    assert world_q.residence_of(w)[WHO] == HOME and w.persons[WHO].under_way is None
 
     _build_dwelling(w, d, THERE, by="lp_hearth_b")
     _season(w, d)
     _told_of(w, WHO, THERE)
     (room,) = _computed_migrations(w, WHO)
     assert room.payload.get("to") == THERE and room.id != full.id, (room, full)
-    assert _kinds(_fold(w, d, room)) == ["residence.changed"]
+    assert _went(w, d, room) == ["travel.set_out", "residence.changed"]
     assert world_q.residence_of(w)[WHO] == THERE
     # ... and once he lives there it is no longer ANOTHER place: nothing forms on it again.
     assert THERE not in world_q.places_named(w, w.persons[WHO])
@@ -678,5 +639,5 @@ def test_rem29_b_has_room_is_the_one_owner_the_conjunct_and_the_effect_both_read
     with _mock.patch.object(world_q, "capacity", lambda _w, _r: 10 ** 6):
         assert reader.read(THERE, f"room:{WHO}") is True
         assert EFFECTS["migrate"](w, act) is not NO_CHANGE
-        assert _kinds(_fold(w, d, act)) == ["residence.changed"]
+        assert _went(w, d, act) == ["travel.set_out", "residence.changed"]
     assert world_q.residence_of(w)[WHO] == THERE

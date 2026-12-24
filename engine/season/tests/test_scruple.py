@@ -112,11 +112,11 @@ def test_forgone_scores_exceed_released_lead(monkeypatch):
         scored.append((c, _choose.score_total(t)))
         return t
 
-    def spy_release(p, ranked, n_scenes, fx, mint, q, geo=None):
+    def spy_release(p, ranked, n_scenes, fx, mint, q):
         # the Scene's lead is the candidate the packer asks `forgone_of` about, once a Scene, in the Scenes' order: the settled one, whatever effort the packing strips off its act
         leads, ask = [], ranked.forgone_of
         ranked.forgone_of = lambda lead, chunk: (leads.append(lead), ask(lead, chunk))[1]
-        scenes = inner_release(p, ranked, n_scenes, fx, mint, q, geo)
+        scenes = inner_release(p, ranked, n_scenes, fx, mint, q)
         score, struck = {id(c): sc for c, sc in scored}, [(c.subject or "", sc) for c, sc in scored if c.verb == planted]
         assert len(leads) == len(scenes)
         margin = _options.scruple(planted, axis, _options.refusal_tolerance(p, axis))
