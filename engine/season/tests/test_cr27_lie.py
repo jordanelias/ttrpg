@@ -268,8 +268,11 @@ def test_numeric_lie_forms_both_directions_on_a_quantity():
     w = _world()
     lies = [c.operands["said"].value for c in _cands(w) if c.verb == "lie" and c.operands.get("to") == KNOWNOT]
     assert set(lies) == {4, 12} and lies.count(4) == lies.count(12), lies    # the falsifier: one direction only fails here (`in_confidence` fans each said twice)
-    tells = [c.operands["said"].value for c in _cands(w) if c.verb == "tell" and c.operands.get("to") == KNOWNOT]
-    assert tells and set(tells) == {TRUE_VALUE}, tells         # the control: a row not in `lie_verbs` is unchanged
+    told = [c.operands["said"] for c in _cands(w) if c.verb == "tell" and c.operands.get("to") == KNOWNOT]
+    held = [(c.subject, c.predicate, c.value) for c in w.persons[T].ledger]
+    assert told and all((s.subject, s.predicate, s.value) in held for s in told), told         # the control: a row not in `lie_verbs` says only what is held
+    tells = [s.value for s in told if (s.subject, s.predicate) == CELL]         # B98.17 (`said_choices` 2): he may also tell a second claim of the subject
+    assert tells and set(tells) == {TRUE_VALUE}, tells
     ranks = [c.operands.get("said_rank") for c in _cands(w) if c.verb == "lie" and c.operands.get("to") == KNOWNOT]
     assert set(ranks) == {0, 1}, ranks                     # distinct act ids: the rank is what `choice_values` reads
 

@@ -4739,12 +4739,13 @@ def upkeep_of(w: World, office_id: str) -> int:
     return v
 
 
-def ambitions(w: World, p: Person) -> list:
+def ambitions(w: World, p: Person, at: Optional[int] = None) -> list:
     """WHAT THIS PERSON IS COMMITTED TO AS AN OUGHT: the Proposition ids on `p`'s own LIVE `commit`
     edges whose Proposition (looked up in `w.propositions`) is mood OUGHT, in the order the edges
     were opened, each once. Plan position `17`; `R-06`'s *"a READ over it"*. A belief is a `commit`
     to an OUGHT, not a field (`04` PART D row 44), so this READS the edge and keeps nothing: it is
-    computed when asked and never stored.
+    computed when asked and never stored. `at` reads the edges as they stood in that season,
+    released since or not (`harness/spans.py`); every decision passes none and reads the live ones.
 
     ⚠ IT LIVES HERE, NOT IN `person_q`, BECAUSE IT READS A STORE. A `commit` edge's object is only
     an id, and the same edge kind also binds a person to a faction, a treaty and a WAR, so the edge
@@ -4768,7 +4769,8 @@ def ambitions(w: World, p: Person) -> list:
     Q4 calls this once per person per deliberation."""
     out: list = []
     for t in p.tenures:
-        if t.kind != "commit" or not t.live or t.object in out:
+        held = t.live if at is None else t.since <= at and (t.until is None or at <= t.until)
+        if t.kind != "commit" or not held or t.object in out:
             continue
         prop = w.propositions.get(t.object)
         if prop is not None and str(prop.mood).upper() == "OUGHT":
@@ -10218,14 +10220,14 @@ def _seat_named(rd: _StrifeReading, e, seat: str) -> tuple:
     return named, held
 
 
-def _rule_replay(w: World, rd: _StrifeReading) -> tuple:
+def _rule_replay(w: World, rd: _StrifeReading, seat: Optional[str] = None) -> tuple:
     """`((standing, holder), [Turn, ...])`: the head seat's rule as the LOG says it stood at the start, and each turn of it, by one replay (the
     holder is a local; the Tenures an Event names are read from the live store, so a holder who has since DIED is not found (`state/world.py` drops a dead person's tenures): A STATED LIMIT: a missed rule turn leaves two eras merged, and `presented`, `within_stamped` and `strife_in_force` (the court's read, `court_reads_strife`) read the merged one). A turn is an Event of `tenure.opened` or `tenure.closed` naming the seat, or an `arrest.made` /
     `detention.ended` whose `detain` edge's subject is the seat's holder at that point of the replay; a closing and an opening of one act
     (a conferral) are ONE turn, at the later Event. The start is the seat's `hold` Tenure no log Event opened, else vacant, else, when the
     first Event on the seat is a closing, a holder the log never names. `[ASSUMPTION; medium; Jordan to correct; revert: rule turns on
     tenure Events only]` for the two custody kinds. A-86's conversion turn is B38.17's (`creed_bodies`) and not built here."""
-    seat = realm_head_seat(w)
+    seat = seat or realm_head_seat(w)
     if seat is None:
         return (ERA_VACANT, None), []
     seen = {c.subject for e in w.log if e.kind in SEAT_OPENING_KINDS for c in e.changes}
