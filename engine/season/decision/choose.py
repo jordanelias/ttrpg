@@ -1339,7 +1339,7 @@ def _payload_of(c: "Candidate") -> Optional[dict]:
 
 def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 occasion: Optional["Question"] = None) -> list:
-    """v17 M.C: WHAT HE WILL DO IN THIS STRETCH, IN THE ORDER HE CHOSE IT: down his ranked candidates, each a scene of its own or one more thing done in a meeting already packed.
+    """v17 M.C: WHAT HE WILL DO IN THIS STRETCH, IN THE ORDER HE CHOSE IT: down his ranked candidates, each a scene of its own or one more thing done in a meeting or a day about the place already packed.
 
     `allow` (`decision/budget.py::Allowance`) says what he may still do and how each act would reach. What a candidate costs is read off `data/days.py::Reach` and nowhere else:
 
@@ -1423,7 +1423,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 continue                 # to stay on for it would push out what he ranked above it
             for x in after:
                 x.at += longer
-            sc.acts.append(act(c, r.form, sc.lead[-1]))
+            sc.acts.append(act(c, r.form, None if sc.acts[0].form == SMALL else sc.lead[-1]))      # among people met in passing one thing hangs on no other
             sc.lead.append(c)
             sc.days += longer
             day += longer

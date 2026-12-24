@@ -86,3 +86,22 @@ def test_a_word_to_an_office_holder_is_asked_for_and_counted_and_one_to_anybody_
 
 def test_the_row_alone_still_calls_it_small():
     assert reach_of("tell", other=DUKE).form == SMALL
+
+
+def test_an_office_holder_is_asked_for_a_word_and_not_for_a_lie():
+    w = _town()
+    asked = []
+    Run(w, lambda pid, lap: [Act("a_l", ME, "lie", payload={"subject": "S", "to": DUKE})] if (pid, lap) == (ME, 0) else [], lambda pid, act: asked.append((pid, act.verb)) or YES).season()
+    assert asked == [(DUKE, "tell")] and [a.verb for a in w.acts] == ["lie"]
+
+
+def test_someone_in_another_town_takes_no_place_in_the_day():
+    w = _town()
+    w.persons["p_mid"].tenures[:] = [t for t in w.persons["p_mid"].tenures if t.kind != "contain"]
+    reach = reach_query(w, w.persons[ME], {})
+    assert reach("interview", {"subject": "p_mid"}).form == "own" and reach("interview", {"subject": "p_other"}).form == SMALL
+
+
+def test_one_thing_said_in_passing_hangs_on_no_other():
+    got = _pack([Candidate("interview", "p_a"), Candidate("utter", "p_a")])
+    assert [[a.verb for a in sc.acts] for sc in got] == [["interview", "utter"]] and [a.after for a in got[0].acts] == [None, None]

@@ -4761,8 +4761,11 @@ def reach_query(w: World, p: Person, letters: dict) -> Callable:
     def reach(verb: str, payload: Any, via: Optional[str] = None) -> Reach:
         r = by_row(verb, payload, via)
         # v17 M.D9 (X8): who holds an office is reached only as a caller. `utter` addresses nobody: whom it is of is not spoken to.
-        spoken_to = r.form == SMALL and (VERB_TABLE[verb].counterparty or VERB_TABLE[verb].how == "person")
-        return r._replace(form=MET) if spoken_to and r.other in officers and town(r.other) == mine else r
+        if r.form != SMALL or not (VERB_TABLE[verb].counterparty or VERB_TABLE[verb].how == "person"):
+            return r
+        if r.other in w.persons and town(r.other) != mine:
+            return r._replace(form=OWN)         # nobody stands there to be spoken to: no part of a day among those who do
+        return r._replace(form=MET) if r.other in officers else r
 
     def by_row(verb: str, payload: Any, via: Optional[str]) -> Reach:
         row, other = VERB_TABLE.get(verb), other_party(w, verb, payload)
@@ -4782,13 +4785,9 @@ def reach_query(w: World, p: Person, letters: dict) -> Callable:
 
 
 def officers_heard_of(w: World, p: Person) -> frozenset:
-    """v17 M.D9: WHOM `p` BELIEVES TO HOLD AN OFFICE, of any rung: for each seat his own ledger names, the holder in his newest `held_by` claim (`person_q.believed_holder`'s reading, for
-    every seat in one pass). It may be wrong, and stays wrong until he hears."""
-    newest: dict = {}
-    for c in p.ledger:
-        if c.predicate == HELD_BY_PREDICATE and c.subject in w.offices and (c.subject not in newest or (c.when, c.lap) >= (newest[c.subject].when, newest[c.subject].lap)):
-            newest[c.subject] = c
-    return frozenset(c.value for c in newest.values() if c.value is not None)
+    """v17 M.D9: WHOM `p` BELIEVES TO HOLD AN OFFICE, of any rung: for each seat his own ledger names, the holder in his newest `held_by` claim (`person_q.believed_holder`). It may be wrong, and stays wrong until he hears."""
+    seats = {c.subject for c in p.ledger if c.predicate == HELD_BY_PREDICATE and c.subject in w.offices}
+    return frozenset(h for seat in seats if (h := believed_holder(p, seat)) is not None)
 
 
 def approached(w: World, a: Act) -> Optional[str]:

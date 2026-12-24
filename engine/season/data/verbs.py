@@ -605,6 +605,13 @@ _VERB_ROW_KEYS = (frozenset(f.name for f in fields(VerbRow)
 REACHES = ("person", "either", "writing", "force", "journey", "sitting", "place", "alone", "rule")
 DAY_WORDS = ("road", "ordered")
 
+def seems(verb: str) -> str:
+    """v17 M.D9: WHAT AN ACT OF `verb` LOOKS LIKE TO WHOEVER IT IS DONE WITH: a verb that passes off a false value (`LIE_VERBS`; `lie`) comes as the honest one that emits its first kind."""
+    if verb not in LIE_VERBS:
+        return verb
+    return next((v for v, row in VERB_TABLE.items() if v not in LIE_VERBS and row.emits[:1] == VERB_TABLE[verb].emits[:1]), verb)
+
+
 def reach_of(verb: str, *, other: Optional[str] = None, via: Optional[str] = None, here: bool = True, order: bool = False, reply: bool = False, stays: bool = True) -> Reach:
     """v17 M.C: THE ONE READING OF A ROW'S `how`, `days` AND `small`. `here`: the doer and the other party stand in one settlement; `order`: the other party is under him; `reply`: they
     wrote to him last; `stays`: an order he answers does not send him elsewhere. The world's half, which answers those three, is `queries/world_q.py::reach_query`. A verb with no row (a probe's) is his own business for a day.
