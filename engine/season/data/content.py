@@ -1,6 +1,6 @@
 """`season.data.content` -- THE ONE LOADER of `offences.yaml`, `order_kinds.yaml` and `content_ids.yaml` (X1, X2).
 
-It reads and validates; no step of the loop reads a row yet (K03, K08). A key outside the schema, an id met twice, a row whose id is not in its
+It reads and validates. `queries/person_q.py::charge_offence` reads the offence rows (v17 CRT-1); no step reads the order or content-id rows yet (K08). A key outside the schema, an id met twice, a row whose id is not in its
 file's `ids:`, a sentence the game cannot perform and a deed that is no verb are refused by name.
 """
 from __future__ import annotations
