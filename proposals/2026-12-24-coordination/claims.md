@@ -75,3 +75,15 @@ State at 2026-12-24 08:35 UTC (from sessions' own reports unless marked merged):
 - Findings for Jordan, not decided (PR 797): a field fought by levies opens no strand for their faction; at seed 0 two of four world-gen army mints are spoiled. (PR 793): a razed town's people may leave but know of no settlement, so are never offered `migrate`.
 
 Merged: SPANS/1, PR 800 at b44778b95. PINS owes season_loop +5. Stale court-reads-era text left for owners of sigma.py, fixtures.py, arrangements.yaml, hole_register.yaml H-1148/H-1154.
+
+Merged since the last note: PRs 791, 792 (X), 795 (B1), 796, 797, 806 (FIX-1).
+Started 09:06 to 09:08 UTC:
+
+| track | session | branch | holes | state |
+|---|---|---|---|---|
+| DAYS-CORE (opus) | 01Ub36iP2vJ1RMnoYncKUgHB | claude/days-spine | H-2321..2335 | running |
+| content: draw (DRW-1, DRW-2, DEC-2..4) | 01Ub36iLRCfg4FysG35SuX79 | claude/content-draw | H-2241..2245 | started or queued |
+| content: ROY-1 | 01Ub36iLYEpbmrkn1opfj5aV | claude/content-roy | H-2201..2205 | started or queued |
+| content: people and seats | 01Ub36iPKqXpydZjqb8RYf4i | claude/content-people | H-2206..2210 | started or queued |
+| content: places and map | 01Ub36iMgQVRnbT5kSBadWYz | claude/content-places | H-2246..2250 | started or queued |
+| content: law, orders, claims | 01Ub36iMk3mVW7xt4fMxi7Ek | claude/content-law | H-2251..2255 | QUEUED |
