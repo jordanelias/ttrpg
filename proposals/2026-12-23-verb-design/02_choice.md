@@ -60,7 +60,7 @@ Runs quoted here: two seasons played on from the saved season-2 worlds, patched 
 - **Proved wrong by:** `restore` at 0 in any seed with a worn building known beside someone.
 
 ### 2.2 People try what they already know, or can see of themselves, is impossible
-- **Defect.** `opening_set` leaves an act out only on a held claim that contradicts it. Three things slip through: someone they last found *absent*, or have never heard of, for an act done face to face; a levy for which they hold no council vote; joining a faction that never admitted them.
+- **Defect.** `opening_set` leaves an act out only on a held claim that contradicts it, as Layer 1 requires (`04_CODE_ARCHITECTURE.md` §C.3: "not known-false from the person's own claims"). For someone they know and believe elsewhere or absent it already does (B11.69, B11.84). Three things slip through: someone they have only heard of and have already found absent; a levy for which they hold no council vote; joining a faction that never admitted them.
 - **Evidence.** 303 of 1,482 refusals were knowable beforehand. Another 151 interviews were aimed at someone never sighted. *Trial*, declining those three:
 
 | refused acts, 2 seasons | seed 0 | seed 1 | seed 2 |
@@ -71,7 +71,9 @@ Runs quoted here: two seasons played on from the saved season-2 worlds, patched 
 | with the three declines alone | 181 | 149 | 163 |
 
   The number of acts barely changed: the scenes went to other acts. `interview` refusals fell 54 to 10 and 21 to 2 at seeds 0 and 1.
-- **Owner and change.** `decision/options.py::opening_set`, one rule: every person a row requires `with` the actor (`VerbRow.with_operands`) must be among those the actor believes present (`person_q.telling_hearers`). Edit, M. The levy: `world_q.py::larders_to_requisition`, S. The faction: a decline on the person's own ledger, S. The trial's faction test read the world, so the built one will decline a little differently.
+- **Owner and change.** `decision/options.py::opening_set`, the B11.69 block: drop a referent the actor's newest own `absent` claim names, whether or not `known_persons` holds them. S. The levy: `world_q.py::larders_to_requisition`, S. The faction: a decline on the person's own ledger, S.
+- **Never sighted.** Nothing they hold says a meeting is impossible, so the act still forms once; the refusal is what they learn from [UNVERIFIED: read from `loop/witness.py` and the B11.69 block, not run]. They travel to someone only when they have heard where that person is (`world_q.whereabouts_named` gives `move` a place; built).
+- **The trial overstates this.** It also declined people never sighted, which §C.3 does not allow, and its faction test read the world. The rule as now worded was not run, so it saves fewer refusals than the table shows.
 - **Trap.** Today a lord learns that a council must vote *by being refused a levy* (`world_q.rungs_lacking` reads that refusal). Declining the levy first would silence the council prompt. Before or with this change, `rungs_lacking` must read "larders in my charge for which I hold no vote" from the person's own papers. M.
 - **Proved wrong by:** refusals for absence above a tenth of face-to-face attempts; or no council prompt left after a year.
 
@@ -110,7 +112,7 @@ Runs quoted here: two seasons played on from the saved season-2 worlds, patched 
 |---|---|
 | **A** `matter` → `convene`, only there | **Take**, after `matters_awaiting` returns persons' cases only. I ran that correction: sittings were called at seed 2 only, one of them by the guild leader, who sits on no bench (A saw the same); so also require the seat to be on the bench or above it. D-6: the ids are already gated on the lord having heard of the docketing; record it. |
 | **A** `party` → `determine`, only there, and only where the judge may rule | **Take.** Not reached in my runs. |
-| **A** `recall` → `revoke` | **Take the row on the prompt as it stands (defiance). Do not widen the prompt to a wrong held.** Rule D-8 (`rosters.yaml:5672`) bars a row for a ground that liking already pays, and it pays here: `revoke` is contested against the holder, so a grudge already raises it. `recalls` reads the world, so its row needs a recorded exception under D-6, as `challenge` and `works` have. It asks three known refusals today and the most seen is two; since ED-FA-0059, one should be enough (`03`, a draft value), with ignored orders counted. Not a special case under H-207 (A). A trial of the widened prompt had one duchess try it once; that is not proposed. |
+| **A** `recall` → `revoke` | **Take the row on the prompt as it stands (defiance); ED-FA-0057 allows a new occasion, not a scoring term written for `revoke`. Do not widen the prompt to a wrong held.** Rule D-8 (`rosters.yaml:5672`) bars a row for a ground that liking already pays, and it pays here: `revoke` is contested against the holder, so a grudge already raises it. `recalls` reads the world, so its row needs a recorded exception under D-6, as `challenge` and `works` have. It asks three known refusals today and the most seen is two; since ED-FA-0059, one should be enough (`03`, a draft value), with ignored orders counted. Not a special case under H-207 (A). A trial of the widened prompt had one duchess try it once; that is not proposed. |
 | **A** `writ` adds `construe` | **Take.** Since ruled (ED-FA-0059): regard toward the issuer also decides between obeying and defying, on top of the shared occasion; the design is in `03`, `evade / defy`. |
 | **A** `detainee` → `interrogate` | **Hold** until custody exists. |
 | **A** people an act is done to always notice it; warrant text reaches its officer | **Not choice; A keeps both.** I depend on them: a lord cannot recall for a defiance never heard of. News also lifts the bar in 2.3. |
@@ -206,11 +208,12 @@ Land one row at a time. The 9-point rows compete with each other, and a joint ru
 ## 5. What depends on the two parallel proposals (both PROPOSED)
 
 - **TIME** (`origin/claude/quirky-davinci-5ti0g2`, `proposals/2026-12-23-season-time-model_part2.md`). Owns how many scenes and pieces of writing a person gets; I set none.
-  - RULED R1 and R2 (writing takes no scene slot; five pieces a season): `convene`, `issue`, `warrant`, `petition` and army orders stop competing with face-to-face acts. That may cure the king's case without 2.7. **Re-measure every weight after it lands.**
-  - R3 (extra answering slots for seat holders): the `asked` row must feed those.
-  - "Proposing a refused scene costs no slot" makes 2.2 and 2.3 more needed: a free refusal removes the last cost of trying the impossible.
-  - Five turns replace five laps: the bar in 2.3 is by news and fading, not by lap, so it carries over.
-- **CONTENT** (`origin/claude/hopeful-heisenberg-8v2k8d`, `proposals/2026-12-23-content-and-events/`). Its occasions enter as rows, as here. Its step 0 (errand told apart from warrant) comes before my `seize` and `arrest` lines. Its `dearth` row must not also pay where `larder`, `needy` or `complaint` does; only the first match counts today (`choose.py::occasion_of`), so order would silently decide. Its aims (step 4) are the proper route to DIFFERENCE by goal.
+  - Jordan's position since (2026-12-24, "I think"): time is counted in days with travel, and a count applies only to administrative acts that are not orders. A revised model is not drafted, and it will say which verbs are orders.
+  - RULED R1 (writing takes no scene slot): `convene`, `issue`, `warrant`, `petition` and army orders stop competing with face-to-face acts. That may cure the king's case without 2.7. **Re-measure every weight after it lands.**
+  - R3 (seat holders get more room to answer callers): the `asked` row must feed it.
+  - "Proposing a refused scene costs nothing" (Jordan's position, not a ruling) makes 2.2 and 2.3 more needed.
+  - The bar in 2.3 lasts by news and fading, not by turn or lap, so it carries over to days.
+- **CONTENT** (`origin/claude/hopeful-heisenberg-8v2k8d`, `proposals/2026-12-23-content-and-events/`). Its occasions enter as rows, as here. Its step 0 (errand told apart from warrant) is designed here (`03`, shared cause 7) and comes before my `seize` and `arrest` lines. Its tables are drafts. Its `dearth` row must not also pay where `larder`, `needy` or `complaint` does; only the first match counts today (`choose.py::occasion_of`), so order would silently decide. Its aims (step 4) are the proper route to DIFFERENCE by goal.
 
 ## 6. Not verified
 
