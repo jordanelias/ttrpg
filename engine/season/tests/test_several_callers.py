@@ -107,5 +107,5 @@ def test_a_day_promised_after_he_has_set_out_takes_no_second_caller():
     call = Act("a_call", "p_low", "tie", payload={"subject": DUKE, "to": DUKE}, day=4, form="met", scene="s_call")
     scenes = {"s_go": Scene("s_go", DUKE, [journey], day=2, days=1), "s_call": Scene("s_call", "p_low", [call], day=4, days=1)}
     d._spent, d._busy = {("p_low", "met"): 1}, {DUKE: {1, 2, 4}, "p_low": {1, 2, 3, 4}}
-    DEL._settle_approaches(d, scenes, {"s_go": (2,), "s_call": (4,)}, {pid: (w.persons[pid], None) for pid in w.persons}, world_q.booked_days(w), 18, lambda p, v, act: YES)
+    DEL._settle_approaches(d, scenes, {"s_go": (2,), "s_call": (4,)}, {"s_go"}, {pid: (w.persons[pid], None) for pid in w.persons}, world_q.booked_days(w), 18, lambda p, v, act: YES)
     assert scenes["s_call"].asked.said == LATER and scenes["s_call"].asked.when[1] > 18, scenes["s_call"].asked
