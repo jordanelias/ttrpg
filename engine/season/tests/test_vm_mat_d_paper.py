@@ -44,6 +44,7 @@ def test_accounts_have_content_and_no_cohort_writes_one():
     branch and not an idle season."""
     w = build_realm(0)
     d = SeasonDriver(w)
+    cohort = {pid: p.is_cohort for pid, p in w.persons.items()}         # of the build: a writer may have died by the season's end (v17 M.C)
     d.season(P.chooser(w, verbs=resolvable_verbs()), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
     forged = {f"rec:{a.id}" for a in w.acts if a.verb == "forge"}
     accounts = [r for r in w.records.values() if r.kind == "account" and r.id not in forged]       # B26.09: a forged copy's `terms` is the person it names, not its `said`'s subject
@@ -52,8 +53,9 @@ def test_accounts_have_content_and_no_cohort_writes_one():
     for r in accounts:
         said, writer = r.subject_matter["said"], r.subject_matter["said"]["chain"][-1]
         assert r.subject_matter["terms"] == said["subject"], r.subject_matter
-        assert not w.persons[writer].is_cohort, writer
-        assert world_q.hold_force(w, r.id).subject == writer, r.id
+        assert not cohort[writer], writer
+        if writer in w.persons:
+            assert world_q.hold_force(w, r.id).subject == writer, r.id
         checked += 1
     assert checked == len(accounts) >= 1
 
@@ -122,18 +124,21 @@ def test_a_partial_survey_is_a_thin_sheet_and_a_success_is_the_full_one():
 
 
 def test_survey_forms_only_where_the_surveyors_own_claims_name_one_faction():
-    """Realm seed 0, two seasons through the real chooser: every candidate `survey` the formation offered answers `faction_named` (the decline), and
+    """Realm seed 0, one season through the real chooser: every `survey` chosen answers `faction_named` on the chooser's own claims AS THEY STOOD WHEN HE CHOSE (the decline), and
     the realm both surveys and refuses fewer than it surveys. CONTROL: `faction_named` answers for the faction's own Proposition and
     answers `None` for a person the surveyor's ledger pairs with no faction."""
     from ..queries.person_q import faction_named
     w = build_realm(0)
     d = SeasonDriver(w)
-    for _ in range(2):
-        d.season(P.chooser(w, verbs=resolvable_verbs()), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
-    surveys = [a for a in w.acts if a.verb == "survey"]
-    assert surveys
-    for a in surveys:
-        assert faction_named(w.persons[a.actor].ledger, a.payload["subject"]) is not None, a
+    deliberate, surveys = d.deliberate, []
+
+    def chosen(*args):
+        scenes = deliberate(*args)
+        surveys.extend((a, faction_named(w.persons[a.actor].ledger, a.payload["subject"])) for sc in scenes.values() for a in sc.acts if a.verb == "survey")
+        return scenes
+    d.deliberate = chosen
+    d.season(P.chooser(w, verbs=resolvable_verbs()), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    assert surveys and not [a for a, faction in surveys if faction is None], surveys
     kinds = [e.kind for e in w.log]
     assert kinds.count("survey.refused") <= kinds.count("faction.surveyed") + kinds.count("survey.failed")
     assert faction_named([], FACTION) == FACTION and faction_named([], "p_npc_001") is None
