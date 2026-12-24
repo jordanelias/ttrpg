@@ -443,13 +443,13 @@ def _found_claims(self, w, e: Event, claim_rule: str, conf, mode: str, gain, cfx
         if HAND_TERM not in terms:
             subjects = non_anchor_subjects(subjects, anchor_of(w, f))
         out = [Claim(H(w.world_seed, w.tick, pid, f"found:{e.id}:{fid}:{n}"), pid, subj, f.kind,
-                     True, w.tick, src, conf, "own", self.lap, doer=None)
+                     True, w.tick, src, conf, "own", e.day, doer=None)
                for n, subj in enumerate(subjects)]
         subj = seen_subject(w, f, pid, mode)
         if subj is not None:
             masked = seen_showing(w, f, act_f, pid, terms)
             out.append(Claim(H(w.world_seed, w.tick, pid, f"found_seen:{e.id}:{fid}"), pid, subj,
-                             SEEN_PREDICATE, masked, w.tick, src, conf, "own", self.lap, doer=None))
+                             SEEN_PREDICATE, masked, w.tick, src, conf, "own", e.day, doer=None))
         for c in out:
             # B11.61 (CP-T06-03): `holds_trail` is true only of a finder who holds the HAND, so a partial finder's later, better find reaches here
             # holding some of what it deposits. Only the triples he lacks are deposited -- the told channel's exact-triple guard (a held copy of
@@ -471,7 +471,7 @@ def _found_place_claims(self, w, e: Event, conf):
     finder, rungs = got
     src = CHANNEL_CLAIM_SOURCE[FOUND_CHANNEL]
     for r in rungs:
-        yield finder, Claim(H(w.world_seed, w.tick, finder.id, f"found_place:{e.id}:{r}"), finder.id, r, RUNG_EXISTS, 1, w.tick, src, conf, "own", self.lap, doer=None)
+        yield finder, Claim(H(w.world_seed, w.tick, finder.id, f"found_place:{e.id}:{r}"), finder.id, r, RUNG_EXISTS, 1, w.tick, src, conf, "own", e.day, doer=None)
 
 
 def _sitting_claims(self, w, e: Event, conf: int) -> list:
@@ -558,13 +558,13 @@ def _sitting_claims(self, w, e: Event, conf: int) -> list:
                 continue
             held.add((kind, subject, value, who))
             out.append((p, Claim(H(w.world_seed, w.tick, who, f"sitting:{e.id}:{len(held)}"), who, subject, SITTING_PREDICATES[kind], value, w.tick,
-                                 SITTING_SOURCE, conf if confidence is None else confidence, "own", self.lap, doer=None)))
+                                 SITTING_SOURCE, conf if confidence is None else confidence, "own", e.day, doer=None)))
         # B24.29: what each seat's public lean looks like to a man who does not decide: HIS OWN keyed reading of the sign the sitting wrote (`sigma.bench_reading`), into his own ledger
         for seat, sign in (bench if who not in card.decided_by else ()):
             read = bench_reading(w, who, e.id, seat, sign)
             held.add(("leans", seat, read, who))
             out.append((p, Claim(H(w.world_seed, w.tick, who, f"sitting:{e.id}:{len(held)}"), who, seat, SITTING_PREDICATES["leans"], read, w.tick,
-                                 SITTING_SOURCE, conf, "own", self.lap, doer=None)))
+                                 SITTING_SOURCE, conf, "own", e.day, doer=None)))
     return out
 
 
@@ -1026,7 +1026,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 continue
             cid = (e.id if via_knot and n == 0
                    else H(w.world_seed, w.tick, pid, f"claim:{e.id}:{n}"))
-            # ⚠ `self.lap` IS THE LAST ARGUMENT AND `U2` IS WHY. §F1 Q2 is *a claim LANDING in
+            # ⚠ `e.day` (THE EVENT'S DAY) IS THE LAST ARGUMENT AND `U2` IS WHY. §F1 Q2 is *a claim LANDING in
             # the holder's ledger*, and a season is now several laps: a claim deposited in lap
             # 3 is NEW to a person who last deliberated in lap 3, and `when` alone cannot say so
             # because it is the same tick. `questions_for(w, p, since=(tick, lap))` compares the
@@ -1034,7 +1034,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # sort BEFORE the deliberation that should see it -- Q2 dead inside the season.
             if e.id not in breach_conf:             # B28.09 (S1-B §3): the weight of a broken covenant rides the deposit's confidence, once per Event (the release that broke it is over, and the strength is read at its moment)
                 breach_conf[e.id] = _breach_confidence(w, e, conf)
-            c = Claim(cid, pid, subj, e.kind, True, w.tick, src, breach_conf[e.id], "own", self.lap,
+            c = Claim(cid, pid, subj, e.kind, True, w.tick, src, breach_conf[e.id], "own", e.day,
                       doer=doer)
             if refracting:
                 c = _refract(c, p, channel, gain, prior_act, prior_weigh, cfx)
@@ -1049,7 +1049,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # (`person_q.believed_holder`, AX-7). A governor reached by purview for a read (`only`) gets the reads alone.
         if only is None:
             for n, (obj, holder) in enumerate(held_news.get(e.id, ())):
-                hc = Claim(H(w.world_seed, w.tick, pid, f"held_by:{e.id}:{n}"), pid, obj, HELD_BY_PREDICATE, holder, w.tick, src, conf, "own", self.lap, doer=doer)
+                hc = Claim(H(w.world_seed, w.tick, pid, f"held_by:{e.id}:{n}"), pid, obj, HELD_BY_PREDICATE, holder, w.tick, src, conf, "own", e.day, doer=doer)
                 if refracting:
                     hc = _refract(hc, p, channel, gain, prior_act, prior_weigh, cfx)
                 _deposit(p, hc, e)
@@ -1069,7 +1069,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 zero_held.add((pid, entity, pred))
                 seen_obs.add((entity, pred))
                 xc = Claim(H(w.world_seed, w.tick, pid, f"ended:{e.id}:{entity}"), pid, entity, pred, 0, w.tick, src, conf, "own",
-                           self.lap, doer=doer)   # `U2`: see the event-kind deposit
+                           e.day, doer=doer)   # `U2`: see the event-kind deposit
                 if refracting:
                     xc = _refract(xc, p, channel, gain, prior_act, prior_weigh, cfx)
                 _deposit(p, xc, e)
@@ -1088,7 +1088,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if e.kind in asked_kinds and (asking.actor, QUESTIONED_ABOUT) not in seen_obs:
                 seen_obs.add((asking.actor, QUESTIONED_ABOUT))
                 topic = (asking.payload.get(TOPIC_OPERAND) if isinstance(asking.payload, dict) else None) or pid
-                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"questioned:{asking.id}"), pid, asking.actor, QUESTIONED_ABOUT, topic, w.tick, src, conf, "own", self.lap), e)
+                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"questioned:{asking.id}"), pid, asking.actor, QUESTIONED_ABOUT, topic, w.tick, src, conf, "own", e.day), e)
         # `W-B`. THE SECOND DEPOSIT: ONE CLAIM PER READ THE FOLD MADE, IN THE `requires`
         # VOCABULARY. `Observation` is `(subject, predicate, value)` and so is `Claim`; its
         # own docstring says an Observation *"is what a Claim would be if the reader wrote
@@ -1183,7 +1183,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                             and (o.subject, ABSENT_PREDICATE) not in seen_obs):
                         seen_obs.add((o.subject, ABSENT_PREDICATE))
                         _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"absent:{e.id}:{o.subject}"), pid, o.subject, ABSENT_PREDICATE, here,
-                                          w.tick, src, conf, "own", self.lap, doer=doer), e)
+                                          w.tick, src, conf, "own", e.day, doer=doer), e)
                     continue
                 # B11.71 (`08_FI_03` §2, FRES §8): A READ THE ROW'S `observes:` TOOK is deposited only where the Event's band lists its stem in
                 # `rosters.yaml: finding_terms` -- the one band-keyed table (no row, `Failure`, lists none) -- and at `Partial` a number goes through the
@@ -1210,7 +1210,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 # increasing, so no two ids collide.
                 oc = Claim(H(w.world_seed, w.tick, pid, f"obs:{e.id}:{len(seen_obs)}"),
                            pid, o.subject, o.predicate, value, w.tick, src, conf, "own",
-                           self.lap, doer=doer)   # `U2`: see the deposit above
+                           e.day, doer=doer)   # `U2`: see the deposit above
                 if refracting:
                     oc = _refract(oc, p, channel, gain, fx=cfx)
                 _deposit(p, oc, e)
@@ -1230,7 +1230,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 _pred = f"{CONCLUDED_STEM}:{_kind}"
                 if not _holds_live(w, p, _to, _pred, _said):
                     _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"concluded:{e.id}"), pid, _to, _pred, _said, w.tick,
-                                      CHANNEL_CLAIM_SOURCE[FOUND_CHANNEL], conf, "own", self.lap, doer=None), e)
+                                      CHANNEL_CLAIM_SOURCE[FOUND_CHANNEL], conf, "own", e.day, doer=None), e)
         # `R8.1`. THE THIRD DEPOSIT: ONE `seen` CLAIM PER (WITNESS, EVENT), BESIDE THE TWO ABOVE.
         # Its value is `epistemic.Seen` -- `{stratum, marks, who, why}`, each `None` where the
         # admitting channels withhold it -- and its subject is the changed thing, else the RUNG,
@@ -1245,7 +1245,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         if _seen is not None:
             sc = Claim(H(w.world_seed, w.tick, pid, f"seen:{e.id}"),
                        pid, _seen[0], SEEN_PREDICATE, _seen[1], w.tick, src, conf, "own",
-                       self.lap, doer=doer)   # `U2`: see the first deposit
+                       e.day, doer=doer)   # `U2`: see the first deposit
             if refracting:
                 sc = _refract(sc, p, channel, gain, prior_act, prior_weigh, cfx)
             _deposit(p, sc, e)
@@ -1275,7 +1275,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 continue
             dc = Claim(H(w.world_seed, w.tick, pid, f"content:{e.id}:{rec.id}"),
                        pid, rec.id, pred, said, w.tick, src, conf,
-                       "own", self.lap, doer=doer)   # `U2`: see the first deposit
+                       "own", e.day, doer=doer)   # `U2`: see the first deposit
             if refracting:
                 dc = _refract(dc, p, channel, gain, fx=cfx)
             _deposit(p, dc, e)
@@ -1283,7 +1283,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # addressee (`neglected`, above), at this channel's source, so neglect is remembered as a deed is and fades as no stored value does.
         if neglected.get(e.id, (None,))[0] == pid and only is None:
             ic = Claim(H(w.world_seed, w.tick, pid, f"ignored:{e.id}"), pid, neglected[e.id][1], world_q.PETITION_IGNORED_KIND, True,
-                       w.tick, src, conf, "own", self.lap)
+                       w.tick, src, conf, "own", e.day)
             if refracting:
                 ic = _refract(ic, p, channel, gain, fx=cfx)
             _deposit(p, ic, e)
@@ -1400,7 +1400,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     _circle = _circle_of(w, _act, privacy)
                     tc = Claim(_told_hash or H(w.world_seed, w.tick, pid, _tid),
                                pid, _held.subject, _held.predicate, _told_val, w.tick,
-                               "told_by", _held.confidence, _circle or "own", self.lap,
+                               "told_by", _held.confidence, _circle or "own", e.day,
                                chain=_held.chain + (_act.actor,))
                     if refracting:
                         tc = _refract(tc, p, channel, gain, fx=cfx)
@@ -1422,7 +1422,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                                    and (not c.chain or c.chain[0] == _origin) for c in p.ledger):
                             pc = Claim(H(w.world_seed, w.tick, pid, f"{_tid}:seen"),
                                        pid, _held.subject, SEEN_PREDICATE, _pv, w.tick,
-                                       "told_by", _held.confidence, _circle or "own", self.lap,
+                                       "told_by", _held.confidence, _circle or "own", e.day,
                                        chain=_held.chain + (_act.actor,))
                             if refracting:
                                 pc = _refract(pc, p, channel, gain, fx=cfx)
@@ -1442,7 +1442,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     if not any(c.subject == _rec.id and c.predicate == _pred and c.value == _terms for c in p.ledger):
                         dc = Claim(H(w.world_seed, w.tick, pid, f"told_content:{e.id}:{_rec.id}"),
                                    pid, _rec.id, _pred, _terms, w.tick, "told_by", _held.confidence,
-                                   _circle_of(w, _act, privacy) or "own", self.lap, chain=_held.chain + (_act.actor,))
+                                   _circle_of(w, _act, privacy) or "own", e.day, chain=_held.chain + (_act.actor,))
                         if refracting:
                             dc = _refract(dc, p, channel, gain, fx=cfx)
                         if regime:
@@ -1465,7 +1465,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                    and (not c.chain or c.chain[0] == _chain[0]) for c in p.ledger):
                 continue
             ac = Claim(H(w.world_seed, w.tick, pid, f"account:{e.id}:{rec.id}"), pid, _said.subject, _said.predicate, _said.value, w.tick,
-                       "told_by", _said.confidence, "own", self.lap, chain=_chain)
+                       "told_by", _said.confidence, "own", e.day, chain=_chain)
             if refracting:
                 ac = _refract(ac, p, channel, gain, fx=cfx)
             if regime:
@@ -1531,7 +1531,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if not any(c.subject == rec.id for c in p.ledger):
                 continue
             dc = Claim(H(w.world_seed, w.tick, pid, f"{tag}:{e.id}"), pid, challenged, kind, True, w.tick,
-                       CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], held, "own", self.lap, doer=pid if pid == challenged else None)
+                       CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], held, "own", e.day, doer=pid if pid == challenged else None)
             _deposit(p, dc, e)
             _cap(p)
     w._in_parallel_map = False

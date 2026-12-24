@@ -1002,7 +1002,7 @@ def seed_seat_news(w: World) -> list:
 
     ⚠ `when` IS ONE SEASON BEFORE THE FIRST DELIBERATION'S FLOOR, `seed_self_knowledge`'s reason: what a person has always known of who
     holds what is not news, and a claim at `when` 0 would raise a question on each holder in season one. ⚠ `lap` IS THE SEAT'S OWN
-    INDEX, in seat order: `person_q.holders_named` pairs a seat's holder with the claims deposited at the seat's own `(when, lap)`, and
+    INDEX, in seat order, counted down from -1 (v17 M.C: below 0 is the building of the world, never a day): `person_q.holders_named` pairs a seat's holder with the claims deposited at the seat's own `(when, lap)`, and
     seats opened at one `(when, lap)` would name each other's holders. ⚠ `value` IS `1`, NOT `True` (`seed_acquaintances`' shape): a played deposit
     carries `True` and so is a DEED claim (`person_q.is_deed`: `value is True`), which every deed reader takes the subject of as the doer of it --
     seeded so, every seat and every holder of the realm would be the doer of `tenure.opened`, and `goal_inquisitors_find_heresy` and
@@ -1024,7 +1024,7 @@ def seed_seat_news(w: World) -> list:
     homes = home_of_q(w)
     written = []
     held = sorted(((t.object, t) for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices), key=lambda x: x[0])
-    for lap, (seat, t) in enumerate(held):
+    for n_kept, (seat, t) in enumerate(held):
         e = Event(f"e_seat_{seat}", "tenure.opened", [StateChange(t.id, "set", "Event"), StateChange(seat, "set", "Event")], [ROOT], 0)
         subjects = claim_subjects(w, e, "per_change")
         rung = w.offices[seat].rung
@@ -1037,7 +1037,7 @@ def seed_seat_news(w: World) -> list:
                 continue
             for n, subject in enumerate(subjects):
                 cid = f"c_seat_{pid}_{seat}_{n}"
-                w.persons[pid].ledger.append(Claim(cid, pid, subject, e.kind, 1, when, source, conf, "own", lap))
+                w.persons[pid].ledger.append(Claim(cid, pid, subject, e.kind, 1, when, source, conf, "own", -1 - n_kept))
                 written.append(cid)
     return written
 
@@ -1092,13 +1092,13 @@ def seed_creed_news(w: World) -> list:
     kind, = VERB_TABLE["utter"].emits_at("Failure")     # B25.06: `utter` is banded; that he said it is not in doubt, so every band reports this kind
     seated = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and t.subject in w.persons})
     written = []
-    for lap, fid in enumerate(f for f in sorted(FACTION_BY_PROP) if f in w.propositions):
+    for n_kept, fid in enumerate(f for f in sorted(FACTION_BY_PROP) if f in w.propositions):
         e = Event(f"e_creed_{fid}", kind, [StateChange(fid, "set", "Event")], [ROOT], 0)
         subjects = claim_subjects(w, e, "per_change")
         for pid in seated:
             for n, subject in enumerate(subjects):
                 cid = f"c_creed_{pid}_{fid}_{n}"
-                w.persons[pid].ledger.append(Claim(cid, pid, subject, e.kind, 1, when, source, conf, "own", lap))
+                w.persons[pid].ledger.append(Claim(cid, pid, subject, e.kind, 1, when, source, conf, "own", -1 - n_kept))
                 written.append(cid)
     return written
 

@@ -12,6 +12,7 @@ it. This module constructs none and calls no minter -- `tests/test_g2_token.py` 
 
 from __future__ import annotations
 
+from ..data.days import due_day, stretch_days
 from ..data.matrix import Step
 from ..queries import world_q
 from ..queries.world_q import FIRED_KIND
@@ -30,8 +31,11 @@ def _reslot(w, item: dict, slot: dict) -> None:
 
 
 # -- CALENDAR -- barrier 1 -- DECIDES NOTHING (S24) ----------------------
-def calendar(self, token: Token) -> list[Event]:
+def calendar(self, token: Token, lap: int = 0) -> list[Event]:
+    """v17 M.C: CALENDAR OPENS EACH STRETCH. A Date fires in the stretch that holds its day (`data/days.py::due_day`), its Events carrying that day; one overdue from an
+    earlier season fires at the first barrier that reaches it, on that stretch's first day. A waiting matter is re-slotted once a season, in the first stretch (M.D6 widens this)."""
     w = self.w
+    first, last = stretch_days(w.fixtures, lap)
     w.step = Step.CALENDAR
     TRACE.step("CALENDAR", "enter"); TRACE.barrier(1, "CALENDAR")
     w.discard_caches()
@@ -43,8 +47,9 @@ def calendar(self, token: Token) -> list[Event]:
     _mark = len(w.log)
     for did, d in list(w.dates.items()):
         due = d.get("due_at")
-        if d.get("fired") or due is None or due > w.tick:
+        if d.get("fired") or due is None or (due, due_day(d)) > (w.tick, last):
             continue
+        day, _at = (max(first, due_day(d)) if due == w.tick else first), len(w.log)
         vacant = not d.get("holder")
         TRACE.decision(f"date {did} came due", "S24",
                        chose="fire-and-lapse" if vacant else "fire-as-sitting",
@@ -72,6 +77,10 @@ def calendar(self, token: Token) -> list[Event]:
                     record_kind="DocketItem", fieldname="matter", driver="Event",
                     emits="docket.formed", subject=d.get("venue"),
                     causes=[fired] if fired else [ROOT])
+        self.stamp_day(_at, day)
+    if lap:
+        TRACE.step("CALENDAR", "leave")
+        return w.log[_mark:]
     # -- v11 CR-56: A WAITING MATTER IS RE-SLOTTED (reasons-to-convene §0 line 1, RL1's re-slot step;
     # [ASSUMPTION; medium; Jordan to correct; revert: drop this loop]). No act back-fills a matter already
     # waiting: `open_case` and `carry` both decline a docketed matter, and only `open_case` fills a slot, at
@@ -103,5 +112,6 @@ def calendar(self, token: Token) -> list[Event]:
                 record_kind="DocketItem", fieldname="matter", driver="Event",
                 emits="docket.formed", subject=venue,
                 causes=[fired] if fired else [ROOT])
+    self.stamp_day(_mark, first)
     TRACE.step("CALENDAR", "leave")
     return w.log[_mark:]

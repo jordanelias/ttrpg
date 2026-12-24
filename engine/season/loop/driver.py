@@ -16,6 +16,7 @@ from typing import Any, Optional
 
 from ..data import load_all
 from ..data.matrix import WriteClass
+from ..data.days import season_days, stretch_days
 from ..data.verbs import VERB_TABLE, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
 from ..state.carriers import Act, Event, subject_of
@@ -247,9 +248,11 @@ class SeasonDriver:
         # `season()` clears them.
         # ---------------------------------------------------------------------
         self.lap: int = 0
+        # v17 M.C: THE CURRENT DAY (`data/days.py`), held here and by no carrier: `stamp_day` writes it on what happened.
+        self.day: int = 0
         # Scene-action COST each person has spent this season, against `budget(p, v, ...)`.
         self._spent: dict = {}
-        # `(tick, lap)` of each person's last deliberation — `questions_for`'s `since`.
+        # `(tick, day)` (the first day of the stretch he chose in) of each person's last deliberation — `questions_for`'s `since`.
         self._deliberated_at: dict = {}
         # WHAT `_drop_what_was_already_done` READS: the REALISED set, not the ATTEMPTED one. An
         # opportunity KEY (`data/verbs.py::opportunity_key`: `(verb, subject)`, plus the row's
@@ -260,9 +263,16 @@ class SeasonDriver:
         # may be retried are different sets; only the second is kept. (S-R03.01 narrows the retry: `_refused`, below.)
         self._realised: dict = {}
         # S-R03.01: a PRECONDITION refusal (a refusal event with no degree) closes its opportunity to the same actor through the same
-        # seat until news of its subject or its counterparty reaches his ledger, within the season: `{actor: {`refusal_key`: (subject, counterparty, tick, lap)}}`.
+        # seat until news of its subject or its counterparty reaches his ledger, within the season: `{actor: {`refusal_key`: (subject, counterparty, tick, day)}}`.
         # `loop/deliberate.py::_closed_by_refusal` reads it; a refusal event AT a band (a lost contest whose Failure band emits a refusal kind) closes nothing. (A lost task DRAW is `<verb>.failed`, which is realised, as before.)
         self._refused: dict = {}
+
+    def stamp_day(self, since: int, day: int) -> None:
+        """v17 M.C: every Event logged from position `since` that has no day yet happened on `day`. The World's own emissions are minted inside its gate, which
+        knows the season and not the day; the driver holds the day, so it writes it here, before anything reads the Event."""
+        for e in self.w.log[since:]:
+            if not e.day:
+                e.day = day
 
     # -- the question projection, built at barrier 2 -----------------------
     def _questions_at_barrier(self) -> dict:
@@ -348,7 +358,12 @@ class SeasonDriver:
         # inline in the call so no local outlives its step -- the pseudocode's `drop` is the end of
         # the expression. DELIBERATE, below, is the one step called with none.
         calendar_events = self.calendar(mint_token(w, WriteClass.CALENDAR))
+        self.day, _ = stretch_days(w.fixtures, 0)
+        _mark = len(w.log)
         matter_events = self.matter(mint_token(w, WriteClass.MATTER), actorless)
+        self.stamp_day(_mark, self.day)             # the accounts fall on the season's first day
+        for e in matter_events:                     # an Event a caller handed in (`actorless`) may not be in the log
+            e.day = e.day or self.day
         laps = int(w.fixtures.get("season_laps"))
         n_acts, n_events, deposits = 0, len(matter_events), 0
         # IN-29: CALENDAR's own Events (`date.fired`) are seasonal like MATTER's and ride the same
@@ -357,6 +372,10 @@ class SeasonDriver:
         pending_matter = calendar_events + matter_events
         for r in range(laps):
             self.lap = r
+            first, last = stretch_days(w.fixtures, r)
+            self.day = first
+            if r:                                   # v17 M.C: CALENDAR opens each later stretch too (`04` §C.1 as amended): what falls due in it is witnessed in it
+                pending_matter = self.calendar(mint_token(w, WriteClass.CALENDAR), r)
             # S26.2 again, not a second rule: RESOLVE thaws, so each lap re-freezes before its
             # own DELIBERATE. MATTER did the first one.
             # Barrier 2 (04:509): the tenure store is made whole BEFORE the freeze, by the driver --
@@ -367,60 +386,75 @@ class SeasonDriver:
             w.frozen = True
             scenes = self.deliberate(choose, question,
                                      self._questions_at_barrier())      # a MAP: no token; returns {scene id: Scene}
-            acts = [a for sc in scenes.values() for a in sc.acts]       # release order, as the map was built
-            events = self.resolve(mint_token(w, WriteClass.ACTS), acts, contest_max_depth, scenes=scenes)
-            # M4 (`ED-IN-0279` clause (a), `04 §A.2:134` as amended 2026-09-28): the SEVENTH
-            # step, sharing barrier 3 -- no `TRACE.barrier(...)` call, so "four barriers" stays
-            # true. Fights whatever RESOLVE just declared and deferred; appended onto the SAME
-            # `events` list, before the bookkeeping below, so a field battle's own outcome
-            # counts toward `_realised` and reaches the log/WITNESS fan-out exactly as any other
-            # verb's events do -- ENCOUNTER is not a second, parallel accounting.
-            # v10 REM-31: the host rides THIS call only -- the one step a PLAYABLE fight suspends at.
-            events = events + self.encounter(mint_token(w, WriteClass.ACTS), events,
-                                             contest_max_depth, host)
-            # ⚠⚠ **WHAT WAS REALISED, AS OPPOSED TO WHAT WAS ATTEMPTED -- KNOWABLE ONLY HERE,
-            # AFTER THE FOLD.** `deliberate` records an attempt at RELEASE, when the scene-action is
-            # spent. Whether the act DID anything is the fold's answer, and
-            # `_drop_what_was_already_done` must read that: an act attempted and REFUSED in lap 0
-            # must be retryable in lap 3, because a later lap's world may have made its
-            # precondition true (R-03's own channel) -- once news of what it asked about has reached the
-            # person's ledger (S-R03.01, `_refused`); a refusal at a band (a lost contest) is retryable at once.
-            # ⚠ A REFUSAL IS THE ROW'S OWN `emits_on_refusal` KIND, WHICH IS THE ONLY DECLARATION
-            # OF WHAT A REFUSAL LOOKS LIKE (§E2: *failure emits, never raises*). An act that emitted
-            # nothing at all — eligibility declined before the fold reached the table — is not
-            # promoted either, for the same reason: nothing happened.
-            _refused_acts = set()
-            _barred_acts = set()
-            _acted = set()
-            for e in events:
-                a = self.act_of.get(e.id)
-                if a is None:
-                    continue
-                _row = VERB_TABLE.get(a.verb)
-                if _row is not None and e.kind in (_row.emits_on_refusal or ()):
-                    _refused_acts.add(a.id)
-                    if e.degree is None and a.after is None:     # a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
-                        _barred_acts.add(a.id)
-                else:
-                    _acted.add(a.id)
-            for a in acts:
-                if a.id in _acted and a.id not in _refused_acts:
-                    _key = opportunity_key(a.verb, subject_of(a), a.payload)
-                    if _key is not None:        # an act that names nothing is never recorded
-                        self._realised.setdefault(a.actor, set()).add(_key)
-                elif a.id in _barred_acts and (_rk := refusal_key(a.verb, subject_of(a), a.payload, a.via)) is not None:
-                    self._refused.setdefault(a.actor, {})[_rk] = (subject_of(a), _other_of(a), w.tick, r)
-            for e in events:
-                w.log.append(e)              # S19.5 -- ONE LOG, NOT TWO
-                TRACE.event(e.id, e.kind, e.causes)
+            # v17 M.C: THE STRETCH IS FOLDED DAY BY DAY (`04` §C.1 as amended): for each day that holds acts, in order, those acts are resolved, their fights fought and
+            # their Events logged, so a battle on day 3 stands in the log a letter of day 15 is folded against. A scene's acts are all of its first day. A stretch nobody
+            # acts in is still folded once, on its first day: RESOLVE is what thaws the world.
+            by_day: dict = {}
+            for sc in scenes.values():                                      # release order, as the map was built
+                by_day.setdefault(sc.day, {})[sc.id] = sc
+            happened: list = []
+            for self.day in sorted(by_day) or [first]:
+                todays, _mark = by_day.get(self.day, {}), len(w.log)
+                acts = [a for sc in todays.values() for a in sc.acts]
+                events = self.resolve(mint_token(w, WriteClass.ACTS), acts, contest_max_depth, scenes=todays)
+                # M4 (`ED-IN-0279` clause (a), `04 §A.2:134` as amended 2026-09-28): the SEVENTH
+                # step, sharing barrier 3 -- no `TRACE.barrier(...)` call, so "four barriers" stays
+                # true. Fights whatever RESOLVE just declared and deferred; appended onto the SAME
+                # `events` list, before the bookkeeping below, so a field battle's own outcome
+                # counts toward `_realised` and reaches the log/WITNESS fan-out exactly as any other
+                # verb's events do -- ENCOUNTER is not a second, parallel accounting.
+                # v10 REM-31: the host rides THIS call only -- the one step a PLAYABLE fight suspends at.
+                events = events + self.encounter(mint_token(w, WriteClass.ACTS), events,
+                                                 contest_max_depth, host)
+                # ⚠⚠ **WHAT WAS REALISED, AS OPPOSED TO WHAT WAS ATTEMPTED -- KNOWABLE ONLY HERE,
+                # AFTER THE FOLD.** `deliberate` records an attempt at RELEASE, when the scene-action is
+                # spent. Whether the act DID anything is the fold's answer, and
+                # `_drop_what_was_already_done` must read that: an act attempted and REFUSED in lap 0
+                # must be retryable in lap 3, because a later lap's world may have made its
+                # precondition true (R-03's own channel) -- once news of what it asked about has reached the
+                # person's ledger (S-R03.01, `_refused`); a refusal at a band (a lost contest) is retryable at once.
+                # ⚠ A REFUSAL IS THE ROW'S OWN `emits_on_refusal` KIND, WHICH IS THE ONLY DECLARATION
+                # OF WHAT A REFUSAL LOOKS LIKE (§E2: *failure emits, never raises*). An act that emitted
+                # nothing at all — eligibility declined before the fold reached the table — is not
+                # promoted either, for the same reason: nothing happened.
+                _refused_acts = set()
+                _barred_acts = set()
+                _acted = set()
+                for e in events:
+                    a = self.act_of.get(e.id)
+                    if a is None:
+                        continue
+                    _row = VERB_TABLE.get(a.verb)
+                    if _row is not None and e.kind in (_row.emits_on_refusal or ()):
+                        _refused_acts.add(a.id)
+                        if e.degree is None and a.after is None:     # a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
+                            _barred_acts.add(a.id)
+                    else:
+                        _acted.add(a.id)
+                for a in acts:
+                    if a.id in _acted and a.id not in _refused_acts:
+                        _key = opportunity_key(a.verb, subject_of(a), a.payload)
+                        if _key is not None:        # an act that names nothing is never recorded
+                            self._realised.setdefault(a.actor, set()).add(_key)
+                    elif a.id in _barred_acts and (_rk := refusal_key(a.verb, subject_of(a), a.payload, a.via)) is not None:
+                        self._refused.setdefault(a.actor, {})[_rk] = (subject_of(a), _other_of(a), w.tick, a.day)
+                for e in events:
+                    w.log.append(e)              # S19.5 -- ONE LOG, NOT TWO
+                    TRACE.event(e.id, e.kind, e.causes)
+                self.stamp_day(_mark, self.day)
+                happened.extend(events)
+                n_acts += len(acts)
             # MATTER's and CALENDAR's events are seasonal and join the FIRST lap's fan-out only;
             # the alternative deposits one wear once per lap, which is the fourth clock this
             # docstring refuses.
-            deposits += self.witness(mint_token(w, WriteClass.INTERIOR), pending_matter + events)
+            _mark = len(w.log)
+            deposits += self.witness(mint_token(w, WriteClass.INTERIOR), pending_matter + happened)
+            self.stamp_day(_mark, last)             # what WITNESS logged (its deposits), at the stretch's end
             pending_matter = []
-            n_acts += len(acts)
-            n_events += len(events)
+            n_events += len(happened)
+        _mark = len(w.log)
         self.census(mint_token(w, WriteClass.MATTER))
+        self.stamp_day(_mark, season_days(w.fixtures))
         # v9 IN-27 (H-176; #457 D6): THE ENDING STEP IS A READ THE SEASON REPORTS -- never an actor. No
         # token, no Event, no write, and the run does not halt on it; `world_q.endings_reached` says
         # what an ending is and why the realm as built reaches none.

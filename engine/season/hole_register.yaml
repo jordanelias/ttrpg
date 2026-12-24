@@ -9777,6 +9777,20 @@ rows:
     cite:      "`engine/season/tests/test_dth1_failed_harvest.py`"
     source:    "DTH-1, workplan v17 (PROPOSED, branch claude/ecstatic-meitner-s2rpsu)"
 
+  # block DAYS-CORE
+  - id:        H-2321
+    tier:      1
+    hole:      "HOW MANY DAYS A SEASON HAS (M.C, v17 card DAYS-CORE). `data/days.py` divides them into `season_laps` stretches and every act, Event and Date falls on one."
+    kind:      "NUMBER"
+    owner:     "Jordan (R23: ninety, lengths adjustable); `data/days.py`, the one owner of the arithmetic"
+    grade:     "assumption"
+    default:   "90 -- SHIPPED"
+    site:      "Fixtures season_days, read only by data/days.py::season_days"
+    sweep:     [45, 90, 180]
+    unblocks:  "the season in days (M.C and every M.D item)"
+    cite:      "`engine/season/tests/test_season_days.py`"
+    source:    "M.C, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
   # block DAYS-DATA
   - id:        H-2336
     tier:      1

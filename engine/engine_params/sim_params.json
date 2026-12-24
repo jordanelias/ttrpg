@@ -3,20 +3,20 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 624,
-    "uncited": 502,
+    "total": 626,
+    "uncited": 504,
     "of_which_assumption_grade": 7
   },
-  "count": 624,
+  "count": 626,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 61,
+    "engine.season": 62,
     "mass_battle": 155,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 331,
+    "engine.season.settings": 332,
     "engine.season.realm": 11
   },
   "params": [
@@ -216,6 +216,17 @@
       "module": "engine.season",
       "file": "engine/season/data/cast.py",
       "note": "[JUSTIFIED: B10.62 edit 2 -- \"valence is -1 or +1\": a relation's side, its size is the weight's; STANCE_VALENCE_SCALE bounds the row type, not this]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.FIRST_DAY",
+      "name": "FIRST_DAY",
+      "value": 1,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/data/days.py",
+      "note": "a day of 0 on a carrier says it was given none (a hand-built act or Event); it sorts before every day",
       "citation": null,
       "citation_grade": null
     },
@@ -3336,6 +3347,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.season_days",
+      "name": "season_days",
+      "value": 90,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2321`, swept 45 / 90 (SHIPPED) / 180",
       "citation": null,
       "citation_grade": null
     },

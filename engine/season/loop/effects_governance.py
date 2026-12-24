@@ -17,6 +17,7 @@ from typing import Optional
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..data.rosters import BINDS_BASES, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID, SUCCESSIONS
+from ..data.days import FIRST_DAY
 from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
 from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_named_by
@@ -535,7 +536,7 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     G4 -- WHAT IT NAMES: THE DATE, whole. Its id is `H(seed, tick, actor, seat, venue)`, so a SECOND
     identical convening by the same person at the same venue through the same seat in the same season finds the date
     already due when it says and already attached -- it moves nothing, and is `convene.refused`.
-    A different `when` moves `due_at` and is a real reschedule.
+    A different `when` moves `due_at`, or a different `day` `due_day`, and is a real reschedule.
 
     ⚠ THE VENUE RIDES `subject` NOW, NOT `venue` (plan position `18`/PROC-A, 2026-09-29; C-11,
     `21_RECONCILIATION.md:379`: *"subject already binds the rung"*). `w.dates[...]["venue"]` is
@@ -566,6 +567,7 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     `sittings_before`). The Date's own receipt earns `date.scheduled` BY NAME, so the one act is two kinds, each earned by what moved for it. A venue with no such refusal writes nothing more, and the act is as it was."""
     d = (a.payload or {}) if isinstance(a.payload, dict) else {}
     when = int(d.get("when", w.tick + 1))
+    day = int(d.get("day", FIRST_DAY))          # v17 M.C: the day of that season; the season's opening unless the act names one (M.D6 makes the caller pick it)
     venue = d.get("subject")
     rig = d.get(RIG_KEY, 0)
     if isinstance(rig, bool) or not isinstance(rig, (int, float)) or rig not in RIG_LEVELS:
@@ -578,7 +580,7 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         # roster-exempt: MECHANISM -- a Date's own field names (`id`, `venue`, `holder`, `arranger`, `rig`), the shape of the
         # carrier this line constructs, the class `state/carriers.py::Rung._DECLARED` is exempted for.
         date = w.dates.setdefault(did, {"id": did, "venue": venue, "holder": a.via})
-        date["due_at"] = when
+        date["due_at"], date["due_day"] = when, day
         date["convening_attached"] = True
         if rig > 0:
             date[DOCKET_ARRANGER], date[RIG_KEY] = a.actor, float(rig)

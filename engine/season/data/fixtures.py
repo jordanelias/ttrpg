@@ -337,7 +337,10 @@ DEFAULT_FIXTURES = Fixtures(
     # SCENES than a healthy one"), and a name is where the next reader learns what the number counts.
     # [JUSTIFIED: engine/season/hole_register.yaml H-10 -- *the SCENE budget as an integer of the ruled band ~5*; #353 §26.3 gives the band, Jordan's 2026-09-02 ruling the unit, and a band is not an integer]
     scene_budget=5,
-    # THE NUMBER OF PASSES (laps) IN A SEASON: how many times DELIBERATE -> RESOLVE -> WITNESS run. It is the count the driver reads;
+    # v17 M.C: THE DAYS IN A SEASON (Jordan, R23: ninety, "lengths adjustable"). `data/days.py` owns the arithmetic; `season_laps` below is how many stretches they are run in.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2321 -- R23 gives ninety and says the length is adjustable, so it is injected and swept 45 / 90 (SHIPPED) / 180]
+    season_days=90,                    # `H-2321`, swept 45 / 90 (SHIPPED) / 180
+    # THE NUMBER OF PASSES (laps, each a stretch of days) IN A SEASON: how many times DELIBERATE -> RESOLVE -> WITNESS run. It is the count the driver reads;
     # `scene_budget` above is one person's allowance. The two were one key until 2026-12-24, and both ship at 5.
     # [JUSTIFIED: engine/season/hole_register.yaml H-124 -- `Fixtures season_laps`, graded `assumption`; the value is the one the season already ran]
     season_laps=5,                     # `H-124`; the control is 1 (one lap)

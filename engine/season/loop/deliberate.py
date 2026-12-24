@@ -221,7 +221,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                         law="`H-76`, `assumption`. `player_agency_v30.md` §6.3 -- 'A scene contains 1-3 mechanical interactions' -- which is CANONICAL but pre-#337, so under CLAUDE.md §0.05 it is REFERENCE and this is a swept default, not a rule of the design. Jordan ruled the UNIT and the NUMBER of scenes; he did not rule this")
             scenes = _drop_what_was_already_done(chosen, self._realised.get(p.id) or set(), _closed_by_refusal(p, self._refused.get(p.id)))
             _qualify_by_lap(scenes, w, self.lap)
-            self._deliberated_at[p.id] = (w.tick, self.lap)
+            self._deliberated_at[p.id] = (w.tick, self.day)
         # ⚠ THE TRACE IS PER-SCENE, AND THE UNITS MUST NOT BE MIXED: `b` is a SCENE budget, and
         # enumerating the FLATTENED interactions against it would publish `budget_left=-10` for a
         # lawful season. A name is where the next reader learns what a number counts, and so is a
@@ -259,10 +259,12 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
             # and is dropped one line later — which is what `N3` measured as *an act never cites its question*.
             # B09.16: THIS STEP STORES NOTHING (it holds no token, `04` §A.2); the map below is what it hands
             # RESOLVE, which keeps each Scene beside the acts it appends (`World.acts.scene_of`).
+            sc.day = self.day
             released_scenes[sc.id] = sc
             for n, a in enumerate(sc.acts):
                 TRACE.scene_act(p.id, a.verb, left, n + 1, len(sc.acts))
                 a.scene = sc.id
+                a.day = sc.day
                 produced.append(a)
         for a in produced:
             # L1 -- THE PERSON IS THE ONLY ACTOR. `Act.actor` is a bare id, so without this check

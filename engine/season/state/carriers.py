@@ -286,6 +286,9 @@ class Event:
     causes: list[str]
     emitted_at: int
     degree: Optional[str] = None
+    # v17 M.C: THE DAY OF THE SEASON IT HAPPENED ON (`data/days.py`), beside `emitted_at`, its season; 0 says none was given. Stamped by the driver, which holds the
+    # current day; every claim the Event deposits carries it (`Claim.lap`), and `World.content_hash` folds it. KEYWORD-ONLY: every construction before it is positional.
+    day: int = field(default=0, kw_only=True)
     # `W-B`. WHAT THE FOLD READ TO REACH THIS EVENT -- a tuple of `Observation`, the same triple a
     # `Claim` carries, which is what `Observation`'s own docstring says it is: *"an Observation is
     # what a Claim would be if the reader wrote one."*
@@ -365,10 +368,11 @@ class Claim:
     that predates the tick reads as lap 0 — which is exactly what a claim from the one-pass loop
     WAS. The generalisation is therefore exact at `R = 1`: `since == (tick - 1, 0)` selects the
     same claims `c.when == w.tick - 1` did.
-    ⚠ AND NO OTHER CARRIER GETS ONE (`D-21`, and U2's falsifier (d)). The lap index is a DRIVER
-    LOCAL — `SeasonDriver.lap` — because it is a fact about where the loop is, not about any
-    thing in the world. A `lap` on `Act` or `Event` would make it world state and put a fourth
-    clock in the model."""
+    ⚠ v17 M.C: `lap` HOLDS THE DAY (`data/days.py`) OF THE EVENT THE CLAIM CAME FROM, so every claim one
+    Event gives one person carries one day, which is what a ledger pairs two claims of one Event on
+    (`person_q._seen_index`). Below 0 is a claim laid down when the world was built (`boot/realm.py`), never a day.
+    ⚠ NO CARRIER HOLDS THE LAP INDEX (`D-21`): it is `SeasonDriver.lap`, a driver local, as the current day is
+    (`SeasonDriver.day`). `Act`, `Scene` and `Event` store the day they happened on, which nothing advances."""
     id: str
     holder: str
     subject: str
@@ -721,6 +725,7 @@ class Scene:
     # nothing here reads a scene's place; `place_of(w, event)` already answers that question from
     # the Event. Adding it to match a type signature would be the defect the idiom names.
     occasion: Optional["Question"] = None
+    day: int = 0           # v17 M.C: the first day it takes (`data/days.py`), given at DELIBERATE's release; 0 before it
     decided: str = ""      # the deciding term of the Scene's first act; the docstring names it (a Layer 1 departure)
     forgone: tuple = ()    # `((verb, subject, margin), ...)`: what his scruple struck that he ranked above his lead act; the docstring names it
 
@@ -809,6 +814,9 @@ class Act:
     # it flattens scenes into the produced list, so a caller that returns bare Acts (the
     # pre-`W17` accounting, still lawful under `as_scenes`) simply has none.
     scene: Optional[str] = None
+    # v17 M.C: THE DAY OF THE SEASON IT IS DONE ON (`data/days.py`), its Scene's, stamped beside `scene` at DELIBERATE's release; the fold's order reads it first. 0: a
+    # hand-built act given none. KEYWORD-ONLY.
+    day: int = field(default=0, kw_only=True)
     # THE SEAT EXERCISED. `04 §B.9`: `Act := (id, actor : PersonId, via : SeatId?, ...)`, and
     # `04:120` (AX-1): *"only a person acts ... a seat enters through `Act.via`"*. An office id, or
     # `None` for a person acting as themselves. It is what `_eligible`'s `remit:` branch, `_req_revoke`,

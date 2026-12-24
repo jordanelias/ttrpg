@@ -1993,7 +1993,7 @@ class World:
         concatenation, in this order, of the encoding of one TUPLE per frame:
         `(name, key, entity)` per entry of each `_STATE_COLLECTIONS` member, keys in sorted order;
         `(name, n, item)` per `_STATE_SEQUENCES` entry, `n` its position; `("T", t.id, t)` per Tenure,
-        sorted by id; and per Event in log order `("E", id, kind, emitted_at, degree, causes)`
+        sorted by id; and per Event in log order `("E", id, kind, emitted_at, day, degree, causes)`
         (`causes` as a tuple), then `("~", subject, mode, driver, field, delta)` per change, then
         `("^", o)` per observed record, then `("!", ending)` -- ONE frame, the whole `Event.ending` tuple,
         folded only when `ending` is non-empty (CP-T03-02). Keys and ids sort as Python sorts `str`, by code point. Tenures
@@ -2013,7 +2013,7 @@ class World:
             # `Event.subject` does not exist, so it is not folded. The
             # written thing is folded as `changes[]` below; an act's actor is not folded
             # as a name, only through the ids it was minted into (`e.id`, `causes[]`).
-            h.update(canonical(("E", e.id, e.kind, e.emitted_at, e.degree, tuple(e.causes))))
+            h.update(canonical(("E", e.id, e.kind, e.emitted_at, e.day, e.degree, tuple(e.causes))))
             for c in e.changes:
                 h.update(canonical(("~", c.subject, c.mode, c.driver, c.field, c.delta)))
             # `Event.observed` is folded here. The `getattr` default is not a claim that the
