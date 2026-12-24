@@ -925,7 +925,8 @@ would destroy (§40).
 
 > ⚠ AMENDED 2026-12-24 (Jordan, R11, "yes"; R2, "Yes, five you start, first replies free"; R23, "4 Yes"): five meetings or fights a person starts, and five written pieces; what comes to him and
 > the orders he gives count against neither (`04` §B.9). Read the heading "The act budget is ~5, and it is
-> RULED", and "~5 acts" below as five and five.
+> RULED", and "~5 acts" below as five and five. A petition is a written piece and counts among the five written:
+> "no cap" below means no cap of its own for petitions. No office adds to either five (`04` §A.3 row 15).
 
 > **`02_SCENE_BUDGET_RULING.md` (#351), Jordan, verbatim:** *"please note for the ideal proposal that
 > i expect a character to get ~5 playable scenes per season, which may mean that they get ~5
@@ -1220,7 +1221,7 @@ column is the failure mode.**
 - **No phase in which a rung decides.** Every decision has a person's id on it. ⚠ AMENDED 2026-11-12 (Jordan, A-96; A-97, node L1-A96): one act is formed without a decision, the guard's `capture` on a Failure of the access draw to a guarded target; it carries the guard's id and is the only such act (`04` PART D row 52).
 - **No phase in which an off-board polity acts without a person.** Off-board pressure enters as an
   **Event**, which is why it needs no phase of its own.
-- **Reaction inside a season takes as long as the news does.** A person may answer, later in the same season, anything that has reached him; he may not answer what has not. *"You anticipated, or you are late"* holds for whatever happens before word arrives. ⚠ AMENDED 2026-12-24 (Jordan, R9, "1 Yes"; Jordan: "I think it should be days-based with travel accounted for"; R14, "yes"): read "**No reaction inside a season at person scale.** *"You anticipated, or you are late."*" ⚠ AMENDED 2026-11-12 (Jordan, A-96; A-97, node L1-A96): one named exception, the guard's `capture` formed in the same encounter as a failed attempt on a guarded target (`04` PART D row 52).
+- **Reaction inside a season takes as long as the news does.** A person may answer, later in the same season, anything that has reached him; he may not answer what has not. *"You anticipated, or you are late"* holds for whatever happens before word arrives. ⚠ AMENDED 2026-12-24 (Jordan, R9, "1 Yes"; Jordan: "I think it should be days-based with travel accounted for"; R14, "yes"): read "**No reaction inside a season at person scale.** *"You anticipated, or you are late."*" The line under it, "But see §40.2 — the seam qualifies this and the design has not reconciled the two", is deleted: with reaction allowed, that conflict is gone. ⚠ AMENDED 2026-11-12 (Jordan, A-96; A-97, node L1-A96): one named exception, the guard's `capture` formed in the same encounter as a failed attempt on a guarded target (`04` PART D row 52).
 - **No hidden turn order.**
 - **No step for the three deferred subsystems.** A contest **subdivides** the tick at RESOLVE.
 
