@@ -53,6 +53,11 @@ from the biggest scale and gentlest harness down: era (realm), regime, strife, a
 earlier line that no span sits inside another. [ASSUMPTION] A smaller span need not end when a larger one does:
 an arc may run across a change of regime.
 
+**Jordan, later the same day, tentative:** "or perhaps it is a diamond where strife causes the biggest changes".
+[ASSUMPTION] Read as: the order of scale stands, and strife, in the middle, is the widest point, where change
+starts and travels both up (regimes, eras) and down (arcs, stories). Today strife covers little of what happens
+(§7).
+
 **Open:** it clashes with what follows R5, that a new ruler of the same faction and form starts a new era. That
 would make an era turn over more often than a regime, so an era could not sit above it.
 
@@ -285,4 +290,5 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
     > story (narrative sequencing of events)
     >
     > something like that
+29. "or perhaps it is a diamond where strife causes the biggest changes" (2026-12-24, typed in this session)
 
