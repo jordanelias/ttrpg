@@ -3281,7 +3281,7 @@ rosters:
     open: false
     note: >-
       A TENSION is a strain drawn at the world's making that sets some people's aims, as a tension in a household is there before anyone acts
-      on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; it fires nothing later
+      on it. One card is drawn, equally likely, by `boot/realm.py::build_realm(tensions=True)` and read once, at build; a tension fires nothing later
       and writes no standing, seat, tenure or stance. The closed set of what a card may do, read by `data/tensions.py` (the ONE loader), which
       refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it
       binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`).

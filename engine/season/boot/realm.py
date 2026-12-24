@@ -1612,10 +1612,10 @@ def seed_arms(w: World, seeds: dict | None = None) -> int:
 
 
 def draw_tension(world_seed: int, cards: tuple | None = None):
-    """B12b.45 (CL-EVENTS commit (3)): THE WORLD'S TENSION, or `None` over an empty deck. ONE card, equally likely, by the factory every other world-gen
+    """B12b.45 (CL-EVENTS commit (3)): WHAT THE WORLD'S MAKING DRAWS -- one tension and, since K11, one old grievance -- or `None` where neither deck has a card. ONE tension card, equally likely, by the factory every other world-gen
     draw keys on, `draw_factory(world_seed, lambda: 0)("world", "tension")`, and each of its `choose_one` lists by the same factory keyed on the card's id and
     the list's ordinal (`(card id, "choose_one:<ordinal>")`). A function of the seed alone: it reads no World and writes none, so asking twice agrees.
-    `cards` (default: `tensions.yaml`, `data/tensions.py::cards`) is the deck."""
+    `cards` (default: `tensions.yaml`, `data/tensions.py::cards`) is the tension deck; the grievance cards are `data/tensions.py::deck`'s."""
     deck = tensions_data.cards() if cards is None else cards
     draw = draw_factory(world_seed, lambda: 0)
 
@@ -1623,7 +1623,7 @@ def draw_tension(world_seed: int, cards: tuple | None = None):
         return tensions_data.resolve(card, lambda cid, i, options: draw(cid, f"choose_one:{i}").pick(options))
 
     drawn = pick(draw("world", "tension").pick(deck)) if deck else None
-    # K11 (`ED-WR-0077`, DRW-2): ONE OLD GRIEVANCE beside the tension, from the deck's `grievance` family, drawn here and nowhere after. Its aims and
+    # K11 (DRW-2): ONE OLD GRIEVANCE beside the tension, from the deck's `grievance` family, drawn here and nowhere after. Its aims and
     # claims join the tension's in one `Drawn`, so the world (and a resumed one, `harness/scenarios.py`) carries them the one way.
     old = [c for c in tensions_data.deck() if c.family == "grievance"]
     if not old:
@@ -1665,7 +1665,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     world's making: its `goal` effects' rows join `goals.yaml`'s in the one `seed_goals` call and are carried by the world as `Fixtures tension_goals` (B47.08: read by
     `goals_data.goal(id, fx)` and `world_rows`), and its `yield_scale` effects ride a NEW `Fixtures` value by `.sweep` (the shared default is never mutated). A card is a world-gen draw, read once here by no step of the season loop, and adds no World field. `True` ships (B98.28: at seeds 0-5 over two seasons a committed
     person forms a candidate on the drawn goal's object at every seed, the six seeds draw four distinct cards, and the aperture's BUILT OUT and NULL SCENES readings
-    hold at seeds 0-2): a declared mover of the build and of every season. `False` is the CONTROL ARM, and so is `True` over an empty deck or a card with no effects:
+    hold at seeds 0-2): a declared mover of the build and of every season. It also draws one grievance card (K11) and puts its claims in their holders' ledgers (`seed_grievance`). `False` is the CONTROL ARM, and so is `True` over an empty deck or a card with no effects:
     the realm is byte-identical to the build without it. [ASSUMPTION; medium; Jordan to correct (the six cards are D-19 content); revert: default `tensions=False`, and
     the realm hashes and 1-/2-season pins re-recorded.]
 
