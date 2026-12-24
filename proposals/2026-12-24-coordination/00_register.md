@@ -48,7 +48,28 @@ All six branches fork from `806545a9`, the head of `main` at that time.
 
 ## Hand-backs received
 
-None complete.
+Complete: one of five.
+
+- `…01Ub36iMiRHh31q6qUtCZnwa` (05:16 UTC): handed over coordination; will not adopt #768 or give siblings
+  work. Notes: https://claude.ai/artifact/MNHwavwzbfmn25QRRDA3Ur (seven files, point-in-time; later
+  rulings override). Final on #773: `ED-FA-0058`, `0059`, `0080`, `ED-SE-0076`; the rest of its
+  adjudication is proposed. It asks nothing of Jordan. Older holds it names: the threadwork rows
+  (`ED-IN-0515`); requirement 1's pass rule (one run, or two of three); the `management_orders` list.
+  Not verified by it: no code or tests run; its CK3 claims are from memory.
+
+Jordan's words to that session, **as it relayed them; not checked against its transcript**:
+
+| Jordan | subject | where |
+|---|---|---|
+| "1 Yes / 2 Yes / 3 Both as each method has pro and con / 4 Yes, but ensure consequences for not obeying / 5 Yes" | same-season arrival; a plan draft; peace by letter or envoy; regard and obedience; an old grievance per world | #773, #771, #769 |
+| "2 I think it should be days-based with travel accounted for. I think the count-based cap should be for administrative verbs that are not orders like petitioning, etc" | the season's time | #769 |
+| "Plan, yes, yes, it goes to someone under you, yes" | the slate; five started meetings or fights; orders; days may rewrite the architecture | #773, #769 |
+| "yes, changing your own seat is free", then "yes, that's what I meant by free" | a standing rule of a place or office you run takes no days and no count | #773, #769 |
+| "1 sure / 2 not yet. leave to coordinating session / 3 Yes, yes and yes / 4 Yes" | publish the draft plan; its adoption; pardon, surrender, inherit; design around the days season | #773, #768, #769 |
+| "yes, and they move only when hungry, homeless or in danger" | the story reader in the first stage; when the common people move | #773, #768 |
+
+"Leave to coordinating session" was said while that session held the role; it asks that adoption not be
+assumed to pass to this one.
 
 - `…01Ub36iP22j7kyyh1tsdjxRf` (05:15 UTC): **#771 is not final; do not collate it as final.** Since the
   pull request was written Jordan asked that session for the world itself (social contest inputs,
