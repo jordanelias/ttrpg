@@ -580,15 +580,17 @@ def plot_reading(w, strands, causes_log=None) -> dict:
 
 
 def closure_class(w, s, done=None, log_ix=None) -> str:
-    """(a') CLOSURE CLASS of strand `s` from its latest terminal move: `open` if it is not concluded at the horizon (`world_q.concluded`); `threshold` if that move's
+    """(a') CLOSURE CLASS of strand `s` from its latest terminal move, or from the death that left a side with nobody (S3d) where that is what ended it: `open` if it is not concluded at the horizon (`world_q.concluded`); `threshold` if that move's
     Event has no causing act (a MATTER or CALENDAR Event); `roll` if the act's verb declares a `contests:` prize or is a `graded_tasks` route (the roll decides);
     else `decider` (an act settles it with no draw against another). The labels borrow `ENDINGS_CLASSIFIED.yaml`'s vocabulary and read nothing from it."""
     if not (world_q.concluded(w, s) if done is None else done):
         return "open"
     log_ix = {e.id: e for e in w.log} if log_ix is None else log_ix
-    last = next((m.event for m in reversed(s.moves) if m.terminal), None)
-    if last is None:                                             # S3d: a side with nobody left ended it, at a death and no terminal move
-        last = world_q.strand_wiped_out(w, s)[1].id
+    wiped, m = world_q.strand_wiped_out(w, s), s.moves[-1]
+    if wiped and not (m.terminal and m.index < wiped[0]):       # S3d: the death ended it, not an earlier terminal move
+        last = wiped[1].id
+    else:
+        last = next(x.event for x in reversed(s.moves) if x.terminal)
     a = causing_act(w, log_ix[last])
     if a is None:
         return "threshold"

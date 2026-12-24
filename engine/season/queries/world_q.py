@@ -10164,8 +10164,7 @@ def strand_wiped_out(w: World, strand: Strand) -> Optional[tuple]:
     if not any(side and all(x not in w.persons for x in side) for side in sides):
         return None
     deaths = _deaths(w)
-    gone = [max((deaths[x] for x in side), key=lambda d: d[0]) for side in sides if _wiped_out(w, side & frozenset(deaths), deaths)
-            and side <= frozenset(deaths)]
+    gone = [max((deaths[x] for x in side), key=lambda d: d[0]) for side in sides if _wiped_out(w, side, deaths)]
     if not gone:
         return None
     end = min(gone, key=lambda d: d[0])
@@ -10180,12 +10179,12 @@ def _own_moves(w: World, strand: Strand) -> frozenset:
     if not mine or not others or not any(t.kind == DETAIN_KIND and t.live and t.subject in mine | others for t in w.tenures):
         return moves
     start = strand.moves[0].index
-    takings = set()
+    takings, openers = set(), restraint_openers(w)
     for i, e in enumerate(w.log):
         if i < start or e.kind != CAPTURED_KIND:
             continue
         a = causing_act(w, e)
-        held = {t.subject for t, opened in restraint_openers(w).values() if opened.id == e.id}
+        held = {t.subject for t, opened in openers.values() if opened.id == e.id}
         if a is not None and ((a.actor in mine and held & others) or (a.actor in others and held & mine)):
             takings.add(e.id)
     return moves | takings
@@ -10205,7 +10204,7 @@ def _concluded(strand: Strand, open_fn: Callable) -> bool:
 
 
 def concluded(w: World, strand: Strand) -> bool:
-    """Rule (b) (`_concluded`) over a strand of the world reading, against `open_referents`; or one of its sides has nobody left (`_strand_wiped_out`,
+    """Rule (b) (`_concluded`) over a strand of the world reading, against `open_referents`; or one of its sides has nobody left (`strand_wiped_out`,
     which ends it with no terminal move `[ASSUMPTION; Jordan to correct]`)."""
     return strand_wiped_out(w, strand) is not None or _concluded(strand, lambda: open_referents(w, strand.parties, strand.referents, _own_moves(w, strand)))
 
@@ -10371,7 +10370,10 @@ def _troubled_turns(w: World, rd: _StrifeReading, strands: tuple) -> list:
         if s.rung not in rd.realm:
             continue
         began, up, opens = False, False, None
+        wiped = strand_wiped_out(w, s)
         for k, m in enumerate(s.moves):
+            if wiped is not None and m.index > wiped[0]:
+                break                                            # over at that death: no later move (none opens) stirs it again
             began = began or (m.opens and m.kind not in CONTENT_OPENING_KINDS)
             if not began:
                 continue
@@ -10382,7 +10384,6 @@ def _troubled_turns(w: World, rd: _StrifeReading, strands: tuple) -> list:
             if up == ended:                                  # standing flips: it was up and ended, or was down and a move reopens it
                 out.append(Turn(m.event, m.index, ERA_TROUBLED, up, not up))
                 up = not up
-        wiped = strand_wiped_out(w, s)
         if up and wiped is not None:                             # S3d: a side with nobody left ends it with no terminal move
             out.append(Turn(wiped[1].id, wiped[0], ERA_TROUBLED, True, False))
     return out
@@ -10627,7 +10628,7 @@ def _own_restraints(w: World, t: Trouble, strands: tuple, openers: dict) -> list
     until = w.tick if t.closed_season is None else t.closed_season
     out = []
     for tenure, e in openers.values():
-        if e.id in events:
+        if e.id in events and e.emitted_at <= until:                # a later act of the same strand does not reopen an old trouble
             out.append(tenure)
         elif e.kind == CAPTURED_KIND and t.opened_season <= e.emitted_at <= until:
             a = causing_act(w, e)
@@ -10659,9 +10660,9 @@ def _trouble_over(w: World, rows: list) -> list:
                         t = t._replace(closed=e.id, closed_season=e.emitted_at)
         gone = [x for x in t.sides if t.kind == "contested" and _wiped_out(w, frozenset((x,)), deaths)]
         if gone:                                                 # nobody left on a side: over at that death, held captives or not
-            pos, e = min((deaths[x] for x in gone), key=lambda d: d[0])
+            pos = max(min(deaths[x][0] for x in gone), at[t.opened])   # a claimant dead before the second claim: over as it opens
             if t.closed is None or pos < at[t.closed]:
-                t = t._replace(closed=e.id, closed_season=e.emitted_at)
+                t = t._replace(closed=w.log[pos].id, closed_season=w.log[pos].emitted_at)
         out.append(t)
     return out
 

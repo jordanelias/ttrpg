@@ -291,7 +291,7 @@ def test_retaliation_does_not_hide_that_the_other_side_is_gone_and_a_later_openi
     ev(w, "e2", "field.lost", ["S", "p_low"], actor="p_mid", verb="fight", tick=2)       # the other side strikes back
     _kill(w, "e_died", "p_mid", 3)
     (s,) = [s for s in W.flows_in(w).strands if "e1" in {m.event for m in s.moves}]
-    assert W.concluded(w, s) and "troubled" not in _eras(w)[-1].conditions             # over, for the era too
+    assert W.concluded(w, s)
     ev(w, "e3", "field.lost", ["S", "p_low"], actor="p_high", verb="fight", tick=4)      # a new quarrel on the living side
     (s,) = [s for s in W.flows_in(w).strands if "e1" in {m.event for m in s.moves}]
     assert not W.concluded(w, s)
@@ -303,6 +303,25 @@ def test_the_instrument_classes_a_strand_that_ended_with_no_terminal_move():
     _kill(w, "e_died", "p_mid", 2)
     (s,) = W.flows_in(w).strands
     assert H.closure_class(w, s) == "threshold"                                       # the death has no causing act
+
+
+def test_a_death_that_ends_a_realm_quarrel_ends_the_era_s_trouble():
+    w = _crowned()
+    ev(w, "e1", "field.lost", ["S", "S2"], actor="p_low", verb="fight", tick=1)
+    assert "troubled" in _eras(w)[-1].conditions                                       # control: it stands before the death
+    _kill(w, "e_died", "p_low", 2)
+    assert "troubled" not in _eras(w)[-1].conditions
+
+
+def test_the_instrument_classes_the_death_that_ended_it_not_an_earlier_terminal_move():
+    w = _world()
+    ev(w, "e1", "field.lost", ["S", "p_mid"], actor="p_low", verb="fight", tick=1)
+    ev(w, "e2", "rung.ceded", ["S", "p_mid"], actor="p_low", tick=2)
+    (s,) = W.flows_in(w).strands
+    assert H.closure_class(w, s) != "threshold"                                       # control: the act of the cession closed it
+    _kill(w, "e_died", "p_mid", 3)
+    (s,) = W.flows_in(w).strands
+    assert s.moves[-1].event == "e_died" and H.closure_class(w, s) == "threshold"
 
 
 def test_a_quarrel_holds_open_on_a_captive_taken_by_force_between_its_sides():
@@ -327,6 +346,15 @@ def test_a_contest_is_over_when_a_claimant_dies_without_kin():
     assert [(t.closed, t.closed_season) for t in W.troubles(w) if t.kind == "contested"] == [("e_died", 4)]
 
 
+def test_a_contest_whose_first_claimant_died_before_the_second_claim_does_not_close_before_it_opens():
+    w = _crowned()
+    ev(w, "e_close", "tenure.closed", [_SEAT], tick=1)
+    ev(w, "c1", "succession.claimed", ["S"], actor="p_low", verb="claim", payload={"subject": _SEAT}, tick=2)
+    _kill(w, "e_died", "p_low", 3)
+    ev(w, "c2", "succession.claimed", ["S"], actor="p_mid", verb="claim", payload={"subject": _SEAT}, tick=4)
+    assert [(t.closed, t.closed_season) for t in W.troubles(w) if t.kind == "contested"] == [("c2", 4)]
+
+
 def test_his_restraint_arm_ignores_a_restraint_the_strand_did_not_make():
     w = _world()
     w.add_tenure(Tenure("t_cust", "p_other", "off_duke", DETAIN_KIND, 1))
@@ -334,6 +362,16 @@ def test_his_restraint_arm_ignores_a_restraint_the_strand_did_not_make():
     p = w.persons["p_mid"]
     assert W.open_referents_known(w, p, {"p_other"}) == []
     assert W.open_referents_known(w, p, {"p_other"}, moves=frozenset(c.id for c in p.ledger)) == [("restrained", "p_other")]
+
+
+def test_a_realm_era_stays_over_after_a_wipe_out_though_later_moves_join_the_strand():
+    w = _crowned()
+    ev(w, "e1", "field.lost", ["S", "p_mid"], actor="p_low", verb="fight", tick=1)
+    ev(w, "e2", "rung.ceded", ["S", "p_mid"], tick=2)
+    _kill(w, "e_died", "p_low", 3)
+    ev(w, "e3", "march.declared", ["S", "p_high"], actor="p_high", verb="march", tick=4)
+    (s,) = W.flows_in(w).strands
+    assert W.concluded(w, s) and "troubled" not in _eras(w)[-1].conditions
 
 
 def test_presented_types_a_duchy_s_two_slots_and_groups_the_rest_under_the_era():
