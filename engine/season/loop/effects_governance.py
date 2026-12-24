@@ -391,7 +391,8 @@ def _eff_revoke(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     in the world. The kind is spelled LITERALLY so `data/verbs.py::_derive_openers_from_effects` reads
     `revoke` as a `ban` opener (`_disposal`'s precedent); any other disposal kind has no site here and
     opens nothing. The ban carries no term. Only `_eff_pardon` closes one (every live restraint of the subject whose object is
-    `Act.via`, by a holder the dismissing seat's bench admits), so otherwise it lasts until his death (the cascade). Both edges earn `None` -- the row's one kind, `tenure.closed` -- so an
+    `Act.via`, by a holder the dismissing seat's bench admits), so otherwise it lasts until his death (the cascade). The closed holds earn the row's one kind, `tenure.closed`, and the ban
+    rides no Event (ORDERS/1, at the write below), so an
     appointed and an elected revocation emit the same Event, and the ban is no event of its own
     (`determine`'s precedent: its disposal edge earns only `matter.determined`). The write gate admits
     the ban under `T-o`, licensed by the closure in the same write (`refuse_unauthored`'s `revoked`).
@@ -446,7 +447,8 @@ def _eff_revoke(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     # ORDERS/1 (W5): THE BAN RIDES NO EVENT. Its object is the DISMISSER'S seat, so on the `tenure.closed` Event it expanded to
     # `(dismisser's seat, tenure.closed)` and hearers read that seat as empty. Where one subject names its kinds all must (H-141):
     # each closed hold names the row's kind, the ban `_UNTOLD`, which no column emits, so `loop/resolve.py::_fold` puts it on no
-    # Event. The write still moves it and the gate still licenses it.
+    # Event. The write still moves it and the gate still licenses it. So its receipt sits in no Event, the one such receipt an act
+    # leaves: a reader of `Event.changes` sees the dismissal and not the ban.
     return Change(tuple(Subject.edge(t, TENURE_CLOSED) for t in closed) + tuple(Subject.edge(b, _UNTOLD) for b in bans), perform)
 
 
