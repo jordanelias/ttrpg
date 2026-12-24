@@ -232,9 +232,11 @@ ANY, NO_CONDITION, NO_CLASS = "*", "none", "none"
 
 
 class Telling(NamedTuple):
-    """`telling.yaml` as loaded: `era` is `{(standing, condition, regard): template}`, `story` is `{(opened_on, class): template}`."""
+    """`telling.yaml` as loaded: `era` is `{(standing, condition, regard): template}`, `named` is `{era name: template}` (`world_q.ERA_NAMES`), `story` is
+    `{(opened_on, class): template}`."""
     era: dict
     story: dict
+    named: dict
 
 
 def era_template(t: Telling, standing: str, condition: str, regard: str) -> Optional[str]:
@@ -297,11 +299,20 @@ def load_telling(text: Optional[str] = None) -> Telling:
     if not isinstance(doc["meta"], dict) or not isinstance(doc["meta"].get("authority"), str) or not doc["meta"]["authority"]:
         _refuse_telling("`meta.authority` is absent", "meta", "an `authority` string saying what the file is")
     standings, conditions = (*ERA_RULE_STANDINGS, ERA_UNKNOWN), (*ERA_CONDITIONS, NO_CONDITION)
+    if not isinstance(doc["era_names"], list):
+        _refuse_telling(f"`era_names` is {doc['era_names']!r}", "era_names", "a non-empty list of rows")
+    keyed = [r for r in doc["era_names"] if not (isinstance(r, dict) and "name" in r)]
+    named = _table([r for r in doc["era_names"] if isinstance(r, dict) and "name" in r], "era_names (named)", ("name",),
+                   {"name": world_q.ERA_NAMES}, ERA_FIELDS)
+    named = {k[0]: v for k, v in named.items()}
+    for n in world_q.ERA_NAMES:
+        if n not in named:
+            _refuse_telling(f"no era template for the name {n!r}", "era_names", "a row `{name, template}` for each of `world_q.ERA_NAMES`")
     classes = (*sorted({kind for kind, _field in MATRIX}), NO_CLASS)
     kinds = sorted(STRIFE_KINDS["opens"] | STRIFE_KINDS["joins"])
-    t = Telling(_table(doc["era_names"], "era_names", ("standing", "condition", "regard"),
+    t = Telling(_table(keyed, "era_names", ("standing", "condition", "regard"),
                        {"standing": standings, "condition": conditions, "regard": SHEET.REGARD_BANDS}, ERA_FIELDS),
-                _table(doc["story_names"], "story_names", ("opened_on", "class"), {"opened_on": kinds, "class": classes}, STORY_FIELDS))
+                _table(doc["story_names"], "story_names", ("opened_on", "class"), {"opened_on": kinds, "class": classes}, STORY_FIELDS), named)
     for s in standings:
         for c in conditions:
             for r in SHEET.REGARD_BANDS:
@@ -320,9 +331,11 @@ def telling() -> Telling:
     return load_telling()
 
 
-def era_name(t: Telling, standing: str, conditions: tuple, regard: str, holder: str, year: int) -> str:
-    """An era's name: the template of `(standing, the first of conditions or none, regard)` over `holder` (a name; `no one` where none) and `year`."""
-    return era_template(t, standing, conditions[0] if conditions else NO_CONDITION, regard).format(holder=holder or "no one", year=year)
+def era_name(t: Telling, standing: str, conditions: tuple, regard: str, holder: str, year: int, name: Optional[str] = None) -> str:
+    """An era's name over `holder` (a name; `no one` where none) and `year`. A world era carries its `name` (`Era.name`, v17 S4) and takes that
+    row's template first; a person's marker carries none and takes the template of `(standing, the first of conditions or none, regard)`."""
+    template = t.named[name] if name is not None else era_template(t, standing, conditions[0] if conditions else NO_CONDITION, regard)
+    return template.format(holder=holder or "no one", year=year)
 
 
 def story_name(t: Telling, opened_on: str, cls: str, subject: str, place: str) -> str:
@@ -354,7 +367,7 @@ def _person_as_of(w, p, tick: int, keep=None, questions: tuple = ()):
 def era_finder(flows, log):
     """`event id -> Era` over `flows.eras`: the era whose moves hold the Event, else the last era opened at or before its place in `log` (`Era.opened_by`; `None` opens before the log)."""
     place = {e.id: i for i, e in enumerate(log)}
-    starts = [(-1 if era.opened_by is None else place.get(era.opened_by, -1), era) for era in flows.eras]
+    starts = [(era.begins, era) for era in flows.eras]
     moved = {m.event: era for era in flows.eras for m in era.moves}
     return lambda event_id: moved.get(event_id) or [era for s, era in starts if s <= place[event_id]][-1]
 
@@ -400,7 +413,7 @@ def tell(w, act_of: dict, chain, focus: Optional[str] = None, t: Optional[Tellin
             era = era_at(events[aid][0])
             standing, holder = era.rule if era.rule else (ERA_UNKNOWN, None)
             strand = next((s for s in flows.strands if {m.event for m in s.moves} & set(events[aid])), None)
-            put(aid, era_name(t, standing, era.conditions, SHEET.REGARD_BANDS[1], _name(w.persons, holder) if holder else "", tick // n), strand)
+            put(aid, era_name(t, standing, era.conditions, SHEET.REGARD_BANDS[1], _name(w.persons, holder) if holder else "", tick // n, era.name), strand)
         return out
     p = w.persons[focus]
     fx = getattr(w, "fixtures", None)
