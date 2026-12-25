@@ -24,6 +24,7 @@ def test_each_document_is_held_by_its_holder_who_may_copy_it_and_is_absent_from_
     for row in rows:
         rid, pid = f"rec:seed:{row.id}", f"p_{row.holders[0].lower().replace('-', '_')}"
         assert [t.subject for t in world.tenures if t.kind == "hold" and t.live and t.object == rid] == [pid], row.id
+        assert world.class_of(row.record["content"]["terms"]), f"{row.id}: its subject is nothing in the world"
         person = world.persons[pid]
         assert rid in _offered(world, person, "forge"), f"{row.id}: its holder is not offered to copy it"
         assert rid not in world_q.writs_addressed(world, person), f"{row.id}: its holder is ordered by it"
