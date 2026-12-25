@@ -5957,7 +5957,7 @@ tables:
     cells:
       harbour:
         grain: 40
-        salt:  30
+        salt:  45    # [ASSUMPTION; Jordan to correct; v18 FOOD/1, A2: an ordinary year makes the salt it eats (at 30 the built realm made about 400 and ate 550)]
       seam:
         ore:    50
         timber: 10
