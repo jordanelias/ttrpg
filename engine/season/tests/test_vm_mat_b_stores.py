@@ -634,7 +634,7 @@ def _gives(w, who, frm, to, via=None):
     w.rungs[to].stores.setdefault("grain", 0)
     was = (w.rungs[frm].stores["grain"], w.rungs[to].stores["grain"])
     w.step = Step.RESOLVE
-    act = Act(id=f"g_{who}_{frm}_{via}", actor=who, verb="transfer", via=via, payload={"from": frm, "to": to, "kind": "grain", "amount": 1})
+    act = Act(id=f"g_{who}_{frm}_{to}_{via}", actor=who, verb="transfer", via=via, payload={"from": frm, "to": to, "kind": "grain", "amount": 1})
     out = SeasonDriver(w)._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
     moved = (w.rungs[frm].stores["grain"], w.rungs[to].stores["grain"])
     assert moved in (was, (was[0] - 1, was[1] + 1)), (was, moved)
@@ -688,6 +688,17 @@ def test_a_lord_gives_through_the_seat_he_names_and_only_over_its_ground():
     assert not _gives(w, lord, "D", "S", via="off_duke")[2], "a seat over other ground lends nothing here"
 
 
+def test_a_lord_in_custody_spends_no_treasury():
+    """A holder detained acts through no seat (`gate._seat_grants`, A-23): a transfer that names his seat is refused while he is held, and goes through the day he is released."""
+    w = P.tiny_world()
+    lord = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_duke")
+    held = Tenure("t_held", lord, "off_dicastery", "detain", since=0)
+    w.add_tenure(held)
+    assert _gives(w, lord, "D", "S", via="off_duke") == (["transfer.refused"], f"keeps:{lord}", False)
+    held.until = w.tick
+    assert _gives(w, lord, "D", "Hh", via="off_duke")[2]
+
+
 def test_every_giver_in_the_realm_gives_from_his_own_home_and_no_stranger_does():
     """`build_realm(0)`, the card's sentence over forty people: each may give out of the place he lives in, and none, as himself, out of a hearth that is neither his home nor his holding."""
     from ..boot.realm import build_realm
@@ -697,7 +708,7 @@ def test_every_giver_in_the_realm_gives_from_his_own_home_and_no_stranger_does()
     checked = 0
     for pid in sorted(w.persons)[:40]:
         home = lives_in(w.persons[pid])
-        assert world_q.keeps_store(w, pid, None, home), pid
+        assert home is not None and world_q.keeps_store(w, pid, None, home), pid
         for h in hearths:
             held = world_q.hold_force(w, h)
             if h != home and not (held and held.subject == pid):

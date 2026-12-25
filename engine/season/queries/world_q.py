@@ -6214,10 +6214,11 @@ def custody_seat(w: World, actor: str, via: Optional[str], prisoner: str) -> Opt
 
 def keeps_store(w: World, actor: str, via: Optional[str], rung: str) -> bool:
     """REFUSE/3: MAY `actor` GIVE OUT OF THE STORE AT `rung` -- he holds the rung (`hold_force`), lives in it (`lives_in`, never where he merely stands), or governs it through the
-    seat the act names (`via`: a seat he sits in, `seat_hold`, whose purview reaches it, `purview_reaches`). A seat the act does not name lends nothing."""
-    held = hold_force(w, rung)
-    return (held is not None and held.subject == actor) or lives_in(w.persons[actor]) == rung \
-        or (seat_hold(w, actor, via) is not None and purview_reaches(w, w.offices[via], rung))
+    seat the act names (`via`: a seat he sits in, `seat_hold`, whose purview reaches it, `purview_reaches`). A seat the act does not name lends nothing, and a man in custody acts
+    through none (`gate._seat_grants`' rule)."""
+    p, held = w.persons[actor], hold_force(w, rung)
+    return (held is not None and held.subject == actor) or lives_in(p) == rung \
+        or (seat_hold(w, actor, via) is not None and not in_custody(p.tenures) and purview_reaches(w, w.offices[via], rung))
 
 
 def holds_against(w: World, p: Person, who: str) -> bool:
