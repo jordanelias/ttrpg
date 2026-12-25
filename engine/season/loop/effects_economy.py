@@ -315,6 +315,7 @@ def _eff_transfer(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     # `from`/`to`/`kind`/`amount` are `_operand` reads: defaulting them (`""`, `""`, `"grain"`, `1`)
     # would make an operand-less `transfer` a WELL-FORMED act about a granary nobody named (§0.05's
     # literal-in-a-body). Their two open values are fixtures with a register row and a sweep (`H-94`).
+    # REFUSE/3: WHOSE STORE `from` IS was asked before this ran (`transfer`'s `keeps` conjunct, `world_q.keeps_store`), so no clause here.
     src = w.rungs.get(_operand(a, "from"))
     dst = w.rungs.get(_operand(a, "to"))
     kind, amount = _operand(a, "kind"), _operand(a, "amount")
@@ -391,10 +392,12 @@ def _eff_exchange(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
         if not whole_amount(n):
             return _decline_amount(f"exchange's {what}", n)
     # B12c.16 (CP-T08-05 item 3, AM-E-16): PAR IS THE OTHER SIDE'S PRICES, NOT THE OPERAND. For an offer of `amount` of `kind` for `return_kind`, the counterparty (`dst`) gives
-    # `a2 = amount x price_of(dst, kind) // price_of(dst, return_kind)`; an `a2` of 0, a return kind it prices at 0 (a glut: no ratio) or an `a2` it cannot cover is declined, and nothing moves. `return_amount`
+    # `a2 = amount x price_of(dst, kind) // price_of(dst, return_kind)`, at least 1; a kind it prices at 0, a return kind it prices at 0 (a glut: no ratio) or an `a2` it cannot cover is declined, and nothing moves. `return_amount`
     # is the ask the row's second `scalar_threshold` conjunct checks the other side can meet; it is no longer what comes back. The band's terms below scale THIS `a2`, never a second rate.
     price_given, price_asked = price_of(w, dst.id, kind), price_of(w, dst.id, back)
-    par = amount * price_given // price_asked if price_asked else 0
+    # REFUSE/4: GOODS WORTH LESS THAN ONE UNIT OF WHAT IS ASKED ARE AN UNFAIR OFFER, NOT AN IMPOSSIBLE ONE: the holder opposite has been asked and rolled against it (`unfair`), so where he agrees he
+    # parts with one unit. Goods the place prices at nothing, or a kind it is glutted with, still settle nothing. [ASSUMPTION; medium; Jordan to correct; revert: the bare floor, 0 declined]
+    par = max(1, amount * price_given // price_asked) if price_given and price_asked else 0
     if par == 0 or par > (dst.stores or {}).get(back, 0):
         TRACE.decision(f"exchange of {amount} {kind!r} for {back!r} at {dst.id!r}: its prices ({price_given} for {kind!r}, {price_asked} for {back!r}) give {par}, which is 0 or more than it holds",
                        "B12c.16", chose="change nothing, so the fold emits the refusal", alternatives=["return `return_amount` regardless of the place's prices"])

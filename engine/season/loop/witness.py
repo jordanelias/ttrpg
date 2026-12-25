@@ -64,6 +64,7 @@ from ..state import ledgers
 from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
 from .resolve import _milli
+from .sides import keeper_of, keeper_opposed
 from ..seam.wrappers.sigma import bench_reading, topic_of
 from .effects_information import FORCE_KEY        # B28.06: a challenge's `force`, the writ's key (`_eff_issue`, `_eff_challenge`)
 _ORDINAL_OF = {label: DEGREE_ORDINAL[d] for d, label in DEGREE_LABEL.items()}   # B28.06: a band's label -> its ladder ordinal (the ladder owner's two maps, joined)
@@ -928,6 +929,20 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if issuer is not None and issuer != act.actor and (issuer, e.id) not in admitted:
                 admitted.add((issuer, e.id))
                 fan.append((issuer, e, DELIVERY_CHANNEL))
+    # v17 REFUSE/4: A BARGAIN'S ANSWER IS KNOWN TO THE MAN WHO GAVE IT. The keeper of the other place (`sides.keeper_of`) stood opposite in the roll, so an Event of a prize `opposed_by: keeper` that
+    # carries his answer (struck or declined) joins the fan for him wherever he stands, as an answered writ does for its issuer. A bargain he agreed to that his stock could not cover reads refused, and is not put to him. Appended last; not under `total`.
+    # [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
+    if mode != "total":
+        admitted = {(pid, e.id) for pid, e, _ch in fan}
+        for e in events:
+            act = self.act_of.get(e.id)
+            row = VERB_TABLE.get(act.verb) if act is not None else None
+            if row is None or e.degree is None or not row.contests or not keeper_opposed(row.contests) or e.kind not in row.emits_at(e.degree):
+                continue
+            keeper = keeper_of(w, (act.payload or {}).get(row.opponent_operand()))
+            if keeper is not None and keeper != act.actor and (keeper, e.id) not in admitted:
+                admitted.add((keeper, e.id))
+                fan.append((keeper, e, DELIVERY_CHANNEL))
     # THE CAP, ONE BODY FOR EVERY DEPOSIT THAT CAN FILL A LEDGER: the fan's, and since v9 FI-03 the found
     # deposit after it (one rule, two callers -- the loop below called it inline until then).
     def _cap(p, w=w, token=token, cap=cap) -> None:

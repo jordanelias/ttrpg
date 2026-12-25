@@ -240,7 +240,7 @@
     "event.establish.refounding": "office already founded",
     "event.establish.refused": "establishing refused",
     "event.establish.unauthorized": "establishing outside authority",
-    "event.exchange.failed": "trade failed",
+    "event.exchange.declined": "trade declined",
     "event.exchange.made": "trade made",
     "event.exchange.refused": "trade refused",
     "event.faction.surveyed": "faction surveyed",

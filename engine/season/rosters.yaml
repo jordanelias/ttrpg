@@ -1795,7 +1795,6 @@ rosters:
       restore:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       requisition: {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       transfer:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
-      exchange:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       forge:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       conceal:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       survey:      {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
@@ -2259,8 +2258,10 @@ rosters:
       B28.09 adds `divergence` (host, last; OBS §2 member 18, S1-B §3), read for a row this roster's `terms_drafted` names (`covenant`): how far the terms he draws up lean against the man they bind,
       `divergence_step x` the hostile half of the counterparty's valuation of the Proposition's predicate read as a deed kind (`sigma.py::_divergence_of`, `_violated_of`'s reading of another man),
       listed only where it weighs. [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell, `divergence_step` and `terms_drafted`.]
+      v17 REFUSE/4 adds `unfair` (host, last), read for a row whose prize is `opposed_by: keeper` (`exchange`): the share of the ask his goods do not pay for at the other place's prices. [ASSUMPTION; medium; Jordan to
+      correct; revert: the member, its `bound:` cell and `unfair_step`.]
     ordered: true
-    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, distance, establishment, dissent, clarity, deference, unwelcome, grievance, scar, garrison, backlog, violated, cross_pressure, divergence]
+    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, distance, establishment, dissent, clarity, deference, unwelcome, grievance, scar, garrison, backlog, violated, cross_pressure, divergence, unfair]
     # [ASSUMPTION; Jordan to correct -- basis: B24p.05's instruction: the four appended after the host's members, so the proceeding's terms follow the
     # host's in composition order; revert: the four rows and their `bound:` cells.]
     bound:
@@ -2302,6 +2303,7 @@ rosters:
       violated: host      # B28.08 (S1-D §4, OBS §2 member 14): the Proposition's lean against his own pursuits, `unwelcome_step x` `sigma.py::_violated_of`, read for the row `pledge_sourced` names; B28.03: and for an obedience (`writ_answers`, opening an `oblige`), `_unwelcome_of` read of the writ's making against the complier (`sigma.py::_obeys_a_writ`)
       cross_pressure: host    # B28.08 (S1-D §4, OBS §2 member 15): `cross_pressure_step x` his live commits to contrary Propositions; counts nothing (no contrariness owner), never listed
       divergence: host    # B28.09 (S1-B §3, OBS §2 member 18): the terms' lean against the man they bind, `divergence_step x` `sigma.py::_divergence_of`, read for the row `terms_drafted` names
+      unfair: host        # v17 REFUSE/4: what a trader asks beyond what his goods are worth to the other place, `unfair_step x` `sigma.py::_unfair_of`, read for a row whose prize is `opposed_by: keeper`
 
   lifepaths:
     source: >-
@@ -2426,6 +2428,14 @@ rosters:
         heard_by: "seat_body"   # the members of the body the act's seat belongs to, else the seated persons at that seat's rung (`audience_of`).
         opposed_by: "holder"   # B21.14 (BIND_C C3): where the act names a seat (`loop/predicates.py::office_named_by`), who stands opposite is that seat's live holder, nobody where it is vacant; an act naming no seat (`establish`'s holding) keeps its own opponent operand. Read by `loop/sides.py::sides_of` alone (`manifest/registry.py::_check_opposed_by`).
         cite:     "U5c_VERBS_residue §2 edit 3 (B07.04): the audience is a cell of the prize row, read by one host function and by no verb's name."
+      # v17 REFUSE/4 (VD 07, `exchange`): what two men agree when goods change hands. No room hears it.
+      "a bargain":
+        module:   "social_contest"
+        person_inputs: "pool"
+        provider: "social_contest"   # as `a standing`'s
+        module_entry: "social_contest.roll"   # as `a standing`'s
+        opposed_by: "keeper"   # the act names a PLACE, and the man who holds it stands opposite (`loop/sides.py::keeper_of`); a place nobody holds has nobody to bargain with, and the act is refused.
+        cite:     "workplan v17 part 3, REFUSE/4; VD 07, `exchange`."
       "a holding":
         module:   "social_contest"
         person_inputs: "pool"

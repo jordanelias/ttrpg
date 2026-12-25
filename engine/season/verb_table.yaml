@@ -722,21 +722,26 @@ verbs:
     source:      "ARCHITECTURE_V2.md §E3, transcribed"
   - verb:        "exchange"
     public:      false
-    stratum:     "uncontested_material"
+    stratum:     "social"
+    stratum_note: "v17 REFUSE/4: a man stands opposite who may say no (`retain`'s stratum); it was `uncontested_material`."
     eligibility: ["own"]
     beneficiary: "none"
     difficulty:  "routine"
-    difficulty_note: "B12c.14 (`14_VERBS_MATERIAL_B` §3: `routine`, plus the opposition and regard (SC-B) of the holder his ledger names for `to`, when it names one) [ASSUMPTION; medium; Jordan to correct; revert: `plain`]: `routine`, the level of a trade between neighbours; read by the draw only (`task_draw_arm` `on`). NOT BUILT: the holder's opposition and regard. `seam/wrappers/sigma.py::_regard_of` and `_opposing` read a person SUBJECT, and an exchange's subject is a rung (the other side is a STORE, `counterparty_note`); a reader for *the holder his ledger names for `to`* (`person_q.holders_named`) is a new reader the item's WHERE does not carry, and nothing in the item states what it adds to the obstacle. The roll is the plain `routine` draw until it lands."
+    difficulty_note: "B12c.14 (`14_VERBS_MATERIAL_B` §3) [ASSUMPTION; medium; Jordan to correct; revert: `plain`]: `routine`, the level of a trade between neighbours, PLUS the opposition and regard of the holder opposite and the unfairness of the ask (v17 REFUSE/4, `contests_note`)."
     capability:  "none"
     capability_note: "B12c.14 (`14_VERBS_MATERIAL_B` §3: `capability: none # `trade` when authored`) [ASSUMPTION; Jordan to correct]: no skill of `descriptor_registry.yaml: capabilities` (argue, arms, copying, inquiry, law) covers trade, so the draw rolls the untrained `pool_default` (`seam/wrappers/pool.py::faculty`) until a `trade` skill is authored."
     governing:   [attr.mind.acuity, attr.social.charisma]
-    governing_note: "B12c.14 (`14_VERBS_MATERIAL_B` §3: the draw is the terms the trader gets; was `brute: counterparty`, B05.25's `agree`) [ASSUMPTION; medium; Jordan to correct; revert: `brute: counterparty` with `brute_note: \"both stores cover the terms or it is refused; each side's consent is his own choice\"`, drop `governing:`, and `exchange` from `graded_tasks`]: `attr.mind.acuity` and `attr.social.charisma`, the reading of a bargain and the winning of it (`tell`'s and `argue`'s pair). The source states no attribute for the row."
+    opposed_attribute: attr.mind.acuity
+    opposed_attribute_note: "v17 REFUSE/4 [ASSUMPTION; medium; Jordan to correct]: the other holder reads the bargain as the trader does; his charisma is not what refuses it."
+    contests:    "a bargain"
+    contests_note: "v17 REFUSE/4 (VD 07): the prize whose row says the KEEPER of the place stands opposite (`rosters.yaml: contest_subsystems.prizes`, `opposed_by: keeper`): the man whose hold governs `to` (`loop/sides.py::keeper_of`), so a hearth or a town is bargained for with the lord of its ground. He resists with his acuity and skill, his regard for the trader (`regard`), and the unfairness of the price (`unfair`: what is asked beyond what the goods are worth at `to`'s own prices). A place nobody holds, and a place the trader holds himself, has nobody to agree: `exchange.refused`. Where they agree they settle at `to`'s prices, scaled by the band (`exchange_terms`), whatever was asked. [ASSUMPTION; medium; Jordan to correct; revert: the `graded_tasks` row, and this row's flat `writes:`/`emits:` and `draw` clause.]"
+    governing_note: "B12c.14 (`14_VERBS_MATERIAL_B` §3: the draw is the terms the trader gets; was `brute: counterparty`, B05.25's `agree`) [ASSUMPTION; medium; Jordan to correct; the source names no attribute]: `attr.mind.acuity` and `attr.social.charisma`, the reading of a bargain and the winning of it (`tell`'s and `argue`'s pair). The source states no attribute for the row."
     beneficiary_note: "both sides benefit and both are RUNGS (`from` and `to`), and a beneficiary that is not a person is the `none` member (`rosters.yaml: beneficiary_kinds`) -- `restore`'s and `found`'s reason."
     referent_class: Market
     referent_class_note: "B12c.14 (`14_VERBS_MATERIAL_B` §3, CR-49 with two changes [ASSUMPTION; medium; Jordan to correct; revert: delete this column, `distinct:` and `stock_sourced:`, and the `Market` term in `queries/world_q.py::questions_for`]): FORMED ONLY ON A `Market`-CLASSED REFERENT -- the rungs `queries/world_q.py::markets_known` stamps from the asker's OWN ledger: a rung, other than the one he would give from, about which his newest `stores:<kind>` claim for some kind is positive. The class is `Market` and not the shared `Rung`, so `migrate`, `march` and `convene` gain no formations; the self-trade decline is `distinct: [from, to]`. It was unclassed (formed on whatever his question was about): at the base commit 221 of 712 formed `exchange` candidates at seed 0 were a rung trading with itself, and 355 were to a person-kind rung."
     distinct:    [from, to]
     stock_sourced: [kind, return_kind]
-    requires:    "both sides' stores cover their side of the exchange"
+    requires:    "the store given from is the actor's to give from, and both sides' stores cover their side of the exchange"
     requires_typed:
       all:
         - form:      scalar_threshold
@@ -751,17 +756,31 @@ verbs:
           key:       return_kind
           threshold: return_amount
           conjunct:  return_stores
+        - form:      relation
+          of:        from
+          relation:  keeps
+          conjunct:  keeps
     requires_typed_note: "v9 IN-33 (H-58), RESTORED at v10 REM-2B, TYPES W3's OWN CELL — *both sides' stores cover their side of the exchange*: §F.24a form 2 TWICE, one clause per side. Side one is `transfer`'s cell verbatim, `stores(from, kind) >= amount`: the actor gives `amount` of `kind` from where he stands. Side two is `stores(to, return_kind) >= return_amount`: the other side gives back `return_amount` of `return_kind`. It could not be written before IN-33 because `rosters.yaml: requires_operands` had no names for the second side -- inside the eight, one `kind` and one `amount` would bind BOTH sides, a like-for-like swap that moves nothing. IN-33 coined `return_kind` / `return_amount` (*in return*: what comes back). B12c.14 NAMES THE TWO CONJUNCTS (`stores`, `return_stores`) because the row keys its refusals now that it is drawn. Operands, person-side (`decision/options.py::_derive_operand`): `from`, `amount`, `to` exactly as `transfer`'s (`to` is the question's referent, the other larder); `kind` and `return_kind` are read off his own `stores:` claims about `from` and `to` (`stock_sourced`, `_stock_kinds`: he offers what his place has most of and asks for what it has least of that the other holds), the fixtures `default_store_kind` and `default_return_kind` where he holds no such claim; `return_amount` is `default_transfer_amount` -- DECISION [ASSUMPTION; medium; Jordan to correct] at `hole_register.yaml` H-58, REVERT there."
-    counterparty_note: "NO `counterparty:` COLUMN, `transfer`'s shape: the other side of an exchange is a STORE, `to`, the question's referent rung -- and the `stores` stem reads a rung (`queries/world_q.py::WorldReader.read`), so a known PERSON (`give`'s and `tell`'s fan) has no store to cover a side. A rung trading with itself is declined at formation by `distinct: [from, to]`, and refused by the gate's no-op receipt (`loop/effects_economy.py::_eff_exchange`) for a hand-built act."
-    writes:      ["Rung.stores", "Rung.stores"]
-    emits:       ["exchange.made"]
+    counterparty: to
+    counterparty_note: "v17 REFUSE/4: THE OPERAND IS THE PLACE, AND THE MAN OPPOSITE IS ITS KEEPER (`contests_note`). The other side's store is `to`, the question's referent rung -- and the `stores` stem reads a rung (`queries/world_q.py::WorldReader.read`), so a known PERSON (`give`'s and `tell`'s fan) has no store to cover a side. A rung trading with itself is declined at formation by `distinct: [from, to]`, and refused by the gate's no-op receipt (`loop/effects_economy.py::_eff_exchange`) for a hand-built act."
+    writes:
+      Overwhelming: ["Rung.stores", "Rung.stores"]
+      Success:      ["Rung.stores", "Rung.stores"]
+      Partial:      ["Rung.stores", "Rung.stores"]
+      Failure:      []
+    emits:
+      Overwhelming: ["exchange.made"]
+      Success:      ["exchange.made"]
+      Partial:      ["exchange.made"]
+      Failure:      ["exchange.declined"]
     emits_on_refusal:
       stores:        ["exchange.refused"]
       return_stores: ["exchange.refused"]
+      keeps:         ["exchange.refused"]
       write:         ["exchange.refused"]
-      draw:          ["exchange.failed"]
+      counterparty:  ["exchange.refused"]
       sequence:      ["exchange.refused"]
-    draw_note:   "B12c.14 (`14_VERBS_MATERIAL_B` §3; B07.01, 18-A item 4, A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 §C.4: a refusal is a precondition failed, a loss an outcome that went against you) -- `exchange.failed`, emitted at the Failure band once `task_draw_arm` is `on`, with no typed write. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`). Shape (a): ONE exchange, and the band scales its RATE -- `Fixtures exchange_terms` (H-556), per-mille of the `par` the actor receives for his `amount` (`par` = `amount` x price given // price asked, `effects_economy.py::_eff_exchange`; `return_amount` is the precondition's operand and is overwritten there); `task_fraction` does not scale an exchange, and it is its zero share at Failure that folds the act to this clause."
+    emits_note:  "v17 REFUSE/4: `exchange.declined` IS THE OTHER HOLDER'S NO, not a refusal (04 §C.4: a refusal is a precondition failed), so nothing moves and he and the trader both know of it (WITNESS delivers the answer to the keeper wherever he stands). It replaces `exchange.failed`, the lost draw of a task nobody opposed. The band scales the RATE -- `Fixtures exchange_terms` (H-556), per-mille of the par the actor receives for his `amount`."
     grade:       "assumption"
     writes_note: "`(Rung, stores)` x2, one per side -- as `transfer`. v9 IN-33, restored at v10 REM-2B: `loop/effects_economy.py::_eff_exchange`, `_shift` twice (the actor's `kind` out to `to`, `to`'s `return_kind` back, B12c.14: at the band's terms), both rungs named; declines a side that is no rung and a kind traded for itself."
     source:      "W3 -- #353 `:1899` names it and Part E omits it. Modelled on `transfer`, whose scarcity property (§27.1) it must share: the second party on an emptied larder gets a DIFFERENT Event, not a raise. B12c.14: `14_VERBS_MATERIAL_B` §3, CR-49."
@@ -3498,7 +3517,7 @@ verbs:
     public:      false
     stratum:     "uncontested_material"
     eligibility: ["remit:issue", "own", "hold:<store>"]
-    eligibility_note: "`H-160` LIMIT 1, THROUGH `H-158`'s FIRST REMEDY -- *'an eligibility alternative that names a seat'* -- [ASSUMPTION; medium; Jordan to correct; revert: the other remedy, a ruling that an `own` verb may be exercised through a seat]. `remit:issue` is the existing grammar's way to name one (`decision/options.py::exercised_seat` returns the hold that grants it, `pack_scenes` puts it on `Act.via`, `loop/resolve.py::_eligible` admits through `seat_hold`), so no fifth eligibility kind and no new form. FIRST, because the first alternative that admits decides which one `via` reflects: a holder of a seat granting `issue` gives THROUGH it, and his `from` is the seat's rung, its treasury (`treasury_of`, off the grant's `seat_rung` snapshot); anyone else falls through to `own` exactly as before. The fold admits the same acts either way (`own` still follows), so WHO PAYS FROM WHERE moves, and with it what `Act.via` reaches: the seat's obligees at its rung witness the transfer (`epistemic._ch_post_remit`; `off_restoration_leader` grants `issue` and has one), `_renewals` clauses 1-2 become meetable, and the fold admits the withdrawal through `own` without re-asking the seat (a queued withdrawal survives a same-round revoke or re-stamp; `test_term_upkeep`'s `_ONE_CLAUSE_BROKEN` asserts such a transfer still executes, so no `_eff_transfer` guard); a rungless seat is passed over (`need_treasury`). ⚠ `issue` IS `requisition`'s SUBSTITUTION CARRIED ONE VERB OVER, not a ruling -- `transfer` is not a remit act (`rosters.yaml: remit_acts` is closed), and a payment out of a treasury is read as issued, the converse of a requisition into it (`H-52`'s neighbour; its `eligibility_substitution_note`). ⚠ AND A HOLDER OF SUCH A SEAT NO LONGER FORMS A TRANSFER AS HIMSELF: one alternative per row decides, so his gifts from his own home are not formed. A candidate per admitting alternative is where that choice would go if it ever matters."
+    eligibility_note: "`H-160` LIMIT 1, THROUGH `H-158`'s FIRST REMEDY -- *'an eligibility alternative that names a seat'* -- [ASSUMPTION; medium; Jordan to correct; revert: the other remedy, a ruling that an `own` verb may be exercised through a seat]. `remit:issue` is the existing grammar's way to name one (`decision/options.py::exercised_seat` returns the hold that grants it, `pack_scenes` puts it on `Act.via`, `loop/resolve.py::_eligible` admits through `seat_hold`), so no fifth eligibility kind and no new form. FIRST, because the first alternative that admits decides which one `via` reflects: a holder of a seat granting `issue` gives THROUGH it, and his `from` is the seat's rung, its treasury (`treasury_of`, off the grant's `seat_rung` snapshot); anyone else falls through to `own` exactly as before. Eligibility admits the same acts either way (`own` still follows), so WHO PAYS FROM WHERE moves, and with it what `Act.via` reaches: the seat's obligees at its rung witness the transfer (`epistemic._ch_post_remit`; `off_restoration_leader` grants `issue` and has one), `_renewals` clauses 1-2 become meetable, and the seat is asked again at the fold by the cell's `keeps` conjunct (REFUSE/3), not by eligibility: a withdrawal queued before a same-round revoke, or before a re-stamp that moves the seat off `from`, is refused unless he holds or lives at `from`; a rungless seat is passed over (`need_treasury`). ⚠ `issue` IS `requisition`'s SUBSTITUTION CARRIED ONE VERB OVER, not a ruling -- `transfer` is not a remit act (`rosters.yaml: remit_acts` is closed), and a payment out of a treasury is read as issued, the converse of a requisition into it (`H-52`'s neighbour; its `eligibility_substitution_note`). ⚠ AND A HOLDER OF SUCH A SEAT NO LONGER FORMS A TRANSFER AS HIMSELF: one alternative per row decides, so his gifts from his own home are not formed. A candidate per admitting alternative is where that choice would go if it ever matters."
     beneficiary: "to"
     difficulty:  "plain"
     difficulty_note: "B12c.12 (`14_VERBS_MATERIAL_B` §2: `plain`, PLUS the obstacle's `distance` term, OBS member 20): `Fixtures distance_step` per `contain` edge on the ladder path from `from` to `to` (`seam/wrappers/sigma.py::_distance_term`, read for the row offered to `Needy`). `distance_step` ships 1.0 (B98.46; 0 is the control), so a transfer to a Needy store a rung away draws against one step per `contain` edge; at 0 the term is unlisted and the draw is the plain one."
@@ -3510,7 +3529,7 @@ verbs:
     referent_class_note: "B12c.12 (`14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: delete this column, `distinct:` and `shortfall_sourced:`, and the `Needy` term in `queries/world_q.py::questions_for`]): FORMED ONLY ON A `Needy`-CLASSED REFERENT -- the places `queries/world_q.py::places_in_need` stamps from the asker's OWN ledger and OWN edges, never the giver's own rung. It was `Rung`-classed through `places_named` (any place told of), which made 24 of 43 attempts a rung to itself, 13 a Person, Record or Proposition, and executed 2 (one grain into the giver's own person-rung)."
     distinct:    [from, to]
     shortfall_sourced: true
-    requires:    "the receiver is a rung, and stores(hearth(giver), kind) >= amount (§54 it. 7)"
+    requires:    "the giving store is the actor's to give from (he holds the rung, lives there, or governs it through the seat he acts in), the receiver is a rung, and stores(hearth(giver), kind) >= amount (§54 it. 7)"
     requires_typed:
       all:
         - form:      scalar_threshold
@@ -3524,11 +3543,16 @@ verbs:
           of:        to
           kind:      Rung
           conjunct:  exists
-    requires_typed_note: "§E3 `:418` — ***`stores(hearth(giver), kind) >= amount`*** (§54 it. 7), the scarcity predicate §27.1 rests on. The cell carries no `operand_defaults:`: a fold supplying the person's operands would be two owners of one value AND an incoherence (the cell would ADMIT a transfer on operands it had invented, and `_eff_transfer` would then raise on those same operands being absent from the payload). The values `kind: grain` / `amount: 1` live in `DEFAULT_FIXTURES` (`default_store_kind`, `default_transfer_amount`), where `operands_for` derives them PERSON-SIDE and the act CARRIES them (B12c.12: unless the newest shortfall claim about `to` names them, `shortfall_sourced`); `from` is the actor's own live `contain` Tenure and `to` is the question's referent, so neither is a fixture at all. B12c.12 adds the `exists` conjunct (`existence` of `to`, kind `Rung`): the cell binds `to` so `distinct: [from, to]` can compare it (`data/verbs.py` refuses a `distinct` member the cell does not bind), and a receiver that is no rung is refused at the cell, `transfer.refused`, where `_eff_transfer`'s decline stood alone."
+        - form:      relation
+          of:        from
+          relation:  keeps
+          conjunct:  keeps
+    requires_typed_note: "REFUSE/3 (W1; [ASSUMPTION; medium; Jordan to correct; revert: drop the `keeps` conjunct, its refusal clause and the stem]): THE LAST CONJUNCT, `keeps`, IS WHOSE STORE IT IS -- the actor holds the giving rung, lives in it, or governs it through the seat the act names (`world_q.keeps_store`). Standing in a place is not enough, so a guest gives nothing out of his host's hearth. WORLD-ONLY: the person forms as before and the fold refuses, `transfer.refused`. A stranger taking is theft, which has no verb.  ||  §E3 `:418` — ***`stores(hearth(giver), kind) >= amount`*** (§54 it. 7), the scarcity predicate §27.1 rests on. The cell carries no `operand_defaults:`: a fold supplying the person's operands would be two owners of one value AND an incoherence (the cell would ADMIT a transfer on operands it had invented, and `_eff_transfer` would then raise on those same operands being absent from the payload). The values `kind: grain` / `amount: 1` live in `DEFAULT_FIXTURES` (`default_store_kind`, `default_transfer_amount`), where `operands_for` derives them PERSON-SIDE and the act CARRIES them (B12c.12: unless the newest shortfall claim about `to` names them, `shortfall_sourced`); `from` is the actor's own live `contain` Tenure and `to` is the question's referent, so neither is a fixture at all. B12c.12 adds the `exists` conjunct (`existence` of `to`, kind `Rung`): the cell binds `to` so `distinct: [from, to]` can compare it (`data/verbs.py` refuses a `distinct` member the cell does not bind), and a receiver that is no rung is refused at the cell, `transfer.refused`, where `_eff_transfer`'s decline stood alone."
     writes:      ["Rung.stores", "Rung.stores", "Tenure.term"]
     emits:       ["transfer.made", "term.renewed"]
     emits_on_refusal:
       eligibility: ["transfer.refused"]
+      keeps:       ["transfer.refused"]
       exists:      ["transfer.refused"]
       stores:      ["transfer.refused"]
       write:       ["transfer.refused"]

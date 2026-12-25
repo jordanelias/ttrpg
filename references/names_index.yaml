@@ -582,7 +582,7 @@ entries:
   event.establish.refounding: {canonical: "office already founded", category: event_kind, enforce: warn}
   event.establish.refused: {canonical: "establishing refused", category: event_kind, enforce: warn}
   event.establish.unauthorized: {canonical: "establishing outside authority", category: event_kind, enforce: warn}
-  event.exchange.failed: {canonical: "trade failed", category: event_kind, enforce: warn}
+  event.exchange.declined: {canonical: "trade declined", category: event_kind, enforce: warn}
   event.exchange.made: {canonical: "trade made", category: event_kind, enforce: warn}
   event.exchange.refused: {canonical: "trade refused", category: event_kind, enforce: warn}
   event.faction.surveyed: {canonical: "faction surveyed", category: event_kind, enforce: warn}

@@ -29,9 +29,9 @@ from typing import Optional
 from .. import manifest
 from ..data.rosters import SUBTREE_OCCUPATION_KINDS
 from ..data.verbs import VerbRow
-from ..manifest.registry import OPPOSED_BY_HOLDER
+from ..manifest.registry import OPPOSED_BY_HOLDER, OPPOSED_BY_KEEPER
 from ..queries.world_q import (
-    DETAIN_KIND, field_defender, hold_force, is_field_kind, march_origin, place_of, restrained, seat_people_at, standing_at,
+    DETAIN_KIND, field_defender, governing_hold, hold_force, is_field_kind, march_origin, place_of, restrained, seat_people_at, standing_at,
 )
 from .predicates import office_named_by
 from ..state.carriers import Act
@@ -63,12 +63,28 @@ def seat_named_by(w: World, a: Act, prize: str) -> Optional[str]:
     return seat if isinstance(seat, str) and seat in w.offices else None
 
 
+def keeper_opposed(prize: str) -> bool:
+    """REFUSE/4: DOES THE PRIZE'S ROW SAY THE KEEPER OF A PLACE STANDS OPPOSITE (`opposed_by: keeper`)? Read off the prize row, never the verb."""
+    row = manifest.resolve("contest", prize)
+    return row is not None and row.get("opposed_by") == OPPOSED_BY_KEEPER
+
+
+def keeper_of(w: World, place: Optional[str]) -> Optional[str]:
+    """REFUSE/4: THE PERSON WHO HOLDS `place` -- the subject of the hold that governs it (`governing_hold`, its own or the nearest above) -- or `None` where nobody does or it is no rung.
+    A person's own rung is his (`Person` and its rung share an id): he answers for it, not the lord of the ground he stands on. ONE OWNER, for `sides_of` (who stands opposite) and WITNESS (who hears of it)."""
+    if place in w.persons:
+        return place
+    held = governing_hold(w, place) if place in w.rungs else None
+    return held.subject if held is not None and held.subject in w.persons else None
+
+
 def sides_of(w: World, a: Act, target: Optional[str],
              prize: str) -> tuple[list[str], Optional[str], Optional[str]]:
     """`(claimants, subject, rung)` for `contest()`, given `target` -- the act's
     `payload[row.opponent_operand()]`, its opponent -- and the PRIZE its verb row contests.
 
-    TWO SHAPES, dispatched on `manifest.resolve("contest", prize)["module"]`:
+    TWO SHAPES, dispatched on `manifest.resolve("contest", prize)["module"]` (and, within the first, two prize rows that say who stands opposite: `opposed_by: holder`, a seat's
+    holder; `opposed_by: keeper`, the man who holds the place `target` names, and no claimants where there is nobody to answer, REFUSE/4):
 
     - NOT `mass_battle` (`the body`, `a standing`, `a proposition`, `a matter`): the pre-M4 fold's
       `claimants = [a.actor, target]` (or `[a.actor]` alone when `target` is absent or IS the
@@ -166,6 +182,11 @@ def sides_of(w: World, a: Act, target: Optional[str],
     # never the verb; an act naming no seat (`establish`'s holding) keeps its own opponent operand, as before. The act's operands are
     # untouched: the effect still reads the seat and the conferee off the payload. [ASSUMPTION; medium; Jordan to correct; revert:
     # drop the cell and this block -- `confer` is then opposed by its conferee, `revoke` by no person (a seat id is no claimant)]
+    if keeper_opposed(prize):
+        # v17 REFUSE/4: THE OTHER SIDE OF THE BARGAIN IS THE MAN WHO HOLDS THE PLACE `target` NAMES. A place nobody holds, or the actor's own, has nobody to bargain with: no claimants, which
+        # `_contest` answers with the row's `counterparty` refusal. [ASSUMPTION; medium; Jordan to correct; revert: drop the cell and this branch]
+        keeper = keeper_of(w, target)
+        return ([] if keeper is None or keeper == a.actor else [a.actor, keeper]), keeper, place_of(w, a.actor)
     seat = seat_named_by(w, a, prize)
     if seat is not None:
         held = hold_force(w, seat)

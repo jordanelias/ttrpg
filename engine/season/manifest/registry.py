@@ -288,7 +288,9 @@ TOWARD_SIDES = frozenset({TOWARD_TO})
 # B21.14 (BIND_C commit C3): who stands opposite in a contest for the prize. Absent = the act's own opponent operand
 # (`VerbRow.opponent_operand`); `holder` = where the act names a seat, that seat's live holder (`loop/sides.py::sides_of`).
 OPPOSED_BY_HOLDER = "holder"
-OPPOSED_BY_SIDES = frozenset({OPPOSED_BY_HOLDER})
+# v17 REFUSE/4: `keeper` = the act's opponent operand names a PLACE, and who stands opposite is the man who holds it (`world_q.governing_hold`).
+OPPOSED_BY_KEEPER = "keeper"
+OPPOSED_BY_SIDES = frozenset({OPPOSED_BY_HOLDER, OPPOSED_BY_KEEPER})
 
 
 def _check_heard_by(role: str, key: Any, row: Any) -> None:
