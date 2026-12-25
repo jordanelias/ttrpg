@@ -1,4 +1,4 @@
-"""B12c.25 -- `craft`: GOODS MADE FROM GOODS, WITHHELD (CP-T08-04, AM-E-15; `rosters.yaml: recipes`).
+"""B12c.25 -- `craft`: GOODS MADE FROM GOODS (CP-T08-04, AM-E-15; `rosters.yaml: recipes`).
 
 A person present at a workshop Site makes a product from the Site's rung's stores by the recipe: the inputs fall by `recipe x made`, the product rises by `made`, in one write at that one rung.
 Each test builds the world by hand (`probes.tiny_world`: `S` the settlement rung, `p_high` the one person at it, `p_low` below it in `Hh`) and asks the REAL fold (`SeasonDriver.resolve`,
@@ -13,7 +13,7 @@ from ..data import rosters
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
 from ..data.rosters import RECIPES, SITE_KINDS
-from ..data.verbs import VERB_TABLE
+from ..data.verbs import VERB_TABLE, opportunity_key, refusal_key
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..gaps import Unspecified
@@ -21,7 +21,7 @@ from ..harness import probes as P
 from ..loop import resolve as _resolve_mod
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..queries import world_q
-from ..state.carriers import Act, Question, Site
+from ..state.carriers import Act, Site
 
 PRESENT, ABSENT, RUNG = "p_high", "p_low", "S"       # `p_high` stands at `S`; `p_low` stands in `Hh`, below it
 
@@ -90,13 +90,29 @@ def test_short_ore_refuses_with_no_partial_product(case, at_success):
 
 
 def test_the_band_scales_the_product_and_the_inputs_follow(monkeypatch):
-    """The act is drawn (`craft` is a `graded_tasks` row): at Partial half of the ask is made (floored) and half of the inputs spent; at Failure nothing is made, nothing spent, `craft.failed`."""
+    """The act is drawn (`craft` is a `graded_tasks` row): at Partial half of the ask is made (rounded up) and half of the inputs spent; at Failure nothing is made, nothing spent, `craft.failed`."""
     for band, made, kinds in (("Overwhelming", 4, ["goods.made"]), ("Partial", 2, ["goods.made"]), ("Failure", 0, ["craft.failed"])):
         monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, _b=band, **k: _b)
         w, d = _world()
         out = _fold(w, d, _craft())
         stores = w.rungs[RUNG].stores
         assert _kinds(out) == kinds and stores.get("coin", 0) == made and stores["ore"] == 10 - made, (band, _kinds(out), stores)
+
+
+def test_a_half_success_on_one_unit_makes_it(monkeypatch):
+    """GOODS/4: a computed craft asks for one unit, so a half success makes that one and spends its input."""
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Partial")
+    w, d = _world()
+    assert _kinds(_fold(w, d, _craft(amount=1))) == ["goods.made"]
+    assert w.rungs[RUNG].stores.get("coin", 0) == 1 and w.rungs[RUNG].stores["ore"] == 9
+
+
+def test_a_refused_product_closes_no_other_at_that_workshop():
+    """GOODS/4: the opportunity of a craft includes its product, so a refused `coin` at a smithy does not bar `arms` there; a verb with no product choice keeps its key."""
+    bar = refusal_key("craft", "site_shop", {"kind": "coin"}, None)
+    assert bar != refusal_key("craft", "site_shop", {"kind": "arms"}, None)
+    assert bar == refusal_key("craft", "site_shop", {"kind": "coin"}, None)
+    assert opportunity_key("work", "site_shop", {"kind": "coin"}) == ("work", "site_shop")
 
 
 def test_the_draw_spreads_over_seeds():
@@ -131,16 +147,15 @@ def test_a_recipe_naming_an_unknown_kind_is_refused_at_load():
     assert set(RECIPES) == {"coin", "arms"} and "arms" in matter and all(site in sites for _i, site, _f in RECIPES.values())
 
 
-def test_craft_forms_for_nobody_while_withheld_and_forms_on_the_sink_arm():
-    """THE CONTROL (`Fixtures withheld_verbs`): at the shipped arm `craft` is in the hold and a person at the workshop forms none; with it dropped (the sink arm) the row's cell, which reads UNKNOWN
-    person-side, forms it -- the declared mover, so the arm is not equal 'by construction'."""
-    assert "craft" in DEFAULT_FIXTURES.get("withheld_verbs")
-    w, _d = _world()
-    p = w.persons[PRESENT]
-    q = Question("q:craft", "claim_landed", ("site_shop",), None, ())     # a question about the workshop: a plain referent, carried as no class
-    def formed(fx):
-        return [c for c in opening_set(p, assemble(p, q, 12), q, fx) if c.verb == "craft"]
-    assert not formed(w.fixtures)
-    on = formed(w.fixtures.sweep("withheld_verbs", tuple(v for v in DEFAULT_FIXTURES.get("withheld_verbs") if v != "craft")))
-    assert "craft" in resolvable_verbs()
-    assert on and all(c.operands.get("site") == "site_shop" and "kind" in c.operands and "amount" in c.operands for c in on), on     # the cell carries the product and the ask
+def test_craft_is_offered_at_a_workshop_to_who_stands_there_and_asks_for_a_recipes_product():
+    """GOODS/4: `craft` ships offered. A person at the rung of a workshop Site forms it on that Site, one Candidate per recipe's product and never for a store kind no recipe makes; a person elsewhere is
+    offered none; and the arm that holds `craft` out (`Fixtures withheld_verbs`) offers none."""
+    assert "craft" not in DEFAULT_FIXTURES.get("withheld_verbs") and "craft" in resolvable_verbs()
+    w, _d = _world(kind="smithy")
+    def formed(who, fx):
+        p = w.persons[who]
+        return [c for q in world_q.questions_for(w, p)[:1] for c in opening_set(p, assemble(p, q, 12), q, fx) if c.verb == "craft"]
+    on = formed(PRESENT, w.fixtures)
+    assert on and {c.operands["site"] for c in on} == {"site_shop"} and {c.operands["kind"] for c in on} == set(RECIPES), on
+    assert not formed(ABSENT, w.fixtures)
+    assert not formed(PRESENT, w.fixtures.sweep("withheld_verbs", ("craft", "thread_read")))

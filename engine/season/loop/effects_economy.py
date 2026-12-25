@@ -265,8 +265,8 @@ def _eff_craft(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     inputs for `amount` units. It is re-asked here for an act the cell did not see (a hand-built call), and a short rung declines WHOLE: `NO_CHANGE` -> `craft.refused`, nothing made, nothing spent (R-COMPLETE:
     no partial product from a rung that cannot cover the ask). A product with no recipe, a non-whole amount, or a site that is no Site declines the same way.
 
-    DRAWN (`contests: "a task"`, `graded_tasks`): WHAT IS MADE IS THE BAND'S SHARE OF WHAT WAS ASKED -- `_scaled(amount, res)`, `transfer`'s rounding (FLOORED: whole at Overwhelming and Success, half at Partial,
-    none at Failure), and the inputs debited are the recipe's for what is MADE, never for the ask, so a Partial spends half. A share that floors to 0 is declined (`_decline_amount`). A lost draw
+    DRAWN (`contests: "a task"`, `graded_tasks`): WHAT IS MADE IS THE BAND'S SHARE OF WHAT WAS ASKED -- `_scaled(amount, res, ceil=True)` (GOODS/4; rounded UP: whole at Overwhelming and Success, half at Partial and never under one,
+    none at Failure), and the inputs debited are the recipe's for what is MADE, never for the ask, so a Partial spends half, rounded up to a whole unit. A share of nothing is declined (`_decline_amount`). A lost draw
     (Failure, share 0) is the fold's `craft.failed`, before this body; no `res` (the arm `off`) is the whole ask.
 
     CONSERVED PER RECIPE, NOT PER KIND: the inputs leave the world and the product enters it, which is what a making is -- the store-mass check is that the inputs out equal `recipe x made` and the product in
@@ -284,7 +284,7 @@ def _eff_craft(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         TRACE.decision(f"craft of {amount} {kind!r} at {site_id!r}: the Site is not the recipe's workshop, is under its floor, or its rung holds the inputs for fewer", "B12c.25",
                        chose="change nothing, so the fold emits the refusal", alternatives=["make what the inputs cover (a partial product)"])
         return NO_CHANGE
-    made = _scaled(amount, res)
+    made = _scaled(amount, res, ceil=True)     # GOODS/4: a computed craft asks for one unit, so a half success makes it (GOODS/2's rounding)
     if not whole_amount(made):
         return _decline_amount("craft", made)
     rung = w.rungs[site.rung]

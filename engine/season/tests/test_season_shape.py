@@ -7313,10 +7313,11 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # `test_b11a_duel_reach._grievance` shape, so `challenge` stays in the walk instead of sitting in `WALK_EXCLUDES`.
     p.ledger.append(Claim("c_wc_deed", p.id, "p_mid", "fight.declared", True, 0, "firsthand", 100, "own"))
     p.pursuits = {"liberty": 1.0}
+    # GOODS/4: AND `site_harbour` RIDES AS A `Workshop`, for `craft` (formed only on that class), on the same ground.
     # v12 B25.05: AND `p_mid` RIDES AS A `Complaint` AND `p_high` AS A `Governor`, for `petition` (formed only on a `Complaint` since that item, its `to`
     # fanned over the `Governor`s) on REM-24's ground: without them `petition` drops out of `cands`.
     q = Question("q:wc_agree", "need", ("S", "Hh"),
-                 classes=(("D", "Rung"), ("D", "Haven"), ("site_harbour", "Site"), ("prop_wc", "Proposition"),
+                 classes=(("site_harbour", "Workshop"), ("D", "Rung"), ("D", "Haven"), ("site_harbour", "Site"), ("prop_wc", "Proposition"),
                           ("p_mid", "Person"), ("rec_wc", "Record"), ("rec_wc", "Record.petition"), ("rec_wc", "Record.works"), ("p_mid", "Disputant"),
                           ("p_mid", "Wounded"), ("site_harbour", "Worn"), ("site_harbour", "Resented"), ("site_harbour", "Unfinished"), ("S", "Needy"),
                           ("S", "Market"), ("S", "Settlement"), ("S", "Larder"),
