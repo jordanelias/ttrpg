@@ -190,6 +190,7 @@ def test_in12_interrogate_control_a_free_man_is_never_offered_and_refused_before
 def test_in12_interrogate_control_custody_without_a_charge_is_refused_before_any_draw():
     w, d = _world(pool_default=30)
     _custody(w)
+    _stand(w, DUKE, "Hh")
     out, draws = _fold_counting(w, d, _act("i1", "interrogate", DUKE, SEAT, subject=PRISONER))
     assert _kinds(out) == ["interrogation.refused"] and draws == 0, (_kinds(out), draws)
 

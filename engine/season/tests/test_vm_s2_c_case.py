@@ -329,7 +329,7 @@ def test_each_refusal_of_interrogate_names_the_clause_that_refused():
     w0, d0 = ARREST._world(pool_default=30)
     w0.step = Step.RESOLVE
     cases["person"] = (w0, d0, ARREST._act("i0", "interrogate", ARREST.DUKE, ARREST.SEAT, subject="p_nobody"))     # the subject is no person the world holds
-    # `seat` is the sixth clause and no act reaches it: an act exercised through no seat the world holds is refused at ELIGIBILITY first (`clause:eligibility`, the row's gate), so the
+    # `seat` is the seventh clause and no act reaches it: an act exercised through no seat the world holds is refused at ELIGIBILITY first (`clause:eligibility`, the row's gate), so the
     # clause is a guard behind the eligibility one, not a refusal a hand-built act can show.
     for clause, (w, d, act) in cases.items():
         out, draws = INTERROGATE._fold_counting(w, d, act)

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import pytest
 
+from .test_in12_arrest import _stand
 from ..data.rosters import CHALLENGE_KIND, CHALLENGE_TERMS
 from ._seat_at_success import challenge_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from ..decision import assemble
@@ -364,12 +365,7 @@ def test_arrest_on_an_addressed_and_heard_warrant(monkeypatch):
 # ---------------------------------------------------------------------------------------------------------------------
 def _with_the_officer(w):
     """PLANTED: an arrest and a fight both need the man where the officer stands (`arrest`'s and `capture`'s `with` cells, v17 COURTS/2)."""
-    from ..state.carriers import Tenure
-    here = world_q.place_of(w, OFFICER)
-    for t in w.tenures:
-        if t.subject == PRISONER and t.kind == "contain" and t.until is None:
-            t.until = w.tick
-    w.add_tenure(Tenure(f"t_plant_at_officer_prisoner_{len(w.tenures)}", PRISONER, here, "contain", since=w.tick))
+    _stand(w, PRISONER, world_q.place_of(w, OFFICER))
 
 
 def _captured_world(monkeypatch):
@@ -380,7 +376,6 @@ def _captured_world(monkeypatch):
     from ..loop import resolve as R
     from ..loop.driver import mint_token
     from ..seam import Resolution
-    from ..state.carriers import Tenure
     from engine.dice_engine.dice_engine import Degree
     w, d = _warrant_world(OFFICER, monkeypatch)
     _with_the_officer(w)
