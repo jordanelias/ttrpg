@@ -489,7 +489,7 @@ class FieldWindowView:
     counts the field's windows across its bouts; `side` is 'A' (the attacker) or 'B'. `units` is one row for each of the side's own units,
     in unit order: `(name, share, routed, in_contact, in_hand, orders_pending, reach_steps, steady, officer_pool)` -- `share` its men now on the field's body scale
     (`_share`), `in_contact` whether an enemy unit is in contact with it (the whole of what a decider learns of the other side), `in_hand` the
-    arm it holds (None: no unit carries one until B31), `orders_pending` how many of its standing orders have not fired. B20.16 (27D-2): `reach_steps` the
+    arm it holds (`primary` or `secondary`), `orders_pending` how many of its standing orders have not fired. B20.16 (27D-2): `reach_steps` the
     whole distance steps from the commander's post to the unit, by `contact._distance_steps`, the function the obedience draw reads (never a second rule);
     `steady` `'disciplined' | 'ordinary' | 'unsteady'`, `contact.steadiness` of the unit's Discipline; `officer_pool` the dice of the unit's officer AS THE
     COMMANDER BELIEVES THEM, copied from `MassBattleInput.officer_pools` (`None`: unknown, he holds no claim of that officer, or the unit has none),
@@ -577,8 +577,9 @@ def _action_order(action, army):
     `_lull_behaviour`; None for the actions that are no order to one unit (`signal`, `withdraw`, `rally`, `none`). The one place an action becomes an order: `_apply_window_action`
     applies it and `armyrecord.window_odds` reads its odds off it."""
     if action.kind == 'order':
-        (_trigger, behaviour), = validate_standing_orders([('immediate', action.arg)], 'CommanderAction order')
-        return _unit_named(army, action.unit, 'order'), behaviour
+        sub = _unit_named(army, action.unit, 'order')
+        (_trigger, behaviour), = validate_standing_orders([('immediate', action.arg)], 'CommanderAction order', sub.troop_type)
+        return sub, behaviour
     if action.kind in LULL_KINDS:
         sub = _unit_named(army, action.unit, action.kind)
         return sub, _lull_behaviour(action, army, sub)

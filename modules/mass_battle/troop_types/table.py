@@ -813,41 +813,37 @@ def reach_of(troop_type, in_hand='primary') -> Optional[float]:
     return cls['reach'] if cls is not None else None
 
 
-def _missile_arm(troop_type) -> Optional[str]:
-    """The troop's primary arm where that is a missile arm, else None (an unknown type, a falsy one, a row with no arm)."""
+def _missile_arm(troop_type, in_hand='primary') -> Optional[str]:
+    """The troop's arm in hand where that is a missile arm, else None (an unknown type, a falsy one, a row with no arm)."""
     row = _rows().get(_lower(troop_type)) if troop_type else None
-    arm = row['primary'] if row is not None else None
+    arm = row[in_hand] if row is not None else None
     return arm if arm is not None and _data()['arms'][arm]['class'] == MISSILE_CLASS else None
 
 
-def _volley_arm(troop_type) -> dict:
-    """The arm row a `ranged` body of this type shoots as: its own missile arm, else `DEFAULT_MISSILE_ARM`'s."""
-    return _data()['arms'][_missile_arm(troop_type) or DEFAULT_MISSILE_ARM]
-
-
-def volley_arm(troop_type) -> str:
-    """The key of the missile arm a `ranged` body of this type shoots as (B19.51): its own primary arm where that is a missile arm, else
+def volley_arm(troop_type, in_hand='primary') -> str:
+    """The key of the missile arm a `ranged` body of this type shoots as (B19.51): its own arm in hand where that is a missile arm, else
     `DEFAULT_MISSILE_ARM` -- the arm `volley_range` and `volleys_of` read, named, for the seeds `contact.missile` keys by arm."""
-    return _missile_arm(troop_type) or DEFAULT_MISSILE_ARM
+    return _missile_arm(troop_type, in_hand) or DEFAULT_MISSILE_ARM
 
 
-def volley_range(troop_type) -> tuple:
-    """`(least, greatest)` cell distance at which a body of this type shoots (B19.21: the primary arm's `range`; the unmustered body and an
+def volley_range(troop_type, in_hand='primary') -> tuple:
+    """`(least, greatest)` cell distance at which a body of this type shoots (B19.21: the `range` of the arm in hand; the unmustered body and an
     unknown type shoot as `DEFAULT_MISSILE_ARM`). Read at every shot, so a document swapped in-process is the one read."""
-    least, greatest = _volley_arm(troop_type)['range']
+    least, greatest = _data()['arms'][volley_arm(troop_type, in_hand)]['range']
     return (least, greatest)
 
 
 def volleys_of(troop_type) -> float:
-    """The volleys a body of this type starts with (B19.21: the primary arm's `volleys`; `DEFAULT_MISSILE_ARM`'s for any other)."""
-    return float(_volley_arm(troop_type)['volleys'])
+    """The volleys a body of this type starts with (B19.21: the `volleys` of the missile arm it carries, first or second; `DEFAULT_MISSILE_ARM`'s for any other)."""
+    arm = next(filter(None, (_missile_arm(troop_type, h) for h in IN_HAND)), DEFAULT_MISSILE_ARM)
+    return float(_data()['arms'][arm]['volleys'])
 
 
 def missile_reach(troop_types) -> int:
-    """The longest `range[1]` among the missile arms the given troop types carry as their primary arm; 0 where none carries one
+    """The longest `range[1]` among the missile arms the given troop types carry, first or second; 0 where none carries one
     (the `auto` opening distance's input: a body that shoots only because its type is not a missile type adds none)."""
     arms = _data()['arms']
-    return max([arms[a]['range'][1] for a in map(_missile_arm, troop_types) if a is not None], default=0)
+    return max([arms[a]['range'][1] for t in troop_types for a in (_missile_arm(t, h) for h in IN_HAND) if a is not None], default=0)
 
 
 def support_ranks_of(troop_type, in_hand='primary') -> Optional[int]:

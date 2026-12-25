@@ -231,7 +231,7 @@ def test_plate_hammers_and_light_foot_sent_round_a_side_each_decide_a_field(monk
     `armoured_foot` beat `spearmen`, and with their plate taken off (`armour: medium`) lose to them; `hammermen` beat `armoured_foot`, and with a blade for the hammer (`primary: heavy_cut`)
     lose to them; beside 600 heavy foot, 300 `light_infantry` ordered round the side (`Flanker`) strike 600 pikes there, and in the line (no role) seldom do, and win fewer fields. Two readings
     against another kind, not controls: `hammermen` lose to `spearmen`; half as many shock horse beat `armoured_foot` in every role its menu allows, and lose to a braced pike block of the same
-    size, so more often than the horse beats the block. n 40 per arm, the bouts the season fights (`deployment.max_bouts`). Falsifier: a control that does as its subject does (the thing changed is not what decides)."""
+    size. n 40 per arm, the bouts the season fights (`deployment.max_bouts`). Falsifier: a control that does as its subject does (the thing changed is not what decides)."""
     def forget():                                                                   # the loader's cached views, which other tests of this file fill (`stats_for`, `roles_for`)
         for view in (table._stats, table._mounted, table._menus, table._sites):
             view.cache_clear()
@@ -263,7 +263,7 @@ def test_plate_hammers_and_light_foot_sent_round_a_side_each_decide_a_field(monk
         assert subject[0] > n / 2 and control[1] > n / 2, f'{claim}: {subject}, control {control}'
     assert round_side[2] > n / 2 > in_line[2] and round_side[0] > in_line[0]
     assert hammers_v_spears[1] > n / 2 and held[1] > n / 2
-    assert len(ridden) == 3 and min(w for w, _l, _s in ridden.values()) > held[0], f'a role of the plate foot holds the horse: {ridden}'
+    assert len(ridden) == 3 and min(w for w, _l, _s in ridden.values()) > n / 2, f'a role of the plate foot holds the horse: {ridden}'
 
 
 def test_a_wiped_screen_no_longer_takes_the_arrows():

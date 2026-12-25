@@ -874,7 +874,7 @@ def between_turn_recovery(unit):
     if unit.routed or unit.disordered:
         return
     for b in (unit.col_grid or ()):   # the one stamina ledger (`_ColBlock.stamina`); None on the PER_CELL-off arm
-        b.stamina = min(float(STAMINA_MAX), b.stamina + _troop_table.fatigue()['lull_recover'] / carry_fatigue(unit, b))   # men loaded with a second weapon rest more slowly
+        b.stamina = min(float(STAMINA_MAX), b.stamina + _troop_table.fatigue()['lull_recover'] / carry_fatigue(unit, b))   # men loaded beyond their strength rest more slowly
     for atom in unit.units:
         # [A6, ED-MB-0067 Part A] Resupply at the between-turn lull. Per-subunit (Unit.resupply_volleys,
         # capped at MB_VOLLEYS_START): not singled out by troop type (a melee atom's volleys count is simply never read -- see fire()'s own

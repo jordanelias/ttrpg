@@ -13,7 +13,7 @@ from modules.combat import combat_systems
 from modules.combat.combatant import Combatant
 from modules.combat.config import CFG
 from modules.mass_battle import massbattle, rngsource
-from modules.mass_battle.core.contact_draw import fighter, fights
+from modules.mass_battle.core.contact_draw import fighter
 from modules.mass_battle.hierarchy.units import Army, Unit
 from modules.mass_battle.orchestration import run_battle
 from modules.mass_battle.orderofbattle import OrderOfBattle, UnitRow
@@ -75,8 +75,8 @@ def _field(attackers, defender, seed, orders=()):
 
 def test_a_second_weapon_serves_where_the_first_does_not():
     """Game-state, lane mass_battle, ~10 s. ARCHERS WITH SPEARS, reached by as many heavy foot: ordered to take up their spears they win most of the fields, and with no order (the control: the same men, the bow in hand)
-    they lose most. The change costs the tick it is made in: until that tick is over they strike no blow. PIKES WITH SWORDS, struck at the side by light foot while heavy foot holds their front: the men who came round
-    lose more of their number than to pikes alone, whose men at the side have a dagger. n 40. An order to take up a second weapon is refused for a kind that carries none.
+    they lose most. The change costs the tick it is made in: in a melee already joined they fell no one that tick, where the same men who keep the bow do. PIKES WITH SWORDS, struck at the side by light foot while heavy foot holds their front: the men who came round
+    lose more of their number than to pikes alone, whose men at the side have a dagger. n 40. An order to take up a second weapon is refused by name for a kind that carries none, a standing order and a commander's alike.
     Falsifier: the order changes nothing, the change is free, or the sword at the side does no more than the dagger."""
     n, heavy, take_up = 40, ('heavy_infantry', 600, None), (('enemy_range:3', {'in_hand': 'secondary'}),)
 
@@ -95,15 +95,27 @@ def test_a_second_weapon_serves_where_the_first_does_not():
     assert ordered[0] > n / 2 and unordered[1] > n / 2
     assert swords > daggers
 
-    men = Unit.of_type('archers_with_spears', 'Line', 2, (200, 190), troops=600, width=6, depth=2, advance_dir=-1, unit_type='ranged')
-    ours = Army(name='A', faction='A', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[men], dr=1)
-    foe = Unit.of_type('levy', 'Line', 2, (60, 190), troops=600, width=6, depth=2, advance_dir=1)
-    theirs = Army(name='B', faction='B', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[foe], dr=1)
-    assert fights(ours, men) and fighter(men)[0] == 'dagger'                       # an archer reached has his sidearm
-    men.rearm('secondary')
-    assert (men.unit_type, fighter(men)[0]) == ('melee', 'spear') and not fights(ours, men), 'the change of weapon is free'
-    with rngsource.using(_draw.seeded(_draw.H2('second_weapon', 1))):
-        run_battle(ours, theirs, max_ticks=1)
-    assert fights(ours, men), 'the change of weapon never ends'
+    def felled(change):
+        """The heavy foot that archers with spears fell in one tick of a melee already joined, and in the tick after it; `change`: they take up their spears before the first."""
+        men = Unit.of_type('archers_with_spears', 'Line', 2, (200, 190), troops=600, width=6, depth=2, advance_dir=-1, unit_type='ranged', stance='balanced')
+        foe = Unit.of_type('heavy_infantry', 'Line', 2, (194, 190), troops=600, width=6, depth=2, advance_dir=1, stance='balanced')
+        ours, theirs = (Army(name=k, faction=k, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[u], dr=1) for k, u in (('A', men), ('B', foe)))
+        with rngsource.using(_draw.seeded(_draw.H2('second_weapon', 1))):
+            run_battle(ours, theirs, max_ticks=4)
+            if change:
+                men.rearm('secondary')
+            left = [foe.cur_troops]
+            for _ in range(2):
+                run_battle(ours, theirs, max_ticks=1)
+                left.append(foe.cur_troops)
+        return left[0] - left[1], left[1] - left[2], men.unit_type, fighter(men)[0]
+    kept, changed = felled(False), felled(True)
+    print(f'heavy foot felled in the tick of the change and the tick after: bow kept {kept}, spears taken up {changed}')
+    assert kept[0] > 0 and kept[2:] == ('ranged', 'dagger')
+    assert changed[0] == 0, 'the change of weapon is free'
+    assert changed[1] > 0 and changed[2:] == ('melee', 'spear'), 'the change of weapon never ends, or the spears are not in hand'
     with pytest.raises(ValueError, match='no second weapon'):
         _field([heavy], ('pike', 600, None), 0, take_up)
+    pikes = Army(name='A', faction='A', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[Unit.of_type('pike', 'Line', 2, (200, 190), troops=600, width=3, depth=4, name='pike')], dr=1)
+    with pytest.raises(ValueError, match='no second weapon'):
+        massbattle._action_order(massbattle.CommanderAction('order', 'pike', {'in_hand': 'secondary'}), pikes)

@@ -6,6 +6,7 @@ every `orchestration.run_battle` name resolves there. Nothing imports this modul
 `orchestration` loaded, which loads it."""
 from engine.dice_engine import fmath
 from modules.mass_battle.hierarchy.units import unit_conceded
+from modules.mass_battle.percell import carry_fatigue
 
 
 def _clash_drain():
@@ -466,7 +467,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         _cols = file_keys(_army, _atom, _atom.cell_ids())
         for _b in (getattr(_army, 'col_grid', None) or ()):
             if _b.alive() and _b.col in _cols:
-                _b.stamina = max(0.0, _b.stamina - _n * _clash_drain())
+                _b.stamina = max(0.0, _b.stamina - _n * _clash_drain() * carry_fatigue(_army, _b))
     # [B19.58] THE ROUT'S TWO EXITS, once, after the tick loop and before `winner` is computed (`orchestration.rout_exits`): the routed side's rally
     # draw, then each pursuing unit of the other side's chase. A rallied side's `routed` is cleared and it is still the field's loser (it left the field).
     a_pursuit_loss, b_pursuit_loss = rout_exits(unit_a, unit_b, ticks)

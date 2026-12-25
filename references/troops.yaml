@@ -20,12 +20,13 @@
 # A SECOND WEAPON (Jordan, 2026-11-12: "a unit can carry different weapons, but carrying more raises fatigue cost and lowers movement speed"; again 2026-12-25). ONE RULE over any troop type,
 # primary and secondary: a row that names a `secondary` carries both, and the arm not in hand is charged by the function a person's kit is charged by (`engine/substrate/combat_kit.py::carry_factors`,
 # over the arm's mass, the row's armour and its `strength`). `tools/export_troops.py` works the two prices out for every row and writes them as `carry`: how much faster the men tire (and more slowly
-# rest), and how much shorter their step. The unit fights with the arm IN HAND, `primary` until an order says `in_hand: secondary`; the change costs a tick. The two rows that carry two are
-# `pikes_with_swords` and `archers_with_spears`. No figure here is a historical one: 1 to 2 kg carried costs a walking man one or two parts in a hundred (`proposals/2026-12-25-unit-roster.md` section 8).
+# rest), and how much shorter their step; armour is charged by the same function, so a row whose `strength` is under its armour's demand pays for that too. The unit fights with the arm IN HAND, `primary` until an order says `in_hand: secondary`; the change costs a tick. The two rows that carry two are
+# `pikes_with_swords` and `archers_with_spears`. No figure here is a historical one: 1 to 2 kg carried costs a walking man one or two parts in a hundred (`proposals/2026-12-25-unit-roster.md` section 9).
 #
 # CONTENT FOR JORDAN (authored seeds, not decisions of this file): every `mass_kg` is a seed at memory grade but the pike's (2 to 3 kg: Historisches Lexikon der Schweiz, "Langspiess"); every
 # `strength` is the carry demand of the row's own armour (personal combat's `ARMOR_DEMAND`: none 0, light 5/3, medium 10/3, heavy 5) to the hundredth above, so a type carrying only its primary pays
-# nothing and any second weapon costs. A designer raises it for men who carry a sword for free;
+# nothing and any second weapon costs (the ten rows of light and medium armour read 2 and 4 until 2026-12-25, when nothing read the column; at 4 a pikeman's sword would be free). `armoured_foot` alone is
+# set below its armour's demand. A designer raises it for men who carry a sword for free;
 # `heavy_cut` and `heavy_blunt` are weight classes more than weapons, and both carry a pole weapon's reach today;
 # knights templar are `mounted: false` with a 75-troop cell and a lance class, which today's tables say and which
 # contradict each other (one visible cell to set); which named weapons of personal combat's roster troops carry
@@ -89,8 +90,8 @@ arms:
 #   volleys       the volleys a body of the arm starts with (today's `MB_VOLLEYS_START`, 10 for every arm until Jordan sets one)
 # A body whose primary arm is not a missile arm (a `ranged` body of the unmustered `infantry`) shoots as `table.DEFAULT_MISSILE_ARM`.
 # The ruled P-DEC-1 map (ED-MB-0014), authored once. `front_only` (2026-12-25): an arm of the class serves only against an enemy before the man. The men of a body struck
-# on its flank or rear fight there with the other arm they carry, or with the arm's `sidearm` if they carry none, until they have turned to face (`table.side_arm_of`, `core/contact_draw.py::fighter`). True of the pike alone: "the pike is useless" against an enemy who has closed, "so he must use
-# the sword" (Machiavelli, Art of War, book 2, in paraphrase). It is what gives a pikeman's second weapon its use. [ASSUMPTION; medium; Jordan to correct; revert: false, and a pike fights every way alike]
+# on its flank or rear fight there with the other arm they carry, or with the arm's `sidearm` if they carry none, until they have turned to face (`table.side_arm_of`, `core/contact_draw.py::fighter`). True of the pike alone: Machiavelli (Art of War, book 2) has the pike useless against an enemy who has closed, so that the man must use
+# the sword; extended here to the man at one's side. It is what gives a pikeman's second weapon its use. [ASSUMPTION; medium; Jordan to correct; revert: false, and a pike fights every way alike]
 classes:
   non_pole: {reach: 0.1, support_ranks: 1, front_only: false}
   pole:     {reach: 0.2, support_ranks: 2, front_only: false}
@@ -487,9 +488,10 @@ troops:
      training_site: stable, min_site_condition: 0.0, upkeep: 0}
   # Two foot of the barracks (2026-12-25; history and its limits: `proposals/2026-12-25-unit-roster.md` section 9). [ASSUMPTION; Jordan to correct: both rows, stats and origins; revert: delete the row]
   # armoured_foot: garrison men of the two Altonian passes in plate bought from Schoenland, drilled to stand and not to fence. Blades, spears and arrows do little to plate; hammers do.
-  # No role of theirs braces (`ShieldWall`, `Anvil`), so shock horse breaks them.
+  # No role of theirs braces (`ShieldWall`, `Anvil`), so shock horse breaks them. They are no stronger than the other foot of the barracks, so the plate itself costs them: the one row whose `strength` is
+  # below its armour's demand (walking in a full harness took a man more than twice the energy: section 9 there). [revert: strength 5, and plate costs nothing]
   armoured_foot:
-    {skill: 2, discipline: 4, morale: 4, strength: 5, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 2, discipline: 4, morale: 4, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: light_cut, secondary: null, armour: heavy, roles: [Hold, Push],
      training_site: barracks, min_site_condition: 0.5, upkeep: 0}
   # hammermen: townsmen and garrison foot given long hammers from the Halvarshelm forges. The hammer fells men in plate or mail whom a blade barely hurts; spears and pikes cut them down.
@@ -498,13 +500,13 @@ troops:
      cell_cap: 100, depth: 2, primary: heavy_blunt, secondary: null, armour: medium, roles: [Push, Hold],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   # Two kinds that carry a second weapon (Jordan's own examples, 2026-12-25): each is the row it is named for, with another arm carried. They tire faster, rest more slowly and march a shorter
-  # step than that row, and gain the second arm when an order puts it in their hands. [ASSUMPTION; Jordan to correct: the rows; revert: delete the row]
+  # step than that row, and gain the second arm: when an order puts it in their hands, and, for a pike, at a struck side without one. [ASSUMPTION; Jordan to correct: the rows; revert: delete the row]
   # pikes_with_swords: the men struck at the side draw swords, where pikes alone leave them a dagger; the front keeps its pikes level.
   pikes_with_swords:
     {skill: 4, discipline: 4, morale: 5, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 4, primary: pike, secondary: light_cut, armour: medium, roles: [ShieldWall, Hold, Anvil],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
-  # archers_with_spears: archers who can receive a charge or close when they are reached. Order: `[enemy_range:3, {in_hand: secondary}]`.
+  # archers_with_spears: archers who can fight foot that reach them. Order: `[enemy_range:3, {in_hand: secondary}]`.
   archers_with_spears:
     {skill: 3, discipline: 3, morale: 3, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: bow, secondary: spear, armour: light, roles: [VolleyLine, Hold],

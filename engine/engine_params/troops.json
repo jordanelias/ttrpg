@@ -1466,7 +1466,7 @@
       "skill": 2,
       "discipline": 4,
       "morale": 4,
-      "strength": 5,
+      "strength": 3.34,
       "mounted": false,
       "charge": 0,
       "wheel": false,
@@ -1662,8 +1662,8 @@
     },
     "armoured_foot": {
       "primary": [
-        1.0,
-        1.0
+        1.5550507091471537,
+        0.9233610341643583
       ]
     },
     "hammermen": {

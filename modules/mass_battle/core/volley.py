@@ -154,7 +154,7 @@ def volley_phase(unit_a, unit_b, tick=0):
             return 0, None
         target_atoms = target_unit.units
         # [B19.21] The shooter's reach is its own arm's `range` (`references/troops.yaml: arms.<key>.range`), no longer one band for every arm.
-        least, greatest = volley_range(shooter_atom.troop_type)
+        least, greatest = volley_range(shooter_atom.troop_type, shooter_atom.in_hand)
         # E (atomized archer targeting): an archer ORDERED to a specific or weakest target fires at IT when
         # in range, else the nearest -- so archers can be directed at a flanker / priority unit. Gated by
         # MB_VOLLEY_TARGETING + an explicit order; default (no order) = nearest (the exact prior logic) ->
@@ -192,7 +192,7 @@ def volley_phase(unit_a, unit_b, tick=0):
         band = _band(best_dist, greatest)
         dens = _volley_density_mult(target_unit)
         _arm, armour_d, _skill = fighter(best_target)
-        mu, var = volley_mu_var(shooter_atom.cur_troops, volley_arm(shooter_atom.troop_type), band, dens, getattr(target_unit, 'cover', 1.0),
+        mu, var = volley_mu_var(shooter_atom.cur_troops, volley_arm(shooter_atom.troop_type, shooter_atom.in_hand), band, dens, getattr(target_unit, 'cover', 1.0),
                                 is_mounted(best_target.troop_type), armour_d)
         slot_s = slot_of(shooter_unit, shooter_atom)
         slot_d = slot_of(target_unit, best_target)

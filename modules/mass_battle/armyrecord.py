@@ -481,7 +481,7 @@ def validate(record: dict) -> None:
         _type(sf['troop_type'])
         for _c, n in sf['assigned']:
             _pos(n)
-        validate_standing_orders(sf.get('standing_orders', ()), f"unit {sf['name']!r}: standing_orders")
+        validate_standing_orders(sf.get('standing_orders', ()), f"unit {sf['name']!r}: standing_orders", sf['troop_type'])
         if sf.get('officer') is not None and not (isinstance(sf['officer'], str) and sf['officer'].strip()):
             raise ValueError(f"unit {sf['name']!r}: officer must be a person id, got {sf['officer']!r}")
         for col in ('depth', 'width'):

@@ -1,6 +1,7 @@
 # Units a player can raise: what Valoria had, what it gains, what it cannot build yet
 
-## Status: PROPOSED (2026-12-25). Lane: MB. Reference only: the content is in `references/troops.yaml` (four new rows, one word on a fifth) and, for the second weapon, the mass-battle module.
+## Status: PROPOSED (2026-12-25). Lane: MB. Reference only: the content is in `references/troops.yaml` (four new rows; one word on `light_infantry`; the pike's weight and sidearm; and `strength` lowered on ten older rows, section 8) and, for the
+second weapon, the mass-battle module.
 
 Jordan, 2026-12-25: *"if relevant, design army units that are our parallels to what you can build in romance of the three kingdoms series so that we have content"*.
 From that series this takes the battlefield roles and the trade-offs between them. It takes no name, text, number or ability. The same day he added: *"refer to historical research for more information re units"* (section 9) and that a
@@ -41,7 +42,8 @@ moves fast. The kinds there stood in a line: pikes beat spears, spears beat heav
 All of it is [ASSUMPTION; Jordan to correct], names, stats and origins alike.
 
 **Armoured foot** (`armoured_foot`, new). Garrison men of the two Altonian passes in plate bought from Schoenland. (The timeline has Schoenland selling arms to all sides from 238 AG; that
-the arms include plate is this note's reading.) They are drilled to stand, not to fence; the plate does the work. They need a barracks at least half built.
+the arms include plate is this note's reading.) They are drilled to stand, not to fence; the plate does the work, and it
+costs them: they tire 56% faster than other foot and their step is 7.7% shorter (section 8's rule, charged on armour). They need a barracks at least half built.
 *Good against* spears, line foot and archers. *Bad against* hammers and horse: they have no shield wall to order, and shock horse usually breaks them on the first shock.
 
 **Hammermen** (`hammermen`, new). Townsmen and garrison foot given long hammers, wrought at the Halvarshelm forges; any barracks can train them.
@@ -50,10 +52,10 @@ the arms include plate is this note's reading.) They are drilled to stand, not t
 **Light infantry** (`light_infantry`, already there) may now be sent round an enemy's side, at double pace. It had no use the heavy foot did not do better; no other foot has this order.
 *Good for* taking a line from the side while other foot holds its front. *Bad for* standing in the line.
 
-So the barracks gains a ring: spears beat hammers, hammers beat plate, plate beats spears. Horse beats plate as well. Pikes, which no one kind of foot there beats, can be taken from the side.
+So the barracks gains a ring: spears beat hammers, hammers beat plate, plate beats spears. Horse beats plate as well. Pikes, which no one kind of foot there beats reliably, can be taken from the side.
 
-**What the battle reads** of all this: the armour (the felling chances of blows and arrows, and how hard a routed side is to rally), the arm in hand, `skill`, `discipline`, and the menu of orders. The half-built barracks
-is a rule of raising, not of battle. `morale`, `strength` and `upkeep` do nothing in a season's battle for any kind: the side's own morale replaces the first, and nothing reads the other two.
+**What the battle reads** of all this: the armour (the felling chances of blows and arrows, and how hard a routed side is to rally), the arm in hand, `skill`, `discipline`, the menu of orders, and `strength`, against
+which the weight of armour and weapons is charged. The half-built barracks is a rule of raising, not of battle. `morale` and `upkeep` do nothing in a season's battle for any kind: the side's own morale replaces the first, and nothing reads the second.
 
 ## 4. Shown by running it
 
@@ -63,19 +65,19 @@ Each control changes the one thing named and keeps the seeds.
 | field | won of 40 | control | won of 40 |
 |---|---|---|---|
 | armoured foot v spearmen | 40 | the same men in medium armour | 0 |
-| hammermen v armoured foot | 32 | the same men with blades | 0 |
+| hammermen v armoured foot | 34 | the same men with blades | 0 |
 | 600 heavy foot and 300 light infantry sent round the side, v 600 pikes | 33; the pikes' side struck in 38 | the light infantry in the line | 22; in 0 |
 
-Readings against another kind, in the same test: hammermen beat spearmen in 0 of 40. 300 shock horse beat 600 armoured foot in 31 of 40 with no order, 27 when they hold and 28 when they push, and beat 600 pikes in a shield wall in 5.
+Readings against another kind, in the same test: hammermen beat spearmen in 0 of 40. 300 shock horse beat 600 armoured foot in 37 of 40 with no order, 27 when they hold and 28 when they push, and beat 600 pikes in a shield wall in 5.
 
 Run once and not kept:
 - **Horse v hammermen.** 300 shock horse beat 600 hammermen in 35 of 40 with no order and 30 when they push, and lose 24 of 40 when they hold.
 - **Line foot loses to both new kinds.** 600 heavy foot lose to 600 armoured foot and to 600 hammermen in 40 of 40 each. They already lost so to spears and to pikes.
-- **Arrows.** Armoured foot beat as many archers in every field at 600 and 1,000 men, and in 9 of 16 at 300. In medium armour the same men win 0 to 11 of 16.
-- **Armoured foot v pikes is not settled.** They kill two or three for each man lost, but at 300 men they usually break first, at 600 they usually win, at 1,000 it is even.
+- **Arrows.** Armoured foot beat as many archers in every field at 600 and 1,000 men, and in 11 of 16 at 300. In medium armour the same men win 11, 10 and 0 of 16.
+- **Armoured foot v pikes goes to whoever waits.** At 600 men a side, armoured foot who attack pikes win 5 and lose 31 of 40; attacked by them, they win 33 and lose 3. At 300 the pikes win either way; at 1,000 the plate holds every attack and breaks even when it attacks.
 - **Quality outweighs numbers.** 500 armoured foot beat 1,000 spearmen in 16 of 16. This is not new: 500 pikes, and 500 Templars, already beat 1,000 heavy foot in 16 of 16.
-- **Going round is a choice, not a bonus.** In seven line-ups of 40 fields it won clearly more than standing in the line in four, about the same in two, and fewer beside pikes told to hold (8 against 17).
-- **One bout decides little.** In a single bout armoured foot beat spearmen in 11 of 40 and the rest are undecided.
+- **Going round is a choice, not a bonus.** In seven line-ups of 40 fields it won clearly more than standing in the line in four and about the same in three. Against armoured foot it was better not to bring light infantry at all (20 won without them, 13 sent round, 0 in the line).
+- **One bout decides little.** In a single bout armoured foot beat spearmen in 13 of 40 and the rest are undecided.
 
 ## 5. Who can raise them
 
@@ -85,19 +87,22 @@ Read off the realm as built (seed 0), then done through the season's own acts:
 |---|---|---|
 | Crown (Valorsmark) | Lowenskyst Fortress, Ehrenfeld | the King raised armoured foot at Lowenskyst, formed a unit and filled it (756 men) |
 | Hafenmark | Spartfell Fortress | the Duchess raised hammermen at Spartfell, formed a unit and filled it (426 men) |
+| anyone with a barracks | the same three places | `pikes_with_swords`, as `pike`: read, not run |
+| nobody yet | `archers_with_spears` need an archery range, and none stands at the start | as every archer. A range must be built first |
 | Varfell, Church | nowhere yet: no barracks | refused, as every trained kind is refused there. The `build` act takes a barracks (10 timber, 10 ore); that was read, not run |
 | Löwenritter, Guilds, Altonia, Restoration Movement | nowhere: their leaders may levy no one | the same for every kind |
 
 Four limits, each true of the older kinds already:
 - **Only a person who asks for a kind by name gets it.** The armies the game raises for itself take the first kind on their doctrine's list, which at a barracks is always `heavy_infantry`.
-- **So nobody the game plays has an answer to either new kind today.** Their armies hold heavy foot and levies, and there is no stable or range at the start. A player who raises armoured foot or hammermen (or pikes, as before) beats that foot.
+- **So nobody the game plays has an answer to the new kinds today.** Their armies hold heavy foot and levies, and there is no stable or range at the start. A player who raises armoured foot or hammermen (or pikes, as before) beats that foot.
   Changing which kinds those armies raise would change every Crown and Hafenmark army; that is left for a ruling.
 - **An unnamed discharge sends them home.** A commander who discharges troops without naming a kind sends away every kind his doctrine would not have raised.
 - **An unnamed order sends light infantry back into the line.** The commander's own ordering step gives every unit its kind's usual role, which for barracks foot is none.
+  The same step clears its standing orders, so archers with spears lose the order to take the spears up, and with it most of their fields (section 8). Give the order last.
 
-The shipped world does not move: with and without this change the realm's hash is the same as built and after one played season (seeds 0 and 1).
+The shipped world does not move: with and without this change the whole state of the realm, compared by one checksum, is the same as built and after one played season (seeds 0 and 1).
 
-Nothing charges for the plate: no kind costs more than another to raise or to keep.
+No kind costs more than another to raise or to keep, so plate is paid for on the field and not in the treasury.
 
 ## 6. Found and left alone
 
@@ -113,7 +118,7 @@ Each line names the one mechanism that is missing.
 | rams, ladders, towers | a wall or gate in the field that a unit can act on: walls are one number that shelters the defender |
 | stone-throwers against walls | the same |
 | troops of one people or place (Varfell fjord men, southern Einhir) | a condition on who may raise a kind: raising reads population and a Site, nothing else |
-| each faction's own army | a doctrine per faction: one doctrine raises every faction's army |
+| each faction's own army | a rule by which a leader picks a doctrine: each army carries one and can be ordered to another, and all start on the same |
 | ground-wise foot (forest, mountain) | a terrain effect that reads the kind of troop: terrain helps a whole side |
 | great beasts | a unit that turns on its own side when it panics |
 | fire | burning as a state of a unit or of ground |
@@ -128,19 +133,22 @@ already win those fields); crossbows in medium armour (stronger than `crossbow`,
 ## 8. A second weapon, and what it costs
 
 **The ruling.** Jordan, 2026-11-12 (`proposals/2026-11-12-subsystem-audit-suite/AUDIT_BRIEF.md`, "Mixed weapons per unit, with a cost"): a unit may carry a second weapon; carrying more raises its fatigue and lowers its speed; the gain is
-fighting either way; one rule for any kind of troop, first weapon and second weapon, the same as for a person's kit. Before this change the troop file had a column for a second weapon and nothing in the battle read it.
+"pike formation against a charge, swords when the line closes or breaks"; one rule for any kind of troop, first weapon and second weapon, the same as for a person's kit. Before this change the troop file had a column for a second weapon and nothing in the battle read it.
 
 **The rule, as built.** A kind that names a second weapon carries both. What it is not holding is charged by the function a person's kit is charged by (`engine/substrate/combat_kit.py::carry_factors`), from the weapon's weight, the armour and
-the men's strength. The answer is two factors, worked out when the troop file is exported: how much faster the men tire (and more slowly rest), and how much shorter their step. A kind with one weapon pays nothing, exactly as before.
-The unit fights with the weapon in hand. An order changes it (`in_hand: secondary`), on any trigger, one of them new: `flanked`, when the unit has been struck on its side. The change costs a moment in which the unit cannot strike.
+the men's strength. The answer is two factors, worked out once for each kind and stored with the troop data: how much faster the men tire (and more slowly rest), and how much shorter their step. A kind with one weapon pays nothing, exactly as before; the one exception is the new armoured foot, who pay for their plate.
+For a second weapon to cost anything, `strength` had to be lowered on ten older rows (4 to 3.34, 2 to 1.67: just what each row's own armour asks). Nothing had read that column, and at 4 a pikeman's sword would be free.
+The unit fights with the weapon in hand. An order changes it (`in_hand: secondary`), on any trigger, one of them new: `flanked`, when the unit has been struck on its side. The change costs a moment in which the unit cannot strike, shoot or brace. Made before the enemy arrives, it costs only the arrows not shot after it.
 
 | kind (new rows) | tires | step | gains |
 |---|---|---|---|
-| `pikes_with_swords`, beside `pike` | 13% faster | 2.6% shorter | the men struck at the side fight with swords, not daggers, while the front keeps its pikes level |
+| `pikes_with_swords`, beside `pike` | 13% faster with the pike in hand, 45% with the sword | 2.6% shorter, 6.3% | the men struck at the side fight with swords, not daggers, while the front keeps its pikes level |
 | `archers_with_spears`, beside `archers` | 39% faster with the bow in hand, 21% with the spear | 4.3% shorter | when ordered, they take up spears to meet an enemy who reaches them |
 
+The archers' 39% rests on an assumption: the duels have no bow, so holding one is charged as holding the dagger the archer would fight with.
+
 **One rule about pikes had to come with it.** The battle let a pike serve against a man at one's side as well as one in front, so a sword gained nothing. Now it does not: the men of a pike block struck on the side or from behind fight with a
-second weapon, or a dagger if they have none, until they have turned. This also weakens `pike` when it is taken from the side. No army the game raises for itself holds pikes, so nothing in the running world moves.
+second weapon, or a dagger if they have none, until they have turned; so do broken pikemen who are run down. This also weakens `pike` when it is taken from the side. No army the game raises for itself holds pikes, so nothing in the running world moves.
 
 **Shown by running it** (`tests/valoria/test_mass_battle_second_weapon.py`, 40 seeds where fields are fought):
 - Both kinds march fewer cells and end the same melee with less stamina than the one-weapon kind. Made strong enough to carry both, they march and tire exactly as it does, so the load is the cause.
@@ -148,38 +156,39 @@ second weapon, or a dagger if they have none, until they have turned. This also 
 - Light foot sent round the side lose 9.9% of their number to pikes with swords, 4.7% to pikes alone.
 
 **What a player should know.** The bow and spear is a strong choice for a commander who gives the order. The pike and sword mostly costs: a block struck from the side usually breaks from the shock before blows matter, and in a long push
-against other pikes the extra tiring tells (they lost 30 and won 1 of 40 where pikes alone lost 14 and won 11).
+the extra tiring tells. Attacked by other pikes they won 1 and lost 30 of 40, where pikes alone won 11 and lost 14; attacked by armoured foot they lost 39, where pikes alone won 29.
+One oddity: archers walk forward as they shoot, so a shorter step brings them to the enemy later. Against spearmen that alone gave archers with spears, with no order, 31 fields where plain archers won 7 and drew the rest.
 
 **What the battle cannot say yet:**
-- *A pike is useless once the enemy is inside its point, at the front too.* That is the sword's main use in the sources. The lacking mechanism is distance within a contact: a front that has closed past the points.
+- *Swords when the line closes.* **This half of the ruling's gain is not built**: at the front a pike serves as well in the press as at its point, so only the side and rear give the sword its use. The lacking mechanism is distance within a contact: a front that has closed past the points.
 - *Marching slower on campaign.* A march takes no time that the game counts, so the shorter step is felt on the field alone. The plan's day-by-day journeys (DAYS-ROADS) are not built.
 - *Fatigue tops out.* Checked: two-deep foot are spent by the middle of their second bout, and pikes four deep last about twice as long. So the load also slows recovery, which is where it still tells.
-- *Handing swords to a unit that already exists.* The second weapon belongs to the kind of troop, not to the unit.
+- *Handing swords to a unit that already exists.* The ruling calls the second weapon a choice for any kind of troop. The rule covers any kind, but the choice is made in the troop file, one row for each pairing, and not by a player for one unit: **that part is not built**.
 - *An order that waits on the last arrow.* The nearest is an enemy's distance or a set moment.
 
 ## 9. What the historical sources say
 
 They cover about 1300 to 1525, the period the setting's plate, pikes and crossbows belong to. "Read" says how much was opened. Where they decided something, that is said.
 
-- **Plate for ordinary foot was bought in bulk.** Florence licensed the export of 1,000 cuirasses from Brescia in 1478 and sought 500 to 600 foot soldiers' cuirasses in 1487 [1]. This supports the armoured foot's origin. The pieces were cuirasses, not full harness.
-- **Plate against pikes and polearms was "possible, not decisive".** At Sempach (1386) dismounted men-at-arms held several Swiss charges, then lost to halberds once their line broke; at Arbedo (1422) they pushed the Swiss back [2]. This fits an advantage over
-  spears and an unsettled fight with pikes.
+- **Plate for ordinary foot was bought in bulk.** Florence was licensed to bring 1,000 cuirasses out of Brescia in 1478 and sought 500 to 600 foot soldiers' cuirasses in 1487 [1]. This supports the armoured foot's origin. The pieces were cuirasses, not full harness.
+- **Plate against pikes and polearms was "possible, not decisive".** At Sempach (1386) dismounted men-at-arms held several Swiss charges, then lost to halberds once their line broke; at Arbedo (1422) they pushed the Swiss back [2]. This fits an unsettled fight
+  with pikes. That plate beats plain spears every time is the battle's own result, not history's.
 - **Swordsmen could not stop a cavalry charge** [2]. This decided that armoured foot have no order that braces.
 - **Whether arrows pierced plate is disputed.** Trials reported in 2005 found that they did; DeVries questions the method [3]; Devereaux, following Williams, calls 2 mm plate nearly immune except very close [4]. The game follows the second view.
 - **Blunt weapons against plate: yes, at close quarters.** Archers at Agincourt felled men-at-arms with lead-covered mallets [3], and a mace's blow is concentrated on plate a blade glances off [5]. Against a formed pike block, no source read shows hammer foot winning;
-  polearms shorter than the pike were outreached, and Lucerne ordered more pikes after Arbedo [2]. This decided what hammermen beat and what beats them.
+  polearms shorter than the pike were outreached, and Lucerne ordered more pikes after Arbedo [2]. This decided what hammermen beat, and that pikes beat them. That spearmen do too is the battle's own result. The hammer they fight with there is the duels' one-handed mace, the nearest weapon it has.
 - **Miners and smiths as hammer foot: no support found.** Schwaz miners served as counter-miners [6]. The origin first drafted here said otherwise and was changed.
 - **Light foot breaking a pike block from the side: no recorded case found.** At Ravenna (1512) Spanish swordsmen went in from the front, under the pikes, and cavalry ended it [7]. That light infantry can do this in Valoria is the battle's own result, not history's.
 - **Spearmen against heavy horse: only on conditions.** They won in close order on ground that hampered the horses, and lost to French cavalry on open ground at Mons-en-Pévèle and Cassel [8]. So §6 is not plainly wrong, though losing every time is harsh.
 - **A sidearm was normal for foot.** "Every fighter additionally had a sidearm" among the late-medieval Swiss [9]. Machiavelli says the pike cannot be used on an enemy who has closed, so the man must use the sword [10], and thinks little of the sword that such men
-  carried. Together these decided the pike rule in section 8.
-- **What carrying costs.** Walking in 30 to 40 kg of harness took 2.1 to 2.3 times the energy [11]. A kilogram on the trunk costs about 1% [12, reckoned from its printed equation]. So a 1.2 kg sword really cost a man one or two parts in a hundred. The step
-  (2.6% shorter) is near that; **the tiring (13%) is many times it.** It is the price a person pays for the same load in Valoria's duels, and Jordan's rule is that the two agree. No source gives a figure for a unit.
+  carried. Together these suggested the pike rule in section 8, which extends the point to the man at one's side.
+- **What carrying costs.** Walking in a full field harness took 2.1 to 2.3 times the energy [11]. This decided that armoured foot pay for their plate. Their figure (56% faster) comes from the rule, not from the study. A kilogram on the trunk costs about 1% [12, reckoned from its printed equation]. So a 1.2 kg sword really cost a man one or two parts in a hundred. The step
+  (2.6% shorter) is near that; **the tiring (13% to 45%) is many times it.** It is the price a person pays for the same load in Valoria's duels, and Jordan's rule is that the two agree. No source gives a figure for a unit.
 - **Weights.** A long pike weighed 2 to 3 kg [13]; the troop file said 3.5 and now says 3.0.
 
 | | source | reviewed? | read |
 |---|---|---|---|
-| 1 | F. Ansani, *The Munitions of the Republic*, PhD thesis, Padua | examined thesis | excerpts |
+| 1 | F. Ansani, *The Munitions of the Republic*, PhD thesis, Padua, 2016-17 (deposited 2018) | examined thesis | excerpts |
 | 2 | C. Oman, *The Art of War in the Middle Ages*, 1885 | book, dated | passages |
 | 3 | K. DeVries, "Technological Determinisms of Victory at the Battle of Agincourt", *British Journal for Military History* 2:1, 2015 | journal; review not checked | excerpts |
 | 4 | B. Devereaux, "Punching Through Some Armor Myths", *A Collection of Unmitigated Pedantry*, 2019 | historian's blog, not reviewed | most of it |
@@ -189,19 +198,22 @@ They cover about 1300 to 1525, the period the setting's plate, pikes and crossbo
 | 8 | C. J. Rogers, "The Military Revolutions of the Hundred Years' War", *Journal of Military History* 57, 1993 | peer-reviewed | one section |
 | 9 | Dubler and Häusler, "Waffen", *Historisches Lexikon der Schweiz*, 1999, rev. 2014 | edited reference work | section |
 | 10 | N. Machiavelli, *Art of War*, book 2, about 1520 | primary source, in translation | passages |
-| 11 | Askew, Formenti and Minetti, *Proceedings of the Royal Society B* 279, 2012 ([doi](https://doi.org/10.1098/rspb.2011.0816)) | peer-reviewed | most of it |
-| 12 | Knapik and Reynolds, *Load Carriage in Military Operations*, Borden Institute | US Army monograph | sections |
+| 11 | Askew, Formenti and Minetti, *Proceedings of the Royal Society B* 279, 2012 ([doi](https://doi.org/10.1098/rspb.2011.0816)) | peer-reviewed | abstract, on public pages; the article's text was also opened through a medical-literature database |
+| 12 | Knapik and Reynolds, *Load Carriage in Military Operations*, Borden Institute, undated (a library catalogue gives "2010?"; the same authors' report is of 1997) | US Army monograph | sections |
 | 13 | Folini, "Langspiess", *Historisches Lexikon der Schweiz*, 2006, rev. 2010 | edited reference work | full entry |
 
 ## 10. Earlier work in this repository
 
 - **Rulings (Jordan's).** The second weapon and its cost, 2026-11-12 (above). Reach by class of weapon, with a missile soldier's sidearm the shortest: `ED-MB-0014`. A unit is a missile unit by the weapon assigned to it: `ED-MB-0001`, which the 2026-11-12 ruling extends to the weapon in hand.
   Troops need their own kind of training ground: `ED-IN-0306`.
-- **Decided, not marked as his:** archers fight hand to hand with a drawn sidearm and are meant to be poor at it (`ED-095`, 2026-04-04). Still true of `archers`.
-- **Design built from.** `proposals/2026-11-12-subsystem-audit-suite/proposals/04_MB_unit_loadout_and_weapon_in_hand_B.md`, stages 3 and 4. Two differences: the cost is worked out at export, not handed in by the host; and the men at a block's side use the second weapon without an order.
+- **Decided, not marked as his:** archers fight hand to hand with a drawn sidearm and are meant to be poor at it (`ED-095`, 2026-04-04). `archers` still are; their sidearm in the troop file is a dagger, where that entry says a light blade.
+- **Design built from.** `proposals/2026-11-12-subsystem-audit-suite/proposals/04_MB_unit_loadout_and_weapon_in_hand_B.md`, stages 3 and 4. Differences: the cost is worked out when the data is built, not handed in by the host; `strength` is not a whole number; the men at a
+  block's side use the second weapon without an order; and neither a unit's own choice of second weapon nor the trigger for the last arrow is built.
 - **Superseded:** the first draft of that design (the same name without `_B`); the unit table of `mass_battle_v30.md` B.2 and `military_layer_v30.md`, which the troop file replaced.
 - **Research.** `research/pre_firearms_formations/05_late_med_renaissance_europe.md` (Agincourt's archers with mallets, the Flemish club against armour, halberds inside the pike block); `research/historical/mass_battle_movement_and_behaviour_grounding.md`,
   whose row T7 found no figure for a second weapon's cost.
+- **The quarantined archives and git history.** `.audit/2026-07-22-mass-battle-stress-test/spatial_model_v2_plan.md` is where reach by class of weapon (`ED-MB-0014`) was worked out; nothing else found in `.audit/` bears on a unit's
+  weapons. History's one direct ancestor is the carry rule for a person's kit (B18.06, commit `8a2ca2557`), which the unit rule calls.
 
 Game sources: [Koei Tecmo, *Romance of the Three Kingdoms XIII* manual](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/363150/manuals/SAN13Manual_en.pdf);
 X: [newton.com.tw](https://www.newton.com.tw/wiki/%E4%B8%89%E5%9C%8B%E5%BF%9710), [ali213](https://gl.ali213.net/html/2004/5093.html), [ali213](https://gl.ali213.net/html/2004/5078.html);

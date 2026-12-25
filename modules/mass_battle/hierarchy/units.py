@@ -501,7 +501,7 @@ class Unit:
     # subunit as braced).
     _brace_since_tick: int = -1
     # The arm in hand, of the two the troop row may name (`troops.yaml`: `primary`, `secondary`), and whether the unit is changing it this tick: it then strikes no blow and
-    # looses no arrow, and a blow it takes finds it re-forming (`stand.obstacle.reforming`). `rearm` writes both; `battle_loop.run_battle` ends the change when the tick's blows are struck.
+    # looses no arrow (an order that fires inside a tick finds that tick's arrows already gone: volleys come first), and a blow it takes finds it re-forming (`stand.obstacle.reforming`). `rearm` writes both; `battle_loop.run_battle` ends the change when the tick's blows are struck.
     in_hand: str = 'primary'
     reforming: bool = False
     # [D2, 2026-07-05] Latch for `_envelop_goal`'s phase-1/phase-2 transition: entry and exit would otherwise
@@ -1533,7 +1533,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         ar, ac = self._node_anchor
         nearest = min(enemy_cells, key=lambda e: (e[0] - ar) ** 2 + (e[1] - ac) ** 2)
         d = fmath.hypot(nearest[0] - ar, nearest[1] - ac)
-        far_bound = (volley_range(self.troop_type)[1] if self.unit_type == 'ranged' and self.eff_volleys > 0
+        far_bound = (volley_range(self.troop_type, self.in_hand)[1] if self.unit_type == 'ranged' and self.eff_volleys > 0
                      else reach_for(self.troop_type, self.in_hand))
         if d < MB_KITE_STANDOFF:
             return (2 * ar - nearest[0], 2 * ac - nearest[1])  # too close -> flee (reflect through anchor)
@@ -1641,7 +1641,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         # of PER_CELL so infantry envelopers speed up too, not only PER_CELL cavalry.
         if 'envelop' in self.instructions or 'sweep' in self.instructions:
             vel *= MB_ENVELOP_SPEED_MULT
-        vel *= carry_factors_of(self.troop_type, self.in_hand)[1]   # a second weapon carried shortens the step (`troops.yaml`: `secondary`); exactly 1.0 for a row with none
+        vel *= carry_factors_of(self.troop_type, self.in_hand)[1]   # what the men carry shortens the step (`troops.yaml`: `strength`, `secondary`); exactly 1.0 for men strong enough for all of it
         if FIELD_MOVEMENT:
             _sf = max(0.0, vel + stance_mod)                       # continuous field velocity (no grid floor)
             # Keep a whole velocity as an int: a float 1.0 vs int 1 changes downstream int-typed
@@ -1912,7 +1912,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         # node/field path (the early return above fires first); it runs only when MB_NODE_COHESION is off.
         kite_mode = None
         if MB_KITE_ENABLED and 'kite' in self.instructions and enemy_cells:
-            far_bound = volley_range(self.troop_type)[1] if self.unit_type == 'ranged' else reach_for(self.troop_type)
+            far_bound = volley_range(self.troop_type, self.in_hand)[1] if self.unit_type == 'ranged' else reach_for(self.troop_type, self.in_hand)
             mine = self.cells()
             if mine:
                 d = min((fmath.hypot(mr - er, mc - ec) if FIELD_MOVEMENT else max(abs(mr - er), abs(mc - ec))) for (mr, mc) in mine for (er, ec) in enemy_cells)  # [migration S2] Euclidean on the field (byte-exact OFF)

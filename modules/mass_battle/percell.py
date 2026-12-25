@@ -36,7 +36,7 @@ def file_key(slot, cid):
 
 
 def carry_fatigue(unit, block):
-    """How much faster the men of the column block `block` tire, and how much more slowly they rest, for what they carry (`table.carry_factors_of`: 1.0 with no second weapon)."""
+    """How much faster the men of the column block `block` tire, and how much more slowly they rest, for what they carry (`table.carry_factors_of`: 1.0 for men strong enough for all of it)."""
     atom = unit.units[block.col[0]]                      # a file's key is `(slot, orig_c)` (`file_key`)
     return carry_factors_of(atom.troop_type, atom.in_hand)[0]
 

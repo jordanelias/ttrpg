@@ -279,12 +279,13 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
     _red = OCTAGON_DMG_MULT["RED"]
     _a_cw = _b_cw = None
     arc_a = arc_b = crowd_a = crowd_b = 1.0
-    side_a, side_b = a_angle_mod <= -0.5, b_angle_mod <= -0.5     # each body struck, on the whole, nearer its flank than its front: the envelopment shock's own test, above
+    side_a, side_b = a_angle_mod <= -0.5, b_angle_mod <= -0.5     # each body struck, on the whole, nearer its flank than its front; from the arc itself, below, where it is on
     if MB_OCTAGON_DMG:
         _a_cm = _octagon_cell_mods(atom_a, sorted(set(p["a_cells"])), atom_b, p["b_cells"])
         _b_cm = _octagon_cell_mods(atom_b, sorted(set(p["b_cells"])), atom_a, p["a_cells"])
         a_arc = sum(_a_cm.values()) / len(_a_cm) if _a_cm else 0.0
         b_arc = sum(_b_cm.values()) / len(_b_cm) if _b_cm else 0.0
+        side_a, side_b = a_arc <= -0.5, b_arc <= -0.5             # the same arc, so men who have turned to face are struck on their front again
         arc_a = min(_red, 1.0 - a_arc * (_red - 1.0) / 2.0)
         arc_b = min(_red, 1.0 - b_arc * (_red - 1.0) / 2.0)
         if MB_CELL_DAMAGE:
@@ -384,7 +385,7 @@ def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False,
         if row['first_tick']['levels_d']:
             levels.append(row['first_tick']['levels_d'])
     vec = contact_vector(target, routing_unit, target.cell_ids(), None, pursuer_atom, pursuer_unit, pursuer_atom.cell_ids(), None, None,
-                         True, exposure, levels)
+                         True, exposure, levels, side_on_d=True)
     vec = replace(vec, men_d=float(men))
     bout = getattr(pursuer_unit, '_bout', 0)
     slot = slot_of(pursuer_unit, pursuer_atom)
