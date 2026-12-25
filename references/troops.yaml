@@ -427,7 +427,7 @@ troops:
      training_site: null, min_site_condition: 0.0, upkeep: 0}
   light_infantry:
     {skill: 3, discipline: 3, morale: 4, strength: 2, mounted: false, charge: 0, wheel: false, default_role: null,
-     cell_cap: 100, depth: 2, primary: light_cut, secondary: null, armour: light, roles: [Skirmish],
+     cell_cap: 100, depth: 2, primary: light_cut, secondary: null, armour: light, roles: [Skirmish, Flanker],      # Flanker: the one foot that may be sent round a side, at double pace (2026-12-25) [ASSUMPTION; Jordan to correct; revert: `[Skirmish]`]
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   heavy_infantry:
     {skill: 4, discipline: 4, morale: 5, strength: 4, mounted: false, charge: 0, wheel: false, default_role: null,
@@ -477,6 +477,18 @@ troops:
     {skill: 3, discipline: 3, morale: 4, strength: 2, mounted: true, charge: 0, wheel: true, default_role: null,
      cell_cap: 75, depth: 2, primary: light_cut, secondary: null, armour: light, roles: [Flanker],
      training_site: stable, min_site_condition: 0.0, upkeep: 0}
+  # Two foot of the barracks (2026-12-25; `proposals/2026-12-25-unit-roster.md`). [ASSUMPTION; Jordan to correct: both rows, stats and origins; revert: delete the row]
+  # armoured_foot: garrison men of the two Altonian passes in plate bought from Schoenland, drilled to stand and not to fence. Blades, spears and arrows do little to plate; hammers do.
+  # No role of theirs braces (`ShieldWall`, `Anvil`), so shock horse breaks them.
+  armoured_foot:
+    {skill: 2, discipline: 4, morale: 4, strength: 5, mounted: false, charge: 0, wheel: false, default_role: null,
+     cell_cap: 100, depth: 2, primary: arming, secondary: null, armour: heavy, roles: [Hold, Push],
+     training_site: barracks, min_site_condition: 0.5, upkeep: 0}
+  # hammermen: a way of fighting learnt from the miners and smiths of Halvarshelm. The hammer fells men in plate or mail whom a blade barely hurts; spears and pikes cut them down.
+  hammermen:
+    {skill: 4, discipline: 3, morale: 4, strength: 4, mounted: false, charge: 0, wheel: false, default_role: null,
+     cell_cap: 100, depth: 2, primary: heavy_blunt, secondary: null, armour: medium, roles: [Push, Hold],
+     training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   # The unmustered body of a side with no army Record, carrying the literals that side lends it today
   # (`massbattle._SEASON_FORCE_POWER` 4, `_MVP_UNIT_COMMAND['discipline']` 5). It has no `morale` (`_weighted_unit` sets
   # it from the season) and so no stat preset: `stats_for('infantry')` stays None, as today. No weapon, no armour:

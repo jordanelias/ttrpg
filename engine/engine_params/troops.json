@@ -1198,7 +1198,8 @@
       "secondary": null,
       "armour": "light",
       "roles": [
-        "Skirmish"
+        "Skirmish",
+        "Flanker"
       ],
       "training_site": "barracks",
       "min_site_condition": 0.0,
@@ -1453,6 +1454,50 @@
         "Flanker"
       ],
       "training_site": "stable",
+      "min_site_condition": 0.0,
+      "upkeep": 0
+    },
+    "armoured_foot": {
+      "skill": 2,
+      "discipline": 4,
+      "morale": 4,
+      "strength": 5,
+      "mounted": false,
+      "charge": 0,
+      "wheel": false,
+      "default_role": null,
+      "cell_cap": 100,
+      "depth": 2,
+      "primary": "arming",
+      "secondary": null,
+      "armour": "heavy",
+      "roles": [
+        "Hold",
+        "Push"
+      ],
+      "training_site": "barracks",
+      "min_site_condition": 0.5,
+      "upkeep": 0
+    },
+    "hammermen": {
+      "skill": 4,
+      "discipline": 3,
+      "morale": 4,
+      "strength": 4,
+      "mounted": false,
+      "charge": 0,
+      "wheel": false,
+      "default_role": null,
+      "cell_cap": 100,
+      "depth": 2,
+      "primary": "heavy_blunt",
+      "secondary": null,
+      "armour": "medium",
+      "roles": [
+        "Push",
+        "Hold"
+      ],
+      "training_site": "barracks",
       "min_site_condition": 0.0,
       "upkeep": 0
     },
