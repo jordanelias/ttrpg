@@ -6400,11 +6400,10 @@ def works_question(w: World, p: Person, rid: str) -> Question:
 
 
 def workshops_here(w: World, p: Person) -> tuple:
-    """THE WORKSHOP SITES WHERE `p` STANDS (GOODS/4): each Site of a `rosters.yaml: recipes` workshop kind whose `rung` is `place_of(w, p.id)`, sorted. `craft` asks presence, so no other is offered.
-    Whether the recipe's floor is met and the rung holds the inputs is the fold's (`makeable`). `()` for a man standing at no workshop."""
+    """THE WORKSHOPS WHERE `p` STANDS (GOODS/4): `sites_here`'s Sites of a `rosters.yaml: recipes` workshop kind. `craft` asks presence, so no other is offered; the recipe's floor and the rung's
+    inputs are the fold's (`makeable`). Unlike `sites_here` it DOES raise a question: a workshop is a reason to act."""
     kinds = {site_kind for _inputs, site_kind, _floor in RECIPES.values()}
-    here = place_of(w, p.id)
-    return tuple(sorted(s.id for s in w.sites.values() if s.kind in kinds and s.rung == here)) if here is not None else ()
+    return tuple(sid for sid in sites_here(w, p) if w.sites[sid].kind in kinds)
 
 
 def works_sites(w: World, p: Person) -> tuple:

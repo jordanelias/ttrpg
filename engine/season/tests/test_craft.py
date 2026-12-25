@@ -1,4 +1,4 @@
-"""B12c.25 -- `craft`: GOODS MADE FROM GOODS, WITHHELD (CP-T08-04, AM-E-15; `rosters.yaml: recipes`).
+"""B12c.25 -- `craft`: GOODS MADE FROM GOODS (CP-T08-04, AM-E-15; `rosters.yaml: recipes`).
 
 A person present at a workshop Site makes a product from the Site's rung's stores by the recipe: the inputs fall by `recipe x made`, the product rises by `made`, in one write at that one rung.
 Each test builds the world by hand (`probes.tiny_world`: `S` the settlement rung, `p_high` the one person at it, `p_low` below it in `Hh`) and asks the REAL fold (`SeasonDriver.resolve`,
@@ -97,6 +97,14 @@ def test_the_band_scales_the_product_and_the_inputs_follow(monkeypatch):
         out = _fold(w, d, _craft())
         stores = w.rungs[RUNG].stores
         assert _kinds(out) == kinds and stores.get("coin", 0) == made and stores["ore"] == 10 - made, (band, _kinds(out), stores)
+
+
+def test_a_half_success_on_one_unit_makes_it(monkeypatch):
+    """GOODS/4: a computed craft asks for one unit, so a half success makes that one and spends its input."""
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Partial")
+    w, d = _world()
+    assert _kinds(_fold(w, d, _craft(amount=1))) == ["goods.made"]
+    assert w.rungs[RUNG].stores.get("coin", 0) == 1 and w.rungs[RUNG].stores["ore"] == 9
 
 
 def test_the_draw_spreads_over_seeds():
