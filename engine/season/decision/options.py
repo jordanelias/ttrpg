@@ -21,9 +21,10 @@ from typing import Any, Callable, Optional
 from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
+from ..data.rosters import HEAD_SEATS
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
-from ..data.instruments import forms_made_by                 # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
+from ..data.instruments import ACCORD_FORM, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
@@ -50,11 +51,11 @@ from ..gaps import Forbidden, Unspecified
 from ..queries.person_q import HAND_PREDICATE, addressees_of, grievance_fade   # B51.08: the one fade tuple (`grievance_fade`); B28.02: the one reader of a document's addressee key (the delivery occasion)
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
-    BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, belief_contradicts, belief_denies, channel_remove,
-    absent_persons, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, held_against, known_persons, ledger_names, ledger_range,
+    BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, belief_contradicts, belief_denies, channel_remove,
+    absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, held_against, known_persons, ledger_names, ledger_range,
     holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
-    teller_weight, telling_hearers, petition_addressee, vacant_named,
+    teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence,
     _judgement_factor, _judgement_rows,
     BUILD_TIME_GRIEVANCE, grievance_against, named_station, office_factions, officers_named, seat_rank,      # B21d.05: the duty decline's readers
     holds_dispute,                                                                                           # B28.05: the own-stance decline's second reading
@@ -114,6 +115,28 @@ if set(REVOCATION_BASES) != _NARROWED_REVOCATION_BASES | _UNNARROWED_REVOCATION_
 def _kin_wrong(p: Person, referent: str) -> bool:
     """A kinsman is let go only over a wrong; anyone else is not a question of kin."""
     return not any(t.kind == "kin" and t.live and t.object == referent for t in p.tenures) or bool(held_against(p, referent))
+
+
+def _believed_known(p: Person, hearer: str) -> Callable:
+    """A test `c -> bool`: does `p` BELIEVE `hearer` already has the claim `c`? The hearer told it him or did the deed (`attributed_deeds`), or `p` saw it himself at a moment
+    he also saw the hearer (`seen.who`). His ledger is read once here, not once per claim."""
+    with_him = {(s.when, s.lap) for s in p.ledger if s.predicate == SEEN_PREDICATE and s.source == "firsthand" and getattr(s.value, "who", None) == hearer}
+    theirs = {c.id for c in attributed_deeds(p.ledger, hearer)}
+    return lambda c: hearer in c.chain or c.id in theirs or (c.source == "firsthand" and not c.chain and (c.when, c.lap) in with_him)
+
+
+def _told_first(p: Person, hearer: "str | None", said: tuple, again: Callable, pool, subject: str) -> tuple:
+    """`said` with what `p` does not believe his hearer has put first: where one of `said` is believed known, the picks `again` finds among the rest lead, and `said` fills up to its
+    own length, so a hearer is never offered fewer choices than another. A sighting alone is no news, so it never leads."""
+    if hearer is None:
+        return said
+    known = _believed_known(p, hearer)
+    stale = {c.predicate for c in pool if c.subject == subject and known(c)}
+    if not any(x.predicate in stale for x in said):
+        return said
+    fresh = tuple(x for x in again([c for c in pool if not known(c)]) if x.predicate != SEEN_PREDICATE)
+    taken = {x.predicate for x in fresh}
+    return (fresh + tuple(x for x in said if x.predicate not in taken))[:len(said)]
 
 
 def _stocked(p: Person, referent: str) -> bool:
@@ -346,8 +369,20 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # (`_eff_commit` always opens a fresh Tenure). After every widening above, so it covers each route
         # that carried the referent. His own live Tenures, no World. It NARROWS and widens nothing.
         edge_kind = HELD_EDGE_DECLINES.get(verb)
-        if edge_kind is not None and refs:
+        if edge_kind is not None and (refs or verb == "commit"):
             on = {t.object for t in p.tenures if t.kind == edge_kind and t.live}
+            # BONDS/4 (v17): ONE EXCEPTION -- `commit` on a war he has a peace on is how he answers it (`loop/effects_information.py::_eff_commit` closes his word and opens none),
+            # so it is no repeat. A peace in his hand, or one sent him by letter, whose paper he never holds and which no writ puts on a question, so it is named here. His own
+            # claims, no World.
+            if verb == "commit":
+                if records is None:
+                    records = held_record_claims(p, tick, decay)
+                posted = peace_letters(p)
+                peace = posted | {_content_answer(c, "subject") for c in records
+                                  if (content_said(c) or {}).get(FORM_KEY) in PEACE_FORMS and addressed_to(content_said(c), p.id)}
+                # ANSWERED ALREADY (no live word of his left on it): not offered again -- the fold would refuse it. Still waging: offered, a lettered war added where no question carries it.
+                refs = tuple(r for r in refs if r not in peace - on) + tuple(r for r in sorted(posted & on) if r not in refs)
+                on -= peace
             refs = tuple(r for r in refs if r not in on)
         # v9 IN-12 step 13 (`rosters.yaml: own_stance_declines`): A VERB A PERSON FORMS ONLY ON A REFERENT HE
         # HOLDS A ROW AGAINST -- `forgive` (#453 §9.4's person-side own-state decline). His own stance rows
@@ -754,10 +789,13 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     if mood is None:
                         continue
                 if ledger_of:
-                    # `said` depends on the entity alone, never on the hearer, so a subject's
+                    # `said` depends on the entity, and for a telling on the hearer (`_told_first`), so a subject's
                     # telling is read once however many hearers it fans to.
                     entity = ops.get(ledger_of[0])
-                    if entity not in said_of_entity:
+                    # v17 OFFER/6: A TELLING PREFERS WHAT HE DOES NOT BELIEVE HIS HEARER ALREADY SAW (a belief, which may be wrong). A lie, and a row that addresses nobody, choose as before.
+                    hearer = ops.get("to") if _hears_by_presence(row) and verb not in LIE_VERBS else None
+                    key = (entity, hearer)
+                    if key not in said_of_entity:
                         # CR-27: a row in `lie_verbs` says the claim FALSELY (`lie_said_of`), every other row
                         # says it as held (`said_of`); both are the actor's own ledger and nothing else.
                         # v12 B11.10 (`08_FI_02` edit 7): AND ONE CANDIDATE PER CLAIM -- the top `said_choices` the slant ranks (`said_set`).
@@ -769,13 +807,16 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                                                       fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0]))
                             # `grounds` names the FIRST claim of each deed; the deed is charged by its newest telling, and the newest deed wins.
                             wronged = {(c.subject, c.predicate, c.value) for c in p.ledger if c.id in grounds}
-                            newest = max((c for c in p.ledger if (c.subject, c.predicate, c.value) in wronged), key=lambda c: (c.when, c.lap), default=None)
+                            # v17 CRT-1: ONLY A WRONG THE FOLD WILL TRY -- `charge_offence`, asked person-side of the same ledger, so no judge spends a scene on a charge refused as no offence.
+                            newest = max((c for c in p.ledger if (c.subject, c.predicate, c.value) in wronged and charge_offence(p.ledger, entity, cited_said(c))[0]),
+                                         key=lambda c: (c.when, c.lap), default=None)
                             # the `seen` claims pair a hand with a deed, and so does the holder's own `struck_by` (`person_q.deed_doer`)
                             heard = [c for c in p.ledger if c is newest or c.predicate in (SEEN_PREDICATE, HAND_PREDICATE)] if newest else ()
-                        said_of_entity[entity] = said_set(
+                        said_of_entity[key] = _told_first(p, hearer, said_set(
                             heard, entity, fx, p, pick=lie_said_of if verb in LIE_VERBS else said_of, tick=tick, weigh=weigh,
-                            choose=SAID_KEY in CHOICE_SOURCED.get(verb, ()))
-                    saids = said_of_entity[entity]
+                            choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), lambda pool: said_set(
+                                pool, entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), heard, entity)
+                    saids = said_of_entity[key]
                     if not saids:
                         continue
                 # B11.73 (`08_FI_03` §3 act 1; FRES §7 (1)): A ROW THAT REPORTS A CONCLUSION (`CONCLUDING_VERBS`: `reconstruct`, read off its `emits:`) CARRIES WHAT HIS OWN
@@ -2120,7 +2161,13 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None)
     seat = seat if seat is not None else exercised_seat(p, row)
     granted = frozenset(a for t in p.tenures if t.kind == "hold" and t.live and t.object == seat for a in t.granted_acts) if seat else frozenset()
     forms = forms_made_by(row.verb, granted)
-    return [b if f is None else {**b, FORM_KEY: f} for b in bags for f in forms]
+    # BONDS/4 (v17): A PEACE IS OFFERED ONLY ON A WAR HE HAS HEARD DECLARED -- his own ledger's `war.declared` claim on the bag's subject. No World.
+    wars = {c.subject for c in p.ledger if c.predicate == "war.declared"} if not set(PEACE_FORMS).isdisjoint(forms) else frozenset()
+    # ACCORD (v17): THE ACCORD IS OFFERED ONLY TO THE HOLDER OF THE HIGHEST HEAD SEAT, the roster's (`HEAD_SEATS[0]`), read off his own `hold`. Whether the man it is offered to heads a faction is
+    # `world_q.bound_to`'s reading, not his to know here.
+    if ACCORD_FORM in forms and not any(t.kind == "hold" and t.live and t.object == HEAD_SEATS[0] for t in p.tenures):
+        forms = tuple(f for f in forms if f != ACCORD_FORM)
+    return [b if f is None else {**b, FORM_KEY: f} for b in bags for f in forms if f not in PEACE_FORMS or b.get("subject") in wars]
 
 
 def _stores_giver(row: "VerbRow") -> Optional[str]:

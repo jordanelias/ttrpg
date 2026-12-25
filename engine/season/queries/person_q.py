@@ -46,6 +46,7 @@ from ..data import affiliations as _aff
 from ..data.content import offences                        # v17 CRT-1: the offence rows a charge is read against
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
+from ..data.instruments import PEACE_LETTER
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
@@ -57,7 +58,7 @@ from ..data.requires import (
 )
 from ..data.verbs import NO_PRECONDITION, VERB_TABLE
 from ..data.rosters import (
-    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
+    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, PERSON_PREDICATES, WRONGED_NAMED_KINDS, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
 from ..data.rosters import band_reached, clocks            # B21d.02: the clock rows `believed_clock` folds
@@ -1075,10 +1076,13 @@ def charge_offence(ledger, matter: str, said) -> tuple:
     doer or the one it was done to) is charged only on a claim the ledger names `matter` as doing (`attributed_deeds`: the same deed about the same subject), so a death with no hand seen behind it charges nobody. A charge that is no deed
     (`exists:`, a cell, a `concluded:`), a confession (it names no offence of itself) and no charge at all name none and open as before. [ASSUMPTION; medium; Jordan to correct]
     NOT ASKED YET: the rows' other conditions (laying waste only outside a declared war, unlawful holding only without a warrant, wounding not in an accepted challenge), and who did an UNPAIRED deed: a
-    captive's own `person.captured` claim reads as theirs. TWO ROWS COMPUTED PLAY CAN HARDLY CHARGE: `defying_order` (the `compliance.withheld` claim is about the writ, not the defier) and a wounding in
+    captive's own `person.captured` claim reads as theirs. `resisting_arrest` CANNOT BE CHARGED AT ALL: its claim names the officer, never the man who resisted
+    (`rosters.yaml: wronged_named_kinds`). TWO OTHER ROWS COMPUTED PLAY CAN HARDLY CHARGE: `defying_order` (the `compliance.withheld` claim is about the writ, not the defier) and a wounding in
     which both men bled, to a bystander (one sighting lands on one of them, `deed_doer`'s limit)."""
     if not isinstance(said, Said) or not is_deed(said) or said.predicate.startswith(CONFESSION_FAMILY):
         return True, None
+    if said.predicate in WRONGED_NAMED_KINDS and said.subject == matter:      # the claim is about the man wronged: the officer is not tried for the arrest he was resisted in
+        return False, None
     if said.predicate in PAIRED_KINDS and not any(c.predicate == said.predicate and c.subject == said.subject for c in attributed_deeds(ledger, matter)):
         return False, None
     row = next((o for o in offences() if said.predicate in o.events), None)
@@ -2803,6 +2807,13 @@ def addressees_of(said) -> tuple:
     return tuple(v) if isinstance(v, (list, tuple)) else ()
 
 
+def peace_letters(p: "Person") -> frozenset:
+    """THE WARS `p` HOLDS A PEACE ON BY LETTER (BONDS/4, v17): the `terms` of each `peace_letter` addressed to him that his own ledger says -- a letter gives its reader the text and
+    never the paper. His own ledger, no World: the fold (`loop/effects_information.py::_holds_peace`) and the chooser (`decision/options.py::opening_set`) both ask here."""
+    said = (content_said(c) for c in p.ledger)
+    return frozenset(s.get("terms") for s in said if isinstance(s, dict) and s.get(FORM_KEY) == PEACE_LETTER and addressed_to(s, p.id))
+
+
 def addressed_to(said, pid) -> bool:
     """IS `pid` AMONG THE ADDRESSEES OF A DOCUMENT SAYING `said` -- the id list under the addressee key
     (`rosters.yaml: record_kinds.content.addressee`, `to`), which the mint stores as a list
@@ -2813,12 +2824,12 @@ def addressed_to(said, pid) -> bool:
     return pid in addressees_of(said)
 
 
-#: THE TWO ANSWERS TO A WRIT, as the kinds `comply` and `evade / defy` emit (the claims a witness of the answer holds). The one home:
-#: `WRIT_ANSWERED_KINDS`, just below, is these two as a set.
+#: THE ANSWERS TO A WRIT, as the kinds `comply`, `evade / defy` and a won `construe` emit (the claims a witness of the answer holds). The one home:
+#: `WRIT_ANSWERED_KINDS`, just below, is them as a set.
 COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD = "compliance.given", "compliance.withheld"
-#: v17 M.D5: WORD THAT AN ORDER WAITS. No answer to it, so it is not in the pair below: the order stays open, and left until it runs out it reads as silence (`world_q.order_ignored_by`).
+#: v17 M.D5: WORD THAT AN ORDER WAITS. No answer to it, so it is not among them: the order stays open, and left until it runs out it reads as silence (`world_q.order_ignored_by`).
 COMPLIANCE_DEFERRED = "compliance.deferred"
-WRIT_ANSWERED_KINDS = frozenset({COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD})      # the one spelling of the pair: `world_q` (the net) and `decision/choose.py::ANSWER_VERBS` import it
+WRIT_ANSWERED_KINDS = frozenset({COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, "terms.construed"})      # ORDERS/3: a won reading answers. The one spelling of them: `world_q` (the net) and `decision/choose.py::ANSWER_VERBS` import it
 
 
 def suspicions(p: Person, admit=None) -> dict:

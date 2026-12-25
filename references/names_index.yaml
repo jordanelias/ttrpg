@@ -506,11 +506,12 @@ entries:
   event.commitment.ended: {canonical: "commitment ended", category: event_kind, enforce: warn}
   event.commitment.failed: {canonical: "could not keep a word", category: event_kind, enforce: warn}
   event.commitment.made: {canonical: "commitment made", category: event_kind, enforce: warn}
+  event.peace.accepted: {canonical: "peace accepted", category: event_kind, enforce: warn}
   event.commitment.refused: {canonical: "commitment refused", category: event_kind, enforce: warn}
   event.compliance.deferred: {canonical: "decree put off", category: event_kind, enforce: warn}
   event.compliance.failed: {canonical: "obedience botched", category: event_kind, enforce: warn}
   event.compliance.given: {canonical: "decree obeyed", category: event_kind, enforce: warn}
-  event.compliance.yielded: {canonical: "defiance given up", category: event_kind, enforce: warn}
+  event.defiance.failed: {canonical: "defiance that failed", category: event_kind, enforce: warn}
   event.compliance.impossible: {canonical: "no decree to obey or defy", category: event_kind, enforce: warn}
   event.compliance.withheld: {canonical: "decree defied", category: event_kind, enforce: warn}
   event.conceal.failed: {canonical: "cover failed", category: event_kind, enforce: warn}

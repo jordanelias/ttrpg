@@ -144,7 +144,7 @@ def _offered(w, pid, rid):
 
 def test_an_addressee_takes_one_answer_to_a_writ():
     """B43.11 (ED-FA-0059): `opening_set` forms `comply`, `evade / defy` and `construe` on one writ (the test after it), the ranker's list (the player's sheet) holds all three, and the
-    scenes `release` packs from it carry ONE answer, the first in his sampled order, and `construe` (a reading): so no man complies and defies the one writ in one deliberation, whether
+    scenes `release` packs from it carry ONE answer, the first in his sampled order, and `construe` (a reading) beside it (ORDERS/3: a reading that may be impossible never displaces the answer): so no man complies and defies the one writ in one deliberation, whether
     the automated chooser or a player who named both packs it. CONTROL: the ranker's own list holds both answers. Drawn per candidate, so the order is the sampler's and not the score's."""
     from random import Random
     from engine.season.decision import assemble
@@ -203,23 +203,24 @@ def _construe_scene():
     return w, d
 
 
-@pytest.mark.parametrize("verb,netted", [("comply", True), ("evade / defy", True), ("construe", False)])
+@pytest.mark.parametrize("verb,netted", [("comply", True), ("evade / defy", True), ("construe", True)])
 def test_writs_addressed_nets_an_answered_writ(verb, netted):
     """Edit 3's third clause: an addressee who has complied or withheld compliance (a claim of his own doing on the writ,
-    in his own ledger) is not offered the writ again; a construal is a reading, not an answer, and nets nothing. CONTROL:
+    in his own ledger), or read it his own way and won (ORDERS/3), is not offered the writ again. CONTROL:
     a witnessed answer on the same writ (the claim, no `doer`) leaves the writ offered."""
     w, d = _issue_scene() if verb != "construe" else _construe_scene()
     rec, other = w.records["rec:fa_is"], w.persons[OTHER]
     other.ledger.append(Claim("c_seen_answer", OTHER, rec.id, EMITS["comply"], True, w.tick, "firsthand", 100, "own"))
     assert world_q.writs_addressed(w, other) == (rec.id,), "a witnessed answer is not his own"
-    with answers_at():                     # B28.03: the answer is drawn; the netting is read here, so it folds at Success (`construe` is no writ answer and still draws)
-        out = _resolve(w, d, Act(id="fa_ans", actor=OTHER, verb=verb, payload={"subject": rec.id}))
+    with answers_at():                     # B28.03: the answer is drawn; the netting is read here, so it folds at Success (`construe` is contested, not drawn this way, and still draws)
+        out = _resolve(w, d, Act(id="a2" if verb == "construe" else "fa_ans", actor=OTHER, verb=verb, payload={"subject": rec.id}))    # "a2": a draw the reading takes
+    assert verb != "construe" or out[0].kind == "terms.construed", [e.kind for e in out]
     # B25.16: `construe` is drawn (S2B §2), so its act's kind is its band's -- the reading taking (`terms.construed`) or not (`construal.failed`), never its refusal
     answered = EMITS[verb] if verb != "construe" else out[0].kind
     assert answered in [e.kind for e in out] and answered in VERB_TABLE[verb].emits, [e.kind for e in out]
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     # B25.16: a construal's Event names the reading he minted where it took (the deposit is about it and about him), never only the writ
-    about = (rec.id,) if verb != "construe" else (rec.id, "prop:fa_ans", OTHER)
+    about = (rec.id,) if verb != "construe" else (rec.id, "prop:a2", OTHER)
     assert any(c.subject in about and c.predicate == answered and c.doer == OTHER for c in other.ledger), \
         "WITNESS deposited no claim of his own answer: the fixture moved"
     assert world_q.writs_addressed(w, other) == (() if netted else (rec.id,))
@@ -463,6 +464,42 @@ def test_an_order_heard_and_ignored_counts_once_as_withheld():
     assert len(_withheld_claims(w, rec.id)) == 1, _withheld_claims(w, rec.id)
     assert person_q.suspicions(w.persons[DUKE]).get(OTHER) == 1
     assert not [c for pid in BYSTANDERS for c in w.persons[pid].ledger if c.subject == rec.id and c.predicate == "compliance.withheld"], "it stays private"
+
+
+def test_three_seasons_of_failed_defiance_leave_the_giver_suspecting_three_times():
+    """ORDERS/3(a). A defiance that fails leaves the order standing and unanswered, so at its last stage it counts as silence, one season each.
+    FALSIFIER: the lost try read as an answer (suspicion 0). CONTROL: `test_an_order_never_delivered_..._counts_no_silence` (an obedience counts none)."""
+    from ..queries import person_q
+    w, d = _world()
+    for i in range(3):
+        rec = _issue(w, d, key=f"fa_is{i}")
+        with answers_at("Failure"):
+            out = _resolve(w, d, Act(id=f"fa_defy{i}", actor=OTHER, verb=DEFY, payload={"subject": rec.id}))
+        assert [e.kind for e in out] == ["defiance.failed"], [e.kind for e in out]
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        _mature_all(w, d, rec)
+    assert person_q.suspicions(w.persons[DUKE]).get(OTHER) == 3
+
+
+def test_a_reading_that_fails_leaves_the_order_outstanding():
+    """ORDERS/3(b)'s control: only a WON reading answers."""
+    w, d = _construe_scene()
+    out = _resolve(w, d, Act(id="fa_ans", actor=OTHER, verb="construe", payload={"subject": "rec:fa_is"}))
+    assert [e.kind for e in out] == ["construal.failed"], [e.kind for e in out]
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    assert world_q.writs_addressed(w, w.persons[OTHER]) == ("rec:fa_is",)
+
+
+def test_a_writ_answer_that_is_neither_drawn_nor_contested_is_refused_at_load(monkeypatch):
+    """ORDERS/3: the loader admits a contested row (`construe`) and still refuses one that is neither."""
+    import dataclasses
+
+    from ..data import verbs as V
+    from ..gaps import Forbidden
+    assert "construe" in V._load_writ_answers(["construe"])
+    monkeypatch.setitem(V.VERB_TABLE, "construe", dataclasses.replace(VERB_TABLE["construe"], contests=""))
+    with pytest.raises(Forbidden, match="neither drawn"):
+        V._load_writ_answers(["construe"])
 
 
 def test_an_order_never_delivered_leaves_nothing_and_an_answered_one_counts_no_silence():

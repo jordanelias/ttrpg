@@ -2723,17 +2723,17 @@ PLEDGE_SOURCED = _load_pledge_sourced(roster("pledge_sourced"))
 
 
 # B28.03 (S1-B §2): THE VERBS THAT ANSWER A WRIT ADDRESSED TO THE ACTOR (`rosters.yaml: writ_answers`, read in `loop/witness.py` -- the answer reaches the writ's issuer -- and in
-# `seam/wrappers/sigma.py::_obeys_a_writ`). REFUSED AT IMPORT for a verb the table lacks, a row not formed on a held writ (`referent_class: Record.dispensation`), or one with no `draw` clause.
+# `seam/wrappers/sigma.py::_obeys_a_writ`). REFUSED AT IMPORT for a verb the table lacks, a row not formed on a held writ (`referent_class: Record.dispensation`), or one neither drawn nor contested.
 def _load_writ_answers(values) -> frozenset:
     """`rosters.yaml: writ_answers`' `values`, checked and frozen -- refused per verb (above)."""
     out = frozenset(values or ())
     for v in sorted(out):
         row = VERB_TABLE.get(v)
-        if row is None or row.referent_class != "Record.dispensation" or not row.draw_kinds:
+        if row is None or row.referent_class != "Record.dispensation" or not (row.draw_kinds or row.contests):
             raise Forbidden(
-                f"`rosters.yaml: writ_answers` names {v!r}, and the verb table carries no such verb, its row is not formed on a writ or it has no `draw` clause",
+                f"`rosters.yaml: writ_answers` names {v!r}, and the verb table carries no such verb, its row is not formed on a writ or it is neither drawn (`draw` clause) nor contested",
                 "rosters.yaml",
-                needs="a `verb_table.yaml` row with `referent_class: Record.dispensation` and an `emits_on_refusal:` clause `draw`",
+                needs="a `verb_table.yaml` row with `referent_class: Record.dispensation` and an `emits_on_refusal:` clause `draw` or a `contests:` prize",
                 law="B28.03 (S1-B §2) -- an order is answered by a draw, and the answer reaches the man who issued it")
     return out
 

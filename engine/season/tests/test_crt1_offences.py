@@ -5,11 +5,12 @@ and opens as before. Hand-built acts through the real fold. The sentence and the
 from __future__ import annotations
 
 from ..data import content
-from ..data.verbs import DEED_KINDS
+from ..data.verbs import DEED_KINDS, VERB_TABLE
+from ..decision.options import opening_set
 from ..epistemic import Seen
 from ..queries import person_q, world_q
-from ..state.carriers import Claim, Said
-from .test_u7_remit import PARTY, _fold, _kinds, _open, _world
+from ..state.carriers import Claim, Question, Said, View
+from .test_u7_remit import DUKE, PARTY, _fold, _kinds, _open, _world, _wronged
 
 VICTIM = "p_other"
 LISTED = {e for o in content.offences() for e in o.events}
@@ -73,3 +74,31 @@ def test_a_charge_that_is_no_deed_names_no_offence():
     for kind, value in (("exists:Person", 1), ("confession.made", True)):
         kinds, files, _ = _case(kind, value=value)
         assert kinds == ["case.opened"] and [f.subject_matter["offence"] for f in files] == [None], (kind, kinds)
+
+
+def test_the_officer_is_not_tried_for_resisting_the_arrest_he_made():
+    """`arrest.resisted` is claimed about the officer who tried the arrest; the offender is the man who resisted. A charge on it against the officer opens no case
+    (before this, it opened one as `resisting_arrest`). CONTROL: a listed wrong the opener also holds against him is charged instead."""
+    kinds, files, docket = _case("arrest.resisted")
+    assert kinds == ["case.refused"] and not files and not docket, kinds
+    w, d = _world()
+    w.persons["p_high"].ledger.append(Claim("c_forged", "p_high", PARTY, "record.forged", True, 0, "firsthand", 100, "own"))
+    assert _kinds(_fold(w, d, _open("oc", said=Said(PARTY, "arrest.resisted", True, 100, ())))) == ["case.opened"]
+    file, = [r for r in w.records.values() if r.kind == "case"]
+    assert file.subject_matter["offence"] == "forgery", file.subject_matter
+
+
+def test_a_judge_is_offered_a_case_only_on_a_wrong_the_fold_will_try():
+    """Formation asks what the fold asks (`charge_offence`, on the judge's own ledger). He holds a grievance over a won field, which no row lists: no `open_case` is formed (before this, one was, and the
+    fold refused it, `case.refused`). CONTROL: holding an older forgery too, the case forms and charges the forgery, not the newer unlisted deed."""
+    w, _ = _world()
+    duke = w.persons[DUKE]
+    q = Question("q_self", "claim_landed", (PARTY,), PARTY, classes=((PARTY, VERB_TABLE["open_case"].referent_class),))
+    formed = lambda: [c.operands["said"].predicate for c in opening_set(duke, View(DUKE, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "open_case"]
+    _wronged(w, DUKE, PARTY)
+    duke.ledger[:] = [c for c in duke.ledger if c.predicate != "record.forged"]
+    duke.ledger.append(Claim("c_field", DUKE, PARTY, "field.won", True, 1, "firsthand", 100, "own"))
+    assert person_q.holds_dispute(duke, PARTY) and "field.won" not in LISTED, "fixture: the grievance is over an unlisted deed"
+    assert formed() == []
+    _wronged(w, DUKE, PARTY)
+    assert formed() == ["record.forged"]
