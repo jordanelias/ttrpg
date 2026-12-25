@@ -64,7 +64,7 @@ from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the 
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
 from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.verbs import KIND_VERB
-from .person_q import addressed_to, peace_letters      # v17 PROMPTS/8: the offers of peace he holds
+from .person_q import peace_letters      # v17 PROMPTS/8: the offers of peace he holds
 from ..data.instruments import PEACE_FORMS
 from .person_q import instrument_ground, instrument_parties, kept
 from ..data.arrangements import determining_arrangement
@@ -5728,7 +5728,8 @@ def peace_offered(w: World, p: Person) -> tuple:
     wars = {t.object for t in p.tenures if t.kind == "commit" and t.live and getattr(w.propositions.get(t.object), "mood", None) == WAR_MOOD}
     if not wars:
         return ()
-    offered = set(peace_letters(p)) | {c.subject for c in p.ledger if c.predicate == PEACE_ACCEPTED_KIND}
+    accepted = {c.subject for c in p.ledger if c.predicate == PEACE_ACCEPTED_KIND}     # the claim names the `commit` given up, not the war
+    offered = set(peace_letters(p)) | {t.object for t in w.tenures if accepted and t.id in accepted}
     for t in p.tenures:
         rec = w.records.get(t.object) if t.kind == "hold" and t.live else None
         said = rec.subject_matter if rec is not None and rec.kind == "dispensation" else None

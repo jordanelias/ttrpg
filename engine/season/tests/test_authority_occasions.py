@@ -20,8 +20,11 @@ from ..state.carriers import Claim, Office, Question, Tenure
 from .test_fa_decree_binds import DEFY, DUKE as ISSUER, OTHER as ADDRESSEE, _construe_scene, _season
 from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture: these two tests are about what is offered, not the writ's draw)
 from .test_in12_covenant import _world
+from ..data.matrix import Step, WriteClass
+from ..loop.driver import mint_token
+from ..seam.contest import Resolution
 from .test_larder_reach import _reeve_world, _tell
-from .test_peace import WAR, _peace_in_hand, _war
+from .test_peace import OTHER, WAR, _commit, _peace_in_hand, _war
 from .test_vm_mat_a_mending import DUKE, SITE, _worn_world
 from .test_vm_s2_c_case import ASKED, ASKER, TOPIC, _asking_world, _interview_act
 
@@ -192,8 +195,10 @@ def test_three_defied_seasons_are_a_reason_to_revoke():
     assert rank < 3 and name == "recall", (rank, name)
 
 
+@pytest.mark.notice_off
 def test_a_peace_offered_is_a_reason_to_leave_the_war():
-    """PROMPTS/8 (change 17): a man committed to a war who holds an offer of peace on it, or has heard one accepted, ranks `release` of it in his first three.
+    """PROMPTS/8 (change 17): a man committed to a war who holds an offer of peace on it, or has heard one accepted, has a reason to `release` it; hearing one
+    accepted it ranks in his first three.
     (A marshal with a field to march on still ranks the march above it: that row carries 6 steps, this one the common worth, unweighted per the card.)"""
     w, d = _world()
     _war(w, d)
@@ -205,10 +210,15 @@ def test_a_peace_offered_is_a_reason_to_leave_the_war():
     rank, name, worth = _best(w, p, "release", WAR)
     assert name == "peace_offered", (rank, name)        # holding the paper, he weighs it against obeying or defying that same paper (`writ`, the same worth): 4th here
     assert bare is None or (bare[1] is None and bare[2] < worth), ("control: no offer, no reason", bare, worth)
-    heard, d2 = _world()
+    heard, d2 = _world()                       # the other side accepts, and the maker standing by hears it: a real fold and witness
     _war(heard, d2)
+    _peace_in_hand(heard, OTHER, WAR)
+    heard.step, heard.frozen = Step.RESOLVE, False
+    out = d2._fold(heard, mint_token(heard, WriteClass.ACTS), _commit(OTHER, WAR, "c_peace"), Resolution("Success", {}))
+    heard.log.extend(out)
+    assert [e.kind for e in out] == ["peace.accepted"]
+    d2.witness(mint_token(heard, WriteClass.INTERIOR), out)
     q = heard.persons[ISSUER]
-    q.ledger.append(Claim("c_accepted", ISSUER, WAR, world_q.PEACE_ACCEPTED_KIND, True, heard.tick, "firsthand", 100, "own"))
     assert world_q.peace_offered(heard, q) == (WAR,), "an acceptance heard is an offer to him"
     rank, name, _worth = _best(heard, q, "release", WAR)
     assert rank < 3 and name == "peace_offered", (rank, name)
