@@ -904,13 +904,15 @@ READS_OTHERWISE_STEM = "reads_otherwise"
 # row or a wrong against it* (`world_q.holds_against`, the effect's own question), `forgive`'s first cell. `holdable`, of a person and the actor -- *would some seat hold him, taken
 # through the exercised seat* (`world_q.custody_seat`): `capture`'s, asked before a fight that cannot be undone. All WORLD-ONLY (below), `individual`'s and `dispute`'s reason: who is in custody, a
 # paper's state and the actor's own grievances are no belief a witness should hold from a refusal he saw. No form, no operand.
+# ⚠ v17 REFUSE/3 (`12_verbs.md` W1; VD 07 `transfer`): `keeps`, `relation` (form 5) of a store's rung and the actor -- *may he give out of it* (`world_q.keeps_store`: he holds it, lives there, or
+# governs it through the exercised seat). WORLD-ONLY (below), as `purview_or_occupation`: who lives where and who sits over it is the world's.
 # roster-exempt: MECHANISM. The grammar's own predicate stems (what a REQUIREMENT MAY ASK), not the game's vocabulary; `rosters.yaml` says what the world contains.
 REQUIRES_STEMS = frozenset({
     "exists", "stores", "condition", "contain.path", "held_by", "present_at",
     "claim.held", "rank", "purview", "purview_or_occupation", "scope", "command", "bench", "bench.size", "quorum", "with", "audience", "room",
     "individual", "names", "dispute", "stage_open", "admitted",
     "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "sitting", "fresh", "untied", "awaiting", READS_OTHERWISE_STEM,
-    "at_liberty", "answerable", "forgivable", "holdable",
+    "at_liberty", "answerable", "forgivable", "holdable", "keeps",
 }) | OWN_STATE_STEMS | frozenset(ARMY_STATE_STEMS)
 
 # THE STEMS A `relation` CELL SPELLS `<stem>:<operand>` (v10 PC-10b): asked of `of` and the named operand,
@@ -963,7 +965,7 @@ SPELL_STEM = "spell"      # R04.c2d B37.04: the stem of `spell:season/want/age`,
 WORLD_ONLY_STEMS = frozenset({WITH_STEM, "audience", "individual", "names", "dispute", SPELL_STEM,
                               "stage_open", "command", "admitted", "purview_or_occupation",
                               "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "sitting", "fresh", "untied", "awaiting", READS_OTHERWISE_STEM, PRECEDENCE_STEM,
-                              "at_liberty", "answerable", "forgivable", "holdable",
+                              "at_liberty", "answerable", "forgivable", "holdable", "keeps",
                               CLAUSE_STEM}) | SENSITIVITY_STEMS
 
 # THE STEMS A LEDGER CLAIM IS A *CELL* OF -- one `(subject, predicate)` slot that holds one value at a

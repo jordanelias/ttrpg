@@ -620,3 +620,87 @@ def test_a_short_town_asks_for_what_it_lacks(monkeypatch):
     _stock(pop, S.HUNGRY, "grain", 9, when=6)                                     # grain is now what is left at home: `kind` is grain
     (c,) = _exchanges(w, S.POPULACE, ((S.GRANARY, "Market"),))
     assert (c.operands["kind"], c.operands["return_kind"]) == ("grain", "timber")
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------
+# REFUSE/3 (v17) -- WHOSE STORE IT IS: `transfer`'s `keeps` conjunct (`world_q.keeps_store`)
+# ---------------------------------------------------------------------------------------------------------------------------------------------
+
+def _gives(w, who, frm, to, via=None):
+    """One grain given from `frm` to `to`, folded at Success: the kinds, the last read, and whether both stores moved."""
+    from ..data.matrix import Step, WriteClass
+    from ..loop.driver import SeasonDriver, mint_token
+    w.rungs[frm].stores["grain"] = 5
+    w.rungs[to].stores.setdefault("grain", 0)
+    was = (w.rungs[frm].stores["grain"], w.rungs[to].stores["grain"])
+    w.step = Step.RESOLVE
+    act = Act(id=f"g_{who}_{frm}_{via}", actor=who, verb="transfer", via=via, payload={"from": frm, "to": to, "kind": "grain", "amount": 1})
+    out = SeasonDriver(w)._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
+    moved = (w.rungs[frm].stores["grain"], w.rungs[to].stores["grain"])
+    assert moved in (was, (was[0] - 1, was[1] + 1)), (was, moved)
+    return [e.kind for e in out], str(out[0].observed[-1].predicate), moved != was
+
+
+def _dwells(w, who, rung, kind):
+    for t in w.persons[who].tenures:
+        if t.kind == kind and t.live:
+            t.until = w.tick
+    w.add_tenure(Tenure(f"t_{kind}_{who}", who, rung, kind, since=w.tick))
+
+
+def test_a_stranger_empties_no_hearth():
+    """He stands in the hearth, holds no seat and lives elsewhere: refused at `keeps`, nothing moves. CONTROL: the same man, the same act, living there, gives."""
+    w = P.tiny_world()
+    _dwells(w, "p_other", "Hh", "contain")
+    _dwells(w, "p_other", "S", "reside")
+    assert _gives(w, "p_other", "Hh", "S") == (["transfer.refused"], "keeps:p_other", False)
+    _dwells(w, "p_other", "Hh", "reside")
+    kinds, _, moved = _gives(w, "p_other", "Hh", "S")
+    assert kinds == ["transfer.made"] and moved
+
+
+def test_a_householder_gives_from_his_home_when_he_is_away():
+    w = P.tiny_world()
+    _dwells(w, "p_other", "Hh", "reside")
+    _dwells(w, "p_other", "S", "contain")
+    assert _gives(w, "p_other", "Hh", "S")[2]
+
+
+def test_the_holder_of_a_place_gives_from_it():
+    w = P.tiny_world()
+    _dwells(w, "p_other", "S", "reside")
+    assert not _gives(w, "p_other", "Hh", "S")[2]
+    w.add_tenure(Tenure("t_hold_Hh", "p_other", "Hh", "hold", since=0))
+    assert _gives(w, "p_other", "Hh", "S")[2]
+
+
+def test_a_lord_gives_through_the_seat_he_names_and_only_over_its_ground():
+    """The duke, whose seat is over `D`, gives out of `D` and of a hearth in it through the seat; the same act as himself, or by a man who does not sit there, is refused."""
+    w = P.tiny_world()
+    lord = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_duke")
+    assert "Hh" in world_q.descendants(w, "D")
+    _dwells(w, lord, "D", "contain")
+    _dwells(w, lord, "S", "reside")
+    assert _gives(w, lord, "D", "S", via="off_duke")[2] and _gives(w, lord, "Hh", "S", via="off_duke")[2]
+    assert _gives(w, lord, "Hh", "S") == (["transfer.refused"], f"keeps:{lord}", False)
+    assert _gives(w, "p_other", "D", "S", via="off_duke") == (["transfer.refused"], "keeps:p_other", False)
+    w.offices["off_duke"].rung = "S"
+    assert not _gives(w, lord, "D", "S", via="off_duke")[2], "a seat over other ground lends nothing here"
+
+
+def test_every_giver_in_the_realm_gives_from_his_own_home_and_no_stranger_does():
+    """`build_realm(0)`, the card's sentence over forty people: each may give out of the place he lives in, and none, as himself, out of a hearth that is neither his home nor his holding."""
+    from ..boot.realm import build_realm
+    from ..state.containment import lives_in
+    w = build_realm(0)
+    hearths = sorted(r for r, x in w.rungs.items() if x.kind == "hearth")
+    checked = 0
+    for pid in sorted(w.persons)[:40]:
+        home = lives_in(w.persons[pid])
+        assert world_q.keeps_store(w, pid, None, home), pid
+        for h in hearths:
+            held = world_q.hold_force(w, h)
+            if h != home and not (held and held.subject == pid):
+                assert not world_q.keeps_store(w, pid, None, h), (pid, h)
+                checked += 1
+    assert checked > 100

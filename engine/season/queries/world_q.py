@@ -137,7 +137,7 @@ from ..state.containment import ancestry, home_map, home_of, home_of_one  # noqa
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
-from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, may_warrant, purview_of, provide_land_holder, purview_reaches, scope_reaches, sits_over
+from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, may_warrant, purview_of, provide_land_holder, purview_reaches, scope_reaches, seat_hold, sits_over
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
@@ -6212,6 +6212,14 @@ def custody_seat(w: World, actor: str, via: Optional[str], prisoner: str) -> Opt
     return _warrant_custody_seat(w, actor, prisoner) or _nearest_custody_seat(w, via, prisoner)
 
 
+def keeps_store(w: World, actor: str, via: Optional[str], rung: str) -> bool:
+    """REFUSE/3: MAY `actor` GIVE OUT OF THE STORE AT `rung` -- he holds the rung (`hold_force`), lives in it (`lives_in`, never where he merely stands), or governs it through the
+    seat the act names (`via`: a seat he sits in, `seat_hold`, whose purview reaches it, `purview_reaches`). A seat the act does not name lends nothing."""
+    held = hold_force(w, rung)
+    return (held is not None and held.subject == actor) or lives_in(w.persons[actor]) == rung \
+        or (seat_hold(w, actor, via) is not None and purview_reaches(w, w.offices[via], rung))
+
+
 def holds_against(w: World, p: Person, who: str) -> bool:
     """REFUSE/2: DOES `p` HOLD ANYTHING AGAINST `who` TO FORGIVE -- a stance row of his own (`held_against`) or a wrong (`holds_dispute`, at the World's fixtures). One owner,
     asked by `forgive`'s cell (`forgivable`) and by `_eff_forgive`."""
@@ -9556,6 +9564,9 @@ class WorldReader:
             # REFUSE/2: WOULD SOME SEAT HOLD `subject` IF THE ACTOR TOOK HIM THROUGH THE EXERCISED SEAT (`custody_seat`, `_eff_capture`'s own question). `arg` is the actor. UNKNOWN for a side that is no person.
             # AT ENCOUNTER IT ANSWERS AS IT STOOD WHEN THE CAPTURE WAS DECLARED, which is True: the fight is fought by then, and a man another took meanwhile must not erase its wounds.
             return UNKNOWN if arg != self._actor or subject not in w.persons else w.step is Step.ENCOUNTER or custody_seat(w, arg, self._via, subject) is not None
+        if stem == "keeps":
+            # REFUSE/3: MAY `arg` (the actor) GIVE OUT OF THE STORE AT `subject` (`keeps_store`). UNKNOWN for a side that is no rung, or an `arg` who is not this reader's actor or no person.
+            return UNKNOWN if arg != self._actor or arg not in w.persons or subject not in w.rungs else keeps_store(w, arg, self._via, subject)
         if stem == "answerable":
             # REFUSE/2: IS THE CHALLENGE `subject` STILL `arg`'s TO ANSWER (`challenge_open`, WAR/1). UNKNOWN for a subject that is no Record or an `arg` who is no person.
             rec = w.records.get(subject)

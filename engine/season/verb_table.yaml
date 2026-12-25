@@ -3506,7 +3506,7 @@ verbs:
     referent_class_note: "B12c.12 (`14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: delete this column, `distinct:` and `shortfall_sourced:`, and the `Needy` term in `queries/world_q.py::questions_for`]): FORMED ONLY ON A `Needy`-CLASSED REFERENT -- the places `queries/world_q.py::places_in_need` stamps from the asker's OWN ledger and OWN edges, never the giver's own rung. It was `Rung`-classed through `places_named` (any place told of), which made 24 of 43 attempts a rung to itself, 13 a Person, Record or Proposition, and executed 2 (one grain into the giver's own person-rung)."
     distinct:    [from, to]
     shortfall_sourced: true
-    requires:    "the receiver is a rung, and stores(hearth(giver), kind) >= amount (§54 it. 7)"
+    requires:    "the giving store is the actor's to give from (he holds the rung, lives there, or governs it through the seat he acts in), the receiver is a rung, and stores(hearth(giver), kind) >= amount (§54 it. 7)"
     requires_typed:
       all:
         - form:      scalar_threshold
@@ -3520,11 +3520,16 @@ verbs:
           of:        to
           kind:      Rung
           conjunct:  exists
-    requires_typed_note: "§E3 `:418` — ***`stores(hearth(giver), kind) >= amount`*** (§54 it. 7), the scarcity predicate §27.1 rests on. The cell carries no `operand_defaults:`: a fold supplying the person's operands would be two owners of one value AND an incoherence (the cell would ADMIT a transfer on operands it had invented, and `_eff_transfer` would then raise on those same operands being absent from the payload). The values `kind: grain` / `amount: 1` live in `DEFAULT_FIXTURES` (`default_store_kind`, `default_transfer_amount`), where `operands_for` derives them PERSON-SIDE and the act CARRIES them (B12c.12: unless the newest shortfall claim about `to` names them, `shortfall_sourced`); `from` is the actor's own live `contain` Tenure and `to` is the question's referent, so neither is a fixture at all. B12c.12 adds the `exists` conjunct (`existence` of `to`, kind `Rung`): the cell binds `to` so `distinct: [from, to]` can compare it (`data/verbs.py` refuses a `distinct` member the cell does not bind), and a receiver that is no rung is refused at the cell, `transfer.refused`, where `_eff_transfer`'s decline stood alone."
+        - form:      relation
+          of:        from
+          relation:  keeps
+          conjunct:  keeps
+    requires_typed_note: "REFUSE/3 (W1; [ASSUMPTION; medium; Jordan to correct; revert: drop the `keeps` conjunct, its refusal clause and the stem]): THE LAST CONJUNCT, `keeps`, IS WHOSE STORE IT IS -- the actor holds the giving rung, lives in it, or governs it through the seat the act names (`world_q.keeps_store`). Standing in a place is not enough, so a guest gives nothing out of his host's hearth. WORLD-ONLY: the person forms as before and the fold refuses, `transfer.refused`. A stranger taking is theft, which has no verb.  ||  §E3 `:418` — ***`stores(hearth(giver), kind) >= amount`*** (§54 it. 7), the scarcity predicate §27.1 rests on. The cell carries no `operand_defaults:`: a fold supplying the person's operands would be two owners of one value AND an incoherence (the cell would ADMIT a transfer on operands it had invented, and `_eff_transfer` would then raise on those same operands being absent from the payload). The values `kind: grain` / `amount: 1` live in `DEFAULT_FIXTURES` (`default_store_kind`, `default_transfer_amount`), where `operands_for` derives them PERSON-SIDE and the act CARRIES them (B12c.12: unless the newest shortfall claim about `to` names them, `shortfall_sourced`); `from` is the actor's own live `contain` Tenure and `to` is the question's referent, so neither is a fixture at all. B12c.12 adds the `exists` conjunct (`existence` of `to`, kind `Rung`): the cell binds `to` so `distinct: [from, to]` can compare it (`data/verbs.py` refuses a `distinct` member the cell does not bind), and a receiver that is no rung is refused at the cell, `transfer.refused`, where `_eff_transfer`'s decline stood alone."
     writes:      ["Rung.stores", "Rung.stores", "Tenure.term"]
     emits:       ["transfer.made", "term.renewed"]
     emits_on_refusal:
       eligibility: ["transfer.refused"]
+      keeps:       ["transfer.refused"]
       exists:      ["transfer.refused"]
       stores:      ["transfer.refused"]
       write:       ["transfer.refused"]

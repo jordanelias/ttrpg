@@ -315,6 +315,7 @@ def _eff_transfer(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     # `from`/`to`/`kind`/`amount` are `_operand` reads: defaulting them (`""`, `""`, `"grain"`, `1`)
     # would make an operand-less `transfer` a WELL-FORMED act about a granary nobody named (§0.05's
     # literal-in-a-body). Their two open values are fixtures with a register row and a sweep (`H-94`).
+    # REFUSE/3: WHOSE STORE `from` IS was asked before this ran (`transfer`'s `keeps` conjunct, `world_q.keeps_store`), so no clause here.
     src = w.rungs.get(_operand(a, "from"))
     dst = w.rungs.get(_operand(a, "to"))
     kind, amount = _operand(a, "kind"), _operand(a, "amount")
