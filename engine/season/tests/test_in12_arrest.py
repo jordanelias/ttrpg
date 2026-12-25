@@ -308,7 +308,7 @@ def _stand(w, who, rung):
 
 
 def test_courts2_an_officer_arrests_only_a_man_he_is_with():
-    """v17 COURTS/2: an officer in another town is refused; one who travelled there is not."""
+    """v17 COURTS/2: an officer who is not where the prisoner is (here, outside their hearth) is refused; one who went there is not."""
     w, d = _world()
     _warrant_to_watchman(w, d)
     _stand(w, WATCHMAN, "S")                                                  # the prisoner stays in the hearth

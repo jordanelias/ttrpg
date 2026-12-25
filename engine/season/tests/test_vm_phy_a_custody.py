@@ -338,6 +338,7 @@ def test_arrest_on_an_addressed_and_heard_warrant(monkeypatch):
     from ..data.rosters import DETAIN_KIND
     from ..loop.driver import mint_token
     w, d = _warrant_world(OFFICER, monkeypatch)
+    _with_the_officer(w)
     formed = _formed(w, OFFICER, "arrest")
     assert formed and {c.subject for c in formed} == {PRISONER}, formed
     act = _act_of(w, OFFICER, formed[0])
@@ -361,6 +362,16 @@ def test_arrest_on_an_addressed_and_heard_warrant(monkeypatch):
 # ---------------------------------------------------------------------------------------------------------------------
 # A2 (B29.02): `capture` FORMS ONLY ON A PERSON UNDER `war` OR `crime`, AND ITS CUSTODY GOES TO THE WARRANT'S COURT (the audit's §2.7 gate).
 # ---------------------------------------------------------------------------------------------------------------------
+def _with_the_officer(w):
+    """PLANTED: an arrest and a fight both need the man where the officer stands (`arrest`'s and `capture`'s `with` cells, v17 COURTS/2)."""
+    from ..state.carriers import Tenure
+    here = world_q.place_of(w, OFFICER)
+    for t in w.tenures:
+        if t.subject == PRISONER and t.kind == "contain" and t.until is None:
+            t.until = w.tick
+    w.add_tenure(Tenure(f"t_plant_at_officer_prisoner_{len(w.tenures)}", PRISONER, here, "contain", since=w.tick))
+
+
 def _captured_world(monkeypatch):
     """`_warrant_world`'s officer, his `arrest` folded at Failure and his `capture` folded through the real packer and fold with the scene pinned to a yield by the man: `(w, act)`,
     the world after `person.captured`. Shared by the A2 gate and B22.35's (a captive musters nowhere)."""
@@ -372,6 +383,7 @@ def _captured_world(monkeypatch):
     from ..state.carriers import Tenure
     from engine.dice_engine.dice_engine import Degree
     w, d = _warrant_world(OFFICER, monkeypatch)
+    _with_the_officer(w)
     (arrest,) = [c for c in _formed(w, OFFICER, "arrest") if c.subject == PRISONER][:1]
     with monkeypatch.context() as m:
         m.setattr(SeasonDriver, "_contest", _at_degree(Degree.FAILURE, "arrest"))
@@ -383,11 +395,6 @@ def _captured_world(monkeypatch):
     assert formed and {c.subject for c in formed} == {PRISONER}, [(c.subject, c.operands) for c in formed]
     act = _act_of(w, OFFICER, formed[0])
     assert act.via is not None and act.via != COURT, (act.via, COURT)
-    here = world_q.place_of(w, OFFICER)                      # PLANTED: a fight needs the man where the officer stands (`capture`'s `with` cell; `arrest` asks no presence)
-    for t in w.tenures:
-        if t.subject == PRISONER and t.kind == "contain" and t.until is None:
-            t.until = w.tick
-    w.add_tenure(Tenure("t_plant_at_officer_prisoner", PRISONER, here, "contain", since=w.tick))
     w.step, w.frozen = Step.RESOLVE, False
     scene = {"status": "RESOLVED", "surrender": {"by": PRISONER, "turn": 1, "accepted": True},
              "wound_state": {p: {"available": True, "felled": False, "wounds": 0, "max_wounds": 4, "health_remaining": 10, "health_full": 10}

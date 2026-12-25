@@ -103,6 +103,7 @@ def _jailed_world(charge):
     on its docket item), `"petition"` a carried petition (no case file), `"none"` nothing."""
     w, d = ARREST._world(pool_default=30)
     INTERROGATE._custody(w)
+    ARREST._stand(w, ARREST.DUKE, "Hh")    # v17 COURTS/2: the Duke questions the man he is with
     if charge == "case":
         said = person_q.said_of(w.persons[ARREST.DUKE].ledger, ARREST.PRISONER, w.fixtures, w.persons[ARREST.DUKE])
         opened = ARREST._act("oc", "open_case", ARREST.DUKE, ARREST.SEAT, subject=ARREST.PRISONER, said=said)
@@ -162,6 +163,7 @@ def _held_and_charged(who=ARREST.PRISONER, seat=ARREST.SEAT, holder=ARREST.WATCH
     w, d = ARREST._world(pool_default=30)
     INTERROGATE._custody(w, who=who, seat=seat)
     INTERROGATE._charge(w, accused=who, holder=holder)
+    ARREST._stand(w, ARREST.DUKE, "R" if who == ARREST.FAR else "Hh")
     w.step = Step.RESOLVE
     return w, d, ARREST._act("i1", "interrogate", ARREST.DUKE, ARREST.SEAT, subject=who)
 
@@ -321,6 +323,9 @@ def test_each_refusal_of_interrogate_names_the_clause_that_refused():
     cases["own_seat"] = _held_and_charged(seat=ARREST.WATCH)                 # his custody is the watch seat's
     cases["purview"] = _held_and_charged(who=ARREST.FAR)                     # the custody is the seat's and he lives above the duchy
     cases["charge"] = _jailed_world("none")                                  # held for the seat, no docket item names him
+    wp, dp, ap = _held_and_charged()                                         # v17 COURTS/2: everything in order, and the Duke elsewhere
+    ARREST._stand(wp, ARREST.DUKE, "S")
+    cases["presence"] = (wp, dp, ap)
     w0, d0 = ARREST._world(pool_default=30)
     w0.step = Step.RESOLVE
     cases["person"] = (w0, d0, ARREST._act("i0", "interrogate", ARREST.DUKE, ARREST.SEAT, subject="p_nobody"))     # the subject is no person the world holds

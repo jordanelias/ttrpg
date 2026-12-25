@@ -637,7 +637,7 @@ def _req_interrogate(w: "World", a: "Act") -> Answer:
     read HERE, in the fold's `requires` step -- which runs before the seam is called (`loop/resolve.py::
     resolve`'s contest branch asks `_admits` first), so a refused act costs no draw.
 
-    THREE CLAUSES, EACH A REFUSAL (`interrogation.refused`, the row's one kind) AND NONE A RAISE. B25.27: EACH BRANCH NAMES ITS CLAUSE (`person`; `custody`, `seat`,
+    FOUR CLAUSES, EACH A REFUSAL (`interrogation.refused`, the row's one kind) AND NONE A RAISE. B25.27: EACH BRANCH NAMES ITS CLAUSE (`person`; `custody`, `presence` (v17 COURTS/2: the questioner is with him), `seat`,
     `own_seat`, `purview`; `charge`, in branch order), which the row's one kind cannot say, so the refusal Event reads `clause:<name>` last (`_names_clause`):
       1. the subject is a person -- `w.persons`. A rung, a Record, a Proposition or nothing refuses.
       2. CUSTODY, AND IT IS THE SEAT EXERCISED'S OWN (B25.11, H-313): he owns a live `detain` (`world_q.restrained`, the restraint's

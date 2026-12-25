@@ -143,7 +143,7 @@ def test_in12_interrogate_the_custodian_forms_it_and_the_seam_emits_a_confession
 
 
 def test_courts2_the_questioner_must_be_with_the_prisoner():
-    """v17 COURTS/2: from another town the questioning is refused before any draw; with him, it is drawn."""
+    """v17 COURTS/2: from outside the prisoner's hearth the questioning is refused before any draw; with him, it is drawn."""
     w, d = _world(pool_default=30)
     _custody(w)
     _charge(w)
