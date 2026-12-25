@@ -5715,12 +5715,14 @@ rosters:
       # v17 S2 (PROMPTED): rows an act's prompt needed. A writ a `dispatch` wrote is created by `order.given`, not `dispensation.issued`, so it is listed under the
       # qualified class (asked after `Record`); a wounded man is read, as `Person` is, by the last `body.changed` written about him (hunger and the road write it too);
       # a place in need or a town complained of by its last `stores.changed` (a person complained of has none); an unfinished site by the `site.built` that began it.
-      # [ASSUMPTION; medium; Jordan to correct; revert: delete the five rows]
+      # A worn site (what `restore` mends) by the blow that brought it low, else by its wearing (`fabric_news`' `lowers` kinds).
+      # [ASSUMPTION; medium; Jordan to correct; revert: delete the six rows]
       Record.dispensation: [order.given]
       Wounded:     [body.changed]
       Needy:       [stores.changed]
       Complaint:   [stores.changed]
       Unfinished:  [site.built]
+      Worn:        [site.ravaged, site.damaged, condition.band_crossed, condition.worn]
 
   # ── B12b.13 (`09_WR_provided_arcs` edit 1; A-47, A-48, L3 clause 1, L5): THE CLOSED REGISTRY OF A PERSON'S PRIVATE TALLIES ──
   tally_axes:

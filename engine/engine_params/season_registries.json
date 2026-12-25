@@ -8173,6 +8173,12 @@
             ],
             "Unfinished": [
               "site.built"
+            ],
+            "Worn": [
+              "site.ravaged",
+              "site.damaged",
+              "condition.band_crossed",
+              "condition.worn"
             ]
           }
         },

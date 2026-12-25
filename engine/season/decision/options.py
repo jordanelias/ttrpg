@@ -2205,14 +2205,20 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None)
     forms = forms_made_by(row.verb, granted)
     # BONDS/4 (v17): A PEACE IS OFFERED ONLY ON A WAR HE HAS HEARD DECLARED -- his own ledger's `war.declared` claim on the bag's subject. No World.
     wars = {c.subject for c in p.ledger if c.predicate == "war.declared"} if not set(PEACE_FORMS).isdisjoint(forms) else frozenset()
-    # ACCORD (v17): THE ACCORD IS OFFERED ONLY TO THE HOLDER OF THE HIGHEST HEAD SEAT, the roster's (`HEAD_SEATS[0]`), read off his own `hold`. Whether the man it is offered to heads a faction is
-    # `world_q.bound_to`'s reading, not his to know here.
-    if ACCORD_FORM in forms and not any(t.kind == "hold" and t.live and t.object == HEAD_SEATS[0] for t in p.tenures):
-        forms = tuple(f for f in forms if f != ACCORD_FORM)
-    # AND NOT TO HIS OWN SIDE: a man his own ledger names on a seat of a faction he holds a seat of. An accord is drawn on no war (`_eff_covenant`).
+    # ACCORD (v17): THE ACCORD IS OFFERED ONLY TO THE HOLDER OF THE HIGHEST HEAD SEAT, the roster's (`HEAD_SEATS[0]`), read off his own `hold`, and only toward a man his own ledger names on
+    # another faction's head seat (`world_q.bound_to` reads whether he truly heads it): anybody else has no lands to bind.
+    heads: frozenset = frozenset()
+    if ACCORD_FORM in forms and any(t.kind == "hold" and t.live and t.object == HEAD_SEATS[0] for t in p.tenures):
+        heads = frozenset(h for s in HEAD_SEATS[1:] for h in holders_named(p.ledger, s)) - {p.id}
+    # AND NOT TO HIS OWN SIDE: a man his own ledger names on a seat of a faction he holds a seat of.
     ours = officers_named(p, office_factions(p)) if any(b.get("subject") in wars for b in bags) else {}
-    return [b if f is None else {**b, FORM_KEY: f} for b in bags for f in forms
-            if (b.get("subject") in wars and b.get("to") not in ours if f in PEACE_FORMS else f != ACCORD_FORM or b.get("subject") not in wars)]
+
+    def may(b: dict, f: Optional[str]) -> bool:
+        subject, to = b.get("subject"), b.get("to")
+        if f in PEACE_FORMS:
+            return subject in wars and to not in ours
+        return f != ACCORD_FORM or (to in heads and subject not in wars and subject not in FACTION_BY_PROP)      # on no war and no creed (`_eff_covenant`)
+    return [b if f is None else {**b, FORM_KEY: f} for b in bags for f in forms if may(b, f)]
 
 
 def _stores_giver(row: "VerbRow") -> Optional[str]:

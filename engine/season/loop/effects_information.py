@@ -425,14 +425,14 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     BONDS/2 (v17): THE MAKER IS BOUND BY WHAT HE DRAFTS. His own `commit` to the terms opens in the same write (`_commit_edge`, as `_eff_conspire` does for a plotter's plot),
     unless he already holds a live one, the terms are a war, or they are a faction's creed. No band: the draw was the drafting's, carried by the instrument's `force`, not the strength of his word."""
     terms = _operand(a, "subject")
-    form, on_a_war = a.payload.get(FORM_KEY) if isinstance(a.payload, dict) else None, w.propositions[terms].mood == WAR_MOOD
-    if (form in PEACE_FORMS and not on_a_war) or (form == ACCORD_FORM and on_a_war):
-        return NO_CHANGE     # BONDS/4: a peace is drawn up on a war and on nothing else; an accord on anything but a war, or joining the war against him would read as accepting him
+    form, on_a_war, creed = a.payload.get(FORM_KEY) if isinstance(a.payload, dict) else None, w.propositions[terms].mood == WAR_MOOD, is_faction_proposition(terms, w.propositions[terms])
+    # BONDS/4: a peace is drawn up on a war and on nothing else. An accord on neither a war nor a creed: to give one's word to it would be to join the war against him, or his faction, and not to accept him.
+    if (form in PEACE_FORMS and not on_a_war) or (form == ACCORD_FORM and (on_a_war or creed)):
+        return NO_CHANGE
     made = _mint_dispensation(w, a, None if res is None else res.degree)
     # His word opens only where it is a word of his own to give: not a war (`at_war` reads a live commit as waging it, so offering terms on a war would join him to it), and not a
     # faction's creed, rostered or founded in play (`is_faction_proposition` -- a drafted paper enrols nobody; a member already holds his `commit`).
-    if (made is NO_CHANGE or _holds_commit(w, a.actor, terms) or on_a_war
-            or is_faction_proposition(terms, w.propositions[terms])):
+    if made is NO_CHANGE or _holds_commit(w, a.actor, terms) or on_a_war or creed:
         return made
     own = _commit_edge(w, a.actor, terms, a.id)
 

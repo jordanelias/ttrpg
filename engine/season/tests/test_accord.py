@@ -62,14 +62,15 @@ def test_an_accord_binds_the_acceptors_lands():
     assert Q.bound_to(w, HAF) == (), "the acceptor gained the accepted faction's lands"
 
 
-def test_no_accord_is_drawn_on_a_war():
-    """Joining the war against the King would read as accepting him: both would hold a live `commit` to its terms. CONTROL: another form may be drawn on it."""
+def test_no_accord_is_drawn_on_a_war_or_a_creed():
+    """Joining the war against the King, or his own faction, would read as accepting him: both would hold a live `commit` to its terms. CONTROL: another form may be drawn on either."""
     w = build_realm(0)
     d = SeasonDriver(w)
     king, other = (Q.hold_force(w, HEAD_SEAT[f]).subject for f in ("Valorsmark", "Hafenmark"))
     w.propositions["prop_war"] = Proposition("prop_war", Q.WAR_MOOD, CROWN, "war", HAF, 0)
-    draft = lambda form: _fold(w, d, Act(f"a_{form}", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": "prop_war", "to": other, "form": form}))
-    assert draft("accord") == ["covenant.refused"] and draft("tribute") == ["covenant.offered"]
+    draft = lambda form, on: _fold(w, d, Act(f"a_{form}_{on}", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": on, "to": other, "form": form}))
+    for on in ("prop_war", CROWN):
+        assert draft("accord", on) == ["covenant.refused"] and draft("tribute", on) == ["covenant.offered"], on
 
 
 def test_a_released_accord_binds_nothing():
@@ -103,9 +104,12 @@ def test_the_accord_is_offered_to_the_highest_head_alone(seat, offered):
     for t in me.tenures:
         if t.kind == "hold" and t.object == office:
             t.payload = {**(t.payload or {}), "remit_acts": tuple(dict.fromkeys((*t.granted_acts, "issue")))}
-    got = {b.get("form") for b in options._form_fan(me, VERB_TABLE["covenant"], [{"subject": "prop_x", "to": "y"}], office)}
-    assert "tribute" in got, "control failed -- the seat is offered no covenant form at all"
-    assert ("accord" in got) is offered
+    head, nobody = Q.hold_force(w, HEAD_SEAT["Varfell"]).subject, "p_nobody"
+    got = lambda subject, to: {b.get("form") for b in options._form_fan(me, VERB_TABLE["covenant"], [{"subject": subject, "to": to}], office)}
+    assert "tribute" in got("prop_x", head), "control failed -- the seat is offered no covenant form at all"
+    assert ("accord" in got("prop_x", head)) is offered
+    assert "accord" not in got("prop_x", nobody), "an accord was offered to a man who heads no faction he knows of"
+    assert "accord" not in got(CROWN, head), "an accord was offered on a faction's own creed"
 
 
 def test_a_word_given_on_the_terms_binds_nothing_to_one_never_handed_the_accord():

@@ -152,7 +152,8 @@ def test_a_peace_is_offered_only_on_a_war_the_maker_has_heard_declared(monkeypat
     assert forms(ENEMY) and not forms(ENEMY) & peace, "a peace was offered on terms that are no war"
     monkeypatch.setattr(options, "officers_named", lambda p, facs: {"friend": "a seat"})
     assert forms(war, "foe") >= peace and not forms(war, "friend") & peace, "a peace was offered to a man of his own side"
-    assert "accord" not in forms(war, "foe") and "accord" in forms(ENEMY, "foe"), "an accord was offered on a war"
+    monkeypatch.setattr(options, "holders_named", lambda ledger, seat: ["foe"])
+    assert "accord" not in forms(war, "foe") and "accord" in forms("prop_x", "foe"), "an accord was offered on a war"
 
 
 @pytest.mark.parametrize("form, reaches", [("peace_letter", True), ("peace", False), ("homage", False)])
