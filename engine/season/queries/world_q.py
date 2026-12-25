@@ -5900,9 +5900,8 @@ def continuations(w: World, p: Person) -> tuple:
 
 
 # THE EVENT KINDS THAT ANSWER A WRIT (B21.22, `06_FA_decree_binds` edit 3): a claim of one of them, of the holder's own
-# doing (`Claim.doer`), on a writ means he has answered it, and `writs_addressed` no longer offers it. `construe`'s
-# `terms.distorted` is not here: a construal is the construer's reading of the terms, after which he may still comply or
-# defy. Refused at import unless each is emitted by a row answering a writ kind (`data/verbs.py::RECORD_SUBKINDS_BY_VERB`),
+# doing (`Claim.doer`), on a writ means he has answered it, and `writs_addressed` no longer offers it. A won `construe` is
+# one (`terms.construed`, ORDERS/3); a lost one (`construal.failed`) is not, and he may still comply or defy. Refused at import unless each is emitted by a row answering a writ kind (`data/verbs.py::RECORD_SUBKINDS_BY_VERB`),
 # so a renamed emission cannot leave the net reading a kind no answer writes.
 _unanswering = WRIT_ANSWERED_KINDS - {k for v, kinds in RECORD_SUBKINDS_BY_VERB.items()
                                       if kinds & RECORD_REFERENT_KINDS for k in VERB_TABLE[v].emits}
@@ -5910,12 +5909,12 @@ if _unanswering:
     raise Unspecified(
         f"`WRIT_ANSWERED_KINDS` names {sorted(_unanswering)}, which no row answering a writ kind emits",
         "verb_table.yaml -- emits",
-        needs="the kinds `comply` and `evade / defy` emit, or the net retired with them",
+        needs="kinds the rows of `rosters.yaml: writ_answers` emit, or the net retired with them",
         law="B21.22 (`06_FA_decree_binds` edit 3) -- an answered writ is one the actor's own ledger holds his answer to")
 
 
 def answered_writs(p: Person) -> set:
-    """THE WRITS `p` HAS COMPLIED WITH OR DEFIED, by his own ledger (`WRIT_ANSWERED_KINDS`, his own doing): `writs_addressed` nets them and the `awaiting` stem refuses a second answer."""
+    """THE WRITS `p` HAS ANSWERED (complied with, defied, or read otherwise and won), by his own ledger (`WRIT_ANSWERED_KINDS`, his own doing): `writs_addressed` nets them and the `awaiting` stem refuses a second answer."""
     return {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS and c.doer == p.id}
 
 
@@ -9432,8 +9431,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
         first = added[0] if added else held[0][0]
         head = out[0] if out else Question(f"q:need:{first}", "need", (), first)
         # ORDERS/2: AND, BESIDE A VACANCY, THE PERSONS HE KNOWS OF (OR IS) WHO MAY SIT AT ALL (`state/gate.py::may_sit`: a population holds no seat), named only,
-        # under the same occasion -- the conferee `confer`'s `to` is to range over. No class pair, so nothing forms on them; `occasion_answers` matches `vacancy` on the seat slot alone.
-        sitters = tuple((i, "vacancy") for i in (*known_persons(p.ledger, p.id), p.id, *_commission_addressees(p)) if may_sit(w, i)) if any(n == "vacancy" and ids for n, ids in terms) else ()
+        # under the same occasion (one the world no longer holds stays, as in `_persons_named`, until he learns they are gone) -- the conferee `confer`'s `to` is to range over. No class pair, so nothing forms on them; `occasion_answers` matches `vacancy` on the seat slot alone.
+        sitters = tuple((i, "vacancy") for i in (*known_persons(p.ledger, p.id), p.id, *_commission_addressees(p)) if i not in gone and (w.class_of(i) is None or may_sit(w, i))) if any(n == "vacancy" and ids for n, ids in terms) else ()
         stamped = _stamped(head, added, w, held,
                            tuple((i, n) for n, ids in terms for i in ids) + tuple((i, n) for n, pcs in held_terms for i, _ in pcs) + sitters
                            + tuple((ERRAND_SEP.join(row), "errand_at") for row in errand_rows), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
@@ -11404,8 +11403,8 @@ def incompatible_span(w: World, strand: Strand) -> bool:
 #     a `RESTRAINT_KINDS` Tenure's subject, told by the edge's kind and never by whether the arrester still lives), with no later
 #     release claim on him. The ARRESTER is not restrained and is not read as one: he is no edge's subject, and where he was once a
 #     prisoner too, a claim his own ledger holds of the lap he was SEEN acting in (`seen.who` names him) is not read as a
-#     restraint of him. A restraint a bench imposed earns only `matter.determined`, and a revocation's ban only `tenure.closed`:
-#     neither kind says a restraint opened, so neither is a source.
+#     restraint of him. A restraint a bench imposed earns only `matter.determined`, which does not say a restraint opened, and
+#     a revocation's ban rides no Event (`_eff_revoke`), so neither is a source.
 #   * DOCKET -- DROPPED PERSON-SIDE, NO LEDGER SOURCE NAMES THE MATTER. `case.opened` (`_eff_open_case`) mints
 #     the case file, so it deposits the opener and the file, not the matter docketed; `petition.carried`
 #     (`_eff_carry`) re-stages the petition, so it deposits the carrier and the petition, not its `terms`;
@@ -11425,7 +11424,7 @@ def incompatible_span(w: World, strand: Strand) -> bool:
 _ARREST = VERB_TABLE.get("arrest")     # `.get`: a lost row reaches `check_restraint_kinds`, not a KeyError
 KNOWN_RESTRAINT_KINDS = frozenset(k for d, ks in (_ARREST.emits_by_degree.items() if _ARREST else ())
                                   if _ARREST.writes_by_degree.get(d) for k in ks)
-# `pardon` is undrawn (Jordan 2026-12-24), so `emits_at` reads its one column whatever band is asked; every kind in it ends a restraint
+# `pardon` is undrawn (v17 L6 (ED-FA-0080)), so `emits_at` reads its one column whatever band is asked; every kind in it ends a restraint
 KNOWN_RESTRAINT_ENDED_KINDS = frozenset(VERB_TABLE["pardon"].emits_at(DEGREE_LABEL[Degree.SUCCESS]) if "pardon" in VERB_TABLE else ())
 
 
