@@ -5853,6 +5853,9 @@ rosters:
     # PROMPTS/6 (v17 part 3 §6; V5): A DEFIER PAST THE BAR. `recall` (`world_q.recalls`: a person whose answers his own ledger counts at `recall_suspicion`, and each seat of his
     # the asker may strip) is answered by `revoke`, whose subject is the seat. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     recall:      {answered_by: [revoke]}
+    # PROMPTS/8 (v17 part 3 §6; change 17): PEACE OFFERED. `peace_offered` (`world_q.peace_offered`: a war of his own commit on which he holds an offer of peace, or has heard
+    # one accepted) is answered by `release`, leaving his side. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    peace_offered: {answered_by: [release]}
 
   # v12 B26.09 (`14_VERBS_MATERIAL_D` §3): WHICH PAPERS A `forge` COPIES, and WHICH KEY OF EACH THE COPY FALSIFIES. Read by `data/rosters.py` (`FORGEABLE_KINDS`, `FORGED_KEY`, refused at
   # import against `record_kinds`' key lists), by `queries/world_q.py::papers_held` (the held papers `forge` forms on) and by `loop/effects_information.py::_eff_forge` (the key set to `to`).

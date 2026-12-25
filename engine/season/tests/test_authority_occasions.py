@@ -21,6 +21,7 @@ from .test_fa_decree_binds import DEFY, DUKE as ISSUER, OTHER as ADDRESSEE, _con
 from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture: these two tests are about what is offered, not the writ's draw)
 from .test_in12_covenant import _world
 from .test_larder_reach import _reeve_world, _tell
+from .test_peace import WAR, _peace_in_hand, _war
 from .test_vm_mat_a_mending import DUKE, SITE, _worn_world
 from .test_vm_s2_c_case import ASKED, ASKER, TOPIC, _asking_world, _interview_act
 
@@ -189,6 +190,28 @@ def test_three_defied_seasons_are_a_reason_to_revoke():
     _season(w, d, 2, DEFY)
     rank, name, _worth = _best(w, w.persons[ISSUER], "revoke", SEAT2)
     assert rank < 3 and name == "recall", (rank, name)
+
+
+def test_a_peace_offered_is_a_reason_to_leave_the_war():
+    """PROMPTS/8 (change 17): a man committed to a war who holds an offer of peace on it, or has heard one accepted, ranks `release` of it in his first three.
+    (A marshal with a field to march on still ranks the march above it: that row carries 6 steps, this one the common worth, unweighted per the card.)"""
+    w, d = _world()
+    _war(w, d)
+    p = w.persons[ISSUER]
+    assert world_q.peace_offered(w, p) == ()
+    bare = _best(w, p, "release", WAR)
+    _peace_in_hand(w, ISSUER, WAR)
+    assert world_q.peace_offered(w, p) == (WAR,)
+    rank, name, worth = _best(w, p, "release", WAR)
+    assert name == "peace_offered", (rank, name)        # holding the paper, he weighs it against obeying or defying that same paper (`writ`, the same worth): 4th here
+    assert bare is None or (bare[1] is None and bare[2] < worth), ("control: no offer, no reason", bare, worth)
+    heard, d2 = _world()
+    _war(heard, d2)
+    q = heard.persons[ISSUER]
+    q.ledger.append(Claim("c_accepted", ISSUER, WAR, world_q.PEACE_ACCEPTED_KIND, True, heard.tick, "firsthand", 100, "own"))
+    assert world_q.peace_offered(heard, q) == (WAR,), "an acceptance heard is an offer to him"
+    rank, name, _worth = _best(heard, q, "release", WAR)
+    assert rank < 3 and name == "peace_offered", (rank, name)
 
 
 def test_without_its_row_the_larder_carries_no_occasion_on_requisition(monkeypatch):

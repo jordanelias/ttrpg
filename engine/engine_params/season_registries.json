@@ -8339,6 +8339,11 @@
             "answered_by": [
               "revoke"
             ]
+          },
+          "peace_offered": {
+            "answered_by": [
+              "release"
+            ]
           }
         },
         "forgeable_kinds": {
