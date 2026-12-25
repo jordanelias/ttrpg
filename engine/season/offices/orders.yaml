@@ -1,0 +1,42 @@
+# `engine/season/offices/orders.yaml` -- the Order's seats (X0 fragment; v17 SEA-3, I06a, I07a), built empty for whoever may confer them.
+# Measured over seeds 0-2, two seasons: each of the three is the object of a `confer`. Brandt's officer's seat
+# (`off_lions_table_officer`) was built and removed by the card's own rule: no act went through it.
+# No `modifier:`, though the Knight judges: an empty seat sits no bench, and `modifier` is held to the seats that do (`test_sc_tuning_tables`).
+# Rungs, remits and bases are [ASSUMPTION; Jordan to correct]; T14 is Ehrenfeld, the Order's citadel in the writing.
+seats:
+  - id:         off_knight_of_the_peace
+    post:       "Knight of the Peace"
+    rung:       {territory: "T14"}
+    body:       "Knights of the Peace"
+    faction:    null
+    remit_acts: [dispatch, determine]
+    conferral:  appointed
+    revocation: null   # as `off_grand_master`
+    holder:     null
+    obligees:   []
+    source:     "CN 08 §1b, §1c, §5"
+    note:       "v17 SEA-3."
+  - id:         off_investigator
+    post:       "Royal Investigator"
+    rung:       {territory: "T1"}
+    body:       "Royal Investigators"
+    faction:    null
+    remit_acts: [issue, convene]
+    conferral:  appointed
+    revocation: null   # as `off_grand_master`
+    holder:     null
+    obligees:   []
+    source:     "CN 08 §1b, §1c, §5"
+    note:       "v17 SEA-3."
+  - id:         off_riskbreaker_commander
+    post:       "Riskbreaker Commander"
+    rung:       {territory: "T14"}
+    body:       "Riskbreakers"
+    faction:    null
+    remit_acts: [dispatch, convene]
+    conferral:  appointed
+    revocation: null   # as `off_grand_master`
+    holder:     null
+    obligees:   []
+    source:     "CN 08 §2b, §2c, §5 (the sources record no such seat: authored by card SEA-3)"
+    note:       "v17 SEA-3."

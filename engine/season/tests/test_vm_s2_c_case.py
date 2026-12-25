@@ -103,6 +103,7 @@ def _jailed_world(charge):
     on its docket item), `"petition"` a carried petition (no case file), `"none"` nothing."""
     w, d = ARREST._world(pool_default=30)
     INTERROGATE._custody(w)
+    ARREST._stand(w, ARREST.DUKE, "Hh")    # v17 COURTS/2: the Duke questions the man he is with
     if charge == "case":
         said = person_q.said_of(w.persons[ARREST.DUKE].ledger, ARREST.PRISONER, w.fixtures, w.persons[ARREST.DUKE])
         opened = ARREST._act("oc", "open_case", ARREST.DUKE, ARREST.SEAT, subject=ARREST.PRISONER, said=said)
@@ -162,6 +163,7 @@ def _held_and_charged(who=ARREST.PRISONER, seat=ARREST.SEAT, holder=ARREST.WATCH
     w, d = ARREST._world(pool_default=30)
     INTERROGATE._custody(w, who=who, seat=seat)
     INTERROGATE._charge(w, accused=who, holder=holder)
+    ARREST._stand(w, ARREST.DUKE, "R" if who == ARREST.FAR else "Hh")
     w.step = Step.RESOLVE
     return w, d, ARREST._act("i1", "interrogate", ARREST.DUKE, ARREST.SEAT, subject=who)
 
@@ -321,10 +323,13 @@ def test_each_refusal_of_interrogate_names_the_clause_that_refused():
     cases["own_seat"] = _held_and_charged(seat=ARREST.WATCH)                 # his custody is the watch seat's
     cases["purview"] = _held_and_charged(who=ARREST.FAR)                     # the custody is the seat's and he lives above the duchy
     cases["charge"] = _jailed_world("none")                                  # held for the seat, no docket item names him
+    wp, dp, ap = _held_and_charged()                                         # v17 COURTS/2: everything in order, and the Duke elsewhere
+    ARREST._stand(wp, ARREST.DUKE, "S")
+    cases["presence"] = (wp, dp, ap)
     w0, d0 = ARREST._world(pool_default=30)
     w0.step = Step.RESOLVE
     cases["person"] = (w0, d0, ARREST._act("i0", "interrogate", ARREST.DUKE, ARREST.SEAT, subject="p_nobody"))     # the subject is no person the world holds
-    # `seat` is the sixth clause and no act reaches it: an act exercised through no seat the world holds is refused at ELIGIBILITY first (`clause:eligibility`, the row's gate), so the
+    # `seat` is the seventh clause and no act reaches it: an act exercised through no seat the world holds is refused at ELIGIBILITY first (`clause:eligibility`, the row's gate), so the
     # clause is a guard behind the eligibility one, not a refusal a hand-built act can show.
     for clause, (w, d, act) in cases.items():
         out, draws = INTERROGATE._fold_counting(w, d, act)
@@ -383,10 +388,11 @@ def test_a_tie_refused_for_himself_names_the_clause_and_a_live_bond_its_own_read
 def test_a_confession_reads_the_confessors_own_claim_of_his_deed():
     """S-R04.c3.05 (H-310): the Duke charges the prisoner with a deed (`record.forged`, the charge on the case file); at every band that files (Overwhelming, Success, Partial) the interrogation files a confession
     ONLY where the prisoner's own ledger holds a claim of that deed as his (`(prisoner, record.forged, True)`), and files none, the act refused as written nothing, where it holds none. CONTROL: the same world
-    and bands with his claim planted file the stage as `test_a_confession_is_filed_by_degree` reads it."""
+    and bands with his claim planted file the stage as `test_a_confession_is_filed_by_degree` reads it. At Failure the innocent and the guilty read alike (`confession.withheld`): a questioning that failed
+    says nothing of what there was to confess."""
     checked = 0
     for planted in (False, True):
-        for band in ("Overwhelming", "Success", "Partial"):
+        for band in ("Overwhelming", "Success", "Partial", "Failure"):
             w, d, act = _jailed_world("none")
             charge = Said(ARREST.PRISONER, "record.forged", True, 100)
             assert _kinds(ARREST._fold(w, d, ARREST._act("oc", "open_case", ARREST.DUKE, ARREST.SEAT, subject=ARREST.PRISONER, said=charge))) == ["case.opened"]
@@ -396,12 +402,14 @@ def test_a_confession_reads_the_confessors_own_claim_of_his_deed():
             w.step = Step.RESOLVE
             out = ARREST._fold_at(w, d, band, act)
             got = _confessions(w, item["case"])
-            if planted:
+            if band == "Failure":
+                assert got == [] and _kinds(out) == ["confession.withheld"], (planted, _kinds(out))
+            elif planted:
                 assert len(got) == 1 and _kinds(out) == list(ARREST.VERB_TABLE["interrogate"].emits_by_degree[band]), (band, _kinds(out))
             else:
                 assert got == [] and _kinds(out) == ["interrogation.refused"], (band, _kinds(out))
             checked += 1
-    assert checked == 6
+    assert checked == 8
 
 
 def test_a_lone_half_confession_is_no_proof_level():

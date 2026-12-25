@@ -483,6 +483,9 @@ def test_the_organising_step_cuts_a_kind_into_units_none_past_the_ceiling():
     # fewer men past a full unit than a unit can stand on wait: a unit of them would be disbanded and formed again without end
     over = organise(A.raised(A.new('fac_valorsmark'), 'c1', 'levy', CEILING + 50))
     assert sizes(over) == [CEILING] and over['trained'] == (('c1', 'levy', 50),) and not A.step(over, 'form', None) and not A.step(over, 'disband', None), sizes(over)
+    # the first unit of a kind too: a beaten army's last 60 men wait, where a unit of them was formed, filled and disbanded for ever
+    rump = A.raised(A.new('fac_valorsmark'), 'c1', 'levy', 60)
+    assert not A.step(rump, 'form', None) and A.step(A.raised(rump, 'c1', 'levy', 20), 'form', None), "the floor is where a unit stands, 80"
     # a unit that already holds absent men counts them against its room: they come back to it
     held = A.assign(A.form(A.raised(A.new('fac_valorsmark'), 'c1', 'levy', CEILING + 100), 'screen', 'levy'), 'screen', 'c1', CEILING)
     hurt = A.lose(held, 'screen', (('c1', 0, 400, 0, 0),), tick=1)

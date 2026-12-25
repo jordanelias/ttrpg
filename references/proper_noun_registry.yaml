@@ -60,7 +60,7 @@ characters:
     files_count: 4
   doux_alexios_laskaris:
     canonical: "Doux Alexios Laskaris"
-    role: "Altonian Prince"
+    role: "Altonian Duke (Doux)"
     location: "married to Elske"
     aliases: ["Laskaris"]
     source: "systems/npcs/reference/npc_roster_v30.md"

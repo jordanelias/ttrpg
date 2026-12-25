@@ -469,8 +469,8 @@ def transcript(name: str, seed: int, seasons: int, person: Optional[str] = None,
     `account` since his last deliberation, and once a season the host's faction line. `ask(situation) -> int` is his pick of one of the questions asked of him
     (`development_space`'s), the first where `None`. Prints `content_hash` and, last, `ENDING <name> <kind>` where the run ended on one (B34.20, `IS-B3-GO-02`: the kind is the row's `kinds`, from the seat's side; before it,
     his `chronicle` and his whole `account`, and nothing of the antecedents `endings_reached` computes, which stay host-side until `reveal`, B38).
-    THE STOPS (B34.19, `U5a_CORE_owed_edits` §F): the run's own, read through `scenarios.run`'s `ending`: a reached realm ending stops it only where the seat has no continuation
-    (a victory ends it for every seat, v17 S8; any other is recorded, printed as `realm ending reached`, and the run plays on); a dead seat with no continuation stops it (`line_extinct`),
+    THE STOPS (B34.19, `U5a_CORE_owed_edits` §F): the run's own, read through `scenarios.run`'s `ending`: a reached victory stops it for every seat
+    (v17 S8; any other ending is recorded, printed as `realm ending reached`, and the run plays on); a dead seat with no continuation stops it (`line_extinct`),
     with one the line says `re-seated`; and `seasons` stops it. No reveal is printed (B38). Returns `scenarios.run`'s dict, with `recorded`, the realm endings reached. Nothing here writes the world: the readers are `decision/sheet.py`'s."""
     from . import scenarios as SC                      # lazy: scenarios imports this module
     row = SC.SCENARIOS[name]

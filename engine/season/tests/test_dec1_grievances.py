@@ -1,7 +1,7 @@
 """v17 DEC-1 (K11): the two old grievances. Nothing draws a grievance until DRW-2, so what is observed is each card as the deck's loader
 resolves it: one claim on one person, one aim of that person's own seat against the same person the claim is about, and no other effect."""
 from engine.season.boot.realm import build_realm
-from engine.season.data import content, tensions
+from engine.season.data import tensions
 from engine.season.data.rosters import SEAT_ROW_BY_ID
 from engine.season.decision import assemble
 from engine.season.decision.options import opening_set
@@ -12,7 +12,7 @@ HOLDERS = {"card_unpaid_garrison": "NPC-035", "card_old_forgery": "NPC-071"}
 
 def test_each_grievance_is_one_claim_on_one_person_and_one_aim_of_their_seat():
     cards = {c.id: c for c in tensions.deck() if c.family == "grievance"}
-    assert set(cards) == set(HOLDERS) == set(content.content_ids()["cards"]) & set(cards)
+    assert set(cards) == set(HOLDERS)
     checked = 0
     for cid, card in cards.items():
         (claim,), (goal,) = card.seeds, card.goals

@@ -34,7 +34,7 @@ from ..data.rosters import (SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
-from ..data.geography import geography
+from ..data.geography import geography, ruins
 from ..data.pursuits import temperament_pursuits
 from ..loop.effects import EFFECTS
 from ..loop.effects_information import _addressed
@@ -307,7 +307,7 @@ def _settlement_block(ven: dict, sid, block, where: str, blocks: dict) -> None:
     """One fragment's per-settlement block, checked against geography and the settlement's type, into `blocks`."""
     def refuse(what: str, needs: str):
         raise Unspecified(f"{where}: {what}", where, needs=needs, law="X1 -- a settlement's own quarters and buildings")
-    places = _load(GEOGRAPHY)["settlements"]
+    places = geography()["settlements"]          # the cached reading: one block is checked per settlement, and the file is not parsed once for each
     if sid not in places:
         refuse("no settlement of the geography file", "a geography code, `S-nnn`")
     if sid in blocks:
@@ -1048,12 +1048,17 @@ def seed_seat_news(w: World) -> list:
     return written
 
 
+def _as_heard(seed) -> object:
+    """The value a seeded claim (`data/claims_seed.py`'s row, a fragment's or a card's) is held at. A `value: true` under a DEED kind is written as `1`:
+    `True` there is a deed claim (`person_q.is_deed`), which would make the row's subject the doer of its predicate, and what a person remembers is
+    not an act anybody did. Any other predicate (`bond:kin`) keeps `True`, which its readers ask for."""
+    return 1 if seed.value is True and seed.predicate in DEED_KINDS else seed.value
+
+
 def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> list:
     """WHAT THE CONTENT FRAGMENTS PUT IN PEOPLE'S HEADS AS THE WORLD IS MADE (ROY-1; K07a, W03), and what is heard of an empty seat.
 
-    (1) Each `claims/*.yaml` row (`data/claims_seed.py`) is one claim on each of its holders, and on nobody else. A `value: true` under a DEED kind
-    is written as `1`: `True` there is a deed claim (`person_q.is_deed`), which would make the row's subject the doer of its predicate, and what a
-    person remembers is not an act anybody did. Any other predicate (`bond:kin`) keeps `True`, which its readers ask for. A holder a `cap` left unseated is skipped (`partial`), and so is a document whose holder it is; in a whole realm a holder with no person is refused.
+    (1) Each `claims/*.yaml` row (`data/claims_seed.py`) is one claim on each of its holders, and on nobody else, its value `_as_heard`. A holder a `cap` left unseated is skipped (`partial`), and so is a document whose holder it is; in a whole realm a holder with no person is refused.
     (2) For each row of `seat_rows` with a null `holder:`, every holder of a seat above it (`state/gate.py::purview_reaches`) and everyone who may
     claim it by title (`may_claim`)
     holds its founding claim (`SEAT_FOUNDING_KINDS`), which `person_q.vacant_named` reads as empty: `world_q.vacancies` offers a seat only to one who
@@ -1084,7 +1089,7 @@ def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> l
                 raise Unspecified(f"seeded claim {claim.id!r} names the holder {holder!r}, who is not in the cast this realm built",
                                   "claims/*.yaml", needs="a holder from the built cast", law="X0 -- a holder is a case id in the cast")
             if claim.record is None:
-                tell(pid, f"c_seed_{pid}_{claim.id}", claim.subject, claim.predicate, 1 if claim.value is True and claim.predicate in DEED_KINDS else claim.value)
+                tell(pid, f"c_seed_{pid}_{claim.id}", claim.subject, claim.predicate, _as_heard(claim))
         if claim.record is None:
             continue
         holder = f"p_{_slug(claim.holders[0])}" if claim.holders else None
@@ -1116,7 +1121,7 @@ def seed_grievance(w: World, seeds: tuple, person_of: dict) -> None:
         for case in sorted(seed.holders):
             pid = person_of.get(str(case))
             if pid in w.persons:
-                w.persons[pid].ledger.append(Claim(f"c_wrong_{pid}_{seed.id}", pid, seed.subject, seed.predicate, seed.value, landing_floor(w)[0] - 1,
+                w.persons[pid].ledger.append(Claim(f"c_wrong_{pid}_{seed.id}", pid, seed.subject, seed.predicate, _as_heard(seed), landing_floor(w)[0] - 1,
                                                    CHANNEL_CLAIM_SOURCE["reach"], w.fixtures.get("confidence_default"), "own"))
 
 
@@ -1906,10 +1911,10 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
 
     # -- the authored layers: quarters, then buildings -------------------------
     # ⚠ A SETTLEMENT WITH NO VENUE ROW WOULD SILENTLY HOLD NOBODY, so an unknown type RAISES
-    # rather than defaulting. `venues.yaml` covers all seven types the geography uses and a
+    # rather than defaulting. `venues.yaml` covers every type a peopled settlement has and a
     # validator asserts that; this is the second reading of the same rule, at the call site.
     buildings_at: dict = defaultdict(list)
-    peopled = {sid: s for sid, s in geo["settlements"].items() if not s.get("unpeopled")}    # MAP-1: an unpeopled place is a rung and its ground Site (SIT-1)
+    peopled = {sid: s for sid, s in geo["settlements"].items() if sid not in ruins()}    # MAP-1: an unpeopled place is a rung and its ground Site (SIT-1)
     for sid, s in peopled.items():
         kind = s["type"]
         if kind not in ven["buildings"]:

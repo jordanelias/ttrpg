@@ -214,7 +214,7 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if seat not in seats:
         return NO_CHANGE
     # B21.14 (BIND_C edit 7): A PARTIAL CLAIM TAKES EACH SEAT PROVISIONALLY -- opened with `_provisional_term`, under the claim basis.
-    # Jordan 2026-12-24 (verb design, change 5): A PROVISIONAL CLAIM KEEPS THE TITLE, so when the term lapses the heir can claim again; only a seat
+    # v17 L6 (ED-FA-0080) (verb design, change 5): A PROVISIONAL CLAIM KEEPS THE TITLE, so when the term lapses the heir can claim again; only a seat
     # taken outright lays it down. At the control the term is none, and a Partial is a Success.
     term = _provisional_term(w, a) if _provisional(res) else None
     held = [t for t in by if passes_a_seat(w.offices[t.object])] if term is None else []
@@ -477,7 +477,7 @@ def _eff_pardon(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     end himself, `RELEASABLE_KINDS`), and never an `oblige` (D-5: no obligee-side closer of an
     obligation, #453 §8.3): a pardon lifts custody and a ban, never service, and writes no verdict.
 
-    Jordan 2026-12-24: THE SEAT'S OWN DECISION, NEVER DRAWN (the row is `brute: seat`), so the man pardoned has
+    v17 L6 (ED-FA-0080): THE SEAT'S OWN DECISION, NEVER DRAWN (the row is `brute: seat`), so the man pardoned has
     no say in it. It is formed on a restrained person; nothing yet gives a reason for mercy.
 
     THE CLOSURE BASIS (the entry's): `state/gate.py`'s `determination` closes a `detain`/`ban` only

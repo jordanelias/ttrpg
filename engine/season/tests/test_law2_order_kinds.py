@@ -1,7 +1,10 @@
 """v17 LAW-2 (K08 data): the five kinds of order. ORD-1 is the first reader and judges obedience; until then what is observed is the loaded rows
 against the verb table the game runs on, and that each kind is addressed to one person (`13_content.md` D3)."""
+import pytest
+
 from engine.season.data import content
 from engine.season.data.verbs import VERB_TABLE
+from engine.season.gaps import Unspecified
 
 # the deed each agreed kind names (`04_first_content.md` §3)
 DEEDS = {"carry_word": "tell", "send_grain": "transfer", "mend": "restore", "attend": "move", "muster": "march"}
@@ -16,3 +19,5 @@ def test_every_agreed_order_kind_names_a_deed_the_game_performs_and_one_addresse
         assert o.args[0] == "person", f"{kid}: the first argument is the one named person it is sent to"
         checked += 1
     assert checked == len(DEEDS)
+    with pytest.raises(Unspecified, match="one named person"):
+        content.parse_order_kinds({"ids": ["x"], "order_kinds": [{"id": "x", "deed": "march", "args": ["garrison", "place"], "obeyed": "y"}]})

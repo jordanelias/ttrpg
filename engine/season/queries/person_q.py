@@ -57,7 +57,7 @@ from ..data.requires import (
 )
 from ..data.verbs import NO_PRECONDITION, VERB_TABLE
 from ..data.rosters import (
-    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, PERSON_PREDICATES, WRONGED_NAMED_KINDS, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
+    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
 from ..data.rosters import band_reached, clocks            # B21d.02: the clock rows `believed_clock` folds
@@ -1056,18 +1056,33 @@ def charge_offence(ledger, matter: str, said) -> tuple:
     A charge that is a DEED names the offence whose row lists its kind; a deed no row lists is no wrong to try and opens no case. A PAIRED deed (`person.died`, `body.changed`: the claim's subject may be the
     doer or the one it was done to) is charged only on a claim the ledger names `matter` as doing (`attributed_deeds`: the same deed about the same subject), so a death with no hand seen behind it charges nobody. A charge that is no deed
     (`exists:`, a cell, a `concluded:`), a confession (it names no offence of itself) and no charge at all name none and open as before. [ASSUMPTION; medium; Jordan to correct]
-    NOT ASKED YET: the rows' other conditions (laying waste only outside a declared war, unlawful holding only without a warrant, wounding not in an accepted challenge), and who did an UNPAIRED deed: a
-    captive's own `person.captured` claim reads as theirs. `resisting_arrest` CANNOT BE CHARGED AT ALL: its claim names the officer, never the man who resisted
-    (`rosters.yaml: wronged_named_kinds`). TWO OTHER ROWS COMPUTED PLAY CAN HARDLY CHARGE: `defying_order` (the `compliance.withheld` claim is about the writ, not the defier) and a wounding in
-    which both men bled, to a bystander (one sighting lands on one of them, `deed_doer`'s limit)."""
+    A `PERSON_SUBJECT_KINDS` deed an offence lists (`person.captured`) is claimed about both its ends too, the captive as well as the captor, and is charged on the same terms: only where the holder saw
+    `matter` do it (`_seen_doing`).
+    NOT ASKED YET: the rows' other conditions (laying waste only outside a declared war, unlawful holding only without a warrant, wounding not in an accepted challenge). TWO ROWS COMPUTED PLAY CAN HARDLY
+    CHARGE: `defying_order` (the `compliance.withheld` claim is about the writ, not the defier) and a wounding in which both men bled, to a bystander (one sighting lands on one of them, `deed_doer`'s limit)."""
     if not isinstance(said, Said) or not is_deed(said) or said.predicate.startswith(CONFESSION_FAMILY):
         return True, None
-    if said.predicate in WRONGED_NAMED_KINDS and said.subject == matter:      # the claim is about the man wronged: the officer is not tried for the arrest he was resisted in
-        return False, None
     if said.predicate in PAIRED_KINDS and not any(c.predicate == said.predicate and c.subject == said.subject for c in attributed_deeds(ledger, matter)):
         return False, None
     row = next((o for o in offences() if said.predicate in o.events), None)
-    return row is not None, row.id if row is not None else None
+    if row is None or (said.predicate in PERSON_SUBJECT_KINDS and not _seen_doing(ledger, matter, said.predicate)):
+        return False, None
+    return True, row.id
+
+
+def _seen_doing(ledger, who: str, kind: str) -> bool:
+    """DID THE HOLDER SEE `who` DO A DEED OF `kind`, which is claimed about everyone and everything at its ends: in the pass that left him a claim of it about `who`, he saw `who` act, at a stratum of the
+    kind, on another end of it that did no such thing itself (`_seen_index`' acted-on map; a sighting of a capture lies on the captive or on the custody seat). Two who struck each other in the lap look
+    alike, so neither is named by the blows (`deed_doer`'s rule). A told claim carries no hand for such a kind, so it names nobody.
+    A FINDER WHO LEARNS THE HAND LATER is left only what he lacked (`loop/witness.py::_found_claims`): the claim about the doer lands alone in its pass, and the other ends are the ones he already held."""
+    acted_on = _seen_index(ledger)[3]
+    ends = {(c.subject, c.when, c.lap) for c in ledger if c.predicate == kind and not c.chain}
+    held = {subject for subject, _, _ in ends}
+
+    def struck(actor, when, lap) -> set:
+        here = {subject for subject, *at in ends if at == [when, lap]}
+        return {end for end, stratum in acted_on.get((actor, when, lap), ()) if end != actor and stratum in _KIND_STRATA[kind] and end in (held if here == {actor} else here)}
+    return any(not struck(end, when, lap) for subject, when, lap in ends if subject == who for end in struck(who, when, lap))
 
 
 def listed_wrong(ledger, matter: str) -> Optional[tuple]:
@@ -3116,6 +3131,20 @@ def believed_holder(p: Person, x: str, at: Optional[int] = None) -> Optional[str
     still names the dead holder."""
     best = believed_holder_claim(p, x, at)
     return None if best is None else best.value
+
+
+def heard_dead(ledger, who: Optional[str], since: tuple) -> bool:
+    """DOES `ledger` SAY `who` DIED, at `since` (a `(when, lap)`) or after: an `exists:Person` claim on him that reads false, or a `person.died` claim about him. A killing is claimed about the
+    KILLER too (`deed_doer`), so the `person.died` claim alone does not say he is the one who died where the holder saw `who` strike in that pass, or where the same pass says somebody else is no more
+    (news from afar shows no hand). World-free."""
+    exists = KNOWN_PERSON_CLAIM.get("predicate")
+    acting = _seen_index(ledger)[1]
+    gone = {(c.when, c.lap, c.subject) for c in ledger if c.predicate == exists and not c.value}
+
+    def killer(c) -> bool:
+        at = (c.when, c.lap)
+        return any(a == who and st in _KIND_STRATA[PERSON_DIED] for a, st in acting.get(at, ())) or any(g[:2] == at and g[2] != who for g in gone)
+    return any(c.subject == who and (c.when, c.lap) >= since and ((c.predicate == exists and not c.value) or (c.predicate == PERSON_DIED and not killer(c))) for c in ledger)
 
 
 def era_known(p: Person, head_seats: tuple, open_kinds: tuple = ()) -> tuple:
