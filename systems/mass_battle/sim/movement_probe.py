@@ -80,9 +80,10 @@ def fight_bouts(ua, ub):
     return res
 
 
-def far_holder():
-    """A small enemy a long way off, holding: something for the measured side to advance on."""
-    return army('B', 'B', [unit('heavy_infantry', 40, 100, 1, stance='hold')])  # [JUSTIFIED: the probe's own far-off body]
+def far_holder(col_shift=0):
+    """A small enemy a long way off, holding: something for the measured side to advance on. `col_shift` moves it along
+    the columns."""
+    return army('B', 'B', [unit('heavy_infantry', 40, 100 + col_shift, 1, stance='hold')])  # [JUSTIFIED: the probe's own far-off body]
 
 
 def speeds(seed, fields):
@@ -144,28 +145,42 @@ def longleg(seed, fields):
 
 
 def route_then_file(seed, fields):
-    su = unit('heavy_infantry', 200, 100, -1, discipline=5)  # [JUSTIFIED: the probe's own body]
-    sib = unit('heavy_infantry', 200, 140, -1, discipline=5)  # [JUSTIFIED: the probe's own body]
-    ar, ac = su._node_anchor
-    su.orders = (Order('immediate', {'route': ((ar, ac - 6),)}),)  # [JUSTIFIED: the probe's own route]
-    ua = army('A', 'A', [su, sib])
-    ub = far_holder()
-    cols = []
-    # patches the engine: `orchestration.turn_to_face_aggressors` is wrapped to read the unit's column once a tick,
-    # and put back afterwards
-    real = orch.turn_to_face_aggressors
+    """A unit with a sibling finishes a route 6 cells to one side, then advances: once with the enemy ahead of the
+    column it deployed on, once with the enemy ahead of the column its route ends on."""
+    side = -6  # [JUSTIFIED: the probe's own route]
 
-    def hook(a, b):
-        r = real(a, b)
-        cols.append(round(su._node_anchor[1] - ac, 2))  # [JUSTIFIED: print rounding]
-        return r
-    orch.turn_to_face_aggressors = hook
-    try:
-        with seeded('rtf', seed):
-            run_battle(ua, ub, max_ticks=18)  # [JUSTIFIED: the probe's own run length]
-    finally:
-        orch.turn_to_face_aggressors = real
+    def go(enemy_shift, ticks):
+        """The unit's column offset from deployment at each tick, and the tick its route ended (None: it did not)."""
+        su = unit('heavy_infantry', 200, 100, -1, discipline=5)  # [JUSTIFIED: the probe's own body]
+        sib = unit('heavy_infantry', 200, 140, -1, discipline=5)  # [JUSTIFIED: the probe's own body]
+        ar, ac = su._node_anchor
+        su.orders = (Order('immediate', {'route': ((ar, ac + side),)}),)
+        ua = army('A', 'A', [su, sib])
+        ub = far_holder(enemy_shift)
+        cols, ended = [], []
+        # patches the engine: `orchestration.turn_to_face_aggressors` is wrapped to read the unit's column once a tick,
+        # and put back afterwards
+        real = orch.turn_to_face_aggressors
+
+        def hook(a, b):
+            r = real(a, b)
+            cols.append(round(su._node_anchor[1] - ac, 2))  # [JUSTIFIED: print rounding]
+            if su.route and su._route_idx >= len(su.route):
+                ended.append(len(cols))
+            return r
+        orch.turn_to_face_aggressors = hook
+        try:
+            with seeded('rtf', seed):
+                run_battle(ua, ub, max_ticks=ticks)
+        finally:
+            orch.turn_to_face_aggressors = real
+        return cols, (ended[0] if ended else None)
+
+    cols, _end = go(0, 18)  # [JUSTIFIED: the probe's own run length]
     print('ROUTE-THEN-ADVANCE column offset from deployment per tick (route ends at -6):', cols)
+    cols, end = go(side, 30)  # [JUSTIFIED: the probe's own run length]
+    print("ROUTE-THEN-ADVANCE, enemy ahead of the route's end: column offset from deployment, by tick, from the tick the "
+          'route ends:', {t: cols[t - 1] for t in range(end, len(cols) + 1, 2)} if end else 'the route did not end')  # [JUSTIFIED: every second tick]
 
 
 def routstand(seed, fields):

@@ -131,7 +131,7 @@ The first draft proposed that a unit's flank be covered by the unit beside it. T
 stand draws were made for flank strikes, 31 of them on the middle units; with fix 1 of section 6 there are none.
 The draws came from units side-slipping and skewing, not from a line being a line. With the two lines half a unit
 out of step (three against four), the middle units were drawn 60 times at `ff0896b6`, 40 of those as struck in the
-rear, and 14 times with fix 1.
+rear, and 14 times with fix 1, 9 of those as struck in the rear.
 
 **The question that remains.** A contact is read as a flank strike when the bearing between the two bodies' cells
 in that contact is 45 degrees or more off the struck unit's front (`orchestration._contact_face`), and a test
@@ -192,8 +192,8 @@ waypoint is given up when a bout's ticks pass without the unit coming nearer to 
 **Fix 2, built, measured and withdrawn.** The wheel's zero was moved from the first bearing to the deployed front.
 It repaired the case it was built for: an attacker laid abeam of its target stopped being drawn as flanked (30
 draws in 30 fields before, none after). It also made units in a line swing toward the centre of a target lying to
-one side: in the three-against-four fight of section 3 the middle units were drawn 51 times, against 5 with fix 1
-alone. Two narrower aims (the enemy's cells in front of the unit; no turn while any enemy is in front) gave 60 and
+one side: in the three-against-four fight of section 3 the middle units were drawn as struck in flank 51 times, against 5
+with fix 1 alone (14 counting the 9 read as struck in the rear). Two narrower aims (the enemy's cells in front of the unit; no turn while any enemy is in front) gave 60 and
 more. The defect stands, reported in part 1 (A7b, A10b), and its repair is question 2 (b) of section 7.
 
 **Fix 5, built, measured and withdrawn.** A broken unit was made to deliver no stand shock and to count as no
@@ -213,7 +213,10 @@ stand against the unit it broke in 20 of 20 fields, from 7 with no order and 15 
 
 **Measured, before and after.** The instruments are in the tree, hand-run and in no gate:
 `systems/mass_battle/sim/movement_probe.py` and `systems/mass_battle/sim/cannae_probe.py`. Before is `ff0896b6`;
-after is this branch.
+after is this branch. One row has no instrument in the tree: the share of fields won at two to one, and with it
+the figures for fix 5 above, came from a diagnostic run that is not kept (200 fields keyed one by one on the two
+believed fields of `engine/season/tests/test_march.py::_small_field`, a commander told the defence is 1 and told
+it is 4).
 
 | instrument | before | after | fix |
 |---|---|---|---|
@@ -250,10 +253,16 @@ after is this branch.
   body's centre, so fix 1 holds a column only while no cell is halted (read from the code at the review; not run).
 - A waypoint never once approached is given up after 17 ticks, one short of a bout. A Discipline 2 body can be
   given a route longer than it can march in the field (the budget is reckoned at the troop's undegraded speed, by
-  the existing rule). An over-long route is still cut at issue and reported in the trace, where `ED-1096` says it
+  the existing rule), and so can any unit ordered late: a route given in the last bout is still budgeted for the
+  whole field. An over-long route is still cut at issue and reported in the trace, where `ED-1096` says it
   should be refused when the order is written; that waits on what a waypoint is measured from (section 4).
 - The workbench's multi-turn loop (`systems/mass_battle/sim/multi.py`) never tells an army how long its field is,
   so a route there is still budgeted for one bout. Nothing there issues a route.
+- The side a sweep goes round is still chosen from the unit's corner column at deployment
+  (`Unit._sweep_goal`), the same corner-for-centre slip as defect 1. No role and no standing order carries a sweep,
+  so nothing reaches it in play.
+- Read at the review and not run: a unit that has turned in on an enemy steers for the column it holds again once
+  the turn-in rule lets go of it, as it steered for its deployment column before.
 
 **Cannae staged again**, after the fixes (30 seeds an arm; before in brackets):
 

@@ -1243,9 +1243,11 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             if self.route:
                 trace_event('route_abandoned', reason=('yield' if self.yield_active else 'retreat'),
                             idx=self._route_idx, remaining=len(self.route) - self._route_idx)
+                running = self._route_idx < len(self.route)
                 self.route = ()
                 self._route_idx = 0
-                self._held_col = self.centroid()[1]   # the column the body stands on when the route is given up
+                if running:   # a route still running is given up where the body stands; one already finished left its column, and keeps it
+                    self._held_col = self.centroid()[1]
             return None
         route = self.route
         idx = self._route_idx
@@ -1272,6 +1274,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         # Reached, or dropped: on to the next waypoint.
         idx += 1
         self._route_idx = idx
+        self._route_wait_idx = None   # the count was the passed waypoint's: a cursor set back to it later starts a fresh one
         if idx >= len(route):
             self._held_col = cc   # the column it stands on when the route ends (reached, or its last waypoint given up)
             return None

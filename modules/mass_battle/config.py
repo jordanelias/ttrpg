@@ -447,10 +447,11 @@ ROUTE_WAYPOINT_EPS = 0.5
 # paraphrases them). That audit reads the maximum ticks as the whole multi-turn battle's, not one turn's. DERIVED from TICKS_PER_PHASE (not a second independently-asserted
 # magnitude): 3 phases/engagement is the same "limit of three phases per simultaneous engagement per turn" convention
 # run_battle's own max_ticks=18 default already encodes. The maximum ticks in the BATTLE are this times the bouts the
-# field may run to: since B19.22 a field is up to `max_bouts` bouts (`massbattle._run_and_grade`), and a standing order
-# fires once in it, so `Unit._route_speed_budget` multiplies this by the army's `max_bouts` (1 for a bare run_battle,
-# which is one bout). It is also, by itself, how many ticks without coming closer to a waypoint `_resolve_route_goal`
-# allows before dropping it.
+# field may run to: since B19.22 a field is up to `max_bouts` bouts (`massbattle._run_and_grade`), so
+# `Unit._route_speed_budget` multiplies this by the army's `max_bouts` (1 for a bare run_battle, which is one bout).
+# Every route order is budgeted for the whole field whenever it is issued: one issued late, at a later window, is still
+# budgeted for all of it, not for the bouts left. It is also, by itself, how many ticks without coming closer to a
+# waypoint `_resolve_route_goal` allows before dropping it.
 ROUTE_BUDGET_TICKS = 3 * TICKS_PER_PHASE  # [canonical: mass_battle_v30.md §A.7 — 18-tick battle (3 phases x 6); Jordan direction — "limit of three phases per simultaneous engagement per turn"]
 
 # [A2, ED-MB-0067 Part A — "Order conditions limited to what the unit can know"] core/contact.py's
