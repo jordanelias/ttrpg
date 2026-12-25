@@ -884,8 +884,8 @@ def options(q) -> dict:
       absent_men    the men the army holds out of its line (injured and fled, `absent`), a count; they still count against their cohort (B22.02)
       muster_room   whether `step('recruit')` has a command (the army is under its doctrine's target), `surplus` whether `step('discharge')` has (B22.18): the one reading the menu and the
                     muster's cells both ask
-      unformed, unassigned, understrength, off_doctrine   whether `step('form')`, `step('assign')`, `step('disband')` and `step('order')` have a command (B22.24: trained troops of a kind with more men than its units hold
-                    under the ceiling and a free slot; trained troops with a unit of their kind that has room; a unit under `UNIT_ROUT_FLOOR` men; a unit off its doctrine row or the footing not the one wanted, `q.footing_wanted`)
+      unformed, unassigned, understrength, off_doctrine   whether `step('form')`, `step('assign')`, `step('disband')` and `step('order')` have a command (B22.24: trained troops of a kind with `UNIT_ROUT_FLOOR` men or more past what its
+                    units hold under the ceiling and a free slot; trained troops with a unit of their kind that has room; a unit under `UNIT_ROUT_FLOOR` men; a unit off its doctrine row or the footing not the one wanted, `q.footing_wanted`)
       footing_wanted  the footing the host's war wants (`q.footing_wanted`), read back (B22.25)
       advisories    ((kind, subject, have, floor), ...) -- a unit under `MIN_CELLS_PER_UNIT` x `CELL_FLOOR`
                     troops is under the ruled minimum of four cells (`unit_routs`, the kind's name kept), a record

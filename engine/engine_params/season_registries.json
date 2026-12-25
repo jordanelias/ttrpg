@@ -13524,7 +13524,7 @@
             "basis": "purview",
             "conjunct": "authority"
           },
-          "requires_typed_note": "v11 CP-T04-02: `seize`'s and `requisition`'s ONE CONJUNCT, `authority` -- the exercised seat's purview reaches the subject's place (`state/gate.py::purview_reaches`): a seat orders only the line that stands inside the tier it holds. No form, operand or stem is added. THE ORDER'S `role` AND `retreat_at` ARE NOT OPERANDS and no cell binds them: they ride the payload as `challenge`'s `stakes` does, ranged over their closed sets by `rosters.yaml: choice_sourced`. [ASSUMPTION; medium; Jordan to correct; revert: `requires_typed: none`, under which any dispatcher marshals any place.]",
+          "requires_typed_note": "v11 CP-T04-02: `seize`'s and `requisition`'s ONE CONJUNCT, `authority` -- the exercised seat's purview reaches the subject's place (`state/gate.py::purview_reaches`): a seat orders a battle only at a place inside the tier it holds, so an attacker without a realm-wide seat orders none abroad (v17 ARMY/3's limit). No form, operand or stem is added. THE ORDER'S `role` AND `retreat_at` ARE NOT OPERANDS and no cell binds them: they ride the payload as `challenge`'s `stakes` does, ranged over their closed sets by `rosters.yaml: choice_sourced`. [ASSUMPTION; medium; Jordan to correct; revert: `requires_typed: none`, under which any dispatcher marshals any place.]",
           "writes": [
             "Record.exists"
           ],

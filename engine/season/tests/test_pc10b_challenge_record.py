@@ -478,6 +478,15 @@ def test_a_second_challenge_is_refused_while_one_is_open():
     assert _kinds(_say(w, d, aid="ch2")) == ["challenge.issued"]
 
 
+def test_a_call_out_never_heard_bars_the_next_for_the_window_only():
+    """He left before the lap was witnessed, so nothing served it and nothing reads it declined; it barred every later call-out of him, for ever."""
+    w, d, _ = _spoken()
+    w.persons[ACC].ledger[:] = [c for c in w.persons[ACC].ledger if c.subject != SPOKEN]
+    assert world_q.served_at(w, SPOKEN, ACC) is None and _kinds(_say(w, d, aid="ch1")) == ["challenge.refused"]
+    w.tick += w.fixtures.get("challenge_answer_ticks") + 1
+    assert _kinds(_say(w, d, aid="ch2")) == ["challenge.issued"]
+
+
 def test_a_lapsed_challenge_is_closed_to_the_prompt_and_the_fold():
     w, d, _ = _spoken()
     ticks = w.fixtures.get("challenge_answer_ticks")

@@ -1476,7 +1476,7 @@ verbs:
           relation:  "names:actor"
         - form:      relation
           of:        subject
-          relation:  answerable      # REFUSE/2: `challenge_open`, the prompt's and the effect's reading, asked before the fight
+          relation:  answerable      # REFUSE/2: `challenge_open`, the prompt's reading, asked before the fight
         - form:      relation
           of:        to
           relation:  with
@@ -1639,7 +1639,7 @@ verbs:
       of:        subject
       basis:     purview
       conjunct:  authority
-    requires_typed_note: "v11 CP-T04-02: `seize`'s and `requisition`'s ONE CONJUNCT, `authority` -- the exercised seat's purview reaches the subject's place (`state/gate.py::purview_reaches`): a seat orders only the line that stands inside the tier it holds. No form, operand or stem is added. THE ORDER'S `role` AND `retreat_at` ARE NOT OPERANDS and no cell binds them: they ride the payload as `challenge`'s `stakes` does, ranged over their closed sets by `rosters.yaml: choice_sourced`. [ASSUMPTION; medium; Jordan to correct; revert: `requires_typed: none`, under which any dispatcher marshals any place.]"
+    requires_typed_note: "v11 CP-T04-02: `seize`'s and `requisition`'s ONE CONJUNCT, `authority` -- the exercised seat's purview reaches the subject's place (`state/gate.py::purview_reaches`): a seat orders a battle only at a place inside the tier it holds, so an attacker without a realm-wide seat orders none abroad (v17 ARMY/3's limit). No form, operand or stem is added. THE ORDER'S `role` AND `retreat_at` ARE NOT OPERANDS and no cell binds them: they ride the payload as `challenge`'s `stakes` does, ranged over their closed sets by `rosters.yaml: choice_sourced`. [ASSUMPTION; medium; Jordan to correct; revert: `requires_typed: none`, under which any dispatcher marshals any place.]"
     writes:      ["Record.exists"]
     writes_note: "`challenge`'s, `issue`'s and `petition`'s column: ONE `(Record, exists)` write through `_mint_document`, the one mint, with the marshal's `hold` riding on the Record's receipt (admitted as `T-m`, `create_record`'s). The Record is kind `standing_order` (`rosters.yaml: record_kinds`: `at` the subject, `role`, `retreat_at`). It is WRITTEN ONCE AND NEVER CHANGED: a newer order is a second Record, and `field_input` reads, per side, the one whose holder edge is newest (`since`; ties, later in `w.tenures`); older orders are ignored, not deleted. The `(Record, exists)` matrix row is the tree's. Each order adds one `hold` to its holder's budget (`decision/budget.py`), H-92's known drift, named and not new."
     emits:       ["order.marshaled"]

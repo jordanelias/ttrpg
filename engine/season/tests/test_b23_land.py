@@ -83,6 +83,7 @@ def test_a_peace_offered_between_enemies_is_no_leave_and_an_ally_keeps_his():
 
     w = at_war(CROWN, DUCHESS, ACTOR)
     paper(w, "pc", DUCHESS, DUCHY_SEAT, ACTOR, form="peace")
+    paper(w, "px", DUCHESS, DUCHY_SEAT, ACTOR)              # nor any other paper on it
     assert not world_q.passage_granted(w, CROWN, HAFENMARK, TOWN) and not world_q.passage_granted(w, HAFENMARK, CROWN, "set_s_001")
     assert world_q.occupies(w, TOWN, CROWN) and world_q.occupying_faction(w, SEAT, TOWN) == CROWN
 
@@ -90,6 +91,8 @@ def test_a_peace_offered_between_enemies_is_no_leave_and_an_ally_keeps_his():
     w.add_tenure(Tenure("t_ally", ACTOR, paper(w, "al", duke, duke_seat, ACTOR), "hold", since=w.tick))
     assert _fold(w, Act(id="cw_ally", actor=ACTOR, verb="commit", payload={"subject": "prop:war"})) == ["commitment.made"]
     paper(w, "pa", ACTOR, SEAT, DUCHESS, form="peace")
+    w.add_tenure(Tenure("t_foe", ACTOR, paper(w, "aa", DUCHESS, DUCHY_SEAT, ACTOR, form="peace"), "hold", since=w.tick))      # the enemy's peace in his hand moves him to no side
+    assert world_q.side_in(w, w.persons[ACTOR], "prop:war") == varfell
     assert not world_q.passage_granted(w, HAFENMARK, CROWN, "set_s_001")
     assert world_q.passage_granted(w, varfell, CROWN, "set_s_001"), "control: the ally's covenant grants none"
 

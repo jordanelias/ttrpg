@@ -61,7 +61,7 @@ from ..data.rosters import CHALLENGER_KEY           # PREMISE-CHECK: a dead chal
 from ..data.rosters import is_warrant              # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
-from ..data.instruments import ACCORD_FORM, INSTRUMENTS, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
+from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
 from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.verbs import KIND_VERB
 from .person_q import instrument_ground, instrument_parties, kept
@@ -3455,15 +3455,15 @@ def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> b
     factions and an addressee who HOLDS A LIVE SEAT OF THE OTHER (`World.seat_holds`, `seat_faction`; membership alone is not a seat, so an unseated
     member cannot lift his faction's defence of its land), whose `terms` Proposition names `faction` or `rung` (its `subject` or `value`; CP-T09-03's
     alliance and passage shape), in force while the maker and that addressee both hold a live `commit` to the terms (`_eff_covenant`: "in force when both
-    holders are committed"); either's `release` closes it. Terms that are a WAR the two wage on each other are a peace offered: their commits are to the war and no
-    consent to the paper, so it grants no leave. Computed when asked, stored nowhere; False in every world no covenant has been made in."""
+    holders are committed"); either's `release` closes it. A peace grants none, nor does any paper between two who fight on the two sides of the war it names: their
+    commits are to the war and no consent to the paper. Computed when asked, stored nowhere; False in every world no covenant has been made in."""
     TRACE.query("passage_granted", "resolver")
     pair = {faction, holder_faction}
     for rid, rec in w.records.items():          # an any-reading: the order of the records cannot move the answer
         if rec.kind != "dispensation":
             continue
         content = rec.subject_matter
-        if not isinstance(content, dict):
+        if not isinstance(content, dict) or content.get(FORM_KEY) in PEACE_FORMS:      # a peace offers to end a war: the oaths on its terms are the war's
             continue
         terms = w.propositions.get(content.get("terms"))
         if terms is None or not ({terms.subject, terms.value} & {faction, rung}):
@@ -6109,9 +6109,12 @@ def challenge_open(w: World, rec, pid: str) -> bool:
 
 def challenge_stands(w: World, challenger: str, who) -> bool:
     """Has `challenger` a call-out of `who` still open (`challenge_open`), landed or laughed off? A second to the same man is refused while it is (`_eff_challenge`), and so not
-    offered (`disputes_held`)."""
+    offered (`disputes_held`). One he never heard (either of them left before the lap was witnessed) stands for the answer window from the day it was spoken."""
+    def heard_or_fresh(rid) -> bool:
+        spoken = w.first_event_naming(rid)
+        return served_at(w, rid, who) is not None or spoken is None or w.tick <= spoken.emitted_at + w.fixtures.get("challenge_answer_ticks")
     return any(r.kind == CHALLENGE_KIND and r.subject_matter.get(CHALLENGER_KEY) == challenger and who in addressees_of(r.subject_matter)
-               and challenge_open(w, r, who) for r in w.records.values())
+               and challenge_open(w, r, who) and heard_or_fresh(r.id) for r in w.records.values())
 
 
 def challenges_heard(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
@@ -7168,7 +7171,7 @@ def at_war(w: World, a: str, b: str) -> bool:
 def side_in(w: World, p: Person, W: str) -> Optional[str]:
     """WHICH PARTY OF THE WAR `W` (a `WAR_MOOD` Proposition's id) `p` FIGHTS FOR (B21b.14, CP-T09-03 (a), AM-F-12; [ASSUMPTION; medium; Jordan to correct; revert:
     drop `side_in` and the ally branch of `war_fields`]): `p`'s own faction where it is `W`'s `subject` or `value` (his own `commit`, `own_factions`); else the faction of
-    the seat that ISSUED a dispensation he holds, is addressed by and whose `terms` is `W` (`writs_addressed(held=True)`; the issuing seat through `issuing_seat`, the
+    the seat that ISSUED a dispensation, no peace, he holds, is addressed by and whose `terms` is `W` (`writs_addressed(held=True)`; the issuing seat through `issuing_seat`, the
     one reader `arrest` and the writ limb ask) -- an ally fights on the side that invited him -- where that faction is one of `W`'s two parties (a covenant from a
     third faction's seat names no side); else `None`. A pure read of what he holds: it does not ask that he accepted (`war_fields` asks his `commit`) nor that the war is
     live (`at_war`). The same instrument held by an enemy committer is a peace offer, not a side: his own faction answers first, and his `release` is his own act.
@@ -7185,7 +7188,7 @@ def side_in(w: World, p: Person, W: str) -> Optional[str]:
     for rid in writs_addressed(w, p, held=True):
         rec = w.records[rid]
         content = rec.subject_matter
-        if rec.kind != "dispensation" or not isinstance(content, dict) or content.get("terms") != W:
+        if rec.kind != "dispensation" or not isinstance(content, dict) or content.get("terms") != W or content.get(FORM_KEY) in PEACE_FORMS:
             continue
         seat = issuing_seat(w, rid)
         side = seat_faction(w, seat) if seat is not None else None
@@ -8012,8 +8015,8 @@ def disputes_held(w: World, p: Person, held: Optional[tuple] = None) -> tuple:
     owner), `wounded_with`'s precedent: the occasion is the grievance and the man together; without the
     filter a `challenge` on the stamp is refused `with=False`; nor a man he has already called out (`challenge_stands`), whom the fold would refuse. The cell's
     `with` stays world-only (IN-59): a challenge formed on a question's own referent is still the fold's to refuse.
-    Resolver-side and read-only: it reads `p`'s own ledger and pursuits, which ids are living persons and where they
-    stand. `()` for a man who holds no grievance beside him, and for a cohort, on either side (`challenge`'s `individual`
+    Resolver-side and read-only: it reads `p`'s own ledger and pursuits, which ids are living persons, where they
+    stand and his own open call-outs. `()` for a man who holds no grievance beside him, and for a cohort, on either side (`challenge`'s `individual`
     conjuncts: a population neither calls out nor is called out). `held` is `accusables_held(w, p)` where the caller already holds it (`questions_for`): one scan, not two."""
     held = accusables_held(w, p) if held is None else held          # the one owner of the dispute; a cohort holds none (`challenge`'s `individual` of `actor`)
     if not held:
@@ -10984,7 +10987,7 @@ def troubles(w: World, strands: Optional[tuple] = None) -> list:
     STATED LIMITS, each of the live world read over the old log. The Tenures an Event names are read from the live store, and a dead person's
     are dropped (`state/world.py`), so a war waged only by the dead is not listed, and one they opened dates from its oldest living commit.
     An occupation's commander is read by today's faction, so one whose commander has died or left is not listed or names the new side; its holder is
-    read back across a later `seize`, cession or surrender (`_holder_before_taking`) but not across a conferral or an inheritance. A joiner's commit counts only while he `may_wage`."""
+    read back across a later `seize`, cession or surrender (`_holder_before_taking`) but not across a conferral, an inheritance or a release. A joiner's commit counts only while he `may_wage`."""
     out: list = []
     standing: dict = {}                       # (kind, matter) -> its row's position in `out`
     for _, e, cond, matter, opening in _reader_marks(w, _StrifeReading(w)):
