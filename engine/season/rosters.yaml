@@ -6660,8 +6660,8 @@ tables:
     # cell that is not a number; `align_choice` reads the cells through `ALIGNMENT`. The cells are Jordan's (`BA1-cast-content`): each
     # authored cell is a declared mover of the realm hash.
     # BA1.04 (`IS-A-11` table (c.1), the draft uncorrected): the two cells the source authors, on `retreat_at`: its `never` is the tree's
-    # `none`, its `early` the earliest threshold `0.5` [ASSUMPTION: "never" is `none`; "early" is `0.5`; the source calls both cells
-    # "illustrative; the cells are Jordan's"; medium; Jordan to correct; revert: delete this block]. `0.25`, the fifteen `role` values
+    # `none`, its `early` the earliest threshold, now `0.9` (v17 ARMY/3) [ASSUMPTION: "never" is `none`; "early" is `0.9`; the source calls both cells
+    # "illustrative; the cells are Jordan's"; medium; Jordan to correct; revert: delete this block]. `0.75`, the fifteen `role` values
     # and `storm` carry no source cell and none is written. The source's `approach` cells wait on the PC lane's key (no `approach`
     # on the tree: the loader refuses it).
     choices:
@@ -6669,7 +6669,7 @@ tables:
         none:
           rigid_flexible: -0.4
           grandiose_humble: -0.3
-        "0.5":
+        "0.9":
           rigid_flexible: 0.3
           selfish_selfless: -0.2
     # §G's third term. ORDER IS SEMANTIC: `declared` is the default and the first arm, and every
