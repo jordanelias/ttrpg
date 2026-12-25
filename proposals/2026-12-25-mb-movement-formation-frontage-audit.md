@@ -18,6 +18,15 @@ disagrees with a statement, the report says so beside the statement.
 >
 > Please refer carefully to academic military work as well as military war games/board games/simulations as to the holistic and granular impacts on frontage, points of engagement, surrounding, formation sides, troop support, troop rotation, replenishing troops, etc.
 
+Two further instructions followed the same evening, verbatim:
+
+> For open rulings, have Opus carefully review against academic research, war games, historical military battles, and logical analyses of cells and units. Unshallow repository to find more context about overall direction of mass battle
+
+> Opus to decide on my behalf based upon what makes sense
+
+So the questions this audit and pull request #923 had held for Jordan are decided here, by an Opus reviewer, on that
+evidence, and recorded as rulings by delegation. Each remains his to reverse.
+
 ### How the statements are numbered in this report
 
 | # | the statement, shortened only for reference (the words above govern) |
