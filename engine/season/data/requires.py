@@ -224,6 +224,8 @@ COMPARATORS = {">=": lambda a, b: a >= b, "<=": lambda a, b: a <= b}
 # bindings: `decision/options.py` writes it onto a multi-seat Candidate's operands and reads it back
 # (`seat_of`), and `data/verbs.py::act_key` appends it to the id.
 VIA = "via"
+#: ED-FA-0059: the key a Candidate that answers a writ carries the issuing seat under (`Question.issuers`), read by `decision/choose.py::stance_referent` and dropped from the Act's payload.
+ISSUER_SEAT_KEY = "issuer_seat"
 
 REQUIREMENT_TYPES: dict = {}
 
@@ -890,6 +892,8 @@ ARMY_STATE_STEMS = ("muster_room", "surplus", "unformed", "unassigned", "underst
 # 1-2 asked before the draw, so a refused act costs no draw. WORLD-ONLY (below): the terms' value is the writ's, which his ledger need not hold. One stem; no form, no operand.
 # Named once (`READS_OTHERWISE_STEM`) for this roster pair and the obstacle's row test (`sigma._construes`); the reader's branch (`world_q.WorldReader.read`) spells the literal, which the stem closure reads.
 READS_OTHERWISE_STEM = "reads_otherwise"
+# ⚠ ED-FA-0059: `awaiting`: `relation` (form 5) asked of the act's SUBJECT (a writ) and the actor -- *is it addressed to him and has he not answered it*. `comply`'s, `evade / defy`'s and
+# `construe`'s conjunct, so an order is answered only by the man it names and once. WORLD-ONLY (below): the person forms only on the writs `world_q.writs_addressed` stamps.
 # ⚠ v12 B27.01 (ACQ edit 5, PRES §4.4-§4.5): `sitting` and `fresh`, two `relation` (form 5) stems asked of the act's SUBJECT alone (the actor is not read), `case_file`'s shape. `sitting` --
 # *has the bench NOT yet failed this matter at the sitting its docket item is heard at*: the case file carries no `failed` stage at or after the tick its Date fired
 # (`queries/world_q.py::sitting_asked`), `determine`'s sixth conjunct. `fresh` -- *is the matter free to be put before a room again*: no `dismissed` stage names it and no `matter.lapsed` Event cites
@@ -900,7 +904,7 @@ REQUIRES_STEMS = frozenset({
     "exists", "stores", "condition", "floor", "contain.path", "held_by", "present_at",
     "claim.held", "rank", "purview", "purview_or_occupation", "scope", "command", "bench", "bench.size", "quorum", "with", "audience", "room",
     "individual", "names", "dispute", "stage_open", "admitted",
-    "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "sitting", "fresh", "untied", READS_OTHERWISE_STEM,
+    "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "sitting", "fresh", "untied", "awaiting", READS_OTHERWISE_STEM,
 }) | OWN_STATE_STEMS | frozenset(ARMY_STATE_STEMS)
 
 # THE STEMS A `relation` CELL SPELLS `<stem>:<operand>` (v10 PC-10b): asked of `of` and the named operand,
@@ -952,7 +956,7 @@ SPELL_STEM = "spell"      # R04.c2d B37.04: the stem of `spell:season/want/age`,
 # `SPELL_STEM` is in the set below: `spell:season/want/age` is what a spell read of a person, a record on his `body.changed`, never a claim about him.
 WORLD_ONLY_STEMS = frozenset({WITH_STEM, "audience", "individual", "names", "dispute", SPELL_STEM,
                               "stage_open", "command", "admitted", "purview_or_occupation",
-                              "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "sitting", "fresh", "untied", READS_OTHERWISE_STEM, PRECEDENCE_STEM,
+                              "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "sitting", "fresh", "untied", "awaiting", READS_OTHERWISE_STEM, PRECEDENCE_STEM,
                               CLAUSE_STEM}) | SENSITIVITY_STEMS
 
 # THE STEMS A LEDGER CLAIM IS A *CELL* OF -- one `(subject, predicate)` slot that holds one value at a

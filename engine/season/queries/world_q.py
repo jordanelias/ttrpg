@@ -76,7 +76,7 @@ from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, DOCKETED_CLASS, PARTY_CLASS, RESTRAINED_CLASS, RESTRAINED_REMIT_ACTS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS,
     ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS, HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET,
     RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS, LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS,
-    FIELD_CLASS, FRONT_CLASS, HAVEN_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS,
+    FIELD_CLASS, FRONT_CLASS, HAVEN_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WRIT_ANSWERS, WORN_CLASS, WOUNDED_CLASS,
     _OPENERS_FROM_EFFECTS, UNLICENSED_KINDS, COMPLAINT_CLASS, GOVERNOR_CLASS, MATTER_CLASS,
     NEW_ITEMS_KEY, ACCUSABLE_CLASS, HELD_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS,
     ACTORLESS_DOCKETING_KINDS, DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
@@ -4507,7 +4507,7 @@ class EndingReached:
     acts: tuple
 
 
-def endings_reached(w: World) -> list:
+def endings_reached(w: World, season: Optional[int] = None) -> list:
     """v9 IN-27 (H-176, GD-1; #457 D6: *"a Query over holds and seats that the season reports -- never
     an actor"*). The `rosters.yaml: endings` rows the realm has reached, in file order, each an
     `EndingReached`: the hold ids its condition reads, and its ANTECEDENTS -- the logged Events that
@@ -4549,40 +4549,74 @@ def endings_reached(w: World) -> list:
     step must move no artifact. It reads through `governing_hold`, not `holder_faction_of`, for the same
     reason.
 
-    B12a.12 (`09_WR_B_draws_not_thresholds` edit 3): UNDER `ending_draw` THE CONDITION IS ELIGIBILITY AND A KEYED DRAW DECIDES (A-47: the crossing
-    decides nothing): an eligible row is reached on Success or Overwhelming (`_ending_degree` says how the draw is sized) and `endings_near` reports
-    it on Partial. At the control (`ending_draw: False`, shipped) an eligible row is reached, as before, and no draw is taken.
+    v17 S8 (R21, R28): AN ENDING IS COUNTED, NEVER ROLLED. An eligible row is reached once no major trouble stands and `Fixtures era_quiet_seasons`
+    seasons have passed since the later of the last major resolution and the last change of control (`_settled`). `season` is the last season PLAYED:
+    `None` for the season's own report (read before the clock moves on); a reader between seasons passes `w.tick - 1`.
 
-    B12b.05: A `site_band` ROW IS A LOSS AND IS ALWAYS DRAWN, whatever `ending_draw` says (`_ending_verdict`): it is eligible when a Site of its kinds is at or
+    B12b.05: A `site_band` ROW IS A LOSS AND IS DRAWN (`_ending_verdict`): it is eligible when a Site of its kinds is at or
     below the band, no act among its antecedents (`_band_crossings`: the crossing Events), and a Failure reaches it."""
-    arm = _ending_draw_rows(w)
+    return _reached_rows(w, season)
+
+
+def _reached_rows(w: World, season: Optional[int] = None) -> list:
     return [_reached(name, row, edges, opened)
             for name, row, edges, opened in _eligible_endings(w)
-            if _ending_verdict(w, name, row, edges, opened, arm) == "reached"]
+            if _ending_verdict(w, name, row, edges, opened, season) == "reached"]
+
+
+@dataclass(frozen=True)
+class EndingNear:
+    """One ending not yet reached, as `endings_near` reports it: the row's id, who holds what of the places it asks for (`((faction, (place ids)),
+    ...)`, by name), and the major troubles that stand (`((kind, place), ...)`). Never one figure."""
+    ending: str
+    places: tuple
+    troubles: tuple
 
 
 def endings_near(w: World) -> list:
-    """B12a.12 (`09_WR_B_draws_not_thresholds` edit 3): THE ENDINGS THE DRAW READ PARTIAL -- `endings_reached`'s own eligibility and the SAME keyed
-    draw, so a row is in one answer or the other or neither, never both. `[]` at the control (`ending_draw: False`: nothing is drawn, so nothing
-    is near). Each is an `EndingReached`, in file order. A read like `endings_reached`: no token, no Event, no write; the season reports it
-    as `near` and nothing reads it back [ASSUMPTION: a second Query rather than a widened return -- basis: CLAUDE.md §5.1, the reading that changes less]."""
-    arm = _ending_draw_rows(w)
-    return [_reached(name, row, edges, opened) for name, row, edges, opened in _eligible_endings(w)
-            if _ending_verdict(w, name, row, edges, opened, arm) == "near"]
+    """v17 S8: EACH ENDING ROW NOT REACHED, IN FILE ORDER, as an `EndingNear`: the places held (by faction) and the major troubles standing. A
+    `site_band` row (a loss) is listed only where its draw reads Partial, with its fallen Sites. A read like `endings_reached`: no token, no Event,
+    no write; the season reports it as `near` and nothing reads it back."""
+    reached = {e.ending for e in _reached_rows(w)}
+    standing = tuple(sorted((t.kind, t.place or "") for t in troubles(w) if t.major and t.closed is None))
+    out: list = []
+    for name, row in ENDINGS.items():
+        if name in reached:
+            continue
+        if row.holds[0] == "site_band":
+            fallen = _ending_edges(w, row)
+            if fallen and _site_band_degree(w, name, row) is Degree.PARTIAL:
+                out.append(EndingNear(name, ((None, tuple(s.id for s in fallen)),), ()))
+            continue
+        held: dict = {}
+        for place, t in _ending_selected(w, row):
+            faction = faction_holding(w, t.subject) if t is not None else None
+            if faction is not None:
+                held.setdefault(FACTION_BY_PROP.get(faction, faction), []).append(place)
+        out.append(EndingNear(name, tuple((f, tuple(sorted(p))) for f, p in sorted(held.items())), standing))
+    return out
 
 
-def _ending_verdict(w: World, name: str, row, edges: tuple, opened: dict, arm: Optional[tuple]) -> str:
-    """`"reached"`, `"near"` or `"none"` for one eligible row: the one place the two answers are cut, so a row is in one or neither. A `site_band` row
-    (B12b.05, `09_WR_B_weather_with_memory_and_the_year` edit 4) is ALWAYS drawn (`_site_band_degree`) and is a LOSS: Failure reaches it, Partial is `near`,
-    Success or better nothing. Any other row is reached outright at the control (`arm` None) and otherwise by `_ending_degree`: Success or Overwhelming
-    reaches it, Partial is `near`."""
+def _settled(w: World, edges: tuple, opened: dict, season: Optional[int] = None) -> bool:
+    """Is the condition SETTLED (v17 S8): no major trouble stands, and `Fixtures era_quiet_seasons` seasons have passed since the later of the last
+    major resolution and the last change of control, the latest opening Event among the edges the condition stands on that an act opened (the
+    holds, and the commits that make their holders one faction) `[ASSUMPTION; Jordan to correct: a conversion is a change of control]`."""
+    major = [t for t in troubles(w) if t.major]
+    if any(t.closed is None for t in major):
+        return False
+    # control also passes when a holder gives up a second oath (`faction_holding` then answers one faction), so a holder's ended commit restarts it too
+    holders = [w.persons[s] for s in sorted({x.subject for x in edges if x.kind == "hold"}) if s in w.persons]
+    since = max([t.closed_season for t in major] + [opened[x.id][0].emitted_at for x in edges if x.id in opened]
+                + [t.until for p in holders for t in p.tenures if t.kind == "commit" and t.until is not None], default=0)
+    return (w.tick if season is None else season) - since >= w.fixtures.get("era_quiet_seasons")
+
+
+def _ending_verdict(w: World, name: str, row, edges: tuple, opened: dict, season: Optional[int] = None) -> str:
+    """`"reached"` or `"none"` for one eligible row. A `site_band` row (B12b.05, `09_WR_B_weather_with_memory_and_the_year` edit 4) is drawn
+    (`_site_band_degree`) and is a LOSS: Failure reaches it. Any other row is reached when `_settled`, and no draw is taken."""
     if row.holds[0] == "site_band":
-        degree = _site_band_degree(w, name, row)
-        return "reached" if degree is Degree.FAILURE else "near" if degree is Degree.PARTIAL else "none"
-    if arm is None:
-        return "reached"
-    degree = _ending_degree(w, name, edges, opened, arm)
-    return "reached" if degree in (Degree.OVERWHELMING, Degree.SUCCESS) else "near" if degree is Degree.PARTIAL else "none"
+        return "reached" if _site_band_degree(w, name, row) is Degree.FAILURE else "none"
+    return "reached" if _settled(w, edges, opened, season) else "none"
 
 
 def _reached(name: str, row, edges: tuple, opened: dict) -> EndingReached:
@@ -4626,37 +4660,6 @@ def _band_crossings(w: World, sites: tuple) -> dict:
     return out
 
 
-def _ending_draw_rows(w: World) -> Optional[tuple]:
-    """`(pool_step, ob)` when the fixture `ending_draw` is on, `None` when it is off (the control: today's reaching, no draw taken). The two
-    `[CALIBRATE]` rows ship `None` (E-14), and an arm on an unset row REFUSES naming the row rather than drawing on a default (`H-524`)."""
-    if not w.fixtures.get("ending_draw"):
-        return None
-    rows = tuple(w.fixtures.get(name) for name in ("ending_draw_pool_step", "ending_draw_ob"))
-    for name, value in zip(("ending_draw_pool_step", "ending_draw_ob"), rows):
-        if value is None:
-            raise Unspecified(
-                f"`ending_draw` is on and the fixture `{name}` is unset", "B12a.12 / H-524",
-                needs=f"a value for `{name}` (a [CALIBRATE] row, set by B98); the control is `ending_draw: False`")
-    return rows
-
-
-def _ending_degree(w: World, name: str, edges: tuple, opened: dict, rows: tuple) -> Degree:
-    """The band of an eligible row's ONE keyed draw `(world_seed, tick, "realm", "ending:<name>")` (a Query's draw advances no ordinal:
-    `season_factor_of`'s precedent), rolled by the one roller and graded on the one ladder. The pool is `pool_step` per season the condition has
-    stood times the share of the edges it reads that an act opened; the obstacle is `ob` plus one per edge it reads that no act opened (inherited
-    at build, so conquest counts for more than inheritance). The seasons stood are read off the antecedent Events' ticks, none stored: the
-    latest opening Event's `emitted_at` through this season, counted inclusively (the season an ending is first reachable is its first), the
-    nearest the record places the crossing [ASSUMPTION; medium; Jordan to correct: the crossing may be authorless and later (`T-a`); revert:
-    none, the arm ships off]. The edges read are the holds AND the sole commits the condition stands on (`_ending_edges`), as `T-b` credits
-    them: a king who converts opens a commit, not a hold."""
-    pool_step, ob = rows
-    stood = w.tick - max(e.emitted_at for e, _ in opened.values()) + 1
-    acted = sum(1 for t in edges if t.id in opened)
-    pool = pool_step * stood * acted / len(edges)
-    net = _sigma_leverage.roll_net_continuous(pool, rng=draw_factory(w.world_seed, lambda: w.tick)("realm", f"ending:{name}"))
-    return degree_from_net(net, ob + (len(edges) - acted))
-
-
 def _site_band_sites(w: World, row) -> tuple:
     """`(selected, fallen, below)` for a `site_band` row (B12b.05): the Sites under a `realm` rung of the kinds `of:` names (`all`: every kind whose floors
     name the band), in id order; the ones whose condition stands AT or below that kind's floor for the band; and the number of bands below the named one
@@ -4684,26 +4687,31 @@ def _site_band_degree(w: World, name: str, row) -> Degree:
     return degree_from_net(net, len(fallen) + below)
 
 
-def _ending_edges(w: World, row) -> tuple:
-    """The live edges an `endings` row's condition reads, or `()` when it does not hold. A `rung_kind` row with
-    `settled: true` selects only the rungs with a `settlement` among their descendants (an unsettled territory,
-    `terr_T15`, is not asked for: no verb holds it, `H-186`). A `site_band` row (B12b.05) reads the Sites at or below its band: its edges are
-    the fallen Sites, `()` when none is (eligibility; `endings_reached` says what then decides)."""
+def _ending_selected(w: World, row) -> list:
+    """`[(place id, live `hold` or None)]` for each place an `endings` row asks for: every Office with a `post`, or every realm rung of a
+    `rung_kind` (only SETTLED ones where the row says `settled`, B12a.09: a peopled `settlement` among its descendants, read as the ancestry of every
+    peopled settlement rung (MAP-1: nobody can hold an `unpeopled` ruin for a faction, so none is asked for), since `descendants` writes a `TRACE.query` row and this read writes none)."""
     sel, val = row.holds
-    if sel == "site_band":
-        return _site_band_sites(w, row)[1]
     if sel == "post":
-        holds = [hold_force(w, o) for o in sorted(w.offices) if w.offices[o].post == val]
-    elif sel == "rung_kind":
-        # `settled: true` (B12a.09): a SETTLED rung has a `settlement` rung among its descendants, read as the ancestry of
-        # every settlement rung (`descendants` writes a `TRACE.query` row, and this step must write none: the docstring above)
-        settled = {a for r in w.rungs if w.rungs[r].kind == "settlement" for a in ancestry(w, r)} if row.settled else None
-        holds = [governing_hold(w, r) for r in sorted(w.rungs) if w.rungs[r].kind == val
-                 and any(a in w.rungs and w.rungs[a].kind == "realm" for a in ancestry(w, r))
-                 and (settled is None or r in settled)]
-    else:       # the loader admits `ENDING_SELECTORS` only; a third must be given a branch here
-        raise Forbidden(f"ending selector {sel!r} has no enumerator", "queries/world_q.py::_ending_edges",
-                        f"a branch for it, beside `ENDING_SELECTORS`' three")
+        return [(o, hold_force(w, o)) for o in sorted(w.offices) if w.offices[o].post == val]
+    if sel == "rung_kind":
+        ruins = {settlement_rung_id(sid) for sid, s in geo_data.geography()["settlements"].items() if s.get("unpeopled")}
+        settled = {a for r in w.rungs if w.rungs[r].kind == "settlement" and r not in ruins for a in ancestry(w, r)} if row.settled else None
+        return [(r, governing_hold(w, r)) for r in sorted(w.rungs) if w.rungs[r].kind == val
+                and any(a in w.rungs and w.rungs[a].kind == "realm" for a in ancestry(w, r))
+                and (settled is None or r in settled)]
+    # the loader admits `ENDING_SELECTORS` only; a third must be given a branch here
+    raise Forbidden(f"ending selector {sel!r} has no enumerator", "queries/world_q.py::_ending_selected",
+                    f"a branch for it, beside `ENDING_SELECTORS`' three")
+
+
+def _ending_edges(w: World, row) -> tuple:
+    """The live edges an `endings` row's condition reads, or `()` when it does not hold (`_ending_selected`; `terr_T15`, unsettled, is not asked
+    for: no verb holds it, `H-186`). A `site_band` row (B12b.05) reads the Sites at or below its band: its edges are the fallen Sites, `()` when
+    none is (eligibility; `endings_reached` says what then decides)."""
+    if row.holds[0] == "site_band":
+        return _site_band_sites(w, row)[1]
+    holds = [t for _, t in _ending_selected(w, row)]
     if not holds or any(t is None for t in holds):
         return ()
     facs = [faction_holding(w, t.subject) for t in holds]
@@ -5850,6 +5858,11 @@ if _unanswering:
         law="B21.22 (`06_FA_decree_binds` edit 3) -- an answered writ is one the actor's own ledger holds his answer to")
 
 
+def answered_writs(p: Person) -> set:
+    """THE WRITS `p` HAS COMPLIED WITH OR DEFIED, by his own ledger (`WRIT_ANSWERED_KINDS`, his own doing): `writs_addressed` nets them and the `awaiting` stem refuses a second answer."""
+    return {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS and c.doer == p.id}
+
+
 def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
     """THE WRITS ADDRESSED TO `p` THAT ARE HIS TO ANSWER (B21.22, `06_FA_decree_binds` edit 3, rulings A-21, A-22;
     was `writs_held`, v9 IN-09, H-203), sorted by id: the Records of a `RECORD_REFERENT_KINDS` kind
@@ -5901,9 +5914,9 @@ def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
         seat = issuing_seat(w, rec.id, frozenset(PROCLAIMED[rec.kind]))
         if seat is not None and commands(w, getattr(_creating_act(w, rec.id), "actor", None), seat, p.id):
             out.add(rec.id)
-    answered = {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS and c.doer == p.id}
-    return tuple(sorted(rid for rid in out - answered if (challenge_open(w, w.records[rid], p.id)
-                                                          if w.records[rid].kind == CHALLENGE_KIND else not is_spent(w.records[rid]))))
+    # ED-FA-0059: nor a lapsed writ -- `comply` and `evade / defy` ask `stage_open`, so it could never be answered and would be offered for ever. A challenge closes by its own read.
+    return tuple(sorted(rid for rid in out - answered_writs(p) if (challenge_open(w, w.records[rid], p.id) if w.records[rid].kind == CHALLENGE_KIND else
+                                                                  not is_spent(w.records[rid]) and (not w.records[rid].stages or a_stage_unmatured(w, w.records[rid])))))
 
 
 #: B28.02 (S1-B §1): THE KINDS A TENDER OF A DOCUMENT IS WITNESSED AS -- every kind the `rosters.yaml: delivery_sourced` rows emit at any band (`give`: the hold taken,
@@ -8197,6 +8210,32 @@ if not any(PETITION_IGNORED_KIND in r.emits for r in VERB_TABLE.values()):
                       law="v12 B25.05 -- a neglect read as a deed is a kind the table declares")
 
 
+#: ED-FA-0059: what counts as not staying silent -- each `writ_answers` row's own answer kind and its lost try.
+_ORDER_ANSWER_KINDS = frozenset(k for v in WRIT_ANSWERS for k in (VERB_TABLE[v].emits[0], *VERB_TABLE[v].draw_kinds))
+
+
+def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
+    """ED-FA-0059: `(issuer, addressee)` WHERE THE ORDER `rid` HAS RUN OUT UNANSWERED, else `None`: a proclaimed writ (`rosters.yaml: proclaimed`; a warrant or a citation is no order) to one
+    person its issuing seat commands (`writs_addressed`' offer), every declared stage ripened, whose text had reached him (his ledger holds its content claim) and on which he has done nothing:
+    no claim of his own doing of an answer or a lost try at one. Read by WITNESS when a stage ripens. Resolver-side and read-only."""
+    rec = w.records.get(rid) if isinstance(rid, str) else None
+    if rec is None or rec.kind not in PROCLAIMED or not rec.stages or a_stage_unmatured(w, rec):
+        return None
+    to = addressees_of(rec.subject_matter)
+    made = minting_verb(w, rid)
+    if len(to) != 1 or made not in PROCLAIMED[rec.kind]:
+        return None
+    issuer, addressee = issuer_of(w, rid), to[0]
+    q = w.persons.get(addressee)
+    if issuer is None or issuer == addressee or q is None or not commands(w, issuer, issuing_seat(w, rid), addressee):
+        return None
+    if not any(c.subject == rid and content_kind(c) == rec.kind for c in q.ledger):
+        return None
+    if any(c.subject == rid and c.doer == addressee and c.predicate in _ORDER_ANSWER_KINDS for c in q.ledger):
+        return None
+    return issuer, addressee
+
+
 def petition_ignored_by(w: World, rid: str) -> Optional[str]:
     """THE ADDRESSEE WHO HOLDS THE PETITION `rid` AND HAS ANSWERED NOTHING (v12 B25.05, v14 D-21 (e)), or `None`: the first addressee in the Record's own list whose
     ledger holds its content claim (`petitions_held`' reading, guard included: a petition whose matter is a man the world no longer holds is moot in both) and no answer of his since (`_answered`). Read by WITNESS when the petition's first stage matures, so
@@ -9021,7 +9060,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # v14 B48.01: THE SPLICE AS NAMED TERMS, in the order it stood (`OCCASION_TERMS`): `added` is their ids concatenated, so it, and `classes`, are unchanged;
     # the pairs `(name, ids)` are what `_stamped` keeps as `Question.occasions`. Each term is read once, left to right, as the concatenation read it.
     seats = seats_named(w, p, told)      # read once: the `seat` term and `faction_seat`'s source
-    terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats), ("writ", writs_addressed(w, p)),
+    writs = writs_addressed(w, p)        # read once: the `writ` term and `Question.issuers`
+    terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats), ("writ", writs),
              ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
              ("record", records_held_for_holding_rows(w, p)),
              ("place", places_named(w, p, told)),
@@ -9231,6 +9271,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
         out[0] = _stamped(out[0], (), w, named=((p.id, "uprooted"),))
     if out and (lead := leads_named(p)):
         out[:1] = [_stamped(out[0], (), w, (), tuple((i, "lead") for i in lead))]
+    # ED-FA-0059: AND THE SEAT THAT SENT EACH WRIT HE MAY ANSWER rides the question (`Question.issuers`), so the answer's regard is read toward who he believes holds it.
+    if out and (issuers := tuple((rid, seat) for rid in writs if (seat := issuing_seat(w, rid)) is not None)):
+        out[:1] = [replace(out[0], issuers=issuers)]
     # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`); `()` for every man while `upkeep_lead` is `None`.
     if out and owed:
         out[:1] = [replace(out[0], owed=owed)]
@@ -9525,6 +9568,13 @@ class WorldReader:
             if subject not in w.persons or arg not in w.persons:
                 return UNKNOWN
             return not tie_live(w, arg, subject)
+        if stem == "awaiting":
+            # ED-FA-0059: IS THE WRIT `subject` ADDRESSED TO THE ACTOR (`arg`) AND NOT YET ANSWERED BY HIM -- the addressee key off the Record (`person_q.addressed_to`) and no answer of
+            # his own doing in his ledger (`WRIT_ANSWERED_KINDS`, as `writs_addressed` nets). UNKNOWN for an actor who is not this reader's, or a subject that is no Record (`ID-5`).
+            rec = w.records.get(subject)
+            if arg != self._actor or arg not in w.persons or rec is None:
+                return UNKNOWN
+            return addressed_to(rec.subject_matter, arg) and subject not in answered_writs(w.persons[arg])
         if stem == "reads_otherwise":      # `data/requires.py::READS_OTHERWISE_STEM`, spelt out: the stem closure reads a reader's source for the literal (`test_wa_an_unknown_predicate_stem_refuses_at_load`)
             # v12 B25.16 (S2B §2, steps 1-2 asked before the draw): DOES THE ACTOR (`arg`) READ THE WRIT `subject`'S TERMS OTHERWISE -- `construal`, the one owner: the terms
             # name a Proposition and his OWN ledger's newest claim on its cell holds another value (F8: this reader's own actor, and no other's ledger). UNKNOWN for an actor
@@ -10562,6 +10612,40 @@ def _rule_replay(w: World, rd: _StrifeReading, seat: Optional[str] = None) -> tu
             turns.append(Turn(e.id, i, "rule", before, after))
         before, last = after, e
     return start, turns
+
+
+def _faction_name_at(w: World, pid: str, season: int) -> Optional[str]:
+    """The faction `pid` was committed to in `season`, by its roster name (`_faction_at` answers its Proposition), or `None`."""
+    prop = _faction_at(w, pid, season, faction_props(w))
+    return FACTION_BY_PROP.get(prop, prop)
+
+
+def regimes(w: World) -> list:
+    """THE REGIMES OF THE REALM (v17 S5; R5, R26): `[(faction, log position, season)]`, the first at the built realm (`-1`, 0). A regime is cut
+    where another faction takes the realm's highest office, and nowhere else: the faction of whoever holds the sovereign faction's head seat,
+    turn by turn (`_rule_replay`), and, where someone holds the realm rung itself, that holder's faction: at the start for a hold the build made, else from
+    the hold's first mention. A
+    successor of the same faction cuts none and an empty seat ends none. STATED LIMITS: the form of rule has no record, so it cuts nothing; a
+    dead holder's tenures are gone (that turn is missed); and a realm hold since closed is not read."""
+    realm = next(iter(sorted(r for r, g in w.rungs.items() if g.kind == REALM_KIND)), None)
+    start, turns = _rule_replay(w, _StrifeReading(w), HEAD_SEAT.get(SOVEREIGN_FACTION))
+    hold = governing_hold(w, realm) if realm else None
+    at, opened = next(((i, e.emitted_at) for i, e in enumerate(w.log) for c in e.changes if hold is not None and c.subject == hold.id), (-1, 0))
+    held = _faction_name_at(w, hold.subject, opened) if hold is not None else None
+    faction = (held if at < 0 else None) or (_faction_name_at(w, start[1], 0) if start[1] else None) or SOVEREIGN_FACTION
+    cuts = [(faction, -1, 0)]
+    for turn in turns:
+        if turn.after[1] == turn.before[1]:
+            continue                                                  # a standing changed (an arrest, a release): nobody took the office
+        season = w.log[turn.index].emitted_at
+        f = _faction_name_at(w, turn.after[1], season) if turn.after[1] else None
+        if f is not None and f != cuts[-1][0]:
+            cuts.append((f, turn.index, season))
+    if held is not None and at >= 0:                              # a realm taken in play outranks the head seat from then on
+        cuts = [c for c in cuts if c[1] < at]
+        if cuts[-1][0] != held:
+            cuts.append((held, at, opened))
+    return cuts
 
 
 # --- B38.59: the era's named conditions, one reader row each ---------------------------------------------------------------------
