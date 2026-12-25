@@ -3547,7 +3547,7 @@ def _check_choice_cells(choices: Optional[dict]) -> dict:
     Refused at load, each for a cell nothing would read: a key no verb's `choice_sourced` line carries (no candidate holds it in its
     operands; `commander_action`, B20.19, is the one key a decider reads inside a battle and no candidate carries), a value outside that key's `CHOICE_RANGES` (no candidate holds it), an axis off the roster (`axis_weight` never reaches it)
     and a cell that is not a number. No value is required to carry a cell: a value the block does not name scores as the table's default.
-    A value is spelt as `CHOICE_RANGES` spells it (`retreat_at`'s `0.5` is quoted in the YAML, and compared as the string it is)."""
+    A value is spelt as `CHOICE_RANGES` spells it (`retreat_at`'s `0.9` is quoted in the YAML, and compared as the string it is)."""
     sourced = {k for ks in CHOICE_SOURCED.values() for k in ks if k in CHOICE_RANGES} | {COMMANDER_ACTION_KEY}   # `said` ranges over no roster: it is scored by the claim's own valence; B20.19: `commander_action` is chosen in a battle, at no verb
     law = ("B10.56 / `02_CHAR_choice_alignment` -- a choice cell scores a value a candidate's operands can carry, on a rostered axis; "
            "a cell nothing reads is never reported")

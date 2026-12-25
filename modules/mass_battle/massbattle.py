@@ -471,10 +471,8 @@ def _oob_unit(oob, weight, side, morale_start, foe=None, retreat_at=None):
         oob = OrderOfBattle(tuple(UnitRow(_line_name(i), _HEADCOUNT_LINE_TYPE, t)
                                   for i, t in enumerate(sizes)))
     army = _build_oob_unit(oob, f'side_{side.lower()}', side, morale_start=morale_start, foe=foe)
-    if (fall_back := _retreat_orders(retreat_at)):                  # v17 ARMY/3: the side's marshalled fall-back point, to each unit that carries no order of its own
-        for row, unit in zip(oob.units, army.units):
-            if not row.standing_orders:
-                unit.orders = list(fall_back)
+    for unit in army.units:                  # v17 ARMY/3: the side's marshalled fall-back point, to each unit that carries no order of its own
+        unit.orders = unit.orders or _retreat_orders(retreat_at)
     return army
 
 

@@ -6656,7 +6656,7 @@ tables:
     # B10.56 (`02_CHAR_choice_alignment` edit 1): AN OPTIONAL `choices:` BLOCK scores a CHOICE VALUE by alignment, and IT SHIPS ABSENT -- a
     # candidate's `choice_sourced` payload values (`marshal`'s `retreat_at`, `role`) then score as they always did. Its shape is
     # `choices: {<key>: {<value>: {<axis>: <cell>}}}`; no value is required to carry a cell. `data/verbs.py::_check_choice_cells` refuses a key
-    # no `choice_sourced` line carries, a value outside that key's `CHOICE_RANGES` (a value `0.5` is quoted), an axis off the roster and a
+    # no `choice_sourced` line carries, a value outside that key's `CHOICE_RANGES` (a value `0.9` is quoted), an axis off the roster and a
     # cell that is not a number; `align_choice` reads the cells through `ALIGNMENT`. The cells are Jordan's (`BA1-cast-content`): each
     # authored cell is a declared mover of the realm hash.
     # BA1.04 (`IS-A-11` table (c.1), the draft uncorrected): the two cells the source authors, on `retreat_at`: its `never` is the tree's

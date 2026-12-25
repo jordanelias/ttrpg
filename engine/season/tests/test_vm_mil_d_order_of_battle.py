@@ -180,14 +180,16 @@ def test_a_marshals_order_is_read_for_the_place_marched_on():
     """W (v17 ARMY/3): `marshal` writes a standing order about the place marched ON, so the field reads the attacker's under the target, not under the place it marched from. THE FALSIFIER: reading the
     origin finds no order here."""
     w, _rid = _army()
-    target, origin = "set_s_001", "set_s_002"
+    target = "set_s_001"
+    origin = world_q.march_origin(w, DUKE)
+    assert origin and origin != target, "premise: the Duke marches from somewhere else"
     order = world_q.standing_order
     from types import SimpleNamespace
     mp = pytest.MonkeyPatch()
 
     def planted(at):
         mp.setattr(world_q, "standing_order", lambda world, faction, place: SimpleNamespace(subject_matter={"retreat_at": "0.9"}) if (faction, place) == (VARFELL, at) else order(world, faction, place))
-        return MB.field_input(w, [DUKE], [DUKE], target, factions=(VARFELL, None)).orders
+        return MB.field_input(w, [DUKE], [DUKE], target, factions=(VARFELL, None), actor=DUKE).orders
 
     try:
         assert planted(target) is not None and planted(target)[0].retreat_at == "0.9", "the attacker's order about the target is read"
