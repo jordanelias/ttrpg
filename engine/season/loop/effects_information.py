@@ -431,7 +431,7 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     made = _mint_dispensation(w, a, None if res is None else res.degree)
     # His word opens only where it is a word of his own to give: not a war (`at_war` reads a live commit as waging it, so offering terms on a war would join him to it), and not a
     # faction's creed, rostered or founded in play (`is_faction_proposition` -- a drafted paper enrols nobody; a member already holds his `commit`).
-    if (made is NO_CHANGE or _holds_commit(w, a.actor, terms) or w.propositions[terms].mood == WAR_MOOD
+    if (made is NO_CHANGE or _holds_commit(w, a.actor, terms) or on_a_war
             or is_faction_proposition(terms, w.propositions[terms])):
         return made
     own = _commit_edge(w, a.actor, terms, a.id)
@@ -2128,16 +2128,14 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     `queries/world_q.py::commit_weight` reads through `Fixtures.degree_weight`. An act with no band (the arm `off`, a fold by hand) opens an edge with `degree` `None`, which weighs 1.0
     (the edge as before B28.08). The `"commit"` literal stays in `_commit_edge`, for the opener walk."""
     prop_id = _operand(a, "subject")
+    older = [t for t in w.persons[a.actor].tenures if t.kind == "commit" and t.object == prop_id and t.live]
     # BONDS/4 (v17, change 17): HIS ANSWER TO A PEACE IN HIS HAND IS TO STOP, NOT TO JOIN. His own live commits to that war close and none opens (`at_war` reads any live
     # one as waging it). The maker's stay his to release: the gate admits only the owner's closure (`T-m`). Holding none, there is nothing to give up.
     if w.propositions[prop_id].mood == WAR_MOOD and _holds_peace(w, a.actor, prop_id):
-        waged = [t for t in w.persons[a.actor].tenures if t.kind == "commit" and t.object == prop_id and t.live]
-
         def give_up() -> None:
-            for t in waged:
+            for t in older:
                 t.until = w.tick
-        return Change(tuple(Subject.edge(t, "peace.accepted") for t in waged), give_up)
-    older = [t for t in w.persons[a.actor].tenures if t.kind == "commit" and t.object == prop_id and t.live] if _holds_commit(w, a.actor, prop_id) else []
+        return Change(tuple(Subject.edge(t, "peace.accepted") for t in older), give_up)
     if older and not covenant_asks(w, a.actor, prop_id):     # BONDS/2: a second live word to one thing changes nothing (`commitment.refused`)
         return NO_CHANGE
     nt = _commit_edge(w, a.actor, prop_id, a.id, None if res is None else res.degree)

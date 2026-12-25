@@ -7246,6 +7246,12 @@ def _word_answers(w: World, t: Tenure, drawn: int) -> bool:
     return t.since > drawn or (t.since == drawn and w.first_event_naming(t.id) is not None)
 
 
+def _covenants_on(w: World, terms) -> list:
+    """The covenants drawn on `terms`: the ids of the `dispensation` Records a `rosters.yaml: terms_drafted` verb made that name them."""
+    return [rid for rid, rec in w.records.items() if rec.kind == "dispensation" and isinstance(rec.subject_matter, dict) and rec.subject_matter.get("terms") == terms
+            and getattr(_creating_act(w, rid), "verb", None) in TERMS_DRAFTED]
+
+
 def covenant_asks(w: World, pid: str, terms: str) -> bool:
     """DOES A COVENANT ON `terms` STILL ASK `pid` FOR HIS WORD: one addressed to him, whose terms are no faction's creed and no war, that no live `commit` of his answers (`_word_answers`)?
     The fold's question where he holds an older word (`loop/effects_information.py::_eff_commit`): given again, it answers the paper."""
@@ -7253,9 +7259,7 @@ def covenant_asks(w: World, pid: str, terms: str) -> bool:
     if prop is None or prop.mood == WAR_MOOD or is_faction_proposition(terms, prop):
         return False
     words = [t for t in w.tenures if t.kind == "commit" and t.object == terms and t.subject == pid and t.live]
-    return any(rec.kind == "dispensation" and isinstance(rec.subject_matter, dict) and rec.subject_matter.get("terms") == terms and pid in addressees_of(rec.subject_matter)
-               and getattr(_creating_act(w, rid), "verb", None) in TERMS_DRAFTED and not any(_word_answers(w, t, made_at(w, rid)) for t in words)
-               for rid, rec in w.records.items())
+    return any(pid in addressees_of(w.records[rid].subject_matter) and not any(_word_answers(w, t, made_at(w, rid)) for t in words) for rid in _covenants_on(w, terms))
 
 
 def _covenant_strength(w: World, rid, at: "int | None" = None) -> float:
@@ -7300,8 +7304,7 @@ def breach_strength(w: World, e) -> float:
     terms = (getattr(act, "payload", None) or {}).get("subject") if act is not None else None
     if terms not in w.propositions:
         return 0.0
-    return max((_covenant_strength(w, rid, e.emitted_at) for rid, rec in w.records.items()
-                if rec.kind == "dispensation" and isinstance(rec.subject_matter, dict) and rec.subject_matter.get("terms") == terms and _party_to(w, rid, act.actor)), default=0.0)
+    return max((_covenant_strength(w, rid, e.emitted_at) for rid in _covenants_on(w, terms) if _party_to(w, rid, act.actor)), default=0.0)
 
 
 def _party_to(w: World, rid, who: str) -> bool:
@@ -8823,12 +8826,11 @@ def asked_questions(w: World, p: Person) -> tuple:
     ⚠ READS HIS OWN LEDGER AND THE LOG, AND WRITES NOTHING."""
     out: list = []
     acts: set = set()
-    if not any(c.predicate == ASKED_KIND for c in p.ledger):
+    asked = [c for c in p.ledger if c.predicate == ASKED_KIND and c.subject == p.id and c.when >= w.tick - 1 and not c.chain and c.doer != p.id]
+    if not asked:
         return out, frozenset()
     beside = set(telling_hearers(p.ledger, p.id, w.fixtures)) - _believed_gone(p.ledger)
-    for c in p.ledger:
-        if c.predicate != ASKED_KIND or c.subject != p.id or c.when < w.tick - 1 or c.chain or c.doer == p.id:
-            continue
+    for c in asked:
         dep = w.last_emission_of("claim.deposited", c.id)
         dep_ev = event_by_id(w, dep) if dep is not None else None
         heard = next((e for e in (event_by_id(w, k) for k in dep_ev.causes) if e is not None), None) if dep_ev is not None else None

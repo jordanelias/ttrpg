@@ -1658,10 +1658,9 @@ def _grievance_of(w: Any, actor: Optional[str], referent: Optional[str]) -> tupl
     # BONDS/2 (v17): a grudge kept as feeling (`held_against`, his own stance rows below zero) adds its own size, `-valence x weight` in `stance_toward`'s unit, beside what
     # the deeds say. [ASSUMPTION; medium; Jordan to correct; revert: drop `felt`.]
     felt = -sum(float(row[1]) * float(row[2]) for row in held_against(p, referent))
-    plain = max(0.0, -sum(deeds_judged(p, referent, 0.0, *rest))) + felt      # against only: a deed he approves is no part of a wrong
-    shift = fx.get("scar_weight_shift")
-    scarred = max(0.0, -sum(deeds_judged(p, referent, shift, *rest))) + felt if shift else plain
-    return plain, max(0.0, scarred - plain)
+    size = lambda shift: max(0.0, -sum(deeds_judged(p, referent, shift, *rest))) + felt      # deeds he approves on balance are no wrong
+    plain, shift = size(0.0), fx.get("scar_weight_shift")
+    return plain, max(0.0, size(shift) - plain) if shift else 0.0
 
 
 def _grievance_term(fx: Any, facts: dict) -> dict:
