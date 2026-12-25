@@ -9193,7 +9193,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              ("estate", estates_named(w, p)),
              # v16 S-R04.c2.01 ([ASSUMPTION; Jordan to correct; revert: drop the term and its `occasion_answers` row]), APPENDED LAST: THE MEN A SEAT OF HIS
              # GRANTING `dispatch` MAY ORDER, WHERE HIS OWN LEDGER HOLDS A PLACE IN ITS PURVIEW IN NEED (`errands`), as `Person` -- the occasion `errand`, which `dispatch` answers.
-             ("errand", tuple(dict.fromkeys(m for m, _, _ in errand_rows))),
+             ("errand", tuple(dict.fromkeys(m for m, r, _ in errand_rows if r))),
              # R08.in (S-R08.02 [ASSUMPTION; medium; Jordan to correct; revert: drop this term and the `faction_seat` row]), APPENDED LAST: THE SEATS HE WAS TOLD OF THAT ARE HIS OWN FACTION'S
              # (`faction_seats`), as the class `World.class_of` gives each -- `oblige` forms only on these (`narrows: true`); the id also rides the `seat` term, so `confer` and the rest are unchanged.
              ("faction_seat", faction_seats(w, p, seats)),
@@ -9342,7 +9342,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # forms on). No `occasion_answers` row (`upkeep`'s precedent). Empty while he knows of no formed instrument in force that binds him, and then the output is byte-identical.
     held_terms.append(("due", dues(w, p)))
     held = tuple(pc for _, pcs in held_terms for pc in pcs)
-    if added or held:
+    if added or held or (errand_rows and out):
         first = added[0] if added else held[0][0]
         head = out[0] if out else Question(f"q:need:{first}", "need", (), first)
         # ORDERS/2: AND, BESIDE A VACANCY, THE PERSONS HE KNOWS OF (OR IS) WHO MAY SIT AT ALL (`state/gate.py::may_sit`: a population holds no seat), named only,
@@ -11570,7 +11570,7 @@ def strife_in_force(w: World) -> Optional[str]:
 
 def errands(w: World, p: Person) -> tuple:
     """v17 OFFER/4: `((man, place), ...)`, sorted -- the men `p` has an errand for and the place in need that prompted each (`_errand_rows`, less the seat)."""
-    return tuple(dict.fromkeys(row[:2] for row in _errand_rows(w, p)))
+    return tuple(dict.fromkeys(row[:2] for row in _errand_rows(w, p) if row[1]))
 
 
 def _errand_rows(w: World, p: Person) -> tuple:
@@ -11600,13 +11600,15 @@ def _errand_rows(w: World, p: Person) -> tuple:
         places = [r for r in needy if not arrival_only(w, r) and purview_reaches(w, w.offices[s], r)]
         if places:
             men = [x for x in commanded_read(p, s) if x in w.persons and commands(w, p.id, s, x)]
-            out.update((x, r, s) for x in men for r in places)
+            out.update((x, r, s) for x in men for r in places if place_of(w, x) != r)      # a man already there has nowhere to be sent
     standing = _orders_standing(w, p) if out else set()
     first: dict = {}          # ONE SEAT A PAIR: a holder of two seats that both reach and command would otherwise order the same man there twice
     for row in sorted(out):
         if row[:2] not in standing:
             first.setdefault(row[:2], row)
-    return tuple(first.values())
+    # A man whose every pair is standing is named with no place, so no order at all forms on him while one stands (`options._opening_set`): a bare one would send him with no place, again and again.
+    waiting = {m for m, r, _ in out if (m, r) in standing} - {m for m, _ in first}
+    return tuple(first.values()) + tuple((m, "", "") for m in sorted(waiting))
 
 
 def _orders_standing(w: World, p: Person) -> set:

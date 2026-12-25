@@ -164,12 +164,16 @@ def test_a_need_he_has_heard_of_in_his_purview_is_the_errand_dispatch_answers():
     d = SeasonDriver(w)
     _dispatch(w, d, **{k: sent[0].operands[k] for k in ("dest", "deed")})          # the offered order, as offered
     assert world_q.errands(w, duke) == (), "the same pair is not ordered twice while the first stands"
+    def offered():
+        return [c for q in world_q.questions_for(w, duke) for c in opening_set(duke, View(DUKE, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "dispatch" and c.subject == MAN]
+    assert offered() == [], "and no bare order to him either"
     for t in w.persons[DUKE].tenures:          # handed over: the sender's hold on the paper closes, and the order still stands
         if t.kind == "hold" and t.object == "rec:d1":
             t.until = w.tick
     assert world_q.errands(w, duke) == (), "an order handed to the man still stands"
     _answer(w, d, "comply", "rec:d1")
     assert _place(w, MAN) == "Hh", "whoever complies is found there"
+    assert world_q.errands(w, duke) == (), "and a man already there is not sent again"
 
 
 def test_a_sworn_man_who_obeys_has_answered():
