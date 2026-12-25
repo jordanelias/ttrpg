@@ -29,7 +29,7 @@ THE ROW (`Scenario`, frozen):
   * `reading(w, pid) -> str`  -- the row's own figure for the summary line (B11.76): a computed read of the world at the run's end, stored
                                  nowhere. `None` prints none.
   * `answer(w, pid) -> str`   -- what the world holds that the seated person does not, printed only under `--developer` and only after the
-                                 run has ended, never per lap (B11.76, A-49: nothing is revealed in play). `None` prints none.
+                                 run has ended, never per stretch (B11.76, A-49: nothing is revealed in play). `None` prints none.
 
 THE LOOP (`run`) is `populated.run`'s: the chooser comes from `boot/chooser.py::chooser`, the seat is bound through
 `play_surface.dispatching_chooser`, `SeasonDriver.season` is called with the fixtures' `contest_max_depth`, a dead seat is
@@ -280,7 +280,7 @@ def hear(w, holder, subject):
 
 
 def step(w, d, *acts):
-    """RESOLVE then WITNESS one lap of `acts` through the driver; the Events reach `w.log` between the
+    """RESOLVE then WITNESS one pass of `acts` through the driver; the Events reach `w.log` between the
     two, as `SeasonDriver.season` puts them there. Returns the Events."""
     w.step = Step.RESOLVE
     out = d.resolve(mint_token(w, WriteClass.ACTS), list(acts),
@@ -668,7 +668,7 @@ def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[
 
 
 def board_lines(w: World, pid: str) -> list:
-    """The board's lines for `pid`, printed before each lap's offered acts: `play_surface.board(w.persons[pid], w.fixtures)` rendered one line a row (a `dossier` row, the suspects
+    """The board's lines for `pid`, printed before each stretch's offered acts: `play_surface.board(w.persons[pid], w.fixtures)` rendered one line a row (a `dossier` row, the suspects
     line, a held document). A person the world no longer holds has no board. It prints what he holds and nothing of the world's truth (A-49): a claim's own fields, its support
     and the ids of his claims that disagree with it."""
     p = w.persons.get(pid)
@@ -701,11 +701,11 @@ def _parse(argv) -> argparse.Namespace:
 
 
 def _picker(a: argparse.Namespace, world: Optional[Callable[[], World]] = None) -> Callable[[DevelopmentSheet], list]:
-    """The command line's `pick`. `world()` returns the built world (`run`'s `on_build`): with it each lap prints `board_lines` for the seated person between its
-    header and the offered acts; without it the lap prints no board (a caller that has no world). `pick.tie` is the `tie` for `run` (B11.79): when the seat is dead
+    """The command line's `pick`. `world()` returns the built world (`run`'s `on_build`): with it each stretch prints `board_lines` for the seated person between its
+    header and the offered acts; without it no board is printed (a caller that has no world). `pick.tie` is the `tie` for `run` (B11.79): when the seat is dead
     and `carry_on` offers his living ties, it prints them and takes the index the script's next line (or stdin, under `--play`) gives, blank the first."""
     lines = open(a.script).read().splitlines() if a.script else []
-    state = {"lap": 0, "read": 0}
+    state = {"stretch": 0, "read": 0}
 
     def next_line(prompt: str) -> str:
         if a.play:
@@ -725,8 +725,8 @@ def _picker(a: argparse.Namespace, world: Optional[Callable[[], World]] = None) 
         return offer[at]
 
     def pick(sheet: DevelopmentSheet) -> list:
-        state["lap"] += 1
-        print(f"-- lap {state['lap']} · {sheet.person_id} · budget {sheet.budget}")
+        state["stretch"] += 1
+        print(f"-- stretch {state['stretch']} · {sheet.person_id} · budget {sheet.budget}")
         if a.developer:
             print(f"   decisiveness {sheet.decisiveness:.3f} · pursuits {dict(sheet.pursuits)} · tenures {list(sheet.tenures)}")
         if world is not None:
@@ -768,7 +768,7 @@ def main(argv=None) -> int:
     print(f"{line} · null scenes {null}/{total}")                  # THE SUMMARY LINE (`IS-B2-CORE-03` (2), `08_FI_07` §4): one line, computed from the world
     for text in aperture.inquiry_lines(w, seat):
         print(text)
-    if a.developer and row.answer is not None:                     # the run has ended: no lap prints this (A-49)
+    if a.developer and row.answer is not None:                     # the run has ended: no stretch prints this (A-49)
         print(row.answer(w, seat))
     print(f"CONTENT HASH: {r['hash']}")
     return 0

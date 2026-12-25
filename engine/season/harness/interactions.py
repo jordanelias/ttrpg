@@ -18,7 +18,7 @@ asserts zero misses. The candidate table is in the chooser's own SCORE ORDER (`s
 
 ROWS (JSONL, one object per line, `kind` first):
   * `deliberation` -- every call of `choose` (a person with no question gets a row with `question: null`):
-    season/tick/lap (the row's output key stays `round`, D-05: a row key is not renamed with the identifier), the actor, the question answered (id, source, referents, classes, `about`), its
+    season/tick/stretch (the row's output key stays `round`, D-05: a row key is not renamed with the identifier), the actor, the question answered (id, source, referents, classes, `about`), its
     position in the person's question list and that list's sources, the CLAIM behind a question whose
     `about` is a claim the person holds (id, subject, predicate, source, chain, and its origin: an
     acquaintance claim written at build by CR-81 is recognised by membership in `w._acquaintances`, the ids
@@ -419,7 +419,7 @@ def print_audit(rows: list) -> None:
     by_i = _rows_by_i(rows)
     for r in audit(rows):
         rel, q = r["relation"], r["question"] or {}
-        print(f"s{r['season']} t{r['tick']} r{r['round']} {r['actor']} {r['actor_name']} "
+        print(f"s{r['season']} t{r['tick']} stretch {r['round']} {r['actor']} {r['actor_name']} "
               f"[{rel['actor_faction']} {rel['actor_offices']}] {r['verb']} -> {r['target']} {r['target_name']} "
               f"[{rel['target_faction']} {rel['target_offices']}] outcome {r['outcome']} {r['events']}")
         print(f"   question {q.get('id')} ({q.get('source')}), position {r['question_position']}, claim "

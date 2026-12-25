@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import functools
 import math
+import operator
 from fractions import Fraction
 from dataclasses import dataclass
 from typing import Any, Callable, NamedTuple, Optional
@@ -608,6 +609,24 @@ def _seen_index(ledger) -> tuple:
     `(who, when, lap) -> {(subject, stratum)}` -- what the holder saw each actor act on, the inverse of the first (B10.20: `deed_counterparty`);
     and a FIFTH, the TOLD sightings, `(subject, when, lap, chain) -> [seen]` (B11.22): the sighting a telling carried beside a deed, deposited with the
     deed's own `when`, `lap` and chain, so a told deed is paired with the sighting of its own telling and never with the holder's own."""
+    claims = tuple(ledger)
+    held, index = _SEEN_KEPT.get(id(ledger), ((), None))
+    if index is None or len(held) != len(claims) or not all(map(operator.is_, held, claims)):
+        if len(_SEEN_KEPT) >= SEEN_KEPT_MOST:
+            _SEEN_KEPT.clear()
+        index = _index_sightings(claims)
+        _SEEN_KEPT[id(ledger)] = claims, index
+    return index
+
+
+#: THE INDEXES LAST BUILT, `{id of the ledger: (the claims it held, its index)}`: a person weighing hundreds of acts asks for his own each time, and his ledger does not change while he
+#: weighs. An entry answers only for the same claims in the same order, so a ledger written to, or another list on a reused id, is indexed again. A cache: nothing in it is state.
+_SEEN_KEPT: dict = {}
+SEEN_KEPT_MOST = 256      # [JUSTIFIED: a bound on memory, above the realm's hundred persons; no result reads it]
+
+
+def _index_sightings(ledger) -> tuple:
+    """`_seen_index`'s build, in one pass."""
     by_subject: dict = {}
     acting: dict = {}
     hand: dict = {}

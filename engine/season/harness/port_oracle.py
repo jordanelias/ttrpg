@@ -13,7 +13,7 @@ calls it once per (slice, seed), each in a fresh process, and the command line p
     to play it. A name is `<path>::<qualname>`; a lambda, comprehension or module body is not a name (`<...>`), because CPython 3.12
     inlines a comprehension into its caller and a list that depended on that would read differently on 3.11 and 3.13.
   * SLICE 2 -- the computed run: `build_realm(seed)` played two seasons by the shipped chooser (`harness/probes.py::chooser`, the one
-    `harness/populated.py::run` plays), recording per LAP the acts handed to RESOLVE (a count and the blake2b-128 of their canonical
+    `harness/populated.py::run` plays), recording per DAY folded the acts handed to RESOLVE (a count and the blake2b-128 of their canonical
     encoding), the hash after each season and the Event count.
   * THE SURFACE (B41.07, `--slice 2`'s second part) -- what the seated persons were OFFERED on that run: `play_surface.surface_trace` seats
     `surface_seats(w)` (the first six named persons by id, then the first two cohorts by id: a rule, not a choice) on the control pick, so the
@@ -100,14 +100,14 @@ def slice1(seed: int, trace_functions: bool = True) -> dict:
 
 
 def slice2(seed: int) -> dict:
-    """Slice 2 at `seed`: two seasons by the shipped chooser, one row per RESOLVE, a day that holds acts `[tick, lap, acts handed to RESOLVE, their digest]`."""
+    """Slice 2 at `seed`: two seasons by the shipped chooser, one row per RESOLVE, a day that holds acts `[tick, stretch, day, acts handed to RESOLVE, their digest]`."""
     w = build_realm(seed)
     d = SeasonDriver(w)
-    laps: list = []
+    days: list = []
     resolve = d.resolve
 
     def recording_resolve(token, acts, *args, **kwargs):
-        laps.append([w.tick, d.lap, len(acts), digest(canonical(tuple(acts)))])
+        days.append([w.tick, d.lap, d.day, len(acts), digest(canonical(tuple(acts)))])
         return resolve(token, acts, *args, **kwargs)
 
     d.resolve = recording_resolve
@@ -115,7 +115,7 @@ def slice2(seed: int) -> dict:
     depth = w.fixtures.get("contest_max_depth")
     hashes = [d.season(choose, None, contest_max_depth=depth)["hash"] for _ in range(SEASONS)]
     return {"seasons": SEASONS, "season_hashes": hashes, "hash": hashes[-1], "events": len(w.log),
-            "acts": sum(row[2] for row in laps), "laps": laps}
+            "acts": sum(row[3] for row in days), "days": days}
 
 
 def surface_seats(w: World) -> tuple:
@@ -152,7 +152,7 @@ def line(slice_no: int, seed: int, block: dict) -> str:
                 f"noact={n['hash']} events={n['events']} steps={len(n['steps'])}:{list_digest(n['steps'])} "
                 f"functions={len(fx)}:{list_digest(fx)}")
     return (f"slice 2 seed {seed} hash={block['hash']} events={block['events']} acts={block['acts']} "
-            f"laps={len(block['laps'])}:{list_digest(block['laps'])}")
+            f"days={len(block['days'])}:{list_digest(block['days'])}")
 
 
 def lines(name: str, seed: int, block: dict) -> list:

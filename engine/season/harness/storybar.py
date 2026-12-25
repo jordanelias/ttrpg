@@ -15,10 +15,10 @@ Entry point: `python -m engine.season.harness.storybar --base-seed S --n N --sea
 `--base-seed S --seasons K --draw-seeds D D ...` (REM-15) replaces `--n`/`--arms`: one realm built from `S`,
 deep-copied per draw seed, only the chooser's draw varied (`draw_seed_arm`, which states the two residues).
 
-`--base-seed S [S ...] --seasons K --remove [PERSON] [--at SEASON LAP]` (the removal test, `removal_report`):
-one realm per seed, one person's choice suppressed at one lap, the others' acts that differ counted. With no
+`--base-seed S [S ...] --seasons K --remove [PERSON] [--at SEASON STRETCH]` (the removal test, `removal_report`):
+one realm per seed, one person's choice suppressed in one stretch, the others' acts that differ counted. With no
 PERSON it takes `most_cited`'s and prints the name. Each seed's report ends on two verdict lines,
-`R-01.c  others' acts differing: <n>  (replay <0>)` and `R-02.b  differing at a later (season, round): <m>`
+`R-01.c  others' acts differing: <n>  (replay <0>)` and `R-02.b  differing at a later (season, stretch): <m>`
 (`removal_verdict`, which also says what each reading is expected to be). This is the only mode that takes
 several seeds.
 
@@ -1488,8 +1488,8 @@ def drive(seed: int, seasons: int, arm: str, cap=None, on_season=None, world=Non
 
     `wrap_chooser` is the removal test's seam (`_removal_run`), `None` by default, which is the shipped
     reading unchanged: `wrap_chooser(chooser) -> chooser` is applied once to the chooser before the
-    first season. A wrapper must know which lap it is in, a fact only the driver holds (`SeasonDriver.
-    lap`, a driver local by D-21), so when a wrapper is given the chooser it receives carries the
+    first season. A wrapper must know which stretch it is in, a fact only the driver holds (`SeasonDriver.
+    lap`, the count of stretches, a driver local by D-21), so when a wrapper is given the chooser it receives carries the
     driver as `.driver`; with `None` the chooser is handed to the loop untouched."""
     if arm not in ARMS:
         raise ValueError(f"forcing arm {arm!r} is not built; this tree runs {tuple(ARMS)}")
@@ -1861,12 +1861,12 @@ def chain_difference(a: Counter, b: Counter) -> int:
 
 
 # ---------------------------------------------------------------------------------------------
-# THE `--remove` ARM: suppress one person's choice at one lap, on one built world.
+# THE `--remove` ARM: suppress one person's choice in one stretch, on one built world.
 # ---------------------------------------------------------------------------------------------
 
 def _removing(who, when, stamps: dict, fired: list):
     """The `wrap_chooser` of `_removal_run`: a chooser that returns nothing for person `who` when
-    `(tick, lap) == when`, and records, for every act any other call returns, the `(tick, lap)` it was
+    `(tick, stretch) == when`, and records, for every act any other call returns, the `(tick, stretch)` it was
     chosen at (`stamps[id(act)] = (at, act)`; the act is kept so its `id()` is not reused). `who=None`
     removes nobody: the stamping alone, the replay control."""
     def wrap(chooser):
@@ -1889,7 +1889,7 @@ def _removing(who, when, stamps: dict, fired: list):
 def _removal_run(base, seasons: int, who, when, draw_seed=None, inner=None) -> tuple:
     """`(multiset, fired, end_hash)` of ONE copy of `base` run `seasons` seasons with `who`'s choice
     suppressed at `when`. The multiset is over EVERY person's attempted acts (the act store), keyed
-    `(actor, tick, lap, verb, opportunity, "executed" | "refused")`, the tick and lap being those the
+    `(actor, tick, stretch, verb, opportunity, "executed" | "refused")`, the tick and stretch being those the
     act was CHOSEN at; a refusal is `corpus_run.attempts`' (the one owner of the made/refused rule).
     `fired` is how many times the wrapper suppressed a call: 0 means the removal never happened and the
     reading is a replay's, not a removal's. `inner` (`None`: the chooser as `drive` builds it) is a
@@ -1909,8 +1909,8 @@ def _removal_run(base, seasons: int, who, when, draw_seed=None, inner=None) -> t
     w, _d, bounds = drive(w.world_seed, seasons, "off", world=w, draw_seed=draw_seed, wrap_chooser=wrap)
     read_ = Counter()
     for a, _made, refused in attempts(w, len(bounds)):
-        (tick, lap), _a = stamps.get(id(a), ((-1, -1), a))        # an act no chooser call returned (an army mustered at build, B22.32) stands at (-1, -1): before every season, identical in the replay and the removal
-        read_[(a.actor, tick, lap, a.verb, opportunity_key(a.verb, subject_of(a), a.payload),
+        (tick, stretch), _a = stamps.get(id(a), ((-1, -1), a))        # an act no chooser call returned (an army mustered at build, B22.32) stands at (-1, -1): before every season, identical in the replay and the removal
+        read_[(a.actor, tick, stretch, a.verb, opportunity_key(a.verb, subject_of(a), a.payload),
                "refused" if refused else "executed")] += 1
     return read_, len(fired), w.content_hash()
 
@@ -1948,10 +1948,10 @@ def most_cited(base, seasons: int = 1) -> tuple:
 
 
 def removal_verdict(res: dict, when: tuple) -> dict:
-    """The two readings `--remove` ends on, over `removal_report`'s result and the lap removed at:
+    """The two readings `--remove` ends on, over `removal_report`'s result and the stretch removed in:
     `n` the OTHER persons' acts differing in the `removed` arm (the removed person's own acts are cut
-    from both sides by `_others`, so none counts), `m` those of them chosen at a LATER `(season, lap)`
-    than `when` (the same lap's differences are the within-lap order's, not a consequence), and `replay`
+    from both sides by `_others`, so none counts), `m` those of them chosen at a LATER `(season, stretch)`
+    than `when` (the same stretch's differences are the order's within it, not a consequence), and `replay`
     the `replay` arm's differing, the control that MUST read 0: a replay above 0 voids `n` and `m`.
 
     WHAT IS EXPECTED. `replay` exactly 0 and the unwrapped hash equal to the unperturbed one are the two
@@ -1962,22 +1962,22 @@ def removal_verdict(res: dict, when: tuple) -> dict:
     floor a single removal is read beside."""
     arm = res["arms"]["removed"]
     return {"n": arm["differing"],
-            "m": sum(v for k, v in arm["by_lap"].items() if tuple(k) > tuple(when)),
+            "m": sum(v for k, v in arm["by_stretch"].items() if tuple(k) > tuple(when)),
             "replay": res["arms"]["replay"]["differing"]}
 
 
 def removal_report(base, seasons: int, who: str, when: tuple, cohort) -> dict:
-    """THE REMOVAL TEST (CLAUDE.md §4: the word and its definition). *Suppress one person's choice at
-    one lap and count how many of the other persons' acts differ from the unperturbed copy.* What `--remove` prints: the unperturbed copy, then each arm against it.
+    """THE REMOVAL TEST (CLAUDE.md §4: the word and its definition). *Suppress one person's choice in
+    one stretch and count how many of the other persons' acts differ from the unperturbed copy.* What `--remove` prints: the unperturbed copy, then each arm against it.
     `{"base_hash_before", "base_hash_after", "unperturbed": (acts, end hash), "unwrapped_hash", "arms"}`.
     `unwrapped_hash` is the end hash of a copy run through `drive` with no wrapper: the control that the
     wrapper perturbs nothing (it must equal the unperturbed copy's, else every figure is void). `arms`
     maps, in print order, `replay` (nobody removed, MUST read 0), `removed` (`who`), `cohort` (the named
     cohort person's choice, a SECOND removal read beside the first: it is not a zero control, see
     `removal_verdict`) and `draw-seed` (every person's chooser draw
-    re-seeded, `--draw-seeds`' arm: the floor) to `{"acts", "differing", "persons", "by_lap", "fired",
+    re-seeded, `--draw-seeds`' arm: the floor) to `{"acts", "differing", "persons", "by_stretch", "fired",
     "hash", "who"}`. `differing` is the multiset difference (as `chain_difference`) over the persons
-    other than the one removed; `by_lap` counts it per `(tick, lap)` of the act."""
+    other than the one removed; `by_stretch` counts it per `(tick, stretch)` of the act."""
     before = base.content_hash()
     ref, _f, ref_hash = _removal_run(base, seasons, None, when)
     plain = drive(0, seasons, "off", world=fork(base))[0].content_hash()
@@ -1989,11 +1989,11 @@ def removal_report(base, seasons: int, who: str, when: tuple, cohort) -> dict:
         got, fired, h = _removal_run(base, seasons, gone, when, draw_seed=ds)
         a, b = _others(ref, gone), _others(got, gone)
         diff = {k: abs(a.get(k, 0) - b.get(k, 0)) for k in set(a) | set(b) if a.get(k, 0) != b.get(k, 0)}
-        by_lap = Counter()
+        by_stretch = Counter()
         for k, n in diff.items():
-            by_lap[(k[1], k[2])] += n
+            by_stretch[(k[1], k[2])] += n
         out["arms"][name] = {"acts": sum(b.values()), "differing": sum(diff.values()),
-                             "persons": len({k[0] for k in diff}), "by_lap": dict(sorted(by_lap.items())),
+                             "persons": len({k[0] for k in diff}), "by_stretch": dict(sorted(by_stretch.items())),
                              "fired": fired, "hash": h, "who": gone}
     out["base_hash_after"] = base.content_hash()
     return out
@@ -2012,17 +2012,17 @@ def _print_removal(base_seed: int, seasons: int, cap, when, res: dict) -> None:
     for name, r in res["arms"].items():
         who = f" {r['who']}" if r["who"] else ""
         removes = name in ("removed", "cohort")
-        note = ("  NOT FIRED: the person was not asked at that lap; this is a replay's reading"
+        note = ("  NOT FIRED: the person was not asked in that stretch; this is a replay's reading"
                 if removes and not r["fired"] else "")
         print(f"[{name}{who}] differing={r['differing']} persons_affected={r['persons']} "
               f"fired={r['fired']} end_hash={r['hash']} "
               f"({'EQUAL' if r['hash'] == h else 'DIFFER'} to the unperturbed){note}")
-        if r["by_lap"]:
-            print("  by (season, lap): " + " ".join(f"{k}:{v}" for k, v in r["by_lap"].items()))
+        if r["by_stretch"]:
+            print("  by (season, stretch): " + " ".join(f"{k}:{v}" for k, v in r["by_stretch"].items()))
     v = removal_verdict(res, when)
     print(f"R-01.c  others' acts differing: {v['n']}  (replay {v['replay']})"
           f"{'' if v['replay'] == 0 else '  REPLAY NOT 0: every figure is void'}")
-    print(f"R-02.b  differing at a later (season, round): {v['m']}")
+    print(f"R-02.b  differing at a later (season, stretch): {v['m']}")
 
 
 def _print_draw_seeds(base_seed: int, seasons: int, cap, draw_seeds, res: dict) -> None:
@@ -2073,7 +2073,7 @@ def seat_pair(base: Any, seasons: int = 1) -> tuple:
 def seat_impact(base: Any, seat: str, control: str, seasons: int = 2, turns: int = 1,
                 policies: tuple = (take_ranked, take_reversed)) -> dict:
     """THE SEAT-IMPACT READING. On ONE built world `base` (never run: every arm is a `fork`), four runs of `seasons` seasons, each read as
-    `_removal_run`'s multiset of every person's attempted acts `(actor, tick, lap, verb, opportunity, executed | refused)`:
+    `_removal_run`'s multiset of every person's attempted acts `(actor, tick, stretch, verb, opportunity, executed | refused)`:
       * `plain` -- nobody seated, the shipped chooser;
       * `same` -- `seat` seated (`seat_space`) on `policies[0]` (`take_ranked`): the same policy as `plain`, so it MUST read 0 and an equal hash;
       * `seat` -- `seat` on `policies[1]` for his first `turns` season(s) (`for_turns`), `take_ranked` after;
@@ -2328,17 +2328,17 @@ def main(argv=None) -> int:
                          "the two residues); prints the chain-depth distribution and the verb-chain "
                          "multiset per draw seed. Takes no --n or --arms")
     ap.add_argument("--remove", metavar="PERSON", nargs="?", const=MOST_CITED,
-                    help="the removal test: suppress PERSON's choice at one lap (--at; the first when "
+                    help="the removal test: suppress PERSON's choice in one stretch (--at; the first when "
                          "omitted) on ONE built world, and count how many of the OTHER persons' acts "
                          "differ from the unperturbed copy. With no PERSON it takes the person who is "
                          "the actor of the most antecedents of other persons' acts in the unperturbed "
                          "copy's first season (ties by person id) and prints the name. Prints the "
-                         "acts differing, the persons affected and the (season, lap) of each, beside "
+                         "acts differing, the persons affected and the (season, stretch) of each, beside "
                          "controls: replay (nobody removed, MUST read 0), a cohort's choice (a second "
                          "removal, expected above 0, not a zero control), and the chooser's draw "
                          "re-seeded for everybody (`--draw-seeds`' arm, the floor); it ends on two "
                          "lines, `R-01.c` (the others' acts differing, beside the replay) and "
-                         "`R-02.b` (those at a later lap). Takes no --n or --arms; one arm is a "
+                         "`R-02.b` (those in a later stretch). Takes no --n or --arms; one arm is a "
                          "full copy of the run")
     ap.add_argument("--seat-impact", action="store_true",
                     help="the seat-impact reading (S-R04.c1.01): per --base-seed, the most-cited office holder and the most-cited person "
@@ -2347,8 +2347,8 @@ def main(argv=None) -> int:
     ap.add_argument("--gate-arms", action="store_true",
                     help="B34's two unmet gate arms (S-R04.c1.02) per --base-seed over --seasons seasons: `outside_closure` (gate 1) and "
                          "`holder_news` (gate 3's 'learns later'). JSON")
-    ap.add_argument("--at", type=int, nargs=2, metavar=("SEASON", "LAP"),
-                    help="with --remove: the (season index, lap index) whose choice is suppressed")
+    ap.add_argument("--at", type=int, nargs=2, metavar=("SEASON", "STRETCH"),
+                    help="with --remove: the (season index, stretch index) whose choice is suppressed")
     ap.add_argument("--null-scenes", action="store_true",
                     help="instead of the arm comparison: run one realm per --base-seed under the shipped "
                          "arm and print, per seed and per season and pooled, how many acts left no "
