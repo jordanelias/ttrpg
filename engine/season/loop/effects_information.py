@@ -1512,7 +1512,7 @@ def _eff_give(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     what `World._tenure_changes` tolerates rather than wants."""
     rid, to = _operand(a, "subject"), _operand(a, "to")
     # B28.02 (S1-B §1): THE HAND-OVER IS DRAWN (`contests: "a standing"`, against `to`). Failure never reaches this body (the row writes nothing there, and the fold
-    # emits the band's `give.refused`: the receiver declined it); every other band takes. An undrawn act (no `res`: a hand-built fold) takes as before.
+    # emits the band's `give.declined`: the receiver declined it); every other band takes. An undrawn act (no `res`: a hand-built fold) takes as before.
     band = None if res is None else res.degree
     # v9 IN-12 (`give` + Rung, #453 §9.6): THE OBJECT IS A RECORD OR A RUNG, and the cell no longer says
     # which (the grammar has no disjunction), so the kind is asked HERE. Anything else -- a seat, a person
@@ -2023,7 +2023,7 @@ def _eff_conspire(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     """B21b.18 (CP-T09-09, AM-F-17; `FA §3.3` S7): A PLOT WITH BACKERS. The plotter (`own`: any person) invites the man named on `to` to a plot against the holder of the seat
     the act is about (`subject`, a `Target`-classed holder, `world_q.plot_targets`). The invitation was a draw on the invitee (`contests: "a standing"`, the obstacle the social
     roll's, `invitee_tie_to_target` and `regard_of_target` among its terms); this body runs only on a band that writes, so a lost invitation opens nothing and the row emits
-    `plot.refused`.
+    `plot.declined`.
 
     A PLOTTER WHO HOLDS NO PLOT (`world_q.plot_held`: no live `hold` and `commit` of a plot of his own) LAYS ONE: the plot Proposition (mood OUGHT, `subject` the target's
     holder, `predicate` `plot:<seat>` for the seat he holds that stands highest, `world_q.target_seat`) is minted through `_mint_utterance`, `_eff_utter`'s one mint, and

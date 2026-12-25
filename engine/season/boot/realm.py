@@ -1909,7 +1909,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # rather than defaulting. `venues.yaml` covers all seven types the geography uses and a
     # validator asserts that; this is the second reading of the same rule, at the call site.
     buildings_at: dict = defaultdict(list)
-    peopled = {sid: s for sid, s in geo["settlements"].items() if not s.get("unpeopled")}    # MAP-1: an unpeopled place is a rung and nothing else
+    peopled = {sid: s for sid, s in geo["settlements"].items() if not s.get("unpeopled")}    # MAP-1: an unpeopled place is a rung and its ground Site (SIT-1)
     for sid, s in peopled.items():
         kind = s["type"]
         if kind not in ven["buildings"]:
@@ -1941,7 +1941,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # under `endowment_mode`. The id is `s_<slug>_<kind>` for the first Site of a kind and `s_<slug>_<kind>_<n>` (n the 1-based ordinal) for the
     # rest, so the `uniform` arm (`harbour`, `seam`) mints today's ids byte for byte. (Looping every `SITE_YIELD` kind would mint a `field` at
     # every settlement once the table has the row.)
-    for sid in peopled:
+    for sid in geo["settlements"]:                              # SIT-1 (b): a ruin is given its ground here and nothing else
         minted: dict = {}
         for k in endowment_for(w.fixtures, sid, geo["settlements"][sid]["territory"]):
             minted[k] = minted.get(k, 0) + 1

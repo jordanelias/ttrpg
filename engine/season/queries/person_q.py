@@ -56,7 +56,7 @@ from ..data.requires import (
 )
 from ..data.verbs import NO_PRECONDITION, VERB_TABLE
 from ..data.rosters import (
-    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
+    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, PERSON_PREDICATES, WRONGED_NAMED_KINDS, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
 from ..data.rosters import band_reached, clocks            # B21d.02: the clock rows `believed_clock` folds
@@ -1056,10 +1056,13 @@ def charge_offence(ledger, matter: str, said) -> tuple:
     doer or the one it was done to) is charged only on a claim the ledger names `matter` as doing (`attributed_deeds`: the same deed about the same subject), so a death with no hand seen behind it charges nobody. A charge that is no deed
     (`exists:`, a cell, a `concluded:`), a confession (it names no offence of itself) and no charge at all name none and open as before. [ASSUMPTION; medium; Jordan to correct]
     NOT ASKED YET: the rows' other conditions (laying waste only outside a declared war, unlawful holding only without a warrant, wounding not in an accepted challenge), and who did an UNPAIRED deed: a
-    captive's own `person.captured` claim reads as theirs. TWO ROWS COMPUTED PLAY CAN HARDLY CHARGE: `defying_order` (the `compliance.withheld` claim is about the writ, not the defier) and a wounding in
+    captive's own `person.captured` claim reads as theirs. `resisting_arrest` CANNOT BE CHARGED AT ALL: its claim names the officer, never the man who resisted
+    (`rosters.yaml: wronged_named_kinds`). TWO OTHER ROWS COMPUTED PLAY CAN HARDLY CHARGE: `defying_order` (the `compliance.withheld` claim is about the writ, not the defier) and a wounding in
     which both men bled, to a bystander (one sighting lands on one of them, `deed_doer`'s limit)."""
     if not isinstance(said, Said) or not is_deed(said) or said.predicate.startswith(CONFESSION_FAMILY):
         return True, None
+    if said.predicate in WRONGED_NAMED_KINDS and said.subject == matter:      # the claim is about the man wronged: the officer is not tried for the arrest he was resisted in
+        return False, None
     if said.predicate in PAIRED_KINDS and not any(c.predicate == said.predicate and c.subject == said.subject for c in attributed_deeds(ledger, matter)):
         return False, None
     row = next((o for o in offences() if said.predicate in o.events), None)
@@ -2793,10 +2796,10 @@ def addressed_to(said, pid) -> bool:
     return pid in addressees_of(said)
 
 
-#: THE TWO ANSWERS TO A WRIT, as the kinds `comply` and `evade / defy` emit (the claims a witness of the answer holds). The one home:
-#: `WRIT_ANSWERED_KINDS`, just below, is these two as a set.
+#: THE ANSWERS TO A WRIT, as the kinds `comply`, `evade / defy` and a won `construe` emit (the claims a witness of the answer holds). The one home:
+#: `WRIT_ANSWERED_KINDS`, just below, is them as a set.
 COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD = "compliance.given", "compliance.withheld"
-WRIT_ANSWERED_KINDS = frozenset({COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD})      # the one spelling of the pair: `world_q` (the net) and `decision/choose.py::ANSWER_VERBS` import it
+WRIT_ANSWERED_KINDS = frozenset({COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, "terms.construed"})      # ORDERS/3: a won reading answers. The one spelling of them: `world_q` (the net) and `decision/choose.py::ANSWER_VERBS` import it
 
 
 def suspicions(p: Person, admit=None) -> dict:

@@ -1976,18 +1976,19 @@ def season_term(w: World, term: str, tick: Optional[int] = None):
     return SEASON_TERMS[SEASONS_OF_YEAR[season_of_year(w, tick)]][term]
 
 
-def _droughted(w: World, territory: str, tick: int) -> bool:
-    """HAS A `card.spell` FALLEN ON `territory` IN `tick`'s YEAR, AT OR BEFORE `tick`? Read back from the log, newest first and no further than that year's
-    first season; nothing is stored, and a territory no such card ever fell on is answered by the log's own index."""
+def drought_on(w: World, territory: str, tick: int) -> Optional[str]:
+    """THE `card.spell` EVENT THAT MAKES `territory`'s year poor at `tick`: the newest fallen on it in `tick`'s year, at or before `tick`, or `None`. Read back
+    from the log, newest first and no further than that year's first season; nothing is stored, and a territory no such card ever fell on is answered by the
+    log's own index. `season_spell` reads it for the term and MATTER for the cause of the smaller harvest."""
     if w.last_emission_of(CARD_SPELL, territory) is None:
-        return False
+        return None
     first = tick - tick % len(SEASONS_OF_YEAR)
     for e in reversed(w.log):
         if e.emitted_at < first:
             break
         if e.kind == CARD_SPELL and e.emitted_at <= tick and any(o.subject == territory for o in e.observed):
-            return True
-    return False
+            return e.id
+    return None
 
 
 def season_spell(w: World, territory: Optional[str] = None, tick: Optional[int] = None) -> float:
@@ -1995,11 +1996,11 @@ def season_spell(w: World, territory: Optional[str] = None, tick: Optional[int] 
     on `(world_seed, year, region)` picking from `season_spell_draw` (0 when that is `()`, nothing drawn). `year = tick // len(SEASONS_OF_YEAR)` (the
     year's one owner) and `region` is the territory's parent rung (`"world"` where it has none), so every territory under one region reads one
     spell for the whole year, the next year may read another, and no state is stored. A territory a drought card fell on reads the largest term instead,
-    from that season to its year's end (`_droughted`)."""
+    from that season to its year's end (`drought_on`)."""
     spells = w.fixtures.get("season_spell_draw")
     if not spells:
         return 0
-    if territory and _droughted(w, territory, w.tick if tick is None else tick):
+    if territory and drought_on(w, territory, w.tick if tick is None else tick):
         return max(spells)
     year = (w.tick if tick is None else tick) // len(SEASONS_OF_YEAR)
     region = (parent_of(w, territory) if territory else None) or "world"
@@ -2041,7 +2042,7 @@ def season_factor_of(w: World, territory: Optional[str] = None, tick: Optional[i
       * the SPELL: one keyed draw on `(world_seed, year, region)` picks a term of `season_spell_draw`
         (0 when that is `()`); `year = tick // len(SEASONS_OF_YEAR)` and `region` is the territory's PARENT
         rung (`"world"` for a place in none), so every territory under one region reads one spell for a
-        whole year and nothing is stored: the spell is a function of its key, save where a drought card fell (`_droughted`, the largest term);
+        whole year and nothing is stored: the spell is a function of its key, save where a drought card fell (`drought_on`, the largest term);
       * the POOL is the place's endurance (`season_endurance`) and the steward's levels (0: no row names the
         site `settlement_effect` yet), made a pool by the one rule `pool_of`; the OBSTACLE is the season's
         `hardship` (`season_terms`) plus the spell; the roll is keyed `(world_seed, tick, territory, "season_factor")`;
@@ -8260,8 +8261,9 @@ if not any(PETITION_IGNORED_KIND in r.emits for r in VERB_TABLE.values()):
                       law="v12 B25.05 -- a neglect read as a deed is a kind the table declares")
 
 
-#: ED-FA-0059: what counts as not staying silent -- each `writ_answers` row's own answer kind and its lost try.
-_ORDER_ANSWER_KINDS = frozenset(k for v in WRIT_ANSWERS for k in (VERB_TABLE[v].emits[0], *VERB_TABLE[v].draw_kinds))
+#: ED-FA-0059: what counts as not staying silent -- each `writ_answers` row's own answer kind, and the lost try of a row that OBEYS (opens an `oblige`: he set out to do
+#: it and botched it). ORDERS/3: a lost try to defy is no answer, so the order stands and, run out, counts against him.
+_ORDER_ANSWER_KINDS = frozenset(k for v in WRIT_ANSWERS for k in (VERB_TABLE[v].emits[0], *(VERB_TABLE[v].draw_kinds if v in _OPENERS_FROM_EFFECTS.get("oblige", ()) else ())))
 
 
 def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
@@ -10670,6 +10672,7 @@ def regimes(w: World) -> list:
 
 # --- B38.59: the era's named conditions, one reader row each ---------------------------------------------------------------------
 WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, ARMY_ARRIVED_KIND, SEIZED_KIND = "war.declared", "commitment.made", "army.arrived", "rung.seized"
+RAZED_KIND = "rung.razed"
 
 
 def _claims_standing(rd: _StrifeReading) -> list:
@@ -10760,9 +10763,9 @@ def _war_closes(side: str) -> Callable:
 def _occupation_opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
     """`occupation` opens on an army's arrival (`army.arrived`) at a rung held by a faction other than its own commander's. The rung is the arrival
     act's `subject` operand, as `march_side` reads it; the holder is read from the live holds (the stated limit of `holder_faction_of`)."""
-    if e.kind != ARMY_ARRIVED_KIND or a is None or not isinstance(a.payload, dict) or a.payload.get("subject") not in rd.w.rungs:
+    if e.kind != ARMY_ARRIVED_KIND or a is None or not isinstance(a.payload, dict) or not isinstance(a.payload.get("subject"), str):
         return None
-    rung = a.payload["subject"]
+    rung = a.payload["subject"]          # a rung the world may no longer hold: a razing ends an occupation (`_occupation_closes`), it does not unmake it
     holder, mine = _holder_before_taking(rd, rung), faction_of(rd.w, a.actor)
     occ = rd.memo.setdefault("occupying", {})          # commander -> the matter they stand in, `(faction, rung)`
     if holder is None or mine is None or holder == mine or occ.get(a.actor, (None, None))[1] == rung:
@@ -10782,12 +10785,30 @@ def _holder_before_taking(rd: _StrifeReading, rung: str) -> Optional[str]:
         edges = [(c, t) for c in x.changes for t in [rd.tenures.get(c.subject)] if t is not None and t.kind == "hold" and t.object == rung]
         if not edges:
             continue
-        closed = next((t for c, t in edges if c.field == "until"), None)
+        a = causing_act(rd.w, x)                  # one write opens the taker's hold and closes the holder's, so both receipts read alike: tell them apart
+        closed = next((t for _, t in edges if t.until is not None and (a is None or t.subject != a.actor)), None)
         if closed is not None:
             return faction_holding(rd.w, closed.subject)
+        return _holder_over(rd, rung)
+    return holder_faction_of(rd.w, rung) if rung in rd.w.rungs else _holder_of_razed(rd, rung)
+
+
+def _holder_of_razed(rd: _StrifeReading, rung: str) -> Optional[str]:
+    """Who held a rung the world no longer holds: its own `hold`, else the holder over it. A razing closes the edge and keeps it in the store."""
+    held = [t for t in rd.w.tenures if t.kind == "hold" and t.object == rung and t.until is not None]
+    return faction_holding(rd.w, max(held, key=lambda t: t.until).subject) if held else _holder_over(rd, rung)
+
+
+def _holder_over(rd: _StrifeReading, rung: str) -> Optional[str]:
+    """The faction holding the rung that contains (or, razed, contained) `rung`, or `None`."""
+    if rung in rd.w.rungs:
         above = rd.ancestry(rung)[1:]
         return holder_faction_of(rd.w, above[0]) if above else None
-    return holder_faction_of(rd.w, rung)
+    edges = [t for t in rd.w.tenures if t.kind == "contain" and t.subject == rung and t.until is not None]
+    if not edges:
+        return None
+    parent = max(edges, key=lambda t: t.until).object
+    return holder_faction_of(rd.w, parent) if parent in rd.w.rungs else _holder_of_razed(rd, parent)
 
 
 def _occupation_matter(faction: str, rung: str) -> str:
@@ -10795,14 +10816,16 @@ def _occupation_matter(faction: str, rung: str) -> str:
 
 
 def _occupation_closes(e, a, rd: _StrifeReading) -> tuple:
-    """`occupation` closes when its last commander leaves (their army arrives at another rung) or a `rung.seized` names the rung. It is ONE matter per
+    """`occupation` closes when its last commander leaves (their army arrives at another rung), or a `rung.seized` or the razing of the rung names it. It is ONE matter per
     faction and rung, however many of that faction's commanders stand there."""
     occ = rd.memo.setdefault("occupying", {})
     if e.kind == ARMY_ARRIVED_KIND and a is not None and isinstance(a.payload, dict) and a.actor in occ and occ[a.actor][1] != a.payload.get("subject"):
         left = occ.pop(a.actor)
         return () if left in occ.values() else (_occupation_matter(*left),)
-    if e.kind == SEIZED_KIND:
-        named = {c.subject for c in e.changes} | ({a.payload.get("subject")} if a is not None and isinstance(a.payload, dict) else set())
+    if e.kind in (SEIZED_KIND, RAZED_KIND):
+        named = {a.payload.get("subject")} if a is not None and isinstance(a.payload, dict) else set()
+        if e.kind == SEIZED_KIND:
+            named |= {c.subject for c in e.changes}       # (a razing's changes also name the seat that took the sack, which nobody left)
         gone = [who for who, (_, rung) in occ.items() if rung in named]
         return tuple(sorted({_occupation_matter(*occ.pop(who)) for who in gone}))
     return ()
@@ -10842,7 +10865,7 @@ _ERA_EMITS = {
     "contested": ("succession.claimed", TENURE_OPENED),
     "civil_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND),
     "foreign_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND),
-    "occupation": (ARMY_ARRIVED_KIND, SEIZED_KIND),
+    "occupation": (ARMY_ARRIVED_KIND, SEIZED_KIND, RAZED_KIND),
     "dearth": (DEARTH_BEGAN, DEARTH_ENDED),
     ERA_HUNGER: (HUNGER_BEGAN, HUNGER_ENDED),
 }

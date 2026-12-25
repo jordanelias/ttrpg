@@ -4,8 +4,11 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+from ..data.matrix import WriteClass
+from ..harness import probes as P
+from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import TOLD_KINDS, _told_items
-from ..state.carriers import Proposition
+from ..state.carriers import Act, Proposition
 
 
 def _world(mood, value):
@@ -31,3 +34,29 @@ def test_a_wish_argued_stays_a_wish():
 def test_a_held_a_lost_and_an_unmoving_argument_pass_nothing():
     for kind in ("argument.held", "argument.lost", "argument.moot"):
         assert _passed(kind) == [], kind
+
+
+def test_at_a_rally_the_point_is_left_with_exactly_the_hearers_it_moved():
+    """Each man of a crowd is graded on his own draw, so a rally won on the whole leaves some unmoved and one lost on the whole can still carry some. Through the fold and WITNESS."""
+    seen = set()
+    for seed in range(40):
+        w = P.tiny_world()
+        w.world_seed = seed
+        P.plant_cohort(w, "c_folk", "Hh", weight=5)
+        w.propositions["m"] = Proposition("m", "HOLDS", "Hh", "condition:granary", 8, 0)
+        w.persons["p_low"].pursuits = {"Order": 1.0}
+        for pid in ("p_mid", "p_other", "c_folk"):
+            w.persons[pid].pursuits = {"Liberty": 1.0}
+        d = SeasonDriver(w)
+        out = d.resolve(mint_token(w, WriteClass.ACTS), [Act("ag", "p_low", "argue", payload={"subject": "m", "to": "c_folk"})], contest_max_depth=w.fixtures.get("contest_max_depth"))
+        w.log.extend(out)
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        graded = [e for e in out if e.kind in ("argument.won", "argument.lost")]
+        if not graded:
+            continue
+        moved = {c.subject for c in graded[0].changes}
+        for pid in ("p_mid", "p_other", "c_folk"):
+            holds = sum(c.source == "told_by" and c.predicate == "condition:granary" for c in w.persons[pid].ledger)
+            assert holds == int(pid in moved), (seed, graded[0].kind, pid, sorted(moved))
+            seen.add((graded[0].kind, pid in moved))
+    assert seen == {("argument.won", True), ("argument.won", False), ("argument.lost", True), ("argument.lost", False)}, seen
