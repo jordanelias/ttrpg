@@ -59,6 +59,14 @@ def _built(seed: int, card: dict, **kw):
         return build_realm(seed, tensions=True, **kw)
 
 
+@pytest.fixture(autouse=True)
+def _no_grievance():
+    """The grievance drawn beside the tension (K11, `deck/grievance.yaml`) is taken out: these tests read the tension family alone, and
+    `test_dec1_grievances.py` and `test_drw2_effects.py` read the other."""
+    with tensions.deck_replaced(()):
+        yield
+
+
 def test_the_loader_refuses_a_firing_key_a_foreign_effect_a_goal_goals_refuses_and_a_colliding_id():
     assert len(_load(_plant())) == 1, "control: the unmutated card loads"
     fires = {**_plant(), "fires_at": 3}
