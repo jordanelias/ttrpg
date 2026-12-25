@@ -3426,7 +3426,7 @@ rosters:
       addressee or not, where `read_to_addressee` reaches only the addressee. The verb qualifier is the point: `covenant`
       also mints a `dispensation`, and its counterparty learns the terms only by holding the Record (A-21 keeps covenants in
       person), so `dispensation` is carried for `issue` and, from B21.57, `dispatch` (an order is a decree to the man it sends,
-      `_eff_dispatch`), and for `covenant` not at all. No (kind, verb) pair is in both rosters (refused at import), and no
+      `_eff_dispatch`), and for `covenant` not at all but for a peace sent by letter, which `loop/witness.py` asks by its form. No (kind, verb) pair is in both rosters (refused at import), and no
       `record_kinds.dispensation.public_terms` cell exists (it would give one member a second shape). Read by
       `loop/witness.py::proclaimed` (through `addressee_reads`, since B21.18). Refused at import as `read_to_addressee` is. [ASSUMPTION; medium;
       Jordan to correct; revert: `{}`, which restores the holder-and-addressee deposits alone.]
@@ -3696,10 +3696,10 @@ rosters:
       `choice_temperature` (the best-supported at 0). One doer is no choice: the Candidate carries no rank and no act is renamed. The carrier is the kind the row
       emits (`conclusion.reached`). [ASSUMPTION; medium; Jordan to correct; revert: delete the `reconstruct` line and `settle_conclusions`, and the first doer his ledger names rides, as B11.73.]
       B24.27 (EVID_B edit 6; FI_05_B E-1): `speak` CARRIES `cites` AND IT IS A CHOICE THE CHOOSER FORMS, NOT A FAN OVER A ROSTER (`utter`'s shape: no `CHOICE_RANGES` entry). A `speak`
-      is formed twice on a matter where he holds claims about it that `person_q.proof_kind` has a kind for (`person_q.held_cites`): the speech that cites nothing (every `speak` before) and
-      the speech that cites ALL of them, each with the `Said` it carries for the told deposit (`cited`, `CITED_KEY`). The carrier is the stage a `speak` files (`Record.stages`). The
+      is formed once, on a matter where he holds claims about it that `person_q.proof_kind` has a kind for (`person_q.held_cites`) or a Record of it, and not at all otherwise (v17 OFFER/5):
+      the speech that cites ALL of them, each claim with the `Said` it carries for the told deposit (`cited`, `CITED_KEY`). The carrier is the stage a `speak` files (`Record.stages`). The
       answering variant (a held item that contradicts one already filed against his side, EVID_B's third shape) is NOT formed: it needs the filed stage's place (`answers`), which no
-      person-side reading gives, and a deed claim cannot contradict another by value. [ASSUMPTION; medium; Jordan to correct; revert: delete the `speak` line and the variant is the one speech.]
+      person-side reading gives, and a deed claim cannot contradict another by value. [ASSUMPTION; medium; Jordan to correct; revert: delete the `speak` line and a speech citing nothing forms again.]
       B28.06 (S1-D §3; C3-L10): `challenge` CARRIES `stakes`, RANGED OVER `challenge_terms` (`data/verbs.py::CHOICE_RANGES`), so one Candidate per term is formed and none with
       `stakes: None`; the three are ranked by the choice score (`challenge`'s alignment cells and his stance toward the challenged) and where they tie the draw's tie-break picks. The choice is
       the challenger's; the duel's outcome stays the duel's draw. The carrier is the Record the row mints (`Record.exists`). [ASSUMPTION; medium; Jordan to correct; revert: delete the
@@ -3861,7 +3861,7 @@ rosters:
       WHAT A PERSON MUST HAVE BEFORE SOME VERBS ARE OFFERED TO HIM -- `verb: need name`, off the verb rows. Read by one filter in
       `decision/options.py::opening_set`, each need a function of the person's own claims and ties (`decision/options.py::OFFER_NEEDS`,
       which this roster must name or the load refuses). `kin_wrong`: a referent he is tied to by `kin` only where he holds a row against
-      him (`person_q.held_against`); any other referent is untouched. A relative also held by another releasable tie is withheld whole, since one release closes them all. `stocked`: not where his newest claims about the place he stands show every store he has news of at zero (a fed patient is the fold's question). [ASSUMPTION; Jordan to correct; revert: empty `values`.]
+      him (`person_q.held_against`); any other referent is untouched. A relative also held by another releasable tie is withheld whole, since one release closes them all. `stocked`: not where his newest claims about the place he stands show every kind of food he has news of at zero (a fed patient is the fold's question). [ASSUMPTION; Jordan to correct; revert: empty `values`.]
     values: {release: kin_wrong, tend: stocked}
 
   held_document_declines:

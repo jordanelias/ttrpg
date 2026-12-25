@@ -2503,7 +2503,7 @@ def _load_never_news(spec: dict, verb_table) -> tuple:
 _NEVER_PREDICATES, _NEVER_STEMS, _NEVER_OWN = _load_never_news(NEVER_NEWS, _verbs.VERB_TABLE)
 
 
-def _is_news(c) -> bool:
+def is_news(c) -> bool:
     """v17 NEWS/2: MAY THE CLAIM BE PASSED ON AS NEWS. `doer` is stamped only where the holder did the deed, so `_NEVER_OWN` reads his own failures."""
     return not (c.predicate in _NEVER_PREDICATES or str(c.predicate).partition(":")[0] in _NEVER_STEMS
                 or (c.predicate in _NEVER_OWN and c.doer is not None and c.doer == c.holder))
@@ -2546,7 +2546,7 @@ def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 
     under a `weigh` ranks `latest_about` ACROSS predicates: a person passes on what he is SUREST of about a subject, not
     the newest thing he holds (decided at B09.07, `16_PESSIMIST_SC_B`).
 
-    ⚠ v17 NEWS/2: WHAT IS NEVER NEWS (`rosters.yaml: said_slants` `never_news:`, `_is_news`) leaves the pool AFTER the subject's deeds join it whenever anything else is there, and a
+    ⚠ v17 NEWS/2: WHAT IS NEVER NEWS (`rosters.yaml: said_slants` `never_news:`, `is_news`) leaves the pool AFTER the subject's deeds join it whenever anything else is there, and a
     conclusion that names a person is then picked before anything else, at every arm. `news=False` (a lie's pick, and a reading of what he knows) keeps the whole pool.
 
     ⚠ B11.22 (`08_FI_06` edit 2, `Fixtures.told_pairing` `on`): the pool is also the deeds `subject` DID (`attributed_deeds`: a witness asked about K can say
@@ -2565,7 +2565,7 @@ def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 
         kept = {id(c) for c in pool} | {id(c) for c in attributed_deeds(claims, subject)}
         pool = [c for c in claims if id(c) in kept]
     if news:
-        pool = [c for c in pool if _is_news(c)] or pool      # with nothing else to say he still says it: a row's `holds` conjunct needs a `said` (`issue`, `create_record`)
+        pool = [c for c in pool if is_news(c)] or pool      # with nothing else to say he still says it: a row's `holds` conjunct needs a `said` (`issue`, `create_record`)
         pool = [c for c in pool if _names_a_person(c)] or pool
     if teller is not None and fx is not None and pool and _slant(fx) == "valence":
         axis_w = projected_axes(teller, fx.get("scar_weight_shift"), hold=fx.get("scar_hold"), mass=fx.get("scar_primary_mass"))
