@@ -3388,7 +3388,7 @@ rosters:
       whose content keys hold no addressee key, a verb that is no `verb_table.yaml` row or whose effect does not mint
       that kind, and a (kind, verb) pair also in `proclaimed`. [ASSUMPTION; medium; Jordan to correct; revert: `{}`.]
       `dispensation: [warrant, open_case]` (ED-FA-0059; `proposals/2026-12-23-verb-design` change 3): a warrant reaches the
-      officer it is addressed to and a case's citation reaches the accused, wherever they stand. A warrant's act is public,
+      officer it is addressed to and a case's citation reaches the accused, wherever they stand, unless an enemy's land on the road takes it first (`loop/witness.py::letter_taker`, v17 NOTICE/4). A warrant's act is public,
       so those present notice one was issued; its text goes to the officer alone, and it is not an order one can obey or
       defy (those are the `proclaimed` verbs): its text alone offers him no answer. [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]
     values:

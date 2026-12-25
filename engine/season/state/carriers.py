@@ -918,7 +918,7 @@ def in_custody(tenures) -> bool:
 class Letter:
     """v17 M.D2: SOMETHING WRITTEN THAT IS STILL ON ITS WAY (`World.under_way`; `loop/post.py` puts it there and takes it out): the news of `event`, to a person, or, for a proclaimed
     document, to the people of a `place`. `begun` and `until` are `(season, day)`; `channel` is how its reader comes to know. `about`: a letter coming back, and whom it did not find.
-    `lost`: no road could take it."""
+    `lost`: no road could take it. `taken`: the Record it is, where its reader is an enemy who took it on the road and not whom it was for (`loop/witness.py::letter_taker`)."""
     event: str
     to: str
     channel: str
@@ -927,6 +927,7 @@ class Letter:
     place: bool = False
     about: Optional[str] = None
     lost: bool = False
+    taken: Optional[str] = None
 
 
 @dataclass

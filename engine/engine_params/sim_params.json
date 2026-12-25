@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 626,
-    "uncited": 504,
+    "total": 627,
+    "uncited": 505,
     "of_which_assumption_grade": 7
   },
-  "count": 626,
+  "count": 627,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 64,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 330,
+    "engine.season.settings": 331,
     "engine.season.realm": 11
   },
   "params": [
@@ -5576,6 +5576,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1582`, swept off (control) / on (SHIPPED)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.intercept_chance",
+      "name": "intercept_chance",
+      "value": 0.25,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1841`, swept 0.0 (control) / 0.25 (SHIPPED) / 1.0",
       "citation": null,
       "citation_grade": null
     },

@@ -9,7 +9,7 @@ in the room, the writer among them, learns of it that day, and every other chann
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 from ..data.days import FIRST_DAY, LETTERS, day_after
 from ..data.verbs import WRIT_ANSWERS
@@ -28,10 +28,11 @@ if not {*IN_THE_ROOM, BY_NEWS} <= set(WITNESS_CHANNELS):
 
 class Post(NamedTuple):
     """What one stretch's end delivers: `read`, `(person, the Event dated the day it reached him, channel)`, for what was sent to him by name; `news`, the same for the people of a place a
-    proclaimed document has reached; and `lapsed`, `(writer, Event, the dead addressee, day)`."""
+    proclaimed document has reached; `lapsed`, `(writer, Event, the dead addressee, day)`; and `taken`, `{(reader, Event id): Record id}` of those read by somebody who took them on the road."""
     read: list
     news: list
     lapsed: list
+    taken: dict
 
 
 def _key(w, place):
@@ -45,10 +46,11 @@ def _keep(w, token, letters: list) -> None:
     w.write("under_way", token, lambda: w.under_way.__setitem__(slice(None), letters), record_kind="Letter", fieldname="until", driver="Event")
 
 
-def send(self, token, fan: list, missed: list, papers: dict, channel: str) -> list:
+def send(self, token, fan: list, missed: list, papers: dict, channel: str, taken: dict = {}, forestalled: Any = ()) -> list:
     """`fan` with everything that is still on its way taken out of it and put in `World.under_way`. `papers`: `{Event id: [(document, is it proclaimed)]}`; `channel`: what a letter's reader
     learns of it by where no channel had admitted him. `missed`: the pairs the notice draw took out of the fan; the news of a place goes out though nobody there would have noticed it
-    today, and each of them draws on the day it comes."""
+    today, and each of them draws on the day it comes. `taken`: `{(who took a letter on the road, Event id): the Record it is}`: it goes to him as it would have gone to whom it was for, and
+    of him, `forestalled` (`(person, Event id)`), nothing is on its way."""
     w, sent, about = self.w, {}, {}
     for pid, e, _ch in fan + missed:
         if e.id in about:
@@ -61,6 +63,7 @@ def send(self, token, fan: list, missed: list, papers: dict, channel: str) -> li
         to = {aid for rec, _p in docs for aid in addressees_of(rec.subject_matter)} | {world_q.maker_of(w, subject_of(act)) if answers else act.sent_to}
         then = w.places_on(e) or {}                             # one who has died since was alive to be written to
         summons = {pid for c in e.changes for pid in w.dates.get(c.subject, {}).get("called", ())}         # M.D6: a court's, one letter to everyone it calls
+        to = to - {aid for aid, eid in forestalled if eid == e.id} | {who for who, eid in taken if eid == e.id}
         about[e.id] = act, {aid for aid in to | summons if aid in w.persons or aid in then or w.departed_from(aid, e.emitted_at) is not None} - {act.actor}, any(p for _rec, p in docs), summons
     admitted = {(pid, e.id) for pid, e, _ch in fan}
     for e in {e.id: e for _p, e, _c in fan}.values():           # whoever a proclaimed document names is served by name, wherever he is; and a letter is sent though its reader dies before it comes
@@ -87,7 +90,7 @@ def send(self, token, fan: list, missed: list, papers: dict, channel: str) -> li
             until = begun if days is None else day_after(w.fixtures, begun, days)
             if pid in to and riding is not None:
                 until = max(until, riding.until)
-            sent[e.id, name] = Letter(e.id, name, ch, begun, until, place=pid not in to, lost=days is None)
+            sent[e.id, name] = Letter(e.id, name, ch, begun, until, place=pid not in to, lost=days is None, taken=taken.get((pid, e.id)))
         if saw and sent[e.id, name].until == sent[e.id, name].begun and not sent[e.id, name].lost:
             here.append((pid, e, ch))
     if (off := [x for x in sent.values() if x.until != x.begun or x.lost]):
@@ -98,7 +101,7 @@ def send(self, token, fan: list, missed: list, papers: dict, channel: str) -> li
 def deliver(self, token, last: int) -> Post:
     """Everything of `World.under_way` due by day `last` of this season, taken out of it. A letter waits for a reader on a road until the day he arrives. One whose reader has died comes back: its
     writer learns so after as many days again, and so at once of one no road could take."""
-    w, waiting, got = self.w, [], Post([], [], [])
+    w, waiting, got = self.w, [], Post([], [], [], {})
     queue, reached, towns = list(w.under_way), set(), {}
     due_now = {x.event for x in queue if x.until <= (w.tick, last)}
     events = {e.id: e for e in w.log if e.id in due_now} if due_now else {}
@@ -130,7 +133,7 @@ def deliver(self, token, last: int) -> Post:
             continue
         day = next((d for d in w.days_from(due) if w.places_at(d).get(x.to) is not None), None)
         if day is None and x.to not in w.persons or x.lost:
-            if x.about is None:
+            if x.about is None and x.taken is None:        # nobody writes back to say that whoever took it is dead
                 back = x.until if x.lost else day_after(w.fixtures, max(x.until, (w.tick, FIRST_DAY)), _days(w, x))
                 queue.append(Letter(x.event, causing_act(w, e).actor, x.channel, x.until, back, about=x.to))
             continue
@@ -145,6 +148,8 @@ def deliver(self, token, last: int) -> Post:
             got.lapsed.append((x.to, e, x.about, day))
         else:
             got.read.append((x.to, replace(e, day=day), x.channel))
+            if x.taken is not None:
+                got.taken[x.to, x.event] = x.taken
     if queue:
         _keep(w, token, waiting)
     return got

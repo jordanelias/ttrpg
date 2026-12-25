@@ -152,6 +152,22 @@ def test_one_written_to_a_man_on_a_road_is_taken_to_where_he_is_going():
     assert [(x.to, x.until) for x in w.under_way] == [(WHO, (0, 13))]
 
 
+def test_one_taken_on_the_road_is_read_by_its_taker_when_it_reaches_him_and_by_nobody_it_was_for():
+    """v18 DAYS/1 with NOTICE/4: the letter of day 10 to `WHO`, two legs off, is taken by a man one leg off: he has it on day 13."""
+    from ..loop.post import deliver, send
+    w = _world(p_mid=NEAR)
+    d = SeasonDriver(w)
+    act = w.acts.append(Act("pet", DUKE, "petition", payload={"subject": WHO}, day=10, form="wrote", sent_to=WHO))
+    e = Event("ev", "petition.filed", [], ["pet"], 0, day=10)
+    d.act_of["ev"] = act
+    w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
+    assert send(d, token, [("p_mid", e, "document_key")], [], {}, "document_key", {("p_mid", "ev"): "rec:pet"}, {(WHO, "ev")}) == []
+    assert [(x.to, x.until, x.taken) for x in w.under_way] == [("p_mid", (0, 13), "rec:pet")]
+    w.log.append(e)
+    got = deliver(d, token, 18)
+    assert [(who, ev.day) for who, ev, _ch in got.read] == [("p_mid", 13)] and got.taken == {("p_mid", "ev"): "rec:pet"}
+
+
 def test_what_no_road_can_take_is_known_lost_that_day(monkeypatch):
     monkeypatch.setattr(world_q, "road_days", lambda *a, **k: None)
     w = _world()

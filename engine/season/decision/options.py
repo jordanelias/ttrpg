@@ -19,6 +19,7 @@ from __future__ import annotations
 import itertools
 from typing import Any, Callable, Optional
 from ..data.requires import ISSUER_SEAT_KEY
+from ..data.content import order_kinds
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import HEAD_SEATS
@@ -31,7 +32,7 @@ from ..data.requires import (
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS,
+    CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS,
     FACTION_BY_PROP, refusable, refusing_pole, require_member,
 )
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
@@ -76,6 +77,10 @@ _DISPOSAL_KINDS = frozenset(DISPOSAL_EVENTS.values())
 # B27.31: the Event kinds whose claim in a judge's own ledger brings a matter before him docketed -- a docketing, a sitting he was called to, or one fired (`data/verbs.py`).
 DOCKET_PREDICATES = DOCKETING_KINDS | {FIRED_KIND, SCHEDULED_KIND}
 CITABLE_OCCASION = "citable"     # `world_q.OCCASION_TERMS`: the claims and papers a speech on the matter could file
+_ERRAND_VERBS = frozenset(OCCASION_ANSWERS.get("errand", {}).get("answered_by", ()))      # the verbs an errand is answered by (`rosters.yaml: occasion_answers`)
+_ERRAND_ORDER = "send_grain"       # v17 OFFER/4 (F11): the deed of an errand for a place known short of grain, a kind of `order_kinds.yaml`; the other four have no producer here
+if _ERRAND_ORDER not in {o.id for o in order_kinds()}:
+    raise Unspecified(f"`order_kinds.yaml` has no {_ERRAND_ORDER!r}", "order_kinds.yaml", needs="the row, or the errand's order named for another", law="v17 OFFER/4 -- no second list of order kinds (F11)")
 CHARGE_CONJUNCT = "charge"       # the `requires_typed` conjunct name (`verb_table.yaml`) whose `said` is the wrong he holds, not the newest thing about the man
 
 
@@ -137,6 +142,14 @@ def _told_first(p: Person, hearer: "str | None", said: tuple, again: Callable, p
     fresh = tuple(x for x in again([c for c in pool if not known(c)]) if x.predicate != SEEN_PREDICATE)
     taken = {x.predicate for x in fresh}
     return (fresh + tuple(x for x in said if x.predicate not in taken))[:len(said)]
+
+
+def _errand_order(p: Person, ops: dict, place: "str | None") -> dict:
+    """An errand's operands: the place, and the order's deed where what he knows the place to lack is grain (another lack, or a man's home, names none)."""
+    if place is None:
+        return ops
+    short = _from_shortfall_about(p, place, "amount", only="grain") is not None or _newest_stores(p, place).get("grain") == 0
+    return {**ops, "dest": place, "deed": _ERRAND_ORDER} if short else {**ops, "dest": place}
 
 
 def _stocked(p: Person, referent: str) -> bool:
@@ -254,6 +267,12 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     if fx.get("body_band_offers"):
         floor = ((fx.get("band_floors") or {}).get("body") or {}).get("withdrawal_only")
         wounded_out = floor is not None and p.body < floor
+    errand_at: dict = {}                # v17 OFFER/4: (man, seat) -> the place his errand is for (`errand_at` stamps)
+    for stamp, name in sorted(q.occasions):
+        if name == "errand_at":
+            man, place, seat = stamp.split(ERRAND_SEP)
+            errand_at.setdefault((man, seat), place)
+    errand_men = {man for man, _ in errand_at}
     for verb, row in sorted(VERB_TABLE.items()):
         if verb in withheld or (cohort_only and verb not in COHORT_MOVES):
             continue
@@ -712,6 +731,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                                               records=records, tick=tick)]
             if subject in delivered and subject not in plain:
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in to_of]
+            if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place in need that prompted it (the first by stamp order where the man has several)
+                # an errand's man is ordered only by the seat the errand is for, so no other seat of his sends him with no place
+                bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st)))) for st, ops in bagged
+                          if ops.get("subject") not in errand_men or (ops.get("subject"), st) in errand_at]
             if vocations:                   # IN-12 step 9: one bag per vocation carried (above)
                 bagged = [(st, {**ops, voc_operand: k}) for st, ops in bagged for k in vocations]
             for st, ops in bagged:

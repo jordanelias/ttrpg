@@ -145,13 +145,36 @@ def test_a_need_he_has_heard_of_in_his_purview_is_the_errand_dispatch_answers():
     duke.ledger.append(Claim("c_short_R", DUKE, "R", "shortfall:grain", 3, 0, "firsthand", 100, "own"))
     assert world_q.errands(w, duke) == (), "CONTROL: a need above his purview is no errand of his seat"
     duke.ledger.append(Claim("c_short_Hh", DUKE, "Hh", "shortfall:grain", 3, 0, "firsthand", 100, "own"))
-    assert world_q.errands(w, duke) == (MAN,)
+    assert world_q.errands(w, duke) == ((MAN, "Hh"),)
     q = world_q.questions_for(w, duke)[0]
     assert (MAN, "errand") in q.occasions and (MAN, "Person") in q.classes
     sent = [c for c in opening_set(duke, View(DUKE, [], w.fixtures.get("view_k"), q), q, w.fixtures)
             if c.verb == "dispatch" and c.subject == MAN]
     assert sent, "the errand's man is offered the order"
     assert all((occasion_of(duke, c, q, w.fixtures) or ())[:2] == (MAN, "errand") for c in sent), "the order answers the errand"
+    assert all(c.operands.get("dest") == "Hh" for c in sent), "v17 OFFER/4: the order names the place in need"
+    assert all(c.operands.get("deed") == "send_grain" for c in sent), "and its deed"
+    # ... and while that order stands unanswered the pair is not offered again; whoever complies is found there.
+    salted = _world()[0]
+    lord = salted.persons[DUKE]
+    lord.ledger.append(Claim("c_oath_seen", DUKE, MAN, person_q.DUTY_TAKEN, True, 0, "firsthand", 100, "own"))
+    lord.ledger.append(Claim("c_salt", DUKE, "Hh", "shortfall:salt", 3, 0, "firsthand", 100, "own"))
+    sq = world_q.questions_for(salted, lord)[0]
+    salt = [c for c in opening_set(lord, View(DUKE, [], salted.fixtures.get("view_k"), sq), sq, salted.fixtures) if c.verb == "dispatch" and c.subject == MAN]
+    assert salt and all(c.operands.get("dest") == "Hh" and "deed" not in c.operands for c in salt), "a lack of salt orders no grain"
+    d = SeasonDriver(w)
+    _dispatch(w, d, **{k: sent[0].operands[k] for k in ("dest", "deed")})          # the offered order, as offered
+    assert world_q.errands(w, duke) == (), "the same pair is not ordered twice while the first stands"
+    def offered():
+        return [c for q in world_q.questions_for(w, duke) for c in opening_set(duke, View(DUKE, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "dispatch" and c.subject == MAN]
+    assert offered() == [], "and no bare order to him either"
+    for t in w.persons[DUKE].tenures:          # handed over: the sender's hold on the paper closes, and the order still stands
+        if t.kind == "hold" and t.object == "rec:d1":
+            t.until = w.tick
+    assert world_q.errands(w, duke) == (), "an order handed to the man still stands"
+    _answer(w, d, "comply", "rec:d1")
+    assert _place(w, MAN) == "Hh", "whoever complies is found there"
+    assert world_q.errands(w, duke) == (), "and a man already there is not sent again"
 
 
 def test_a_sworn_man_who_obeys_has_answered():
