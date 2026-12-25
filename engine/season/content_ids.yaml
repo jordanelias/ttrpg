@@ -2,7 +2,7 @@
 # none; an id it needs beyond them is its own to add here. Offence and order-kind ids are in `offences.yaml` and `order_kinds.yaml`.
 # [ASSUMPTION; Jordan to correct: every id here.] Read through `data/content.py`.
 
-# Seats not yet in `offices.yaml`, for `offices/*.yaml`. A seat with no holder among the 46 is not authored.
+# Seat ids agreed for `offices/*.yaml`. A seat with no holder among the 46 is not authored, save the Order's three empty ones (v17 SEA-3).
 seats:
   # offices/crown.yaml (I04)
   - off_minister_law
