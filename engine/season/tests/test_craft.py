@@ -90,7 +90,7 @@ def test_short_ore_refuses_with_no_partial_product(case, at_success):
 
 
 def test_the_band_scales_the_product_and_the_inputs_follow(monkeypatch):
-    """The act is drawn (`craft` is a `graded_tasks` row): at Partial half of the ask is made (floored) and half of the inputs spent; at Failure nothing is made, nothing spent, `craft.failed`."""
+    """The act is drawn (`craft` is a `graded_tasks` row): at Partial half of the ask is made (rounded up) and half of the inputs spent; at Failure nothing is made, nothing spent, `craft.failed`."""
     for band, made, kinds in (("Overwhelming", 4, ["goods.made"]), ("Partial", 2, ["goods.made"]), ("Failure", 0, ["craft.failed"])):
         monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, _b=band, **k: _b)
         w, d = _world()

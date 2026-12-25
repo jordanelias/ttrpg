@@ -266,7 +266,7 @@ def _eff_craft(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     no partial product from a rung that cannot cover the ask). A product with no recipe, a non-whole amount, or a site that is no Site declines the same way.
 
     DRAWN (`contests: "a task"`, `graded_tasks`): WHAT IS MADE IS THE BAND'S SHARE OF WHAT WAS ASKED -- `_scaled(amount, res, ceil=True)` (GOODS/4; rounded UP: whole at Overwhelming and Success, half at Partial and never under one,
-    none at Failure), and the inputs debited are the recipe's for what is MADE, never for the ask, so a Partial spends half. A share that floors to 0 is declined (`_decline_amount`). A lost draw
+    none at Failure), and the inputs debited are the recipe's for what is MADE, never for the ask, so a Partial spends half, rounded up to a whole unit. A share of nothing is declined (`_decline_amount`). A lost draw
     (Failure, share 0) is the fold's `craft.failed`, before this body; no `res` (the arm `off`) is the whole ask.
 
     CONSERVED PER RECIPE, NOT PER KIND: the inputs leave the world and the product enters it, which is what a making is -- the store-mass check is that the inputs out equal `recipe x made` and the product in

@@ -14343,7 +14343,7 @@
           "writes": [
             "Rung.stores"
           ],
-          "writes_note": "B12c.25 (CP-T08-04: *\"Writes `Rung.stores` at that one rung (inputs down, product up, one write)\"*): `loop/effects_economy.py::_eff_craft` debits the recipe's inputs for what is made and credits the product at the Site's own rung, one write naming that rung, earning `goods.made`. A rung or Site that is not the recipe's, a short rung or a product with no recipe is declined (`craft.refused`), nothing made. THE BAND SCALES THE PRODUCT (`_scaled`, floored) and the inputs follow what is made. `(Rung, stores)` is the matrix's own row (`[MAT, RES, ENC]`).",
+          "writes_note": "B12c.25 (CP-T08-04: *\"Writes `Rung.stores` at that one rung (inputs down, product up, one write)\"*): `loop/effects_economy.py::_eff_craft` debits the recipe's inputs for what is made and credits the product at the Site's own rung, one write naming that rung, earning `goods.made`. A rung or Site that is not the recipe's, a short rung or a product with no recipe is declined (`craft.refused`), nothing made. THE BAND SCALES THE PRODUCT (`_scaled`, rounded up, GOODS/4) and the inputs follow what is made. `(Rung, stores)` is the matrix's own row (`[MAT, RES, ENC]`).",
           "emits": [
             "goods.made"
           ],

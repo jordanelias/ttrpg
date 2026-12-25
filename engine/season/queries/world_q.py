@@ -9251,8 +9251,6 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # AND THE SITES A WORKS HE HOLDS NAMES (`works_sites`), as `Unfinished` beside `fabric_known`'s `begun` pairs -- `work` alone declares it. The `Site` stamp they had is no longer made; `crossed_sites`
     # keeps its own. Empty for a man who holds no works naming a standing Site, and then the output is byte-identical.
     held_terms.append(("works", tuple((s, UNFINISHED_CLASS) for s in works_sites(w, p))))
-    # GOODS/4: AND THE WORKSHOPS WHERE HE STANDS, as `Workshop`, which `craft` alone declares.
-    held_terms.append(("workshop", tuple((s, WORKSHOP_CLASS) for s in workshops_here(w, p))))
     # B12c.08 (`14_VERBS_MATERIAL_A` §5; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `sabotage`'s `referent_class` to `Site`]): AND THE FABRICS AT HIS RUNG WHOSE HOLDER HE
     # RESENTS (`fabric_resented`), as `Resented` -- no collection, `Wounded`'s shape; `sabotage` alone declares it. Empty for a man with no grievance and no war, and then the output is byte-identical.
     held_terms.append(("resented", fabric_resented(w, p)))
@@ -9341,6 +9339,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
         # the own rung). `Paper`'s shape: rides a question he already has and never raises one.
         held_terms.append(("here", tuple((r, VANTAGE_CLASS) for r in place_here(w, p, homes))))
     held_terms.append(("aggrieved", tuple((h, COMPLAINT_CLASS) for h in aggrieved)))      # v14 B51.04, APPENDED LAST
+    # GOODS/4: AND THE WORKSHOPS WHERE HE STANDS, as `Workshop`, which `craft` alone declares. After the gated block, so a workshop raises a question without pulling in the terms that only ride one.
+    held_terms.append(("workshop", tuple((s, WORKSHOP_CLASS) for s in workshops_here(w, p))))
     # v16 B38.84 (B38.51 §2 [ASSUMPTION; medium; Jordan to correct; revert: drop these two lines, `OCCASION_TERMS`' `restive` and `riot`'s row]), APPENDED LAST: THE ONE PLACE HE
     # MAY RISE AT where he is short (`riot_place`), as `Restive` -- `riot` forms on it. No `occasion_answers` row (J-6: a stamp is no lean). Empty for a man not short, and then the output is byte-identical.
     place = riot_place(w, p)
