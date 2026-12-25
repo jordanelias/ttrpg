@@ -3985,7 +3985,7 @@ def march_origin(w: World, person: str) -> Optional[str]:
     """CP-T04-02 (lifted out of `loop/sides.py::sides_of`, which now calls it): THE PLACE A PERSON MARCHES FROM -- the
     nearest rung of a `march_target_kinds` kind in his home's ancestry (`ancestry`, the one walk): a settlement for anyone
     housed in one, the territory itself for an army that has arrived at it and so lives there. `None` for a person with
-    no home or none such above it. The one owner of *the attacker's place*; `field_input` reads the standing order about it."""
+    no home or none such above it. The one owner of *the attacker's place* (v17 ARMY/3: a standing order is read about the place marched ON, not this one)."""
     home = home_of(w).get(person)
     chain = ancestry(w, home) if home is not None else []
     return next((r for r in chain if w.rungs.get(r) is not None and w.rungs[r].kind in MARCH_TARGET_KINDS), None)

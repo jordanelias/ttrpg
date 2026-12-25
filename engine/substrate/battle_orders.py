@@ -20,7 +20,7 @@ with open(_PATH, encoding='utf-8') as _fh:
 #: The roles a standing order may name, in `ROLE_SPEC`'s order.
 ROLES = tuple(m['name'] for m in _DATA['roles'])
 
-#: The values of an order's `retreat_at` (`none`, or the share of starting strength at which the side falls back).
+#: The values of an order's `retreat_at` (`none`, or the share of starting strength at which each unit falls back).
 RETREAT_AT = tuple(m['name'] for m in _DATA['retreat_at'])
 
 #: The kinds of trigger a unit's standing order may name (`tick`, `enemy_range`, `own_strength`, `signal`, ...; the payload follows a colon in a row), the

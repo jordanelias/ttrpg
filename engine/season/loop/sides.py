@@ -119,7 +119,7 @@ def sides_of(w: World, a: Act, target: Optional[str],
         faction = seat_faction(w, a.via)
         # ED-IN-0306 phase 5: the origin is the nearest place a march can reach in the actor's home chain -- a
         # settlement for anyone housed in one, the territory itself for an army that has arrived at it and so lives
-        # there (`world_q.march_origin`, the one owner since CP-T04-02, which reads the standing order about it). A
+        # there (`world_q.march_origin`, the one owner since CP-T04-02). A
         # settlement is mustered by subtree (its people stand in buildings beneath it), a territory by who is
         # standing AT it, so a parked army can march on and a territory does not muster its whole realm.
         # B21.79 (CP-T09-07 (b)): THE SEAT'S PEOPLE AT A SETTLEMENT are its faction's members AND the seat's sworn men present
