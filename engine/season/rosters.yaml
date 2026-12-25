@@ -5325,6 +5325,15 @@ rosters:
       Why a trail is reachable only through a plant: see `epistemic.trail_of`.
     values: ["record.forged", "site.damaged", "cover.assumed", "person.died", "body.changed", "person.captured", "record.destroyed"]
 
+  wronged_named_kinds:
+    source: >-
+      Premise check of v17 LAW-1 and CRT-1, run 2026-12-24.
+    note: >-
+      DEED KINDS WHOSE CLAIM IS ABOUT THE MAN WRONGED, NEVER THE OFFENDER, so no charge may be laid against its subject on it
+      (`queries/person_q.py::charge_offence`). `arrest.resisted`: the claim's subject is the officer who tried the arrest (the act's actor), and
+      the offender is the man who resisted (`offences.yaml: resisting_arrest`), whom no claim names yet.
+    values: ["arrest.resisted"]
+
   falsifying_kinds:
     source: >-
       R04.c7 methodology-close (Phase 2): `record.destroyed` joined `covert_kinds`, and `person_q.doubted` and `person_q.impeaches` read the
