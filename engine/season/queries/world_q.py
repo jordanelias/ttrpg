@@ -11601,7 +11601,7 @@ def _errand_rows(w: World, p: Person) -> tuple:
         if places:
             men = [x for x in commanded_read(p, s) if x in w.persons and commands(w, p.id, s, x)]
             out.update((x, r, s) for x in men for r in places)
-    standing = _orders_standing(w, p)
+    standing = _orders_standing(w, p) if out else set()
     first: dict = {}          # ONE SEAT A PAIR: a holder of two seats that both reach and command would otherwise order the same man there twice
     for row in sorted(out):
         if row[:2] not in standing:

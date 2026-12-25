@@ -148,12 +148,7 @@ def _errand_order(p: Person, ops: dict, place: "str | None") -> dict:
     """An errand's operands: the place, and the order's deed where what he knows the place to lack is grain (another lack, or a man's home, names none)."""
     if place is None:
         return ops
-    newest: dict = {}
-    for i, c in enumerate(p.ledger):
-        if c.subject == place and c.predicate in (f"{SHORTFALL_PREDICATE}:grain", "stores:grain") and (c.predicate not in newest or (c.when, c.lap, i) > newest[c.predicate][0]):
-            newest[c.predicate] = ((c.when, c.lap, i), c.value)
-    held = {pred: v for pred, (_, v) in newest.items() if isinstance(v, int) and not isinstance(v, bool)}     # `places_in_need`'s reading of an amount
-    short = held.get(f"{SHORTFALL_PREDICATE}:grain", 0) > 0 or held.get("stores:grain") == 0
+    short = _from_shortfall_about(p, place, "amount", only="grain") is not None or _newest_stores(p, place).get("grain") == 0
     return {**ops, "dest": place, "deed": _ERRAND_ORDER} if short else {**ops, "dest": place}
 
 
@@ -738,8 +733,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in to_of]
             if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place in need that prompted it (the first by stamp order where the man has several)
                 # an errand's man is ordered only by the seat the errand is for, so no other seat of his sends him with no place
-                bagged = [(st, ops) for st, ops in bagged if ops.get("subject") not in errand_men or (ops.get("subject"), st) in errand_at]
-                bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st)))) for st, ops in bagged]
+                bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st)))) for st, ops in bagged
+                          if ops.get("subject") not in errand_men or (ops.get("subject"), st) in errand_at]
             if vocations:                   # IN-12 step 9: one bag per vocation carried (above)
                 bagged = [(st, {**ops, voc_operand: k}) for st, ops in bagged for k in vocations]
             for st, ops in bagged:
