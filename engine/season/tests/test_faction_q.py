@@ -34,7 +34,7 @@ What each block proves, and the control that stops it passing vacuously:
      than constructing a `Tenure`/`Proposition` by hand. FOUR observables: the control before the commit is `False`;
      after it, both `at_war(w, A, B)` and the symmetric `at_war(w, B, A)` are `True`; after
      `release`-ing the commit (peace, `T-m`'s own discretion) it is `False` again. B21.58 (A-20) adds the seat: a
-     commit wages only from a seat granted `dispatch` (`gate.may_wage`), so the declarer's own `release` of his seat's
+     commit wages only from a seat granted `dispatch` (`gate.may_wage`; WAR/1: or as the declaration's own, `gate.may_declare`), so the declarer's own `release` of his seat's
      `hold` ends the war with his commit live, an unseated member's or a treasurer's commit keeps none alive, and a
      second holder's commit does.
 """

@@ -2004,8 +2004,8 @@ def _eff_declare(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     in the SAME write (`_commit_edge`, `_eff_commit`'s construction), so a war is never of one man's utterance and no other party (FA-G03). `at_war` asks
     that this very act made the Proposition (`causing_act` of its creating Event is a `declare`): a hand-built WAR `utter` plus a `commit` is no war.
     DECLINES (`NO_CHANGE` -> `declare.refused`, nothing minted and no edge opened): the seat has no faction; the target is the seat's own faction or no
-    rostered faction's Proposition (`FACTION_BY_PROP`) or one nobody belongs to; the declarer belongs to no part of his seat's faction or may not declare
-    for it (`may_declare`, WAR/1: its head, where some seat of it wages, so a war he opens is one `at_war` reads live); the two are already at war (`faction_q.at_war`: a second declare would mint a second WAR
+    rostered faction's Proposition (`FACTION_BY_PROP`) or one nobody belongs to; the declarer may not declare
+    for his seat's faction (`may_declare`, WAR/1: its head, where some seat of it wages, so a war he opens is one `at_war` reads live); the two are already at war (`faction_q.at_war`: a second declare would mint a second WAR
     Proposition and a second `war.declared` for the one war, B21b.99's close); the id was already uttered.
     G4 -- WHAT IT NAMES: THE PROPOSITION, whole, and the edge. Both always move (absent -> present), and each earns the row's one kind, `war.declared`.
     [ASSUMPTION; medium; Jordan to correct; revert: delete the row and this effect, `at_war` back to B21's `may_wage` conjunct alone.]"""
@@ -2014,7 +2014,7 @@ def _eff_declare(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     pid = f"prop:{a.id}"
     if (own is None or target == own or target not in FACTION_BY_PROP or target not in w.propositions or pid in w.propositions
             or faction_q.at_war(w, own, target)
-            or a.actor not in faction_q.members(w, own) or not faction_q.members(w, target) or not may_declare(w, a.actor, own)):
+            or not faction_q.members(w, target) or not may_declare(w, a.actor, own)):
         return NO_CHANGE
     prop, held = _mint_utterance(w, a.actor, pid, WAR_MOOD, own, "", target)
     edge = _commit_edge(w, a.actor, pid, a.id)

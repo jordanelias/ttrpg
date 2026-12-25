@@ -346,7 +346,7 @@ def test_every_muster_holder_knows_each_rival_creed_at_build():
         else:
             assert Q.war_targets(w, p, heard) == (), (pid, Q.war_targets(w, p, heard))
             silent += len(below)
-    assert len(holders) >= 13 and pairs >= 4 and silent >= 4, (len(holders), pairs, silent)
+    assert len(holders) >= 13 and pairs >= 4 and silent >= 4 and pairs + silent >= 13, (len(holders), pairs, silent)
 
 
 def test_a_grudge_against_a_faction_lowers_the_opinion_of_it():
@@ -420,7 +420,7 @@ def _muster_seats(w, faction):
                   and gate.MUSTER_ACT in t.granted_acts and gate.seat_faction(w, t.object) == faction)
 
 
-def test_no_holder_of_a_lesser_seat_declares_and_none_is_turned_to_a_rival():
+def test_no_holder_of_a_lesser_seat_declares_and_no_occasion_turns_him_to_a_rival():
     """Every man who sits in a muster seat that is not his faction's head seat, and does not head it by another, is refused (`declare.refused`, no war
     Proposition, no `at_war`) on a rival his faction's head is admitted against in the same world; and none of the three occasions names him a creed: the
     creeds he has heard, a wound, a claim he holds. CONTROL: the head, through his own seat, declares, and the occasions name him one."""
@@ -494,6 +494,25 @@ def test_a_head_in_custody_declares_nothing():
     w.add_tenure(Tenure("t_held", pid, CONFESSOR_SEAT, gate.DETAIN_KIND, w.tick))
     assert not gate.may_declare(w, pid, CHURCH)
     assert _fold(w, SeasonDriver(w), Act("a_held", pid, "declare", payload={"subject": OWN}, via=CONFESSOR_SEAT))[0].kind == "declare.refused"
+
+
+def test_a_duchess_who_inherits_the_throne_declares_for_the_crown():
+    """Succession opens a `hold` and no membership. The Duchess of Hafenmark on the throne heads the Crown: she is turned to the rivals she dislikes, declares
+    through `off_king`, and the war is the Crown's; the marshal under her still may not. CONTROL: before the throne passes she may not declare for the Crown."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    throne, duchess = HEAD_SEAT["Valorsmark"], _sitting(w, HEAD_SEAT["Hafenmark"])
+    assert not gate.may_declare(w, duchess, OWN)
+    for t in w.persons[_sitting(w, throne)].tenures:
+        if t.kind == "hold" and t.object == throne:
+            t.until = w.tick
+            w.add_tenure(Tenure("t_heir", duchess, throne, "hold", w.tick, payload=t.payload))
+    assert duchess not in Q.members(w, OWN) and set(Q.declares_for(w, w.persons[duchess])) == {OWN, FOE}
+    assert not {OWN, FOE} & set(Q.war_targets(w, w.persons[duchess], Q.propositions_heard(w, w.persons[duchess])))
+    marshal, seat = next((p, s) for p, s in _muster_seats(w, OWN) if p != duchess)
+    assert _fold(w, d, Act("a_low", marshal, "declare", payload={"subject": TARGET}, via=seat))[0].kind == "declare.refused"
+    assert _fold(w, d, Act("a_heir", duchess, "declare", payload={"subject": TARGET}, via=throne))[0].kind == "war.declared"
+    assert Q.at_war(w, OWN, TARGET) and not Q.at_war(w, FOE, TARGET)
 
 
 def test_a_faction_with_no_head_seat_goes_to_war_by_any_member_who_wages():
