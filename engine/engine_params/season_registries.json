@@ -4865,7 +4865,7 @@
           "cite": "R8",
           "open": true,
           "ordered": true,
-          "note": "`values:` IS THE STRUCT, IN FIELD ORDER -- `epistemic.Seen` refuses at import if its fields and this list differ, and every term needs a `_term_<name>` reader there (the `CHANNEL_PREDICATES` precedent: a named member with no reader RAISES, never quietly reads `None`). `stratum` is the coarse WHAT (`strata`), never the verb TOKEN -- a witness can say *someone was doing something social* without naming `tell`. \u26a0 Not never the INFORMATION: `movement` has two members (`move`, `migrate`), so a `movement` witness does not know which (`epistemic._term_stratum`'s docstring). `marks` is the actor's appearance and carries ONE member, the actor's `Person.heritage` (descent): `(heritage,)` where it is authored and `()` where it is not (`epistemic._term_marks`), public at co-location and deposited true and verbatim, as `who` is. `()` means *seen, and nothing describable*, and `None` means *this channel does not show a body at all*. `who` is the actor's id. `why` is an antecedent claim the witness holds (below), not a motive. \u26a0 `supplied_by:` IS WHAT EACH CHANNEL SHOWS, and a witness's struct is the UNION over the channels that admit them under the live `fan_out_mode` (`epistemic.live_channels`). The `total` arm is `H-33`'s control and shows EVERY term to every witness, so this table is read only by the narrow arms. Two cells are ruled: `R8.5` quotes the ratified line *\"a co-located witness saw who acted; a document holder saw only that the document changed\"* -- so `document_key` shows NOTHING, and its witness holds an all-`None` struct, which IS deposited (the claim's subject still says WHERE something happened). `witness_key`, `post_remit` and `reach` are unruled: they withhold rather than invent, and are an injected default in `H-33`'s sense, exactly as the channel predicates themselves are. `why` IS THE ANTECEDENT A WITNESS HOLDS AND MAY CONNECT, NOT THE ACTOR'S MOTIVE (B09.17, `R8.4` narrowed; the engine keeps no motive: `Candidate.why` is dropped at `pack_scenes` and `Act` carries none): the id of a claim in the witness's OWN ledger that was deposited from an antecedent Event of the one he witnessed (`epistemic._term_why`). A channel that supplies `why` (`co_located`, `witness_key`) makes the witness ELIGIBLE; whether he connects them is one keyed draw at `Fixtures connection_chance` (`H-458`), which ships 0.6 (B98.06; 0.0 is the control, at which no deposit carries `why` and case 4 (*no discernible reason*) is every deposit). `document_key` never supplies it (`R8.5`, ruled). `Person.heritage` has ONE writer, the world build (`data/cast.py::heritage_of`), and `marks` shows it wherever `who` is shown -- so case 2 (*someone looking like y*, `who=None`) is supported by the struct and reached by nothing until a recognition producer exists (`R8.2`).",
+          "note": "`values:` IS THE STRUCT, IN FIELD ORDER -- `epistemic.Seen` refuses at import if its fields and this list differ, and every term needs a `_term_<name>` reader there (the `CHANNEL_PREDICATES` precedent: a named member with no reader RAISES, never quietly reads `None`). `stratum` is the coarse WHAT (`strata`), never the verb TOKEN -- a witness can say *someone was doing something social* without naming `tell`. \u26a0 Not never the INFORMATION: `movement` has two members (`move`, `migrate`), so a `movement` witness does not know which (`epistemic._term_stratum`'s docstring). `marks` is the actor's appearance and carries ONE member, the actor's `Person.heritage` (descent): `(heritage,)` where it is authored and `()` where it is not (`epistemic._term_marks`), public at co-location and deposited true and verbatim, as `who` is. `()` means *seen, and nothing describable*, and `None` means *this channel does not show a body at all*. `who` is the actor's id. `why` is an antecedent claim the witness holds (below), not a motive. \u26a0 `supplied_by:` IS WHAT EACH CHANNEL SHOWS, and a witness's struct is the UNION over the channels that admit them under the live `fan_out_mode` (`epistemic.live_channels`). The `total` arm is `H-33`'s control and shows EVERY term to every witness, so this table is read only by the narrow arms. Two cells are ruled: `R8.5` quotes the ratified line *\"a co-located witness saw who acted; a document holder saw only that the document changed\"* -- so `document_key` shows NOTHING, and its witness holds an all-`None` struct, which IS deposited (the claim's subject still says WHERE something happened). `witness_key`, `post_remit` and `reach` are unruled: they withhold rather than invent, and are an injected default in `H-33`'s sense, exactly as the channel predicates themselves are. `why` IS THE ANTECEDENT A WITNESS HOLDS AND MAY CONNECT, NOT THE ACTOR'S MOTIVE (B09.17, `R8.4` narrowed; the engine keeps no motive: `Candidate.why` is dropped at `pack_scenes` and `Act` carries none): the id of a claim in the witness's OWN ledger that was deposited from an antecedent Event of the one he witnessed (`epistemic._term_why`). A channel that supplies `why` (`co_located`, `witness_key`) makes the witness ELIGIBLE; whether he connects them is one keyed draw at `Fixtures connection_chance` (`H-458`), which ships 0.6 (B98.06; 0.0 is the control, at which no deposit carries `why` and case 4 (*no discernible reason*) is every deposit). `document_key` never supplies it (`R8.5`, ruled). `Person.heritage` is set as a person is made (the world build, `data/cast.py::heritage_of`; CENSUS, for one minted in play) and never after, and `marks` shows it wherever `who` is shown -- so case 2 (*someone looking like y*, `who=None`) is supported by the struct and reached by nothing until a recognition producer exists (`R8.2`).",
           "values": [
             "stratum",
             "marks",
@@ -8079,7 +8079,7 @@
               },
               "under": "one_faction",
               "source": "GD-1 (`canon/04_game_design_constraints.md`): *\"Peninsular Sovereignty is the sole victory condition ... control all 15 territories\"*.",
-              "assumption_note": "[ASSUMPTION; medium; Jordan to correct] GD-1's other clauses are not carried: `Accord >= 2` and `Political Stability <= 6` read stored scalars #457 \u00a75 cuts, `sustained 2 consecutive seasons` is a clock, and `treaties counting` has no carrier. Every SETTLED territory under a `realm` rung counts (`settled: true`: a `settlement` rung among its descendants), not a fixed 15; `terr_T15`, which has none, and the foreign root (`terr_T16`, Schoenland's, kept out of the realm by `build_realm`) are not asked for. A structural predicate, no territory id named. A consumer that treats `victory: true` as the game's end must carry this caveat itself -- the row is GD-1 minus its sustain, Accord and Stability clauses, and nothing in the loop halts on it (`SeasonDriver.season` only reports `endings`). Revert: Jordan names a carrier for any of them."
+              "assumption_note": "[ASSUMPTION; medium; Jordan to correct] GD-1's other clauses are not carried: `Accord >= 2` and `Political Stability <= 6` read stored scalars #457 \u00a75 cuts, `sustained 2 consecutive seasons` is a clock, and `treaties counting` has no carrier. Every SETTLED territory under a `realm` rung counts (`settled: true`: a peopled `settlement` rung among its descendants), not a fixed 15; `terr_T15`, which holds only unpeopled ruins, and the foreign root (`terr_T16`, Schoenland's, kept out of the realm by `build_realm`) are not asked for. A structural predicate, no territory id named. A consumer that treats `victory: true` as the game's end must carry this caveat itself -- the row is GD-1 minus its sustain, Accord and Stability clauses, and nothing in the loop halts on it (`SeasonDriver.season` only reports `endings`). Revert: Jordan names a carrier for any of them."
             },
             "theocracy": {
               "victory": false,
@@ -10327,7 +10327,7 @@
             },
             {
               "slug": "rite_chapel",
-              "name": "Latin Rite Chapel",
+              "name": "Latinate Chapel",
               "quarter": "backstreets",
               "serves": [
                 "Church"
@@ -10366,7 +10366,7 @@
               "name": "Tithe Barn",
               "quarter": "backstreets",
               "serves": [
-                "Crown"
+                "Church"
               ]
             }
           ]
@@ -10533,7 +10533,7 @@
               "name": "Risk Breaker Barracks",
               "quarter": "muster_field",
               "serves": [
-                "Crown"
+                "L\u00f6wenritter"
               ]
             },
             {
@@ -18493,7 +18493,7 @@
           "first_name": "Alexios",
           "last_name": "Laskaris",
           "faction": "Altonia",
-          "role": "Doux (Altonian Prince)",
+          "role": "Doux (Altonian Duke)",
           "status": "canonical",
           "title": "Doux",
           "age": null,

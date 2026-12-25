@@ -1648,8 +1648,8 @@ rosters:
       OWN ledger that was deposited from an antecedent Event of the one he witnessed (`epistemic._term_why`). A channel that
       supplies `why` (`co_located`, `witness_key`) makes the witness ELIGIBLE; whether he connects them is one keyed draw at
       `Fixtures connection_chance` (`H-458`), which ships 0.6 (B98.06; 0.0 is the control, at which no deposit carries `why` and case 4 (*no
-      discernible reason*) is every deposit). `document_key` never supplies it (`R8.5`, ruled). `Person.heritage` has ONE writer, the
-      world build (`data/cast.py::heritage_of`), and `marks` shows it wherever `who` is shown -- so
+      discernible reason*) is every deposit). `document_key` never supplies it (`R8.5`, ruled). `Person.heritage` is set
+      as a person is made (the world build, `data/cast.py::heritage_of`; CENSUS, for one minted in play) and never after, and `marks` shows it wherever `who` is shown -- so
       case 2 (*someone looking like y*, `who=None`) is supported by the struct and reached by
       nothing until a recognition producer exists (`R8.2`).
     values: [stratum, marks, who, why]
@@ -5602,8 +5602,8 @@ rosters:
           [ASSUMPTION; medium; Jordan to correct] GD-1's other clauses are not carried: `Accord >= 2`
           and `Political Stability <= 6` read stored scalars #457 §5 cuts, `sustained 2 consecutive
           seasons` is a clock, and `treaties counting` has no carrier. Every SETTLED territory under a `realm`
-          rung counts (`settled: true`: a `settlement` rung among its descendants), not a fixed 15;
-          `terr_T15`, which has none, and the foreign root (`terr_T16`, Schoenland's, kept out of the
+          rung counts (`settled: true`: a peopled `settlement` rung among its descendants), not a fixed 15;
+          `terr_T15`, which holds only unpeopled ruins, and the foreign root (`terr_T16`, Schoenland's, kept out of the
           realm by `build_realm`) are not asked for. A structural predicate, no territory id named.
           A consumer that treats `victory: true` as the game's end must carry this caveat itself --
           the row is GD-1 minus its sustain, Accord and Stability clauses, and nothing in the loop

@@ -23,7 +23,7 @@ from engine.dice_engine.sigma_leverage import LEVEL_SIGMA
 
 from ..gaps import Forbidden, Ungraded, Unspecified
 from .arrangements import CONTEXT      # B51.01: the keys of `context.constitutions` are `default_constitution`'s arms
-from .geography import geography
+from .geography import geography, ruins
 from .rosters import CRISIS_ARMS, DIFFICULTY_LEVELS, MORTAL_CAUSES, STANCE_MAX, roster, roster_list, roster_map, table
 
 class Fixtures:
@@ -213,11 +213,11 @@ def _check_works_cost(costs, plans: set, mk: set) -> dict:
 def _load_site_endowment() -> dict:
     """B12a.51 (CP-T08-02 as amended): `rosters.yaml: site_endowment`, `{uniform: [kind, ...], ground: {territory: [kind, ...]}, settlement:
     {geography code: [kind, ...]}}`, the geography file's settlements read once (`data/geography.py`'s cache) for the check below."""
-    settled = {sid: row["territory"] for sid, row in (geography().get("settlements") or {}).items() if not row.get("unpeopled")}   # MAP-1: needs no `ground` row
-    ruins = frozenset(sid for sid, row in (geography().get("settlements") or {}).items() if row.get("unpeopled"))             # SIT-1 (b): an override row only
+    bare = ruins()         # MAP-1: a ruin needs no `ground` row; SIT-1 (b): it is given an override row or nothing
+    settled = {sid: row["territory"] for sid, row in (geography().get("settlements") or {}).items() if sid not in bare}
     return _check_site_endowment(roster_list("site_endowment", "uniform"), roster_map("site_endowment", "ground"),
                                  roster_map("site_endowment", "settlement"), set(roster("site_kinds")), settled,
-                                 set(geography().get("provinces") or {}), ruins)
+                                 set(geography().get("provinces") or {}), bare)
 
 
 def _check_site_endowment(uniform, ground, override, kinds: set, settled: dict, provinces: set, ruins: frozenset = frozenset()) -> dict:

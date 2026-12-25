@@ -34,7 +34,7 @@ from ..data.rosters import (SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
-from ..data.geography import geography
+from ..data.geography import geography, ruins
 from ..data.pursuits import temperament_pursuits
 from ..loop.effects import EFFECTS
 from ..loop.effects_information import _addressed
@@ -307,7 +307,7 @@ def _settlement_block(ven: dict, sid, block, where: str, blocks: dict) -> None:
     """One fragment's per-settlement block, checked against geography and the settlement's type, into `blocks`."""
     def refuse(what: str, needs: str):
         raise Unspecified(f"{where}: {what}", where, needs=needs, law="X1 -- a settlement's own quarters and buildings")
-    places = _load(GEOGRAPHY)["settlements"]
+    places = geography()["settlements"]          # the cached reading: one block is checked per settlement, and the file is not parsed once for each
     if sid not in places:
         refuse("no settlement of the geography file", "a geography code, `S-nnn`")
     if sid in blocks:
@@ -1906,10 +1906,10 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
 
     # -- the authored layers: quarters, then buildings -------------------------
     # ⚠ A SETTLEMENT WITH NO VENUE ROW WOULD SILENTLY HOLD NOBODY, so an unknown type RAISES
-    # rather than defaulting. `venues.yaml` covers all seven types the geography uses and a
+    # rather than defaulting. `venues.yaml` covers every type a peopled settlement has and a
     # validator asserts that; this is the second reading of the same rule, at the call site.
     buildings_at: dict = defaultdict(list)
-    peopled = {sid: s for sid, s in geo["settlements"].items() if not s.get("unpeopled")}    # MAP-1: an unpeopled place is a rung and its ground Site (SIT-1)
+    peopled = {sid: s for sid, s in geo["settlements"].items() if sid not in ruins()}    # MAP-1: an unpeopled place is a rung and its ground Site (SIT-1)
     for sid, s in peopled.items():
         kind = s["type"]
         if kind not in ven["buildings"]:

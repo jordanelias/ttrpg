@@ -490,12 +490,12 @@ characters:
     first_name: Alexios
     last_name: Laskaris
     faction: Altonia
-    role: Doux (Altonian Prince)
+    role: Doux (Altonian Duke)
     status: canonical
     title: Doux
     age: null  # [GAP]
     birthplace: Altonia
-    heritage: altonian  # this row's own text: `birthplace: Altonia`, title "Doux (Altonian Prince)"; birthplace alone is not descent
+    heritage: altonian  # this row's own text: `birthplace: Altonia`, role "Doux"; birthplace alone is not descent
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]

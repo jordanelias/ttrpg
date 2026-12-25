@@ -1,6 +1,6 @@
 """v17 DRW-3 (E05a) -- HARM ON ARRIVAL: `loop/matter.py::_arrival_harm`. Nobody lives in the Southernmost in the built world, so the tests PLANT a move.
 FALSIFIERS: someone who moves into snapped or oscillating ground is unhurt; someone placed there from the start worsens without moving; locked ground
-harms; the harm falls twice for one arrival."""
+harms; the harm falls twice for one arrival; a man whose last place was razed seasons ago is spared; who stands with him holds him whole."""
 from __future__ import annotations
 
 from ..boot.realm import build_realm
@@ -47,10 +47,12 @@ def test_an_arrival_in_broken_ground_costs_one_band_once_and_locked_ground_none(
     floors = sorted(w.fixtures.get("band_floors")["body"].values())
     for p in (a, b):
         assert w.persons[p].body == max(f for f in floors if f <= before[p]) - 1, p
+        told = [o.value for e in w.log for o in e.observed or () if (o.subject, o.predicate) == (p, "body")]
+        assert told and told[-1] == w.persons[p].body, "who stands with him learns he is hurt"
     assert w.persons[c].body == before[c], "locked ground does no harm"
     after = {p: w.persons[p].body for p in (a, b)}
     _barrier(w, d)
-    assert all(w.persons[p].body >= after[p] for p in (a, b)), "once per arrival"
+    assert all(w.persons[p].body == after[p] + w.fixtures.get("recovery_step") for p in (a, b)), "once per arrival: the next season he only mends"
 
 
 def test_one_placed_there_from_the_start_is_not_harmed():
@@ -63,3 +65,16 @@ def test_one_placed_there_from_the_start_is_not_harmed():
     was = w.persons[a].body
     _barrier(w, d)
     assert w.persons[a].body == was
+
+
+def test_a_man_whose_last_place_was_razed_long_since_is_harmed_as_anyone_is():
+    w, ground, (a, _, _) = _world()
+    d = SeasonDriver(w)
+    for t in w.tenures:                                    # a razing closes his edge and opens none
+        if t.kind == "contain" and t.live and t.subject == a:
+            t.until = w.tick
+    w.tick += 2
+    was = w.persons[a].body
+    _move(w, a, ground["snapped_ground"])
+    _barrier(w, d)
+    assert w.persons[a].body < was

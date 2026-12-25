@@ -665,12 +665,12 @@ def _statements(r: dict, key: str) -> tuple:
 
 
 def goals_of(r: dict) -> tuple:
-    """The row's authored aims. Validated at load; no build reads them yet (K10)."""
+    """The row's authored aims. Validated at load; `boot/realm.py::build_realm` commits the person to the first (K10)."""
     return _statements(r, "goals")
 
 
 def beliefs_of(r: dict) -> tuple:
-    """The row's authored beliefs. Validated at load; no build reads them yet (K10)."""
+    """The row's authored beliefs. Validated at load; `boot/realm.py::build_realm` commits a person with no aim to the first (K10)."""
     return _statements(r, "beliefs")
 
 

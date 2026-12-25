@@ -208,7 +208,8 @@ _BODY_WRITES = {
     "p.body = whole": "raises",
     # `loop/matter.py::_write_body`, the hunger pass's one body write (B12b.14), in the `setattr` form a `.body =` grep misses: it
     # sets the `after` `matter` handed it -- the subsistence fall (`fall.body_after`, a loss) and the fed body's mend (`body_mend`,
-    # `min(max(body, body_ceiling), ...)`, a raise to the ceiling), so `matter` must read `body_ceiling`.
+    # `min(max(body, body_ceiling), ...)`, a raise to the ceiling), so `matter` must read `body_ceiling`. `_lower_body` (v17 DRW-2, DRW-3: a sickness
+    # card, broken ground) relays through it too, `min(was, after, body_ceiling)`.
     'lambda: setattr(person, "body", after),': "relays",
     # `loop/matter.py`'s road fall (B12b.11, a Failure on the road): `max(0, was - road_step)`, a LOWERING write -- it can only hold
     # or lower a body.
@@ -216,8 +217,6 @@ _BODY_WRITES = {
     # `loop/effects_economy.py::_eff_riot` (B38.84), a Failure: the rioter's own body lowered to the next `band_floors.body` floor BENEATH it
     # (`after = max(f for f in floors if f < p.body)`, no write where none lies beneath), so it can only lower a body.
     "p.body = after": "lowers",
-    # `loop/matter.py::_lower_body` (v17 DRW-2, DRW-3), a sickness card or broken ground: both callers hand it less than the present body.
-    'w.write("body", token, lambda person=person, lowered=after: setattr(person, "body", lowered),': "lowers",
 }
 
 _ASSIGN = re.compile(r'^\s*(?:if [^:]+:\s*)?(?:[^;#]*;\s*)*([A-Za-z_][\w.\[\]]*\.body\s*(?:=|-=|\+=)[^=].*?)\s*(?:#.*)?$')
