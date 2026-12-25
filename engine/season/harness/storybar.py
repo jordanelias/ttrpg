@@ -18,7 +18,7 @@ deep-copied per draw seed, only the chooser's draw varied (`draw_seed_arm`, whic
 `--base-seed S [S ...] --seasons K --remove [PERSON] [--at SEASON STRETCH]` (the removal test, `removal_report`):
 one realm per seed, one person's choice suppressed in one stretch, the others' acts that differ counted. With no
 PERSON it takes `most_cited`'s and prints the name. Each seed's report ends on two verdict lines,
-`R-01.c  others' acts differing: <n>  (replay <0>)` and `R-02.b  differing at a later (season, stretch): <m>`
+`R-01.c  others' acts differing: <n>  (replay <0>)` and `R-02.b  differing at a later (season, round): <m>`
 (`removal_verdict`, which also says what each reading is expected to be). This is the only mode that takes
 several seeds.
 
@@ -2022,7 +2022,7 @@ def _print_removal(base_seed: int, seasons: int, cap, when, res: dict) -> None:
     v = removal_verdict(res, when)
     print(f"R-01.c  others' acts differing: {v['n']}  (replay {v['replay']})"
           f"{'' if v['replay'] == 0 else '  REPLAY NOT 0: every figure is void'}")
-    print(f"R-02.b  differing at a later (season, stretch): {v['m']}")
+    print(f"R-02.b  differing at a later (season, round): {v['m']}")
 
 
 def _print_draw_seeds(base_seed: int, seasons: int, cap, draw_seeds, res: dict) -> None:
