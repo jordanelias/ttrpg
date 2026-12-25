@@ -2066,6 +2066,23 @@
           "source": "ED-FA-0058; C29; v17 part 3 card BONDS/4"
         },
         {
+          "id": "accord",
+          "made_by": "covenant",
+          "grantor_act": "issue",
+          "term": null,
+          "lapse": "reverts",
+          "due": [],
+          "forbears": [
+            {
+              "by": "grantor",
+              "kind": "march.declared",
+              "over": "grantee"
+            }
+          ],
+          "grade": "assumption",
+          "source": "v17 part 2 card ACCORD; 11_time J2's default"
+        },
+        {
           "id": "farm",
           "made_by": "covenant",
           "grantor_act": "issue",

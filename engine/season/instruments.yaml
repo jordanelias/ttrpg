@@ -103,6 +103,19 @@ forms:
     grade:       assumption
     source:      "ED-FA-0058; C29; v17 part 3 card BONDS/4"
 
+  # ACCORD (v17 part 2, S7): one faction's head accepts the holder of the realm's highest office and keeps their own lands. `queries/world_q.py::bound_to` reads which territories that binds; the one
+  # clause is the term itself seen from the accepted side: they do not march on the acceptor. `release` ends it, as it ends any covenant.
+  - id:          accord
+    made_by:     covenant
+    grantor_act: issue
+    term:        null
+    lapse:       reverts
+    due:         []
+    forbears:
+      - {by: grantor, kind: march.declared, over: grantee}
+    grade:       assumption
+    source:      "v17 part 2 card ACCORD; 11_time J2's default"
+
   - id:          farm
     made_by:     covenant
     grantor_act: issue
