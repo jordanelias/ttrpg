@@ -92,13 +92,14 @@ def test_a_thing_with_no_opening_event_prompts_nothing():
     assert all(e.causes == [a.id] for e in out), [e.causes for e in out]
 
 
+@pytest.mark.parametrize("first", [True, False])
 @pytest.mark.parametrize("beside", ["Wounded", "Person"])
-def test_a_class_the_act_does_not_form_on_prompts_nothing(beside):
+def test_a_class_the_act_does_not_form_on_prompts_nothing(beside, first):
     """One man carried as `Disputant` and as something a wound opens, whichever is stamped first: a `challenge` answers his quarrel, not his wound."""
     w0 = P.tiny_world()
     wound = _opening(w0, "ev_wound", "body.changed", "p_mid")
     origin, dep = _unrelated(w0)
-    q = Question("q", "claim_landed", (), "claim_other", classes=(("p_mid", beside), ("p_mid", "Disputant")))
+    q = Question("q", "claim_landed", (), "claim_other", classes=(("p_mid", beside), ("p_mid", "Disputant"))[::1 if first else -1])
     w, d = _world(w0, q, origin, dep, wound)
     a = Act(id="a_call", actor=ACTOR, verb="challenge", payload={"subject": "p_mid"}, scene=SCENE)
     out = _fold_one(w, d, a)
@@ -107,16 +108,34 @@ def test_a_class_the_act_does_not_form_on_prompts_nothing(beside):
 
 
 def test_a_vacancy_is_opened_by_the_dismissal_that_made_it_and_not_by_an_older_death():
-    """A dismissal closes the holding of the seat, so its Event names that edge's id; the death of an earlier holder names the seat's own."""
+    """A dismissal closes the holding of the seat, so its Event names that edge's id; the death of an earlier holder names the seat's own. A prisoner of the seat set free since is no
+    part of its vacancy."""
     w0 = P.tiny_world()
     w0.add_tenure(Tenure("t_dismissed", "p_other", "off_duke", "hold", since=0))
-    death, dismissal = (_opening(w0, eid, "tenure.closed", thing) for eid, thing in (("ev_death", "off_duke"), ("ev_dismissal", "t_dismissed")))
+    w0.add_tenure(Tenure("t_prisoner", "p_king", "off_duke", "detain", since=0))
+    death, dismissal, freed = (_opening(w0, eid, "tenure.closed", thing) for eid, thing in (("ev_death", "off_duke"), ("ev_dismissal", "t_dismissed"), ("ev_freed", "t_prisoner")))
     origin, dep = _unrelated(w0)
     q = Question("q", "claim_landed", (), "claim_other", classes=(("off_duke", "Office"),))
-    w, d = _world(w0, q, origin, dep, death, dismissal)
+    w, d = _world(w0, q, origin, dep, death, dismissal, freed)
     a = Act(id="a_fill", actor=ACTOR, verb="confer", payload={"subject": "off_duke", "to": "p_mid"}, scene=SCENE)
     out = _fold_one(w, d, a)
     assert out and prompt_of(w, a) == dismissal.id, (prompt_of(w, a), [e.causes for e in out])
+
+
+@pytest.mark.parametrize("verb, cls, thing, earlier, later", [
+    ("restore", "Worn", "site_seam", ("site.ravaged", "site_seam"), ("condition.worn", "site_seam")),
+    ("interrogate", "Detainee", "p_mid", ("person.captured", "t_old_custody"), ("arrest.made", "t_custody"))])
+def test_the_opening_is_the_latest_thing_that_opened_it(verb, cls, thing, earlier, later):
+    """A ravage long mended is not what wore the site this season, nor a capture he was freed from what holds the man now; a custody is named by its edge."""
+    w0 = P.tiny_world()
+    for tid in ("t_old_custody", "t_custody"):
+        w0.add_tenure(Tenure(tid, "p_mid", "off_duke", "detain", since=0))
+    old, new = _opening(w0, "ev_old", *earlier), _opening(w0, "ev_new", *later)
+    origin, dep = _unrelated(w0)
+    w, d = _world(w0, Question("q", "claim_landed", (), "claim_other", classes=((thing, cls),)), origin, dep, old, new)
+    a = Act(id="a_latest", actor=ACTOR, verb=verb, payload={"subject": thing}, scene=SCENE)
+    out = _fold_one(w, d, a)
+    assert out and prompt_of(w, a) == new.id, (prompt_of(w, a), [e.causes for e in out])
 
 
 def test_a_standing_want_prompts_nothing_and_an_unfolded_act_has_none():
@@ -155,5 +174,6 @@ def test_in_a_season_no_prompt_names_a_later_event_and_standing_wants_name_none(
             else:
                 # a want may be prompted only by the Event that opened a thing the act names: the Event's receipts name one of the act's operands
                 named = {v for v in a.payload.values() if isinstance(v, str)} if isinstance(a.payload, dict) else set()
+                named |= {t.id for t in w.tenures if t.object in named or t.subject in named}      # or the holding or custody of it, which a dismissal or an arrest writes
                 assert named & {c.subject for c in by_id[p].changes}, (a.verb, a.payload, p)
     assert prompted >= 20 and wants >= 1, (prompted, wants)

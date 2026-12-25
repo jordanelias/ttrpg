@@ -62,3 +62,28 @@ def test_at_a_rally_the_point_is_left_with_exactly_the_hearers_it_moved():
             assert holds == int(pid in moved), (seed, graded[0].kind, pid, sorted(moved))
             seen.add((graded[0].kind, pid in moved))
     assert seen == {("argument.won", True), ("argument.won", False), ("argument.lost", True), ("argument.lost", False)}, seen
+
+
+def test_a_bystander_takes_the_point_of_a_won_argument_only_where_he_noticed_who_won_it():
+    """One to one: the man won over always holds the point; the third man in the room draws to notice, as he would for a lost one, and half noticing shows him no hand to have it from."""
+    from .. import notice as N
+    from ..loop import witness as W
+    bands, real = {}, N.notice
+    held = {}
+    for seed in range(60):
+        w = P.tiny_world()
+        w.world_seed = seed
+        w.propositions["m"] = Proposition("m", "HOLDS", "Hh", "condition:granary", 8, 0)
+        w.persons["p_low"].pursuits, w.persons["p_mid"].pursuits = {"Order": 1.0}, {"Liberty": 1.0}
+        d = SeasonDriver(w)
+        out = d.resolve(mint_token(w, WriteClass.ACTS), [Act("ag", "p_low", "argue", payload={"subject": "m", "to": "p_mid"})], contest_max_depth=w.fixtures.get("contest_max_depth"))
+        w.log.extend(out)
+        won = next((e for e in out if e.kind == "argument.won"), None)
+        if won is None:
+            continue
+        band = real(w, "p_other", won, W.WITNESS_CHANNELS[0])
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        point = lambda pid: any(c.source == "told_by" and c.predicate == "condition:granary" for c in w.persons[pid].ledger)
+        assert point("p_mid"), (seed, "the man won over holds no point")
+        held.setdefault(band, set()).add(point("p_other"))
+    assert held.pop("Failure", {False}) == {False} and held.pop("Partial", {False}) == {False} and held and all(v == {True} for v in held.values()), held

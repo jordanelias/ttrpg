@@ -61,10 +61,29 @@ def test_a_wish_is_passed_on_as_a_wish_and_a_statement_of_fact_as_fact():
     assert (hear(heard_of, "OUGHT").chain, hear(heard_of, "HOLDS").chain) == ((), ("p_high",)), "a wish is the wisher's own, whoever told him the figure"
     creed = hear(Said("p_low", "tenure.opened", True, 1, ()), "OUGHT", predicate=FACTION_CREED["predicate"], value="p_low")
     assert (creed.predicate, creed.value) == (f"ought:{FACTION_CREED['predicate']}", "p_low"), "the room heard what stood beside the creed, not the creed"
-    done = [hear(Said("p_mid", p, v, 1, ()), "OUGHT").predicate for p, v in (("concluded:body.changed", "p_high"), ("person.died", True))]
-    assert done == ["concluded:body.changed", "person.died"], "what was done, and who did it, is told as fact even at a need"
     wished, known = _claim(0, "ought:exists:Person", True, subject="p_mid"), _claim(1, "exists:Person", True, subject="p_mid")
     assert [believes(SimpleNamespace(ledger=[c]), "p_mid", FX, 0) > 0 for c in (wished, known)] == [False, True], "a wish about a man is no belief about him"
+
+
+def test_at_a_need_only_an_amount_is_wished_and_a_report_is_spoken_as_fact():
+    """The `utter` the chooser forms at a `need`: an amount he holds is said as what ought to be; a culprit he has concluded, or that a man is no more, as what is, or the room never holds the name."""
+    from .test_vm_s2_b_word import SPEAKER, TOPIC, _speaker_world, _utters
+    for predicate, value, mood in ((None, None, "OUGHT"), ("concluded:body.changed", "p_high", "HOLDS"), ("exists:Person", 0, "HOLDS")):
+        w, _d = _speaker_world()
+        if predicate is not None:
+            w.persons[SPEAKER].ledger[:] = [c for c in w.persons[SPEAKER].ledger if c.subject != TOPIC]
+            w.persons[SPEAKER].ledger.append(_claim(9, predicate, value, holder=SPEAKER, subject=TOPIC))
+        (c,) = _utters(w, "need")
+        assert (predicate is None or c.operands["said"].predicate == predicate) and c.operands["mood"] == mood, c.operands
+
+
+def test_a_teller_who_thinks_his_hearer_knows_the_news_does_not_fall_back_on_what_is_none(monkeypatch):
+    """OFFER/6 beside NEWS/2: what the hearer lacks leads, but only if it is news; the news itself is never crowded out by `it exists`."""
+    from ..decision import options as O
+    pool = [_claim(0, "condition:granary", 900), _claim(1, "exists:Rung", 1, when=5)]
+    monkeypatch.setattr(O, "_believed_known", lambda p, h: lambda c: c.predicate == "condition:granary")
+    pick = lambda claims: said_set(claims, "Hh", FX)
+    assert [s.predicate for s in O._told_first(None, "p_mid", pick(pool), pick, pool, "Hh")] == ["condition:granary"]
 
 
 def test_the_tell_row_names_the_skill_its_roll_reads():

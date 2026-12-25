@@ -22,7 +22,7 @@ from engine.substrate import composition
 from ..gaps import InstrumentDefect
 from ..data.rosters import (CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
                             ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, MARGIN_ENDING, STANCE_BANDS, STANCE_DECIDED,
-                            SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND, collection_class,
+                            SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, RESTRAINT_KINDS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND, collection_class,
                             require_member, require_use_site, task_share)
 
 from types import SimpleNamespace
@@ -37,7 +37,7 @@ from ..loop.effects import EFFECTS
 from ..loop.predicates import REQUIRES_PREDICATES, office_named_by
 from ..loop.sides import _contests_of, seat_named_by, sides_of    # `_contests_of` lives in sides.py (B10-08 close)
 from .. import manifest
-from ..epistemic import _public_edge_ends, observers_for
+from ..epistemic import observers_for
 from ..data import affiliations as _aff     # read at call time (`_aff.ENGAGEMENT`, `_aff.INCOMPATIBLE`): a rebound table is what is read
 from ..data.affiliations import engagement
 from .effects_combat import MARK_ROLE, _stopped
@@ -409,8 +409,8 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
 def _opening_of(w: "World", a: Act, occ, thing: str) -> list:
     """THE EVENT THAT OPENED THE STANDING OCCASION ON `thing` -- at most one id, so `causes[]` does not fan (B09.12). The class asked is the one the act's verb
     forms on (`referent_class`, a `Record.<kind>` row's bare `Record` too) where the question carries `thing` as that: a man may be carried as several things, and a quarrel is
-    not opened by a wound. Where it does not (a verb of no class, a thing answered through another slot), the first class it is carried as. The first kind
-    `rosters.yaml: standing_occasion_opened_by` lists that was written about `thing` answers; `[]` where the log holds none, or `standing_occasion_cause` is off.
+    not opened by a wound. Where it does not (a verb of no class, a thing answered through another slot), the first class it is carried as. The latest Event
+    of a kind `rosters.yaml: standing_occasion_opened_by` lists for the class answers; `[]` where the log holds none, or `standing_occasion_cause` is off.
     THE LIMIT: the lookup is by class, not by the occasion's name, so an `arrest` on a `warrant` or a `dispatch` on an `errand` names
     that man's last `body.changed` or nothing, not the warrant or the need."""
     if not w.fixtures.get("standing_occasion_cause"):
@@ -419,18 +419,17 @@ def _opening_of(w: "World", a: Act, occ, thing: str) -> list:
     row = VERB_TABLE.get(a.verb)
     forms = (row.referent_class, collection_class(row.referent_class)) if row is not None and row.referent_class else ()
     for cls in dict.fromkeys([c for c in carried if c in forms] or carried[:1]):
-        for kind in STANDING_OCCASION_OPENED_BY.get(cls, ()):
-            eid = _last_written_about(w, kind, thing)
-            if eid is not None and eid != a.id:
-                return [eid]
+        eid = _last_written_about(w, STANDING_OCCASION_OPENED_BY.get(cls, ()), thing)
+        if eid is not None:
+            return [eid]
     return []
 
 
-def _last_written_about(w: "World", kind: str, thing: str) -> Optional[str]:
-    """THE LATEST EVENT OF `kind` THAT WROTE `thing`, OR AN EDGE `thing` IS A PUBLIC END OF (`epistemic._public_edge_ends`): a dismissal closes the holding of a seat and an arrest opens a
-    custody, and each names the edge's own id. `None` where the log holds none."""
-    ends = [t.id for t in w.tenures if thing in (t.subject, t.object) and thing in _public_edge_ends(w, t.id)]
-    ids = {w.last_emission_of(kind, s, written=True) for s in (thing, *ends)} - {None}
+def _last_written_about(w: "World", kinds, thing: str) -> Optional[str]:
+    """THE LATEST EVENT OF ANY OF `kinds` THAT WROTE `thing`, OR THE HOLDING OF IT, OR ITS CUSTODY: a dismissal closes the `hold` on a seat and an arrest opens a restraint on a man, and each names
+    the edge's own id. A seat's prisoners are no part of its vacancy, so a restraint counts for the man under it alone. `None` where the log holds none."""
+    edges = [t.id for t in w.tenures if (t.object == thing and t.kind == "hold") or (t.subject == thing and t.kind in RESTRAINT_KINDS)]
+    ids = {w.last_emission_of(kind, s, written=True) for kind in kinds for s in (thing, *edges)} - {None}
     return next(iter(ids)) if len(ids) == 1 else next((e.id for e in reversed(w.log) if e.id in ids), None)
 
 

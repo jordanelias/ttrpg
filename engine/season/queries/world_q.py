@@ -8777,11 +8777,13 @@ def contradicted_tellers(w: World, p: Person, since: Optional[tuple] = None) -> 
     # v17 NEWS/5: A LIE MET BY WHAT HE ALREADY SAW -- each newly told cell against his belief among his own firsthand claims of it observed no earlier than the season he
     # heard it (a sighting of an earlier season may be stale, and an honest teller is not caught over it). A claim stores no time of observation, so neither a teller's own stale figure nor a
     # change since the hearer looked, this season, is told apart from a lie.
+    raised = set()      # one question to a teller and a cell, however many ways he told it
     for t in heard:
-        if t.id in asked:
+        if t.id in asked or (t.teller, t.subject, t.predicate) in raised:
             continue
         mine = [c for c in p.ledger if c.firsthand and (c.subject, c.predicate) == (t.subject, t.predicate) and c.when >= t.when]
         if mine and contradicts(t, LedgerReader(mine, tick=tick).belief_among()) and caught(t.teller):
+            raised.add((t.teller, t.subject, t.predicate))
             out.append(Question(f"q:liar:{t.id}", "claim_landed", (t.teller,), t.id))
     return out
 

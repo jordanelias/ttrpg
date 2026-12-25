@@ -157,11 +157,8 @@ LOST_KIND = "argument.lost"       # v17 NEWS/4: a rally lost on the whole can st
 
 
 def _wish(predicate: str) -> str:
-    """v17 NEWS/2: `predicate` AS A WISH, `ought:<predicate>`. A wish passed on again is the same wish, so the stem is never put on twice; and what has been done, or who he has
-    concluded did it, is not what ought to be: spoken of at a need, it is still told as fact."""
-    if predicate.partition(":")[0] in (WISH_STEM, CONCLUDED_STEM) or predicate in EVENT_KINDS:
-        return predicate
-    return f"{WISH_STEM}:{predicate}"
+    """v17 NEWS/2: `predicate` AS A WISH, `ought:<predicate>`. A wish passed on again is the same wish, so the stem is never put on twice."""
+    return predicate if predicate.partition(":")[0] == WISH_STEM else f"{WISH_STEM}:{predicate}"
 
 
 def _takes_the_point(e: Event, pid: str) -> bool:
@@ -1380,7 +1377,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if e.id not in told:                  # what an Event's telling passes on is the Event's, not the hearer's: read once for the fan
                 told[e.id] = _told_items(w, e, _act, conf)
             _passed = told[e.id]
-            if e.kind == ARGUED_KIND and not _takes_the_point(e, pid):
+            if e.kind == ARGUED_KIND and (masked or not _takes_the_point(e, pid)):     # `masked`: he half noticed it and saw no hand, so he has nobody to have it from
                 _passed = _passed[len(_argued_point(w, _act, conf)):]             # the argued point is `_told_items`' first; what was cited is still heard
             elif e.kind == LOST_KIND and _takes_the_point(e, pid):
                 _passed += _argued_point(w, _act, conf)     # a rally lost on the whole still carried this man
