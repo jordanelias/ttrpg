@@ -34,6 +34,7 @@ from typing import Any, Callable, Optional
 from engine.dice_engine import fmath
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
+from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import CHALLENGE_KIND, JOURNEY_VERBS, RUNG_KINDS, STANCE_MAX, collection_class
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data import rosters
@@ -106,9 +107,9 @@ def stance_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = 
       * `regard`: `regard(p, c.subject, fx)` with `+` on every row -- G1's regard and no polarity,
         the midpoint that separates what regard adds from what the sign adds.
       * `declared`: `regard(p, c.subject, fx)` times the row's `regard_sign` (B10.11; `+1`, `-1` or `0`), whose default
-        is `-1` where the subject is the act's opponent (`options.subject_is_opponent`) and `+1` elsewhere: a grudge makes
+        is `-1` where the subject is the act's opponent (`options.subject_is_opponent`) and `+1` elsewhere (on oneself: `_stance_arm`): a grudge makes
         `fight` on its object score higher, where `legacy` scored it lower. With no cell authored the arms differ on
-        contested rows only. `regard` is G1's, so its judged and told halves enter at their own gains
+        contested rows and on acts on oneself only. `regard` is G1's, so its judged and told halves enter at their own gains
         (0.5 each, shipped).
 
     A Rung subject reads 0 at G1's control; at live gains it reads the deed claims held about it
@@ -157,14 +158,29 @@ def _bounded(v: float, clamp: bool) -> float:
     return max(-STANCE_MAX, min(STANCE_MAX, v)) if clamp else v
 
 
+def _holders_of(p: Person, seat: str, memo: Optional[dict]) -> tuple:
+    """`holders_named` of `seat` off `p`'s own ledger, cached in `memo` under `("holders", seat)`."""
+    if memo is None:
+        return holders_named(p.ledger, seat)
+    named = memo.get(("holders", seat))
+    if named is None:
+        named = memo[("holders", seat)] = holders_named(p.ledger, seat)
+    return named
+
+
 def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = None) -> str:
     """The id `_stance_arm` regards for `c`, the one owner of that substitution: the subject, or at
-    `stance_polarity` `beneficiary` the person the act is done FOR, or the first holder of an Office subject, or the second side of a Record subject.
+    `stance_polarity` `beneficiary` the person the act is done FOR, or the first holder of an Office subject, or the second side of a Record subject; on an answer to a writ, whoever
+    the person's ledger names as holding the seat that sent it (`ISSUER_SEAT_KEY`, ED-FA-0059), else the seat.
     A `memo` caches the seat's named holders under `("holders", seat)`: they depend on `p`'s ledger and the seat alone, so a fan of candidates on one seat reads them once."""
     own = subject = c.subject or ""
     row = VERB_TABLE.get(c.verb)
     if fx.get("stance_polarity") == "legacy" or row is None:
         return own
+    # ED-FA-0059: an answer to a writ is regarded toward whoever HIS OWN ledger names as holding the seat that sent it (else the seat id), not toward the paper.
+    sent_by = (getattr(c, "operands", None) or {}).get(ISSUER_SEAT_KEY)        # a bare stand-in candidate carries no operands
+    if sent_by is not None:
+        return next((h for h in _holders_of(p, sent_by, memo) if h != p.id), sent_by)
     # B10.69 (`17_CENSUS_C1A_02` W4, carrying B10.11's omission): at `beneficiary` the regard is read toward the person the act is done FOR
     # (`beneficiary_of`: the row's `beneficiary:` carrier, `to` reading the candidate's `to` operand), not its subject. A row declaring `none`,
     # one whose carrier did not bind, and one whose beneficiary is the actor himself (`actor`) read the subject, so those rows are `declared`'s.
@@ -176,18 +192,16 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     # (`holders_named`, newest first; over-inclusive by its docstring [ASSUMPTION; medium; Jordan to correct; revert: the seat id's own regard]); a seat his ledger
     # names no other holder of reads the seat id, as before.
     if row.referent_class == "Office" and subject == own:
-        if memo is None:
-            named = holders_named(p.ledger, subject)
-        else:
-            named = memo.get(("holders", subject))
-            if named is None:
-                named = memo[("holders", subject)] = holders_named(p.ledger, subject)
-        subject = next((h for h in named if h != p.id), subject)
+        subject = next((h for h in _holders_of(p, subject, memo) if h != p.id), subject)
     # v14 B49.06 (e): a Record subject on a row that declares `counterparty: to` (`accept`: the subject is the challenge, the second side is `to`, its challenger) is
     # regarded through that second side, as the Office subject above is through its holder; the sign below is the row's own. A candidate with no `to` reads the subject.
     if collection_class(row.referent_class) == "Record" and row.counterparty == "to" and subject == own:       # B25.15: `accept`'s class is `Record.challenge`, still a Record
         subject = (c.operands or {}).get("to") or subject
     return subject
+
+
+#: The referent classes on which an act on oneself still reads regard (`rosters.yaml: self_regard_classes`).
+SELF_REGARD_CLASSES = roster("self_regard_classes")
 
 
 def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -> float:
@@ -210,12 +224,15 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
     r = _bounded(memo[subject], clamp)
     if arm == "regard":
         return r
-    # CP-T05-02 (B10-13): self-regard is read here as `regard(p, p.id)` (stored stance plus his own deeds), while `_bond`
-    # treats a judge as his own full ally; the two are not routed together. `subject_is_opponent` encodes 'a person is not his own adversary'; a self-plea
-    # (`subject_may_be_self`) is an act FOR himself, so the sign applies only where the subject is somebody else.
-    # B10.11: the sign is the row's own column (`VerbRow.regard_sign`: +1, -1 or 0), whose default is `-1` where the act is contested
-    # against its subject (`subject_is_opponent`), else `+1` -- so a row with no cell reads exactly as it did.
-    return row.regard_sign * r if row is not None and subject != p.id else r
+    # AN ACT ON ONESELF SCORES NO REGARD (workplan v17 CHOOSE/1; verb design change 10): liking oneself is no reason to train or speak out, and it outweighed every other act.
+    # The exception is a row whose referent class names one's own state -- a wound to tend, a case one answers (`rosters.yaml: self_regard_classes`) -- which reads the regard
+    # unsigned: it is done FOR oneself. Toward anyone else the sign is the row's own column (`VerbRow.regard_sign`: +1, -1 or 0; B10.11), whose default is `-1` where
+    # the act is contested against its subject (`subject_is_opponent`), else `+1`.
+    if row is None:
+        return r
+    if subject == p.id:
+        return r if row.referent_class in SELF_REGARD_CLASSES else 0.0
+    return row.regard_sign * r
 
 
 # IN-62: the keys under which `make_chooser` hoists a deliberation's candidate-independent factors
@@ -386,7 +403,8 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures") -> float:
     to = (c.operands or {}).get("to")
     if row is None or row.referent_class != "Office" or row.counterparty != "to" or not to:
         return 0.0
-    fit = regard(p, to, fx)
+    # v17 CHOOSE/1 (verb design change 10): AN ACT ON ONESELF SCORES NO REGARD -- a man seating himself counts no liking of himself here either; the skill he holds of himself still counts.
+    fit = 0.0 if to == p.id else regard(p, to, fx)
     capability = seat_capability(c.subject)
     skill = believed_capability(p, to, capability, *fade_of(p)) if capability else None
     return weight * (fit + (0 if skill is None else float(skill)))
@@ -643,7 +661,7 @@ def settle_confidences(cands: list, scores: dict) -> tuple:
 
 
 #: B43.11 (ED-FA-0059): THE VERBS THAT ANSWER A WRIT, derived off the rows (the verbs whose `emits` holds a kind of `WRIT_ANSWERED_KINDS`: `comply` and `evade / defy`), never spelt.
-ANSWER_VERBS = frozenset(v for v, row in VERB_TABLE.items() if WRIT_ANSWERED_KINDS & set(row.emits))
+ANSWER_VERBS = frozenset(v for v, row in VERB_TABLE.items() if WRIT_ANSWERED_KINDS & set(row.emits) and row.draw_kinds)     # ORDERS/3: a reading (`construe`, no `draw` clause) never displaces obeying or defying
 
 
 def settle_answers(ranked: list) -> list:
@@ -891,7 +909,7 @@ def _sample_order(ranked: list, score, p: Person, fx: "Fixtures", draw) -> list:
     ⚠ **ONE CLAUSE OF THE UNIT'S SPEC IS NOT MET, AND IT IS DECLARED RATHER THAN QUIETLY DROPPED.**
     `U4` says *"the draw `purpose` includes the lap (U2)"*. The purpose is instead
     `choice:<verb>:<subject>`, seeded per `(world_seed, tick, person)` by the factory.
-    `season()` runs DELIBERATE `scene_budget` times, `SeasonDriver.lap` is the index, and
+    `season()` runs DELIBERATE `season_laps` times, `SeasonDriver.lap` is the index, and
     `_qualify_by_lap` re-derives act and scene ids through it. The clause is unmet for two
     reasons, and NEITHER is "there is no lap".
 
@@ -1269,6 +1287,7 @@ def _payload_of(c: "Candidate") -> Optional[dict]:
     seeing no Candidate, and two acts of one person through two seats must not share an id.
     `opportunity_key` reads the same payload and deliberately ignores the seat (`data/verbs.py`)."""
     d = dict(c.operands or {})
+    d.pop(ISSUER_SEAT_KEY, None)      # ED-FA-0059: a scoring input, no part of what the act says
     if c.subject:
         d.setdefault("subject", c.subject)
     return d or None

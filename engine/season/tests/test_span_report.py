@@ -6,7 +6,7 @@ from ..harness import spans as SPANS
 from ..harness import storybar as SB
 from ..queries import world_q
 
-SEED, SEASONS, CAP = 0, 2, 10
+SEED, SEASONS, CAP = 1, 2, 10   # PEO-1: seed 0 no longer forms a strand in this capped world; seed 1 does, as on the base
 
 
 def test_the_report_places_every_act_by_the_games_own_eras_and_strands_and_changes_nothing():
@@ -26,8 +26,11 @@ def test_the_report_places_every_act_by_the_games_own_eras_and_strands_and_chang
     assert len(r.of("era")) == len(flows.eras)
     act_of = SPANS.CH._act_of(w)
     strands = r.of("strife")
-    assert len(strands) == len(flows.strands) >= 1
-    assert sorted(sorted(s.acts) for s in strands) == sorted(sorted({act_of[m.event].id for m in s.moves if m.event in act_of}) for s in flows.strands)
+    rows = world_q.troubles(w)                                                  # the report adds one strife span per trouble to the strands'
+    assert len(flows.strands) >= 1 and len(strands) == len(flows.strands) + len(rows)
+    assert sorted(sorted(s.acts) for s in strands) == sorted([sorted({act_of[m.event].id for m in s.moves if m.event in act_of}) for s in flows.strands]
+                                                             + [sorted({act_of[e].id for e in (t.opened, t.closed) if e in act_of}) for t in rows])
+    assert rows and not any(s.name.endswith(": ") for s in strands)             # a trouble between no one is named by its place
     assert r.of("arc") and all(s.people and s.length(r.last) >= 1 for s in r.of("arc"))
     acted = SPANS._Acts(w).tick
     assert all(acted[a] >= s.opened for s in r.of("arc") if s.place is None for a in s.acts)

@@ -536,8 +536,16 @@ def read_decisions(w) -> dict:
                     score_tops[pid] = (lead.verb, lead.subject, is_self_plea(lead, pid))
                     tied = tied_at_top(cands, r["scores"])
                     if tied:
-                        ties.append({"referent": label, "stratum": stratum, "person": pid,
-                                     "candidates": [(c.verb, c.subject, dict(c.operands or {}), v) for c, v in tied]})
+                        memo = CH.deliberation_memo(w.persons[pid], fx)
+                        found = []
+                        for c, v in tied:
+                            ops = dict(c.operands or {})
+                            bare = CH.score_total(CH.score_terms(w.persons[pid], c, fx, memo, believed_odds_query(w, w.persons[pid]),
+                                                                 decision_question(ref)))
+                            if abs(bare - v) > EPS:      # the score is a raised-effort variant's (`attribute_top`, `choose.settle_efforts`)
+                                ops["effort_raised_from"] = bare
+                            found.append((c.verb, c.subject, ops, v))
+                        ties.append({"referent": label, "stratum": stratum, "person": pid, "candidates": found})
             cast = {pid: projected_vector(w.persons[pid], fx) for pid in keyed if not w.persons[pid].is_cohort}
             for b, row in pairwise_rows(cast, score_tops, tops).items():
                 pairwise[b] = [x + y for x, y in zip(pairwise[b], row)]
@@ -922,7 +930,7 @@ def print_decisions(r: dict, arm: str) -> None:
     print(f"  ties at the top, by the choice score (within {EPS:g}): {len(r['ties'])}, of them at score 0: {zero}")
     for t in r["ties"]:
         ops = [o for _, _, o, _ in t["candidates"]]
-        differ = sorted({k for o in ops for k in o if any(k not in x or x[k] != o[k] for x in ops)})      # the operands that tell the tied apart
+        differ = sorted({k for o in ops for k in o if k == "effort_raised_from" or any(k not in x or x[k] != o[k] for x in ops)})      # the operands that tell the tied apart, and a raised effort always
         print(f"    {t['referent']} {t['stratum']} {t['person']}: " + "  |  ".join(
             f"{verb} {subject}" + "".join(f" {k}={o[k]}" for k in differ if k in o) + f" = {score:.9g}"
             for verb, subject, o, score in t["candidates"]))

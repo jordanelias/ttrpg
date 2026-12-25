@@ -40,6 +40,7 @@ from types import SimpleNamespace as NS
 
 import pytest
 
+from ..data.fixtures import DEFAULT_FIXTURES
 from ..harness import arc as ARC
 from ..harness import chronicle as CH
 from ..harness import storybar as SB
@@ -222,7 +223,7 @@ def _rc(subject, field="capability"):
 
 def _world(log):
     """The slice of `World` that `arc.consequence_acts` and `chronicle.main` read."""
-    return NS(log=log, persons={}, tenures=[], offices={}, acts=NS(scene_of=lambda act_id: None),
+    return NS(log=log, persons={}, tenures=[], offices={}, acts=NS(scene_of=lambda act_id: None, get=lambda act_id: None), rungs={}, fixtures=DEFAULT_FIXTURES,
               class_of=lambda sub: "Person" if sub.startswith("p") else None)
 
 
@@ -669,7 +670,7 @@ def test_no_telling_template_names_a_person_seat_or_faction():
     names |= {x for o in w.offices.values() for x in (o.id, o.post) if x}
     names |= set(FACTIONS) | set(FOREIGN_FACTION_IDS) | set(HEAD_SEAT) | set(HEAD_SEAT.values())
     t = CH.telling()
-    texts = [*t.era.values(), *t.story.values()]
+    texts = [*t.era.values(), *t.named.values(), *t.story.values()]
     assert len(names) > 100 and len(texts) > 20, (len(names), len(texts))
     assert [(x, _names_in(x, names)) for x in texts if _names_in(x, names)] == []
     planted = f"the reign of {next(iter(w.persons.values())).name}, year {{year}}"

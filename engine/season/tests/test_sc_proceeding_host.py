@@ -28,6 +28,7 @@ from ..queries import world_q
 from ..state.carriers import Act, Claim, Office, Person, Record, Tenure
 from ..state.world import World
 from .test_sc_proceeding_module import _key
+from .test_u7_remit import _wronged
 
 CROWN, CHURCH = "Valorsmark", "Church of Solmund"
 ROWS = A.ARRANGEMENTS
@@ -703,6 +704,7 @@ def _gap_world(weak=None, *, hearing=True, monkeypatch=None):
     if weak:
         _seat(w, "off_weak", "p_mid", post="Clerk", rung=weak, scope=None)
     w.persons["p_king"].ledger.append(Claim("c_knows", "p_king", "p_mid", "exists:Person", 1, 0, "firsthand", 100, "own"))
+    _wronged(w, "p_king", "p_mid")                                    # v17 OFFER/2: the King charges a wrong he holds
     monkeypatch.setattr(S, "_hearing", (lambda w_: ("speak", (ROWS["legal_trial"], "full", None, None))) if hearing else _SHIPPED_HEARING)
     return w
 

@@ -1,0 +1,108 @@
+"""`season.data.claims_seed` -- THE SEEDED CLAIMS' ONE LOADER (X0): the fragments of `engine/season/claims/`.
+
+A row is one of three things put in the world as it is made, and `boot/realm.py::seed_content` reads all of them:
+- a CLAIM named people hold: `{id, holders: [<cast id>, ...], subject, predicate, value (optional), source}`;
+- a DOCUMENT one person holds: `{id, holders: [<cast id>], record: {kind, content}, source}`;
+- a CLUE nobody holds, at a place: `{id, record: {kind, content}, place: {<rung kind>: <key>}, source}`.
+A key outside the schema, an id met twice and a holder the cast registry does not carry are refused by name. `kind` and `content` are
+`Record`'s own to refuse, as it is built (`state/carriers.py`), and `place` is `boot/realm.py::resolve_anchor`'s.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Optional
+
+from . import cast, files
+from .rosters import read_fragments
+from ..gaps import Forbidden, Unspecified
+
+CLAIMS_DIR = files.CLAIMS_DIR
+_FIELDS = ("id", "holders", "subject", "predicate", "value", "source", "record", "place")
+_CLAIM_KEYS = ("subject", "predicate", "value")
+_RECORD_KEYS = ("kind", "content")
+_LAW = "X0 -- a seeded claim says who holds what as the world is made, and why the row is written (`source:`)"
+
+
+@dataclass(frozen=True)
+class SeedClaim:
+    id: str
+    holders: tuple
+    subject: Optional[str]
+    predicate: Optional[str]
+    value: object
+    source: str
+    record: Optional[dict] = None    # `{kind, content}`: a document (one holder) or a clue (none); `subject`, `predicate` and `value` are then None
+    place: Optional[dict] = None     # a clue's rung anchor
+
+
+def claim_of(row) -> SeedClaim:
+    """One validated row; also the shape of a deck card's `seed_fact` effect (`data/tensions.py`)."""
+    cid = row.get("id") if isinstance(row, dict) else None
+    where = f"claims/*.yaml -- {cid}"
+    if not isinstance(cid, str) or not cid.strip():
+        raise Unspecified(f"a seeded claim is {row!r}, with no `id:` string", "claims/*.yaml", needs="a unique `id:`", law=_LAW)
+    stray = sorted(str(k) for k in row if k not in _FIELDS)
+    if stray:
+        raise Forbidden(f"seeded claim {cid!r} carries {stray}", where, needs="only " + ", ".join(_FIELDS), law=_LAW)
+    record, place = row.get("record"), row.get("place")
+    for key in (("source",) if "record" in row else ("subject", "predicate", "source")):
+        if not isinstance(row.get(key), str) or not row[key].strip():
+            raise Unspecified(f"seeded claim {cid!r} carries no `{key}:` string", where, needs=f"a non-empty `{key}:`", law=_LAW)
+    holders = row.get("holders", [])
+    if not isinstance(holders, list) or ("record" not in row and not holders):
+        raise Unspecified(f"seeded claim {cid!r}: `holders:` is {holders!r}", where, needs="a non-empty list of cast ids", law=_LAW)
+    unknown = [h for h in holders if cast.row(str(h)) is None]
+    if unknown:
+        raise Unspecified(f"seeded claim {cid!r}: holder(s) {unknown} are no row of the cast registry", where,
+                          needs="case ids of references/npc_registry.yaml", law=_LAW)
+    if len(set(holders)) != len(holders):
+        raise Forbidden(f"seeded claim {cid!r} names a holder twice: {holders}", where, needs="each holder once", law=_LAW)
+    if "record" not in row:
+        if "place" in row:
+            raise Forbidden(f"seeded claim {cid!r} carries `place:`", where, needs="`place:` only on a row with a `record:` and no holder", law=_LAW)
+        value = row.get("value", True)
+        if not isinstance(value, (str, int, float, bool)):
+            raise Unspecified(f"seeded claim {cid!r}: `value:` is {value!r}", where, needs="a string, a number or a truth value", law=_LAW)
+        return SeedClaim(cid, tuple(holders), row["subject"], row["predicate"], value, row["source"])
+    stray = sorted(k for k in _CLAIM_KEYS if k in row)
+    if stray:
+        raise Forbidden(f"seeded record {cid!r} carries {stray}, which nothing reads beside a `record:`", where,
+                        needs="what a document says in `record: {content: ...}`", law=_LAW)
+    if not isinstance(record, dict) or set(record) != set(_RECORD_KEYS):
+        raise Unspecified(f"seeded record {cid!r}: `record:` is {record!r}", where, needs="`{kind: <a record_kinds member>, content: <its keys, or null>}`", law=_LAW)
+    if len(holders) > 1 or bool(holders) == ("place" in row):
+        raise Unspecified(f"seeded record {cid!r} names {len(holders)} holder(s) and {'a' if 'place' in row else 'no'} `place:`", where,
+                          needs="one holder and no `place:` (a document), or no holder and a `place:` (a clue)", law=_LAW)
+    if record["kind"] == "army":
+        raise Forbidden(f"seeded record {cid!r} is an army", where, needs="an army raised by `boot/army_presets.py`, which the army module validates", law=_LAW)
+    if "place" in row and record["kind"] == "petition":
+        raise Forbidden(f"seeded record {cid!r} is a petition nobody holds", where,
+                        needs="a petition with its holder: MATTER dockets every petition there is, held or not (`loop/matter.py::dock_petitions`)", law=_LAW)
+    if "place" in row and (not isinstance(place, dict) or len(place) != 1):
+        raise Unspecified(f"seeded record {cid!r}: `place:` is {place!r}", where, needs="a one-entry mapping `{<rung kind>: <key>}`", law=_LAW)
+    return SeedClaim(cid, tuple(holders), None, None, None, row["source"], record, place)
+
+
+_CACHE: Optional[tuple] = None
+
+
+def claims() -> tuple:
+    """Every seeded claim, fragment by fragment in file-name order, read once and kept; `()` where there is no fragment."""
+    global _CACHE
+    if _CACHE is None:
+        out: list = []
+        seen: set = set()
+        for _, doc in read_fragments(CLAIMS_DIR, {"claims": list}):
+            for row in doc.get("claims") or []:
+                claim = claim_of(row)
+                if claim.id in seen:
+                    raise Forbidden(f"seeded claim {claim.id!r} is written twice", "claims/*.yaml", needs="one row per `id`", law=_LAW)
+                seen.add(claim.id)
+                out.append(claim)
+        _CACHE = tuple(out)
+    return _CACHE
+
+
+def load() -> tuple:
+    """`data.load_all`'s handle on this loader."""
+    return claims()

@@ -35,7 +35,7 @@ from ..data.matrix import Step, WriteClass
 from ..harness import probes as P
 from ..loop import resolve as _resolve_mod
 from ..loop.driver import SeasonDriver, mint_token
-from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
+from ._commit_helpers import commits_at, declarations_at  # B28.08: a planted `commit` folds at Success (it is drawn); `declarations_at` the same for `create_record`
 from ..queries import world_q
 from ..state.carriers import Act
 
@@ -98,9 +98,10 @@ def _declare(w, d, key, plan, at, actor=ABSENT, terms=3, kind=world_q.WORKS_KIND
     next -- the act declares its stages (§13.1), so the test does not lean on `H-80`'s default."""
     stages = [(w.tick + i + 1, f"term{i + 1}", key) for i in range(terms)]
     content = {"plan": plan, "at": at} if kind == world_q.WORKS_KIND else None
-    return _fold(w, d, Act(id=key, actor=actor, verb="create_record",
-                           payload={"record": key, "kind": kind, "subject_matter": content,
-                                    "rung": at, "stages": stages}))
+    with declarations_at():                              # the declaration is plumbing here (S-R04 drew it): the question of every caller is what follows it
+        return _fold(w, d, Act(id=key, actor=actor, verb="create_record",
+                               payload={"record": key, "kind": kind, "subject_matter": content,
+                                        "rung": at, "stages": stages}))
 
 
 def _stock(w, rung, plan):
@@ -119,7 +120,7 @@ def _ripen(w, d, n):
         _season(w, d)
 
 
-def _work(key, actor=ABSENT, site=HARBOUR):
+def _work(key, actor=PRESENT, site=HARBOUR):
     return Act(id=key, actor=actor, verb="work", payload={"site": site})
 
 
@@ -245,6 +246,16 @@ def test_24e_work_advances_a_works_and_a_text_record_is_not_advanced(kind):
         assert harbour.condition == 500
 
 
+def test_a_works_offers_work_only_to_the_master_who_stands_at_it():
+    """GOODS/1: a master away from his works' fabric is not offered it (a refusal would teach him he is not there and keep him off the site after he arrives); one standing at it is."""
+    w, d = _world()
+    _declare(w, d, "wk", "harbour", SETTLEMENT, actor=ABSENT)
+    assert world_q.works_sites(w, w.persons[ABSENT]) == ()
+    home = next(t for t in w.tenures if t.subject == ABSENT and t.kind == "contain" and t.live)
+    home.object = SETTLEMENT
+    assert world_q.works_sites(w, w.persons[ABSENT]) == (HARBOUR,)
+
+
 def test_24e_work_on_a_site_of_another_kind_at_the_works_rung_is_not_advanced():
     """A works names a site by KIND at its rung (`works_for`): a harbour works does not advance the
     seam standing beside it. The seam at 100 (its floor, so `work`'s precondition admits) stays."""
@@ -270,7 +281,7 @@ def test_24e_the_declared_delta_still_wins_and_the_ceiling_bounds_its_rise_but_n
             _declare(w, d, "wk", "harbour", SETTLEMENT)
         harbour = w.sites[HARBOUR]
         harbour.condition = 900
-        out = _fold(w, d, Act(id="wd", actor=ABSENT, verb="work", payload={"site": HARBOUR},
+        out = _fold(w, d, Act(id="wd", actor=PRESENT, verb="work", payload={"site": HARBOUR},
                               changes=[P.apparatus_receipt(w, HARBOUR, "alter", "Act", "condition", 5)]))
         assert _kinds(out) == kinds and harbour.condition == expect, (with_works, _kinds(out),
                                                                         harbour.condition)
@@ -731,6 +742,7 @@ def test_in45_work_forms_on_what_the_question_names_and_never_reaches_the_site_a
         binds `site` to the Rung `S`, and the act is still `work.unavailable`. No mapping of
         `{plan, at}` onto the closed eight names a Site. (Read on the classless row as above: the
         shipped row never forms on the Record, so the mapping has nothing to re-aim.)"""
+    import dataclasses
     w, d = _world()
     d.witness(mint_token(w, WriteClass.INTERIOR), _declare(w, d, "wk", "harbour", SETTLEMENT, terms=1))
     _ripen(w, d, 1)
@@ -738,9 +750,9 @@ def test_in45_work_forms_on_what_the_question_names_and_never_reaches_the_site_a
     harbour.condition, seam.condition = 500, 500
     (on_harbour,) = _formed_on(w, ABSENT, HARBOUR, ("work",), klass="Unfinished")
     assert on_harbour.payload["site"] == HARBOUR
-    assert _kinds(_fold(w, d, on_harbour)) == ["site.worked"] and harbour.condition == 1000
+    assert _kinds(_fold(w, d, dataclasses.replace(on_harbour, actor=PRESENT))) == ["site.worked"] and harbour.condition == 1000
     (on_seam,) = _formed_on(w, ABSENT, "site_seam", ("work",), klass="Unfinished")
-    assert _kinds(_fold(w, d, on_seam)) == ["work.unavailable"] and seam.condition == 500
+    assert _kinds(_fold(w, d, dataclasses.replace(on_seam, actor=PRESENT))) == ["work.unavailable"] and seam.condition == 500
     harbour.condition = 500
     # The question about the works' CONTENT claim. That claim is what the candidate reads
     # (`_from_content_claim`, by `q.about`).
@@ -749,7 +761,6 @@ def test_in45_work_forms_on_what_the_question_names_and_never_reaches_the_site_a
     q = next(q for q in world_q.questions_for(w, w.persons[ABSENT], since=(0, 0))
              if q.referents == ("wk",) and q.about in content)
     assert _formed_on(w, ABSENT, "wk", ("work",), q=q) == []      # v10 REM-22: the class declines the Record
-    import dataclasses
     classless = {**_options.VERB_TABLE,
                  "work": dataclasses.replace(_options.VERB_TABLE["work"], referent_class="")}
     monkeypatch.setattr(_options, "VERB_TABLE", classless)        # the row as it stood before REM-22
@@ -766,7 +777,7 @@ def test_in45_work_forms_on_what_the_question_names_and_never_reaches_the_site_a
     (planted_act,) = _formed_on(w, ABSENT, "wk", ("work",), q=q)
     assert planted_act.payload["site"] == SETTLEMENT and SETTLEMENT in w.rungs, planted_act
     from dataclasses import replace
-    out = _fold(w, d, replace(planted_act, id=f"{planted_act.id}:planted"))   # one act per id (S27)
+    out = _fold(w, d, replace(planted_act, id=f"{planted_act.id}:planted", actor=PRESENT))   # one act per id (S27)
     assert _kinds(out) == ["work.unavailable"] and harbour.condition == 500, _kinds(out)
 
 

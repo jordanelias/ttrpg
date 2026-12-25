@@ -84,14 +84,14 @@ lane_ids:
   lanes:
     # MB next_free 101: the v12 plan's id-block table pre-allocates the MB ED blocks up to here (workplans/valoria_master_workplan_v12_part2_cont2.md, section 9).
     # ED-MB-0103 allocated 2026-12-06 (the v14 adoption, needs_jordan: the field's ration units and store-fed provisioning). MB number 0102 ALLOCATED 2026-12-06 to B19.72 (the ruled nominal grid's row), so next_free stepped over it. Entry: registers/editorial_ledger_mb.jsonl.
-    MB: { name: "Mass battle",         next_free: 145 }   # ED-MB-0101 allocated 2026-11-20 (armies are at least 1000 troops; scale ruling, not built). ED-MB-0079/0080/0081 allocated 2026-11-01 (circle cell body, end-of-tick no-overlap; stress findings, needs_jordan; cells turn to face aggressors). ED-MB-0078 2026-10-01. ED-MB-0065..0077: synthesis ruling, Tier-1/2 builds, workplan position 11. Per-ED detail: registers/editorial_ledger_mb.jsonl. Narrative: id_reservations_history.md#mb
+    MB: { name: "Mass battle",         next_free: 165 }   # ED-MB-0101 allocated 2026-11-20 (armies are at least 1000 troops; scale ruling, not built). ED-MB-0079/0080/0081 allocated 2026-11-01 (circle cell body, end-of-tick no-overlap; stress findings, needs_jordan; cells turn to face aggressors). ED-MB-0078 2026-10-01. ED-MB-0065..0077: synthesis ruling, Tier-1/2 builds, workplan position 11. Per-ED detail: registers/editorial_ledger_mb.jsonl. Narrative: id_reservations_history.md#mb
     # PC next_free 72: the v12 plan's id-block table pre-allocates the PC ED blocks up to here (workplans/valoria_master_workplan_v12_part2_cont2.md, section 9).
-    PC: { name: "Personal combat",     next_free: 84 }   # ED-PC-0073 allocated 2026-12-06 (B42.03's STOPS IF held, needs_jordan: the switch rule's reach). ED-PC-0072 allocated 2026-12-06 (B42.05's STOPS IF held, needs_jordan: Perception's READ_K against the attribute slope bound). ED-PC-0059 allocated 2026-11-06 (PC-17, B10-10b close six: the 21 GENERIC calibration abilities and the tempo log-edge; provisional). ED-PC-0058 allocated 2026-09-29 (workplan position 12: the partisan deletion + Ob-from-defender). ED-PC-0057 (2026-08-27, fiat-ceiling abolition); ED-PC-0056 (2026-08-08, doc consolidation 5->1). Narrative: id_reservations_history.md#pc
+    PC: { name: "Personal combat",     next_free: 104 }   # ED-PC-0073 allocated 2026-12-06 (B42.03's STOPS IF held, needs_jordan: the switch rule's reach). ED-PC-0072 allocated 2026-12-06 (B42.05's STOPS IF held, needs_jordan: Perception's READ_K against the attribute slope bound). ED-PC-0059 allocated 2026-11-06 (PC-17, B10-10b close six: the 21 GENERIC calibration abilities and the tempo log-edge; provisional). ED-PC-0058 allocated 2026-09-29 (workplan position 12: the partisan deletion + Ob-from-defender). ED-PC-0057 (2026-08-27, fiat-ceiling abolition); ED-PC-0056 (2026-08-08, doc consolidation 5->1). Narrative: id_reservations_history.md#pc
     # FI next_free 16: the v12 plan's id-block table pre-allocates the FI ED blocks up to here (workplans/valoria_master_workplan_v12_part2_cont2.md, section 9).
-    FI: { name: "Field investigation", next_free: 36 }   # no reservation held; allocate at next_free as normal. ED-FI-0009 allocated 2026-09-10 (the six investigation acts built as six verb rows; the seam/pool/obstacle/exposure ruling request). Narrative: id_reservations_history.md#fi
+    FI: { name: "Field investigation", next_free: 56 }   # no reservation held; allocate at next_free as normal. ED-FI-0009 allocated 2026-09-10 (the six investigation acts built as six verb rows; the seam/pool/obstacle/exposure ruling request). Narrative: id_reservations_history.md#fi
     # SC next_free 55: the v12 plan's id-block table pre-allocates the SC ED blocks up to here (workplans/valoria_master_workplan_v12_part2_cont2.md, section 9).
     # ED-SC-0056 allocated 2026-12-06 (the v14 adoption, needs_jordan: may a pardon lift a computed sentence). SC number 0055 RESERVED: v13's plan text and ED-IN-0406 name it for J-10 (B45.04), so next_free steps over it. Entry: registers/editorial_ledger_sc.jsonl.
-    SC: { name: "Social contest",      next_free: 77 }  # ED-SC-0054 allocated 2026-11-23 inside B24p-sc-proceeding's block 0054..0056 (B24p.16: the rulings the batch builds, RD section D.4's amendment of B05.24, R11's amendment of ED-IN-0350). Entry: registers/editorial_ledger_sc.jsonl. block RELEASED 2026-07-30 (ED-IN-0098): 0017-0020 returned, max allocated ED-SC-0016 at that time. Narrative: id_reservations_history.md#sc, #p2-sc
+    SC: { name: "Social contest",      next_free: 97 }  # ED-SC-0054 allocated 2026-11-23 inside B24p-sc-proceeding's block 0054..0056 (B24p.16: the rulings the batch builds, RD section D.4's amendment of B05.24, R11's amendment of ED-IN-0350). Entry: registers/editorial_ledger_sc.jsonl. block RELEASED 2026-07-30 (ED-IN-0098): 0017-0020 returned, max allocated ED-SC-0016 at that time. Narrative: id_reservations_history.md#sc, #p2-sc
     # ED-SC-0067 allocated 2026-12-17 inside the pre-allocated block below next_free (v16 R04.c3 B28.34/B28.35: the persuasion terms and who opposes a self-plea). Entry: registers/editorial_ledger_sc.jsonl.
     # ED-SC-0039 allocated 2026-10-06 at the v9 adoption (status ratified: the proceedings subsystem, AS INTENT ONLY). Entry: registers/editorial_ledger_sc.jsonl.
     # ED-SC-0040 allocated 2026-10-18 at B-P's close (needs_jordan: reception/proofs read other persons' ledgers at RESOLVE vs 04:250). Entry: registers/editorial_ledger_sc.jsonl.
@@ -100,9 +100,9 @@ lane_ids:
     # ED-FA-0056 allocated 2026-11-27 at the re-open of B21b-fa-war (proposed, needs_jordan: the draw of declare, march and retain, and B21b's R-05.b). Entry: registers/editorial_ledger_fa.jsonl.
     # ED-FA-0057 allocated 2026-12-06 (Jordan's ruling: a new choice-score term is licensed; supersedes ED-FA-0056 (B) only). Entry: registers/editorial_ledger_fa.jsonl.
     # ED-FA-0058 allocated 2026-12-06 (the v14 adoption, needs_jordan: the defender's way out of a war). Entry: registers/editorial_ledger_fa.jsonl.
-    FA: { name: "Faction actions",     next_free: 80 }  # ED-FA-0037 allocated 2026-08-25 (mass-seizure Accord tier/continuous write). Block RELEASED 2026-07-30 (ED-IN-0098): 0037-0039 returned, max allocated ED-FA-0036 at that time. Narrative: id_reservations_history.md#fa
+    FA: { name: "Faction actions",     next_free: 101 }  # ED-FA-0037 allocated 2026-08-25 (mass-seizure Accord tier/continuous write). Block RELEASED 2026-07-30 (ED-IN-0098): 0037-0039 returned, max allocated ED-FA-0036 at that time. Narrative: id_reservations_history.md#fa
     # WR next_free 24: the v12 plan's id-block table pre-allocates the WR ED blocks up to here (workplans/valoria_master_workplan_v12_part2_cont2.md, section 9).
-    WR: { name: "World",               next_free: 76 }   # ED-WR-0012 2026-09-20 (detail in the lane ledger).   # ED-WR-0011 allocated 2026-09-13 (OI-05 filed as a ruling; needs_jordan). ED-WR-0010 allocated 2026-09-10 (threadwork PRACTICAL APPLICATIONS by subsystem — the uploaded Unreality Suite's applied corpus carried across and re-priced against canon/philosophy/; PROPOSED and HELD BACK FROM RATIFICATION-ON-MERGE IN FULL). Block RELEASED 2026-07-30 (ED-IN-0098): 0010-0012 returned, max allocated ED-WR-0009 at that time. Narrative: id_reservations_history.md#wr
+    WR: { name: "World",               next_free: 102 }   # ED-WR-0012 2026-09-20 (detail in the lane ledger).   # ED-WR-0011 allocated 2026-09-13 (OI-05 filed as a ruling; needs_jordan). ED-WR-0010 allocated 2026-09-10 (threadwork PRACTICAL APPLICATIONS by subsystem — the uploaded Unreality Suite's applied corpus carried across and re-priced against canon/philosophy/; PROPOSED and HELD BACK FROM RATIFICATION-ON-MERGE IN FULL). Block RELEASED 2026-07-30 (ED-IN-0098): 0010-0012 returned, max allocated ED-WR-0009 at that time. Narrative: id_reservations_history.md#wr
     # IN lane (Infrastructure / cross-cutting).
     # IN next_free 403: the v12 plan's id-block table pre-allocates the IN ED blocks up to here (workplans/valoria_master_workplan_v12_part2_cont2.md, section 9).
     # ED-IN-0379 allocated 2026-11-18 inside B05-one-roll's block (B05.24: every verb is a brute function, an efficacy act with one to three attributes averaged into its dice, or a hand-off to a subsystem); next_free does not move. Entry: registers/editorial_ledger_in.jsonl.
@@ -112,7 +112,7 @@ lane_ids:
     # ED-IN-0406 allocated 2026-12-05 (the v13 adoption: Jordan, "adopt v13 as the active plan"; workplans/valoria_master_workplan_v13.md, MOVED to workplans/valoria_master_workplan_v14.md at the v14 adoption, ED-IN-0407). Entry: registers/editorial_ledger_in.jsonl.
     # ED-IN-0362 allocated 2026-11-15 (the v12 adoption: Jordan, "ratify v12 and adopt it as workplan"; workplans/valoria_master_workplan_v12.md). The id sits inside the range B00 pre-allocated, so next_free does not move. Entry: registers/editorial_ledger_in.jsonl.
     # IN next_free 405: IN numbers 0403 and 0404 RESERVED 2026-11-14 for v12 batch B01a-attributes-generated (0403 = Jordan's 2026-11-13/14 rulings on generated attributes, its ledger row written by B01a.01; 0404 spare); same table, section 9.
-    IN: { name: "Infrastructure",      next_free: 516 }   # ED-IN-0515 allocated 2026-12-18 (Jordan: the 25 withheld verb rows are kept). ED-IN-0361 allocated 2026-11-12 (the Layer 1 amendment for A-115 under A-97: `Rung.envelope` deleted). ED-IN-0360 allocated 2026-11-12 (the Layer 1 amendments for A-104, A-105, A-107, A-108 under A-97: a scene of management orders costs no scene budget; a grant reduction is a revocation; `Person.traits`, `Person.manner_offset?`). ED-IN-0359 allocated 2026-11-12 (the Layer 1 amendment for A-102: `boot/`, the tenth module, under A-97). ED-IN-0358 allocated 2026-11-12 (the Layer 1 amendment Jordan directed, A-97, with A-96's engine-formed act). ED-IN-0279..0285 allocated 2026-09-27..10-03 (0280/0281 collision, renumbered; 0282 = the telling workplan; 0283 = Jordan's 2026-10-02 ruling that the systems/ folders are kept; 0284 = Jordan's 2026-10-03 ruling that every system is a module that plugs into the season loop, with the Layer-1 amendment; 0285 = his twenty later rulings: modules/, dice_engine, the adapter model, containers, and the correction of 0284's contract); DELIBERATE GAP: CSO holds 0103-0111. Narrative: id_reservations_history.md#in
+    IN: { name: "Infrastructure",      next_free: 559 }   # ED-IN-0515 allocated 2026-12-18 (Jordan: the 25 withheld verb rows are kept). ED-IN-0361 allocated 2026-11-12 (the Layer 1 amendment for A-115 under A-97: `Rung.envelope` deleted). ED-IN-0360 allocated 2026-11-12 (the Layer 1 amendments for A-104, A-105, A-107, A-108 under A-97: a scene of management orders costs no scene budget; a grant reduction is a revocation; `Person.traits`, `Person.manner_offset?`). ED-IN-0359 allocated 2026-11-12 (the Layer 1 amendment for A-102: `boot/`, the tenth module, under A-97). ED-IN-0358 allocated 2026-11-12 (the Layer 1 amendment Jordan directed, A-97, with A-96's engine-formed act). ED-IN-0279..0285 allocated 2026-09-27..10-03 (0280/0281 collision, renumbered; 0282 = the telling workplan; 0283 = Jordan's 2026-10-02 ruling that the systems/ folders are kept; 0284 = Jordan's 2026-10-03 ruling that every system is a module that plugs into the season loop, with the Layer-1 amendment; 0285 = his twenty later rulings: modules/, dice_engine, the adapter model, containers, and the correction of 0284's contract); DELIBERATE GAP: CSO holds 0103-0111. Narrative: id_reservations_history.md#in
     # ED-IN-0357 allocated 2026-11-08 (Jordan: the Queen is the Widow Regent; her remit is contingent on the King's elimination; build open, design-first). Entry: registers/editorial_ledger_in.jsonl.
     # ED-IN-0356 allocated 2026-11-08 (Jordan: Schoenland is a neutral offshore trade nation that trades with both Altonia and Valoria in war). Entry: registers/editorial_ledger_in.jsonl.
     # ED-IN-0355 allocated 2026-11-08 (Jordan: 15 territories, the sole victory count; which 15 an [ASSUMPTION]). Entry: registers/editorial_ledger_in.jsonl.
@@ -153,16 +153,16 @@ lane_ids:
     # 0291 = Jordan's RS-1..RS-4 rulings on the cells and the ten RS-21 adopted recommendations). Entries: registers/editorial_ledger_in.jsonl.
     # [ED-IN-0064 DUP-KEY REPAIR] A stale duplicate `IN:` mapping once shadowed the authoritative one above (YAML last-key-wins). Neutralized; full incident write-up, including why a duplicate key is silent rather than an error: id_reservations_history.md#dup-key
     # GO next_free 10: the v12 plan's id-block table pre-allocates the GO ED blocks up to here (workplans/valoria_master_workplan_v12_part2_cont2.md, section 9).
-    GO: { name: "Godot",               next_free: 41 }   # ED-GO-0002 = Jordan's 2026-10-09 engine-version ruling. LANE ACTIVATED 2026-08-14 (Jordan ruling; ED-GO-0001 = the activation). Was next_free 1 with no ED ever allocated, which read as neglect rather than dormancy. Detail: registers/handoffs/HANDOFF_GO.md
+    GO: { name: "Godot",               next_free: 61 }   # ED-GO-0002 = Jordan's 2026-10-09 engine-version ruling. LANE ACTIVATED 2026-08-14 (Jordan ruling; ED-GO-0001 = the activation). Was next_free 1 with no ED ever allocated, which read as neglect rather than dormancy. Detail: registers/handoffs/HANDOFF_GO.md
     # SE number 0056 RESERVED 2026-10-15 at the fold of v9 B-X (SE-06's cohort temperaments; written only if its ask-then is answered yes and it is built).
     # SE next_free 65: the v12 plan's id-block table pre-allocates the SE ED blocks up to here (workplans/valoria_master_workplan_v12_part2_cont2.md, section 9).
-    SE: { name: "Settlements",         next_free: 76 }  # ED-SE-0065 allocated 2026-11-26 (B12a's five calls for Jordan). ED-SE-0055 allocated 2026-09-25 (the 24d dwelling-Site substrate ruling), ED-SE-0054 allocated 2026-09-19 (Jordan accepts P1/P3/P4 for build). Narrative: id_reservations_history.md#se
+    SE: { name: "Settlements",         next_free: 97 }  # ED-SE-0065 allocated 2026-11-26 (B12a's five calls for Jordan). ED-SE-0055 allocated 2026-09-25 (the 24d dwelling-Site substrate ruling), ED-SE-0054 allocated 2026-09-19 (Jordan accepts P1/P3/P4 for build). Narrative: id_reservations_history.md#se
 
 # TRACK BLOCKS (workplan v16, section 4.5; landed by the adopting commit, 2026-12-16). Each track takes ids only from its own
 # block; one that exhausts a block asks the coordinator, who appends a new disjoint block. next_free per lane above is already
 # bumped past these blocks; `R05.thread`'s blocks are reserved and unused while the track is HELD. Never renumber to escape a collision.
 track_blocks:
-  hole_register_next_free: 1702   # H-1701: B51.15's `defiance_floor`, deleted at S-R01's close (R01.motion's block H-1141..1160 was full). H-1101..H-1640 are the blocks below; the register's highest id at adoption was H-951
+  hole_register_next_free: 2361   # past workplan v17's hole blocks (`v17_blocks`, below); was 1702. H-1701: B51.15's `defiance_floor`, deleted at S-R01's close (R01.motion's block H-1141..1160 was full). H-1101..H-1640 are the blocks below; the register's highest id at adoption was H-951
   tracks:
     "T0.in": { lane: IN, ed: "IN-0412..0421", hole: "H-1101..1120" }
     "T0.mb": { lane: MB, ed: "MB-0125..0134", hole: "H-1541..1560" }
@@ -194,6 +194,38 @@ track_blocks:
     "R09.mb": { lane: MB, ed: "MB-0115..0124", hole: "H-1521..1540" }
     "R09.kernel": { lane: GO, ed: "GO-0031..0040", hole: "none" }
     "P.content": { lane: IN, ed: "IN-0505..0514", hole: "H-1641..1700" }   # the provisional content pass (Jordan, 2026-12-16): content the realm lacks, authored as drafts [ASSUMPTION; Jordan to correct]; the coordinator's block, off the plan's 26 tracks
+
+# V17 BLOCKS (workplan v17 head, section 5.3; landed by the adopting commit, ED-IN-0519, 2026-12-24). The coordinator writes every
+# ledger row, from the ED blocks; build sessions allocate no ED. A track adds hole rows only from its own block and under its own
+# `# block <TRACK>` line in engine/season/hole_register.yaml. A used-up hole block is STOPPED; the coordinator gives a new one from
+# H-2361. next_free per lane above is already past these ED blocks. The v16 `track_blocks` above stay as the record of what was used.
+v17_blocks:
+  ed: { IN: "IN-0519..0558", FA: "FA-0081..0100", SE: "SE-0077..0096", WR: "WR-0082..0101", SC: "SC-0077..0096", MB: "MB-0145..0164", PC: "PC-0084..0103", FI: "FI-0036..0055", GO: "GO-0041..0060" }
+  # Numbers skipped because branches not yet on main had taken them at adoption are listed in the v17 head, section 5.3.
+  hole:
+    coordinator: "H-1702..1720"
+    OFFER: "H-1721..1760"
+    PROMPTS: "H-1761..1800"
+    REFUSE: "H-1801..1840"
+    NOTICE: "H-1841..1880"
+    CHOOSE: "H-1881..1920"
+    COURTS: "H-1921..1960"
+    ORDERS: "H-1961..2000"
+    NEWS: "H-2001..2040"
+    BONDS: "H-2041..2080"
+    ARMY: "H-2081..2120"
+    WAR: "H-2121..2160"
+    GOODS: "H-2161..2200"
+    PEOPLE: "H-2201..2240"
+    EVENTS: "H-2241..2280"
+    SPANS: "H-2281..2300"
+    PROMPTED: "H-2301..2308"
+    HARDSHIP: "H-2309..2320"
+    DAYS-CORE: "H-2321..2335"
+    DAYS-DATA: "H-2336..2340"
+    DAYS-ROADS: "H-2341..2347"
+    DAYS-ANSWER: "H-2348..2354"
+    DAYS-WORK: "H-2355..2360"
 
 wiring_status:
   file_live: true

@@ -6,12 +6,14 @@ that asked `raisable_by` alone would hand him room to raise; `army_state` asks `
 """
 from __future__ import annotations
 
+import importlib
+
 import pytest
 
 from dataclasses import replace
 
 from engine.season.boot.realm import build_realm
-from engine.season.tests._dispatch_realm import armyless_fixtures
+from engine.season.tests._dispatch_realm import armyless_fixtures, undrawn
 from engine.season.data.fixtures import REALM_FIXTURES
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.decision.options import opening_set
@@ -22,8 +24,15 @@ from engine.season.loop.matter import _die
 from engine.season.queries import world_q
 from engine.season.state import gate
 from engine.season.state.carriers import Act
-from modules.mass_battle import armyrecord as A
-from modules.mass_battle.troop_types import recruitment as R
+
+
+# by name and inside the call: `engine/` imports no module code, and `test_engine_does_not_import_systems` imports every file here
+def _armyrecord():
+    return importlib.import_module("modules.mass_battle.armyrecord")
+
+
+def _recruitment():
+    return importlib.import_module("modules.mass_battle.troop_types.recruitment")
 
 VARFELL, DUKE, UNSEATED = "fac_varfell", "p_npc_052", "p_npc_002"
 DUKE_SEAT = "off_duke_varfell"
@@ -59,7 +68,8 @@ def test_army_state_reads_the_cohorts_the_seat_may_levy():
 # ------------------------------------------------------------------------------------------------ B22.21: the levy is drawn
 def _duke_with_army(w=None):
     w = w or build_realm(0, fixtures=armyless_fixtures())      # B22.33: the realm holds armies; this world mints its own
-    assert "record.created" in _fold(w, MM.act_for(w, DUKE, "create_record"))
+    with undrawn(w):
+        assert "record.created" in _fold(w, MM.act_for(w, DUKE, "create_record"))
     return w, world_q.army_of(w, VARFELL)
 
 
@@ -90,6 +100,40 @@ def test_a_levy_has_four_bands():
     assert seen == {"Overwhelming": {60}, "Success": {60}, "Partial": {30}, "Failure": {0}}, seen
 
 
+def test_a_named_discharge_is_scaled_by_its_band():
+    """W5 (v17 ARMY/2): a spoken discharge of 100 sends home 100 at a whole success, 50 at a Partial and nobody at a Failure, as the unnamed step is scaled. THE FALSIFIER: the named form passing
+    its `count` unscaled sends 100 home at a Partial."""
+    w, rid = _duke_with_army()
+    cohort = _cohort(w)
+    with undrawn(w):
+        assert "army.recruited" in _fold(w, Act(id="dc_r", actor=DUKE, verb="recruit", payload={"subject": rid, "cohort": cohort, "troop_type": "levy", "count": 200}, via=DUKE_SEAT))
+    base, seen = w.records[rid].subject_matter, {}
+    for i in range(200):
+        out = _folded(w, Act(id=f"dc{i}", actor=DUKE, verb="discharge_troops", payload={"subject": rid, "cohort": cohort, "troop_type": "levy", "count": 100}, via=DUKE_SEAT))
+        (e,) = [e for e in out if e.kind in ("army.discharged", "discharge.balked")]
+        seen.setdefault(e.degree, set()).add(200 - sum(n for _c, _t, n in w.records[rid].subject_matter["trained"]))
+        w.records[rid].subject_matter = base
+    assert seen == {"Overwhelming": {100}, "Success": {100}, "Partial": {50}, "Failure": {0}}, seen
+
+
+def test_a_half_success_on_an_order_keeps_the_first_field_that_differs():
+    """W5 (v17 ARMY/2): a Partial `order_unit` sets the first ordered field that differs from the unit's row, so an order that changes only the standing order is not refused. THE FALSIFIER: a Partial
+    that keeps role and posture alone leaves nothing to do and refuses it."""
+    from engine.dice_engine.dice_engine import Degree
+    from engine.season.queries.inputs import ArmyCommand
+    A = _armyrecord()
+    rec = A.form(A.raised(A.new("fac_varfell"), "c1", "levy", 60), "screen", "levy")
+    order = lambda **args: A.apply(ArmyCommand(rec, "order", {"name": "screen", "band": Degree.PARTIAL, **args}))["units"][0]
+    orders = (("own_strength:0.4", {"stance": "retreat"}),)
+    got = order(standing_orders=orders)
+    assert got["standing_orders"] == orders, got
+    got = order(posture="hold", standing_orders=orders)
+    assert (got["posture"], got["standing_orders"]) == ("hold", ()), ("one field, the first that differs", got)
+    assert order(role=rec["units"][0]["role"], posture="hold")["posture"] == "hold", "a field that does not differ is passed over"
+    with pytest.raises(ValueError):
+        order(role=rec["units"][0]["role"])
+
+
 def _witnessed(w, d, events):
     w.step, w.frozen = Step.WITNESS, False
     d.witness(mint_token(w, WriteClass.INTERIOR), events)
@@ -112,7 +156,7 @@ def test_a_commander_at_strength_does_not_call_the_levy_again():
         d = SeasonDriver(w)
         assert "recruit" in _formed_on(w, DUKE, rid), "control: a commander who has read nothing is offered the levy"
         out = _folded(w, Act(id="lv1", actor=DUKE, verb="recruit", payload={"subject": rid}, via=DUKE_SEAT))
-        assert [e.kind for e in out] == ["army.recruited"] and A.by_type(w.records[rid].subject_matter), "the step raised men"
+        assert [e.kind for e in out] == ["army.recruited"] and _armyrecord().by_type(w.records[rid].subject_matter), "the step raised men"
         if dropped:
             out = [replace(e, observed=tuple(o for o in e.observed if not o.predicate.startswith("muster_room"))) for e in out]
         _witnessed(w, d, out)
@@ -128,7 +172,7 @@ def _army_of_600_whose_duke_has_fallen(seasons=2):
     w, rid = _duke_with_army()
     cohorts = [c for c, _wt, _s in MM.cohorts_raisable(w, DUKE)][:2]
     rec = w.records[rid]
-    rec.subject_matter = A.raised(A.raised(rec.subject_matter, cohorts[0], "levy", 300), cohorts[1], "levy", 300)
+    rec.subject_matter = _armyrecord().raised(_armyrecord().raised(rec.subject_matter, cohorts[0], "levy", 300), cohorts[1], "levy", 300)
     heir = next(p for p in world_q.leaders(w, VARFELL) if p != DUKE and gate.may_wage(w, p, VARFELL))
     w.step = Step.MATTER
     w._emitted_by_write = []
@@ -172,7 +216,8 @@ def test_a_successor_takes_up_the_roll():
     w, rid, heir = _a_thinned_roll()
     alive = world_q.present_strength(w, rid)["levy"]
     assert 0 < alive < 600, "fixture: the roll came back thinned"
-    out = _folded(w, MM.act_for(w, heir, "create_record"))
+    with undrawn(w):                   # the take-up is a `create_record`, drawn like the mint
+        out = _folded(w, MM.act_for(w, heir, "create_record"))
     assert [e.kind for e in out] == ["record.taken_up"], [e.kind for e in out]
     assert world_q.army_of(w, VARFELL) == rid and world_q.hold_force(w, rid).subject == heir
     assert len([r for r in w.records.values() if r.kind == "army"]) == 1, "nothing was minted"
@@ -180,8 +225,8 @@ def test_a_successor_takes_up_the_roll():
     assert left == alive and 0 < left < 600, (left, alive)
     roll = {c: n for c, _t, n in w.records[rid].subject_matter["trained"]}
     for c, n in roll.items():          # the cohort's room is the cap less what the roll still holds (`cohort_claims`, the one reader), whichever seat asks
-        claims = A.cohort_claims(w.records[rid].subject_matter, (), c)
-        assert R.recruit_limit("levy", w.persons[c].weight, {}, claims, w.fixtures.get("condition_scale")) == R.under_arms_cap(w.persons[c].weight) - n, (c, n)
+        claims = _armyrecord().cohort_claims(w.records[rid].subject_matter, (), c)
+        assert _recruitment().recruit_limit("levy", w.persons[c].weight, {}, claims, w.fixtures.get("condition_scale")) == _recruitment().under_arms_cap(w.persons[c].weight) - n, (c, n)
     assert 0 < sum(roll.values()) < 600
 
 
@@ -191,8 +236,9 @@ def test_the_strength_read_twice_is_one_value_and_an_act_writes_it():
     w, rid, heir = _a_thinned_roll()
     first = world_q.present_strength(w, rid)
     assert first == world_q.present_strength(w, rid) and sum(first.values()) < 600, "vacuous unless the roll thinned"
-    _folded(w, MM.act_for(w, heir, "create_record"))
-    assert world_q.present_strength(w, rid) == first and A.by_type(w.records[rid].subject_matter) == first, "the act wrote the read value, and nothing is drawn twice"
+    with undrawn(w):
+        assert [e.kind for e in _folded(w, MM.act_for(w, heir, "create_record"))] == ["record.taken_up"]
+    assert world_q.present_strength(w, rid) == first and _armyrecord().by_type(w.records[rid].subject_matter) == first, "the act wrote the read value, and nothing is drawn twice"
     w.tick += 1
     assert world_q.present_strength(w, rid) == first, "a held army is not thinned by the season"
 

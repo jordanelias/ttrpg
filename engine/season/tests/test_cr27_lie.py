@@ -34,7 +34,7 @@ from ..seam.wrappers import sigma
 from engine.substrate import composition
 from ..queries import person_q as PQ
 from ..queries.inputs import Margin
-from ..queries.person_q import drifted, lie_said_of, said_of
+from ..queries.person_q import drifted, lie_said_of, lossy_copy, said_of
 from ..state.carriers import Act, Claim, Event, Question, Scene, View
 from ..state.ids import H
 
@@ -172,6 +172,22 @@ def _room_items(monkeypatch, verb):
     return seen
 
 
+@pytest.mark.parametrize("saw_at, said, caught", [(5, 0, True), (5, 1, False), (4, 0, False)],
+                         ids=["a lie about what he saw", "the truth", "a sighting from an earlier season may be stale"])
+def test_v17_news5_a_newly_told_claim_is_set_against_what_the_hearer_already_saw(saw_at, said, caught):
+    """v17 NEWS/5: he saw the cell BEFORE he last deliberated and hears of it now; the existing path reads only a look that lands after."""
+    from ..queries import world_q
+    w = P.tiny_world()
+    p = w.persons["p_mid"]
+    w.tick = 5
+    p.ledger.append(Claim("c_saw", "p_mid", "Hh", "condition:granary", 1, saw_at, "firsthand", 1, "own", 0))
+    p.ledger.append(Claim("c_told", "p_mid", "Hh", "condition:granary", said, 5, "told_by", 1, "own", 2, chain=("p_low",)))
+    qs = world_q.contradicted_tellers(w, p, since=(5, 1))
+    assert bool(qs) is caught, qs
+    if caught:
+        assert qs[0].about == "c_told" and tuple(qs[0].referents) == ("p_low",), qs
+
+
 def test_a_spoken_lie_brings_its_false_word_to_the_sitting_and_a_tell_does_not(monkeypatch):
     lied = _room_items(monkeypatch, "lie")
     assert any(i.sincere is False and i.kind == "testimony" and i.source == T for i in lied), lied
@@ -236,6 +252,14 @@ def test_a_number_moves_one_whole_step_sign_preserving_and_never_across_zero():
         for s in said:
             assert s.value != v and (s.value > 0) == (v > 0), (v, s.value)
             assert s.chain == () and s.confidence == 70 and (s.subject, s.predicate) == ("S", "stores:grain")
+
+
+def test_a_lie_or_a_half_report_about_a_sites_condition_still_drifts_the_number():
+    """GOODS/1: a Site's `condition` is an amount though no verb row compares it now -- a liar moves it a step either way (never `0 if held else 1`), and a lossy copy moves it too."""
+    fx = DEFAULT_FIXTURES
+    said = lie_said_of([_claim("condition", 900)], "S", fx)
+    assert sorted(x.value for x in said) not in ([0], [1]) and len(said) == 2 and all(x.value > 0 for x in said), said
+    assert any(lossy_copy("condition", 900, fx.get("told_drift_band"), sel) != 900 for sel in range(40))
 
 
 def test_numeric_lie_forms_both_directions_on_a_quantity():
@@ -319,7 +343,7 @@ def test_unshared_first_prefers_a_deed_to_a_quantity_to_an_existence_reading():
     assert said_of([d, q, e], "S", fx).predicate == deed
     assert said_of([q, e], "S", fx).predicate == "stores:grain"
     assert said_of([e], "S", fx).predicate == "exists:Person"                       # an existence reading is still said when it is all he holds (`other`)
-    assert said_of([d, q, e], "S", DEFAULT_FIXTURES).predicate == "exists:Person"     # the control: `newest`
+    assert said_of([d, q, e], "S", DEFAULT_FIXTURES).predicate == "stores:grain"      # v17 NEWS/2: nor does `newest` say it while he holds anything else
 
 
 

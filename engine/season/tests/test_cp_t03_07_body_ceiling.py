@@ -200,7 +200,7 @@ _BODY_WRITES = {
     "p.body = 0": "lowers",
     # (B17.03: the loser's own part's share, an integer on `condition_scale` clamped to `0..scale` at the write, so it can only hold
     # or lower a body.)
-    "p.body = max(1, int(p.body) * min(scale, max(0, share_of(loser_side, pid))) // scale)": "lowers",
+    "p.body = max(1, int(p.body) * min(scale, max(0, body_share(loser_side, pid))) // scale)": "lowers",
     # `_eff_march` (CR-24, `field_winner_casualties: engine`): the winners' own casualties, `body` only; `win_share` is clamped
     # to `0..scale` at its one write (`min(scale, max(0, mine))`), so the write can only hold or lower a body.
     'p.body = 0 if model == "total" else max(1, int(p.body) * win_share[pid] // scale)': "lowers",
@@ -216,6 +216,8 @@ _BODY_WRITES = {
     # `loop/effects_economy.py::_eff_riot` (B38.84), a Failure: the rioter's own body lowered to the next `band_floors.body` floor BENEATH it
     # (`after = max(f for f in floors if f < p.body)`, no write where none lies beneath), so it can only lower a body.
     "p.body = after": "lowers",
+    # `loop/matter.py::_card_body_step` (v17 DRW-2), a sickness card: `max(1, was - spell_step)`, a LOWERING write -- it can only hold or lower a body.
+    'w.write("body", token, lambda person=person, lowered=max(1, was - step): setattr(person, "body", lowered),': "lowers",
 }
 
 _ASSIGN = re.compile(r'^\s*(?:if [^:]+:\s*)?(?:[^;#]*;\s*)*([A-Za-z_][\w.\[\]]*\.body\s*(?:=|-=|\+=)[^=].*?)\s*(?:#.*)?$')

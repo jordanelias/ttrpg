@@ -28,9 +28,20 @@ from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q
 from engine.season.state.carriers import Act, Event, Record, Tenure
 from engine.substrate import composition
-from modules.mass_battle.troop_types.recruitment import TROOPS_PER_WEIGHT
 
-A = importlib.import_module("modules.mass_battle.armyrecord")      # by name, as `engine/` imports no module at call sites
+
+# by name and inside the call: `engine/` imports no module code, and `test_engine_does_not_import_systems` imports every file here
+def _army():
+    return importlib.import_module("modules.mass_battle.armyrecord")
+
+
+def _config():
+    return importlib.import_module("modules.mass_battle.config")
+
+
+def _recruitment():
+    return importlib.import_module("modules.mass_battle.troop_types.recruitment")
+
 
 CROWN, COMMANDER, SEAT, TREASURY = "fac_valorsmark", "p_npc_033", "off_spymaster", "terr_T1"
 HOME, OCCUPIED, OWN = "set_s_014", "set_s_036", "set_s_002"        # the cohort's town; the Church's town the army stands in; another Crown town
@@ -66,7 +77,10 @@ def _world(*, standing=True, at=OCCUPIED, troops=300, raised=True):
     P.plant_cohort(w, COHORT, HOME, weight=6)
     assert world_q.holder_faction_of(w, OCCUPIED) != CROWN == world_q.holder_faction_of(w, OWN) == world_q.holder_faction_of(w, HOME)
     if raised:
-        r = A.assign(A.form(A.raised(A.new(CROWN), COHORT, "levy", troops), "wall", "levy"), "wall", COHORT, troops)
+        first = min(troops, _config().MAX_TROOPS_PER_UNIT)             # W6: no unit passes the ceiling; the rest stand in a second
+        r = _army().assign(_army().form(_army().raised(_army().new(CROWN), COHORT, "levy", troops), "wall", "levy"), "wall", COHORT, first)
+        if troops > first:
+            r = _army().assign(_army().form(r, "reserve", "levy"), "reserve", COHORT, troops - first)
         w.records[ARMY] = Record(ARMY, OCCUPIED, "army", subject_matter=r)
         w.add_tenure(Tenure("t_army_hold", COMMANDER, ARMY, "hold", since=0))
     _station(w, COMMANDER, at, "t_station_0")
@@ -93,12 +107,12 @@ def _grain(w) -> int:
 def test_under_arms_counts_the_raised_troops_in_weight_units():
     """B22.14: 300 levy of a weight-6 cohort are ONE weight unit (rounded UP by the module's own `TROOPS_PER_WEIGHT`); one man past the unit is two; men the field wrote
     off are not counted (the Record's present strength). FALSIFIER: troops no army Record holds -- a world with no Record reports nobody under arms."""
-    per = TROOPS_PER_WEIGHT
+    per = _recruitment().TROOPS_PER_WEIGHT
     assert world_q.under_arms(_world()) == {COHORT: 1}
     assert world_q.under_arms(_world(raised=False)) == {}, "no army Record holds troops: nobody is under arms"
     assert world_q.under_arms(_world(troops=per)) == {COHORT: 1} and world_q.under_arms(_world(troops=per + 1)) == {COHORT: 2}
     w = _world(troops=per + 1)                                          # a battle kills all but 300 of them: the dead are no one's
-    w.records[ARMY].subject_matter = A.lose(w.records[ARMY].subject_matter, "wall", ((COHORT, per - 299, 0, 0, 0),), tick=0)
+    w.records[ARMY].subject_matter = _army().lose(w.records[ARMY].subject_matter, "wall", ((COHORT, per - 299, 0, 0, 0),), tick=0)
     assert world_q.under_arms(w) == {COHORT: 1}
 
 
@@ -168,7 +182,7 @@ FORTRESS, FORTRESS_VENUE, TOWN = "set_s_014", "b_s_014_barracks", "set_s_001"   
 
 def _trained(w, rung):
     """`(training Sites of a cohort housed at `rung`, what `recruit_limit` lets it raise of `spearmen`)` -- the readers `recruit` itself calls."""
-    from modules.mass_battle.troop_types.recruitment import recruit_limit
+    recruit_limit = _recruitment().recruit_limit
     cohort = next(p for p, home in world_q.residence_of(w).items() if home == rung and w.persons[p].is_cohort)
     sites = world_q.training_sites(w, cohort)
     return sites, recruit_limit("spearmen", w.persons[cohort].weight, sites, {}, w.fixtures.get("condition_scale"))
@@ -190,7 +204,7 @@ def test_ground_plants_a_barracks_at_each_fortress():
     assert FORTRESS_VENUE in barracks and ground.sites["s_s_014_barracks_barracks"].rung == FORTRESS_VENUE
     cohort = next(p for p, home in world_q.residence_of(ground).items() if home == FORTRESS and ground.persons[p].is_cohort)
     offered = composition.require("mass_battle.army_options")(ArmyOptionsQuery(
-        A.new(CROWN), ((cohort, ground.persons[cohort].weight, world_q.training_sites(ground, cohort)),), scale, ()))
+        _army().new(CROWN), ((cohort, ground.persons[cohort].weight, world_q.training_sites(ground, cohort)),), scale, ()))
     assert {t for _c, t, _n in offered["raise"]} > {"levy"}, "armyrecord.options offers a trained kind beside levy"
 
 

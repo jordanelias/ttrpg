@@ -74,6 +74,13 @@ def _venues_with(monkeypatch, keep_site):
                         b["site"] = {"kind": "worship", "condition": 1000}
         return doc
     monkeypatch.setattr(boot_realm, "_load", load)
+    merged = boot_realm.venues
+
+    def venues():                                   # the fragments' settlement rows lose their `site:` too
+        doc = merged()
+        return {**doc, "settlements": {s: {**blk, "buildings": [{x: y for x, y in b.items() if x != "site"} for b in blk.get("buildings", [])]}
+                                       for s, blk in doc.get("settlements", {}).items()}}
+    monkeypatch.setattr(boot_realm, "venues", venues)
 
 
 def test_cr106_4_a_realm_without_the_key_mints_none_and_a_row_that_carries_it_mints_the_site(monkeypatch):
@@ -102,13 +109,18 @@ def test_cr106_3_every_settlement_with_a_worship_row_holds_a_worship_site_and_ev
         for b in rows:
             if "site" in b:
                 want[b["site"]["kind"]] += per_type[stype]
+    for block in boot_realm.venues().get("settlements", {}).values():          # and one for each Church row a settlement's own block carries
+        for b in block.get("buildings", []):
+            if "site" in b and b["site"]["kind"] in CHURCH_KINDS:
+                want[b["site"]["kind"]] += 1
     got = collections.Counter(s.kind for s in w.sites.values() if s.kind in CHURCH_KINDS)
     assert want["worship"] > 0 and got == want                       # the count is the rows', and the rows place something
     assert all(faction_q.owner_of(w, s) == CHURCH for s in w.sites.values() if s.kind in CHURCH_KINDS)
     # coverage: every territory under the realm that holds a settlement holds at least one Church-owned Site
     realm = next(r for r, g in w.rungs.items() if g.kind == "realm")
     under = world_q.descendants(w, realm)
-    settled = {t for t in (world_q.enclosing_territory(w, r) for r, g in w.rungs.items() if g.kind == "settlement") if t in under}
+    ruins = {boot_realm.settlement_rung_id(sid) for sid, d in geography()["settlements"].items() if d.get("unpeopled")}     # MAP-1
+    settled = {t for t in (world_q.enclosing_territory(w, r) for r, g in w.rungs.items() if g.kind == "settlement" and r not in ruins) if t in under}
     with_site = {world_q.enclosing_territory(w, w.rungs[s.rung].id) for s in w.sites.values() if s.kind in CHURCH_KINDS}
     assert settled and not (settled - with_site)
     # the Church's seat holds the one highest worship Site, and a village chapel sits below a town church

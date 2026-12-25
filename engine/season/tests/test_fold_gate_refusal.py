@@ -108,7 +108,7 @@ def test_the_site_sum_write_refuses_its_staged_acts_on_a_gate_refusal(monkeypatc
             monkeypatch.setattr(World, "write", refusing)
         before = site.condition
         out = d.resolve(mint_token(w, WriteClass.ACTS),
-                        [Act(id="wk_ny", actor="p_low", verb="work", payload={"site": site.id},
+                        [Act(id="wk_ny", actor="p_high", verb="work", payload={"site": site.id},
                              changes=[StateChange(site.id, "alter", "Act", "condition", 5)])])
         return [e.kind for e in out], before, site.condition
 

@@ -42,9 +42,12 @@ from engine.substrate.descriptors import (
 from ..data import requires as _requires
 from ..data import verbs as _verbs
 from ..data import affiliations as _aff
+from ..data.content import offences                        # v17 CRT-1: the offence rows a charge is read against
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
+from ..data.instruments import PEACE_LETTER
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
+from ..data.rosters import NEVER_NEWS                        # v17 NEWS/2: what `said_of` never passes on
 from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
 from ..data.instruments import INSTRUMENTS                   # v12 B32.01: the forms `kept` reads an instrument's clauses off
 from ..data.pursuits import _AXES, pursuit_cosine_axes, to_axes   # `_AXES`: the sorted axis order, owned once
@@ -54,7 +57,7 @@ from ..data.requires import (
 )
 from ..data.verbs import NO_PRECONDITION, VERB_TABLE
 from ..data.rosters import (
-    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
+    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, PERSON_PREDICATES, WRONGED_NAMED_KINDS, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
 from ..data.rosters import band_reached, clocks            # B21d.02: the clock rows `believed_clock` folds
@@ -1045,6 +1048,37 @@ def impeaches(c, record_id: str) -> bool:
     false, never a burning (`record.destroyed`), which ends a paper and says nothing of its truth. World-free: it reads the claim and the id. The told
     copy keeps its subject (the kind is unpaired), so a hearer of the finder's telling impeaches too."""
     return is_deed(c) and c.subject == record_id and c.predicate in FALSIFYING_KINDS
+
+
+def charge_offence(ledger, matter: str, said) -> tuple:
+    """v17 CRT-1: `(may a case open, offence id)` FOR A CHARGE `said` laid against `matter` by the holder of `ledger`; `offences.yaml` is the one list. World-free, so formation could ask what the fold asks.
+
+    A charge that is a DEED names the offence whose row lists its kind; a deed no row lists is no wrong to try and opens no case. A PAIRED deed (`person.died`, `body.changed`: the claim's subject may be the
+    doer or the one it was done to) is charged only on a claim the ledger names `matter` as doing (`attributed_deeds`: the same deed about the same subject), so a death with no hand seen behind it charges nobody. A charge that is no deed
+    (`exists:`, a cell, a `concluded:`), a confession (it names no offence of itself) and no charge at all name none and open as before. [ASSUMPTION; medium; Jordan to correct]
+    NOT ASKED YET: the rows' other conditions (laying waste only outside a declared war, unlawful holding only without a warrant, wounding not in an accepted challenge), and who did an UNPAIRED deed: a
+    captive's own `person.captured` claim reads as theirs. `resisting_arrest` CANNOT BE CHARGED AT ALL: its claim names the officer, never the man who resisted
+    (`rosters.yaml: wronged_named_kinds`). TWO OTHER ROWS COMPUTED PLAY CAN HARDLY CHARGE: `defying_order` (the `compliance.withheld` claim is about the writ, not the defier) and a wounding in
+    which both men bled, to a bystander (one sighting lands on one of them, `deed_doer`'s limit)."""
+    if not isinstance(said, Said) or not is_deed(said) or said.predicate.startswith(CONFESSION_FAMILY):
+        return True, None
+    if said.predicate in WRONGED_NAMED_KINDS and said.subject == matter:      # the claim is about the man wronged: the officer is not tried for the arrest he was resisted in
+        return False, None
+    if said.predicate in PAIRED_KINDS and not any(c.predicate == said.predicate and c.subject == said.subject for c in attributed_deeds(ledger, matter)):
+        return False, None
+    row = next((o for o in offences() if said.predicate in o.events), None)
+    return row is not None, row.id if row is not None else None
+
+
+def listed_wrong(ledger, matter: str) -> Optional[tuple]:
+    """v17 CRT-1: `(Said, offence id)` OF THE NEWEST LISTED WRONG the holder of `ledger` can lay at `matter` (`held_cites`, each asked `charge_offence`), or `None`. So an unlisted deed that happens to be
+    the first thing he would say does not hide a killing he also holds."""
+    found = [(c.when, c.lap, i, said, offence) for i, c in enumerate(held_cites(ledger, matter))
+             for said in (cited_said(c),) for _, offence in (charge_offence(ledger, matter, said),) if offence is not None]
+    if not found:
+        return None
+    *_, said, offence = max(found, key=lambda x: x[:3])
+    return said, offence
 
 
 def cited_said(c) -> Said:
@@ -2438,7 +2472,34 @@ def _load_slant_arms(arms: dict, values, verb_table, tiers) -> dict:
 SLANT_ARMS = _load_slant_arms(roster_map("said_slants", "arms"), SAID_SLANTS, _verbs.VERB_TABLE, _SLANT_TIERS)
 
 
-def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 0, weigh=None) -> "Said | None":
+def _load_never_news(spec: dict, verb_table) -> tuple:
+    """`rosters.yaml: said_slants` `never_news:` resolved: `(predicates never said, predicate stems never said, kinds never said of one's own deed)`."""
+    missing = sorted(k for k in spec["kinds"] if k not in _verbs.EMITTED_KINDS)
+    if missing:
+        raise ValueError(f"rosters.yaml: said_slants.never_news.kinds names {missing}, which no verb row emits")
+    predicates = set(spec["kinds"])
+    if spec["refused"]:
+        predicates.update(k for r in verb_table.values() for k in r.emits_on_refusal)
+    failed = {k for r in verb_table.values() for k in r.emits_by_degree.get("Failure", ())} if spec["own_failed"] else set()
+    failed -= {k for r in verb_table.values() for band, ks in r.emits_by_degree.items() if band != "Failure" for k in ks}
+    return frozenset(predicates), frozenset(spec["stems"]), frozenset(failed)
+
+
+_NEVER_PREDICATES, _NEVER_STEMS, _NEVER_OWN = _load_never_news(NEVER_NEWS, _verbs.VERB_TABLE)
+
+
+def _is_news(c) -> bool:
+    """v17 NEWS/2: MAY THE CLAIM BE PASSED ON AS NEWS. `doer` is stamped only where the holder did the deed, so `_NEVER_OWN` reads his own failures."""
+    return not (c.predicate in _NEVER_PREDICATES or str(c.predicate).partition(":")[0] in _NEVER_STEMS
+                or (c.predicate in _NEVER_OWN and c.doer is not None and c.doer == c.holder))
+
+
+def _names_a_person(c) -> bool:
+    """A conclusion (`concluded:<deed kind>`) that states who did it."""
+    return str(c.predicate).partition(":")[0] == _verbs.CONCLUDED_STEM and isinstance(c.value, str)
+
+
+def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 0, weigh=None, news: bool = True) -> "Said | None":
     """WHAT THIS PERSON WOULD SAY ABOUT `subject`, as the `Said` a telling carries -- or `None` for
     nothing to say. Asked of the TELLER'S OWN claims at CHOOSE (`decision/options.py::opening_set`),
     never at WITNESS: what a telling passes on is decided when it is chosen, and rides the Act.
@@ -2470,6 +2531,9 @@ def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 
     under a `weigh` ranks `latest_about` ACROSS predicates: a person passes on what he is SUREST of about a subject, not
     the newest thing he holds (decided at B09.07, `16_PESSIMIST_SC_B`).
 
+    ⚠ v17 NEWS/2: WHAT IS NEVER NEWS (`rosters.yaml: said_slants` `never_news:`, `_is_news`) leaves the pool AFTER the subject's deeds join it whenever anything else is there, and a
+    conclusion that names a person is then picked before anything else, at every arm. `news=False` (a lie's pick, and a reading of what he knows) keeps the whole pool.
+
     ⚠ B11.22 (`08_FI_06` edit 2, `Fixtures.told_pairing` `on`): the pool is also the deeds `subject` DID (`attributed_deeds`: a witness asked about K can say
     `(V, person.died, True)`), and a pick of a `PAIRED_KINDS` deed carries the sighting `deed_doer` pairs it with as `Said.pairing` (`paired_sighting`) -- his own, or
     the told one on the deed's own chain, so the hand survives a retelling. At `off` (the control) the pool and the `Said` are as they were."""
@@ -2485,6 +2549,9 @@ def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 
         # witness asked about K can say the death of V that K's hand did. Ledger order is kept: the comparator's tie goes to the first found.
         kept = {id(c) for c in pool} | {id(c) for c in attributed_deeds(claims, subject)}
         pool = [c for c in claims if id(c) in kept]
+    if news:
+        pool = [c for c in pool if _is_news(c)] or pool      # with nothing else to say he still says it: a row's `holds` conjunct needs a `said` (`issue`, `create_record`)
+        pool = [c for c in pool if _names_a_person(c)] or pool
     if teller is not None and fx is not None and pool and _slant(fx) == "valence":
         axis_w = projected_axes(teller, fx.get("scar_weight_shift"), hold=fx.get("scar_hold"), mass=fx.get("scar_primary_mass"))
         strength = {id(c): abs(deed_valence(axis_w, c)) for c in pool}
@@ -2568,13 +2635,14 @@ def drifted(before, band: float, sel: int, whole_band: bool = False):
     return after
 
 
-def lossy_copy(value, stem: str, sel: int, band: float, spare: Optional[str] = None):
+def lossy_copy(value, stem: str, sel: int, band: float, spare: Optional[str] = None, ceiling: Optional[int] = None):
     """v12 B26.07: A COPY MADE AT `Partial`, BY EXACTLY ONE OF TWO MECHANISMS AND NEVER BOTH -- the shape dispatch of `loop/witness.py::
     _told_value` (v10 `15b`, r2 `02` §A.10), moved here so a told copy and a written one (`create_record`'s `account`,
     `loop/effects_information.py`) are ONE rule. (1) A `content:<kind>` value whose addressee list holds more than one id loses exactly
     one, picked by `sel`, never `spare` (the hearer: a rumour never relieves him of a duty) and never the last (§A.10.1). (2) An AMOUNT
     (`value` a number on a `data/verbs.py: QUANTITY_STEMS` stem) moves within `band` (`drifted`, §A.10.2). Anything else is copied
-    verbatim. Spends no draw: `sel` is the caller's hash."""
+    verbatim. A drifted CONDITION never passes `ceiling` (the callers pass `Fixtures.condition_scale`: a condition has a top and no other amount here does).
+    Spends no draw: `sel` is the caller's hash."""
     if stem == RECORD_CONTENT.get("predicate") and isinstance(value, tuple):
         addressee = RECORD_CONTENT.get("addressee")
         to_ids = dict(value).get(addressee)
@@ -2586,7 +2654,8 @@ def lossy_copy(value, stem: str, sel: int, band: float, spare: Optional[str] = N
                 return tuple((k, new_to if k == addressee else v) for k, v in value)
         return value
     if isinstance(value, (int, float)) and not isinstance(value, bool) and stem in _verbs.QUANTITY_STEMS:
-        return drifted(value, band, sel)
+        after = drifted(value, band, sel)
+        return min(after, ceiling) if ceiling is not None and stem == "condition" else after
     return value
 
 
@@ -2630,7 +2699,7 @@ def lie_said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: in
 
     `weigh` (B09.07) is `said_of`'s: the one comparator the liar reads the cell he lies about by."""
     cells = [c for c in claims if c.subject == subject and is_cell(c)]
-    said = said_of(cells, subject, fx, teller, tick=tick, weigh=weigh)
+    said = said_of(cells, subject, fx, teller, tick=tick, weigh=weigh, news=False)
     if said is None:
         return ()
     held = said.value
@@ -2718,6 +2787,13 @@ def addressees_of(said) -> tuple:
     return tuple(v) if isinstance(v, (list, tuple)) else ()
 
 
+def peace_letters(p: "Person") -> frozenset:
+    """THE WARS `p` HOLDS A PEACE ON BY LETTER (BONDS/4, v17): the `terms` of each `peace_letter` addressed to him that his own ledger says -- a letter gives its reader the text and
+    never the paper. His own ledger, no World: the fold (`loop/effects_information.py::_holds_peace`) and the chooser (`decision/options.py::opening_set`) both ask here."""
+    said = (content_said(c) for c in p.ledger)
+    return frozenset(s.get("terms") for s in said if isinstance(s, dict) and s.get(FORM_KEY) == PEACE_LETTER and addressed_to(s, p.id))
+
+
 def addressed_to(said, pid) -> bool:
     """IS `pid` AMONG THE ADDRESSEES OF A DOCUMENT SAYING `said` -- the id list under the addressee key
     (`rosters.yaml: record_kinds.content.addressee`, `to`), which the mint stores as a list
@@ -2728,10 +2804,10 @@ def addressed_to(said, pid) -> bool:
     return pid in addressees_of(said)
 
 
-#: THE TWO ANSWERS TO A WRIT, as the kinds `comply` and `evade / defy` emit (the claims a witness of the answer holds). The one home:
-#: `WRIT_ANSWERED_KINDS`, just below, is these two as a set.
+#: THE ANSWERS TO A WRIT, as the kinds `comply`, `evade / defy` and a won `construe` emit (the claims a witness of the answer holds). The one home:
+#: `WRIT_ANSWERED_KINDS`, just below, is them as a set.
 COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD = "compliance.given", "compliance.withheld"
-WRIT_ANSWERED_KINDS = frozenset({COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD})      # the one spelling of the pair: `world_q` (the net) and `decision/choose.py::ANSWER_VERBS` import it
+WRIT_ANSWERED_KINDS = frozenset({COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, "terms.construed"})      # ORDERS/3: a won reading answers. The one spelling of them: `world_q` (the net) and `decision/choose.py::ANSWER_VERBS` import it
 
 
 def suspicions(p: Person, admit=None) -> dict:
@@ -3217,6 +3293,45 @@ def vacant_named(ledger, obj) -> bool:
 TELLING_HEARER_ARMS = roster("telling_hearer_arms")
 
 
+def _last_moved(claims, actor):
+    """`(when, lap)` of the holder's newest untold claim of a movement kind about himself (`MOVE_KINDS`), or `None`."""
+    return max(((c.when, c.lap) for c in claims if c.subject == actor and c.predicate in MOVE_KINDS and not c.chain), default=None)
+
+
+def _sightings(claims, moved) -> dict:
+    """`{person: (when, lap)}` of his newest firsthand, untold `seen` claim naming each (`Seen.who`), no older than `moved`."""
+    term = KNOWN_PERSON_CLAIM.get("seen_term")
+    seen: dict = {}
+    for c in claims:
+        key = (c.when, c.lap)
+        if c.predicate == SEEN_PREDICATE and c.source == "firsthand" and not c.chain and (moved is None or key >= moved):
+            who = getattr(c.value, term, None)
+            if key > seen.get(who, (-1 << 60, 0)):
+                seen[who] = key
+    return seen
+
+
+def absent_persons(claims, actor) -> frozenset:
+    """THE PERSONS THIS HOLDER'S OWN NEWEST CLAIM SAYS ARE NOT THERE (v17 OFFER/1): those whose newest firsthand, untold `absent` claim (what a refused
+    `with` teaches its actor, `rosters.yaml: absence_claim`) is no older than his own newest movement -- once he has travelled since, it is stale (the claim's place is
+    not compared) -- and no older than his newest firsthand sighting of them. `present_persons` and `opening_set` read it here. A
+    person with no such claim is not in it (`04` §C.3 forbids an act only on a claim that contradicts it); whether someone never sighted is offered at
+    all is `opening_set`'s older presence test, not this reader's."""
+    moved = _last_moved(claims, actor)
+    return _absent_since(claims, moved, _sightings(claims, moved))
+
+
+def _absent_since(claims, moved, seen: dict) -> frozenset:
+    """`absent_persons`' reading over a movement and sightings the caller already holds."""
+    absent: dict = {}
+    for c in claims:
+        key = (c.when, c.lap)
+        if (c.predicate == ABSENT_PREDICATE and c.source == "firsthand" and not c.chain and (moved is None or key >= moved)
+                and key > absent.get(c.subject, (-1 << 60, 0))):
+            absent[c.subject] = key
+    return frozenset(who for who, key in absent.items() if who not in seen or seen[who] <= key)
+
+
 def present_persons(claims, actor) -> tuple:
     """THE PERSONS THIS HOLDER HAS SEEN SINCE HE LAST MOVED -- the subset of `known_persons` of whom he holds a FIRSTHAND `seen` claim
     naming (`Seen.who`) deposited at a `(when, lap)` no older than his own newest claim of a movement kind about himself
@@ -3226,24 +3341,15 @@ def present_persons(claims, actor) -> tuple:
     was told where somebody is has not seen him.
 
     v12 B11.84 (`U5c_VERBS_residue` §3 step 2): A PERSON HIS NEWEST `absent` CLAIM SAYS IS NOT THERE IS LEFT OUT, until a NEWER firsthand
-    sighting of him. The `absent` claim is the one a refusal on the `with` conjunct leaves its actor (`rosters.yaml: absence_claim`, deposited
+    sighting of him (`absent_persons`' reading). The `absent` claim is the one a refusal on the `with` conjunct leaves its actor (`rosters.yaml: absence_claim`, deposited
     by `loop/witness.py`); the sighting must be strictly newer by `(when, lap)`, so a refusal read at the same moment as a sighting stands. A
     told claim never restores him (the line above: nothing told places a man here), and only the holder's own firsthand `absent` claim counts.
     The claim's value (the place) is not read: a sighting that counts here is already one since the holder last moved, so an `absent` claim
     older than the move is older than any sighting this reads."""
-    term = KNOWN_PERSON_CLAIM.get("seen_term")
-    moved = max(((c.when, c.lap) for c in claims if c.subject == actor and c.predicate in MOVE_KINDS and not c.chain), default=None)
-    seen: dict = {}
-    absent: dict = {}
-    for c in claims:
-        key = (c.when, c.lap)
-        if c.predicate == SEEN_PREDICATE and c.source == "firsthand" and not c.chain and (moved is None or key >= moved):
-            who = getattr(c.value, term, None)
-            if key > seen.get(who, (-1 << 60, 0)):
-                seen[who] = key
-        elif c.predicate == ABSENT_PREDICATE and c.source == "firsthand" and not c.chain and key > absent.get(c.subject, (-1 << 60, 0)):
-            absent[c.subject] = key
-    return tuple(x for x in known_persons(claims, actor) if x in seen and seen[x] > absent.get(x, (-1 << 60, 0)))
+    moved = _last_moved(claims, actor)
+    seen = _sightings(claims, moved)
+    gone = _absent_since(claims, moved, seen)
+    return tuple(x for x in known_persons(claims, actor) if x in seen and x not in gone)
 
 
 def telling_hearers(claims, actor, fx) -> tuple:
@@ -3913,7 +4019,7 @@ def believes(p, matter: str, fx, tick: int) -> float:
     (`present_confidence / Fixtures.confidence_default`: a claim nobody refreshed fades). Only a TRUTH-VALUED claim says which side he holds (the
     pool is the ledger's `bool` claims, as `lie_said_of`'s is its cells): a witnessed sitting about the man (`sitting:*`, a number or a name) is
     not what he believes of him, nor is a bond he holds of him (`bond:<ground>`, `True`: a relationship, `BOND_STEM`). Nothing held is 0 [ASSUMPTION: the matter's `for` side asserts its claim as held; Jordan to correct]."""
-    said = said_of([c for c in p.ledger if isinstance(c.value, bool) and not c.predicate.startswith(BOND_STEM)], matter, fx, p, tick=tick)
+    said = said_of([c for c in p.ledger if isinstance(c.value, bool) and not c.predicate.startswith(BOND_STEM)], matter, fx, p, tick=tick, news=False)
     if said is None:
         return 0.0
     sure =_clip(said.confidence / fx.get("confidence_default"), 0.0, 1.0)
