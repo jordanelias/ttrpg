@@ -51,7 +51,7 @@ from ..queries.person_q import HAND_PREDICATE, addressees_of, grievance_fade   #
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, belief_contradicts, belief_denies, channel_remove,
-    absent_persons, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, held_against, known_persons, ledger_names, ledger_range,
+    absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, held_against, known_persons, ledger_names, ledger_range,
     holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named,
@@ -114,6 +114,28 @@ if set(REVOCATION_BASES) != _NARROWED_REVOCATION_BASES | _UNNARROWED_REVOCATION_
 def _kin_wrong(p: Person, referent: str) -> bool:
     """A kinsman is let go only over a wrong; anyone else is not a question of kin."""
     return not any(t.kind == "kin" and t.live and t.object == referent for t in p.tenures) or bool(held_against(p, referent))
+
+
+def _believed_known(p: Person, hearer: str) -> Callable:
+    """A test `c -> bool`: does `p` BELIEVE `hearer` already has the claim `c`? The hearer told it him or did the deed (`attributed_deeds`), or `p` saw it himself at a moment
+    he also saw the hearer (`seen.who`). His ledger is read once here, not once per claim."""
+    with_him = {(s.when, s.lap) for s in p.ledger if s.predicate == SEEN_PREDICATE and s.source == "firsthand" and getattr(s.value, "who", None) == hearer}
+    theirs = {c.id for c in attributed_deeds(p.ledger, hearer)}
+    return lambda c: hearer in c.chain or c.id in theirs or (c.source == "firsthand" and not c.chain and (c.when, c.lap) in with_him)
+
+
+def _told_first(p: Person, hearer: "str | None", said: tuple, again: Callable, pool, subject: str) -> tuple:
+    """`said` with what `p` does not believe his hearer has put first: where one of `said` is believed known, the picks `again` finds among the rest lead, and `said` fills up to its
+    own length, so a hearer is never offered fewer choices than another. A sighting alone is no news, so it never leads."""
+    if hearer is None:
+        return said
+    known = _believed_known(p, hearer)
+    stale = {c.predicate for c in pool if c.subject == subject and known(c)}
+    if not any(x.predicate in stale for x in said):
+        return said
+    fresh = tuple(x for x in again([c for c in pool if not known(c)]) if x.predicate != SEEN_PREDICATE)
+    taken = {x.predicate for x in fresh}
+    return (fresh + tuple(x for x in said if x.predicate not in taken))[:len(said)]
 
 
 def _stocked(p: Person, referent: str) -> bool:
@@ -758,10 +780,13 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     if mood is None:
                         continue
                 if ledger_of:
-                    # `said` depends on the entity alone, never on the hearer, so a subject's
+                    # `said` depends on the entity, and for a telling on the hearer (`_told_first`), so a subject's
                     # telling is read once however many hearers it fans to.
                     entity = ops.get(ledger_of[0])
-                    if entity not in said_of_entity:
+                    # v17 OFFER/6: A TELLING PREFERS WHAT HE DOES NOT BELIEVE HIS HEARER ALREADY SAW (a belief, which may be wrong). A lie, and a row that addresses nobody, choose as before.
+                    hearer = ops.get("to") if _hears_by_presence(row) and verb not in LIE_VERBS else None
+                    key = (entity, hearer)
+                    if key not in said_of_entity:
                         # CR-27: a row in `lie_verbs` says the claim FALSELY (`lie_said_of`), every other row
                         # says it as held (`said_of`); both are the actor's own ledger and nothing else.
                         # v12 B11.10 (`08_FI_02` edit 7): AND ONE CANDIDATE PER CLAIM -- the top `said_choices` the slant ranks (`said_set`).
@@ -776,10 +801,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             newest = max((c for c in p.ledger if (c.subject, c.predicate, c.value) in wronged), key=lambda c: (c.when, c.lap), default=None)
                             # the `seen` claims pair a hand with a deed, and so does the holder's own `struck_by` (`person_q.deed_doer`)
                             heard = [c for c in p.ledger if c is newest or c.predicate in (SEEN_PREDICATE, HAND_PREDICATE)] if newest else ()
-                        said_of_entity[entity] = said_set(
+                        said_of_entity[key] = _told_first(p, hearer, said_set(
                             heard, entity, fx, p, pick=lie_said_of if verb in LIE_VERBS else said_of, tick=tick, weigh=weigh,
-                            choose=SAID_KEY in CHOICE_SOURCED.get(verb, ()))
-                    saids = said_of_entity[entity]
+                            choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), lambda pool: said_set(
+                                pool, entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), heard, entity)
+                    saids = said_of_entity[key]
                     if not saids:
                         continue
                 # B11.73 (`08_FI_03` §3 act 1; FRES §7 (1)): A ROW THAT REPORTS A CONCLUSION (`CONCLUDING_VERBS`: `reconstruct`, read off its `emits:`) CARRIES WHAT HIS OWN

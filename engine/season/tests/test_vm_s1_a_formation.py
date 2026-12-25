@@ -172,3 +172,15 @@ def test_offer1_a_man_found_absent_is_offered_to_no_row_that_needs_him_as_its_to
     assert {"retain", "tie"} <= to_him(), "control: he is offered both before he finds the man gone"
     w.persons[PRESENT].ledger.append(Claim("c_gone", PRESENT, ABSENT, ABSENT_PREDICATE, "S", w.tick, "firsthand", 100, "own", 1))
     assert to_him() == set()
+
+
+def test_offer6_a_telling_prefers_what_the_hearer_was_not_seen_to_witness():
+    """v17 OFFER/6: with two claims about one subject, a hearer seen beside the teller when one landed is told the other."""
+    w, _ = _world(telling_hearers="seen_since_move")
+    _sighting(w, PRESENT, ABSENT)
+    ledger = w.persons[PRESENT].ledger
+    ledger.append(Claim("c_both", PRESENT, HEARD, "record.forged", True, 0, "firsthand", 100, "own"))
+    ledger.append(Claim("c_alone", PRESENT, HEARD, "person.died", True, -1, "firsthand", 100, "own"))
+    q = Question("q_tell", "claim_landed", (HEARD,), "c_both")
+    said = [c.operands["said"].predicate for c in _formed(w, PRESENT, q) if c.verb == "tell" and c.subject == HEARD and c.operands.get("to") == ABSENT]
+    assert said and said[0] == "person.died", said                 # what the hearer did not see leads; the rest still fills the same number of choices
