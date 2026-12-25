@@ -53,19 +53,18 @@ that built on base is now filed as a gap; or ARC-47 is reported as passing.
 **Played.** That command, once, at the close (about an hour); the per-case lines are the evidence it is alive.
 **Suites** `in`. **Hash** EQUAL (harness only). **Model** Sonnet. **Size** S.
 
-### FOOD/1 · the realm makes the salt it eats; a drought leaves the sea alone
+### FOOD/1 · the realm makes the salt it eats
 
-**Rests on** A2, A11. **Measured:** in a quiet world (seed 1) the realm makes about 400 salt a season and eats 550;
+**Rests on** A2. **Measured:** in a quiet world (seed 1) the realm makes about 400 salt a season and eats 550;
 grain is level.
-**Build.** (1) `rosters.yaml: site_yield.cells.harbour.salt` is 30. Raise it so that the built realm, undisturbed,
-makes at least what it eats with a small margin; draft 45, mark it `[ASSUMPTION; Jordan to correct]`, and show the
-stock of salt over four seasons at seed 1 before and after. (2) `queries/world_q.py::produce_input` applies the
-season's weather factor to every site yielding a grown kind, and a harbour yields `grain`, so a drought cuts the
-catch. Apply the factor only to a site whose kind is a field. If that needs a list, it is a roster key of FOOD's,
-not a literal in code.
-**May write.** That cell; `produce_input` (same); test `test_labour_yield.py`. **Waits on.** Nothing.
-**Wrong if** the realm's stock of salt still falls season on season at seed 1 with full delivery; or a droughted
-territory's harbour lands less grain than an undroughted one.
+**Build.** `rosters.yaml: site_yield.cells.harbour.salt` is 30. Raise it so that the built realm, undisturbed, makes
+at least what it eats with a small margin; draft 45, mark it `[ASSUMPTION; Jordan to correct]`, and show the stock
+of salt over four seasons at seed 1 before and after.
+**May write.** That cell; tests `test_labour_yield.py`, `test_season_weather_per_territory.py`.
+**Waits on.** Nothing.
+**Wrong if** the realm's stock of salt still falls season on season at seed 1 with full delivery.
+**Tests that change.** `test_season_weather_per_territory.py` holds the old yield as `CONTROL_YIELD` (salt 30): it
+takes the new value, read from the roster where it can be. Name any other test that holds 30.
 **Played.** `aperture 4`, and the salt stock by season at seed 1 (the probe in `31` §6 prints it).
 **Suites** `se in`. **Model** Sonnet. **Size** S.
 
@@ -73,19 +72,26 @@ territory's harbour lands less grain than an undroughted one.
 
 **Rests on** A3 (`10_decisions.md` V6). **Measured:** a person acting through `off_military_jarl`, which is no
 faction's head seat, declared on the Church in season 1; five wars opened in that season at seed 0.
-**Build.** One new predicate in `state/gate.py` beside `may_wage`: a person may declare for a faction when they hold
-that faction's head seat (`rosters.yaml: factions`, `head_seat`; `world_q.head` is the reader) and some seat of the
-faction may wage. A faction with no head seat keeps today's rule (any member who may wage), as the creed reader
-already treats a headless faction. Ask it in `loop/effects_information.py::_eff_declare` and in
-`queries/world_q.py::war_targets`, `grievance_creeds` and `claim_creeds`, so that nobody is offered a declaration
-the fold would refuse.
-**May write.** The new predicate; those four functions (same on both branches); the `declare` row's refusal clause if
-one is needed; test `test_cp_t09_declare.py`. **Waits on.** Nothing.
-**Wrong if** a jarl, a captain or any holder of a lesser seat declares in four seasons at seeds 0 to 2; or the holder
-of a head seat whose faction can wage is refused; or a faction with no head seat can never go to war.
-**Tests that change.** Any assertion in `test_cp_t09_declare.py` or `test_faction_q.py` that a non-head declares is
-rewritten to the new rule and named in the pull request.
-**Played.** `aperture 4`: `war.declared` by seed, and who declared. **Suites** `fa in`. **Model** Sonnet. **Size** M.
+**Build.** (1) One new predicate in `state/gate.py` beside `may_wage`: a person may declare for a faction when they
+hold its head seat and some seat of the faction may wage. Read the head as `may_admit` already does (`HEAD_SEAT` and
+`seat_hold`): `state/` may not import a query. A faction with no head seat keeps today's rule (any member who may
+wage). (2) Ask it in `loop/effects_information.py::_eff_declare` and in `queries/world_q.py::war_targets`,
+`grievance_creeds` and `claim_creeds`, so nobody is offered a declaration the fold would refuse. (3) A head must be
+able to do it: the `declare` row's eligibility is `remit:dispatch`, and the Church's head seat (`off_confessor`)
+grants no `dispatch`, so today he is refused before the effect runs; the row admits a declarer under the new
+predicate. (4) His war must be a war: `world_q.at_war` counts only a commit by someone who personally may wage;
+it counts the declarer's commit under the new predicate too. Check the other readers of `may_wage` (two were
+found: one in `world_q.py` among the trouble readers, one in `loop/predicates.py`) and say for each whether it
+changes.
+**May write.** The new predicate; `_eff_declare`; `war_targets`, `grievance_creeds`, `claim_creeds`, `at_war` (all
+found identical on both branches); the `declare` row; test `test_cp_t09_declare.py`. **Waits on.** Nothing.
+**Wrong if** a jarl, a captain, a marshal or any holder of a lesser seat declares in four seasons at seeds 0 to 2;
+or the Confessor, whose faction has a seat that can wage, is refused; or a war a head declares does not read as a
+war; or a faction with no head seat can never go to war.
+**Tests that change.** `test_b23_land.py` (the Royal Marshal declares and the test expects `war.declared`) and
+`test_faction_q.py` (the guard captain declares): each is rewritten to the new rule, with a head declaring, and
+named in the pull request. Name any other.
+**Played.** `aperture 4`: `war.declared` by seed, and who declared. **Suites** `fa in`. **Model** Opus. **Size** M.
 
 ### READ/A · five things nobody has traced
 
@@ -136,7 +142,7 @@ digest); `test_rival_precedence.py` (HASH_ARM_BASE); `test_claim_fade_as_read.py
 Then list every test still failing on `main`, each with its cause in one line.
 **May write.** Those files and constants only. **Waits on.** DAYS/1; wave 1 merged or returned.
 **Wrong if** a result is re-recorded with no mover named; or the list of true reds is not produced.
-**Model** Opus. **Size** M. **PINS/2** is the same card after wave 3 and CHOICE/1.
+**Model** Opus. **Size** M. **PINS/2** is the same card after wave 2 closes; **PINS/3** after wave 3 and CHOICE/1.
 
 ### READ/1 · the nine, read and written down
 
@@ -154,9 +160,10 @@ longer on days).
 **Measured:** no dismissal in four seasons; in `governance_spine play`, 23 answers to orders and no response to any.
 **Build.** `world_q.recalls` already finds, for a giver, the people who have defied or ignored his orders for
 `recall_suspicion` seasons, and `questions_for` already stamps them under the `recall` term. No row of
-`occasion_answers` answers that term. Add the row (answered by `revoke`), at its place in S9's order (what office or
-law asks).
-**May write.** `rosters.yaml: occasion_answers`; `questions_for` only if the stamp is found wanting.
+`occasion_answers` answers that term. Add the row (answered by `revoke`). Its strength is the position of the
+`recall` stamp in `questions_for`, which stays where it is unless the test shows it is never reached.
+**May write.** `rosters.yaml: occasion_answers`; `questions_for` only if the stamp is found wanting; test
+`test_authority_occasions.py`.
 **Waits on.** DAYS/1. Where the seat is one that needs concurrence, `revoke` will still be refused
 (`revoke.no_resolution`) until COUNCIL/2; say how many of the refusals are that.
 **Wrong if** after three seasons of orders ignored, `revoke` is not among the giver's first three candidates; or a
@@ -166,22 +173,19 @@ the `responded` count. **Suites** `fa in`. **Model** Sonnet. **Size** S.
 
 ### JUSTICE/1 · a petition finds a room
 
-**Rests on** A12. **Measured:** 19 petitions filed in four seasons at each of seeds 0 and 1, none carried;
-`corpus_run` stops on ARC-47, where `world_q.petition_venue` returns `None` because every bench above the King may
-not judge the King himself.
-**Build.** (1) `petition_venue`: where the matter is about the holder of the seat the walk has reached, that bench
-is skipped and the walk goes on up; where it runs out at the realm's highest seat, the venue is the one Parliament's
-room (the arrangement that disposes a Record, `arrangements.yaml: parliamentary_debate`). (2)
-`loop/matter.py::dock_petitions` finds its room by `petition_venue`, so there is one reading of "which room".
-(3) Take READ/A's second finding first: if petitions are not carried for a reason other than the venue, that reason
-is this card's too, or `STOPPED` if it is another track's function.
-**May write.** `petition_venue`, `carried_matter`, `dock_petitions`, `_eff_carry` (all same on both branches); test
-`test_in45_carry.py`. **Waits on.** DAYS/1; READ/A item 2.
-**Wrong if** ARC-47 still builds no docket item (`test_staged_goals.py` stays red); or a petition against a lesser
-lord goes to Parliament and not to the bench of the lord over him; or a bench hears a petition against its own
-holder.
-**Tests that change.** None is known to state the old rule; `test_staged_goals.py` is expected to turn green and is
-not edited.
+**Measured:** 19 petitions filed in four seasons at each of seeds 0 and 1, none carried.
+**Build.** (1) Take READ/A's second finding first: it says at which step a filed petition stops. (2) There are two
+readings of "which room": `world_q.petition_venue` (walk up from the addressee's seat to a bench that may judge the
+matter, skipping a bench whose holder the matter is about, which is built) and `loop/matter.py::dock_petitions`
+(only an addressee who himself holds a judging seat over the matter). Make `dock_petitions` find its room by
+`petition_venue`, so a petition to a lord with no bench of his own reaches the bench above him. (3) Repair the step
+READ/A names if it is one of this card's functions; otherwise `STOPPED`.
+**Not here.** A petition about the holder of the realm's highest seat has no room and gets none (head §1, O6).
+ARC-47 stays a recorded gap, and `test_staged_goals.py` stays as it is.
+**May write.** `petition_venue`, `carried_matter`, `dock_petitions`, `_eff_carry` (found identical on both
+branches); test `test_in45_carry.py`, `test_dock_petitions.py`. **Waits on.** DAYS/1; READ/A item 2.
+**Wrong if** no petition is carried and docketed in four seasons in two of three seeds; or a petition against a
+lesser lord is heard by that lord; or a bench hears a petition against its own holder.
 **Played.** `aperture 4`: petitions filed, carried, docketed. **Suites** `sc in`. **Model** Opus. **Size** M.
 
 ### COUNCIL/1 · a sitting that falls due decides what is before it
@@ -192,12 +196,11 @@ is determined or dismissed (`hole_register.yaml` H-1601).
 person matter, a heard claim and a judge who sits over it. `world_q.docket_question` stamps the class `Matter`, which
 `determine`'s row does not declare. Find, by one season with a hand-docketed matter and a judge present, which link
 yields nothing, and repair that link so that there is one path: every item on a docket whose sitting has fallen due,
-before a judge who sits over it and stands there, gives that judge a `determine` candidate. A matter no judge
-attends is adjourned to the next lawful day, once, and then dismissed with an Event.
+before a judge who sits over it and stands there, gives that judge a `determine` candidate. (A matter nobody
+attends already lapses with an Event after four seasons, in `loop/matter.py`; that is not this card's.)
 **May write.** `sittings_before`, `parties_before`, `docket_question`, `courts_of`, `_eff_determine`; test
 `test_courts.py`. **Waits on.** DAYS/1 (three of these differ between the branches).
-**Wrong if** a court falls due with a matter on its docket and a judge present and nothing is determined; or a
-matter with no judge sits on the docket for ever with no Event.
+**Wrong if** a court falls due with a matter on its docket and a judge present and nothing is determined.
 **Played.** `aperture 4`: `determine` through a seat. **Suites** `sc in`. **Model** Opus. **Size** M.
 
 ### FOOD/2 · a starving people does not grow
@@ -214,15 +217,37 @@ regrows; or a realm with no war and no card loses population.
 **Played.** `aperture 4`, and population by season (the probe in `31` §6). **Suites** `se in`. **Model** Sonnet.
 **Size** M.
 
+### FOOD/5 · a drought leaves the sea alone
+
+**Rests on** A11. **Reported (881):** a drought cuts harbour grain, because harbours yield `grain`, the one
+weather-scaled kind.
+**Build.** The weather factor is handed on per rung by `world_q.produce_input` and multiplied in
+`modules/settlements/produce.py::produce` for every grown kind, so a rung holding a field and a harbour scales
+both. Carry on `ProduceInput` which sites are fields, apply the factor to a field's yield only, and have the line
+in `loop/matter.py::matter` that names the drought among a yield's causes name it only for a yield the drought
+changed. If "which sites are fields" needs a list, it is a roster key of FOOD's, not a literal in code.
+**May write.** `produce`; `ProduceInput` (`queries/inputs.py`); `produce_input`; that one line of `matter`; tests
+below. **Waits on.** DAYS/1 (the weather deck is on `main` only).
+**Wrong if** a droughted territory's harbour lands less grain than an undroughted one; or a droughted field lands
+the same; or a harbour's yield cites a drought among its causes.
+**Tests that change.** `test_season_weather_per_territory.py` and `test_season_weather.py` build harbours only and
+assert their grain is scaled; `test_drw2_effects.py` requires the drought among the causes of any grown yield in the
+struck territory. Each is rewritten to the new rule (a field beside the harbour) and named in the pull request.
+**Played.** `aperture 4` with a drought drawn: harbour and field grain in the struck territory.
+**Suites** `se wr in`. **Model** Opus. **Size** M.
+
 ### WAR/2 · armies whose roads cross meet
 
 **Rests on** A5. **Reported (813, 880):** two armies marching on each other's towns pass, and each takes the other's
 empty town; `test_in36_foreign`'s full-season witness is left red to show it.
-**Build.** On the ninety-day branch a marching army stands nowhere (`world_q.marching`) and `loop/encounter.py::
-_march_off` meets nobody. Two armies of sides at war whose roads share a rung on the same day fight there
-(`_fight_for_it`, as a march onto held ground does today), before either arrives. The beaten army's march ends; it is
+**Build.** On the ninety-day branch a marching army stands nowhere (`world_q.marching`) and meets nobody:
+`loop/encounter.py::encounter` handles only marches declared today or arriving today, and the driver visits only
+the days `loop/calendar.py::due_days` returns, so a crossing in mid-road is seen by neither. Make the day two
+armies of sides at war share a rung a day that is visited, and have them fight there (`_fight_for_it`, as a march
+onto held ground does today), before either arrives. The beaten army's march ends; it is
 back where it set out, as a drawn or lost field already leaves it.
-**May write.** `_march_off`, `_fight_for_it`, `world_q.marching`; test `test_war_by_day.py`. **Waits on.** DAYS/1.
+**May write.** `encounter`, `_march_off`, `_fight_for_it` in `loop/encounter.py`; `loop/calendar.py::due_days`;
+`world_q.marching`; test `test_war_by_day.py`. **Waits on.** DAYS/1.
 Exists only if the ninety-day season merges.
 **Wrong if** two armies at war swap towns without a field; or two armies not at war fight on the road; or an army is
 fought twice for one crossing.
@@ -238,7 +263,7 @@ kept through every telling. `world_q.contradicted_tellers` compares a telling wi
 same day or later than the telling's observation, whatever the season. The save format's version rises, and the
 loader reads an older save with the observation set to the claim's `when`.
 **May write.** `Claim`; `contradicted_tellers`; the told deposit in `loop/witness.py::witness`; the world's hash and
-save code for the new field; tests `test_vm_news*` covering NEWS/5. **Waits on.** DAYS/1.
+save code for the new field; test `test_cr27_lie.py` (where the lie met by a sighting is tested). **Waits on.** DAYS/1.
 **Wrong if** a teller repeating last season's true figure is flagged; or a liar met by an earlier-season sighting of
 the same day or later is not; or a save written before this card will not load.
 **Tests that change.** Any test that builds a `Claim` by position gains the field; name each.
@@ -257,13 +282,13 @@ elsewhere; or a site in a peopled building still has nobody able to work it.
 **Played.** The census of inhabited buildings at build, seeds 0 to 2. **Suites** `in se`. **Model** Sonnet.
 **Size** S. **PEOPLE/2** follows.
 
-### OFFER/1 · three offers that should not be made
+### OFFER/1 · two offers that should not be made
 
-**Build.** (1) Bring pull request 873 onto the merged tree (a man found absent is named in no `with` operand).
-(2) `open_case` is not offered on a matter already on a docket. (3) `restore` is not offered on fabric the actor has
-since seen whole. Each is a filter in `_opening_set`; none is a new rule in the fold.
+**Build.** (1) `open_case` is not offered on a matter already on a docket. (2) `restore` is not offered on fabric
+the actor has since seen whole. Each is a filter in `_opening_set`; none is a new rule in the fold. Pull request 873
+is not taken: it is recorded as staying out (`10_decisions.md`).
 **May write.** `decision/options.py::_opening_set`; test `test_vm_s1_a_formation.py`. **Waits on.** DAYS/1.
-**Wrong if** any of the three offers is made in two seasons at seeds 0 to 2; or an offer that was taken on base is
+**Wrong if** either offer is made in two seasons at seeds 0 to 2; or an offer that was taken on base is
 now withheld.
 **Played.** `aperture 2`: refused `open_case` and `restore`. **Suites** `in`. **Model** Sonnet. **Size** M.
 
@@ -271,9 +296,11 @@ now withheld.
 
 **Measured:** the chronicle of four seasons at seed 0, with six wars and 26 settlements starving, is one line about a
 release.
-**Build.** `harness/chronicle.py::tell` adds, for each season, each trouble that opened or closed in it
-(`world_q.troubles`), by kind, place and sides, in words. A reader: it stores nothing.
-**May write.** `tell`; `telling.yaml` for the words; test `test_span_report.py` or its own. **Waits on.** DAYS/1.
+**Build.** `harness/chronicle.py::tell` returns one chain of acts and has no output by season; the printing is in
+that file's `main`. Add a reader beside `tell` that gives, for each season, each trouble that opened or closed in it
+(`world_q.troubles`), by kind, place and sides, and have `main` print it in words. A reader: it stores nothing.
+**May write.** `harness/chronicle.py` (`main` and the new reader); `telling.yaml` for the words; test
+`test_in37_chronicle.py`. **Waits on.** DAYS/1.
 **Wrong if** `python -m engine.season.harness.chronicle --seed 0 --seasons 4` names no war and no hunger; or
 `World.content_hash()` differs with and without the reader.
 **Hash** EQUAL. **Suites** `wr in`. **Model** Sonnet. **Size** S.
@@ -317,15 +344,17 @@ every sentence service to the judge's seat. An offence row with no sentence for 
 **Measured:** on the ninety-day branch 69 cases attempted in two seasons, none opened: 48 because the office does not
 reach the accused, the charges over deeds such as "a commitment ended". On `main` a case is offered to one or two
 judges in four seasons and none takes it.
-**Build.** `world_q.accusables_held` stamps a man only where a seat of the actor's that may determine reaches him
-(`state/gate.py::scope_reaches`) and the dispute holds a wrong `person_q.charge_offence` lists (pull request 885,
-which DAYS/1 brings). Take READ/A's third finding first. If on the merged tree a wronged person's petition, once
+**Build.** The `Accusable` stamp, and only that stamp, names a man only where a seat of the actor's that may
+determine reaches him (`state/gate.py::scope_reaches`) and the dispute holds a wrong `person_q.charge_offence` lists
+(pull request 885, which DAYS/1 brings). `world_q.disputes_held`, which supplies the men one may challenge to a
+duel, composes on `accusables_held` and must keep the unfiltered set: write the filter as a second reader beside
+it, and hand PROMPTS the one stamp line in `questions_for` that changes. Take READ/A's third finding first. If on the merged tree a wronged person's petition, once
 carried (JUSTICE/1), does not give the judge who holds it an `open_case` candidate, repair that link too.
 **May write.** `accusables_held`; `charge_offence`; `_eff_open_case`; test `test_vm_s2_a_formation.py`.
 **Waits on.** JUSTICE/1; DAYS/1.
 **Wrong if** any computed `open_case` is refused as unauthorized in two seasons; or no case opens in four seasons in
-two of three seeds; or a case opens on a deed no offence row lists.
-**Played.** `aperture 4`: `open_case` attempted, made, refused by clause. **Suites** `sc in`. **Model** Opus.
+two of three seeds; or a case opens on a deed no offence row lists; or fewer duels are offered than on base.
+**Played.** `aperture 4`: `open_case` attempted, made, refused by clause; `challenge` offered. **Suites** `sc in`. **Model** Opus.
 **Size** M.
 
 ### JUSTICE/3 · an order names its kind, or the list goes
@@ -334,7 +363,8 @@ two of three seeds; or a case opens on a deed no offence row lists.
 **Build.** Either a `dispatch`'s paper carries the kind of order it gives, read from `order_kinds.yaml`, and the
 reading of whether an order was obeyed asks that kind's own fact (`20_reconciled.md` F10, F11); or, if that cannot be
 done without a new carrier field, delete the file, its loader and its test, and say so (CLAUDE.md §0.2). Decide by
-reading `_eff_dispatch` and the Record it writes; the first is preferred.
+reading `_eff_dispatch`, the Record it writes, and the reader of whether an order was answered (start at
+`world_q.answered_writs`). If that reader is outside JUSTICE's row of the head's §4, take the delete branch.
 **May write.** `order_kinds.yaml`; `data/content.py::parse_order_kinds`, `order_kinds`; `_eff_dispatch`; test
 `test_law2_order_kinds.py`. **Waits on.** DAYS/1; PROMPTS/1 (so that an order's answer has a consequence).
 **Wrong if** the file is still loaded and unread; or an order answered "I will" and not done reads as obeyed.
@@ -342,13 +372,15 @@ reading `_eff_dispatch` and the Record it writes; the first is preferred.
 
 ### FOOD/3 · the lord hears that his people starve
 
-**Build.** Depends on READ/A's first finding. If seated people are given no place in need: the holder of each seat
-over a settlement learns of its `hunger.began` and of a `dearth.began` (one reach row each in
-`rosters.yaml: witness_channels`, which are FOOD's by this card; the rest of that key is KNOW's), at a rider's pace
-once KNOW/3 lands, so that `world_q.places_in_need` gives it to him and `transfer` forms. If instead a place is
+**Build.** Depends on READ/A's first finding. `world_q.places_in_need` reads only a `shortfall:<kind>` or a
+`stores:<kind>` claim in the lord's own ledger, and the `needy` row takes the kind and the amount from that claim;
+news that hunger has begun supplies neither. If seated people are given no place in need: the holder of each seat
+over a settlement comes to hold the `shortfall:<kind>` claim about it when it goes short (one reach row for that
+claim in `rosters.yaml: witness_channels`, which is FOOD's by this card; the rest of that key is KNOW's), so that
+`places_in_need` gives him the place and `transfer` forms. If instead a place is
 given and no source is found, the repair is in `_derive_operand`: hand it to OFFER. If the candidate forms and is
 outscored, hand PROMPTS/2 the finding and write nothing.
-**May write.** Those two reach rows; `places_in_need`; test `test_demand_delivery.py`. **Waits on.** READ/A item 1.
+**May write.** That reach row; `places_in_need`; test `test_demand_delivery.py`. **Waits on.** READ/A item 1.
 **Wrong if** a lord with stocked larders and a starving settlement under him is never offered a transfer to it in
 four seasons; or a lord learns of hunger in a place outside his purview by this route.
 **Played.** `aperture 4`: `transfer` attempted and made; `hunger.ended`. **Suites** `se in`. **Model** Sonnet.
@@ -421,10 +453,13 @@ doubted; or a doubted report later corroborated can never be believed.
 ### KNOW/3 · public news rides
 
 **Rests on** A7. **Reported (813):** 3,564 of 18,347 first hearings came faster than a rider could carry them.
-**Build.** `epistemic.py::_ch_reach` deposits realm-wide news of offices, oaths and war the same day. Deposit it at
-each hearer's place on the day a rider from where it happened would arrive (`world_q.road_days`, as `loop/post.py`
-does for letters). People in the place it happened still learn that day.
-**May write.** `_ch_reach`; `rosters.yaml: witness_channels` (the `event_reach` rows); test `test_season_days.py`.
+**Build.** `epistemic.py::_ch_reach` only answers whether one person is reached by one event; the delay lives in
+`loop/post.py::send`, which today passes straight through everything that is not a letter or an answer to a writ.
+Have `send` hold realm-wide news of offices, oaths and war for each hearer until the day a rider from where it
+happened would arrive (`world_q.road_days`, as it does for letters). People in the place it happened still learn
+that day.
+**May write.** `loop/post.py::send`; `_ch_reach`; `rosters.yaml: witness_channels` (the `event_reach` rows); test
+`test_season_days.py`.
 **Waits on.** DAYS/1; KNOW/2. Exists only if the ninety-day season merges.
 **Wrong if** anyone outside the place hears of a seat taken away before a rider could reach them; or the person
 written to hears later than a stranger.
@@ -432,8 +467,11 @@ written to hears later than a stranger.
 
 ### PROMPTS/2 to PROMPTS/5 · rows handed in
 
-One session, in this order, each a row of `occasion_answers` and, where named, a stamp in `questions_for`. Each row
-goes in at its place in S9's order and changes no grade.
+One session, in this order, each a row of `occasion_answers` and, where named, a stamp in `questions_for`. A new
+occasion's name also goes in `OCCASION_TERMS`, or the loader refuses it. Which prompt a person answers is decided by
+the position of its stamp in `questions_for` (the first match on the question wins), not by the order of rows in the
+file: place each stamp by S9's order (something just done to me, my own aim, a trouble I am party to, what office or
+law asks, the times). Test file: `test_authority_occasions.py`.
 
 - **PROMPTS/2, relief.** After FOOD/3 or READ/A item 1. If `transfer` forms and is outscored, the `needy` row's
   place is the matter; say what it displaces.
@@ -498,7 +536,8 @@ through its group; or `World.content_hash()` moves.
 seeds 0 to 2, in two of three: a case is determined, a council licenses a requisition, and a war closes. (5) every
 built-out verb's Events are cited in the causes of some later act at least once across three seeds. (6) a planted
 aim, against the same world without it, changes the holder's acts toward its object, as 7.d does for regard.
-**May write.** That test file; `requirements.yaml`, three new conjuncts. **Waits on.** READ/1.
+**May write.** That test file; `requirements.yaml`, three new conjuncts. **Waits on.** READ/1; COUNCIL/2,
+JUSTICE/2 and WAR/5, whose effects the first condition reads.
 **Wrong if** a new condition holds on a hand-built world and not in the realm; or an existing condition's text has
 changed.
 **Model** Opus. **Size** M.
