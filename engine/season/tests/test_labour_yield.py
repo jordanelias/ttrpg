@@ -12,6 +12,8 @@ Each test reads the harbour's `yield` after one MATTER, and compares it with the
   (d) `test_arm_off_is_byte_identical` -- at `off` the yield is the Site's full condition-scaled base whatever the crew, and the world's content hash does not
       read the crew.
 
+  (e) `test_the_built_realm_makes_the_salt_it_eats` -- not `scarce.build`: the built realm at seed 1, one barrier, the salt stock no lower after it.
+
 The yield is read in SALT, which is not a `grown_kinds` member, so the season's weather factor does not enter it.
 """
 
@@ -140,7 +142,7 @@ def test_the_built_realm_makes_the_salt_it_eats():
     w = build_realm(1)
     held = lambda: sum((r.stores or {}).get("salt", 0) for r in w.rungs.values())
     before = held()
-    _barrier(w)                           # the ordinary year: no card falls
+    _barrier(w)                           # a quiet season: no card falls
     made = sum(_yielded(w, rid) for rid in w.rungs)
     eaten = before + made - held()
     assert eaten > 0 and not any("salt" in kinds for kinds in w._subsistence_shortfall.values()), (eaten, "a short draw would leave the stock up by hunger")
