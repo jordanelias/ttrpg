@@ -198,7 +198,7 @@ def _crossings(w: "World", subject_id: str, floors: dict, before, after,
 
 
 def _write_body(w: "World", token, pid: str, person, after: int, observed: tuple = (), short_at: Optional[str] = None, cause: Optional[str] = None):
-    """THE HUNGER PASS'S ONE BODY WRITE (a fall, and since B12b.14 a mend): `Person.body` set to `after` through the gate, emitting `body.changed`
+    """MATTER'S ONE BODY WRITE but the road's (hunger's fall, a mend, a spell, a sickness card, broken ground): `Person.body` set to `after` through the gate, emitting `body.changed`
     chained to the Event that last WROTE `pid`'s body; returns that Event or `None`. `written=True` (H-129, REM-52): the anchor read chains a
     combat-caused write on the wrong person -- the fold's `body.changed` anchors on the combatant, not on `pid`. The Event that WROTE `pid`'s
     body is the one to chain to, as `_die`'s and `travel.ended`'s reads are.
@@ -746,9 +746,6 @@ def _lower_body(w: "World", token: Token, pid: str, person, after: int, cause: s
 
 #: E05a (v17 DRW-3): THE SOUTHERNMOST'S GROUNDS (SIT-1 (b)) AND WHETHER ARRIVING ON EACH DOES HARM. Locked ground does none.
 GROUND_HARMS = {"locked_ground": False, "snapped_ground": True, "oscillating_ground": True}
-#: The kinds that say a person now stands somewhere else, one for each act `effects_migration.py::_relocate` carries him by: `move` (and a `migrate` that only
-#: lodges him), `migrate`, `comply`, `march`.
-ARRIVAL_KINDS = ("travel.moved", "residence.changed", "travel.ordered", "army.arrived")
 
 
 def _arrival_harm(w: "World", token: Token) -> list:
@@ -758,9 +755,10 @@ def _arrival_harm(w: "World", token: Token) -> list:
     stands on is the nearest one at or above it (locked ground inside a trembling territory stays locked); a person with
     no edge before the stay came from nowhere (placed there when the world was made, or minted there) and is not harmed, and one whose last place was razed
     long since came from somewhere and is. One band: to just under the highest body floor he stands at; a man already under every floor is not
-    lowered, and harm never takes a body to nothing. The write cites the journey the stay began with (`ARRIVAL_KINDS`) and carries the `(pid, "body", v)`
+    lowered, and harm never takes a body to nothing. The write cites the act's Event that opened the stay (its leg's id is `_relocate`'s) and carries the `(pid, "body", v)`
     Observation the mend's does, so who stands with him sees him hurt. He mends from the next season as anyone does. One who goes in and comes out within
-    a season is not harmed. [ASSUMPTION; Jordan to correct]"""
+    a season is not harmed. [ASSUMPTION; Jordan to correct]
+    ⚠ LAYER 1, GRADED CONVENTION: `04` §A.2:174 gives MATTER Sites and bodies to read; this reads `contain` Tenures and the log too, as `dock_petitions` does."""
     harms = {s.rung: GROUND_HARMS[s.kind] for s in w.sites.values() if s.kind in GROUND_HARMS}
     if not any(harms.values()):
         return []
@@ -785,8 +783,8 @@ def _arrival_harm(w: "World", token: Token) -> list:
         floor = max((f for f in floors.values() if f <= person.body), default=None)
         if floor is None or floor <= 1:
             continue
-        came = [e.id for e in w.log if e.emitted_at == then and e.kind in ARRIVAL_KINDS and any(c.subject == pid for c in e.changes)]
-        cause = next(iter(came[first - len(edges):]), ROOT)                 # one such Event a leg: the one that opened the stay's first edge
+        leg = edges[first].id
+        cause = next((e.id for e in w.log if e.emitted_at == then and any(H(w.world_seed, then, pid, f"leg:{act}") == leg for act in e.causes)), ROOT)
         out.extend(_lower_body(w, token, pid, person, floor - 1, cause, floors, body_observed(pid, floor - 1)))
     return out
 

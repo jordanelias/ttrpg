@@ -43,8 +43,9 @@ def test_an_arrival_in_broken_ground_costs_one_band_once_and_locked_ground_none(
     d = SeasonDriver(w)
     before = {p: w.persons[p].body for p in (a, b, c)}
     w.step = Step.RESOLVE
-    came = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="settles", actor=a, verb="migrate", payload={"to": ground["snapped_ground"]}), Resolution("Success", {}))
-    assert [e.kind for e in came] == ["residence.changed"]
+    came = [e for verb in ("move", "migrate") for e in d._fold(w, mint_token(w, WriteClass.ACTS), Act(id=f"probe_{verb}", actor=a, verb=verb,
+            payload={"to": ground["snapped_ground"]}), Resolution("Success", {}))]
+    assert [e.kind for e in came] == ["travel.moved", "residence.changed"]      # he goes, and settles where he then stands: one leg, two Events
     w.log.extend(came)
     w.rungs["h_probe"] = Rung("h_probe", "hearth")
     w.add_tenure(Tenure("t_h_probe", "h_probe", ground["oscillating_ground"], "contain", 0))
