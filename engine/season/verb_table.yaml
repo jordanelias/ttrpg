@@ -180,12 +180,17 @@ verbs:
     opposed_attribute: attr.body.strength
     governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
     beneficiary_note: "#453 §9.1: `none` -- custody is taken AGAINST the prisoner and FOR the seat that issued the warrant (K-17/K-52), an Office no Candidate carries; `seize`'s and `revoke`'s shape."
-    requires:    "the subject is a person"
+    requires:    "the subject is a person, and the officer is with them"
     requires_typed:
-      form:      existence
-      of:        subject
-      kind:      Person
-      conjunct:  party
+      all:
+        - form:      existence
+          of:        subject
+          kind:      Person
+          conjunct:  party
+        - form:      relation          # v17 COURTS/2 (W3): he arrests only a man he is with; the road is a separate `move`
+          of:        subject
+          relation:  with
+          conjunct:  presence
     requires_typed_note: "v9 IN-12 step 5 -- #453 §9.1's cell, one conjunct: *'`existence` of `subject` kind Person (conjunct `party`)'*. ⚠ THE WARRANT IS NOT A CONJUNCT, AND THAT IS THE ROW'S OWN TEXT (*'The warrant is not a stem'*): a Record's content, which no form of the grammar reads and no gate basis may (K-52). Person-side it is `rosters.yaml: warrant_sourced` (`arrest: dispensation`, `seize`'s line beside it) -- `arrest` forms only on a `subject` a dispensation he holds, or one addressed to him that he has heard of (`world_q.warrants_for`, `14_VERBS_PHYSICAL_A`), names (`decision/options.py::opening_set`); world-side the effect (`loop/effects_information.py::_eff_arrest`) reads the same warrant through `warrants_for` and declines an act whose actor holds or has heard none (`arrest.refused`, the `write` clause). The seat's authority is the gate's `warrant` basis (`state/gate.py::may_warrant`), asked by the effect before it builds the edge, so an admitted act is never killed at the gate."
     counterparty: subject
     counterparty_note: "#453 §9.1: *'counterparty `subject`'* -- THE PRISONER IS THE SECOND SIDE: the contest's opponent (`loop/resolve.py::_contest` reads `row.counterparty`), the man who resists. A self-arrest is declined person-side and refused by the fold's `counterparty` clause (`may_warrant` refuses it at the gate too)."
@@ -206,6 +211,7 @@ verbs:
     emits_on_refusal:
       eligibility:  ["arrest.unauthorized"]
       party:        ["arrest.refused"]
+      presence:     ["arrest.refused"]
       write:        ["arrest.refused"]
       counterparty: ["arrest.refused"]
       sequence:     ["arrest.refused"]
@@ -1166,7 +1172,7 @@ verbs:
     capability_note: "B21.56 [ASSUMPTION; medium; Jordan to correct -- basis: `establish`'s and `confer`'s cell (B21.09, B21.14): no skill of `descriptor_registry.yaml: capabilities` is named for a writ by any source, so the draw rolls on the governing attribute and the untrained skill score (`seam/wrappers/pool.py::faculty`), and the executor opposes at the untrained score plus his Will, until one is; revert: the row with no `capability:`]."
     referent_class: Docketed
     referent_class_note: "B21.54 (14_VERBS_BINDING_D commit D1, A-21, A-22; [ASSUMPTION; medium; Jordan to correct; revert: delete this column, and `issue` forms on the question's plain referent again, so a writ's `terms` names a person]): WHAT A WRIT ORDERS IS A PROPOSITION. FORMED ONLY ON A `Proposition`-CLASSED REFERENT -- the plain referent of the question he answers that is a Proposition (`queries/world_q.py::own_referents_of_class`), the Propositions he has heard of (`propositions_heard`) and the Propositions he is committed to as an OUGHT (`ambitions`, stamped by `questions_for` beside them) -- and `decision/options.py::opening_set` then forms on the classed ids alone (IN-53 D1's partition), so `subject` (the writ's `terms`) binds a Proposition and never a person, while `to` still fans over the persons the seat commands (the typed cell is unchanged: `executors`, `authority`, `terms`). THE CLASS REMOVES WRONG-KIND FORMATIONS ONLY: the row's eligibility, its cell and whom a seat may address are unchanged. DECLARED WIDENING, shared with `argue` (the other `Proposition`-classed row): both form on the Propositions their person is committed to; `commit` does not, `rosters.yaml: held_edge_declines` declining a cause he already holds."
-    requires:    "scope enumerates executors, not places (§37.1); the issuing seat commands each executor (A-22)"
+    requires:    "scope enumerates executors, not places (§37.1); the issuing seat commands each executor (A-22) and may judge the person the writ names"
     requires_note: "EVALUABLE (plan position `19`), AND SO `issue` IS RESOLVABLE. r2 `02` §A.6's proposal -- `commit`'s `existence of subject kind Proposition` -- is NOT taken: the prose says nothing about the terms, and a computed act binds `subject` and `to` to the question's ONE referent (`H-94`), so the Proposition conjunct and the executor conjunct could never hold at once and every computed `issue` would refuse -- `confer`'s 100% at `★`, for a clause the row does not state. IN-10 separated the two (`requires_typed_note`: `to` fans over known persons), and the Proposition conjunct is STILL not taken: a writ's `terms` may name a person or a Record (a warrant), not only a Proposition (#453 §10.1)."
     requires_typed:
       all:
@@ -1181,6 +1187,10 @@ verbs:
         - form:      own_ledger
           of:        subject
           conjunct:  terms
+        - form:      basis             # v17 COURTS/2 (W3): the judging seat's own standing, `determine`'s `bench` rule over the person the writ names
+          of:        subject
+          basis:     bench
+          conjunct:  standing
     requires_typed_note: "PLAN POSITION IN-10 (#453 §10.1, *`issue` joins the known-person fan for `to`*): `terms` IS THE CELL'S THIRD CONJUNCT (with `executors` and `authority`, below), AND ITS JOB IS TO BIND `subject`. A computed `issue` would otherwise bind `subject` and `to` to the question's ONE referent, so every writ's `terms` would name its own executor (`loop/effects_information.py::_eff_issue`) -- and a warrant read off such a writ would have the holder arrest himself. A cell binding `subject` beside `to` puts `to` in `TypedRequires.known_person_operands` (`data/requires.py`: the fan is empty for a cell binding `to` alone), so `decision/options.py::operand_bags` forms one `issue` per person the issuer knows and `data/verbs.py::act_key` keys each act by `subject>to`: the referent is the writ's `terms`, a known person its executor. [ASSUMPTION; medium; Jordan to correct; revert: an unpriced `terms` clause, which the grammar cannot write (a keyed row names every conjunct, and no form holds of every referent)] WHAT THE CONJUNCT ASKS: the issuer HOLDS A CLAIM ON THE TERMS (`own_ledger`, §F.24a form 6, `tell`'s form) -- a writ is about something its issuer knows of. It is the weakest clause the grammar can write on a referent of any class: a `claim_landed` referent is a claim the issuer holds, so it never refuses one. Refused, it is `issue.refused` -- the issuer, not the seat, said no. ⚠ TWO SHAPES CONSIDERED AND NOT TAKEN: the seat's purview over the terms (`Basis` `purview`) REFUSES A PROPOSITION, which has no place -- so a covenant dispensation, whose `terms` is a Proposition (#453 K-54, `commit`'s route), could never be issued; and r2 `02` §A.6's `existence of subject kind Proposition` refuses a warrant, whose `terms` is a person (#453 §10.1, `arrest`/`seize`). ⚠ A NAMED `own_ledger` CONJUNCT CARRIES `said` (`decision/options.py::opening_set`, telling `T4`), and a Candidate with nothing to say is declined: an `issue` act's payload holds the issuer's newest claim on the terms. Nothing reads it off an `issue` -- WITNESS reads `said` on `news.told` only, and the mint reads the kind's keys. The Person clause stays on the executor alone: `terms` may name a person, a Record, a place or a Proposition. THE OTHER TWO CONJUNCTS, which the fold refuses (§F.24a calls this cell *'a constraint on the well-formedness of the Act'*). `executors` -- *scope enumerates EXECUTORS, not places*: the addressee (`to`, the dispensation's addressee key) exists and is a PERSON, so a writ addressed to a rung is refused. `authority` -- `Basis` (§F.24a form 7) with the `command` rule (B21.20, `16_PESSIMIST_FA_C` edit 2, A-22): the issuing seat COMMANDS the executor (`queries/world_q.py::commands`: sworn to the seat, the holder of a seat it may revoke, or unseated in its land), asked of the seat exercised, not whoever lives in its land. REVERT: `basis: purview`, the issuing seat's purview reaching where the executor lives (`04:330`). ⚠ ONE EXECUTOR PER ACT: `existence` reads one id, and `decision/options.py::_from_content_claim` collapses a held writ's addressee list to its one member or declines; a hand-built act naming several is outside what this cell can ask."
     counterparty: to
     counterparty_note: "PLAN POSITION `19`: THE EXECUTOR IS THE SECOND SIDE, AND AN ISSUER IS NOT HIS OWN. `petition`'s precedent exactly: its typed cell binds `to`, and `opening_set` forms no Candidate whose `to` is the person -- a writ a man addresses to himself would EXECUTE (he is a person, and his seat's purview reaches his own home) and mint a document that orders nobody, a constant scene tax the fold could never refuse."
@@ -1200,6 +1210,7 @@ verbs:
       executors:   ["warrant.refused"]
       authority:   ["warrant.refused"]
       terms:       ["warrant.refused"]
+      standing:    ["warrant.refused"]
       write:       ["warrant.refused"]
       counterparty: ["warrant.refused"]
       sequence:    ["warrant.refused"]
@@ -2948,7 +2959,7 @@ verbs:
     proceeds:    {row: interrogation, form: full}
     proceeds_note: "B24p.16 (RD §D.1, R6): interrogation for information is a full questioning. RD §D.1 spells the row `questioning`, which is the RITE; the arrangement that opens it is `interrogation` (`arrangements.yaml`, `rite: questioning`) [ASSUMPTION; Jordan to correct: the arrangement id, since `_check_proceeds` takes arrangement ids]. Read by the seam (B24p.19), which deleted B05.25's interim `governing:` and `opposed_attribute:` from this row."
     beneficiary_note: "#453 §9.1: `actor` -- what a confession settles is the questioner's matter, and the seat he acts through is carried on `via`, not on an operand."
-    requires:    "the subject is a person, held in a live `detain`, and a docketed petition's or case file's `terms` names him"
+    requires:    "the subject is a person, held in a live `detain`, the questioner is with them, and a docketed petition's or case file's `terms` names them"
     requires_typed: none
     requires_typed_note: "v10 IN-12 step 5, H-226 ROUTE (a) [ASSUMPTION; medium; Jordan to correct; revert: route (b), `loop/resolve.py::_fold` running an effect on a band whose writes are empty]: `none` FOR THE GRAMMAR'S REASON, on `oblige`'s and `release`'s route -- a prose `requires:` read by the registered predicate `loop/predicates.py::_req_interrogate`. #453 §9.1 types `existence` of `subject` kind Person and reads custody and the charge AT THE EFFECT, but every band writes `[]` and `_fold` runs an effect only for a non-empty `writes_at`, so there is no effect to read them in (H-226); the predicate reads all three in the fold, before the seam is called. Clause 1 would type; the custody clause is a restraint the gate's own reader answers (`world_q.restrained`, the one owner, K-18: not a new stem) and the charge reads a docket item's `petition` key and that Record's `terms` (K-35, K-55), which no stem reads. A typed cell AND a predicate on one row is what `test_wa_one_owner_...` forbids, so the whole cell is the predicate's. THE `HOLDS`-PROPOSITION FORM OF THE CHARGE (the petition's `terms` a `HOLDS` Proposition whose `subject` is the prisoner) WAITS on a `mood` source for a computed `utter` (#453 §14.9)."
     referent_class: Detainee
