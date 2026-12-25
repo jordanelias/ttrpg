@@ -1060,8 +1060,8 @@ DEFAULT_FIXTURES = Fixtures(
     # (a treasury short of salt fields nobody) and is the control. Read only under `field_provisioning`: OFF in a hand-built world and (B22.36) in the shipped realm.
     # [JUSTIFIED: engine/season/hole_register.yaml H-241 -- `site: Fixtures field_ration_kinds`, graded `assumption`; U5d_SE §4 ships the list at `["grain"]` and the source gives no other value]
     field_ration_kinds=("grain",),  # `H-241`, swept ("grain",) (SHIPPED) / ("grain", "salt") (the larder's whole ration, control)
-    # B20.14 (SCN section G). WHAT A WON FIELD DOES AFTER IT: `withdraw` (SHIPPED) re-homes each routed defender who is not removed to the nearest rung his faction holds
-    # above the field and eases one negative row toward his own faction off each winner; `off` is the field as B20.13 left it, and is the control. Read by
+    # B20.14 (SCN section G). WHAT A WON FIELD DOES AFTER IT: `withdraw` (SHIPPED) re-homes each routed defender who is not removed, and whom the victor's seat may muster,
+    # to the nearest rung his faction holds above the field, and eases one negative row toward his own faction off each winner; `off` does neither, and is the control. Read by
     # `loop/effects_combat.py::_eff_march`, which refuses any other string (`rosters.yaml` `field_aftermaths`). The shipped realm fights no field at one season (seeds 0 to 7).
     # [JUSTIFIED: engine/season/hole_register.yaml H-1702 -- `site: Fixtures field_aftermath`]
     # [JUSTIFIED: B20.14 (SCN section G, `04_MB_playable_field_scenario.md`) -- the item names this switch (`off` the control, `withdraw` shipped); no document gives the aftermath's magnitude beyond one row a winner, and the destination is the faction's own hold, so the arm is declared and swept off (the control) / withdraw]

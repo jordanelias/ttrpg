@@ -28,18 +28,20 @@ def _fold(w, d, act):
     return [e.kind for e in out]
 
 
-def _accord(form="accord", acceptor_seat="Hafenmark", release=False, handed=True):
-    """The King drafts `form` to the Duchess, who commits to its terms."""
+def _accord(form="accord", acceptor_seat="Hafenmark", release=False, handed=True, maker="Valorsmark"):
+    """The King drafts `form` to the Duchess, who commits to its terms. Another `maker` is a faction whose head holds the realm rung."""
     w = build_realm(0)
     d = SeasonDriver(w)
-    king = Q.hold_force(w, HEAD_SEAT["Valorsmark"]).subject
+    king = Q.hold_force(w, HEAD_SEAT[maker]).subject
+    if maker != "Valorsmark":
+        w.add_tenure(Tenure("t_realm", king, next(r for r, g in w.rungs.items() if g.kind == "realm"), "hold", 0))
     other = Q.hold_force(w, HEAD_SEAT[acceptor_seat]).subject
     for t in w.persons[king].tenures:
-        if t.kind == "hold" and t.object == HEAD_SEAT["Valorsmark"]:
+        if t.kind == "hold" and t.object == HEAD_SEAT[maker]:
             t.payload = {**(t.payload or {}), "remit_acts": tuple(dict.fromkeys((*t.granted_acts, "issue")))}
     terms = "prop_accord"
     w.propositions[terms] = Proposition(terms, "OUGHT", king, "crowned", king, 0)
-    assert _fold(w, d, Act("a_cov", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": terms, "to": other, "form": form})) == ["covenant.offered"]
+    assert _fold(w, d, Act("a_cov", king, "covenant", via=HEAD_SEAT[maker], payload={"subject": terms, "to": other, "form": form})) == ["covenant.offered"]
     if handed:      # she is handed the paper (`give`'s two holds, by hand: the two need not stand together here)
         for t in w.persons[king].tenures:
             if t.kind == "hold" and t.object == "rec:a_cov":
@@ -60,6 +62,50 @@ def test_an_accord_binds_the_acceptors_lands():
     assert _lands(w, HAF), "control failed -- the acceptor holds no territory"
     assert sorted(Q.bound_to(w, CROWN)) == _lands(w, HAF)
     assert Q.bound_to(w, HAF) == (), "the acceptor gained the accepted faction's lands"
+
+
+def test_land_an_accord_binds_counts_toward_the_ending():
+    """R21, treaties count: with every other settled territory held under the Crown, the Duchess's accord ends the game after two quiet seasons, listed under the Crown.
+    CONTROL: the accord released, or a treaty of another form, leaves her lands her own and ends nothing."""
+    from .test_in27_endings import _settled_territories
+    from ..data.rosters import FACTION_BY_PROP
+    checked = 0
+    for kw, ends in (({}, True), ({"release": True}, False), ({"form": "tribute"}, False)):
+        w = _accord(**kw)
+        for r in _settled_territories(w):
+            holder = Q.governing_hold(w, r).subject
+            if Q.faction_holding(w, holder) not in (CROWN, HAF):
+                for t in w.persons[holder].tenures:
+                    if t.kind == "commit" and t.live and t.object in FACTION_BY_PROP:
+                        t.until = w.tick
+                w.add_tenure(Tenure(f"t_sworn_{holder}", holder, CROWN, "commit", 0))
+        w.tick = 1
+        assert Q.endings_reached(w) == []
+        near = next(n for n in Q.endings_near(w) if n.ending == "peninsular_sovereignty")
+        assert [f for f, _ in near.places] == (["Valorsmark"] if ends else ["Hafenmark", "Valorsmark"]), (kw, near)
+        w.tick = 2
+        got = Q.endings_reached(w)
+        assert [(e.ending, e.acts) for e in got] == ([("peninsular_sovereignty", ("a_cov", "a_yes"))] if ends else []), (kw, got)
+        if ends:        # a second accord between the same two binds nothing new: no control moved, and the count goes on
+            king, duchess = (Q.hold_force(w, HEAD_SEAT[f]).subject for f in ("Valorsmark", "Hafenmark"))
+            w.propositions["prop_again"] = Proposition("prop_again", "OUGHT", king, "crowned", king, 0)
+            d = SeasonDriver(w)
+            assert _fold(w, d, Act("a_cov2", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": "prop_again", "to": duchess, "form": "accord"})) == ["covenant.offered"]
+            w.add_tenure(Tenure("t_paper2", duchess, "rec:a_cov2", "hold", since=w.tick))
+            next(t for t in w.persons[king].tenures if t.kind == "hold" and t.object == "rec:a_cov2").until = w.tick
+            assert _fold(w, d, Act("a_yes2", duchess, "commit", payload={"subject": "prop_again"})) == ["commitment.made"]
+            assert Q.endings_reached(w) == got
+        checked += 1
+    assert checked == 3
+
+
+def test_an_accord_binds_land_and_no_seat():
+    """The Church's head holds the realm and the King accepts their accord: his lands are bound, and he is no Church man, so the realm is no theocracy."""
+    w = _accord(maker="Church of Solmund", acceptor_seat="Valorsmark")
+    w.tick = 2
+    church = faction_prop_id("Church of Solmund")
+    assert sorted(Q.bound_to(w, church)) == _lands(w, CROWN) != [], "control: the accord is in force"
+    assert "theocracy" not in [e.ending for e in Q.endings_reached(w)]
 
 
 def test_a_released_accord_binds_nothing():

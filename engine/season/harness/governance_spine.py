@@ -540,12 +540,12 @@ def standing_lines(w: World) -> list:
 
 def _ending(w: World, n: int, seasons: int, unseated: Optional[int] = None, linger: int = 0) -> Optional[str]:
     """The first of the three endings that holds, each a Query: the player holds no seat (`unseated` is the season he was first found without one, and `linger`
-    seasons have run since); an ending is reached; the season count is."""
+    seasons have run since); a victory is reached at the season just played (the clock has moved on: `w.tick - 1`, as `scenarios.realm_ending` reads it); the season count is."""
     if unseated is not None and n - unseated >= linger:
         return "the player holds no seat"
-    reached = world_q.endings_reached(w)
+    reached = [r.ending for r in world_q.endings_reached(w, w.tick - 1) if r.victory]
     if reached:
-        return "an ending was reached: " + ", ".join(r.ending for r in reached)
+        return "an ending was reached: " + ", ".join(reached)
     return "the season count was reached" if n >= seasons else None
 
 
@@ -653,7 +653,7 @@ def play(seed: int, seasons: int, situation: Optional[str] = None, player: Optio
     each faction's standing after every season, then `loop_closed`'s line. `pick=None` is the shipped chooser for everyone: the run is `populated.run`'s on the
     same world (the control). A `pick` (indices into the offer the callback prints) is spent at the player's FIRST deliberation, through `development_space`; after
     it the player takes the shipped order (`take_ranked`), so he acts as himself. `pick=()` shows the offer and takes nothing. Stops at the first of: the player
-    holds no seat (`recall`: `LINGER_AFTER_UNSEATED` seasons after the one he was first found without it); `world_q.endings_reached` is non-empty; the season
+    holds no seat (`recall`: `LINGER_AFTER_UNSEATED` seasons after the one he was first found without it); a victory ending is reached (`_ending`); the season
     count. `SUCCESSIONS` is the scenario's for the run and restored after it, a run that raises included.
     `world="realm"` (B21.74) is the built realm, read as it is built: `situation`, `player` and `pick` must be None (no hand-made opening, nobody played), and it
     runs the season count whole, so it is `populated.run`'s on the same seed with the digest printed.
