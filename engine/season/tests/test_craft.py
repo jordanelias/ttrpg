@@ -21,7 +21,7 @@ from ..harness import probes as P
 from ..loop import resolve as _resolve_mod
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..queries import world_q
-from ..state.carriers import Act, Question, Site
+from ..state.carriers import Act, Site
 
 PRESENT, ABSENT, RUNG = "p_high", "p_low", "S"       # `p_high` stands at `S`; `p_low` stands in `Hh`, below it
 
