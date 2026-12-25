@@ -13,9 +13,7 @@ different owner and a single count hides which one closed it:
     attempted  an Act by this person with this verb entered RESOLVE -- the ACT STORE (`w.acts`,
                read by `corpus_run.attempts`), which holds a contested act refused at admission
                that never reaches the fold (`SeasonDriver.resolved`)
-    executed   `corpus_run.attempts`'s `made`: the act's row's `emits:` Event is in the log. An act refused
-               AT ADMISSION whose refusal kind is also an `emits:` kind (`finding.none` on `examine` and
-               `research`) reads executed too and is also `both`: `ex` counts
+    executed   `corpus_run.attempts`'s `made`: the act's row's `emits:` Event is in the log. `ex` counts
                acts that emitted a declared kind, not completions, and `ex - both` is an execution that
                is no refusal
     refused    `corpus_run.attempts`'s `refused`: its `emits_on_refusal:` Event is in the log

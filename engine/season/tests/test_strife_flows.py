@@ -1515,7 +1515,12 @@ def test_a_regime_is_cut_only_when_another_faction_takes_the_realm_s_highest_off
     turned.add_tenure(Tenure("t_turn", "p_king", "fac_hafenmark", "commit", 3))
     turned.add_tenure(Tenure("t_cap", "p_king", "off_duke", DETAIN_KIND, 4))
     ev(turned, "e_taken", "arrest.made", ["t_cap"], tick=4)
+    ev(turned, "e_turn", "commitment.made", ["t_turn"], actor="p_king", verb="commit", tick=4)
     assert len(W.regimes(turned)) == 1                                        # Hafenmark rules by the crown's own form
+    turned.add_tenure(Tenure("t_foe_c", "p_mid", "fac_hafenmark", "commit", 0))
+    turned.add_tenure(Tenure("t_next", "p_mid", _SEAT, "hold", 5))
+    ev(turned, "e_next", "tenure.opened", ["t_next"], tick=5)
+    assert len(W.regimes(turned)) == 1                                        # and a successor of the faction the last holder had joined takes nothing from it
     church = _crowned()                                                       # a seated holder who joins the Church: the form of rule changes, though nobody takes the office
     next(t for t in church.tenures if t.id == "t_commit").until = 3
     church.add_tenure(Tenure("t_aim", "p_king", "prop_aim", "commit", 3))
