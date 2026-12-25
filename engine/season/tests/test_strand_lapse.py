@@ -31,7 +31,7 @@ def _state(w, s):
 
 def test_a_forgotten_quiet_strand_lapses_after_its_silence():
     w, s = _quiet(tick=1 + LAPSE - 1)
-    assert not W.concluded(w, s) and not W.held_by_anyone(w, s, _known(w)) and not W.open_referents(w, s.parties, s.referents)
+    assert not W.concluded(w, s) and not W.held_by_anyone(w, s, _known(w)) and not W.open_referents(w, s.parties, s.referents, frozenset(m.event for m in s.moves))
     assert _state(w, s) == "dormant" and not W.strand_ended(w, s, _known(w))        # silent for one season short of the count
     w.tick += 1
     assert _state(w, s) == "lapsed" and W.strand_ended(w, s, _known(w))
@@ -53,10 +53,10 @@ def test_a_strand_with_a_live_detain_never_lapses():
     w, s = _arrested()
     w.fixtures = w.fixtures.sweep("strand_lapse", LAPSE)
     w.tick = 1 + 10 * LAPSE
-    assert all(not ss for ss in _known(w).values()) and W.open_referents(w, s.parties, s.referents)   # every ledger emptied, a live restraint on its party
+    assert all(not ss for ss in _known(w).values()) and W.open_referents(w, s.parties, s.referents, frozenset(m.event for m in s.moves))   # every ledger emptied, a live restraint its own act made
     assert _state(w, s) == "dormant" and not W.strand_ended(w, s, _known(w))
     next(t for t in w.tenures if t.id == "t_det").until = 2                           # the control: the restraint is lifted, the strand is then forgotten
-    assert not W.open_referents(w, s.parties, s.referents)
+    assert not W.open_referents(w, s.parties, s.referents, frozenset(m.event for m in s.moves))
     assert _state(w, s) == "lapsed" and W.strand_ended(w, s, _known(w))
 
 

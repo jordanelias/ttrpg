@@ -20,12 +20,13 @@ whose control is a Site that wears and still writes).
 import dataclasses
 
 from engine.season.boot.realm import build_realm
+from engine.season.data import tensions
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.harness import probes as P
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.state.attribution import anchor_of
 from engine.season.state.carriers import Act, Site, Tenure
-from engine.season.state.containment import edges_of
+from engine.season.state.containment import descendants, edges_of, home_of, home_of_one
 from engine.season.state.gate import Change, Subject
 
 from .test_g4_no_op_receipt import _driver, _plant
@@ -113,6 +114,25 @@ def test_the_live_edge_view_follows_a_membership_change_that_keeps_the_counts():
     w._restore_tenures([(next(t for t in w.tenures if t.id == "t_open"), None)])
     assert [t.id for t in edges_of(w, "contain", "Hh")] == ["t_swap"]
 
+    # THE SUBTREE WALK AND ONE MAN'S HOME READ THE SAME VIEW. Each write below lands INSIDE one barrier (no `discard_caches`), by the
+    # two ways the game changes containment: `add_tenure` (the store's version moves) and `t.until` set on the held object (re-read live).
+    walk = lambda: descendants(w, "Hh")
+    scanned = lambda: [t.subject for t in w.tenures if t.kind == "contain" and t.live and t.object == "Hh"]   # nobody is held by these people, so the walk is one level
+    before = walk()                                               # the fixture's people in the hearth; builds the view
+    assert before and "n1" not in before and home_of_one(w, "p_high") == "S"
+    w.add_tenure(Tenure("t_n1", "n1", "Hh", "contain", since=0))
+    assert walk() == scanned() and "n1" in walk(), "an edge added inside the barrier is not in the walk"
+    w.add_tenure(Tenure("t_later", "p_high", "Hh", "contain", since=0))
+    assert home_of_one(w, "p_high") == "Hh" == home_of(w)["p_high"], "the last live edge is not the home"
+    w._in_parallel_map = True                                     # a current view is read, never rebuilt; a stale one is scanned past
+    assert walk() == scanned() and "p_high" in walk() and home_of_one(w, "p_high") == "Hh"
+    w.add_tenure(Tenure("t_n2", "n2", "Hh", "contain", since=0))
+    assert walk() == scanned() and "n2" in walk(), "a stale view was read inside the map"
+    w._in_parallel_map = False
+    assert walk() == scanned()
+    next(t for t in w.tenures if t.id == "t_later").until = 1
+    assert home_of_one(w, "p_high") == "S" and walk() == scanned() and "p_high" not in walk(), "a closed edge is still walked"
+
 
 def _matter(w):
     """MATTER alone, through the real barrier and a real MATTER token; returns what it emitted."""
@@ -138,7 +158,8 @@ def test_a_zero_wear_write_emits_no_condition_worn():
     w.sites["s_h135_dwelling"] = Site("s_h135_dwelling", "Hh", "dwelling", condition=scale)
     assert w.fixtures.wear("dwelling") == 0 and w.fixtures.wear("harbour") > 0, "the fixture's rates are not what the test reads"
     before = {sid: s.condition for sid, s in w.sites.items()}
-    worn = _worn(w, _matter(w))
+    with tensions.deck_replaced(()):      # wear alone: no card falls (v17 DEC-2)
+        worn = _worn(w, _matter(w))
     # THE ARM: the zero-wear Site emits nothing and its condition stays put
     assert "s_h135_dwelling" not in worn, "a zero-wear Site still emitted `condition.worn`"
     assert w.sites["s_h135_dwelling"].condition == scale
@@ -163,7 +184,8 @@ def test_a_site_already_at_condition_zero_is_not_written_and_emits_no_condition_
     w.sites["s_b0921_ruin"] = Site("s_b0921_ruin", "Hh", "harbour", condition=0)
     w.sites["s_b0921_sound"] = Site("s_b0921_sound", "Hh", "harbour", condition=scale)
     assert w.fixtures.wear("harbour") > 0 and scale > 0, "the fixture's rates are not what the test reads"
-    worn = _worn(w, _matter(w))
+    with tensions.deck_replaced(()):      # wear alone: no card falls (v17 DEC-2)
+        worn = _worn(w, _matter(w))
     assert "s_b0921_ruin" not in worn, "a Site already at condition 0 still emitted `condition.worn`"
     assert w.sites["s_b0921_ruin"].condition == 0
     checked = 0
@@ -184,7 +206,8 @@ def test_a_realm_season_emits_no_condition_worn_for_a_site_whose_wear_is_zero():
     still = sorted(sid for sid, s in w.sites.items() if w.fixtures.wear(s.kind) == 0)
     assert wearing and still, "the realm holds no wearing or no zero-wear Site, so this proves nothing"
     before = {sid: w.sites[sid].condition for sid in w.sites}
-    worn = _worn(w, _matter(w))
+    with tensions.deck_replaced(()):      # wear alone: no card falls (v17 DEC-2)
+        worn = _worn(w, _matter(w))
     assert not (set(worn) & set(still)), sorted(set(worn) & set(still))[:3]
     checked = 0
     for sid in wearing:

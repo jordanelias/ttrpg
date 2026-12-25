@@ -16,6 +16,9 @@ its commit, not kept here (CLAUDE.md §0.1 pt 3).
 """
 from __future__ import annotations
 
+from engine.season.data.geography import geography
+from engine.season.data.rosters import settlement_rung_id
+
 from engine.season.boot.realm import build_realm
 from engine.season.data import rosters as R
 from engine.season.data.matrix import WriteClass
@@ -40,8 +43,9 @@ def _settled_territories(w):
     """The realm's territories with a `settlement` rung beneath them (what `endings.peninsular_sovereignty`'s
     `settled: true` selects), read off the containment walk, not off the Query under test."""
     root = _realm_root(w)
+    ruins = {settlement_rung_id(sid) for sid, s in geography()["settlements"].items() if s.get("unpeopled")}     # MAP-1: a ruin settles nothing
     return sorted(r for r in Q.descendants(w, root) if r in w.rungs and w.rungs[r].kind == "territory"
-                  and any(x in w.rungs and w.rungs[x].kind == "settlement" for x in Q.descendants(w, r)))
+                  and any(x in w.rungs and x not in ruins and w.rungs[x].kind == "settlement" for x in Q.descendants(w, r)))
 
 
 def _land_holding_seat_holder(w):
@@ -73,8 +77,7 @@ def _leave_utter_commit(w, d, founder, faction, predicate, tag):
 
 
 def test_a_released_member_who_utters_a_creed_and_commits_founds_a_faction():
-    from .test_in27_endings import _control      # eligibility is read, not the draw (B98.24 ships `ending_draw` on)
-    w = _control(build_realm(0))
+    w = build_realm(0)
     d = SeasonDriver(w)
     founder, faction, land = _land_holding_seat_holder(w)
     root = _realm_root(w)
@@ -101,6 +104,7 @@ def test_a_released_member_who_utters_a_creed_and_commits_founds_a_faction():
                 c.until = w.tick
         if not any(c.kind == "commit" and c.live and c.object == creed for c in w.persons[t.subject].tenures):
             w.add_tenure(Tenure(f"t_in30_{t.subject}_creed", t.subject, creed, "commit", 0))
+    w.tick += 2
     got = {r.ending: r for r in Q.endings_reached(w)}
     assert "peninsular_sovereignty" in got, got
     ps = got["peninsular_sovereignty"]

@@ -240,7 +240,7 @@ def test_g2_the_fold_is_no_longer_circular_a_wrong_token_is_refused():
     # `NoOpReceipt` refuses (`work.unavailable`). The control must be an act that DOES the thing,
     # or it is not a control; a delta of 1 is the smallest that is one. The wrong-token arm is
     # unaffected: the class is refused before anything is staged.
-    act = lambda aid: Act(id=aid, actor="p_low", verb="work", payload={"site": "site_harbour"},
+    act = lambda aid: Act(id=aid, actor="p_high", verb="work", payload={"site": "site_harbour"},
                           changes=[StateChange("site_harbour", "alter", "Act", "condition", 1)])
     with pytest.raises(Forbidden) as e:
         d._fold(w, mint_token(w, WriteClass.MATTER), act("g2_wrong"))
@@ -340,10 +340,10 @@ def test_g2_deliberate_mutates_no_store_by_any_route(monkeypatch):
         for _ in range(2):
             d.season(ch, question=None,
                      contest_max_depth=w.fixtures.get("contest_max_depth"))
-    # THE FLOOR: two worlds x two seasons x `scene_budget` rounds, and DELIBERATE must have
+    # THE FLOOR: two worlds x two seasons x `season_laps` rounds, and DELIBERATE must have
     # returned acts -- a map that returned nothing proves nothing about a map that decides.
     # MEASURED 2026-09-26: 20 calls, 67 acts. The floor is set for non-vacuity, not at the
-    # measurement, so a `scene_budget` sweep does not redden a test about something else.
+    # measurement, so a `season_laps` sweep does not redden a test about something else.
     assert checked["calls"] >= 8 and checked["acts"] >= 30, checked
     season_calls = checked["calls"]
 

@@ -34,7 +34,10 @@ rung and so `scope_rung` `D`, grant `issue determine confer dispatch convene`) a
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
+import yaml
 
 from ._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
 
@@ -103,6 +106,14 @@ def _knows(w, holder, subject, kind="Person"):
     """v12 B25.09: AN OPENER CHARGES WHAT HE HOLDS -- `open_case`'s typed cell asks the opener's own ledger for a claim on the party (`charge`), so a test that has a man open a case on a
     party he is not already told of first gives him the firsthand existence claim `_world` gives the Duke for `PARTY` and `OUTSIDER`."""
     w.persons[holder].ledger.append(Claim(f"c_knows_{holder}_{subject}", holder, subject, f"exists:{kind}", 1, 0, "firsthand", 100, "own"))
+
+
+def _wronged(w, judge, target):
+    """v17 OFFER/2: A CASE IS OPENED ON A WRONG -- `judge` holds that `target` forged a paper and, with pursuits that condemn it, holds a dispute with him (`person_q.holds_dispute`)."""
+    from ..data.rosters import PURSUITS
+    p = w.persons[judge]
+    p.pursuits = {k: (1.0 if k == "justice" else 0.5) for k in PURSUITS}
+    p.ledger.append(Claim(f"c_wrong_{judge}_{target}", judge, target, "record.forged", True, 0, "firsthand", 100, "own"))
 
 
 def _fold(w, d, *acts):
@@ -197,8 +208,11 @@ def test_19_the_four_are_resolvable_typed_and_key_every_failable_clause():
 def test_19_a_flat_row_refuses_exactly_as_before():
     """THE SCHEMA'S CONTROL. A row that did not opt in answers `refusal_for(<anything>)` with its flat
     tuple -- so no refusal outside the four moved by a byte."""
+    # Which rows are flat is read from the table's own file, not from a count: rows move to keyed refusals as they are
+    # typed and drawn (B28.08, B28.09, B22's military verbs, B28.03), so a floor on the count goes stale with each.
+    authored = yaml.safe_load((Path(__file__).resolve().parents[1] / "verb_table.yaml").read_text(encoding="utf-8"))
     flat = [r for r in VERB_TABLE.values() if not r.refusals_by_clause]
-    assert len(flat) >= 30, len(flat)
+    assert flat and {r.verb for r in flat} == {row["verb"] for row in authored["verbs"] if isinstance(row["emits_on_refusal"], list)}
     for row in flat:
         for clause in (None, ELIGIBILITY_CLAUSE, WRITE_CLAUSE, "anything"):
             assert row.refusal_for(clause) == row.emits_on_refusal, row.verb
@@ -279,6 +293,18 @@ def test_19_a_requisition_executes_with_via_set_and_moves_matter_into_the_seats_
     assert after["S"]["grain"] == before["S"]["grain"] - 5
     assert after[TREASURY].get("grain", 0) == before[TREASURY].get("grain", 0) + 5
     assert sorted(c.subject for c in out[0].changes) == sorted(["S", TREASURY])
+
+
+@pytest.mark.usefixtures("consent_waived")
+def test_19_a_half_success_on_one_measure_takes_the_one(monkeypatch):
+    """GOODS/2: a requisition of one measure that comes in half takes one, not nothing (the council count waived, as in this file's other fold tests)."""
+    monkeypatch.setattr(_resolve, "degree_of", lambda *a, **k: "Partial")
+    w, d = _world(task_draw_arm="on")      # the file folds flat; this asks what a drawn half success writes
+    before = {r: dict(w.rungs[r].stores or {}) for r in ("S", TREASURY)}
+    out = _fold(w, d, _requisition("rq_one", amount=1))
+    assert _kinds(out) == ["requisition.taken"], _kinds(out)
+    assert w.rungs["S"].stores["grain"] == before["S"]["grain"] - 1
+    assert w.rungs[TREASURY].stores.get("grain", 0) == before[TREASURY].get("grain", 0) + 1
 
 
 def test_19_two_requisitions_on_one_larder_in_one_fold_the_second_refuses():

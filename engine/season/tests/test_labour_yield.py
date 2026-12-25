@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import pytest
 
+from ..data import tensions
 from ..boot.realm import place_person
 from ..data import rosters
 from ..data.fixtures import DEFAULT_FIXTURES, X1_FIXTURES
@@ -60,7 +61,8 @@ def _stand(w, pid: str, rung: str) -> None:
 def _salt(w, rung: str = S.GRANARY) -> int:
     """One MATTER barrier, then the salt `yield` it wrote at `rung` (0 where nothing was written)."""
     w.tick += 1
-    SeasonDriver(w).matter(mint_token(w, WriteClass.MATTER), [])
+    with tensions.deck_replaced(()):      # labour alone: no card falls (v17 DEC-2)
+        SeasonDriver(w).matter(mint_token(w, WriteClass.MATTER), [])
     return dict(getattr(w.rungs[rung], "yield", None) or {}).get("salt", 0)
 
 

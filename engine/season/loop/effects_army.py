@@ -165,7 +165,10 @@ def _eff_discharge_troops(w: "World", a: "Act", res: "Resolution | None" = None)
         return _apply(w, a, "discharge", _step_facts(w, a, rec, res), "army.discharged", res)
     if not isinstance(cohort, str) or not may_levy(w, a.actor, a.via, cohort, rec.subject_matter["faction"]):
         return NO_CHANGE
-    return _apply(w, a, "discharge", _payload(a, "cohort", "troop_type", "count"), "army.discharged", res)
+    args = _payload(a, "cohort", "troop_type", "count")
+    if isinstance(args.get("count"), int):               # v17 ARMY/2: the named number is the band's share of it, as the doctrine's step is, rounded up
+        args = dict(args, count=_scaled(args["count"], res, ceil=True))
+    return _apply(w, a, "discharge", args, "army.discharged", res)
 
 
 def faction_officers(w: "World", faction: str) -> tuple:

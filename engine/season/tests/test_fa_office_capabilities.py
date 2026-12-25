@@ -19,7 +19,7 @@ from ..decision import assemble
 from ..decision import choose as CH
 from ..gaps import Unspecified
 from ..queries import person_q, world_q
-from ..state.carriers import Claim
+from ..state.carriers import Candidate, Claim
 from .test_fi_referents import hears_of
 from .test_g3_not_yours import _gov_world
 
@@ -203,3 +203,18 @@ def test_a_founding_value_outside_its_roster_is_refused(tmp_path, monkeypatch):
     other = next(b for b in sorted(rosters.CONFERRAL_BASES) if b != founding["conferral"])
     loaded = _load_with(tmp_path, monkeypatch, dict(real, founding=dict(founding, conferral=other)))
     assert loaded["founding"]["conferral"] == other
+
+
+def test_seating_oneself_scores_no_regard_for_oneself():
+    """v17 CHOOSE/1 (change 10): liking oneself is no reason to confer a seat on oneself, and disliking oneself none against it. CONTROL: the same liking of another is scored."""
+    w = _vacancy_world()
+    p = w.persons["p_king"]
+    fx = w.fixtures.sweep("confer_fit_weight", 1.0)
+
+    def fit(to):
+        return CH.fit_term(p, Candidate("confer", _OFFICE, {"to": to}), fx)
+
+    for liking in (5, -5):
+        p.stance[:] = [("p_king", liking, 5), ("p_mid", liking, 5)]
+        assert fit("p_king") == 0.0, liking
+        assert fit("p_mid") != 0.0, "control: liking another is read"

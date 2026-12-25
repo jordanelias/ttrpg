@@ -142,3 +142,15 @@ Four items. Each is built on its default meanwhile.
 | J2 | Do the threadwork verbs (`tie`, `knot`, `thread_read`, `telling_privacy`) come back? You kept these as yours on 18 December and asked for threadwork events on 23 December. | They stay held (C26). | The tear appears, spreads and can be examined, researched and reported. Nobody can work on it by threadwork. |
 | J3 | Which treaties count as control of the peninsula? R21 says control may come by treaties; the code has no treaty record, and canon `GD-1` names numbers that no longer exist, so its wording is yours to amend. | The other side accepts your faction as holder of the realm's highest office (part 12's recommendation). `GD-1` is not edited. | Under the default a diplomatic win needs every rival to concede the top seat. A looser test makes peaceful wins common; a stricter one makes conquest the only practical road. |
 | J4 | How far does Parliament bind the sovereign? The content proposal reports that the early text has it recommend, with the sovereign deciding and holding a veto; the built rule lets it block outright. You ruled the early text the root, with deliberate later changes standing over it (W4). Whether the built rule was deliberate is not recorded. | The built rule stands: Parliament can block. | Under the default a sovereign can be stopped by Parliament. Under the early text Parliament advises and the sovereign's refusal is final, which makes the crown much stronger. |
+
+## Ruling, 2026-12-25 about 03:25 UTC (Jordan, verbatim)
+
+> "For all sessions requiring my approval: yes, approve for now so long as it is rational and complies with premise"
+
+Applied as: every item then waiting on Jordan is approved at the recommended option, where that option is
+rational and complies with the premise. Each such choice is provisional and reversible, and is marked
+"approved for now" where it is built. The holds on PR 775 (architecture wording) and PR 813 (ninety-day
+season) are lifted. It does not lift a test, a gate or a CLAUDE.md rule: nothing is merged with a new
+failing test, no exemption narrows a test (PR 873 stays out), and nothing inert ships (PR 863 stays out).
+An item with no rational, premise-compliant option stays open, with the reason.
+
