@@ -5713,8 +5713,7 @@ def unsworn_company(w: World, p: Person) -> tuple:
     """WHOM A LORD WITH AN EMPTY HOUSEHOLD COULD ASK (v17 PROMPTS/7a; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and the
     `seat_unsworn` row]): where `p` holds a seat granting `confer` that no person has SWORN to (`sworn_to`; an imposed oblige is no oath, and a guard cohort no person), the persons he knows
     (`known_persons`, his own ledger) who stand where he does; `()` for nearly everyone. Ids are from his ledger; the store is asked only to gate them (`sworn_to`, as the
-    `sworn` tie reader does over his seats). Stamped classed so `retain` forms on them, which opens the other `Person` rows on them too (`errands`' accepted price). The
-    occasion names no seat, so a lord with a second, sworn seat is moved to retain through either."""
+    `sworn` tie reader does over his seats). Named only: `retain` is raised where it already forms. The occasion names no seat, so a lord with a second, sworn seat is moved to retain through either."""
     seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and "confer" in t.granted_acts]
     sworn_men = lambda s: any(t.sworn and t.subject in w.persons and not w.persons[t.subject].is_cohort for t in sworn_to(w, s))     # a guard cohort is a post, no retainer
     if all(sworn_men(s) for s in seats):
@@ -9086,7 +9085,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              ("crossed", crossed_sites(w, p, since)), ("joinable", joinable(w, p, heard_props)),
              ("war_target", war_targets(w, p, heard_props)), ("inherited", inherited_terms(w, p)), ("standing", tuple(standing)),
              ("stage", stage_referents(w, p, ambs)),
-             ("conclusion", conclusions_held(w, p)), ("seat_unsworn", unsworn_company(w, p)),
+             ("conclusion", conclusions_held(w, p)),
              # v12 B11F2.07 (CR-100; `H-1593`, [ASSUMPTION; medium; Jordan to correct; revert: ship `Fixtures stamp_flow_within` off, which it ships]): AND, AFTER IT, WHAT IS AT STAKE
              # IN THE FLOWS HE LIVES WITHIN WHETHER OR NOT HE HOLDS ANY MOVE OF THEM (`flow_stakes_within`), under the same name and the same closed classes. `flows` is the driver's
              # world reading, passed only while `Fixtures stamp_flow_within` is on (`loop/driver.py::_questions_at_barrier`); `None` computes nothing, and the output is byte-identical.
@@ -9279,6 +9278,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
         out[0] = _stamped(out[0], (), w, named=((p.id, "uprooted"),))
     if out and (lead := leads_named(p)):
         out[:1] = [_stamped(out[0], (), w, (), tuple((i, "lead") for i in lead))]
+    # v17 PROMPTS/7a: AND THE MEN AN UNSWORN SEAT COULD ASK, NAMED ONLY, on each question already about one of them: no classed referent, so it opens no `Person` row on anyone.
+    if company := set(unsworn_company(w, p)):
+        out = [_stamped(q, (), w, named=tuple((i, "seat_unsworn") for i in q.referents if i in company)) if company.intersection(q.referents) else q for q in out]
     # ED-FA-0059: AND THE SEAT THAT SENT EACH WRIT HE MAY ANSWER rides the question (`Question.issuers`), so the answer's regard is read toward who he believes holds it.
     if out and (issuers := tuple((rid, seat) for rid in writs if (seat := issuing_seat(w, rid)) is not None)):
         out[:1] = [replace(out[0], issuers=issuers)]

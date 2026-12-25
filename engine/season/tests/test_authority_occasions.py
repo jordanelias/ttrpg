@@ -157,7 +157,7 @@ def test_a_seat_nobody_is_sworn_to_is_a_reason_to_retain(monkeypatch):
     """PROMPTS/7a (v17 part 3 §6): a lord whose seat nobody is sworn to ranks `retain` of a man standing with him in his first three; with a man sworn nothing raises it."""
     monkeypatch.delitem(CH.OCCASION_ANSWERS, "holding")          # this lord also holds four territories he could give a warden: the same worth, a tie, not the question
     w = _retain_world()
-    w.persons[LORD].ledger.append(Claim("c_man", LORD, MAN, "exists:Person", True, w.tick, "firsthand", 100, "own"))
+    w.persons[LORD].ledger[:] = [Claim("c_man", LORD, MAN, "exists:Person", True, w.tick, "firsthand", 100, "own")]     # his head question is about the man
     for t in w.tenures:
         if t.kind == "oblige" and t.object == LORD_SEAT and t.live and not w.persons[t.subject].is_cohort:     # his guard stays sworn
             t.until = w.tick
@@ -166,7 +166,7 @@ def test_a_seat_nobody_is_sworn_to_is_a_reason_to_retain(monkeypatch):
     assert rank < 3 and name == "seat_unsworn", (rank, name, worth)
     sworn = _retain_world()                 # control: a PERSON is sworn to the seat (at boot only his guard is)
     sworn.add_tenure(Tenure("t_sworn_person", MAN, LORD_SEAT, "oblige", since=0))
-    sworn.persons[LORD].ledger.append(Claim("c_man", LORD, MAN, "exists:Person", True, sworn.tick, "firsthand", 100, "own"))
+    sworn.persons[LORD].ledger[:] = [Claim("c_man", LORD, MAN, "exists:Person", True, sworn.tick, "firsthand", 100, "own")]
     assert world_q.unsworn_company(sworn, sworn.persons[LORD]) == (), "control: a sworn seat gives no reason"
     hit = _retain_rank(sworn, sworn.persons[LORD])
     assert hit is None or (hit[1] is None and hit[2] < worth), hit
