@@ -1751,6 +1751,20 @@ def test_an_occupied_town_changes_hands_with_the_land_above_it(taker, own_hold, 
     assert _occupied(w) == [("e_foe", seized if ends else None)]
 
 
+def test_an_occupation_the_occupiers_side_ended_stays_ended_when_the_taker_dies():
+    """The seizure is read off the act and its seat, so the death of the lord who took the land does not stand the occupation up again."""
+    w = _crowned()
+    for who in ("p_other", "p_low"):
+        w.add_tenure(Tenure(f"t_{who}", who, "fac_hafenmark", "commit", 0))
+    w.offices["off_haf"] = Office("off_haf", "Duke", "D2", ["issue"], faction="Hafenmark")
+    _enters(w, "e_arr", "p_other", "S", 2)
+    seized = _seize(w, "D", "p_low", 5)
+    next(x for x in w.acts if x.id == "a_seize_5").via = "off_haf"
+    assert _occupied(w) == [("e_arr", seized)]
+    del w.persons["p_low"]
+    assert _occupied(w) == [("e_arr", seized)]
+
+
 def test_an_occupation_ends_when_the_last_of_those_who_came_is_gone():
     """The commander's going home by himself leaves the man he brought in the town; that man's going, or his death, ends it. A hearth in the town is still the town, and a later razing does not
     move the end back to the day he went there."""

@@ -8145,7 +8145,7 @@ def place_destroyed(w: World, pid: str) -> bool:
 
 def uprooted(w: World, p: Person) -> bool:
     """IS `p` HUNGRY, HOMELESS OR IN DANGER (Jordan, 2026-12-24, ruled: the common people move only then) -- three facts that already stand, read off `p`'s own ledger and edges:
-      * HUNGRY: he went short at the last MATTER (`World._subsistence_shortfall`: his own empty belly, which he knows with no claim), or `short_here`, the complaint's and the riot's test (a recent
+      * HUNGRY: he went short at the last MATTER (`World._subsistence_shortfall`: his own empty belly, which he knows with no claim) and has not settled elsewhere since, or `short_here`, the complaint's and the riot's test (a recent
         shortfall claim about where he stands). The claim alone misses most of the hungry: MATTER reports a dearth once, about the larder that ran dry, and that is often his duchy's and not his town's;
       * HOMELESS: no live `contain` (where he is) or no live `reside` (`lives_in`, where he lives) -- a razing closes both; or lodged off the ground he lives on (a Partial `migrate`
         moves `contain` and leaves `reside`, and he may settle from where he stands);
@@ -8155,7 +8155,8 @@ def uprooted(w: World, p: Person) -> bool:
     [ASSUMPTION; medium; Jordan to correct: "in danger" is a march heard of on his ground, whoever's army it is; a
     wound, a plague or a ravaged site is not counted. Revert: drop the term, `OCCASION_TERMS`' `uprooted` and the `occasion_answers` row.]"""
     here, home = containing_rung_of(p), lives_in(p)
-    if here is None or home is None or p.id in w._subsistence_shortfall or short_here(w, p) is not None:
+    hungry = p.id in w._subsistence_shortfall and not any(t.kind == RESIDE_KIND and t.until == w.tick for t in p.tenures)
+    if here is None or home is None or hungry or short_here(w, p) is not None:
         return True
     if home not in ancestry(w, here) and here not in ancestry(w, home):
         return True
@@ -10844,8 +10845,8 @@ def _occupation_opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
     occ = rd.memo.setdefault("occupying", {})          # person -> the matter they stand in, `(faction, rung)`: the commander and everyone he brought
     if holder is None or mine is None or holder == mine:
         return None
-    if holder in accord_parties(rd.w, mine):
-        return None                                          # ACCORD (v17): on land bound to his faction he is there by leave, and occupies nothing
+    if holder in accord_parties(rd.w, mine) and any(_governor_at(rd, r, rd.memo["at"]) == holder for r in _land_above(rd, rung) if r in rd.w.rungs and rd.w.rungs[r].kind == "territory"):
+        return None                                          # ACCORD (v17): on land bound to his faction he is there by leave, and occupies nothing. The accord read is today's, not the arrival's (a stated limit)
     stood = (mine, rung) in occ.values()
     occ.update((who, (mine, rung)) for who, to in _whereabouts(e, a, rd).items() if to == rung)
     return None if stood else Opening(_occupation_matter(mine, rung), rung, (mine, holder))
@@ -10913,6 +10914,8 @@ def _occupation_closes(e, a, rd: _StrifeReading) -> tuple:
         opened = next((t for c in e.changes for t in [rd.tenures.get(c.subject)] if t is not None and t.kind == "hold"), None)     # `_take_hold`'s first
         itself = subject_of(a) if e.kind in (SEIZED_KIND, RAZED_KIND) else None
         land, to = (opened.object, faction_holding(rd.w, opened.subject)) if opened is not None and e.kind != RAZED_KIND else (None, None)
+        if e.kind == SEIZED_KIND and a is not None and seat_faction(rd.w, a.via) is not None:
+            land, to = itself, seat_faction(rd.w, a.via)          # off the act: a taker since dead has left no edge to read
         gone = {who for who, (mine, rung) in occ.items() if rung == itself or (mine == to and _moved_with(rd, rung, land, rd.memo["at"] - 1))}
     left = {occ.pop(who) for who in gone}
     return tuple(sorted(_occupation_matter(*m) for m in left - set(occ.values())))
@@ -11008,7 +11011,7 @@ def troubles(w: World, strands: Optional[tuple] = None) -> list:
     STATED LIMITS, each of the live world read over the old log. The Tenures an Event names are read from the live store, and a dead person's
     are dropped (`state/world.py`), so a war waged only by the dead is not listed, and one they opened dates from its oldest living commit.
     An occupation's commander is read by today's faction, so one whose commander has died or left is not listed or names the new side; its holder is
-    read back across a later seizure or cession of the town or of the land above it (`_governor_at`) but not across a conferral. A joiner's commit counts only while he `may_wage`."""
+    read back across a later seizure or cession of the town or of the land above it (`_governor_at`) but not across a conferral, nor past the holder's own death (his edges go with him). A joiner's commit counts only while he `may_wage`."""
     out: list = []
     standing: dict = {}                       # (kind, matter) -> its row's position in `out`
     for _, e, cond, matter, opening in _reader_marks(w, _StrifeReading(w)):

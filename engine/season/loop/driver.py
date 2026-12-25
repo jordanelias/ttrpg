@@ -18,7 +18,7 @@ from ..data import load_all
 from ..data.matrix import WriteClass
 from ..data.verbs import VERB_TABLE, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
-from ..state.carriers import Act, Event, in_custody, subject_of
+from ..state.carriers import DETAIN_KIND, Act, Event, subject_of
 from ..state.gate import Token
 from ..state.world import World
 from ..queries import world_q
@@ -260,7 +260,7 @@ class SeasonDriver:
         # may be retried are different sets; only the second is kept. (S-R03.01 narrows the retry: `_refused`, below.)
         self._realised: dict = {}
         # S-R03.01: a PRECONDITION refusal (a refusal event with no degree) closes its opportunity to the same actor through the same
-        # seat until news of its subject or its counterparty reaches his ledger, within the season: `{actor: {`refusal_key`: (subject, counterparty, tick, lap, was he in custody)}}`.
+        # seat until news of its subject or its counterparty reaches his ledger, within the season: `{actor: {`refusal_key`: (subject, counterparty, tick, lap, was he in custody this season)}}`.
         # `loop/deliberate.py::_closed_by_refusal` reads it; a refusal event AT a band (a lost contest whose Failure band emits a refusal kind) closes nothing. (A lost task DRAW is `<verb>.failed`, which is realised, as before.)
         self._refused: dict = {}
 
@@ -422,7 +422,7 @@ class SeasonDriver:
                     if _key is not None:        # an act that names nothing is never recorded
                         self._realised.setdefault(a.actor, set()).add(_key)
                 elif a.id in _barred_acts and (_rk := refusal_key(a.verb, subject_of(a), a.payload, a.via)) is not None:
-                    self._refused.setdefault(a.actor, {})[_rk] = (subject_of(a), _other_of(a), w.tick, r, a.actor in w.persons and in_custody(w.persons[a.actor].tenures))
+                    self._refused.setdefault(a.actor, {})[_rk] = (subject_of(a), _other_of(a), w.tick, r, a.actor in w.persons and any(t.kind == DETAIN_KIND and t.until in (None, w.tick) for t in w.persons[a.actor].tenures))
             for e in events:
                 w.log.append(e)              # S19.5 -- ONE LOG, NOT TWO
                 TRACE.event(e.id, e.kind, e.causes)

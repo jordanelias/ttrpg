@@ -103,14 +103,16 @@ def test_a_word_given_on_the_terms_binds_nothing_to_one_never_handed_the_accord(
     assert Q.bound_to(_accord(handed=False), CROWN) == ()
 
 
-def test_the_leave_does_not_cover_a_town_a_third_faction_holds():
+@pytest.mark.parametrize("ground, holder", [("fac_hafenmark", "Varfell"), ("fac_varfell", "Hafenmark")])
+def test_the_leave_covers_the_acceptors_territories_and_only_what_they_hold_there(ground, holder):
+    """A third faction's town on the acceptor's land is not covered, nor is the acceptor's own town on another faction's land: the accord binds the territories."""
     from .test_strife_flows import P
     from ..state.carriers import Event
     w = _accord()
-    land = _lands(w, HAF)[0]
+    land = _lands(w, ground)[0]
     town = next(r for r, g in w.rungs.items() if g.kind == "settlement" and land in Q.ancestry(w, r))
-    third = Q.hold_force(w, HEAD_SEAT["Varfell"]).subject
-    w.add_tenure(Tenure("t_town", third, town, "hold", since=w.tick))
+    owner = Q.hold_force(w, HEAD_SEAT[holder]).subject
+    w.add_tenure(Tenure("t_town", owner, town, "hold", since=w.tick))
     w.acts.append(Act(id="a_arr", actor=Q.hold_force(w, HEAD_SEAT["Valorsmark"]).subject, verb="march", payload={"subject": town}))
     w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, town, "set", "Event", "exists")], ["a_arr"], w.tick))
-    assert any(t.kind == "occupation" and t.closed is None for t in Q.troubles(w)), "an army on a third faction's town read as there by leave"
+    assert any(t.kind == "occupation" and t.closed is None for t in Q.troubles(w)), "an army there read as there by leave"

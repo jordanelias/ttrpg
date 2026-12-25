@@ -146,4 +146,12 @@ def test_a_cohort_the_larder_above_its_town_failed_may_move_for_as_long_as_it_go
     for n in range(2):
         assert season(0), n
         assert world_q.short_here(w, p) is None and p.id in w._subsistence_shortfall, "fixture: the dearth was reported about the town itself"
+    edges = [t for t in p.tenures if t.live and t.kind in ("contain", "reside")]
+    for t in edges:                                                                  # it settles elsewhere: its need is answered, and it is not offered the road again that season
+        t.until = w.tick
+        w.add_tenure(Tenure(f"{t.id}_new", p.id, "set_s_001", t.kind, w.tick))
+    assert p.id in w._subsistence_shortfall and not world_q.uprooted(w, p)
+    for t in edges:
+        w.persons[p.id].tenures.remove(next(x for x in p.tenures if x.id == f"{t.id}_new"))
+        t.until = None
     assert not season(10)
