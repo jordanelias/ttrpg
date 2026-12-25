@@ -1468,7 +1468,7 @@
       "default_role": null,
       "cell_cap": 100,
       "depth": 2,
-      "primary": "arming",
+      "primary": "light_cut",
       "secondary": null,
       "armour": "heavy",
       "roles": [

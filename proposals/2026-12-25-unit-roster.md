@@ -29,10 +29,10 @@ summaries, so their trade-offs are second-hand. XIV was not used: a guide says i
 | line foot | `light_infantry`, `heavy_infantry` |
 | bows, crossbows, thrown weapons | `archers`, `crossbow`, `sling`, `skirmishers` |
 | shock horse, light horse, horse archers | `cavalry`, `light_cavalry`, `mounted_archers` |
-| foot in the best armour | `knights_templar`: foot in plate with maces, and the best foot in the file. They need a stable at least half built, which no place has at the start, and may only support or stand in reserve |
+| foot in the best armour | `knights_templar`: foot in plate with maces, and the best foot in the file. They need a stable at least half built, which no place has at the start |
 | stone-throwers | `artillery`, against troops only |
 
-**Missing at the barracks**, the one training ground the realm starts with: foot that beats spears, foot whose armour is the point of it, foot that hurts armour, and foot that
+**Missing at the barracks**, the one training ground the realm starts with: foot whose armour is the point of it, foot that hurts armour, and foot that
 moves fast. The kinds there stood in a line: pikes beat spears, spears beat heavy foot, heavy foot beats light foot, and nothing beat pikes.
 
 ## 3. What is added
@@ -49,9 +49,9 @@ the arms include plate is this note's reading.) They are drilled to stand, not t
 **Light infantry** (`light_infantry`, already there) may now be sent round an enemy's side, at double pace. It had no use the heavy foot did not do better; no other foot has this order.
 *Good for* taking a line from the side while other foot holds its front. *Bad for* standing in the line.
 
-So the barracks gains a ring: spears beat hammers, hammers beat plate, plate beats spears. Horse beats plate as well. Pikes, which nothing beat, can now be taken from the side.
+So the barracks gains a ring: spears beat hammers, hammers beat plate, plate beats spears. Horse beats plate as well. Pikes, which no one kind of foot there beats, can be taken from the side.
 
-**What the battle reads** of all this: the armour (the felling chances of blows and arrows, and how hard a routed unit is to rally), the arm in hand, `skill`, `discipline`, and the menu of orders. The half-built barracks
+**What the battle reads** of all this: the armour (the felling chances of blows and arrows, and how hard a routed side is to rally), the arm in hand, `skill`, `discipline`, and the menu of orders. The half-built barracks
 is a rule of raising, not of battle. `morale`, `strength` and `upkeep` do nothing in a season's battle for any kind: the side's own morale replaces the first, and nothing reads the other two.
 
 ## 4. Shown by running it
@@ -63,11 +63,12 @@ Each control changes the one thing named and keeps the seeds.
 |---|---|---|---|
 | armoured foot v spearmen | 40 | the same men in medium armour | 0 |
 | hammermen v armoured foot | 32 | the same men with blades | 0 |
-| heavy foot, and 300 light infantry sent round the side, v pikes | 33; the pikes' side struck in 38 | the light infantry in the line | 22; in 0 |
+| 600 heavy foot and 300 light infantry sent round the side, v 600 pikes | 33; the pikes' side struck in 38 | the light infantry in the line | 22; in 0 |
 
 Readings against another kind, in the same test: hammermen beat spearmen in 0 of 40. 300 shock horse beat 600 armoured foot in 31 of 40 with no order, 27 when they hold and 28 when they push, and beat 600 pikes in a shield wall in 5.
 
 Run once and not kept:
+- **Horse v hammermen.** 300 shock horse beat 600 hammermen in 35 of 40 with no order and 30 when they push, and lose 24 of 40 when they hold.
 - **Line foot loses to both new kinds.** 600 heavy foot lose to 600 armoured foot and to 600 hammermen in 40 of 40 each. They already lost so to spears and to pikes.
 - **Arrows.** Armoured foot beat as many archers in every field at 600 and 1,000 men, and in 9 of 16 at 300. In medium armour the same men win 0 to 11 of 16.
 - **Armoured foot v pikes is not settled.** They kill two or three for each man lost, but at 300 men they usually break first, at 600 they usually win, at 1,000 it is even.
@@ -86,19 +87,20 @@ Read off the realm as built (seed 0), then done through the season's own acts:
 | Varfell, Church | nowhere yet: no barracks | refused, as every trained kind is refused there. The `build` act takes a barracks (10 timber, 10 ore); that was read, not run |
 | Löwenritter, Guilds, Altonia, Restoration Movement | nowhere: their leaders may levy no one | the same for every kind |
 
-Three limits, each true of pikes and spearmen already:
+Four limits, each true of the older kinds already:
 - **Only a person who asks for a kind by name gets it.** The armies the game raises for itself take the first kind on their doctrine's list, which at a barracks is always `heavy_infantry`.
 - **So nobody the game plays has an answer to either new kind today.** Their armies hold heavy foot and levies, and there is no stable or range at the start. A player who raises armoured foot or hammermen (or pikes, as before) beats that foot.
   Changing which kinds those armies raise would change every Crown and Hafenmark army; that is left for a ruling.
 - **An unnamed discharge sends them home.** A commander who discharges troops without naming a kind sends away every kind his doctrine would not have raised.
-
-Nothing charges for the plate: no kind costs more than another to raise or to keep.
+- **An unnamed order sends light infantry back into the line.** The commander's own ordering step gives every unit its kind's usual role, which for barracks foot is none.
 
 The shipped world does not move: with and without this change the realm's hash is the same as built and after one played season (seeds 0 and 1).
 
+Nothing charges for the plate: no kind costs more than another to raise or to keep.
+
 ## 6. Found and left alone
 
-`spearmen` in a shield wall lose to half their number of shock horse (24 of 24, attacking and defending), so the plain spear is not an answer to horse; only the pike is.
+`spearmen` in a shield wall lose to half their number of shock horse (24 of 24, attacking and defending), so the plain spear is not an answer to horse.
 
 ## 7. Not buildable yet
 
@@ -116,7 +118,7 @@ Each line names the one mechanism that is missing.
 | great beasts | a unit that turns on its own side when it panics |
 | fire | burning as a state of a unit or of ground |
 | engineers and field works | an obstacle placed on the field |
-| supply trains | a reader for `upkeep` |
+| supply trains | stores that travel with an army: an army abroad eats straight from its holder's treasury |
 
 Tried and dropped: **fierce foot**, spears with no armour (pikes do all it does, better, and light infantry took its speed); foot that throws darts (the darts barely showed); horse that throws darts (`mounted_archers`
 already win those fields); crossbows in medium armour (stronger than `crossbow`, with no different use).

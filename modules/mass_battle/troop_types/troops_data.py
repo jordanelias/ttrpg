@@ -552,7 +552,7 @@ DATA = {'_generated': 'tools/export_troops.py -- do not hand-edit; edit referenc
                               'default_role': None,
                               'cell_cap': 100,
                               'depth': 2,
-                              'primary': 'arming',
+                              'primary': 'light_cut',
                               'secondary': None,
                               'armour': 'heavy',
                               'roles': ['Hold', 'Push'],

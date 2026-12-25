@@ -35,7 +35,7 @@ def role_allowed(troop_type, role):
 #: type -> the role its unit takes, from `roles_for(type)`: a plain line for the heavy foot, volleys for the
 #: bows, the flank for the horse, the reserve for the levy ([ASSUMPTION; medium; Jordan to correct; revert: 'Hold', B22.32's reading of a levy as a standing line: the preset army with sites then wins 1 of 16 seeds against a town's levy where it won 14 of 16 with Reserve, `test_army_menu_presets`]). None is a plain Line.
 ROLE_OF = {
-    'heavy_infantry': None, 'spearmen': None, 'pike': None, 'light_infantry': None,
+    'heavy_infantry': None, 'spearmen': None, 'pike': None, 'light_infantry': None, 'armoured_foot': None, 'hammermen': None,
     'crossbow': 'Support', 'archers': 'VolleyLine', 'sling': 'Support', 'skirmishers': 'Skirmish',
     'knights_templar': 'Support', 'cavalry': 'Flanker', 'light_cavalry': 'Flanker',
     'levy': 'Reserve',
