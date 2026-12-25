@@ -1518,10 +1518,19 @@ def test_a_regime_is_cut_only_when_another_faction_takes_the_realm_s_highest_off
     assert len(W.regimes(turned)) == 1                                        # Hafenmark rules by the crown's own form
     church = _crowned()                                                       # a seated holder who joins the Church: the form of rule changes, though nobody takes the office
     next(t for t in church.tenures if t.id == "t_commit").until = 3
+    church.add_tenure(Tenure("t_aim", "p_king", "prop_aim", "commit", 3))
+    ev(church, "e_aim", "commitment.made", ["t_aim"], actor="p_king", verb="commit", tick=3)      # an aim taken up earlier that season is no conversion
     church.add_tenure(Tenure("t_turn", "p_king", "fac_church_of_solmund", "commit", 3))
     ev(church, "e_turn", "commitment.made", ["t_turn"], actor="p_king", verb="commit", tick=3)
     assert W.constitution_of("Church of Solmund") != W.constitution_of("Valorsmark") == W.constitution_of("Hafenmark"), "fixture"
-    assert W.regimes(church) == [start[0], ("Church of Solmund", 0, 3)]
+    assert W.regimes(church) == [start[0], ("Church of Solmund", 1, 3)]
+    under = _world()                                                          # a Church person holds the realm rung since the build: the king under them joins the crown's faction, and nothing changes hands
+    under.offices[_SEAT] = Office(_SEAT, "King", "R", ["issue"], faction="Valorsmark")
+    for tid, who, obj, kind, since in (("t_c1", "p_mid", "fac_church_of_solmund", "commit", 0), ("t_r", "p_mid", "R", "hold", 0), ("t_s", "p_king", _SEAT, "hold", 0),
+                                       ("t_c2", "p_king", "fac_valorsmark", "commit", 2)):
+        under.add_tenure(Tenure(tid, who, obj, kind, since))
+    ev(under, "e_join", "commitment.made", ["t_c2"], actor="p_king", verb="commit", tick=2)
+    assert W.regimes(under) == [("Church of Solmund", -1, 0)]
 
 
 # --- B38.58: what a person believes the era to be ---------------------------------------------------------------------
@@ -1728,6 +1737,14 @@ def test_a_trouble_whose_maker_dies_is_closed_at_that_death_and_keeps_its_place(
     _release(w, "e_end", _war(w, "war_1", "fac_valorsmark", faction_prop_id("Hafenmark"), tick=1), 3)
     _kill(w, "e_died", "p_king", 4)
     assert [t.closed for t in W.troubles(w)] == ["e_end"]                               # control: a peace made before the death stays its end
+    w = _crowned()                                                                       # and a prisoner of the dead king's private quarrel is not the war's
+    _war(w, "war_1", "fac_valorsmark", faction_prop_id("Hafenmark"), tick=1)
+    ev(w, "e_feud", "field.lost", ["S", "p_low", "p_king"], actor="p_king", verb="fight", tick=2)
+    w.add_tenure(Tenure("t_jail", "p_low", "off_duke", DETAIN_KIND, 2))
+    ev(w, "e_jail", "arrest.made", ["t_jail", "p_low"], actor="p_mid", verb="arrest", payload={"subject": "p_low"}, tick=2)
+    _kill(w, "e_died", "p_king", 4)
+    assert any({"e_jail", "e_died"} <= {m.event for m in s.moves} for s in W.flows_in(w).strands), "fixture: the feud's strand holds the death"
+    assert [t.closed for t in W.troubles(w)] == ["e_died"]
 
 
 def test_two_commanders_of_one_faction_in_one_town_are_one_occupation_until_the_last_leaves():

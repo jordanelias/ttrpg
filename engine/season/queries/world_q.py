@@ -4713,12 +4713,13 @@ def _ending_selected(w: World, row) -> list:
 
 
 def _counts_for(w: World, selected: list) -> tuple:
-    """`([faction or None, ...], [Tenure, ...])` for `_ending_selected`'s places: the faction each counts for -- its holder's, or, where an accord in force binds the holder's
-    faction to the one in the realm's highest office, that one (R21: treaties count) -- and the edges those accords stand on, whose opening is a change of control."""
+    """`([faction or None, ...], [Tenure, ...])` for `_ending_selected`'s places: the faction each counts for -- its holder's, or, for LAND an accord in force binds to the
+    faction in the realm's highest office, that one (R21: treaties count; a seat is never bound) -- and the edges those accords stand on, whose opening is a change of control."""
     top = hold_force(w, seat) if (seat := realm_head_seat(w)) is not None else None
     crown = faction_holding(w, top.subject) if top is not None else None
     accords, own = accords_in_force(w, crown), [faction_holding(w, t.subject) if t is not None else None for _, t in selected]
-    return [crown if f in accords else f for f in own], [x for f in sorted(set(own) & set(accords)) for x in accords[f]]
+    bound = [f in accords and r in w.rungs for (r, _), f in zip(selected, own)]
+    return [crown if b else f for b, f in zip(bound, own)], [x for f in sorted({f for b, f in zip(bound, own) if b}) for x in accords[f]]
 
 
 def _ending_edges(w: World, row) -> tuple:
@@ -7332,7 +7333,8 @@ def bound_to(w: World, faction: str) -> tuple:
 
 def accords_in_force(w: World, faction: Optional[str]) -> dict:
     """`{accepting faction: the edges its accord with `faction` stands on}` (`bound_to` says which accords bind): the two parties' live `commit`s on the terms, and the `hold`s
-    on the two seats it needs, the realm's highest and the acceptor's own faction's head. `{}` where `faction`'s person does not hold the highest office."""
+    on the two seats it needs, the realm's highest and the acceptor's own faction's head. Of several with one faction, the one that has stood longest: a second changes nothing.
+    `{}` where `faction`'s person does not hold the highest office."""
     seat = realm_head_seat(w)
     top = hold_force(w, seat) if seat is not None else None
     if top is None or faction is None or faction_of(w, top.subject) != faction:
@@ -7348,8 +7350,8 @@ def accords_in_force(w: World, faction: Optional[str]) -> dict:
                 continue     # the word is given on the TERMS, which another paper can share: the acceptor must have had THIS one in hand
             head = hold_force(w, HEAD_SEAT[FACTION_BY_PROP[theirs]]) if theirs != faction and FACTION_BY_PROP.get(theirs) in HEAD_SEAT else None
             if head is not None and head.subject == pid:
-                out.setdefault(theirs, []).extend([top, head, *(t for t in w.tenures if t.kind == "commit" and t.live and t.object == said.get("terms")
-                                                               and t.subject in (top.subject, pid))])
+                edges = [top, head, *(t for t in w.tenures if t.kind == "commit" and t.live and t.object == said.get("terms") and t.subject in (top.subject, pid))]
+                out[theirs] = min(out.get(theirs, edges), edges, key=lambda ts: max(t.since for t in ts))
     return out
 
 
@@ -10715,13 +10717,14 @@ def regimes(w: World) -> list:
     at, opened = next(((i, e.emitted_at) for i, e in enumerate(w.log) for c in e.changes if hold is not None and c.subject == hold.id), (-1, 0))
     held = _faction_name_at(w, hold.subject, opened) if hold is not None else None
     faction = (held if at < 0 else None) or (_faction_name_at(w, start[1], 0) if start[1] else None) or SOVEREIGN_FACTION
-    cuts, holder = [(faction, -1, 0)], start[1]
+    cuts, holder, factions = [(faction, -1, 0)], start[1], faction_props(w)
     taken = {turn.index: turn.after[1] for turn in turns if turn.after[1] != turn.before[1]}      # not a change of standing (an arrest, a release): nobody took the office
     for i, e in enumerate(w.log):
         if i in taken:
             holder = taken[i]
-        elif not any(t is not None and t.kind == "commit" and t.subject == holder for c in e.changes for t in [rd.tenures.get(c.subject)]):
-            continue
+        elif (at < 0 and hold is not None and hold.subject != holder) or not any(t is not None and t.kind == "commit" and t.subject == holder and t.object in factions
+                                                                               for c in e.changes for t in [rd.tenures.get(c.subject)]):
+            continue                                                  # no conversion of the ruler: another holds the realm rung since the build, or no faction was joined or left
         f = _faction_name_at(w, holder, e.emitted_at) if holder else None
         if f is not None and f != cuts[-1][0] and (i in taken or constitution_of(f) != constitution_of(cuts[-1][0])):
             cuts.append((f, i, e.emitted_at))
@@ -11024,7 +11027,7 @@ def _own_restraints(w: World, t: Trouble, strands: tuple, openers: dict, at: dic
     """The restraints the closed trouble `t`'s own acts made (S3d): the act that opened each is a move of a strand that also holds one of the trouble's Events,
     or it was a taking by force (`person.captured`) between its two sides while it stood `[ASSUMPTION; Jordan to correct]`: a side is a
     faction, or for a contest a claimant. *While it stood* is read by the log's order (`at`, each Event's position), so a taking after the peace of one season is not its own."""
-    mine = {t.opened, t.closed} - {None}
+    mine = {t.opened} if w.log[at[t.closed]].kind == PERSON_DIED else {t.opened, t.closed}       # a death that closed it may belong to a private quarrel of the dead
     events = frozenset(m.event for s in strands if mine & _move_events(s) for m in s.moves)
     out = []
     for tenure, e in openers.values():
