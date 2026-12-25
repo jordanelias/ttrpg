@@ -62,7 +62,7 @@ def test_a_second_weapon_slows_and_tires_the_men_who_carry_it(monkeypatch):
     short = combat_kit.carry_demand_of((table._data()['arms'][row['secondary']]['mass_kg'],), row['armour']) - row['strength']
     loaded, light = (combat_systems.act_cost(Combatant('p', weapon='spear', armor=row['armour'], short=s), 0, CFG) for s in (short, 0.0))
     slow, quick = (combat_systems.close_rate(Combatant('p', weapon='spear', armor=row['armour'], short=s), 0, 0, 1.0, CFG) for s in (short, 0.0))
-    assert short > 0 and table.carry_factors_of('pikes_with_swords') == pytest.approx((loaded / light, slow / quick))
+    assert short > 0 and table.carry_factors_of('pikes_with_swords') == pytest.approx((loaded / light, slow / quick), abs=1e-4)
 
 
 def _field(attackers, defender, seed, orders=()):

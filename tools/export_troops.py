@@ -91,7 +91,8 @@ def carry(src: dict) -> dict:
         out[name] = {}
         for held, other in hands.items():
             arm = arms[row[held] or table.DEFAULT_MISSILE_ARM]         # a row with no arm (the unmustered `infantry`) carries nothing, so whose heft it reads changes nothing
-            out[name][held] = list(combat_kit.carry_factors(arm['duel_key'] or arm['sidearm'], () if other is None else (mass[other],), row['armour'] or 'none', row['strength']))
+            factors = combat_kit.carry_factors(arm['duel_key'] or arm['sidearm'], () if other is None else (mass[other],), row['armour'] or 'none', row['strength'])
+            out[name][held] = [round(f, 4) for f in factors]
     return out
 
 
