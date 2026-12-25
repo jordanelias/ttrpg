@@ -187,3 +187,17 @@ def test_an_empty_seat_does_not_resist_a_conferral():
     assert read().opposition == 0.0
     w.add_tenure(Tenure("t_reeve", "p_mid", "off_reeve", "hold", since=0))
     assert sigma.contest_input(w, ["p_king", "p_mid"], verb="confer", subject="p_mid", seat="off_reeve", via="off_crown").opposition > 0      # as `sides_of` hands a held seat over
+
+
+def test_the_parity_arms_leave_the_answer_offered_to_the_asker():
+    """`harness/arms.py::occasion_row` edits the `asked` row in play: what the occasion is worth moves, whom the answer goes to does not."""
+    from ..harness.arms import occasion_row
+    w, d = _asking_world()
+    q = Question("q:asked:x", "asked", (TOPIC,), None, classes=((ASKER, "Asker"),))
+    p = w.persons[ASKED]
+    to = lambda: {(c.operands or {}).get("to") for c in _options.opening_set(p, _assemble(p, q, 12), q, w.fixtures) if c.verb in ("tell", "lie")}
+    shipped = to()
+    assert shipped == {ASKER}
+    for mode in ("absent", "placebo"):
+        with occasion_row("asked", mode):
+            assert to() == shipped, mode

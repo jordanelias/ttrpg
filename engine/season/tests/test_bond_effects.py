@@ -89,6 +89,51 @@ def test_a_man_who_had_given_that_word_before_can_answer_a_covenant_on_it():
     assert not covenant_asks(w, OTHER, pid)
 
 
+def test_a_word_the_fold_will_not_take_again_is_not_offered_season_after_season():
+    """He gave his word after the paper was drawn and before he read it: it answers the paper, so the fold refuses another, and that refusal is the last. A covenant on a war he wages is never put to him
+    for a second word, which the fold takes on no war. CONTROLS: before the refusal he is offered it; his word on something else is no answer to this paper."""
+    from engine.season.queries.world_q import covenant_asks
+    from engine.season.state.carriers import Claim
+    from .test_in10_record_operands import _hold_document
+    w, d = _world()
+    pid = _utter(w, d)
+    assert _fold(w, d, _covenant(pid)) == ["covenant.offered"]
+    w.tick += 1
+    assert _fold(w, d, _commit(OTHER, pid, "c_early")) == ["commitment.made"]
+    w.tick += 1
+    man = w.persons[OTHER]
+    said = {**w.records["rec:cv_c"].subject_matter, "form": "homage"}
+    _hold_document(w, man, "dispensation", said, rec_id="rec:cv_c").when = w.tick
+    man.ledger.append(Claim("c_else", OTHER, "some_other_edge", "commitment.made", True, w.tick, "firsthand", 100, "own", 1, doer=OTHER))
+    assert not covenant_asks(w, OTHER, pid) and _offered(w, OTHER, "commit", pid)
+    man.ledger.append(Claim("c_war", OTHER, pid, "war.declared", True, w.tick, "firsthand", 100, "own"))
+    assert _offered(w, OTHER, "commit", pid) == [], "a second word on a war was offered"
+    man.ledger.pop()
+    n = len(w.log)
+    assert _offered(w, OTHER, "commit", pid) and _fold(w, d, _commit(OTHER, pid, "c_again")) == ["commitment.refused"]
+    d.witness(mint_token(w, WriteClass.INTERIOR), w.log[n:])
+    w.tick += 1
+    assert _offered(w, OTHER, "commit", pid) == [], "the refused word is offered again"
+
+
+def test_a_word_given_again_does_not_unsettle_the_realm():
+    """A landholder answering a later covenant closes his older word and gives a newer one: he gave nothing up, so the quiet the era's end waits for runs on. CONTROL: a word given up restarts it."""
+    from engine.season.queries.world_q import _settled
+    from engine.season.state.carriers import Tenure
+    w, d = _world()
+    pid = _utter(w, d)
+    assert _fold(w, d, _commit(OTHER, pid, "c_old")) == ["commitment.made"]
+    w.tick += 1
+    assert _fold(w, d, _covenant(pid)) == ["covenant.offered"]
+    w.add_tenure(Tenure("t_land", OTHER, "S", "hold", since=0))
+    land = tuple(t for t in w.tenures if t.id == "t_land")
+    w.tick += w.fixtures.get("era_quiet_seasons")
+    assert _settled(w, land, {}) and _fold(w, d, _commit(OTHER, pid, "c_new")) == ["commitment.made"]
+    assert _settled(w, land, {}), "a renewed word counted as a word given up"
+    next(t for t in w.persons[OTHER].tenures if t.kind == "commit" and t.live).until = w.tick
+    assert not _settled(w, land, {})
+
+
 def test_deeds_he_approves_are_no_part_of_the_wrong(monkeypatch):
     """The size of a wrong is what he holds AGAINST the man: good deeds leave the same grudge no harder to drop. CONTROL: deeds he condemns add to it."""
     w = P.tiny_world()

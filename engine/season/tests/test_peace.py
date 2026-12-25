@@ -69,7 +69,7 @@ def test_a_peace_in_his_hand_is_no_order_to_obey():
         said = {"terms": WAR, "to": [OTHER], "at": None, "force": None, **({"form": form} if form else {})}
         _hold_document(w, w.persons[OTHER], "dispensation", said, rec_id="rec_paper")
         got = {c.verb for q in Q.questions_for(w, w.persons[OTHER]) for c in _formed(w, OTHER, q) if c.subject == "rec_paper"}
-        assert bool(got & {"comply", "evade / defy"}) is order, (form, got)
+        assert bool(got & {"comply", "evade / defy", "construe"}) is order, (form, got)
 
 
 def test_a_peace_is_drawn_up_on_a_war_and_on_nothing_else():

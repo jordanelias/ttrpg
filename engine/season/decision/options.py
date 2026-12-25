@@ -147,16 +147,21 @@ def _covenant_paper(said) -> bool:
 
 def _asked_again(p: Person, records: list) -> frozenset:
     """THE TERMS HE MAY GIVE HIS WORD ON AGAIN: each named by a covenant he holds (`records`: `held_record_claims`), addressed to him, that he read after his live word on them. An older word
-    does not answer it (`world_q.covenant_asks`, the fold's question). A word and a paper of one season are told apart by his own `commitment.made` claim. Not a faction's creed (the word is
-    his membership) and not a peace (answered by giving the word up). His own Tenures and ledger, no World."""
+    does not answer it (`world_q.covenant_asks`, the fold's question). A word and a paper of one season are told apart by his own `commitment.made` claim on
+    that edge. Not a faction's creed (the word is his membership), not a peace (answered by giving the word up) and not a war he heard declared, whatever the form (the fold takes no second word on
+    one). Nor once he has been refused a word since he read the paper: he may have given his before he read it and after it was drawn, which its text does not tell him, and the refusal does (the
+    claim names no terms, so a refusal on any counts). His own Tenures and ledger, no World."""
     out = set()
+    wars = {c.subject for c in p.ledger if c.predicate == "war.declared"}
     for c in records:
         said, terms = content_said(c), _content_answer(c, "subject")
-        if not _covenant_paper(said) or said.get(FORM_KEY) in PEACE_FORMS or terms in FACTION_BY_PROP or not addressed_to(said, p.id):
+        if not _covenant_paper(said) or said.get(FORM_KEY) in PEACE_FORMS or terms in FACTION_BY_PROP or terms in wars or not addressed_to(said, p.id):
             continue
-        given = max((t.since for t in p.tenures if t.kind == "commit" and t.live and t.object == terms), default=None)
-        if given is not None and (given < c.when or (given == c.when and not any(
-                d.predicate == "commitment.made" and d.doer == p.id and (d.when, d.lap) >= (c.when, c.lap) for d in p.ledger))):
+        words = {t.id: t.since for t in p.tenures if t.kind == "commit" and t.live and t.object == terms}
+        if not words or max(words.values()) > c.when:
+            continue
+        if not any(d.doer == p.id and (d.when, d.lap) >= (c.when, c.lap) and (d.predicate == "commitment.refused" or (d.predicate == "commitment.made" and d.subject in words))
+                   for d in p.ledger):
             out.add(terms)
     return frozenset(out)
 
@@ -169,6 +174,10 @@ def _stocked(p: Person, referent: str, fx: "Fixtures") -> bool:
     news = {k: v for k, v in (_newest_stores(p, here) if here is not None else {}).items() if k in fx.get("subsistence_weight")}
     return not news or any(v > 0 for v in news.values())
 
+
+#: The verbs that answer a question put to a man (`rosters.yaml: occasion_answers`, `asked`). Read at import, as `OCCASION_NARROWS` is, so an arm that edits the row in play (`harness/arms.py::occasion_row`)
+#: moves only what the occasion is worth, never whom the answer is offered to; a roster without the row names none.
+_ANSWERS_ASKED = frozenset((OCCASION_ANSWERS.get(ASKED_SOURCE) or {}).get("answered_by", ()))
 
 OFFER_NEEDS = {"kin_wrong": _kin_wrong, "stocked": _stocked}
 if set(OFFER_NEEDS_BY_VERB.values()) - set(OFFER_NEEDS):
@@ -424,7 +433,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
                 fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0]))))     # B51.08: faded, as the fold reads it
         # v17 OFFER/3 (`rosters.yaml: offer_needs`): A VERB OFFERED ONLY TO SOMEONE WHO HAS SOMETHING -- the need is data, its test a function of his own claims and ties.
-        # A COVENANT IS NO ORDER: a row that answers a writ (its cell asks `awaiting`: `comply`, `evade / defy`) does not form on a paper whose form a covenant makes. He answers that by his word.
+        # A COVENANT IS NO ORDER: a row that answers a writ (its cell asks `awaiting`: `rosters.yaml: writ_answers`, `comply`, `evade / defy` and `construe`) does not form on a paper whose form a covenant makes. He answers that by his word.
         if refs and "awaiting" in own_stems:
             if records is None:
                 records = held_record_claims(p, tick, decay)
@@ -2289,7 +2298,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     # BE WITH HIM (`tell`, `lie`: `VerbRow.with_operands`) FANS OVER THE ASKER ALONE -- he answers the man who asked, or keeps silent (the chooser forms the act or
     # does not). Read off the class and the cell, never a verb or source name; a question carrying no `Asker` is untouched. A held Record adds no other addressee.
     # The verbs that answer (`rosters.yaml: occasion_answers`, `asked`) and no other: a question put to him does not keep him from handing over a paper or arguing with somebody else.
-    askers = q.referents_for(ASKER_CLASS) if row.verb in OCCASION_ANSWERS[ASKED_SOURCE]["answered_by"] else ()
+    askers = q.referents_for(ASKER_CLASS) if row.verb in _ANSWERS_ASKED else ()
     answering = bool(askers) and any(n in row.with_operands() for n in fan)
     if answering:
         people = askers

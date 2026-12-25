@@ -4609,10 +4609,12 @@ def _settled(w: World, edges: tuple, opened: dict, season: Optional[int] = None)
     major = [t for t in troubles(w) if t.major]
     if any(t.closed is None for t in major):
         return False
-    # control also passes when a holder gives up a second oath (`faction_holding` then answers one faction), so a holder's ended commit restarts it too
+    # control also passes when a holder gives up a second oath (`faction_holding` then answers one faction), so a holder's ended commit restarts it too -- but not a word
+    # given again to the same thing in the season the older one closed (`_eff_commit`'s answer to a later covenant): he has given nothing up
     holders = [w.persons[s] for s in sorted({x.subject for x in edges if x.kind == "hold"}) if s in w.persons]
     since = max([t.closed_season for t in major] + [opened[x.id][0].emitted_at for x in edges if x.id in opened]
-                + [t.until for p in holders for t in p.tenures if t.kind == "commit" and t.until is not None], default=0)
+                + [t.until for p in holders for t in p.tenures if t.kind == "commit" and t.until is not None
+                   and not any(u.kind == "commit" and u.object == t.object and u.since == t.until and u.id != t.id for u in p.tenures)], default=0)
     return (w.tick if season is None else season) - since >= w.fixtures.get("era_quiet_seasons")
 
 
