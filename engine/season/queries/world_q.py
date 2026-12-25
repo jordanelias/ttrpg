@@ -3283,22 +3283,20 @@ def _met_after(w: World, u: Underway, v: Underway) -> Optional[int]:
     return None
 
 
-def gives_way(w: World, p: Person) -> Optional[int]:
-    """v18 DAYS/1: THE DAY, counted from this season's first, ON WHICH THE ARMY `p` IS ON MEETS AN ENEMY'S COMING THE OTHER WAY AND TURNS BACK, or `None`: two armies of factions at war do not pass each other.
+def gives_way(w: World, p: Person) -> set:
+    """v18 DAYS/1: THE DAYS, counted from this season's first, ON WHICH THE ARMY `p` IS ON MEETS AN ENEMY'S COMING THE OTHER WAY AND TURNS BACK, one for each such host on its road: two armies of factions at war do not pass each other.
     The host of the faction the war was declared ON gives way: it goes home to hold the place it left, and the declarer's comes on and is fought there on the day its own road ends
     (`loop/encounter.py`), or finds nobody and enters. `effects_migration.turning_back` ends the march; `calendar.due_days` folds the day.
     [ASSUMPTION; Jordan to correct: who gives way. The smaller host would be another rule, and a battle on the open road a third.]"""
     a = marching(p)
     mine = seat_faction(w, a.via) if a is not None else None
-    if mine is None:
-        return None
-    met = []
-    for on in {q.under_way.act.id: q.under_way for q in w.persons.values() if marching(q) is not None and q.under_way.act.id != a.id}.values():
+    met: set = set()
+    for on in () if mine is None else {q.under_way.act.id: q.under_way for q in w.persons.values() if marching(q) is not None and q.under_way.act.id != a.id}.values():
         theirs = seat_faction(w, on.act.via)
         war = war_between(w, mine, theirs) if theirs is not None and theirs != mine else None
         if war is not None and war.value == mine and (day := _met_after(w, p.under_way, on)) is not None:
-            met.append(day)
-    return min(met, default=None)
+            met.add(day)
+    return met
 
 
 def marches_into(w: World, target: str, by: Optional[str] = None) -> Optional[tuple]:
@@ -4936,6 +4934,8 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             return r._replace(form=OWN)         # nobody stands there to be spoken to: no part of a day among those who do
         return r._replace(form=MET) if r.other in officers and r.other != p.id else r          # to practise alone is to call on nobody
 
+    this_season = next_opening(w.fixtures, opening(w))[0] == w.tick        # a court called in the last stretch sits in the next season, and is one of that season's five (`courts_called`)
+
     def by_row(verb: str, payload: Any, via: Optional[str]) -> Reach:
         if put_off(payload):
             return Reach(OWN, 0, None, True)        # v17 M.D5: word sent back takes no day
@@ -4946,7 +4946,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         if row is not None and row.how == "sitting" and courts and isinstance(payload, dict) and (on := court_day(w, payload.get("subject"), courts)) is not None:
             return Reach(SITTING, 0, other, True, on)
         if row is not None and SITS in row.writes and isinstance(payload, dict):
-            return reach_of(verb, other=other, via=via, here=False, order=all(under(w, p.id, via, pid) for pid in called_to(w, payload.get("subject")) if pid != p.id))._replace(calls=True)
+            return reach_of(verb, other=other, via=via, here=False, order=all(under(w, p.id, via, pid) for pid in called_to(w, payload.get("subject")) if pid != p.id))._replace(calls=this_season)
         if row is None or row.how not in ("either", "writing"):
             sent = order_destination(w, payload.get("subject")) if row is not None and row.days == "ordered" and isinstance(payload, dict) else None
             r = reach_of(verb, other=other, via=via, here=other not in w.persons or town(other) == mine, stays=sent is None or sent == place_of(w, p.id))

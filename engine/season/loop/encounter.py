@@ -125,7 +125,7 @@ def _march_off(self, w, token: Token, a: Act, contests: list) -> Optional[list]:
     `None`: it is fought today, being there already (inside one settlement), or being nobody, whom the seam refuses; so is every contest that is no march. A blocked road is the
     row's refusal, and nobody has moved.
 
-    IT IS TREATED AS ANY TRAVELLER [ASSUMPTION; Jordan to correct]: it stands in no place and meets nobody, and whatever is sent to one of it waits for the day the march ends. Each
+    IT IS TREATED AS ANY TRAVELLER [ASSUMPTION; Jordan to correct]: it stands in no place and meets nobody but an enemy's army on the same road (`world_q.gives_way`), and whatever is sent to one of it waits for the day the march ends. Each
     leaves by a write of his own legs (`T-m`), as `effects_migration._set_out` writes any traveller's."""
     target = subject_of(a)
     if a.verb != "march" or target not in w.rungs:

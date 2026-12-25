@@ -269,7 +269,7 @@ def test_armies_that_are_not_at_war_pass_and_so_does_one_that_left_too_late_to_m
     w, d, _crown = _facing(None, None)
     assert _on(d, 6) == [] and all(_hosts(w).values())
     w, d, _crown = _facing("fac_altonia", "fac_valorsmark", second_day=12)       # the empire's host is at the capital by then
-    assert all(world_q.gives_way(w, p) is None for p in w.persons.values())
+    assert not any(world_q.gives_way(w, p) for p in w.persons.values())
 
 
 def test_two_hosts_already_past_each_other_do_not_turn_home():
@@ -289,4 +289,4 @@ def test_a_road_is_the_same_road_whichever_way_it_is_gone():
 def test_the_day_two_armies_meet_is_the_day_their_places_on_the_road_are_one():
     """Leaving on days 1 and 5 to cross one leg of ten days, they are face to face on day 8: seven days' road from the one end and three from the other."""
     w, _d, crown = _facing("fac_altonia", "fac_valorsmark", second_day=5)
-    assert world_q.gives_way(w, w.persons[crown]) == 8 and world_q.gives_way(w, w.persons[HEAD]) is None
+    assert world_q.gives_way(w, w.persons[crown]) == {8} and not world_q.gives_way(w, w.persons[HEAD])

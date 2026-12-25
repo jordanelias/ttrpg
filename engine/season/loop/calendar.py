@@ -182,8 +182,8 @@ def calendar(self, token: Token, lap: int = 0) -> list[Event]:
 def due_days(w, first: int, last: int) -> set:
     """The days of this season from `first` to `last` on which something falls due (`fall_due`, `work_due`), so the driver folds them whether or not anybody acts on them."""
     ends = (day_from(w.fixtures, w.tick, p.under_way.until) for p in w.persons.values() if p.under_way is not None)       # v17 M.D8: the last day of long work
-    meets = (world_q.gives_way(w, p) for p in w.persons.values())                       # the day an army on its road meets an enemy's
-    return {day for day in (*(b["day"] for b in w.booked if b["season"] == w.tick), *ends, *meets) if day is not None and first <= day <= last}
+    meets = (day for p in w.persons.values() for day in world_q.gives_way(w, p))                   # the day an army on its road meets an enemy's
+    return {day for day in (*(b["day"] for b in w.booked if b["season"] == w.tick), *ends, *meets) if first <= day <= last}
 
 
 def fall_due(self, token: Token, day: int) -> tuple:
@@ -224,7 +224,7 @@ def arrivals(self, token: Token) -> list[Event]:
 
     LAYER 1 (`04` §A.2 gives CALENDAR its own token and state): it is a RESOLVE-class write made on a day of the calendar, as `loop/effects_migration.py` writes under."""
     w, now, out = self.w, (self.w.tick, self.day), []
-    homeward = {p.id for p in w.persons.values() if world_q.gives_way(w, p) == self.day}       # read before anybody moves, so a host turns home whole
+    homeward = {p.id for p in w.persons.values() if self.day in world_q.gives_way(w, p)}       # read before anybody moves, so a host turns home whole
     for p in sorted((p for p in w.persons.values() if p.under_way is not None and p.under_way.place is None),
                     key=lambda p: H(w.world_seed, w.tick, p.id, f"order:arrive:{p.under_way.act.id}")):
         u = p.under_way

@@ -167,6 +167,18 @@ def test_a_court_he_calls_is_one_of_his_five_meetings_as_he_packs():
     assert [(a.verb, a.payload["subject"]) for sc in got for a in sc.acts] == [("convene", VENUE), ("tie", "p_low")]
 
 
+def test_a_court_called_in_the_last_stretch_is_none_of_this_seasons_five(monkeypatch):
+    w, read = _town(monkeypatch), {}
+    d = SeasonDriver(w)
+
+    def choose(p, v, s, ask):
+        if p.id == DUKE:
+            read[d.day] = world_q.reach_query(w, w.persons[DUKE], {})("convene", {"subject": VENUE}, SEAT).calls
+        return []
+    d.season(choose, None, contest_max_depth=1)
+    assert read == {1: True, 19: True, 37: True, 55: True, 73: False}
+
+
 def test_an_earlier_promise_stands_against_a_court_he_would_have_to_ride_to(monkeypatch):
     """He is called to `VENUE` for day 40 and then, 21 days off, for day 45: he keeps the first, and does not ride."""
     w = _town(monkeypatch)
