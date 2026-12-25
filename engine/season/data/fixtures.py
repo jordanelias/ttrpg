@@ -1851,6 +1851,10 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: off]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1582 -- site: Fixtures deposit_holder, graded `assumption`; the source states the two values and no roster, and counts the commit a mover "in any season where such a hold changes", which it cannot be at `off`, so it ships `on` and is swept off (control) / on]
     deposit_holder="on",               # `H-1582`, swept off (control) / on (SHIPPED)
+    # `H-1841` (v17 NOTICE/4, change 18). THE CHANCE A LETTER WHOSE ROAD CROSSES AN ENEMY'S LAND IS READ BY THAT LAND'S HOLDER AND NOT BY ITS ADDRESSEE (`loop/witness.py::letter_taker`). 0.0 is the CONTROL.
+    # [ASSUMPTION; medium; Jordan to correct; revert: 0.0]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1841 -- site: Fixtures intercept_chance, graded `assumption`; no document gives the odds, so it is injected at 0.25 and swept 0.0 (control) / 0.25 / 1.0]
+    intercept_chance=0.25,             # `H-1841`, swept 0.0 (control) / 0.25 (SHIPPED) / 1.0
     # B38.62 (`30_WR_C` commit 1a), B38.63 (1b). WHICH RULE LINKS A MOVE TO A STRAND (`world_q._links`, both readings): `all` (the control, the shipped reading through 1a) joins it to a strand it shares any
     # referent with, ever; `subject_recent` (SHIPPED, flipped at 1b) bounds that to the strand's subject (the referents of its opening moves) and its last `world_q.STRAND_RECENT` moves. Refused outside
     # `rosters.yaml: strand_link_rules` where read (`world_q.link_rule`).
