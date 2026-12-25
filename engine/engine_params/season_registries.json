@@ -1025,6 +1025,64 @@
         "offence_known"
       ]
     },
+    "engine/season/deck/weather.yaml": {
+      "cards": [
+        {
+          "id": "card_drought",
+          "family": "weather",
+          "text": "no rain comes, and the fields here will give little for the rest of the year",
+          "source": "CN 04 section 1, Drought [ASSUMPTION; Jordan to correct]",
+          "scale": "territory",
+          "where": {
+            "kind": "farming_territory",
+            "condition": "not_poor_year"
+          },
+          "learns": "place",
+          "effects": [
+            {
+              "kind": "set_spell",
+              "spell": 1
+            }
+          ]
+        },
+        {
+          "id": "card_granary_rot",
+          "family": "weather",
+          "text": "rot gets into the granary and a fifth of the grain is lost",
+          "source": "CN 04 section 1, Rot in the granary: a fifth [ASSUMPTION; Jordan to correct]",
+          "scale": "settlement",
+          "where": {
+            "kind": "settlement",
+            "condition": "stores_above_two_seasons"
+          },
+          "learns": "place",
+          "effects": [
+            {
+              "kind": "store_share",
+              "store": "grain",
+              "per_mille": 200
+            }
+          ]
+        },
+        {
+          "id": "card_storm_on_the_quay",
+          "family": "weather",
+          "text": "a storm breaks on the quay and leaves the harbour the worse for it",
+          "source": "CN 04 section 1, Storm on the quay: the harbour's condition falls a band [ASSUMPTION; Jordan to correct]",
+          "scale": "settlement",
+          "where": {
+            "kind": "harbour_town"
+          },
+          "learns": "place",
+          "effects": [
+            {
+              "kind": "site_band",
+              "site": "harbour"
+            }
+          ]
+        }
+      ]
+    },
     "engine/season/goals.yaml": {
       "goals": [
         {
@@ -3511,7 +3569,7 @@
           "source": "ARCHITECTURE_V2.md \u00a7F1 (Q1\u2013Q3) \u00b7 PLAN.md `W5` (Q4 `need`) \u00b7 folded to two at position `11a`, r2 `01_ATTENTION_AND_REACH.md` \u00a7A.2",
           "open": true,
           "ordered": true,
-          "note": "\u26a0 TWO SOURCES (`ARCH \u00a7B.13` `ID-13` -- a declared source that reaches no code is the defect, not a design worth keeping). Dates coming due and bands being crossed fold into `claim_landed`: the underlying Event is already witnessable and already deposits a claim, and `reach`/`place_of` (`queries/world_q.py`) carry that claim to someone not standing where it happened as a FILTER over the claims a person's own ledger already holds, never as a new witness channel (`01` \u00a7A.4.4). \u26a0 `need` IS THE SECOND SOURCE. PLAN `W5`: \"**Without Q4 an NPC with a standing ambition and a quiet season forms no candidates at all**, which is most of the NPC corpus\" (#353 `:509`, `:605`, `:1297`). A closed set that turned out to be missing a member is the strongest possible argument for keeping closed sets in data. THE ORDER IS A TIEBREAK WITHIN AN ATTENTION TIER (v9 IN-57, RS-22): `questions_for` sorts on `world_q.attention_key`, a tiered read of the person's own state, and `(order[q.source], q.id)` breaks ties inside a tier, so editing this order changes which question a budget-bounded person answers first only among questions of one tier. Within a tier `q.id` is still the last tiebreak. `asked` (v12 B25.14, `14_VERBS_SOCIAL2_C_case_question_confession` \u00a73; [ASSUMPTION; medium; Jordan to correct; revert: drop the value and `questions_for`'s asked loop]): A PERSON ASKED A QUESTION ATTENDS TO IT -- one question per `interview.asked` claim his own ledger holds of himself this tick (`queries/world_q.py::questions_for`), about the topic the interview carried; ordered after `claim_landed` and before `need`, which `attention_key` reads as the tiebreak within a tier (a source added later takes its tier from its referents).",
+          "note": "\u26a0 TWO SOURCES (`ARCH \u00a7B.13` `ID-13` -- a declared source that reaches no code is the defect, not a design worth keeping). Dates coming due and bands being crossed fold into `claim_landed`: the underlying Event is already witnessable and already deposits a claim, and `reach`/`place_of` (`queries/world_q.py`) carry that claim to someone not standing where it happened as a FILTER over the claims a person's own ledger already holds, never as a new witness channel (`01` \u00a7A.4.4). \u26a0 `need` IS THE SECOND SOURCE. PLAN `W5`: \"**Without Q4 an NPC with a standing ambition and a quiet season forms no candidates at all**, which is most of the NPC corpus\" (#353 `:509`, `:605`, `:1297`). A closed set that turned out to be missing a member is the strongest possible argument for keeping closed sets in data. THE ORDER IS A TIEBREAK WITHIN AN ATTENTION TIER (v9 IN-57, RS-22): `questions_for` sorts on `world_q.attention_key`, a tiered read of the person's own state, and `(order[q.source], q.id)` breaks ties inside a tier, so editing this order changes which question a budget-bounded person answers first only among questions of one tier. Within a tier `q.id` is still the last tiebreak. `asked` (v12 B25.14, `14_VERBS_SOCIAL2_C_case_question_confession` \u00a73; [ASSUMPTION; medium; Jordan to correct; revert: drop the value and `questions_for`'s asked loop]): A PERSON ASKED A QUESTION ATTENDS TO IT -- one question per `interview.asked` claim his own ledger holds of himself this tick or the last and not yet answered (`queries/world_q.py::asked_questions`), about the topic the interview carried; `attention_key` puts it just below a summons (v17 PROMPTS/2); the roster's order (after `claim_landed`, before `need`) breaks a tie.",
           "values": [
             "claim_landed",
             "asked",
@@ -4778,7 +4836,10 @@
             "mint",
             "worship",
             "templar_quarters",
-            "school"
+            "school",
+            "locked_ground",
+            "snapped_ground",
+            "oscillating_ground"
           ]
         },
         "matter_kinds": {
@@ -4888,6 +4949,9 @@
             "archery_range": 0,
             "stable": 0,
             "siege_workshop": 0,
+            "locked_ground": 0,
+            "snapped_ground": 10,
+            "oscillating_ground": 10,
             "worship": 10,
             "templar_quarters": 10,
             "school": 10,
@@ -4957,6 +5021,9 @@
             "archery_range": 0,
             "stable": 0,
             "siege_workshop": 0,
+            "locked_ground": 0,
+            "snapped_ground": 0,
+            "oscillating_ground": 0,
             "worship": 0,
             "templar_quarters": 0,
             "school": 0,
@@ -5061,7 +5128,7 @@
             "territories",
             "site_kinds"
           ],
-          "note": "WHAT PRODUCING SITES A SETTLEMENT IS GIVEN AT THE WORLD'S MAKING, keyed on the geography's territory code and, past it, on a settlement code (`data/fixtures.py::endowment_for` is the one reader; `boot/realm.py::build_realm`'s site loop the one minter). `uniform` is the control, today's placement at every settlement; `ground` is the arm, read when `Fixtures.endowment_mode` is `ground`. A list names one Site per entry; a kind named twice is two Sites. The loader (`data/fixtures.py::_check_site_endowment`) refuses a territory holding a settlement with no row, a kind outside `site_kinds`, an empty list, and a key no geography row carries. Every row is [ASSUMPTION; medium; Jordan to correct; revert: `endowment_mode` `uniform`]. T15 holds no settlement, so it has no row.",
+          "note": "WHAT PRODUCING SITES A SETTLEMENT IS GIVEN AT THE WORLD'S MAKING, keyed on the geography's territory code and, past it, on a settlement code (`data/fixtures.py::endowment_for` is the one reader; `boot/realm.py::build_realm`'s site loop the one minter). `uniform` is the control, today's placement at every settlement; `ground` is the arm, read when `Fixtures.endowment_mode` is `ground`. A list names one Site per entry; a kind named twice is two Sites. The loader (`data/fixtures.py::_check_site_endowment`) refuses a territory holding a settlement with no row, a kind outside `site_kinds`, an empty list, and a key no geography row carries. Every row is [ASSUMPTION; medium; Jordan to correct; revert: `endowment_mode` `uniform`]. T15 holds only MAP-1's unpeopled ruins, which take override rows below, so it has no `ground` row.",
           "uniform": [
             "harbour",
             "seam"
@@ -5129,6 +5196,15 @@
             "S-036": [
               "seam",
               "field"
+            ],
+            "S-101": [
+              "locked_ground"
+            ],
+            "S-102": [
+              "snapped_ground"
+            ],
+            "S-103": [
+              "oscillating_ground"
             ]
           }
         },
@@ -5669,10 +5745,11 @@
         },
         "writ_answers": {
           "source": "B28.03 (S1-B \u00a72; v16 R04.c3's card: \"the distant issuer's ledger holds the answer\"): an order is obeyed or refused by a draw, and the man who issued it learns which.",
-          "note": "THE VERBS THAT ANSWER A WRIT ADDRESSED TO THE ACTOR -- a list. Three reads, one concept (the answer is owed to the writ's issuer; (3) `world_q.order_ignored_by` reads which kinds count as one): (1) WITNESS (`loop/witness.py`) admits the writ's issuer (`world_q.issuer_of`, its maker) to the fan of every Event the act emits at a band -- the answer and the lost draw, never a precondition refusal -- through `DELIVERY_CHANNEL` (`document_key`: he knows it by the business of his own paper), wherever he stands; (2) the host (`seam/wrappers/sigma.py::_obeys_a_writ`) prices an answer that opens an `oblige` (an obedience) at how far the writ's making leans against the man's own pursuits (`violated`, `_unwelcome_of`'s reading). ONE LOADER, `data/verbs.py::WRIT_ANSWERS`, refused at import for a verb the table lacks, a row not formed on a writ (`referent_class: Record.dispensation`) or one with no `draw` clause. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and an answer reaches only those who notice it and obeying is priced at `routine` and `stakes` alone.]",
+          "note": "THE VERBS THAT ANSWER A WRIT ADDRESSED TO THE ACTOR -- a list. Three reads, one concept (the answer is owed to the writ's issuer; (3) `world_q.order_ignored_by` reads which kinds count as one): (1) WITNESS (`loop/witness.py`) admits the writ's issuer (`world_q.issuer_of`, its maker) to the fan of every Event the act emits at a band -- the answer and the lost draw, never a precondition refusal -- through `DELIVERY_CHANNEL` (`document_key`: he knows it by the business of his own paper), wherever he stands; (2) the host (`seam/wrappers/sigma.py::_obeys_a_writ`) prices an answer that opens an `oblige` (an obedience) at how far the writ's making leans against the man's own pursuits (`violated`, `_unwelcome_of`'s reading). ONE LOADER, `data/verbs.py::WRIT_ANSWERS`, refused at import for a verb the table lacks, a row not formed on a writ (`referent_class: Record.dispensation`) or one neither drawn (`draw` clause) nor contested. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and an answer reaches only those who notice it and obeying is priced at `routine` and `stakes` alone.]",
           "values": [
             "comply",
-            "evade / defy"
+            "evade / defy",
+            "construe"
           ]
         },
         "pledge_sourced": {
@@ -5959,6 +6036,14 @@
           "values": [
             "any",
             "stands"
+          ]
+        },
+        "self_regard_classes": {
+          "source": "Workplan v17 CHOOSE/1; verb design change 10 (`02_changes.md` at commit `562c3a578`, branch `claude/friendly-cannon-gku8qu`): *\"an act on oneself scores no regard, except on one's own wound or when one is on trial\"*.",
+          "note": "`verb_table.yaml: referent_class` values on which an act on oneself still reads the actor's regard, read by `decision/choose.py::_stance_arm` under `stance_polarity: declared`: `Wounded` is one's own wound, `Matter` a docketed matter one answers (a case against oneself, or one's own carried petition).",
+          "values": [
+            "Wounded",
+            "Matter"
           ]
         },
         "regard_signs": {
@@ -6971,6 +7056,13 @@
             "record.destroyed"
           ]
         },
+        "wronged_named_kinds": {
+          "source": "Premise check of v17 LAW-1 and CRT-1, run 2026-12-24.",
+          "note": "DEED KINDS WHOSE CLAIM IS ABOUT THE MAN WRONGED, NEVER THE OFFENDER, so no charge may be laid against its subject on it (`queries/person_q.py::charge_offence`). `arrest.resisted`: the claim's subject is the officer who tried the arrest (the act's actor), and the offender is the man who resisted (`offences.yaml: resisting_arrest`), whom no claim names yet.",
+          "values": [
+            "arrest.resisted"
+          ]
+        },
         "falsifying_kinds": {
           "source": "R04.c7 methodology-close (Phase 2): `record.destroyed` joined `covert_kinds`, and `person_q.doubted` and `person_q.impeaches` read the whole covert roster, so a witness who saw a GENUINE paper burned held it false.",
           "note": "THE COVERT DEED KINDS THAT MAKE A PAPER FALSE: a held true claim `(paper, <member>, True)` is a holder who knows the paper lies (`queries/person_q.py::doubted`, so `ledger_names` stops hearing its names) and a filed exhibit with one is impeached (`person_q.impeaches`, read by `world_q.filings`). `record.forged` (`forge`: a false copy) and `cover.assumed` (`conceal`: an alias Record). A burning (`record.destroyed`) ends a paper and says nothing of whether it was true; a damaged site or a death writes no paper. Each member is a `covert_kinds` member, refused at import otherwise (`data/rosters.py`).",
@@ -7444,6 +7536,12 @@
             "answered_by": [
               "restore"
             ]
+          },
+          "asked": {
+            "answered_by": [
+              "tell",
+              "lie"
+            ]
           }
         },
         "forgeable_kinds": {
@@ -7653,6 +7751,9 @@
             "siege_workshop": {},
             "field": {},
             "smithy": {},
+            "locked_ground": {},
+            "snapped_ground": {},
+            "oscillating_ground": {},
             "mint": {},
             "worship": {
               "chapel": 100,
@@ -8445,7 +8546,7 @@
               "confer": -0.8,
               "evade / defy": 0.9,
               "deed:compliance.failed": 0.45,
-              "deed:compliance.yielded": 0.0,
+              "deed:defiance.failed": 0.0,
               "deed:citation.lapsed": 0.3,
               "establish": -0.7,
               "revoke": -0.7,
@@ -8516,7 +8617,7 @@
               "knot": -0.5,
               "evade / defy": 0.5,
               "deed:compliance.failed": 0.25,
-              "deed:compliance.yielded": 0.0,
+              "deed:defiance.failed": 0.0,
               "reconstruct": -0.4,
               "confer": -0.4,
               "open_case": -0.4,
@@ -8837,7 +8938,7 @@
               "utter": -0.7,
               "evade / defy": 0.7,
               "deed:compliance.failed": 0.35,
-              "deed:compliance.yielded": 0.0,
+              "deed:defiance.failed": 0.0,
               "construe": 0.7,
               "exchange": 0.6,
               "transfer": 0.6,
@@ -10418,6 +10519,8 @@
             "Record.exists"
           ],
           "writes_note": "v9 IN-12 step 10 (#453 \u00a79.3; K-19): `loop/effects_information.py::_eff_conceal` MINTS A `Record` OF KIND `cover` through `_mint_document` -- `terms` THE ACTOR, written by the effect whatever the act's `subject` (#453: *'`terms` = the actor, written by the effect whatever the act's `subject`'*); the Record's own id is the alias; the maker's `hold` opens with it; its stages are the mint's (`_declared_stages`, `H-80`'s default for a computed act), which MATTER matures. `forge`'s declaration, the one pair the mint writes as its declared write (the stages are wound inside it). WHAT THE COVER CHANGES IS ATTRIBUTION AFTERWARDS, NOT WITNESSING (K-19): `state/attribution.py::anchor_of` answers the cover's id at tier 1 for an act by a person holding a cover whose `terms` is himself while a stage is unmatured (`live_cover`), so the deposits about his later acts are about the alias and his knot-partners stop witnessing by key (`epistemic._ch_witness_key` tests `pid == anchor`); `seen.who` still names him for those present (`epistemic._term_who` reads the act). Ended by `destroy_record` or by its stages maturing (#453 \u00a78.1).",
+          "regard_sign": 0,
+          "regard_sign_note": "Workplan v17 CHOOSE/1 (change 10) [ASSUMPTION; medium; Jordan to correct; revert: delete the cell]: liking the one a question names is no reason to hide one's own name 'about' them, so the act reads no regard, as `forgive`'s does.",
           "emits": [
             "cover.assumed"
           ],
@@ -11195,13 +11298,13 @@
           ],
           "emits_on_refusal": {
             "draw": [
-              "compliance.yielded"
+              "defiance.failed"
             ],
             "sequence": [
               "compliance.impossible"
             ]
           },
-          "draw_note": "B28.03 (S1-B \u00a72): the `draw` clause's Event reports a LOST DRAW -- he could not bring himself to refuse -- not a refusal, so it writes nothing. WITNESS deposits it to the writ's issuer as it does the answer (`rosters.yaml: writ_answers`).",
+          "draw_note": "B28.03 (S1-B \u00a72): the `draw` clause's Event reports a LOST DRAW -- he could not bring himself to refuse -- not a refusal, so it writes nothing: the order stands, unanswered (ORDERS/3: `defiance.failed`, never a kind that reads as obedience). WITNESS deposits it to the writ's issuer as it does the answer (`rosters.yaml: writ_answers`).",
           "grade": "ruled",
           "writes_note": "B28.03 (S1-B \u00a72): DRAWN, AND STILL EMISSION-ONLY. A won defiance writes nothing: obeying and defying leave different worlds through `comply`'s `oblige` to the issuing seat, which a defiance never opens, and the defiance's consequence stays the READ below (the issuer's suspicion), which the answer reaching him (`rosters.yaml: writ_answers`) feeds wherever he stands. NOT TAKEN from S1-B: the defier's stance row against the issuer (a second carrier of what `person_q.suspicions` already reads, and a write would replace the writ the Event's claims are about with the defier's own field), the closing of his `hold` (`_eff_comply`'s docstring), and #453's K-24 split into a quiet `evade` (an `answer:<pid>` stage, `compliance.withheld` computed when read) and an open `defy`. [ASSUMPTION; medium; Jordan to correct; revert: an `_eff_evade_defy` writing S1-B's row.] BEFORE B28.03: per the term's own row. \u26a0 EMISSION-ONLY (v9 IN-09, restored at v10 REM-2B), as `comply`: `compliance.withheld` is the whole act (#453 `:511`, *'disobedience others see or miss'*); no `_eff_evade_defy` exists (the fold calls an effect only for a declared write, `ID-13`). THE CONSEQUENCE IS A READ, NOT A WRITE (B21.23): a witnessed defiance is folded into the issuer's suspicion of the defier by `queries/person_q.py::suspicions` (`ED-FA-0021`'s D6, `ED-IN-0047`), and `queries/world_q.py::recalls` opens a recall occasion at the threshold; the act writes nothing for it.",
           "refusal_note": "\u00a7E2 -- 'failure emits, never raises': a verb with a `requires` needs a refusal channel, or a failed precondition produces no Event, no witness and no arc. Refusal condition: as `comply`",
@@ -14367,6 +14470,8 @@
             "Record.exists"
           ],
           "writes_note": "`issue`'s and `petition`'s column: one `(Record, exists)` write through `_mint_document`, the one mint, with the surveyor's `hold` riding on the Record's receipt (admitted as `T-m`, `create_record`'s). The content is `faction_q.resolve`'s view AT THE MOMENT OF WRITING (`asdict`, fresh lists), keyed as `rosters.yaml: record_kinds.faction_sheet`, which `faction_q.py` checks against `Faction`'s fields at import. No `write_matrix.yaml` row is added; `faction.surveyed` joins `(Record, exists)`'s `emits:` in the same commit.",
+          "regard_sign": 0,
+          "regard_sign_note": "Workplan v17 CHOOSE/1 (change 10) [ASSUMPTION; medium; Jordan to correct; revert: delete the cell]: liking someone is no reason to draw up a sheet of what is theirs, so the act reads no regard, as `forgive`'s does.",
           "emits": [
             "faction.surveyed"
           ],
@@ -15594,7 +15699,7 @@
           "writes": [
             "Record.subject_matter"
           ],
-          "writes_note": "14-VM-C Edit 4: `loop/effects_army.py::_eff_discharge_troops` SENDS HOME troops through `armyrecord.apply`, `share` the band's `task_fraction`; a failed draw writes nothing and emits `discharge.balked`. A payload naming `cohort`, `troop_type` and `count` is one spoken command, bounded by the cap alone; none is the doctrine's step (what the army holds over its target, a cohort the seat may no longer levy sent home whole). [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
+          "writes_note": "14-VM-C Edit 4: `loop/effects_army.py::_eff_discharge_troops` SENDS HOME troops through `armyrecord.apply`, `share` the band's `task_fraction`; a failed draw writes nothing and emits `discharge.balked`. A payload naming `cohort`, `troop_type` and `count` is one spoken command, its count the band's share rounded up (v17 ARMY/2); none is the doctrine's step (what the army holds over its target, a cohort the seat may no longer levy sent home whole). [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
           "emits": [
             "army.discharged"
           ],
@@ -15665,7 +15770,7 @@
           "writes": [
             "Record.subject_matter"
           ],
-          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_order_unit` sets a unit's tactics through `armyrecord.apply` (`order`): the doctrine's step is, for each unit, the fields that differ from its doctrine row, and the army's footing the war wants; a Partial sets only the role and the posture of a unit, an Overwhelming clears `raw`. A failed draw writes nothing and emits `order.unheeded`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
+          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_order_unit` sets a unit's tactics through `armyrecord.apply` (`order`): the doctrine's step is, for each unit, the fields that differ from its doctrine row, and the army's footing the war wants; a Partial sets one field of a unit, the first ordered one that differs, an Overwhelming clears `raw`. A failed draw writes nothing and emits `order.unheeded`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
           "emits": [
             "army.ordered"
           ],
