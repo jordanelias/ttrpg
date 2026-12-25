@@ -2793,10 +2793,10 @@ def addressed_to(said, pid) -> bool:
     return pid in addressees_of(said)
 
 
-#: THE TWO ANSWERS TO A WRIT, as the kinds `comply` and `evade / defy` emit (the claims a witness of the answer holds). The one home:
-#: `WRIT_ANSWERED_KINDS`, just below, is these two as a set.
+#: THE ANSWERS TO A WRIT, as the kinds `comply`, `evade / defy` and a won `construe` emit (the claims a witness of the answer holds). The one home:
+#: `WRIT_ANSWERED_KINDS`, just below, is them as a set.
 COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD = "compliance.given", "compliance.withheld"
-WRIT_ANSWERED_KINDS = frozenset({COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD})      # the one spelling of the pair: `world_q` (the net) and `decision/choose.py::ANSWER_VERBS` import it
+WRIT_ANSWERED_KINDS = frozenset({COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, "terms.construed"})      # ORDERS/3: a won reading answers. The one spelling of them: `world_q` (the net) and `decision/choose.py::ANSWER_VERBS` import it
 
 
 def suspicions(p: Person, admit=None) -> dict:

@@ -8210,8 +8210,9 @@ if not any(PETITION_IGNORED_KIND in r.emits for r in VERB_TABLE.values()):
                       law="v12 B25.05 -- a neglect read as a deed is a kind the table declares")
 
 
-#: ED-FA-0059: what counts as not staying silent -- each `writ_answers` row's own answer kind and its lost try.
-_ORDER_ANSWER_KINDS = frozenset(k for v in WRIT_ANSWERS for k in (VERB_TABLE[v].emits[0], *VERB_TABLE[v].draw_kinds))
+#: ED-FA-0059: what counts as not staying silent -- each `writ_answers` row's own answer kind, and the lost try of a row that OBEYS (opens an `oblige`: he set out to do
+#: it and botched it). ORDERS/3: a lost try to defy is no answer, so the order stands and, run out, counts against him.
+_ORDER_ANSWER_KINDS = frozenset(k for v in WRIT_ANSWERS for k in (VERB_TABLE[v].emits[0], *(VERB_TABLE[v].draw_kinds if v in _OPENERS_FROM_EFFECTS.get("oblige", ()) else ())))
 
 
 def order_ignored_by(w: World, rid: str) -> Optional[tuple]:
