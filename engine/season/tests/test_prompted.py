@@ -75,19 +75,6 @@ def test_an_answer_named_by_another_operand_than_the_subject_names_the_opening_n
     assert all(origin.id not in e.causes for e in out), [e.causes for e in out]
 
 
-def test_a_mending_names_the_wearing_it_mends():
-    """A man who mends a worn site does it because it wore, not because of the last thing he heard, nor of a raid it was mended after."""
-    w0 = P.tiny_world()
-    raid = _opening(w0, "ev_raid", "site.damaged", "site_seam")
-    worn = _opening(w0, "ev_worn", "condition.worn", "site_seam")
-    origin, dep = _unrelated(w0)
-    q = Question("q", "claim_landed", (), "claim_other", classes=(("site_seam", "Worn"),), occasions=(("site_seam", "fabric"),))
-    w, d = _world(w0, q, raid, origin, dep, worn)
-    a = Act(id="a_mend", actor=ACTOR, verb="restore", payload={"subject": "site_seam"}, scene=SCENE)
-    out = _fold_one(w, d, a)
-    assert out and prompt_of(w, a) == worn.id, (prompt_of(w, a), [e.causes for e in out])
-
-
 def _as_candidate(a):
     ops = a.payload if isinstance(a.payload, dict) else {}
     return SimpleNamespace(verb=a.verb, subject=subject_of(a), operands=ops)

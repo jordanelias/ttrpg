@@ -8173,11 +8173,6 @@
             ],
             "Unfinished": [
               "site.built"
-            ],
-            "Worn": [
-              "condition.worn",
-              "site.ravaged",
-              "site.damaged"
             ]
           }
         },
