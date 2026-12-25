@@ -8,7 +8,7 @@ from ..data import tensions
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop import matter
 from ..queries import world_q
-from ..state.carriers import Tenure
+from ..state.carriers import Site, Tenure
 from ..state.world import WriteClass
 
 
@@ -38,6 +38,7 @@ def _barrier(w, d):
 def test_an_arrival_in_broken_ground_costs_one_band_once_and_locked_ground_none():
     w, ground, (a, b, c) = _world()
     assert {"snapped_ground", "oscillating_ground", "locked_ground"} <= set(ground)
+    w.sites["s_probe_territory"] = Site("s_probe_territory", "terr_T15", "oscillating_ground", 1000)      # what the `wound:` row becomes at SPR-1
     d = SeasonDriver(w)
     before = {p: w.persons[p].body for p in (a, b, c)}
     _move(w, a, ground["snapped_ground"])
@@ -49,7 +50,7 @@ def test_an_arrival_in_broken_ground_costs_one_band_once_and_locked_ground_none(
         assert w.persons[p].body == max(f for f in floors if f <= before[p]) - 1, p
         told = [o.value for e in w.log for o in e.observed or () if (o.subject, o.predicate) == (p, "body")]
         assert told and told[-1] == w.persons[p].body, "who stands with him learns he is hurt"
-    assert w.persons[c].body == before[c], "locked ground does no harm"
+    assert w.persons[c].body == before[c], "locked ground does no harm, though the territory around it trembles"
     after = {p: w.persons[p].body for p in (a, b)}
     _barrier(w, d)
     assert all(w.persons[p].body == after[p] + w.fixtures.get("recovery_step") for p in (a, b)), "once per arrival: the next season he only mends"

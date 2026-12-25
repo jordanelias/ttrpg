@@ -15,14 +15,8 @@ INDIVIDUATION IS A REFUSAL"*): a `dispatch` naming an id the world does not hold
 
 from __future__ import annotations
 
-from functools import lru_cache
-
-from engine.substrate.descriptors import HERITAGES
-
-from ..data import files
+from ..data import cast
 from ..data.matrix import Step
-from ..data.rosters import load_yaml
-from ..gaps import Unspecified
 from ..queries import world_q
 from ..state.attribution import causing_act
 from ..state.carriers import Person, Rung, Tenure, generated_attributes
@@ -37,27 +31,6 @@ from .resolve import PERSON_DEMANDED
 
 
 # -- NAM-1 (v17 W02): WHO A NEW PERSON IS CALLED ------------------------
-NAME_PARTS = ("given", "family")
-
-
-@lru_cache(maxsize=None)
-def name_lists() -> dict:
-    """`{heritage: {"given": [...], "family": [...]}}` from `references/names_by_heritage.yaml`. Refused: a key set
-    that is not the registry's five heritages, a row that is not the two lists, an empty list, a name twice in one."""
-    raw = load_yaml(files.NAMES_BY_HERITAGE_YAML.read_text(encoding="utf-8")) or {}
-    ok = set(raw) == set(HERITAGES) and all(
-        isinstance(row, dict) and set(row) == set(NAME_PARTS)
-        and all(isinstance(v, list) and v and all(isinstance(n, str) and n for n in v) and len(set(v)) == len(v)
-                for v in row.values())
-        for row in raw.values())
-    if not ok:
-        raise Unspecified(
-            "`names_by_heritage.yaml`", "references/names_by_heritage.yaml",
-            needs=f"exactly the heritages {', '.join(HERITAGES)}, each with non-empty lists {NAME_PARTS} of distinct names",
-            law="NAM-1 -- a name list that does not cover the heritage roster names nobody of the missing heritage")
-    return raw
-
-
 def _heritage_at(w, at: str):
     """THE HERITAGE OF THE CROWD LIVING WHERE A PERSON IS MINTED, or `None`. A crowd is a `Person` at weight > 1 whose
     residence is in the rung or under it. The heaviest wins, then the first by id; a crowd with no heritage (a guard)
@@ -82,8 +55,8 @@ def _heritage_at(w, at: str):
 def _name_of(world_seed: int, pid: str, heritage: str) -> str:
     """A function of (seed, person id, heritage) alone: one keyed draw per list, so a longer list moves only its own."""
     draw = draw_factory(world_seed, lambda: 0)
-    lists = name_lists()[heritage]
-    return " ".join(draw(pid, f"name.{part}").pick(lists[part]) for part in NAME_PARTS)
+    lists = cast.names_of(heritage)
+    return " ".join(draw(pid, f"name.{part}").pick(lists[part]) for part in cast.NAME_PARTS)
 
 
 # -- CENSUS -- shares WITNESS's join (S29) ------------------------------

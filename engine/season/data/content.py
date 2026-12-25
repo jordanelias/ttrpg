@@ -1,6 +1,6 @@
-"""`season.data.content` -- THE ONE LOADER of `offences.yaml`, `order_kinds.yaml` and `content_ids.yaml` (X1, X2).
+"""`season.data.content` -- THE ONE LOADER of `offences.yaml` and `order_kinds.yaml` (X1).
 
-It reads and validates. `queries/person_q.py::charge_offence` reads the offence rows (v17 CRT-1); no step reads the order or content-id rows yet (K08). A key outside the schema, an id met twice, a row whose id is not in its
+It reads and validates. `queries/person_q.py::charge_offence` reads the offence rows (v17 CRT-1); no step reads the order rows yet (K08). A key outside the schema, an id met twice, a row whose id is not in its
 file's `ids:`, a sentence the game cannot perform and a deed that is no verb are refused by name.
 """
 from __future__ import annotations
@@ -9,13 +9,13 @@ from dataclasses import dataclass
 from typing import Optional
 
 from . import files
-from .rosters import load_yaml, require_member, roster
+from .rosters import load_yaml, require_member
 from .verbs import VERB_TABLE
 from ..gaps import Forbidden, Unspecified
 
-OFFENCES_YAML, ORDER_KINDS_YAML, CONTENT_IDS_YAML = files.OFFENCES_YAML, files.ORDER_KINDS_YAML, files.CONTENT_IDS_YAML
+OFFENCES_YAML, ORDER_KINDS_YAML = files.OFFENCES_YAML, files.ORDER_KINDS_YAML
 SENTENCES = ("custody", "ban")   # [JUSTIFIED: 13_content.md D1 -- the two sentences the game can perform today]
-_LAW = "X1 -- the offence list, the order kinds and the agreed ids are closed shapes; a misspelt key is refused, never skipped"
+_LAW = "X1 -- the offence list and the order kinds are closed shapes; a misspelt key is refused, never skipped"
 
 
 @dataclass(frozen=True)
@@ -87,17 +87,6 @@ def parse_order_kinds(doc) -> tuple:
     return tuple(out)
 
 
-def parse_content_ids(doc) -> dict:
-    """`{seats, places, occasions: (id, ...), cards: (id, ...)}`; an id is met once within its list, a card id once across the families."""
-    where = "content_ids.yaml"
-    _keys(doc, ("seats", "places", "cards", "occasions"), where)
-    cards = doc.get("cards")
-    _keys(cards, tuple(roster("card_families")), f"{where}: cards")
-    out = {k: _ids(doc.get(k), f"{where}: {k}") for k in ("seats", "places", "occasions")}
-    out["cards"] = _ids([c for family in cards.values() for c in family], f"{where}: cards")
-    return out
-
-
 _CACHE: dict = {}
 
 
@@ -115,10 +104,6 @@ def order_kinds() -> tuple:
     return _cached("order_kinds", lambda: parse_order_kinds(load_yaml(ORDER_KINDS_YAML.read_text(encoding="utf-8"))))
 
 
-def content_ids() -> dict:
-    return _cached("content_ids", lambda: parse_content_ids(load_yaml(CONTENT_IDS_YAML.read_text(encoding="utf-8"))))
-
-
 def load() -> tuple:
     """`data.load_all`'s handle on this loader."""
-    return offences(), order_kinds(), content_ids()
+    return offences(), order_kinds()

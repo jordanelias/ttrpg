@@ -54,7 +54,7 @@ settlements:
   S-014:   # Ehrenfeld: the Löwenritter's citadel and the Risk Breakers'
     buildings:
       - {slug: citadel, name: "Citadel", quarter: ward, serves: ["Löwenritter"]}
-      - {slug: risk_breaker_barracks, name: "Risk Breaker Barracks", quarter: muster_field, serves: ["Löwenritter"]}
+      - {slug: risk_breaker_barracks, name: "Risk Breaker Barracks", quarter: muster_field, serves: [Crown]}
       - {slug: safe_house, name: "Safe House", quarter: ward, serves: [Crown]}
   S-015:   # Nordhain: military-hinge support village
     buildings:

@@ -161,6 +161,7 @@ def load() -> dict:
         faction_of(r), pursuits_of(r), conviction_of(r), thread_sensitivity_of(r), attributes_of(r), heritage_of(r), traits_of(r)
         manner_offset_of(r, bound), relations_of(r), kin_of(r), unaware_of(r), capabilities_of(r), capability_of(r, pool), title_of(r)
         goals_of(r), beliefs_of(r)
+    names_of(HERITAGES[0])
     return rows
 
 
@@ -420,6 +421,31 @@ def heritage_of(r: dict) -> Optional[str]:
         f"cast row {(r or {}).get('id', '?')}: heritage {v!r} is none of {', '.join(HERITAGES)}",
         "references/descriptor_registry.yaml", needs=f"one of {', '.join(HERITAGES)}, or no key",
         law="CR-30 -- a heritage outside the registry's roster is refused at build")
+
+
+NAMES_BY_HERITAGE_YAML = files.NAMES_BY_HERITAGE_YAML
+NAME_PARTS = ("given", "family")
+_NAMES: Optional[dict] = None
+
+
+def names_of(heritage: str) -> dict:
+    """NAM-1: `{"given": [...], "family": [...]}`, what a person of `heritage` minted in play may be called (`loop/census.py::_name_of`), from
+    `references/names_by_heritage.yaml`, read once and kept. Refused: a key set that is not the registry's five heritages, a row that is not the
+    two lists, an empty list, a name twice in one."""
+    global _NAMES
+    if _NAMES is None:
+        raw = load_yaml(NAMES_BY_HERITAGE_YAML.read_text(encoding="utf-8")) or {}
+        ok = isinstance(raw, dict) and set(raw) == set(HERITAGES) and all(
+            isinstance(row, dict) and set(row) == set(NAME_PARTS)
+            and all(isinstance(v, list) and v and all(isinstance(n, str) and n for n in v) and len(set(v)) == len(v) for v in row.values())
+            for row in raw.values())
+        if not ok:
+            raise Unspecified(
+                "`names_by_heritage.yaml`", "references/names_by_heritage.yaml",
+                needs=f"exactly the heritages {', '.join(HERITAGES)}, each with non-empty lists {NAME_PARTS} of distinct names",
+                law="NAM-1 -- a name list that does not cover the heritage roster names nobody of the missing heritage")
+        _NAMES = raw
+    return _NAMES[heritage]
 
 
 def traits_of(r: dict) -> frozenset:

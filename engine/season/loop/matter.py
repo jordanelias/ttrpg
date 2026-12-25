@@ -744,20 +744,21 @@ def _lower_body(w: "World", token: Token, pid: str, person, after: int, cause: s
     return _crossings(w, pid, floors, was, person.body, fell.id if fell else None)
 
 
-#: E05a (v17 DRW-3): THE GROUND THAT DOES HARM, the Southernmost's snapped and oscillating kinds (SIT-1 (b)). Locked ground does none.
-HARMFUL_GROUND = ("snapped_ground", "oscillating_ground")
+#: E05a (v17 DRW-3): THE SOUTHERNMOST'S GROUNDS (SIT-1 (b)) AND WHETHER ARRIVING ON EACH DOES HARM. Locked ground does none.
+GROUND_HARMS = {"locked_ground": False, "snapped_ground": True, "oscillating_ground": True}
 
 
 def _arrival_harm(w: "World", token: Token) -> list:
     """WHOEVER'S STAY IN HARMFUL GROUND BEGAN THIS LAST SEASON IS LOWERED ONE BAND OF BODY, once per arrival, by the kind of ground and nobody
-    exempt. An arrival is a live `contain` edge opened in the season just ended, into ground other than the ground he last stood in; a person with
+    exempt. An arrival is a live `contain` edge opened in the season just ended, into ground other than the ground he last stood in, the ground a rung
+    stands on being the nearest one at or above it (locked ground inside a trembling territory stays locked); a person with
     no earlier edge came from nowhere (placed there when the world was made, or minted there) and is not harmed, and one whose last place was razed
     long since came from somewhere and is. One band: to just under the highest body floor he stands at; a man already under every floor is not
     lowered, and harm never takes a body to nothing. The write carries the `(pid, "body", v)` Observation the mend's does, so who stands with him
     sees him hurt. He mends from the next season as anyone does. One who goes in and comes out within a season is not harmed.
     [ASSUMPTION; Jordan to correct]"""
-    harmful = {s.rung for s in w.sites.values() if s.kind in HARMFUL_GROUND}
-    if not harmful:
+    harms = {s.rung: GROUND_HARMS[s.kind] for s in w.sites.values() if s.kind in GROUND_HARMS}
+    if not any(harms.values()):
         return []
     then, into, last = w.tick - 1, {}, {}
     for t in w.tenures:
@@ -768,11 +769,11 @@ def _arrival_harm(w: "World", token: Token) -> list:
                 into[t.subject] = t.object
         elif t.subject not in last or t.until >= last[t.subject].until:
             last[t.subject] = t
-    ground = lambda rung: next((r for r in ancestry(w, rung) if r in harmful), None)
+    ground = lambda rung: next((r for r in ancestry(w, rung) if r in harms), None)
     floors, out = w.fixtures.get("band_floors").get("body", {}), []
     for pid in sorted(into):
         here = ground(into[pid])
-        if here is None or pid not in last or ground(last[pid].object) == here:
+        if here is None or not harms[here] or pid not in last or ground(last[pid].object) == here:
             continue
         person = w.persons[pid]
         floor = max((f for f in floors.values() if f <= person.body), default=None)
@@ -1292,6 +1293,9 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             mended = _write_body(w, token, pid, person, after, body_observed(pid, after))
             emitted.extend(_crossings(w, pid, floors_body, was, person.body, mended.id if mended else None, rising=True))
 
+    # E05a: HARM ON ARRIVAL, after every mend of this barrier, so the band lost is still lost when he next chooses (before the mends it was made good at once).
+    emitted.extend(_arrival_harm(w, token))
+
     # -- A FED, HOUSED, QUIET COHORT REGROWS (B12b.38, `07_SE_population_regrowth_B` (a)-(c); closes CR-08's rising half) ----------
     # `regrow_seasons` 0 is THE CONTROL: no read, no write. Otherwise a cohort at full body (`condition_scale`), housed (`residence_of`), fed in full this season (not in
     # `short_by_person`, not among `sub.falls`), with no `body.changed` or `weight.changed` written on it for `regrow_seasons` seasons (`world_q.quiet_since`) and with room
@@ -1366,10 +1370,6 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 emitted.extend(_crossings(w, pid, floors_body, was, person.body, fell.id if fell else None))
                 if kills:
                     _die(w, token, pid, cause=fell.id if fell else None)
-
-    # E05a: HARM ON ARRIVAL, after every mend of this barrier, so the band lost is still lost when he next chooses, and after the spells, so an illness meets the body he
-    # came with (a Failure kills only a man already weakened, and one season's arrival is not that).
-    emitted.extend(_arrival_harm(w, token))
 
     # ⚠ v9 IN-07 E3: THE YIELD AND CREDIT ARITHMETIC -- per Site whose own
     # `rung` is this rung, per `SITE_YIELD` base, the condition- and `season_factor`-scaled `int(...)`,
