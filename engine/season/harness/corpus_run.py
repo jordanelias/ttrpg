@@ -1724,7 +1724,7 @@ def run_case(case: dict, seed: int = 0, lane: str = "NPC", seasons_cap: int | No
                     seasons=n, why=f"{type(e).__name__}: {e}", checks={"R1": False})
     except (ShapeGap, Unspecified, Forbidden, NoProducer) as e:
         if w is None and not (setup or {}).get("prehistory"):
-            raise                             # refused with no opening act to blame: the builder's own break, not this case's gap
+            raise                             # a refused build of a case with no opening acts still raises (`test_scale_of_rung`)
         return dict(id=cid, scale=scale, status="DESIGN-GAP", executed=[], refused=[],
                     seasons=n, why=f"{type(e).__name__}: {e}", checks={"R1": False})
     # REM-10: `refused` reads the ACT STORE, not the fold set -- a contested act refused at admission is
