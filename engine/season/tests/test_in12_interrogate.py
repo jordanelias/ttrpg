@@ -37,7 +37,7 @@ from ..loop.driver import resolvable_verbs
 from ..queries import world_q
 from ..state.carriers import Question, Tenure
 from .test_in10_record_operands import _acts, _formed, _hold_document
-from .test_in12_arrest import DUKE, FAR, PRISONER, SEAT, WATCH, WATCHMAN, _act, _fold, _kinds, _world
+from .test_in12_arrest import DUKE, FAR, PRISONER, SEAT, WATCH, WATCHMAN, _act, _fold, _kinds, _stand, _world
 
 BANDS = ("Overwhelming", "Success", "Partial", "Failure")
 PETITION = "rec:pt_charge"
@@ -126,6 +126,7 @@ def test_in12_interrogate_planted_failure_the_gate_clause_is_what_admits_it():
 def test_in12_interrogate_the_custodian_forms_it_and_the_seam_emits_a_confession_kind():
     w, d = _world(pool_default=30)
     _custody(w)
+    _stand(w, DUKE, "Hh")     # v17 COURTS/2: he questions the man he is with
     _charge(w)
     q = _duke_question(w)
     assert (PRISONER, DETAINEE_CLASS) in q.classes, q.classes
@@ -141,6 +142,17 @@ def test_in12_interrogate_the_custodian_forms_it_and_the_seam_emits_a_confession
     assert _kinds(out)[0].startswith("confession.") and draws == 1, (_kinds(out), draws)
 
 
+def test_courts2_the_questioner_must_be_with_the_prisoner():
+    """v17 COURTS/2: from another town the questioning is refused before any draw; with him, it is drawn."""
+    w, d = _world(pool_default=30)
+    _custody(w)
+    _charge(w)
+    for key, rung, refused in (("far", "S", True), ("near", "Hh", False)):
+        _stand(w, DUKE, rung)
+        out, draws = _fold_counting(w, d, _act(key, "interrogate", DUKE, SEAT, subject=PRISONER, questioning="calm"))
+        assert (_kinds(out) == ["interrogation.refused"]) is refused and (draws == 0) is refused, (key, _kinds(out), draws)
+
+
 def test_in12_interrogate_a_pressed_interrogation_files_the_stage_and_costs_the_prisoners_regard():
     """B26.01 close finding: the `press` Candidate's `Change` mixed a named-kind subject (the case file) with a plain one (the prisoner), which the instrument refuses (H-141): a pressed
     interrogation raised at every engaged band while the `calm` one folded. Folded here at each engaged band; the `calm` fold is the control (it writes no stance row)."""
@@ -150,6 +162,7 @@ def test_in12_interrogate_a_pressed_interrogation_files_the_stage_and_costs_the_
         for which, name in ((0, "calm"), (1, "press")):
             w, d = _world(pool_default=30)
             _custody(w)
+            _stand(w, DUKE, "Hh")     # v17 COURTS/2: he questions the man he is with
             _charge(w)
             cands = _interrogations(w, _duke_question(w))
             (act,) = [a for a in _acts(w, DUKE, cands[which:which + 1]) if a.verb == "interrogate"]

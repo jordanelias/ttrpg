@@ -299,6 +299,36 @@ def test_in12_5_arrest_opens_custody_on_the_issuing_seat_blocks_move_and_pardon_
         == list(VERB_TABLE["pardon"].refusal_for(WRITE_CLAUSE))
 
 
+def _stand(w, who, rung):
+    """`who` stands at `rung` now: the live `contain` closes and one opens there."""
+    for t in w.tenures:
+        if t.kind == "contain" and t.subject == who and t.live:
+            t.until = w.tick
+    w.add_tenure(Tenure(f"t_stand_{who}_{rung}_{len(w.tenures)}", who, rung, "contain", since=w.tick))
+
+
+def test_courts2_an_officer_arrests_only_a_man_he_is_with():
+    """v17 COURTS/2: an officer in another town is refused; one who travelled there is not."""
+    w, d = _world()
+    _warrant_to_watchman(w, d)
+    _stand(w, WATCHMAN, "S")                                                  # the prisoner stays in the hearth
+    out = _fold_at(w, d, "Success", _act("a_far", "arrest", WATCHMAN, WATCH, subject=PRISONER))
+    assert _kinds(out) == ["arrest.refused"] and not _restraints(w), _kinds(out)
+    _stand(w, WATCHMAN, "Hh")
+    out = _fold_at(w, d, "Success", _act("a_near", "arrest", WATCHMAN, WATCH, subject=PRISONER))
+    assert _kinds(out) == ["arrest.made"] and _restraints(w), _kinds(out)
+
+
+def test_courts2_a_warrant_is_issued_only_by_a_seat_that_may_judge_the_man():
+    """v17 COURTS/2: the Duke's bench (scope `D`) warrants a man of the duchy and none outside it."""
+    w, d = _world()
+    w.persons[WATCHMAN].tenures.append(Tenure("t_oath_w", WATCHMAN, SEAT, "oblige", since=0))
+    out = _fold_at(w, d, "Success", _act("w_out", "warrant", DUKE, SEAT, subject=FAR, to=WATCHMAN))
+    assert _kinds(out) == ["warrant.refused"], _kinds(out)
+    out = _fold_at(w, d, "Success", _act("w_in", "warrant", DUKE, SEAT, subject=PRISONER, to=WATCHMAN))
+    assert _kinds(out) == ["warrant.issued"], _kinds(out)
+
+
 def test_in12_5_control_no_held_warrant_no_custody():
     """CONTROLS, each one change from the admitted arrest: the warrant names another man; the watchman
     holds no warrant at all (the Duke keeps his); a prisoner outside the watch's purview."""

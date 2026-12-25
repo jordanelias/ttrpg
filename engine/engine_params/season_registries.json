@@ -11089,12 +11089,22 @@
           "opposed_attribute": "attr.body.strength",
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
           "beneficiary_note": "#453 \u00a79.1: `none` -- custody is taken AGAINST the prisoner and FOR the seat that issued the warrant (K-17/K-52), an Office no Candidate carries; `seize`'s and `revoke`'s shape.",
-          "requires": "the subject is a person",
+          "requires": "the subject is a person, and the officer is with them",
           "requires_typed": {
-            "form": "existence",
-            "of": "subject",
-            "kind": "Person",
-            "conjunct": "party"
+            "all": [
+              {
+                "form": "existence",
+                "of": "subject",
+                "kind": "Person",
+                "conjunct": "party"
+              },
+              {
+                "form": "relation",
+                "of": "subject",
+                "relation": "with",
+                "conjunct": "presence"
+              }
+            ]
           },
           "requires_typed_note": "v9 IN-12 step 5 -- #453 \u00a79.1's cell, one conjunct: *'`existence` of `subject` kind Person (conjunct `party`)'*. \u26a0 THE WARRANT IS NOT A CONJUNCT, AND THAT IS THE ROW'S OWN TEXT (*'The warrant is not a stem'*): a Record's content, which no form of the grammar reads and no gate basis may (K-52). Person-side it is `rosters.yaml: warrant_sourced` (`arrest: dispensation`, `seize`'s line beside it) -- `arrest` forms only on a `subject` a dispensation he holds, or one addressed to him that he has heard of (`world_q.warrants_for`, `14_VERBS_PHYSICAL_A`), names (`decision/options.py::opening_set`); world-side the effect (`loop/effects_information.py::_eff_arrest`) reads the same warrant through `warrants_for` and declines an act whose actor holds or has heard none (`arrest.refused`, the `write` clause). The seat's authority is the gate's `warrant` basis (`state/gate.py::may_warrant`), asked by the effect before it builds the edge, so an admitted act is never killed at the gate.",
           "counterparty": "subject",
@@ -11134,6 +11144,9 @@
               "arrest.unauthorized"
             ],
             "party": [
+              "arrest.refused"
+            ],
+            "presence": [
               "arrest.refused"
             ],
             "write": [
@@ -12854,6 +12867,12 @@
                 "form": "own_ledger",
                 "of": "subject",
                 "conjunct": "terms"
+              },
+              {
+                "form": "basis",
+                "of": "subject",
+                "basis": "bench",
+                "conjunct": "standing"
               }
             ]
           },
@@ -12900,6 +12919,9 @@
               "warrant.refused"
             ],
             "terms": [
+              "warrant.refused"
+            ],
+            "standing": [
               "warrant.refused"
             ],
             "write": [
