@@ -183,3 +183,11 @@ def test_prehistory_goes_through_the_fold_and_a_refusal_fails_the_build(tmp_path
     with pytest.raises(Forbidden) as red:
         C.build_case(_case(), 0, refused)
     assert "refused prehistory act 0" in str(red.value) and "arrest.unauthorized" in str(red.value)
+
+
+def test_run_case_files_a_case_whose_build_is_refused_and_does_not_raise(tmp_path, monkeypatch):
+    refused = _overlay(tmp_path, monkeypatch, {"setup": _realm(prehistory=[{"actor": "p_npc_087", "verb": "arrest", "subject": "p_npc_088"}])})[CASE]
+    monkeypatch.setitem(C.AUTHORED, CASE, refused)
+    r = C.run_case(_case(), 0, "NPC", 1)
+    assert r["status"] == "DESIGN-GAP" and r["checks"] == {"R1": False}                  # filed as this case's gap, never as passing
+    assert "refused prehistory act 0" in r["why"] and "arrest.unauthorized" in r["why"]
