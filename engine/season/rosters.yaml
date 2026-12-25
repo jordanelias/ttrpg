@@ -682,8 +682,8 @@ rosters:
       is still the last tiebreak.
       `asked` (v12 B25.14, `14_VERBS_SOCIAL2_C_case_question_confession` §3; [ASSUMPTION; medium; Jordan to correct; revert: drop the value and
       `questions_for`'s asked loop]): A PERSON ASKED A QUESTION ATTENDS TO IT -- one question per `interview.asked` claim his own ledger holds of
-      himself this tick (`queries/world_q.py::questions_for`), about the topic the interview carried; ordered after `claim_landed` and before
-      `need`, which `attention_key` reads as the tiebreak within a tier (a source added later takes its tier from its referents).
+      himself this tick or the last and not yet answered (`queries/world_q.py::asked_questions`), about the topic the interview carried; `attention_key`
+      puts it just below a summons (v17 PROMPTS/2); the roster's order (after `claim_landed`, before `need`) breaks a tie.
     values: [claim_landed, asked, need]
 
   utter_mood_by_source:
@@ -5819,6 +5819,9 @@ rosters:
     # he stands is a fall) is answered by `restore`, which forms only on `Worn`, a class `fabric_known` alone stamps. It replaces the `crossed` -> `restore` row, which could
     # name no `restore` this one does not (`crossed_sites` stamps `Site`, on which no `restore` forms). [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     fabric:      {answered_by: [restore]}
+    # PROMPTS/2 (v17 part 3 §6): A QUESTION PUT TO HIM. `asked` is `world_q.asked_questions`' topic, stamped on the asked question alone; `tell` and `lie` there fan to the
+    # asker (`decision/options.py::operand_bags`). Silence stays possible: the term adds worth, it forces no act. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    asked:       {answered_by: [tell, lie]}
 
   # v12 B26.09 (`14_VERBS_MATERIAL_D` §3): WHICH PAPERS A `forge` COPIES, and WHICH KEY OF EACH THE COPY FALSIFIES. Read by `data/rosters.py` (`FORGEABLE_KINDS`, `FORGED_KEY`, refused at
   # import against `record_kinds`' key lists), by `queries/world_q.py::papers_held` (the held papers `forge` forms on) and by `loop/effects_information.py::_eff_forge` (the key set to `to`).
