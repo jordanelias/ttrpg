@@ -344,7 +344,7 @@ def strike(record: dict, name: str, cohort: str, kind: str, count, tick=None) ->
 
 def rested(stamina_left: float) -> float:
     """B22.03: the share of full stamina a unit enters a SECOND field at, the share it ended its first with plus one lull's recovery (`fatigue.lull_recover`, the stamina a column block
-    regains at a lull, on the 0..`STAMINA_MAX` scale), capped at 1. The one place the lull's amount is put on the share scale; the host reads it by role."""
+    regains at a lull, on the 0..`STAMINA_MAX` scale), capped at 1. What the men carry does not slow this rest, as it slows the lull's (`percell.carry_fatigue`): owed when `fatigue.carry` is turned on. The one place the lull's amount is put on the share scale; the host reads it by role."""
     return min(1.0, float(stamina_left) + _troops.fatigue()['lull_recover'] / STAMINA_MAX)
 
 

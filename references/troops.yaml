@@ -18,10 +18,10 @@
 # stock a body starts with): B19.21 moved them here from `VOLLEY_MIN_RANGE`, `VOLLEY_MAX_RANGE` and `MB_VOLLEYS_START` (`config.py`).
 #
 # A SECOND WEAPON (Jordan, 2026-11-12: "a unit can carry different weapons, but carrying more raises fatigue cost and lowers movement speed"; again 2026-12-25). ONE RULE over any troop type,
-# primary and secondary: a row that names a `secondary` carries both, and the arm not in hand is charged by the function a person's kit is charged by (`engine/substrate/combat_kit.py::carry_factors`,
+# primary and secondary: a row that names a `secondary` carries both, and the arm not in hand is charged by a person's own rule: the same demand (`engine/substrate/combat_kit.py::carry_demand_of`) at the duel's own prices (`carry_factors`,
 # over the arm's mass, the row's armour and its `strength`). `tools/export_troops.py` works the two prices out for every row and writes them as `carry`: how much faster the men tire (and more slowly
-# rest), and how much shorter their step; armour is charged by the same function, so a row whose `strength` is under its armour's demand pays for that too. The unit fights with the arm IN HAND, `primary` until an order says `in_hand: secondary`; the change costs a tick. The two rows that carry two are
-# `pikes_with_swords` and `archers_with_spears`. No figure here is a historical one: 1 to 2 kg carried costs a walking man one or two parts in a hundred (`proposals/2026-12-25-unit-roster.md` section 9).
+# rest), and how much shorter their step; armour is charged by the same function, so a row whose `strength` is under its armour's demand pays for that too. The unit fights with the arm IN HAND, `primary` until an order says `in_hand: secondary`; the change costs a tick. The rows that carry two are
+# `pikes_with_swords`, `archers_with_spears` and `archers_with_swords`. No figure here is a historical one: 1 to 2 kg carried costs a walking man one or two parts in a hundred (`proposals/2026-12-25-unit-roster.md` section 9).
 #
 # CONTENT FOR JORDAN (authored seeds, not decisions of this file): every `mass_kg` is a seed at memory grade but the pike's (2 to 3 kg: Historisches Lexikon der Schweiz, "Langspiess"); every
 # `strength` is the carry demand of the row's own armour (personal combat's `ARMOR_DEMAND`: none 0, light 5/3, medium 10/3, heavy 5) to the hundredth above, so a type carrying only its primary pays
@@ -499,7 +499,7 @@ troops:
     {skill: 4, discipline: 3, morale: 4, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: heavy_blunt, secondary: null, armour: medium, roles: [Push, Hold],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
-  # Two kinds that carry a second weapon (Jordan's own examples, 2026-12-25): each is the row it is named for, with another arm carried. They tire faster, rest more slowly and march a shorter
+  # Three kinds that carry a second weapon (Jordan's own examples: 2026-12-25, and "Archers carry arming swords too", 2026-11-12): each is the row it is named for, with another arm carried. They tire faster, rest more slowly and march a shorter
   # step than that row, and gain the second arm: when an order puts it in their hands, and, for a pike, at a struck side without one. [ASSUMPTION; Jordan to correct: the rows; revert: delete the row]
   # pikes_with_swords: the men struck at the side draw swords, where pikes alone leave them a dagger; the front keeps its pikes level.
   pikes_with_swords:
@@ -510,6 +510,11 @@ troops:
   archers_with_spears:
     {skill: 3, discipline: 3, morale: 3, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: bow, secondary: spear, armour: light, roles: [VolleyLine, Hold],
+     training_site: archery_range, min_site_condition: 0.0, upkeep: 0}
+  # archers_with_swords: the same with an arming sword, lighter to carry than the spear and worse in the fight. Same order.
+  archers_with_swords:
+    {skill: 3, discipline: 3, morale: 3, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
+     cell_cap: 100, depth: 2, primary: bow, secondary: arming, armour: light, roles: [VolleyLine, Hold],
      training_site: archery_range, min_site_condition: 0.0, upkeep: 0}
   # The unmustered body of a side with no army Record, carrying the literals that side lends it today
   # (`massbattle._SEASON_FORCE_POWER` 4, `_MVP_UNIT_COMMAND['discipline']` 5). It has no `morale` (`_weighted_unit` sets

@@ -1,6 +1,6 @@
 # Units a player can raise: what Valoria had, what it gains, what it cannot build yet
 
-## Status: PROPOSED (2026-12-25). Lane: MB. Reference only: the content is in `references/troops.yaml` (four new rows; one word on `light_infantry`; the pike's weight and sidearm; and `strength` lowered on ten older rows, section 8) and, for the
+## Status: PROPOSED (2026-12-25). Lane: MB. Reference only: the content is in `references/troops.yaml` (five new rows; one word on `light_infantry`; the pike's weight and sidearm; a mark on each class of weapon for serving to the front only; and `strength` lowered on ten older rows, section 8) and, for the
 second weapon, the mass-battle module.
 
 Jordan, 2026-12-25: *"if relevant, design army units that are our parallels to what you can build in romance of the three kingdoms series so that we have content"*.
@@ -90,7 +90,7 @@ Read off the realm as built (seed 0), then done through the season's own acts:
 | Crown (Valorsmark) | Lowenskyst Fortress, Ehrenfeld | the King raised armoured foot at Lowenskyst, formed a unit and filled it (756 men) |
 | Crown | Ehrenfeld | the King raised pikes with swords, formed a unit and filled it (400 men). At Lowenskyst the people shirked that levy three times running, which is a draw any levy may meet |
 | Hafenmark | Spartfell Fortress | the Duchess raised hammermen at Spartfell, formed a unit and filled it (426 men) |
-| nobody yet | nowhere: `archers_with_spears` need an archery range, as every archer does, and none stands at the start | refused at Spartfell. A range must be built first |
+| nobody yet | nowhere: `archers_with_spears` and `archers_with_swords` need an archery range, as every archer does, and none stands at the start | the first was refused at Spartfell. A range must be built first |
 | Varfell, Church | nowhere yet: no barracks | refused, as every trained kind is refused there. The `build` act takes a barracks (10 timber, 10 ore); that was read, not run |
 | Löwenritter, Guilds, Altonia, Restoration Movement | nowhere: their leaders may levy no one | the same for every kind |
 
@@ -100,7 +100,7 @@ Four limits, each true of the older kinds already:
   Changing which kinds those armies raise would change every Crown and Hafenmark army; that is left for a ruling.
 - **An unnamed discharge sends them home.** A commander who discharges troops without naming a kind sends away every kind his doctrine would not have raised.
 - **An unnamed order sends light infantry back into the line.** The commander's own ordering step gives every unit its kind's usual role, which for barracks foot is none.
-  The same step clears its standing orders, so archers with spears lose the order to take the spears up, and with it most of their fields (section 8). Give the order last.
+  The same step clears its standing orders, so archers with a second weapon lose the order to take it up, and with it most of their fields (section 8). Give the order last.
 
 The shipped world does not move: with and without this change the whole state of the realm, compared by one checksum, is the same as built and after one played season (seeds 0 and 1).
 
@@ -137,27 +137,29 @@ already win those fields); crossbows in medium armour (stronger than `crossbow`,
 **The ruling.** Jordan, 2026-11-12 (`proposals/2026-11-12-subsystem-audit-suite/AUDIT_BRIEF.md`, "Mixed weapons per unit, with a cost"): a unit may carry a second weapon; carrying more raises its fatigue and lowers its speed; the gain is
 "pike formation against a charge, swords when the line closes or breaks"; one rule for any kind of troop, first weapon and second weapon, the same as for a person's kit. Before this change the troop file had a column for a second weapon and nothing in the battle read it.
 
-**The rule, as built.** A kind that names a second weapon carries both. What it is not holding is charged by the function a person's kit is charged by (`engine/substrate/combat_kit.py::carry_factors`), from the weapon's weight, the armour and
+**The rule, as built.** A kind that names a second weapon carries both. What it is not holding is charged by a person's own rule (`engine/substrate/combat_kit.py`: the same demand, `carry_demand_of`, at the duels' own prices), from the weapon's weight, the armour and
 the men's strength. The answer is two factors, worked out once for each kind and stored with the troop data: how much faster the men tire (and more slowly rest), and how much shorter their step. A kind with one weapon pays nothing, exactly as before; the one exception is the new armoured foot, who pay for their plate.
 For a second weapon to cost anything, `strength` had to be lowered on ten older rows (4 to 3.34, 2 to 1.67: just what each row's own armour asks). Nothing had read that column, and at 4 a pikeman's sword would be free.
-The unit fights with the weapon in hand. An order changes it (`in_hand: secondary`), on any trigger, one of them new: `flanked`, when the unit has been struck on its side. The change costs a moment in which the unit cannot strike, shoot or brace. Made before the enemy arrives, it costs only the arrows not shot after it.
+The unit fights with the weapon in hand. An order changes it (`in_hand: secondary`), on any trigger, one of them new: `flanked`, when the unit has been struck on its side (run: pikes with swords take it). The change costs a moment in which the unit cannot strike, shoot or brace. Made before the enemy arrives, it costs only the arrows not shot after it.
 
 | kind (new rows) | tires | step | gains |
 |---|---|---|---|
 | `pikes_with_swords`, beside `pike` | 13% faster with the pike in hand, 45% with the sword | 2.6% shorter, 6.3% | the men struck at the side fight with swords, not daggers, while the front keeps its pikes level |
 | `archers_with_spears`, beside `archers` | 39% faster with the bow in hand, 21% with the spear | 4.3% shorter | when ordered, they take up spears to meet an enemy who reaches them |
+| `archers_with_swords`, beside `archers` | 23% faster with the bow in hand, 30% with the sword | 2.6% shorter, 4.3% | the same with swords: lighter to carry, worse in the fight |
 
-The archers' 39% rests on an assumption: the duels have no bow, so holding one is charged as holding the dagger the archer would fight with.
+The 39% and 23% rest on an assumption: the duels have no bow, so holding one is charged as holding the dagger the archer would fight with.
 
 **One rule about pikes had to come with it.** The battle let a pike serve against a man at one's side as well as one in front, so a sword gained nothing. Now it does not: the men of a pike block struck on the side or from behind fight with a
 second weapon, or a dagger if they have none, until they have turned; so do broken pikemen who are run down. This also weakens `pike` when it is taken from the side. No army the game raises for itself holds pikes, so nothing in the running world moves.
 
 **Shown by running it** (`tests/valoria/test_mass_battle_second_weapon.py`, 40 seeds where fields are fought):
-- Both kinds march fewer cells and end the same melee with less stamina than the one-weapon kind. Made strong enough to carry both, they march and tire exactly as it does, so the load is the cause.
+- All three kinds march fewer cells and end the same melee with less stamina than the one-weapon kind. Made strong enough to carry both, they march and tire exactly as it does, so the load is the cause.
 - Reached by as many heavy foot, archers with spears win 40 of 40 when ordered to take up spears, and lose 26 (winning 9) with no order.
+- Archers with swords, run once and not kept: ordered to take them up they won 24 of 24 against as many heavy foot, losing 10% of their number where archers with spears lost 1% and plain archers lost 21 of 24 fields. Neither helps against armoured foot.
 - Light foot sent round the side lose 8.4% of their number to pikes with swords, 4.2% to pikes alone.
 
-**What a player should know.** The bow and spear is a strong choice for a commander who gives the order. The pike and sword mostly costs: a block struck from the side usually breaks from the shock before blows matter, and in a long push
+**What a player should know.** A second weapon for archers is a strong choice for a commander who gives the order. The pike and sword mostly costs: a block struck from the side usually breaks from the shock before blows matter, and in a long push
 the extra tiring tells. Attacked by other pikes they won 1 and lost 30 of 40, where pikes alone won 11 and lost 14; attacked by armoured foot they lost 39, where pikes alone won 29.
 One oddity: archers walk forward as they shoot, so a shorter step brings them to the enemy later. Against spearmen that alone gave archers with spears, with no order, 31 fields where plain archers won 7 and drew the rest.
 
@@ -172,9 +174,9 @@ One oddity: archers walk forward as they shoot, so a shorter step brings them to
 
 They cover about 1300 to 1525, the period the setting's plate, pikes and crossbows belong to. "Read" says how much was opened. Where they decided something, that is said.
 
-- **Plate for ordinary foot was bought in bulk.** Florence was licensed to bring 1,000 cuirasses out of Brescia in 1478 and sought 500 to 600 foot soldiers' cuirasses in 1487 [1]. This supports the armoured foot's origin. The pieces were cuirasses, not full harness.
+- **Plate for ordinary foot was bought in bulk.** Florentine records show a licence in 1478 to export 1,000 cuirasses from Brescia, and agents seeking 500 to 600 foot soldiers' cuirasses in 1487 [1]. This supports the armoured foot's origin. The pieces were cuirasses, not full harness.
 - **Plate against pikes and polearms was "possible, not decisive".** At Sempach (1386) dismounted men-at-arms held several Swiss charges, then lost to halberds once their line broke; at Arbedo (1422) they pushed the Swiss back [2]. This fits an unsettled fight
-  with pikes. That plate beats plain spears every time is the battle's own result, not history's.
+  with pikes. That plate beats plain spears so heavily is the battle's own result, not history's.
 - **Swordsmen could not stop a cavalry charge** [2]. This decided that armoured foot have no order that braces.
 - **Whether arrows pierced plate is disputed.** Trials reported in 2005 found that they did; DeVries questions the method [3]; Devereaux, following Williams, calls 2 mm plate nearly immune except very close [4]. The game follows the second view.
 - **Blunt weapons against plate: yes, at close quarters.** Archers at Agincourt felled men-at-arms with lead-covered mallets [3], and a mace's blow is concentrated on plate a blade glances off [5]. Against a formed pike block, no source read shows hammer foot winning;
@@ -206,9 +208,9 @@ They cover about 1300 to 1525, the period the setting's plate, pikes and crossbo
 
 ## 10. Earlier work in this repository
 
-- **Rulings (Jordan's).** The second weapon and its cost, 2026-11-12 (above). Reach by class of weapon, with a missile soldier's sidearm the shortest: `ED-MB-0014`. A unit is a missile unit by the weapon assigned to it: `ED-MB-0001`, which the 2026-11-12 ruling extends to the weapon in hand.
+- **Rulings (Jordan's).** The second weapon and its cost, 2026-11-12 (above), with its two examples: pikes with arming swords, and "Archers carry arming swords too". Reach by class of weapon, with a missile soldier's sidearm the shortest: `ED-MB-0014`. A unit is a missile unit by the weapon assigned to it: `ED-MB-0001`, which the 2026-11-12 ruling extends to the weapon in hand.
   Troops need their own kind of training ground: `ED-IN-0306`.
-- **Decided, not marked as his:** archers fight hand to hand with a drawn sidearm and are meant to be poor at it (`ED-095`, 2026-04-04). `archers` still are; their sidearm in the troop file is a dagger, where that entry says a light blade.
+- **Decided, not marked as his, and older:** archers fight hand to hand with a drawn sidearm and are meant to be poor at it (`ED-095`, 2026-04-04). That holds for `archers`, who carry only the bow (and a dagger, where that entry says a light blade); `archers_with_swords` follow the later ruling.
 - **Design built from.** `proposals/2026-11-12-subsystem-audit-suite/proposals/04_MB_unit_loadout_and_weapon_in_hand_B.md`, stages 3 and 4. Differences: the cost is worked out when the data is built, not handed in by the host; `strength` is not a whole number; the men at a
   block's side use the second weapon without an order; and neither a unit's own choice of second weapon nor the trigger for the last arrow is built.
 - **Superseded:** the first draft of that design (the same name without `_B`); the unit table of `mass_battle_v30.md` B.2 and `military_layer_v30.md`, which the troop file replaced.

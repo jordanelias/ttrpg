@@ -1640,9 +1640,9 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         # of PER_CELL so infantry envelopers speed up too, not only PER_CELL cavalry.
         if 'envelop' in self.instructions or 'sweep' in self.instructions:
             vel *= MB_ENVELOP_SPEED_MULT
-        vel *= carry_factors_of(self.troop_type, self.in_hand)[1]   # what the men carry shortens the step (`troops.yaml`: `strength`, `secondary`); exactly 1.0 for men strong enough for all of it
         if FIELD_MOVEMENT:
-            _sf = max(0.0, vel + stance_mod)                       # continuous field velocity (no grid floor)
+            # continuous field velocity (no grid floor); what the men carry shortens the whole step, pressing or not (`troops.yaml`: `strength`, `secondary`): exactly 1.0 for men strong enough for all of it
+            _sf = max(0.0, vel + stance_mod) * carry_factors_of(self.troop_type, self.in_hand)[1]
             # Keep a whole velocity as an int: a float 1.0 vs int 1 changes downstream int-typed
             # speed-differential / cell_last_speed / charge-momentum reads (and the recorded digest),
             # so an undegraded disc>=5 body stays bit-for-bit. Only a genuinely FRACTIONAL velocity

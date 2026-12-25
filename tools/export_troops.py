@@ -79,7 +79,7 @@ def build() -> dict:
 
 def carry(src: dict) -> dict:
     """`{troop type: {in hand: [fatigue, step]}}` for every row: what carrying the arm NOT in hand, under its armour, costs a body of the row's `strength`, by the one carry rule
-    (`engine/substrate/combat_kit.py::carry_factors`, a person's own; `modules/` imports no `engine` leaf, so the module reads the answer). A row with one arm has one entry, its armour's alone.
+    (`engine/substrate/combat_kit.py::carry_factors`: a person's demand, `carry_demand_of`, at the duel's prices; `modules/` imports no `engine` leaf, so the module reads the answer). A row with one arm has one entry, its armour's alone.
     [ASSUMPTION; low; Jordan to correct: a bow has no duel record, so a man holding one is charged on the heft of the sidearm he would fight with]"""
     from engine.substrate import combat_kit
     from modules.mass_battle.troop_types import table

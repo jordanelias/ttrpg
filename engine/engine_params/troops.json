@@ -1551,6 +1551,28 @@
       "min_site_condition": 0.0,
       "upkeep": 0
     },
+    "archers_with_swords": {
+      "skill": 3,
+      "discipline": 3,
+      "morale": 3,
+      "strength": 1.67,
+      "mounted": false,
+      "charge": 0,
+      "wheel": false,
+      "default_role": null,
+      "cell_cap": 100,
+      "depth": 2,
+      "primary": "bow",
+      "secondary": "arming",
+      "armour": "light",
+      "roles": [
+        "VolleyLine",
+        "Hold"
+      ],
+      "training_site": "archery_range",
+      "min_site_condition": 0.0,
+      "upkeep": 0
+    },
     "infantry": {
       "skill": 4,
       "discipline": 5,
@@ -1689,6 +1711,16 @@
       ],
       "secondary": [
         1.212781022660182,
+        0.957090445047057
+      ]
+    },
+    "archers_with_swords": {
+      "primary": [
+        1.2317260334767,
+        0.9738678785911379
+      ],
+      "secondary": [
+        1.299816547712017,
         0.957090445047057
       ]
     },

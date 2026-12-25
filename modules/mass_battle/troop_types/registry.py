@@ -36,7 +36,7 @@ def role_allowed(troop_type, role):
 #: bows, the flank for the horse, the reserve for the levy ([ASSUMPTION; medium; Jordan to correct; revert: 'Hold', B22.32's reading of a levy as a standing line: the preset army with sites then wins 1 of 16 seeds against a town's levy where it won 14 of 16 with Reserve, `test_army_menu_presets`]). None is a plain Line.
 ROLE_OF = {
     'heavy_infantry': None, 'spearmen': None, 'pike': None, 'light_infantry': None, 'armoured_foot': None, 'hammermen': None, 'pikes_with_swords': None,
-    'crossbow': 'Support', 'archers': 'VolleyLine', 'archers_with_spears': 'VolleyLine', 'sling': 'Support', 'skirmishers': 'Skirmish',
+    'crossbow': 'Support', 'archers': 'VolleyLine', 'archers_with_spears': 'VolleyLine', 'archers_with_swords': 'VolleyLine', 'sling': 'Support', 'skirmishers': 'Skirmish',
     'knights_templar': 'Support', 'cavalry': 'Flanker', 'light_cavalry': 'Flanker',
     'levy': 'Reserve',
 }

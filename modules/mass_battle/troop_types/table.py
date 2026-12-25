@@ -13,7 +13,7 @@ THE TABLES IT REPLACED, each now a function of this loader (or a view of it) und
 `equipment.loadout_for` turns into records) and `cell_cap_of` (what `config.cell_cap_for` wraps with its density flag).
 B17.11 adds the four columns code used to read by a troop type's spelling -- `charge_of`, `wheels_fast`,
 `default_role_of` and (with `is_mounted`) `mounted` -- and derives reach and support depth from the arm in hand:
-`reach_of` and `support_ranks_of` read the `classes` row of the primary arm's class, so no per-type reach table is kept.
+`reach_of` and `support_ranks_of` read the `classes` row of that arm's class, so no per-type reach table is kept.
 B19.62 adds `troop_class` (one of `MATCHUP_CLASSES`, from the arm class, `mounted` and `charge`; no name) and `matchup_row` / `matchups`
 (the `matchups` rows; None where the file has none). The views (`stats_table`, `mounted_types`, `role_menus`, `role_spec_table`, `training_sites`) are built from the file
 for a reader that iterates a table; none is a second copy.
@@ -47,7 +47,7 @@ COMBAT_EXPORT_PATH = os.path.join(_REPO, 'engine', 'engine_params', 'combat_engi
 #: The keys the exporter adds to the file's own; the loader accepts and ignores them.
 META_KEYS = ('_generated', 'schema_version', 'source', 'carry')
 #: The two arms a row may name, and what a body may have IN HAND: the column read (`row[in_hand]`). `carry` above is the exporter's: `{troop type: {in hand: [fatigue, step]}}`, what the row's
-#: loadout costs with that arm in hand and the other carried, by the rule a person's kit is charged by (`engine/substrate/combat_kit.py::carry_factors`); no person writes it.
+#: loadout costs with that arm in hand and the other carried, by a person's own rule and prices (`engine/substrate/combat_kit.py::carry_factors`); no person writes it.
 IN_HAND = ('primary', 'secondary')
 HEADER_KEYS = ('site_kinds', 'armour_tiers', 'default_roles', 'role_specs', 'arms', 'classes', 'contact', 'matchups', 'fatigue', 'drill', 'deployment', 'formations', 'stand', 'armour', 'captured', 'aftermath', 'doctrines', 'troops')
 ROLE_COLUMNS = ('shape', 'instructions')
@@ -56,7 +56,7 @@ ARM_COLUMNS = ('class', 'mass_kg', 'duel_key', 'duel_key_status', 'sidearm', 'ra
 #: least and the greatest distance in cells a body shoots at), the sourced `range_stated` beside it, and the `volleys` a body starts with.
 MISSILE_CLASS = 'missile'
 VOLLEY_COLUMNS = ('range', 'range_stated', 'volleys')
-#: The arm a `ranged` body shoots as when its own primary arm is not a missile arm (the unmustered `infantry`, which has none): a closed-set member,
+#: The arm a `ranged` body shoots as when its own arm in hand is not a missile arm (the unmustered `infantry`, which has none): a closed-set member,
 #: no number of its own.
 DEFAULT_MISSILE_ARM = 'bow'
 #: `formations.<name>.opening_rows` is a whole number of rows or this: the rule `orderofbattle` reads (the longest missile `range[1]`, floor 3).

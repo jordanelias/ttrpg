@@ -105,7 +105,7 @@ def weapon_mass(weapon: str) -> float:
 
 def carry_factors(held: str, masses: tuple, armour: str, strength: float) -> tuple:
     """`(fatigue, step)`: what a man with the weapon `held` in hand pays for the `masses` he carries besides, as two factors a body of men can be charged by (the carry rule at unit scale,
-    `04_MB_unit_loadout_and_weapon_in_hand_B.md` section 5). THE PRICES ARE A PERSON'S OWN, from the same export: `fatigue` is an uncommitted action's stamina with the shortfall over the
+    `04_MB_unit_loadout_and_weapon_in_hand_B.md` section 5). THE PRICES ARE A PERSON'S OWN, from the same export, and the two formulas restate the duel's (pinned against it by `tests/valoria/test_mass_battle_second_weapon.py`): `fatigue` is an uncommitted action's stamina with the shortfall over the
     same action without it (`combat_systems.act_cost`: `ACT_WEIGHT / D_WT x short` on `ACT_BASE + ACT_WEIGHT x wield_heft`), and `step` is `close_rate`'s `1 / (1 + CARRY_CLOSE_K x short)`.
     `(1.0, 1.0)` for a man at or over the demand."""
     short = max(0.0, carry_demand_of(masses, armour) - strength)

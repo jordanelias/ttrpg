@@ -20,7 +20,7 @@ from modules.mass_battle.orderofbattle import OrderOfBattle, UnitRow
 from modules.mass_battle.troop_types import table
 
 _SCALE = DEFAULT_FIXTURES.get('condition_scale')
-PAIRS = (('pike', 'pikes_with_swords'), ('archers', 'archers_with_spears'))       # one weapon, and the same men with two
+PAIRS = (('pike', 'pikes_with_swords'), ('archers', 'archers_with_spears'), ('archers', 'archers_with_swords'))       # one weapon, and the same men with two
 
 
 def _march(troop_type):
@@ -42,8 +42,8 @@ def _march(troop_type):
 
 def test_a_second_weapon_slows_and_tires_the_men_who_carry_it(monkeypatch):
     """Game-state, lane mass_battle, ~2 s. The same men with a second weapon march fewer cells in the same ticks and end the same melee with less stamina than with one. Control: with strength enough to carry both
-    they march and tire exactly as with one, so it is the load and not the row. The price is a person's: the factor the unit is charged by is the ratio of `combat_systems.act_cost` with the same shortfall and
-    without it. Falsifier: a second weapon that costs nothing, or costs a unit what it would not cost a man."""
+    they march and tire exactly as with one, so it is the load and not the row. The price is a person's: the two factors the unit is charged by are the ratios of `combat_systems.act_cost` and `close_rate` with the same shortfall
+    and without it. Falsifier: a second weapon that costs nothing, or costs a unit what it would not cost a man."""
     from engine.substrate import combat_kit
     from tools import export_troops
     checked = 0
@@ -57,11 +57,12 @@ def test_a_second_weapon_slows_and_tires_the_men_who_carry_it(monkeypatch):
             m.setattr(table, '_data', lambda: doc)
             assert _march(two) == (far, fresh), f'{two}, strong enough for both, is still slowed or tired'
         checked += 1
-    assert checked == 2
+    assert checked == 3
     row = table.row_of('pikes_with_swords')
     short = combat_kit.carry_demand_of((table._data()['arms'][row['secondary']]['mass_kg'],), row['armour']) - row['strength']
     loaded, light = (combat_systems.act_cost(Combatant('p', weapon='spear', armor=row['armour'], short=s), 0, CFG) for s in (short, 0.0))
-    assert short > 0 and table.carry_factors_of('pikes_with_swords')[0] == pytest.approx(loaded / light)
+    slow, quick = (combat_systems.close_rate(Combatant('p', weapon='spear', armor=row['armour'], short=s), 0, 0, 1.0, CFG) for s in (short, 0.0))
+    assert short > 0 and table.carry_factors_of('pikes_with_swords') == pytest.approx((loaded / light, slow / quick))
 
 
 def _field(attackers, defender, seed, orders=()):
@@ -76,7 +77,7 @@ def _field(attackers, defender, seed, orders=()):
 def test_a_second_weapon_serves_where_the_first_does_not():
     """Game-state, lane mass_battle, ~10 s. ARCHERS WITH SPEARS, reached by as many heavy foot: ordered to take up their spears they win most of the fields, and with no order (the control: the same men, the bow in hand)
     they lose most. The change costs the tick it is made in: in a melee already joined they fell no one that tick, where the same men who keep the bow do. PIKES WITH SWORDS, struck at the side by light foot while heavy foot holds their front: the men who came round
-    lose more of their number than to pikes alone, whose men at the side have a dagger. n 40. An order to take up a second weapon is refused by name for a kind that carries none, a standing order and a commander's alike.
+    lose more of their number than to pikes alone, whose men at the side have a dagger. n 40. The order that waits on being struck there (`flanked`) is taken. An order to take up a second weapon is refused by name for a kind that carries none, a standing order and a commander's alike.
     Falsifier: the order changes nothing, the change is free, or the sword at the side does no more than the dagger."""
     n, heavy, take_up = 40, ('heavy_infantry', 600, None), (('enemy_range:3', {'in_hand': 'secondary'}),)
 
@@ -94,6 +95,8 @@ def test_a_second_weapon_serves_where_the_first_does_not():
     print(f'\nsecond weapon, n={n}: archers with spears (won, lost) ordered {ordered}, not ordered {unordered}; light foot lost at the side of pikes with swords {swords:.3f}, of pikes {daggers:.3f}')
     assert ordered[0] > n / 2 and unordered[1] > n / 2
     assert swords > daggers
+    fired = [o for s in range(4) for o in _field([heavy, ('light_infantry', 300, 'Flanker')], ('pikes_with_swords', 600, None), s, (("flanked", {"in_hand": "secondary"}),)).report.orders_fired]
+    assert any(trigger == 'flanked' for *_, trigger in fired), f'pikes struck at the side never took the order that waits on it: {fired}'
 
     def felled(change):
         """The heavy foot that archers with spears fell in one tick of a melee already joined, and in the tick after it; `change`: they take up their spears before the first."""
