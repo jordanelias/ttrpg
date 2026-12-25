@@ -20,6 +20,7 @@ whose control is a Site that wears and still writes).
 import dataclasses
 
 from engine.season.boot.realm import build_realm
+from engine.season.data import tensions
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.harness import probes as P
 from engine.season.loop.driver import SeasonDriver, mint_token
@@ -157,7 +158,8 @@ def test_a_zero_wear_write_emits_no_condition_worn():
     w.sites["s_h135_dwelling"] = Site("s_h135_dwelling", "Hh", "dwelling", condition=scale)
     assert w.fixtures.wear("dwelling") == 0 and w.fixtures.wear("harbour") > 0, "the fixture's rates are not what the test reads"
     before = {sid: s.condition for sid, s in w.sites.items()}
-    worn = _worn(w, _matter(w))
+    with tensions.deck_replaced(()):      # wear alone: no card falls (v17 DEC-2)
+        worn = _worn(w, _matter(w))
     # THE ARM: the zero-wear Site emits nothing and its condition stays put
     assert "s_h135_dwelling" not in worn, "a zero-wear Site still emitted `condition.worn`"
     assert w.sites["s_h135_dwelling"].condition == scale
@@ -182,7 +184,8 @@ def test_a_site_already_at_condition_zero_is_not_written_and_emits_no_condition_
     w.sites["s_b0921_ruin"] = Site("s_b0921_ruin", "Hh", "harbour", condition=0)
     w.sites["s_b0921_sound"] = Site("s_b0921_sound", "Hh", "harbour", condition=scale)
     assert w.fixtures.wear("harbour") > 0 and scale > 0, "the fixture's rates are not what the test reads"
-    worn = _worn(w, _matter(w))
+    with tensions.deck_replaced(()):      # wear alone: no card falls (v17 DEC-2)
+        worn = _worn(w, _matter(w))
     assert "s_b0921_ruin" not in worn, "a Site already at condition 0 still emitted `condition.worn`"
     assert w.sites["s_b0921_ruin"].condition == 0
     checked = 0
@@ -203,7 +206,8 @@ def test_a_realm_season_emits_no_condition_worn_for_a_site_whose_wear_is_zero():
     still = sorted(sid for sid, s in w.sites.items() if w.fixtures.wear(s.kind) == 0)
     assert wearing and still, "the realm holds no wearing or no zero-wear Site, so this proves nothing"
     before = {sid: w.sites[sid].condition for sid in w.sites}
-    worn = _worn(w, _matter(w))
+    with tensions.deck_replaced(()):      # wear alone: no card falls (v17 DEC-2)
+        worn = _worn(w, _matter(w))
     assert not (set(worn) & set(still)), sorted(set(worn) & set(still))[:3]
     checked = 0
     for sid in wearing:

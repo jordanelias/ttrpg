@@ -233,7 +233,7 @@ npcs:
   name: Magnus Vaynard
   age_years: 61   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Duke
   institution: null
-  home: b_s_031_court   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_003_inn`, R04.c2d B37.16] the seat's ground (the ducal or royal residence)
+  home: b_s_031_jarls_hall   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_003_inn`, R04.c2d B37.16] the seat's ground (the ducal or royal residence) PLC-3: the court is dropped at Sigurdshelm, so the ducal residence is the jarls' hall
   want: A leader's personal, private research into a dangerous or forbidden knowledge domain must be able
     to advance his own capability while simultaneously risking a personal transformation he cannot fully
     control, checked probabilistically each time he uses it.

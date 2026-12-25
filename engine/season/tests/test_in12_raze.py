@@ -232,3 +232,30 @@ def test_a_razed_resident_learns_their_place_was_destroyed():
     SeasonDriver(w).witness(mint_token(w, WriteClass.INTERIOR), [ev])
     assert any(c.predicate == ev.kind and c.subject == TOWN for c in w.persons[cohort].ledger)
     assert not any(c.predicate == ev.kind for c in w.persons[f"cohort_{ORIGIN}"].ledger)
+
+
+# ---- v17 S3d: a razing ends an occupation, it does not unmake it ----------------------------------------------------------------
+
+@pytest.mark.parametrize("taken_first", [False, True])
+def test_a_razing_ends_the_occupation_and_leaves_it_on_the_record(taken_first):
+    """The army arrives (the occupation opens), the town is razed: the trouble stays listed, between the same two, closed by the razing in its
+    season -- also where the army took the town before razing it (there the taking closes it). CONTROL: before the razing it stands (or, taken, is
+    already over), so the row is not the razing's own making."""
+    w = _occupy(build_realm(0))
+
+    def occupations():
+        return [t for t in world_q.troubles(w) if t.kind == "occupation" and t.place == TOWN]
+
+    if taken_first:
+        w.step, w.frozen = Step.RESOLVE, False
+        w.log.extend(SeasonDriver(w)._fold(w, mint_token(w, WriteClass.ACTS), Act(id="sz1", actor=ACTOR, verb="seize_place", payload={"subject": TOWN}, via=SEAT),
+                                           Resolution("Success", {})))
+        assert world_q.holder_faction_of(w, TOWN) == CROWN, "fixture: the taking was refused"
+    before, = occupations()
+    assert (before.closed is None) is not taken_first
+    w.tick = 3
+    assert _raze(w)[0] == "rung.razed"
+    after, = occupations()
+    assert after.sides == before.sides == (CROWN, "fac_hafenmark") and after.opened == before.opened
+    assert after.closed == (before.closed if taken_first else [e.id for e in w.log if e.kind == "rung.razed"][0])
+    assert after.closed_season == (before.closed_season if taken_first else 3)

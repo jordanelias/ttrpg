@@ -1487,6 +1487,29 @@ def test_the_strands_block_names_each_era_s_rule_holder_conditions_and_turns():
     assert "rule=held holder=p_king conditions=civil_war opened_by=war.declared/" in lines[1] and lines[1].count("closed_by=None") == 1
 
 
+def test_a_regime_is_cut_only_when_another_faction_takes_the_realm_s_highest_office():
+    """S5 (R5, R26): a successor of the same faction cuts none, an empty seat ends none, another faction taking the office cuts one."""
+    w = _crowned()
+    w.add_tenure(Tenure("t_heir_c", "p_low", "fac_valorsmark", "commit", 0))
+    w.add_tenure(Tenure("t_foe_c", "p_mid", "fac_hafenmark", "commit", 0))
+    start = W.regimes(w)
+    assert [f for f, _, _ in start] == ["Valorsmark"]
+    ev(w, "e_close", "tenure.closed", [_SEAT], tick=2)                        # the seat stands empty
+    assert W.regimes(w) == start
+    w.add_tenure(Tenure("t_heir", "p_low", _SEAT, "hold", 3))
+    ev(w, "e_open", "tenure.opened", ["t_heir"], tick=3)                      # the same faction
+    assert W.regimes(w) == start
+    w.add_tenure(Tenure("t_usurp", "p_mid", _SEAT, "hold", 4))
+    ev(w, "e_usurp", "tenure.opened", ["t_usurp"], tick=4)
+    assert [(f, pos, season) for f, pos, season in W.regimes(w)] == [start[0], ("Hafenmark", 2, 4)]
+    turned = _crowned()                                                       # the holder changes creed and is then arrested: nobody takes the office
+    next(t for t in turned.tenures if t.id == "t_commit").until = 3
+    turned.add_tenure(Tenure("t_turn", "p_king", "fac_hafenmark", "commit", 3))
+    turned.add_tenure(Tenure("t_cap", "p_king", "off_duke", DETAIN_KIND, 4))
+    ev(turned, "e_taken", "arrest.made", ["t_cap"], tick=4)
+    assert len(W.regimes(turned)) == 1
+
+
 # --- B38.58: what a person believes the era to be ---------------------------------------------------------------------
 
 def test_a_man_who_has_not_heard_still_serves_the_dead_king():
