@@ -1716,6 +1716,47 @@
         }
       ]
     },
+    "engine/season/deck/sickness.yaml": {
+      "cards": [
+        {
+          "id": "card_hearth_fever",
+          "family": "sickness",
+          "text": "a fever goes through the household",
+          "source": "CN 04 section 1, Hearth fever: a hungry household worsens one step [ASSUMPTION; Jordan to correct]",
+          "scale": "household",
+          "where": {
+            "kind": "household",
+            "condition": "hungry_and_lived_in"
+          },
+          "learns": "place",
+          "effects": [
+            {
+              "kind": "body_step"
+            }
+          ]
+        },
+        {
+          "id": "card_camp_flux",
+          "family": "sickness",
+          "text": "a flux goes round the guardroom, and the men fall sick and some do not come back to their posts",
+          "source": "CN 04 section 1, Camp flux: bodies worsen and the garrison's numbers fall, by a fifth [ASSUMPTION; Jordan to correct]",
+          "scale": "settlement",
+          "where": {
+            "kind": "garrison"
+          },
+          "learns": "place",
+          "effects": [
+            {
+              "kind": "body_step"
+            },
+            {
+              "kind": "garrison_loss",
+              "per_mille": 200
+            }
+          ]
+        }
+      ]
+    },
     "engine/season/deck/weather.yaml": {
       "cards": [
         {
