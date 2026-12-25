@@ -25,7 +25,10 @@ from ..data.rosters import roster
 from ..gaps import Forbidden, Ungraded, expect_refusal
 from ..harness import populated as POP
 from ..harness import probes as P
+from ..boot.chooser import chooser
+from ..data.rosters import JOURNEY_VERBS
 from ..harness.populated import run
+from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..loop.driver import SeasonDriver
 from ..queries import world_q
 
@@ -146,8 +149,10 @@ def test_ground_reaches_produce_the_settlements_do_not_share_one_band():
     # settlement's yield under either arm, which is a band the ground did not make)
     ground, uniform = (build_realm(0, fixtures=GROUND.sweep(*x1).sweep("labour_mode", "off").sweep("season_spell_draw", ())),
                         build_realm(0, fixtures=UNIFORM.sweep(*x1).sweep("labour_mode", "off").sweep("season_spell_draw", ())))
-    run(1, 0, w=ground)
-    run(1, 0, w=uniform)
+    # v17 M.C: nobody goes to another town here. In ninety days the hungry have time to go to a neighbour (at `set_s_028`, days 44 and 69), whose larder then feeds twice the mouths: a band the people
+    # made and not the ground.
+    for w in (ground, uniform):
+        SeasonDriver(w).season(chooser(w, verbs=resolvable_verbs() - JOURNEY_VERBS), None, contest_max_depth=w.fixtures.get("contest_max_depth"))
     g, u = _bands(ground), _bands(uniform)
     # B11F1.04: cohorts now migrate within the season, and a hungry arm empties a different number of settlements than a fed one, so the arms no longer hold the SAME number of
     # POPULATED settlements (36 against 35, measured). What stays comparable is the census's cover: each arm reads every settlement of the realm once, `empty` ones included.

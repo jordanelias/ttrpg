@@ -92,11 +92,12 @@ WORLD_FRAMES = (
     b"s4:kinds7:contains5:sincei0;s5:untilNs6:degreeNs7:payloadNs4:termN",
     b"t3:s1:Ts4:t_inos6:Tenure9:s2:ids4:t_ins7:subjects5:r_fixs6:objects7:r_realms4:kinds7:contain"
     b"s5:sincei0;s5:untilNs6:degreeNs7:payloadNs4:termN",
-    b"t6:s1:Es4:ev_1s11:site.workedi2;s7:Partialt2:s5:act:xs5:act:y",
+    b"t7:s1:Es4:ev_1s11:site.workedi2;i9;s7:Partialt2:s5:act:xs5:act:y",
     b"t6:s1:~s5:s_fixs5:writes5:act:xs9:conditioni-1;",
     b"t2:s1:^os11:Observation3:s7:subjects5:s_fixs9:predicates9:conditions5:valuei4;",
 )
-WORLD_VECTOR_HASH = "34224716fe583b71b7f9c38a7b40dec4"
+# RE-DERIVED (v17 M.C): an Event's frame holds the day it happened on, after its season (`e.day`). Was `34224716fe583b71b7f9c38a7b40dec4`, over six fields.
+WORLD_VECTOR_HASH = "ab1576197005b4a1194c199c97a38cc5"
 
 
 def _tiny_world() -> World:
@@ -111,7 +112,7 @@ def _tiny_world() -> World:
     # Event, change and observed frames is what is pinned, not how an Event reaches the log.
     w.log = [Event("ev_1", "site.worked",
                    [StateChange("s_fix", "write", "act:x", "condition", -1)],
-                   ["act:x", "act:y"], 2, "Partial", (Observation("s_fix", "condition", 4),))]
+                   ["act:x", "act:y"], 2, "Partial", (Observation("s_fix", "condition", 4),), day=9)]
     return w
 
 

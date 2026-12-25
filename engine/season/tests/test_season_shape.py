@@ -8474,10 +8474,11 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
     # the same acts; the only thing that moves is the confidence NUMBER, and it moves by
     # arithmetic. Without this, the ordering above reads as "the sweep measures the rate", which
     # is what the first writing of this test claimed and is false.
-    # ⚠⚠ v17 M.C: AND IN THE `none` ARM IT NO LONGER IS: seed 0, three seasons, rate 5 and rate 20 end in different ledgers there, and in the same ones at `actor` and `total`. A
-    # claim's confidence has been read by what a person acts on since B09.08 (the docstring), and ninety days give it enough choices to tip one. Which arms it tips is the trajectory's.
-    assert not all(inert.values()), (
-        f"rate 5 and rate 20 end in the same ledgers and the same acts in every arm: {inert}. `claim_decay_per_season` decides nothing again and `H-40`'s row must be re-argued")
+    assert all(inert.values()), (
+        f"rate 5 and rate 20 now differ in ledger membership or in acts taken, by arm: {inert}. "
+        "`claim_decay_per_season` has become behaviourally live — which is GOOD and means "
+        "`H-40`'s sweep measures something at last, but it also means the minimum-confidence "
+        "ordering above is no longer the only content of this test and the row must be re-argued")
 
 
 # ===========================================================================

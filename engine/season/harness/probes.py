@@ -2881,7 +2881,9 @@ def p42():
     wounded = decision.budget(p, v, k, fx)
     p.body = 1000
     d = SeasonDriver(w)                      # v17 M.D1: distance is paid in days, on the road, where he is asked nothing
-    p.under_way = Underway(Act("a", p.id, "move"), None, None, (w.tick, 1), (w.tick + 1, 1))
+    gone = w.acts.append(Act("a", p.id, "move"))              # stored, as RESOLVE stores the act that sets him out: what ends his road cites it
+    home = world_q.place_of(w, p.id)
+    p.under_way = Underway(gone, None, home, (w.tick, 1), (w.tick + 1, 1), to=home)
     asked = []
     d.season(lambda me, v, s, ask: asked.append(me.id) or [], None)
     assert with_office == base > wounded and asked and p.id not in asked, (base, with_office, wounded, asked)
