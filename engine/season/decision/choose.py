@@ -396,7 +396,8 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures") -> float:
     to = (c.operands or {}).get("to")
     if row is None or row.referent_class != "Office" or row.counterparty != "to" or not to:
         return 0.0
-    fit = regard(p, to, fx)
+    # v17 CHOOSE/1 (verb design change 10): AN ACT ON ONESELF SCORES NO REGARD -- a man seating himself counts no liking of himself here either; the skill he holds of himself still counts.
+    fit = 0.0 if to == p.id else regard(p, to, fx)
     capability = seat_capability(c.subject)
     skill = believed_capability(p, to, capability, *fade_of(p)) if capability else None
     return weight * (fit + (0 if skill is None else float(skill)))
