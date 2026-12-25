@@ -21,12 +21,15 @@ from ..data.matrix import MATRIX, Step
 from ..state.gate import Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
+from ..data.instruments import PEACE_LETTER
+from ..data.rosters import FORM_KEY
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
     PERSON_DIED, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
+from ..data.rosters import ENDING_VERDICT
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE)
@@ -111,7 +114,15 @@ def addressee_reads(rec, pid: str, verb) -> bool:
     rosters `{}`.]"""
     if proclaimed(rec, verb):
         return True
+    if _peace_letter(rec, verb):     # BONDS/4 (v17): the one covenant that is sent
+        return addressed_to(rec.subject_matter, pid)
     return verb in READ_TO_ADDRESSEE.get(rec.kind, ()) and addressed_to(rec.subject_matter, pid)
+
+
+def _peace_letter(rec, verb) -> bool:
+    """BONDS/4 (v17, C29): is `rec` a peace drawn up to be sent by letter?"""
+    said = rec.subject_matter
+    return verb == "covenant" and rec.kind == "dispensation" and isinstance(said, dict) and said.get(FORM_KEY) == PEACE_LETTER
 
 
 def proclaimed(rec, verb) -> bool:
@@ -143,6 +154,30 @@ def _told_content(act):
 _BAND_LABELS = frozenset(DEGREE_LABEL.values())
 WISH_STEM = "ought"      # v17 NEWS/2: the predicate stem of a told wish
 ARGUED_KIND = "argument.won"      # v17 NEWS/4: a `told_on_kinds` member whose point is the act's subject, not a `said` it carries
+LOST_KIND = "argument.lost"       # v17 NEWS/4: a rally lost on the whole can still carry a hearer, who is left the point too
+
+
+def _heard_moved(e: Event, pid: str) -> bool:
+    """v17 NEWS/4: `pid` HAS HIS OWN VERDICT ON THIS ARGUMENT AND IT MOVED HIM -- the other half of `_heard_unmoved`, read off the Event alone."""
+    return (any(line[0] == ENDING_VERDICT and line[1] == pid for line in e.ending)
+            and any(c.subject == pid for c in e.changes))
+
+
+def _heard_unmoved(e: Event, pid: str) -> bool:
+    """v17 NEWS/4: `pid` HAS HIS OWN VERDICT ON THIS ARGUMENT AND IT MOVED HIM NOT AT ALL. A rally is graded per hearer (`_eff_argue`), so a won one still leaves
+    unmoved men: they heard the point and did not take it. Read off the Event alone: the sitting's verdicts and whom it changed. A man with no verdict is a bystander."""
+    return (any(line[0] == ENDING_VERDICT and line[1] == pid for line in e.ending)
+            and not any(c.subject == pid for c in e.changes))
+
+
+def _argued_point(w, act, conf) -> tuple:
+    """v17 NEWS/4: A WON ARGUMENT LEAVES ITS POINT -- the argued Proposition as something the arguer told, by the one told route; `()` where the act names none. `argument.won` is
+    emitted only where the hearer moved (`Partial` holds, `Failure` is lost, an unmoved mind is `argument.moot`)."""
+    pay = getattr(act, "payload", None)
+    prop = w.propositions.get(pay.get("subject")) if isinstance(pay, dict) else None
+    if prop is None:
+        return ()
+    return (Said(prop.subject, f"{WISH_STEM}:{prop.predicate}" if prop.mood == "OUGHT" else prop.predicate, prop.value, conf),)
 
 
 def _told_items(w, e: Event, act, conf) -> tuple:
@@ -159,13 +194,8 @@ def _told_items(w, e: Event, act, conf) -> tuple:
     # B25.06: `TELLING_KIND` or a `told_on_kinds` member (`TOLD_KINDS`) -- B24.24's "`said` or `cites`" arm keys the `said` on the Event's kind, and the roster arm is beside it.
     said = _told_content(act) if e.kind in TOLD_KINDS else None
     pay = getattr(act, "payload", None)
-    if e.kind == ARGUED_KIND and isinstance(pay, dict):
-        # v17 NEWS/4: A WON ARGUMENT LEAVES ITS POINT -- the argued Proposition is passed on as something the arguer told, by this one told route. `argument.won`
-        # is emitted only where the hearer moved (`Partial` holds, `Failure` is lost, an unmoved mind is `argument.moot`).
-        prop = w.propositions.get(pay.get("subject"))
-        if prop is not None:
-            stem = f"{WISH_STEM}:{prop.predicate}" if prop.mood == "OUGHT" else prop.predicate
-            items.append(Said(prop.subject, stem, prop.value, conf))
+    if e.kind == ARGUED_KIND:
+        items.extend(_argued_point(w, act, conf))
     if said is not None:
         # v17 NEWS/2: A WISH IS PASSED ON AS A WISH -- an utterance in the `OUGHT` mood says what should be, and its hearer holds `ought:<predicate>`, never the fact.
         if e.kind != TELLING_KIND and isinstance(pay, dict) and pay.get("mood") == "OUGHT":
@@ -858,7 +888,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         for e in events:
             for _h, rec in (newly_held.get(e.id) or {}).values():
                 verb = made_by.get(rec.id)
-                if rec.kind not in READ_TO_ADDRESSEE or verb not in READ_TO_ADDRESSEE[rec.kind] or VERB_TABLE[verb].with_operands():
+                if not _peace_letter(rec, verb) and (rec.kind not in READ_TO_ADDRESSEE or verb not in READ_TO_ADDRESSEE[rec.kind] or VERB_TABLE[verb].with_operands()):
                     continue
                 if w.first_event_naming(rec.id).id != e.id:      # ED-FA-0059: the MAKING is delivered; a later hand-over reaches him only if he is there
                     continue
@@ -884,7 +914,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 admitted.add((named, e.id))
                 fan.append((named, e, co_located))
     # B28.03 (S1-B §2; v16 R04.c3: "the distant issuer's ledger holds the answer"; `rosters.yaml: writ_answers`): AN ANSWER TO A WRIT REACHES THE MAN WHO ISSUED IT, WHEREVER HE
-    # STANDS. Every Event an act of a verb listed there emits at a band -- the answer (`compliance.given`, `compliance.withheld`) and the lost draw (`compliance.failed`, `compliance.yielded`),
+    # STANDS. Every Event an act of a verb listed there emits at a band -- the answer (`compliance.given`, `compliance.withheld`) and the lost draw (`compliance.failed`, `defiance.failed`),
     # never a precondition refusal, which answers nothing -- joins the fan for the writ's maker (`world_q.issuer_of`) through `DELIVERY_CHANNEL` (`document_key`: he knows it by the
     # business of his own paper). A person the fan already admitted is skipped. Appended after the pledge block, so every earlier deposit lands as before; not under `total`, where
     # everyone is in the fan already. [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
@@ -1341,6 +1371,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if e.id not in told:                  # what an Event's telling passes on is the Event's, not the hearer's: read once for the fan
                 told[e.id] = _told_items(w, e, _act, conf)
             _passed = told[e.id]
+            if e.kind == ARGUED_KIND and _heard_unmoved(e, pid):
+                _passed = _passed[1:]             # the argued point is `_told_items`' first; what was cited is still heard
+            elif e.kind == LOST_KIND and _heard_moved(e, pid):
+                _passed += _argued_point(w, _act, conf)     # a rally lost on the whole still carried this man
         else:
             _passed = ()
         for _i, _held in enumerate(_passed):

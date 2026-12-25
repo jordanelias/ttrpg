@@ -122,20 +122,24 @@ def test_a_partial_survey_is_a_thin_sheet_and_a_success_is_the_full_one():
 
 
 def test_survey_forms_only_where_the_surveyors_own_claims_name_one_faction():
-    """Realm seed 0, two seasons through the real chooser: every candidate `survey` the formation offered answers `faction_named` (the decline), and
-    the realm both surveys and refuses fewer than it surveys. CONTROL: `faction_named` answers for the faction's own Proposition and
+    """Realm seeds 0 and 1, two seasons each through the real chooser: every `survey` acted on answers `faction_named` (the decline), and
+    each realm refuses no more than it surveys or fails. Two seeds because a survey is now rare (liking is no reason to draw one up): a floor over both
+    keeps the check from passing with nothing read. CONTROL: `faction_named` answers for the faction's own Proposition and
     answers `None` for a person the surveyor's ledger pairs with no faction."""
     from ..queries.person_q import faction_named
-    w = build_realm(0)
-    d = SeasonDriver(w)
-    for _ in range(2):
-        d.season(P.chooser(w, verbs=resolvable_verbs()), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
-    surveys = [a for a in w.acts if a.verb == "survey"]
-    assert surveys
-    for a in surveys:
-        assert faction_named(w.persons[a.actor].ledger, a.payload["subject"]) is not None, a
-    kinds = [e.kind for e in w.log]
-    assert kinds.count("survey.refused") <= kinds.count("faction.surveyed") + kinds.count("survey.failed")
+    checked = 0
+    for seed in (0, 1):
+        w = build_realm(seed)
+        d = SeasonDriver(w)
+        for _ in range(2):
+            d.season(P.chooser(w, verbs=resolvable_verbs()), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+        surveys = [a for a in w.acts if a.verb == "survey"]
+        for a in surveys:
+            assert faction_named(w.persons[a.actor].ledger, a.payload["subject"]) is not None, (seed, a)
+        checked += len(surveys)
+        kinds = [e.kind for e in w.log]
+        assert kinds.count("survey.refused") <= kinds.count("faction.surveyed") + kinds.count("survey.failed"), seed
+    assert checked
     assert faction_named([], FACTION) == FACTION and faction_named([], "p_npc_001") is None
 
 

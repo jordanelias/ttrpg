@@ -333,7 +333,7 @@ def test_scene_budget_overlay_gives_three_scenes():
 def _planted_ending(monkeypatch):
     from ..queries import world_q
     monkeypatch.setattr(world_q, "endings_reached",
-                        lambda w: [world_q.EndingReached("planted_end", True, (), (), ())] if w.tick > 0 else [])
+                        lambda w, season=None: [world_q.EndingReached("planted_end", True, (), (), ())] if w.tick > 0 else [])
 
 
 def _seats():
@@ -344,26 +344,32 @@ def _seats():
     return next(p for p, n in by.items() if n == 0), next(p for p, n in by.items() if n >= 1)
 
 
-def test_a_reached_ending_with_no_continuation_stops_the_transcript(monkeypatch):
-    """§F rule 1, no continuation: a roster ending reached in season 1 and a seat with no continuation ends the transcript at season 1, naming the ending's id,
-    though two seasons were asked. The control is the run with nothing planted, which plays both."""
+def test_a_reached_victory_stops_the_transcript_for_every_seat(monkeypatch):
+    """v17 S8 (R28): a victory ending reached in season 1 ends the transcript at season 1 whether or not the seat has a continuation, naming the ending's id and
+    `realm_ended`, never won or lost. The control is the run with nothing planted, which plays both."""
     from ..harness import play_surface as PS
-    alone, _ = _seats()
+    alone, heir = _seats()
     plain = PS.transcript("life", 0, 2, alone, out=lambda s: None)
     assert (plain["seasons"], plain["ending"]) == (2, "unfinished"), plain["ending"]
     _planted_ending(monkeypatch)
-    lines: list = []
-    r = PS.transcript("life", 0, 2, alone, out=lines.append)
-    assert (r["seasons"], r["ending"], r["kind"]) == (1, "realm_fallen", "lost")     # the planted ending's holders are nobody's: no commit of his is to them
-    assert any("planted_end" in line for line in lines), lines[-6:]
-    assert lines[-1] == "ENDING realm_fallen lost", lines[-1]
+    checked = 0
+    for pid in (alone, heir):
+        lines: list = []
+        r = PS.transcript("life", 0, 2, pid, out=lines.append)
+        assert (r["seasons"], r["ending"], r["kind"]) == (1, "realm_ended", "drawn"), pid
+        assert any("planted_end" in line for line in lines), lines[-6:]
+        assert lines[-1] == "ENDING realm_ended drawn", lines[-1]
+        checked += 1
+    assert checked == 2
 
 
-def test_an_ending_with_a_continuation_plays_on(monkeypatch):
-    """§F rule 1, with a continuation: the same planted ending and a seat who has one. The transcript records the ending and plays both seasons."""
+def test_an_ending_that_is_no_victory_is_recorded_and_plays_on(monkeypatch):
+    """A reached row that is nobody's win (`theocracy`'s shape) is printed and recorded, and the run plays both seasons."""
     from ..harness import play_surface as PS
+    from ..queries import world_q
     _, heir = _seats()
-    _planted_ending(monkeypatch)
+    monkeypatch.setattr(world_q, "endings_reached",
+                        lambda w, season=None: [world_q.EndingReached("planted_end", False, (), (), ())] if w.tick > 0 else [])
     lines: list = []
     r = PS.transcript("life", 0, 2, heir, out=lines.append)
     assert (r["seasons"], r["ending"]) == (2, "unfinished"), (r["seasons"], r["ending"])
@@ -427,53 +433,50 @@ def test_the_transcript_stops_on_an_ending_and_prints_its_kind(monkeypatch):
 
 
 def _reeve_world(monkeypatch):
-    """The governance world with `crowned_reeve` planted (`test_in27_endings.REEVE_ROW`, here a VICTORY row: only one names a holding side): `p_king` confers `off_reeve` on `p_mid`, a Crown man, and the row is reached.
-    Returns `(w, reached)`; three more persons stand for the three seats: `p_other` committed to the Crown, `p_high` to the Church, `p_low` to nobody."""
+    """The governance world with `crowned_reeve` planted (`test_in27_endings.REEVE_ROW`, here a VICTORY row): `p_king` confers `off_reeve` on `p_mid`, a Crown
+    man, and two quiet seasons later the row is reached. Returns `(w, reached)`; three more persons stand for the three seats."""
     from ..queries import world_q as Q
     from ..state.carriers import Tenure
     from .test_g3_not_yours import _gov_world
-    from .test_in27_endings import CHURCH, CROWN, REEVE_ROW, _control, _fold
+    from .test_in27_endings import CHURCH, CROWN, REEVE_ROW, _fold
     w, d = _gov_world()
-    _control(w)                       # eligibility is read, not the draw (B98.24 ships `ending_draw` on)
     monkeypatch.setattr(Q, "ENDINGS", {"crowned_reeve": dataclasses.replace(REEVE_ROW["crowned_reeve"], victory=True)})
     w.add_tenure(Tenure("t_mid_crown", "p_mid", CROWN, "commit", 0))
     w.add_tenure(Tenure("t_other_crown", "p_other", CROWN, "commit", 0))
     w.add_tenure(Tenure("t_high_church", "p_high", CHURCH, "commit", 0))
     assert _fold(w, d, Act(id="in27_cf", actor="p_king", verb="confer", via="off_crown",
                            payload={"subject": "off_reeve", "office": "off_reeve", "to": "p_mid"})) == ["tenure.opened"]
+    w.tick += w.fixtures.get("era_quiet_seasons")
     return w, Q.endings_reached(w)
 
 
-def test_a_realm_ending_is_held_for_a_seat_of_the_holding_faction_and_fallen_for_another(monkeypatch):
-    """`crowned_reeve` (a victory row here) is reached with a Crown man on the Reeve's seat. A seat with a live `commit` to the Crown reads `realm_held` (`won`); a seat committed to the
-    Church reads `realm_fallen`, and so does one committed to nobody (`lost`); nobody seated stays `realm_ended` (`drawn`; the life row reads `line_extinct` first). Each seat has no continuation (the
-    transcript's own stop test), so the reader names an ending at all; CONTROL: nothing reached names none, whoever sits."""
-    from ..harness import play_surface as PS, scenarios as SC
+def test_a_reached_victory_ends_the_run_for_every_seat_and_names_nobody_the_winner(monkeypatch):
+    """v17 S8: `crowned_reeve` (a victory row here) reads `realm_ended` (`drawn`) for a seat of the holding faction, of another, of none and for nobody seated.
+    A reached row that is no victory names no ending, and nothing reached names none."""
+    from ..harness import scenarios as SC
     from ..queries import world_q as Q
     w, reached = _reeve_world(monkeypatch)
     assert [(e.ending, e.victory) for e in reached] == [("crowned_reeve", True)] and len(reached[0].holds) == 1, reached
-    monkeypatch.setattr(Q, "endings_reached", lambda world: reached)
-    seats = {"p_other": ("realm_held", "won"), "p_high": ("realm_fallen", "lost"), "p_low": ("realm_fallen", "lost"), None: ("realm_ended", "drawn")}
-    for pid, (name, kind) in seats.items():
-        assert not PS.has_continuation(w, pid), f"fixture: {pid} has a continuation, so no ending is read"
+    monkeypatch.setattr(Q, "endings_reached", lambda world, season=None: reached)
+    checked = 0
+    for pid in ("p_other", "p_high", "p_low", None):
         for row in ("season", "life"):
-            got = SC.SCENARIOS[row].ending(w, pid, 1)
             if row == "life" and pid is None:       # the life row reads his line first (`life_ending`'s own order)
-                name, kind = "line_extinct", "lost"
-            assert got == name and SC.SCENARIOS[row].kinds[got] == kind, (row, pid, got)
-    # A REACHED ROW THAT IS NOT A VICTORY names no holding side (the shipped `theocracy` is `victory: false`): every seat reads `realm_ended`, whichever faction it is committed to.
-    monkeypatch.setattr(Q, "endings_reached", lambda world: [dataclasses.replace(reached[0], victory=False)])
-    for pid in ("p_other", "p_high", "p_low"):
-        for row in ("season", "life"):
+                assert SC.SCENARIOS[row].ending(w, pid, 1) == "line_extinct"
+                continue
             got = SC.SCENARIOS[row].ending(w, pid, 1)
             assert got == "realm_ended" and SC.SCENARIOS[row].kinds[got] == "drawn", (row, pid, got)
-    monkeypatch.setattr(Q, "endings_reached", lambda world: [])
+            checked += 1
+    assert checked == 7
+    monkeypatch.setattr(Q, "endings_reached", lambda world, season=None: [dataclasses.replace(reached[0], victory=False)])
+    assert SC.season_ending(w, "p_other", 1) is None and SC.life_ending(w, "p_other", 1) is None
+    monkeypatch.setattr(Q, "endings_reached", lambda world, season=None: [])
     assert SC.season_ending(w, "p_other", 1) is None and SC.life_ending(w, "p_other", 1) is None
 
 
-def test_line_extinct_is_lost_and_a_living_continuation_is_not_an_ending(monkeypatch):
-    """On the built realm: with nothing reached and nobody seated the season row names `line_extinct`, `lost`. With an ending reached, a seat that has a living
-    continuation is no ending (the run plays on), and the same ending is one for a seat that has none."""
+def test_line_extinct_is_lost_and_a_victory_ends_it_for_a_seat_with_a_continuation_too(monkeypatch):
+    """On the built realm: with nothing reached and nobody seated the season row names `line_extinct`, `lost`. With a victory reached, a seat that has a living
+    continuation and one that has none both read `realm_ended` (R28)."""
     from ..harness import scenarios as SC
     from ..queries import world_q as Q
     w = build_realm(0)
@@ -481,9 +484,9 @@ def test_line_extinct_is_lost_and_a_living_continuation_is_not_an_ending(monkeyp
     alone, heir = next(p for p, n in by.items() if n == 0), next(p for p, n in by.items() if n >= 1)
     assert SC.season_ending(w, None, 3) == "line_extinct" and SC.SCENARIOS["season"].kinds["line_extinct"] == "lost"
     assert SC.life_ending(w, None, 3) == "line_extinct" and SC.SCENARIOS["life"].kinds["line_extinct"] == "lost"
-    monkeypatch.setattr(Q, "endings_reached", lambda world: [Q.EndingReached("planted_end", True, (), (), ())])
-    assert SC.season_ending(w, heir, 3) is None and SC.life_ending(w, heir, 3) not in ("realm_ended", "realm_held", "realm_fallen")
-    assert SC.season_ending(w, alone, 3) == "realm_fallen" and SC.life_ending(w, alone, 3) == "realm_fallen"
+    monkeypatch.setattr(Q, "endings_reached", lambda world, season=None: [Q.EndingReached("planted_end", True, (), (), ())])
+    for pid in (heir, alone):
+        assert SC.season_ending(w, pid, 3) == "realm_ended" and SC.life_ending(w, pid, 3) == "realm_ended", pid
 
 
 # -- B38.77: the end reveal, gated on the run's ending (`IS-B3-GO-04`, A-49) ------------------------------------------------------------------------
@@ -537,11 +540,13 @@ def test_reveal_returns_what_the_line_believed_beside_what_was_so():
     from ..queries.person_q import HOLD_OPEN_KINDS, SEEN_PREDICATE
     from ..data.rosters import PERSON_DIED
     from ..queries import world_q
-    r = SC.run("life", 0, 1, person=SEATED)
+    r = SC.run("life", 1, 1, person=SEATED)    # seed 1: the season must leave a sighting to alter, which seed 0 no longer does (workplan v17 CHOOSE/1)
     w, ending = r["world"], r["ending"]
     assert ending is not None
-    # a person with a doer row, whose sighting is the pairing of it
-    who, row = next((p, h) for p in sorted(w.persons) for h in PS.reveal(w, p, ending).held_against_true if h.kind == "doer")
+    # a person with a doer row, whose sighting is the pairing of it, and none of whose claims the season has already left stale (v17 DEC-2: the control below needs every
+    # one of his seeded claims to agree, and a season's acts may move a holding he has not heard of, which the reveal then rightly shows)
+    who, row = next((p, h) for p in sorted(w.persons) for rows in (PS.reveal(w, p, ending).held_against_true,) if all(x.agrees for x in rows)
+                    for h in rows if h.kind == "doer")
     ledger = w.persons[who].ledger
     deed = next(c for c in ledger if c.id == row.claim)
     seen = [s for s in ledger if s.predicate == SEEN_PREDICATE and not s.chain and s.subject == deed.subject and (s.when, s.lap) == (deed.when, deed.lap)

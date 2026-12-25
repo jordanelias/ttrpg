@@ -213,7 +213,7 @@ def _check_works_cost(costs, plans: set, mk: set) -> dict:
 def _load_site_endowment() -> dict:
     """B12a.51 (CP-T08-02 as amended): `rosters.yaml: site_endowment`, `{uniform: [kind, ...], ground: {territory: [kind, ...]}, settlement:
     {geography code: [kind, ...]}}`, the geography file's settlements read once (`data/geography.py`'s cache) for the check below."""
-    settled = {sid: row["territory"] for sid, row in (geography().get("settlements") or {}).items() if not row.get("unpeopled")}   # MAP-1: given nothing
+    settled = {sid: row["territory"] for sid, row in (geography().get("settlements") or {}).items() if not row.get("unpeopled")}   # MAP-1: needs no `ground` row
     ruins = frozenset(sid for sid, row in (geography().get("settlements") or {}).items() if row.get("unpeopled"))             # SIT-1 (b): an override row only
     return _check_site_endowment(roster_list("site_endowment", "uniform"), roster_map("site_endowment", "ground"),
                                  roster_map("site_endowment", "settlement"), set(roster("site_kinds")), settled,
@@ -863,23 +863,6 @@ DEFAULT_FIXTURES = Fixtures(
     wear_draw=False,                   # `H-523`, swept False (control, SHIPPED) / True (pool 4, step 0.12) / True (pool 6, step 0.08)
     wear_draw_pool=None,               # `H-523`, [CALIBRATE: the wear pool], read only under `wear_draw` True; `None` refuses
     wear_draw_ob_step=None,            # `H-523`, [CALIBRATE: the obstacle's per-point size], read only under `wear_draw` True; `None` refuses
-    # B12a.12 (`09_WR_B_draws_not_thresholds` edit 3): ENDINGS ARE REACHED BY A DRAW. `False` is THE CONTROL: today's reaching (an eligible
-    # row is reached), `endings_near` answers `[]`. `True` (SHIPPED, B98.24) is the arm: an eligible row (`world_q._ending_edges` and an act among its antecedents)
-    # takes one keyed draw `(world_seed, tick, "realm", "ending:<name>")` in `world_q.endings_reached` / `endings_near`, the pool `ending_draw_pool_step`
-    # per season the condition has stood (read off the opening Events' ticks) times the share of the edges it reads that an act opened, the
-    # obstacle `ending_draw_ob` plus one per edge it reads that no act opened; Success or Overwhelming reaches it, Partial reports it `near`, Failure
-    # neither. The arm REFUSES with `Unspecified` naming the row while either `[CALIBRATE]` row is `None`.
-    # [JUSTIFIED: engine/season/hole_register.yaml H-524 -- `site: Fixtures ending_draw`, graded `assumption`; the source draws the ending and sizes neither the pool per season stood nor the obstacle's base, so the arm and both rows are injected and swept False / True with two planted calibrations]
-    # B98.24 SETS THE ARM ON AND BOTH ROWS, read at the planted world of `test_in27_endings.py` (one hold opened by an act and one commit inherited, so the acted
-    # share is 1/2 and one unacted edge enters the obstacle), 200 seeds, the condition having stood 1 to 4 seasons. The carried sweep (a step of 0.5 / 1.0 / 2.0
-    # against the even line plus a difficulty level) reached the row at NO seed at standing 1 in all twelve pairs (a pool of at most 1 dice cannot clear an even line
-    # of 2.4 plus the unacted edge), so the row fell back to its premise: the arm must fire in play, which needs the pool step at the pool rule's base `pool_add`
-    # (6, one base pool per season stood, scaled by the acted share) and the obstacle at the even line `even_line(pool_add)` (0.4 a die, 2.4), the highest of the
-    # `difficulty_ob` ladder. Reached at 3 / 32 / 79 / 123 of 200 seeds at standing 1 / 2 / 3 / 4, near at 7 / 26 / 33 / 27.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `ending_draw` False and both rows `None`] for all three values.
-    ending_draw=True,                  # `H-524`, swept False (control) / True (pool step 6, ob 2.4, SHIPPED)
-    ending_draw_pool_step=6.0,         # [JUSTIFIED: hole_register.yaml H-524, swept on test_in27_endings' planted world] `H-524`, `pool_add` dice per season stood, read only under `ending_draw` True
-    ending_draw_ob=2.4,                # [JUSTIFIED: hole_register.yaml H-524, swept on test_in27_endings' planted world] `H-524`, the even line of a `pool_add` pool (`sigma_leverage.even_line`), read only under `ending_draw` True
     # B12b.05 (`09_WR_B_weather_with_memory_and_the_year` edit 4): THE POOL SCALE OF AN ENDING OVER THE CONDITION OF SITES (`rosters.yaml: endings`' `site_band`
     # selector). The row's pool is the count of its selected Sites still above the band times this, through the one pool rule (`pool_of`, the shared `pool_add`
     # and `pool_floor`), so a realm with every Site fallen still rolls. Read only by a `site_band` row, and none ships. 1.0 is the unscaled count.

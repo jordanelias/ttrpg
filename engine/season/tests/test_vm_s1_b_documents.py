@@ -354,7 +354,7 @@ def test_obeying_and_defying_leave_different_worlds_and_the_distant_issuer_holds
             assert world_q.hold_force(w, ORDER).subject == OTHER, (verb, band, "the writ left his hand")
             held_against = person_q.suspicions(w.persons[DUKE]).get(OTHER, 0)
             if deg == Degree.FAILURE:
-                assert kinds == [{OBEY: "compliance.failed", DEFY: "compliance.yielded"}[verb]], (verb, kinds)
+                assert kinds == [{OBEY: "compliance.failed", DEFY: "defiance.failed"}[verb]], (verb, kinds)
                 assert not _obediences(w) and held_against == 0, (verb, band, held_against)
             elif verb == OBEY:
                 assert kinds == ["compliance.given"], kinds

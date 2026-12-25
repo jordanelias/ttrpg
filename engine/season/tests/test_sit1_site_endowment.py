@@ -1,5 +1,5 @@
 """SIT-1 (workplan v17 part 4), part (a): a settlement whose description disagrees with its territory's ground is given its own Sites
-(`rosters.yaml: site_endowment.settlement`). Parts (b), the three Southernmost site kinds, wait on MAP-1.
+(`rosters.yaml: site_endowment.settlement`). Part (b): each of MAP-1's three ruins is given its own ground kind.
 
 Read off the built realm. The control is the same seed with the override map emptied: the territory's row and nothing else.
 """

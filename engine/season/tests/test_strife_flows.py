@@ -1487,6 +1487,29 @@ def test_the_strands_block_names_each_era_s_rule_holder_conditions_and_turns():
     assert "rule=held holder=p_king conditions=civil_war opened_by=war.declared/" in lines[1] and lines[1].count("closed_by=None") == 1
 
 
+def test_a_regime_is_cut_only_when_another_faction_takes_the_realm_s_highest_office():
+    """S5 (R5, R26): a successor of the same faction cuts none, an empty seat ends none, another faction taking the office cuts one."""
+    w = _crowned()
+    w.add_tenure(Tenure("t_heir_c", "p_low", "fac_valorsmark", "commit", 0))
+    w.add_tenure(Tenure("t_foe_c", "p_mid", "fac_hafenmark", "commit", 0))
+    start = W.regimes(w)
+    assert [f for f, _, _ in start] == ["Valorsmark"]
+    ev(w, "e_close", "tenure.closed", [_SEAT], tick=2)                        # the seat stands empty
+    assert W.regimes(w) == start
+    w.add_tenure(Tenure("t_heir", "p_low", _SEAT, "hold", 3))
+    ev(w, "e_open", "tenure.opened", ["t_heir"], tick=3)                      # the same faction
+    assert W.regimes(w) == start
+    w.add_tenure(Tenure("t_usurp", "p_mid", _SEAT, "hold", 4))
+    ev(w, "e_usurp", "tenure.opened", ["t_usurp"], tick=4)
+    assert [(f, pos, season) for f, pos, season in W.regimes(w)] == [start[0], ("Hafenmark", 2, 4)]
+    turned = _crowned()                                                       # the holder changes creed and is then arrested: nobody takes the office
+    next(t for t in turned.tenures if t.id == "t_commit").until = 3
+    turned.add_tenure(Tenure("t_turn", "p_king", "fac_hafenmark", "commit", 3))
+    turned.add_tenure(Tenure("t_cap", "p_king", "off_duke", DETAIN_KIND, 4))
+    ev(turned, "e_taken", "arrest.made", ["t_cap"], tick=4)
+    assert len(W.regimes(turned)) == 1
+
+
 # --- B38.58: what a person believes the era to be ---------------------------------------------------------------------
 
 def test_a_man_who_has_not_heard_still_serves_the_dead_king():
@@ -1579,6 +1602,21 @@ def test_a_foreign_march_with_no_claim_still_opens_foreign_war():
     civil = _crowned()                                                                     # control: two domestic parties read civil_war
     _war(civil, "war_c", "fac_valorsmark", faction_prop_id("Hafenmark"))
     assert [t.kind for t in W.troubles(civil)] == ["civil_war"]
+
+
+def test_a_war_ended_by_an_accepted_peace_stops_reading_as_war():
+    """BONDS/4: `peace.accepted` closes the accepter's commit as `commitment.ended` does. CONTROL: the other war, still waged, goes on reading."""
+    from engine.season.data.rosters import FOREIGN_FACTION_IDS, faction_prop_id
+    w = _crowned()
+    tid = _war(w, "war_f", "fac_valorsmark", sorted(FOREIGN_FACTION_IDS)[0])
+    _war(w, "war_c", "fac_valorsmark", faction_prop_id("Hafenmark"))
+    def standing():
+        return sorted(t.kind for t in W.troubles(w) if t.closed is None)
+
+    assert standing() == ["civil_war", "foreign_war"], "control failed -- both wars should be standing"
+    ev(w, "e_peace", "peace.accepted", [tid], actor="p_king", verb="commit", tick=3)
+    w.log[-1].changes[0] = P.apparatus_receipt(w, tid, "set", "Tenure", "until")
+    assert standing() == ["civil_war"], "the war ended by peace still reads as war, or the other stopped"
 
 
 def test_an_occupier_on_a_rung_it_does_not_hold_opens_occupation_until_it_seizes():

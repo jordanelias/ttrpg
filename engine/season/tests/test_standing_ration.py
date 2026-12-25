@@ -35,6 +35,10 @@ def _army():
     return importlib.import_module("modules.mass_battle.armyrecord")
 
 
+def _config():
+    return importlib.import_module("modules.mass_battle.config")
+
+
 def _recruitment():
     return importlib.import_module("modules.mass_battle.troop_types.recruitment")
 
@@ -73,7 +77,10 @@ def _world(*, standing=True, at=OCCUPIED, troops=300, raised=True):
     P.plant_cohort(w, COHORT, HOME, weight=6)
     assert world_q.holder_faction_of(w, OCCUPIED) != CROWN == world_q.holder_faction_of(w, OWN) == world_q.holder_faction_of(w, HOME)
     if raised:
-        r = _army().assign(_army().form(_army().raised(_army().new(CROWN), COHORT, "levy", troops), "wall", "levy"), "wall", COHORT, troops)
+        first = min(troops, _config().MAX_TROOPS_PER_UNIT)             # W6: no unit passes the ceiling; the rest stand in a second
+        r = _army().assign(_army().form(_army().raised(_army().new(CROWN), COHORT, "levy", troops), "wall", "levy"), "wall", COHORT, first)
+        if troops > first:
+            r = _army().assign(_army().form(r, "reserve", "levy"), "reserve", COHORT, troops - first)
         w.records[ARMY] = Record(ARMY, OCCUPIED, "army", subject_matter=r)
         w.add_tenure(Tenure("t_army_hold", COMMANDER, ARMY, "hold", since=0))
     _station(w, COMMANDER, at, "t_station_0")
