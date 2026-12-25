@@ -182,13 +182,13 @@ def test_relieve_brings_the_fresher_unit_forward(monkeypatch):
     at the lull A's commander relieves the van by the second line. Read off the engine's own army at that call, in every field: the unit that comes forward
     reads higher column stamina than the one it replaced (the ledger is the men's, so neither reading moves), and the two have exchanged lines. Over the same
     40 seeds the next bout's loss on the post (side A's share, bout 1 being the same draws in both arms) differs from the unrelieved control by more than the
-    control's spread (the control is the unrelieved field, same seeds). Lane: mass_battle. Class: game state. Runtime: about 11 s."""
+    control's spread (the control is the unrelieved field, same seeds). Lane: mass_battle. Class: game state. Runtime: about 21 s."""
     import statistics
     from engine.dice_engine import draw
     from modules.mass_battle.massbattle import CommanderAction, UnitRow, resolve_field
     seen = _watch_lull_actions(monkeypatch, ('relieve',))
-    rows_a = tuple(UnitRow(n, 'heavy_infantry', 300.0, post=p) for n, p in _VAN_AND_SECOND)
-    rows_b = (UnitRow('foe', 'heavy_infantry', 900.0),)
+    rows_a = tuple(UnitRow(n, 'heavy_infantry', 600.0, post=p) for n, p in _VAN_AND_SECOND)
+    rows_b = (UnitRow('foe', 'light_infantry', 1800.0),)     # light foot: the field costs side A about a tenth of its men, so what the relief saves is read off scores of men and not off three
     relieve = ('A', 3, CommanderAction('relieve', unit='second', arg='van'))     # window 3: the two inside bout 1 are 1 and 2, the lull is the third
     relieved, control = [], []
     for seed in range(40):

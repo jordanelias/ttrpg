@@ -441,18 +441,16 @@ MB_POCKET_REACH = DEFAULT.MB_POCKET_REACH    # lateral column reach to count a f
 # mag>=0.5 checks) rather than a game-balance magnitude — a marching order should not require
 # landing on the exact float coordinate to count as "passed through B".]
 ROUTE_WAYPOINT_EPS = 0.5
-# Jordan's ruled path-length budget for a route, "0.5*speed*maximum-ticks-in-battle"
-# (2026-07-02, cited verbatim in _resolve_maneuver_goal's own docstring), enforced by check_orders'
-# route clamp. DERIVED from
-# TICKS_PER_PHASE (not a second independently-asserted magnitude): 3 phases/engagement is the
-# same "limit of three phases per simultaneous engagement per turn" convention run_battle's own
-# max_ticks=18 default already encodes. [ASSUMPTION: "maximum-ticks-in-battle" read as ONE
-# engagement (run_battle's own 18-tick cap), not a whole multi-turn campaign — basis: `t` resets
-# to 1 at the start of every run_battle call and neither check_orders nor the route resolver has
-# any visibility into which multi-turn battle-turn is currently running, so "one engagement" is
-# the only locally-computable reading; a route re-issued at the start of the next engagement earns
-# a fresh budget, consistent with routes being a per-engagement marching order rather than a single
-# plan spanning an entire campaign.]
+# One bout's ticks, the per-bout part of Jordan's ruled path-length budget for a route, which check_orders' route
+# clamp enforces: "use a formula based upon like 0.5×speed×maximum-ticks-in-battle that determines the maximum length of
+# the pathing route" (Jordan's words as the 2026-07-02 movement audit `ED-1096` records them; the ledger row itself only
+# paraphrases them). That audit reads the maximum ticks as the whole multi-turn battle's, not one turn's. DERIVED from TICKS_PER_PHASE (not a second independently-asserted
+# magnitude): 3 phases/engagement is the same "limit of three phases per simultaneous engagement per turn" convention
+# run_battle's own max_ticks=18 default already encodes. The maximum ticks in the BATTLE are this times the bouts the
+# field may run to: since B19.22 a field is up to `max_bouts` bouts (`massbattle._run_and_grade`), and a standing order
+# fires once in it, so `Unit._route_speed_budget` multiplies this by the army's `max_bouts` (1 for a bare run_battle,
+# which is one bout). It is also, by itself, how many ticks without coming closer to a waypoint `_resolve_route_goal`
+# allows before dropping it.
 ROUTE_BUDGET_TICKS = 3 * TICKS_PER_PHASE  # [canonical: mass_battle_v30.md §A.7 — 18-tick battle (3 phases x 6); Jordan direction — "limit of three phases per simultaneous engagement per turn"]
 
 # [A2, ED-MB-0067 Part A — "Order conditions limited to what the unit can know"] core/contact.py's

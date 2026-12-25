@@ -436,8 +436,8 @@ def _exchange_lines(army, sub, other):
     """B20.09, THE RELIEF (MNV section 2: "relief moves the fresher unit's columns to the front and that is all it does"): of `sub` and `other`, units of
     one army, the fresher (the higher stamina share, `_stamina_of`) stands in the more forward place of the two, the unit nearer the enemy along its
     line of advance; when it already does, or they read equal, nothing moves. Each unit is moved whole to where the other stood (`Unit.translate`, its
-    centroid to the other's): its files, troops and stamina are its own wherever it stands, so nothing else changes. The next bout's `separate_all_bodies`
-    clears any overlap of two shapes that are not alike."""
+    centroid to the other's): its files, troops and stamina are its own wherever it stands, so nothing else changes but the stall count of a route it is
+    on, which starts again. The next bout's `separate_all_bodies` clears any overlap of two shapes that are not alike."""
     sub_sta, other_sta = _stamina_of(army, sub), _stamina_of(army, other)
     fresher, tired = (sub, other) if sub_sta > other_sta else (other, sub)
     if sub_sta == other_sta or _forward(fresher) >= _forward(tired):
@@ -445,6 +445,8 @@ def _exchange_lines(army, sub, other):
     (fr, fc), (tr, tc) = fresher.centroid(), tired.centroid()
     fresher.translate(tr - fr, tc - fc)
     tired.translate(fr - tr, fc - tc)
+    for moved in (fresher, tired):   # a unit on a route was carried off it, so its least distance left is stale: the next call of `Unit._resolve_route_goal` starts the stall count again
+        moved._route_wait_idx = None
 
 
 def _forward(sub):
@@ -463,6 +465,7 @@ def _note_fired(unit, sub, order, t):
 def _apply_order(unit, sub, order, t):
     """Apply one fired order's behaviour to `sub` (the one site an order takes effect; `check_orders` calls it once the order is
     due, obeyed, late or misread). Its body is the loop that was inline in `check_orders`, unmoved but for its indent."""
+    _mid_route = sub._route_idx < len(sub.route)   # read before the loop below overwrites the route
     for k, v in order.behavior.items():
         if k == 'fire_signal':
             # [A4, ED-MB-0067 Part A] Not a real Unit attribute -- a PSEUDO-field consumed here directly, adding
@@ -508,15 +511,16 @@ def _apply_order(unit, sub, order, t):
     # and the cursor assignment immediately after, so the two can never disagree about which index this
     # order resumes at.
     if 'route' in order.behavior:
+        if _mid_route:
+            sub._held_col = sub.centroid()[1]   # a running route is replaced: if the budget cuts the new one to nothing, the unit holds the column it stands on
         _resume_idx = order.behavior.get('_route_idx', 0)
         sub.route = sub._clamp_route_to_budget(sub.route, start_idx=_resume_idx)
         sub._route_idx = _resume_idx
         # [F2] A fresh/re-issued route must not inherit a stalled-waypoint tick count left over from whatever
         # the sub-unit was previously chasing (see _resolve_route_goal's stall-breaker): an index COLLISION (old
         # and new route resuming at the same idx) would otherwise carry the old count onto an unrelated
-        # waypoint.
-        sub._route_wait_ticks = 0
-        sub._route_wait_idx = _resume_idx
+        # waypoint. None: the next call of the resolver starts the count again.
+        sub._route_wait_idx = None
     # [ED-1095] Track when 'brace' most recently BECAME present via an order (vs. having been
     # present since construction, stamped 0 in __post_init__) -- resolution._subunit_braced
     # requires a full tick since this stamp before treating the subunit as braced. Reset to -1

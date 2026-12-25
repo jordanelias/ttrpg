@@ -772,6 +772,7 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
         off_d, def_d = TERRAIN_DICE.get(terrain, (0, 0))
         unit_a.terrain_off_d += off_d
         unit_b.terrain_def_d += def_d
+    unit_a.max_bouts = unit_b.max_bouts = max_bouts    # the field's length, which a route's budget is measured by (`Unit._route_speed_budget`)
 
     ticks, broke, bouts, dropped = 0, [], 0, 0.0
     on_window, taken, unresolved = _window_hook(decide, interventions, unit_a, unit_b, scale, officer_pools, duel, duel_inputs)    # B20.03/B20.04: no decider and nothing listed, no window

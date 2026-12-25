@@ -376,7 +376,8 @@ def test_immediate_only_as_the_last_row():
 
 def _headcount_field(standing_orders=()):
     """The smallest field that reaches a window: side A one 300-man unit named `line` holding `standing_orders`, side B a one-person headcount
-    side, open ground, one bout; `resolve_field` called as the module's entry is."""
+    side, open ground, one bout; `resolve_field` called as the module's entry is. `line` stands one cell deep, six files wide: at the troop type's own depth
+    it is three files wide, the headcount line closes round both its ends at tick 5, and most fields end by rout at tick 6, before window 1 opens."""
     from dataclasses import replace
     import yaml
     from engine.season.data import files
@@ -386,7 +387,7 @@ def _headcount_field(standing_orders=()):
         geo = yaml.safe_load(f)
     inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None,
                           geography=geo, condition_scale=100, members=(("a",), ("b",)))
-    oob = OrderOfBattle((UnitRow('line', 'heavy_infantry', 300.0, standing_orders=standing_orders),))
+    oob = OrderOfBattle((UnitRow('line', 'heavy_infantry', 300.0, standing_orders=standing_orders, depth=1),))
     return replace(inp, orders_of_battle=(oob, None))
 
 

@@ -969,11 +969,12 @@ class Unit:
                                      float(self.starting_position[1] + or_c))
         if not pos:
             self._node_pos = {}; self._node_rel = {}
-            self._node_anchor = (0.0, 0.0); self._node_prev_pos = {}
+            self._node_anchor = (0.0, 0.0); self._held_col = 0.0; self._node_prev_pos = {}
             return
         ar = sum(p[0] for p in pos.values()) / len(pos)
         ac = sum(p[1] for p in pos.values()) / len(pos)
         self._node_anchor = (ar, ac)
+        self._held_col = ac   # the column its centre holds as it advances beside siblings (`_node_advance`): its own at deployment, then where a route ends (`_resolve_route_goal`)
         self._node_rel = {cid: (p[0] - ar, p[1] - ac) for cid, p in pos.items()}
         self._node_pos = dict(pos)
         self._node_prev_pos = dict(pos)
@@ -1139,8 +1140,8 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
     def _route_speed_budget(self):
         """[A1, ED-MB-0067 Part A] Jordan's ruled path-length budget for a route: 0.5*speed*
         maximum-ticks-in-battle (this class's own _resolve_maneuver_goal docstring, a 2026-07-02
-        verbal ruling that nothing enforced until this addition — see ROUTE_BUDGET_TICKS for the
-        max-ticks reading). `speed` is this sub-unit's own UNDEGRADED base cell speed — the same
+        verbal ruling, ED-1096). The ticks are ROUTE_BUDGET_TICKS (which says why) times
+        `Army.max_bouts`, 1 for a unit in no army. `speed` is this sub-unit's own UNDEGRADED base cell speed — the same
         `base` local _node_advance derives before its discipline multiplier — not a live,
         continuously-recomputed rate: a route is a marching ORDER, planned once at issue time
         (check_orders clamps it there), so the budget should not shrink retroactively if the
@@ -1156,7 +1157,8 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         base = min(nz) if nz else 0
         if PER_CELL and is_mounted(self.troop_type):
             base *= MB_CAVALRY_SPEED_MULT
-        return 0.5 * base * ROUTE_BUDGET_TICKS
+        bouts = self._u().max_bouts if self._u() else 1
+        return 0.5 * base * ROUTE_BUDGET_TICKS * bouts
 
     def _clamp_route_to_budget(self, route, start_idx=0):
         """[A1] Truncate `route` (an ordered tuple of absolute (r,c) waypoints) to the prefix that
@@ -1227,17 +1229,13 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         `idx >= len(route)` check. Visible via the same observe-only trace seam _clamp_route_to_budget's
         dropped-waypoint event uses.
 
-        STALL BREAKER: `_node_anchor` is the mean of per-cell positions AFTER each cell is independently edge-clamped
-        (_node_advance's `min(BATTLEFIELD_SIZE-1, max(0, ...))`), so a waypoint near the battlefield edge can leave
-        the ACHIEVABLE anchor permanently more than ROUTE_WAYPOINT_EPS away from it, and a pending route pre-empts
-        every other _resolve_maneuver_goal branch unconditionally. Bounded the same shape _envelop_wheel_goal's orbit
-        cap uses (a getattr-tracked tick counter, force-committed past a cap): a waypoint not reached within
-        ROUTE_BUDGET_TICKS of trying (the existing route-budget constant, not a second one) is dropped and the cursor
-        advances exactly as if it had been reached, so a single unreachable waypoint costs at most one route-budget's
-        worth of ticks. The wait counter is keyed to WHICH waypoint index it counts for (`_route_wait_idx`), so it
-        self-resets whenever the index changes (reached, or force-dropped); check_orders also resets it on every
-        fresh/re-issued route, since an index COLLISION (old and new route both starting at the same idx) would
-        otherwise carry a stale count onto an unrelated waypoint.
+        STALL BREAKER: a waypoint can be out of reach (cells are clamped to the field's edge one by one), and a pending
+        route pre-empts every other goal. So a waypoint the body has come no closer to for ROUTE_BUDGET_TICKS ticks
+        together is dropped, and the cursor advances as if it had been reached. REACHED is read on the anchor, the point
+        `_node_advance` steers. PROGRESS is read on the centroid, because the anchor leaves out halted cells and jumps
+        when some are halted or freed; it is measured against the least distance yet (`_route_wait_left`), since a body
+        rocking in place is nearer than the tick before at every other tick, so the count restarts only at a new closest
+        approach. The count belongs to one waypoint (`_route_wait_idx`; None: to none, and the next call starts it).
 
         Also guards `_node_anchor` (see _clamp_route_to_budget's note) in case this is ever reached off the node
         path."""
@@ -1247,6 +1245,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                             idx=self._route_idx, remaining=len(self.route) - self._route_idx)
                 self.route = ()
                 self._route_idx = 0
+                self._held_col = self.centroid()[1]   # the column the body stands on when the route is given up
             return None
         route = self.route
         idx = self._route_idx
@@ -1254,31 +1253,27 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             return None
         if not hasattr(self, '_node_anchor'):
             return None
-        if idx != getattr(self, '_route_wait_idx', -1):
-            self._route_wait_idx = idx
-            self._route_wait_ticks = 0
-        ar, ac = self._node_anchor
+        ar, ac = self._node_anchor   # the point that is steered
+        cr, cc = self.centroid()     # the whole body's centre, halted cells and all
         wr, wc = route[idx]
-        if fmath.hypot(wr - ar, wc - ac) <= ROUTE_WAYPOINT_EPS:
-            idx += 1
-            self._route_idx = idx
-            self._route_wait_idx = idx
-            self._route_wait_ticks = 0
-            if idx >= len(route):
-                return None
-            return route[idx]
-        self._route_wait_ticks += 1
-        if self._route_wait_ticks < ROUTE_BUDGET_TICKS:
-            return (wr, wc)
-        # [F2 fix] Stalled past the bound -- force-advance past this waypoint, same shape as
-        # _envelop_wheel_goal's orbit-cap force-commit.
-        trace_event('route_waypoint_stalled', idx=idx, waypoint=(round(wr, 3), round(wc, 3)),
-                    anchor=(round(ar, 3), round(ac, 3)))
+        if fmath.hypot(wr - ar, wc - ac) > ROUTE_WAYPOINT_EPS:
+            left = fmath.hypot(wr - cr, wc - cc)
+            if idx != getattr(self, '_route_wait_idx', None):   # a new waypoint, or a reset (None): count from here
+                self._route_wait_idx, self._route_wait_ticks, self._route_wait_left = idx, 0, left
+            closer = left < self._route_wait_left - 1e-9  # [canonical: epsilon: float magnitude guard]
+            self._route_wait_left = min(self._route_wait_left, left)
+            self._route_wait_ticks = 0 if closer else self._route_wait_ticks + 1
+            if self._route_wait_ticks < ROUTE_BUDGET_TICKS:
+                return (wr, wc)
+            # [F2 fix] Stalled past the bound -- force-advance past this waypoint, same shape as
+            # _envelop_wheel_goal's orbit-cap force-commit.
+            trace_event('route_waypoint_stalled', idx=idx, waypoint=(round(wr, 3), round(wc, 3)),
+                        anchor=(round(ar, 3), round(ac, 3)))
+        # Reached, or dropped: on to the next waypoint.
         idx += 1
         self._route_idx = idx
-        self._route_wait_idx = idx
-        self._route_wait_ticks = 0
         if idx >= len(route):
+            self._held_col = cc   # the column it stands on when the route ends (reached, or its last waypoint given up)
             return None
         return route[idx]
 
@@ -1342,7 +1337,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         # turn in on the nearest enemy — which is a flank cell — so its facing vector rotates inward and
         # the octagon reads the enemy's flank/rear. That is the overlap-and-wrap that gives a wider line
         # its advantage, and without it the lateral file-holding default (below) pins an overlapping wing
-        # to its spawn column with nothing to fight.
+        # to the column it holds with nothing to fight.
         #
         # Ported at ANCHOR granularity, like every other maneuver goal on this path: the legacy version
         # steered per-cell, but the node path's relational cohesion carries the cells with the anchor, so
@@ -1567,8 +1562,8 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
 
     def _node_advance(self, discipline, target_centroid, enemy_cells=None, enemy_cells_float=None):
         """Node-path advance (step 2, increment a): the formation translates toward the target as a
-        body (vector-halt at adjacency preserved); each cell relaxes toward its relational slot
-        (anchor + rel) by a discipline-gated cohesion factor, so the formation holds together while
+        body (vector-halt at adjacency preserved); each cell is carried by that whole step and relaxes toward its
+        relational slot (anchor + rel) by a discipline-gated cohesion factor, so the formation holds together while
         contention/edges can dent it. [arch: relational cohesion replaces the re-imposed shape pattern.]
 
         [TOI refactor] When FIELD_MOVEMENT is on and enemy_cells_float is supplied, this method no
@@ -1610,7 +1605,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         # _node_anchor/_node_pos are already floats and the sole downstream consumer moves the anchor by
         # `eff = min(step, mag)` along a unit vector -- fully float-safe. So a disc4 body advances 0.7 cells/tick on
         # the continuous field, and a unit that degrades below Discipline 5 MID-battle keeps moving at its true
-        # reduced rate (disc3 -> 0.4 cells/tick). A WHOLE-number velocity is kept as an int (below) so that WHILE a
+        # reduced rate (disc 3 -> 0.7 cells/tick, disc 2 -> 0.4). A WHOLE-number velocity is kept as an int (below) so that WHILE a
         # body holds Discipline>=5 it moves bit-for-bit as the integer path does. The legacy grid path
         # (FIELD_MOVEMENT off) keeps its integer floor untouched.
         vel = base * disc_mult
@@ -1660,21 +1655,21 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             elif target_centroid:
                 # [step 4] Lateral file-holding: a plain advance with no active goal must not steer every subunit's column
                 # at the SAME enemy-centroid column (wide-placed wings would collapse inward before any maneuver could
-                # begin). A subunit that is one of several siblings in a multi-subunit Army holds its OWN deployment file
-                # (self._spawn_position's column) while its row still closes on the target; a solo subunit steers its
-                # column at the target directly.
+                # begin). A subunit that is one of several siblings in a multi-subunit Army holds its OWN column (`_held_col`:
+                # its centre's at deployment, or where its last route ended; steered on the body's centre while no cell of it
+                # is halted) while its row still closes on the target; a solo subunit steers its column at the target directly.
                 #
                 # An ESCORT atom (escort_of set) is checked FIRST, before the sibling-count fallback below: orchestration.py
                 # already computes an escort-relative target_centroid[1] each tick (the escorted unit's live column + its
                 # rotated escort_offset -- see its cached_centroids pass, "so screening survives the escorted unit
                 # wheeling/enveloping/sweeping"). An escort is always one of >1 siblings in its Army by construction, so
-                # without this check the sibling branch below would overwrite that live-tracking column with the escort's
-                # own fixed spawn file.
+                # without this check the sibling branch below would overwrite that live-tracking column with the column it
+                # holds.
                 _siblings = getattr(getattr(self, '_unit', None), 'units', None)
                 if self.escort_of is not None:
                     goal_c = target_centroid[1]
                 elif _siblings is not None and len(_siblings) > 1:
-                    goal_c = self._spawn_position[1]
+                    goal_c = self._held_col
                 else:
                     goal_c = target_centroid[1]
                 goal_r = target_centroid[0]
@@ -1701,7 +1696,10 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             # The FIELD_MOVEMENT+enemy_cells_float anchor proposes its FULL uncapped step (no standoff clamp at the
             # body level at all); per-cell time-of-impact (resolve_toi_and_commit) is the sole standoff-enforcement
             # mechanism on this path.
-            mag = abs(dr) + abs(dc)
+            # The step's length is the straight-line distance on the field, whatever its direction (ED-1096: its audit lists
+            # direction-dependent node movement speed as a finding; ED-MB-0102 is the ruling the continuous reading rests on:
+            # positions and geometry are continuous); the legacy grid arm keeps the sum of its row and column offsets.
+            mag = fmath.hypot(dr, dc) if FIELD_MOVEMENT else abs(dr) + abs(dc)
             # [D2b, 2026-07-05] The move is capped at min(step, mag): a fixed integer `step` that does not evenly
             # divide the remaining distance would overshoot a close-but-not-arrived goal and leave `mag` permanently
             # inside [0, 0.5) of a maneuver waypoint (e.g. _envelop_goal's phase-1 (rear_r, wide_c)), freezing the
@@ -1741,7 +1739,11 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                     theta_new = theta_cur + kw * delta
                     self._node_facing = (fmath.cos(theta_new), fmath.sin(theta_new))
                 rc_w, rs_w = self._wheel()          # (cos, sin) of rotation f0 -> f
-        k = disc_mult   # cohesion factor reuses the discipline multiplier: disciplined formations hold tight, ragged ones deform
+        # Cohesion: the discipline multiplier again, on the SHAPE only. A cell is carried by the anchor's whole step and closes `k` of the
+        # way from where it stands to its slot (at the anchor the tick opened on, turned by the wheel): disciplined formations hold tight,
+        # ragged ones deform, and neither marches slower for it (the step already carries `disc_mult`).
+        k = disc_mult
+        step_r, step_c = nar - ar, nac - ac
         proposal = {}
         for orig_r, orig_c, _o_r, _o_c in op:
             cid = (orig_r, orig_c)
@@ -1767,8 +1769,13 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             des_r = nar + (rc_w * rel[0] - rs_w * rel[1])   # anchor + R(f0->f) . rel : rotated relational slot
             des_c = nac + (rs_w * rel[0] + rc_w * rel[1])
             cr, cc = self._node_pos.setdefault(cid, self._node_anchor)  # [canonical: continuous-mode seed: unseen cell defaults to anchor]
-            nr = min(BATTLEFIELD_SIZE - 1, max(0, cr + k * (des_r - cr)))
-            nc = min(BATTLEFIELD_SIZE - 1, max(0, cc + k * (des_c - cc)))
+            if k == 1.0:   # the whole error closed in the tick: the slot itself, by the expression that rounds as it always has
+                pr, pc = cr + k * (des_r - cr), cc + k * (des_c - cc)
+            else:
+                pr = cr + step_r + k * (des_r - step_r - cr)
+                pc = cc + step_c + k * (des_c - step_c - cc)
+            nr = min(BATTLEFIELD_SIZE - 1, max(0, pr))
+            nc = min(BATTLEFIELD_SIZE - 1, max(0, pc))
             if not toi_deferred and enemy_cells:
                 # The step is blocked when the cell's body would overlap an enemy body (centres closer than one pitch, 2 x CELL_RADIUS):
                 # a distance between live positions, no integer cell membership ("the grid is nominal").
@@ -1846,6 +1853,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         last tick's positions with them (so the next tick reads no step). Grid path: the spawn lattice moved by the whole cells nearest the step."""
         if MB_NODE_COHESION and hasattr(self, '_node_pos'):
             self._node_anchor = (self._node_anchor[0] + dr, self._node_anchor[1] + dc)
+            self._held_col += dc   # the column it holds goes with it
             self._node_pos = {cid: (r + dr, c + dc) for cid, (r, c) in self._node_pos.items()}
             self._node_prev_pos = {cid: (r + dr, c + dc) for cid, (r, c) in self._node_prev_pos.items()}
         else:
@@ -2655,6 +2663,9 @@ class Army:
     # on the pool). Default 0 -> inert, byte-exact for every Army no terrain row touches.
     terrain_off_d: float = 0.0
     terrain_def_d: float = 0.0
+    # The most bouts this army's field may run to (`MassBattleInput.max_bouts`), set once before the first by
+    # `massbattle._run_and_grade`; `Unit._route_speed_budget` reads it. 1 -> one engagement, what a bare `run_battle` is.
+    max_bouts: int = 1
     # [B19.12, MBA §1.4] The army's cover: the factor on the duel rounds its front men fight a tick (`exposure_d`'s `cover_d`, read
     # by the contact draw, `core/contact_draw.py::resolve_melee_pair`). Set by `massbattle._run_and_grade` on a WALLS field from
     # `troops.yaml: contact.exposure.cover.walls`. 1.0 -> no cover.

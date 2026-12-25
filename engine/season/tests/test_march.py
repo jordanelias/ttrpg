@@ -1511,9 +1511,11 @@ def test_no_claim_no_estimate():
 def test_an_unchosen_estimate_leaves_the_hash():
     """`content_hash` and the season draw are those of a world that never asked: the believed estimate reads and writes nothing, takes no
     season draw, shows one figure on every ask in a tick, and runs `believed_field_samples` fields (not the display's `estimate_samples`).
-    CONTROL: a world told a different strength reads a different figure over the same stream (the figure is the claim's, not a constant)."""
+    CONTROL: a world told a different strength reads a different figure over the same stream (the figure is the claim's, not a constant).
+    The seed is 2 since ED-MB-0165 because seed 0's four fields give both beliefs 0.0 after the movement fixes (a single seed's four fields
+    are not a verdict; the pooled test below it is the population reading)."""
     n = 4
-    control, called = (_told(_small_field(0, n), strength=_truth(_small_field(0))) for _ in range(2))
+    control, called = (_told(_small_field(2, n), strength=_truth(_small_field(2))) for _ in range(2))
     assert control.content_hash() == called.content_hash() and control.draw == called.draw
     first, again = _chance(called, ("Won", "Lost")), _chance(called, ("Won", "Lost"))
     assert first is not None and first == again, (first, again)
@@ -1522,7 +1524,7 @@ def test_an_unchosen_estimate_leaves_the_hash():
     assert abs(first * n - round(first * n)) < 1e-9, (first, n)                      # a share of `n` fields, not of the display's 400
     shipped = build_realm(0).fixtures
     assert shipped.get("believed_field_samples") == 40 != shipped.get("estimate_samples")
-    assert _chance(_told(_small_field(0, n), strength=1)) != _chance(called)
+    assert _chance(_told(_small_field(2, n), strength=1)) != _chance(called)
 
 
 def test_a_commander_told_a_false_strength_marches_where_a_truthful_one_does_not():
