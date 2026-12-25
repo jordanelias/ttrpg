@@ -1460,12 +1460,9 @@ def attribute(w: World, d, n: int) -> list:
     ATTRIBUTED TO THE ACT, not to any verb that shares an emission kind. `made` is the tuple of the
     act's row's `emits:` kinds whose Event is in the log, `refused` the same over its
     `emits_on_refusal:` kinds — so each is truthy when an Event of that column's kinds is in the
-    log, and `refused` says WHICH refusal when there are several. The two are not exclusive, for two
-    DIFFERENT reasons (measured in the populated realm, 2026-09-30): a `march` can publish TWO
-    Events, `march.declared` at RESOLVE and `march.refused` at ENCOUNTER; a LOST inquiry (`examine`, `research`) publishes
-    ONE, `finding.none` at degree `Failure`, whose kind is in both the row's degree-keyed `emits:` and
-    its `emits_on_refusal:`, so both columns match the same Event. (`tell` had the same shape until
-    CP-T05-03: its lost telling, `news.untold`, is now on `emits:` alone and its refusal is `tell.refused`.) A graded loss is not a refusal (`04 §C.4`); `Event.degree` is what tells them
+    log, and `refused` says WHICH refusal when there are several. The two are not exclusive
+    (measured in the populated realm, 2026-09-30): a `march` can publish TWO
+    Events, `march.declared` at RESOLVE and `march.refused` at ENCOUNTER. (A row with one kind in both columns would match both by ONE Event; none has one today.) A graded loss is not a refusal (`04 §C.4`); `Event.degree` is what tells them
     apart, and this function does not read it — a caller that needs the difference reads it there.
 
     ⚠ THE KIND ALONE IS NOT AN ATTRIBUTION, AND READING IT AS ONE PUT A FALSE POSITIVE IN THE
@@ -1491,7 +1488,7 @@ def attribute(w: World, d, n: int) -> list:
     ATTEMPTED; `attempts(w, n)` below reads the act store and counts them. This function keeps its
     signature and its reading for the callers that want the fold set (`soak.py`, the two tests, and
     `run_case`'s `executed` list, which stays here because over the act store an admission refusal whose
-    kind is also an `emits:` kind -- `finding.none` -- reads as made)."""
+    kind is also an `emits:` kind would read as made; no row has one today)."""
     return _attribute_acts(w, getattr(d, "resolved", []), n)
 
 
@@ -1530,21 +1527,20 @@ def unrowed_acts(w: World) -> int:
 
 
 def foreign_kinds(w: World) -> Counter:
-    """`Counter({(verb, kind): n})` over Events in the log that name an act of the store in
-    `causes[]` and whose kind that act's row declares nowhere: not in `emits`, `emits_on_refusal`,
+    """`Counter({(verb, kind): n})` over Events in the log an act of the store caused (`causing_act`: the first act in
+    `causes[]`, never one it merely answers) and whose kind that act's row declares nowhere: not in `emits`, `emits_on_refusal`,
     `draw_kinds` or `access_kinds` (the last two are the kinds of a lost roll, kept out of the refusal
     union) -- what an act's Events say that its row does not declare (`act.ineligible` lands here).
     Acts with no row are `unrowed_acts`'s."""
     out: Counter = Counter()
     for e in w.log:
-        for c in (e.causes or ()):
-            a = w.acts.get(c)
-            row = VERB_TABLE.get(a.verb) if a is not None else None
-            if row is None:
-                continue
-            if not any(e.kind in (k or ()) for k in
-                       (row.emits, row.emits_on_refusal, row.draw_kinds, row.access_kinds)):
-                out[(a.verb, e.kind)] += 1
+        a = causing_act(w, e)
+        row = VERB_TABLE.get(a.verb) if a is not None else None
+        if row is None:
+            continue
+        if not any(e.kind in (k or ()) for k in
+                   (row.emits, row.emits_on_refusal, row.draw_kinds, row.access_kinds)):
+            out[(a.verb, e.kind)] += 1
     return out
 
 
@@ -1553,7 +1549,7 @@ def graded_loss(act, events) -> bool:
     records but is not a refusal (`04 §C.4`). True when the act's row has a kind in BOTH `emits` and
     `emits_on_refusal`, `events` (the Events the act emitted) hold at least one refusal-kind Event,
     EVERY refusal-kind Event carries `degree == "Failure"`, and at least one of those kinds is in
-    `emits` -- `finding.none` on `examine` and `research` (`tell`'s `news.untold` until CP-T05-03). A refusal at
+    `emits`: no row shares a kind between the two today, so none is one. A refusal at
     admission carries no degree (`None`), so it is not a graded loss: the `degree` test is what
     separates the two, and the kind alone cannot."""
     row = VERB_TABLE.get(act.verb)
@@ -1730,9 +1726,8 @@ def run_case(case: dict, seed: int = 0, lane: str = "NPC", seasons_cap: int | No
     # REM-10: `refused` reads the ACT STORE, not the fold set -- a contested act refused at admission is
     # an attempt that `d.resolved` never held, so R-05's `refused` class read it as never attempted.
     # `executed` STAYS ON THE FOLD SET: `_attribute_acts`'s made rule reads a refusal whose kind is also
-    # an `emits:` kind (`finding.none` on `examine` and `research`) as made, so
-    # over the act store an admission refusal would read as an execution (measured on the 143 worlds:
-    # `examine` 0 -> 85 worlds executing, every one of them refused at admission).
+    # an `emits:` kind as made, so over the act store an admission refusal of such a row would read as an
+    # execution (measured on the 143 worlds when `examine` was one: 0 -> 85 worlds executing, every one refused at admission).
     ok = sorted({a.verb for a, made, _ in attribute(w, d, n) if made})
     no = sorted({a.verb for a, _, refused in attempts(w, n) if refused})
     # ---- `W18`: §6.1's R1/R3/R4/R5 and §6.2's A1, computed. R2/A2/A3 are NOT-COMPUTABLE.

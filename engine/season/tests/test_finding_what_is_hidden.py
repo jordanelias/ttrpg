@@ -143,7 +143,7 @@ def _hidden_world(fixtures=ON, seed: int = 1, cover=None, hidden: bool = True):
 
 
 def _surveil(w, d, act_id: str = "sv", planted: str = None, effort: int = 0, actor: str = SEARCHER):
-    """The searcher surveils the settlement, drawn (or, with `planted`, at that band). Returns the one finding Event (B26.15: a `Failure` or `Partial` also emits `watcher.seen`)."""
+    """The searcher surveils the settlement, drawn (or, with `planted`, at that band). Returns the one finding Event (B26.15: a failed watch, and no other, also shows the watcher)."""
     payload = {"subject": SETTLEMENT, **({"effort": effort} if effort else {})}
     act = Act(id=act_id, actor=actor, verb="surveil", payload=payload)
     if planted is None:
@@ -152,6 +152,7 @@ def _surveil(w, d, act_id: str = "sv", planted: str = None, effort: int = 0, act
         with mock.patch.object(_resolve_mod, "degree_of", lambda *a, **k: planted):
             events = step(w, d, act)
     (e,) = [e for e in events if e.kind != "watcher.seen"]
+    assert (len(events) == 2) == (e.kind == "finding.none"), [x.kind for x in events]
     return e
 
 
@@ -194,7 +195,7 @@ def test_a_hidden_place_is_named_by_no_option_until_found():
     w, d = _hidden_world()
     assert world_q.is_hidden(w, HID) and not world_q.is_hidden(w, SETTLEMENT)
     assert world_q.places_named(w, w.persons[SEARCHER]) == () and not _names(w, SEARCHER)
-    assert _surveil(w, d, "sv_f", planted="Failure").kind == "finding.none"
+    assert _surveil(w, d, "sv_f", "Failure").kind == "finding.none"
     assert not _names(w, SEARCHER), "a Failure search deposited the hidden place"
     w.tick += 1
     assert _surveil(w, d, "sv_s", planted="Success").kind == "finding.made"

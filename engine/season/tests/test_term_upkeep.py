@@ -170,14 +170,17 @@ def test_17b_a_term_lapses_whoever_is_left_to_pay_it():
     """THE OPPOSITE POLARITY FROM A RECORD'S STAGES, pinned. A half-made copy STOPS when its copyist
     is gone (`loop/matter.py`'s Record branch); a term LAPSES when nobody is left to pay it -- that is
     `T-n`'s point. The duke resigns his seat (`release`, `T-m`), so the seat is vacant and nobody CAN
-    pay: a transfer he still makes through it renews nothing (`may_renew` -- he no longer sits), and
-    the term matures on schedule."""
+    pay: a transfer he still makes through it is refused at `keeps` (REFUSE/3: the treasury was his to give from only as its seat's holder), the grain stays,
+    the rule itself renews nothing (`may_renew` -- he no longer sits), and the term matures on schedule."""
     w, d = _world(oblige_term=2)
     _oblige(w, d, "p_mid", "ob1")
     _fold(w, d, Act(id="quit", actor=DUKE, verb="release", payload={"subject": SEAT}))
     assert world_q.hold_force(w, SEAT) is None, "fixture: the seat is vacant"
+    before = dict(w.rungs[TREASURY].stores)
     out = _pay(w, d, "pay_vacant")
-    assert "transfer.made" in _kinds(out) and "term.renewed" not in _kinds(out), _kinds(out)
+    assert _kinds(out) == ["transfer.refused"] and out[0].observed[-1].predicate == f"keeps:{DUKE}", (_kinds(out), out[0].observed)
+    assert w.rungs[TREASURY].stores == before
+    assert EF._renewals(w, Act(id="x", actor=DUKE, verb="transfer", via=SEAT, payload={}), TREASURY, HOME, 1) == []
     assert _edge(w, "p_mid").term == Term(2, "ob1")
     _season(w, d)
     _season(w, d)
@@ -292,9 +295,10 @@ def test_17b_a_declared_upkeep_is_what_a_payment_is_counted_against():
         assert (_edge(w, "p_mid").term == Term(4, f"pay{amount}")) is renewed, _edge(w, "p_mid")
 
 
-# The four clauses of `loop/effects.py::_renewals`, each broken alone. Every case still MOVES THE
-# MATTER (`transfer.made`) -- the payment happens and buys nothing -- so a refusal here is the
-# renewal's, never the transfer's.
+# The four clauses of `loop/effects.py::_renewals`, each broken alone. The last two still MOVE THE
+# MATTER (`transfer.made`) -- the payment happens and buys nothing -- so a refusal there is the
+# renewal's. The first two are not his treasury to give from (REFUSE/3, `keeps`), so nothing moves and the
+# renewal clause is asked of the rule directly.
 _ONE_CLAUSE_BROKEN = {
     "no seat exercised (a transfer made as himself)": dict(via=None),
     "a seat the actor does not sit in": dict(actor="p_king"),
@@ -307,8 +311,12 @@ _ONE_CLAUSE_BROKEN = {
 def test_17b_a_transfer_is_upkeep_only_when_every_clause_holds(why):
     w, d = _world(oblige_term=2)
     _oblige(w, d, "p_mid", "ob1")
-    out = _pay(w, d, "pay", **_ONE_CLAUSE_BROKEN[why])
-    assert _kinds(out) == ["transfer.made"], (why, _kinds(out))
+    broken = _ONE_CLAUSE_BROKEN[why]
+    out = _pay(w, d, "pay", **broken)
+    his = "via" not in broken and "actor" not in broken
+    assert _kinds(out) == ["transfer.made" if his else "transfer.refused"], (why, _kinds(out))
+    a = Act(id="x", actor=broken.get("actor", DUKE), verb="transfer", via=broken.get("via", SEAT), payload={})
+    assert EF._renewals(w, a, broken.get("frm", TREASURY), broken.get("to", HOME), 1) == [], why
     assert _edge(w, "p_mid").term == Term(2, "ob1"), why
 
 

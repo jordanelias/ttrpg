@@ -445,7 +445,7 @@ def _standing_crossings(w: "World") -> list:
 def _hardship_crossings(w: "World") -> None:
     """v17 HARDSHIP/1 (S3e): HUNGER AND DEARTH HAVE A START AND AN END, one Event at each and none between.
 
-    A SETTLEMENT's hunger begins when `world_q.hunger` reads `starving` and ends when it next reads `fed`, or when nobody is left there to be hungry
+    A SETTLEMENT's hunger begins when `world_q.hunger` reads `starving` and ends when it next reads `fed` with its people there to eat, or when nobody is left there to be hungry
     (`empty`, or the settlement razed: `dearth`'s own "nobody left" rule, and S3d's side wiped out) `[ASSUMPTION; Jordan to correct]`; the floor
     bands between change nothing. The REALM's dearth begins when the share of its peopled
     settlements with hunger begun reaches `Fixtures.dearth_opens_share` and ends when it falls below
@@ -479,7 +479,7 @@ def _hardship_crossings(w: "World") -> None:
         if band == world_q.HUNGER_STARVING and rid not in standing:
             prior = w.last_emission_of("stores.changed", rid)
             standing[rid] = record(HUNGER_BEGAN, rid, "hunger", band, [prior] if prior else [])
-        elif band in (world_q.HUNGER_FED, world_q.HUNGER_EMPTY) and rid in standing:
+        elif rid in standing and (band == world_q.HUNGER_EMPTY or band == world_q.HUNGER_FED and world_q.demanded(w, rid, draw)):      # `fed` is also read of a town whose people are all away
             record(HUNGER_ENDED, rid, "hunger", band, [standing.pop(rid)])
     (on, of_on), (off, of_off) = w.fixtures.get("dearth_opens_share"), w.fixtures.get("dearth_closes_share")
     for gone in sorted(r for r in standing if r not in w.rungs):        # razed while starving: no band is read of a place that is not there

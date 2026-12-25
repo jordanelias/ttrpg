@@ -174,3 +174,50 @@ def test_an_npc_raised_army_has_an_order_of_battle():
     oob = MB._order_of_battle(w, VARFELL, [DUKE])
     assert oob is not None and oob.units and sum(u.troops for u in oob.units) == sum(n for sf in _rec(w, rid)["units"] for _c, n in sf["assigned"]) > 0
     assert not any(u.raw for u in oob.units), "a unit formed at Success is drilled"
+
+
+def test_a_marshals_order_is_read_for_the_place_marched_on():
+    """W (v17 ARMY/3): `marshal` writes a standing order about the place marched ON, so the field reads the attacker's under the target, not under the place it marched from. The King gives both by the
+    verb, a different share each. THE FALSIFIER: reading the origin gives the other share; reading neither gives none."""
+    from engine.season.queries.inputs import FieldOrder
+    w, _rid = _army()
+    king, target, origin = "p_npc_020", "set_s_026", world_q.march_origin(w, "p_npc_020")
+    with undrawn(w):
+        for n, (place, share) in enumerate(((target, "0.9"), (origin, "0.75"))):
+            assert [e.kind for e in _fold(w, Act(id=f"mo{n}", actor=king, verb="marshal", payload={"subject": place, "retreat_at": share}, via="off_king"))] == ["order.marshaled"]
+    assert MB.field_input(w, [king], [DUKE], target, factions=("fac_valorsmark", VARFELL)).orders == (FieldOrder("0.9"), None)
+
+
+def test_a_sides_marshalled_fall_back_reaches_each_army_unit_with_no_order_of_its_own():
+    """v17 ARMY/3: on a field with an order of battle, a unit with no standing order of its own carries its side's marshalled fall-back point; a unit with its own keeps its own. THE FALSIFIER: the
+    army's side built without the order."""
+    MBm = importlib.import_module("modules.mass_battle.massbattle")
+    OOB = importlib.import_module("modules.mass_battle.orderofbattle")
+    own = (("own_strength:0.6", {"stance": "retreat"}),)
+    oob = OOB.OrderOfBattle((OOB.UnitRow("bare", "levy", 500), OOB.UnitRow("ordered", "levy", 500, standing_orders=own)))
+    for side in ("A", "B"):
+        bare, ordered = MBm._oob_unit(oob, 1.0, side, 6, retreat_at="0.9").units
+        assert [o.trigger for o in bare.orders] == ["own_strength:0.9"], (side, bare.orders)
+        assert [o.trigger for o in ordered.orders] == ["own_strength:0.6"], (side, ordered.orders)
+        assert not MBm._oob_unit(oob, 1.0, side, 6).units[0].orders, (side, "control: no order held")
+
+
+def test_a_marshalled_fall_back_changes_a_field_on_either_side():
+    """v17 ARMY/3, the card's own falsifier: the same field at the same seed ends differently with a side's fall-back point at nine tenths and with no order, the attacker's and the defender's. THE
+    FALSIFIER: a fall-back set below the 15-30% losses a unit breaks at is never reached, and the two outcomes are one."""
+    from dataclasses import replace
+    from engine.dice_engine import draw
+    from engine.season.harness import field_scene as FS
+    from engine.season.manifest.registrar import MODULE_ENTRIES
+    from engine.season.queries.inputs import FieldOrder
+    w = FS.build(0)
+    SeasonDriver(w)
+    inp = MB.field_input(w, world_q.mustered(w, FS.HOME, FS.PLAYED), world_q.mustered(w, FS.TARGET, FS.FOE), FS.TARGET, factions=(FS.PLAYED, FS.FOE))
+    assert inp.orders_of_battle and None not in inp.orders_of_battle and inp.orders is None, "premise: two armies, no order held"
+    fn = MODULE_ENTRIES["mass_battle.resolve_field"].fn
+    def ending(i, s):                                  # how the battle ENDS: not the report, which changes as soon as any order fires
+        o = fn(i, draw.seeded(draw.H2("vm_mil_d", s)))
+        return (o.ended, o.ticks, o.attacker, o.defender)
+
+    for label, orders in (("attacker", (FieldOrder("0.9"), None)), ("defender", (None, FieldOrder("0.9")))):
+        assert any(ending(replace(inp, orders=orders), s) != ending(inp, s) for s in range(3)), label
