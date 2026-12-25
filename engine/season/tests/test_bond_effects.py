@@ -122,7 +122,8 @@ def test_a_word_the_fold_will_not_take_again_is_not_offered_season_after_season(
 
 
 def test_a_word_given_again_does_not_unsettle_the_realm():
-    """A landholder answering a later covenant closes his older word and gives a newer one: he gave nothing up, so the quiet the era's end waits for runs on. CONTROL: a word given up restarts it."""
+    """A landholder answering a later covenant closes his older word and gives a newer one: he gave nothing up, so the quiet the era's end waits for runs on. CONTROL: a faction's oath given up restarts it."""
+    from engine.season.data.rosters import faction_prop_id
     from engine.season.queries.world_q import _settled
     from engine.season.state.carriers import Tenure
     w, d = _world()
@@ -135,7 +136,7 @@ def test_a_word_given_again_does_not_unsettle_the_realm():
     w.tick += w.fixtures.get("era_quiet_seasons")
     assert _settled(w, land, {}) and _fold(w, d, _commit(OTHER, pid, "c_new")) == ["commitment.made"]
     assert _settled(w, land, {}), "a renewed word counted as a word given up"
-    next(t for t in w.persons[OTHER].tenures if t.kind == "commit" and t.live).until = w.tick
+    w.add_tenure(Tenure("t_oath", OTHER, faction_prop_id("Hafenmark"), "commit", since=0, until=w.tick))
     assert not _settled(w, land, {})
 
 

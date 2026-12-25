@@ -449,10 +449,15 @@ def test_once_the_decline_has_been_read_the_challenge_cannot_be_fought():
 
 def test_a_laughed_off_challenger_can_challenge_again():
     """The paper stays in his hand, but the room laughed: by his own ledger it is closed, so it declines no new `challenge` of his. CONTROL: one that
-    landed still does."""
+    landed still does. The man he called out may still answer, so until the window has passed HE is not offered again: the fold would refuse a second."""
     for band, holds in ((Degree.FAILURE, False), (Degree.SUCCESS, True)):
         w, d, _ = _spoken(band)
         assert holds_own_document(w.persons[CHAL], "challenge") == holds, band
+    w, d, _ = _spoken(Degree.FAILURE)
+    for season, offered in enumerate((False, False, True)):
+        assert (ACC in world_q.disputes_held(w, w.persons[CHAL])) == offered, season
+        assert _kinds(_say(w, d, aid=f"ch_again{season}")) == ["challenge.issued" if offered else "challenge.refused"], season
+        _next_season(w, d)
 
 
 def test_a_laughed_off_challenge_stands_and_refusing_it_costs_nothing():
@@ -471,6 +476,21 @@ def test_a_second_challenge_is_refused_while_one_is_open():
     assert "rec:ch1" not in w.records
     w.tick += w.fixtures.get("challenge_answer_ticks") + 1          # CONTROL: the first one lapsed
     assert _kinds(_say(w, d, aid="ch2")) == ["challenge.issued"]
+
+
+def test_a_call_out_never_heard_bars_the_next_for_the_window_only():
+    """He left before the lap was witnessed, so nothing served it and nothing reads it declined; it barred every later call-out of him, for ever."""
+    w, d, _ = _spoken()
+    w.persons[ACC].ledger[:] = [c for c in w.persons[ACC].ledger if c.subject != SPOKEN]
+    ticks = w.fixtures.get("challenge_answer_ticks")
+    assert world_q.served_at(w, SPOKEN, ACC) is None and _kinds(_say(w, d, aid="ch1")) == ["challenge.refused"]
+    assert holds_own_document(w.persons[CHAL], "challenge", (w.tick, ticks)), "within the window his own paper bars him"
+    w.tick += ticks + 1
+    assert not holds_own_document(w.persons[CHAL], "challenge", (w.tick, ticks)), "the paper in his hand barred him from calling out anyone"
+    assert _kinds(_say(w, d, aid="ch2")) == ["challenge.issued"]
+    # the old paper put in his hand after it does not open a second duel beside the new one
+    w.persons[ACC].ledger.append(Claim("c_late", ACC, SPOKEN, sorted(world_q.TENDER_KINDS)[0], True, w.tick, "firsthand", 100, "own"))
+    assert world_q.served_at(w, SPOKEN, ACC) == w.tick and world_q.challenges_heard(w, w.persons[ACC]) == ("rec:ch2",)
 
 
 def test_a_lapsed_challenge_is_closed_to_the_prompt_and_the_fold():

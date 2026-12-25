@@ -223,9 +223,10 @@ def _st(rung, *moves, parties=()):
 def test_a_restraint_its_own_acts_did_not_make_leaves_the_strand_concluded():
     """S3d (v17): a captive taken in an unrelated matter holds nothing open."""
     w, _, _ = _ceded_world()
-    w.add_tenure(Tenure("t_other", "p_low", "off_duke", DETAIN_KIND, 0))                 # no Event of the strand opened it
+    w.add_tenure(Tenure("t_other", "p_low", "off_duke", DETAIN_KIND, 2))
+    ev(w, "e_other", "person.captured", ["t_other", "p_low"], actor="p_far", verb="capture", payload={"subject": "p_low"}, tick=2)      # a stranger to the quarrel took him
     (s,) = W.flows_in(w).strands
-    assert W.open_referents(w, s.parties, s.referents, frozenset(m.event for m in s.moves)) == [] and W.concluded(w, s)
+    assert "t_other" in W.restraint_openers(w) and W.open_referents(w, s.parties, s.referents, frozenset(m.event for m in s.moves)) == [] and W.concluded(w, s)
 
 
 def _captured(w, captive, captor, tick):
@@ -256,6 +257,13 @@ def test_a_captive_taken_in_an_unrelated_matter_does_not_hold_a_war_open():
     first = _war(w, "war_1", "fac_valorsmark", faction_prop_id("Hafenmark"), tick=1)
     _captured(w, "p_far", "p_mid", 2)                                                  # neither on a side of this war
     _release(w, "e_end", first, 3)
+    assert [t.closed for t in W.troubles(w)] == ["e_end"]
+    w = _crowned()
+    w.add_tenure(Tenure("t_haf", "p_low", "fac_hafenmark", "commit", 0))
+    w.add_tenure(Tenure("t_val", "p_mid", "fac_valorsmark", "commit", 0))
+    first = _war(w, "war_1", "fac_valorsmark", faction_prop_id("Hafenmark"), tick=1)
+    _release(w, "e_end", first, 3)
+    _captured(w, "p_low", "p_mid", 3)                                                  # between the two sides, but after the peace of that season
     assert [t.closed for t in W.troubles(w)] == ["e_end"]
 
 
@@ -1305,6 +1313,7 @@ def test_cr78_the_closed_set_stamps_an_office_and_refuses_a_record_a_strand_name
 
 
 # --- B38.57: the era -- who rules, whether the realm is troubled, and the turn rule ------------------------------------
+from engine.season.loop.effects_migration import at_observed
 from engine.season.state.carriers import Office
 
 _SEAT = "off_king"                 # `rosters.yaml: factions.head_seat` for Valorsmark: a roster id, never renamed below
@@ -1414,6 +1423,8 @@ def test_a_trouble_that_opens_in_the_season_a_peace_is_recognised_does_not_undo_
     w.acts.append(Act(id="a_arr", actor="p_other", verb="march", payload={"subject": "D"}))
     w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, "D", "set", "Event", "exists")], ["a_arr"], 5))
     assert [e.name for e in _eras(w)] == ["peace", "war", "peace"]
+    _seize(w, "D", "p_other", 5)                                                     # nor one that also ends in it
+    assert [e.name for e in _eras(w)] == ["peace", "war", "peace"]
     _war(w, "war_2", "fac_valorsmark", faction_prop_id("Hafenmark"), tick=5)
     w.tick = 6
     assert [e.name for e in _eras(w)] == ["peace", "war", "peace", "war"]             # control: a war that stands two seasons does end it
@@ -1507,7 +1518,27 @@ def test_a_regime_is_cut_only_when_another_faction_takes_the_realm_s_highest_off
     turned.add_tenure(Tenure("t_turn", "p_king", "fac_hafenmark", "commit", 3))
     turned.add_tenure(Tenure("t_cap", "p_king", "off_duke", DETAIN_KIND, 4))
     ev(turned, "e_taken", "arrest.made", ["t_cap"], tick=4)
-    assert len(W.regimes(turned)) == 1
+    ev(turned, "e_turn", "commitment.made", ["t_turn"], actor="p_king", verb="commit", tick=4)
+    assert len(W.regimes(turned)) == 1                                        # Hafenmark rules by the crown's own form
+    turned.add_tenure(Tenure("t_foe_c", "p_mid", "fac_hafenmark", "commit", 0))
+    turned.add_tenure(Tenure("t_next", "p_mid", _SEAT, "hold", 5))
+    ev(turned, "e_next", "tenure.opened", ["t_next"], tick=5)
+    assert len(W.regimes(turned)) == 1                                        # and a successor of the faction the last holder had joined takes nothing from it
+    church = _crowned()                                                       # a seated holder who joins the Church: the form of rule changes, though nobody takes the office
+    next(t for t in church.tenures if t.id == "t_commit").until = 3
+    church.add_tenure(Tenure("t_aim", "p_king", "prop_aim", "commit", 3))
+    ev(church, "e_aim", "commitment.made", ["t_aim"], actor="p_king", verb="commit", tick=3)      # an aim taken up earlier that season is no conversion
+    church.add_tenure(Tenure("t_turn", "p_king", "fac_church_of_solmund", "commit", 3))
+    ev(church, "e_turn", "commitment.made", ["t_turn"], actor="p_king", verb="commit", tick=3)
+    assert W.constitution_of("Church of Solmund") != W.constitution_of("Valorsmark") == W.constitution_of("Hafenmark"), "fixture"
+    assert W.regimes(church) == [start[0], ("Church of Solmund", 1, 3)]
+    under = _world()                                                          # a Church person holds the realm rung since the build: the king under them joins the crown's faction, and nothing changes hands
+    under.offices[_SEAT] = Office(_SEAT, "King", "R", ["issue"], faction="Valorsmark")
+    for tid, who, obj, kind, since in (("t_c1", "p_mid", "fac_church_of_solmund", "commit", 0), ("t_r", "p_mid", "R", "hold", 0), ("t_s", "p_king", _SEAT, "hold", 0),
+                                       ("t_c2", "p_king", "fac_valorsmark", "commit", 2)):
+        under.add_tenure(Tenure(tid, who, obj, kind, since))
+    ev(under, "e_join", "commitment.made", ["t_c2"], actor="p_king", verb="commit", tick=2)
+    assert W.regimes(under) == [("Church of Solmund", -1, 0)]
 
 
 # --- B38.58: what a person believes the era to be ---------------------------------------------------------------------
@@ -1701,6 +1732,29 @@ def test_troubles_names_the_matter_of_a_contest_and_of_an_occupation():
     assert W.holder_faction_of(w, "D") != before                                     # control: the rung did change hands
 
 
+def test_a_war_whose_declarer_dies_is_closed_at_that_death_and_keeps_its_place():
+    """A dead person's tenures leave the store; the war they declared stays in the record, over at the death."""
+    from engine.season.data.rosters import faction_prop_id
+    w = _crowned()
+    _war(w, "war_1", "fac_valorsmark", faction_prop_id("Hafenmark"), tick=1)
+    before = W.troubles(w)
+    assert [t.closed for t in before] == [None]
+    _kill(w, "e_died", "p_king", 4)
+    assert W.troubles(w) == [before[0]._replace(closed="e_died", closed_season=4)]
+    w = _crowned()
+    _release(w, "e_end", _war(w, "war_1", "fac_valorsmark", faction_prop_id("Hafenmark"), tick=1), 3)
+    _kill(w, "e_died", "p_king", 4)
+    assert [t.closed for t in W.troubles(w)] == ["e_end"]                               # control: a peace made before the death stays its end
+    w = _crowned()                                                                       # and a prisoner of the dead king's private quarrel is not the war's
+    _war(w, "war_1", "fac_valorsmark", faction_prop_id("Hafenmark"), tick=1)
+    ev(w, "e_feud", "field.lost", ["S", "p_low", "p_king"], actor="p_king", verb="fight", tick=2)
+    w.add_tenure(Tenure("t_jail", "p_low", "off_duke", DETAIN_KIND, 2))
+    ev(w, "e_jail", "arrest.made", ["t_jail", "p_low"], actor="p_mid", verb="arrest", payload={"subject": "p_low"}, tick=2)
+    _kill(w, "e_died", "p_king", 4)
+    assert any({"e_jail", "e_died"} <= {m.event for m in s.moves} for s in W.flows_in(w).strands), "fixture: the feud's strand holds the death"
+    assert [t.closed for t in W.troubles(w)] == ["e_died"]
+
+
 def test_two_commanders_of_one_faction_in_one_town_are_one_occupation_until_the_last_leaves():
     w = _crowned()
     def march(eid, who, to, tick):
@@ -1714,6 +1768,81 @@ def test_two_commanders_of_one_faction_in_one_town_are_one_occupation_until_the_
     assert [(t.opened, t.closed) for t in W.troubles(w) if t.place == "D"] == [("m1", None)]
     march("m4", "p_mid", "S3", 4)
     assert [(t.opened, t.closed) for t in W.troubles(w) if t.place == "D"] == [("m1", "m4")]
+
+
+def _enters(w, eid, who, to, tick, *brings):
+    """`who` marches into `to` with `brings`: the arrival Event as `march` writes it, observing where it put each man."""
+    w.acts.append(Act(id=f"a_{eid}", actor=who, verb="march", payload={"subject": to}))
+    w.log.append(Event(eid, "army.arrived", [P.apparatus_receipt(w, x, "set", "Event", "exists") for x in (who, *brings)], [f"a_{eid}"], tick,
+                       observed=sum((at_observed(x, to) for x in (who, *brings)), ())))
+
+
+def _goes(w, eid, who, to, tick=3):
+    w.acts.append(Act(id=f"a_{eid}", actor=who, verb="move", payload={"to": to}))
+    w.log.append(Event(eid, "travel.moved", [P.apparatus_receipt(w, who, "set", "Event", "exists")], [f"a_{eid}"], tick, "Success", observed=at_observed(who, to)))
+
+
+def _occupied(w):
+    return [(t.opened, t.closed) for t in W.troubles(w) if t.kind == "occupation"]
+
+
+@pytest.mark.parametrize("taker,own_hold,ends", [("p_other", False, True), ("p_other", True, False), ("p_king", False, False)])
+def test_an_occupied_town_changes_hands_with_the_land_above_it(taker, own_hold, ends):
+    """A town is mostly held through its duchy. The occupier's taking the duchy ends his occupation of a town in it, and a man who marched into his own faction's town is no occupier because the
+    land was taken from it later. CONTROLS: a town with a hold of its own does not move with the duchy; anyone else's taking the duchy leaves the army standing in the town."""
+    w = _crowned()
+    w.add_tenure(Tenure("t_haf", "p_other", "fac_hafenmark", "commit", 0))
+    w.add_tenure(Tenure("t_val", "p_mid", "fac_valorsmark", "commit", 0))
+    if own_hold:
+        w.add_tenure(Tenure("t_town", "p_king", "S", "hold", 0))
+    _enters(w, "e_foe", "p_other", "S", 2)
+    _enters(w, "e_own", "p_mid", "S", 2)
+    assert _occupied(w) == [("e_foe", None)]
+    seized = _seize(w, "D", taker, 5)
+    assert _occupied(w) == [("e_foe", seized if ends else None)]
+
+
+def test_an_occupation_the_occupiers_side_ended_stays_ended_when_the_taker_dies():
+    """The seizure is read off the act and its seat, so the death of the lord who took the land does not stand the occupation up again."""
+    w = _crowned()
+    for who in ("p_other", "p_low"):
+        w.add_tenure(Tenure(f"t_{who}", who, "fac_hafenmark", "commit", 0))
+    w.offices["off_haf"] = Office("off_haf", "Duke", "D2", ["issue"], faction="Hafenmark")
+    _enters(w, "e_arr", "p_other", "S", 2)
+    seized = _seize(w, "D", "p_low", 5)
+    next(x for x in w.acts if x.id == "a_seize_5").via = "off_haf"
+    assert _occupied(w) == [("e_arr", seized)]
+    del w.persons["p_low"]
+    assert _occupied(w) == [("e_arr", seized)]
+
+
+def test_an_occupation_ends_when_the_last_of_those_who_came_is_gone():
+    """The commander's going home by himself leaves the man he brought in the town; that man's going, or his death, ends it. A hearth in the town is still the town, and a later razing does not
+    move the end back to the day he went there."""
+    def world():
+        w = _crowned()
+        w.add_tenure(Tenure("t_haf", "p_other", "fac_hafenmark", "commit", 0))
+        _enters(w, "e_arr", "p_other", "S", 2, "p_low")
+        _goes(w, "m1", "p_other", "S3")
+        return w
+    w = world()
+    assert _occupied(w) == [("e_arr", None)]
+    _goes(w, "m2", "p_low", "Hh", 4)
+    assert _occupied(w) == [("e_arr", None)]
+    _goes(w, "m3", "p_low", "S3", 5)
+    assert _occupied(w) == [("e_arr", "m3")]
+    w = world()
+    ev(w, "e_dead", "person.died", ["p_low"], tick=4)
+    assert _occupied(w) == [("e_arr", "e_dead")]
+    w = world()
+    _goes(w, "m2", "p_low", "Hh", 4)
+    for t in w.tenures:                                                               # razed: the hearth's edge and the town's close, and the town is gone
+        if t.kind == "contain" and t.live and (t.subject == "S" or t.object == "S"):
+            t.until = 6
+    del w.rungs["S"]
+    w.acts.append(Act(id="a_raze", actor="p_other", verb="raze", payload={"subject": "S"}))
+    w.log.append(Event("e_raze", "rung.razed", [P.apparatus_receipt(w, "D", "set", "Event", "exists")], ["a_raze"], 6))
+    assert _occupied(w) == [("e_arr", "e_raze")]
 
 
 def test_the_span_report_reads_each_war_off_troubles_with_its_own_opening_and_closing():
