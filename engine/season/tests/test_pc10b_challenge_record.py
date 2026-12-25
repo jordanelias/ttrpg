@@ -40,6 +40,7 @@ from ..decision.options import holds_own_document
 from ..gaps import Forbidden
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from ..loop.matter import _die
 from ..queries import world_q
 from ..seam import Resolution
 from ..seam.wrappers import combat
@@ -504,3 +505,18 @@ def test_an_answered_challenge_is_not_offered_again_whatever_the_duel_did():
         assert world_q.challenges_heard(w, w.persons[ACC]) == (), (i, _kinds(out))
         break
     assert untouched, "no scanned scene ended untouched, so the claim was never tested"
+
+
+@pytest.mark.parametrize("dies", [False, True])
+def test_a_dead_challengers_call_out_is_neither_answered_nor_declined(dies):
+    """PREMISE-CHECK 2026-12-24: after the challenger died the challenged was still offered the duel and was then read as
+    declining it. CONTROL: with him alive it is open and, unanswered past the window, declined by `ACC`."""
+    w, d = _challenged()
+    w.step = Step.WITNESS
+    d.witness(mint_token(w, WriteClass.INTERIOR), list(w.log))        # hearing it serves it
+    if dies:
+        w.step, w._emitted_by_write = Step.MATTER, []
+        _die(w, mint_token(w, WriteClass.MATTER), CHAL)
+    assert world_q.challenges_heard(w, w.persons[ACC]) == (() if dies else ("rec:ch0",))
+    w.tick = 1
+    assert world_q.challenge_declined_by(w, "rec:ch0") == (None if dies else ACC)

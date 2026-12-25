@@ -144,7 +144,7 @@ def test_ten_repeated_defiances_leave_one_claim():
     # Ten acts of a row of the ungraded shape (`witness._ungraded`: no write and no band) by one actor on one subject in one world: each holder keeps ONE
     # `(subject, <kind>, True)`, not ten (H-320). v12 B25.14: planted on `evade / defy` (ten defiances of one order), since `interview`, the row this
     # was first read on (`finding.made`), is drawn now and emits by band; `evade / defy` and `construe` are the rows of the shape left.
-    # ED-FA-0059: an order is defied once, so the ten are lost tries (`compliance.yielded`), which leave it open.
+    # ED-FA-0059: an order is defied once, so the ten are lost tries (`defiance.failed`), which leave it open.
     from ._commit_helpers import answers_at
     from .test_dispatch_sends import MAN, TO, _dispatch, _resolve, _world as _order_world
     w, d = _order_world()
@@ -152,9 +152,9 @@ def test_ten_repeated_defiances_leave_one_claim():
     for i in range(10):
         with answers_at("Failure"):
             out = _resolve(w, d, Act(id=f"a_b1114_defy_{i}", actor=MAN, verb="evade / defy", payload={"subject": "rec:d1"}))
-        assert [e.kind for e in out] == ["compliance.yielded"], [e.kind for e in out]
+        assert [e.kind for e in out] == ["defiance.failed"], [e.kind for e in out]
         d.witness(mint_token(w, WriteClass.INTERIOR), out)
-    held = _claims_of(w, "compliance.yielded")
+    held = _claims_of(w, "defiance.failed")
     holders = {pid for pid, _ in held}
     assert MAN in holders and len(holders) >= 2, holders        # the fan reached a bystander too (the issuer): the one claim is the skip's doing
     assert len(held) == len(holders), f"{len(held)} claims for {len(holders)} holders"

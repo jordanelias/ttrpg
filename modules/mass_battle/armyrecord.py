@@ -215,13 +215,16 @@ def form(record: dict, name: str, troop_type: str, role: Optional[str] = None, r
 
 def assign(record: dict, name: str, cohort: str, count) -> dict:
     """Move `count` trained troops of the unit's type, from `cohort`, into unit `name`. A negative
-    `count` is not accepted: to move troops out, assign them to the other unit after `release`."""
+    `count` is not accepted: to move troops out, assign them to the other unit after `release`. W6: no unit passes `MAX_TROOPS_PER_UNIT`,
+    counting the absent who have a place to come back to (`_held`)."""
     n = _pos(count)
     i = _sf_index(record, name)
     sf = record['units'][i]
     have = unassigned(record, cohort, sf['troop_type'])
     if n > have:
         raise ValueError(f"{cohort!r} has only {have} trained {sf['troop_type']} unassigned, asked for {n}")
+    if _held(sf) + n > MAX_TROOPS_PER_UNIT:
+        raise ValueError(f"unit {name!r} holds {_held(sf)} of {MAX_TROOPS_PER_UNIT} men, no place for {n} more")
     trained = _merge(record['trained'], (cohort, sf['troop_type']), -n)
     sf2 = {**sf, 'assigned': _merge(sf['assigned'], (cohort,), n)}
     return _replace_sf({**record, 'trained': trained}, i, sf2)
@@ -850,10 +853,11 @@ def _apply(cmd) -> dict:
                     raise ValueError(f"an order names a {key} alone, not with a unit's tactics or another army-wide order")
                 return setter(r, a[key])
         fields = {k: a[k] for k in ('role', 'posture', 'target', 'standing_orders', 'officer', 'depth', 'width', 'post') if k in a}
-        if partial:                                                    # B22.24: a Partial sets the role and the posture, and leaves the other fields
-            fields = {k: v for k, v in fields.items() if k in ('role', 'posture')}
-            if not fields:
-                raise ValueError("a partial order set neither a role nor a posture")
+        if partial:                                                    # v17 ARMY/2: a Partial sets one field, the first ordered one that differs from the unit's row
+            first = next((k for k, v in fields.items() if order(r, a['name'], **{k: v}) != r), None)
+            if fields and first is None:
+                raise ValueError("a partial order set no field that differs from the unit's row")
+            fields = {} if first is None else {first: fields[first]}
         if fields.get('officer') is not None and a.get('persons') is not None and fields['officer'] not in a['persons']:
             raise ValueError(f"officer {fields['officer']!r} is not a person who may command a unit (known: {sorted(a['persons'])})")
         if not fields:
@@ -873,6 +877,7 @@ def options(q) -> dict:
     records, whose claims on a cohort count against it).
 
       strategies, postures, targets  the vocabulary `order` accepts
+      places        ((unit name, men), ...), how many more each unit has room for under `MAX_TROOPS_PER_UNIT`, its absent counted: what `assign` refuses past
       unofficered   (unit name, ...), the units that name no `officer` (B20.17: who commands each unit is a choice with odds)
       post_names_no_unit  (post name, ...), the posts of the army's formation no unit stands at (`post_holders`): a doctrine's `commander_post` there rides with no unit
       troop_types   ((type, roles, site kind or None), ...), the types `recruit` and `form` accept
@@ -917,6 +922,7 @@ def options(q) -> dict:
         notes.append(('unassigned', None, idle, 0))
     held = set(post_holders(r).values())
     return {'strategies': tuple(sorted(_troops.formations())), 'postures': POSTURES, 'targets': TARGETINGS,
+            'places': tuple((sf['name'], max(0, MAX_TROOPS_PER_UNIT - _held(sf))) for sf in r['units']),
             'unofficered': tuple(sf['name'] for sf in r['units'] if sf.get('officer') is None),
             'post_names_no_unit': tuple(p for p in _troops.formation(formation_of(r['strategy']))['posts'] if p not in held),
             'troop_types': tuple((t, tuple(roles_for(t)), (TRAINING_SITE.get(t) or (None,))[0])

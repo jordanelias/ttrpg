@@ -107,9 +107,9 @@ def stance_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = 
       * `regard`: `regard(p, c.subject, fx)` with `+` on every row -- G1's regard and no polarity,
         the midpoint that separates what regard adds from what the sign adds.
       * `declared`: `regard(p, c.subject, fx)` times the row's `regard_sign` (B10.11; `+1`, `-1` or `0`), whose default
-        is `-1` where the subject is the act's opponent (`options.subject_is_opponent`) and `+1` elsewhere: a grudge makes
+        is `-1` where the subject is the act's opponent (`options.subject_is_opponent`) and `+1` elsewhere (on oneself: `_stance_arm`): a grudge makes
         `fight` on its object score higher, where `legacy` scored it lower. With no cell authored the arms differ on
-        contested rows only. `regard` is G1's, so its judged and told halves enter at their own gains
+        contested rows and on acts on oneself only. `regard` is G1's, so its judged and told halves enter at their own gains
         (0.5 each, shipped).
 
     A Rung subject reads 0 at G1's control; at live gains it reads the deed claims held about it
@@ -200,6 +200,10 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     return subject
 
 
+#: The referent classes on which an act on oneself still reads regard (`rosters.yaml: self_regard_classes`).
+SELF_REGARD_CLASSES = roster("self_regard_classes")
+
+
 def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -> float:
     """`stance_term`'s value at §F2's weight (gain 0): the arm `Fixtures.stance_polarity` names (H-194)."""
     arm = fx.get("stance_polarity")
@@ -220,12 +224,15 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
     r = _bounded(memo[subject], clamp)
     if arm == "regard":
         return r
-    # CP-T05-02 (B10-13): self-regard is read here as `regard(p, p.id)` (stored stance plus his own deeds), while `_bond`
-    # treats a judge as his own full ally; the two are not routed together. `subject_is_opponent` encodes 'a person is not his own adversary'; a self-plea
-    # (`subject_may_be_self`) is an act FOR himself, so the sign applies only where the subject is somebody else.
-    # B10.11: the sign is the row's own column (`VerbRow.regard_sign`: +1, -1 or 0), whose default is `-1` where the act is contested
-    # against its subject (`subject_is_opponent`), else `+1` -- so a row with no cell reads exactly as it did.
-    return row.regard_sign * r if row is not None and subject != p.id else r
+    # AN ACT ON ONESELF SCORES NO REGARD (workplan v17 CHOOSE/1; verb design change 10): liking oneself is no reason to train or speak out, and it outweighed every other act.
+    # The exception is a row whose referent class names one's own state -- a wound to tend, a case one answers (`rosters.yaml: self_regard_classes`) -- which reads the regard
+    # unsigned: it is done FOR oneself. Toward anyone else the sign is the row's own column (`VerbRow.regard_sign`: +1, -1 or 0; B10.11), whose default is `-1` where
+    # the act is contested against its subject (`subject_is_opponent`), else `+1`.
+    if row is None:
+        return r
+    if subject == p.id:
+        return r if row.referent_class in SELF_REGARD_CLASSES else 0.0
+    return row.regard_sign * r
 
 
 # IN-62: the keys under which `make_chooser` hoists a deliberation's candidate-independent factors
@@ -653,7 +660,7 @@ def settle_confidences(cands: list, scores: dict) -> tuple:
 
 
 #: B43.11 (ED-FA-0059): THE VERBS THAT ANSWER A WRIT, derived off the rows (the verbs whose `emits` holds a kind of `WRIT_ANSWERED_KINDS`: `comply` and `evade / defy`), never spelt.
-ANSWER_VERBS = frozenset(v for v, row in VERB_TABLE.items() if WRIT_ANSWERED_KINDS & set(row.emits))
+ANSWER_VERBS = frozenset(v for v, row in VERB_TABLE.items() if WRIT_ANSWERED_KINDS & set(row.emits) and row.draw_kinds)     # ORDERS/3: a reading (`construe`, no `draw` clause) never displaces obeying or defying
 
 
 def settle_answers(ranked: list) -> list:

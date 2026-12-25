@@ -445,8 +445,9 @@ def _standing_crossings(w: "World") -> list:
 def _hardship_crossings(w: "World") -> None:
     """v17 HARDSHIP/1 (S3e): HUNGER AND DEARTH HAVE A START AND AN END, one Event at each and none between.
 
-    A SETTLEMENT's hunger begins when `world_q.hunger` reads `starving` and ends only when it next reads `fed`;
-    the bands between, and `empty`, change nothing. The REALM's dearth begins when the share of its peopled
+    A SETTLEMENT's hunger begins when `world_q.hunger` reads `starving` and ends when it next reads `fed`, or when nobody is left there to be hungry
+    (`empty`, or the settlement razed: `dearth`'s own "nobody left" rule, and S3d's side wiped out) `[ASSUMPTION; Jordan to correct]`; the floor
+    bands between change nothing. The REALM's dearth begins when the share of its peopled
     settlements with hunger begun reaches `Fixtures.dearth_opens_share` and ends when it falls below
     `dearth_closes_share` (`H-2309`, `H-2310`). What stands is read from the log: the last such Event about the place.
 
@@ -478,9 +479,11 @@ def _hardship_crossings(w: "World") -> None:
         if band == world_q.HUNGER_STARVING and rid not in standing:
             prior = w.last_emission_of("stores.changed", rid)
             standing[rid] = record(HUNGER_BEGAN, rid, "hunger", band, [prior] if prior else [])
-        elif band == world_q.HUNGER_FED and rid in standing:
+        elif band in (world_q.HUNGER_FED, world_q.HUNGER_EMPTY) and rid in standing:
             record(HUNGER_ENDED, rid, "hunger", band, [standing.pop(rid)])
     (on, of_on), (off, of_off) = w.fixtures.get("dearth_opens_share"), w.fixtures.get("dearth_closes_share")
+    for gone in sorted(r for r in standing if r not in w.rungs):        # razed while starving: no band is read of a place that is not there
+        record(HUNGER_ENDED, gone, "hunger", world_q.HUNGER_EMPTY, [standing.pop(gone)])
     for realm in sorted(r for r, g in w.rungs.items() if g.kind == world_q.REALM_KIND):
         under = world_q._subtree(w, realm)
         towns = [rid for rid in peopled if rid in under]                 # the realm's own: a settlement outside it starves its own side
@@ -1363,14 +1366,17 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             continue
         produced, credited = yielded[rid]
         prior_y = w.last_emission_of("yield.taken", rid)
+        ground = world_q.enclosing_territory(w, rid)
+        # A harvest a drought made poorer says so: the card is a cause of the grown yield (`world_q.drought_on`).
+        dry = world_q.drought_on(w, ground, w.tick) if ground and world_q.GROWN_KINDS & produced.keys() else None
         w.write("yield", token,
                 lambda r=r, produced=produced: object.__setattr__(r, "yield", dict(produced)),
                 record_kind="Rung", fieldname="yield", driver="Event",
                 emits="yield.taken", subject=rid,
-                causes=[prior_y] if prior_y else [ROOT],
+                causes=[c for c in (prior_y, dry) if c] or [ROOT],
                 # B12b.25 (A-54, C3-R7): THE YIELD IS A FACT WITH A SIZE -- the produced map, sorted, and the band this territory's season draw
                 # landed in (`None` at the control: nothing is drawn). A receipt field a chronicle may print; no reader in the loop branches on it.
-                spec=(tuple(sorted(produced.items())), world_q.season_band_of(w, world_q.enclosing_territory(w, rid))))
+                spec=(tuple(sorted(produced.items())), world_q.season_band_of(w, ground)))
         prior_s = w.last_emission_of("stores.changed", rid)
         # v10 CR-23: the credit is this rung's last write of the LARDER MOTION, so the stock report rides it (the spoilage write after it attaches a second, net of spoilage like this one).
         # `r.stores` already holds the debit above (the gate applies a write in the call).
