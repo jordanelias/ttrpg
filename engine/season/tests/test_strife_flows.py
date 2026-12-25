@@ -1719,33 +1719,65 @@ def test_two_commanders_of_one_faction_in_one_town_are_one_occupation_until_the_
     assert [(t.opened, t.closed) for t in W.troubles(w) if t.place == "D"] == [("m1", "m4")]
 
 
-def test_an_occupied_town_changes_hands_with_the_land_above_it():
-    """A town is mostly held through its duchy. Taking the duchy ends the occupation of a town in it, and a man standing in his own faction's town is no occupier because the land was taken from
-    him later. CONTROL: a town with a hold of its own does not move with the duchy."""
-    for own_hold in (False, True):
-        w = _crowned()
-        w.add_tenure(Tenure("t_haf", "p_other", "fac_hafenmark", "commit", 0))
-        w.add_tenure(Tenure("t_val", "p_mid", "fac_valorsmark", "commit", 0))
-        if own_hold:
-            w.add_tenure(Tenure("t_town", "p_king", "S", "hold", 0))
-        for who in ("p_other", "p_mid"):                                              # an enemy captain, and one of the holder's own
-            w.acts.append(Act(id=f"a_{who}", actor=who, verb="march", payload={"subject": "S"}))
-            w.log.append(Event(f"e_{who}", "army.arrived", [P.apparatus_receipt(w, "S", "set", "Event", "exists")], [f"a_{who}"], 2))
-        assert [(t.opened, t.closed) for t in W.troubles(w)] == [("e_p_other", None)]
-        seized = _seize(w, "D", "p_other", 5)
-        assert [(t.opened, t.closed) for t in W.troubles(w)] == [("e_p_other", None if own_hold else seized)]
+def _enters(w, eid, who, to, tick, *brings):
+    """`who` marches into `to` with `brings`: the arrival Event as `march` writes it, observing where it put each man."""
+    w.acts.append(Act(id=f"a_{eid}", actor=who, verb="march", payload={"subject": to}))
+    w.log.append(Event(eid, "army.arrived", [P.apparatus_receipt(w, x, "set", "Event", "exists") for x in (who, *brings)], [f"a_{eid}"], tick,
+                       observed=sum((at_observed(x, to) for x in (who, *brings)), ())))
 
 
-def test_an_occupier_who_goes_home_by_himself_ends_the_occupation():
-    """The beaten commander's retreat is his own `move`, not a march. CONTROL: a move to a hearth inside the town leaves him in it."""
+def _goes(w, eid, who, to, tick=3):
+    w.acts.append(Act(id=f"a_{eid}", actor=who, verb="move", payload={"to": to}))
+    w.log.append(Event(eid, "travel.moved", [P.apparatus_receipt(w, who, "set", "Event", "exists")], [f"a_{eid}"], tick, "Success", observed=at_observed(who, to)))
+
+
+def _occupied(w):
+    return [(t.opened, t.closed) for t in W.troubles(w) if t.kind == "occupation"]
+
+
+@pytest.mark.parametrize("taker,own_hold,ends", [("p_other", False, True), ("p_other", True, False), ("p_king", False, False)])
+def test_an_occupied_town_changes_hands_with_the_land_above_it(taker, own_hold, ends):
+    """A town is mostly held through its duchy. The occupier's taking the duchy ends his occupation of a town in it, and a man who marched into his own faction's town is no occupier because the
+    land was taken from it later. CONTROLS: a town with a hold of its own does not move with the duchy; anyone else's taking the duchy leaves the army standing in the town."""
     w = _crowned()
     w.add_tenure(Tenure("t_haf", "p_other", "fac_hafenmark", "commit", 0))
-    w.acts.append(Act(id="a_arr", actor="p_other", verb="march", payload={"subject": "S"}))
-    w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, "S", "set", "Event", "exists")], ["a_arr"], 2))
-    for eid, to, closed in (("m1", "Hh", None), ("m2", "S3", "m2")):
-        w.acts.append(Act(id=f"a_{eid}", actor="p_other", verb="move", payload={"to": to}))
-        w.log.append(Event(eid, "travel.moved", [P.apparatus_receipt(w, "p_other", "set", "Event", "exists")], [f"a_{eid}"], 3, "Success", observed=at_observed("p_other", to)))
-        assert [(t.opened, t.closed) for t in W.troubles(w)] == [("e_arr", closed)]
+    w.add_tenure(Tenure("t_val", "p_mid", "fac_valorsmark", "commit", 0))
+    if own_hold:
+        w.add_tenure(Tenure("t_town", "p_king", "S", "hold", 0))
+    _enters(w, "e_foe", "p_other", "S", 2)
+    _enters(w, "e_own", "p_mid", "S", 2)
+    assert _occupied(w) == [("e_foe", None)]
+    seized = _seize(w, "D", taker, 5)
+    assert _occupied(w) == [("e_foe", seized if ends else None)]
+
+
+def test_an_occupation_ends_when_the_last_of_those_who_came_is_gone():
+    """The commander's going home by himself leaves the man he brought in the town; that man's going, or his death, ends it. A hearth in the town is still the town, and a later razing does not
+    move the end back to the day he went there."""
+    def world():
+        w = _crowned()
+        w.add_tenure(Tenure("t_haf", "p_other", "fac_hafenmark", "commit", 0))
+        _enters(w, "e_arr", "p_other", "S", 2, "p_low")
+        _goes(w, "m1", "p_other", "S3")
+        return w
+    w = world()
+    assert _occupied(w) == [("e_arr", None)]
+    _goes(w, "m2", "p_low", "Hh", 4)
+    assert _occupied(w) == [("e_arr", None)]
+    _goes(w, "m3", "p_low", "S3", 5)
+    assert _occupied(w) == [("e_arr", "m3")]
+    w = world()
+    ev(w, "e_dead", "person.died", ["p_low"], tick=4)
+    assert _occupied(w) == [("e_arr", "e_dead")]
+    w = world()
+    _goes(w, "m2", "p_low", "Hh", 4)
+    for t in w.tenures:                                                               # razed: the hearth's edge and the town's close, and the town is gone
+        if t.kind == "contain" and t.live and (t.subject == "S" or t.object == "S"):
+            t.until = 6
+    del w.rungs["S"]
+    w.acts.append(Act(id="a_raze", actor="p_other", verb="raze", payload={"subject": "S"}))
+    w.log.append(Event("e_raze", "rung.razed", [P.apparatus_receipt(w, "D", "set", "Event", "exists")], ["a_raze"], 6))
+    assert _occupied(w) == [("e_arr", "e_raze")]
 
 
 def test_the_span_report_reads_each_war_off_troubles_with_its_own_opening_and_closing():

@@ -51,7 +51,7 @@ from ..gaps import Forbidden, Ungraded
 from ..queries import world_q
 from ..queries.person_q import news_since
 from ..seam.wrappers.sigma import believed_odds_query
-from ..state.carriers import Act, Person, interior_of
+from ..state.carriers import Act, Person, in_custody, interior_of
 from ..state.world import World
 from ..trace_log import TRACE
 
@@ -294,9 +294,11 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
 def _closed_by_refusal(p: Person, refused: Optional[dict]) -> set:
     """S-R03.01 (H-952's ruling): THE `refusal_key` PAIRS (opportunity key, seat) `p` WAS REFUSED THIS SEASON ON A PRECONDITION AND HAS HEARD NOTHING NEW ABOUT SINCE.
     A refusal is a DELAY while the world can change and a DENIAL while it cannot: the opportunity stays closed to the same person through the same seat
-    until a claim about its subject newer than the refusal, or about its counterparty made at or after it (not the refusal's own claim, nor the `absent` claim a refused `with` leaves, which is the reason for the refusal and no news: a refusal can TEACH its actor who the counterparty is, and that is what makes a retry worth trying), lands in his ledger (`person_q.news_since`; the ranking factor's `refusal_memory_claim` applies its strict subject leg, H-456, and not the counterparty leg), and the filter then lets the attempt through again. A refusal event AT a band (a lost contest) is never recorded: the driver's `_refused` holds degree-less refusals of acts that were not hung on another's band. A lost task draw is realised, as before."""
-    lifted = [k for k, (subject, other, tick, lap) in (refused or {}).items()
+    until a claim about its subject newer than the refusal, or about its counterparty made at or after it (not the refusal's own claim, nor the `absent` claim a refused `with` leaves, which is the reason for the refusal and no news: a refusal can TEACH its actor who the counterparty is, and that is what makes a retry worth trying), lands in his ledger (`person_q.news_since`; the ranking factor's `refusal_memory_claim` applies its strict subject leg, H-456, and not the counterparty leg), and the filter then lets the attempt through again. A refusal event AT a band (a lost contest) is never recorded: the driver's `_refused` holds degree-less refusals of acts that were not hung on another's band. A lost task draw is realised, as before.
+    A refusal he met in custody (the entry's fifth cell) is lifted on his release too: what changed is himself, and no claim about its subject says so."""
+    lifted = [k for k, (subject, other, tick, lap, *held) in (refused or {}).items()
               if news_since(p, subject, tick, lap)
+              or (any(held) and not in_custody(p.tenures))
               or (other and news_since(p, other, tick, lap, at_or_after=True, ignore=(*(VERB_TABLE[k[0][0]].emits_on_refusal or ()), ABSENT_PREDICATE)))]
     for k in lifted:
         del refused[k]          # a lifted bar stays lifted: a claim evicted from a capped ledger must not close it again

@@ -397,16 +397,16 @@ def test_refuse4_the_other_holder_hears_the_offer_and_whose_it_was(beside):
     assert checked == 24
 
 
-def test_refuse4_a_bargain_nobody_can_answer_is_worth_nothing_to_the_trader():
-    """The chooser weighs a swap by its believed chance, and an unknown chance counts as certain: a place with nobody to bargain with, or his own, is known to be hopeless instead. CONTROL: a held
-    place has a chance above 0."""
+def test_refuse4_a_bargain_nobody_can_answer_is_not_thought_certain():
+    """The chooser weighs a swap by its believed chance, and an unknown chance counts as certain. At a place with nobody to bargain with, or his own, he expects what he would of any stranger, so a
+    hopeless swap is weighed neither above nor below one that can be struck, whatever he thinks of trade."""
     from engine.season.seam.wrappers.sigma import believed_chance
     chance = {}
     for lord in (LORD, None, "p_low"):
         w, _ = _market(lord=lord)
         act = Act(id="o", actor="p_low", verb=VERB, payload={"subject": "S", "from": "Hh", "to": "S", "kind": "grain", "amount": 2, "return_kind": "salt", "return_amount": 1})
         chance[lord] = believed_chance(w, w.persons["p_low"], act, ("Overwhelming", "Success", "Partial"))
-    assert chance[None] == chance["p_low"] == 0.0 < chance[LORD] < 1, chance
+    assert 0 < chance[LORD] < 1 and chance[None] == chance["p_low"] == chance[LORD], chance
 
 
 @pytest.mark.parametrize("band", ["Success", "Failure"])

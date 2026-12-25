@@ -2105,6 +2105,10 @@ def odds_of(w: Any, act: Any, *, believer: Any = None,
         if answered:
             return odds
     called = _rolled_as(w, act)
+    # REFUSE/4: a bargain at a place nobody keeps, or he keeps himself. `None` would price it as certain, above every one that can be struck, so he expects an ordinary man there (`believed_prior`).
+    unmet = called is None and believer is not None and _strikes_a_bargain(act.verb)
+    if unmet:
+        called = [act.actor], _counterparty_of(act, act.verb), None, None, None, None
     if called is None or getattr(VERB_TABLE.get(act.verb), "dealt_by_sitting", lambda: False)():
         return None                     # B28.13: a task whose sitting follows its draw (`VerbRow.sits_after_draw`) is priced by its draw, below; a verb that proceeds is dealt by the sitting, not the social roll (`_believed_proceeding_chance` is its odds, `_rolled_as` its room)
     parties, subject, room, examined, prize, seat = called
@@ -2135,7 +2139,7 @@ def odds_of(w: Any, act: Any, *, believer: Any = None,
             pool = pools[key] = faculty(w, believer, act.verb, skill=skill)
     inp = believed_input(believer, act.verb, opposite, w.fixtures,
                          pool=pool,
-                         person_subject=skill is None and bool(opposite) and opposite in w.persons,
+                         person_subject=skill is None and bool(opposite) and (unmet or opposite in w.persons),
                          examined_record=examined is not None and examined in w.records,
                          room=believed_room if case is None or believed_room is None else {**believed_room, "proofs": 0.0},
                          heard=room is not None, effort=effort, office=_seat_modifier(w, act.via, room),
@@ -2181,8 +2185,8 @@ def believed_chance(w: Any, believer: Any, act: Any, bands: Any, pools: Optional
     if believed is not None:                # a fight or a field: the believer's own estimate, the resolver sampled over the bands asked (B14.24, B20.13)
         return believed(w, believer, act, claimants, tuple(bands), target) if claimants and believer.id == act.actor else None
     odds = odds_of(w, act, believer=believer, pools=pools)
-    if odds is None:                        # REFUSE/4: a bargain with nobody to answer it cannot be struck; `None` would price it as certain, above every bargain that can
-        return 0.0 if _strikes_a_bargain(act.verb) and _rolled_as(w, act) is None else None
+    if odds is None:
+        return None
     held = [_BAND_PLACE.get(b) for b in bands]
     if not held or None in held:
         return None
