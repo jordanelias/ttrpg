@@ -22,8 +22,8 @@ error after an hour, on one authored case in which the game refuses to carry a p
 failing hold today (5.c, 7.c, 7.d). The stored rows are a week and well over a hundred merges old, and are wrong in
 both directions.
 
-**What a player would meet.** Four seasons at seed 0 on `main`: five wars are declared in the first season, a sixth in the second, and none
-ends; armies mostly march into places nobody defends (29 unopposed fields against 17 fought); nobody dies, in
+**What a player would meet.** Four seasons at seed 0 on `main`: five wars are declared in the first season, a
+sixth in the second, and none ends; armies mostly march into places nobody defends (29 unopposed fields against 17 fought); nobody dies, in
 war or famine; no court case is opened; no council sits; no lord is dismissed; 26 of the 36 peopled settlements are
 starving by the fourth season while the realm holds more grain than a season's need; and no ending can be reached,
 because the famine and the wars are each a standing trouble and nothing closes either. A second seed gives the same
@@ -590,6 +590,10 @@ more than four seasons; the ninety-day branch at seeds 1 and 2 or for the nine's
 most of `14_days_design.md` (I relied on `10_decisions.md` and `20_reconciled.md`, read in full, for what they
 settle); the merged rows of `claims.md`; pull requests outside 774, 775, 813, 863 and 873 to 888; the hole
 register; the Godot repository.
+
+**Local checks on this file:** `tools/validate_ed_citations.py --path` on it reports 0 violations.
+`tools/valoria_local.py --staged` fails on this branch's base at `export_mb_contact.py --check` and reports stale
+canonical pins; neither reads this file.
 
 **Fragile:** the answers in §5.3 are my reading of rulings and precedent as those two files report them, not of
 the rulings file itself. The population figures in §2.1 are the probe's sum of cohort weights. Figures from one
