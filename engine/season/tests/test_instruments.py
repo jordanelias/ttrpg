@@ -170,7 +170,8 @@ def test_a_letter_crossing_an_enemys_land_can_be_read_on_the_way(monkeypatch):
 
     far = next(a for a in sorted(world_q.members(w, ENEMY)) if world_q.place_of(w, a) and land(a))
     holder = land(far)[0]
-    safe = [a for a in sorted(w.persons) if a != head and world_q.place_of(w, a) and not land(a)]
+    safe = [a for a in sorted(w.persons) if a != head and world_q.place_of(w, a) and (world_q.route(w, here, world_q.place_of(w, a)) or ((), 0))[0] and not land(a)]
+    assert len(safe) >= 5, "no clean road to read the control on"
     seed = w.world_seed
     taken = 0
     for n in range(200):

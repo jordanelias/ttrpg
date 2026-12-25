@@ -903,6 +903,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # Event's fan through `DELIVERY_CHANNEL` (`document_key`: he knows it by a document's business, `told_by`), so the content deposit below gives him what it
     # says (`addressee_reads`). Appended after the fan and the purview append, so every earlier deposit lands as before; the Record stays in its maker's hand
     # (ED-IN-0292 (1)). Not under `total`, where everyone is in the fan already.
+    # NOTICE/4: an addressee this block would add can be forestalled -- `letter_taker` gives the text to the holder of an enemy's land on the road instead. One a channel had already admitted reads it as before.
     taken: dict = {}      # NOTICE/4: (the person who took a letter on the road, Event id) -> its Record id, read by the content deposit
     if mode != "total":
         admitted = {(pid, e.id) for pid, e, _ch in fan}
