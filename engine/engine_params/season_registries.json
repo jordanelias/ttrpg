@@ -1595,6 +1595,7 @@
         "off_magistrate_varfell",
         "off_knight_of_the_peace",
         "off_investigator",
+        "off_riskbreaker_commander",
         "off_warden_chief",
         "off_warden"
       ],
@@ -3989,7 +3990,7 @@
           "revocation": null,
           "holder": null,
           "obligees": [],
-          "source": "CN 08 \u00a71b, \u00a72b",
+          "source": "CN 08 \u00a71b, \u00a71c, \u00a75",
           "note": "v17 SEA-3."
         },
         {
@@ -4008,7 +4009,7 @@
           "revocation": null,
           "holder": null,
           "obligees": [],
-          "source": "CN 08 \u00a71b, \u00a72c",
+          "source": "CN 08 \u00a71b, \u00a71c, \u00a75",
           "note": "v17 SEA-3."
         },
         {
@@ -4027,7 +4028,7 @@
           "revocation": null,
           "holder": null,
           "obligees": [],
-          "source": "CN 08 \u00a71c, \u00a75",
+          "source": "CN 08 \u00a72b, \u00a72c, \u00a75 (the sources record no such seat: authored by card SEA-3)",
           "note": "v17 SEA-3."
         }
       ]

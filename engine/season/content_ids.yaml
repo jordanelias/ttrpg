@@ -17,6 +17,7 @@ seats:
   # offices/orders.yaml (I06a, I07a, I09a)
   - off_knight_of_the_peace
   - off_investigator
+  - off_riskbreaker_commander   # v17 SEA-3: authored empty, as is off_knight_of_the_peace (ROY-1 builds a vacant seat)
   # the Risk Breakers' two seats are already authored: off_riskbreaker_covert, off_riskbreaker_doctrine (offices.yaml)
   - off_warden_chief
   - off_warden
