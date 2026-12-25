@@ -151,7 +151,7 @@ def test_a_menu_driven_army_reaches_the_battle():
     who = _commander(w, CROWN)
     _mint(w, who)
     cohorts = _governed_cohorts(w, CROWN)
-    cap = R.under_arms_cap(2)
+    cap = min(R.under_arms_cap(2), MAX_TROOPS_PER_UNIT // len(cohorts))          # one unit takes them all, and a unit has a ceiling
     for c in cohorts:
         assert "army.recruited" in _fold(w, MM.act_for(w, who, "recruit", cohort=c, troop_type="levy", count=cap))
     assert "army.formed" in _fold(w, MM.act_for(w, who, "form_unit", name="host", troop_type="levy"))
@@ -418,13 +418,14 @@ def test_the_menu_offers_officer_and_post_from_their_closed_sets():
     from modules.mass_battle.troop_types import table
     w, who = _fresh()
     cohorts = _governed_cohorts(w, CROWN)
+    cap = min(R.under_arms_cap(2), MAX_TROOPS_PER_UNIT // len(cohorts))          # each of the two units stays under its ceiling
     for c in cohorts:
-        assert "army.recruited" in _fold(w, MM.act_for(w, who, "recruit", cohort=c, troop_type="levy", count=R.under_arms_cap(2)))
+        assert "army.recruited" in _fold(w, MM.act_for(w, who, "recruit", cohort=c, troop_type="levy", count=cap))
     half = len(cohorts) // 2
     for name, mine in (("host", cohorts[:half]), ("second", cohorts[half:])):
         assert "army.formed" in _fold(w, MM.act_for(w, who, "form_unit", name=name, troop_type="levy"))
         for c in mine:
-            assert "army.assigned" in _fold(w, MM.act_for(w, who, "assign_troops", name=name, cohort=c, count=R.under_arms_cap(2)))
+            assert "army.assigned" in _fold(w, MM.act_for(w, who, "assign_troops", name=name, cohort=c, count=cap))
     record = lambda: w.records[world_q.army_of(w, CROWN)].subject_matter
     persons = sorted(p for p in world_q.members(w, CROWN) if not w.persons[p].is_cohort)
     stranger = next(p for p in world_q.members(w, HAFEN) if not w.persons[p].is_cohort)
