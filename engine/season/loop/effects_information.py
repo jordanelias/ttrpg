@@ -2005,7 +2005,7 @@ def _eff_declare(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     that this very act made the Proposition (`causing_act` of its creating Event is a `declare`): a hand-built WAR `utter` plus a `commit` is no war.
     DECLINES (`NO_CHANGE` -> `declare.refused`, nothing minted and no edge opened): the seat has no faction; the target is the seat's own faction or no
     rostered faction's Proposition (`FACTION_BY_PROP`) or one nobody belongs to; the declarer may not declare
-    for his seat's faction (`may_declare`, WAR/1: its head, where some seat of it wages, so a war he opens is one `at_war` reads live); the two are already at war (`faction_q.at_war`: a second declare would mint a second WAR
+    for his seat's faction (`may_declare`, WAR/1 (v18): its head, where some seat of it wages, so a war he opens is one `at_war` reads live); the two are already at war (`faction_q.at_war`: a second declare would mint a second WAR
     Proposition and a second `war.declared` for the one war, B21b.99's close); the id was already uttered.
     G4 -- WHAT IT NAMES: THE PROPOSITION, whole, and the edge. Both always move (absent -> present), and each earns the row's one kind, `war.declared`.
     [ASSUMPTION; medium; Jordan to correct; revert: delete the row and this effect, `at_war` back to B21's `may_wage` conjunct alone.]"""
