@@ -408,7 +408,8 @@ def _entity_moved(item: Any, was: dict) -> bool:
 #                                            read by the next barrier's `subsist_input` as `short_before`).
 #   `scenes`                                 the Scene of each act somebody is still in the middle of (`Person.under_way`, v17
 #                                            M.D1 and M.D8): it ends next season, and who did it then knows what they did it for
-#                                            (`epistemic.py::_occasion_claim`). No other Scene is read after its season.
+#                                            (`epistemic.py::_occasion_claim`). So does the Scene of each asking whose meeting
+#                                            was put off (`World.booked`), which `approach.lapsed` cites. No other Scene is read after its season.
 # NO GENERATOR STATE: a draw is a function of its key (A-30), so a loaded world continues with the draws the
 # unbroken run would have made. NOT HELD, rebuilt or per-tick: the log's last-emission indexes (re-derived from
 # the log), the gate's receipt serials (re-registered from the receipts the log holds), `draw`, `_departed`, `_kept_days`,
@@ -450,13 +451,19 @@ def fixtures_digest(fixtures: Fixtures) -> str:
     return digest128(canonical(fixtures._v))
 
 
+def _scenes_still_read(w: World) -> list:
+    """The `scenes` frame (its note, above), each Scene once: a whole host marches on one act."""
+    acts = [p.under_way.act for _pid, p in sorted(w.persons.items()) if p.under_way is not None] + [a for bk in w.booked if (a := w.acts.get(bk["act"])) is not None]
+    return list({sc.id: sc for a in acts if (sc := w.acts.scene(a.scene)) is not None}.values())
+
+
 def encode(w: "World", scenario: "str | None" = None) -> bytes:
     """`w`'s snapshot: see the block above for what it holds. `scenario` is the name of the row that built `w`, which the world does not know."""
     frames = [("world_seed", w.world_seed), ("tick", w.tick), ("acts", list(w.acts)),
               ("fixtures", fixtures_digest(w.fixtures)), ("scenario", scenario), ("unowned", list(w._unowned)),
               ("log", list(w.log)), ("covers_logged", w._covers_logged),
               ("places_logged", w._places_logged), ("subsistence_shortfall", w._subsistence_shortfall),
-              ("scenes", [sc for pid in sorted(w.persons) if (u := w.persons[pid].under_way) is not None and (sc := w.acts.scene(u.act.scene)) is not None])]
+              ("scenes", _scenes_still_read(w))]
     frames += [(n, getattr(w, n)) for n in w._STATE_COLLECTIONS]
     frames += [(n, list(getattr(w, n))) for n in w._STATE_SEQUENCES]
     return canonical((_SNAPSHOT_TAG, tuple(frames)), ordered=True)

@@ -6,9 +6,10 @@ from __future__ import annotations
 
 import pytest
 
+from ..harness import probes as P
 from ..loop.driver import SeasonDriver
 from ..queries import world_q
-from ..state.carriers import Claim, Office, Rung, Tenure
+from ..state.carriers import Candidate, Claim, Office, Rung, Tenure
 from .test_u7_remit import DUKE, OPENS, OUTSIDER, PARTY, SEAT, _act, _fold, _kinds, _knows, _open, _world
 
 VENUE, ELSEWHERE = "S", "S2"
@@ -147,10 +148,23 @@ def test_two_matters_at_two_courts_of_one_stretch_are_each_judged_on_their_own_d
     assert [day for _who, day in _judged(w)][:2] == [40, 45], _judged(w)
 
 
-def test_a_sitting_that_runs_into_the_next_stretch_keeps_its_days(monkeypatch):
+@pytest.mark.parametrize("visited", [False, True])
+def test_a_sitting_that_runs_into_the_next_stretch_keeps_its_days(monkeypatch, visited):
     w = _town(monkeypatch)
-    seen = _play(w, [(DUKE, 5, _act("cv", "convene", subject=VENUE, when=0, day=54)), *((DUKE, 55, _act(f"s{n}", "survey", via=None, subject=f"x{n}")) for n in range(2))])
+    callers = [("p_low", 37, _act("t1", "tie", actor="p_low", via=None, subject=DUKE, to=DUKE))] if visited else []        # one who asks a day of him in the stretch it opens in
+    _play(w, [*callers, (DUKE, 5, _act("cv", "convene", subject=VENUE, when=0, day=54)), *((DUKE, 55, _act(f"s{n}", "survey", via=None, subject=f"x{n}")) for n in range(2))])
     assert _judged(w)[0] == (DUKE, 54) and [a.day for a in w.acts if a.verb == "survey"] == [57, 58], [(a.verb, a.day) for a in w.acts]
+
+
+def test_a_court_he_calls_is_one_of_his_five_meetings_as_he_packs():
+    from ..data.days import MET, ORDER, Reach
+    from ..decision.budget import Allowance
+    from ..decision.choose import pack_scenes
+    w = P.tiny_world()
+    reach = lambda verb, payload, via: Reach(ORDER, 0, None, True, calls=True) if verb == "convene" else Reach(MET, 1, payload["subject"])
+    ranked = [Candidate("convene", VENUE), Candidate("tie", "p_low"), Candidate("tie", "p_mid"), Candidate("convene", "S")]
+    got = pack_scenes(w.persons[DUKE], ranked, Allowance(2, wrote=5, day=1, last=18, end=90, reach=reach), w.fixtures, lambda *a: ":".join(a))
+    assert [(a.verb, a.payload["subject"]) for sc in got for a in sc.acts] == [("convene", VENUE), ("tie", "p_low")]
 
 
 def test_an_earlier_promise_stands_against_a_court_he_would_have_to_ride_to(monkeypatch):

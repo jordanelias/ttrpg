@@ -945,7 +945,7 @@ def _rehome(w, actor, via, pid, dest):
     """A bare gate write that re-homes `pid` to `dest` (`_relocate`'s pair), nothing else asked."""
     from engine.season.loop.effects_migration import _relocate
     act = _march_act(actor, dest, via, act_id="g1")
-    w.step = Step.RESOLVE
+    w.step = Step.ENCOUNTER
     w.frozen = False
     return w.write("under_way", mint_token(w, WriteClass.ACTS), None, record_kind="Person",
                    fieldname="under_way", driver="Act", actor=actor, via=via,
@@ -985,7 +985,7 @@ def test_in13_the_muster_basis_admits_a_member_and_refuses_everyone_else():
     # actor, seat and subject of the admitting row above, one change: (a) a PURE CLOSURE (an eviction
     # with no destination), (b) an OPENING with no closure beside it (a presence with nothing re-homed).
     def _gate_contain(pid, perform):
-        w.step = Step.RESOLVE
+        w.step = Step.ENCOUNTER
         w.frozen = False
         return w.write("under_way", mint_token(w, WriteClass.ACTS), None, record_kind="Person",
                        fieldname="under_way", driver="Act", actor="p_npc_033", via="off_spymaster",

@@ -8,12 +8,12 @@ import pytest
 
 from ..data.days import LATER, NO, YES
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..data.rosters import APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE
 from ..decision.choose import Request, answer_request, settle_requests
 from ..harness import probes as P
 from ..loop import deliberate as DEL
 from ..loop.driver import SeasonDriver
-from ..state.carriers import Act, Claim, Tenure
+from ..state.carriers import Act, Claim, Tenure, Underway
 from ..state.world import canonical, decode, encode
 
 A, B, C = "p_other", "p_mid", "p_low"       # three who stand in one settlement
@@ -206,7 +206,7 @@ def test_someone_who_has_left_town_asks_nobody_there(monkeypatch, busy):
     assert not asked and not r.events(APPROACH_REFUSED) and not w.booked
 
 
-@pytest.mark.parametrize("said", [NO, LATER])
+@pytest.mark.parametrize("said", [NO, LATER, YES])
 def test_nobody_answers_from_the_grave(said):
     w = _town()
     r = Run(w, lambda pid, lap: ([*_busy(A, 2), _tie(A, B)] if pid == A else [Act("a_c", C, "survey", payload={"subject": "x"})] if pid == C else []) if lap == 0 else [], lambda pid, act: said)
@@ -218,11 +218,28 @@ def test_nobody_answers_from_the_grave(said):
     assert A not in r.d._refused or not any(v[-1] for v in r.d._refused[A].values()), "and it is no one's no"
 
 
+def test_what_a_man_had_planned_before_he_was_marched_off_nobody_refused_him():
+    w = _town()
+    r = Run(w, lambda pid, lap: _busy(A, 3) if pid == A and lap == 0 else [])
+    resolve = r.d.resolve
+
+    def marched_off(t, acts, depth, scenes=None):
+        if r.d.day == 3:
+            w.persons[A].under_way = Underway(Act("a_march", C, "march", payload={"subject": "S"}), None, "S", (0, 2), (3, 1), to="S")
+        return resolve(t, acts, depth, scenes=scenes)
+    r.d.resolve = marched_off
+    r.season()
+    assert [e.day for e in r.events(FOLD_INELIGIBLE)] == [3], "he was not there to do it"
+    assert not r.d._refused.get(A), "and it is not closed to him"
+
+
 def test_a_promise_that_lapses_after_the_world_is_loaded_is_still_told():
     w = _town()
     Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else _busy(B, 18) if pid == B else []) if lap == 4 else []).season()
     back = decode(encode(w), w.fixtures).world
     back.persons.pop(B)
+    asking = back.acts.get(back.booked[0]["act"])
+    assert back.acts.scene(asking.scene) is not None, "and what the asker had gone for is saved with it"
     r = Run(back, lambda pid, lap: []).season()
     assert len(r.events(APPROACH_LAPSED)) == 1
     assert "dead" in [c.value for c in back.persons[A].ledger if c.predicate == APPROACH_LAPSED]

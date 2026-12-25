@@ -17,7 +17,7 @@ from ..data.days import FIRST_DAY, day_after
 from ..data.requires import Observation
 from ..data.rosters import require_member, roster
 from ..queries.world_q import AT_STEM, DETAIN_KIND, ancestry, arrival_entry, arrival_only, bears_arms, faction_holding, holder_faction_of, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, ordered_to, place_of, residence_of, restrained, road_days, route
-from ..queries.world_q import gives_way, governing_hold, hold_force, issuing_seat                     # B28.03: the seat he may sit in and the seat the writ was issued through
+from ..queries.world_q import governing_hold, hold_force, issuing_seat                     # B28.03: the seat he may sit in and the seat the writ was issued through
 from ..queries.person_q import COMPLIANCE_DEFERRED
 from ..state.carriers import OBEYED_WRIT, Tenure, Term, Underway, effort_of, is_clock_stage, put_off, subject_of
 from ..state.gate import NO_CHANGE, Change, Subject, declined
@@ -183,11 +183,11 @@ def arrival(w: "World", who: str) -> Change:
                   ending=_entry_of(w, u.act, u.origin, u.to))
 
 
-def turning_back(w: "World", who: str, day: int) -> Optional[Change]:
-    """v17 M.D1 (X19): AN OBSTACLE ON THE WAY, or `None` while the road is open on `day`. There are two: a razing (a settlement of his route, or the place itself, is gone); and, for an army,
-    an enemy's coming the other way that it gives way to (`world_q.gives_way`). He stands where he set out from again, and nowhere where that is gone too (`world_q.uprooted` finds him then)."""
+def turning_back(w: "World", who: str, met: bool) -> Optional[Change]:
+    """v17 M.D1 (X19): AN OBSTACLE ON THE WAY, or `None` while the road is open. There are two: a razing (a settlement of his route, or the place itself, is gone); and, for an army,
+    an enemy's coming the other way that it meets today and gives way to (`met`; `world_q.gives_way`). He stands where he set out from again, and nowhere where that is gone too (`world_q.uprooted` finds him then)."""
     u = w.persons[who].under_way
-    if u.to in w.rungs and all(r in w.rungs for r in u.by) and ((met := gives_way(w, w.persons[who])) is None or met > day):
+    if u.to in w.rungs and all(r in w.rungs for r in u.by) and not met:
         return None
 
     def perform() -> None:
@@ -208,7 +208,7 @@ _ORDERED = tuple(k for k in VERB_TABLE["comply"].emits if k not in _ANSWERED and
 def _eff_comply(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """B21.57 (`IS-B3-FA-05`, CP-T09-08; ruling A-24): THE MAN'S GOING IS HIS OWN ANSWER. A `comply` on an ORDER whose content
     names a destination -- a `dispensation` whose `at` key is a Rung (`_eff_dispatch` mints it, `order_destination` reads it) --
-    is the act that sends him: `_journey`, `move`'s one journey body, so the order charges him the days of its road (v17 M.D1); a road that is blocked leaves him complying and staying. The sender's `dispatch` moved nobody.
+    is the act that sends him, as `move` sends a traveller (`_set_out`): the order charges him the days of its road, and a day more for each slot of effort (v17 M.D1); a road that is blocked leaves him complying and staying. The sender's `dispatch` moved nobody.
 
     ⚠ A `comply` ON ANYTHING ELSE WRITES NOTHING, AND THAT IS LAWFUL: a writ that names no place (every `issue`, a dest-less
     order) is answered by the emission alone, as it was before this effect existed (`writes_note`: what compliance performs is
@@ -255,7 +255,7 @@ def _eff_comply(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
         if nt is not None:
             w.add_tenure(nt)               # the obedience he owes the issuing seat
         if days:
-            _set_out(w, a, a.actor, dest, days)
+            _set_out(w, a, a.actor, dest, days + effort_of(a))
         elif days == 0:
             _relocate(w, a.id, dest, a.actor)
     return Change(subjects, perform)

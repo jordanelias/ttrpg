@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import pytest
 
+from ..data.days import REPLY, WROTE
 from ..data.matrix import Step, WriteClass
 from ..harness.flat_fold import flat_fold
 from ..loop import resolve as R
@@ -73,6 +74,22 @@ def test_it_is_not_answered_before_it_comes():
     _drive(w3, [(DUKE, 17, _order())], watch=lambda d, day: seen3.append((day, d.w.under_way and [x.until for x in d.w.under_way if x.to == WHO], world_q.writs_addressed(w3, w3.persons[WHO]))))
     assert (19, [(0, 23)], ()) in seen3, "written on day 17 it is still on its way when the next stretch opens"
     assert seen3[-1][2] == (_writ(w3),)
+
+
+def test_an_answer_is_an_answer_only_once_the_letter_has_come():
+    """v18 DAYS/1. The Duke argues a matter to him by letter on day 17; it comes on day 23. At the opening of day 19 a word back about it is one of his five, at day 37 it is the free first reply."""
+    w, read = _world(), []
+
+    def choose(p, v, s, ask):
+        if p.id == WHO:
+            read.append((d.day, world_q.reach_query(w, w.persons[WHO], world_q.letters_sent(w))("argue", {"subject": "S", "to": DUKE}).form))
+        return []
+    d = SeasonDriver(w)
+    w.acts.append(Act("l_1", DUKE, "argue", payload={"subject": "S", "to": WHO}, form=WROTE, sent_to=WHO))
+    w.log.append(Event("e_l1", "argument.won", [], ["l_1"], w.tick))
+    w.under_way.append(Letter("e_l1", WHO, "reach", (0, 17), (0, 23)))
+    d.season(choose, None, contest_max_depth=1)
+    assert dict(read)[19] == WROTE and dict(read)[37] == REPLY, read
 
 
 def test_a_letter_of_day_88_comes_on_day_4_of_the_next_season_and_a_saved_game_keeps_it():

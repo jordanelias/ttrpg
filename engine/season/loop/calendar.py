@@ -224,10 +224,11 @@ def arrivals(self, token: Token) -> list[Event]:
 
     LAYER 1 (`04` §A.2 gives CALENDAR its own token and state): it is a RESOLVE-class write made on a day of the calendar, as `loop/effects_migration.py` writes under."""
     w, now, out = self.w, (self.w.tick, self.day), []
+    homeward = {p.id for p in w.persons.values() if world_q.gives_way(w, p) == self.day}       # read before anybody moves, so a host turns home whole
     for p in sorted((p for p in w.persons.values() if p.under_way is not None and p.under_way.place is None),
                     key=lambda p: H(w.world_seed, w.tick, p.id, f"order:arrive:{p.under_way.act.id}")):
         u = p.under_way
-        change = turning_back(w, p.id, self.day)
+        change = turning_back(w, p.id, p.id in homeward)
         spent = self.day + 1                    # turned back: today is gone too
         if change is None:
             if u.until > now or world_q.marching(p) is not None:         # an army that has come up is fought for its place, and not let in (M.D7, `loop/encounter.py`)

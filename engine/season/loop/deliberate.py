@@ -369,6 +369,7 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
         requests.append(decision.Request(sc.id, a.actor, who, spread[sc.id], said, w.persons[who].is_cohort, world_q.callers_heard(w, who)))
     taken = {pid: {(w.tick, day) for day in self._busy.get(pid, ())} | set(promised.get(pid, ()))
              for r in requests for pid in (r.asker, r.asked)}
+    sat = {pid: {day for day in self._busy.get(pid, ()) if (w.tick, day) in promised.get(pid, ())} for pid in taken}       # the days of a court that sits in this stretch: his day's work already
     # No meeting is moved past the day one of them sets out.
     after = {pid: {(w.tick, day) for day in range(leaves[pid] + 1, last + 1)} for pid in taken if pid in leaves}
     for pid, days in after.items():
@@ -392,7 +393,7 @@ def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders:
                 self._heard[r.asked, day] = self._heard.get((r.asked, day), 0) + 1
     for pid, days in taken.items():
         booked = {day for day in promised.get(pid, ()) if (pid, day[1]) not in self._heard}        # a day somebody has been given besides is theirs whatever becomes of the promise
-        self._busy[pid] = {day for season, day in days - after.get(pid, set()) - booked if season == w.tick}
+        self._busy[pid] = {day for season, day in days - after.get(pid, set()) - booked if season == w.tick} | sat[pid]
     for r in requests:
         sc, (said, when) = scenes[r.scene], settled[r.scene]
         sc.asked = Asked(r.asked, said, when, len(r.days), world_q.home_settlement(w, r.asker), tuple(sc.acts) if said == LATER else ())

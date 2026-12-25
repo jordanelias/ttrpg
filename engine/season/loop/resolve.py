@@ -6,7 +6,7 @@ function and `inspect.getsource(SeasonDriver.resolve)` returns THIS SOURCE, whic
 read a step's body rely on (ED-IN-0203 step 9).
 
 ⚠ **THE TOKEN IS HANDED IN BY THE DRIVER (G2).** `SeasonDriver.season` mints an ACTS `Token`
-through `loop/driver.py::mint_token` and passes it as `token`, once per lap. `resolve` threads
+through `loop/driver.py::mint_token` and passes it as `token`, once per day. `resolve` threads
 it to `_fold` and `_fold` to `_apply_write`, each taking it as the argument after `w`; every gate
 write below presents it. This module constructs none and calls no minter --
 `tests/test_g2_token.py` fails if it does.
@@ -51,7 +51,7 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (COMPLIANCE_DEFERRED, stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, in_the_same_town, lapse_reads, missing_from, occasioned_by, other_party, place_of, something_new
+from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, in_the_same_town, lapse_reads, missing_from, occasioned_by, on_road, other_party, place_of, something_new
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -294,7 +294,7 @@ def _survives(self, w: "World", a: Act) -> list:
             f"act {a.id!r} ({a.verb}) names a SeatId as its actor: {str(a.actor)!r}. 04 §B.1 / AX-1 -- "
             "only a person acts; a seat enters through `Act.via`, and `Act.actor` is a PersonId.")
     p = w.persons.get(a.actor)
-    if p is not None and (p.under_way is None or p.under_way.place is not None or p.under_way.act.id == a.id):        # v17 M.D1: whoever is on a road does nothing there, whatever he had meant to do that day, but fight for what he marched on when he comes up to it (M.D7)
+    if p is not None and not on_road(p, a):        # v17 M.D1: whoever is on a road does nothing there, whatever he had meant to do that day, but fight for what he marched on when he comes up to it (M.D7)
         return []
     TRACE.decision(f"{a.actor} does not survive to act", "S27.1",
                    chose="emit `act.ineligible`; a predecessor removed the actor",
@@ -1903,6 +1903,7 @@ def resolve(self, token: Token, acts: list[Act],
     # that roster "ORDER IS SEMANTIC HERE... editing the order changes which acts see which
     # world"). A scene is keyed by its first interaction's stratum (B08.03). `_canonical_order` is shared with `loop/encounter.py`.
     ordered, precedence = _canonical_order_with_precedence(w, acts)
+    _met: dict = {}             # `{scene id: is the meeting it asked for held today}`
     TRACE.decision(f"ordering {len(acts)} acts", "S27/S32",
                    chose="five strata, then a content-derived hash key over one global array",
                    alternatives=["completion order", "rank", "per-container sort (voids the fold)"])
@@ -1941,7 +1942,9 @@ def resolve(self, token: Token, acts: list[Act],
             continue
         # v17 M.D3: whoever he went to did not give him this day. What was said was settled as DELIBERATE ended; here it is only carried out.
         _sc = (scenes or {}).get(a.scene)
-        if _sc is not None and _sc.asked is not None and _sc.asked.said != YES:
+        if _sc is not None and _sc.asked is not None and a.scene not in _met:       # asked once, as the meeting opens: one who said yes may have gone since
+            _met[a.scene] = _sc.asked.said == YES and not (_sc.asked.at is not None and missing_from(w, a.actor, _sc.asked.who, _sc.asked.at))
+        if not _met.get(a.scene, True):
             out.extend(_put_off(self, w, token, a, _sc))
             continue
         # B08.02 (A-9): AN INTERACTION HUNG ON THE BAND OF THE ONE BEFORE (`Act.after`) is read against the Events in hand,
@@ -2017,7 +2020,7 @@ def resolve(self, token: Token, acts: list[Act],
             # refusal, not an after-the-fact replacement, not ENCOUNTER's) -- not from `_grade`, so no branch here names a verb, a
             # band or a kind: an unclaimed kind finds nothing, and an ungraded `finding.made` carries no
             # degree and `finding_terms` keys nothing for it -- the data decides. At RESOLVE, after the
-            # act's fold, so the find reads the log as PREVIOUS laps left it (the log gains a lap's
+            # act's fold, so the find reads the log as EARLIER days left it (the log gains a day's
             # Events only after RESOLVE returns, `loop/driver.py`). WITNESS deposits it.
             # ⚠ Reachable by a `research` only through a plant -- see `epistemic.trail_of`.
             # ⚠ LAYER 1 (`04` §A.2): see `seam/wrappers/fieldwork.py` (`self.findings` is a driver-held store).

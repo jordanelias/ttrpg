@@ -17,7 +17,7 @@ from ..loop.calendar import due_days
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.sides import sides_of
 from ..queries import world_q
-from ..state.carriers import Act, Candidate, Event, Underway
+from ..state.carriers import Act, Candidate, Event, Scene, Underway
 from ..state.gate import seat_faction
 from ..state.world import decode, encode
 from ._dispatch_realm import armyless_fixtures, realm_seating_dispatch as build_realm
@@ -152,12 +152,14 @@ def test_whoever_orders_a_march_goes_with_it():
 def test_a_road_that_runs_over_the_season_end_is_kept_by_a_save():
     w = build_realm(0)
     d, days = SeasonDriver(w), _road(w)
-    _on(d, 85, _march(85))
+    act = replace(_march(85), scene="sc_1")
+    w.acts.add_scene(Scene("sc_1", SPY, [act]))             # one Scene, which every man of the host is on the road for
+    _on(d, 85, act)
     until = w.persons[SPY].under_way.until
     assert until == (1, 85 + days - season_days(w.fixtures))
     host = _army(w)
     w2 = decode(encode(w, None), w.fixtures).world
-    assert _army(w2) == host
+    assert _army(w2) == host and len(host) > 1 and w2.acts.scene("sc_1") is not None
     w2.tick, d2 = 1, SeasonDriver(w2)
     assert _on(d2, until[1] - 1) == [] and [k for k in _on(d2, until[1]) if k.startswith("field.")]
 
@@ -268,6 +270,20 @@ def test_armies_that_are_not_at_war_pass_and_so_does_one_that_left_too_late_to_m
     assert _on(d, 6) == [] and all(_hosts(w).values())
     w, d, _crown = _facing("fac_altonia", "fac_valorsmark", second_day=12)       # the empire's host is at the capital by then
     assert all(world_q.gives_way(w, p) is None for p in w.persons.values())
+
+
+def test_two_hosts_already_past_each_other_do_not_turn_home():
+    """They meet on day 6 or not at all: a war that opens when they are past each other (here, day 6 is never folded) turns nobody back."""
+    w, d, _crown = _facing("fac_altonia", "fac_valorsmark")
+    assert _on(d, 8) == [] and all(_hosts(w).values())
+
+
+def test_a_road_is_the_same_road_whichever_way_it_is_gone():
+    """Two towns joined by two roads of one price: both travellers take one of them, so those who come toward each other meet."""
+    from ..data.geography import geography, route_over
+    towns = sorted(geography()["settlements"])
+    pairs = [(a, b) for a in towns for b in towns if a < b and route_over(a, b) and route_over(b, a)]
+    assert len(pairs) > 100 and all(route_over(a, b)[0] == route_over(b, a)[0][::-1] for a, b in pairs)
 
 
 def test_the_day_two_armies_meet_is_the_day_their_places_on_the_road_are_one():

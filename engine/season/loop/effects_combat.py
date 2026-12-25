@@ -546,7 +546,7 @@ def fight_ending(w: "World", parties, res: "Resolution", above) -> tuple:
 @effect_for("capture")
 def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """CP-T03-09 (`-08` AM-C-03): `fight`'s WOUNDS, AND THE BEATEN MAN TAKEN INTO A SEAT'S CUSTODY WHERE THE SCENE
-    ENDED IN HIS YIELD. A named fold of `fight`, not a second fight: `_eff_kill` is called and its `Change` is the
+    ENDED IN HIS YIELD OR WITH HIM ON THE GROUND. A named fold of `fight`, not a second fight: `_eff_kill` is called and its `Change` is the
     base (each party written by his own band, `seam/ladder.py::party_degree`), to which ONE `detain` EDGE is added,
     the captive (the act's `subject`) -> THE COURT WHOSE WARRANT IT IS: custody goes to the court whose warrant it is,
     `arrest`'s rule, one owner (B29.02, `14_VERBS_PHYSICAL_A` A2): the issuing seat (`issuing_seat`) of the first warrant
@@ -557,8 +557,8 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
 
     WHAT LICENSES THE EDGE, EACH ONE OWNER OF ITS RULE (`_eff_arrest`'s tests, minus the warrant): (1) the scene's
     `surrender` (`modules/combat/fight.py::_surrender`, lifted off the trace) names the SUBJECT as the one who
-    yielded -- a yield by the actor, or none, opens nothing, and a scene in which either party was felled opens
-    nothing (a felled actor holds no seat to take him into); (2) the subject is a person other than the actor and
+    yielded, or (v18 DAYS/1) the subject was felled and lives and the actor was not: a man beaten to the ground does not walk
+    away from his arrest. A yield by the actor, or neither, opens nothing; (2) the subject is a person other than the actor and
     not already in custody (`restrained`, one live `detain` per prisoner); (3) the exercised seat may take him
     (`may_warrant`, the gate's own predicate) -- or (B37.12) the prisoner is the man this encounter's access draw stopped
     (`_stopped`) -- AND the seat the custody goes to (above) has a live holder who could close it
@@ -581,7 +581,9 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     base = replace(base, subjects=tuple(replace(s, earns=tuple(k for k in s.kinds if k != CAPTURED))
                                         if CAPTURED in s.kinds else s for s in base.subjects))
     prisoner = _operand(a, "subject")
-    if _yielder(res) != prisoner or prisoner not in w.persons or prisoner == a.actor:
+    bands = (res.result.get("mortal") or {}) if stopped is None and res is not None and isinstance(res.result, dict) else {}
+    beaten = _yielder(res) == prisoner or (bands.get(prisoner) in _SURVIVOR_BANDS and a.actor not in bands)
+    if not beaten or prisoner not in w.persons or prisoner == a.actor:
         return base
     # A PARTY THE BASE REMOVES CANNOT BE HELD OR HOLD. `person.died` is the base's own record of it: a felled party
     # (every arm), and a WOUNDED one under `wound_harm_model: total` (`_harm` writes body 0 there, so `_wound`

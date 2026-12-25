@@ -61,7 +61,7 @@ def send(self, token, fan: list, missed: list, papers: dict, channel: str) -> li
         to = {aid for rec, _p in docs for aid in addressees_of(rec.subject_matter)} | {world_q.maker_of(w, subject_of(act)) if answers else act.sent_to}
         then = w.places_on(e) or {}                             # one who has died since was alive to be written to
         summons = {pid for c in e.changes for pid in w.dates.get(c.subject, {}).get("called", ())}         # M.D6: a court's, one letter to everyone it calls
-        about[e.id] = act, {aid for aid in to | summons if aid in w.persons or aid in then} - {act.actor}, any(p for _rec, p in docs), summons
+        about[e.id] = act, {aid for aid in to | summons if aid in w.persons or aid in then or w.departed_from(aid, e.emitted_at) is not None} - {act.actor}, any(p for _rec, p in docs), summons
     admitted = {(pid, e.id) for pid, e, _ch in fan}
     for e in {e.id: e for _p, e, _c in fan}.values():           # whoever a proclaimed document names is served by name, wherever he is; and a letter is sent though its reader dies before it comes
         if about[e.id] is not None:
@@ -80,7 +80,7 @@ def send(self, token, fan: list, missed: list, papers: dict, channel: str) -> li
         where = places.get(pid) if riding is None else riding.to         # to where he stood, or to where his road ends
         name = pid if pid in to else _key(w, where)
         if (e.id, name) not in sent:
-            days = world_q.road_days(w, places.get(act.actor), where, "rider")
+            days = world_q.road_days(w, places.get(act.actor) or w.departed_from(act.actor, e.emitted_at), where or w.departed_from(pid, e.emitted_at), "rider")
             if days is None and pid not in to:
                 continue                                        # no road takes the news there
             begun = (e.emitted_at, e.day or FIRST_DAY)

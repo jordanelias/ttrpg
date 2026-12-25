@@ -816,7 +816,7 @@ class Act:
     day: int = field(default=0, kw_only=True)
     # v17 M.C: WHAT IT IS, FOR WHAT ITS DOER MAY STILL DO (`data/verbs.py::Reach`: a meeting, a written piece, an order, ...), stamped at DELIBERATE's release; "" before it. KEYWORD-ONLY.
     form: str = field(default="", kw_only=True)
-    # v17 M.D2: WHOM A PIECE IN WRITING IS SENT TO, stamped with its `form`: a seat's letter goes to whoever sat in it that day (`queries/world_q.py::other_party`). `None` for any other act.
+    # v17 M.D2: WHOM A PIECE IN WRITING IS SENT TO, stamped with its `form`: a seat's letter goes to whoever sat in it as the stretch opened (`queries/world_q.py::other_party`). `None` for any other act.
     sent_to: Optional[str] = field(default=None, kw_only=True)
     # THE SEAT EXERCISED. `04 §B.9`: `Act := (id, actor : PersonId, via : SeatId?, ...)`, and
     # `04:120` (AX-1): *"only a person acts ... a seat enters through `Act.via`"*. An office id, or

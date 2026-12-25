@@ -1480,7 +1480,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             held += longer if held >= sc.at else 0
             packed.add(chance)
             continue
-        if r.form in left and left[r.form] <= 0:
+        if r.form in left and left[r.form] <= 0 or r.calls and left[MET] <= 0:
             continue
         if r.form not in left and begun() and leans is not None and not leans(c):
             continue
@@ -1515,6 +1515,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             answered.add((r.other, c.subject))
         if r.form in left:
             left[r.form] -= 1
+        if r.calls:
+            left[MET] -= 1
         if r.form == ORDER:
             ordered.add((c.verb, c.subject))
         if (together is not None or r.form == SMALL) and width > 1:

@@ -85,6 +85,7 @@ class Reach(NamedTuple):
     other: Optional[str] = None
     beside: bool = False
     court: int = 0               # M.D6: the day of the court it is done at, where he has promised that court its days
+    calls: bool = False          # it calls a court, which is one of his five meetings (M.D6) though the calling is written
     marches: bool = False       # it is an army's to somewhere else (M.D7): one of his five fights, and a road as well
 
     @property

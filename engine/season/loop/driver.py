@@ -436,6 +436,7 @@ class SeasonDriver:
         self.stamp_day(_mark, self.day)             # the accounts fall on the season's first day
         for e in matter_events:                     # an Event a caller handed in (`actorless`) may not be in the log
             e.day = e.day or self.day
+        self.keep_holders(matter_events)            # who held each seat that day, before the first stretch moves it
         laps = int(w.fixtures.get("season_laps"))
         n_acts, n_events, deposits = 0, len(matter_events), 0
         # IN-29: CALENDAR's own Events (`date.fired`) are seasonal like MATTER's and ride the same
@@ -520,6 +521,8 @@ class SeasonDriver:
                         if e.degree is None:
                             _turned.add(a.id)
                         if e.degree is None and a.after is None and e.kind not in (APPROACH_DEFERRED, APPROACH_LAPSED):     # another day is no refusal, nor is someone gone, and a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
+                            if e.kind == FOLD_INELIGIBLE and a.actor in w.persons and world_q.on_road(w.persons[a.actor], a):
+                                continue                    # he was marched off before the day came, and nobody refused him
                             _barred_acts.add(a.id)
                             if e.kind == APPROACH_REFUSED:
                                 _no.add(a.id)

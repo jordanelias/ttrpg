@@ -19,6 +19,7 @@ import heapq
 import math
 from typing import Optional
 
+from engine.dice_engine.fmath import ltr_sum
 from .files import GEOGRAPHY_YAML
 from .rosters import load_yaml, settlement_rung_id, territory_rung_id
 
@@ -104,7 +105,13 @@ def route_over(a: str, b: str, geo: Optional[dict] = None) -> Optional[tuple]:
         cost = matrix[locate(geo["settlements"][sid]["coords"], geography=geo) or "plains"]
         return None if cost >= impassable else cost
 
-    return shortest_path(a, b, price, geo)
+    if b in geo["settlements"] and price(b) is None:
+        return None
+    back = shortest_path(b, a, price, geo) if b < a else None           # ONE ROAD BETWEEN TWO TOWNS, whichever way it is gone: of two that cost the same, both travellers take the one read from the lower id
+    if back is None:
+        return shortest_path(a, b, price, geo)
+    path = back[0][::-1]
+    return path, ltr_sum(price(s) for s in path[1:])
 
 
 def leg_points_of(cost: float, leg_unit: float) -> int:

@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 625,
-    "uncited": 503,
+    "total": 626,
+    "uncited": 504,
     "of_which_assumption_grade": 7
   },
-  "count": 625,
+  "count": 626,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 63,
+    "engine.season": 64,
     "mass_battle": 155,
     "characters": 5,
     "fieldwork": 15,
@@ -902,6 +902,20 @@
       "name": "_DEED_DOERS_SIDE",
       "value": -1,
       "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/queries/world_q.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season._NO_LETTER",
+      "name": "_NO_LETTER",
+      "value": [
+        -1,
+        -1
+      ],
+      "kind": "vector",
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",
       "note": "",

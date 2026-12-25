@@ -3255,6 +3255,11 @@ def marching(p: Person) -> Optional[Act]:
     return u.act if u is not None and u.act.verb == "march" and u.until != NO_END else None
 
 
+def on_road(p: Person, a: Act) -> bool:
+    """v17 M.D1: whether `p` is on a road, and `a` is not what set him on it: whatever else he had meant to do, he is not there to do."""
+    return p.under_way is not None and p.under_way.place is None and p.under_way.act.id != a.id
+
+
 def _road_of(w: World, u: Underway) -> list:
     """The towns of the road the army `u` is on, from the one it left to where it is going; of a land with towns in it, the nearest, as `army_days` reckons its road."""
     _days, a, b = min(_army_roads(w, u.origin, u.to), default=(0, u.origin, u.to))
@@ -3783,7 +3788,7 @@ def _march_acts_lately(w: World, band: str) -> tuple:
     log = w.log
     if not len(log):
         return ()
-    today = log[-1].day if log[-1].emitted_at == w.tick else 0
+    today = next((e.day if e.emitted_at == w.tick else 0 for e in reversed(log) if e.day or e.emitted_at < w.tick), 0)     # an Event of the day being folded has no day yet
     key = f"marches_lately:{band}:{len(log)}"
     got = w.barrier_cache_get(key)
     if got is None:
@@ -3824,9 +3829,9 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
     without a won field this lap goes to the faction with strictly more heads (`Person.weight`) mustered there (CP-T09-04 (b), Pax Pamir's rule);
     after a won field the licence is unchanged; a territory's is `occupies` alone. An UNHELD town (`unheld=True`) has no holder to outnumber, so the seat's
     people there must be strictly more than EVERY other faction's `mustered` there (B21b.06, CP-T09-04 (a); HR-4's first residue: every mustered faction counts;
-    its second, two armies arriving at one empty target, is a stated limit -- the licence goes to the one faction that outnumbers). B21b.04, the limit: "a won field" is a `field.won` in `w.log` at this `w.tick` whose causing
+    its second, two armies arriving at one empty target, is a stated limit -- the licence goes to the one faction that outnumbers). B21b.04, the limit: "a won field" is a `field.won` in `w.log` within the last season's length of days whose causing
     `march` named the place (`world_q.march_at_band`; an Event carries no payload, the act's `subject` is the field's rung), and the log takes a day's
-    Events at the day's END (`loop/driver.py`), so it reads the tick's EARLIER days, never the day folding now -- which a `seize` of the same day precedes,
+    Events at the day's END (`loop/driver.py`), so it reads EARLIER days, never the day folding now -- which a `seize` of the same day precedes,
     RESOLVE before ENCOUNTER, so it could not have read it either. The seat's side is `seat_people_at` (the faction's members and the seat's sworn there), the
     holder's `mustered`; for a settlement held through a taken territory the territory is read too (either place licenses). THE WON FIELD IS READ BY DAY, over the season's end (v17 M.D7, `_march_acts_lately`); a seizure meets the plurality against defenders the win did not remove. Every decline is a `NO_CHANGE` at the effect, so the order of these tests is not observable; a caller adds its own declines (`seize`: the actor must be
     committed to the seat's faction, and `may_seize` over the hold it replaces)."""
@@ -4869,9 +4874,22 @@ def held_until(w: World, p: Person) -> int:
 
 
 def letters_sent(w: World) -> dict:
-    """v17 M.C (X5): `{(writer, addressee, matter): n}`, `n` the place in the act store of the last piece the one sent the other about that matter (the act's subject) in writing
+    """v17 M.C (X5): `{(writer, addressee, matter): (sent, come)}`, each the place in the act store of the last piece the one sent the other about that matter (the act's subject) in writing,
+    or -1: `come` counts only what is no longer on its way to him (`World.under_way`), since nobody answers what he has not read
     (`data/days.py::LETTERS`; one turned away was none, X2: the driver takes its form off it). What `reach_query` reads a first reply off. Built once a stretch, before anyone chooses; read-only."""
-    return {(a.actor, a.sent_to, subject_of(a)): n for n, a in enumerate(w.acts) if a.form in LETTERS}
+    riding = {(x.event, x.to) for x in w.under_way if not x.place and x.about is None}
+    due = {event for event, _to in riding}
+    causes = {e.id: e.causes[0] for e in w.log if e.id in due and e.causes} if due else {}
+    unread = {(causes[event], to) for event, to in riding if event in causes}
+    out: dict = {}
+    for n, a in enumerate(w.acts):
+        if a.form in LETTERS:
+            key = (a.actor, a.sent_to, subject_of(a))
+            out[key] = (n, out.get(key, _NO_LETTER)[1] if (a.id, a.sent_to) in unread else n)
+    return out
+
+
+_NO_LETTER = (-1, -1)
 
 
 def _bound_for(w: World, p: Person, verb: str, payload: Any) -> Optional[str]:
@@ -4928,7 +4946,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         if row is not None and row.how == "sitting" and courts and isinstance(payload, dict) and (on := court_day(w, payload.get("subject"), courts)) is not None:
             return Reach(SITTING, 0, other, True, on)
         if row is not None and SITS in row.writes and isinstance(payload, dict):
-            return reach_of(verb, other=other, via=via, here=False, order=all(under(w, p.id, via, pid) for pid in called_to(w, payload.get("subject")) if pid != p.id))
+            return reach_of(verb, other=other, via=via, here=False, order=all(under(w, p.id, via, pid) for pid in called_to(w, payload.get("subject")) if pid != p.id))._replace(calls=True)
         if row is None or row.how not in ("either", "writing"):
             sent = order_destination(w, payload.get("subject")) if row is not None and row.days == "ordered" and isinstance(payload, dict) else None
             r = reach_of(verb, other=other, via=via, here=other not in w.persons or town(other) == mine, stays=sent is None or sent == place_of(w, p.id))
@@ -4938,7 +4956,7 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             return reach_of(verb, other=other, via=via)
         matter = payload.get("subject") if isinstance(payload, dict) else None
         return reach_of(verb, other=other, via=via, here=False, order=under(w, p.id, via, other),
-                        reply=letters.get((other, p.id, matter), -1) > letters.get((p.id, other, matter), -1))
+                        reply=letters.get((other, p.id, matter), _NO_LETTER)[1] > letters.get((p.id, other, matter), _NO_LETTER)[0])
     return reach
 
 

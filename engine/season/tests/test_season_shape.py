@@ -4203,8 +4203,8 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # v17 PROMPTS/1: `all_five > total` -> `total > all_five`, RE-MEASURED ON THE CONTROL AS THE MESSAGE ASKED. The mover is `rosters.yaml: occasion_answers`' `fabric` row (a
     # worn fabric is a reason to restore it), which moves the acts. Seed 0, three seasons, `notice_off`: questions total 124 / presence_only 82 / all_five 111 (without the row
     # 90 / 88 / 120, the old direction). CONTROL (the `reach` predicate blanked, run once, not kept): 124 / 82 / 82, so `total` is above the shipped arm with `reach` or
-    # without it. The rule this link guards is the floor below (`all_five * 2 > total`: 222 > 124), and it passes unchanged.
-    # ⚠⚠ v17 M.C: `all_five > total` -> `total > all_five > presence_only`, seed 0, three seasons: 679 / 408 / 289 (ledgers under the cap in every arm). In ninety days there is five
+    # without it. The rule this link guards is the floor below.
+    # ⚠⚠ v17 M.C: `all_five > total` -> `total > all_five > presence_only`, seed 0, three seasons: 679 / 408 / 289 when M.C was built, on an earlier tree than the floor's figures below (ledgers under the cap in every arm). In ninety days there is five
     # times as much to hear of, and who hears all of it asks most: the more channels, the more questions. `presence_only` is the control the message asks for (the `reach` channel off).
     assert got["total"][2] > got["all_five"][2] > got["presence_only"][2], (
         f"questions at total / all_five / presence_only: {got['total'][2]} / {got['all_five'][2]} / {got['presence_only'][2]}")
@@ -5743,9 +5743,10 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
     # unsatisfiable at the shipped 7 seasons, it is FALSE at the first point the arms separate.
     # The maturation COUNT discriminates the right way throughout (20<21, 34<43, 47<68), which is
     # why it is the clause that carries the sweep.
-    # ⚠ ONE ARM OF THAT TABLE IS RUN HERE AND THE REST IS THE RECORD. A five-season run costs one
+    # ⚠ ONE ARM OF THAT TABLE IS RUN HERE AND THE REST IS THE RECORD. This shorter run costs one
     # more pass of one arm and shows the ceiling MOVING, which is the whole of what the control is
     # for; running all three would triple this test for a claim two points already establish.
+    # v17 M.C: THREE SEASONS HERE, NOT FIVE. In a season of ninety days the chain reaches its height sooner: 10 at three seasons, 12 at five and 12 at seven on the tree this was read on.
     # [GROUNDED: measured 2026-09-11 under `U2`, `build_world(0)`, `observation_deposit_mode: none` -- longest maturation chain 9/12/15 at 5/7/9 seasons in the 3-stage arm and 9/12/14 in the 6-stage; maturations 20/34/47 and 21/43/68]
     w5 = HL.build_world(0, DEFAULT_FIXTURES
                         .sweep("record_stages_default", 3)
