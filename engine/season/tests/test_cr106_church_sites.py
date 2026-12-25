@@ -108,7 +108,8 @@ def test_cr106_3_every_settlement_with_a_worship_row_holds_a_worship_site_and_ev
     # coverage: every territory under the realm that holds a settlement holds at least one Church-owned Site
     realm = next(r for r, g in w.rungs.items() if g.kind == "realm")
     under = world_q.descendants(w, realm)
-    settled = {t for t in (world_q.enclosing_territory(w, r) for r, g in w.rungs.items() if g.kind == "settlement") if t in under}
+    ruins = {boot_realm.settlement_rung_id(sid) for sid, d in geography()["settlements"].items() if d.get("unpeopled")}     # MAP-1
+    settled = {t for t in (world_q.enclosing_territory(w, r) for r, g in w.rungs.items() if g.kind == "settlement" and r not in ruins) if t in under}
     with_site = {world_q.enclosing_territory(w, w.rungs[s.rung].id) for s in w.sites.values() if s.kind in CHURCH_KINDS}
     assert settled and not (settled - with_site)
     # the Church's seat holds the one highest worship Site, and a village chapel sits below a town church
