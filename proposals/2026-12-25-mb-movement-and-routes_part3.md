@@ -216,7 +216,8 @@ stand against the unit it broke in 20 of 20 fields, from 7 with no order and 15 
 after is this branch. One row has no instrument in the tree: the share of fields won at two to one, and with it
 the figures for fix 5 above, came from a diagnostic run that is not kept (200 fields keyed one by one on the two
 believed fields of `engine/season/tests/test_march.py::_small_field`, a commander told the defence is 1 and told
-it is 4).
+it is 4); the after figure was repeated once on the final tree (147 fields of 200 won against 1,000 men, 10 of 200
+against 4,000).
 
 | instrument | before | after | fix |
 |---|---|---|---|
@@ -320,12 +321,20 @@ turn it green is a weaker assertion.
   without it). `ff0896b6` has the same counter-example at seed 11, hidden there because
   an unrelated stand draw happened to be listed.
 
-*Seeded readings re-recorded.* SEEDED_PINS_PLACEHOLDER
+*Seeded readings re-recorded.* One:
+`engine/season/tests/test_cp_t03_08_tend_on_the_wounded.py::test_rem52s_fall_is_tended_by_31_of_37_while_the_seat_news_floods_oblige`,
+a seed-0 realm reading, (54, 30) to (54, 29). `ff0896b6` reads (54, 30), and so does this branch with any one of
+fixes 1, 3 and 6 reverted alone; the three together read (54, 29). No other reading that is green on `ff0896b6`
+moved.
 
-*Red on `ff0896b6` too, and unchanged in kind:* five tests of `test_mass_battle_partition.py`; the two field golden
-digests of `tools/ci_golden_modes_check.py` (their pins were stale already; the digests they read have moved again);
-the test-lane ratchet (`season_loop` over by 273; `mass_battle` over by 3 after this pull request's warrant for its
-ten tests). The legacy golden digest is unmoved.
+*Red on `ff0896b6` too, and unchanged in kind:* five tests of `test_mass_battle_partition.py`; six of
+`tests/valoria/test_oracle_pins.py`; sixteen season tests whose pins were stale already (in `test_staged_goals.py`,
+`test_strife_credit.py`, `test_task_draw.py`, `test_go07_canonical_digest.py`, `test_claim_fade_as_read.py`,
+`test_governance_build.py`, `test_regard_unit.py`, `test_cr17_odds_weighting.py`, `test_cr81_realm_acquaintances.py`,
+`test_sc02_typed_ids_and_loader.py`, `test_scene_sequence.py`, `test_scene_store.py`, `test_in62_decision_spread.py`;
+each run on `ff0896b6` and red there); the two field golden digests of `tools/ci_golden_modes_check.py` (their pins
+were stale already; the digests they read have moved again); the test-lane ratchet (`season_loop` over by 273;
+`mass_battle` over by 3 after this pull request's warrant for its ten tests). The legacy golden digest is unmoved.
 
 ## 7. For Jordan: the rulings, as consequences
 
