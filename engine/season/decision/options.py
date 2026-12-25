@@ -314,7 +314,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # HOLDS A DOCUMENT OF A NAMED KIND ABOUT HIMSELF -- `conceal` while he holds a cover (#453 §9.3's
         # person-side decline). His own Tenures and own ledger, no World (`holds_own_document`).
         held_kind = HELD_DOCUMENT_DECLINES.get(verb)
-        if held_kind is not None and holds_own_document(p, held_kind):
+        if held_kind is not None and holds_own_document(p, held_kind, (tick, fx.get("challenge_answer_ticks"))):
             continue
         refs = row.referents_of(q)
         # v9 IN-12 step 7 (`rosters.yaml: terms_sourced`): A VERB THAT MAY FORM ON WHAT A HELD WRIT SAYS
@@ -1675,7 +1675,7 @@ def works_plan_read(p: Person, rid: str, kinds: frozenset, tick: int = 0, decay:
     return plan if isinstance(plan, str) else None
 
 
-def holds_own_document(p: Person, kind: str) -> bool:
+def holds_own_document(p: Person, kind: str, window: Optional[tuple] = None) -> bool:
     """DOES `p` HOLD A DOCUMENT OF `kind` WHOSE CONTENT NAMES HIM? -- v9 IN-12 step 10, the read
     `rosters.yaml: held_document_declines` declines a verb on (`conceal` while a cover is held). Person-side
     and World-free (`AX-2`), `held_record_claims`' sources: his OWN live `hold` Tenures and the
@@ -1688,7 +1688,8 @@ def holds_own_document(p: Person, kind: str) -> bool:
     WAS ANSWERED -- a claim on the Record of a kind that answers it (`CHALLENGE_ANSWER_KINDS`: the `accept`, his own or witnessed,
     which a duel fought on it, and so a spent one, always carries), or a `challenge.declined` claim naming its addressee
     (`addressees_of`) deposited after he first read the Record (WITNESS's decline, whose subject is the challenged, not the paper).
-    An answered or declined challenge he still holds declines nothing. Read off his own ledger: World-free, as above."""
+    An answered or declined challenge he still holds declines nothing, nor, with `window` `(this tick, the answer window)`, one he read longer ago than the window: a paper whose other
+    party died, or never heard it spoken, is never answered nor declined. Read off his own ledger: World-free, as above."""
     held = _held_objects(p)
     if not held:
         return False
@@ -1696,12 +1697,12 @@ def holds_own_document(p: Person, kind: str) -> bool:
         if c.subject not in held or content_kind(c) != kind:
             continue
         said = content_said(c)
-        if said and any(v == p.id or (isinstance(v, tuple) and p.id in v) for v in said.values()) and not _challenge_answered(p, c, said):
+        if said and any(v == p.id or (isinstance(v, tuple) and p.id in v) for v in said.values()) and not _challenge_answered(p, c, said, window):
             return True
     return False
 
 
-def _challenge_answered(p: Person, read: Claim, said: dict) -> bool:
+def _challenge_answered(p: Person, read: Claim, said: dict, window: Optional[tuple] = None) -> bool:
     """IS THE HELD DOCUMENT `p` READ AS `read` (a `content:<kind>` claim) AN ANSWERED CHALLENGE, by his own ledger (`holds_own_document`'s B28.06
     step 4)? `False` for any other kind: only a challenge is answered.
 
@@ -1711,6 +1712,8 @@ def _challenge_answered(p: Person, read: Claim, said: dict) -> bool:
         return False
     to = set(addressees_of(said))
     first = min(c.when for c in p.ledger if c.subject == read.subject and content_kind(c) == CHALLENGE_KIND)
+    if window is not None and window[0] > first + window[1]:
+        return True
     # WAR/1: A CALL-OUT LAUGHED OFF (`challenge.failed`) IS CLOSED TO ITS HOLDER -- it reads declined to no one, so without this he would call out nobody again.
     return any((c.subject == read.subject and (c.predicate in CHALLENGE_ANSWER_KINDS or c.predicate == "challenge.failed"))
                or (c.predicate == CHALLENGE_DECLINED_KIND and c.subject in to and c.when > first) for c in p.ledger)

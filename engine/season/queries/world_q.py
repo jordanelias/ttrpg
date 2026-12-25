@@ -61,7 +61,7 @@ from ..data.rosters import CHALLENGER_KEY           # PREMISE-CHECK: a dead chal
 from ..data.rosters import is_warrant              # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
-from ..data.instruments import ACCORD_FORM, INSTRUMENTS, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
+from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
 from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.verbs import KIND_VERB
 from .person_q import instrument_ground, instrument_parties, kept
@@ -3381,8 +3381,7 @@ def mustered(w: World, rung_id: str, faction: str) -> list[str]:
     pseudocode: *"squad combat: the squad is `members ∩ present-at-rung`"*.
 
     B22.35 (A-23; `U5b_VERBS_military_physical_residue` §4): A MAN IN CUSTODY MUSTERS NOWHERE -- a member holding a live `detain` (`restrained`, the one read) is not counted, so a captured commander is
-    on neither side of a field and an army whose holder is detained is fielded as a headcount line. One conjunct at the one owner: both sides are covered, which `loop/sides.py`'s attacker-only filter
-    was not (it stays for the sworn, whom `seat_people_at` adds beside the muster)."""
+    on neither side of a field and an army whose holder is detained is fielded as a headcount line. One conjunct at the one owner: both sides are covered (`seat_people_at` and `standing_at` ask it too)."""
     TRACE.query("mustered", "resolver")
     here = _subtree(w, rung_id)
     inside = set(members(w, faction))
@@ -3445,20 +3444,27 @@ def _not_by_leave_or_trespass(w: World, rung_id: str, faction: str) -> bool:
     return not passage_granted(w, faction, holder, rung_id) and entry_reading(w, rung_id, faction) != ENTRY_TRESPASS
 
 
+def _enemies_in(w: World, a: str, b: str, terms: Proposition) -> bool:
+    """Do `a` and `b` fight for the two different parties of the war `terms` (`side_in`)? An ally, or a man on no known side, is no enemy; `False` where `terms` is no war."""
+    sides = {side_in(w, w.persons[pid], terms.id) for pid in (a, b) if pid in w.persons} - {None} if terms.mood == WAR_MOOD else ()
+    return len(sides) > 1
+
+
 def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> bool:
     """B23.05 (U5d-LAND D5, A-70's plain reading [ASSUMPTION, reversible]): IS `faction` ON `holder_faction`'S LAND BY LEAVE? True when a live `covenant`
     stands between a seat of each: a `dispensation` Record `covenant` minted (`minting_verb`), its issuing seat (`issuing_seat`) of one of the two
     factions and an addressee who HOLDS A LIVE SEAT OF THE OTHER (`World.seat_holds`, `seat_faction`; membership alone is not a seat, so an unseated
     member cannot lift his faction's defence of its land), whose `terms` Proposition names `faction` or `rung` (its `subject` or `value`; CP-T09-03's
     alliance and passage shape), in force while the maker and that addressee both hold a live `commit` to the terms (`_eff_covenant`: "in force when both
-    holders are committed"); either's `release` closes it. Computed when asked, stored nowhere; False in every world no covenant has been made in."""
+    holders are committed"); either's `release` closes it. A peace grants none, nor does any paper between two who fight on the two sides of the war it names: their
+    commits are to the war and no consent to the paper. Computed when asked, stored nowhere; False in every world no covenant has been made in."""
     TRACE.query("passage_granted", "resolver")
     pair = {faction, holder_faction}
     for rid, rec in w.records.items():          # an any-reading: the order of the records cannot move the answer
         if rec.kind != "dispensation":
             continue
         content = rec.subject_matter
-        if not isinstance(content, dict):
+        if not isinstance(content, dict) or content.get(FORM_KEY) in PEACE_FORMS:      # a peace offers to end a war: the oaths on its terms are the war's
             continue
         terms = w.propositions.get(content.get("terms"))
         if terms is None or not ({terms.subject, terms.value} & {faction, rung}):
@@ -3471,7 +3477,7 @@ def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> b
         if mine not in pair:
             continue
         committed = {t.subject for t in w.tenures if t.kind == "commit" and t.object == terms.id and t.live}
-        if maker.actor in committed and any(pid in committed and any(seat_faction(w, t.object) in pair - {mine} for t in w.seat_holds(pid))
+        if maker.actor in committed and any(pid in committed and not _enemies_in(w, maker.actor, pid, terms) and any(seat_faction(w, t.object) in pair - {mine} for t in w.seat_holds(pid))
                                             for pid in addressees_of(content)):
             return True
     return False
@@ -3620,11 +3626,11 @@ def parliament_sits(w: World) -> bool:
 def standing_at(w: World, rung_id: str, faction: str) -> list:
     """ED-IN-0306 phase 5. The members of `faction` whose live `contain` is AT `rung_id` itself, not anywhere beneath it:
     who an army that has arrived at a territory is made of. `mustered` is the subtree reading (a settlement's people
-    stand in buildings under it); a territory's is this."""
+    stand in buildings under it); a territory's is this. A man in custody is left out, as `mustered` leaves him out (B22.35)."""
     TRACE.query("standing_at", "resolver")
     inside = set(members(w, faction))
     return sorted(t.subject for t in w.tenures
-                  if t.kind == "contain" and t.live and t.object == rung_id and t.subject in inside)
+                  if t.kind == "contain" and t.live and t.object == rung_id and t.subject in inside and not restrained(w, t.subject, DETAIN_KIND))
 
 
 def raisable_by(w: World, cohort_id: str, faction: str) -> bool:
@@ -3754,7 +3760,7 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
     MARCH: one that lost never arrived, so nothing occupies and nothing is seized. Occupation is PRESENCE (R-6, ruled
     for settlements at #453), but not presence by the holder's leave nor presence an entry draw read as a trespass (`occupies`, B23.05; A-68,
     A-70); people placed on a territory by a `move` occupy it as presence does. A held TOWN taken
-    without a won field this lap goes to the faction with strictly more heads (`Person.weight`) mustered there (CP-T09-04 (b), Pax Pamir's rule);
+    without a won field of its own this lap goes to the faction with strictly more heads (`Person.weight`) mustered there (CP-T09-04 (b), Pax Pamir's rule);
     after a won field the licence is unchanged; a territory's is `occupies` alone. An UNHELD town (`unheld=True`) has no holder to outnumber, so the seat's
     people there must be strictly more than EVERY other faction's `mustered` there (B21b.06, CP-T09-04 (a); HR-4's first residue: every mustered faction counts;
     its second, two armies arriving at one empty target, is a stated limit -- the licence goes to the one faction that outnumbers). B21b.04, the limit: "a won field" is a `field.won` in `w.log` at this `w.tick` whose causing
@@ -3794,7 +3800,13 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
             if holder:
                 return heads(mustered(w, at, holder))
             return max((heads(mustered(w, at, f)) for f in faction_props(w) if f != mine), default=0)
-        if not any(march_at_band(w, at, WON) or heads(people if at == rid else seat_people_at(w, via, at)) > rivals(at)
+        def won(at: str) -> bool:               # a field this side won there this season, and has not since lost to the holder (at an unheld town, to anyone)
+            for march, place in _march_acts_this_tick(w, WON):
+                by = seat_faction(w, march.via) if place == at else None
+                if by is not None and (by == mine or holder is None or by == holder):
+                    return by == mine
+            return False
+        if not any(won(at) or heads(people if at == rid else seat_people_at(w, via, at)) > rivals(at)
                    for at in places):
             return None
     return mine
@@ -3985,7 +3997,7 @@ def march_origin(w: World, person: str) -> Optional[str]:
     """CP-T04-02 (lifted out of `loop/sides.py::sides_of`, which now calls it): THE PLACE A PERSON MARCHES FROM -- the
     nearest rung of a `march_target_kinds` kind in his home's ancestry (`ancestry`, the one walk): a settlement for anyone
     housed in one, the territory itself for an army that has arrived at it and so lives there. `None` for a person with
-    no home or none such above it. The one owner of *the attacker's place*; `field_input` reads the standing order about it."""
+    no home or none such above it. The one owner of *the attacker's place* (v17 ARMY/3: a standing order is read about the place marched ON, not this one)."""
     home = home_of(w).get(person)
     chain = ancestry(w, home) if home is not None else []
     return next((r for r in chain if w.rungs.get(r) is not None and w.rungs[r].kind in MARCH_TARGET_KINDS), None)
@@ -5955,14 +5967,14 @@ def served_at(w: World, rid, pid) -> Optional[int]:
 
 def challenge_declined_by(w: World, rid: str) -> Optional[str]:
     """THE CHALLENGED MAN WHOSE CHALLENGE `rid` NOW READS AS DECLINED (B28.06, S1-D §3; C3-C7: declined is computed when read, D-48's precedent), or `None`. Asked by WITNESS
-    when MATTER ripens a stage of the Record (`term.matured`), so the reading is stored nowhere but in the ledgers it reaches. All four must hold: `rid` is a `challenge`
-    Record; it was served on its addressee (`served_at`) at least `Fixtures.challenge_answer_ticks` ticks ago; his own ledger holds no claim of his own doing about it of
+    when MATTER ripens a stage of the Record (`term.matured`), so the reading is stored nowhere but in the ledgers it reaches. All must hold: `rid` is a `challenge`
+    Record not laughed off, its challenger alive; it was served on its addressee (`served_at`) at least `Fixtures.challenge_answer_ticks` ticks ago; his own ledger holds no claim of his own doing about it of
     a kind that answers it (`CHALLENGE_ANSWER_KINDS`: he never accepted); and no earlier ripening of it at or after that due tick has already read it (a ripening of
     an earlier tick in the log; one decline per challenge). Resolver-side and read-only."""
     rec = w.records.get(rid) if isinstance(rid, str) else None
     if rec is None or rec.kind != CHALLENGE_KIND or rec.subject_matter.get("force") == DEGREE_LABEL[Degree.FAILURE]:
         return None                                    # WAR/1: a call-out laughed off costs its refuser nothing
-    if _challenger_dead(w, rec):
+    if _call_out_void(w, rec):
         return None                                    # nobody declines a dead man: the chance to answer him went with him
     return _served_unanswered(w, rec, CHALLENGE_ANSWER_KINDS)
 
@@ -6075,17 +6087,24 @@ def is_spent(rec) -> bool:
     return any(isinstance(st, tuple) and len(st) > 1 and st[1] == SPENT_STAGE for st in rec.stages)
 
 
-def _challenger_dead(w: World, rec) -> bool:
-    """Is the man who called it out gone from the world (`World.remove_person`)? A challenger who has only walked away is not."""
-    return rec.subject_matter.get(CHALLENGER_KEY) not in w.persons
+def _call_out_void(w: World, rec) -> bool:
+    """Is the man who called it out gone from the world (`World.remove_person`; one who has only walked away is not), or has he called the same man out anew (`_call_outs`)?"""
+    challenger = rec.subject_matter.get(CHALLENGER_KEY)
+    return challenger not in w.persons or any(_call_outs(w, challenger, who)[-1:] != [rec] for who in addressees_of(rec.subject_matter))
+
+
+def _call_outs(w: World, challenger, who) -> list:
+    """`challenger`'s challenges of `who`, the newest last: a newer one takes the place of one he never heard (`challenge_stands`), so only the last can be open."""
+    return sorted((r for r in w.records.values() if r.kind == CHALLENGE_KIND and r.subject_matter.get(CHALLENGER_KEY) == challenger
+                   and who in addressees_of(r.subject_matter)), key=lambda r: made_at(w, r.id) or 0)
 
 
 def challenge_open(w: World, rec, pid: str) -> bool:
     """WAR/1: IS CHALLENGE `rec` STILL `pid`'s TO ANSWER -- the one reading, asked by the prompt (`challenges_heard`, `writs_addressed`), by `accept`'s cell
-    (`answerable`) and effect (`_eff_kill`) and by a second `challenge` (`_eff_challenge`). Closed once its challenger is dead (`_challenger_dead`), once fought (`is_spent`), once his own ledger holds an answer of his (a duel that
+    (`answerable`) and by a second `challenge` (`challenge_stands`). Closed once its challenger is dead or has called him out anew (`_call_out_void`), once fought (`is_spent`), once his own ledger holds an answer of his (a duel that
     ended untouched spends nothing), or once the answer window has passed since it was served on him (`served_at` + `challenge_answer_ticks`). The season
     the window ends in stays open until the ripening is read: once his ledger holds his own `challenge.declined` of that season, later laps find it closed."""
-    if is_spent(rec) or _challenger_dead(w, rec):
+    if is_spent(rec) or _call_out_void(w, rec):
         return False
     p = w.persons.get(pid)
     declared = VERB_TABLE["accept"].emits_at(DECLARED)     # an `accept` only declared may yet be refused at the fight, and then nothing was answered
@@ -6099,10 +6118,17 @@ def challenge_open(w: World, rec, pid: str) -> bool:
     return w.tick < due or (w.tick == due and not any(c.predicate == CHALLENGE_DECLINED_KIND and c.doer == pid and c.when == due for c in p.ledger))
 
 
+def challenge_stands(w: World, challenger: str, who) -> bool:
+    """Has `challenger` a call-out of `who` still open (`challenge_open`), landed or laughed off? A second to the same man is refused while it is (`_eff_challenge`), and so not
+    offered (`disputes_held`). One he never heard (either of them left before the lap was witnessed) stands for the answer window from the day it was spoken."""
+    last = _call_outs(w, challenger, who)[-1:]
+    return any(challenge_open(w, r, who) and (served_at(w, r.id, who) is not None or w.tick <= (made_at(w, r.id) or 0) + w.fixtures.get("challenge_answer_ticks")) for r in last)
+
+
 def challenges_heard(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
     """THE CHALLENGES ADDRESSED TO `p` THAT HE HAS HEARD OF (`addressed_records`, `CHALLENGE_KIND`), the occasion
     `accept` forms on (14_VERBS_PHYSICAL_A A4): a challenge is minted into the challenger's hand and reaches the
-    challenged only by a `give`. Stamped by `questions_for` as `Record` (`World.class_of`); `accept`'s cell asks
+    challenged by his hearing it spoken (WAR/1), or by a `give`. Stamped by `questions_for` as `Record` (`World.class_of`); `accept`'s cell asks
     nothing of holding (`names:to`, `names:actor`, `answerable`, `with`, `individual`). `()` for nearly everyone.
     B28.07 (S1-D edit 6a), widened by WAR/1: a challenge no longer open to him (`challenge_open`: fought, answered or lapsed) is not heard."""
     return tuple(rid for rid in addressed_records(w, p, CHALLENGE_KIND, named) if challenge_open(w, w.records[rid], p.id))
@@ -7163,7 +7189,7 @@ def at_war(w: World, a: str, b: str) -> bool:
 def side_in(w: World, p: Person, W: str) -> Optional[str]:
     """WHICH PARTY OF THE WAR `W` (a `WAR_MOOD` Proposition's id) `p` FIGHTS FOR (B21b.14, CP-T09-03 (a), AM-F-12; [ASSUMPTION; medium; Jordan to correct; revert:
     drop `side_in` and the ally branch of `war_fields`]): `p`'s own faction where it is `W`'s `subject` or `value` (his own `commit`, `own_factions`); else the faction of
-    the seat that ISSUED a dispensation he holds, is addressed by and whose `terms` is `W` (`writs_addressed(held=True)`; the issuing seat through `issuing_seat`, the
+    the seat that ISSUED a dispensation, no peace, he holds, is addressed by and whose `terms` is `W` (`writs_addressed(held=True)`; the issuing seat through `issuing_seat`, the
     one reader `arrest` and the writ limb ask) -- an ally fights on the side that invited him -- where that faction is one of `W`'s two parties (a covenant from a
     third faction's seat names no side); else `None`. A pure read of what he holds: it does not ask that he accepted (`war_fields` asks his `commit`) nor that the war is
     live (`at_war`). The same instrument held by an enemy committer is a peace offer, not a side: his own faction answers first, and his `release` is his own act.
@@ -7180,7 +7206,7 @@ def side_in(w: World, p: Person, W: str) -> Optional[str]:
     for rid in writs_addressed(w, p, held=True):
         rec = w.records[rid]
         content = rec.subject_matter
-        if rec.kind != "dispensation" or not isinstance(content, dict) or content.get("terms") != W:
+        if rec.kind != "dispensation" or not isinstance(content, dict) or content.get("terms") != W or content.get(FORM_KEY) in PEACE_FORMS:
             continue
         seat = issuing_seat(w, rid)
         side = seat_faction(w, seat) if seat is not None else None
@@ -8011,17 +8037,17 @@ def disputes_held(w: World, p: Person, held: Optional[tuple] = None) -> tuple:
     shared class, `capture` would form on the same men), so
     `challenge` (`referent_class: Disputant`) and no other row forms on it. ONLY A MAN BESIDE HIM (`place_of`, `with`'s one
     owner), `wounded_with`'s precedent: the occasion is the grievance and the man together; without the
-    filter a `challenge` on the stamp is refused `with=False`. The cell's
+    filter a `challenge` on the stamp is refused `with=False`; nor a man he has already called out (`challenge_stands`), whom the fold would refuse. The cell's
     `with` stays world-only (IN-59): a challenge formed on a question's own referent is still the fold's to refuse.
-    Resolver-side and read-only: it reads `p`'s own ledger and pursuits, which ids are living persons and where they
-    stand. `()` for a man who holds no grievance beside him, and for a cohort, on either side (`challenge`'s `individual`
+    Resolver-side and read-only: it reads `p`'s own ledger and pursuits, which ids are living persons, where they
+    stand and his own open call-outs. `()` for a man who holds no grievance beside him, and for a cohort, on either side (`challenge`'s `individual`
     conjuncts: a population neither calls out nor is called out). `held` is `accusables_held(w, p)` where the caller already holds it (`questions_for`): one scan, not two."""
     held = accusables_held(w, p) if held is None else held          # the one owner of the dispute; a cohort holds none (`challenge`'s `individual` of `actor`)
     if not held:
         return ()
     homes = home_map(w)
     here = place_of(w, p.id, homes)
-    return tuple(r for r in held if here is not None and place_of(w, r, homes) == here)
+    return tuple(r for r in held if here is not None and place_of(w, r, homes) == here and not challenge_stands(w, p.id, r))
 
 
 def accusables_held(w: World, p: Person) -> tuple:
@@ -10185,14 +10211,27 @@ class _StrifeReading:
         return {t.id: t for t in self.w.tenures}
 
     @functools.cached_property
+    def hold_moves(self) -> dict:
+        """`{held id: [(log position, the hold that Event ended, or `None`)]}`, in log order. Read off the Tenures and NOT the receipt's `field`: one write names one field, so the
+        edge a taking opens says `until` too. That edge is the first a taking or hand-over names (`_take_hold`'s order); any other hold an Event names is one it ended, if it has ended."""
+        out: dict = {}
+        for i, x in enumerate(self.w.log):
+            here: dict = {}
+            for k, t in enumerate(self.tenures.get(c.subject) for c in x.changes):
+                if t is None or t.kind != "hold":
+                    continue
+                if k == 0 and x.kind in (SEIZED_KIND, *HANDED_KINDS):
+                    here[t.object] = None
+                elif t.until is not None:
+                    here[t.object] = t
+            for held, ended in here.items():
+                out.setdefault(held, []).append((i, ended))
+        return out
+
+    @functools.cached_property
     def head_seat(self) -> Optional[str]:
         """`realm_head_seat`, read once for the reading (B38.57)."""
         return realm_head_seat(self.w)
-
-    @functools.cached_property
-    def land_moves(self) -> tuple:
-        """`(log position, Event)` of every seizure, cession and surrender (`SEIZED_KIND`, `HANDED_KINDS`), in log order."""
-        return tuple((i, e) for i, e in enumerate(self.w.log) if e.kind == SEIZED_KIND or e.kind in HANDED_KINDS)
 
     @functools.cached_property
     def prisoners(self) -> frozenset:
@@ -10844,7 +10883,8 @@ def _occupation_opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
     if e.kind != ARMY_ARRIVED_KIND or a is None or not isinstance(a.payload, dict) or not isinstance(a.payload.get("subject"), str):
         return None
     rung = a.payload["subject"]          # a rung the world may no longer hold: a razing ends an occupation (`_occupation_closes`), it does not unmake it
-    holder, mine = _governor_at(rd, rung, rd.memo["at"]), faction_of(rd.w, a.actor)
+    # HIS SIDE is his seat's, which outlives him and his changing sides; a hand-built act names none, and then it is his own faction today
+    holder, mine = _governor_at(rd, rung, rd.memo["at"]), seat_faction(rd.w, a.via) or faction_of(rd.w, a.actor)
     occ = rd.memo.setdefault("occupying", {})          # person -> the matter they stand in, `(faction, rung)`: the commander and everyone he brought
     if holder is None or mine is None or holder == mine:
         return None
@@ -10856,18 +10896,11 @@ def _occupation_opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
 
 
 def _held_at(rd: _StrifeReading, rung: str, at: int) -> Optional[Tenure]:
-    """The `hold` ON `rung` itself as it stood after log position `at`, or `None`. Read back over what came later: the first later seizure, cession or
-    surrender (`SEIZED_KIND`, `HANDED_KINDS`) that writes a `hold` on this rung answers with the edge it closed, or `None` where it closed none. No such
-    Event: today's hold; for a rung since razed, the last it had (a razing closes the edge and keeps it in the store)."""
-    for i, x in rd.land_moves:
-        if i <= at:
-            continue
-        edges = [t for c in x.changes for t in [rd.tenures.get(c.subject)] if t is not None and t.kind == "hold" and t.object == rung]
-        if edges:
-            # THE DISPLACED EDGE IS READ OFF THE TENURES, NOT THE RECEIPT'S `field`: one write names one field, so the opened edge's receipt says `until`
-            # too. `_take_hold` names the opened edge first; a lone edge is the displaced one only if it was held before this Event. The actor does not
-            # tell them apart: in a cession he is the old holder.
-            return next((t for n, t in enumerate(edges) if t.until is not None and (n or t.since < x.emitted_at)), None)
+    """The `hold` ON `rung` itself as it stood after log position `at`, or `None`: the next Event that moved a `hold` on it (`rd.hold_moves`) answers with the edge it ended, or `None` where
+    it ended none. No such Event: today's hold; for a rung since razed, the last it had (a razing closes the edge and keeps it in the store)."""
+    for i, ended in rd.hold_moves.get(rung, ()):
+        if i > at:
+            return ended
     if rung in rd.w.rungs:
         return hold_force(rd.w, rung)
     return max((t for t in rd.tenures.values() if t.kind == "hold" and t.object == rung and t.until is not None), key=lambda t: t.until, default=None)
@@ -10904,8 +10937,8 @@ def _occupation_matter(faction: str, rung: str) -> str:
 
 def _occupation_closes(e, a, rd: _StrifeReading) -> tuple:
     """`occupation` closes when the last of the people who arrived has left the rung (`_whereabouts`: marched to another, or gone anywhere not beneath it) or died; when the rung itself
-    is seized or razed; or when the land it was held through is seized by, or it or that land ceded or surrendered (`HANDED_KINDS`) to, the occupying faction -- anyone else's
-    taking the land leaves the army standing in the town. It is ONE matter per faction and rung, however many of that faction's people stand there."""
+    is seized or razed; or when a seizure, cession, surrender or release leaves the occupying faction its holder, of the rung or of the land it is held through -- the land's going to
+    anyone else leaves the army standing in the town. It is ONE matter per faction and rung, however many of that faction's people stand there."""
     occ = rd.memo.setdefault("occupying", {})
     if not occ:
         return ()
@@ -10914,12 +10947,10 @@ def _occupation_closes(e, a, rd: _StrifeReading) -> tuple:
     elif e.kind in MOVING_KINDS:
         gone = {who for who, to in _whereabouts(e, a, rd).items() if who in occ and occ[who][1] not in ((to,) if e.kind == ARMY_ARRIVED_KIND else _land_above(rd, to))}
     else:
-        opened = next((t for c in e.changes for t in [rd.tenures.get(c.subject)] if t is not None and t.kind == "hold"), None)     # `_take_hold`'s first
-        itself = subject_of(a) if e.kind in (SEIZED_KIND, RAZED_KIND) else None
-        land, to = (opened.object, faction_holding(rd.w, opened.subject)) if opened is not None and e.kind != RAZED_KIND else (None, None)
-        if e.kind == SEIZED_KIND and a is not None and seat_faction(rd.w, a.via) is not None:
-            land, to = itself, seat_faction(rd.w, a.via)          # off the act: a taker since dead has left no edge to read
-        gone = {who for who, (mine, rung) in occ.items() if rung == itself or (mine == to and _moved_with(rd, rung, land, rd.memo["at"] - 1))}
+        at, itself = rd.memo["at"], subject_of(a) if e.kind in (SEIZED_KIND, RAZED_KIND) else None
+        taker = seat_faction(rd.w, a.via) if e.kind == SEIZED_KIND and a is not None else None      # off the act: a taker since dead has left no edge to read
+        gone = {who for who, (mine, rung) in occ.items()
+                if rung == itself or _governor_at(rd, rung, at) == mine or (taker == mine and _moved_with(rd, rung, itself, at - 1))}
     left = {occ.pop(who) for who in gone}
     return tuple(sorted(_occupation_matter(*m) for m in left - set(occ.values())))
 
@@ -10958,7 +10989,7 @@ _ERA_EMITS = {
     "contested": ("succession.claimed", TENURE_OPENED),
     "civil_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND),
     "foreign_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND),
-    "occupation": (*MOVING_KINDS, PERSON_DIED, SEIZED_KIND, RAZED_KIND, *HANDED_KINDS),
+    "occupation": (*MOVING_KINDS, PERSON_DIED, SEIZED_KIND, RAZED_KIND, TENURE_CLOSED, *HANDED_KINDS),
     "dearth": (DEARTH_BEGAN, DEARTH_ENDED),
     ERA_HUNGER: (HUNGER_BEGAN, HUNGER_ENDED),
 }
@@ -11013,8 +11044,9 @@ def troubles(w: World, strands: Optional[tuple] = None) -> list:
     """THE ONE READING OF THE TROUBLES (S3c): one `Trouble` per matter, in the log order of its opening, computed when read, stored nowhere.
     STATED LIMITS, each of the live world read over the old log. The Tenures an Event names are read from the live store, and a dead person's
     are dropped (`state/world.py`), so a war waged only by the dead is not listed, and one they opened dates from its oldest living commit.
-    An occupation's commander is read by today's faction, so one whose commander has died or left is not listed or names the new side; its holder is
-    read back across a later seizure or cession of the town or of the land above it (`_governor_at`) but not across a conferral, nor past the holder's own death (his edges go with him). A joiner's commit counts only while he `may_wage`."""
+    An occupation is its commander's seat's (`_occupation_opens`); its holder is
+    read back across every later taking, hand-over and release of the town or of the land above it (`_governor_at`), by today's faction of the man who held it, but not across a conferral,
+    nor past the holder's own death (his edges go with him). A joiner's commit counts only while he `may_wage`."""
     out: list = []
     standing: dict = {}                       # (kind, matter) -> its row's position in `out`
     for _, e, cond, matter, opening in _reader_marks(w, _StrifeReading(w)):

@@ -891,7 +891,7 @@ SHAPES = (
           Beat((), "other"), (), YEAR, "kind"),
     Shape("S-43/S-44", "a verdict, an acquittal", Beat(("petition.filed", "case.opened")), Beat(("matter.advanced", "matter.turned"), "other"),
           Beat(("matter.determined", "matter.dismissed")), ("Tenure.since",), YEAR, "kind+band"),
-    Shape("S-27", "a duel", Beat(("challenge.issued",)), Beat(("accept.declared",), "counterparty"),
+    Shape("S-27", "a duel", Beat(("challenge.issued", "challenge.failed")), Beat(("accept.declared",), "counterparty"),
           Beat(("duel.yielded", "person.died")), ("Person.body",), YEAR, "kind+band"),
     Shape("S-33", "blame", Beat(("term.matured", "matter.lapsed", "dearth.observed")), None,
           Beat(_emitted_by("petition", "speak", "tell", "challenge", "release"), "same"), ("Person.stance",), YEAR, "kind"),

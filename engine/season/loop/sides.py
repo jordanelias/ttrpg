@@ -147,7 +147,7 @@ def sides_of(w: World, a: Act, target: Optional[str],
         faction = seat_faction(w, a.via)
         # ED-IN-0306 phase 5: the origin is the nearest place a march can reach in the actor's home chain -- a
         # settlement for anyone housed in one, the territory itself for an army that has arrived at it and so lives
-        # there (`world_q.march_origin`, the one owner since CP-T04-02, which reads the standing order about it). A
+        # there (`world_q.march_origin`, the one owner since CP-T04-02). A
         # settlement is mustered by subtree (its people stand in buildings beneath it), a territory by who is
         # standing AT it, so a parked army can march on and a territory does not muster its whole realm.
         # B21.79 (CP-T09-07 (b)): THE SEAT'S PEOPLE AT A SETTLEMENT are its faction's members AND the seat's sworn men present
@@ -161,12 +161,8 @@ def sides_of(w: World, a: Act, target: Optional[str],
             claimants = seat_people_at(w, a.via, origin)
         else:
             claimants = standing_at(w, origin, faction)
-        # v9 SC-03a (#453 §10.4 step 3, K-53): A PRISONER IS NOT IN THE ARMY. Every claimant holding
-        # a live `detain` is excluded (`world_q.restrained`, the custody's one read), order kept. ⚠
-        # THE ATTACKING SIDE ONLY, AND THAT IS NAMED, NOT SETTLED: the DEFENDERS are mustered by the
-        # provider (`seam/wrappers/mass_battle.py`, `mustered` at the target), which #453 does not
-        # name as a reader; moving the exclusion into `mustered` itself would cover both sides from
-        # one owner and is the cleaner home, left to the lane that owns that wrapper.
+        # v9 SC-03a (#453 §10.4 step 3, K-53): A PRISONER IS NOT IN THE ARMY: every claimant holding a live `detain` is excluded (`world_q.restrained`, the custody's one read), order
+        # kept, as the readings above and the defenders' `mustered` (B22.35) leave him out.
         claimants = [p for p in claimants if not restrained(w, p, DETAIN_KIND)]
         # THE STAKE IS DERIVED AT THE DESTINATION, NEVER DECLARED (#453 §9.6 code edit (i), H-151's
         # reverted fix restored): `holder == mine` -- a relocation (or, if an enemy march follows, a

@@ -237,7 +237,7 @@ rosters:
       challenge:    [terms, to, stakes, challenger, force, grounds]
       # A STANDING ORDER (B10-12, `marshal`), minted by `marshal`
       # (`loop/effects_information.py::_eff_marshal`) into the marshal's hand through `_mint_document`, the one mint. `at`
-      # is the settlement the order is read about (the side's place: the attacker's origin, the defender's target),
+      # is the settlement the order is read about (the place marched on, for both sides; v17 ARMY/3),
       # and `retreat_at` an `order_retreat_at` member. TWO KEYS, NOT THE HOME'S FIVE: `reserve` and `general` are dropped (`RESERVE_COMMIT_TURN` stays the module's), and
       # B22.32 drops `role` (H-361: a role moved a field against its orderer, and a unit's role is the army's, `armyrecord`'s `order_unit`). READ by
       # `seam/wrappers/mass_battle.py::field_input`, which picks per side the order whose holder edge is newest.
@@ -3890,8 +3890,8 @@ rosters:
       B28.06 (S1-D §3: *a second challenge on the same `to` while one is live is declined person-side*): `challenge` is not formed while
       he holds a LIVE `challenge` Record whose content names him -- his own, minted into his hand until he serves it, or one served on him.
       FOR A CHALLENGE "LIVE" IS NOT "HELD": a held challenge stops declining once his own ledger says it was answered --
-      a claim on the Record of a kind `accept` emits (the duel was accepted; a fought, spent one always carries it), or a
-      `challenge.declined` claim naming its addressee deposited after he first read it (`decision/options.py::_challenge_answered`).
+      a claim on the Record of a kind `accept` emits (the duel was accepted; a fought, spent one always carries it) or that it was
+      laughed off (`challenge.failed`, WAR/1), or a `challenge.declined` claim naming its addressee deposited after he first read it (`decision/options.py::_challenge_answered`).
       THE SHAPE IS PER VERB, NOT PER `to`, so it is wider than the source's sentence: a man holding a live challenge calls out nobody
       else either, and a man holding one served on him answers it before he calls out another. [ASSUMPTION; medium; Jordan to
       correct; revert: delete the `challenge` line, or narrow the read to the held challenge's `to` in `decision/options.py`.]
@@ -6666,12 +6666,12 @@ tables:
     # B10.56 (`02_CHAR_choice_alignment` edit 1): AN OPTIONAL `choices:` BLOCK scores a CHOICE VALUE by alignment, and IT SHIPS ABSENT -- a
     # candidate's `choice_sourced` payload values (`marshal`'s `retreat_at`, `role`) then score as they always did. Its shape is
     # `choices: {<key>: {<value>: {<axis>: <cell>}}}`; no value is required to carry a cell. `data/verbs.py::_check_choice_cells` refuses a key
-    # no `choice_sourced` line carries, a value outside that key's `CHOICE_RANGES` (a value `0.5` is quoted), an axis off the roster and a
+    # no `choice_sourced` line carries, a value outside that key's `CHOICE_RANGES` (a value `0.9` is quoted), an axis off the roster and a
     # cell that is not a number; `align_choice` reads the cells through `ALIGNMENT`. The cells are Jordan's (`BA1-cast-content`): each
     # authored cell is a declared mover of the realm hash.
     # BA1.04 (`IS-A-11` table (c.1), the draft uncorrected): the two cells the source authors, on `retreat_at`: its `never` is the tree's
-    # `none`, its `early` the earliest threshold `0.5` [ASSUMPTION: "never" is `none`; "early" is `0.5`; the source calls both cells
-    # "illustrative; the cells are Jordan's"; medium; Jordan to correct; revert: delete this block]. `0.25`, the fifteen `role` values
+    # `none`, its `early` the earliest threshold, now `0.9` (v17 ARMY/3) [ASSUMPTION: "never" is `none`; "early" is `0.9`; the source calls both cells
+    # "illustrative; the cells are Jordan's"; medium; Jordan to correct; revert: delete this block]. `0.75`, the fifteen `role` values
     # and `storm` carry no source cell and none is written. The source's `approach` cells wait on the PC lane's key (no `approach`
     # on the tree: the loader refuses it).
     choices:
@@ -6679,7 +6679,7 @@ tables:
         none:
           rigid_flexible: -0.4
           grandiose_humble: -0.3
-        "0.5":
+        "0.9":
           rigid_flexible: 0.3
           selfish_selfless: -0.2
     # §G's third term. ORDER IS SEMANTIC: `declared` is the default and the first arm, and every
