@@ -58,12 +58,22 @@ def _stand(w, pid: str, rung: str) -> None:
     w.discard_caches()
 
 
-def _salt(w, rung: str = S.GRANARY) -> int:
-    """One MATTER barrier, then the salt `yield` it wrote at `rung` (0 where nothing was written)."""
+def _barrier(w) -> None:
+    """One MATTER barrier, the next tick, over the whole world."""
     w.tick += 1
     with tensions.deck_replaced(()):      # labour alone: no card falls (v17 DEC-2)
         SeasonDriver(w).matter(mint_token(w, WriteClass.MATTER), [])
+
+
+def _yielded(w, rung: str) -> int:
+    """The salt `yield` the last MATTER wrote at `rung` (0 where nothing was written)."""
     return dict(getattr(w.rungs[rung], "yield", None) or {}).get("salt", 0)
+
+
+def _salt(w, rung: str = S.GRANARY) -> int:
+    """One MATTER barrier, then the salt yield at `rung`."""
+    _barrier(w)
+    return _yielded(w, rung)
 
 
 def test_halving_weight_halves_yield(monkeypatch):
@@ -130,10 +140,8 @@ def test_the_built_realm_makes_the_salt_it_eats():
     w = build_realm(1)
     held = lambda: sum((r.stores or {}).get("salt", 0) for r in w.rungs.values())
     before = held()
-    w.tick += 1
-    with tensions.deck_replaced(()):      # the ordinary year: no card falls
-        SeasonDriver(w).matter(mint_token(w, WriteClass.MATTER), [])
-    made = sum(dict(getattr(r, "yield", None) or {}).get("salt", 0) for r in w.rungs.values())
+    _barrier(w)                           # the ordinary year: no card falls
+    made = sum(_yielded(w, rid) for rid in w.rungs)
     eaten = before + made - held()
     assert eaten > 0 and not any("salt" in kinds for kinds in w._subsistence_shortfall.values()), (eaten, "a short draw would leave the stock up by hunger")
     assert held() >= before, f"the realm made {made} salt and ate {eaten}: stock {before} -> {held()}"
