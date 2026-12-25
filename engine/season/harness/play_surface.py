@@ -340,7 +340,7 @@ def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[
     `build_realm(seed)` for `seasons` seasons, and record one `SurfaceRow` per deliberation of a seated person, in the order they happened. It forms nothing and ranks
     nothing: the rows are the `Offer` and `Situation` `seen_at` reads (`decision/sheet.py`'s readers) and the encoder is `state/world.py::canonical`, the one the world hash uses.
     `pick` is what a seated person takes; it sees the sheet only, and the digest is of the rows it keeps, so a pick that keeps fewer rows than `take_ranked` moves the
-    digest and not the hash (`World.content_hash` folds no offer). `on_build(w)` is handed the built world before any season, as `scenarios.run`'s is, for the caller that reads
+    digest; it is also what the seat means to do, packed as such, so the run may move with it. `on_build(w)` is handed the built world before any season, as `scenarios.run`'s is, for the caller that reads
     `w.content_hash()` afterwards, and `on_drive(d)` its driver, for the one that reads the day. `answer(p, v, act)` is what a seated person says to whoever comes to them to do `act`
     (v17 M.D3), `None` where it is left to what they would say of themselves. A seat the world does not hold is refused (`Forbidden`)."""
     w = build_realm(seed)

@@ -3254,6 +3254,47 @@ def marching(p: Person) -> Optional[Act]:
     return u.act if u is not None and u.act.verb == "march" and u.until != NO_END else None
 
 
+def _road_of(w: World, u: Underway) -> list:
+    """The towns of the road the army `u` is on, from the one it left to where it is going; of a land with towns in it, the nearest, as `army_days` reckons its road."""
+    _days, a, b = min(_army_roads(w, u.origin, u.to), default=(0, u.origin, u.to))
+    return list(route(w, a, b)[0]) or [settlement_at(w, a) or a, settlement_at(w, b) or b]
+
+
+def _met_after(w: World, u: Underway, v: Underway) -> Optional[int]:
+    """The day, counted from this season's first, on which the travellers `u` and `v`, going opposite ways along one leg, come face to face on it, or `None`. Each goes at an even pace."""
+    def legs(x):
+        road, begun, until = _road_of(w, x), day_from(w.fixtures, w.tick, x.begun), day_from(w.fixtures, w.tick, x.until)
+        pace = Fraction(until - begun, len(road) - 1)
+        return begun, {(a, b): begun + pace * i for i, (a, b) in enumerate(zip(road, road[1:]))}, pace
+    (set_out, mine, pace), (they_set_out, theirs, their_pace) = legs(u), legs(v)
+    for (a, b), at in mine.items():
+        if (b, a) not in theirs or not pace or not their_pace:
+            continue
+        other = theirs[b, a]
+        day = (1 + at / pace + other / their_pace) / (1 / pace + 1 / their_pace)
+        if max(at, other) <= day <= min(at + pace, other + their_pace) and day > max(set_out, they_set_out):
+            return math.ceil(day)
+    return None
+
+
+def gives_way(w: World, p: Person) -> Optional[int]:
+    """v18 DAYS/1: THE DAY, counted from this season's first, ON WHICH THE ARMY `p` IS ON MEETS AN ENEMY'S COMING THE OTHER WAY AND TURNS BACK, or `None`: two armies of factions at war do not pass each other.
+    The host of the faction the war was declared ON gives way: it goes home to hold the place it left, and the declarer's comes on and is fought there on the day its own road ends
+    (`loop/encounter.py`), or finds nobody and enters. `effects_migration.turning_back` ends the march; `calendar.due_days` folds the day.
+    [ASSUMPTION; Jordan to correct: who gives way. The smaller host would be another rule, and a battle on the open road a third.]"""
+    a = marching(p)
+    mine = seat_faction(w, a.via) if a is not None else None
+    if mine is None:
+        return None
+    met = []
+    for on in {q.under_way.act.id: q.under_way for q in w.persons.values() if marching(q) is not None and q.under_way.act.id != a.id}.values():
+        theirs = seat_faction(w, on.act.via)
+        war = war_between(w, mine, theirs) if theirs is not None and theirs != mine else None
+        if war is not None and war.value == mine and (day := _met_after(w, p.under_way, on)) is not None:
+            met.append(day)
+    return min(met, default=None)
+
+
 def marches_into(w: World, target: str, by: Optional[str] = None) -> Optional[tuple]:
     """`(nth, cap)` -- THE MARCH CAP'S TWO READINGS FOR A MARCH ON `target` (B21b.01, IN-36 (a), A-103; the `march.nth` and `march.cap` stems, one owner).
     `nth` is how many marches the current `w.tick` has ADMITTED into `target`'s territory, with the one asked; `cap` is `Fixtures march_cap_per_territory`.
@@ -4170,11 +4211,16 @@ def road_days(w: World, a: Optional[str], b: str, kind: str = "traveller") -> Op
 def army_days(w: World, a: Optional[str], b: str) -> Optional[int]:
     """v17 M.D7: THE DAYS OF AN ARMY'S ROAD from rung `a` to rung `b`: `road_days`, and where either is a land with towns in it (a territory, which stands in no settlement), the road
     between the nearest of its towns: 0 where the two share one. `None` where every road is blocked."""
+    return min((n for n, _x, _y in _army_roads(w, a, b)), default=None)
+
+
+def _army_roads(w: World, a: Optional[str], b: str) -> list:
+    """`(days, from, to)` of each open road an army may take from `a` to `b`, one for each pair of their towns."""
     def towns(rid):
         if rid is None or settlement_at(w, rid) is not None:
             return [rid]
         return sorted(r for r in _subtree(w, rid) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND) or [rid]
-    return min((n for x in towns(a) for y in towns(b) if (n := road_days(w, x, y, "army")) is not None), default=None)
+    return [(n, x, y) for x in towns(a) for y in towns(b) if (n := road_days(w, x, y, "army")) is not None]
 
 
 def closed_uses(w: World, rung_id: str) -> dict:
@@ -7367,6 +7413,11 @@ def at_war(w: World, a: str, b: str) -> bool:
     world-generation code (`cast`, `boot/realm.py`'s `build_realm`, the corpus overlays) authors a declaration, so a world reads `False` for every pair until a
     seated muster-holder chooses one. The falsifiers (`test_faction_q.py`, `test_cp_t09_declare.py`) drive the real fold rather than planting a Tenure by hand."""
     TRACE.query("at_war", "resolver")
+    return war_between(w, a, b) is not None
+
+
+def war_between(w: World, a: str, b: str) -> Optional[Proposition]:
+    """THE LIVE `WAR` PROPOSITION BETWEEN TWO FACTIONS, or `None` (`at_war` says what makes one live): its `subject` is the faction that declared it, its `value` the one it was declared on."""
     pair = {a, b}
     for p in w.propositions.values():
         if p.mood != WAR_MOOD or {p.subject, p.value} != pair:
@@ -7379,8 +7430,8 @@ def at_war(w: World, a: str, b: str) -> bool:
                and ((t.subject in members(w, p.subject) and may_wage(w, t.subject, p.subject))     # B21.62: the declarer's own party's seat
                     or (t.subject in members(w, p.value) and may_wage(w, t.subject, p.value)))
                for t in w.tenures):
-            return True
-    return False
+            return p
+    return None
 
 
 def side_in(w: World, p: Person, W: str) -> Optional[str]:

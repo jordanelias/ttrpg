@@ -973,9 +973,11 @@ DEFAULT_FIXTURES = Fixtures(
     # unreachable control, 99.0 a cause (PC_A's "an obstacle no pool can beat"), under which every felled body dies as before the draw. B15.07's
     # sweep (0..4 a cause, 1,000 felled parties a cell, `H-574`) SETS THE SHIPPED VALUES: a felling under `death` terms is a death about half the
     # time, one whole obstacle step less lethal a term down the terms' intent (`yield`, then `blood`), on the one sampler and pool the mark roll takes.
+    # v18 DAYS/1 (RS-25, Jordan: *"a duel doesn't have to be lethal"*; `rosters.yaml: context_terms`: a fight that ends at a yield is no licence to kill): `yield` AND `blood` ARE SET WHERE NO
+    # ROLL FALLS SHORT, so a man felled in a fight fought to a yield or to first blood lives, with the wounds of it. War, enmity and a challenge to the death still kill at 3.0.
     # [ASSUMPTION; medium; Jordan to correct (D-19, in the PR body); revert: 99.0 a cause, the control]
     # [JUSTIFIED: engine/season/hole_register.yaml H-574 -- `site: Fixtures mortal_wound_ob`, graded `assumption`; no document gives how hard a felled body is to kill, so it is injected and swept]
-    mortal_wound_ob={_c: _v for _c, _v in (("death", 3.0), ("yield", 2.0), ("blood", 1.0), ("spell", 1.0)) if _c in MORTAL_CAUSES},   # `H-574`, swept 99.0 (control) / 0..4 a cause; death 3 / yield 2 / blood 1 SHIPPED (B15.07)
+    mortal_wound_ob={_c: _v for _c, _v in (("death", 3.0), ("yield", -99.0), ("blood", -99.0), ("spell", 1.0)) if _c in MORTAL_CAUSES},   # `H-574`, swept 99.0 (control) / 0..4 a cause; death 3 SHIPPED (B15.07), yield and blood -99 (nobody fails it: such a fight kills nobody) SHIPPED (v18 DAYS/1)
     # `H-184` (split out of `H-98`). WHERE THE `Wounded` BAND STARTS: the threshold `wounds` must be
     # strictly above for a standing subject to read `Wounded` rather than `Untouched`. The edge is
     # `rosters.yaml: combat_band_edges` and `None` MEANS ITS VALUE (`0`, any wound), so the number is

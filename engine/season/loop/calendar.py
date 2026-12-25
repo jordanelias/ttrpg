@@ -182,7 +182,8 @@ def calendar(self, token: Token, lap: int = 0) -> list[Event]:
 def due_days(w, first: int, last: int) -> set:
     """The days of this season from `first` to `last` on which something falls due (`fall_due`, `work_due`), so the driver folds them whether or not anybody acts on them."""
     ends = (day_from(w.fixtures, w.tick, p.under_way.until) for p in w.persons.values() if p.under_way is not None)       # v17 M.D8: the last day of long work
-    return {day for day in (*(b["day"] for b in w.booked if b["season"] == w.tick), *ends) if first <= day <= last}
+    meets = (world_q.gives_way(w, p) for p in w.persons.values())                       # the day an army on its road meets an enemy's
+    return {day for day in (*(b["day"] for b in w.booked if b["season"] == w.tick), *ends, *meets) if day is not None and first <= day <= last}
 
 
 def fall_due(self, token: Token, day: int) -> tuple:
@@ -226,7 +227,7 @@ def arrivals(self, token: Token) -> list[Event]:
     for p in sorted((p for p in w.persons.values() if p.under_way is not None and p.under_way.place is None),
                     key=lambda p: H(w.world_seed, w.tick, p.id, f"order:arrive:{p.under_way.act.id}")):
         u = p.under_way
-        change = turning_back(w, p.id)
+        change = turning_back(w, p.id, self.day)
         spent = self.day + 1                    # turned back: today is gone too
         if change is None:
             if u.until > now or world_q.marching(p) is not None:         # an army that has come up is fought for its place, and not let in (M.D7, `loop/encounter.py`)

@@ -6,16 +6,22 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+import pytest
+
+from ..boot.realm import build_realm as shipped_realm
 from ..data.days import NO_END, season_days
 from ..data.matrix import Step, WriteClass
 from ..decision.budget import Allowance
 from ..decision.choose import pack_scenes
+from ..loop.calendar import due_days
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.sides import sides_of
 from ..queries import world_q
 from ..state.carriers import Act, Candidate, Event, Underway
+from ..state.gate import seat_faction
 from ..state.world import decode, encode
-from ._dispatch_realm import realm_seating_dispatch as build_realm
+from ._dispatch_realm import armyless_fixtures, realm_seating_dispatch as build_realm
+from .test_cp_t09_declare import _war
 
 SPY, SEAT, TARGET = "p_npc_033", "off_spymaster", "set_s_036"
 
@@ -212,3 +218,59 @@ def test_a_won_field_is_read_for_ninety_days_and_not_for_a_season():
         w.log.append(Event(f"e_{season}_{day}", "proposition.uttered", [], causes=[f"a_{season}_{day}"], emitted_at=season, day=day))
         return world_q.march_at_band(w, TARGET, "Won") is not None
     assert [won(*x) for x in ((0, 90), (1, 5), (1, 79), (1, 80))] == [True, True, True, False]
+
+
+# -- TWO ARMIES ON ONE ROAD (v18 DAYS/1) ------------------------------------------------------------------------------------------------------------------------------------
+
+HEAD, HIS_SEAT, HIS_TOWN, CAPITAL = "p_npc_089", "off_katepano", "set_alt_1", "set_s_001"
+
+
+def _facing(declarer, foe, second_day=1):
+    """The empire's host marches on the capital and the Crown's on the empire's town, one leg apart, `declarer` having declared the war (`None`: nobody has). The world, its driver, and the Crown's general."""
+    w = shipped_realm(0, fixtures=armyless_fixtures())
+    d = SeasonDriver(w)
+    if declarer:
+        _war(w, d, declarer, foe)
+    crown = next(p for p in _generals(w) if world_q.march_origin(w, p) == CAPITAL)
+    seat = _generals(w)[crown]
+    assert _on(d, 1, Act("east", HEAD, "march", payload={"subject": CAPITAL}, via=HIS_SEAT, day=1)) == ["march.declared"]
+    assert _on(d, second_day, Act("west", crown, "march", payload={"subject": HIS_TOWN}, via=seat, day=second_day))[0] == "march.declared"
+    return w, d, crown
+
+
+def _generals(w):
+    """`{person: his seat}` of the Crown's commanders."""
+    return {t.subject: t.object for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and "dispatch" in t.granted_acts
+            and seat_faction(w, t.object) == "fac_valorsmark"}
+
+
+def _hosts(w):
+    return {act: {p.id for p in w.persons.values() if (on := world_q.marching(p)) is not None and on.id == act} for act in ("east", "west")}
+
+
+@pytest.mark.parametrize("declarer, foe, goes_on, goes_home, home", [
+    ("fac_altonia", "fac_valorsmark", "east", "west", CAPITAL), ("fac_valorsmark", "fac_altonia", "west", "east", HIS_TOWN)])
+def test_two_armies_at_war_do_not_pass_each_other_on_the_road(declarer, foe, goes_on, goes_home, home):
+    w, d, _crown = _facing(declarer, foe)
+    hosts = _hosts(w)
+    assert all(hosts.values())
+    assert _on(d, 5) == [] and _hosts(w) == hosts, "the day before they meet, both are on the road"
+    assert due_days(w, 1, 18) == {6, 11}, "the day they meet is folded though nobody acts on it"
+    assert _on(d, 6) == ["travel.turned_back"] * len(hosts[goes_home])
+    assert _hosts(w) == {goes_on: hosts[goes_on], goes_home: set()}
+    assert {world_q.settlement_at(w, world_q.place_of(w, p)) for p in hosts[goes_home]} == {home}, "it is home, to hold the place it left"
+    fought = _on(d, 11)
+    assert [k for k in fought if k.startswith("field.") and k != "field.unopposed"], fought
+
+
+def test_armies_that_are_not_at_war_pass_and_so_does_one_that_left_too_late_to_meet():
+    w, d, _crown = _facing(None, None)
+    assert _on(d, 6) == [] and all(_hosts(w).values())
+    w, d, _crown = _facing("fac_altonia", "fac_valorsmark", second_day=12)       # the empire's host is at the capital by then
+    assert all(world_q.gives_way(w, p) is None for p in w.persons.values())
+
+
+def test_the_day_two_armies_meet_is_the_day_their_places_on_the_road_are_one():
+    """Leaving on days 1 and 5 to cross one leg of ten days, they are face to face on day 8: seven days' road from the one end and three from the other."""
+    w, _d, crown = _facing("fac_altonia", "fac_valorsmark", second_day=5)
+    assert world_q.gives_way(w, w.persons[crown]) == 8 and world_q.gives_way(w, w.persons[HEAD]) is None
