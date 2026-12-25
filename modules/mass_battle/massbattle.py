@@ -164,7 +164,7 @@ def _refusal(army_a, army_b):
 #: `ORDER_RETREAT_AT` is the closed set of the order's second key, `none` or the share of its starting strength at
 #: which a subunit of the side falls back (`_retreat_orders`; CP-T04-03).
 ORDER_ROLES = tuple(ROLE_SPEC)
-ORDER_RETREAT_AT = ('none', '0.9', '0.75')      # [approved for now: Jordan's choice A, relayed by the v17 coordinator 2026-12-25; a unit breaks at 15-30% losses, so a fall-back comes before it]
+ORDER_RETREAT_AT = ('none', '0.9', '0.75')      # [approved for now: Jordan's choice A, relayed by the v17 coordinator 2026-12-25; a unit breaks at 15-30% losses: 0.9 comes before that, 0.75 (25% lost) only before the later breaks]
 
 #: One line of text per member of `ORDER_ROLES` and `ORDER_RETREAT_AT`, for the client to show a named order
 #: (`tools/export_battle_orders.py` refuses a member with none and a line for a non-member).

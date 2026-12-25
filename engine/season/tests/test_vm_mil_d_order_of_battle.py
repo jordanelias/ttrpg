@@ -223,5 +223,9 @@ def test_a_marshalled_fall_back_changes_a_field_on_either_side():
     inp = MB.field_input(w, world_q.mustered(w, FS.HOME, FS.PLAYED), world_q.mustered(w, FS.TARGET, FS.FOE), FS.TARGET, factions=(FS.PLAYED, FS.FOE))
     assert inp.orders_of_battle and None not in inp.orders_of_battle and inp.orders is None, "premise: two armies, no order held"
     fn = MODULE_ENTRIES["mass_battle.resolve_field"].fn
+    def ending(i, s):                                  # how the battle ENDS: not the report, which changes as soon as any order fires
+        o = fn(i, draw.seeded(draw.H2("vm_mil_d", s)))
+        return (o.ended, o.ticks, o.attacker, o.defender)
+
     for label, orders in (("attacker", (FieldOrder("0.9"), None)), ("defender", (None, FieldOrder("0.9")))):
-        assert any(fn(replace(inp, orders=orders), draw.seeded(draw.H2("vm_mil_d", s))) != fn(inp, draw.seeded(draw.H2("vm_mil_d", s))) for s in range(3)), label
+        assert any(ending(replace(inp, orders=orders), s) != ending(inp, s) for s in range(3)), label
