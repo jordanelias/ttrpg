@@ -1,0 +1,39 @@
+# PLC-2 (workplan v17 part 4): what each Hafenmark settlement, S-016 to S-025, has beside its type's buildings (`venues.yaml`).
+# AUTHORED FOR PLAY, NOT CANON. No row mints a training kind (barracks, stable, archery range, siege workshop): `recruit` reads them.
+# [ASSUMPTION; Jordan to correct: every row.] Each follows the geography file's `description`.
+# No parliament chamber at Gransol: there is one parliament (ED-IN-0353). Every building serves an institution (see `crown.yaml`).
+settlements:
+  S-016:   # Rendstad: timber processing
+    buildings:
+      - {slug: timber_yard, name: "Timber Yard and Shops", quarter: backstreets, serves: [Guild]}
+  S-017:   # Holzbrück: timber-bridge village
+    buildings:
+      - {slug: bridge_yard, name: "Bridge Timber Yard", quarter: common, serves: [Guild]}
+  S-018:   # Gransol: archive and lake harbour; the market is the type's
+    buildings:
+      - {slug: archive, name: "Ducal Archive", quarter: precinct, serves: [Crown, court]}
+      - {slug: lake_harbour, name: "Lake Harbour House", quarter: market_quarter, serves: [Guild]}
+  S-019:   # Niedersol: lake-shore commerce town
+    buildings:
+      - {slug: lake_quay, name: "Lake Quay", quarter: market_quarter, serves: [Guild]}
+      - {slug: shore_exchange, name: "Shore Exchange", quarter: market_quarter, serves: [Guild]}
+  S-020:   # Saltbrück: salt-trade town
+    buildings:
+      - {slug: salt_store, name: "Salt Store", quarter: backstreets, serves: [Guild]}
+      - {slug: pan_smithy, name: "Salt Pan Smithy", quarter: backstreets, serves: [Guild], site: {kind: smithy, condition: 650}}
+  S-021:   # Spartfell: the village is a civilian district of the fortress
+    buildings:
+      - {slug: village_hall, name: "Fortress Village Hall", quarter: ward, serves: [Guild]}
+  S-022:   # Gelbgrund: foothills village
+    buildings:
+      - {slug: pack_pens, name: "Pack Animal Pens", quarter: common, serves: [Guild]}
+  S-023:   # Halvarshelm Town: the mines, the guild's labour
+    buildings:
+      - {slug: mine_works, name: "Mine Works Forge", quarter: backstreets, serves: [Guild], site: {kind: smithy, condition: 650}}
+      - {slug: mine_office, name: "Mine Office", quarter: market_quarter, serves: [Guild]}
+  S-024:   # Erzbach: ore-stream mining village
+    buildings:
+      - {slug: ore_washery, name: "Ore Washery", quarter: common, serves: [Guild]}
+  S-025:   # Schmiedhof: smithing village
+    buildings:
+      - {slug: forge, name: "Village Forge", quarter: common, serves: [Guild], site: {kind: smithy, condition: 650}}
