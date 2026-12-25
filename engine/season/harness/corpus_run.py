@@ -47,6 +47,7 @@ import random
 import re
 import string
 import sys
+import time
 from collections import Counter, defaultdict
 from typing import Optional
 
@@ -1702,10 +1703,11 @@ def run_case(case: dict, seed: int = 0, lane: str = "NPC", seasons_cap: int | No
         return dict(id=cid, scale=scale, status="UNREPRESENTABLE", executed=[], refused=[],
                     seasons=0, why=f"`scale: {scale}` is not a rung kind", checks={})
     n = seasons_for(case, seasons_cap)
-    w = build_case(case, seed)
-    d = SeasonDriver(w)
-    ch = case_chooser(w, setup)
+    w = None
     try:
+        w = build_case(case, seed)            # inside the `try`: a build that refuses (a prehistory act the fold rejects) is this case's gap, not the run's end
+        d = SeasonDriver(w)
+        ch = case_chooser(w, setup)
         for _ in range(n):
             # `H-87` -- S39.3 gives the contest depth cap NO DEFAULT, so an uncapped call raised
             # `Forbidden` before `contest()` was ever entered, for every case reaching a contested
@@ -1721,6 +1723,8 @@ def run_case(case: dict, seed: int = 0, lane: str = "NPC", seasons_cap: int | No
         return dict(id=cid, scale=scale, status="INSTRUMENT-DEFECT", executed=[], refused=[],
                     seasons=n, why=f"{type(e).__name__}: {e}", checks={"R1": False})
     except (ShapeGap, Unspecified, Forbidden, NoProducer) as e:
+        if w is None and not (setup or {}).get("prehistory"):
+            raise                             # a refused build of a case with no opening acts still raises (`test_scale_of_rung`)
         return dict(id=cid, scale=scale, status="DESIGN-GAP", executed=[], refused=[],
                     seasons=n, why=f"{type(e).__name__}: {e}", checks={"R1": False})
     # REM-10: `refused` reads the ACT STORE, not the fold set -- a contested act refused at admission is
@@ -1855,7 +1859,10 @@ def main(seed: int = 0, seasons_cap: int | None = None) -> int:
     rows = []
     for lane in ("NPC", "ARC"):
         for c in R.load_cases(lane):
+            start = time.monotonic()
             r = run_case(c, seed, lane, seasons_cap); r["lane"] = lane; rows.append(r)
+            # one line as each case finishes, flushed: the run is long, and this says where it is
+            print(f"  {r['id']:12} {lane}  {time.monotonic() - start:7.1f}s  {' '.join(r['why'].split()) or 'built'}", flush=True)
     by = Counter(r["status"] for r in rows)
     print(f"CORPUS RUN — {len(rows)} cases, seed {seed}, seasons from `temporal.span_seasons`"
           + (f", capped at {seasons_cap}" if seasons_cap is not None else ""))
