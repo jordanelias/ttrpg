@@ -2489,6 +2489,8 @@ rosters:
 # and vice versa, so the two shapes cannot be confused at a call site.
 # ===========================================================================
 
+  # SIT-1 (b): THREE KINDS OF CALAMITY GROUND, `locked_ground`, `snapped_ground`, `oscillating_ground`, one at each of MAP-1's three ruins (`site_endowment.settlement`). No yield, no works price, no
+  # floor and no band; locked ground does not wear, the other two wear at `harbour`'s rate. Their readers are the workplan's DRW-3 and SPR-1. [ASSUMPTION; Jordan to correct: the names and the rates.]
   site_kinds:
     source: "#353 §12 — `Site.kind`. `W8`."
     row: H-07
@@ -2528,7 +2530,7 @@ rosters:
     # against ONE three-floor `band_floors` ladder per kind (chapel, church, cathedral are bands of `worship`), so an upgrade needs no new verb. They share `garrison`'s `wear_per_season` 0 (the control arm:
     # nothing wears them), `capacity_floor` 0 and absent `site_yield` row, and differ from it in two cells: `works_cost` `{timber: 10}` (no `ore`) and a three-floor `band_floors` ladder (a garrison's is `{}`). WHO OWNS THEM is `site_owner`'s cell, not a kind literal in code.
     # [ASSUMPTION; medium; Jordan to correct; revert: rename the three rows (`H-1342`).]
-    values: [harbour, seam, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, mint, worship, templar_quarters, school]
+    values: [harbour, seam, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, mint, worship, templar_quarters, school, locked_ground, snapped_ground, oscillating_ground]
 
   matter_kinds:
     source: "#353 §10.4 VERBATIM: *It is a type parameter, not an enumeration. Grain, salt, timber, ore and coin are rows in a registry, not members of a closed set in a source file.*"
@@ -2652,6 +2654,9 @@ rosters:
       archery_range:  0
       stable:         0
       siege_workshop: 0
+      locked_ground:      0
+      snapped_ground:     10
+      oscillating_ground: 10
       worship:          10  # [ASSUMPTION; medium; Jordan to correct] B98.43 (D-19): the Church's buildings wear as every settlement fabric does (`harbour`, `seam`, `body` at 10) -- the sibling fabrics' rate, the first of 10 / 5 / 2 the probe passed. `dwelling` and `garrison`'s 0 rests on no consumer able to counteract it; `restore` reaches a Church Site (B11F1.02), so that reason no longer holds here. Read at seeds 0 to 2, two seasons: Church Sites below their build value at season 2 (control 1, the one `seam` on a Church-held rung), and the share of `work`/`restore` acts whose referent is a Church Site. Revert: the three rows to 0 (B11F1.01's control arm).
       templar_quarters: 10
       school:           10
@@ -2752,6 +2757,9 @@ rosters:
       archery_range:  0
       stable:         0
       siege_workshop: 0
+      locked_ground:      0
+      snapped_ground:     0
+      oscillating_ground: 0
       worship:          0   # [ASSUMPTION; medium; Jordan to correct] B11F1.01: a Church building houses nobody
       templar_quarters: 0
       school:           0
@@ -2843,7 +2851,7 @@ rosters:
       control, today's placement at every settlement; `ground` is the arm, read when `Fixtures.endowment_mode` is `ground`. A list names one
       Site per entry; a kind named twice is two Sites. The loader (`data/fixtures.py::_check_site_endowment`) refuses a territory holding a
       settlement with no row, a kind outside `site_kinds`, an empty list, and a key no geography row carries. Every row is
-      [ASSUMPTION; medium; Jordan to correct; revert: `endowment_mode` `uniform`]. T15 holds no settlement, so it has no row.
+      [ASSUMPTION; medium; Jordan to correct; revert: `endowment_mode` `uniform`]. T15 holds only MAP-1's unpeopled ruins, which take override rows below, so it has no `ground` row.
     uniform: [harbour, seam]            # the control: today's placement, every settlement
     ground:                             # [ASSUMPTION; medium; Jordan to correct; revert: endowment_mode uniform]
       T1:  [harbour]                    # capital, river-sea nexus
@@ -2866,6 +2874,9 @@ rosters:
       S-030: [field]                    # Yrnastead, "hillside stead", not a fjord harbour
       S-032: [harbour, field]           # Brynjard, "market town" beside the ducal capital
       S-036: [seam, field]              # Himmelenger, a sovereign city-state on the ridge (the card's row)
+      S-101: [locked_ground]            # Askeheim City
+      S-102: [snapped_ground]           # the Broken Ground
+      S-103: [oscillating_ground]       # the Trembling Ground
 
   training_endowment:
     source: "proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_campaign_supply_and_muster.md §4 (f), §5 \"For (f)\", R-SE-35; U5b_MB_residue §3; ED-IN-0306"
@@ -3779,9 +3790,9 @@ rosters:
       precondition refusal -- through `DELIVERY_CHANNEL` (`document_key`: he knows it by the business of his own paper), wherever he stands; (2) the host
       (`seam/wrappers/sigma.py::_obeys_a_writ`) prices an answer that opens an `oblige` (an obedience) at how far the writ's making leans against the man's own
       pursuits (`violated`, `_unwelcome_of`'s reading). ONE LOADER, `data/verbs.py::WRIT_ANSWERS`, refused at import for a verb the table lacks, a row not formed
-      on a writ (`referent_class: Record.dispensation`) or one with no `draw` clause.
+      on a writ (`referent_class: Record.dispensation`) or one neither drawn (`draw` clause) nor contested.
       [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and an answer reaches only those who notice it and obeying is priced at `routine` and `stakes` alone.]
-    values: [comply, "evade / defy"]
+    values: [comply, "evade / defy", construe]      # ORDERS/3: a reading is an answer; only a won one (`terms.construed`) nets the writ
 
   pledge_sourced:
     source: >-
@@ -4349,6 +4360,14 @@ rosters:
       read, never read as `any`. [ASSUMPTION: the roster's name and shape -- basis: `stance_polarities` is the tree's form for a swept
       string arm; Jordan to correct.]
     values: [any, stands]
+
+  self_regard_classes:
+    source: >-
+      Workplan v17 CHOOSE/1; verb design change 10 (`02_changes.md` at commit `562c3a578`, branch `claude/friendly-cannon-gku8qu`): *"an act on oneself scores no regard, except on one's own wound or when one is on trial"*.
+    note: >-
+      `verb_table.yaml: referent_class` values on which an act on oneself still reads the actor's regard, read by `decision/choose.py::_stance_arm` under
+      `stance_polarity: declared`: `Wounded` is one's own wound, `Matter` a docketed matter one answers (a case against oneself, or one's own carried petition).
+    values: [Wounded, Matter]
 
   regard_signs:
     source: >-
@@ -5327,6 +5346,15 @@ rosters:
       Why a trail is reachable only through a plant: see `epistemic.trail_of`.
     values: ["record.forged", "site.damaged", "cover.assumed", "person.died", "body.changed", "person.captured", "record.destroyed"]
 
+  wronged_named_kinds:
+    source: >-
+      Premise check of v17 LAW-1 and CRT-1, run 2026-12-24.
+    note: >-
+      DEED KINDS WHOSE CLAIM IS ABOUT THE MAN WRONGED, NEVER THE OFFENDER, so no charge may be laid against its subject on it
+      (`queries/person_q.py::charge_offence`). `arrest.resisted`: the claim's subject is the officer who tried the arrest (the act's actor), and
+      the offender is the man who resisted (`offences.yaml: resisting_arrest`), whom no claim names yet.
+    values: ["arrest.resisted"]
+
   falsifying_kinds:
     source: >-
       R04.c7 methodology-close (Phase 2): `record.destroyed` joined `covert_kinds`, and `person_q.doubted` and `person_q.impeaches` read the
@@ -5993,6 +6021,9 @@ tables:
       siege_workshop: {}
       field: {}          # [ASSUMPTION; JQ-6] B12a.51: `dwelling`'s empty control cell -- no floor, no band edge, no crossing Event
       smithy: {}         # B12c.25: a workshop's floor is its recipe's own (`recipes`), not a band edge, so no crossing Event fires at its wear
+      locked_ground: {}      # SIT-1 (b): no band edge; what reads the ground (DRW-3, SPR-1) reads the kind
+      snapped_ground: {}
+      oscillating_ground: {}
       mint: {}
       # [ASSUMPTION; medium; Jordan to correct] B11F1.01: one three-floor ladder per Church kind, the shape of `body`'s (800/500/100); the floor names are the building's scale
       worship:                    # chapel / church / cathedral are bands of ONE Site's condition
@@ -6713,7 +6744,7 @@ tables:
         confer:         -0.8    # carried: conferral seats an office; the paradigm top-down act
         evade / defy:    0.9    # carried: refusing a demand outright is the direct negation of command
         "deed:compliance.failed": 0.45   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its three twins] S1-B §2: a botched obedience is judged LIGHTLY, at half of `compliance.withheld`'s cell (the `evade / defy` row's, which `align_kind` reads for it); without a cell it would fall back to `comply`'s own and be judged as an obedience
-        "deed:compliance.yielded": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
+        "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
         "deed:citation.lapsed": 0.3   # R04.c3 B28.33 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its two twins] the party lets a court's summons lapse unanswered -- a defiance by omission, judged LIGHTLY against him: `deed:challenge.declined`'s 0.3, on the side of `evade / defy`'s cell; doer the party (`world_q.citation_lapsed_by`); without a cell it would read `open_case`'s own and judge him as the man who opened the case
         establish:      -0.7    # carried: founding an office adds a rung to the ladder that was not there
         revoke:         -0.7    # carried: an officeholder unmaking a subordinate's standing; rank exercised
@@ -6786,7 +6817,7 @@ tables:
         knot:           -0.5    # B25.19: the `tie / knot` cell, carried to each half of the split
         evade / defy:    0.5    # carried: breaks with the expected, established course
         "deed:compliance.failed": 0.25   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here
-        "deed:compliance.yielded": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
+        "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
         reconstruct:    -0.4    # carried: assembling what stands, not creating what is new
         confer:         -0.4    # carried: office and title pass down established forms of investiture
         open_case:      -0.4    # carried: a case runs the stage-and-terms template -- procedure by precedent
@@ -7134,7 +7165,7 @@ tables:
         utter:          -0.7    # carried: the uttered word binds the utterer whatever advantage later counsels
         evade / defy:    0.7    # carried: putting your own calculus over a demand
         "deed:compliance.failed": 0.35   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here
-        "deed:compliance.yielded": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
+        "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
         construe:        0.7    # carried: calculated to serve the construer's aim
         exchange:        0.6    # carried: ledger-logic, no oath behind either side
         transfer:        0.6    # carried: bald calculation, stripped of any binding or vow

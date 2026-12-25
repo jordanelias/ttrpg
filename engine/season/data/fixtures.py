@@ -213,13 +213,14 @@ def _check_works_cost(costs, plans: set, mk: set) -> dict:
 def _load_site_endowment() -> dict:
     """B12a.51 (CP-T08-02 as amended): `rosters.yaml: site_endowment`, `{uniform: [kind, ...], ground: {territory: [kind, ...]}, settlement:
     {geography code: [kind, ...]}}`, the geography file's settlements read once (`data/geography.py`'s cache) for the check below."""
-    settled = {sid: row["territory"] for sid, row in (geography().get("settlements") or {}).items() if not row.get("unpeopled")}   # MAP-1: given nothing
+    settled = {sid: row["territory"] for sid, row in (geography().get("settlements") or {}).items() if not row.get("unpeopled")}   # MAP-1: needs no `ground` row
+    ruins = frozenset(sid for sid, row in (geography().get("settlements") or {}).items() if row.get("unpeopled"))             # SIT-1 (b): an override row only
     return _check_site_endowment(roster_list("site_endowment", "uniform"), roster_map("site_endowment", "ground"),
                                  roster_map("site_endowment", "settlement"), set(roster("site_kinds")), settled,
-                                 set(geography().get("provinces") or {}))
+                                 set(geography().get("provinces") or {}), ruins)
 
 
-def _check_site_endowment(uniform, ground, override, kinds: set, settled: dict, provinces: set) -> dict:
+def _check_site_endowment(uniform, ground, override, kinds: set, settled: dict, provinces: set, ruins: frozenset = frozenset()) -> dict:
     """`_load_site_endowment`'s refusals, with the rosters and the map passed in so a test can plant each one (`_check_works_cost`'s precedent,
     §0.1 pt 3). `settled` is `{settlement code: its territory}` and `provinces` the geography's territory codes. A territory holding a settlement with no `ground` row is UNGRADED (a place
     nothing says what to make of: a missing row is not an empty endowment); an empty list is UNGRADED; a kind outside `site_kinds`, or a
@@ -243,9 +244,9 @@ def _check_site_endowment(uniform, ground, override, kinds: set, settled: dict, 
             f"site_endowment.ground names territor(ies) the map does not carry: {sorted(set(ground) - provinces)}", "rosters.yaml",
             needs="a territory code of `valoria_geography_v30.yaml: provinces`, or drop the row",
             law="S42.2.1 -- a table keyed past its own roster answers for a place nobody declared")
-    if set(override) - set(settled):
+    if set(override) - set(settled) - ruins:
         raise Forbidden(
-            f"site_endowment.settlement names settlement(s) the map does not carry: {sorted(set(override) - set(settled))}", "rosters.yaml",
+            f"site_endowment.settlement names settlement(s) the map does not carry: {sorted(set(override) - set(settled) - ruins)}", "rosters.yaml",
             needs="a settlement code of `valoria_geography_v30.yaml`, or drop the override",
             law="S42.2.1 -- a table keyed past its own roster answers for a place nobody declared")
     if territories - set(ground):
@@ -254,7 +255,7 @@ def _check_site_endowment(uniform, ground, override, kinds: set, settled: dict, 
             needs="a `ground` row per territory a settlement stands in",
             law="CP-T08-02 -- a settlement in a territory no row names has no endowment, and the loader will not choose one for it")
     return {"uniform": tuple(uniform), "ground": {t: tuple(v) for t, v in ground.items()},
-            "settlement": {c: tuple(v) for c, v in override.items()}}
+            "settlement": {c: tuple(v) for c, v in override.items()}, "ruins": ruins}
 
 
 def _load_training_endowment() -> dict:
@@ -294,10 +295,11 @@ def endowment_for(fixtures: "Fixtures", sid: str, territory: str) -> tuple:
     `territory` is given, one Site per entry, in minting order. `endowment_mode` `uniform` (the control) is the `uniform` list at every
     settlement; `ground` is the settlement's own override where the roster has one, else its territory's row. An arm outside the two raises."""
     mode = fixtures.get("endowment_mode")
+    ruin = sid in SITE_ENDOWMENT["ruins"]                      # SIT-1 (b): nobody's economy -- nothing in the control, its own row (or nothing) under `ground`
     if mode == "uniform":
-        return SITE_ENDOWMENT["uniform"]
+        return () if ruin else SITE_ENDOWMENT["uniform"]
     if mode == "ground":
-        return SITE_ENDOWMENT["settlement"].get(sid) or SITE_ENDOWMENT["ground"][territory]
+        return SITE_ENDOWMENT["settlement"].get(sid) or (() if ruin else SITE_ENDOWMENT["ground"][territory])
     raise Forbidden(
         f"endowment_mode {mode!r} is no arm", "data/fixtures.py", needs="`uniform` (the control) or `ground`",
         law="CP-T08-02 -- an arm outside the two is refused, never read as the control")

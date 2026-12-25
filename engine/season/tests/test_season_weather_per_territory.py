@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import pytest
 
+from ..data import tensions
 from ..data.fixtures import check_season_weather
 from ..gaps import Unspecified
 from ..queries import world_q
@@ -129,7 +130,8 @@ def test_cl_events_1_matter_hands_produce_a_factor_per_rung_and_each_rung_is_cre
         return seen[-1]
 
     monkeypatch.setattr(world_q, "produce_input", spy)
-    _matter(w)
+    with tensions.deck_replaced(()):      # the harvest draw alone: no card falls (v17 DEC-2)
+        _matter(w)
     assert len(seen) == 1, "MATTER built the produce record other than once a season"
     inp = seen[0]
     factors = dict(inp.factor)
@@ -168,7 +170,8 @@ def test_cl_events_1_the_control_arm_reads_the_bare_constant_at_every_rung_and_d
     base = DEFAULT.get("season_factor")
     assert world_q.season_factors_by_rung(w) == tuple((r, base) for r in RUNGS)
     assert world_q.season_factor_of(w, "terr_a") == world_q.season_factor_of(w, "terr_b") == world_q.season_factor_of(w) == base
-    _matter(w)
+    with tensions.deck_replaced(()):      # the harvest draw alone: no card falls (v17 DEC-2)
+        _matter(w)
     for rid in RUNGS:
         assert _yield_of(w, rid) == {k: int(v * base) for k, v in CONTROL_YIELD.items()}
 
