@@ -144,17 +144,21 @@ def test_ten_repeated_defiances_leave_one_claim():
     # Ten acts of a row of the ungraded shape (`witness._ungraded`: no write and no band) by one actor on one subject in one world: each holder keeps ONE
     # `(subject, <kind>, True)`, not ten (H-320). v12 B25.14: planted on `evade / defy` (ten defiances of one order), since `interview`, the row this
     # was first read on (`finding.made`), is drawn now and emits by band; `evade / defy` and `construe` are the rows of the shape left.
-    from .test_dispatch_sends import MAN, TO, _answer, _dispatch, _world as _order_world
+    # ED-FA-0059: an order is defied once, so the ten are lost tries (`compliance.yielded`), which leave it open.
+    from ._commit_helpers import answers_at
+    from .test_dispatch_sends import MAN, TO, _dispatch, _resolve, _world as _order_world
     w, d = _order_world()
     _dispatch(w, d, dest=TO)
     for i in range(10):
-        out = _answer(w, d, "evade / defy", "rec:d1", key=f"a_b1114_defy_{i}")
-        assert [e.kind for e in out] == ["compliance.withheld"], [e.kind for e in out]
-    held = _claims_of(w, "compliance.withheld")
+        with answers_at("Failure"):
+            out = _resolve(w, d, Act(id=f"a_b1114_defy_{i}", actor=MAN, verb="evade / defy", payload={"subject": "rec:d1"}))
+        assert [e.kind for e in out] == ["compliance.yielded"], [e.kind for e in out]
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    held = _claims_of(w, "compliance.yielded")
     holders = {pid for pid, _ in held}
     assert MAN in holders and len(holders) >= 2, holders        # the fan reached a bystander too (the issuer): the one claim is the skip's doing
     assert len(held) == len(holders), f"{len(held)} claims for {len(holders)} holders"
-    # B51.12 (`strife_reach` shipped): `compliance.withheld` is a strife opener, told in the settlement where it happened, so a holder who was not a witness holds the one claim `told_by`
+    # A holder who was not a witness holds the one claim `told_by`
     assert all(c.value is True and c.source in ("firsthand", "told_by") for _, c in held), held
     assert any(c.source == "firsthand" for _, c in held), held
 

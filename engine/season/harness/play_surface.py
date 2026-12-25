@@ -77,6 +77,7 @@ from ..boot.chooser import Callback, Chooser, chooser, dispatching_chooser, seat
 from ..boot.realm import build_realm
 from ..data import goals as goals_data
 from ..data.geography import geography
+from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import PERSON_DIED
 from ..data.verbs import DEED_KINDS
 from ..decision.choose import TERM_NAMES
@@ -298,7 +299,7 @@ def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) ->
     for i, r in enumerate(off.rows):
         c = r.candidate
         terms = " ".join(f"{n} {t:+.2f}" for n, t in zip(TERM_NAMES, r.terms))
-        said = " ".join(f"{k}={x}" for k, x in sorted(c.operands.items()) if isinstance(x, str) and k != "via")      # the string operands: `to=` tells two rows of one verb and subject apart
+        said = " ".join(f"{k}={x}" for k, x in sorted(c.operands.items()) if isinstance(x, str) and k not in ("via", ISSUER_SEAT_KEY))      # the string operands: `to=` tells two rows of one verb and subject apart
         seat = seat_of(p, c)                                                                                          # and the seat the act is exercised through (`Act.via`)
         lines.append(f"   [{i}] " + " ".join(x for x in (c.verb, c.subject or "", said, f"through {seat}" if seat else "") if x)
                      + (f" · for {r.occasion}" if r.occasion else "") + f" · {terms}"

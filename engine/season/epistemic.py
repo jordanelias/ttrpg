@@ -54,7 +54,7 @@ from .state.gate import purview_reaches
 from .state.ledgers import present_confidence
 from .state.ids import ROOT, draw_factory
 from .queries import cache, world_q
-from .queries.person_q import DUTY_OATHS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
+from .queries.person_q import DUTY_OATHS, WRIT_ANSWERED_KINDS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
 from .state.carriers import OBEYED_WRIT, Event, Person, subject_of
 from .state.world import World, register_snapshot_type
 
@@ -257,6 +257,12 @@ def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = Non
         # wrongdoer. Such an Event keeps the actor (`out` above), which is the doer.
         if (not any(c.subject for c in e.changes) and any(refs or ()) and e.kind not in VIOLENT_DECLARED_KINDS and e.kind not in ACTOR_DEED_KINDS):
             out = [r for r in (refs or ()) if r]
+        # ED-FA-0059: AN ANSWER IS ALWAYS ABOUT ITS ORDER. A `comply` that opens no new obedience and moves only the man would leave no claim on the writ, so he could answer again and
+        # would be counted as silent. The act's referents are added beside what the changes name.
+        if e.kind in WRIT_ANSWERED_KINDS:
+            for r in refs or ():
+                if r:
+                    _add(r)
     # ⚠ B42.11: A KIND WHOSE ONE EARNER IS ITS DOER (`rosters.yaml: kinds_whose_subject_is_the_doer`) IS ABOUT THE ONE WHO EARNED IT. `duel.yielded`
     # is on `fight`'s and `accept`'s rows and earned by the yielder alone (`effects_combat.py`), so the `changes[]` name him; the anchor is the act's
     # actor, who is the yielder only when the accepter gives way, and under `both` it made every hearer of a CHALLENGER's yield also hold "the

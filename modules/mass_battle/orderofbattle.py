@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from typing import Optional, Tuple
 
 from modules.mass_battle.armies import DEPLOY_GAP, ENVELOP_WING_GAP, UNIT_CAP, _centered_line_cols, _spec_span, build_army
-from modules.mass_battle.config import BATTLEFIELD_SIZE, COMMAND_DEFAULT, ROLE_SPEC, STANCE_SPEED_MOD, cell_cap_for
+from modules.mass_battle.config import BATTLEFIELD_SIZE, COMMAND_DEFAULT, MAX_TROOPS_PER_UNIT, ROLE_SPEC, STANCE_SPEED_MOD, cell_cap_for
 from modules.mass_battle.geometry import footprint_for
 from modules.mass_battle.hierarchy.units import Order, _INSTRUCTION_STANCE, _ORDER_SAFE_FIELDS, _ORDER_TRIGGER_KINDS
 from modules.mass_battle.troop_types import table as _troops
@@ -220,6 +220,12 @@ for _doctrine in _troops.doctrines():       # the shipped doctrines' orders are 
         validate_standing_orders(_row['standing_orders'], f"doctrine {_doctrine!r}")
 del _doctrine, _row
 
+
+
+def units_needed(troops) -> int:
+    """W6: the fewest units none of which passes `MAX_TROOPS_PER_UNIT` that `troops` of one kind fill. THE ONE CUT: an organised army's
+    (`units_to_form`) and an unorganised side's (`massbattle._unit_counts`)."""
+    return max(1, math.ceil(troops / MAX_TROOPS_PER_UNIT))
 
 @dataclass(frozen=True)
 class UnitRow:
