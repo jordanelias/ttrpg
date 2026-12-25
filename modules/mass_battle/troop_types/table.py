@@ -39,7 +39,7 @@ from typing import Optional
 
 __all__ = ['TroopFileError', 'check', 'combat_weapon_keys', 'COMBAT_EXPORT_PATH', 'troop_types', 'row_of',
            'stats_for', 'is_mounted', 'roles_for', 'training_site_for', 'loadout_for_names', 'cell_cap_of',
-           'fatigue', 'drill', 'deployment', 'formations', 'formation', 'doctrines', 'doctrine', 'doctrine_shares', 'doctrine_commander_post', 'stand', 'captured', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'side_arm_of', 'has_second', 'carry_factors_of', 'IN_HAND', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
+           'fatigue', 'drill', 'deployment', 'formations', 'formation', 'doctrines', 'doctrine', 'doctrine_shares', 'doctrine_commander_post', 'stand', 'captured', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'side_hand_of', 'side_arm_of', 'has_second', 'carry_factors_of', 'IN_HAND', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
 
 _REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 COMBAT_EXPORT_PATH = os.path.join(_REPO, 'engine', 'engine_params', 'combat_engine_v1.json')
@@ -853,15 +853,22 @@ def support_ranks_of(troop_type, in_hand='primary') -> Optional[int]:
     return cls['support_ranks'] if cls is not None else None
 
 
-def side_arm_of(troop_type, in_hand='primary') -> Optional[str]:
-    """The duel weapon the men on a struck flank or rear fight with when the arm in hand serves only to the front (its class's `front_only`: a levelled pike cannot be brought round to a man at one's
-    side): the other arm the row carries (its `duel_key`, or its `sidearm`), else the `sidearm` of the arm in hand. None where the arm in hand serves every way."""
+def side_hand_of(troop_type, in_hand='primary') -> str:
+    """The hand (`IN_HAND`) the men on a struck flank or rear fight from: the other one when the arm in hand serves only to the front (its class's `front_only`: a levelled pike cannot be brought round
+    to a man at one's side), else the same. The other column may be empty: they then have the arm's `sidearm`, and the ranks behind reach as for a body with no arm (one)."""
     cls = _class_row(troop_type, in_hand)
     if cls is None or not cls['front_only']:
+        return in_hand
+    return 'secondary' if in_hand == 'primary' else 'primary'
+
+
+def side_arm_of(troop_type, in_hand='primary') -> Optional[str]:
+    """The duel weapon of `side_hand_of`: the other arm the row carries (its `duel_key`, or its `sidearm`), else the `sidearm` of the arm in hand. None where the arm in hand serves every way."""
+    hand = side_hand_of(troop_type, in_hand)
+    if hand == in_hand:
         return None
     row, arms = _rows()[_lower(troop_type)], _data()['arms']
-    other = row['secondary' if in_hand == 'primary' else 'primary']
-    return arms[row[in_hand]]['sidearm'] if other is None else arms[other]['duel_key'] or arms[other]['sidearm']
+    return arms[row[in_hand]]['sidearm'] if row[hand] is None else arms[row[hand]]['duel_key'] or arms[row[hand]]['sidearm']
 
 
 def has_second(troop_type) -> bool:

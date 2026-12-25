@@ -170,7 +170,7 @@ def contact_vector(atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_
     arm_d, armour_d, skill_d = fighter(atom_d, side_on_d)
     k = contact_table.rounds_k()
     s = column_stamina_share(unit_d, file_keys(unit_d, atom_d, d_cells))
-    front_a, engaged_a = _pair_troops(atom_a, a_cells, atom_d, d_cells)
+    front_a, engaged_a = _pair_troops(atom_a, a_cells, atom_d, d_cells, side_on_a)
     support_a = engaged_a / front_a if fight_a and front_a > 0 else 0.0
     men_d = engaged_files(d_cells, atom_d, None, d_share)
     frontage = engaged_files(a_cells, atom_a, a_front, a_share)
@@ -368,7 +368,7 @@ def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False,
     unit, `men_d` its own men, and the routed test its own `routed` (the army's is not read). None: the army, as `rout_exits` calls it.
     Returns the men felled, 0 for a pursuer routed or disordered, or a routing army (or `target`) that is not routed. Nothing is applied: the caller
     lands them (`distribute_casualties`)."""
-    if pursuer_unit.routed or pursuer_unit.disordered or pursuer_atom.routed or pursuer_atom.disordered:
+    if pursuer_unit.routed or pursuer_unit.disordered or pursuer_atom.routed or pursuer_atom.disordered or pursuer_atom.reforming:   # changing weapon: no blow, as `fights`
         return 0.0
     if not (routing_unit.routed if target is None else target.routed):
         return 0.0

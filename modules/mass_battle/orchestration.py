@@ -1018,7 +1018,8 @@ def stand_apply(atom, result):
     if result == STAND_BREAKS:
         atom.set_morale(0.0)
     elif result == STAND_GIVES_GROUND:
-        atom.yielding = True
+        if atom.unit_type != 'ranged':   # the switch is for melee bodies (`Unit.yield_active`); left set on archers it would wait for the day they take up a spear
+            atom.yielding = True
         atom.gave_ground = True
 
 

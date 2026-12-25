@@ -153,7 +153,7 @@ second weapon, or a dagger if they have none, until they have turned; so do brok
 **Shown by running it** (`tests/valoria/test_mass_battle_second_weapon.py`, 40 seeds where fields are fought):
 - Both kinds march fewer cells and end the same melee with less stamina than the one-weapon kind. Made strong enough to carry both, they march and tire exactly as it does, so the load is the cause.
 - Reached by as many heavy foot, archers with spears win 40 of 40 when ordered to take up spears, and lose 26 (winning 9) with no order.
-- Light foot sent round the side lose 9.9% of their number to pikes with swords, 4.7% to pikes alone.
+- Light foot sent round the side lose 8.4% of their number to pikes with swords, 4.2% to pikes alone.
 
 **What a player should know.** The bow and spear is a strong choice for a commander who gives the order. The pike and sword mostly costs: a block struck from the side usually breaks from the shock before blows matter, and in a long push
 the extra tiring tells. Attacked by other pikes they won 1 and lost 30 of 40, where pikes alone won 11 and lost 14; attacked by armoured foot they lost 39, where pikes alone won 29.

@@ -337,6 +337,7 @@ def check_orders(unit, t, enemy_cells, lull=False):
                 fired = enemy_broken(sub)       # [B19.59] the unit it was fighting has routed and the field goes on (`stand.arm` on)
                 if fired and _chase_intent(order):
                     sub._order_idx += 1         # a hold-or-chase order is the chase site's (`battle_loop.chase_step`): consumed, not applied, not obey-drawn
+                    sub.rearm(order.behavior.get('in_hand', sub.in_hand))   # but for the weapon it names, which the chase site does not read
                     continue
             if not fired:
                 break

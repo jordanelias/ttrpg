@@ -748,14 +748,13 @@ class Unit:
         return u.volleys if u is not None else MB_VOLLEYS_START
     def rearm(self, in_hand):
         """Take the other weapon in hand (an order's `in_hand`), the one writer of it: the unit fights with that arm's reach, ranks and blows from now on, shoots only if it is a missile arm,
-        and spends the tick on the change (`reforming`), its brace to be set again. No change and no cost for the arm already held."""
+        and spends the tick on the change (`reforming`): no blow, no arrow, no brace. No change and no cost for the arm already held."""
         if in_hand not in IN_HAND:
             raise ValueError(f"Unit.in_hand {in_hand!r} not in {IN_HAND}")
         if in_hand == self.in_hand:
             return
         self.in_hand, self.reforming = in_hand, True
         self.unit_type = unit_type_for(self.troop_type, in_hand)
-        self._brace_since_tick = -1
     def drain_volleys(self, amount):
         # Reduce effective volleys (floor 0). Own-else-inherited-Army write routing, as eff_volleys.
         new = max(0.0, self.eff_volleys - amount)
