@@ -147,6 +147,7 @@ def test_a_peace_is_offered_only_on_a_war_the_maker_has_heard_declared(monkeypat
 @pytest.mark.parametrize("form, reaches", [("peace_letter", True), ("peace", False), ("homage", False)])
 def test_only_a_peace_sent_by_letter_reaches_a_distant_enemy(monkeypatch, form, reaches):
     w, d, head, seat, war = _declared_and_heard(monkeypatch)
+    w.fixtures = w.fixtures.sweep("intercept_chance", 0.0)   # NOTICE/4: the road, not the form, is what a draw decides
     here = Q.place_of(w, head)
     far = next(p for p in sorted(Q.members(w, ENEMY)) if Q.place_of(w, p) != here)
     w.step, w.frozen = Step.RESOLVE, False
@@ -164,6 +165,7 @@ def test_a_peace_sent_by_letter_is_offered_and_accepted_by_the_far_combatant(mon
     """A letter gives its addressee the text and never the paper. CONTROL: the envoy's form, heard of and not held, is no answer."""
     for form, answers in (("peace_letter", True), ("peace", False)):
         w, d, head, seat, war = _declared_and_heard(monkeypatch)
+        w.fixtures = w.fixtures.sweep("intercept_chance", 0.0)   # NOTICE/4: the road, not the form, is what a draw decides
         here = Q.place_of(w, head)
         far = next(p for p in sorted(Q.members(w, ENEMY)) if Q.place_of(w, p) != here)
         assert _fold(w, d, _commit(far, war, "c_far")) == ["commitment.made"]
