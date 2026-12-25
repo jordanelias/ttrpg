@@ -1273,6 +1273,29 @@
           "source": "Intent only: `worldbuilding_v30` \u00a76.1 (Ministries execute government services) and `faction_canon_v30` \u00a710 (the Ministry of the Peninsula's registrar-to-clerk ladder). [ASSUMPTION; medium; Jordan to correct -- the weights.]"
         },
         {
+          "id": "goal_crown_praefectures_order",
+          "org": {
+            "body": "Praefectures"
+          },
+          "text": "the Praefectures keep order and do justice -- whoever a Praefect knows to have raised a riot or laid a place waste",
+          "object": {
+            "kind": "deed_doers",
+            "kinds": [
+              "riot.made",
+              "site.razed",
+              "rung.razed",
+              "site.ravaged"
+            ]
+          },
+          "stance": -1,
+          "pursuits": {
+            "justice": 0.5,
+            "stability": 0.4,
+            "stewardship": 0.1
+          },
+          "source": "Intent only: `rosters.yaml: office_bodies` (Praefectures: \"Local governance. Administer regions.\") and workplan v17 card AIM-1 (order and justice in the Crown's territories). A row that mints, so a Praefect's commitment bears on what he attends to. [ASSUMPTION; medium; Jordan to correct -- the weights (no pursuit is named order; stability stands for it) and which deed kinds break order.]"
+        },
+        {
           "id": "goal_church_solmundan_orthodoxy",
           "org": {
             "faction": "Church of Solmund"
@@ -3278,6 +3301,9 @@
               "form",
               "warrant"
             ],
+            "case": [
+              "offence"
+            ],
             "account": [
               "to"
             ]
@@ -3485,7 +3511,7 @@
           "source": "ARCHITECTURE_V2.md \u00a7F1 (Q1\u2013Q3) \u00b7 PLAN.md `W5` (Q4 `need`) \u00b7 folded to two at position `11a`, r2 `01_ATTENTION_AND_REACH.md` \u00a7A.2",
           "open": true,
           "ordered": true,
-          "note": "\u26a0 TWO SOURCES (`ARCH \u00a7B.13` `ID-13` -- a declared source that reaches no code is the defect, not a design worth keeping). Dates coming due and bands being crossed fold into `claim_landed`: the underlying Event is already witnessable and already deposits a claim, and `reach`/`place_of` (`queries/world_q.py`) carry that claim to someone not standing where it happened as a FILTER over the claims a person's own ledger already holds, never as a new witness channel (`01` \u00a7A.4.4). \u26a0 `need` IS THE SECOND SOURCE. PLAN `W5`: \"**Without Q4 an NPC with a standing ambition and a quiet season forms no candidates at all**, which is most of the NPC corpus\" (#353 `:509`, `:605`, `:1297`). A closed set that turned out to be missing a member is the strongest possible argument for keeping closed sets in data. THE ORDER IS A TIEBREAK WITHIN AN ATTENTION TIER (v9 IN-57, RS-22): `questions_for` sorts on `world_q.attention_key`, a tiered read of the person's own state, and `(order[q.source], q.id)` breaks ties inside a tier, so editing this order changes which question a budget-bounded person answers first only among questions of one tier. Within a tier `q.id` is still the last tiebreak. `asked` (v12 B25.14, `14_VERBS_SOCIAL2_C_case_question_confession` \u00a73; [ASSUMPTION; medium; Jordan to correct; revert: drop the value and `questions_for`'s asked loop]): A PERSON ASKED A QUESTION ATTENDS TO IT -- one question per `interview.asked` claim his own ledger holds of himself this tick (`queries/world_q.py::questions_for`), about the topic the interview carried; ordered after `claim_landed` and before `need`, which `attention_key` reads as the tiebreak within a tier (a source added later takes its tier from its referents).",
+          "note": "\u26a0 TWO SOURCES (`ARCH \u00a7B.13` `ID-13` -- a declared source that reaches no code is the defect, not a design worth keeping). Dates coming due and bands being crossed fold into `claim_landed`: the underlying Event is already witnessable and already deposits a claim, and `reach`/`place_of` (`queries/world_q.py`) carry that claim to someone not standing where it happened as a FILTER over the claims a person's own ledger already holds, never as a new witness channel (`01` \u00a7A.4.4). \u26a0 `need` IS THE SECOND SOURCE. PLAN `W5`: \"**Without Q4 an NPC with a standing ambition and a quiet season forms no candidates at all**, which is most of the NPC corpus\" (#353 `:509`, `:605`, `:1297`). A closed set that turned out to be missing a member is the strongest possible argument for keeping closed sets in data. THE ORDER IS A TIEBREAK WITHIN AN ATTENTION TIER (v9 IN-57, RS-22): `questions_for` sorts on `world_q.attention_key`, a tiered read of the person's own state, and `(order[q.source], q.id)` breaks ties inside a tier, so editing this order changes which question a budget-bounded person answers first only among questions of one tier. Within a tier `q.id` is still the last tiebreak. `asked` (v12 B25.14, `14_VERBS_SOCIAL2_C_case_question_confession` \u00a73; [ASSUMPTION; medium; Jordan to correct; revert: drop the value and `questions_for`'s asked loop]): A PERSON ASKED A QUESTION ATTENDS TO IT -- one question per `interview.asked` claim his own ledger holds of himself this tick or the last and not yet answered (`queries/world_q.py::asked_questions`), about the topic the interview carried; `attention_key` puts it just below a summons (v17 PROMPTS/2); the roster's order (after `claim_landed`, before `need`) breaks a tie.",
           "values": [
             "claim_landed",
             "asked",
@@ -5092,7 +5118,19 @@
               "seam"
             ]
           },
-          "settlement": {}
+          "settlement": {
+            "S-030": [
+              "field"
+            ],
+            "S-032": [
+              "harbour",
+              "field"
+            ],
+            "S-036": [
+              "seam",
+              "field"
+            ]
+          }
         },
         "training_endowment": {
           "source": "proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_campaign_supply_and_muster.md \u00a74 (f), \u00a75 \"For (f)\", R-SE-35; U5b_MB_residue \u00a73; ED-IN-0306",
@@ -7295,11 +7333,6 @@
               "evade / defy"
             ]
           },
-          "crossed": {
-            "answered_by": [
-              "restore"
-            ]
-          },
           "holding": {
             "answered_by": [
               "establish"
@@ -7405,6 +7438,17 @@
               "reconstruct",
               "surveil",
               "interview"
+            ]
+          },
+          "fabric": {
+            "answered_by": [
+              "restore"
+            ]
+          },
+          "asked": {
+            "answered_by": [
+              "tell",
+              "lie"
             ]
           }
         },
@@ -9308,6 +9352,651 @@
           ]
         }
       ]
+    },
+    "engine/season/venues/church.yaml": {
+      "settlements": {
+        "S-036": {
+          "quarters": [
+            "lay_city",
+            "seminary"
+          ],
+          "buildings": [
+            {
+              "slug": "city_chancery",
+              "name": "Lay Chancery",
+              "quarter": "lay_city",
+              "serves": [
+                "Church"
+              ]
+            },
+            {
+              "slug": "seminary",
+              "name": "Seminary",
+              "quarter": "seminary",
+              "serves": [
+                "Church"
+              ],
+              "site": {
+                "kind": "school",
+                "condition": 1000
+              }
+            }
+          ]
+        },
+        "S-037": {
+          "buildings": [
+            {
+              "slug": "port_house",
+              "name": "Port House",
+              "quarter": "market_quarter",
+              "serves": [
+                "Schoenland",
+                "Guild"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "engine/season/venues/crown.yaml": {
+      "settlements": {
+        "S-001": {
+          "buildings": [
+            {
+              "slug": "palace",
+              "name": "Royal Palace",
+              "quarter": "precinct",
+              "serves": [
+                "Crown",
+                "court"
+              ]
+            },
+            {
+              "slug": "parliament_hall",
+              "name": "Parliament Hall",
+              "quarter": "precinct",
+              "serves": [
+                "Parliament"
+              ]
+            },
+            {
+              "slug": "safe_house",
+              "name": "Safe House",
+              "quarter": "riverside",
+              "serves": [
+                "Crown"
+              ]
+            }
+          ]
+        },
+        "S-002": {
+          "buildings": [
+            {
+              "slug": "river_fair",
+              "name": "River Fair Ground",
+              "quarter": "market_quarter",
+              "serves": [
+                "Guild"
+              ]
+            },
+            {
+              "slug": "rite_chapel",
+              "name": "Latin Rite Chapel",
+              "quarter": "backstreets",
+              "serves": [
+                "Church"
+              ],
+              "site": {
+                "kind": "worship",
+                "condition": 650
+              }
+            }
+          ]
+        },
+        "S-003": {
+          "buildings": [
+            {
+              "slug": "bridge_post",
+              "name": "Bridge Post House",
+              "quarter": "market_quarter",
+              "serves": [
+                "Crown"
+              ]
+            }
+          ]
+        },
+        "S-004": {
+          "buildings": [
+            {
+              "slug": "estate_office",
+              "name": "Crown Estate Office",
+              "quarter": "market_quarter",
+              "serves": [
+                "Crown"
+              ]
+            },
+            {
+              "slug": "tithe_barn",
+              "name": "Tithe Barn",
+              "quarter": "backstreets",
+              "serves": [
+                "Crown"
+              ]
+            }
+          ]
+        },
+        "S-005": {
+          "buildings": [
+            {
+              "slug": "seed_barn",
+              "name": "Seed Barn",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-006": {
+          "buildings": [
+            {
+              "slug": "weigh_house",
+              "name": "Ford Weigh House",
+              "quarter": "market_quarter",
+              "serves": [
+                "Guild"
+              ]
+            },
+            {
+              "slug": "ford_smithy",
+              "name": "Ford Smithy",
+              "quarter": "backstreets",
+              "serves": [
+                "Guild"
+              ],
+              "site": {
+                "kind": "smithy",
+                "condition": 650
+              }
+            },
+            {
+              "slug": "toll_post",
+              "name": "Toll Post",
+              "quarter": "market_quarter",
+              "serves": [
+                "Crown"
+              ]
+            }
+          ]
+        },
+        "S-007": {
+          "buildings": [
+            {
+              "slug": "garrison_town",
+              "name": "Garrison Town Hall",
+              "quarter": "ward",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-008": {
+          "buildings": [
+            {
+              "slug": "supply_depot",
+              "name": "Fortress Supply Depot",
+              "quarter": "common",
+              "serves": [
+                "L\u00f6wenritter"
+              ]
+            }
+          ]
+        },
+        "S-009": {
+          "buildings": [
+            {
+              "slug": "granary",
+              "name": "Great Granary",
+              "quarter": "market_quarter",
+              "serves": [
+                "Crown"
+              ]
+            }
+          ]
+        },
+        "S-010": {
+          "buildings": [
+            {
+              "slug": "collection_barn",
+              "name": "Harvest Collection Barn",
+              "quarter": "common",
+              "serves": [
+                "Crown"
+              ]
+            }
+          ]
+        },
+        "S-011": {
+          "buildings": [
+            {
+              "slug": "drying_kiln",
+              "name": "Spelt Drying Kiln",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-012": {
+          "quarters": [
+            "south_gate"
+          ],
+          "buildings": [
+            {
+              "slug": "gate_camp",
+              "name": "Gate Camp",
+              "quarter": "south_gate",
+              "serves": [
+                "Crown"
+              ]
+            },
+            {
+              "slug": "vigil_chapel",
+              "name": "Vigil Chapel",
+              "quarter": "south_gate",
+              "serves": [
+                "Church"
+              ],
+              "site": {
+                "kind": "worship",
+                "condition": 300
+              }
+            }
+          ]
+        },
+        "S-013": {
+          "buildings": [
+            {
+              "slug": "creek_shrine",
+              "name": "Creek Shrine",
+              "quarter": "common",
+              "serves": [
+                "Church"
+              ],
+              "site": {
+                "kind": "worship",
+                "condition": 300
+              }
+            }
+          ]
+        },
+        "S-014": {
+          "buildings": [
+            {
+              "slug": "citadel",
+              "name": "Citadel",
+              "quarter": "ward",
+              "serves": [
+                "L\u00f6wenritter"
+              ]
+            },
+            {
+              "slug": "risk_breaker_barracks",
+              "name": "Risk Breaker Barracks",
+              "quarter": "muster_field",
+              "serves": [
+                "Crown"
+              ]
+            },
+            {
+              "slug": "safe_house",
+              "name": "Safe House",
+              "quarter": "ward",
+              "serves": [
+                "Crown"
+              ]
+            }
+          ]
+        },
+        "S-015": {
+          "buildings": [
+            {
+              "slug": "remount_yard",
+              "name": "Remount Yard",
+              "quarter": "common",
+              "serves": [
+                "L\u00f6wenritter"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "engine/season/venues/hafenmark.yaml": {
+      "settlements": {
+        "S-016": {
+          "buildings": [
+            {
+              "slug": "timber_yard",
+              "name": "Timber Yard and Shops",
+              "quarter": "backstreets",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-017": {
+          "buildings": [
+            {
+              "slug": "bridge_yard",
+              "name": "Bridge Timber Yard",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-018": {
+          "buildings": [
+            {
+              "slug": "archive",
+              "name": "Ducal Archive",
+              "quarter": "precinct",
+              "serves": [
+                "Crown",
+                "court"
+              ]
+            },
+            {
+              "slug": "lake_harbour",
+              "name": "Lake Harbour House",
+              "quarter": "market_quarter",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-019": {
+          "buildings": [
+            {
+              "slug": "lake_quay",
+              "name": "Lake Quay",
+              "quarter": "market_quarter",
+              "serves": [
+                "Guild"
+              ]
+            },
+            {
+              "slug": "shore_exchange",
+              "name": "Shore Exchange",
+              "quarter": "market_quarter",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-020": {
+          "buildings": [
+            {
+              "slug": "salt_store",
+              "name": "Salt Store",
+              "quarter": "backstreets",
+              "serves": [
+                "Guild"
+              ]
+            },
+            {
+              "slug": "pan_smithy",
+              "name": "Salt Pan Smithy",
+              "quarter": "backstreets",
+              "serves": [
+                "Guild"
+              ],
+              "site": {
+                "kind": "smithy",
+                "condition": 650
+              }
+            }
+          ]
+        },
+        "S-021": {
+          "buildings": [
+            {
+              "slug": "village_hall",
+              "name": "Fortress Village Hall",
+              "quarter": "ward",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-022": {
+          "buildings": [
+            {
+              "slug": "pack_pens",
+              "name": "Pack Animal Pens",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-023": {
+          "buildings": [
+            {
+              "slug": "mine_works",
+              "name": "Mine Works Forge",
+              "quarter": "backstreets",
+              "serves": [
+                "Guild"
+              ],
+              "site": {
+                "kind": "smithy",
+                "condition": 650
+              }
+            },
+            {
+              "slug": "mine_office",
+              "name": "Mine Office",
+              "quarter": "market_quarter",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-024": {
+          "buildings": [
+            {
+              "slug": "ore_washery",
+              "name": "Ore Washery",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-025": {
+          "buildings": [
+            {
+              "slug": "forge",
+              "name": "Village Forge",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ],
+              "site": {
+                "kind": "smithy",
+                "condition": 650
+              }
+            }
+          ]
+        }
+      }
+    },
+    "engine/season/venues/varfell.yaml": {
+      "settlements": {
+        "S-026": {
+          "buildings": [
+            {
+              "slug": "hidden_lodge",
+              "name": "Hidden Lodge",
+              "quarter": "backstreets",
+              "serves": [
+                "Einhir"
+              ]
+            }
+          ]
+        },
+        "S-027": {
+          "buildings": [
+            {
+              "slug": "weaving_house",
+              "name": "Weaving Circle House",
+              "quarter": "common",
+              "serves": [
+                "Einhir"
+              ]
+            }
+          ]
+        },
+        "S-028": {
+          "buildings": [
+            {
+              "slug": "boat_smithy",
+              "name": "Boatwright's Smithy",
+              "quarter": "backstreets",
+              "serves": [
+                "Guild"
+              ],
+              "site": {
+                "kind": "smithy",
+                "condition": 650
+              }
+            }
+          ]
+        },
+        "S-029": {
+          "buildings": [
+            {
+              "slug": "boat_sheds",
+              "name": "Boat Sheds",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-030": {
+          "buildings": [
+            {
+              "slug": "law_mound",
+              "name": "Law Mound",
+              "quarter": "common",
+              "serves": [
+                "Einhir"
+              ]
+            }
+          ]
+        },
+        "S-031": {
+          "drop": [
+            "court"
+          ],
+          "buildings": [
+            {
+              "slug": "jarls_hall",
+              "name": "Jarls' Hall",
+              "quarter": "precinct",
+              "serves": [
+                "Varfell",
+                "court"
+              ]
+            },
+            {
+              "slug": "collection",
+              "name": "Private Collection",
+              "quarter": "close",
+              "serves": [
+                "Varfell"
+              ]
+            }
+          ]
+        },
+        "S-032": {
+          "buildings": [
+            {
+              "slug": "market_chapel",
+              "name": "Market Chapel",
+              "quarter": "market_quarter",
+              "serves": [
+                "Church"
+              ],
+              "site": {
+                "kind": "worship",
+                "condition": 650
+              }
+            }
+          ]
+        },
+        "S-033": {
+          "buildings": [
+            {
+              "slug": "fjord_quay",
+              "name": "Fjord Quay",
+              "quarter": "market_quarter",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-034": {
+          "quarters": [
+            "south_gate"
+          ],
+          "buildings": [
+            {
+              "slug": "shore_shrine",
+              "name": "Shore Shrine",
+              "quarter": "backstreets",
+              "serves": [
+                "Einhir"
+              ]
+            },
+            {
+              "slug": "gate_camp",
+              "name": "Gate Camp",
+              "quarter": "south_gate",
+              "serves": [
+                "Varfell"
+              ]
+            }
+          ]
+        },
+        "S-035": {
+          "buildings": [
+            {
+              "slug": "salt_house",
+              "name": "Salt Boiling House",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        }
+      }
     },
     "engine/season/verb_table.yaml": {
       "verbs": [
@@ -21078,7 +21767,11 @@
           "fort_level": 0,
           "spiritual_weight": 5,
           "proximity_calamity": 0,
-          "settlements": [],
+          "settlements": [
+            "S-101",
+            "S-102",
+            "S-103"
+          ],
           "wound": {
             "kind": "harbour",
             "condition": 0
@@ -21751,6 +22444,57 @@
             4
           ],
           "description": "Independent island republic. Altonian trade. Naval choke control. Harbor collapses into this settlement as a port district (PP-726). Single sea-edge to Valorsplatz; awaiting ED-055 naval-scope expansion."
+        },
+        "S-101": {
+          "name": "Askeheim City",
+          "territory": "T15",
+          "type": "Ruin",
+          "controller": "Uncontrolled",
+          "unpeopled": true,
+          "coords": [
+            900,
+            2650
+          ],
+          "stats": [
+            0,
+            0,
+            0
+          ],
+          "description": "The locked city. It stands whole and shut, and nobody lives there."
+        },
+        "S-102": {
+          "name": "Broken Ground",
+          "territory": "T15",
+          "type": "Ruin",
+          "controller": "Uncontrolled",
+          "unpeopled": true,
+          "coords": [
+            1050,
+            2600
+          ],
+          "stats": [
+            0,
+            0,
+            0
+          ],
+          "description": "A former settled district where the ground is snapped and displaced."
+        },
+        "S-103": {
+          "name": "Trembling Ground",
+          "territory": "T15",
+          "type": "Ruin",
+          "controller": "Uncontrolled",
+          "unpeopled": true,
+          "coords": [
+            880,
+            2750
+          ],
+          "stats": [
+            0,
+            0,
+            0
+          ],
+          "description": "A former settled district where the ground still oscillates."
         }
       },
       "adjacency": [
@@ -22215,6 +22959,36 @@
           "to": "S-035",
           "type": "road",
           "note": "Sigurdshelm\u2194Oastad second route (salt-pans coastal alt)"
+        },
+        {
+          "from": "S-034",
+          "to": "S-101",
+          "type": "gate",
+          "note": "Oastad gate\u2194the locked city"
+        },
+        {
+          "from": "S-012",
+          "to": "S-102",
+          "type": "gate",
+          "note": "Stillhelm gate\u2194snapped ground"
+        },
+        {
+          "from": "S-101",
+          "to": "S-102",
+          "type": "road",
+          "note": "intra-Askeheim"
+        },
+        {
+          "from": "S-101",
+          "to": "S-103",
+          "type": "road",
+          "note": "intra-Askeheim"
+        },
+        {
+          "from": "S-102",
+          "to": "S-103",
+          "type": "road",
+          "note": "intra-Askeheim"
         }
       ],
       "terrain": [

@@ -2478,21 +2478,26 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
     from ..data.rosters import FOREIGN_CAST
     from ..boot.realm import _slug
     alt = {f"set_{_slug(p['settlement']['code'])}" for p in FOREIGN_CAST.values()}
-    settlements = [r for r in w.rungs.values() if r.kind == "settlement" and r.id not in alt]
+    from ..data.geography import geography                      # MAP-1: nor an `unpeopled` ruin, which is given nothing
+    ruins = {f"set_{_slug(sid)}" for sid, s in geography()["settlements"].items() if s.get("unpeopled")}
+    settlements = [r for r in w.rungs.values() if r.kind == "settlement" and r.id not in alt | ruins]
     outside = [r for r in w.rungs.values() if r.id in alt]
     # B12a.51: the producing Sites a realm mints are its `endowment_mode`'s list (`uniform`, shipped: `harbour`, `seam`), not every `SITE_YIELD` kind (`field` is the `ground` arm's).
     producing = [k for k in SITE_ENDOWMENT["uniform"] if SITE_YIELD[k]]
     assert settlements and producing, "fixture: no settlement or no producing kind"
     # B11F1.02: the Church's Sites (worship, school, templar_quarters) are minted by `venues.yaml`'s `site:` rows, not by the endowment census.
     others = Counter(s.kind for s in w.sites.values() if s.kind not in ("dwelling", "garrison", "worship", "school", "templar_quarters"))
-    assert others == Counter({k: len(settlements) for k in producing}), others
+    from ..boot.realm import venues                       # plus the non-Church `site:` rows of the settlements' own venue blocks
+    rowed = Counter(b["site"]["kind"] for block in venues().get("settlements", {}).values() for b in block.get("buildings", [])
+                    if "site" in b and b["site"]["kind"] not in ("worship", "school", "templar_quarters"))
+    assert others == Counter({k: len(settlements) for k in producing}) + rowed, others
     assert len(outside) == 1, "control: the Altonian settlement is seated by default (ED-IN-0310)"
     assert not [x for x in w.sites.values() if x.id.startswith(outside[0].id)], "the Altonian settlement was minted Sites"
     garrisons = [s for s in w.sites.values() if s.kind == "garrison"]
     assert len(garrisons) == len(settlements), (
         f"{len(garrisons)} garrison Sites for {len(settlements)} settlements -- not one each")
     assert len(w.sites) == (len(settlements) * len(producing) + len(_hearths(w))
-                             + len(settlements)
+                             + len(settlements) + sum(rowed.values())
                              + sum(1 for x in w.sites.values() if x.kind in ("worship", "school", "templar_quarters"))), len(w.sites)
     assert not [s.id for s in w.sites.values() if s.id in w.rungs], "a Site id shadows a rung id"
 

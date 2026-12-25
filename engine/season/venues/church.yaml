@@ -1,0 +1,12 @@
+# PLC-4 (workplan v17 part 4): what Himmelenger (S-036) and the Schoenland port (S-037) have beside their type's buildings (`venues.yaml`).
+# AUTHORED FOR PLAY, NOT CANON. [ASSUMPTION; Jordan to correct: every row.] Each follows the geography file's `description`: Cathedral, City
+# and Seminary are Himmelenger's districts (PP-726), and its cathedral is the type's. Every building serves an institution.
+settlements:
+  S-036:
+    quarters: [lay_city, seminary]
+    buildings:
+      - {slug: city_chancery, name: "Lay Chancery", quarter: lay_city, serves: [Church]}
+      - {slug: seminary, name: "Seminary", quarter: seminary, serves: [Church], site: {kind: school, condition: 1000}}
+  S-037:   # Schoenland: the harbour is a port district (PP-726)
+    buildings:
+      - {slug: port_house, name: "Port House", quarter: market_quarter, serves: [Schoenland, Guild]}
