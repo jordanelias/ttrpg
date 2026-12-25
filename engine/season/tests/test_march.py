@@ -1308,6 +1308,10 @@ def test_a_held_town_is_taken_by_the_heavier_side_and_not_the_longer_list():
     w.acts.append(_march_act("p_npc_021", "set_s_036", "off_confessor", act_id="m_relief"))
     w.log.append(Event("ev_relief", "field.won", [], ["m_relief"], w.tick))
     assert _seize_kinds(w, "set_s_036", act_id="z1b") == ["seize.refused"]
+    for actor, via, licensed in (("p_npc_020", "off_king", CROWN), ("p_npc_052", "off_duke_varfell", CROWN), ("p_npc_021", "off_confessor", None)):
+        w.acts.append(_march_act(actor, "set_s_036", via, act_id=f"m_{via}"))        # its own win licenses; an ally's after it leaves that be; the holder's ends it
+        w.log.append(Event(f"ev_{via}", "field.won", [], [f"m_{via}"], w.tick))
+        assert occupying_faction(w, "off_king", "set_s_036") == licensed, via
     _weigh(w, world_q.mustered(w, "set_s_036", CROWN), 7)
     assert _seize_kinds(w, "set_s_036", act_id="z2") == ["rung.seized"]
 

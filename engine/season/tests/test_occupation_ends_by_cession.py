@@ -58,7 +58,7 @@ def test_a_real_seizure_closes_the_occupation_and_does_not_erase_it():
 @pytest.mark.parametrize("town_first", [True, False])
 def test_taking_the_territory_a_town_is_held_through_keeps_the_towns_occupation(town_first):
     """The town has no hold of its own: its holder is the territory's. Taking the territory after the town, or the territory alone, erased the row, the holder
-    at the arrival being read as today's; now it ends at the seizure that made the occupier the town's holder."""
+    at the arrival being read as today's; now it ends at the seizure that made the occupier the town's holder, and stays ended when he lets the land go."""
     w = M.build_realm(0)
     town, terr = "set_s_036", "terr_T9"
     crown = W.mustered(w, town, M.CROWN)
@@ -69,4 +69,7 @@ def test_taking_the_territory_a_town_is_held_through_keeps_the_towns_occupation(
     M._station(w, crown, terr, "t_terr")
     took = M._resolve_one(w, M._seize_act(terr, act_id="z2"))
     assert [e.kind for e in took] == ["rung.seized"], [e.kind for e in took]
-    assert [(t.sides, t.closed) for t in W.troubles(w) if t.kind == "occupation"] == [((M.CROWN, M.CHURCH), (ended or took)[0].id)]
+    row = [((M.CROWN, M.CHURCH), (ended or took)[0].id)]
+    assert [(t.sides, t.closed) for t in W.troubles(w) if t.kind == "occupation"] == row
+    assert [e.kind for e in M._resolve_one(w, Act(id="rl", actor="p_npc_020", verb="release", payload={"subject": terr}))] == ["tenure.closed"]
+    assert [(t.sides, t.closed) for t in W.troubles(w) if t.kind == "occupation"] == row
