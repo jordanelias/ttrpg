@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from types import SimpleNamespace
 from typing import Optional
 
-from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, SEASONS_OF_YEAR, SOVEREIGN_FACTION
+from ..data.rosters import FACTION_BY_PROP, SEASONS_OF_YEAR, SOVEREIGN_FACTION
 from ..decision import sheet as SHEET
 from ..queries import world_q
 from ..state.carriers import subject_of
@@ -161,36 +161,13 @@ def _eras(w, rd: _Acts, flows, t) -> list:
     return out
 
 
-def _faction_name(w, pid: str, tick: int) -> Optional[str]:
-    """The faction `pid` was committed to in season `tick`, by its roster name (`world_q._faction_at` answers its Proposition), or `None`."""
-    prop = world_q._faction_at(w, pid, tick, world_q.faction_props(w))
-    return FACTION_BY_PROP.get(prop, prop)
-
-
 def _regimes(w, rd: _Acts) -> list:
-    """THE FACTION AT THE REALM'S SEAT, over the log: the faction of whoever holds the sovereign faction's head
-    seat, turn by turn (`world_q._rule_replay`, the eras' own replay), and, where someone holds the realm rung
-    itself, that holder's faction from the hold's first mention. An empty seat does not end it. STATED LIMITS:
-    a dead holder's tenures are gone (that turn is missed), and a realm hold since closed is not read."""
+    """`world_q.regimes`, one span each."""
     realm = _realm(w)
-    start, turns = world_q._rule_replay(w, world_q._StrifeReading(w), HEAD_SEAT.get(SOVEREIGN_FACTION))
-    faction = (_faction_name(w, start[1], 0) if start[1] else None) or SOVEREIGN_FACTION
-    cuts = [(-1, 0, faction)]                                                  # (log position, season, faction)
-    for turn in turns:
-        season = w.log[turn.index].emitted_at
-        f = _faction_name(w, turn.after[1], season) if turn.after[1] else None
-        if f is not None and f != cuts[-1][2]:
-            cuts.append((turn.index, season, f))
-    hold = world_q.governing_hold(w, realm) if realm else None
-    at, tick = next(((i, e.emitted_at) for i, e in enumerate(w.log) for c in e.changes if hold is not None and c.subject == hold.id), (-1, 0))
-    f = _faction_name(w, hold.subject, tick) if hold is not None else None
-    if f is not None:
-        cuts = [c for c in cuts if c[0] < at]
-        if not cuts or cuts[-1][2] != f:
-            cuts.append((at, tick, f))
+    cuts = world_q.regimes(w)
     out = []
-    for n, (begin, tick, f) in enumerate(cuts):
-        end, closed = (cuts[n + 1][0], cuts[n + 1][1]) if n + 1 < len(cuts) else (len(w.log), None)
+    for n, (f, begin, tick) in enumerate(cuts):
+        end, closed = (cuts[n + 1][1], cuts[n + 1][2]) if n + 1 < len(cuts) else (len(w.log), None)
         ids = [a for a, p in rd.pos.items() if begin <= p < end]
         out.append(rd.span("regime", f"the rule of {f}", tick, closed, realm, ids))
     return out
@@ -297,7 +274,7 @@ def _marked(w, p) -> tuple:
         else:
             eras.append([tick, tick, mk.standing, mk.holder, set(mk.conditions), mk.regard])
         if mk.holder:                                       # a dead holder's faction cannot be read: it cuts nothing, as in `_regimes`
-            faction = _faction_name(w, mk.holder, tick) or faction or SOVEREIGN_FACTION
+            faction = world_q._faction_name_at(w, mk.holder, tick) or faction or SOVEREIGN_FACTION
         if regimes and regimes[-1][2] == faction:
             regimes[-1][1] = tick
         else:
