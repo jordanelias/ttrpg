@@ -528,7 +528,7 @@ settlements:
     description: Independent island republic. Altonian trade. Naval choke control. Harbor collapses into this settlement as a port district (PP-726). Single sea-edge to Valorsplatz; awaiting ED-055 naval-scope expansion.
 
   # THE SOUTHERNMOST (MAP-1, E05a; ED-WR-0076: the Calamity's site is a former populated region). `unpeopled: true`: `boot/realm.py::build_realm`
-  # gives such a place no quarters, buildings, sites or garrison. [ASSUMPTION; Jordan to correct: names, coords, stats, links, descriptions.]
+  # gives such a place no quarters, buildings or garrison, and no Site but its own ground (`rosters.yaml: site_endowment`). [ASSUMPTION; Jordan to correct: names, coords, stats, links, descriptions.]
   S-101:
     name: Askeheim City
     territory: T15

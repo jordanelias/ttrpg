@@ -4715,7 +4715,7 @@ def _ending_selected(w: World, row) -> list:
     if sel == "post":
         return [(o, hold_force(w, o)) for o in sorted(w.offices) if w.offices[o].post == val]
     if sel == "rung_kind":
-        ruins = {settlement_rung_id(sid) for sid, s in geo_data.geography()["settlements"].items() if s.get("unpeopled")}
+        ruins = {settlement_rung_id(sid) for sid in geo_data.ruins()}
         settled = {a for r in w.rungs if w.rungs[r].kind == "settlement" and r not in ruins for a in ancestry(w, r)} if row.settled else None
         return [(r, governing_hold(w, r)) for r in sorted(w.rungs) if w.rungs[r].kind == val
                 and any(a in w.rungs and w.rungs[a].kind == "realm" for a in ancestry(w, r))

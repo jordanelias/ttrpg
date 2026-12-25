@@ -1682,64 +1682,6 @@
         }
       ]
     },
-    "engine/season/content_ids.yaml": {
-      "seats": [
-        "off_minister_law",
-        "off_minister_taxation",
-        "off_minister_water",
-        "off_minister_granaries",
-        "off_minister_guilds",
-        "off_logothete",
-        "off_magistrate_valorsmark",
-        "off_magistrate_hafenmark",
-        "off_magistrate_varfell",
-        "off_knight_of_the_peace",
-        "off_investigator",
-        "off_warden_chief",
-        "off_warden"
-      ],
-      "places": [
-        "S-101",
-        "S-102",
-        "S-103",
-        "S-104",
-        "S-105"
-      ],
-      "cards": {
-        "grievance": [
-          "card_unpaid_garrison",
-          "card_old_forgery"
-        ],
-        "weather": [
-          "card_drought",
-          "card_granary_rot",
-          "card_storm_on_the_quay"
-        ],
-        "sickness": [
-          "card_hearth_fever",
-          "card_camp_flux"
-        ],
-        "outside": [
-          "card_katepano_instructed",
-          "card_schoenland_ship_late"
-        ],
-        "tear": [
-          "card_failing_together"
-        ]
-      },
-      "occasions": [
-        "matter",
-        "council",
-        "party",
-        "asked",
-        "recall",
-        "dearth",
-        "sickness",
-        "instructed",
-        "summoned",
-        "offence_known"
-      ]
-    },
     "engine/season/deck/grievance.yaml": {
       "cards": [
         {
@@ -4965,7 +4907,7 @@
           "cite": "R8",
           "open": true,
           "ordered": true,
-          "note": "`values:` IS THE STRUCT, IN FIELD ORDER -- `epistemic.Seen` refuses at import if its fields and this list differ, and every term needs a `_term_<name>` reader there (the `CHANNEL_PREDICATES` precedent: a named member with no reader RAISES, never quietly reads `None`). `stratum` is the coarse WHAT (`strata`), never the verb TOKEN -- a witness can say *someone was doing something social* without naming `tell`. \u26a0 Not never the INFORMATION: `movement` has two members (`move`, `migrate`), so a `movement` witness does not know which (`epistemic._term_stratum`'s docstring). `marks` is the actor's appearance and carries ONE member, the actor's `Person.heritage` (descent): `(heritage,)` where it is authored and `()` where it is not (`epistemic._term_marks`), public at co-location and deposited true and verbatim, as `who` is. `()` means *seen, and nothing describable*, and `None` means *this channel does not show a body at all*. `who` is the actor's id. `why` is an antecedent claim the witness holds (below), not a motive. \u26a0 `supplied_by:` IS WHAT EACH CHANNEL SHOWS, and a witness's struct is the UNION over the channels that admit them under the live `fan_out_mode` (`epistemic.live_channels`). The `total` arm is `H-33`'s control and shows EVERY term to every witness, so this table is read only by the narrow arms. Two cells are ruled: `R8.5` quotes the ratified line *\"a co-located witness saw who acted; a document holder saw only that the document changed\"* -- so `document_key` shows NOTHING, and its witness holds an all-`None` struct, which IS deposited (the claim's subject still says WHERE something happened). `witness_key`, `post_remit` and `reach` are unruled: they withhold rather than invent, and are an injected default in `H-33`'s sense, exactly as the channel predicates themselves are. `why` IS THE ANTECEDENT A WITNESS HOLDS AND MAY CONNECT, NOT THE ACTOR'S MOTIVE (B09.17, `R8.4` narrowed; the engine keeps no motive: `Candidate.why` is dropped at `pack_scenes` and `Act` carries none): the id of a claim in the witness's OWN ledger that was deposited from an antecedent Event of the one he witnessed (`epistemic._term_why`). A channel that supplies `why` (`co_located`, `witness_key`) makes the witness ELIGIBLE; whether he connects them is one keyed draw at `Fixtures connection_chance` (`H-458`), which ships 0.6 (B98.06; 0.0 is the control, at which no deposit carries `why` and case 4 (*no discernible reason*) is every deposit). `document_key` never supplies it (`R8.5`, ruled). `Person.heritage` has ONE writer, the world build (`data/cast.py::heritage_of`), and `marks` shows it wherever `who` is shown -- so case 2 (*someone looking like y*, `who=None`) is supported by the struct and reached by nothing until a recognition producer exists (`R8.2`).",
+          "note": "`values:` IS THE STRUCT, IN FIELD ORDER -- `epistemic.Seen` refuses at import if its fields and this list differ, and every term needs a `_term_<name>` reader there (the `CHANNEL_PREDICATES` precedent: a named member with no reader RAISES, never quietly reads `None`). `stratum` is the coarse WHAT (`strata`), never the verb TOKEN -- a witness can say *someone was doing something social* without naming `tell`. \u26a0 Not never the INFORMATION: `movement` has two members (`move`, `migrate`), so a `movement` witness does not know which (`epistemic._term_stratum`'s docstring). `marks` is the actor's appearance and carries ONE member, the actor's `Person.heritage` (descent): `(heritage,)` where it is authored and `()` where it is not (`epistemic._term_marks`), public at co-location and deposited true and verbatim, as `who` is. `()` means *seen, and nothing describable*, and `None` means *this channel does not show a body at all*. `who` is the actor's id. `why` is an antecedent claim the witness holds (below), not a motive. \u26a0 `supplied_by:` IS WHAT EACH CHANNEL SHOWS, and a witness's struct is the UNION over the channels that admit them under the live `fan_out_mode` (`epistemic.live_channels`). The `total` arm is `H-33`'s control and shows EVERY term to every witness, so this table is read only by the narrow arms. Two cells are ruled: `R8.5` quotes the ratified line *\"a co-located witness saw who acted; a document holder saw only that the document changed\"* -- so `document_key` shows NOTHING, and its witness holds an all-`None` struct, which IS deposited (the claim's subject still says WHERE something happened). `witness_key`, `post_remit` and `reach` are unruled: they withhold rather than invent, and are an injected default in `H-33`'s sense, exactly as the channel predicates themselves are. `why` IS THE ANTECEDENT A WITNESS HOLDS AND MAY CONNECT, NOT THE ACTOR'S MOTIVE (B09.17, `R8.4` narrowed; the engine keeps no motive: `Candidate.why` is dropped at `pack_scenes` and `Act` carries none): the id of a claim in the witness's OWN ledger that was deposited from an antecedent Event of the one he witnessed (`epistemic._term_why`). A channel that supplies `why` (`co_located`, `witness_key`) makes the witness ELIGIBLE; whether he connects them is one keyed draw at `Fixtures connection_chance` (`H-458`), which ships 0.6 (B98.06; 0.0 is the control, at which no deposit carries `why` and case 4 (*no discernible reason*) is every deposit). `document_key` never supplies it (`R8.5`, ruled). `Person.heritage` is set as a person is made (the world build, `data/cast.py::heritage_of`; CENSUS, for one minted in play) and never after, and `marks` shows it wherever `who` is shown -- so case 2 (*someone looking like y*, `who=None`) is supported by the struct and reached by nothing until a recognition producer exists (`R8.2`).",
           "values": [
             "stratum",
             "marks",
@@ -10433,7 +10375,7 @@
             },
             {
               "slug": "rite_chapel",
-              "name": "Latin Rite Chapel",
+              "name": "Latinate Chapel",
               "quarter": "backstreets",
               "serves": [
                 "Church"
@@ -10472,7 +10414,7 @@
               "name": "Tithe Barn",
               "quarter": "backstreets",
               "serves": [
-                "Crown"
+                "Church"
               ]
             }
           ]
@@ -17557,6 +17499,288 @@
         }
       ]
     },
+    "references/names_by_heritage.yaml": {
+      "northern_einhir": {
+        "given": [
+          "Arnvid",
+          "Asmund",
+          "Brand",
+          "Eldrid",
+          "Eyvind",
+          "Finnbogi",
+          "Geirmund",
+          "Gudrun",
+          "Gunnlaug",
+          "Hallbera",
+          "Hallstein",
+          "Herdis",
+          "Hrafnkel",
+          "Ingolf",
+          "Jorunn",
+          "Ketil",
+          "Ljot",
+          "Oddny",
+          "Ozur",
+          "Ragnvald",
+          "Runa",
+          "Skarphedin",
+          "Snorri",
+          "Solveig",
+          "Steinvor",
+          "Thorbjorg",
+          "Thorgeir",
+          "Thorstein",
+          "Ulfhild",
+          "Vemund"
+        ],
+        "family": [
+          "Bjarg",
+          "Bjarkey",
+          "Drangar",
+          "Drangey",
+          "Eyjafjord",
+          "Halogaland",
+          "Hrafnista",
+          "Hrutafjord",
+          "Langanes",
+          "Ljosavatn",
+          "Midfjord",
+          "Namdal",
+          "Oxarfjord",
+          "Reykjadal",
+          "Sandnes",
+          "Skagafjord",
+          "Torgar",
+          "Vatnsdal",
+          "Vatnsfjord",
+          "Vididal"
+        ]
+      },
+      "central_einhir": {
+        "given": [
+          "Alfdis",
+          "Amundi",
+          "Asleif",
+          "Bergthora",
+          "Bodvar",
+          "Egil",
+          "Einar",
+          "Freydis",
+          "Gauk",
+          "Gest",
+          "Gizur",
+          "Grima",
+          "Hallgerd",
+          "Hauk",
+          "Helga",
+          "Hjalti",
+          "Hoskuld",
+          "Illugi",
+          "Kari",
+          "Mord",
+          "Ragnhild",
+          "Sigvat",
+          "Svala",
+          "Teit",
+          "Thjodolf",
+          "Thordis",
+          "Thorkatla",
+          "Valgard",
+          "Vigdis",
+          "Yngvild"
+        ],
+        "family": [
+          "Avaldsnes",
+          "Fjalir",
+          "Gaular",
+          "Gudbrandsdal",
+          "Hadeland",
+          "Hedmark",
+          "Hladir",
+          "Hordaland",
+          "Jadar",
+          "Moster",
+          "Naustdal",
+          "Orkdal",
+          "Raumarike",
+          "Raumsdal",
+          "Ringerike",
+          "Sogn",
+          "Stiklestad",
+          "Stord",
+          "Valdres",
+          "Vestfold"
+        ]
+      },
+      "southern_einhir": {
+        "given": [
+          "Aldis",
+          "Alof",
+          "Bersi",
+          "Dagny",
+          "Eirny",
+          "Eyjolf",
+          "Finna",
+          "Floki",
+          "Glum",
+          "Groa",
+          "Halldis",
+          "Hrefna",
+          "Ivar",
+          "Kalf",
+          "Kormak",
+          "Liv",
+          "Modolf",
+          "Nidbjorg",
+          "Orlyg",
+          "Osvif",
+          "Rannveig",
+          "Saxi",
+          "Steinunn",
+          "Sunniva",
+          "Thangbrand",
+          "Tofa",
+          "Ulfar",
+          "Unn",
+          "Vestein",
+          "Yngvar"
+        ],
+        "family": [
+          "Borg",
+          "Breidabolstad",
+          "Haukadal",
+          "Helgafell",
+          "Hitardal",
+          "Hjardarholt",
+          "Hlidarendi",
+          "Hofstad",
+          "Hvamm",
+          "Keldur",
+          "Langadal",
+          "Laugar",
+          "Laxardal",
+          "Mosfell",
+          "Oddi",
+          "Reykholt",
+          "Saelingsdal",
+          "Skalholt",
+          "Svinafell",
+          "Tunga"
+        ]
+      },
+      "altonian": {
+        "given": [
+          "Anastasios",
+          "Andronikos",
+          "Alexandros",
+          "Basileios",
+          "Bardas",
+          "Christophoros",
+          "Eustathios",
+          "Georgios",
+          "Sergios",
+          "Gregorios",
+          "Ioannes",
+          "Isaakios",
+          "Theophilos",
+          "Konstantinos",
+          "Leontios",
+          "Isidoros",
+          "Michael",
+          "Nikephoros",
+          "Niketas",
+          "Photios",
+          "Prokopios",
+          "Romanos",
+          "Kallistos",
+          "Kyrillos",
+          "Theophanes",
+          "Loukas",
+          "Markos",
+          "Manuel",
+          "Kosmas",
+          "Petros"
+        ],
+        "family": [
+          "Angelos",
+          "Argyros",
+          "Botaneiates",
+          "Bryennios",
+          "Choniates",
+          "Dalassenos",
+          "Diogenes",
+          "Gabras",
+          "Kantakouzenos",
+          "Komnenos",
+          "Kourkouas",
+          "Maleinos",
+          "Melissenos",
+          "Monomachos",
+          "Phokas",
+          "Raoul",
+          "Skleros",
+          "Synadenos",
+          "Tornikes",
+          "Vatatzes"
+        ]
+      },
+      "schoenlander": {
+        "given": [
+          "Adelheid",
+          "Albrecht",
+          "Anselm",
+          "Berthold",
+          "Brigitta",
+          "Conrad",
+          "Dietmar",
+          "Eberhard",
+          "Gertrud",
+          "Gerold",
+          "Gisela",
+          "Hartwig",
+          "Heinrich",
+          "Hildegard",
+          "Hinrich",
+          "Johann",
+          "Kunigunde",
+          "Lambert",
+          "Ludolf",
+          "Mechtild",
+          "Meinhard",
+          "Ortwin",
+          "Otbert",
+          "Reinholt",
+          "Tideman",
+          "Volkmar",
+          "Walburg",
+          "Werner",
+          "Wibke",
+          "Wulfhard"
+        ],
+        "family": [
+          "Attendorn",
+          "Bardewik",
+          "Brekewold",
+          "Castorp",
+          "Crispin",
+          "Darsow",
+          "Greverade",
+          "Hoyer",
+          "Kerkring",
+          "Lange",
+          "Lueneburg",
+          "Morkerke",
+          "Pleskow",
+          "Segeberg",
+          "Stiten",
+          "Swerting",
+          "Vorrath",
+          "Warendorp",
+          "Wickede",
+          "Wittenborg"
+        ]
+      }
+    },
     "references/npc_registry.yaml": {
       "schema": {
         "required": [
@@ -18645,7 +18869,7 @@
           "first_name": "Alexios",
           "last_name": "Laskaris",
           "faction": "Altonia",
-          "role": "Doux (Altonian Prince)",
+          "role": "Doux (Altonian Duke)",
           "status": "canonical",
           "title": "Doux",
           "age": null,
