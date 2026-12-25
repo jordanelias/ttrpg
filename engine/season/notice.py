@@ -45,7 +45,7 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     """THE BAND OF `pid`'s NOTICE OF `e`, admitted by channel `ch` -- a label of the one ladder -- or `None` where the pair is out of scope and deposits as the channel gives it.
 
     SCOPE. A pair draws iff `e` is a deed (`DEED_KINDS`, the kinds a deed Event deposits) and `pid` is neither the doer of the act that caused `e` (read from the act store through
-    `e.causes`; an Event carries no actor), nor the person that act is aimed at (the operand its verb row names as `counterparty`), nor a subject of its changes, nor an end of an edge its changes name (`epistemic._public_edge_ends`: the dismissed, the freed, the robbed). A `public` verb row's deed deposits to the co-present, those the PRECEDENCE HEAD channel (`WITNESS_CHANNELS[0]`,
+    `e.causes`; an Event carries no actor), nor the person that act is aimed at (the operand its verb row names as `counterparty`, or asks to be with the doer: the man fought, tended or taught), nor a subject of its changes, nor an end of an edge its changes name (`epistemic._public_edge_ends`: the dismissed, the freed, the robbed). A `public` verb row's deed deposits to the co-present, those the PRECEDENCE HEAD channel (`WITNESS_CHANNELS[0]`,
     presence) or his own watch (`WATCH_CHANNEL`, v17 NOTICE/3) admitted, without a draw: the act's publicity is the channel's eligibility. [ASSUMPTION; medium; Jordan to correct: a public deed
     still draws for a person any other later channel admitted -- basis: the source says "to the co-present", and a seat or a document is not presence.]
 
@@ -64,8 +64,10 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
         return None
     act = causing_act(w, e)
     row = VERB_TABLE.get(act.verb) if act is not None else None
-    # THE PERSON THE ACT IS AIMED AT is a party, not a bystander: the operand the verb row names as its `counterparty` (`data/verbs.py::counterparty_of`; `give`'s `to`, `challenge`'s `subject`) holds the deed as the doer does
-    aimed = act is not None and counterparty_of(act.verb, act.payload) == pid
+    # THE PERSON THE ACT IS AIMED AT is a party, not a bystander: the operand the verb row names as its `counterparty` (`data/verbs.py::counterparty_of`; `give`'s `to`, `challenge`'s `subject`) holds the deed as the doer does.
+    # So is one the row's cell asks to be WITH the doer (`VerbRow.with_operands`), whichever band the act came out at: `fight`, `tend` and `train` name no counterparty and are done to a man's face.
+    pay = act.payload if act is not None and isinstance(act.payload, dict) else {}
+    aimed = act is not None and (counterparty_of(act.verb, pay) == pid or (row is not None and any(pay.get(o) == pid for o in row.with_operands())))
     if (act is not None and act.actor == pid) or aimed or EP._location_closed(w, e, pid):
         return None
     head = ch in (EP.WITNESS_CHANNELS[0], EP.WATCH_CHANNEL)      # v17 NOTICE/3: a watch is no harder than standing there

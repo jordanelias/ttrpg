@@ -8794,7 +8794,7 @@ def asked_questions(w: World, p: Person) -> tuple:
     reports names both, and is read as `standing_crossed` reads a crossing's causes: the claim's `claim.deposited` Event, the witnessed Event among its causes, the
     act among that one's (`causing_act`). What he reads is what was put to his face -- who asked and about what -- never the asker's ledger.
     RETURNS `(questions, superseded)`: `superseded` is the ids of every claim THE ASKING ACT'S EVENTS deposited in him (the `interview.asked` claim itself, the
-    `seen` of the rung he was asked at, an observation read, the `interview.pressed` or `interview.disclosed` beside it and the told copy the latter passes on), which
+    `seen` of the rung he was asked at, an observation read, the `interview.pressed` or `interview.disclosed` beside it), which
     `questions_for` raises no `claim_landed` question on -- THE ACT THAT ASKED HIM RAISES ONE QUESTION IN HIM, THE ASKED ONE. Without it the `seen` of his own home rung, a tier-1 question (`attention_key`: his own tenure's object) the asking itself deposits,
     outranks the asked question at every deliberation and he never answers (measured at the build: the CP-T06-05 world, 0 of 40 draws; S2C §3's own words, *a
     person asked a question attends to it*). A bystander's questions are untouched. [ASSUMPTION; medium; Jordan to correct; revert: `superseded` empty -- the

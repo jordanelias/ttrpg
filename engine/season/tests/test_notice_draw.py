@@ -243,13 +243,17 @@ def test_the_people_an_edge_change_is_about_do_not_draw():
         assert N.notice(w, "p_low", ev, HEAD) in BANDS, f"{kind} of {obj}: the control did not draw"
 
 
-def test_the_man_dispatched_does_not_draw_his_order():
-    """NOTICE/1: the `dispatch` row names its counterparty (`subject`), so the man an order names is a party; a bystander of the same act draws."""
+def test_the_man_an_act_is_done_to_does_not_draw_it():
+    """NOTICE/1: the `dispatch` row names its counterparty (`subject`), so the man an order names is a party; so is the man fought, tended or taught, whose row names none and asks him
+    present (`with`), even where the act came to nothing and changed nobody. A bystander of the same act draws, and so does the man an account is only ABOUT."""
     w, _d, e = _forged(ON)
-    w.acts.append(Act(id="a_dispatch", actor=FORGER, verb="dispatch", payload={"subject": "p_mid"}))
-    ev = Event("ev_dispatch", e.kind, [], ["a_dispatch"], w.tick)
-    assert N.notice(w, "p_mid", ev, HEAD) is None
-    assert N.notice(w, "p_low", ev, HEAD) in BANDS
+    for verb in ("dispatch", "fight", "tend", "train"):
+        w.acts.append(Act(id=f"a_{verb}", actor=FORGER, verb=verb, payload={"subject": "p_mid"}))
+        ev = Event(f"ev_{verb}", e.kind, [], [f"a_{verb}"], w.tick)
+        assert N.notice(w, "p_mid", ev, HEAD) is None, f"the man a {verb} was done to drew to notice it"
+        assert N.notice(w, "p_low", ev, HEAD) in BANDS, verb
+    w.acts.append(Act(id="a_about", actor=FORGER, verb="create_record", payload={"subject": "p_mid"}))
+    assert N.notice(w, "p_mid", Event("ev_about", e.kind, [], ["a_about"], w.tick), HEAD) in BANDS
 
 
 def test_a_watch_is_no_blindfold():

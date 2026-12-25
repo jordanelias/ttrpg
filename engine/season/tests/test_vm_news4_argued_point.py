@@ -11,14 +11,14 @@ from ..loop.witness import TOLD_KINDS, _told_items
 from ..state.carriers import Act, Proposition
 
 
-def _world(mood, value):
-    return SimpleNamespace(propositions={"m": Proposition("m", mood, "Hh", "condition:granary", value, 0)}, records={})
+def _world(mood, value, predicate):
+    return SimpleNamespace(propositions={"m": Proposition("m", mood, "Hh", predicate, value, 0)}, records={})
 
 
-def _passed(kind, mood="HOLDS", value=8):
+def _passed(kind, mood="HOLDS", value=8, predicate="condition:granary"):
     act = SimpleNamespace(verb="argue", payload={"subject": "m", "to": "p_mid"})
     event = SimpleNamespace(kind=kind, degree="Success", id="e1")
-    return [(s.subject, s.predicate, s.value) for s in _told_items(_world(mood, value), event, act, 1)]
+    return [(s.subject, s.predicate, s.value) for s in _told_items(_world(mood, value, predicate), event, act, 1)]
 
 
 def test_a_won_argument_passes_on_the_position_argued():
@@ -27,8 +27,10 @@ def test_a_won_argument_passes_on_the_position_argued():
     assert _passed("argument.won", value=2) != _passed("argument.won", value=8), "two positions, two claims"
 
 
-def test_a_wish_argued_stays_a_wish():
+def test_a_wish_argued_stays_a_wish_and_a_war_argued_says_war():
     assert _passed("argument.won", mood="OUGHT") == [("Hh", "ought:condition:granary", 8)]
+    assert _passed("argument.won", mood="OUGHT", predicate="ought:condition:granary") == [("Hh", "ought:condition:granary", 8)], "a wish wished again is the same wish"
+    assert _passed("argument.won", mood="WAR", predicate="", value="fac_b") == [("Hh", "war", "fac_b")], "a war is declared with no predicate: its mood is the point"
 
 
 def test_a_held_a_lost_and_an_unmoving_argument_pass_nothing():

@@ -851,14 +851,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             held_for_said = tuple(c.id for c in p.ledger if c.subject == said.subject and c.predicate == said.predicate and c.value == said.value)
                             if held_for_said:
                                 cand_ops = {**cand_ops, CITES_KEY: held_for_said}
-                    # v12 B25.14 (S2C §3): A ROW THAT ASKS CARRIES WHAT IT ASKS ABOUT -- `_derive_operand`'s `on`, no free choice -- and, as `said`, the claim of his own
-                    # the question is about (`asked_about_said`), which the told channel passes on at `interview.disclosed` (`rosters.yaml: told_on_kinds`). Like
-                    # `mood` neither is a `requires_operands` member: `binding_of` drops both. A question about no claim he holds carries no `said`, so nothing is disclosed.
+                    # v12 B25.14 (S2C §3): A ROW THAT ASKS CARRIES WHAT IT ASKS ABOUT -- `_derive_operand`'s `on`, no free choice. Like `mood` it is no `requires_operands` member:
+                    # `binding_of` drops it. It carries no `said` (v17 NEWS/1, W5): he asks, and tells the man nothing.
                     if asks:
                         cand_ops = {**cand_ops, TOPIC_OPERAND: _derive_operand(p, TOPIC_OPERAND, q, subject, fx)}
-                        disclosed = asked_about_said(p, q)
-                        if disclosed is not None:
-                            cand_ops[SAID_KEY] = disclosed
                     if subject in sent:
                         cand_ops = {**cand_ops, ISSUER_SEAT_KEY: sent[subject]}
                     # `H-134`: the seat rides on the Candidate ONLY where it was chosen among several,
@@ -2040,14 +2036,6 @@ def _about_claim(p: Person, q: "Question") -> Optional["Claim"]:
     """v12 B25.14: THE CLAIM OF HIS OWN `q` IS ABOUT (`q.about`, a claim id for every `claim_landed` and `asked` question), or `None` -- a `need`
     question is about a Proposition, a synthetic head about nothing. His own ledger only, no World."""
     return next((c for c in p.ledger if c.id == q.about), None) if q.about else None
-
-
-def asked_about_said(p: Person, q: "Question") -> Optional["Said"]:
-    """v12 B25.14 (S2C §3): WHAT AN INTERVIEW DISCLOSES AT `interview.disclosed` -- the claim of his own the asker's question is about, as he holds it
-    (`person_q.cited_said`, the one construction of a carried copy), fixed at CHOOSE as `said` is, so WITNESS reads the act and never his ledger. `None` where he
-    holds no such claim."""
-    about = _about_claim(p, q)
-    return cited_said(about) if about is not None else None
 
 
 _REFERENT_OPERANDS = ("subject", "to")

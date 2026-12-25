@@ -11,8 +11,9 @@ from ..data.verbs import SAID_KEY
 from ..harness import probes as P
 from ..loop.effects_information import _eff_create_record
 from ..loop.witness import _told_value
+from ..queries.person_q import lie_said_of
 from ..seam.contest import Resolution
-from ..state.carriers import Act, Said
+from ..state.carriers import Act, Claim, Said
 
 CEIL = DEFAULT_FIXTURES.get("condition_scale")
 
@@ -29,6 +30,8 @@ def test_a_half_good_look_at_condition_900_never_reports_above_the_scale():
         seen.append(_told_value(w, "p_low", e, _said()))
     assert len(seen) == 100 and max(seen) <= CEIL, max(seen)
     assert any(v != 900 for v in seen), "nothing drifted: the bound is untested"
+    lies = {held: [s.value for s in lie_said_of([Claim("c", "p_low", "Hh", "condition:granary", held, 0, "firsthand", 1, "own")], "Hh", DEFAULT_FIXTURES)] for held in (500, 900, CEIL)}
+    assert max(map(max, lies.values())) <= CEIL and CEIL not in lies[CEIL] and len(lies[500]) == 2, lies
 
 
 def test_a_half_good_account_of_condition_900_never_reports_above_the_scale():
