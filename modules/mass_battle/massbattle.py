@@ -164,7 +164,7 @@ def _refusal(army_a, army_b):
 #: `ORDER_RETREAT_AT` is the closed set of the order's second key, `none` or the share of its starting strength at
 #: which a subunit of the side falls back (`_retreat_orders`; CP-T04-03).
 ORDER_ROLES = tuple(ROLE_SPEC)
-ORDER_RETREAT_AT = ('none', '0.9', '0.75')      # [approved for now: Jordan's choice A, relayed by the v17 coordinator 2026-12-25; a unit breaks at 15-30% losses, so a fall-back comes before it]
+ORDER_RETREAT_AT = ('none', '0.9', '0.75')      # [approved for now: Jordan's choice A, relayed by the v17 coordinator 2026-12-25; a unit breaks at 15-30% losses: 0.9 comes before that, 0.75 (25% lost) only before the later breaks]
 
 #: One line of text per member of `ORDER_ROLES` and `ORDER_RETREAT_AT`, for the client to show a named order
 #: (`tools/export_battle_orders.py` refuses a member with none and a line for a non-member).
@@ -471,10 +471,8 @@ def _oob_unit(oob, weight, side, morale_start, foe=None, retreat_at=None):
         oob = OrderOfBattle(tuple(UnitRow(_line_name(i), _HEADCOUNT_LINE_TYPE, t)
                                   for i, t in enumerate(sizes)))
     army = _build_oob_unit(oob, f'side_{side.lower()}', side, morale_start=morale_start, foe=foe)
-    if (fall_back := _retreat_orders(retreat_at)):                  # v17 ARMY/3: the side's marshalled fall-back point, to each unit that carries no order of its own
-        for row, unit in zip(oob.units, army.units):
-            if not row.standing_orders:
-                unit.orders = list(fall_back)
+    for unit in army.units:                  # v17 ARMY/3: the side's marshalled fall-back point, to each unit that carries no order of its own
+        unit.orders = unit.orders or _retreat_orders(retreat_at)
     return army
 
 

@@ -237,7 +237,7 @@ rosters:
       challenge:    [terms, to, stakes, challenger, force, grounds]
       # A STANDING ORDER (B10-12, `marshal`), minted by `marshal`
       # (`loop/effects_information.py::_eff_marshal`) into the marshal's hand through `_mint_document`, the one mint. `at`
-      # is the settlement the order is read about (the place marched on, for either side: v17 ARMY/3),
+      # is the settlement the order is read about (the place marched on, for both sides; v17 ARMY/3),
       # and `retreat_at` an `order_retreat_at` member. TWO KEYS, NOT THE HOME'S FIVE: `reserve` and `general` are dropped (`RESERVE_COMMIT_TURN` stays the module's), and
       # B22.32 drops `role` (H-361: a role moved a field against its orderer, and a unit's role is the army's, `armyrecord`'s `order_unit`). READ by
       # `seam/wrappers/mass_battle.py::field_input`, which picks per side the order whose holder edge is newest.

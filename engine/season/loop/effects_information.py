@@ -526,7 +526,8 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
 def _eff_marshal(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """v11 CP-T04-02 (B10-12): A STANDING ORDER IS A `Record` OF KIND `standing_order`, minted with the
     marshal's `hold` through `_mint_document`, the one mint. Its keys (`rosters.yaml: record_kinds`): `at` -- the
-    settlement it is read about, the act's `subject` (the place marched on, for either side: `field_input`, v17 ARMY/3); `retreat_at` -- an `order_retreat_at` member, the share of its strength at which each subunit of the line
+    settlement it is read about, the act's `subject` (the place marched on: `field_input` reads each side's order about it,
+    v17 ARMY/3); `retreat_at` -- an `order_retreat_at` member, the share of its strength at which each subunit of the line
     falls back (`massbattle.resolve_field`, CP-T04-03). B22.32 (H-361): THE ORDER CARRIES NO `role` -- a unit's role is its army's (`order_unit`). ⚠ `retreat_at` COMES FROM THE PAYLOAD,
     NOT FROM AN OPERAND (`challenge`'s `stakes` shape): a computed `marshal` carries it because `decision/options.py::operand_bags` ranges it over its closed set
     (`rosters.yaml: choice_sourced`).
