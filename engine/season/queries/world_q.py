@@ -4929,6 +4929,12 @@ def stand_together(w: World, a: str, b: str) -> bool:
     return at is not None and at == home_settlement(w, b)
 
 
+def in_the_same_town(w: World, a: str, b: str) -> bool:
+    """Can two living persons be face to face today: both stand somewhere (one on a road stands nowhere, M.D1), and no road lies between the two places (the same rung, or one settlement)."""
+    here, there = place_of(w, a), place_of(w, b)
+    return here is not None and there is not None and road_days(w, here, there) == 0
+
+
 def missing_from(w: World, asker: str, asked: str, at: Optional[str]) -> list:
     """v17 M.D3: `[(person, why)]` for each of two people who cannot now meet as they were to in the settlement `at`: `dead`, or `elsewhere`. `[]` where they can."""
     gone = [(who, "dead") for who in (asked, asker) if who not in w.persons]
