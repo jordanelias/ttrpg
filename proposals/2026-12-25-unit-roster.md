@@ -73,6 +73,8 @@ Readings against another kind, in the same test: hammermen beat spearmen in 0 of
 Run once and not kept:
 - **Horse v hammermen.** 300 shock horse beat 600 hammermen in 35 of 40 with no order and 30 when they push, and lose 24 of 40 when they hold.
 - **Line foot loses to both new kinds.** 600 heavy foot lose to 600 armoured foot and to 600 hammermen in 40 of 40 each. They already lost so to spears and to pikes.
+- **Plate over spears is not certain in every line-up.** Two bodies of 600 armoured foot attacking two of 600 spearmen won 33 and lost 3 of 40. But two bodies of 500 spearmen held even with two of 600 armoured foot (won 20, lost 19 attacking; won 21, lost 14 attacked);
+  their side was struck in some of those fields, which explains only part of it.
 - **Arrows.** Armoured foot beat as many archers in every field at 600 and 1,000 men, and in 11 of 16 at 300. In medium armour the same men win 11, 10 and 0 of 16.
 - **Armoured foot v pikes goes to whoever waits.** At 600 men a side, armoured foot who attack pikes win 5 and lose 31 of 40; attacked by them, they win 33 and lose 3. At 300 the pikes win either way; at 1,000 the plate holds every attack and breaks even when it attacks.
 - **Quality outweighs numbers.** 500 armoured foot beat 1,000 spearmen in 16 of 16. This is not new: 500 pikes, and 500 Templars, already beat 1,000 heavy foot in 16 of 16.
@@ -86,9 +88,9 @@ Read off the realm as built (seed 0), then done through the season's own acts:
 | who | where | result |
 |---|---|---|
 | Crown (Valorsmark) | Lowenskyst Fortress, Ehrenfeld | the King raised armoured foot at Lowenskyst, formed a unit and filled it (756 men) |
+| Crown | Ehrenfeld | the King raised pikes with swords, formed a unit and filled it (400 men). At Lowenskyst the people shirked that levy three times running, which is a draw any levy may meet |
 | Hafenmark | Spartfell Fortress | the Duchess raised hammermen at Spartfell, formed a unit and filled it (426 men) |
-| anyone with a barracks | the same three places | `pikes_with_swords`, as `pike`: read, not run |
-| nobody yet | `archers_with_spears` need an archery range, and none stands at the start | as every archer. A range must be built first |
+| nobody yet | nowhere: `archers_with_spears` need an archery range, as every archer does, and none stands at the start | refused at Spartfell. A range must be built first |
 | Varfell, Church | nowhere yet: no barracks | refused, as every trained kind is refused there. The `build` act takes a barracks (10 timber, 10 ore); that was read, not run |
 | Löwenritter, Guilds, Altonia, Restoration Movement | nowhere: their leaders may levy no one | the same for every kind |
 
