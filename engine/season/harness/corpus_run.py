@@ -1093,7 +1093,7 @@ FOLD_REFUSAL_KINDS = frozenset({"act.ineligible", "act.refused", "attempt.refuse
 
 def fold_prehistory(w: World, case_id, acts) -> list:
     """THE ONE FOLD OF A CASE'S PREHISTORY (B39.12; the further callers, B39.31 and B39.32, call this and keep no second one): each act of `acts`, in
-    order, `{actor, verb, subject, payload?}`, goes through the REAL RESOLVE and WITNESS at the world's own tick and seed -- one lap an act, its
+    order, `{actor, verb, subject, payload?}`, goes through the REAL RESOLVE and WITNESS at the world's own tick and seed -- one pass an act, its
     Events logged between the two as `SeasonDriver.season` logs them -- so the claims that result are deposited by the engine and what a person
     knows at the start is something play could have given him. NO `knows:` KEY EXISTS; there is no Claim construction site here.
 
@@ -1676,13 +1676,13 @@ def told_redeposits_in(ledger) -> int:
     whenever it overflows its cap (`queries/world_q.py::wounded_with`: "position is NOT arrival
     order"), so comparing positions can put a firsthand claim after a telling it preceded and miss a
     true redeposit. `Claim.when` is the tick of DEPOSIT: every deposit in `loop/witness.py` stamps
-    `w.tick`, and `_refract` / `_credit` replace only `confidence`. `Claim.lap` orders deposits
+    `w.tick`, and `_refract` / `_credit` replace only `confidence`. `Claim.lap`, the day, orders deposits
     within a tick (`state/carriers.py::Claim`). So a told claim is counted when an untold claim of
     its triple was deposited at an EARLIER OR EQUAL `(when, lap)`.
     ⚠ A TIE COUNTS. No field orders two deposits of one `(when, lap)` (the id is a hash), so a told
-    claim sharing its lap with a firsthand copy is counted as a redeposit: the counter's reader
+    claim sharing its day with a firsthand copy is counted as a redeposit: the counter's reader
     asserts zero, and a detector that cannot see the order must not resolve the tie in the
-    defect's favour. A told claim whose holder saw the same thing only in a LATER lap is not a
+    defect's favour. A told claim whose holder saw the same thing only on a LATER day is not a
     redeposit (B01a.99: EMG-C3, drawn sheets, told at `when` 2, firsthand at 3 and 5) and is not
     counted. The planted ledgers in `engine/season/tests/test_told_by_counter.py` are its falsifier."""
     first_own, told = {}, []

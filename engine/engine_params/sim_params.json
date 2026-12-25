@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 627,
-    "uncited": 505,
+    "total": 628,
+    "uncited": 506,
     "of_which_assumption_grade": 7
   },
-  "count": 627,
+  "count": 628,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 62,
+    "engine.season": 63,
     "mass_battle": 155,
     "characters": 5,
     "fieldwork": 15,
@@ -841,6 +841,17 @@
       "note": "[JUSTIFIED: the ruled threshold, not a swept value -- `ED-IN-0261` rules 2 as the weight shift; the fraction shifted is the swept `scar_weight_shift`]",
       "citation": "ED-IN-0261",
       "citation_grade": "source"
+    },
+    {
+      "key": "engine.season.SEEN_KEPT_MOST",
+      "name": "SEEN_KEPT_MOST",
+      "value": 256,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/queries/person_q.py",
+      "note": "[JUSTIFIED: a bound on memory, above the realm's hundred persons; no result reads it]",
+      "citation": null,
+      "citation_grade": null
     },
     {
       "key": "engine.season.SHARED_FACTION_TIE",

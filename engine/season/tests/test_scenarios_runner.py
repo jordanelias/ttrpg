@@ -45,7 +45,8 @@ def test_take_ranked_reproduces_the_automated_hash(seed):
     out = SC.run("season", seed, 2)
     assert out["hash"] == headless.run(2, seed)["hash"]
     assert out["seat_deliberations"] >= 1, "the seated person was never asked; the equality shows nothing about the seat"
-    assert (out["ending"], out["kind"], out["seasons"]) == ("time", "drawn", 2)
+    alive = out["seat"] in out["world"].persons        # v17 M.C: in ninety days the seat may be killed (seed 2), and the row then says so
+    assert (out["ending"], out["kind"], out["seasons"]) == (("time", "drawn", 2) if alive else ("line_extinct", "lost", 2))
 
 
 def test_a_scripted_deviation_moves_the_hash(tmp_path):

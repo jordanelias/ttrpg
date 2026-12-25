@@ -149,9 +149,9 @@ def NOCHOOSE(p, v, s, ask_budget):
 
 
 def once(choose):
-    """`U2`: A `choose` THAT SUBMITS ITS ACTS ONCE PER SEASON RATHER THAN ONCE PER LAP.
+    """`U2`: A `choose` THAT SUBMITS ITS ACTS ONCE PER SEASON RATHER THAN ONCE PER STRETCH.
 
-    ⚠ **THE SCENE TICK CALLS `choose` ONCE PER LAP, AND A PROBE'S `choose` IS A FIXED LAMBDA.**
+    ⚠ **THE SCENE TICK CALLS `choose` ONCE PER STRETCH, AND A PROBE'S `choose` IS A FIXED LAMBDA.**
     Before `U2` a season was one pass, so a probe could return a hardcoded list and know it would
     be asked exactly once. Under the tick a person with budget left over is asked again, the fixed
     lambda returns the same list against a SMALLER remainder, and `deliberate` refuses it as a
@@ -173,10 +173,10 @@ def once(choose):
     does.
 
     ⚠ **PAIR IT WITH `_one_pass` WHERE THE PROBE NEEDS ITS ACTS IN ONE `resolve`.** On its own this
-    leaves the later laps returning nothing, and a `choose` returning nothing REPLACES the
+    leaves the later stretches returning nothing, and a `choose` returning nothing REPLACES the
     person's queue with nothing — which is the right semantics (a person who re-deliberates and
     chooses nothing does nothing) and which would strand the acts `A37` needs resolved together.
-    `_one_pass` releases them all in lap 0, so by the time this returns `[]` the queue is
+    `_one_pass` releases them all in stretch 0, so by the time this returns `[]` the queue is
     already empty and there is nothing to strand."""
     fired: set = set()
 
@@ -543,7 +543,7 @@ def p9():
     assert "refuse" in log and "ran-own-choose" in log
     return ("PASS: `dispatch` names ONE PERSON; that person runs their OWN `choose` and refused. "
             "The King's reach really is other people's decisions, mechanically. NOTE the refusal "
-            "and the order landed in the SAME season with no ordering between them -- see A36 (A14 shows a reaction across laps, not an order within one)")
+            "and the order landed in the SAME season with no ordering between them -- see A36 (A14 shows a reaction across stretches, not an order within one)")
 
 
 @probe("P10", "a person tracks multi-season work in progress", "S13", by="construction",
@@ -853,7 +853,7 @@ def p21():
     # that a cohort goes through the SAME `choose` and the SAME resolver as anyone else -- a claim
     # about WHO acts. The list equality additionally pinned HOW MANY TIMES, which was an artifact
     # of `choose` being called once per season: under the scene tick this lambda returns one act
-    # whatever the lap, so a person with budget left is asked again and acts again. That is
+    # whatever the stretch, so a person with budget left is asked again and acts again. That is
     # lawful and is not this probe's subject. `_one_pass` does not help here -- the `choose`
     # spends 1 of a budget of 5, so the remainder survives any schedule.
     assert acted, "nobody acted — the cohort did not reach the resolver at all"
@@ -1479,7 +1479,7 @@ def _f10():
     # claim is that a matter closes BY SCARCITY rather than by cancelling: ONE claimant is granted,
     # every other is REFUSED WITH A DIFFERENT EVENT, and the larder never goes negative. The count
     # of refusals was an artifact of `choose` being called once per season. Under the scene tick
-    # this lambda returns the same transfer whatever the lap, so two people with budget left are
+    # this lambda returns the same transfer whatever the stretch, so two people with budget left are
     # asked again and refused again — which is the same fact observed more times, not a weaker one.
     # ⚠ THE HALF THAT CARRIES THE CLAIM IS `granted == 1`, AND IT IS STILL EXACT: a second grant
     # would be the larder minting grain, which is precisely what this probe exists to refuse. The
@@ -1653,7 +1653,7 @@ def f17():
     return (f"PASS-CONDITIONALLY, AND THE CONDITION IS THE FINDING: sequence={seen}. Both acts "
             "landed in ONE season and THE FOLD'S CONTENT-DERIVED ORDER -- not intent, not rank, "
             "not the superior's seniority -- decided whether the raid counted as authorised. "
-            "There is no within-season sequencing a person can rely on. See A36 (A14 shows a reaction across laps, "
+            "There is no within-season sequencing a person can rely on. See A36 (A14 shows a reaction across stretches, "
             "not an order within one)")
 
 
@@ -2147,17 +2147,17 @@ def a13():
 def a14():
     """THE WITHIN-SEASON HALF OF `H-56`, RE-POINTED AT `R-03` (plan position IN-43). This probe
     raised `Collision` -- 'no reaction inside a season' (S34.1) against the seam's nested DELIBERATE
-    (S40.2) -- until `R-03` was met: the season is `R = season_laps` laps, each deposit lands in
-    the hearers' ledgers at the lap's WITNESS, and the next lap's DELIBERATE reads them
+    (S40.2) -- until `R-03` was met: the season is `R = season_laps` stretches, each deposit lands in
+    the hearers' ledgers at the stretch's WITNESS, and the next stretch's DELIBERATE reads them
     (`requirements.yaml` R-03, `loop/driver.py::SeasonDriver.season`). So the question this probe
     names -- may a person react inside the season to what another just did -- is answered by running
     it: ONE season on `tiny_world`, a control arm in which `p_low` does nothing, and `p_mid`'s
-    ledger read at each lap's DELIBERATE.
+    ledger read at each stretch's DELIBERATE.
 
     ⚠ IT DOES NOT TOUCH THE OTHER HALF. A DELIBERATE nested INSIDE RESOLVE (S40.2's 'a contest can
     open a contest' against a partially-moved world) is not exercised here and `H-56` keeps its
     grade on it."""
-    def p_mid_ledger_by_lap(p_low_acts: bool) -> dict:
+    def p_mid_ledger_by_stretch(p_low_acts: bool) -> dict:
         w = tiny_world()
         d = SeasonDriver(w)
         seen: dict = {}
@@ -2173,17 +2173,17 @@ def a14():
         d.season(choose, question=None)
         return seen
 
-    acted, control = p_mid_ledger_by_lap(True), p_mid_ledger_by_lap(False)
-    assert len(acted) >= 2, f"the season ran {len(acted)} lap(s); a reaction needs a later one: {acted}"
-    # The arms are the same experiment until the act lands: lap 0 is read BEFORE it is witnessed.
-    assert acted[0] == control[0], (f"the arms differ in lap 0, before the act can land: "
+    acted, control = p_mid_ledger_by_stretch(True), p_mid_ledger_by_stretch(False)
+    assert len(acted) >= 2, f"the season ran {len(acted)} stretch(es); a reaction needs a later one: {acted}"
+    # The arms are the same experiment until the act lands: stretch 0 is read BEFORE it is witnessed.
+    assert acted[0] == control[0], (f"the arms differ in stretch 0, before the act can land: "
                                     f"{acted} vs {control}")
-    assert acted[1] > control[1], (f"p_low's lap-0 act changed nothing p_mid holds in lap 1: "
+    assert acted[1] > control[1], (f"p_low's act in stretch 0 changed nothing p_mid holds in stretch 1: "
                                    f"acted {acted}, control {control}")
-    return (f"PASS: within ONE season, p_mid's ledger reads {acted[0]} claims in lap 0 and "
-            f"{acted[1]} in lap 1 after p_low's lap-0 `utter`, against {control[1]} in the "
-            "control arm where p_low does nothing. R-03's channel: a deposit at one lap's WITNESS "
-            "is read by the next lap's DELIBERATE. NOT SHOWN: a DELIBERATE nested inside RESOLVE "
+    return (f"PASS: within ONE season, p_mid's ledger reads {acted[0]} claims in stretch 0 and "
+            f"{acted[1]} in stretch 1 after p_low's `utter` in stretch 0, against {control[1]} in the "
+            "control arm where p_low does nothing. R-03's channel: a deposit at one stretch's WITNESS "
+            "is read by the next stretch's DELIBERATE. NOT SHOWN: a DELIBERATE nested inside RESOLVE "
             "(`H-56`'s other half)")
 
 
@@ -2424,7 +2424,7 @@ def a30():
 def a31():
     results = []
     for v in (2, 5, 9):
-        # The count below is one release a lap, so the passes are swept with the allowance: at five passes and nine scenes, five would run.
+        # The count below is one release a stretch, so the stretches are swept with the allowance: at five stretches and nine scenes, five would run.
         f = DEFAULT_FIXTURES.sweep("scene_budget", v).sweep("season_laps", v)
         w = tiny_world(f)
         got = []
