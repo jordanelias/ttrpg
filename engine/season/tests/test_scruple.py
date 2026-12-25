@@ -109,13 +109,15 @@ def test_forgone_scores_exceed_released_lead(monkeypatch):
 
     def spy_terms(p, c, fx, memo, odds=None, q=None):
         t = inner_terms(p, c, fx, memo, odds, q)
-        scored.append((p.id, c.verb, c.subject or "", (c.operands or {}).get("effort", 0), _choose.score_total(t)))
+        ops = c.operands or {}
+        scored.append((p.id, c.verb, c.subject or "", ops.get("effort", 0), (ops.get("to"), ops.get("said")), _choose.score_total(t)))
         return t
 
     def spy_release(p, ranked, n_scenes, fx, mint, q, geo=None):
         scenes = inner_release(p, ranked, n_scenes, fx, mint, q, geo)
-        # B25.04: a drawn act is scored once per effort it may spend and the Scene's lead is the settled one, so the oracle keys a score by (verb, subject, effort), as the act carries it
-        seg, scored[:] = dict(((v, s, e), sc) for _, v, s, e, sc in scored), []
+        # B25.04: a drawn act is scored once per effort it may spend and the Scene's lead is the settled one, so the oracle keys a score by (verb, subject, effort), as the act carries it.
+        # One verb and subject may be several candidates that differ in hearer or in what is said (two things to tell of one man), each with its own score, so the key holds both
+        seg, scored[:] = dict(((v, s, e, k), sc) for _, v, s, e, k, sc in scored), []
         margin = _options.scruple(planted, axis, _options.refusal_tolerance(p, axis))
         seen["struck_persons"] += margin > 0
         for sc in scenes:
@@ -123,8 +125,9 @@ def test_forgone_scores_exceed_released_lead(monkeypatch):
             # R08.in/1: the Scene's lead scored what the chooser SETTLED for it, the kept effort variant's score, though the budget may strip the effort off the act it packs
             # (`pack_scenes`, "done at effort 0"); the settled candidate is the one `ranked` carries for that (verb, subject)
             settled = {(c.verb, c.subject): (c.operands or {}).get("effort", 0) for c in ranked}
-            lead_score = seg[(lead.verb, subject_of(lead), settled.get((lead.verb, subject_of(lead)), effort_of(lead)))]
-            want = {(planted, s) for (v, s, e) in seg if v == planted and margin > 0 and seg[(v, s, e)] > lead_score}
+            lead_score = seg[(lead.verb, subject_of(lead), settled.get((lead.verb, subject_of(lead)), effort_of(lead)),
+                              ((lead.payload or {}).get("to"), (lead.payload or {}).get("said")))]
+            want = {(planted, s) for (v, s, e, k) in seg if v == planted and margin > 0 and seg[(v, s, e, k)] > lead_score}
             assert {(v, s) for v, s, _ in sc.forgone} == want, (p.id, lead.verb, sc.forgone, want)
             assert all(m == margin and m > 0 for _, _, m in sc.forgone)
             seen["scenes"] += 1
