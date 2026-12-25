@@ -1637,12 +1637,13 @@ def _strikes_a_bargain(verb: str) -> bool:
 
 
 def _unfair_of(w: Any, act: Any) -> float:
-    """HOW FAR WHAT THE TRADER ASKS EXCEEDS WHAT HIS GOODS ARE WORTH TO THE OTHER PLACE (REFUSE/4), in [0, 1): `1 - par / asked`, `par` the return the other place's own prices give for his
+    """HOW FAR WHAT THE TRADER ASKS EXCEEDS WHAT HIS GOODS ARE WORTH TO THE OTHER PLACE (REFUSE/4), in [0, 1]: `1 - par / asked`, `par` the return the other place's own prices give for his
     `amount` (`world_q.price_of`, the prices `_eff_exchange` settles at, unrounded) and `asked` his `return_amount`. 0 where he asks par or less, where the place puts no price on what he
-    asks for (a glut), and for no act or an operand that is no number of a priced thing (the fold's to refuse)."""
+    asks for (a glut), and for no act or an operand that is no number of a priced thing (the fold's to refuse).
+    THE TRADER DOES NOT FORESEE IT: his own estimate (`believed_input`) reads no act's particulars, as for every member of this kind."""
     pay = act.payload if act is not None and isinstance(act.payload, dict) else {}
     place, amount, asked = pay.get("to"), pay.get("amount"), pay.get("return_amount")
-    if place not in w.rungs or any(isinstance(n, bool) or not isinstance(n, int) or n <= 0 for n in (amount, asked)):
+    if place not in w.rungs or any(isinstance(n, bool) or not isinstance(n, int) or n <= 0 for n in (amount, asked)) or not {pay.get("kind"), pay.get("return_kind")} <= set(roster_map("price_base", "bases")):
         return 0.0
     price_given, price_asked = (_world_q.price_of(w, place, pay.get(k)) for k in ("kind", "return_kind"))
     return max(0.0, 1.0 - amount * price_given / (asked * price_asked)) if price_asked else 0.0

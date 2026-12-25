@@ -907,7 +907,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         for e in events:
             act = self.act_of.get(e.id)
             row = VERB_TABLE.get(act.verb) if act is not None else None
-            if row is None or e.degree is None or not row.contests or not keeper_opposed(row.contests):
+            if row is None or e.degree is None or not row.contests or not keeper_opposed(row.contests) or e.kind not in row.emits_at(e.degree):
                 continue
             keeper = keeper_of(w, (act.payload or {}).get(row.opponent_operand()))
             if keeper is not None and keeper != act.actor and (keeper, e.id) not in admitted:

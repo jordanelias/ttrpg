@@ -71,7 +71,9 @@ def keeper_opposed(prize: str) -> bool:
 
 def keeper_of(w: World, place: Optional[str]) -> Optional[str]:
     """REFUSE/4: THE PERSON WHO HOLDS `place` -- the subject of the hold that governs it (`governing_hold`, its own or the nearest above) -- or `None` where nobody does or it is no rung.
-    ONE OWNER, for `sides_of` (who stands opposite) and WITNESS (who hears of it)."""
+    A person's own rung is his (`Person` and its rung share an id): he answers for it, not the lord of the ground he stands on. ONE OWNER, for `sides_of` (who stands opposite) and WITNESS (who hears of it)."""
+    if place in w.persons:
+        return place
     held = governing_hold(w, place) if place in w.rungs else None
     return held.subject if held is not None and held.subject in w.persons else None
 

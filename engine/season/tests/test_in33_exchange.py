@@ -332,6 +332,38 @@ def test_refuse4_an_unfair_price_is_refused_more_often_than_a_fair_one():
     assert _odds(1, unfair_step=0)[0] == _odds(20, unfair_step=0)[0] == fair
 
 
+def test_refuse4_an_unfair_offer_is_the_holders_to_accept():
+    """One grain, cheap at `S`, for one salt, dear there: worth less than a unit. It is dealt, not refused out of hand, and where he agrees one salt comes back. CONTROL: a kind `S` puts no price on
+    settles nothing, and he is not told of a bargain that could not be struck."""
+    from engine.season.loop import resolve as R
+    from engine.season.queries.world_q import price_of
+    w, d = _market()
+    w.rungs["S"].stores = {"grain": 60, "salt": 4}
+    assert 0 < price_of(w, "S", "grain") < price_of(w, "S", "salt")
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(R, "degree_of", lambda *a, **k: "Success")
+        act, out = _offer(w, d, amount=1)
+        assert [e.kind for e in out] == [MADE] and w.rungs["Hh"].stores["salt"] == 1, out
+        w, d = _market()
+        w.rungs["S"].stores = {"grain": 10 ** 6, "salt": 4}
+        assert price_of(w, "S", "grain") == 0
+        act, out = _offer(w, d, amount=1)
+    assert [e.kind for e in out] == [REFUSED]
+    assert not _heard(w, d, act, out)
+
+
+def _heard(w, d, act, out):
+    """What the lord's ledger gains when WITNESS runs on `out`."""
+    w.acts.append(act)
+    for e in out:
+        w.log.append(e)
+        d.act_of[e.id] = act
+    w.step = Step.WITNESS
+    n = len(w.persons[LORD].ledger)
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return [c for c in w.persons[LORD].ledger[n:] if c.predicate in {e.kind for e in out}]
+
+
 def test_refuse4_a_declined_offer_moves_nothing_and_a_struck_one_moves_both_stores():
     seen = set()
     for seed in range(120):
@@ -355,14 +387,6 @@ def test_refuse4_the_other_holder_hears_the_offer_and_his_answer():
             m.setattr(R, "degree_of", lambda *a, **k: band)
             act, out = _offer(w, d)
         assert [e.kind for e in out] == [kind]
-        w.acts.append(act)
-        for e in out:
-            w.log.append(e)
-            d.act_of[e.id] = act
-        w.step = Step.WITNESS
-        n = len(w.persons[LORD].ledger)
-        d.witness(mint_token(w, WriteClass.INTERIOR), out)
-        got = [c for c in w.persons[LORD].ledger[n:] if c.predicate == kind]
-        assert got, [(c.subject, c.predicate) for c in w.persons[LORD].ledger[n:]]
+        assert _heard(w, d, act, out), kind
         seen.add(kind)
     assert len(seen) == 2
