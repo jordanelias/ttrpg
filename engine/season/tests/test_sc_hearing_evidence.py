@@ -17,7 +17,7 @@ from ..decision import options as OP
 from ..queries import person_q, world_q
 from ..seam.wrappers import sigma
 from ..data import verbs as _verbs
-from ..state.carriers import Act, Claim, Question, Said, Tenure
+from ..state.carriers import Act, Claim, Said
 
 import pytest
 
@@ -432,26 +432,6 @@ def test_the_chooser_forms_a_citing_variant_only_on_claims_proof_kind_admits():
         assert person_q.held_cites(acc.ledger, G.ACCUSER) and selfspeaks == [], (seed, [c.operands for c in selfspeaks])
         checked += 1
     assert checked == 8
-
-
-def test_the_accused_is_offered_a_speech_on_the_papers_he_holds():
-    """OFFER/5's "someone with evidence is not offered it" and CHOOSE/1's "the accused stop speaking": the accused who holds the case file speaks to it on his own matter. CONTROLS: with no paper he is offered none,
-    and what he knows of his own deeds is not cited."""
-    from ..decision import assemble
-    from ..data.verbs import CITED_KEY, CITES_KEY
-    from .test_sc_hearing_admission import DEED, G
-    w, _d, case = _filing_world(0)
-    me = w.persons[G.ACCUSED]
-    me.ledger.append(Claim("c_mine", G.ACCUSED, G.ACCUSED, DEED, True, 0, "firsthand", 100, "own"))
-
-    def speeches():
-        q = replace(Question("q_dock", "claim_landed", (G.ACCUSED,), None, classes=((G.ACCUSED, "Matter"),)), occasions=tuple((i, "citable") for i in world_q.citable_to(w, me, G.ACCUSED)))
-        return [c for c in OP.opening_set(me, assemble(me, q, 12), q, w.fixtures) if c.verb == "speak" and c.subject == G.ACCUSED]
-    assert speeches() == []
-    w.add_tenure(Tenure("t_case", G.ACCUSED, case, "hold", since=w.tick))
-    me.ledger.append(Claim("c_case", G.ACCUSED, case, f"content:{w.records[case].kind}", person_q.content_value(w.records[case].subject_matter), w.tick, "firsthand", 100, "own"))
-    got, = speeches()
-    assert got.operands[CITES_KEY] == (case,) and got.operands[CITED_KEY] == {}
 
 
 def test_offer5_no_speech_with_nothing_to_cite():

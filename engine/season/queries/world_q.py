@@ -65,7 +65,7 @@ from ..data.instruments import ACCORD_FORM, INSTRUMENTS, Form  # noqa: F401  (`F
 from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.verbs import KIND_VERB
 from .person_q import instrument_ground, instrument_parties, kept
-from .person_q import _last_moved, absent_persons, present_persons     # whether a man asked a question still believes his asker beside him (`asked_questions`)
+from .person_q import telling_hearers     # whether a man asked a question still believes his asker beside him (`asked_questions`)
 from ..data.arrangements import determining_arrangement
 from .person_q import cited_said, held_cites      # v17 OFFER/5: what he could cite
 from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
@@ -8823,7 +8823,7 @@ def asked_questions(w: World, p: Person) -> tuple:
     acts: set = set()
     if not any(c.predicate == ASKED_KIND for c in p.ledger):
         return out, frozenset()
-    gone, absent, moved, beside = _believed_gone(p.ledger), absent_persons(p.ledger, p.id), _last_moved(p.ledger, p.id), present_persons(p.ledger, p.id)
+    beside = set(telling_hearers(p.ledger, p.id, w.fixtures)) - _believed_gone(p.ledger)
     for c in p.ledger:
         if c.predicate != ASKED_KIND or c.subject != p.id or c.when < w.tick - 1 or c.chain or c.doer == p.id:
             continue
@@ -8833,8 +8833,7 @@ def asked_questions(w: World, p: Person) -> tuple:
         act = causing_act(w, heard) if heard is not None else None
         if act is None or act.actor == p.id:
             continue
-        # NOR ONE WHOSE ASKER HE NO LONGER BELIEVES BESIDE HIM: he has gone on, or found the man absent, or heard he is dead. An answer is given to his face, so the question would only hold him.
-        if act.actor in gone or act.actor in absent or (moved is not None and moved > (c.when, c.lap) and act.actor not in beside):
+        if act.actor not in beside:     # he has gone on, or found his asker gone, or heard he is dead: an answer is given to a man's face, so the question would only hold his attention
             continue
         pay = act.payload if isinstance(act.payload, dict) else {}
         on = pay.get(TOPIC_OPERAND) or p.id

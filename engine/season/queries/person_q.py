@@ -2789,11 +2789,9 @@ def addressees_of(said) -> tuple:
 
 def peace_letters(p: "Person") -> frozenset:
     """THE WARS `p` HOLDS A PEACE ON BY LETTER (BONDS/4, v17): the `terms` of each `peace_letter` addressed to him that his own ledger says -- a letter gives its reader the text and
-    never the paper. ONLY A WAR HE WAGES OR HAS WAGED (a `commit` of his to it, live or closed): a letter asks nothing of a man with no part in the war, and does not keep him out of
-    it. His own ledger and Tenures, no World: the fold (`loop/effects_information.py::_holds_peace`) and the chooser (`decision/options.py::opening_set`) both ask here."""
-    waged = {t.object for t in p.tenures if t.kind == "commit"}
-    said = (content_said(c) for c in p.ledger) if waged else ()
-    return frozenset(s.get("terms") for s in said if isinstance(s, dict) and s.get(FORM_KEY) == PEACE_LETTER and s.get("terms") in waged and addressed_to(s, p.id))
+    never the paper. His own ledger, no World: the fold (`loop/effects_information.py::_holds_peace`) and the chooser (`decision/options.py::opening_set`) both ask here."""
+    said = (content_said(c) for c in p.ledger)
+    return frozenset(s.get("terms") for s in said if isinstance(s, dict) and s.get(FORM_KEY) == PEACE_LETTER and addressed_to(s, p.id))
 
 
 def addressed_to(said, pid) -> bool:

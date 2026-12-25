@@ -25,14 +25,14 @@ from ..data.rosters import HEAD_SEATS
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.instruments import ACCORD_FORM, INSTRUMENTS, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
-from ..data.fixtures import SUBSISTENCE_WEIGHTS, UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
+from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    ABSENT_PREDICATE, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVER_KIND, COVERT_KINDS, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS,
-    FACTION_BY_PROP, faction_prop_id, refusable, refusing_pole, require_member,
+    ABSENT_PREDICATE, CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS,
+    FACTION_BY_PROP, refusable, refusing_pole, require_member,
 )
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
 # `H-66` sweep rebinds, and `align` reads it there.
@@ -43,7 +43,7 @@ from ..data.verbs import (
     CLASS_SOURCED,      # B23.17: the stamped-class occasions an unclassed row is offered on (`give` on `Held`)
     align,
 )
-from ..data.verbs import ASKED_KIND, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND   # v12 B25.14: the topic an interview carries; the asked question's fan
+from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND   # v12 B25.14: the topic an interview carries; the asked question's fan
 from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND   # B28.06 step 4: what ends a held challenge's liveness (`holds_own_document`)
 from ..gaps import Forbidden, Unspecified
 # B11.21: `agreement` .. `teller_weight` and `belief_contradicts` are `queries/person_q.py`'s now (`loop/witness.py` reads two of them and may not
@@ -112,7 +112,7 @@ if set(REVOCATION_BASES) != _NARROWED_REVOCATION_BASES | _UNNARROWED_REVOCATION_
     raise Unspecified(f"`decision/options.py` narrows revoke formation by {sorted(_NARROWED_REVOCATION_BASES)} and leaves {sorted(_UNNARROWED_REVOCATION_BASES)} unnarrowed, `rosters.yaml: revocation_bases` holds {sorted(REVOCATION_BASES)}")
 
 
-def _kin_wrong(p: Person, referent: str) -> bool:
+def _kin_wrong(p: Person, referent: str, fx: "Fixtures") -> bool:
     """A kinsman is let go only over a wrong; anyone else is not a question of kin."""
     return not any(t.kind == "kin" and t.live and t.object == referent for t in p.tenures) or bool(held_against(p, referent))
 
@@ -161,12 +161,12 @@ def _asked_again(p: Person, records: list) -> frozenset:
     return frozenset(out)
 
 
-def _stocked(p: Person, referent: str) -> bool:
+def _stocked(p: Person, referent: str, fx: "Fixtures") -> bool:
     """One man eats at no larder, so he may always rest himself. Otherwise: his newest claims about the place he stands name no food (every kind that feeds, of those he has news of, is at zero) -> not stocked. No news of food is no claim against it."""
     if referent == p.id and not p.is_cohort:
         return True
     here = containing_rung_of(p)
-    news = {k: v for k, v in (_newest_stores(p, here) if here is not None else {}).items() if k in SUBSISTENCE_WEIGHTS}
+    news = {k: v for k, v in (_newest_stores(p, here) if here is not None else {}).items() if k in fx.get("subsistence_weight")}
     return not news or any(v > 0 for v in news.values())
 
 
@@ -259,8 +259,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             "lacks", "H-156", needs="`verb_table.yaml` verbs only",
             law="IN-26 -- a withheld verb is one the table forms; a name it lacks withholds nothing")
     gone = absent_persons(p.ledger, p.id)    # v17 OFFER/1: who his own newest claim says is not there
-    # and whom he once found absent, with that finding stale: the refusal also taught him that they exist, so without this he would count as known and unseen, and never be sought again
+    # and whom he looked for, never having seen them, before he last travelled: the refusal taught him that they exist, so without this they would count as known and unseen, and never be sought again
     sought = {c.subject for c in p.ledger if c.predicate == ABSENT_PREDICATE and c.source == "firsthand" and not c.chain} - gone
+    if sought:
+        sought -= {getattr(c.value, "who", None) for c in p.ledger if c.predicate == SEEN_PREDICATE}
     # B21d.05: the duty decline's band, read and held to its floor once per call; what it derives from the actor alone is read at most once per
     # call and only when a row needs it (`duty`: whom his ledger names on his faction's seats; `lifted`: grievance per referent; `memo_duty`).
     band = betrayal_band(fx)
@@ -430,7 +432,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             refs = tuple(r for r in refs if r not in papers)
         need = OFFER_NEEDS_BY_VERB.get(verb)
         if need is not None and refs:
-            refs = tuple(r for r in refs if OFFER_NEEDS[need](p, r))
+            refs = tuple(r for r in refs if OFFER_NEEDS[need](p, r, fx))
         # v12 B26.08 (`rosters.yaml: own_faction_declines`): A VERB A PERSON FORMS ONLY ON A REFERENT HIS OWN CLAIMS GIVE ONE FACTION -- `survey`
         # (`person_q.faction_named`, no World). It NARROWS the referents and widens nothing; whether the world agrees stays the fold's.
         if verb in OWN_FACTION_DECLINES:
@@ -630,7 +632,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     hearers = telling_hearers(p.ledger, p.id, fx)
                 if people is None:
                     people = known_persons(p.ledger, p.id)
-                if subject in people and subject not in hearers and subject not in sought:     # `sought`: he looked for him elsewhere and has travelled since, so he may look here (OFFER/1)
+                if subject in people and subject not in hearers and subject not in sought:     # `sought` (above): he may be tried once where he now is (OFFER/1)
                     continue
             # ⚠⚠ A CONTEST NEEDS TWO CLAIMANTS, AND A PERSON IS NOT THEIR OWN ADVERSARY.
             # `move`'s `contain_path` cell keeps the same shape of rule -- *"a node is not a path
@@ -919,14 +921,13 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         # B24.27 (EVID_B edit 6; FI_05_B E-1): AND THE SPEECH THAT CITES, where he holds claims about the matter a speech could be admitted on -- the one variant citing
                         # ALL of them (`held_cites`), each with the `Said` it carries (`CITED_KEY`, copied out of his own ledger now, as `said` is), and the Records he holds whose content names the matter (`held_record_claims`' `subject`, B24.43: a Record's id is cited, its content claim is the reading that names the matter). It rides a plain speech's score terms; what it costs is the room learning the items and their chain (E-7).
                         # NEVER ON HIS OWN PLEA (`subject == p.id`): the ledger arm weighs the opponent's deeds and reads 0.0 where the opponent is the actor (`world_q.proofs`), so a citing variant there is a speech no proof backs.
-                        # ON HIS OWN PLEA HE FILES HIS PAPERS ALONE, never a cover, which would name him: what he knows of his own deeds backs no plea of his.
-                        if cites_of:
+                        if cites_of and subject != p.id:
                             if subject not in held_of_entity:
-                                held_of_entity[subject] = held_cites(p.ledger, subject) if subject != p.id else ()
+                                held_of_entity[subject] = held_cites(p.ledger, subject)
                             cited_held = tuple(c for c in held_of_entity[subject] if c.id in citable)      # NOT `held`: that name is the person's titles above (`OWN_TITLE_DECLINES`), read by every later verb of this call
                             if records is None:
                                 records = held_record_claims(p, tick, decay)
-                            kept = tuple(dict.fromkeys(c.subject for c in records if c.subject in citable and _content_answer(c, "subject") == subject and content_kind(c) != COVER_KIND))      # B24.43: the Records he holds whose content names the matter
+                            kept = tuple(dict.fromkeys(c.subject for c in records if c.subject in citable and _content_answer(c, "subject") == subject))      # B24.43: the Records he holds whose content names the matter
                             if cited_held or kept:
                                 out.append(Candidate(verb, subject, operands={**c_ops, CITES_KEY: tuple(c.id for c in cited_held) + kept, CITED_KEY: {c.id: cited_said(c) for c in cited_held}}))
     return out
@@ -2197,9 +2198,8 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None)
     # `world_q.bound_to`'s reading, not his to know here.
     if ACCORD_FORM in forms and not any(t.kind == "hold" and t.live and t.object == HEAD_SEATS[0] for t in p.tenures):
         forms = tuple(f for f in forms if f != ACCORD_FORM)
-    # AND NOT TO HIS OWN SIDE: a man his own claims give a faction he holds a seat of. An accord is drawn on no war (`_eff_covenant`).
-    mine, held = {faction_prop_id(f) for f in office_factions(p)}, SeatHolders(p.ledger)
-    ours = {who for who in {b.get("to") for b in bags} if faction_named(p.ledger, who, held) in mine} if wars else frozenset()
+    # AND NOT TO HIS OWN SIDE: a man his own ledger names on a seat of a faction he holds a seat of. An accord is drawn on no war (`_eff_covenant`).
+    ours = officers_named(p, office_factions(p)) if wars else {}
     return [b if f is None else {**b, FORM_KEY: f} for b in bags for f in forms
             if (b.get("subject") in wars and b.get("to") not in ours if f in PEACE_FORMS else f != ACCORD_FORM or b.get("subject") not in wars)]
 
@@ -2289,7 +2289,7 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     # BE WITH HIM (`tell`, `lie`: `VerbRow.with_operands`) FANS OVER THE ASKER ALONE -- he answers the man who asked, or keeps silent (the chooser forms the act or
     # does not). Read off the class and the cell, never a verb or source name; a question carrying no `Asker` is untouched. A held Record adds no other addressee.
     # The verbs that answer (`rosters.yaml: occasion_answers`, `asked`) and no other: a question put to him does not keep him from handing over a paper or arguing with somebody else.
-    askers = q.referents_for(ASKER_CLASS) if row.verb in OCCASION_ANSWERS["asked"]["answered_by"] else ()
+    askers = q.referents_for(ASKER_CLASS) if row.verb in OCCASION_ANSWERS[ASKED_SOURCE]["answered_by"] else ()
     answering = bool(askers) and any(n in row.with_operands() for n in fan)
     if answering:
         people = askers

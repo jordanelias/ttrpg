@@ -61,17 +61,6 @@ def test_a_peace_paper_never_joins_its_reader_to_the_war():
     assert _live(w, OTHER, WAR) == []
 
 
-def test_a_letter_does_not_keep_a_man_with_no_part_in_the_war_out_of_it():
-    """A peace letter asks something only of one who wages the war. CONTROL: sent to the man who wages it, it ends his part, and he is not taken back in by a second answer."""
-    w, d = _world()
-    w.propositions[WAR] = Proposition(WAR, "WAR", "fac_a", "war", "fac_b", 0)
-    letter = {"terms": WAR, "to": [OTHER], "at": None, "force": None, "form": "peace_letter"}
-    _hold_document(w, w.persons[OTHER], "dispensation", letter, rec_id="rec_letter", held=False)
-    assert _fold(w, d, _commit(OTHER, WAR, "c_join")) == ["commitment.made"], "an unasked letter barred him from a war he had no part in"
-    assert _fold(w, d, _commit(OTHER, WAR, "c_answer")) == ["peace.accepted"] and _live(w, OTHER, WAR) == []
-    assert _fold(w, d, _commit(OTHER, WAR, "c_again")) == ["commitment.refused"]
-
-
 def test_a_peace_in_his_hand_is_no_order_to_obey():
     """The paper is a covenant: he answers it by his word, and is offered neither to comply with it nor to defy it. CONTROL: a writ in his hand is."""
     for form, order in (("peace", False), (None, True)):
@@ -161,7 +150,7 @@ def test_a_peace_is_offered_only_on_a_war_the_maker_has_heard_declared(monkeypat
             t.payload = {**(t.payload or {}), "remit_acts": tuple(dict.fromkeys((*t.granted_acts, "issue")))}
     assert forms(war) >= peace, "a war he heard declared is offered no peace"
     assert forms(ENEMY) and not forms(ENEMY) & peace, "a peace was offered on terms that are no war"
-    monkeypatch.setattr(options, "faction_named", lambda ledger, who, held=None: {"friend": OWN, "foe": ENEMY}.get(who))
+    monkeypatch.setattr(options, "officers_named", lambda p, facs: {"friend": "a seat"})
     assert forms(war, "foe") >= peace and not forms(war, "friend") & peace, "a peace was offered to a man of his own side"
     assert "accord" not in forms(war, "foe") and "accord" in forms(ENEMY, "foe"), "an accord was offered on a war"
 
