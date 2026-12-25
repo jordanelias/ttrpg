@@ -8644,7 +8644,7 @@ rows:
 
   - id:        H-1245
     tier:      1
-    hole:      "HOW MUCH OF A BODY'S HEADROOM ONE `tend` HEALS (R04.c2d, B37p.04; CP-T10-04 items 3, 4). `Fixtures tend_share`, read by `loop/effects_combat.py::_eff_tend` only: the share of the headroom to the person's own `body_ceiling` that lands, floored, then the band's share of it. 1.0 is the whole headroom (the control, the behaviour before this row). The source gives 0.5 and no rule for it."
+    hole:      "HOW MUCH OF A BODY'S HEADROOM ONE `tend` HEALS (R04.c2d, B37p.04; CP-T10-04 items 3, 4). `Fixtures tend_share`, read by `loop/effects_combat.py::_eff_tend` only: the share of the headroom to the person's own `body_ceiling` that lands, floored but at least 1 while a gap is open (v17 GOODS/2), then the band's share of it, rounded up. 1.0 is the whole headroom (the control, the behaviour before this row). The source gives 0.5 and no rule for it."
     kind:      "NUMBER"
     owner:     "Jordan (the pace of mending)"
     grade:     "assumption"

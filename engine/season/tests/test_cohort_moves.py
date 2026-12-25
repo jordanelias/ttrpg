@@ -11,6 +11,7 @@ import pytest
 
 from ..boot.realm import build_realm
 from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.matrix import Step
 from ..data.rosters import COHORT_MOVES
 from ..decision import assemble
 from ..decision.options import opening_set
@@ -117,3 +118,32 @@ def test_a_named_person_migrates_with_no_need():
     w, p = _placed()
     p.weight = 1
     assert "migrate" in _formed(w, p.id)
+
+
+def test_a_cohort_the_larder_above_its_town_failed_may_move_for_as_long_as_it_goes_short():
+    """MATTER's own shortfall, no claim planted: the territory's larder feeds the town and runs dry, so the dearth is reported about the territory and the cohort holds no claim about where it stands. It is
+    hungry all the same, that season and the next, which nothing reports again; fed again, it stays. CONTROL: the same world with a full larder offers no `migrate`."""
+    from ..data.matrix import WriteClass
+    from ..loop.driver import SeasonDriver, mint_token
+    w, p = _placed()
+    here = world_q.place_of(w, p.id)
+    above = world_q.ancestry(w, here)[1]
+    d = SeasonDriver(w)
+
+    def season(stock):
+        for r in w.rungs.values():
+            r.stores = {}
+        w.rungs[above].stores = {k: n * stock or 1 for k, n in world_q.demanded(w, above).items()}
+        for s in w.sites.values():
+            s.condition = 0                                                          # nothing is grown, so the larder is the whole of it
+        w.tick += 1
+        events = d.matter(mint_token(w, WriteClass.MATTER), [])
+        w.step = Step.WITNESS
+        d.witness(mint_token(w, WriteClass.INTERIOR), events)
+        return "migrate" in _formed(w, p.id)
+
+    assert not season(10) and p.id not in w._subsistence_shortfall, "control failed -- a fed cohort was offered the road"
+    for n in range(2):
+        assert season(0), n
+        assert world_q.short_here(w, p) is None and p.id in w._subsistence_shortfall, "fixture: the dearth was reported about the town itself"
+    assert not season(10)

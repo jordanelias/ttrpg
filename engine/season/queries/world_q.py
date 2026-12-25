@@ -8145,7 +8145,8 @@ def place_destroyed(w: World, pid: str) -> bool:
 
 def uprooted(w: World, p: Person) -> bool:
     """IS `p` HUNGRY, HOMELESS OR IN DANGER (Jordan, 2026-12-24, ruled: the common people move only then) -- three facts that already stand, read off `p`'s own ledger and edges:
-      * HUNGRY: `short_here`, the complaint's and the riot's own test (a recent shortfall claim about where he stands);
+      * HUNGRY: he went short at the last MATTER (`World._subsistence_shortfall`: his own empty belly, which he knows with no claim), or `short_here`, the complaint's and the riot's test (a recent
+        shortfall claim about where he stands). The claim alone misses most of the hungry: MATTER reports a dearth once, about the larder that ran dry, and that is often his duchy's and not his town's;
       * HOMELESS: no live `contain` (where he is) or no live `reside` (`lives_in`, where he lives) -- a razing closes both; or lodged off the ground he lives on (a Partial `migrate`
         moves `contain` and leaves `reside`, and he may settle from where he stands);
       * IN DANGER: his recent ledger (`short_here`'s window) holds a `march.declared` claim about the ground he stands or lives on, that rung or one above it -- an army has
@@ -8154,7 +8155,7 @@ def uprooted(w: World, p: Person) -> bool:
     [ASSUMPTION; medium; Jordan to correct: "in danger" is a march heard of on his ground, whoever's army it is; a
     wound, a plague or a ravaged site is not counted. Revert: drop the term, `OCCASION_TERMS`' `uprooted` and the `occasion_answers` row.]"""
     here, home = containing_rung_of(p), lives_in(p)
-    if here is None or home is None or short_here(w, p) is not None:
+    if here is None or home is None or p.id in w._subsistence_shortfall or short_here(w, p) is not None:
         return True
     if home not in ancestry(w, here) and here not in ancestry(w, home):
         return True
