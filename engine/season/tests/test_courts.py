@@ -179,16 +179,26 @@ def test_two_courts_of_one_seat_and_place_are_two(monkeypatch):
     assert [x["due_day"] for x in w.dates.values()] == [40, 60]
 
 
-def test_a_judge_far_off_rides_to_the_court_he_is_called_to_and_judges_the_day_he_arrives(monkeypatch):
-    """The chooser's own part: the road to the court comes before anything he would rather do, and what he will do at it is chosen from the road."""
+@pytest.mark.parametrize("seated", [False, True])
+def test_a_judge_far_off_rides_to_the_court_he_is_called_to_and_judges_the_day_he_arrives(monkeypatch, seated):
+    """The chooser's own part: the road to the court comes before anything he would rather do, and what he will do at it is chosen from the road. A player in his seat who takes the
+    whole offer does the same, having been shown the road first."""
     from ..boot.chooser import chooser
+    from ..harness.play_surface import seen_at
+    from ..boot.chooser import seat_space
     from ..harness.flat_fold import journeys_arrive
     journeys_arrive(monkeypatch)
     w = _town(monkeypatch)
     _seat_a_judge(w, OUTSIDER)
     _stands(w, OUTSIDER, ELSEWHERE)
     _knows(w, OUTSIDER, PARTY)
-    d, real, done = SeasonDriver(w), chooser(w, verbs=frozenset({"move", "determine"})), []
+    verbs, shown = frozenset({"move", "determine"}), []
+
+    def whole(sheet):
+        shown.append([(r.candidate.verb, r.candidate.subject, r.reach.form) for r in seen_at(w, sheet, verbs)[2].rows])
+        assert len(shown[-1]) == len(sheet.candidates), "the rows shown are the ones a pick names"
+        return range(len(sheet.candidates))
+    d, real, done = SeasonDriver(w), seat_space(w, whole, verbs) if seated else chooser(w, verbs=verbs), []
 
     def choose(p, v, s, ask):
         if p.id == DUKE:
@@ -199,6 +209,7 @@ def test_a_judge_far_off_rides_to_the_court_he_is_called_to_and_judges_the_day_h
         done.extend((d.day, a.verb, a.day) for sc in out for a in sc.acts)
         return [sc for sc in out if any(a.verb in ("move", "determine") for a in sc.acts)]
     d.season(choose, None, contest_max_depth=1)
+    assert not seated or ("move", VENUE, "road") in [rows[0] for rows in shown if rows], shown
     assert _judged(w)[0] == (OUTSIDER, 40), _judged(w)
     his = [(a.verb, a.day) for a in w.acts if a.actor == OUTSIDER]
     assert ("move", 19) in his and [e.day for e in w.log if e.kind == "travel.moved"][:1] == [40], (his, done)

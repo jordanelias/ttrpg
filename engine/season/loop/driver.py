@@ -20,6 +20,7 @@ from ..data.days import ROAD, season_days, stretch_days
 from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED
 from ..data.verbs import VERB_TABLE, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
+from ..state.attribution import causing_act
 from ..state.carriers import Act, Event, put_off, subject_of
 from ..state.containment import home_map
 from ..state.gate import Token
@@ -255,7 +256,7 @@ class SeasonDriver:
         # SEASON-LOCAL, UNLIKE `resolved` / `act_of` ABOVE (and the Scene store in `World.acts`): those are the fold's
         # cumulative record and R3 depends on them crossing seasons, while a scene budget and a
         # "when did this person last deliberate" stamp reset at the season boundary by definition.
-        # `season()` clears them, all but the noes in `_refused` (v17 M.D3).
+        # `season()` clears them, and reads the noes of `_refused` back from the log (v17 M.D3).
         # ---------------------------------------------------------------------
         self.lap: int = 0
         # v17 M.C: THE CURRENT DAY (`data/days.py`), held here and by no carrier: `stamp_day` writes it on what happened.
@@ -311,6 +312,18 @@ class SeasonDriver:
         # M.D2: and where the day left them, for a day after it on which nothing was folded; and who was on what road, for whoever wrote to him.
         homes, roads = home_map(w), {pid: w.persons[pid].under_way for pid in riding}
         w._kept_days[day] = {**homes, **riding}, cache.build_tenure_index(w), homes, roads
+
+    def _noes(self) -> dict:
+        """v17 M.D3: `_refused`'s entries for every meeting a person has said no to, `{the one refused: {refusal_key: (...)}}`, the latest no on a matter standing. Which of them news has
+        lifted since is `loop/deliberate.py::_closed_by_refusal`'s to say, from the ledger."""
+        w, noes = self.w, {}
+        for e in w.log:
+            a = causing_act(w, e) if e.kind == APPROACH_REFUSED else None
+            if a is None or a.after is not None or (key := refusal_key(a.verb, subject_of(a), a.payload, a.via)) is None:
+                continue
+            first = next(f for f, last in (stretch_days(w.fixtures, n) for n in range(int(w.fixtures.get("season_laps")))) if a.day <= last)
+            noes.setdefault(a.actor, {})[key] = (subject_of(a), _other_of(a), e.emitted_at, a.day, first, True)
+        return noes
 
     def _give_back(self, sc) -> None:
         """What `sc` spent of its actor's two fives is his again: it did not happen, or the rules turned it away."""
@@ -411,7 +424,8 @@ class SeasonDriver:
         self._lent = {}
         # v17 M.D3: A PERSON'S NO IS KEPT ACROSS SEASONS: it stands until news of the matter reaches the one refused, and a season's end is no news. A rule's refusal is let go with the
         # season, as it was, since a rule may count by the season (`march`'s cap) and nobody makes news of the count starting again.
-        self._refused = {pid: noes for pid, bars in self._refused.items() if (noes := {k: v for k, v in bars.items() if v[-1]})}
+        # It is read back from the log, so a season opened on a saved world remembers what the unbroken run does.
+        self._refused = self._noes()
         # G2 / `04 §C.1`: ONE TOKEN PER BARRIER, MINTED HERE, PASSED IN, NEVER KEPT. Each is built
         # inline in the call so no local outlives its step -- the pseudocode's `drop` is the end of
         # the expression. DELIBERATE, below, is the one step called with none.

@@ -292,9 +292,9 @@ def seen_at(w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> tuple:
     tick), his `Situation` and his `Offer` over the `fx` and `draw` the chooser was built with, rows in the sheet's own order (`DevelopmentSheet.asked_index`). The one place
     the transcript and `surface_trace` read the two readers, so they cannot show different things. Reads `w`, writes nothing."""
     p = interior_of(w.persons[sheet.person_id], w.tick, w.fixtures.claim_decay())
-    v = sheet.view
+    v, allow = sheet.view, Allowance.of(sheet.budget, w.fixtures)
     return (p, situation(p, v, lambda: sheet.budget),
-            offer(p, v, w.fixtures, resolvable_verbs() if verbs is None else verbs, draw_factory(w.world_seed, lambda: w.tick), sheet.asked_index, Allowance.of(sheet.budget, w.fixtures).reach))
+            offer(p, v, w.fixtures, resolvable_verbs() if verbs is None else verbs, draw_factory(w.world_seed, lambda: w.tick), sheet.asked_index, allow.reach, allow.court))
 
 
 def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> list:

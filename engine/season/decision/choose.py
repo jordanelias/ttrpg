@@ -1180,11 +1180,17 @@ def make_chooser(fx: "Fixtures", mint: Callable[[str, str, str], str],
         q = getattr(v, "question", None)
         if q is None:
             return []
-        ranked, allow = rank(p, v), ask_budget()
-        if getattr(allow, "court", None) is not None:       # v17 M.D6: the road to a court he is called to comes before anything he would rather do; a player may leave it out
-            ranked.insert(0, Candidate("move", allow.court, {"to": allow.court}))
-        return release(p, ranked, allow, fx, mint, q)
+        allow = ask_budget()
+        return release(p, road_to_court(rank(p, v), getattr(allow, "court", None)), allow, fx, mint, q)
     return choose
+
+
+def road_to_court(ranked: list, court: Optional[str]) -> list:
+    """`ranked` with the road to `court` before anything he would rather do (v17 M.D6; `Allowance.court`, the place of a sitting he is called to and must set out for in this stretch, `None`
+    where there is none). It is weighed by nothing. A player is shown it first in his offer and may leave it out (`decision/sheet.py`)."""
+    if court is not None:
+        ranked.insert(0, Candidate("move", court, {"to": court}))
+    return ranked
 
 
 def _scruple_strikes(p: Person, c: Candidate, margin: float, fx: "Fixtures", draw) -> bool:

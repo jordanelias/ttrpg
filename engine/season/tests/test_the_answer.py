@@ -90,6 +90,19 @@ def test_the_no_stands_into_the_next_season_until_somebody_elses_news(news, aske
     assert len(r.events(APPROACH_REFUSED)) == 1 + asked_again
 
 
+def test_the_no_stands_in_a_saved_game_as_in_one_played_on():
+    """The world saved after the season of the no and read back is asked nothing again, and ends as the one that was never saved."""
+    ask = lambda w: lambda pid, lap: [_tie(A, B, w.tick)] if pid == A and lap == 0 else []
+    w = _town()
+    _grudge(w, B, A)
+    r = Run(w, ask(w)).season()
+    saved = decode(encode(w)).world
+    r.season()
+    again = Run(saved, ask(saved)).season()
+    assert len(r.events(APPROACH_REFUSED)) == len(again.events(APPROACH_REFUSED)) == 1
+    assert saved.content_hash() == w.content_hash()
+
+
 def test_with_no_day_left_the_answer_is_another_day_and_the_count_falls_only_when_it_is_held():
     w = _town()
     r = Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else _busy(B, 18) if pid == B else []) if lap == 0 else []).season()

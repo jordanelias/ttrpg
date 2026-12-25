@@ -67,7 +67,7 @@ from ..queries.person_q import (
 from ..queries.person_q import account as _account
 from ..state.carriers import Candidate, Claim, Person, PersonInterior, Question, View, fade_of, frozen
 from ..state.ledgers import present_confidence
-from .choose import TERM_NAMES, Ranked, _believed_chance, _payload_of, make_ranker, release
+from .choose import TERM_NAMES, Ranked, _believed_chance, _payload_of, make_ranker, release, road_to_court
 from .budget import row_reach
 from .options import ledger_weigh, own_state_declines, seat_of
 
@@ -209,7 +209,7 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
                 raise Forbidden(f"{p.id}'s pick of question {at} is not one of the {len(v.questions)} asked of him", "IN-47 rule 1", law=_LAW)
         if at > 0:
             q = v.questions[at]
-        cands = rank(p, _asked_on(v, q) if at > 0 else v)
+        cands = road_to_court(rank(p, _asked_on(v, q) if at > 0 else v), getattr(n, "court", None))
         sheet = DevelopmentSheet(p.id, v, q, tuple(copy.deepcopy(c) for c in cands), n, frozen(p.capability),
                                  frozen(recognised(p, p.pursuits)), tuple(p.stance), frozen(p.conviction),
                                  frozen(p.scar), p.body, frozen(p.attributes), p.thread_sensitivity, p.heritage,
@@ -327,12 +327,13 @@ class Offer:
 
 
 def offer(p: PersonInterior, v: View, fx: Any, verbs: Optional[frozenset] = None,
-          draw: Optional[Callable[[str, str], Any]] = None, asked_index: int = 0, reach: Callable[..., Reach] = row_reach) -> Offer:
+          draw: Optional[Callable[[str, str], Any]] = None, asked_index: int = 0, reach: Callable[..., Reach] = row_reach, court: Optional[str] = None) -> Offer:
     """WHAT HE MAY DO: the rows `make_ranker(fx, verbs, draw)` orders for him, each with the terms its `watch` hook reported, his believed odds and how
     it reaches (its form and days), and the verbs his own state withheld. `fx`, `verbs` and `draw` are the ones the chooser was built with (`rank` needs `fx`; a different `verbs`
     or `draw` is a different offer, as `development_space` says); the source's `offer(p, v)` has no way to reach them. Forms nothing, ranks nothing of its
     own, and writes nothing. A View with no question offers nothing. `asked_index` is `DevelopmentSheet.asked_index`: the rows in the order `development_space`
-    gave that pick (ranked on `v.questions[asked_index]`), so `[i]` is the index a pick names. `reach` is his allowance's own (`Allowance.reach`), else what the row alone says."""
+    gave that pick (ranked on `v.questions[asked_index]`), so `[i]` is the index a pick names. `reach` is his allowance's own (`Allowance.reach`), else what the row alone says; `court` his allowance's too: the road to a sitting
+    he is called to is the first row, with terms of 0, since nothing weighed it."""
     q = getattr(v, "question", None)
     if q is None:
         return Offer((), ())
@@ -341,11 +342,12 @@ def offer(p: PersonInterior, v: View, fx: Any, verbs: Optional[frozenset] = None
         v = _asked_on(v, q)
     watched: list = []
     order = make_ranker(fx, verbs, draw, lambda _p, _q, ranked, terms, sampled: watched.append((ranked, terms)))(p, v)
+    order = road_to_court(order, court)
     terms_of = {id(c): t for c, t in zip(*watched[-1])} if watched else {}
     odds = getattr(v, "odds", None)
     asked = tuple(v.questions)
 
-    rows = tuple(OfferRow(copy.deepcopy(c), _occasion_of(asked, c.subject), tuple(terms_of[id(c)]),
+    rows = tuple(OfferRow(copy.deepcopy(c), _occasion_of(asked, c.subject), tuple(terms_of.get(id(c)) or (0.0,) * len(TERM_NAMES)),
                           None if odds is None else _believed_chance(p, c, odds), reach(c.verb, _payload_of(c), seat_of(p, c))) for c in order)
     withheld = tuple(WithheldRow(*d) for d in dict.fromkeys(own_state_declines(p, v, q, fx)) if verbs is None or d[0] in verbs)
     return Offer(rows, withheld)
