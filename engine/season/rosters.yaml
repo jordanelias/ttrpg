@@ -5772,8 +5772,8 @@ rosters:
   # rows are appended at the end of the block. While `occasion_steps` is 0 (the control) only the two import refusals and `narrows:` (formation) read it; the term (B48.03) returns 0.0 first.
   # D-8: an occasion whose worth regard already carries (`disputes_held`, `plot_targets`, `wounded_with`, and any later accusable stamp) is answered
   # through `regard_sign`, never rostered here. D-6: a producer is rostered only if its ids come from his own ledger or his own edges (the store
-  # asked only to class or gate an id); the producers that name ids by reading the world's stores (`recalls`, `challenges_heard`,
-  # `works_sites` (R08.in/1 gives `challenges_heard`, `works_sites` and the works records the rows `challenge` and `works`, drafted: the exceptions to this rule), `war_fields`, `grievance_creeds`, `claim_creeds`, `detainees_held`, and, read by the step-0 critic, `matters_awaiting` (the docket's
+  # asked only to class or gate an id); the producers that name ids by reading the world's stores (`challenges_heard`,
+  # `works_sites` (R08.in/1 gives `challenges_heard`, `works_sites` and the works records the rows `challenge` and `works`, drafted: the exceptions to this rule; so is `recall`, v17 PROMPTS/6, whose seats are read off the store), `war_fields`, `grievance_creeds`, `claim_creeds`, `detainees_held`, and, read by the step-0 critic, `matters_awaiting` (the docket's
   # "no date yet" test) and `war_targets` (`opinion_of` folds other persons' commit edges)) have no row, and are L1-R1 instances (B48.02's step-0 table).
   # [ASSUMPTION; medium; Jordan to correct; revert: delete a row; the block's absence is `{}`.]
   occasion_answers:

@@ -5729,7 +5729,12 @@ def peace_offered(w: World, p: Person) -> tuple:
     if not wars:
         return ()
     accepted = {c.subject for c in p.ledger if c.predicate == PEACE_ACCEPTED_KIND}     # the claim names the `commit` given up, not the war
-    offered = set(peace_letters(p)) | {t.object for t in w.tenures if accepted and t.id in accepted}
+    offered = set(peace_letters(p))
+    for t in w.tenures if accepted else ():       # BY THE OTHER SIDE: an ally's own acceptance offers `p` nothing
+        if t.id in accepted and t.object in wars and t.subject in w.persons:
+            theirs = side_in(w, w.persons[t.subject], t.object)
+            if theirs is None or theirs != side_in(w, p, t.object):
+                offered.add(t.object)
     for t in p.tenures:
         rec = w.records.get(t.object) if t.kind == "hold" and t.live else None
         said = rec.subject_matter if rec is not None and rec.kind == "dispensation" else None

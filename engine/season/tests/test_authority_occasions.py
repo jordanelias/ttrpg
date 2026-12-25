@@ -220,6 +220,9 @@ def test_a_peace_offered_is_a_reason_to_leave_the_war():
     d2.witness(mint_token(heard, WriteClass.INTERIOR), out)
     q = heard.persons[ISSUER]
     assert world_q.peace_offered(heard, q) == (WAR,), "an acceptance heard is an offer to him"
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(world_q, "side_in", lambda _w, _p, _war: "fac_a")
+        assert world_q.peace_offered(heard, q) == (), "control: one of his own side accepting offers him nothing"
     rank, name, _worth = _best(heard, q, "release", WAR)
     assert rank < 3 and name == "peace_offered", (rank, name)
 
