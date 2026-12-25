@@ -37,8 +37,6 @@ from .resolve import PERSON_DEMANDED
 
 
 # -- NAM-1 (v17 W02): WHO A NEW PERSON IS CALLED ------------------------
-# ⚠ TO MOVE INTO `data/files.py` once card X, which holds that file, has merged.
-NAMES_YAML = files.REFERENCES_DIR / "names_by_heritage.yaml"
 NAME_PARTS = ("given", "family")
 
 
@@ -46,7 +44,7 @@ NAME_PARTS = ("given", "family")
 def name_lists() -> dict:
     """`{heritage: {"given": [...], "family": [...]}}` from `references/names_by_heritage.yaml`. Refused: a key set
     that is not the registry's five heritages, a row that is not the two lists, an empty list, a name twice in one."""
-    raw = load_yaml(NAMES_YAML.read_text(encoding="utf-8")) or {}
+    raw = load_yaml(files.NAMES_BY_HERITAGE_YAML.read_text(encoding="utf-8")) or {}
     ok = set(raw) == set(HERITAGES) and all(
         isinstance(row, dict) and set(row) == set(NAME_PARTS)
         and all(isinstance(v, list) and v and all(isinstance(n, str) and n for n in v) and len(set(v)) == len(v)

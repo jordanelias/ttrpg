@@ -88,10 +88,10 @@ def test_the_walk_climbs_to_the_territory_and_no_higher():
 
 
 def test_a_names_file_short_of_a_heritage_is_refused(monkeypatch, tmp_path):
-    text = census.NAMES_YAML.read_text(encoding="utf-8")
+    text = files.NAMES_BY_HERITAGE_YAML.read_text(encoding="utf-8")
     short = tmp_path / "names.yaml"
     short.write_text(text[:text.index("\nschoenlander:")], encoding="utf-8")
-    monkeypatch.setattr(census, "NAMES_YAML", short)
+    monkeypatch.setattr(files, "NAMES_BY_HERITAGE_YAML", short)
     with pytest.raises(Unspecified):
         census.name_lists.__wrapped__()
 
