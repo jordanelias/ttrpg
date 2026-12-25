@@ -573,7 +573,7 @@ def test_exchange_between_unlike_settlements():
     assert (ops["from"], ops["to"], ops["kind"], ops["return_kind"]) == (S.GRANARY, S.HUNGRY, "grain", "salt")
     before = {r: dict(w.rungs[r].stores) for r in (S.GRANARY, S.HUNGRY)}
     tot = {k: _total(w, k) for k in ("grain", "salt")}
-    out = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="ex_unlike", actor=S.STEWARD, verb="exchange", payload={**ops, "subject": ops["to"]}))
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="ex_unlike", actor=S.STEWARD, verb="exchange", payload={**ops, "subject": ops["to"]}), Resolution("Success", {}))
     assert "exchange.made" in [e.kind for e in out], [e.kind for e in out]
     assert w.rungs[S.HUNGRY].stores["grain"] - before[S.HUNGRY].get("grain", 0) == ops["amount"] == before[S.GRANARY]["grain"] - w.rungs[S.GRANARY].stores["grain"]
     assert w.rungs[S.GRANARY].stores["salt"] - before[S.GRANARY]["salt"] == before[S.HUNGRY]["salt"] - w.rungs[S.HUNGRY].stores["salt"] > 0

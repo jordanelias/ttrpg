@@ -9169,7 +9169,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     from .test_task_draw import _load
     armed = {v for v, r in GRADED_TASKS.items() if r.get("armed_by") == "task_draw_arm"}
     assert armed == {
-        "carry", "commit", "conceal", "covenant", "craft", "create_record", "exchange", "forge", "forgive", "marshal", "reconstruct",
+        "carry", "commit", "conceal", "covenant", "craft", "create_record", "forge", "forgive", "marshal", "reconstruct",     # v17 REFUSE/4: `exchange` left, contested by the other holder
         "recruit", "requisition", "restore", "survey", "tend", "thread_read", "transfer", "work",
         "assign_troops", "disband_unit", "discharge_troops", "form_unit", "order_unit",     # R04.c4/2 (PR #750): the levy's and the unit's acts are drawn
         "comply", "evade / defy",                                                           # R04.c3 (PR #752): B28.03, obeying and defying a writ are drawn

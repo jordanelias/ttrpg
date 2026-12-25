@@ -93,7 +93,7 @@ from ...data.verbs import RESTIVE_CLASS                                   # v16 
 from ...epistemic import NOTICE_ROLL, place_concealment, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
 from ...gaps import InstrumentDefect, Unspecified
-from ...loop.sides import _contests_of, seat_named_by, sides_of
+from ...loop.sides import _contests_of, keeper_opposed, seat_named_by, sides_of
 from ...data.verbs import CITES_KEY, CONCLUDED_KEY                         # B26.13: the conclusion an act carries and the claims it cites (`proofs` from its roots)
 from ...queries.person_q import cited_roots                               # B26.13: the independent roots among a conclusion's cites
 from ...queries.person_q import (BEARING_PARTS, grievance_fade, OPINION_MAX, believed_capability, believes, bearing, claim_origin, conflict, contradicts, false_items, held_cites, holds_dispute, proof_kind, stance_toward,
@@ -872,6 +872,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         counts.update(clarity=_clarity_of(w, subject), deference=_deference_of(w, claimants[0], subject))
     if _tenders_a_document(verb):                                              # B28.02: a tender is made harder by terms the receiver takes ill (OBS member 19)
         counts.update(unwelcome=_unwelcome_of(w, subject, act))
+    if _strikes_a_bargain(verb):                                                # REFUSE/4: a bargain is made harder by asking more than the goods are worth where they go
+        counts.update(unfair=_unfair_of(w, act))
     if carriage is not None:                                                    # B28.04: a petition is made harder by the matters already before the room (OBS member 23)
         counts.update(backlog=_world_q.venue_backlog(w, carriage[0]))
     if _obeys_a_writ(verb):                                                     # B28.03: an obedience is made harder by what the writ's making asks against his own pursuits (OBS member 14)
@@ -1628,6 +1630,30 @@ def _unwelcome_term(fx: Any, facts: dict) -> dict:
     return _weighing("unwelcome", float(facts.get("unwelcome") or 0.0), fx.get("unwelcome_step"))
 
 
+def _strikes_a_bargain(verb: str) -> bool:
+    """IS AN ACT OF `verb` A BARGAIN WITH THE KEEPER OF A STORE (REFUSE/4)? Read off its prize's row (`opposed_by: keeper`, `loop/sides.py::keeper_opposed`), never a verb's name."""
+    row = VERB_TABLE.get(verb)
+    return row is not None and bool(row.contests) and keeper_opposed(row.contests)
+
+
+def _unfair_of(w: Any, act: Any) -> float:
+    """HOW FAR WHAT THE TRADER ASKS EXCEEDS WHAT HIS GOODS ARE WORTH TO THE OTHER PLACE (REFUSE/4), in [0, 1): `1 - par / asked`, `par` the return the other place's own prices give for his
+    `amount` (`world_q.price_of`, the prices `_eff_exchange` settles at, unrounded) and `asked` his `return_amount`. 0 where he asks par or less, where the place puts no price on what he
+    asks for (a glut), and for no act or an operand that is no number of a priced thing (the fold's to refuse)."""
+    pay = act.payload if act is not None and isinstance(act.payload, dict) else {}
+    place, amount, asked = pay.get("to"), pay.get("amount"), pay.get("return_amount")
+    if place not in w.rungs or any(isinstance(n, bool) or not isinstance(n, int) or n <= 0 for n in (amount, asked)):
+        return 0.0
+    price_given, price_asked = (_world_q.price_of(w, place, pay.get(k)) for k in ("kind", "return_kind"))
+    return max(0.0, 1.0 - amount * price_given / (asked * price_asked)) if price_asked else 0.0
+
+
+def _unfair_term(fx: Any, facts: dict) -> dict:
+    """`unfair`: a bargain that asks more than it gives is the harder to strike (REFUSE/4): `unfair_step x` the excess `_unfair_of` read (`facts["unfair"]`; 0 where the record's builder read
+    none). Not listed at `unfair_step` 0 (the control; 1.0 ships)."""
+    return _weighing("unfair", float(facts.get("unfair") or 0.0), fx.get("unfair_step"))
+
+
 def _room_carried_to(w: Any, verb: str, actor: str, petition: Optional[str]) -> Optional[tuple]:
     """THE ROOM A CARRIED PETITION IS PUT BEFORE, `(venue, arrangement row)` (B28.04, S1-D §1): `world_q.petition_venue` for the petition `petition`, for a verb
     `rosters.yaml: petition_carried` names (`data/verbs.py::PETITION_CARRIED`), never a verb's name. `None` for any other verb, for no petition and for no room (the effect then declines, so
@@ -1766,7 +1792,7 @@ OBSTACLE_TERMS = _bound_to({fn.__name__[1:-len("_term")]: fn for fn in (
     _capability_term, _cross_chain_term, _faction_power_term, _rival_tie_term, _opinion_of_faction_term, _invitee_tie_to_target_term, _regard_of_target_term,
     _ruin_term, _wound_term, _watch_term, _deed_band_term, _distance_term, _establishment_term, _dissent_term,
     _clarity_term, _deference_term, _unwelcome_term, _grievance_term, _scar_term,
-    _garrison_term, _backlog_term, _violated_term, _cross_pressure_term, _divergence_term)},      # v16 B38.84; B28.04; B28.08; B28.09
+    _garrison_term, _backlog_term, _violated_term, _cross_pressure_term, _divergence_term, _unfair_term)},      # v16 B38.84; B28.04; B28.08; B28.09
                            "obstacle_terms", members=obstacle_bound("host"))
 
 PROCEEDING_ROLE = "social_contest.proceeding"   # the composition row whose module supplies the `bound: module` members (registered at B24p.12)

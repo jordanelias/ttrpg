@@ -9883,6 +9883,20 @@ rows:
     cite:      "`tests/test_strife_flows.py` (the S4 tests) runs the shipped value; the other arms have not been run"
     source:    "workplan v17 part 2, SPANS/3"
 
+# block REFUSE
+  - id:        H-2371
+    tier:      1
+    hole:      "HOW MUCH AN UNFAIR ASK WEIGHS AGAINST A BARGAIN (v17 REFUSE/4). `Fixtures.unfair_step`, the obstacle one whole unit of unfairness is worth in the term `unfair`: the share of what the trader asks that his goods do not pay for at the other place's own prices. The card says the price decides how hard the other holder is to persuade and names no weight."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.unfair_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_unfair_term`, the `unfair` member of `OBSTACLE_TERMS`"
+    grade:     "assumption"
+    default:   "1.0 -- SHIPPED [ASSUMPTION; content; Jordan to correct; revert: 0, the control]: asking a great deal for next to nothing is one step harder than a fair ask"
+    site:      "Fixtures unfair_step, read by `seam/wrappers/sigma.py::_unfair_term` once per social-roll record of a row whose prize is `opposed_by: keeper`; at 0, or for a fair ask, the member is unlisted"
+    sweep:     ["0 (the control)", "0.5", "1 (SHIPPED)", "2"]
+    unblocks:  "a fair and an unfair price being refused at different rates"
+    cite:      "`tests/test_in33_exchange.py` runs the shipped value and the control; the other arms have not been run"
+    source:    "workplan v17 part 3, REFUSE/4"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
