@@ -1650,7 +1650,7 @@ DEFAULT_FIXTURES = Fixtures(
     # v16 R04.c3 B98.02: T4's FIRST VALUES SHIP AT 1x (`oblige` 0, `detain` 0.5, `ban` 1.0, every other kind 0): 0.5x, 1x and 2x each read T4's falsifier false (an act opening
     # `ban` composes a larger obstacle than one opening `detain`, larger than one opening `oblige`) and change a band at the grid's two lowest pools, so the source's own 1x is kept
     # (CAL §3 step 2, U4). `determine` PROCEEDS (B24p.99) and its sitting reads no host obstacle term, so the docketed-row half of T4 has no reader: the size reaches `arrest`,
-    # `capture`, `revoke`, `pardon` (the restraint it ends, B32.26) and `comply`/`oblige`/`retain` (`oblige`, 0). [ASSUMPTION; medium; Jordan to correct; revert: every Tenure kind 0.]
+    # `capture`, `revoke` and `comply`/`oblige`/`retain` (`oblige`, 0). [ASSUMPTION; medium; Jordan to correct; revert: every Tenure kind 0.]
     stakes_ob={**{kind: 0 for kind in roster("tenure_kinds")}, "detain": 0.5, "ban": 1.0, "requisition": 0.5},   # `H-428`, swept 0 (control) / 0.5x / 1x (SHIPPED, B98.02) / 2x; `requisition` 0.5 (B12c.13)
     # `H-445` (B07.01; 18-A edit 7, UNDECIDED (11) (iii)). WHETHER THE LOOP TAKES A `graded_tasks` ROUTE THAT CARRIES `armed_by: task_draw_arm`
     # (`data/rosters.py::graded_route`, read by `loop/resolve.py` and `seam/wrappers/sigma.py::_rolled_as`): `off` -- each such verb (the 18 `task`

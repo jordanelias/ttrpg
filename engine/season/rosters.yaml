@@ -1850,7 +1850,7 @@ rosters:
       # `tie` left this class at B25.19 (S2D edit 1, U-6): whether the bond takes is drawn (`contests: "a standing"`), and a row is exactly one class.
       knot:             {why: "declined; owned by the Thread lane (A-28, B35): the row writes `Tenure.since` and no effect opens it, so it never forms [ASSUMPTION: B25.19 reads the loader's refusal, `a row that writes ... and is in none of the classes`, and lists the declined `knot` here]"}
       open_case:        {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write (UNDECIDED (10))"}
-      pardon:           {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write (Jordan 2026-12-24)"}
+      pardon:           {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write (v17 L6, ED-FA-0080)"}
       # `issue` left this class at B21.56 (BIND_D commit D3): it is drawn (`contests: "a standing"`), and a row is exactly one class.
       # `destroy_record` left this class at B26.10 (`14_VERBS_MATERIAL_D` §5): whether a burning is seen is drawn (`contests: "a task"`), and a row is exactly one class.
 
@@ -4819,8 +4819,8 @@ rosters:
       heads, by their own basis: designation is no verb. The seat is claimed by a title's holder through `succeed`
       (`loop/predicates.py::_req_succeed`, `loop/effects_governance.py::_eff_succeed`, the write gate's claim
       basis), admitted only while the seat has no live `hold`; the claim opens EVERY vacant seat that lists a title
-      he holds and lays down each such title that exists only to pass a seat (`conferral: appointed`, an empty
-      remit -- `state/gate.py::passes_a_seat`), in one act: a duke who takes the throne keeps his duchy. LIMITS:
+      he holds and, where the seats are taken outright, lays down each such title that exists only to pass a seat (`conferral: appointed`, an
+      empty remit -- `state/gate.py::passes_a_seat`), in one act (a half-won claim keeps them, v17 L6): a duke who takes the throne keeps his duchy. LIMITS:
       the route only awards a vacant seat; the first valid claim wins; one title deep (a title laid down by a
       claim passes to nobody). READ BY `data/rosters.py::SUCCESSIONS`, refused at import when a key or a member is
       no `offices.yaml` row, a list is empty, a key's row is not `inheritance`, or an `inheritance` row has no key
@@ -5345,15 +5345,6 @@ rosters:
       trail) and `holds_trail` excludes a finder who witnessed the deed.
       Why a trail is reachable only through a plant: see `epistemic.trail_of`.
     values: ["record.forged", "site.damaged", "cover.assumed", "person.died", "body.changed", "person.captured", "record.destroyed"]
-
-  wronged_named_kinds:
-    source: >-
-      Premise check of v17 LAW-1 and CRT-1, run 2026-12-24.
-    note: >-
-      DEED KINDS WHOSE CLAIM IS ABOUT THE MAN WRONGED, NEVER THE OFFENDER, so no charge may be laid against its subject on it
-      (`queries/person_q.py::charge_offence`). `arrest.resisted`: the claim's subject is the officer who tried the arrest (the act's actor), and
-      the offender is the man who resisted (`offences.yaml: resisting_arrest`), whom no claim names yet.
-    values: ["arrest.resisted"]
 
   falsifying_kinds:
     source: >-

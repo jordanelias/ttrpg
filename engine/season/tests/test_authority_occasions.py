@@ -243,10 +243,13 @@ def test_without_its_row_the_larder_carries_no_occasion_on_requisition(monkeypat
 
 def test_a_population_is_not_offered_a_seat():
     """ORDERS/2(a). A vacancy names the persons who may sit (`may_sit`), and `confer`'s conferee is one of them. FALSIFIER: a seat offered on a
-    group. CONTROL: an individual he knows is offered it."""
+    group. CONTROL: an individual he knows is offered it, and so is one who has died since: he has not been told, and the fold refuses it."""
     from ..state.carriers import Claim
     from .test_in53_vacancy_need import _heard_world, _know
-    w, _ = _heard_world()
+    from ..data.matrix import Step, WriteClass
+    from ..loop.driver import mint_token
+    from ..loop.matter import _die
+    w, d = _heard_world()
     _know(w, "p_king", "p_mid", "p_low")
     w.persons["p_low"].weight = 50
     assert w.persons["p_low"].is_cohort
@@ -256,6 +259,11 @@ def test_a_population_is_not_offered_a_seat():
     assert "p_mid" in named and "p_low" not in named, named
     tos = {c.operands.get("to") for q in qs for c in _options.opening_set(p, _assemble(p, q, 12), q, w.fixtures) if c.verb == "confer"}
     assert "p_mid" in tos and "p_low" not in tos, tos
+    w.step, w._emitted_by_write = Step.MATTER, []
+    _die(w, mint_token(w, WriteClass.MATTER), "p_mid")
+    assert "p_mid" in {i for q in world_q.questions_for(w, p) for i, n in q.occasions if n == "vacancy"}, "the list of sitters told him of a death"
+    p.ledger.append(Claim("c_gone", "p_king", "p_mid", "exists:Person", 0, w.tick + 1, "told_by", 100, "own"))
+    assert "p_mid" not in {i for q in world_q.questions_for(w, p) for i, n in q.occasions if n == "vacancy"}, "he has heard of the death, and is offered the dead man"
 
 
 def test_an_empty_seat_does_not_resist_a_conferral():
