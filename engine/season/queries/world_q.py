@@ -10840,8 +10840,7 @@ def _occupation_opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
     if e.kind != ARMY_ARRIVED_KIND or a is None or not isinstance(a.payload, dict) or not isinstance(a.payload.get("subject"), str):
         return None
     rung = a.payload["subject"]          # a rung the world may no longer hold: a razing ends an occupation (`_occupation_closes`), it does not unmake it
-    holder = _holder_before_taking(rd, rung)
-    mine = faction_of(rd.w, a.actor) if a.actor in rd.w.persons else seat_faction(rd.w, a.via)       # a commander since dead: the faction of the seat he marched for (`_eff_march`'s own answer)
+    holder, mine = _holder_before_taking(rd, rung), faction_of(rd.w, a.actor)
     occ = rd.memo.setdefault("occupying", {})          # commander -> the matter they stand in, `(faction, rung)`
     if holder is None or mine is None or holder == mine or occ.get(a.actor, (None, None))[1] == rung:
         return None                                          # a repeat arrival at the rung he already stands on opens nothing: the one closing would leave it standing
@@ -10896,16 +10895,13 @@ def _occupation_matter(faction: str, rung: str) -> str:
 
 
 def _occupation_closes(e, a, rd: _StrifeReading) -> tuple:
-    """`occupation` closes when its last commander leaves (their army arrives at another rung) or dies, a `rung.seized` or the razing of the rung names it, or the
+    """`occupation` closes when its last commander leaves (their army arrives at another rung), a `rung.seized` or the razing of the rung names it, or the
     rung is ceded or surrendered (`HANDED_KINDS`) to the occupying faction -- a cession to anyone else leaves it standing. It is ONE matter per faction and
     rung, however many of that faction's commanders stand there."""
     occ = rd.memo.setdefault("occupying", {})
     if e.kind == ARMY_ARRIVED_KIND and a is not None and isinstance(a.payload, dict) and a.actor in occ and occ[a.actor][1] != a.payload.get("subject"):
         left = occ.pop(a.actor)
         return () if left in occ.values() else (_occupation_matter(*left),)
-    if e.kind == PERSON_DIED:
-        left = {occ.pop(c.subject) for c in e.changes if c.subject in occ}
-        return tuple(sorted(_occupation_matter(*x) for x in left if x not in occ.values()))
     if e.kind in (SEIZED_KIND, RAZED_KIND):
         named = {a.payload.get("subject")} if a is not None and isinstance(a.payload, dict) else set()
         if e.kind == SEIZED_KIND:
@@ -10954,7 +10950,7 @@ _ERA_EMITS = {
     "contested": ("succession.claimed", TENURE_OPENED),
     "civil_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND, PERSON_DIED),
     "foreign_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND, PERSON_DIED),
-    "occupation": (ARMY_ARRIVED_KIND, SEIZED_KIND, RAZED_KIND, *HANDED_KINDS, PERSON_DIED),
+    "occupation": (ARMY_ARRIVED_KIND, SEIZED_KIND, RAZED_KIND, *HANDED_KINDS),
     "dearth": (DEARTH_BEGAN, DEARTH_ENDED),
     ERA_HUNGER: (HUNGER_BEGAN, HUNGER_ENDED),
 }
@@ -11008,9 +11004,9 @@ class Trouble(NamedTuple):
 def troubles(w: World, strands: Optional[tuple] = None) -> list:
     """THE ONE READING OF THE TROUBLES (S3c): one `Trouble` per matter, in the log order of its opening, computed when read, stored nowhere.
     STATED LIMITS, each of the live world read over the old log. The Tenures an Event names are read from the live store, and a dead person's
-    are dropped (`state/world.py`): a war its declarer waged, and an occupation, are closed at that death (`_war_commit`, `_occupation_closes`), but the commit of a
-    dead joiner is not read, nor a captive who died held (the trouble then dates from its closing act). An occupation's commander is read by today's
-    faction, so one who has changed sides names the new one; its holder is read back across a later `seize` (`_holder_before_taking`) but not across a conferral. A joiner's commit counts only while he `may_wage`."""
+    are dropped (`state/world.py`): a war its declarer waged is closed at that death (`_war_commit`), but the commit of a dead joiner is not read, nor a captive who died held (the trouble then dates from its closing act).
+    An occupation's commander is read by today's faction, so one whose commander has died or left is not listed or names the new side; its holder is
+    read back across a later `seize` (`_holder_before_taking`) but not across a conferral. A joiner's commit counts only while he `may_wage`."""
     out: list = []
     standing: dict = {}                       # (kind, matter) -> its row's position in `out`
     for _, e, cond, matter, opening in _reader_marks(w, _StrifeReading(w)):

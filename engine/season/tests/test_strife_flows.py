@@ -1724,8 +1724,8 @@ def test_troubles_names_the_matter_of_a_contest_and_of_an_occupation():
     assert W.holder_faction_of(w, "D") != before                                     # control: the rung did change hands
 
 
-def test_a_trouble_whose_maker_dies_is_closed_at_that_death_and_keeps_its_place():
-    """A dead person's tenures leave the store; the war they declared and the occupation they commanded stay in the record, over at the death."""
+def test_a_war_whose_declarer_dies_is_closed_at_that_death_and_keeps_its_place():
+    """A dead person's tenures leave the store; the war they declared stays in the record, over at the death."""
     from engine.season.data.rosters import faction_prop_id
     w = _crowned()
     _war(w, "war_1", "fac_valorsmark", faction_prop_id("Hafenmark"), tick=1)

@@ -73,7 +73,7 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
         return None
     if any(c.subject and pid in EP._public_edge_ends(w, c.subject) for c in e.changes):      # last: `_tenure_by_id` scans every tenure
         return None
-    from .seam.wrappers.pool import pool_pair, untrained       # at the call: `seam/` reaches `epistemic`, which this module reads
+    from .seam.wrappers.pool import pool_pair, untrained       # at the call: `seam/` imports this module
     fx = w.fixtures
     levels = DIFFICULTY_LEVELS
     base = fx.get("notice_ob")
