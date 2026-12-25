@@ -7126,13 +7126,14 @@ def at_war(w: World, a: str, b: str) -> bool:
     no war alive. Peace is still the commit's own release -- `until` written on that edge by its
     owner, exactly as a faction's own membership commits close -- and a second wager's commit
     keeps the war alive after the first's release. B21b.11 (CP-T09-02 (a)): and the Proposition was minted by a `declare` -- the creating Event's causing act
-    (`_creating_act`, `causing_act` of the first Event naming it) is a `declare`, the second conjunct beside `may_wage`. WAR/1 (v18): and THE DECLARER'S OWN commit counts while he may
-    still declare for his party (`gate.may_declare`), so the war of a head who musters nobody himself (the Confessor) stands while some seat of his faction wages.
+    (`_creating_act`, `causing_act` of the first Event naming it) is a `declare`, the second conjunct beside `may_wage`. WAR/1 (v18): and THE COMMIT THE DECLARATION ITSELF OPENED counts while
+    its owner may still declare for his party (`gate.may_declare`), so the war of a head who musters nobody himself (the Confessor) stands while some seat of his faction
+    wages. Released, it is over: a commit he makes to it afterwards is a joiner's, asked `may_wage` here as `_war_opens` asks it, and he goes to war again by declaring again.
 
     ⚠ A WAR UTTERED AND COMMITTED TO BY HAND IS NO WAR (B21b.11): `_eff_utter` (generic over `mood`) and `_eff_commit` still mint such a chain through the real
     fold, and it reads `False`; only `declare` (`loop/effects_information.py::_eff_declare`, the one mint plus the declarer's own `commit`) makes a war. No
-    world-generation code (`cast`, `boot/realm.py`'s `build_realm`, the corpus overlays) authors a declaration, so a world reads `False` for every pair until a
-    seated muster-holder chooses one. The falsifiers (`test_faction_q.py`, `test_cp_t09_declare.py`) drive the real fold rather than planting a Tenure by hand."""
+    world-generation code (`cast`, `boot/realm.py`'s `build_realm`, the corpus overlays) authors a declaration, so a world reads `False` for every pair until the
+    head of a faction (or a headless one's muster-holder) chooses one. The falsifiers (`test_faction_q.py`, `test_cp_t09_declare.py`) drive the real fold rather than planting a Tenure by hand."""
     TRACE.query("at_war", "resolver")
     pair = {a, b}
     for p in w.propositions.values():
@@ -7140,12 +7141,12 @@ def at_war(w: World, a: str, b: str) -> bool:
             continue
         # B21b.11 (CP-T09-02 (a), AM-F-10; A-20): ONLY A DECLARATION OPENS A WAR -- the Proposition's creating act is a `declare`, so a WAR `utter` plus a
         # `commit` (a hand-built chain, or an oath sworn to a rumour) is no war however seated its committer.
-        declared = _creating_act(w, p.id)
-        if getattr(declared, "verb", None) != "declare":
+        if getattr(_creating_act(w, p.id), "verb", None) != "declare":
             continue
+        opened = {c.subject for c in w.first_event_naming(p.id).changes}     # WAR/1: what the declaration wrote, the declarer's commit among it (`_war_commit`'s read)
         if any(t.kind == "commit" and t.object == p.id and t.live
                and ((t.subject in members(w, p.subject) and (may_wage(w, t.subject, p.subject)     # B21.62: the declarer's own party's seat
-                                                             or (t.subject == declared.actor and may_declare(w, t.subject, p.subject))))
+                                                             or (t.id in opened and may_declare(w, t.subject, p.subject))))
                     or (t.subject in members(w, p.value) and may_wage(w, t.subject, p.value)))
                for t in w.tenures):
             return True

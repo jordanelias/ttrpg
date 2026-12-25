@@ -1,8 +1,8 @@
 """B21b.11 (CP-T09-02 (a), AM-F-10, AM-F-11): `declare` -- THE ROW, AND THE WAR ONLY A DECLARATION OPENS.
 
-`declare` is a seated muster-holder's act (`remit:dispatch`, `march`'s and `raze`'s eligibility): through the one mint `_eff_utter` makes it writes the WAR
+`declare` is the act of a faction's head, exercised through a seat (WAR/1, v18: `gate.may_declare`): through the one mint `_eff_utter` makes it writes the WAR
 Proposition (subject the seat's faction, value the target) and the declarer's own `commit` to it in one write. `world_q.at_war` asks, beside B21's `may_wage`,
-that the Proposition's creating Event's causing act is a `declare`. Since WAR/1 (v18) the declarer is the holder of his faction's head seat (`gate.may_declare`). All three drive the built realm, seed 0, forming through `opening_set` and folding through
+that the Proposition's creating Event's causing act is a `declare`. All three drive the built realm, seed 0, forming through `opening_set` and folding through
 the shipped `SeasonDriver.resolve`.
 """
 from __future__ import annotations
@@ -479,6 +479,11 @@ def test_the_confessor_is_offered_a_war_declares_it_and_it_stands():
     assert Q.at_war(w, CHURCH, TARGET)
     _fold(w, d, Act("a_peace", pid, "release", payload={"subject": "prop:a_decl"}))
     assert not Q.at_war(w, CHURCH, TARGET)
+    assert _fold(w, d, Act("a_again", pid, "commit", payload={"subject": "prop:a_decl"}))[0].kind == "commitment.made"
+    assert not Q.at_war(w, CHURCH, TARGET), "a war he ended came back on a later commit by a man who musters nobody"
+    assert [t for t in Q.troubles(w) if t.kind == "civil_war" and t.closed is None] == [], "the trouble reader and `at_war` disagree"
+    assert _fold(w, d, Act("a_anew", pid, "declare", payload={"subject": TARGET}, via=CONFESSOR_SEAT))[0].kind == "war.declared"
+    assert Q.at_war(w, CHURCH, TARGET) and len([t for t in Q.troubles(w) if t.kind == "civil_war" and t.closed is None]) == 1
 
 
 def test_a_head_in_custody_declares_nothing():
@@ -499,6 +504,6 @@ def test_a_faction_with_no_head_seat_goes_to_war_by_any_member_who_wages():
     assert FACTION_BY_PROP[faction] not in HEAD_SEAT
     pid, seat = _muster_seats(w, faction)[0]
     unseated = next(p for p in sorted(Q.members(w, faction)) if p != pid)
-    assert _fold(w, d, Act("a_low", unseated, "declare", payload={"subject": OWN}, via=seat))[0].kind == "declare.refused"
+    assert gate.may_declare(w, pid, faction) and not gate.may_declare(w, unseated, faction)
     assert _fold(w, d, Act("a_decl", pid, "declare", payload={"subject": OWN}, via=seat))[0].kind == "war.declared"
     assert Q.at_war(w, faction, OWN)

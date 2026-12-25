@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from engine.season.boot.realm import build_realm
 from engine.season.data.matrix import Step, WriteClass
+from engine.season.data.rosters import HEAD_SEAT
 from engine.season.loop.driver import SeasonDriver, mint_token
 from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
 from engine.season.queries import world_q
