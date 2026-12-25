@@ -9149,7 +9149,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # the pairs `(name, ids)` are what `_stamped` keeps as `Question.occasions`. Each term is read once, left to right, as the concatenation read it.
     seats = seats_named(w, p, told)      # read once: the `seat` term and `faction_seat`'s source
     writs = writs_addressed(w, p)        # read once: the `writ` term and `Question.issuers`
-    errand_pairs = errands(w, p)
+    errand_rows = _errand_rows(w, p)
     terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats), ("writ", writs),
              ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
              ("record", records_held_for_holding_rows(w, p)),
@@ -9193,7 +9193,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              ("estate", estates_named(w, p)),
              # v16 S-R04.c2.01 ([ASSUMPTION; Jordan to correct; revert: drop the term and its `occasion_answers` row]), APPENDED LAST: THE MEN A SEAT OF HIS
              # GRANTING `dispatch` MAY ORDER, WHERE HIS OWN LEDGER HOLDS A PLACE IN ITS PURVIEW IN NEED (`errands`), as `Person` -- the occasion `errand`, which `dispatch` answers.
-             ("errand", tuple(dict.fromkeys(m for m, _ in errand_pairs))),
+             ("errand", tuple(dict.fromkeys(m for m, _, _ in errand_rows))),
              # R08.in (S-R08.02 [ASSUMPTION; medium; Jordan to correct; revert: drop this term and the `faction_seat` row]), APPENDED LAST: THE SEATS HE WAS TOLD OF THAT ARE HIS OWN FACTION'S
              # (`faction_seats`), as the class `World.class_of` gives each -- `oblige` forms only on these (`narrows: true`); the id also rides the `seat` term, so `confer` and the rest are unchanged.
              ("faction_seat", faction_seats(w, p, seats)),
@@ -9350,7 +9350,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
         sitters = tuple((i, "vacancy") for i in (*known_persons(p.ledger, p.id), p.id, *_commission_addressees(p)) if may_sit(w, i)) if any(n == "vacancy" and ids for n, ids in terms) else ()
         stamped = _stamped(head, added, w, held,
                            tuple((i, n) for n, ids in terms for i in ids) + tuple((i, n) for n, pcs in held_terms for i, _ in pcs) + sitters
-                           + tuple((f"{m}{ERRAND_SEP}{r}", "errand_at") for m, r in errand_pairs), known)     # v17 OFFER/4: the place each errand is for
+                           + tuple((ERRAND_SEP.join(row), "errand_at") for row in errand_rows), known)     # v17 OFFER/4: the place each errand is for, and the seat it is for
         out[:1] = [stamped]      # v14 B51.04: the post-sort `mandatory` mark of `reached` / `occasion` is deleted -- no reader in `decision/`, `loop/`, `seam/`, `harness/` or `boot/` (the pre-sort `opens_mandatory` stays)
     # v12 B26.18 (SOCIAL-026, EPISTEMIC-020; [ASSUMPTION; medium; Jordan to correct; revert: drop these lines and the `lead` row of `occasion_answers`]), APPENDED LAST: WHAT HIS LEADS
     # ARE ABOUT (`leads_named`), as the occasion `lead`, NAMED ONLY: no classed referent is added, so formation is untouched and only the occasion's worth reads it. Rides the question
@@ -11569,6 +11569,11 @@ def strife_in_force(w: World) -> Optional[str]:
 
 
 def errands(w: World, p: Person) -> tuple:
+    """v17 OFFER/4: `((man, place), ...)`, sorted -- the men `p` has an errand for and the place in need that prompted each (`_errand_rows`, less the seat)."""
+    return tuple(dict.fromkeys(row[:2] for row in _errand_rows(w, p)))
+
+
+def _errand_rows(w: World, p: Person) -> tuple:
     """v17 OFFER/4: `((man, place), ...)`, sorted -- the man and the place in need that prompted the errand; a pair `p` has already ordered and, by his own ledger, not had answered drops out (`_orders_standing`).
     THE MEN `p` HAS AN ERRAND FOR (v16 S-R04.c2.01, `dispatch`'s occasion; `vacancies`' and `heirs_named`' shape), sorted, each once: for each seat of
     his own live `hold`s whose grant carries `dispatch` (`Tenure.granted_acts`, the one owner of the grant's shape) and whose purview reaches a place his OWN
@@ -11578,8 +11583,8 @@ def errands(w: World, p: Person) -> tuple:
     asked only to gate them (`purview_reaches`, `commands`), D-6. `()` for a man granted no `dispatch`, or who has heard of no need in its purview.
 
     IT OPENS THE QUESTION AND DECIDES NOTHING (A-47): `questions_for` stamps the men as `Person` (`dispatch`'s class) under the occasion `errand`
-    (`rosters.yaml: rosters.occasion_answers`: `dispatch` answers it), and whether he sends one is his draw. ⚠ TWO LIMITS, STATED: (1) a holder of
-    several seats is offered each place from each of them, and the fold refuses a place outside the acting seat's purview; (2) a SHARED-CLASS COST, `recalls`'
+    (`rosters.yaml: rosters.occasion_answers`: `dispatch` answers it), and whether he sends one is his draw. ⚠ TWO LIMITS, STATED: (1) the order's deed rides
+    the act and is not written on the Record; (2) a SHARED-CLASS COST, `recalls`'
     precedent: the other `Person`-classed rows (`capture`, `retain`, `interview`, `tie`) form on the stamped men too, and the fold disposes.
     [ASSUMPTION; Jordan to correct; revert: drop the `errand` term in `questions_for`, its `occasion_answers` row and its `OCCASION_TERMS` member.]
     Resolver-side and read-only."""
@@ -11591,20 +11596,23 @@ def errands(w: World, p: Person) -> tuple:
         return ()
     out: set = set()
     for s in seats:
-        places = [r for r in needy if purview_reaches(w, w.offices[s], r)]
+        # a place only an arriving army is placed at is none a complying man could be found in (`arrival_only`)
+        places = [r for r in needy if not arrival_only(w, r) and purview_reaches(w, w.offices[s], r)]
         if places:
             men = [x for x in commanded_read(p, s) if x in w.persons and commands(w, p.id, s, x)]
-            out.update((x, r) for x in men for r in places)
-    return tuple(sorted(out - _orders_standing(w, p)))
+            out.update((x, r, s) for x in men for r in places)
+    standing = _orders_standing(w, p)
+    return tuple(sorted(row for row in out if row[:2] not in standing))
 
 
 def _orders_standing(w: World, p: Person) -> set:
-    """THE `(man, place)` PAIRS OF `p`'s OWN ORDERS THAT STILL STAND: a `dispensation` naming a place, on his own live `hold`, not lapsed, on which his own ledger holds no answer."""
+    """THE `(man, place)` PAIRS OF `p`'s OWN ORDERS THAT STILL STAND: a `dispensation` naming a place that `p`'s own `dispatch` made (he may have handed the paper over), not lapsed, on which his own ledger holds no answer."""
     answered = {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS}
     out: set = set()
-    for t in p.tenures:
-        rec = w.records.get(t.object) if t.kind == "hold" and t.live else None
-        if rec is None or order_destination(w, rec.id) is None or rec.id in answered or (rec.stages and not a_stage_unmatured(w, rec)):
+    for rid, rec in w.records.items():
+        if rec.kind != "dispensation" or order_destination(w, rid) is None or rid in answered or (rec.stages and not a_stage_unmatured(w, rec)):
             continue
-        out.add((rec.subject_matter.get("terms"), rec.subject_matter["at"]))
+        made = _creating_act(w, rid)
+        if getattr(made, "actor", None) == p.id and made.verb == "dispatch":
+            out.add((rec.subject_matter.get("terms"), rec.subject_matter["at"]))
     return out

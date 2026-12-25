@@ -259,11 +259,12 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     if fx.get("body_band_offers"):
         floor = ((fx.get("band_floors") or {}).get("body") or {}).get("withdrawal_only")
         wounded_out = floor is not None and p.body < floor
-    errand_at: dict = {}                # v17 OFFER/4: man -> the place his errand is for (`world_q.errands`' pairs, stamped `errand_at`)
-    for pair, name in sorted(q.occasions):
+    errand_at: dict = {}                # v17 OFFER/4: (man, seat) -> the place his errand is for, `seat` None for a person of one seat (`errand_at` stamps)
+    for stamp, name in sorted(q.occasions):
         if name == "errand_at":
-            man, _, place = pair.partition(ERRAND_SEP)
-            errand_at.setdefault(man, place)
+            man, place, seat = stamp.split(ERRAND_SEP)
+            errand_at.setdefault((man, seat), place)
+            errand_at.setdefault((man, None), place)
     for verb, row in sorted(VERB_TABLE.items()):
         if verb in withheld or (cohort_only and verb not in COHORT_MOVES):
             continue
@@ -723,7 +724,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if subject in delivered and subject not in plain:
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in to_of]
             if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place in need that prompted it (the first by id where the man has several)
-                bagged = [(st, {**ops, "dest": errand_at[ops["subject"]], "deed": _ERRAND_ORDER} if ops.get("subject") in errand_at else ops) for st, ops in bagged]
+                bagged = [(st, {**ops, "dest": errand_at[at], "deed": _ERRAND_ORDER} if (at := (ops.get("subject"), st or ops.get(VIA))) in errand_at else ops) for st, ops in bagged]
             if vocations:                   # IN-12 step 9: one bag per vocation carried (above)
                 bagged = [(st, {**ops, voc_operand: k}) for st, ops in bagged for k in vocations]
             for st, ops in bagged:

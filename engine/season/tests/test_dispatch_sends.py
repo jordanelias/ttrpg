@@ -155,8 +155,12 @@ def test_a_need_he_has_heard_of_in_his_purview_is_the_errand_dispatch_answers():
     assert all(c.operands.get("deed") == "send_grain" for c in sent), "and its deed"
     # ... and while that order stands unanswered the pair is not offered again; whoever complies is found there.
     d = SeasonDriver(w)
-    _dispatch(w, d, dest="Hh")
+    _dispatch(w, d, **{k: sent[0].operands[k] for k in ("dest", "deed")})          # the offered order, as offered
     assert world_q.errands(w, duke) == (), "the same pair is not ordered twice while the first stands"
+    for t in w.persons[DUKE].tenures:          # handed over: the sender's hold on the paper closes, and the order still stands
+        if t.kind == "hold" and t.object == "rec:d1":
+            t.until = w.tick
+    assert world_q.errands(w, duke) == (), "an order handed to the man still stands"
     _answer(w, d, "comply", "rec:d1")
     assert _place(w, MAN) == "Hh", "whoever complies is found there"
 
