@@ -28,7 +28,7 @@ from typing import Optional
 
 from .. import manifest
 from ..data.rosters import SUBTREE_OCCUPATION_KINDS
-from ..data.verbs import VerbRow
+from ..data.verbs import VERB_TABLE, VerbRow
 from ..manifest.registry import OPPOSED_BY_HOLDER, OPPOSED_BY_KEEPER
 from ..queries.world_q import (
     DETAIN_KIND, field_defender, governing_hold, hold_force, is_field_kind, march_origin, place_of, restrained, seat_people_at, standing_at,
@@ -71,11 +71,18 @@ def keeper_opposed(prize: str) -> bool:
 
 def keeper_of(w: World, place: Optional[str]) -> Optional[str]:
     """REFUSE/4: THE PERSON WHO HOLDS `place` -- the subject of the hold that governs it (`governing_hold`, its own or the nearest above) -- or `None` where nobody does or it is no rung.
-    A person's own rung is his (`Person` and its rung share an id): he answers for it, not the lord of the ground he stands on. ONE OWNER, for `sides_of` (who stands opposite) and WITNESS (who hears of it)."""
+    A person's own rung is his (`Person` and its rung share an id): he answers for it, not the lord of the ground he stands on. ONE OWNER, for `sides_of` (who stands opposite) and `bargained_with` (who hears of it)."""
     if place in w.persons:
         return place
     held = governing_hold(w, place) if place in w.rungs else None
     return held.subject if held is not None and held.subject in w.persons else None
+
+
+def bargained_with(w: World, a: Optional[Act]) -> Optional[str]:
+    """REFUSE/4: THE KEEPER `a` BARGAINS WITH (`keeper_of` the place its row's opponent operand names), or `None` for no act and for any act that is no bargain. WITNESS asks it (he hears
+    the answer he gave) and `notice.notice` (he is a party to it, never a bystander)."""
+    row = VERB_TABLE.get(a.verb) if a is not None else None
+    return keeper_of(w, (a.payload or {}).get(row.opponent_operand())) if row is not None and row.contests and keeper_opposed(row.contests) else None
 
 
 def sides_of(w: World, a: Act, target: Optional[str],

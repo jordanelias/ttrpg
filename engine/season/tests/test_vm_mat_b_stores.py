@@ -689,12 +689,17 @@ def test_a_lord_gives_through_the_seat_he_names_and_only_over_its_ground():
 
 
 def test_a_lord_in_custody_spends_no_treasury():
-    """A holder detained acts through no seat (`gate._seat_grants`, A-23): a transfer that names his seat is refused while he is held, and goes through the day he is released."""
+    """A holder detained acts through no seat (`gate._seat_grants`, A-23): a transfer that names his seat is refused while he is held, and goes through the day he is released. Nor does holding the
+    ground his treasury stands on let him spend it; his own household's store and his own person's stay his."""
     w = P.tiny_world()
     lord = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_duke")
     held = Tenure("t_held", lord, "off_dicastery", "detain", since=0)
     w.add_tenure(held)
     assert _gives(w, lord, "D", "S", via="off_duke") == (["transfer.refused"], f"keeps:{lord}", False)
+    w.add_tenure(Tenure("t_ground", lord, "D", "hold", since=0))
+    assert _gives(w, lord, "D", "S", via="off_duke")[0] == _gives(w, lord, "D", "S")[0] == ["transfer.refused"]
+    _dwells(w, lord, "Hh", "reside")
+    assert _gives(w, lord, "Hh", "S")[2] and _gives(w, lord, lord, "S")[2]
     held.until = w.tick
     assert _gives(w, lord, "D", "Hh", via="off_duke")[2]
 

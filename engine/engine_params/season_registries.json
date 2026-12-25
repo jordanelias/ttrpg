@@ -7888,7 +7888,8 @@
           "values": [
             "impeachment.failed",
             "duty.declined",
-            "plot.declined"
+            "plot.declined",
+            "exchange.declined"
           ]
         },
         "counterparty_kinds": {
@@ -9736,6 +9737,7 @@
               "deed:defiance.failed": 0.0,
               "construe": 0.7,
               "exchange": 0.6,
+              "deed:exchange.declined": 0.0,
               "transfer": 0.6,
               "comply": 0.5,
               "move": 0.5,

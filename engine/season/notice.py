@@ -16,6 +16,7 @@ from .data.verbs import DEED_KINDS, VERB_TABLE, counterparty_of
 from .epistemic import NOTICE_ROLL
 from .queries import cache
 from .queries.inputs import SocialContestInput
+from .loop.sides import bargained_with
 from .state.attribution import causing_act, live_cover
 from .state.carriers import EFFORT, Event, effort_of
 from .state.ids import draw_factory
@@ -65,7 +66,8 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     act = causing_act(w, e)
     row = VERB_TABLE.get(act.verb) if act is not None else None
     # THE PERSON THE ACT IS AIMED AT is a party, not a bystander: the operand the verb row names as its `counterparty` (`data/verbs.py::counterparty_of`; `give`'s `to`, `challenge`'s `subject`) holds the deed as the doer does
-    aimed = act is not None and counterparty_of(act.verb, act.payload) == pid
+    # REFUSE/4: and where that operand names a place, the man who keeps it and answered the offer (`bargained_with`).
+    aimed = act is not None and pid in (counterparty_of(act.verb, act.payload), bargained_with(w, act))
     if (act is not None and act.actor == pid) or aimed or EP._location_closed(w, e, pid):
         return None
     head = ch in (EP.WITNESS_CHANNELS[0], EP.WATCH_CHANNEL)      # v17 NOTICE/3: a watch is no harder than standing there

@@ -1305,6 +1305,7 @@ def test_cr78_the_closed_set_stamps_an_office_and_refuses_a_record_a_strand_name
 
 
 # --- B38.57: the era -- who rules, whether the realm is troubled, and the turn rule ------------------------------------
+from engine.season.loop.effects_migration import at_observed
 from engine.season.state.carriers import Office
 
 _SEAT = "off_king"                 # `rosters.yaml: factions.head_seat` for Valorsmark: a roster id, never renamed below
@@ -1413,6 +1414,8 @@ def test_a_trouble_that_opens_in_the_season_a_peace_is_recognised_does_not_undo_
     w.add_tenure(Tenure("t_haf", "p_other", "fac_hafenmark", "commit", 0))
     w.acts.append(Act(id="a_arr", actor="p_other", verb="march", payload={"subject": "D"}))
     w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, "D", "set", "Event", "exists")], ["a_arr"], 5))
+    assert [e.name for e in _eras(w)] == ["peace", "war", "peace"]
+    _seize(w, "D", "p_other", 5)                                                     # nor one that also ends in it
     assert [e.name for e in _eras(w)] == ["peace", "war", "peace"]
     _war(w, "war_2", "fac_valorsmark", faction_prop_id("Hafenmark"), tick=5)
     w.tick = 6
@@ -1714,6 +1717,35 @@ def test_two_commanders_of_one_faction_in_one_town_are_one_occupation_until_the_
     assert [(t.opened, t.closed) for t in W.troubles(w) if t.place == "D"] == [("m1", None)]
     march("m4", "p_mid", "S3", 4)
     assert [(t.opened, t.closed) for t in W.troubles(w) if t.place == "D"] == [("m1", "m4")]
+
+
+def test_an_occupied_town_changes_hands_with_the_land_above_it():
+    """A town is mostly held through its duchy. Taking the duchy ends the occupation of a town in it, and a man standing in his own faction's town is no occupier because the land was taken from
+    him later. CONTROL: a town with a hold of its own does not move with the duchy."""
+    for own_hold in (False, True):
+        w = _crowned()
+        w.add_tenure(Tenure("t_haf", "p_other", "fac_hafenmark", "commit", 0))
+        w.add_tenure(Tenure("t_val", "p_mid", "fac_valorsmark", "commit", 0))
+        if own_hold:
+            w.add_tenure(Tenure("t_town", "p_king", "S", "hold", 0))
+        for who in ("p_other", "p_mid"):                                              # an enemy captain, and one of the holder's own
+            w.acts.append(Act(id=f"a_{who}", actor=who, verb="march", payload={"subject": "S"}))
+            w.log.append(Event(f"e_{who}", "army.arrived", [P.apparatus_receipt(w, "S", "set", "Event", "exists")], [f"a_{who}"], 2))
+        assert [(t.opened, t.closed) for t in W.troubles(w)] == [("e_p_other", None)]
+        seized = _seize(w, "D", "p_other", 5)
+        assert [(t.opened, t.closed) for t in W.troubles(w)] == [("e_p_other", None if own_hold else seized)]
+
+
+def test_an_occupier_who_goes_home_by_himself_ends_the_occupation():
+    """The beaten commander's retreat is his own `move`, not a march. CONTROL: a move to a hearth inside the town leaves him in it."""
+    w = _crowned()
+    w.add_tenure(Tenure("t_haf", "p_other", "fac_hafenmark", "commit", 0))
+    w.acts.append(Act(id="a_arr", actor="p_other", verb="march", payload={"subject": "S"}))
+    w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, "S", "set", "Event", "exists")], ["a_arr"], 2))
+    for eid, to, closed in (("m1", "Hh", None), ("m2", "S3", "m2")):
+        w.acts.append(Act(id=f"a_{eid}", actor="p_other", verb="move", payload={"to": to}))
+        w.log.append(Event(eid, "travel.moved", [P.apparatus_receipt(w, "p_other", "set", "Event", "exists")], [f"a_{eid}"], 3, "Success", observed=at_observed("p_other", to)))
+        assert [(t.opened, t.closed) for t in W.troubles(w)] == [("e_arr", closed)]
 
 
 def test_the_span_report_reads_each_war_off_troubles_with_its_own_opening_and_closing():

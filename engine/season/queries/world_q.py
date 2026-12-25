@@ -6231,12 +6231,13 @@ def custody_seat(w: World, actor: str, via: Optional[str], prisoner: str) -> Opt
 
 
 def keeps_store(w: World, actor: str, via: Optional[str], rung: str) -> bool:
-    """REFUSE/3: MAY `actor` GIVE OUT OF THE STORE AT `rung` -- he holds the rung (`hold_force`), lives in it (`lives_in`, never where he merely stands), or governs it through the
-    seat the act names (`via`: a seat he sits in, `seat_hold`, whose purview reaches it, `purview_reaches`). A seat the act does not name lends nothing, and a man in custody acts
-    through none (`gate._seat_grants`' rule)."""
+    """REFUSE/3: MAY `actor` GIVE OUT OF THE STORE AT `rung` -- it is his own (`keeper_of`'s first case), he lives in it (`lives_in`, never where he merely stands), holds the rung
+    (`hold_force`), or governs it through the seat the act names (`via`: a seat he sits in, `seat_hold`, whose purview reaches it, `purview_reaches`). A seat the act does not name
+    lends nothing, and a man in custody spends neither his land's store nor his seat's (`gate._seat_grants`' rule): a lord often holds the ground his treasury stands on."""
     p, held = w.persons[actor], hold_force(w, rung)
-    return (held is not None and held.subject == actor) or lives_in(p) == rung \
-        or (seat_hold(w, actor, via) is not None and not in_custody(p.tenures) and purview_reaches(w, w.offices[via], rung))
+    if rung == actor or lives_in(p) == rung:
+        return True
+    return not in_custody(p.tenures) and ((held is not None and held.subject == actor) or (seat_hold(w, actor, via) is not None and purview_reaches(w, w.offices[via], rung)))
 
 
 def holds_against(w: World, p: Person, who: str) -> bool:
@@ -10178,6 +10179,11 @@ class _StrifeReading:
         return realm_head_seat(self.w)
 
     @functools.cached_property
+    def land_moves(self) -> tuple:
+        """`(log position, Event)` of every seizure, cession and surrender (`SEIZED_KIND`, `HANDED_KINDS`), in log order."""
+        return tuple((i, e) for i, e in enumerate(self.w.log) if e.kind == SEIZED_KIND or e.kind in HANDED_KINDS)
+
+    @functools.cached_property
     def prisoners(self) -> frozenset:
         """B27.03: the persons who are the SUBJECT of a restraint edge (`RESTRAINT_KINDS`), ever -- a kind and a subject never change, so no liveness is read (`open_referents_known`)."""
         return frozenset(t.subject for t in self.tenures.values() if t.kind in RESTRAINT_KINDS)
@@ -10723,6 +10729,8 @@ WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, ARMY_ARRIVED_KIND, SEIZED_KIND = "war.d
 #: A place handed over rather than taken (`give`'s Rung half, `surrender`): it moves the `hold` as `rung.seized` does, so the occupation readers ask it too.
 HANDED_KINDS = ("rung.ceded", "place.surrendered")
 RAZED_KIND = "rung.razed"
+#: A person's own journeys: each Event says where he went (`AT_STEM`, `loop/effects_migration.py::at_observed`).
+JOURNEY_KINDS = ("travel.moved", "travel.ordered", "residence.changed")
 
 
 def _claims_standing(rd: _StrifeReading) -> list:
@@ -10812,11 +10820,11 @@ def _war_closes(side: str) -> Callable:
 
 def _occupation_opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
     """`occupation` opens on an army's arrival (`army.arrived`) at a rung held by a faction other than its own commander's. The rung is the arrival
-    act's `subject` operand, as `march_side` reads it; the holder is read from the live holds (the stated limit of `holder_faction_of`)."""
+    act's `subject` operand, as `march_side` reads it; the holder is who governed it then (`_governor_at`)."""
     if e.kind != ARMY_ARRIVED_KIND or a is None or not isinstance(a.payload, dict) or not isinstance(a.payload.get("subject"), str):
         return None
     rung = a.payload["subject"]          # a rung the world may no longer hold: a razing ends an occupation (`_occupation_closes`), it does not unmake it
-    holder, mine = _holder_before_taking(rd, rung), faction_of(rd.w, a.actor)
+    holder, mine = _governor_at(rd, rung, rd.memo["at"]), faction_of(rd.w, a.actor)
     occ = rd.memo.setdefault("occupying", {})          # commander -> the matter they stand in, `(faction, rung)`
     if holder is None or mine is None or holder == mine or occ.get(a.actor, (None, None))[1] == rung:
         return None                                          # a repeat arrival at the rung he already stands on opens nothing: the one closing would leave it standing
@@ -10828,68 +10836,86 @@ def _occupation_opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
     return None if stood else Opening(_occupation_matter(mine, rung), rung, (mine, holder))
 
 
-def _holder_before_taking(rd: _StrifeReading, rung: str) -> Optional[str]:
-    """The faction holding `rung` at the Event being read (`rd.memo["at"]`, its log position). A later `seize`, cession or surrender moves the hold, so an
-    arrival read against today's holder would find the occupier on its own ground: the first later such Event (`SEIZED_KIND`, `HANDED_KINDS`) that writes a
-    `hold` on this rung answers with the holder of the edge it closed, or, closing none, with the holder above it. No such Event: today's holder."""
-    for x in rd.w.log[rd.memo["at"] + 1:]:
-        if x.kind != SEIZED_KIND and x.kind not in HANDED_KINDS:
+def _held_at(rd: _StrifeReading, rung: str, at: int) -> Optional[Tenure]:
+    """The `hold` ON `rung` itself as it stood after log position `at`, or `None`. Read back over what came later: the first later seizure, cession or
+    surrender (`SEIZED_KIND`, `HANDED_KINDS`) that writes a `hold` on this rung answers with the edge it closed, or `None` where it closed none. No such
+    Event: today's hold; for a rung since razed, the last it had (a razing closes the edge and keeps it in the store)."""
+    for i, x in rd.land_moves:
+        if i <= at:
             continue
         edges = [t for c in x.changes for t in [rd.tenures.get(c.subject)] if t is not None and t.kind == "hold" and t.object == rung]
-        if not edges:
-            continue
-        # THE DISPLACED EDGE IS READ OFF THE TENURES, NOT THE RECEIPT'S `field`: one write names one field, so the opened edge's receipt says `until`
-        # too. `_take_hold` names the opened edge first; a lone edge is the displaced one only if it was held before this Event. The actor does not
-        # tell them apart: in a cession he is the old holder.
-        closed = next((t for i, t in enumerate(edges) if t.until is not None and (i or t.since < x.emitted_at)), None)
-        if closed is not None:
-            return faction_holding(rd.w, closed.subject)
-        return _holder_over(rd, rung)
-    return holder_faction_of(rd.w, rung) if rung in rd.w.rungs else _holder_of_razed(rd, rung)
-
-
-def _holder_of_razed(rd: _StrifeReading, rung: str) -> Optional[str]:
-    """Who held a rung the world no longer holds: its own `hold`, else the holder over it. A razing closes the edge and keeps it in the store."""
-    held = [t for t in rd.w.tenures if t.kind == "hold" and t.object == rung and t.until is not None]
-    return faction_holding(rd.w, max(held, key=lambda t: t.until).subject) if held else _holder_over(rd, rung)
-
-
-def _holder_over(rd: _StrifeReading, rung: str) -> Optional[str]:
-    """The faction holding the rung that contains (or, razed, contained) `rung`, or `None`."""
+        if edges:
+            # THE DISPLACED EDGE IS READ OFF THE TENURES, NOT THE RECEIPT'S `field`: one write names one field, so the opened edge's receipt says `until`
+            # too. `_take_hold` names the opened edge first; a lone edge is the displaced one only if it was held before this Event. The actor does not
+            # tell them apart: in a cession he is the old holder.
+            return next((t for n, t in enumerate(edges) if t.until is not None and (n or t.since < x.emitted_at)), None)
     if rung in rd.w.rungs:
-        above = rd.ancestry(rung)[1:]
-        return holder_faction_of(rd.w, above[0]) if above else None
-    edges = [t for t in rd.w.tenures if t.kind == "contain" and t.subject == rung and t.until is not None]
-    if not edges:
-        return None
-    parent = max(edges, key=lambda t: t.until).object
-    return holder_faction_of(rd.w, parent) if parent in rd.w.rungs else _holder_of_razed(rd, parent)
+        return hold_force(rd.w, rung)
+    return max((t for t in rd.w.tenures if t.kind == "hold" and t.object == rung and t.until is not None), key=lambda t: t.until, default=None)
+
+
+def _land_above(rd: _StrifeReading, rung: str):
+    """`rung` and each rung containing it, nearest first; for a rung since razed, the containment it last had."""
+    seen: set = set()
+    while rung is not None and rung not in seen:
+        yield rung
+        seen.add(rung)
+        if rung in rd.w.rungs:
+            rung = next(iter(rd.ancestry(rung)[1:]), None)
+        else:
+            last = max((t for t in rd.w.tenures if t.kind == "contain" and t.subject == rung and t.until is not None), key=lambda t: t.until, default=None)
+            rung = last.object if last is not None else None
+
+
+def _governor_at(rd: _StrifeReading, rung: str, at: int) -> Optional[str]:
+    """The faction governing `rung` as it stood after log position `at`: the holder of the nearest held rung at or above it (`holder_faction_of`'s walk, over `_held_at`), or `None`."""
+    t = next((t for r in _land_above(rd, rung) for t in [_held_at(rd, r, at)] if t is not None), None)
+    return faction_holding(rd.w, t.subject) if t is not None else None
+
+
+def _moved_with(rd: _StrifeReading, rung: str, land: set, at: int) -> bool:
+    """Does `rung` change hands with the rungs in `land`: one of them is it or stands above it, with no nearer hold between (as of log position `at`)? A town is mostly held
+    through the land above it, so taking or ceding that land moves the town too."""
+    for r in _land_above(rd, rung):
+        if r in land:
+            return True
+        if _held_at(rd, r, at) is not None:
+            return False
+    return False
 
 
 def _occupation_matter(faction: str, rung: str) -> str:
     return f"{faction}@{rung}"
 
 
+def _went_from(rd: _StrifeReading, e, a, rung: str) -> bool:
+    """Did `a`'s actor leave `rung` by `e`: his army arrived at another rung, or he journeyed by himself (`JOURNEY_KINDS`, the beaten commander's own retreat among
+    them) to a place that is not beneath it?"""
+    if e.kind == ARMY_ARRIVED_KIND:
+        return isinstance(a.payload, dict) and a.payload.get("subject") != rung
+    to = next((o.value for o in reversed(e.observed) if o.subject == a.actor and o.predicate == AT_STEM), None) if e.kind in JOURNEY_KINDS else None
+    return to is not None and rung not in rd.ancestry(to)
+
+
 def _occupation_closes(e, a, rd: _StrifeReading) -> tuple:
-    """`occupation` closes when its last commander leaves (their army arrives at another rung), a `rung.seized` or the razing of the rung names it, or the
-    rung is ceded or surrendered (`HANDED_KINDS`) to the occupying faction -- a cession to anyone else leaves it standing. It is ONE matter per faction and
-    rung, however many of that faction's commanders stand there."""
+    """`occupation` closes when its last commander leaves (`_went_from`), when the rung or the land it was held through is seized, when the rung is razed, or
+    when either is ceded or surrendered (`HANDED_KINDS`) to the occupying faction -- a cession to anyone else leaves it standing. It is ONE matter per faction
+    and rung, however many of that faction's commanders stand there."""
     occ = rd.memo.setdefault("occupying", {})
-    if e.kind == ARMY_ARRIVED_KIND and a is not None and isinstance(a.payload, dict) and a.actor in occ and occ[a.actor][1] != a.payload.get("subject"):
+    if a is not None and a.actor in occ and _went_from(rd, e, a, occ[a.actor][1]):
         left = occ.pop(a.actor)
         return () if left in occ.values() else (_occupation_matter(*left),)
-    if e.kind in (SEIZED_KIND, RAZED_KIND):
-        named = {a.payload.get("subject")} if a is not None and isinstance(a.payload, dict) else set()
-        if e.kind == SEIZED_KIND:
-            named |= {c.subject for c in e.changes}       # (a razing's changes also name the seat that took the sack, which nobody left)
-        gone = [who for who, (_, rung) in occ.items() if rung in named]
-        return tuple(sorted({_occupation_matter(*occ.pop(who)) for who in gone}))
+    if not occ or (e.kind not in (SEIZED_KIND, RAZED_KIND) and e.kind not in HANDED_KINDS):
+        return ()
+    opened = next((t for c in e.changes for t in [rd.tenures.get(c.subject)] if t is not None and t.kind == "hold"), None)     # `_take_hold`'s first
     if e.kind in HANDED_KINDS:
-        opened = next((t for c in e.changes for t in [rd.tenures.get(c.subject)] if t is not None and t.kind == "hold"), None)     # `_take_hold`'s first
-        took = set() if opened is None else {(faction_holding(rd.w, opened.subject), opened.object)}
-        gone = [who for who, matter in occ.items() if matter in took]
-        return tuple(sorted({_occupation_matter(*occ.pop(who)) for who in gone}))
-    return ()
+        land, to = {opened.object} if opened is not None else set(), faction_holding(rd.w, opened.subject) if opened is not None else None
+    else:
+        land = {a.payload.get("subject")} if a is not None and isinstance(a.payload, dict) else set()
+        land, to = (land | {c.subject for c in e.changes} if e.kind == SEIZED_KIND else land), None       # (a razing's changes also name the seat that took the sack, which nobody left)
+    before = rd.memo["at"] - 1
+    gone = [who for who, (mine, rung) in occ.items() if (e.kind not in HANDED_KINDS or mine == to) and _moved_with(rd, rung, land, before)]
+    return tuple(sorted({_occupation_matter(*occ.pop(who)) for who in gone}))
 
 
 def _hardship_opens(kind: str) -> Callable:
@@ -10926,7 +10952,7 @@ _ERA_EMITS = {
     "contested": ("succession.claimed", TENURE_OPENED),
     "civil_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND),
     "foreign_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND),
-    "occupation": (ARMY_ARRIVED_KIND, SEIZED_KIND, RAZED_KIND, *HANDED_KINDS),
+    "occupation": (ARMY_ARRIVED_KIND, SEIZED_KIND, RAZED_KIND, *HANDED_KINDS, *JOURNEY_KINDS),
     "dearth": (DEARTH_BEGAN, DEARTH_ENDED),
     ERA_HUNGER: (HUNGER_BEGAN, HUNGER_ENDED),
 }
@@ -10982,7 +11008,7 @@ def troubles(w: World, strands: Optional[tuple] = None) -> list:
     STATED LIMITS, each of the live world read over the old log. The Tenures an Event names are read from the live store, and a dead person's
     are dropped (`state/world.py`), so a war waged only by the dead is not listed, and one they opened dates from its oldest living commit.
     An occupation's commander is read by today's faction, so one whose commander has died or left is not listed or names the new side; its holder is
-    read back across a later `seize` (`_holder_before_taking`) but not across a conferral. A joiner's commit counts only while he `may_wage`."""
+    read back across a later seizure or cession of the town or of the land above it (`_governor_at`) but not across a conferral. A joiner's commit counts only while he `may_wage`."""
     out: list = []
     standing: dict = {}                       # (kind, matter) -> its row's position in `out`
     for _, e, cond, matter, opening in _reader_marks(w, _StrifeReading(w)):
@@ -11066,9 +11092,9 @@ def _peace_cuts(w: World, majors: list, at: dict) -> tuple:
                 first = min(wars, key=lambda t: at[t.opened])
                 cuts.append((at[first.opened], first.opened, False))
                 peace = False
-        # only what opened BEFORE this season holds a peace off: eras are read every lap, so a peace recognised this season must not vanish when something that is no war opens later in it
+        # only what opened BEFORE this season holds a peace off or restarts its quiet: eras are read every lap, so a peace recognised this season must not vanish when something opens (and ends) later in it
         elif not any(t.opened_season < season and (t.closed_season is None or t.closed_season > season) for t in majors):
-            ended = [t for t in majors if t.closed_season is not None and t.closed_season <= season]
+            ended = [t for t in majors if t.opened_season < season and t.closed_season is not None and t.closed_season <= season]
             if ended:
                 last = max(ended, key=lambda t: (t.closed_season, at[t.closed]))
                 if season - last.closed_season >= quiet:

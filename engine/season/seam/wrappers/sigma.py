@@ -2181,8 +2181,8 @@ def believed_chance(w: Any, believer: Any, act: Any, bands: Any, pools: Optional
     if believed is not None:                # a fight or a field: the believer's own estimate, the resolver sampled over the bands asked (B14.24, B20.13)
         return believed(w, believer, act, claimants, tuple(bands), target) if claimants and believer.id == act.actor else None
     odds = odds_of(w, act, believer=believer, pools=pools)
-    if odds is None:
-        return None
+    if odds is None:                        # REFUSE/4: a bargain with nobody to answer it cannot be struck; `None` would price it as certain, above every bargain that can
+        return 0.0 if _strikes_a_bargain(act.verb) and _rolled_as(w, act) is None else None
     held = [_BAND_PLACE.get(b) for b in bands]
     if not held or None in held:
         return None

@@ -383,10 +383,11 @@ def test_a_tie_refused_for_himself_names_the_clause_and_a_live_bond_its_own_read
 def test_a_confession_reads_the_confessors_own_claim_of_his_deed():
     """S-R04.c3.05 (H-310): the Duke charges the prisoner with a deed (`record.forged`, the charge on the case file); at every band that files (Overwhelming, Success, Partial) the interrogation files a confession
     ONLY where the prisoner's own ledger holds a claim of that deed as his (`(prisoner, record.forged, True)`), and files none, the act refused as written nothing, where it holds none. CONTROL: the same world
-    and bands with his claim planted file the stage as `test_a_confession_is_filed_by_degree` reads it."""
+    and bands with his claim planted file the stage as `test_a_confession_is_filed_by_degree` reads it. At Failure the innocent and the guilty read alike (`confession.withheld`): a questioning that failed
+    says nothing of what there was to confess."""
     checked = 0
     for planted in (False, True):
-        for band in ("Overwhelming", "Success", "Partial"):
+        for band in ("Overwhelming", "Success", "Partial", "Failure"):
             w, d, act = _jailed_world("none")
             charge = Said(ARREST.PRISONER, "record.forged", True, 100)
             assert _kinds(ARREST._fold(w, d, ARREST._act("oc", "open_case", ARREST.DUKE, ARREST.SEAT, subject=ARREST.PRISONER, said=charge))) == ["case.opened"]
@@ -396,12 +397,14 @@ def test_a_confession_reads_the_confessors_own_claim_of_his_deed():
             w.step = Step.RESOLVE
             out = ARREST._fold_at(w, d, band, act)
             got = _confessions(w, item["case"])
-            if planted:
+            if band == "Failure":
+                assert got == [] and _kinds(out) == ["confession.withheld"], (planted, _kinds(out))
+            elif planted:
                 assert len(got) == 1 and _kinds(out) == list(ARREST.VERB_TABLE["interrogate"].emits_by_degree[band]), (band, _kinds(out))
             else:
                 assert got == [] and _kinds(out) == ["interrogation.refused"], (band, _kinds(out))
             checked += 1
-    assert checked == 6
+    assert checked == 8
 
 
 def test_a_lone_half_confession_is_no_proof_level():

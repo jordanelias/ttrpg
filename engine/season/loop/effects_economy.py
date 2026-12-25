@@ -77,8 +77,8 @@ def _eff_work(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     `Site.condition`. The stage a works has reached IS its fabric's condition against its ceiling.
     ⚠ AND NOT A THIRD FORMULA: `_rise` is `restore`'s own (`_eff_restore`), one owner for one
     quantity (§0.06 S: *"calculations consistent in methodology"*). What separates the two verbs is
-    their preconditions, not their arithmetic -- `work` asks that the site clear its floor, `restore`
-    that the actor stand at it -- and that `work` advances ONLY a works: a site no works names
+    what they raise, not their arithmetic or their precondition (GOODS/1: both ask that the actor stand
+    at the site) -- `work` advances ONLY a works: a site no works names
     stages nothing from here, which is the position's control (*"a `text` Record is NOT advanced
     by `work`"*: a text Record has no `plan`, so it can never be the works a site is named by).
     B12c.22 (`14_VERBS_MATERIAL_A` §4): THE ACT IS DRAWN (`task_draw_arm`; `work` is a `graded_tasks` row) and EITHER SOURCE IS SCALED BY ITS BAND through `task_fraction` -- the works' rise by
@@ -404,7 +404,7 @@ def _eff_exchange(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
         return NO_CHANGE
     back_amount = par
     # B12c.14 (`14_VERBS_MATERIAL_B` §3): WHAT COMES BACK IS THE BAND'S TERMS OF PAR -- `Fixtures exchange_terms[band]` per-mille of `a2`, rounded UP, at least 1, and never more
-    # than the other side holds. The actor's own side is the whole of `amount`: the band prices the rate, not his give. No band (the arm `off`, a hand-built call) is par, `a2` whole. A
+    # than the other side holds. The actor's own side is the whole of `amount`: the band prices the rate, not his give. No band (a hand-built call) is par, `a2` whole. A
     # band the table names no terms for moves nothing (declined). Nothing else about the exchange scales, so what the other side gives up is what the actor receives: conserved at every band.
     if res is not None:
         terms = w.fixtures.get("exchange_terms").get(res.degree)

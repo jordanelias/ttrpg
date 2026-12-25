@@ -285,7 +285,7 @@ def _market(seed=0, lord=LORD, **fx):
 
 def _offer(w, d, actor="p_low", **over):
     """One offer put through the contest, as RESOLVE does: the Events."""
-    act = Act(id="offer", actor=actor, verb=VERB, payload={"from": "Hh", "to": "S", "kind": "grain", "amount": 2, "return_kind": "salt", "return_amount": 1, **over})
+    act = Act(id="offer", actor=actor, verb=VERB, payload={"subject": "S", "from": "Hh", "to": "S", "kind": "grain", "amount": 2, "return_kind": "salt", "return_amount": 1, **over})
     d.acts = [act]
     return act, d._contest(w, mint_token(w, WriteClass.ACTS), act, [VERB_TABLE[VERB].contests], 3)
 
@@ -377,16 +377,46 @@ def test_refuse4_a_declined_offer_moves_nothing_and_a_struck_one_moves_both_stor
     assert seen == {MADE, "exchange.declined"}, seen
 
 
-def test_refuse4_the_other_holder_hears_the_offer_and_his_answer():
-    """He stands out of sight, and his ledger still takes the Event, struck or declined; a refusal that reached nobody is not put to him."""
+@pytest.mark.parametrize("beside", [False, True])
+def test_refuse4_the_other_holder_hears_the_offer_and_whose_it_was(beside):
+    """Struck or declined, out of sight or standing beside the trader, his ledger names the man who made the offer: he is a party to it and draws no notice. Twelve seeds, since a bystander's
+    draw would let some of them pass."""
     from engine.season.loop import resolve as R
-    seen = set()
+    checked = 0
     for band, kind in (("Success", MADE), ("Failure", "exchange.declined")):
+        for seed in range(12):
+            w, d = _market(seed)
+            if beside:
+                next(t for t in w.persons[LORD].tenures if t.kind == "contain" and t.live).object = "Hh"
+            with pytest.MonkeyPatch.context() as m:
+                m.setattr(R, "degree_of", lambda *a, **k: band)
+                act, out = _offer(w, d)
+            assert [e.kind for e in out] == [kind]
+            assert "p_low" in {c.subject for c in _heard(w, d, act, out)}, (kind, seed)
+            checked += 1
+    assert checked == 24
+
+
+def test_refuse4_a_bargain_nobody_can_answer_is_worth_nothing_to_the_trader():
+    """The chooser weighs a swap by its believed chance, and an unknown chance counts as certain: a place with nobody to bargain with, or his own, is known to be hopeless instead. CONTROL: a held
+    place has a chance above 0."""
+    from engine.season.seam.wrappers.sigma import believed_chance
+    chance = {}
+    for lord in (LORD, None, "p_low"):
+        w, _ = _market(lord=lord)
+        act = Act(id="o", actor="p_low", verb=VERB, payload={"subject": "S", "from": "Hh", "to": "S", "kind": "grain", "amount": 2, "return_kind": "salt", "return_amount": 1})
+        chance[lord] = believed_chance(w, w.persons["p_low"], act, ("Overwhelming", "Success", "Partial"))
+    assert chance[None] == chance["p_low"] == 0.0 < chance[LORD] < 1, chance
+
+
+@pytest.mark.parametrize("band", ["Success", "Failure"])
+def test_refuse4_a_swap_that_could_not_be_struck_carries_no_band(band):
+    """`S` puts no price on grain: refused won or lost, and with no band, so the driver closes it until news of `S` and he does not try it again every lap. CONTROL: a declined offer keeps its band."""
+    from engine.season.loop import resolve as R
+    for grain, want in ((10 ** 6, (REFUSED, None)), (20, (MADE if band == "Success" else "exchange.declined", band))):
         w, d = _market()
+        w.rungs["S"].stores = {"grain": grain, "salt": 40}
         with pytest.MonkeyPatch.context() as m:
             m.setattr(R, "degree_of", lambda *a, **k: band)
-            act, out = _offer(w, d)
-        assert [e.kind for e in out] == [kind]
-        assert _heard(w, d, act, out), kind
-        seen.add(kind)
-    assert len(seen) == 2
+            _, out = _offer(w, d)
+        assert [(e.kind, e.degree) for e in out] == [want]
