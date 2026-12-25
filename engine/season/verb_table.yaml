@@ -554,7 +554,7 @@ verbs:
           of:        subject
           relation:  sitting
           conjunct:  sitting
-    requires_typed_note: "B27.01 (ACQ edit 5, PRES §4.4): A SIXTH CONJUNCT, `sitting`, ONE ASKING PER SITTING -- `relation` `sitting`, `world_q.sitting_asked`, the one owner: the case file the docket item names carries no `failed` stage at or after the tick the sitting's Date fired (an item with no Date: this tick). With `ballots` 1 it cannot bind, a failure dismissing the matter; it is what stops a bench whose row authors `ballots` 3 asking three times in one fold. FIVE CONJUNCTS BEFORE IT (v12 B24a.05, CR-61: THE FIFTH, `case`, is the case file the docket item names, still held -- `relation` `case_file`, `world_q.case_file_held`, true for an item naming none; a burned file stalls the matter and a new `open_case` restarts it), EACH NAMED FOR THE KEYED REFUSAL IT EMITS. `party` -- the matter is a person (only a person owns an `oblige`). `docket` -- somebody put the matter before the room (`open_case`, `19`'s other half), read through `world_q.docketed`. `bench` -- `Basis` (§F.24a form 7, `data/requires.py`) with the `bench` rule: the SAME predicate the write gate's `determination` basis asks, so the fold refuses (`determine.refused`) exactly what the gate would raise on. `quorum` -- `scalar_threshold` (form 2) of `bench.size` against the SECOND READ `quorum`, `work`'s `floor` shape: the bench's distinct seated members against the fixture, with NO operand added to `cardinality` (`21_RECONCILIATION.md` A.1) and NOTHING STORED (C-7: *'no stored tally'*). QUORUM IN ITS ORDINARY SENSE -- the members a bench needs to sit. B24.11: THE `vote` CONJUNCT (v11 CR-34: `declared.votes` against the declared row's `quorum:`) IS DELETED. A declared row's count is no longer a gate, it is the odds: each seat's signed live commits on the motion (`world_q.declared_votes_by_member`) are where his track starts (`sigma._present`), and the sitting's own close reads them (`sigma.act_band`: the quorum-th best seat's margin). `quorum` is the bench SITTING. AT THE SHIPPED `bench_quorum = 1` THE QUORUM CONJUNCT CANNOT REFUSE an actor the bench admitted (he is a member): the observable *below quorum, `determine.refused`* is run at 2 and 3 (`tests/test_u7_remit.py`)."
+    requires_typed_note: "B27.01 (ACQ edit 5, PRES §4.4): A SIXTH CONJUNCT, `sitting`, ONE ASKING PER SITTING -- `relation` `sitting`, `world_q.sitting_asked`, the one owner: the case file the docket item names carries no `failed` stage at or after the tick the sitting's Date fired (an item with no Date: this tick). With `ballots` 1 it cannot bind, a failure dismissing the matter; it is what stops a bench whose row authors `ballots` 3 asking three times in one fold. FIVE CONJUNCTS BEFORE IT (v12 B24a.05, CR-61: THE FIFTH, `case`, is the case file the docket item names, still held -- `relation` `case_file`, `world_q.case_file_held`, true for an item naming none; a burned file stalls the matter and a new `open_case` restarts it), EACH NAMED FOR THE KEYED REFUSAL IT EMITS. `party` -- the matter is a person (only a person owns an `oblige`). `docket` -- somebody put the matter before the room (`open_case`, `19`'s other half), read through `world_q.docketed`. `bench` -- `Basis` (§F.24a form 7, `data/requires.py`) with the `bench` rule: the SAME predicate the write gate's `determination` basis asks, so the fold refuses (`determine.refused`) exactly what the gate would raise on. `quorum` -- `scalar_threshold` (form 2) of `bench.size` against the SECOND READ `quorum`: the bench's distinct seated members against the fixture, with NO operand added to `cardinality` (`21_RECONCILIATION.md` A.1) and NOTHING STORED (C-7: *'no stored tally'*). QUORUM IN ITS ORDINARY SENSE -- the members a bench needs to sit. B24.11: THE `vote` CONJUNCT (v11 CR-34: `declared.votes` against the declared row's `quorum:`) IS DELETED. A declared row's count is no longer a gate, it is the odds: each seat's signed live commits on the motion (`world_q.declared_votes_by_member`) are where his track starts (`sigma._present`), and the sitting's own close reads them (`sigma.act_band`: the quorum-th best seat's margin). `quorum` is the bench SITTING. AT THE SHIPPED `bench_quorum = 1` THE QUORUM CONJUNCT CANNOT REFUSE an actor the bench admitted (he is a member): the observable *below quorum, `determine.refused`* is run at 2 and 3 (`tests/test_u7_remit.py`)."
     counterparty: subject
     counterparty_note: "PLAN POSITION `19`: THE PARTY IS THE SECOND SIDE (`ED-IN-0210` ruling 1, *a real interaction has a COUNTERPARTY*), and a judge does not bind himself -- `may_determine` refuses it at the fold and the gate. Declined person-side here, on `petition`'s precedent, so a self-determination is never formed: no read the fold makes can teach a person *that is you*, so a refusal would only tax his scenes."
     contests:    "a verdict"
@@ -879,18 +879,25 @@ verbs:
     regard_sign: 0
     regard_sign_note: "B28.05 (v14 D-23; COMBAT-026, o1 B4) [ASSUMPTION; medium; Jordan to correct; revert: delete the cell]: `forgive` forms only on a grudge (`rosters.yaml: own_stance_declines`), so the grudge must not also price it -- under the default (+1, the row is not opposed to its subject) a man's dislike of the one he would forgive scored every candidate down, at most -2.0, by construction, and none was ever chosen. At 0 the stance arm reads nothing, and temperament (`tables.alignment`'s `forgive` cells) decides whether a man lets a wrong go."
     beneficiary_note: "v9 IN-12 step 13 (#453 §9.4: *'beneficiary `subject`'*): THE ONE FORGIVEN -- the referent the forgiver stops holding his rows against. Structural only: a faction's Proposition or a person, whoever the rows named."
-    requires:    "—"
-    requires_note: "#453 §9.4: *'requires: — (no precondition)'*. Untyped: a computed `forgive` forms on its question's referents and carries `subject`. ⚠ ONE PERSON-SIDE DECLINE, NOT A PRECONDITION (#453: *'that a negative row naming `subject` exists is a read of the actor's own state (`p.stance`), so it is a person-side decline in `opening_set`, not a stem'*): a person forms `forgive` only on a referent he holds a row against (`rosters.yaml: own_stance_declines`, read in `decision/options.py::opening_set` through `queries/person_q.py::held_against`) or a wrong against (B28.05: `queries/person_q.py::holds_dispute`, the deed half of `grievance_against`). A hand-built act is not declined by the formation; the effect refuses one with nothing to end (`forgive.refused`)."
+    requires:    "the actor holds something against the subject"
+    requires_typed:
+      form:      relation
+      of:        subject
+      relation:  forgivable
+      conjunct:  wrong
+    requires_typed_note: "REFUSE/2 (v17, W1 step 2): the row's first cell -- a row of his own or a wrong against the subject, the two grounds `_eff_forgive` reads -- so an act with nothing to forgive is refused before the dice."
+    requires_note: "#453 §9.4: *'requires: — (no precondition)'*, until REFUSE/2 gave the row its cell (`requires_typed`). A computed `forgive` forms on its question's referents and carries `subject`. ⚠ AND ONE PERSON-SIDE DECLINE (#453: *'that a negative row naming `subject` exists is a read of the actor's own state (`p.stance`), so it is a person-side decline in `opening_set`, not a stem'*): a person forms `forgive` only on a referent he holds a row against (`rosters.yaml: own_stance_declines`, read in `decision/options.py::opening_set` through `queries/person_q.py::held_against`) or a wrong against (B28.05: `queries/person_q.py::holds_dispute`, the deed half of `grievance_against`). A hand-built act is not declined by the formation; the cell refuses one with nothing to end (`forgive.refused`)."
     writes:      ["Person.stance"]
     writes_note: "B28.05 (S1-D §2): THE MARK. `loop/effects_combat.py::_eff_forgive` keeps each of the actor's rows against `subject` (`held_against`) at the band's factor of its weight (`Fixtures.forgive_factor_by_band`: 0 at Overwhelming and Success, so the row goes; 0.5 at Partial, so it halves) and appends the FORGIVENESS MARK `(subject, 0.0, 0.0, when, factor, lap)` -- a row every reader of length >= 3 reads as 0 x 0, which `queries/person_q.py::forgiven_since` alone reads, so the deeds of `subject` he held before it count at `factor` (`attributed_deeds`' `mark`, read by `deeds_judged`, `holds_dispute` and `world_q.reception`). A band names the factor; a lost draw writes nothing (the `draw` clause). BEFORE B28.05: v9 IN-12 step 13 (#453 §9.4; K-41, K-49): `loop/effects_combat.py::_eff_forgive` REMOVES THE ACTOR'S OWN `Person.stance` ROWS NAMING `subject` WITH A VALENCE BELOW ZERO (`queries/person_q.py::held_against`, the one reader) and nothing else -- his positive rows toward the same referent and every row toward any other referent stay. A stance row carries no kind, so the write ends EVERY negative row toward the referent: a field's grudge (`_eff_march`'s `(winner faction, -1.0, field_grudge_weight)`), the morale row `_eff_march` writes toward the loser's own faction, a seeded disloyalty (K-49: *'to forgive is to stop holding a thing against someone, whatever it was'*). The matrix row admits RES and already has a producer (`march`), so no `unproduced:` declaration is touched. No fade (#453 R-9 (a), adopted by the plan): a grudge ends by its holder's act, never by MATTER."
     emits:       ["stance.moved"]
     emits_note: "#453 §9.4: the matrix row's declared kind (`write_matrix.yaml` `(Person, stance)`), emitted by this row alone (`march` emits its field kinds), so `data/verbs.py::KIND_VERB` maps it here and a witnessed forgiveness is judged at this row's alignment cells (B28.05: drafted, `rosters.yaml: alignment`; no `deed:stance.moved` cell is authored, as it would copy them)."
     emits_on_refusal:
+      wrong:       ["forgive.refused"]
       write:       ["forgive.refused"]
       draw:        ["forgive.failed"]
       sequence:    ["forgive.refused"]
     draw_note:   "B28.05 (S1-D §2; A-81): the `draw` clause's Event reports a LOST DRAW -- he could not let it go (S1-D's reason) -- not a refusal, so it writes nothing and WITNESS deposits it to those present, the actor among them, as any Event. [ASSUMPTION: the kind -- S1-D names `forgive.refused`; that kind is this row's `write` refusal, and B07.10's rule is that a task row's refusal kind carries no band (`tests/test_task_draw.py`'s `banded_refusals`), so a lost draw takes the task rows' own `<verb>.failed` (`tend.failed`, `conceal.failed`). revert: `forgive.refused` here.] ⚠ `forgive.failed` is a DEED kind, and an Event that wrote nothing deposits its claim about what the act named (`epistemic.py::claim_subjects`), the one he could not forgive; with no cell of its own it would be judged at this row's cells as a deed OF HIS (`data/verbs.py::align_kind`'s fallback), so `rosters.yaml: alignment` holds `deed:forgive.failed` at 0.0 wherever this row is celled: a forgiveness that did not take is no one's deed in any judgement of it (`world_q.proofs` still counts it, H-216)."
-    refusal_note: "#453 §9.4: *'refusal flat, `forgive.refused` (no negative row -> `NO_CHANGE`)'*: the actor holds no row and no wrong against the referent (B28.05: `held_against`, `holds_dispute`), or is no person, or the band names no factor. No precondition, so the refusal is the effect's decline (`write`) and a scene's earlier interaction short of its band (`sequence`)."
+    refusal_note: "#453 §9.4: *'refusal flat, `forgive.refused` (no negative row -> `NO_CHANGE`)'*: the actor holds no row and no wrong against the referent (B28.05: `held_against`, `holds_dispute`), or is no person, or the band names no factor. The cell refuses the first (`wrong`, REFUSE/2), the effect's decline the rest (`write`), and a scene's earlier interaction short of its band (`sequence`)."
     grade:       "assumption"
     grade_note:  "an argued addition (#453 §10.4 step 13): the matrix row `(Person, stance)` is the tree's; the row, its reach (K-49) and the own-state decline are v9 IN-12's, on #453 §9.4 `:1970-2047`, K-41 `:2942-2949`, K-49 `:2998-3009`, R-9 (a) `:3348-3353`."
     source:      "v9 IN-12 step 13 (`workplans/valoria_master_workplan_v9_part5.md`), on #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) §9.4 `:1970-2047`"
@@ -1330,10 +1337,10 @@ verbs:
     eligibility: ["remit:dispatch"]
     eligibility_note: "`arrest`'s, for `arrest`'s reason (v9 IN-12 step 5): `remit:dispatch` -- the act `state/gate.py::WARRANT_ACT` names, so the fold's eligibility and the gate's `warrant` basis (which admits the `detain` this row opens) read one grant. J-8 (whether `dispatch` is a remit act at all) is ANSWERED by B21.03: a seat grants `dispatch` only where its row names it, and `offices.yaml`'s `meta: remit_unruled` is gone; this row moves with `WARRANT_ACT` and the ruling. A person holding no seat that grants it forms no `capture`."
     beneficiary: "none"
-    beneficiary_note: "`arrest`'s column and reason: custody is taken AGAINST the captive and FOR the seat that issued the warrant where one stands (B29.02), else the seat the act is exercised through, an Office no Candidate carries. (The writes land on the SUBJECT, as `fight`'s do, and a harm is not a benefit to the person harmed.)"
+    beneficiary_note: "`arrest`'s column and reason: custody is taken AGAINST the captive and FOR the seat that issued the warrant where one stands (B29.02), else the nearest seat at or above the exercised one that could hold him (WAR/5), an Office no Candidate carries. (The writes land on the SUBJECT, as `fight`'s do, and a harm is not a benefit to the person harmed.)"
     referent_class: Person
     referent_class_note: "B11 lane A (the duel chain's reach, `challenge`'s repair and reason): FORMED ONLY ON A `Person`-CLASSED REFERENT, so the row no longer forms on a referent that is no person. The `existence` conjunct stays for a hand-built act. [ASSUMPTION; medium; Jordan to correct; revert: delete this column.]"
-    requires:    "the subject is a living individual, present where the actor is"
+    requires:    "the subject is a living individual, present where the actor is, not already held, and one some seat could hold (REFUSE/2)"
     requires_typed:
       all:
         - form:      existence
@@ -1348,7 +1355,10 @@ verbs:
         - form:      relation
           of:        actor
           relation:  individual
-    requires_typed_note: "`fight`'s cell exactly (the `individual` conjuncts of v10 CP-T03-01 and IN-59 (a)'s `with` included), for `fight`'s reason: a cohort is never a party to a personal fight, and an attack needs the attacker where his target is. Refused with the row's one kind (`capture.refused`). [ASSUMPTION; medium; Jordan to correct; revert: hold `capture` until PC-10b's Record route lands.]"
+        - form:      relation
+          of:        subject
+          relation:  holdable      # REFUSE/2: `custody_seat`, the effect's own question, asked before the fight
+    requires_typed_note: "`fight`'s cell and one conjunct more, `holdable` (REFUSE/2: not already held, and some seat could hold him); the rest (the `individual` conjuncts of v10 CP-T03-01 and IN-59 (a)'s `with` included) for `fight`'s reason: a cohort is never a party to a personal fight, and an attack needs the attacker where his target is. Refused with the row's one kind (`capture.refused`). [ASSUMPTION; medium; Jordan to correct; revert: hold `capture` until PC-10b's Record route lands.]"
     counterparty: subject
     counterparty_note: "THE CAPTIVE IS THE SECOND SIDE, `arrest`'s shape (`counterparty: subject`): the contest's opponent, and a man does not capture himself (the fold's `counterparty` clause refuses a hand-built self-capture; `opening_set` forms none)."
     contests: "the body"
@@ -1364,7 +1374,7 @@ verbs:
       Felled:       ["Person.body", "Person.exists", "Tenure.until", "Person.capability", "Person.body_ceiling"]
       Wounded:      ["Tenure.since", "Person.body", "Person.capability", "Person.body_ceiling"]
       Untouched:    ["Tenure.since"]
-    writes_note: "CP-T03-09: `loop/effects_combat.py::_eff_capture` -- `_eff_kill`'s wounds for each party by his own band, and, when the scene's `surrender` names the SUBJECT as the one who yielded, ONE `detain` EDGE, captive -> THE SEAT THAT ISSUED THE WARRANT the actor holds or has heard of where its seat could close the custody (`world_q.warrants_for`; B29.02), else THE SEAT THE ACT IS EXERCISED THROUGH (`Act.via`), opened where `may_warrant` and `_may_close_custody` both hold (`arrest`'s pair of tests, so an admitted act is never killed at the gate and a custody nothing could close is never opened). The captive stays in `w.persons`; a yield by the ACTOR opens nothing. The gate's `warrant` basis is unchanged."
+    writes_note: "CP-T03-09: `loop/effects_combat.py::_eff_capture` -- `_eff_kill`'s wounds for each party by his own band, and, when the scene's `surrender` names the SUBJECT as the one who yielded, ONE `detain` EDGE, captive -> THE SEAT THAT ISSUED THE WARRANT the actor holds or has heard of where its seat could close the custody (`world_q.warrants_for`; B29.02), else THE NEAREST SEAT AT OR ABOVE THE EXERCISED ONE (`Act.via`) whose holder could close it (WAR/5; `world_q.custody_seat`, which the cell's `holdable` asks before the fight), opened where `may_warrant` and `_may_close_custody` both hold (`arrest`'s pair of tests, so an admitted act is never killed at the gate and a custody nothing could close is never opened). The captive stays in `w.persons`; a yield by the ACTOR opens nothing. The gate's `warrant` basis is unchanged."
     emits:
       Declared:    ["capture.declared"]
       Felled:      ["person.died", "tenure.closed", "body.changed", "capability.raised"]
@@ -1372,7 +1382,7 @@ verbs:
       Untouched:   ["person.captured"]
     emits_note: "`fight`'s kinds, with `contest.undecided` REPLACED by the new `person.captured` on the two bands a yielder stands in (earned only by the opened `detain`, `_fold`'s `earned` intersection, so a Wounded scene with no yield emits `body.changed` alone), and `fight.declared` by `capture.declared` (`march`'s deferral band, `the body` carrying `step: ENCOUNTER`). `person.captured` has one emitter, so `data/verbs.py::KIND_VERB` maps it."
     emits_on_refusal: ["capture.refused"]
-    refusal_note: "FLAT: one kind for every failable clause, `fight`'s shape. Refusal conditions: the subject is no living individual, or is not where the actor is (the cell), the actor holds no seat granting `dispatch` (the eligibility clause shares the one kind), or the scene moved nobody: no yield and no wound (the write clause)."
+    refusal_note: "FLAT: one kind for every failable clause, `fight`'s shape. Refusal conditions: the subject is no living individual, or is not where the actor is, or is already held or one no seat could hold (the cell), the actor holds no seat granting `dispatch` (the eligibility clause shares the one kind), or the scene moved nobody: no yield and no wound (the write clause)."
     grade:       "assumption"
     grade_note:  "[ASSUMPTION; medium; Jordan to correct; revert: hold `capture` until PC-10b's Record route lands] -- `-08` AM-C-03 (ladder step 4): the row, its terms and its custody are the completion item's; the bands and the scene are `fight`'s, ruled."
     source:      "v10 CP-T03-09 (`workplans/valoria_master_workplan_v11_part13.md`, AM-C-03), on home T03 §2 CP-T03-09 and `fight`'s row"
@@ -1452,7 +1462,7 @@ verbs:
     referent_class: Record.challenge
     referent_named: true
     referent_class_note: "v10 PC-10b (RS-25; H-240 route (1)): FORMED ON A HELD `challenge` ADDRESSED TO THE PERSON, `comply`'s shape on another kind. The cell's `existence` conjunct (`kind: challenge`) puts `challenge` in `data/verbs.py::RECORD_REFERENT_KINDS`, so `queries/world_q.py::writs_held` stamps a challenge on the live `hold` of its addressee onto the question he answers as `Record`, and `referent_named` keeps the Candidate to one his own ledger names (the content claim WITNESS deposits for a new holder). The class is shared; since B11 lane A `decision/options.py::opening_set` keeps a Record referent only where the person's own reading of it says `challenge` (`data/verbs.py::RECORD_SUBKINDS_BY_VERB`, `documents_known_as`), so the other Record-classed referents no longer form it. A CHALLENGE IS MINTED INTO THE CHALLENGER'S HAND (ED-IN-0292 (1), RULED NO on a mint into the addressee's, stands); since B11 lane A (`14_VERBS_PHYSICAL_A` A4) the challenged forms `accept` on a challenge addressed to him that he has heard of (`queries/world_q.py::challenges_heard`), whose content he read when it was put to him (`loop/witness.py`'s content deposit to a witnessing addressee), and `to` is the challenge's own `challenger` (`operand_bags`' document branch), not one Candidate per acquaintance. ⚠ RESIDUE, NARROWED BY B28.07: a duel fought to `Felled` or `Wounded` SPENDS its challenge (`world_q.SPENT_STAGE`, `is_spent`), and neither route this row forms by -- the challenge heard of (`challenges_heard`) nor the paper held after a `give` (`writs_addressed`) -- offers a spent one again. STILL OPEN: an `Untouched` duel runs no effect and spends nothing; since WAR/1 the challenged's own answer in his ledger closes it (`world_q.challenge_open`). REVERT: drop both columns and restore the person-subject cell."
-    requires:    "the subject is a challenge Record naming the actor as challenged and the opponent as challenger; the challenger is a living individual, present where the actor is"
+    requires:    "the subject is a challenge Record still open to answer, naming the actor as challenged and the opponent as challenger; the challenger is a living individual, present where the actor is"
     requires_typed:
       all:
         - form:      existence
@@ -1465,6 +1475,9 @@ verbs:
           of:        subject
           relation:  "names:actor"
         - form:      relation
+          of:        subject
+          relation:  answerable      # REFUSE/2: `challenge_open`, the prompt's and the effect's reading, asked before the fight
+        - form:      relation
           of:        to
           relation:  with
         - form:      relation
@@ -1474,7 +1487,7 @@ verbs:
           of:        actor
           relation:  individual
     contests: "the body"
-    requires_typed_note: "⚠ v10 PC-10b (RS-25; H-240 route (1), a declared Layer 2 grammar change) BINDS `accept` TO A HELD CHALLENGE. `subject` is the `challenge` Record and `to` the opponent (`counterparty: to`, below). THREE NEW CONJUNCTS, ONE NEW STEM: `existence` of `subject`, `kind: challenge` (the act answers a challenge, not a person); `relation` of `subject`, `names:to` -- the Record's `challenger` (the key `rosters.yaml: record_sourced_operands` maps for `to`) is the opponent; and `names:actor` -- its `terms` is the acceptor. `names:<operand>` (`data/requires.py: REQUIRES_STEMS`, `OPERAND_NAMED_STEMS`; answered by `queries/world_q.py::record_names`) is WORLD-ONLY, so the person forms the Candidate and the fold refuses a Record that does not name the pair, at this cell, before any draw. With the Record as `subject` the fold's opponent would be the Record id and the seam would return PARTY-GAP; `counterparty: to` makes the opponent `to`. THE REST IS `fight`'s CELL, MOVED FROM `subject` TO `to`: `with` (IN-59 (a), RS-26: the challenger is where the actor is; WORLD-ONLY) and v10 CP-T03-01's `individual` on both parties (a cohort is never a party). Refused with the row's one kind (`accept.refused`). [ASSUMPTION; medium; Jordan to correct; revert: the person-subject cell, under which an `accept` forms with no challenge behind it.] `contests: \"the body\"` is ED-IN-0261's own words for this row."
+    requires_typed_note: "⚠ v10 PC-10b (RS-25; H-240 route (1), a declared Layer 2 grammar change) BINDS `accept` TO A HELD CHALLENGE. `subject` is the `challenge` Record and `to` the opponent (`counterparty: to`, below). THREE NEW CONJUNCTS, ONE NEW STEM: `existence` of `subject`, `kind: challenge` (the act answers a challenge, not a person); `relation` of `subject`, `names:to` -- the Record's `challenger` (the key `rosters.yaml: record_sourced_operands` maps for `to`) is the opponent; and `names:actor` -- its `terms` is the acceptor. `names:<operand>` (`data/requires.py: REQUIRES_STEMS`, `OPERAND_NAMED_STEMS`; answered by `queries/world_q.py::record_names`) is WORLD-ONLY, so the person forms the Candidate and the fold refuses a Record that does not name the pair, at this cell, before any draw. With the Record as `subject` the fold's opponent would be the Record id and the seam would return PARTY-GAP; `counterparty: to` makes the opponent `to`. `answerable` (REFUSE/2) asks that it is still open. THE REST IS `fight`'s CELL, MOVED FROM `subject` TO `to`: `with` (IN-59 (a), RS-26: the challenger is where the actor is; WORLD-ONLY) and v10 CP-T03-01's `individual` on both parties (a cohort is never a party). Refused with the row's one kind (`accept.refused`). [ASSUMPTION; medium; Jordan to correct; revert: the person-subject cell, under which an `accept` forms with no challenge behind it.] `contests: \"the body\"` is ED-IN-0261's own words for this row."
     requires_note: "v10 PC-10b: *the subject has challenged me* is asked at this cell (`names:to`), so an `accept` forms only on a challenge aimed at the acceptor."
     counterparty: to
     counterparty_note: "v10 PC-10b: THE OPPONENT IS THE CHALLENGER, `to` -- the second claimant the seam needs (`loop/resolve.py::_contest` reads `payload[row.opponent_operand()]`), and the party `_eff_kill` writes beside the actor. The cell binds `to` beside `subject`, so `decision/options.py::operand_bags` forms one Candidate per person the acceptor knows and `names:to` refuses all but the challenger; a man does not accept his own challenge (the fold's `counterparty` clause; `opening_set` forms none)."
@@ -3042,7 +3055,7 @@ verbs:
       threshold_predicate: "thread_sensitivity.gate"
       comparator: ">="
       conjunct:  sensitivity
-    requires_typed_note: "v9 PC-06 K-3 (`H-85`; `proposals/2026-10-07-unplugged-systems-replug.md` §3.3, re-reviewed at the B-S opener) TYPES THE GATE WITH NO NEW OPERAND: a `scalar_threshold` (§F.24a form 2) `of: actor` over the STEM `thread_sensitivity` -- the actor's own `Person.thread_sensitivity`, set once at world build from the cast's authored `ts:` (`data/cast.py::thread_sensitivity_of`) and never written in play -- against the SECOND READ `thread_sensitivity.gate`, `Fixtures thread_sensitivity_gate` (`work`'s `floor` and `determine`'s `quorum` shape), so `requires_operands` stays closed. The `30` of `fieldwork_v30.md` §4.2 (the Thread-Read row) is that fixture's SOURCE (`H-239`), not the reason it is correct. Both stems are `OWN_STATE_STEMS` (`data/requires.py`), answered by `queries/person_q.py::OwnStateReader` for the fold and for the person alike: a person with no authored value reads UNKNOWN and is refused, never 0, and `decision/options.py::opening_set` forms the Candidate only for a person his own reading admits -- canon's *'TS >= 30 required'* (§4.2; declining at formation is this change's own reasoning, not §2.2's *cannot attempt*, which governs the attribute gates: ED-FI-0009's retraction). ⚠ STILL NOT EXPRESSED: what the act reads (the Depth §1 gates on the same number, K-37) and its Coherence cost (`source:`), so it is graded only as a B07.01 `task_draw_arm` route and its `writes:` stay `[]`. [ASSUMPTION; medium; Jordan to correct.]"
+    requires_typed_note: "v9 PC-06 K-3 (`H-85`; `proposals/2026-10-07-unplugged-systems-replug.md` §3.3, re-reviewed at the B-S opener) TYPES THE GATE WITH NO NEW OPERAND: a `scalar_threshold` (§F.24a form 2) `of: actor` over the STEM `thread_sensitivity` -- the actor's own `Person.thread_sensitivity`, set once at world build from the cast's authored `ts:` (`data/cast.py::thread_sensitivity_of`) and never written in play -- against the SECOND READ `thread_sensitivity.gate`, `Fixtures thread_sensitivity_gate` (`determine`'s `quorum` shape), so `requires_operands` stays closed. The `30` of `fieldwork_v30.md` §4.2 (the Thread-Read row) is that fixture's SOURCE (`H-239`), not the reason it is correct. Both stems are `OWN_STATE_STEMS` (`data/requires.py`), answered by `queries/person_q.py::OwnStateReader` for the fold and for the person alike: a person with no authored value reads UNKNOWN and is refused, never 0, and `decision/options.py::opening_set` forms the Candidate only for a person his own reading admits -- canon's *'TS >= 30 required'* (§4.2; declining at formation is this change's own reasoning, not §2.2's *cannot attempt*, which governs the attribute gates: ED-FI-0009's retraction). ⚠ STILL NOT EXPRESSED: what the act reads (the Depth §1 gates on the same number, K-37) and its Coherence cost (`source:`), so it is graded only as a B07.01 `task_draw_arm` route and its `writes:` stay `[]`. [ASSUMPTION; medium; Jordan to correct.]"
     writes:      []
     writes_note: "— (as `examine`)"
     emits:       ["finding.made"]
@@ -3273,7 +3286,7 @@ verbs:
     beneficiary_note: "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll."
     referent_class: Record.army
     referent_class_note: "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before."
-    requires:    "the subject is an army record the actor holds, and the army's state asks the act"
+    requires:    "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act"
     requires_typed:
       all:
         - form:      existence
@@ -3284,13 +3297,18 @@ verbs:
           of:        subject
           relation:  held_by
           conjunct:  command
-    requires_typed_note: "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies)."
+        - form:      relation
+          of:        actor
+          relation:  at_liberty
+          conjunct:  liberty
+    requires_typed_note: "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing) and is not in custody (conjunct `liberty`, REFUSE/2, H-293). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies)."
     writes:      ["Record.subject_matter"]
     writes_note: "14-VM-D Edit 3: `loop/effects_army.py::_eff_form_unit` forms units through `armyrecord.apply` (`form`): the doctrine's step is one unit per kind of trained troop that has none, a spoken command one named unit; `args['band']` makes a Partial's unit raw (one step less steady, `references/troops.yaml: drill`). A failed draw writes nothing and emits `unit.unformed`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]"
     emits:       ["army.formed"]
     emits_on_refusal:
       army: ["form_unit.refused"]
       command: ["form_unit.refused"]
+      liberty:     ["form_unit.refused"]
       write: ["form_unit.refused"]
       sequence:    ["form_unit.refused"]
       draw:        ["unit.unformed"]
@@ -3313,7 +3331,7 @@ verbs:
     beneficiary_note: "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll."
     referent_class: Record.army
     referent_class_note: "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before."
-    requires:    "the subject is an army record the actor holds, and the army's state asks the act"
+    requires:    "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act"
     requires_typed:
       all:
         - form:      existence
@@ -3324,13 +3342,18 @@ verbs:
           of:        subject
           relation:  held_by
           conjunct:  command
-    requires_typed_note: "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies)."
+        - form:      relation
+          of:        actor
+          relation:  at_liberty
+          conjunct:  liberty
+    requires_typed_note: "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing) and is not in custody (conjunct `liberty`, REFUSE/2, H-293). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies)."
     writes:      ["Record.subject_matter"]
     writes_note: "14-VM-D Edit 3: `loop/effects_army.py::_eff_assign_troops` moves trained men into units through `armyrecord.apply` (`assign`): the doctrine's step puts every trained man into the weakest unit of his kind; a Partial moves half, rounded up, and a body that more than doubles turns raw, an Overwhelming clears it. A failed draw writes nothing and emits `assign.balked`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]"
     emits:       ["army.assigned"]
     emits_on_refusal:
       army: ["assign_troops.refused"]
       command: ["assign_troops.refused"]
+      liberty:     ["assign_troops.refused"]
       write: ["assign_troops.refused"]
       sequence:    ["assign_troops.refused"]
       draw:        ["assign.balked"]
@@ -3353,7 +3376,7 @@ verbs:
     beneficiary_note: "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll."
     referent_class: Record.army
     referent_class_note: "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before."
-    requires:    "the subject is an army record the actor holds, and the army's state asks the act"
+    requires:    "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act"
     requires_typed:
       all:
         - form:      existence
@@ -3364,13 +3387,18 @@ verbs:
           of:        subject
           relation:  held_by
           conjunct:  command
-    requires_typed_note: "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies)."
+        - form:      relation
+          of:        actor
+          relation:  at_liberty
+          conjunct:  liberty
+    requires_typed_note: "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing) and is not in custody (conjunct `liberty`, REFUSE/2, H-293). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies)."
     writes:      ["Record.subject_matter"]
     writes_note: "14-VM-D Edit 3: `loop/effects_army.py::_eff_disband_unit` removes units through `armyrecord.apply` (`disband`): the doctrine's step is every unit under the rout floor; the men return to the pool, or on a Partial half of them (rounded up) and the rest are sent home, the count riding the Event as Observation `discharged`. A failed draw writes nothing and emits `unit.balked`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]"
     emits:       ["army.disbanded"]
     emits_on_refusal:
       army: ["disband_unit.refused"]
       command: ["disband_unit.refused"]
+      liberty:     ["disband_unit.refused"]
       write: ["disband_unit.refused"]
       sequence:    ["disband_unit.refused"]
       draw:        ["unit.balked"]
@@ -3435,7 +3463,7 @@ verbs:
     beneficiary_note: "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll."
     referent_class: Record.army
     referent_class_note: "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before."
-    requires:    "the subject is an army record the actor holds, and the army's state asks the act"
+    requires:    "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act"
     requires_typed:
       all:
         - form:      existence
@@ -3446,13 +3474,18 @@ verbs:
           of:        subject
           relation:  held_by
           conjunct:  command
-    requires_typed_note: "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies)."
+        - form:      relation
+          of:        actor
+          relation:  at_liberty
+          conjunct:  liberty
+    requires_typed_note: "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing) and is not in custody (conjunct `liberty`, REFUSE/2, H-293). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies)."
     writes:      ["Record.subject_matter"]
     writes_note: "14-VM-D Edit 3: `loop/effects_army.py::_eff_order_unit` sets a unit's tactics through `armyrecord.apply` (`order`): the doctrine's step is, for each unit, the fields that differ from its doctrine row, and the army's footing the war wants; a Partial sets one field of a unit, the first ordered one that differs, an Overwhelming clears `raw`. A failed draw writes nothing and emits `order.unheeded`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]"
     emits:       ["army.ordered"]
     emits_on_refusal:
       army: ["order_unit.refused"]
       command: ["order_unit.refused"]
+      liberty:     ["order_unit.refused"]
       write: ["order_unit.refused"]
       sequence:    ["order_unit.refused"]
       draw:        ["order.unheeded"]

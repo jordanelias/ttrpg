@@ -652,7 +652,7 @@ def test_failure_forms_the_guards_capture_on_the_attacker(monkeypatch):
     assert [t.object for t in w.tenures if t.kind == "detain" and t.subject == attacker and t.live] == [via]
     # THE WARRANT ARM: the guard holds a warrant naming the attacker that another seat issued (its holder could close the custody). The
     # stopped man is still held for `via`, the one seat the gate's `detention` basis reaches, not for the warrant's court.
-    from ..loop.effects_information import _may_close_custody, _warrant_custody_seat
+    from ..queries.world_q import _may_close_custody, _warrant_custody_seat
     from ..state.carriers import Record
     w, d, attacker, king, place = _guarded("hard")
     court = next(s for s in sorted(w.offices) if s != via and _may_close_custody(w, s, attacker))

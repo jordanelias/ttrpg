@@ -967,6 +967,621 @@
         }
       ]
     },
+    "engine/season/claims/histories.yaml": {
+      "claims": [
+        {
+          "id": "calamity_north",
+          "holders": [
+            "NPC-008",
+            "NPC-009",
+            "NPC-020",
+            "NPC-030",
+            "NPC-031",
+            "NPC-033",
+            "NPC-035",
+            "NPC-036",
+            "NPC-037",
+            "NPC-050",
+            "NPC-071",
+            "NPC-072",
+            "NPC-081",
+            "NPC-083"
+          ],
+          "subject": "r_valoria",
+          "predicate": "calamity_blamed_on",
+          "value": "the_southern_einhir",
+          "source": "v17 CLM-2 (W03); canon/03_canonical_timeline.md; CN 09 \u00a710 (branch claude/hopeful-heisenberg-8v2k8d). [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "calamity_church",
+          "holders": [
+            "NPC-004",
+            "NPC-013",
+            "NPC-021",
+            "NPC-034",
+            "NPC-038",
+            "NPC-039",
+            "NPC-040"
+          ],
+          "subject": "r_valoria",
+          "predicate": "calamity_blamed_on",
+          "value": "the_einhir_workings_that_solmund_answered",
+          "source": "v17 CLM-2 (W03); canon/03_canonical_timeline.md; CN 09 \u00a710 (branch claude/hopeful-heisenberg-8v2k8d). [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "calamity_south",
+          "holders": [
+            "NPC-003",
+            "NPC-032",
+            "NPC-041",
+            "NPC-052",
+            "NPC-073",
+            "NPC-074",
+            "NPC-082",
+            "NPC-087",
+            "NPC-088"
+          ],
+          "subject": "r_valoria",
+          "predicate": "calamity_blamed_on",
+          "value": "the_whole_peninsula_that_wove_it",
+          "source": "v17 CLM-2 (W03); canon/03_canonical_timeline.md; CN 09 \u00a710 (branch claude/hopeful-heisenberg-8v2k8d). [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "calamity_alt",
+          "holders": [
+            "NPC-011",
+            "NPC-089",
+            "NPC-090"
+          ],
+          "subject": "r_valoria",
+          "predicate": "calamity_blamed_on",
+          "value": "einhir_recklessness",
+          "source": "v17 CLM-2 (W03); canon/03_canonical_timeline.md; CN 09 \u00a710 (branch claude/hopeful-heisenberg-8v2k8d). [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "calamity_schoen",
+          "holders": [
+            "NPC-012"
+          ],
+          "subject": "r_valoria",
+          "predicate": "calamity_blamed_on",
+          "value": "a_southern_working_gone_wrong",
+          "source": "v17 CLM-2 (W03); canon/03_canonical_timeline.md; CN 09 \u00a710 (branch claude/hopeful-heisenberg-8v2k8d). [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "conquest_north",
+          "holders": [
+            "NPC-008",
+            "NPC-009",
+            "NPC-020",
+            "NPC-030",
+            "NPC-031",
+            "NPC-033",
+            "NPC-035",
+            "NPC-036",
+            "NPC-037",
+            "NPC-050",
+            "NPC-071",
+            "NPC-072",
+            "NPC-081",
+            "NPC-083"
+          ],
+          "subject": "r_valoria",
+          "predicate": "conquest_was",
+          "value": "the_burning_of_our_records",
+          "source": "v17 CLM-2 (W03); canon/03_canonical_timeline.md; CN 09 \u00a710 (branch claude/hopeful-heisenberg-8v2k8d). [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "conquest_church",
+          "holders": [
+            "NPC-004",
+            "NPC-013",
+            "NPC-021",
+            "NPC-034",
+            "NPC-038",
+            "NPC-039",
+            "NPC-040"
+          ],
+          "subject": "r_valoria",
+          "predicate": "conquest_was",
+          "value": "a_bargain_that_kept_the_faith",
+          "source": "v17 CLM-2 (W03); canon/03_canonical_timeline.md; CN 09 \u00a710 (branch claude/hopeful-heisenberg-8v2k8d). [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "conquest_south",
+          "holders": [
+            "NPC-003",
+            "NPC-032",
+            "NPC-041",
+            "NPC-052",
+            "NPC-073",
+            "NPC-074",
+            "NPC-082",
+            "NPC-087",
+            "NPC-088"
+          ],
+          "subject": "r_valoria",
+          "predicate": "conquest_was",
+          "value": "the_unmaking_of_the_einhir",
+          "source": "v17 CLM-2 (W03); canon/03_canonical_timeline.md; CN 09 \u00a710 (branch claude/hopeful-heisenberg-8v2k8d). [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "conquest_alt",
+          "holders": [
+            "NPC-011",
+            "NPC-089",
+            "NPC-090"
+          ],
+          "subject": "r_valoria",
+          "predicate": "conquest_was",
+          "value": "order_brought_to_three_provinces",
+          "source": "v17 CLM-2 (W03); canon/03_canonical_timeline.md; CN 09 \u00a710 (branch claude/hopeful-heisenberg-8v2k8d). [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "conquest_schoen",
+          "holders": [
+            "NPC-012"
+          ],
+          "subject": "r_valoria",
+          "predicate": "conquest_was",
+          "value": "one_crown_among_many_taking_ground",
+          "source": "v17 CLM-2 (W03); canon/03_canonical_timeline.md; CN 09 \u00a710 (branch claude/hopeful-heisenberg-8v2k8d). [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "secession_north",
+          "holders": [
+            "NPC-008",
+            "NPC-009",
+            "NPC-020",
+            "NPC-030",
+            "NPC-031",
+            "NPC-033",
+            "NPC-035",
+            "NPC-036",
+            "NPC-037",
+            "NPC-050",
+            "NPC-071",
+            "NPC-072",
+            "NPC-081",
+            "NPC-083"
+          ],
+          "subject": "r_valoria",
+          "predicate": "secession_was",
+          "value": "won_by_the_deeds_of_the_first_almqvist",
+          "source": "v17 CLM-2 (W03); canon/03_canonical_timeline.md; CN 09 \u00a710 (branch claude/hopeful-heisenberg-8v2k8d). [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "secession_church",
+          "holders": [
+            "NPC-004",
+            "NPC-013",
+            "NPC-021",
+            "NPC-034",
+            "NPC-038",
+            "NPC-039",
+            "NPC-040"
+          ],
+          "subject": "r_valoria",
+          "predicate": "secession_was",
+          "value": "won_by_solmunds_grace",
+          "source": "v17 CLM-2 (W03); canon/03_canonical_timeline.md; CN 09 \u00a710 (branch claude/hopeful-heisenberg-8v2k8d). [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "secession_south",
+          "holders": [
+            "NPC-003",
+            "NPC-032",
+            "NPC-041",
+            "NPC-052",
+            "NPC-073",
+            "NPC-074",
+            "NPC-082",
+            "NPC-087",
+            "NPC-088"
+          ],
+          "subject": "r_valoria",
+          "predicate": "secession_was",
+          "value": "a_northern_war_that_left_the_south_behind",
+          "source": "v17 CLM-2 (W03); canon/03_canonical_timeline.md; CN 09 \u00a710 (branch claude/hopeful-heisenberg-8v2k8d). [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "secession_alt",
+          "holders": [
+            "NPC-011",
+            "NPC-089",
+            "NPC-090"
+          ],
+          "subject": "r_valoria",
+          "predicate": "secession_was",
+          "value": "a_rebellion_against_lawful_rule",
+          "source": "v17 CLM-2 (W03); canon/03_canonical_timeline.md; CN 09 \u00a710 (branch claude/hopeful-heisenberg-8v2k8d). [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "secession_schoen",
+          "holders": [
+            "NPC-012"
+          ],
+          "subject": "r_valoria",
+          "predicate": "secession_was",
+          "value": "a_war_that_opened_the_ports",
+          "source": "v17 CLM-2 (W03); canon/03_canonical_timeline.md; CN 09 \u00a710 (branch claude/hopeful-heisenberg-8v2k8d). [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_001_palace_fire",
+          "holders": [
+            "NPC-005",
+            "NPC-009",
+            "NPC-012",
+            "NPC-020",
+            "NPC-030",
+            "NPC-031",
+            "NPC-032",
+            "NPC-036",
+            "NPC-075",
+            "NPC-083",
+            "NPC-085"
+          ],
+          "subject": "set_s_001",
+          "predicate": "palace_fire",
+          "value": 231,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-001 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_001_cathedral_consecrated",
+          "holders": [
+            "NPC-005",
+            "NPC-009",
+            "NPC-012",
+            "NPC-020",
+            "NPC-030",
+            "NPC-031",
+            "NPC-032",
+            "NPC-036",
+            "NPC-075",
+            "NPC-083",
+            "NPC-085"
+          ],
+          "subject": "set_s_001",
+          "predicate": "cathedral_consecrated",
+          "value": 203,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-001 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_002_river_flood",
+          "holders": [
+            "NPC-002"
+          ],
+          "subject": "set_s_002",
+          "predicate": "river_flood",
+          "value": 228,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-002 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_002_market_charter_granted",
+          "holders": [
+            "NPC-002"
+          ],
+          "subject": "set_s_002",
+          "predicate": "market_charter_granted",
+          "value": 207,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-002 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_003_bridge_washed_out",
+          "holders": [
+            "NPC-021",
+            "NPC-070"
+          ],
+          "subject": "set_s_003",
+          "predicate": "bridge_washed_out",
+          "value": 236,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-003 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_003_bridge_rebuilt",
+          "holders": [
+            "NPC-021",
+            "NPC-070"
+          ],
+          "subject": "set_s_003",
+          "predicate": "bridge_rebuilt",
+          "value": 237,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-003 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_004_granary_court_seated",
+          "holders": [
+            "NPC-001",
+            "NPC-003"
+          ],
+          "subject": "set_s_004",
+          "predicate": "granary_court_seated",
+          "value": 209,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-004 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_004_dry_harvest",
+          "holders": [
+            "NPC-001",
+            "NPC-003"
+          ],
+          "subject": "set_s_004",
+          "predicate": "dry_harvest",
+          "value": 239,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-004 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_006_toll_raised",
+          "holders": [
+            "NPC-007",
+            "NPC-010",
+            "NPC-080",
+            "NPC-086"
+          ],
+          "subject": "set_s_006",
+          "predicate": "toll_raised",
+          "value": 241,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-006 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_006_ford_drownings",
+          "holders": [
+            "NPC-007",
+            "NPC-010",
+            "NPC-080",
+            "NPC-086"
+          ],
+          "subject": "set_s_006",
+          "predicate": "ford_drownings",
+          "value": 233,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-006 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_009_granary_fire",
+          "holders": [
+            "NPC-084"
+          ],
+          "subject": "set_s_009",
+          "predicate": "granary_fire",
+          "value": 226,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-009 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_009_short_grain_sent_to_hafenmark",
+          "holders": [
+            "NPC-084"
+          ],
+          "subject": "set_s_009",
+          "predicate": "short_grain_sent_to_hafenmark",
+          "value": 242,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-009 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_014_lowenritter_garrisoned",
+          "holders": [
+            "NPC-006",
+            "NPC-033",
+            "NPC-035",
+            "NPC-072"
+          ],
+          "subject": "set_s_014",
+          "predicate": "lowenritter_garrisoned",
+          "value": 201,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-014 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_014_wall_raised",
+          "holders": [
+            "NPC-006",
+            "NPC-033",
+            "NPC-035",
+            "NPC-072"
+          ],
+          "subject": "set_s_014",
+          "predicate": "wall_raised",
+          "value": 212,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-014 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_018_parliament_sat_after_secession",
+          "holders": [
+            "NPC-008",
+            "NPC-050"
+          ],
+          "subject": "set_s_018",
+          "predicate": "parliament_sat_after_secession",
+          "value": 202,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-018 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_018_harbour_storm",
+          "holders": [
+            "NPC-008",
+            "NPC-050"
+          ],
+          "subject": "set_s_018",
+          "predicate": "harbour_storm",
+          "value": 234,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-018 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_019_lake_boats_lost",
+          "holders": [
+            "NPC-071"
+          ],
+          "subject": "set_s_019",
+          "predicate": "lake_boats_lost",
+          "value": 229,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-019 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_019_weavers_quarter_burned",
+          "holders": [
+            "NPC-071"
+          ],
+          "subject": "set_s_019",
+          "predicate": "weavers_quarter_burned",
+          "value": 238,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-019 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_020_salt_pans_flooded",
+          "holders": [
+            "NPC-081"
+          ],
+          "subject": "set_s_020",
+          "predicate": "salt_pans_flooded",
+          "value": 227,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-020 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_020_salt_toll_dispute",
+          "holders": [
+            "NPC-081"
+          ],
+          "subject": "set_s_020",
+          "predicate": "salt_toll_dispute",
+          "value": 240,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-020 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_026_einhir_lodge_searched",
+          "holders": [
+            "NPC-087",
+            "NPC-088"
+          ],
+          "subject": "set_s_026",
+          "predicate": "einhir_lodge_searched",
+          "value": 237,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-026 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_026_standing_stones_broken",
+          "holders": [
+            "NPC-087",
+            "NPC-088"
+          ],
+          "subject": "set_s_026",
+          "predicate": "standing_stones_broken",
+          "value": 210,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-026 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_027_forest_fire",
+          "holders": [
+            "NPC-073"
+          ],
+          "subject": "set_s_027",
+          "predicate": "forest_fire",
+          "value": 232,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-027 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_027_einhir_family_taken",
+          "holders": [
+            "NPC-073"
+          ],
+          "subject": "set_s_027",
+          "predicate": "einhir_family_taken",
+          "value": 240,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-027 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_031_vaynard_took_the_seat",
+          "holders": [
+            "NPC-052"
+          ],
+          "subject": "set_s_031",
+          "predicate": "vaynard_took_the_seat",
+          "value": 230,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-031 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_031_longhouse_burned",
+          "holders": [
+            "NPC-052"
+          ],
+          "subject": "set_s_031",
+          "predicate": "longhouse_burned",
+          "value": 215,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-031 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_032_herring_failed",
+          "holders": [
+            "NPC-074"
+          ],
+          "subject": "set_s_032",
+          "predicate": "herring_failed",
+          "value": 235,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-032 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_032_market_moved_uphill",
+          "holders": [
+            "NPC-074"
+          ],
+          "subject": "set_s_032",
+          "predicate": "market_moved_uphill",
+          "value": 218,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-032 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_033_longship_lost",
+          "holders": [
+            "NPC-082"
+          ],
+          "subject": "set_s_033",
+          "predicate": "longship_lost",
+          "value": 238,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-033 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_033_fjord_mouth_toll_set",
+          "holders": [
+            "NPC-082"
+          ],
+          "subject": "set_s_033",
+          "predicate": "fjord_mouth_toll_set",
+          "value": 224,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-033 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_036_tax_exemption_confirmed",
+          "holders": [
+            "NPC-004",
+            "NPC-013",
+            "NPC-034",
+            "NPC-037",
+            "NPC-038",
+            "NPC-039",
+            "NPC-040",
+            "NPC-041"
+          ],
+          "subject": "set_s_036",
+          "predicate": "tax_exemption_confirmed",
+          "value": 201,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-036 description; infill. [ASSUMPTION; Jordan to correct]"
+        },
+        {
+          "id": "past_s_036_seminary_fire",
+          "holders": [
+            "NPC-004",
+            "NPC-013",
+            "NPC-034",
+            "NPC-037",
+            "NPC-038",
+            "NPC-039",
+            "NPC-040",
+            "NPC-041"
+          ],
+          "subject": "set_s_036",
+          "predicate": "seminary_fire",
+          "value": 222,
+          "source": "v17 CLM-2 (S02a); valoria_geography_v30.yaml S-036 description; infill. [ASSUMPTION; Jordan to correct]"
+        }
+      ]
+    },
     "engine/season/content_ids.yaml": {
       "seats": [
         "off_minister_law",
@@ -1096,6 +1711,47 @@
                 },
                 "source": "deck/grievance.yaml card_old_forgery. [ASSUMPTION; Jordan to correct]"
               }
+            }
+          ]
+        }
+      ]
+    },
+    "engine/season/deck/sickness.yaml": {
+      "cards": [
+        {
+          "id": "card_hearth_fever",
+          "family": "sickness",
+          "text": "a fever goes through the household",
+          "source": "CN 04 section 1, Hearth fever: a hungry household worsens one step [ASSUMPTION; Jordan to correct]",
+          "scale": "household",
+          "where": {
+            "kind": "household",
+            "condition": "hungry_and_lived_in"
+          },
+          "learns": "place",
+          "effects": [
+            {
+              "kind": "body_step"
+            }
+          ]
+        },
+        {
+          "id": "card_camp_flux",
+          "family": "sickness",
+          "text": "a flux goes round the guardroom, and the men fall sick and some do not come back to their posts",
+          "source": "CN 04 section 1, Camp flux: bodies worsen and the garrison's numbers fall, by a fifth [ASSUMPTION; Jordan to correct]",
+          "scale": "settlement",
+          "where": {
+            "kind": "garrison"
+          },
+          "learns": "place",
+          "effects": [
+            {
+              "kind": "body_step"
+            },
+            {
+              "kind": "garrison_loss",
+              "per_mille": 200
             }
           ]
         }
@@ -2950,8 +3606,10 @@
           "faction": null,
           "remit_acts": [
             "issue",
-            "convene"
+            "convene",
+            "determine"
           ],
+          "modifier": "minor",
           "conferral": "appointed",
           "revocation": null,
           "holder": "NPC-040",
@@ -2993,8 +3651,10 @@
           "body": "Cardinal of Prudence",
           "faction": null,
           "remit_acts": [
-            "issue"
+            "issue",
+            "determine"
           ],
+          "modifier": "minor",
           "conferral": "appointed",
           "revocation": null,
           "holder": "NPC-013",
@@ -3011,8 +3671,10 @@
           "body": "Cardinal of Temperance",
           "faction": null,
           "remit_acts": [
-            "issue"
+            "issue",
+            "determine"
           ],
+          "modifier": "minor",
           "conferral": "appointed",
           "revocation": null,
           "holder": "NPC-039",
@@ -3182,8 +3844,10 @@
           "faction": null,
           "remit_acts": [
             "convene",
-            "dispatch"
+            "dispatch",
+            "determine"
           ],
+          "modifier": "minor",
           "conferral": "elected",
           "revocation": "rung_above_same_faction",
           "holder": "NPC-082",
@@ -5926,7 +6590,7 @@
         },
         "own_stance_declines": {
           "source": "#453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) \u00a79.4, the `forgive` row's requires line, *\"that a negative row naming `subject` exists is a read of the actor's own state (`p.stance`), so it is a person-side decline in `opening_set`, not a stem: one own-state decline, beside the one pass 1 proposed for `release`\"*; \u00a710.4 step 13 (*\"with its own person-side own-state decline\"*); plan position IN-12 step 13 (`workplans/valoria_master_workplan_v9_part5.md`).",
-          "note": "WHICH VERBS A PERSON FORMS ONLY ON A REFERENT HE HOLDS A ROW AGAINST -- a list of verbs. Read in `decision/options.py::opening_set`, person-side and World-free (AX-2): his OWN `Person.stance` rows naming the referent with a valence below zero (`queries/person_q.py::held_against`, the one reader the verb's effect reads too); a referent he holds nothing against forms no Candidate, so no scene is spent on a `forgive.refused` he could have known. The roster names the verb and the loader VALIDATES it against the row's `writes:`; no verb name is spelt in code: ONE LOADER, `data/verbs.py::OWN_STANCE_DECLINES`, refused at import when a member names a verb the table lacks or one whose row writes no `Person.stance`. \u26a0 `release`'s hook (#453 Appendix A, pass 1's \u00a74: declined when the actor holds no releasable edge to the referent) is NOT built here: it reads `p.tenures`, not `p.stance`, and plan row 13 builds `forgive`'s decline beside it, not the hook itself. [ASSUMPTION; medium; Jordan to correct; revert: build `release`'s hook in the same position.] B10.61 READING, KEPT: `forgive` has no typed cell (`requires_typed` is none) and no stem asks a stance row, so `OwnStateReader` cannot decline it. Without the roster `forgive` forms on 5341, 5241 and 5488 more (person, question) pairs at seeds 0-2, 243 of them at lap 0. B28.05 (S1-D \u00a72) READING: the decline reads `held_against(p, r)` OR `holds_dispute(p, r)` -- a stance row against him, or a wrong his own judgement of the referent's deeds holds (the deed half of `queries/person_q.py::grievance_against`, CR-88's grievance, which has landed: `holds_dispute` is its one reader of that half, at `opening_set`'s `fx`). The grievance's creed half is not read: forgiveness ends no commitment to a rival creed, so a decline on it would form an act that ends nothing. Before B28.05 a dispute formed no `forgive`, and the grudge `challenge` reads was never let go. [ASSUMPTION; medium; Jordan to correct; revert: `held_against` alone.]",
+          "note": "WHICH VERBS A PERSON FORMS ONLY ON A REFERENT HE HOLDS A ROW AGAINST -- a list of verbs. Read in `decision/options.py::opening_set`, person-side and World-free (AX-2): his OWN `Person.stance` rows naming the referent with a valence below zero (`queries/person_q.py::held_against`, the one reader the verb's effect reads too); a referent he holds nothing against forms no Candidate, so no scene is spent on a `forgive.refused` he could have known. The roster names the verb and the loader VALIDATES it against the row's `writes:`; no verb name is spelt in code: ONE LOADER, `data/verbs.py::OWN_STANCE_DECLINES`, refused at import when a member names a verb the table lacks or one whose row writes no `Person.stance`. \u26a0 `release`'s hook (#453 Appendix A, pass 1's \u00a74: declined when the actor holds no releasable edge to the referent) is NOT built here: it reads `p.tenures`, not `p.stance`, and plan row 13 builds `forgive`'s decline beside it, not the hook itself. [ASSUMPTION; medium; Jordan to correct; revert: build `release`'s hook in the same position.] B10.61 READING, KEPT: `forgive`'s cell (REFUSE/2) asks `forgivable`, which only the world's reader answers, so `OwnStateReader` cannot decline it. Without the roster `forgive` forms on 5341, 5241 and 5488 more (person, question) pairs at seeds 0-2, 243 of them at lap 0. B28.05 (S1-D \u00a72) READING: the decline reads `held_against(p, r)` OR `holds_dispute(p, r)` -- a stance row against him, or a wrong his own judgement of the referent's deeds holds (the deed half of `queries/person_q.py::grievance_against`, CR-88's grievance, which has landed: `holds_dispute` is its one reader of that half, at `opening_set`'s `fx`). The grievance's creed half is not read: forgiveness ends no commitment to a rival creed, so a decline on it would form an act that ends nothing. Before B28.05 a dispute formed no `forgive`, and the grudge `challenge` reads was never let go. [ASSUMPTION; medium; Jordan to correct; revert: `held_against` alone.]",
           "values": [
             "forgive"
           ]
@@ -7855,7 +8519,7 @@
           "keys": [
             "site_kinds"
           ],
-          "note": "\u26a0 MOVED OUT OF THE INSTRUMENT BODY BY `W8` for `wear_per_season`'s reason. The verb keys are SITE-USE verbs (what the site is good for at that condition), NOT verb-table rows, so unlike `alignment` this table is not validated against `verb_table.yaml` \u2014 a check that would fail on every cell. The outer key IS validated against `site_kinds`. \u26a0 THE FLOORS ARE INVENTED. #353 states that a band edge crossing emits and may produce no outcome; it supplies no edges. `H-08` is the row, and until `W8` it was an `assumption` with no `site:` and no sweep at all \u2014 one of `PLAN.md` \u00a71.5's unowned residue, now owned. \u26a0 `dwelling: {}` IS EMPTY ON PURPOSE (`24d-i`, the control arm beside `wear_per_season`'s `dwelling: 0`). No floor means no band edge, so `loop/matter.py`'s `_crossings` fires nothing for a dwelling at any wear. `halved` and `doubled` leave an empty cell empty. \u26a0 AN EMPTY CELL IS A SITE WITH NO FLOOR: `queries/world_q.py`'s `floor` stem reads a kind whose cell is `{}` as this table's own `default_cell` (0), and a kind ABSENT from the table is the typed `Unspecified` (\u00a742.2.1). Since GOODS/1 no verb row reads the stem: `work` asks presence, not a floor. `24d-i`'s test in `engine/season/tests/test_governance_build.py` asserts the control arm over one populated season. \u26a0 `garrison: {}` IS EMPTY FOR THE SAME REASON, NOT A SEPARATE CHOICE (M4, `ED-IN-0279` clause (a)). A field battle's fortification term reads `Site.condition` DIRECTLY -- `queries/ world_q.fortification_of` -- never through `floor`'s band-crossing read, so the empty cell is never reached: nothing names a garrison as a `work`-style referent, and no march-battle code calls `floor` on one. Filling this in would invent a band-crossed Question a garrison cannot yet answer (no verb writes `Site.exists`/`condition` toward it from the field-battle side except through the unbuilt `restore`), which is `wear_per_season`'s `garrison: 0` note applied to the other half of the same table.",
+          "note": "\u26a0 MOVED OUT OF THE INSTRUMENT BODY BY `W8` for `wear_per_season`'s reason. The verb keys are SITE-USE verbs (what the site is good for at that condition), NOT verb-table rows, so unlike `alignment` this table is not validated against `verb_table.yaml` \u2014 a check that would fail on every cell. The outer key IS validated against `site_kinds`. \u26a0 THE FLOORS ARE INVENTED. #353 states that a band edge crossing emits and may produce no outcome; it supplies no edges. `H-08` is the row, and until `W8` it was an `assumption` with no `site:` and no sweep at all \u2014 one of `PLAN.md` \u00a71.5's unowned residue, now owned. \u26a0 `dwelling: {}` IS EMPTY ON PURPOSE (`24d-i`, the control arm beside `wear_per_season`'s `dwelling: 0`). No floor means no band edge, so `loop/matter.py`'s `_crossings` fires nothing for a dwelling at any wear. `halved` and `doubled` leave an empty cell empty. \u26a0 NO VERB ROW ASKS A FLOOR OF A SITE: `work` asks presence (GOODS/1), and the `floor` stem it read went with REFUSE/2. `24d-i`'s test in `engine/season/tests/test_governance_build.py` asserts the control arm over one populated season. \u26a0 `garrison: {}` IS EMPTY FOR THE SAME REASON, NOT A SEPARATE CHOICE (M4, `ED-IN-0279` clause (a)). A field battle's fortification term reads `Site.condition` DIRECTLY -- `queries/ world_q.fortification_of` -- never through `floor`'s band-crossing read, so the empty cell is never reached: nothing names a garrison as a `work`-style referent, and no march-battle code calls `floor` on one. Filling this in would invent a band-crossed Question a garrison cannot yet answer (no verb writes `Site.exists`/`condition` toward it from the field-battle side except through the unbuilt `restore`), which is `wear_per_season`'s `garrison: 0` note applied to the other half of the same table.",
           "cells": {
             "harbour": {
               "bulk_shipping": 800,
@@ -11105,7 +11769,7 @@
               }
             ]
           },
-          "requires_typed_note": "B27.01 (ACQ edit 5, PRES \u00a74.4): A SIXTH CONJUNCT, `sitting`, ONE ASKING PER SITTING -- `relation` `sitting`, `world_q.sitting_asked`, the one owner: the case file the docket item names carries no `failed` stage at or after the tick the sitting's Date fired (an item with no Date: this tick). With `ballots` 1 it cannot bind, a failure dismissing the matter; it is what stops a bench whose row authors `ballots` 3 asking three times in one fold. FIVE CONJUNCTS BEFORE IT (v12 B24a.05, CR-61: THE FIFTH, `case`, is the case file the docket item names, still held -- `relation` `case_file`, `world_q.case_file_held`, true for an item naming none; a burned file stalls the matter and a new `open_case` restarts it), EACH NAMED FOR THE KEYED REFUSAL IT EMITS. `party` -- the matter is a person (only a person owns an `oblige`). `docket` -- somebody put the matter before the room (`open_case`, `19`'s other half), read through `world_q.docketed`. `bench` -- `Basis` (\u00a7F.24a form 7, `data/requires.py`) with the `bench` rule: the SAME predicate the write gate's `determination` basis asks, so the fold refuses (`determine.refused`) exactly what the gate would raise on. `quorum` -- `scalar_threshold` (form 2) of `bench.size` against the SECOND READ `quorum`, `work`'s `floor` shape: the bench's distinct seated members against the fixture, with NO operand added to `cardinality` (`21_RECONCILIATION.md` A.1) and NOTHING STORED (C-7: *'no stored tally'*). QUORUM IN ITS ORDINARY SENSE -- the members a bench needs to sit. B24.11: THE `vote` CONJUNCT (v11 CR-34: `declared.votes` against the declared row's `quorum:`) IS DELETED. A declared row's count is no longer a gate, it is the odds: each seat's signed live commits on the motion (`world_q.declared_votes_by_member`) are where his track starts (`sigma._present`), and the sitting's own close reads them (`sigma.act_band`: the quorum-th best seat's margin). `quorum` is the bench SITTING. AT THE SHIPPED `bench_quorum = 1` THE QUORUM CONJUNCT CANNOT REFUSE an actor the bench admitted (he is a member): the observable *below quorum, `determine.refused`* is run at 2 and 3 (`tests/test_u7_remit.py`).",
+          "requires_typed_note": "B27.01 (ACQ edit 5, PRES \u00a74.4): A SIXTH CONJUNCT, `sitting`, ONE ASKING PER SITTING -- `relation` `sitting`, `world_q.sitting_asked`, the one owner: the case file the docket item names carries no `failed` stage at or after the tick the sitting's Date fired (an item with no Date: this tick). With `ballots` 1 it cannot bind, a failure dismissing the matter; it is what stops a bench whose row authors `ballots` 3 asking three times in one fold. FIVE CONJUNCTS BEFORE IT (v12 B24a.05, CR-61: THE FIFTH, `case`, is the case file the docket item names, still held -- `relation` `case_file`, `world_q.case_file_held`, true for an item naming none; a burned file stalls the matter and a new `open_case` restarts it), EACH NAMED FOR THE KEYED REFUSAL IT EMITS. `party` -- the matter is a person (only a person owns an `oblige`). `docket` -- somebody put the matter before the room (`open_case`, `19`'s other half), read through `world_q.docketed`. `bench` -- `Basis` (\u00a7F.24a form 7, `data/requires.py`) with the `bench` rule: the SAME predicate the write gate's `determination` basis asks, so the fold refuses (`determine.refused`) exactly what the gate would raise on. `quorum` -- `scalar_threshold` (form 2) of `bench.size` against the SECOND READ `quorum`: the bench's distinct seated members against the fixture, with NO operand added to `cardinality` (`21_RECONCILIATION.md` A.1) and NOTHING STORED (C-7: *'no stored tally'*). QUORUM IN ITS ORDINARY SENSE -- the members a bench needs to sit. B24.11: THE `vote` CONJUNCT (v11 CR-34: `declared.votes` against the declared row's `quorum:`) IS DELETED. A declared row's count is no longer a gate, it is the odds: each seat's signed live commits on the motion (`world_q.declared_votes_by_member`) are where his track starts (`sigma._present`), and the sitting's own close reads them (`sigma.act_band`: the quorum-th best seat's margin). `quorum` is the bench SITTING. AT THE SHIPPED `bench_quorum = 1` THE QUORUM CONJUNCT CANNOT REFUSE an actor the bench admitted (he is a member): the observable *below quorum, `determine.refused`* is run at 2 and 3 (`tests/test_u7_remit.py`).",
           "counterparty": "subject",
           "counterparty_note": "PLAN POSITION `19`: THE PARTY IS THE SECOND SIDE (`ED-IN-0210` ruling 1, *a real interaction has a COUNTERPARTY*), and a judge does not bind himself -- `may_determine` refuses it at the fold and the gate. Declined person-side here, on `petition`'s precedent, so a self-determination is never formed: no read the fold makes can teach a person *that is you*, so a refusal would only tax his scenes.",
           "contests": "a verdict",
@@ -11704,8 +12368,15 @@
           "regard_sign": 0,
           "regard_sign_note": "B28.05 (v14 D-23; COMBAT-026, o1 B4) [ASSUMPTION; medium; Jordan to correct; revert: delete the cell]: `forgive` forms only on a grudge (`rosters.yaml: own_stance_declines`), so the grudge must not also price it -- under the default (+1, the row is not opposed to its subject) a man's dislike of the one he would forgive scored every candidate down, at most -2.0, by construction, and none was ever chosen. At 0 the stance arm reads nothing, and temperament (`tables.alignment`'s `forgive` cells) decides whether a man lets a wrong go.",
           "beneficiary_note": "v9 IN-12 step 13 (#453 \u00a79.4: *'beneficiary `subject`'*): THE ONE FORGIVEN -- the referent the forgiver stops holding his rows against. Structural only: a faction's Proposition or a person, whoever the rows named.",
-          "requires": "\u2014",
-          "requires_note": "#453 \u00a79.4: *'requires: \u2014 (no precondition)'*. Untyped: a computed `forgive` forms on its question's referents and carries `subject`. \u26a0 ONE PERSON-SIDE DECLINE, NOT A PRECONDITION (#453: *'that a negative row naming `subject` exists is a read of the actor's own state (`p.stance`), so it is a person-side decline in `opening_set`, not a stem'*): a person forms `forgive` only on a referent he holds a row against (`rosters.yaml: own_stance_declines`, read in `decision/options.py::opening_set` through `queries/person_q.py::held_against`) or a wrong against (B28.05: `queries/person_q.py::holds_dispute`, the deed half of `grievance_against`). A hand-built act is not declined by the formation; the effect refuses one with nothing to end (`forgive.refused`).",
+          "requires": "the actor holds something against the subject",
+          "requires_typed": {
+            "form": "relation",
+            "of": "subject",
+            "relation": "forgivable",
+            "conjunct": "wrong"
+          },
+          "requires_typed_note": "REFUSE/2 (v17, W1 step 2): the row's first cell -- a row of his own or a wrong against the subject, the two grounds `_eff_forgive` reads -- so an act with nothing to forgive is refused before the dice.",
+          "requires_note": "#453 \u00a79.4: *'requires: \u2014 (no precondition)'*, until REFUSE/2 gave the row its cell (`requires_typed`). A computed `forgive` forms on its question's referents and carries `subject`. \u26a0 AND ONE PERSON-SIDE DECLINE (#453: *'that a negative row naming `subject` exists is a read of the actor's own state (`p.stance`), so it is a person-side decline in `opening_set`, not a stem'*): a person forms `forgive` only on a referent he holds a row against (`rosters.yaml: own_stance_declines`, read in `decision/options.py::opening_set` through `queries/person_q.py::held_against`) or a wrong against (B28.05: `queries/person_q.py::holds_dispute`, the deed half of `grievance_against`). A hand-built act is not declined by the formation; the cell refuses one with nothing to end (`forgive.refused`).",
           "writes": [
             "Person.stance"
           ],
@@ -11715,6 +12386,9 @@
           ],
           "emits_note": "#453 \u00a79.4: the matrix row's declared kind (`write_matrix.yaml` `(Person, stance)`), emitted by this row alone (`march` emits its field kinds), so `data/verbs.py::KIND_VERB` maps it here and a witnessed forgiveness is judged at this row's alignment cells (B28.05: drafted, `rosters.yaml: alignment`; no `deed:stance.moved` cell is authored, as it would copy them).",
           "emits_on_refusal": {
+            "wrong": [
+              "forgive.refused"
+            ],
             "write": [
               "forgive.refused"
             ],
@@ -11726,7 +12400,7 @@
             ]
           },
           "draw_note": "B28.05 (S1-D \u00a72; A-81): the `draw` clause's Event reports a LOST DRAW -- he could not let it go (S1-D's reason) -- not a refusal, so it writes nothing and WITNESS deposits it to those present, the actor among them, as any Event. [ASSUMPTION: the kind -- S1-D names `forgive.refused`; that kind is this row's `write` refusal, and B07.10's rule is that a task row's refusal kind carries no band (`tests/test_task_draw.py`'s `banded_refusals`), so a lost draw takes the task rows' own `<verb>.failed` (`tend.failed`, `conceal.failed`). revert: `forgive.refused` here.] \u26a0 `forgive.failed` is a DEED kind, and an Event that wrote nothing deposits its claim about what the act named (`epistemic.py::claim_subjects`), the one he could not forgive; with no cell of its own it would be judged at this row's cells as a deed OF HIS (`data/verbs.py::align_kind`'s fallback), so `rosters.yaml: alignment` holds `deed:forgive.failed` at 0.0 wherever this row is celled: a forgiveness that did not take is no one's deed in any judgement of it (`world_q.proofs` still counts it, H-216).",
-          "refusal_note": "#453 \u00a79.4: *'refusal flat, `forgive.refused` (no negative row -> `NO_CHANGE`)'*: the actor holds no row and no wrong against the referent (B28.05: `held_against`, `holds_dispute`), or is no person, or the band names no factor. No precondition, so the refusal is the effect's decline (`write`) and a scene's earlier interaction short of its band (`sequence`).",
+          "refusal_note": "#453 \u00a79.4: *'refusal flat, `forgive.refused` (no negative row -> `NO_CHANGE`)'*: the actor holds no row and no wrong against the referent (B28.05: `held_against`, `holds_dispute`), or is no person, or the band names no factor. The cell refuses the first (`wrong`, REFUSE/2), the effect's decline the rest (`write`), and a scene's earlier interaction short of its band (`sequence`).",
           "grade": "assumption",
           "grade_note": "an argued addition (#453 \u00a710.4 step 13): the matrix row `(Person, stance)` is the tree's; the row, its reach (K-49) and the own-state decline are v9 IN-12's, on #453 \u00a79.4 `:1970-2047`, K-41 `:2942-2949`, K-49 `:2998-3009`, R-9 (a) `:3348-3353`.",
           "source": "v9 IN-12 step 13 (`workplans/valoria_master_workplan_v9_part5.md`), on #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) \u00a79.4 `:1970-2047`"
@@ -12345,10 +13019,10 @@
           ],
           "eligibility_note": "`arrest`'s, for `arrest`'s reason (v9 IN-12 step 5): `remit:dispatch` -- the act `state/gate.py::WARRANT_ACT` names, so the fold's eligibility and the gate's `warrant` basis (which admits the `detain` this row opens) read one grant. J-8 (whether `dispatch` is a remit act at all) is ANSWERED by B21.03: a seat grants `dispatch` only where its row names it, and `offices.yaml`'s `meta: remit_unruled` is gone; this row moves with `WARRANT_ACT` and the ruling. A person holding no seat that grants it forms no `capture`.",
           "beneficiary": "none",
-          "beneficiary_note": "`arrest`'s column and reason: custody is taken AGAINST the captive and FOR the seat that issued the warrant where one stands (B29.02), else the seat the act is exercised through, an Office no Candidate carries. (The writes land on the SUBJECT, as `fight`'s do, and a harm is not a benefit to the person harmed.)",
+          "beneficiary_note": "`arrest`'s column and reason: custody is taken AGAINST the captive and FOR the seat that issued the warrant where one stands (B29.02), else the nearest seat at or above the exercised one that could hold him (WAR/5), an Office no Candidate carries. (The writes land on the SUBJECT, as `fight`'s do, and a harm is not a benefit to the person harmed.)",
           "referent_class": "Person",
           "referent_class_note": "B11 lane A (the duel chain's reach, `challenge`'s repair and reason): FORMED ONLY ON A `Person`-CLASSED REFERENT, so the row no longer forms on a referent that is no person. The `existence` conjunct stays for a hand-built act. [ASSUMPTION; medium; Jordan to correct; revert: delete this column.]",
-          "requires": "the subject is a living individual, present where the actor is",
+          "requires": "the subject is a living individual, present where the actor is, not already held, and one some seat could hold (REFUSE/2)",
           "requires_typed": {
             "all": [
               {
@@ -12370,10 +13044,15 @@
                 "form": "relation",
                 "of": "actor",
                 "relation": "individual"
+              },
+              {
+                "form": "relation",
+                "of": "subject",
+                "relation": "holdable"
               }
             ]
           },
-          "requires_typed_note": "`fight`'s cell exactly (the `individual` conjuncts of v10 CP-T03-01 and IN-59 (a)'s `with` included), for `fight`'s reason: a cohort is never a party to a personal fight, and an attack needs the attacker where his target is. Refused with the row's one kind (`capture.refused`). [ASSUMPTION; medium; Jordan to correct; revert: hold `capture` until PC-10b's Record route lands.]",
+          "requires_typed_note": "`fight`'s cell and one conjunct more, `holdable` (REFUSE/2: not already held, and some seat could hold him); the rest (the `individual` conjuncts of v10 CP-T03-01 and IN-59 (a)'s `with` included) for `fight`'s reason: a cohort is never a party to a personal fight, and an attack needs the attacker where his target is. Refused with the row's one kind (`capture.refused`). [ASSUMPTION; medium; Jordan to correct; revert: hold `capture` until PC-10b's Record route lands.]",
           "counterparty": "subject",
           "counterparty_note": "THE CAPTIVE IS THE SECOND SIDE, `arrest`'s shape (`counterparty: subject`): the contest's opponent, and a man does not capture himself (the fold's `counterparty` clause refuses a hand-built self-capture; `opening_set` forms none).",
           "contests": "the body",
@@ -12397,7 +13076,7 @@
               "Tenure.since"
             ]
           },
-          "writes_note": "CP-T03-09: `loop/effects_combat.py::_eff_capture` -- `_eff_kill`'s wounds for each party by his own band, and, when the scene's `surrender` names the SUBJECT as the one who yielded, ONE `detain` EDGE, captive -> THE SEAT THAT ISSUED THE WARRANT the actor holds or has heard of where its seat could close the custody (`world_q.warrants_for`; B29.02), else THE SEAT THE ACT IS EXERCISED THROUGH (`Act.via`), opened where `may_warrant` and `_may_close_custody` both hold (`arrest`'s pair of tests, so an admitted act is never killed at the gate and a custody nothing could close is never opened). The captive stays in `w.persons`; a yield by the ACTOR opens nothing. The gate's `warrant` basis is unchanged.",
+          "writes_note": "CP-T03-09: `loop/effects_combat.py::_eff_capture` -- `_eff_kill`'s wounds for each party by his own band, and, when the scene's `surrender` names the SUBJECT as the one who yielded, ONE `detain` EDGE, captive -> THE SEAT THAT ISSUED THE WARRANT the actor holds or has heard of where its seat could close the custody (`world_q.warrants_for`; B29.02), else THE NEAREST SEAT AT OR ABOVE THE EXERCISED ONE (`Act.via`) whose holder could close it (WAR/5; `world_q.custody_seat`, which the cell's `holdable` asks before the fight), opened where `may_warrant` and `_may_close_custody` both hold (`arrest`'s pair of tests, so an admitted act is never killed at the gate and a custody nothing could close is never opened). The captive stays in `w.persons`; a yield by the ACTOR opens nothing. The gate's `warrant` basis is unchanged.",
           "emits": {
             "Declared": [
               "capture.declared"
@@ -12421,7 +13100,7 @@
           "emits_on_refusal": [
             "capture.refused"
           ],
-          "refusal_note": "FLAT: one kind for every failable clause, `fight`'s shape. Refusal conditions: the subject is no living individual, or is not where the actor is (the cell), the actor holds no seat granting `dispatch` (the eligibility clause shares the one kind), or the scene moved nobody: no yield and no wound (the write clause).",
+          "refusal_note": "FLAT: one kind for every failable clause, `fight`'s shape. Refusal conditions: the subject is no living individual, or is not where the actor is, or is already held or one no seat could hold (the cell), the actor holds no seat granting `dispatch` (the eligibility clause shares the one kind), or the scene moved nobody: no yield and no wound (the write clause).",
           "grade": "assumption",
           "grade_note": "[ASSUMPTION; medium; Jordan to correct; revert: hold `capture` until PC-10b's Record route lands] -- `-08` AM-C-03 (ladder step 4): the row, its terms and its custody are the completion item's; the bands and the scene are `fight`'s, ruled.",
           "source": "v10 CP-T03-09 (`workplans/valoria_master_workplan_v11_part13.md`, AM-C-03), on home T03 \u00a72 CP-T03-09 and `fight`'s row"
@@ -12539,7 +13218,7 @@
           "referent_class": "Record.challenge",
           "referent_named": true,
           "referent_class_note": "v10 PC-10b (RS-25; H-240 route (1)): FORMED ON A HELD `challenge` ADDRESSED TO THE PERSON, `comply`'s shape on another kind. The cell's `existence` conjunct (`kind: challenge`) puts `challenge` in `data/verbs.py::RECORD_REFERENT_KINDS`, so `queries/world_q.py::writs_held` stamps a challenge on the live `hold` of its addressee onto the question he answers as `Record`, and `referent_named` keeps the Candidate to one his own ledger names (the content claim WITNESS deposits for a new holder). The class is shared; since B11 lane A `decision/options.py::opening_set` keeps a Record referent only where the person's own reading of it says `challenge` (`data/verbs.py::RECORD_SUBKINDS_BY_VERB`, `documents_known_as`), so the other Record-classed referents no longer form it. A CHALLENGE IS MINTED INTO THE CHALLENGER'S HAND (ED-IN-0292 (1), RULED NO on a mint into the addressee's, stands); since B11 lane A (`14_VERBS_PHYSICAL_A` A4) the challenged forms `accept` on a challenge addressed to him that he has heard of (`queries/world_q.py::challenges_heard`), whose content he read when it was put to him (`loop/witness.py`'s content deposit to a witnessing addressee), and `to` is the challenge's own `challenger` (`operand_bags`' document branch), not one Candidate per acquaintance. \u26a0 RESIDUE, NARROWED BY B28.07: a duel fought to `Felled` or `Wounded` SPENDS its challenge (`world_q.SPENT_STAGE`, `is_spent`), and neither route this row forms by -- the challenge heard of (`challenges_heard`) nor the paper held after a `give` (`writs_addressed`) -- offers a spent one again. STILL OPEN: an `Untouched` duel runs no effect and spends nothing; since WAR/1 the challenged's own answer in his ledger closes it (`world_q.challenge_open`). REVERT: drop both columns and restore the person-subject cell.",
-          "requires": "the subject is a challenge Record naming the actor as challenged and the opponent as challenger; the challenger is a living individual, present where the actor is",
+          "requires": "the subject is a challenge Record still open to answer, naming the actor as challenged and the opponent as challenger; the challenger is a living individual, present where the actor is",
           "requires_typed": {
             "all": [
               {
@@ -12559,6 +13238,11 @@
               },
               {
                 "form": "relation",
+                "of": "subject",
+                "relation": "answerable"
+              },
+              {
+                "form": "relation",
                 "of": "to",
                 "relation": "with"
               },
@@ -12575,7 +13259,7 @@
             ]
           },
           "contests": "the body",
-          "requires_typed_note": "\u26a0 v10 PC-10b (RS-25; H-240 route (1), a declared Layer 2 grammar change) BINDS `accept` TO A HELD CHALLENGE. `subject` is the `challenge` Record and `to` the opponent (`counterparty: to`, below). THREE NEW CONJUNCTS, ONE NEW STEM: `existence` of `subject`, `kind: challenge` (the act answers a challenge, not a person); `relation` of `subject`, `names:to` -- the Record's `challenger` (the key `rosters.yaml: record_sourced_operands` maps for `to`) is the opponent; and `names:actor` -- its `terms` is the acceptor. `names:<operand>` (`data/requires.py: REQUIRES_STEMS`, `OPERAND_NAMED_STEMS`; answered by `queries/world_q.py::record_names`) is WORLD-ONLY, so the person forms the Candidate and the fold refuses a Record that does not name the pair, at this cell, before any draw. With the Record as `subject` the fold's opponent would be the Record id and the seam would return PARTY-GAP; `counterparty: to` makes the opponent `to`. THE REST IS `fight`'s CELL, MOVED FROM `subject` TO `to`: `with` (IN-59 (a), RS-26: the challenger is where the actor is; WORLD-ONLY) and v10 CP-T03-01's `individual` on both parties (a cohort is never a party). Refused with the row's one kind (`accept.refused`). [ASSUMPTION; medium; Jordan to correct; revert: the person-subject cell, under which an `accept` forms with no challenge behind it.] `contests: \"the body\"` is ED-IN-0261's own words for this row.",
+          "requires_typed_note": "\u26a0 v10 PC-10b (RS-25; H-240 route (1), a declared Layer 2 grammar change) BINDS `accept` TO A HELD CHALLENGE. `subject` is the `challenge` Record and `to` the opponent (`counterparty: to`, below). THREE NEW CONJUNCTS, ONE NEW STEM: `existence` of `subject`, `kind: challenge` (the act answers a challenge, not a person); `relation` of `subject`, `names:to` -- the Record's `challenger` (the key `rosters.yaml: record_sourced_operands` maps for `to`) is the opponent; and `names:actor` -- its `terms` is the acceptor. `names:<operand>` (`data/requires.py: REQUIRES_STEMS`, `OPERAND_NAMED_STEMS`; answered by `queries/world_q.py::record_names`) is WORLD-ONLY, so the person forms the Candidate and the fold refuses a Record that does not name the pair, at this cell, before any draw. With the Record as `subject` the fold's opponent would be the Record id and the seam would return PARTY-GAP; `counterparty: to` makes the opponent `to`. `answerable` (REFUSE/2) asks that it is still open. THE REST IS `fight`'s CELL, MOVED FROM `subject` TO `to`: `with` (IN-59 (a), RS-26: the challenger is where the actor is; WORLD-ONLY) and v10 CP-T03-01's `individual` on both parties (a cohort is never a party). Refused with the row's one kind (`accept.refused`). [ASSUMPTION; medium; Jordan to correct; revert: the person-subject cell, under which an `accept` forms with no challenge behind it.] `contests: \"the body\"` is ED-IN-0261's own words for this row.",
           "requires_note": "v10 PC-10b: *the subject has challenged me* is asked at this cell (`names:to`), so an `accept` forms only on a challenge aimed at the acceptor.",
           "counterparty": "to",
           "counterparty_note": "v10 PC-10b: THE OPPONENT IS THE CHALLENGER, `to` -- the second claimant the seam needs (`loop/resolve.py::_contest` reads `payload[row.opponent_operand()]`), and the party `_eff_kill` writes beside the actor. The cell binds `to` beside `subject`, so `decision/options.py::operand_bags` forms one Candidate per person the acceptor knows and `names:to` refuses all but the challenger; a man does not accept his own challenge (the fold's `counterparty` clause; `opening_set` forms none).",
@@ -15200,7 +15884,7 @@
             "comparator": ">=",
             "conjunct": "sensitivity"
           },
-          "requires_typed_note": "v9 PC-06 K-3 (`H-85`; `proposals/2026-10-07-unplugged-systems-replug.md` \u00a73.3, re-reviewed at the B-S opener) TYPES THE GATE WITH NO NEW OPERAND: a `scalar_threshold` (\u00a7F.24a form 2) `of: actor` over the STEM `thread_sensitivity` -- the actor's own `Person.thread_sensitivity`, set once at world build from the cast's authored `ts:` (`data/cast.py::thread_sensitivity_of`) and never written in play -- against the SECOND READ `thread_sensitivity.gate`, `Fixtures thread_sensitivity_gate` (`work`'s `floor` and `determine`'s `quorum` shape), so `requires_operands` stays closed. The `30` of `fieldwork_v30.md` \u00a74.2 (the Thread-Read row) is that fixture's SOURCE (`H-239`), not the reason it is correct. Both stems are `OWN_STATE_STEMS` (`data/requires.py`), answered by `queries/person_q.py::OwnStateReader` for the fold and for the person alike: a person with no authored value reads UNKNOWN and is refused, never 0, and `decision/options.py::opening_set` forms the Candidate only for a person his own reading admits -- canon's *'TS >= 30 required'* (\u00a74.2; declining at formation is this change's own reasoning, not \u00a72.2's *cannot attempt*, which governs the attribute gates: ED-FI-0009's retraction). \u26a0 STILL NOT EXPRESSED: what the act reads (the Depth \u00a71 gates on the same number, K-37) and its Coherence cost (`source:`), so it is graded only as a B07.01 `task_draw_arm` route and its `writes:` stay `[]`. [ASSUMPTION; medium; Jordan to correct.]",
+          "requires_typed_note": "v9 PC-06 K-3 (`H-85`; `proposals/2026-10-07-unplugged-systems-replug.md` \u00a73.3, re-reviewed at the B-S opener) TYPES THE GATE WITH NO NEW OPERAND: a `scalar_threshold` (\u00a7F.24a form 2) `of: actor` over the STEM `thread_sensitivity` -- the actor's own `Person.thread_sensitivity`, set once at world build from the cast's authored `ts:` (`data/cast.py::thread_sensitivity_of`) and never written in play -- against the SECOND READ `thread_sensitivity.gate`, `Fixtures thread_sensitivity_gate` (`determine`'s `quorum` shape), so `requires_operands` stays closed. The `30` of `fieldwork_v30.md` \u00a74.2 (the Thread-Read row) is that fixture's SOURCE (`H-239`), not the reason it is correct. Both stems are `OWN_STATE_STEMS` (`data/requires.py`), answered by `queries/person_q.py::OwnStateReader` for the fold and for the person alike: a person with no authored value reads UNKNOWN and is refused, never 0, and `decision/options.py::opening_set` forms the Candidate only for a person his own reading admits -- canon's *'TS >= 30 required'* (\u00a74.2; declining at formation is this change's own reasoning, not \u00a72.2's *cannot attempt*, which governs the attribute gates: ED-FI-0009's retraction). \u26a0 STILL NOT EXPRESSED: what the act reads (the Depth \u00a71 gates on the same number, K-37) and its Coherence cost (`source:`), so it is graded only as a B07.01 `task_draw_arm` route and its `writes:` stay `[]`. [ASSUMPTION; medium; Jordan to correct.]",
           "writes": [],
           "writes_note": "\u2014 (as `examine`)",
           "emits": [
@@ -15602,7 +16286,7 @@
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
           "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
-          "requires": "the subject is an army record the actor holds, and the army's state asks the act",
+          "requires": "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act",
           "requires_typed": {
             "all": [
               {
@@ -15616,10 +16300,16 @@
                 "of": "subject",
                 "relation": "held_by",
                 "conjunct": "command"
+              },
+              {
+                "form": "relation",
+                "of": "actor",
+                "relation": "at_liberty",
+                "conjunct": "liberty"
               }
             ]
           },
-          "requires_typed_note": "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies).",
+          "requires_typed_note": "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing) and is not in custody (conjunct `liberty`, REFUSE/2, H-293). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies).",
           "writes": [
             "Record.subject_matter"
           ],
@@ -15632,6 +16322,9 @@
               "form_unit.refused"
             ],
             "command": [
+              "form_unit.refused"
+            ],
+            "liberty": [
               "form_unit.refused"
             ],
             "write": [
@@ -15670,7 +16363,7 @@
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
           "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
-          "requires": "the subject is an army record the actor holds, and the army's state asks the act",
+          "requires": "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act",
           "requires_typed": {
             "all": [
               {
@@ -15684,10 +16377,16 @@
                 "of": "subject",
                 "relation": "held_by",
                 "conjunct": "command"
+              },
+              {
+                "form": "relation",
+                "of": "actor",
+                "relation": "at_liberty",
+                "conjunct": "liberty"
               }
             ]
           },
-          "requires_typed_note": "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies).",
+          "requires_typed_note": "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing) and is not in custody (conjunct `liberty`, REFUSE/2, H-293). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies).",
           "writes": [
             "Record.subject_matter"
           ],
@@ -15700,6 +16399,9 @@
               "assign_troops.refused"
             ],
             "command": [
+              "assign_troops.refused"
+            ],
+            "liberty": [
               "assign_troops.refused"
             ],
             "write": [
@@ -15738,7 +16440,7 @@
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
           "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
-          "requires": "the subject is an army record the actor holds, and the army's state asks the act",
+          "requires": "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act",
           "requires_typed": {
             "all": [
               {
@@ -15752,10 +16454,16 @@
                 "of": "subject",
                 "relation": "held_by",
                 "conjunct": "command"
+              },
+              {
+                "form": "relation",
+                "of": "actor",
+                "relation": "at_liberty",
+                "conjunct": "liberty"
               }
             ]
           },
-          "requires_typed_note": "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies).",
+          "requires_typed_note": "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing) and is not in custody (conjunct `liberty`, REFUSE/2, H-293). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies).",
           "writes": [
             "Record.subject_matter"
           ],
@@ -15768,6 +16476,9 @@
               "disband_unit.refused"
             ],
             "command": [
+              "disband_unit.refused"
+            ],
+            "liberty": [
               "disband_unit.refused"
             ],
             "write": [
@@ -15878,7 +16589,7 @@
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
           "referent_class": "Record.army",
           "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
-          "requires": "the subject is an army record the actor holds, and the army's state asks the act",
+          "requires": "the subject is an army record the actor holds and commands at liberty (H-293), and the army's state asks the act",
           "requires_typed": {
             "all": [
               {
@@ -15892,10 +16603,16 @@
                 "of": "subject",
                 "relation": "held_by",
                 "conjunct": "command"
+              },
+              {
+                "form": "relation",
+                "of": "actor",
+                "relation": "at_liberty",
+                "conjunct": "liberty"
               }
             ]
           },
-          "requires_typed_note": "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies).",
+          "requires_typed_note": "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing) and is not in custody (conjunct `liberty`, REFUSE/2, H-293). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies).",
           "writes": [
             "Record.subject_matter"
           ],
@@ -15908,6 +16625,9 @@
               "order_unit.refused"
             ],
             "command": [
+              "order_unit.refused"
+            ],
+            "liberty": [
               "order_unit.refused"
             ],
             "write": [

@@ -33,7 +33,8 @@ SEAT = "off_duke"                 # the tiny world's Duke: scope `D`, which cont
 #: The seven bench seats B05.23 authors `modifier: minor` on (its commit body names them: the holders of a live hold Tenure
 #: granting `determine` on a seat with a `scope_rung` in build_realm 0, 1, 2). A test pin, read off `offices.yaml` at B05.99.
 BENCH_SEATS = frozenset({"off_king", "off_widow_regent", "off_confessor", "off_cardinal_justice", "off_senior_inquisitor",
-                         "off_senior_jarl_west", "off_skald_chief"})
+                         "off_senior_jarl_west", "off_skald_chief",
+                         "off_cardinal_fortitude", "off_cardinal_prudence", "off_cardinal_temperance", "off_military_jarl"})   # SEA-2: electors
 PRIZE = "a matter"
 
 
