@@ -69,6 +69,12 @@ def keeper_opposed(prize: str) -> bool:
     return row is not None and row.get("opposed_by") == OPPOSED_BY_KEEPER
 
 
+def strikes_a_bargain(verb: str) -> bool:
+    """IS AN ACT OF `verb` A BARGAIN WITH THE KEEPER OF A STORE (REFUSE/4)? Read off its prize's row (`keeper_opposed`), never a verb's name."""
+    row = VERB_TABLE.get(verb)
+    return row is not None and bool(row.contests) and keeper_opposed(row.contests)
+
+
 def keeper_of(w: World, place: Optional[str]) -> Optional[str]:
     """REFUSE/4: THE PERSON WHO HOLDS `place` -- the subject of the hold that governs it (`governing_hold`, its own or the nearest above) -- or `None` where nobody does or it is no rung.
     A person's own rung is his (`Person` and its rung share an id): he answers for it, not the lord of the ground he stands on. ONE OWNER, for `sides_of` (who stands opposite) and `bargained_with` (who hears of it)."""
@@ -81,8 +87,7 @@ def keeper_of(w: World, place: Optional[str]) -> Optional[str]:
 def bargained_with(w: World, a: Optional[Act]) -> Optional[str]:
     """REFUSE/4: THE KEEPER `a` BARGAINS WITH (`keeper_of` the place its row's opponent operand names), or `None` for no act and for any act that is no bargain. WITNESS asks it (he hears
     the answer he gave) and `notice.notice` (he is a party to it, never a bystander)."""
-    row = VERB_TABLE.get(a.verb) if a is not None else None
-    return keeper_of(w, (a.payload or {}).get(row.opponent_operand())) if row is not None and row.contests and keeper_opposed(row.contests) else None
+    return keeper_of(w, (a.payload or {}).get(VERB_TABLE[a.verb].opponent_operand())) if a is not None and strikes_a_bargain(a.verb) else None
 
 
 def sides_of(w: World, a: Act, target: Optional[str],

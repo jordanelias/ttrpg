@@ -93,7 +93,7 @@ from ...data.verbs import RESTIVE_CLASS                                   # v16 
 from ...epistemic import NOTICE_ROLL, place_concealment, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
 from ...gaps import InstrumentDefect, Unspecified
-from ...loop.sides import _contests_of, keeper_opposed, seat_named_by, sides_of
+from ...loop.sides import _contests_of, seat_named_by, sides_of, strikes_a_bargain
 from ...data.verbs import CITES_KEY, CONCLUDED_KEY                         # B26.13: the conclusion an act carries and the claims it cites (`proofs` from its roots)
 from ...queries.person_q import cited_roots                               # B26.13: the independent roots among a conclusion's cites
 from ...queries.person_q import (BEARING_PARTS, grievance_fade, OPINION_MAX, believed_capability, believes, bearing, claim_origin, conflict, contradicts, false_items, held_cites, holds_dispute, proof_kind, stance_toward,
@@ -872,7 +872,7 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         counts.update(clarity=_clarity_of(w, subject), deference=_deference_of(w, claimants[0], subject))
     if _tenders_a_document(verb):                                              # B28.02: a tender is made harder by terms the receiver takes ill (OBS member 19)
         counts.update(unwelcome=_unwelcome_of(w, subject, act))
-    if _strikes_a_bargain(verb):                                                # REFUSE/4: a bargain is made harder by asking more than the goods are worth where they go
+    if strikes_a_bargain(verb):                                                # REFUSE/4: a bargain is made harder by asking more than the goods are worth where they go
         counts.update(unfair=_unfair_of(w, act))
     if carriage is not None:                                                    # B28.04: a petition is made harder by the matters already before the room (OBS member 23)
         counts.update(backlog=_world_q.venue_backlog(w, carriage[0]))
@@ -1630,12 +1630,6 @@ def _unwelcome_term(fx: Any, facts: dict) -> dict:
     return _weighing("unwelcome", float(facts.get("unwelcome") or 0.0), fx.get("unwelcome_step"))
 
 
-def _strikes_a_bargain(verb: str) -> bool:
-    """IS AN ACT OF `verb` A BARGAIN WITH THE KEEPER OF A STORE (REFUSE/4)? Read off its prize's row (`opposed_by: keeper`, `loop/sides.py::keeper_opposed`), never a verb's name."""
-    row = VERB_TABLE.get(verb)
-    return row is not None and bool(row.contests) and keeper_opposed(row.contests)
-
-
 def _unfair_of(w: Any, act: Any) -> float:
     """HOW FAR WHAT THE TRADER ASKS EXCEEDS WHAT HIS GOODS ARE WORTH TO THE OTHER PLACE (REFUSE/4), in [0, 1]: `1 - par / asked`, `par` the return the other place's own prices give for his
     `amount` (`world_q.price_of`, the prices `_eff_exchange` settles at, unrounded) and `asked` his `return_amount`. 0 where he asks par or less, where the place puts no price on what he
@@ -2106,7 +2100,7 @@ def odds_of(w: Any, act: Any, *, believer: Any = None,
             return odds
     called = _rolled_as(w, act)
     # REFUSE/4: a bargain at a place nobody keeps, or he keeps himself. `None` would price it as certain, above every one that can be struck, so he expects an ordinary man there (`believed_prior`).
-    unmet = called is None and believer is not None and _strikes_a_bargain(act.verb)
+    unmet = called is None and believer is not None and strikes_a_bargain(act.verb)
     if unmet:
         called = [act.actor], _counterparty_of(act, act.verb), None, None, None, None
     if called is None or getattr(VERB_TABLE.get(act.verb), "dealt_by_sitting", lambda: False)():

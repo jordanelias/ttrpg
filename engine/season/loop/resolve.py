@@ -682,7 +682,7 @@ def _proceeding_ending(resolution: "Resolution | None") -> tuple:
 def _refusal_degree(row: "VerbRow", degree):
     """B07.10: the band a REFUSAL Event carries. A task row (`draw_kinds` set) is drawn before its write is known, so a
     refusal after the draw is a precondition failed, not an outcome: `None`, as `_admits`'s and `_refuse_party_gap`'s refusals
-    carry none. A contested row keeps its band (unchanged). The `draw` clause's `<verb>.failed` keeps its band (an outcome)."""
+    carry none. A contested row keeps its band, unless no band could have carried it (`refuse`'s `impossible`). The `draw` clause's `<verb>.failed` keeps its band (an outcome)."""
     return None if row.draw_kinds else degree
 
 
@@ -933,7 +933,7 @@ def _fold(self, w: "World", token: Token, a: Act,
                                alternatives=["emit `emits:` anyway (publishes an event for a "
                                              "state change that did not happen)"])
                 return refuse(_demand_earned(w, a, row.refusal_for(WRITE_CLAUSE), False) or (FOLD_REFUSED,), carried.get("why", ()),
-                              impossible=_no_band_writes(w, a, row, resolution) is not None)
+                              impossible=not row.draw_kinds and _no_band_writes(w, a, row, resolution) is not None)
         # ⚠ H-143 (B03.76): THE GATE'S REFUSAL EMITS TOO, `04 §C`'s row *"a refusal emits, never
         # raises"* (MECHANICAL). `NotYours` is F3's judgment that the write is not the actor's; a
         # precondition that admitted what the gate then refuses would end the season here, where

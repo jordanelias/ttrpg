@@ -10826,14 +10826,12 @@ def _war_closes(side: str) -> Callable:
 
 
 def _whereabouts(e, a, rd: _StrifeReading) -> dict:
-    """`{person: the rung `e` left them at}` for an Event of `MOVING_KINDS`, else `{}`: its own `at` observations, the arrival's `subject` operand for the commander who marched, and
+    """`{person: the rung `e` left them at}` for an Event of `MOVING_KINDS`: its own `at` observations, the arrival's `subject` operand for the commander who marched, and
     for an obeyed order the place it names (`order_destination`; that Event observes none)."""
-    if e.kind not in MOVING_KINDS:
-        return {}
     went = {o.subject: o.value for o in e.observed if o.predicate == AT_STEM}
-    to = a.payload.get("subject") if a is not None and isinstance(a.payload, dict) else None
+    to = subject_of(a)
     to = to if e.kind == ARMY_ARRIVED_KIND else order_destination(rd.w, to) if e.kind == "travel.ordered" else None
-    return {**went, a.actor: to} if isinstance(to, str) else went
+    return {**went, a.actor: to} if to else went
 
 
 def _occupation_opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
@@ -10868,7 +10866,7 @@ def _held_at(rd: _StrifeReading, rung: str, at: int) -> Optional[Tenure]:
             return next((t for n, t in enumerate(edges) if t.until is not None and (n or t.since < x.emitted_at)), None)
     if rung in rd.w.rungs:
         return hold_force(rd.w, rung)
-    return max((t for t in rd.w.tenures if t.kind == "hold" and t.object == rung and t.until is not None), key=lambda t: t.until, default=None)
+    return max((t for t in rd.tenures.values() if t.kind == "hold" and t.object == rung and t.until is not None), key=lambda t: t.until, default=None)
 
 
 def _land_above(rd: _StrifeReading, rung: str):
@@ -10879,7 +10877,7 @@ def _land_above(rd: _StrifeReading, rung: str):
         seen.add(rung)
         above = next(iter(rd.ancestry(rung)[1:]), None)
         if above is None and rung not in rd.realm:
-            last = max((t for t in rd.w.tenures if t.kind == "contain" and t.subject == rung and t.until is not None), key=lambda t: t.until, default=None)
+            last = max((t for t in rd.tenures.values() if t.kind == "contain" and t.subject == rung and t.until is not None), key=lambda t: t.until, default=None)
             above = last.object if last is not None else None
         rung = above
 
@@ -10893,12 +10891,7 @@ def _governor_at(rd: _StrifeReading, rung: str, at: int) -> Optional[str]:
 def _moved_with(rd: _StrifeReading, rung: str, land: str, at: int) -> bool:
     """Does `rung` change hands with `land`: is `land` it, or above it with no nearer hold between (as of log position `at`)? A town is mostly held through the land above it, so
     taking or ceding that land moves the town too."""
-    for r in _land_above(rd, rung):
-        if r == land:
-            return True
-        if _held_at(rd, r, at) is not None:
-            return False
-    return False
+    return next((r for r in _land_above(rd, rung) if r == land or _held_at(rd, r, at) is not None), None) == land
 
 
 def _occupation_matter(faction: str, rung: str) -> str:
@@ -10912,17 +10905,16 @@ def _occupation_closes(e, a, rd: _StrifeReading) -> tuple:
     occ = rd.memo.setdefault("occupying", {})
     if not occ:
         return ()
-    if e.kind in MOVING_KINDS or e.kind == PERSON_DIED:
-        gone = [who for who, to in _whereabouts(e, a, rd).items() if who in occ and occ[who][1] != to and (e.kind == ARMY_ARRIVED_KIND or occ[who][1] not in _land_above(rd, to))]
-        gone += [c.subject for c in e.changes if e.kind == PERSON_DIED and c.subject in occ]
-        left = {occ.pop(who) for who in dict.fromkeys(gone)}
+    if e.kind == PERSON_DIED:
+        gone = {c.subject for c in e.changes if c.subject in occ}
+    elif e.kind in MOVING_KINDS:
+        gone = {who for who, to in _whereabouts(e, a, rd).items() if who in occ and occ[who][1] not in ((to,) if e.kind == ARMY_ARRIVED_KIND else _land_above(rd, to))}
     else:
         opened = next((t for c in e.changes for t in [rd.tenures.get(c.subject)] if t is not None and t.kind == "hold"), None)     # `_take_hold`'s first
-        itself = a.payload.get("subject") if e.kind in (SEIZED_KIND, RAZED_KIND) and a is not None and isinstance(a.payload, dict) else None
+        itself = subject_of(a) if e.kind in (SEIZED_KIND, RAZED_KIND) else None
         land, to = (opened.object, faction_holding(rd.w, opened.subject)) if opened is not None and e.kind != RAZED_KIND else (None, None)
-        left = {m for m in occ.values() if m[1] == itself or (m[0] == to and _moved_with(rd, m[1], land, rd.memo["at"] - 1))}
-        for who in [who for who, m in occ.items() if m in left]:
-            del occ[who]
+        gone = {who for who, (mine, rung) in occ.items() if rung == itself or (mine == to and _moved_with(rd, rung, land, rd.memo["at"] - 1))}
+    left = {occ.pop(who) for who in gone}
     return tuple(sorted(_occupation_matter(*m) for m in left - set(occ.values())))
 
 
