@@ -12,10 +12,13 @@ from ..decision import choose as CH
 from ..decision.choose import occasion_of
 from ..data.rosters import faction_prop_id
 from ..harness import scarce as S
+from ..harness import scenarios
 from ..queries import world_q
-from ..state.carriers import Tenure
+from ..state.carriers import Claim, Question, Tenure
+from .test_cp_t09_retain import DUKE as LORD, MAN, SEAT as LORD_SEAT, _world as _retain_world
 from .test_larder_reach import _reeve_world, _tell
 from .test_vm_mat_a_mending import DUKE, SITE, _worn_world
+from .test_vm_s2_c_case import ASKED, ASKER, TOPIC, _asking_world, _interview_act
 
 
 def _formed(w, p, verb):
@@ -87,6 +90,86 @@ def test_a_fabric_heard_worn_gives_a_reason_to_restore_it(monkeypatch):
     w.tick += 2
     _rank, name, bare = _restore_rank(w, w.persons[DUKE])          # a tie at 0 among the few candidates of this small world can place it anywhere, so the worth is read
     assert name is None and bare < worth, ("control: without the row nothing raises it", name, bare, worth)
+
+
+def _answer_rank(w, p, q):
+    """The best rank, by score, of a `tell`/`lie` of the topic to the asker among `q`'s candidates, with the occasion it answers and the act."""
+    fx, memo = w.fixtures, CH.deliberation_memo(p, w.fixtures)
+    cands = _options.opening_set(p, _assemble(p, q, 12), q, fx)
+    score = {id(c): CH.score_total(CH.score_terms(p, c, fx, memo, None, q)) for c in cands}
+    for i, c in enumerate(sorted(cands, key=lambda c: -score[id(c)])):
+        if c.verb in ("tell", "lie") and c.subject == TOPIC and (c.operands or {}).get("to") == ASKER:
+            hit = occasion_of(p, c, q, fx)
+            return i, hit and hit[1], c
+    return None
+
+
+def test_a_question_put_to_him_is_a_reason_to_answer_it_until_he_has():
+    """PROMPTS/2 (v17 part 3 §6): a man asked about something ranks telling or lying about it to the asker in his first three; a man who holds the same claim and was not asked
+    does not; once he holds a claim of his own answer the question is not put again."""
+    checked = answered = 0
+    for i in range(10):
+        w, d = _asking_world()
+        if "interview.asked" not in [e.kind for e in scenarios.step(w, d, _interview_act(w, f"iv{i}"))]:
+            continue
+        p = w.persons[ASKED]
+        qs = [q for q in world_q.questions_for(w, p) if q.source == "asked"]
+        assert len(qs) == 1
+        hit = _answer_rank(w, p, qs[0])
+        assert hit is not None and hit[0] < 3 and hit[1] == "asked", (i, hit and hit[:2])
+        key = world_q.attention_key(w, p)
+        assert min(world_q.questions_for(w, p), key=key).source == "asked", "nothing but a sitting he must judge comes before it"
+        later = w.tick
+        w.tick = later + 1                  # a question put in a season's last lap is still heard the next
+        assert [q for q in world_q.questions_for(w, p) if q.source == "asked"]
+        w.tick = later + 2
+        assert not [q for q in world_q.questions_for(w, p) if q.source == "asked"], "silence is allowed: it lapses"
+        w.tick = later
+        checked += 1
+        _rank, _name, c = hit
+        d.lap += 1                          # he answers in a later lap, as the driver does
+        from ..decision.choose import _payload_of
+        from ..state.carriers import Act
+        if {"news.told", "news.untold"} & {e.kind for e in scenarios.step(w, d, Act(f"ans{i}", ASKED, c.verb, payload=_payload_of(c)))}:     # a lost telling is still his answer
+            assert not [q for q in world_q.questions_for(w, p) if q.source == "asked"], "he has answered, yet is asked again"
+            answered += 1
+    assert checked >= 1 and answered >= 1, (checked, answered)
+    unasked, _d = _asking_world()          # control: the same man with the same claim, asked nothing: no answer to the asker is raised for him
+    p = unasked.persons[ASKED]
+    hit = _answer_rank(unasked, p, Question("q:claim:c_held", "claim_landed", (TOPIC,), "c_held"))
+    assert hit is None, ("control: unasked, he is offered no telling to the asker at all", hit and hit[:2])
+
+
+def _retain_rank(w, p):
+    """The best rank, by score, of `retain` of MAN in `p`'s first question, with the occasion it answers and its score."""
+    for q in world_q.questions_for(w, p)[:1]:
+        fx, memo = w.fixtures, CH.deliberation_memo(p, w.fixtures)
+        cands = _options.opening_set(p, _assemble(p, q, 12), q, fx)
+        score = {id(c): CH.score_total(CH.score_terms(p, c, fx, memo, None, q)) for c in cands}
+        for i, c in enumerate(sorted(cands, key=lambda c: -score[id(c)])):
+            if c.verb == "retain" and (c.operands or {}).get("to") == MAN:
+                hit = occasion_of(p, c, q, fx)
+                return i, hit and hit[1], score[id(c)]
+    return None
+
+
+def test_a_seat_nobody_is_sworn_to_is_a_reason_to_retain(monkeypatch):
+    """PROMPTS/7a (v17 part 3 §6): a lord whose seat nobody is sworn to ranks `retain` of a man standing with him in his first three; with a man sworn nothing raises it."""
+    monkeypatch.delitem(CH.OCCASION_ANSWERS, "holding")          # this lord also holds four territories he could give a warden: the same worth, a tie, not the question
+    w = _retain_world()
+    w.persons[LORD].ledger[:] = [Claim("c_man", LORD, MAN, "exists:Person", True, w.tick, "firsthand", 100, "own")]     # his head question is about the man
+    for t in w.tenures:
+        if t.kind == "oblige" and t.object == LORD_SEAT and t.live and not w.persons[t.subject].is_cohort:     # his guard stays sworn
+            t.until = w.tick
+    assert world_q.unsworn_company(w, w.persons[LORD])
+    rank, name, worth = _retain_rank(w, w.persons[LORD])
+    assert rank < 3 and name == "seat_unsworn", (rank, name, worth)
+    sworn = _retain_world()                 # control: a PERSON is sworn to the seat (at boot only his guard is)
+    sworn.add_tenure(Tenure("t_sworn_person", MAN, LORD_SEAT, "oblige", since=0))
+    sworn.persons[LORD].ledger[:] = [Claim("c_man", LORD, MAN, "exists:Person", True, sworn.tick, "firsthand", 100, "own")]
+    assert world_q.unsworn_company(sworn, sworn.persons[LORD]) == (), "control: a sworn seat gives no reason"
+    hit = _retain_rank(sworn, sworn.persons[LORD])
+    assert hit is None or (hit[1] is None and hit[2] < worth), hit
 
 
 def test_without_its_row_the_larder_carries_no_occasion_on_requisition(monkeypatch):
