@@ -4098,7 +4098,7 @@ def enclosing_territory(w: World, rung_id: Optional[str]) -> Optional[str]:
 
 def route(w: World, a: str, b: str) -> Optional[tuple]:
     """B12b.02 (CP-T10-01): THE ROUTE FROM RUNG `a` TO RUNG `b`, `(path, cost)`, or `None` where the journey is blocked. THE ONE OWNER of a
-    journey's path and price (the computation is `data/geography.py::route_over`, which `leg_price` calls too); nothing in the loop calls it.
+    journey's path and price (the computation is `data/geography.py::route_over`, which `leg_price` calls too); in the loop, a sent document's road is read off it (`loop/witness.py::letter_taker`).
 
     A rung's NODE is the settlement at or above it (`ancestry`, the one walk: the rung itself if it is a settlement, a hearth or Site
     below one reads that settlement). `path` is the tuple of settlement RUNG ids from `a`'s node to `b`'s, both included. Each step

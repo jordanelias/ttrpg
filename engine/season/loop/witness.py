@@ -124,6 +124,9 @@ def letter_taker(w, sender: str, addressee: str, rid: str) -> Optional[str]:
     """NOTICE/4 (v17 change 18): WHO READS LETTER `rid` IN THE ADDRESSEE'S PLACE, or `None` where it arrives. The road is the writer's to the addressee's
     (`world_q.route`); the first settlement on it held by a third person whose faction is at war with the writer's is where it can be taken, once, at
     `Fixtures.intercept_chance`, on the writer's stream keyed `intercept:<record id>`. No road, or no such holder, takes no draw. The paper does not move."""
+    chance = float(w.fixtures.get("intercept_chance"))
+    if not 0.0 <= chance <= 1.0:
+        raise ValueError(f"intercept_chance {chance} is not a chance in [0, 1] (H-1841)")
     a, b = world_q.place_of(w, sender), world_q.place_of(w, addressee)
     found = world_q.route(w, a, b) if a and b else None
     if not found or not found[0]:
@@ -134,7 +137,7 @@ def letter_taker(w, sender: str, addressee: str, rid: str) -> Optional[str]:
         holder = held.subject if held is not None else None
         theirs = world_q.faction_holding(w, holder) if holder in w.persons and holder not in (sender, addressee) else None
         if ours and theirs and world_q.at_war(w, ours, theirs):
-            taken = draw_factory(w.world_seed, lambda: w.tick)(sender, f"intercept:{rid}").random() < w.fixtures.get("intercept_chance")
+            taken = draw_factory(w.world_seed, lambda: w.tick)(sender, f"intercept:{rid}").random() < chance
             return holder if taken else None
     return None
 
