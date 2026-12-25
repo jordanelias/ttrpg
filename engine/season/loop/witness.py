@@ -900,7 +900,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 admitted.add((issuer, e.id))
                 fan.append((issuer, e, DELIVERY_CHANNEL))
     # v17 REFUSE/4: A BARGAIN'S ANSWER IS KNOWN TO THE MAN WHO GAVE IT. The keeper of the other place (`sides.keeper_of`) stood opposite in the roll, so an Event of a prize `opposed_by: keeper` that
-    # carries a band (struck or declined, never a refusal, which reached nobody) joins the fan for him wherever he stands, as an answered writ does for its issuer. Appended last; not under `total`.
+    # carries his answer (struck or declined) joins the fan for him wherever he stands, as an answered writ does for its issuer. A bargain he agreed to that his stock could not cover reads refused, and is not put to him. Appended last; not under `total`.
     # [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
     if mode != "total":
         admitted = {(pid, e.id) for pid, e, _ch in fan}

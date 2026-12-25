@@ -7810,10 +7810,10 @@ rows:
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.exchange_terms` the one home. READER: `engine/season/loop/effects_economy.py::_eff_exchange`, through the band `Resolution.degree` of the drawn act"
     grade:     "assumption"
     default:   "{Overwhelming 1500, Success 1000, Partial 500} -- SHIPPED, the source's proposal [ASSUMPTION; medium; Jordan to correct; revert: 1000 at all three bands]: the control reads the whole `return_amount` at every winning band"
-    site:      "Fixtures exchange_terms, read by `_eff_exchange` once per executed exchange: `back = min(held by the other side of return_kind, ceil(a2 x terms[band] / 1000))`, at least 1, where `a2` is what the other side's prices give for the offer (`world_q.price_of`, B12c.16; B12c.14 scaled `return_amount`); an act with no band (the arm `off`) returns `a2` whole"
+    site:      "Fixtures exchange_terms, read by `_eff_exchange` once per executed exchange: `back = min(held by the other side of return_kind, ceil(a2 x terms[band] / 1000))`, at least 1, where `a2` is what the other side's prices give for the offer (`world_q.price_of`, B12c.16; B12c.14 scaled `return_amount`); a hand-built act with no band returns `a2` whole"
     sweep:     ["1000/1000/1000 (the control: par at every winning band)", "1500/1000/500 (the source's proposal, SHIPPED)", "each band off par in turn"]
     unblocks:  "`exchange`'s drawn return (B12c.14); CP-T08-05's price, when one is given, is par here"
-    cite:      "B12c.14; `14_VERBS_MATERIAL_B` §3. CONTROL: at 1000/1000/1000 an exchange returns `return_amount` whole at every winning band, as the undrawn row did, and Failure moves nothing at either setting (the draw's)."
+    cite:      "B12c.14; `14_VERBS_MATERIAL_B` §3. CONTROL: at 1000/1000/1000 an exchange returns `return_amount` whole at every winning band, as the undrawn row did, and Failure moves nothing at either setting (the other holder's no, `exchange.declined`, v17 REFUSE/4)."
     source:    "workplan v12 B12c.14 (B12c's H block slot 6; H-551 to H-555 were slots 1 to 5)"
 
   - id:        H-557

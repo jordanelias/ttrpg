@@ -83,7 +83,8 @@ def sides_of(w: World, a: Act, target: Optional[str],
     """`(claimants, subject, rung)` for `contest()`, given `target` -- the act's
     `payload[row.opponent_operand()]`, its opponent -- and the PRIZE its verb row contests.
 
-    TWO SHAPES, dispatched on `manifest.resolve("contest", prize)["module"]`:
+    TWO SHAPES, dispatched on `manifest.resolve("contest", prize)["module"]` (and, within the first, two prize rows that say who stands opposite: `opposed_by: holder`, a seat's
+    holder; `opposed_by: keeper`, the man who holds the place `target` names, and no claimants where there is nobody to answer, REFUSE/4):
 
     - NOT `mass_battle` (`the body`, `a standing`, `a proposition`, `a matter`): the pre-M4 fold's
       `claimants = [a.actor, target]` (or `[a.actor]` alone when `target` is absent or IS the

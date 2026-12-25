@@ -8948,6 +8948,9 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          # R04.c5 B28.06: `challenge` IS contested (`a standing`: a drawn call-out against the challenged man; Failure writes nothing), drawn
                          "challenge": "a standing",
                          "warrant": "a standing",
+                         # v17 REFUSE/4: `exchange` IS contested (`a bargain`: the man who holds the other place may say no), measured by
+                         # `test_in33_exchange.py::test_refuse4_a_declined_offer_moves_nothing_and_a_struck_one_moves_both_stores` over 120 seeds
+                         "exchange": "a bargain",
                          # B23.04: `seize_place` IS contested (`a task`: shape (b)), measured by `test_b23_04_seize_place.py::test_seize_place_bands_spread`;
                          # v12 B26.10, B26.11 (R04.c7): `destroy_record` and `seize` ARE contested (`a task`: shape (b), the paper burned or taken by the band), measured by
                          # `test_vm_mat_d_paper.py::test_a_paper_is_not_destroyed_at_failure` and `::test_a_seized_account_is_cited_by_the_seizer` at each band

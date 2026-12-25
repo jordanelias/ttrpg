@@ -1628,8 +1628,8 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
     # ⚠ A PARTY-GAP IS A REFUSAL HERE, NOT A RAISE (M4). `seam/contest.py`'s S39.1 -- *"claimant[]
     # is PERSONS, ALWAYS"* -- refuses an EMPTY list exactly as it would a wrong-shaped one
     # (`if not claimants: raise Forbidden(...)`), which every verb before M4 never triggered:
-    # `sides_of`'s non-`mass_battle` branch always seeds `_parties` with `a.actor`, so it is
-    # never empty. `march`'s army-muster branch genuinely CAN be -- an actor with no seat, or an
+    # `sides_of`'s non-`mass_battle` branch seeds `_parties` with `a.actor`, so it is empty only for
+    # a bargain with nobody to answer it (REFUSE/4, `opposed_by: keeper`). `march`'s army-muster branch genuinely CAN be -- an actor with no seat, or an
     # origin that musters nobody -- and that is `march`'s own eligibility/effects question
     # (`ED-IN-0279` clause (a)), not an instrument defect. Refusing it the same way `_admits`'s
     # ineligibility already does, rather than letting `contest()`'s hard raise escape a caller
