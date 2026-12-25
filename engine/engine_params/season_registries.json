@@ -8260,7 +8260,8 @@
           "writ": {
             "answered_by": [
               "comply",
-              "evade / defy"
+              "evade / defy",
+              "construe"
             ]
           },
           "holding": {
@@ -8379,6 +8380,16 @@
             "answered_by": [
               "tell",
               "lie"
+            ]
+          },
+          "recall": {
+            "answered_by": [
+              "revoke"
+            ]
+          },
+          "peace_offered": {
+            "answered_by": [
+              "release"
             ]
           }
         },
