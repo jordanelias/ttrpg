@@ -140,7 +140,7 @@ from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
 from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, may_warrant, purview_of, provide_land_holder, purview_reaches, scope_reaches, sits_over
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
-from ..state.gate import MUSTER_ACT, TENURE_CLOSED, holdings_of, in_holdings, seat_faction, seat_on_parent_of
+from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
 # TO A SEAT. `purview_reaches`' oblige clause asks it, and the gate may not import this module, so
 # its one body lives in `state/gate.py`; `world_q.sworn_to is gate.sworn_to`. `establishment_of`
@@ -5973,7 +5973,7 @@ def challenge_declined_by(w: World, rid: str) -> Optional[str]:
     rec = w.records.get(rid) if isinstance(rid, str) else None
     if rec is None or rec.kind != CHALLENGE_KIND or rec.subject_matter.get("force") == DEGREE_LABEL[Degree.FAILURE]:
         return None                                    # WAR/1: a call-out laughed off costs its refuser nothing
-    if _challenger_dead(w, rec):
+    if _call_out_void(w, rec):
         return None                                    # nobody declines a dead man: the chance to answer him went with him
     return _served_unanswered(w, rec, CHALLENGE_ANSWER_KINDS)
 
@@ -6086,9 +6086,10 @@ def is_spent(rec) -> bool:
     return any(isinstance(st, tuple) and len(st) > 1 and st[1] == SPENT_STAGE for st in rec.stages)
 
 
-def _challenger_dead(w: World, rec) -> bool:
-    """Is the man who called it out gone from the world (`World.remove_person`)? A challenger who has only walked away is not."""
-    return rec.subject_matter.get(CHALLENGER_KEY) not in w.persons
+def _call_out_void(w: World, rec) -> bool:
+    """Is the man who called it out gone from the world (`World.remove_person`; one who has only walked away is not), or has he called the same man out anew (`_call_outs`)?"""
+    challenger = rec.subject_matter.get(CHALLENGER_KEY)
+    return challenger not in w.persons or any(_call_outs(w, challenger, who)[-1:] != [rec] for who in addressees_of(rec.subject_matter))
 
 
 def _call_outs(w: World, challenger, who) -> list:
@@ -6099,10 +6100,10 @@ def _call_outs(w: World, challenger, who) -> list:
 
 def challenge_open(w: World, rec, pid: str) -> bool:
     """WAR/1: IS CHALLENGE `rec` STILL `pid`'s TO ANSWER -- the one reading, asked by the prompt (`challenges_heard`, `writs_addressed`), by `accept`'s cell
-    (`answerable`) and by a second `challenge` (`challenge_stands`). Closed once its challenger is dead (`_challenger_dead`), once he has called him out anew (`_call_outs`), once fought (`is_spent`), once his own ledger holds an answer of his (a duel that
+    (`answerable`) and by a second `challenge` (`challenge_stands`). Closed once its challenger is dead or has called him out anew (`_call_out_void`), once fought (`is_spent`), once his own ledger holds an answer of his (a duel that
     ended untouched spends nothing), or once the answer window has passed since it was served on him (`served_at` + `challenge_answer_ticks`). The season
     the window ends in stays open until the ripening is read: once his ledger holds his own `challenge.declined` of that season, later laps find it closed."""
-    if is_spent(rec) or _challenger_dead(w, rec) or _call_outs(w, rec.subject_matter.get(CHALLENGER_KEY), pid)[-1:] != [rec]:
+    if is_spent(rec) or _call_out_void(w, rec):
         return False
     p = w.persons.get(pid)
     declared = VERB_TABLE["accept"].emits_at(DECLARED)     # an `accept` only declared may yet be refused at the fight, and then nothing was answered
@@ -7330,12 +7331,15 @@ def instrument_of(w: World, record_id) -> "Optional[Form]":
     return INSTRUMENTS.get(content.get(FORM_KEY))
 
 
-def accepted_by(w: World, faction: str) -> frozenset:
-    """THE FACTIONS WHOSE HEADS HAVE TAKEN AN ACCORD IN FORCE FROM `faction` (`bound_to`, which has the rule): their lands are the bound ones."""
+def bound_to(w: World, faction: str) -> tuple:
+    """THE TERRITORIES BOUND TO `faction` BY AN ACCORD IN FORCE (ACCORD, v17 part 2 S7), sorted; `()` for nearly every faction. `faction` must be that of the person holding
+    the realm's highest office (`realm_head_seat`), who drew the accord up; each addressee who heads their own faction keeps their lands, and those lands -- the territories
+    `governing_hold` gives their faction now, no stored list -- are bound. In force is the covenant's own reading (`covenant_in_force`): a `release` ends it.
+    [ASSUMPTION; medium; Jordan to correct: the accepted side is the maker, both sides are heads of factions, and it lapses when the maker loses the office.]"""
     seat = realm_head_seat(w)
     top = hold_force(w, seat) if seat is not None else None
     if top is None or faction_of(w, top.subject) != faction:
-        return frozenset()
+        return ()
     acceptors = set()
     for rid, rec in w.records.items():
         said = rec.subject_matter
@@ -7348,15 +7352,6 @@ def accepted_by(w: World, faction: str) -> frozenset:
             head = hold_force(w, HEAD_SEAT[FACTION_BY_PROP[theirs]]) if theirs != faction and FACTION_BY_PROP.get(theirs) in HEAD_SEAT else None
             if head is not None and head.subject == pid:
                 acceptors.add(theirs)
-    return frozenset(acceptors)
-
-
-def bound_to(w: World, faction: str) -> tuple:
-    """THE TERRITORIES BOUND TO `faction` BY AN ACCORD IN FORCE (ACCORD, v17 part 2 S7), sorted; `()` for nearly every faction. `faction` must be that of the person holding
-    the realm's highest office (`realm_head_seat`), who drew the accord up; each addressee who heads their own faction keeps their lands, and those lands -- the territories
-    `governing_hold` gives their faction now, no stored list -- are bound. In force is the covenant's own reading (`covenant_in_force`): a `release` ends it.
-    [ASSUMPTION; medium; Jordan to correct: the accepted side is the maker, both sides are heads of factions, and it lapses when the maker loses the office.]"""
-    acceptors = accepted_by(w, faction)
     if not acceptors:
         return ()
     return tuple(sorted(r for r, g in w.rungs.items() if g.kind == "territory" and holder_faction_of(w, r) in acceptors))
@@ -10193,18 +10188,18 @@ class _StrifeReading:
 
     @functools.cached_property
     def hold_moves(self) -> dict:
-        """`{held id: [(log position, the hold that Event ended, or `None`)]}`, in log order: each Event that opened or ended a `hold`, whatever its kind. Read off the Tenures and
-        the log's order, NOT the receipt's `field`: one write names one field, so the edge a taking opens says `until` too. The edge an Event opened is the first it names on that
-        id (`_take_hold`'s order), dated that season, new to the log, and no closing's; any other it ended, if it has ended."""
+        """`{held id: [(log position, the hold that Event ended, or `None`)]}`, in log order. Read off the Tenures and NOT the receipt's `field`: one write names one field, so the
+        edge a taking opens says `until` too. That edge is the first a taking or hand-over names (`_take_hold`'s order); any other hold an Event names is one it ended, if it has ended."""
         out: dict = {}
-        seen: set = set()
         for i, x in enumerate(self.w.log):
             here: dict = {}
-            for t in (t for c in x.changes for t in [self.tenures.get(c.subject)] if t is not None and t.kind == "hold"):
-                opened = t.object not in here and t.id not in seen and t.since == x.emitted_at and x.kind != TENURE_CLOSED
-                seen.add(t.id)
-                if opened or t.until is not None:               # else it touched a hold that still stands
-                    here[t.object] = None if opened else t
+            for k, t in enumerate(self.tenures.get(c.subject) for c in x.changes):
+                if t is None or t.kind != "hold":
+                    continue
+                if k == 0 and x.kind in (SEIZED_KIND, *HANDED_KINDS):
+                    here[t.object] = None
+                elif t.until is not None:
+                    here[t.object] = t
             for held, ended in here.items():
                 out.setdefault(held, []).append((i, ended))
         return out
@@ -10857,8 +10852,8 @@ def _occupation_opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
     occ = rd.memo.setdefault("occupying", {})          # commander -> the matter they stand in, `(faction, rung)`
     if holder is None or mine is None or holder == mine or occ.get(a.actor, (None, None))[1] == rung:
         return None                                          # a repeat arrival at the rung he already stands on opens nothing: the one closing would leave it standing
-    if holder in accepted_by(rd.w, mine) and any(rd.w.rungs[t].kind == "territory" and _holder_as_of(rd, t) == holder
-                                                 for t in rd.ancestry(rung)):     # a town a third faction holds inside it is not covered
+    if holder in {holder_faction_of(rd.w, t) for t in bound_to(rd.w, mine)} and any(
+            t in rd.w.rungs and rd.w.rungs[t].kind == "territory" and _holder_as_of(rd, t) == holder for t in rd.ancestry(rung)):     # not a town a third faction holds inside it
         return None                                          # ACCORD (v17): on land bound to his faction he is there by leave, and occupies nothing
     stood = (mine, rung) in occ.values()
     occ[a.actor] = (mine, rung)
@@ -10904,15 +10899,15 @@ def _occupation_matter(faction: str, rung: str) -> str:
 
 def _occupation_closes(e, a, rd: _StrifeReading) -> tuple:
     """`occupation` closes when its last commander leaves (their army arrives at another rung), a `rung.seized` or the razing of the rung names it, or a
-    seizure, cession or surrender leaves the occupying faction its holder, of the rung or of the territory it is held through -- a cession to anyone else
+    seizure, cession, surrender or release leaves the occupying faction its holder, of the rung or of the territory it is held through -- a cession to anyone else
     leaves it standing. It is ONE matter per faction and rung, however many of that faction's commanders stand there."""
     occ = rd.memo.setdefault("occupying", {})
     if e.kind == ARMY_ARRIVED_KIND and a is not None and isinstance(a.payload, dict) and a.actor in occ and occ[a.actor][1] != a.payload.get("subject"):
         left = occ.pop(a.actor)
         return () if left in occ.values() else (_occupation_matter(*left),)
-    if e.kind not in (SEIZED_KIND, RAZED_KIND, *HANDED_KINDS):
+    if e.kind not in (SEIZED_KIND, RAZED_KIND, TENURE_CLOSED, *HANDED_KINDS) or not occ:
         return ()
-    named = {a.payload.get("subject")} if e.kind not in HANDED_KINDS and a is not None and isinstance(a.payload, dict) else set()
+    named = {a.payload.get("subject")} if e.kind in (SEIZED_KIND, RAZED_KIND) and a is not None and isinstance(a.payload, dict) else set()
     if e.kind == SEIZED_KIND:
         named |= {c.subject for c in e.changes}       # (a razing's changes also name the seat that took the sack, which nobody left)
     gone = [who for who, (mine, rung) in occ.items() if rung in named or _holder_as_of(rd, rung) == mine]      # the holder as this Event leaves it
@@ -10953,7 +10948,7 @@ _ERA_EMITS = {
     "contested": ("succession.claimed", TENURE_OPENED),
     "civil_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND),
     "foreign_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND),
-    "occupation": (ARMY_ARRIVED_KIND, SEIZED_KIND, RAZED_KIND, *HANDED_KINDS),
+    "occupation": (ARMY_ARRIVED_KIND, SEIZED_KIND, RAZED_KIND, TENURE_CLOSED, *HANDED_KINDS),
     "dearth": (DEARTH_BEGAN, DEARTH_ENDED),
     ERA_HUNGER: (HUNGER_BEGAN, HUNGER_ENDED),
 }
@@ -11009,7 +11004,7 @@ def troubles(w: World, strands: Optional[tuple] = None) -> list:
     STATED LIMITS, each of the live world read over the old log. The Tenures an Event names are read from the live store, and a dead person's
     are dropped (`state/world.py`), so a war waged only by the dead is not listed, and one they opened dates from its oldest living commit.
     An occupation's commander is read by today's faction, so one whose commander has died or left is not listed or names the new side; its holder is
-    read back across every later move of the hold (`_holder_as_of`), by today's faction of the man who held it. A joiner's commit counts only while he `may_wage`."""
+    read back across every later taking, hand-over and release (`_holder_as_of`), by today's faction of the man who held it, but not across a death or an inheritance. A joiner's commit counts only while he `may_wage`."""
     out: list = []
     standing: dict = {}                       # (kind, matter) -> its row's position in `out`
     for _, e, cond, matter, opening in _reader_marks(w, _StrifeReading(w)):

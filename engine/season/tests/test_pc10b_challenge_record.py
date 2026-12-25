@@ -482,8 +482,11 @@ def test_a_call_out_never_heard_bars_the_next_for_the_window_only():
     """He left before the lap was witnessed, so nothing served it and nothing reads it declined; it barred every later call-out of him, for ever."""
     w, d, _ = _spoken()
     w.persons[ACC].ledger[:] = [c for c in w.persons[ACC].ledger if c.subject != SPOKEN]
+    ticks = w.fixtures.get("challenge_answer_ticks")
     assert world_q.served_at(w, SPOKEN, ACC) is None and _kinds(_say(w, d, aid="ch1")) == ["challenge.refused"]
-    w.tick += w.fixtures.get("challenge_answer_ticks") + 1
+    assert holds_own_document(w.persons[CHAL], "challenge", (w.tick, ticks)), "within the window his own paper bars him"
+    w.tick += ticks + 1
+    assert not holds_own_document(w.persons[CHAL], "challenge", (w.tick, ticks)), "the paper in his hand barred him from calling out anyone"
     assert _kinds(_say(w, d, aid="ch2")) == ["challenge.issued"]
     # the old paper put in his hand after it does not open a second duel beside the new one
     w.persons[ACC].ledger.append(Claim("c_late", ACC, SPOKEN, sorted(world_q.TENDER_KINDS)[0], True, w.tick, "firsthand", 100, "own"))

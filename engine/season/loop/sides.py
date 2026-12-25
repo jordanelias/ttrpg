@@ -133,12 +133,8 @@ def sides_of(w: World, a: Act, target: Optional[str],
             claimants = seat_people_at(w, a.via, origin)
         else:
             claimants = standing_at(w, origin, faction)
-        # v9 SC-03a (#453 §10.4 step 3, K-53): A PRISONER IS NOT IN THE ARMY. Every claimant holding
-        # a live `detain` is excluded (`world_q.restrained`, the custody's one read), order kept. ⚠
-        # THE ATTACKING SIDE ONLY, AND THAT IS NAMED, NOT SETTLED: the DEFENDERS are mustered by the
-        # provider (`seam/wrappers/mass_battle.py`, `mustered` at the target), which #453 does not
-        # name as a reader; moving the exclusion into `mustered` itself would cover both sides from
-        # one owner and is the cleaner home, left to the lane that owns that wrapper.
+        # v9 SC-03a (#453 §10.4 step 3, K-53): A PRISONER IS NOT IN THE ARMY: every claimant holding a live `detain` is excluded (`world_q.restrained`, the custody's one read), order
+        # kept, as the readings above and the defenders' `mustered` (B22.35) leave him out.
         claimants = [p for p in claimants if not restrained(w, p, DETAIN_KIND)]
         # THE STAKE IS DERIVED AT THE DESTINATION, NEVER DECLARED (#453 §9.6 code edit (i), H-151's
         # reverted fix restored): `holder == mine` -- a relocation (or, if an enemy march follows, a

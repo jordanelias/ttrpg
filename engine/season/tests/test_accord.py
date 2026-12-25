@@ -81,12 +81,19 @@ def test_an_army_on_bound_ground_is_there_by_leave():
         w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, land, "set", "Event", "exists")], ["a_arr"], w.tick))
         standing = any(t.kind == "occupation" and t.closed is None for t in Q.troubles(w))
         assert standing is occupied, (form, standing)
+        if not occupied:                        # a town he came to there and that is later razed has no territory over it to look up
+            town = next(r for r, g in w.rungs.items() if g.kind == "settlement" and land in Q.ancestry(w, r))
+            w.acts.append(Act(id="a_town", actor=captain, verb="march", payload={"subject": town}))
+            w.log.append(Event("e_town", "army.arrived", [P.apparatus_receipt(w, town, "set", "Event", "exists")], ["a_town"], w.tick))
+            next(t for t in w.tenures if t.kind == "contain" and t.subject == town and t.live).until = w.tick
+            del w.rungs[town]
+            Q.troubles(w)
         if not occupied:                        # the land later passes to the guest's own faction: he had leave when he came, and never occupied it
             old = Q.hold_force(w, land)
             old.until = w.tick
             w.add_tenure(Tenure("t_ceded", captain, land, "hold", since=w.tick))
             w.log.append(Event("e_ced", "rung.ceded", [P.apparatus_receipt(w, t, "until", "Tenure", "until") for t in ("t_ceded", old.id)], ["a_arr"], w.tick))
-            assert Q.holder_faction_of(w, land) == CROWN and not [t for t in Q.troubles(w) if t.kind == "occupation"]
+            assert Q.holder_faction_of(w, land) == CROWN and not [t for t in Q.troubles(w) if t.kind == "occupation" and t.place == land]
 
 
 @pytest.mark.parametrize("seat, offered", [("Valorsmark", True), ("Hafenmark", False)])
