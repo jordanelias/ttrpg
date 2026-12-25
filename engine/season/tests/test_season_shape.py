@@ -9182,7 +9182,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     for v in BOOKKEEPING_VERBS:
         assert v not in contested and v not in drawn, f"the bookkeeping row {v!r} is graded"
         checked += 1
-    # An exact set, not a floor: rows leave this class one at a time as each is typed and drawn (B28.03, B28.08, B28.09, B22's military verbs). `pardon` rejoined it undrawn (Jordan 2026-12-24).
+    # An exact set, not a floor: rows leave this class one at a time as each is typed and drawn (B28.03, B28.08, B28.09, B22's military verbs). `pardon` rejoined it undrawn (v17 L6 (ED-FA-0080)).
     assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"convene", "declare", "dispatch", "knot", "open_case", "pardon", "petition"}, sorted(BOOKKEEPING_VERBS)
     # Planted: a writing row in no class is refused at load (the loader's class refusal, 18-A gate 6).
     unclassed = next(v for v in BOOKKEEPING_VERBS if VERB_TABLE[v].writes)

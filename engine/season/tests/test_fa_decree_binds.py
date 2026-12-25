@@ -166,6 +166,29 @@ def test_an_addressee_takes_one_answer_to_a_writ():
     assert checked >= 1
 
 
+def test_a_reading_and_an_answer_to_one_order_never_share_a_scene():
+    """ORDERS/3: `construe` answers an order when it wins, and one scene folds before anything in it is witnessed, so a reading packed beside an obeying or a defying of the same order let both stand
+    (60 of 400 draws before the packer split them). Over 100 drawn orders the two are never in one scene. CONTROL: in some of them both are packed, so the split is what is observed;
+    and once the reading has won and is witnessed, the obeying is refused."""
+    from random import Random
+    from engine.season.decision import assemble
+    from ..decision.choose import make_ranker, release
+    w, d = _construe_scene()
+    p, rid, both = w.persons[OTHER], "rec:fa_is", 0
+    q = world_q.questions_for(w, p)[0]
+    for seed in range(100):
+        ranked = make_ranker(w.fixtures, draw=lambda pid, purpose: Random(f"{seed}{pid}{purpose}"))(p, assemble(p, q, 12))
+        scenes = [[a.verb for a in sc.acts if (a.payload or {}).get("subject") == rid and a.verb in THREE] for sc in release(p, ranked, 5, w.fixtures, lambda *a: "_".join(a), q)]
+        assert all(len(verbs) <= 1 for verbs in scenes), (seed, scenes)
+        both += sum(len(verbs) for verbs in scenes) == 2
+    assert both >= 10, both
+    out = _resolve(w, d, Act(id="a2", actor=OTHER, verb="construe", payload={"subject": rid}))        # "a2": a draw the reading takes
+    assert out[0].kind == "terms.construed", [e.kind for e in out]
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    with answers_at():
+        assert [e.kind for e in _resolve(w, d, Act(id="fa_then", actor=OTHER, verb="comply", payload={"subject": rid}))] == ["compliance.impossible"]
+
+
 def test_an_addressee_is_offered_comply_defy_construe():
     """A-21 with A-22: the addressee witnessed the issue, holds its terms and no paper, and the issuing seat commands
     him (an unseated man in its land): he is offered all three answers. CONTROL: the issuer, who holds the paper and the
@@ -430,12 +453,43 @@ def test_regard_for_the_lord_ranks_the_two_answers_in_opposite_order():
         p = w.persons[OTHER]
         p.ledger.append(Claim("c_fa59_named", OTHER, SEAT, "tenure.opened", True, 0, "firsthand", 100, "own"))
         p.ledger.append(Claim("c_fa59_named_h", OTHER, DUKE, "tenure.opened", True, 0, "firsthand", 100, "own"))
-        p.stance = [(DUKE, valence, 1)]
+        p.ledger.append(Claim("c_fa59_named_a", OTHER, "p_appointer", "tenure.opened", True, 0, "firsthand", 100, "own"))      # the news of an appointment names who made it, too: his id sorts first, and
+        p.ledger.append(Claim("c_fa59_held", OTHER, SEAT, "held_by", DUKE, 0, "firsthand", 100, "own"))                         # the `held_by` claim that lands with it says who holds the seat
+        p.stance = [(DUKE, valence, 1), ("p_appointer", -valence, 1)]
         cands = [c for q in world_q.questions_for(w, p) for c in _formed(w, OTHER, q) if c.subject == rid and c.verb in (COMPLY, DEFY)]
         by_verb = {c.verb: stance_term(p, c, w.fixtures) for c in cands}
         assert set(by_verb) == {COMPLY, DEFY}, by_verb
         seen.append(by_verb[COMPLY] - by_verb[DEFY])
     assert seen[0] > 0 > seen[1], seen
+
+
+def test_an_order_is_weighed_by_who_he_believes_holds_the_seat_now():
+    """Change 14 (c): the newest thing he has heard about the seat decides whom he regards; a lord he has heard is dead, or a seat he has heard is empty, leaves the seat itself
+    (never whoever appointed him). A lost try for the seat, or a lord seen killing (a killing is claimed about the killer too), leaves the lord regarded."""
+    from ..epistemic import Seen
+    from ..data.requires import ISSUER_SEAT_KEY
+    from ..decision.choose import stance_referent
+    from ..state.carriers import Candidate
+    w, _ = _world()
+    p, checked = w.persons[OTHER], 0
+    news = lambda i, s, k, v, at: Claim(f"c_now{i}", OTHER, s, k, v, at, "firsthand", 100, "own")
+    held, opened, closed, died = "held_by", "tenure.opened", "tenure.closed", "person.died"
+    appointed = [(SEAT, opened, True, 0), ("p_a", opened, True, 0), ("p_b", opened, True, 0), (SEAT, held, "p_b", 0)]
+    killing = [("p_b", died, True, 1), ("p_c", died, True, 1), ("p_c", "exists:Person", 0, 1), ("p_c", "seen", Seen(stratum="contested_physical", who="p_b"), 1)]
+    for said, regarded in (([(SEAT, held, "p_a", 0)], "p_a"),                                                              # told at the start of the world, and no appointment since
+                           ([(SEAT, opened, True, 0), ("p_a", opened, True, 0), ("p_b", opened, True, 0), (SEAT, held, "p_b", 0)], "p_b"),      # an appointment names who made it, first by id
+                           ([(SEAT, opened, True, 0), ("p_b", opened, True, 0), (SEAT, held, "p_b", 0), (SEAT, held, "p_c", 1)], "p_c"),
+                           ([(SEAT, held, "p_a", 0), (SEAT, closed, True, 1), ("p_a", closed, True, 1)], SEAT),
+                           ([(SEAT, held, "p_a", 0), ("p_a", died, True, 1)], SEAT),
+                           ([(SEAT, held, OTHER, 0)], SEAT),
+                           ([*appointed, ("p_b", died, True, 1)], SEAT),
+                           ([*appointed, (SEAT, "appointment.resisted", True, 1)], "p_b"),
+                           ([*appointed, *killing], "p_b"),
+                           ([*appointed, *killing, ("p_b", "exists:Person", 0, 1)], SEAT)):
+        p.ledger[:] = [news(i, *c) for i, c in enumerate(said)]
+        assert stance_referent(p, Candidate("comply", "rec:x", {ISSUER_SEAT_KEY: SEAT}), w.fixtures) == regarded, said
+        checked += 1
+    assert checked == 10
 
 
 def _mature_all(w, d, rec):
@@ -517,14 +571,15 @@ def test_an_order_never_delivered_leaves_nothing_and_an_answered_one_counts_no_s
     assert not _withheld_claims(w, rec.id)
 
 
-def test_a_lapsed_order_cannot_be_defied():
-    """`evade / defy` asks `stage_open` as `comply` does."""
-    w, d = _world()
-    rec = _issue(w, d)
+def test_a_lapsed_order_cannot_be_defied_or_read_otherwise():
+    """`evade / defy` and `construe` ask `stage_open` as `comply` does: every answer to an order (`rosters.yaml: writ_answers`) is refused once its last stage has ripened."""
+    w, d = _construe_scene()
+    rec = w.records["rec:fa_is"]
     _mature_all(w, d, rec)
-    with answers_at():
-        out = _resolve(w, d, Act(id="fa_late", actor=OTHER, verb=DEFY, payload={"subject": rec.id}))
-    assert [e.kind for e in out] == ["compliance.impossible"], [e.kind for e in out]
+    for verb, refused in ((DEFY, "compliance.impossible"), ("construe", "construal.impossible")):
+        with answers_at():
+            out = _resolve(w, d, Act(id=f"fa_late_{verb}", actor=OTHER, verb=verb, payload={"subject": rec.id}))
+        assert [e.kind for e in out] == [refused], [e.kind for e in out]
 
 
 def test_a_lapsed_order_is_no_longer_offered():

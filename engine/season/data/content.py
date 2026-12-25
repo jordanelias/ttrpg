@@ -1,7 +1,7 @@
 """`season.data.content` -- THE ONE LOADER of `offences.yaml`, `order_kinds.yaml` and `content_ids.yaml` (X1, X2).
 
 It reads and validates. `queries/person_q.py::charge_offence` reads the offence rows (v17 CRT-1); no step reads the order or content-id rows yet (K08). A key outside the schema, an id met twice, a row whose id is not in its
-file's `ids:`, a sentence the game cannot perform and a deed that is no verb are refused by name.
+file's `ids:`, an event kind nothing writes, a sentence the game cannot perform, a deed that is no verb and an order not sent to one person are refused by name.
 """
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Optional
 
 from . import files
 from .rosters import load_yaml, require_member, roster
-from .verbs import VERB_TABLE
+from .verbs import EVENT_KINDS, VERB_TABLE
 from ..gaps import Forbidden, Unspecified
 
 OFFENCES_YAML, ORDER_KINDS_YAML, CONTENT_IDS_YAML = files.OFFENCES_YAML, files.ORDER_KINDS_YAML, files.CONTENT_IDS_YAML
@@ -70,6 +70,8 @@ def parse_offences(doc) -> tuple:
         events = _ids(row.get("events"), f"{where}: events")
         if not events:
             raise Unspecified(f"{where}: no event", where, needs="the event on record", law=_LAW)
+        for kind in events:
+            require_member(kind, EVENT_KINDS, f"{where}: event {kind!r} is written by nothing", where, _LAW, needs="an Event kind of verb_table.yaml or the loop")
         for side in ("civil", "church"):
             if row.get(side) is not None:
                 require_member(row[side], SENTENCES, f"{where}: `{side}:` is {row[side]!r}", where, _LAW)
@@ -83,7 +85,10 @@ def parse_order_kinds(doc) -> tuple:
         require_member(row.get("deed"), VERB_TABLE, f"{where}: `deed:` is {row.get('deed')!r}, no verb", where, _LAW, needs="a verb of verb_table.yaml")
         if not isinstance(row.get("obeyed"), str) or not row["obeyed"].strip():
             raise Unspecified(f"{where}: no `obeyed:`", where, needs="the fact that shows it obeyed", law=_LAW)
-        out.append(OrderKind(row["id"], row["deed"], _ids(row.get("args"), f"{where}: args"), row["obeyed"]))
+        args = _ids(row.get("args"), f"{where}: args")
+        if args[:1] != ("person",):
+            raise Unspecified(f"{where}: `args:` is {args!r}", where, needs="`person` first: an order is sent to one named person", law=_LAW)
+        out.append(OrderKind(row["id"], row["deed"], args, row["obeyed"]))
     return tuple(out)
 
 
