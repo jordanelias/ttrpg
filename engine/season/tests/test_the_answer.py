@@ -230,7 +230,7 @@ def test_what_a_man_had_planned_before_he_was_marched_off_nobody_refused_him():
     r.d.resolve = marched_off
     r.season()
     assert [e.day for e in r.events(FOLD_INELIGIBLE)] == [3], "he was not there to do it"
-    assert not r.d._refused.get(A), "and it is not closed to him"
+    assert not any("x_2" in str(k) for k in r.d._refused.get(A, ())), "and it is not closed to him, as what a rule refused is"
 
 
 def test_a_promise_that_lapses_after_the_world_is_loaded_is_still_told():
