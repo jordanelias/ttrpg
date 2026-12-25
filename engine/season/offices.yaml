@@ -413,7 +413,8 @@ seats:
     rung:       {territory: "T9"}
     body:       "Cardinal of Fortitude"
     faction:    null
-    remit_acts: [issue, convene]
+    remit_acts: [issue, convene, determine]   # SEA-2 (v17 I05b): `determine` so this seat is an elector of its faction's elected head [ASSUMPTION; Jordan to correct]
+    modifier:   minor   # SEA-2: a bench seat, as `off_senior_jarl_west`
     conferral:  appointed
     revocation: null   # Jordan 2026-10-11, "null": no same-faction seat on the parent rung
     holder:     "NPC-040"
@@ -441,7 +442,8 @@ seats:
     rung:       {territory: "T9"}
     body:       "Cardinal of Prudence"
     faction:    null
-    remit_acts: [issue]
+    remit_acts: [issue, determine]   # SEA-2 (v17 I05b): `determine` so this seat is an elector of its faction's elected head [ASSUMPTION; Jordan to correct]
+    modifier:   minor   # SEA-2: a bench seat, as `off_senior_jarl_west`
     conferral:  appointed
     revocation: null   # Jordan 2026-10-11, "null": no same-faction seat on the parent rung
     holder:     "NPC-013"
@@ -454,7 +456,8 @@ seats:
     rung:       {territory: "T9"}
     body:       "Cardinal of Temperance"
     faction:    null
-    remit_acts: [issue]
+    remit_acts: [issue, determine]   # SEA-2 (v17 I05b): `determine` so this seat is an elector of its faction's elected head [ASSUMPTION; Jordan to correct]
+    modifier:   minor   # SEA-2: a bench seat, as `off_senior_jarl_west`
     conferral:  appointed
     revocation: null   # Jordan 2026-10-11, "null": no same-faction seat on the parent rung
     holder:     "NPC-039"
@@ -595,7 +598,8 @@ seats:
     rung:       {territory: "T12"}
     body:       "Jarl Council"
     faction:    null
-    remit_acts: [convene, dispatch]
+    remit_acts: [convene, dispatch, determine]   # SEA-2 (v17 I05b): `determine` so this seat is an elector of its faction's elected head [ASSUMPTION; Jordan to correct]
+    modifier:   minor   # SEA-2: a bench seat, as `off_senior_jarl_west`
     conferral:  elected
     revocation: rung_above_same_faction
     holder:     "NPC-082"

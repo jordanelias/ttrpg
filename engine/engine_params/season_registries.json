@@ -3606,8 +3606,10 @@
           "faction": null,
           "remit_acts": [
             "issue",
-            "convene"
+            "convene",
+            "determine"
           ],
+          "modifier": "minor",
           "conferral": "appointed",
           "revocation": null,
           "holder": "NPC-040",
@@ -3649,8 +3651,10 @@
           "body": "Cardinal of Prudence",
           "faction": null,
           "remit_acts": [
-            "issue"
+            "issue",
+            "determine"
           ],
+          "modifier": "minor",
           "conferral": "appointed",
           "revocation": null,
           "holder": "NPC-013",
@@ -3667,8 +3671,10 @@
           "body": "Cardinal of Temperance",
           "faction": null,
           "remit_acts": [
-            "issue"
+            "issue",
+            "determine"
           ],
+          "modifier": "minor",
           "conferral": "appointed",
           "revocation": null,
           "holder": "NPC-039",
@@ -3838,8 +3844,10 @@
           "faction": null,
           "remit_acts": [
             "convene",
-            "dispatch"
+            "dispatch",
+            "determine"
           ],
+          "modifier": "minor",
           "conferral": "elected",
           "revocation": "rung_above_same_faction",
           "holder": "NPC-082",
