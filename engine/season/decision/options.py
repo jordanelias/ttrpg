@@ -144,6 +144,18 @@ def _told_first(p: Person, hearer: "str | None", said: tuple, again: Callable, p
     return (fresh + tuple(x for x in said if x.predicate not in taken))[:len(said)]
 
 
+def _errand_order(p: Person, ops: dict, place: "str | None") -> dict:
+    """An errand's operands: the place, and the order's deed where what he knows the place to lack is grain (another lack, or a man's home, names none)."""
+    if place is None:
+        return ops
+    newest: dict = {}
+    for i, c in enumerate(p.ledger):
+        if c.subject == place and c.predicate in (f"{SHORTFALL_PREDICATE}:grain", "stores:grain") and (c.predicate not in newest or (c.when, c.lap, i) > newest[c.predicate][0]):
+            newest[c.predicate] = ((c.when, c.lap, i), c.value)
+    short = newest.get(f"{SHORTFALL_PREDICATE}:grain", (None, 0))[1] > 0 or newest.get("stores:grain", (None, None))[1] == 0
+    return {**ops, "dest": place, "deed": _ERRAND_ORDER} if short else {**ops, "dest": place}
+
+
 def _stocked(p: Person, referent: str) -> bool:
     """One man eats at no larder, so he may always rest himself. Otherwise: his newest claims about the place he stands name no food (every kind he has news of is at zero) -> not stocked. No news is no claim against it."""
     if referent == p.id and not p.is_cohort:
@@ -264,7 +276,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         if name == "errand_at":
             man, place, seat = stamp.split(ERRAND_SEP)
             errand_at.setdefault((man, seat), place)
-            errand_at.setdefault((man, None), place)
+            errand_at.setdefault((man, None), place)    # a person of one seat forms its bag with no seat named
+    errand_men = {man for man, _ in errand_at}
     for verb, row in sorted(VERB_TABLE.items()):
         if verb in withheld or (cohort_only and verb not in COHORT_MOVES):
             continue
@@ -724,7 +737,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if subject in delivered and subject not in plain:
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in to_of]
             if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place in need that prompted it (the first by id where the man has several)
-                bagged = [(st, {**ops, "dest": errand_at[at], "deed": _ERRAND_ORDER} if (at := (ops.get("subject"), st or ops.get(VIA))) in errand_at else ops) for st, ops in bagged]
+                # an errand's man is ordered only by the seat the errand is for, so no other seat of his sends him with no place
+                bagged = [(st, ops) for st, ops in bagged if ops.get("subject") not in errand_men or (ops.get("subject"), st or ops.get(VIA)) in errand_at]
+                bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st or ops.get(VIA))))) for st, ops in bagged]
             if vocations:                   # IN-12 step 9: one bag per vocation carried (above)
                 bagged = [(st, {**ops, voc_operand: k}) for st, ops in bagged for k in vocations]
             for st, ops in bagged:

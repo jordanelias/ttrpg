@@ -154,6 +154,13 @@ def test_a_need_he_has_heard_of_in_his_purview_is_the_errand_dispatch_answers():
     assert all(c.operands.get("dest") == "Hh" for c in sent), "v17 OFFER/4: the order names the place in need"
     assert all(c.operands.get("deed") == "send_grain" for c in sent), "and its deed"
     # ... and while that order stands unanswered the pair is not offered again; whoever complies is found there.
+    salted = _world()[0]
+    lord = salted.persons[DUKE]
+    lord.ledger.append(Claim("c_oath_seen", DUKE, MAN, person_q.DUTY_TAKEN, True, 0, "firsthand", 100, "own"))
+    lord.ledger.append(Claim("c_salt", DUKE, "Hh", "shortfall:salt", 3, 0, "firsthand", 100, "own"))
+    sq = world_q.questions_for(salted, lord)[0]
+    salt = [c for c in opening_set(lord, View(DUKE, [], salted.fixtures.get("view_k"), sq), sq, salted.fixtures) if c.verb == "dispatch" and c.subject == MAN]
+    assert salt and all(c.operands.get("dest") == "Hh" and "deed" not in c.operands for c in salt), "a lack of salt orders no grain"
     d = SeasonDriver(w)
     _dispatch(w, d, **{k: sent[0].operands[k] for k in ("dest", "deed")})          # the offered order, as offered
     assert world_q.errands(w, duke) == (), "the same pair is not ordered twice while the first stands"

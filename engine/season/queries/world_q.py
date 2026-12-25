@@ -11574,7 +11574,7 @@ def errands(w: World, p: Person) -> tuple:
 
 
 def _errand_rows(w: World, p: Person) -> tuple:
-    """v17 OFFER/4: `((man, place), ...)`, sorted -- the man and the place in need that prompted the errand; a pair `p` has already ordered and, by his own ledger, not had answered drops out (`_orders_standing`).
+    """v17 OFFER/4: `((man, place, seat), ...)`, sorted, one seat a pair -- the man, the place in need that prompted the errand and the seat to order him by; a pair `p` has already ordered and, by his own ledger, not had answered drops out (`_orders_standing`).
     THE MEN `p` HAS AN ERRAND FOR (v16 S-R04.c2.01, `dispatch`'s occasion; `vacancies`' and `heirs_named`' shape), sorted, each once: for each seat of
     his own live `hold`s whose grant carries `dispatch` (`Tenure.granted_acts`, the one owner of the grant's shape) and whose purview reaches a place his OWN
     ledger holds in need (`places_in_need`, the one reader of a known shortfall), the men that seat may order -- those he reads as commanded through it
@@ -11602,7 +11602,11 @@ def _errand_rows(w: World, p: Person) -> tuple:
             men = [x for x in commanded_read(p, s) if x in w.persons and commands(w, p.id, s, x)]
             out.update((x, r, s) for x in men for r in places)
     standing = _orders_standing(w, p)
-    return tuple(sorted(row for row in out if row[:2] not in standing))
+    first: dict = {}          # ONE SEAT A PAIR: a holder of two seats that both reach and command would otherwise order the same man there twice
+    for row in sorted(out):
+        if row[:2] not in standing:
+            first.setdefault(row[:2], row)
+    return tuple(first.values())
 
 
 def _orders_standing(w: World, p: Person) -> set:
