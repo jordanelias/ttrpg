@@ -1,14 +1,15 @@
 """v17 DRW-3 (E05a) -- HARM ON ARRIVAL: `loop/matter.py::_arrival_harm`. Nobody lives in the Southernmost in the built world, so the tests PLANT a move.
 FALSIFIERS: someone who moves into snapped or oscillating ground is unhurt; someone placed there from the start worsens without moving; locked ground
-harms; the harm falls twice for one arrival; a man whose last place was razed seasons ago is spared; who stands with him holds him whole."""
+harms; the harm falls twice for one arrival; a second leg inside the ground hides the arrival; the harm cites another journey than the one that
+brought him; a man whose last place was razed seasons ago is spared; who stands with him holds him whole."""
 from __future__ import annotations
 
 from ..boot.realm import build_realm
 from ..data import tensions
+from ..data.matrix import Step
 from ..loop.driver import SeasonDriver, mint_token
-from ..loop import matter
-from ..queries import world_q
-from ..state.carriers import Site, Tenure
+from ..seam.contest import Resolution
+from ..state.carriers import Act, Rung, Site, Tenure
 from ..state.world import WriteClass
 
 
@@ -41,10 +42,18 @@ def test_an_arrival_in_broken_ground_costs_one_band_once_and_locked_ground_none(
     w.sites["s_probe_territory"] = Site("s_probe_territory", "terr_T15", "oscillating_ground", 1000)      # what the `wound:` row becomes at SPR-1
     d = SeasonDriver(w)
     before = {p: w.persons[p].body for p in (a, b, c)}
-    _move(w, a, ground["snapped_ground"])
+    w.step = Step.RESOLVE
+    came = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="settles", actor=a, verb="migrate", payload={"to": ground["snapped_ground"]}), Resolution("Success", {}))
+    assert [e.kind for e in came] == ["residence.changed"]
+    w.log.extend(came)
+    w.rungs["h_probe"] = Rung("h_probe", "hearth")
+    w.add_tenure(Tenure("t_h_probe", "h_probe", ground["oscillating_ground"], "contain", 0))
     _move(w, b, ground["oscillating_ground"])
+    _move(w, b, "h_probe")                                 # a second leg, inside the ground he has just come into
     _move(w, c, ground["locked_ground"])
     _barrier(w, d)
+    (hurt,) = [e for e in w.log if e.kind == "body.changed" and any(x.subject == a for x in e.changes)]
+    assert hurt.causes == [came[0].id], "the harm cites the journey that brought him"
     floors = sorted(w.fixtures.get("band_floors")["body"].values())
     for p in (a, b):
         assert w.persons[p].body == max(f for f in floors if f <= before[p]) - 1, p

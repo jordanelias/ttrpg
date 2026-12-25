@@ -746,41 +746,48 @@ def _lower_body(w: "World", token: Token, pid: str, person, after: int, cause: s
 
 #: E05a (v17 DRW-3): THE SOUTHERNMOST'S GROUNDS (SIT-1 (b)) AND WHETHER ARRIVING ON EACH DOES HARM. Locked ground does none.
 GROUND_HARMS = {"locked_ground": False, "snapped_ground": True, "oscillating_ground": True}
+#: The kinds that say a person now stands somewhere else, one for each act `effects_migration.py::_relocate` carries him by: `move` (and a `migrate` that only
+#: lodges him), `migrate`, `comply`, `march`.
+ARRIVAL_KINDS = ("travel.moved", "residence.changed", "travel.ordered", "army.arrived")
 
 
 def _arrival_harm(w: "World", token: Token) -> list:
     """WHOEVER'S STAY IN HARMFUL GROUND BEGAN THIS LAST SEASON IS LOWERED ONE BAND OF BODY, once per arrival, by the kind of ground and nobody
-    exempt. An arrival is a live `contain` edge opened in the season just ended, into ground other than the ground he last stood in, the ground a rung
-    stands on being the nearest one at or above it (locked ground inside a trembling territory stays locked); a person with
-    no earlier edge came from nowhere (placed there when the world was made, or minted there) and is not harmed, and one whose last place was razed
+    exempt. A stay is his unbroken run of `contain` edges on one ground, the last of them live, and it began last season where the run's first edge opened
+    then: a second leg inside the ground neither begins a stay nor hides one. The ground a rung
+    stands on is the nearest one at or above it (locked ground inside a trembling territory stays locked); a person with
+    no edge before the stay came from nowhere (placed there when the world was made, or minted there) and is not harmed, and one whose last place was razed
     long since came from somewhere and is. One band: to just under the highest body floor he stands at; a man already under every floor is not
-    lowered, and harm never takes a body to nothing. The write carries the `(pid, "body", v)` Observation the mend's does, so who stands with him
-    sees him hurt. He mends from the next season as anyone does. One who goes in and comes out within a season is not harmed.
-    [ASSUMPTION; Jordan to correct]"""
+    lowered, and harm never takes a body to nothing. The write cites the journey the stay began with (`ARRIVAL_KINDS`) and carries the `(pid, "body", v)`
+    Observation the mend's does, so who stands with him sees him hurt. He mends from the next season as anyone does. One who goes in and comes out within
+    a season is not harmed. [ASSUMPTION; Jordan to correct]"""
     harms = {s.rung: GROUND_HARMS[s.kind] for s in w.sites.values() if s.kind in GROUND_HARMS}
     if not any(harms.values()):
         return []
-    then, into, last = w.tick - 1, {}, {}
+    then, legs = w.tick - 1, {}
     for t in w.tenures:
-        if t.kind != "contain" or t.subject not in w.persons:
-            continue
-        if t.live:
-            if t.since == then:
-                into[t.subject] = t.object
-        elif t.subject not in last or t.until >= last[t.subject].until:
-            last[t.subject] = t
+        if t.kind == "contain" and t.subject in w.persons:
+            legs.setdefault(t.subject, []).append(t)                       # in the order he made them
     ground = lambda rung: next((r for r in ancestry(w, rung) if r in harms), None)
     floors, out = w.fixtures.get("band_floors").get("body", {}), []
-    for pid in sorted(into):
-        here = ground(into[pid])
-        if here is None or not harms[here] or pid not in last or ground(last[pid].object) == here:
+    for pid, edges in sorted(legs.items()):
+        if not edges[-1].live or edges[-1].since != then:                   # nobody who did not travel last season began a stay in it
+            continue
+        here = ground(edges[-1].object)
+        if here is None or not harms[here]:
+            continue
+        first = len(edges) - 1
+        while first and ground(edges[first - 1].object) == here:
+            first -= 1
+        if not first or edges[first].since != then:
             continue
         person = w.persons[pid]
         floor = max((f for f in floors.values() if f <= person.body), default=None)
         if floor is None or floor <= 1:
             continue
-        moved = w.last_emission_of("travel.moved", pid, written=True)
-        out.extend(_lower_body(w, token, pid, person, floor - 1, moved or ROOT, floors, body_observed(pid, floor - 1)))
+        came = [e.id for e in w.log if e.emitted_at == then and e.kind in ARRIVAL_KINDS and any(c.subject == pid for c in e.changes)]
+        cause = next(iter(came[first - len(edges):]), ROOT)                 # one such Event a leg: the one that opened the stay's first edge
+        out.extend(_lower_body(w, token, pid, person, floor - 1, cause, floors, body_observed(pid, floor - 1)))
     return out
 
 
