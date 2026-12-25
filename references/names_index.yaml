@@ -407,7 +407,7 @@ entries:
   act.knot: {canonical: "form a knot", category: verb, enforce: warn}
   act.lie: {canonical: "tell a lie", category: verb, enforce: warn}
   act.march: {canonical: "march an army", category: verb, enforce: warn}
-  act.marshal: {canonical: "give a standing order", category: verb, enforce: warn}
+  act.marshal: {canonical: "give battle orders", category: verb, enforce: warn}
   act.migrate: {canonical: "move house", category: verb, enforce: warn}
   act.move: {canonical: "travel", category: verb, enforce: warn}
   act.oblige: {canonical: "take up a duty", category: verb, enforce: warn}

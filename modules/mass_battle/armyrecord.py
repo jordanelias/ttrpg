@@ -598,12 +598,11 @@ def _held(sf: dict) -> int:
 
 def units_to_form(totals: dict, have: dict, free: int) -> tuple:
     """The new units the kinds in `totals` (`{troop type: men}`) need under the ceiling, beyond the `have` (`{troop type: units}`) they hold, one troop
-    type per unit, at most `free`: a kind with none first, then the kind with the most men to a unit. What `free` leaves no room for waits, and so do the men past full units
-    who are fewer than `UNIT_ROUT_FLOOR`: a unit of them would only be disbanded again."""
+    type per unit, at most `free`: a kind with none first, then the kind with the most men to a unit. What `free` leaves no room for waits, and so do fewer than `UNIT_ROUT_FLOOR`
+    men past full units, the first unit's included: a unit of them would only be disbanded again."""
     have, new = dict(have), []
     while len(new) < free:
-        short = [t for t in totals if have.get(t, 0) < units_needed(totals[t])
-                 and (not have.get(t, 0) or totals[t] - have[t] * MAX_TROOPS_PER_UNIT >= UNIT_ROUT_FLOOR)]
+        short = [t for t in totals if have.get(t, 0) < units_needed(totals[t]) and totals[t] - have.get(t, 0) * MAX_TROOPS_PER_UNIT >= UNIT_ROUT_FLOOR]
         if not short:
             break
         t = min(short, key=lambda k: (have.get(k, 0) > 0, -totals[k] / max(1, have.get(k, 0)), k))

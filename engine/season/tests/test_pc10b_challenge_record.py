@@ -449,10 +449,15 @@ def test_once_the_decline_has_been_read_the_challenge_cannot_be_fought():
 
 def test_a_laughed_off_challenger_can_challenge_again():
     """The paper stays in his hand, but the room laughed: by his own ledger it is closed, so it declines no new `challenge` of his. CONTROL: one that
-    landed still does."""
+    landed still does. The man he called out may still answer, so until the window has passed HE is not offered again: the fold would refuse a second."""
     for band, holds in ((Degree.FAILURE, False), (Degree.SUCCESS, True)):
         w, d, _ = _spoken(band)
         assert holds_own_document(w.persons[CHAL], "challenge") == holds, band
+    w, d, _ = _spoken(Degree.FAILURE)
+    for season, offered in enumerate((False, False, True)):
+        assert (ACC in world_q.disputes_held(w, w.persons[CHAL])) == offered, season
+        assert _kinds(_say(w, d, aid=f"ch_again{season}")) == ["challenge.issued" if offered else "challenge.refused"], season
+        _next_season(w, d)
 
 
 def test_a_laughed_off_challenge_stands_and_refusing_it_costs_nothing():

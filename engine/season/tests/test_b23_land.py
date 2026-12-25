@@ -65,6 +65,35 @@ def test_a_faction_present_under_a_live_covenant_does_not_occupy():
     assert _planted(w, "Success") == ["rung.seized"] and world_q.holder_faction_of(w, TOWN) == CROWN
 
 
+def test_a_peace_offered_between_enemies_is_no_leave_and_an_ally_keeps_his():
+    """game-state. Both heads are sworn to the war, so their two commits are to the war and not to the paper that names it: while the Duchess's peace is unanswered neither side has leave and the
+    Crown's army still occupies. The same of a peace the Crown writes as Varfell's ally. CONTROL: the covenant that made him the ally, on the same war, is leave between the two allies."""
+    varfell, duke, duke_seat = "fac_varfell", "p_npc_052", "off_duke_varfell"
+
+    def at_war(enemy, *sworn):
+        w = _occupy(build_realm(0))
+        w.propositions["prop:war"] = Proposition(id="prop:war", mood="WAR", subject=enemy, predicate="war", value=HAFENMARK, when=w.tick)
+        for pid in sworn:
+            assert _fold(w, Act(id=f"cw_{pid}", actor=pid, verb="commit", payload={"subject": "prop:war"})) == ["commitment.made"]
+        return w
+
+    def paper(w, act_id, actor, seat, to, **form):          # a covenant is drawn: the first id whose draw lands
+        assert any(_fold(w, Act(id=f"{act_id}{i}", actor=actor, verb="covenant", via=seat, payload={"subject": "prop:war", "to": to, **form})) == ["covenant.offered"] for i in range(20))
+        return next(r for r in w.records if r.startswith(f"rec:{act_id}"))
+
+    w = at_war(CROWN, DUCHESS, ACTOR)
+    paper(w, "pc", DUCHESS, DUCHY_SEAT, ACTOR, form="peace")
+    assert not world_q.passage_granted(w, CROWN, HAFENMARK, TOWN) and not world_q.passage_granted(w, HAFENMARK, CROWN, "set_s_001")
+    assert world_q.occupies(w, TOWN, CROWN) and world_q.occupying_faction(w, SEAT, TOWN) == CROWN
+
+    w = at_war(varfell, duke, DUCHESS)
+    w.add_tenure(Tenure("t_ally", ACTOR, paper(w, "al", duke, duke_seat, ACTOR), "hold", since=w.tick))
+    assert _fold(w, Act(id="cw_ally", actor=ACTOR, verb="commit", payload={"subject": "prop:war"})) == ["commitment.made"]
+    paper(w, "pa", ACTOR, SEAT, DUCHESS, form="peace")
+    assert not world_q.passage_granted(w, HAFENMARK, CROWN, "set_s_001")
+    assert world_q.passage_granted(w, varfell, CROWN, "set_s_001"), "control: the ally's covenant grants none"
+
+
 def test_entry_draw_off_writes_no_ending_and_every_entry_occupies():
     """game-state. Arm (i), the control, and D6's draw. One unopposed entry on the Hafenmark town at world seeds 0-39. `entry_draw: off`: no Event of
     the march carries an ending (`Event.ending` enters `World.content_hash` only where non-empty, so the log's bytes are today's) and every entry

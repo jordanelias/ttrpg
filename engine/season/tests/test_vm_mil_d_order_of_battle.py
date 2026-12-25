@@ -177,24 +177,15 @@ def test_an_npc_raised_army_has_an_order_of_battle():
 
 
 def test_a_marshals_order_is_read_for_the_place_marched_on():
-    """W (v17 ARMY/3): `marshal` writes a standing order about the place marched ON, so the field reads the attacker's under the target, not under the place it marched from. THE FALSIFIER: reading the
-    origin finds no order here."""
+    """W (v17 ARMY/3): `marshal` writes a standing order about the place marched ON, so the field reads the attacker's under the target, not under the place it marched from. The King gives both by the
+    verb, a different share each. THE FALSIFIER: reading the origin gives the other share; reading neither gives none."""
+    from engine.season.queries.inputs import FieldOrder
     w, _rid = _army()
-    target, origin = "set_s_001", "set_s_002"
-    seen = []
-    real = world_q.standing_order
-
-    def standing_order(world, faction, place):
-        seen.append((faction, place))
-        return real(world, faction, place)
-
-    mp = pytest.MonkeyPatch()
-    mp.setattr(world_q, "standing_order", standing_order)
-    try:
-        MB.field_input(w, [DUKE], [DUKE], target, factions=(VARFELL, None))
-    finally:
-        mp.undo()
-    assert (VARFELL, target) in seen and (VARFELL, origin) not in seen, seen
+    king, target, origin = "p_npc_020", "set_s_026", world_q.march_origin(w, "p_npc_020")
+    with undrawn(w):
+        for n, (place, share) in enumerate(((target, "0.9"), (origin, "0.75"))):
+            assert [e.kind for e in _fold(w, Act(id=f"mo{n}", actor=king, verb="marshal", payload={"subject": place, "retreat_at": share}, via="off_king"))] == ["order.marshaled"]
+    assert MB.field_input(w, [king], [DUKE], target, factions=("fac_valorsmark", VARFELL)).orders == (FieldOrder("0.9"), None)
 
 
 def test_a_sides_marshalled_fall_back_reaches_each_army_unit_with_no_order_of_its_own():
@@ -224,5 +215,11 @@ def test_a_marshalled_fall_back_changes_a_field_on_either_side():
     inp = MB.field_input(w, world_q.mustered(w, FS.HOME, FS.PLAYED), world_q.mustered(w, FS.TARGET, FS.FOE), FS.TARGET, factions=(FS.PLAYED, FS.FOE))
     assert inp.orders_of_battle and None not in inp.orders_of_battle and inp.orders is None, "premise: two armies, no order held"
     fn = MODULE_ENTRIES["mass_battle.resolve_field"].fn
+
+    def result(s, orders):                               # what the battle came to, and not its `report`, which names the order whenever one fired
+        out = fn(replace(inp, orders=orders), draw.seeded(draw.H2("vm_mil_d", s)))
+        return out.ended, out.ticks, out.bouts, out.attacker, out.defender
+
+    bare = [result(s, None) for s in range(3)]
     for label, orders in (("attacker", (FieldOrder("0.9"), None)), ("defender", (None, FieldOrder("0.9")))):
-        assert any(fn(replace(inp, orders=orders), draw.seeded(draw.H2("vm_mil_d", s))) != fn(inp, draw.seeded(draw.H2("vm_mil_d", s))) for s in range(3)), label
+        assert any(result(s, orders) != bare[s] for s in range(3)), label

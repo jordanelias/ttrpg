@@ -53,3 +53,20 @@ def test_a_real_seizure_closes_the_occupation_and_does_not_erase_it():
     out = M._resolve_one(w, M._seize_act(town))
     assert [e.kind for e in out] == ["rung.seized"], [e.kind for e in out]
     assert [(t.sides, t.closed) for t in W.troubles(w) if t.kind == "occupation"] == [((M.CROWN, M.CHURCH), out[0].id)]
+
+
+@pytest.mark.parametrize("town_first", [True, False])
+def test_taking_the_territory_a_town_is_held_through_keeps_the_towns_occupation(town_first):
+    """The town has no hold of its own: its holder is the territory's. Taking the territory after the town, or the territory alone, erased the row, the holder
+    at the arrival being read as today's; now it ends at the seizure that made the occupier the town's holder."""
+    w = M.build_realm(0)
+    town, terr = "set_s_036", "terr_T9"
+    crown = W.mustered(w, town, M.CROWN)
+    M._weigh(w, crown, 7)
+    w.acts.append(Act(id="a_arr", actor=crown[0], verb="march", payload={"subject": town}))
+    w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, town, "set", "Event", "exists")], ["a_arr"], w.tick))
+    ended = M._resolve_one(w, M._seize_act(town)) if town_first else None
+    M._station(w, crown, terr, "t_terr")
+    took = M._resolve_one(w, M._seize_act(terr, act_id="z2"))
+    assert [e.kind for e in took] == ["rung.seized"], [e.kind for e in took]
+    assert [(t.sides, t.closed) for t in W.troubles(w) if t.kind == "occupation"] == [((M.CROWN, M.CHURCH), (ended or took)[0].id)]
