@@ -17,14 +17,15 @@ The census of what was built, the season run and the creed sweep belong to the i
 from __future__ import annotations
 
 import re
+from copy import deepcopy
 from functools import cache
 from collections import Counter, defaultdict
 
-from ..data import cast, files
+from ..data import cast, claims_seed, files
 from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
-from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SELF_STEM, holds_self_key, known_persons
+from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, holds_self_key, known_persons
 from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
@@ -36,12 +37,13 @@ from ..data.rosters import (SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE,
 from ..data.geography import geography
 from ..data.pursuits import temperament_pursuits
 from ..loop.effects import EFFECTS
+from ..loop.effects_information import _addressed
 from ..data.requires import KNOWN_PERSON_CLAIM
-from ..data.verbs import VERB_TABLE
+from ..data.verbs import DEED_KINDS, VERB_TABLE
 from ..epistemic import CHANNEL_PREDICATES, claim_subjects
-from ..state.carriers import (Act, Claim, Event, Office, Person, Proposition, Rung, Site, StateChange, Tenure,
+from ..state.carriers import (Act, Claim, Event, Office, Person, Proposition, Record, Rung, Site, StateChange, Tenure,
                               generated_attributes)
-from ..state.gate import NO_CHANGE, is_sworn_to, may_dismiss, purview_reaches, seat_faction, sworn_to
+from ..state.gate import NO_CHANGE, is_sworn_to, may_claim, may_dismiss, purview_reaches, seat_faction, sworn_to
 from ..state.ids import H, ROOT, draw_factory
 from ..state.world import World
 
@@ -1042,6 +1044,66 @@ def seed_seat_news(w: World) -> list:
     return written
 
 
+def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> list:
+    """WHAT THE CONTENT FRAGMENTS PUT IN PEOPLE'S HEADS AS THE WORLD IS MADE (ROY-1; K07a, W03), and what is heard of an empty seat.
+
+    (1) Each `claims/*.yaml` row (`data/claims_seed.py`) is one claim on each of its holders, and on nobody else. A `value: true` under a DEED kind
+    is written as `1`: `True` there is a deed claim (`person_q.is_deed`), which would make the row's subject the doer of its predicate, and what a
+    person remembers is not an act anybody did. Any other predicate (`bond:kin`) keeps `True`, which its readers ask for. A holder a `cap` left unseated is skipped (`partial`), and so is a document whose holder it is; in a whole realm a holder with no person is refused.
+    (2) For each row of `seat_rows` with a null `holder:`, every holder of a seat above it (`state/gate.py::purview_reaches`) and everyone who may
+    claim it by title (`may_claim`)
+    holds its founding claim (`SEAT_FOUNDING_KINDS`), which `person_q.vacant_named` reads as empty: `world_q.vacancies` offers a seat only to one who
+    has heard it so, and nobody has held or left this one. Returns the claim ids written.
+
+    A row with a `record:` is no claim. It is a `Record` of that kind saying that content, with no stages: held by its one holder and drawn up at them
+    (as `create_record` draws one up at its maker), or, with a `place:`, lying at that rung with nobody holding it (a clue). Its holder gets no
+    content claim: WITNESS deposits one from an Event that opens a hold, and there is none here. A claim's `subject` and a record's `content` name
+    things by world id (`terr_T15`, `p_npc_001`, `off_king`), not by cast id as `holders:` does.
+
+    `when` is one season before the first floor and the source `told_by` (the `reach` channel's), `seed_held_by`'s shape: what was always known
+    is not news."""
+    conf = w.fixtures.get("confidence_default")
+    when = landing_floor(w)[0] - 1
+    source = CHANNEL_CLAIM_SOURCE["reach"]
+    written = []
+
+    def tell(pid, cid, subject, predicate, value):
+        w.persons[pid].ledger.append(Claim(cid, pid, subject, predicate, value, when, source, conf, "own"))
+        written.append(cid)
+
+    for claim in claims_seed.claims():
+        for holder in claim.holders:
+            pid = f"p_{_slug(holder)}"
+            if pid not in w.persons:
+                if partial:
+                    continue
+                raise Unspecified(f"seeded claim {claim.id!r} names the holder {holder!r}, who is not in the cast this realm built",
+                                  "claims/*.yaml", needs="a holder from the built cast", law="X0 -- a holder is a case id in the cast")
+            if claim.record is None:
+                tell(pid, f"c_seed_{pid}_{claim.id}", claim.subject, claim.predicate, 1 if claim.value is True and claim.predicate in DEED_KINDS else claim.value)
+        if claim.record is None:
+            continue
+        holder = f"p_{_slug(claim.holders[0])}" if claim.holders else None
+        if holder is not None and holder not in w.persons:
+            continue                  # refused above in a whole realm
+        rid = f"rec:seed:{claim.id}"
+        rung = holder if holder is not None else resolve_anchor(w, anchors, claim.place, f"seeded clue {claim.id!r}")
+        # the mint's own addressee shape (`to` an id list), on a copy: the loader's rows are cached and shared by every world built
+        w.records[rid] = Record(rid, rung, claim.record["kind"], subject_matter=_addressed(deepcopy(claim.record["content"])))
+        if holder is not None:
+            w.add_tenure(Tenure(f"t_{rid}_hold", holder, rid, "hold", 0))
+    founded = sorted(SEAT_FOUNDING_KINDS)[0]
+    vacant = sorted(r["id"] for r in seat_rows if r["holder"] is None and r["id"] in w.offices)
+    held = {pid: {t.object for t in w.seat_holds(pid)} for pid in sorted(w.persons)} if vacant else {}
+    for seat in vacant:
+        off = w.offices[seat]
+        for pid, seats in held.items():
+            # a seat above it (`purview_reaches`, `may_fill`'s own walk), or a claim to it by a title they hold (`may_claim`)
+            if any(purview_reaches(w, w.offices[v], off.rung) for v in seats) or may_claim(w, pid, off, seats):
+                tell(pid, f"c_vacant_{pid}_{seat}", seat, founded, 1)
+    return written
+
+
 def seed_grievance(w: World, seeds: tuple, person_of: dict) -> None:
     """A DRAWN CARD'S `seed_fact` CLAIMS, into each holder's own ledger (K11): the old wrong he knows of. `seed_held_by`'s shape -- the `reach` channel's
     source, `confidence_default`, `when` one season before the first floor -- and no draw. `person_of` is case id -> person id (a claim names a holder by
@@ -1713,8 +1775,9 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     a hidden default -- a run that quietly seated twenty people while reporting on a hundred and
     forty-three would be the confounded arm `CLAUDE.md` §0.1 pt 1 exists to refuse.
 
-    `from_roster` reads `engine/season/npcs.yaml` for each person's institution, home, want and
-    the SUBJECT of their tie. That file is the AUTHORITY on those four fields once it exists.
+    `from_roster` reads `engine/season/npcs.yaml` for each person's institution, home and
+    the SUBJECT of their tie. That file is the AUTHORITY on those fields once it exists. Its `want` is not
+    read: what a person wants is their registry row's aim (the tie block, K10).
     `False` forces the derivation and is what `tools/export_npc_roster.py` calls to regenerate --
     the one caller that must not read the file it is about to write.
 
@@ -2393,10 +2456,12 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     for row in seat_rows:
         if row["id"] in authored:
             continue
-        pid = f"p_{_slug(row['holder'])}"
-        if pid not in w.persons and cap is not None:
+        # A ROW WHOSE `holder:` IS NULL IS A VACANT SEAT: built, with no `hold`, and filled in play (`seed_content` tells those who may).
+        # ⚠ A NEW row only: nulling a shipped row's holder leaves the per-case loop to seat that person again from their registry role.
+        pid = None if row["holder"] is None else f"p_{_slug(row['holder'])}"
+        if pid is not None and pid not in w.persons and cap is not None:
             continue                  # a deliberately partial cast: the per-case loop skips its absent too
-        if pid not in w.persons:
+        if pid is not None and pid not in w.persons:
             raise Unspecified(
                 f"{row['id']} names the holder {row['holder']!r}, who is not in the cast this "
                 f"realm built", "offices.yaml -- seats",
@@ -2404,8 +2469,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                 law="r2 03 §A.14 -- the holder is a case id in the cast")
         # a person the cast built may still have no registry row (the per-case loop above skips
         # `r is None` for the same reason), and the seat's `proposed` status is read off that row
-        holder_row = cast.row(row["holder"])
-        if holder_row is None:
+        holder_row = None if pid is None else cast.row(row["holder"])
+        if pid is not None and holder_row is None:
             raise Unspecified(
                 f"{row['id']} names the holder {row['holder']!r}, who is in the cast this realm "
                 f"built but has no `npc_registry.yaml` row", "offices.yaml -- seats",
@@ -2427,11 +2492,12 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
             row["id"], row["post"], rung, authored_remit(row), scope_rung=seat_scope(w, anchors, row, rung),
             body=row.get("body"), faction=row.get("faction"),
             conferral=row.get("conferral"), revocation=row.get("revocation"), modifier=row.get("modifier"))
-        w.add_tenure(Tenure(f"t_{row['id']}_hold", pid, row["id"], "hold", 0))
+        if pid is not None:
+            w.add_tenure(Tenure(f"t_{row['id']}_hold", pid, row["id"], "hold", 0))
+            seated += 1
         authored[row["id"]] = row["id"]
         minted.append(row["id"])
-        seated += 1
-        if str(holder_row.get("status")) != "canonical":
+        if holder_row is not None and str(holder_row.get("status")) != "canonical":
             proposed.append(row["holder"])
     # -- A SEAT'S OBLIGEES SERVE IT (`obligees:`; `04 §B.7` call 2: a council is one seat and many
     # holders, through `oblige`). Opened with no term: `term?` is lawful null, and a seat seeded at
@@ -2440,7 +2506,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         seat = authored.get(row["id"])
         if seat is None:
             continue                  # a `cap` dropped this seat's holder, so the seat does not exist
-        holder_pid = f"p_{_slug(row['holder'])}"
+        holder_pid = None if row["holder"] is None else f"p_{_slug(row['holder'])}"
         for ob in row.get("obligees") or ():
             opid = f"p_{_slug(ob)}"
             if opid == holder_pid:
@@ -2473,8 +2539,10 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # a live `commit` to (Q4). A world seeded with none of those gives every person an empty
     # option set, and an empty option set is not a quiet world -- it is no world at all.
     #
-    # ⚠ THE WANT IS THE CASE'S OWN, NOT A CONSTANT. `wants_of` reads the first `core` row of
-    # `season_requires`.
+    # ⚠ THE WANT IS THE PERSON'S OWN AIM (K10): the first of their registry row's `goals:`, else the first of its `beliefs:`.
+    # A case's `season_requires` says what the CASE needs of the engine, which nobody in the world wants; `wants_of` is not
+    # read here (the corpus harness still reads it). A person whose row states neither holds no Proposition and no
+    # `commit`. The roster's `want` column is what `tools/export_npc_roster.py` derives and is not read back.
     #
     # ⚠ THE SUBJECT IS A PERSON, WHICH IS RULED RATHER THAN CHOSEN. `ED-IN-0210` Ruling 1
     # (Jordan, 2026-09-10): *"verbs invoke mechanisms or interactions between a character and
@@ -2512,10 +2580,6 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         cid = str(case.get("id"))
         pid = f"p_{_slug(cid)}"
         row = (roster or {}).get(cid)
-        # ⚠ THE ROSTER'S `want` APPLIES ON EVERY BRANCH: read only inside the roster-tie branch, a
-        # hand-corrected want would be DISCARDED for any row whose `concerns` is blank -- the file
-        # being the authority on one field and not on the next.
-        want = str(row["want"]) if row and row.get("want") else wants_of(case)
         about = why = None
         if row and row.get("concerns"):
             cand = f"p_{_slug(str(row['concerns']))}"
@@ -2540,14 +2604,21 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                 if pool:
                     about, why = pool[n % len(pool)], tag
         # ⚠ ONE WRITE, AFTER THE WHOLE CHAIN, so no two paths can disagree about what a tie WRITES.
-        # A person with no tie at all is the one case that writes nothing: an OUGHT about nobody
+        # A person with no tie, or no aim, writes nothing: an OUGHT about nobody
         # is not a motive.
         if about is None:
             continue
-        ties[why] += 1
         tie_of[cid] = why
+        # ⚠ A BELIEF CARRIES NO SUBJECT OF ITS OWN (`data/cast.py::beliefs_of` reads sentences), so it concerns the person the tie
+        # names, as a goal does. [ASSUMPTION; medium; Jordan to correct; revert: give `beliefs:` rows a subject and read it here]
+        # [ASSUMPTION; medium; Jordan to correct] one Proposition per person, from the first aim written.
+        r = cast.row(cid) or {}
+        aims = cast.goals_of(r) or cast.beliefs_of(r)
+        if not aims:
+            continue
+        ties[why] += 1
         prop_id = f"prop_{_slug(cid)}"
-        w.propositions[prop_id] = Proposition(prop_id, "OUGHT", about, want, True, 0)
+        w.propositions[prop_id] = Proposition(prop_id, "OUGHT", about, aims[0], True, 0)
         w.add_tenure(Tenure(f"t_{prop_id}_commit", pid, prop_id, "commit", 0))
     w._tie_census = dict(ties)   # reported by `census`, never read by the loop
     # WHICH RULE CHOSE EACH TIE, per case. Read by `tools/export_npc_roster.py` to fill the
@@ -2613,6 +2684,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     seed_grievance(w, tension.seeds if tension is not None else (), {str(c.get("id")): f"p_{_slug(str(c.get('id')))}" for c in cases})
     # v14 B43.08 (c_war BS-1; A-32 by precedent): AND WHICH PARTIES THE REALM HOLDS, as its seated persons heard their creeds -- beside the seat news.
     w._creed_news = seed_creed_news(w)
+    # ROY-1 (K07a, K10): THE CLAIMS THE CONTENT FRAGMENTS SEED, and the vacancy of every seat built empty. No row and no vacant seat writes nothing.
+    seed_content(w, seat_rows, anchors, partial=cap is not None)
     # B21.55 repair (A-22): WHAT EACH SEAT'S HOLDER KNOWS OF WHOM IT COMMANDS -- after every seat, oath (the guards' too) and
     # acquaintance exists, so only the sworn men he does not already know are made known.
     seed_command_knowledge(w)
