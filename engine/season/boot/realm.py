@@ -281,7 +281,8 @@ def venues() -> dict:
     """`venues.yaml` with its fragments (`venues/*.yaml`, X0) merged; a planned-works id met twice is refused.
 
     X1: a fragment MAY carry `settlements: {<geography code>: {quarters: [...], buildings: [...]}}`, the quarters and buildings THAT settlement
-    has beside its type's. One block per settlement across the fragments; a building row is a type row's shape; its quarter is one the settlement
+    has beside its type's, and under `drop:` the slugs of its
+    type's buildings it does NOT have (PLC-3). One block per settlement across the fragments; a building row is a type row's shape; its quarter is one the settlement
     has; a quarter or slug the settlement already has is refused."""
     ven = _load(VENUES)
     blocks: dict = {}
@@ -311,12 +312,15 @@ def _settlement_block(ven: dict, sid, block, where: str, blocks: dict) -> None:
         refuse("no settlement of the geography file", "a geography code, `S-nnn`")
     if sid in blocks:
         refuse("a second block for this settlement", "one block per settlement")
-    if not isinstance(block, dict) or set(block) - {"quarters", "buildings"}:
-        refuse(f"the block is {block!r}", "`quarters:` and `buildings:` and nothing else")
+    if not isinstance(block, dict) or set(block) - {"quarters", "buildings", "drop"}:
+        refuse(f"the block is {block!r}", "`quarters:`, `buildings:` and `drop:` and nothing else")
     kind = places[sid]["type"]
     quarters, buildings = list(ven["quarters"][kind]), [b["slug"] for b in ven["buildings"][kind]]
-    if any(not isinstance(block.get(k, []), list) for k in ("quarters", "buildings")):
-        refuse(f"the block is {block!r}", "`quarters:` and `buildings:` are lists")
+    if any(not isinstance(block.get(k, []), list) for k in ("quarters", "buildings", "drop")):
+        refuse(f"the block is {block!r}", "`quarters:`, `buildings:` and `drop:` are lists")
+    for slug_ in block.get("drop") or []:
+        if slug_ not in buildings:
+            refuse(f"drop {slug_!r}", "the slug of one of the type's buildings")
     for q in block.get("quarters") or []:
         if not isinstance(q, str) or q in quarters:
             refuse(f"quarter {q!r}", "a new quarter name")
@@ -1919,7 +1923,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
             qid = f"q_{_slug(sid)}_{q}"
             w.rungs[qid] = Rung(qid, "community")
             w.add_tenure(Tenure(f"t_{qid}_in", qid, srid, "contain", 0))
-        for b in [*ven["buildings"][kind], *(own.get("buildings") or [])]:
+        for b in [*(b for b in ven["buildings"][kind] if b["slug"] not in (own.get("drop") or [])), *(own.get("buildings") or [])]:
             bid = f"b_{_slug(sid)}_{b['slug']}"
             w.rungs[bid] = Rung(bid, "hearth")
             # THE FIFTH ANCHOR FORM (v10 IN-45): a building is `{hearth: "<geography code>:<slug>"}`, so a
