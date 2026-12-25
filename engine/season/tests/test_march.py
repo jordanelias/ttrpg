@@ -1938,3 +1938,17 @@ def test_a_cohort_at_half_body_fields_half_its_weight_on_both_paths(monkeypatch)
             p.body = full // 2
     half = sum(u.troops for u in MB._order_of_battle(w, "fac_valorsmark", sorted(w.persons)).units)
     assert whole > 0 and half == whole / 2, (whole, half)
+
+
+@pytest.mark.parametrize("held", [False, True])
+def test_a_sworn_man_in_custody_is_not_a_head_toward_taking_a_town(held):
+    """PREMISE-CHECK 2026-12-24 (B22.35: a man in custody musters nowhere): a sworn prisoner of another faction still counted
+    for the seat, so one man and a prisoner outnumbered the town's one. CONTROL: free, the same man licenses it."""
+    w = _unheld_town_with(1, 1)
+    sworn = next(p for p in world_q.members(w, "fac_guilds") if p not in world_q.mustered(w, "set_s_037", CHURCH))
+    _station(w, [sworn], "set_s_037", "t_pc_sworn")
+    w.add_tenure(Tenure("t_pc_oath", sworn, "off_king", "oblige", 0))
+    if held:
+        w.add_tenure(Tenure("t_pc_cell", sworn, "off_spymaster", world_q.DETAIN_KIND, 0))
+    assert (sworn in world_q.seat_people_at(w, "off_king", "set_s_037")) is (not held)
+    assert occupying_faction(w, "off_king", "set_s_037", unheld=True) == (None if held else CROWN)

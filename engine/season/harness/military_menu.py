@@ -13,8 +13,8 @@ the surface a client uses to give them. A client is a player, or the preset inst
 faction nobody plays. There is no Godot screen: Jordan ruled the menu an engine-side Python API.
 
 ⚠ THE MENU ADDS NO RULE. The recruiting bound and the vocabulary are the module's own, asked through the
-`mass_battle.army_options` row (`recruit_limit`, the registry's role menus); the assign, release and discharge amounts are
-read straight off the record's counts; its refusals are the verbs'. A listed act can still be refused (the fold
+`mass_battle.army_options` row (`recruit_limit`, the registry's role menus, the places a unit has left); the assign, release and
+discharge amounts are the record's counts (an assign row no more than its unit's places); its refusals are the verbs'. A listed act can still be refused (the fold
 checks who holds what); an act built by hand and not listed is refused for the reason the menu leaves it out. It reads the
 world and writes nothing. `callback` returns the Acts a client chose; DELIBERATE refuses a return over the person's budget.
 
@@ -102,7 +102,8 @@ def menu(w, actor: str) -> MilitaryMenu:
     opts = world_q.army_state(w, rid, actor)
     roles = {t: r for t, r, _site in opts["troop_types"]}
     sfs = rec["units"]
-    assign = tuple((sf["name"], c, n) for sf in sfs for c, t, n in rec["trained"] if t == sf["troop_type"])
+    places = dict(opts["places"])                        # the module's ceiling: no row lists more than the unit has room for
+    assign = tuple((sf["name"], c, min(n, places[sf["name"]])) for sf in sfs for c, t, n in rec["trained"] if t == sf["troop_type"] and places[sf["name"]])
     release = tuple((sf["name"], c, n) for sf in sfs for c, n in sf["assigned"])
     return MilitaryMenu(
         actor, faction, rid, True, False, raise_=opts["raise"], assign=assign, release=release,

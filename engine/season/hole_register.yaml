@@ -9763,6 +9763,51 @@ rows:
     cite:      "B51.14's commit body (a991c5dc): 'the link removes every thread at seed 0 and all but one at seed 1. Reported, not investigated or fixed here.'; B51.13's body (8d1a0e18): 'NOT RUN: the four-season grid'"
     source:    "workplan v16 R01.motion/2 (B51.13, B51.14, B51.07); S-R01's close"
 
+  # block coordinator (H-1702..1720; workplan v17): this track adds its rows under this line
+
+  # block OFFER (H-1721..1760; workplan v17): this track adds its rows under this line
+
+  # block PROMPTS (H-1761..1800; workplan v17): this track adds its rows under this line
+
+  # block REFUSE (H-1801..1840; workplan v17): this track adds its rows under this line
+
+  # block NOTICE (H-1841..1880; workplan v17): this track adds its rows under this line
+
+  # block CHOOSE (H-1881..1920; workplan v17): this track adds its rows under this line
+
+  # block COURTS (H-1921..1960; workplan v17): this track adds its rows under this line
+
+  # block ORDERS (H-1961..2000; workplan v17): this track adds its rows under this line
+
+  # block NEWS (H-2001..2040; workplan v17): this track adds its rows under this line
+
+  # block BONDS (H-2041..2080; workplan v17): this track adds its rows under this line
+
+  # block ARMY (H-2081..2120; workplan v17): this track adds its rows under this line
+
+  # block WAR (H-2121..2160; workplan v17): this track adds its rows under this line
+
+  # block GOODS (H-2161..2200; workplan v17): this track adds its rows under this line
+
+  # block PEOPLE (H-2201..2240; workplan v17): this track adds its rows under this line
+
+  # block EVENTS (H-2241..2280; workplan v17): this track adds its rows under this line
+
+  # block SPANS (H-2281..2300; workplan v17): this track adds its rows under this line
+
+  # block PROMPTED (H-2301..2308; workplan v17): this track adds its rows under this line
+
+  # block HARDSHIP (H-2309..2320; workplan v17): this track adds its rows under this line
+
+  # block DAYS-CORE (H-2321..2335; workplan v17): this track adds its rows under this line
+
+  # block DAYS-DATA (H-2336..2340; workplan v17): this track adds its rows under this line
+
+  # block DAYS-ROADS (H-2341..2347; workplan v17): this track adds its rows under this line
+
+  # block DAYS-ANSWER (H-2348..2354; workplan v17): this track adds its rows under this line
+
+  # block DAYS-WORK (H-2355..2360; workplan v17): this track adds its rows under this line
   # block INST
   - id:        H-1702
     tier:      1
@@ -9855,6 +9900,33 @@ rows:
     unblocks:  "the end of the realm condition `dearth`, which S3d and the era rule read"
     cite:      "v17 HARDSHIP/1; `tests/test_hunger.py` runs the shipped value; the other arms have not been run"
     source:    "workplan v17 part 2, HARDSHIP/1"
+
+  # block PEOPLE
+  - id:        H-2201
+    tier:      1
+    hole:      "WHICH AIM A PERSON COMMITS TO, AND WHOM A BELIEF IS ABOUT (ROY-1, v17 card K10). A registry row may carry several `goals` and `beliefs`; the build makes one Proposition, and a belief is a sentence with no subject of its own."
+    kind:      "MECHANISM"
+    owner:     "Jordan, who corrects the assumption; `boot/realm.py::build_realm`'s tie block, the one writer"
+    grade:     "assumption"
+    default:   "the first `goals` entry, else the first `beliefs` entry, about the person the tie names -- SHIPPED [ASSUMPTION; medium; Jordan to correct]. A row with neither commits to nothing"
+    site:      "boot/realm.py::build_realm, the tie block"
+    sweep:     []
+    unblocks:  "a belief about its own subject; two aims on one person"
+    cite:      "`engine/season/tests/test_roy1_world_data.py`"
+    source:    "ROY-1, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
+  - id:        H-2202
+    tier:      1
+    hole:      "WHO HAS HEARD THAT A SEAT BUILT VACANT IS EMPTY (ROY-1). A seat is offered only to one who has heard it vacant, and nobody has held or left this one."
+    kind:      "MECHANISM"
+    owner:     "Jordan, who corrects the assumption; `boot/realm.py::seed_content`"
+    grade:     "assumption"
+    default:   "every holder of a seat above it and everyone who may claim it by title, and nobody else (a seat with no rung and no title claim: nobody) -- SHIPPED [ASSUMPTION; medium; Jordan to correct]. No shipped seat is vacant"
+    site:      "boot/realm.py::seed_content"
+    sweep:     []
+    unblocks:  "a vacancy heard by the realm at large, as a held seat's news is"
+    cite:      "`engine/season/tests/test_roy1_world_data.py`"
+    source:    "ROY-1, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
 
 # block SPANS
   - id:        H-2281

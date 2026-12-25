@@ -21,10 +21,10 @@ def _off_ground(w, homes):
 def test_three_named_heads_read_true():
     w = build_realm(0)
     homes = world_q.home_of(w)
-    for rid in ("b_s_001_court", "b_s_018_hall", "b_s_031_court"):
+    for rid in ("b_s_001_court", "b_s_018_hall", "b_s_031_jarls_hall"):
         assert any(t.object == rid for t in w.tenures if t.kind == "contain") or rid in homes.values() or world_q.capacity(w, rid) >= 1
     assert homes[_KING] == "b_s_001_court" and homes[_QUEEN] == "b_s_001_court"
-    assert homes[_DUCHESS] == "b_s_018_hall" and homes[_DUKE] == "b_s_031_court"
+    assert homes[_DUCHESS] == "b_s_018_hall" and homes[_DUKE] == "b_s_031_jarls_hall"
     for pid, office in ((_DUCHESS, "off_duchess_hafenmark"), (_DUKE, "off_duke_varfell")):
         held = [w.offices[t.object] for t in w.tenures if t.kind == "hold" and t.live and t.subject == pid and t.object in w.offices]
         assert held and all(purview_reaches(w, o, homes[pid]) for o in held)

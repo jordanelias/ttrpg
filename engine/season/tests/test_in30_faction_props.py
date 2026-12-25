@@ -77,8 +77,7 @@ def _leave_utter_commit(w, d, founder, faction, predicate, tag):
 
 
 def test_a_released_member_who_utters_a_creed_and_commits_founds_a_faction():
-    from .test_in27_endings import _control      # eligibility is read, not the draw (B98.24 ships `ending_draw` on)
-    w = _control(build_realm(0))
+    w = build_realm(0)
     d = SeasonDriver(w)
     founder, faction, land = _land_holding_seat_holder(w)
     root = _realm_root(w)
@@ -105,6 +104,7 @@ def test_a_released_member_who_utters_a_creed_and_commits_founds_a_faction():
                 c.until = w.tick
         if not any(c.kind == "commit" and c.live and c.object == creed for c in w.persons[t.subject].tenures):
             w.add_tenure(Tenure(f"t_in30_{t.subject}_creed", t.subject, creed, "commit", 0))
+    w.tick += 2
     got = {r.ending: r for r in Q.endings_reached(w)}
     assert "peninsular_sovereignty" in got, got
     ps = got["peninsular_sovereignty"]

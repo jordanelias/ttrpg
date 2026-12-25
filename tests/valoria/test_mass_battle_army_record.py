@@ -13,6 +13,7 @@ from fractions import Fraction
 from engine.season.queries.inputs import FieldOutcome, MassBattleInput
 from modules.mass_battle import armyrecord as A
 from modules.mass_battle import massbattle
+from modules.mass_battle.config import MAX_TROOPS_PER_UNIT
 from modules.mass_battle.troop_types import recruitment as R
 
 FULL = 1000
@@ -531,3 +532,17 @@ def test_a_raw_unit_is_built_one_discipline_lower_floor_one(monkeypatch):
     assert (built(a), built(raw)) == (base, base - table.drill()['raw_discipline_step']) and base > 1, "the drilled unit keeps the type's, the raw one is a step down"
     monkeypatch.setitem(table._data()['drill'], 'raw_discipline_step', 99)
     assert built(raw) == 1, "the floor is 1"
+
+
+def test_a_spoken_assign_never_takes_a_unit_past_the_ceiling():
+    """PREMISE-CHECK 2026-12-24: a spoken `assign` put 15,000 men in one unit and the battle then refused the whole field
+    (`SCALE-GAP`). The unit's absent count against its places, so returning injured cannot take it past either."""
+    r = A.form(A.raised(A.new('fac_x'), 'c1', 'levy', MAX_TROOPS_PER_UNIT + 5_000), 'a', 'levy')
+    with pytest.raises(ValueError):
+        A.assign(r, 'a', 'c1', MAX_TROOPS_PER_UNIT + 1)
+    full = A.assign(r, 'a', 'c1', MAX_TROOPS_PER_UNIT)                                    # control: the ceiling itself is taken
+    hurt = A.lose(full, 'a', (('c1', 0, 4_000, 0, 0),), tick=0)
+    with pytest.raises(ValueError):
+        A.assign(hurt, 'a', 'c1', 4_000)                                                  # the injured come back to those places
+    back = A.restore(hurt, 'a', 'c1', 'injured', 4_000, tick=0)
+    assert sum(n for _c, n in back['units'][0]['assigned']) == MAX_TROOPS_PER_UNIT
