@@ -3282,6 +3282,8 @@ def _load_occasion_answers(raw) -> dict:
     return out
 
 
+#: v17 OFFER/4: what joins the man, the place and the seat in an `errand_at` stamp (`world_q._errand_rows`); no id holds it.
+ERRAND_SEP = "|"
 #: v14 B48.02: WHICH VERBS ANSWER EACH OCCASION (`_load_occasion_answers`), `{occasion: {answered_by, slot, needs, steps, narrows}}`: the one owner of the link from a
 #: producer's name (`Question.occasions`) to a verb. Read at import by `decision/choose.py` (a verb the table lacks is refused there) and
 #: `queries/world_q.py` (a key naming no term is refused there), and by B48.03's `occasion_of`.

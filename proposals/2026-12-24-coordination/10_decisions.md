@@ -154,3 +154,18 @@ season) are lifted. It does not lift a test, a gate or a CLAUDE.md rule: nothing
 failing test, no exemption narrows a test (PR 873 stays out), and nothing inert ships (PR 863 stays out).
 An item with no rational, premise-compliant option stays open, with the reason.
 
+
+## Ruling restated, 2026-12-25 about 04:40 UTC (Jordan, verbatim)
+
+*"refer to proposals etc where I stayed that there should be fatigue and movement speed penalty for a unit that
+carries multiple weapons eg pikes and arming swords, bows and spears as opposed to units that are only pikes or only
+bows"*. First stated 2026-11-12 (`proposals/2026-11-12-subsystem-audit-suite/AUDIT_BRIEF.md`, "Mixed weapons per unit,
+with a cost"): the unit may fight in either mode; the price is a slower, more tiring unit; one rule over any troop type,
+primary and secondary weapon. Ruled to be built.
+
+## Ruling, 2026-12-25 about 04:35 UTC (Jordan, verbatim)
+
+*"all of these sessions should have been using methodology execute. so please run methodology close on ALL work
+sessions, ensure commensurate interdependencies and remerge"* and *"use opus extra at minimum for reviewers here"*.
+Applied: reviewers run Opus at extra-high effort or higher; builds use methodology-execute and are closed with
+methodology-close before merge.
