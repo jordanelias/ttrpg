@@ -194,16 +194,15 @@ def _wagers(w, fac):
 
 
 def test_at_war_through_the_real_fold_utter_then_commit_then_release():
-    """B21.58 (A-20): a war lives in the seats that wage it. The declarer is a Valorsmark holder of a `dispatch` seat
-    (one only: the Captain of the Guard), so releasing that seat's `hold` leaves his `commit` live and the war dead."""
+    """B21.58 (A-20): a war lives in the seats that wage it. The declarer is the King (WAR/1: the holder of the faction's head
+    seat; the Captain of the Guard, who wages and heads nothing, is refused), so releasing his seats' `hold`s leaves his `commit` live and the war dead."""
     w = build_realm(0)
     d = SeasonDriver(w)
     wagers = _wagers(w, "fac_valorsmark")
-    declarer = next(p for p in wagers
-                    if sum(t.kind == "hold" and t.live and t.object in w.offices for t in w.persons[p].tenures) == 1)
-    seat = next(t.object for t in w.persons[declarer].tenures
-                if t.kind == "hold" and t.live and t.object in w.offices)
+    declarer, seat = faction_q.head(w, "fac_valorsmark"), faction_q.HEAD_SEAT["Valorsmark"]
+    seats = [t.object for t in w.persons[declarer].tenures if t.kind == "hold" and t.live and t.object in w.offices]
     second = next(p for p in wagers if p != declarer)
+    second_seat = next(t.object for t in w.persons[second].tenures if t.kind == "hold" and t.live and t.object in w.offices)
     # A seated Valorsmark member whose seat carries no `dispatch` (the Lord Treasurer), and an unseated one.
     treasurer = next(p for p in world_q.members(w, "fac_valorsmark") if p not in wagers and any(
         t.kind == "hold" and t.live and t.object in w.offices for t in w.persons[p].tenures))
@@ -213,6 +212,9 @@ def test_at_war_through_the_real_fold_utter_then_commit_then_release():
 
     assert faction_q.at_war(w, "fac_valorsmark", "fac_guilds") is False, (
         "control failed -- fac_valorsmark/fac_guilds already read at_war before anything was uttered")
+
+    kinds = _resolve_one(w, d, Act(id="c_low", actor=second, verb="declare", via=second_seat, payload={"subject": "fac_guilds"}))
+    assert kinds == ["declare.refused"], f"a muster-holder who heads nothing declared: {kinds}"
 
     # B21b.11 (CP-T09-02 (a)): the war is minted through `declare` -- ONE act writes the Proposition and the declarer's own `commit`. The hand-built
     # `utter` + `commit` chain this test used to mint is no war (`test_cp_t09_declare.py`'s S2 control).
@@ -239,12 +241,13 @@ def test_at_war_through_the_real_fold_utter_then_commit_then_release():
         "at_war stayed True after the declaring commit was released -- peace is not being read")
     assert faction_q.at_war(w, "fac_guilds", "fac_valorsmark") is False
 
-    # Re-declare, then the seat goes: his `commit` stays live and the war does not (step 2).
+    # Re-declare, then the seats go: his `commit` stays live and the war does not (step 2).
     kinds = _resolve_one(w, d, Act(id="c_58_commit2", actor=declarer, verb="commit", payload={"subject": prop_id}))
     assert kinds == ["commitment.made"], kinds
     assert faction_q.at_war(w, "fac_valorsmark", "fac_guilds") is True, "control: the seated declarer's commit wages"
-    kinds = _resolve_one(w, d, Act(id="c_58_quit", actor=declarer, verb="release", payload={"subject": seat}))
-    assert kinds == ["tenure.closed"], f"the seat's hold did not close cleanly: {kinds}"
+    for n, held in enumerate(seats):
+        kinds = _resolve_one(w, d, Act(id=f"c_58_quit_{n}", actor=declarer, verb="release", payload={"subject": held}))
+        assert kinds == ["tenure.closed"], f"the seat's hold did not close cleanly: {kinds}"
     assert any(t.kind == "commit" and t.object == prop_id and t.live for t in w.persons[declarer].tenures), (
         "control: his commit is still live, so only the seat decides")
     assert faction_q.at_war(w, "fac_valorsmark", "fac_guilds") is False

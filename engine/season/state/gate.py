@@ -1308,6 +1308,20 @@ def may_wage(w: "World", person: Optional[str], faction: Optional[str]) -> bool:
                for t in w.persons[person].tenures if t.kind == "hold" and t.live)
 
 
+def may_declare(w: "World", person: Optional[str], faction: Optional[str]) -> bool:
+    """MAY `person` DECLARE WAR FOR `faction`? (WAR/1, v18; `10_decisions.md` V6, approved for now by Jordan.) `faction` is the Proposition id. War is
+    the act of the faction's head: he sits in its `head_seat` (HEAD_SEAT, `may_admit`'s own read), is not in custody, and SOME seat of the faction can
+    wage the war (`may_wage` of whoever holds it), which need not be his: the Confessor musters nobody and the Church's judges do. A faction with no
+    head seat authored (the Guilds, Altonia, Schoenland, an emerged party) keeps `may_wage`: any of its muster-holders declares.
+    Membership is the caller's to ask, as it is `may_wage`'s."""
+    head = HEAD_SEAT.get(FACTION_BY_PROP.get(faction))
+    if head is None:
+        return may_wage(w, person, faction)
+    if seat_hold(w, person, head) is None or person not in w.persons or in_custody(w.persons[person].tenures):
+        return False
+    return any(may_wage(w, p, faction) for p in w.persons)
+
+
 # The remit act whose grant makes a seat one that ADMITS a joiner into its faction (B21.63, `16_PESSIMIST_FA_B` edit 3): `confer`, the act
 # that names a person to a seat -- admitting a man is the faction's own naming of him. One owner of the string, read by `may_admit` alone.
 ADMIT_ACT = "confer"
