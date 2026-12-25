@@ -4687,7 +4687,7 @@ def _site_band_degree(w: World, name: str, row) -> Degree:
 
 def _ending_edges(w: World, row) -> tuple:
     """The live edges an `endings` row's condition reads, or `()` when it does not hold. A `rung_kind` row with
-    `settled: true` selects only the rungs with a `settlement` among their descendants (an unsettled territory,
+    `settled: true` selects only the rungs with a peopled `settlement` among their descendants (an unsettled territory,
     `terr_T15`, is not asked for: no verb holds it, `H-186`). A `site_band` row (B12b.05) reads the Sites at or below its band: its edges are
     the fallen Sites, `()` when none is (eligibility; `endings_reached` says what then decides)."""
     sel, val = row.holds
@@ -4698,7 +4698,9 @@ def _ending_edges(w: World, row) -> tuple:
     elif sel == "rung_kind":
         # `settled: true` (B12a.09): a SETTLED rung has a `settlement` rung among its descendants, read as the ancestry of
         # every settlement rung (`descendants` writes a `TRACE.query` row, and this step must write none: the docstring above)
-        settled = {a for r in w.rungs if w.rungs[r].kind == "settlement" for a in ancestry(w, r)} if row.settled else None
+        # MAP-1: an `unpeopled` place (the Southernmost's ruins) settles nothing -- nobody can hold it for a faction, so it must not be asked for
+        ruins = {settlement_rung_id(sid) for sid, s in geo_data.geography()["settlements"].items() if s.get("unpeopled")}
+        settled = {a for r in w.rungs if w.rungs[r].kind == "settlement" and r not in ruins for a in ancestry(w, r)} if row.settled else None
         holds = [governing_hold(w, r) for r in sorted(w.rungs) if w.rungs[r].kind == val
                  and any(a in w.rungs and w.rungs[a].kind == "realm" for a in ancestry(w, r))
                  and (settled is None or r in settled)]
@@ -6416,7 +6418,7 @@ def crossed_sites(w: World, p: Person, since: Optional[tuple] = None) -> tuple:
     """THE SITES AT HIS OWN RUNG THAT A CROSSING OR A BREAK HAS JUST BEEN WITNESSED OF (v12 B12a.66, `16_PESSIMIST_WR_B` edit 4, [ASSUMPTION; medium;
     Jordan to correct; revert: drop the term in `questions_for`]), sorted by id: each Site that a claim NEW to `p` (`landing_floor`, the boundary Q2 reads)
     holds a `CROSSING_KINDS` Event of, where the Site stands at the rung `p` does (`place_of`, `with`'s one owner). A STANDING OCCASION, `works_sites`'
-    shape: `questions_for` adds the ids to the question he answers as CLASSED referents (`_stamped`, `Site`), so `restore` forms for him. Without it the
+    shape: `questions_for` adds the ids to the question he answers as CLASSED referents (`_stamped`, `Site`), so a row declaring `Site` forms for him (`restore` declares `Worn`, `fabric_known`'s). Without it the
     Site reaches a question's classes only as the plain referent of its own `claim_landed` question, and only when that question sorts first.
     Resolver-side and read-only: `p`'s own ledger, and where the Site and he stand. `()` for a man who has witnessed no crossing beside him."""
     floor = landing_floor(w, since)
@@ -9046,7 +9048,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # v10 IN-45 (ii) (B10-06; M5 option (B), [ASSUMPTION; medium; Jordan to correct]): AND THE SITES A WORKS HE HOLDS NAMES (`works_sites`) --
     # the channel from a held works to the fabric `work` raises, which no question a master answers carried. Since B12c.22 they are stamped `Unfinished`, below, beside `fabric_known`. REVERT: drop the term.
     # v12 B12a.66 (`16_PESSIMIST_WR_B` edit 4; [ASSUMPTION; medium; Jordan to correct; revert: drop the term]): AND, BESIDE THEM, THE SITES AT HIS RUNG A
-    # CROSSING OR A BREAK HAS JUST BEEN WITNESSED OF (`crossed_sites`), as `Site` -- `restore` forms on them. A world with no crossing is byte-identical.
+    # CROSSING OR A BREAK HAS JUST BEEN WITNESSED OF (`crossed_sites`), as `Site` (`restore` forms on `Worn`, not on these). A world with no crossing is byte-identical.
     # v11 CR-28 (G-04 (a); CP-T02-05's re-take; [ASSUMPTION; medium; Jordan to correct]): AND, APPENDED, THE
     # PROPOSITIONS HE HAS HEARD OF FROM ANOTHER (`propositions_heard`), as `Proposition` -- `commit` and `argue`
     # form on them; `commit` is declined on a cause he already holds (`rosters.yaml: held_edge_declines`).

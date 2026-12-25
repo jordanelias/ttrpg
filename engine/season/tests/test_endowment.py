@@ -46,6 +46,11 @@ def _no_spoilage(monkeypatch):
     monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
 
 
+def _peopled() -> dict:
+    """The geography's settlements that are given Sites: every row but an `unpeopled` ruin (MAP-1, `test_map1_southernmost.py`)."""
+    return {sid: row for sid, row in geography()["settlements"].items() if not row.get("unpeopled")}
+
+
 def _settlements(territory: str) -> list[str]:
     return [sid for sid, row in geography()["settlements"].items() if row["territory"] == territory]
 
@@ -77,7 +82,7 @@ def test_ground_t17_holds_a_seam_and_no_field():
 
 def test_a_territory_with_a_settlement_and_no_row_refuses_at_load():
     kinds = set(roster("site_kinds"))
-    settled = {sid: row["territory"] for sid, row in geography()["settlements"].items()}
+    settled = {sid: row["territory"] for sid, row in geography()["settlements"].items() if not row.get("unpeopled")}
     provinces = set(geography()["provinces"])
     ground = dict(FX.SITE_ENDOWMENT["ground"])
     FX._check_site_endowment(FX.SITE_ENDOWMENT["uniform"], ground, {}, kinds, settled, provinces)      # the shipped table loads
@@ -101,7 +106,7 @@ def test_uniform_mints_todays_site_ids():
     ids = sorted(w.sites)
     assert (len(ids), hashlib.md5("\n".join(ids).encode()).hexdigest()) == (UNIFORM_SITE_COUNT, UNIFORM_SITE_DIGEST)
     checked = 0
-    for sid in geography()["settlements"]:
+    for sid in _peopled():
         assert [s.id for s in _producing_at(w, sid)] == [f"s_{_slug(sid)}_harbour", f"s_{_slug(sid)}_seam"]
         checked += 1
     assert checked >= 37
@@ -153,7 +158,7 @@ def _ground_with(granary_seasons: int):
 def _cohorts_by_settlement(w) -> dict:
     """`{set_<slug>: [cohort pid, ...]}` -- every cohort housed at or beneath each settlement rung, by the one reader of homes."""
     homes, out = world_q.home_of(w), {}
-    for sid in geography()["settlements"]:
+    for sid in _peopled():
         srid = f"set_{_slug(sid)}"
         out[srid] = sorted(pid for pid, h in homes.items() if w.persons[pid].is_cohort and srid in world_q.ancestry(w, h))
     return out
@@ -191,7 +196,7 @@ def test_ground_granaries_feed_the_highlands_then_run_down():
     """`07_SE_ground_and_granaries` §5's named test at two seasons (A-114): `granary_seasons` 1 seeds exactly one season of the deficit, so the
     granary empties inside the cap. Seed 0, no acts, weather draw off. Season 0: no cohort under a seam territory is short while its treasury holds
     grain, and the treasury's grain falls; season 1: those cohorts' bodies fall. Control `granary_seasons` 0: they fall from season 0."""
-    seam_towns = {f"set_{_slug(sid)}" for sid, row in geography()["settlements"].items()
+    seam_towns = {f"set_{_slug(sid)}" for sid, row in _peopled().items()
                   if set(endowment_for(GROUND, sid, row["territory"])) == {"seam"}}
     assert len(seam_towns) >= 10
     w, control = build_realm(0, fixtures=_ground_with(1)), build_realm(0, fixtures=_ground_with(0))
@@ -200,7 +205,7 @@ def test_ground_granaries_feed_the_highlands_then_run_down():
     treasuries = {world_q.treasury_above(w, srid) for srid in seam_towns}
     grain0 = {t: (w.rungs[t].stores or {}).get("grain", 0) for t in treasuries}
     assert None not in treasuries and all(g > 0 for g in grain0.values()), grain0
-    harbour = {pid for sid, row in geography()["settlements"].items() if "harbour" in endowment_for(GROUND, sid, row["territory"])
+    harbour = {pid for sid, row in _peopled().items() if "harbour" in endowment_for(GROUND, sid, row["territory"])
                for pid in cohorts[f"set_{_slug(sid)}"]}
     d = _season(w)
     assert all(w.persons[pid].body == full[pid] for pid in full) and len(seam) >= 10      # season 0: nobody in the realm is short
