@@ -181,20 +181,19 @@ def test_a_marshals_order_is_read_for_the_place_marched_on():
     origin finds no order here."""
     w, _rid = _army()
     target, origin = "set_s_001", "set_s_002"
-    seen = []
-    real = world_q.standing_order
-
-    def standing_order(world, faction, place):
-        seen.append((faction, place))
-        return real(world, faction, place)
-
+    order = world_q.standing_order
+    from types import SimpleNamespace
     mp = pytest.MonkeyPatch()
-    mp.setattr(world_q, "standing_order", standing_order)
+
+    def planted(at):
+        mp.setattr(world_q, "standing_order", lambda world, faction, place: SimpleNamespace(subject_matter={"retreat_at": "0.9"}) if (faction, place) == (VARFELL, at) else order(world, faction, place))
+        return MB.field_input(w, [DUKE], [DUKE], target, factions=(VARFELL, None)).orders
+
     try:
-        MB.field_input(w, [DUKE], [DUKE], target, factions=(VARFELL, None))
+        assert planted(target) is not None and planted(target)[0].retreat_at == "0.9", "the attacker's order about the target is read"
+        assert planted(origin) is None, "an order about the place marched from is not"
     finally:
         mp.undo()
-    assert (VARFELL, target) in seen and (VARFELL, origin) not in seen, seen
 
 
 def test_a_sides_marshalled_fall_back_reaches_each_army_unit_with_no_order_of_its_own():
