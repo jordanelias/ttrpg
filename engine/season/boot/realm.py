@@ -1042,6 +1042,18 @@ def seed_seat_news(w: World) -> list:
     return written
 
 
+def seed_grievance(w: World, seeds: tuple, person_of: dict) -> None:
+    """A DRAWN CARD'S `seed_fact` CLAIMS, into each holder's own ledger (K11): the old wrong he knows of. `seed_held_by`'s shape -- the `reach` channel's
+    source, `confidence_default`, `when` one season before the first floor -- and no draw. `person_of` is case id -> person id (a claim names a holder by
+    his cast row); a holder the world did not seat (`cap`) is skipped."""
+    for seed in seeds:
+        for case in sorted(seed.holders):
+            pid = person_of.get(str(case))
+            if pid in w.persons:
+                w.persons[pid].ledger.append(Claim(f"c_wrong_{pid}_{seed.id}", pid, seed.subject, seed.predicate, seed.value, landing_floor(w)[0] - 1,
+                                                   CHANNEL_CLAIM_SOURCE["reach"], w.fixtures.get("confidence_default"), "own"))
+
+
 def seed_held_by(w: World) -> None:
     """WHO HOLDS WHAT IS SOMETHING PEOPLE KNOW, FROM THE START (B38.04, `20_NARRATIVE_C` edit 1; A-32): FOR EVERY PERSON AND EVERY SEAT WITH A LIVE HOLDER,
     ONE CLAIM `(seat, "held_by", holder)` WHEN THE PERSON'S HOME IS WITHIN THE SEAT'S PURVIEW (`state/gate.py::purview_reaches`, the one owner of that walk)
@@ -1600,16 +1612,26 @@ def seed_arms(w: World, seeds: dict | None = None) -> int:
 
 
 def draw_tension(world_seed: int, cards: tuple | None = None):
-    """B12b.45 (CL-EVENTS commit (3)): THE WORLD'S TENSION, or `None` over an empty deck. ONE card, equally likely, by the factory every other world-gen
+    """B12b.45 (CL-EVENTS commit (3)): WHAT THE WORLD'S MAKING DRAWS -- one tension and, since K11, one old grievance -- or `None` where neither deck has a card. ONE tension card, equally likely, by the factory every other world-gen
     draw keys on, `draw_factory(world_seed, lambda: 0)("world", "tension")`, and each of its `choose_one` lists by the same factory keyed on the card's id and
     the list's ordinal (`(card id, "choose_one:<ordinal>")`). A function of the seed alone: it reads no World and writes none, so asking twice agrees.
-    `cards` (default: `tensions.yaml`, `data/tensions.py::cards`) is the deck."""
+    `cards` (default: `tensions.yaml`, `data/tensions.py::cards`) is the tension deck; the grievance cards are `data/tensions.py::deck`'s."""
     deck = tensions_data.cards() if cards is None else cards
-    if not deck:
-        return None
     draw = draw_factory(world_seed, lambda: 0)
-    card = draw("world", "tension").pick(deck)
-    return tensions_data.resolve(card, lambda cid, i, options: draw(cid, f"choose_one:{i}").pick(options))
+
+    def pick(card):
+        return tensions_data.resolve(card, lambda cid, i, options: draw(cid, f"choose_one:{i}").pick(options))
+
+    drawn = pick(draw("world", "tension").pick(deck)) if deck else None
+    # K11 (DRW-2): ONE OLD GRIEVANCE beside the tension, from the deck's `grievance` family, drawn here and nowhere after. Its aims and
+    # claims join the tension's in one `Drawn`, so the world (and a resumed one, `harness/scenarios.py`) carries them the one way.
+    old = [c for c in tensions_data.deck() if c.family == "grievance"]
+    if not old:
+        return drawn
+    wrong = pick(draw("world", "grievance").pick(old))
+    if drawn is None:
+        return wrong
+    return tensions_data.Drawn(drawn.card, drawn.goals + wrong.goals, drawn.yield_scale, drawn.seeds + wrong.seeds)
 
 
 def with_tension(fixtures, tension):
@@ -1643,7 +1665,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     world's making: its `goal` effects' rows join `goals.yaml`'s in the one `seed_goals` call and are carried by the world as `Fixtures tension_goals` (B47.08: read by
     `goals_data.goal(id, fx)` and `world_rows`), and its `yield_scale` effects ride a NEW `Fixtures` value by `.sweep` (the shared default is never mutated). A card is a world-gen draw, read once here by no step of the season loop, and adds no World field. `True` ships (B98.28: at seeds 0-5 over two seasons a committed
     person forms a candidate on the drawn goal's object at every seed, the six seeds draw four distinct cards, and the aperture's BUILT OUT and NULL SCENES readings
-    hold at seeds 0-2): a declared mover of the build and of every season. `False` is the CONTROL ARM, and so is `True` over an empty deck or a card with no effects:
+    hold at seeds 0-2): a declared mover of the build and of every season. It also draws one grievance card (K11) and puts its claims in their holders' ledgers (`seed_grievance`). `False` is the CONTROL ARM, and so is `True` over an empty deck or a card with no effects:
     the realm is byte-identical to the build without it. [ASSUMPTION; medium; Jordan to correct (the six cards are D-19 content); revert: default `tensions=False`, and
     the realm hashes and 1-/2-season pins re-recorded.]
 
@@ -1820,7 +1842,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # rather than defaulting. `venues.yaml` covers all seven types the geography uses and a
     # validator asserts that; this is the second reading of the same rule, at the call site.
     buildings_at: dict = defaultdict(list)
-    for sid, s in geo["settlements"].items():
+    peopled = {sid: s for sid, s in geo["settlements"].items() if not s.get("unpeopled")}    # MAP-1: an unpeopled place is a rung and nothing else
+    for sid, s in peopled.items():
         kind = s["type"]
         if kind not in ven["buildings"]:
             raise KeyError(
@@ -1851,7 +1874,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # under `endowment_mode`. The id is `s_<slug>_<kind>` for the first Site of a kind and `s_<slug>_<kind>_<n>` (n the 1-based ordinal) for the
     # rest, so the `uniform` arm (`harbour`, `seam`) mints today's ids byte for byte. (Looping every `SITE_YIELD` kind would mint a `field` at
     # every settlement once the table has the row.)
-    for sid in geo["settlements"]:
+    for sid in peopled:
         minted: dict = {}
         for k in endowment_for(w.fixtures, sid, geo["settlements"][sid]["territory"]):
             minted[k] = minted.get(k, 0) + 1
@@ -1905,7 +1928,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # ⚠ `governance_spine.build`, `corpus_run.build_at`, `probes.tiny_world` and
     # `headless.build_world` do NOT seed a garrison; `fortification_of`'s docstring names only
     # `boot/realm.py`'s build step 11.
-    for sid in geo["settlements"]:
+    for sid in peopled:
         s_id = f"s_{_slug(sid)}_garrison"
         w.sites[s_id] = Site(s_id, settlement_rung_id(sid), "garrison",
                              condition=w.fixtures.get("condition_scale"))
@@ -2587,6 +2610,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # `seed_holders=False` is the control arm.
     if seed_holders:
         seed_held_by(w)
+    seed_grievance(w, tension.seeds if tension is not None else (), {str(c.get("id")): f"p_{_slug(str(c.get('id')))}" for c in cases})
     # v14 B43.08 (c_war BS-1; A-32 by precedent): AND WHICH PARTIES THE REALM HOLDS, as its seated persons heard their creeds -- beside the seat news.
     w._creed_news = seed_creed_news(w)
     # B21.55 repair (A-22): WHAT EACH SEAT'S HOLDER KNOWS OF WHOM IT COMMANDS -- after every seat, oath (the guards' too) and
