@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from engine.season.data.matrix import Step, WriteClass
+from engine.season.data.rosters import RESTRAINT_KINDS
 from engine.season.decision.choose import occasion_of
 from engine.season.harness import probes as P
 from engine.season.loop.driver import SeasonDriver, mint_token, resolvable_verbs
@@ -120,6 +121,9 @@ def test_a_vacancy_is_opened_by_the_dismissal_that_made_it_and_not_by_an_older_d
     a = Act(id="a_fill", actor=ACTOR, verb="confer", payload={"subject": "off_duke", "to": "p_mid"}, scene=SCENE)
     out = _fold_one(w, d, a)
     assert out and prompt_of(w, a) == dismissal.id, (prompt_of(w, a), [e.causes for e in out])
+    oath = Act(id="a_oath", actor=ACTOR, verb="oblige", payload={"subject": "off_duke"}, scene=SCENE)
+    out = _fold_one(w, d, oath)
+    assert out and prompt_of(w, oath) is None, "an oath to the seat was laid to the fall of a man who held it once"
 
 
 @pytest.mark.parametrize("verb, cls, thing, earlier, later", [
@@ -175,6 +179,6 @@ def test_in_a_season_no_prompt_names_a_later_event_and_standing_wants_name_none(
             else:
                 # a want may be prompted only by the Event that opened a thing the act names: the Event's receipts name one of the act's operands
                 named = {v for v in a.payload.values() if isinstance(v, str)} if isinstance(a.payload, dict) else set()
-                named |= {t.id for t in w.tenures if t.object in named or t.subject in named}      # or the holding or custody of it, which a dismissal or an arrest writes
+                named |= {t.id for t in w.tenures if (t.kind == "hold" and t.object in named) or (t.kind in RESTRAINT_KINDS and t.subject in named)}      # or the holding of it, or its custody
                 assert named & {c.subject for c in by_id[p].changes}, (a.verb, a.payload, p)
     assert prompted >= 20 and wants >= 1, (prompted, wants)

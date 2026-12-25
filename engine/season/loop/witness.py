@@ -335,7 +335,7 @@ def _told_value(w, pid: str, e: Event, held, told_hash: str = None, stem: str = 
     `told_hash`/`stem` are the caller's own precomputed values, when it has them (`witness()`'s call
     site already derives both); each defaults to `None` and is then derived here, so a caller with
     no precomputed value is unaffected. `look`: `held` is what `pid` is looking at himself, so what he held before
-    is no guide to it (B11.55's rule is for a word garbled on its way to a man who can check it)."""
+    is no guide to it where it has changed (B11.55's rule is for a word garbled on its way to a man who can check it); a figure he knew and finds unchanged he reads right."""
     if e.degree != "Partial":
         return held.value
     if told_hash is None:
@@ -350,8 +350,10 @@ def _told_value(w, pid: str, e: Event, held, told_hash: str = None, stem: str = 
     if isinstance(held.value, (int, float)) and not isinstance(held.value, bool) and stem in QUANTITY_STEMS:
         own = [c for c in w.persons[pid].ledger
                if c.firsthand and c.subject == held.subject and c.predicate == held.predicate]
-        if own and not look and w.fixtures.get("knower_hears_true"):
-            return LedgerReader(own).belief_among().value
+        if own and w.fixtures.get("knower_hears_true"):
+            mine = LedgerReader(own).belief_among().value
+            if not look or mine == held.value:
+                return mine
     return lossy_copy(held.value, stem, sel, w.fixtures.get("told_drift_band"), pid, ceiling=w.fixtures.get("condition_scale"))
 
 

@@ -16,7 +16,7 @@ from .data.verbs import DEED_KINDS, VERB_TABLE, counterparty_of
 from .epistemic import NOTICE_ROLL
 from .queries import cache
 from .queries.inputs import SocialContestInput
-from .loop.sides import bargained_with
+from .loop.sides import bargained_with, seat_named_by
 from .state.attribution import causing_act, live_cover
 from .state.carriers import EFFORT, Event, effort_of
 from .state.ids import draw_factory
@@ -82,10 +82,10 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
         return None
     if any(c.subject and pid in EP._public_edge_ends(w, c.subject) for c in e.changes):      # last: `_tenure_by_id` scans every tenure
         return None
-    from .seam.wrappers.sigma import _seat_prize, advantage_sigma       # at the call: `seam/` imports this module
-    from .seam.wrappers.pool import pool_pair, untrained
+    from .seam.wrappers.pool import pool_pair, untrained       # at the call: `seam/` imports this module
     # The officer who withstood a dismissal, whose Event changes no edge; one who lost the seat later in the lap withstood it too, and WITNESS reads the world after both.
-    if _seat_prize(row) and any(t.kind == "hold" and t.object == pay.get("subject") and (t.live or t.until == e.emitted_at) for t in w.persons[pid].tenures):
+    seat = seat_named_by(w, act, row.contests) if row is not None and row.contests else None
+    if seat is not None and any(t.kind == "hold" and t.object == seat and (t.live or t.until == e.emitted_at) for t in w.persons[pid].tenures):
         return None
     fx = w.fixtures
     levels = DIFFICULTY_LEVELS
@@ -100,6 +100,7 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     effort = effort_of(act) if act is not None else 0
     edge = cache.notice_edges(w)[pid]
     if effort:
+        from .seam.wrappers.sigma import advantage_sigma
         edge = edge + advantage_sigma(fx, {EFFORT: effort})
     operands = deed_band_operands(e.degree)       # a deed whose own band the fold knows (B12c.09): the ladder's four labels; a combat degree or none is no band; the one owner is `data/rosters.py`
     inp = SocialContestInput(

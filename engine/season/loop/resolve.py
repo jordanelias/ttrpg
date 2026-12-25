@@ -45,7 +45,7 @@ from ..seam.wrappers.pool import faculty, pool_pair
 from ..seam.wrappers.edge import site_net_sigma
 from ..seam.wrappers.sigma import arranged_by, precedence_net, topic_of
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
-from ..queries.person_q import (stands_for, broken_by, confided_outside, conviction_after_crisis,
+from ..queries.person_q import (HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, occasioned_by, place_of, something_new
@@ -394,7 +394,7 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
     #
     # B09.12 (H-457): THE STANDING OCCASION HAS AN OPENING EVENT, AND THAT EVENT IS THE ACT'S REASON. The question's occasion
     # is still unrelated, but the vacancy, writ, wound or detention the act answers was opened by an Event the log holds: the
-    # first kind `rosters.yaml: standing_occasion_opened_by` lists for the referent's class that was WRITTEN about it
+    # latest of the kinds `rosters.yaml: standing_occasion_opened_by` lists for the referent's class that was WRITTEN about it
     # (`World.last_emission_of`, the chaining primitive MATTER's clocks use). ONE id at most, so `causes[]` does not fan; none
     # where the log holds none (a seat vacant since the build). `standing_occasion_cause` False is the control: `[]`.
     # v12 B25.03: "a plain referent" is read as WHAT THE QUESTION IS ABOUT (`Question.asked_about`), so a `Matter` the docket or
@@ -411,6 +411,7 @@ def _opening_of(w: "World", a: Act, occ, thing: str) -> list:
     forms on (`referent_class`, a `Record.<kind>` row's bare `Record` too) where the question carries `thing` as that: a man may be carried as several things, and a quarrel is
     not opened by a wound. Where it does not (a verb of no class, a thing answered through another slot), the first class it is carried as. The latest Event
     of a kind `rosters.yaml: standing_occasion_opened_by` lists for the class answers; `[]` where the log holds none, or `standing_occasion_cause` is off.
+    What a SEAT was opened by is its vacancy, so only an act that fills one (`person_q.HOLD_OPEN_KINDS`) is prompted by it: an oath to a sitting lord is not caused by his predecessor's fall.
     THE LIMIT: the lookup is by class, not by the occasion's name, so an `arrest` on a `warrant` or a `dispatch` on an `errand` names
     that man's last `body.changed` or nothing, not the warrant or the need."""
     if not w.fixtures.get("standing_occasion_cause"):
@@ -418,7 +419,10 @@ def _opening_of(w: "World", a: Act, occ, thing: str) -> list:
     carried = [c for r, c in occ.classes if r == thing]
     row = VERB_TABLE.get(a.verb)
     forms = (row.referent_class, collection_class(row.referent_class)) if row is not None and row.referent_class else ()
+    fills = row is not None and any(k in HOLD_OPEN_KINDS for ks in (row.emits, *row.emits_by_degree.values()) for k in ks)
     for cls in dict.fromkeys([c for c in carried if c in forms] or carried[:1]):
+        if cls == "Office" and not fills:
+            continue
         eid = _last_written_about(w, STANDING_OCCASION_OPENED_BY.get(cls, ()), thing)
         if eid is not None:
             return [eid]

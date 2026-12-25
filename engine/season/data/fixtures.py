@@ -1679,7 +1679,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-183 -- the row that weighs a told claim by its teller's `record`; this switch adds the claim's own present confidence to that one product, shipped `True` and swept False (control, the revert) / True]
     weigh_confidence=True,             # `H-183`, swept False (control; revert) / True (SHIPPED since B09.08)
     # `H-457` (B09.12; `16_PESSIMIST_GAME_standing_occasions_carry_their_cause`). WHETHER AN ACT FORMED ON A STANDING OCCASION NAMES THE EVENT THAT
-    # OPENED IT: `loop/resolve.py::_occasion_ids` adds to `causes[]` the id of the first kind `rosters.yaml: standing_occasion_opened_by` lists for
+    # OPENED IT: `loop/resolve.py::_occasion_ids` adds to `causes[]` the id of the latest of the kinds `rosters.yaml: standing_occasion_opened_by` lists for
     # the act's classed referent that the log holds as written about it (a `succession.claimed` cites the `tenure.closed` that emptied the seat).
     # `False` is the CONTROL and the revert (today's `[]`: the act's Events cite the act alone); `True` SHIPS.
     # [ASSUMPTION; medium; Jordan to correct; shipped `True`; revert: `False`, the control.]

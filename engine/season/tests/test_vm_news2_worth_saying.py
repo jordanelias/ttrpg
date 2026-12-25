@@ -47,6 +47,8 @@ def test_a_conclusion_that_names_a_person_is_said_first():
     assert got.predicate == "concluded:store.taken" and got.value == "p_high", got
     charge = Claim("c_charge", "p_high", "Hh", "concluded:store.taken", "p_high", 0, "told_by", 1, "own", chain=("p_low",))
     assert said_of([charge, _claim(1, "condition:granary", 900, when=9, holder="p_high")], "Hh", FX).predicate == "condition:granary", "the accused led with the charge against himself"
+    heard = Claim("c_heard", "p_mid", "Hh", "concluded:store.taken", "p_high", 0, "told_by", 1, "own", chain=("p_low",))
+    assert said_of([heard, _claim(1, "condition:granary", 900, when=9, holder="p_mid")], "Hh", FX).predicate == "concluded:store.taken", "a culprit's name stopped with the first who heard it"
 
 
 def test_a_lie_is_still_picked_from_the_whole_pool():

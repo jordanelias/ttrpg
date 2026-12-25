@@ -6563,13 +6563,13 @@ def test_n3_an_act_cites_what_occasioned_it_and_a_telling_is_about_what_was_told
         # occasion (`loop/resolve.py::_occasion_ids`): an Event of a kind `rosters.yaml: standing_occasion_opened_by` lists for
         # the class the act's verb forms on (else the first the referent is carried as), whose receipts name the referent or an edge
         # on it (v17 S2: a dismissal and an arrest name the edge). Only those are admitted here, so padding still reads red.
-        from ..data.rosters import STANDING_OCCASION_OPENED_BY, collection_class
+        from ..data.rosters import RESTRAINT_KINDS, STANDING_OCCASION_OPENED_BY, collection_class
         from ..state.carriers import subject_of
         subj = subject_of(act)
         carried = [c for r, c in getattr(getattr(sc, "occasion", None), "classes", ()) if r == subj]
         forms = VERB_TABLE[act.verb].referent_class if act.verb in VERB_TABLE else None
         for cls in [c for c in carried if forms and c in (forms, collection_class(forms))] or carried[:1]:
-            about = {subj} | {t.id for t in w.tenures if subj in (t.subject, t.object)}
+            about = {subj} | {t.id for t in w.tenures if (t.kind == "hold" and t.object == subj) or (t.kind in RESTRAINT_KINDS and t.subject == subj)}
             allowed |= {x.id for x in w.log if x.kind in STANDING_OCCASION_OPENED_BY.get(cls, ())
                         and any(c.subject in about for c in x.changes)}
         assert set(e.causes) <= allowed, (

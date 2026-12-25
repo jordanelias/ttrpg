@@ -2512,9 +2512,8 @@ def _is_news(c) -> bool:
 
 
 def _names_a_person(c) -> bool:
-    """A conclusion of his OWN (`concluded:<deed kind>`, no chain) that states who did it. One he was only told competes as any news does: it does not outrank what he saw, and an
-    accused man does not lead with the charge against himself."""
-    return str(c.predicate).partition(":")[0] == _verbs.CONCLUDED_STEM and isinstance(c.value, str) and not c.chain
+    """A conclusion (`concluded:<deed kind>`), his own or one he was told, that states who did it -- unless it names himself: an accused man does not lead with the charge."""
+    return str(c.predicate).partition(":")[0] == _verbs.CONCLUDED_STEM and isinstance(c.value, str) and c.value != c.holder
 
 
 def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 0, weigh=None, news: bool = True) -> "Said | None":
@@ -2550,7 +2549,7 @@ def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 
     the newest thing he holds (decided at B09.07, `16_PESSIMIST_SC_B`).
 
     ⚠ v17 NEWS/2: WHAT IS NEVER NEWS (`rosters.yaml: said_slants` `never_news:`, `_is_news`) leaves the pool AFTER the subject's deeds join it whenever anything else is there, and a
-    conclusion of his own that names a person is then picked before anything else, at every arm. `news=False` (a lie's pick, and a reading of what he knows) keeps the whole pool.
+    conclusion that names another person is then picked before anything else, at every arm. `news=False` (a lie's pick, and a reading of what he knows) keeps the whole pool.
 
     ⚠ B11.22 (`08_FI_06` edit 2, `Fixtures.told_pairing` `on`): the pool is also the deeds `subject` DID (`attributed_deeds`: a witness asked about K can say
     `(V, person.died, True)`), and a pick of a `PAIRED_KINDS` deed carries the sighting `deed_doer` pairs it with as `Said.pairing` (`paired_sighting`) -- his own, or
