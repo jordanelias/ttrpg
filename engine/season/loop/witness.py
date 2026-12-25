@@ -157,8 +157,11 @@ LOST_KIND = "argument.lost"       # v17 NEWS/4: a rally lost on the whole can st
 
 
 def _wish(predicate: str) -> str:
-    """v17 NEWS/2: `predicate` AS A WISH, `ought:<predicate>`. A wish passed on again is the same wish, so the stem is never put on twice."""
-    return predicate if predicate.partition(":")[0] == WISH_STEM else f"{WISH_STEM}:{predicate}"
+    """v17 NEWS/2: `predicate` AS A WISH, `ought:<predicate>`. A wish passed on again is the same wish, so the stem is never put on twice; and what has been done, or who he has
+    concluded did it, is not what ought to be: spoken of at a need, it is still told as fact."""
+    if predicate.partition(":")[0] in (WISH_STEM, CONCLUDED_STEM) or predicate in EVENT_KINDS:
+        return predicate
+    return f"{WISH_STEM}:{predicate}"
 
 
 def _takes_the_point(e: Event, pid: str) -> bool:
@@ -199,10 +202,12 @@ def _told_items(w, e: Event, act, conf) -> tuple:
     if said is not None:
         # v17 NEWS/2: A WISH IS PASSED ON AS A WISH -- an utterance in the `OUGHT` mood says what should be, and its hearer holds `ought:<predicate>`, never the fact. A predicate and value
         # the act states outright are what he said, as `_eff_utter` mints them: a founder's creed, not the claim of himself it was formed beside.
+        # Words that are not the claim's are his own: they carry neither its chain nor the sighting paired with it.
         if e.kind != TELLING_KIND and isinstance(pay, dict):
-            said = said._replace(**{k: pay[k] for k in ("predicate", "value") if k in pay})
+            words = said._replace(**{k: pay[k] for k in ("predicate", "value") if k in pay})
             if pay.get("mood") == "OUGHT":
-                said = said._replace(predicate=_wish(said.predicate))
+                words = words._replace(predicate=_wish(words.predicate))
+            said = said if words == said else words._replace(chain=(), pairing=None)
         items.append(said)
     cites = pay.get(CITES_KEY) if isinstance(pay, dict) else None
     if isinstance(cites, (list, tuple)) and e.degree in _BAND_LABELS and KIND_VERB.get(e.kind) == act.verb:
@@ -254,7 +259,7 @@ def _circle_of(w, act, rate: float):
     return None
 
 
-def _told_value(w, pid: str, e: Event, held, told_hash: str = None, stem: str = None) -> object:
+def _told_value(w, pid: str, e: Event, held, told_hash: str = None, stem: str = None, look: bool = False) -> object:
     """PLAN POSITION `15b` (r2 `02_THE_WRIT_AND_THE_WORD.md` §A.10, `ED-IN-0222`). WHAT A HEARER
     ACTUALLY RECEIVES, as opposed to what the teller holds: `held.value` unchanged at every band
     but `Partial`, where the copy may be lossy by exactly one of two mechanisms and never both.
@@ -308,7 +313,8 @@ def _told_value(w, pid: str, e: Event, held, told_hash: str = None, stem: str = 
 
     `told_hash`/`stem` are the caller's own precomputed values, when it has them (`witness()`'s call
     site already derives both); each defaults to `None` and is then derived here, so a caller with
-    no precomputed value is unaffected."""
+    no precomputed value is unaffected. `look`: `held` is what `pid` is looking at himself, so what he held before
+    is no guide to it (B11.55's rule is for a word garbled on its way to a man who can check it)."""
     if e.degree != "Partial":
         return held.value
     if told_hash is None:
@@ -323,7 +329,7 @@ def _told_value(w, pid: str, e: Event, held, told_hash: str = None, stem: str = 
     if isinstance(held.value, (int, float)) and not isinstance(held.value, bool) and stem in QUANTITY_STEMS:
         own = [c for c in w.persons[pid].ledger
                if c.firsthand and c.subject == held.subject and c.predicate == held.predicate]
-        if own and w.fixtures.get("knower_hears_true"):
+        if own and not look and w.fixtures.get("knower_hears_true"):
             return LedgerReader(own).belief_among().value
     return lossy_copy(held.value, stem, sel, w.fixtures.get("told_drift_band"), pid, ceiling=w.fixtures.get("condition_scale"))
 
@@ -698,7 +704,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     if notice_arm:
         drawn = []
         for pid, e, ch in fan:
-            band = None if e.kind in TOLD_KINDS else notice(w, pid, e, ch, notice_trail)     # B25.06: a believed word is a telling, no deed SEEN
+            band = None if e.kind in TOLD_KINDS and e.kind != ARGUED_KIND else notice(w, pid, e, ch, notice_trail)     # B25.06: a believed word is a telling, no deed SEEN; a won argument is a deed, drawn as a lost one is
             if band is not None:
                 noticed[(pid, e.id)] = band
             if band != NOTICE_FAILURE:
@@ -1244,7 +1250,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     if o.subject == pid:
                         continue      # B24.34: a look teaches a man no claim about himself (only `holds` names a person: a holder who looks at what he holds)
                     value = _told_value(w, pid, e, o, H(w.world_seed, w.tick, pid, f"look:{e.id}:{o.subject}:{o.predicate}"),
-                                        str(o.predicate).partition(":")[0])
+                                        str(o.predicate).partition(":")[0], look=True)
                 if (pid, o.subject, o.predicate) in ended_cells:
                     continue      # the ending (above) is this call's one claim on the cell
                 key = (o.subject, o.predicate)

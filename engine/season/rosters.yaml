@@ -4549,7 +4549,7 @@ rosters:
       quantity: a claim on a stem of `data/verbs.py: QUANTITY_STEMS`, so an existence reading is not one; other: anything else).
     values: [newest, valence, unshared, unshared_first]
     # v17 NEWS/2: WHAT IS NEVER NEWS, at every arm (`queries/person_q.py::said_of`; never applied to what a lie is picked from). `stems`: a predicate
-    # stem (that something exists). `kinds`: Event kinds named here. `refused`: every kind any row emits on refusal. `own_failed`: a kind only a
+    # stem (that something exists; that it is no more is news). `kinds`: Event kinds named here. `refused`: every kind any row emits on refusal. `own_failed`: a kind only a
     # `Failure` band emits, when the claim is the teller's own deed. The last two are derived off `verb_table.yaml`, never spelt here.
     never_news:
       stems: [exists]
@@ -5713,14 +5713,17 @@ rosters:
       Site:        [condition.band_crossed, site.ruptured]       # B12a.64: a rupture is a Site's standing occasion too (`world_q.CROSSING_KINDS`)
       Proposition: [proposition.uttered]
       # v17 S2 (PROMPTED): rows an act's prompt needed. A writ a `dispatch` wrote is created by `order.given`, not `dispensation.issued`, so it is listed under the
-      # qualified class (asked after `Record`); a wounded man is read, as `Person` is, by the last `body.changed` written about him (hunger and the road write it too);
-      # a place in need or a town complained of by its last `stores.changed` (a person complained of has none); an unfinished site by the `site.built` that began it.
-      # [ASSUMPTION; medium; Jordan to correct; revert: delete the five rows]
+      # qualified class (asked beside `Record`); a wounded man is read, as `Person` is, by the last `body.changed` written about him (hunger and the road write it too);
+      # a place in need, a town complained of or a larder by its last `stores.changed` (a person complained of has none); an unfinished site by the `site.built` that began it;
+      # a worn site by the last thing that wore it (`fabric_news.lowers`).
+      # [ASSUMPTION; medium; Jordan to correct; revert: delete the seven rows]
       Record.dispensation: [order.given]
       Wounded:     [body.changed]
       Needy:       [stores.changed]
       Complaint:   [stores.changed]
+      Larder:      [stores.changed]
       Unfinished:  [site.built]
+      Worn:        [site.ravaged, site.damaged, condition.worn]
 
   # ── B12b.13 (`09_WR_provided_arcs` edit 1; A-47, A-48, L3 clause 1, L5): THE CLOSED REGISTRY OF A PERSON'S PRIVATE TALLIES ──
   tally_axes:

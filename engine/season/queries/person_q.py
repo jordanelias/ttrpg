@@ -2489,14 +2489,16 @@ _NEVER_PREDICATES, _NEVER_STEMS, _NEVER_OWN = _load_never_news(NEVER_NEWS, _verb
 
 
 def _is_news(c) -> bool:
-    """v17 NEWS/2: MAY THE CLAIM BE PASSED ON AS NEWS. `doer` is stamped only where the holder did the deed, so `_NEVER_OWN` reads his own failures."""
-    return not (c.predicate in _NEVER_PREDICATES or str(c.predicate).partition(":")[0] in _NEVER_STEMS
+    """v17 NEWS/2: MAY THE CLAIM BE PASSED ON AS NEWS. `doer` is stamped only where the holder did the deed, so `_NEVER_OWN` reads his own failures. That a thing exists is no news;
+    that it is no more (`exists:<kind>` 0) is."""
+    return not (c.predicate in _NEVER_PREDICATES or (c.value and str(c.predicate).partition(":")[0] in _NEVER_STEMS)
                 or (c.predicate in _NEVER_OWN and c.doer is not None and c.doer == c.holder))
 
 
 def _names_a_person(c) -> bool:
-    """A conclusion (`concluded:<deed kind>`) that states who did it."""
-    return str(c.predicate).partition(":")[0] == _verbs.CONCLUDED_STEM and isinstance(c.value, str)
+    """A conclusion of his OWN (`concluded:<deed kind>`, no chain) that states who did it. One he was only told competes as any news does: it does not outrank what he saw, and an
+    accused man does not lead with the charge against himself."""
+    return str(c.predicate).partition(":")[0] == _verbs.CONCLUDED_STEM and isinstance(c.value, str) and not c.chain
 
 
 def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 0, weigh=None, news: bool = True) -> "Said | None":
@@ -2532,7 +2534,7 @@ def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 
     the newest thing he holds (decided at B09.07, `16_PESSIMIST_SC_B`).
 
     ⚠ v17 NEWS/2: WHAT IS NEVER NEWS (`rosters.yaml: said_slants` `never_news:`, `_is_news`) leaves the pool AFTER the subject's deeds join it whenever anything else is there, and a
-    conclusion that names a person is then picked before anything else, at every arm. `news=False` (a lie's pick, and a reading of what he knows) keeps the whole pool.
+    conclusion of his own that names a person is then picked before anything else, at every arm. `news=False` (a lie's pick, and a reading of what he knows) keeps the whole pool.
 
     ⚠ B11.22 (`08_FI_06` edit 2, `Fixtures.told_pairing` `on`): the pool is also the deeds `subject` DID (`attributed_deeds`: a witness asked about K can say
     `(V, person.died, True)`), and a pick of a `PAIRED_KINDS` deed carries the sighting `deed_doer` pairs it with as `Said.pairing` (`paired_sighting`) -- his own, or
@@ -2598,7 +2600,9 @@ def said_set(claims, subject, fx, teller: "Person | None" = None, *, pick=None, 
     first = picked(claims)
     if not first:
         return ()
-    out, rest, claims_said = list(first), claims, 1      # `n` counts CLAIMS; a claim may be said more than one way
+    # v17 NEWS/2: only the first pick may be what is never news (`said_of`, with nothing else to say); a further choice beside it must be news. A lie's pool is not narrowed.
+    rest = [c for c in claims if _is_news(c)] if pick is said_of else claims
+    out, claims_said = list(first), 1      # `n` counts CLAIMS; a claim may be said more than one way
     while claims_said < n:
         rest = [c for c in rest if not (c.subject == out[-1].subject and c.predicate == out[-1].predicate)]
         nxt = picked(rest)

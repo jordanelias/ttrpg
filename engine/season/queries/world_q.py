@@ -8474,7 +8474,7 @@ def _stamped(q: Question, added: tuple, w: World, classed: tuple = (), named: tu
 def _class_pairs(w: World, o: str, known: frozenset = frozenset()) -> tuple:
     """THE CLASS PAIRS ONE STAMPED ID CARRIES (v12 B25.15, S2A edit 2; C-19, C-28): `(o, <its collection>)`, and for a Record the pair BESIDE it, `(o, Record.<its kind>)` -- the kind the
     WORLD's own record says (`w.records[o].kind`; `opening_set` still never asks, L2), so a row declaring `Record.<kind>` forms on the documents of that kind and no other, and the rows
-    that keep the bare `Record` (`research`) form on every Record as before. Bare first: `loop/resolve.py` reads the first class an id is carried as."""
+    that keep the bare `Record` (`research`) form on every Record as before. Bare first: `loop/resolve.py::_opening_of` asks in this order."""
     cls = _class_as_asker_holds(w, o, known)         # `known`: the asker's own persons (B44.03), so the stamp and `_of_stamped_class` read one class
     if cls == RECORD_CLASS:
         return ((o, cls), (o, record_subclass(w.records[o].kind)))
@@ -8748,8 +8748,9 @@ def contradicted_tellers(w: World, p: Person, since: Optional[tuple] = None) -> 
     tellers of a claim of his on the same cell that `c` disagrees with (`person_q.contradicts`, `record`'s own pairing step) and whose `record(p, teller)` is BELOW NEUTRAL (the
     hearer's reading of the liar, `record`'s owner) are the referents of ONE `claim_landed` question whose `about` is `c`: `tell`, `petition`, `challenge`, `forgive` then form on
     the liar by the ordinary rows. No new deposit, source or Event kind, and nothing is stored: the price of a lie is the hearer's own grading of the teller (CR-83, design §3).
-    The id is its own (`q:liar:<claim>`), so the claim's own Q2 question beside it is neither replaced nor doubled. `[]` for a person who holds no fresh firsthand cell or no
-    telling on it, and at `record_gain` 0, where a contradicted teller reads neutral. ⚠ IT READS `p`'S OWN LEDGER AND WRITES NOTHING."""
+    The id is its own (`q:liar:<claim>`), so the claim's own Q2 question beside it is neither replaced nor doubled. AND, from the other side
+    (v17 NEWS/5), each cell newly TOLD him that his own sighting of this season contradicts raises one about its teller (`q:liar:<the told claim>`). `[]` for a person to whom neither has
+    landed, and at `record_gain` 0, where a contradicted teller reads neutral. ⚠ IT READS `p`'S OWN LEDGER AND WRITES NOTHING."""
     floor = landing_floor(w, since)
     fresh = [c for c in p.ledger if c.firsthand and is_cell(c) and (c.when, c.lap) >= floor]
     heard = [t for t in p.ledger if t.teller is not None and t.teller != p.id and is_cell(t) and (t.when, t.lap) >= floor]
@@ -8767,13 +8768,15 @@ def contradicted_tellers(w: World, p: Person, since: Optional[tuple] = None) -> 
     for c in fresh:
         tellers: list = []
         for t in told:
-            if (t.subject, t.predicate) == (c.subject, c.predicate) and t.teller not in tellers and contradicts(t, c) and caught(t.teller):
-                tellers.append(t.teller)
+            if (t.subject, t.predicate) == (c.subject, c.predicate) and contradicts(t, c) and caught(t.teller):
                 asked.add(t.id)
+                if t.teller not in tellers:
+                    tellers.append(t.teller)
         if tellers:
             out.append(Question(f"q:liar:{c.id}", "claim_landed", tuple(tellers), c.id))
     # v17 NEWS/5: A LIE MET BY WHAT HE ALREADY SAW -- each newly told cell against his belief among his own firsthand claims of it observed no earlier than the season he
-    # heard it (an older sighting may be stale, and an honest teller is not caught over it). A claim stores no time of observation, so a teller's own stale figure is not told apart.
+    # heard it (a sighting of an earlier season may be stale, and an honest teller is not caught over it). A claim stores no time of observation, so neither a teller's own stale figure nor a
+    # change since the hearer looked, this season, is told apart from a lie.
     for t in heard:
         if t.id in asked:
             continue

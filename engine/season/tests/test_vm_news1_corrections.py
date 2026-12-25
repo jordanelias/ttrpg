@@ -30,6 +30,9 @@ def test_a_half_good_look_at_condition_900_never_reports_above_the_scale():
         seen.append(_told_value(w, "p_low", e, _said()))
     assert len(seen) == 100 and max(seen) <= CEIL, max(seen)
     assert any(v != 900 for v in seen), "nothing drifted: the bound is untested"
+    w.persons["p_low"].ledger.append(Claim("c_old", "p_low", "Hh", "condition:granary", 200, 0, "firsthand", 1, "own"))
+    e = SimpleNamespace(degree="Partial", id="e_again", kind="finding.made")
+    assert _told_value(w, "p_low", e, _said()) == 200 and _told_value(w, "p_low", e, _said(), look=True) > 400, "a half-good look showed him what he saw last time, not what is there"
     lies = {held: [s.value for s in lie_said_of([Claim("c", "p_low", "Hh", "condition:granary", held, 0, "firsthand", 1, "own")], "Hh", DEFAULT_FIXTURES)] for held in (500, 900, CEIL)}
     assert max(map(max, lies.values())) <= CEIL and CEIL not in lies[CEIL] and len(lies[500]) == 2, lies
 

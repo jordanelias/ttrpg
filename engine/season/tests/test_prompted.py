@@ -13,7 +13,7 @@ from engine.season.decision.choose import occasion_of
 from engine.season.harness import probes as P
 from engine.season.loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from engine.season.state.attribution import prompt_of
-from engine.season.state.carriers import Act, Claim, Event, Question, Scene, subject_of
+from engine.season.state.carriers import Act, Claim, Event, Question, Scene, Tenure, subject_of
 from engine.season.state.ids import ROOT
 
 SCENE = "sc_prompted"
@@ -92,17 +92,31 @@ def test_a_thing_with_no_opening_event_prompts_nothing():
     assert all(e.causes == [a.id] for e in out), [e.causes for e in out]
 
 
-def test_a_class_the_act_does_not_form_on_prompts_nothing():
-    """One man carried as `Disputant` and `Wounded`: a `challenge` answers his quarrel, not his wound."""
+@pytest.mark.parametrize("beside", ["Wounded", "Person"])
+def test_a_class_the_act_does_not_form_on_prompts_nothing(beside):
+    """One man carried as `Disputant` and as something a wound opens, whichever is stamped first: a `challenge` answers his quarrel, not his wound."""
     w0 = P.tiny_world()
     wound = _opening(w0, "ev_wound", "body.changed", "p_mid")
     origin, dep = _unrelated(w0)
-    q = Question("q", "claim_landed", (), "claim_other", classes=(("p_mid", "Disputant"), ("p_mid", "Wounded")))
+    q = Question("q", "claim_landed", (), "claim_other", classes=(("p_mid", beside), ("p_mid", "Disputant")))
     w, d = _world(w0, q, origin, dep, wound)
     a = Act(id="a_call", actor=ACTOR, verb="challenge", payload={"subject": "p_mid"}, scene=SCENE)
     out = _fold_one(w, d, a)
     assert out and prompt_of(w, a) is None, (prompt_of(w, a), [e.causes for e in out])
     assert all(wound.id not in e.causes for e in out), [e.causes for e in out]
+
+
+def test_a_vacancy_is_opened_by_the_dismissal_that_made_it_and_not_by_an_older_death():
+    """A dismissal closes the holding of the seat, so its Event names that edge's id; the death of an earlier holder names the seat's own."""
+    w0 = P.tiny_world()
+    w0.add_tenure(Tenure("t_dismissed", "p_other", "off_duke", "hold", since=0))
+    death, dismissal = (_opening(w0, eid, "tenure.closed", thing) for eid, thing in (("ev_death", "off_duke"), ("ev_dismissal", "t_dismissed")))
+    origin, dep = _unrelated(w0)
+    q = Question("q", "claim_landed", (), "claim_other", classes=(("off_duke", "Office"),))
+    w, d = _world(w0, q, origin, dep, death, dismissal)
+    a = Act(id="a_fill", actor=ACTOR, verb="confer", payload={"subject": "off_duke", "to": "p_mid"}, scene=SCENE)
+    out = _fold_one(w, d, a)
+    assert out and prompt_of(w, a) == dismissal.id, (prompt_of(w, a), [e.causes for e in out])
 
 
 def test_a_standing_want_prompts_nothing_and_an_unfolded_act_has_none():

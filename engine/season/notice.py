@@ -16,6 +16,7 @@ from .data.verbs import DEED_KINDS, VERB_TABLE, counterparty_of
 from .epistemic import NOTICE_ROLL
 from .queries import cache
 from .queries.inputs import SocialContestInput
+from .queries.world_q import hold_force
 from .state.attribution import causing_act, live_cover
 from .state.carriers import EFFORT, Event, effort_of
 from .state.ids import draw_factory
@@ -45,7 +46,7 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     """THE BAND OF `pid`'s NOTICE OF `e`, admitted by channel `ch` -- a label of the one ladder -- or `None` where the pair is out of scope and deposits as the channel gives it.
 
     SCOPE. A pair draws iff `e` is a deed (`DEED_KINDS`, the kinds a deed Event deposits) and `pid` is neither the doer of the act that caused `e` (read from the act store through
-    `e.causes`; an Event carries no actor), nor the person that act is aimed at (the operand its verb row names as `counterparty`, or asks to be with the doer: the man fought, tended or taught), nor a subject of its changes, nor an end of an edge its changes name (`epistemic._public_edge_ends`: the dismissed, the freed, the robbed). A `public` verb row's deed deposits to the co-present, those the PRECEDENCE HEAD channel (`WITNESS_CHANNELS[0]`,
+    `e.causes`; an Event carries no actor), nor the person that act is aimed at (the operand its verb row names as `counterparty`, or asks to be with the doer: the man fought, tended or taught), nor a subject of its changes, nor an end of an edge its changes name (`epistemic._public_edge_ends`: the dismissed, the freed, the robbed), nor the live holder of the seat it was a contest for (`opposed_by: holder`). A `public` verb row's deed deposits to the co-present, those the PRECEDENCE HEAD channel (`WITNESS_CHANNELS[0]`,
     presence) or his own watch (`WATCH_CHANNEL`, v17 NOTICE/3) admitted, without a draw: the act's publicity is the channel's eligibility. [ASSUMPTION; medium; Jordan to correct: a public deed
     still draws for a person any other later channel admitted -- basis: the source says "to the co-present", and a seat or a document is not presence.]
 
@@ -75,7 +76,10 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
         return None
     if any(c.subject and pid in EP._public_edge_ends(w, c.subject) for c in e.changes):      # last: `_tenure_by_id` scans every tenure
         return None
-    from .seam.wrappers.pool import pool_pair, untrained       # at the call: `seam/` imports this module
+    from .seam.wrappers.sigma import _seat_prize, advantage_sigma       # at the call: `seam/` imports this module
+    from .seam.wrappers.pool import pool_pair, untrained
+    if _seat_prize(row) and (held := hold_force(w, pay.get("subject"))) is not None and held.subject == pid:      # the officer who withstood a dismissal, whose Event changes no edge
+        return None
     fx = w.fixtures
     levels = DIFFICULTY_LEVELS
     base = fx.get("notice_ob")
@@ -89,7 +93,6 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     effort = effort_of(act) if act is not None else 0
     edge = cache.notice_edges(w)[pid]
     if effort:
-        from .seam.wrappers.sigma import advantage_sigma
         edge = edge + advantage_sigma(fx, {EFFORT: effort})
     operands = deed_band_operands(e.degree)       # a deed whose own band the fold knows (B12c.09): the ladder's four labels; a combat degree or none is no band; the one owner is `data/rosters.py`
     inp = SocialContestInput(

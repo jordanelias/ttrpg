@@ -252,6 +252,10 @@ def test_the_man_an_act_is_done_to_does_not_draw_it():
         ev = Event(f"ev_{verb}", e.kind, [], [f"a_{verb}"], w.tick)
         assert N.notice(w, "p_mid", ev, HEAD) is None, f"the man a {verb} was done to drew to notice it"
         assert N.notice(w, "p_low", ev, HEAD) in BANDS, verb
+    w.add_tenure(Tenure("t_kept", "p_mid", "off:kept", "hold", since=0))
+    w.acts.append(Act(id="a_revoke", actor=FORGER, verb="revoke", payload={"subject": "off:kept"}))
+    withstood = Event("ev_withstood", "revocation.resisted", [], ["a_revoke"], w.tick)
+    assert N.notice(w, "p_mid", withstood, HEAD) is None and N.notice(w, "p_low", withstood, HEAD) in BANDS, "the officer who kept his seat drew to notice the attempt on it"
     w.acts.append(Act(id="a_about", actor=FORGER, verb="create_record", payload={"subject": "p_mid"}))
     assert N.notice(w, "p_mid", Event("ev_about", e.kind, [], ["a_about"], w.tick), HEAD) in BANDS
 
