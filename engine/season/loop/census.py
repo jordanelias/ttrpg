@@ -15,16 +15,48 @@ INDIVIDUATION IS A REFUSAL"*): a `dispatch` naming an id the world does not hold
 
 from __future__ import annotations
 
+from ..data import cast
 from ..data.matrix import Step
 from ..queries import world_q
 from ..state.attribution import causing_act
 from ..state.carriers import Person, Rung, Tenure, generated_attributes
+from ..state.containment import ancestry, descendants
 from ..state.gate import Token
+from ..state.ids import draw_factory
 from ..state.world import rung_kind_ascends
 from ..trace_log import TRACE
 # The refusal kind a demand rides on: declared on `dispatch`'s row (`verb_table.yaml`), earned at
 # the fold, and spelled once there.
 from .resolve import PERSON_DEMANDED
+
+
+# -- NAM-1 (v17 W02): WHO A NEW PERSON IS CALLED ------------------------
+def _heritage_at(w, at: str):
+    """THE HERITAGE OF THE CROWD LIVING WHERE A PERSON IS MINTED, or `None`. A crowd is a `Person` at weight > 1 whose
+    residence is in the rung or under it. The heaviest wins, then the first by id; a crowd with no heritage (a guard)
+    says nothing. Where the rung has none under it, its parents are asked in turn, no higher than the territory, so a
+    newcomer at a hearth is their town's. [ASSUMPTION; Jordan to correct]
+
+    ⚠ `04` §A.2's `loop/census` row gives CENSUS *"post-eviction ledgers once; the log for demand kinds"* to read; this
+    reads persons, residence and the containment walk as well. Card NAM-1 asks for the crowd and the row has no other
+    carrier for it (the same kind of gap `census` below names for the act store)."""
+    homes = world_q.residence_of(w)
+    for rung in ancestry(w, at):
+        here = {rung, *descendants(w, rung)}
+        crowds = [p for pid, home in homes.items()
+                  if home in here and (p := w.persons[pid]).is_cohort and p.heritage is not None]
+        if crowds:
+            return min(crowds, key=lambda p: (-p.weight, p.id)).heritage
+        if w.rungs[rung].kind == "territory":
+            break
+    return None
+
+
+def _name_of(world_seed: int, pid: str, heritage: str) -> str:
+    """A function of (seed, person id, heritage) alone: one keyed draw per list, so a longer list moves only its own."""
+    draw = draw_factory(world_seed, lambda: 0)
+    lists = cast.names_of(heritage)
+    return " ".join(draw(pid, f"name.{part}").pick(lists[part]) for part in cast.NAME_PARTS)
 
 
 # -- CENSUS -- shares WITNESS's join (S29) ------------------------------
@@ -98,7 +130,11 @@ def _individuate(w, pid: str, at: str) -> None:
     # `-age_at_build`, i.e. that old at tick 0, and so older by every season the realm has run.
     # `attributes`: the sheet is drawn by the build's own owner (B01a.02), passed to the constructor and not
     # assigned after it; it is a function of (seed, id, key) and never of the tick of the mint.
-    w.persons[pid] = Person(pid, pid, born=w.tick - w.fixtures.get("age_at_build"),
+    # NAM-1: the id is kept; only the shown name and the descent are the crowd's. No crowd there, the id is the name.
+    # `heritage` is so set here as well as at build (`04` §B writes "at world build only"): a constructor argument, as `attributes` is.
+    heritage = _heritage_at(w, at)
+    name = pid if heritage is None else _name_of(w.world_seed, pid, heritage)
+    w.persons[pid] = Person(pid, name, heritage=heritage, born=w.tick - w.fixtures.get("age_at_build"),
                             attributes=generated_attributes(w.world_seed, pid,
                                                             w.fixtures.get("generated_attribute_range")))
     w.rungs[pid] = Rung(pid, "person")

@@ -249,7 +249,7 @@ def _storm_results() -> tuple:
 
 def test_a_fall_back_point_changes_some_battle():
     """B20.01's falsifier (MGR: "a standing order that cannot change an outcome at any of 200 seeds"; P-3 read 1 of 1,500 cells): `storm` against `fall_back_early`
-    (every unit of the played army told to turn at `own_strength` 0.5, set by the `order_unit` verb into the army record), the same field on the same 200 draws, differs in
+    (every unit of the played army told to turn at `own_strength` 0.9, set by the `order_unit` verb into the army record), the same field on the same 200 draws, differs in
     the battle's result at some seed. Control: the same policy replayed on one draw gives the same result (the comparison can see equality), and a draw at which the two
     differ is one at which the order fired (the unit's `report.orders_fired`), so the difference is the fall-back and not a stream shifted. Game state: the module's
     `FieldOutcome` on the input the real fold built from the army record. Lane: season_loop; suite: mb."""

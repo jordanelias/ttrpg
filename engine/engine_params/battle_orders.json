@@ -70,12 +70,12 @@
       "text": "Never fall back: stand to the end."
     },
     {
-      "name": "0.5",
-      "text": "Fall back once the side is down to half its starting strength."
+      "name": "0.9",
+      "text": "Fall back once a unit is down to nine tenths of its starting strength."
     },
     {
-      "name": "0.25",
-      "text": "Fall back once the side is down to a quarter of its starting strength."
+      "name": "0.75",
+      "text": "Fall back once a unit is down to three quarters of its starting strength."
     }
   ],
   "triggers": [

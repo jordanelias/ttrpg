@@ -19,6 +19,7 @@ from __future__ import annotations
 import itertools
 from typing import Any, Callable, Optional
 from ..data.requires import ISSUER_SEAT_KEY
+from ..data.content import order_kinds
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import HEAD_SEATS
@@ -31,7 +32,7 @@ from ..data.requires import (
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS,
+    CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS,
     FACTION_BY_PROP, refusable, refusing_pole, require_member,
 )
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
@@ -77,6 +78,10 @@ _DISPOSAL_KINDS = frozenset(DISPOSAL_EVENTS.values())
 # B27.31: the Event kinds whose claim in a judge's own ledger brings a matter before him docketed -- a docketing, or a sitting fired (`data/verbs.py`).
 DOCKET_PREDICATES = DOCKETING_KINDS | {FIRED_KIND}
 CITABLE_OCCASION = "citable"     # `world_q.OCCASION_TERMS`: the claims and papers a speech on the matter could file
+_ERRAND_VERBS = frozenset(OCCASION_ANSWERS.get("errand", {}).get("answered_by", ()))      # the verbs an errand is answered by (`rosters.yaml: occasion_answers`)
+_ERRAND_ORDER = "send_grain"       # v17 OFFER/4 (F11): the deed of an errand for a place known short of grain, a kind of `order_kinds.yaml`; the other four have no producer here
+if _ERRAND_ORDER not in {o.id for o in order_kinds()}:
+    raise Unspecified(f"`order_kinds.yaml` has no {_ERRAND_ORDER!r}", "order_kinds.yaml", needs="the row, or the errand's order named for another", law="v17 OFFER/4 -- no second list of order kinds (F11)")
 CHARGE_CONJUNCT = "charge"       # the `requires_typed` conjunct name (`verb_table.yaml`) whose `said` is the wrong he holds, not the newest thing about the man
 
 
@@ -138,6 +143,14 @@ def _told_first(p: Person, hearer: "str | None", said: tuple, again: Callable, p
     fresh = tuple(x for x in again([c for c in pool if not known(c) and _is_news(c)]) if x.predicate != SEEN_PREDICATE)      # v17 NEWS/2: nor does what is no news lead
     taken = {x.predicate for x in fresh}
     return (fresh + tuple(x for x in said if x.predicate not in taken))[:len(said)]
+
+
+def _errand_order(p: Person, ops: dict, place: "str | None") -> dict:
+    """An errand's operands: the place, and the order's deed where what he knows the place to lack is grain (another lack, or a man's home, names none)."""
+    if place is None:
+        return ops
+    short = _from_shortfall_about(p, place, "amount", only="grain") is not None or _newest_stores(p, place).get("grain") == 0
+    return {**ops, "dest": place, "deed": _ERRAND_ORDER} if short else {**ops, "dest": place}
 
 
 def _stocked(p: Person, referent: str) -> bool:
@@ -255,6 +268,12 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     if fx.get("body_band_offers"):
         floor = ((fx.get("band_floors") or {}).get("body") or {}).get("withdrawal_only")
         wounded_out = floor is not None and p.body < floor
+    errand_at: dict = {}                # v17 OFFER/4: (man, seat) -> the place his errand is for (`errand_at` stamps)
+    for stamp, name in sorted(q.occasions):
+        if name == "errand_at":
+            man, place, seat = stamp.split(ERRAND_SEP)
+            errand_at.setdefault((man, seat), place)
+    errand_men = {man for man, _ in errand_at}
     for verb, row in sorted(VERB_TABLE.items()):
         if verb in withheld or (cohort_only and verb not in COHORT_MOVES):
             continue
@@ -296,7 +315,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # HOLDS A DOCUMENT OF A NAMED KIND ABOUT HIMSELF -- `conceal` while he holds a cover (#453 §9.3's
         # person-side decline). His own Tenures and own ledger, no World (`holds_own_document`).
         held_kind = HELD_DOCUMENT_DECLINES.get(verb)
-        if held_kind is not None and holds_own_document(p, held_kind):
+        if held_kind is not None and holds_own_document(p, held_kind, (tick, fx.get("challenge_answer_ticks"))):
             continue
         refs = row.referents_of(q)
         # v9 IN-12 step 7 (`rosters.yaml: terms_sourced`): A VERB THAT MAY FORM ON WHAT A HELD WRIT SAYS
@@ -713,6 +732,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                                               records=records, tick=tick)]
             if subject in delivered and subject not in plain:
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in to_of]
+            if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place in need that prompted it (the first by stamp order where the man has several)
+                # an errand's man is ordered only by the seat the errand is for, so no other seat of his sends him with no place
+                bagged = [(st, _errand_order(p, ops, errand_at.get((ops.get("subject"), st)))) for st, ops in bagged
+                          if ops.get("subject") not in errand_men or (ops.get("subject"), st) in errand_at]
             if vocations:                   # IN-12 step 9: one bag per vocation carried (above)
                 bagged = [(st, {**ops, voc_operand: k}) for st, ops in bagged for k in vocations]
             for st, ops in bagged:
@@ -1652,7 +1675,7 @@ def works_plan_read(p: Person, rid: str, kinds: frozenset, tick: int = 0, decay:
     return plan if isinstance(plan, str) else None
 
 
-def holds_own_document(p: Person, kind: str) -> bool:
+def holds_own_document(p: Person, kind: str, window: Optional[tuple] = None) -> bool:
     """DOES `p` HOLD A DOCUMENT OF `kind` WHOSE CONTENT NAMES HIM? -- v9 IN-12 step 10, the read
     `rosters.yaml: held_document_declines` declines a verb on (`conceal` while a cover is held). Person-side
     and World-free (`AX-2`), `held_record_claims`' sources: his OWN live `hold` Tenures and the
@@ -1665,7 +1688,8 @@ def holds_own_document(p: Person, kind: str) -> bool:
     WAS ANSWERED -- a claim on the Record of a kind that answers it (`CHALLENGE_ANSWER_KINDS`: the `accept`, his own or witnessed,
     which a duel fought on it, and so a spent one, always carries), or a `challenge.declined` claim naming its addressee
     (`addressees_of`) deposited after he first read the Record (WITNESS's decline, whose subject is the challenged, not the paper).
-    An answered or declined challenge he still holds declines nothing. Read off his own ledger: World-free, as above."""
+    An answered or declined challenge he still holds declines nothing, nor, with `window` `(this tick, the answer window)`, one he read longer ago than the window: a paper whose other
+    party died, or never heard it spoken, is never answered nor declined. Read off his own ledger: World-free, as above."""
     held = _held_objects(p)
     if not held:
         return False
@@ -1673,12 +1697,12 @@ def holds_own_document(p: Person, kind: str) -> bool:
         if c.subject not in held or content_kind(c) != kind:
             continue
         said = content_said(c)
-        if said and any(v == p.id or (isinstance(v, tuple) and p.id in v) for v in said.values()) and not _challenge_answered(p, c, said):
+        if said and any(v == p.id or (isinstance(v, tuple) and p.id in v) for v in said.values()) and not _challenge_answered(p, c, said, window):
             return True
     return False
 
 
-def _challenge_answered(p: Person, read: Claim, said: dict) -> bool:
+def _challenge_answered(p: Person, read: Claim, said: dict, window: Optional[tuple] = None) -> bool:
     """IS THE HELD DOCUMENT `p` READ AS `read` (a `content:<kind>` claim) AN ANSWERED CHALLENGE, by his own ledger (`holds_own_document`'s B28.06
     step 4)? `False` for any other kind: only a challenge is answered.
 
@@ -1688,6 +1712,8 @@ def _challenge_answered(p: Person, read: Claim, said: dict) -> bool:
         return False
     to = set(addressees_of(said))
     first = min(c.when for c in p.ledger if c.subject == read.subject and content_kind(c) == CHALLENGE_KIND)
+    if window is not None and window[0] > first + window[1]:
+        return True
     # WAR/1: A CALL-OUT LAUGHED OFF (`challenge.failed`) IS CLOSED TO ITS HOLDER -- it reads declined to no one, so without this he would call out nobody again.
     return any((c.subject == read.subject and (c.predicate in CHALLENGE_ANSWER_KINDS or c.predicate == "challenge.failed"))
                or (c.predicate == CHALLENGE_DECLINED_KIND and c.subject in to and c.when > first) for c in p.ledger)
@@ -1731,7 +1757,7 @@ def _from_shortfall_claim(p: Person, q: "Question", name: str, subject=None):
         level is not a lack: a larder at 30 is plenty for three mouths and a famine for thirty, and
         a person cannot know the mouths (`demanded` is a world read).
       * THE PER-PERSON SHORTFALL, as witnessed through item 3b's `body.changed`.
-        (`World._subsistence_shortfall` is no claim at all; the loop reads it only as `short_before`, B12b.40.) That claim is about
+        (`World._subsistence_shortfall` is no claim at all; the loop reads it only as `short_before`, B12b.40, and of the person himself in `world_q.uprooted`.) That claim is about
         a PERSON, so its referent is no rung and a transfer to it refuses (`_eff_transfer`: no
         rung, no transfer). It carries no kind or amount either (`value` is `True`). It is also the
         per-person scale `ED-IN-0255` ruled away from: *"i don't think having lords and guild

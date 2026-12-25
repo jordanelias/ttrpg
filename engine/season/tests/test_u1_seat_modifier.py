@@ -119,7 +119,7 @@ def test_an_unknown_level_name_is_refused(tmp_path, monkeypatch):
         monkeypatch.setattr(rosters, "OFFICES_YAML", path)
         return rosters._load_offices()
 
-    assert len(load(real)["seats"]) == len(real["seats"])                # control: the unchanged file loads
+    assert len(load(real)["seats"]) == len(real["seats"]) + 3            # control: the unchanged file loads, plus SEA-3's three fragment seats
     # B05.99 re-pin (B05.23 authors `modifier: minor` on the seven bench seats; was "no shipped row authors one at landing"):
     # the planted row is the first seat that authors none, so each planted value is the only thing that differs
     assert {r["id"] for r in real["seats"] if r.get("modifier")} == BENCH_SEATS

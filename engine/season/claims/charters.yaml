@@ -1,0 +1,29 @@
+# CHARTERS AND DECREES PEOPLE HOLD (v17 CLM-1: K07a). Each row is a document: a `dispensation` Record held by one of the cast from the start, which its
+# holder can copy (`forge`). The seeder gives the holder no claim of what it says, so nothing yet offers them to read it or hand it on. `terms` is what it
+# concerns. `to` is empty: nobody is ordered by a charter. The sentence each says is in its `source:`; a Record has no text field.
+# [ASSUMPTION; Jordan to correct: every document, holder and sentence; canon does not state that any of these papers exists.]
+claims:
+  - id: charter_himmelenger
+    holders: [NPC-021]
+    record: {kind: dispensation, content: {terms: set_s_036, to: [], at: null, force: null}}
+    source: "Himmelenger and its lands are the Church's, free of tax. canon/03_canonical_timeline.md, the Altonian containment grant. [ASSUMPTION; Jordan to correct]"
+  - id: title_hafenmark
+    holders: [NPC-050]
+    record: {kind: dispensation, content: {terms: duchy_hafenmark, to: [], at: null, force: null}}
+    source: "The duchy of Hafenmark is held by the house that earned it in the Secession, and no other may set it aside. canon/03 The Settlement. [ASSUMPTION; Jordan to correct]"
+  - id: title_varfell
+    holders: [NPC-052]
+    record: {kind: dispensation, content: {terms: duchy_varfell, to: [], at: null, force: null}}
+    source: "The duchy of Varfell keeps its territorial independence under the Crown. canon/03 The Settlement. [ASSUMPTION; Jordan to correct]"
+  - id: title_valorsmark
+    holders: [NPC-020]
+    record: {kind: dispensation, content: {terms: duchy_valorsmark, to: [], at: null, force: null}}
+    source: "Valorsmark goes with the crown of the first Almqvist, earned by their deeds in the war. canon/03 The First Almqvist. [ASSUMPTION; Jordan to correct]"
+  - id: decree_guild_licence
+    holders: [NPC-084]
+    record: {kind: dispensation, content: {terms: r_valoria, to: [], at: null, force: null}}
+    source: "The Crown licenses the Guild to order its trades in the realm. CN 09 §10 (branch claude/hopeful-heisenberg-8v2k8d). [ASSUMPTION; Jordan to correct]"
+  - id: oath_of_the_order
+    holders: [NPC-070]
+    record: {kind: dispensation, content: {terms: off_king, to: [], at: null, force: null}}
+    source: "The Order is sworn to the office of the sovereign and not to a bloodline. canon/03 Key Figures (Grandmaster). [ASSUMPTION; Jordan to correct]"

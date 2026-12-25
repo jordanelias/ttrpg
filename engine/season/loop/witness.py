@@ -14,6 +14,7 @@ fails if it does.
 from __future__ import annotations
 
 from dataclasses import replace
+from typing import Optional
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, Degree
 
@@ -63,6 +64,7 @@ from ..state import ledgers
 from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
 from .resolve import _milli
+from .sides import bargained_with
 from ..seam.wrappers.sigma import bench_reading, topic_of
 from .effects_information import FORCE_KEY        # B28.06: a challenge's `force`, the writ's key (`_eff_issue`, `_eff_challenge`)
 _ORDINAL_OF = {label: DEGREE_ORDINAL[d] for d, label in DEGREE_LABEL.items()}   # B28.06: a band's label -> its ladder ordinal (the ladder owner's two maps, joined)
@@ -116,6 +118,28 @@ def addressee_reads(rec, pid: str, verb) -> bool:
     if _peace_letter(rec, verb):     # BONDS/4 (v17): the one covenant that is sent
         return addressed_to(rec.subject_matter, pid)
     return verb in READ_TO_ADDRESSEE.get(rec.kind, ()) and addressed_to(rec.subject_matter, pid)
+
+
+def letter_taker(w, sender: str, addressee: str, rid: str) -> Optional[str]:
+    """NOTICE/4 (v17 change 18): WHO READS LETTER `rid` IN THE ADDRESSEE'S PLACE, or `None` where it arrives. The road is the writer's to the addressee's
+    (`world_q.route`); the first settlement on it held by a third person whose faction is at war with the writer's is where it can be taken, once, at
+    `Fixtures.intercept_chance`, on the writer's stream keyed `intercept:<record id>`. No road, or no such holder, takes no draw. The paper does not move."""
+    chance = float(w.fixtures.get("intercept_chance"))
+    if not 0.0 <= chance <= 1.0:
+        raise ValueError(f"intercept_chance {chance} is not a chance in [0, 1] (H-1841)")
+    a, b = world_q.place_of(w, sender), world_q.place_of(w, addressee)
+    found = world_q.route(w, a, b) if a and b else None
+    if not found or not found[0]:
+        return None
+    ours = world_q.faction_of(w, sender)
+    for place in found[0]:
+        held = world_q.governing_hold(w, place)
+        holder = held.subject if held is not None else None
+        theirs = world_q.faction_holding(w, holder) if holder in w.persons and holder not in (sender, addressee) else None
+        if ours and theirs and world_q.at_war(w, ours, theirs):
+            taken = draw_factory(w.world_seed, lambda: w.tick)(sender, f"intercept:{rid}").random() < chance
+            return holder if taken else None
+    return None
 
 
 def _peace_letter(rec, verb) -> bool:
@@ -889,6 +913,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # Event's fan through `DELIVERY_CHANNEL` (`document_key`: he knows it by a document's business, `told_by`), so the content deposit below gives him what it
     # says (`addressee_reads`). Appended after the fan and the purview append, so every earlier deposit lands as before; the Record stays in its maker's hand
     # (ED-IN-0292 (1)). Not under `total`, where everyone is in the fan already.
+    # NOTICE/4: an addressee this block would add can be forestalled -- `letter_taker` gives the text to the holder of an enemy's land on the road instead. One a channel had already admitted reads it as before.
+    taken: dict = {}      # NOTICE/4: (the person who took a letter on the road, Event id) -> its Record id, read by the content deposit
     if mode != "total":
         admitted = {(pid, e.id) for pid, e, _ch in fan}
         for e in events:
@@ -899,9 +925,15 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 if w.first_event_naming(rec.id).id != e.id:      # ED-FA-0059: the MAKING is delivered; a later hand-over reaches him only if he is there
                     continue
                 for aid in addressees_of(rec.subject_matter):
-                    if aid in w.persons and (aid, e.id) not in admitted:
-                        admitted.add((aid, e.id))
-                        fan.append((aid, e, DELIVERY_CHANNEL))
+                    if aid not in w.persons or (aid, e.id) in admitted:
+                        continue
+                    reader = letter_taker(w, _h, aid, rec.id)      # NOTICE/4: taken on the road, it is read by that land's holder and not by him
+                    if reader is not None:
+                        taken[(reader, e.id)] = rec.id
+                    reader = reader or aid
+                    if (reader, e.id) not in admitted:
+                        admitted.add((reader, e.id))
+                        fan.append((reader, e, DELIVERY_CHANNEL))
     # B28.08 (S1-D §4; A-81, the Folded line (4); `rosters.yaml: pledge_sourced`): A REFUSED PLEDGE REACHES THE PERSON THE PROPOSITION NAMES, WHERE HE IS PRESENT. The lost draw of a verb that gives
     # one's word to a Proposition (`commitment.failed`) is a deed done in a room, and the man the Proposition's `value` names -- the asker, whose terms these were -- who stands in it learns he
     # was refused whether or not the notice draw let him see it (the draw drops a bystander who failed it from the fan; this puts him back, as a witness of the room). A person the fan
@@ -934,6 +966,19 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if issuer is not None and issuer != act.actor and (issuer, e.id) not in admitted:
                 admitted.add((issuer, e.id))
                 fan.append((issuer, e, DELIVERY_CHANNEL))
+    # v17 REFUSE/4: A BARGAIN'S ANSWER IS KNOWN TO THE MAN WHO GAVE IT. The keeper of the other place (`sides.bargained_with`) stood opposite in the roll, so an Event of a prize `opposed_by: keeper` that
+    # carries his answer (struck or declined) joins the fan for him wherever he stands, as an answered writ does for its issuer. A bargain he agreed to that his stock could not cover reads refused, and is not put to him. Appended last; not under `total`.
+    # [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
+    if mode != "total":
+        admitted = {(pid, e.id) for pid, e, _ch in fan}
+        for e in events:
+            act = self.act_of.get(e.id)
+            keeper = bargained_with(w, act)
+            if keeper is None or e.degree is None or e.kind not in VERB_TABLE[act.verb].emits_at(e.degree):
+                continue
+            if keeper != act.actor and (keeper, e.id) not in admitted:
+                admitted.add((keeper, e.id))
+                fan.append((keeper, e, DELIVERY_CHANNEL))
     # THE CAP, ONE BODY FOR EVERY DEPOSIT THAT CAN FILL A LEDGER: the fan's, and since v9 FI-03 the found
     # deposit after it (one rule, two callers -- the loop below called it inline until then).
     def _cap(p, w=w, token=token, cap=cap) -> None:
@@ -1319,7 +1364,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # whoever learns it was made, by whatever channel admitted him (the chronicle's `told_by` witness learns them with
         # the news, at that source); a covenant's do not (its verb is not listed).
         for holder, rec in ((newly_held.get(e.id) or {}) if only is None else {}).values():
-            if holder != pid and not addressee_reads(rec, pid, made_by.get(rec.id)):
+            if holder != pid and not addressee_reads(rec, pid, made_by.get(rec.id)) and taken.get((pid, e.id)) != rec.id:
                 continue
             pred = f"{content_stem}:{rec.kind}"
             said = content_value(rec.subject_matter)

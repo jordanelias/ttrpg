@@ -40,7 +40,7 @@ from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over
 from ..data import rosters
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
-    CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, VERB_TABLE, act_key, align, align_choice, choice_values,
+    CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, VERB_TABLE, WRIT_ANSWERS, act_key, align, align_choice, choice_values,
     counterparty_of, prize_step,
 )
 from ..gaps import Unspecified
@@ -50,7 +50,7 @@ from ..data.matrix import Step
 from ..queries.person_q import (
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
-    holders_named,                                   # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, believed_holder_claim, heard_dead, holders_named,                  # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     WRIT_ANSWERED_KINDS,                             # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number
@@ -158,6 +158,11 @@ def _bounded(v: float, clamp: bool) -> float:
     return max(-STANCE_MAX, min(STANCE_MAX, v)) if clamp else v
 
 
+#: The kinds that say a seat changed hands (`person_q`, derived off the rows): news newer than a `held_by` claim outdates it. Less a kind emitted at a band that writes
+#: nothing (`appointment.resisted`, `succession.contested`): the try was lost, and whoever held the seat holds it still.
+HOLD_NEWS = (HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS) - {k for r in VERB_TABLE.values() for d, ks in r.emits_by_degree.items() if not r.writes_by_degree.get(d) for k in ks}
+
+
 def _holders_of(p: Person, seat: str, memo: Optional[dict]) -> tuple:
     """`holders_named` of `seat` off `p`'s own ledger, cached in `memo` under `("holders", seat)`."""
     if memo is None:
@@ -166,6 +171,28 @@ def _holders_of(p: Person, seat: str, memo: Optional[dict]) -> tuple:
     if named is None:
         named = memo[("holders", seat)] = holders_named(p.ledger, seat)
     return named
+
+
+def _sender_of(p: Person, seat: str, memo: Optional[dict]) -> str:
+    """WHO `p` BELIEVES HOLDS `seat`, THE SEAT THAT SENT HIM A WRIT (ED-FA-0059), or the seat id where he believes nobody else does. His newest `held_by` claim on it says so (it lands with the news of an
+    appointment, and `holders_named` alone names the one who appointed beside the one appointed, in id order), unless he has heard since that the seat changed hands (then
+    `holders_named` over that later news alone answers: the older news still names whoever made the last appointment) or that the holder died (then nobody does)."""
+    sender = None if memo is None else memo.get(("sender", seat))
+    if sender is None:
+        said = believed_holder_claim(p, seat)
+        if said is None:
+            held = _holders_of(p, seat, memo)
+        else:
+            key = (said.when, said.lap)
+            since = [c for c in p.ledger if (c.when, c.lap) > key]
+            if any(c.subject == seat and c.predicate in HOLD_NEWS for c in since):
+                held = holders_named(since, seat)
+            else:
+                held = () if heard_dead(p.ledger, said.value, key) else (said.value,)
+        sender = next((h for h in held if h not in (None, p.id)), seat)
+        if memo is not None:
+            memo[("sender", seat)] = sender
+    return sender
 
 
 def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = None) -> str:
@@ -180,7 +207,7 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     # ED-FA-0059: an answer to a writ is regarded toward whoever HIS OWN ledger names as holding the seat that sent it (else the seat id), not toward the paper.
     sent_by = (getattr(c, "operands", None) or {}).get(ISSUER_SEAT_KEY)        # a bare stand-in candidate carries no operands
     if sent_by is not None:
-        return next((h for h in _holders_of(p, sent_by, memo) if h != p.id), sent_by)
+        return _sender_of(p, sent_by, memo)
     # B10.69 (`17_CENSUS_C1A_02` W4, carrying B10.11's omission): at `beneficiary` the regard is read toward the person the act is done FOR
     # (`beneficiary_of`: the row's `beneficiary:` carrier, `to` reading the candidate's `to` operand), not its subject. A row declaring `none`,
     # one whose carrier did not bind, and one whose beneficiary is the actor himself (`actor`) read the subject, so those rows are `declared`'s.
@@ -1384,11 +1411,14 @@ def pack_scenes(p: Person, ranked: list, n_scenes: int, fx: "Fixtures", mint,
         """Consecutive runs of `cands`, each filling at most `width` interaction slots (a Candidate at effort `e`
         fills `1 + e`, `Scene.slots`'s own count). With every effort 0 this is the slice by `width`.
         NO MIXED SCENE (B34.10): a management order is a run of its own, so it never makes a priced scene free
-        and never rides in one at a price. With `orders` empty the extra test never fires."""
+        and never rides in one at a price. With `orders` empty the extra test never fires.
+        ONE ANSWER A SCENE (ED-FA-0059, ORDERS/3): `settle_answers` leaves a reading (`construe`) beside an answer to the same writ. One scene folds
+        before anything in it is witnessed, so both would stand; a scene apart (`scenes_per_lap` 1), the first is in his ledger and the fold's `awaiting` refuses the second."""
         runs, cur, used = [], [], 0
         for c in cands:
             need = 1 + (c.operands or {}).get(EFFORT, 0)
-            if cur and (used + need > width or c.verb in orders or cur[0].verb in orders):
+            twice = c.verb in WRIT_ANSWERS and any(x.verb in WRIT_ANSWERS and x.subject == c.subject for x in cur)
+            if cur and (used + need > width or twice or c.verb in orders or cur[0].verb in orders):
                 runs.append(cur)
                 cur, used = [], 0
             cur.append(c)

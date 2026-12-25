@@ -2738,7 +2738,7 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
         "compliance.failed", "defiance.failed", "citation.lapsed",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
-        "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined"}, (
+        "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "exchange.declined"}, (
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]
@@ -8953,6 +8953,9 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          # R04.c5 B28.06: `challenge` IS contested (`a standing`: a drawn call-out against the challenged man; Failure writes nothing), drawn
                          "challenge": "a standing",
                          "warrant": "a standing",
+                         # v17 REFUSE/4: `exchange` IS contested (`a bargain`: the man who holds the other place may say no), measured by
+                         # `test_in33_exchange.py::test_refuse4_a_declined_offer_moves_nothing_and_a_struck_one_moves_both_stores` over 120 seeds
+                         "exchange": "a bargain",
                          # B23.04: `seize_place` IS contested (`a task`: shape (b)), measured by `test_b23_04_seize_place.py::test_seize_place_bands_spread`;
                          # v12 B26.10, B26.11 (R04.c7): `destroy_record` and `seize` ARE contested (`a task`: shape (b), the paper burned or taken by the band), measured by
                          # `test_vm_mat_d_paper.py::test_a_paper_is_not_destroyed_at_failure` and `::test_a_seized_account_is_cited_by_the_seizer` at each band
@@ -9174,7 +9177,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     from .test_task_draw import _load
     armed = {v for v, r in GRADED_TASKS.items() if r.get("armed_by") == "task_draw_arm"}
     assert armed == {
-        "carry", "commit", "conceal", "covenant", "craft", "create_record", "exchange", "forge", "forgive", "marshal", "reconstruct",
+        "carry", "commit", "conceal", "covenant", "craft", "create_record", "forge", "forgive", "marshal", "reconstruct",     # v17 REFUSE/4: `exchange` left, contested by the other holder
         "recruit", "requisition", "restore", "survey", "tend", "thread_read", "transfer", "work",
         "assign_troops", "disband_unit", "discharge_troops", "form_unit", "order_unit",     # R04.c4/2 (PR #750): the levy's and the unit's acts are drawn
         "comply", "evade / defy",                                                           # R04.c3 (PR #752): B28.03, obeying and defying a writ are drawn
@@ -9185,7 +9188,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     for v in BOOKKEEPING_VERBS:
         assert v not in contested and v not in drawn, f"the bookkeeping row {v!r} is graded"
         checked += 1
-    # An exact set, not a floor: rows leave this class one at a time as each is typed and drawn (B28.03, B28.08, B28.09, B22's military verbs). `pardon` rejoined it undrawn (Jordan 2026-12-24).
+    # An exact set, not a floor: rows leave this class one at a time as each is typed and drawn (B28.03, B28.08, B28.09, B22's military verbs). `pardon` rejoined it undrawn (v17 L6 (ED-FA-0080)).
     assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"convene", "declare", "dispatch", "knot", "open_case", "pardon", "petition"}, sorted(BOOKKEEPING_VERBS)
     # Planted: a writing row in no class is refused at load (the loader's class refusal, 18-A gate 6).
     unclassed = next(v for v in BOOKKEEPING_VERBS if VERB_TABLE[v].writes)

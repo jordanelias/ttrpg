@@ -39,6 +39,12 @@ def load() -> dict:
     return geography()
 
 
+def ruins() -> frozenset:
+    """MAP-1: the codes of the settlements the file marks `unpeopled` (the Southernmost's ruins): a rung and its ground Site, with nobody to house, feed, tax or be
+    ruled there. The one reading of the flag."""
+    return frozenset(sid for sid, row in (geography().get("settlements") or {}).items() if row.get("unpeopled"))
+
+
 def settlement_neighbours(geo: Optional[dict] = None) -> dict:
     """B12b.02 (CP-T10-01): `{settlement geography id: tuple of the ids it borders, sorted}`, read off the file's `settlement_adjacency:`
     edges (`from`/`to`) and made UNDIRECTED, as `adjacent_territories` does for the territories. The edge `type:` is not read: what an

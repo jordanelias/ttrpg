@@ -690,7 +690,7 @@ def _proceeding_ending(resolution: "Resolution | None") -> tuple:
 def _refusal_degree(row: "VerbRow", degree):
     """B07.10: the band a REFUSAL Event carries. A task row (`draw_kinds` set) is drawn before its write is known, so a
     refusal after the draw is a precondition failed, not an outcome: `None`, as `_admits`'s and `_refuse_party_gap`'s refusals
-    carry none. A contested row keeps its band (unchanged). The `draw` clause's `<verb>.failed` keeps its band (an outcome)."""
+    carry none. A contested row keeps its band, unless no band could have carried it (`refuse`'s `impossible`). The `draw` clause's `<verb>.failed` keeps its band (an outcome)."""
     return None if row.draw_kinds else degree
 
 
@@ -704,21 +704,29 @@ def _no_band_carries(w: "World", a: Act, row: "VerbRow", resolution: "Resolution
     question does not arise. An act that no roll could have carried is refused, never reported as lost: the fold already refuses it on a won roll, and this asks
     the same judge. Every band is asked, not Success alone: `seize_place` may break a garrison's works at Partial where its seizer can take no title.
 
-    COMPUTED, NEVER PERFORMED: an effect returns its write and does not make it, and `effect_body_observed` refuses one whose body does.
-
     A ROLL IS LOST where its band writes nothing and says what Failure says: the row's `draw` clause (a drawn task), or Failure's own kinds (`seize`'s Partial
-    too). A band that writes (`petition_carried`'s lost draw among them) has its effect run by the fold, and it declines for itself. A verb `write_optional`
-    names is not asked: its decline is no refusal.
-
-    ⚠ THE BOUND: only the effect's own decline is seen. A write the GATE would have refused (`NotYours`, or a subject that would not have moved) is known
-    only by making it, so such an act still reads as lost."""
+    too). A band that writes (`petition_carried`'s lost draw among them) has its effect run by the fold, and it declines for itself."""
     degree = resolution.degree if resolution is not None else None
-    if degree not in DEGREE_LABEL.values() or not row.writes or a.verb in WRITE_OPTIONAL:
+    if degree not in DEGREE_LABEL.values():
         return None
     if row.draw_kinds:
         if task_share(degree) != 0 or a.verb in PETITION_CARRIED:
             return None
     elif row.writes_at(degree) or row.emits_at(degree) != row.emits_at(_FAILURE):
+        return None
+    return _no_band_writes(w, a, row, resolution)
+
+
+def _no_band_writes(w: "World", a: Act, row: "VerbRow", resolution: "Resolution | None") -> "Change | None":
+    """The judge `_no_band_carries` asks: the effect's decline where it declines at every band that writes, or `None`. A verb `write_optional` names is not asked: its
+    decline is no refusal. Nor is an act dealt by a sitting (`VerbRow.dealt_by_sitting`): the room sat, so its loss is a loss, and a refusal would tell the
+    questioner that a prisoner he failed to move had nothing to confess.
+
+    COMPUTED, NEVER PERFORMED: an effect returns its write and does not make it, and `effect_body_observed` refuses one whose body does.
+
+    ⚠ THE BOUND: only the effect's own decline is seen. A write the GATE would have refused (`NotYours`, or a subject that would not have moved) is known
+    only by making it, so such an act still reads as lost."""
+    if resolution is None or resolution.degree not in DEGREE_LABEL.values() or not row.writes or a.verb in WRITE_OPTIONAL or row.dealt_by_sitting():
         return None
     declined = None
     for band in (DEGREE_LABEL[d] for d in (Degree.SUCCESS, Degree.PARTIAL, Degree.OVERWHELMING)):
@@ -814,10 +822,11 @@ def _fold(self, w: "World", token: Token, a: Act,
     def ev(kinds, changes=None):
         return _act_events(self, w, a, kinds, changes, _degree, tuple(verdict.observed) + looked + _shown, _sitting, formed_by=formed)
 
-    def refuse(kinds, why=()):
-        # B07.10: a refusal is a precondition failed, never an outcome (04 §C.4), so a task act's refusal carries no band.
+    def refuse(kinds, why=(), impossible=False):
+        # B07.10: a refusal is a precondition failed, never an outcome (04 §C.4), so a task act's refusal carries no band. Nor does an `impossible` contested act's, one no band could have
+        # carried (REFUSE/1): with a band the driver would read a lost contest and let him try the same impossible act again every lap (`loop/driver.py`, S-R03.01).
         # S-R04.c6.01: `why` -- the reads a declined effect gave as its reason (`Change.why`) -- rides the Event after the reads that admitted it.
-        return _act_events(self, w, a, kinds, None, _refusal_degree(row, _degree), tuple(verdict.observed) + tuple(why), _sitting, formed_by=formed)
+        return _act_events(self, w, a, kinds, None, None if impossible else _refusal_degree(row, _degree), tuple(verdict.observed) + tuple(why), _sitting, formed_by=formed)
 
     # §E2's first two steps, THROUGH THE ONE OWNER (`_admits`): `resolve()`'s contest branch never
     # enters this function, so written out here they would be skipped there.
@@ -832,7 +841,7 @@ def _fold(self, w: "World", token: Token, a: Act,
     # REFUSE/1: AN ACT NO ROLL COULD HAVE CARRIED IS REFUSED ON A LOST ONE TOO, with the write clause's kinds and the effect's reason, as on a won one below.
     _declined = _no_band_carries(w, a, row, resolution)
     if _declined is not None:
-        return refuse(_demand_earned(w, a, row.refusal_for(WRITE_CLAUSE), False) or (FOLD_REFUSED,), _declined.why)
+        return refuse(_demand_earned(w, a, row.refusal_for(WRITE_CLAUSE), False) or (FOLD_REFUSED,), _declined.why, impossible=True)
     # B07.05 (18-A "The resolution, decided" 4, A-81): A LOST DRAW WRITES NOTHING AND EMITS THE ROW'S `draw` CLAUSE. A drawn
     # `task` row at a band whose share is zero (`task_share`, `rosters.yaml: task_fraction`; no band named here) folds to its
     # keyed `emits_on_refusal` clause `draw` (`<verb>.failed`), stamped with the band, before any effect runs: the act was
@@ -931,7 +940,8 @@ def _fold(self, w: "World", token: Token, a: Act,
                                chose="emit the refusal, not the success",
                                alternatives=["emit `emits:` anyway (publishes an event for a "
                                              "state change that did not happen)"])
-                return refuse(_demand_earned(w, a, row.refusal_for(WRITE_CLAUSE), False) or (FOLD_REFUSED,), carried.get("why", ()))
+                return refuse(_demand_earned(w, a, row.refusal_for(WRITE_CLAUSE), False) or (FOLD_REFUSED,), carried.get("why", ()),
+                              impossible=not row.draw_kinds and _no_band_writes(w, a, row, resolution) is not None)
         # ⚠ H-143 (B03.76): THE GATE'S REFUSAL EMITS TOO, `04 §C`'s row *"a refusal emits, never
         # raises"* (MECHANICAL). `NotYours` is F3's judgment that the write is not the actor's; a
         # precondition that admitted what the gate then refuses would end the season here, where
@@ -1636,8 +1646,8 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
     # ⚠ A PARTY-GAP IS A REFUSAL HERE, NOT A RAISE (M4). `seam/contest.py`'s S39.1 -- *"claimant[]
     # is PERSONS, ALWAYS"* -- refuses an EMPTY list exactly as it would a wrong-shaped one
     # (`if not claimants: raise Forbidden(...)`), which every verb before M4 never triggered:
-    # `sides_of`'s non-`mass_battle` branch always seeds `_parties` with `a.actor`, so it is
-    # never empty. `march`'s army-muster branch genuinely CAN be -- an actor with no seat, or an
+    # `sides_of`'s non-`mass_battle` branch seeds `_parties` with `a.actor`, so it is empty only for
+    # a bargain with nobody to answer it (REFUSE/4, `opposed_by: keeper`). `march`'s army-muster branch genuinely CAN be -- an actor with no seat, or an
     # origin that musters nobody -- and that is `march`'s own eligibility/effects question
     # (`ED-IN-0279` clause (a)), not an instrument defect. Refusing it the same way `_admits`'s
     # ineligibility already does, rather than letting `contest()`'s hard raise escape a caller

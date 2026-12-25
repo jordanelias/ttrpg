@@ -37,7 +37,8 @@ from engine.season.decision.options import opening_set
 from engine.season.harness import probes as P
 from engine.season.loop.effects import EFFECTS
 from engine.season.loop.driver import SeasonDriver, mint_token, resolvable_verbs
-from engine.season.state.carriers import Act, Claim, Question, View
+from engine.season.seam.contest import Resolution
+from engine.season.state.carriers import Act, Claim, Question, Tenure, View
 from engine.season.state.gate import NO_CHANGE
 
 from .test_in53_vacancy_need import _sig
@@ -90,10 +91,11 @@ def _at_resolve(hh=None, s=None):
 
 
 def _fold(w, d, **over):
+    """The act folded where the other holder agreed (REFUSE/4: a contested act carries its band)."""
     payload = {"subject": "S", "from": "Hh", "to": "S", "kind": "grain", "amount": 2,
                "return_kind": "salt", "return_amount": 1, **over}
     out = d._fold(w, mint_token(w, WriteClass.ACTS),
-                  Act(id="ex", actor="p_low", verb=VERB, payload=payload))
+                  Act(id="ex", actor="p_low", verb=VERB, payload=payload), Resolution("Success", {}))
     return [e.kind for e in out]
 
 
@@ -101,9 +103,7 @@ def _stores(w):
     return {r: dict(w.rungs[r].stores) for r in ("Hh", "S")}
 
 
-def test_in33_b_an_exchange_moves_both_sides_and_conserves_each_kind(monkeypatch):
-    from engine.season.loop import resolve as _resolve_mod      # `exchange` is a drawn row: the end stores follow the band, so plant it (a Success, `exchange_terms` 1000) rather than ride one seed's draw
-    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
+def test_in33_b_an_exchange_moves_both_sides_and_conserves_each_kind():
     w, d = _at_resolve(s={"grain": 32, "salt": 40})                      # B12c.16: what comes back is the other side's prices' (`price_of`, over S and the hearth under it: 40 grain with Hh's 8, 40 salt), equal, so 2 grain is 2 salt
     before = _stores(w)
     kinds = _fold(w, d)
@@ -247,7 +247,7 @@ def test_in33_e_only_a_whole_positive_amount_moves_stock_on_either_side(side, va
     payload = {"subject": S.GRANARY, "from": S.GRANARY, "to": S.HUNGRY, "kind": "grain", "amount": 1,
                "return_kind": "salt", "return_amount": 1, side: value}
     out = d._fold(w, mint_token(w, WriteClass.ACTS),
-                  Act(id="ex_whole", actor=S.STEWARD, verb=VERB, payload=payload))
+                  Act(id="ex_whole", actor=S.STEWARD, verb=VERB, payload=payload), Resolution("Success", {}))
     kinds = [e.kind for e in out]
     stores = {r: dict(w.rungs[r].stores) for r in (S.GRANARY, S.HUNGRY)}
     before = {r: dict(control.rungs[r].stores) for r in stores}
@@ -258,3 +258,165 @@ def test_in33_e_only_a_whole_positive_amount_moves_stock_on_either_side(side, va
         assert REFUSED in kinds and MADE not in kinds, (side, value, kinds)
         assert stores == before, (side, value)
         assert w.content_hash() == control.content_hash(), (side, value)
+
+
+# (f) v17 REFUSE/4: THE OTHER SIDE IS ASKED --------------------------------------------------------------
+
+LORD = "p_high"
+
+
+def _market(seed=0, lord=LORD, **fx):
+    """`tiny_world` at RESOLVE, `S` held by `lord` (nobody where None), who stands at `D`, out of sight of the trader's hearth."""
+    fixtures = DEFAULT_FIXTURES
+    for k, v in fx.items():
+        fixtures = fixtures.sweep(k, v)
+    w = P.tiny_world(fixtures)
+    w.world_seed = seed
+    if lord is not None:
+        w.add_tenure(Tenure("t_hold_S", lord, "S", "hold", since=0))
+    for t in w.persons[LORD].tenures:
+        if t.kind == "contain" and t.live:
+            t.until = 0
+    w.add_tenure(Tenure("t_lord_at_D", LORD, "D", "contain", since=0))
+    w.step = Step.RESOLVE
+    w.rungs["Hh"].stores, w.rungs["S"].stores = {"grain": 20}, {"grain": 20, "salt": 40}
+    return w, SeasonDriver(w)
+
+
+def _offer(w, d, actor="p_low", **over):
+    """One offer put through the contest, as RESOLVE does: the Events."""
+    act = Act(id="offer", actor=actor, verb=VERB, payload={"subject": "S", "from": "Hh", "to": "S", "kind": "grain", "amount": 2, "return_kind": "salt", "return_amount": 1, **over})
+    d.acts = [act]
+    return act, d._contest(w, mint_token(w, WriteClass.ACTS), act, [VERB_TABLE[VERB].contests], 3)
+
+
+def test_refuse4_two_stores_neither_of_which_is_his_do_not_swap():
+    w, d = _market()
+    w.add_tenure(Tenure("t_away", "p_other", "D", "contain", since=0))
+    for t in w.persons["p_other"].tenures:
+        if t.kind == "reside" and t.live:
+            t.until = 0
+    before = _stores(w)
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="x", actor="p_other", verb=VERB, payload={
+        "from": "Hh", "to": "S", "kind": "grain", "amount": 2, "return_kind": "salt", "return_amount": 1}), Resolution("Success", {}))
+    assert [e.kind for e in out] == [REFUSED] and out[0].observed[-1].predicate == "keeps:p_other", out[0].observed
+    assert _stores(w) == before
+
+
+@pytest.mark.parametrize("lord", [None, "p_low"])
+def test_refuse4_a_store_nobody_else_holds_has_nobody_to_bargain_with(lord):
+    """No holder at all, or the trader himself: refused, nothing moves. CONTROL: held by another man it is dealt a band."""
+    w, d = _market(lord=lord)
+    before = _stores(w)
+    _, out = _offer(w, d)
+    assert [e.kind for e in out] == [REFUSED] and out[0].degree is None and _stores(w) == before
+    w, d = _market()
+    _, out = _offer(w, d)
+    assert out[0].degree is not None, out
+
+
+def _odds(ask, **fx):
+    """The dealt odds `(declined, partial, success, overwhelming)` of an offer of 2 grain for `ask` salt by an able trader to a holder easily persuaded."""
+    from engine.season.seam.wrappers.sigma import odds_of
+    w, _ = _market(**fx)
+    for who, n in (("p_low", 7), (LORD, 1)):
+        w.persons[who].attributes = dict.fromkeys(("attr.mind.acuity", "attr.social.charisma"), n)
+    return odds_of(w, Act(id="o", actor="p_low", verb=VERB, payload={
+        "from": "Hh", "to": "S", "kind": "grain", "amount": 2, "return_kind": "salt", "return_amount": ask}))
+
+
+def test_refuse4_an_unfair_price_is_refused_more_often_than_a_fair_one():
+    """Asking 1 salt for 2 grain, and asking 20. CONTROL: at `unfair_step` 0 the two asks are refused alike."""
+    fair, unfair = _odds(1)[0], _odds(20)[0]
+    assert fair + 0.02 < unfair < 1, (fair, unfair)
+    assert _odds(1, unfair_step=0)[0] == _odds(20, unfair_step=0)[0] == fair
+
+
+def test_refuse4_an_unfair_offer_is_the_holders_to_accept():
+    """One grain, cheap at `S`, for one salt, dear there: worth less than a unit. It is dealt, not refused out of hand, and where he agrees one salt comes back. CONTROL: a kind `S` puts no price on
+    settles nothing, and he is not told of a bargain that could not be struck."""
+    from engine.season.loop import resolve as R
+    from engine.season.queries.world_q import price_of
+    w, d = _market()
+    w.rungs["S"].stores = {"grain": 60, "salt": 4}
+    assert 0 < price_of(w, "S", "grain") < price_of(w, "S", "salt")
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(R, "degree_of", lambda *a, **k: "Success")
+        act, out = _offer(w, d, amount=1)
+        assert [e.kind for e in out] == [MADE] and w.rungs["Hh"].stores["salt"] == 1, out
+        w, d = _market()
+        w.rungs["S"].stores = {"grain": 10 ** 6, "salt": 4}
+        assert price_of(w, "S", "grain") == 0
+        act, out = _offer(w, d, amount=1)
+    assert [e.kind for e in out] == [REFUSED]
+    assert not _heard(w, d, act, out)
+
+
+def _heard(w, d, act, out):
+    """What the lord's ledger gains when WITNESS runs on `out`."""
+    w.acts.append(act)
+    for e in out:
+        w.log.append(e)
+        d.act_of[e.id] = act
+    w.step = Step.WITNESS
+    n = len(w.persons[LORD].ledger)
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return [c for c in w.persons[LORD].ledger[n:] if c.predicate in {e.kind for e in out}]
+
+
+def test_refuse4_a_declined_offer_moves_nothing_and_a_struck_one_moves_both_stores():
+    seen = set()
+    for seed in range(120):
+        w, d = _market(seed)
+        w.persons["p_low"].attributes = dict.fromkeys(("attr.mind.acuity", "attr.social.charisma"), 7)
+        before = _stores(w)
+        (kind,) = [e.kind for e in _offer(w, d)[1]]
+        assert kind in (MADE, "exchange.declined"), kind
+        assert (_stores(w) != before) == (kind == MADE), (seed, kind)
+        seen.add(kind)
+    assert seen == {MADE, "exchange.declined"}, seen
+
+
+@pytest.mark.parametrize("beside", [False, True])
+def test_refuse4_the_other_holder_hears_the_offer_and_whose_it_was(beside):
+    """Struck or declined, out of sight or standing beside the trader, his ledger names the man who made the offer: he is a party to it and draws no notice. Twelve seeds, since a bystander's
+    draw would let some of them pass."""
+    from engine.season.loop import resolve as R
+    checked = 0
+    for band, kind in (("Success", MADE), ("Failure", "exchange.declined")):
+        for seed in range(12):
+            w, d = _market(seed)
+            if beside:
+                next(t for t in w.persons[LORD].tenures if t.kind == "contain" and t.live).object = "Hh"
+            with pytest.MonkeyPatch.context() as m:
+                m.setattr(R, "degree_of", lambda *a, **k: band)
+                act, out = _offer(w, d)
+            assert [e.kind for e in out] == [kind]
+            assert "p_low" in {c.subject for c in _heard(w, d, act, out)}, (kind, seed)
+            checked += 1
+    assert checked == 24
+
+
+def test_refuse4_a_bargain_nobody_can_answer_is_not_thought_certain():
+    """The chooser weighs a swap by its believed chance, and an unknown chance counts as certain. At a place with nobody to bargain with, or his own, he expects what he would of any stranger, so a
+    hopeless swap is weighed neither above nor below one that can be struck, whatever he thinks of trade."""
+    from engine.season.seam.wrappers.sigma import believed_chance
+    chance = {}
+    for lord in (LORD, None, "p_low"):
+        w, _ = _market(lord=lord)
+        act = Act(id="o", actor="p_low", verb=VERB, payload={"subject": "S", "from": "Hh", "to": "S", "kind": "grain", "amount": 2, "return_kind": "salt", "return_amount": 1})
+        chance[lord] = believed_chance(w, w.persons["p_low"], act, ("Overwhelming", "Success", "Partial"))
+    assert 0 < chance[LORD] < 1 and chance[None] == chance["p_low"] == chance[LORD], chance
+
+
+@pytest.mark.parametrize("band", ["Success", "Failure"])
+def test_refuse4_a_swap_that_could_not_be_struck_carries_no_band(band):
+    """`S` puts no price on grain: refused won or lost, and with no band, so the driver closes it until news of `S` and he does not try it again every lap. CONTROL: a declined offer keeps its band."""
+    from engine.season.loop import resolve as R
+    for grain, want in ((10 ** 6, (REFUSED, None)), (20, (MADE if band == "Success" else "exchange.declined", band))):
+        w, d = _market()
+        w.rungs["S"].stores = {"grain": grain, "salt": 40}
+        with pytest.MonkeyPatch.context() as m:
+            m.setattr(R, "degree_of", lambda *a, **k: band)
+            _, out = _offer(w, d)
+        assert [(e.kind, e.degree) for e in out] == [want]

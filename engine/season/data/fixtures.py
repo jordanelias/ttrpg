@@ -23,7 +23,7 @@ from engine.dice_engine.sigma_leverage import LEVEL_SIGMA
 
 from ..gaps import Forbidden, Ungraded, Unspecified
 from .arrangements import CONTEXT      # B51.01: the keys of `context.constitutions` are `default_constitution`'s arms
-from .geography import geography
+from .geography import geography, ruins
 from .rosters import CRISIS_ARMS, DIFFICULTY_LEVELS, MORTAL_CAUSES, STANCE_MAX, roster, roster_list, roster_map, table
 
 class Fixtures:
@@ -213,11 +213,11 @@ def _check_works_cost(costs, plans: set, mk: set) -> dict:
 def _load_site_endowment() -> dict:
     """B12a.51 (CP-T08-02 as amended): `rosters.yaml: site_endowment`, `{uniform: [kind, ...], ground: {territory: [kind, ...]}, settlement:
     {geography code: [kind, ...]}}`, the geography file's settlements read once (`data/geography.py`'s cache) for the check below."""
-    settled = {sid: row["territory"] for sid, row in (geography().get("settlements") or {}).items() if not row.get("unpeopled")}   # MAP-1: needs no `ground` row
-    ruins = frozenset(sid for sid, row in (geography().get("settlements") or {}).items() if row.get("unpeopled"))             # SIT-1 (b): an override row only
+    bare = ruins()         # MAP-1: a ruin needs no `ground` row; SIT-1 (b): it is given an override row or nothing
+    settled = {sid: row["territory"] for sid, row in (geography().get("settlements") or {}).items() if sid not in bare}
     return _check_site_endowment(roster_list("site_endowment", "uniform"), roster_map("site_endowment", "ground"),
                                  roster_map("site_endowment", "settlement"), set(roster("site_kinds")), settled,
-                                 set(geography().get("provinces") or {}), ruins)
+                                 set(geography().get("provinces") or {}), bare)
 
 
 def _check_site_endowment(uniform, ground, override, kinds: set, settled: dict, provinces: set, ruins: frozenset = frozenset()) -> dict:
@@ -1060,8 +1060,8 @@ DEFAULT_FIXTURES = Fixtures(
     # (a treasury short of salt fields nobody) and is the control. Read only under `field_provisioning`: OFF in a hand-built world and (B22.36) in the shipped realm.
     # [JUSTIFIED: engine/season/hole_register.yaml H-241 -- `site: Fixtures field_ration_kinds`, graded `assumption`; U5d_SE §4 ships the list at `["grain"]` and the source gives no other value]
     field_ration_kinds=("grain",),  # `H-241`, swept ("grain",) (SHIPPED) / ("grain", "salt") (the larder's whole ration, control)
-    # B20.14 (SCN section G). WHAT A WON FIELD DOES AFTER IT: `withdraw` (SHIPPED) re-homes each routed defender who is not removed to the nearest rung his faction holds
-    # above the field and eases one negative row toward his own faction off each winner; `off` is the field as B20.13 left it, and is the control. Read by
+    # B20.14 (SCN section G). WHAT A WON FIELD DOES AFTER IT: `withdraw` (SHIPPED) re-homes each routed defender who is not removed, and whom the victor's seat may muster,
+    # to the nearest rung his faction holds above the field, and eases one negative row toward his own faction off each winner; `off` does neither, and is the control. Read by
     # `loop/effects_combat.py::_eff_march`, which refuses any other string (`rosters.yaml` `field_aftermaths`). The shipped realm fights no field at one season (seeds 0 to 7).
     # [JUSTIFIED: engine/season/hole_register.yaml H-1702 -- `site: Fixtures field_aftermath`]
     # [JUSTIFIED: B20.14 (SCN section G, `04_MB_playable_field_scenario.md`) -- the item names this switch (`off` the control, `withdraw` shipped); no document gives the aftermath's magnitude beyond one row a winner, and the destination is the faction's own hold, so the arm is declared and swept off (the control) / withdraw]
@@ -1650,7 +1650,7 @@ DEFAULT_FIXTURES = Fixtures(
     # v16 R04.c3 B98.02: T4's FIRST VALUES SHIP AT 1x (`oblige` 0, `detain` 0.5, `ban` 1.0, every other kind 0): 0.5x, 1x and 2x each read T4's falsifier false (an act opening
     # `ban` composes a larger obstacle than one opening `detain`, larger than one opening `oblige`) and change a band at the grid's two lowest pools, so the source's own 1x is kept
     # (CAL §3 step 2, U4). `determine` PROCEEDS (B24p.99) and its sitting reads no host obstacle term, so the docketed-row half of T4 has no reader: the size reaches `arrest`,
-    # `capture`, `revoke`, `pardon` (the restraint it ends, B32.26) and `comply`/`oblige`/`retain` (`oblige`, 0). [ASSUMPTION; medium; Jordan to correct; revert: every Tenure kind 0.]
+    # `capture`, `revoke` and `comply`/`oblige`/`retain` (`oblige`, 0). [ASSUMPTION; medium; Jordan to correct; revert: every Tenure kind 0.]
     stakes_ob={**{kind: 0 for kind in roster("tenure_kinds")}, "detain": 0.5, "ban": 1.0, "requisition": 0.5},   # `H-428`, swept 0 (control) / 0.5x / 1x (SHIPPED, B98.02) / 2x; `requisition` 0.5 (B12c.13)
     # `H-445` (B07.01; 18-A edit 7, UNDECIDED (11) (iii)). WHETHER THE LOOP TAKES A `graded_tasks` ROUTE THAT CARRIES `armed_by: task_draw_arm`
     # (`data/rosters.py::graded_route`, read by `loop/resolve.py` and `seam/wrappers/sigma.py::_rolled_as`): `off` -- each such verb (the 18 `task`
@@ -1851,6 +1851,10 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: off]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1582 -- site: Fixtures deposit_holder, graded `assumption`; the source states the two values and no roster, and counts the commit a mover "in any season where such a hold changes", which it cannot be at `off`, so it ships `on` and is swept off (control) / on]
     deposit_holder="on",               # `H-1582`, swept off (control) / on (SHIPPED)
+    # `H-1841` (v17 NOTICE/4, change 18). THE CHANCE A LETTER WHOSE ROAD CROSSES AN ENEMY'S LAND IS READ BY THAT LAND'S HOLDER AND NOT BY ITS ADDRESSEE (`loop/witness.py::letter_taker`). 0.0 is the CONTROL.
+    # [ASSUMPTION; medium; Jordan to correct; revert: 0.0]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1841 -- site: Fixtures intercept_chance, graded `assumption`; no document gives the odds, so it is injected at 0.25 and swept 0.0 (control) / 0.25 / 1.0]
+    intercept_chance=0.25,             # `H-1841`, swept 0.0 (control) / 0.25 (SHIPPED) / 1.0
     # B38.62 (`30_WR_C` commit 1a), B38.63 (1b). WHICH RULE LINKS A MOVE TO A STRAND (`world_q._links`, both readings): `all` (the control, the shipped reading through 1a) joins it to a strand it shares any
     # referent with, ever; `subject_recent` (SHIPPED, flipped at 1b) bounds that to the strand's subject (the referents of its opening moves) and its last `world_q.STRAND_RECENT` moves. Refused outside
     # `rosters.yaml: strand_link_rules` where read (`world_q.link_rule`).
@@ -2229,6 +2233,11 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1267 -- site: Fixtures divergence_step, graded `assumption`; S1-B names the member and the fixture and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
     divergence_step=0.5,              # `H-1267`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
+    # v17 REFUSE/4 (VD 07, `exchange`). HOW MUCH AN UNFAIR ASK WEIGHS AGAINST A BARGAIN, in obstacle: the term `unfair` is `unfair_step x` the share of what the trader asks that his goods do not pay for at
+    # the other place's own prices (`sigma.py::_unfair_of`, in [0, 1)). `1.0` ships: asking for something in return for nothing is one whole step. `0` is THE CONTROL (never listed).
+    # [ASSUMPTION; content; Jordan to correct; revert: 0.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2371 -- site: Fixtures unfair_step, graded `assumption`; the card names the price and no weight, so it ships at 1 and is swept 0 / 0.5 / 1 / 2]
+    unfair_step=1.0,                  # `H-2371`, swept 0 (control) / 0.5 / 1 (SHIPPED) / 2
     # B28.06 (S1-D §3, "Exact edits" 3). HOW LONG A SERVED CHALLENGE STANDS OPEN BEFORE IT READS AS DECLINED, in ticks (seasons) after its service (`world_q.served_at`):
     # `loop/effects_information.py::_eff_give` winds the challenge's answer stage that far past its service, `world_q.challenge_declined_by` reads it when MATTER ripens a
     # stage of the challenge's Record, and WITNESS deposits `challenge.declined` to every holder of a claim of it. A whole number of ticks >= 1. [ASSUMPTION -- UNDECIDED (U-4); medium; Jordan to correct; revert: no reader, and an unaccepted challenge stands forever.]
@@ -2236,7 +2245,7 @@ DEFAULT_FIXTURES = Fixtures(
     challenge_answer_ticks=1,         # `H-1324`, swept 1 (SHIPPED) / 2 / 3
     # B12c.14 (`14_VERBS_MATERIAL_B` §3, CR-49). THE TERMS OF AN EXCHANGE BY BAND: per-mille of par (B12c.16: the other side's prices' `a2`; B12c.14 read `return_amount`) the actor receives for his `amount`, rounded up, at least 1 and never more than the other side holds
     # (`loop/effects_economy.py::_eff_exchange`). It scales the RATE of return, a different quantity from `task_fraction`'s share of an amount, so it is the row's own content table and no second share table.
-    # `1000` at every winning band is par and THE CONTROL (the swept arm); Failure is the draw's (`task_share` 0 folds to `exchange.failed` before the effect), so it carries no terms. Shipped at the source's
+    # `1000` at every winning band is par and THE CONTROL (the swept arm); Failure is the other holder's no (`exchange.declined`, REFUSE/4), so it carries no terms. Shipped at the source's
     # `{Overwhelming 1500, Success 1000, Partial 500}`: a band that wins big gets half again, a poor one half. When CP-T08-05 gives a price, par is that price and this table scales it.
     # [ASSUMPTION; medium; Jordan to correct; revert: `1000` at all three bands.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-556 -- site: Fixtures exchange_terms, graded `assumption`; the source proposes {Overwhelming 1500, Success 1000, Partial 500} and no document derives it, so it is injected at the proposal and swept against par 1000/1000/1000]
