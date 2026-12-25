@@ -163,7 +163,7 @@ def test_the_transcribed_rows_read_as_the_old_tables_did():
     assert registry.roles_for('levy') == ['Support', 'Reserve', 'Hold'] and registry.roles_for('no_such_type') == ['Support', 'Reserve']      # B22.32: the levy's own menu gains `Hold` (a levy line stands as a line)
     assert table.row_of('infantry')['skill'] == 4
     assert table.row_of('infantry')['discipline'] == 5
-    assert all(r['secondary'] is None for r in _artifact()['troops'].values())
+    assert {t: r['secondary'] for t, r in _artifact()['troops'].items() if r['secondary'] is not None} == {'pikes_with_swords': 'light_cut', 'archers_with_spears': 'spear', 'archers_with_swords': 'arming'}
 
 
 def test_a_name_in_both_owners_is_refused():

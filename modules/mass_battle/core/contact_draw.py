@@ -24,7 +24,7 @@ from modules.mass_battle.equipment.armour import TIERS as _ARMOUR_TIERS, dr_vs_p
 from modules.mass_battle.percell import _defender_depth, column_stamina_share, file_keys, slot_of
 from modules.mass_battle.resolution import _morale_sigma, roll_pool, trace_event
 from modules.mass_battle.troop_types.registry import is_mounted
-from modules.mass_battle.troop_types.table import loadout_for_names, matchup_row, WILDCARD, PURSUIT
+from modules.mass_battle.troop_types.table import loadout_for_names, matchup_row, side_arm_of, WILDCARD, PURSUIT
 
 __all__ = ['ContactVector', 'contact_mu_var', 'contact_casualties', 'contact_vector', 'contact_z', 'fighter', 'fights',
            'commitment', 'resolve_melee_pair', 'pursuit_damage', 'pursuit_z', 'captured_share', 'REARGUARD_PENALTY', 'EXPOSURE_BASE',
@@ -94,27 +94,30 @@ def _accum_cell_damage(store, atom, weights, dmg):
         acc[cell] = acc.get(cell, 0.0) + dmg * (w / tot)
 
 
-def fighter(atom):
-    """`(arm, armour, skill)` of the men of `atom` as the measured table keys them (MBA §1.1): the duel weapon of the troop row's
-    primary arm (`contact_table.duel_arm`: its `duel_key`, or a missile arm's `sidearm`), the row's armour tier, and the men's martial
+def fighter(atom, side_on=False):
+    """`(arm, armour, skill)` of the men of `atom` as the measured table keys them (MBA §1.1): the duel weapon of the arm they have in hand
+    (`Unit.in_hand`; `contact_table.duel_arm`: its `duel_key`, or a missile arm's `sidearm`). `side_on`, struck on the flank or rear, the men there cannot use an arm that serves only to the front
+    (`table.side_arm_of`): they fight with the other arm they carry, or with their `sidearm` if they carry none, while the unit keeps the first in hand, the row's armour tier, and the men's martial
     skill (`eff_power`, the troop row's `skill` through the loader's alias until MBA-04 step 8) clipped to the table's grid [1, 5].
     A body whose row names no kit (the unmustered `infantry`) fights with `FALLBACK_ARM`, its armour the catalogue tier its own `dr`
     reads on the catalogue's DR scale (`equipment/armour.py::dr_vs_piercing`: none 0, light 1, medium 2, heavy 3).
     [ASSUMPTION: skill outside [1, 5] is clipped, not refused -- basis: the table refuses it, and a field must not raise on a body the
     order of battle allowed; reversible: refuse instead]"""
-    arm, armour = loadout_for_names(getattr(atom, 'troop_type', None))
+    troop_type, in_hand = getattr(atom, 'troop_type', None), getattr(atom, 'in_hand', 'primary')
+    arm, armour = loadout_for_names(troop_type, in_hand)
     if armour is None:
         dr = atom.eff_dr
         armour = next((t for t in _ARMOUR_TIERS if dr_vs_piercing(t) >= dr), _ARMOUR_TIERS[-1])
-    return contact_table.duel_arm(arm or FALLBACK_ARM), armour, min(max(float(atom.eff_power), 1.0), 5.0)
+    weapon = (side_on and side_arm_of(troop_type, in_hand)) or contact_table.duel_arm(arm or FALLBACK_ARM)
+    return weapon, armour, min(max(float(atom.eff_power), 1.0), 5.0)
 
 
 def fights(unit, atom):
-    """True when `atom` has fighting men (MBA-04 step 4: the routed / broken / disordered tests of the retired per-subunit combat pool,
+    """True when `atom` has fighting men (none while it changes the weapon in its hands, `Unit.rearm`; MBA-04 step 4: the routed / broken / disordered tests of the retired per-subunit combat pool,
     moved here unchanged): a routed or disordered body, or one of a routed or disordered army, contributes no attacker (`m = 0`).
     A body at Discipline 0 has lost its formation (§A.4 "Formation broken; cannot attack"): it is marked disordered HERE, and its army
     when every one of its units is (ED-1020: a single disordered section does not zero its healthy siblings)."""
-    if unit.routed or unit.disordered or atom.routed or atom.disordered:
+    if unit.routed or unit.disordered or atom.routed or atom.disordered or getattr(atom, 'reforming', False):
         return False
     if atom.eff_discipline <= 0:
         atom.disordered = True
@@ -145,10 +148,10 @@ def contact_z(bout, t, slot_a, slot_b, side):
 
 
 def contact_vector(atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_front, a_share, fight_a,
-                   exposure_d, levels_d):
+                   exposure_d, levels_d, side_on_d=False, side_on_a=False):
     """The matchup vector of receiving side `d` of one contact (MBA §1.1; the builder MBA-04 step 2 names, "which state is which
     field"):
-      `arm_a`, `armour_d`, `skill_a`, `skill_d`, `arm_d`, `armour_a` -- `fighter` of the two bodies;
+      `arm_a`, `armour_d`, `skill_a`, `skill_d`, `arm_d`, `armour_a` -- `fighter` of the two bodies, each told whether this contact is on its own flank or rear (`side_on_*`);
       `rounds_d` -- `1 + (K - 1) x (1 - s)`, `s` the column stamina share of d's contact files (`percell.column_stamina_share`, the one
           ledger), `K` the table's last round: a fresh front fights its first round, a spent one its K-th;
       `support_a` -- `(front + support) / front` of the attacker in this contact (`exchange._pair_troops`: its contact cells' men and its
@@ -163,11 +166,11 @@ def contact_vector(atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_
           own (the OBB overlap is per side), and the smaller of the two would spare it the blows of the front that faces it; measured
           on the flank row's own field, the defender's losses FELL when a flanker joined. Reversible: this line];
       `men_d` -- d's men in its contact cells at the same shares, the draw's upper clip."""
-    arm_a, armour_a, skill_a = fighter(atom_a)
-    arm_d, armour_d, skill_d = fighter(atom_d)
+    arm_a, armour_a, skill_a = fighter(atom_a, side_on_a)
+    arm_d, armour_d, skill_d = fighter(atom_d, side_on_d)
     k = contact_table.rounds_k()
     s = column_stamina_share(unit_d, file_keys(unit_d, atom_d, d_cells))
-    front_a, engaged_a = _pair_troops(atom_a, a_cells, atom_d, d_cells)
+    front_a, engaged_a = _pair_troops(atom_a, a_cells, atom_d, d_cells, side_on_a)
     support_a = engaged_a / front_a if fight_a and front_a > 0 else 0.0
     men_d = engaged_files(d_cells, atom_d, None, d_share)
     frontage = engaged_files(a_cells, atom_a, a_front, a_share)
@@ -276,11 +279,13 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
     _red = OCTAGON_DMG_MULT["RED"]
     _a_cw = _b_cw = None
     arc_a = arc_b = crowd_a = crowd_b = 1.0
+    side_a, side_b = a_angle_mod <= -0.5, b_angle_mod <= -0.5     # each body struck, on the whole, nearer its flank than its front; from the arc itself, below, where it is on
     if MB_OCTAGON_DMG:
         _a_cm = _octagon_cell_mods(atom_a, sorted(set(p["a_cells"])), atom_b, p["b_cells"])
         _b_cm = _octagon_cell_mods(atom_b, sorted(set(p["b_cells"])), atom_a, p["a_cells"])
         a_arc = sum(_a_cm.values()) / len(_a_cm) if _a_cm else 0.0
         b_arc = sum(_b_cm.values()) / len(_b_cm) if _b_cm else 0.0
+        side_a, side_b = a_arc <= -0.5, b_arc <= -0.5             # the same arc, so men who have turned to face are struck on their front again
         arc_a = min(_red, 1.0 - a_arc * (_red - 1.0) / 2.0)
         arc_b = min(_red, 1.0 - b_arc * (_red - 1.0) / 2.0)
         if MB_CELL_DAMAGE:
@@ -313,9 +318,9 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
     p["stamina_scale_b"] = exp_b / EXPOSURE_BASE if EXPOSURE_BASE else 1.0
     a_share, b_share = p.get("a_share"), p.get("b_share")
     vec_a = contact_vector(atom_a, unit_a, p["a_cells"], a_share, atom_b, unit_b, p["b_cells"], p.get("b_front"), b_share, fight_b,
-                           exp_a, on_a)
+                           exp_a, on_a, side_a, side_b)
     vec_b = contact_vector(atom_b, unit_b, p["b_cells"], b_share, atom_a, unit_a, p["a_cells"], p.get("a_front"), a_share, fight_a,
-                           exp_b, on_b)
+                           exp_b, on_b, side_b, side_a)
     bout = getattr(unit_a, '_bout', 0)
     slot_a = slot_of(unit_a, atom_a)
     slot_b = slot_of(unit_b, atom_b)
@@ -363,7 +368,7 @@ def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False,
     unit, `men_d` its own men, and the routed test its own `routed` (the army's is not read). None: the army, as `rout_exits` calls it.
     Returns the men felled, 0 for a pursuer routed or disordered, or a routing army (or `target`) that is not routed. Nothing is applied: the caller
     lands them (`distribute_casualties`)."""
-    if pursuer_unit.routed or pursuer_unit.disordered or pursuer_atom.routed or pursuer_atom.disordered:
+    if pursuer_unit.routed or pursuer_unit.disordered or pursuer_atom.routed or pursuer_atom.disordered or pursuer_atom.reforming:   # changing weapon: no blow, as `fights`
         return 0.0
     if not (routing_unit.routed if target is None else target.routed):
         return 0.0
@@ -380,7 +385,7 @@ def pursuit_damage(pursuer_unit, pursuer_atom, routing_unit, *, rearguard=False,
         if row['first_tick']['levels_d']:
             levels.append(row['first_tick']['levels_d'])
     vec = contact_vector(target, routing_unit, target.cell_ids(), None, pursuer_atom, pursuer_unit, pursuer_atom.cell_ids(), None, None,
-                         True, exposure, levels)
+                         True, exposure, levels, side_on_d=True)
     vec = replace(vec, men_d=float(men))
     bout = getattr(pursuer_unit, '_bout', 0)
     slot = slot_of(pursuer_unit, pursuer_atom)

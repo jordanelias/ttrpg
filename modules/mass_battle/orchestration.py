@@ -874,7 +874,7 @@ def between_turn_recovery(unit):
     if unit.routed or unit.disordered:
         return
     for b in (unit.col_grid or ()):   # the one stamina ledger (`_ColBlock.stamina`); None on the PER_CELL-off arm
-        b.stamina = min(float(STAMINA_MAX), b.stamina + _troop_table.fatigue()['lull_recover'])
+        b.stamina = min(float(STAMINA_MAX), b.stamina + _troop_table.fatigue()['lull_recover'] / carry_fatigue(unit, b))   # men loaded beyond their strength rest more slowly
     for atom in unit.units:
         # [A6, ED-MB-0067 Part A] Resupply at the between-turn lull. Per-subunit (Unit.resupply_volleys,
         # capped at MB_VOLLEYS_START): not singled out by troop type (a melee atom's volleys count is simply never read -- see fire()'s own
@@ -959,7 +959,7 @@ def _arc_of(dfd, atk, dfd_cells, atk_cells):
 def _pole_arm(atom):
     """Whether the unit's troop row carries a pole or pike arm (the matchup class `troop_class`); a type with no row does not."""
     try:
-        return _troop_table.troop_class(atom.troop_type) in ('foot_pole', 'foot_pike')
+        return _troop_table.troop_class(atom.troop_type, atom.in_hand) in ('foot_pole', 'foot_pike')
     except KeyError:
         return False
 
@@ -998,7 +998,7 @@ def stand_draw(unit, atom, shock):
         obstacle += terms['struck_rear']
     if atom.eff_morale_start and atom.eff_morale < 0.5 * atom.eff_morale_start and shock.kind != 'feint':   # a feint's bait is in an army that has routed, so its morale is nothing: the draw reads its Discipline against `base` (B20.10)
         obstacle += terms['shaken']
-    if getattr(atom, 'reforming', False):   # nothing sets it yet: no state of a body says it is re-forming (troops.yaml: stand)
+    if atom.reforming:   # it is changing the weapon in its hands this tick (`Unit.rearm`)
         obstacle += terms['reforming']
     if _reserve_behind(unit, atom):
         obstacle += terms['reserve_behind']
@@ -1018,7 +1018,8 @@ def stand_apply(atom, result):
     if result == STAND_BREAKS:
         atom.set_morale(0.0)
     elif result == STAND_GIVES_GROUND:
-        atom.yielding = True
+        if atom.unit_type != 'ranged':   # the switch is for melee bodies (`Unit.yield_active`); left set on archers it would wait for the day they take up a spear
+            atom.yielding = True
         atom.gave_ground = True
 
 
@@ -1046,7 +1047,7 @@ def _pair_reads(p, unit_a, unit_b, t):
 def _class_of(atom):
     """The matchup class of a unit's troop type (`troop_class`), or None for a type the troop file has no row for (it meets no matchup row)."""
     try:
-        return _troop_table.troop_class(atom.troop_type)
+        return _troop_table.troop_class(atom.troop_type, atom.in_hand)
     except KeyError:
         return None
 

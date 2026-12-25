@@ -344,7 +344,7 @@ def strike(record: dict, name: str, cohort: str, kind: str, count, tick=None) ->
 
 def rested(stamina_left: float) -> float:
     """B22.03: the share of full stamina a unit enters a SECOND field at, the share it ended its first with plus one lull's recovery (`fatigue.lull_recover`, the stamina a column block
-    regains at a lull, on the 0..`STAMINA_MAX` scale), capped at 1. The one place the lull's amount is put on the share scale; the host reads it by role."""
+    regains at a lull, on the 0..`STAMINA_MAX` scale), capped at 1. What the men carry does not slow this rest, as it slows the lull's (`percell.carry_fatigue`): owed when `fatigue.carry` is turned on. The one place the lull's amount is put on the share scale; the host reads it by role."""
     return min(1.0, float(stamina_left) + _troops.fatigue()['lull_recover'] / STAMINA_MAX)
 
 
@@ -388,7 +388,7 @@ def order(record: dict, name: str, *, role=_UNSET, posture=_UNSET, target=_UNSET
             raise ValueError(f"target {target!r} not in {TARGETINGS}")
         sf['target'] = target
     if standing_orders is not _UNSET:
-        sf['standing_orders'] = validate_standing_orders(() if standing_orders is None else standing_orders)
+        sf['standing_orders'] = validate_standing_orders(() if standing_orders is None else standing_orders, troop_type=sf['troop_type'])
         for row in sf['standing_orders']:
             if len(row) == 3 and (row[2] == name or row[2] not in {u['name'] for u in record['units']}):      # B20.20: an ally is another unit of the record
                 raise ValueError(f"order {row[0]!r} names ally {row[2]!r}, which is no other unit of the record (units: {[u['name'] for u in record['units']]})")
@@ -481,7 +481,7 @@ def validate(record: dict) -> None:
         _type(sf['troop_type'])
         for _c, n in sf['assigned']:
             _pos(n)
-        validate_standing_orders(sf.get('standing_orders', ()), f"unit {sf['name']!r}: standing_orders")
+        validate_standing_orders(sf.get('standing_orders', ()), f"unit {sf['name']!r}: standing_orders", sf['troop_type'])
         if sf.get('officer') is not None and not (isinstance(sf['officer'], str) and sf['officer'].strip()):
             raise ValueError(f"unit {sf['name']!r}: officer must be a person id, got {sf['officer']!r}")
         for col in ('depth', 'width'):
