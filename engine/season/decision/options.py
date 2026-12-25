@@ -19,6 +19,7 @@ from __future__ import annotations
 import itertools
 from typing import Any, Callable, Optional
 from ..data.requires import ISSUER_SEAT_KEY
+from ..data.content import order_kinds
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import HEAD_SEATS
@@ -77,6 +78,9 @@ _DISPOSAL_KINDS = frozenset(DISPOSAL_EVENTS.values())
 DOCKET_PREDICATES = DOCKETING_KINDS | {FIRED_KIND}
 CITABLE_OCCASION = "citable"     # `world_q.OCCASION_TERMS`: the claims and papers a speech on the matter could file
 _ERRAND_VERBS = frozenset(OCCASION_ANSWERS.get("errand", {}).get("answered_by", ()))      # the verbs an errand is answered by (`rosters.yaml: occasion_answers`)
+_ERRAND_ORDER = "send_grain"       # v17 OFFER/4 (F11): `errands` reads known shortfalls, so its order's deed is this kind of `order_kinds.yaml`; the other four have no producer here
+if _ERRAND_ORDER not in {o.id for o in order_kinds()}:
+    raise Unspecified(f"`order_kinds.yaml` has no {_ERRAND_ORDER!r}", "order_kinds.yaml", needs="the row, or the errand's order named for another", law="v17 OFFER/4 -- no second list of order kinds (F11)")
 CHARGE_CONJUNCT = "charge"       # the `requires_typed` conjunct name (`verb_table.yaml`) whose `said` is the wrong he holds, not the newest thing about the man
 
 
@@ -719,7 +723,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if subject in delivered and subject not in plain:
                 bagged = [(st, ops) for st, ops in bagged if ops.get("to") in to_of]
             if verb in _ERRAND_VERBS:       # v17 OFFER/4: an errand's order names the place in need that prompted it (the first by id where the man has several)
-                bagged = [(st, {**ops, "dest": errand_at[ops["subject"]]} if ops.get("subject") in errand_at else ops) for st, ops in bagged]
+                bagged = [(st, {**ops, "dest": errand_at[ops["subject"]], "deed": _ERRAND_ORDER} if ops.get("subject") in errand_at else ops) for st, ops in bagged]
             if vocations:                   # IN-12 step 9: one bag per vocation carried (above)
                 bagged = [(st, {**ops, voc_operand: k}) for st, ops in bagged for k in vocations]
             for st, ops in bagged:

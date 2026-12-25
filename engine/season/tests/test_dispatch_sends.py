@@ -152,6 +152,7 @@ def test_a_need_he_has_heard_of_in_his_purview_is_the_errand_dispatch_answers():
     assert sent, "the errand's man is offered the order"
     assert all((occasion_of(duke, c, q, w.fixtures) or ())[:2] == (MAN, "errand") for c in sent), "the order answers the errand"
     assert all(c.operands.get("dest") == "Hh" for c in sent), "v17 OFFER/4: the order names the place in need"
+    assert all(c.operands.get("deed") == "send_grain" for c in sent), "and its deed"
     # ... and while that order stands unanswered the pair is not offered again; whoever complies is found there.
     d = SeasonDriver(w)
     _dispatch(w, d, dest="Hh")
