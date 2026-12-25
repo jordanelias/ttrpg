@@ -1,6 +1,6 @@
 """NAM-1 (W02): a person individuated in play takes the heritage of the crowd living where they are minted, and a name of
 that heritage drawn on (world seed, person id). `loop/census.py::_individuate`; the lists are
-`references/names_by_heritage.yaml`."""
+`references/names_by_heritage.yaml`, read by `data/cast.py::names_of`."""
 from __future__ import annotations
 
 import pytest
@@ -8,7 +8,7 @@ import pytest
 from engine.substrate.descriptors import HERITAGES
 
 from ..boot.realm import build_realm
-from ..data import files
+from ..data import cast, files
 from ..data.rosters import load_yaml
 from ..gaps import Unspecified
 from ..loop import census
@@ -27,7 +27,7 @@ def _mint(at: str, seed: int = 0, pid: str = "p_nam1", w=None):
 
 
 def _lists(heritage: str) -> dict:
-    return census.name_lists()[heritage]
+    return cast.names_of(heritage)
 
 
 def test_a_minted_person_is_named_from_the_crowd_living_there():
@@ -63,9 +63,9 @@ def test_two_runs_of_one_seed_give_one_name_and_the_draw_reads_seed_and_id():
 
 def test_a_longer_family_list_does_not_move_the_given_name(monkeypatch):
     before = _mint(NORTHERN)
-    lists = {h: {k: list(v) for k, v in row.items()} for h, row in census.name_lists().items()}
-    lists["northern_einhir"]["family"].append("Added")
-    monkeypatch.setattr(census, "name_lists", lambda: lists)
+    longer = {k: list(v) for k, v in _lists("northern_einhir").items()}
+    longer["family"].append("Added")
+    monkeypatch.setattr(cast, "names_of", lambda heritage: longer)
     assert _mint(NORTHERN).name.split(" ", 1)[0] == before.name.split(" ", 1)[0]
 
 
@@ -91,14 +91,14 @@ def test_a_names_file_short_of_a_heritage_is_refused(monkeypatch, tmp_path):
     text = files.NAMES_BY_HERITAGE_YAML.read_text(encoding="utf-8")
     short = tmp_path / "names.yaml"
     short.write_text(text[:text.index("\nschoenlander:")], encoding="utf-8")
-    monkeypatch.setattr(files, "NAMES_BY_HERITAGE_YAML", short)
+    monkeypatch.setattr(cast, "NAMES_BY_HERITAGE_YAML", short)
+    monkeypatch.setattr(cast, "_NAMES", None)
     with pytest.raises(Unspecified):
-        census.name_lists.__wrapped__()
+        cast.load()
 
 
 def test_the_lists_cover_the_five_heritages_and_name_none_of_the_cast():
-    lists = census.name_lists()
-    assert set(lists) == set(HERITAGES)
+    lists = {h: _lists(h) for h in HERITAGES}
     roster = load_yaml((files.PACKAGE_DIR / "npcs.yaml").read_text(encoding="utf-8"))["npcs"]
     taken = {word for r in roster for word in r["name"].split()}
     assert len(taken) > 46

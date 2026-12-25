@@ -695,7 +695,7 @@ def test_lb3c_death_at_body_zero_closes_every_tenure_through_the_same_owner_as_k
 
 
 def _verb_table_text() -> str:
-    from ..data import files, tensions
+    from ..data import files
     return files.VERB_TABLE_YAML.read_text()
 
 
@@ -1856,7 +1856,7 @@ def test_8a_title_domain_now_reads_offices_yaml_and_answers_identically():
     against it there; with the source roster gone, this is now the record the fold stays honest
     against, not a second live copy (the same declared-literal shape `harness/arms.py`'s retired
     arm pairs use for the same reason)."""
-    from ..data import files, tensions
+    from ..data import files
     from ..data.rosters import load_yaml
 
     # roster-exempt: PINNED HISTORY, not the game's vocabulary -- `rosters.yaml: titles: domains:`,
@@ -1888,7 +1888,7 @@ def test_8a_every_authored_seat_constructs_against_the_live_rosters():
     a placeholder string: this test is about `body`/`faction`/`remit_acts`/`conferral`/`revocation`
     membership, not about anchor resolution (the `13d-iii` section below resolves every anchor
     against a built realm)."""
-    from ..data import files, tensions
+    from ..data import files
     from ..data.rosters import load_yaml
 
     doc = load_yaml(files.OFFICES_YAML.read_text(encoding="utf-8"))
@@ -1941,7 +1941,7 @@ def test_8a_every_authored_seat_carries_its_authored_basis_after_the_overlay():
     observe the failure it excludes (`CLAUDE.md` §0.1 pt 2) -- a NON-None seat on each axis is
     checked too. (Was nineteen seats and skipped the `[NEW]` rows; four of those are seated by the
     loop and six are minted, so the census names the Office each row stands for.)"""
-    from ..data import files, tensions
+    from ..data import files
     from ..data.rosters import load_yaml
 
     doc = load_yaml(files.OFFICES_YAML.read_text(encoding="utf-8"))
