@@ -540,8 +540,10 @@ def test_reveal_returns_what_the_line_believed_beside_what_was_so():
     r = SC.run("life", 0, 1, person=SEATED)
     w, ending = r["world"], r["ending"]
     assert ending is not None
-    # a person with a doer row, whose sighting is the pairing of it
-    who, row = next((p, h) for p in sorted(w.persons) for h in PS.reveal(w, p, ending).held_against_true if h.kind == "doer")
+    # a person with a doer row, whose sighting is the pairing of it, and none of whose claims the season has already left stale (v17 DEC-2: the control below needs every
+    # one of his seeded claims to agree, and a season's acts may move a holding he has not heard of, which the reveal then rightly shows)
+    who, row = next((p, h) for p in sorted(w.persons) for rows in (PS.reveal(w, p, ending).held_against_true,) if all(x.agrees for x in rows)
+                    for h in rows if h.kind == "doer")
     ledger = w.persons[who].ledger
     deed = next(c for c in ledger if c.id == row.claim)
     seen = [s for s in ledger if s.predicate == SEEN_PREDICATE and not s.chain and s.subject == deed.subject and (s.when, s.lap) == (deed.when, deed.lap)
