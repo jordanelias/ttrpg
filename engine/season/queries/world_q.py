@@ -5076,10 +5076,10 @@ def opening(w: World) -> tuple:
     return next_opening(w.fixtures, (w.tick, max(w._kept_days))) if w._kept_days else (w.tick, FIRST_DAY)
 
 
-def courts_of(w: World, p: Person) -> list[tuple]:
-    """`[(date id, (season, day)), ...]`, THE SITTINGS `p` WAS CALLED TO, HAS HEARD OF, AND WILL BE AT, from now on: those three days are promised. He goes where he can still arrive in time;
+def courts_of(w: World, p: Person, now: Optional[tuple] = None) -> list[tuple]:
+    """`[(date id, (season, day)), ...]`, THE SITTINGS `p` WAS CALLED TO, HAS HEARD OF, AND WILL BE AT, from `now` on (the stretch's opening at DELIBERATE; the day itself while days are folded): those three days are promised. He goes where he can still arrive in time;
     one that falls on days he has promised already, or on those of a court he heard of first, he does not attend; nor any other than where he works while long work holds him."""
-    fx, now, out = w.fixtures, opening(w), []
+    fx, now, out = w.fixtures, opening(w) if now is None else now, []
     called = [(did, d) for did, d in w.dates.items() if p.id in d.get("called", ()) and (d["due_at"], due_day(d)) >= now]
     if not called or in_custody(p.tenures):
         return out

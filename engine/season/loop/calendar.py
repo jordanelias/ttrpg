@@ -41,7 +41,7 @@ def work_due(w, token: Token, day: int, scenes: dict, lent: dict) -> tuple:
     """v17 M.D8: `(the scenes of `day` that can happen, the acts of long work that ends today, {person: days he gives to others from today})`, before the day is folded.
 
     Someone at work starts nothing else, so a scene of his that cannot be done beside it is left out (a visitor made the work a day longer after he had chosen). Each day he gives to a
-    meeting, his own or a visitor's who stands in the same settlement, a fight brought to him included, makes the work that much longer (X4), however many come that day and however their
+    meeting, his own or a visitor's who stands in the same settlement, a fight brought to him included, or to a court that calls him there, makes the work that much longer (X4), however many come that day and however their
     meetings overlap: `lent` is `{person: the days of this season he has already given}`, kept by the driver and added to here. Work that no longer holds him ends with nothing left (`world_q.at_work`). Work whose last day this is, is handed over to be folded; a watch, folded on its first day, just ends."""
     w.step, w.frozen = Step.RESOLVE, False
     w.discard_caches()
@@ -56,13 +56,17 @@ def work_due(w, token: Token, day: int, scenes: dict, lent: dict) -> tuple:
         else:
             set_under_way(w, token, p, replace(p.under_way, until=min(p.under_way.until, (w.tick, day - 1))))
             set_under_way(w, token, p, None)
+    sits = {pid: world_q.courts_of(w, w.persons[pid], (w.tick, day)) for pid in held}
     begins = {sc.actor for sc in scenes.values() if any(a.form == WORK for a in sc.acts)}      # one who begins today may be visited today too
     if not held and not begins:
         return scenes, [], {}
     now, kept, given = (w.tick, day), {}, {}
+    for pid, courts in sits.items():
+        if held[pid].until >= now and any(when == now for _did, when in courts):          # he sits in the court of the place he works in, whether or not he judges anything there
+            given.setdefault(pid, set()).update(range(day, day + world_q.COURT_DAYS))
     for sid, sc in scenes.items():
         if sc.actor in held and held[sc.actor].until >= now:
-            reach = world_q.reach_query(w, w.persons[sc.actor], {})
+            reach = world_q.reach_query(w, w.persons[sc.actor], {}, sits[sc.actor])
             if not all(reach(a.verb, a.payload, a.via).beside for a in sc.acts):
                 continue
             given.setdefault(sc.actor, set()).update(range(day, day + sc.days))
@@ -183,7 +187,8 @@ def due_days(w, first: int, last: int) -> set:
     """The days of this season from `first` to `last` on which something falls due (`fall_due`, `work_due`), so the driver folds them whether or not anybody acts on them."""
     ends = (day_from(w.fixtures, w.tick, p.under_way.until) for p in w.persons.values() if p.under_way is not None)       # v17 M.D8: the last day of long work
     meets = (day for p in w.persons.values() for day in world_q.gives_way(w, p))                   # the day an army on its road meets an enemy's
-    return {day for day in (*(b["day"] for b in w.booked if b["season"] == w.tick), *ends, *meets) if first <= day <= last}
+    sits = (when[1] for p in w.persons.values() if world_q.held_until(w, p) for _did, when in world_q.courts_of(w, p, (w.tick, first)) if when[0] == w.tick)         # a court calls a man from his long work for its days
+    return {day for day in (*(b["day"] for b in w.booked if b["season"] == w.tick), *ends, *meets, *sits) if first <= day <= last}
 
 
 def fall_due(self, token: Token, day: int) -> tuple:

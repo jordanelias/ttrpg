@@ -1872,12 +1872,13 @@ def _set_to_work(self, w: "World", token: Token, a: Act) -> "list | None":
     if p.under_way is not None and p.under_way.act.id == a.id:
         self._why[a.id] = p.under_way.why
         set_under_way(w, token, p, None)
-        return None
+        if not in_custody(p.tenures):
+            return None
     row = VERB_TABLE[a.verb]
-    if not self._admits(w, a, row)[0]:
+    if not in_custody(p.tenures) and not self._admits(w, a, row)[0]:
         return None
     kind, _, fld = row.writes[0].partition(".") if row.writes else ("", "", "")
-    would = w.effect_body_observed(lambda: EFFECTS[a.verb](w, a, None), a.actor, a.via, kind, fld) if row.writes else None
+    would = w.effect_body_observed(lambda: EFFECTS[a.verb](w, a, None), a.actor, a.via, kind, fld) if row.writes and not in_custody(p.tenures) else None
     if place_of(w, a.actor) is None or in_custody(p.tenures) or (would is not None and not would.subjects):         # someone in no place has nowhere to work, and custody ends work (`world_q.at_work`)
         w.acts.append(a)
         refused = _act_events(self, w, a, row.refusal_for(WRITE_CLAUSE) or (FOLD_REFUSED,), observed=would.why if would is not None else ())

@@ -140,6 +140,31 @@ def test_a_party_who_is_in_another_town_is_judged_without_being_there(monkeypatc
     assert _judged(w)[:1] == [(DUKE, 40)]
 
 
+@pytest.mark.parametrize("judges", [True, False])
+def test_a_judge_at_long_work_judges_a_party_who_is_away_and_works_three_days_longer(monkeypatch, judges):
+    """v18 DAYS/1: the court sits where he works. He judges a man who is in another town, and its three days are added to the work though he judge nothing."""
+    from ..data.days import WORK
+    from ..state.carriers import Underway
+    w, ended = _town(monkeypatch), []
+    _stands(w, PARTY, ELSEWHERE)
+    d = SeasonDriver(w)
+    here = world_q.place_of(w, DUKE)
+
+    def choose(p, v, s, ask):
+        if p.id != DUKE:
+            return []
+        if d.day == 1:
+            return [_act("cv", "convene", subject="D", when=0, day=40)]
+        if d.day == 19:
+            w.persons[DUKE].under_way = Underway(_act("long", "research", via=None, subject="S"), here, here, (0, 19), (0, 60))
+        return [_act("det", "determine", subject=m) for _did, _c, ms in world_q.sittings_before(w, w.persons[DUKE]) for m in ms] if judges else []
+    keep = d.keep_day
+    d.keep_day = lambda day: (ended.append((day, w.persons[DUKE].under_way and w.persons[DUKE].under_way.until)), keep(day))[1]
+    d.season(choose, None, contest_max_depth=1)
+    assert dict(ended)[40] == (0, 63), ended
+    assert bool([j for j in _judged(w) if j == (DUKE, 40)]) is judges
+
+
 def test_two_matters_at_two_courts_of_one_stretch_are_each_judged_on_their_own_day(monkeypatch):
     w = _town(monkeypatch)
     _knows(w, DUKE, "p_low")

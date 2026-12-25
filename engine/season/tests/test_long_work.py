@@ -320,3 +320,13 @@ def test_a_man_in_custody_is_refused_long_work_and_not_set_to_it():
     w.add_tenure(Tenure("t_held", SMITH, "off_dicastery", "detain", since=0))
     _play(w, {(0, 0, SMITH): [_act("craft", SMITH, **COIN)]})
     assert w.persons[SMITH].under_way is None and [e.day for e in w.log if e.kind == "craft.refused"] == [1]
+
+
+def test_a_man_taken_into_custody_on_the_last_day_of_his_work_does_not_finish_it():
+    w = _world()
+
+    def taken(w_, d):
+        if d.day == 20:
+            w_.add_tenure(Tenure("t_held", SMITH, "off_dicastery", "detain", since=0))
+    _play(w, {(0, 0, SMITH): [_act("craft", SMITH, **COIN)]}, on_day=taken)
+    assert not _made(w) and w.persons[SMITH].under_way is None and [e.day for e in w.log if e.kind == "craft.refused"] == [20]
