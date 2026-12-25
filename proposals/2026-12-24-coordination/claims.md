@@ -135,3 +135,7 @@ Days, 21:00 reading (DAYS-CORE, spine c3404bfbb): all three seeds finish two sea
 | hunger, work, troubles, endings | session_01Ub36iLrUSVncRzqw8kBTgP | claude/premise-hardship |
 | card draw, places, people | session_01Ub36iNAjZxrS7uVtzTeUVs | claude/premise-world |
 | the ninety-day season (into the spine) | session_01Ub36iMmmhcQbXF3h3nMe84 | claude/premise-days |
+
+00:50 UTC Dec 25. Merged since the last note: PRs 851, 849, 843, 848, 859, 867, 856 (and 865 inside 867).
+Held or dropped: 863 (PROMPTS/7a would be inert once its five red tests are fixed; not to be merged), 827 (stored report test red), 852, 869, 873, 880 (conflicts, back with owners), ARMY/3 and ARMY/4 (their wrong-if fires; on claude/army or not pushed).
+In the full run started 00:50, split over three containers (this one and two runner sessions 01Ub36iM97KDf2G7KVJdA6XN, 01Ub36iPiXnY76bcgbtZQwsZ): 856, 872, 816, 862, 875, 876, 884, 885, 878, 879, 881, 882, 883.
