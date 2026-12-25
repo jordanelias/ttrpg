@@ -1695,6 +1695,7 @@
         "off_magistrate_varfell",
         "off_knight_of_the_peace",
         "off_investigator",
+        "off_riskbreaker_commander",
         "off_warden_chief",
         "off_warden"
       ],
@@ -4068,6 +4069,67 @@
           "obligees": [],
           "source": "references/npc_registry.yaml NPC-090 (`role: Kommerkiarios (trade prefect at Schoenland interface)`; his former registry arc sentence: \"Enforces ancient trade treaties\", now a comment on his case entry in `cases/NPC5.yaml`)",
           "note": "[NEW]. The Kommerkiarios, trade prefect at the Schoenland interface. FA-01 (not built here) names which seat offers the trade demand."
+        }
+      ]
+    },
+    "engine/season/offices/orders.yaml": {
+      "seats": [
+        {
+          "id": "off_knight_of_the_peace",
+          "post": "Knight of the Peace",
+          "rung": {
+            "territory": "T14"
+          },
+          "body": "Knights of the Peace",
+          "faction": null,
+          "remit_acts": [
+            "dispatch",
+            "determine"
+          ],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "CN 08 \u00a71b, \u00a71c, \u00a75",
+          "note": "v17 SEA-3."
+        },
+        {
+          "id": "off_investigator",
+          "post": "Royal Investigator",
+          "rung": {
+            "territory": "T1"
+          },
+          "body": "Royal Investigators",
+          "faction": null,
+          "remit_acts": [
+            "issue",
+            "convene"
+          ],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "CN 08 \u00a71b, \u00a71c, \u00a75",
+          "note": "v17 SEA-3."
+        },
+        {
+          "id": "off_riskbreaker_commander",
+          "post": "Riskbreaker Commander",
+          "rung": {
+            "territory": "T14"
+          },
+          "body": "Riskbreakers",
+          "faction": null,
+          "remit_acts": [
+            "dispatch",
+            "convene"
+          ],
+          "conferral": "appointed",
+          "revocation": null,
+          "holder": null,
+          "obligees": [],
+          "source": "CN 08 \u00a72b, \u00a72c, \u00a75 (the sources record no such seat: authored by card SEA-3)",
+          "note": "v17 SEA-3."
         }
       ]
     },

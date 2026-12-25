@@ -1919,7 +1919,7 @@ def test_8a_a_repeated_row_id_refuses_at_load_instead_of_being_collapsed(tmp_pat
     monkeypatch.setattr(rosters, "OFFICES_YAML", path)
 
     path.write_text(yaml.safe_dump(real), encoding="utf-8")
-    assert len(rosters._load_offices()["seats"]) == 32
+    assert len(rosters._load_offices()["seats"]) == 35   # SEA-3: the three empty Order seats
 
     first = real["seats"][0]
     for twin in (dict(first), dict(first, holder="NPC-999", post="Somebody Else")):
@@ -2035,7 +2035,7 @@ def test_13d_iii_every_authored_anchor_resolves_to_one_live_rung_of_its_own_kind
             f"stands at {off.rung!r}")
         by_kind[kind] += 1
         new_resolved += row["note"].startswith("[NEW]")
-    assert sum(by_kind.values()) == len(_seat_rows()) == 32, by_kind
+    assert sum(by_kind.values()) == len(_seat_rows()) == 35, by_kind
     assert set(by_kind) == {"realm", "duchy", "territory"}, (
         f"{by_kind}: a form no row uses is not observed here -- the settlement form has its own test")
     assert new_resolved == 10, f"{new_resolved} `[NEW]`-marked rows resolved; r2 `03` marks ten"
@@ -2234,8 +2234,8 @@ def test_13d_iii_a_cap_keeps_exactly_the_seats_whose_holders_it_kept():
     cap = ids.index(row["holder"]) + 1
     assert ids.index(obligee) >= cap, "the obligee is inside the cap: this probe cannot drop it"
     w = build_realm(seed=0, cap=cap)
-    kept = {r["id"] for r in OFFICES_SEATS if f"p_{r['holder'].lower().replace('-', '_')}" in w.persons}
-    assert 0 < len(kept) < len(OFFICES_SEATS) == 32, len(kept)
+    kept = {r["id"] for r in OFFICES_SEATS if r["holder"] is None or f"p_{r['holder'].lower().replace('-', '_')}" in w.persons}   # SEA-3: an empty seat is built whatever the cap
+    assert 0 < len(kept) < len(OFFICES_SEATS) == 35, len(kept)
     assert set(w._office_census["authored"]) == kept, sorted(set(w._office_census["authored"]) ^ kept)
     assert row["id"] in w._office_census["authored"]
     assert f"p_{obligee.lower().replace('-', '_')}" not in w.persons
@@ -2312,7 +2312,7 @@ def test_13d_iii_every_seat_the_realm_builds_has_a_rung(_realm13):
     w = _realm13
     cen = w._office_census
     assert cen["unauthored"] == [], cen["unauthored"]
-    assert len(w.offices) == cen["seated"] and w.offices, (len(w.offices), cen["seated"])
+    assert len(w.offices) == cen["seated"] + 3 and w.offices, (len(w.offices), cen["seated"])   # SEA-3: three seats are built empty, so nobody is seated in them
     anchored = 0
     for oid, off in w.offices.items():
         if oid in cen["unauthored"]:
@@ -2338,7 +2338,8 @@ def test_13d_iii_the_six_rows_no_loop_seat_stands_for_are_minted_from_the_row_al
     # ED-IN-0310: the Altonian seats (`offices.yaml: foreign_seats`) are minted from their rows too; the six realm rows are unchanged.
     assert set(minted) - foreign_ids == {"off_duke_valorsmark", "off_lord_steward", "off_cardinal_fortitude",
                                           "off_cardinal_temperance", "off_senior_inquisitor",
-                                          "off_restoration_leader"}, minted
+                                          "off_restoration_leader",
+                                          "off_knight_of_the_peace", "off_investigator", "off_riskbreaker_commander"}, minted   # SEA-3: built empty
     assert set(minted) & foreign_ids == {"off_katepano", "off_kommerkiarios"}, minted
     checked = 0
     for rid in minted:
@@ -2348,10 +2349,10 @@ def test_13d_iii_the_six_rows_no_loop_seat_stands_for_are_minted_from_the_row_al
         assert off.remit_acts == sorted(row["remit_acts"]), (
             f"{rid}: a minted seat holds nothing before the overlay, so nothing is kept: {off.remit_acts}")
         holds = [t for t in w.tenures if t.kind == "hold" and t.object == rid and t.live]
-        assert [t.subject for t in holds] == [f"p_{row['holder'].lower().replace('-', '_')}"], rid
-        assert holds[0].granted_acts == tuple(off.remit_acts), rid
+        assert [t.subject for t in holds] == ([] if row["holder"] is None else [f"p_{row['holder'].lower().replace('-', '_')}"]), rid   # SEA-3: an empty seat has no hold
+        assert all(h.granted_acts == tuple(off.remit_acts) for h in holds), rid
         checked += 1
-    assert checked == 8      # 6 -> 8 at ED-IN-0310: the six realm rows and the two Altonian rows
+    assert checked == 11     # 6 -> 8 at ED-IN-0310 (the two Altonian rows); 8 -> 11 at SEA-3 (the three empty Order seats)
 
 
 def test_13d_iii_an_authored_obligee_serves_the_seat_with_no_term(_realm13):
@@ -2387,7 +2388,7 @@ def test_13d_iii_a_seat_holds_a_remit_act_if_and_only_if_its_row_names_it(_realm
         empty_rows += not row["remit_acts"]
         dispatchers += "dispatch" in off.remit_acts
         checked += 1
-    assert checked == 32 and dispatchers >= 1, (checked, dispatchers)
+    assert checked == 35 and dispatchers >= 1, (checked, dispatchers)
     assert cen["unauthored"] == [], "a seat no row authors would be filled from the testing default"
     assert sorted(w.offices["off_guild_leader"].remit_acts) == ["convene"]
 
