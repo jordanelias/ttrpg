@@ -131,16 +131,15 @@ def test_a_recipe_naming_an_unknown_kind_is_refused_at_load():
     assert set(RECIPES) == {"coin", "arms"} and "arms" in matter and all(site in sites for _i, site, _f in RECIPES.values())
 
 
-def test_craft_forms_for_nobody_while_withheld_and_forms_on_the_sink_arm():
-    """THE CONTROL (`Fixtures withheld_verbs`): at the shipped arm `craft` is in the hold and a person at the workshop forms none; with it dropped (the sink arm) the row's cell, which reads UNKNOWN
-    person-side, forms it -- the declared mover, so the arm is not equal 'by construction'."""
-    assert "craft" in DEFAULT_FIXTURES.get("withheld_verbs")
-    w, _d = _world()
-    p = w.persons[PRESENT]
-    q = Question("q:craft", "claim_landed", ("site_shop",), None, ())     # a question about the workshop: a plain referent, carried as no class
-    def formed(fx):
-        return [c for c in opening_set(p, assemble(p, q, 12), q, fx) if c.verb == "craft"]
-    assert not formed(w.fixtures)
-    on = formed(w.fixtures.sweep("withheld_verbs", tuple(v for v in DEFAULT_FIXTURES.get("withheld_verbs") if v != "craft")))
-    assert "craft" in resolvable_verbs()
-    assert on and all(c.operands.get("site") == "site_shop" and "kind" in c.operands and "amount" in c.operands for c in on), on     # the cell carries the product and the ask
+def test_craft_is_offered_at_a_workshop_to_who_stands_there_and_asks_for_a_recipes_product():
+    """GOODS/4: `craft` ships offered. A person at the rung of a workshop Site forms it on that Site, one Candidate per recipe's product and never for a store kind no recipe makes; a person elsewhere is
+    offered none; and the arm that holds `craft` out (`Fixtures withheld_verbs`) offers none."""
+    assert "craft" not in DEFAULT_FIXTURES.get("withheld_verbs") and "craft" in resolvable_verbs()
+    w, _d = _world(kind="smithy")
+    def formed(who, fx):
+        p = w.persons[who]
+        return [c for q in world_q.questions_for(w, p)[:1] for c in opening_set(p, assemble(p, q, 12), q, fx) if c.verb == "craft"]
+    on = formed(PRESENT, w.fixtures)
+    assert on and {c.operands["site"] for c in on} == {"site_shop"} and {c.operands["kind"] for c in on} == set(RECIPES), on
+    assert not formed(ABSENT, w.fixtures)
+    assert not formed(PRESENT, w.fixtures.sweep("withheld_verbs", ("craft", "thread_read")))

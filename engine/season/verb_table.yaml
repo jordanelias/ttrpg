@@ -2086,6 +2086,8 @@ verbs:
     capability_note: "B12c.25 (CP-T08-04) [ASSUMPTION; Jordan to correct]: no skill of `descriptor_registry.yaml: capabilities` (argue, arms, copying, inquiry, law) covers a making (`arms` is MB's, a combat skill, not a smith's trade), so the draw rolls the untrained `pool_default` (`seam/wrappers/pool.py::faculty`) until a skill is defined for it."
     stratum:     "uncontested_material"
     eligibility: ["own", "presence:<site>"]
+    referent_class: Workshop
+    referent_class_note: "GOODS/4 [ASSUMPTION; medium; Jordan to correct; revert: delete this column and `craft: [kind]` in `choice_sourced`, and hold the verb in `Fixtures withheld_verbs`]: FORMED ONLY ON A `Workshop`-CLASSED REFERENT, a Site of a `recipes` workshop kind where the person stands (`queries/world_q.py::workshops_here`). Its `kind` operand is chosen over the recipes' products (`choice_sourced`)."
     beneficiary: "none"
     governing:   [attr.body.agility, attr.body.strength]
     governing_note: "B12c.25 [ASSUMPTION; medium; Jordan to correct at BA1.13]: `restore`'s pair (the handwork of a fabric); the card states none."

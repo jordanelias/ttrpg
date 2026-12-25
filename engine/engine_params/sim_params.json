@@ -4989,13 +4989,12 @@
       "key": "engine.season.settings.withheld_verbs",
       "name": "withheld_verbs",
       "value": [
-        "craft",
         "thread_read"
       ],
       "kind": "vector",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-156`, swept (\"craft\", \"thread_read\") (SHIPPED, B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2) / (\"craft\",) / (\"destroy_record\", \"craft\", \"reconstruct\", \"thread_read\") (control: the burning held out, B26.09's state); `craft` (CP-T08-04, B12c.25: its cell reads UNKNOWN person-side, so it forms on every referent) ships withheld so the season is EQUAL at shipped, each flip a separate declared mover",
+      "note": "GOODS/4: `craft` is offered at a workshop (`referent_class: Workshop`), no longer held;   # `H-156`, swept (\"craft\", \"thread_read\") (SHIPPED, B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2) / (\"craft\",) / (\"destroy_record\", \"craft\", \"reconstruct\", \"thread_read\") (control: the burning held out, B26.09's state); `craft` (CP-T08-04, B12c.25: its cell reads UNKNOWN person-side, so it forms on every referent) ships withheld so the season is EQUAL at shipped, each flip a separate declared mover",
       "citation": null,
       "citation_grade": null
     },

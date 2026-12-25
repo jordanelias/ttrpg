@@ -43,7 +43,7 @@ from .rosters import (
     ACTOR_DEED_KINDS, ARMY_COMMAND_KEYS, ARMY_VERBS, AMOUNT_SHARE_KEY, AMOUNT_SHARES, QUESTIONING_KEY, QUESTIONING_LEVELS, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
     RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
-    RECORD_CLASS, STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, collection_class, load_yaml, record_qualifier, require_member, roster,
+    RECIPES, RECORD_CLASS, STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, collection_class, load_yaml, record_qualifier, require_member, roster,
     roster_map,
     table,
     table_meta,
@@ -2502,6 +2502,7 @@ VOCATION_SOURCED = _load_vocation_sourced(roster_map("vocation_sourced", "values
 # row writes no `CHOICE_CARRIER` of the key (the order is a minted document, `Record.exists`; a besieged posture's wear is
 # written on `Site.condition`) would each carry a choice nothing reads.
 SAID_KEY, SAID_RANK_KEY, IN_CONFIDENCE_KEY = "said", "said_rank", "in_confidence"
+PRODUCT_KEY = "kind"
 CHOICE_RANGES = {ORDER_RETREAT_KEY: tuple(ORDER_RETREAT_AT),
                  MARCH_POSTURE_KEY: tuple(MARCH_POSTURES), IN_CONFIDENCE_KEY: (False, True), AMOUNT_SHARE_KEY: tuple(AMOUNT_SHARES),
                  QUESTIONING_KEY: tuple(QUESTIONING_LEVELS),
@@ -2510,7 +2511,9 @@ CHOICE_RANGES = {ORDER_RETREAT_KEY: tuple(ORDER_RETREAT_AT),
                  # scored by `decision/decider.py::make_decider` at the window, and by a cell of `tables.alignment`'s `choices: commander_action:` block, which `_check_choice_cells` admits.
                  COMMANDER_ACTION_KEY: tuple(WINDOW_KINDS),
                  # B28.06 (S1-D §3): A CHALLENGE NAMES ITS STAKES -- the duel's term, over `challenge_terms` (`data/rosters.py::CHALLENGE_TERMS`), a pointer at the roster.
-                 STAKES_KEY: tuple(CHALLENGE_TERMS)}
+                 STAKES_KEY: tuple(CHALLENGE_TERMS),
+                 # GOODS/4: A CRAFT NAMES ITS PRODUCT -- the `kind` operand, ranged over `rosters.yaml: recipes`, so it is never asked for a store kind no recipe makes.
+                 PRODUCT_KEY: tuple(sorted(RECIPES))}
 SITE_KEY = "site"
 # v12 B11.74 (R-19-03, FRES §7 (3)): `CITES_KEY` IS A CHOICE WHOSE RANGE IS NOT A ROSTER -- the claim ids and Record ids the utterer HOLDS and cites for what he
 # asserts, a pick of held ids (`11_GO_player_surface_contract_B.md` §5), carried on the act's payload under its own name and checked held by `_eff_utter`.
@@ -2537,7 +2540,7 @@ CHOICE_CARRIER = {ORDER_RETREAT_KEY: "Record.exists", MARCH_POSTURE_KEY: "Site.c
                   CONCLUDED_KEY: CONCLUSION_KIND, STAKES_KEY: "Record.exists", FORM_KEY: "Record.exists",
                   # B26.01: a press is carried by what it writes on the questioned man (`interview`'s `Person.stance`, the cost row at the engaged bands) or files (`interrogate`'s
                   # `Record.stages`); `interview.pressed` is no carrier: the Overwhelming band emits it whether the act was calm or pressed
-                  QUESTIONING_KEY: ("Person.stance", "Record.stages")}
+                  QUESTIONING_KEY: ("Person.stance", "Record.stages"), PRODUCT_KEY: "Rung.stores"}
 # v12 B11.72 (`08_FI_07` §2 (a)): `SITE_KEY` IS A CHOICE WHOSE RANGE IS THE ACTOR'S OWN LEDGER -- the ids his claims present as a Site
 # (`rosters.yaml: choice_sourced`'s `ledger_ranges`, read by `queries/person_q.py::ledger_range`), so it has no `CHOICE_RANGES` entry (`SAID_KEY`'s
 # shape). The carrier is the kind the look emits (`finding.made`), as a telling's is its deposit.
@@ -3439,7 +3442,9 @@ FRONT_CLASS = "Front"
 # S-R04.c6.01 part 2 (H-1347): `Haven` -- a `Rung`-stamped place of a kind a person may be placed at by his own going (`queries/world_q.py::havens_among`: the `Rung` stamps less `rosters.yaml: arrival_only_kinds`),
 # `move`'s class; `Settlement`'s shape (the same rung is also stamped `Rung`), occasion-only.
 HAVEN_CLASS = "Haven"
-for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS, VANTAGE_CLASS, FIELD_CLASS, FRONT_CLASS, OCCUPIED_CLASS, HAVEN_CLASS):
+# GOODS/4: `Workshop` -- a Site of a `recipes` workshop kind where the person stands (`queries/world_q.py::workshops_here`), `craft`'s class.
+WORKSHOP_CLASS = "Workshop"
+for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS, VANTAGE_CLASS, FIELD_CLASS, FRONT_CLASS, OCCUPIED_CLASS, HAVEN_CLASS, WORKSHOP_CLASS):
     if _cls not in REFERENT_CLASSES:
         raise Forbidden(f"{_cls!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                         needs="the material acts' class in the closed roster",

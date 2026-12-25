@@ -78,7 +78,7 @@ from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, DOCKETED_CLASS, PARTY_CLASS, RESTRAINED_CLASS, RESTRAINED_REMIT_ACTS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS,
     ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS, HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET,
     RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS, LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS,
-    FIELD_CLASS, FRONT_CLASS, HAVEN_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WRIT_ANSWERS, WORN_CLASS, WOUNDED_CLASS,
+    FIELD_CLASS, FRONT_CLASS, HAVEN_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, WORKSHOP_CLASS, VERB_TABLE, WARRANT_SOURCED, WRIT_ANSWERS, WORN_CLASS, WOUNDED_CLASS,
     _OPENERS_FROM_EFFECTS, UNLICENSED_KINDS, COMPLAINT_CLASS, GOVERNOR_CLASS, MATTER_CLASS,
     NEW_ITEMS_KEY, ACCUSABLE_CLASS, HELD_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS,
     ACTORLESS_DOCKETING_KINDS, DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
@@ -6399,6 +6399,14 @@ def works_question(w: World, p: Person, rid: str) -> Question:
     return Question(f"q:works:{rid}", "claim_landed", (rid,), _reader_at(w, own).belief_among().id)
 
 
+def workshops_here(w: World, p: Person) -> tuple:
+    """THE WORKSHOP SITES WHERE `p` STANDS (GOODS/4): each Site of a `rosters.yaml: recipes` workshop kind whose `rung` is `place_of(w, p.id)`, sorted. `craft` asks presence, so no other is offered.
+    Whether the recipe's floor is met and the rung holds the inputs is the fold's (`makeable`). `()` for a man standing at no workshop."""
+    kinds = {site_kind for _inputs, site_kind, _floor in RECIPES.values()}
+    here = place_of(w, p.id)
+    return tuple(sorted(s.id for s in w.sites.values() if s.kind in kinds and s.rung == here)) if here is not None else ()
+
+
 def works_sites(w: World, p: Person) -> tuple:
     """THE SITES A WORKS `p` HOLDS NAMES (v10 IN-45 (ii), B10-06; M5 option (B), [ASSUMPTION; medium; Jordan to
     correct; revert: drop the term in `questions_for`, and `work` forms only on a Site a question already names]),
@@ -8410,6 +8418,7 @@ OCCASION_TERMS = (
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement", "haven",
     "complaint", "governor", "petition_held", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
+    "workshop",   # GOODS/4: the workshops where he stands (`workshops_here`)
     "paper", "damning", "warranted", "consulted", "site", "here",   # v12 B26.09-B26.15: the classed terms the material and physical verbs added (each name its producer's noun)
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
     "estate", "uprooted",                          # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
@@ -9243,6 +9252,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # AND THE SITES A WORKS HE HOLDS NAMES (`works_sites`), as `Unfinished` beside `fabric_known`'s `begun` pairs -- `work` alone declares it. The `Site` stamp they had is no longer made; `crossed_sites`
     # keeps its own. Empty for a man who holds no works naming a standing Site, and then the output is byte-identical.
     held_terms.append(("works", tuple((s, UNFINISHED_CLASS) for s in works_sites(w, p))))
+    # GOODS/4: AND THE WORKSHOPS WHERE HE STANDS, as `Workshop`, which `craft` alone declares.
+    held_terms.append(("workshop", tuple((s, WORKSHOP_CLASS) for s in workshops_here(w, p))))
     # B12c.08 (`14_VERBS_MATERIAL_A` §5; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `sabotage`'s `referent_class` to `Site`]): AND THE FABRICS AT HIS RUNG WHOSE HOLDER HE
     # RESENTS (`fabric_resented`), as `Resented` -- no collection, `Wounded`'s shape; `sabotage` alone declares it. Empty for a man with no grievance and no war, and then the output is byte-identical.
     held_terms.append(("resented", fabric_resented(w, p)))
