@@ -386,6 +386,8 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
                 sync_col_grid(unit_b)
             update_stamina(unit_a, pairs)   # Increment 3: drain engaged (depth-damped), rest others
             update_stamina(unit_b, pairs)
+        for atom in (*unit_a.units, *unit_b.units):
+            atom.reforming = False             # a change of weapon has cost its tick (`Unit.rearm`), whether a standing order made it this tick or the commander between two
         unit_a.recalc_size()
         unit_b.recalc_size()
         # Discipline degradation runs at phase_boundary (D-6). Per-tick integer Size changes are rare at

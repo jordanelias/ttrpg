@@ -92,6 +92,10 @@
       "text": "In the lull between two bouts of the battle."
     },
     {
+      "name": "flanked",
+      "text": "When the unit has been struck on its side or from behind."
+    },
+    {
       "name": "tick",
       "text": "At a set tick of the battle."
     },
@@ -148,6 +152,10 @@
     {
       "name": "feign",
       "text": "Feign a retreat to draw the enemy on."
+    },
+    {
+      "name": "in_hand",
+      "text": "Take the other weapon in hand: primary or secondary. The change costs a moment in which the unit cannot strike."
     }
   ],
   "standing_order_cap": 4,

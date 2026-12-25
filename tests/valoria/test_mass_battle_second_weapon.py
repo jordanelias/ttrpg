@@ -1,0 +1,109 @@
+"""A second weapon carried by a unit (`references/troops.yaml`: A SECOND WEAPON; `proposals/2026-12-25-unit-roster.md`, section 8): it slows and tires the men who carry it by the rule a person's kit is charged by, and it gives
+them something to fight with where the first weapon does not serve. Each row that carries two is read beside the row it is named for, on the same seeds, so the second weapon is the one thing changed."""
+import copy
+
+import pytest
+
+from engine.dice_engine import draw as _draw
+from engine.season.queries.inputs import MassBattleInput
+from engine.season.seam.ladder import field_degree
+from engine.season.data.fixtures import DEFAULT_FIXTURES
+from engine.season.data.rosters import LOST, WON
+from modules.combat import combat_systems
+from modules.combat.combatant import Combatant
+from modules.combat.config import CFG
+from modules.mass_battle import massbattle, rngsource
+from modules.mass_battle.core.contact_draw import fighter, fights
+from modules.mass_battle.hierarchy.units import Army, Unit
+from modules.mass_battle.orchestration import run_battle
+from modules.mass_battle.orderofbattle import OrderOfBattle, UnitRow
+from modules.mass_battle.troop_types import table
+
+_SCALE = DEFAULT_FIXTURES.get('condition_scale')
+PAIRS = (('pike', 'pikes_with_swords'), ('archers', 'archers_with_spears'))       # one weapon, and the same men with two
+
+
+def _march(troop_type):
+    """`(cells marched in the open in 6 ticks, mean stamina after 18 ticks of melee)` of a body of `troop_type`."""
+    def army(name, unit):
+        return Army(name=name, faction=name, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[unit], dr=1)
+
+    def body(tt, row, way, ut='melee'):
+        return Unit.of_type(tt, 'Line', 2, (row, 190), troops=600, width=3, depth=4, advance_dir=way, unit_type=ut, stance='balanced')
+    with rngsource.using(_draw.seeded(_draw.H2('second_weapon', 1))):
+        walker = body(troop_type, 300, -1)
+        start = walker.centroid()[0]
+        run_battle(army('A', walker), army('B', body('levy', 60, 1)), max_ticks=6)
+        fighter = body(troop_type, 200, -1)
+        ours = army('A', fighter)
+        run_battle(ours, army('B', body('pike', 194, 1)), max_ticks=18)
+    return start - walker.centroid()[0], sum(b.stamina for b in ours.col_grid) / len(ours.col_grid)
+
+
+def test_a_second_weapon_slows_and_tires_the_men_who_carry_it(monkeypatch):
+    """Game-state, lane mass_battle, ~2 s. The same men with a second weapon march fewer cells in the same ticks and end the same melee with less stamina than with one. Control: with strength enough to carry both
+    they march and tire exactly as with one, so it is the load and not the row. The price is a person's: the factor the unit is charged by is the ratio of `combat_systems.act_cost` with the same shortfall and
+    without it. Falsifier: a second weapon that costs nothing, or costs a unit what it would not cost a man."""
+    from engine.substrate import combat_kit
+    from tools import export_troops
+    checked = 0
+    for one, two in PAIRS:
+        (far, fresh), (near, tired) = _march(one), _march(two)
+        assert near < far and tired < fresh, f'{two} marched {near:.2f} of {far:.2f} cells and kept {tired:.1f} of {fresh:.1f} stamina'
+        doc = copy.deepcopy(table._data())
+        doc['troops'][two]['strength'] = 10
+        doc['carry'] = export_troops.carry(doc)
+        with monkeypatch.context() as m:
+            m.setattr(table, '_data', lambda: doc)
+            assert _march(two) == (far, fresh), f'{two}, strong enough for both, is still slowed or tired'
+        checked += 1
+    assert checked == 2
+    row = table.row_of('pikes_with_swords')
+    short = combat_kit.carry_demand_of((table._data()['arms'][row['secondary']]['mass_kg'],), row['armour']) - row['strength']
+    loaded, light = (combat_systems.act_cost(Combatant('p', weapon='spear', armor=row['armour'], short=s), 0, CFG) for s in (short, 0.0))
+    assert short > 0 and table.carry_factors_of('pikes_with_swords')[0] == pytest.approx(loaded / light)
+
+
+def _field(attackers, defender, seed, orders=()):
+    rows = tuple(UnitRow(t, t, float(n), role=r) for t, n, r in attackers)
+    t, n, r = defender
+    sides = (OrderOfBattle(rows, drawn=tuple((u.name, u.name, u.troops) for u in rows)), OrderOfBattle((UnitRow(t, t, float(n), role=r, standing_orders=orders),), drawn=((t, t, float(n)),)))
+    inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None, geography={}, condition_scale=_SCALE, orders_of_battle=sides,
+                          max_bouts=table.deployment()['max_bouts'])
+    return massbattle.resolve_field(inp, _draw.seeded(_draw.H2('second_weapon', seed)))
+
+
+def test_a_second_weapon_serves_where_the_first_does_not():
+    """Game-state, lane mass_battle, ~10 s. ARCHERS WITH SPEARS, reached by as many heavy foot: ordered to take up their spears they win most of the fields, and with no order (the control: the same men, the bow in hand)
+    they lose most. The change costs the tick it is made in: until that tick is over they strike no blow. PIKES WITH SWORDS, struck at the side by light foot while heavy foot holds their front: the men who came round
+    lose more of their number than to pikes alone, whose men at the side have a dagger. n 40. An order to take up a second weapon is refused for a kind that carries none.
+    Falsifier: the order changes nothing, the change is free, or the sword at the side does no more than the dagger."""
+    n, heavy, take_up = 40, ('heavy_infantry', 600, None), (('enemy_range:3', {'in_hand': 'secondary'}),)
+
+    def archers(orders):
+        """`(won, lost)` of the archers with spears, the defenders."""
+        bands = [field_degree(_field([heavy], ('archers_with_spears', 600, 'VolleyLine'), s, orders)) for s in range(n)]
+        return sum(b == LOST for b in bands), sum(b == WON for b in bands)
+
+    def lost_round_the_side(pikes):
+        """The mean share of the light foot sent round the side that falls."""
+        fields = [_field([heavy, ('light_infantry', 300, 'Flanker')], (pikes, 600, None), s) for s in range(n)]
+        return sum(next(p.fight_loss for p in f.attacker.parts if p.id == 'light_infantry') for f in fields) / n
+    ordered, unordered = archers(take_up), archers(())
+    swords, daggers = lost_round_the_side('pikes_with_swords'), lost_round_the_side('pike')
+    print(f'\nsecond weapon, n={n}: archers with spears (won, lost) ordered {ordered}, not ordered {unordered}; light foot lost at the side of pikes with swords {swords:.3f}, of pikes {daggers:.3f}')
+    assert ordered[0] > n / 2 and unordered[1] > n / 2
+    assert swords > daggers
+
+    men = Unit.of_type('archers_with_spears', 'Line', 2, (200, 190), troops=600, width=6, depth=2, advance_dir=-1, unit_type='ranged')
+    ours = Army(name='A', faction='A', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[men], dr=1)
+    foe = Unit.of_type('levy', 'Line', 2, (60, 190), troops=600, width=6, depth=2, advance_dir=1)
+    theirs = Army(name='B', faction='B', power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=[foe], dr=1)
+    assert fights(ours, men) and fighter(men)[0] == 'dagger'                       # an archer reached has his sidearm
+    men.rearm('secondary')
+    assert (men.unit_type, fighter(men)[0]) == ('melee', 'spear') and not fights(ours, men), 'the change of weapon is free'
+    with rngsource.using(_draw.seeded(_draw.H2('second_weapon', 1))):
+        run_battle(ours, theirs, max_ticks=1)
+    assert fights(ours, men), 'the change of weapon never ends'
+    with pytest.raises(ValueError, match='no second weapon'):
+        _field([heavy], ('pike', 600, None), 0, take_up)

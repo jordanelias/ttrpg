@@ -25,16 +25,16 @@ def clamp_command(value):
     return max(1, min(7, int(value)))  # [canonical: FORK:c451bcb:engine/params/factions/stats_1_7_scale.md — Command clamped 1-7]
 
 
-def _support_at(depth, troop_type):
+def _support_at(depth, troop_type, in_hand):
     """`registry.support_weight` read at a continuous depth behind the contact line, in pitches: the table's weight at a whole rank, the
     straight line between two ranks' weights in between (so a cell a hair off its rank reads its rank's weight, not the next one's), and
     the first rank's weight anywhere nearer than one rank."""
     if depth <= 1.0:
-        return support_weight(1, troop_type)
+        return support_weight(1, troop_type, in_hand)
     k = math.floor(depth)
     f = depth - k
-    w = support_weight(k, troop_type)
-    return w + (support_weight(k + 1, troop_type) - w) * f
+    w = support_weight(k, troop_type, in_hand)
+    return w + (support_weight(k + 1, troop_type, in_hand) - w) * f
 
 
 #: A cell counts as behind the contact line from half a pitch back: the next rank stands one pitch behind, a cell of the contact rank
@@ -77,7 +77,7 @@ def _pair_troops(atom, contact_cells, enemy=None, enemy_cells=()):
     front = weighted = 0.0
     cell_troops = getattr(atom, 'cell_troops', None) or {}
     _broken = getattr(atom, 'cell_broken', None)
-    troop_type = getattr(atom, 'troop_type', None)
+    troop_type, in_hand = getattr(atom, 'troop_type', None), getattr(atom, 'in_hand', 'primary')
     for pid, troops in cell_troops.items():
         if troops <= 0:
             continue
@@ -95,7 +95,7 @@ def _pair_troops(atom, contact_cells, enemy=None, enemy_cells=()):
             p = pos[pid]
             depth = p[0] * ar + p[1] * ac - t_front
             if depth >= BEHIND_LINE:
-                weighted += troops * _support_at(depth, troop_type)
+                weighted += troops * _support_at(depth, troop_type, in_hand)
     return front, weighted
 
 

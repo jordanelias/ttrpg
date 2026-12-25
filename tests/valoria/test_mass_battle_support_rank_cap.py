@@ -150,7 +150,7 @@ def test_table_follows_the_weapon_classes():
     from modules.mass_battle.troop_types.registry import reach_for
     expect = {0.1: 1, 0.2: 2, 0.3: 3}
     rows = table.troop_types()
-    assert len(rows) == 17      # 12 + spearmen, skirmishers, light_cavalry (ED-IN-0306) + armoured_foot, hammermen
+    assert len(rows) == 19      # 12 + spearmen, skirmishers, light_cavalry (ED-IN-0306) + armoured_foot, hammermen, pikes_with_swords, archers_with_spears
     assert {t: _cap(t) for t in rows} == {t: expect[reach_for(t)] for t in rows}
 
 

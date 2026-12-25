@@ -39,13 +39,16 @@ from typing import Optional
 
 __all__ = ['TroopFileError', 'check', 'combat_weapon_keys', 'COMBAT_EXPORT_PATH', 'troop_types', 'row_of',
            'stats_for', 'is_mounted', 'roles_for', 'training_site_for', 'loadout_for_names', 'cell_cap_of',
-           'fatigue', 'drill', 'deployment', 'formations', 'formation', 'doctrines', 'doctrine', 'doctrine_shares', 'doctrine_commander_post', 'stand', 'captured', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
+           'fatigue', 'drill', 'deployment', 'formations', 'formation', 'doctrines', 'doctrine', 'doctrine_shares', 'doctrine_commander_post', 'stand', 'captured', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'side_arm_of', 'has_second', 'carry_factors_of', 'IN_HAND', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
 
 _REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 COMBAT_EXPORT_PATH = os.path.join(_REPO, 'engine', 'engine_params', 'combat_engine_v1.json')
 
 #: The keys the exporter adds to the file's own; the loader accepts and ignores them.
-META_KEYS = ('_generated', 'schema_version', 'source')
+META_KEYS = ('_generated', 'schema_version', 'source', 'carry')
+#: The two arms a row may name, and what a body may have IN HAND: the column read (`row[in_hand]`). `carry` above is the exporter's: `{troop type: {in hand: [fatigue, step]}}`, what the row's
+#: loadout costs with that arm in hand and the other carried, by the rule a person's kit is charged by (`engine/substrate/combat_kit.py::carry_factors`); no person writes it.
+IN_HAND = ('primary', 'secondary')
 HEADER_KEYS = ('site_kinds', 'armour_tiers', 'default_roles', 'role_specs', 'arms', 'classes', 'contact', 'matchups', 'fatigue', 'drill', 'deployment', 'formations', 'stand', 'armour', 'captured', 'aftermath', 'doctrines', 'troops')
 ROLE_COLUMNS = ('shape', 'instructions')
 ARM_COLUMNS = ('class', 'mass_kg', 'duel_key', 'duel_key_status', 'sidearm', 'range', 'range_stated', 'volleys')
@@ -58,7 +61,7 @@ VOLLEY_COLUMNS = ('range', 'range_stated', 'volleys')
 DEFAULT_MISSILE_ARM = 'bow'
 #: `formations.<name>.opening_rows` is a whole number of rows or this: the rule `orderofbattle` reads (the longest missile `range[1]`, floor 3).
 OPENING_AUTO = 'auto'
-CLASS_COLUMNS = ('reach', 'support_ranks')
+CLASS_COLUMNS = ('reach', 'support_ranks', 'front_only')   # `front_only`: an arm of the class serves against an enemy before the man and not one at his side (`side_arm_of`)
 #: What a `contact` value, a `matchups` row and its first tick may be named (MBA §1.3, §1.4, §3.1, §3.2).
 CONTACT_COLUMNS = ('exposure', 'levels', 'K', 'missile')
 EXPOSURE_COLUMNS = ('base', 'posture_k', 'cover')
@@ -476,6 +479,8 @@ def check(data: dict, combat_weapons=None, config_names=()) -> None:
         _member('default_roles', r, roles, 'role', nullable=False)
     for name, c in classes.items():
         _columns(f"classes.{name}", c, CLASS_COLUMNS, CLASS_COLUMNS)
+        if not isinstance(c['front_only'], bool):
+            raise TroopFileError(f"classes.{name}.front_only: true or false is required; got {c['front_only']!r}")
     for name, arm in arms.items():
         where = f"arms.{name}"
         _columns(where, arm, ARM_COLUMNS, ('class', 'duel_key', 'duel_key_status'))
@@ -488,6 +493,8 @@ def check(data: dict, combat_weapons=None, config_names=()) -> None:
                                  f"`none` goes with a null `duel_key` and only with it")
         if arm['duel_key'] is None and arm.get('sidearm') is None:
             raise TroopFileError(f"{where}: neither a `duel_key` nor a `sidearm`; the duel has no weapon to read for it")
+        if classes[arm['class']]['front_only'] and arm.get('sidearm') is None:
+            raise TroopFileError(f"{where}: no `sidearm`; an arm of a `front_only` class needs one for the enemy at a man's side")
         if 'mass_kg' in arm and name in combat_weapons:
             raise TroopFileError(f"{where}: mass stated twice -- `mass_kg` here and the key {name!r} in personal "
                                  f"combat's export; keep it in one place")
@@ -642,13 +649,13 @@ def training_site_for(troop_type) -> Optional[tuple]:
     return _sites().get(_lower(troop_type))
 
 
-def loadout_for_names(troop_type) -> tuple:
-    """`(arm key, armour tier)` the row carries, or `(None, None)` for an unknown type, a falsy one, or a row with
+def loadout_for_names(troop_type, in_hand='primary') -> tuple:
+    """`(arm key, armour tier)` the row carries, the arm the one `in_hand` names, or `(None, None)` for an unknown type, a falsy one, or a row with
     neither (the unmustered `infantry`). Case-insensitive. `equipment.loadout_for` turns the names into records."""
     row = _rows().get(_lower(troop_type)) if troop_type else None
     if row is None or (row['primary'] is None and row['armour'] is None):
         return (None, None)
-    return (row['primary'], row['armour'])
+    return (row[in_hand], row['armour'])
 
 
 def cell_cap_of(troop_type) -> Optional[int]:
@@ -729,14 +736,14 @@ def doctrine_commander_post(name: str) -> str:
     return _data()['doctrines'][name]['commander_post']
 
 
-def troop_class(troop_type) -> str:
-    """(B19.62, MBA-06 step 1) The one of `MATCHUP_CLASSES` a troop type is, from its columns and no name: the class of its primary arm, `mounted`
+def troop_class(troop_type, in_hand='primary') -> str:
+    """(B19.62, MBA-06 step 1) The one of `MATCHUP_CLASSES` a troop type is, from its columns and no name: the class of its arm in hand, `mounted`
     and `charge`. Mounted: a missile arm is `horse_missile`, else `charge` above 0 is `horse_shock`, else `horse_light`. On foot: the arm's class
     maps through `FOOT_CLASS`, and a missile arm that is not carried is `crew`. KeyError for a type the file has no row for (it has no columns)."""
     row = _rows().get(troop_type) if isinstance(troop_type, str) else None
     if row is None:
         raise KeyError(f"troop_class: no troop row named {troop_type!r}")
-    arm = _data()['arms'][row['primary']] if row['primary'] is not None else None
+    arm = _data()['arms'][row[in_hand]] if row[in_hand] is not None else None
     arm_class = arm['class'] if arm is not None else DEFAULT_ARM_CLASS
     if row['mounted']:
         return 'horse_missile' if arm_class == MISSILE_CLASS else ('horse_shock' if row['charge'] > 0 else 'horse_light')
@@ -789,20 +796,20 @@ def default_role_of(troop_type) -> Optional[str]:
     return row['default_role'] if row is not None else None
 
 
-def _class_row(troop_type) -> Optional[dict]:
-    """The `classes` row of the class of the troop's primary arm, or None for an unknown type (case-insensitive, as
+def _class_row(troop_type, in_hand='primary') -> Optional[dict]:
+    """The `classes` row of the class of the troop's arm in hand, or None for an unknown type (case-insensitive, as
     `reach_for` was) or one that carries no arm (the unmustered `infantry`)."""
     row = _rows().get(_lower(troop_type)) if troop_type is not None else None
-    if row is None or row['primary'] is None:
+    if row is None or row[in_hand] is None:
         return None
     data = _data()
-    return data['classes'][data['arms'][row['primary']]['class']]
+    return data['classes'][data['arms'][row[in_hand]]['class']]
 
 
-def reach_of(troop_type) -> Optional[float]:
+def reach_of(troop_type, in_hand='primary') -> Optional[float]:
     """The front-face reach of the arm in hand (its class's `reach`), or None when there is no arm to read; the
     fallthrough to the melee default is `registry.reach_for`'s."""
-    cls = _class_row(troop_type)
+    cls = _class_row(troop_type, in_hand)
     return cls['reach'] if cls is not None else None
 
 
@@ -843,11 +850,35 @@ def missile_reach(troop_types) -> int:
     return max([arms[a]['range'][1] for a in map(_missile_arm, troop_types) if a is not None], default=0)
 
 
-def support_ranks_of(troop_type) -> Optional[int]:
+def support_ranks_of(troop_type, in_hand='primary') -> Optional[int]:
     """The ranks behind contact the arm in hand reaches (its class's `support_ranks`), or None when there is no arm to
     read; the floor of one is `registry.support_ranks_for`'s."""
-    cls = _class_row(troop_type)
+    cls = _class_row(troop_type, in_hand)
     return cls['support_ranks'] if cls is not None else None
+
+
+def side_arm_of(troop_type, in_hand='primary') -> Optional[str]:
+    """The duel weapon the men on a struck flank or rear fight with when the arm in hand serves only to the front (its class's `front_only`: a levelled pike cannot be brought round to a man at one's
+    side): the other arm the row carries (its `duel_key`, or its `sidearm`), else the `sidearm` of the arm in hand. None where the arm in hand serves every way."""
+    cls = _class_row(troop_type, in_hand)
+    if cls is None or not cls['front_only']:
+        return None
+    row, arms = _rows()[_lower(troop_type)], _data()['arms']
+    other = row['secondary' if in_hand == 'primary' else 'primary']
+    return arms[row[in_hand]]['sidearm'] if other is None else arms[other]['duel_key'] or arms[other]['sidearm']
+
+
+def has_second(troop_type) -> bool:
+    """Whether the row carries a second arm (its `secondary` column). Exact match."""
+    row = _rows().get(troop_type) if isinstance(troop_type, str) else None
+    return row is not None and row['secondary'] is not None
+
+
+def carry_factors_of(troop_type, in_hand='primary') -> tuple:
+    """`(fatigue, step)`: what the row's loadout costs a body with that arm in hand (the exporter's `carry`): stamina is drained `fatigue` times as fast and regained that much more slowly, and
+    the marching step is multiplied by `step`. `(1.0, 1.0)` for a type the file has no row of."""
+    row = _data().get('carry', {}).get(troop_type) if isinstance(troop_type, str) else None
+    return tuple(row[in_hand]) if row is not None else (1.0, 1.0)
 
 
 def reaches_behind(weapon_key) -> bool:

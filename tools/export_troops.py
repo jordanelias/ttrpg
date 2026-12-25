@@ -16,7 +16,7 @@ that is not one of the season's own (`engine/engine_params/season_registries.jso
 
 THE HEADER SECTIONS. Beside `troops` the document carries the sections the module reads by name (`HEADER_KEYS` in `table.py`): `site_kinds`,
 `armour_tiers`, `default_roles`, `role_specs`, `arms`, `classes`, `contact`, `matchups`, `fatigue`, `deployment`, `formations`, `stand`,
-`armour` and `captured`; each is exported whole and each has a loader refusal.
+`armour` and `captured`; each is exported whole and each has a loader refusal. One section is DERIVED here and authored nowhere: `carry` (the function `carry`).
 
 TWO ARTIFACTS, ONE DOCUMENT. `engine/engine_params/troops.json` is the port's; `modules/mass_battle/troop_types/
 troops_data.py` is the same document as a Python literal, because a registered module opens no file (A-25) and so cannot
@@ -73,6 +73,25 @@ def build() -> dict:
         'source': 'references/troops.yaml',
     }
     out.update({k: src[k] for k in table.HEADER_KEYS})
+    out['carry'] = carry(src)
+    return out
+
+
+def carry(src: dict) -> dict:
+    """`{troop type: {in hand: [fatigue, step]}}` for every row: what carrying the arm NOT in hand, under its armour, costs a body of the row's `strength`, by the one carry rule
+    (`engine/substrate/combat_kit.py::carry_factors`, a person's own; `modules/` imports no `engine` leaf, so the module reads the answer). A row with one arm has one entry, its armour's alone.
+    [ASSUMPTION; low; Jordan to correct: a bow has no duel record, so a man holding one is charged on the heft of the sidearm he would fight with]"""
+    from engine.substrate import combat_kit
+    from modules.mass_battle.troop_types import table
+    arms = src['arms']
+    mass = {k: a['mass_kg'] if 'mass_kg' in a else combat_kit.weapon_mass(k) for k, a in arms.items()}
+    out = {}
+    for name, row in src['troops'].items():
+        hands = {'primary': row['secondary']} if row['secondary'] is None else {'primary': row['secondary'], 'secondary': row['primary']}
+        out[name] = {}
+        for held, other in hands.items():
+            arm = arms[row[held] or table.DEFAULT_MISSILE_ARM]         # a row with no arm (the unmustered `infantry`) carries nothing, so whose heft it reads changes nothing
+            out[name][held] = list(combat_kit.carry_factors(arm['duel_key'] or arm['sidearm'], () if other is None else (mass[other],), row['armour'] or 'none', row['strength']))
     return out
 
 

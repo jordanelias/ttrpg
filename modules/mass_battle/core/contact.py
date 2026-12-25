@@ -121,7 +121,7 @@ def steadiness(sub):
 def _in_contact(sub, enemy_cells):
     """True when an enemy cell's body is within reach of one of the unit's cells: centres no farther apart than the two body radii plus
     the unit's own weapon reach (`reach_for`), on the live float positions."""
-    lim = 2.0 * _u.CELL_RADIUS + _u.reach_for(sub.troop_type)
+    lim = 2.0 * _u.CELL_RADIUS + _u.reach_for(sub.troop_type, sub.in_hand)
     return any(fmath.hypot(r - er, c - ec) <= lim for r, c in sub.cells() for er, ec in enemy_cells)
 
 
@@ -255,7 +255,7 @@ def check_orders(unit, t, enemy_cells, lull=False):
     Reuses the exact 'kind:value' trigger-parsing idiom already in production for target_condition's
     'in_range:N' (see assign_targets, immediately below) -- no new parsing pattern.
 
-    Triggers: 'immediate' | 'tick:N' (t >= N) | 'enemy_range:D' (within D of the nearest OBSERVED
+    Triggers: 'immediate' | 'flanked' (the unit has been struck on a flank or the rear in this bout) | 'tick:N' (t >= N) | 'enemy_range:D' (within D of the nearest OBSERVED
     enemy cell -- filtered per-sub-unit through _visible_enemy_cells, see A2) | 'ally_at:D' (within D
     of order.waypoint_ref's centroid -- the sibling Unit `order.ally` names, resolved by `build_army`) | 'own_strength:FRAC' (this
     subunit's own casualty fraction) | 'signal:NAME' (A4 -- NAME is in `unit.fired_signals`) | 'enemy_broken' (B19.59 -- the unit it
@@ -329,6 +329,8 @@ def check_orders(unit, t, enemy_cells, lull=False):
                 # unreached own_strength threshold).
                 name = order.trigger.split(':', 1)[1]
                 fired = name in unit.fired_signals
+            elif order.trigger == 'flanked':
+                fired = getattr(sub, '_stand_arc_bout', None) == getattr(unit, '_bout', 0)   # struck on a flank or the rear in this bout (`orchestration.stand_sites` marks it, `stand.arm` on)
             elif order.trigger == 'in_lull':
                 fired = lull                    # [B20.09] the bout has ended drawn and a lull is open: true in the lull's own call, false in every tick of a bout
             elif order.trigger == 'enemy_broken':
@@ -490,6 +492,9 @@ def _apply_order(unit, sub, order, t):
             continue
         if k == 'relieve':
             _exchange_lines(unit, sub, v)
+            continue
+        if k == 'in_hand':
+            sub.rearm(v)
             continue
         if k == 'stance':
             sub._stance_explicit = True   # [MB-04] an Order's stance (even 'balanced') beats a role keyword
@@ -702,7 +707,7 @@ def _find_contacts_standoff(unit_a, unit_b):
     def side(atom):
         op = _oriented(atom)
         floats = atom.cells_float(op)
-        return [(o_r, o_c) for o_r, o_c, _x, _y in op], floats, _u.cell_bodies_for(atom, _u.reach_for(atom.troop_type), floats)
+        return [(o_r, o_c) for o_r, o_c, _x, _y in op], floats, _u.cell_bodies_for(atom, _u.reach_for(atom.troop_type, atom.in_hand), floats)
     af = {id(a): side(a) for a in unit_a.units}
     bf = {id(b): side(b) for b in unit_b.units}
     for atom_a in unit_a.units:

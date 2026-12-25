@@ -388,7 +388,7 @@ def order(record: dict, name: str, *, role=_UNSET, posture=_UNSET, target=_UNSET
             raise ValueError(f"target {target!r} not in {TARGETINGS}")
         sf['target'] = target
     if standing_orders is not _UNSET:
-        sf['standing_orders'] = validate_standing_orders(() if standing_orders is None else standing_orders)
+        sf['standing_orders'] = validate_standing_orders(() if standing_orders is None else standing_orders, troop_type=sf['troop_type'])
         for row in sf['standing_orders']:
             if len(row) == 3 and (row[2] == name or row[2] not in {u['name'] for u in record['units']}):      # B20.20: an ally is another unit of the record
                 raise ValueError(f"order {row[0]!r} names ally {row[2]!r}, which is no other unit of the record (units: {[u['name'] for u in record['units']]})")

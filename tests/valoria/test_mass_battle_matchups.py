@@ -18,7 +18,7 @@ EXPECTED = {
     'levy': 'foot_short', 'light_infantry': 'foot_short', 'infantry': 'foot_short',          # `infantry`: no arm in hand, the melee default
     'heavy_infantry': 'foot_pole', 'spearmen': 'foot_pole', 'knights_templar': 'foot_pole',   # templar: `mounted` false, `charge` 0 (the file's contradiction)
     'hammermen': 'foot_pole', 'armoured_foot': 'foot_short',
-    'pike': 'foot_pike',
+    'pike': 'foot_pike', 'pikes_with_swords': 'foot_pike', 'archers_with_spears': 'foot_missile',
     'archers': 'foot_missile', 'crossbow': 'foot_missile', 'sling': 'foot_missile', 'skirmishers': 'foot_missile',
     'artillery': 'crew',
     'cavalry': 'horse_shock', 'light_cavalry': 'horse_light', 'mounted_archers': 'horse_missile',

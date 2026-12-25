@@ -134,9 +134,10 @@
     },
     "pike": {
       "class": "pike",
-      "mass_kg": 3.5,
+      "mass_kg": 3.0,
       "duel_key": "spear",
-      "duel_key_status": "proxy"
+      "duel_key_status": "proxy",
+      "sidearm": "dagger"
     },
     "bow": {
       "class": "missile",
@@ -222,19 +223,23 @@
   "classes": {
     "non_pole": {
       "reach": 0.1,
-      "support_ranks": 1
+      "support_ranks": 1,
+      "front_only": false
     },
     "pole": {
       "reach": 0.2,
-      "support_ranks": 2
+      "support_ranks": 2,
+      "front_only": false
     },
     "pike": {
       "reach": 0.3,
-      "support_ranks": 3
+      "support_ranks": 3,
+      "front_only": true
     },
     "missile": {
       "reach": 0.1,
-      "support_ranks": 1
+      "support_ranks": 1,
+      "front_only": false
     }
   },
   "contact": {
@@ -1187,7 +1192,7 @@
       "skill": 3,
       "discipline": 3,
       "morale": 4,
-      "strength": 2,
+      "strength": 1.67,
       "mounted": false,
       "charge": 0,
       "wheel": false,
@@ -1209,7 +1214,7 @@
       "skill": 4,
       "discipline": 4,
       "morale": 5,
-      "strength": 4,
+      "strength": 3.34,
       "mounted": false,
       "charge": 0,
       "wheel": false,
@@ -1255,7 +1260,7 @@
       "skill": 3,
       "discipline": 3,
       "morale": 3,
-      "strength": 2,
+      "strength": 1.67,
       "mounted": false,
       "charge": 0,
       "wheel": false,
@@ -1276,7 +1281,7 @@
       "skill": 3,
       "discipline": 3,
       "morale": 3,
-      "strength": 2,
+      "strength": 1.67,
       "mounted": false,
       "charge": 0,
       "wheel": false,
@@ -1295,7 +1300,7 @@
       "skill": 2,
       "discipline": 2,
       "morale": 3,
-      "strength": 2,
+      "strength": 1.67,
       "mounted": false,
       "charge": 0,
       "wheel": false,
@@ -1352,7 +1357,7 @@
       "skill": 4,
       "discipline": 4,
       "morale": 5,
-      "strength": 4,
+      "strength": 3.34,
       "mounted": false,
       "charge": 0,
       "wheel": false,
@@ -1375,7 +1380,7 @@
       "skill": 3,
       "discipline": 3,
       "morale": 4,
-      "strength": 2,
+      "strength": 1.67,
       "mounted": false,
       "charge": 0,
       "wheel": false,
@@ -1398,7 +1403,7 @@
       "skill": 2,
       "discipline": 2,
       "morale": 3,
-      "strength": 2,
+      "strength": 1.67,
       "mounted": false,
       "charge": 0,
       "wheel": false,
@@ -1419,7 +1424,7 @@
       "skill": 3,
       "discipline": 3,
       "morale": 3,
-      "strength": 2,
+      "strength": 1.67,
       "mounted": true,
       "charge": 0,
       "wheel": false,
@@ -1440,7 +1445,7 @@
       "skill": 3,
       "discipline": 3,
       "morale": 4,
-      "strength": 2,
+      "strength": 1.67,
       "mounted": true,
       "charge": 0,
       "wheel": true,
@@ -1483,7 +1488,7 @@
       "skill": 4,
       "discipline": 3,
       "morale": 4,
-      "strength": 4,
+      "strength": 3.34,
       "mounted": false,
       "charge": 0,
       "wheel": false,
@@ -1498,6 +1503,51 @@
         "Hold"
       ],
       "training_site": "barracks",
+      "min_site_condition": 0.0,
+      "upkeep": 0
+    },
+    "pikes_with_swords": {
+      "skill": 4,
+      "discipline": 4,
+      "morale": 5,
+      "strength": 3.34,
+      "mounted": false,
+      "charge": 0,
+      "wheel": false,
+      "default_role": null,
+      "cell_cap": 100,
+      "depth": 4,
+      "primary": "pike",
+      "secondary": "light_cut",
+      "armour": "medium",
+      "roles": [
+        "ShieldWall",
+        "Hold",
+        "Anvil"
+      ],
+      "training_site": "barracks",
+      "min_site_condition": 0.0,
+      "upkeep": 0
+    },
+    "archers_with_spears": {
+      "skill": 3,
+      "discipline": 3,
+      "morale": 3,
+      "strength": 1.67,
+      "mounted": false,
+      "charge": 0,
+      "wheel": false,
+      "default_role": null,
+      "cell_cap": 100,
+      "depth": 2,
+      "primary": "bow",
+      "secondary": "spear",
+      "armour": "light",
+      "roles": [
+        "VolleyLine",
+        "Hold"
+      ],
+      "training_site": "archery_range",
       "min_site_condition": 0.0,
       "upkeep": 0
     },
@@ -1523,6 +1573,130 @@
       "training_site": null,
       "min_site_condition": 0.0,
       "upkeep": 0
+    }
+  },
+  "carry": {
+    "levy": {
+      "primary": [
+        1.0,
+        1.0
+      ]
+    },
+    "light_infantry": {
+      "primary": [
+        1.0,
+        1.0
+      ]
+    },
+    "heavy_infantry": {
+      "primary": [
+        1.0,
+        1.0
+      ]
+    },
+    "cavalry": {
+      "primary": [
+        1.0,
+        1.0
+      ]
+    },
+    "archers": {
+      "primary": [
+        1.0,
+        1.0
+      ]
+    },
+    "crossbow": {
+      "primary": [
+        1.0,
+        1.0
+      ]
+    },
+    "sling": {
+      "primary": [
+        1.0,
+        1.0
+      ]
+    },
+    "artillery": {
+      "primary": [
+        1.0,
+        1.0
+      ]
+    },
+    "knights_templar": {
+      "primary": [
+        1.0,
+        1.0
+      ]
+    },
+    "pike": {
+      "primary": [
+        1.0,
+        1.0
+      ]
+    },
+    "spearmen": {
+      "primary": [
+        1.0,
+        1.0
+      ]
+    },
+    "skirmishers": {
+      "primary": [
+        1.0,
+        1.0
+      ]
+    },
+    "mounted_archers": {
+      "primary": [
+        1.0,
+        1.0
+      ]
+    },
+    "light_cavalry": {
+      "primary": [
+        1.0,
+        1.0
+      ]
+    },
+    "armoured_foot": {
+      "primary": [
+        1.0,
+        1.0
+      ]
+    },
+    "hammermen": {
+      "primary": [
+        1.0,
+        1.0
+      ]
+    },
+    "pikes_with_swords": {
+      "primary": [
+        1.1265612030692533,
+        0.9740259740259741
+      ],
+      "secondary": [
+        1.4491675417395642,
+        0.9370607527721381
+      ]
+    },
+    "archers_with_spears": {
+      "primary": [
+        1.3879468016354637,
+        0.957008010157045
+      ],
+      "secondary": [
+        1.212781022660182,
+        0.957090445047057
+      ]
+    },
+    "infantry": {
+      "primary": [
+        1.0,
+        1.0
+      ]
     }
   }
 }

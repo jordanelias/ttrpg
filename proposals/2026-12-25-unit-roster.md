@@ -1,9 +1,10 @@
 # Units a player can raise: what Valoria had, what it gains, what it cannot build yet
 
-## Status: PROPOSED (2026-12-25). Lane: MB. Reference only: the content is in `references/troops.yaml` (two new rows, one word on a third).
+## Status: PROPOSED (2026-12-25). Lane: MB. Reference only: the content is in `references/troops.yaml` (four new rows, one word on a fifth) and, for the second weapon, the mass-battle module.
 
 Jordan, 2026-12-25: *"if relevant, design army units that are our parallels to what you can build in romance of the three kingdoms series so that we have content"*.
-From that series this takes the battlefield roles and the trade-offs between them. It takes no name, text, number or ability.
+From that series this takes the battlefield roles and the trade-offs between them. It takes no name, text, number or ability. The same day he added: *"refer to historical research for more information re units"* (section 9) and that a
+unit carrying several weapons, "eg pikes and arming swords, bows and spears", must pay in fatigue and speed against one that carries only one (section 8).
 
 ## 1. What the series offers
 
@@ -43,7 +44,7 @@ All of it is [ASSUMPTION; Jordan to correct], names, stats and origins alike.
 the arms include plate is this note's reading.) They are drilled to stand, not to fence; the plate does the work. They need a barracks at least half built.
 *Good against* spears, line foot and archers. *Bad against* hammers and horse: they have no shield wall to order, and shock horse usually breaks them on the first shock.
 
-**Hammermen** (`hammermen`, new). A way of fighting learnt from the miners and smiths of Halvarshelm; any barracks can teach it.
+**Hammermen** (`hammermen`, new). Townsmen and garrison foot given long hammers, wrought at the Halvarshelm forges; any barracks can train them.
 *Good against* plate and mail, so against armoured foot and heavy foot alike. *Bad against* spears and pikes, which cut them down within a minute of meeting. Half their number of shock horse beats them too, though they win 24 fields of 40 when ordered to hold.
 
 **Light infantry** (`light_infantry`, already there) may now be sent round an enemy's side, at double pace. It had no use the heavy foot did not do better; no other foot has this order.
@@ -113,16 +114,95 @@ Each line names the one mechanism that is missing.
 | stone-throwers against walls | the same |
 | troops of one people or place (Varfell fjord men, southern Einhir) | a condition on who may raise a kind: raising reads population and a Site, nothing else |
 | each faction's own army | a doctrine per faction: one doctrine raises every faction's army |
-| foot that throws, then closes | a change of weapon in the middle of a fight, and an order that waits on it |
 | ground-wise foot (forest, mountain) | a terrain effect that reads the kind of troop: terrain helps a whole side |
 | great beasts | a unit that turns on its own side when it panics |
 | fire | burning as a state of a unit or of ground |
 | engineers and field works | an obstacle placed on the field |
 | supply trains | stores that travel with an army: an army abroad eats straight from its holder's treasury |
 
+Possible now and not added: foot that throws, then closes (a thrower with a second weapon and the order to take it up, section 8).
+
 Tried and dropped: **fierce foot**, spears with no armour (pikes do all it does, better, and light infantry took its speed); foot that throws darts (the darts barely showed); horse that throws darts (`mounted_archers`
 already win those fields); crossbows in medium armour (stronger than `crossbow`, with no different use).
 
-Sources: [Koei Tecmo, *Romance of the Three Kingdoms XIII* manual](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/363150/manuals/SAN13Manual_en.pdf);
+## 8. A second weapon, and what it costs
+
+**The ruling.** Jordan, 2026-11-12 (`proposals/2026-11-12-subsystem-audit-suite/AUDIT_BRIEF.md`, "Mixed weapons per unit, with a cost"): a unit may carry a second weapon; carrying more raises its fatigue and lowers its speed; the gain is
+fighting either way; one rule for any kind of troop, first weapon and second weapon, the same as for a person's kit. Before this change the troop file had a column for a second weapon and nothing in the battle read it.
+
+**The rule, as built.** A kind that names a second weapon carries both. What it is not holding is charged by the function a person's kit is charged by (`engine/substrate/combat_kit.py::carry_factors`), from the weapon's weight, the armour and
+the men's strength. The answer is two factors, worked out when the troop file is exported: how much faster the men tire (and more slowly rest), and how much shorter their step. A kind with one weapon pays nothing, exactly as before.
+The unit fights with the weapon in hand. An order changes it (`in_hand: secondary`), on any trigger, one of them new: `flanked`, when the unit has been struck on its side. The change costs a moment in which the unit cannot strike.
+
+| kind (new rows) | tires | step | gains |
+|---|---|---|---|
+| `pikes_with_swords`, beside `pike` | 13% faster | 2.6% shorter | the men struck at the side fight with swords, not daggers, while the front keeps its pikes level |
+| `archers_with_spears`, beside `archers` | 39% faster with the bow in hand, 21% with the spear | 4.3% shorter | when ordered, they take up spears to meet an enemy who reaches them |
+
+**One rule about pikes had to come with it.** The battle let a pike serve against a man at one's side as well as one in front, so a sword gained nothing. Now it does not: the men of a pike block struck on the side or from behind fight with a
+second weapon, or a dagger if they have none, until they have turned. This also weakens `pike` when it is taken from the side. No army the game raises for itself holds pikes, so nothing in the running world moves.
+
+**Shown by running it** (`tests/valoria/test_mass_battle_second_weapon.py`, 40 seeds where fields are fought):
+- Both kinds march fewer cells and end the same melee with less stamina than the one-weapon kind. Made strong enough to carry both, they march and tire exactly as it does, so the load is the cause.
+- Reached by as many heavy foot, archers with spears win 40 of 40 when ordered to take up spears, and lose 26 (winning 9) with no order.
+- Light foot sent round the side lose 9.9% of their number to pikes with swords, 4.7% to pikes alone.
+
+**What a player should know.** The bow and spear is a strong choice for a commander who gives the order. The pike and sword mostly costs: a block struck from the side usually breaks from the shock before blows matter, and in a long push
+against other pikes the extra tiring tells (they lost 30 and won 1 of 40 where pikes alone lost 14 and won 11).
+
+**What the battle cannot say yet:**
+- *A pike is useless once the enemy is inside its point, at the front too.* That is the sword's main use in the sources. The lacking mechanism is distance within a contact: a front that has closed past the points.
+- *Marching slower on campaign.* A march takes no time that the game counts, so the shorter step is felt on the field alone. The plan's day-by-day journeys (DAYS-ROADS) are not built.
+- *Fatigue tops out.* Checked: two-deep foot are spent by the middle of their second bout, and pikes four deep last about twice as long. So the load also slows recovery, which is where it still tells.
+- *Handing swords to a unit that already exists.* The second weapon belongs to the kind of troop, not to the unit.
+- *An order that waits on the last arrow.* The nearest is an enemy's distance or a set moment.
+
+## 9. What the historical sources say
+
+They cover about 1300 to 1525, the period the setting's plate, pikes and crossbows belong to. "Read" says how much was opened. Where they decided something, that is said.
+
+- **Plate for ordinary foot was bought in bulk.** Florence licensed the export of 1,000 cuirasses from Brescia in 1478 and sought 500 to 600 foot soldiers' cuirasses in 1487 [1]. This supports the armoured foot's origin. The pieces were cuirasses, not full harness.
+- **Plate against pikes and polearms was "possible, not decisive".** At Sempach (1386) dismounted men-at-arms held several Swiss charges, then lost to halberds once their line broke; at Arbedo (1422) they pushed the Swiss back [2]. This fits an advantage over
+  spears and an unsettled fight with pikes.
+- **Swordsmen could not stop a cavalry charge** [2]. This decided that armoured foot have no order that braces.
+- **Whether arrows pierced plate is disputed.** Trials reported in 2005 found that they did; DeVries questions the method [3]; Devereaux, following Williams, calls 2 mm plate nearly immune except very close [4]. The game follows the second view.
+- **Blunt weapons against plate: yes, at close quarters.** Archers at Agincourt felled men-at-arms with lead-covered mallets [3], and a mace's blow is concentrated on plate a blade glances off [5]. Against a formed pike block, no source read shows hammer foot winning;
+  polearms shorter than the pike were outreached, and Lucerne ordered more pikes after Arbedo [2]. This decided what hammermen beat and what beats them.
+- **Miners and smiths as hammer foot: no support found.** Schwaz miners served as counter-miners [6]. The origin first drafted here said otherwise and was changed.
+- **Light foot breaking a pike block from the side: no recorded case found.** At Ravenna (1512) Spanish swordsmen went in from the front, under the pikes, and cavalry ended it [7]. That light infantry can do this in Valoria is the battle's own result, not history's.
+- **Spearmen against heavy horse: only on conditions.** They won in close order on ground that hampered the horses, and lost to French cavalry on open ground at Mons-en-Pévèle and Cassel [8]. So §6 is not plainly wrong, though losing every time is harsh.
+- **A sidearm was normal for foot.** "Every fighter additionally had a sidearm" among the late-medieval Swiss [9]. Machiavelli says the pike cannot be used on an enemy who has closed, so the man must use the sword [10], and thinks little of the sword that such men
+  carried. Together these decided the pike rule in section 8.
+- **What carrying costs.** Walking in 30 to 40 kg of harness took 2.1 to 2.3 times the energy [11]. A kilogram on the trunk costs about 1% [12, reckoned from its printed equation]. So a 1.2 kg sword really cost a man one or two parts in a hundred. The step
+  (2.6% shorter) is near that; **the tiring (13%) is many times it.** It is the price a person pays for the same load in Valoria's duels, and Jordan's rule is that the two agree. No source gives a figure for a unit.
+- **Weights.** A long pike weighed 2 to 3 kg [13]; the troop file said 3.5 and now says 3.0.
+
+| | source | reviewed? | read |
+|---|---|---|---|
+| 1 | F. Ansani, *The Munitions of the Republic*, PhD thesis, Padua | examined thesis | excerpts |
+| 2 | C. Oman, *The Art of War in the Middle Ages*, 1885 | book, dated | passages |
+| 3 | K. DeVries, "Technological Determinisms of Victory at the Battle of Agincourt", *British Journal for Military History* 2:1, 2015 | journal; review not checked | excerpts |
+| 4 | B. Devereaux, "Punching Through Some Armor Myths", *A Collection of Unmitigated Pedantry*, 2019 | historian's blog, not reviewed | most of it |
+| 5 | I. Tzouriadis, *The Typology and Use of Staff Weapons in Western Europe c. 1400 to c. 1550*, PhD thesis, Leeds, 2017 | examined thesis | excerpts |
+| 6 | G. Probszt, "Österreichische Bergleute im Kampf gegen die Türken", *Der Anschnitt* 14:5-6, 1962 | museum journal | excerpts |
+| 7 | F. L. Taylor, *The Art of War in Italy 1494-1529*, 1921 | book, dated | passages |
+| 8 | C. J. Rogers, "The Military Revolutions of the Hundred Years' War", *Journal of Military History* 57, 1993 | peer-reviewed | one section |
+| 9 | Dubler and Häusler, "Waffen", *Historisches Lexikon der Schweiz*, 1999, rev. 2014 | edited reference work | section |
+| 10 | N. Machiavelli, *Art of War*, book 2, about 1520 | primary source, in translation | passages |
+| 11 | Askew, Formenti and Minetti, *Proceedings of the Royal Society B* 279, 2012 ([doi](https://doi.org/10.1098/rspb.2011.0816)) | peer-reviewed | most of it |
+| 12 | Knapik and Reynolds, *Load Carriage in Military Operations*, Borden Institute | US Army monograph | sections |
+| 13 | Folini, "Langspiess", *Historisches Lexikon der Schweiz*, 2006, rev. 2010 | edited reference work | full entry |
+
+## 10. Earlier work in this repository
+
+- **Rulings (Jordan's).** The second weapon and its cost, 2026-11-12 (above). Reach by class of weapon, with a missile soldier's sidearm the shortest: `ED-MB-0014`. A unit is a missile unit by the weapon assigned to it: `ED-MB-0001`, which the 2026-11-12 ruling extends to the weapon in hand.
+  Troops need their own kind of training ground: `ED-IN-0306`.
+- **Decided, not marked as his:** archers fight hand to hand with a drawn sidearm and are meant to be poor at it (`ED-095`, 2026-04-04). Still true of `archers`.
+- **Design built from.** `proposals/2026-11-12-subsystem-audit-suite/proposals/04_MB_unit_loadout_and_weapon_in_hand_B.md`, stages 3 and 4. Two differences: the cost is worked out at export, not handed in by the host; and the men at a block's side use the second weapon without an order.
+- **Superseded:** the first draft of that design (the same name without `_B`); the unit table of `mass_battle_v30.md` B.2 and `military_layer_v30.md`, which the troop file replaced.
+- **Research.** `research/pre_firearms_formations/05_late_med_renaissance_europe.md` (Agincourt's archers with mallets, the Flemish club against armour, halberds inside the pike block); `research/historical/mass_battle_movement_and_behaviour_grounding.md`,
+  whose row T7 found no figure for a second weapon's cost.
+
+Game sources: [Koei Tecmo, *Romance of the Three Kingdoms XIII* manual](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/363150/manuals/SAN13Manual_en.pdf);
 X: [newton.com.tw](https://www.newton.com.tw/wiki/%E4%B8%89%E5%9C%8B%E5%BF%9710), [ali213](https://gl.ali213.net/html/2004/5093.html), [ali213](https://gl.ali213.net/html/2004/5078.html);
 XI: [gamersky](https://www.gamersky.com/handbook/200604/22290.shtml), [atwiki](https://w.atwiki.jp/sangokushi11/pages/85.html), [bilibili](https://www.bilibili.com/opus/827377857051230209) (all by search summary); XIV: [Prima Games](https://primagames.com/gaming/romance-of-the-three-kingdoms-xiv-rtk-14-guide-combat-and-officer-skills) (by search summary).
