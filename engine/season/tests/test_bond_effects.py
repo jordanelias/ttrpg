@@ -93,7 +93,7 @@ def test_a_word_the_fold_will_not_take_again_is_not_offered_season_after_season(
     """He gave his word after the paper was drawn and before he read it: it answers the paper, so the fold refuses another, and that refusal is the last. A covenant on a war he wages is never put to him
     for a second word, which the fold takes on no war. CONTROLS: before the refusal he is offered it; his word on something else is no answer to this paper."""
     from engine.season.queries.world_q import covenant_asks
-    from engine.season.state.carriers import Claim
+    from engine.season.state.carriers import Claim, Tenure
     from .test_in10_record_operands import _hold_document
     w, d = _world()
     pid = _utter(w, d)
@@ -112,6 +112,11 @@ def test_a_word_the_fold_will_not_take_again_is_not_offered_season_after_season(
     n = len(w.log)
     assert _offered(w, OTHER, "commit", pid) and _fold(w, d, _commit(OTHER, pid, "c_again")) == ["commitment.refused"]
     d.witness(mint_token(w, WriteClass.INTERIOR), w.log[n:])
+    # A SECOND PAPER, ON OTHER TERMS he had given his word on before it was drawn: the refusal was about the first.
+    other = _utter(w, d, key="cv_u2")
+    w.add_tenure(Tenure("t_old_word", OTHER, other, "commit", since=0))
+    _hold_document(w, man, "dispensation", {**said, "terms": other}, rec_id="rec_second").when = w.tick
+    assert _offered(w, OTHER, "commit", other), "a refusal on one covenant hid another"
     w.tick += 1
     assert _offered(w, OTHER, "commit", pid) == [], "the refused word is offered again"
 

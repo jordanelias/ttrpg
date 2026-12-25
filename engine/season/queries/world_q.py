@@ -7242,8 +7242,8 @@ _UNDRAWN_FORCE = _FORCE_BY_BAND[DEGREE_LABEL[Degree.SUCCESS]]
 
 def _word_answers(w: World, t: Tenure, drawn: int) -> bool:
     """IS THE `commit` `t` NO OLDER THAN A PAPER DRAWN AT TICK `drawn`? The season, not the lap (no edge carries the lap): a word an act gave earlier in that season counts, and one
-    held since the world was built, which no Event opened, does not -- the first season's papers are drawn at the build's own tick."""
-    return t.since > drawn or (t.since == drawn and w.first_event_naming(t.id) is not None)
+    held since the world was built, which no act opened (one may have closed it), does not -- the first season's papers are drawn at the build's own tick."""
+    return t.since > drawn or (t.since == drawn and getattr(_creating_act(w, t.id), "verb", None) in _OPENERS_FROM_EFFECTS["commit"])
 
 
 def _covenants_on(w: World, terms) -> list:

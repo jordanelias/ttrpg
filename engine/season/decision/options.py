@@ -149,8 +149,8 @@ def _asked_again(p: Person, records: list) -> frozenset:
     """THE TERMS HE MAY GIVE HIS WORD ON AGAIN: each named by a covenant he holds (`records`: `held_record_claims`), addressed to him, that he read after his live word on them. An older word
     does not answer it (`world_q.covenant_asks`, the fold's question). A word and a paper of one season are told apart by his own `commitment.made` claim on
     that edge. Not a faction's creed (the word is his membership), not a peace (answered by giving the word up) and not a war he heard declared, whatever the form (the fold takes no second word on
-    one). Nor once he has been refused a word since he read the paper: he may have given his before he read it and after it was drawn, which its text does not tell him, and the refusal does (the
-    claim names no terms, so a refusal on any counts). His own Tenures and ledger, no World."""
+    one). Nor once he has been refused a word on them since he read the paper: he may have given his before he read it and after it was drawn, which its text does not tell him, and the
+    refusal does. His own Tenures and ledger, no World."""
     out = set()
     for c in records:
         said, terms = content_said(c), _content_answer(c, "subject")
@@ -160,8 +160,9 @@ def _asked_again(p: Person, records: list) -> frozenset:
         words = {t.id: t.since for t in p.tenures if t.kind == "commit" and t.live and t.object == terms}
         if not words or max(words.values()) > c.when:
             continue
-        if not any(d.doer == p.id and (d.when, d.lap) >= (c.when, c.lap) and (d.predicate == "commitment.refused" or (d.predicate == "commitment.made" and d.subject in words))
-                   for d in p.ledger):
+        since = [d for d in p.ledger if d.doer == p.id and (d.when, d.lap) >= (c.when, c.lap)]
+        refused = {(d.when, d.lap) for d in since if d.predicate == "commitment.refused"}     # it names him and no terms: they are what else that act taught him, at the same moment
+        if not any((d.predicate == "commitment.made" and d.subject in words) or (d.subject == terms and (d.when, d.lap) in refused) for d in since):
             out.add(terms)
     return frozenset(out)
 

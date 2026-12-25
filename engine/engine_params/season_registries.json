@@ -6574,7 +6574,7 @@
         },
         "offer_needs": {
           "source": "workplan v17 OFFER/3 (VD 05 `release`; `12_verbs.md` \u00a71, L4 item 2).",
-          "note": "WHAT A PERSON MUST HAVE BEFORE SOME VERBS ARE OFFERED TO HIM -- `verb: need name`, off the verb rows. Read by one filter in `decision/options.py::opening_set`, each need a function of the person's own claims and ties (`decision/options.py::OFFER_NEEDS`, which this roster must name or the load refuses). `kin_wrong`: a referent he is tied to by `kin` only where he holds a row against him (`person_q.held_against`); any other referent is untouched. A relative also held by another releasable tie is withheld whole, since one release closes them all. `stocked`: not where his newest claims about the place he stands show every store he has news of at zero (a fed patient is the fold's question). [ASSUMPTION; Jordan to correct; revert: empty `values`.]",
+          "note": "WHAT A PERSON MUST HAVE BEFORE SOME VERBS ARE OFFERED TO HIM -- `verb: need name`, off the verb rows. Read by one filter in `decision/options.py::opening_set`, each need a function of the person's own claims and ties (`decision/options.py::OFFER_NEEDS`, which this roster must name or the load refuses). `kin_wrong`: a referent he is tied to by `kin` only where he holds a row against him (`person_q.held_against`); any other referent is untouched. A relative also held by another releasable tie is withheld whole, since one release closes them all. `stocked`: not where his newest claims about the place he stands show every kind of food he has news of at zero (a fed patient is the fold's question). [ASSUMPTION; Jordan to correct; revert: empty `values`.]",
           "values": {
             "release": "kin_wrong",
             "tend": "stocked"
@@ -8175,10 +8175,9 @@
               "site.built"
             ],
             "Worn": [
+              "condition.worn",
               "site.ravaged",
-              "site.damaged",
-              "condition.band_crossed",
-              "condition.worn"
+              "site.damaged"
             ]
           }
         },
@@ -11195,7 +11194,7 @@
             "Tenure.since",
             "Tenure.until"
           ],
-          "writes_note": "B28.08 (S1-D \u00a74): the actor's own `commit` edge opens at the three bands that take, its `Tenure.degree` the band (`loop/effects_information.py::_eff_commit`; the band is the strength of his word, `Fixtures.degree_weight`, read by `queries/world_q.py::commit_weight`), and nothing at the lost draw. The row's flat `writes:` and `emits:` stand: the band rides the edge, not a keyed write (VRES \u00a71 item 4). BONDS/4 (v17, change 17): an answer to a `peace` paper held by its addressee opens nothing and closes his own live `commit`s to that war (`Tenure.until`, `peace.accepted`).",
+          "writes_note": "B28.08 (S1-D \u00a74): the actor's own `commit` edge opens at the three bands that take, its `Tenure.degree` the band (`loop/effects_information.py::_eff_commit`; the band is the strength of his word, `Fixtures.degree_weight`, read by `queries/world_q.py::commit_weight`), and nothing at the lost draw. The row's flat `writes:` and `emits:` stand: the band rides the edge, not a keyed write (VRES \u00a71 item 4). BONDS/4 (v17, change 17): an answer to a `peace` paper held by its addressee opens nothing and closes his own live `commit`s to that war (`Tenure.until`, `peace.accepted`); a word given again to a later covenant closes the older one in the same write (`commitment.made`).",
           "emits": [
             "commitment.made",
             "peace.accepted"

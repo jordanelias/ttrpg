@@ -54,6 +54,10 @@ def test_a_commit_older_than_the_paper_gives_a_covenant_no_force():
             w.tick += 1
             w.add_tenure(Tenure("t_c_other", OTHER, pid, "commit", since=w.tick))
         assert (world_q.covenant_in_force(w, "rec:cv_c") > 0) is expect, (given, later)
+        if given in ("built", "act"):      # and what he gave up by releasing it is read the same way: a covenant never in force is not broken
+            left = _fold(w, d, Act(id="a_rel", actor=OTHER, verb="release", payload={"subject": pid}))
+            assert left == ["tenure.closed", "commitment.ended"], left
+            assert (world_q.breach_strength(w, w.log[-1]) > 0) is expect, given
     assert MAKER != OTHER
 
 
