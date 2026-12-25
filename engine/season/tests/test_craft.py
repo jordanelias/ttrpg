@@ -13,7 +13,7 @@ from ..data import rosters
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
 from ..data.rosters import RECIPES, SITE_KINDS
-from ..data.verbs import VERB_TABLE
+from ..data.verbs import VERB_TABLE, opportunity_key, refusal_key
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..gaps import Unspecified
@@ -105,6 +105,14 @@ def test_a_half_success_on_one_unit_makes_it(monkeypatch):
     w, d = _world()
     assert _kinds(_fold(w, d, _craft(amount=1))) == ["goods.made"]
     assert w.rungs[RUNG].stores.get("coin", 0) == 1 and w.rungs[RUNG].stores["ore"] == 9
+
+
+def test_a_refused_product_closes_no_other_at_that_workshop():
+    """GOODS/4: the opportunity of a craft includes its product, so a refused `coin` at a smithy does not bar `arms` there; a verb with no product choice keeps its key."""
+    bar = refusal_key("craft", "site_shop", {"kind": "coin"}, None)
+    assert bar != refusal_key("craft", "site_shop", {"kind": "arms"}, None)
+    assert bar == refusal_key("craft", "site_shop", {"kind": "coin"}, None)
+    assert opportunity_key("work", "site_shop", {"kind": "coin"}) == ("work", "site_shop")
 
 
 def test_the_draw_spreads_over_seeds():

@@ -2036,6 +2036,8 @@ def opportunity_key(verb: str, subject, operands) -> Optional[tuple]:
     # site) and a queued scene is released without re-filtering, so the key bars a twin only across
     # a re-deliberation.
     digest = _command_digest(verb, operands)       # B22.21 item 4: two spoken army commands are two opportunities; the doctrine's step is the one, once a season
+    if PRODUCT_KEY in CHOICE_SOURCED.get(verb, ()) and isinstance(operands, dict):
+        digest += f"#{operands.get(PRODUCT_KEY)}"   # GOODS/4: each product of a place is its own opportunity, so a refused one closes no other
     if other is None or other == subject:
         return (verb, subject, digest) if digest else (verb, subject)
     return (verb, subject, other)
