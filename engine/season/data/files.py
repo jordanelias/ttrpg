@@ -161,6 +161,9 @@ CLAUDE_MD = REPO_ROOT / "CLAUDE.md"
 # through `data/cast.py`, which is the one reader.
 NPC_REGISTRY_YAML = REFERENCES_DIR / "npc_registry.yaml"
 
+# The given and family names by heritage a person individuated in play is called by (v17 NAM-1); read by `loop/census.py::name_lists`.
+NAMES_BY_HERITAGE_YAML = REFERENCES_DIR / "names_by_heritage.yaml"
+
 
 def subsystem_sim_dir(name: str) -> Path:
     """`systems/<name>/sim/` — asked of the tree directly where a module contract carries no
