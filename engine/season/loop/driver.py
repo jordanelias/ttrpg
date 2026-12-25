@@ -438,7 +438,7 @@ class SeasonDriver:
         # token, no Event, no write, and the run does not halt on it; `world_q.endings_reached` says
         # what an ending is and why the realm as built reaches none.
         endings = world_q.endings_reached(w)
-        near = world_q.endings_near(w)        # B12a.12: the rows the ending draw read Partial; `[]` at the control, a read like `endings`
+        near = world_q.endings_near(w)        # v17 S8: each ending not reached, with who holds what and the troubles in the way; a read like `endings`
         w.tick += 1
         # `rounds` (the lap count; the output key keeps its string) IS REPORTED because the tick is otherwise invisible in the artifacts: the
         # summary's `acts/events/deposits` are also what a one-pass season produces. It is a

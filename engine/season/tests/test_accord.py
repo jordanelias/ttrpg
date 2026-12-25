@@ -62,6 +62,32 @@ def test_an_accord_binds_the_acceptors_lands():
     assert Q.bound_to(w, HAF) == (), "the acceptor gained the accepted faction's lands"
 
 
+def test_land_an_accord_binds_counts_toward_the_ending():
+    """R21, treaties count: with every other settled territory held under the Crown, the Duchess's accord ends the game after two quiet seasons, listed under the Crown.
+    CONTROL: the accord released, or a treaty of another form, leaves her lands her own and ends nothing."""
+    from .test_in27_endings import _settled_territories
+    from ..data.rosters import FACTION_BY_PROP
+    checked = 0
+    for kw, ends in (({}, True), ({"release": True}, False), ({"form": "tribute"}, False)):
+        w = _accord(**kw)
+        for r in _settled_territories(w):
+            holder = Q.governing_hold(w, r).subject
+            if Q.faction_holding(w, holder) not in (CROWN, HAF):
+                for t in w.persons[holder].tenures:
+                    if t.kind == "commit" and t.live and t.object in FACTION_BY_PROP:
+                        t.until = w.tick
+                w.add_tenure(Tenure(f"t_sworn_{holder}", holder, CROWN, "commit", 0))
+        w.tick = 1
+        assert Q.endings_reached(w) == []
+        near = next(n for n in Q.endings_near(w) if n.ending == "peninsular_sovereignty")
+        assert [f for f, _ in near.places] == (["Valorsmark"] if ends else ["Hafenmark", "Valorsmark"]), (kw, near)
+        w.tick = 2
+        got = Q.endings_reached(w)
+        assert [(e.ending, e.acts) for e in got] == ([("peninsular_sovereignty", ("a_cov", "a_yes"))] if ends else []), (kw, got)
+        checked += 1
+    assert checked == 3
+
+
 def test_a_released_accord_binds_nothing():
     assert Q.bound_to(_accord(release=True), CROWN) == ()
 

@@ -1221,7 +1221,7 @@ def test_e13_another_means_reads_one_on_its_plant_and_zero_for_each_missing_part
     full = read(_plant_means())
     assert [i.variant for i in full] == ["forum"], full
     assert [i.variant for i in read(_plant_means(verb2="march"))] == ["force"]
-    cuts = [dict(band="Success"), dict(verb1="petition"), dict(who2="pB"), dict(verb1="march", verb2="march"), dict(subject2="pB"), dict(refused2=True), dict(gap=3)]
+    cuts = [{"band": "Success"}, dict(verb1="petition"), dict(who2="pB"), dict(verb1="march", verb2="march"), dict(subject2="pB"), dict(refused2=True), dict(gap=3)]
     checked = 0
     for kw in cuts:
         assert read(_plant_means(**kw)) == [], kw
