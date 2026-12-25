@@ -486,6 +486,7 @@ class SeasonDriver:
                     self._give_back(planned[sid])
                 acts = ended + [a for sc in todays.values() for a in sc.acts]
                 setting_out = [a for a in acts if a.form == ROAD]
+                marched_off = {a.id for a in acts if a.actor in w.persons and world_q.on_road(w.persons[a.actor], a)}      # read before an army that comes up today is off the road
                 events = self.resolve(mint_token(w, WriteClass.ACTS), acts, contest_max_depth, scenes=todays)
                 # M4 (`ED-IN-0279` clause (a), `04 §A.2:134` as amended 2026-09-28): the SEVENTH
                 # step, sharing barrier 3 -- no `TRACE.barrier(...)` call, so "four barriers" stays
@@ -521,7 +522,7 @@ class SeasonDriver:
                         if e.degree is None:
                             _turned.add(a.id)
                         if e.degree is None and a.after is None and e.kind not in (APPROACH_DEFERRED, APPROACH_LAPSED):     # another day is no refusal, nor is someone gone, and a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
-                            if e.kind == FOLD_INELIGIBLE and a.actor in w.persons and world_q.on_road(w.persons[a.actor], a):
+                            if e.kind == FOLD_INELIGIBLE and (a.id in marched_off or a.actor in w.persons and world_q.on_road(w.persons[a.actor], a)):
                                 continue                    # he was marched off before the day came, and nobody refused him
                             _barred_acts.add(a.id)
                             if e.kind == APPROACH_REFUSED:

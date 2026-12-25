@@ -3,17 +3,20 @@
 from __future__ import annotations
 
 import random
+from dataclasses import replace
 
 import pytest
 
 from ..data.days import LATER, NO, YES
+from ..data.matrix import Step, WriteClass
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.rosters import APPROACH_DEFERRED, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE
 from ..decision.choose import Request, answer_request, settle_requests
 from ..harness import probes as P
 from ..loop import deliberate as DEL
-from ..loop.driver import SeasonDriver
-from ..state.carriers import Act, Claim, Tenure, Underway
+from ..loop.driver import SeasonDriver, mint_token
+from ..queries import world_q
+from ..state.carriers import Act, Asked, Claim, Scene, Tenure, Underway
 from ..state.world import canonical, decode, encode
 
 A, B, C = "p_other", "p_mid", "p_low"       # three who stand in one settlement
@@ -231,6 +234,16 @@ def test_what_a_man_had_planned_before_he_was_marched_off_nobody_refused_him():
     r.season()
     assert [e.day for e in r.events(FOLD_INELIGIBLE)] == [3], "he was not there to do it"
     assert not any("x_2" in str(k) for k in r.d._refused.get(A, ())), "and it is not closed to him, as what a rule refused is"
+
+
+def test_a_meeting_of_two_things_lapses_once():
+    w = _town()
+    scene = Scene("sc_two", A, [replace(_tie(A, B, n), scene="sc_two", form="met", day=1) for n in range(2)], asked=Asked(B, YES, (0, 1), 1, world_q.home_settlement(w, A)))
+    w.persons.pop(B)
+    d = SeasonDriver(w)
+    w.step, w.frozen = Step.RESOLVE, False
+    out = d.resolve(mint_token(w, WriteClass.ACTS), list(scene.acts), 1, scenes={"sc_two": scene})
+    assert [e.kind for e in out] == [APPROACH_LAPSED]
 
 
 def test_a_promise_that_lapses_after_the_world_is_loaded_is_still_told():

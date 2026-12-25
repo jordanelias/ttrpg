@@ -4934,8 +4934,6 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
             return r._replace(form=OWN)         # nobody stands there to be spoken to: no part of a day among those who do
         return r._replace(form=MET) if r.other in officers and r.other != p.id else r          # to practise alone is to call on nobody
 
-    this_season = next_opening(w.fixtures, opening(w))[0] == w.tick        # a court called in the last stretch sits in the next season, and is one of that season's five (`courts_called`)
-
     def by_row(verb: str, payload: Any, via: Optional[str]) -> Reach:
         if put_off(payload):
             return Reach(OWN, 0, None, True)        # v17 M.D5: word sent back takes no day
@@ -4946,7 +4944,9 @@ def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callab
         if row is not None and row.how == "sitting" and courts and isinstance(payload, dict) and (on := court_day(w, payload.get("subject"), courts)) is not None:
             return Reach(SITTING, 0, other, True, on)
         if row is not None and SITS in row.writes and isinstance(payload, dict):
-            return reach_of(verb, other=other, via=via, here=False, order=all(under(w, p.id, via, pid) for pid in called_to(w, payload.get("subject")) if pid != p.id))._replace(calls=this_season)
+            called = called_to(w, payload.get("subject"))        # a court that can sit in the next season at the soonest is one of that season's five (`courts_called`)
+            return reach_of(verb, other=other, via=via, here=False, order=all(under(w, p.id, via, pid) for pid in called if pid != p.id))._replace(
+                calls=earliest_sitting(w, p.id, payload.get("subject"), opening(w), called)[0] == w.tick)
         if row is None or row.how not in ("either", "writing"):
             sent = order_destination(w, payload.get("subject")) if row is not None and row.days == "ordered" and isinstance(payload, dict) else None
             r = reach_of(verb, other=other, via=via, here=other not in w.persons or town(other) == mine, stays=sent is None or sent == place_of(w, p.id))

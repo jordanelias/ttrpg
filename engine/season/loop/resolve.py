@@ -1944,8 +1944,9 @@ def resolve(self, token: Token, acts: list[Act],
         _sc = (scenes or {}).get(a.scene)
         if _sc is not None and _sc.asked is not None and a.scene not in _met:       # asked once, as the meeting opens: one who said yes may have gone since
             _met[a.scene] = _sc.asked.said == YES and not (_sc.asked.at is not None and missing_from(w, a.actor, _sc.asked.who, _sc.asked.at))
+            if not _met[a.scene]:
+                out.extend(_put_off(self, w, token, a, _sc))        # told once, whatever else was to be done in it
         if not _met.get(a.scene, True):
-            out.extend(_put_off(self, w, token, a, _sc))
             continue
         # B08.02 (A-9): AN INTERACTION HUNG ON THE BAND OF THE ONE BEFORE (`Act.after`) is read against the Events in hand,
         # before its own admission -- skipped, it is refused at `sequence` and costs its slot. `loop/encounter.py` asks the same.
