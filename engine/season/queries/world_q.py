@@ -65,6 +65,7 @@ from ..data.instruments import ACCORD_FORM, INSTRUMENTS, Form  # noqa: F401  (`F
 from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.verbs import KIND_VERB
 from .person_q import instrument_ground, instrument_parties, kept
+from .person_q import _last_moved, absent_persons, present_persons     # whether a man asked a question still believes his asker beside him (`asked_questions`)
 from ..data.arrangements import determining_arrangement
 from .person_q import cited_said, held_cites      # v17 OFFER/5: what he could cite
 from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
@@ -728,7 +729,7 @@ def slot_for(w: World, matter: Optional[str]) -> Optional[dict]:
     Jordan names another key] THE VENUE IS THE MATCH KEY, matched by the containment walk the bench
     itself is found by (`sits_over`): `_eff_convene` keys its Date on `venue`, and a sitting hears
     what stands within it -- so any judge `judging_set` seats over the venue also sits over the
-    matter's place, and `determine`'s `bench` conjunct holds wherever the slot was found. A matter
+    matter's place, and `determine`'s `bench` conjunct holds wherever the slot was found, save a Church judge's where the accused stands on land his court does not reach (`church_reach`, REA-1). A matter
     with no place (`None`) fills nothing. REVERT: return `None` (every case appends a dateless item)."""
     if not _is_person_id(w, matter):
         return None
@@ -7237,6 +7238,24 @@ _FORCE_BY_BAND = {DEGREE_LABEL[d]: n for d, n in DEGREE_ORDINAL.items()}
 _UNDRAWN_FORCE = _FORCE_BY_BAND[DEGREE_LABEL[Degree.SUCCESS]]
 
 
+def _word_answers(w: World, t: Tenure, drawn: int) -> bool:
+    """IS THE `commit` `t` NO OLDER THAN A PAPER DRAWN AT TICK `drawn`? The season, not the lap (no edge carries the lap): a word an act gave earlier in that season counts, and one
+    held since the world was built, which no Event opened, does not -- the first season's papers are drawn at the build's own tick."""
+    return t.since > drawn or (t.since == drawn and w.first_event_naming(t.id) is not None)
+
+
+def covenant_asks(w: World, pid: str, terms: str) -> bool:
+    """DOES A COVENANT ON `terms` STILL ASK `pid` FOR HIS WORD: one addressed to him, whose terms are no faction's creed and no war, that no live `commit` of his answers (`_word_answers`)?
+    The fold's question where he holds an older word (`loop/effects_information.py::_eff_commit`): given again, it answers the paper."""
+    prop = w.propositions.get(terms)
+    if prop is None or prop.mood == WAR_MOOD or is_faction_proposition(terms, prop):
+        return False
+    words = [t for t in w.tenures if t.kind == "commit" and t.object == terms and t.subject == pid and t.live]
+    return any(rec.kind == "dispensation" and isinstance(rec.subject_matter, dict) and rec.subject_matter.get("terms") == terms and pid in addressees_of(rec.subject_matter)
+               and getattr(_creating_act(w, rid), "verb", None) in TERMS_DRAFTED and not any(_word_answers(w, t, made_at(w, rid)) for t in words)
+               for rid, rec in w.records.items())
+
+
 def _covenant_strength(w: World, rid, at: "int | None" = None) -> float:
     """THE ONE BODY OF `covenant_in_force` AND `breach_strength`: `force x min(commit_weight)` over the parties of the covenant Record `rid`, `0.0` where it is none (no Record, a kind that is no dispensation, an
     instrument no act of a `rosters.yaml: terms_drafted` verb made, terms that name no Proposition) or where a party holds no `commit` on its terms. The parties are its maker (`issuer_of`) and each man its `to` names;
@@ -7251,10 +7270,10 @@ def _covenant_strength(w: World, rid, at: "int | None" = None) -> float:
     if terms not in w.propositions or getattr(act, "verb", None) not in TERMS_DRAFTED:
         return 0.0
     parties = {act.actor, *((to,) if isinstance(to, str) else to or ())}
-    drawn = made_at(w, rid)     # the season, not the lap: no edge carries the lap, so a word given earlier in the drafting season counts
+    drawn = made_at(w, rid)
     held = {}
     for t in w.tenures:
-        if (t.kind == "commit" and t.object == terms and t.subject in parties and (t.subject == act.actor or t.since >= drawn)
+        if (t.kind == "commit" and t.object == terms and t.subject in parties and (t.subject == act.actor or _word_answers(w, t, drawn))
                 and (t.live if at is None else t.until in (None, at))):
             held[t.subject] = max(held.get(t.subject, 0.0), commit_weight(w, t))
     if set(held) != parties:
@@ -8802,6 +8821,9 @@ def asked_questions(w: World, p: Person) -> tuple:
     ⚠ READS HIS OWN LEDGER AND THE LOG, AND WRITES NOTHING."""
     out: list = []
     acts: set = set()
+    if not any(c.predicate == ASKED_KIND for c in p.ledger):
+        return out, frozenset()
+    gone, absent, moved, beside = _believed_gone(p.ledger), absent_persons(p.ledger, p.id), _last_moved(p.ledger, p.id), present_persons(p.ledger, p.id)
     for c in p.ledger:
         if c.predicate != ASKED_KIND or c.subject != p.id or c.when < w.tick - 1 or c.chain or c.doer == p.id:
             continue
@@ -8810,6 +8832,9 @@ def asked_questions(w: World, p: Person) -> tuple:
         heard = next((e for e in (event_by_id(w, k) for k in dep_ev.causes) if e is not None), None) if dep_ev is not None else None
         act = causing_act(w, heard) if heard is not None else None
         if act is None or act.actor == p.id:
+            continue
+        # NOR ONE WHOSE ASKER HE NO LONGER BELIEVES BESIDE HIM: he has gone on, or found the man absent, or heard he is dead. An answer is given to his face, so the question would only hold him.
+        if act.actor in gone or act.actor in absent or (moved is not None and moved > (c.when, c.lap) and act.actor not in beside):
             continue
         pay = act.payload if isinstance(act.payload, dict) else {}
         on = pay.get(TOPIC_OPERAND) or p.id

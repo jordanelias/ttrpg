@@ -124,6 +124,13 @@ def test_a_question_put_to_him_is_a_reason_to_answer_it_until_he_has():
         w.tick = later + 2
         assert not [q for q in world_q.questions_for(w, p) if q.source == "asked"], "silence is allowed: it lapses"
         w.tick = later
+        from ..state.carriers import Claim
+        asker, still = qs[0].referents_for("Asker")[0], lambda: [q for q in world_q.questions_for(w, p) if q.source == "asked"]
+        for cid, what, on, lap in (("c_away", "absent", asker, d.lap + 1), ("c_dead", "exists:Person", asker, d.lap + 1), ("c_left", "travel.moved", ASKED, d.lap + 1)):
+            p.ledger.append(Claim(cid, ASKED, on, what, False if what == "exists:Person" else "S", w.tick, "firsthand", 100, "own", lap))
+            assert not still(), (what, "a question outlived the man who put it being there to answer")
+            p.ledger.pop()
+        assert still(), "control failed -- with those claims gone it stands"
         checked += 1
         _rank, _name, c = hit
         d.lap += 1                          # he answers in a later lap, as the driver does

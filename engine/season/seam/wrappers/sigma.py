@@ -1383,7 +1383,7 @@ def _opinion_of_faction_term(fx: Any, facts: dict) -> dict:
 
 def _opens_a_commit(verb: str) -> bool:
     """DOES AN ACT OF `verb` OPEN A `commit`, WHICH MAY BE AN INVITEE'S (B21b.18)? Read off the effects, never a verb's name, as `_swears_to_exercised_seat` is: the verb
-    opens a `commit` (`data/verbs.py::_OPENERS_FROM_EFFECTS`). Of the three that do, `declare` is uncontested and never reaches this composer; `commit` (B28.08) does, and both terms read 0 for it (its subject is a Proposition, no man
+    opens a `commit` (`data/verbs.py::_OPENERS_FROM_EFFECTS`). Of the four that do, `declare` and `covenant` (its maker's own word, BONDS/2) contest nobody and never reach this composer; `commit` (B28.08) does, and both terms read 0 for it (its subject is a Proposition, no man
     a plot is laid to), so the terms are `conspire`'s alone in effect; a later verb that enlists a man in a cause reads the same two terms."""
     return verb in _OPENERS_FROM_EFFECTS.get("commit", ())
 
@@ -1646,7 +1646,7 @@ def _lets_a_wrong_go(verb: str) -> bool:
 def _grievance_of(w: Any, actor: Optional[str], referent: Optional[str]) -> tuple:
     """`(grievance, scar)`: HOW LARGE A WRONG THE FORGIVER HOLDS AGAINST `referent`, AND WHAT HIS SCARS ADD TO IT (B28.05, S1-D §2; OBS members 16, 17), off his own ledger
     through the one judge of a person's deeds, `person_q.deeds_judged` (marks honoured, so what he has forgiven already weighs at its factor). `grievance` is
-    `|judged + told|` plus the grudge he keeps (`held_against`, BONDS/2), read unscarred (`scar_shift` 0); `scar` is how much larger the same size reads at `Fixtures.scar_weight_shift` -- his scars' shift of his
+    `judged + told` where it is below zero (its size, else 0) plus the grudge he keeps (`held_against`, BONDS/2), read unscarred (`scar_shift` 0); `scar` is how much larger the same size reads at `Fixtures.scar_weight_shift` -- his scars' shift of his
     pursuits sharpening the judgement -- never below 0, so the two part one quantity; the grudge and a deed the same man holds as a claim may both weigh (BONDS/2). `(0.0, 0.0)` for no actor person or no referent.
     [ASSUMPTION; medium; Jordan to correct -- basis: S1-D names `scar` "his scar shift against the referent" and no reader; the scar's one effect on a judgement
     of deeds is `scar_weight_shift` through `projected_axes`. revert: `scar` 0.]"""
@@ -1658,9 +1658,9 @@ def _grievance_of(w: Any, actor: Optional[str], referent: Optional[str]) -> tupl
     # BONDS/2 (v17): a grudge kept as feeling (`held_against`, his own stance rows below zero) adds its own size, `-valence x weight` in `stance_toward`'s unit, beside what
     # the deeds say. [ASSUMPTION; medium; Jordan to correct; revert: drop `felt`.]
     felt = -sum(float(row[1]) * float(row[2]) for row in held_against(p, referent))
-    plain = abs(sum(deeds_judged(p, referent, 0.0, *rest))) + felt
+    plain = max(0.0, -sum(deeds_judged(p, referent, 0.0, *rest))) + felt      # against only: a deed he approves is no part of a wrong
     shift = fx.get("scar_weight_shift")
-    scarred = abs(sum(deeds_judged(p, referent, shift, *rest))) + felt if shift else plain
+    scarred = max(0.0, -sum(deeds_judged(p, referent, shift, *rest))) + felt if shift else plain
     return plain, max(0.0, scarred - plain)
 
 

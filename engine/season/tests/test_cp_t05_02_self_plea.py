@@ -10,9 +10,8 @@ Part (i) (`hearing`, `hearing_step`) is HELD on SC-02's design and is not built 
     swallow the opposed case). PLANTED FAILURE (run 2026-11-08, reverted): the guard's condition made `False` (the
     score read for a self-subject) -> the capability-3 pleader's `opposition` reads 3.0 and the first test reds.
   * (iii) THE SELF-PLEA -- the row column `subject_may_be_self` (on `speak`, and on `utter` (B25.06) and `train` (B22.13) for their own
-    reasons) waives `opening_set`'s self-subject decline for the row declaring it: a person docketed, holding the docketing claim, forms `speak {subject: himself}`
-    and forms none with the column removed. PLANTED FAILURE (run 2026-11-08, reverted): the waiver
-    `and not row.subject_may_be_self` dropped from `opening_set` -> the formation test reds.
+    reasons) waives `opening_set`'s self-subject decline for the row declaring it: a person docketed, holding the docketing claim and a paper to cite, forms
+    `speak {subject: himself}` (`test_sc_hearing_evidence.py`); with nothing to cite he forms none (v17 OFFER/5).
   * THE LOADER admits the column only on a row contested against its subject (`VerbRow.opponent_operand() ==
     "subject"`); `confer`'s `counterparty_may_be_self` is a different column and is untouched.
 """

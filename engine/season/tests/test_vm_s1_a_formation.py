@@ -104,6 +104,43 @@ def test_offer1_a_person_only_heard_of_and_found_absent_is_not_approached():
     assert _on_subject(w, PRESENT, ABSENT)
 
 
+def test_offer1_a_man_sought_and_not_found_may_be_looked_for_again_after_a_journey():
+    """What a refused `with` really leaves its actor is two claims, the absence and that the person exists: the second makes him a known person nobody has seen, who was then never sought again. CONTROL: a man
+    known and never looked for is still not approached until he is seen (B11.69)."""
+    w, _ = _world(telling_hearers="seen_since_move")
+    _know(w, PRESENT, ABSENT)
+    assert _on_subject(w, PRESENT, ABSENT) == [], "control failed -- a man known and unseen was approached"
+    _found_absent(w, PRESENT, ABSENT, when=w.tick)
+    assert _on_subject(w, PRESENT, ABSENT) == []
+    _moved(w, PRESENT)
+    assert _on_subject(w, PRESENT, ABSENT)
+
+
+def test_offer1_no_act_asks_to_be_with_a_man_found_absent_whoever_named_him():
+    """`retain` binds `to` off its question and a telling's `to` can come off the man who asked: neither goes through the list of those believed present. CONTROL: before the absence both form."""
+    from engine.season.data.verbs import ASKER_CLASS
+    w, _ = _world(telling_hearers="seen_since_move")
+    _utter_witnessed(w, PRESENT)
+    _know(w, PRESENT, ABSENT)
+    q = Question("q_asked", "asked", (HEARD,), None, classes=((ABSENT, ASKER_CLASS),))
+    to_him = lambda: {c.verb for c in _formed(w, PRESENT, q) if (c.operands or {}).get("to") == ABSENT and "to" in VERB_TABLE[c.verb].with_operands()}
+    assert "tell" in to_him(), to_him()
+    _found_absent(w, PRESENT, ABSENT, when=w.tick)
+    assert to_him() == set()
+
+
+def test_a_question_put_to_him_does_not_stop_his_other_dealings():
+    """Only the verbs that answer a question go to the man who asked it. An envoy who has been asked something still hands his paper to its addressee, and argues with whom he likes."""
+    from engine.season.data.verbs import ASKER_CLASS
+    w, _ = _world(telling_hearers="seen_since_move")
+    _utter_witnessed(w, PRESENT)
+    _sighting(w, PRESENT, ABSENT)
+    q = Question("q_asked", "asked", (HEARD,), None, classes=(("p_asker", ASKER_CLASS), (HEARD, "Proposition")))
+    to = lambda verb: {(c.operands or {}).get("to") for c in _formed(w, PRESENT, q) if c.verb == verb}
+    assert to("tell") == {"p_asker"}, to("tell")
+    assert ABSENT in to("argue"), to("argue")
+
+
 def test_offer1_a_requisition_asks_what_the_taking_store_is_short_of():
     """W3: the levy's `amount` is the seat rung's known shortfall of the matter taken (`transfer`'s reader); with no such news it is the fixture's one unit."""
     w = _reeve_world()
@@ -155,6 +192,8 @@ def test_offer6_no_tend_where_his_own_news_says_the_store_is_empty():
     assert tends(), "no control tend: the planted empty store below cannot show a removal"
     w.persons["tender"].ledger.append(Claim("c_empty", "tender", "S", "stores:grain", 0, w.tick, "firsthand", 100, "own"))
     assert tends() == []
+    w.persons["tender"].ledger.append(Claim("c_ore", "tender", "S", "stores:ore", 50, w.tick, "firsthand", 100, "own"))
+    assert tends() == [], "ore fed a wounded man"
     w.persons["tender"].ledger.append(Claim("c_full", "tender", "S", "stores:grain", 5, w.tick, "firsthand", 100, "own", 1))
     assert tends()
 
@@ -169,3 +208,15 @@ def test_offer6_a_telling_prefers_what_the_hearer_was_not_seen_to_witness():
     q = Question("q_tell", "claim_landed", (HEARD,), "c_both")
     said = [c.operands["said"].predicate for c in _formed(w, PRESENT, q) if c.verb == "tell" and c.subject == HEARD and c.operands.get("to") == ABSENT]
     assert said and said[0] == "person.died", said                 # what the hearer did not see leads; the rest still fills the same number of choices
+
+
+def test_offer6_that_somebody_exists_never_leads_a_telling():
+    """Both saw the one deed; what is left is that the subject exists, which is no news: the deed is still what is told."""
+    w, _ = _world(telling_hearers="seen_since_move")
+    _sighting(w, PRESENT, ABSENT)
+    ledger = w.persons[PRESENT].ledger
+    ledger.append(Claim("c_both", PRESENT, HEARD, "record.forged", True, 0, "firsthand", 100, "own"))
+    ledger.append(Claim("c_exists", PRESENT, HEARD, "exists:Proposition", True, -1, "firsthand", 100, "own"))
+    q = Question("q_tell", "claim_landed", (HEARD,), "c_both")
+    said = [c.operands["said"].predicate for c in _formed(w, PRESENT, q) if c.verb == "tell" and c.subject == HEARD and c.operands.get("to") == ABSENT]
+    assert said and said[0] == "record.forged", said
