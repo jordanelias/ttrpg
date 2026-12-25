@@ -5539,6 +5539,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.intercept_chance",
+      "name": "intercept_chance",
+      "value": 0.25,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1841`, swept 0.0 (control) / 0.25 (SHIPPED) / 1.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.strand_links",
       "name": "strand_links",
       "value": "subject_recent",

@@ -9773,6 +9773,19 @@ rows:
 
   # block NOTICE (H-1841..1880; workplan v17): this track adds its rows under this line
 
+  - id:        H-1841
+    tier:      1
+    hole:      "HOW OFTEN A LETTER IS READ ON THE WAY (v17 NOTICE/4, change 18). A document sent to its addressee arrived with certainty, whatever land lay between. Where the road from the writer to the addressee passes a settlement held by a third person whose faction is at war with the writer's, one draw decides which of the two learns the text; the paper stays where it was. No document gives the odds."
+    kind:      "NUMBER"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.intercept_chance`; the reader is `engine/season/loop/witness.py::letter_taker`"
+    grade:     "assumption"
+    default:   "0.25, SHIPPED [ASSUMPTION; medium; Jordan to correct; revert: 0.0, the control]"
+    site:      "Fixtures intercept_chance, read only by `loop/witness.py::letter_taker`, once per addressee of a sent document whose road crosses such land"
+    sweep:     [0.0, 0.25, 1.0]
+    unblocks:  "what a letter risks against an envoy: a peace or a petition sent across a war's front"
+    cite:      "[ASSUMPTION: 0.25 is the card's own figure; the three sweep points are the control, the shipped value and certainty.] FALSIFIER `engine/season/tests/test_instruments.py::test_a_letter_crossing_an_enemys_land_can_be_read_on_the_way`."
+    source:    "workplan v17 part 3 NOTICE/4; `ED-FA-0058`; change 18"
+
   # block CHOOSE (H-1881..1920; workplan v17): this track adds its rows under this line
 
   # block COURTS (H-1921..1960; workplan v17): this track adds its rows under this line

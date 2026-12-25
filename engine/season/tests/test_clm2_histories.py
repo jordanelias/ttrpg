@@ -14,8 +14,9 @@ def test_accounts_of_one_event_differ_and_a_settlements_past_is_held_by_its_resi
     world = build_realm(0)
     world = world[0] if isinstance(world, tuple) else world
     homes = residence_of(world)
+    remembered = [c for c in claims_seed.claims() if c.record is None]      # a document or a clue is no memory
     held = defaultdict(dict)          # (subject, predicate) -> {holder: value}
-    for claim in claims_seed.claims():
+    for claim in remembered:
         for who in claim.holders:
             assert who not in held[(claim.subject, claim.predicate)], f"{claim.id}: {who} holds two accounts"
             held[(claim.subject, claim.predicate)][who] = claim.value
@@ -29,7 +30,7 @@ def test_accounts_of_one_event_differ_and_a_settlements_past_is_held_by_its_resi
             if who not in ("NPC-011", "NPC-089", "NPC-090"):      # the Altonians live abroad
                 assert "r_valoria" in reach(world, world.persons[f"p_{who.lower().replace('-', '_')}"]), f"{predicate}: {who} cannot reach the realm"
     past = defaultdict(set)
-    for claim in claims_seed.claims():
+    for claim in remembered:
         if claim.subject.startswith("set_"):
             assert claim.subject in world.rungs, claim.id
             past[claim.subject].add(claim.predicate)
