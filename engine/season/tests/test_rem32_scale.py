@@ -10,7 +10,7 @@ from __future__ import annotations
 import importlib
 from types import SimpleNamespace as NS
 
-from ..queries.inputs import MassBattleInput
+from ..queries.inputs import FieldOrder, MassBattleInput
 from ._field_outcomes import SCALE
 
 
@@ -75,18 +75,20 @@ def test_a_side_with_an_order_of_battle_and_the_headcount_side_facing_it_are_siz
     called = []
     monkeypatch.setattr(_mb(), "_weighted_unit", lambda *a, **k: called.append((a, k)) or (_ for _ in ()).throw(
         AssertionError("the headcount path ran on an armied field")))
-    sized, foes = [], []
+    sized, foes, falls = [], [], []
 
-    def spy(oob, weight, side, morale_start, foe=None):
+    def spy(oob, weight, side, morale_start, foe=None, retreat_at=None):
         sized.append((side, oob, weight))
         foes.append((side, foe))
+        falls.append((side, retreat_at))
         size = float(under_arms_cap(weight)) if oob is None else 99.0
         return NS(total_troops=lambda: size, units=[NS(_start_troops=size)])     # `_refusal` (B17.04) reads each Army's units
 
     monkeypatch.setattr(_mb(), "_oob_unit", spy)
-    inp = _field(orders_of_battle=(object(), None))
+    inp = _field(orders_of_battle=(object(), None), orders=(FieldOrder("0.9"), FieldOrder("0.75")))
     a, b, kw = _units(monkeypatch, inp)
     assert not called
+    assert falls == [("A", "0.9"), ("B", "0.75")]             # v17 ARMY/3: each side its own marshalled fall-back
     assert [(s, o is None, w) for s, o, w in sized] == [("A", False, 15.0), ("B", True, 6.0)]   # weights unscaled
     assert [(s, f is None) for s, f in foes] == [("A", True), ("B", False)]   # each side is handed the OTHER side's order of battle
     assert b.total_troops() == float(under_arms_cap(6.0)), "the headcount side facing an army is under_arms_cap's"

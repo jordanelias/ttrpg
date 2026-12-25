@@ -1060,8 +1060,8 @@ DEFAULT_FIXTURES = Fixtures(
     # (a treasury short of salt fields nobody) and is the control. Read only under `field_provisioning`: OFF in a hand-built world and (B22.36) in the shipped realm.
     # [JUSTIFIED: engine/season/hole_register.yaml H-241 -- `site: Fixtures field_ration_kinds`, graded `assumption`; U5d_SE §4 ships the list at `["grain"]` and the source gives no other value]
     field_ration_kinds=("grain",),  # `H-241`, swept ("grain",) (SHIPPED) / ("grain", "salt") (the larder's whole ration, control)
-    # B20.14 (SCN section G). WHAT A WON FIELD DOES AFTER IT: `withdraw` (SHIPPED) re-homes each routed defender who is not removed to the nearest rung his faction holds
-    # above the field and eases one negative row toward his own faction off each winner; `off` is the field as B20.13 left it, and is the control. Read by
+    # B20.14 (SCN section G). WHAT A WON FIELD DOES AFTER IT: `withdraw` (SHIPPED) re-homes each routed defender who is not removed, and whom the victor's seat may muster,
+    # to the nearest rung his faction holds above the field, and eases one negative row toward his own faction off each winner; `off` does neither, and is the control. Read by
     # `loop/effects_combat.py::_eff_march`, which refuses any other string (`rosters.yaml` `field_aftermaths`). The shipped realm fights no field at one season (seeds 0 to 7).
     # [JUSTIFIED: engine/season/hole_register.yaml H-1702 -- `site: Fixtures field_aftermath`]
     # [JUSTIFIED: B20.14 (SCN section G, `04_MB_playable_field_scenario.md`) -- the item names this switch (`off` the control, `withdraw` shipped); no document gives the aftermath's magnitude beyond one row a winner, and the destination is the faction's own hold, so the arm is declared and swept off (the control) / withdraw]
@@ -2233,6 +2233,11 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1267 -- site: Fixtures divergence_step, graded `assumption`; S1-B names the member and the fixture and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
     divergence_step=0.5,              # `H-1267`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
+    # v17 REFUSE/4 (VD 07, `exchange`). HOW MUCH AN UNFAIR ASK WEIGHS AGAINST A BARGAIN, in obstacle: the term `unfair` is `unfair_step x` the share of what the trader asks that his goods do not pay for at
+    # the other place's own prices (`sigma.py::_unfair_of`, in [0, 1)). `1.0` ships: asking for something in return for nothing is one whole step. `0` is THE CONTROL (never listed).
+    # [ASSUMPTION; content; Jordan to correct; revert: 0.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-2371 -- site: Fixtures unfair_step, graded `assumption`; the card names the price and no weight, so it ships at 1 and is swept 0 / 0.5 / 1 / 2]
+    unfair_step=1.0,                  # `H-2371`, swept 0 (control) / 0.5 / 1 (SHIPPED) / 2
     # B28.06 (S1-D §3, "Exact edits" 3). HOW LONG A SERVED CHALLENGE STANDS OPEN BEFORE IT READS AS DECLINED, in ticks (seasons) after its service (`world_q.served_at`):
     # `loop/effects_information.py::_eff_give` winds the challenge's answer stage that far past its service, `world_q.challenge_declined_by` reads it when MATTER ripens a
     # stage of the challenge's Record, and WITNESS deposits `challenge.declined` to every holder of a claim of it. A whole number of ticks >= 1. [ASSUMPTION -- UNDECIDED (U-4); medium; Jordan to correct; revert: no reader, and an unaccepted challenge stands forever.]
@@ -2240,7 +2245,7 @@ DEFAULT_FIXTURES = Fixtures(
     challenge_answer_ticks=1,         # `H-1324`, swept 1 (SHIPPED) / 2 / 3
     # B12c.14 (`14_VERBS_MATERIAL_B` §3, CR-49). THE TERMS OF AN EXCHANGE BY BAND: per-mille of par (B12c.16: the other side's prices' `a2`; B12c.14 read `return_amount`) the actor receives for his `amount`, rounded up, at least 1 and never more than the other side holds
     # (`loop/effects_economy.py::_eff_exchange`). It scales the RATE of return, a different quantity from `task_fraction`'s share of an amount, so it is the row's own content table and no second share table.
-    # `1000` at every winning band is par and THE CONTROL (the swept arm); Failure is the draw's (`task_share` 0 folds to `exchange.failed` before the effect), so it carries no terms. Shipped at the source's
+    # `1000` at every winning band is par and THE CONTROL (the swept arm); Failure is the other holder's no (`exchange.declined`, REFUSE/4), so it carries no terms. Shipped at the source's
     # `{Overwhelming 1500, Success 1000, Partial 500}`: a band that wins big gets half again, a poor one half. When CP-T08-05 gives a price, par is that price and this table scales it.
     # [ASSUMPTION; medium; Jordan to correct; revert: `1000` at all three bands.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-556 -- site: Fixtures exchange_terms, graded `assumption`; the source proposes {Overwhelming 1500, Success 1000, Partial 500} and no document derives it, so it is injected at the proposal and swept against par 1000/1000/1000]

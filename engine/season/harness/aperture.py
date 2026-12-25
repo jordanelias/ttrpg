@@ -13,9 +13,7 @@ different owner and a single count hides which one closed it:
     attempted  an Act by this person with this verb entered RESOLVE -- the ACT STORE (`w.acts`,
                read by `corpus_run.attempts`), which holds a contested act refused at admission
                that never reaches the fold (`SeasonDriver.resolved`)
-    executed   `corpus_run.attempts`'s `made`: the act's row's `emits:` Event is in the log. An act refused
-               AT ADMISSION whose refusal kind is also an `emits:` kind (`finding.none` on `examine` and
-               `research`) reads executed too and is also `both`: `ex` counts
+    executed   `corpus_run.attempts`'s `made`: the act's row's `emits:` Event is in the log. `ex` counts
                acts that emitted a declared kind, not completions, and `ex - both` is an execution that
                is no refusal
     refused    `corpus_run.attempts`'s `refused`: its `emits_on_refusal:` Event is in the log
@@ -132,6 +130,7 @@ from ..gaps import Unspecified
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..queries import world_q
 from ..queries.world_q import DOCKET_KIND
+from ..state.attribution import causing_act
 from ..state.carriers import Receipt, subject_of
 from ..state.gate import PERSON_DIED
 from ..state.world import World
@@ -755,10 +754,10 @@ def instrumented_season(w, seasons: int) -> dict:
     refused: dict = defaultdict(Counter)
     neither: Counter = Counter()
     lost: Counter = Counter()                    # INST-2: neither made nor refused, and a lost roll's kind was emitted
-    emitted: dict = defaultdict(set)             # act id -> the kinds of the Events that cite it
+    emitted: dict = defaultdict(set)             # act id -> the kinds of the Events it caused
     for e in w.log:
-        for c in (e.causes or ()):
-            emitted[c].add(e.kind)
+        if (act := causing_act(w, e)) is not None:
+            emitted[act.id].add(e.kind)
     both: Counter = Counter()
     refusal_kinds: dict = defaultdict(Counter)   # verb -> Counter(emits_on_refusal kind)
     all_rows = attempts(w, seasons)
@@ -1457,11 +1456,9 @@ def report(res: dict) -> list:
         # -- per verb ---------------------------------------------------------------------
         out.append("\n  PER VERB — persons eligible (seated/unseated) · persons formed · persons "
                    "offered · ACTS attempted (the act store) · executed · refused · both (both "
-                   "columns matched: two Events for `march`, ONE graded-loss Event for `tell`, and "
-                   "an admission refusal whose kind is also an emitted kind, `finding.none` on "
-                   "`examine`/`research`, the larger part — see `corpus_run._attribute_acts`) · graded (a lost contest: a kind in both "
-                   "columns at degree Failure, always also `both`) · lost (neither made nor refused, and an "
-                   "Event of a lost roll's kind: `draw` or `access`) · neither (none of these)")
+                   "columns matched: two Events, as for `march`) · graded (a lost contest: a kind in both "
+                   "columns at degree Failure, always also `both`; no row shares one today) · lost (neither made nor refused, and an "
+                   "Event of a lost roll's kind: `draw` or `access`; a fight a guard stops was declared first and reads executed) · neither (none of these)")
         seated = set(m["seats"])
         vc = verb_counts(m, verbs, foldable)
         for v in verbs:
