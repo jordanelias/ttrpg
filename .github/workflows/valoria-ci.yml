@@ -6,10 +6,13 @@ on:
   pull_request:
     branches: [main]
 
-# Cancel in-progress runs on rapid pushes — saves CI minutes
+# A newer push to a PR cancels that PR's running run. A run on `main` is never cancelled once started: GitHub holds one
+# pending run behind it and a newer push replaces the pending one, so each finished `main` run covers a batch of merges.
+# (Whole-tree checks cover the batch; the diff-aware validators see only the newest push's added lines.) Before this,
+# 145 of 202 `main` runs were cancelled by the next merge (2026-11-25 to 2026-12-25).
 concurrency:
   group: valoria-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Enforcement model: this CI is the ONE full-suite tier (a required check on main is NOT set; see CLAUDE.md §8).
 # Every gate is its own job that depends only on syntax-check, so a hiccup in one gate
@@ -367,7 +370,10 @@ jobs:
       # more than references/test_lane_caps.yaml allows; the check collects, it runs no test (about 30 s).
       - name: Test-lane ratchet (no unwarranted accretion)
         run: python tools/ci_test_lane_ratchet.py --base-ref origin/main
+      # `!cancelled()`: the suite runs even when the ratchet above is red (the job still fails). A skipped suite hid
+      # combat and mass-battle results in 225 runs, 2026-11-25 to 2026-12-25.
       - run: python -m pytest tests/valoria -q -n auto
+        if: ${{ !cancelled() }}
       # [SPLIT 2026-10-02] `engine/season/tests` and `register --requirements` MOVED to the
       # `season-tests` job below (see the note at this job's cap). The union of the two jobs is the
       # full collection of each path; nothing was filtered.
@@ -399,6 +405,10 @@ jobs:
     # [RAISED 30 -> 40, 2026-11-22, Jordan: "Caps should be 40 minutes."] Run 44988774829 (PR #627 @9d24f935) cancelled both
     # shards at 30 minutes with no test failing; the heavy shard on @2381202 took 1506 s.
     timeout-minutes: 40
+    # SEVEN LEGS, 2026-12-25: `heavy` plus `rest0`..`rest5` (`NR%6`). The three `rest` legs of the paragraph below reached
+    # the cap as the suite grew (269 `rest` and 5 `heavy` leg timeouts from 2026-11-25). Re-dealing the measured per-file
+    # seconds of six recent runs into six legs put the slowest at 16 to 24 minutes. Those six are runs where every leg
+    # finished, so the estimate leans low; it is an estimate until a run shows it.
     # FOUR LEGS, 2026-11-26: `rest` is split into `rest0`..`rest2`. Run 45650553649 (@8142371d): `heavy` took
     # 22m40s, `rest` was cancelled at this cap 96% through (about 41 min), with no test failing. Each `rest` leg
     # is every non-heavy `test_*.py`, sorted, dealt round-robin by index (`NR%3`), so a NEW test file lands in
@@ -409,13 +419,13 @@ jobs:
     # pytest against 390 s locally, for the same 2148 tests). `heavy` is the five files that weigh
     # about half the suite (per-file call+setup+teardown from one `--durations=0` run; the five are
     # `test_season_shape`, `test_interactions_log`, `test_rem31_grid_suspension`, `test_storybar`,
-    # `test_told_by_channel`); `rest` was everything else by `--ignore` (now the three legs above). `needs.season-tests.result` is success only if every leg is, which is
+    # `test_told_by_channel`); `rest` was everything else by `--ignore` (now the `rest` legs above). `needs.season-tests.result` is success only if every leg is, which is
     # all `ci-summary` reads. The union is checked by `pytest --collect-only -q` ids equal to the
     # unsharded list. Same tests, same flags: it changes WHERE they run, never WHICH.
     strategy:
       fail-fast: false
       matrix:
-        shard: [heavy, rest0, rest1, rest2]
+        shard: [heavy, rest0, rest1, rest2, rest3, rest4, rest5]
     permissions:
       contents: read
     steps:
@@ -456,7 +466,7 @@ jobs:
             python -m pytest $HEAVY -q -n auto --dist worksteal -m "not shipped_pin" --durations=15 --junitxml=leg.xml
           else
             K=${{ matrix.shard }}; K=${K#rest}
-            FILES=$(ls engine/season/tests/test_*.py | grep -vxF -f <(printf '%s\n' $HEAVY) | awk -v k="$K" 'NR%3==k')
+            FILES=$(ls engine/season/tests/test_*.py | grep -vxF -f <(printf '%s\n' $HEAVY) | awk -v k="$K" 'NR%6==k')
             python -m pytest $FILES -q -n auto --dist worksteal -m "not shipped_pin" --durations=15 --junitxml=leg.xml
           fi
       # The nine acceptance requirements (Jordan, 2026-09-05) — fails a row claiming a status
@@ -638,7 +648,7 @@ jobs:
     # ⚠ `!cancelled()`, NOT `always()` — and the difference is a polarity rule, not leniency.
     #
     # THE DEFECT THIS FIXES. Under `always()` this job runs even when the WHOLE RUN was cancelled --
-    # which is what `cancel-in-progress` does to the previous run on every push. Its `needs` are then
+    # which is what `cancel-in-progress` does to a PR's previous run on every push to it. Its `needs` are then
     # `cancelled`, the assertion below treats "not success" as failure, and the gate REPORTS A FAILURE
     # FOR SOMETHING THAT DID NOT FAIL. Measured on run 33711226681: four jobs `success`, two
     # `cancelled`, ZERO `failure` -- and a red PR. Recorded as a supersession artifact on at least
