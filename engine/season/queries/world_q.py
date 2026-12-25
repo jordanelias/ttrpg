@@ -31,6 +31,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_
 from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `mortal_terms`' pool rule, one owner
 from engine.dice_engine.fmath import ltr_sum
 
+from ..data.matrix import Step
 from ..data.tensions import CARD_SPELL
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.rosters import JOURNEY_VERBS
@@ -52,7 +53,7 @@ from ..data.rosters import (
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
     remove_distance, require_member, require_mortal_cause,
-    roster, roster_map, table_meta, CONSENT_RUNG_KINDS, OCCASION_ANSWERS, COVERT_KINDS,
+    roster, roster_map, CONSENT_RUNG_KINDS, OCCASION_ANSWERS, COVERT_KINDS,
     ESTATE_HEIR_ORDER, task_share,
 )
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
@@ -141,7 +142,7 @@ from ..state.containment import ancestry, home_map, home_of, home_of_one  # noqa
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # `19`: the bench's two rules, owned by the gate that enforces them (`judging_set` asks both), and
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
-from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, purview_of, provide_land_holder, purview_reaches, scope_reaches, sits_over
+from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, may_sit, may_warrant, purview_of, provide_land_holder, purview_reaches, scope_reaches, sits_over
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
 from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
@@ -4233,7 +4234,7 @@ def closed_uses(w: World, rung_id: str) -> dict:
 
     ⚠ ITS READER IS A REPORT, `harness/populated.py::census` (`uncontrolled`'s precedent: a report, not
     a rule). No decision reads it: what a person meets is the crossing itself, an Event `_crossings`
-    emits and WITNESS fans out, and the use it closed, which the `floor` stem and `yield` already read
+    emits and WITNESS fans out, and the use it closed, which `yield` already reads
     off `Site.condition`. Empty where nothing in the subtree is below a floor."""
     floors_all = w.fixtures.get("band_floors") or {}
     here = _subtree(w, rung_id)
@@ -6409,8 +6410,8 @@ def _challenger_dead(w: World, rec) -> bool:
 
 
 def challenge_open(w: World, rec, pid: str) -> bool:
-    """WAR/1: IS CHALLENGE `rec` STILL `pid`'s TO ANSWER -- the one reading, asked by the prompt (`challenges_heard`, `writs_addressed`), by the fold
-    (`_eff_kill`) and by a second `challenge` (`_eff_challenge`). Closed once its challenger is dead (`_challenger_dead`), once fought (`is_spent`), once his own ledger holds an answer of his (a duel that
+    """WAR/1: IS CHALLENGE `rec` STILL `pid`'s TO ANSWER -- the one reading, asked by the prompt (`challenges_heard`, `writs_addressed`), by `accept`'s cell
+    (`answerable`) and effect (`_eff_kill`) and by a second `challenge` (`_eff_challenge`). Closed once its challenger is dead (`_challenger_dead`), once fought (`is_spent`), once his own ledger holds an answer of his (a duel that
     ended untouched spends nothing), or once the answer window has passed since it was served on him (`served_at` + `challenge_answer_ticks`). The season
     the window ends in stays open until the ripening is read: once his ledger holds his own `challenge.declined` of that season, later laps find it closed."""
     if is_spent(rec) or _challenger_dead(w, rec):
@@ -6431,7 +6432,7 @@ def challenges_heard(w: World, p: Person, named: Optional[frozenset] = None) -> 
     """THE CHALLENGES ADDRESSED TO `p` THAT HE HAS HEARD OF (`addressed_records`, `CHALLENGE_KIND`), the occasion
     `accept` forms on (14_VERBS_PHYSICAL_A A4): a challenge is minted into the challenger's hand and reaches the
     challenged only by a `give`. Stamped by `questions_for` as `Record` (`World.class_of`); `accept`'s cell asks
-    nothing of holding (`names:to`, `names:actor`, `with`, `individual`). `()` for nearly everyone.
+    nothing of holding (`names:to`, `names:actor`, `answerable`, `with`, `individual`). `()` for nearly everyone.
     B28.07 (S1-D edit 6a), widened by WAR/1: a challenge no longer open to him (`challenge_open`: fought, answered or lapsed) is not heard."""
     return tuple(rid for rid in addressed_records(w, p, CHALLENGE_KIND, named) if challenge_open(w, w.records[rid], p.id))
 
@@ -6516,6 +6517,55 @@ def consented(w: World, actor: Optional[str], obj, via: Optional[str] = None) ->
     the pre-item world. B50.02 (B50.01 (5.4)): `via` is the seat the act is exercised through, given to the two-seat clause -- a count the actor's own determination minted through that
     same seat is no licence for an act through it (one body names, another confirms); `None` (an act through no seat, a cession, the occasion `matters_awaiting` reads) asks no clause."""
     return not needs_count(w, obj) or bool(confirming_resolutions(w, actor, via, obj))
+
+
+def _warrant_custody_seat(w: World, actor: str, prisoner: str, verb: str = "arrest") -> Optional[str]:
+    """THE SEAT A CUSTODY OF `prisoner` GOES TO: the issuing seat (`issuing_seat`) of the first warrant `warrants_for` reads for `actor`
+    (held in tenure order, then addressed and heard of by id) whose seat's holder could close it (`_may_close_custody`); `None` where none
+    does. The one owner of `arrest`'s rule, which `capture`'s custody reads too (`14_VERBS_PHYSICAL_A` A1, A2)."""
+    return next((s for s in (issuing_seat(w, rid) for rid in warrants_for(w, actor, prisoner, verb))
+                 if s is not None and _may_close_custody(w, s, prisoner)), None)
+
+
+def _nearest_custody_seat(w: World, via: str, prisoner: str) -> Optional[str]:
+    """WAR/5: THE NEAREST SEAT AT OR ABOVE THE EXERCISED SEAT `via` WHOSE HOLDER COULD CLOSE A CUSTODY OF `prisoner` (`_may_close_custody`): `via` itself,
+    then the seats anchored on its rung and on each rung above (`containment.ancestry`), in id order at each; `None` where none can. `capture`'s custody,
+    and what a refusal before the fight asks."""
+    if _may_close_custody(w, via, prisoner):
+        return via
+    seat = w.offices.get(via)
+    if seat is None or seat.rung is None:
+        return None
+    for rung in ancestry(w, seat.rung):
+        for oid in sorted(o for o, off in w.offices.items() if off.rung == rung):
+            if _may_close_custody(w, oid, prisoner):
+                return oid
+    return None
+
+
+def _may_close_custody(w: World, seat: str, prisoner: str) -> bool:
+    """Could the seat's LIVE HOLDER close a `detain` the prisoner owns on it -- `may_determine`, the
+    predicate `state/gate.py`'s `determination` clause closes a restraint under (`pardon`'s basis)? An
+    unheld seat closes nothing."""
+    held = hold_force(w, seat)
+    return held is not None and may_determine(w, held.subject, seat, prisoner)
+
+
+def custody_seat(w: World, actor: str, via: Optional[str], prisoner: str) -> Optional[str]:
+    """REFUSE/2: THE SEAT A CAPTURE OF `prisoner` BY `actor` THROUGH `via` WOULD HOLD HIM ON, or `None` where the fight could hold nobody: he is already in custody
+    (`restrained`), the exercised seat may not take him (`may_warrant`), or no warrant's court (`_warrant_custody_seat`) and no seat at or above `via`
+    (`_nearest_custody_seat`) could close the custody. One owner, asked by `capture`'s cell before the fight (`holdable`) and by `_eff_capture` after it."""
+    if via is None or restrained(w, prisoner, DETAIN_KIND) or not may_warrant(w, actor, via, prisoner):
+        return None
+    return _warrant_custody_seat(w, actor, prisoner) or _nearest_custody_seat(w, via, prisoner)
+
+
+def holds_against(w: World, p: Person, who: str) -> bool:
+    """REFUSE/2: DOES `p` HOLD ANYTHING AGAINST `who` TO FORGIVE -- a stance row of his own (`held_against`) or a wrong (`holds_dispute`, at the World's fixtures). One owner,
+    asked by `forgive`'s cell (`forgivable`) and by `_eff_forgive`."""
+    fx = w.fixtures
+    return bool(held_against(p, who)) or holds_dispute(p, who, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
+                                                       fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick))     # B51.08: faded
 
 
 def warrants_heard(w: World, p: Person) -> tuple:
@@ -9840,52 +9890,6 @@ class WorldReader:
         if stem == "condition":
             s = w.sites.get(subject)
             return UNKNOWN if s is None else s.condition
-        if stem == "floor":
-            s = w.sites.get(subject)
-            if s is None:
-                return UNKNOWN
-            floors = w.fixtures.get("band_floors").get(s.kind)
-            # B12c.22 (`14_VERBS_MATERIAL_A` §4; [ASSUMPTION; medium; Jordan to correct; revert: the `not floors` test below, which
-            # raises for `{}` as it did, so a dwelling works cannot be worked]): A KIND REGISTERED WITH NO USES (`{}`: `dwelling`,
-            # `garrison`, whose bands are empty on purpose, `24d-i`) HAS NO FLOOR, AND NO FLOOR IS THE TABLE'S OWN `default_cell` (0): a
-            # site of it clears the floor at any condition, so `work` can raise a dwelling a `build` has just stood at 0. It was the
-            # typed `Unspecified` below, which made a dwelling works unworkable. `min({}.values())` is still never reached.
-            if floors is not None and not floors:
-                return table_meta("band_floors")["default_cell"]
-            if not floors:
-                # `_req_work`'s refusal, carried unchanged: `H-08` owns the per-kind floors and
-                # §42.2.1 forbids picking a plausible number for a kind nobody registered.
-                # `not floors` is now a MISSING kind (`None`) alone: the empty cell is read above.
-                raise Unspecified(
-                    f"no band floors for site kind {s.kind!r}", "S12.1",
-                    needs="a per-kind floor table -- register row H-08",
-                    law="§12.1 gates verbs on `condition` against per-kind FLOORS, and §42.2.1 "
-                        "forbids picking a plausible number for a kind nobody registered")
-            # ⚠ THE LOOSEST FLOOR. `band_floors`' inner keys are SITE-USE verbs (bulk_shipping, fishing,
-            # deep_mining …) which its roster note says are "NOT verb-table rows", so `work` is not among
-            # them and the prose `condition >= floor(verb)` has no floor for it: `min` admits, on a
-            # harbour, every condition in 100..800 where `floor(bulk_shipping)` is 800. This is not
-            # `floor(verb)`, and the site-USE is an operand neither the act nor `requires_operands`
-            # carries (`H-94`).
-            #
-            # WHY `min` STAYS: `work` is the GENERIC labour verb, so the question its precondition asks
-            # is *can this site be worked at all* — and a site is workable if it clears the floor of its
-            # LEAST demanding use. A seam at condition 100 cannot be deep-mined and CAN be
-            # surface-gleaned (`surface_gleaning: 50`); a harbour at 150 cannot take bulk shipping and
-            # can be fished. So `min` is the READING of `floor(verb)` for a verb that names no use, not
-            # a substitute for it.
-            #
-            # `max` refuses a seam at 100 that surface-gleaning supports (`test_w8_...`); `UNKNOWN`
-            # destroys the gate outright — `work`'s precondition could then never return False, so
-            # §12.1's condition gate could not observe the failure it exists to exclude (§0.1 point 2;
-            # `test_w3_...`). `min` is the only one of the three that both refuses an unworkable
-            # site and admits a workable one.
-            #
-            # WHAT REMAINS OPEN: a `work` that MEANS deep-mining is admitted on a seam only
-            # surface-gleaning could support, because nothing on the act says which use is intended.
-            # That is `H-94`'s operand, and when it exists this line
-            # reads `floors[use]` and the reading collapses to the prose.
-            return min(floors.values())
         if stem == "contain.path":
             # (Jordan, 2026-12-24) A PERSON WHOSE PLACE WAS DESTROYED (a razing, H-228) MAY SET OUT FOR ANY RUNG -- there is no ground to have no road from, so
             # this includes a rung across the border (a separate root). `audience` and `room` are still asked of the destination.
@@ -9935,6 +9939,22 @@ class WorldReader:
             # answers this (`WORLD_ONLY_STEMS`).
             p = w.persons.get(subject)
             return UNKNOWN if p is None else not p.is_cohort
+        if stem == "at_liberty":
+            # REFUSE/2: IS `subject` NOT IN CUSTODY (`in_custody`, the reading `_seat_grants` asks). `arg` is not read. UNKNOWN for a side that is no person (`ID-5`).
+            p = w.persons.get(subject)
+            return UNKNOWN if p is None else not in_custody(p.tenures)
+        if stem == "holdable":
+            # REFUSE/2: WOULD SOME SEAT HOLD `subject` IF THE ACTOR TOOK HIM THROUGH THE EXERCISED SEAT (`custody_seat`, `_eff_capture`'s own question). `arg` is the actor. UNKNOWN for a side that is no person.
+            # AT ENCOUNTER IT ANSWERS AS IT STOOD WHEN THE CAPTURE WAS DECLARED, which is True: the fight is fought by then, and a man another took meanwhile must not erase its wounds.
+            return UNKNOWN if arg != self._actor or subject not in w.persons else w.step is Step.ENCOUNTER or custody_seat(w, arg, self._via, subject) is not None
+        if stem == "answerable":
+            # REFUSE/2: IS THE CHALLENGE `subject` STILL `arg`'s TO ANSWER (`challenge_open`, WAR/1). UNKNOWN for a subject that is no Record or an `arg` who is no person.
+            rec = w.records.get(subject)
+            return UNKNOWN if rec is None or arg not in w.persons else challenge_open(w, rec, arg)
+        if stem == "forgivable":
+            # REFUSE/2: DOES THE ACTOR HOLD ANYTHING AGAINST `subject` (`holds_against`, `_eff_forgive`'s own question; a person since dead included). Never another's (`arg` is the actor).
+            p = w.persons.get(self._actor)
+            return UNKNOWN if p is None or arg != self._actor else holds_against(w, p, subject)
         if stem == "untied":
             # v12 B25.28: HAS THE ACTOR (`arg`) NO LIVE `tie` TO `subject` -- `tie_live` negated, the one owner. The grammar has no `not`, so the negation is the stem's (`case_file`'s and
             # `stage_open`'s shape: a positive name for an absence). UNKNOWN for a side that is no person (`ID-5`). The person side never answers this (`WORLD_ONLY_STEMS`): whether a bond is
@@ -10103,7 +10123,7 @@ class WorldReader:
             venue = place_of(w, subject)
             return UNKNOWN if venue is None else len(set(bench_present(w, judging_set(w, venue, subject), subject)))        # v17 M.D6: those of them who came
         if stem == "quorum":
-            # The RIGHT side, a second read on the same subject as `work`'s `floor` is: the fixture
+            # The RIGHT side, a second read on the same subject: the fixture
             # `bench_quorum` (`H-161`), the stand-in for an arrangement's own `quorum:` until a
             # docketed matter maps to its arrangement row. The same for every subject today.
             return w.fixtures.get("bench_quorum")

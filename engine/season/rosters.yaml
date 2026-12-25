@@ -3896,7 +3896,7 @@ rosters:
       referent) is NOT built here: it reads `p.tenures`, not `p.stance`, and plan row 13 builds
       `forgive`'s decline beside it, not the hook itself. [ASSUMPTION; medium; Jordan to correct;
       revert: build `release`'s hook in the same position.]
-      B10.61 READING, KEPT: `forgive` has no typed cell (`requires_typed` is none) and no stem asks a stance row, so
+      B10.61 READING, KEPT: `forgive`'s cell (REFUSE/2) asks `forgivable`, which only the world's reader answers, so
       `OwnStateReader` cannot decline it. Without the roster `forgive` forms on 5341, 5241 and 5488 more (person, question)
       pairs at seeds 0-2, 243 of them at lap 0.
       B28.05 (S1-D §2) READING: the decline reads `held_against(p, r)` OR `holds_dispute(p, r)` -- a stance row against him, or a
@@ -5970,9 +5970,7 @@ tables:
       ⚠ `dwelling: {}` IS EMPTY ON PURPOSE (`24d-i`, the control arm beside `wear_per_season`'s
       `dwelling: 0`). No floor means no band edge, so `loop/matter.py`'s `_crossings` fires
       nothing for a dwelling at any wear. `halved` and `doubled` leave an empty cell empty.
-      ⚠ AN EMPTY CELL IS A SITE WITH NO FLOOR: `queries/world_q.py`'s `floor` stem reads a kind whose cell is `{}` as this table's own
-      `default_cell` (0), and a kind ABSENT from the table is the typed `Unspecified` (§42.2.1). Since GOODS/1 no verb row reads the stem:
-      `work` asks presence, not a floor.
+      ⚠ NO VERB ROW ASKS A FLOOR OF A SITE: `work` asks presence (GOODS/1), and the `floor` stem it read went with REFUSE/2.
       `24d-i`'s test in `engine/season/tests/test_governance_build.py` asserts the control arm over one populated season.
       ⚠ `garrison: {}` IS EMPTY FOR THE SAME REASON, NOT A SEPARATE CHOICE (M4, `ED-IN-0279` clause
       (a)). A field battle's fortification term reads `Site.condition` DIRECTLY -- `queries/

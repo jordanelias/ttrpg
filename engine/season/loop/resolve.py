@@ -500,26 +500,10 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             # grammar that evaluates False. Attaching only to the success would build the
             # channel and leave out the traffic.
             #
-            # ⚠ POSITION `11a`: `S12.1`'s `floor` READ CAN RAISE HERE, AND IT MUST BE CAUGHT THE
-            # WAY `PARTY-GAP` ALREADY IS BELOW (`contest()`'s call, same file) -- NAMED, NARROW,
-            # AND FALLING THROUGH TO THE ORDINARY REFUSAL. `WorldReader.read`'s `floor` stem raises
-            # `Unspecified("S12.1", ...)` for a site KIND with no registered band floors at all
-            # (`dwelling`/`garrison` ship `{}` ON PURPOSE, `24d-i`/M4), and `reach`/`place_of`
-            # (`queries/world_q.py`) make a claim about a co-located Site an ordinary
-            # `claim_landed` question, so `work`'s `site` operand can bind to a dwelling. This
-            # paragraph's own polarity rule decides it: `no band floors for this kind` IS zero
-            # evidence, not a software defect, so it resolves to `UNKNOWN` (refusal) rather than
-            # propagating. `where == "S12.1"` is this ONE raise's own tag, so a FUTURE raise
-            # `WorldReader.read` might grow for a different reason is not silently swallowed with
-            # it -- the same discipline `PARTY-GAP`'s own catch states for `ENGINE-UNAVAILABLE`.
-            # GO-10 (B41.03): the `S12.1` raise comes back as a `Refusal` (`gaps.py::refusal_of`, matched on its `where`); any other raise propagates.
             # B27.01 (PRES §4.5): an act that BRINGS SOMETHING NEW to a matter a dismissal or lapse bars is read with the `fresh` conjunct waived (`something_new`: a typed cell cannot ask about the
             # act's own payload, `04` §F.24a, so the waiver is the reader's, and the rest of the cell is asked as it was).
             # v12 B26.07: `admitting_cell` -- the row's cell, less its `own_ledger` conjuncts for an `admits_unsaid` row's act carrying no `said`.
-            verdict = refusal_of(lambda: evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via), binding_from_act(a)),
-                                 (Unspecified, "no band floors", "S12.1"))
-            if isinstance(verdict, Refusal):
-                verdict = Verdict(UNKNOWN, ())
+            verdict = evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via), binding_from_act(a))
             ok = verdict.value is True
         else:
             pred = REQUIRES_PREDICATES.get(a.verb)
@@ -711,6 +695,45 @@ def _refusal_degree(row: "VerbRow", degree):
     return None if row.draw_kinds else degree
 
 
+#: The lost end of the ladder a rolled act lands on. A fight's bands, a march's and the deferral token are not on it.
+_FAILURE = DEGREE_LABEL[Degree.FAILURE]
+
+
+def _no_band_carries(w: "World", a: Act, row: "VerbRow", resolution: "Resolution | None") -> "Change | None":
+    """REFUSE/1 (v17, `12_verbs.md` W1): ON A LOST ROLL, WHAT WOULD THE EFFECT HAVE DONE ON A BETTER ONE? Its decline (`NO_CHANGE` or `declined`: a `Change`
+    naming no subject; Success's, for its reason) where it declines at every band that writes, or `None` where some band would have written, or where the
+    question does not arise. An act that no roll could have carried is refused, never reported as lost: the fold already refuses it on a won roll, and this asks
+    the same judge. Every band is asked, not Success alone: `seize_place` may break a garrison's works at Partial where its seizer can take no title.
+
+    COMPUTED, NEVER PERFORMED: an effect returns its write and does not make it, and `effect_body_observed` refuses one whose body does.
+
+    A ROLL IS LOST where its band writes nothing and says what Failure says: the row's `draw` clause (a drawn task), or Failure's own kinds (`seize`'s Partial
+    too). A band that writes (`petition_carried`'s lost draw among them) has its effect run by the fold, and it declines for itself. A verb `write_optional`
+    names is not asked: its decline is no refusal.
+
+    ⚠ THE BOUND: only the effect's own decline is seen. A write the GATE would have refused (`NotYours`, or a subject that would not have moved) is known
+    only by making it, so such an act still reads as lost."""
+    degree = resolution.degree if resolution is not None else None
+    if degree not in DEGREE_LABEL.values() or not row.writes or a.verb in WRITE_OPTIONAL:
+        return None
+    if row.draw_kinds:
+        if task_share(degree) != 0 or a.verb in PETITION_CARRIED:
+            return None
+    elif row.writes_at(degree) or row.emits_at(degree) != row.emits_at(_FAILURE):
+        return None
+    declined = None
+    for band in (DEGREE_LABEL[d] for d in (Degree.SUCCESS, Degree.PARTIAL, Degree.OVERWHELMING)):
+        pairs = row.writes_at(band)
+        if not pairs:
+            continue
+        kind, _, fld = pairs[0].partition(".")
+        change = w.effect_body_observed(lambda: EFFECTS[a.verb](w, a, replace(resolution, degree=band)), a.actor, a.via, kind, fld)
+        if change.subjects:
+            return None
+        declined = declined or change
+    return declined
+
+
 def _fold(self, w: "World", token: Token, a: Act,
           resolution: "Resolution | None" = None, *, formed: Optional[str] = None) -> list[Event]:
     """ONE act through the table: the SAME code for every act and every caller.
@@ -807,6 +830,10 @@ def _fold(self, w: "World", token: Token, a: Act,
         return refuse(_refusal_kinds)
     if row.observes:
         looked = WorldReader(w, a.actor).looks(row, binding_from_act(a))
+    # REFUSE/1: AN ACT NO ROLL COULD HAVE CARRIED IS REFUSED ON A LOST ONE TOO, with the write clause's kinds and the effect's reason, as on a won one below.
+    _declined = _no_band_carries(w, a, row, resolution)
+    if _declined is not None:
+        return refuse(_demand_earned(w, a, row.refusal_for(WRITE_CLAUSE), False) or (FOLD_REFUSED,), _declined.why)
     # B07.05 (18-A "The resolution, decided" 4, A-81): A LOST DRAW WRITES NOTHING AND EMITS THE ROW'S `draw` CLAUSE. A drawn
     # `task` row at a band whose share is zero (`task_share`, `rosters.yaml: task_fraction`; no band named here) folds to its
     # keyed `emits_on_refusal` clause `draw` (`<verb>.failed`), stamped with the band, before any effect runs: the act was

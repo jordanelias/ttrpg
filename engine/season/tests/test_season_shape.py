@@ -6697,6 +6697,9 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
     # v12 B26.08: a row formed only on a referent the person's own claims give one faction (`rosters.yaml: own_faction_declines`; `p_low` holds no claims).
     from ..data.verbs import OWN_FACTION_DECLINES
     needs_held |= set(OWN_FACTION_DECLINES)
+    # REFUSE/2: a row formed only on a referent the person holds a row or a wrong against (`rosters.yaml: own_stance_declines`; `p_low` holds none), typed since its first cell.
+    from ..data.verbs import OWN_STANCE_DECLINES
+    needs_held |= set(OWN_STANCE_DECLINES)
     # v12 B26.13: a row that reports a conclusion (`CONCLUDING_VERBS`, read off its `emits:`) forms only where his own claims name a doer of a deed done to the subject (`p_low` holds no claims).
     from ..data.verbs import CONCLUDING_VERBS
     needs_held |= set(CONCLUDING_VERBS)
@@ -7340,7 +7343,9 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # v12 B26.13 / B26.15 (R04.c7): a row that reports a conclusion (`CONCLUDING_VERBS`, read off its `emits:`) forms only where his own claims name a doer, and `p_low` holds none; a row declaring the
     # occasion-only class `Vantage` (`surveil`) forms only on the place its asker stands in, which this question does not stamp. DERIVED FROM THE ROWS' OWN COLUMNS, never from a verb name.
     from ..data.verbs import CONCLUDING_VERBS, VANTAGE_CLASS
-    WALK_LEDGER: frozenset = frozenset(CONCLUDING_VERBS) | frozenset(v for v, r in VERB_TABLE.items() if r.referent_class == VANTAGE_CLASS)
+    # REFUSE/2: likewise a row formed only on a referent he holds a row or a wrong against (`OWN_STANCE_DECLINES`), typed since its first cell.
+    from ..data.verbs import OWN_STANCE_DECLINES
+    WALK_LEDGER: frozenset = frozenset(CONCLUDING_VERBS) | OWN_STANCE_DECLINES | frozenset(v for v, r in VERB_TABLE.items() if r.referent_class == VANTAGE_CLASS)
     # S-R04.c3.02 ADDED `warrant` BESIDE THEM: it forms only on a `Docketed` referent (`world_q.accused_before`, which `q` carries none of) and its one `remit:` alternative is `issue`, which `p_low` holds no office to.
     WALK_EXCLUDES: frozenset = (frozenset({"march", "raze", "capture", "declare", "retain", "conspire", "seize_place", "warrant", "marshal", "surrender"}) | WALK_REMIT | WALK_NAMED | WALK_WARRANT
                                 | WALK_HELD | WALK_LEDGER)
@@ -7851,13 +7856,13 @@ def test_wb_the_fold_attaches_the_verdicts_reads_to_every_event_the_act_emits():
         "the priming act read nothing, so the leak this asserts against cannot happen and the "
         "assertion below is vacuous")
     # B10.60 typed `create_record` (an `individual` conjunct, which reads one Observation of its own), so the untyped verb here was `utter`; B25.06 typed `utter`
-    # (S2B §1), so it is `forgive`, the one other own-authorised brute row with no cell.
-    assert VERB_TABLE["forgive"].requires_typed is None, "`forgive` is typed now; pick a verb whose row has no `requires_typed`"
-    untyped = d3._fold(w3, mint_token(w3, WriteClass.ACTS), Act(id="wb_cr", actor="p_low", verb="forgive",
+    # (S2B §1), so it was `forgive`; REFUSE/2 typed `forgive`, so it is `release`, own-authorised with a predicate and no cell, on the tie `p_low` holds.
+    assert VERB_TABLE["release"].requires_typed is None, "`release` is typed now; pick a verb whose row has no `requires_typed`"
+    untyped = d3._fold(w3, mint_token(w3, WriteClass.ACTS), Act(id="wb_cr", actor="p_low", verb="release",
                                  payload={"subject": "p_mid"}))
-    assert untyped, "forgive emitted nothing — the fixture changed"
+    assert untyped and "release.refused" not in [e.kind for e in untyped], [e.kind for e in untyped]     # a refusal names its clause in `observed`
     assert all(e.observed == () for e in untyped), (
-        f"`forgive` carried {[len(e.observed) for e in untyped]} read(s) immediately after "
+        f"`release` carried {[len(e.observed) for e in untyped]} read(s) immediately after "
         "a `transfer` that read one. It is untyped, so nothing went through the `Observation` "
         "channel — a non-empty tuple here is the PREVIOUS act's reads leaking through a `verdict` "
         "that outlived its fold")

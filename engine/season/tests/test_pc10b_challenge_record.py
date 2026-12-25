@@ -166,7 +166,7 @@ def test_the_accept_row_binds_a_challenge_record_against_the_opponent_on_to():
     row = VERB_TABLE["accept"]
     assert row.referent_class == "Record.challenge" and row.referent_named and row.counterparty == "to"
     assert row.opponent_operand() == "to"
-    assert set(row.requires_typed.stems()) == {"exists", "names", "with", "individual"}
+    assert set(row.requires_typed.stems()) == {"exists", "names", "answerable", "with", "individual"}      # `answerable`: REFUSE/2
     assert "accept" in resolvable_verbs()
     assert RECORD_REFERENT_KINDS == frozenset({"dispensation", "challenge"})
     assert VERB_TABLE["challenge"].writes == ("Record.exists",)
