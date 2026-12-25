@@ -748,7 +748,8 @@ def _arrival_harm(w: "World", token: Token) -> list:
     """WHOEVER'S STAY IN HARMFUL GROUND BEGAN THIS LAST SEASON IS LOWERED ONE BAND OF BODY, once per arrival, by the kind of ground and nobody
     exempt. An arrival is a live `contain` edge opened in the season just ended whose holder also closed one then (a person placed there when the
     world was made came from nowhere and is not harmed), into ground other than the ground left. One band: to just under the highest body floor
-    he stands at; a man already under every floor is not lowered, and harm never takes a body to nothing. [ASSUMPTION; Jordan to correct]"""
+    he stands at; a man already under every floor is not lowered, and harm never takes a body to nothing. He mends from the next season as anyone does. One who goes
+    in and comes out within a season is not harmed. [ASSUMPTION; Jordan to correct]"""
     harmful = {s.rung for s in w.sites.values() if s.kind in HARMFUL_GROUND}
     if not harmful:
         return []
@@ -892,7 +893,6 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
 
     # E01: THE SEASON'S CARDS, before anything a card may change is read (a drought is read by this season's yield).
     emitted.extend(draw_cards(w, token))
-    emitted.extend(_arrival_harm(w, token))
 
     # -- TERM MATURATION (#353 `:491-492`) ------------------------------
     # "MATTER matures terms; each maturation is A PERSON'S PAST ACT RIPENING, with `causes[]`
@@ -1279,6 +1279,9 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             after = min(person.body_ceiling, was + recovery)
             mended = _write_body(w, token, pid, person, after, body_observed(pid, after))
             emitted.extend(_crossings(w, pid, floors_body, was, person.body, mended.id if mended else None, rising=True))
+
+    # E05a: HARM ON ARRIVAL, after every mend of this barrier, so the band lost is still lost when he next chooses (before the mends it was made good at once).
+    emitted.extend(_arrival_harm(w, token))
 
     # -- A FED, HOUSED, QUIET COHORT REGROWS (B12b.38, `07_SE_population_regrowth_B` (a)-(c); closes CR-08's rising half) ----------
     # `regrow_seasons` 0 is THE CONTROL: no read, no write. Otherwise a cohort at full body (`condition_scale`), housed (`residence_of`), fed in full this season (not in

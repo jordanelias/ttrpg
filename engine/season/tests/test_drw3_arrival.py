@@ -14,7 +14,7 @@ from ..state.world import WriteClass
 
 def _world():
     w = build_realm(0, tensions=False)
-    w.fixtures = w.fixtures.sweep("illness_rate", 0.0).sweep("age_step", 0.0).sweep("recovery_step", 0)    # no mend in the same barrier
+    w.fixtures = w.fixtures.sweep("illness_rate", 0.0).sweep("age_step", 0.0)
     ground = {s.kind: s.rung for s in w.sites.values() if s.kind.endswith("_ground")}
     who = sorted(p for p, x in w.persons.items() if not x.is_cohort)[:3]
     return w, ground, who
