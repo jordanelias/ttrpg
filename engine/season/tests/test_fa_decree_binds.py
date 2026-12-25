@@ -485,11 +485,12 @@ def test_an_order_is_weighed_by_who_he_believes_holds_the_seat_now():
                            ([*appointed, ("p_b", died, True, 1)], SEAT),
                            ([*appointed, (SEAT, "appointment.resisted", True, 1)], "p_b"),
                            ([*appointed, *killing], "p_b"),
+                           ([*appointed, *killing[:3]], "p_b"),      # heard from afar, no hand shown: somebody else is the one who is no more
                            ([*appointed, *killing, ("p_b", "exists:Person", 0, 1)], SEAT)):
         p.ledger[:] = [news(i, *c) for i, c in enumerate(said)]
         assert stance_referent(p, Candidate("comply", "rec:x", {ISSUER_SEAT_KEY: SEAT}), w.fixtures) == regarded, said
         checked += 1
-    assert checked == 10
+    assert checked == 11
 
 
 def _mature_all(w, d, rec):

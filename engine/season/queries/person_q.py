@@ -3135,11 +3135,16 @@ def believed_holder(p: Person, x: str, at: Optional[int] = None) -> Optional[str
 
 def heard_dead(ledger, who: Optional[str], since: tuple) -> bool:
     """DOES `ledger` SAY `who` DIED, at `since` (a `(when, lap)`) or after: an `exists:Person` claim on him that reads false, or a `person.died` claim about him. A killing is claimed about the
-    KILLER too (`deed_doer`), so where the holder saw `who` strike in that pass the `person.died` claim alone does not say he is the one who died. World-free."""
+    KILLER too (`deed_doer`), so the `person.died` claim alone does not say he is the one who died where the holder saw `who` strike in that pass, or where the same pass says somebody else is no more
+    (news from afar shows no hand). World-free."""
+    exists = KNOWN_PERSON_CLAIM.get("predicate")
     acting = _seen_index(ledger)[1]
-    struck = lambda c: any(a == who and st in _KIND_STRATA[PERSON_DIED] for a, st in acting.get((c.when, c.lap), ()))
-    return any(c.subject == who and (c.when, c.lap) >= since
-               and ((c.predicate == KNOWN_PERSON_CLAIM.get("predicate") and not c.value) or (c.predicate == PERSON_DIED and not struck(c))) for c in ledger)
+    gone = {(c.when, c.lap, c.subject) for c in ledger if c.predicate == exists and not c.value}
+
+    def killer(c) -> bool:
+        at = (c.when, c.lap)
+        return any(a == who and st in _KIND_STRATA[PERSON_DIED] for a, st in acting.get(at, ())) or any(g[:2] == at and g[2] != who for g in gone)
+    return any(c.subject == who and (c.when, c.lap) >= since and ((c.predicate == exists and not c.value) or (c.predicate == PERSON_DIED and not killer(c))) for c in ledger)
 
 
 def era_known(p: Person, head_seats: tuple, open_kinds: tuple = ()) -> tuple:
