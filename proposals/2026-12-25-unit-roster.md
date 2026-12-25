@@ -161,8 +161,9 @@ second weapon, or a dagger if they have none, until they have turned; so do brok
   number against 1.6%), but the same fields were won and lost, 40 seeds a line-up. The change of pace that comes with the load moves the result more, in either direction.
 
 **What a player should know.** A second weapon for archers is a strong choice for a commander who gives the order. The pike and sword mostly costs: a block struck from the side usually breaks from the shock before blows matter, and in a long push
-the extra tiring tells. Attacked by other pikes they won 1 and lost 30 of 40, where pikes alone won 11 and lost 14; attacked by armoured foot they lost 39, where pikes alone won 29.
-One oddity: archers walk forward as they shoot, so a shorter step brings them to the enemy later. Against spearmen that alone gave archers with spears, with no order, 31 fields where plain archers won 7 and drew the rest.
+the extra tiring tells. Attacked by other pikes they won 1 and lost 30 of 40, where pikes alone won 11 and lost 14; that is the tiring, and it held at every nearby price tried.
+Attacked by armoured foot they usually lost where pikes alone usually won, but there the cause is the pace, and a hair's difference in the step swung the result from 0 won to 14 of 40: read it as a warning, not a measure.
+One oddity: archers walk forward as they shoot, so a shorter step brings them to the enemy later (figures that rest on pace will move when the movement rules do). Against spearmen that alone gave archers with spears, with no order, 31 fields where plain archers won 7 and drew the rest.
 
 **What the battle cannot say yet:**
 - *Swords when the line closes.* **This half of the ruling's gain is not built**: at the front a pike serves as well in the press as at its point, so only the side and rear give the sword its use. The lacking mechanism is distance within a contact: a front that has closed past the points.
