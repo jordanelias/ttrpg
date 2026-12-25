@@ -27,6 +27,15 @@ Two further instructions followed the same evening, verbatim:
 So the questions this audit and pull request #923 had held for Jordan are decided here, by an Opus reviewer, on that
 evidence, and recorded as rulings by delegation. Each remains his to reverse.
 
+And a clarification, while the audit was running, verbatim:
+
+> I never said splits apart--just that it gets increasingly strained and hollowed out
+
+It governs how statements 4 to 8 are read throughout: a unit engaged on more sides, and on sides further apart, has
+its support increasingly strained and its body hollowed out. Nothing in the statements says the unit, or its supply
+of men, divides into parts. Where a working paraphrase of this audit said "pulled apart" or "split", it was the
+auditor's wording and is wrong; the research briefs' section headings that use it are to be read in this sense.
+
 ### How the statements are numbered in this report
 
 | # | the statement, shortened only for reference (the words above govern) |

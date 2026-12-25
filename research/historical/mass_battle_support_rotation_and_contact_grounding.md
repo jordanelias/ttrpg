@@ -63,7 +63,7 @@ This is three different things, with very different support.
 - Movement toward the threat at sub-unit level is attested (supporting cohorts and reserves fed to the pressed point) [18][1].
 **CONTRADICTS** as a statement about all men; supports only for designated supports and reserves. Fairly strong.
 
-### S4, S5. Several sides of contact share, and pull apart, the pool of support
+### S4, S5. Engaged on several sides: support from a reduced pool, pulled in opposite directions (strained and hollowed out, not split: Jordan's clarification of 2026-12-25)
 - A body fighting two ways halves its depth: the drilled answer is a split into two fronts (rear half faces about) [26, Maurice]; Caesar's alternate-cohort about-face [11]; back-to-back legions, which then "resisted more boldly" because the rear was safe [10].
 - Sabin's mechanism for why flank and rear attack is so deadly is crowding: victims lose the room to step back to a "safety distance" and recover, which he says "could well be" a key reason, alongside psychological shock [1 p.16].
 - No source read describes men being tugged between two sides in search of replacements. The sources describe confusion, loss of room and loss of nerve.
