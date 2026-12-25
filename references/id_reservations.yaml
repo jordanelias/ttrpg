@@ -29,23 +29,23 @@ verified_live_max:                 # measured from the live store this session
 reservations:
   # ── Round 1 (2026-05-31) — EXHAUSTED, retained for provenance ──────────────
   A:
-    ED: { block: "890-939", next_free: 1100, status: exhausted }
-    PP: { block: "727-759", next_free: 830 }
+    ED: { block: "890-939", next_free: 940, status: exhausted }
+    PP: { block: "727-759", next_free: 727 }
     reconciliation_zone_ED: "874-889"   # Lane A ONLY: cleanup of reserved-unfiled 874-882,885 (Track 1.8/1.11)
   B:
-    ED: { block: "940-969", next_free: 1100, status: exhausted }
-    PP: { block: "760-779", next_free: 830 }
+    ED: { block: "940-969", next_free: 970, status: exhausted }
+    PP: { block: "760-779", next_free: 760 }
   C:
-    ED: { block: "970-999", next_free: 1100, status: exhausted }
-    PP: { block: "780-799", next_free: 830 }
+    ED: { block: "970-999", next_free: 1000, status: exhausted }
+    PP: { block: "780-799", next_free: 780 }
   # ── Round 2 (2026-06-30) — ACTIVE ─────────────────────────────────────────
   D:
-    ED: { block: "1050-1099", next_free: 1100 }   # flat ED sequence, FROZEN at 1096 (ED-IN-0001 cutover). Sub-block 1055-1079 -> contest_rebuild below. Narrative: id_reservations_history.md#d-block
-    PP: { block: "800-829", next_free: 830 }       # 800-809 reserved -> contest_rebuild
+    ED: { block: "1050-1099", next_free: 1097 }   # flat ED sequence, FROZEN at 1096 (ED-IN-0001 cutover). Sub-block 1055-1079 -> contest_rebuild below. Narrative: id_reservations_history.md#d-block
+    PP: { block: "800-829", next_free: 810 }       # 800-809 reserved -> contest_rebuild
   # ── contest_rebuild sub-block (2026-06-30) — social-contest staged rebuild Stage 0..7 ──
   contest_rebuild:
-    ED: { block: "1055-1079", next_free: 1100 }    # social-contest staged rebuild, Stage 0..7. Narrative: id_reservations_history.md#contest-rebuild
-    PP: { block: "800-809", next_free: 830 }
+    ED: { block: "1055-1079", next_free: 1063 }    # social-contest staged rebuild, Stage 0..7. Narrative: id_reservations_history.md#contest-rebuild
+    PP: { block: "800-809", next_free: 800 }
   # ── Round 3 (2026-07-01, LB-21) — pre-provisioned; ACTIVATE when D exhausts ──
   # Disjoint from every prior block; opened at the integration pause per exhaustion_policy
   # so no future lane has to re-block mid-flight (the A/B/C overrun failure class).
