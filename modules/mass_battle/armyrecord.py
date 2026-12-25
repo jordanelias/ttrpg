@@ -850,10 +850,11 @@ def _apply(cmd) -> dict:
                     raise ValueError(f"an order names a {key} alone, not with a unit's tactics or another army-wide order")
                 return setter(r, a[key])
         fields = {k: a[k] for k in ('role', 'posture', 'target', 'standing_orders', 'officer', 'depth', 'width', 'post') if k in a}
-        if partial:                                                    # B22.24: a Partial sets the role and the posture, and leaves the other fields
-            fields = {k: v for k, v in fields.items() if k in ('role', 'posture')}
-            if not fields:
-                raise ValueError("a partial order set neither a role nor a posture")
+        if partial:                                                    # v17 ARMY/2: a Partial sets one field, the first ordered one that differs from the unit's row
+            first = next((k for k, v in fields.items() if order(r, a['name'], **{k: v}) != r), None)
+            if fields and first is None:
+                raise ValueError("a partial order set no field that differs from the unit's row")
+            fields = {} if first is None else {first: fields[first]}
         if fields.get('officer') is not None and a.get('persons') is not None and fields['officer'] not in a['persons']:
             raise ValueError(f"officer {fields['officer']!r} is not a person who may command a unit (known: {sorted(a['persons'])})")
         if not fields:

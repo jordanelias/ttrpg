@@ -32,6 +32,7 @@ from ..harness.flat_fold import flat_fold, flat_fold_fixtures
 from ._seat_at_success import seat_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from .. import decision
 from .. import seam
+from ..data import tensions
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import (
     MATRIX, MATRIX_RETIRED, STEP_CLASS, Step, WRITE_MATRIX_YAML, partition_lookup,
@@ -906,11 +907,12 @@ def test_r3_the_l5_crossing_emits_a_witnessable_event():
     # for, exactly as the deleted tuple's element 0 did.
     crossed_at = lambda: [e for e in w.log if e.kind == "condition.band_crossed"
                           and anchor_of(w, e) == site.id]
-    for _ in range(3):
-        d.season(P.NOCHOOSE, None)
-    assert not crossed_at(), "no band was crossed yet"
-    for _ in range(20):
-        d.season(P.NOCHOOSE, None)
+    with tensions.deck_replaced(()):      # wear alone: no card falls (v17 DEC-2)
+        for _ in range(3):
+            d.season(P.NOCHOOSE, None)
+        assert not crossed_at(), "no band was crossed yet"
+        for _ in range(20):
+            d.season(P.NOCHOOSE, None)
     mine = crossed_at()
     assert mine
     ev = mine[0]
@@ -2728,13 +2730,13 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # [ASSUMPTION; content; Jordan to correct]), so witnesses judge a laughed-off or refused call-out against the challenger.
     # ⚠ RE-RECORDED AT B27.29, THE SAME TRIPWIRE FIRED AS DESIGNED: `impeachment.failed` is a single-emitter kind (`speak`'s answering Failure) and the item authors its two `deed:` cells
     # (`hierarchical_equal`, `partisan_equitable`; [ASSUMPTION; content]), so the failed impeachment is judged by its own lean, not by `speak`'s cell.
-    # ⚠ RE-RECORDED AT B28.03, THE SAME TRIPWIRE FIRED AS DESIGNED: `compliance.failed` and `compliance.yielded` are single-emitter kinds (a lost `comply` draw, a lost `evade / defy` draw) and the
+    # ⚠ RE-RECORDED AT B28.03, THE SAME TRIPWIRE FIRED AS DESIGNED: `compliance.failed` and `compliance.yielded` (since ORDERS/3 `defiance.failed`) are single-emitter kinds (a lost `comply` draw, a lost `evade / defy` draw) and the
     # item authors their `deed:` cells ([ASSUMPTION; medium]): a botched obedience at half of `compliance.withheld`'s cells (S1-B §2, "judged lightly"), 0.0 where only `comply`'s cell would be read; a
     # defiance given up at 0.0 on the defiance's three axes, so neither is judged as the act it failed to be.
     # ⚠ RE-RECORDED AT R04.c3 (B28.33's kind), THE SAME TRIPWIRE FIRED AS DESIGNED: `citation.lapsed` is a single-emitter kind (`open_case`, read at WITNESS) and the pass authors its
     # `deed:` cells on `open_case`'s three celled axes ([ASSUMPTION; medium]): a summons let lapse judged lightly against the party, at `challenge.declined`'s 0.3, so he is not judged as the case's opener.
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
-        "compliance.failed", "compliance.yielded", "citation.lapsed",
+        "compliance.failed", "defiance.failed", "citation.lapsed",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
         "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined"}, (
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
