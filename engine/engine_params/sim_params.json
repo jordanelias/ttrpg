@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 628,
-    "uncited": 506,
+    "total": 625,
+    "uncited": 503,
     "of_which_assumption_grade": 7
   },
-  "count": 628,
+  "count": 625,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 63,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 333,
+    "engine.season.settings": 330,
     "engine.season.realm": 11
   },
   "params": [
@@ -4154,39 +4154,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-523`, swept False (control, SHIPPED) / True (pool 4, step 0.12) / True (pool 6, step 0.08)",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.ending_draw",
-      "name": "ending_draw",
-      "value": true,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-524`, swept False (control) / True (pool step 6, ob 2.4, SHIPPED)",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.ending_draw_pool_step",
-      "name": "ending_draw_pool_step",
-      "value": 6.0,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "[JUSTIFIED: hole_register.yaml H-524, swept on test_in27_endings' planted world] `H-524`, `pool_add` dice per season stood, read only under `ending_draw` True",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.ending_draw_ob",
-      "name": "ending_draw_ob",
-      "value": 2.4,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "[JUSTIFIED: hole_register.yaml H-524, swept on test_in27_endings' planted world] `H-524`, the even line of a `pool_add` pool (`sigma_leverage.even_line`), read only under `ending_draw` True",
       "citation": null,
       "citation_grade": null
     },

@@ -9908,6 +9908,33 @@ rows:
     cite:      "`engine/season/tests/test_long_work.py::test_long_work_is_done_without_effort_and_the_days_beside_it_are_counted_once`"
     source:    "M.D8, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
 
+  # block PEOPLE
+  - id:        H-2201
+    tier:      1
+    hole:      "WHICH AIM A PERSON COMMITS TO, AND WHOM A BELIEF IS ABOUT (ROY-1, v17 card K10). A registry row may carry several `goals` and `beliefs`; the build makes one Proposition, and a belief is a sentence with no subject of its own."
+    kind:      "MECHANISM"
+    owner:     "Jordan, who corrects the assumption; `boot/realm.py::build_realm`'s tie block, the one writer"
+    grade:     "assumption"
+    default:   "the first `goals` entry, else the first `beliefs` entry, about the person the tie names -- SHIPPED [ASSUMPTION; medium; Jordan to correct]. A row with neither commits to nothing"
+    site:      "boot/realm.py::build_realm, the tie block"
+    sweep:     []
+    unblocks:  "a belief about its own subject; two aims on one person"
+    cite:      "`engine/season/tests/test_roy1_world_data.py`"
+    source:    "ROY-1, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
+  - id:        H-2202
+    tier:      1
+    hole:      "WHO HAS HEARD THAT A SEAT BUILT VACANT IS EMPTY (ROY-1). A seat is offered only to one who has heard it vacant, and nobody has held or left this one."
+    kind:      "MECHANISM"
+    owner:     "Jordan, who corrects the assumption; `boot/realm.py::seed_content`"
+    grade:     "assumption"
+    default:   "every holder of a seat above it and everyone who may claim it by title, and nobody else (a seat with no rung and no title claim: nobody) -- SHIPPED [ASSUMPTION; medium; Jordan to correct]. No shipped seat is vacant"
+    site:      "boot/realm.py::seed_content"
+    sweep:     []
+    unblocks:  "a vacancy heard by the realm at large, as a held seat's news is"
+    cite:      "`engine/season/tests/test_roy1_world_data.py`"
+    source:    "ROY-1, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
 # block SPANS
   - id:        H-2281
     tier:      1
