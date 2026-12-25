@@ -139,3 +139,8 @@ Days, 21:00 reading (DAYS-CORE, spine c3404bfbb): all three seeds finish two sea
 00:50 UTC Dec 25. Merged since the last note: PRs 851, 849, 843, 848, 859, 867, 856 (and 865 inside 867).
 Held or dropped: 863 (PROMPTS/7a would be inert once its five red tests are fixed; not to be merged), 827 (stored report test red), 852, 869, 873, 880 (conflicts, back with owners), ARMY/3 and ARMY/4 (their wrong-if fires; on claude/army or not pushed).
 In the full run started 00:50, split over three containers (this one and two runner sessions 01Ub36iM97KDf2G7KVJdA6XN, 01Ub36iPiXnY76bcgbtZQwsZ): 856, 872, 816, 862, 875, 876, 884, 885, 878, 879, 881, 882, 883.
+
+01:50 UTC Dec 25. Merged since the last note: PRs 872, 816, 875, 876, 884, 885, 878, 879, 881, 882, 883 (and 856 before them); main f8f35640.
+In the run started 01:50 (three containers): 880, 852, 869, 873, 862, 888. Waiting: 827 (conflicts with 880/852/869; back with REFUSE).
+Days spine (PR 887 in, all days items in) stays out of main.
+Premise checks done: news, offers, orders, bonds, war, hardship, card draw and places, days, choosing and refusing. Their questions for Jordan go in the final report.
