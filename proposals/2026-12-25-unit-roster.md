@@ -157,7 +157,8 @@ second weapon, or a dagger if they have none, until they have turned; so do brok
 - All three kinds march fewer cells and end the same melee with less stamina than the one-weapon kind. Made strong enough to carry both, they march and tire exactly as it does, so the load is the cause.
 - Reached by as many heavy foot, archers with spears win 40 of 40 when ordered to take up spears, and lose 26 (winning 9) with no order.
 - Archers with swords, run once and not kept: ordered to take them up they won 24 of 24 against as many heavy foot, losing 10% of their number where archers with spears lost 1% and plain archers lost 21 of 24 fields. Neither helps against armoured foot.
-- Light foot sent round the side lose 8.4% of their number to pikes with swords, 4.2% to pikes alone.
+- **The sword at the side does a little, and did not decide a field.** Under the same load, light foot sent round the side lost more to swords than to daggers in every line-up and at every nearby price in which the side was struck (for example 2.7% of their
+  number against 1.6%), but the same fields were won and lost, 40 seeds a line-up. The change of pace that comes with the load moves the result more, in either direction.
 
 **What a player should know.** A second weapon for archers is a strong choice for a commander who gives the order. The pike and sword mostly costs: a block struck from the side usually breaks from the shock before blows matter, and in a long push
 the extra tiring tells. Attacked by other pikes they won 1 and lost 30 of 40, where pikes alone won 11 and lost 14; attacked by armoured foot they lost 39, where pikes alone won 29.

@@ -74,10 +74,10 @@ def _field(attackers, defender, seed, orders=()):
     return massbattle.resolve_field(inp, _draw.seeded(_draw.H2('second_weapon', seed)))
 
 
-def test_a_second_weapon_serves_where_the_first_does_not():
+def test_a_second_weapon_serves_where_the_first_does_not(monkeypatch):
     """Game-state, lane mass_battle, ~10 s. ARCHERS WITH SPEARS, reached by as many heavy foot: ordered to take up their spears they win most of the fields, and with no order (the control: the same men, the bow in hand)
     they lose most. The change costs the tick it is made in: in a melee already joined they fell no one that tick, where the same men who keep the bow do. PIKES WITH SWORDS, struck at the side by light foot while heavy foot holds their front: the men who came round
-    lose more of their number than to pikes alone, whose men at the side have a dagger. n 40. The order that waits on being struck there (`flanked`) is taken. An order to take up a second weapon is refused by name for a kind that carries none, a standing order and a commander's alike.
+    lose more of their number than to the same men under the same load with a dagger there (the control: a change of load moves the pace, and the pace alone moves this loss more than the sword does). n 40. The order that waits on being struck there (`flanked`) is taken. An order to take up a second weapon is refused by name for a kind that carries none, a standing order and a commander's alike.
     Falsifier: the order changes nothing, the change is free, or the sword at the side does no more than the dagger."""
     n, heavy, take_up = 40, ('heavy_infantry', 600, None), (('enemy_range:3', {'in_hand': 'secondary'}),)
 
@@ -91,8 +91,21 @@ def test_a_second_weapon_serves_where_the_first_does_not():
         fields = [_field([heavy, ('light_infantry', 300, 'Flanker')], (pikes, 600, None), s) for s in range(n)]
         return sum(next(p.fight_loss for p in f.attacker.parts if p.id == 'light_infantry') for f in fields) / n
     ordered, unordered = archers(take_up), archers(())
-    swords, daggers = lost_round_the_side('pikes_with_swords'), lost_round_the_side('pike')
-    print(f'\nsecond weapon, n={n}: archers with spears (won, lost) ordered {ordered}, not ordered {unordered}; light foot lost at the side of pikes with swords {swords:.3f}, of pikes {daggers:.3f}')
+    swords = lost_round_the_side('pikes_with_swords')
+
+    def forget():                                                                   # the loader's cached views, which would not know the control's name
+        for view in (table._stats, table._mounted, table._menus, table._sites):
+            view.cache_clear()
+    doc = copy.deepcopy(table._data())
+    doc['troops']['pikes_swordless'], doc['carry']['pikes_swordless'] = dict(doc['troops']['pikes_with_swords'], secondary=None), doc['carry']['pikes_with_swords']
+    try:
+        with monkeypatch.context() as m:
+            m.setattr(table, '_data', lambda: doc)
+            forget()
+            daggers = lost_round_the_side('pikes_swordless')
+    finally:
+        forget()
+    print(f'\nsecond weapon, n={n}: archers with spears (won, lost) ordered {ordered}, not ordered {unordered}; light foot lost at the side of pikes with swords {swords:.3f}, with daggers and the same load {daggers:.3f}')
     assert ordered[0] > n / 2 and unordered[1] > n / 2
     assert swords > daggers
     fired = [o for s in range(4) for o in _field([heavy, ('light_infantry', 300, 'Flanker')], ('pikes_with_swords', 600, None), s, (("flanked", {"in_hand": "secondary"}),)).report.orders_fired]
