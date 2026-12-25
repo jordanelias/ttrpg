@@ -1025,6 +1025,82 @@
         "offence_known"
       ]
     },
+    "engine/season/deck/grievance.yaml": {
+      "cards": [
+        {
+          "id": "card_unpaid_garrison",
+          "family": "grievance",
+          "text": "a due owed to a garrison was never paid, and its captain knows it",
+          "source": "v17 DEC-1; 04_first_content.md \u00a71 (Unpaid garrison). [ASSUMPTION; Jordan to correct]",
+          "effects": [
+            {
+              "kind": "seed_fact",
+              "holders": [
+                "NPC-035"
+              ],
+              "subject": "p_npc_037",
+              "predicate": "due_never_paid"
+            },
+            {
+              "kind": "goal",
+              "goal": {
+                "id": "goal_grievance_unpaid_garrison",
+                "org": {
+                  "seat": "off_guard_captain"
+                },
+                "text": "the treasury should answer for the due it never paid the garrison",
+                "object": {
+                  "kind": "person",
+                  "case": "NPC-037"
+                },
+                "stance": -1,
+                "pursuits": {
+                  "justice": 0.5,
+                  "honour": 0.5
+                },
+                "source": "deck/grievance.yaml card_unpaid_garrison. [ASSUMPTION; Jordan to correct]"
+              }
+            }
+          ]
+        },
+        {
+          "id": "card_old_forgery",
+          "family": "grievance",
+          "text": "a charter the commune holds its rights by was forged, and one person knows it and who gained",
+          "source": "v17 DEC-1; 04_first_content.md \u00a71 (The old forgery). [ASSUMPTION; Jordan to correct]",
+          "effects": [
+            {
+              "kind": "seed_fact",
+              "holders": [
+                "NPC-071"
+              ],
+              "subject": "p_npc_081",
+              "predicate": "gained_by_a_forged_charter"
+            },
+            {
+              "kind": "goal",
+              "goal": {
+                "id": "goal_grievance_old_forgery",
+                "org": {
+                  "seat": "off_legal_advisor_hm"
+                },
+                "text": "those who gained by the forged charter should not keep it",
+                "object": {
+                  "kind": "person",
+                  "case": "NPC-081"
+                },
+                "stance": -1,
+                "pursuits": {
+                  "justice": 0.6,
+                  "stewardship": 0.4
+                },
+                "source": "deck/grievance.yaml card_old_forgery. [ASSUMPTION; Jordan to correct]"
+              }
+            }
+          ]
+        }
+      ]
+    },
     "engine/season/deck/weather.yaml": {
       "cards": [
         {
@@ -2030,6 +2106,57 @@
           ],
           "grade": "assumption",
           "source": "audits/15_INSTITUTIONS_COLONIAL.md \u00a74.3 (the march)"
+        },
+        {
+          "id": "peace",
+          "made_by": "covenant",
+          "grantor_act": "issue",
+          "term": null,
+          "lapse": "reverts",
+          "due": [],
+          "forbears": [
+            {
+              "by": "grantor",
+              "kind": "march.declared",
+              "over": "grantee"
+            }
+          ],
+          "grade": "assumption",
+          "source": "ED-FA-0058; v17 part 3 card BONDS/4"
+        },
+        {
+          "id": "peace_letter",
+          "made_by": "covenant",
+          "grantor_act": "issue",
+          "term": null,
+          "lapse": "reverts",
+          "due": [],
+          "forbears": [
+            {
+              "by": "grantor",
+              "kind": "march.declared",
+              "over": "grantee"
+            }
+          ],
+          "grade": "assumption",
+          "source": "ED-FA-0058; C29; v17 part 3 card BONDS/4"
+        },
+        {
+          "id": "accord",
+          "made_by": "covenant",
+          "grantor_act": "issue",
+          "term": null,
+          "lapse": "reverts",
+          "due": [],
+          "forbears": [
+            {
+              "by": "grantor",
+              "kind": "march.declared",
+              "over": "grantee"
+            }
+          ],
+          "grade": "assumption",
+          "source": "v17 part 2 card ACCORD; 11_time J2's default"
         },
         {
           "id": "farm",
@@ -10395,11 +10522,13 @@
           },
           "requires_typed_note": "\u00a7E3 `:426` \u2014 *the Proposition exists (immutable, \u00a714)*. Definite article: the one the act commits to, which is the act's `subject`. \u00a714 makes a Proposition immutable and `utter` is the only verb that creates one, so this is the clause that makes `utter` a precondition of the social layer rather than a formality. B21.63 (`16_PESSIMIST_FA_B` edit 3, G3; R-04 membership, R-02 an admission sought, granted, refused; [ASSUMPTION; medium; Jordan to correct; revert: drop the second conjunct, which restores the single `existence` cell) ADDED THE SECOND, `relation` of `subject`, `admitted` (`data/requires.py`; `queries/world_q.py::admitted_to`): joining is an offer the faction's side answers, not a sentence the joiner speaks. It is true of every Proposition that is no rostered faction's (a cause, a covenant: `commit` is unchanged there), of a faction nobody belongs to, of a member's re-commit, and of a joiner an admission stands for -- an `OUGHT` naming him and the faction, `commit`ted to by a member who may admit (`state/gate.py::may_admit`: the faction's `head_seat` holder, or a member whose seat's grant carries `confer`; any member where the faction has no such seat) -- unless he belongs to a rostered faction incompatible with it (`rosters.yaml: factions.compatible_with` names the exceptions; the default is incompatible, `data/rosters.py::factions_compatible`). WORLD-ONLY, so a person forms the Candidate on anyone he knows of and the fold refuses a joining no one answered (`commitment.refused`); `world_q.propositions_heard` carries a faction's Proposition into the question of a man an admission names, so he forms the joining the admission offers. BONDS/2 (v17): a second live `commit` to one thing is the effect's decline (`commitment.refused`).",
           "writes": [
-            "Tenure.since"
+            "Tenure.since",
+            "Tenure.until"
           ],
-          "writes_note": "B28.08 (S1-D \u00a74): the actor's own `commit` edge opens at the three bands that take, its `Tenure.degree` the band (`loop/effects_information.py::_eff_commit`; the band is the strength of his word, `Fixtures.degree_weight`, read by `queries/world_q.py::commit_weight`), and nothing at the lost draw. The row's flat `writes:` and `emits:` stand: the band rides the edge, not a keyed write (VRES \u00a71 item 4).",
+          "writes_note": "B28.08 (S1-D \u00a74): the actor's own `commit` edge opens at the three bands that take, its `Tenure.degree` the band (`loop/effects_information.py::_eff_commit`; the band is the strength of his word, `Fixtures.degree_weight`, read by `queries/world_q.py::commit_weight`), and nothing at the lost draw. The row's flat `writes:` and `emits:` stand: the band rides the edge, not a keyed write (VRES \u00a71 item 4). BONDS/4 (v17, change 17): an answer to a `peace` paper held by its addressee opens nothing and closes his own live `commit`s to that war (`Tenure.until`, `peace.accepted`).",
           "emits": [
-            "commitment.made"
+            "commitment.made",
+            "peace.accepted"
           ],
           "emits_on_refusal": {
             "write": [

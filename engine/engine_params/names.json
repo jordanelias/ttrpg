@@ -3,7 +3,7 @@
   "schema_version": 1,
   "source": "references/names_index.yaml",
   "registry_version": 3,
-  "count": 512,
+  "count": 513,
   "canonical": {
     "act.accept": "accept a challenge",
     "act.argue": "argue a point",
@@ -301,6 +301,7 @@
     "event.order.unheeded": "order unheeded",
     "event.order_unit.refused": "unit order refused",
     "event.pardon.refused": "pardon refused",
+    "event.peace.accepted": "peace accepted",
     "event.person.captured": "taken captive",
     "event.person.demanded": "person demanded",
     "event.person.died": "died",

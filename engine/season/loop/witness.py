@@ -21,6 +21,8 @@ from ..data.matrix import MATRIX, Step
 from ..state.gate import Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
+from ..data.instruments import PEACE_LETTER
+from ..data.rosters import FORM_KEY
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
     PERSON_DIED, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
@@ -112,7 +114,15 @@ def addressee_reads(rec, pid: str, verb) -> bool:
     rosters `{}`.]"""
     if proclaimed(rec, verb):
         return True
+    if _peace_letter(rec, verb):     # BONDS/4 (v17): the one covenant that is sent
+        return addressed_to(rec.subject_matter, pid)
     return verb in READ_TO_ADDRESSEE.get(rec.kind, ()) and addressed_to(rec.subject_matter, pid)
+
+
+def _peace_letter(rec, verb) -> bool:
+    """BONDS/4 (v17, C29): is `rec` a peace drawn up to be sent by letter?"""
+    said = rec.subject_matter
+    return verb == "covenant" and rec.kind == "dispensation" and isinstance(said, dict) and said.get(FORM_KEY) == PEACE_LETTER
 
 
 def proclaimed(rec, verb) -> bool:
@@ -878,7 +888,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         for e in events:
             for _h, rec in (newly_held.get(e.id) or {}).values():
                 verb = made_by.get(rec.id)
-                if rec.kind not in READ_TO_ADDRESSEE or verb not in READ_TO_ADDRESSEE[rec.kind] or VERB_TABLE[verb].with_operands():
+                if not _peace_letter(rec, verb) and (rec.kind not in READ_TO_ADDRESSEE or verb not in READ_TO_ADDRESSEE[rec.kind] or VERB_TABLE[verb].with_operands()):
                     continue
                 if w.first_event_naming(rec.id).id != e.id:      # ED-FA-0059: the MAKING is delivered; a later hand-over reaches him only if he is there
                     continue

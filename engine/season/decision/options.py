@@ -21,9 +21,10 @@ from typing import Any, Callable, Optional
 from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
+from ..data.rosters import HEAD_SEATS
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
 from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
-from ..data.instruments import forms_made_by                 # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
+from ..data.instruments import ACCORD_FORM, PEACE_FORMS, forms_made_by    # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
@@ -50,7 +51,7 @@ from ..gaps import Forbidden, Unspecified
 from ..queries.person_q import HAND_PREDICATE, addressees_of, grievance_fade   # B51.08: the one fade tuple (`grievance_fade`); B28.02: the one reader of a document's addressee key (the delivery occasion)
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
-    BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, belief_contradicts, belief_denies, channel_remove,
+    BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, belief_contradicts, belief_denies, channel_remove,
     absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, held_against, known_persons, ledger_names, ledger_range,
     holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
@@ -368,8 +369,20 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # (`_eff_commit` always opens a fresh Tenure). After every widening above, so it covers each route
         # that carried the referent. His own live Tenures, no World. It NARROWS and widens nothing.
         edge_kind = HELD_EDGE_DECLINES.get(verb)
-        if edge_kind is not None and refs:
+        if edge_kind is not None and (refs or verb == "commit"):
             on = {t.object for t in p.tenures if t.kind == edge_kind and t.live}
+            # BONDS/4 (v17): ONE EXCEPTION -- `commit` on a war he has a peace on is how he answers it (`loop/effects_information.py::_eff_commit` closes his word and opens none),
+            # so it is no repeat. A peace in his hand, or one sent him by letter, whose paper he never holds and which no writ puts on a question, so it is named here. His own
+            # claims, no World.
+            if verb == "commit":
+                if records is None:
+                    records = held_record_claims(p, tick, decay)
+                posted = peace_letters(p)
+                peace = posted | {_content_answer(c, "subject") for c in records
+                                  if (content_said(c) or {}).get(FORM_KEY) in PEACE_FORMS and addressed_to(content_said(c), p.id)}
+                # ANSWERED ALREADY (no live word of his left on it): not offered again -- the fold would refuse it. Still waging: offered, a lettered war added where no question carries it.
+                refs = tuple(r for r in refs if r not in peace - on) + tuple(r for r in sorted(posted & on) if r not in refs)
+                on -= peace
             refs = tuple(r for r in refs if r not in on)
         # v9 IN-12 step 13 (`rosters.yaml: own_stance_declines`): A VERB A PERSON FORMS ONLY ON A REFERENT HE
         # HOLDS A ROW AGAINST -- `forgive` (#453 §9.4's person-side own-state decline). His own stance rows
@@ -2152,7 +2165,13 @@ def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None)
     seat = seat if seat is not None else exercised_seat(p, row)
     granted = frozenset(a for t in p.tenures if t.kind == "hold" and t.live and t.object == seat for a in t.granted_acts) if seat else frozenset()
     forms = forms_made_by(row.verb, granted)
-    return [b if f is None else {**b, FORM_KEY: f} for b in bags for f in forms]
+    # BONDS/4 (v17): A PEACE IS OFFERED ONLY ON A WAR HE HAS HEARD DECLARED -- his own ledger's `war.declared` claim on the bag's subject. No World.
+    wars = {c.subject for c in p.ledger if c.predicate == "war.declared"} if not set(PEACE_FORMS).isdisjoint(forms) else frozenset()
+    # ACCORD (v17): THE ACCORD IS OFFERED ONLY TO THE HOLDER OF THE HIGHEST HEAD SEAT, the roster's (`HEAD_SEATS[0]`), read off his own `hold`. Whether the man it is offered to heads a faction is
+    # `world_q.bound_to`'s reading, not his to know here.
+    if ACCORD_FORM in forms and not any(t.kind == "hold" and t.live and t.object == HEAD_SEATS[0] for t in p.tenures):
+        forms = tuple(f for f in forms if f != ACCORD_FORM)
+    return [b if f is None else {**b, FORM_KEY: f} for b in bags for f in forms if f not in PEACE_FORMS or b.get("subject") in wars]
 
 
 def _stores_giver(row: "VerbRow") -> Optional[str]:
