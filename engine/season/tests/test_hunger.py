@@ -669,3 +669,21 @@ def test_troubles_reads_each_towns_hunger_as_its_own_matter_and_the_dearth_as_ma
     _season_of_hardship(w)
     got = [(t.kind, t.place, t.closed is None, t.major) for t in W.troubles(w)]
     assert got == [("hunger", "s0", False, False), ("hunger", "s1", True, False), ("dearth", "R", True, True)], got
+
+
+@pytest.mark.parametrize("how", ["emptied", "razed"])
+def test_a_starving_town_with_nobody_left_ends_its_hunger(how):
+    """A town that is emptied or razed while starving has nobody left to be hungry: its hunger ends once, citing its start, and no matter of it
+    stands. CONTROL: its neighbour, still starving and peopled, keeps its own."""
+    w = _four_towns()
+    _feed(w, "s0", "s1", seasons=0)
+    _season_of_hardship(w)
+    began = {e.observed[0].subject: e.id for e in w.log if e.kind == "hunger.began"}
+    del w.persons["c_s0"]
+    if how == "razed":
+        del w.rungs["s0"]
+    _season_of_hardship(w)
+    _season_of_hardship(w)
+    ended, = [e for e in w.log if e.kind == "hunger.ended"]
+    assert (ended.observed[0].subject, ended.causes) == ("s0", [began["s0"]])
+    assert [t.place for t in W.troubles(w) if t.kind == "hunger" and t.closed is None] == ["s1"]
