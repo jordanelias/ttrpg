@@ -256,6 +256,8 @@ def test_the_man_an_act_is_done_to_does_not_draw_it():
     w.acts.append(Act(id="a_revoke", actor=FORGER, verb="revoke", payload={"subject": "off:kept"}))
     withstood = Event("ev_withstood", "revocation.resisted", [], ["a_revoke"], w.tick)
     assert N.notice(w, "p_mid", withstood, HEAD) is None and N.notice(w, "p_low", withstood, HEAD) in BANDS, "the officer who kept his seat drew to notice the attempt on it"
+    next(t for t in w.tenures if t.id == "t_kept").until = w.tick
+    assert N.notice(w, "p_mid", withstood, HEAD) is None, "he kept the seat, lost it later in the lap, and drew to notice the attempt he had withstood"
     w.acts.append(Act(id="a_about", actor=FORGER, verb="create_record", payload={"subject": "p_mid"}))
     assert N.notice(w, "p_mid", Event("ev_about", e.kind, [], ["a_about"], w.tick), HEAD) in BANDS
 

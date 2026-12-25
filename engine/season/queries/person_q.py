@@ -2490,9 +2490,10 @@ _NEVER_PREDICATES, _NEVER_STEMS, _NEVER_OWN = _load_never_news(NEVER_NEWS, _verb
 
 def _is_news(c) -> bool:
     """v17 NEWS/2: MAY THE CLAIM BE PASSED ON AS NEWS. `doer` is stamped only where the holder did the deed, so `_NEVER_OWN` reads his own failures. That a thing exists is no news;
-    that it is no more (`exists:<kind>` 0) is."""
-    return not (c.predicate in _NEVER_PREDICATES or (c.value and str(c.predicate).partition(":")[0] in _NEVER_STEMS)
-                or (c.predicate in _NEVER_OWN and c.doer is not None and c.doer == c.holder))
+    that it is no more (`exists:<kind>` 0) is, unless his own act read it: a refused act leaves its doer the same cell (`exists:DocketItem` 0, `exists:petition` 0), and nothing ended."""
+    own = c.doer is not None and c.doer == c.holder
+    return not (c.predicate in _NEVER_PREDICATES or ((c.value or own) and str(c.predicate).partition(":")[0] in _NEVER_STEMS)
+                or (c.predicate in _NEVER_OWN and own))
 
 
 def _names_a_person(c) -> bool:

@@ -8,7 +8,8 @@ from types import SimpleNamespace
 from ..data.fixtures import DEFAULT_FIXTURES as FX
 from ..data.rosters import FACTION_CREED
 from ..data.verbs import VERB_TABLE
-from ..loop.witness import _told_items
+from ..harness import probes as P
+from ..loop.witness import _ended_entities, _told_items
 from ..queries.person_q import believes, lie_said_of, said_of, said_set
 from ..seam.wrappers.sigma import _rank_key
 from ..state.carriers import Claim, Said
@@ -25,6 +26,10 @@ def test_what_is_never_news_gives_way_to_any_news_however_new():
     got = said_of([news, *noise], "Hh", FX)
     assert got is not None and got.predicate == "condition:granary", got
     assert said_of([news, _claim(5, "exists:Rung", 0, when=9)], "Hh", FX).predicate == "exists:Rung", "that it is no more is news"
+    for read in ("exists:DocketItem", "exists:petition", "exists:Site"):
+        assert said_of([news, _claim(6, read, 0, doer="p_low", when=9)], "Hh", FX).predicate == "condition:granary", f"what his own refused act read was news: {read}"
+    built = SimpleNamespace(kind="site.built", changes=[SimpleNamespace(subject=s, field="exists", mode="set", delta=None) for s in ("Hh", "site_gone")])
+    assert _ended_entities(P.tiny_world(), built) == [("site_gone", "Site")], "a town that paid for a building was told of as no more"
     assert said_of(noise, "Hh", FX) is not None, "with nothing else to say he still says it, or `issue` and `create_record` are never offered"
     assert FX.get("said_choices") > 1 and [s.predicate for s in said_set([news, *noise], "Hh", FX)] == ["condition:granary"], "a second choice of what to say was no news"
 
@@ -61,6 +66,8 @@ def test_a_wish_is_passed_on_as_a_wish_and_a_statement_of_fact_as_fact():
     assert (hear(heard_of, "OUGHT").chain, hear(heard_of, "HOLDS").chain) == ((), ("p_high",)), "a wish is the wisher's own, whoever told him the figure"
     creed = hear(Said("p_low", "tenure.opened", True, 1, ()), "OUGHT", predicate=FACTION_CREED["predicate"], value="p_low")
     assert (creed.predicate, creed.value) == (f"ought:{FACTION_CREED['predicate']}", "p_low"), "the room heard what stood beside the creed, not the creed"
+    beside = hear(Said("p_mid", "tenure.closed", True, 1, ()), "OUGHT", subject="p_low", predicate=FACTION_CREED["predicate"], value="p_low")
+    assert beside == creed, "a creed formed beside a deed done to another man was heard as that man's"
     wished, known = _claim(0, "ought:exists:Person", True, subject="p_mid"), _claim(1, "exists:Person", True, subject="p_mid")
     assert [believes(SimpleNamespace(ledger=[c]), "p_mid", FX, 0) > 0 for c in (wished, known)] == [False, True], "a wish about a man is no belief about him"
 

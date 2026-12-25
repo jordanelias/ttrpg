@@ -8,7 +8,7 @@ from ..data.matrix import WriteClass
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import TOLD_KINDS, _told_items
-from ..state.carriers import Act, Proposition
+from ..state.carriers import Act, Claim, Proposition
 
 
 def _world(mood, value, predicate):
@@ -60,21 +60,24 @@ def test_at_a_rally_the_point_is_left_with_exactly_the_hearers_it_moved():
         for pid in ("p_mid", "p_other", "c_folk"):
             holds = sum(c.source == "told_by" and c.predicate == "condition:granary" for c in w.persons[pid].ledger)
             assert holds == int(pid in moved), (seed, graded[0].kind, pid, sorted(moved))
+            assert any(c.predicate == graded[0].kind for c in w.persons[pid].ledger), (seed, graded[0].kind, pid, "a man who judged the argument did not know it was made")
             seen.add((graded[0].kind, pid in moved))
     assert seen == {("argument.won", True), ("argument.won", False), ("argument.lost", True), ("argument.lost", False)}, seen
 
 
 def test_a_bystander_takes_the_point_of_a_won_argument_only_where_he_noticed_who_won_it():
-    """One to one: the man won over always holds the point; the third man in the room draws to notice, as he would for a lost one, and half noticing shows him no hand to have it from."""
+    """One to one: the man won over always holds the point; the third man in the room draws to notice, as he would for a lost one, and half noticing shows him no hand to have it from. However well he noticed, he weighs the arguer's word as the other does: both saw otherwise."""
     from .. import notice as N
     from ..loop import witness as W
-    bands, real = {}, N.notice
-    held = {}
+    real, held, sure = N.notice, {}, set()
     for seed in range(60):
         w = P.tiny_world()
         w.world_seed = seed
         w.propositions["m"] = Proposition("m", "HOLDS", "Hh", "condition:granary", 8, 0)
         w.persons["p_low"].pursuits, w.persons["p_mid"].pursuits = {"Order": 1.0}, {"Liberty": 1.0}
+        w.persons["p_other"].capability["inquiry"] = 12 * (seed % 2)
+        for pid in ("p_mid", "p_other"):
+            w.persons[pid].ledger.append(Claim(f"own_{pid}", pid, "Hh", "condition:granary", 2, 0, "firsthand", w.fixtures.get("confidence_default"), "own"))
         d = SeasonDriver(w)
         out = d.resolve(mint_token(w, WriteClass.ACTS), [Act("ag", "p_low", "argue", payload={"subject": "m", "to": "p_mid"})], contest_max_depth=w.fixtures.get("contest_max_depth"))
         w.log.extend(out)
@@ -86,4 +89,6 @@ def test_a_bystander_takes_the_point_of_a_won_argument_only_where_he_noticed_who
         point = lambda pid: any(c.source == "told_by" and c.predicate == "condition:granary" for c in w.persons[pid].ledger)
         assert point("p_mid"), (seed, "the man won over holds no point")
         held.setdefault(band, set()).add(point("p_other"))
+        sure |= {c.confidence for p in w.persons.values() for c in p.ledger if c.source == "told_by" and c.predicate == "condition:granary"}
     assert held.pop("Failure", {False}) == {False} and held.pop("Partial", {False}) == {False} and held and all(v == {True} for v in held.values()), held
+    assert "Overwhelming" in held and len(sure) == 1 and sure < set(range(w.fixtures.get("confidence_default"))), (held, sure)

@@ -265,11 +265,11 @@ def _answers(w, seed):
 
 
 def test_the_questioned_answer_or_decline():
-    """S2C Gate §3 on the hand-built world, act ids `iv0`-`iv9` (the seeds): the interview is formed on the topic of the asker's question (`on`, carrying the claim his
-    question is about as `said`); across the ten draws `interview.declined` occurs, and at some draw the man questioned is asked (his question is the `asked` one, on
+    """S2C Gate §3 on the hand-built world, act ids `iv0`-`iv9` (the seeds): the interview is formed on the topic of the asker's question (`on`, and no `said`:
+    he asks and tells him nothing, v17 NEWS/1); across the ten draws `interview.declined` occurs, and at some draw the man questioned is asked (his question is the `asked` one, on
     the topic, carrying the asker) and in the same tick forms a `tell` or `lie` of the topic to the asker; folded, the asker holds the answer with him on its chain."""
     a = _interview_act(_asking_world()[0], "iv")
-    assert a.payload["on"] == TOPIC and a.payload["said"].value == 3, a.payload
+    assert a.payload["on"] == TOPIC and "said" not in a.payload, a.payload
     declined = answered = held = 0
     for i in range(10):
         w, d = _asking_world()

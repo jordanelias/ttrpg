@@ -8146,7 +8146,8 @@
             ],
             "Detainee": [
               "person.captured",
-              "arrest.made"
+              "arrest.made",
+              "matter.determined"
             ],
             "Rung": [
               "stores.changed",

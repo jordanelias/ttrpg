@@ -124,7 +124,8 @@ def test_a_vacancy_is_opened_by_the_dismissal_that_made_it_and_not_by_an_older_d
 
 @pytest.mark.parametrize("verb, cls, thing, earlier, later", [
     ("restore", "Worn", "site_seam", ("site.ravaged", "site_seam"), ("condition.worn", "site_seam")),
-    ("interrogate", "Detainee", "p_mid", ("person.captured", "t_old_custody"), ("arrest.made", "t_custody"))])
+    ("interrogate", "Detainee", "p_mid", ("person.captured", "t_old_custody"), ("arrest.made", "t_custody")),
+    ("interrogate", "Detainee", "p_mid", ("arrest.made", "t_old_custody"), ("matter.determined", "t_custody"))])
 def test_the_opening_is_the_latest_thing_that_opened_it(verb, cls, thing, earlier, later):
     """A ravage long mended is not what wore the site this season, nor a capture he was freed from what holds the man now; a custody is named by its edge."""
     w0 = P.tiny_world()

@@ -29,7 +29,6 @@ from ..data.rosters import (
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
-from ..data.rosters import ENDING_VERDICT
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE, WISH_STEM)
@@ -54,7 +53,7 @@ from ..data.rosters import QUESTIONED_ABOUT, QUESTIONING_KEY
 from ..epistemic import (CHANNEL_PREDICATES, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
-from ..notice import notice, notice_on
+from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
 from ..queries.person_q import COMPLIANCE_WITHHELD, WRIT_ANSWERED_KINDS, HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, ledger_weigh, lossy_copy, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
@@ -164,7 +163,7 @@ def _wish(predicate: str) -> str:
 def _takes_the_point(e: Event, pid: str) -> bool:
     """v17 NEWS/4: IS `pid` LEFT THE POINT ARGUED AT `e`? A rally is graded per hearer (`_eff_argue`), so a man with a verdict of his own takes it where it moved him, whichever way
     the whole went; a bystander, who has none, takes it where the argument was won. Read off the Event alone: the sitting's verdicts and whom it changed."""
-    if any(line[0] == ENDING_VERDICT and line[1] == pid for line in e.ending):
+    if gave_verdict(e, pid):
         return any(c.subject == pid for c in e.changes)
     return e.kind == ARGUED_KIND
 
@@ -198,10 +197,11 @@ def _told_items(w, e: Event, act, conf) -> tuple:
         items.extend(_argued_point(w, act, conf))
     if said is not None:
         # v17 NEWS/2: A WISH IS PASSED ON AS A WISH -- an utterance in the `OUGHT` mood says what should be, and its hearer holds `ought:<predicate>`, never the fact. A predicate and value
-        # the act states outright are what he said, as `_eff_utter` mints them: a founder's creed, not the claim of himself it was formed beside.
+        # the act states outright are what he said, of the act's own subject, as `_eff_utter` mints them: a founder's creed, not the claim (of himself, or of a deed of his) it was formed beside.
         # Words that are not the claim's are his own: they carry neither its chain nor the sighting paired with it.
         if e.kind != TELLING_KIND and isinstance(pay, dict):
-            words = said._replace(**{k: pay[k] for k in ("predicate", "value") if k in pay})
+            stated = {k: pay[k] for k in ("predicate", "value") if k in pay}
+            words = said._replace(subject=pay.get("subject") or said.subject, **stated) if stated else said
             if pay.get("mood") == "OUGHT":
                 words = words._replace(predicate=_wish(words.predicate))
             said = said if words == said else words._replace(chain=(), pairing=None)
@@ -385,7 +385,7 @@ def _ended_entities(w, e: Event) -> list:
     (a whole-entity write that left the subject absent, `world._mode`), or its `delta`, `(before, after)` over the named
     attributes (`world._delta`), reads the subject absent after the write -- or when the cell is `exists` itself (the cell MATTER's
     death writes, whose Event carries a bare `set` receipt on it: `create` is `exists`'s other direction, `person.individuated`,
-    `record.created`) -- AND the subject is gone from its kind's store now. The second half is what tells `exists` set false from
+    `record.created`) -- AND the subject is in no kind's store now (a town that paid for a building is named by `site.built` and stands, as a town). The second half is what tells `exists` set false from
     `exists` set true. `fight` writes `Person.body` and `World.remove_person` pops him in the same `apply()`, so a killing names
     `body`, not `exists`: a test of `field == "exists"` alone would see hunger's death and miss every blow. A write that leaves
     its subject standing (a `body.changed`) ends nothing.
@@ -394,7 +394,7 @@ def _ended_entities(w, e: Event) -> list:
     is six kinds' cell, and there the rows that DECLARE the Event's kind (`emits`) say which -- the matrix naming its own cell,
     not a branch per kind. Not exactly one kind: nothing is deposited (an unknown is not a reading, the observation block's rule
     below; the receipt carries no record kind to ask). `w._entity_stores` is the one list of what can cease to exist, which
-    `class_of` and the F3 gate share; `class_of` itself would answer `Rung` for a dead person, who has a same-id rung."""
+    `class_of` and the F3 gate share (a dead man's own same-id rung goes with him, `World.remove_person`, so he too is in none of them)."""
     stores = dict(w._entity_stores())
     out = []
     for c in e.changes:
@@ -406,7 +406,7 @@ def _ended_entities(w, e: Event) -> list:
             kinds = {k for k in kinds if e.kind in MATRIX[(k, c.field)].emits}
         if len(kinds) == 1:
             (kind,) = kinds
-            if c.subject not in stores[kind]:
+            if not any(c.subject in held for held in stores.values()):
                 out.append((c.subject, kind))
     return out
 
@@ -1033,7 +1033,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # B11.66: AN OVERWHELMING NOTICE IS SEEN IN FULL -- his deposits of this Event are not refracted, so they land at the confidence the deposit starts at (`confidence_default`,
         # the ceiling `_credit` clamps to), "as today, at confidence 1.0". A Partial or a Success is refracted as today.
         seen_whole = noticed.get((pid, e.id)) == NOTICE_OVERWHELMING
-        refracting = bool(gain) and actor != pid and not seen_whole
+        # What the act SAID he heard, and weighs as any hearer does however well he noticed (`hearing`: a told copy is no deed SEEN).
+        hearing = bool(gain) and actor != pid
+        refracting = hearing and not seen_whole
         # v9 IN-57: Claim.doer -- stamped only where the witness is the actor (see carriers.Claim.doer).
         doer = pid if actor == pid else None
         # `H-201`: THE ACT THE EVENT-KIND AND `seen` DEPOSITS REPORT, AND HOW THIS WITNESS WEIGHS
@@ -1457,7 +1459,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                                pid, _held.subject, _held.predicate, _told_val, w.tick,
                                "told_by", _held.confidence, _circle or "own", self.lap,
                                chain=_held.chain + (_act.actor,))
-                    if refracting:
+                    if hearing:
                         tc = _refract(tc, p, channel, gain, fx=cfx)
                     # v11 CR-79 (`H-275`): the credit term, after refraction and whether or not it
                     # refracted (the two gains revert independently). `_act.actor` is the teller,
@@ -1479,7 +1481,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                                        pid, _held.subject, SEEN_PREDICATE, _pv, w.tick,
                                        "told_by", _held.confidence, _circle or "own", self.lap,
                                        chain=_held.chain + (_act.actor,))
-                            if refracting:
+                            if hearing:
                                 pc = _refract(pc, p, channel, gain, fx=cfx)
                             if regime:
                                 pc = _credit(w, pc, pid, _act.actor, regime, conf)
@@ -1498,7 +1500,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                         dc = Claim(H(w.world_seed, w.tick, pid, f"told_content:{e.id}:{_rec.id}"),
                                    pid, _rec.id, _pred, _terms, w.tick, "told_by", _held.confidence,
                                    _circle_of(w, _act, privacy) or "own", self.lap, chain=_held.chain + (_act.actor,))
-                        if refracting:
+                        if hearing:
                             dc = _refract(dc, p, channel, gain, fx=cfx)
                         if regime:
                             dc = _credit(w, dc, pid, _act.actor, regime, conf)

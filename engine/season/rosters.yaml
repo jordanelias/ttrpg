@@ -4549,7 +4549,7 @@ rosters:
       quantity: a claim on a stem of `data/verbs.py: QUANTITY_STEMS`, so an existence reading is not one; other: anything else).
     values: [newest, valence, unshared, unshared_first]
     # v17 NEWS/2: WHAT IS NEVER NEWS, at every arm (`queries/person_q.py::said_of`; never applied to what a lie is picked from). `stems`: a predicate
-    # stem (that something exists; that it is no more is news). `kinds`: Event kinds named here. `refused`: every kind any row emits on refusal. `own_failed`: a kind only a
+    # stem (that something exists; that it is no more is news, unless the teller's own act read it). `kinds`: Event kinds named here. `refused`: every kind any row emits on refusal. `own_failed`: a kind only a
     # `Failure` band emits, when the claim is the teller's own deed. The last two are derived off `verb_table.yaml`, never spelt here.
     never_news:
       stems: [exists]
@@ -5708,7 +5708,7 @@ rosters:
       Office:      [tenure.closed, office.established]
       Record:      [dispensation.issued, dispensation.ignored, warrant.issued, warrant.ignored, petition.filed, record.created, challenge.issued, challenge.failed]   # B21.56: a writ exists at every band, so its Failure kind opens it too; B28.06, WAR/1: a challenge is a Record its mint earns `challenge.issued` on, or `challenge.failed` when laughed off, so an `accept` cites the challenge
       Person:      [body.changed]              # `wounded_with`
-      Detainee:    [person.captured, arrest.made]
+      Detainee:    [person.captured, arrest.made, matter.determined]      # a court's sentence opens a custody too (`arrangements.yaml: disposes: detain`)
       Rung:        [stores.changed, rung.seized]
       Site:        [condition.band_crossed, site.ruptured]       # B12a.64: a rupture is a Site's standing occasion too (`world_q.CROSSING_KINDS`)
       Proposition: [proposition.uttered]
