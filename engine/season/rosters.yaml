@@ -4340,6 +4340,14 @@ rosters:
       string arm; Jordan to correct.]
     values: [any, stands]
 
+  self_regard_classes:
+    source: >-
+      Workplan v17 CHOOSE/1; verb design change 10 (`02_changes.md` at commit `562c3a578`, branch `claude/friendly-cannon-gku8qu`): *"an act on oneself scores no regard, except on one's own wound or when one is on trial"*.
+    note: >-
+      `verb_table.yaml: referent_class` values on which an act on oneself still reads the actor's regard, read by `decision/choose.py::_stance_arm` under
+      `stance_polarity: declared`: `Wounded` is one's own wound, `Matter` a docketed matter one answers (a case against oneself, or one's own carried petition).
+    values: [Wounded, Matter]
+
   regard_signs:
     source: >-
       B10.11 (`02_CHAR_scar_cap_and_regard_unit` Addendum, H-337, H-282; `17_CENSUS_C1A_02` W4): the sign of regard, a column of the verb row.
