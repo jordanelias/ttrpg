@@ -1366,14 +1366,17 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             continue
         produced, credited = yielded[rid]
         prior_y = w.last_emission_of("yield.taken", rid)
+        ground = world_q.enclosing_territory(w, rid)
+        # A harvest a drought made poorer says so: the card is a cause of the grown yield (`world_q.drought_on`).
+        dry = world_q.drought_on(w, ground, w.tick) if ground and world_q.GROWN_KINDS & produced.keys() else None
         w.write("yield", token,
                 lambda r=r, produced=produced: object.__setattr__(r, "yield", dict(produced)),
                 record_kind="Rung", fieldname="yield", driver="Event",
                 emits="yield.taken", subject=rid,
-                causes=[prior_y] if prior_y else [ROOT],
+                causes=[c for c in (prior_y, dry) if c] or [ROOT],
                 # B12b.25 (A-54, C3-R7): THE YIELD IS A FACT WITH A SIZE -- the produced map, sorted, and the band this territory's season draw
                 # landed in (`None` at the control: nothing is drawn). A receipt field a chronicle may print; no reader in the loop branches on it.
-                spec=(tuple(sorted(produced.items())), world_q.season_band_of(w, world_q.enclosing_territory(w, rid))))
+                spec=(tuple(sorted(produced.items())), world_q.season_band_of(w, ground)))
         prior_s = w.last_emission_of("stores.changed", rid)
         # v10 CR-23: the credit is this rung's last write of the LARDER MOTION, so the stock report rides it (the spoilage write after it attaches a second, net of spoilage like this one).
         # `r.stores` already holds the debit above (the gate applies a write in the call).

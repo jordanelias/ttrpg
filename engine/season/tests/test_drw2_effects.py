@@ -167,3 +167,23 @@ def test_the_old_wrong_is_drawn_at_the_worlds_making_and_never_after():
         assert not any(c.predicate == "wronged" for p in build_realm(0, tensions=False).persons.values() for c in p.ledger)
         _matter(w, SeasonDriver(w), 2)
         assert not _draws(w), "no card of this family is drawn in play"
+
+
+def test_a_harvest_a_drought_made_poorer_names_the_card_among_its_causes():
+    """FALSIFIER: the drought is in the log and lowers the term, and no `yield.taken` of the struck territory cites it; or one outside it does."""
+    w = build_realm(0)
+    place = _falls(w, _with("c_dry", [{"kind": "set_spell", "spell": 1}], kind="farming_territory"))
+    card = next(e.id for e in w.log if e.kind == "card.spell")
+    by_id = {e.id: e for e in w.log}
+    struck = spared = 0
+    for rid, rung in w.rungs.items():
+        last = w.last_emission_of("yield.taken", rid)
+        if last is None:
+            continue
+        if world_q.enclosing_territory(w, rid) == place and world_q.GROWN_KINDS & dict(getattr(rung, "yield")).keys():
+            assert card in by_id[last].causes, rid
+            struck += 1
+        else:
+            assert card not in by_id[last].causes, rid
+            spared += 1
+    assert struck and spared
