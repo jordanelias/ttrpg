@@ -144,13 +144,20 @@ def test_a_need_he_has_heard_of_in_his_purview_is_the_errand_dispatch_answers():
     duke.ledger.append(Claim("c_short_R", DUKE, "R", "shortfall:grain", 3, 0, "firsthand", 100, "own"))
     assert world_q.errands(w, duke) == (), "CONTROL: a need above his purview is no errand of his seat"
     duke.ledger.append(Claim("c_short_Hh", DUKE, "Hh", "shortfall:grain", 3, 0, "firsthand", 100, "own"))
-    assert world_q.errands(w, duke) == (MAN,)
+    assert world_q.errands(w, duke) == ((MAN, "Hh"),)
     q = world_q.questions_for(w, duke)[0]
     assert (MAN, "errand") in q.occasions and (MAN, "Person") in q.classes
     sent = [c for c in opening_set(duke, View(DUKE, [], w.fixtures.get("view_k"), q), q, w.fixtures)
             if c.verb == "dispatch" and c.subject == MAN]
     assert sent, "the errand's man is offered the order"
     assert all((occasion_of(duke, c, q, w.fixtures) or ())[:2] == (MAN, "errand") for c in sent), "the order answers the errand"
+    assert all(c.operands.get("dest") == "Hh" for c in sent), "v17 OFFER/4: the order names the place in need"
+    # ... and while that order stands unanswered the pair is not offered again; whoever complies is found there.
+    d = SeasonDriver(w)
+    _dispatch(w, d, dest="Hh")
+    assert world_q.errands(w, duke) == (), "the same pair is not ordered twice while the first stands"
+    _answer(w, d, "comply", "rec:d1")
+    assert _place(w, MAN) == "Hh", "whoever complies is found there"
 
 
 def test_a_sworn_man_who_obeys_has_answered():

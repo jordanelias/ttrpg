@@ -3285,6 +3285,8 @@ def _load_occasion_answers(raw) -> dict:
 #: v14 B48.02: WHICH VERBS ANSWER EACH OCCASION (`_load_occasion_answers`), `{occasion: {answered_by, slot, needs, steps, narrows}}`: the one owner of the link from a
 #: producer's name (`Question.occasions`) to a verb. Read at import by `decision/choose.py` (a verb the table lacks is refused there) and
 #: `queries/world_q.py` (a key naming no term is refused there), and by B48.03's `occasion_of`.
+#: v17 OFFER/4: what joins the man and the place in an `errand_at` stamp (`world_q.errands`' pairs); neither id holds it.
+ERRAND_SEP = "|"
 OCCASION_ANSWERS = _load_occasion_answers(_ROSTERS.get("occasion_answers"))
 #: v14 B49.02: `{verb: frozenset(occasion names)}` for each verb EVERY row answering it narrows (`narrows: true`): the verb forms only on ids his question carries
 #: under one of those names (`decision/options.py::opening_set`). A verb one of whose rows does not narrow is absent: that row's ids are not the narrowed ones, so the verb stays as formed.
