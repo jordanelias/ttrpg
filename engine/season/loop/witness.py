@@ -27,6 +27,7 @@ from ..data.rosters import (
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
+from ..data.rosters import ENDING_VERDICT
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE)
@@ -143,6 +144,30 @@ def _told_content(act):
 _BAND_LABELS = frozenset(DEGREE_LABEL.values())
 WISH_STEM = "ought"      # v17 NEWS/2: the predicate stem of a told wish
 ARGUED_KIND = "argument.won"      # v17 NEWS/4: a `told_on_kinds` member whose point is the act's subject, not a `said` it carries
+LOST_KIND = "argument.lost"       # v17 NEWS/4: a rally lost on the whole can still carry a hearer, who is left the point too
+
+
+def _heard_moved(e: Event, pid: str) -> bool:
+    """v17 NEWS/4: `pid` HAS HIS OWN VERDICT ON THIS ARGUMENT AND IT MOVED HIM -- the other half of `_heard_unmoved`, read off the Event alone."""
+    return (any(line[0] == ENDING_VERDICT and line[1] == pid for line in e.ending)
+            and any(c.subject == pid for c in e.changes))
+
+
+def _heard_unmoved(e: Event, pid: str) -> bool:
+    """v17 NEWS/4: `pid` HAS HIS OWN VERDICT ON THIS ARGUMENT AND IT MOVED HIM NOT AT ALL. A rally is graded per hearer (`_eff_argue`), so a won one still leaves
+    unmoved men: they heard the point and did not take it. Read off the Event alone: the sitting's verdicts and whom it changed. A man with no verdict is a bystander."""
+    return (any(line[0] == ENDING_VERDICT and line[1] == pid for line in e.ending)
+            and not any(c.subject == pid for c in e.changes))
+
+
+def _argued_point(w, act, conf) -> tuple:
+    """v17 NEWS/4: A WON ARGUMENT LEAVES ITS POINT -- the argued Proposition as something the arguer told, by the one told route; `()` where the act names none. `argument.won` is
+    emitted only where the hearer moved (`Partial` holds, `Failure` is lost, an unmoved mind is `argument.moot`)."""
+    pay = getattr(act, "payload", None)
+    prop = w.propositions.get(pay.get("subject")) if isinstance(pay, dict) else None
+    if prop is None:
+        return ()
+    return (Said(prop.subject, f"{WISH_STEM}:{prop.predicate}" if prop.mood == "OUGHT" else prop.predicate, prop.value, conf),)
 
 
 def _told_items(w, e: Event, act, conf) -> tuple:
@@ -159,13 +184,8 @@ def _told_items(w, e: Event, act, conf) -> tuple:
     # B25.06: `TELLING_KIND` or a `told_on_kinds` member (`TOLD_KINDS`) -- B24.24's "`said` or `cites`" arm keys the `said` on the Event's kind, and the roster arm is beside it.
     said = _told_content(act) if e.kind in TOLD_KINDS else None
     pay = getattr(act, "payload", None)
-    if e.kind == ARGUED_KIND and isinstance(pay, dict):
-        # v17 NEWS/4: A WON ARGUMENT LEAVES ITS POINT -- the argued Proposition is passed on as something the arguer told, by this one told route. `argument.won`
-        # is emitted only where the hearer moved (`Partial` holds, `Failure` is lost, an unmoved mind is `argument.moot`).
-        prop = w.propositions.get(pay.get("subject"))
-        if prop is not None:
-            stem = f"{WISH_STEM}:{prop.predicate}" if prop.mood == "OUGHT" else prop.predicate
-            items.append(Said(prop.subject, stem, prop.value, conf))
+    if e.kind == ARGUED_KIND:
+        items.extend(_argued_point(w, act, conf))
     if said is not None:
         # v17 NEWS/2: A WISH IS PASSED ON AS A WISH -- an utterance in the `OUGHT` mood says what should be, and its hearer holds `ought:<predicate>`, never the fact.
         if e.kind != TELLING_KIND and isinstance(pay, dict) and pay.get("mood") == "OUGHT":
@@ -1341,6 +1361,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if e.id not in told:                  # what an Event's telling passes on is the Event's, not the hearer's: read once for the fan
                 told[e.id] = _told_items(w, e, _act, conf)
             _passed = told[e.id]
+            if e.kind == ARGUED_KIND and _heard_unmoved(e, pid):
+                _passed = _passed[1:]             # the argued point is `_told_items`' first; what was cited is still heard
+            elif e.kind == LOST_KIND and _heard_moved(e, pid):
+                _passed += _argued_point(w, _act, conf)     # a rally lost on the whole still carried this man
         else:
             _passed = ()
         for _i, _held in enumerate(_passed):
