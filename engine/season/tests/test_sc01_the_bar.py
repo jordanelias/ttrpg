@@ -130,7 +130,8 @@ def test_a_verdict_can_be_lost_on_the_shipped_hearing():
 # binds. THE SWEEP, as above, seeds 0 to 11, `PYTHONHASHSEED=0`, run once and not kept: a sitting binds at 7 and 9. [ASSUMPTION; medium; Jordan to correct; revert: seed 8, with B28.33 undone.]
 # RE-PICKED AT v17 M.C (the season in days), seeds [7, 9] -> [2, 9]. THE SWEEP, seeds 0 to 39, `PYTHONHASHSEED=0`, run once and not kept: every hearing now reaches a determination, 14 of 40
 # bind (2, 4, 6, 9, 12, ...) and 26 are dismissed. 9 is kept; at 7 the matter is dismissed.
-@pytest.mark.parametrize("seed", [6, 9])
+# RE-PICKED AT v17 M.D6, seeds [2, 9] -> [2, 5]: a judge counts only where the court sits, and the hearing's judges have come to it. Of seeds 0 to 23, 2, 5, 17, 18, 20 and 21 end in a determination.
+@pytest.mark.parametrize("seed", [2, 5])
 def test_the_hearing_with_zero_authored_acts_runs_twice_byte_identical(seed):
     """Two runs of the same seeded hearing, every act the chooser's, hash the same (the two seeds are ones whose sitting binds, so the run reaches an edge)."""
     hashes = []

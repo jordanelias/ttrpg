@@ -124,6 +124,9 @@ def test_forgone_scores_exceed_released_lead(monkeypatch):
         for sc, first in zip(scenes, leads):
             lead = sc.acts[0]
             assert first.verb == lead.verb
+            if id(first) not in score:           # v17 M.D6: the road to a court he has promised is packed before anything is weighed, so it out-scored nothing
+                assert first.verb == "move" and sc.forgone == (), (first, sc.forgone)
+                continue
             want = {(planted, s) for s, one in struck if margin > 0 and one > score[id(first)]}
             assert {(v, s) for v, s, _ in sc.forgone} == want, (p.id, lead.verb, sc.forgone, want)
             assert all(m == margin and m > 0 for _, _, m in sc.forgone)

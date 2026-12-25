@@ -6,7 +6,7 @@ from ..harness import spans as SPANS
 from ..harness import storybar as SB
 from ..queries import world_q
 
-SEED, SEASONS, CAP = 1, 2, 10   # PEO-1: seed 0 no longer forms a strand in this capped world; seed 1 does, as on the base
+SEED, SEASONS, CAP = 5, 2, 10   # v17 M.C: a strand forms in this capped world at seeds 0, 2, 3 and 4 (one each) and 5 (two), and at 1, 6 and 7 none does
 
 
 def test_the_report_places_every_act_by_the_games_own_eras_and_strands_and_changes_nothing():

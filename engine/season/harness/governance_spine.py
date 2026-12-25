@@ -794,6 +794,9 @@ def build_hearing(seed: int = 0, exhibits: tuple = (EXHIBITS, EXHIBITS)) -> Worl
     w.propositions[CHARGE] = Proposition(CHARGE, "OUGHT", ACCUSED, "answers to the bench", True, 0)
     w.add_tenure(Tenure("lt_commit_accuser", ACCUSER, CHARGE, "commit", 0))
     mayor, seat = _holder_of(w, f"lo_{HEARING_VENUE[3:]}"), f"lo_{HEARING_VENUE[3:]}"
+    for t in w.tenures:                                           # v17 M.D6: a judge counts only where the court sits, so those of the wider places have come to it
+        if t.kind == "contain" and t.live and t.subject in world_q.judging_set(w, HEARING_VENUE) and not world_q.in_court(w, t.subject, HEARING_VENUE):
+            t.object = HEARING_VENUE
     w.fixtures = flat_fold_fixtures(w.fixtures)
     try:
         d = SeasonDriver(w)
