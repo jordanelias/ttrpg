@@ -1,16 +1,16 @@
 """CP-T03-09 -- `capture`: TAKE A BEATEN MAN INTO A SEAT'S CUSTODY (`-08` AM-C-03; a named fold of `fight`).
 
-`verb_table.yaml`'s `capture` row (eligibility `remit:dispatch`, `contests: "the body"`, `fight`'s typed cell) is fought
+`verb_table.yaml`'s `capture` row (eligibility `remit:dispatch`, `contests: "the body"`, `fight`'s typed cell and `holdable`) is fought
 under `rosters.yaml: duel_terms` (`capture: yield`), which `seam/wrappers/combat.py::combat_input` writes into
 `PersonalCombatInput.terms` (default the STRING `'death'`); `loop/effects_combat.py::_eff_capture` is `fight`'s wounds
-plus ONE `detain` edge, captive -> the act's `via` seat, where the scene's `surrender` names the subject and
-`may_warrant` and `_may_close_custody` both hold. The gate is unchanged.
+plus ONE `detain` edge, captive -> a warrant's court, else the nearest seat at or above the act's `via` seat whose holder
+could close the custody (WAR/5), where the scene's `surrender` names the subject and `may_warrant` holds. The gate is unchanged.
 
   FALSIFIER: a seeded `capture` whose subject yields leaves him in `w.persons` with exactly one live `detain` to the
   actor's `via` seat, `person.captured` emitted, no `person.died`, and a `move` by the captive declined
-  (`travel.blocked`). A `capture` by a seat granting no `dispatch`, or whose holder could not close the custody, or
-  whose purview does not reach the captive, opens nothing; one across settlements is refused at the cell, before any
-  fight; a scene with no yield reports `capture.refused`, not `contest.undecided`.
+  (`travel.blocked`). A `capture` by a seat granting no `dispatch`, or with no seat at or above it able to close the
+  custody, or whose purview does not reach the captive, or on a man already held, or across settlements, is refused at the cell, before
+  any fight (REFUSE/2); a scene with no yield reports `capture.refused`, not `contest.undecided`.
   MUTATION (run in `test_mutation_...`): route the yield to `remove_person` and the SAME predicate that passes on the
   shipped effect FAILS -- the captive is gone and no edge exists.
   CONTROLS: the `'death'` string default (a `None` would make `wrapper.fight` raise) and `fight`/`accept` building the
@@ -117,8 +117,8 @@ def test_the_row_is_arrests_eligibility_fights_prize_and_fights_typed_cell():
     row, fight = VERB_TABLE["capture"], VERB_TABLE["fight"]
     assert row.eligibility == ("remit:dispatch",) == VERB_TABLE["arrest"].eligibility
     assert row.contests == "the body" == fight.contests
-    assert row.requires_typed == fight.requires_typed, "the typed cell is fight's: subject exists, with, individual x2"
-    assert set(row.requires_typed.stems()) == {"exists", "with", "individual"}
+    assert row.requires_typed.conjuncts()[:-1] == fight.requires_typed.conjuncts(), "the typed cell is fight's (subject exists, with, individual x2) and one conjunct more"
+    assert row.requires_typed.stems()[-1] == "holdable" not in fight.requires_typed.stems()      # REFUSE/2: some seat could hold him
     assert row.emits_on_refusal == ("capture.refused",)
     assert "capture" in resolvable_verbs()
 
@@ -208,17 +208,43 @@ def test_a_capture_whose_subject_yields_holds_him_in_the_actors_seat_and_a_move_
     assert len(_detains(w)) == 1
 
 
-def test_a_seat_that_could_not_close_the_custody_opens_nothing():
-    """`dispatch` without `determine`: the act is admitted (the eligibility reads `dispatch`) and the captive is
-    fought and wounded as in `fight`, but no custody nothing could release is opened."""
-    fought = 0
-    for i in range(TRIES):
-        w, d = _world(grants=("dispatch",))
-        out = _run(w, d, _capture(i))
-        assert "capture.declared" in _kinds(out) and not _detains(w), (i, _kinds(out))
-        assert "person.captured" not in _kinds(out), _kinds(out)
-        fought += "body.changed" in _kinds(out)
-    assert fought >= 1, "no scene wounded anybody: the control observed nothing"
+def _refused_before_the_fight(w, d):
+    """REFUSE/2: refused at the cell on `holdable`, no scene declared and nobody hurt."""
+    before = {p: w.persons[p].body for p in (ACTOR, CAPTIVE)}
+    held = len(_detains(w))
+    out = _run(w, d, _capture(0))
+    assert _kinds(out) == ["capture.refused"], _kinds(out)
+    assert out[0].observed[-1].predicate == f"holdable:{ACTOR}" and out[0].observed[-1].value is False, out[0].observed
+    assert {p: w.persons[p].body for p in before} == before and len(_detains(w)) == held
+
+
+def test_a_seat_that_could_not_close_the_custody_is_refused_before_the_fight():
+    """`dispatch` without `determine`, and no other seat held (WAR/5: else a seat above would take him): no custody nothing could release is opened, and since
+    REFUSE/2 no fight is fought for a prisoner no seat can hold. CONTROL: the same seat granting `determine` declares the fight."""
+    w, d = _world(grants=("dispatch",))
+    for t in w.tenures:
+        if t.kind == "hold" and t.live and t.object in w.offices and t.object != SEAT:
+            t.until = w.tick
+    _refused_before_the_fight(w, d)
+    assert "capture.declared" in _kinds(_run(*_world(), _capture(0)))
+
+
+def test_a_man_already_held_is_not_fought_for_again():
+    w, d = _world()
+    w.add_tenure(Tenure("t_held", CAPTIVE, SEAT, "detain", since=0))
+    _refused_before_the_fight(w, d)
+
+
+def test_a_captor_whose_own_seat_cannot_hold_hands_him_to_the_nearest_seat_above_that_can():
+    """WAR/5: the actor's seat sits at `S` and grants no `determine`, so it could never close the custody. A judging seat on the same rung takes him before
+    one above; without it the seat above (`off_duke` at `D`, held by another) does. The control with no seat able to hold is the test below."""
+    for near in (True, False):
+        w, d = _world(grants=("dispatch",), seat_rung="S", scope="S")
+        if near:
+            w.offices["off_near"] = Office("off_near", "Bailiff's Court", "S", ["determine"], scope_rung="S", faction="Crown")
+            w.add_tenure(Tenure("t_near", "p_other", "off_near", "hold", since=0))
+        _fold_at(w, d, _capture(0), "Wounded", _scene(captive=_state(1, 3), surrender=dict(by=CAPTIVE, turn=3, accepted=True)))
+        assert [t.object for t in _detains(w)] == ["off_near" if near else "off_duke"], (near, _detains(w))
 
 
 def test_a_seat_granting_no_dispatch_is_refused_before_any_fight():
@@ -228,25 +254,16 @@ def test_a_seat_granting_no_dispatch_is_refused_before_any_fight():
     assert w.persons[CAPTIVE].body == P.tiny_world().persons[CAPTIVE].body
 
 
-def test_a_seat_whose_purview_does_not_reach_the_captive_opens_nothing():
+def test_a_seat_whose_purview_does_not_reach_the_captive_is_refused_before_the_fight():
     """The second settlement's seat: it grants both acts, but its ground is `S2`, not the hearth the captive stands in."""
-    opened = fought = 0
-    for i in range(TRIES):
-        w = P.tiny_world()
-        w.rungs["S2"] = Rung("S2", "settlement", stores={"grain": 40})
-        w.add_tenure(Tenure("t_s2", "S2", "D", "contain", since=0))
-        w.offices[SEAT] = Office(SEAT, "Watch", "S2", ["dispatch", "determine"], scope_rung="S2", faction="Crown")
-        w.add_tenure(Tenure("t_watch", ACTOR, SEAT, "hold", since=0))
-        d = SeasonDriver(w)
-        d.matter(mint_token(w, WriteClass.MATTER), [])
-        out = _run(w, d, _capture(i))
-        opened += bool(_detains(w))
-        # the act was declared and fought (a refusal at the cell would also open nothing): batch close, B4
-        assert "capture.declared" in _kinds(out), _kinds(out)
-        fought += "body.changed" in _kinds(out)
-        assert "person.captured" not in _kinds(out), _kinds(out)
-    assert opened == 0
-    assert fought >= 1, "no scene wounded anybody: the control observed nothing"
+    w = P.tiny_world()
+    w.rungs["S2"] = Rung("S2", "settlement", stores={"grain": 40})
+    w.add_tenure(Tenure("t_s2", "S2", "D", "contain", since=0))
+    w.offices[SEAT] = Office(SEAT, "Watch", "S2", ["dispatch", "determine"], scope_rung="S2", faction="Crown")
+    w.add_tenure(Tenure("t_watch", ACTOR, SEAT, "hold", since=0))
+    d = SeasonDriver(w)
+    d.matter(mint_token(w, WriteClass.MATTER), [])
+    _refused_before_the_fight(w, d)
 
 
 def test_a_capture_across_settlements_is_refused_at_the_cell():

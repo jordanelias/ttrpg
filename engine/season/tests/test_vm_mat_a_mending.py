@@ -516,8 +516,8 @@ def test_a_partial_on_one_unit_of_headroom_still_moves_it(monkeypatch):
 # B12c.22 -- `work` RAISES A WORKS' FABRIC, DRAWN (`14_VERBS_MATERIAL_A` §4; `14_VERBS_MATERIAL_C` §4 step 5)
 # ---------------------------------------------------------------------------------------------------------------------------------------------
 # One dwelling works at the hearth `Hh` (three terms), its maker `p_low` standing there with two others, built by a planted `Success` and then ripened two terms (ceiling 666): the Site
-# stands at condition 0. `work` is formed by the real `opening_set` on the `Unfinished` stamp `works_sites` gives, and drawn for real (`w.world_seed` the dice). A dwelling's `band_floors`
-# cell is empty, so the `floor` stem's `default_cell` is what lets a Site at 0 be worked.
+# stands at condition 0. `work` is formed by the real `opening_set` on the `Unfinished` stamp `works_sites` gives, and drawn for real (`w.world_seed` the dice). `work` asks presence
+# alone, which is what lets a Site at 0 be worked.
 
 from ..data.verbs import UNFINISHED_CLASS
 
@@ -547,8 +547,7 @@ def _works_on(w, pid, site=None):
 
 
 def test_work_raises_a_built_site_on_a_spread():
-    """MAT_C §5 *"then `site.worked` on the built Site"*, seeds 0 to 19 on the one-works fixture: the maker is offered `work` on the Site his works names (class `Unfinished`, condition 0
-    against a dwelling's `default_cell` floor), and the draw spreads what it raises -- at least three distinct conditions (a lost draw, a share, the whole), both `site.worked` and `work.failed`
+    """MAT_C §5 *"then `site.worked` on the built Site"*, seeds 0 to 19 on the one-works fixture: the maker is offered `work` on the Site his works names (class `Unfinished`, condition 0), and the draw spreads what it raises -- at least three distinct conditions (a lost draw, a share, the whole), both `site.worked` and `work.failed`
     among the Events, and nothing above the works' ceiling."""
     assert VERB_TABLE["work"].referent_class == UNFINISHED_CLASS == "Unfinished"
     after, kinds, checked = set(), set(), 0
@@ -574,22 +573,6 @@ def test_work_formed_only_on_an_unfinished_fabric():
     assert not _works_on(w2, DUKE) and _restore_on_harbour(w2)
     _hear(w2, DUKE, SITE, "site.built", cid="c_begun", when=4)
     assert _works_on(w2, DUKE, SITE), "a fabric he has heard was begun is offered work"
-
-
-def test_an_empty_floor_cell_reads_default(monkeypatch):
-    """§4 step 1: a kind whose `band_floors` cell is empty (`dwelling`) reads the roster's own `default_cell` at the `floor` stem, not the typed `Unspecified`; a kind with a cell still reads its
-    least floor. CONTROL: the value is the roster's (planting another `default_cell` moves it), and a kind absent from the table still raises."""
-    from ..gaps import Unspecified
-    w, d, site, who = _built_world()
-    reader = world_q.WorldReader(w, who)
-    floors = w.fixtures.get("band_floors")
-    assert floors["dwelling"] == {} and reader.read(site, "floor") == 0
-    assert reader.read(SITE, "floor") == min(floors["harbour"].values()) == 100
-    monkeypatch.setitem(rosters._TABLES["band_floors"], "default_cell", 7)
-    assert reader.read(site, "floor") == 7
-    w.sites[site].kind = "no_such_kind"
-    with pytest.raises(Unspecified):
-        reader.read(site, "floor")
 
 
 def test_a_failed_work_leaves_a_claim(monkeypatch):

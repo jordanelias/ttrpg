@@ -1905,8 +1905,7 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     ⚠ AN OPERAND WITH NO BRANCH DECLINES, AND `floor` IS THE LIVE CASE. §12.1's floors are
     per-SITE-KIND (`band_floors`), and person-side there is no way to learn a site's kind without
     `w.sites` -- so a person cannot name the floor, and a cell binding `floor` as an OPERAND would
-    form no Candidate and say so in the trace. No live cell does: `work` reads its floor as a
-    SECOND READ on the site (`threshold_predicate`), which the world answers. Declining is
+    form no Candidate and say so in the trace. No live cell does. Declining is
     therefore the honest branch AND the one with nothing dead behind it (`ID-13`) -- the
     alternative, `min` over every kind's floors, is a number nobody chose."""
     if name == "actor":
@@ -2073,10 +2072,9 @@ def operands_for(p: Person, row: "VerbRow", q: "Question", subject,
     `needs:` is read here as the CEILING on what may be carried rather than the FLOOR of what must
     bind. Both halves of that are load-bearing and neither is a softening:
       * as a FLOOR it declines on operands nobody asks about. `scalar_threshold`'s `needs:`
-        includes `floor`, which no live cell binds as an operand (`work` reads its floor as a
-        SECOND READ on the site, which the world answers) and which a person cannot derive at all
+        includes `floor`, which no live cell binds as an operand and which a person cannot derive at all
         -- §12.1's floors are per SITE KIND and a kind is a world read. So the floor reading
-        refuses `transfer` and `work` for want of a value neither of them reads, which is a
+        refuses `transfer` for want of a value it does not read, which is a
         refusal for a reason that is not there.
       * as a CEILING it is exactly what keeps the two vocabularies apart. `existence`'s `needs:`
         admits `site` and `from`; carrying them would put a `site` on every `carry`, for no
