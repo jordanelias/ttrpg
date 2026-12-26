@@ -23,7 +23,7 @@ I rebuilt all four from here, found them identical to the copies I had used, and
 
 ## The switches in the rule patch
 
-With no switch set the patched copy should behave as the held branch does. `$R5` in `env2.sh` is the whole recommended rule.
+With no switch set the patched copy gave the same figures as the held branch in the ten battles I compared. `$R5` in `env2.sh` is the whole recommended rule.
 
 | switch | what it does | in the rule |
 |---|---|---|
@@ -63,7 +63,7 @@ With no switch set the patched copy should behave as the held branch does. `$R5`
 | 1 to 6 and 11, seasons as they are | `runs.py`, then `ana.py`, `wars.py`, `count.py`, `wounds.py`, `lords.py`, `decl.py` | `run_*.log`, `seasons_seed*.txt` |
 | 4, two armies on a road; 10, the marshal's march | `meet.py`; `carry.py` | printed only; the figures are in the entries |
 
-`runs.py` and `trial.py` need `cloudpickle`. They write the worlds the other season scripts read, and take five to thirteen minutes of computing a world for three seasons. The saved worlds are not kept.
+`runs.py` and `trial.py` need `cloudpickle`. They write the worlds the other season scripts read, and take ten to fourteen minutes of computing a world for three seasons. The saved worlds are not kept.
 
 ## What not to trust
 
