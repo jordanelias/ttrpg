@@ -614,10 +614,15 @@ def test_offer2_the_case_charges_the_deed_behind_the_judges_dispute(monkeypatch)
     monkeypatch.setitem(DEFAULT_FIXTURES._v, "notice_arm", "off")          # the witness deposit the dispute is made of (`test_proceedings_residue`'s marks)
     w = residue._justice_world(True)
     p = w.persons[residue._CJ_DUKE]
-    said = [c.operands["said"] for q in world_q.questions_for(w, p)
-            for c in opening_set(p, residue.assemble(p, q, w.fixtures.get("view_k")), q, w.fixtures)
-            if c.verb == "open_case" and c.subject == residue._CJ_CLERK]
+    charges = lambda: [c.operands["said"] for q in world_q.questions_for(w, p)
+                       for c in opening_set(p, residue.assemble(p, q, w.fixtures.get("view_k")), q, w.fixtures)
+                       if c.verb == "open_case" and c.subject == residue._CJ_CLERK]
+    said = charges()
     assert said and {s.predicate for s in said} == {"record.forged"}, [s.predicate for s in said]
+    # HEARD OF AND NOT SEEN: the forgery he was only told of is still what he charges, not the clerk's own later complaint that he was struck.
+    p.ledger[:] = [replace(c, chain=("p_y",), source="told_by", confidence=50) if c.predicate == "record.forged" else c for c in p.ledger]
+    p.ledger.append(Claim("c_told_hand", p.id, residue._CJ_CLERK, person_q.HAND_PREDICATE, "p_x", w.tick, "told_by", 100, "own", 9, chain=("p_x",)))
+    assert {s.predicate for s in charges()} == {"record.forged"}, [s.predicate for s in charges()]
     honest = residue._justice_world(False)
     assert residue._case_offers(honest, residue._CJ_DUKE) == []
     # STAMPED ACCUSABLE, HOLDING NO WRONG: the branch's own decline, not the class's (the Duke still holds that the clerk exists).

@@ -194,7 +194,10 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     # no fight (15 rolls at 144b3e01, 0 at c4c9cd01); seeds 0-7 read the same roll counts on both trees but 1. THIS TEST'S OWN BODY's season half at seeds 0-45, `PYTHONHASHSEED=0`, run once and not
     # kept: holds at 27, 32, 33, 36, 38 and 41 (28 and 35 roll an opponent at 3, (8, 2.4)); the first is taken). Selected-seed existence claim, not a rate.
     # [ASSUMPTION; medium; Jordan to correct; revert: seed 1, with B32.05's form fan undone]
-    w = build_realm(27)  # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 15 (seeds 0-28 scanned once and not kept; at 2 no one is felled, so no minted holder exists; 15, 20 and 23 hold the claim, 15 is the first)
+    # WAR/1 (v18) RE-PICK, seed 27 -> 0 (only the head of a faction declares war: at 27 the season now rolls no fight, `seen` empty). This test's own body at seeds 0-9, 11, 27, 32, 33 and 36,
+    # run once and not kept: holds at 0, 3 and 36; 1, 2, 4-7, 11 and 33 mint no holder, 9 and 27 roll no fight, 8 and 32 roll an (8, 2.4) (as 28 and 35 did above); the first is taken.
+    # Selected-seed existence claim, not a rate. [ASSUMPTION; medium; Jordan to correct; revert: seed 27, with WAR/1's `gate.may_declare` undone]
+    w = build_realm(0)  # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 15 (seeds 0-28 scanned once and not kept; at 2 no one is felled, so no minted holder exists; 15, 20 and 23 hold the claim, 15 is the first)
     # BA1.99 re-point (BA1.01 authors `arms` 3 or 5 on 11 persons, so "nobody holds one at the build" is no longer the world): the rolls read
     # the untrained score alone for every person who authors none, and the authored holders read their own score (each raised by `_grown` at
     # most up to the value they hold after the season); a roll reads no other pool or Ob.
@@ -202,7 +205,7 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     from ..seam.wrappers.pool import FIGHT_DICE_SITE, pool_pair, untrained
     authored = {pid: p.capability[KEY] for pid, p in w.persons.items() if KEY in (p.capability or {})}
     assert len(authored) == 11 and set(authored.values()) == {3, 5}, authored
-    run(1, 27, w=w)
+    run(1, 0, w=w)
     held = {pid: p.capability[KEY] for pid, p in w.persons.items() if KEY in (p.capability or {})}
     # B10.99 re-read: B10.72 moved the season's fights, and a survivor of two bloodied fights now holds 2 here (was: every holder at 1);
     # what the claim needs is that no MINTED holder stands above the untrained score (`pool_default`), so a minted rank adds nothing to a roll

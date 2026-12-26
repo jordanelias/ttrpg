@@ -11291,13 +11291,13 @@
   "STEP": 6984,
   "BARRIER": 1843,
   "DECISION": 1943,
-  "QUERY": 75612,
+  "QUERY": 77449,
   "WRITE": 4056,
   "EVENT": 4135,
   "ACT": 88,
   "CLAIM": 2992,
   "GAP": 89,
-  "NOTE": 266
+  "NOTE": 275
  },
  "_corpus_defects": []
 }

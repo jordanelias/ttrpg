@@ -13,7 +13,7 @@ written pieces; orders go to someone under you and are free of both; the slate i
 arrive later in the season; the reading of era, regime, strife, arc and story (R23 to R29).
 
 **The current statement of the whole design is `..._part12.md`** (a Fable critique and correction, 2026-12-24,
-checked once; proposed, three questions for Jordan on its first page). Its §B replaces part 9 §2, part 10 §4 to §6
+checked once; proposed; its three questions are answered, R30 to R32). Its §B replaces part 9 §2, part 10 §4 to §6
 and part 11 §2 to §4. Part 9 §2 stays ruled as the model to design around (R23); where part 12 adds to it, the
 addition is proposed. Parts 3 to 11 are kept for their evidence.
 
@@ -61,6 +61,10 @@ sure."; paperwork is free but capped; days were raised as a possibility.
 | R27 | A trouble is resolved when an act ends it and nothing from it is still held; a law both sides keep counts; going quiet does not count toward the ending | |
 | R28 | Once peace has held the needed time, the game ends for certain | replaces the roll at the ending; [ASSUMPTION] the needed time is two seasons (`GD-1`), shown to Jordan and not objected to |
 | R29 | A war that lasts two seasons ends an era of peace, "because a war broke out" | [ASSUMPTION] dated to the outbreak, as the question put it; a shorter war does not end it |
+| R30 | If someone else brings the peace, or you hold no office when it comes, the game ends for everyone and your ending is told from where you stand | your office or none, your side, what became of your aims; no verdict of won or lost |
+| R31 | A settled war whose prisoners a court sentenced is over only if both sides accepted the sentences in the terms; otherwise they must first be freed, exchanged or pardoned | nearest to "nobody is still held over it" (R27) |
+| R32 | A treaty counts as control only if the other side accepts your faction as holder of the realm's highest office and keeps its own lands | nobody wins by friendship alone |
+| R33 | Canon GD-1's ending rule says no major trouble stands, in place of the Accord and Political Stability measures | canon amended 2026-12-26 |
 
 All five spans are temporal: "the legibility of aggregates of character(s) and events within contexts". The span
 form: context; characters and their parts; events; what opened it; its turns; what closed it, or still open; its
@@ -378,3 +382,8 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
 49. "also from your collation and current proposal state, have Fable perform an intensive steelman adversarial critique
     to improve upon everything and correct all issues encountered by viewing it against premises and logic and
     playability and emergence and quality and coherence or whatever" (2026-12-24, typed in this session)
+50. "Accept all recommendations" (2026-12-26, typed in this session, to the three questions of part 12 page one; recorded as R30 to R32.
+    The seven choices marked "say if wrong" on the same page were not rulings. The plan had already decided some of them
+    otherwise, and the built game follows the plan: only a declared war ends a peace, and an army holding ground does not.
+    Slower winter roads and the naming of a turbulent era were left out)
+51. "yes, amend GD-1 to say no major trouble stands" (2026-12-26, typed in this session)

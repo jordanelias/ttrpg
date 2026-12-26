@@ -1,7 +1,4 @@
-"""v17 BONDS/4 (change 17), the form and its acceptance: a peace is a covenant whose terms are the war, and accepting it releases the war (lane: the season loop's governance acts).
-
-The route a letter takes (the card's steps 2 and 3) waits on L5's delivery and is not here.
-"""
+"""v17 BONDS/4 (change 17), the form, its delivery and its acceptance: a peace is a covenant whose terms are the war, and accepting it releases the war (lane: the season loop's governance acts)."""
 from __future__ import annotations
 
 import pytest
@@ -62,6 +59,17 @@ def test_a_peace_paper_never_joins_its_reader_to_the_war():
     _peace_in_hand(w, OTHER, WAR)
     assert _fold(w, d, _commit(OTHER, WAR, "c_peace")) == ["commitment.refused"]
     assert _live(w, OTHER, WAR) == []
+
+
+def test_a_peace_in_his_hand_is_no_order_to_obey():
+    """The paper is a covenant: he answers it by his word, and is offered neither to comply with it nor to defy it. CONTROL: a writ in his hand is."""
+    for form, order in (("peace", False), (None, True)):
+        w, d = _world()
+        _war(w, d)
+        said = {"terms": WAR, "to": [OTHER], "at": None, "force": None, **({"form": form} if form else {})}
+        _hold_document(w, w.persons[OTHER], "dispensation", said, rec_id="rec_paper")
+        got = {c.verb for q in Q.questions_for(w, w.persons[OTHER]) for c in _formed(w, OTHER, q) if c.subject == "rec_paper"}
+        assert bool(got & {"comply", "evade / defy", "construe"}) is order, (form, got)
 
 
 def test_a_peace_is_drawn_up_on_a_war_and_on_nothing_else():
@@ -136,12 +144,16 @@ def test_a_peace_is_offered_only_on_a_war_the_maker_has_heard_declared(monkeypat
     me = w.persons[head]
     row = VERB_TABLE["covenant"]
     peace = {"peace", "peace_letter"}
-    forms = lambda subject: {b.get("form") for b in options._form_fan(me, row, [{"subject": subject, "to": "x"}], seat)}
+    forms = lambda subject, to="x": {b.get("form") for b in options._form_fan(me, row, [{"subject": subject, "to": to}], seat)}
     for t in me.tenures:
         if t.object == seat:
             t.payload = {**(t.payload or {}), "remit_acts": tuple(dict.fromkeys((*t.granted_acts, "issue")))}
     assert forms(war) >= peace, "a war he heard declared is offered no peace"
     assert forms(ENEMY) and not forms(ENEMY) & peace, "a peace was offered on terms that are no war"
+    monkeypatch.setattr(options, "officers_named", lambda p, facs: {"friend": "a seat"})
+    assert forms(war, "foe") >= peace and not forms(war, "friend") & peace, "a peace was offered to a man of his own side"
+    monkeypatch.setattr(options, "holders_named", lambda ledger, seat: ["foe"])
+    assert "accord" not in forms(war, "foe") and "accord" in forms("prop_x", "foe"), "an accord was offered on a war"
 
 
 @pytest.mark.parametrize("form, reaches", [("peace_letter", True), ("peace", False), ("homage", False)])
@@ -154,8 +166,7 @@ def test_only_a_peace_sent_by_letter_reaches_a_distant_enemy(monkeypatch, form, 
     out = d._fold(w, mint_token(w, WriteClass.ACTS), Act("a_cov", head, "covenant", via=seat, payload={"subject": war, "to": far, "form": form}),
                   Resolution("Success", {}))
     w.log.extend(out)
-    expect = ["covenant.offered"] if form != "homage" else [e.kind for e in out]
-    assert [e.kind for e in out] == expect
+    assert [e.kind for e in out] == ["covenant.offered"], form
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     got = any(c.subject == "rec:a_cov" and c.predicate == "content:dispensation" for c in w.persons[far].ledger)
     assert got is reaches, (form, got)
