@@ -46,12 +46,13 @@ def _reading(seed: int, seasons: int, monkeypatch) -> tuple:
     return classes, plans, Counter(e.kind for e in w.log if e.kind in _MADE)
 
 
+@pytest.mark.stretches(2)
 @pytest.mark.parametrize("seed", [0, 1, 2])
 def test_found_and_build_form_only_on_their_own_works(seed, monkeypatch):
-    """THE READING (two seasons, A-114): per seed, the subject-class counts of `found`/`build` Candidates read `Record:works` alone, and each row's Candidates are on a
+    """THE READING (one season of two stretches): per seed, the subject-class counts of `found`/`build` Candidates read `Record:works` alone, and each row's Candidates are on a
     works that plans its own family (`found`: a `rung_kinds` member; `build`: a `site_kinds` member). Before the edit: formations on texts as well, and on works of the other
     verb's family (seeds 0-2: 14-21 text Candidates a verb, 20 on works). FALSIFIER: a `found` formed on a works that plans a Site kind (and a `build` on a Rung kind)."""
-    classes, plans, _executed = _reading(seed, 2, monkeypatch)
+    classes, plans, _executed = _reading(seed, 1, monkeypatch)
     assert {k for (_v, k) in classes} == {"Record:works"}, dict(classes)      # `==`: the works ARE formed on (the reading is not vacuous)
     assert {v for (v, _k) in classes} == set(_VERBS), dict(classes)
     assert not [(v, pl) for (v, pl) in plans if pl not in _FAMILY[v]], dict(plans)

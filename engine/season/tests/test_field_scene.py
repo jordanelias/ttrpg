@@ -26,7 +26,7 @@ CROWN, CHURCH = "fac_valorsmark", "fac_church_of_solmund"
 
 
 def _fought_field(monkeypatch, plant=None):
-    """The Crown pair at `set_s_014` (3,000 troops each) marching on the Church's six at `set_s_036` (10,000 each), the module's real field
+    """The Crown pair at `set_s_014` (1,000 troops each) marching on the Church's six at `set_s_036` (3,000 each: the size is this file's own, and a field costs by its men), the module's real field
     folded through the real driver. Returns the band Event's phase Observations `{phase: value}` and the `FieldOutcome` the module returned
     (read off the entry the seam calls, which is left in place). `plant`, if given, maps the input the seam builds to the one the module is
     handed (B20.06: the realm's armies hold no orders, so a test that wants one fired hands the module an order of battle that holds it); the
@@ -48,9 +48,9 @@ def _fought_field(monkeypatch, plant=None):
     monkeypatch.setattr(MB, "entry_for", spy)
     w = build_realm(0)
     for pid in world_q.mustered(w, "set_s_014", CROWN):
-        w.persons[pid].weight = 3
+        w.persons[pid].weight = 1
     for pid in world_q.mustered(w, "set_s_036", CHURCH):
-        w.persons[pid].weight = 10
+        w.persons[pid].weight = 3
     act = Act(id="m1", actor="p_npc_033", verb="march", payload={"subject": "set_s_036"}, via="off_spymaster")
     d = SeasonDriver(w)
     w.step, w.frozen = Step.RESOLVE, False
