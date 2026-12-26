@@ -1,0 +1,35 @@
+== seed 0 season 1 cpu 115 acts 2168 hash e9ed18b3afaa4da2ca323b7d30bdb324
+  covenants {('covenant.failed', 'other away', 'met'): 45, ('covenant.offered', 'other away', 'met'): 25}
+  journeys {('move', 'travel.blocked', None): 7, ('comply', 'travel.ordered', 'Success'): 4, ('march', 'travel.turned_back', None): 1, ('comply', 'travel.moved', None): 4, ('move', 'set out', 'Failure'): 3, ('migrate', 'travel.blocked', None): 2, ('move', 'travel.moved', None): 2, ('migrate', 'set out', 'Failure'): 2, ('migrate', 'travel.moved', None): 2, ('move', 'travel.moved', 'Failure'): 1, ('move', 'set out', 'Success'): 1}
+  office/war events {('tenure.closed', 'release', 'wrote'): 60, ('war.declared', 'declare', 'wrote'): 4, ('tenure.opened', 'confer', 'wrote'): 2, ('tenure.closed', 'revoke', 'order'): 3, ('tenure.opened', 'confer', 'met'): 1, ('tenure.opened', 'confer', 'order'): 6, ('tenure.closed', 'release', 'met'): 4}
+  docket at season end 0 []
+== seed 0 season 2 cpu 333 acts 2297 hash f258c95ea74d57f9695ae395d96afa4b
+  covenants {('covenant.offered', 'other away', 'met'): 20, ('covenant.failed', 'other away', 'met'): 24, ('covenant.refused', 'other away', 'met'): 2}
+  journeys {('migrate', 'set out', 'Failure'): 8, ('migrate', 'travel.blocked', None): 13, ('comply', 'travel.ordered', 'Partial'): 3, ('move', 'travel.moved', None): 7, ('migrate', 'travel.moved', None): 9, ('comply', 'travel.ordered', 'Success'): 3, ('move', 'set out', 'Failure'): 3, ('comply', 'travel.moved', None): 5, ('move', 'set out', 'Partial'): 3, ('migrate', 'set out', 'Success'): 3, ('migrate', 'set out', 'Partial'): 1, ('migrate', 'set out', 'Overwhelming'): 2, ('move', 'travel.blocked', None): 1}
+  office/war events {('tenure.closed', 'release', 'wrote'): 18, ('tenure.closed', 'release', 'met'): 4, ('tenure.closed', 'revoke', 'order'): 3, ('tenure.opened', 'confer', 'order'): 4, ('tenure.opened', 'confer', 'met'): 1}
+  court Valorsplatz province day 1 by Wilhelm Voss called 5 came 3 still on its docket ['Annalie Reichard']
+  court the Duchy of Varfell day 15 by Magnus Vaynard called 6 came 1 still on its docket []
+  court Himmelenger province day 33 by Osten Jarnstal called 7 came 4 still on its docket ['Sæmund Haelgrund']
+  court Himmelenger province day 36 by Arnlod Olafsson called 7 came 5 still on its docket []
+  court the Duchy of Varfell day 33 by Magnus Vaynard called 6 came 1 still on its docket []
+  court Valorsplatz province day 33 by Lenneth Almqvist called 8 came 3 still on its docket ['Lisbeth Ehrenwall']
+  court Himmelenger province day 39 by Arne Himlensendt called 7 came 5 still on its docket []
+  court the Duchy of Hafenmark day 40 by Inge Baralta called 5 came 1 still on its docket []
+  court Valorsplatz province day 58 by Wilhelm Voss called 8 came 5 still on its docket []
+  court the Duchy of Valorsmark day 43 by Almud Almqvist called 5 came 2 still on its docket ['Lenneth Almqvist']
+  court the realm of Valoria day 55 by Almud Almqvist called 9 came 8 still on its docket ['Inge Baralta', 'Aldric Tormann']
+  docket at season end 6 [(True, 'Annalie Reichard'), (True, 'Lisbeth Ehrenwall'), (True, 'Inge Baralta'), (True, 'Aldric Tormann'), (True, 'Lenneth Almqvist'), (True, 'Sæmund Haelgrund')]
+    33 Arne Himlensendt determine Theodor Kreutz  act.ineligible None []
+    33 Almud Almqvist determine Theodor Kreutz sitting determine.declared Declared [('case_file', 'True'), ('sitting', 'True')]
+    33 Almud Almqvist determine Lisbeth Ehrenwall sitting determine.declared Declared [('case_file', 'True'), ('sitting', 'True')]
+    33 Almud Almqvist determine Theodor Kreutz sitting matter.determined Success [('case_file', 'True'), ('sitting', 'True')]
+    33 Almud Almqvist determine Theodor Kreutz sitting pursuit.moved Success [('case_file', 'True'), ('sitting', 'True')]
+    33 Almud Almqvist determine Lisbeth Ehrenwall sitting determine.refused Overwhelming [('case_file', 'True'), ('sitting', 'True')]
+    55 Almud Almqvist determine Magnus Vaynard sitting determine.declared Declared [('case_file', 'True'), ('sitting', 'True')]
+    55 Almud Almqvist determine Inge Baralta sitting determine.declared Declared [('case_file', 'True'), ('sitting', 'True')]
+    55 Almud Almqvist determine Osten Jarnstal sitting determine.declared Declared [('case_file', 'True'), ('sitting', 'True')]
+    55 Almud Almqvist determine Gustav Linder sitting determine.declared Declared [('case_file', 'True'), ('sitting', 'True')]
+    55 Almud Almqvist determine Magnus Vaynard sitting matter.dismissed Failure [('case_file', 'True'), ('sitting', 'True')]
+    55 Almud Almqvist determine Inge Baralta sitting determine.refused Partial [('case_file', 'True'), ('sitting', 'True')]
+    55 Almud Almqvist determine Osten Jarnstal sitting matter.dismissed Failure [('case_file', 'True'), ('sitting', 'True')]
+    55 Almud Almqvist determine Gustav Linder sitting matter.dismissed Failure [('case_file', 'True'), ('sitting', 'True')]

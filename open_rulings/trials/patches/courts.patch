@@ -1,0 +1,96 @@
+--- a/engine/season/decision/choose.py	2026-12-26 21:02:45.000000000 +0000
++++ b/engine/season/decision/choose.py	2026-12-26 21:26:36.090594470 +0000
+@@ -1477,6 +1477,8 @@
+         if (chance is not None and chance in packed) or allow.done(c.verb, payload, seat):
+             continue
+         r = first_reply(allow.reach(c.verb, payload, seat), c.subject, answered)
++        if r.form == "never":
++            continue
+         if away and not (r.form == SITTING and not r.days):
+             wait(c)
+             continue
+--- a/engine/season/loop/calendar.py	2026-12-26 21:02:45.000000000 +0000
++++ b/engine/season/loop/calendar.py	2026-12-26 21:26:36.168044861 +0000
+@@ -143,6 +143,16 @@
+                     emits="docket.formed", subject=d.get("venue"),
+                     causes=[fired] if fired else [ROOT])
+         self.stamp_day(_at, day)
++    # TRIAL: each waiting matter is set down, at every opening, for the nearest court still to sit over it, and both its sides are called to it
++    ahead = sorted(((d["due_at"], due_day(d), did) for did, d in w.dates.items() if not d.get("fired") and d.get("due_at") is not None))
++    for item in world_q.undated_matters(w):
++        chain = world_q.ancestry(w, world_q.waits_at(w, item["matter"])) if world_q.waits_at(w, item["matter"]) else ()
++        for r in chain:
++            did = next((x for _y, _z, x in ahead if w.dates[x]["venue"] == r), None)
++            if did is not None:
++                item["date"] = did
++                w.dates[did]["called"] = tuple(dict.fromkeys((*w.dates[did].get("called", ()), item["matter"], *((world_q._brought_by(w, item),) if world_q._brought_by(w, item) in w.persons else ()))))
++                break
+     if lap and len(w.log) == _mark:         # v17 M.D6: a waiting matter is re-slotted whenever a date comes due, and at the season's opening, when a slot emptied since may take it
+         TRACE.step("CALENDAR", "leave")
+         return []
+--- a/engine/season/loop/effects_governance.py	2026-12-26 21:02:45.000000000 +0000
++++ b/engine/season/loop/effects_governance.py	2026-12-26 21:26:36.168377154 +0000
+@@ -595,6 +595,9 @@
+         date["due_at"], date["due_day"] = due
+         date["caller"], date["called"] = a.actor, tuple(dict.fromkeys([a.actor, *called]))
+         date["convening_attached"] = True
++        for item in world_q.undated_matters(w):         # TRIAL: a court takes every matter that waits for it when it is called
++            if world_q.in_court(w, item["matter"], venue, {item["matter"]: world_q.waits_at(w, item["matter"])}):
++                item["date"] = did
+         if rig > 0:
+             date[DOCKET_ARRANGER], date[RIG_KEY] = a.actor, float(rig)
+         for file, cause, refused in unmarked:
+--- a/engine/season/loop/effects_migration.py	2026-12-26 21:02:45.000000000 +0000
++++ b/engine/season/loop/effects_migration.py	2026-12-26 21:26:36.098846692 +0000
+@@ -109,7 +109,7 @@
+         return Change((Subject.entity("persons", who, earns=SETTLED if settles else MOVED, observed=arrived(w, who, dest)),),
+                       lambda: _come_to(w, a.id, who, dest, settles), ending=_entry_of(w, a, place_of(w, who), dest))
+     days += effort_of(a)
+-    if res is not None and res.degree == _FAILURE:
++    if res is not None and res.degree == _FAILURE and w.persons[who].body < 500:      # TRIAL: a throw can only make him late where something stands in his way (here: he is badly hurt)
+         days += w.fixtures.get("days_per_leg_traveller")
+     return Change((Subject.entity("persons", who, earns=SET_OUT),), lambda: _set_out(w, a, who, dest, days, settles))
+ 
+--- a/engine/season/queries/world_q.py	2026-12-26 21:02:45.000000000 +0000
++++ b/engine/season/queries/world_q.py	2026-12-26 21:26:36.104252258 +0000
+@@ -5166,8 +5166,12 @@
+         to = _bound_for(w, p, verb, payload)
+         if to is not None and (days := road_days(w, stands, to)) != 0:
+             return Reach(OWN, 0, other) if days is None else Reach(ROAD, days, other)       # a blocked road: he is refused at no cost, and does what else he would
++        if verb == "determine" and isinstance(payload, dict) and any(_brought_by(w, d) == p.id for d in docketed(w, payload.get("subject"))):
++            return Reach("never", 0, other)             # TRIAL (3): nobody judges the matter he brought
+         if row is not None and row.how == "sitting" and courts and isinstance(payload, dict) and (on := court_day(w, payload.get("subject"), courts)) is not None:
+             return Reach(SITTING, 0, other, True, on)
++        if row is not None and row.how == "sitting":
++            return Reach("never", 0, other)
+         if row is not None and SITS in row.writes and isinstance(payload, dict):
+             called = called_to(w, payload.get("subject"))        # a court that can sit in the next season at the soonest is one of that season's five (`courts_called`)
+             return reach_of(verb, other=other, via=via, here=False, order=all(under(w, p.id, via, pid) for pid in called if pid != p.id))._replace(
+@@ -5271,7 +5275,15 @@
+ def called_to(w: World, venue: Optional[str]) -> list[str]:
+     """Whom a court at `venue` calls: its bench, and each person whose matter waits to be heard there."""
+     waiting = [d["matter"] for d in w.docket if _is_person_id(w, d.get("matter")) and (slot_venue(w, d) == venue if d.get("date") is not None else in_court(w, d["matter"], venue, {d["matter"]: waits_at(w, d["matter"])}))]
+-    return list(dict.fromkeys([*judging_set(w, venue), *waiting]))
++    brought = [who for d in w.docket if d.get("matter") in waiting and (who := _brought_by(w, d)) in w.persons]
++    return list(dict.fromkeys([*judging_set(w, venue), *waiting, *brought]))
++
++
++def _brought_by(w: World, item: dict) -> Optional[str]:
++    rec = w.records.get(item.get(DOCKET_CASE))
++    said = rec.subject_matter if rec is not None and isinstance(rec.subject_matter, dict) else {}
++    pet = item.get(DOCKET_PETITION)
++    return (maker_of(w, pet) if pet in w.records else None) or said.get("accuser")
+ 
+ 
+ def road_to_sitting(w: World, at: Optional[str], venue: Optional[str]) -> tuple:
+--- a/engine/season/rosters.yaml	2026-12-26 21:02:45.000000000 +0000
++++ b/engine/season/rosters.yaml	2026-12-26 21:26:36.169341409 +0000
+@@ -5803,7 +5803,7 @@
+     larder:      {answered_by: [requisition], slot: subject, needs: none, steps: null}
+     # `matter` (v18 JUSTICE/1): the tier where a matter waits undated that he may convene (`world_q.matters_awaiting`: a docketed cause, or an act of his refused for want of a council's count); `convene` answers it.
+     # Precedent and worth: `field`'s (a circumstance already stamped that no row answered). [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+-    matter:      {answered_by: [convene], steps: 6}
++    matter:      {answered_by: [convene], steps: 6, narrows: true}
+     # `party` (v18 JUSTICE/1): a man before his bench at a sitting (`world_q.parties_before`); `determine` answers it, at `field`'s worth. [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+     party:       {answered_by: [determine], steps: 6}
+     # `uncounted` (v18 COUNCIL/1): a rung he was refused for want of a council's count and still lacks (`world_q.rungs_lacking`); `petition` answers it. Its own row because `complaint` asks a shortfall

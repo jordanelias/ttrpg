@@ -1,0 +1,26 @@
+today 0 1 110 8d15330632290143897e63caee5c08f7 2117 228 [0, 0]
+today 1 1 111 e201a6d672a0e774d59db554c6088b4d 1906 227 [0, 0]
+today 2 1 117 724d013582046d88c8a2ba520a9c6d7c 2107 229 [0, 0]
+kind 0 1 110 4be480ddc9c87939921e7bcdd7dd4025 2074 231 [0, 0]
+kind 1 1 97 03140033ddfbb1f48fc638f3240c0206 1879 230 [0, 0]
+kind 2 1 109 acaf13cd5c0b97470a158312d6111047 2159 231 [0, 0]
+matter 0 1 99 4bba5b31c13c0b6ebc669597766fd9fe 2125 226 [0, 0]
+matter 1 1 103 08fd8b57231e996599d63db3bc97fc99 1917 227 [0, 0]
+matter 2 1 120 4a2c8340a13825da334fd53824b72633 2187 229 [0, 0]
+way 0 1 103 fb2f9b62a97d260ead0d5f38af799bc7 1984 228 [76462, 42682]
+way 1 1 104 33212370f29ded2f8af029f42a6723bf 1755 227 [77472, 40712]
+way 2 1 113 97928cb3a70ef450989157d7e90719cf 2050 229 [82552, 44821]
+today worthiest kind done 418 684 61 | three worthiest done 927 1817 51 | agreements 296 same offer repeated 75 {'homage': 296} | acts a choosing 9.0
+kind worthiest kind done 401 692 58 | three worthiest done 946 1852 51 | agreements 274 same offer repeated 69 {'homage': 274} | acts a choosing 8.8
+matter worthiest kind done 407 682 60 | three worthiest done 945 1816 52 | agreements 287 same offer repeated 70 {'homage': 287} | acts a choosing 9.1
+way worthiest kind done 408 684 60 | three worthiest done 921 1819 51 | agreements 289 same offer repeated 75 {'farm': 55, 'tribute': 52, 'capitulation': 66, 'homage': 54, 'wardship': 62} | acts a choosing 8.5
+today best kind first 577 684 84 | three best taken up 1634 1817 90 | acts [2117, 1906, 2107] cpu [110, 112, 118] effective kinds [22.3, 26.4, 23.5]
+kind best kind first 575 692 83 | three best taken up 1793 1852 97 | acts [2074, 1879, 2159] cpu [111, 98, 110] effective kinds [21.6, 29.8, 23.6]
+matter best kind first 562 682 82 | three best taken up 1708 1816 94 | acts [2125, 1917, 2187] cpu [101, 105, 120] effective kinds [24.0, 28.0, 21.6]
+way best kind first 565 684 83 | three best taken up 1720 1819 95 | acts [1984, 1755, 2050] cpu [101, 100, 108] effective kinds [23.3, 27.9, 24.3]
+missed 266 of 684
+[('create_record', 45, 101), ('comply', 44, 107), ('conspire', 17, 40), ('convene', 17, 19), ('surveil', 16, 22), ('restore', 15, 20), ('build', 14, 19), ('oblige', 13, 18), ('found', 12, 16), ('work', 10, 16), ('covenant', 8, 9), ('evade / defy', 8, 23), ('march', 7, 24), ('accept', 6, 14)]
+[('alone', 97), ('place', 72), ('either', 37), ('writing', 29), ('person', 17), ('force', 13), ('rule', 1)]
+was first on the drawn list Counter({True: 214, False: 52})
+Counter({'already done in an earlier stretch': 177, 'done in a later stretch': 46, 'never done this season': 43})
+Counter({'did other things': 246, 'did nothing at all': 20})

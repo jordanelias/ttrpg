@@ -1,0 +1,16 @@
+== seed 1 season 1 cpu 117 acts 1984 hash a87311651a4392b4f3cb36819bfbb51b
+  covenants {('covenant.offered', 'other away', 'met'): 41, ('covenant.failed', 'other away', 'met'): 34}
+  journeys {('move', 'travel.blocked', None): 11, ('move', 'set out', 'Failure'): 8, ('move', 'travel.moved', None): 12, ('march', 'travel.turned_back', None): 3, ('migrate', 'travel.blocked', None): 3, ('move', 'set out', 'Success'): 3, ('move', 'set out', 'Partial'): 3, ('migrate', 'set out', 'Failure'): 2, ('migrate', 'travel.moved', None): 2}
+  office/war events {('tenure.closed', 'release', 'wrote'): 70, ('war.declared', 'declare', 'wrote'): 4, ('tenure.opened', 'confer', 'order'): 8, ('tenure.opened', 'confer', 'met'): 3, ('tenure.closed', 'revoke', 'order'): 1, ('tenure.closed', 'release', 'met'): 1}
+  docket at season end 1 [(False, 'Carin Vedel')]
+== seed 1 season 2 cpu 200 acts 1711 hash 460fc4cd996163c852b831ba7e039ed6
+  covenants {('covenant.offered', 'other away', 'met'): 15, ('covenant.failed', 'other away', 'met'): 22}
+  journeys {('move', 'travel.moved', None): 15, ('comply', 'travel.ordered', 'Success'): 6, ('migrate', 'travel.blocked', None): 9, ('migrate', 'set out', 'Failure'): 6, ('migrate', 'set out', 'Partial'): 2, ('move', 'travel.blocked', None): 7, ('move', 'set out', 'Failure'): 9, ('migrate', 'set out', 'Success'): 2, ('move', 'set out', 'Overwhelming'): 3, ('migrate', 'travel.moved', None): 8, ('comply', 'travel.ordered', 'Partial'): 1, ('move', 'set out', 'Success'): 4, ('comply', 'travel.moved', None): 6, ('move', 'set out', 'Partial'): 1, ('move', 'travel.moved', 'Failure'): 1}
+  office/war events {('tenure.closed', 'release', 'wrote'): 10, ('tenure.closed', 'release', 'met'): 7, ('tenure.closed', 'revoke', 'order'): 1, ('tenure.opened', 'confer', 'wrote'): 1, ('tenure.opened', 'confer', 'order'): 1}
+  court Valorsplatz province day 15 by Wilhelm Voss called 5 came 2 still on its docket []
+  court Valorsplatz province day 8 by Lisbeth Ehrenwall called 5 came 1 still on its docket []
+  court Himmelenger province day 26 by Osten Jarnstal called 7 came 4 still on its docket []
+  court the Duchy of Hafenmark day 26 by Inge Baralta called 5 came 1 still on its docket []
+  court Himmelenger province day 69 by Arnlod Olafsson called 7 came 5 still on its docket []
+  court Himmelenger province day 72 by Arne Himlensendt called 7 came 5 still on its docket []
+  docket at season end 7 [(False, 'Carin Vedel'), (False, 'Gustav Linder'), (False, 'Magnus Vaynard'), (False, 'Aldric Tormann'), (False, 'Inge Baralta'), (False, 'Magnus Klapp'), (False, 'Osten Jarnstal')]

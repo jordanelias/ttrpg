@@ -1,0 +1,12 @@
+0 office 30 distinct calls in the season: min/median/max 13 95.5 177 over five: 30
+   at one opening: median 85.0 max 167
+0 none 16 distinct calls in the season: min/median/max 6 87.0 107 over five: 16
+   at one opening: median 80 max 104
+[('lead', 12230), ('faction_seat', 1288), ('larder', 434), ('field', 358), ('vacancy', 167), ('occupation', 88), ('complaint', 82), ('errand', 78), ('writ', 67), ('holding', 54), ('uncounted', 41), ('works', 35), ('fabric', 30), ('petition_held', 23), ('challenge', 21), ('matter', 20), ('aggrieved', 14), ('asked', 3)]
+[('Almud Almqvist', 177), ('Magnus Vaynard', 140), ('Theodor Kreutz', 129), ('Inge Baralta', 128), ('Lenneth Almqvist', 126), ('Wilhelm Voss', 122)]
+meetings used, median named 6.0
+0 WITHOUT leads office min 2 median 8.0 max 87 over five 24 none at all 0 of 30
+   at one opening: median 4.0 max 77
+0 WITHOUT leads none min 0 median 1.0 max 6 over five 3 none at all 5 of 16
+   at one opening: median 0 max 4
+[('Almud Almqvist', 87, [('vacancy', 33), ('larder', 29), ('errand', 10), ('holding', 6), ('field', 4), ('occupation', 2)]), ('Magnus Vaynard', 53, [('vacancy', 19), ('larder', 9), ('errand', 4), ('complaint', 4), ('holding', 4), ('uncounted', 4)]), ('Theodor Kreutz', 34, [('larder', 28), ('field', 3), ('occupation', 2), ('writ', 1)]), ('Inge Baralta', 33, [('vacancy', 10), ('errand', 4), ('holding', 4), ('larder', 3), ('complaint', 3), ('writ', 3)]), ('Lisbeth Ehrenwall', 27, [('field', 17), ('larder', 5), ('occupation', 3), ('writ', 2)]), ('Lenneth Almqvist', 25, [('field', 12), ('complaint', 4), ('larder', 3), ('uncounted', 2), ('occupation', 2), ('matter', 1)])]

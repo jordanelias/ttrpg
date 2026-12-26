@@ -1,0 +1,41 @@
+--- a/engine/season/loop/post.py	2026-12-26 21:02:45.000000000 +0000
++++ b/engine/season/loop/post.py	2026-12-26 21:23:19.565532374 +0000
+@@ -14,7 +14,7 @@
+ from ..data.days import FIRST_DAY, LETTERS, day_after
+ from ..data.verbs import WRIT_ANSWERS
+ from ..data.rosters import RECORD_CONTENT, WITNESS_CHANNELS
+-from ..epistemic import _public_edge_ends
++from ..epistemic import EVENT_REACH, _public_edge_ends
+ from ..queries import world_q
+ from ..queries.person_q import COMPLIANCE_DEFERRED, addressees_of
+ from ..state.attribution import causing_act
+@@ -65,6 +65,9 @@
+         if e.id in about:
+             continue
+         act, docs = self.act_of.get(e.id), papers.get(e.id, ())
++        if act is not None and act.form not in LETTERS and act.verb not in WRIT_ANSWERS and e.kind in EVENT_REACH and EVENT_REACH[e.kind] != "settlement":
++            about[e.id] = act, set(), True, set()
++            continue
+         answers = act is not None and act.verb in WRIT_ANSWERS and (e.degree is not None or e.kind == COMPLIANCE_DEFERRED)
+         if act is None or not (act.form in LETTERS or answers):
+             about[e.id] = None
+@@ -75,7 +78,7 @@
+         then = w.places_on(e) or {}                             # one who has died since was alive to be written to
+         summons = {pid for c in e.changes for pid in w.dates.get(c.subject, {}).get("called", ())}         # M.D6: a court's, one letter to everyone it calls
+         to = to - {aid for aid, eid in forestalled if eid == e.id} | {who for who, eid in taken if eid == e.id}
+-        about[e.id] = act, {aid for aid in to | summons if aid in w.persons or aid in then or w.departed_from(aid, e.emitted_at) is not None} - {act.actor}, any(p for _rec, p in docs), summons
++        about[e.id] = act, {aid for aid in to | summons if aid in w.persons or aid in then or w.departed_from(aid, e.emitted_at) is not None} - {act.actor}, any(p for _rec, p in docs) or (e.kind in EVENT_REACH and EVENT_REACH[e.kind] != 'settlement'), summons
+     for e in {e.id: e for _p, e, _c in fan}.values():           # whoever a proclaimed document names is served by name, wherever he is; and a letter is sent though its reader dies before it comes
+         if about[e.id] is not None:
+             fan = fan + [(aid, e, channel) for aid in sorted(about[e.id][1]) if (aid, e.id) not in admitted and (about[e.id][2] or aid in about[e.id][3] or aid not in w.persons)]
+--- a/engine/season/notice.py	2026-12-26 21:02:45.000000000 +0000
++++ b/engine/season/notice.py	2026-12-26 21:23:19.625055288 +0000
+@@ -68,6 +68,8 @@
+     and every term the composer made the obstacle of -- WITNESS records it on the deposit's `observed`."""
+     if e.kind not in DEED_KINDS:
+         return None
++    if ch == "reach" and EP.EVENT_REACH.get(e.kind) == "realm":
++        return None                 # TRIAL: what the whole realm is told is told, and nobody has to notice it
+     act = causing_act(w, e)
+     row = VERB_TABLE.get(act.verb) if act is not None else None
+     # THE PERSON THE ACT IS AIMED AT is a party, not a bystander: the operand the verb row names as its `counterparty` (`data/verbs.py::counterparty_of`; `give`'s `to`, `challenge`'s `subject`) holds the deed as the doer does.

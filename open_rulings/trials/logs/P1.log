@@ -1,0 +1,19 @@
+== seed 1 season 1 cpu 125 acts 1917 hash e201a6d672a0e774d59db554c6088b4d
+  covenants {('covenant.offered', 'other away', 'met'): 40, ('covenant.failed', 'other away', 'met'): 34}
+  journeys {('move', 'travel.blocked', None): 14, ('move', 'set out', 'Failure'): 14, ('march', 'travel.turned_back', None): 3, ('migrate', 'travel.blocked', None): 4, ('move', 'travel.moved', None): 9, ('move', 'set out', 'Success'): 1, ('migrate', 'set out', 'Failure'): 2, ('move', 'travel.turned_back', None): 1, ('migrate', 'travel.moved', None): 2}
+  office/war events {('tenure.closed', 'release', 'wrote'): 69, ('war.declared', 'declare', 'wrote'): 4, ('tenure.opened', 'confer', 'order'): 8, ('tenure.opened', 'confer', 'met'): 3, ('tenure.closed', 'revoke', 'order'): 1, ('tenure.closed', 'release', 'met'): 2}
+  court Halvardshelm province day 40 by Magnus Vaynard called 6 came 1 still on its docket []
+  court Halvarshelm province day 58 by Frieda Kessler called 7 came 1 still on its docket []
+  court Saltbrück day 65 by Frieda Kessler called 6 came 0 still on its docket []
+  docket at season end 1 [(False, 'Carin Vedel')]
+== seed 1 season 2 cpu 205 acts 1665 hash 05da77f988cf194b00296461a63398cf
+  covenants {('covenant.offered', 'other away', 'met'): 11, ('covenant.failed', 'other away', 'met'): 25}
+  journeys {('migrate', 'travel.blocked', None): 7, ('migrate', 'set out', 'Failure'): 6, ('migrate', 'set out', 'Partial'): 1, ('move', 'travel.blocked', None): 9, ('move', 'set out', 'Failure'): 12, ('migrate', 'set out', 'Success'): 5, ('comply', 'travel.ordered', 'Success'): 4, ('move', 'set out', 'Overwhelming'): 1, ('move', 'travel.moved', None): 14, ('comply', 'travel.moved', None): 4, ('migrate', 'travel.moved', None): 5, ('move', 'set out', 'Success'): 1, ('migrate', 'set out', 'Overwhelming'): 1}
+  office/war events {('tenure.closed', 'release', 'wrote'): 11, ('tenure.closed', 'release', 'met'): 7}
+  court Valorsplatz province day 15 by Wilhelm Voss called 5 came 2 still on its docket []
+  court Valorsplatz province day 8 by Lisbeth Ehrenwall called 5 came 1 still on its docket []
+  court Himmelenger province day 26 by Osten Jarnstal called 7 came 4 still on its docket []
+  court Gransol day 40 by Frieda Kessler called 6 came 0 still on its docket []
+  court the Duchy of Hafenmark day 58 by Inge Baralta called 5 came 1 still on its docket []
+  court Rendstad province day 80 by Frieda Kessler called 6 came 0 still on its docket []
+  docket at season end 7 [(False, 'Carin Vedel'), (False, 'Gustav Linder'), (False, 'Inge Baralta'), (False, 'Aldric Tormann'), (False, 'Magnus Vaynard'), (False, 'Magnus Klapp'), (False, 'Osten Jarnstal')]

@@ -1,0 +1,14 @@
+--- a/engine/season/queries/world_q.py	2026-12-26 21:02:45.000000000 +0000
++++ b/engine/season/queries/world_q.py	2026-12-26 21:08:16.781276058 +0000
+@@ -5188,7 +5188,10 @@
+ def officers_heard_of(w: World, p: Person) -> frozenset:
+     """v17 M.D9: WHOM `p` BELIEVES TO HOLD AN OFFICE, of any rung: for each seat his own ledger names, the holder in his newest `held_by` claim (`person_q.believed_holder`). It may be wrong, and stays wrong until he hears."""
+     seats = {c.subject for c in p.ledger if c.predicate == HELD_BY_PREDICATE and c.subject in w.offices}
+-    return frozenset(h for seat in seats if (h := believed_holder(p, seat)) is not None)
++    # TRIAL: only one whose seat stands above every seat of `p`'s is reached as a caller
++    order = lambda oid: RUNG_KINDS.index(w.rungs[w.offices[oid].rung].kind) if w.offices[oid].rung in w.rungs else -1
++    mine = max((order(t.object) for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices), default=-1)
++    return frozenset(h for seat in seats if order(seat) > mine and (h := believed_holder(p, seat)) is not None)
+ 
+ 
+ def approached(w: World, a: Act) -> Optional[str]:

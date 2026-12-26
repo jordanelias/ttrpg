@@ -1,0 +1,4 @@
+build 4.8
+season 1: cpu=117s acts=2128 events=2514 log=48439 ndelib=487 offered=77357 hash=8d15330632290143897e63caee5c08f7 nopickle AttributeError("Can't pickle local object 'World.__init__.<locals>.<lambda>'")
+season 2: cpu=306s acts=1911 events=2477 log=78712 ndelib=477 offered=173941 hash=3f3bc8abd06e1b56d37af6559864af62 nopickle AttributeError("Can't pickle local object 'World.__init__.<locals>.<lambda>'")
+season 3: cpu=572s acts=1844 events=2541 log=115652 ndelib=475 offered=271497 hash=9d43cac8fa1fd9b2d2fb66a2e9a74f57 nopickle AttributeError("Can't pickle local object 'World.__init__.<locals>.<lambda>'")

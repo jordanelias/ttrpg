@@ -1,0 +1,16 @@
+seed 0 season 1: total 127s hash 8d15330632290143897e63caee5c08f7
+     61.7s   49%  deliberate
+     60.7s   48%  choose/named
+     26.2s   21%  _questions_at_barrier
+     22.2s   18%  questions/named
+     21.0s   17%  resolve
+     14.3s   11%  witness
+      3.6s    3%  questions/crowd
+      0.6s    0%  encounter
+      0.3s    0%  matter
+      0.1s    0%  choose/crowd
+      0.0s    0%  calendar
+      0.0s    0%  census
+   {'questions asked named': 15735, 'questions asked crowd': 6816, 'options named': 77326, 'options needing presence named': 21061, '  of them, absent named': 9452, 'absent:interview': 1662, 'absent:tie': 1045, 'absent:train': 5094, 'asked named': 218, 'returned named': 1856, 'absent:retain': 197, 'options crowd': 31, 'options needing presence crowd': 5, 'asked crowd': 270, 'returned crowd': 5, 'absent:argue': 589, 'absent:capture': 14, 'absent:conspire': 637, 'absent:tell': 122, 'absent:lie': 56, 'absent:give': 30, 'absent:accept': 4, 'absent:fight': 2}
+   [('covenant', 33169), ('train', 6444), ('forge', 5938), ('conspire', 5063), ('issue', 4270), ('argue', 3906), ('interview', 1848), ('move', 1843), ('surrender', 1325), ('tie', 1301), ('convene', 1221), ('oblige', 1174)]
+   ledger sizes [1330, 1191, 1117, 1089, 1084] log 48439 tenures 1191

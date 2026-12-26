@@ -1,0 +1,36 @@
+== seed 0 season 1 cpu 140 acts 2128 hash 8d15330632290143897e63caee5c08f7
+  covenants {('covenant.failed', 'other away', 'met'): 45, ('covenant.offered', 'other away', 'met'): 25}
+  journeys {('move', 'travel.blocked', None): 7, ('comply', 'travel.ordered', 'Success'): 4, ('march', 'travel.turned_back', None): 1, ('comply', 'travel.moved', None): 4, ('move', 'set out', 'Failure'): 8, ('migrate', 'travel.blocked', None): 2, ('move', 'travel.moved', None): 8, ('migrate', 'set out', 'Failure'): 1, ('migrate', 'travel.moved', None): 1, ('move', 'set out', 'Success'): 1, ('move', 'set out', 'Partial'): 1, ('move', 'travel.moved', 'Failure'): 1}
+  office/war events {('tenure.closed', 'release', 'wrote'): 60, ('war.declared', 'declare', 'wrote'): 4, ('tenure.opened', 'confer', 'wrote'): 2, ('tenure.closed', 'revoke', 'order'): 3, ('tenure.opened', 'confer', 'met'): 1, ('tenure.opened', 'confer', 'order'): 5, ('tenure.closed', 'release', 'met'): 2}
+  court Gelbgrund day 65 by Frieda Kessler called 6 came 0 still on its docket []
+  court Rendstad day 68 by Frieda Kessler called 7 came 1 still on its docket []
+  docket at season end 1 [(False, 'Björn Holdar')]
+== seed 0 season 2 cpu 286 acts 1911 hash 3f3bc8abd06e1b56d37af6559864af62
+  covenants {('covenant.offered', 'other away', 'met'): 24, ('covenant.failed', 'other away', 'met'): 31, ('covenant.refused', 'other away', 'met'): 2}
+  journeys {('migrate', 'set out', 'Failure'): 9, ('migrate', 'travel.blocked', None): 8, ('move', 'set out', 'Success'): 4, ('comply', 'travel.ordered', 'Partial'): 2, ('move', 'set out', 'Failure'): 4, ('move', 'travel.moved', None): 11, ('march', 'travel.turned_back', None): 1, ('migrate', 'travel.moved', None): 8, ('move', 'travel.blocked', None): 4, ('comply', 'travel.ordered', 'Success'): 2, ('comply', 'travel.moved', None): 5, ('move', 'set out', 'Partial'): 1, ('migrate', 'set out', 'Success'): 4, ('migrate', 'set out', 'Partial'): 1, ('comply', 'travel.ordered', 'Overwhelming'): 2}
+  office/war events {('tenure.closed', 'release', 'wrote'): 15, ('tenure.closed', 'release', 'met'): 2, ('tenure.closed', 'revoke', 'order'): 3, ('tenure.opened', 'confer', 'order'): 1}
+  court the Duchy of Varfell day 15 by Magnus Vaynard called 6 came 2 still on its docket ['Björn Holdar']
+  court Himmelenger province day 22 by Arne Himlensendt called 7 came 4 still on its docket ['Sæmund Haelgrund']
+  court Himmelenger province day 40 by Osten Jarnstal called 7 came 4 still on its docket []
+  court Himmelenger province day 43 by Arnlod Olafsson called 7 came 5 still on its docket []
+  court Valorsplatz province day 47 by Wilhelm Voss called 7 came 3 still on its docket ['Theodor Kreutz']
+  court Valorsplatz province day 47 by Lenneth Almqvist called 7 came 3 still on its docket ['Lisbeth Ehrenwall']
+  court the Duchy of Hafenmark day 19 by Inge Baralta called 5 came 2 still on its docket []
+  court the Duchy of Varfell day 55 by Magnus Vaynard called 6 came 0 still on its docket []
+  court Himmelenger province day 73 by Arne Himlensendt called 7 came 7 still on its docket []
+  court the Duchy of Valorsmark day 80 by Almud Almqvist called 6 came 2 still on its docket ['Lenneth Almqvist']
+  docket at season end 11 [(True, 'Björn Holdar'), (False, 'Magnus Vaynard'), (False, 'Inge Baralta'), (False, 'Aldric Tormann'), (False, 'Osten Jarnstal'), (False, 'Gustav Linder'), (True, 'Sæmund Haelgrund'), (True, 'Theodor Kreutz')]
+    15 Almud Almqvist determine Björn Holdar  act.ineligible None []
+    15 Almud Almqvist speak Björn Holdar  act.ineligible None []
+    15 Magnus Vaynard determine Björn Holdar sitting determine.declared Declared [('case_file', 'True'), ('sitting', 'True')]
+    15 Magnus Vaynard determine Björn Holdar sitting determine.refused Success [('case_file', 'True'), ('sitting', 'True')]
+    37 Yrsa Vossen speak Lisbeth Ehrenwall sitting matter.turned Failure [('exists', '1')]
+    37 Yrsa Vossen speak Theodor Kreutz sitting matter.turned Failure [('exists', '1')]
+    39 Edeyja speak Theodor Kreutz sitting matter.turned Failure [('exists', '1')]
+    42 Björn Holdar speak Theodor Kreutz  act.ineligible None []
+    55 Halvar Brandt speak Theodor Kreutz sitting matter.turned Failure [('exists', '1')]
+    57 Uta Falkenrath speak Theodor Kreutz sitting matter.turned Failure [('exists', '1')]
+    73 Ingrid Stenskald speak Theodor Kreutz sitting matter.advanced Success [('exists', '1')]
+    76 Almud Almqvist speak Theodor Kreutz sitting matter.turned Failure [('exists', '1')]
+    84 Magnus Vaynard speak Lisbeth Ehrenwall sitting matter.held Partial [('exists', '1')]
+    84 Magnus Vaynard speak Theodor Kreutz sitting matter.held Partial [('exists', '1')]
