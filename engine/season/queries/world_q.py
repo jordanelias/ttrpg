@@ -68,6 +68,7 @@ from .person_q import peace_letters      # v17 PROMPTS/8: the offers of peace he
 from ..data.instruments import PEACE_FORMS
 from .person_q import instrument_ground, instrument_parties, kept
 from .person_q import telling_hearers     # whether a man asked a question still believes his asker beside him (`asked_questions`)
+from .person_q import _believed_gone      # moved to person_q (one owner: `decision/options.py` reads it too); re-bound here for its importers
 from ..data.arrangements import determining_arrangement
 from .person_q import cited_said, held_cites      # v17 OFFER/5: what he could cite
 from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
@@ -4618,15 +4619,27 @@ def endings_near(w: World) -> list:
     return out
 
 
+def _words_replaced(w: World, t: Tenure) -> tuple:
+    """THE OLDER WORDS OF THE SAME MAN ON THE SAME THING THAT `t` TOOK THE PLACE OF, closed in the very write that opened it (`_eff_commit`'s answer to a later covenant on the same terms): the edges
+    the Event first naming `t` names before it, for that write names the word it opens last. `()` for a word given to nothing older: one released and given again, in one season too, is two writes."""
+    made = w.first_event_naming(t.id)
+    named = [c.subject for c in made.changes] if made is not None else []
+    if not named or named[-1] != t.id or t.subject not in w.persons:
+        return ()
+    return tuple(u for u in w.persons[t.subject].tenures if u.id in named[:-1] and u.kind == t.kind and u.object == t.object)
+
+
+def _stood_on_an_accord(w: World, t: Tenure) -> bool:
+    """WAS THE WORD `t` A PARTY'S TO AN ACCORD: his who drew one up on its terms, or an answer to one addressed to him (`_word_answers`)? Any other word on those terms bound no land."""
+    return any(w.records[rid].subject_matter.get(FORM_KEY) == ACCORD_FORM
+               and (issuer_of(w, rid) == t.subject or (t.subject in addressees_of(w.records[rid].subject_matter) and _word_answers(w, t, made_at(w, rid))))
+               for rid in _covenants_on(w, t.object) if t.until is None or made_at(w, rid) <= t.until)
+
+
 def _word_since(w: World, t: Tenure) -> int:
-    """SINCE WHEN THE WORD `t` HAS STOOD: its own season, or, where it took an older word's place in one write (`_eff_commit`'s answer to a later covenant on the same terms), that one's. A word given again
-    moves no control."""
-    start, seen = t.since, {t.id}
-    mine = [u for u in w.persons[t.subject].tenures if u.kind == t.kind and u.object == t.object] if t.subject in w.persons else []
-    while (u := next((u for u in mine if u.id not in seen and u.until == start), None)) is not None:
-        seen.add(u.id)
-        start = u.since
-    return start
+    """SINCE WHEN THE WORD `t` HAS STOOD ON AN ACCORD: its own season, or, where it took the place of one that stood on an accord in one write (`_words_replaced`, `_stood_on_an_accord`), that one's. A word
+    given again to a second accord moves no control; one given up and given anew does, and so does the first accord on terms he had sworn to for another paper."""
+    return min((_word_since(w, u) for u in _words_replaced(w, t) if _stood_on_an_accord(w, u)), default=t.since)
 
 
 def _settled(w: World, edges: tuple, opened: dict, season: Optional[int] = None) -> bool:
@@ -5709,17 +5722,6 @@ def _class_as_asker_holds(w: World, ref, known: frozenset):
     (`known`, his `person_q.known_persons`) -- the one reading `_is_person_subject` and `_of_stamped_class` share (B44.03, H-492). An id nobody holds and he knows no person by is `None`."""
     cls = w.class_of(ref)
     return Person.__name__ if cls is None and ref in known else cls
-
-
-def _believed_gone(ledger) -> frozenset:
-    """THE PERSONS WHOSE NEWEST `exists:Person` CLAIM (`rosters.yaml: known_person_operands.claim`) IN `ledger` READS FALSE -- he was told, saw, or
-    was refused to learn that somebody is no more. `known_persons` reads the same claim's truthy half. A person he holds no such claim of is not gone."""
-    predicate = KNOWN_PERSON_CLAIM.get("predicate")
-    newest: dict = {}
-    for c in ledger:
-        if c.predicate == predicate and (c.subject not in newest or (c.when, c.lap) >= newest[c.subject][0]):
-            newest[c.subject] = ((c.when, c.lap), c.value)
-    return frozenset(s for s, (_, v) in newest.items() if not v)
 
 
 def vacancies(w: World, p: Person) -> tuple:
@@ -7361,10 +7363,12 @@ def _covenant_strength(w: World, rid, at: "int | None" = None) -> float:
         return 0.0
     parties = {act.actor, *((to,) if isinstance(to, str) else to or ())}
     drawn = made_at(w, rid)
+    words = [t for t in w.tenures if t.kind == "commit" and t.object == terms and t.subject in parties and (t.live if at is None else t.until in (None, at))]
+    # a word another took the place of that season was not his word at the release: the newer one was
+    past = {u.id for t in words for u in _words_replaced(w, t)}
     held = {}
-    for t in w.tenures:
-        if (t.kind == "commit" and t.object == terms and t.subject in parties and (t.subject == act.actor or _word_answers(w, t, drawn))
-                and (t.live if at is None else t.until in (None, at))):
+    for t in words:
+        if t.id not in past and (t.subject == act.actor or _word_answers(w, t, drawn)):
             held[t.subject] = max(held.get(t.subject, 0.0), commit_weight(w, t))
     if set(held) != parties:
         return 0.0

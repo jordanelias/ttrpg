@@ -13,7 +13,8 @@ from __future__ import annotations
 from engine.season.data.verbs import VERB_TABLE
 from engine.season.epistemic import SEEN_PREDICATE, Seen
 from engine.season.queries.person_q import content_value
-from engine.season.state.carriers import Claim, Question, Record, Tenure
+from engine.season.queries.world_q import questions_for
+from engine.season.state.carriers import Claim, Proposition, Question, Record, Tenure
 
 from .test_cr28_propositions_heard import HEARD, _question, _utter_witnessed
 from .test_in53_vacancy_need import _formed, _know
@@ -114,6 +115,17 @@ def test_offer1_a_man_sought_and_not_found_may_be_looked_for_again_after_a_journ
     assert _on_subject(w, PRESENT, ABSENT) == []
     _moved(w, PRESENT)
     assert _on_subject(w, PRESENT, ABSENT)
+    # told that another saw him somewhere is not having seen him: he is still sought
+    w.persons[PRESENT].ledger.append(Claim("c_told_seen", PRESENT, "S", SEEN_PREDICATE, Seen(stratum="speech", who=ABSENT), w.tick, "told_by", 60, "own", 1, chain=("p_x",)))
+    assert _on_subject(w, PRESENT, ABSENT)
+    # told that he is dead, he is sought no more, though what he wants still names him
+    w.propositions["pr_want"] = Proposition("pr_want", "OUGHT", ABSENT, "thrives", ABSENT, 0)
+    w.add_tenure(Tenure("t_want", PRESENT, "pr_want", "commit", since=0))
+    w.tick += 3
+    wanted = lambda: [c for q in questions_for(w, w.persons[PRESENT]) for c in _formed(w, PRESENT, q) if c.subject == ABSENT and "subject" in VERB_TABLE[c.verb].with_operands()]
+    assert wanted(), "control failed -- his want of a living man offers him nothing"
+    w.persons[PRESENT].ledger.append(Claim("c_gone", PRESENT, ABSENT, "exists:Person", 0, w.tick - 3, "told_by", 90, "own", 2, chain=("p_x",)))
+    assert wanted() == [], "a man he knows is dead was sought"
 
 
 def test_offer1_no_act_asks_to_be_with_a_man_found_absent_whoever_named_him():
