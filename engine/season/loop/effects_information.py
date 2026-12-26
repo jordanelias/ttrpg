@@ -726,6 +726,17 @@ def _filed_stages(w: "World", a: "Act", f, band) -> list:
     return new
 
 
+def _dock(w: "World", matter, row, petition, slot: "dict | None") -> None:
+    """PUT A PETITION'S MATTER ON THE DOCKET: in the open `slot`, whose sitting's arranger keeps its forum (as `open_case`'s filling does), or dateless where there is none. `carry`'s write and MATTER's
+    `dock_petitions`'."""
+    if slot is None:
+        w.docket.append(_docket_item(matter, row, petition))
+        return
+    convened = w.dates.get(slot.get("date")) or {}
+    rigged = convened.get(RIG_KEY)
+    slot.update(_docket_item(matter, row, petition, slot.get("date"), convened.get(DOCKET_ARRANGER) if rigged else None, float(rigged or 0)))
+
+
 @effect_for("carry")
 def _eff_carry(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """v9 IN-45 -- A HELD PETITION IS PUT BEFORE THE ROOM: the one route by which someone without a
@@ -810,13 +821,7 @@ def _eff_carry(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         rec.stages = stages + kept
         # THE SITTING IS THE BAND'S: a whole share takes the room's next sitting and a part of one the sitting after (`task_share`, the one band table, so no band is named here); no such sitting
         # (or a matter no person) leaves the item dateless, as every carriage was.
-        slot = carried_slot(w, matter, venue, ceil(1 - float(share)))
-        if slot is None:
-            w.docket.append(_docket_item(matter, row, pid))
-            return
-        convened = w.dates.get(slot.get("date")) or {}      # the sitting's arranger keeps its forum, as `open_case`'s filling does
-        rigged = convened.get(RIG_KEY)
-        slot.update(_docket_item(matter, row, pid, slot.get("date"), convened.get(DOCKET_ARRANGER) if rigged else None, float(rigged or 0)))
+        _dock(w, matter, row, pid, carried_slot(w, matter, venue, ceil(1 - float(share))))
     return Change((Subject.entity("records", pid),), perform)
 
 
@@ -975,7 +980,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         # HELD BY THE DETERMINING ACTOR -- ED-IN-0292 (1), RULED NO, bars minting a newborn Record's hold to anyone else; delivery is a
         # `give`. At the bands whose `writes:` name `Record.exists` (Overwhelming, Success) or an uncontested hand-built call; a band that
         # does not (Partial: the disposal table's `docket:adjourned`) declines, and the matter stays docketed. Declines where the petition
-        # names no seat. The creating Act's seat (`world_q.issuing_seat`) is what `confer`'s confirmation reads: the receipt names the Record.
+        # names no seat, or (v18) where the seat exercised sits over no council of the land (`hears_count`). The creating Act's seat (`world_q.issuing_seat`) is what `confer`'s confirmation reads: the receipt names the Record.
         seat = petitioned_seat(w, party, RECORD_DISPOSAL)
         if seat is None or not hears_count(w, a.via, party) or (res is not None and _MINTED not in VERB_TABLE[a.verb].writes_at(res.degree)):
             return NO_CHANGE

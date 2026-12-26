@@ -259,3 +259,53 @@ def test_a_row_that_mints_a_record_docks_a_count_petition_and_a_row_that_fills_a
     assert opened("election")[0] == ["case.refused"] and opened("parliamentary_debate", "Hh")[0] == ["case.refused"]
     w = opened("parliamentary_debate")[1]
     assert world_q.petition_seat(w, PETITION) is None and world_q.petition_seat(w, PETITION, "Record") == "S"
+
+
+def test_a_levy_is_taken_on_a_resolution_its_lord_has_only_heard_of(monkeypatch):
+    """v18 COUNCIL/2, the last link folded: a council's resolution addressed to the Duke lies in another man's hand. Not heard of, his levy is `requisition.unlicensed`; heard of, it is taken, and the
+    paper has not moved."""
+    from engine.season.loop import resolve as _resolve_mod
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
+    w, d = _world()
+    rid = _count(w, holder=RECEIVER)
+    w.records[rid].subject_matter["to"] = [DUKE]
+    assert _kinds(_fold(w, d, _requisition("rq"))) == ["requisition.unlicensed"]
+    w.persons[DUKE].ledger.append(Claim("c_heard_res", DUKE, rid, "matter.determined", 1, w.tick, "told_by", 100, OUTSIDER))
+    assert _kinds(_fold(w, d, _requisition("rq2"))) == ["requisition.taken"]
+    assert world_q.hold_force(w, rid).subject == RECEIVER
+
+
+def test_only_the_council_over_the_land_hears_a_count_and_no_other_courts_sitting_takes_it(monkeypatch):
+    """v18 COUNCIL/2: the owner's request belongs to the Duke's room `D`. A sitting at the house he stands in does not take it; one at `D` does, and the Duke, who called it, is offered the man before
+    him though he heard neither the firing nor the docketing. With the Duke detained there is no council: it waits, and falls to no nearer court."""
+    def sat(venue, holder="off_duke"):
+        w, d = _owner_files(**JUDGE)
+        monkeypatch.setattr(SeasonDriver, "_grade", lambda self, w, token, a, route: self._fold(w, token, a, Resolution(DEGREE_LABEL[Degree.SUCCESS], {})))
+        assert _kinds(_fold(w, d, _carry("c1", actor=OWNER, subject=PETITION))) == ["petition.carried"]
+        w.dates["dt"] = {"id": "dt", "venue": venue, "holder": holder, "due_at": w.tick, "fired": True}
+        w.docket.append({"date": "dt", "matter": None})
+        return w
+    w = sat("Hh")
+    assert world_q.count_room(w, OWNER) == "D" and world_q.slot_for(w, OWNER) is None
+    w.offices["off_house"] = Office("off_house", "off_house", "Hh", ["determine"], faction="Valorsmark")
+    w.offices["off_house"].scope_rung = "Hh"
+    assert not world_q.hears_count(w, "off_house", OWNER) and world_q.hears_count(w, "off_duke", OWNER)
+    w = sat("D")
+    slot = world_q.slot_for(w, OWNER)
+    assert slot is not None and slot["date"] == "dt"
+    item, = world_q.docketed(w, OWNER)
+    item["date"] = "dt"
+    duke = w.persons[DUKE]
+    duke.ledger[:] = [c for c in duke.ledger if c.predicate not in world_q.DOCKETING_KINDS]
+    assert OWNER in world_q.parties_before(w, duke)
+    w = sat("Hh")
+    w.add_tenure(Tenure("t_held", DUKE, "off_crown", "detain", since=0))
+    assert world_q.count_room(w, OWNER) is None and world_q.slot_for(w, OWNER) is None
+
+
+def test_a_refused_request_for_a_count_is_no_charge_against_the_man_who_asked():
+    """v18 COUNCIL/2: a dismissed request bars that request, never an accusation of its maker."""
+    w, _ = _owner_files()
+    from ..queries.inputs import DISMISSED_STAGE
+    w.records[PETITION].stages = [(w.tick, DISMISSED_STAGE, "a_x", OWNER)]
+    assert world_q.reopening_barred(w, PETITION) and not world_q.reopening_barred(w, OWNER)

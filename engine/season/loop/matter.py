@@ -525,9 +525,12 @@ def dock_petitions(w: "World", token: Token) -> None:
     judge's ledger; the Event reaches the realm (`witness_channels.event_reach`), so the judge's ledger holds it and `world_q.docket_question` asks him to speak and determine.
     Only the petition is remembered, so a second petition about a man docketed and since cleared is docketed in its turn, unless the matter is barred from reopening as `carry` and `open_case`
     bar it (`world_q.reopening_barred`, their `fresh` conjunct: dismissed or lapsed within `docket_lapse`): one admission rule for the three routes.
+    v18 COUNCIL/2 -- A REQUEST FOR A COUNCIL'S COUNT IS DOCKETED TOO: a petition naming a rung that needs one, by a man an act of whose on that rung was refused for want of it and who still lacks it
+    (`consented`). The matter is then the man who ASKS (`carried_matter`), the room and row `petition_venue`'s, whoever it was addressed to; it takes the room's open sitting where there is one, and no
+    one-a-season rule binds it (the room's sittings do). [ASSUMPTION; medium; Jordan to correct; revert: petitions about persons alone]
     ⚠ LAYER 1, GRADED CONVENTION (S-R04.c3.01; the lapse pass below is the same kind of read): `04` §A.2:173 gives `DocketItem` to CALENDAR and §A.2:174 gives MATTER "ttl/term" reads; this
-    pass reads Records, the log and Tenures, each read MATTER already makes elsewhere in this file, and writes `(DocketItem, matter)`, a cell the write matrix gives MATTER."""
-    from .effects_information import _docket_item
+    pass reads Records, the log, Tenures, Dates and the asker's ledger (`consented`), each read MATTER already makes elsewhere in this file, and writes `(DocketItem, matter)`, a cell the write matrix gives MATTER."""
+    from .effects_information import _dock
     from ..queries.person_q import ABOUT_KEYS, addressees_of
     from ..state.carriers import in_custody
     from ..state.gate import BENCH_BASIS, sits_over
@@ -556,23 +559,26 @@ def dock_petitions(w: "World", token: Token) -> None:
         counted = matter != sm.get(ABOUT_KEYS.get("petition"))
         if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter) or world_q.reopening_barred(w, rid):
             continue
-        if counted and (matter, world_q.petition_matter(w, rid)) not in refused:      # a hungry town's plea about itself asks for bread, not for leave to levy it
+        land = world_q.petition_matter(w, rid)
+        if counted and ((matter, land) not in refused or world_q.consented(w, matter, land)):      # a hungry town's plea about itself asks for bread, not for leave to levy it
             continue
         place, row = world_q.place_of(w, matter), None
         if counted:                                        # COUNCIL/2: the count is asked of the council `petition_venue` names, up from the land it names; its sittings' slots, not a one-a-season rule, bound what it hears
-            seat, row = world_q.petition_venue(w, matter, rid) or (None, None)
+            room, row = world_q.petition_venue(w, matter, rid) or (None, None)
+            if room is None:
+                continue
+            slot = world_q.carried_slot(w, matter, room)
         else:
+            slot = None
             seat = next((t.object for to in addressees_of(sm) if to in w.persons and to != matter and not in_custody(w.persons[to].tenures)
                      for t in w.persons[to].tenures
                      if t.kind == "hold" and t.live and t.object in w.offices and t.object not in used
                      and BENCH_BASIS in t.granted_acts and sits_over(w, w.offices[t.object], place, matter)), None)
-        if seat is None:
-            continue
-        used.add(seat)
-        slot = world_q.carried_slot(w, matter, seat) if counted else None
+            if seat is None:
+                continue
+            used.add(seat)
         first = w.first_event_naming(rid)
-        item = _docket_item(matter, row, rid)
-        w.write("DocketItem", token, lambda item=item, slot=slot: w.docket.append(item) if slot is None else slot.update({**item, "date": slot["date"]}),
+        w.write("DocketItem", token, lambda matter=matter, row=row, rid=rid, slot=slot: _dock(w, matter, row, rid, slot),
                 record_kind="DocketItem", fieldname="matter", driver="Event",
                 emits="matter.docketed", subject=rid, causes=[first.id if first is not None else ROOT])
 
