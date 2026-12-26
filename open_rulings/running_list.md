@@ -124,3 +124,11 @@ Also: a unit giving ground stretches (front halts, rear walks: depth 3->10 cells
 - Reaches: both strife pages ("Civil and Political Strife to c. 1600: Typology and Case Docket" and "Mechanics of Strife to c. 1600") and the event decks: the two planned in v17 and never built (events from outside the realm; tears in the Thread), the unbuilt hard-winter and delayed-traveller cards, and the older decks (94-card historical catalogue, 58-card grounded deck, 28-card Goldenfurt deck).
 - [ASSUMPTION: the older decks are raw material, rewritten to the present world, rules and card form, not copied in: they were written for a game with other rules; Jordan's words name the decks, not the manner.]
 - So v19 must hold cards that BUILD these, not a card that considers them. Supersedes CR-80's hold on a strife deck. Ledger row (WR) owed: lands with the v19 pull request.
+
+## Requirements on workplan v19 (coordinator, 26 Dec; from the harvest)
+1. Carry every open finding by name: each row of issues.md is given to a card, or gets one sentence saying why it is dropped. v16 dropped 118 audit findings and v17 dropped every finding id without a word; that is how Jordan's audits were lost.
+2. No card closes because code exists: each names what a player would see happen, the run that shows it, and is run on the unchanged tree first to show it reads "not yet".
+3. For each chain the game promises (hunger to petition; grievance to court; inquiry to accusation; grievance to rising to ending), one card owns the whole chain.
+4. Write out strife and event decks as build cards (Jordan's ruling).
+5. Read open_rulings/harvest/E4.md section 12 (19 points) before writing.
+6. Success is also stated in a player's terms: a player forms a plan, carries it out, and can read why it failed.
