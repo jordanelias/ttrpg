@@ -1,6 +1,6 @@
 # Movement, formation and frontage in mass battles: the record and the evidence
 
-## Status: PROPOSED (2026-12-25, lane MB). Part 3 of 4. Reference only: it resolves nothing at runtime, and merging the pull request that carries it ratifies nothing in it.
+## Status: PROPOSED (2026-12-25, lane MB; `ED-MB-0166`). Part 3 of 4. Reference only: it resolves nothing at runtime, and merging the pull request that carries it ratifies nothing in it.
 
 The statements S1 to S11 are Jordan's, set out verbatim and numbered in part 1, section 0
 (`proposals/2026-12-25-mb-movement-formation-frontage-audit.md`). Section A is the repository's own record, read from

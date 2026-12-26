@@ -1,6 +1,6 @@
 # Movement, formation and frontage in mass battles: an audit of the mechanics as they stand
 
-## Status: PROPOSED (opened 2026-12-25, lane MB). Part 1 of 4. Reference only: it resolves nothing at runtime, it builds nothing in game code, and merging the pull request that carries it ratifies nothing in it.
+## Status: PROPOSED (opened 2026-12-25, lane MB; `ED-MB-0166`). Part 1 of 4. Reference only: it resolves nothing at runtime, it builds nothing in game code, and merging the pull request that carries it ratifies nothing in it.
 
 ## 0. The request, in Jordan's words
 
@@ -132,7 +132,7 @@ above. Read against this audit's runs they are not safe to merge alone:
   causing a draw takes it to 8 wins, 3 losses, 9 undecided. And the faster march makes the own-cell brake bite
   harder: a Discipline 5 unit approaching an enemy 20 columns to one side covers 11.0 cells in 36 ticks, 20.2 on
   `main`; organised army against organised army is undecided in 10 fields of 20, 9 on `main`.
-- **So:** #923 is right in what it repairs and wrong to stand alone. What must land with it is decided in part 4.
+- **So:** #923 is right in what it repairs and wrong to stand alone. What must land with it is the repair of the own-side stop inside one unit, with one pace for foot in place of its fix 6 (part 4, C8, A5 and C9). The one-against-three field is weak evidence by itself (one staging, an army of one unit) and has not been run with that repair added; the broken unit that shocks its victor is a fault `main` has too, cured later (part 4, A1 and A6).
 
 **#919 (new units; a second weapon's cost in pace and stamina).** No run made for this audit reads differently on
 it. Its order list gains one word and still has no order that sets a facing, a width or a depth.
@@ -148,4 +148,21 @@ it. Its order list gains one word and still has no order that sets a facing, a w
   section B, and the two briefs under `research/historical/`).
 - **The open rulings** were decided by an Opus reviewer under Jordan's delegation, each against the research, war
   games, historical battles and a worked analysis of cells and units (part 4).
-- **One adversarial critic** read the report before it was shown (part 4, last section).
+- **One adversarial critic** (Opus, read-only) read the report before it was shown. What it found, and what was
+  changed in each part, is part 4, section 10. The decisions it broke were amended once by a second Opus pass under
+  the same delegation; the amendments were not reviewed again.
+
+## 5. What is Jordan's to rule
+
+Four questions, each framed by what changes in play in part 4, section 7:
+
+1. May tiredness alone break a unit that has lost almost nobody? Today equal lines that lock never decide; his band
+   of 15 to 30% losses is never reached between like troops.
+2. If so, how long should a battle of equals last?
+3. Is a unit struck in flank or rear asked to stand at the first touch, or once its men have had six ticks to turn?
+4. Do trapped men fight harder?
+
+And four changes for his notice, each reversible by a word (the same section): a unit struck on several sides no
+longer loses extra men for it; ranks behind no longer add blows; a unit on `hold` lets its idle men close round an
+enemy already touching it; "further apart" is read as distance in cells. Everything else in part 4 is decided under
+the delegation and is his to reverse.

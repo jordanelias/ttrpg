@@ -1,6 +1,6 @@
 # Movement, formation and frontage in mass battles: the runs, statement by statement
 
-## Status: PROPOSED (2026-12-25, lane MB). Part 2 of 4. Reference only: it resolves nothing at runtime, and merging the pull request that carries it ratifies nothing in it.
+## Status: PROPOSED (2026-12-25, lane MB; `ED-MB-0166`). Part 2 of 4. Reference only: it resolves nothing at runtime, and merging the pull request that carries it ratifies nothing in it.
 
 What was run: `main` at `25ad388a`, on hand-built fields on `modules/mass_battle/` through the engine's own entries.
 Every figure has a control. "PR 923" is the movement-and-routes pull request and "PR 919" the new-units one, both
