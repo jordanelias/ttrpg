@@ -24,7 +24,7 @@ THE RULE (items 3a/3b and plan position `19d`):
     every take at what was held, so nothing goes below zero and no `max(0, ...)` hides an error.
   * SHORT: an eater is short a kind by `want - take` where `take < want`. A source that gave out with a
     mouth still unfed is DRAINED for that kind (`source None` drains nothing HERE: a ladder with no unit of the kind is reported at its crossing, below).
-  * A FIRST DEARTH IS REPORTED ONCE (B12b.40, D-69): a short cell with no source (`src None`) is a crossing if the eater was not short of that kind in
+  * A FIRST DEARTH IS REPORTED ONCE (B12b.40, D-69): a short cell with no source on its own chain (`src None`, or another town's) is a crossing if the eater was not short of that kind in
     the last barrier (`SubsistInput.short_before`); its rung is the first of its ladder that ever carried a key for the kind (`once_held`), else the
     ladder's first rung, and it joins the drained set below. A person short of the kind again next season is no crossing: silent while the dearth lasts.
   * WHERE EACH SHORT EATER WAS SHORT (B12b.41, `SubsistOutcome.short_at`): the rung that gave out for its first short kind, else R2's rung above. The host reads
@@ -51,7 +51,7 @@ def subsist(inp: SubsistInput) -> SubsistOutcome:
     """Who ate what from where, who went short, whose body falls and to what, and each drawn larder after."""
     draw = larder_draw(inp.larder)
     debit: dict = {}          # source rung -> {kind: units given up}, first-debit order
-    chains = dict(inp.chains)
+    chains, ladders, beyond = dict(inp.chains), dict(inp.larder.ladders), dict(inp.larder.beyond)
     short: dict = {}          # pid -> {kind: units short}, record order
     drained: dict = {}        # source rung -> {kinds it ran out of with a mouth unfed}
     for row in draw.rows:
@@ -67,7 +67,7 @@ def subsist(inp: SubsistInput) -> SubsistOutcome:
                     if rung in chains.get(row.home, ()):
                         drained.setdefault(rung, set()).add(kind)
 
-    # B12b.40 (D-69): A FIRST DEARTH IS REPORTED ONCE, AT THE CROSSING. A short cell no source gave out for (`src None`: its ladder holds nothing of the kind)
+    # B12b.40 (D-69): A FIRST DEARTH IS REPORTED ONCE, AT THE CROSSING. A short cell no source on its own chain gave out for (its ladder holds nothing of the kind)
     # drained no rung above, so nothing would carry it. It is a crossing if the person was not short of that kind last barrier (`short_before`), and is
     # reported at the first ladder rung that ever carried a key for the kind (`once_held`: the granary an exact multiple emptied), else, a never-stocked
     # ladder, at its first rung. `kind in short_before` makes either arm fire once per dearth, never per season.
@@ -76,7 +76,7 @@ def subsist(inp: SubsistInput) -> SubsistOutcome:
 
     def dearth_rung(home, kind):
         """R2's rung for a short `kind` no source gave out for: the first ladder rung that ever carried a key for it, else (D-69) the ladder's first."""
-        ladder = chains.get(home, ())
+        ladder = tuple(r for r in chains.get(home, ()) if r in ladders.get(home, ()) or r in beyond.get(home, ()))      # what the draw could reach: a town cut off is not short at its lord's full store
         at = next((r for r in ladder if kind in held_once.get(r, ())), None)
         return ladder[0] if at is None and ladder else at
 

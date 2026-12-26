@@ -7,13 +7,13 @@ from ..boot.realm import build_realm
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
 from ..harness import scarce as S
-from ..harness.probes import about
+from ..harness.spans import report
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
-from ..state.carriers import Event
-from ..state.ids import ROOT
+from .test_b23_08_09_18_won_fold import FIELD, MARCHER, MARCHER_SEAT
 from .test_cp_t09_declare import FOE, OWN, _crown_war
 from .test_in34_bodies_clock import SURE, _growing
+from .test_march import _contested, _fold_one, _march_act, _patch_lost, build_realm as march_realm
 
 FAILED = DEFAULT_FIXTURES.sweep("season_spell_draw", (100,))        # no harvest clears it: every territory's is a Failure
 
@@ -54,32 +54,41 @@ def test_with_nobody_acting_a_town_starves_only_when_the_realm_holds_too_little(
     assert plenty >= 4, "the realm was short from the start: the loop observed no plenty"
 
 
-def test_a_realm_that_grows_too_little_goes_hungry_and_says_the_harvest_failed():
+@pytest.mark.parametrize("fifths, why", ((3, world_q.HARVEST_FAILED), (1, world_q.TOO_MANY_MOUTHS)))
+def test_a_realm_that_grows_too_little_goes_hungry_and_says_why(fifths, why):
+    """Every harvest fails. With three fifths of the stock put by, what the harvest lost would have fed everyone; with one fifth, not even a good harvest would."""
     w = build_realm(0, fixtures=FAILED)
     for r in w.rungs.values():
-        r.stores = {k: n // 4 for k, n in (r.stores or {}).items()}
+        r.stores = {k: n * fifths // 5 for k, n in (r.stores or {}).items()}
     _barrier(w, SeasonDriver(w))
-    assert len(_starving(w)) >= 5 and set(_starving(w).values()) == {world_q.HARVEST_FAILED}
+    assert len(_starving(w)) >= 5 and set(_starving(w).values()) == {why}
     began = [e for e in w.log if e.kind == "hunger.began"]
-    assert began and all([(o.predicate, o.value) for o in e.observed] == [("hunger", world_q.HUNGER_STARVING), ("hunger_cause", world_q.HARVEST_FAILED)] for e in began)
+    assert began and all([(o.predicate, o.value) for o in e.observed] == [("hunger", world_q.HUNGER_STARVING), (world_q.HUNGER_CAUSE, why)] for e in began)
 
 
-def test_a_town_cut_off_by_war_goes_hungry_beside_full_farms_and_says_so():
-    w = build_realm(0)
-    d = SeasonDriver(w)
-    town = _grainless(w)[0]
-    ground = world_q.enclosing_territory(w, town)
-    assert _starving(w) == {}, "the control: at peace the same town is fed"
-    fighter = next(p for p in sorted(w.persons) if world_q.enclosing_territory(w, world_q.place_of(w, p)) == ground)
-    w.log.append(Event("ev_field", "field.won", [about(w, fighter)], [ROOT], w.tick))
-    hungry = _starving(w)
-    assert hungry.get(town) == world_q.CUT_OFF
-    assert all(world_q.enclosing_territory(w, r) == ground and why == world_q.CUT_OFF for r, why in hungry.items()), hungry
-    body = {p: w.persons[p].body for p, home in world_q.home_of(w).items() if home == town and w.persons[p].is_cohort}
+def test_a_town_attacked_is_cut_off_beside_full_farms_and_says_so(monkeypatch):
+    """A real march on a Church town, lost by the Crown force that marched: the town attacked is shut to food, and the land the marchers set out from is not."""
+    _patch_lost(monkeypatch)
+    w = _contested(march_realm(0))
+    d, home = SeasonDriver(w), "set_s_014"
+    ground = world_q.enclosing_territory(w, FIELD)
+    assert world_q._beyond_towns(w)[FIELD] and FIELD not in _starving(w), "the control: before the attack food reaches the same town"
+    for e in _fold_one(w, _march_act(MARCHER, FIELD, MARCHER_SEAT)):
+        w.log.append(e)
+    assert "field.lost" in {e.kind for e in w.log}
+    assert world_q._beyond_towns(w)[FIELD] is None and world_q._beyond_towns(w)[home]
+    for kind in world_q.demanded(w, FIELD):
+        w.rungs[FIELD].stores[kind] = 0
+    w.tick += 1
+    assert _starving(w).get(FIELD) == world_q.CUT_OFF
+    assert all(world_q.enclosing_territory(w, r) == ground for r in _starving(w))
+    body = {p: w.persons[p].body for p, at in world_q.home_of(w).items() if at == FIELD and w.persons[p].is_cohort}
+    monkeypatch.setattr(world_q, "SITE_YIELD", {})                              # its own harvest would end the hunger before it was recorded
     _barrier(w, d)
     assert body and all(w.persons[p].body < was for p, was in body.items()), "a town cut off lost nothing by it"
-    _barrier(w, d)
-    assert town not in _starving(w), "the fighting is over and the roads are still shut"
+    assert all(o.subject == FIELD for e in w.log for o in e.observed if str(o.predicate).startswith("shortfall:") and e.kind == "body.changed"), "short at a store that is full"
+    assert f"hunger: {FIELD} (cut off by war)" in [x.name for x in report(w).of("strife")], "the report of the realm's troubles does not say why"
+    assert world_q._beyond_towns(w)[FIELD], "the fighting is over and the roads are still shut"
 
 
 def test_no_food_reaches_a_town_from_land_its_holder_is_at_war_with():
@@ -90,10 +99,12 @@ def test_no_food_reaches_a_town_from_land_its_holder_is_at_war_with():
     def reached(by, of) -> set:
         reach = world_q._beyond_towns(w)
         return {r for t in held[by] for r in reach[t] or ()} & held[of]
+    assert any("r_valoria" in world_q._beyond_towns(w)[t] for t in held[FOE])
     assert reached(OWN, FOE) and reached(FOE, OWN), "the control: at peace each land's surplus reaches the other's towns"
     _crown_war(w, d)
     assert world_q.at_war(w, OWN, FOE)
     assert not reached(OWN, FOE) and not reached(FOE, OWN)
+    assert not any("r_valoria" in (world_q._beyond_towns(w)[t] or ()) for t in held[FOE]), "a town fed from its enemy's treasury"
     assert reached(OWN, "fac_varfell") and reached(FOE, "fac_varfell"), "a land at peace with both feeds both"
 
 
