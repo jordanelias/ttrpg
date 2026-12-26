@@ -7,7 +7,7 @@ nothing. It is never merged to `main`.
 
 Not final. The coordinator's verification files (V1, V2, the checked list of lost findings) and the search for
 unrecorded rulings are not yet published. The strife and deck content is merged: it is the first part of
-`proposals.md`, ruled in by Jordan. All four decision sessions have reported and a critic is going
+`proposals.md`, ruled in by Jordan. The 65 rulings found in no ledger are in `rulings.md` section 9. All four decision sessions have reported and a critic is going
 over them; their decisions are marked "decided, not yet challenged".
 
 ## Read in this order
@@ -21,12 +21,12 @@ Look things up in `issues.md` (the list of files), `id_index.md` (any original i
 
 ## Counts
 
-**1016 rows went in; 914 distinct rows came out.** Nothing was dropped: a merged row keeps every id and source
-and shows the other wordings. 602 of the distinct rows are about the game (73 of them break play); the rest are tests
+**1017 rows went in; 912 distinct rows came out.** Nothing was dropped: a merged row keeps every id and source
+and shows the other wordings. 600 of the distinct rows are about the game (73 of them break play); the rest are tests
 and tooling (115), code tidiness (154) and record-keeping (43). 258 distinct rows were written
 down nowhere else before this collection.
 
-Checked: 415 unchecked, 367 true, read, 93 true, run, 25 changed, 12 fixed, 2 in hand.
+Checked: 413 unchecked, 367 true, read, 93 true, run, 25 changed, 12 fixed, 2 in hand.
 
 **Audit findings carried, row by row** (every finding id was found by script; look one up in `id_index.md`):
 

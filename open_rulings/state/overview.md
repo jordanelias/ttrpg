@@ -63,8 +63,10 @@ also reported; a critic is now going over all four (`rulings.md` section 7).
 ## How people choose (`issues/choice.md`)
 - **Works:** feelings toward a person drive first choices (CHO-040).
 - **Broken:** many attempts are turned away and some common acts nearly always fail (CHO-001, CHO-002); goals barely steer (CHO-009); about half of choices are exact ties (CHO-014).
-- **Missing:** no way to do nothing (CHO-018); many acts are never prompted (CHO-021).
+- **Missing:** no way to do nothing (CHO-018); many acts are never prompted (CHO-022).
 - **Decided, unbuilt:** C (not challenged): private wants count for more than office. A season's computing time is in hand with another session.
+
+- **Switched off with no ruling (v19 turns on or deletes):** four settings (CHO-020).
 
 ## The player's seat and Godot (`issues/seat.md`)
 - **Works:** a person can be seated and is offered acts with chances (SEAT-001); each pick is reported back (pull request 927).
