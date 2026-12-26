@@ -47,7 +47,7 @@ are placeholders, and the ones in `02_cards.md` replace them). Read `03_machiner
 | 11 | LAST STRAW | an unanswered wrong and a fresh event prompt somebody to act | all strife | 8 |
 | 12 | SPOKEN OF | the person talked about is prompted | rumour, feuds | nothing |
 | 13 | SOLDIERS' TERM | a body long under arms and away from home may ask to go back | mutiny in play | 8; 9 |
-| 14 | SPEAKER | a refusing town may raise its own speaker | towns governing themselves | 9; C4; **Jordan** |
+| 14 | SPEAKER, as adjusted | a town may ask to elect its mayor, and its lord may grant it; no town takes one | towns governing themselves | 8; 9; C4 |
 | - | PAY | soldiers are owed something | arrears in play | **not in v19**: no coin is in play |
 
 - Items 1 to 7 are the deck; 8 to 13 are the middle of strife, which the author rates as mattering more to play. If
@@ -58,9 +58,22 @@ are placeholders, and the ones in `02_cards.md` replace them). Read `03_machiner
   10, 11, 13). `world_q.py` and `rosters.yaml` are shared by three of these. Give the storm part of B1 and item 3 to
   one builder.
 - Each addition is to be judged against the same world and seed with only its row removed.
-- SPEAKER is left to Jordan: (a) a refusal stays a refusal, recommended for v19; (b) a town can make its own ruler.
+- SPEAKER is settled (next heading): a mayor may be asked for, never taken.
 
-**What it depends on** (the decisions are in `rulings.md` section 7: decided, not yet challenged; none built).
+#### As adjusted by the critic (these govern over the content files)
+
+- **Refusal is slower than riot.** A refusal shuts the same three doors as a won riot, but a province is lost at once
+  only by won riots; by refusal, only when all its towns have refused for two full seasons unanswered. A refusal is
+  offered beside carrying the plea higher or letting it lie, and passes the same check as before (J-6).
+- **One rule for how a rising ends:** it ends when the ask that answers its cause is granted; the other asks stay open
+  as complaints. For hunger that first ask is B4's one remedy. A petition carries only asks its reader can grant.
+- **A mayor may be asked for, never taken.** "Let us elect our mayor" is one of the asks a lord may grant, with C4
+  supplying the person. No town raises its own ruler on its own word (canon GD-3 sets when land nobody holds makes one).
+- **Strike the rule that a quarrel never ends by a clock:** Jordan overruled it on 7 December (J-2).
+- **Causes other than hunger** can raise a refusal; only hunger raises a riot. ED-WR-0024's "gathering by petition and
+  riot" over other wrongs is replaced by refusal, and the new ledger row should say so.
+
+**What it depends on** (the decisions are in `rulings.md` section 7: decided and challenged, with corrections; none built).
 
 | | what it is | what here rests on it |
 |---|---|---|

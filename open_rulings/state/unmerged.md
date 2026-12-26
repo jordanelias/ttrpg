@@ -68,3 +68,6 @@ From `open_rulings/harvest/B1.md`, read against this file by one reader. These o
 - unmerged.md gives prompts-7 and prompts-7a only the retain reason; prompts-7a also has "a guard cohort is no sworn man", which the harvest leaves unchecked against main.
 - unmerged.md says the audit-data branch matters for event ids; it does not say the data also holds measurements the findings files never carried (B1-001, B1-002, B1-005, B1-007, B1-008).
 - unmerged.md is right to keep offer-3 (the harvest says "Keep: No"): main's OFFER_NEEDS has kin_wrong and stocked but no secret need, so the concealing half is not on main (read now).
+
+**The critic on per-cell standing (26 December):** it lands only with the unit's own breaking point of 15 to 30 per cent
+losses put back (ED-MB-0031), which `claude/mb-standing` had deleted (`rulings.md` section 7).

@@ -104,90 +104,116 @@ breaks today.
 | A church king raises no levy by leave ("Decided (a)") | coordinator, per the running list | Stands |
 | How the food ruling is built (ED-SE-0098) | coordinator | Built |
 
-## 7. Decided on 26 December, not yet challenged, and still being decided
+## 7. Forty-two decisions taken on Jordan's delegation: decided and challenged
 
-All four sessions have reported; an Opus critic has started on all four, so **none of these is final**. They are decisions on Jordan's delegation, each reversible by Jordan.
+One Opus critic has judged all four sets (`open_rulings/decisions/` on `claude/open-rulings-1798319027` at `69625bf44`:
+`verdict.md` and the four files as judged). **Where a decision and its correction differ, the correction governs.**
+20 hold as written and 22 hold with the correction in the last column; none fails. The coordinator accepts
+every correction. Each decision is reversible by Jordan; none is built. The critic finds that nothing in them is left
+for Jordan alone to decide.
 
-### A: War, armies and battle, revised to eleven questions (decided, not yet challenged)
+**The coordinator adds:**
+
+1. Per-cell standing (A8) lands only with the unit's own breaking point of 15 to 30 per cent losses restored
+   (ED-MB-0031), which its branch had deleted.
+2. People draw between the ways of doing a thing by how much each appeals (D15 as corrected, with C9): requirement R-08
+   is Jordan's.
+3. No town makes its own ruler unasked in v19. "Let us elect our mayor" is one of the things a petition may ask and a
+   lord may grant.
+4. A refusal by a town is slow and safe, a riot quick and risky: a province is lost by refusal only when all its towns
+   have refused for two full seasons unanswered.
+5. Threadwork stays held and its rows stay in place. ED-IN-0413 says they are deleted at the count of the nine
+   requirements unless revived; ED-IN-0515, later, keeps them as Jordan's. Nothing deletes them without Jordan's word.
+6. Decision A may still be amended on two battle faults (grouping of units; the army read first).
+
+### A: War, armies and battle, revised to eleven questions (decided and challenged)
 
 `claude/rulings-a-1798319027` at `58e516f89`, `open_rulings/decisions_a.md`. Whether the game does them: no; nothing is built.
 
-| # | question | decision | how sure |
-|---|---|---|---|
-| 1 | what a person of name is worth beside soldiers; does a town defend itself | One fighter, bringing only the men who follow them. Every held town is defended by its own people on its own walls; taking one needs an army | high, high |
-| 2 | how long a wound lasts, what it stops, may a battle kill | One step better each whole season (near death, badly hurt, hurt, sound). Near death keeps you in bed. A battle never kills someone of name (Jordan, ED-898); the beaten may be taken prisoner. At most one lasting mark, from a fight to the death | certain on death; high on mending; medium on capture |
-| 3 | what a war is for | Name what you want: a place, or a person who wronged you. Your enemy is whoever holds it. When it is won, both sides' leaders are pressed to make peace, and decide. No war on a power without land | high; medium on which places may be named |
-| 4 | two enemy armies meet on a road | They fight there, in the open, for no land. Either commander may turn back instead | high |
-| 5 | a drawn or beaten army is home the same day | Keep it (ruled for draws, extended to defeats). It comes home tired and does not march again that season | certain for draws, high for defeats |
-| 6 | may Altonia conquer | No, by Jordan's ruling: envoys, trade and money, no armies for now. Nor can the realm march on Altonia. No rule names it: a march needs men, and may only aim at land in the realm | certain; high |
-| 7 | does an empty store hold an army back | It does not stop an army setting out or shrink it in battle; the switched-off rule is deleted. It stops an army staying: abroad it eats from its lord's stores, and unfed men go home | high; medium on how much soldiers eat |
-| 8 | what breaks a unit and an army; how long a battle lasts | Each holds while it has fresh, steady men to put in front, and then breaks once more of its line has given way than still stands. Equals should fight two to four clashes; a charge or long odds can end it in one. Every block stands or runs for itself. Tiredness breaks only men with nobody behind them. No bonus for the trapped | high on the rule; medium to low on the whole: it cures heavy foot, does nothing for deep pikes, and light foot also need the killing refitted |
-| 9 | the order of building the rest of the movement audit | The rule of question 8 with a first fitting of how fast men die, then commanders who send in reserves; then room to manoeuvre, one true front, men who turn and support one another; wrapping round and relief last | high on what comes first; medium after |
-| 10 | may a march carry its lord or a court along | Only those who serve go: soldiers, their officers and people sworn to the one marching. Lords, families and ministers stay unless they choose to go; a player who serves is asked | high |
-| 11 | who may declare a war | Only a power's head commits it. Anyone with a post in it may call for war, and the head must answer. A lord refused may ride out on their own quarrel with their own men, and answers for it | high; medium on how often heads agree |
+| # | question | decision | how sure | the critic: holds, or the correction that governs |
+|---|---|---|---|---|
+| 1 | what a person of name is worth beside soldiers; does a town defend itself | One fighter, bringing only the men who follow them. Every held town is defended by its own people on its own walls; taking one needs an army | high, high | **corrected:** A faction occupies a town only when its soldiers have marched in, and an army that wins a town is asked that day whether to keep it, hold it or leave. |
+| 2 | how long a wound lasts, what it stops, may a battle kill | One step better each whole season (near death, badly hurt, hurt, sound). Near death keeps you in bed. A battle never kills someone of name (Jordan, ED-898); the beaten may be taken prisoner. At most one lasting mark, from a fight to the death | certain on death; high on mending; medium on capture | holds as written |
+| 3 | what a war is for | Name what you want: a place, or a person who wronged you. Your enemy is whoever holds it. When it is won, both sides' leaders are pressed to make peace, and decide. No war on a power without land | high; medium on which places may be named | **corrected:** When the one who declared dies, the heir takes the war on, and if it was over a wrong done to the dead person the heir is asked at once whether to make peace. |
+| 4 | two enemy armies meet on a road | They fight there, in the open, for no land. Either commander may turn back instead | high | holds as written |
+| 5 | a drawn or beaten army is home the same day | Keep it (ruled for draws, extended to defeats). It comes home tired and does not march again that season | certain for draws, high for defeats | **corrected:** A beaten army whose own town has just been lost goes to the nearest town its side still holds. |
+| 6 | may Altonia conquer | No, by Jordan's ruling: envoys, trade and money, no armies for now. Nor can the realm march on Altonia. No rule names it: a march needs men, and may only aim at land in the realm | certain; high | holds as written |
+| 7 | does an empty store hold an army back | It does not stop an army setting out or shrink it in battle; the switched-off rule is deleted. It stops an army staying: abroad it eats from its lord's stores, and unfed men go home | high; medium on how much soldiers eat | **corrected:** Lords must first be able to take grain from their towns, and B5's harvest must be found again with armies eating. |
+| 8 | what breaks a unit and an army; how long a battle lasts | Each holds while it has fresh, steady men to put in front, and then breaks once more of its line has given way than still stands. Equals should fight two to four clashes; a charge or long odds can end it in one. Every block stands or runs for itself. Tiredness breaks only men with nobody behind them. No bonus for the trapped | high on the rule; medium to low on the whole: it cures heavy foot, does nothing for deep pikes, and light foot also need the killing refitted | **corrected:** Keep the unit's own breaking point of 15 to 30 per cent losses beside the new rule, and let an unused reserve hold an army only until the next lull, when it goes in or the army leaves. |
+| 9 | the order of building the rest of the movement audit | The rule of question 8 with a first fitting of how fast men die, then commanders who send in reserves; then room to manoeuvre, one true front, men who turn and support one another; wrapping round and relief last | high on what comes first; medium after | **corrected:** Say that tiring under attack from two sides is already built, and land it with step 1 or say why not. |
+| 10 | may a march carry its lord or a court along | Only those who serve go: soldiers, their officers and people sworn to the one marching. Lords, families and ministers stay unless they choose to go; a player who serves is asked | high | holds as written |
+| 11 | who may declare a war | Only a power's head commits it. Anyone with a post in it may call for war, and the head must answer. A lord refused may ride out on their own quarrel with their own men, and answers for it | high; medium on how often heads agree | **corrected:** The head's consent is a condition for opening a war and not for its going on; and a peace must be able to end a private quarrel as well as a war. |
 
-### C: People, houses and power (decided, not yet challenged)
+### C: People, houses and power (decided and challenged)
 
 `claude/rulings-c-1798319027` at `626931b0b`, `open_rulings/decisions_c.md`. Whether the game does them: no; nothing is built.
 
-| # | question | decision | sure? |
-|---|---|---|---|
-| 1 | Who takes the lands of a great house with no heir | The house's own officers may claim the empty seat, and whoever wins the seat takes the lands with it. No outsider may fill it while an officer of the house lives. | high on the rule, medium on how often it is contested |
-| 2 | Who may admit someone to a faction | Its head, or an officer trusted to fill posts, when the person asks in person or is asked. They say yes unless they think ill of the person, who must first lay down any post held for another faction. | high |
-| 3 | What a ripe plot allows | A motion to take the post away, on a named day, with the plot's members as its votes. No murder is added. | high on the form, medium on timing |
-| 4 | Whether new people of name rise from the crowds | Yes. Whoever may fill an empty post can raise someone from the people of the place. Nobody appears unless someone chooses to raise them. Jordan ruled the wider cast in November (A-44). | high |
-| 5 | How a king is called to account | A member of Parliament the King has wronged, and who got no redress in a season, may move to unseat them. Parliament votes and the Church must agree; then the throne is empty and the King yields or fights. | high, medium on the last step |
-| 6 | Whether private wants drive what people do | Yes. Everyone opens the season with their own want. It counts for more than the call of office and less than a wrong just done to them. First, every want must be about the right person or place; today they are not. | high, medium on the opening turn |
-| 7 | Whether a fight to a yield may kill | Never in a duel on agreed terms. In an arrest or in self-defence, seldom, since nobody agreed to terms there. | high, medium on the number |
-| 8 | Whether the Crown is meant to buy off its enemies with offices | No. A ruler's own people come first and an enemy in arms last, behind a stranger. To buy an enemy off, the post is the price in a peace. | high |
-| 9 | What breaks a tie between equally good choices | Reason first: each form of an act is offered only where it makes sense. What is still equal is settled by chance, the same way every time for the same world. List order never decides. | high, medium on the list of reasons |
+| # | question | decision | sure? | the critic: holds, or the correction that governs |
+|---|---|---|---|---|
+| 1 | Who takes the lands of a great house with no heir | The house's own officers may claim the empty seat, and whoever wins the seat takes the lands with it. No outsider may fill it while an officer of the house lives. | high on the rule, medium on how often it is contested | holds as written |
+| 2 | Who may admit someone to a faction | Its head, or an officer trusted to fill posts, when the person asks in person or is asked. They say yes unless they think ill of the person, who must first lay down any post held for another faction. | high | holds as written |
+| 3 | What a ripe plot allows | A motion to take the post away, on a named day, with the plot's members as its votes. No murder is added. | high on the form, medium on timing | **corrected:** A plot ends when its target is dead or out of the post, a new one may then be laid against the next holder, and a carried motion needs no further roll. |
+| 4 | Whether new people of name rise from the crowds | Yes. Whoever may fill an empty post can raise someone from the people of the place. Nobody appears unless someone chooses to raise them. Jordan ruled the wider cast in November (A-44). | high | holds as written |
+| 5 | How a king is called to account | A member of Parliament the King has wronged, and who got no redress in a season, may move to unseat them. Parliament votes and the Church must agree; then the throne is empty and the King yields or fights. | high, medium on the last step | holds as written |
+| 6 | Whether private wants drive what people do | Yes. Everyone opens the season with their own want. It counts for more than the call of office and less than a wrong just done to them. First, every want must be about the right person or place; today they are not. | high, medium on the opening turn | **corrected:** First stop people giving up aims to use up their letters, and call the order of the weights a session's proposal. |
+| 7 | Whether a fight to a yield may kill | Never in a duel on agreed terms. In an arrest or in self-defence, seldom, since nobody agreed to terms there. | high, medium on the number | **corrected:** Someone who fails in an attack on a guarded person is caught and lives; the three in ten is for arrests and for a victim defending themself alone. |
+| 8 | Whether the Crown is meant to buy off its enemies with offices | No. A ruler's own people come first and an enemy in arms last, behind a stranger. To buy an enemy off, the post is the price in a peace. | high | **corrected:** Mend it where it arises: a deed belongs to whoever did it, for every deed and not only appointments. |
+| 9 | What breaks a tie between equally good choices | Reason first: each form of an act is offered only where it makes sense. What is still equal is settled by chance, the same way every time for the same world. List order never decides. | high, medium on the list of reasons | **corrected:** Give reasons for the ways of questioning and teaching too, not only agreements, challenges and decrees. |
 
-### D: The season, word and the player's seat (decided, not yet challenged)
+### D: The season, word and the player's seat (decided and challenged)
 
 `claude/rulings-d-1798319027` at `7a2a7a1e` (question 11 revised), `open_rulings/decisions_d.md`, final at fifteen questions (13 to 15 added by the coordinator). Whether the game does them: no; nothing is built.
 
-| # | question | decision | sure? |
-|---|---|---|---|
-| 1 | A word in passing to an office holder | You may speak in passing to anyone who does not stand above you. Someone whose office outranks yours must be asked for a meeting. | high |
-| 2 | Courts that decide little | A court is called to hear something, and all it concerns are told in time, the accuser included. It is heard on that day only; whoever brought it speaks before anyone rules; a judge alone in the room decides nothing. | high on the causes; medium that it is enough |
-| 3 | Judging a party on the road | Riding away does not save you: the court of the place you left may rule without you if word of it reached you. A prison sentence on someone absent makes them wanted, not held. | high; medium on the summons test |
-| 4 | Public news | What is announced to the realm goes out by riders and is told in each town the day they arrive. Everyone in the town hears it; nobody rolls to notice. | high on one speed and no roll; medium on the pace |
-| 5 | Agreements drawn up while the other side is away | Writing up terms alone is a written piece, not a meeting, and binds only the offer. An agreement is made when both are there: the paper changes hands in that meeting. | high |
-| 6 | Which acts ask that both be there | What is done to someone's person, taken from their hands or said to their face needs both there; what is done by paper or office travels. Arrest and questioning already comply; seizing a paper and speaking at court do not. | high |
-| 7 | Late arrivals | On an open road, in good health, you arrive on the day you reckoned. Badly hurt, or crossing an enemy's land, you may be a week late, and are told why. | high that easier odds are no cure; medium-high on the replacement |
-| 8 | The three assumptions in #927 | (a) Widened: whatever a person has put to you comes first, then what stands open and is yours to settle. (b) Changed: you learn at once that a letter was sent, and its outcome when word comes back. (c) Confirmed: crowds cannot be played. | high |
-| 9 | What is shown before choosing; what a refusal says | You see what your character believes they can do. What they believe they cannot is folded away with the reason; what they do not know is offered and says what it hangs on. A refusal always says what was short. | high |
-| 10 | Rooms or panels; the first screen | You will walk through places in the end, but start from a page showing the place you are in: who is there, what waits on you, your plan and Continue. A room is how a day spent about a place is drawn. | high on the order |
-| 11 | How long a season may take | After you press Continue the game is back within ten seconds, in season ten as in season one. The others choose while you decide, and repeated sums go. If a long game is still too slow, people forget the details of old deeds that never touched them, and keep what they think of one another. Nobody is made simpler and no news is withheld. | high on where the time goes; medium that it holds past season 5 |
-| 12 | The audit's "settled unless you object" | Ten lines checked: four stand, five stand with a correction, one is too narrow (everyone of name is asked before a march takes them, not only the lord). None contradicts a ruling. | high; medium on the two-season wait |
-| 13 | Threadwork: the time a working takes, and what the Leap risks | One day for each Leap, in person; a great working is several Leaps. You risk yourself, not your life: nothing in a sound place working with the grain; more where the place is torn, the work goes against the grain, the thing is large or you stay under. It stays held, as Jordan ruled; only "when" is left to them. | high on what is ruled and on a day; the sizes are unmeasured |
-| 14 | The player's turn: what to leave undone | The principle stands (Jordan's `A-48`); the scene generator does not. Three lists of real things: what waits on you, what calls for you, what you want. Each says what it costs; at the season's end you hear what came of those you let pass. | high for rulers; medium for people with no office, on whom little calls today |
-| 15 | How the other people choose | No two-step draw: nothing important is crowded out any more, and what and with whom is already settled first. What is missing is the second step, so people settle on one way of doing a thing, the best to them, and chance decides only between equals. | high on both measurements; medium that it makes better stories until the ways are worth different things |
+| # | question | decision | sure? | the critic: holds, or the correction that governs |
+|---|---|---|---|---|
+| 1 | A word in passing to an office holder | You may speak in passing to anyone who does not stand above you. Someone whose office outranks yours must be asked for a meeting. | high | holds as written |
+| 2 | Courts that decide little | A court is called to hear something, and all it concerns are told in time, the accuser included. It is heard on that day only; whoever brought it speaks before anyone rules; a judge alone in the room decides nothing. | high on the causes; medium that it is enough | **corrected:** Say what a court does if the accuser was told and stays away: it rules on the papers, or sends the case off. |
+| 3 | Judging a party on the road | Riding away does not save you: the court of the place you left may rule without you if word of it reached you. A prison sentence on someone absent makes them wanted, not held. | high; medium on the summons test | holds as written |
+| 4 | Public news | What is announced to the realm goes out by riders and is told in each town the day they arrive. Everyone in the town hears it; nobody rolls to notice. | high on one speed and no roll; medium on the pace | holds as written |
+| 5 | Agreements drawn up while the other side is away | Writing up terms alone is a written piece, not a meeting, and binds only the offer. An agreement is made when both are there: the paper changes hands in that meeting. | high | holds as written |
+| 6 | Which acts ask that both be there | What is done to someone's person, taken from their hands or said to their face needs both there; what is done by paper or office travels. Arrest and questioning already comply; seizing a paper and speaking at court do not. | high | holds as written |
+| 7 | Late arrivals | On an open road, in good health, you arrive on the day you reckoned. Badly hurt, or crossing an enemy's land, you may be a week late, and are told why. | high that easier odds are no cure; medium-high on the replacement | holds as written |
+| 8 | The three assumptions in #927 | (a) Widened: whatever a person has put to you comes first, then what stands open and is yours to settle. (b) Changed: you learn at once that a letter was sent, and its outcome when word comes back. (c) Confirmed: crowds cannot be played. | high | holds as written |
+| 9 | What is shown before choosing; what a refusal says | You see what your character believes they can do. What they believe they cannot is folded away with the reason; what they do not know is offered and says what it hangs on. A refusal always says what was short. | high | holds as written |
+| 10 | Rooms or panels; the first screen | You will walk through places in the end, but start from a page showing the place you are in: who is there, what waits on you, your plan and Continue. A room is how a day spent about a place is drawn. | high on the order | holds as written |
+| 11 | How long a season may take | After you press Continue the game is back within ten seconds, in season ten as in season one. The others choose while you decide, and repeated sums go. If a long game is still too slow, people forget the details of old deeds that never touched them, and keep what they think of one another. Nobody is made simpler and no news is withheld. | high on where the time goes; medium that it holds past season 5 | **corrected:** Count C4's newcomers in the sum, and when a deed is forgotten keep the opinion at its faded strength and leave it open to forgiveness. |
+| 12 | The audit's "settled unless you object" | Ten lines checked: four stand, five stand with a correction, one is too narrow (everyone of name is asked before a march takes them, not only the lord). None contradicts a ruling. | high; medium on the two-season wait | holds as written |
+| 13 | Threadwork: the time a working takes, and what the Leap risks | One day for each Leap, in person; a great working is several Leaps. You risk yourself, not your life: nothing in a sound place working with the grain; more where the place is torn, the work goes against the grain, the thing is large or you stay under. It stays held, as Jordan ruled; only "when" is left to them. | high on what is ruled and on a day; the sizes are unmeasured | **corrected:** Say "not ruled", not "Jordan has kept it". |
+| 14 | The player's turn: what to leave undone | The principle stands (Jordan's `A-48`); the scene generator does not. Three lists of real things: what waits on you, what calls for you, what you want. Each says what it costs; at the season's end you hear what came of those you let pass. | high for rulers; medium for people with no office, on whom little calls today | **corrected:** The third list is empty for many people until C6's repair lands, and event cards will not fill it. |
+| 15 | How the other people choose | No two-step draw: nothing important is crowded out any more, and what and with whom is already settled first. What is missing is the second step, so people settle on one way of doing a thing, the best to them, and chance decides only between equals. | high on both measurements; medium that it makes better stories until the ways are worth different things | **corrected:** Settle on one way, but draw it by how much each appeals; keep the draw that lets a less likely suspect sometimes be named. |
 
 Two hole-register rows, as D finds them:
 
 - `H-493` (the `oblige` flood) is out of date: the act is now offered only for offices of one's own faction. D closes it as met. What remains is that the way of an act is never chosen.
 - `H-1596` was misfiled when it was named to D with the question on how people choose: it is about whether acts record what caused them.
 
-### B: Land, food, unrest and endings (decided, not yet challenged)
+### B: Land, food, unrest and endings (decided and challenged)
 
 `claude/rulings-b-1798319027` at `1ffadac29`, `open_rulings/decisions_b.md`. Whether the game does them: no; nothing is built. Its seven faults found on the way are rows in `issues/` (search `id_index.md` for `B-found`).
 
-| | question | the decision, in short | how sure |
-|---|---|---|---|
-| 1 | Does worked land keep itself, do people mend storm damage, what does a storm cost | Land with all its hands does not wear; short of hands it wears in proportion. A storm takes a fifth of what a harbour has, every time, and the townspeople mend it | high; medium on how fast they mend |
-| 2 | What a won riot takes from the ruler | The town stops answering its lord (no soldiers, no takings, no orders) until he grants what it asked, or it is fed two seasons running, or his men stand in it. When all of a province's towns have risen, nobody holds the province | high; medium on the province step |
-| 3 | What a failed riot costs the crowd | Its chance, not its life. A town may rise only if hungry now and refused or ignored by its lord, once for each hunger, and is hurt only if soldiers put it down. Walls no longer count against a riot | high |
-| 4 | What a hungry town may ask, and who hears requests when the King is away | The one thing that answers the recorded cause of its hunger: open the road, mend the harbour or field, or take nothing for a year. The lord answers by letter. A matter that needs a sitting is heard by whoever the King set over that land; if nobody, it waits and is held against him | high; medium on hearing |
-| 5 | Should towns grow more, and by what rule | Yes, a fifth more (48 grain, from 40), but two things first: stop taking 10,000 farmers off the fields for 225 soldiers (a fault), and let a town grow only on a year's food in store. The rule is the smallest harvest at which a peaceful realm holds steady and still grows | high on the fault, the limit and the rule; medium on 48 |
-| 6 | Can the story end in collapse; how an ending is told | Only when nobody is left living in any town. Short of that, decline is a chapter. Every ending is told from where the person stands, in four parts, never as won or lost. Burning towns no longer shortens the way to peace | high on the telling; medium on collapse |
-| 7 | Is decline wanted; what is a healthy long game | No. Left in peace the realm holds steady; everything lost can be regained, a razed town included. Eight readings define health | high; medium on the bounds |
+| | question | the decision, in short | how sure | the critic: holds, or the correction that governs |
+|---|---|---|---|---|
+| 1 | Does worked land keep itself, do people mend storm damage, what does a storm cost | Land with all its hands does not wear; short of hands it wears in proportion. A storm takes a fifth of what a harbour has, every time, and the townspeople mend it | high; medium on how fast they mend | **corrected:** Missing hands and storms feed the draw A-54 ruled, with the steward's skill in it; they do not replace it. |
+| 2 | What a won riot takes from the ruler | The town stops answering its lord (no soldiers, no takings, no orders) until he grants what it asked, or it is fed two seasons running, or his men stand in it. When all of a province's towns have risen, nobody holds the province | high; medium on the province step | **corrected:** A rising ends when the thing it rose over is granted or has been gone two seasons, not after "two seasons without hunger"; the order that grants it is never blocked; and a lost province comes back by a grant or a march, never by waiting. |
+| 3 | What a failed riot costs the crowd | Its chance, not its life. A town may rise only if hungry now and refused or ignored by its lord, once for each hunger, and is hurt only if soldiers put it down. Walls no longer count against a riot | high | **corrected:** "Hungry now" must mean the crowd's own empty stomach, and the text must say that hunger is the only cause of a *riot*, not of a rising. |
+| 4 | What a hungry town may ask, and who hears requests when the King is away | The one thing that answers the recorded cause of its hunger: open the road, mend the harbour or field, or take nothing for a year. The lord answers by letter. A matter that needs a sitting is heard by whoever the King set over that land; if nobody, it waits and is held against him | high; medium on hearing | **corrected:** The same hunger test; and "take nothing for a year" is worth nothing to a town until lords can take. |
+| 5 | Should towns grow more, and by what rule | Yes, a fifth more (48 grain, from 40), but two things first: stop taking 10,000 farmers off the fields for 225 soldiers (a fault), and let a town grow only on a year's food in store. The rule is the smallest harvest at which a peaceful realm holds steady and still grows | high on the fault, the limit and the rule; medium on 48 | holds as written |
+| 6 | Can the story end in collapse; how an ending is told | Only when nobody is left living in any town. Short of that, decline is a chapter. Every ending is told from where the person stands, in four parts, never as won or lost. Burning towns no longer shortens the way to peace | high on the telling; medium on collapse | **corrected:** The line on prisoners in a peace must cover every prisoner of that war, not only those under sentence. |
+| 7 | Is decline wanted; what is a healthy long game | No. Left in peace the realm holds steady; everything lost can be regained, a razed town included. Eight readings define health | high; medium on the bounds | holds as written |
 
 Build order the session gives: the soldier count, the land rule, the riot rules, the limit on growth and the harvest, then petitions, what a won riot takes, endings and the readings.
 
-### The coordinator's points for the critic
+### What the critic found between the decisions
 
-In `open_rulings/running_list.md` on `claude/open-rulings-1798319027`, "For the critic over decisions A to D": among them, A8 against ED-MB-0031, A-61 and Jordan's ten statements; a town defended by its own people against whether wars then take anything; D7 against A-24; D2 against A-139; C5 against A-24; the joins between A1 and B2, A2 and C7, A3 and D, A7 and B.
+1. **Refusal makes riot pointless.** The strife content lets a town whose petition failed simply stop serving its lord. That wins everything a won riot wins, with no roll, no injury and no failure (B3's riot fails about 65 times in 100). No sensible town would riot, and a whole province could be lost with nothing ever at risk. *Smallest cure:* refusal shuts the same three doors, but a province is lost at once only by won riots; by refusal, only when all its towns have refused for two full seasons unanswered. Riot is then quick and risky, refusal slow and safe. This also protects the Church's one-town province. A refusal should be offered beside carrying the plea higher or letting it lie, and pass the same check as before, since J-6 says revolt must be "just ... possible".
+2. **Three papers end a rising three ways.** B2: when it is granted "what it asked for". Refusal: "any grant ends it". The list of up to three asks: "granting some leaves the rest open". *Cure:* the rising ends when the ask that answers its cause is granted; the others stay open as complaints. For hunger that first ask is B4's one remedy. A petition carries only asks its reader can grant; another lord's part is another petition.
+3. **Triggers other than hunger fit B3**, once it says riot and not rising. One older ratified line (ED-WR-0024, "gathering by petition and riot") allowed riot over other wrongs. It is not built, was made on delegation, and is replaced by refusal; the new row should say so.
+4. **A quarrel may lapse.** The strife content keeps the rule that a quarrel ends "by an act ... and never by a clock". Jordan overruled that on 7 December (J-2, in a session's wording: a strand "may end by lapse as well as by terminal move"). Strike the rule.
+5. **A8 against ED-MB-0031, A11 against A-20, D15 against R-08, C4 against D11:** in the table.
+
+**Whole chains, followed by hand.** *Hunger, petition, refusal, riot, loss, war, peace* closes once hunger is read rightly and changes 4 to 6 are made. *Wrong, plot, motion, vote, lost office* closes with C3's repair. *Call, refusal, private march, capture, claim, peace* breaks at the end: no peace fits a private quarrel. *A king called to account* closes. *An heirless house* closes. One loop runs down and never recovers: lords' stores (A7). None runs away, though land won by private marches needs the watch A11 puts on it.
+
+The four gaps no decision covers are rows in `issues/`: `FOOD-066`, `WAR-137`, `WAR-138`, `WLD-071`.
 
 ## Requirements the coordinator has set on workplan v19
 

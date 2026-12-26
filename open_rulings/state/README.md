@@ -5,8 +5,14 @@ nothing. It is never merged to `main`.
 
 ## Status of this collection
 
-Complete but for one thing: the critic's verdict on decisions A to D. Until it arrives they stay marked "decided, not
-yet challenged", and A may still be amended on two battle faults. Both verification files are merged and their verdicts
+Complete. The critic's verdict on decisions A to D is in (`rulings.md` section 7): 20 hold as written and 22 hold with
+a correction, which governs; none fails. (The verdict folder's own README says 19 and 23; its table counts 20 and 22.)
+Decision A may still be amended on two battle faults.
+
+**Row ids are fixed from commit `523c30fe8`:** rows are added at the end of a file, never renumbered. Do not rebuild the
+issue files.
+
+Both verification files are merged and their verdicts
 govern: V1 (war to houses) and V2 (choice, feelings, news, land, world build, saving, measuring tools), each checked by
 running the game. The strife and deck content is the first part of `proposals.md`, ruled in by Jordan. The 65 rulings
 found in no ledger are in `rulings.md` section 9.
@@ -22,12 +28,12 @@ Look things up in `issues.md` (the list of files), `id_index.md` (any original i
 
 ## Counts
 
-**1103 rows went in; 952 distinct rows came out.** Nothing was dropped: a merged row keeps every id and source
-and shows the other wordings. 639 of the distinct rows are about the game (80 of them break play); the rest are tests
+**1107 rows went in; 956 distinct rows came out.** Nothing was dropped: a merged row keeps every id and source
+and shows the other wordings. 643 of the distinct rows are about the game (81 of them break play); the rest are tests
 and tooling (116), code tidiness (154) and record-keeping (43). 258 distinct rows were written
 down nowhere else before this collection.
 
-Checked: 425 unchecked, 350 true, read, 115 true, run, 10 partly true, 22 changed, 12 fixed, 11 closed as false, 3 already decided, 2 not settled, 2 in hand.
+Checked: 425 unchecked, 352 true, read, 117 true, run, 10 partly true, 22 changed, 12 fixed, 11 closed as false, 3 already decided, 2 not settled, 2 in hand.
 
 **Audit findings carried, row by row** (every finding id was found by script; look one up in `id_index.md`):
 
@@ -44,7 +50,7 @@ Checked: 425 unchecked, 350 true, read, 115 true, run, 10 partly true, 22 change
 | findings_story.md | 14 | 14 |
 | total | 152 | 152 |
 
-The merged audit report's 13 decisions have been decided, not yet challenged, elsewhere (`rulings.md` section 7).
+The merged audit report's 13 decisions have been decided and challenged elsewhere (`rulings.md` section 7).
 
 ## The most serious things
 
@@ -79,7 +85,7 @@ them. **They are listed by subject, not ranked.**
 
 ## What is in hand elsewhere
 
-One critic over all four decision files; thinning the tests and
+Thinning the tests and
 explaining the 28 failures on `main`; making the season faster.
 
 ## What was not checked, and how far to trust this

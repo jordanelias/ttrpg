@@ -2561,3 +2561,7 @@ Row prefixes name the file in `issues/`. Search this file for an id.
 | X-10 | TOOL-027 (tools), TOOL-075 (tools) |
 | X-11 | CRT-080 (courts) |
 | X-12 | REC-008 (records) |
+| GAP-1 | FOOD-066 (food) |
+| GAP-2 | WAR-137 (war) |
+| GAP-3 | WAR-138 (war) |
+| GAP-4 | WLD-071 (world) |
