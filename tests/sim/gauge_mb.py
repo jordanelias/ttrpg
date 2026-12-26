@@ -1103,17 +1103,17 @@ def _applied(cfg, ctl=None):
         if cfg['fortune_sigma']:
             real_vector, per_step = contact_draw.contact_vector, config.SIGMA_PER_D
             lvl = {}
-            def fortune_vector(*a):
+            def fortune_vector(*a, **kw):
                 atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_front, a_share, fight_a, exposure_d, levels_d = a
                 plant = str(ctl.get('plant'))
                 if plant.startswith('fortune_one_side') and unit_a.faction != 'A':
-                    return real_vector(*a)
+                    return real_vector(*a, **kw)
                 k = (rngsource.get().key, getattr(unit_a, '_bout', 0), unit_a.faction)
                 if k not in lvl:    # one draw a side a bout; the level is the draw's sigmas read as skill steps
                     z = draw.seeded(draw.H2(k[0], f"fortune|{k[1]}|{k[2]}")).normal(0.0, 1.0)
                     lvl[k] = (abs(z) if plant == 'fortune_one_side' else z) * cfg['fortune_sigma'] / per_step   # the plant: side A's level only, and never a bad one
                     _COUNT['fortune'] += 1
-                return real_vector(atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_front, a_share, fight_a, exposure_d, tuple(levels_d) + (lvl[k],))
+                return real_vector(atom_d, unit_d, d_cells, d_share, atom_a, unit_a, a_cells, a_front, a_share, fight_a, exposure_d, tuple(levels_d) + (lvl[k],), **kw)
             put(contact_draw, 'contact_vector', fortune_vector)
         if ctl.get('plant') == 'obey_success':
             real_obey = contact.obey
