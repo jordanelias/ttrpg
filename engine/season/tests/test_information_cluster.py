@@ -684,7 +684,9 @@ def test_20iii_every_sheet_the_populated_realm_makes_says_what_its_holder_holds(
             continue
         checked += 1
         holder = held.subject
-        assert [c.value for c in _content_claims(w.persons[holder], rec.id)] == [
-            content_value(rec.subject_matter)], (holder, rec.id)
+        # v17 M.C: one claim for each day he learned it: he who drew it up on day 4 and examined it on day 64 holds it twice, and says the same both times
+        said = _content_claims(w.persons[holder], rec.id)
+        assert said and all(c.value == content_value(rec.subject_matter) for c in said), (holder, rec.id)
+        assert len({(c.when, c.lap) for c in said}) == len(said), (holder, rec.id, "one Event was deposited twice")
     assert checked + skipped == len(sheets), (checked, skipped, len(sheets))
     assert checked >= 1, (checked, skipped, len(sheets))  # the loop saw a sheet (no count pin)
