@@ -28,7 +28,7 @@ from ..data.rosters import (CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVE
 from types import SimpleNamespace
 from typing import Any, Optional
 from ..data.matrix import Step, matrix_row
-from ..data.requires import CLAUSE_STEM, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
+from ..data.requires import CLAUSE_STEM, HEARING_KEY, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
 from ..data.verbs import (COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
                           PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, social_roll_verbs)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
@@ -48,7 +48,7 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, occasioned_by, place_of, something_new
+from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, docketing_event_of, filings, occasioned_by, place_of, something_new
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -416,6 +416,10 @@ def _opening_of(w: "World", a: Act, occ, thing: str) -> list:
     that man's last `body.changed` or nothing, not the warrant or the need."""
     if not w.fixtures.get("standing_occasion_cause"):
         return []
+    # HEAR/2: A RULING ON A MAN HIS QUESTION WAS NOT ABOUT IS PROMPTED BY WHAT PUT THE CHOSEN PAPER BEFORE HIS ROOM: the docketing names the paper and not the man, so no roster row on `Party` could find it.
+    if (paper := a.payload.get(HEARING_KEY) if isinstance(a.payload, dict) else None) is not None:
+        docked = docketing_event_of(w, paper)
+        return [docked] if docked is not None else []
     carried = [c for r, c in occ.classes if r == thing]
     row = VERB_TABLE.get(a.verb)
     forms = (row.referent_class, collection_class(row.referent_class)) if row is not None and row.referent_class else ()

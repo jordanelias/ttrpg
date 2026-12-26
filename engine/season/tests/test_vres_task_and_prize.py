@@ -215,13 +215,15 @@ def test_absent_claim_removes_the_person_until_a_newer_sighting():
     control = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("telling_hearers", "known"))     # B49.04 ships `seen_since_move`; `known` is the control
     teller = hearer = None
     for pid in sorted(control.persons):
-        for c in _candidates(control, pid):
-            if c[0] == "tell" and dict(c[2]).get("to") in known_persons(control.persons[pid].ledger, pid):
+        # a man his own question names is one he may think of unseen (`opening_set`: the question's referent, not the fan this test reads), so the hearer is one no question of the teller's names
+        asked = {i for q in world_q.questions_for(w, w.persons[pid]) for row in VERB_TABLE.values() if _hears_by_presence(row) for i in q.referents_for(row.referent_class)}
+        for c in sorted(_candidates(control, pid), key=repr):        # `_candidates` is a set: unsorted, the pair picked moved with the hash seed
+            if c[0] == "tell" and dict(c[2]).get("to") in known_persons(control.persons[pid].ledger, pid) and dict(c[2])["to"] not in asked:
                 teller, hearer = pid, dict(c[2])["to"]
                 break
         if teller:
             break
-    assert teller, "no person forms a tell at build"
+    assert (teller, hearer) == ("p_npc_002", "p_npc_073"), "the first teller and a hearer no question of his names, in id order"
     led = w.persons[teller].ledger
     on_him = lambda: [c for c in _candidates(w, teller) if _hears_by_presence(VERB_TABLE[c[0]]) and dict(c[2]).get("to") == hearer]
     assert not on_him()                                                                          # no sighting: nobody to offer it to

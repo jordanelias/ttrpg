@@ -7468,12 +7468,12 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     from .test_in10_record_operands import _hold_document
     _hold_document(w, duke, "dispensation", {"terms": "Hh", "to": ["p_mid"], "at": None, "force": None, "warrant": True},
                    rec_id="rec_wc_warrant")
-    # B27.31: `determine` forms only on a matter the judge holds docketed in his own ledger (`VerbRow.docketed_operands`; `options.py`'s `DOCKET_PREDICATES`): the question he answers is about a claim of a docketing Event.
+    # The question the Duke answers is about a claim of a docketing Event; `determine` forms on its `Party` stamp whatever the question is about (HEAR/2).
     import dataclasses
-    from ..decision.options import DOCKET_PREDICATES
+    from ..data.verbs import DOCKETING_KINDS
     from .test_u7_remit import _wronged
     _wronged(w, duke.id, "p_mid")                                          # v17 OFFER/2: `open_case` forms only on a man he holds a wrong of
-    duke.ledger.append(Claim("c_wc_docketed", duke.id, "rec_wc_dock", sorted(DOCKET_PREDICATES)[0], True, 0, "firsthand", 100, "own"))
+    duke.ledger.append(Claim("c_wc_docketed", duke.id, "rec_wc_dock", sorted(DOCKETING_KINDS)[0], True, 0, "firsthand", 100, "own"))
     # v12 B26.11 (R04.c7): `seize` declares `Warranted` and forms on that stamp alone (`world_q.papers_warranted`), so the duke's question carries it on `Hh` for the walk of its binding (this walk is about
     # BINDING, not formation; the warrant above stays the held one the fold reads).
     from ..data.verbs import WARRANTED_CLASS
