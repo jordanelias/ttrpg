@@ -67,19 +67,24 @@ TIDY or BATTLE TIDY, which take whatever is left.
 | REC-030 | The want column of npcs.yaml has had no reader since #851 although its header and exporter still describe it. | The card replaces the want column of npcs.yaml, so its header and exporter note change with it. |
 | TIDY-139 | A character's aim has three or four homes, 19 goals in the character registry are read by nothing, and the two affiliation columns … | The card rewrites the want column of npcs.yaml, the main one of the homes of a character's aim. |
 
-### QUARRELS (2)
-
-| row | what is wrong, in short | what happens to it |
-|---|---|---|
-| REC-011 | The header of the Tensions deck says the deck is off by default, but the realm builder has it on, so a builder reading the file would … | The card takes the stale comment in tensions.yaml. |
-| REC-021 | A comment in the weather deck says winter and delayed travel have no value, although roads now have days. | The card takes the stale comment in deck/weather.yaml. |
-
 ### WORDS (2)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
 | REC-042 | Two story items were never settled: whether a retry is read without regard to the verb (BR-4), and whether papers carry content (BR-5). | Whether a paper carries its content is settled where claims gain content. |
 | TOOL-085 | The chronicle focus printout asks for questions without the flows argument, so it can differ from what play asks. | The chronicle printout is in harness/chronicle.py, which the card owns. |
+
+### FIRST QUARRELS (1)
+
+| row | what is wrong, in short | what happens to it |
+|---|---|---|
+| REC-011 | The header of the Tensions deck says the deck is off by default, but the realm builder has it on, so a builder reading the file would … | The card takes the stale comment in tensions.yaml. |
+
+### QUARRELS (1)
+
+| row | what is wrong, in short | what happens to it |
+|---|---|---|
+| REC-021 | A comment in the weather deck says winter and delayed travel have no value, although roads now have days. | The card takes the stale comment in deck/weather.yaml. |
 
 ### ARGUMENT (1)
 

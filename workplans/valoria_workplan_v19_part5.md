@@ -47,7 +47,7 @@ answered by deleting the thing that can be wrong without cost, or is dropped in 
 - **Does.** Runs each of the nine requirements' own conditions on the merged tree and reports met, partly or not, with
   the command and its output. Lists every condition that does not measure its requirement's sentence, with the
   sentence, the condition, and a rewording, for Jordan's yes or no. Does not edit `requirements.yaml`; the coordinator
-  does, on his word.
+  does, on Jordan's word.
 - **Run.** Itself. Today: 3 met, 5 partial, 1 not met, on readings typed in on 18 December; the register that reports
   them runs nothing.
 - **Wrong if.** A requirement is reported met on a count above zero with no control, or on a reading older than the
@@ -100,15 +100,16 @@ answered by deleting the thing that can be wrong without cost, or is dropped in 
 - **Does.** Four things. (1) **The plan's own test** (part 1, section 2) is played by someone who has not seen the
   code, and what they said is written down as they said it. (2) **Threadwork**: before the nine are counted, Jordan is
   told that an older instruction (ED-IN-0413) would delete the thread acts at that count and a later one (ED-IN-0515)
-  keeps them as his, and is asked which; nothing is deleted without his word. (3) **What v19 did not build is carried
+  keeps them as Jordan's, and is asked which; nothing is deleted without Jordan's word. (3) **What v19 did not build is carried
   by name** to the next plan, one line each, from the list below and from LONG PLAY. (4) Point 4.
 - **Carried by name, not built in v19.**
-  - Pay and coin, and with them soldiers' arrears.
+  - Soldiers' pay and arrears, which TRADE's money makes possible.
   - A town raising its own ruler unasked; the new power that rises from land nobody has held for two seasons (GD-3).
   - Larger towns (crowds of twenty heads and not two), which touch levies and battles.
   - Threadwork: the four acts, how long a working takes, what a Leap risks (decision D13 proposes; nothing is ruled).
   - The Godot client and the port of the engine (ED-GO-0010: after the count).
-  - Character creation; styles, schools and a choice of weapon in a duel; a player fighting their own duel.
+  - Character creation; styles, schools and a choice of weapon in a duel; a player fighting their own duel or
+    playing the exchange in a court; designing a weapon or a unit from parts; choosing the words of a lie.
   - Sieges, ships, engines and the unit kinds that need a mechanism each.
   - Elected posts being elected.
   - What Altonia does instead of conquering, beyond the three envoy cards.

@@ -2,9 +2,9 @@
 
 ## Status: PROPOSED 2026-12-26 (see part 1). Resolves nothing at runtime.
 
-Eighteen cards on twelve tracks. Six of them each own one whole chain, from its first event to its last; a chain's
+Twenty-four cards on twelve tracks. Six of them each own one whole chain, from its first event to its last; a chain's
 card is not done until one reader has followed the chain by hand in one world and it has run unaided in at least two
-of three. The other twelve are the repairs the chains stand on. Rules and the form of a card are in part 2. Landing
+of three. The others are the repairs the chains stand on, the words they are read in, and the first of the deck. Rules and the form of a card are in part 2. Landing
 order in the shared files is the order of the table in part 1, section 3.
 
 The first readings of this wave are taken on the tree as wave 1 left it.
@@ -37,9 +37,9 @@ the town hears which.**
   file, so that a wrong that is not hunger can be put on paper. (3) Granting some leaves the rest open as complaints;
   the plea's own matter ends when the ask that answers its cause is granted. (4) An appeal over the nearest
   office-holder's head when the matter is that office-holder. (5) A matter that needs a sitting is heard by whoever
-  the King set over that land; if nobody, it waits and the wait is held against him, and the King is prompted to set
-  someone.
-- **Waits for.** OWN HUNGER.
+  the King set over that land; if nobody, it waits and the wait is held against the King, who is prompted to set
+  someone. Below the King a plea stops first at the territory's office (OFFICIALS).
+- **Waits for.** OWN HUNGER; for its fifth part, OFFICIALS.
 - **Wrong if.** Over eight seasons fewer than one hunger petition in four is answered either way; lords grant nearly
   everything or nearly nothing; petitions pass a quarter of all acts in any season; an ask can be granted by an act
   that would have happened anyway, so nobody chose it; or a wronged person can forgive before anything has happened
@@ -52,13 +52,13 @@ the town hears which.**
 ### RISING · track: petitions, after PLEA · L
 **The chain: a grievance is refused or ignored; the town refuses its lord, or, if hungry, riots; the rising is won,
 put down or bought off; it ends, and something is left behind.**
-- **Notice.** A town whose plea was refused, or left a season unanswered, may stop answering its lord: he can raise no
-  soldiers there, take nothing, and give its people no orders, until he grants what answers its cause or his soldiers
-  stand in it. That is slow and safe. A hungry town may instead riot: quick and risky, and if it wins the same three
+- **Notice.** A town whose plea was refused, or left a season unanswered, may stop answering its lord, who can raise no
+  soldiers there, take nothing, and give its people no orders, until they grant what answers its cause or their
+  soldiers stand in it. That is slow and safe. A hungry town may instead riot: quick and risky, and if it wins the same three
   doors shut at once. A riot put down costs the crowd its chance and not its life, and hurts it only if soldiers were
-  there. The lord is told, at a rider's pace, and sees the towns that do not answer him and what each asked.
+  there. The lord is told, at a rider's pace, and sees the towns that do not answer and what each asked.
 - **Run.** By hand, one season: a town asks, is refused, and refuses; its lord tries to raise men there and is told
-  why he cannot; he grants; next season he can. The same with a hungry town that riots and wins. Then three worlds,
+  why not; the lord grants; next season they can. The same with a hungry town that riots and wins. Then three worlds,
   twelve seasons, everyone acting: each of these at least once somewhere: a plea granted; a plea refused and dropped;
   a refusal bought off; a rising put down; a rising that holds. Today: a won riot moved the condition of one chapel
   house and nothing else; a failed riot cuts the crowd's health from 1,000 to 800 to 500 to 100; 85 of 456 riots were
@@ -124,7 +124,7 @@ told; the accuser speaks; a judge rules; the sentence fits the charge and is car
   against who held no word of the court; anybody is held who was never in one place with an officer; a winning ruling
   is refused; or a summons delayed by weather arrives after its sitting and the person is judged for not coming.
 - **Rests on.** D2 as corrected, D3, D6, D7; A-139 (a judge must not sit alone; the accuser is not barred from
-  judging); R1 row 4 ("warrant should be a thing"); v17's unbuilt cards ADJOURN, COURTS/2, COURTS/3, COURTS/4, which
+  judging); ED-SC-0098 ("warrant should be a thing"); v17's unbuilt cards ADJOURN, COURTS/2, COURTS/3, COURTS/4, which
   this card carries.
 - **Rows.** `CRT-010`, `CRT-013`, `CRT-014`, `CRT-016`, `CRT-017`, `CRT-018`, `CRT-023`, `CRT-025`, `CRT-027`,
   `CRT-036`, `CRT-037`, `CRT-039`, `CRT-064`, `CRT-086`, `WLD-053`. **Moves:** yes.
@@ -137,8 +137,8 @@ motion on a named day; it is voted; the post is taken away or the plotters are k
   it and the holder's sworn people against. Carried, the superior may strip the post with no further roll. Failed, the
   names are public and the holder holds it against each. A plot ends when its target dies or leaves the post, and a
   new one may be laid against the next holder. Someone dismissed is told if they are barred, and the bar ends with
-  the tenure of whoever made it. A king is called to account the same way: a member of Parliament he
-  has wronged, or whose plea he ignored for a season, moves to unseat him; Parliament votes; the Church must agree;
+  the tenure of whoever made it. A king is called to account the same way: a member of Parliament the King
+  has wronged, or whose plea the King ignored for a season, moves to unseat them; Parliament votes; the Church must agree;
   the King keeps life, family and duchy, and yields or fights.
 - **Run.** Three worlds, four seasons: plots laid, motions brought, carried, failed. Today: 39 living plots after two
   seasons, none with a member able to strip or claim, 31 of 39 aimed at posts nobody can take away; a dead target
@@ -166,7 +166,7 @@ march; the aim is won or not; both leaders are pressed to make peace; the peace 
 both.**
 - **Notice.** To declare war you name what you want. Your enemy is whoever holds it. Only the head of a power takes it
   to war; anyone with a post in it may call for one, and the head answers yes, no or not yet. A lord refused may drop
-  it, press, or ride out on his own quarrel with his own men, and answers for it. No war on a power with no land.
+  it, press, or ride out on their own quarrel with their own men, and answers for it. No war on a power with no land.
   The attacked hear of the war and can accept a peace. When the aim is met the leaders on both sides are pressed to
   make peace. An accepted peace ends the war between the two who made it, at once, and says what becomes of every
   prisoner of that war. If whoever declared dies, the heir takes the war on, and is asked at once whether to make
@@ -196,13 +196,12 @@ both.**
   nine calls in ten, or to none; more land changes hands by private quarrels than by war; or a power is at war
   without its head ever having agreed.
 - **Rests on.** A3 and A11 as corrected; D12, line 4; B6 as corrected (every prisoner of the war); A-20, A-103, A-74;
-  R1 row 22; ED-WR-0079 and A6 (Altonia sends envoys and no armies; no rule names it). "Press the head" exists only
+  ED-FA-0101; ED-WR-0079 and A6 (Altonia sends envoys and no armies; no rule names it). "Press the head" exists only
   against a king: against a duke, the Confessor or the Grand Master the choice is drop it or ride.
 - **Rows.** `WAR-010`, `WAR-021`, `WAR-028`, `WAR-029`, `WAR-041`, `WAR-055`, `WAR-072`, `WAR-106`, `WAR-116`,
-  `WAR-119`, `BND-007`, `BND-021`, `BND-023`, `BND-025`, `WLD-005`. **Moves:** yes.
-- **A gap this card does not close.** The Church can call for a war and cannot start one, having no soldiers. The
-  critic says it should be able to raise men in its own province as any lord can; that is content for TOWN WALLS'
-  written armies, marked for Jordan there.
+  `WAR-119`, `WAR-138`, `BND-007`, `BND-021`, `BND-023`, `BND-025`, `WLD-005`. **Moves:** yes.
+- **A gap closed elsewhere.** The Church can call for a war and cannot start one, having no soldiers. TOWN WALLS
+  writes it an army raised in its own province, as any lord may (`WAR-137`).
 
 ### AFTERMATH · track: aftermath, after NEWS · L
 **The chain: a person of name dies, an army is beaten, or a town is lost; those it touches hear of it; each has
@@ -212,7 +211,7 @@ something to do about it, and does.**
   to petition, to flee. A duke who marches into the King's home province draws an answer from the King.
 - **Run.** By hand in world 0, three times: kill a duke; beat an army; take a town. For each, who learns of it within
   thirty days and what each does in the season, beside the same world without the event. Today: after two dukes were
-  killed nobody learned of either death in two seasons and nobody claimed; a lord is not told his town has fallen;
+  killed nobody learned of either death in two seasons and nobody claimed; a lord is not told their town has fallen;
   both sides are told the field was "won". Then MEASURE's reading over three worlds: the share of acts in the last
   year that answer a great event is no lower than in the first. Control: the same events with the prompt rows
   removed.
@@ -232,6 +231,38 @@ something to do about it, and does.**
 ---
 
 ## 2. The repairs the chains stand on
+
+### OFFICIALS · track: offices · L
+- **Notice.** Under every leader there are people who deal with most of what comes to the office, more of them at each
+  rung down. A territory has its lord's office: one body, with one or two named faces, that judges local matters, so
+  a village's plea stops there first and only what is most serious climbs. The King's household (steward, marshal,
+  treasurer, spymaster, clerk) is sworn to the crown, and the cardinals to the Confessor. A leader may hand a holding
+  to a deputy or a council to govern in their stead. Each settlement and community has one representative, who is a
+  name until someone deals with them. Hearths need nobody. A leader sees one line for each official each season:
+  heard, refused, passed up, waiting; and may take any waiting matter, order the official, or dismiss them.
+- **Run.** Three worlds, one season: what reaches the King, and what stops below. Today 753 things reached the King in
+  one season, 557 asked nothing of them and about 25 were real decisions; 18 petitions were filed, one carried and
+  none decided; settlements, communities and hearths hold almost no officials. After: fewer than a hundred things
+  reach the King, at least half of village pleas are answered at the territory, and the King can find the rest in the
+  officials' lines. Control: the same worlds with the territory offices' power to judge removed.
+- **Owns.** `boot/realm.py` as it swears households and seats the territory offices; `offices.yaml` and
+  `governance_spine.yaml`; `state/gate.py`: `BENCH_BASIS`, `may_sit`; `queries/world_q.py::establishment_of`;
+  `cohorts.yaml` (a spokesman's name on each crowd; the four settlements with no crowd gain one).
+- **Its parts, in order.** (1) The territory's office and its power to judge local matters. (2) The households sworn.
+  (3) Handing a holding to a deputy or council. (4) A spokesman's name on each crowd, made a full person only when
+  dealt with, by JOINING's way of raising someone. (5) The official's line each season.
+- **Waits for.** Nothing to start. PLEA's fifth part (who hears) and LEVY wait for its first and third parts.
+- **Wrong if.** Every plea still climbs to the top; the top hears of nothing; a leader cannot look past an official;
+  the count of named people rises by more than a handful; or a season takes noticeably longer.
+- **Rests on.** Jordan, 26 December: ED-FA-0107 (officials at each rung, more lower down), ED-FA-0109 (settlements and
+  communities have one representative), ED-FA-0111 (hearths stay and need nobody), and the directions ED-FA-0106
+  (only the most critical reaches a leader), ED-FA-0108 (institutions with one or two named faces), ED-FA-0110 ("we
+  don't need a million random characters"). Older, recorded late: ED-SE-0101 (a title at every rung), ED-SE-0103
+  (generic offices from hearth to realm first), ED-FA-0104 (leaders assign others to govern their holdings). The
+  design is section 5 of `proposals/2026-12-26-detail-and-playability.md`, a recommendation, taken here.
+- **Rows.** `PLAY-27`, `PLAY-28`. **Moves:** yes.
+- **For Jordan to correct.** Who decides what is critical (as built: the official, by their own loyalties); whether a
+  matter left waiting four seasons lapses and costs the petitioner's regard.
 
 ### NEWS · track: aftermath · M
 - **Notice.** What is announced to the realm goes out by riders and is told in each town the day they arrive; everyone
@@ -253,31 +284,34 @@ something to do about it, and does.**
 - **Rows.** `KNOW-021`, `KNOW-027`, `CRT-001`, `KNOW-054`, `SEAT-008`. **Moves:** yes.
 
 ### LEVY · track: stores · M
-- **Notice.** A lord can take grain from the towns of their own land, and is told why when they cannot.
+- **Notice.** A lord can take grain from the towns of their own land, by leave of the body that governs that land for
+  them, and that body sits and answers. They are told why when they cannot.
 - **The trace the critic asked for** is in section 3 below; the card follows from it.
-- **Run.** Three worlds, one season: levies tried and taken. Today 26 of 26 and 24 of 24 refused for want of leave;
-  with leave given by hand, about two in three still fail (526 taken of 1,680). And world 0, three seasons, nobody
-  acting: the duchies' grain, today 1,040 falling to 988, 839 and 619 with nothing refilling it. After: some levy is
-  taken in every world, a lord's store rises when he takes, and a risen town can be shown to shut that door. Control:
-  the same worlds with the changed condition restored.
+- **Run.** Three worlds, one season: levies tried, leave asked, leave given, levies taken. Today 26 of 26 and 24 of
+  24 are refused for want of leave, with 16 and 18 requests for it filed and none decided in time; with leave given by
+  hand, about two in three still fail (526 taken of 1,680). And world 0, three seasons, nobody acting: the duchies'
+  grain, today 1,040 falling to 988, 839 and 619 with nothing refilling it. After: in every world some leave is given
+  and some refused within the season it was asked, some levy is taken, a lord's store rises when they take, and a
+  risen town can be shown to shut that door. Control: the same worlds with the territory's council removed.
 - **Owns.** `loop/effects_governance.py::_eff_requisition`; `rosters.yaml: consent_acts`; in
-  `queries/world_q.py`: `consented`, `needs_count`, `confirming_resolutions`, `rungs_lacking`, `seat_treasury`; the
-  `requisition` row of `verb_table.yaml`, its `licence` conjunct and its stake; `decision/options.py::_derive_operand`, `::_from_shortfall_about` (a levy is
-  netted against newer news and against what others have taken).
-- **Waits for.** HEADCOUNT.
-- **Wrong if.** Lords empty their own towns (a town levied goes hungry in more than one case in four); no levy is ever
-  refused; or a successor cannot use leave given to the seat.
-- **What changes.** (1) A levy by the holder of a land, on a town or store of that land, needs no leave. The
-  requirement of a council's count stays where it was first meant: for giving land away, and for a levy on land that
-  another lord holds. (2) Leave, where still needed, belongs to the seat and not the person, so a successor may use
-  it. (3) The odds of a levy that is allowed are found again: today it fails about two times in three whether a third
-  or the whole of a store is asked. (4) A refused levy says what was short.
-- **Rests on.** The critic's change 4 and its first gap; A7 as corrected; section 3 below; B4 (a town's remedy is
-  "take nothing from us for a year", which supposes its lord can take); ruling A-116 (a lord requisitions on what he
-  has last been told a granary holds).
-- **Rows.** `CRT-009`, `CRT-032`, `FOOD-030`, `FOOD-018`, `WAR-132`, `CHO-005`. **Moves:** yes.
-- **For Jordan to correct.** Whether a lord should need anyone's leave to take from their own towns (as planned:
-  no); the odds of a levy.
+  `queries/world_q.py`: `consented`, `needs_count`, `confirming_resolutions`, `rungs_lacking`, `seat_treasury`,
+  `matters_awaiting` (a lord is prompted to ask the body that can give leave, not their own); the `requisition` row of
+  `verb_table.yaml` and its stake; `decision/options.py::_derive_operand`, `::_from_shortfall_about` (a levy is netted
+  against newer news and against what others have taken).
+- **What changes.** (1) **The leave stays**, as ruled on delegation (ED-WR-0025, item 1). What changes is who gives
+  it and when: the council or deputy that governs the holding (OFFICIALS, part 3), heard within the season, in place
+  of one Parliament that almost never reaches it. (2) Leave belongs to the seat, so a successor may use it. (3) The
+  odds of a levy that has leave are found again: today it fails about two times in three whether a third or the whole
+  of a store is asked. (4) A refused levy says what was short.
+- **Waits for.** HEADCOUNT; OFFICIALS, parts 1 and 3.
+- **Wrong if.** No levy is taken in two of three worlds (then the question below goes to Jordan with that reading);
+  lords empty their own towns (a town levied goes hungry in more than one case in four); no leave is ever refused; or
+  a successor cannot use leave given to the seat.
+- **Rests on.** The critic's change 4 and its first gap; A7 as corrected; section 3 below; ED-FA-0104 (a leader hands
+  a holding to a deputy or council); B4 (a town's remedy is "take nothing from us for a year"); ruling A-116.
+- **Rows.** `CRT-009`, `CRT-032`, `FOOD-030`, `FOOD-018`, `FOOD-066`, `WAR-132`, `CHO-005`. **Moves:** yes.
+- **For Jordan to decide if the card's reading fails.** Whether a lord should need anyone's leave to take from their
+  own towns. Dropping the leave would overrule ED-WR-0025; the plan does not do it unasked.
 
 ### SUPPLY · track: stores, after LEVY · M
 - **Notice.** An empty store does not stop an army setting out. It stops it staying: abroad it eats from its lord's
@@ -295,37 +329,78 @@ something to do about it, and does.**
 - **Rows.** `WAR-036`, `WAR-124`, `WAR-096`. **Moves:** yes.
 
 ### FIELDS · track: land · L
-- **Notice.** Land with all its hands does not wear out; short of hands it wears in proportion. A storm takes a fifth
-  of what a harbour has, every time, and the townspeople mend it, sooner if their lord orders it. A town grows only
-  when there is a year's food in store. Left in peace, the realm holds steady.
-- **Run.** Three worlds, crowds only, 48 seasons: heads, the condition of fields and harbours, hungry towns. Today
-  with nobody acting: heads 100, 118, 106 at season 16 and 14, 44, 18 at season 36; the second storm takes 700 of a
-  harbour's 1,000. The trial read no hungry season in 60 and heads 112, 117, 116. Control: the same with each of the
-  three rules removed in turn.
-- **Owns.** `loop/matter.py`: the wear step, the growth step, `_card_site_band` (it becomes a share of what the site
-  has); `deck/weather.yaml`: the storm row; `rosters.yaml`: `cohort_moves` (the townspeople may `restore`),
-  `site_yield` (grain 40 to 48 for field and harbour), `wear_per_season` (nothing asks for repair unless its condition
-  changes something); `order_kinds.yaml`: the order to mend, offered.
-- **Its parts, in order.** (1) Wear by hands, and mending. **Missing hands and storms feed the draw ruling A-54 set,
-  with the steward's skill in it; they do not replace it.** (2) The storm as a share. (3) Growth on a year's store.
-  (4) The harvest: the smallest whole number at which a realm left in peace holds steady for twelve years and its
-  towns still grow, found by running the peaceful control. 48 is the number found before armies eat; SUPPLY's card
-  finds it again.
+- **Notice.** How much food a territory grows comes from three things a player can name: how much arable land it has,
+  the time of year, and whether the season's weather was good, ordinary or bad. The harvest comes in autumn. Soil does
+  not wear out. A town that has lost people to a levy or a plague is "short of hands" and brings in less, and says so.
+  A storm takes a fifth of what a harbour has and the townspeople mend it, sooner if their lord orders it. A town
+  grows only when there is a year's food in store. Left in peace, the realm holds steady.
+- **Run.** The famine run, three worlds, ten seasons, nobody acting, counting starving towns each season. Reported
+  today: world 0 gives 0, 0, 0, 0, 18, 14, 19, 26, 21, 26 of 41; world 2 gives 0, 0, 0, 0, 0, 17, 23, 24, 19, 19;
+  world 1 none; and none anywhere with the table of hands switched off. After: no starving town in ten seasons of
+  peace in any of the three, **and** a town that has lost half its people does go short. Then the peaceful control of
+  decision B5: crowds only, 48 seasons, heads no lower than they began. Control: each of the card's changes removed in
+  turn.
+- **Owns.** `loop/matter.py`: the wear step, the growth step, `_card_site_band`; in `rosters.yaml`: `season_terms`,
+  `season_band_factors`, `site_yield` (food), `wear_per_season`, `cohort_moves` (the townspeople may `restore`);
+  `data/fixtures.py`: `labour_mode`; `deck/weather.yaml`: the storm row; `order_kinds.yaml`: the order to mend, offered.
+- **Its parts, in order, landed as one change.** (1) The year: the same yearly total, brought in at the autumn
+  harvest. (2) Weather as good, ordinary or bad. (3) Fields no longer wear; built things that produce (a harbour) are
+  harmed only by events, and mended. (4) The table of hands is replaced by one named state, "short of hands". (5) The
+  storm as a share. (6) Growth on a year's store. (7) **The harvest is set again**: the smallest whole number at
+  which a realm left in peace holds steady for twelve years and its towns still grow, found by running; then found
+  once more by SUPPLY when armies eat.
+- **Two warnings from the report that came with the rulings.** The table of hands is what makes famine happen at all
+  today, so it cannot be removed without the harvest being set again in the same change. And the one winter setting
+  already in the code starves 27 towns in the first winter: the yearly cycle is built here from the yearly total, not
+  by switching that setting on.
 - **Waits for.** HEADCOUNT.
-- **Wrong if.** With only crowds acting a fully manned field ends lower than it began; harbours average under 800; a
-  town that lost half its people keeps fields as good as new; a hungry season comes before the twelfth year of peace;
-  or, with everyone acting over eight seasons, no town goes hungry at all.
-- **Rests on.** B1 as corrected, B5, B7 readings 1 to 3; A-54, A-56; ED-SE-0098.
-- **Rows.** `FOOD-002`, `FOOD-003`, `FOOD-006`, `FOOD-011`, `FOOD-015`, `FOOD-016`, `FOOD-009`, `FOOD-026`.
+- **Wrong if.** A hungry season comes before the twelfth year of peace; harbours average under 800; a town that lost
+  half its people brings in as much as before; with everyone acting over eight seasons no town goes hungry at all; or
+  hunger is blamed on "more mouths than food" more often than on war and bad years together.
+- **Rests on.** ED-SE-0106 (Jordan, 26 December: arable land, the year's cycle, good, neutral or adverse weather;
+  "we don't need to know about corn breeds or soil conditions"), which is later than ruling A-54's four grades of
+  weather and replaces them as far as food goes, and which removes field wear from decision B1. What stands of the
+  decisions: B1's storm and mending for harbours; B5's growth on a year's store and its rule for finding the harvest
+  (its figure of 48 was found under the table of hands with nobody acting, and is found again); B7's readings 1 to 3;
+  ED-SE-0097 (food "will interact with cohort size"); ED-SE-0098.
+- **Rows.** `FOOD-002`, `FOOD-003`, `FOOD-006`, `FOOD-011`, `FOOD-015`, `FOOD-016`, `FOOD-009`, `FOOD-026`, `PLAY-22`.
   **Moves:** yes.
-- **For Jordan to correct.** A fifth for a storm; 48; and the size of towns: 53 of 54 crowds are two heads, so a town
-  cannot shrink and dies whole. Larger towns are one card for the next plan (LAST WORD carries it), because they touch
-  levies and battles.
+- **Open with Jordan; built as recommended and marked.** Whether a town that loses people should grow less at all. As
+  built: yes, as the one state "short of hands". If no, part 4 is a deletion and the harvest is set a third time.
+- **For Jordan to correct.** A fifth for a storm; the harvest; how much arable land each territory has; and the size
+  of towns: 53 of 54 crowds are two heads, so a town cannot shrink and dies whole. Larger towns are carried by LAST
+  WORD, because they touch levies and battles.
+
+### MATERIALS · track: land, after FIELDS · M
+- **Notice.** Each territory has a level of wood and a level of iron: none, some, lots. "Lots" is a surplus to trade,
+  "some" is enough for itself, "none" must trade for it. Nothing is mined, counted in the ground, grown or run down.
+  Building something that needs iron needs iron at home or a road to it that is not cut. A smithy offers arms where
+  its territory has iron or can get it. The player reads it on the map: "no iron here".
+- **Run.** World 0: what the map says of each territory, and one building that needs iron tried in a territory with
+  none, with its road open and then cut by a war. Today mines yield counted ore and timber at a fixed five to one, wear
+  out and need crews; the five smithies can make nothing, the making act is switched off, and no fight reads "arms".
+  Control: the same building with iron at home.
+- **Owns.** In `rosters.yaml`: `matter_kinds`, `site_kinds`, `site_yield.seam`, `site_crew`, `works_cost`, `recipes`,
+  `site_endowment`; `data/fixtures.py`: the `craft` entry of `withheld_verbs`; `loop/effects_economy.py::_eff_craft`;
+  `queries/world_q.py::makeable`; `valley.yaml`. Most of this card is deletion.
+- **What becomes of pull request 909 and the smith's held card.** Closed. They offered a making act that turned
+  counted ore and timber into arms; Jordan's ruling removes the counting. What they wanted, that a smithy matters, is
+  met here by what a smithy offers.
+- **Waits for.** FIELDS (same file).
+- **Wrong if.** A player cannot say in one line why something could not be built; or cutting a road never costs anyone
+  iron in three worlds over eight seasons.
+- **Rests on.** ED-SE-0105 (Jordan, 26 December: "we can just say some territories have lots of wood and some have
+  lots of iron"). The reading that the same holds for stone, clay and the like is marked in that row as an assumption.
+  The grain needed to found a new hearth stays.
+- **Rows.** `FOOD-008`, `FOOD-019`, `FOOD-027`, `FOOD-032`, `PLAY-21`. **Moves:** yes.
+- **For Jordan to correct.** Which territories have lots, some and none.
 
 ### TOWN WALLS · track: field · L
 - **Notice.** Every held town is defended by its own people on its own walls, whether or not anyone of name is home,
   so taking one needs an army. A person of name is one fighter who brings only the soldiers on their army's paper and
-  their own guard. Nobody without men is offered a march. Each power starts with the army written for it. An army
+  their own guard. Nobody without men is offered a march. Each power starts with the army written for it, the Church among them, raised in its own province. Raising a
+  unit is one order ("a unit of this kind and size from this territory"), with no roll, and its dead are that
+  territory's dead. An army
   that wins a town is asked that day whether to keep it, hold it or leave. The townspeople's dead are written down.
 - **Run.** Three worlds, four seasons: marches that reached a target, with soldiers; towns defended; towns that
   changed hands after a battle. Today, in three seasons: 60 marches, 1 with soldiers, 47 meeting nobody; 26 of 37 held
@@ -344,12 +419,12 @@ something to do about it, and does.**
   soldiers still takes one; an army three times the defenders' number loses more storms than it wins; or an organised
   army is smaller than the unorganised muster it replaces.
 - **Rests on.** A1 as corrected; A6; ED-MB-0101 (armies are at least a thousand); A-68 (the entry is judged first);
-  R1 row 1 ("casualties would be written on both sides"); v17's unbuilt WAR/4 and ARMY/4, carried here. ARMY/4 failed
+  ED-MB-0171 ("casualties would be written on both sides"); v17's unbuilt WAR/4 and ARMY/4, carried here. ARMY/4 failed
   its own test once and was reverted (kept at `1c2164ea`); read why before starting.
 - **Rows.** `WAR-001`, `WAR-003`, `WAR-004`, `WAR-005`, `WAR-011`, `WAR-012`, `WAR-014`, `WAR-024`, `WAR-031`,
-  `WAR-039`, `WAR-063`, `WAR-064`, `WAR-065`, `WAR-092`, `WAR-121`. **Moves:** yes.
+  `WAR-039`, `WAR-063`, `WAR-064`, `WAR-065`, `WAR-092`, `WAR-121`, `WAR-137`, `PLAY-23`. **Moves:** yes.
 - **For Jordan to correct.** One townsman in ten on the walls; the armies each power starts with, the Church's and the
-  Löwenritter's among them.
+  Löwenritter's among them; whether raising a unit should take no roll (the report's recommendation, built so).
 
 ### ROAD AND HOME · track: field, after TOWN WALLS · M
 - **Notice.** Two enemy armies that meet on a road fight there, for no land; either commander may turn back instead,
@@ -435,8 +510,9 @@ something to do about it, and does.**
 - **Wrong if.** Nobody joins; more than one named person in ten changes side in a year; one house gains in every world
   while the others only lose; more posts are empty at the end than the start; newcomers hold more than a third of
   posts; or rulers raise strangers while people they like stand idle.
-- **Rests on.** C2, C4; A-44 (the wider cast, Jordan, November); R1 row 35 ("not everyone has to belong to a
-  faction"); D11 as corrected (never fewer people choosing; if the time is not met, MEMORY moves forward).
+- **Rests on.** C2, C4; A-44 (the wider cast, Jordan, November); ED-WR-0103 ("not everyone has to belong to a
+  faction"); ED-FA-0110 (no large numbers of characters nobody will meet: nobody is raised here except by someone's
+  choice, and a crowd's spokesman is a name until dealt with); D11 as corrected (never fewer people choosing; if the time is not met, MEMORY moves forward).
 - **Rows.** `BND-005`, `WLD-019`, `BND-051`, `CRT-022`, `WLD-056`. **Moves:** yes.
 
 ### OWN DEED · track: deeds · M
@@ -446,7 +522,7 @@ something to do about it, and does.**
   a stranger; a player may still name an enemy and is told what that is.
 - **Run.** MEASURE's reading on world 0: play a refusal of friendship, a lost argument and a lost duel each to both
   outcomes; today none moves what the loser thinks. And three worlds, one season: the King's appointments. Today 24
-  of 30 go to two rivals, 8 to someone at war with him that day; the trial read 9 of 28. Control: the unchanged tree.
+  of 30 go to two rivals, 8 to someone at war with the King that day; the trial read 9 of 28. Control: the unchanged tree.
 - **Owns.** `queries/person_q.py::attributed_deeds`, `::regard_parts`, `::_kind_engages`; the scoring of `confer` in
   `decision/choose.py::stance_term`; the rows of `rosters.yaml` that judge a lost contest.
 - **Waits for.** Nothing in this wave; FORMS has left `decision/choose.py`.
@@ -474,7 +550,7 @@ something to do about it, and does.**
   noticeably less; two people with opposite wants act alike; or the Duke of Varfell has still "won" before the first
   turn.
 - **Rests on.** C6 as corrected (the order of the weights is a session's proposal; Jordan's words are "smaller spans
-  hold harder"); R25; D12 line 9; R1 row 19 (an office informs the choices available; this card removes none).
+  hold harder"); R25; D12 line 9; ED-SE-0100 (an office informs the choices available; this card removes none).
 - **Rows.** `CHO-012`, `CHO-013`, `WLD-008`, `WLD-001`, `WLD-004`, `WLD-011`, `WLD-039`, `CHO-015`, `CHO-032`,
   `BND-013`. **Moves:** yes.
 - **Also owns.** `rosters.yaml: tables.alignment` (the 21 acts with no conviction cell gain one);
@@ -482,7 +558,75 @@ something to do about it, and does.**
 - **For Jordan to correct.** The seventeen wants that name nobody, each written in and marked; the weight; the
   conviction cells.
 
-### OFFERS · track: seat · L
+### MEANWHILE · track: seat · S
+- **Notice.** After Continue the game comes back sooner: the others work out what they will do while the player reads
+  and decides. If the player is quicker than the machine they see a bar that names the day. Nothing that happens
+  changes.
+- **Run.** World 0, seated, seasons 1 to 4 on the tree after SPEED: the wait after each press of Continue. Reported
+  today: about 9, 18, 25 and 30 seconds. After: only carrying out and news wait on the player, about three tenths of
+  that. Control: the fingerprint of every season is identical with and without the change
+  (`tests/test_rem31_grid_suspension.py` already holds that the order of asking cannot change the season).
+- **Owns.** `harness/play_surface.py`, the order in which the seated person and the others are asked.
+- **Waits for.** SPEED.
+- **Wrong if.** Any fingerprint differs; or the wait in season 4 is still over ten seconds.
+- **Rests on.** D11 step 1; the coordinator's card "the others choose while you decide".
+- **Rows.** None of its own: it closes the player's half of SPEED's row on a slow season. **Moves:** no. That is its
+  test.
+
+### WORDS · track: words and deck · L
+- **Notice.** What was said can be read as a sentence. A claim says who did what to whom, and where: "Arnlod Olafsson
+  says the Confessor wounded Yrsa Vossen at Grauwald." A decree says what it grants or orders and to whom: "The King
+  orders Duke Baralta to send grain to Valorsplatz." A petition says who asks, of whom, for what, and why: "The
+  people of Auerheim ask the Duke to mend the harbour; they are hungry because the storm broke it." Today the King's
+  decree to Baralta reads "Yrsa Vossen failed to forgive". The chronicle names places and
+  people, never an id or a blank, and tells a season by what led to what, not by its rarest event. A capital's fall
+  reads larger than a failed lesson. An act records what prompted it and why the person chose it.
+- **Run.** Three worlds, four seasons, the chronicle of each: lines with a blank or an id (today one line over four
+  seasons, with a blank place name and raw ids); and the share of lines a reader with no knowledge of the code can
+  restate correctly, taken on twenty lines by one reader. Control: the unchanged tree, same lines.
+- **Owns.** `telling.yaml` (the templates); `harness/chronicle.py`, `harness/act_render.py`;
+  `loop/resolve.py::_opening_of` (the prompt is looked up by the occasion's name, not its class);
+  `decision/choose.py`, only the record of the term that decided a choice; the place names and descriptions the loader
+  reads.
+- **Waits for.** Nothing. Its one line in `decision/choose.py` lands after FORMS. It is in wave 2 so that the readers
+  who follow the chains at point 2, and Jordan, read them in sentences.
+- **Wrong if.** A line names the wrong cause; or the same sentence serves two different events.
+- **Rests on.** Jordan's narrative session of 26 December; ED-IN-0352 (legible plot points; the draw itself is not
+  touched); the brief's ninth requirement.
+- **Rows.** `WLD-003`, `WLD-007`, `WLD-013`, `WLD-021`, `WLD-034`, `SEAT-004`, `SEAT-009`,
+  `WLD-031`, `KNOW-010`, `BND-012`. **Moves:** no.
+
+### DRAW · track: words and deck, after WORDS · S
+- **Notice.** Cards that can fall in one office fall about as often as cards that can fall in fourteen harbours. Some
+  seasons bring fewer than three cards. No card falls on foreign ground where nobody in the realm meets it.
+- **Run.** The draw alone, no effects, twenty seeds of forty seasons. Today the late ship falls 30 times in 40
+  seasons and the Prince's schooling once. After: every card falls between three and nine times. Control: the same
+  seeds on the unchanged tree; and the same seed twice gives the same draws.
+- **Owns.** `loop/matter.py::draw_cards` (the card is drawn before its place), `::_recently_fallen`; one new value
+  `card_rest_seasons` in `data/fixtures.py`; `PLACE_FINDERS` in `loop/matter.py` (foreign roots left out of every kind
+  of place except `seat`).
+- **Waits for.** Nothing.
+- **Wrong if.** Any card falls more than once in four seasons on average; or a season with an eligible card in every
+  family has none, in twenty seeds.
+- **Rests on.** `content/03_machinery.md` item 2. **Rows.** `WLD-012`, `WLD-025`. **Moves:** yes.
+- **For Jordan to correct.** Five seasons' rest.
+
+### FIRST QUARRELS · track: words and deck, after DRAW · S
+- **Notice.** A world may open with one of four old quarrels: the two that exist today, and *the family from
+  Skogheim* and *whose walls*, which bring acts as the game stands. Each side holds its own account.
+- **Run.** World 0 built with each of the two new quarrels, one season, beside the same season with none: for
+  *Skogheim* ten acts against none in the author's trial (the wronged person questions the Inquisitor and five others,
+  says aloud what was done, challenges and is refused). After: the same on the merged tree, with AIMS landed, so the
+  wronged person still holds the aim at the season's end. Control: the same world with the quarrel's row removed.
+- **Owns.** `deck/grievance.yaml` (two rows, with the sentences of `content/02_cards.md`); the stale comment in
+  `tensions.yaml`.
+- **Waits for.** DRAW (same session); AIMS.
+- **Wrong if.** The quarrel is forgiven on day 1; or its aim follows the person after they lose the office.
+- **Rests on.** ED-WR-0106 (Jordan, 26 December: the strife research and event decks go into v19); ED-WR-0077 (one a
+  world, at the start); `content/02_cards.md` section 5 ("load two now, five later").
+- **Rows.** `WLD-062`. **Moves:** yes, every world that draws one.
+
+### OFFERS · track: seat, after MEANWHILE · L
 - **Notice.** The list shows what your character believes they can do. What they believe they cannot is folded away
   under "you cannot", with the reason. What they do not know is offered and says what it hangs on: "needs 10 grain at
   Auerheim; you do not know what is there". The chance shown is the chance of doing it well once allowed. A refusal
@@ -511,37 +655,40 @@ something to do about it, and does.**
 
 ## 3. Why a lord's levy needs the leave of a council that never sits
 
-The critic asked the planner to trace this before choosing. Read in the code on `main` at `303638db`.
+The critic asked the planner to trace this before choosing. Read in the code on `main`, and run for one season at
+world 0 by a second reader.
 
-**What the code requires.** The act is `requisition`. The last of its conditions, called `licence`, asks that the
-actor hold a council's resolution naming the place levied (`verb_table.yaml`, the `requisition` row;
-`queries/world_q.py::consented`). The places that need such a count are listed in `rosters.yaml: consent_acts`:
-every settlement, territory, province, duchy and the realm. So every levy on any town needs one. A refusal on it is
-`requisition.unlicensed`, which is what all 50 refusals were.
+**What the code requires.** The act is `requisition`. The last of its conditions, `licence`, asks that the actor hold
+a council's resolution naming the place levied (`verb_table.yaml`, the `requisition` row;
+`queries/world_q.py::consented`). The places that need such a count are listed in `rosters.yaml: consent_acts`: every
+settlement, territory, province, duchy and the realm. A refusal on it is `requisition.unlicensed`, which is what all
+50 refusals were.
 
-**Why no council gives it.** Three things, each enough alone. A count that the actor's own determination made through
-the same seat is no licence ("one body names, another confirms"), and a resolution the actor determined himself never
-counts, "so no council licenses the man who sat it"; yet the lord refused is prompted to call his own council, which
-cannot grant it (`queries/world_q.py::matters_awaiting`; row `CRT-009`). Nobody can hear the King's own request
-(`CRT-005`). And a court called today mostly sits with nothing before it (`CRT-010`).
+**Why no council gives it.** Leave is a resolution for one use from the one Parliament: no town or territory council
+exists. To get it a lord must petition, the petition must be put on a court's list, the court must sit, and a judge
+must rule well; then the levy takes its own roll. In one season of world 0: 26 levies refused, 16 petitions for
+leave, none carried or listed, no judgment. Matters are listed only at a season's start. A count that the actor's own
+seat made never licenses them, yet the lord refused is prompted to call their own council (row `CRT-009`). Nobody can
+hear the King's own request (`CRT-005`).
 
-**Whether a ruling asks for it. None found does.** The requirement came in with workplan v12, item B24a.01, from a
-planning row called CR-58. Every place it is written marks it as a builder's assumption for Jordan to correct, with
-the way to undo it: the roster's note says "THE LIST IS CONTENT (Jordan's)... the row is drafted for his correction...
-[ASSUMPTION; medium; Jordan to correct; revert: `rung_kinds: []`]", and the verb row says "[ASSUMPTION; medium; Jordan
-to correct; revert: drop the conjunct and its key]". The planning note behind it says the plan "rules a cession of
-land and a requisition only", which is a plan's choice and not a ruling of Jordan's. His one answer that touches a
-levy, A-116 of 12 November, is about how a lord learns what a town's granary holds "so he can requisition it", and
-supposes that he can. On 26 December the coordinator decided, for a Church head of state, that no levy is raised by
-leave. The sixty-five unrecorded rulings hold nothing on levies or consent.
+**Whether a ruling asks for it.** Jordan ruled the mechanism: a counted vote acts through a licence ("licence by
+count", 29 October); a decree may make an act available (J-1, 7 December); "add a new very small batch to build out
+and test the licence" (7 December); "One parliament" (ED-IN-0353). **No ruling of Jordan's found says that a lord
+needs leave to take grain.** Applying the licence to a levy, on every settlement and above, was a builder's marked
+assumption (workplan v12, item B24a.01; the roster's note: "drafted for his correction [Jordan's]... [ASSUMPTION; medium; Jordan
+to correct; revert: `rung_kinds: []`]"). It was then **kept by a ruling made on Jordan's delegation and ratified**:
+ED-WR-0025, item 1, 12 December, "THE REQUISITION LICENCE STAYS", marked overrulable. So the requirement goes beyond
+Jordan's own words and is not unruled.
 
-**So the plan treats it as an assumption that did not work**, not as a ruling to be kept. Card LEVY removes the need
-for leave where a lord takes from land they hold, keeps it for giving land away and for taking from another lord's
-land, and leaves the towns their own answers: the plea "take nothing from us for a year", a paper of immunity, and
-refusal. That is the smaller change and the one the other decisions already assume. The other road, making councils
-sit and letting a body other than the lord's own grant the count, would give a realm in which every tax is voted; it
-is a different game, and it is named in part 1, section 6 for Jordan.
+**What the plan does.** It keeps the leave and makes it obtainable. Jordan's rulings of 26 December put officials and
+councils at each rung, and an older one lets a leader hand a holding to a deputy or council (ED-FA-0104). The body
+that governs a holding is then the body that gives leave to levy in it, and it sits where the lord is. That is card
+LEVY, after OFFICIALS. The other road, no leave at all on a lord's own land, is simpler and would overrule
+ED-WR-0025; it is put to Jordan only if LEVY's reading fails.
 
-*How far this was checked.* The three code sites and the two notes were opened and read. The ledgers were searched by
-word for a ruling on levies and consent, and the November answers and the unrecorded rulings were read for it; a
-ruling worded in some other way could have been missed. No season was run for this trace: the 50 refusals are V1's.
+`[CORRECTION: an earlier draft of this section said no ruling asked for the leave and had LEVY remove it. That draft
+missed ED-WR-0025. The card is changed.]`
+
+*How far this was checked.* The code sites, the two notes and ED-WR-0025 were opened and read. The season at world 0
+was run once by the second reader. "Licence by count" and J-1 are taken from that reader's quotation of their
+sources, which the planner did not open.

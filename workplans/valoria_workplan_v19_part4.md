@@ -2,9 +2,11 @@
 
 ## Status: PROPOSED 2026-12-26 (see part 1). Resolves nothing at runtime.
 
-Twenty-three cards. Strife and the deck are built in the order `open_rulings/content/03_machinery.md` gives, as the critic
+Twenty-one cards. Strife and the deck are built in the order `open_rulings/content/03_machinery.md` gives, as the critic
 adjusted it. Its items 8 and 9 (what a petition asks; a town's refusal) are already built in wave 2 by PLEA and
-RISING, because they are the middle of two chains. What remains is here.
+RISING, because they are the middle of two chains. Its item 2 (the draw) and the two old quarrels that bring acts
+today are in wave 2 as well: nothing holds them back, and Jordan ruled the deck into this plan (ED-WR-0106). What
+remains is here.
 
 **The line every card in the deck respects** (Jordan, 31 August; ED-IN-0517): change in the peninsula's society comes
 from its people's choices. Weather, sickness, torn ground and foreign powers are events that act on the world. So no
@@ -23,7 +25,7 @@ Counting acts in one arm shows nothing.
 - **Notice.** In the talk of a town two facts are shown side by side: "They have taken Askeland's brother, and the
   petition is still lying on the duke's table." A person or a crowd holding a wrong or a plea nobody answered, who
   then hears of a fresh event touching the same lord or town, is prompted to act: to ask again, refuse, plot, leave,
-  or, if hungry, riot. A false rumour works as a true one. A town whose lord takes back what he granted may answer at
+  or, if hungry, riot. A false rumour works as a true one. A town whose lord takes back what was granted may answer at
   once. The person talked about hears that they were talked about, and may ask the teller for a meeting, challenge,
   answer, forgive or open a case. A body of soldiers kept under arms more than four seasons away from its home town,
   or abroad on short rations, may ask to be sent home, and refuse if refused. Someone who resents the lord they
@@ -59,7 +61,7 @@ learns which; something follows.**
 - **Notice.** An order says what it orders: go, send, mend, attend, muster, hold. "Your decree was ignored" is said
   when the person ordered has let its time pass, not on the day it was written. Obeying can be seen in the world.
   Silence past the order's time counts as refusal and can cost a post. An order's maker can withdraw it, and it lapses
-  when its maker loses the seat. A king can order his own officers.
+  when its maker loses the seat. A king can order their own officers.
 - **Run.** Three worlds, two seasons: orders by kind, and for each whether it was obeyed, refused or ignored, as the
   giver comes to know it. Today orders say little but "go there" or "send grain", no order to mend, attend or muster
   is ever given, no record carries an order's kind so nothing can say whether it was obeyed, and the rule for silence
@@ -83,38 +85,23 @@ learns which; something follows.**
 ## 2. The deck
 
 ### QUARRELS · track: deck · M
-- **Notice.** Each world opens with one old quarrel between two named people, each holding their own account of it:
-  the toll at the ford, grain in the short year, the family from Skogheim, the Church's boundary, the jarl who was
-  passed over, whose walls, shut out of the Guild, and the two that exist today. The wronged person can put it on
-  paper.
+- **Notice.** Five more old quarrels can open a world: the toll at the ford, grain in the short year, the Church's
+  boundary, the jarl who was passed over, shut out of the Guild. With the four from wave 2 that makes nine. The
+  wronged person can put the quarrel on paper.
 - **Run.** World 0 built with each quarrel; one season each, beside the same season with none. Today only *the family
   from Skogheim* and *whose walls* bring acts (ten against none); three of the seven plant no ill will at all and none
   lets the wronged person petition. After: the holder of the office named does at least one thing more about the
   other person than in the same world without the card, for every quarrel. Then seeds 0 to 8: two different quarrels
   do not lead the same person to the same acts.
-- **Owns.** `deck/grievance.yaml` (the seven rows, with the sentences of `content/02_cards.md`); `tensions.yaml` and
-  `deck/weather.yaml` only for their two stale comments.
+- **Owns.** `deck/grievance.yaml` (five rows, with the sentences of `content/02_cards.md`); `deck/weather.yaml` only
+  for its stale comment.
 - **Waits for.** PLEA (a quarrel nobody can put on paper is a memory only); WANTS, which makes a card's own goal give
   its dislike to whoever holds the office named.
 - **Wrong if.** The aim follows the person after they lose the office; or two quarrels read alike in play, in which
   case keep the three that differ most (*Skogheim*, *the Church's boundary*, *whose walls*) and say so.
 - **Rests on.** ED-WR-0077; `content/02_cards.md` sections 1 and 5; `content/03_machinery.md` item 1.
-- **Rows.** `WLD-062`. **Moves:** yes, every world.
-
-### DRAW · track: deck · S
-- **Notice.** Cards that can fall in one office fall about as often as cards that can fall in fourteen harbours. Some
-  seasons bring fewer than three cards. No card falls on foreign ground where nobody in the realm meets it.
-- **Run.** The draw alone, no effects, twenty seeds of forty seasons. Today the late ship falls 30 times in 40
-  seasons and the Prince's schooling once. After: every card falls between three and nine times. Control: the same
-  seeds on the unchanged tree; and the same seed twice gives the same draws.
-- **Owns.** `loop/matter.py::draw_cards` (the card is drawn before its place), `::_recently_fallen`; one new value
-  `card_rest_seasons` in `data/fixtures.py`; `PLACE_FINDERS` in `loop/matter.py` (foreign roots left out of every kind
-  of place except `seat`).
-- **Waits for.** Nothing.
-- **Wrong if.** Any card falls more than once in four seasons on average; or a season with an eligible card in every
-  family has none, in twenty seeds.
-- **Rests on.** `content/03_machinery.md` item 2. **Rows.** `WLD-012`, `WLD-025`. **Moves:** yes.
-- **For Jordan to correct.** Five seasons' rest.
+- **Rows.** None of its own: it shows PLEA's row on old quarrels met for a wrong that is not hunger. **Moves:** yes,
+  every world.
 
 ### SITES · track: deck, after DRAW · M
 - **Notice.** The river takes a fifth of one field; a crop comes up wrong beside torn ground; a fever travels with a
@@ -129,7 +116,7 @@ learns which; something follows.**
   guest from a sick place), and the effects `site_share`, `paper_to` and `landings_short`; `loop/matter.py`, the part that applies a
   card's effect; `queries/world_q.py::produce_input`; `deck/weather.yaml`, `deck/sickness.yaml`, and two new files
   beside them for the torn-ground and foreign cards (`deck/tear.yaml`, `deck/outside.yaml`); one row of `write_matrix.yaml` (a card may make a document); `rosters.yaml: tension_effects`.
-- **Waits for.** DRAW (same file); FIELDS (its storm rule and item 3 change one function, and the cards that take food
+- **Waits for.** DRAW, in wave 2; FIELDS (its storm rule and item 3 change one function, and the cards that take food
   are not loaded until the harvest is found).
 - **Wrong if.** The fever reaches a third of households in ten years; fields average under 900 with only crowds
   acting; a town's hunger from a late ship is recorded as "more mouths than food"; anyone but the envoy learns of the
@@ -146,7 +133,7 @@ learns which; something follows.**
   3. The same season without the card is unchanged.
 - **Owns.** `queries/world_q.py::road_days`; `loop/effects_migration.py::arrived` (one line); one effect name,
   `road_days`, in `data/tensions.py`'s list, agreed with SITES before either starts.
-- **Waits for.** DRAW.
+- **Waits for.** DRAW, in wave 2.
 - **Wrong if.** An army whose doubled road runs past the season is lost instead of arriving in spring; or a summons
   under a hard winter arrives after its sitting and the person is judged for not coming (COURT's rule; tested by hand
   here).
@@ -178,7 +165,7 @@ learns which; something follows.**
 The order is decision A9's. Each step is one change, measured by itself, and none is adjusted to make a famous battle
 come out. Step 0 (an old plan deleted with its row in the ledger of retired files) rides with RESERVES. Step 1 is UNIT
 SIZE, in wave 1. All four cards own files under `modules/mass_battle/` and nothing in the season, so the track runs
-beside everything else.
+beside everything else. Every battle card takes its readings on BENCH (wave 0) as well as on its own table.
 
 ### RESERVES · track: battle · M
 - **Notice.** At each lull every commander, played or not, may send in a reserve, relieve a tired unit, press or
@@ -193,7 +180,7 @@ beside everything else.
   marshal's fall-back order still changes fewer than one battle in ten.
 - **Rests on.** A9 step 2; A8 as corrected (the lull rule binds players too). It settles one of the four settings
   shipped off (`npc_decider_roles`): on.
-- **Rows.** `WAR-054`, `WAR-056`, `WAR-074`, `WAR-075`, `WAR-070`. **Moves:** yes.
+- **Rows.** `WAR-054`, `WAR-056`, `WAR-074`, `WAR-075`, `WAR-070`, `MBS-2`, `MBS-3`. **Moves:** yes.
 
 ### GROUND · track: battle, after RESERVES · M
 - **Notice.** Armies open 240 metres apart and the walk forward does not use up the battle's time. A broken unit
@@ -204,7 +191,7 @@ beside everything else.
   one. Control: the tree after RESERVES.
 - **Owns.** `modules/mass_battle/orderofbattle.py::APPROACH_ROWS`; `massbattle.py::_run_and_grade`;
   `orchestration.py::_pair_reads`; `battle_loop.py`, the part that removes the broken.
-- **Rests on.** A9 steps 3 and 4. **Rows.** `WAR-027`, `WAR-022`, `WAR-109`. **Moves:** yes.
+- **Rests on.** A9 steps 3 and 4. **Rows.** `WAR-027`, `WAR-022`, `WAR-109`, `MBS-1`. **Moves:** yes.
 
 ### FRONT · track: battle, after GROUND · L
 - **Notice.** A unit has one front, set by its commander. Touching its corner is not a flank attack. A wheel takes the
@@ -277,49 +264,35 @@ beside everything else.
 ## 4. The seat, and what can be read
 
 ### PAGE · track: seat · L
-- **Notice.** You start from a page showing the place you are in: who is there, as your character knows; what waits
+- **Notice.** You choose whom or where first, then one of about a dozen things to do there, then its terms; the game
+  picks which of your offices does it and asks only when that matters. No act is removed. News is a short digest of
+  what concerns you, grouped by what it asks of you, with the rest summarised; your own act is never reported back to
+  you as news; nothing is taken out of what your character knows. A person's loyalties and two or three pursuits are
+  shown as words. You start from a page showing the place you are in: who is there, as your character knows; what waits
   on you (whatever a person has put to you and you have not answered); what calls for you (what stands open that is
   yours to settle); what you want; your plan for the days ahead and what became of the last one; and Continue. Each
   line says who or what asks, what it would cost in days, and when it lapses. The page shows the nearest nine or so
   and says how many more. At the season's end you hear what became of what you let pass, as far as your character has
-  heard. The game is back within ten seconds of Continue: the others choose while you read.
+  heard. (The wait after Continue is MEANWHILE's, in wave 2.)
 - **Run.** Seated as someone with a small office in a town with several named people, world 0, one season: the three
   lists at each stop. Today, as the King, the list is 1,243 to 3,232 rows and "answers something" is empty every time.
   After: "waiting on you" is never empty in a season when somebody wrote to, visited or petitioned you, and never over
-  about a dozen. The wait after Continue in seasons 1 and 4. Control: the unchanged tree. Then **the plan's own
+  about a dozen. Control: the unchanged tree. Then **the plan's own
   test**, first played here: a person who has not seen the code plays the season and says what they tried, what came
   of it and why.
 - **Owns.** `harness/play_surface.py` (the page, the account, names in place of codes; the seated person is asked
   last); `decision/sheet.py::situation`, `::portents`; `rosters.yaml: occasion_answers`, one mark on the rows where
   the occasion is a person's asking; one new reading, who is here as the character knows.
-- **Waits for.** OFFERS, NEWS, WANTS.
+- **Waits for.** OFFERS, MEANWHILE, NEWS, WANTS.
 - **Wrong if.** A new player cannot say what they tried, what came of it and why; cannot name one thing they chose to
   let go; the three lists together hold five or fewer things for most people with no office; or an ignored opening
   was never taken up, lapsed or worsened by the season's end.
 - **Rests on.** D8, D10, D14 as corrected (the third list is empty for many until AIMS and WANTS land; cards will not
-  fill it), D11 step 1; ED-GO-0010 (the view is exempt from the wait on the count; the engine's port is not planned
+  fill it), sections 4.3, 4.4 and 4.6 of `proposals/2026-12-26-detail-and-playability.md` (whom first, then what; the digest;
+  pursuits in words: recommendations, taken here, screen only); ED-GO-0010 (the view is exempt from the wait on the count; the engine's port is not planned
   here).
 - **Rows.** `SEAT-011`, `SEAT-015`, `SEAT-017`, `SEAT-018`, `SEAT-019`, `SEAT-020`,
-  `SEAT-021`, `SEAT-022`, `WLD-020`. **Moves:** no world's results; the seat's own stored pages do.
-
-### WORDS · track: seat, a second session · L
-- **Notice.** What was said can be read: a claim says who did what to whom, where, and the King's decree to Baralta
-  no longer reads "Yrsa Vossen failed to forgive". An order says what it orders. The chronicle names places and
-  people, never an id or a blank, and tells a season by what led to what, not by its rarest event. A capital's fall
-  reads larger than a failed lesson. An act records what prompted it and why the person chose it.
-- **Run.** Three worlds, four seasons, the chronicle of each: lines with a blank or an id (today one line over four
-  seasons, with a blank place name and raw ids); and the share of lines a reader with no knowledge of the code can
-  restate correctly, taken on twenty lines by one reader. Control: the unchanged tree, same lines.
-- **Owns.** `telling.yaml` (the templates); `harness/chronicle.py`, `harness/act_render.py`;
-  `loop/resolve.py::_opening_of` (the prompt is looked up by the occasion's name, not its class);
-  `decision/choose.py`, only the record of the term that decided a choice; the place names and descriptions the loader
-  reads.
-- **Waits for.** Nothing; `decision/choose.py` after WANTS.
-- **Wrong if.** A line names the wrong cause; or the same sentence serves two different events.
-- **Rests on.** Jordan's narrative session of 26 December; ED-IN-0352 (legible plot points; the draw itself is not
-  touched); the brief's ninth requirement.
-- **Rows.** `WLD-003`, `WLD-007`, `WLD-013`, `WLD-021`, `WLD-034`, `SEAT-004`, `SEAT-009`,
-  `WLD-031`, `KNOW-010`, `BND-012`. **Moves:** no.
+  `SEAT-021`, `SEAT-022`, `WLD-020`, `PLAY-25`. **Moves:** no world's results; the seat's own stored pages do.
 
 ### ENDING · track: seat, a third session · M
 - **Notice.** Every ending is told from where the person stands, in four parts: what they held when it came; what
@@ -403,7 +376,36 @@ accusation goes to a court.**
   holds a paper to copy and a person to show it to. Reversible by Jordan.
 - **Rows.** `KNOW-002`, `KNOW-033`, `KNOW-036`, `KNOW-046`, `CHO-004`, `KNOW-042`. **Moves:** yes.
 
-### BUILDING · track: goods · M
+### TRADE · track: goods · L
+- **Notice.** Every settlement keeps its own stores and its own money, and either can be in surplus or short. Goods
+  go by themselves from where there is a surplus to where there is a shortage, and money goes the other way, at a
+  price set by need against stock; war on the road stops it. A person steps in to forbid it, tax it or strike an
+  agreement. Each settlement shows food, wood, iron and money as surplus, enough or short, **with the cause**: "short
+  of salt: the harbour at Auerheim is broken".
+- **Run.** Three worlds, eight seasons: what moved between settlements, and each settlement's four readings with their
+  causes. Today food and salt already move by themselves and stop at war; trade by hand has never succeeded in a run
+  (a fair swap is declined about 88 times in 100); money has no source and nobody holds any. After: a town with "lots"
+  of iron is richer for it; a town cut off by war goes short and says why; at least one person in each world forbids,
+  taxes or agrees a trade. Control: the same worlds with trade stopped everywhere.
+- **Owns.** `modules/settlements/larder.py` (the movement that exists, extended to wood, iron and money);
+  `queries/world_q.py::price_of`; in `rosters.yaml`: `amount_shares`, `price_base`, `store_spoil`;
+  `loop/effects_economy.py::_eff_exchange`; `loop/effects_shared.py::_scaled`; `verb_table.yaml`: `exchange`,
+  `transfer`.
+- **Waits for.** MATERIALS, LEVY, SUPPLY (a levy and an army's keep draw on the same stores).
+- **Wrong if.** A player cannot say why a town is poor; every town ends with the same readings; or money piles up
+  with nothing to spend it on.
+- **Rests on.** ED-SE-0107 (Jordan, 26 December: "we can have trade among settlements, so surfeits and deficits can
+  occur across both good stores as well as finances"); ED-SE-0097 and ED-SE-0098 (nobody has to feed a town by hand).
+- **Rows.** `FOOD-007`, `FOOD-012`, `FOOD-014`, `FOOD-028`, `FOOD-029`, `FOOD-031`, `FOOD-036`, `FOOD-037`, `FOOD-040`,
+  `FOOD-059`, `PLAY-24`. **Moves:** yes.
+- **Open with Jordan; built as recommended and marked.** Where a settlement's money comes from. As built: people pay
+  (a fed town pays each season) and trade moves it; a town that cannot pay still eats and goes into debt. That
+  ordinary trade runs by itself, and that wood and iron are traded like food, are the report's choices and not
+  rulings.
+- **What this makes possible and does not build.** Soldiers' pay. With money in the world, arrears become one more
+  fact in the soldiers' complaint (STRAWS). LAST WORD carries it.
+
+### BUILDING · track: goods, after TRADE · M
 - **Notice.** A lord may have a new building plan drawn for a town they hold, for a building that does something, so
   building does not end when the five plans the world opens with are used. A razed town may be founded again on its
   own ground by someone who brings people and timber, and its people are not left living in no town. An empty town
@@ -415,29 +417,12 @@ accusation goes to a court.**
 - **Owns.** `venues.yaml: planned_works`; `loop/effects_information.py::_eff_create_record` as it draws a plan;
   `loop/effects_founding.py` (the raze effect and founding again); `loop/effects_migration.py::_eff_migrate` and
   `queries/world_q.py::has_room` (where the uprooted go).
-- **Waits for.** FIELDS.
+- **Waits for.** TRADE (same track); FIELDS.
 - **Wrong if.** Every town builds the same thing; or a razed town is never lived in again within five years (B7,
   reading 4).
 - **Rests on.** D12 line 6 as corrected (ruling A-55; nothing asks for repair unless its condition changes
   something); B7 (everything lost can be regained, a razed town included).
 - **Rows.** `FOOD-001`, `FOOD-010`, `FOOD-033`, `FOOD-034`, `WLD-049`. **Moves:** yes.
-
-### GOODS · track: goods, after BUILDING · M
-- **Notice.** A smith with ore and timber makes arms, and arms can be carried. Goods that do nothing are no longer
-  listed.
-- **Run.** Three worlds, four seasons: things made at a workshop (today none: no workshop stands where ore and timber
-  are kept, and making is switched off). After: at least one in two of three worlds. Control: the workshop's supply
-  removed.
-- **Owns.** `data/fixtures.py`: `withheld_verbs` (the entry for `craft`); `loop/effects_economy.py::_eff_craft`,
-  `::_eff_exchange`; `loop/effects_shared.py::_scaled` (half a success on one unit no longer rounds to nothing);
-  `venues.yaml`: where workshops stand; `rosters.yaml: recipes`, `price_base`.
-- **Waits for.** FIELDS.
-- **Wrong if.** Made goods pile up unused: then the act is deleted and not kept.
-- **Rests on.** D12 line 7 (workshops supplied, arms usable: stands); pull request 909, which this card finishes or
-  closes; CLAUDE.md §0.2 (nothing ships switched off).
-- **Rows.** `FOOD-008`, `FOOD-012`, `FOOD-019`, `FOOD-027`, `FOOD-029`, `FOOD-059`. **Moves:** yes.
-- **Not built here.** Coin and pay. There is no coin in play; putting it in is a change to the whole economy with
-  soldiers' arrears as one fruit. LAST WORD carries it by name.
 
 ### SWITCHES · track: orders, after ORDERS · M
 - **Does.** Settles every setting that ships switched off. For each: on, with a run that shows it doing something
@@ -446,19 +431,21 @@ accusation goes to a court.**
 | setting | where | this plan's answer | why |
 |---|---|---|---|
 | `npc_decider_roles` | `data/fixtures.py` | **on**, by RESERVES | commanders choose at a lull |
-| `crisis_arm` | `data/fixtures.py` | **on as a draw**, if a crisis of faith then fires in three worlds over four seasons; otherwise **deleted** with its arm | held at `rule` because, drawn, none ever fired; a rule nobody meets is scenery |
+| `crisis_arm` | `data/fixtures.py` | **on as a draw**, with its obstacle set so that a crisis of faith fires in three worlds over four seasons | the crisis of faith is a ruled trait; it sits off only because, drawn at the first number tried, none fired |
 | `rival_gain` | `data/fixtures.py` | **on**, at the smallest value at which a planted rivalry changes one first choice in MEASURE's reading; otherwise **deleted** | Jordan, 7 December: "don't ship at 0 weighting for stuff" |
 | `telling_privacy` | `data/fixtures.py` | **deleted** | it no longer reaches computed play: a computed telling carries its own confidence (`KNOW-070`) |
 | `ORDER_OBEY` | `modules/mass_battle/config.py` | on or deleted by the same test | |
 | `fatigue.carry` | `references/troops.yaml` | **on**, by ROAD AND HOME | decision A5 |
-| the scruple switch | `decision/options.py::scruple` | **on** if one refusal on principle is seen in three worlds; else deleted | requirement R-06 asks for it |
+| the scruple (`refusal_axis`) | `decision/options.py::scruple` | **on**, with its number set so that a refusal on principle is seen in three worlds | a ruled trait ("he will not lie"); requirement R-06 asks for it |
+| besieging | `rosters.yaml: march_postures`; the `Invested` band of `march` | **on**, once TOWN WALLS has landed, so that a town can be invested and surrender can succeed | it is written and off, so surrender is offered constantly and never works |
 | `field_provisioning` | `data/fixtures.py` | **deleted**, by SUPPLY | decision A7 |
 | `larder_walk`'s unused arm | `data/fixtures.py` | deleted | ED-SE-0097 and 0098 superseded it |
 | upkeep | `data/fixtures.py`: `upkeep_lead` | deleted | no coin |
 
 - **Owns.** The rows above in `data/fixtures.py`, each with the function that reads it.
-- **Waits for.** AIMS, FORMS, RESERVES.
+- **Waits for.** AIMS, FORMS, RESERVES, TOWN WALLS.
 - **Wrong if.** Any setting on this list is still present and off at point 3.
 - **Rests on.** CLAUDE.md §0.2 (Jordan, 14 December: a setting with a justification is on; one without is deleted);
-  R1 row 20.
-- **Rows.** `CHO-023`, `CHO-014`, `WAR-105`, `KNOW-070`, `FOOD-020`, `WLD-059`, `CHO-058`. **Moves:** yes.
+  ED-IN-0569 ("don't ship at 0 weighting for stuff").
+- **Rows.** `CHO-023`, `CHO-014`, `WAR-105`, `WAR-062`, `KNOW-070`, `FOOD-020`, `WLD-059`, `CHO-058`, `PLAY-26`.
+  **Moves:** yes.

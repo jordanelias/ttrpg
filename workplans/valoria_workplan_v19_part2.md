@@ -53,6 +53,15 @@ These carry forward workplan v17's rules for a build session, which worked, with
 15. Open a pull request into `main` whose body opens with the evidence below, send the coordinator one message, and
     end your turn.
 
+**Who builds and who reviews** (Jordan, 25 December). Build sessions run on the middle tier of CLAUDE.md §10.
+Every reviewer, the critic inside a card's close and the readers at a wave's end alike, runs on the top judging tier
+of that section, at extra effort or higher.
+
+**Trials already made.** The sessions that took decisions B, C and D kept their trial patches and scripts, on
+branches `claude/rulings-b-1798319027`, `claude/rulings-c-1798319027` and `claude/rulings-d-1798319027` under
+`open_rulings/trials/`. A card that rests on one of those decisions reads its trial before starting. They are
+material, never merged as they stand.
+
 ### The evidence at the top of the pull request
 
 | line | holds |
@@ -90,10 +99,8 @@ happens in one arm shows nothing: every run is read beside its control.
 ### LEDGER · the coordinator · S
 - **Does.** Before any session starts: allocates, in `references/id_reservations.yaml`, a block of ledger ids for each
   wave and writes the block on each card's message, so no build session allocates; records each of the forty-two
-  decisions, as the critic left it, as a ledger row marked decided on delegation and reversible by Jordan; confirms
-  that the pull request recording Jordan's sixty-five unrecorded rulings has merged and writes their ledger ids
-  beside the rows of `open_rulings/harvest/R1.md` that cards cite; closes pull requests 863 (tried, no effect) and 893
-  (replaced by this plan); retires v17 with its row in `references/restructure_ledger.md`; and edits the part of
+  decisions, as the critic left it, as a ledger row marked decided on delegation and reversible by Jordan; closes
+  pull requests 893 (replaced by this plan) and 909 (see MATERIALS); retires v17 with its row in `references/restructure_ledger.md`; and edits the part of
   `skills/methodology-execute/SKILL.md` that names v17's paths so that it names this plan's.
 - **Run.** `python tools/validate_ed_citations.py` passes on the tree with the new rows.
 - **Wrong if.** Any card later cites a ruling by a row of a file that is not on `main`.
@@ -116,6 +123,19 @@ happens in one arm shows nothing: every run is read beside its control.
 - **Run.** The lanes before and after, with counts; each of the 28 has a line.
 - **Wrong if.** A test that observed the game is gone and nothing else observes the same thing.
 - **Rows.** `TOOL-020` and the test rows part 7 lists under TESTS. **Moves:** no.
+
+### BENCH · the battle session already at work · M
+- **Does.** Lands the battle test bench from Jordan's battle session (`run_cases.py`: nine historical battles, each
+  with a control arm, a drawing of every tick, and a count of men checked every tick). It is the instrument for every
+  battle card of this plan: EVEN SIDES, UNIT SIZE, RESERVES, GROUND, FRONT, RANKS and ARMS each take their first
+  reading and their reading on it, beside their own table.
+- **Run.** The nine battles on `main` as it stands. Reported today: armies break with 1 to 10 in 100 lost (once 38
+  men of 100,000), on one standing roll a unit; Cannae's wings never envelop; only Hastings tells history from its
+  control. Those are the "not yet" for the battle track.
+- **Owns.** What its pull request touches.
+- **Wrong if.** A battle's control arm reads the same as its history and the bench cannot say whether the game or the
+  control is at fault.
+- **Rows.** Its three findings `MBS-1`, `MBS-2` and `MBS-3` go to GROUND and RESERVES (part 6). **Moves:** no.
 
 ### MEASURE · one session · M
 - **Notice.** Nothing in play. It is what lets every later card say "this happened because of that".
@@ -186,7 +206,7 @@ re-recorded until point 1.
   twenty; a world with a war has no peace offered; a less likely suspect is never named (the draw for suspects was
   lost in the joining); or the reversed list changes anything.
 - **Rests on.** C9 as corrected (reasons for the ways of questioning and teaching too); D15 as corrected, which lands
-  here or not at all; Jordan's requirement R-08 ("characters may not make the optimal decision"); ED-IN-0336.
+  here or not at all; Jordan's requirement R-08, recorded as ED-IN-0577 ("characters may not make the optimal decision"); ED-IN-0336.
 - **Rows.** `BND-009`, `DUEL-002`, `CHO-017`, `CHO-026`, `SEAT-024`. **Moves:** yes.
 
 ### OCCUPATION · track: towns · M
@@ -227,7 +247,9 @@ re-recorded until point 1.
   serve the judge.
 - **Run.** World 0 with the King's case against Baralta opened by the game's own act and nothing set by hand: today
   the case names no court and can end only in service (Baralta already serves the King, so nothing follows). With a
-  court named by hand the finding lands 6 times in 10. After: the same without the hand. Control: the unchanged tree.
+  court named by hand the finding lands 6 times in 10. After: the same without the hand. Second reading: a Church
+  court rules on the Confessor's case against Baralta unaided, which is what excommunication needs; today the court
+  must be named and Baralta moved to Church land by hand. Control: the unchanged tree.
 - **Owns.** `loop/effects_information.py::_eff_open_case`, `::_docket_item` (a matter stores the court it waits at);
   `queries/world_q.py::petition_venue` only as it is read for a case.
 - **Waits for.** AGREEMENTS (same file).
@@ -276,12 +298,12 @@ re-recorded until point 1.
 - **Waits for.** Nothing.
 - **Wrong if.** A succession switches a war off while its record stays open; or two declarations stand for one pair;
   or the same person leaves the same war twice.
-- **Rests on.** The critic's change 3 and its reading of A-20 (the war "passes to his successor"); Jordan's words in
-  `R1` row 22; V1 row 7, V2 row 7. The heir's being asked at once whether to make peace, when the war was over a wrong
+- **Rests on.** The critic's change 3 and its reading of A-20 (the war passes to the successor); Jordan's ruling
+  ED-FA-0101; V1 row 7, V2 row 7. The heir's being asked at once whether to make peace, when the war was over a wrong
   done to the dead person, is in WAR AND PEACE.
 - **Rows.** `WAR-009`, `WAR-114`. **Moves:** yes, where a war's people change.
 
-### EVEN SIDES · track: battle · M · to be replaced by the amendment to decision A
+### EVEN SIDES · track: battle · M · follows the amendment to decision A
 - **Notice.** Two equal armies on the same plan are an even fight.
 - **Run.** Two copies of the 5,200-man mixed army on the plain line plan, open ground, 60 fights: today the side
   handed to the battle first loses 47 and wins 10, and loses again 28 to 12 when the two are handed over in the other
@@ -289,13 +311,16 @@ re-recorded until point 1.
   archers), which are fair today and must stay so.
 - **Owns.** Under `modules/mass_battle/`: the walk over paired horse and foot that is taken first. The cause is not
   pinned: whose charge is read first and the order contacts are resolved by depth have been tried and cleared. The
-  first step is to find it, with `systems/mass_battle/sim/mirror_probe.py` run on a mixed army.
+  first step is to find it, with `systems/mass_battle/sim/mirror_probe.py` run on a mixed army. **The first
+  amendment to decision A reports the cause found** (commit `e9e6dc78f`, decision A's session): the step that settles
+  overlapping bodies walks a list in which the first army comes first, and the broken also shook the army that beat
+  them. The card starts from that commit and takes its own reading on BENCH.
 - **Waits for.** Nothing; first on its track.
 - **Wrong if.** The mixed mirror is fair and a one-kind mirror no longer is.
 - **Rests on.** V1 row 4. No ruling is needed: it is a plain fault.
 - **Rows.** `WAR-007`. **Moves:** yes, every stored battle of mixed arms.
 
-### UNIT SIZE · track: battle, after EVEN SIDES · L · to be replaced by the amendment to decision A
+### UNIT SIZE · track: battle, after EVEN SIDES · L · follows the amendment to decision A
 - **Notice.** Three thousand spearmen in six units do not nearly always beat three thousand in three. More men help
   whether or not they come as more units. A unit still breaks of its losses, between 15 and 30 in 100.
 - **Run.** The V1 table: six units against three with equal men (today 53 won, 6 lost); two to one with equal unit
@@ -307,7 +332,10 @@ re-recorded until point 1.
   `::derive_rout`, `::propagate_cell_breaks`, `core/state.py` (the break of a unit), and in `config.py` the two shares
   `CELL_BREAK_ROUT_FRAC` and `ROUT_CASCADE_FRAC`. It starts from branch `claude/mb-standing` and from `_cell_arcs` on
   `claude/mb-standing-wip`.
-- **Waits for.** EVEN SIDES. The amendment's commit.
+- **Waits for.** EVEN SIDES. The amendment's first commit (`e9e6dc78f`) reports the same men in more units near even
+  at 3,000 (heavy foot 28 to 26, where it was 26 to 4). It leaves unsolved deep pikes (11 of 12 undecided), small
+  bodies, the pace of killing and Cannae, and it still owes the unit's own breaking point of 15 to 30 in 100, which
+  this card restores before anything lands.
 - **Wrong if.** A unit loses a third of its men and stands (seen on the held branch); one small company kept back
   holds a broken army past the next lull; equal lines are undecided more than one time in ten; or the result depends
   on how the same men are grouped by more than the test's own margin.

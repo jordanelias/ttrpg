@@ -2,12 +2,12 @@
 
 ## Status: PROPOSED 2026-12-26 (see part 1). Resolves nothing at runtime.
 
-The collected state has 952 rows in `open_rulings/state/issues/` on branch `claude/state-for-v19-1798319027`, which is
+The collected state, final at commit `dbd70831`, has 956 rows in `open_rulings/state/issues/` on branch `claude/state-for-v19-1798319027`, which is
 never merged. Read a row in full with
 `git show origin/claude/state-for-v19-1798319027:open_rulings/state/issues/<file>.md` (the letters of a row's id name
 the file: WAR war, DUEL duels, CRT courts, BND bonds, FOOD food, WLD world, KNOW knowledge, CHO choice, SEAT seat,
 TOOL tools, TIDY tidy, REC records). **Every row is here or in part 7, once**: given to a card, or left out with one
-sentence saying why. This part holds the 639 rows about the game; part 7 holds the rows
+sentence saying why. This part holds the 643 rows about the game; part 7 holds the rows
 about tools, tidiness and records, and the items of `issues/carried.md`.
 
 **This table is the one home of a row's placement.** A card names the rows that define it (shown here in bold); the
@@ -36,13 +36,12 @@ them.
 | CRT-065 | The share of hearing seeds that held a sitting fell from 7 of 12 to 3 of 12 across the B25 changes, and four tests now use hand-picked … | Thin court tests that rely on hand-picked seeds. |
 | KNOW-059 | create_record is a drawn task, so papers including army mints can spoil; this caused a cluster of red tests. | The row is about red tests caused by papers spoiling. |
 
-### MEASURE (4)
+### MEASURE (3)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
 | **CHO-007** | Little follows from anyone else: between 0 and 36 per cent of four leading people's successful acts follow from another person's act. | Named on the card: the tool that reads whether acts follow from others' acts. |
 | CRT-069 | Removing the Duke from the governance spine for three laps changed nothing measured, so who holds a seat may not matter. | Its one-row-removed reading is taken with a seat's holder removed. |
-| FOOD-051 | The distance step lowers carried-out transfers by about a third, a choice that rests on one noisy 20-seed test. | The choice rests on one noisy test, so it needs a proper removal comparison. |
 | WLD-054 | The game's own record does not show a private scene leading to what a ruler did. | Showing that a private scene led to a ruler's act needs the removal comparison MEASURE builds. |
 
 ### AIMS (3)
@@ -236,7 +235,7 @@ them.
 | CRT-095 | The deed-of-service half of Parliament membership is not built, and the Chief Parliamentary Clerk sits under the rule although … | The card has Parliament vote on a king, so who is a member of Parliament matters there. |
 | **SEAT-003** | The act a plan turns on is not on the list and nothing says why (a plot only against someone already thought ill of; the copyist's … | Named on the card: the player is told who a plot can be aimed at before joining. |
 
-### WAR AND PEACE (19)
+### WAR AND PEACE (20)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
@@ -258,6 +257,7 @@ them.
 | **WAR-106** | An army can attack another faction with no war declared. | Named on the card, which owns how war is declared and aimed. |
 | **WAR-116** | The one who offered a peace does not learn of a distant acceptance until they hear of it, so the maker's side of the war stays open, … | Named on the card, which owns peace_offered. |
 | **WAR-119** | Lesser holders can still be offered declare through joinable and own_referent and are refused by the fold, so clause 2 of card WAR/1 … | Named on the card, which sets who may declare. |
+| **WAR-138** | No decision says who acts for a captive or dead head: under A11 nobody can declare, and it should say a captive ruler can still agree … | Named on the card: a captive ruler can still agree to a peace. |
 | **WLD-005** | The realm victory is out of reach in runs because some war always stands. | Named on the card: wars end by a binding peace. |
 
 ### AFTERMATH (14)
@@ -294,21 +294,17 @@ them.
 | KNOW-065 | A won argument's change of pursuit is reported to people who were not there. | NEWS takes pursuit.moved out of the public news list. |
 | **SEAT-008** | A "ran" row quotes the log's outcome and degree without checking that word of it reached the player. | Named on the card. |
 
-### LEVY (12)
+### LEVY (8)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
 | **CHO-005** | Balance is untuned: training and forging are among the commonest acts, and no levy was granted in a first season for want of a … | Named on the card: a lord can levy from their own land and is told why when they cannot. |
 | **CRT-009** | No levy is ever taken. Every lord who tries needs a council's leave and no council sits. | Named on the card: a lord can take grain from their own towns and is told why when they cannot. |
 | **CRT-032** | A successor cannot use the leave to levy that was granted to the previous holder of the post. | Named on the card: leave given to the seat serves a successor. |
-| FOOD-014 | A town is fed or it is not, so moving grain matters only before a town is cut off, and even then the player cannot choose an amount: a … | LEVY owns _derive_operand, which sets the amount of a send or levy, though the card does not promise a choice of amount. |
 | **FOOD-018** | A levy asks every larder for the whole shortfall, is not netted against newer news and the old shortfall claim does not expire, so … | Named on the card: a levy is netted against newer news and what others took. |
-| FOOD-028 | Food is sent only from the office's own store, in offers of one unit, and was not sent once in a season of play. | LEVY owns _derive_operand, which binds the transfer's amount, though no card makes anyone choose to send food. |
 | **FOOD-030** | A licensed levy almost never succeeds. Levies made on a council's resolution numbered 3, 2 and 0 over three seeds and the town … | Named on the card: the requisition row and its stake are the card's. |
-| FOOD-036 | Sending one's own grain to another town is a roll that usually fails (about 27 % arrived). | The odds of sending grain are found with the odds of taking it. |
-| FOOD-037 | Salt is rarely sent: a send takes its kind from grain by default, so a town can lack salt while grain is moved. | LEVY owns _derive_operand, which picks the kind of goods sent. |
-| FOOD-040 | The derivation of the recipient binds most transfers to the giver's own hearth, so the act is a transfer to oneself. | Rides along: a transfer is not bound to the giver's own hearth. |
 | FOOD-041 | A treasury is one pot per place and not per faction, so seats of different factions draw into the same stores. | LEVY owns _eff_requisition and seat_treasury, though the card does not promise one treasury per faction. |
+| **FOOD-066** | No decision says how a lord gets grain: taking needs a council's leave and no council sits, and a lord's store only runs down (the … | Named on the card. |
 | **WAR-132** | WHETHER A LEVIED TREASURY PROVISIONS A SEASON FIELD. requisition moves stores into the seat's treasury (the rung of Act.via's office) … | Named on the card, which owns requisition and the seat treasury. |
 
 ### SUPPLY (3)
@@ -319,7 +315,7 @@ them.
 | **WAR-096** | Tolls and lasting laws are not built, and a village whose people are called up loses no work, so an army costs nothing to keep. A-F3 … | Named on the card: an army that cannot be fed loses men, so it costs something to keep. |
 | **WAR-124** | Field troops are capped by the treasury, so raising unit weights above about 8 does nothing: a setting that looks live and is not. … | Named on the card, which deletes the treasury cap on field provisioning. |
 
-### FIELDS (12)
+### FIELDS (11)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
@@ -332,11 +328,19 @@ them.
 | **FOOD-016** | The state of a church, school, smithy or house changes nothing for its people, yet churches get the most repairs. | Named on the card: nothing asks for repair unless its condition changes something. |
 | FOOD-022 | Work never puts anything into a store, although the word promises it, and labour succeeds about one time in four. | Work that mends is counted where FIELDS adds the townspeople's mending; the odds of labour are read with it. |
 | **FOOD-026** | A town of two population units cannot shrink and dies whole (53 of 54 are of two), so the ruling that hunger interacts with cohort … | Named on the card: its note on crowd size says larger towns are carried by LAST WORD. |
-| FOOD-032 | Ground added for hunting or mining shares the same hands, so ore and timber output halve and salt falls by a quarter; adding content … | FIELDS owns site yields and wear by hands, which is where shared hands cut output. |
 | FOOD-035 | Grain on the public rungs stayed at 1,500 to 2,100 while towns starved (starving towns by season with nobody acting 0, 5, 17, 30, 28, … | Read in the peaceful control: grain no longer sits on public stores while towns starve. |
 | FOOD-042 | The opening stock ignores hands, so a treasury such as T9's can start with no grain. | FIELDS owns yield by hands and the harvest number that seed_stores should agree with. |
 
-### TOWN WALLS (22)
+### MATERIALS (4)
+
+| row | what is wrong, in short | what happens to it |
+|---|---|---|
+| **FOOD-008** | Smiths have no ore: no workshop stands where ore and timber are kept, so making arms could not work even if it were switched on. | Named on the card. |
+| **FOOD-019** | Craft would not be chosen even with ore and staff: it scores nothing on every axis, no occasion answers it, a smithy is offered coin … | Named on the card. |
+| **FOOD-027** | Most goods do nothing: ore and timber pile up, there is no coin, making goods is switched off, and a player is not offered a weapon. | Named on the card. |
+| **FOOD-032** | Ground added for hunting or mining shares the same hands, so ore and timber output halve and salt falls by a quarter; adding content … | Overtaken by the ruling: nothing is mined or counted, so added ground no longer shares hands. |
+
+### TOWN WALLS (23)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
@@ -357,11 +361,12 @@ them.
 | **WAR-064** | A won field does not hand over the town; a separate seize act by a holder of the issue power is needed, and in the audit's runs only … | Named on the card: the winning army is asked that day whether to keep the town. |
 | **WAR-065** | No season field reaches the ruled 5,000 to 10,000 typical battle. | Named on the card, which writes the starting armies and the townspeople on the walls. |
 | WAR-071 | An army is treated as taking orders from its holder with no faction check, although army verbs do check faction; addressing a unit as … | Rides along: an army takes orders only from its own house. |
-| WAR-089 | Army work rows were never built: levy, organising, capture, restoring works, a siege draw, depositing defender strength and a posture … | Levying and organising an army are built here; capture is WOUNDS'; the siege rows are carried by LAST WORD. |
+| WAR-089 | Army work rows were never built: levy, organising, capture, restoring works, a siege draw, depositing defender strength and a posture … | Levying and organising an army are built here; capture is WOUNDS'; besieging is turned on by SWITCHES. |
 | WAR-090 | The six army verbs have no alignment cells so deliberation never picks them, and armies mustered at build are preset acts with no … | The army acts gain reasons to be chosen once armies are written into the world. |
 | **WAR-092** | A side with no army record fields its whole muster, so an organised peacetime army is smaller than the unorganised line it replaces. | Named on the card, which owns the field wrapper where a side with no army record musters. |
 | **WAR-121** | The Crown's muster is a single 43,300-man levy unit, which already crashed one world. | Named on the card, which writes the starting armies. |
 | WAR-122 | War numbers were drafted and never swept: entry-draw levels and obstacle, march_grievance_regard -5.0, aftermath and doctrine shares, … | The drafted war values are listed on the card for Jordan to correct. |
+| **WAR-137** | The Church can call for a war and cannot start one, having no soldiers; no decision lets it raise men in its own province as any lord … | Named on the card: the Church is written an army raised in its own province. |
 
 ### ROAD AND HOME (7)
 
@@ -370,7 +375,7 @@ them.
 | **WAR-016** | A march takes every member of the faction in the town, the King's household included, without asking; the player vanishes onto a road … | Named on the card: a march takes only those who serve in it and asks everyone else. |
 | **WAR-037** | When two hostile armies meet on a road, the side that was declared on goes home whatever its size, and no battle is fought on the road. | Named on the card: hostile armies meeting on a road fight there unless one chooses to turn back. |
 | **WAR-053** | The beaten usually stay in the town they lost. | Named on the card: a beaten army goes home, or to the nearest town its side holds. |
-| WAR-057 | A march whose commander dies on the road is not fought, and a siege bars the commander from every other act while it stands. | A march whose commander dies on the road passes to the next officer or goes home; the siege half is carried by LAST WORD. |
+| WAR-057 | A march whose commander dies on the road is not fought, and a siege bars the commander from every other act while it stands. | A march whose commander dies on the road passes to the next officer or goes home; besieging is turned on by SWITCHES. |
 | **WAR-088** | A beaten side cannot retreat onto its own territory, since only a march places anyone at a territory. | Named on the card, which owns where a beaten army goes. |
 | **WAR-097** | Two leaders may be able to muster the same people. (The other half, one band marching to six towns in a round, is overtaken by marches … | Named on the card, which owns who sets out on a march. |
 | **WAR-099** | After a field only defenders the attacker could muster retreat, so a rival who was beaten can stay on the ground. | Named on the card: a beaten army goes home the same day. |
@@ -479,6 +484,42 @@ them.
 | WLD-040 | The Praefectures aim has no seat, built or planned, so the person's aim cannot be acted on. | WANTS makes every aim point at a real person or place, which an aim with no seat fails. |
 | WLD-068 | The last stage of ARC-47 never counted an ambition as met, and the manner rows in npc_registry.yaml are unread, so authored arcs … | WANTS owns when an aim counts as met (aim_state), though the unread manner rows go beyond it. |
 
+### WORDS (18)
+
+| row | what is wrong, in short | what happens to it |
+|---|---|---|
+| **BND-012** | "Your decree was ignored" is the writer's own failed roll, shown the day of writing before anyone has read it. | Named on the card: what was said reads true about who failed at what. |
+| CHO-027 | The motive shown is often not the motive, since the die settled the choice and nothing says so. | The card records the term that decided each choice, which is where a chance-settled motive can be shown. |
+| CRT-104 | A SOCIAL CONTEST'S EVENT RECORDS THE BAND AND THE ACT BUT NOT THE MARGIN, THE POOL, THE OBSTACLE OR WHICH INPUT MATTERED … | The record of a contest says by how much and what mattered. |
+| FOOD-049 | A repaired site still heard as worn keeps offering a restore that is refused; adding a worn claim made other acts on the site cite the … | WORDS owns _opening_of, which makes later acts cite the wearing as their cause. |
+| FOOD-056 | Hunger can be prompted by the season's last store change (harvest or spoilage) and not by the shortfall, so the cause shown is wrong. | The cause shown for a hunger prompt is wrong, and WORDS owns looking up what prompted an act. |
+| **KNOW-010** | People swear by and argue about entries in the game's own log. | Named on the card: what people swear by and argue about is made readable. |
+| KNOW-060 | A person who has only heard of another faction's head seat reads that holder as the current era, so the player's line about whose … | It is about which ruler's name is read as the current reign. |
+| **SEAT-004** | The record cannot be read as a story: programme names for events, no reason in words, a capital's fall no larger than a failed lesson. | Named on WORDS for the record half and on PAGE for the list half. |
+| **SEAT-009** | Nothing records why a person chose an act, so the player cannot be told why. The unused score_parts code was deleted and the need was … | Named on the card. |
+| WAR-129 | THE LOG CANNOT SHOW THAT A DECISION USED A CLAIM (premise-check, whole subject). Act carries a reads field, and it is empty for every … | The card has an act record what prompted it and why it was chosen. |
+| **WLD-003** | Speech has no content: a claim is a person and a kind of event, so the King's decree to Baralta reads "Yrsa Vossen failed to forgive", … | Named on the card: a claim says who did what to whom and where. |
+| **WLD-007** | The chronicle picks its story by the rarest kind of event, not by what led to what. | Named on the card: the chronicle follows what led to what. |
+| **WLD-013** | The chronicle gives one line over four seasons, with a blank place name and raw ids. | Named on the card: no blanks or raw ids in the chronicle. |
+| **WLD-021** | An act's prompt is looked up by the occasion's class and not its name, so an arrest or dispatch can name an unrelated prompt or none … | Named on the card: the prompt is looked up by the occasion's name. |
+| WLD-022 | The form of rule has no record, so a change of constitution cuts no regime, and a dead holder's turns in office are missed, so the … | The record of who ruled and when is what can be read about a reign, though no card adds a record of the form of rule. |
+| **WLD-031** | Narrative readers are not built: overlap classes G1 to G4 print as not built or no reader, journal and case_thread have only test … | Named on the card: the log is to be read back as a story. |
+| **WLD-034** | No act names the card that provoked it, so the player cannot see why towns rioted or moved after a storm. | Named on the card: an act records what prompted it. |
+| WLD-063 | The game reads only one proposition per person, gives a document's holder no content claim and loads no place names or descriptions. | WORDS owns the place names and descriptions the loader reads. |
+
+### DRAW (2)
+
+| row | what is wrong, in short | what happens to it |
+|---|---|---|
+| **WLD-012** | Cards are drawn place first, so one that can fall in 14 harbours drowns one that can fall in one office, and every family with … | Named on the card: the card is drawn before its place. |
+| **WLD-025** | Cards can fall on foreign ground (the Schoenland harbour, Altonia's land), using one of the season's three where nobody in the realm … | Named on the card: foreign ground is left out of the places a card can fall. |
+
+### FIRST QUARRELS (1)
+
+| row | what is wrong, in short | what happens to it |
+|---|---|---|
+| **WLD-062** | The old-grievances card was never measured over two seasons, and telling is the only route from it. | Named on the card. |
+
 ### OFFERS (35)
 
 | row | what is wrong, in short | what happens to it |
@@ -526,7 +567,7 @@ them.
 | **BND-029** | A broken grant prompts its party, but no act answers the prompt; a grant whose paper is destroyed or revoked reads as no breach at all. | Named on the card: a broken grant is read as broken and can be answered. |
 | **BND-039** | With strife_reach on, sabotage is no longer covert (the settlement-wide claim names the doer), riots form and none succeeds, and no … | Sabotage stays covert; which acts a Church or guild forbids is content for Jordan. |
 | **WAR-035** | Nobody can take revenge on a lord by sabotage, though the act exists. | Sabotage is offered to the resentful: the reader takes the holder a person believes in, not only seat announcements. |
-| **WLD-024** | The game has no running pay or recurring due, so soldiers' grievances (arrears, length of service, bad coin) cannot begin in play; … | Named on the card: the soldiers' term is built and pay is not. |
+| **WLD-024** | The game has no running pay or recurring due, so soldiers' grievances (arrears, length of service, bad coin) cannot begin in play; … | Named on the card: pay is not built here; TRADE brings the money it needs. |
 | **WLD-041** | The "within your strife" stamp comes almost wholly from realm-wide strands and lands on nearly everyone (about 4,100 of 4,170 stamps … | The stamp for "within your strife" is narrowed to the person's own lord and town. |
 
 ### ORDERS (10)
@@ -543,19 +584,6 @@ them.
 | **CRT-046** | No record names an office, and no writ reaches the person who would act on it. | An order names the office it is for and reaches whoever would act on it. |
 | **CRT-053** | A King acting as King cannot order the Spymaster, the Royal Marshal or the Steward, because none of them is beneath the crown seat. | The King's own officers stand beneath the crown seat. |
 | **CRT-124** | OBEYING OR DEFYING A DECREE CHANGES NOTHING IN THE WORLD (premise-check, decree). comply and evade / defy write nothing and emit one … | Named on the card. |
-
-### QUARRELS (1)
-
-| row | what is wrong, in short | what happens to it |
-|---|---|---|
-| **WLD-062** | The old-grievances card was never measured over two seasons, and telling is the only route from it. | Named on the card: each quarrel is run for a season beside none. |
-
-### DRAW (2)
-
-| row | what is wrong, in short | what happens to it |
-|---|---|---|
-| **WLD-012** | Cards are drawn place first, so one that can fall in 14 harbours drowns one that can fall in one office, and every family with … | Named on the card: the card is drawn before its place. |
-| **WLD-025** | Cards can fall on foreign ground (the Schoenland harbour, Altonia's land), using one of the season's three where nobody in the realm … | Named on the card: foreign ground is left out of the places a card can fall. |
 
 ### SITES (4)
 
@@ -666,29 +694,6 @@ them.
 | **SEAT-022** | A ruler who is getting better may be shown as failing. | Named on the card. |
 | **WLD-020** | The player is never told how the realm stands or what would end the game. | Named on the card: the page shows the player how things stand. |
 
-### WORDS (18)
-
-| row | what is wrong, in short | what happens to it |
-|---|---|---|
-| **BND-012** | "Your decree was ignored" is the writer's own failed roll, shown the day of writing before anyone has read it. | Named on the card: what was said reads true about who failed at what. |
-| CHO-027 | The motive shown is often not the motive, since the die settled the choice and nothing says so. | The card records the term that decided each choice, which is where a chance-settled motive can be shown. |
-| CRT-104 | A SOCIAL CONTEST'S EVENT RECORDS THE BAND AND THE ACT BUT NOT THE MARGIN, THE POOL, THE OBSTACLE OR WHICH INPUT MATTERED … | The record of a contest says by how much and what mattered. |
-| FOOD-049 | A repaired site still heard as worn keeps offering a restore that is refused; adding a worn claim made other acts on the site cite the … | WORDS owns _opening_of, which makes later acts cite the wearing as their cause. |
-| FOOD-056 | Hunger can be prompted by the season's last store change (harvest or spoilage) and not by the shortfall, so the cause shown is wrong. | The cause shown for a hunger prompt is wrong, and WORDS owns looking up what prompted an act. |
-| **KNOW-010** | People swear by and argue about entries in the game's own log. | Named on the card: what people swear by and argue about is made readable. |
-| KNOW-060 | A person who has only heard of another faction's head seat reads that holder as the current era, so the player's line about whose … | It is about which ruler's name is read as the current reign. |
-| **SEAT-004** | The record cannot be read as a story: programme names for events, no reason in words, a capital's fall no larger than a failed lesson. | Named on WORDS for the record half and on PAGE for the list half. |
-| **SEAT-009** | Nothing records why a person chose an act, so the player cannot be told why. The unused score_parts code was deleted and the need was … | Named on the card. |
-| WAR-129 | THE LOG CANNOT SHOW THAT A DECISION USED A CLAIM (premise-check, whole subject). Act carries a reads field, and it is empty for every … | The card has an act record what prompted it and why it was chosen. |
-| **WLD-003** | Speech has no content: a claim is a person and a kind of event, so the King's decree to Baralta reads "Yrsa Vossen failed to forgive", … | Named on the card: a claim says who did what to whom and where. |
-| **WLD-007** | The chronicle picks its story by the rarest kind of event, not by what led to what. | Named on the card: the chronicle follows what led to what. |
-| **WLD-013** | The chronicle gives one line over four seasons, with a blank place name and raw ids. | Named on the card: no blanks or raw ids in the chronicle. |
-| **WLD-021** | An act's prompt is looked up by the occasion's class and not its name, so an arrest or dispatch can name an unrelated prompt or none … | Named on the card: the prompt is looked up by the occasion's name. |
-| WLD-022 | The form of rule has no record, so a change of constitution cuts no regime, and a dead holder's turns in office are missed, so the … | The record of who ruled and when is what can be read about a reign, though no card adds a record of the form of rule. |
-| **WLD-031** | Narrative readers are not built: overlap classes G1 to G4 print as not built or no reader, journal and case_thread have only test … | Named on the card: the log is to be read back as a story. |
-| **WLD-034** | No act names the card that provoked it, so the player cannot see why towns rioted or moved after a storm. | Named on the card: an act records what prompted it. |
-| WLD-063 | The game reads only one proposition per person, gives a document's holder no content claim and loads no place names or descriptions. | WORDS owns the place names and descriptions the loader reads. |
-
 ### ENDING (7)
 
 | row | what is wrong, in short | what happens to it |
@@ -774,6 +779,24 @@ them.
 | **KNOW-042** | Being found out as a forger raises the finder's regard for the forger for 8 of 15 pursuit profiles. | Named on the card: how a found-out forger is regarded. |
 | **KNOW-046** | Only forgery leaves a trail, the trail has one hop, and a forged paper is almost never handed on, so no seeded realm can follow it. | Named on the card: forged papers are handed on. |
 
+### TRADE (13)
+
+| row | what is wrong, in short | what happens to it |
+|---|---|---|
+| **FOOD-007** | A fair swap is declined about 88% of the time, retain fails about 90% and give 86%, and asking far too much raises decline only to … | Named on the card. |
+| **FOOD-012** | Half a success on one unit of goods moves nothing. | Named on the card. |
+| **FOOD-014** | A town is fed or it is not, so moving grain matters only before a town is cut off, and even then the player cannot choose an amount: a … | Named on the card. |
+| **FOOD-028** | Food is sent only from the office's own store, in offers of one unit, and was not sent once in a season of play. | Named on the card. |
+| **FOOD-029** | Trade is offered and always fails, and craft is held back. | Named on the card. |
+| **FOOD-031** | Swap limits: every town and hearth is answered for by its territory's lord (seven places have no holder and refuse), the trader does … | Named on the card. |
+| **FOOD-036** | Sending one's own grain to another town is a roll that usually fails (about 27 % arrived). | Named on the card. |
+| **FOOD-037** | Salt is rarely sent: a send takes its kind from grain by default, so a town can lack salt while grain is moved. | Named on the card. |
+| **FOOD-040** | The derivation of the recipient binds most transfers to the giver's own hearth, so the act is a transfer to oneself. | Named on the card. |
+| FOOD-046 | A lord away from home cannot offer a swap out of a town their land holds although they answer for its store; copying transfer's rule … | A lord away from home can offer a swap from a town their land holds. |
+| FOOD-051 | The distance step lowers carried-out transfers by about a third, a choice that rests on one noisy 20-seed test. | The step for distance is measured again where trade is built. |
+| **FOOD-059** | The base value of each good and the number of seasons of upkeep a seat holder pays in advance are unset, so the upkeep source ships … | Named on the card. |
+| KNOW-064 | Surveying land draws up a faction sheet, reading the thread finds things at places that do not exist (9 of 20), and goods cannot be … | Goods can be given; the thread half is held. |
+
 ### BUILDING (5)
 
 | row | what is wrong, in short | what happens to it |
@@ -784,22 +807,7 @@ them.
 | **FOOD-034** | Since travel takes days, fewer works land: places built, founded and restored over two seasons fell from 4 to 1, 4 to 3 and 7 to 5. | Named on the card. |
 | **WLD-049** | A whole town crowd keeps trying to move into a single court or hall that cannot hold it. | Named on the card. |
 
-### GOODS (10)
-
-| row | what is wrong, in short | what happens to it |
-|---|---|---|
-| FOOD-007 | A fair swap is declined about 88% of the time, retain fails about 90% and give 86%, and asking far too much raises decline only to … | GOODS owns the exchange effect (_eff_exchange) whose bargains are being refused. |
-| **FOOD-008** | Smiths have no ore: no workshop stands where ore and timber are kept, so making arms could not work even if it were switched on. | Named on the card: workshops are put where ore and timber are kept. |
-| **FOOD-012** | Half a success on one unit of goods moves nothing. | Named on the card: half a success on one unit no longer rounds to nothing. |
-| **FOOD-019** | Craft would not be chosen even with ore and staff: it scores nothing on every axis, no occasion answers it, a smithy is offered coin … | Named on the card: craft stops being withheld and workshops are supplied. |
-| **FOOD-027** | Most goods do nothing: ore and timber pile up, there is no coin, making goods is switched off, and a player is not offered a weapon. | Named on the card: arms can be made and carried and useless goods are no longer listed. |
-| **FOOD-029** | Trade is offered and always fails, and craft is held back. | Named on the card: trade and craft are made to work. |
-| FOOD-031 | Swap limits: every town and hearth is answered for by its territory's lord (seven places have no holder and refuse), the trader does … | GOODS owns _eff_exchange, where these swap limits sit. |
-| FOOD-046 | A lord away from home cannot offer a swap out of a town their land holds although they answer for its store; copying transfer's rule … | GOODS owns _eff_exchange and the swap a lord cannot offer from away. |
-| **FOOD-059** | The base value of each good and the number of seasons of upkeep a seat holder pays in advance are unset, so the upkeep source ships … | Named on the card: price_base is its own, and SWITCHES deletes the upkeep lead. |
-| KNOW-064 | Surveying land draws up a faction sheet, reading the thread finds things at places that do not exist (9 of 20), and goods cannot be … | Goods can be given; the thread half is held. |
-
-### SWITCHES (9)
+### SWITCHES (10)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
@@ -810,6 +818,7 @@ them.
 | **FOOD-020** | A town with no seated rung above it keeps its whole stock ladder, and Jordan's chosen option (stock stops at the seat) was built as a … | Named on the card: the unused larder_walk arm is deleted. |
 | KNOW-025 | One path by which a believed report breaks is not reached in computed play. | Settled with the deletion of the privacy setting. |
 | **KNOW-070** | The privacy setting no longer reaches computed play, because a computed tell or lie now carries its own confidence. | Named on the card: telling_privacy is deleted. |
+| **WAR-062** | Surrender is offered to towns that are not besieged, then refused with every printed condition true. | Named on the card: besieging is turned on, so surrender can succeed. |
 | **WAR-105** | Orders are never obeyed by draw and a season army never arrives tired: both switches ship off. | Named on the card: order obedience and fatigue are turned on or deleted. |
 | **WLD-059** | A crisis of faith never fired in three runs of four seasons; content was added later and not re-checked. | Named on the card: the crisis arm is turned on as a draw or deleted. |
 
@@ -934,7 +943,6 @@ them.
 | KNOW-058 | With the intercept chance set to 1, 28 of 99 addressees' letters were taken, all by one enemy land holder. | A recorded measurement with no fault stated. |
 | KNOW-068 | A faction sheet drawn up by survey has no bound on what it may contain and little around it. | What a house's sheet may contain is a design nobody has ruled. |
 | WAR-058 | Battle orders take no time to travel: there is no messenger delay by distance and no relay through officers (go-codes were built), so … | Carried by name: battle orders that take time to reach a unit. |
-| WAR-062 | Surrender is offered to towns that are not besieged, then refused with every printed condition true. | Surrender needs a siege, and sieges are not built in this plan. |
 | WAR-082 | New unit kinds cannot appear in play: ships, engines, siege throwers, ground-wise foot, beasts, fire, field works and supply trains … | New unit kinds each need a mechanism of their own. |
 | WAR-125 | Battle trace rows carry no causes, so the planned report of turning points that would let the player read a battle back was not built. | Carried by name: a battle a player can read back, turning point by turning point. |
 | WAR-126 | The Empire's march on the capital is chosen at some seeds and is not the conqueror's usual choice. | What Altonia does instead of conquering is content beyond the three envoy cards. |
@@ -943,6 +951,7 @@ them.
 | WLD-045 | No verb row says at which scale it acts, and scale planning exists only in prose, so nothing can zoom between personal and realm play. | A scale on every act, and zoom between scales, is a design nobody has ruled. |
 | WLD-060 | Restricting crowd moves roughly halved the act count and cut chain ends from 232 to 4. | A recorded measurement with no fault stated. |
 | WLD-069 | What an early position made executable is not reached by the shipped worlds: works advance only a works that no computed act declares, … | Built acts the shipped worlds never reach; read again by THE NINE's count of acts carried out. |
+| WLD-071 | The new power that rises from lost land (canon GD-3: two neighbouring provinces nobody controls for two seasons) has no builder in any … | The new power of canon GD-3 needs a design of who that power is; RISING makes it reachable and LAST WORD carries it by name. |
 
 ### Dropped: recorded as fixed (7)
 
@@ -990,3 +999,29 @@ them.
 | CHO-024 | Within one stretch of the season everyone chooses at once, so what happens that day changes nobody's choice until the next of the five … | The ninety-day season (344be74df) resolves days in order so one stretch reaches the next. |
 | CRT-089 | RETIRED AT B09.01 -- NO Claim.confidence DAMPING CYCLE EXISTS TO DERIVE. MATTER no longer walks ledgers: a claim fades where it is … | The register row's own text says it was retired at B09.01. |
 | WAR-066 | A levy line never closes to contact, and walls stop slow infantry from storming. | The row's own re-run shows levy lines now close and take losses and walled territory can be stormed. |
+
+## 3. Findings that came after the collection
+
+These are not rows of `issues/`. They are given ids here so that nothing is lost. `PLAY-21` onward are the findings of
+`proposals/2026-12-26-detail-and-playability.md` (numbered from 21 so as not to be confused with the audit's own
+findings 1 to 12, which the collection's index calls by the same prefix). `MBS-1` to `MBS-3` are from the first
+readings of the battle test bench.
+
+| id | what was found | where it goes | what happens to it |
+|---|---|---|---|
+| PLAY-21 | Ore and timber are counted by the unit and the chain that was to turn them into arms does not run. | MATERIALS | Wood and iron become levels of a territory (ED-SE-0105). |
+| PLAY-22 | Food is finer than ruled in places (field wear, a table of hands, four grades of weather) and coarser in one (the year is flat); with nobody acting 17 to 26 of 41 towns starve from season 5 or 6 in two worlds of three. | FIELDS | Arable land, the year and the weather; the harvest set again and proved over ten seasons (ED-SE-0106). |
+| PLAY-23 | Raising an army takes three acts, each with a roll that can half succeed; 1,225 to 3,750 men a faction start unassigned and cannot fight. | TOWN WALLS | One order raises a unit; men on an army's paper are formed into units. |
+| PLAY-24 | Trade by hand has never succeeded in a run; money has no source and no holder. | TRADE | Goods and money move between settlements (ED-SE-0107). |
+| PLAY-25 | A king is offered 1,234 to 4,949 acts at a time; one copyist received 544 new pieces of information in a season, as ids. | PAGE | Whom first, then what; a digest; names; screen only. OFFERS shortens the list underneath. |
+| PLAY-26 | The scruple and the crisis of faith are ruled traits that sit off; besieging is written and off, so surrender cannot succeed. | SWITCHES | All three turned on. |
+| PLAY-27 | The tree of offices is upside down: most territory offices are filled, many by posts that merely sit there; settlements, communities and hearths have almost none. | OFFICIALS | Officials at each rung; one representative for each settlement and community (ED-FA-0107, ED-FA-0109, ED-FA-0111). |
+| PLAY-28 | Of 753 things that reached the King in a season 557 asked nothing of them; 18 petitions were filed, one carried, none decided. | OFFICIALS | A territory's office judges local matters; only the serious climbs (ED-FA-0106). |
+| PLAY-29 | Personality is about 38 numbers of which two or three pursuits matter; 34 life paths and one goal axis are read by nothing. | SEASON TIDY | What nothing reads is deleted; PAGE shows the top pursuits as words. That character barely steers conduct is WANTS'. |
+| PLAY-30 | 51 weapons from about 2,900 part measurements, and nobody chooses one: 20 of 21 fights were dagger against dagger. Designing a weapon or a unit from parts is wanted and unbuilt. | not in v19 | Its own piece of work, after the seat has its page; carried by LAST WORD. The two unused inputs and the two ways of sizing one wound go to BATTLE TIDY. |
+| PLAY-31 | Three troop types "with a sidearm" should be a choice on a unit; the odds display runs 400 whole battles, and the commander's own estimate is 40 imagined battles a march. | ARMS, RESERVES | ARMS folds the sidearm types; RESERVES shows the commander's estimate and reads its cost. |
+| PLAY-32 | Courts carry duplicate and unused procedures and columns that hold one value everywhere; forging one's own forgery again fills a commoner's list. | SEASON TIDY, FORGERY | The duplicates are deleted; FORGERY stops the re-forging. |
+| PLAY-33 | A player cannot choose what a lie claims, or play the exchange in a court or a duel. | not in v19 | Carried by LAST WORD with the duel's own design. |
+| MBS-1 | A unit under about 80 men routs untouched on the first tick. | GROUND | With row WAR-109: a unit cannot be smaller than four cells. |
+| MBS-2 | "Do not pursue" is ignored at the end of a bout. | RESERVES | An order given at a lull holds through the bout's end. |
+| MBS-3 | A standing order for a tick after the eighteenth is accepted and never fires. | RESERVES | Such an order is refused when given, with the reason. |
