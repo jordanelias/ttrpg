@@ -120,17 +120,27 @@ def _arm(arm):
     return w, d, _confer(f"c_{arm}", to=to)
 
 
-@pytest.mark.parametrize("arm", ["ii_another_person", "iii_none_held", "iv_one_seat"])
-def test_confirmation_refusals(arm):
+def test_confirmation_refusals():
     """(ii) the seat conferred on another person than the resolution names; (iii) the confirmer holds no resolution (it went elsewhere);
     (iv) the King nominating through `off_king` and confirming through `off_king` (the two-seat clause). Each is `confer.refused` at the
     precondition and the seat stays vacant. CONTROL (one clause away): the `control` arm -- the Regent's resolution in the King's hand,
     conferred on its nominee -- passes the precondition (no `confer.refused`)."""
-    w, d, act = _arm("control")
-    assert "confer.refused" not in _kinds(_fold(w, d, act))
-    w, d, act = _arm(arm)
-    assert _kinds(_fold(w, d, act)) == ["confer.refused"], arm
-    assert _holders(w,CLERK) == [], arm
+    cases = ["ii_another_person", "iii_none_held", "iv_one_seat"]
+
+    def check(arm):
+        w, d, act = _arm("control")
+        assert "confer.refused" not in _kinds(_fold(w, d, act))
+        w, d, act = _arm(arm)
+        assert _kinds(_fold(w, d, act)) == ["confer.refused"], arm
+        assert _holders(w,CLERK) == [], arm
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_a_nominated_vacancy_is_offered_only_to_a_resolution_holder():

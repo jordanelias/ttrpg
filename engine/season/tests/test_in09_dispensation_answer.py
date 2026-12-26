@@ -128,30 +128,41 @@ def _fold(w, d, actor, verb, subject, key):
 
 # (1) ----------------------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("verb", THREE)
-def test_in09_each_row_is_typed_resolvable_classed_and_emission_only(verb):
-    row = VERB_TABLE[verb]
-    assert row.requires_typed is not None, f"{verb}: the cell is still untyped"
-    assert not row.requires_decline_note, f"{verb}: a stale `requires_decline_note:`"
-    assert verb in resolvable_verbs(), f"{verb}: the fold still cannot carry it"
-    # B21.57 (A-24): `comply` writes -- the man's own legs, when the writ it answers names a place (`_eff_comply`) -- and emits
-    # `travel.ordered` beside its answer; B25.16 (S2B §2): `construe` writes the reader's own reading (`_eff_construe`, a Proposition) at the bands
-    # where it takes; `evade / defy` stays emission-only, with no effect the fold never calls.
-    if verb == "comply":
-        assert row.writes == ("Person.under_way", "Tenure.until", "Tenure.since") and verb in EFFECTS
-    elif verb == "construe":
-        assert row.writes == ("Proposition.exists",) and verb in EFFECTS
-    else:
-        assert row.writes == (), f"{verb}: declares writes {row.writes} -- not emission-only"
-        assert verb not in EFFECTS, f"{verb}: an effect the fold never calls (`ID-13`)"
-    assert (row.referent_class, row.referent_named) == ("Record.dispensation", True)      # B25.15: the qualified class, the kind its cell asks
-    # B10.24: `evade / defy` and `construe` also declare `scruple.overridden` (the refusable rows, kept only where the fold finds the act's scruple overridden)
-    # v17 M.D5: `comply` also declares `compliance.deferred`, word that the order waits, which is no answer
-    assert ("compliance.deferred" in row.emits) == (verb == "comply")
-    emitted = tuple(k for k in row.emits if k not in ("scruple.overridden", "travel.ordered", "compliance.deferred"))
-    # B25.16: `construe` emits by band (S2B §2), so its kinds are the band union, the Success band's (`EMITS`) first
-    want = (EMITS[verb],) if verb != "construe" else (EMITS[verb], "construal.credited", "terms.distorted", "construal.failed")
-    assert (emitted, row.emits_on_refusal) == (want, (REFUSAL[verb],))
+def test_in09_each_row_is_typed_resolvable_classed_and_emission_only():
+    cases = THREE
+    assert len(cases) >= 3, cases
+
+    def check(verb):
+        row = VERB_TABLE[verb]
+        assert row.requires_typed is not None, f"{verb}: the cell is still untyped"
+        assert not row.requires_decline_note, f"{verb}: a stale `requires_decline_note:`"
+        assert verb in resolvable_verbs(), f"{verb}: the fold still cannot carry it"
+        # B21.57 (A-24): `comply` writes -- the man's own legs, when the writ it answers names a place (`_eff_comply`) -- and emits
+        # `travel.ordered` beside its answer; B25.16 (S2B §2): `construe` writes the reader's own reading (`_eff_construe`, a Proposition) at the bands
+        # where it takes; `evade / defy` stays emission-only, with no effect the fold never calls.
+        if verb == "comply":
+            assert row.writes == ("Person.under_way", "Tenure.until", "Tenure.since") and verb in EFFECTS
+        elif verb == "construe":
+            assert row.writes == ("Proposition.exists",) and verb in EFFECTS
+        else:
+            assert row.writes == (), f"{verb}: declares writes {row.writes} -- not emission-only"
+            assert verb not in EFFECTS, f"{verb}: an effect the fold never calls (`ID-13`)"
+        assert (row.referent_class, row.referent_named) == ("Record.dispensation", True)      # B25.15: the qualified class, the kind its cell asks
+        # B10.24: `evade / defy` and `construe` also declare `scruple.overridden` (the refusable rows, kept only where the fold finds the act's scruple overridden)
+        # v17 M.D5: `comply` also declares `compliance.deferred`, word that the order waits, which is no answer
+        assert ("compliance.deferred" in row.emits) == (verb == "comply")
+        emitted = tuple(k for k in row.emits if k not in ("scruple.overridden", "travel.ordered", "compliance.deferred"))
+        # B25.16: `construe` emits by band (S2B §2), so its kinds are the band union, the Success band's (`EMITS`) first
+        want = (EMITS[verb],) if verb != "construe" else (EMITS[verb], "construal.credited", "terms.distorted", "construal.failed")
+        assert (emitted, row.emits_on_refusal) == (want, (REFUSAL[verb],))
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_in09_the_record_class_is_declared_by_the_three_alone_and_answers_dispensations():
@@ -191,65 +202,110 @@ def test_in09_the_record_class_is_declared_by_the_three_alone_and_answers_dispen
     assert not HOLDING_RECORD_KINDS & RECORD_REFERENT_KINDS, "a writ kind is stamped by a holding row too"
 
 
-@pytest.mark.parametrize("verb", THREE)
-@pytest.mark.parametrize("cell,match", [
-    ({"form": "own_ledger", "of": "subject"}, "names no `existence` kind"),    # no existence clause
-    ("none", "names no `existence` kind"),                                    # untyped: no cell at all
-    ({"all": [{"form": "existence", "of": "subject", "kind": "Office"},       # a kind no Record has
-              {"form": "own_ledger", "of": "subject"}]}, r"names \['Office'\] `existence`"),
-])
-def test_in09_the_loader_refuses_a_record_row_naming_no_record_kind(monkeypatch, verb, cell, match):
+def test_in09_the_loader_refuses_a_record_row_naming_no_record_kind(monkeypatch):
     """Batch B-I close, layer-conformance (A7): a `referent_class: Record` row whose cell names no
     `existence` kind of `subject` that `rosters.yaml: record_kinds` holds would leave
     `RECORD_REFERENT_KINDS` without its kind, so `writs_addressed` stamps nothing for it and the row never
     forms -- a declared row read by nothing (`04` §A.1, ID-13). Planted on each of the three; the
     shipped rows are the control (they load, above)."""
-    from engine.season.data import verbs as _verbs
-    from .test_in53_vacancy_need import _planted
-    _planted(monkeypatch, verb, "requires_typed", cell)
-    with pytest.raises(SystemExit, match=match):
-        _verbs._load_verb_table()
+    rows = [
+        ({"form": "own_ledger", "of": "subject"}, "names no `existence` kind"),    # no existence clause
+        ("none", "names no `existence` kind"),                                    # untyped: no cell at all
+        ({"all": [{"form": "existence", "of": "subject", "kind": "Office"},       # a kind no Record has
+                  {"form": "own_ledger", "of": "subject"}]}, r"names \['Office'\] `existence`"),
+    ]
+    cases = [(verb, *row) for verb in THREE for row in rows]
+    assert len(cases) >= 9, cases
+
+    def check(verb, cell, match, monkeypatch):
+        from engine.season.data import verbs as _verbs
+        from .test_in53_vacancy_need import _planted
+        _planted(monkeypatch, verb, "requires_typed", cell)
+        with pytest.raises(SystemExit, match=match):
+            _verbs._load_verb_table()
+
+    failures = []
+    for case in cases:
+        try:
+            with monkeypatch.context() as m:
+                check(*case, m)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 # (2) THE CARRIED FALSIFIER -------------------------------------------------------------------------
 
-@pytest.mark.parametrize("verb", THREE)
-def test_in09_falsifier_no_claim_of_the_terms_refuses_and_holding_one_admits(verb):
+def test_in09_falsifier_no_claim_of_the_terms_refuses_and_holding_one_admits():
     """*A row evaluable for a person whose ledger holds no claim of the terms -> fail*. The actor
     holds the writ and it IS a dispensation, so the one conjunct left to refuse is the ledger's."""
-    w, d = _writ_for(verb)
-    _reads_otherwise(w, verb, HOLDER)
-    assert not [c for c in w.persons[HOLDER].ledger if c.subject == WRIT], "fixture: a claim held"
-    assert _fold(w, d, HOLDER, verb, WRIT, "a1") == [REFUSAL[verb]], (
-        f"`{verb}` admitted for a person whose ledger holds no claim of the terms")
-    _read_terms(w, HOLDER)
-    assert _fold(w, d, HOLDER, verb, WRIT, "a2") == [EMITS[verb]]
+    cases = THREE
+    assert len(cases) >= 3, cases
+
+    def check(verb):
+        w, d = _writ_for(verb)
+        _reads_otherwise(w, verb, HOLDER)
+        assert not [c for c in w.persons[HOLDER].ledger if c.subject == WRIT], "fixture: a claim held"
+        assert _fold(w, d, HOLDER, verb, WRIT, "a1") == [REFUSAL[verb]], (
+            f"`{verb}` admitted for a person whose ledger holds no claim of the terms")
+        _read_terms(w, HOLDER)
+        assert _fold(w, d, HOLDER, verb, WRIT, "a2") == [EMITS[verb]]
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 # (3) THE WRIT CONJUNCT -----------------------------------------------------------------------------
 
-@pytest.mark.parametrize("verb", THREE)
-def test_in09_a_claim_on_a_person_or_a_text_answers_no_writ(verb):
-    w, d = _with_writ()
-    _claim(w, HOLDER, OTHER, "exists:Person", 1, "c_person")
-    assert _fold(w, d, HOLDER, verb, OTHER, "p1") == [REFUSAL[verb]]
-    w2, d2 = _with_writ(kind="text")
-    _claim(w2, HOLDER, WRIT, "record.created", True, "c_text")
-    assert _fold(w2, d2, HOLDER, verb, WRIT, "p2") == [REFUSAL[verb]]
+def test_in09_a_claim_on_a_person_or_a_text_answers_no_writ():
+    cases = THREE
+    assert len(cases) >= 3, cases
+
+    def check(verb):
+        w, d = _with_writ()
+        _claim(w, HOLDER, OTHER, "exists:Person", 1, "c_person")
+        assert _fold(w, d, HOLDER, verb, OTHER, "p1") == [REFUSAL[verb]]
+        w2, d2 = _with_writ(kind="text")
+        _claim(w2, HOLDER, WRIT, "record.created", True, "c_text")
+        assert _fold(w2, d2, HOLDER, verb, WRIT, "p2") == [REFUSAL[verb]]
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 # (4) THE CELL DOES NOT ASK FOR THE WRIT IN HAND ----------------------------------------------------
 
-@pytest.mark.parametrize("verb", THREE)
-def test_in09_a_reader_of_the_terms_who_does_not_hold_the_writ_is_admitted(verb):
+def test_in09_a_reader_of_the_terms_who_does_not_hold_the_writ_is_admitted():
     """The cell asks no `held_by`: the addressee who has read the terms and holds no paper is admitted. ED-FA-0059 (change 14 (a)):
     a reader the writ is not addressed to is refused."""
-    w, d = _writ_for(verb)                     # addressed to HOLDER
-    _read_terms(w, OTHER)
-    _reads_otherwise(w, verb, OTHER)
-    assert _fold(w, d, OTHER, verb, WRIT, "c3") == [REFUSAL[verb]]
-    w.records[WRIT].subject_matter = {**w.records[WRIT].subject_matter, "to": [OTHER]}
-    assert _fold(w, d, OTHER, verb, WRIT, "c4") == [EMITS[verb]]
+    cases = THREE
+    assert len(cases) >= 3, cases
+
+    def check(verb):
+        w, d = _writ_for(verb)                     # addressed to HOLDER
+        _read_terms(w, OTHER)
+        _reads_otherwise(w, verb, OTHER)
+        assert _fold(w, d, OTHER, verb, WRIT, "c3") == [REFUSAL[verb]]
+        w.records[WRIT].subject_matter = {**w.records[WRIT].subject_matter, "to": [OTHER]}
+        assert _fold(w, d, OTHER, verb, WRIT, "c4") == [EMITS[verb]]
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 # (5) FORMATION -------------------------------------------------------------------------------------

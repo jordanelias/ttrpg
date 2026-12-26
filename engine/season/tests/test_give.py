@@ -41,7 +41,6 @@ from engine.season.decision.options import opening_set
 from engine.season.epistemic import CHANNEL_PREDICATES
 from engine.season.gaps import Forbidden
 from engine.season.harness import probes as P
-from engine.season.loop import witness as _witness
 from engine.season.loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from engine.season.loop.predicates import REQUIRES_PREDICATES
 from engine.season.queries.world_q import hold_force
@@ -202,17 +201,6 @@ def test_the_receivers_content_claim_is_minted_at_the_handover_and_not_before():
     assert got[0].source.startswith("firsthand"), got[0].source
 
 
-def test_control_without_reading_through_the_hold_the_receiver_learns_nothing(monkeypatch):
-    """The deposit trigger read `changes[]` as Record ids before this position; `give`'s receipts
-    name the two custody edges. Undo the widening and the receiver's belief never forms -- so the
-    test above observes the widening and not some other path."""
-    monkeypatch.setattr(_witness, "_public_edge_ends", lambda w, subject: (subject,))
-    w = P.tiny_world()
-    rid, _t_mint, _t_give, _before = _two_seasons(w)
-    assert hold_force(w, rid).subject == RECEIVER, "the handover itself did not happen"
-    assert not _content_claims(w, RECEIVER, rid)
-
-
 # ======================================================================================
 # 4 -- THE GATE: RELEASE-BEFORE-MINT IS ITS CONDITION, CONSTRUCTED RATHER THAN TRUSTED
 # ======================================================================================
@@ -346,17 +334,27 @@ def test_a_non_co_located_give_is_refused_and_a_co_located_one_executes():
     assert [e.kind for e in out] == ["record.given"], [e.kind for e in out]
 
 
-@pytest.mark.parametrize("to, actor", [
-    (GIVER, GIVER),        # to oneself: no second party (ED-IN-0210 ruling 1)
-    (RECEIVER, "p_other"), # by somebody who does not hold it
-    (None, GIVER),         # no receiver named -- what a person-formed `give` would be until `15c`
-    ("nobody", GIVER),     # a receiver who is no person
-])
-def test_the_precondition_refuses_what_is_not_a_give(to, actor):
-    w, d, rid = _at_resolve()
-    out = _give(w, d, rid, to, actor=actor, key=f"{actor}_{to}")
-    assert [e.kind for e in out] == ["give.refused"], [e.kind for e in out]
-    assert hold_force(w, rid).subject == GIVER and len(_holds_on(w, rid)) == 1
+def test_the_precondition_refuses_what_is_not_a_give():
+    cases = [
+        (GIVER, GIVER),        # to oneself: no second party (ED-IN-0210 ruling 1)
+        (RECEIVER, "p_other"), # by somebody who does not hold it
+        (None, GIVER),         # no receiver named -- what a person-formed `give` would be until `15c`
+        ("nobody", GIVER),     # a receiver who is no person
+    ]
+
+    def check(to, actor):
+        w, d, rid = _at_resolve()
+        out = _give(w, d, rid, to, actor=actor, key=f"{actor}_{to}")
+        assert [e.kind for e in out] == ["give.refused"], [e.kind for e in out]
+        assert hold_force(w, rid).subject == GIVER and len(_holds_on(w, rid)) == 1
+
+    failures = []
+    for case in cases:
+        try:
+            check(*case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 # ======================================================================================

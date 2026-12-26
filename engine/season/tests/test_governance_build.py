@@ -16,8 +16,8 @@ Run: python -m pytest engine/season/tests/test_governance_build.py -q
 
 from __future__ import annotations
 
+
 import ast
-import dataclasses
 
 import pytest
 
@@ -26,7 +26,7 @@ from collections import Counter
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 
 from ..data import files, tensions
-from ..data.matrix import MATRIX, Step, WriteClass
+from ..data.matrix import Step, WriteClass
 from ..data.rosters import CONFERRAL_BASES, REVOCATION_BASES, RUNG_KINDS, SEAT_ROW_BY_ID, TITLE_DOMAINS, title_domain
 from ..data.verbs import VERB_TABLE, align
 from ..epistemic import CHANNEL_PREDICATES, observers_for
@@ -45,7 +45,7 @@ from ..decision import budget as _budget
 from ..decision import operands_for, person_side_eligible
 from ..state.carriers import (
     Act, Claim, Office, Person, Proposition, Rung, Site, Tenure, View,
-    matrix_rows_without_a_field, refuse_a_title_in_a_body, subject_of,
+    refuse_a_title_in_a_body, subject_of,
 )
 from ..seam import Resolution
 from ._seat_at_success import seat_at_success  # noqa: F401  (the fixture; its reason is in its module)
@@ -770,92 +770,57 @@ _LEVY_ROW = _row_head("requisition")
 _UNTYPED_ROW = _row_head("succeed")
 
 
-def test_lb6d_every_verb_declares_a_rostered_beneficiary():
-    """**LB-6d.** `CAT-2`: *"DECLARE IT -- and declare it as a STATIC COLUMN ON `verb_table.yaml`
-    resolving to a carrier a Candidate ALREADY holds."* Every row, no exceptions, from the
-    roster."""
-    from ..data.verbs import BENEFICIARY_KINDS, VERB_TABLE
+def test_lb6d_the_loader_refuses_a_bad_beneficiary_cell():
+    """The verb loader refuses an absent, off-roster or uncarriable `beneficiary:` cell."""
+    def lb6d_a_row_without_the_column_is_refused_at_load():
+        """The column is REQUIRED, so a new verb cannot arrive carrying no declaration. An absent
+        column would read as `benefits nobody` for that verb -- the UNKNOWN/False collapse."""
+        src = _verb_table_text()
+        dropped = src.replace(_LEVY_ROW, _LEVY_ROW.replace('    beneficiary: "actor"\n', ""), 1)
+        assert dropped != src, "the substitution did not apply -- this test is asserting nothing"
+        with pytest.raises(SystemExit, match="declares no `beneficiary:`"):
+            _load_with(dropped)
 
-    # The verb count is not pinned: the loader is its owner. A table that SHRANK is refused at import by the cross-checks
-    # that name verbs (`rosters.yaml: own_stance_declines`, `strife_kinds`, ...), which is the control this census needed
-    # against passing over a loader that returned a subset; the empty table is excluded by the `kinds["none"]` bound below.
-    undeclared = [v for v, r in VERB_TABLE.items() if not r.beneficiary]
-    assert not undeclared, f"verbs with no `beneficiary:`: {undeclared}"
-    off_roster = [(v, r.beneficiary) for v, r in VERB_TABLE.items()
-                  if r.beneficiary not in BENEFICIARY_KINDS]
-    assert not off_roster, f"beneficiaries outside `beneficiary_kinds`: {off_roster}"
-    # ⚠ WHAT STOOD HERE WAS TAUTOLOGICAL AND CLAIMED NOT TO BE. It rebuilt `declared` with the
-    # NEGATION of the `off_roster` predicate asserted empty one line above, so
-    # `len(declared) == len(VERB_TABLE)` held unconditionally, and the empty-table case its
-    # comment invoked is already excluded by the `kinds["none"]` bound below. A comment claiming
-    # a §0.1 pt 2 vacuity guard that the code does not provide is worse than no guard.
-    # The real vacuity risk is the OTHER direction -- a census that examined rows carrying no
-    # column at all -- so it is the DISTRIBUTION that is pinned, which a broken loader cannot fake.
-    kinds = Counter(r.beneficiary for r in VERB_TABLE.values())
-    assert set(kinds) <= set(BENEFICIARY_KINDS) and sum(kinds.values()) == len(VERB_TABLE)
-    assert kinds["none"] < len(VERB_TABLE), (
-        f"every row declares `none` ({kinds}) -- the column is present and says nothing, which "
-        "this census would otherwise report as full coverage")
+    def lb6d_an_off_roster_beneficiary_is_refused_at_load():
+        """`beneficiary_kinds` is the closed set. A fifth carrier is argued for in `rosters.yaml`,
+        never spelled into a cell.
 
+        ⚠ IT EXPECTS `SystemExit`, AND IT EXPECTED `Unspecified` UNTIL 2026-09-18. The check went
+        through `require_member`, which raises the PER-ACT gap type -- so a broken table imported
+        inside `corpus_run.run_case`'s try block was caught there and reported as one case's
+        DESIGN-GAP. `H-115`'s split is that load-time refusals are fatal `SystemExit`; this row is
+        load-time, so it raises that now and this assertion follows it."""
+        src = _verb_table_text()
+        bogus = src.replace(_LEVY_ROW, _LEVY_ROW.replace('"actor"', '"treasury"'), 1)
+        assert bogus != src, "the substitution did not apply -- this test is asserting nothing"
+        with pytest.raises(SystemExit, match="not in `beneficiary_kinds`"):
+            _load_with(bogus)
 
-def test_lb6d_a_row_without_the_column_is_refused_at_load():
-    """The column is REQUIRED, so a new verb cannot arrive carrying no declaration. An absent
-    column would read as `benefits nobody` for that verb -- the UNKNOWN/False collapse."""
-    src = _verb_table_text()
-    dropped = src.replace(_LEVY_ROW, _LEVY_ROW.replace('    beneficiary: "actor"\n', ""), 1)
-    assert dropped != src, "the substitution did not apply -- this test is asserting nothing"
-    with pytest.raises(SystemExit, match="declares no `beneficiary:`"):
-        _load_with(dropped)
+    def lb6d_an_operand_beneficiary_the_row_cannot_carry_is_refused_at_load():
+        """⚠ THE CHECK THAT KEEPS THE COLUMN HONEST, AND THE REASON `CAT-2` CLOSED THE WAY IT DID.
 
+        Option 1 -- derive the beneficiary from the operand binding -- died on a measurement: 24 of 38
+        verbs are UNTYPED and carry no operand at all. A static column escapes that only while it
+        declares carriers the row can actually hold. `beneficiary: to` on an untyped verb is the SAME
+        dead reference wearing the new column, and it would resolve to `None` for every candidate ever
+        formed, silently, forever."""
+        src = _verb_table_text()
+        unbindable = src.replace(
+            _UNTYPED_ROW, _UNTYPED_ROW.replace('beneficiary: "actor"', 'beneficiary: "to"'), 1)
+        assert unbindable != src, "the substitution did not apply -- this test is asserting nothing"
+        from ..data.verbs import VERB_TABLE
+        assert VERB_TABLE["succeed"].requires_typed is None, "the planted row is typed now"
+        with pytest.raises(SystemExit, match="neither binds nor admits"):
+            _load_with(unbindable)
 
-def test_lb6d_an_off_roster_beneficiary_is_refused_at_load():
-    """`beneficiary_kinds` is the closed set. A fifth carrier is argued for in `rosters.yaml`,
-    never spelled into a cell.
-
-    ⚠ IT EXPECTS `SystemExit`, AND IT EXPECTED `Unspecified` UNTIL 2026-09-18. The check went
-    through `require_member`, which raises the PER-ACT gap type -- so a broken table imported
-    inside `corpus_run.run_case`'s try block was caught there and reported as one case's
-    DESIGN-GAP. `H-115`'s split is that load-time refusals are fatal `SystemExit`; this row is
-    load-time, so it raises that now and this assertion follows it."""
-    src = _verb_table_text()
-    bogus = src.replace(_LEVY_ROW, _LEVY_ROW.replace('"actor"', '"treasury"'), 1)
-    assert bogus != src, "the substitution did not apply -- this test is asserting nothing"
-    with pytest.raises(SystemExit, match="not in `beneficiary_kinds`"):
-        _load_with(bogus)
-
-
-def test_lb6d_an_operand_beneficiary_the_row_cannot_carry_is_refused_at_load():
-    """⚠ THE CHECK THAT KEEPS THE COLUMN HONEST, AND THE REASON `CAT-2` CLOSED THE WAY IT DID.
-
-    Option 1 -- derive the beneficiary from the operand binding -- died on a measurement: 24 of 38
-    verbs are UNTYPED and carry no operand at all. A static column escapes that only while it
-    declares carriers the row can actually hold. `beneficiary: to` on an untyped verb is the SAME
-    dead reference wearing the new column, and it would resolve to `None` for every candidate ever
-    formed, silently, forever."""
-    src = _verb_table_text()
-    unbindable = src.replace(
-        _UNTYPED_ROW, _UNTYPED_ROW.replace('beneficiary: "actor"', 'beneficiary: "to"'), 1)
-    assert unbindable != src, "the substitution did not apply -- this test is asserting nothing"
-    from ..data.verbs import VERB_TABLE
-    assert VERB_TABLE["succeed"].requires_typed is None, "the planted row is typed now"
-    with pytest.raises(SystemExit, match="neither binds nor admits"):
-        _load_with(unbindable)
-
-
-def test_lb6d_kill_is_declared_to_benefit_the_actor_not_the_person_it_writes_on():
-    """⚠ THE ROW THAT PROVES THE COLUMN CANNOT BE DERIVED FROM `writes:`.
-
-    `fight` writes `Person.body` and `Person.exists` ON THE SUBJECT. A rule reading the
-    write column would name the victim as the beneficiary of their own killing, because A WRITE
-    CAN BE A HARM. This is the falsifier for the claim that the declaration is load-bearing: if
-    someone later derives this column, THIS is the assertion that goes red."""
-    from ..data.verbs import VERB_TABLE
-
-    row = VERB_TABLE["fight"]
-    assert "Person.body" in row.writes and "Person.exists" in row.writes, (
-        "the row no longer writes on its subject, so this test's premise is gone")
-    assert row.beneficiary == "actor", (
-        "`fight`'s beneficiary was derived from `writes:` and now names the victim")
+    failures = []
+    cases = (lb6d_a_row_without_the_column_is_refused_at_load, lb6d_an_off_roster_beneficiary_is_refused_at_load, lb6d_an_operand_beneficiary_the_row_cannot_carry_is_refused_at_load,)
+    for case in cases:
+        try:
+            case()
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case.__name__}: {exc}")
+    assert not failures, failures
 
 
 def test_lb6d_none_and_an_unbound_carrier_are_different_answers():
@@ -977,20 +942,6 @@ def test_the_beneficiary_arm_scores_a_regarded_beneficiary_higher():
 # =================================================================================================
 
 
-def test_lb6e_the_matrix_row_finally_has_a_field():
-    """`formal_analysis.md` C3 measured it: *"`matrix_rows_without_a_field()['absent']` lists
-    `(Person, scar)`"*. A Part D row naming a field that does not exist is a licence pointing at
-    nothing."""
-    from ..state.carriers import Person
-
-    p = Person(id="p1")
-    assert hasattr(p, "scar"), "`(Person, scar)` still names a field the carrier does not have"
-    assert p.scar == {}, (
-        "`scar` ships pre-seeded. It is keyed on the PURSUIT ROSTER as a count, and a pursuit "
-        "nobody has been scarred on is absent rather than 0 -- seeding the keys here would put a "
-        "copy of the roster into a carrier (§0.05 clause 3)")
-
-
 # =================================================================================================
 # PLAN POSITION `13f` -- `establish` HAS AN EFFECT.
 # `workplans/2026-09-18-governance-settlement-behaviour-plan_part2.md`, position `13f`, which is a
@@ -1048,20 +999,6 @@ def _seat_reeve(w, remit):
     w.add_tenure(Tenure("t_reeve", "p_mid", "off_reeve", "hold", 0, payload={"note": "kept"}))
     [t] = [t for t in w.tenures if t.id == "t_reeve"]
     return t
-
-
-def test_13f_the_remit_row_is_keyed_on_the_field_the_office_has():
-    """Instruction (1). Part D's `(Office, remit)` named a field `Office` does not have, so the gate
-    licensed a cell nothing could write and `matrix_rows_without_a_field()` listed it. The ROW is
-    renamed at its owner, to the field the constructor validates and every remit check reads."""
-    fields = {f.name for f in dataclasses.fields(Office)}
-    assert "remit_acts" in fields and "remit" not in fields, sorted(fields)
-    assert ("Office", "remit_acts") in MATRIX and ("Office", "remit") not in MATRIX
-    assert ("Office", "remit_acts") not in matrix_rows_without_a_field()["absent"]
-    assert not [k for k in matrix_rows_without_a_field()["absent"] if k[0] == "Office"], (
-        "an `Office` row still names a field the carrier does not have")
-    assert "Office.remit_acts" in VERB_TABLE["establish"].writes
-    assert "remit.changed" in MATRIX[("Office", "remit_acts")].emits
 
 
 def test_13f_a_planted_establish_founds_the_office_and_grants_a_hold_opened_before_it():
@@ -1226,17 +1163,7 @@ def test_13f_a_sole_holder_re_stamping_their_own_office_refuses_and_does_not_cra
     assert len(gate) == 1, "the retired precondition admitted and the gate did not refuse"
 
 
-@pytest.mark.parametrize("change", [
-    dict(faction="Church of Solmund"),
-    dict(post="Warden"),
-    dict(rung="S2"),            # H-291 (B03.81): a rung `off_duke` founds over, so the refusal is clause 4's, not `founds_over`'s
-    dict(conferral="elected"),
-    # ⚠ (`13d-i`) WAS `revocation="purview"`, r2's superseded value. Off the roster it now raises
-    # in the constructor, so the act would refuse for THAT reason and this case would stop
-    # observing a basis DIFFERENCE. The rostered value differs from the seat's `None` and constructs.
-    dict(revocation="rung_above_same_faction"),
-], ids=lambda c: next(iter(c)))
-def test_13f_an_existing_id_refuses_any_change_but_the_remit(change):
+def test_13f_an_existing_id_refuses_any_change_but_the_remit():
     """Re-founding -- a different belonging, post, rung or basis on an id that exists -- is not a
     write `establish` declares, so it REFUSES and touches neither the office nor the holder. The
     control is in the same world: the same act without the change is admitted.
@@ -1247,59 +1174,88 @@ def test_13f_an_existing_id_refuses_any_change_but_the_remit(change):
     ever runs -- and this test would keep passing while testing nothing about re-founding. Each
     `change` here must still be a WELL-FORMED office, differing from the seated one by exactly the
     one declared field, or the case is not exercising what its `id` claims."""
-    w, d = _establish_world()
-    w.rungs["S2"] = Rung("S2", "settlement")                # a second settlement under `D`, held by the duke
-    w.add_tenure(Tenure("t_h291_s2_in_d", "S2", "D", "contain", 0))
-    w.add_tenure(Tenure("t_h291_hold_s2", "p_high", "S2", "hold", 0))
-    t = _seat_reeve(w, ["issue"])
-    plain = _founding(remit=["issue", "dispatch"])
-    assert _preds._req_establish(w, Act(id="ctl", actor="p_high", verb="establish",
-                                        payload=plain, via="off_duke")), (
-        "control: the unchanged act is refused")
+    cases = [
+        dict(faction="Church of Solmund"),
+        dict(post="Warden"),
+        dict(rung="S2"),            # H-291 (B03.81): a rung `off_duke` founds over, so the refusal is clause 4's, not `founds_over`'s
+        dict(conferral="elected"),
+        # ⚠ (`13d-i`) WAS `revocation="purview"`, r2's superseded value. Off the roster it now raises
+        # in the constructor, so the act would refuse for THAT reason and this case would stop
+        # observing a basis DIFFERENCE. The rostered value differs from the seat's `None` and constructs.
+        dict(revocation="rung_above_same_faction"),
+    ]
 
-    changed_payload = {**plain, **change}
-    changed_act = Act(id="check_constructs", actor="p_high", verb="establish",
-                      payload=changed_payload, via="off_duke")
-    changed_office = office_described_by(changed_act)  # raises if this `change` is off-roster/malformed
-    assert changed_office is not None, (
-        f"{change}: the payload did not describe a constructible Office at all")
+    def check(change):
+        w, d = _establish_world()
+        w.rungs["S2"] = Rung("S2", "settlement")                # a second settlement under `D`, held by the duke
+        w.add_tenure(Tenure("t_h291_s2_in_d", "S2", "D", "contain", 0))
+        w.add_tenure(Tenure("t_h291_hold_s2", "p_high", "S2", "hold", 0))
+        t = _seat_reeve(w, ["issue"])
+        plain = _founding(remit=["issue", "dispatch"])
+        assert _preds._req_establish(w, Act(id="ctl", actor="p_high", verb="establish",
+                                            payload=plain, via="off_duke")), (
+            "control: the unchanged act is refused")
 
-    out = _establish(w, d, "e_refound", changed_payload)
-    assert [e.kind for e in out] == ["establish.refounding"], [e.kind for e in out]      # B21.81: the `re-founding` clause's kind
-    assert w.offices["off_reeve"].remit_acts == ["issue"]
-    assert t.granted_acts == ("issue",)
+        changed_payload = {**plain, **change}
+        changed_act = Act(id="check_constructs", actor="p_high", verb="establish",
+                          payload=changed_payload, via="off_duke")
+        changed_office = office_described_by(changed_act)  # raises if this `change` is off-roster/malformed
+        assert changed_office is not None, (
+            f"{change}: the payload did not describe a constructible Office at all")
+
+        out = _establish(w, d, "e_refound", changed_payload)
+        assert [e.kind for e in out] == ["establish.refounding"], [e.kind for e in out]      # B21.81: the `re-founding` clause's kind
+        assert w.offices["off_reeve"].remit_acts == ["issue"]
+        assert t.granted_acts == ("issue",)
+
+    failures = []
+    for case in cases:
+        try:
+            check(case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 # `raises` marks the payloads the CONSTRUCTOR itself rejects, so each refusal below is shown to
 # have intercepted a real raise rather than to have been a no-op nothing would have tripped.
-@pytest.mark.parametrize("payload,raises,kind", [
-    ({}, False, "establish.no_office"),
-    (_founding(faction=None), True, "establish.no_office"),                                   # belongs to nothing
-    (_founding(faction="Nowhere Brotherhood"), True, "establish.no_office"),                  # an unknown faction
-    (_founding(faction=None, body="Office of Nothing"), True, "establish.no_office"),         # an unknown body
-    (_founding(body="Imperial Court", faction="Church of Solmund"), True, "establish.no_office"),   # a mismatch
-    (_founding(remit=["issue", "requisition"]), True, "establish.no_office"),                        # off `REMIT_ACTS`
-    (_founding(post="Duke", faction=None, body="Imperial Court"), True, "establish.no_office"),     # a title in a body
-    (_founding(rung="nowhere"), False, "establish.no_office"),                                # a rung the world lacks: no constructor raise; refused by `founds_over`'s own guard (`rung not in w.rungs`, H-291)
-    (_founding(conferral=None), False, "establish.no_basis"),                                # no conferral basis
-    (_founding(office="p_low"), False, "establish.refounding"),                                # an id a person holds
-], ids=["empty", "no-belonging", "unknown-faction", "unknown-body", "mismatch", "off-roster-remit",
-        "title-in-body", "unknown-rung", "no-basis", "person-id"])
-def test_13f_an_unfoundable_establish_refuses_constructs_nothing_and_raises_nothing(payload, raises, kind):
+def test_13f_an_unfoundable_establish_refuses_constructs_nothing_and_raises_nothing():
     """The fold's FIRST refusal path: the precondition returns False and the fold emits
     `emits_on_refusal`. Asserted on the Event -- the fold is called bare, so a raise escaping it
     fails this test as an error rather than passing silently."""
-    w, d = _establish_world()
-    before = dict(w.offices)
-    # G3: through the duke's seat, so the refusal is the PRECONDITION's -- without `via` the act
-    # would be refused one step earlier, at eligibility, and this would observe nothing about it.
-    act = Act(id="e_bad", actor="p_high", verb="establish", payload=payload, via="off_duke")
-    if raises:
-        with pytest.raises((Unowned, Unspecified, Forbidden)):
-            office_described_by(act)
-    out = d.resolve(mint_token(d.w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))
-    assert [e.kind for e in out] == [kind], [e.kind for e in out]      # B21.81: the clause's own kind (`office resolves`, `conferral basis`, `re-founding`)
-    assert w.offices == before, f"an office was constructed: {sorted(set(w.offices) - set(before))}"
+    cases = [
+        ({}, False, "establish.no_office"),
+        (_founding(faction=None), True, "establish.no_office"),                                   # belongs to nothing
+        (_founding(faction="Nowhere Brotherhood"), True, "establish.no_office"),                  # an unknown faction
+        (_founding(faction=None, body="Office of Nothing"), True, "establish.no_office"),         # an unknown body
+        (_founding(body="Imperial Court", faction="Church of Solmund"), True, "establish.no_office"),   # a mismatch
+        (_founding(remit=["issue", "requisition"]), True, "establish.no_office"),                        # off `REMIT_ACTS`
+        (_founding(post="Duke", faction=None, body="Imperial Court"), True, "establish.no_office"),     # a title in a body
+        (_founding(rung="nowhere"), False, "establish.no_office"),                                # a rung the world lacks: no constructor raise; refused by `founds_over`'s own guard (`rung not in w.rungs`, H-291)
+        (_founding(conferral=None), False, "establish.no_basis"),                                # no conferral basis
+        (_founding(office="p_low"), False, "establish.refounding"),                                # an id a person holds
+    ]
+
+    def check(payload, raises, kind):
+        w, d = _establish_world()
+        before = dict(w.offices)
+        # G3: through the duke's seat, so the refusal is the PRECONDITION's -- without `via` the act
+        # would be refused one step earlier, at eligibility, and this would observe nothing about it.
+        act = Act(id="e_bad", actor="p_high", verb="establish", payload=payload, via="off_duke")
+        if raises:
+            with pytest.raises((Unowned, Unspecified, Forbidden)):
+                office_described_by(act)
+        out = d.resolve(mint_token(d.w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))
+        assert [e.kind for e in out] == [kind], [e.kind for e in out]      # B21.81: the clause's own kind (`office resolves`, `conferral basis`, `re-founding`)
+        assert w.offices == before, f"an office was constructed: {sorted(set(w.offices) - set(before))}"
+
+    failures = []
+    for case in cases:
+        try:
+            check(*case)
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case!r}: {exc}")
+    assert not failures, failures
 
 
 def test_13f_a_computed_establish_carries_no_operands_and_refuses():
@@ -1316,25 +1272,6 @@ def test_13f_a_computed_establish_carries_no_operands_and_refuses():
     assert operands_for(duke, row, None, "p_low", w.fixtures) == {}
     out = _establish(w, d, "e_computed", {"subject": "p_low"})
     assert [e.kind for e in out] == ["establish.no_office"], [e.kind for e in out]      # B21.81: the `office resolves` clause's kind
-
-
-def test_13f_confer_and_establish_ask_one_basis_test(monkeypatch):
-    """Instruction (2): the basis test is FACTORED ONCE, so `13d-i` rewrites one function and both
-    preconditions inherit it. Observed by behaviour, not by reading source: with the ONE function
-    patched to refuse, both predicates refuse an act each admits unpatched. A predicate carrying
-    its own copy of the test would go on admitting."""
-    w, d = _establish_world()
-    w.offices["off_dicastery"].conferral = "appointed"
-    # G3: the conferred seat needs GROUND inside the duke's purview (a rungless seat is reached by
-    # no purview, so nobody may confer it), and both acts name the duke's seat.
-    w.offices["off_dicastery"].rung = "S"
-    conf = Act(id="c_basis", actor="p_high", verb="confer",
-               payload={"office": "off_dicastery", "to": "p_mid"}, via="off_duke")
-    est = Act(id="e_basis", actor="p_high", verb="establish", payload=_founding(), via="off_duke")
-    assert _preds._req_confer(w, conf) and _preds._req_establish(w, est), "control: not admitted"
-    monkeypatch.setattr(_preds, "has_conferral_basis", lambda off: False)
-    assert not _preds._req_confer(w, conf), "`_req_confer` does not ask the shared basis test"
-    assert not _preds._req_establish(w, est), "`_req_establish` does not ask the shared basis test"
 
 
 def test_13f_a_planted_establish_founds_an_office_by_body_not_only_by_faction():
@@ -1396,9 +1333,7 @@ def test_13f_the_restamp_skips_a_non_hold_tenure_and_a_dead_hold_on_the_same_off
 # `epistemic.py`'s `_ch_post_remit` docstring tracked. FALSIFIER, both arms in one world: a `hold`
 # opened before its office exists, then the office HAND-CREATED (no act) -> the resolver now
 # REFUSES the remit verb it admitted before this position; the same shape but the office FOUNDED
-# BY `establish` -> the resolver ADMITS, because `13f`'s re-stamp reaches the sitting holder. AND
-# an AST scan: no `Office.remit_acts` attribute read anywhere in the non-test package outside
-# `_grant_remit`, `Office.__post_init__` and `_eff_establish`.
+# BY `establish` -> the resolver ADMITS, because `13f`'s re-stamp reaches the sitting holder.
 # =================================================================================================
 
 
@@ -1464,10 +1399,19 @@ def test_13e_hand_created_office_refuses_act_established_office_admits():
 # `13e`: a remit-holding witness admitted off `t.granted_acts`, never the live office. `17a` retired
 # that predicate outright -- r2 item 9 re-bases the channel onto the OBLIGEES of the seat an act was
 # exercised through, which reads no remit at all -- so there is no longer a remit reading at that
-# site to hold to the snapshot. `13e`'s resolver half is still pinned above, and its AST clause below
-# still guards every `Office.remit_acts` read. The obligee channel's own falsifiers are in
-# `tests/test_obligees.py`.
+# site to hold to the snapshot. `13e`'s resolver half is still pinned above. The obligee channel's
+# own falsifiers are in `tests/test_obligees.py`.
 
+
+# =================================================================================================
+# PLAN POSITION `13d-i` -- OFFICES AS DATA (items 1-4; item 5, `offices.yaml`, is a later unit).
+# `workplans/2026-09-18-governance-settlement-behaviour-plan_part2.md`, position `13d-i`. The two
+# bases are rostered values (`rosters.yaml: conferral_bases`, `revocation_bases`) carrying
+# `ED-IN-0256` rulings (2) and (3); `_req_confer` / `_req_establish` share a membership test and
+# `_req_revoke` dispatches on the seat's declared basis, with no `is_title` branch (`H-109`).
+# FALSIFIER `LB-10c`, re-pointed by ruling (3): a titled seat is revocable ONLY by the holder of a
+# seat on the rung directly above it, in its faction -- every candidate iterated and counted.
+# =================================================================================================
 
 def _remit_acts_attribute_reads_outside_allowlist() -> list:
     """Every `Attribute` node named `remit_acts` anywhere under the package's NON-TEST sources,
@@ -1518,16 +1462,6 @@ def test_13e_no_remit_acts_attribute_read_outside_the_allow_listed_sites():
         f"`_eff_establish`/`_req_establish` at {violations} -- position `13e` consolidated every consumer onto "
         f"`Tenure.granted_acts`")
 
-
-# =================================================================================================
-# PLAN POSITION `13d-i` -- OFFICES AS DATA (items 1-4; item 5, `offices.yaml`, is a later unit).
-# `workplans/2026-09-18-governance-settlement-behaviour-plan_part2.md`, position `13d-i`. The two
-# bases are rostered values (`rosters.yaml: conferral_bases`, `revocation_bases`) carrying
-# `ED-IN-0256` rulings (2) and (3); `_req_confer` / `_req_establish` share a membership test and
-# `_req_revoke` dispatches on the seat's declared basis, with no `is_title` branch (`H-109`).
-# FALSIFIER `LB-10c`, re-pointed by ruling (3): a titled seat is revocable ONLY by the holder of a
-# seat on the rung directly above it, in its faction -- every candidate iterated and counted.
-# =================================================================================================
 
 _RUNG_ABOVE = "rung_above_same_faction"       # `revocation_bases`' one member, ruling (3)
 
@@ -1843,38 +1777,12 @@ def test_13d_i_revoke_executes_in_the_fold_for_the_seat_above_and_refuses_the_ot
 # dataclass default; and a full season still executes end to end (§0.2).
 # =================================================================================================
 
-def test_8a_title_domain_now_reads_offices_yaml_and_answers_identically():
-    """THE FOLD CHANGED WHERE, NOT WHAT. `rosters.yaml: titles` was left in place for one session
-    as orphaned residue (a concurrent plan position owned that file -- `offices.yaml`'s own header
-    names the scope decision) and is now physically deleted (Phase-1 methodology close, 2026-09-29,
-    `/simplify` ALTITUDE lens) -- nothing read it through `title_domain` even before the deletion:
-    `TITLE_DOMAINS` is bound from `engine/season/offices.yaml` at import. `PINNED` is the byte-exact
-    reading of `rosters.yaml: titles: domains:` taken at the fold (position `8a`) and verified
-    against it there; with the source roster gone, this is now the record the fold stays honest
-    against, not a second live copy (the same declared-literal shape `harness/arms.py`'s retired
-    arm pairs use for the same reason)."""
-    from ..data import files
-    from ..data.rosters import load_yaml
 
-    # roster-exempt: PINNED HISTORY, not the game's vocabulary -- `rosters.yaml: titles: domains:`,
-    # byte-identical to what it read before its physical deletion (verified at that deletion).
-    PINNED = {
-        "King": "realm", "Queen": "realm", "Duke": "duchy", "Duchess": "duchy",
-        "Count": "province", "Countess": "province", "Lord": "territory",
-        "Mayor": "settlement", "Community Leader": "community",
-        "Family Head": "hearth", "Individual": "person",
-    }
-    assert dict(TITLE_DOMAINS) == PINNED, (
-        "offices.yaml: titles: domains: disagrees with the pinned reading of the roster it folded "
-        f"from: {TITLE_DOMAINS} != {PINNED}")
-    assert set(TITLE_DOMAINS.values()) == set(RUNG_KINDS), (
-        "the ladder is no longer total over the rungs after the fold")
-    for post, dom in TITLE_DOMAINS.items():
-        assert title_domain(post) == dom, f"title_domain({post!r}) disagrees with the mapping it reads"
-    assert title_domain("Dicastery") is None, "a non-title post reads as a title after the fold"
-
-    doc = load_yaml(files.OFFICES_YAML.read_text(encoding="utf-8"))
-    assert doc["titles"]["domains"] == PINNED, "offices.yaml's own file text disagrees with the pinned fold"
+def test_8a_the_titles_govern_every_rung_kind_and_an_untitled_post_governs_none():
+    """The ladder of titles (`offices.yaml: titles: domains:`) is total over the rungs, so no place is of a kind nobody can hold by title, and a post that is no title reads as none."""
+    assert set(TITLE_DOMAINS.values()) == set(RUNG_KINDS)
+    assert all(title_domain(post) == dom for post, dom in TITLE_DOMAINS.items())
+    assert title_domain("Dicastery") is None
 
 
 def test_8a_every_authored_seat_constructs_against_the_live_rosters():

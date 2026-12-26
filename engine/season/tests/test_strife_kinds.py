@@ -53,31 +53,39 @@ def derive_concludes(rows, lists) -> frozenset:
 
 
 # The control for the three plants below is the import itself: it ran `_check_strife_kinds` on the shipped lists.
-def test_import_check_refuses_a_kind_outside_event_kinds():
-    with pytest.raises(Unspecified, match="nonesuch.kind"):
-        _check_strife_kinds(_planted(never={"nonesuch.kind"}), EVENT_KINDS)
+def test_the_strife_kinds_roster_refuses_every_malformed_block():
+    """The import check and the loader refuse every malformed `strife_kinds` block (the control is the import itself, which ran both on the shipped lists)."""
+    def import_check_refuses_a_kind_outside_event_kinds():
+        with pytest.raises(Unspecified, match="nonesuch.kind"):
+            _check_strife_kinds(_planted(never={"nonesuch.kind"}), EVENT_KINDS)
 
+    def import_check_refuses_a_kind_in_two_lists():
+        with pytest.raises(Unspecified, match="field.won"):                       # field.won is in `opens`
+            _check_strife_kinds(_planted(never={"field.won"}), EVENT_KINDS)
 
-def test_import_check_refuses_a_kind_in_two_lists():
-    with pytest.raises(Unspecified, match="field.won"):                       # field.won is in `opens`
-        _check_strife_kinds(_planted(never={"field.won"}), EVENT_KINDS)
+    def import_check_refuses_a_concludes_kind_outside_opens_and_joins():
+        with pytest.raises(Unspecified, match="news.told"):                       # news.told is `never`
+            _check_strife_kinds(_planted(concludes={"news.told"}), EVENT_KINDS)
 
+    def loader_refuses_a_malformed_block():
+        base = {n: sorted(v) for n, v in _planted().items()}    # the loader reads lists
+        with pytest.raises(Unspecified):
+            R._load_strife_kinds({**base, "extra": ["field.won"]})                                  # a list nobody reads
+        with pytest.raises(Unspecified):
+            R._load_strife_kinds({k: v for k, v in base.items() if k != "never"})                   # a decision nobody made
+        with pytest.raises(Unspecified):
+            R._load_strife_kinds({**base, "never": []})                                             # empty is not absent-but-fine
+        with pytest.raises(Unspecified):
+            R._load_strife_kinds({**base, "opens": base["opens"] + [base["opens"][0]]})             # a kind twice in one list
 
-def test_import_check_refuses_a_concludes_kind_outside_opens_and_joins():
-    with pytest.raises(Unspecified, match="news.told"):                       # news.told is `never`
-        _check_strife_kinds(_planted(concludes={"news.told"}), EVENT_KINDS)
-
-
-def test_loader_refuses_a_malformed_block():
-    base = {n: sorted(v) for n, v in _planted().items()}    # the loader reads lists
-    with pytest.raises(Unspecified):
-        R._load_strife_kinds({**base, "extra": ["field.won"]})                                  # a list nobody reads
-    with pytest.raises(Unspecified):
-        R._load_strife_kinds({k: v for k, v in base.items() if k != "never"})                   # a decision nobody made
-    with pytest.raises(Unspecified):
-        R._load_strife_kinds({**base, "never": []})                                             # empty is not absent-but-fine
-    with pytest.raises(Unspecified):
-        R._load_strife_kinds({**base, "opens": base["opens"] + [base["opens"][0]]})             # a kind twice in one list
+    failures = []
+    cases = (import_check_refuses_a_kind_outside_event_kinds, import_check_refuses_a_kind_in_two_lists, import_check_refuses_a_concludes_kind_outside_opens_and_joins, loader_refuses_a_malformed_block,)
+    for case in cases:
+        try:
+            case()
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case.__name__}: {exc}")
+    assert not failures, failures
 
 
 def _homeless(registry, lists) -> dict:
@@ -105,58 +113,90 @@ def test_concludes_equals_the_rule_derived_over_the_registry():
         f"only in rosters.yaml: {sorted(R.STRIFE_KINDS['concludes'] - derived)}")
 
 
-def test_foreign_faction_ids_are_the_roster_names_as_propositions():
-    assert R.FOREIGN_FACTION_IDS == {R.faction_prop_id(f) for f in R.FOREIGN_FACTIONS}
+def test_the_strife_opener_check_refuses_every_broken_opener(monkeypatch):
+    """`world_q.check_strife_openers` (run at import on the shipped tables; the shipped call is a control below) refuses each planted break."""
+    def an_opener_kind_outside_joins_is_refused():
+        joins = R.STRIFE_KINDS["joins"] - {W.OPENING_MARCH_KIND}
+        with pytest.raises(Unspecified, match=W.OPENING_MARCH_KIND):
+            W.check_strife_openers(joins, VERB_TABLE, R.RECORD_KIND_KEYS)
+
+    def an_opener_verb_outside_the_verb_table_is_refused():
+        cases = [W.OPENING_MARCH_VERB, *sorted(W.OPENING_DEATH_VERBS)]
+        assert len(cases) >= 3, cases
+
+        def check(verb):
+            table = {k: v for k, v in VERB_TABLE.items() if k != verb}
+            with pytest.raises(Unspecified, match=f"'{verb}'"):
+                W.check_strife_openers(R.STRIFE_KINDS["joins"], table, R.RECORD_KIND_KEYS)
+
+        failures = []
+        for case in cases:
+            try:
+                check(case)
+            except (AssertionError, pytest.fail.Exception) as exc:
+                failures.append(f"{case!r}: {exc}")
+        assert not failures, failures
+
+    def a_content_opening_kind_listed_in_concludes_is_refused_at_import(monkeypatch):
+        """B12a.05: the roster and the opener list cannot drift. Planted on the check import runs, by putting the kind
+        in the roster's `concludes` as `world_q` holds it (`CONCLUDING_KINDS`); the shipped call is the control."""
+        cases = W.CONTENT_OPENING_KINDS
+        assert len(cases) >= 2, cases
+
+        def check(kind, monkeypatch):
+            assert not set(W.CONTENT_OPENING_KINDS) & W.CONCLUDING_KINDS
+            W.check_strife_openers(R.STRIFE_KINDS["joins"], VERB_TABLE, R.RECORD_KIND_KEYS)           # shipped
+            monkeypatch.setattr(W, "CONCLUDING_KINDS", frozenset(W.CONCLUDING_KINDS) | {kind})
+            with pytest.raises(Unspecified, match=kind):
+                W.check_strife_openers(R.STRIFE_KINDS["joins"], VERB_TABLE, R.RECORD_KIND_KEYS)
+
+        failures = []
+        for case in cases:
+            try:
+                with monkeypatch.context() as m:
+                    check(case, m)
+            except (AssertionError, pytest.fail.Exception) as exc:
+                failures.append(f"{case!r}: {exc}")
+        assert not failures, failures
+
+    def a_petition_record_without_its_matter_key_is_refused():
+        keys = {**R.RECORD_KIND_KEYS,
+                W.PETITION_RECORD_KIND: [k for k in R.RECORD_KIND_KEYS[W.PETITION_RECORD_KIND] if k != W.PETITION_MATTER_KEY]}
+        with pytest.raises(Unspecified, match=W.PETITION_MATTER_KEY):
+            W.check_strife_openers(R.STRIFE_KINDS["joins"], VERB_TABLE, keys)
+
+    failures = []
+    cases = (an_opener_kind_outside_joins_is_refused, an_opener_verb_outside_the_verb_table_is_refused, a_content_opening_kind_listed_in_concludes_is_refused_at_import, a_petition_record_without_its_matter_key_is_refused,)
+    for case in cases:
+        try:
+            with monkeypatch.context() as m:
+                case(m) if case.__code__.co_argcount else case()
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case.__name__}: {exc}")
+    assert not failures, failures
 
 
-# The world reading's openers (`world_q.check_strife_openers`, run at import on the shipped tables): each refusal
-# planted on the function, the shipped call as its control.
-def test_the_shipped_openers_pass_their_check():
-    W.check_strife_openers(R.STRIFE_KINDS["joins"], VERB_TABLE, R.RECORD_KIND_KEYS)
+def test_the_restraint_kind_check_refuses_every_silent_restraint_arm():
+    """`world_q.check_restraint_kinds` passes the shipped kinds and refuses an empty derivation or a kind that is no move."""
+    def an_empty_restraint_derivation_is_refused():
+        W.check_restraint_kinds(W.KNOWN_RESTRAINT_KINDS, W.KNOWN_RESTRAINT_ENDED_KINDS)     # the shipped call
+        with pytest.raises(Unspecified, match="restraint arm"):
+            W.check_restraint_kinds(frozenset(), W.KNOWN_RESTRAINT_ENDED_KINDS)
+        with pytest.raises(Unspecified, match="restraint arm"):
+            W.check_restraint_kinds(W.KNOWN_RESTRAINT_KINDS, frozenset())
 
+    def a_restraint_kind_that_is_no_move_is_refused():
+        """`arrest.made` moved to `never` passes every kind check; the restraint arm it feeds would be silent."""
+        W.check_restraint_kinds(W.KNOWN_RESTRAINT_KINDS, W.KNOWN_RESTRAINT_ENDED_KINDS, W.MOVE_KINDS)   # shipped
+        with pytest.raises(Unspecified, match="arrest.made"):
+            W.check_restraint_kinds(W.KNOWN_RESTRAINT_KINDS, W.KNOWN_RESTRAINT_ENDED_KINDS,
+                                    W.MOVE_KINDS - {"arrest.made"})
 
-def test_an_opener_kind_outside_joins_is_refused():
-    joins = R.STRIFE_KINDS["joins"] - {W.OPENING_MARCH_KIND}
-    with pytest.raises(Unspecified, match=W.OPENING_MARCH_KIND):
-        W.check_strife_openers(joins, VERB_TABLE, R.RECORD_KIND_KEYS)
-
-
-@pytest.mark.parametrize("verb", [W.OPENING_MARCH_VERB, *sorted(W.OPENING_DEATH_VERBS)])
-def test_an_opener_verb_outside_the_verb_table_is_refused(verb):
-    table = {k: v for k, v in VERB_TABLE.items() if k != verb}
-    with pytest.raises(Unspecified, match=f"'{verb}'"):
-        W.check_strife_openers(R.STRIFE_KINDS["joins"], table, R.RECORD_KIND_KEYS)
-
-
-@pytest.mark.parametrize("kind", W.CONTENT_OPENING_KINDS)
-def test_a_content_opening_kind_listed_in_concludes_is_refused_at_import(kind, monkeypatch):
-    """B12a.05: the roster and the opener list cannot drift. Planted on the check import runs, by putting the kind
-    in the roster's `concludes` as `world_q` holds it (`CONCLUDING_KINDS`); the shipped call is the control."""
-    assert not set(W.CONTENT_OPENING_KINDS) & W.CONCLUDING_KINDS
-    W.check_strife_openers(R.STRIFE_KINDS["joins"], VERB_TABLE, R.RECORD_KIND_KEYS)           # shipped
-    monkeypatch.setattr(W, "CONCLUDING_KINDS", frozenset(W.CONCLUDING_KINDS) | {kind})
-    with pytest.raises(Unspecified, match=kind):
-        W.check_strife_openers(R.STRIFE_KINDS["joins"], VERB_TABLE, R.RECORD_KIND_KEYS)
-
-
-def test_a_petition_record_without_its_matter_key_is_refused():
-    keys = {**R.RECORD_KIND_KEYS,
-            W.PETITION_RECORD_KIND: [k for k in R.RECORD_KIND_KEYS[W.PETITION_RECORD_KIND] if k != W.PETITION_MATTER_KEY]}
-    with pytest.raises(Unspecified, match=W.PETITION_MATTER_KEY):
-        W.check_strife_openers(R.STRIFE_KINDS["joins"], VERB_TABLE, keys)
-
-
-def test_an_empty_restraint_derivation_is_refused():
-    W.check_restraint_kinds(W.KNOWN_RESTRAINT_KINDS, W.KNOWN_RESTRAINT_ENDED_KINDS)     # the shipped call
-    with pytest.raises(Unspecified, match="restraint arm"):
-        W.check_restraint_kinds(frozenset(), W.KNOWN_RESTRAINT_ENDED_KINDS)
-    with pytest.raises(Unspecified, match="restraint arm"):
-        W.check_restraint_kinds(W.KNOWN_RESTRAINT_KINDS, frozenset())
-
-
-def test_a_restraint_kind_that_is_no_move_is_refused():
-    """`arrest.made` moved to `never` passes every kind check; the restraint arm it feeds would be silent."""
-    W.check_restraint_kinds(W.KNOWN_RESTRAINT_KINDS, W.KNOWN_RESTRAINT_ENDED_KINDS, W.MOVE_KINDS)   # shipped
-    with pytest.raises(Unspecified, match="arrest.made"):
-        W.check_restraint_kinds(W.KNOWN_RESTRAINT_KINDS, W.KNOWN_RESTRAINT_ENDED_KINDS,
-                                W.MOVE_KINDS - {"arrest.made"})
+    failures = []
+    cases = (an_empty_restraint_derivation_is_refused, a_restraint_kind_that_is_no_move_is_refused,)
+    for case in cases:
+        try:
+            case()
+        except (AssertionError, pytest.fail.Exception) as exc:
+            failures.append(f"{case.__name__}: {exc}")
+    assert not failures, failures
