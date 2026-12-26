@@ -76,7 +76,8 @@ again: there the superior and the house are the same side. If a house has nobody
 3. `confer` stops filling a head seat that is "elected" while that faction has an officer. The rules file already names this narrowing as owed.
 4. News that a seat is empty reaches everyone, as Jordan ruled (A-32). The fault that hides it is number 3 in the audit's list and must be repaired first, or nobody claims.
 
-**Depends on.** Fault 3's repair. Question 4 below, for houses that run out of officers. A's answer on marching into land that nobody holds: I assume it stays allowed.
+**Depends on.** Fault 3's repair. Question 4 below, for houses that run out of officers. A1, whose draft says every *held* town is defended by its own people: a town of a house with no head is not held, so an unsettled succession is also an open door, which is a good reason to settle it fast. A3, whose draft lets a war name a place:
+land nobody holds has no enemy to name, so I assume it may be entered without one, as today.
 
 **What would prove it wrong.** Kill both dukes at the start of worlds 0, 1 and 2 and run four seasons. It is wrong if a seat with living officers stands empty for more than two seasons in most of them; if the
 same office wins every time (the race is then no race); or if fewer than two people ever claim the same seat, since then there is no contest to watch.
@@ -113,8 +114,9 @@ events". A-46 counts leaving a faction as a move in the strife. The workplan (v1
 
 A head who wants somebody uses the same meeting from the other side: they go and ask, and the person says yes or no. A crowd cannot join.
 
-**What it would give.** Applying those rules to the 140 attempts: 98 were by people holding a post elsewhere, which leaves 42; 32 of those knew someone to ask; 13 would have been let in, which is **2, 2 and 4 people in the three worlds over two seasons**. Among them are the spymaster the King
-dismissed, going to the Guilds, and the Princess's Altonian husband, going over to the Crown. That is about the right pace: enough to notice, few enough to matter.
+**A trial.** I played those rules in memory at worlds 0 and 1 for two seasons. People asked 119 times: 86 times by someone holding a post elsewhere, 19 by someone who knew nobody to ask, 6 turned down for dislike, 8 told yes. **One person joined in each world**, where nobody does today: the Princess's Altonian husband
+went over to the Crown (and, since the trial did not stop it, to the army's party as well, which the rule about one pledge forbids), and Orm, a warden from the far south, joined the Crown. Judged by what people knew at the end of the second season, the pace would rise a little, to 2, 2 and 4 people in the three worlds, among them the spymaster the King
+dismissed, going to the Guilds. That is about right: enough to notice, few enough to matter.
 
 **How it is built.** The pledge to a faction gains the other person it needs: whoever may admit. It then uses the meeting, and the yes or no, that the ninety-day season built for every such approach (`choose.answer_request`: no if they dislike who asks, otherwise yes). The accepted pledge closes the old
 one in the same act. The unused sentence of admission (`admission_stands`) is deleted. The act is offered only to someone who holds no post elsewhere and knows a person who may admit them, so the list stops offering what must fail.
@@ -123,7 +125,7 @@ one in the same act. The unused sentence of admission (`admission_stands`) is de
 
 **What would prove it wrong.** Over eight seasons at three worlds: nobody joins; or more than one named person in ten changes side in a year; or one faction gains members in every world while the others only lose.
 
-**How sure.** High. The right to admit is already in the code, the yes or no is already in the code, and the pace was counted on real attempts. The pace is a count and not a played trial; a trial in which only people liked by an admitter get in is noted under "Trials" at the end.
+**How sure.** High. The right to admit and the yes or no are both already in the code, and the played trial gave a pace a player could follow. Two worlds and two seasons are a small sample.
 
 ---
 
@@ -207,7 +209,8 @@ begin with ordinary skill. They are of name for good: they can be befriended, di
 **How it is built.** The list of candidates for an empty post gains one line, "someone of the place", which names a person who does not yet exist. The refusal that already calls a clerk into being (`person.demanded`) then does the same for a post, and the appointment follows once they exist. They start sworn to the
 post and thinking well of the one who raised them. The limit is A-44's: no more than 94 such people at once.
 
-**Depends on.** D's question 11 (how long a season may take). Each person adds computing time, and A-44's option warned that the full number "doubles a season's cost"; if D sets a tighter budget, the cap comes down, not the rule. The names file is written. A's question 2 and question 7 here (deaths) depend on this one.
+**Depends on.** D's question 11 (how long a season may take). Each person adds computing time, and A-44's option warned that the full number "doubles a season's cost"; if D sets a tighter budget, the cap comes down, not the rule. The names file is written. Question 7 here (deaths) depends on this one. B7's draft calls a long game healthy when there are as many named people at the end as at the start, give or take a tenth. I read that as a floor: A-44 allows the cast to grow with the number of posts. B2's draft notes that a province which has
+thrown off its lord then has no leader of its own; that stays true until the insurgency canon speaks of is designed.
 
 **What would prove it wrong.** Three worlds, eight seasons: more posts stand empty at the end than at the start; or newcomers hold more than a third of all posts, which would drown the authored cast; or rulers raise strangers while people they like stand idle.
 
@@ -255,7 +258,8 @@ The King does not sit on their own case. If the Church refuses, the motion dies 
 3. When the form of hearing is Parliament's, a member's seat counts as reaching the whole realm. That is one line in the test of who may judge, and it is what puts dukes and lords on the bench. The member of highest rank who is not a party presides.
 4. The Confessor's act on a carried motion succeeds without the contest roll. The rest of the route stands as built, and the crown then goes to A-19's race.
 
-**Depends on.** Fault 3 (news of an empty seat) and question 1, for what follows. The petition work's answer on who hears requests while the King is away should use the same presiding rule. Question 7 of B (what a healthy long game looks like) should count kings unseated.
+**Depends on.** Fault 3 (news of an empty seat) and question 1, for what follows. It does not clash with B4, whose draft gives a request about land to whoever the King has set to govern that land: that is for a King who is away, and this is for a King who is the accused. B4's draft (a request left waiting is held against the King) supplies the
+ignored petition that opens a motion here.
 
 **What would prove it wrong.** Give every lord a standing wrong against the King (the audit's "grievance flood") and run four seasons at three starting numbers: it is wrong if no motion is ever voted on, or if the King falls in all three within a year. In ordinary play a king should fall
 seldom: more than one in three worlds over eight seasons would be too many.
@@ -291,7 +295,8 @@ page opened, peer-reviewed). Jordan has chosen a gentler duel on purpose.
 **How it is built.** The two lines `crime` and `defence` in `rosters.yaml: context_terms`, and the line for seizing a person, still stop at a yield but take a cause of death of their own, "force". Its difficulty starts at 2.0, the value measured for a yield before the change, at which
 about three in ten of those beaten to the ground die `[ASSUMPTION; found by measurement]`. The duel's lines stay as they are. No other rule changes.
 
-**Depends on.** Question 9, which makes first blood the ordinary duel; the audit's forced fights left the loser on the ground in 66% of duels to a yield and about a third of duels to first blood. Question 4, which lets the dead be replaced. A's question 2, on death in battle. Today it moves almost nothing, because arrests never happen; it matters once the warrant
+**Depends on.** Question 9, which makes first blood the ordinary duel; the audit's forced fights left the loser on the ground in 66% of duels to a yield and about a third of duels to first blood. Question 4, which lets the dead be replaced. It agrees with A2, whose draft finds that Jordan already ruled out death in battle (ED-898), so that arrest, self-defence, murder and the duel to
+the death are the only ways a named person dies by the sword. Today it moves almost nothing, because arrests never happen; it matters once the warrant
 fault is repaired.
 
 **What would prove it wrong.** Eight worlds, four seasons, after arrests work: it is wrong if a duel on agreed terms kills anyone; if arrest and self-defence together kill more than one named person in twenty a year; or if nobody at all dies by violence in the eight.
