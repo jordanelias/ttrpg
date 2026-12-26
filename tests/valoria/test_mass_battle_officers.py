@@ -217,10 +217,14 @@ def test_a_forward_post_buys_obedience_and_costs_exposure(monkeypatch):
     a test field stand within four cells of one another, so at the shipped figure the distance term is 0 steps from either post and the two arms read alike
     (measured at the close of B20, `H-943`); the form (a step per `reach` cells between the post and the unit) is what is decided and every number is a seed
     (`config.ORDER_OBEY`'s own words), so the test plants the one at which a post's displacement is a step. A ruling on `reach` that moved it would not move this
-    test; one that made the term read nothing at a post's displacement would. FALSIFIER: a forward post that buys nothing, the obedience arm (at the shipped
+    test; one that made the term read nothing at a post's displacement would. THE FIELD was re-staged at `ED-MB-0165`, because on the old one
+    the foe's unopposed right horse now reaches the centre's flank at tick 1 and in 368 of 400 fields the order is never drawn on: side A has a right wing of its own
+    to meet it, `front` stands three deep, and (`ED-MB-0166`: with foot at a cell a tick the two arms read alike again) `back` holds as a reserve,
+    so it is farther from `wing` (the gap comes from `wing` marching away from a standing unit; with both marching, a forward post bought nothing on this field). Measured, at once forward 70 of 189 draws, reserve 7 of 189 (z 8.0).
+    FALSIFIER: a forward post that buys nothing, the obedience arm (at the shipped
     `reach` it reads z 0). ⚠ THE EXPOSURE ARM IS NOT A FALSIFIER OF THE POST: `commander_post`'s only readers are the distance term and the window view's
     `reach_steps`, so nothing turns the commander's post into a cost; the arm records where he stands (the front unit is struck in more fields than the one behind it
-    whichever unit he rides with: measured, the front unit struck in 347 of 400 fields in both arms, the rear one in 113 and 115). The gate's own wording is met by it; the cost the
+    whichever unit he rides with; since `ED-MB-0166` the rear unit also holds: the unit he rides with lost men in 252 of 400 fields forward, 5 in reserve). The gate's own wording is met by it; the cost the
     gate stands for, his unit struck and every unit then drawing to stand (`27_MB_D` section 3), is not built, and is `H-943`'s."""
     from math import sqrt
     from engine.dice_engine import draw
@@ -232,9 +236,9 @@ def test_a_forward_post_buys_obedience_and_costs_exposure(monkeypatch):
     hold = (('A', 1, CommanderAction('order', unit='wing', arg={'stance': 'hold'})),)
 
     def plan(rides):
-        return OrderOfBattle((UnitRow('front', 'heavy_infantry', 300.0, post='centre'), UnitRow('wing', 'cavalry', 100.0, post='left'),
-                              UnitRow('back', 'heavy_infantry', 100.0, post='reserve')), commander_post=rides,
-                             drawn=(('front', 'cf', 300.0), ('wing', 'cw', 100.0), ('back', 'cb', 100.0)))
+        return OrderOfBattle((UnitRow('front', 'heavy_infantry', 300.0, post='centre', depth=3), UnitRow('wing', 'cavalry', 100.0, post='left'),
+                              UnitRow('wing_right', 'cavalry', 100.0, post='right'), UnitRow('back', 'heavy_infantry', 100.0, post='reserve', posture='hold')), commander_post=rides,
+                             drawn=(('front', 'cf', 300.0), ('wing', 'cw', 100.0), ('wing_right', 'cr', 100.0), ('back', 'cb', 100.0)))
 
     def fields(rides, n=400):
         inp = _field_input(plan(rides), foe, scale=100000, interventions=hold)
