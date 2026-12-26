@@ -387,6 +387,8 @@ re-recorded until point 1.
   results that would move and which card moves each. One reader also follows by hand, in one world, each chain that
   wave 2 will build, and writes down where it stops today, so that wave 2's first readings are taken on a tree with
   the nine faults gone.
+- **Also.** The 183 items of the carried list recorded as fixed or overtaken and not yet checked (part 7) are checked
+  against the merged tree; each found still present is given to the card that owns it.
 - **Wrong if.** A fault is reported repaired on its builder's word alone.
 - **Then.** On Jordan's word, the coordinator re-records the stored results in one commit, saying plainly which moved
   and that the code they cover moved.

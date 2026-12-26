@@ -7,6 +7,11 @@ The 313 rows of `issues/tools.md`, `issues/tidy.md` and `issues/records.md`, and
 (part 2, rule 12): its session takes it if it sits in lines the card is changing, and otherwise leaves it for SEASON
 TIDY or BATTLE TIDY, which take whatever is left.
 
+**How far the carried list can be trusted.** Of its items recorded as fixed or overtaken, 40 were drawn at random and
+checked against `main` by one reader, mostly by reading the code or by finding the fixing commit in `main`'s history.
+35 were right, 2 were wrong and 3 were right in part. The five are corrected in section 3. At that rate about one in
+eight of the other 183 is wrong in whole or part; SECOND READING checks them in wave 1.
+
 
 ## 1. Rows about tools, tidiness and records, by card
 
@@ -426,7 +431,7 @@ That file is not a table of row ids. Its section 3 lists cards of workplan v17 t
 items carried by the lanes, and its section 5 rows that were already recorded as fixed or overtaken when the state
 was collected. Each item is listed once, by the label the file gives it.
 
-### Given to a card, or left out of v19 (110)
+### Given to a card, or left out of v19 (117)
 
 | item | where it goes | why, or what happens |
 |---|---|---|
@@ -447,6 +452,8 @@ was collected. Each item is listed once, by the label the file gives it.
 | ARMY/4 | TOWN WALLS | Each power starts with the army written for it. |
 | GOODS/3 a teacher's skill | not in v19 | Dropped by the 26 December list; lessons must first matter (ARGUMENT). |
 | GOODS/4 craft (#909) | GOODS | A smith with ore and timber makes arms. |
+| PROMPTS/4 (#863) | not in v19 | Tried, with no effect, and by the approval of 25 December nothing inert ships; nothing replaced it. |
+| PROMPTS/7a (#863) | not in v19 | Tried, with no effect, and by the approval of 25 December nothing inert ships; nothing replaced it. |
 | OFFER/3 concealing half | OFFERS | The card settles what is offered and folded away. |
 | ORD-1 | ORDERS | Was the order obeyed: an order's record carries its kind. |
 | COH-1 | not in v19 | Sides for the crowds broke 20 to 45 tests when tried; it needs its own design. |
@@ -532,6 +539,7 @@ was collected. Each item is listed once, by the label the file gives it.
 | P4-049 adds to: COH-1, SEA-1, DEC-4, CLM-3, SPR-1, KNW-1 | RECORDS | A source note for six cards, each placed on its own line. |
 | P5-015 adds to: COH-1, SEA-1, DEC-4, CLM-3, SPR-1, KNW-1 | RECORDS | A source note for six cards, each placed on its own line. |
 | B1-026 adds to: OFFER/3 concealing half | OFFERS | Goes with the concealing half of OFFER/3. |
+| B1-028 adds to: PROMPTS/4, PROMPTS/7a (#863) | not in v19 | With PROMPTS/4 and 7a: tried with no effect; nothing overtook them. |
 | B1-038 adds to: IN | THE NINE | The one-seed R3 check. |
 | G2-007 adds to: CHOOSE/2 | OFFERS | With CHOOSE/2. |
 | G2-018 adds to: ADJOURN (M.B4) | COURT | Goes with ADJOURN. |
@@ -540,8 +548,12 @@ was collected. Each item is listed once, by the label the file gives it.
 | E1-051 adds to: FI | FORMS | The oblige flood with H-1596 remaining, as CHO-026. |
 | E1-062 adds to: WR | not in v19 | Listed item: threadwork. |
 | E1-063 adds to: GO | not in v19 | Listed item: the Godot client and port. |
+| P5-085: overtaken in part by #926 and #933; refusals for want of lea | LEVY | Checked: a levy is still refused for want of leave; this is LEVY's row CRT-009. |
+| P5-086: fixed for the readers (#899); the lattice caveat is in the h | RECORDS | Checked: the readers are fixed, but no register row names the three kinds of ruined ground; the row is written. |
+| B1-086: summary of pull request 688; blocks built, F4 ruled, the nin | TESTS | Checked: of the nine old failures four tests in two files still fail; TESTS names them. |
+| E1-045: Fixed: the fold_* settings are now all referenced. | SEASON TIDY | Checked and found wrong: 23 of the 24 fold settings are read by nothing; they are deleted. |
 
-### Dropped: recorded as fixed (151)
+### Dropped: recorded as fixed (148)
 
 These were recorded as such by the collection, from its sources; none was checked again in code for this plan.
 
@@ -634,7 +646,6 @@ These were recorded as such by the collection, from its sources; none was checke
 | P3-095: fixed: territory cards reach settlement residents. | Fixed: territory cards reach settlement residents. |
 | P3-096: fixed: content rows are now written at build. | Fixed: content rows are now written at build. |
 | P3-097: fixed (DRW and DEC cards); the two outside cards remain unde | Fixed (DRW and DEC cards); the two outside cards remain under DEC-4. |
-| P5-086: fixed for the readers (#899); the lattice caveat is in the h | Fixed for the readers (#899); the lattice caveat is in the hole register. |
 | M1-040: road_hazard and its ladder are deleted (no hits in engine/se | Road_hazard and its ladder are deleted (no hits in engine/season, read now). |
 | M3-033: Fixed by #813: negotiating with an absent person is refused. | Fixed by #813: negotiating with an absent person is refused. |
 | M3-034: Fixed by #813 and #937: the ride, save and reload, letter po | Fixed by #813 and #937: the ride, save and reload, letter position and territory court faults. |
@@ -665,7 +676,6 @@ These were recorded as such by the collection, from its sources; none was checke
 | B1-063: a spoken lie now carries the false word into a sitting. | A spoken lie now carries the false word into a sitting. |
 | B1-069: BR-2 and BR-7 are fixed. | BR-2 and BR-7 are fixed. |
 | B1-073: deaths are now observed. | Deaths are now observed. |
-| B1-086: summary of pull request 688; blocks built, F4 ruled, the nin | Summary of pull request 688; blocks built, F4 ruled, the nine reds passed to v16. |
 | G1-076: Fixed: the packer now takes each opportunity once per stretc | Fixed: the packer now takes each opportunity once per stretch. |
 | G2-005: Fixed (37de86858 and NEWS/5); the committed verb premise rep | Fixed (37de86858 and NEWS/5); the committed verb premise report still states the old verdict. |
 | G2-011: Fixed (OFFER/1): people already found absent are not approac | Fixed (OFFER/1): people already found absent are not approached. |
@@ -695,18 +705,15 @@ These were recorded as such by the collection, from its sources; none was checke
 | E1-035: Fixed: transfer now requires the keeps relation, so not anyo | Fixed: transfer now requires the keeps relation, so not anyone can give away a granary. |
 | E1-036: Fixed: famine_loss ships 250. | Fixed: famine_loss ships 250. |
 | E1-044: Fixed: Overwhelming on an inquiry now shows why. | Fixed: Overwhelming on an inquiry now shows why. |
-| E1-045: Fixed: the fold_* settings are now all referenced. | Fixed: the fold_* settings are now all referenced. |
 | E1-058: Fixed: build_realm(tensions=True) draws the tension deck. | Fixed: build_realm(tensions=True) draws the tension deck. |
 | E1-085: Fixed: score_parts.py, the Key-graph code and about 30 other | Fixed: score_parts.py, the Key-graph code and about 30 other dead items are deleted. |
 
-### Dropped: overtaken (76)
+### Dropped: overtaken (72)
 
 These were recorded as such by the collection, from its sources; none was checked again in code for this plan.
 
 | item | as recorded |
 |---|---|
-| PROMPTS/4 (#863) | Tried with no effect, and nothing inert ships. |
-| PROMPTS/7a (#863) | Tried with no effect, and nothing inert ships. |
 | PAR-1 | Its function came in with #926 and #799 is closed. |
 | IN: held pardon, surrender, succeed rows | Lifted since by ED-FA-0080. |
 | IN: restore and revoke regressions (X-11) | X-11 reads that dismissal now succeeds and sites are repaired. |
@@ -717,7 +724,6 @@ These were recorded as such by the collection, from its sources; none was checke
 | M3-067 adds to: PROMPTS/4 (section 3) | PROMPTS/4 was dropped for having no effect. |
 | M3-068 adds to: PROMPTS/7a (section 3) | PROMPTS/7a was tried with no effect. |
 | B1-027 adds to: PROMPTS/4, PROMPTS/7a (#863) | PROMPTS/4 and 7a were tried with no effect. |
-| B1-028 adds to: PROMPTS/4, PROMPTS/7a (#863) | PROMPTS/4 and 7a were tried with no effect. |
 | G2-008 adds to: PROMPTS/4, PROMPTS/7a (#863) | PROMPTS/4 and 7a were tried with no effect. |
 | E1-046 adds to: IN | The same: the risk term was deleted on 17 December. |
 | M2-064: Overtaken by pull request 813: a fight to a yield or first b | Overtaken by pull request 813: a fight to a yield or first blood now kills nobody. |
@@ -752,7 +758,6 @@ These were recorded as such by the collection, from its sources; none was checke
 | M3-090: overtaken by #933: food now travels by open roads. | Overtaken by #933: food now travels by open roads. |
 | P5-083: overtaken by #933 and #925. | Overtaken by #933 and #925. |
 | P5-084: overtaken: #933 removed the next-season sizing of levies. | Overtaken: #933 removed the next-season sizing of levies. |
-| P5-085: overtaken in part by #926 and #933; refusals for want of lea | Overtaken in part by #926 and #933; refusals for want of leave remain under NR-7. |
 | M3-023: Overtaken: an act now stores whom it was sent to and letters | Overtaken: an act now stores whom it was sent to and letters_sent reads it. |
 | P1-022: Overtaken: road_hazard no longer exists in engine/season (re | Overtaken: road_hazard no longer exists in engine/season (read now). |
 | P1-026: Overtaken: ED-SE-0097 removed the hungry band. | Overtaken: ED-SE-0097 removed the hungry band. |
