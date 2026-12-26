@@ -18,3 +18,5 @@ Reported to the coordinator; the full report was asked for on that session's bra
 - never by themselves: abdication, a claim to the succession, any case that names a court, any ban, anything about Maret, any reading of Threads.
 
 **No carrier at all (by search and reading, not by a run):** a crisis of cultural drift, a constraint with several costs, a closing reserve, stages of knowledge, a gauge of loyalty, violence interrupting a hearing.
+
+**What that session suggests for v19 (its own, not rulings):** readable content for claims and decrees; a death, seizure, lost field or ruling becomes what the victims and their lord act on next (a duke beaten after marching into the King's home province drew no answering act from the King); a case opened by the game may name its court, without which excommunication never arises unaided; the story tool gives place names and people's names in place of raw ids.
