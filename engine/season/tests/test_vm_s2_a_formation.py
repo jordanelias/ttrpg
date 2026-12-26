@@ -32,7 +32,6 @@ import dataclasses
 from collections import Counter
 from unittest import mock
 
-import pytest
 import yaml
 
 from engine.season.boot.realm import build_realm
@@ -286,13 +285,16 @@ def _loads(monkeypatch, verb, **cells):
             return str(e)
 
 
-@pytest.mark.parametrize("verb,qualifier,match", [
-    ("construe", "Record.petition", "qualifier must equal"),          # its cell asks a dispensation
-    ("research", "Record.dispensation", "qualifier must equal"),      # its cell asks the collection: no sub-kind
-    ("seize", "Record.petition", "may not qualify"),                  # a cell with no `existence` of a Record kind on `subject`
-])
-def test_a_qualifier_unequal_to_the_existence_cell_is_refused(monkeypatch, verb, qualifier, match):
-    msg = _loads(monkeypatch, verb, referent_class=qualifier)
-    assert isinstance(msg, str) and match in msg, msg
+def test_a_qualifier_unequal_to_the_existence_cell_is_refused(monkeypatch):
+    failures = []
+    for verb, qualifier, match in (
+            ("construe", "Record.petition", "qualifier must equal"),          # its cell asks a dispensation
+            ("research", "Record.dispensation", "qualifier must equal"),      # its cell asks the collection: no sub-kind
+            ("seize", "Record.petition", "may not qualify")):                 # a cell with no `existence` of a Record kind on `subject`
+        with monkeypatch.context() as m:
+            msg = _loads(m, verb, referent_class=qualifier)
+        if not (isinstance(msg, str) and match in msg):
+            failures.append((verb, qualifier, msg))
     table = _loads(monkeypatch, "construe")                           # CONTROL: the shipped row (and so the same loader) loads
     assert isinstance(table, dict) and table["construe"].referent_class == "Record.dispensation"
+    assert not failures, failures

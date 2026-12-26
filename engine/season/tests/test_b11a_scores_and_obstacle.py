@@ -41,7 +41,7 @@ def revert_b11a_scores(monkeypatch) -> None:
     monkeypatch.setattr(cast, "attributes_of", lambda r: {})
     for verb in ("interrogate", "arrest", "determine"):          # the three `verb_capability` rows (one dict, read by name)
         monkeypatch.delitem(V.VERB_CAPABILITY, verb)
-    # and `VOCATIONS` re-read off what is left at each module that bound it (`test_cp_t03_04_arms.revert_cp_t03_04`'s list):
+    # and `VOCATIONS` re-read off what is left at each module that bound it :
     # an earlier revert that took `arms`'s own rows out kept `arms` only because `arrest` still drew on it
     from ..decision import options as _OPT
     from ..loop import effects_combat as _EC

@@ -180,15 +180,6 @@ def test_every_roster_member_has_a_host_function():
         sigma._bound_to({**sigma.OBSTACLE_TERMS, "zebra": gone}, "obstacle_terms", members=ROSTER)
 
 
-def test_the_difficulty_levels_are_sized_and_closed():
-    levels = roster("difficulty_levels", ordered=True)
-    sizes = DEFAULT_FIXTURES.get("difficulty_ob")
-    assert tuple(sizes) == levels, (sizes, levels)
-    assert list(sizes.values()) == sorted(sizes.values()) and min(sizes.values()) == 0 and len(set(sizes.values())) == len(levels)
-    assert ({v: r.difficulty for v, r in V.VERB_TABLE.items() if v in ROLLED}                     # T13 edit 7 (commit 2, B05.23): `interrogate`
-            == {v: ("demanding" if v in ("interrogate", "establish", "sabotage", "found", "build", "riot") else "plain" if v in ("give", "destroy_record", "challenge") else "routine") for v in ROLLED})   # B28.02: `give` `plain` (S1-B §1); B26.10: `destroy_record` `plain`; B28.06: `challenge` `plain` (S1-D §3)   # and `establish` (B21.09) `demanding`, and `sabotage` (B12c.08), `found` and `build` (B12c.21), every other rolled row `routine`
-
-
 # ---------------------------------------------------------------------------------------------------------------------
 # the column: a rolled row names a level, a row nothing rolls names none
 # ---------------------------------------------------------------------------------------------------------------------

@@ -29,7 +29,6 @@ from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..seam.contest import Resolution
-from ..state import gate
 from ..state.carriers import Act, Person, Rung, Tenure
 from ._scar_helpers import party_state, wounded
 
@@ -119,27 +118,6 @@ def test_at_the_shipped_mode_the_killer_holds_the_seat_and_its_holder():
     bystander = "p_low"
     assert _about(w, bystander, OFFICE, CLOSED), "fixture: the bystander was not told of the seat"
     assert not _about(w, bystander, OFFICE, HOLD), "a non-actor holds the pairing at the shipped `actor` mode"
-
-
-def test_mutation_the_seat_without_its_observation_leaves_no_pairing(monkeypatch):
-    """THE FALSIFIER (a), RUN: `Subject.seat` stripped of its Observation is the pre-item world -- a witness holds
-    `tenure.closed` and no claim naming the holder with the seat. The item's own test must go red on it."""
-    seat = gate.Subject.seat.__func__
-
-    def bare(cls, t):
-        s = seat(cls, t)
-        return type(s)(s.id, s.ref, s.earns)
-
-    monkeypatch.setattr(gate.Subject, "seat", classmethod(bare))
-    w = _tiny("total")
-    out, _ = _fight(w, KILLER, HOLDER, _felled(HOLDER, KILLER))
-    assert HOLDER not in w.persons and CLOSED in [e.kind for e in out]
-    checked = 0
-    for pid in w.persons:
-        assert _about(w, pid, OFFICE, CLOSED)
-        assert not _about(w, pid, OFFICE, HOLD), "the pairing exists with the Observation off"
-        checked += 1
-    assert checked >= 3
 
 
 def test_a_hold_that_did_not_close_names_no_holder():

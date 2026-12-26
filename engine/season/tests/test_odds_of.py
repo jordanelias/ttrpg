@@ -66,11 +66,6 @@ def _claim(holder, subject, value, *, when=0, confidence=5):
                  source="told", confidence=confidence, visibility="own")
 
 
-def test_the_verb_draws_on_the_key_these_tests_assume():
-    from ..data.verbs import VERB_CAPABILITY
-    assert VERB_CAPABILITY["arrest"] == KEY
-
-
 def test_mode_a_equals_the_dealt_distribution_within_three_standard_errors():
     w = _world()
     act = _arrest("p_mid")

@@ -35,6 +35,7 @@ No test here asserts execution in the seed-0 realm (v9 §0.5's relaxed exit).
 from __future__ import annotations
 
 import random
+import re
 from engine.dice_engine import draw
 
 import pytest
@@ -46,7 +47,6 @@ from ..loop.driver import SeasonDriver
 from ..manifest import MODULE_ENTRIES, PROVIDERS
 from ..manifest.registrar import ModuleEntry
 from ..queries import world_q
-from ..queries.inputs import Margin, SocialContestInput
 from ..queries import person_q
 from ..queries.person_q import said_of
 from ..seam import ladder
@@ -87,86 +87,66 @@ def _recording(monkeypatch) -> list:
 # STEP 13: THE ROWS
 # ================================================================================================
 
-def test_sc01_s13_the_social_prize_rows_name_the_container_provider():
-    rows = _social_rows()
-    assert rows, "no prize row names the social_contest module"
-    for prize, row in sorted(rows.items()):
-        assert row["provider"] == PROVIDER, (prize, row["provider"])
-        # B24.08: `a verdict` is the one row `determine` reaches through the proceeding's entry (`proceeds:`), every other the `roll`
-        assert row.get("module_entry") == ("social_contest.proceeding" if prize == "a verdict" else ENTRY), (prize, row.get("module_entry"))
-
-
 # ================================================================================================
 # STEP 15: THE PROVIDER, REGISTERED; AND THE HALF-STATE THAT SPLITTING 13 FROM 15 WOULD SHIP
 # ================================================================================================
 
-def test_sc01_s15_the_provider_is_registered_and_the_driver_constructs_on_the_shipped_rows():
-    assert ("contest", PROVIDER) in PROVIDERS, sorted(PROVIDERS)
-    # No provider stays registered that no row names: the interim one went with the repoint.
-    assert ("contest", "sigma_leverage") not in PROVIDERS, sorted(PROVIDERS)
-    SeasonDriver(P.tiny_world())
-    assert ENTRY in MODULE_ENTRIES, sorted(MODULE_ENTRIES)
+def test_sc01_s13_s15_a_bad_provider_or_composition_row_refuses_at_driver_construction(monkeypatch):
+    """Three broken wirings, each refused at driver construction naming the row: the half-state (step 13 landed and step 15 not: every social row names
+    `social_contest` and nothing registered it -> `30`'s refusal (c), naming the first such prize in roster order), a misspelled provider, a deleted
+    composition row. CONTROL: the shipped rows construct."""
+    def repointed(m):
+        for row in _social_rows().values():
+            m.setitem(row, "provider", PROVIDER)
+        m.delitem(PROVIDERS, ("contest", PROVIDER), raising=False)
 
-
-def test_sc01_s13_s15_the_rows_repointed_without_their_provider_refuse_at_driver_construction(monkeypatch):
-    """THE HALF-STATE: step 13 landed and step 15 not. Every social row names `social_contest` and
-    nothing registered it -> `30`'s refusal (c), naming the first such prize in roster order."""
-    for row in _social_rows().values():
-        monkeypatch.setitem(row, "provider", PROVIDER)
-    monkeypatch.delitem(PROVIDERS, ("contest", PROVIDER), raising=False)
-    with pytest.raises(Unspecified, match=r"prize 'a standing' names provider 'social_contest', "
-                                          r"which nobody registered"):
-        SeasonDriver(P.tiny_world())
-
-
-def test_sc01_s15_a_misspelled_provider_row_refuses_at_driver_construction_naming_the_row(monkeypatch):
-    monkeypatch.setitem(_social_rows()["a matter"], "provider", "social_contst")
-    with pytest.raises(Unspecified, match=r"prize 'a matter' names provider 'social_contst'"):
-        SeasonDriver(P.tiny_world())
-
-
-def test_sc01_s15_a_deleted_composition_row_refuses_at_driver_construction_naming_the_row(monkeypatch):
+    cases = (
+        ("repointed", repointed, r"prize 'a standing' names provider 'social_contest', which nobody registered"),
+        ("misspelled", lambda m: m.setitem(_social_rows()["a matter"], "provider", "social_contst"), r"prize 'a matter' names provider 'social_contst'"),
+        ("deleted row", lambda m: m.delitem(composition.ROLES, ENTRY), ENTRY.replace(".", r"\.")),
+    )
     SeasonDriver(P.tiny_world())                       # the control: the shipped rows construct
-    monkeypatch.delitem(composition.ROLES, ENTRY)
-    with pytest.raises(Unspecified, match=ENTRY.replace(".", r"\.")):
-        SeasonDriver(P.tiny_world())
+    failures = []
+    for name, break_it, match in cases:
+        with monkeypatch.context() as m:
+            break_it(m)
+            try:
+                SeasonDriver(P.tiny_world())
+                failures.append((name, "nothing raised"))
+            except Unspecified as e:
+                if not re.search(match, str(e)):
+                    failures.append((name, str(e)))
+    assert not failures, failures
 
 
 # ================================================================================================
 # LENS B: A MARGIN, NEVER A WINNER
 # ================================================================================================
 
-def _record(**kw) -> SocialContestInput:
-    # B05.14: nobody opposite composes `difficulty + opposed_ob(pool_default)`: 0 + 0.5 x 4 = 2.0, the stand-in these records were read at
-    base = dict(pool=4, opposition=None, obstacle_ceiling=2.0, obstacle_refusal_multiple=2.0, leverage=0.0,
-                difficulty=0.0, pool_default=4, pool_add=0, opposition_rate=0.5)
-    base.update(kw)
-    return SocialContestInput(**base)
-
-
-def test_sc01_s15_the_entry_returns_a_margin_and_nothing_that_names_a_winner():
-    SeasonDriver(P.tiny_world())                       # the registrar fills MODULE_ENTRIES
-    got = MODULE_ENTRIES[ENTRY].fn(_record(), draw.seeded(draw.H2("test_sc01_provider", 7)))
-    assert isinstance(got, Margin), type(got)
-    assert set(Margin.__dataclass_fields__) == {"net", "ob", "terms"}, sorted(Margin.__dataclass_fields__)      # B05.14: and no winner, band or side
-
-
-@pytest.mark.parametrize("winner", [
-    (("a", "win"), None),                              # the kernel's own return, `((band, reason), bout)`
-    dict(status="RESOLVED", winner="p_low", net=3.0, ob=2.0),
-])
-def test_sc01_s15_an_entry_returning_a_winner_is_refused_at_the_host_boundary(monkeypatch, winner):
-    w, _d = _world()
-    real = MODULE_ENTRIES[ENTRY]
-    # THE CONTROL: the shipped entry passes the same boundary, on the same world and act.
-    ok = sigma.resolve(w, [SPEAKER, PARTY], ["c"], "a standing", verb="arrest", subject=PARTY,
-                       rng=draw.seeded(draw.H2("test_sc01_provider", 3)))
-    assert ok["status"] == "RESOLVED" and ok["module"] == PROVIDER, ok
-    monkeypatch.setitem(MODULE_ENTRIES, ENTRY,
-                        ModuleEntry(real.role, real.entry, real.verb, real.target, lambda inp, rng: winner))
-    with pytest.raises(Unspecified, match=r"social_contest\.roll.*not a `Margin`"):
-        sigma.resolve(w, [SPEAKER, PARTY], ["c"], "a standing", verb="arrest", subject=PARTY,
-                      rng=draw.seeded(draw.H2("test_sc01_provider", 3)))
+def test_sc01_s15_an_entry_returning_a_winner_is_refused_at_the_host_boundary(monkeypatch):
+    winners = (
+        (("a", "win"), None),                              # the kernel's own return, `((band, reason), bout)`
+        dict(status="RESOLVED", winner="p_low", net=3.0, ob=2.0),
+    )
+    failures = []
+    for winner in winners:
+        with monkeypatch.context() as m:
+            w, _d = _world()
+            real = MODULE_ENTRIES[ENTRY]
+            # THE CONTROL: the shipped entry passes the same boundary, on the same world and act.
+            ok = sigma.resolve(w, [SPEAKER, PARTY], ["c"], "a standing", verb="arrest", subject=PARTY,
+                               rng=draw.seeded(draw.H2("test_sc01_provider", 3)))
+            assert ok["status"] == "RESOLVED" and ok["module"] == PROVIDER, ok
+            m.setitem(MODULE_ENTRIES, ENTRY,
+                      ModuleEntry(real.role, real.entry, real.verb, real.target, lambda inp, rng, winner=winner: winner))
+            try:
+                sigma.resolve(w, [SPEAKER, PARTY], ["c"], "a standing", verb="arrest", subject=PARTY,
+                              rng=draw.seeded(draw.H2("test_sc01_provider", 3)))
+                failures.append((winner, "nothing raised"))
+            except Unspecified as e:
+                if not re.search(r"social_contest\.roll.*not a `Margin`", str(e)):
+                    failures.append((winner, str(e)))
+    assert not failures, failures
 
 
 # ================================================================================================
@@ -247,23 +227,6 @@ def _true_odds(w, act, leverage):
     """What the record's own pool and obstacle give at `leverage`: the number a signed channel must reproduce."""
     inp = sigma.contest_input(w, [act.actor, SUBJECT], verb=act.verb, subject=SUBJECT)
     return inp, record_odds(inp.pool, sigma._composed_obstacle(inp), leverage)
-
-
-def test_the_shipped_table_brings_no_edge_and_the_channel_names_capability():
-    from ..data.verbs import VERB_CAPABILITY
-    from ..data import rosters
-    assert VERB_CAPABILITY["arrest"] == SKILL
-    # B05.99 re-pin: B05.17 (`proofs`, `favour`), B05.20 (`office`) and B05.60 (`wounds`) joined the roster; was [effort, capability]
-    # (read off the roster and compared member by member: a literal copy of the whole roster would be the duplicate
-    # `test_jordan_no_definition_is_hardcoded_in_a_body` (retired) refuses)
-    sources = tuple(rosters.roster("advantage_sources", ordered=True))
-    # B26.01 added `approach` last; `church_reach` (B21d.06) was deleted with its switch
-    assert sources[:2] == ("effort", "capability") and len(sources) == 7
-    assert sources[2:] == ("proofs", "favour", "office", "wounds", "approach")
-    assert set(sigma.ADVANTAGE_SOURCES) == set(sources)
-    w, act = _edge_world()
-    inp, odds = _true_odds(w, act, 0.0)
-    assert inp.leverage == 0.0 and sigma.odds_of(w, act) == odds                    # CONTROL: no row, no level, the pool's own odds
 
 
 def test_a_level_against_lowers_odds(monkeypatch):

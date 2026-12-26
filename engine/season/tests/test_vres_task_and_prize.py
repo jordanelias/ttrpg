@@ -164,26 +164,26 @@ def _absent_claims(w):
     return [c for p in w.persons.values() for c in p.ledger if c.predicate == ABSENT_PREDICATE]
 
 
-@pytest.mark.parametrize("mode", ["actor", "total"])
-def test_a_with_refusal_deposits_absent_to_the_actor_only(mode):
+def test_a_with_refusal_deposits_absent_to_the_actor_only():
     """The source's falsifier, "a second person holding the `absent` claim": a `tell` to a hearer who stands elsewhere is refused on `hearer` (the `with`
     conjunct); the teller alone holds a firsthand `(hearer, absent, <the place he stood>)`, and no other ledger holds the predicate.
     CONTROL: a `tell` refused on `holds` (the teller holds nothing of the subject) deposits no `absent` claim -- the refusal is the same kind, the
     deciding read is not a `with` read."""
-    w, refused = _tell_season(_AT, "p_king", observation_deposit_mode=mode)
-    assert refused, "no refusal reached the log: the falsifier cannot see a deposit"
-    got = _absent_claims(w)
-    assert got, "the refused `with` conjunct deposited nothing"
-    assert {c.holder for c in got} == {_TELLER}, [(c.holder, c.subject) for c in got]
-    assert {(c.subject, c.value, c.source, c.chain) for c in got} == {("p_king", _AT, "firsthand", ())}, got
-    assert all(c.confidence > 0 and c.visibility == "own" for c in got)
-    # the control: the same refusal kind, decided by another conjunct (the hearer stands with him, so no `with` read is ever False)
-    w2, refused2 = _tell_season("R", "p_mid")
-    assert refused2 and not _absent_claims(w2), [(c.holder, c.subject) for c in _absent_claims(w2)]
-    assert {e.kind for e in refused2} == {"tell.refused"} and all(o.predicate == "claim.held" for e in refused2 for o in e.observed[-1:])
-    # and a hearer who IS there is told: nothing is absent
-    w3, refused3 = _tell_season(_AT, "p_mid")
-    assert not refused3 and not _absent_claims(w3)
+    for mode in ("actor", "total"):
+        w, refused = _tell_season(_AT, "p_king", observation_deposit_mode=mode)
+        assert refused, f"{mode}: no refusal reached the log: the falsifier cannot see a deposit"
+        got = _absent_claims(w)
+        assert got, f"{mode}: the refused `with` conjunct deposited nothing"
+        assert {c.holder for c in got} == {_TELLER}, [(c.holder, c.subject) for c in got]
+        assert {(c.subject, c.value, c.source, c.chain) for c in got} == {("p_king", _AT, "firsthand", ())}, got
+        assert all(c.confidence > 0 and c.visibility == "own" for c in got)
+        # the control: the same refusal kind, decided by another conjunct (the hearer stands with him, so no `with` read is ever False)
+        w2, refused2 = _tell_season("R", "p_mid")
+        assert refused2 and not _absent_claims(w2), [(c.holder, c.subject) for c in _absent_claims(w2)]
+        assert {e.kind for e in refused2} == {"tell.refused"} and all(o.predicate == "claim.held" for e in refused2 for o in e.observed[-1:])
+        # and a hearer who IS there is told: nothing is absent
+        w3, refused3 = _tell_season(_AT, "p_mid")
+        assert not refused3 and not _absent_claims(w3)
 
 
 def test_a_with_refusal_deposits_no_absent_claim_at_none():
