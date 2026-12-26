@@ -8,6 +8,12 @@ those three days was found (a search of the ledgers and of the 24 December colla
 Records: ledger rows are in `registers/editorial_ledger_<lane>.jsonl`. R1 to R29 are rows of `ED-IN-0518`, whose
 fuller wording is in `proposals/2026-12-24-coordination/01_rulings.md`.
 
+## 0. The newest ruling
+
+| Jordan's words | when | what it reaches | does the game do it |
+|---|---|---|---|
+| "use the strife research and event decks in workplan v19" | 26 December 2026, relayed by the coordinating session | both strife pages (the typology and case docket, and the mechanics of strife); the two decks workplan v17 planned and nobody built (events from outside the realm; tears in the Thread); the unbuilt hard-winter and delayed-traveller cards; the older decks in the repository's history | **No.** Three small decks and the tensions deck ship; the rest is not built (read `engine/season/deck/`). See `proposals.md`, "Strife and decks" |
+
 ## 1. Time, the season and the orders
 
 | id | Jordan's words | does the game do it | how checked |

@@ -5,6 +5,21 @@ line, the ledger, merged pull-request titles and the coordination records; a few
 those say "read". "Built" from a pull-request title is not proof that the behaviour happens in play; `issues.md` records
 what was checked. Paths under `proposals/` are on `main` unless a branch is named.
 
+## 0. Strife and decks: ruled in, v19 must build it
+
+Jordan, 26 December 2026: "use the strife research and event decks in workplan v19". Every row here has that status.
+
+| what | where | state on `303638db5` | conflicts or limits |
+|---|---|---|---|
+| Strife typology and case docket (grievances, triggers kept apart from grievances, forms of unrest, disputes, anchor cases) | Jordan's private claude.ai page; the coordinator's readers will set out what it offers in `open_rulings/harvest/G4.md` (to come) | Named nowhere on `main` (the G3 harvest); nothing built from it | the repository is public: the page's text is not to be copied in |
+| Mechanics of strife study | Jordan's private claude.ai page; its id is in the infrastructure ledger | Only its move codes are in the game, as an instrument (`engine/season/harness/strife_moves.yaml`) | same |
+| Strife flows: the master and the kind list (ratified 4 November, ED-IN-0316) | `proposals/2026-11-04-strife-flows/00_MASTER.md`, `01_STRIFE_KINDS_DRAFT.md` | The reading instrument is built (`harness/strife.py`); spans and the ending read troubles (v17) | the strife instrument's note that a leader cannot die of age is stale (G3) |
+| Events from outside the realm: a deck with an envoy's instruction and a late Schoenland ship (v17 card DEC-4) | `workplans/valoria_workplan_v17_part4.md`, DEC-4; `proposals/2026-12-23-content-and-events/04_first_content.md` | Not built: no `deck/outside.yaml`. Stopped because nothing ships goods in | ED-WR-0079 (no foreign armies); ED-IN-0517 asks for foreign events; waits on delivery work |
+| Tears in the Thread: a tear card and its spread (v17 card SPR-1) | same, SPR-1; content parts 04 and 11 | Not built: no `deck/tear.yaml`; `wound` and `lattice_coupling` ship off | the threadwork verbs stay held (ED-IN-0515); with the wound on, decay reached two neighbouring territories and no act cited it (G3) |
+| Hard winter and delayed-traveller cards | content part 04; header of `engine/season/deck/weather.yaml` | Not built: no value exists for either; journeys now exist (#813), so a delay has somewhere to act | the time model sets how long a traveller is held |
+| Older decks: the event-card deck and the historical event catalogue (the richest), the Goldenfurt town deck, the archived tensions design, board-game decks, arc and conviction cards, the Miraculous Event, world-event rows, one card schema for all | locations in `open_rulings/harvest/G3.md` section A; `open_rulings/content/` (to come) will hold the decks gathered for the planner | None in the game | several use retired designs (Key types, old clocks, the arc carrier refused by ED-IN-0225) |
+| Decks that ship now, for the planner's baseline | `engine/season/tensions.yaml` (6, one drawn), `deck/weather.yaml` (3), `deck/sickness.yaml` (2), `deck/grievance.yaml` (2) | Built and on. A drawn card changed one act in 972 in one older run and none in 995 in another | the header of `tensions.yaml` wrongly says the deck is off (G3) |
+
 ## 1. The plans
 
 | what it proposes | where | status | conflicts with |
