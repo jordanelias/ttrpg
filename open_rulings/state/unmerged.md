@@ -54,3 +54,17 @@ states were read once from GitHub.
   They are outside `claude/` and were not opened one by one. The running list calls them scratch ("74 scratch branches
   of 16-18 December not checked one by one"); this collection has not confirmed that.
 - Branches whose last commit is before 16 December were not looked at.
+
+## 4. Corrections and additions from the branch harvest
+
+From `open_rulings/harvest/B1.md`, read against this file by one reader. These override sections 1 to 3 where they differ.
+
+- unmerged.md does not list the documents main has never held on older branches: 20_REMEDIATION.md and 20_REMEDIATION_part2.md (claude/fable-conflict-resolution-subsystem-3wx4eo), 2026-09-05-primary-attribute-core.md (claude/character-primary-attributes-1hjf7b) and the resolution-design bottom-up and top-down files (parliament-debate-proposal); it says branches before 16 December were not looked at.
+- unmerged.md does not mention that claude/retrieve-366-w-plans-zss2lf holds a different proposals/2026-09-04-degree-sweep/EXECUTION_PLAN.md (the harvest calls it newer and overtaken).
+- unmerged.md section 3 says the worktree-agent and wip branches were not checked; the harvest's line check covered those dated 14 December or later (it counts 89) and found one substantial piece main lacks.
+- unmerged.md is missing that piece: worktree-agent-a05f679c963ecced2 has a sabotage that burns a granary's stored grain (ED-IN-0503 records the cut).
+- unmerged.md says the close-war helper _holder_as_of was not traced; it came in with 02ab84d59, which is in main, and was later replaced, so nothing is missing (read now).
+- unmerged.md says the ecstatic-meitner helper name_lists was not traced; main replaced it with names_of in engine/season/data/cast.py (commit 652815e25), so nothing is missing (read now).
+- unmerged.md gives prompts-7 and prompts-7a only the retain reason; prompts-7a also has "a guard cohort is no sworn man", which the harvest leaves unchecked against main.
+- unmerged.md says the audit-data branch matters for event ids; it does not say the data also holds measurements the findings files never carried (B1-001, B1-002, B1-005, B1-007, B1-008).
+- unmerged.md is right to keep offer-3 (the harvest says "Keep: No"): main's OFFER_NEEDS has kin_wrong and stocked but no secret need, so the concealing half is not on main (read now).
