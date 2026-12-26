@@ -728,8 +728,8 @@ What the Leap risks, as a player would meet it:
 
 **What is truly left for Jordan: one thing, when.** My advice is to lift the hold once courts decide things and wars end (this letter's question 2, letter A's question 3). Four people in 46 can do it, and a fifth kind of scene will not mend a world whose other scenes do not finish.
 
-**What it changes now, in the least code.** Two of the four rows on hold are not threadwork, and can be taken off the list. `tie` is making a friend: it is in play, and was tried 128 times in world 0's first season. `telling_privacy` is
-a setting for how private a conversation is. Only `knot` and `thread_read` are held. Nothing else changes. When the hold is lifted: one day each in the table of how acts reach, as `thread_read` already has; the working takes the state of the place as an input, which the model lacks for the
+**What it changes now, in the least code.** Two of the four rows on hold are not threadwork. `ED-IN-0515` names all four as Jordan's, so nothing is changed without their word; when they are next asked, these two can come off the list. `tie` is making a friend: it is in play, and was tried 128 times in world 0's first season. `telling_privacy` is
+a setting for how private a conversation is. Only `knot` and `thread_read` are threadwork. Nothing else changes. When the hold is lifted: one day each in the table of how acts reach, as `thread_read` already has; the working takes the state of the place as an input, which the model lacks for the
 Leap itself; and mending days count for the ruled return.
 
 **What would prove it wrong**, once built: a practitioner who works five days running comes back no worse than one who spaces the same five over the season; or mending in a sound place costs anything; or the Leap is equally risky everywhere (canon's own test, `10_constraints.md`, P-15).
