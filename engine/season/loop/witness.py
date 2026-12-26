@@ -64,7 +64,7 @@ from ..state.carriers import Claim, Event, Said
 from ..state import ledgers
 from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
-from .post import Post, deliver, send
+from .post import Post, deliver, road_of, send
 from .resolve import _milli
 from .sides import bargained_with
 from ..seam.wrappers.sigma import bench_reading, topic_of
@@ -125,15 +125,15 @@ def addressee_reads(rec, pid: str, verb) -> bool:
     return verb in READ_TO_ADDRESSEE.get(rec.kind, ()) and addressed_to(rec.subject_matter, pid)
 
 
-def letter_taker(w, sender: str, addressee: str, rid: str, places: Optional[dict] = None) -> Optional[str]:
+def letter_taker(w, sender: str, addressee: str, rid: str, ends: Optional[tuple] = None) -> Optional[str]:
     """NOTICE/4 (v17 change 18): WHO READS LETTER `rid` IN THE ADDRESSEE'S PLACE, or `None` where it arrives. The road is the writer's to the addressee's
     (`world_q.route`); the first settlement on it held by a third person whose faction is at war with the writer's is where it can be taken, once, at
     `Fixtures.intercept_chance`, on the writer's stream keyed `intercept:<record id>`. No road, or no such holder, takes no draw. The paper does not move.
-    `places`: where everyone stood the day it was written (`World.places_on`), by which it is sent (`loop/post.py`); where they stand now, with none given."""
+    `ends`: the two ends of the road it was sent by (`loop/post.py::road_of`); where the two stand now, with none given."""
     chance = float(w.fixtures.get("intercept_chance"))
     if not 0.0 <= chance <= 1.0:
         raise ValueError(f"intercept_chance {chance} is not a chance in [0, 1] (H-1841)")
-    a, b = ((places.get(sender), places.get(addressee)) if places else (world_q.place_of(w, sender), world_q.place_of(w, addressee)))
+    a, b = (ends or (world_q.place_of(w, sender), world_q.place_of(w, addressee)))
     found = world_q.route(w, a, b) if a and b else None
     if not found or not found[0]:
         return None
@@ -948,7 +948,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 for aid in addressees_of(rec.subject_matter):
                     if aid not in w.persons or (aid, e.id) in admitted:
                         continue
-                    reader = letter_taker(w, _h, aid, rec.id, w.places_on(e))      # NOTICE/4: taken on the road, it is read by that land's holder and not by him
+                    reader = letter_taker(w, _h, aid, rec.id, road_of(w, e, _h, aid)[:2])      # NOTICE/4: taken on the road, it is read by that land's holder and not by him
                     if reader is not None:
                         taken[(reader, e.id)] = rec.id
                         forestalled.add((aid, e.id))
@@ -1000,7 +1000,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         admitted = {(pid, e.id) for pid, e, _ch in fan}
         for e in events:
             act = self.act_of.get(e.id)
-            keeper = bargained_with(w, act)
+            keeper = bargained_with(w, act, e)
             if keeper is None or e.degree is None or e.kind not in VERB_TABLE[act.verb].emits_at(e.degree):
                 continue
             if keeper != act.actor and (keeper, e.id) not in admitted:

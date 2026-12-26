@@ -31,10 +31,10 @@ from ..data.rosters import SUBTREE_OCCUPATION_KINDS
 from ..data.verbs import VERB_TABLE, VerbRow
 from ..manifest.registry import OPPOSED_BY_HOLDER, OPPOSED_BY_KEEPER
 from ..queries.world_q import (
-    DETAIN_KIND, field_defender, governing_hold, hold_force, is_field_kind, march_origin, marching, place_of, restrained, seat_people_at, standing_at,
+    ancestry, DETAIN_KIND, field_defender, governing_hold, hold_force, is_field_kind, march_origin, marching, place_of, restrained, seat_people_at, standing_at,
 )
 from .predicates import office_named_by
-from ..state.carriers import Act
+from ..state.carriers import Act, Event
 from ..state.gate import seat_faction
 from ..state.world import World
 from ..trace_log import TRACE
@@ -75,19 +75,27 @@ def strikes_a_bargain(verb: str) -> bool:
     return row is not None and bool(row.contests) and keeper_opposed(row.contests)
 
 
-def keeper_of(w: World, place: Optional[str]) -> Optional[str]:
+def keeper_of(w: World, place: Optional[str], e: Optional[Event] = None) -> Optional[str]:
     """REFUSE/4: THE PERSON WHO HOLDS `place` -- the subject of the hold that governs it (`governing_hold`, its own or the nearest above) -- or `None` where nobody does or it is no rung.
-    A person's own rung is his (`Person` and its rung share an id): he answers for it, not the lord of the ground he stands on. ONE OWNER, for `sides_of` (who stands opposite) and `bargained_with` (who hears of it)."""
+    A person's own rung is his (`Person` and its rung share an id): he answers for it, not the lord of the ground he stands on. ONE OWNER, for `sides_of` (who stands opposite) and `bargained_with` (who hears of it).
+    `e`: as the hold stood on that Event's day (`World.keys_on`, v17 M.C): a place taken since does not make its new lord the man who answered."""
     if place in w.persons:
         return place
-    held = governing_hold(w, place) if place in w.rungs else None
-    return held.subject if held is not None and held.subject in w.persons else None
+    if place not in w.rungs:
+        return None
+    then = w.keys_on(e) if e is not None else None
+    if then is not None:
+        who = next((then.holder[r] for r in ancestry(w, place) if r in then.holder), None)
+    else:
+        held = governing_hold(w, place)
+        who = held.subject if held is not None else None
+    return who if who in w.persons else None
 
 
-def bargained_with(w: World, a: Optional[Act]) -> Optional[str]:
+def bargained_with(w: World, a: Optional[Act], e: Optional[Event] = None) -> Optional[str]:
     """REFUSE/4: THE KEEPER `a` BARGAINS WITH (`keeper_of` the place its row's opponent operand names), or `None` for no act and for any act that is no bargain. WITNESS asks it (he hears
-    the answer he gave) and `notice.notice` (he is a party to it, never a bystander)."""
-    return keeper_of(w, (a.payload or {}).get(VERB_TABLE[a.verb].opponent_operand())) if a is not None and strikes_a_bargain(a.verb) else None
+    the answer he gave, `e` its Event), the post (what was written to the place goes to him) and `notice.notice` (he is a party to it, never a bystander)."""
+    return keeper_of(w, (a.payload or {}).get(VERB_TABLE[a.verb].opponent_operand()), e) if a is not None and strikes_a_bargain(a.verb) else None
 
 
 def sides_of(w: World, a: Act, target: Optional[str],

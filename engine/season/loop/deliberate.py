@@ -424,12 +424,12 @@ def _closed_by_refusal(p: Person, refused: Optional[dict]) -> set:
     """S-R03.01 (H-952's ruling): THE `refusal_key` PAIRS (opportunity key, seat) `p` WAS REFUSED THIS SEASON ON A PRECONDITION, OR IN ANY BY THE PERSON HE WENT TO (v17 M.D3), AND HAS HEARD NOTHING NEW ABOUT SINCE.
     A refusal is a DELAY while the world can change and a DENIAL while it cannot: the opportunity stays closed to the same person through the same seat
     until a claim about its subject newer than the refusal, or about its counterparty of the stretch it was refused in or after (he heard of it only once he had acted; not the refusal's own claim, nor the `absent` claim a refused `with` leaves, which is the reason for the refusal and no news: a refusal can TEACH its actor who the counterparty is, and that is what makes a retry worth trying), lands in his ledger (`person_q.news_since`; the ranking factor's `refusal_memory_claim` applies its strict subject leg, H-456, and not the counterparty leg), and the filter then lets the attempt through again. A refusal event AT a band (a lost contest) is never recorded: the driver's `_refused` holds degree-less refusals of acts that were not hung on another's band. A lost task draw is realised, as before.
-    A refusal he met in custody (the entry's sixth cell) is lifted on his release too: what changed is himself, and no claim about its subject says so."""
+    A refusal he met in custody (the entry's sixth cell) is lifted on his release too: what changed is himself, and no claim about its subject says so. A person's no is not: only news lifts it."""
     lifted = []
     for k, (subject, other, tick, day, first, held, *no) in (refused or {}).items():
         ignore = (*(VERB_TABLE[k[0][0]].emits_on_refusal or ()), *APPROACH_KINDS, ABSENT_PREDICATE)
         if (news_since(p, subject, tick, day, others_only=any(no))
-                or (held and not in_custody(p.tenures))
+                or (held and not any(no) and not in_custody(p.tenures))
                 or (other and news_since(p, other, tick, first, at_or_after=True, ignore=ignore, others_only=any(no)))):
             lifted.append(k)
     for k in lifted:

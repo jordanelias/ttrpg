@@ -38,7 +38,7 @@ from .carriers import Office, Receipt, Tenure, in_custody
 # import-cycle instrument (`tests/valoria/test_import_cycle_game_state_npe.py`) reads a guarded
 # import as an edge like any other. The functions below take the `World` they are handed and name
 # its type as a string only.
-from .containment import ancestry, descendants, edges_of, home_of, lives_in, parent_of
+from .containment import ancestry, descendants, edges_of, ground_of, home_of, lives_in, parent_of
 
 
 @dataclass(frozen=True)
@@ -1141,7 +1141,7 @@ def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: O
         return False
     if party is None or party == actor or party not in w.persons:
         return False
-    return seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")) and sits_over(w, w.offices[via], home_of(w).get(party), party)
+    return seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")) and sits_over(w, w.offices[via], ground_of(w, party), party)
 
 
 def may_appeal(w: "World", actor: Optional[str], via: Optional[str], edge: Tenure) -> bool:

@@ -77,6 +77,7 @@ class TenureIndex(NamedTuple):
     `(subject, object)` over live `knot` Tenures. Ids only -- see the module docstring."""
     holds: dict
     knots: frozenset
+    holder: dict                # `{object: subject}` over the same `hold`s, one per object (S15)
 
 
 def tenure_index(w: "World") -> TenureIndex:
@@ -90,15 +91,17 @@ def tenure_index(w: "World") -> TenureIndex:
 def build_tenure_index(w: "World") -> TenureIndex:
     """The index as the Tenures stand now, filed nowhere: `tenure_index` keeps it for a barrier, `SeasonDriver.keep_day` for a day."""
     holds: dict = {}
+    holder: dict = {}
     knots = set()
     for t in w.tenures:
         if not t.live:
             continue
         if t.kind == "hold":
             holds.setdefault(t.subject, set()).add(t.object)
+            holder[t.object] = t.subject
         elif t.kind == "knot":
             knots.add((t.subject, t.object))
-    return TenureIndex({s: frozenset(o) for s, o in holds.items()}, frozenset(knots))
+    return TenureIndex({s: frozenset(o) for s, o in holds.items()}, frozenset(knots), holder)
 
 
 def presence_index(w: "World") -> dict:

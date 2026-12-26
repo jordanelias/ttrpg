@@ -141,7 +141,7 @@ from ..state.carriers import Act, Claim, Person, Proposition, Question, Said, Si
 from ..state.containment import descendants, edges_of, parent_of  # noqa: F401 -- re-exported
 # ⚠ AND `ancestry`/`home_of` BY THE SAME ROUTE: the write gate's `determination` basis asks the
 # bench's containment test of the party's home. Same function objects.
-from ..state.containment import ancestry, home_map, home_of, home_of_one  # noqa: F401 -- re-exported
+from ..state.containment import ancestry, ground_of, home_map, home_of, home_of_one  # noqa: F401 -- re-exported
 # B21.59: the residence kind and the one-person read live in `state/containment.py` (the gate reads a residence); `RESIDE_KIND` is read as
 # `world_q.RESIDE_KIND` by boot, the loop and the harness, so it is the one name here that is re-exported as well as used.
 from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
@@ -943,7 +943,8 @@ def parties_before(w: World, p: Person, sittings: Optional[list] = None) -> tupl
     `petition_venue` names or a bench above it (`hears_count`); an elected matter is the sittings' alone (its bench is its electorate). `()` for a man on no such bench. [ASSUMPTION; medium; Jordan to correct; revert: the fired sittings' matters alone]"""
     before = [m for _did, _claim, matters in (sittings_before(w, p) if sittings is None else sittings) for m in matters]
     seats = () if in_custody(p.tenures) else bench_seats(w, p)
-    dated = {d["matter"]: (w.dates[d["date"]].get("holder"), slot_venue(w, d)) for d in w.docket if _is_person_id(w, d.get("matter")) and slot_venue(w, d) is not None} if seats else {}
+    dated = {d["matter"]: (w.dates[d["date"]].get("holder"), slot_venue(w, d)) for d in w.docket if _is_person_id(w, d.get("matter")) and slot_venue(w, d) is not None
+             and in_court(w, p.id, slot_venue(w, d))} if seats else {}          # v17 M.D6: a judge sits only where he stands; one called from elsewhere has the matter by `sittings_before`, on the day he is there
     mine = {m: called_by for m, (called_by, venue) in dated.items() if petitioned_seat(w, m) is None
             and any(sits_over(w, s, venue, m) and may_determine(w, p.id, s.id, m, (docketed_row(w, m) or {}).get("id")) for s in seats)}
     if mine:
@@ -965,9 +966,11 @@ def asks_count(w: World, matter: Optional[str]) -> bool:
 
 def waits_at(w: World, matter: Optional[str]) -> Optional[str]:
     """v18 COUNCIL/2: WHERE A MATTER WAITS TO BE HEARD: a request for a count at its council's room (`petition_venue`, over the land it names; `None` where that council has nobody who may judge it), any other
-    where it is (`place_of`). Asked by `slot_for`, `matters_awaiting`, `venue_backlog` and `hears_count`."""
+    where it is (`place_of`; a man on a road, where he set out from, `ground_of`). Asked by `court_of`, `called_to`, `slot_for`, `matters_awaiting`, `venue_backlog` and `hears_count`."""
     rid = _count_petition(w, matter)
-    return place_of(w, matter) if rid is None else (petition_venue(w, matter, rid) or (None,))[0]
+    if rid is None:
+        return ground_of(w, matter) if matter in w.persons else place_of(w, matter)
+    return (petition_venue(w, matter, rid) or (None,))[0]
 
 
 def hears_count(w: World, seat: str, matter: str) -> bool:
@@ -5139,8 +5142,8 @@ def in_court(w: World, pid: str, venue: Optional[str], places: Optional[dict] = 
 
 
 def court_of(w: World, matter: Optional[str]) -> Optional[str]:
-    """Where `matter` is heard: the venue of the sitting its docket item was formed for, else where the matter is (`judging_set`'s own reading)."""
-    return next((v for v in (slot_venue(w, d) for d in docketed(w, matter)) if v is not None), None) or place_of(w, matter)
+    """Where `matter` is heard: the venue of the sitting its docket item was formed for, else where the matter waits (`waits_at`)."""
+    return next((v for v in (slot_venue(w, d) for d in docketed(w, matter)) if v is not None), None) or waits_at(w, matter)
 
 
 def bench_present(w: World, bench: list, matter: Optional[str]) -> list:
@@ -5152,7 +5155,7 @@ def bench_present(w: World, bench: list, matter: Optional[str]) -> list:
 
 def called_to(w: World, venue: Optional[str]) -> list[str]:
     """Whom a court at `venue` calls: its bench, and each person whose matter waits to be heard there."""
-    waiting = [d["matter"] for d in w.docket if _is_person_id(w, d.get("matter")) and (slot_venue(w, d) == venue if d.get("date") is not None else in_court(w, d["matter"], venue))]
+    waiting = [d["matter"] for d in w.docket if _is_person_id(w, d.get("matter")) and (slot_venue(w, d) == venue if d.get("date") is not None else in_court(w, d["matter"], venue, {d["matter"]: waits_at(w, d["matter"])}))]
     return list(dict.fromkeys([*judging_set(w, venue), *waiting]))
 
 
@@ -8746,7 +8749,7 @@ def uprooted(w: World, p: Person) -> bool:
     [ASSUMPTION; medium; Jordan to correct: "in danger" is a march heard of on his ground, whoever's army it is; a
     wound, a plague or a ravaged site is not counted. Revert: drop the term, `OCCASION_TERMS`' `uprooted` and the `occasion_answers` row.]"""
     here, home = containing_rung_of(p), lives_in(p)
-    if p.under_way is not None:
+    if p.under_way is not None and p.under_way.place is None:
         return False                    # v17 M.D1: a man on a road stands in no place because he is going to one
     hungry = p.id in w._subsistence_shortfall and not any(t.kind == RESIDE_KIND and t.until == w.tick for t in p.tenures)
     if here is None or home is None or hungry or short_here(w, p) is not None:
@@ -8772,20 +8775,21 @@ def riot_place(w: World, p: Person) -> Optional[str]:
 def unfiled_matters(w: World, p: Person, matters: tuple) -> tuple:
     """`matters` LESS THE ONES HE HAS FILED AND HIS LORD HOLDS STILL UNANSWERED (the tail of `complaints_held`, one owner now that B51.04's `aggrieved` matters read it too).
     v12 B25.24: A MATTER HE HAS FILED TO ITS LORD, WHICH THE LORD HOLDS STILL UNANSWERED, IS NOT RAISED AGAIN: his own ledger records the filing (a petition content
-    claim of his own doing, `Claim.doer`, on those terms, to that lord), and the lord's `petitions_held` still names the terms. An answered or lost one is raised anew."""
+    claim of his own doing, `Claim.doer`, on those terms, to that lord), and the lord's `petitions_held` still names the terms, or the letter has not reached him. An answered or lost one is raised anew."""
     if not matters:
         return matters
-    filed = {(_petition_terms(content_said(c)), a) for c in p.ledger
+    filed = {(_petition_terms(content_said(c)), a): c.subject for c in p.ledger
              if c.doer == p.id and content_kind(c) == PETITION_RECORD_KIND for a in addressees_of(content_said(c))}
     if not filed:
         return matters
+    sent = {x.event for x in w.under_way if x.about is None}       # v17 M.D2: a petition still on its way stands unanswered too
     lords, still = governors_named(w, p), {}
     def held_by(a):
         if a not in still:
             still[a] = petitions_held(w, w.persons[a]) if a in w.persons else ()
         return still[a]
     return tuple(m for m in matters
-                 if (lord := petition_addressee(lords, m)) is None or (m, lord) not in filed or m not in held_by(lord))
+                 if (lord := petition_addressee(lords, m)) is None or (m, lord) not in filed or not (m in held_by(lord) or sent and getattr(w.first_event_naming(filed[m, lord]), "id", None) in sent))
 
 
 def governors_named(w: World, p: Person) -> tuple:
@@ -10840,6 +10844,19 @@ class _StrifeReading:
         return {t.id: t for t in self.w.tenures}
 
     @functools.cached_property
+    def marched(self) -> dict:
+        """v17 M.D7: `{march id: whoever set out on it}`: those still on its road, and those an Event of it has since left somewhere."""
+        out: dict = {}
+        for p in self.w.persons.values():
+            if marching(p) is not None:
+                out.setdefault(marching(p).id, set()).add(p.id)
+        for e in self.w.log:
+            a = causing_act(self.w, e) if e.kind in MOVING_KINDS else None
+            if a is not None and a.verb == "march":
+                out.setdefault(a.id, {a.actor}).update(o.subject for o in e.observed if o.predicate == AT_STEM)
+        return out
+
+    @functools.cached_property
     def hold_moves(self) -> dict:
         """`{held id: [(log position, the hold that Event ended, or `None`)]}`, in log order. Read off the Tenures and NOT the receipt's `field`: one write names one field, so the
         edge a taking opens says `until` too. That edge is the first a taking or hand-over names (`_take_hold`'s order); any other hold an Event names is one it ended, if it has ended."""
@@ -11418,6 +11435,7 @@ RAZED_KIND = "rung.razed"
 #: The Events that say where they left people: an arrival and a field (its movers and its beaten, `loop/effects_combat.py`), and a person's own journeys, from the day he sets out (v17 M.D1).
 SETTING_OUT_KINDS = ("travel.set_out", "travel.ordered")
 MOVING_KINDS = (ARMY_ARRIVED_KIND, "field.won", "field.lost", *SETTING_OUT_KINDS, "travel.moved", "travel.turned_back", "residence.changed")
+MARCH_DECLARED_KIND = VERB_TABLE["march"].emits_at(DECLARED)[0]
 
 
 def _claims_standing(rd: _StrifeReading) -> list:
@@ -11535,6 +11553,8 @@ def _whereabouts(e, a, rd: _StrifeReading) -> dict:
         return went
     if e.kind in SETTING_OUT_KINDS:
         return {a.actor: None, **went}
+    if e.kind == MARCH_DECLARED_KIND:                       # M.D7: an army leaves on the day its march is declared, and no Event says who went but the ones that say where each came to stand
+        return dict.fromkeys(rd.marched.get(a.id, ()))
     to = subject_of(a) if e.kind == ARMY_ARRIVED_KIND else None
     return {**went, a.actor: to} if to else went
 
@@ -11616,7 +11636,7 @@ def _occupation_closes(e, a, rd: _StrifeReading) -> tuple:
         return ()
     if e.kind == PERSON_DIED:
         gone = {c.subject for c in e.changes if c.subject in occ}
-    elif e.kind in MOVING_KINDS:
+    elif e.kind in (*MOVING_KINDS, MARCH_DECLARED_KIND):
         gone = {who for who, to in _whereabouts(e, a, rd).items() if who in occ and occ[who][1] not in ((to,) if e.kind == ARMY_ARRIVED_KIND else _land_above(rd, to))}
     else:
         at, itself = rd.memo["at"], subject_of(a) if e.kind in (SEIZED_KIND, RAZED_KIND) else None
@@ -11661,7 +11681,7 @@ _ERA_EMITS = {
     "contested": ("succession.claimed", TENURE_OPENED),
     "civil_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND, PERSON_DIED),
     "foreign_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND, PERSON_DIED),
-    "occupation": (*MOVING_KINDS, PERSON_DIED, SEIZED_KIND, RAZED_KIND, TENURE_CLOSED, *HANDED_KINDS),
+    "occupation": (*MOVING_KINDS, MARCH_DECLARED_KIND, PERSON_DIED, SEIZED_KIND, RAZED_KIND, TENURE_CLOSED, *HANDED_KINDS),
     "dearth": (DEARTH_BEGAN, DEARTH_ENDED),
     ERA_HUNGER: (HUNGER_BEGAN, HUNGER_ENDED),
 }

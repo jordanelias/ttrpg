@@ -530,7 +530,7 @@ def dock_petitions(w: "World", token: Token) -> None:
             continue
         if world_q.reopening_barred(w, rid):
             continue
-        place, row = world_q.place_of(w, matter), None
+        place, row = world_q.ground_of(w, matter), None
         if counted:                                        # COUNCIL/2: the count is asked of the council `petition_venue` names, up from the land it names; its sittings' slots, not a one-a-season rule, bound what it hears
             room, row = world_q.petition_venue(w, matter, rid) or (None, None)
             if room is None:
@@ -1318,7 +1318,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             home = homes.get(pid)
             if not person.is_cohort or home is None or person.body < scale_:
                 continue
-            if pid in short_by_person or pid in fell_pids or home in hungry_homes:
+            if pid in short_by_person or pid in fell_pids or home in hungry_homes or pid not in home_of_row:       # v17 M.D1: one on a road drew on no larder, and was not fed
                 continue
             room = world_q.capacity(w, home) - world_q.population(w, home, homes)
             if room <= 0:

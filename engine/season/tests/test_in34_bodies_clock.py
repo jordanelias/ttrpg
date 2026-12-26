@@ -544,6 +544,17 @@ def test_crowds_grow_over_eight_seasons_in_different_seasons_at_the_shipped_rate
     assert all(100 < w.persons[pid].weight <= 112 for pid in when)
 
 
+def test_a_crowd_on_the_road_draws_on_no_larder_and_does_not_grow():
+    from ..state.carriers import Act, Underway
+    w = _growing(SURE, 3, 99)
+    crowd = w.persons[scarce.POPULACE]
+    for t in crowd.tenures:
+        if t.kind == "contain":
+            t.until = 0
+    crowd.under_way = Underway(Act("ride", crowd.id, "move"), None, scarce.HUNGRY, (0, 1), (9, 1), to=scarce.GRANARY)
+    assert _run(w, 1) == [3]
+
+
 def test_no_rise_past_capacity():
     w = _growing(SURE, 4, 4)
     heads = len(w.persons)

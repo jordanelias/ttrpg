@@ -149,6 +149,10 @@ def _petitions(w, pid):
     return out
 
 
+def _moved(w, pid, rung):
+    next(t for t in w.persons[pid].tenures if t.kind == "contain" and t.live).object = rung
+
+
 def _owner_files(**fx):
     """The Duke's world with `OWNER` holding the settlement and having filed a petition naming it, through the real `petition` fold; the carrying draw pinned at Success."""
     w, d = _world(**fx)
@@ -305,6 +309,10 @@ def test_only_the_council_over_the_land_hears_a_count_and_no_other_courts_sittin
     duke = w.persons[DUKE]
     duke.ledger[:] = [c for c in duke.ledger if c.predicate not in world_q.DOCKETING_KINDS]
     assert OWNER in world_q.parties_before(w, duke)
+    _moved(w, DUKE, "R")                          # v17 M.D6: from outside the room he judges nobody
+    assert world_q.parties_before(w, duke) == ()
+    item["date"] = None                           # and a man whose count waits at `D` is called there, not to a court held where he himself stands
+    assert world_q.court_of(w, OWNER) == "D" and OWNER in world_q.called_to(w, "D") and OWNER not in world_q.called_to(w, "Hh")
     w = sat("D")                                  # his own bench at the house he petitions about is no council for him, nor is any room it sits over
     w.offices["off_own"] = Office("off_own", "off_own", "D", ["determine"], faction="Valorsmark")
     w.offices["off_own"].scope_rung = "D"

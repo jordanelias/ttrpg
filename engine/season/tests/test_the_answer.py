@@ -93,6 +93,17 @@ def test_the_no_stands_into_the_next_season_until_somebody_elses_news(news, aske
     assert len(r.events(APPROACH_REFUSED)) == 1 + asked_again
 
 
+def test_leaving_custody_does_not_lift_another_persons_no():
+    """He was let out this season, before he asked: a refusal by a rule he met in custody is lifted on release, and B's no is not."""
+    w = _town()
+    _grudge(w, B, A)
+    held = Tenure("t_let_out", A, "off_duke", "detain", since=0)
+    w.add_tenure(held)
+    held.until = 0
+    r = Run(w, lambda pid, lap: [_tie(A, B, lap)] if pid == A and lap in (0, 1) else []).season()
+    assert len(r.events(APPROACH_REFUSED)) == 1
+
+
 def test_the_no_stands_in_a_saved_game_as_in_one_played_on():
     """The world saved after the season of the no and read back is asked nothing again, and ends as the one that was never saved."""
     ask = lambda w: lambda pid, lap: [_tie(A, B, w.tick)] if pid == A and lap == 0 else []

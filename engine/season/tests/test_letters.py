@@ -13,7 +13,7 @@ from ..loop import resolve as R
 from ..loop.driver import SeasonDriver, mint_token
 from ..loop.witness import LETTER_LAPSED
 from ..queries import world_q
-from ..state.carriers import Act, Event, Letter
+from ..state.carriers import Act, Claim, Event, Letter, Tenure
 from ..state.gate import Change, death_subjects
 from ..state.world import decode, encode
 from .test_travel import FAR, HOME, NEAR, STAYS, WHO, _drive, _move, _world as _roads
@@ -131,7 +131,7 @@ def test_one_who_sets_out_before_it_comes_reads_it_on_the_day_he_arrives(monkeyp
 
 def test_one_written_to_a_man_on_a_road_is_taken_to_where_he_is_going():
     """The petition of day 10 to a man riding from `FAR` to `NEAR` until day 30: one leg from `HOME`, it would be there on day 13, and he reads it when he comes."""
-    from ..loop.post import send
+    from ..loop.post import road_of, send
     from ..state.carriers import Underway
     w = _world()
     p = w.persons[WHO]
@@ -146,6 +146,7 @@ def test_one_written_to_a_man_on_a_road_is_taken_to_where_he_is_going():
     w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
     assert send(d, token, [(DUKE, e, "co_located"), (WHO, e, "document_key")], [], {}, "document_key") == [(DUKE, e, "co_located")]
     assert [(x.to, x.until) for x in w.under_way] == [(WHO, (0, 30))]
+    assert road_of(w, e, DUKE, WHO)[:2] == (HOME, NEAR), "the road it may be taken on is the one it goes by (`witness.letter_taker`)"
     p.under_way = Underway(Act("ride", WHO, "move"), None, FAR, (0, 9), (0, 12), to=NEAR, by=(NEAR,))
     w.under_way.clear()
     send(d, token, [(WHO, e, "document_key")], [], {}, "document_key")
@@ -168,6 +169,39 @@ def test_one_taken_on_the_road_is_read_by_its_taker_when_it_reaches_him_and_by_n
     assert [(who, ev.day) for who, ev, _ch in got.read] == [("p_mid", 13)] and got.taken == {("p_mid", "ev"): "rec:pet"}
     again = deliver(d, token, 90)
     assert not got.news and not (again.read or again.news or again.lapsed) and w.under_way == [], "one letter, one reader, once: it is not on its way to him it was for as well"
+
+
+def test_an_offer_written_to_a_town_is_answered_by_the_man_who_kept_it_that_day_and_known_to_him_when_it_comes():
+    """REFUSE/4 with the post: the offer of day 10 to `FAR`'s stores, two legs off. Another takes the town before the stretch is told of: the answer was not his."""
+    from ..loop.post import send
+    from ..loop.sides import bargained_with
+    w = _world()
+    held = Tenure("t_far", WHO, FAR, "hold", since=0)
+    w.add_tenure(held)
+    d = SeasonDriver(w)
+    act = w.acts.append(Act("ex", DUKE, "exchange", payload={"subject": HOME, "to": FAR}, day=10, form="wrote", sent_to=FAR))
+    e = Event("ev", "exchange.declined", [], ["ex"], 0, degree="Failure", day=10)
+    d.act_of["ev"] = act
+    d.keep_day(10)
+    held.subject = STAYS
+    assert (bargained_with(w, act, e), bargained_with(w, act)) == (WHO, STAYS)
+    w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
+    assert send(d, token, [(WHO, e, "document_key")], [], {}, "document_key") == []
+    assert [(x.to, x.until) for x in w.under_way] == [(WHO, (0, 16))]
+
+
+def test_a_petition_still_on_the_road_is_not_raised_again():
+    from ..boot.realm import seed_seat_news
+    w = _world()
+    seed_seat_news(w)
+    matter, p = STAYS, w.persons[WHO]
+    said = {"terms": matter, "to": [DUKE]}
+    assert DUKE in world_q.governors_named(w, p), "fixture: his lord is the Duke"
+    p.ledger.append(Claim("c_filed", WHO, "rec_pet", "content:petition", said, 0, "firsthand", 100, "own", 10, doer=WHO))
+    assert world_q.unfiled_matters(w, p, (matter,)) == (matter,), "control: his lord neither holds it nor is about to"
+    w._first_by_subject["rec_pet"] = Event("ev", "petition.filed", [], ["pet"], 0, day=10)
+    w.under_way.append(Letter("ev", DUKE, "document_key", (0, 10), (0, 40)))
+    assert world_q.unfiled_matters(w, p, (matter,)) == ()
 
 
 def test_what_no_road_can_take_is_known_lost_that_day(monkeypatch):
