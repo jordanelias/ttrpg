@@ -26,6 +26,10 @@ lanes:
           moved; the distance of a diagonal step; a leg marched across a bout's end; the one march pace at Discipline 5 and
           2; an oblique march not stopped by the unit's own cells), and two read which route it still holds (kept or cut by the field's length at the order; a waypoint given up
           after a bout without a nearer approach).
+      - batch: ED-MB-0169 (cells face their unit's way)
+        added: 1
+        behaviour: >-
+          tests/valoria/test_face_aggressors.py reads the facing of every cell in contact when two thirty-file lines meet head-on through run_battle.
   social_contest:
     base: 0
     warrants: []
