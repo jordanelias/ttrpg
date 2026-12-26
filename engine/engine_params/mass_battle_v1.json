@@ -62,6 +62,7 @@
    "MB_VOLLEY_TARGETING": true,
    "MB_WHEEL": true,
    "MB_YIELD_EMERGENT": true,
+   "MB_YIELD_PACE": 0.7,
    "MB_YIELD_POCKET": true,
    "MB_YIELD_RALLY": true,
    "MORALE_FIX": true,
