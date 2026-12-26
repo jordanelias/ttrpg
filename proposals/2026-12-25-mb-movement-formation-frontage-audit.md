@@ -54,8 +54,8 @@ auditor's wording and is wrong; the research briefs' section headings that use i
 
 ## 1. Verdict
 
-**On `main` today none of the eleven statements holds outright. Nine hold in part, one is absent, and for a unit
-struck on opposite faces the engine does the reverse of one.** The engine owns every part the statements need: each
+**On `main` today one of the eleven statements holds (S9, for a struck cell that can see its attacker), eight hold in
+part, and two are absent (S5 and S7); the hollowing of the clarification is absent too.** The engine owns every part the statements need: each
 cell has its own facing, front cells are refilled by a transfer that conserves men, turning is rate-limited by
 Discipline, a strike is read by arc. What it lacks is the composition. Replenishment reads no contact and always
 flows from one fixed edge of the unit; turning reaches only the cells an enemy touches and is blind to the rear; the
@@ -66,14 +66,14 @@ tick of contact, before turning, replenishment or strain has had a tick to act.
 | # | the statement, in short (section 0 governs) | on `main` | what the runs show | owner |
 |---|---|---|---|---|
 | S1 | each cell its own facing; the unit's facing is the command direction and orients its cells | **partly** | Cells have their own facing and the unit a separate one. The unit's is the bearing to its target's centre: not a command, set by no order (`facing` is refused), absent on a unit on hold. Cells aim at the target themselves; when a target changes they lead and the unit lags | `hierarchy/units.py::_node_advance`, `_commit_cell_position` |
-| S2 | front cells replenished from the cells behind, at their expense | **partly** | Front cells are topped back to full every tick by a transfer that conserves men. The men come from the last file of the last rank as the unit was laid out, whichever cell was struck; without limit, delay or cost; the routine reads no contact. On or off it barely changes the fight (14.4 against 14.3 men lost a tick). Depth protects the front through stamina and supporting ranks instead | `hierarchy/units.py::Unit.close_ranks` |
-| S3 | all cells of an engaged unit turn toward the engaged cells | **partly** | Only cells within two cells of an enemy turn to it, and not if it lies more than 105 degrees off their facing. Nine ticks after contact, a held unit has 1.00 of its cells facing a frontal contact, 0.12 a flank contact, 0.00 a rear one. The depth of a free unit faces its one target's centre, not its engaged cells | `hierarchy/units.py::turn_to_face_aggressors` |
-| S4 | engaged on several sides: replenishment from a reduced pool | **partly** | The pool is the whole unit and empties sooner, only because more men die. No front or flank cell is ever short: full at the end of every tick in every arrangement. A flat multiplier on the number of faces struck stands in for the strain | `close_ranks`; `orchestration.py::_compute_atom_sides` |
-| S5 | struck on opposite sides: support strained both ways | **opposite** (front and rear); **absent** (two flanks) | The ranks between the two faces give neither face a man (0.00 a tick). The front is refilled out of the rear rank, which is itself fighting: the rear face gets back 51% of what it loses and is emptied; the middle stands full behind it | `close_ranks` |
+| S2 | front cells replenished from the cells behind, at their expense | **partly** (it holds in a frontal fight; it fails for a flank or rear contact) | Front cells are topped back to full every tick by a transfer that conserves men, at the rear rank's expense: in a frontal fight that is his sentence. The men come from the last file of the last rank as the unit was laid out, whichever cell was struck; without limit, delay or cost; the routine reads no contact, so a fight on a flank or in the rear is fed, or robbed, by the same rule. On or off it barely changes the fight (14.4 against 14.3 men lost a tick). Depth protects the front through stamina and supporting ranks instead | `hierarchy/units.py::Unit.close_ranks` |
+| S3 | all cells of an engaged unit turn toward the engaged cells | **partly** | Only cells within two cells of an enemy turn to it, and not if it lies more than 105 degrees off their facing. Nine ticks after contact, a unit on `hold` has 1.00 of its cells facing a frontal contact, 0.12 a flank contact, 0.00 a rear one. A free unit with one enemy has 0.96 to 1.00 of its cells facing it, because its depth faces its one target's centre, not its engaged cells; with a second enemy on flank or rear the depth stays on the first | `hierarchy/units.py::turn_to_face_aggressors` |
+| S4 | engaged on several sides: replenishment from a reduced pool | **partly** | The pool is the whole unit and empties sooner, only because more men die. In the 12-deep unit of these runs no front or flank cell is ever short: full at the end of every tick in every arrangement (a unit one cell deep has nobody behind it, and its front cells stand at 32 of 50). A flat multiplier on the number of faces struck stands in for the strain | `close_ranks`; `orchestration.py::_compute_atom_sides` |
+| S5 | struck on opposite sides: support strained both ways | **absent**; for front and rear the rear face is robbed to feed the front | The ranks between the two faces give neither face a man (0.00 a tick). The front is refilled out of the rear rank, which is itself fighting: the rear face gets back 51% of what it loses and is emptied; the middle stands full behind it. With two flanks struck both are kept full from the last rank | `close_ranks` |
 | S6 | more points of contact, more stress on support | **partly** | One, two or four bodies on one face cost the same (12.8, 13.8, 12.8 men a tick). More FACES cost more, by the flat multiplier (1.5 for two). The support carries none of it | `_compute_atom_sides`; `core/contact_draw.py::resolve_melee_pair` |
-| S7 | contacts further apart, greater penalty | **absent** | Nothing measures the distance between two contacts. With the arc and face terms off: side by side 13.8, the two ends of a front 10.7, front and flank 14.3, two flanks 13.6, front and rear 13.2 | none |
-| S8 | a pincer is worst | **partly** | Front and rear costs the most men a tick of any two-body attack (27.3), by the arc and face terms; front and flank breaks the unit sooner (tick 29.7 against 36.6). As shipped, one body in the rear breaks a unit as often as a pincer (13 fields of 20 each) | `orchestration.py::stand_sites`, `stand_draw` |
-| S9 | no instantaneous change of facing on engagement | **partly** | A cell turns at most 60, 42 or 24 degrees a tick at Discipline 5, 4, 2. It starts on the tick of contact, with no lag for command; a unit's first look at any enemy is a whole turn in one tick; a cell struck from behind never turns | `hierarchy/units.py::_slew_facing` |
+| S7 | contacts further apart, greater penalty | **absent** as a mechanism | Nothing measures the distance between two contacts. As shipped (stand draw off) the men lost a tick do rise from two bodies side by side in front (13.8) to front and flank (25.1) to front and rear (27.3), but through the arc and face terms, which read which face is struck and not how far apart; two bodies at the two ends of one front cost less than two side by side (10.8). With the arc and face terms off: side by side 13.8, the two ends of a front 10.7, front and flank 14.3, two flanks 13.6, front and rear 13.2 | none |
+| S8 | a pincer is worst | **partly** | Front and rear costs the most men a tick of any two-body attack (27.3), by the arc and face terms; front and flank breaks the unit sooner (tick 29.7 against 36.6). As shipped, one body in the rear breaks a unit as often as a pincer (13 fields of 20 each). Limits of this row: one matchup (levy against heavy foot), the struck unit on `hold` and 12 cells deep; no free defender, no two-deep unit (every unit seen in the season was two deep) and no horse | `orchestration.py::stand_sites`, `stand_draw` |
+| S9 | no instantaneous change of facing on engagement | **holds**, for a struck cell that can see its attacker | A cell turns at most 60, 42 or 24 degrees a tick at Discipline 5, 4, 2: a quarter-turn takes two to four ticks, and Discipline is the coordination he names. Three things beside it: the turn starts on the tick of contact, with no pause for a command; a unit that has no target yet takes its whole first turn in one tick (about 165 degrees), which normally falls before contact; and a cell struck from behind never turns at all, which is a fault of S3 and S10, not an instantaneous turn | `hierarchy/units.py::_slew_facing` |
 | S10 | re-orientation ripples; a side or rear attacker has an advantage for a time | **partly** | No ripple: struck cells turn, the rest do not, or all turn together. A timed window exists only for a flank strike on a unit not engaged in front (exposure 1.88 falling to 1.17 in one to three ticks); a rear strike stays at 2.00 for as long as watched | `orchestration.py::_octagon_cell_mods` |
 | S11 | not a static block: cells move to support and engage, keeping depth | **partly** | A wedge flattens against a line (one cell in contact becomes five) and freezes. The overlapping files of a wider line slide a row and a half forward and stop: 0.0 cells sideways in 54 ticks, never round the end. A column never widens. On the game's own path no shape but the rectangle exists | `hierarchy/units.py::_node_advance`, `resolve_toi_and_commit` |
 | | hollowing (the clarification) | **absent** | In every arrangement the unit is eaten from its last laid-out rank forward. Ranks 1 to 9 of 12 stay full to the end. Struck front and rear it keeps more of its interior at tick 30 (91%) than struck front and flank (81%) | `close_ranks` |
@@ -92,10 +92,14 @@ seen in play.
 1. **One roll at first contact decides.** A unit first struck on a flank or rear arc draws once to stand. Over 40
    fields each: struck in front, 0 routed; in flank, 33, at a median of 0 ticks after contact; in rear, 39. With
    that roll switched off: 0, 0 and 0, and a melee costs about nine men in 2,400 over three bouts. So the time a
-   body needs to turn (S9), the ripple (S10) and the strain on its support (S4 to S8) are never played: the unit is
-   gone on the tick it is touched, or it is never in danger.
-2. **Fronts do not decide.** Two lines locked front to front lost half a percent of their men in 53 ticks and none
-   broke (0 fields of 60). Every break in every field counted came from a flank or rear roll.
+   body needs to turn (S9), the ripple (S10) and the strain on its support (S4 to S8) are never played: between like
+   units the struck unit is gone on the tick it is touched, or it is never in danger. That a draw can break a body
+   below the casualty band is Jordan's ruling (A-61, 2026-11-12: "yes, a stand draw beside the band"); what the runs
+   fault is that this one site decides nearly every field, on an arc it misreads (finding 3).
+2. **Fronts do not decide between like units.** Two lines of the same troops locked front to front lost half a percent
+   of their men in 53 ticks and none broke (0 fields of 60). Every stand draw in the fields counted was on a flank or
+   rear contact, none from the front. An outmatched unit struck in front does break, by casualties: levy against heavy
+   foot broke in 20 fields of 20, at about tick 36 to 43.
 3. **The roll measures its arc from the block as it was laid out, not from where the men face.** A square-on flank
    attack was drawn as a REAR attack in 100 fields of 100 (the tolerance at abeam is a hundredth of a degree). A unit
    whose men had all turned to face an enemy behind them was still drawn as struck in the rear. A flanker marched
@@ -105,6 +109,12 @@ seen in play.
 5. **A block that turns while it marches brakes on its own cells** (the own-side stop applies inside one unit), and
    **any bow on the field opens the armies forty rows apart instead of three.** Together these are why organised
    armies run out of time undecided: 9 fields of 20, against none for the same men as a headcount. Part 2, section 5.
+6. **Frontage is measured across the unit's facing, not the fighting cells'.** The blows a unit returns are counted on
+   its engaged front as seen across the UNIT's facing (`core/contact.py::find_contacts`, the `engaged_frontage` call).
+   A unit on `hold` struck in flank returns almost nothing (0.01 cells of front against 6), and still returns nothing
+   after its struck cells have turned to face; struck in the rear it returns full blows with its men's backs turned.
+   Part 2, S10. Beside it, on the attacker's side, width beyond the enemy's is wasted: the overlapping files of a
+   wider line never come round (S11), and the opening width and depth of a unit can be set by no order.
 
 ## 3. The two open pull requests, attacked
 

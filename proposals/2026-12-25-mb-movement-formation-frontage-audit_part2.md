@@ -68,8 +68,9 @@ stage). PR 919 does not change it (angles identical; the order list gains `in_ha
 
 ### S2. "units have their front cells being supported by cells behind them, which means front cells continually get their troop count 'healed' at expense of supporting cells losing troops"
 
-**Verdict on main: PARTLY.** The front is topped up each tick by a men-conserving transfer from the rear, but from the
-unit's last cell instead of the cells behind, without limit or delay, and with almost no effect on the fight.
+**Verdict on main: PARTLY (it holds in a frontal fight; it fails for a flank or rear contact).** The front is topped up
+each tick by a men-conserving transfer from the rear, but from the unit's last cell instead of the cells behind, without
+limit or delay, with almost no effect on the fight, and by a rule that reads no contact.
 
 **What it would take to hold.** A run would show front cells falling under blows then rising in the same tick, and cells
 behind falling by exactly that many men. If not: the front only falls, or rises with no fall elsewhere.
@@ -281,8 +282,10 @@ fill order.
 
 Read, on the owner's clarification, as STRAINED, not split.
 
-**Verdict on main: OPPOSITE for front-and-rear; ABSENT for two flanks.** For front-and-rear, support is pulled one way
-only, away from the rear face and out of it. For two flanks, both faces are kept full.
+**Verdict on main: ABSENT; for front-and-rear the rear face is robbed to feed the front.** For front-and-rear, support
+is pulled one way only, away from the rear face and out of it. For two flanks, both faces are kept full. (First written
+as "opposite"; corrected after the critic's pass: the reverse of the statement would be a unit better supplied when
+struck both ways, and no run shows that.)
 
 **What it would take to hold.** The ranks between the two faces would give men to both, and each face would be refilled
 less fully than when both attackers are in front. If not: the middle feeds one face, or neither.
@@ -423,8 +426,11 @@ types. Heavy infantry against its own kind loses 0.2 men a tick in front, so the
 
 ### S9. "individual cells that are part of a troop that is currently engaged are not able to instantaneously change their facing upon engagement due to command/coordination"
 
-**Verdict on main: PARTLY.** The turn is rate-limited and slower at lower Discipline, but it starts on the tick of
-contact with no command lag, a first look is instantaneous, and a cell struck from behind never turns at all.
+**Verdict on main: HOLDS, for a struck cell that can see its attacker.** The turn is rate-limited and slower at lower
+Discipline, which is the test set out below and the coordination the statement names. Beside it: the turn starts on the
+tick of contact with no pause for a command; a unit with no target yet takes its first turn whole in one tick, normally
+before contact; and a cell struck from behind never turns at all, which is a fault of S3 and S10 and not an
+instantaneous turn. (First written as "partly"; corrected after the critic's pass.)
 
 **What it would take to hold.** A struck cell would turn by a limited angle a tick, slower at lower Discipline, perhaps
 after a pause. If not: the whole 90 or 180 degrees in one tick.
@@ -718,8 +724,10 @@ Each sentence carries the reading it is from.
   20 headcount fields, 75 in 20 army fields; none from the front) (shape).
 - With the draw off, the 5-unit army runs out of time in 6 of 6 fields (shape).
 
-### Fronts do not decide
+### Fronts do not decide between like units
 
+- An outmatched unit struck in front does break, by casualties: levy against heavy foot, 20 fields of 20, at a mean
+  tick of 36 to 43 (the master table under S4 to S8, rows F1 to F4e). What follows is like against like.
 - 16 x 4 on 16 x 4, 16 on 8, and the column on the line: 0 of 60 fields decided in 53 ticks with everything shipped on,
   losses about half a percent on each side (shape).
 - A melee between two blocks of heavy infantry kills about 0.15 of a man a tick a side (8.8 of 2400 in three bouts)
