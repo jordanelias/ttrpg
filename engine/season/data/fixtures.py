@@ -639,8 +639,8 @@ DEFAULT_FIXTURES = Fixtures(
     # E01 (v17 DRW-1): THE SEASON DRAW'S LIMITS.
     # [JUSTIFIED: engine/season/hole_register.yaml H-2241 -- `site: Fixtures cards_per_territory, cards_per_realm, card_recurrence_seasons`, graded `assumption`: no source states them]
     cards_per_territory=1,            # `H-2241`, the most cards one territory takes in a season
-    cards_per_realm=3,                # `H-2241`, the most in the realm in a season
-    card_recurrence_seasons=8,        # `H-2241`, seasons before a card may fall on the same place again
+    cards_per_realm=3,                # `H-2241`, the most in the realm in a season # [JUSTIFIED: engine/season/hole_register.yaml H-2241 -- `site: Fixtures cards_per_realm`, graded `assumption`: no source states the value]
+    card_recurrence_seasons=8,        # `H-2241`, seasons before a card may fall on the same place again # [JUSTIFIED: engine/season/hole_register.yaml H-2241 -- `site: Fixtures card_recurrence_seasons`, graded `assumption`: no source states the value]
     # B47.08 (H-550): THE TENSION'S GOAL ROWS, the drawn card's `Goal`s, carried by the world that drew them: `build_realm(tensions=True)` sweeps a NEW Fixtures value
     # holding them (never a mutation of this default), and `data/goals.py::goal(id, fx)` and `world_rows(fx)` read them, so the person-side readers (`decision/`, AX-2:
     # no World) and the world-side ones read one source, two worlds in one process keep their own rows and a snapshot resumes only under them (`fixtures_digest`).
@@ -823,9 +823,9 @@ DEFAULT_FIXTURES = Fixtures(
     # `age_at_build` -- the age any person built WITHOUT one has at tick 0 (`Person.born = -age_at_build`) -- is a declared default: 140 seasons, 35 years, a prime
     # adult's, so that `age_onset` means something. [ASSUMPTION; medium; Jordan to correct; revert: `age_at_build: 0`]
     # The tests sweep their own arms and rule on none of them.
-    age_step=0.001,                    # v9 IN-34, B37.10: swept 0 (control) / 0.0005 / 0.001 (SHIPPED) / 0.002
-    illness_rate=0.04,                 # v9 IN-34, B37.10: swept 0 (control) / 0.02 / 0.04 (SHIPPED) / 0.08
-    age_at_build=140,                  # v9 IN-34, B37.08: a declared default (seasons old at tick 0) -- 35 years, a prime adult's; the 46 cast rows author `age_years`
+    age_step=0.001,                    # v9 IN-34, B37.10: swept 0 (control) / 0.0005 / 0.001 (SHIPPED) / 0.002 # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `site: Fixtures age_step`, graded `assumption`: no source states the value]
+    illness_rate=0.04,                 # v9 IN-34, B37.10: swept 0 (control) / 0.02 / 0.04 (SHIPPED) / 0.08 # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `site: Fixtures illness_rate`, graded `assumption`: no source states the value]
+    age_at_build=140,                  # v9 IN-34, B37.08: a declared default (seasons old at tick 0) -- 35 years, a prime adult's; the 46 cast rows author `age_years` # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `site: Fixtures age_at_build`, graded `assumption`: no source states the value]
     # R04.c2d B37.01 (`HAP_A` edit 5): THE SPELL OF ILLNESS' FIXTURES. Durations are in seasons (the year is `rosters.yaml: seasons_of_year`). All four are inert while both rates above are 0, so each lands at
     # its "proposed when on" value; B37.10 re-sets them from its two-season calibration.
     # [ASSUMPTION; medium; Jordan to correct; revert: the value in the row's `default:`]
