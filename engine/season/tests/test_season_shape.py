@@ -966,7 +966,7 @@ def test_r3_choose_asks_its_own_budget():
         "a budget of 0 deletes a person from the season silently")
     assert legged in asked and asked[legged] < base, (
         f"the person with a lowered body was asked {asked.get(legged)!r} against the base {base} "
-        f"({asked}) — `budget` is ignoring `p` again, which is #353 :912-913's 'a wounded duke "
+        f"({asked}) — `budget` is ignoring `p` again, which is #353 :921-922's 'a wounded duke "
         "gets fewer acts than a healthy one' unmet. This assertion is the falsifier for W5's "
         "person-side budget.")
     assert any(n == base for pid, n in asked.items() if pid != legged), (
@@ -1323,7 +1323,7 @@ def test_w0_the_checker_fails_on_an_absent_row_with_no_cite():
     is not a refusal, it is an omission wearing one."""
     reg = REG.load()
     target = next(r for r in reg["rows"] if r["grade"] == "absent")
-    target["cite"] = "PLAN.md §3.1 -- test 4, precedent: #353 :927-930"
+    target["cite"] = "PLAN.md §3.1 -- test 4, precedent: #353 :943-946"
     assert not [b for b in REG.rule_G6(reg) if b.startswith(target["id"] + ":")], (
         "a cited absent row still failed G6")
     target["cite"] = "   "

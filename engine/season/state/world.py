@@ -1696,7 +1696,7 @@ class World:
                 f"({record_kind}, {fieldname}) is social:true and was written by {driver}", "S3-L4",
                 needs="a named person's act",
                 law=f"L4 -- social:true means ONLY AN ACT may write it. The world may silt a harbour; IT MAY NOT SOUR A TOWN'S MOOD. [row provenance: {prov}]")
-        # `(Person, coherence)` is written ONLY through seam Events (#353 :1904), and
+        # `(Person, coherence)` is written ONLY through seam Events (#353 :1919), and
         # the seam is RESOLVE via `contest` (:98). A row's comment constrains nothing, so it is
         # bounded here, on `(Tenure, until)`'s precedent one block below.
         if (record_kind, fieldname) == ("Person", "coherence") and driver != "Seam":
@@ -1704,7 +1704,7 @@ class World:
             raise Forbidden(
                 f"(Person, coherence) written by {driver}", "S54 item 15",
                 needs="driver='Seam' -- a contest Event at RESOLVE",
-                law="#353 :1904 -- Coherence is 'written only through SEAM Events', and :98 puts "
+                law="#353 :1919 -- Coherence is 'written only through SEAM Events', and :98 puts "
                     "the seam at RESOLVE via `contest`. Any other writer makes it a FOURTH "
                     "licensed clock, and §25.1 says the three are exhaustive")
 

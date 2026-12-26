@@ -50,7 +50,7 @@ readable.
 | **10** | Structural-edge aggregation cannot rebuild a ratchet | ⚠ **NEEDS A THIRD CLAUSE.** Ended Tenures persist as *"historical claim subjects"*, so a count over live **and ended** edges is monotone. §22.4 | B |
 | **11** | R-1/R-2 *"never appear again"* | ⚠ **CORRECTED.** R-1 recurs and does work — CALENDAR's convening predicate may read *"an R-1 compute-on-demand aggregate over its descendants"*. **R-2 does not recur.** The *no owner* claim survives; the sentence did not | A, B, C |
 | **12** | Census item 16 (the twelve argument faults) was dropped | ⛔ **STRUCK.** Declared out of scope by a stated narrowing, not silently lost. A declared scoping is not a drop | D |
-| **13** | **Petition spray is reopened at ~5 and must be re-answered by cost** | ⛔ **RETRACTED — RULED ALLOWABLE.** *"if a character wants to spend their entire season meeting with people to petition, let them."* **No cap, no dedup, no required cost gate**; the budget is the whole of the pricing, and spending it all on petitions **is** the triage the budget exists to create. §26.3 | Jordan, 2026-09-01 |
+| **13** | **Petition spray is reopened at ~5 and must be re-answered by cost** | ⛔ **RETRACTED — RULED ALLOWABLE.** *"if a character wants to spend their entire season meeting with people to petition, let them."* **No cap, no dedup, no required cost gate**; the budget is the whole of the pricing, and spending it all on petitions **is** the triage the budget exists to create. §26.3. ⚠ AMENDED 2026-12-24 (R2): a petition is one of the five written pieces, so "no cap" means none of its own | Jordan, 2026-09-01 |
 | **14** | *(gap — nothing said about inventing values a build needs)* | ➕ **ADDED.** The chain's own audit ranked *"declare the invented constants harness fixtures; run a 3-point sensitivity sweep"* as a remediation and this document did not carry it. **§42.2.1** — inject, grade, sweep, and **a verdict that flips across the sweep is itself a finding** | audit §6 item 9 |
 
 > ### **WHAT SURVIVED, AND IT IS THE THESIS**
@@ -898,7 +898,7 @@ a licensed clock, so this is sanctioned world-driving, not a new exception.**
 ## §26 · DELIBERATE — a map, not a barrier
 
 ```
-choose : (Person, View, Sensation) -> Act[]          -- ordered, bounded by budget(person, view)  ⚠ AMENDED 2026-11-12 (Jordan, A-104; A-97, node L1-A104): the bound is the summed cost of the scenes chosen; a scene of management orders costs 0 (`04` §B.9, PART D row 51)
+choose : (Person, View, Sensation) -> Act[]          -- ordered, bounded by budget(person, view)  ⚠ AMENDED 2026-11-12 (Jordan, A-104; A-97, node L1-A104): the bound is the summed cost of the scenes chosen; a scene of management orders costs 0 (`04` §B.9, PART D row 51). ⚠ AMENDED 2026-12-26 (R9, R11, R14, R23; #775): the bound is two fives and the days a person has, not one sum; the number `budget` answers with is the meetings left, and it carries the written pieces and the days
 budget : (Person, View)            -> int            -- a QUERY, never a field
 sense  : (Person, frozen_world)    -> Sensation      -- the only bridge from world truth into choose
 ```
@@ -1022,9 +1022,9 @@ folds in `stores(hearth(giver), kind) >= amount`.
 
 Clamping may not depend on arrival order. Sum all deltas, clamp **once**.
 
-### §27.4 An attempt at `Ob > 2 × Pool` is refused, and the season is spent
+### §27.4 An attempt at `Ob > 2 × Pool` is refused, and its days are spent
 
-An uncontested attempt routes to a **gate**, never to an `Ob = 0` roll.
+An uncontested attempt routes to a **gate**, never to an `Ob = 0` roll. ⚠ AMENDED 2026-12-26 (R9, R11, R14, R23; #775): read the heading "and the season is spent"; its days are gone and its count comes back (`04` PART D row 51).
 
 **Write class: ACTS.** Everything an act writes, and nothing else.
 
@@ -1469,7 +1469,7 @@ DELIBERATE re-runs inside RESOLVE against a partially-moved world.
 
 > **The bound on that is `max_depth` — caller-supplied, no default — not the barrier count.**
 
-⚠ **The design has NOT reconciled this with *"no reaction inside a season"*** (§34.1). Both sentences
+⚠ SUPERSEDED 2026-12-24 (R9, "1 Yes"; §34.1 as amended): a season now has reaction, as fast as news travels, so nothing here is left to reconcile. As it read: **The design has NOT reconciled this with *"no reaction inside a season"*** (§34.1). Both sentences
 are in the chain. **The honest reading: the season-level map has no reaction; the seam introduces a
 bounded one, and the bound is the cap.** §62.
 
@@ -2027,7 +2027,7 @@ both dissolve — the act budget is **ruled** (§26.3) and the log question is *
 |---|---|
 | **Does a scene equal an act?** | The ruling is *"~5 playable scenes… which may mean ~5 actions"*. **The budget is settled at ~5; the identity is not.** §26.3 |
 | **Is refraction emitter-side or receiver-side?** | R-2 says the emitter emits a refraction; the act vocabulary puts `refract` at the receiving end beside `comply`, `evade`, `defy`. **The chain has not reconciled these.** §37.4 |
-| **Does "no reaction inside a season" survive the seam?** | The season-level map has none; a nested contest introduces a bounded one. **Both sentences are in the chain.** §40.2 |
+| **Does "no reaction inside a season" survive the seam?** | The season-level map has none; a nested contest introduces a bounded one. **Both sentences are in the chain.** §40.2. ⚠ ANSWERED 2026-12-24 (R9): reaction inside a season is allowed, at the pace of the news (§34.1) |
 | **May a social quantity sink by neglect alone**, as memory already does, and is a person acting on witnessed loss enough to turn that sinking into a crisis? | **Three arcs.** If yes, most of the cost vanishes and no law moves. If no, three arcs lose their engine and the design says so out loud |
 | **How much does a dispensation distort in transit?** | T6 says it distorts; **nothing specifies by how much** |
 

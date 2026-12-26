@@ -89,7 +89,7 @@ rows:
     steps:   []
     class:   "—"
     social:  "false"
-    by:      "B09.01: the value a claim was DEPOSITED at, seated by WITNESS's deposit (a `Claim`'s construction) and written NOWHERE in play: no step, so the gate refuses any write. A claim's fade is computed where it is read, `state/ledgers.py::present_confidence(confidence, when, tick, decay)` (`Fixtures claim_decay_per_season`), so no Event marks it and MATTER no longer walks ledgers (W2/H-40's clock, #353 :864, retired as a write)"
+    by:      "B09.01: the value a claim was DEPOSITED at, seated by WITNESS's deposit (a `Claim`'s construction) and written NOWHERE in play: no step, so the gate refuses any write. A claim's fade is computed where it is read, `state/ledgers.py::present_confidence(confidence, when, tick, decay)` (`Fixtures claim_decay_per_season`), so no Event marks it and MATTER no longer walks ledgers (W2/H-40's clock, #353 :870, retired as a write)"
     emits:   "—"
   - kind:    "ConveningCondition"
     field:   "attached"
