@@ -2198,11 +2198,11 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-1261 -- site: Fixtures unwelcome_step, graded `assumption`; S1-B names the member and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
     unwelcome_step=0.5,               # `H-1261`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
     # B28.05 (S1-D §2, "Exact edits" 3; OBS §2 members 16, 17). HOW HARD A WRONG IS TO LET GO, in obstacle: the terms `grievance` and `scar` are `grievance_step x` the size of
-    # what the forgiver holds against the referent (`|judged + told|` of `person_q.deeds_judged`, unscarred) and of what his scars add to it (`sigma.py::_grievance_of`), for a row
-    # `rosters.yaml: own_stance_declines` names. `0` is the CONTROL (neither term reads anything or is listed); `0.5`, the middle of the sweep, is SHIPPED, so a great wrong is harder to let go than a small one (CLAUDE.md §0.2: nothing ships inert).
+    # what the forgiver holds against the referent (the larger of his grudge and `|judged + told|` of `person_q.deeds_judged`, unscarred) and of what his scars add to it (`sigma.py::_grievance_of`), for a row
+    # `rosters.yaml: own_stance_declines` names. `0` is the CONTROL (neither term reads anything or is listed); `0.25` is SHIPPED, the largest step of the sweep at which the heaviest grudge seen in play (4.0) by itself keeps the 80 % bound, so a great wrong is harder to let go than a small one (CLAUDE.md §0.2: nothing ships inert).
     # [ASSUMPTION; content; Jordan to correct; revert: `0`.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-1262 -- site: Fixtures grievance_step, graded `assumption`; S1-D names the members and the fixture and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
-    grievance_step=0.5,               # `H-1262`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1262 -- site: Fixtures grievance_step, graded `assumption`; S1-D names the members and the fixture and no value, so it ships at the largest swept step that keeps the 80 % bound (control 0) and is swept 0 / 0.25 / 0.5 / 1]
+    grievance_step=0.25,              # `H-1262`, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1
     # B28.05 (S1-D §2, "Exact edits" 3). HOW MUCH OF A WRONG A FORGIVENESS LEAVES, BY BAND: the factor the FORGIVENESS MARK carries (`loop/effects_combat.py::_eff_forgive`), at which
     # the deeds of the forgiven he held before it count (`person_q.forgiven_since`, `attributed_deeds`' `mark`) and to which each of his rows against him is kept (0 removes it).
     # A factor on one field, not a share table (`task_fraction` is the share of an amount); Failure is the draw's (`task_share` 0 folds to `forgive.failed` before the effect), so it

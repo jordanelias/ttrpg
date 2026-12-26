@@ -6590,11 +6590,11 @@
     {
       "key": "engine.season.settings.grievance_step",
       "name": "grievance_step",
-      "value": 0.5,
+      "value": 0.25,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1262`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1",
+      "note": "`H-1262`, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1",
       "citation": null,
       "citation_grade": null
     },

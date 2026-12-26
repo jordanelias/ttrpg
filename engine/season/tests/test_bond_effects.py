@@ -140,14 +140,15 @@ def test_a_word_given_again_does_not_unsettle_the_realm():
     assert not _settled(w, land, {})
 
 
-def test_deeds_he_approves_are_no_part_of_the_wrong(monkeypatch):
-    """The size of a wrong is what he holds AGAINST the man: good deeds leave the same grudge no harder to drop. CONTROL: deeds he condemns add to it."""
+def test_a_wrong_is_counted_once_and_deeds_he_approves_are_no_part_of_it(monkeypatch):
+    """The size of a wrong is what he holds AGAINST the man: good deeds leave the same grudge no harder to drop, and a grudge and the deeds that made it are one wrong, the larger
+    reading of the two. CONTROL: deeds he condemns more than the grudge says make it larger."""
     w = P.tiny_world()
     SeasonDriver(w)
     man = w.persons["p_mid"]
     man.stance = list(man.stance) + [("p_high", -1.0, 1.0)]
     size = lambda net: (monkeypatch.setattr(sigma, "deeds_judged", lambda *a, **k: (net, 0.0)), sigma._grievance_of(w, "p_mid", "p_high")[0])[1]
-    assert (size(0.0), size(4.0), size(-4.0)) == (1.0, 1.0, 5.0)
+    assert (size(0.0), size(4.0), size(-0.5), size(-4.0)) == (1.0, 1.0, 1.0, 4.0)
 
 
 def test_a_grudge_kept_as_feeling_is_part_of_the_size_of_the_wrong():

@@ -1667,8 +1667,8 @@ def _lets_a_wrong_go(verb: str) -> bool:
 def _grievance_of(w: Any, actor: Optional[str], referent: Optional[str]) -> tuple:
     """`(grievance, scar)`: HOW LARGE A WRONG THE FORGIVER HOLDS AGAINST `referent`, AND WHAT HIS SCARS ADD TO IT (B28.05, S1-D §2; OBS members 16, 17), off his own ledger
     through the one judge of a person's deeds, `person_q.deeds_judged` (marks honoured, so what he has forgiven already weighs at its factor). `grievance` is
-    `judged + told` where it is below zero (its size, else 0) plus the grudge he keeps (`held_against`, BONDS/2), read unscarred (`scar_shift` 0); `scar` is how much larger the same size reads at `Fixtures.scar_weight_shift` -- his scars' shift of his
-    pursuits sharpening the judgement -- never below 0, so the two part one quantity; the grudge and a deed the same man holds as a claim may both weigh (BONDS/2). `(0.0, 0.0)` for no actor person or no referent.
+    the larger of `judged + told` where it is below zero (its size, else 0) and the grudge he keeps (`held_against`, BONDS/2), read unscarred (`scar_shift` 0); `scar` is how much larger the same size reads at `Fixtures.scar_weight_shift` -- his scars' shift of his
+    pursuits sharpening the judgement -- never below 0, so the two part one quantity; a wrong is counted ONCE: a grudge and the deeds that made it are two readings of one wrong, and a stance row carries no provenance (K-49) to part them by, so the larger stands. `(0.0, 0.0)` for no actor person or no referent.
     [ASSUMPTION; medium; Jordan to correct -- basis: S1-D names `scar` "his scar shift against the referent" and no reader; the scar's one effect on a judgement
     of deeds is `scar_weight_shift` through `projected_axes`. revert: `scar` 0.]"""
     p = w.persons.get(actor) if actor is not None else None
@@ -1676,23 +1676,23 @@ def _grievance_of(w: Any, actor: Optional[str], referent: Optional[str]) -> tupl
         return 0.0, 0.0
     fx = w.fixtures
     rest = (fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"), fx.get("scar_primary_mass"), fx.get("kin_bond"))
-    # BONDS/2 (v17): a grudge kept as feeling (`held_against`, his own stance rows below zero) adds its own size, `-valence x weight` in `stance_toward`'s unit, beside what
-    # the deeds say. [ASSUMPTION; medium; Jordan to correct; revert: drop `felt`.]
+    # BONDS/2 (v17): a grudge kept as feeling (`held_against`, his own stance rows below zero) has its own size, `-valence x weight` in `stance_toward`'s unit; the larger
+    # of it and what the deeds say is the wrong, never their sum. [ASSUMPTION; medium; Jordan to correct; revert: drop `felt`.]
     felt = -sum(float(row[1]) * float(row[2]) for row in held_against(p, referent))
-    size = lambda shift: max(0.0, -sum(deeds_judged(p, referent, shift, *rest))) + felt      # deeds he approves on balance are no wrong
+    size = lambda shift: max(felt, -sum(deeds_judged(p, referent, shift, *rest)))      # `felt` is never below 0, so deeds he approves on balance are no wrong
     plain, shift = size(0.0), fx.get("scar_weight_shift")
     return plain, max(0.0, size(shift) - plain) if shift else 0.0
 
 
 def _grievance_term(fx: Any, facts: dict) -> dict:
     """`grievance`: a large wrong is harder to let go (OBS §2 member 16; B28.05, S1-D §2): `grievance_step x` the size of what he holds against the referent (`facts["grievance"]`,
-    `_grievance_of`; 0 where the record's builder read none). Not listed at `grievance_step` 0 (the control; 0.5 ships)."""
+    `_grievance_of`; 0 where the record's builder read none). Not listed at `grievance_step` 0 (the control; 0.25 ships)."""
     return _weighing("grievance", float(facts.get("grievance") or 0.0), fx.get("grievance_step"))
 
 
 def _scar_term(fx: Any, facts: dict) -> dict:
     """`scar`: a wrong his scars sharpen is harder still (OBS §2 member 17; B28.05, S1-D §2): `grievance_step x` what his scars add to the size of the wrong (`facts["scar"]`,
-    `_grievance_of`). ONE STEP FOR BOTH MEMBERS: they part one quantity. Not listed at `grievance_step` 0, nor at `scar_weight_shift` 0 (the control; it ships 0.5 since R02.ch, so `scar` is non-zero in the shipped realm; `grievance_step` ships 0.5)."""
+    `_grievance_of`). ONE STEP FOR BOTH MEMBERS: they part one quantity. Not listed at `grievance_step` 0, nor at `scar_weight_shift` 0 (the control; it ships 0.5 since R02.ch, so `scar` is non-zero in the shipped realm; `grievance_step` ships 0.25)."""
     return _weighing("scar", float(facts.get("scar") or 0.0), fx.get("grievance_step"))
 
 
