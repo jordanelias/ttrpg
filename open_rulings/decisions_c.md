@@ -297,3 +297,55 @@ fault is repaired.
 **What would prove it wrong.** Eight worlds, four seasons, after arrests work: it is wrong if a duel on agreed terms kills anyone; if arrest and self-defence together kill more than one named person in twenty a year; or if nobody at all dies by violence in the eight.
 
 **How sure.** High on duels (Jordan's own words). High that arrest and self-defence are a different thing. Medium on three in ten, which is a starting value.
+
+---
+
+## 9. What breaks a tie between equally good choices
+
+**The question.** When several forms of one act score the same, the first on the list wins every time. What should settle it, so that the choice is honest and the same world can be replayed?
+
+**Today.** The fault is still there on `main`. In two seasons at worlds 0 and 1, every group of forms of one act toward one person scored exactly the same: 39,374 of 39,374 groups of agreements, 312 of 312 challenges, 2,760 of 2,760 decrees.
+So all 493 agreements tried in the three worlds are homage, every challenge is "until one yields", and every decree is blank.
+
+One thing is already right. When different acts, or the same act toward different people, score alike, chance settles it, by a draw tied to the world's number, the season, the person and what is being chosen. The draw simply does not look at the form
+(`decision/choose.py::_sample_order`: the sort ends on the counterparty, and whatever is still equal keeps its place in the list). The notes on challenges say the draw picks among the three terms; it never has.
+
+**What is already ruled.** A-125: a duel to the death is "extremely unlikely", accepted only out of real hatred or where nothing else can settle the matter. `ED-IN-0336`: duels are "typically to first wound". A-87, A-89 and the rest give people reasons to differ. `ED-IN-0352` forbids touching the
+dice of outcomes; this is not one, it is a choice.
+
+**A trial.** I let the same kind of draw look at the form, and changed nothing else (worlds 0 and 1, two seasons).
+
+| | today | with a fair draw |
+|---|---|---|
+| agreements | 235 homage | 52 homage, 49 surrender, 49 farm, 43 wardship, 33 tribute, **no peace** |
+| challenges | 57 to a yield | 11 to a yield, 15 to first blood, **21 to the death** |
+| decrees | 99 blank | 85 over six kinds, 17 blank |
+
+A fair draw is honest and it is also foolish. It has lords offering surrender as often as homage, and nearly half of all duels fought to the death, which Jordan called extremely unlikely. And no peace came of it, because a peace is offered only on a war, and in these two worlds nobody took up a war as the matter
+to write about.
+
+**The options.**
+- *Chance alone.* One line of code. Wrong for the reason above.
+- *Weigh every form by a score of its own.* Rich, but it means a new table of numbers for seventeen forms.
+- *Reason first, then chance.* Each form says when it makes sense. What does not make sense is not on the list. Chance settles only what is left.
+
+**Precedents.** Game characters that pick by score usually choose at random among the best few, weighted by score ([Utility system](https://en.wikipedia.org/wiki/Utility_system), opened; *The Sims 3* is its example), or first rank the options and let only the top rank compete
+([zomgmoz notes](https://zomgmoz.tv/unreal/Utility-AI), opened), which is reason first, then chance. Adding a separate random amount to each option and taking the highest is a standard way to make such a draw ([Gumbel distribution](https://en.wikipedia.org/wiki/Gumbel_distribution), opened); the game already works that way.
+
+**The decision.** *People choose for a reason first: peace is offered to an enemy, surrender only by the side that is losing, a duel is to first blood unless hatred runs deep. When two choices are still equally good, chance decides, and the same world always decides the same way. The order of a list never decides anything.*
+
+**The rule for each form**, read from what the person knows:
+- *Challenge:* first blood is the ordinary term. "Until one yields" comes onto the list when the wrong is a grave one. "To the death" comes on only where the challenger hates the other enough to attack them unprovoked, the line already drawn for that (`enmity_floor`).
+- *Peace, by envoy or by letter:* on a war only, to its other side. A person whose side is at war, or who started one, takes the war up as a matter of their own at least once a season, so that a peace can be thought of. *Surrender:* only when their side has lost a field or a town in that war.
+- *Homage:* to someone lower who holds nothing from them yet. *Tribute:* from someone whose side they have beaten. *Farm:* over land they hold. *Wardship:* over a child or an heir under age, so for now it is not offered.
+- *Decrees:* a charter or an immunity for a place they rule; a land grant for land they hold; a march order for someone who commands men; a commission to an officer. A blank decree says nothing and is not offered.
+
+**How it is built.** The draw gains one more key, made from the whole content of the choice: one line in `_sample_order`. The conditions go where one already stands, the rule that offers a peace only on a war (`decision/options.py::_form_fan`), as one more column in `instruments.yaml`, each condition a reading that
+exists. Nothing else picks "the first of equals": where code takes the first of a sorted list for a person's choice, it uses this draw.
+
+**Depends on.** A's question 3 (what a war is for) for who counts as losing. Question 8 below, which wants an office to be promised in a peace. Audit fault 2 (papers never reach the other side) must be repaired, or a peace is offered and never read.
+
+**What would prove it wrong.** Hand the list of choices over backwards and run a season: the world must come out identical, and today it does not. Over eight seasons at three worlds: no form takes more than two in three of its act; duels to the death stay under one in twenty; at least one peace is offered in every
+world with a war.
+
+**How sure.** High on reason before chance, which Jordan's words on duels require. Medium on the listed conditions, which are a first set to be corrected by play.
