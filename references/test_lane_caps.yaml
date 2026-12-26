@@ -17,7 +17,15 @@ lanes:
     warrants: []
   mass_battle:
     base: 412
-    warrants: []
+    warrants:
+      - batch: ED-MB-0165 (movement and routes)
+        added: 10
+        behaviour: >-
+          Of the ten tests of tests/valoria/test_mass_battle_movement.py, eight read where a unit's centre stands after ticks
+          fought through run_battle and resolve_field (the column it holds beside a sibling, after a route, after being
+          moved; the distance of a diagonal step; a leg marched across a bout's end; the one march pace at Discipline 5 and
+          2; an oblique march not stopped by the unit's own cells), and two read which route it still holds (kept or cut by the field's length at the order; a waypoint given up
+          after a bout without a nearer approach).
   social_contest:
     base: 0
     warrants: []

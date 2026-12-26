@@ -27,17 +27,15 @@ THE RULE (`ED-IN-0246` item 3a, `ED-IN-0255`):
     (`Fixtures.larder_walk`, `H-528`):
       - `"first"` (the control; `through` ships since B12a.62's close): one pass, so the remainder is NOT walked further up.
       - `"through"`: passes repeat until no eater has a rung left to point at, so a town with a few units at home reaches the
-        treasury above. The ladder is the eater's own ancestry and nothing else (no rung beside it is
-        reached, `ED-SE-0053`).
-      - `"home_seat"` (J1 option B, ED-SE-0066): `through`, on a ladder cut at the NEAREST SEATED RUNG STRICTLY ABOVE the eater's home (the first
-        rung after the home that `LarderInput.seated` names, the rung `world_q.treasury_above` answers). That rung is the last the eater draws from: stock
-        above it is its holder's to send down by transfer, and a levy bites there. A ladder with no seated rung above the home is walked whole.
-        `seated` is `()` under the other two walks, so they read the ladder uncut.
+        treasury above.
+  * A TOWN IS FED OR IT IS NOT (ED-SE-0097, ED-SE-0098): when every eater has done with his own town's ladder, those still short walk
+    `LarderInput.beyond`, what reaches the town from outside with nobody sending it (the host's reading, `world_q._larder_parts`). OWN TOWN FIRST,
+    so another town takes only what a town's own people leave.
     A cell is `(kind, want, take, source, parts)`: `source` the FIRST rung drawn from (the first rung pointed at when the share gave it
     nothing; `None` when no rung on the ladder holds any of that kind: a shortfall, never an error), `take` the sum, and `parts` every
     rung drawn from with its units, in walk order, `()` where nothing was drawn.
     The debit (`subsist.py`) is per part, so a draw split across rungs takes from each exactly what it gave.
-    A `walk` outside the three raises, never read as the control.
+    A `walk` outside the two raises, never read as the control.
   * `drawn_under` sums one column (`want` or `take`) over the rows whose home lies in the subtree,
     returned sorted by kind.
 """
@@ -54,16 +52,14 @@ def larder_draw(inp: LarderInput) -> DrawRecord:
     pointed at this draw. Per rung, claims that fit are each taken whole; claims that do not fit each take `held * claim // total` and the
     units left over go one each, in the order of `LarderInput.order`, to claimants still short (an eater `order` does not name sorts after
     those it does, in host order, so `()` is host order throughout). Under `first` there is one pass; under `through` passes repeat until
-    none has a rung left to point at; `home_seat` repeats them like `through`, on the ladder cut at the nearest seated rung above the home.
+    none has a rung left to point at, over the town's own ladder first and then over what lies beyond it.
     Nothing is drawn here: the permutation arrives on the input."""
-    if inp.walk not in ("first", "through", "home_seat"):
-        raise ValueError(f"larder_draw walk {inp.walk!r} is none of 'first', 'through', 'home_seat'")
+    if inp.walk not in ("first", "through"):
+        raise ValueError(f"larder_draw walk {inp.walk!r} is neither 'first' nor 'through'")
     if not inp.weights:
         return DrawRecord(())
     ladders = dict(inp.ladders)
-    if inp.walk == "home_seat":
-        seated = frozenset(inp.seated)
-        ladders = {home: _to_seat(ladder, seated) for home, ladder in ladders.items()}
+    beyond = dict(inp.beyond)
     stock = {(rung, kind): units for rung, kinds in inp.stores for kind, units in kinds}
     eaters = [e for e in inp.eaters if e.is_cohort]
     rank = {pid: i for i, pid in enumerate(inp.order)}
@@ -75,18 +71,22 @@ def larder_draw(inp: LarderInput) -> DrawRecord:
         parts = {pid: [] for pid in want}         # ((rung, units), ...) in walk order: what each rung gave
         pointed = {pid: [] for pid in want}       # every rung this eater has pointed at, in order (a rung is pointed at once per draw)
         held = {}                                 # rung -> units still unspent this draw
+        ways = ladders                            # the town's own rungs, then (once no one has one left) those beyond it
         while True:
             claims: dict = {}                     # rung -> [pid, ...] in host order, as the pass opened
             for e in eaters:
                 if e.pid not in want or want[e.pid] <= taken[e.pid]:
                     continue
-                for rung in ladders.get(e.home, ()):
+                for rung in ways.get(e.home, ()):
                     if rung not in pointed[e.pid] and held.setdefault(rung, stock.get((rung, kind), 0)) > 0:
                         pointed[e.pid].append(rung)
                         claims.setdefault(rung, []).append(e.pid)
                         break
             if not claims:
-                break
+                if ways is beyond:
+                    break
+                ways = beyond
+                continue
             for rung, pids in claims.items():
                 claim = {pid: want[pid] - taken[pid] for pid in pids}
                 total = sum(claim.values())
@@ -113,14 +113,6 @@ def larder_draw(inp: LarderInput) -> DrawRecord:
                 src = parts[e.pid][0][0] if parts[e.pid] else (pointed[e.pid][0] if pointed[e.pid] else None)
                 cells[e.pid].append((kind, want[e.pid], taken[e.pid], src, tuple(parts[e.pid])))
     return DrawRecord(tuple(DrawRow(e.pid, e.home, tuple(cells[e.pid])) for e in eaters))
-
-
-def _to_seat(ladder: tuple, seated: frozenset) -> tuple:
-    """`home_seat`'s cut: `ladder` (home first) up to and including its first seated rung after the home; the whole ladder where none is seated."""
-    for i in range(1, len(ladder)):
-        if ladder[i] in seated:
-            return ladder[:i + 1]
-    return ladder
 
 
 def drawn_under(inp: Under) -> tuple:

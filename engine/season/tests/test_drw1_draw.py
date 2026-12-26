@@ -154,6 +154,10 @@ def test_each_condition_refuses_some_place_of_its_kind():
     w.rungs[full].stores = {**(w.rungs[full].stores or {}), "grain": 100 * world_q.demanded(w, full)["grain"]}     # a full granary
     for kind, condition, scale in (("territory", "borders_broken_site", "territory"), ("settlement", "stores_above_two_seasons", "settlement"),
                                    ("household", "hungry_and_lived_in", "household")):
+        if condition == "hungry_and_lived_in":
+            for r in w.rungs.values():                                 # a realm on a quarter of its stock: some towns are short and some are not (ED-SE-0098)
+                r.stores = {k: n // 4 for k, n in (r.stores or {}).items()}
+            w.rungs[full].stores = {}
         card, = _deck(_card("c_k", kind=kind, condition=condition, scale=scale))
         held = matter._places_for(w, card, {})
         assert 0 < len(held) < len(matter.PLACE_FINDERS[kind](w)), (kind, condition, len(held))
