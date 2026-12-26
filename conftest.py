@@ -163,3 +163,18 @@ def _notice_off_arm(request):
         monkeypatch = request.getfixturevalue("monkeypatch")
         for fixtures in (DEFAULT_FIXTURES, REALM_FIXTURES, X1_FIXTURES):
             monkeypatch.setitem(fixtures._v, "notice_arm", "off")
+
+
+@pytest.fixture(autouse=True)
+def _stretches_arm(request):
+    """`@pytest.mark.stretches(n)` (file or test): a season is run in `n` stretches (`Fixtures season_laps`, shipped 5, its control 1), so a test whose claim one round of choosing can
+    show pays for one round and not five: a season at 5 costs about three processor minutes on the whole realm and at 1 about fifteen seconds. The same seam as `_flat_fold_arm`, with the same two warnings
+    (a MODULE- or SESSION-scoped fixture is set up before this one and sees 5; a test that calls `monkeypatch.undo()` takes it away)."""
+    mark = request.node.get_closest_marker("stretches")
+    if mark is not None:
+        from engine.season.data.fixtures import DEFAULT_FIXTURES, REALM_FIXTURES, X1_FIXTURES
+        DEFAULT_FIXTURES.get("season_laps")                                          # a renamed fixture raises `Ungraded` here instead of setting a dead key
+        (n,) = mark.args
+        monkeypatch = request.getfixturevalue("monkeypatch")
+        for fixtures in (DEFAULT_FIXTURES, REALM_FIXTURES, X1_FIXTURES):
+            monkeypatch.setitem(fixtures._v, "season_laps", n)

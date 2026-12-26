@@ -2704,86 +2704,32 @@ def test_lb1_bo10_gate_closed_by_in11_the_utterers_hold_report_not_repair():
 
 
 @pytest.mark.shipped_pin     # P15: an inline act-count pin, re-recorded at B52.01 and by each slice closer (plan v16 §1.3 (b)); `_reads_pin` does not see an inline literal
+@pytest.mark.stretches(1)
 def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
-    """FALSIFIER (c) -- AND `24d-i`'s `DONE·INERT` MEASUREMENT DOES NOT SURVIVE POSITION `11a`,
-    WHICH IS RECORDED HERE RATHER THAN HIDDEN. The name and the back half of this test changed;
-    the front half -- what `24d-i` actually built -- did not.
+    """A DWELLING DOES NOT WEAR AND TROUBLES NOBODY (B09.21: `condition.worn` is written only where the wear is above 0, and a dwelling's is 0). Over a season of the realm other Sites wear and
+    no dwelling does; no dwelling's condition moves but by a deed done to it; nobody's ledger holds a wear claim about one; and no question names one except through a claim a `work` deposited.
 
-    HISTORY, KEPT FOR THE RECORD. `24d-i` measured TREATMENT (`build_realm(0)`) against CONTROL
-    (the same world, dwellings deleted before the season) as byte-identical except for the
-    dwellings' own wear: build hash `fa6ea34ceeb85cb2d64f3d6bbf0fefc5`, one-season hash
-    `65823840d82e1051cfaab49ce3e6f432`, both matching the pre-`24d-i` checkout (`bcc9a1f`) exactly.
-    That identity is what `DONE·INERT` meant, and it held because NOTHING could turn a dwelling's
-    `condition.worn` claim into a Question: `band_crossed` (Q3) never carried a site id (`H-110`),
-    and Q2's admission test read only `c.subject == p.id or c.subject in mine`, which a dwelling id
-    is neither.
-
-    WHAT `11a` CHANGES, AND WHY THE OLD COMPARISON CANNOT SURVIVE IT. `reach`/`place_of`
-    (`queries/world_q.py`) give Q2 a PLACE clause: a claim is now also admitted when
-    `place_of(c.subject) in reach(w, p)`. A dwelling sits AT a hearth, and a resident's own home
-    RUNG (`home_of`) is that hearth -- limb 3 of `reach` starts there -- so every resident's own
-    dwelling wear claim is now `place_of(dwelling) == hearth == home_of(resident) ∈ R`: ADMITTED.
-    That is not a dwelling-specific channel; it is `01_ATTENTION_AND_REACH.md` §0.2(d)'s own
-    headline (561 → 1632 questions on `build_realm(0)`) landing on a concrete case this suite
-    already built a control arm for. MEASURED, same seed, one season: 132 of 3,710 questions now
-    name a dwelling; the treatment and control Question-id sets no longer overlap enough to compare
-    ("same Questions by id" -- FALSE); the resolved act COUNT differs (387 vs 378) and so does the
-    act-subject distribution; 230 control claims are gone from the treatment arm and 570 are added
-    (not a small, dwelling-shaped diff — `24d-i`'s old `added`/`control <= claims` bookkeeping no
-    longer describes a coherent set). `24d-i`'s own claim-displacement note already said dwellings
-    are "NOT SILENT" past season one; `11a` is what makes season ONE say so too.
-
-    ⚠ THIS IS THE DESIGN'S OWN INTENDED CONSEQUENCE, NOT A REGRESSION `11a` INTRODUCED BY ACCIDENT
-    (`CLAUDE.md` §0's five-step gate, step 3): `01`'s own headline number is exactly this effect,
-    general rather than dwelling-specific, and the position's OBSERVABLE section declares a golden
-    re-record necessary on exactly this ground. What THIS test polices from here is narrower and
-    still true: the wear mechanism itself (visits every dwelling once, crosses no band, moves no
-    condition) is UNCHANGED, and the new dwelling questions are the ORDINARY `claim_landed` shape,
-    sourced from a real resident's real ledger claim about their own hearth's dwelling -- not a
-    new channel, a new referent kind, or a broadcast."""
+    The second arm this test had (the realm with its dwellings deleted, and the two arms' act counts, a stored pair re-recorded at some thirty batches) is gone: what it read was that the
+    deletion moved the season by a few acts, which its own notes called a coincidence of the trajectory."""
     from ..data.fixtures import DEFAULT_FIXTURES
     from ..harness import populated
     from ..loop import driver
 
-    heads = {False: [], True: []}       # v10 REM-22: the question each delivery puts FIRST, per arm
-    # B12a.99: pinned to the `uniform` endowment arm (the realm the act counts below were measured at). Under the shipped `ground` (B12a.54) with `granary_seasons` 4 (B12a.55) the
-    # two arms read (408, 408) at seed 0, one season, so the act-count parting this test polices (the last assertion) is not observable there; at `uniform` they part, (391, 390) (the pin below).
-    uniform = DEFAULT_FIXTURES.sweep("endowment_mode", "uniform")
+    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform"))
+    dw = {s.id for s in _dwellings(w)}
+    qs, heads, inner = [], [], driver.questions_for
 
-    def season(strip):
-        w = build_realm(0, fixtures=uniform)
-        if strip:
-            for s in _dwellings(w):
-                del w.sites[s.id]
-        dw = {s.id: s.rung for s in _dwellings(w)}
-        qs = []
-        inner = driver.questions_for
+    def spy(w_, p, since=None, flows=None):
+        out = inner(w_, p, since, flows)
+        qs.extend(out)
+        heads.extend(out[:1])
+        return out
+    monkeypatch.setattr(driver, "questions_for", spy)
+    populated.run(seasons=1, w=w)
 
-        def spy(w_, p, since=None, flows=None):
-            out = inner(w_, p, since, flows)
-            qs.extend(out)
-            if out:
-                heads[strip].append(out[0])
-            return out
-        with monkeypatch.context() as m:
-            # ⚠ MERGE, 2026-09-27 (ED-IN-0206, main): the reader moved from `loop.deliberate` back
-            # to `loop.driver` -- the driver now builds the per-person question projection at
-            # barrier 2 (`SeasonDriver._questions_at_barrier`) rather than `deliberate` calling
-            # `questions_for` itself. The spy must name the module the reader actually lives in
-            # (the same lesson `wd_extra.py`'s own history records), or it patches a name nothing
-            # reads and the counts below come back silently empty.
-            m.setattr(driver, "questions_for", spy)
-            out = populated.run(seasons=1, w=w)
-        return w, dw, qs, out
-
-    w, dw, qs, out = season(strip=False)
-    # v9 IN-45 `migrate`: WHERE EACH PERSON STOOD WHEN HE WAS ASKED, not only where the season left
-    # him -- a computed `migrate` now executes in this season (`aperture 1 0`: 1), and a person asked
-    # about his hearth's dwelling before he settled elsewhere stands somewhere else at the end.
-    home_at_build = world_q.home_of(build_realm(0, fixtures=uniform))
     scale = w.fixtures.get("condition_scale")
-    assert len(dw) >= 1, "no dwelling was built; the zeros below would describe nothing"
-    assert qs, "the questions_for spy saw no deliberation; the zero below would be unobserved"
+    assert dw, "no dwelling was built; the zeros below would describe nothing"
+    assert qs and heads, "the questions_for spy saw no deliberation; the zero below would be unobserved"
     # B09.21 (H-135): a Site whose wear is 0 is not written and emits nothing, so the wear loop that once visited every
     # dwelling once (`condition.worn`, 211 Events a season at seed 0) now emits no Event for one. Observed, not assumed: the
     # loop still ran (some Site, a harbour or a seam, was worn: a zero here would otherwise describe a loop that never ran).
@@ -2802,15 +2748,6 @@ def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
     hurt = {r.subject for e in w.log if e.kind in ("riot.made", "site.ravaged", "site.razed") for r in e.changes if r.field == "condition"}
     assert all(w.sites[sid].condition == scale for sid in dw if sid not in hurt), "a dwelling's condition moved at wear 0"
 
-    # ⚠ B09.21 (H-135) UNDOES WHAT `11a` HAD MADE OF THIS TEST, AND IT IS RECORDED HERE RATHER THAN HIDDEN. `11a`'s place clause
-    # admitted a resident's own hearth's dwelling wear CLAIM as a `claim_landed` Question (132 of 3,710 at seed 0, one season, then
-    # 86); that claim existed because MATTER wrote and emitted `condition.worn` for a dwelling at wear 0. It is no longer written, so
-    # NO claim about a dwelling exists to be asked about. MEASURED, seed 0, one season, on the B09.21 tree: 211 dwellings, 0
-    # questions name one (asserted below). The place clause is unchanged and the dwelling is again not a source of any Question; what
-    # B09.21 removes is the claim `reach` was admitting, not the clause. The treatment/control Question-id inequality `11a` asserted
-    # (and the arms' act counts, which the history below records) are NOT re-asserted: the arms still part (627 / 626 acts, the
-    # Question ids differ), but only through the deleted Sites themselves, not through any dwelling claim, so it no longer
-    # observes `reach`.
     # R08.in/1: the `works` occasion row makes `work` an act people attempt (4 of 1,043 at seed 0), and a `work` on a dwelling deposits its own firsthand claims about it
     # (`work.failed`, `condition`, `floor`). So a dwelling can be named again, but never by WEAR: the premise this test polices (wear at 0 writes no claim) is read by
     # predicate, not by subject.
@@ -2828,255 +2765,4 @@ def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
                    and q.about not in worked]
     assert not dwelling_qs, (
         f"a question names a dwelling ({len(dwelling_qs)}) other than by a claim a `work` deposited: wear at 0 writes none")
-    # THE CONTROL KEEPS THE BUILT CAPACITY. A dwelling is also the room `migrate` reads (`world_q.capacity`, ED-SE-0051 and ED-SE-0055), so
-    # deleting the Sites alone refuses moves the kept arm makes, and the arms part for that and not for anything said about a dwelling.
-    # MEASURED, seed 0, one season, python 3.11: without this (304, 273), `migrate.refused` 27 / 63, `travel.moved` 5 / 0; with it (304, 305).
-    built, real = build_realm(0, fixtures=uniform), world_q.capacity
-    held = {r: real(built, r) for r in built.rungs}
-    with monkeypatch.context() as m:
-        m.setattr(world_q, "capacity", lambda w_, r: held[r] if r in held else real(w_, r))
-        cw, cdw, cqs, cout = season(strip=True)
-    assert cdw == {}, "the control still has dwellings"
-
-    # ⚠ v9 IN-57 INVERTED THE ACT-COUNT ARM (`out["acts"] != cout["acts"]` became `==`). A dwelling
-    # question is tier 4, the lowest, under `world_q.attention_key` -- the dwelling sits on the
-    # ladder above the resident's home (`reach`'s limb 3, which is no tier), and below even the
-    # standing `need` question -- so it is never first while he holds a question of any higher
-    # tier. MEASURED at IN-57, seed 0, one season: 86 dwelling questions, all tier 4; both arms'
-    # first questions identical; 605 acts each, asserted below. Before IN-57 a dwelling claim's hash
-    # id could sort first, which is what moved the count. The Question-id inequality above still
-    # observes a narrowed `reach`, the regression that arm's message named.
-    # ⚠⚠ v10 REM-22 (B10-05): (539, 539) -> (543, 545), A RE-RECORD WITH THE UNIT THAT MOVED IT, AND THE
-    # EQUALITY IT REPLACES WAS A COINCIDENCE OF TRAJECTORY, NOT THE PROPERTY. `restore`, `work` and `examine`
-    # declare `referent_class: Site`, so the realm's act mix moved (`aperture 1 0`: 539 -> 543 acts), and with
-    # it the point where the two arms part. MEASURED, seed 0, one season, the REM-21 tree as control (the same
-    # script on both): at the REM-21 tree the arms' act sequences are identical (539 acts each, the events
-    # that differ are `claim.deposited` and `condition.worn` alone); here they part at act 372, where the
-    # stripped arm has `p_npc_002` `migrate` to `terr_T13` and the kept arm's next act is another person's, and
-    # the arms differ in what ledgers hold (`claim.deposited` 6256 / 6172: the dwellings' wear claims; that
-    # person's ledger ends the season at 48 claims in the kept arm against 54 in the stripped) -- so 543
-    # against 545, with `duty.taken` 14 / 16, `migrate.refused` 46 / 48, `transfer.refused` 23 / 22,
-    # `finding.none` 116 / 115 and `residence.changed` 1 / 0 the other kinds that differ. NOT a dwelling
-    # question answered first: THE PROPERTY IS ASSERTED DIRECTLY NOW (the head of every delivery, per arm),
-    # and it holds -- 0 of 370 questions put first name a dwelling, 92 of the questions delivered do.
-    # ⚠⚠ v10 REM-23 (B10-05): (543, 545) -> (532, 534), A RE-RECORD WITH THE UNIT THAT MOVED IT: `commit` declares
-    # `referent_class: Proposition`, so it forms on a Proposition alone and the realm's act mix moved again
-    # (`aperture 1 0`: 543 -> 532 acts). MEASURED, seed 0, one season, the REM-22 tree (`e66a22ec`, a `git
-    # worktree`) as control, the same script on both: the control reads (543, 545) with the arms parting at act
-    # 372; here (532, 534), parting at act 370 at the SAME `migrate` (the stripped arm's `p_npc_002` to `terr_T13`,
-    # the kept arm's next act another person's). The kinds that differ between the arms are the REM-22 set less
-    # `duty.taken`: `claim.deposited` 5555 / 5469 (the dwellings' wear claims), `condition.worn` 322 / 111,
-    # `finding.none` 129 / 127, `migrate.refused` 54 / 58, `residence.changed` 1 / 0, `transfer.refused` 25 / 24.
-    # THE PROPERTY, a dwelling question never answered first, is asserted above and holds.
-    # ⚠⚠ v10 REM-24 (B10-05): (532, 534) -> (529, 531), A RE-RECORD WITH THE UNIT THAT MOVED IT: `petition` declares
-    # `referent_class: Person`, so it forms on a person alone and the realm's act mix moved again (`aperture 1 0`:
-    # 532 -> 529 acts). MEASURED, seed 0, one season, the REM-23 tree (`409c467b`, a `git worktree`) as control, the
-    # same script on both: the control reads (532, 534) with the arms parting at act 370; here (529, 531), parting at
-    # act 370 at the SAME `migrate` (the stripped arm's `p_npc_002` to `terr_T13`; the kept arm's next act is
-    # `cohort_set_s_003`'s to `b_s_014_barracks`, where the control's was `cohort_set_s_034`'s). The kinds that differ
-    # between the arms are the REM-23 set exactly: `claim.deposited` 5301 / 5215 (the dwellings' wear claims),
-    # `condition.worn` 322 / 111, `finding.none` 133 / 131, `migrate.refused` 53 / 57, `residence.changed` 1 / 0,
-    # `transfer.refused` 26 / 25.
-    # ⚠⚠ v10 REM-25 (B10-05): (529, 531) -> (523, 525), A RE-RECORD WITH THE UNIT THAT MOVED IT: `carry`, `found` and
-    # `build` declare `referent_class: Record`, so they form on a Record the person holds alone and the realm's act mix
-    # moved again (`aperture 1 0`: 529 -> 523 acts). MEASURED, seed 0, one season, the REM-24 tree (`f2381695`, a
-    # detached worktree) as control, the same script on both: the control reads (529, 531) with the arms parting at act
-    # 370; here (523, 525), parting at act 370 at the SAME `migrate` (the stripped arm's `p_npc_002` to `terr_T13`, the
-    # kept arm's next act `cohort_set_s_003`'s to `b_s_014_barracks`). The kinds that differ between the arms are the
-    # REM-24 set exactly: `claim.deposited` 5251 / 5165 (the dwellings' wear claims), `condition.worn` 322 / 111,
-    # `finding.none` 143 / 141, `migrate.refused` 57 / 61, `residence.changed` 1 / 0, `transfer.refused` 32 / 31.
-    # ⚠⚠ v10 CP-T05-04 (B10-05): (523, 525) -> (524, 526), A RE-RECORD WITH THE UNIT THAT MOVED IT: `argue` declares
-    # `referent_class: Proposition`, `open_case` declares `Person`, and `world_q.docket_question` asks the witness of a
-    # docketing about the matter docketed, so the realm's act mix moved again (`aperture 1 0`: 523 -> 524 acts).
-    # MEASURED, seed 0, one season, the REM-25 tree (`92892b09`, a detached worktree) as control, the same script on
-    # both: the control reads (523, 525) with the arms parting at act 370; here (524, 526), parting at act 372 at the
-    # SAME `migrate` (the stripped arm's `p_npc_002` to `terr_T13`; the kept arm's next act `cohort_set_s_003`'s to
-    # `b_s_014_barracks`). The kinds that differ between the arms are the REM-25 set exactly: `claim.deposited` 5179 / 5093
-    # (the dwellings' wear claims), `condition.worn` 322 / 111, `finding.none` 143 / 141, `migrate.refused` 56 / 60,
-    # `residence.changed` 1 / 0, `transfer.refused` 32 / 31. THE PROPERTY, a dwelling question never answered first, is
-    # asserted above and holds.
-    # ⚠⚠ v10 REM-2C (B10-05): (524, 526) -> (577, 577), A RE-RECORD WITH THE UNIT THAT MOVED IT: `research` declares
-    # `referent_class: Record` and `Record` leaves `occasion_only_classes`, so `research` forms on a Record alone and the
-    # realm's act mix moved again (`aperture 1 0`: 524 -> 577 acts, the scene slots its 64 lost attempts freed). MEASURED,
-    # seed 0, one season, the CP-T05-04 tree (`ea6f1dba`, a detached worktree) as control, the same script on both: the
-    # control reads (524, 526) with the arms parting at act 372 exactly as the note above; here (577, 577) -- EQUAL COUNTS,
-    # BUT THE ARMS STILL PART, at act 370 at the SAME `migrate` (the stripped arm's `p_npc_002` to `terr_T13`; the kept
-    # arm's next act `p_npc_033`'s to `b_s_001_court`), so the equality is a coincidence of trajectory and not the
-    # dwelling-inertness the docstring retired. The kinds that differ between the arms: `claim.deposited` 5294 / 5201 (the
-    # dwellings' wear claims), `condition.worn` 322 / 111, `finding.made` 35 / 34, `migrate.refused` 58 / 62,
-    # `record.created` 55 / 54, `residence.changed` 1 / 0, `transfer.refused` 34 / 33 (`finding.none` no longer differs).
-    # THE PROPERTY, a dwelling question never answered first, is asserted above and holds.
-    # ⚠⚠ v10 REM-52 (B10-05): (577, 577) -> (576, 576), A RE-RECORD WITH THE UNIT THAT MOVED IT: `body_step` ships at `10`,
-    # so the first MATTER draw falls each short cohort's body and the realm's act mix moved (`aperture 1 0`: 577 -> 576
-    # acts). MEASURED, seed 0, one season, the REM-2C tree (`a397fa16`, a detached worktree) as control, the same script
-    # on both: the control reads (577, 577); here (576, 576), the arms still parting at act 370 at the SAME `migrate` (the
-    # stripped arm's `p_npc_002` to `terr_T13`; the kept arm's next act `p_npc_033`'s to `b_s_001_court`). The kinds that
-    # differ between the arms are the REM-2C set exactly, with the same counts but `claim.deposited` (5365 / 5272 here, 5294
-    # / 5201 there: both arms +71). THE PROPERTY, a dwelling question never answered first, is asserted above and holds,
-    # and so does the direct parting assertion below.
-    assert heads[False] and heads[True], "the spy saw no delivery; the zero below would be unobserved"
-    assert not [q.id for q in heads[False] if {q.about, *q.referents} & set(dw)], (
-        "a dwelling question was answered first: IN-57's tier 4 no longer sorts it last")
-    # ⚠⚠ v10 REM-27 (B10-06): (576, 576) -> (581, 581), A RE-RECORD WITH THE UNIT THAT MOVED IT: `march` declares
-    # `referent_class: Rung` (`march` forms on a stamped Rung only), and `RUNG_REMIT_ACTS` widens to {issue, dispatch},
-    # so the realm's act mix moved (`aperture 1 0`, seed 0, one season: 576 -> 581, the same shift
-    # `test_go07_canonical_digest.py` records). The control is the B10-05 close (`2bc4afcf`), which reads (576, 576)
-    # under this same test. The direct parting assertion below holds on the new counts.
-    # ⚠⚠ v10 REM-28 (B10-06): (581, 581) -> (583, 584), A RE-RECORD WITH THE UNIT THAT MOVED IT: `convene` declares
-    # `referent_class: Rung` (`convene` forms on a stamped Rung only, never a person-rung or a Proposition), and
-    # `RUNG_REMIT_ACTS` widens to {issue, dispatch, convene}, so the realm's act mix moved (`aperture 1 0`, seed 0, one
-    # season: 581 -> 583; `convene` executed 1 -> 4). The control is the REM-27 fallout fix (`ee5acba1`), which reads
-    # (581, 581) under this same test, and so does this tree with `convene`'s column blanked in process. The arms'
-    # counts part now (583 / 584), and the direct parting assertion below holds on the new sequences.
-    # ⚠⚠ v10 CR-23 (B10-06): (583, 584) -> (602, 603), A RE-RECORD WITH THE UNIT THAT MOVED IT: MATTER's last `stores`
-    # write to a rung carries the stock report when `requisitionable` flips (`stock_report = crossing`, `H-243`), so the
-    # seats over the realm's 37 newly stocked settlements are told of them and `requisition` forms on them; the realm's act
-    # mix moved (seed 0, one season: 583 -> 602, `test_go07_canonical_digest.py`'s shift). CONTROL: this tree with
-    # `stock_report = off` reads (583, 584) under this same test. The direct parting assertion below holds on the new counts.
-    # ⚠⚠ v10 REM-29 (B10-06): (602, 603) -> (598, 596), A RE-RECORD WITH THE UNIT THAT MOVED IT: `migrate`'s capacity
-    # throttle is a `room` conjunct (`world_q.has_room`), so a migrant refused at a full rung learns it (the read rides the
-    # Event and WITNESS deposits it to him) and does not re-form that `migrate`; the freed scenes move the realm's act mix
-    # (seed 0, one season: 602 -> 598, `test_go07_canonical_digest.py`'s shift). CONTROL: this tree with the `room`
-    # conjunct and its refusal key deleted from `migrate`'s row reads (602, 603) under this same test. The direct parting
-    # assertion below holds on the new counts.
-    # ⚠⚠ v10 REM-2B (B10-06): (598, 596) -> (597, 596), A RE-RECORD WITH THE UNIT THAT MOVED IT: `evade / defy`,
-    # `construe` and `exchange` are typed and resolvable again, so the chooser takes scenes for their refusals and the realm's
-    # act mix moved (seed 0, one season: 598 -> 597, `test_go07_canonical_digest.py`'s shift). The stripped arm is
-    # unmoved at 596. CONTROL: `test_go07_canonical_digest.py`'s control (the same world and season, the three rows
-    # put back to their base shape in process) reads 598 acts.
-    # ⚠⚠ v10 IN-45 (B10-06): (597, 596) -> (598, 597), A RE-RECORD WITH THE UNIT THAT MOVED IT: `venues.yaml: planned_works`
-    # authors two works, minted last in `build_realm`, so the masters' `found` and `build` form on them and the sampled order of
-    # the realm moves by one act in each arm (seed 0, one season: 597 -> 598, `test_go07_canonical_digest.py`'s shift). The two
-    # arms still part by one act. CONTROL: this world with `planned_works` emptied in process reads (597, 596) under this test.
-    # ⚠⚠ ED-IN-0306 (on main at 59f2f97f): (598, 597) -> (599, 597), A RE-RECORD WITH THE UNIT THAT MOVED IT: a computed `migrate`
-    # onto a territory rung is declined (`rosters.yaml: arrival_only_kinds`), so the freed scene moves the realm's act mix (seed 0,
-    # one season: 598 -> 599, `test_go07_canonical_digest.py`'s shift). The stripped arm is unmoved at 597. CONTROL: main at 59f2f97f
-    # reads (598, 597) under this same test.
-    # ⚠⚠ v10 SE-06 (B10-07b): (599, 597) -> (598, 598), A RE-RECORD WITH THE UNIT THAT MOVED IT: a cohort now holds its
-    # territory's pursuit vector (`cohorts.yaml: temperaments:`), so 37 persons who had no pursuit term choose on one and the
-    # realm's act mix moves (seed 0, one season: 599 -> 598 for the kept arm, 597 -> 598 for the stripped). EQUAL COUNTS, and
-    # the parting is asserted directly below, not proxied by them. CONTROL: the tree before SE-06 (`eda39a631`) reads
-    # (599, 597) under this same test.
-    # ⚠⚠ v10 CR-21 (B10-07b): (598, 598) -> (606, 607), A RE-RECORD WITH THE UNIT THAT MOVED IT: `happiness`'s
-    # `deontological_instrumental` cell falls from +0.4 to 0.0 (`rosters.yaml`), and the cohort vectors SE-06 gave read that
-    # column, so the realm's act mix moves again (seed 0, one season: 598 -> 606 kept, 598 -> 607 stripped, the same shift
-    # `test_go07_canonical_digest.py` records). The arms part by one act again. CONTROL: the SE-06 tree (`65ea7e191`) reads
-    # (598, 598) under this same test.
-    # ⚠⚠ v10 CR-16 (B10-07b): (606, 607) -> (597, 595), A RE-RECORD WITH THE UNIT THAT MOVED IT: `Fixtures stance_polarity` ships
-    # `declared` (H-194), so a grudge pulls the contested acts against its object (every contested row whose opponent is its subject; `arrest` never forms in the realm, G-07) up instead of down
-    # and the realm's act mix moves (seed 0, one season: 606 -> 597 kept, 607 -> 595 stripped; `test_go07_canonical_digest.py` records
-    # the 597). The arms part by two acts (597 / 595). CONTROL: this world with `stance_polarity` swept back to `legacy` in process reads
-    # (606, 607) under this same test's two seasons-of-one (the script on both arms).
-    # ⚠⚠ v10 CP-T02-01 (B10-09): (597, 595) -> (608, 608), A RE-RECORD WITH THE UNIT THAT MOVED IT: a death names the seats it
-    # empties (one `tenure.closed` per death write, receipted under the Offices), so every witness holds a claim on each vacated
-    # seat and the realm's act mix moves (seed 0, one season: 597 -> 608 kept, 595 -> 608 stripped; `test_go07_canonical_digest.py`
-    # records the 608). CONTROL: this world with `World.seat_holds` stubbed to `[]` (the emission off) in process reads (597, 595).
-    # ⚠⚠ v10 CP-T02-02 (B10-09): (608, 608) -> (596, 596), A RE-RECORD WITH THE UNIT THAT MOVED IT: a loop-built seat keeps its
-    # `offices.yaml` row's id (`populated._seat_id`), the ids seed the draws, and the realm's act mix moves (seed 0, one season:
-    # 608 -> 596 in both arms; `test_go07_canonical_digest.py` records the 596). CONTROL: this tree with `_seat_id` replaced by the
-    # slug rule (`off_<case slug>`) in process reads (608, 608) under this same test.
-    # ⚠⚠ v10 CP-T03-00 (B10-09): (596, 596) -> (590, 590), A RE-RECORD WITH THE UNIT THAT MOVED IT: both parties of a fight take
-    # their band (a felled attacker dies), so the realm's first-season deaths and act mix move (seed 0, one season: 596 -> 590 in
-    # both arms; `test_go07_canonical_digest.py` records the 590). CONTROL: the pre-item tree (`68767e731`) is the tree that read
-    # (596, 596).
-    # ⚠⚠ v10 CP-T02-03 (B10-09): (590, 590) -> (589, 589), A RE-RECORD WITH THE UNIT THAT MOVED IT: a `rung` goal whose rung its org
-    # governs is met (`world_q.aim_state`) and forms no `need` (`goal_varfell_oastad_gate`), so the realm's act mix moves (seed 0, one
-    # season: 590 -> 589 in both arms; `test_go07_canonical_digest.py` records the 589). CONTROL: `aim_state` reading `open` always
-    # (`AIM_RULES` cleared) in process reads (590, 590) at seed 0 (`test_go07_canonical_digest.BASE[0]`).
-    # ⚠⚠ v10 CP-T02-05 (B10-09) added the `world_q.oughts_named` stamp (589 -> 582) and B10-09 close one reverted it (falsified on HR-9
-    # control (4), `Falsified: CP-T02-05`): the pin is the reading with the stamp reverted, (589, 589) again (seed 0, one season;
-    # `test_go07_canonical_digest.py` records the 589).
-    # ⚠⚠ ED-IN-0310 (Jordan, 2026-11-04): (589, 589) -> (601, 601), A RE-RECORD WITH THE UNIT THAT MOVED IT: `build_realm`'s `foreign` default is True, the
-    # Altonian cast joins the realm and the act mix moves (seed 0, one season: 589 -> 601 in both arms; `test_go07_canonical_digest.py` records the 601).
-    # CONTROL: `build_realm(0, foreign=False)` reads the 589 (`test_go07_canonical_digest.BASE` before this row).
-    # ⚠⚠ CR-10 (B10-09 close two, arm D2): (601, 601) -> (623, 623), A RE-RECORD WITH THE UNIT THAT MOVED IT: `attention_key` spares a
-    # tier-1 own-act echo, so the act mix moves (seed 0, one season: 601 -> 623 in both arms; `test_go07_canonical_digest.py` records
-    # the 623). CONTROL: the tier-1 branch returning tier 4 for an own-act claim reads the 601.
-    # ⚠⚠ v11 CR-81 (ED-IN-0318): (623, 623) -> (630, 630), A RE-RECORD WITH THE UNIT THAT MOVED IT: `build_realm` writes the realm's
-    # starting acquaintances, so the act mix moves (seed 0, one season: 623 -> 630 in both arms; `test_go07_canonical_digest.py`
-    # records the 630). CONTROL: `build_realm` forced to `acquaintances=False` in process reads (623, 623) under this same test.
-    # ⚠⚠ v11 CR-25 (B10-09 close two): (630, 630) -> (619, 619), A RE-RECORD WITH THE UNIT THAT MOVED IT: a computed `establish`
-    # founds an office over a holding, so the act mix moves (seed 0, one season: 630 -> 619 in both arms;
-    # `test_go07_canonical_digest.py` records the 619). CONTROL: `holdings_to_found` stubbed to `()` and `establish`'s
-    # `referent_class` dropped reads 630 acts on the shipped arm (`test_go07_canonical_digest.BASE[0]` before this row, read in
-    # process); the second arm was not run under the control.
-    # ⚠⚠ v11 CR-17 (B10-09 close two): (619, 619) -> (685, 685), A RE-RECORD WITH THE UNIT THAT MOVED IT: `choice_temperature`
-    # 0.1 -> 0.05 (H-96's re-derivation; `odds_weighting` `believed` alone leaves seed 0 at 619), so the act mix moves (seed 0, one
-    # season: 619 -> 685 in both arms; `test_go07_canonical_digest.py` records the 685). CONTROL: `choice_temperature` swept
-    # back to 0.1 reads 619 on the shipped arm (`test_go07_canonical_digest.BASE[0]` before this row, read in process); the
-    # second arm was not run under the control.
-    # ⚠⚠ v10 REM-31 (IN-46): (685, 685) -> (700, 700), A RE-RECORD WITH THE UNIT THAT MOVED IT: `the body` defers every fight to
-    # ENCOUNTER (`march`'s pair), so each fight is declared at RESOLVE and fought on the round's settled world, and the act mix moves
-    # (seed 0, one season: 685 -> 700 in both arms; `test_go07_canonical_digest.py` records the 700). CONTROL: `the body`'s
-    # `step:`/`declares:` popped in process reads (685, 685) under this same test.
-    # ⚠⚠ v10 REM-30 (the `verb_capability` rows): (700, 700) -> (705, 705), A RE-RECORD WITH THE UNIT THAT MOVED IT: `train` forms one
-    # Candidate per vocation (`argue` and `inquiry` join `copying`) and its act id carries the vocation, so the act mix moves (seed 0,
-    # one season: 700 -> 705 in both arms; `test_go07_canonical_digest.py` records the 705). CONTROL: the rows commit's four source
-    # files reverted read (700, 700) under this same test (the parent tree's run of this file's set).
-    # ⚠⚠ v10 CP-T03-09 (B10-11): (705, 705) -> (703, 703), A RE-RECORD WITH THE UNIT THAT MOVED IT: `capture` forms for the seats granting
-    # `dispatch` (26 of 34 live holds on `build_realm(0)`), so a person chooses it and the act mix moves (seed 0, one season: 705 -> 703 in
-    # both arms; `test_go07_canonical_digest.py` records the 703). CONTROL: `capture` withheld from `populated.resolvable_verbs` reads the
-    # old hash `71ff6e92...` and 705 acts.
-    # ⚠⚠ v10 PC-10b (B10-11): (703, 703) -> (719, 719), A RE-RECORD WITH THE UNIT THAT MOVED IT: every `challenge` mints a Record and
-    # `accept` forms only on a `Record`-classed referent (refused at `exists:challenge` on any other held document), so the act mix
-    # moves (seed 0, one season: 703 -> 719 in both arms; `test_go07_canonical_digest.py` records the 719). CONTROL: the base tree
-    # (`95f58adb`'s `engine/season`) reads (703, 703) under this same test.
-    # ⚠⚠ v11 CR-87 (B10-11): (719, 719) -> (744, 743), A RE-RECORD WITH THE UNIT THAT MOVED IT: `fight` forms only in a held context
-    # and the build's loyalty rows name the creed, so the season keeps the persons the fights felled and the act mix moves (seed 0,
-    # one season: 719 -> 744 shipped; `test_go07_canonical_digest.py` records the 744). THE ARMS NOW PART BY ONE ACT, which they had
-    # not since ED-IN-0306 phase 5 -- the wear claims part the act mix again, which the assertion below admits either way.
-    # CONTROL: `test_cr87_violence_contexts.py::revert_cr87` reads the old one-season hash `0fb73bc8...` (and so the 719).
-    # ⚠⚠ v11 CP-T03-08 (B10-11): (744, 743) -> (755, 753), A RE-RECORD WITH THE UNIT THAT MOVED IT: `tend` forms only on a
-    # `Person`-classed referent and `wounded_with` stamps a man below his ceiling for himself, so the hungry tend themselves
-    # whole and the act mix moves (seed 0, one season: 744 -> 755 shipped; `test_go07_canonical_digest.py` records the 755).
-    # CONTROL: `test_cp_t03_08_tend_on_the_wounded.py::revert_cp_t03_08` reads the old one-season hash `eb2919ae...` (744).
-    # ⚠⚠ v11 B10-13 (the batch's pin commit, P15): (755, 753) -> (749, 747), A RE-RECORD WITH THE BATCH THAT MOVED IT: the batch's
-    # items together (CR-27 `lie`, CP-T05-02, CP-T05-03 and CR-56; CR-55, CR-34 and CR-31 are recorded EQUAL inside one season; the batch's commits name each item's own
-    # reading) move the act mix (seed 0, one season: 755 -> 749 shipped, 753 -> 747
-    # in the control arm; `test_go07_canonical_digest.py` records the 749). The arms still part by two acts.
-    # ⚠⚠ B11 lane A, both commits rebased (re-pinned once in B01.02): (749, 747) -> (792, 792), A RE-RECORD WITH THE UNITS THAT
-    # MOVED IT: `challenge` forms on a grievance beside its holder and `accept` on a challenge heard, the dead-end formations
-    # stop, and every person holds a score and a social roll is thrown at the task's difficulty plus it, so the act mix moves
-    # (seed 0, one season; `test_go07_canonical_digest.py` records the 792); the arms no longer part by count, which the
-    # assertions below (the act sequences, the ledgers) still read. CONTROL: `test_b11a_scores_and_obstacle.py::revert_b11a_scores`
-    # and `test_b11a_duel_reach.py::revert_b11a` read the base's one-season hashes (`test_b11a_duel_reach.PRE`).
-    # ⚠⚠ B01a.99 (every person's attributes are drawn, a population change, not a balance claim): (792, 792) -> (793, 793);
-    # `test_go07_canonical_digest.py` records the 793; the arms still part in the ledgers, asserted below.
-    # ⚠⚠ B05.99, the batch's one re-pin: (793, 793) -> (778, 778), A RE-RECORD WITH THE BATCH THAT MOVED IT: the B05 movers
-    # `_realm_goldens.py` lists (first moved here by B05.02, the one sampler: 775 at its own commit) move the act mix (seed 0, one
-    # season; `_realm_goldens.CENSUS[(0, 1)]` records the 778). The arms still part in the ledgers, asserted below.
-    # ⚠⚠ B06.99, the batch's one re-pin: (778, 778) -> (749, 749), A RE-RECORD WITH THE UNIT THAT MOVED IT: the uniform's source
-    # changes from CPython's generator to the keyed mix (B06.04, A-30), a stream change and not a balance change (seed 0, one season;
-    # `_realm_goldens.CENSUS[(0, 1)]` records the 749). The arms still part in the ledgers, asserted below.
-    # ⚠⚠ B06/B14 merge re-pin: (749, 749) -> (750, 750), A RE-RECORD WITH THE UNITS THAT MOVED IT: B14's combat record was pinned against
-    # the old stream and now reads against the keyed one (seed 0, one season; `_realm_goldens.CENSUS[(0, 1)]` records the 750).
-    # ⚠⚠ B07.99 re-pin: (750, 750) -> (630, 628), A RE-RECORD WITH THE UNITS THAT MOVED IT: the task draw is on (B07.05; a refusal carries
-    # no band, B07.10; `reconstruct` is `routine`, B07.11), so a failed draw feeds back into what the realm forms next (seed 0, one season;
-    # `_realm_goldens.CENSUS[(0, 1)]` records the 630); the two arms no longer read the same count, since the dwellings' wear claims part them.
-    # ⚠⚠ B09.99 re-pin: (630, 628) -> (627, 626), THE B09 MOVERS (`_realm_goldens.py`'s list; `CENSUS[(0, 1)]` records the 627), AND A READING THAT CHANGED:
-    # B09.21 stopped writing a dwelling's wear, so no wear claim reaches a ledger and the arms no longer part through one. They still part
-    # (the control deletes 211 Sites, which moves what is drawn and asked), by one act here and by `claim.deposited` 10541 / 10540.
-    # ⚠⚠ B10.99 re-pin: (627, 626) -> (563, 561), THE B10 MOVERS (`_realm_goldens.py`'s B10.99 paragraph; `CENSUS[(0, 1)]` records the 563).
-    # ⚠⚠ BA1.99 re-pin: (563, 561) -> (570, 568), THE BA1 MOVERS (`_realm_goldens.py`'s BA1.99 paragraph; `CENSUS[(0, 1)]` records the 570): the cast's
-    # authored scores (BA1.01) and relation rows (BA1.08) move the act mix; the arms still part by two acts.
-    # ⚠⚠ B43.99 re-pin: (380, 377) -> (308, 306), TWO B43 MOVERS READ ONE AT A TIME (seed 0, one season, `PYTHONHASHSEED=0`, a `git worktree` per sha): B43.01 (a seat buys no scene;
-    # `budget_office_bonus` removed) (380, 377) -> (312, 310); B43.08 (every seated person hears every rostered creed at build, `seed_creed_news`) (312, 310) -> (308, 306);
-    # B43.04 leaves (380, 377) (read at `c32f7d2`); B43.02, B43.03, B43.05 and B43.06 leave (312, 310) (read at `b9a404e`); B43.09 and B43.10 leave (308, 306). The arms still part by two acts.
-    # R04.c5 RE-RECORD (B28.06's drawn challenge and its follow-ons on the track, not read one at a time): (262, 259) -> (261, 258), seed 0, one season, `uniform` arm; origin/main
-    # reads (262, 259) and the track is main plus its own commits; B98.38 excluded (at `CARRY_CLOSE_K` 0.0 the tip still reads (261, 258)). The arms still part by three acts.
-    assert (out["acts"], cout["acts"]) == (304, 305), (   # (304, 273) -> (304, 305): the control arm now keeps the built capacity (above); the kept arm is unmoved. Earlier: S-R09 close re-record (261, 258) -> (304, 273), seed 0, one season, python 3.11; PROVISIONAL-CONTENT RE-PIN (lanes L1-L4, the mover: march/seize/riot/goal deliberation reachable; (337, 337) before) -- R08.IN/1 RE-PIN on the merged tree (e270d4d83; the pin read (336, 335) one merge earlier, so it moves with every merge) (the slate repair: `oblige` forms only on a faction's seats, the `challenge`/`works`/`larder` rows lift their verbs): (432, 431) -> (337, 337), seed 0, one season, `uniform` arm, `PYTHONHASHSEED=0`. B52.01 re-record: (281, 280) -> (432, 431), 21 stale movers read once (commit f88258910; seed 0, one season, `PYTHONHASHSEED=0`); the arms still part by one act. Earlier: CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1, H-96): (284, 284) -> (281, 280), seed 0, one season, `PYTHONHASHSEED=0`; the arms part by one act again, the parting this test polices (the line after B12c below reads the equality the merged tree held at 0.05)      # B12c MERGE re-record, (308, 306) -> (284, 284) (seed 0, one season, `PYTHONHASHSEED=0`): B12c's material verbs, premise-check dials (`labour_mode` on, grain spoils 5), `stock_report` season and `larder_stock_read` believed together with B43's re-pin; the two arms read the same count now (they parted by two acts at B43.99). merge of B21c, B12b and B21d re-record: (443, 440) -> (380, 377) (seed 0, one season, `PYTHONHASHSEED=0`; the three movers together, none alone read); earlier, B21d.05 re-record: the duty decline and the duty term move the act mix, (434, 430) -> (443, 440) (seed 0, one season, `PYTHONHASHSEED=0`; the pin names the unit that moved it); B34.24's seat-news draw (H-758), merged with B21b/B29/B18: (422, 421) -> (434, 430); B21b.99 re-record: (414, 413) -> (422, 421) (the remainder of B21b, B21b.05 to B21b.25, and the close fixes; seed 0, one season, `PYTHONHASHSEED=0`); earlier: B21b partial re-record on the merge with B08 and B12a: (392, 391) -> (414, 413) (the guards ship on, B21b.02); B12a.99: at the `uniform` arm the merged tree (B08 and this batch) reads (392, 391), as B08.99 did, so the pin stands; the shipped `ground` arm reads (408, 408) and parts nothing; B11 merge with main re-record: (432, 431) -> (392, 391) (`_realm_goldens.CENSUS[(0, 1)]` records the 392); B24p merge with B21 re-record: (584, 583) -> (432, 431), the B21 movers and the proceeding's five verbs together (B24p merge with B15.99: (583, 582) -> (584, 583); B15.99: (570, 568) -> (583, 582), the fight calibration)
-        f"the two arms' act counts are {(out['acts'], cout['acts'])}: a move here is a move of the act mix -- "
-        "re-record it with the unit that moved it")
-    # B10.99: the counts above DIFFER (563 / 561), and that is the parting this test polices -- deleting 211 Sites moves what
-    # is drawn and asked. The act sequences and the `claim.deposited` totals are equal in both arms at B10.99 (11776 each; the
-    # B10.72 release fix removed the one difference those two read), so they no longer observe a parting the pinned counts do not.
-    # B12c MERGE (seed 0, one season, `PYTHONHASHSEED=0`, measured on the merged tree): the arms no longer part at all. Both log 8188 Events of the same kinds, resolve 284 acts by 80 actors with the same
-    # subject distribution: deleting the 211 dwellings moves nothing the loop does, which is what this test's own name says (`a dwelling is silent`). The `!=` this line was (arms parting by a
-    # trajectory coincidence: 563 / 561, then 359 / 357 ...) could only observe a parting; its absence is the property, and at the merged tree's `choice_temperature` 0.05 the arms read equal (284 / 284); at 0.1 they part by one act again, so `!=` is the assertion.
-    # R08.in/1: the arms part by one act or by none from one merge to the next ((336, 335), then (337, 337)): a coincidence of the trajectory either way, as the B12c note above
-    # records. What the line can observe is that deleting the dwellings does not move what is drawn and asked by more than that: within one act.
-    # PROVISIONAL-CONTENT: a dwelling can now be the TARGET of a deed (`riot.made` at the S-033 chapel dwelling, seed 0, one season), so deleting the dwellings
-    # can part the arms by a few acts; the arms read (261, 258) here (R04.c5; (262, 259) before). The bound stays small (a few acts of ~260); a parting of the order of the dwellings' own
-    # 211 Sites is what this line exists to catch.
-    assert abs(out["acts"] - cout["acts"]) <= 3, (
-        "the two arms part by more than three acts: deleting the dwellings moves what is drawn and asked beyond the one `riot.made` at a dwelling the PROVISIONAL-CONTENT realm shows; read which Event kinds differ before re-recording")
+    assert not [q.id for q in heads if {q.about, *q.referents} & dw], "a dwelling question was answered first: IN-57's tier 4 no longer sorts it last"

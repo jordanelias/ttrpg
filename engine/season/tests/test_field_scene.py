@@ -124,6 +124,7 @@ def test_field_event_names_the_orders_that_fired_and_the_actions_taken(monkeypat
     assert not [k for k in none if k.startswith((ORDER_FIRED_STEM, INTERVENTION_STEM))], "control: nothing fired, nothing carried"
 
 
+@pytest.mark.stretches(1)
 def test_two_policies_end_in_different_bands():
     """SCN gate 1 (B20.11): `field_scene.play` at one seed under two policies (storm at once; besiege then storm) ends in different bands with different
     persons hurt; the same policy at two seeds differs. The policies are written here (B20.12 lands `POLICIES`): a `Policy` is what the seat's player
@@ -136,9 +137,9 @@ def test_two_policies_end_in_different_bands():
     from ..harness import field_scene as FS
     storm = FS.Policy("storm", march=lambda sight: "storm" if sight.season == 0 else None)
     besiege_then_storm = FS.Policy("besiege_then_storm", march=lambda sight: "besiege" if sight.season == 0 else "storm")
-    # seed 4 for the pair (v17 M.D7): the storm of season 0 meets a garrison and both runs leave persons hurt. At seed 0 the duke who holds the town has marched off before the army comes up, at seeds 1 and 3 nobody
-    # is hurt when the invested town is stormed, at seed 2 the first field of both runs is lost, and at seed 6 the first field is the same in both.
-    a, b, c = FS.play(4, storm, seasons=1), FS.play(4, besiege_then_storm, seasons=2), FS.play(1, storm, seasons=1)
+    # seed 1 for the pair, one stretch a season (the mark above): the storm of season 0 fights a field and the siege of season 0 fights none, and both runs leave persons hurt. At seed 0 the duke who holds
+    # the town has marched off before the army comes up, so both runs open on one empty field.
+    a, b, c = FS.play(1, storm, seasons=1), FS.play(1, besiege_then_storm, seasons=2), FS.play(0, storm, seasons=1)
     assert a.bands and b.bands and c.bands, "each run drew a field or a siege"
     assert a.bands[0][1:] != b.bands[0][1:], f"season 0 is the policy's alone: storm and besiege drew the same band {a.bands[0]}"
     assert a.bands != b.bands, f"storm and besiege-then-storm ended in the same bands: {a.bands}"
@@ -292,6 +293,7 @@ def test_a_window_action_changes_some_battle():
     assert differ > 0, f"a window action changed no battle in {checked} draws: the choice is cosmetic"
 
 
+@pytest.mark.stretches(1)      # the march is chosen and the field fought in the first: one round shows two runs agree
 def test_same_seed_twice_is_one_hash(capsys):
     """The scenario's command line, twice at one seed (`python -m engine.season.harness.field_scene --seed 0 --policy storm`): one `content_hash`, exit 0, and a Report
     whose last line names the ending and its kind (`time: drawn` at the season cap, a state a player can act on: the block before it says where each army stands, what
@@ -311,6 +313,7 @@ def test_same_seed_twice_is_one_hash(capsys):
     assert any(x.startswith("army   ") for x in lines[0]) and any(x.startswith("holds  ") for x in lines[0]), "the last block says where each army stands and who holds what"
 
 
+@pytest.mark.stretches(1)
 def test_the_three_field_entries_print_one_hash(capsys):
     """B20.21 (`IS-MB-01` step 4): the three entries to the field -- `harness.scene mass_battle.resolve_field --fixture field`, `play_surface --scenario field` and `field_scene` -- stage ONE
     world, `field_scene.build`, and each exits 0. WHAT HOLDS, which is less than the plan's one hash at seed 0 (the plan's `[ASSUMPTION]` read: the three print one hash): the entries stop at

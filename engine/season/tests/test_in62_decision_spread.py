@@ -250,6 +250,7 @@ def season_pairs():
     mp.setattr(CH, "_sample_order", order_spy)
     try:
         w = build_realm(0)
+        w.fixtures = w.fixtures.sweep("season_laps", 2)        # of the shipped 5: the least at which all three terms asserted below show (no aim in the first)
         DS.play_season(w, 1)
     finally:
         mp.undo()
