@@ -554,9 +554,8 @@ def dock_petitions(w: "World", token: Token) -> None:
         if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter) or world_q.reopening_barred(w, rid):
             continue
         place, row = world_q.place_of(w, matter), None
-        if counted:                                        # COUNCIL/2: the count is asked of the council `petition_venue` names, up from whoever it was addressed to
+        if counted:                                        # COUNCIL/2: the count is asked of the council `petition_venue` names, up from the land it names; its sittings' slots, not a one-a-season rule, bound what it hears
             seat, row = world_q.petition_venue(w, matter, rid) or (None, None)
-            seat = None if seat in used else seat
         else:
             seat = next((t.object for to in addressees_of(sm) if to in w.persons and to != matter and not in_custody(w.persons[to].tenures)
                      for t in w.persons[to].tenures
@@ -565,9 +564,10 @@ def dock_petitions(w: "World", token: Token) -> None:
         if seat is None:
             continue
         used.add(seat)
+        slot = world_q.carried_slot(w, matter, seat) if counted else None
         first = w.first_event_naming(rid)
         item = _docket_item(matter, row, rid)
-        w.write("DocketItem", token, lambda item=item: w.docket.append(item),
+        w.write("DocketItem", token, lambda item=item, slot=slot: w.docket.append(item) if slot is None else slot.update({**item, "date": slot["date"]}),
                 record_kind="DocketItem", fieldname="matter", driver="Event",
                 emits="matter.docketed", subject=rid, causes=[first.id if first is not None else ROOT])
 

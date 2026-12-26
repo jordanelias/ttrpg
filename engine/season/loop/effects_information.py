@@ -49,6 +49,7 @@ from ..queries.world_q import (
     HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
     seats_on,                                              # B23.12: MOVED to `world_q` (the march's `claim` occasion reads it); re-exported, `faction_q.head`'s precedent
     ANSWER_STAGE, served_at,                               # B28.06 step 3: a challenge's answer window, wound at its service (`_eff_give`)
+    hears_count,                                           # v18 COUNCIL/2: only the council over the land counts for a levy on it
     challenge_stands,                                      # WAR/1: a second call-out of a man while the first is open
     is_citation,                                           # v16 R04.c3 B28.33: a citation's answer window, wound as a challenge's
 )
@@ -976,7 +977,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         # does not (Partial: the disposal table's `docket:adjourned`) declines, and the matter stays docketed. Declines where the petition
         # names no seat. The creating Act's seat (`world_q.issuing_seat`) is what `confer`'s confirmation reads: the receipt names the Record.
         seat = petitioned_seat(w, party, RECORD_DISPOSAL)
-        if seat is None or (res is not None and _MINTED not in VERB_TABLE[a.verb].writes_at(res.degree)):
+        if seat is None or not hears_count(w, a.via, party) or (res is not None and _MINTED not in VERB_TABLE[a.verb].writes_at(res.degree)):
             return NO_CHANGE
         made = _mint_document(w, a, RESOLUTION_KIND, {RESOLUTION_SEAT_KEY: seat, RECORD_CONTENT["addressee"]: party}, _seat_rung(w, a))
         if not made.subjects:                                       # `_mint_document` declines an id already taken

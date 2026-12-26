@@ -8402,6 +8402,12 @@
             ],
             "steps": 6
           },
+          "party": {
+            "answered_by": [
+              "determine"
+            ],
+            "steps": 6
+          },
           "uncounted": {
             "answered_by": [
               "petition"
