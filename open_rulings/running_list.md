@@ -108,3 +108,6 @@ Also: a unit giving ground stretches (front halts, rear walks: depth 3->10 cells
 - WAR/1 follow-ups: a lord who has heard his head's call to war has no reason to answer it; at_war asks the committer to be a member of the party, narrower than A-20.
 - Its owner questions 2 (Confessor) and 5 (who hears a complaint against the King) = rulings A3 and C5; 3 = C7; 4 = D10.
 - PRs open: 909, 893, 863. #768 closed. par-1 7 commits unmerged (does #926 hold them? collection checks).
+- claude/mb-standing-wip 83b1e7f9f (never merge as is): `_cell_arcs`, each struck cell reads front/flank/rear from its own facing. In no other branch; sent to Rulings A for the build order.
+- #768 settled: nothing lands; main's citations name the PR and branch. Session closed.
+- Test runners 1-3 kept idle for the next landing (tests + speed).
