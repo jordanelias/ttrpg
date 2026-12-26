@@ -26,6 +26,7 @@ ninety-day season.
 | 7 | Late arrivals | On an open road, in good health, you arrive on the day you reckoned. Badly hurt, or crossing an enemy's land, you may be a week late, and are told why. | high that easier odds are no cure; medium-high on the replacement |
 | 8 | The three assumptions in #927 | (a) Widened: whatever a person has put to you comes first, then what stands open and is yours to settle. (b) Changed: you learn at once that a letter was sent, and its outcome when word comes back. (c) Confirmed: crowds cannot be played. | high |
 | 9 | What is shown before choosing; what a refusal says | You see what your character believes they can do. What they believe they cannot is folded away with the reason; what they do not know is offered and says what it hangs on. A refusal always says what was short. | high |
+| 12 | The audit's "settled unless you object" | Ten lines checked: four stand, five stand with a correction, one is too narrow (everyone of name is asked before a march takes them, not only the lord). None contradicts a ruling. | high; medium on the two-season wait |
 
 ---
 
@@ -457,4 +458,30 @@ Four rules follow:
 than one act in twenty is turned away because the other person was known to be elsewhere (today about one in four is turned away for absence, known or not).
 
 **How sure.** High. The one doubt is how much a list of unknowns will clutter the page; it is why "you cannot" is folded shut.
+
+
+## 12. "What I have settled unless you object": each line checked
+
+The audit settled ten things that its reviewers had marked as Jordan's (`audit/whole-game-audit.md`, part 6). Checked against the rulings: **four stand as written, five stand with a correction,
+and one is too narrow.** None contradicts a ruling.
+
+| the audit's line | verdict | the ruling, and the correction |
+|---|---|---|
+| A duel not fought to the death leaves no lasting mark, and a decided duel closes its quarrel. | **Stands** | `A-125`: the victor "is not to kill or severely wound the other", and a duel "resolves a dispute". `ED-IN-0336`: "typically to first wound". A wound still hurts until it mends; what goes is the ceiling for life. A *new* wrong between the same two may open a new quarrel. Letters A (question 2) and C (question 7) own the details. |
+| The lord is asked before a marshal's march carries them away; so is any player. | **Too narrow** | The architecture's first law is that a person is the only author of their own acts (`L1`, checked in `loop/deliberate.py`), and every other visitor already asks and may be told no. So **everyone of name is asked**, not only the lord and the player. 67 named people were carried off unasked in the audit's 32 seasons. Whoever is sworn to serve in that army goes as ordered. Letter A question 10 owns the rule. |
+| Being in arms against the giver weighs heavily against a candidate for a post, without barring them. | **Stands** | No ruling bears on it. It fits Jordan's preference for a tendency over a bar (`A-24`, `A-103`). Letter C question 8 sets the weight. |
+| An accepted peace ends the war for those who accept it. Attacking within the year stays possible, and the realm knows it as a broken word. | **Stands, corrected** | `A-20`: the seats that wage a war end it. As written, a peace the attacker offers and the defender accepts would do nothing, because only the attacker is pledged to the war (audit, finding C2). It must read: *an accepted peace ends the war between the two who made it, for both at once.* A broken peace goes on the list of public news, by riders (question 4). |
+| Winning an argument moves the listener on the thing argued. Losing no longer makes you think like your opponent, but it is remembered. | **Stands, corrected** | That the loser moves toward the winner was a drafting session's edit (`argue_backstep`, row `H-695`), not a ruling, so it may go. "Remembered" is needed: "scenes NEVER generate stillness" (`A-81`). The correction is what "the thing argued" covers: the point itself, **and the want the speech appealed to**, since Jordan has a speaker frame a speech on what the listener wants or holds (`A-142`, `A-143`). Nothing else of the listener's shifts. |
+| Lords may have new building plans drawn, in existing towns, for buildings that do something. Churches, schools and houses stop asking for repair until they do. | **Stands, corrected** | `A-55` fixes the map, so existing towns only: right. But houses do something: each one adds room for people (`queries/world_q.py`, `capacity`, ruled in `ED-SE-0051`). What does nothing is a house's *state of repair*. So the rule is: *nothing asks for repair unless its condition changes something.* Whoever gives churches or schools an effect brings their upkeep back with it. Letter B question 1 owns wear. |
+| Workshops are supplied and their arms can be used. | **Stands** | Already planned (pull request #909). It needs no ruling. |
+| Whoever holds every town of a province for two seasons may claim it, once towns can defend themselves. | **Stands, corrected** | `A-57` and `A-58`: land passes to a winning attacker who marched to take it, and seats pass with it; a draw leaves the holder. So the two seasons must give a **claim, not the title**: the claimant still takes the seat by the act that takes seats, and the sitting holder may contest it. Two seasons is borrowed from the length that makes or ends a peace (`R29`), and is an assumption. It waits on letter A question 1, or three nobles could claim provinces. |
+| An aim already met when the world is built does not count as winning. | **Stands, corrected** | The Duke of Varfell has "won" before the first turn. Say it as a rule for everyone: *an aim counts only if it became true while the game was being played.* If it was true, was lost and was won back, it counts. By `R30` the ending is told from where the person stands, with no word of won or lost. |
+| A battle unit is refilled from the ranks behind. | **Stands** | Jordan's own statement of 25 December (ledger rows `ED-MB-0165` to `ED-MB-0170`). When a unit breaks is letter A question 8. |
+
+**The decision.** *The audit's ten lines hold, as corrected above.*
+
+**What would prove a line wrong.** Each is owned by the letter named beside it, which gives its own test. For the two nobody else owns: a listener's want that the speech never touched moves after an
+argument; or, in "live one life", any of the 46 named people is told the game is over before the first season has run.
+
+**How sure.** High on the checks against rulings: every id above was opened. Medium on the two-season wait for a province, which nothing measured supports.
 
