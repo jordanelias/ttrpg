@@ -7,7 +7,8 @@ decide best approach"). Each decision is Jordan's to reverse. None overturns som
 **How to read it.** "Today" means the game on `main` at `303638db`, which I ran: whole seasons at three starting worlds (seeds 0, 1
 and 2), and hand-built marches and battles. My scripts were scratch and are not kept; the figures say what was run. Codes such as
 A-68 are rows of Jordan's answers in `proposals/2026-11-12-subsystem-audit-suite/unified/DECISIONS_ANSWERED.md`; codes such as
-ED-WR-0079 are rows of the ledgers `registers/editorial_ledger*.jsonl`. "A person of name" is one of the 46 written characters. A
+ED-WR-0079 are rows of the ledgers `registers/editorial_ledger*.jsonl`. ED-MB-0168 is so far only on the branch
+`claude/mb-standing`. "A person of name" is one of the 46 written characters. A
 "crowd" is the game's record for the ordinary people of a town.
 
 ## The decisions in one table
