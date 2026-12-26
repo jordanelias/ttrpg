@@ -100,16 +100,20 @@ def test_a_different_seed_can_diverge_from_the_probe_seed():
     )
 
 
+@pytest.mark.stretches(1)
 def test_collect_reports_every_row_measured_or_partial():
-    """The step's own gate (return_to_game_queue.yaml S2 `observable`)."""
+    """The step's own gate (return_to_game_queue.yaml S2 `observable`): the report runs its every row, the invariant sweep over the headless seeds and the built realm included."""
     result = m1.collect()
     non_blocked = [r['row'] for r in result['rows'] if r['state'] in ('measured', 'partial')]
     assert len(non_blocked) >= 3, (non_blocked, [r['row'] for r in result['rows']])
 
 
-def test_check_exit_code_tracks_a_real_measured_failure():
-    """--check's exit code must be DERIVED from collect()['failed'], never a constant --
-    the S2 gate's 'exit code is now meaningful' claim, checked directly against main()."""
-    result = m1.collect()
-    rc = m1.main(['--check'])
-    assert rc == (1 if result['failed'] else 0), (rc, result['failed'])
+def test_check_exit_code_tracks_a_real_measured_failure(monkeypatch):
+    """--check's exit code must be DERIVED from collect()['failed'], never a constant -- the S2 gate's 'exit code is now meaningful' claim: over one measured row (the real
+    determinism row) that passes it is 0, and over the same row failing it is 1."""
+    row = m1.row_determinism()
+    assert row['state'] == 'measured', row
+    for passes in (True, False):
+        monkeypatch.setattr(m1, 'ROWS', [lambda passes=passes: {**row, 'passes': passes}])
+        assert m1.collect()['failed'] == (0 if passes else 1)
+        assert m1.main(['--check']) == (0 if passes else 1), passes
