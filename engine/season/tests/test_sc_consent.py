@@ -1,7 +1,7 @@
 """v12 B24a.01 (CR-58) -- SOME ACTS ARE ADMITTED ONLY ON A COUNCIL'S COUNT, AND A REFUSAL SAYS WHY.
 
 `give` of a rung `hold` (a cession of land) and `requisition` carry the conjunct `licence` -- the actor holds a live `resolution` naming the
-act's object (`data/requires.py`'s `consent` stem, `queries/world_q.py::consented`, CR-36's `confirming_resolutions`) -- where the object is a rung of
+act's object, or has heard of one addressed to him (`data/requires.py`'s `consent` stem, `queries/world_q.py::consented`, CR-36's `confirming_resolutions`) -- where the object is a rung of
 a kind `rosters.yaml: consent_acts` lists. A refusal on it is `<verb>.unlicensed`; the claim it leaves with the owner stamps the tier of a council he
 may convene (`world_q.matters_awaiting`, CR-56's route), so `convene` forms on it.
 
