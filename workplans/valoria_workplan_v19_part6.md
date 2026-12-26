@@ -368,6 +368,17 @@ them.
 | WAR-122 | War numbers were drafted and never swept: entry-draw levels and obstacle, march_grievance_regard -5.0, aftermath and doctrine shares, … | The drafted war values are listed on the card for Jordan to correct. |
 | **WAR-137** | The Church can call for a war and cannot start one, having no soldiers; no decision lets it raise men in its own province as any lord … | Named on the card: the Church is written an army raised in its own province. |
 
+### RESERVES (6)
+
+| row | what is wrong, in short | what happens to it |
+|---|---|---|
+| **WAR-054** | No computer commander chooses anything once a battle starts. | Named on the card: every commander chooses at each lull. |
+| **WAR-056** | The believed odds of a field are sampled on one random stream handed to every sample (twelve samples agreed eleven times), so the odds … | Named on the card: field estimate samples no longer share one stream of chance. |
+| **WAR-070** | A rear or reserve post takes a melee unit out of the fight. | Named on the card: reserves can be sent in, so the post no longer removes a unit for good. |
+| **WAR-074** | The marshal's fall-back order seldom changes a battle: at 0.75 it changed 1 of 8 attacker and 0 of 8 defender fields because units … | Named on the card: the fall-back order must change at least one battle in ten. |
+| **WAR-075** | The marshal's battle order can hardly be given by the side that attacks: only realm-wide seats may order it on a town outside their … | Named on the card: commanders give their orders at each lull. |
+| WAR-098 | A leader's quality showed no observed effect on a field, so choosing a general may not matter. | Read again once commanders choose at a lull: a leader's quality should then show. |
+
 ### ROAD AND HOME (7)
 
 | row | what is wrong, in short | what happens to it |
@@ -608,17 +619,6 @@ them.
 | **FOOD-057** | The settings for how strain breaks a neighbouring building or field (the draw's values, the floor-less kinds, the resistance of sound … | Named on the card: it owns the spread of strain through _ruptures. |
 | **FOOD-058** | How much strain spreading across the lattice can couple has no source at Askeheim, so a non-zero weight there couples ordinary wear … | Named on the card: it owns lattice_coupling. |
 | **WLD-042** | With the Thread wound switched on, decay reached two neighbouring territories in four seasons and 114 people held a claim of it, but … | Named on the card: the wound ships on and gets prompts that answer it. |
-
-### RESERVES (6)
-
-| row | what is wrong, in short | what happens to it |
-|---|---|---|
-| **WAR-054** | No computer commander chooses anything once a battle starts. | Named on the card: every commander chooses at each lull. |
-| **WAR-056** | The believed odds of a field are sampled on one random stream handed to every sample (twelve samples agreed eleven times), so the odds … | Named on the card: field estimate samples no longer share one stream of chance. |
-| **WAR-070** | A rear or reserve post takes a melee unit out of the fight. | Named on the card: reserves can be sent in, so the post no longer removes a unit for good. |
-| **WAR-074** | The marshal's fall-back order seldom changes a battle: at 0.75 it changed 1 of 8 attacker and 0 of 8 defender fields because units … | Named on the card: the fall-back order must change at least one battle in ten. |
-| **WAR-075** | The marshal's battle order can hardly be given by the side that attacks: only realm-wide seats may order it on a town outside their … | Named on the card: commanders give their orders at each lull. |
-| WAR-098 | A leader's quality showed no observed effect on a field, so choosing a general may not matter. | Read again once commanders choose at a lull: a leader's quality should then show. |
 
 ### GROUND (4)
 

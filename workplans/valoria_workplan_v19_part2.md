@@ -172,7 +172,7 @@ happens in one arm shows nothing: every run is read beside its control.
 in peacetime; people hold about twice as many aims after a season and do about a tenth fewer things; agreements other
 than homage appear, and some bind; hungry towns petition and riot where they could not, and fed ones stop; fewer towns
 are short of hands, so there is less hunger; the list of open wars changes; and battles between armies that differ in
-grouping or in the order they are handed over come out differently. Every world's fingerprint moves. None is
+grouping or in the order they are handed over come out differently, once the battle cards land. Every world's fingerprint moves. None is
 re-recorded until point 1.
 
 ### AIMS · track: choosing · S
@@ -303,46 +303,83 @@ re-recorded until point 1.
   done to the dead person, is in WAR AND PEACE.
 - **Rows.** `WAR-009`, `WAR-114`. **Moves:** yes, where a war's people change.
 
-### EVEN SIDES · track: battle · M · follows the amendment to decision A
-- **Notice.** Two equal armies on the same plan are an even fight.
-- **Run.** Two copies of the 5,200-man mixed army on the plain line plan, open ground, 60 fights: today the side
-  handed to the battle first loses 47 and wins 10, and loses again 28 to 12 when the two are handed over in the other
-  order. After: 35 to 65 in 100 of decided fights, either way round. Control: one-kind mirrors (spearmen, light horse,
-  archers), which are fair today and must stay so.
-- **Owns.** Under `modules/mass_battle/`: the walk over paired horse and foot that is taken first. The cause is not
-  pinned: whose charge is read first and the order contacts are resolved by depth have been tried and cleared. The
-  first step is to find it, with `systems/mass_battle/sim/mirror_probe.py` run on a mixed army. **The first
-  amendment to decision A reports the cause found** (commit `e9e6dc78f`, decision A's session): the step that settles
-  overlapping bodies walks a list in which the first army comes first, and the broken also shook the army that beat
-  them. The card starts from that commit and takes its own reading on BENCH.
-- **Waits for.** Nothing; first on its track.
-- **Wrong if.** The mixed mirror is fair and a one-kind mirror no longer is.
-- **Rests on.** V1 row 4. No ruling is needed: it is a plain fault.
+### EVEN SIDES · track: battle · M
+- **Notice.** Two equal armies on the same plan are an even fight, whichever is handed to the battle first.
+- **Run.** Two copies of the 5,200-man mixed army on the plain line plan, open ground, each battle fought with the
+  armies handed over both ways round: on `main` the army handed over first lost 47 of 60 in one reading and 35 of 48
+  in another. After: 35 to 65 in 100 of decided fights, the same answer both ways. Control: one-kind mirrors
+  (spearmen, light horse, archers), fair today, stay fair; and BENCH's nine battles do not move for the worse.
+- **Owns.** `modules/mass_battle/hierarchy/units.py::_relax_bodies` (men pressing on one another are pushed apart one
+  pair at a time down a list in which the first army comes first: no answer may depend on which army is listed
+  first; settling it in both orders and averaging works and doubles that step's time, so find a cheaper way with the
+  same property); the shock a broken unit raises in `resolve_engagements` (the broken shake nobody);
+  `systems/mass_battle/sim/mirror_probe.py` (run on a mixed army too: it reads clean today because it uses one body
+  of heavy foot).
+- **Waits for.** BENCH.
+- **Wrong if.** The mixed mirror is fair and a one-kind mirror no longer is; or, over all decided battles of the
+  card's table, the army named first still wins more than chance allows (decision A found 277 to 240 after its cure
+  and says to look for a second, smaller cause).
+- **Rests on.** Decision A, question 8, final (the last two rows of its table of causes); V1 row 4. A plain fault.
 - **Rows.** `WAR-007`. **Moves:** yes, every stored battle of mixed arms.
 
-### UNIT SIZE · track: battle, after EVEN SIDES · L · follows the amendment to decision A
-- **Notice.** Three thousand spearmen in six units do not nearly always beat three thousand in three. More men help
-  whether or not they come as more units. A unit still breaks of its losses, between 15 and 30 in 100.
-- **Run.** The V1 table: six units against three with equal men (today 53 won, 6 lost); two to one with equal unit
-  counts (spearmen 35 to 16; levy 2 to 0 with 58 drawn; mixed 7 to 9); and the critic's pikes, three units of 1,000
-  against three, four deep, six clashes, seeds 0 to 11 (on `main` 12 decided at 19 in 100 lost; on the held branch
-  without the unit's breaking point, 1 decided; with it put back, 8). After: decision A8's bar, written on the card
-  when the amendment arrives. Control: every row run again on `main`.
-- **Owns.** Under `modules/mass_battle/`: `orchestration.py::stand_draw`, `hierarchy/units.py::broken_cell_share`,
-  `::derive_rout`, `::propagate_cell_breaks`, `core/state.py` (the break of a unit), and in `config.py` the two shares
-  `CELL_BREAK_ROUT_FRAC` and `ROUT_CASCADE_FRAC`. It starts from branch `claude/mb-standing` and from `_cell_arcs` on
-  `claude/mb-standing-wip`.
-- **Waits for.** EVEN SIDES. The amendment's first commit (`e9e6dc78f`) reports the same men in more units near even
-  at 3,000 (heavy foot 28 to 26, where it was 26 to 4). It leaves unsolved deep pikes (11 of 12 undecided), small
-  bodies, the pace of killing and Cannae, and it still owes the unit's own breaking point of 15 to 30 in 100, which
-  this card restores before anything lands.
-- **Wrong if.** A unit loses a third of its men and stands (seen on the held branch); one small company kept back
-  holds a broken army past the next lull; equal lines are undecided more than one time in ten; or the result depends
-  on how the same men are grouped by more than the test's own margin.
-- **Rests on.** A8 as corrected; the coordinator's point 1 (per-cell standing lands only with the breaking point of
-  ED-MB-0031 restored); Jordan's "Yes, build per-cell rolling for both casualties and standing"; A9, step 1, which
-  includes tiring under attack from two sides (already on the held branch as `support_strain`).
-- **Rows.** `WAR-008`, `WAR-015`, `WAR-044`, `WAR-103`, `WAR-104`. **Moves:** yes, every stored battle.
+### UNIT SIZE · track: battle, after EVEN SIDES · L
+- **Notice.** An army holds as long as it has steady, fresh men to put in front, and breaks when there are none left
+  to put in and more of its line has given way than still stands. Cutting the same men into more units gives a
+  commander more orders to give and never makes them hold longer. A unit still breaks of its own losses, between 15
+  and 30 in 100, and nobody stands beyond 30. A unit of 70 men no longer runs untouched.
+- **THE GATE. Nothing of this card lands on `main` until the same men in six units against three stay between 35 and
+  65 in a hundred, for heavy foot, for spears and for levies, both ways round.** Decision A's own trial does not pass
+  it (34 to 22, 16 to 36, 26 to 30 of 60 each; and with bodies of 1,200 to 1,800 the force cut in three still does
+  worse than the same force whole). If the builder's does not either, the keeping of a line (the first part of card
+  FRONT: units in a line keep the line instead of shoving forward one at a time) comes forward into this card, and the
+  gate is tried again. The track is one session from here to RANKS so that this is possible.
+- **Run.** Decision A's table, every battle both ways round, on its trial patch (`open_rulings/trials/a_war_battle/`
+  on the decision's branch) and then on the card's own branch: the same men in six units against three; in two
+  against three; ten units of 70 spears against two of 350 (on `main` 0 to 12 in two steps); equal heavy foot, pikes,
+  spears, levies and light foot; the mixed armies; foot with horse against foot; three in line and one held back
+  against four in line; Cannae at today's opening and at 240 metres. Beside it, BENCH's nine battles. Control: every
+  row on `main`.
+- **The bar** (decision A, question 8):
+
+| case | what should happen |
+|---|---|
+| equal lines | near even; decided past the first clash; rarely undecided |
+| the winner's losses | about 3 to 10 in 100 |
+| the loser's losses, flight included | about 10 to 20; half or more when ridden down or trapped |
+| two to one | the larger side usually, not always |
+| foot with horse against foot | wins more often than not |
+| the same men in more or fewer units | near even, 35 to 65 in a hundred |
+| the same two armies handed over the other way round | the same answer |
+| equal pikes | decided more often than not; nobody stands beyond 30 in 100 lost |
+
+  Cannae and the reserve are judged at later cards (FRONT, RESERVES), not here.
+- **Owns.** Under `modules/mass_battle/`: `hierarchy/units.py::broken_cell_share`, `::derive_rout`,
+  `::propagate_cell_breaks`; `core/state.py::_stochastic_break` (the unit's own point between 15 and 30 in 100, which
+  the held branch deleted, comes back from `main`, and the same draw is made for each column of men);
+  `orchestration.py::stand_draw`, `stand_strain`, `support_strain` (strain is the share of the unit's men actually
+  struck), `stand_sites` and `_contact_face` (each struck cell judges front, flank or rear from where its own men
+  look, by `_cell_arcs`; half a cell ahead is the front); in `config.py`: `CELL_BREAK_ROUT_FRAC`, `ROUT_CASCADE_FRAC`
+  and `UNIT_ROUT_FLOOR`, all three deleted; and `DEPLOY_GAP` in `armies.py` (none for a close line). It starts from branch
+  `claude/mb-standing`, from `_cell_arcs` on `claude/mb-standing-wip`, and from decision A's trial patch.
+- **Its parts, in the order of decision A's table of causes.** (1) A unit has one breaking point of its own, and each
+  column has the same. (2) Columns give way; a unit is gone when all its columns are; an army breaks when more than
+  half its men stand in columns that are gone, and it has no formed unit that has not fought or a lull has gone by
+  since. (3) The floor of 80 men is deleted. (4) Units ordered to stand in line stand shoulder to shoulder. (5) Sides
+  are judged by place. (6) Strain by the share of men struck. (7) The once-a-clash roll for spent men with nobody
+  fresh behind them. (8) A first fitting of the killing figure, once for unarmoured and light foot and once for
+  heavy; if one figure cannot serve both, what armour is worth in a press comes down from what it is worth in a duel.
+- **Waits for.** EVEN SIDES.
+- **Wrong if.** In a hundred equal battles of any one kind of foot more than one in ten is undecided at the last lull,
+  or either side wins fewer than 35 or more than 65 of those decided; a unit loses a third of its men and stands; one
+  small company kept back holds a broken army past the next lull; or a deep unit always loses to a wide one of the
+  same men.
+- **Rests on.** Decision A, question 8, final, as the critic corrected it; Jordan's rulings ED-MB-0167 (each cell in
+  contact rolls) and ED-MB-0031 (routs from 15 in 100 of losses, 30 the upper bound: **this stays, whatever any text
+  says**); ED-MB-0018 (being fought on two sides is worse than half); decision A9, step 1. Decision A gives itself
+  "medium to low" on the rule in full and calls it "a direction to build in and not a thing to ship".
+- **Rows.** `WAR-008`, `WAR-015`, `WAR-044`, `WAR-103`, `WAR-104`. **Moves:** yes, every stored battle, when it lands.
+- **If it is late.** Point 1 does not wait for it. Its stored results are re-recorded at whichever point follows its
+  landing. TOWN WALLS and what follows it run on the battle as it stands on `main`.
 
 ### SECOND READING · two readers, change nothing · M
 - **Does.** On the merged tree: every first reading of this wave taken again by someone who did not build it; the

@@ -2,7 +2,7 @@
 
 ## Status: PROPOSED 2026-12-26 (see part 1). Resolves nothing at runtime.
 
-Twenty-one cards. Strife and the deck are built in the order `open_rulings/content/03_machinery.md` gives, as the critic
+Twenty cards. Strife and the deck are built in the order `open_rulings/content/03_machinery.md` gives, as the critic
 adjusted it. Its items 8 and 9 (what a petition asks; a town's refusal) are already built in wave 2 by PLEA and
 RISING, because they are the middle of two chains. Its item 2 (the draw) and the two old quarrels that bring acts
 today are in wave 2 as well: nothing holds them back, and Jordan ruled the deck into this plan (ED-WR-0106). What
@@ -163,24 +163,11 @@ learns which; something follows.**
 ## 3. Battle
 
 The order is decision A9's. Each step is one change, measured by itself, and none is adjusted to make a famous battle
-come out. Step 0 (an old plan deleted with its row in the ledger of retired files) rides with RESERVES. Step 1 is UNIT
-SIZE, in wave 1. All four cards own files under `modules/mass_battle/` and nothing in the season, so the track runs
+come out. Step 0 (an old plan deleted with its row in the ledger of retired files) rides with RESERVES. Step 1 is EVEN
+SIDES and UNIT SIZE, in wave 1; step 2 is RESERVES, in wave 2, straight after. **Battle is the least certain part of
+this plan**: decision A's rule for step 1 fails its own bar in its own trial, and every card below is judged in
+battles that step 1 must first make end for the right reason. All four cards own files under `modules/mass_battle/` and nothing in the season, so the track runs
 beside everything else. Every battle card takes its readings on BENCH (wave 0) as well as on its own table.
-
-### RESERVES · track: battle · M
-- **Notice.** At each lull every commander, played or not, may send in a reserve, relieve a tired unit, press or
-  withdraw. An unused reserve holds an army only until the next lull: then it goes in or the army leaves.
-- **Run.** Four units in line against three with one in reserve, ten battles: after UNIT SIZE alone the reserve side
-  loses all ten. After: it does about as well as the same men all in line. Control: commanders silenced.
-- **Owns.** `rosters.yaml: window_responses`; `data/fixtures.py`: `npc_decider_roles`;
-  `seam/wrappers/mass_battle.py::_field_decider`, `::field_estimate` (twelve samples no longer share one stream of
-  chance); `modules/mass_battle/massbattle.py::_lull_behaviour`, `::_apply_window_action`.
-- **Waits for.** UNIT SIZE.
-- **Wrong if.** An army keeping a reserve loses to the same army all in line more than two times in three; or the
-  marshal's fall-back order still changes fewer than one battle in ten.
-- **Rests on.** A9 step 2; A8 as corrected (the lull rule binds players too). It settles one of the four settings
-  shipped off (`npc_decider_roles`): on.
-- **Rows.** `WAR-054`, `WAR-056`, `WAR-074`, `WAR-075`, `WAR-070`, `MBS-2`, `MBS-3`. **Moves:** yes.
 
 ### GROUND · track: battle, after RESERVES · M
 - **Notice.** Armies open 240 metres apart and the walk forward does not use up the battle's time. A broken unit
@@ -194,7 +181,8 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
 - **Rests on.** A9 steps 3 and 4. **Rows.** `WAR-027`, `WAR-022`, `WAR-109`, `MBS-1`. **Moves:** yes.
 
 ### FRONT · track: battle, after GROUND · L
-- **Notice.** A unit has one front, set by its commander. Touching its corner is not a flank attack. A wheel takes the
+- **Notice.** A unit has one front, set by its commander. Units in a line keep the line instead of shoving forward
+  one at a time (this part comes forward into UNIT SIZE if that card cannot pass its gate without it). Touching its corner is not a flank attack. A wheel takes the
   time its width needs. A unit that has won goes on to the next enemy; one that gives ground keeps its shape. Word of
   an attack runs through a unit, men turn to meet it, and only men facing an enemy strike.
 - **Run.** A9's checks for steps 5 and 6: sliding an attacker along a side in quarter-blocks never changes which side

@@ -120,8 +120,8 @@ follows each chain by hand on the merged tree before the stored results are show
 |---|---|---|---|---|
 | 0 | be ready to measure | 6 | 4, and the coordinator | first readings on the unchanged tree |
 | 1 | the nine faults that spoil measurement | 11 | 8 | point 1: Jordan's word on stored results |
-| 2 | the chains, the words, the first of the deck | 24 | 12 | point 2 |
-| 3 | strife, the deck, trade, battle, the seat | 21 | 12 | point 3 |
+| 2 | the chains, the words, the first of the deck | 25 | 12, and the battle track | point 2 |
+| 3 | strife, the deck, trade, battle, the seat | 20 | 12 | point 3 |
 | 4 | long play, the nine, tidying | 8 | 6 | point 4, and the plan's own test |
 
 A card further down a track is built by the same session after the one above it. "Waits for" names cards only.
@@ -150,11 +150,16 @@ A card further down a track is built by the same session after the one above it.
 | food | OWN HUNGER | a starving town can ask, and can rise; a fed one does not | HEADCOUNT (same file) |
 | war record | WAR'S HEIRS | a war passes to the heir of the seat and can close | nothing |
 | battle | EVEN SIDES | two equal armies are an even fight whichever is read first | BENCH |
-| battle | UNIT SIZE | the same men in more units do not win by it; a unit still breaks of its losses between 15 and 30 in 100 | EVEN SIDES |
+| battle | UNIT SIZE | an army holds while it has fresh men to put in front; the same men in more units do not win by it; a unit still breaks of its losses between 15 and 30 in 100. **Nothing of it lands until its gate passes** | EVEN SIDES |
 | readers | SECOND READING | every wave-0 reading taken again on the merged tree, and the page for point 1 | all of the above |
 
-EVEN SIDES and UNIT SIZE follow the amendment to decision A on the two battle faults. Its first commit is in; the
-cards in part 2 say what it reports and what it still owes.
+**Battle is the least certain part of this plan.** EVEN SIDES and UNIT SIZE follow decision A as finally amended.
+Its rule for what breaks a unit and an army fails its own bar in its own trial, and its author calls it a direction
+to build in and not a thing to ship. So UNIT SIZE has a gate (the same men in six units against three must stay
+between 35 and 65 in a hundred) and lands only when it passes; if it cannot pass alone, the keeping of a line comes
+forward into it from a later card. The battle track is one session from wave 1 to wave 3 so that this can happen.
+Nothing else in the plan waits for it: TOWN WALLS and what follows run on the battle as it stands if UNIT SIZE is
+late, and point 1 is not held for it.
 
 ### Wave 2: the chains, the words they are read in, and the first of the deck
 
@@ -172,7 +177,7 @@ cards in part 2 say what it reports and what it still owes.
 | stores | SUPPLY | an army abroad eats from its lord's stores, and goes home unfed | LEVY, FIELDS, TOWN WALLS |
 | land | FIELDS | food is arable land, the year and the weather; storms are mended; towns grow on a year's store; the harvest is set again | HEADCOUNT |
 | land | MATERIALS | wood and iron are levels of a territory, read on the map; the counted chain is deleted | FIELDS |
-| field | TOWN WALLS | every held town is defended by its own people; a person of name is one fighter; a march needs men; armies are written into the world | OCCUPATION, UNIT SIZE |
+| field | TOWN WALLS | every held town is defended by its own people; a person of name is one fighter; a march needs men; armies are written into the world | OCCUPATION |
 | field | ROAD AND HOME | armies that meet on a road fight there; a beaten army goes home; only those who serve are marched | TOWN WALLS |
 | houses | SUCCESSION | news of an empty seat reaches everyone; lands follow the seat; a house's officers contend for an heirless seat | nothing |
 | houses | JOINING | a person joins a house by asking its head; an empty post can be filled by raising someone new | SUCCESSION |
@@ -184,6 +189,7 @@ cards in part 2 say what it reports and what it still owes.
 | words and deck | FIRST QUARRELS | a world may open with *the family from Skogheim* or *whose walls* | DRAW, AIMS |
 | seat | MEANWHILE | the others choose while the player decides: the wait after Continue falls by about two thirds | SPEED |
 | seat | OFFERS | the list shows what the character believes they can do; every refusal says what was short | MEANWHILE, FORMS |
+| battle | RESERVES | at each lull every commander may send in a reserve, relieve, press or withdraw | UNIT SIZE, at once |
 
 ### Wave 3: strife, the deck, trade, battle, the seat
 
@@ -198,7 +204,6 @@ cards in part 2 say what it reports and what it still owes.
 | deck | TORN GROUND | torn ground spreads, and those who have stood in two torn places, or hold an instruction, are prompted | SITES |
 | goods | TRADE | goods and money move between settlements from surplus to shortage; each settlement shows why it is rich or poor | MATERIALS, LEVY, SUPPLY |
 | goods | BUILDING | new building plans can be drawn; a razed town can be founded again | TRADE |
-| battle | RESERVES | at each lull every commander may send in a reserve, relieve, press or withdraw | UNIT SIZE |
 | battle | GROUND | armies open 240 metres apart; the broken leave or are taken | RESERVES |
 | battle | FRONT | a unit has one front; men turn to meet an attack | GROUND |
 | battle | RANKS | the fallen are replaced from behind; idle men close round; units relieve one another; losses fitted for good | FRONT |

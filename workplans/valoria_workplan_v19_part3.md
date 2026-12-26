@@ -2,7 +2,8 @@
 
 ## Status: PROPOSED 2026-12-26 (see part 1). Resolves nothing at runtime.
 
-Twenty-four cards on twelve tracks. Six of them each own one whole chain, from its first event to its last; a chain's
+Twenty-five cards: twenty-four on twelve tracks, and RESERVES on the battle track, which is one session running
+unbroken from wave 1 to wave 3 on its own files. Six of them each own one whole chain, from its first event to its last; a chain's
 card is not done until one reader has followed the chain by hand in one world and it has run unaided in at least two
 of three. The others are the repairs the chains stand on, the words they are read in, and the first of the deck. Rules and the form of a card are in part 2. Landing
 order in the shared files is the order of the table in part 1, section 3.
@@ -414,7 +415,8 @@ something to do about it, and does.**
   `boot/army_presets.py::install` and `boot/realm.py::build_realm` as it builds armies (written, not diced);
   `loop/encounter.py::_march_off` (a march refused the moment it is given does not use up the province's one march);
   `loop/effects_combat.py::_eff_march` as it hands over a won town.
-- **Waits for.** OCCUPATION; UNIT SIZE (a battle that can be believed).
+- **Waits for.** OCCUPATION. It does not wait for UNIT SIZE: if that card is late, this one is built and read on the
+  battle as it stands on `main`, and its reading is taken again when UNIT SIZE lands.
 - **Wrong if.** No town changes hands by force in any of three worlds over four seasons; a march by people without
   soldiers still takes one; an army three times the defenders' number loses more storms than it wins; or an organised
   army is smaller than the unorganised muster it replaces.
@@ -425,6 +427,23 @@ something to do about it, and does.**
   `WAR-039`, `WAR-063`, `WAR-064`, `WAR-065`, `WAR-092`, `WAR-121`, `WAR-137`, `PLAY-23`. **Moves:** yes.
 - **For Jordan to correct.** One townsman in ten on the walls; the armies each power starts with, the Church's and the
   Löwenritter's among them; whether raising a unit should take no roll (the report's recommendation, built so).
+
+### RESERVES · track: battle, straight after UNIT SIZE · M
+- **Notice.** At each lull every commander, played or not, may send in a reserve, relieve a tired unit, press or
+  withdraw. An unused reserve holds an army only until the next lull: then it goes in or the army leaves.
+- **Run.** Three units in line and one held back against four in line, both ways round: on `main` the side with the
+  reserve wins 1 and loses 12; with UNIT SIZE alone, 9 and 25. After: it does better than the same men all in line in
+  a long fight. Control: commanders silenced. It follows UNIT SIZE at once because a reserve loses until commanders
+  are asked.
+- **Owns.** `rosters.yaml: window_responses`; `data/fixtures.py`: `npc_decider_roles`;
+  `seam/wrappers/mass_battle.py::_field_decider`, `::field_estimate` (twelve samples no longer share one stream of
+  chance); `modules/mass_battle/massbattle.py::_lull_behaviour`, `::_apply_window_action`.
+- **Waits for.** UNIT SIZE.
+- **Wrong if.** An army keeping a reserve loses to the same army all in line more than two times in three; or the
+  marshal's fall-back order still changes fewer than one battle in ten.
+- **Rests on.** A9 step 2; A8 as corrected (the lull rule binds players too). It settles one of the four settings
+  shipped off (`npc_decider_roles`): on.
+- **Rows.** `WAR-054`, `WAR-056`, `WAR-074`, `WAR-075`, `WAR-070`, `MBS-2`, `MBS-3`. **Moves:** yes.
 
 ### ROAD AND HOME · track: field, after TOWN WALLS · M
 - **Notice.** Two enemy armies that meet on a road fight there, for no land; either commander may turn back instead,
