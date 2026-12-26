@@ -337,8 +337,8 @@ DEFAULT_FIXTURES = Fixtures(
     # verdict moves with it.
     # ⚠ THE KEY SAYS `scene`, NOT `act`: the ruling counts scenes ("a wounded duke gets fewer
     # SCENES than a healthy one"), and a name is where the next reader learns what the number counts.
-    # [JUSTIFIED: engine/season/hole_register.yaml H-10 -- *the SCENE budget as an integer of the ruled band ~5*; #353 §26.3 gives the band, Jordan's 2026-09-02 ruling the unit, and a band is not an integer]
     # v17 M.C: they are the MEETINGS AND FIGHTS he may start (R11).
+    # [JUSTIFIED: engine/season/hole_register.yaml H-10 -- *the SCENE budget as an integer of the ruled band ~5*; #353 §26.3 gives the band, Jordan's 2026-09-02 ruling the unit, and a band is not an integer]
     scene_budget=5,
     # v17 M.C: THE WRITTEN PIECES ONE PERSON MAY SEND IN A SEASON (Jordan, R1, R2: five). An order and the first reply to someone are not among them.
     # [JUSTIFIED: engine/season/hole_register.yaml H-2322 -- R2 gives five, and says it is a cap on paperwork, so it is injected and swept 2 / 5 (SHIPPED) / 9]
