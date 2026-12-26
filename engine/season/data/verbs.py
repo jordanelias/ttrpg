@@ -34,7 +34,7 @@ from ..gaps import Forbidden, InstrumentDefect, Ungraded, Unspecified
 from .arrangements import ARRANGEMENTS, CONTEXT, _DISPOSES_LITERALS, kinds_of
 from .matrix import MATRIX, Step
 from .requires import (
-    CELL_STEMS, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, STOCK_SOURCED_OPERANDS, VIA, AllOf, Basis, Existence, Relation,
+    CELL_STEMS, HEARING_KEY, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, STOCK_SOURCED_OPERANDS, VIA, AllOf, Basis, Existence, Relation,
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
 from .rosters import (
@@ -2033,11 +2033,12 @@ def opportunity_key(verb: str, subject, operands) -> Optional[tuple]:
 
 
 def refusal_key(verb: str, subject, operands, via) -> Optional[tuple]:
-    """WHAT A PRECONDITION REFUSAL CLOSES (S-R03.01): `(opportunity_key, via)`, the opportunity through the SEAT that was refused, `None` where it names no opportunity.
+    """WHAT A PRECONDITION REFUSAL CLOSES (S-R03.01): `(opportunity_key, via, hearing)`, the opportunity through the SEAT that was refused and, for a ruling, on the PAPER it was refused on (HEAR/2: a judge
+    whose request left the docket may still rule on the charge that took its place; `None` for every other act). `None` where it names no opportunity.
     The seat is here, and not in `opportunity_key`, because a refusal through one seat says nothing of another, while a realised act is the actor's whatever the seat.
     ONE OWNER, BOTH SITES: `loop/driver.py` (writes it) and `loop/deliberate.py` (reads it)."""
     key = opportunity_key(verb, subject, operands)
-    return None if key is None else (key, via)
+    return None if key is None else (key, via, (operands or {}).get(HEARING_KEY))
 
 
 def _check_sparse_table(name: str, cells: dict, rows: "set|tuple", row_what: str,
@@ -3375,7 +3376,7 @@ if ACCUSABLE_CLASS not in REFERENT_CLASSES:
                     needs="the accusable-person class in the closed roster",
                     law="B27.30 -- a class stamped by name must be one the roster declares")
 
-# B27.31: THE DOCKET'S OWN NAMES, moved here from `queries/world_q.py` (which re-binds them) because `decision/options.py` reads them and imports no `queries/` module (AX-2).
+# B27.31: THE DOCKET'S OWN NAMES, beside the verb rows the docketing kinds are derived from; `queries/world_q.py` re-binds them.
 # `DOCKET_KIND` is the write matrix's name for the carrier `World.docket` holds (`(DocketItem, matter)`), the kind an `existence` cell names to ask *is this matter on a docket*; `DOCKET_PETITION`
 # the docket item's key for the `petition` Record the matter rose from; `FIRED_KIND` CALENDAR's Event kind for a date that came due (a sitting).
 DOCKET_KIND = "DocketItem"

@@ -465,13 +465,17 @@ def test_a_judge_is_offered_the_ruling_whatever_is_first_on_his_mind_and_only_th
         q = dataclasses.replace(world_q.questions_for(w, duke)[0], about="c_other")
         return [(c.subject, c.operands.get("via"), c.operands.get("hearing")) for c in opening_set(duke, View(DUKE, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "determine"]
     assert offered() == [(OWNER, "off_duke", PETITION)]
+    from engine.season.decision.questions import aggregate_questions
+    for rule in ("all", "one_per_source"):
+        assert aggregate_questions(world_q.questions_for(w, duke), rule).hearings == ((OWNER, "off_duke", PETITION),), rule
     world_q.docketed(w, OWNER)[0]["matter"] = None
     assert offered() == []
 
 
 def test_a_ruling_lands_on_the_matter_the_judge_chose(monkeypatch):
     """HEAR/2: the Duke chose to rule on the owner's request, and before the sitting a charge took its place on the docket: the ruling is refused, the man is bound to nothing, and the charge waits. CONTROL: the
-    same ruling chosen on the charge is taken."""
+    same ruling chosen on the charge is taken. The refusal closes his ruling on that paper alone, so the charge is still his to rule on in the same season."""
+    from engine.season.data.verbs import refusal_key
     from engine.season.loop import resolve as _resolve_mod
     monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
     w, d = _before_the_duke(monkeypatch)
@@ -481,3 +485,17 @@ def test_a_ruling_lands_on_the_matter_the_judge_chose(monkeypatch):
     assert _kinds(_fold(w, d, _determine("dt_old", subject=OWNER, hearing=PETITION)))[-1] == "determine.refused"
     assert not w._tenure_changes(snap) and world_q.docketed(w, OWNER)
     assert "matter.determined" in _kinds(_fold(w, d, _determine("dt_new", subject=OWNER, hearing=case)))
+    old, new = (refusal_key("determine", OWNER, {"subject": OWNER, "hearing": paper}, "off_duke") for paper in (PETITION, case))
+    assert old != new
+
+
+def test_a_ruling_is_prompted_by_what_put_its_paper_before_the_room(monkeypatch):
+    """HEAR/2: whatever question the Duke was answering, his ruling on the owner's request cites the Event that docketed the request. CONTROL: a ruling that names no paper cites that question's own Event or none."""
+    from types import SimpleNamespace
+    from engine.season.loop.resolve import _occasion_ids
+    w, _ = _before_the_duke(monkeypatch)
+    docketed, = (e.id for e in w.log if e.kind == "petition.carried")
+    q = world_q.questions_for(w, w.persons[DUKE])[0]
+    monkeypatch.setattr(w.acts, "scene_of", lambda i: SimpleNamespace(occasion=q))
+    assert _occasion_ids(None, w, _determine("p1", subject=OWNER, hearing=PETITION)) == [docketed]
+    assert docketed not in _occasion_ids(None, w, _determine("p2", subject=OWNER))

@@ -1097,6 +1097,12 @@ def opening_event_of(w: World, case: Optional[str]) -> Optional[str]:
     return next((e.id for e in reversed(w.log) if e.kind == "case.opened" and any(c.subject == case for c in e.changes)), None)
 
 
+def docketing_event_of(w: World, paper: str) -> Optional[str]:
+    """HEAR/2 -- THE EVENT THAT PUT `paper` (a petition or a case file) BEFORE A ROOM, or `None`: the latest docketing Event of an act on the paper (`_docketing_ref`: a `carry`, or MATTER's own) or whose
+    changes name it (an opened case mints its file). What a ruling on that paper is prompted by."""
+    return next((e.id for e in reversed(w.log) if e.kind in DOCKETING_KINDS and (_docketing_ref(w, e) == paper or any(c.subject == paper for c in e.changes))), None)
+
+
 def lapsing_items(w: World, lapse: Optional[int]) -> list[tuple]:
     """THE DOCKET ITEMS HELD BEYOND `lapse` SEASONS, with the Event that put each there --
     `[(item, docketing Event id or None), ...]` in docket order; `[]` when `lapse` is
@@ -9673,9 +9679,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
         out[0] = _stamped(out[0], (), w, named=tuple((i, "peace_offered") for i in offered))
     if out and (lead := leads_named(p)):
         out[:1] = [_stamped(out[0], (), w, (), tuple((i, "lead") for i in lead))]
-    # ED-FA-0059: AND THE SEAT THAT SENT EACH WRIT HE MAY ANSWER rides the question (`Question.issuers`), so the answer's regard is read toward who he believes holds it.
     if out and hearings:      # HEAR/2: and, for each man before his bench, the seat that may hear him and the paper (`Question.hearings`)
         out[:1] = [replace(out[0], hearings=hearings)]
+    # ED-FA-0059: AND THE SEAT THAT SENT EACH WRIT HE MAY ANSWER rides the question (`Question.issuers`), so the answer's regard is read toward who he believes holds it.
     if out and (issuers := tuple((rid, seat) for rid in writs if (seat := issuing_seat(w, rid)) is not None)):
         out[:1] = [replace(out[0], issuers=issuers)]
     # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`); `()` for every man while `upkeep_lead` is `None`.

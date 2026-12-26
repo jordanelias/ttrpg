@@ -82,7 +82,7 @@ def aggregate_questions(qs: list, rule: str):
     # B48.01: the producers' names ride the merge as the classes do (`Question.occasions`); `first` returns `qs[0]`, its own included.
     occasions = tuple(sorted({o for q in qs for o in q.occasions}))
     return Question(f"q:agg:{rule}:{qs[0].id}", qs[0].source, refs, qs[0].about, classes, owed=qs[0].owed, works=qs[0].works, occasions=occasions,
-                    issuers=qs[0].issuers)
+                    issuers=qs[0].issuers, hearings=qs[0].hearings)
 
 
 def view_ids(p: Person, q: Any, k: int, rule: str) -> list:

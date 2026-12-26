@@ -28,7 +28,7 @@ from ..data.rosters import (CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVE
 from types import SimpleNamespace
 from typing import Any, Optional
 from ..data.matrix import Step, matrix_row
-from ..data.requires import CLAUSE_STEM, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
+from ..data.requires import CLAUSE_STEM, HEARING_KEY, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
 from ..data.verbs import (COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
                           PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, social_roll_verbs)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
@@ -48,7 +48,7 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, occasioned_by, place_of, something_new
+from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, docketing_event_of, filings, occasioned_by, place_of, something_new
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -376,6 +376,11 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
     if sc is None:
         return []
     occ = getattr(sc, "occasion", None)
+    # HEAR/2: A RULING IS PROMPTED BY WHAT PUT THE PAPER HE CHOSE BEFORE HIS ROOM, whatever question it rode on: the docketing names the paper and not the man, so no roster row on `Party` could find it.
+    paper = a.payload.get(HEARING_KEY) if isinstance(a.payload, dict) else None
+    if paper is not None and w.fixtures.get("standing_occasion_cause"):
+        docked = docketing_event_of(w, paper)
+        return [docked] if docked is not None else []
     # v17 S2: AN ACT THAT ANSWERS A STAMPED OCCASION IS PROMPTED BY WHAT OPENED THAT THING, not by the question it rode on. `occasion_of`
     # is the one matcher (the act's subject, or the slot its `occasion_answers` row names). An id the question is itself ABOUT keeps the
     # question's Event below; a thing with no opening Event in the log (a standing want) is prompted by nothing.
