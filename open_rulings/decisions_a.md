@@ -21,6 +21,12 @@ ED-WR-0079 are rows of the ledgers `registers/editorial_ledger*.jsonl`. "A perso
 | 5 | a drawn or beaten army is home the same day | Keep it (ruled for draws, extended to defeats). It comes home tired and does not march again that season | certain for draws, high for defeats |
 | 6 | may Altonia conquer | No, by Jordan's ruling: envoys, trade and money, no armies for now. Nor can the realm march on Altonia. No rule names it: a march needs men, and may only aim at land in the realm | certain; high |
 | 7 | does an empty store hold an army back | It does not stop an army setting out or shrink it in battle; the switched-off rule is deleted. It stops an army staying: abroad it eats from its lord's stores, and unfed men go home | high; medium on how much soldiers eat |
+| 8 | what breaks a unit and an army; how long a battle lasts | Each holds while it has fresh, steady men to put in front, and then breaks once more of its line has given way than still stands. Equals fight two to four clashes; a charge or long odds can end it in one. Men stand or run block by block. Tiredness breaks only men with nobody behind them. No bonus for the trapped | high on the rule; medium on the whole |
+| 9 | the order of building the rest of the movement audit | The rule of question 8, then commanders who send in reserves; then room to manoeuvre, one true front, men who turn and support one another; then losses fitted to history; wrapping round and relief last | high on what comes first; medium after |
+| 10 | may a march carry its lord or a court along | Only those who serve go: soldiers, their officers and people sworn to the one marching. Lords, families and ministers stay unless they choose to go; a player who serves is asked | high |
+
+**What rests on the other three sessions' answers.** Question 1 on B2 (whether a town that has risen opens its gates) and question 7 on B's food rulings; question 2 on C7 (duels); question 3 on D's rulings about how news travels. Each entry says what I assumed.
+
 
 ---
 
@@ -109,12 +115,26 @@ Four consequences follow and are part of the decision.
 - [ASSUMPTION: a town puts one in ten of its people on the walls, the share the game already uses for a levy; to be checked against how
   often towns fall.]
 
+**A trial of whole seasons.** I ran the same three worlds for three seasons with the rule patched in, on today's battle engine.
+
+| three worlds, three seasons | today | with the rule |
+|---|---|---|
+| marches that reached their target | 60, of which 1 had soldiers in it | 20, every one with soldiers |
+| of those, on a walled town with its people on the walls | none | 8: 2 won, 5 lost, 1 drawn |
+| towns and lands taken | 17 | 7, none of them after a battle |
+| towns Altonia holds at the end | 5, 2 and 5 | 1, 1 and 1: its own |
+| wars declared | 10 | 19 |
+
+War turns from strolls into sieges, and it does not stop: the Duke of Varfell loses twice before one town and wins there the next season. Numbers did not settle it tidily: 3,750 raw levies lost to 2,000 townsmen, and 2,654 men later beat 3,934 at the same town. Eight sieges are too few to call the odds right or wrong; the
+fourteen-times-each table above is the better guide. One gap must be closed with this rule: **neither winner held the town by the end of the third season**. Their army came in and stood there, and nobody on the winning side went on to claim the place, which today is a separate act. I did not trace why. Unless a won
+town changes hands, war will be costly and pointless.
+
 **What would show it is wrong.** Over three worlds and four seasons with written starting armies: no town changes hands by force in any
 of them; or a march by people without soldiers still takes one; or an army three times the defenders' number loses more storms than
 it wins.
 
-**How sure.** High that a person is one fighter and that towns resist: the odds above come out sensibly without a single tuned number.
-Medium that war stays lively; the trial below is the evidence, and question 3's aims and question 7's supplies pull on it too.
+**How sure.** High that a person is one fighter and that towns resist: the odds in the first tables come out sensibly without a single tuned number.
+Medium that war stays lively: the trial shows sieges but almost no conquest, and question 3's aims and question 7's supplies pull on it too.
 
 ---
 
@@ -442,3 +462,210 @@ The rest of the rule:
 **What would show it is wrong.** Over eight seasons no army ever leaves enemy land for want of food; or every army abroad melts in its first season.
 
 **How sure.** High on deleting the cap: it failed for a reason nobody had traced, and thinning an army on the day of battle is the least visible way to charge for food. Medium on ten to one.
+
+---
+
+## 8. What breaks a unit and an army, and how long a battle lasts
+
+**The question.** When does a body of men stop fighting; when does a whole army; and how many clashes should that take? With it: do we take
+the work, now held back, in which each group of men stands or runs for itself; may tiredness alone break a unit; do trapped men fight harder; why
+does Hannibal's cavalry never reach the Roman rear; and why do the same men split in two do differently from one block?
+
+**How a battle is counted.** A unit is made of blocks of fifty to a hundred men, each about six metres square, which the code calls cells. A battle is at most six
+clashes with a lull after each; a clash is 18 short steps of six seconds.
+
+**Today.** On `main` a unit that is charged or struck in the flank rolls once, and a failure sends all of it running. It also breaks when half its men
+stand in broken cells, and an army when broken units hold 60 per cent of its men. On the held branch (`claude/mb-standing`) each struck cell rolls for itself and
+fright runs from cell to cell. Units below are of 1,000 heavy foot unless named; ten battles a case.
+
+| battle | `main` | held branch, cell by cell |
+|---|---|---|
+| three units against three, equal | never decided; nobody dies | never decided; nobody dies |
+| six against three | 10 of 10 to the six, in 7 steps | 8 of 10, in 20 steps, 2 undecided |
+| three of levy against three | 0 of 10, in 13 steps | 0 of 10, in 8 steps |
+| three with 600 horse against three | 7 won, 2 lost, 1 both broke, 28 steps | 4 won, 1 lost, 4 both broke, 1 undecided, 96 steps |
+| Cannae | Rome won 7 of 10, in 4 steps (24 seconds) | Carthage won 5, Rome 4, 1 both broke, in 7 steps |
+
+So today one roll decides or nothing does. Two equal lines that lock stand until night, because equal foot kill almost nobody in front and being
+exhausted has no consequence.
+
+**Rulings that bear on it.**
+- "One roll DOES NOT DECIDE. each cell in contact rolls individually" (Jordan, ED-MB-0167). So standing cell by cell is not open. Only when, and with what beside it.
+- The front cells are "continually replenished at the supporting cells' expense" (the second of Jordan's eleven statements, as the audit of 25 December gives it).
+- "routs would occur as early as 15% losses with 30% the upper hand" (ED-MB-0031), and a shock may break men sooner, "a stand draw beside the band" (A-61).
+- "it's extra bad, not just a divide-by-two" to be fought on two sides (ED-MB-0018).
+
+**The five choices on the card, and what I found.**
+1. *Raise the thresholds.* Measured, on the held branch: a unit that breaks only at nine-tenths broken, an army only when all of it is, or both. Equal lines are still never decided,
+   and foot with horse against foot goes from four wins in ten to none in the first case and the third. It makes battles longer by making them pointless. **No.**
+2. *An army holds while it has a formed unit that has not fought.* Sound, and it is what a reserve is for. **Yes, as half of the rule below.**
+3. *A unit holds while it can feed its front from behind.* Jordan's second statement read to its end: when nobody is left behind to feed the front, the front fails. **Yes, the other half.**
+4. *Slow the tempo and roll less often.* **Yes, in one respect:** exhausted men are asked to stand once a clash, not every step.
+5. *Keep the short shock.* Against the record, and it leaves a player nothing to decide after deployment. **No.**
+
+**Trying it.** I put choices 2, 3 and 4 together as one rule on a scratch copy of the held branch. A column of men with no strength left and nobody fresh behind it is
+asked, once a clash, to stand, on the ordinary roll. A unit breaks when more than half of its men are in columns with no steady cell left. An army breaks when more than half of it is broken
+units and it has no formed unit that has not fought.
+
+| battle | result with the rule |
+|---|---|
+| three against three, equal (30 battles) | 10 won, 17 lost, 3 both broke; none undecided; 40 steps, from 24 to 64: the third clash |
+| four against three; five against three (20 each) | 20 of 20; 17 of 20 |
+| six against three | 10 of 10, 25 steps |
+| levy against heavy foot | 0 of 6 |
+| three with 600 horse against three (30 battles) | 27 won, 3 both broke, 26 steps |
+| men lost, equal lines | about 1 per cent on each side: still far too few |
+| Cannae | Rome 6 of 6 when the armies open as close as today; opened at the audit's 240 metres (10 battles), 2 to Carthage and 8 undecided at the last step, Rome having lost 8 to 25 per cent of its men and Carthage 7 to 13 in the six I traced |
+| four in line against three in line and one held back | the side with the reserve lost 10 of 10 |
+
+The first five rows are the shape wanted, except that numbers are still too certain. The last three are its limits: too few die, Cannae is not yet Cannae, and **a reserve does not yet pay**.
+The reason for the last is plain in the code: at a lull no computed commander is ever asked anything (the lists of who decides and at which moments are empty), so nobody sends the reserve in.
+
+**Precedent and history.**
+- The repository's research note on battles (`research/historical/mass_battle_casualties_and_results_grounding.md`, whose author read Krentz 1985 and Sabin 2000 whole; I read the note): battles not decided at the first shock
+  "often dragged on for an hour or more". Collapse came from a breached line, a shock such as a general's death, "or the sheer accumulation of casualties and fatigue". Fresh men against tired ones "gave the Romans such an
+  edge". **No source gives a share of losses at which men break**, so any threshold is ours, and a rule is better than a number nobody can defend.
+- War games reached the same rule. In *Hail Caesar* the army breaks when more than half its divisions are broken; in *Lost Battles* units go from fresh to spent to shattered, and the leading unit rotates out when spent (both
+  from the repository's war-game notes, the first from search excerpts only).
+
+> **DECISION.** A unit holds as long as it has steady, fresh men to put in front, and an army holds as long as it has a fresh unit to put in; when there is nobody left to put in, each breaks once more of its line has given way than still
+> stands. Between equals that takes two to four clashes, with a lull after each in which a commander can send in the reserve, while a hard charge, a blow in the flank or long odds can end it in the first.
+
+**The questions under it, answered.**
+1. **Standing cell by cell lands, with this rule, and not as it is held.** It was held because Carthage broke every time at Cannae. That was the wrong test for it: the armies open so close that the battle is over before the horse has gone anywhere.
+2. **Tiredness alone may break men, but only men with nobody fresh behind them.** This is the closest any answer here comes to one of Jordan's rulings, and I read it as beside it and not against it. His 15 to 30 per cent stays, untouched, as the point at which
+   *losses* break a unit. The new thing is one more occasion for the standing roll he already approved. Without it equal lines never decide, and he has also said front cells live on the cells behind them.
+3. **Trapped men do not fight harder.** The sources disagree: Vegetius and others advise leaving a door open; at Cannae the ring simply killed (the audit, part 4, section 7). They simply cannot run. A closed ring therefore costs the winner time and yields prisoners, an open one
+   gives a quicker rout and a longer chase, and that is choice enough without a bonus.
+4. **A flank blow is felt at the first touch**, by the cells it touches. The audit asked whether to wait six steps because one roll then broke a whole unit; now a few cells failing cannot.
+5. **Hannibal's cavalry** has three things against it, in this order: the battle ends in 24 seconds; the armies open three cells apart, about eighteen metres; and a unit that has beaten its enemy is given nowhere to go next. The first is answered here, the
+   other two in question 9. Nothing is to be tuned until Cannae comes out right.
+6. **The same men in one block or two.** It does not always favour the block; it swings either way with the shape. On `main` two units of 1,000 beat one of 2,000 ten times in ten, and in the smaller test bodies the three parts won once where the whole won five times, then twenty times where
+   the whole won twelve. Two causes are certain. An enemy touching the corner of a line is read as a flank attack, because front and flank are judged by angle and not by place. And one roll staked the whole block. This rule removes the second: two against one
+   became 7 won and 3 undecided, or 4 and 6 in deeper formation. The first is the next step in question 9. The rest of the swing in very small bodies I did not trace.
+
+**How long that is.** A clash and its lull stand for about a quarter of an hour, so equals fight for half an hour to an hour. This is only how the report speaks of time; nothing counts it.
+
+**The bar to judge it by.** The card's bar misread one source. Krentz's 14 per cent for losers and 5 for winners are for the *whole battle, flight included*, not "before the chase".
+
+| case | what should happen |
+|---|---|
+| equal lines | near even; decided past the first clash; rarely undecided |
+| winner's losses | about 3 to 10 per cent |
+| loser's losses, flight included | about 10 to 20 per cent; half or more when ridden down or trapped |
+| two to one | the larger side usually, not always |
+| foot with horse against foot | wins more often than not |
+| one unit in reserve against the same men all in line | near even; better in a long fight |
+| Cannae | Rome breaks in most battles, Carthage in few; read, never fitted |
+
+**What it changes, in the least code.** On the held branch, in the scratch copy, it came to about thirty-five lines.
+- `Unit.broken_cell_share` counts the men in columns that have no steady cell left. The half it is measured against stops being a tuned share and becomes "more than half".
+- `Army.derive_rout`: more than half of the army in broken units, and no formed unit that has not fought. The swept figure 0.6 (ED-MB-0071) is deleted.
+- `orchestration.stand_strain`: the once-a-clash roll for spent columns, on the base difficulty already in `troops.yaml`. No new number.
+- Computed commanders are asked at each lull, from the short list the lull already offers, by the estimate question 4 uses. An army whose line is gone and whose reserve stands sends it in or leaves the field behind it. Without this the rule rewards nobody for a reserve.
+- [ASSUMPTION: how much killing there is in a front fight. The figure in force, 0.1, was never fitted. Raise it until equal lines meet the winner's bar above; losses then come out of a measurement and not a guess.]
+
+**What it rests on.** Question 9 for the order; question 1 for there being battles at all.
+
+**What would show it is wrong.** In a hundred equal battles more than one in ten is undecided at the last lull, or either side wins fewer than 35 or more than 65 of those decided; an army that keeps a unit back loses to the same army all in line more than twice
+in three once commanders are asked; or a deep unit always beats a wide one of the same men.
+
+**How sure.** High that the rule should be about fresh men and not a share of losses: it uses Jordan's own statement, it is the same rule for a unit and an army, and it decided equal battles where every threshold I tried did not. Medium on its working in full. It ran only
+in a scratch copy, in fields of 6 to 30, without the test suite, and I did not try it with a fallen general, a feint or a siege. Low that two to one becomes less than certain by this alone.
+
+---
+
+## 9. The order in which the rest of the movement and formation audit is built
+
+**The question.** The audit of 25 December (`proposals/2026-12-25-mb-movement-formation-frontage-audit.md` and its four further parts) decided about twenty changes to how units move, turn and support one another, and gave an order of building. Some are built
+and some were overruled afterwards. In what order should the rest come?
+
+**Where it stands.**
+
+| | what |
+|---|---|
+| built on `main` | a unit's blocks no longer stop one another on the march; discipline no longer slows a march; blocks face the way their unit faces (ED-MB-0169); a chase really chases (ED-MB-0170); losses fall block by block |
+| built but held | each block stands or breaks for itself (ED-MB-0168) |
+| overruled by Jordan (ED-MB-0167) | one roll for the whole unit taken after six steps, and "strain" as that one roll's difficulty |
+| left | everything below |
+
+**Rulings that bear on it.** Jordan's eleven statements of how a formation works, and ED-MB-0167. Fields must be able to end (ED-MB-0031, A-61). A war's cost and people's choices must show on the screen (A-81).
+
+**The options.**
+- *The audit's own order:* movement first, breaking last. Best case: each step can be judged by eye before the outcome of battles moves. Its reason for putting breaking last was the single roll with "strain" in it, and that has been overruled.
+- *Breaking first, then movement.* Best case: every later step is then measured in battles that really end. Against it: Cannae will look wrong for a while.
+- *All at once.* Nobody could tell which change did what.
+
+**What decides between them.** Runs on the held branch, at today's opening distance and at the audit's 240 metres. Equal lines were never decided at either distance without question 8's rule (0 of 10 and 0 of 6), and with it nearly always at both (30 of 30, and 9 of 10). Six units against three were decided at
+either distance with or without it (8 to 10 of 10). So the rule does not need the distance, and the distance does not cure the fault the rule cures. Beside that, breaking on one roll goes against a ruling of Jordan's that stands today, and every later step can only be judged in battles that end. The rule goes first.
+
+**Precedent.** The audit's part 3 set the eleven statements beside nearly fifty histories, studies and rule sets, and I add none. What I take from it is that depth buys *endurance*, not a harder blow, and that relief of whole units is well attested while a steady exchange of fit men in the ranks is not. That is why relief between units is not left
+to the end as a luxury.
+
+> **DECISION.** First make battles end for the right reason and let commanders send in their reserves; then give armies room to manoeuvre; then make men turn, support and wrap round an enemy as real formations do. Each step is one change, measured by itself, and none is adjusted to make a famous battle come out.
+
+| step | what a player would see | the audit's names for it | it is right when |
+|---|---|---|---|
+| 0 | nothing: an old plan is deleted, with its line in the ledger of retired files | B4 | the old path resolves |
+| 1 | units and armies break when they have nobody fresh left, and not on one roll | question 8, ED-MB-0168 | question 8's bar, except Cannae, the losses and the reserve |
+| 2 | at each lull every commander, played or not, may send in a reserve, relieve a tired unit, press or withdraw | the empty lists of who decides and when | an army with a reserve does about as well as the same men all in line, where today it loses 10 of 10 with the rule of step 1 |
+| 3 | armies open 240 metres apart, and the walk forward does not use up the battle's time | A4 | no more battles are undecided than at step 2; two armies that both hold end the day without a fight |
+| 4 | a broken unit leaves by whatever way is open; those with no way out are cut down or taken; it no longer frightens the unit that beat it | A1 with A6 | in a closed ring nobody gets away; the larger side still wins 70 in 100 or more at two to one |
+| 5 | a unit has one front, set by its commander. Touching its corner is no longer a flank attack; a wheel takes the time its width needs; a unit that has won goes on to the next enemy; one that gives ground keeps its shape | C1, A2a, A2b, A3, and the fault that a retreating unit stretches | sliding an attacker along a side in quarter-blocks never changes which side is struck; the same men in one unit or two win within the test's own margin; at Cannae the horse reaches the Roman rear |
+| 6 | word of an attack runs through the unit, men turn to meet it, and only men facing an enemy strike | C3, B1, C10 | a unit struck in the rear does nothing at first and fights back fully once it has turned |
+| 7 | tired and fallen men are replaced from the block behind, and an attack from two sides hollows the middle | C2 with B2 | two attacks at opposite ends tire a unit faster than two side by side; a deep unit lasts longer and hits no harder |
+| 8 | battles cost what battles cost | the unfitted killing figure (0.1), with the escape and the chase | question 8's bar for losses |
+| 9 | idle blocks close round an enemy's end | C6 | a wide line beats a narrow one of the same men, without leaving a front one block deep |
+| 10 | whole units change places in good order, and can be caught doing it | B3; step 2 gives the simple form | a relieved unit ends fresher than one that is not |
+
+**Three points about the order.**
+- Step 5 is one change because the audit found that any part of it alone leaves two ideas of what a unit's front is. The stretching fault joins it, since it too is about how a unit keeps its shape.
+- Step 4 must come before step 5: a unit cannot go on to its next enemy while the one it has broken still stands in its way.
+- Step 8 comes after 7, because who is fighting, and how full the front is, decide how many die. Fitting the figure earlier would mean fitting it twice.
+
+**What it rests on.** Question 8 for step 1; question 1, since today only 1 march in 60 has a soldier in it and none of this would be seen. If work must be shared out, question 1 and steps 1 and 2 are worth more to a player than all the rest together.
+
+**What would show it is wrong.** A step fails its check and passes only when a later one is added: then those two belong together and the order is mistaken there. Or, after step 5, the horse at Cannae still does not reach the Roman rear.
+
+**How sure.** High that breaking comes before manoeuvre: the rule is owed already and works without the rest. High that commanders' choices follow at once, since without them a reserve loses. Medium on steps 5 to 7, which follow the audit's own reasons; I tried none of them, except a rough form of judging the front by place, which brought one of three odd results inside the margin and left the
+other two. Low on where step 9 falls.
+
+---
+
+## 10. Whether a march may carry its lord, or a whole court, along unasked
+
+**The question.** When someone orders a march, who goes with them?
+
+**Today.** Every member of the faction who happens to be in the same town, whoever they are, from the day the order is given until the army arrives. I had the Crown's marshal order a march on the first day, in each of the three worlds. With them went the
+King, the Queen (regent in waiting), the heir, the princess, the lord steward and one more: the whole government, on the road for weeks. None of them is sworn to the marshal. In the audit's play as the King, it happened to the player,
+who was not asked and not told, and whose plans were struck out. In the audit's 32 season-runs, 67 people of name were carried off by someone else's march.
+
+It was built so because each person of name counted as a thousand soldiers. Question 1 ends that, so nothing is lost by leaving them at home.
+
+**Rulings that bear on it.**
+- **"A seat orders its sworn men, holders of seats it may revoke, and the unseated in its land; a writ to a superior is a petition"** (A-22). A marshal cannot order the King anywhere. This settles the first half of the question.
+- An order to go somewhere is answered by the person ordered, who may refuse; the game is already built so for every other order (`comply`, in `loop/effects_migration.py`).
+- "Retainers fight; a vassal's oath yields men" (`queries/world_q.py`, `seat_people_at`, a builder's words under the plan). Nothing Jordan has said takes a court to war.
+
+**The options.**
+- *Ask everyone.* Fair to all, but a dozen questions for each march, and computed people would mostly be asked to do nothing useful.
+- *Take whoever the marcher may command* (A-22's list, whole). Lawful, but the King may command his whole court, so his heir and his ministers would still vanish with him by default, and the realm would stop.
+- *Take only those who serve.* The army's men and officers, and those sworn to the seat that marches. Anyone else goes if they choose to, or are ordered to and agree.
+
+> **DECISION.** A march takes only those who serve in it: the soldiers, their officers, and people sworn to the one who marches. Lords, families and ministers stay unless they choose to go. If the player is one of those who serve, they are asked, and refusing is remembered as disobeying an
+> order.
+
+The rest of the rule:
+1. A king who wants to lead goes by his own order. An army whose paper he holds stays with him, so his marshal can march it only once he has handed over its command. Who holds the army becomes a choice with weight.
+2. In defence nothing changes: whoever is in a town when it is attacked is in it.
+3. Someone near death or in custody cannot be taken at all (question 2).
+
+**What it changes, in the least code.** In `loop/sides.py::sides_of`, the company that sets out is the people sworn to the seat, its guard, and the officers named on the army's rows. The line that adds every member of the faction present
+(`seat_people_at`'s first half, for a march) is deleted, and so is its use from a land's own ground. The question to a player uses the yes, no or later that callers already get.
+
+**What it rests on.** Question 1 for the first part. The giving of an army's command must be on a ruler's list; the paper can already be handed to another (`give`), and I did not test whether a computed king ever does it.
+If none does, the Crown's army never marches without the King.
+
+**What would show it is wrong.** In three worlds over four seasons any person of name is on the road with a march they neither ordered, nor swore to serve, nor hold a post in; or armies stop marching because no commander ever has one.
+
+**How sure.** High. A-22 decides the marshal and the King, and question 1 removes the only reason for the rest.
