@@ -20,6 +20,8 @@ ninety-day season.
 |---|---|---|---|
 | 1 | A word in passing to an office holder | You may speak in passing to anyone who does not stand above you. Someone whose office outranks yours must be asked for a meeting. | high |
 | 3 | Judging a party on the road | Riding away does not save you: the court of the place you left may rule without you if word of it reached you. A prison sentence on someone absent makes them wanted, not held. | high; medium on the summons test |
+| 4 | Public news | What is announced to the realm goes out by riders and is told in each town the day they arrive. Everyone in the town hears it; nobody rolls to notice. | high on one speed and no roll; medium on the pace |
+| 5 | Agreements drawn up while the other side is away | Writing up terms alone is a written piece, not a meeting, and binds only the offer. An agreement is made when both are there: the paper changes hands in that meeting. | high |
 | 6 | Which acts ask that both be there | What is done to someone's person, taken from their hands or said to their face needs both there; what is done by paper or office travels. Arrest and questioning already comply; seizing a paper and speaking at court do not. | high |
 
 ---
@@ -129,6 +131,123 @@ is on a road on the court's day in more than a third of cases and none is ruled 
 effect in play could not be measured.
 
 
+## 4. Public news: everywhere at once, or at a rider's pace
+
+**The question.** When a seat changes hands, an oath to a seat is sworn or ends, or a war is declared, does everyone in the realm know the same day, or does the news
+travel?
+
+**Today.** Two rules at once, and neither does what it says.
+- A decree or a public order goes out by riders, three days for each stage of road, and is read out in each town on the day it gets there
+  (`loop/post.py`). The nearest towns hear in 3 days, the usual pair of towns in 9, the furthest in 21.
+- Everything else that is public (offices filled, emptied and founded, wars declared, courts called, rulings) is known in every town the same
+  day. So a stranger at the far end of the realm can hear that a seat was taken away before the person who held it, whose letter is still on the road
+  (#813, question 6).
+- **Most public news is then thrown away.** A person who is told of it must still pass the roll meant for a bystander who might or might not
+  notice a deed. In a run of world 0, 79 in 100 people failed that roll for news of an emptied seat. For acts done in writing, a slip in
+  `loop/post.py` (`send`) then hands the news back to everybody who missed it. So who hears depends on whether the thing was written or
+  done in person. Measured at the end of season 1 in world 0, of about 97 people:
+
+| the news | people who hold it, today |
+|---|---|
+| a seat emptied; a war of the realm; a court called | 80; 47; 91 |
+| a new office founded | 13 |
+| a decree issued | 15 |
+| a public order given | 24 |
+
+**What was already ruled.**
+- `A-32`: "News of a change of office: realm-wide shipped". That settles **who** hears. It was given before the game counted days and does not say when.
+- `A-21`: a decree is proclaimed, and whoever learns of it knows its terms.
+- `R9`, `R14`, `R23`: the season is in days, and a thing set in motion may arrive later in the season.
+- `A-33`: a death is known only to those present and those told. Unchanged here.
+
+**The options.**
+
+| option | best case | against it |
+|---|---|---|
+| Known everywhere at once | The player is never behind. No one acts on stale news. | Two speeds for one kind of news. Letters lose their point if the whole realm hears before the reader. A coup can never outrun its own rumour. |
+| At a rider's pace | One rule for everything that is announced. A usurper has days before the far duchies know. A player near the court is better informed than one at the edge, for a reason the map shows. | People act on old news for up to three weeks. That is the point, but it must be shown as old. |
+| Everywhere at once, but the person concerned hears first | Fixes the worst case. | Keeps two speeds, and adds a third rule. |
+
+**What the trial showed.** Everything announced to the realm goes out by riders, and nobody rolls to notice it. World 0, one season: every kind of public
+news now reaches between 65 and 88 people, war aside (47: some wars are not the realm's); a founded office goes from 13 to 82, a decree from 15 to 87, a public order from 24 to 87.
+The season took 122 seconds against 111 to compute.
+
+**History and other games.** News of Edward I's death in July 1307 took four days to reach the heir in London, "more than 300 miles at around 75
+miles per day", while ordinary travellers "routinely covered just 20 miles" a day
+([I. Mortimer's figures, as given here](https://slightlyintrepid.blogspot.com/2023/02/life-in-faster-lane.html), opened). The game's rider
+goes a little over twice as fast as its traveller, which is on the cautious side of that. *Grand Tactician: The Civil War* makes orders
+wait on distance and the messenger (known to me from a search summary only). The interface design already shows how old each belief is and who
+told you (`proposals/2026-12-25-interface-solutions_part2.md`, section 6), so late news has a place on the screen.
+
+**The decision.** *Whatever is announced to the realm goes out by riders and is told in every town on the day they get there. Everyone in the town hears it; nobody
+has to be lucky to notice.*
+
+**What it changes, in the least code.** This removes more than it adds.
+- In `loop/post.py`, the branch that lets only a proclaimed paper travel by town is widened to everything whose reach is the realm. The slip that hands news back goes with it.
+- In `notice.py`, one line: news that reaches you as news is not rolled for. The roll stays for deeds you might have seen.
+- Two things leave the list of public news, because the list was made by taking every result of a public act: a private change of heart (`pursuit.moved`), and the writer's own failed
+  decree (`dispensation.ignored`), which today announces that a decree was ignored before anyone has read it (audit, finding C5).
+- The writer of a letter learns what came of it at the far end only when word returns (question 8).
+- Deleted: the unused "local" arm of `seat_news`.
+
+**Depends on.** Helps letter C question 4 and the audit's fault 3 (empty posts stay empty because nine people in ten miss the notice). The news of a town's
+fall to its lord (audit fault 5) should use the same riders. A war's news outruns its army, which takes ten days a stage.
+
+**What would prove it wrong.** In worlds 0 to 2 over two seasons: fewer than three in four people in the realm hold the news of an emptied seat thirty days after; or
+fewer empty seats are claimed than today; or a person learns of their own dismissal after a stranger who stands further from the court than they do.
+
+**How sure.** High that the bystander's roll must go and that there should be one speed. Medium that a rider's pace is better to play than news at once, since no
+one has yet played with stale news on a screen. If it is worse, the pace can be set to nothing and the rest of this decision still stands.
+
+
+## 5. Agreements drawn up while the other side is away
+
+**The question.** May someone draw up an agreement with a person who is not there, and when does it count?
+
+**Today.** You may draw one up alone, and it costs you a meeting with nobody. In world 0, in both of the first two seasons, **every** agreement that was
+drawn up (127 of 127) was drawn up with the other side in another town or on a road. Each took one of the maker's five meetings and three days. Of the 30 tried in season 1
+with the other side in the room, none was held that season: the other side put every one off to another day. (#813 counted 32 of 101 as
+made alone, on an earlier version.) And the paper then goes nowhere: across the first season of worlds 0 to 2, 98 papers were finished and
+none was handed to the person it was for. The audit found the same on the older version: 769 drawn up, one attempt to hand one over.
+
+**What was already ruled.**
+- `A-21`: "covenants and challenges stay in person".
+- `ED-FA-0058`: peace may be offered by letter or by envoy, "Both as each method has pro and con". Only peace travels by letter.
+- `R1`: writing costs no meeting. `R2`: five written pieces a season. `R32`: a treaty counts only if the other side accepts it.
+- "No bond in absence" (workplan v17, card BONDS/3): a word given before the paper was made does not count as accepting it.
+
+**The options.**
+
+| option | best case | against it |
+|---|---|---|
+| Keep it | A lord may prepare terms at home, which is how it was done. | It is charged as a meeting although nobody was met, and nothing carries it further. |
+| Forbid drawing up alone | One scene, two people, a result. | Terms worth having are thought out first. Peace by letter could not exist. |
+| Drawing up is writing; agreeing is a meeting | Each half costs what it is. Both halves are already ruled. | Two steps to explain. |
+
+**History.** Terms were drafted ahead and closed by an exchange of sealed copies, and it became common to withhold an envoy's full powers until the
+lord had approved the draft; whether approval afterwards was always needed is disputed among historians
+([D. Queller, *The Office of Ambassador in the Middle Ages*](https://archive.org/download/Book_2476/%28Princeton%20Legacy%20Library_%205081%29%20Donald%20E.%20Queller%20-%20Office%20of%20Ambassador-Princeton%20University%20Press%20%282017%29.pdf);
+from a search summary, not opened).
+
+**The decision.** *You can write up terms on your own, as you would a letter; it holds nobody but you to the offer. An agreement is made when you are both
+there: the paper goes into their hands in that same meeting, and they accept, refuse or take it away to think about.*
+
+**What it changes, in the least code.**
+- Drawing up with the other side away counts as one of the five written pieces and takes no meeting (one word in the table of how acts reach: `person` becomes `either`, as for most acts between two people).
+- Drawing up with the other side in the room hands them the paper as part of the act. Handing over exists already (`give`); no new act.
+- Until it is accepted, refused, withdrawn, or one of you dies, "take it to them" stays on the maker's list, and "answer it" on the other's. This is one line
+  in the table of what calls for an answer (`occasion_answers`), of the kind that already serves a challenge.
+- Peace may also go by letter, as ruled. Nothing else may.
+
+**Depends on.** Letter C question 9: today every agreement formed is an act of homage, because ties between forms are broken by the order of the list, so
+this decision alone would only deliver homage. Letter A question 3 (ending a war) and the ending by treaty (`R21`) both need it.
+
+**What would prove it wrong.** Over two seasons in worlds 0 to 2: fewer than half of finished papers reach the other side; or none is accepted; or somebody is held to terms
+they never held in their hands; or drawing up alone still takes a meeting.
+
+**How sure.** High. Both halves follow rulings, and today's figures could hardly be worse.
+
+
 ## 6. Which acts ask that both people be there
 
 **The question.** #813 reports that tying a knot, questioning a prisoner and making an arrest do not check that the two people are in one place, and
@@ -146,7 +265,7 @@ that the first two "look wrong and should be the next to change".
 | **seize a paper from the person who holds it** | **no.** It asks a warrant and a seat, not that the officer be with the holder |
 | draw up an agreement | no; see question 5 |
 
-The two in bold with a "no" are real. In world 0's second season nine people gave speeches on one man's case on nine different days, each marked as done "at a
+The two in bold with a "no" are real. In world 0's second season seven people gave speeches on one man's case on seven different days between day 37 and day 84, each marked as done "at a
 sitting", when no court was sitting on that matter. Both were on the plan's own list of things to repair and were not done (workplan v17, card COURTS/2:
 "`seize`: with the paper's holder where a person holds it. `speak`: at the place of the matter").
 
