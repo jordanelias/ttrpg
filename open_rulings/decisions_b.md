@@ -6,7 +6,20 @@ reverses it. Nothing here is built.
 
 ## The decisions
 
-(table filled at the end)
+| | question | the decision, in short | how sure |
+|---|---|---|---|
+| 1 | Does worked land keep itself, do people mend storm damage, what does a storm cost | Land with all its hands does not wear; short of hands it wears in proportion. A storm takes a fifth of what a harbour has, every time, and the townspeople mend it | high; medium on how fast they mend |
+| 2 | What a won riot takes from the ruler | The town stops answering its lord (no soldiers, no takings, no orders) until he grants what it asked, or it is fed two seasons running, or his men stand in it. When all of a province's towns have risen, nobody holds the province | high; medium on the province step |
+| 3 | What a failed riot costs the crowd | Its chance, not its life. A town may rise only if hungry now and refused or ignored by its lord, once for each hunger, and is hurt only if soldiers put it down. Walls no longer count against a riot | high |
+| 4 | What a hungry town may ask, and who hears requests when the King is away | The one thing that answers the recorded cause of its hunger: open the road, mend the harbour or field, or take nothing for a year. The lord answers by letter. A matter that needs a sitting is heard by whoever the King set over that land; if nobody, it waits and is held against him | high; medium on hearing |
+| 5 | Should towns grow more, and by what rule | First stop taking 10,000 farmers off the fields for every 225 soldiers (a fault). Then the smallest harvest at which a peaceful realm holds steady with hunger still possible: 44 grain, up from 40 | high on the fault and rule; medium on 44 |
+| 6 | Can the story end in collapse; how an ending is told | Only when nobody is left living in any town. Short of that, decline is a chapter. Every ending is told from where the person stands, in four parts, never as won or lost. Burning towns no longer shortens the way to peace | high on the telling; medium on collapse |
+| 7 | Is decline wanted; what is a healthy long game | No. Left in peace the realm holds steady; everything lost can be regained, a razed town included. Eight readings define health | high; medium on the bounds |
+
+**The one to look at first is in question 5.** A counting fault, not a design choice, was starving the realm, and it was present in every earlier measurement of decline, the land trial's included.
+
+**The order to build them.** The soldier count (5), the land rule (1), the riot rules (3), the harvest (5), then petitions (4), then what a won riot takes (2), endings (6) and the readings (7). Questions 2, 3 and 4 are one loop and
+should be built by one session: ask, be answered or not, rise, be reconciled.
 
 ## How the measurements were made
 
@@ -16,6 +29,8 @@ reverses it. Nothing here is built.
   harvest, hunger and birth), *crowds only* (the 54 town populations choose; the 46 named people do not), and *everyone*.
 - **Heads** are the people the crowds stand for: 110 at the start of every world. **Condition** is out of 1,000. A season is three months.
 - **Changed rules** were tried in a copy outside the repository. Three starting worlds (seeds 0, 1 and 2) unless said.
+- **A fault present throughout.** Except where it says "soldiers counted truly", every figure here, and every figure in the land trial and the audit, was measured with the fault described in question 5, which leaves 5 to 15 of
+  the 37 working towns short of hands from the first day in the three worlds used. It makes hunger come sooner. It does not change which rule of questions 1 and 3 did better, because each was compared with others under the same fault.
 - **Limit.** No long run has everyone acting. What named people would add over decades (war, razing, repair, relief) is not measured.
 
 ---
@@ -28,7 +43,7 @@ harbour in seed 0: 980 to 789, then 709 to 89, then 19 to nothing). That is beca
 of its "floors" (800 and 100), and the gap between those two floors was an invented number (hole H-08), not a choice about storms.
 
 Townspeople cannot mend, because mending is not among the things a crowd may do. Named people may, but a mender must stand at the place, and
-they live in houses inside the town, beside its church. With everyone acting (seed 0 for two seasons, seed 1 for three) they mended 16 things: 12 churches,
+they live in houses inside the town, not at its harbour or fields. With everyone acting (seed 0 for two seasons, seed 1 for three) they mended 16 things: 12 churches,
 two harbours, two mines and no field.
 
 | nobody acting, today's rules | heads at season 16 | 24 | 36 | 48 | harbours / fields at 24 |
@@ -57,8 +72,7 @@ So a realm at peace, in which nobody does anything wrong, is empty within twelve
 - *Worked land holds; damage needs hands.* Best case: ordinary upkeep is part of the farming already counted in the harvest, so it costs
   nobody an act. Land falls into ruin exactly when its people are gone, dead or fled or driven off, and the lord can see why.
 
-**History.** Upkeep of banks, drains and quays fell on those who worked and held the land beside them; storms were what broke that
-bargain. Dunwich, whose harbour the sea choked, petitioned the Crown again and again, and its yearly payment was cut from £65 to £14 10s 9d
+**History.** Upkeep of banks, drains and quays commonly fell on those who worked and held the land beside them (general knowledge, not checked here). Dunwich, whose harbour the sea choked, petitioned the Crown again and again, and its yearly payment was cut from £65 to £14 10s 9d
 in 1357 after a storm (search summary of the National Archives catalogue, SC 8 petitions; the pages refused to open).
 **Games.** Old World's cities repair themselves under "autonomous rule" and leave the player the rest
 (`research/game_precedent_suite/tutorials/T01_realm.md:197`); Songs of Syx makes maintenance the work of staffed people
@@ -76,7 +90,7 @@ then the same event every time, a harbour struck twice stands at about two third
 | seed 1 | 24 | 974 | 994 | 122 | 22 | harbours 507, fields 760, heads 103 |
 | seed 2 | 16 | 916 | 977 | 111 | 23 | harbours 656, fields 840, heads 106 |
 
-(I stopped these runs at seasons 19, 27 and 19 to give the machine to question 5, whose runs carry the same land rule further.)
+(In these trials a storm took a flat 200 of 1,000. A fifth of what stands, as decided, is the same for a sound harbour and milder for a worn one. I stopped these runs at seasons 19, 27 and 19 to give the machine to question 5, whose runs carry the same land rule further.)
 
 ### Decision
 
@@ -148,7 +162,7 @@ A partial success is the same for one season only.
 - Three places ask it: raising soldiers (`gate.may_levy`), requisition (its `purview` clause), and orders and writs to the town's people (the `command`
   clause). Not the general test of a seat's reach, because a petition uses that test and a risen town must still be able to petition.
 - `world_q.holder_faction_of`, the one owner of who controls a place, answers "nobody" for a province whose living towns have all risen. The lord keeps
-  the title and has lost the land. That is what lets `uncontrolled`, and later GD-3's insurgency, begin from play.
+  the title and has lost the land: such a province does not count towards anyone's peace until somebody holds it again. That is what lets `uncontrolled`, and later GD-3's insurgency, begin from play.
 - The won riot no longer damages a building. The write in `_eff_riot` is deleted.
 - The lord is told, at a rider's pace, and the player's sheet lists the towns that do not answer him, and what each asked for.
 
@@ -207,7 +221,7 @@ soldiers were there to put it down.**
 
 **What changes.**
 - `world_q.riot_place`: hungry *now*, one rising for each hunger, and only on a petition refused or ignored. The game already records an ignored petition
-  (`petition.ignored`), so nothing new is stored. The same twenty-season memory also lets crowds leave home long after they are fed (`uprooted`), against
+  (`petition.ignored`, one season after it is filed), so nothing new is stored. The same twenty-season memory also lets crowds leave home long after they are fed (`uprooted`), against
   ED-SE-0076 ("only when hungry, homeless or in danger"); it should ask about hunger now too.
 - The odds: soldiers present count against a riot, walls do not (`_garrison_term` reads men under arms), and a riot is a `routine` act, not a `demanding` one. Worked out
   exactly for the 54 populations: the middle one then fails 65% of the time, and one of the 54 stays past 80% (82%). That one is measured again when built. Walls keep their use against armies.
@@ -283,8 +297,8 @@ I also found a hole. The game counts as "settled" only a province that still has
 A conqueror can therefore shorten the way to peace by burning towns. In seed 1, with everyone acting, three towns were razed in the first season and a fourth in the second.
 
 **Earlier rulings.**
-- Jordan, R21: the game "ends by ushering in an era of peace and stability"; R28: it then ends for certain. GD-1: control of the peninsula "is the sole victory condition", over "all 15 territories".
-- Jordan, R30: when peace comes the game "ends for everyone and each ending is told from where that person stands; no verdict of won or lost". R31: a settled war whose prisoners a court sentenced is over only if both sides accepted the
+- R21 and R28, as recorded from Jordan: the game "ends by ushering in an era of peace and stability", and then for certain. GD-1: control of the peninsula "is the sole victory condition", over "all 15 territories".
+- R30, which Jordan accepted: when peace comes the game "ends for everyone and each ending is told from where that person stands; no verdict of won or lost". R31: a settled war whose prisoners a court sentenced is over only if both sides accepted the
   sentences in the terms. Both are marked as owed.
 - Older design disagrees with itself. The victory document and the strain document: "**No shared loss. No fade to black.** Every crisis becomes a new chapter", with one true end, after "a decade of complete failure". The campaign
   document: a shared loss when the world's fabric fails. No ruling settles it (`proposals/2026-12-23-content-and-events/11_geography_and_threadwork.md:139,207` looked and found none; so did I).
