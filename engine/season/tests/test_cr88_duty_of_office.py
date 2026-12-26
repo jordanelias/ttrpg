@@ -73,7 +73,7 @@ def _war_q(*on) -> Question:
 
 
 def _docket_q(p, *on) -> Question:
-    """`_war_q(*on)` ABOUT A `case.opened` CLAIM `p` HOLDS (B27.31): `determine` forms only on a matter its judge holds docketed, the question being about the claim of its docketing."""
+    """`_war_q(*on)` ABOUT A `case.opened` CLAIM `p` HOLDS : the question is about the claim of a docketing."""
     p.ledger.append(Claim("c_docket", p.id, "rec:case", "case.opened", 1, -1, "firsthand", 100, "own"))
     return dataclasses.replace(_war_q(*on), about="c_docket")
 

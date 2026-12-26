@@ -22,7 +22,7 @@ from ..boot.realm import place_person, seed_seat_news
 from ..state.carriers import Act, Claim, Event, Office, Record, Tenure, View
 from ..decision import opening_set
 from .test_cr56_matter_stamped import _witnessed
-from .test_u7_remit import DUKE, JUDGE, OUTSIDER, _determine, _fold, _kinds, _requisition, _world
+from .test_u7_remit import DUKE, JUDGE, OUTSIDER, _determine, _fold, _kinds, _open, _requisition, _world
 from .test_in45_carry import _carry
 from ._gov_fixtures import give_by_hand
 from ..data.matrix import WriteClass
@@ -415,3 +415,89 @@ def test_a_seat_over_no_council_of_the_land_neither_grants_nor_dismisses(monkeyp
     out = _fold(w, d, Act(id="dt_h", actor=RECEIVER, verb="determine", via="off_house", payload={"subject": OWNER}))
     assert "determine.refused" in _kinds(out), _kinds(out)
     assert world_q.docketed(w, OWNER) and not any(r.kind == "resolution" for r in w.records.values())
+
+
+def test_a_waiting_request_holds_up_no_charge_against_its_maker():
+    """HEAR/2: a petition accusing a man whose own request for a count is waiting takes his place on the docket; his request leaves it and is answered, so he may ask again. CONTROL: a second request does
+    not displace the first."""
+    w, d = _owner_files()
+    assert _kinds(_fold(w, d, _carry("c1", actor=OWNER, subject=PETITION))) == ["petition.carried"]
+    for rid, about in (("pet_2", "S"), ("pet_acc", OWNER)):
+        assert _kinds(_fold(w, d, Act(id=f"file_{rid}", actor="p_low", verb="petition", payload={"record": rid, "subject": about, "to": DUKE, "from": "S"}))) == ["petition.filed"]
+    assert world_q.docket_holds(w, OWNER, "pet_2") and not world_q.docket_holds(w, OWNER, "pet_acc") and not world_q.docket_holds(w, OWNER)
+    assert _kinds(_fold(w, d, _carry("c2", actor="p_low", subject="pet_acc"))) == ["petition.carried"]
+    item, = world_q.docketed(w, OWNER)
+    assert item[world_q.DOCKET_PETITION] == "pet_acc" and world_q._council_done(w, PETITION)
+    assert world_q.docket_holds(w, OWNER)
+
+
+def test_a_judge_opens_a_case_on_a_man_whose_request_is_waiting():
+    """HEAR/2: the other route, `open_case`: refused as a second case on one docketed matter before; now the case is opened, holds the docket alone, and a second case is still refused."""
+    w, d = _owner_files()
+    assert _kinds(_fold(w, d, _carry("c1", actor=OWNER, subject=PETITION))) == ["petition.carried"]
+    assert _kinds(_fold(w, d, _open("oc1", subject=OWNER))) == ["case.opened"]
+    item, = world_q.docketed(w, OWNER)
+    assert item[world_q.DOCKET_PETITION] is None and item[world_q.DOCKET_CASE] in w.records
+    assert _kinds(_fold(w, d, _open("oc2", subject=OWNER))) == ["case.refused"]
+
+
+def _before_the_duke(monkeypatch):
+    """The owner's request is before a fired sitting of the Duke's council, and the Duke also holds a bench over the house the owner stands in (`off_house`), which can hear no request for the town."""
+    w, d = _owner_files(**JUDGE)
+    assert _kinds(_fold(w, d, _carry("c1", actor=OWNER, subject=PETITION))) == ["petition.carried"]
+    w.dates["dt"] = {"id": "dt", "venue": "D", "holder": "off_duke", "due_at": w.tick, "fired": True}
+    world_q.docketed(w, OWNER)[0]["date"] = "dt"
+    w.offices["off_house"] = Office("off_house", "off_house", "Hh", ["determine"], faction="Valorsmark")
+    w.offices["off_house"].scope_rung = "Hh"
+    w.add_tenure(Tenure("t_house", DUKE, "off_house", "hold", since=0))
+    return w, d
+
+
+def test_a_judge_is_offered_the_ruling_whatever_is_first_on_his_mind_and_only_through_the_seat_that_can_give_it(monkeypatch):
+    """HEAR/2: the question the Duke answers is about something else altogether; the request before him is still his to determine, on its own paper, through the council's seat and not through his house bench.
+    CONTROL: with the request off the docket nothing is offered."""
+    import dataclasses
+    w, _ = _before_the_duke(monkeypatch)
+    duke = w.persons[DUKE]
+    duke.ledger.append(Claim("c_other", DUKE, "S", "shortfall:grain", 3, w.tick, "firsthand", 100, "own"))
+
+    def offered():
+        q = dataclasses.replace(world_q.questions_for(w, duke)[0], about="c_other")
+        return [(c.subject, c.operands.get("via"), c.operands.get("hearing")) for c in opening_set(duke, View(DUKE, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "determine"]
+    assert offered() == [(OWNER, "off_duke", PETITION)]
+    from engine.season.decision.questions import aggregate_questions
+    for rule in ("all", "one_per_source"):
+        assert aggregate_questions(world_q.questions_for(w, duke), rule).hearings == ((OWNER, "off_duke", PETITION),), rule
+    world_q.docketed(w, OWNER)[0]["matter"] = None
+    assert offered() == []
+
+
+def test_a_ruling_lands_on_the_matter_the_judge_chose(monkeypatch):
+    """HEAR/2: the Duke chose to rule on the owner's request, and before the sitting a charge took its place on the docket: the ruling is refused, the man is bound to nothing, and the charge waits. CONTROL: the
+    same ruling chosen on the charge is taken. The refusal closes his ruling on that paper alone, so the charge is still his to rule on in the same season."""
+    from engine.season.data.verbs import refusal_key
+    from engine.season.loop import resolve as _resolve_mod
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
+    w, d = _before_the_duke(monkeypatch)
+    assert _kinds(_fold(w, d, _open("oc1", subject=OWNER))) == ["case.opened"]
+    case = world_q.case_file_for(w, OWNER)
+    snap = w._tenure_snapshot()
+    assert _kinds(_fold(w, d, _determine("dt_old", subject=OWNER, hearing=PETITION)))[-1] == "determine.refused"
+    assert not w._tenure_changes(snap) and world_q.docketed(w, OWNER)
+    assert "matter.determined" in _kinds(_fold(w, d, _determine("dt_new", subject=OWNER, hearing=case)))
+    old, new = (refusal_key("determine", OWNER, {"subject": OWNER, "hearing": paper}, "off_duke") for paper in (PETITION, case))
+    assert old != new
+
+
+def test_a_ruling_is_prompted_by_what_put_its_paper_before_the_room(monkeypatch):
+    """HEAR/2: the Duke was answering a question about something else; his ruling on the owner's request cites the Event that docketed the request. CONTROL: a ruling that names no paper cites nothing of it."""
+    import dataclasses
+    from types import SimpleNamespace
+    from engine.season.loop.resolve import _occasion_ids
+    w, _ = _before_the_duke(monkeypatch)
+    docketed, = (e.id for e in w.log if e.kind == "petition.carried")
+    stamped = world_q.questions_for(w, w.persons[DUKE])[0]
+    q = dataclasses.replace(stamped, source="claim_landed", about="c_other", referents=("S",), classes=tuple(rc for rc in stamped.classes if rc[1] != "Matter"))
+    monkeypatch.setattr(type(w.acts), "scene_of", lambda self, i: SimpleNamespace(occasion=q))
+    assert _occasion_ids(None, w, _determine("p1", subject=OWNER, hearing=PETITION)) == [docketed]
+    assert docketed not in _occasion_ids(None, w, _determine("p2", subject=OWNER))
