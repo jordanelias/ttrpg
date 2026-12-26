@@ -57,6 +57,10 @@ These carry forward workplan v17's rules for a build session, which worked, with
 Every reviewer, the critic inside a card's close and the readers at a wave's end alike, runs on the top judging tier
 of that section, at extra effort or higher.
 
+**The person who has not seen the code.** Where a card or the plan's own test asks for one, it is a fresh session
+given only the page a player would see, and nothing of the code or this plan. Jordan playing it is welcome and not
+required.
+
 **Trials already made.** The sessions that took decisions B, C and D kept their trial patches and scripts, on
 branches `claude/rulings-b-1798319027`, `claude/rulings-c-1798319027` and `claude/rulings-d-1798319027` under
 `open_rulings/trials/`. A card that rests on one of those decisions reads its trial before starting. They are
@@ -100,7 +104,9 @@ happens in one arm shows nothing: every run is read beside its control.
 - **Does.** Before any session starts: allocates, in `references/id_reservations.yaml`, a block of ledger ids for each
   wave and writes the block on each card's message, so no build session allocates; records each of the forty-two
   decisions, as the critic left it, as a ledger row marked decided on delegation and reversible by Jordan; closes
-  pull requests 893 (replaced by this plan) and 909 (see MATERIALS); retires v17 with its row in `references/restructure_ledger.md`; and edits the part of
+  pull requests 893 (replaced by this plan) and 909 (see MATERIALS); writes the row that supersedes ED-WR-0025 item 1
+  (the levy's leave; part 3, section 3) and the row that says riot over wrongs other than hunger (ED-WR-0024) is
+  replaced by refusal; retires v17 with its row in `references/restructure_ledger.md`; and edits the part of
   `skills/methodology-execute/SKILL.md` that names v17's paths so that it names this plan's.
 - **Run.** `python tools/validate_ed_citations.py` passes on the tree with the new rows.
 - **Wrong if.** Any card later cites a ruling by a row of a file that is not on `main`.
@@ -378,6 +384,10 @@ re-recorded until point 1.
   says**); ED-MB-0018 (being fought on two sides is worse than half); decision A9, step 1. Decision A gives itself
   "medium to low" on the rule in full and calls it "a direction to build in and not a thing to ship".
 - **Rows.** `WAR-008`, `WAR-015`, `WAR-044`, `WAR-103`, `WAR-104`. **Moves:** yes, every stored battle, when it lands.
+- **If the gate cannot be passed.** If it still fails at point 2 with the keeping of a line brought forward, the
+  track stops and Jordan is told. EVEN SIDES, ARMS and DUELS land regardless. RESERVES, GROUND, FRONT, RANKS and BATTLE
+  TIDY wait, and SWITCHES leaves only the commanders' setting open. Finishing the cell-by-cell rolling Jordan ordered
+  (ED-MB-0167) waits with it.
 - **If it is late.** Point 1 does not wait for it. Its stored results are re-recorded at whichever point follows its
   landing. TOWN WALLS and what follows it run on the battle as it stands on `main`.
 

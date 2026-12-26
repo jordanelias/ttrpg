@@ -71,7 +71,8 @@ answered by deleting the thing that can be wrong without cost, or is dropped in 
   does not start, two ways of normalising discipline, three sibling checks that pass by two rules, a constant typed
   where its name exists.
 - **Run.** The battle and duel lanes, and the stored tables' own export checks, identical before and after.
-- **Waits for.** RANKS.
+- **Waits for.** RANKS; so it waits with the battle track if UNIT SIZE's gate stops it, and then takes only the rows
+  that touch nothing the gate holds back.
 - **Rows.** `WAR-060`, `WAR-061`, `TOOL-005`, and part 7 under BATTLE TIDY. **Moves:** no.
 
 ### TOOLS · one session · L
@@ -97,12 +98,14 @@ answered by deleting the thing that can be wrong without cost, or is dropped in 
 - **Rows.** Part 7, under RECORDS. **Moves:** no.
 
 ### LAST WORD · the coordinator, with Jordan · S
-- **Does.** Four things. (1) **The plan's own test** (part 1, section 2) is played by someone who has not seen the
-  code, and what they said is written down as they said it. (2) **Threadwork**: before the nine are counted, Jordan is
+- **Does.** Four things. (1) **The plan's own test** (part 1, section 2) is played by a fresh session given only the
+  page, and what they said is written down as they said it. (2) **Threadwork**: before the nine are counted, Jordan is
   told that an older instruction (ED-IN-0413) would delete the thread acts at that count and a later one (ED-IN-0515)
   keeps them as Jordan's, and is asked which; nothing is deleted without Jordan's word. (3) **What v19 did not build is carried
   by name** to the next plan, one line each, from the list below and from LONG PLAY. (4) Point 4.
 - **Carried by name, not built in v19.**
+  - That a person's office, standing and backers do not reach the roll of an argument (`CRT-078`): the next thing a
+    player will notice once courts work, so it is first on this list.
   - Soldiers' pay and arrears, which TRADE's money makes possible.
   - A town raising its own ruler unasked; the new power that rises from land nobody has held for two seasons (GD-3).
   - Larger towns (crowds of twenty heads and not two), which touch levies and battles.

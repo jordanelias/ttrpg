@@ -447,11 +447,11 @@ was collected. Each item is listed once, by the label the file gives it.
 | SIG-1 | COURT | Placed here on the plan's hint, though a later source describes it as signature places. |
 | NEWS/6 | INQUIRY | A lie can be about who did a deed. |
 | CHOOSE/2 | OFFERS | A refusal is remembered into the next season. |
-| WAR/3 sieges | not in v19 | Listed item: sieges, ships, engines and new unit kinds. |
+| WAR/3 sieges | SWITCHES | Besieging is written and off; SWITCHES turns it on once towns defend themselves. Siege engines and the like stay out of v19. |
 | WAR/4 a march needs men | TOWN WALLS | Nobody without men is offered a march. |
-| ARMY/4 | TOWN WALLS | Each power starts with the army written for it. |
+| ARMY/4 | ARMIES | Each power starts with the army written for it. |
 | GOODS/3 a teacher's skill | not in v19 | Dropped by the 26 December list; lessons must first matter (ARGUMENT). |
-| GOODS/4 craft (#909) | GOODS | A smith with ore and timber makes arms. |
+| GOODS/4 craft (#909) | MATERIALS | Closed with pull request 909: the making act turned counted ore into arms, and Jordan's ruling removes the counting; a smithy offers arms where its territory has iron. |
 | PROMPTS/4 (#863) | not in v19 | Tried, with no effect, and by the approval of 25 December nothing inert ships; nothing replaced it. |
 | PROMPTS/7a (#863) | not in v19 | Tried, with no effect, and by the approval of 25 December nothing inert ships; nothing replaced it. |
 | OFFER/3 concealing half | OFFERS | The card settles what is offered and folded away. |
@@ -503,7 +503,7 @@ was collected. Each item is listed once, by the label the file gives it.
 | WR: era and strife residue | RECORDS | Not described; traced and closed or given a card. |
 | GO: the port gate | not in v19 | Listed item: the Godot client and port. |
 | GO: the port is not scheduled | not in v19 | Listed item: the Godot client and port. |
-| M1-053 adds to: ARMY/4 and WAR/3 (section 3) | TOWN WALLS | Missing armies and march-needs-men; the sieges part goes to LAST WORD. |
+| M1-053 adds to: ARMY/4 and WAR/3 (section 3) | ARMIES | Missing armies; a march needs men is TOWN WALLS'; besieging is SWITCHES'. |
 | M2-018 adds to: ARMY/4 | RESERVES | Mainly that nothing ever commits a reserve. |
 | P2-076 adds to: IN (section 4) | THE NINE | The one-seed check behind requirement 1. |
 | P4-029 adds to: PC (section 4) | ARMS | Contact-table certainties go with the remade duel sweep. |

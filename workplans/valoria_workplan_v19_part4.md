@@ -61,7 +61,8 @@ learns which; something follows.**
 - **Notice.** An order says what it orders: go, send, mend, attend, muster, hold. "Your decree was ignored" is said
   when the person ordered has let its time pass, not on the day it was written. Obeying can be seen in the world.
   Silence past the order's time counts as refusal and can cost a post. An order's maker can withdraw it, and it lapses
-  when its maker loses the seat. A king can order their own officers.
+  when its maker loses the seat. A king can order their own officers. A levy on land a deputy or vassal governs is such an order, which they obey,
+  refuse or ignore.
 - **Run.** Three worlds, two seasons: orders by kind, and for each whether it was obeyed, refused or ignored, as the
   giver comes to know it. Today orders say little but "go there" or "send grain", no order to mend, attend or muster
   is ever given, no record carries an order's kind so nothing can say whether it was obeyed, and the rule for silence
@@ -178,6 +179,8 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
   one. Control: the tree after RESERVES.
 - **Owns.** `modules/mass_battle/orderofbattle.py::APPROACH_ROWS`; `massbattle.py::_run_and_grade`;
   `orchestration.py::_pair_reads`; `battle_loop.py`, the part that removes the broken.
+- **Wrong if.** More battles are undecided than after RESERVES; anyone gets away from a closed ring; or a unit of
+  fewer than four cells still exists to rout.
 - **Rests on.** A9 steps 3 and 4. **Rows.** `WAR-027`, `WAR-022`, `WAR-109`, `MBS-1`. **Moves:** yes.
 
 ### FRONT · track: battle, after GROUND · L
@@ -210,6 +213,9 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
 - **Owns.** `modules/mass_battle/hierarchy/units.py::close_ranks`, `::ROLE_INSTRUCTION_PRIMITIVES`; `config.py`: the
   support settings and the killing figure; `battle_loop.py::run_battle` (the shock of being surrounded reads the share
   of the army's men lost that tick, as Jordan ruled).
+- **Waits for.** FRONT; ARMS lands before this card's last fitting of the killing figure.
+- **Wrong if.** A deep unit hits harder as well as lasting longer; equal pikes still stand until night; or the
+  loser's losses, flight included, fall outside 10 to 20 in 100 for equal foot.
 - **Rests on.** A9 steps 7 to 10; ED-MB-0165 to 0170. The killing figure is fitted twice, at UNIT SIZE and here, by
   decision A9's own reasoning.
 - **Rows.** `WAR-045`, `WAR-046`, `WAR-049`, `WAR-050`, `WAR-051`, `WAR-052`, `WAR-111`, `WAR-093`, `WAR-110`.
@@ -225,6 +231,8 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
   `modules/mass_battle/core/contact_table_data.py` only by its exporter; `modules/mass_battle/equipment/armour.py`;
   `modules/mass_battle/troop_types/troops_data.py` (light horse gets a matchup row of its own).
 - **Waits for.** WOUNDS (the duel code it measures); before RANKS' last fitting, as decision A9 asks.
+- **Wrong if.** For any weapon the share felled rises with heavier armour; or mending the table makes a duel between
+  named people come out differently (the duel's own stored results must not move).
 - **Rests on.** A9's note on older findings; V1 row 24. A plain fault: a ruling is not needed to say armour should
   not make a dagger deadlier.
 - **Rows.** `WAR-034`, `WAR-078`, `WAR-080`, `WAR-081`, `WAR-108`, `WAR-128`. **Moves:** yes.
@@ -241,6 +249,9 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
   `queries/world_q.py::challenge_open`, `::challenge_declined_by`; `seam/wrappers/combat.py::fight_estimate`,
   `::scene_outcome`; `queries/person_q.py::held_against`.
 - **Waits for.** WOUNDS (same file), FORMS (the terms of a challenge).
+- **Wrong if.** A decided duel leaves both fighters holding a fresh wrong against the other; the odds shown say
+  "undecided" for a fight in which one side is beaten down more than half the time; or more than half of challenges
+  are still laughed off with no reason given.
 - **Rests on.** D12 line 1 (a decided duel closes the quarrel; a fresh wrong may open a new one); ED-IN-0336; A-125.
 - **Rows.** `DUEL-003`, `DUEL-004`, `DUEL-005`, `DUEL-009`, `DUEL-016`, `DUEL-021`, `DUEL-024`, `DUEL-026`.
   **Moves:** yes.
@@ -266,8 +277,8 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
   lists at each stop. Today, as the King, the list is 1,243 to 3,232 rows and "answers something" is empty every time.
   After: "waiting on you" is never empty in a season when somebody wrote to, visited or petitioned you, and never over
   about a dozen. Control: the unchanged tree. Then **the plan's own
-  test**, first played here: a person who has not seen the code plays the season and says what they tried, what came
-  of it and why.
+  test**, first played here: a fresh session given only the page plays the season and says what they tried, what
+  came of it and why.
 - **Owns.** `harness/play_surface.py` (the page, the account, names in place of codes; the seated person is asked
   last); `decision/sheet.py::situation`, `::portents`; `rosters.yaml: occasion_answers`, one mark on the rows where
   the occasion is a person's asking; one new reading, who is here as the character knows.
@@ -279,7 +290,7 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
   fill it), sections 4.3, 4.4 and 4.6 of `proposals/2026-12-26-detail-and-playability.md` (whom first, then what; the digest;
   pursuits in words: recommendations, taken here, screen only); ED-GO-0010 (the view is exempt from the wait on the count; the engine's port is not planned
   here).
-- **Rows.** `SEAT-011`, `SEAT-015`, `SEAT-017`, `SEAT-018`, `SEAT-019`, `SEAT-020`,
+- **Rows.** `SEAT-015`, `SEAT-017`, `SEAT-018`, `SEAT-019`, `SEAT-020`,
   `SEAT-021`, `SEAT-022`, `WLD-020`, `PLAY-25`. **Moves:** no world's results; the seat's own stored pages do.
 
 ### ENDING · track: seat, a third session · M
@@ -311,6 +322,8 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
 - **Owns.** `loop/effects_information.py::_argued`, `::_eff_argue`; `seam/wrappers/sigma.py::
   believed_proceeding_odds`; `seam/wrappers/pool.py::skill_score`; the `argue_backstep` value, deleted.
 - **Waits for.** OWN DEED.
+- **Wrong if.** A want the speech never touched moves after an argument; everyone still believes the same chance; or
+  outlooks across the realm drift together over twelve seasons.
 - **Rests on.** D12 line 5 (A-142, A-143, A-81); V2 row 5.
 - **Rows.** `KNOW-001`, `KNOW-003`, `KNOW-004`, `KNOW-022`, `KNOW-045`, `KNOW-069`, `CHO-010`. **Moves:** yes.
 
@@ -334,16 +347,14 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
 accusation goes to a court.**
 - **Notice.** A crime is reported by whoever saw it. An investigator can find a suspect they did not already know of.
   Questioning is among an inquiry's acts. Older crimes leave a trail as well as the newest. A lead not followed is
-  marked as lapsed. A prisoner can confess only to what they did, never to something they merely heard of. A look that
+  marked as lapsed. (That a prisoner confesses only to what they did is ARREST's, in wave 2.) A look that
   was refused leaves no false belief that the thing is not there.
 - **Run.** The inquiry scenario, twelve starts: today a player told the culprit solves 5 of them, any conclusion about
   any crime closes the case, and questioning is not among its acts. After: the case closes only on its own crime, and
   an unaided investigator names the right person in at least a third. Then by hand the whole chain, ending in COURT's
-  second part. And one prisoner questioned about a killing they only heard of: today the confession is accepted.
-  Control: the unchanged tree.
+  second part. Control: the unchanged tree.
 - **Owns.** `harness/scenarios.py::inquiry_ending`, `CUT_A_VERBS`; `verb_table.yaml`: `research`, `interview`,
-  `examine`; `epistemic.py::trail_of`; `loop/effects_information.py::_founded_confession`;
-  `queries/world_q.py::leads_named`; the stamps for a reported crime and a lapsed lead in
+  `examine`; `epistemic.py::trail_of`; `queries/world_q.py::leads_named`; the stamps for a reported crime and a lapsed lead in
   `queries/world_q.py::questions_for`; `WORLD_ONLY_STEMS` in `data/requires.py`; the `surveil` row of
   `rosters.yaml: observation_terms`.
 - **Waits for.** COURT.
@@ -351,7 +362,7 @@ accusation goes to a court.**
   fail (refused interviews rise).
 - **Rests on.** The coordinator's requirement that one card own inquiry to accusation; v17's unbuilt CLM-3 (clues),
   carried here.
-- **Rows.** `KNOW-006`, `KNOW-015`, `KNOW-026`, `KNOW-029`, `KNOW-034`, `KNOW-038`, `KNOW-062`, `KNOW-072`, `CRT-007`,
+- **Rows.** `KNOW-006`, `KNOW-015`, `KNOW-026`, `KNOW-029`, `KNOW-034`, `KNOW-038`, `KNOW-062`, `KNOW-072`,
   `CRT-121`, `REC-033`. **Moves:** yes.
 - **Checked against the code** (one reader, by reading, nothing run): of the rows first given to this card four are
   already gone and are dropped in part 6 with what was seen (`CRT-090`, `CRT-106`, `CRT-107`, `KNOW-047`).
@@ -388,6 +399,8 @@ accusation goes to a court.**
   the same worlds with the use condition removed.
 - **Owns.** `loop/effects_information.py::_eff_forge`; `verb_table.yaml`: `forge`; `queries/world_q.py::papers_held`;
   `data/fixtures.py`: `obstacle_ceiling` as it hides a forgery's quality.
+- **Wrong if.** Forging stays above a tenth of all acts; a better forgery is found out as easily as a poor one; or
+  nobody forges at all in three worlds over four seasons.
 - **Rests on.** A decision taken here, by the plan's own rule for standing questions (CLAUDE.md §0): the tree limits
   every other written act to five a season, so forging is limited the same way, and offered only where the forger
   holds a paper to copy and a person to show it to. Reversible by Jordan.
@@ -405,7 +418,7 @@ accusation goes to a court.**
   of iron is richer for it; a town cut off by war goes short and says why; at least one person in each world forbids,
   taxes or agrees a trade. Control: the same worlds with trade stopped everywhere.
 - **Owns.** `modules/settlements/larder.py` (the movement that exists, extended to wood, iron and money);
-  `queries/world_q.py::price_of`; in `rosters.yaml`: `amount_shares`, `price_base`, `store_spoil`;
+  `queries/world_q.py::price_of`; in `rosters.yaml`: `price_base`, `store_spoil` (LEVY owns `amount_shares`);
   `loop/effects_economy.py::_eff_exchange`; `loop/effects_shared.py::_scaled`; `verb_table.yaml`: `exchange`,
   `transfer`.
 - **Waits for.** MATERIALS, LEVY, SUPPLY (a levy and an army's keep draw on the same stores).
@@ -450,7 +463,6 @@ accusation goes to a court.**
 | `npc_decider_roles` | `data/fixtures.py` | **on**, by RESERVES | commanders choose at a lull |
 | `crisis_arm` | `data/fixtures.py` | **on as a draw**, with its obstacle set so that a crisis of faith fires in three worlds over four seasons | the crisis of faith is a ruled trait; it sits off only because, drawn at the first number tried, none fired |
 | `rival_gain` | `data/fixtures.py` | **on**, at the smallest value at which a planted rivalry changes one first choice in MEASURE's reading; otherwise **deleted** | Jordan, 7 December: "don't ship at 0 weighting for stuff" |
-| `telling_privacy` | `data/fixtures.py` | **deleted** | it no longer reaches computed play: a computed telling carries its own confidence (`KNOW-070`) |
 | `ORDER_OBEY` | `modules/mass_battle/config.py` | on or deleted by the same test | |
 | `fatigue.carry` | `references/troops.yaml` | **on**, by ROAD AND HOME | decision A5 |
 | the scruple (`refusal_axis`) | `decision/options.py::scruple` | **on**, with its number set so that a refusal on principle is seen in three worlds | a ruled trait ("he will not lie"); requirement R-06 asks for it |
@@ -459,10 +471,29 @@ accusation goes to a court.**
 | `larder_walk`'s unused arm | `data/fixtures.py` | deleted | ED-SE-0097 and 0098 superseded it |
 | upkeep | `data/fixtures.py`: `upkeep_lead` | deleted | no coin |
 
+- **Nine more that sit at their off value**, each read by something. This plan's reading of each; SWITCHES confirms it
+  by the same test or says why not.
+
+| setting | as shipped | this plan's answer |
+|---|---|---|
+| `sworn_bond` | 0.0 | a weight: on at the smallest value that changes one first choice, else deleted |
+| `scruple_temperature` | 0.0 | on, with the scruple |
+| `self_told_floor` | 0.0 | on or deleted by TELLING's reading |
+| `tension_goals` | empty | on: the drawn quarrel's goal rows, with FIRST QUARRELS |
+| `territory_yield_scale` | empty | on or deleted with SITES' cards that harm fields |
+| `wear_draw` | off | deleted by FIELDS, which ends field wear |
+| `season_endurance` | 0 | settled by FIELDS, which turns the year on |
+| `combat_wounded_above` | none | settled by WOUNDS |
+| `scar_excludes_actor` | off | a choice between two rules, not a switch: stays, and the row says so |
+
+- **Not on this table.** `telling_privacy` is among the rows the ledger lists as Jordan's (ED-IN-0515) and stays as
+  it is.
 - **Owns.** The rows above in `data/fixtures.py`, each with the function that reads it.
 - **Waits for.** AIMS, FORMS, RESERVES, TOWN WALLS.
-- **Wrong if.** Any setting on this list is still present and off at point 3.
+- **If UNIT SIZE's gate has stopped the battle track**, only the commanders' setting is left open, and the card
+  says so.
+- **Wrong if.** Any other setting on these lists is still present and off at point 3.
 - **Rests on.** CLAUDE.md §0.2 (Jordan, 14 December: a setting with a justification is on; one without is deleted);
   ED-IN-0569 ("don't ship at 0 weighting for stuff").
-- **Rows.** `CHO-023`, `CHO-014`, `WAR-105`, `WAR-062`, `KNOW-070`, `FOOD-020`, `WLD-059`, `CHO-058`, `PLAY-26`.
+- **Rows.** `CHO-023`, `CHO-014`, `WAR-105`, `WAR-062`, `FOOD-020`, `WLD-059`, `CHO-058`, `PLAY-26`.
   **Moves:** yes.

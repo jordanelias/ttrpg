@@ -19,23 +19,25 @@ checks made by running the game.
 
 ## 1. For Jordan
 
-### What the game will do afterwards that it does not do now
+This page stands alone. Everything after it is for the people who build.
 
-Today the game runs, repeats exactly from a seed and breaks none of its own rules, and very little in it leads to the
-next thing. Four waves change that, in this order.
+### What you will notice after each wave
 
-**After the first wave, what is measured can be believed.** Nine faults spoil every reading taken after them, so they
-go first. People stop throwing away their own aims to use up their letters (today about half of all aims are gone
-after one season). A town is no longer "occupied", and open to seizure or burning in peacetime, because one member of
-another house lives there. An agreement that is accepted is in force. A case names the court that will hear it. A
-starving crowd knows that it is itself hungry. Two hundred soldiers no longer take ten thousand farmers off the
-fields. A war passes to the heir of whoever declared it instead of standing open for ever. Two equal armies fight an
-even battle whichever is handed to the battle first, and three thousand men do not win by being cut into six units.
-Rulers stop offering only homage: the kind of agreement, challenge or decree is chosen for a reason, and never by its
-place in a list.
+**Wave 0: nothing in play.** The tools are made ready: the season is made faster with identical results, a battle
+test bench of nine historical battles lands, and the first long game is run on the game as it stands, to be the "not
+yet" that everything later is measured against.
 
-**After the second wave, things lead to the next thing.** One card owns each whole chain, from its beginning to its
-end:
+**After wave 1, what is measured can be believed.** Nine faults spoil every reading taken after them, so they go
+first. People stop throwing away their own aims to use up their letters (today about half of all aims are gone after
+one season). A town is no longer open to seizure or burning in peacetime because one member of another house lives
+there. An agreement that is accepted is in force. A case names the court that will hear it. A starving crowd knows
+that it is itself hungry. Two hundred soldiers no longer take ten thousand farmers off the fields. A war passes to the
+heir of whoever declared it instead of standing open for ever. Two equal armies fight an even battle whichever is
+handed over first. Rulers stop offering only homage: the kind of agreement, challenge or decree is chosen for a
+reason, never by its place in a list. *One more was meant for this wave and may come late or not at all: that the
+same men do not win by being cut into more units. See "least certain" below.*
+
+**After wave 2, things lead to the next thing, and you can read them.** One line of work owns each whole chain:
 - a hungry town asks for the one thing that would help, and its lord grants, refuses or stays silent, and is heard to;
 - a town refused may stop answering its lord, or rise; a rising is won, put down or bought off, and ends;
 - a wrong goes to a court on a named day, everyone concerned is told, the accuser speaks, and the sentence fits the charge;
@@ -43,57 +45,80 @@ end:
 - a war names what it wants, is fought by armies against towns that defend themselves, and ends in a peace on paper;
 - after a death, a defeat or a lost town, the heirs, the beaten and the lord are told and have something to do about it.
 
-Around those, your rulings of 26 December are built: food comes from arable land, the year and the weather, and the
-harvest is set again and proved over ten seasons; wood and iron are levels of a territory read on the map; every
-leader has officials under them, a territory's office judges local matters so that only the serious climbs, and each
-settlement has one representative. Also: lords can feed armies abroad, wounds mend a step a season, people join
-houses by asking, new people of name are raised to empty posts, what people want for themselves counts, what is said
-can be read as a sentence, the wait after Continue falls by about two thirds, and the player is offered what their
-character believes they can do and told what was short when refused.
+Your rulings of 26 December are built here: food comes from arable land, the year and the weather; wood and iron are
+levels of a territory read on the map; every leader has officials under them, and a territory's office judges local
+matters so that only the serious climbs. What people say can be read as a sentence. The wait after Continue falls by
+about two thirds. A refusal says what was short. You see what waits on you, and each official's line.
 
-**After the third wave, the world has troubles of its own and they end.** Each world opens with one old quarrel.
-Goods and money move between settlements, and each shows why it is rich or poor.
-Weather, sickness, torn ground and foreign envoys arrive as cards nobody in the realm causes. An unanswered wrong and
-a fresh outrage together prompt somebody to act; a grant taken back is answered; the person talked about hears of it;
-soldiers kept too long ask to go home. Battles end because nobody fresh is left to put in front, and commanders send
-in reserves. The player chooses whom first and then what, reads a digest of what concerns them, and starts from a page showing
-the place they are in, what waits on them, what calls for them and what they want. Every ending is told from where
-the person stands.
+**After wave 3, the world has troubles of its own and they end.** Each world opens with one old quarrel. Weather,
+sickness, torn ground and foreign envoys arrive as cards nobody in the realm causes. An unanswered wrong and a fresh
+outrage together prompt somebody to act. Goods and money move between settlements, and each shows why it is rich or
+poor. An order is obeyed, refused or ignored, and something follows. You choose whom first and then what, read a
+digest of what concerns you, and start from a page showing the place you are in. Every ending is told from where the
+person stands.
 
-**After the fourth wave, we know how a long game goes.** Nobody has yet run past the fourth season with everyone
-acting. Section 5 says how and when that will be seen. The nine requirements are read again, and the plan's own test
-(section 2) is played.
+**After wave 4, we know how a long game goes.** Nobody has yet run past the fourth season with everyone acting. The
+long game is run at every point; the nine requirements are read by running them; and a fresh session given only the
+page plays a season and says what it tried, what came of it and why.
+
+### What is least certain
+
+1. **Battle.** The rule decided on your behalf for what breaks a unit and an army fails its own test in its own
+   trial, and its author calls it a direction to build in and not a thing to ship. So it has a gate: nothing of it
+   lands until the same men in six units against three win between 35 and 65 times in a hundred. If the gate cannot be
+   passed even with later work brought forward, the battle track stops and you are told. Six later cards wait behind
+   it, and so does finishing the cell-by-cell rolling you ordered. The even fight between equal armies, the armour
+   table and duels land regardless. Nothing outside battle waits for it.
+2. **Four cards rest on rulings you made on 26 December that nobody has trialled:** food (FIELDS), wood and iron
+   (MATERIALS), officials (OFFICIALS), and the levy as now recast (LEVY). Each takes its first reading before it
+   edits anything, and that is where a wrong card will show.
+
+### What was reversed or replaced
+
+- **The levy.** On 12 December a decision made on your behalf kept the rule that a lord needs a council's leave to
+  take grain. In play no council ever gives it: every levy is refused, so lords' stores only run down and no army
+  can be fed abroad. This plan reverses that decision: a lord takes from land they hold and govern without leave,
+  and a counted vote of Parliament is kept for land that is not theirs. You may put it back. [ED-WR-0025, item 1]
+- **Weather and the harvest.** Your November answer gave four grades of weather and let a steward's skill bear on the
+  harvest. Your ruling of 26 December (arable land, the year, and good, ordinary or bad weather; "we don't need to
+  know about corn breeds or soil conditions") is later, and FIELDS builds it: three weathers, no wearing out of
+  fields, and no steward's skill in the harvest. [A-54; ED-SE-0106]
+- **The counted chain of ore and timber**, and the smith's making act that waited on it, are deleted by your ruling
+  that some territories simply have lots of wood or iron. [ED-SE-0105; pull request 909 is closed]
 
 ### What is asked of you
 
-1. **Adoption.** A yes or no to this plan once the critic has read it. On yes, v17 is retired in the same commit.
-2. **One word at each of four points** (section 4). The first wave changes results you have seen: which towns fall on
-   day 1, who wins which battle, how hungry the realm is, which agreements exist. Every re-recording of stored results
-   is gathered at the end of a wave and shown to you as a short page of before and after. Nothing is re-recorded
-   without your word.
-3. **Two answers the plan would be better for, and does not wait on.** Both are open with you from the report that
-   came with your rulings of 26 December; the plan builds what that report recommends and marks it. *Where does a
-   settlement's money come from?* Built: people pay, and trade moves it. *When a town loses people, should its
-   harvest shrink?* Built: yes, as one named state, "short of hands".
-4. **Nothing else is required.** The critic found no question that only you can answer. The forty-two decisions stand
-   until you reverse one. Section 6 lists the few whose reversal would change the game most, and the values that were
-   guessed and are yours to correct.
-5. **One thing to hear before it happens.** An older instruction (ED-IN-0413) says the threadwork acts are deleted
-   when the nine requirements are counted, unless revived; a later one (ED-IN-0515) keeps them as yours. This plan
-   deletes nothing of threadwork. The last card asks you before the count is taken.
+1. **Adoption: yes or no.** On yes, the present plan (v17) is retired in the same commit.
+2. **One word at each of four points**, one at the end of each wave from 1 to 4. The waves change results you have
+   seen: which towns fall on day 1, how hungry the realm is, which agreements exist, who wins which battle. At each
+   point you are shown a short page of before and after, and nothing stored is re-recorded without your word.
+3. **Two open questions.** The plan builds the recommended answer to each and marks it, so neither holds anything up.
+   - *Where does a settlement's money come from?* Recommended and built: people pay, and trade moves it; a town that
+     cannot pay still eats and goes into debt.
+   - *When a town loses people, should its harvest shrink?* Recommended and built: yes, as one named state, "short of
+     hands".
+4. **One thing to hear before it happens.** An older instruction would delete the threadwork acts when the nine
+   requirements are counted; a later one keeps them as yours. This plan deletes nothing of threadwork, and the last
+   card asks you before the count is taken. [ED-IN-0413; ED-IN-0515]
+
+Nothing else is required. The forty-two decisions taken on your behalf stand until you reverse one; section 6 lists
+the few whose reversal would change the game most, and the values that were guessed and are yours to correct.
 
 ---
 
 ## 2. What success is
 
-**First measure, in a player's terms.** A person who has not seen the code is seated as someone with a small office
-in a town with several named people, plays one season from the page, and can then say: what they tried, what came of
+**First measure, in a player's terms.** A fresh session, given only the page a player would see and nothing of the
+code or this plan, is seated as someone with a small office in a town with several named people, plays one season,
+and can then say: what they tried, what came of
 it, and why it failed where it failed. Over the following seasons, without being told where to look, they can point to
 one thing another person did *because of* what was done to them, and to one trouble that began and one that ended.
-The same three things are read from the record of three worlds with nobody playing.
+The same three things are read from the record of three worlds with nobody playing. Jordan playing it is welcome
+and not required.
 
 Each part has a reading that says "not yet" today:
-- *forms a plan and carries it out*: the offer shows only what the character believes possible (card OFFERS);
+- *forms a plan and carries it out*: the offer shows only what the character believes possible (card OFFERS), and
+  what waits on them (card WAITING);
 - *can read why it failed*: no refusal reaches a player without what was short (REFUSALS; today a refusal is an event name);
 - *other people answer what was done to them*: the share of acts that follow from another person's act, read by the
   measure built on card MEASURE (today between 0 and 36 in 100 for four leading people, `CHO-007`);
@@ -120,7 +145,7 @@ follows each chain by hand on the merged tree before the stored results are show
 |---|---|---|---|---|
 | 0 | be ready to measure | 6 | 4, and the coordinator | first readings on the unchanged tree |
 | 1 | the nine faults that spoil measurement | 11 | 8 | point 1: Jordan's word on stored results |
-| 2 | the chains, the words, the first of the deck | 28 | 12, and the battle track | point 2 |
+| 2 | the chains, the words, the first of the deck | 32 | 13 at most, in three landings | point 2 |
 | 3 | strife, the deck, trade, battle, the seat | 21 | 12 | point 3 |
 | 4 | long play, the nine, tidying | 8 | 6 | point 4, and the plan's own test |
 
@@ -158,41 +183,48 @@ Its rule for what breaks a unit and an army fails its own bar in its own trial, 
 to build in and not a thing to ship. So UNIT SIZE has a gate (the same men in six units against three must stay
 between 35 and 65 in a hundred) and lands only when it passes; if it cannot pass alone, the keeping of a line comes
 forward into it from a later card. The battle track is one session from wave 1 to wave 3 so that this can happen.
-Nothing else in the plan waits for it: TOWN WALLS and what follows run on the battle as it stands if UNIT SIZE is
-late, and point 1 is not held for it.
+RESERVES, GROUND, FRONT, RANKS and BATTLE TIDY wait for it, and one line of SWITCHES; if the gate still fails at
+point 2 the track stops and Jordan is told. Nothing outside battle waits: TOWN WALLS and what follows run on the
+battle as it stands, and point 1 is not held for it. EVEN SIDES, ARMS and DUELS land regardless.
 
 ### Wave 2: the chains, the words they are read in, and the first of the deck
 
-| track | card | the chain or repair | waits for |
-|---|---|---|---|
-| petitions | PLEA | **hunger, to a petition, to an answer or a refusal** | OWN HUNGER, OFFICIALS |
-| petitions | RISING | **a grievance, to a refusal or a rising, to its ending** | PLEA, LEVY |
-| courts | COURT | **a wrong, to a court, to a sentence**: the court sits, hears and closes | COURT NAMED |
-| courts | SENTENCE | the same chain: the sentence follows the charge | COURT |
-| courts | ARREST | the same chain: a warrant reaches someone who can arrest, and an arrest holds | SENTENCE, WOUNDS |
-| offices | OFFICIALS | officials at each rung under a leader; a territory's office that judges local matters; one representative for each settlement | nothing |
-| offices | MOTION | **a plot, to a motion**; a king called to account | OFFICIALS, COURT, SUCCESSION |
-| war | WAR AND PEACE | **a war, to its aim, its peace and its paper** | FORMS, AGREEMENTS, WAR'S HEIRS, TOWN WALLS |
-| aftermath | NEWS | what is announced travels by rider and everyone in the town hears it; a word in passing | nothing |
-| aftermath | AFTERMATH | **a death, a defeat or a lost town, to what the victims and their lord do next** | NEWS, SUCCESSION, WOUNDS |
-| stores | LEVY | a lord can take grain from their own towns, by leave of a body that sits | HEADCOUNT, OFFICIALS |
-| stores | SUPPLY | an army abroad eats from its lord's stores, and goes home unfed | LEVY, FIELDS, TOWN WALLS |
-| land | FIELDS | food is arable land, the year and the weather; storms are mended; towns grow on a year's store; the harvest is set again | HEADCOUNT |
-| land | MATERIALS | wood and iron are levels of a territory, read on the map; the counted chain is deleted | FIELDS |
-| field | TOWN WALLS | every held town is defended by its own people; a person of name is one fighter; a march needs men; armies are written into the world | OCCUPATION |
-| field | ROAD AND HOME | armies that meet on a road fight there; a beaten army goes home; only those who serve are marched | TOWN WALLS |
-| houses | SUCCESSION | news of an empty seat reaches everyone; lands follow the seat; a house's officers contend for an heirless seat | nothing |
-| houses | JOINING | a person joins a house by asking its head; an empty post can be filled by raising someone new | SUCCESSION |
-| people | WOUNDS | a wound mends a step a season; the beaten may be taken prisoner and held by the winner; an agreed duel never kills | nothing |
-| people | OWN DEED | a deed belongs to whoever did it; losing leaves a mark; a ruler's own people come first for posts | WOUNDS (same session) |
-| people | WANTS | each person's own want is about the right person or place, and takes the first turn of their season | OWN DEED, AIMS |
-| words and deck | WORDS | what people say can be read; the chronicle names places and people and follows what led to what | nothing |
-| words and deck | DRAW | the card is chosen before its place, and a fallen card rests | WORDS (same session) |
-| words and deck | FIRST QUARRELS | a world may open with *the family from Skogheim* or *whose walls* | DRAW, AIMS |
-| seat | MEANWHILE | the others choose while the player decides: the wait after Continue falls by about two thirds | SPEED |
-| seat | REFUSALS | every refusal says what was short; what was refused or done is remembered | MEANWHILE |
-| seat | OFFERS | the list shows what the character believes they can do, and nothing they know to be impossible | REFUSALS, FORMS |
-| battle | RESERVES | at each lull every commander may send in a reserve, relieve, press or withdraw | UNIT SIZE, at once |
+Three landings (section 4). "L" is the landing.
+
+| track | card | L | the chain or repair | waits for |
+|---|---|---|---|---|
+| petitions | PLEA | 2 | **hunger, to a petition, to an answer or a refusal** | OWN HUNGER, FIELDS, OFFICIALS |
+| petitions | RISING | 3 | **a grievance, to a refusal or a rising, to its ending** | PLEA, LEVY, TOWN WALLS |
+| courts | COURT | 1 | **a wrong, to a court, to a sentence**: the court sits, hears and closes | COURT NAMED |
+| courts | SENTENCE | 2 | the same chain: the sentence follows the charge | COURT |
+| courts | ARREST | 3 | the same chain: a warrant reaches someone who can arrest, an arrest holds, a confession must be founded | SENTENCE, WOUNDS |
+| offices | OFFICIALS | 1 | a territory's office that judges local matters; households sworn to their leader | nothing |
+| offices | MOTION | 3 | **a plot, to a motion**; a king called to account | COURT, SUCCESSION, PLEA |
+| offices | DEPUTIES | 3 | a leader hands a holding to a deputy; one representative for each settlement | OFFICIALS, JOINING |
+| war | WAR AND PEACE | 2 | **a war, to its aim, its peace and its paper** | FORMS, AGREEMENTS, WAR'S HEIRS, TOWN WALLS, TAKEN TOWN |
+| aftermath | NEWS | 1 | what is announced travels by rider and everyone in the town hears it; a word in passing | nothing |
+| aftermath | AFTERMATH | 2 | **a death, a defeat or a lost town, to what the victims and their lord do next** | NEWS, SUCCESSION, WOUNDS, TAKEN TOWN |
+| stores | LEVY | 1 | a lord takes grain from land they hold, in real amounts, without leave | HEADCOUNT |
+| stores | SUPPLY | 2 | an army abroad eats from its lord's stores, and goes home unfed | LEVY, FIELDS, TOWN WALLS |
+| land | FIELDS | 1 | food is arable land, the year and the weather; storms are mended; towns grow on a year's store; the harvest is set again | HEADCOUNT |
+| land | MATERIALS | 2 | wood and iron are levels of a territory, read on the map; the counted chain is deleted | FIELDS |
+| field | TOWN WALLS | 1 | every held town is defended by its own people; a person of name is one fighter; a march needs men | OCCUPATION |
+| field | TAKEN TOWN | 2 | an army that wins a town is asked whether to keep it | TOWN WALLS |
+| field | ROAD AND HOME | 2 | armies that meet on a road fight there; a beaten army goes home; only those who serve are marched | TOWN WALLS, TAKEN TOWN |
+| field | ARMIES | 3 | armies are written into the world; raising a unit is one order with one roll | TOWN WALLS, REFUSALS |
+| houses | SUCCESSION | 1 | news of an empty seat reaches everyone; lands follow the seat; a house's officers contend for an heirless seat | nothing |
+| houses | JOINING | 2 | a person joins a house by asking its head; an empty post can be filled by raising someone new | SUCCESSION |
+| people | WOUNDS | 1 | a wound mends a step a season; the beaten may be taken prisoner and held by the winner; an agreed duel never kills | nothing |
+| people | OWN DEED | 1 | a deed belongs to whoever did it; losing leaves a mark; a ruler's own people come first for posts | WOUNDS (same session) |
+| people | WANTS | 2 | each person's own want is about the right person or place, and takes the first turn of their season | OWN DEED, AIMS |
+| words and deck | WORDS | 1 | what people say can be read; the chronicle names places and people and follows what led to what | nothing |
+| words and deck | DRAW | 2 | the card is chosen before its place, and a fallen card rests | WORDS (same session) |
+| words and deck | FIRST QUARRELS | 3 | a world may open with *the family from Skogheim* or *whose walls* | DRAW, AIMS |
+| seat | MEANWHILE | 1 | the others choose while the player decides: the wait after Continue falls by about two thirds | SPEED |
+| seat | REFUSALS | 2 | every refusal says what was short; what was refused or done is remembered | MEANWHILE |
+| seat | WAITING | 2 | the player sees what waits on them: pleas, towns that do not answer, each official's line | REFUSALS |
+| seat | OFFERS | 3 | the list shows what the character believes they can do, and nothing they know to be impossible | WAITING, FORMS |
+| battle | RESERVES | 1 | at each lull every commander may send in a reserve, relieve, press or withdraw | UNIT SIZE, at once |
 
 ### Wave 3: strife, the deck, trade, battle, the seat
 
@@ -200,7 +232,7 @@ late, and point 1 is not held for it.
 |---|---|---|---|
 | prompts | STRAWS | the last straw; an answer to a broken grant; the person spoken of; soldiers kept too long; sabotage | RISING |
 | orders | ORDERS | **an order, to its being obeyed, refused or ignored, to what follows** | RISING, FORMS |
-| orders | SWITCHES | every setting shipped off is turned on or deleted; the scruple, the crisis of faith and besieging are turned on | ORDERS, RESERVES, TOWN WALLS |
+| orders | SWITCHES | every setting shipped off is turned on or deleted; the scruple, the crisis of faith and besieging are turned on | ORDERS, TOWN WALLS; RESERVES for one setting |
 | deck | QUARRELS | five more old quarrels, which need a plea that can ask for something | PLEA, FIRST QUARRELS |
 | deck | SITES | cards that harm fields, harbours and landings; three new conditions; a sealed paper from outside | DRAW, FIELDS |
 | deck | ROADS | a card can lengthen journeys for a season | DRAW |
@@ -209,7 +241,7 @@ late, and point 1 is not held for it.
 | goods | BUILDING | new building plans can be drawn; a razed town can be founded again | TRADE |
 | battle | GROUND | armies open 240 metres apart; the broken leave or are taken | RESERVES |
 | battle | FRONT | a unit has one front; men turn to meet an attack | GROUND |
-| battle | RANKS | the fallen are replaced from behind; idle men close round; units relieve one another; losses fitted for good | FRONT |
+| battle | RANKS | the fallen are replaced from behind; idle men close round; units relieve one another; losses fitted for good | FRONT, ARMS |
 | battle | ARMS | the armour table is mended; the roster's open questions | WOUNDS |
 | battle | DUELS | a decided duel closes its quarrel; the odds shown tell the danger; challenges close rightly | ARMS, FORMS |
 | seat | PAGE | whom first, then what; a digest of what concerns you; the place, three lists and the plan | OFFERS, MEANWHILE, NEWS, WANTS |
@@ -250,36 +282,59 @@ Jordan's narrative session of 26 December forced the steps of the written sample
 | a reader can follow what was said | no: speech has no content | WORDS | 2 |
 | Vaynard's understanding of Threads | nothing writes it | not in v19: threadwork is held | none |
 
-**Seventy-four cards.** Each is written out in parts 2 to 5 with: what a player would notice; the one run that shows it and
+**Seventy-eight cards.** Each is written out in parts 2 to 5 with: what a player would notice; the one run that shows it and
 its control; the files it owns; what it waits for; what would show it wrong; the row ids it closes; its size.
 
 ---
 
 ## 4. Side by side, and the four points
 
-**Who owns what.** No two open cards own one file, with five exceptions that every wave must share because nearly
-every rule of the season passes through them: `queries/world_q.py`, `rosters.yaml`, `verb_table.yaml`,
-`decision/options.py` and `data/fixtures.py` (all under `engine/season/`). In those five a card owns named functions
-or named rows, listed on the card, and nothing else in the file. Two cards that need the same function are on one
-track and are built one after the other by one session.
+**Who owns what.** Most files are owned whole by one open card. The files below are shared, because nearly every
+rule of the season passes through them; in these a card owns named functions or named rows, listed on the card, and
+nothing else in the file.
 
-**Order of landing in the five shared files.** Within a wave, cards land in the order of the tables above, top to
-bottom. A session whose turn has not come merges `main` and re-runs its one reading before it asks to land. Generated
-files (`sim_params.json`, `season_registries.json`) are never merged by hand: take either side and re-derive.
+| shared file (under `engine/season/`) | how it is divided |
+|---|---|
+| `queries/world_q.py`, `queries/person_q.py` | by function |
+| `rosters.yaml`, `verb_table.yaml`, `offices.yaml` | by row |
+| `decision/options.py`, `data/fixtures.py` | by function; by setting |
+| `loop/effects_information.py`, `loop/effects_governance.py`, `loop/effects_combat.py`, `loop/matter.py` | by function |
+| `state/gate.py`, `boot/realm.py`, `seam/wrappers/mass_battle.py` | by function |
 
-**Why no more than twelve at once.** Workplan v16 ran 26 lines of work side by side; replayed afterwards, 135 of its 245 merges into `main` conflicted. Twelve sessions on separate tracks, landing in a named order, is the most this plan asks for.
+**Three functions are edited by more than one card, in a fixed order.** `loop/effects_combat.py::_eff_march`: TOWN
+WALLS, then TAKEN TOWN, then WOUNDS, then AFTERMATH. The season pass in `loop/matter.py`: FIELDS, then WOUNDS.
+`queries/world_q.py::questions_for`: every card that adds a prompt owns its own stamp there and nothing else (in wave
+2: OFFICIALS, COURT, PLEA, WAR AND PEACE, AFTERMATH, RISING; in wave 3: STRAWS, TORN GROUND, INQUIRY), landing in
+that order.
+
+**Landings.** Waves 1, 3 and 4 land in the order of their tables, each card when its waits are met. **Wave 2 lands
+in three landings**, because its cards wait on one another across tracks:
+- *first*: OFFICIALS, NEWS, COURT, LEVY, FIELDS, TOWN WALLS, WOUNDS, SUCCESSION, OWN DEED, WORDS, MEANWHILE, and
+  RESERVES if UNIT SIZE has landed;
+- *second*: PLEA, SENTENCE, WAR AND PEACE, AFTERMATH, SUPPLY, MATERIALS, TAKEN TOWN, ROAD AND HOME, JOINING, WANTS,
+  DRAW, REFUSALS, WAITING;
+- *third*: RISING, ARREST, MOTION, DEPUTIES, ARMIES, FIRST QUARRELS, OFFERS.
+
+A card is built as soon as its session is free and lands when its landing opens. PLEA and RISING are read only after
+FIELDS has landed, because FIELDS removes most of the hunger they are measured on. A session whose turn has not come
+merges `main` and takes its one reading again before it asks to land. Generated files (`sim_params.json`,
+`season_registries.json`) are never merged by hand: take either side and re-derive.
+
+**Why no more than thirteen at once.** Workplan v16 ran 26 lines of work side by side; replayed afterwards, 135 of
+its 245 merges into `main` conflicted. Twelve sessions on separate tracks, and the battle session, which shares two
+data rows with the season and no code, is the most this plan asks for.
 
 **Who reviews.** The build session's one close is the review of its card. The coordinator merges on the card's block
 of evidence (part 2) and reads no CI. At the end of a wave, one reader per chain follows that chain by hand on the
 merged tree, from its first event to its last, in three worlds; a second reader takes every wave-0 reading again. That
 is the whole of review: no audit of the fixes, no second round.
 
-**The four points.** Stored results are re-recorded only here, once per wave, never inside a card.
+**The four points.** Stored results are re-recorded only here, once per wave, never inside a card or at a landing.
 
 | point | after | what Jordan is shown | then |
 |---|---|---|---|
 | 1 | wave 1 | one page: for each of the nine faults, the reading before and after in three worlds; which stored results would move and by which card | on Jordan's word, one commit re-records them |
-| 2 | wave 2 | each chain as it now runs in one world, told in sentences, with its counts in three | the same |
+| 2 | wave 2, its third landing | each chain as it now runs in one world, told in sentences, with its counts in three; the count of named people; whether the battle gate has passed | the same |
 | 3 | wave 3 | the quarrels and cards that fell in three worlds and what was done about them; battles at the bar decision A set | the same |
 | 4 | wave 4 | the long run; the nine; the plan's own test as played | the same, and the next plan |
 
@@ -322,20 +377,22 @@ Nothing below blocks a card. Each is built as decided and marked where it lands.
 | the coordinator's point 3 | no town makes its own ruler unasked; "let us elect our mayor" is something a lord may grant | if towns may raise rulers, common people gain a road to power the setting has not had |
 | D4 | public news travels at a rider's pace | if it is instant, a stranger hears of a dismissal before the person dismissed |
 
+**Three things this plan changes that you ruled or that were ruled for you**, also on page 1. FIELDS replaces your
+November answer on weather and the harvest (A-54), the steward's skill on the harvest included, with your ruling of
+26 December. LEVY reverses the decision of 12 December that kept the council's leave (ED-WR-0025, item 1). And the
+battle rule of decision A8 may not land at all: it has a gate it does not yet pass.
+
 **Values that were guessed and are yours to correct**, each marked `[ASSUMPTION; Jordan to correct]` on its card: what
 a storm takes (a fifth); the harvest (set again by FIELDS, and again once armies eat); how much arable land, wood and iron each territory has; one townsman in ten on the walls;
 the weight of a person's own want (between office and a fresh wrong); three deaths in ten of those beaten down in an
 arrest; five seasons' rest for a fallen card; the persons or places written in for the seventeen wants that name
 nobody; the armies each power starts with; the ages and names drafted for the cast.
 
-**The grain levy.** The critic asked where the rule came from that a lord needs a council's leave to take grain, which
-no council ever gives. You ruled the means (a counted vote acts through a licence). That a levy needs one was a
-builder's assumption, then kept on 12 December by a ruling made on your delegation (ED-WR-0025). The plan keeps it and
-makes it work: the council or deputy that governs a holding gives the leave, and sits (cards OFFICIALS and LEVY; the
-trace is part 3, section 3). If levies are still not taken, you will be asked whether a lord should need leave at all
-on their own land.
+**The grain levy.** See page 1, and part 3, section 3, for the trace and the reasons. As built: no leave on land a
+lord holds and governs; an order to the deputy where one governs for them; a counted vote of Parliament for land that
+is not theirs; an officer levies only where the holder of the seat they serve holds the land.
 
-**Gaps the critic found, and who owns each.** How a lord gets grain: LEVY. Soldiers for the Church: TOWN WALLS writes
+**Gaps the critic found, and who owns each.** How a lord gets grain: LEVY. Soldiers for the Church: ARMIES writes
 it an army raised in its own province. A captive ruler may still agree to a peace: WAR AND PEACE. The new power that
 rises from land nobody has held for two seasons (canon GD-3): not in v19. RISING makes it reachable for the first
 time, and it needs a design of who that power is; LAST WORD carries it by name.

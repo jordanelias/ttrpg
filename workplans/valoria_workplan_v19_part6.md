@@ -173,7 +173,7 @@ them.
 | **WLD-016** | A riot put down injures the rioting common people by a whole band of health, and a riot that succeeds wears a building, which in the … | Named on the card: a riot put down no longer costs the crowd its life and building damage is deleted. |
 | **WLD-032** | Troubles do not end and cannot be read off the record: no strife closes, no regime turns over, strands never conclude and the span … | Named on the card: a rising gives a trouble a beginning and an end. |
 
-### COURT (21)
+### COURT (22)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
@@ -197,6 +197,7 @@ them.
 | **CRT-086** | An adjourned court gets no new day. | Named on the card: an adjourned court gets a new day. |
 | **CRT-088** | A convening with no venue still passes, although a past date is now refused. | The card reworks how a court is called, including the convening check for a venue. |
 | CRT-111 | THE FOUR REMIT VERBS PLAN POSITION 19 MADE RESOLVABLE EXECUTE FROM HAND-BUILT ACTS, AND IN THE SHIPPED WORLDS RARELY OR NEVER -- AND … | Read after the three court cards, not built: docket and remit acts over four seasons. |
+| **KNOW-052** | Speaking for your own matter turns it against you half the time or more. | Named on the card. |
 | **WLD-053** | Most journeys arrive a leg late, a high share that points at the odds. | Named on the card: rides are made reliable. |
 
 ### SENTENCE (9)
@@ -213,11 +214,12 @@ them.
 | **CRT-059** | A judge who was only told of a capture can charge nobody, because a telling carries no hand, while two captures in one lap, where one … | Named on the card. |
 | **CRT-113** | A SENTENCE AND A JOB ARE THE SAME oblige EDGE TO EVERY READER, AND _req_oblige's DESIGN NEVER CONSIDERED TELLING THEM APART. … | Named on the card. |
 
-### ARREST (8)
+### ARREST (9)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
 | **CHO-021** | Some verbs are never offered because no reason can exist yet: interrogate (there are no detainees to prompt it), a move home for a … | Named on the card. |
+| **CRT-007** | A prisoner can confess to a crime they know nothing about, or only heard about. | Named on the card. |
 | **CRT-014** | Arrest orders go to people who cannot arrest, or to the wanted person, so nobody is arrested, questioned or pardoned. | Named on the card. |
 | **CRT-016** | Capture and arrest are not formed in play: a captor outside their seat's ground holds nobody (may_warrant), capture was offered in … | Named on the card. |
 | **CRT-018** | A successful arrest only stops the prisoner travelling: they can still issue, convene, dispatch and speak as a free person, and are … | Named on the card. |
@@ -348,33 +350,18 @@ them.
 | **FOOD-027** | Most goods do nothing: ore and timber pile up, there is no coin, making goods is switched off, and a player is not offered a weapon. | Named on the card. |
 | **FOOD-032** | Ground added for hunting or mining shares the same hands, so ore and timber output halve and salt falls by a quarter; adding content … | Overtaken by the ruling: nothing is mined or counted, so added ground no longer shares hands. |
 
-### TOWN WALLS (23)
+### TOWN WALLS (8)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
-| CHO-020 | The prompts for seize (a warranted paper heard of) and for the army acts (an own army paper, a known front to marshal, a siege to … | The army acts and seizure gain the prompts that make them chosen. |
-| **WAR-001** | Much of a faction's recorded army is never fielded because it is not in a unit. | Named on the card: men on an army's paper who are in no unit are formed into units. |
 | **WAR-003** | A ruler standing at a duchy gathers nobody, so every march he orders is refused. | Named on the card, which owns march_origin so a ruler at a duchy can gather men. |
 | **WAR-004** | Most held towns have nobody to defend them and none has soldiers, so an army walks past walls at full strength. | Named on the card: every held town is defended by its own people on its own walls. |
-| **WAR-005** | Most factions start with no army, and many armies that exist have no men in any unit, because each opening order is still rolled. | Named on the card: each power starts with a written army instead of a rolled one. |
 | **WAR-011** | A march refused the moment it is given still uses up the province's one march of the season. | Named on the card: a march refused when given no longer uses up the province's one march. |
 | **WAR-012** | With a guard or army present every named person fields as a thousand soldiers; without one they fight person by person, so one guard … | Named on the card: the thousand-man unit per person of name is deleted where either side has soldiers. |
 | **WAR-014** | A fight between named people ignores walls, morale, ground and standing orders, so two people can take a walled capital. | Named on the card: a person of name is one fighter, so two people cannot take a walled capital. |
-| WAR-018 | B23.02 ships with no seat on holder_of_rung, so seizing a place never closes the seats on it (re-rowing the council seats removed the … | When a town is taken and kept, the seats that stand on that town alone close; drafted as an assumption for Jordan. |
 | **WAR-024** | Raising an army is the worse choice, since a few nobles cost nothing, meet no defenders in most towns and never die. | Named on the card: taking a town needs an army, so a few nobles alone no longer serve. |
-| **WAR-031** | The Löwenritter have a commander and nothing to raise, so they never field an army. | Named on the card: the Löwenritter get a written starting army. |
-| **WAR-039** | The Löwenritter march into towns and can never take one, because their commander's seat has no power to seize. | Named on the card, which writes the Löwenritter's army and hands over won towns. |
 | WAR-040 | The one march a season into a province is shared by all sides, so the lord cannot march into his own province after an enemy has. | The card owns marches_into, the one-march-a-season count this row is about. |
 | **WAR-063** | A lord's guard counts when the lord attacks, but not when the lord is attacked. The guard and the townspeople belong to no faction. | Named on the card, which owns who defends, including the guard and townspeople. |
-| **WAR-064** | A won field does not hand over the town; a separate seize act by a holder of the issue power is needed, and in the audit's runs only … | Named on the card: the winning army is asked that day whether to keep the town. |
-| **WAR-065** | No season field reaches the ruled 5,000 to 10,000 typical battle. | Named on the card, which writes the starting armies and the townspeople on the walls. |
-| WAR-071 | An army is treated as taking orders from its holder with no faction check, although army verbs do check faction; addressing a unit as … | Rides along: an army takes orders only from its own house. |
-| WAR-089 | Army work rows were never built: levy, organising, capture, restoring works, a siege draw, depositing defender strength and a posture … | Levying and organising an army are built here; capture is WOUNDS'; besieging is turned on by SWITCHES. |
-| WAR-090 | The six army verbs have no alignment cells so deliberation never picks them, and armies mustered at build are preset acts with no … | The army acts gain reasons to be chosen once armies are written into the world. |
-| **WAR-092** | A side with no army record fields its whole muster, so an organised peacetime army is smaller than the unorganised line it replaces. | Named on the card, which owns the field wrapper where a side with no army record musters. |
-| **WAR-121** | The Crown's muster is a single 43,300-man levy unit, which already crashed one world. | Named on the card, which writes the starting armies. |
-| WAR-122 | War numbers were drafted and never swept: entry-draw levels and obstacle, march_grievance_regard -5.0, aftermath and doctrine shares, … | The drafted war values are listed on the card for Jordan to correct. |
-| **WAR-137** | The Church can call for a war and cannot start one, having no soldiers; no decision lets it raise men in its own province as any lord … | Named on the card: the Church is written an army raised in its own province. |
 
 ### RESERVES (6)
 
@@ -386,6 +373,31 @@ them.
 | **WAR-074** | The marshal's fall-back order seldom changes a battle: at 0.75 it changed 1 of 8 attacker and 0 of 8 defender fields because units … | Named on the card: the fall-back order must change at least one battle in ten. |
 | **WAR-075** | The marshal's battle order can hardly be given by the side that attacks: only realm-wide seats may order it on a town outside their … | Named on the card: commanders give their orders at each lull. |
 | WAR-098 | A leader's quality showed no observed effect on a field, so choosing a general may not matter. | Read again once commanders choose at a lull: a leader's quality should then show. |
+
+### ARMIES (12)
+
+| row | what is wrong, in short | what happens to it |
+|---|---|---|
+| CHO-020 | The prompts for seize (a warranted paper heard of) and for the army acts (an own army paper, a known front to marshal, a siege to … | The army acts and seizure gain the prompts that make them chosen. |
+| **WAR-001** | Much of a faction's recorded army is never fielded because it is not in a unit. | Named on the card. |
+| **WAR-005** | Most factions start with no army, and many armies that exist have no men in any unit, because each opening order is still rolled. | Named on the card. |
+| **WAR-031** | The Löwenritter have a commander and nothing to raise, so they never field an army. | Named on the card. |
+| **WAR-065** | No season field reaches the ruled 5,000 to 10,000 typical battle. | Named on the card. |
+| WAR-071 | An army is treated as taking orders from its holder with no faction check, although army verbs do check faction; addressing a unit as … | Rides along: an army takes orders only from its own house. |
+| WAR-089 | Army work rows were never built: levy, organising, capture, restoring works, a siege draw, depositing defender strength and a posture … | Levying and organising an army are built here; capture is WOUNDS'; besieging is turned on by SWITCHES. |
+| WAR-090 | The six army verbs have no alignment cells so deliberation never picks them, and armies mustered at build are preset acts with no … | The army acts gain reasons to be chosen once armies are written into the world. |
+| **WAR-092** | A side with no army record fields its whole muster, so an organised peacetime army is smaller than the unorganised line it replaces. | Named on the card. |
+| **WAR-121** | The Crown's muster is a single 43,300-man levy unit, which already crashed one world. | Named on the card. |
+| WAR-122 | War numbers were drafted and never swept: entry-draw levels and obstacle, march_grievance_regard -5.0, aftermath and doctrine shares, … | The drafted war values are listed on the card for Jordan to correct. |
+| **WAR-137** | The Church can call for a war and cannot start one, having no soldiers; no decision lets it raise men in its own province as any lord … | Named on the card. |
+
+### TAKEN TOWN (3)
+
+| row | what is wrong, in short | what happens to it |
+|---|---|---|
+| **WAR-018** | B23.02 ships with no seat on holder_of_rung, so seizing a place never closes the seats on it (re-rowing the council seats removed the … | Named on the card. |
+| **WAR-039** | The Löwenritter march into towns and can never take one, because their commander's seat has no power to seize. | Named on the card. |
+| **WAR-064** | A won field does not hand over the town; a separate seize act by a holder of the issue power is needed, and in the audit's runs only … | Named on the card. |
 
 ### ROAD AND HOME (7)
 
@@ -455,7 +467,7 @@ them.
 | WLD-055 | Names for people individuated in play are assumptions from memory (150 given and 100 family names), Einhir family names are place … | JOINING raises new people with names, which is where these name lists are drawn. |
 | **WLD-056** | Nothing stops two minted people drawing the same full name, and at shipped weights the Altonian list is never drawn at build. | Named on the card: it owns _individuate, where newcomers are named. |
 
-### OWN DEED (23)
+### OWN DEED (22)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
@@ -480,7 +492,6 @@ them.
 | CRT-122 | WHAT A FAILED IMPEACHMENT COSTS THE ONE WHO MADE IT: a failed impeachment costs the impeacher in the room: RULED by Jordan, the judges … | The card makes losing a contest leave a mark, which is where the ruled cost of a failed impeachment belongs. |
 | KNOW-056 | A seen claim inferred from two Events is not stamped as the holder's own act, so a person may misread their own deed; a test avoids it … | A person misreading their own deed is what OWN DEED's attribution of deeds mends. |
 | **SEAT-002** | The King gives posts and provinces to leaders of rival houses, even ones at war with him, because nothing about war, faction or … | Named on the card: a ruler fills posts from their own people first. |
-| **WAR-133** | A GRUDGE MAKES A HOSTILE ACT ON ITS OBJECT LESS LIKELY FOR EVERY ROW BUT SEVEN (premise-check, regard). … | Named on the card, which works in stance_term's scoring. |
 | WAR-134 | NO ACT RAISES ANOTHER PERSON'S REGARD, AND A GIFT MOVES IT BY HUNDREDTHS FOR EVERYONE WHO SAW (premise-check, regard). Stored stance … | A kindness or gift is credited to its giver and raises what the receiver thinks of them. |
 
 ### WANTS (15)
@@ -555,6 +566,12 @@ them.
 | **WAR-107** | A march refused for the season's limit tells the player no reason. | Named on the card. |
 | **WAR-115** | Two drill orders in three are refused, some with no recorded reason. | Named on the card. |
 | **WLD-052** | Many other journeys are blocked too. | Named on the card. |
+
+### WAITING (1)
+
+| row | what is wrong, in short | what happens to it |
+|---|---|---|
+| **SEAT-011** | The seated King is asked many questions none of which is a decision, and is not told their own family is plotting around them (only … | Named on the card. |
 
 ### OFFERS (19)
 
@@ -689,11 +706,10 @@ them.
 | **DUEL-024** | Whether the call-out roll lands or fails does not change whether the duel happens. | Whether the call-out lands decides whether the duel happens. |
 | **DUEL-026** | Challenge is drawn on a plan's assumption (J-10 and ED-SC-0055 never answered), with enmity_floor -0.08 and mark_ob 2.4 drafted and a … | The drafted challenge values are listed for Jordan to correct. |
 
-### PAGE (9)
+### PAGE (8)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
-| **SEAT-011** | The seated King is asked many questions none of which is a decision, and is not told their own family is plotting around them (only … | Named on the card. |
 | **SEAT-015** | Nothing is asked of a player on a road or at an opening with no question, a meeting that began meanwhile is not announced, and a kept … | Named on the card. |
 | **SEAT-017** | Triage of the scene list (4 to 9 openings against 3 to 5 scene actions) has no code and no plan, although it is the player's main turn … | Named on the card. |
 | **SEAT-018** | "waited: not_begun" does not say whether the player ran out of days or had already done the thing that season. | Named on the card. |
@@ -743,11 +759,10 @@ them.
 | **KNOW-051** | Most good tellings told the listener nothing new (15 of 21); a change to tell only what the hearer had not witnessed was tried and … | Named on the card. |
 | **KNOW-053** | News that one person tells another rarely becomes the matter they act on. | Named on the card. |
 
-### INQUIRY (10)
+### INQUIRY (9)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
-| **CRT-007** | A prisoner can confess to a crime they know nothing about, or only heard about. | Named on the card: what a confession rests on is settled with the inquiry-to-accusation chain. |
 | **CRT-121** | THE INQUIRY WORLD'S FOUR ENDINGS ARE NOT REACHABLE AT TWO SEASONS, SO NO RUN OF THE SHORTEST CASE ENDS BY A PREDICATE (v12 B11.76; … | The card owns inquiry_ending and how the inquiry case closes. |
 | **KNOW-006** | Inquiry can hardly be won: nobody reports the crime, suspects come only from names the investigator already holds, and travel is often … | Named on the card: crimes are reported and new suspects can be found. |
 | **KNOW-015** | In the inquiry scenario any conclusion about any crime closes the case, and questioning is not among its acts. | Named on the card: a case closes only on its own crime and questioning is among its acts. |
@@ -815,7 +830,7 @@ them.
 | **FOOD-034** | Since travel takes days, fewer works land: places built, founded and restored over two seasons fell from 4 to 1, 4 to 3 and 7 to 5. | Named on the card. |
 | **WLD-049** | A whole town crowd keeps trying to move into a single court or hall that cannot hold it. | Named on the card. |
 
-### SWITCHES (10)
+### SWITCHES (9)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
@@ -825,7 +840,6 @@ them.
 | **CHO-058** | How a crisis of faith comes out and how hard it is to hold against are settings not yet chosen, so the same people break at every seed. | Named on the card. |
 | **FOOD-020** | A town with no seated rung above it keeps its whole stock ladder, and Jordan's chosen option (stock stops at the seat) was built as a … | Named on the card: the unused larder_walk arm is deleted. |
 | KNOW-025 | One path by which a believed report breaks is not reached in computed play. | Settled with the deletion of the privacy setting. |
-| **KNOW-070** | The privacy setting no longer reaches computed play, because a computed tell or lie now carries its own confidence. | Named on the card: telling_privacy is deleted. |
 | **WAR-062** | Surrender is offered to towns that are not besieged, then refused with every printed condition true. | Named on the card: besieging is turned on, so surrender can succeed. |
 | **WAR-105** | Orders are never obeyed by draw and a season army never arrives tired: both switches ship off. | Named on the card: order obedience and fatigue are turned on or deleted. |
 | **WLD-059** | A crisis of faith never fired in three runs of four seasons; content was added later and not re-checked. | Named on the card: the crisis arm is turned on as a draw or deleted. |
@@ -949,9 +963,9 @@ them.
 | KNOW-018 | Interception changes little: a petition taken on the road is still docketed for the judge it was sent to, because the docket reads the … | What interception changes needs its own look once letters and courts run by day. |
 | KNOW-041 | The fieldwork design's depth axis, evidence track, case board, and exposure and cover tracks have no carrier in the season loop. | The fieldwork design's tracks and case board have no ruling to be built on. |
 | KNOW-043 | No witness channel reads faction, so a faction's members and rivals learn of its acts only by being in the room or having sworn to the … | Hearing by house is a design nobody has ruled. |
-| KNOW-052 | Speaking for your own matter turns it against you half the time or more. | How often speaking for your own matter turns it against you is tuning for Jordan, with no reading that it is wrong. |
 | KNOW-058 | With the intercept chance set to 1, 28 of 99 addressees' letters were taken, all by one enemy land holder. | A recorded measurement with no fault stated. |
 | KNOW-068 | A faction sheet drawn up by survey has no bound on what it may contain and little around it. | What a house's sheet may contain is a design nobody has ruled. |
+| KNOW-070 | The privacy setting no longer reaches computed play, because a computed tell or lie now carries its own confidence. | The privacy setting is among the rows the ledger lists as Jordan's (ED-IN-0515) and stays as it is. |
 | WAR-058 | Battle orders take no time to travel: there is no messenger delay by distance and no relay through officers (go-codes were built), so … | Carried by name: battle orders that take time to reach a unit. |
 | WAR-082 | New unit kinds cannot appear in play: ships, engines, siege throwers, ground-wise foot, beasts, fire, field works and supply trains … | New unit kinds each need a mechanism of their own. |
 | WAR-125 | Battle trace rows carry no causes, so the planned report of turning points that would let the player read a battle back was not built. | Carried by name: a battle a player can read back, turning point by turning point. |
@@ -1012,13 +1026,14 @@ them.
 | WLD-028 | Nothing writes a person's coherence. | Coherence is written only by threadwork, which is held by ED-IN-0515. |
 | WLD-070 | No person in the case worlds carries Thread Sensitivity, so reading the thread cannot execute there, and the sensitivity gate has no … | Thread Sensitivity in case worlds is threadwork, held by ED-IN-0515. |
 
-### Dropped: overtaken (3)
+### Dropped: overtaken (4)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
 | CHO-024 | Within one stretch of the season everyone chooses at once, so what happens that day changes nobody's choice until the next of the five … | The ninety-day season (344be74df) resolves days in order so one stretch reaches the next. |
 | CRT-089 | RETIRED AT B09.01 -- NO Claim.confidence DAMPING CYCLE EXISTS TO DERIVE. MATTER no longer walks ledgers: a claim fades where it is … | The register row's own text says it was retired at B09.01. |
 | WAR-066 | A levy line never closes to contact, and walls stop slow infantry from storming. | The row's own re-run shows levy lines now close and take losses and walled territory can be stormed. |
+| WAR-133 | A GRUDGE MAKES A HOSTILE ACT ON ITS OBJECT LESS LIKELY FOR EVERY ROW BUT SEVEN (premise-check, regard). … | Out of date, read in the code by the critic: 28 kinds of act, fighting and marching among them, are now likelier against someone you hold a grudge toward. |
 
 ## 3. Findings that came after the collection
 
@@ -1031,9 +1046,9 @@ readings of the battle test bench.
 |---|---|---|---|
 | PLAY-21 | Ore and timber are counted by the unit and the chain that was to turn them into arms does not run. | MATERIALS | Wood and iron become levels of a territory (ED-SE-0105). |
 | PLAY-22 | Food is finer than ruled in places (field wear, a table of hands, four grades of weather) and coarser in one (the year is flat); with nobody acting 17 to 26 of 41 towns starve from season 5 or 6 in two worlds of three. | FIELDS | Arable land, the year and the weather; the harvest set again and proved over ten seasons (ED-SE-0106). |
-| PLAY-23 | Raising an army takes three acts, each with a roll that can half succeed; 1,225 to 3,750 men a faction start unassigned and cannot fight. | TOWN WALLS | One order raises a unit; men on an army's paper are formed into units. |
+| PLAY-23 | Raising an army takes three acts, each with a roll that can half succeed; 1,225 to 3,750 men a faction start unassigned and cannot fight. | ARMIES | One order raises a unit, with one roll for how many men come; men on an army's paper are formed into units. |
 | PLAY-24 | Trade by hand has never succeeded in a run; money has no source and no holder. | TRADE | Goods and money move between settlements (ED-SE-0107). |
-| PLAY-25 | A king is offered 1,234 to 4,949 acts at a time; one copyist received 544 new pieces of information in a season, as ids. | PAGE | Whom first, then what; a digest; names; screen only. OFFERS shortens the list underneath. |
+| PLAY-25 | A king is offered 1,234 to 4,949 acts at a time; one copyist received 544 new pieces of information in a season, as ids. | PAGE | Whom first, then what; a digest; names; screen only. OFFERS shortens the list underneath, and WAITING shows what waits on the player in wave 2. |
 | PLAY-26 | The scruple and the crisis of faith are ruled traits that sit off; besieging is written and off, so surrender cannot succeed. | SWITCHES | All three turned on. |
 | PLAY-27 | The tree of offices is upside down: most territory offices are filled, many by posts that merely sit there; settlements, communities and hearths have almost none. | OFFICIALS | Officials at each rung; one representative for each settlement and community (ED-FA-0107, ED-FA-0109, ED-FA-0111). |
 | PLAY-28 | Of 753 things that reached the King in a season 557 asked nothing of them; 18 petitions were filed, one carried, none decided. | OFFICIALS | A territory's office judges local matters; only the serious climbs (ED-FA-0106). |
