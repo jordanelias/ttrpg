@@ -1,0 +1,568 @@
+Results of the trials behind the decisions on people, houses and power. main 303638db, Python 3.11, PYTHONHASHSEED=0.
+
+== Runs: tag, world, season, events logged, processor seconds so far, counts from the trial, fingerprint of the world
+(tag "s" is today's game; the count of seconds includes these scripts' own watching)
+s 0 1 48313 111 8d15330632290143897e63caee5c08f7
+s 0 2 30273 338 3f3bc8abd06e1b56d37af6559864af62
+s 0 3 36940 768 9d43cac8fa1fd9b2d2fb66a2e9a74f57
+s 1 1 48714 129 e201a6d672a0e774d59db554c6088b4d
+s 1 2 23219 297 05da77f988cf194b00296461a63398cf
+s 1 3 26367 613 b2efbcf3fec8941a422e626178280e5d
+s 2 1 47933 123 724d013582046d88c8a2ba520a9c6d7c
+s 2 2 34910 357 e1535902ba8f8a33e1701e09dcc71729
+s 2 3 34313 833 839acfedfd7b44f2e6e2e3c738f03890
+ad 0 1 48313 91 {} 8d15330632290143897e63caee5c08f7
+aq 0 1 48313 121 {'asked': 40, 'holds a post elsewhere': 36, 'knows nobody to ask': 4} 8d15330632290143897e63caee5c08f7
+aq 0 2 29947 391 {'asked': 60, 'holds a post elsewhere': 46, 'knows nobody to ask': 9, 'no': 1, 'yes': 4} 3326c9ee51d3b5145e0b13d14d69b037
+aq 1 1 48723 123 {'asked': 38, 'holds a post elsewhere': 27, 'knows nobody to ask': 7, 'yes': 4} e81345ba5febe713b381129c5844f8bb
+aq 1 2 24126 356 {'asked': 59, 'holds a post elsewhere': 40, 'knows nobody to ask': 10, 'yes': 4, 'no': 5} 5f6c59319feeed1f4813faf4655bf0b3
+dr 0 1 47536 97 {} ec2cef17f635489464ceb05a9183ee50
+dr 1 1 48753 107 {} 9981a40a48d17aafc99fea8646c4dc8e
+dr 2 1 48447 97 {} f579d500ac5a25c3ffcc53884a1eaf37
+en 0 1 48799 108 {'confer lines dropped': 44} c13f01ece6490ab1678a34d44ef1011e
+en 1 1 48714 123 {'confer lines dropped': 22} e201a6d672a0e774d59db554c6088b4d
+ow 0 1 49368 104 {'own side': 892, 'confer lines dropped': 44} bb85ad8a313be4c7974a8f73db08c5fe
+ow 1 1 47117 93 {'own side': 635, 'confer lines dropped': 16} 485279574b2c4fd0aae8f194bd0e4644
+ow 2 1 47148 98 {'own side': 497, 'confer lines dropped': 0} 581e57c81e359ed3bd6301f30403557a
+rv 0 1 46684 97 {} 36b0334da09f71588c16ecbdeb2b004e
+ti 0 1 47157 115 {} fe7af04033dc7b5f3c4c6c97fd6fbe4f
+ti 0 2 29084 351 {} 12effdac23c33ce86f5449a88b200140
+ti 1 1 47737 118 {} dca7fa4e4a6445d564f3f1636eaa13a6
+ti 1 2 21545 303 {} 4bcb944709fb98e26fe7a39001b05d00
+ti 2 1 49141 105 {} 80b24ab3f76d1ee4acd3e43b95711e15
+tr 0 1 47157 110 {} fe7af04033dc7b5f3c4c6c97fd6fbe4f
+w3 0 1 47819 96 {'wants re-aimed': 29, 'own want first': 40, 'want scored': 1976} beb53dd688aee535739ae6966a0122c8
+w3 1 1 46831 106 {'wants re-aimed': 29, 'own want first': 40, 'want scored': 1783} df5e75512945d083d861497ea531da8c
+w3 2 1 49091 111 {'wants re-aimed': 29, 'own want first': 41, 'want scored': 2235} 9ea618ad92db1394c6d8c66c0dd4d01b
+w4 0 1 49392 107 {'wants re-aimed': 29, 'own want first': 40} e4c8726d34bd60e8f1c43c527d757b2b
+w5 0 1 48817 106 {'wants re-aimed': 29, 'own want first': 40, 'want scored': 2241} 5aedaf6dc0a90752cfd1e55693536ebd
+w5 1 1 48293 107 {'wants re-aimed': 29, 'own want first': 40, 'want scored': 1945} 02883d19a4fb329cff97eff899c53006
+wa 0 1 48521 111 {'want scored': 1909} 0ddb22fe87ed7ed1afb465e36ce12d18
+wa 1 1 47606 112 {'want scored': 1889} 76f847c36b8d9d94e00404aaf3aa1065
+wa 2 1 49874 122 {'want scored': 2141} a4b8b1f4e50577878c5754c1bbabcae9
+
+== Both dukes dead on the first day, world 0
+{'p_npc_052': 'Magnus Vaynard', 'p_npc_050': 'Inge Baralta'} {'p_npc_052': ['terr_T4', 'terr_T11', 'terr_T12', 'terr_T13', 'off_duke_varfell', 'rec:seed:title_varfell', 'army_fac_varfell_0'], 'p_npc_050': ['terr_T7', 'terr_T8', 'terr_T10', 'terr_T17', 'off_duchess_hafenmark', 'rec:seed:title_hafenmark', 'army_fac_hafenmark_0']}
+season 1 90 dead gone [True, True] vacancy events Counter({'tenure.closed': 75, 'person.died': 2})
+    Magnus Vaynard terr_T4 -> [] | seat known vacant by 
+    Magnus Vaynard terr_T11 -> [] | seat known vacant by 
+    Magnus Vaynard terr_T12 -> [] | seat known vacant by 
+    Magnus Vaynard terr_T13 -> [] | seat known vacant by 
+    Magnus Vaynard off_duke_varfell -> [] | seat known vacant by 0
+    Magnus Vaynard rec:seed:title_varfell -> [] | seat known vacant by 
+    Magnus Vaynard army_fac_varfell_0 -> [] | seat known vacant by 
+    know of the death of Magnus Vaynard 0 []
+    Inge Baralta terr_T7 -> [] | seat known vacant by 
+    Inge Baralta terr_T8 -> [] | seat known vacant by 
+    Inge Baralta terr_T10 -> [] | seat known vacant by 
+    Inge Baralta terr_T17 -> [] | seat known vacant by 
+    Inge Baralta off_duchess_hafenmark -> [] | seat known vacant by 6
+    Inge Baralta rec:seed:title_hafenmark -> [] | seat known vacant by 
+    Inge Baralta army_fac_hafenmark_0 -> [] | seat known vacant by 
+    know of the death of Inge Baralta 0 []
+   try confer Almud Almqvist off_duke_varfell Lisbeth Ehrenwall made day 33
+season 2 215 dead gone [True, True] vacancy events Counter({'tenure.closed': 98, 'person.died': 2})
+    Magnus Vaynard terr_T4 -> [] | seat known vacant by 
+    Magnus Vaynard terr_T11 -> [] | seat known vacant by 
+    Magnus Vaynard terr_T12 -> [] | seat known vacant by 
+    Magnus Vaynard terr_T13 -> [] | seat known vacant by 
+    Magnus Vaynard off_duke_varfell -> [] | seat known vacant by 5
+    Magnus Vaynard rec:seed:title_varfell -> [] | seat known vacant by 
+    Magnus Vaynard army_fac_varfell_0 -> [] | seat known vacant by 
+    know of the death of Magnus Vaynard 0 []
+    Inge Baralta terr_T7 -> [] | seat known vacant by 
+    Inge Baralta terr_T8 -> [] | seat known vacant by 
+    Inge Baralta terr_T10 -> [] | seat known vacant by 
+    Inge Baralta terr_T17 -> [] | seat known vacant by 
+    Inge Baralta off_duchess_hafenmark -> [] | seat known vacant by 15
+    Inge Baralta rec:seed:title_hafenmark -> [] | seat known vacant by 
+    Inge Baralta army_fac_hafenmark_0 -> [] | seat known vacant by 
+    know of the death of Inge Baralta 0 []
+   try confer Almud Almqvist off_duke_varfell Lisbeth Ehrenwall made day 33
+season 3 364 dead gone [True, True] vacancy events Counter({'tenure.closed': 143, 'person.died': 2})
+    Magnus Vaynard terr_T4 -> [] | seat known vacant by 
+    Magnus Vaynard terr_T11 -> [] | seat known vacant by 
+    Magnus Vaynard terr_T12 -> [] | seat known vacant by 
+    Magnus Vaynard terr_T13 -> [] | seat known vacant by 
+    Magnus Vaynard off_duke_varfell -> [] | seat known vacant by 5
+    Magnus Vaynard rec:seed:title_varfell -> [] | seat known vacant by 
+    Magnus Vaynard army_fac_varfell_0 -> [] | seat known vacant by 
+    know of the death of Magnus Vaynard 0 []
+    Inge Baralta terr_T7 -> [] | seat known vacant by 
+    Inge Baralta terr_T8 -> [] | seat known vacant by 
+    Inge Baralta terr_T10 -> [] | seat known vacant by 
+    Inge Baralta terr_T17 -> [] | seat known vacant by 
+    Inge Baralta off_duchess_hafenmark -> [] | seat known vacant by 15
+    Inge Baralta rec:seed:title_hafenmark -> [] | seat known vacant by 
+    Inge Baralta army_fac_hafenmark_0 -> [] | seat known vacant by 
+    know of the death of Inge Baralta 0 []
+   try confer Almud Almqvist off_duke_varfell Lisbeth Ehrenwall made day 33
+
+== What the readers print
+$ read_appointments.py 1 0
+0    DECLARE d 5 Lisbeth Ehrenwall ['Löwenritter'] {'subject': 'fac_valorsmark', 'to': 'fac_valorsmark'} OK
+0    DECLARE d 5 Vidar Haldorsen ['Löwenritter'] {'subject': 'fac_valorsmark', 'to': 'fac_valorsmark'} ('declare.refused',)
+0    DECLARE d 6 Sigrid Torsvald ['Löwenritter'] {'subject': 'fac_valorsmark', 'to': 'fac_valorsmark'} ('declare.refused',)
+0    DECLARE d 8 Zoe Palaiologina ['Altonia'] {'subject': 'fac_varfell', 'to': 'fac_varfell'} OK
+0    DECLARE d 8 Zoe Palaiologina ['Altonia'] {'subject': 'fac_guilds', 'to': 'fac_guilds'} OK
+0 d 15 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_knight_of_the_peace Löwenritter OK
+0 d 15 t  Almud Almqvist ['Valorsmark'] -> Magnus Vaynard ['Varfell'] off_investigator Löwenritter OK
+0 d 15 t  Almud Almqvist ['Valorsmark'] -> Magnus Vaynard ['Varfell'] off_riskbreaker_commander Löwenritter OK
+0 d 15 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_riskbreaker_commander Löwenritter OK
+0 d 15 t  Almud Almqvist ['Valorsmark'] -> Magnus Vaynard ['Varfell'] off_knight_of_the_peace Löwenritter ('confer.held',)
+0 d 17 t  Almud Almqvist ['Valorsmark'] -> Lenneth Almqvist ['Valorsmark'] off_knight_of_the_peace Löwenritter ('confer.held',)
+0 d 17 t  Almud Almqvist ['Valorsmark'] -> Lenneth Almqvist ['Valorsmark'] off_riskbreaker_commander Löwenritter ('confer.held',)
+0 d 17 t  Almud Almqvist ['Valorsmark'] -> Lenneth Almqvist ['Valorsmark'] off_investigator Löwenritter OK
+0    DECLARE d 18 Inge Baralta ['Hafenmark'] {'subject': 'fac_guilds', 'to': 'fac_guilds'} OK
+0 d 19 t  Inge Baralta ['Hafenmark'] -> Uta Falkenrath ['Hafenmark'] off_lord_terr_T7 Hafenmark OK
+0 d 21 t  Almud Almqvist ['Valorsmark'] -> Torben Almqvist ['Valorsmark'] off_knight_of_the_peace Löwenritter ('confer.held',)
+0 d 21 t  Almud Almqvist ['Valorsmark'] -> Torben Almqvist ['Valorsmark'] off_riskbreaker_commander Löwenritter ('confer.held',)
+0 d 24 t  Almud Almqvist ['Valorsmark'] -> Gerik Strand ['Valorsmark'] off_knight_of_the_peace Löwenritter ('confer.held',)
+0 d 24 t  Almud Almqvist ['Valorsmark'] -> Gerik Strand ['Valorsmark'] off_riskbreaker_commander Löwenritter ('confer.held',)
+0    DECLARE d 28 Sæmund Haelgrund ['Church of Solmund'] {'subject': 'prop:6629d5fbd11d5daf', 'to': 'prop:6629d5fbd11d5daf'} ('declare.refused',)
+0 d 33 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_spymaster Valorsmark OK
+0 d 58 t  Magnus Vaynard ['Varfell'] -> Björn Holdar ['Varfell'] off_military_jarl Varfell OK
+0 d 73 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_lord_terr_T14 Valorsmark OK
+0 d 73 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_lord_terr_T3 Valorsmark OK
+0 d 73 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_lord_terr_T5 Valorsmark OK
+0 d 73 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_lord_terr_T6 Valorsmark OK
+0 d 73 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_military_jarl Varfell ('confer.held',)
+
+$ read_appointments.py 1 1
+1    DECLARE d 2 Magnus Vaynard ['Varfell'] {'subject': 'fac_altonia', 'to': 'fac_altonia'} OK
+1    DECLARE d 3 Magnus Vaynard ['Varfell'] {'subject': 'fac_valorsmark', 'to': 'fac_valorsmark'} OK
+1    DECLARE d 4 Vidar Haldorsen ['Löwenritter'] {'subject': 'fac_valorsmark', 'to': 'fac_valorsmark'} ('declare.refused',)
+1    DECLARE d 7 Sigrid Torsvald ['Löwenritter'] {'subject': 'fac_valorsmark', 'to': 'fac_valorsmark'} ('declare.refused',)
+1    DECLARE d 7 Zoe Palaiologina ['Altonia'] {'subject': 'fac_valorsmark', 'to': 'fac_valorsmark'} OK
+1 d 15 t  Almud Almqvist ['Valorsmark'] -> Magnus Vaynard ['Varfell'] off_riskbreaker_commander Löwenritter OK
+1 d 15 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_investigator Löwenritter OK
+1 d 15 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_knight_of_the_peace Löwenritter OK
+1 d 15 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_riskbreaker_commander Löwenritter OK
+1 d 16 t  Almud Almqvist ['Valorsmark'] -> Lenneth Almqvist ['Valorsmark'] off_riskbreaker_commander Löwenritter OK
+1 d 16 t  Almud Almqvist ['Valorsmark'] -> Lenneth Almqvist ['Valorsmark'] off_knight_of_the_peace Löwenritter ('confer.held',)
+1 d 16 t  Almud Almqvist ['Valorsmark'] -> Lenneth Almqvist ['Valorsmark'] off_investigator Löwenritter ('confer.held',)
+1 d 17 t  Almud Almqvist ['Valorsmark'] -> Torben Almqvist ['Valorsmark'] off_riskbreaker_commander Löwenritter ('confer.held',)
+1 d 17 t  Almud Almqvist ['Valorsmark'] -> Torben Almqvist ['Valorsmark'] off_knight_of_the_peace Löwenritter ('confer.held',)
+1    DECLARE d 18 Arne Himlensendt ['Church of Solmund'] {'subject': 'fac_guilds', 'to': 'fac_guilds'} OK
+1 d 19 t  Inge Baralta ['Hafenmark'] -> Olaf Geirson ['Hafenmark'] off_lord_terr_T17 Hafenmark OK
+1 d 19 t  Inge Baralta ['Hafenmark'] -> Olaf Geirson ['Hafenmark'] off_lord_terr_T7 Hafenmark OK
+1 d 19 t  Magnus Vaynard ['Varfell'] -> Magnus Vaynard ['Varfell'] off_lord_terr_T11 Varfell OK
+1 d 19 t  Magnus Vaynard ['Varfell'] -> Magnus Vaynard ['Varfell'] off_lord_terr_T4 Varfell OK
+1 d 19 t  Inge Baralta ['Hafenmark'] -> Olaf Geirson ['Hafenmark'] off_lord_terr_T10 Hafenmark OK
+1 d 20 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_lord_terr_T4 Varfell ('confer.held',)
+1 d 20 t  Magnus Vaynard ['Varfell'] -> Njal Torberg ['Varfell'] off_lord_terr_T11 Varfell ('confer.held',)
+1 d 20 t  Magnus Vaynard ['Varfell'] -> Ingrid Stenskald ['Varfell'] off_lord_terr_T4 Varfell ('confer.held',)
+1 d 20 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_spymaster Valorsmark OK
+1    DECLARE d 21 Lenneth Almqvist ['Valorsmark'] {'subject': 'prop:0b1aea4a85350233', 'to': 'prop:0b1aea4a85350233'} ('declare.refused',)
+1 d 24 t  Almud Almqvist ['Valorsmark'] -> Hedda Kronvald ['Valorsmark'] off_riskbreaker_commander Löwenritter ('confer.held',)
+1 d 24 t  Almud Almqvist ['Valorsmark'] -> Hedda Kronvald ['Valorsmark'] off_knight_of_the_peace Löwenritter ('confer.held',)
+1 d 39 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_lord_terr_T6 Valorsmark OK
+1 d 39 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_lord_terr_T3 Valorsmark OK
+1 d 39 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_lord_terr_T2 Valorsmark OK
+1 d 40 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_lord_terr_T4 Varfell ('confer.held',)
+1 d 40 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_lord_terr_T5 Valorsmark OK
+1    DECLARE d 43 Vidar Haldorsen ['Löwenritter'] {'subject': 'fac_valorsmark', 'to': 'fac_valorsmark'} ('declare.refused',)
+1 d 55 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_lord_terr_T4 Varfell ('confer.held',)
+1 d 73 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_lord_terr_T4 Varfell ('confer.held',)
+1    DECLARE d 78 Vidar Haldorsen ['Löwenritter'] {'subject': 'fac_valorsmark', 'to': 'fac_valorsmark'} ('declare.refused',)
+
+$ read_appointments.py 1 2
+2    DECLARE d 1 Zoe Palaiologina ['Altonia'] {'subject': 'fac_valorsmark', 'to': 'fac_valorsmark'} OK
+2    DECLARE d 4 Lisbeth Ehrenwall ['Löwenritter'] {'subject': 'fac_guilds', 'to': 'fac_guilds'} OK
+2    DECLARE d 6 Vidar Haldorsen ['Löwenritter'] {'subject': 'fac_valorsmark', 'to': 'fac_valorsmark'} ('declare.refused',)
+2 d 12 t  Almud Almqvist ['Valorsmark'] -> Torben Almqvist ['Valorsmark'] off_riskbreaker_commander Löwenritter OK
+2 d 12 t  Almud Almqvist ['Valorsmark'] -> Torben Almqvist ['Valorsmark'] off_investigator Löwenritter OK
+2 d 15 t  Almud Almqvist ['Valorsmark'] -> Magnus Vaynard ['Varfell'] off_riskbreaker_commander Löwenritter OK
+2 d 15 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_investigator Löwenritter ('confer.held',)
+2 d 15 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_knight_of_the_peace Löwenritter OK
+2 d 15 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_riskbreaker_commander Löwenritter ('confer.held',)
+2 d 18 t  Almud Almqvist ['Valorsmark'] -> Lenneth Almqvist ['Valorsmark'] off_riskbreaker_commander Löwenritter ('confer.held',)
+2 d 18 t  Almud Almqvist ['Valorsmark'] -> Lenneth Almqvist ['Valorsmark'] off_investigator Löwenritter ('confer.held',)
+2 d 18 t  Almud Almqvist ['Valorsmark'] -> Lenneth Almqvist ['Valorsmark'] off_knight_of_the_peace Löwenritter ('confer.held',)
+2 d 19 t  Inge Baralta ['Hafenmark'] -> Lenneth Almqvist ['Valorsmark'] off_lord_terr_T17 Hafenmark OK
+2 d 19 t  Magnus Vaynard ['Varfell'] -> Ingrid Stenskald ['Varfell'] off_lord_terr_T12 Varfell OK
+2 d 19 t  Inge Baralta ['Hafenmark'] -> Uta Falkenrath ['Hafenmark'] off_lord_terr_T10 Hafenmark OK
+2 d 19 t  Inge Baralta ['Hafenmark'] -> Uta Falkenrath ['Hafenmark'] off_lord_terr_T17 Hafenmark ('confer.held',)
+2 d 19 t  Magnus Vaynard ['Varfell'] -> Ingrid Stenskald ['Varfell'] off_lord_terr_T4 Varfell OK
+2 d 19 t  Inge Baralta ['Hafenmark'] -> Uta Falkenrath ['Hafenmark'] off_lord_terr_T7 Hafenmark OK
+2 d 22 t  Almud Almqvist ['Valorsmark'] -> Elske Almqvist ['Valorsmark'] off_riskbreaker_commander Löwenritter ('confer.held',)
+2 d 22 t  Almud Almqvist ['Valorsmark'] -> Elske Almqvist ['Valorsmark'] off_investigator Löwenritter ('confer.held',)
+2    DECLARE d 25 Sæmund Haelgrund ['Church of Solmund'] {'subject': 'prop:d959d598e6f96821', 'to': 'prop:d959d598e6f96821'} ('declare.refused',)
+2 d 25 t  Almud Almqvist ['Valorsmark'] -> Gerik Strand ['Valorsmark'] off_riskbreaker_commander Löwenritter ('confer.held',)
+2 d 25 t  Almud Almqvist ['Valorsmark'] -> Gerik Strand ['Valorsmark'] off_investigator Löwenritter ('confer.held',)
+2 d 31 t  Almud Almqvist ['Valorsmark'] -> Lisbeth Ehrenwall ['Löwenritter'] off_lord_terr_T4 Varfell OK
+2 d 31 t  Almud Almqvist ['Valorsmark'] -> Annalie Reichard ['Valorsmark'] off_lord_terr_T4 Varfell OK
+2 d 31 t  Almud Almqvist ['Valorsmark'] -> Peder Almstedt ['Valorsmark'] off_lord_terr_T4 Varfell OK
+2 d 31 t  Almud Almqvist ['Valorsmark'] -> Theodor Kreutz ['Valorsmark'] off_lord_terr_T4 Varfell ('confer.held',)
+2 d 31 t  Almud Almqvist ['Valorsmark'] -> Magnus Vaynard ['Varfell'] off_lord_terr_T4 Varfell ('confer.unauthorized',)
+2 d 34 t  Almud Almqvist ['Valorsmark'] -> Lenneth Almqvist ['Valorsmark'] off_lord_terr_T4 Varfell ('confer.held',)
+2 d 37 t  Almud Almqvist ['Valorsmark'] -> Magnus Vaynard ['Varfell'] off_lord_terr_T14 Valorsmark OK
+2 d 37 t  Almud Almqvist ['Valorsmark'] -> Magnus Vaynard ['Varfell'] off_lord_terr_T3 Valorsmark OK
+2 d 37 t  Almud Almqvist ['Valorsmark'] -> Magnus Vaynard ['Varfell'] off_lord_terr_T5 Valorsmark OK
+2    DECLARE d 43 Vidar Haldorsen ['Löwenritter'] {'subject': 'fac_valorsmark', 'to': 'fac_valorsmark'} ('declare.refused',)
+2    DECLARE d 75 Vidar Haldorsen ['Löwenritter'] {'subject': 'fac_valorsmark', 'to': 'fac_valorsmark'} ('declare.refused',)
+
+$ read_dukes_lands.py 2
+season 2 estates {'p_npc_052': ('army_fac_varfell_0', 'rec:seed:title_varfell', 'terr_T11', 'terr_T12', 'terr_T13', 'terr_T4'), 'p_npc_050': ('army_fac_hafenmark_0', 'rec:seed:title_hafenmark', 'terr_T10', 'terr_T17', 'terr_T7', 'terr_T8')}
+territories with no holder ['terr_T10', 'terr_T11', 'terr_T12', 'terr_T13', 'terr_T15', 'terr_T16', 'terr_T17', 'terr_T4', 'terr_T7', 'terr_T8']
+Counter({('settlement', 'None'): 23, ('settlement', 'fac_valorsmark'): 14, ('territory', 'None'): 10, ('territory', 'fac_valorsmark'): 6, ('settlement', 'fac_church_of_solmund'): 2, ('territory', 'fac_church_of_solmund'): 1, ('territory', 'fac_altonia'): 1, ('settlement', 'fac_altonia'): 1})
+Varfell members ['Maret Uln', 'Björn Holdar', 'Ingrid Stenskald', 'Njal Torberg']
+  seats [('off_duke_varfell', None), ('off_senior_jarl_west', 'Björn Holdar'), ('off_skald_chief', 'Ingrid Stenskald'), ('off_military_jarl', 'Njal Torberg')]
+Hafenmark members ['Torvi Heljason', 'Olaf Geirson', 'Uta Falkenrath']
+  seats [('off_legal_advisor_hm', 'Torvi Heljason'), ('off_duchess_hafenmark', None), ('off_military_commander_hm', 'Olaf Geirson'), ('off_commune_rep_hm', 'Uta Falkenrath')]
+claims []
+marches [('Aldric Tormann', 'set_s_003', 1, 'made'), ('Kolbrun Thale', 'set_s_018', 1, 'made'), ('Yrsa Vossen', 'set_s_026', 12, 'made'), ('Yrsa Vossen', 'set_s_004', 13, 'made'), ('Vidar Haldorsen', 'set_s_005', 19, 'refused'), ('Njal Torberg', 'set_alt_1', 19, 'made'), ('Sigrid Torsvald', 'set_s_007', 20, 'made'), ('Theodor Kreutz', 'terr_T1', 37, 'made'), ('Vidar Haldorsen', 'set_s_018', 37, 'refused'), ('Lisbeth Ehrenwall', 'set_s_001', 40, 'refused'), ('Vidar Haldorsen', 'set_s_010', 55, 'refused'), ('Sigrid Torsvald', 'set_s_018', 56, 'refused'), ('Lisbeth Ehrenwall', 'set_s_013', 56, 'made'), ('Zoe Palaiologina', 'set_s_018', 73, 'refused'), ('Vidar Haldorsen', 'set_s_004', 73, 'refused'), ('Sigrid Torsvald', 'set_s_014', 73, 'made'), ('Lenneth Almqvist', 'terr_T14', 1, 'made'), ('Vidar Haldorsen', 'set_s_015', 1, 'refused'), ('Zoe Palaiologina', 'set_s_011', 1, 'made'), ('Almud Almqvist', 'set_alt_1', 2, 'made')]
+
+$ read_joins_and_forms.py aq 2 0
+aq seed 0 season 2 joined [('Valorsmark', 'Alexios Laskaris', 'was', ['Altonia']), ('Löwenritter', 'Alexios Laskaris', 'was', ['Altonia'])] left [('Valorsmark', 'Elske Almqvist'), ('Altonia', 'Alexios Laskaris')]
+   tries to pledge to a faction {'refused': 56, 'made': 16} | agreements {'homage': 125} | challenges {'yield': 26}
+   decrees {'None': 39} | marches {'None': 38} | acts 4146
+   peace papers 0 given 3
+
+$ read_joins_and_forms.py aq 2 1
+aq seed 1 season 2 joined [('Valorsmark', 'Orm', 'was', [])] left [('Altonia', 'Alexios Laskaris')]
+   tries to pledge to a faction {'refused': 55, 'made': 6} | agreements {'homage': 101} | challenges {'yield': 41}
+   decrees {'None': 55} | marches {'None': 43} | acts 3743
+   peace papers 0 given 12
+
+$ read_joins_and_forms.py rv 1 0
+rv seed 0 season 1 joined [] left [('Guilds', 'p_npc_086')]
+   tries to pledge to a faction {'refused': 41, 'made': 9} | agreements {'capitulation': 70} | challenges {'death': 16}
+   decrees {'immunity': 1, 'commission': 19} | marches {'None': 13} | acts 2280
+   peace papers 0 given 0
+
+$ read_joins_and_forms.py s 2 0
+s seed 0 season 2 joined [] left [('Valorsmark', 'Elske Almqvist'), ('Altonia', 'Alexios Laskaris')]
+   tries to pledge to a faction {'refused': 58, 'made': 14} | agreements {'homage': 125} | challenges {'yield': 26}
+   decrees {'None': 39} | marches {'None': 38} | acts 4143
+   peace papers 0 given 3
+
+$ read_joins_and_forms.py s 2 1
+s seed 1 season 2 joined [] left [('Altonia', 'Alexios Laskaris')]
+   tries to pledge to a faction {'refused': 63, 'made': 4} | agreements {'homage': 110} | challenges {'yield': 31}
+   decrees {'None': 60} | marches {'None': 37} | acts 3615
+   peace papers 0 given 9
+
+$ read_joins_and_forms.py ti 2 0
+ti seed 0 season 2 joined [] left [('Guilds', 'p_npc_086'), ('Valorsmark', 'Torben Almqvist'), ('Altonia', 'Alexios Laskaris')]
+   tries to pledge to a faction {'refused': 56, 'made': 20} | agreements {'capitulation': 30, 'tribute': 14, 'homage': 23, 'farm': 24, 'wardship': 20} | challenges {'death': 11, 'yield': 4, 'blood': 7}
+   decrees {'staple': 8, 'land_grant': 1, 'charter': 6, 'commission': 2, 'None': 3, 'march': 6, 'immunity': 3} | marches {'None': 45} | acts 3945
+   peace papers 0 given 1
+
+$ read_joins_and_forms.py ti 2 1
+ti seed 1 season 2 joined [] left [('Restoration Movement', 'p_npc_087'), ('Restoration Movement', 'p_npc_041'), ('Valorsmark', 'p_npc_083')]
+   tries to pledge to a faction {'refused': 62, 'made': 14} | agreements {'homage': 29, 'wardship': 23, 'tribute': 19, 'capitulation': 19, 'farm': 25} | challenges {'yield': 7, 'death': 10, 'blood': 8}
+   decrees {'staple': 9, 'None': 14, 'land_grant': 15, 'commission': 3, 'charter': 11, 'march': 14, 'immunity': 7} | marches {'None': 37} | acts 3539
+   peace papers 0 given 11
+
+$ read_king_and_plots.py 0 2
+seed 0 WHO MAY JUDGE THE KING
+   off_cardinal_justice Arnlod Olafsson scope r_valoria -> True
+   off_cardinal_prudence Aldric Tormann scope terr_T9 -> True
+   off_king Almud Almqvist scope r_valoria -> False
+   off_confessor Arne Himlensendt scope r_valoria -> True
+   off_duchess_hafenmark Inge Baralta scope duchy_hafenmark -> False
+   off_duke_varfell Magnus Vaynard scope duchy_varfell -> False
+   off_skald_chief Ingrid Stenskald scope terr_T12 -> False
+   off_duke_valorsmark Almud Almqvist scope duchy_valorsmark -> False
+   off_cardinal_fortitude Osten Jarnstal scope terr_T9 -> True
+   off_cardinal_temperance Magnus Klapp scope terr_T9 -> True
+   off_senior_inquisitor Sæmund Haelgrund scope r_valoria -> True
+   off_knight_of_the_peace Lisbeth Ehrenwall scope terr_T14 -> False
+   off_lord_terr_T7 Uta Falkenrath scope terr_T7 -> False
+   off_lord_terr_T6 Lisbeth Ehrenwall scope terr_T6 -> False
+   off_lord_terr_T14 Lisbeth Ehrenwall scope terr_T14 -> False
+  who may revoke the throne [('off_confessor', 'Arne Himlensendt')]
+petition subjects Counter({'Rung': 36, 'Person': 16}) naming the King 2
+plots (backers, can strip, can claim) {(5, '-', '-'): 1, (2, '-', '-'): 14, (3, '-', '-'): 1, (1, '-', '-'): 1}
+vacant 9 of 46 ['off_parliamentary_clerk', 'off_senior_jarl_west', 'off_military_jarl', 'off_lord_terr_T5', 'off_lord_terr_T3', 'off_lord_terr_T10', 'off_lord_terr_T13', 'off_lord_terr_T11', 'off_lord_terr_T1']
+seats per person [6, 3, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1] named people with no seat 18
+
+$ read_king_and_plots.py 0 3
+seed 0 WHO MAY JUDGE THE KING
+   off_cardinal_justice Arnlod Olafsson scope r_valoria -> True
+   off_cardinal_prudence Aldric Tormann scope terr_T9 -> True
+   off_king Almud Almqvist scope r_valoria -> False
+   off_confessor Arne Himlensendt scope r_valoria -> True
+   off_duchess_hafenmark Inge Baralta scope duchy_hafenmark -> False
+   off_duke_varfell Magnus Vaynard scope duchy_varfell -> False
+   off_skald_chief Ingrid Stenskald scope terr_T12 -> False
+   off_military_jarl Lenneth Almqvist scope terr_T12 -> False
+   off_duke_valorsmark Almud Almqvist scope duchy_valorsmark -> False
+   off_cardinal_fortitude Osten Jarnstal scope terr_T9 -> True
+   off_cardinal_temperance Magnus Klapp scope terr_T9 -> True
+   off_senior_inquisitor Sæmund Haelgrund scope r_valoria -> True
+   off_knight_of_the_peace Lisbeth Ehrenwall scope terr_T14 -> False
+   off_lord_terr_T7 Uta Falkenrath scope terr_T7 -> False
+   off_lord_terr_T6 Lisbeth Ehrenwall scope terr_T6 -> False
+   off_lord_terr_T14 Lisbeth Ehrenwall scope terr_T14 -> False
+   off_lord_terr_T10 Magnus Vaynard scope terr_T10 -> False
+   off_lord_terr_T13 Björn Holdar scope terr_T13 -> False
+   off_lord_terr_T1 Gustav Linder scope terr_T1 -> False
+   off_lord_terr_T12 Ingrid Stenskald scope terr_T12 -> False
+  who may revoke the throne [('off_confessor', 'Arne Himlensendt')]
+petition subjects Counter({'Person': 55, 'Rung': 46}) naming the King 3
+plots (backers, can strip, can claim) {(5, '-', '-'): 1, (1, '-', '-'): 4, (2, '-', '-'): 13, (3, '-', '-'): 2, (2, '-', 'has title to claim'): 1}
+vacant 6 of 48 ['off_parliamentary_clerk', 'off_senior_jarl_west', 'off_lord_terr_T5', 'off_lord_terr_T3', 'off_lord_terr_T11', 'off_lord_terr_T4']
+seats per person [6, 5, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1] named people with no seat 19
+
+$ read_king_and_plots.py 1 2
+seed 1 WHO MAY JUDGE THE KING
+   off_cardinal_justice Arnlod Olafsson scope r_valoria -> True
+   off_cardinal_prudence Aldric Tormann scope terr_T9 -> False
+   off_king Almud Almqvist scope r_valoria -> False
+   off_confessor Arne Himlensendt scope r_valoria -> True
+   off_duchess_hafenmark Inge Baralta scope duchy_hafenmark -> False
+   off_duke_varfell Magnus Vaynard scope duchy_varfell -> True
+   off_senior_jarl_west Björn Holdar scope duchy_varfell -> True
+   off_skald_chief Ingrid Stenskald scope terr_T12 -> False
+   off_military_jarl Njal Torberg scope terr_T12 -> False
+   off_duke_valorsmark Almud Almqvist scope duchy_valorsmark -> False
+   off_cardinal_fortitude Osten Jarnstal scope terr_T9 -> False
+   off_cardinal_temperance Magnus Klapp scope terr_T9 -> False
+   off_senior_inquisitor Sæmund Haelgrund scope r_valoria -> True
+   off_knight_of_the_peace Lisbeth Ehrenwall scope terr_T14 -> False
+   off_lord_terr_T11 Magnus Vaynard scope terr_T11 -> False
+   off_lord_terr_T10 Olaf Geirson scope terr_T10 -> False
+   off_lord_terr_T4 Magnus Vaynard scope terr_T4 -> True
+   off_lord_terr_T17 Olaf Geirson scope terr_T17 -> False
+   off_lord_terr_T2 Lisbeth Ehrenwall scope terr_T2 -> False
+   off_lord_terr_T6 Lisbeth Ehrenwall scope terr_T6 -> False
+   off_lord_terr_T5 Lisbeth Ehrenwall scope terr_T5 -> False
+   off_lord_terr_T3 Lisbeth Ehrenwall scope terr_T3 -> False
+  who may revoke the throne [('off_confessor', 'Arne Himlensendt')]
+petition subjects Counter({'Person': 21, 'Rung': 18, None: 1}) naming the King 6
+plots (backers, can strip, can claim) {(2, '-', '-'): 8}
+vacant 2 of 46 ['off_spymaster', 'off_lord_terr_T7']
+seats per person [7, 3, 3, 2, 2, 1, 1, 1, 1, 1, 1, 1] named people with no seat 14
+
+$ read_king_and_plots.py 1 3
+seed 1 WHO MAY JUDGE THE KING
+   off_cardinal_justice Arnlod Olafsson scope r_valoria -> True
+   off_cardinal_prudence Aldric Tormann scope terr_T9 -> False
+   off_king Almud Almqvist scope r_valoria -> False
+   off_confessor Arne Himlensendt scope r_valoria -> True
+   off_duchess_hafenmark Inge Baralta scope duchy_hafenmark -> False
+   off_duke_varfell Magnus Vaynard scope duchy_varfell -> False
+   off_senior_jarl_west Björn Holdar scope duchy_varfell -> False
+   off_skald_chief Ingrid Stenskald scope terr_T12 -> False
+   off_military_jarl Njal Torberg scope terr_T12 -> False
+   off_duke_valorsmark Almud Almqvist scope duchy_valorsmark -> False
+   off_cardinal_fortitude Osten Jarnstal scope terr_T9 -> False
+   off_cardinal_temperance Magnus Klapp scope terr_T9 -> False
+   off_senior_inquisitor Sæmund Haelgrund scope r_valoria -> True
+   off_knight_of_the_peace Lisbeth Ehrenwall scope terr_T14 -> False
+   off_lord_terr_T11 Magnus Vaynard scope terr_T11 -> False
+   off_lord_terr_T10 Olaf Geirson scope terr_T10 -> False
+   off_lord_terr_T4 Maret Uln scope terr_T4 -> False
+   off_lord_terr_T17 Olaf Geirson scope terr_T17 -> False
+   off_lord_terr_T2 Lisbeth Ehrenwall scope terr_T2 -> False
+   off_lord_terr_T6 Lisbeth Ehrenwall scope terr_T6 -> False
+   off_lord_terr_T5 Lisbeth Ehrenwall scope terr_T5 -> False
+   off_lord_terr_T3 Lisbeth Ehrenwall scope terr_T3 -> False
+   off_lord_terr_T8 Kolbrun Thale scope terr_T8 -> False
+  who may revoke the throne [('off_confessor', 'Arne Himlensendt')]
+petition subjects Counter({'Person': 56, 'Rung': 30, None: 1}) naming the King 8
+plots (backers, can strip, can claim) {(2, '-', '-'): 8, (1, '-', '-'): 1}
+vacant 4 of 48 ['off_spymaster', 'off_investigator', 'off_lord_terr_T7', 'off_lord_terr_T12']
+seats per person [6, 3, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1] named people with no seat 12
+
+$ read_king_and_plots.py 2 2
+seed 2 WHO MAY JUDGE THE KING
+   off_cardinal_justice Arnlod Olafsson scope r_valoria -> True
+   off_cardinal_prudence Aldric Tormann scope terr_T9 -> True
+   off_king Almud Almqvist scope r_valoria -> False
+   off_confessor Arne Himlensendt scope r_valoria -> True
+   off_duchess_hafenmark Inge Baralta scope duchy_hafenmark -> False
+   off_duke_varfell Magnus Vaynard scope duchy_varfell -> False
+   off_senior_jarl_west Björn Holdar scope duchy_varfell -> False
+   off_skald_chief Magnus Vaynard scope terr_T12 -> False
+   off_military_jarl Njal Torberg scope terr_T12 -> False
+   off_duke_valorsmark Almud Almqvist scope duchy_valorsmark -> False
+   off_cardinal_fortitude Osten Jarnstal scope terr_T9 -> True
+   off_cardinal_temperance Magnus Klapp scope terr_T9 -> True
+   off_senior_inquisitor Sæmund Haelgrund scope r_valoria -> True
+   off_knight_of_the_peace Lisbeth Ehrenwall scope terr_T14 -> False
+   off_lord_terr_T7 Uta Falkenrath scope terr_T7 -> False
+   off_lord_terr_T17 Lenneth Almqvist scope terr_T17 -> False
+   off_lord_terr_T4 Magnus Vaynard scope terr_T4 -> False
+   off_lord_terr_T12 Ingrid Stenskald scope terr_T12 -> False
+   off_lord_terr_T3 Magnus Vaynard scope terr_T3 -> False
+   off_lord_terr_T14 Magnus Vaynard scope terr_T14 -> False
+   off_lord_terr_T13 Magnus Vaynard scope terr_T13 -> False
+   off_lord_terr_T2 Magnus Vaynard scope terr_T2 -> False
+  who may revoke the throne [('off_confessor', 'Arne Himlensendt')]
+petition subjects Counter({'Rung': 25, 'Person': 22}) naming the King 1
+plots (backers, can strip, can claim) {(2, '-', '-'): 10, (3, '-', '-'): 3, (5, '-', '-'): 1}
+vacant 3 of 48 ['off_lord_terr_T10', 'off_lord_terr_T5', 'off_lord_terr_T8']
+seats per person [8, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1] named people with no seat 13
+
+$ read_king_and_plots.py 2 3
+seed 2 WHO MAY JUDGE THE KING
+   off_cardinal_justice Arnlod Olafsson scope r_valoria -> False
+   off_cardinal_prudence Aldric Tormann scope terr_T9 -> False
+   off_king Almud Almqvist scope r_valoria -> False
+   off_confessor Arne Himlensendt scope r_valoria -> False
+   off_duchess_hafenmark Inge Baralta scope duchy_hafenmark -> False
+   off_duke_varfell Magnus Vaynard scope duchy_varfell -> False
+   off_senior_jarl_west Björn Holdar scope duchy_varfell -> False
+   off_skald_chief Magnus Vaynard scope terr_T12 -> False
+   off_military_jarl Njal Torberg scope terr_T12 -> False
+   off_duke_valorsmark Almud Almqvist scope duchy_valorsmark -> False
+   off_cardinal_fortitude Osten Jarnstal scope terr_T9 -> False
+   off_cardinal_temperance Magnus Klapp scope terr_T9 -> False
+   off_senior_inquisitor Sæmund Haelgrund scope r_valoria -> False
+   off_knight_of_the_peace Lisbeth Ehrenwall scope terr_T14 -> False
+   off_lord_terr_T17 Lenneth Almqvist scope terr_T17 -> False
+   off_lord_terr_T4 Magnus Vaynard scope terr_T4 -> False
+   off_lord_terr_T3 Lenneth Almqvist scope terr_T3 -> False
+   off_lord_terr_T13 Magnus Vaynard scope terr_T13 -> False
+   off_lord_terr_T2 Magnus Vaynard scope terr_T2 -> False
+  who may revoke the throne [('off_confessor', 'Arne Himlensendt')]
+petition subjects Counter({'Person': 42, 'Rung': 35}) naming the King 1
+plots (backers, can strip, can claim) {(2, '-', '-'): 15, (3, '-', '-'): 4, (6, '-', '-'): 1, (1, '-', '-'): 1}
+vacant 6 of 48 ['off_lord_terr_T7', 'off_lord_terr_T10', 'off_lord_terr_T12', 'off_lord_terr_T14', 'off_lord_terr_T5', 'off_lord_terr_T8']
+seats per person [6, 5, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1] named people with no seat 15
+
+$ read_kings_appointments.py 0 ow 1
+0 ow season 1 posts the King gave 11 {'to someone at war with the giver': 3, 'other': 8} {'Lisbeth Ehrenwall': 3, 'Lenneth Almqvist': 1, 'Torben Almqvist': 1, 'Gerik Strand': 5, 'Annalie Reichard': 1} | empty posts 2 | foes ['Sigrid Torsvald', 'Vidar Haldorsen', 'Lisbeth Ehrenwall', 'Halvar Brandt']
+
+$ read_kings_appointments.py 0 s 1
+0 s season 1 posts the King gave 10 {'to someone at war with the giver': 7, 'other': 3} {'Lisbeth Ehrenwall': 7, 'Magnus Vaynard': 2, 'Lenneth Almqvist': 1} | empty posts 3 | foes ['Sigrid Torsvald', 'Vidar Haldorsen', 'Lisbeth Ehrenwall', 'Halvar Brandt']
+
+$ read_kings_appointments.py 1 ow 1
+1 ow season 1 posts the King gave 6 {'other': 6} {'Lisbeth Ehrenwall': 3, 'Annalie Reichard': 3} | empty posts 1 | foes ['Magnus Vaynard', 'Björn Holdar', 'Njal Torberg', 'Ingrid Stenskald', 'Maret Uln']
+
+$ read_kings_appointments.py 1 s 1
+1 s season 1 posts the King gave 10 {'to someone at war with the giver': 1, 'other': 9} {'Magnus Vaynard': 1, 'Lisbeth Ehrenwall': 8, 'Lenneth Almqvist': 1} | empty posts 2 | foes ['Magnus Vaynard', 'Björn Holdar', 'Njal Torberg', 'Ingrid Stenskald', 'Maret Uln']
+
+$ read_kings_appointments.py 2 ow 1
+2 ow season 1 posts the King gave 11 {'other': 11} {'Torben Almqvist': 2, 'Kolbrun Thale': 1, 'Lisbeth Ehrenwall': 2, 'Annalie Reichard': 1, 'Magnus Vaynard': 1, 'Peder Almstedt': 1, 'Wilhelm Voss': 3} | empty posts 2 | foes []
+
+$ read_kings_appointments.py 2 s 1
+2 s season 1 posts the King gave 10 {'other': 10} {'Torben Almqvist': 2, 'Magnus Vaynard': 4, 'Lisbeth Ehrenwall': 2, 'Annalie Reichard': 1, 'Peder Almstedt': 1} | empty posts 2 | foes []
+
+$ read_plots.py 0
+0 seats nobody can take away ['off_riskbreaker_covert', 'off_cardinal_justice', 'off_cardinal_prudence', 'off_guild_comptroller', 'off_archbishops_rep', 'off_confessor', 'off_duchess_hafenmark', 'off_duke_varfell', 'off_grand_master', 'off_widow_regent', 'off_heir', 'off_princess', 'off_riskbreaker_doctrine', 'off_guild_leader', 'off_duke_valorsmark', 'off_cardinal_fortitude', 'off_cardinal_temperance', 'off_senior_inquisitor', 'off_restoration_leader', 'off_knight_of_the_peace', 'off_investigator', 'off_riskbreaker_commander', 'off_katepano', 'off_kommerkiarios']
+0 plots {'someone could be asked': 2, 'nobody can take this seat away': 15}
+0 conspire acts [((True, "['plot.refused']"), 100), ((False, "['plot.declined']"), 56), ((True, "['approach.refused']"), 37), ((True, "['approach.deferred']"), 26), ((False, "['plot.laid']"), 17), ((True, "['approach.lapsed']"), 8)]
+0 charges for plotting 1
+
+$ read_plots.py 1
+1 seats nobody can take away ['off_riskbreaker_covert', 'off_cardinal_justice', 'off_cardinal_prudence', 'off_guild_comptroller', 'off_archbishops_rep', 'off_confessor', 'off_duchess_hafenmark', 'off_duke_varfell', 'off_grand_master', 'off_widow_regent', 'off_heir', 'off_princess', 'off_riskbreaker_doctrine', 'off_guild_leader', 'off_duke_valorsmark', 'off_cardinal_fortitude', 'off_cardinal_temperance', 'off_senior_inquisitor', 'off_restoration_leader', 'off_knight_of_the_peace', 'off_investigator', 'off_riskbreaker_commander', 'off_katepano', 'off_kommerkiarios', 'off_lord_terr_T17']
+1 plots {'nobody can take this seat away': 5, 'someone could be asked': 3}
+1 conspire acts [((True, "['plot.refused']"), 64), ((False, "['plot.declined']"), 46), ((True, "['approach.refused']"), 32), ((True, "['approach.deferred']"), 22), ((True, "['approach.lapsed']"), 10), ((False, "['plot.laid']"), 8)]
+1 charges for plotting 0
+
+$ read_plots.py 2
+2 seats nobody can take away ['off_riskbreaker_covert', 'off_cardinal_justice', 'off_cardinal_prudence', 'off_guild_comptroller', 'off_archbishops_rep', 'off_confessor', 'off_duchess_hafenmark', 'off_duke_varfell', 'off_grand_master', 'off_widow_regent', 'off_heir', 'off_princess', 'off_riskbreaker_doctrine', 'off_guild_leader', 'off_duke_valorsmark', 'off_cardinal_fortitude', 'off_cardinal_temperance', 'off_senior_inquisitor', 'off_restoration_leader', 'off_knight_of_the_peace', 'off_investigator', 'off_riskbreaker_commander', 'off_katepano', 'off_kommerkiarios']
+2 plots {'nobody can take this seat away': 11, 'someone could be asked': 3}
+2 conspire acts [((True, "['approach.refused']"), 77), ((True, "['plot.refused']"), 54), ((False, "['plot.declined']"), 52), ((True, "['approach.deferred']"), 18), ((False, "['plot.laid']"), 14), ((True, "['approach.lapsed']"), 6)]
+2 charges for plotting 2
+
+$ read_regard_causes.py
+seed 0 Lisbeth Ehrenwall declared on Valorsmark day 5 | regard of its head Almud Almqvist 0.36 -> 2.11 {('tenure.opened', 'saw'): 1.48, ('duty.taken', 'saw'): 0.36, ('record.spoiled', 'saw'): 0.33, ('compliance.given', 'saw'): 0.09, ('war.declared', 'saw'): -0.15}
+seed 0 Zoe Palaiologina declared on Varfell day 8 | regard of its head Magnus Vaynard 0.0 -> 0.0 {}
+seed 1 Magnus Vaynard declared on Valorsmark day 3 | regard of its head Almud Almqvist 0.36 -> 0.22 {('duty.taken', 'saw'): 0.36, ('date.scheduled', 'saw'): 0.17, ('war.declared', 'saw'): -0.3}
+seed 1 Zoe Palaiologina declared on Valorsmark day 7 | regard of its head Almud Almqvist 0.0 -> 0.0 {}
+seed 2 Zoe Palaiologina declared on Valorsmark day 1 | regard of its head Almud Almqvist 0.0 -> 0.0 {}
+
+$ read_ties.py 2 0,1
+seed 0 deliberations 495 dec [('draw', 178), ('occasion', 115), ('stance', 70), ('stance+occasion', 42), ('overdetermined', 36), ('pursuit+stance', 26), ('pursuit', 15), ('pursuit+occasion', 9), ('sole', 4)] kind Counter({None: 317, 'tie': 110, 'outvoted': 68})
+  groups of same act/subject/person with >1 form: {'interview': (2196, 0), 'train': (2489, 338), 'covenant': (21524, 21524), 'confer': (381, 381), 'issue': (1467, 1467), 'dispatch': (11, 11), 'establish': (24, 24), 'seize_place': (25, 25), 'retain': (110, 110), 'convene': (643, 643), 'discharge_troops': (8, 8), 'raze': (26, 26), 'recruit': (8, 8), 'surrender': (643, 643), 'declare': (81, 81), 'tell': (995, 548), 'challenge': (176, 176), 'march': (133, 133), 'requisition': (315, 315), 'pardon': (7, 7), 'lie': (196, 196), 'revoke': (30, 30), 'marshal': (24, 0), 'capture': (8, 8), 'warrant': (16, 16), 'open_case': (6, 6)}
+  picks with tied forms [('issue', 10), ('train', 5), ('dispatch', 4), ('march', 3), ('tell', 2), ('challenge', 1)] of 495
+  max |term| mean [0.21, 6.64, 0.04, 0.04, 0.05, 7.19]
+seed 1 deliberations 458 dec [('draw', 168), ('occasion', 96), ('stance', 57), ('stance+occasion', 46), ('overdetermined', 28), ('pursuit+stance', 26), ('pursuit', 23), ('pursuit+occasion', 5), ('pursuit+stance+occasion', 5)] kind Counter({None: 290, 'tie': 116, 'outvoted': 52})
+  groups of same act/subject/person with >1 form: {'interview': (1401, 0), 'train': (1542, 267), 'covenant': (17850, 17850), 'confer': (258, 258), 'issue': (1293, 1293), 'dispatch': (13, 13), 'establish': (24, 24), 'seize_place': (51, 51), 'retain': (91, 91), 'convene': (803, 803), 'raze': (51, 51), 'surrender': (803, 803), 'declare': (167, 167), 'challenge': (136, 136), 'tell': (863, 384), 'march': (291, 291), 'requisition': (267, 267), 'pardon': (7, 7), 'revoke': (49, 49), 'lie': (134, 134), 'open_case': (23, 23), 'capture': (15, 15), 'discharge_troops': (5, 5), 'recruit': (5, 5), 'marshal': (5, 0)}
+  picks with tied forms [('covenant', 13), ('dispatch', 5), ('march', 2), ('challenge', 2), ('train', 1), ('tell', 1), ('confer', 1), ('convene', 1)] of 458
+  max |term| mean [0.22, 6.68, 0.03, 0.02, 0.04, 6.65]
+
+$ read_ties.py 3 0,1,2
+seed 0 deliberations 793 dec [('draw', 284), ('occasion', 162), ('stance', 105), ('stance+occasion', 89), ('overdetermined', 68), ('pursuit+stance', 34), ('pursuit', 23), ('sole', 18), ('pursuit+occasion', 10)] kind Counter({None: 509, 'tie': 195, 'outvoted': 89})
+  groups of same act/subject/person with >1 form: {'interview': (2320, 0), 'train': (2641, 345), 'covenant': (44173, 44173), 'confer': (544, 544), 'issue': (2866, 2866), 'dispatch': (20, 20), 'establish': (29, 29), 'seize_place': (64, 64), 'retain': (132, 132), 'convene': (1379, 1379), 'discharge_troops': (16, 16), 'raze': (66, 66), 'recruit': (16, 16), 'surrender': (1379, 1379), 'declare': (237, 237), 'tell': (1415, 773), 'challenge': (271, 271), 'march': (300, 300), 'requisition': (569, 569), 'pardon': (19, 19), 'lie': (246, 246), 'revoke': (63, 63), 'marshal': (56, 0), 'capture': (15, 15), 'warrant': (56, 56), 'open_case': (31, 31), 'transfer': (44, 44), 'arrest': (2, 2)}
+  picks with tied forms [('issue', 10), ('march', 8), ('dispatch', 8), ('train', 5), ('covenant', 4), ('tell', 3), ('challenge', 2)] of 793
+  max |term| mean [0.21, 6.67, 0.06, 0.04, 0.04, 7.13]
+seed 1 deliberations 714 dec [('draw', 247), ('occasion', 150), ('stance', 123), ('stance+occasion', 69), ('overdetermined', 45), ('pursuit+stance', 34), ('pursuit', 29), ('pursuit+stance+occasion', 7), ('pursuit+occasion', 5)] kind Counter({None: 467, 'tie': 169, 'outvoted': 78})
+  groups of same act/subject/person with >1 form: {'interview': (1531, 0), 'train': (1737, 290), 'covenant': (35123, 35123), 'confer': (426, 426), 'issue': (2278, 2278), 'dispatch': (20, 20), 'establish': (32, 32), 'seize_place': (90, 90), 'retain': (132, 132), 'convene': (1324, 1324), 'raze': (90, 90), 'surrender': (1210, 1210), 'declare': (266, 266), 'challenge': (191, 191), 'tell': (1119, 554), 'march': (416, 416), 'requisition': (382, 382), 'pardon': (11, 11), 'revoke': (81, 81), 'lie': (201, 201), 'open_case': (36, 36), 'capture': (19, 19), 'discharge_troops': (5, 5), 'recruit': (5, 5), 'marshal': (27, 0), 'warrant': (25, 25)}
+  picks with tied forms [('covenant', 15), ('dispatch', 8), ('train', 2), ('tell', 2), ('march', 2), ('challenge', 2), ('confer', 1), ('convene', 1)] of 714
+  max |term| mean [0.22, 7.02, 0.04, 0.03, 0.06, 6.63]
+seed 2 deliberations 726 dec [('draw', 287), ('occasion', 150), ('stance', 94), ('stance+occasion', 85), ('overdetermined', 44), ('pursuit+stance', 28), ('pursuit', 18), ('pursuit+occasion', 12), ('sole', 3)] kind Counter({None: 439, 'tie': 208, 'outvoted': 79})
+  groups of same act/subject/person with >1 form: {'interview': (2867, 0), 'train': (3240, 375), 'covenant': (51515, 51515), 'confer': (782, 782), 'issue': (3087, 3087), 'dispatch': (28, 28), 'establish': (42, 42), 'seize_place': (100, 100), 'retain': (187, 187), 'convene': (1270, 1270), 'discharge_troops': (14, 14), 'raze': (103, 103), 'recruit': (14, 14), 'surrender': (1474, 1474), 'declare': (335, 335), 'tell': (1353, 673), 'challenge': (237, 237), 'march': (157, 157), 'requisition': (522, 522), 'revoke': (108, 108), 'lie': (138, 138), 'open_case': (76, 76), 'warrant': (19, 19), 'capture': (5, 5), 'marshal': (15, 0), 'determine': (5, 5), 'pardon': (1, 1)}
+  picks with tied forms [('covenant', 13), ('train', 7), ('dispatch', 6), ('challenge', 3), ('march', 2), ('tell', 1)] of 726
+  max |term| mean [0.22, 7.66, 0.06, 0.04, 0.05, 7.51]
+
+$ read_violence.py 0
+seed 0 deaths [] duels fought 13 attacks made Counter() seizures of a person 0 arrests Counter() battles 19 Counter({'field.unopposed': 12, 'field.won': 3, 'field.lost': 3, 'field.drawn': 1})
+   named 46 under a tenth of health 10 ceiling lowered for life 9
+
+$ read_violence.py 1
+seed 1 deaths [] duels fought 15 attacks made Counter() seizures of a person 0 arrests Counter() battles 24 Counter({'field.unopposed': 22, 'field.won': 2})
+   named 46 under a tenth of health 9 ceiling lowered for life 6
+
+$ read_violence.py 2
+seed 2 deaths [] duels fought 16 attacks made Counter({'defence': 1}) seizures of a person 0 arrests Counter() battles 17 Counter({'field.unopposed': 13, 'field.won': 3, 'field.lost': 1})
+   named 46 under a tenth of health 7 ceiling lowered for life 6
+
+$ read_want_turns.py 0 dr
+0 dr stretches 228 about own want 8 different acts led 8 [('release', 1), ('examine', 1), ('survey', 1), ('train', 1), ('found', 1), ('surveil', 1), ('build', 1), ('oblige', 1)]
+
+$ read_want_turns.py 0 w3
+0 w3 stretches 223 about own want 46 different acts led 15 [('oblige', 10), ('tie', 6), ('create_record', 6), ('utter', 5), ('interview', 4), ('conceal', 4), ('found', 2), ('build', 2)]
+
+$ read_wanted_acts.py 0 dr,wa,w3,w5
+seed 0 base 2235 on the thing wanted (90, 1443, [('tie', 15), ('tell', 12), ('lie', 11), ('oblige', 10), ('conspire', 9), ('create_record', 8), ('interview', 7), ('conceal', 6)])
+   dr 1966 share of acts that differ 0.446 on the thing wanted (84, 1230, [('tie', 14), ('tell', 11), ('lie', 11), ('oblige', 9), ('create_record', 8), ('interview', 7), ('conspire', 7), ('conceal', 5)])
+   wa 2260 share of acts that differ 0.103 on the thing wanted (99, 1448, [('tell', 17), ('tie', 14), ('lie', 12), ('create_record', 10), ('oblige', 10), ('conspire', 10), ('interview', 8), ('conceal', 6)])
+   w3 1980 share of acts that differ 0.286 on the thing wanted (129, 1244, [('tell', 19), ('tie', 16), ('create_record', 15), ('conceal', 15), ('lie', 14), ('oblige', 10), ('utter', 9), ('interview', 8)])
+   w5 2152 share of acts that differ 0.291 on the thing wanted (133, 1381, [('tell', 20), ('conceal', 15), ('lie', 15), ('create_record', 14), ('tie', 14), ('conspire', 10), ('oblige', 9), ('interview', 9)])
+
+$ read_wanted_acts.py 1 dr,wa,w3,w5
+seed 1 base 1938 on the thing wanted (94, 1238, [('conspire', 17), ('lie', 13), ('tie', 12), ('tell', 12), ('create_record', 9), ('oblige', 9), ('interview', 6), ('conceal', 5)])
+   dr 1702 share of acts that differ 0.465 on the thing wanted (77, 1126, [('tie', 14), ('tell', 10), ('lie', 10), ('create_record', 8), ('oblige', 8), ('interview', 5), ('conceal', 5), ('conspire', 5)])
+   wa 2049 share of acts that differ 0.219 on the thing wanted (113, 1349, [('conspire', 20), ('tell', 16), ('lie', 16), ('tie', 14), ('create_record', 10), ('interview', 9), ('oblige', 9), ('conceal', 5)])
+   w3 2048 share of acts that differ 0.362 on the thing wanted (110, 1275, [('create_record', 14), ('tie', 14), ('conceal', 13), ('lie', 12), ('tell', 12), ('oblige', 9), ('utter', 9), ('forgive', 8)])
+   w5 2120 share of acts that differ 0.373 on the thing wanted (132, 1307, [('tell', 16), ('tie', 14), ('conspire', 14), ('lie', 14), ('create_record', 13), ('conceal', 13), ('interview', 10), ('forgive', 9)])
+
+$ read_wanted_acts.py 2 dr,wa,w3
+seed 2 base 2181 on the thing wanted (92, 1353, [('lie', 14), ('tie', 13), ('tell', 13), ('conspire', 12), ('create_record', 9), ('oblige', 9), ('interview', 6), ('conceal', 5)])
+   dr 1923 share of acts that differ 0.427 on the thing wanted (84, 1199, [('tie', 13), ('tell', 12), ('lie', 11), ('create_record', 8), ('oblige', 8), ('interview', 7), ('conceal', 6), ('conspire', 6)])
+   wa 2286 share of acts that differ 0.103 on the thing wanted (107, 1420, [('tell', 20), ('lie', 16), ('tie', 13), ('conspire', 13), ('create_record', 10), ('interview', 9), ('oblige', 8), ('conceal', 5)])
+   w3 2061 share of acts that differ 0.332 on the thing wanted (123, 1297, [('tell', 17), ('create_record', 14), ('tie', 14), ('lie', 13), ('conceal', 12), ('interview', 11), ('utter', 10), ('oblige', 8)])
+
+$ read_wants_kept.py s 0
+trial s world 0 still held 21 given up 25 by stretch {1: 25}
+
+$ read_wants_kept.py s 1
+trial s world 1 still held 19 given up 27 by stretch {1: 27}
+
+$ read_wants_kept.py s 2
+trial s world 2 still held 18 given up 28 by stretch {1: 27, 5: 1}
+
+$ read_wants_kept.py w3 0
+trial w3 world 0 still held 21 given up 25 by stretch {1: 25}
+
+$ read_wants_kept.py w3 1
+trial w3 world 1 still held 19 given up 27 by stretch {1: 27}
+
+$ read_wants_kept.py w3 2
+trial w3 world 2 still held 19 given up 27 by stretch {1: 27}
+
+$ read_wants_kept.py w5 0
+trial w5 world 0 still held 21 given up 25 by stretch {1: 25}
+
+$ read_wants_kept.py w5 1
+trial w5 world 1 still held 19 given up 27 by stretch {1: 27}
+
+$ read_would_be_joiners.py 0
+0 {'all': 44, 'holds a post elsewhere': 35, 'free to ask': 9, 'free and knows one who may admit': 7, 'would be let in': 2} [('Alexios Laskaris', 'Valorsmark', 0.0), ('Kolbrun Thale', 'Guilds', 0.0)] | people let in 2
+
+$ read_would_be_joiners.py 1
+1 {'all': 43, 'holds a post elsewhere': 29, 'free to ask': 14, 'free and knows one who may admit': 11, 'would be let in': 4} [('Kolbrun Thale', 'Guilds', 0.2), ('Orm', 'Restoration Movement', 0.0), ('Orm', 'Valorsmark', 0.0), ('Orm', 'Hafenmark', 0.0)] | people let in 2
+
+$ read_would_be_joiners.py 2
+2 {'all': 53, 'holds a post elsewhere': 34, 'free to ask': 19, 'free and knows one who may admit': 14, 'would be let in': 7} [('Rikard Solberg', 'Guilds', 0.59), ('Alexios Laskaris', 'Valorsmark', 0.0), ('Orm', 'Valorsmark', 0.0), ('Alexios Laskaris', 'Varfell', 0.0), ('Edeyja', 'Restoration Movement', 0.0), ('Edeyja', 'Valorsmark', 0.0), ('Edeyja', 'Varfell', 0.0)] | people let in 4
+
+$ roll_king_removal.py
+{} Confessor strips the throne: {'Failure': 195, 'Partial': 3, 'Success': 2} | the motion itself: {'Failure': 127, 'Success': 28, 'Overwhelming': 17, 'Partial': 28}
+{'cross_chain_step': 0.0} Confessor strips the throne: {'Failure': 192, 'Success': 5, 'Partial': 3} | the motion itself: {'Failure': 127, 'Success': 28, 'Overwhelming': 17, 'Partial': 28}
+
