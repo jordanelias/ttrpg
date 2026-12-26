@@ -834,7 +834,7 @@ def carried_matter(w: World, petition: Optional[str]) -> Optional[str]:
 def petition_venue(w: World, actor: str, petition: Optional[str]) -> Optional[tuple]:
     """B28.04 (S1-D §1, "Exact edits" 2) -- THE ROOM A PETITION IS CARRIED TO: `(venue, arrangement)` or `None`.
 
-    WHERE THE WALK STARTS (v17 COURTS/1): at the `Office.rung` of each live seat the first addressee (`to`) holds, in `seat_holds` order; an addressee with no seat at a rung: where they are; a paper addressed to
+    WHERE THE WALK STARTS (v17 COURTS/1): at the `Office.rung` of each live seat the first addressee (`to`) holds, in `seat_holds` order; an addressee with no seat at a rung: where they are (on a road, where they set out from); a paper addressed to
     nobody: where the actor is; an addressee who is nowhere (dead): no venue. [ASSUMPTION; medium; Jordan to correct]
 
     A PETITION FOR A COUNCIL'S COUNT (v18 COUNCIL/2) starts at the rung it names, whoever it is addressed to (`matters_awaiting`'s own walk): the council over the land to be levied hears it, not one over the
@@ -853,7 +853,7 @@ def petition_venue(w: World, actor: str, petition: Optional[str]) -> Optional[tu
     to = next(iter(addressees_of(rec.subject_matter)), None) if rec is not None else None
     seats = [w.offices[t.object].rung for t in w.seat_holds(to) if w.offices[t.object].rung is not None] if to else []
     counted = _counted_rung(w, petition)
-    starts = [petition_matter(w, petition)] if counted else seats or [s for s in (place_of(w, to or actor),) if s is not None]
+    starts = [petition_matter(w, petition)] if counted else seats or [s for s in (place_of(w, to or actor) or ground_of(w, to or actor),) if s is not None]
     asked = ARRANGEMENTS[row]["disposes"] == RECORD_DISPOSAL or _is_person_id(w, matter)
     council = members_of(w, PARLIAMENT) if counted else ()
     own = bench_seats(w, w.persons[matter]) if counted and matter in w.persons else ()      # where the asker himself judges, the men beneath him do not judge him
@@ -8782,14 +8782,18 @@ def unfiled_matters(w: World, p: Person, matters: tuple) -> tuple:
              if c.doer == p.id and content_kind(c) == PETITION_RECORD_KIND for a in addressees_of(content_said(c))}
     if not filed:
         return matters
-    sent = {x.event for x in w.under_way if x.about is None}       # v17 M.D2: a petition still on its way stands unanswered too
+    sent = {(x.event, None if x.taken else x.to) for x in w.under_way if x.about is None}       # v17 M.D2: a petition still on its way stands unanswered too; one taken on the road, he cannot know of
+
+    def on_its_way(m, lord):
+        made = w.first_event_naming(filed[m, lord]) if sent else None
+        return made is not None and not sent.isdisjoint({(made.id, lord), (made.id, None)})
     lords, still = governors_named(w, p), {}
     def held_by(a):
         if a not in still:
             still[a] = petitions_held(w, w.persons[a]) if a in w.persons else ()
         return still[a]
     return tuple(m for m in matters
-                 if (lord := petition_addressee(lords, m)) is None or (m, lord) not in filed or not (m in held_by(lord) or sent and getattr(w.first_event_naming(filed[m, lord]), "id", None) in sent))
+                 if (lord := petition_addressee(lords, m)) is None or (m, lord) not in filed or not (m in held_by(lord) or on_its_way(m, lord)))
 
 
 def governors_named(w: World, p: Person) -> tuple:

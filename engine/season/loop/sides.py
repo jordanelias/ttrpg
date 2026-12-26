@@ -78,12 +78,13 @@ def strikes_a_bargain(verb: str) -> bool:
 def keeper_of(w: World, place: Optional[str], e: Optional[Event] = None) -> Optional[str]:
     """REFUSE/4: THE PERSON WHO HOLDS `place` -- the subject of the hold that governs it (`governing_hold`, its own or the nearest above) -- or `None` where nobody does or it is no rung.
     A person's own rung is his (`Person` and its rung share an id): he answers for it, not the lord of the ground he stands on. ONE OWNER, for `sides_of` (who stands opposite) and `bargained_with` (who hears of it).
-    `e`: as the hold stood on that Event's day (`World.keys_on`, v17 M.C): a place taken since does not make its new lord the man who answered."""
+    `e`: as the hold stood when that Event's day ended (`World.keys_on`, v17 M.C): a place taken on a later day does not make its new lord the man who answered, nor does its razing unmake him; one taken
+    later the same day does (a stated limit, `keep_holders`')."""
     if place in w.persons:
         return place
-    if place not in w.rungs:
+    then = w.keys_on(e) if e is not None and place is not None else None
+    if then is None and place not in w.rungs:
         return None
-    then = w.keys_on(e) if e is not None else None
     if then is not None:
         who = next((then.holder[r] for r in ancestry(w, place) if r in then.holder), None)
     else:

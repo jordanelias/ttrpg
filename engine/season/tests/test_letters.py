@@ -188,6 +188,8 @@ def test_an_offer_written_to_a_town_is_answered_by_the_man_who_kept_it_that_day_
     w.step, token = Step.WITNESS, mint_token(w, WriteClass.INTERIOR)
     assert send(d, token, [(WHO, e, "document_key")], [], {}, "document_key") == []
     assert [(x.to, x.until) for x in w.under_way] == [(WHO, (0, 16))]
+    w.rungs.pop(FAR)
+    assert bargained_with(w, act, e) == WHO, "razed since, and it was still his answer"
 
 
 def test_a_petition_still_on_the_road_is_not_raised_again():
@@ -200,6 +202,8 @@ def test_a_petition_still_on_the_road_is_not_raised_again():
     p.ledger.append(Claim("c_filed", WHO, "rec_pet", "content:petition", said, 0, "firsthand", 100, "own", 10, doer=WHO))
     assert world_q.unfiled_matters(w, p, (matter,)) == (matter,), "control: his lord neither holds it nor is about to"
     w._first_by_subject["rec_pet"] = Event("ev", "petition.filed", [], ["pet"], 0, day=10)
+    w.under_way.append(Letter("ev", "p_king", "document_key", (0, 10), (0, 40)))
+    assert world_q.unfiled_matters(w, p, (matter,)) == (matter,), "control: another lord's copy"
     w.under_way.append(Letter("ev", DUKE, "document_key", (0, 10), (0, 40)))
     assert world_q.unfiled_matters(w, p, (matter,)) == ()
 
