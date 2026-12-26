@@ -448,7 +448,6 @@ accusation goes to a court.**
 | `npc_decider_roles` | `data/fixtures.py` | **on**, by RESERVES | commanders choose at a lull |
 | `crisis_arm` | `data/fixtures.py` | **on as a draw**, if a crisis of faith then fires in three worlds over four seasons; otherwise **deleted** with its arm | held at `rule` because, drawn, none ever fired; a rule nobody meets is scenery |
 | `rival_gain` | `data/fixtures.py` | **on**, at the smallest value at which a planted rivalry changes one first choice in MEASURE's reading; otherwise **deleted** | Jordan, 7 December: "don't ship at 0 weighting for stuff" |
-| `risk_gain` | `data/fixtures.py` | on or deleted by the same test as `rival_gain` | ships at zero |
 | `telling_privacy` | `data/fixtures.py` | **deleted** | it no longer reaches computed play: a computed telling carries its own confidence (`KNOW-070`) |
 | `ORDER_OBEY` | `modules/mass_battle/config.py` | on or deleted by the same test | |
 | `fatigue.carry` | `references/troops.yaml` | **on**, by ROAD AND HOME | decision A5 |

@@ -421,7 +421,7 @@ That file is not a table of row ids. Its section 3 lists cards of workplan v17 t
 items carried by the lanes, and its section 5 rows that were already recorded as fixed or overtaken when the state
 was collected. Each item is listed once, by the label the file gives it.
 
-### Given to a card, or left out of v19 (113)
+### Given to a card, or left out of v19 (110)
 
 | item | where it goes | why, or what happens |
 |---|---|---|
@@ -467,7 +467,6 @@ was collected. Each item is listed once, by the label the file gives it.
 | IN: H-1422 | SWITCHES | The refusal switch the hole row warns about is settled there. |
 | IN: 29 season reds from #671 | TESTS | The card names each failure on main. |
 | IN: choice temperature draft | TESTS | The red tests around it are named by the card. |
-| IN: risk_gain draft | SWITCHES | risk_gain ships at zero, which counts as shipped off. |
 | IN: faction heads' remit and the widow regent (ED-IN-0357) | SUCCESSION | The card owns the widow regent's office and title; the heads' remit is not named. |
 | FA: B43 remainder | RECORDS | The row does not say what remains; traced and closed or given a card. |
 | FA: B21 acceptance not met (R-04.a, R-04.c2) | THE NINE | These are requirement conditions. |
@@ -498,7 +497,6 @@ was collected. Each item is listed once, by the label the file gives it.
 | P4-029 adds to: PC (section 4) | ARMS | Contact-table certainties go with the remade duel sweep. |
 | E4-021 adds to: FI | INQUIRY | An inquiry never yields an accusation. |
 | E4-024 adds to: FI | FORMS | Seat news flooding oblige, the same matter as H-493. |
-| E4-058 adds to: IN | SWITCHES | Danger does not enter choice because risk_gain ships at zero. |
 | E3-064 adds to: FI | FORMS | H-493, the oblige flood. |
 | E3-154 adds to: FI | INQUIRY | H-497, unreachable inquiry endings. |
 | E3-162 adds to: FI | THE NINE | Built-out conditions read unmet (H-948). |
@@ -534,7 +532,6 @@ was collected. Each item is listed once, by the label the file gives it.
 | G2-018 adds to: ADJOURN (M.B4) | COURT | Goes with ADJOURN. |
 | G2-052 adds to: OFFER/3 concealing half | OFFERS | Goes with the concealing half of OFFER/3. |
 | E1-024 adds to: FI | INQUIRY | An inquiry never ends. |
-| E1-046 adds to: IN | SWITCHES | Danger does not enter choice because risk_gain ships at zero. |
 | E1-051 adds to: FI | FORMS | The oblige flood with H-1596 remaining, as CHO-026. |
 | E1-062 adds to: WR | not in v19 | Listed item: threadwork. |
 | E1-063 adds to: GO | not in v19 | Listed item: the Godot client and port. |
@@ -697,7 +694,7 @@ These were recorded as such by the collection, from its sources; none was checke
 | E1-058: Fixed: build_realm(tensions=True) draws the tension deck. | Fixed: build_realm(tensions=True) draws the tension deck. |
 | E1-085: Fixed: score_parts.py, the Key-graph code and about 30 other | Fixed: score_parts.py, the Key-graph code and about 30 other dead items are deleted. |
 
-### Dropped: overtaken (73)
+### Dropped: overtaken (76)
 
 These were recorded as such by the collection, from its sources; none was checked again in code for this plan.
 
@@ -708,6 +705,8 @@ These were recorded as such by the collection, from its sources; none was checke
 | PAR-1 | Its function came in with #926 and #799 is closed. |
 | IN: held pardon, surrender, succeed rows | Lifted since by ED-FA-0080. |
 | IN: restore and revoke regressions (X-11) | X-11 reads that dismissal now succeeds and sites are repaired. |
+| IN: risk_gain draft | The risk term and its setting were deleted on 17 December as a setting shipped off (row in the ledger of retired files). |
+| E4-058 adds to: IN | The same: the risk term was deleted on 17 December; danger entering choice is not in v19. |
 | P3-068 adds to: PROMPTS/4, PROMPTS/7a (section 3) | PROMPTS/7a was tried with no effect. |
 | P5-034 adds to: PROMPTS/4, PROMPTS/7a (section 3) | PROMPTS/4 and 7a were tried with no effect. |
 | M3-067 adds to: PROMPTS/4 (section 3) | PROMPTS/4 was dropped for having no effect. |
@@ -715,6 +714,7 @@ These were recorded as such by the collection, from its sources; none was checke
 | B1-027 adds to: PROMPTS/4, PROMPTS/7a (#863) | PROMPTS/4 and 7a were tried with no effect. |
 | B1-028 adds to: PROMPTS/4, PROMPTS/7a (#863) | PROMPTS/4 and 7a were tried with no effect. |
 | G2-008 adds to: PROMPTS/4, PROMPTS/7a (#863) | PROMPTS/4 and 7a were tried with no effect. |
+| E1-046 adds to: IN | The same: the risk term was deleted on 17 December. |
 | M2-064: Overtaken by pull request 813: a fight to a yield or first b | Overtaken by pull request 813: a fight to a yield or first blood now kills nobody. |
 | M3-098: Overtaken in part: want has had no reader since pull request | Overtaken in part: want has had no reader since pull request 851, so only the placeholder text remains. |
 | M3-105: Overtaken: yield and first blood no longer kill since pull r | Overtaken: yield and first blood no longer kill since pull request 813. |
