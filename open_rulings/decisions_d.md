@@ -23,6 +23,8 @@ ninety-day season.
 | 4 | Public news | What is announced to the realm goes out by riders and is told in each town the day they arrive. Everyone in the town hears it; nobody rolls to notice. | high on one speed and no roll; medium on the pace |
 | 5 | Agreements drawn up while the other side is away | Writing up terms alone is a written piece, not a meeting, and binds only the offer. An agreement is made when both are there: the paper changes hands in that meeting. | high |
 | 6 | Which acts ask that both be there | What is done to someone's person, taken from their hands or said to their face needs both there; what is done by paper or office travels. Arrest and questioning already comply; seizing a paper and speaking at court do not. | high |
+| 8 | The three assumptions in #927 | (a) Widened: whatever a person has put to you comes first, then what stands open and is yours to settle. (b) Changed: you learn at once that a letter was sent, and its outcome when word comes back. (c) Confirmed: crowds cannot be played. | high |
+| 9 | What is shown before choosing; what a refusal says | You see what your character believes they can do. What they believe they cannot is folded away with the reason; what they do not know is offered and says what it hangs on. A refusal always says what was short. | high |
 
 ---
 
@@ -289,4 +291,116 @@ it now. The note in #813 is closed as already met for arrest and questioning.
 no paper is ever seized once officers must ride to it, over two seasons in worlds 0 to 2.
 
 **How sure.** High.
+
+
+## 8. The three assumptions about what a player is told
+
+The player's seat (pull request #927, now on `main`) marked three assumptions for Jordan. I seated a player as the King in world 0 for a season, stopping at every
+opening, to see each at work.
+
+### 8a. What "answers something" means
+
+**Assumed:** an order or challenge addressed to the player, or a first reply to someone who wrote. Those rows come first on the page.
+
+**Today.** At each of the first four openings of the season the King's list held between 1,243 and 3,232 rows, and the group "answers something" was **empty every time**. Over the
+same openings the game itself had marked about 110 to 190 rows as prompted by something standing open: posts to fill, towns short of grain, an officer to send,
+a field to march on. A ruler's first page therefore begins with nothing.
+
+**Decision.** *Two short lists come first. "Waiting on you": whatever a person has put to you and you have not answered. "Calls for you": whatever stands open that is yours to
+settle.* The first holds an order, a challenge, a letter, a question, a petition, an agreement put in your hands, a summons to a court and a visitor at
+the door. The second holds an empty post you may fill, a town in need, a matter waiting for your court. Only the first stops the days.
+
+**Why.** The assumption followed the shape of the code (two kinds of paper) and not what a person would call unanswered. The plan's own reasons to stop the days are wider: "Something
+asks an answer: an approach, an order, a first reply" (`14_days_design.md`, M.D10). *King of Dragon Pass* and *Crusader Kings III* both put what
+needs attention ahead of what is possible (sources in `proposals/2026-12-25-interface-solutions_part2.md`, section 15; I did not open them).
+
+**Least code.** The table that says which occasion calls for which act (`rosters.yaml`, `occasion_answers`) gains one mark on the rows where the occasion is a person's asking.
+`answers_him` reads that mark in place of its own list of two paper kinds. The second list is the rows whose "occasion" score is above nothing, which are already sent.
+
+### 8b. What a player is told of a letter they sent
+
+**Assumed:** only that it was refused; what came of it arrives later.
+
+**Today.** The assumption hides a fault underneath. In world 0's first season, people wrote to somebody in another town and got a decided outcome 112 times; **in all 112 the writer's own
+memory held the outcome on the day of writing**, before any rider could arrive: an oath declined, a dismissal resisted, a post accepted. The seat covers this by
+showing "ran" and nothing more, even where the writing itself had failed. The audit met this as "reported as done, and nothing more said", in 14 of 66 acts.
+
+**Decision.** *You are told at once what you did yourself: the letter was written and sent, or it was not. What came of it at the other end you learn when word comes back, there and back at a
+rider's pace; until then it says "no word yet".*
+
+**Why.** This is Jordan's rule for what a screen may show: "The engine owes the ARITHMETIC of what the character already holds, and nothing else"
+(`04_CODE_ARCHITECTURE.md`, section C.11), with letters taking days (`R9`, `R23`). It must be true of the characters as well as of the screen, or everyone but the player acts on news that has not come.
+
+**Least code.** In `loop/post.py`, the writer of a letter to another town becomes one more reader of its outcome, due after the road there and back; the same list, the same riders. The seat then stops
+blanking letters (`_outcome`) and shows whatever claim the character holds.
+
+### 8c. Crowds are left off the list of people to play
+
+**Assumed:** no crowd can be played, the three guard companies included.
+
+**Decision.** *Confirmed. You play one person.* Jordan: "their character is an avatar" (`architecture/meta/01_AXIOMS.md`). In world 0's first season the 54 crowds were
+asked 270 times, were offered 31 things between them and did 5. There is nothing there to play. The ability to answer an order does not make a company of guards a person.
+
+**Depends on.** 8a needs question 5 (agreements in hand) and question 2 (summons). 8b shares its code with question 4.
+
+**What would prove it wrong.** 8a: seated as the King in worlds 0 to 2, "waiting on you" is empty in a season when somebody wrote to, visited or petitioned the King; or it holds more than about a dozen
+entries at a stop. 8b: any character's record holds the outcome of a letter earlier than a rider could have brought it.
+
+**How sure.** High on all three.
+
+
+## 9. What a player is shown before choosing, and what a refusal says
+
+**The question.** Should an act that is bound to be refused be offered at all? And when an act is refused, what is the player told?
+
+**Today.** Seated as the King in world 0:
+- "Found the hearth at Auerheim" heads the list with a chance of 100 in 100. It is refused on the first day. The report says `found.refused`, and nothing else. At the next three openings
+  it is on the list again, again at 100.
+- The reason exists and is not recorded. A hearth costs 10 grain. Auerheim held 40 when the world was built, and 7 after the season's meals. (The note that reached me blamed missing
+  timber. That is wrong: a hearth needs none.)
+- Asking to question someone who is elsewhere is offered at 35 in 100 and refused; the report does say "absent".
+- A levy is offered and refused "unlicensed", which does not say that it needs a council's leave.
+
+Computer-played people choose from the same list and waste themselves in the same way. In world 0's first season 2,240 acts were tried; **about 580 were turned away because the other person
+was not there** (396 of 445 questionings, 94 of 128 offers of friendship, 83 of 123 lessons). Of 77,326 options weighed that season, 9,452 (12 in 100) named somebody who was somewhere else.
+
+**What was already ruled.**
+- The screen shows what the character holds "and nothing else" (section C.11); people may act on wrong beliefs (`AX-2`); the world's truth comes only at the end (`A-49`).
+- An act is held back only by a belief that contradicts it, never for want of knowledge (`04`, section C.3); workplan v17's card OFFER/1 applied this to people already found absent.
+- The avatar ruling: what the character can do may narrow, but the player keeps their own understanding. So the screen must show the narrowing and not hide it.
+
+**The options.**
+
+| option | best case | against it |
+|---|---|---|
+| Offer everything, let the world refuse | The character may not know. Finding out is play. | It charges the player for the game's silence, and prints a chance that is not the chance. |
+| Leave out what cannot work | A short, honest list. | It leaks: if "found the hearth" is missing, the player learns the granary is empty without anyone telling the character. |
+| Leave out only what the character *believes* cannot work | Leaks nothing. | The player looks for the act and cannot find it, and wonders why. This was the audit's fifth finding from the chair. |
+| Sort by what the character believes, and say so | Leaks nothing, hides nothing. | One more group on the screen, folded shut. |
+
+The usual advice for any interface agrees with the last: "disable if you want the user to know a feature exists but is unavailable", and "Be sure to explain why a feature is disabled"
+([Smashing Magazine, "Hidden vs. Disabled in UX"](https://smashingmagazine.com/2024/05/hidden-vs-disabled-ux/), opened).
+
+**The decision.** *You see what your character believes they can do. What they believe they cannot do is folded away under "you cannot", with the reason. What they do not know is offered, and says
+what it hangs on: "needs 10 grain at Auerheim; you do not know what is there". A refusal always says what was short, and your character then knows it.*
+
+Four rules follow:
+1. A chance is the chance of doing the thing well once it is allowed. Where something else must also be true, the row says so beside the figure. The hearth would read "certain, if Auerheim has 10 grain".
+2. After a refusal the act moves to "you cannot" until the character hears that the thing has changed, or goes to look.
+3. Someone your character last knew to be in another town is under "elsewhere", with the two things you can do about it: ride there, or write.
+4. Computer-played people choose from the first and third groups only. What they believe impossible they do not weigh.
+
+**What it changes, in the least code.**
+- What a building costs becomes a stated requirement in the act's row, as it already is for crafting (`craft`, clause "inputs"). One cell then does three jobs: it holds the act back
+  where the character believes the store is short, it names the clause when the act is refused, and it gives the character the figure read. `found` and `build` lose their silent refusals.
+- Every refusal must carry what was read. The means exists (`declined(Observation(...))` in `effects_founding.py`); it is used in one branch and missing in the next.
+- The reader that drops people "found absent" is widened to anyone the character's newest word puts in another town.
+- The "you cannot" list is sent already (`withheld`), with a reason; it gains the acts ruled out by belief.
+
+**Depends on.** Question 11: fewer hopeless options is time saved. Letter C question 9 and the audit's fault 12 are the same repair.
+
+**What would prove it wrong.** Over two seasons in worlds 0 to 2: any refusal reaches a player with no reason; or the same person is refused the same act twice for the same want with no news between; or more
+than one act in twenty is turned away because the other person was known to be elsewhere (today about one in four is turned away for absence, known or not).
+
+**How sure.** High. The one doubt is how much a list of unknowns will clutter the page; it is why "you cannot" is folded shut.
 
