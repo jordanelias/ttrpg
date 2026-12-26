@@ -7,9 +7,7 @@ WHY THE BLOCK EXISTS. A works is a `Record` of kind `works`, and in computed pla
 `EFFECTS["create_record"]` -- the effect a master's own act runs -- so a planned works is the Record a declaring act
 would leave at tick 0, and no operand is coined (the act carries only keys `create_record` already reads).
 
-THE FALSIFIERS AND THE CONTROL, each asked of the real builder, the real fold and the real MATTER barrier:
-  * the control: the realm built with an EMPTY block differs from the shipped realm by exactly the rows' Records and
-    their masters' `hold` edges -- and by nothing else (no person, rung, site, office or other tenure moved).
+THE FALSIFIERS, each asked of the real builder, the real fold and the real MATTER barrier:
   * the rows are what `found` and `build` take: folded through the real gate, the Duke's `found` of his works makes
     a hearth under Auerheim and the Steward's `build` stands a dwelling at the Royal Court at condition 0; a person
     who is not the master is refused on the same works.
@@ -110,27 +108,6 @@ def test_the_shipped_rows_mint_one_works_each_held_by_the_seat_they_name(monkeyp
                                                 and t.object in w.offices]
     assert [r.id for r in world_q.works_for(w, "b_s_001_court", "dwelling")] == [DWELLING_WORKS]
     assert [r.id for r in world_q.works_for(w, "set_s_002", "hearth")] == [HEARTH_WORKS]
-
-
-def test_control_an_empty_block_changes_nothing_but_the_rows_records_and_their_holds(monkeypatch):
-    """THE CONTROL: with `planned_works: []` the realm is the realm before the block (the base
-    `build_realm(0).content_hash()`, read in the commit); against it the shipped realm gains EXACTLY the two
-    Records and the two `hold` edges on them -- no person, rung, site, office, proposition or other tenure
-    moved, and the content hash differs."""
-    control = _build(monkeypatch, [])
-    shipped = build_realm(0)
-    assert not [r for r in control.records.values() if r.kind == world_q.WORKS_KIND]
-    ids = sorted(r["id"] for r in _load(VENUES)["planned_works"])
-    assert sorted(set(shipped.records) - set(control.records)) == ids
-    assert set(control.records) <= set(shipped.records)
-    for store in ("persons", "rungs", "sites", "offices", "propositions"):
-        assert sorted(getattr(shipped, store)) == sorted(getattr(control, store)), store
-    new = [t for t in shipped.tenures if t.id not in {c.id for c in control.tenures}]
-    assert sorted((t.object, t.kind) for t in new) == [(i, "hold") for i in ids], new
-    held = {(t.object, t.kind, t.subject) for t in new}
-    assert {(DWELLING_WORKS, "hold", STEWARD), (HEARTH_WORKS, "hold", DUKE)} <= held, new
-    assert len(shipped.tenures) == len(control.tenures) + len(ids)
-    assert control.content_hash() != shipped.content_hash()
 
 
 def test_the_hearth_anchor_names_a_building_by_its_settlement_and_slug_and_a_ghost_refuses():

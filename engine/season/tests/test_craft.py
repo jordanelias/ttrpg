@@ -75,8 +75,7 @@ def test_coin_is_crafted_from_ore_by_the_recipe(at_success):
     assert _kinds(out) == ["goods.made"] and after == {"ore": 2, "arms": 3}, (out, after)       # timber 3 - 3 = 0 is dropped, not left as a zero key
 
 
-@pytest.mark.parametrize("case", ["short", "floor", "workshop", "absent", "no_recipe", "no_site"])
-def test_short_ore_refuses_with_no_partial_product(case, at_success):
+def _check_short_ore_refuses_with_no_partial_product(case, at_success):
     """R-COMPLETE: a rung that cannot cover the ask refuses WHOLE -- `craft.refused`, no coin, no ore spent -- and so does each other unmet clause of the cell (the recipe's floor, the recipe's workshop kind,
     the actor's presence, a product with no recipe, a site that is none). Each case is one change from the admitted act in the first test."""
     kw = {"short": dict(stores={"ore": 3}), "floor": dict(condition=499), "workshop": dict(kind="smithy")}.get(case, {})
@@ -87,6 +86,19 @@ def test_short_ore_refuses_with_no_partial_product(case, at_success):
     assert _kinds(out) == ["craft.refused"], (case, _kinds(out))
     assert w.rungs[RUNG].stores == before, (case, w.rungs[RUNG].stores)
     assert "coin" not in w.rungs[RUNG].stores
+
+
+_SHORT_ORE_REFUSES_WITH_NO_PARTIAL_PRODUCT_CASES = ["short", "floor", "workshop", "absent", "no_recipe", "no_site"]
+
+
+def test_short_ore_refuses_with_no_partial_product(at_success):
+    failures = []
+    for case in _SHORT_ORE_REFUSES_WITH_NO_PARTIAL_PRODUCT_CASES:
+        try:
+            _check_short_ore_refuses_with_no_partial_product(case=case, at_success=at_success)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{(case,)!r}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def test_the_band_scales_the_product_and_the_inputs_follow(monkeypatch):

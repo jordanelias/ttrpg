@@ -133,8 +133,7 @@ def test_transfer_delivers_and_varies_over_seeds(monkeypatch):
     assert any(got < asked for _s, _k, asked, got in arrived), "no band short of the full share landed less than was asked"
 
 
-@pytest.mark.parametrize("band", ["Overwhelming", "Success", "Partial", "Failure"])
-def test_transfer_conserves_at_every_band(band):
+def _check_transfer_conserves_at_every_band(band):
     """Total stores of each kind over all rungs are equal before and after an act at each band (the W3 audit's weighing), and what arrives is the band's share, floored: the whole at
     Overwhelming and Success, half at Partial, nothing at Failure (which refuses and moves nothing). The shipped `task_fraction` table, a hand-built act and `Resolution`."""
     w = S.build(seed=0, fixtures=X1)
@@ -149,6 +148,19 @@ def test_transfer_conserves_at_every_band(band):
     assert (granary - w.rungs[S.GRANARY].stores["grain"], w.rungs[S.HUNGRY].stores["grain"] - hungry) == (want, want)
     assert (ch is NO_CHANGE) == (want == 0)
     assert want == {"Overwhelming": 15, "Success": 15, "Partial": 7, "Failure": 0}[band]
+
+
+_TRANSFER_CONSERVES_AT_EVERY_BAND_CASES = ["Overwhelming", "Success", "Partial", "Failure"]
+
+
+def test_transfer_conserves_at_every_band():
+    failures = []
+    for band in _TRANSFER_CONSERVES_AT_EVERY_BAND_CASES:
+        try:
+            _check_transfer_conserves_at_every_band(band=band)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{(band,)!r}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def test_transfer_at_the_control_arm_delivers_whole_at_every_winning_band(monkeypatch):
@@ -336,8 +348,7 @@ def test_requisition_amount_taken_varies_over_seeds(monkeypatch):
     assert moved <= {0, 5, 10} and len(moved) > 1 and kinds == {"requisition.taken", "requisition.resisted"}, (moved, kinds)
 
 
-@pytest.mark.parametrize("band", ["Overwhelming", "Success", "Partial", "Failure"])
-def test_requisition_conserves_at_every_band(band):
+def _check_requisition_conserves_at_every_band(band):
     """Total stores of each kind over all rungs are equal before and after, and what the seat's treasury gains is the band's share of the ask, rounded up (`_scaled(..., ceil=True)`, GOODS/2): 15 at Overwhelming and Success,
     8 at Partial, nothing at Failure (which moves nothing)."""
     w, _d = _larder_world()
@@ -349,6 +360,19 @@ def test_requisition_conserves_at_every_band(band):
     want = {"Overwhelming": 15, "Success": 15, "Partial": 8, "Failure": 0}[band]
     assert {k: _total(w, k) for k in before} == before
     assert (s0 - w.rungs["S"].stores["grain"], w.rungs["D"].stores.get("grain", 0) - d0) == (want, want) and (ch is NO_CHANGE) == (want == 0)
+
+
+_REQUISITION_CONSERVES_AT_EVERY_BAND_CASES = ["Overwhelming", "Success", "Partial", "Failure"]
+
+
+def test_requisition_conserves_at_every_band():
+    failures = []
+    for band in _REQUISITION_CONSERVES_AT_EVERY_BAND_CASES:
+        try:
+            _check_requisition_conserves_at_every_band(band=band)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{(band,)!r}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def test_requisition_at_the_control_arm_takes_the_whole_at_a_planted_partial(monkeypatch):
@@ -487,8 +511,7 @@ def _trade(back_wanted=4, held=5, amount=3):
     return w, act
 
 
-@pytest.mark.parametrize("band", ["Overwhelming", "Success", "Partial", "Failure"])
-def test_exchange_conserves_at_every_band_and_returns_the_bands_terms(band):
+def _check_exchange_conserves_at_every_band_and_returns_the_bands_terms(band):
     """Total stores of each kind over all rungs are equal before and after (the W3 audit's weighing), the actor's side is the whole of his `amount`, and what he receives is `exchange_terms[band]`
     per-mille of `return_amount`, rounded up, never more than the other side holds: 4 asked is 6 at Overwhelming, 4 at Success, 2 at Partial; Failure moves nothing."""
     w, act = _trade(back_wanted=4, held=9)
@@ -502,6 +525,19 @@ def test_exchange_conserves_at_every_band_and_returns_the_bands_terms(band):
     assert (ch is NO_CHANGE) == (band == "Failure")
     assert w.rungs[S.GRANARY].stores["salt"] - g0["salt"] == want == s0["salt"] - w.rungs[S.HUNGRY].stores["salt"]
     assert g0["grain"] - w.rungs[S.GRANARY].stores["grain"] == (0 if band == "Failure" else 3)
+
+
+_CASES_EXCHANGE_CONSERVES_AT_EVERY_BAND_AND_RET = ["Overwhelming", "Success", "Partial", "Failure"]
+
+
+def test_exchange_conserves_at_every_band_and_returns_the_bands_terms():
+    failures = []
+    for band in _CASES_EXCHANGE_CONSERVES_AT_EVERY_BAND_AND_RET:
+        try:
+            _check_exchange_conserves_at_every_band_and_returns_the_bands_terms(band=band)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{(band,)!r}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def test_exchange_return_is_at_least_one_and_never_more_than_the_other_side_holds():

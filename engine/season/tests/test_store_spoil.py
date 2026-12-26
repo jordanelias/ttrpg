@@ -7,6 +7,8 @@ and 0 for salt, holds 180 grain and 200 salt after one MATTER. The loss is on th
 
 from __future__ import annotations
 
+import pytest
+
 from ..data import rosters
 from ..data.matrix import WriteClass
 from ..harness import scarce as S
@@ -33,7 +35,7 @@ def _matter(w, monkeypatch, rates: dict):
     return dict(w.rungs[LARDER].stores), emitted
 
 
-def test_grain_at_100_per_mille_loses_a_tenth(monkeypatch):
+def _check_grain_at_100_per_mille_loses_a_tenth(monkeypatch):
     w, rates = _world()
     stores, emitted = _matter(w, monkeypatch, rates)
     assert stores["grain"] == 180
@@ -43,19 +45,30 @@ def test_grain_at_100_per_mille_loses_a_tenth(monkeypatch):
     assert not getattr(w.rungs[LARDER], "yield", None)
 
 
-def test_a_zero_rate_kind_is_unchanged(monkeypatch):
+def _check_a_zero_rate_kind_is_unchanged(monkeypatch):
     w, rates = _world(grain_rate=100, salt_rate=0)
     stores, _ = _matter(w, monkeypatch, rates)
     assert stores["salt"] == 200
 
 
-def test_a_small_stock_still_spoils(monkeypatch):
+def _check_a_small_stock_still_spoils(monkeypatch):
     """Premise check: the loss rounds UP, so a nonzero stock of a spoiling kind always loses at least one and none is immune (9 grain at 10% once stalled at 9)."""
     for stock, rate, want in ((9, 100, 8), (1, 1, 0), (200, 100, 180)):
         w, rates = _world(grain_rate=rate)
         w.rungs[LARDER].stores["grain"] = stock
         stores, _ = _matter(w, monkeypatch, rates)
         assert stores["grain"] == want, (stock, rate, stores)
+
+
+def test_each_stock_spoils_by_its_kinds_rate_rounded_up(monkeypatch):
+    failures = []
+    for check in (_check_grain_at_100_per_mille_loses_a_tenth, _check_a_zero_rate_kind_is_unchanged, _check_a_small_stock_still_spoils):
+        try:
+            with monkeypatch.context() as m:
+                check(m)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{check.__name__}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def test_every_stock_report_on_a_spoiling_rung_reads_the_level_it_ends_the_season_at(monkeypatch):

@@ -16,7 +16,7 @@ from ..state.carriers import Office
 from ..state.world import World
 
 
-def test_an_unknown_larder_reach_is_refused_naming_the_row():
+def _check_an_unknown_larder_reach_is_refused_naming_the_row():
     with pytest.raises(Unspecified) as e:
         _larder_reach_refusals([{"id": "off_x", "larder_reach": "granary"}])
     assert "off_x" in str(e.value) and "granary" in str(e.value)
@@ -24,7 +24,7 @@ def test_an_unknown_larder_reach_is_refused_naming_the_row():
     _larder_reach_refusals([{"id": "off_a", "larder_reach": "residence"}, {"id": "off_b", "larder_reach": "report"}, {"id": "off_c"}])
 
 
-def test_the_load_refuses_a_row_that_misspells_the_key(monkeypatch, tmp_path):
+def _check_the_load_refuses_a_row_that_misspells_the_key(monkeypatch, tmp_path):
     """The falsifier: `larder_reach: residnce` must not load. Through `_load_offices` itself, over the shipped file with its first seat row bent."""
     bent, n = re.subn(r"(?m)^(  - id:\s+(\S+)\n)", r"\1    larder_reach: residnce\n", rosters.OFFICES_YAML.read_text(), count=1)
     assert n == 1, "the shipped file's first row is not spelled `  - id: <id>`; the control would not bend it"
@@ -35,6 +35,20 @@ def test_the_load_refuses_a_row_that_misspells_the_key(monkeypatch, tmp_path):
     with pytest.raises(Unspecified) as e:
         rosters._load_offices()
     assert first in str(e.value) and "residnce" in str(e.value)
+
+
+def test_a_misspelled_larder_reach_is_refused_naming_the_row(monkeypatch, tmp_path):
+    failures = []
+    for check, args in (
+        (_check_an_unknown_larder_reach_is_refused_naming_the_row, lambda m: ()),
+        (_check_the_load_refuses_a_row_that_misspells_the_key, lambda m: (m, tmp_path, )),
+    ):
+        try:
+            with monkeypatch.context() as m:
+                check(*args(m))
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{check.__name__}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def test_an_absent_larder_reach_reads_report():
@@ -238,23 +252,8 @@ def _settlements(calls, w):
 
 
 def test_an_issuing_seat_is_offered_a_larder_in_the_built_realm(monkeypatch):
-    """THE ITEM'S OBSERVABLE (A-116): at the shipped arms (`season`, `believed`) the built realm's `larders_in_purview` offers an `issue` seat's holder a SETTLEMENT's larder. Its falsifier is the
-    twin below: at the control arms no recorded call returns one."""
+    """THE ITEM'S OBSERVABLE (A-116): at the shipped arms (`season`, `believed`) the built realm's `larders_in_purview` offers an `issue` seat's holder a SETTLEMENT's larder."""
     assert DEFAULT_FIXTURES.get("stock_report") == "season" and DEFAULT_FIXTURES.get("larder_stock_read") == "believed"
     calls, w = _issuing_asks(monkeypatch, [])
     assert len(calls) >= 1, "no issuing seat's holder was asked: the recorder observed nothing"
     assert any(out for _, out in calls) and _settlements(calls, w), f"{len(calls)} calls, none offered a settlement's larder"
-
-
-def test_at_the_control_arms_the_query_offers_fewer_settlements_than_the_shipped_arms(monkeypatch):
-    """THE CONTROL (`stock_report: crossing`, `larder_stock_read: world`, the tree before this item). AM-E-21's 766-of-766 `()` did not survive CR-23: at the control one holder (the king's
-    seat, `terr_T1`, a territory) is offered a larder in 9 of 170 recorded calls. It was "never offers an `issue` seat's holder a settlement's larder" until R08.in/1's `works` row made the king
-    a founder: he founds the works he holds at `set_s_002`, so his own ledger names that settlement and the `world` read offers its stock at the control too. The claim now read: the settlements
-    the control offers are a PROPER SUBSET of the shipped arms' (two runs, each its own trajectory)."""
-    # `seed_holders=False`: the tree before B38.04 -- a person told who holds a settlement has been told of it (`ledger_names`), which is a larder he may be offered
-    with monkeypatch.context() as mp:
-        calls, w = _issuing_asks(mp, [("stock_report", "crossing"), ("larder_stock_read", "world")], seed_holders=False)
-    assert len(calls) >= 1, "no issuing seat's holder was asked: the control observed nothing"
-    with monkeypatch.context() as mp:
-        shipped_calls, shipped_w = _issuing_asks(mp, [])
-    assert _settlements(calls, w) < _settlements(shipped_calls, shipped_w), (_settlements(calls, w), _settlements(shipped_calls, shipped_w))

@@ -331,8 +331,7 @@ def test_19d_the_claim_answers_only_the_two_names_its_roster_declares():
         assert _from_shortfall_claim(p, q, name) is None, name
 
 
-@pytest.mark.parametrize("bad", [0, -3, True, 2.5, "8", None])
-def test_19d_an_amount_that_is_not_a_positive_whole_number_falls_back_to_the_fixture(bad):
+def _check_19d_an_amount_that_is_not_a_positive_whole_number_falls_back_to_the_fixture(bad):
     w = S.build()
     p, q = _asked(w, S.STEWARD, f"{SHORTFALL_PREDICATE}:grain", bad)
     assert _derive_operand(p, "amount", q, S.HUNGRY, w.fixtures) == w.fixtures.get(
@@ -341,13 +340,38 @@ def test_19d_an_amount_that_is_not_a_positive_whole_number_falls_back_to_the_fix
         "a bad amount does not unmake the kind the claim names")
 
 
-@pytest.mark.parametrize("predicate", ["stores:salt", "stores.changed", SHORTFALL_PREDICATE,
-                                       f"{RECORD_CONTENT['predicate']}:petition"])
-def test_19d_a_claim_that_is_not_a_shortfall_reads_nothing(predicate):
+_CASES_19D_AN_AMOUNT_THAT_IS_NOT_A_POSITIVE_WHO = [0, -3, True, 2.5, "8", None]
+
+
+def test_19d_an_amount_that_is_not_a_positive_whole_number_falls_back_to_the_fixture():
+    failures = []
+    for bad in _CASES_19D_AN_AMOUNT_THAT_IS_NOT_A_POSITIVE_WHO:
+        try:
+            _check_19d_an_amount_that_is_not_a_positive_whole_number_falls_back_to_the_fixture(bad=bad)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{(bad,)!r}: {e}")
+    assert not failures, "\n".join(failures)
+
+
+def _check_19d_a_claim_that_is_not_a_shortfall_reads_nothing(predicate):
     w = S.build()
     p, q = _asked(w, S.STEWARD, predicate, 8)
     assert _from_shortfall_claim(p, q, "kind") is None
     assert _from_shortfall_claim(p, q, "amount") is None
+
+
+_19D_A_CLAIM_THAT_IS_NOT_A_SHORTFALL_READS_NOTHING_CASES = ["stores:salt", "stores.changed", SHORTFALL_PREDICATE,
+                                       f"{RECORD_CONTENT['predicate']}:petition"]
+
+
+def test_19d_a_claim_that_is_not_a_shortfall_reads_nothing():
+    failures = []
+    for predicate in _19D_A_CLAIM_THAT_IS_NOT_A_SHORTFALL_READS_NOTHING_CASES:
+        try:
+            _check_19d_a_claim_that_is_not_a_shortfall_reads_nothing(predicate=predicate)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{(predicate,)!r}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 def test_19d_the_rosters_refuse_a_second_vocabulary():
@@ -456,8 +480,7 @@ def test_19d_the_next_season_delivers_more_where_the_steward_holds_the_town():
 # AN AMOUNT IS A POSITIVE WHOLE NUMBER (H-306; 07_SE_kernel_repairs A)
 # ======================================================================================
 
-@pytest.mark.parametrize("value", [-5, 0, 1, 2.5, True])
-def test_h306_only_a_whole_positive_transfer_amount_moves_stock(value):
+def _check_h306_only_a_whole_positive_transfer_amount_moves_stock(value):
     """Through the real fold on `scarce.build`: only `1` moves stock; every other value emits
     `transfer.refused` and leaves every rung's stores and the content hash equal to the no-act arm.
     Today `-5`, `2.5` and `True` move stock (H-306)."""
@@ -484,6 +507,19 @@ def test_h306_only_a_whole_positive_transfer_amount_moves_stock(value):
         assert "transfer.refused" in kinds and "transfer.made" not in kinds, (value, kinds)
         assert stores == before, value
         assert w.content_hash() == control.content_hash(), value
+
+
+_CASES_H306_ONLY_A_WHOLE_POSITIVE_TRANSFER_AMOU = [-5, 0, 1, 2.5, True]
+
+
+def test_h306_only_a_whole_positive_transfer_amount_moves_stock():
+    failures = []
+    for value in _CASES_H306_ONLY_A_WHOLE_POSITIVE_TRANSFER_AMOU:
+        try:
+            _check_h306_only_a_whole_positive_transfer_amount_moves_stock(value=value)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append(f"{(value,)!r}: {e}")
+    assert not failures, "\n".join(failures)
 
 
 # ======================================================================================

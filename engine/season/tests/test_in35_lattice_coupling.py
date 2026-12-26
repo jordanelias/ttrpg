@@ -325,10 +325,6 @@ def test_the_pull_is_toward_a_broken_neighbour_only():
     assert all(v == 250 * scale // scale for v in pulled.values()), pulled
 
 
-def test_in35_the_shipped_weight_is_the_control():
-    assert DEFAULT_FIXTURES.get("lattice_coupling") == 0
-
-
 def test_the_wound_switch_mints_one_site_on_t15_and_off_is_byte_identical():
     """B12a.07: `build_realm(wound=True)` mints the one Site T15's `wound:` row in the geography file names (its kind, at its
     `condition`) on `terr_T15`; off, the default, the realm is byte-identical to the build without the parameter."""

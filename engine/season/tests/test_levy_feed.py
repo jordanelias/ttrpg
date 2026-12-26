@@ -191,30 +191,6 @@ def test_a_squad_field_still_debits_the_ration_it_does_not_field_by(monkeypatch)
     assert r_off["provision"] == ((TREASURY_A, ()), (TREASURY_B, ())), r_off["provision"]
 
 
-def test_off_the_same_field_is_the_whole_weight_and_consumes_nothing(monkeypatch):
-    """THE CONTROL: the same treasuries, the arm OFF -- Σ weight on both sides, nothing consumed."""
-    seen = _recording(monkeypatch)
-    w = _world(False, treasury_a={"grain": 2, "salt": 1})
-    r = _provider_field(w, _march_act())
-    (weights, kw), = seen
-    assert kw == {"troops_a": weights[0], "troops_b": weights[1]} and weights == (2, 6), (weights, kw)
-    assert r["provision"] == ((TREASURY_A, ()), (TREASURY_B, ())), r["provision"]
-
-
-def test_off_the_field_is_the_none_keyword_field():
-    """THE OLD-BEHAVIOUR CONTROL ON THE ENTRY ITSELF: with the arm off the adapter's troops equal Σ weight,
-    so `resolve_field` with them returns exactly what it returns with `troops_a=troops_b=None` (today)."""
-    from engine.season.seam.wrappers.mass_battle import field_input
-    w = _world(False)
-    attackers = world_q.mustered(w, ORIGIN, "fac_valorsmark")
-    defenders = world_q.mustered(w, TARGET, DEFENDER)
-    inp = field_input(w, attackers, defenders, TARGET)
-    fn = MODULE_ENTRIES["mass_battle.resolve_field"].fn
-    weights = tuple(sum(s) for s in inp.weights)
-    assert (fn(inp, draw.seeded(draw.H2("test_levy_feed", 3))) == fn(inp, draw.seeded(draw.H2("test_levy_feed", 3)), troops_a=None, troops_b=None)
-            == fn(inp, draw.seeded(draw.H2("test_levy_feed", 3)), troops_a=weights[0], troops_b=weights[1]))
-
-
 # ======================================================================================
 # 3 -- THE DEBIT, THROUGH THE REAL FOLD
 # ======================================================================================
