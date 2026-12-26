@@ -231,3 +231,11 @@ Everything else was answered by a ruling, a precedent or the code. Work goes ahe
    his lords; the Church makes him answerable to it; nobody makes rebellion the only remedy. *Default: nobody. This also means the King can never get a levy licensed.*
 
 `knot` and `thread_read` stay held, as you ruled on 18 December; the requirement that counts them cannot be met until you release them. The movement audit may bring questions of its own.
+
+## Added as tasks reported
+
+- **WAR/1 (#907, head 11ab41f4):** done, waits for the people-and-offers merge. In play the Church never goes to war: the Confessor
+  never chose to call one (seeds 0 to 2, four seasons), and when the call was made by hand no Church lord committed. To add to
+  CHOICE: a lord who has heard a call from his head has a reason to answer it.
+- **TRUTH gains one repair:** `at_war` also requires the committer to be a member of the party, narrower than A-20's words, so an
+  heir to the throne from a duchy can declare for the Crown but not answer it again. Apply A-20 as written.
