@@ -28,7 +28,7 @@ ninety-day season. Questions 13 to 15 were added by the coordinator after the fi
 | 8 | The three assumptions in #927 | (a) Widened: whatever a person has put to you comes first, then what stands open and is yours to settle. (b) Changed: you learn at once that a letter was sent, and its outcome when word comes back. (c) Confirmed: crowds cannot be played. | high |
 | 9 | What is shown before choosing; what a refusal says | You see what your character believes they can do. What they believe they cannot is folded away with the reason; what they do not know is offered and says what it hangs on. A refusal always says what was short. | high |
 | 10 | Rooms or panels; the first screen | You will walk through places in the end, but start from a page showing the place you are in: who is there, what waits on you, your plan and Continue. A room is how a day spent about a place is drawn. | high on the order |
-| 11 | How long a season may take | After you press Continue the game is back within ten seconds, in season ten as in season one. The others choose while you decide, repeated sums go, hopeless options are not weighed. Nobody is made simpler and no news is dropped. | high on where the time goes; medium that it holds to season 10 |
+| 11 | How long a season may take | After you press Continue the game is back within ten seconds, in season ten as in season one. The others choose while you decide, and repeated sums go. If a long game is still too slow, people forget the details of old deeds that never touched them, and keep what they think of one another. Nobody is made simpler and no news is withheld. | high on where the time goes; medium that it holds past season 5 |
 | 12 | The audit's "settled unless you object" | Ten lines checked: four stand, five stand with a correction, one is too narrow (everyone of name is asked before a march takes them, not only the lord). None contradicts a ruling. | high; medium on the two-season wait |
 | 13 | Threadwork: the time a working takes, and what the Leap risks | One day for each Leap, in person; a great working is several Leaps. You risk yourself, not your life: nothing in a sound place working with the grain; more where the place is torn, the work goes against the grain, the thing is large or you stay under. It stays held, as Jordan ruled; only "when" is left to them. | high on what is ruled and on a day; the sizes are unmeasured |
 | 14 | The player's turn: what to leave undone | The principle stands (Jordan's `A-48`); the scene generator does not. Three lists of real things: what waits on you, what calls for you, what you want. Each says what it costs; at the season's end you hear what came of those you let pass. | high for rulers; medium for people with no office, on whom little calls today |
@@ -526,7 +526,7 @@ Four rules follow:
 - The reader that drops people "found absent" is widened to anyone the character's newest word puts in another town.
 - The "you cannot" list is sent already (`withheld`), with a reason; it gains the acts ruled out by belief.
 
-**Depends on.** Question 11: fewer hopeless options is time saved. Letter C question 9 and the audit's fault 12 are the same repair.
+**Depends on.** Nothing for speed: question 11 found that weighing fewer options saves little on the faster game. Letter C question 9 and the audit's fault 12 are the same repair.
 
 **What would prove it wrong.** Over two seasons in worlds 0 to 2: any refusal reaches a player with no reason; or the same person is refused the same act twice for the same want with no news between; or more
 than one act in twenty is turned away because the other person was known to be elsewhere (today about one in four is turned away for absence, known or not).
@@ -603,12 +603,21 @@ A season has five stretches and the player waits at each, so the wait is about 2
 3%.**
 
 **A second measurement.** Another session is making the season faster with identical results, and sent me its figures (not yet pushed when I wrote this, so I have its word for them). On its machine three seasons take 90, 178 and 285
-seconds, divided much as above. It finds two kinds of waste I had not counted: 22,551 questions are drawn up in season 1 and 487 are answered; and two thirds of the scoring is of "the same, but try harder". With about a third of its
-work done, season 1 is down to 58 seconds and season 2 to 136, the game unchanged.
+seconds, divided much as above. It finds two kinds of waste I had not counted: 22,551 questions are drawn up in season 1 and 487 are answered; and two thirds of the scoring is of "the same, but try harder".
 
-Its later figures, to season 4, are with the work about half done: 90, 178, 285 and 488 seconds became 54, 91, 125 and 216, the game unchanged. It also counted the options: 79,000, 175,000, 272,000 and 365,000 over four seasons, with **offers of agreement and forgeries making up
-83 in 100 by the fourth, and every other kind of act not growing at all.** That agrees with my own test below, and shows that both causes are real: small questions read through records that lengthen, which its work removes; and two lists that lengthen, which steps 3 and 4 remove. Those two steps should be priced again on the
-faster game.
+**Its final figures,** on world 0, with every result identical to `main`: four seasons of 90, 178, 285 and 488 seconds become **49, 88, 118 and 148.** This work is not merged yet: its tests and its review were still running. It then changed one rule at a time on the faster game (one run each; it warns that differences under
+about 15 in 100 are noise):
+
+| the change | seasons 1, 2, 3, whole | for each press of Continue | what a player would lose |
+|---|---|---|---|
+| none | 49, 88, 118 s | 10, 18, 24 s | |
+| no offers of agreement at all | 58, 74, 117 | 12, 15, 23 | agreements. **No clear saving,** though they are half of all options |
+| no agreements and no forgeries | 37, 56, 77 | 7, 11, 15 | both; and a quarter fewer things happen, which is part of the saving |
+| nobody tries harder at anything | 39, 80, 129 | 8, 16, 26 | effort |
+| memory cut to 800 things from 3,200 | 48, 77, 89 | 10, 15, 18 | who holds which seat, old wrongs, who was seen where |
+| three stretches a season and not five | 29, 65, 81 | **10, 22, 27** | news is answered more slowly |
+
+Two things follow. The long lists have become cheap, so shortening them no longer needs doing for speed. And three stretches would save time overall but make each wait *longer*, since the same season is cut into fewer pieces; so that is no answer to the player's wait.
 
 **So two of the three things offered up would save almost nothing.** Silencing the crowds saves 3 seconds in 100. Telling less news saves at most 11, and it would change what people know, which is the game.
 
@@ -620,38 +629,43 @@ still, "a parallel map over persons. This is the one that pays" (`architecture/h
    telling the news must wait: about 30 seconds in every 100.
 2. *The same sums are done again and again.* While the world stands still, I had the game remember some thirty kinds of answer about it ("who holds this place?") in place of working each out afresh. Season 1 fell from about 117 seconds
    to 94 and season 2 from about 300 to 197. **The world's fingerprint was identical both times: it is exactly the same game.** In season 1, 317,000 of 364,000 such questions had been asked before.
-3. *Two lists carry most of the growth.* With offers of agreement and forgeries taken away altogether (a test of cost, not a proposal), three seasons took 93, 165 and 260 seconds, against about 117, 306 and 572.
-   The options weighed went from 35,000 to 38,000 to 52,000, where today they go from 77,000 to 174,000 to 271,000. So the growth is much slower, but it does not stop.
+3. *Two lists carry most of the growth.* With offers of agreement and forgeries taken away altogether (a test of cost, not a proposal), three seasons took 93, 165 and 260 seconds on `main`, against about 117, 306 and 572.
+   The options weighed went from 35,000 to 38,000 to 52,000, where today they go from 77,000 to 174,000 to 271,000. The table above shows how much of that saving is left on the faster game.
 
 **The options for a limit.** The rule of thumb in interface research has stood since 1968: after ten seconds without a sign people turn to something else, and "Anything slower than 10 seconds needs a percent-done
 indicator" ([Nielsen Norman Group](https://www.nngroup.com/articles/response-times-3-important-limits/), opened). Players of long strategy games put up with more; the makers of *Galactic Civilizations III* called thirty
 seconds between turns too long ([development diary](https://www.stardock.com/games/article/480723/galciv-dev-diary-prelude-to-ai-work); from a search summary, not opened).
 
-**The decision.** *After you press Continue, the game comes back to you within ten seconds, in the tenth season as in the first. It works out what everyone else wants while you are deciding, and nobody is made simpler and no news is dropped to
-save time.*
+**The decision.** *After you press Continue, the game comes back to you within ten seconds, in the tenth season as in the first. It works out what everyone else wants while you are deciding. Nobody is made simpler and no news is withheld to save time; if it is still too slow late in a long game, people forget the
+details of old deeds that never touched them, and keep what they think of one another.*
 
 **What gives way, in this order:**
 1. **The player's waiting.** The others choose while the player reads. If the player is quicker than the machine, they see a progress bar that names the day. No outcome changes.
-2. **Repeated and wasted work.** Answers about a world that is standing still are kept until it moves; questions nobody will answer are not drawn up. The speed session owns this. No outcome changes; the fingerprint proves it, so this needs no approval each time.
-3. **Hopeless and pointless options**, which are two rulings already made for other reasons: what a person believes impossible is not weighed (question 9: 12 in 100 options name someone who is elsewhere), and forging counts as writing and
-   is offered only where the paper has a use (audit, fault 6).
-4. **Options that are one option.** An agreement is weighed first as "with whom", and only then "on what, in which form", so eight forms times seven matters are not eight times seven options. This is question 15 of this letter
-   (one way for each person and matter), with letter C question 9, which decides how forms are compared. Tried on world 0, it cut the rows a person weighs from 76,000 to 43,000 in a season.
-5. **Never:** fewer named people choosing, a cap on the list, crowds that need something but are not asked, or news left untold. Each would make the world duller to save a wait that the first four remove.
+2. **Repeated and wasted work.** The speed session's work, with identical results. It needs no approval each time, since the world's fingerprint proves it.
+3. **Then, only if seasons late in a game are still over ten seconds: the detail of old deeds, never the opinion they left.** What makes a season grow now is that memories fill: after one season a named person remembers about 700 things. 52 to 54 in 100 of them are deeds that touch neither them nor anyone or
+   anything they are tied to. Such a deed, once old, is let go; what the person came to think of whoever did it stays with them. A deed that a paper or a case rests on is kept.
+4. **Never:** a flat cut in how much people remember, fewer stretches, fewer named people choosing, a cap on the list, crowds that need something but are not asked, or news left untold.
 
-**What it changes, in the least code.** (1) is in the play surface: ask the seated person last and start the rest first; the map does not care about order. (2) uses the store of answers the game already has for a world at rest
-(`cache_at_barrier`), filled for the questions asked most, beginning with who holds what. (3) and (4) are owned by the questions named.
+**Why not simply a shorter memory,** which is the larger saving measured? Because Jordan ruled on it: "people don't stop knowing people or claims that quickly. real people can remember interactions with someone for years" (`ED-IN-0319`). And of news that has gone stale: "what remains the case though is your opinion about what that person has done"
+(`ED-IN-0320`). The game breaks that second ruling today. A person's opinion of someone is worked out afresh each time from the deeds they still remember (`regard`, `queries/person_q.py`), so to forget the deed is to forget the grudge. It has not shown yet, because nobody forgets until they hold 3,200 things, which the code expects "near
+season ten". From then on the oldest go first, and old wrongs with them. So this repair is owed for its own sake before any game runs that long, and the saving in time comes with it.
 
-**How the ten seconds is held.** It is an assumption, on the machine this was measured on, for the part after the player's choice, in seasons 1, 3 and 10. The count of options per person is the early warning: today it doubles in a season; it should level off.
+*A thing I tried that does not work:* letting go of news that newer news has replaced. Only 2 in 100 things remembered are of that kind. Most of what people remember is deeds, and a later deed does not replace an earlier one.
 
-**Depends on.** Questions 5 and 9; letter C question 9; the audit's fault 6. Question 1 adds a little.
+**What has left this list.** An earlier version gave way on hopeless options and on near-identical ones, to save time. On the faster game, taking away every offer of agreement saves nothing that can be told from noise; hopeless options, 12 in 100 of the list, were not measured apart. Both still stand on their own merits (questions 9 and 15), and neither is owed to speed.
 
-**What would prove it wrong.** In worlds 0 to 2, after steps 1 to 4: the wait after Continue is over ten seconds in season 3; or the number of options per person is still doubling from season to season; or a run with step 2 has a different fingerprint from one
-without it.
+**What it changes, in the least code.** (1) is in the play surface: ask the seated person last and start the rest first; the map does not care about order. (2) is being done. (3) has two parts, in this order. When a deed is let go, what
+it was worth is added to the opinion the person keeps (`stance_toward`, the stored half that `regard` already adds in). Then the function that decides what is forgotten (`evict_over_cap`, `state/ledgers.py`) lets go first of old deeds that touch nobody the person is tied to. The code itself says the next step is "a selective eviction rule", "not a larger number"
+(`data/fixtures.py`, beside `ledger_cap`).
 
-**How sure.** High on where the time goes and on steps 1 and 2, which were measured. Medium that ten seconds can be held in season 10: with step 2 alone, the part the player must wait for was 7 seconds a stretch in season 1 and 15 in season 2, so
-carrying out the choices needs the same cure as the choosing. Nobody has run the current version past season 3.
+**How the ten seconds is held.** On the machine it was measured on, for the part after the player's choice, in seasons 1, 4 and 10. What to watch is how many things a person remembers, since that is what grows.
 
+**Depends on.** The speed session's work being merged. Question 1 adds a little.
+
+**What would prove it wrong.** In worlds 0 to 2: the wait after Continue is over ten seconds in season 4 after steps 1 and 2, or in season 10 after step 3; or a run with step 2 has a different fingerprint from one without it; or, after step 3, a person's opinion of anybody changes on the day a deed is forgotten.
+
+**How sure.** High on where the time goes. Medium that ten seconds holds late in a game, and here is the sum. About 28 seconds in every 100 fall after the player's choice (measured before the speed work, not since). On the faster game that is 3, 5, 7 and 8 seconds a press in seasons 1 to 4. If seasons go on growing by 30 seconds each, it reaches ten in about season 5 and
+eighteen in season 10. So steps 1 and 2 are enough for a year of play and step 3 will probably be needed after it. Step 3's saving has not been measured; the flat cut, which removes more, took a quarter off season 3. Nobody has run past season 4.
 
 ## 12. "What I have settled unless you object": each line checked
 
@@ -834,7 +848,7 @@ and the list a person weighs falls by almost half, from about 79,000 rows a seas
 **The decision.** *A person decides what to do and with whom, and then the best way to do it: one way, not each in turn. Where two ways seem equally good to them, it is left to chance.*
 
 **What it changes, in the least code.** One more function of the kind that exists four times, or better, those four and this one made into one: of the ways of doing one act, with one person, about one thing, keep the worthiest, and draw between equals. It runs before the main draw, which stays as it is. The player sees one line for the act,
-with its ways beneath it, which also shortens the player's list (questions 9 and 11). `H-493` is closed as met.
+with its ways beneath it, which also shortens the player's list (question 9). It is not needed for speed (question 11). `H-493` is closed as met.
 
 **Depends on.** Letter C question 9, and strongly. In my trial the forms were spread by chance alone, and 28 of 100 agreements in world 0 became offers of capitulation, picked by nothing but chance. Until each form is worth something different to the one who offers it, this rule replaces one foolish habit with a random one. The two must land together.
 
