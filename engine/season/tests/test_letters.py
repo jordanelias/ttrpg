@@ -166,6 +166,8 @@ def test_one_taken_on_the_road_is_read_by_its_taker_when_it_reaches_him_and_by_n
     w.log.append(e)
     got = deliver(d, token, 18)
     assert [(who, ev.day) for who, ev, _ch in got.read] == [("p_mid", 13)] and got.taken == {("p_mid", "ev"): "rec:pet"}
+    again = deliver(d, token, 90)
+    assert not got.news and not (again.read or again.news or again.lapsed) and w.under_way == [], "one letter, one reader, once: it is not on its way to him it was for as well"
 
 
 def test_what_no_road_can_take_is_known_lost_that_day(monkeypatch):

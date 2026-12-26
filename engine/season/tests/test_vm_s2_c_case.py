@@ -285,7 +285,7 @@ def test_the_questioned_answer_or_decline():
         for act in answer[:1]:
             told = [e.kind for e in scenarios.step(w, d, act)]
             held += any(c.subject == TOPIC and c.chain and c.chain[-1] == ASKED for c in w.persons[ASKER].ledger) and "news.told" in told
-    assert declined >= 1 and answered >= 1 and held >= 1, (declined, answered, held)
+    assert declined >= 1 and answered >= 4 and held >= 1, (declined, answered, held)        # one in ten answers, as when ten were asked (7 of 40 read, 33 declined)
 
 
 def test_the_questioned_answers_the_asker_at_some_draw():

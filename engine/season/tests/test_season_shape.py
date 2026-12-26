@@ -5722,59 +5722,9 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
     assert depths[3] > depths[0], (
         f"the chain does not grow off the zero control: {depths} — then check 2's result does not "
         "rest on H-80 and this control is measuring nothing")
-    # ⚠⚠ **AND *SATURATED* IS EXECUTED RATHER THAN ASSERTED, WHICH IS THE ONE CONTROL THAT
-    # SEPARATES IT FROM *MERELY EQUAL*.** The paragraph above says the depth clause is
-    # *"ceiling-bounded by the season count"*. Nobody had ever raised the season count to see
-    # whether growth returns — a mechanism claim resting on a sentence. Run twice, and the second
-    # run is the one that matters because `U2` moved the ceiling:
-    #
-    #   BEFORE `U2` (one pass per season)      AFTER `U2` (`season_laps` laps per season)
-    #     seasons  3 stages   6 stages           seasons  3 stages    6 stages
-    #        7      13 / 7     15 / 7                5     20 /  9     21 /  9
-    #        9      19 / 9     26 / 9                7     34 / 12     43 / 12
-    #       12      28 / 12    42 / 12               9     47 / 15     68 / 14
-    #
-    # Before `U2` the chain equalled the SEASON COUNT exactly. After it the ceiling still moves
-    # with the season count and is no longer equal to it — a lap carries links of its own — but
-    # the property this block rests on is unchanged: the two arms are EQUAL at every point the
-    # ceiling binds, so the clause is unsatisfiable rather than coincidentally satisfied.
-    # ⚠ AND THE NINE-SEASON ROW IS WHERE IT STOPS BINDING, WHICH IS RECORDED RATHER THAN HIDDEN:
-    # at 9 seasons the arms read 15 and 14 — they differ, and in the direction OPPOSITE to the
-    # retired clause (`depths[3] > depths[6]`). So `depths[6] > depths[3]` is not merely
-    # unsatisfiable at the shipped 7 seasons, it is FALSE at the first point the arms separate.
-    # The maturation COUNT discriminates the right way throughout (20<21, 34<43, 47<68), which is
-    # why it is the clause that carries the sweep.
-    # ⚠ ONE ARM OF THAT TABLE IS RUN HERE AND THE REST IS THE RECORD. This shorter run costs one
-    # more pass of one arm and shows the ceiling MOVING, which is the whole of what the control is
-    # for; running all three would triple this test for a claim two points already establish.
-    # v17 M.C: THREE SEASONS HERE, NOT FIVE. In a season of ninety days the chain reaches its height sooner: 10 at three seasons, 12 at five and 12 at seven on the tree this was read on.
-    # [GROUNDED: measured 2026-09-11 under `U2`, `build_world(0)`, `observation_deposit_mode: none` -- longest maturation chain 9/12/15 at 5/7/9 seasons in the 3-stage arm and 9/12/14 in the 6-stage; maturations 20/34/47 and 21/43/68]
-    w5 = HL.build_world(0, DEFAULT_FIXTURES
-                        .sweep("record_stages_default", 3)
-                        .sweep("observation_deposit_mode", "none"))
-    d5 = SeasonDriver(w5)
-    mint5 = lambda pid, verb, subj: H(w5.world_seed, w5.tick, pid, f"act:{verb}:{subj}")
-    for _ in range(3):
-        d5.season(make_chooser(w5.fixtures, mint5, verbs=resolvable_verbs(),
-                  draw=draw_factory(w5.world_seed, lambda: w5.tick)), None,
-                  contest_max_depth=w5.fixtures.get("contest_max_depth"))
-    by5 = {e.id: e for e in w5.log}
-
-    def depth5(e, seen=()):
-        if e.id in seen:
-            return 0
-        return 1 + max([depth5(by5[c], seen + (e.id,)) for c in e.causes if c in by5] or [0])
-    mats5 = [e for e in w5.log if e.kind == "term.matured"]
-    assert mats5, "nothing matured over three seasons — the ceiling control has no chain to measure"
-    assert max(depth5(e) for e in mats5) < depths[3], (
-        f"the longest maturation chain over THREE seasons is {max(depth5(e) for e in mats5)}, not "
-        f"below the seven-season figure above ({depths[3]}). The ceiling "
-        "MOVING with the season count is what makes the 3-stage and 6-stage arms saturated there "
-        "rather than coincidentally equal; a ceiling that does not move is bounded by something "
-        "else, and the retirement of `depths[6] > depths[3]` would have to be re-argued")
-    # ⚠ `assert depths[3] >= 4` STOOD HERE AND WAS RETIRED AS ENTAILED by an exact pin of `depths[3]`. That pin is
-    # deleted too (a trajectory literal, B02.01 D); the property kept is `depths[3] > depths[0]` above, and no floor is
-    # restored in its place: the depth is the act mix's number, not a discriminator (the COUNT is).
+    # THE DEPTH CLAUSE IS BACK (v17 M.C): more stages make a longer chain. It was retired while a season was one pass and the season count capped both arms alike, and a shorter run stood here to show that cap
+    # moving. In ninety days the arms part at seven seasons: 9 links at three stages and 11 at six (7 and 7 after three seasons, 9 and 9 after five, 10 and 12 after nine; seed 0).
+    assert depths[6] > depths[3], f"the chain does not grow with the stage count: {depths}"
 
 
 def _h79_bailiff_subjects(seed: int = 0) -> dict:

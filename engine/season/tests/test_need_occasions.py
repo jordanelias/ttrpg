@@ -98,12 +98,14 @@ def _candidates(w, pid, verb):
     return [(c, q) for q in world_q.questions_for(w, p) for c in opening_set(p, View(p.id, [], 99, q), q, w.fixtures) if c.verb == verb]
 
 
-def _relief(steps, rows=True, monkeypatch=None):
+def _relief(steps, rows=True, monkeypatch=None, written=None):
     """One governed season (the real chooser) at `occasion_steps` `steps`; `(hash, [(actor, to, amount) of each transfer.made])`. `rows=False` removes the need rows first (the parent's roster)."""
     if not rows:
         for name in _NEED_ROWS:
             monkeypatch.delitem(OCCASION_ANSWERS, name)
-    w = S.governed(fixtures=X1_FIRST.sweep("occasion_steps", steps), steward_holds=False)
+    # `task_draw_arm` off: what is read is whether he sends it, not whether his throw lands (in the ninety-day season the act is of another day, and its draw another draw)
+    w = S.governed(fixtures=X1_FIRST.sweep("occasion_steps", steps).sweep("task_draw_arm", "off")
+                   .sweep("written_budget", X1_FIRST.get("written_budget") if written is None else written), steward_holds=False)
     d = SeasonDriver(w)
     d.season(P.chooser(w, verbs=resolvable_verbs()), None, contest_max_depth=w.fixtures.get("contest_max_depth"))
     made = [(a.actor, (a.payload or {}).get("to"), (a.payload or {}).get("amount")) for a in d.resolved
@@ -130,8 +132,11 @@ def test_a_short_towns_governor_sends_relief_carrying_the_claims_amount(monkeypa
     # CONTROL: at `occasion_steps` 0 the term returns 0.0 first, so the world is the one the parent's roster (no need rows) played
     assert _relief(0.0, rows=False, monkeypatch=monkeypatch)[0] == hashes[0.0]
     # and at a worth above 0 the row is what moves the world: the same season without the row reads another hash (the row is not inert)
+    # (v17 M.C: read with ONE written piece a season. With five he writes to everyone he might, and the row only says whom first.)
     monkeypatch.undo()
-    assert _relief(4.5, rows=False, monkeypatch=monkeypatch)[0] != hashes[4.5], "the needy row moved nothing at the shipped worth"
+    moved, sent = _relief(4.5, written=1)
+    assert sent, "with one thing to write, the need is what he writes about"
+    assert _relief(4.5, rows=False, monkeypatch=monkeypatch, written=1)[0] != moved, "the needy row moved nothing at the shipped worth"
 
 
 def test_the_fed_are_not_offered_migration_into_the_famine():
