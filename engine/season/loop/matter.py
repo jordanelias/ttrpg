@@ -540,10 +540,10 @@ def dock_petitions(w: "World", token: Token) -> None:
     if not petitions:                                  # most seasons: no complaint, so no log scan
         return
     done: set = set()
-    refused: set = set()                               # (who, what): the acts refused for want of a council's count
+    refused: dict = {}                                 # {(who, what): the act last refused for want of a council's count}
     for e in w.log:
         if e.kind in world_q.UNLICENSED_KINDS and (act := world_q.causing_act(w, e)) is not None:
-            refused.add((act.actor, world_q.subject_of(act)))
+            refused[(act.actor, world_q.subject_of(act))] = act.verb
         if e.kind in world_q.DOCKETING_KINDS:
             done.add(world_q._docketing_ref(w, e))
             act = world_q.causing_act(w, e)          # `None` for MATTER's own Event: its cause is an Event id, not an act
@@ -560,7 +560,7 @@ def dock_petitions(w: "World", token: Token) -> None:
         if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter):
             continue
         land = world_q.petition_matter(w, rid)
-        if counted and ((matter, land) not in refused or world_q.consented(w, matter, land)):      # a hungry town's plea about itself asks for bread, not for leave to levy it
+        if counted and ((matter, land) not in refused or world_q.consented(w, matter, land, verb=refused[(matter, land)])):      # a hungry town's plea about itself asks for bread, not for leave to levy it
             continue
         if world_q.reopening_barred(w, rid):
             continue

@@ -314,3 +314,37 @@ def test_a_refused_request_for_a_count_is_no_charge_against_the_man_who_asked():
     from ..queries.inputs import DISMISSED_STAGE
     w.records[PETITION].stages = [(w.tick, DISMISSED_STAGE, "a_x", OWNER)]
     assert world_q.reopening_barred(w, PETITION) and not world_q.reopening_barred(w, OWNER)
+
+
+def test_a_councils_leave_covers_one_levy_and_cedes_no_land(monkeypatch):
+    """v18 COUNCIL/2: leave the Duke was given after a refused levy lets him levy once and is then spent, so he lacks it again and may ask again; a levy the town resists spends nothing; and it never
+    lets him give the town away, which a leave asked for a cession does."""
+    from engine.season.loop import resolve as _resolve_mod
+    w, d = _estate()
+    assert _kinds(_fold(w, d, _requisition("rq0"))) == ["requisition.unlicensed"]
+    rid = _count(w)
+    w.records[rid].subject_matter["to"] = [DUKE]
+    assert _kinds(_give(w, d)) == ["give.unlicensed"] and world_q.hold_force(w, "S").subject == DUKE
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Failure")
+    assert _kinds(_fold(w, d, _requisition("rq1"))) == ["requisition.resisted"]
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
+    assert _kinds(_fold(w, d, _requisition("rq2"))) == ["requisition.taken"]
+    assert _kinds(_fold(w, d, _requisition("rq3"))) == ["requisition.unlicensed"]
+    w, d = _estate()
+    assert _kinds(_give(w, d)) == ["give.unlicensed"]
+    w.records[_count(w)].subject_matter["to"] = [DUKE]
+    assert _kinds(_give(w, d, key="g2")) == ["rung.ceded"]
+
+
+def test_the_man_who_asks_for_a_count_moves_it_and_the_lord_who_determines_judges_it(monkeypatch):
+    """v18 COUNCIL/2: at the sitting on his own request the asker is on its `for` side and the determining Duke alone decides. CONTROL: a man accused is `against` the charge, as before."""
+    w, d = _owner_files(**JUDGE)
+    assert _kinds(_carried(w, d, monkeypatch=monkeypatch)) == ["petition.carried"]
+    row = world_q.docketed_row(w, OWNER)
+    inp, _ = sigma.proceeding_input(w, [DUKE, OWNER], verb="determine", subject=OWNER, topic=OWNER, effort=1, row=row, form="full")
+    seats = {p.id: (p.side, p.decides) for p in inp.room}
+    assert seats[OWNER] == ("for", False) and seats[DUKE] == (None, True), seats
+    assert world_q.side_of(OWNER, OWNER, world_q.asks_count(w, OWNER)) == "for"
+    w.docket[:] = [{**i, world_q.DOCKET_PETITION: None} for i in w.docket]
+    inp, _ = sigma.proceeding_input(w, [DUKE, OWNER], verb="determine", subject=OWNER, topic=OWNER, effort=1, row=row, form="full")
+    assert {p.id: p.side for p in inp.room}[OWNER] == "against"

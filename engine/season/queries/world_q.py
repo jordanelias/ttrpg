@@ -559,11 +559,11 @@ def admitted_kinds(fx, docketed: Optional[dict]) -> Optional[tuple]:
     return tuple(docketed["admits"]) if docketed is not None and fx.get("proof_admission") == "on" else None
 
 
-def side_of(actor: str, subject: Optional[str]) -> str:
+def side_of(actor: str, subject: Optional[str], asks: bool = False) -> str:
     """The side a speech to a matter is on (`SocialContestInput.side`; the `side` of a stage a speech files): the accused's where he speaks to his own matter (the self-plea), else `for`, the
     bearer's -- and the docket's `for` for a determiner's draw. [ASSUMPTION; Jordan to correct; revert: always `for`. Basis: `proceeding_input` seats the first claimant as `for` and the
-    matter's other party as `against`.]"""
-    return "against" if subject == actor else "for"
+    matter's other party as `against`.] v18 COUNCIL/2: a man whose matter ASKS a council's count (`asks`, `asks_count`) is accused of nothing: he speaks `for` it."""
+    return "against" if subject == actor and not asks else "for"
 
 
 #: THE CLAUSE A CITING SPEECH IS REFUSED AT (`filings`): its `cites` or `answers` cell. The row is flat, so the refusal's kind is the row's one (`speech.unheard`) and this names the clause on the Verdict.
@@ -611,7 +611,7 @@ def filings(w: World, a) -> Filings:
     [ASSUMPTION: a Record's origin is the Record itself -- the tree carries no maker for one to name -- and a cited oath edge has no stage shape, so a cite that is no Record or ledger claim is refused]."""
     d = a.payload if isinstance(a.payload, dict) else {}
     cites, answers = d.get(CITES_KEY), d.get(ANSWERS_KEY)
-    side = side_of(a.actor, d.get("subject"))
+    side = side_of(a.actor, d.get("subject"), asks_count(w, d.get("subject")))
     if cites is None and answers is None:
         return Filings(None, side, (), (), None)
     refuse = Filings(None, side, (), (), CITES_CLAUSE)
@@ -772,6 +772,7 @@ def undated_matters(w: World) -> list[dict]:
 # fall-through is spelt once; `loop/effects_information.py` reads it here, and so does `petition_venue`: no source gives a venue an arrangement of its own, so the room's is the one every unnamed item is already heard under.
 # [ASSUMPTION; medium; Jordan to correct; revert: a `venue: arrangement` map in `arrangements.yaml`, which `petition_venue` reads in its place.]
 FALLBACK_ROW = VERB_TABLE["determine"].proceeds[-1][1]
+LEVY_TAKEN = VERB_TABLE["requisition"].emits      # the Events that spend a council's leave (`leave_stands`)
 DETERMINED_KIND = "matter.determined"      # the Event a bench's determination emits (`verb_table.yaml: determine`), the one a venue's having heard a matter is read off
 
 
@@ -6316,20 +6317,46 @@ def needs_count(w: World, obj) -> bool:
     return r is not None and r.kind in CONSENT_RUNG_KINDS
 
 
-def consented(w: World, actor: Optional[str], obj, via: Optional[str] = None) -> bool:
+def leave_stands(w: World, rid: str, verb: Optional[str] = None) -> bool:
+    """v18 COUNCIL/2 [ASSUMPTION; Jordan to correct (the coordinator's decision); revert: return True]: DOES THE RESOLUTION `rid` STILL LICENSE `verb` -- a council's leave covers ONE levy, and only the act
+    it was asked for. Read off the log, nothing stored on the paper:
+      * SPENT once a man it names, or one who has held it (never its maker), has TAKEN a levy on its object since it was made. A levy the town resisted took nothing and spends nothing;
+      * ITS PURPOSE is the act the man it names was last refused for want of a count before it was made: leave asked for a levy cedes no land. A resolution no refusal preceded names no purpose."""
+    said, maker = w.records[rid].subject_matter, issuer_of(w, rid)
+    obj, named = said.get(RESOLUTION_SEAT_KEY), set(said.get(RECORD_CONTENT.get("addressee")) or ())
+    users = (named | {t.subject for t in w.tenures if t.kind == "hold" and t.object == rid}) - {maker}
+    made, purpose = w.first_event_naming(rid), None
+    after = False
+    for e in w.log:
+        if made is not None and e.id == made.id:
+            after = True
+        if e.kind not in (LEVY_TAKEN if after else UNLICENSED_KINDS):
+            continue
+        act = causing_act(w, e)
+        if act is None or subject_of(act) != obj:
+            continue
+        if after and act.actor in users:
+            return False
+        if not after and act.actor in named:
+            purpose = act.verb
+    return verb is None or purpose is None or verb == purpose
+
+
+def consented(w: World, actor: Optional[str], obj, via: Optional[str] = None, verb: Optional[str] = None) -> bool:
     """v12 B24a.01 (CR-58): DOES THE ACTOR HOLD THE COUNCIL'S COUNT THE ACT ON `obj` NEEDS -- the `consent` stem's one answer. True for an `obj` that is
     no rung of a kind `rosters.yaml: consent_acts` lists (a handed Record, a seat, a hearth: nothing to count), else true when
     `confirming_resolutions` finds a resolution naming it in the actor's hand, or (v18, below) one addressed to him has been heard of. Which ACTS ask it is each verb row's `licence` conjunct; the empty list is
     the pre-item world. B50.02 (B50.01 (5.4)): `via` is the seat the act is exercised through, given to the two-seat clause -- a count the actor's own determination minted through that
     same seat is no licence for an act through it (one body names, another confirms); `None` (an act through no seat, a cession, the occasion `matters_awaiting` reads) asks no clause.
     v18 COUNCIL/2 [ASSUMPTION; Jordan to correct; revert: the held half alone]: OR A RESOLUTION ADDRESSED TO HIM THAT HE HAS HEARD OF (`addressed_records`; `warrants_for`'s rule for a warrant), the paper
-    staying in its maker's hand; and NEVER ONE HE DETERMINED HIMSELF, through whichever seat he now acts, so no council licenses the man who sat it."""
+    staying in its maker's hand; and NEVER ONE HE DETERMINED HIMSELF, through whichever seat he now acts, so no council licenses the man who sat it.
+    AND A LEAVE IS FOR ONE ACT (`leave_stands`): `verb` is the act that asks, and `None` asks no purpose."""
     if not needs_count(w, obj):
         return True
     p = w.persons.get(actor)
     told = [rid for rid in addressed_records(w, p, RESOLUTION_KIND)
             if w.records[rid].subject_matter.get(RESOLUTION_SEAT_KEY) == obj and issuing_seat(w, rid, _NOMINATING_VERBS) is not None] if p is not None else []
-    return any(issuer_of(w, rid) != actor for rid in (*confirming_resolutions(w, actor, via, obj), *told))
+    return any(issuer_of(w, rid) != actor and leave_stands(w, rid, verb) for rid in (*confirming_resolutions(w, actor, via, obj), *told))
 
 
 def _warrant_custody_seat(w: World, actor: str, prisoner: str, verb: str = "arrest") -> Optional[str]:
@@ -7669,9 +7696,9 @@ def rungs_lacking(w: World, p: Person) -> list:
     """B50.02 (factored out of `matters_awaiting`, B24a.01's term; B50.01 (5.1) (a)): THE RUNGS HIS OWN LEDGER SAYS HE WAS REFUSED FOR WANT OF A COUNCIL'S COUNT (`UNLICENSED_KINDS`, the claim a `<verb>.unlicensed` leaves with
     the actor, its subject the act's object, firsthand and his own doing) AND STILL LACKS (`consented`), each once, in the order his ledger holds them. The one reader of *what he was refused a count for*: `matters_awaiting`
     (the tier of a council he may convene) and `complaints_held` (what he may petition about)."""
-    return [s for s in dict.fromkeys(c.subject for c in p.ledger
-                                     if c.predicate in UNLICENSED_KINDS and c.doer == p.id and c.firsthand and c.subject in w.rungs)
-            if not consented(w, p.id, s)]
+    refused = dict.fromkeys((c.subject, c.predicate.partition(".")[0]) for c in p.ledger
+                            if c.predicate in UNLICENSED_KINDS and c.doer == p.id and c.firsthand and c.subject in w.rungs)
+    return list(dict.fromkeys(s for s, verb in refused if not consented(w, p.id, s, verb=verb)))
 
 
 def matters_awaiting(w: World, p: Person) -> tuple:
@@ -9635,10 +9662,10 @@ class WorldReader:
     predicates -- the strings `Observation` derives from the seven forms -- not verbs, entities or
     outcomes. A predicate it does not know is UNKNOWN, so an unanswerable question refuses."""
 
-    def __init__(self, w, actor: str, waived: bool = False, via: Optional[str] = None):
+    def __init__(self, w, actor: str, waived: bool = False, via: Optional[str] = None, verb: Optional[str] = None):
         # B27.01: `waived` reads the `fresh` conjunct as met -- the act brings something new (`something_new`); the one reader that builds it so is the fold (`loop/resolve.py::_admits`)
         # B50.02: `via` is the seat the act is exercised through, the `consent` stem's two-seat clause (`consented`); `None` for an act through no seat and for a reader built with no act
-        self._w, self._actor, self._waived, self._via = w, actor, waived, via
+        self._w, self._actor, self._waived, self._via, self._verb = w, actor, waived, via, verb
 
     def _ancestry(self, start: str) -> list:
         return ancestry(self._w, start)
@@ -9835,7 +9862,7 @@ class WorldReader:
             # v12 B24a.01 (CR-58): HAS THE ACTOR (`arg`) THE COUNCIL'S COUNT THE ACT ON `subject` NEEDS -- `consented`, the one owner (vacuously
             # true off the rungs `rosters.yaml: consent_acts` lists). UNKNOWN for an actor who is no person (`ID-5`). The person side never answers
             # this (`WORLD_ONLY_STEMS`): who holds which resolution NOW is the world's to decide.
-            return UNKNOWN if arg not in w.persons else consented(w, arg, subject, self._via)
+            return UNKNOWN if arg not in w.persons else consented(w, arg, subject, self._via, self._verb)
         if stem == "stage_open":
             # v12 B11.17 (`08_FI_04` §4): HAS A DECLARED STAGE OF THE RECORD `subject` NOT YET MATURED --
             # `a_stage_unmatured`, the one owner of that reading. A writ ends when its last declared stage
