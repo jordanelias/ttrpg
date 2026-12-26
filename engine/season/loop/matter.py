@@ -549,11 +549,16 @@ def dock_petitions(w: "World", token: Token) -> None:
         if rid in done:
             continue
         sm = w.records[rid].subject_matter or {}
-        matter = sm.get(ABOUT_KEYS.get("petition"))
+        matter = world_q.carried_matter(w, rid)            # the man it is about, or, for a rung that needs a council's count, the man who asks for the count
+        counted = matter != sm.get(ABOUT_KEYS.get("petition"))
         if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter) or world_q.reopening_barred(w, rid):
             continue
-        place = world_q.place_of(w, matter)
-        seat = next((t.object for to in addressees_of(sm) if to in w.persons and to != matter and not in_custody(w.persons[to].tenures)
+        place, row = world_q.place_of(w, matter), None
+        if counted:                                        # COUNCIL/2: the count is asked of the council `petition_venue` names, up from whoever it was addressed to
+            seat, row = world_q.petition_venue(w, matter, rid) or (None, None)
+            seat = None if seat in used else seat
+        else:
+            seat = next((t.object for to in addressees_of(sm) if to in w.persons and to != matter and not in_custody(w.persons[to].tenures)
                      for t in w.persons[to].tenures
                      if t.kind == "hold" and t.live and t.object in w.offices and t.object not in used
                      and BENCH_BASIS in t.granted_acts and sits_over(w, w.offices[t.object], place, matter)), None)
@@ -561,7 +566,7 @@ def dock_petitions(w: "World", token: Token) -> None:
             continue
         used.add(seat)
         first = w.first_event_naming(rid)
-        item = _docket_item(matter, None, rid)
+        item = _docket_item(matter, row, rid)
         w.write("DocketItem", token, lambda item=item: w.docket.append(item),
                 record_kind="DocketItem", fieldname="matter", driver="Event",
                 emits="matter.docketed", subject=rid, causes=[first.id if first is not None else ROOT])

@@ -176,6 +176,8 @@ def test_a_refused_owner_petitions_for_the_count():
     assert "S" not in _petitions(w, DUKE)
     _witnessed(w, d, _fold(w, d, _requisition("rq")))
     assert "S" in _petitions(w, DUKE)
+    named = {n for q in world_q.questions_for(w, w.persons[DUKE]) for i, n in q.occasions if i == "S"}
+    assert "uncounted" in named, named           # v18 COUNCIL/1: the refusal itself is his reason to petition (`rosters.yaml: occasion_answers`), with no shortfall held
     _count(w)
     assert "S" not in _petitions(w, DUKE)
     w, d = lorded("Hh")
