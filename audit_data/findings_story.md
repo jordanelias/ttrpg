@@ -1,6 +1,6 @@
 # Emergent story quality: findings
 
-**Verdict: no, not yet. The runs hold real threads of story, a handful of them good, but almost every one stops where the story should turn, because the
+**Verdict: no, not yet. The runs hold real threads of story, a handful of them good and one or two very good, but almost every one stops where the story should turn, because the
 largest things that happen (a death, a duel, a beaten army, a sworn plot) are almost never anybody's reason to act.** People are distinct, they want
 things, they are refused, and small refusals are answered. Large blows are not. Over sixteen seasons the realm grows quieter, not tenser, which is the
 reverse of the owner's ruling that stakes should ratchet until government breaks (ED-IN-0339, ED-IN-0341).
@@ -14,8 +14,10 @@ and can be looked up in `runs.tar.xz`; `s3d12` is season 3, day 12. Hunger figur
   of event, so threads were followed in the saved states, which keep every event, the event that set each act off, and the fact the person was answering.
 - Each thread was then attacked: did one step cause the next, or did two things merely happen in order? The engine records what decided each choice. Where it
   says "draw", chance settled it: the die outvoted the best option, or two options tied.
+- People's memories are not in the saved states, so I replayed the first three seasons of seeds 0 and 1. Every season ended in the same state as the saved run. Memory
+  claims therefore rest on those six seasons only.
 - Counts cover seeds 0, 1 and 2 (32 seasons, 61,000 acts) unless seed 3 is named. Seed 3 has two seasons, too few for a thread.
-- Not done: nobody but the engine played these runs, so nothing here says how a person at the controls would feel. No one else has checked my readings.
+- Not done: the long runs had no player and the three seats were played by a written rule, so nothing here says how a person at the controls would feel. No one else has checked my readings.
 
 ## What works, and how it was shown
 
@@ -38,7 +40,7 @@ order and fails (ea03f753), then files a petition against Lisbeth Ehrenwall, com
 is meant as one, is to give Kolbrun's old post to Lisbeth (ce179dc8, s1d33). Kolbrun openly withholds obedience (8b08ff52, s1d39), leaves the
 court for Ehrenfeld (4f1436a8, s1d75), and the next day Sigrid Torsvald's soldiers march in and leave Kolbrun at death's door (f651e434). In season 3 Kolbrun
 tries to draw Rikard Solberg into a plot against the King and is turned down (3a29dcae). Rikard then challenges Kolbrun (6ebc0ecf); Kolbrun, struck down again by
-Sigrid eight days later (1d383357), accepts, and fights from a sickbed well enough to halve Rikard's health (8f5952f6, e48fdaa9). The King tries to use Kolbrun
+Sigrid eight days later (1d383357), accepts, and from a sickbed fights two duels in a day that halve Rikard's health (83a5f9f6, 8f5952f6). The King tries to use Kolbrun
 to serve a warrant on Lisbeth (205ca4e8, s3d73). On the first day of season 4 Kolbrun dies (fc1c016e).
 *Whose links?* The engine's: the petition, the new appointment (set off by the dismissal), the defiance, and the duel, which Kolbrun accepts with "the King ignored my
 petition" as the fact in mind. *Mine, or chance:* the dismissal itself and the move to Ehrenfeld were settled by chance; Sigrid's attack had nothing to do with
@@ -54,11 +56,11 @@ were not are all dismissals). The dismissed jarls' only answers are to ask for t
 Vaynard, Ingrid 68 times. The King's interference is not policy: the King fills whatever seat falls open with the same two people (fault 3).
 
 **3. The general who declared war and was promoted.** Lisbeth Ehrenwall declares war on the Crown (a02a14d3, s1d5). Theodor Kreutz of the royal guard attacks
-her and is crushed (8272ecea, s1d37). She dies on s9d1 (1ab5987b), her war ends with her, and all eight of her seats stay empty to the end of the run.
+and is crushed (8272ecea, s1d37). Lisbeth dies on s9d1 (1ab5987b), the war ends with its maker, and all eight seats Lisbeth held stay empty to the end of the run.
 *Broken:* between the first event and the second the King, who had been told of the war, gives Lisbeth command of the Riskbreakers and the
 Knighthood of the Peace (5e842c60, 6b893bfe, s1d15), the spymaster's post (ce179dc8), and on the day of the attack four provinces (d719cd7a, 66007eb5, 43c72eae,
 f35df982). A replay of season 1, matching the saved run exactly, shows the news of the war in the King's memory ahead of every one of these
-grants. Her war never produces a campaign. This is the best premise of the seed and it is played as a clerical error.
+grants. The war never produces a campaign. This is the best premise of the seed and it is played as a clerical error.
 
 ### Seed 1 (eight seasons)
 
@@ -66,9 +68,9 @@ grants. Her war never produces a campaign. This is the best premise of the seed 
 s3d27). Thirteen days later Klapp brings Arnlod to law for that plot (c3ef6660). Klapp then forms a plot against Arnlod with Osten Jarnstal (da189f10, s3d80),
 and it is Osten who sits as judge and finds against Arnlod (3e25de80, s5d14); Arnlod is bound to Osten's service. Klapp uses the verdict to recruit Aldric Hann (db8c6c7d,
 s5d33) and tries to have the case reopened (adb6be1c, s6d12, refused).
-*Whose links?* The engine's: Klapp can charge Arnlod only because Klapp was there; the verdict sets off both later steps. *Mine:* the corruption. Osten judged
-because a case was waiting before him, and the pact with Klapp was settled by chance; nothing shows the plot swayed the ruling. It is still the best thread in
-the data, and the chronicle never puts the four facts side by side.
+*Whose links?* The engine's: the charge names the plot Klapp had been sworn into; the verdict sets off both later steps. *Mine:* the corruption. Osten judged
+because a case was waiting before him, and the pact with Klapp was settled by chance; nothing shows the plot swayed the ruling. It is a fine thread all the same,
+and the chronicle never puts the four facts side by side.
 
 **5. The duchess who turns on her own marshal.** Inge Baralta of Hafenmark swears Uta Falkenrath into a plot against the King (0f5253eb, s4d19) and
 the next day tries to have Uta arrested (103b28f1). A second warrant is handed to Uta, to serve on Uta (6c52f77e, s4d73). In season 5 Inge strips
@@ -80,11 +82,14 @@ the lost seat (3b4217f1, s7d55) and by s8d37 is telling the guard that Inge is d
 *Whose links?* Uta's replies and Inge's failed appointments are the engine's. *Broken:* Inge's side has no cause. All Inge's acts here are filed under one standing wish,
 to weaken the Church, and the charge on most warrants is that Uta "sits on the Duchess's bench", which is Uta's job.
 
-**6. The war over Auerheim.** Vaynard seizes the town on the first day (898e451a) and declares war on the Crown on the third (b428be60). The King makes the Queen
-a commander (8806dfec, s1d16), beats Vaynard's jarls Maret and Ingrid at Auerheim (54d1b59b, s3d32), sees the Queen beaten there and left near death (6aa4f956,
-s4d60), and wins there again (3d137420, s6d42).
-*Broken:* the King wins twice and never takes the town; Vaynard holds it at the end of season 8. The King's second attack is not for the Queen: two of the
-three marches were settled by chance. I supplied the campaign; the engine supplied a war and one place within reach.
+**6. The friend killed by a friend.** This is the best story in the data, and the game does not notice it. Carin Vedel and Uwe Askeland are the Restoration's inseparable pair: each
+seeks out the other above anyone else, to plot, quarrel and make up. They swear two conspiracies together (e337bd4f, 1474ae2e). When their leader turns them both away,
+Carin challenges Uwe (fd1d7e5c, s1d48); Uwe accepts and is badly hurt (cd942c55, s1d55). Carin does it again (71b7f3fe, s2d4), and the second duel leaves Uwe at death's door
+(23ac7f12, s2d21). Three days later the dying Uwe tries to nurse Carin (1b78cc3d). Uwe dies on the first day of season 3 (6b7dac64). The next day Carin asks Uwe to join another plot
+(28194669) and goes on trying to argue politics with Uwe, 23 times, until the run ends in season 8.
+*Whose links?* The engine's: each duel follows the challenge, and Uwe's nursing follows the wound. *Mine:* that the wound led to the death, which is recorded only as an illness at the season's turn;
+and the friendship, which is a pattern in their acts and not a bond (Uwe asked for one on the day of the first duel and was refused, 1a4286b9). *What is missing:* a replay of these three seasons, matching the
+saved run, shows nobody holding any news of the death. Nine people, Carin among them, know at first hand only that there is no Uwe, and Carin never weighs it.
 
 ### Seed 2 (eight seasons)
 
@@ -99,7 +104,7 @@ A favourable reading that failed: Alexios, the Princess's Altonian husband, leav
 Seventeen days later he signs up to the war (5ee010a0), and he then takes up and drops the cause of conquest seven times in five seasons.
 
 **8. The king who crowned his enemy.** The King gives Duke Vaynard two provinces (7670b8cc, dc6f0f89, s1d37), the stewardship (8a7c11e5) and two more (faa77005,
-6bd96888, s2d37). Vaynard uses the new seats to try to prosecute the King, on the charge of holding the throne (58415cdd, s2d82). On s3d12 Vaynard marches on the King's
+6bd96888, s2d37). Vaynard uses the new seats to try to prosecute the King, on the charge of holding the throne (1fd8fbcb, s3d26, and d9efbcc4, s3d62; first tried as duke, 58415cdd, s2d82). On s3d12 Vaynard marches on the King's
 own province; the King fights there in person and Elske is hurt (08d8dc4f). Eight days later the King grants Vaynard four seats (5f0aabae, 651e3605, 9bb2e4a0,
 de189fc6), and on s3d40 the lordship of the very province just attacked (293b9a54). Six days after that Vaynard attacks it again and
 wounds two of the King's children (ebd27edd). On s8d1 the Queen dies (a6ae362f); on s8d37 the King gives Vaynard her title (6a2058c8).
@@ -107,7 +112,7 @@ wounds two of the King's children (ebd27edd). On s8d1 the Queen dies (a6ae362f);
 
 **9. The informer in the Church.** Aldric Hann draws Cardinal Aldric Tormann into a plot (e6318c8a, s6d7). Tormann draws Hann into another (4ce60014, s7d12), and
 three days later prosecutes Hann for joining it (268aa1ab). Magnus Klapp convicts (4cff8d44, s7d35). Tormann tries twice more (8dda811d, 07cc2c10).
-*Whose links?* The verdict is set off by the charge, and Tormann knows of the crime only from having proposed it. *Mine:* the entrapment. Both of Tormann's
+*Whose links?* The verdict is set off by the charge, and the charge is the plot Tormann had just proposed. *Mine:* the entrapment. Both of Tormann's
 acts were settled by chance. The same shape appears in seed 1 (thread 4), so the rules do breed informers; that is worth keeping and worth telling the player.
 
 ## Answers to the eight questions
@@ -117,7 +122,7 @@ comes back is rare, and in none of the nine threads does the person who did the 
 
 **2. Do people read as themselves?** Mostly yes. The King issues orders and hands out seats in every seed (13 to 24 points above the average person for orders). Vaynard defies orders in every seed.
 Carin Vedel argues with Uwe Askeland and forgives people. Inge Baralta orders, dismisses and re-appoints a small household. Two cautions: much of this is the office,
-since only office-holders can do these things, and a third of the cast do not hold. Elske, Torben, Gerik, Annalie, Björn, Joren, Frieda and Sigrid are as like a stranger as
+since only office-holders can do these things, and about a quarter of the cast do not hold. Elske, Torben, Gerik, Annalie, Björn, Joren, Frieda and Sigrid are as like a stranger as
 themselves from one world to the next. The royal children are the ones a player would most want to know.
 
 **3. Do causes chain?** Yes, through talk and paper. The commonest link in seed 0 is a remark that somebody then argues about (859 times). Chains across private and public life exist;
@@ -140,8 +145,8 @@ which is the only arc in the data that climbs, turns and falls; hunger drives it
 Seeds 1 and 2 open the same way (11 and 9 seats granted in season 1, one or two a season by the end), though their duels keep a steady pace. The first season is
 the most eventful in every run.
 
-**5. What does a reader tire of?** Forged letters (19 to 28 of every 100 acts). The rumour that the King is dead: told 748 times in 32 seasons, 26 of them by the
-King in person, once to a marshal already dead (b6b0d161), and the King's subjects never do anything about it. Marches on empty places. The same dismissal, the same refused case, the same refused seat every season. By the chronicle's own
+**5. What does a reader tire of?** Forged letters (19 to 28 of every 100 acts). The rumour that the King is dead: put about 748 times in 32 seasons, 26 of them by the
+King in person, once to a marshal already dead (b6b0d161). In seeds 0 and 2 nobody ever acts on it; in seed 1 two people do, and one of them, Kolbrun, spends six days trying to raise plots. Marches on empty places. The same dismissal, the same refused case, the same refused seat every season. By the chronicle's own
 count, a quarter of season 1's acts in seed 0 repeat an identical act; by season 15 it is over half (935 of 1,722).
 
 **6. What does the world make with no player?** Openings in plenty: every run has wars, plots and purges within twenty days. It does not make sequels. An outside
@@ -173,16 +178,16 @@ that code, in `origin/main` and in the third-wave branch: none has a rule for a 
 
 | slice | direction | test | severity | what a player would see | evidence | related slices | needs owner's ruling |
 |---|---|---|---|---|---|---|---|
-| How characters choose | diagonal | premise, R | breaks play | **1. The great events move nobody.** A minister dies, a champion is cut down, the capital falls, a plot is sworn, and the next day everyone does what they would have done anyway. | Of 65,236 acts in four seeds, set off by a death: 0; by a plot laid or joined: 0; by a duel: 3; by a town seized: 18, none of them an attempt to take it back. By a remark: 4,069; by a petition: 1,596. No death, duel, seizure or plot ever became the question a person was weighing. A wound is the exception: it does bring people to tend it. Of eight named deaths, three acts followed, all to refill an empty seat (b61ee41b, 6a2058c8, 26934e13). | Bonds, pledges, peace and factions; Knowledge, rumour, records, secrets; War and armies across a season | no: the shape of the fix exists (change 1) |
+| How characters choose | diagonal | premise, R | breaks play | **1. The great events move nobody.** A minister dies, a champion is cut down, the capital falls, a plot is sworn, and the next day everyone does what they would have done anyway. Carin kills Uwe and goes on arguing with the dead (thread 6). | Of 65,236 acts in four seeds, set off by a death: 0; by a plot laid or joined: 0; by a duel: 3; by a town seized: 18, none of them an attempt to take it back. By a remark: 4,069; by a petition: 1,596. No death, duel, seizure or plot ever became the question a person was weighing. A wound is the exception: it does bring people to tend it. Of eight named deaths, three acts followed, all to refill an empty seat (b61ee41b, 6a2058c8, 26934e13). | Bonds, pledges, peace and factions; Knowledge, rumour, records, secrets; War and armies across a season | no: the shape of the fix exists (change 1) |
 | Time, turn order, setup, ending | horizontal | premise, R | breaks play | **2. The stakes run down.** The most dangerous season is the first. By season 11 there are no new plots, almost no challenges and no new wars, only more forged letters. | Table under question 4. War declared: 4 in season 1, 2 in the fifteen after it. Seats granted: 9, falling to 0. Forgeries: 76, rising to 391. Seeds 1 and 2 begin alike. | Bonds, pledges, peace and factions; Offices, seats, succession; War and armies across a season | no: ED-IN-0339 and ED-IN-0341 already ask for the reverse |
 | Offices, seats, succession | vertical | premise, S | breaks play | **3. The ruler promotes the people making war on the Crown.** The King fights a duke in the field and hands the duke that same province four weeks later. | Seats the King granted in four seeds: 59; to Lisbeth Ehrenwall or Magnus Vaynard: 52. In seed 0 the King had been told of Lisbeth's war before every grant of season 1 (replayed, same end state c7f9ffab). Seed 2: 08d8dc4f, then 293b9a54, then ebd27edd. Seed 3: 12 seats to Vaynard in two seasons. | Orders, obedience, loyalty, unrest; War and armies across a season | no, if a rebel in arms is simply weighed as one; yes, if the Crown is meant to buy its enemies off |
 | Knowledge, rumour, records, secrets | bottom-up | E, S | breaks play | **4. The record cannot be read as a story.** Programme names for events, "saw somebody" for a reason, the fall of the capital the same size as a failed lesson. | Every chronicle. King's seat: 57 questions, all "a claim has landed"; refusals such as `give.unlicensed` with no words. I needed the saved states and my own queries for every thread above. | The player's seat; How characters choose | no: ED-IN-0352 asks for legible plot points |
 | Knowledge, rumour, records, secrets | lateral | premise, S | weakens play | **5. The dead stay in the conversation.** Courtiers argue with a dead marshal for years, swear oaths to a dead spymaster, and speak at council about both. The King tells his dead marshal that he, the King, is dead. | 577 acts aimed at eight dead people (argue 234, forge 80, tell 80); b6b0d161. In the same runs 27,647 choices turned on a living named person and 0 on a dead one, so people do stop thinking of them. | Petitions, councils, law and courts; Bonds, pledges, peace and factions | no |
-| Personal combat and duels | horizontal | premise, R | weakens play | **6. Being cut down costs little.** The same people are struck to death's door again and again and are plotting, forging and duelling within days. | 116 times a named person was struck to 1 of 1,000; eight named people died, all on the first day of a season. In seed 0 people who began the season below 100 of 1,000 did 8,704 of 25,092 acts from season 2 on. Kolbrun wins a duel from there (e48fdaa9). Björn is cut down four seasons running in the same town (cf573263, 7f99f1f3, dc52b847, 19850bc3). | War and armies across a season; Places, buildings, health, migration | yes: how long someone near death is out of play. Longer gives wounds weight; it also lays up the player's own character. The rule that yielding never kills is untouched |
-| War and armies across a season | horizontal | premise, S | weakens play | **7. War has no shape.** The attacker walks in; the loser neither rallies nor sues for peace; the same town is fought over for years. | Seeds 0 to 2: 107 marches met nobody, 24 were won, 19 lost, 7 drawn. No offer of peace, though peace by letter is built (BONDS/4). Wars ended only when the declarer dropped them or died. Seed 2: all 18 of the King's marches refused; those on the capital in seasons 5 and 7 name only an internal reason, `party_gap` (6e4de029, 2bccd0ce). | Bonds, pledges, peace and factions; Orders, obedience, loyalty, unrest | no |
+| Personal combat and duels | horizontal | premise, R | weakens play | **6. Being cut down costs little.** The same people are struck to death's door again and again and are plotting, forging and duelling within days. | 116 times a named person was struck to 1 of 1,000; eight named people died, all on the first day of a season. In seed 0 people who began the season below 100 of 1,000 did 8,704 of 25,092 acts from season 2 on. Kolbrun, at 1, fights two duels in a day and takes Rikard from 1,000 to 517 (83a5f9f6, 8f5952f6). Björn is cut down four seasons running in the same town (cf573263, 7f99f1f3, dc52b847, 19850bc3). | War and armies across a season; Places, buildings, health, migration | yes: how long someone near death is out of play. Longer gives wounds weight; it also lays up the player's own character. The rule that yielding never kills is untouched |
+| War and armies across a season | horizontal | premise, S | weakens play | **7. War has no shape.** The attacker walks in; the loser neither rallies nor sues for peace; the same town is fought over for years. | Seeds 0 to 2: 107 marches met nobody, 24 were won, 19 lost, 7 drawn. No offer of peace, though peace by letter is built (BONDS/4). Wars ended only when the declarer dropped them or died. Seed 2: all 18 of the King's marches refused; those on the capital in seasons 5 and 7 name only an internal reason, `party_gap` (6e4de029, 2bccd0ce). Seed 1: the King beats Varfell at Auerheim twice (54d1b59b, 3d137420), the Queen is broken there between (6aa4f956), and the town never changes hands. | Bonds, pledges, peace and factions; Orders, obedience, loyalty, unrest | no |
 | How characters choose | vertical | E | weakens play | **8. The motive shown is often not the motive.** A person appears to act because of a slight when in fact the die settled it. | Chance decided 66 to 70 of every 100 choices in each seed. All nine threads lean on at least one such step. | Dice and odds; Knowledge, rumour, records, secrets | no: say so in the record. ED-IN-0352 forbids touching the draw |
 | Petitions, councils, law and courts | lateral | premise | weakens play | **9. People are charged with things that are not wrongs,** and the guilty are not punished. | Of 138 charges in seeds 0 to 2, 89 were "holds an office" or "was seen"; most were refused. The commonest ground for a warrant was sitting on a bench. No arrest in any run. Sentence seen: service to the judge (3e25de80, 18806967). | Offices, seats, succession; How characters choose | no |
-| How characters choose | horizontal | N, E | weakens play | **10. The same few gestures, endlessly.** | Forging is 19 to 28 of every 100 acts. "The King is dead" told 748 times. In seed 0, acts identical to another in the same season rise from a quarter to over half. The Duchess offers the same barred post to the same man five times (seed 1, thread 5). | Knowledge, rumour, records, secrets | no |
+| How characters choose | horizontal | N, E | weakens play | **10. The same few gestures, endlessly.** | Forging is 19 to 28 of every 100 acts. "The King is dead" put about 748 times. In seed 0, acts identical to another in the same season rise from a quarter to over half. The Duchess offers the same barred post to the same man five times (seed 1, thread 5). | Knowledge, rumour, records, secrets | no |
 | Bonds, pledges, peace and factions | lateral | premise, E | weakens play | **11. People swear by the paperwork.** Someone pledges themselves to "Frieda Kessler travelled" or argues for "Arnlod's approach was deferred". | Seeds 0 to 2: 696 of 815 statements, 2,535 of 2,954 pieces of news and 1,179 of 2,046 pledges are about an entry in the game's own log. Some of these are real news (an appointment, a march); most are refusals, failures and lessons. This is after NEWS/2 removed the worst. | Knowledge, rumour, records, secrets; Argument and social contest | no |
 | Offices, seats, succession | horizontal | R, S | weakens play | **12. The stage empties.** Nobody is born, comes of age or arrives, and seats left by the dead stay empty. | Seed 0: 18 seats empty by season 9, 19 from season 11. Lisbeth's eight are never filled. No succession in any long run, though the King-dies test shows the rule works (b43bff02). | Time, turn order, setup, ending | no for seats; newcomers are content the owner has asked for (ED-IN-0517) |
 | Petitions, councils, law and courts | lateral | premise | small | **13. No one can look into what happened to a person.** The Queen, the King, the heir, the Princess and Hedda each try to examine the dead marshal and are turned away. | `examine` aimed at a person or a town's people: refused 354 of 354 times. The five on Wilhelm Voss are in season 7 of seed 0 (bb96d9c0, 90f61d72, 222aa5c1, 31be0ada, 3ff3d697). | Knowledge, rumour, records, secrets | no |
