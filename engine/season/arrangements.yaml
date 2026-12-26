@@ -67,8 +67,8 @@
 # transcription survives where it came from, `proposals/2026-09-05-proceedings-subsystem/03_PARAMETERS.md` §E.2). A key lands WITH the reader that needs it; `appeal_basis` returns with the verdict's appeal
 # (`19_LACUNA_verdict_ladder_and_reversal.md`, held: no computed play reaches an appeal). Fifteen keys remain, `quorum`, `appeal_to`, `ballots` and `disposes_to` optional. The comment lines below that speak in the old names tell a derivation's history.
 # ⚠ B27.01 ADDED THE OPTIONAL KEY `ballots:` (counted in the fifteen above) (a whole number of 1 or more; absent reads 1): how many times a row's bench may be asked and fail before the matter is dismissed, as an
-# assembly may take several ballots (`data/arrangements.py::_load_arrangement`; read by `loop/effects_information.py::_eff_determine`'s Failure branch). `parliamentary_debate` carries 3 (HEAR/2); every other row
-# dismisses on its first failed determination.
+# assembly may take several ballots (`data/arrangements.py::_load_arrangement`; read by `loop/effects_information.py::_eff_determine`'s Failure branch). No seeded row carries it, so each
+# dismisses on its first failed determination; a row that wants the Venetian shape authors `ballots: 3`.
 # ⚠ B28.04 (S1-D §1) ADDED THE OPTIONAL KEY `admits_petition:` (true or false; absent reads true on a row a bench closes, `close: bench`, and false on every other): whether the room takes written requests onto its list, read
 # by `queries/world_q.py::petition_venue` (`data/arrangements.py::_load_arrangement`). No seeded row carries it, so the courts admit and the conversation, rally, deliberation and elections do not; a row that would shut its door to
 # petitions authors `admits_petition: false`.
@@ -339,7 +339,6 @@ arrangements:
     turns:              [2, 4]
     authority:          polity
     reason_lean:        -0.1    # [ASSUMPTION; Jordan to correct; revert: 0] the model's `debate` rite (`sc2/host.py::RITES`)
-    ballots:            3       # HEAR/2 [ASSUMPTION; medium; Jordan to correct; revert: delete the key]: an assembly may take several ballots before it dismisses a request
     close:              bench
     bench_basis:        determine
     floor:              open

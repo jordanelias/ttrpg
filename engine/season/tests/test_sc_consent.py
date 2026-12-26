@@ -22,7 +22,7 @@ from ..boot.realm import place_person, seed_seat_news
 from ..state.carriers import Act, Claim, Event, Office, Record, Tenure, View
 from ..decision import opening_set
 from .test_cr56_matter_stamped import _witnessed
-from .test_u7_remit import DUKE, JUDGE, OUTSIDER, _determine, _fold, _kinds, _requisition, _world
+from .test_u7_remit import DUKE, JUDGE, OUTSIDER, _determine, _fold, _kinds, _open, _requisition, _world
 from .test_in45_carry import _carry
 from ._gov_fixtures import give_by_hand
 from ..data.matrix import WriteClass
@@ -417,22 +417,6 @@ def test_a_seat_over_no_council_of_the_land_neither_grants_nor_dismisses(monkeyp
     assert world_q.docketed(w, OWNER) and not any(r.kind == "resolution" for r in w.records.values())
 
 
-def test_a_request_that_fails_a_ballot_is_heard_again_the_next_season_and_dismissed_at_the_third(monkeypatch):
-    """HEAR/2: an assembly may take several ballots. A failed request stays before the council, is not asked twice in one season, is asked again the next, and is dismissed at the third failure."""
-    w, d = _owner_files(**JUDGE)
-    assert _kinds(_carried(w, d, monkeypatch=monkeypatch)) == ["petition.carried"]
-    w.dates["dt"] = {"id": "dt", "venue": "D", "holder": "off_duke", "due_at": w.tick, "fired": True}
-    world_q.docketed(w, OWNER)[0]["date"] = "dt"
-    from engine.season.loop import resolve as _resolve_mod
-    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Failure")
-    for n, ending in enumerate(("matter.undetermined", "matter.undetermined", "matter.dismissed")):
-        assert _kinds(_fold(w, d, _determine(f"f{n}", subject=OWNER)))[-1] == ending, n
-        if n < 2:
-            assert _kinds(_fold(w, d, _determine(f"again{n}", subject=OWNER))) == ["determine.refused"], n
-        w.tick += 1
-    assert not world_q.docketed(w, OWNER)
-
-
 def test_a_waiting_request_holds_up_no_charge_against_its_maker():
     """HEAR/2: a petition accusing a man whose own request for a count is waiting takes his place on the docket; his request leaves it and is answered, so he may ask again. CONTROL: a second request does
     not displace the first."""
@@ -445,3 +429,13 @@ def test_a_waiting_request_holds_up_no_charge_against_its_maker():
     item, = world_q.docketed(w, OWNER)
     assert item[world_q.DOCKET_PETITION] == "pet_acc" and world_q._council_done(w, PETITION)
     assert world_q.docket_holds(w, OWNER)
+
+
+def test_a_judge_opens_a_case_on_a_man_whose_request_is_waiting():
+    """HEAR/2: the other route, `open_case`: refused as a second case on one docketed matter before; now the case is opened, holds the docket alone, and a second case is still refused."""
+    w, d = _owner_files()
+    assert _kinds(_fold(w, d, _carry("c1", actor=OWNER, subject=PETITION))) == ["petition.carried"]
+    assert _kinds(_fold(w, d, _open("oc1", subject=OWNER))) == ["case.opened"]
+    item, = world_q.docketed(w, OWNER)
+    assert item[world_q.DOCKET_PETITION] is None and item[world_q.DOCKET_CASE] in w.records
+    assert _kinds(_fold(w, d, _open("oc2", subject=OWNER))) == ["case.refused"]
