@@ -57,7 +57,7 @@ def next_opening(fx, when: tuple) -> tuple:
 
 
 #: v17 M.D7: the last day of what has no last day set, a siege: it stands until something lifts it (`queries/world_q.py::at_work`).
-NO_END = (1 << 40, FIRST_DAY)
+NO_END = (1 << 40, FIRST_DAY)   # [JUSTIFIED: not a game value: a season no game reaches, standing for "no last day set"]
 
 
 def due_day(date: dict) -> int:
