@@ -1,0 +1,12 @@
+sym 8 OUT 4 2 2 0 48
+sym 16 OUT 3 4 1 0 48
+sym 0 OUT 5 3 0 0 51
+sym 24 OUT 7 0 1 0 59
+sym 32 OUT 4 4 0 0 31
+sym 40 OUT 4 2 2 0 48
+sym,a6 0 OUT 3 5 0 0 52
+sym,a6 8 OUT 4 3 1 0 48
+sym,a6 16 OUT 3 4 1 0 48
+sym,a6 32 OUT 4 4 0 0 31
+sym,a6 40 OUT 4 4 0 0 48
+sym,a6 24 OUT 8 0 0 0 59

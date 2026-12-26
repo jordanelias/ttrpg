@@ -1,0 +1,5 @@
+levy    n=10 A wins 0 B wins 10 both break 0 neither 0 | ticks median 8 (min 7 max 8) | loser lost 17.0% winner lost 0.8%
+two     n=10 A wins 8 B wins 0 both break 0 neither 2 | ticks median 20 (min 7 max 108) | loser lost 0.2% winner lost 0.1%
+equal   n=10 A wins 0 B wins 0 both break 0 neither 10 | ticks median 108 (min 108 max 108) | loser lost 0.0% winner lost 0.0%
+horse   n=10 A wins 4 B wins 1 both break 4 neither 1 | ticks median 96 (min 18 max 108) | loser lost 2.0% winner lost 1.7%
+cannae  n=10 A wins 4 B wins 5 both break 1 neither 0 | ticks median 7 (min 6 max 13) | loser lost 2.5% winner lost 2.1%

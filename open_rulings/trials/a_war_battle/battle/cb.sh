@@ -1,0 +1,1 @@
+cd @WORK@; . ./env2.sh; for a in "pike*3*1000 pike*3*1000 4 0" "pike*3*1000 pike*3*1000 4 4" "spearmen*6*500 spearmen*3*1000 6 0" "heavy_infantry*3*1000 heavy_infantry*3*1000 6 0"; do (env PYTHONHASHSEED=0 TAG=colband $R4 X_COLBAND=1 timeout 115 python3 grp.py $a 2>&1 | tail -1 >> cb.log) & done; wait

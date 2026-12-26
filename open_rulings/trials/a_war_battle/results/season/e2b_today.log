@@ -1,0 +1,11 @@
+today seed 0 p_npc_089 off_katepano -> set_s_033 fac_varfell crowd 4 {'field.won': 14} worst-hurt named 1 2 s
+today seed 0 p_npc_089 off_katepano -> set_s_009 fac_valorsmark crowd 4 {'field.unopposed': 14} worst-hurt named 1000 1 s
+today seed 0 p_npc_089 off_katepano -> set_s_014 fac_valorsmark crowd 2 {'field.won': 14} worst-hurt named 1 1 s
+today seed 0 p_npc_020 off_king -> set_s_035 fac_varfell crowd 6 {'field.unopposed': 14} worst-hurt named 1000 1 s
+today seed 0 p_npc_020 off_king -> set_s_026 fac_varfell crowd 8 {'field.unopposed': 14} worst-hurt named 1000 2 s
+today seed 0 p_npc_050 off_duchess_hafenmark -> set_s_002 fac_valorsmark crowd 4 {'field.unopposed': 14} worst-hurt named 1000 1 s
+today seed 0 p_npc_050 off_duchess_hafenmark -> set_s_009 fac_valorsmark crowd 6 {'field.unopposed': 14} worst-hurt named 1000 1 s
+today seed 0 p_npc_052 off_duke_varfell -> set_s_002 fac_valorsmark crowd 4 {'field.unopposed': 14} worst-hurt named 1000 1 s
+today seed 0 p_npc_052 off_duke_varfell -> set_s_009 fac_valorsmark crowd 6 {'field.unopposed': 14} worst-hurt named 1000 1 s
+today seed 0 p_npc_070 off_grand_master -> set_s_002 fac_valorsmark crowd 2 {'field.unopposed': 14} worst-hurt named 1000 1 s
+today seed 0 p_npc_035 off_guard_captain -> set_s_034 fac_varfell crowd 4 {'field.unopposed': 14} worst-hurt named 1000 1 s

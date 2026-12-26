@@ -1,0 +1,34 @@
+w_s2_t2.pkl {'war.declared': 2, 'declare.refused': 10, 'march.declared': 14, 'march.refused': 20, 'field.won': 3, 'field.unopposed': 7, 'army.arrived': 9, 'rung.seized': 6, 'seize.refused': 1}
+0 1 war.declared | by Zoe Palaiologina | declare on Valorsmark  | for fac_altonia | holder now 
+0 1 rung.seized | by Magnus Vaynard | seize_place on set_s_002 set_s_002 | for fac_varfell | holder now fac_varfell
+0 1 rung.seized | by Aldric Tormann | seize_place on set_s_003 set_s_003 | for fac_church_of_solmund | holder now fac_church_of_solmund
+0 4 war.declared | by Lisbeth Ehrenwall | declare on True  | for fac_löwenritter | holder now 
+0 25 march.declared | by Zoe Palaiologina | march on set_s_009 set_s_009 | for fac_altonia | holder now fac_altonia
+0 35 field.unopposed | by Zoe Palaiologina | march on set_s_009 set_s_009 | for fac_altonia | holder now fac_altonia
+0 37 march.declared | by Theodor Kreutz | march on set_alt_1 set_alt_1 | for fac_valorsmark | holder now fac_altonia
+0 38 march.declared | by Zoe Palaiologina | march on set_s_013 set_s_013 | for fac_altonia | holder now fac_altonia
+0 47 field.unopposed | by Theodor Kreutz | march on set_alt_1 set_alt_1 | for fac_valorsmark | holder now fac_altonia
+0 68 field.unopposed | by Zoe Palaiologina | march on set_s_013 set_s_013 | for fac_altonia | holder now fac_altonia
+0 73 march.declared | by Zoe Palaiologina | march on set_s_014 set_s_014 | for fac_altonia | holder now fac_altonia
+0 73 rung.seized | by Stephanos Doukas | seize_place on set_s_013 set_s_013 | for fac_altonia | holder now fac_altonia
+1 2 march.declared | by Theodor Kreutz | march on set_alt_1 set_alt_1 | for fac_valorsmark | holder now fac_altonia
+1 2 march.declared | by Wilhelm Voss | march on set_alt_1 set_alt_1 | for fac_valorsmark | holder now fac_altonia
+1 5 march.declared | by Wilhelm Voss | march on set_s_013 set_s_013 | for fac_valorsmark | holder now fac_altonia
+1 5 march.declared | by Theodor Kreutz | march on set_s_013 set_s_013 | for fac_valorsmark | holder now fac_altonia
+1 7 march.declared | by Inge Baralta | march on set_s_032 set_s_032 | for fac_hafenmark | holder now fac_hafenmark
+1 13 field.won | by Zoe Palaiologina | march on set_s_014 set_s_014 | for fac_altonia | holder now fac_altonia
+1 15 field.unopposed | by Wilhelm Voss | march on set_s_013 set_s_013 | for fac_valorsmark | holder now fac_altonia
+1 19 march.declared | by Zoe Palaiologina | march on set_s_014 set_s_014 | for fac_altonia | holder now fac_altonia
+1 19 rung.seized | by Stephanos Doukas | seize_place on set_s_014 set_s_014 | for fac_altonia | holder now fac_altonia
+1 19 field.won | by Zoe Palaiologina | march on set_s_014 set_s_014 | for fac_altonia | holder now fac_altonia
+1 24 march.declared | by Lisbeth Ehrenwall | march on set_s_002 set_s_002 | for fac_löwenritter | holder now fac_varfell
+1 34 field.won | by Lisbeth Ehrenwall | march on set_s_002 set_s_002 | for fac_löwenritter | holder now fac_varfell
+1 37 field.unopposed | by Inge Baralta | march on set_s_032 set_s_032 | for fac_hafenmark | holder now fac_hafenmark
+1 39 march.declared | by Zoe Palaiologina | march on set_s_009 set_s_009 | for fac_altonia | holder now fac_altonia
+1 49 field.unopposed | by Zoe Palaiologina | march on set_s_009 set_s_009 | for fac_altonia | holder now fac_altonia
+1 55 rung.seized | by Stephanos Doukas | seize_place on set_s_009 set_s_009 | for fac_altonia | holder now fac_altonia
+1 55 march.declared | by Zoe Palaiologina | march on set_s_005 set_s_005 | for fac_altonia | holder now fac_valorsmark
+1 60 rung.seized | by Inge Baralta | seize_place on set_s_032 set_s_032 | for fac_hafenmark | holder now fac_hafenmark
+1 74 march.declared | by Lisbeth Ehrenwall | march on set_s_027 set_s_027 | for fac_löwenritter | holder now fac_varfell
+1 75 field.unopposed | by Zoe Palaiologina | march on set_s_005 set_s_005 | for fac_altonia | holder now fac_valorsmark
+hurt named [('Uwe Askeland', 51, 1000), ('Joren Bergvall', 1, 99), ('Maret Uln', 1, 1000), ('Sæmund Haelgrund', 51, 499), ('Kolbrun Thale', 1, 1000), ('Hedda Kronvald', 263, 1000), ('Annika Feldhaus', 51, 99), ('Elske Almqvist', 166, 1000), ('Halvar Brandt', 51, 1000), ('Aldric Hann', 1, 799), ('Björn Holdar', 472, 1000)]

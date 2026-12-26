@@ -1,0 +1,3 @@
+0 season 1 cpu 124 []
+0 season 2 cpu 362 [(1, 'set_alt_1', 'soldiers', 3750.0, 0, 'open'), (1, 'terr_T14', 'soldiers', 3950.0, 0, 'open'), (1, 'set_s_022', 'soldiers', 2225.0, 0, 'walls')]
+0 season 3 cpu 775 [(2, 'terr_T10', 'soldiers', 2225.0, 0, 'open'), (2, 'terr_T14', 'soldiers', 3950.0, 0, 'open')]

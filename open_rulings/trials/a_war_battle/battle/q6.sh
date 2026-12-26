@@ -1,0 +1,4 @@
+cd @WORK@; . ./env2.sh; R3="$R2 X_QMEN=1"; H=heavy_infantry; S=spearmen; W="heavy_infantry*1*2400,spearmen*1*1200,archers*1*1000*VolleyLine,light_cavalry*1*600*Flanker"
+{ for s in 12 18 24; do for a in "$H*6*500 $H*3*1000" "$S*6*500 $S*3*1000" "levy*6*500 levy*3*1000"; do echo "TAG=fin $R3|grp.py $a 6 $s"; done; done
+for s in 0 6 12; do for a in "$H*3*1000,cavalry*2*300 $H*3*1000" "$H*3*1000 $H*3*1000" "$S*3*1000 $S*3*1000" "levy*3*1000 levy*3*1000" "light_infantry*3*1000 light_infantry*3*1000" "$H*4*1000 $H*3*1000" "$W $W" "$H*2*1500 $H*3*1000" "$S*2*1500 $S*3*1000"; do echo "TAG=fin $R3|grp.py $a 6 $s"; done; done
+for s in 0 6; do for a in "$S*6*1000 $S*3*1000" "$H*6*1000 $H*3*1000" "pike*3*1000 pike*3*1000"; do echo "TAG=fin $R3|grp.py $a 6 $s"; done; done; } | xargs -P 4 -I{} bash -c 'IFS="|" read e a <<< "{}"; env PYTHONHASHSEED=0 $e timeout 900 python3 $a 2>&1 | tail -1 >> q6.log'

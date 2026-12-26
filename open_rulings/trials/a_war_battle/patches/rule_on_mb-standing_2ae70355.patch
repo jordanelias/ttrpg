@@ -1,0 +1,363 @@
+diff --git a/modules/mass_battle/armies.py b/modules/mass_battle/armies.py
+index d55ad8e..7bbd7a9 100644
+--- a/modules/mass_battle/armies.py
++++ b/modules/mass_battle/armies.py
+@@ -40,7 +40,7 @@ UNIT_CAP = 11  # [canonical: mass_battle_v30.md §A.5 Command — videogame cap
+ # subunit's frontage would make units OVERLAP, land an envelopment's "wings" both on ONE side of the
+ # centre, and seat the refused wing level with the line. These helpers lay out a battle line centred on the
+ # anchor, symmetric wings for envelopment, and an echeloned-rear refused wing.
+-DEPLOY_GAP = 1        # [canonical: pathing_deployment_diagnosis.md §3 — lateral gap (cols) between adjacent units; a coherent line (hoplite ~0) not the wide manipular quincunx]
++DEPLOY_GAP = int(__import__('os').environ.get('X_GAP','1'))        # [canonical: pathing_deployment_diagnosis.md §3 — lateral gap (cols) between adjacent units; a coherent line (hoplite ~0) not the wide manipular quincunx]
+ ENVELOP_WING_GAP = 3  # [canonical: pathing_deployment_diagnosis.md §3 / Cannae research §1 — wings sit WIDE of the centre's flanks (columns, refused slightly), clear of its frontage]
+ REFUSE_ECHELON = -_troops.formation('refused_flank')['posts']['right']['forward']   # B19.18: the troop file's row owns it (six rows back) [canonical: pathing_deployment_diagnosis.md §2 / Leuctra research §2 — refused wing echeloned back so it cannot reach contact when the strong wing does (depth-ratio-grounded offset in rows)]
+ 
+diff --git a/modules/mass_battle/battle_loop.py b/modules/mass_battle/battle_loop.py
+index 844eebe..a32c2d2 100644
+--- a/modules/mass_battle/battle_loop.py
++++ b/modules/mass_battle/battle_loop.py
+@@ -183,6 +183,13 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
+         for atom in unit_a.units + unit_b.units:
+             if atom.target_atom:
+                 cached_centroids[id(atom)] = atom.target_atom.centroid()
++                _xa = __import__('os').environ.get('X_AHEAD')
++                from modules.mass_battle.troop_types.registry import is_mounted
++                if _xa and (_xa == '2' or not getattr(atom, '_fought', False)) and not is_mounted(atom.troop_type):
++                    _me, _it = atom.centroid(), cached_centroids[id(atom)]
++                    _cs = [c for _r, c in atom.target_atom.cells_float()]
++                    if min(_cs) - 1 <= _me[1] <= max(_cs) + 1:      # the enemy is in front of it: go straight at him, not at his middle
++                        cached_centroids[id(atom)] = (_it[0], _me[1])
+ 
+         # [Stage C] Escort / formation-relative positioning ("hold position in front of the marching
+         # archers"). A screening subunit (escort_of set) has no enemy target yet, so it is not in
+@@ -452,7 +459,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
+                 # [ED-MB-0167] a body whose broken cells hold a decisive share of its men has come apart, the same
+                 # tick: cells break one by one (each rolls, or crosses its own break-point), never the body on one roll.
+                 if not atom.routed and (atom.eff_morale <= 0
+-                                        or atom.broken_cell_share() >= CELL_BREAK_ROUT_FRAC
++                                        or atom.broken_cell_share() >= float(__import__('os').environ.get('X_GONE', CELL_BREAK_ROUT_FRAC))
+                                         or atom.troop_total() < UNIT_ROUT_FLOOR):
+                     atom.routed = True
+             _note_breaks('A' if u is unit_a else 'B', u)       # B17.03: named BEFORE `derive_rout` sweeps the rest
+diff --git a/modules/mass_battle/config.py b/modules/mass_battle/config.py
+index 7d9624c..f86d638 100644
+--- a/modules/mass_battle/config.py
++++ b/modules/mass_battle/config.py
+@@ -16,8 +16,8 @@ class EngineConfig:
+     name, and `tools/export_engine_params.py` carries the field to `engine/engine_params/mass_battle_v1.json`."""
+     # the toggles and coefficients config.py once read from a process variable
+     MB_CELL_MORALE: bool = True
+-    CELL_BREAK_ROUT_FRAC: float = 0.5
+-    ROUT_CASCADE_FRAC: float = 0.6
++    CELL_BREAK_ROUT_FRAC: float = float(__import__('os').environ.get('X_UNIT','0.5'))
++    ROUT_CASCADE_FRAC: float = float(__import__('os').environ.get('X_ARMY','0.6'))
+     MB_TROOP_DENSITY_CAP: bool = True
+     MB_SUPPORT_RANK_CAP: bool = True
+     CASUALTY_SCALE: float = 4.0
+@@ -203,7 +203,7 @@ MB_CELL_MORALE = DEFAULT.MB_CELL_MORALE   # default ON since ED-MB-0058 resolved
+ CELL_BREAK_ROUT_FRAC = DEFAULT.CELL_BREAK_ROUT_FRAC  # [CALIBRATED-DEBT: half the body's men in broken cells; mechanism grounded, magnitude unfitted — LIVE since MB_CELL_MORALE flipped ON 2026-07-25, so this is now a shipped unfitted magnitude, not a dormant one]
+ 
+ ROUT_CASCADE_FRAC = DEFAULT.ROUT_CASCADE_FRAC  # [A8, ED-MB-0067 Part A / ED-MB-0071 (corrected 2026-09-27 after adversarial review found the first choice, 0.5, under-evidenced): CALIBRATED-DEBT, chosen by sweep per this line's own prior rule -- workbench/rout_cascade_sweep.py against the 8 gauge/CAV rows with a multi-subunit side (H3/H4/H5/H6/H10/H11/C4/C7, derived procedurally -- a hand-curated first list wrongly dropped C4/C7; single-subunit armies, including every campaign army _faction_to_unit builds, are provably inert to this parameter by construction). At n=60, 0.6 and 0.5 are IDENTICAL on casualty-realism pass count (3/8: H3/H10/C7, up from 0/8 at the 1.0-0.7 inert plateau) and on 6 of 8 rows' raw numbers -- but 0.6 costs NOTHING on the win-share control (4/8, unchanged from baseline) while 0.5 regresses it by one row (H5 exits its band, 51.0%->43.4%). 0.6 STRICTLY DOMINATES 0.5 on every measured dimension; the earlier choice of 0.5 (matching the concept's own candidate) is not supported by the evidence once win-share is checked as a control (CLAUDE.md Sec.0.1 pt 4) -- disclosed as a correction, not quietly swapped. NOT a full fix: 5 of 8 rows still fail casualty-realism. Full table: ED-MB-0071's ledger row.]
+-UNIT_ROUT_FLOOR = 80     # a subunit routs when its aggregate total falls below this  # [canonical: tests/coverage_matrix_archive.md §"2026-06-03 continuous-scale rework - step 1a" — footprint generator constants UNIT_ROUT_FLOOR=80/MAX_TROOPS_PER_UNIT=10000; the cell band is CELL_FLOOR=50/CELL_CAP=100 since ED-MB-0101]
++UNIT_ROUT_FLOOR = float(__import__('os').environ.get('X_FLOOR','80'))     # a subunit routs when its aggregate total falls below this  # [canonical: tests/coverage_matrix_archive.md §"2026-06-03 continuous-scale rework - step 1a" — footprint generator constants UNIT_ROUT_FLOOR=80/MAX_TROOPS_PER_UNIT=10000; the cell band is CELL_FLOOR=50/CELL_CAP=100 since ED-MB-0101]
+ MAX_TROOPS_PER_UNIT = 10000 # design ceiling on a single unit's troop count  # [canonical: tests/coverage_matrix_archive.md §"2026-06-03 continuous-scale rework - step 1a" — footprint generator constants UNIT_ROUT_FLOOR=80/MAX_TROOPS_PER_UNIT=10000; the cell band is CELL_FLOOR=50/CELL_CAP=100 since ED-MB-0101]
+ # [ED-MB-0021 / P-DEC-3, spatial_model_v2_plan.md §9 — Jordan-RATIFIED mechanism: "a cavalry cell has a
+ #  lower MAX density than infantry (fewer horses than men fit per unit area) — implement as a per-troop-
+diff --git a/modules/mass_battle/core/contact_draw.py b/modules/mass_battle/core/contact_draw.py
+index 8a0017a..ec3f830 100644
+--- a/modules/mass_battle/core/contact_draw.py
++++ b/modules/mass_battle/core/contact_draw.py
+@@ -31,7 +31,7 @@ __all__ = ['ContactVector', 'contact_mu_var', 'contact_casualties', 'contact_vec
+            '_momentum_speed', '_cell_damage_weights', '_accum_cell_damage']
+ 
+ # ─── the vector's factors (MBA §1.3 step 2, §1.4), read from the exported troop file (`references/troops.yaml: contact`) ───────────
+-EXPOSURE_BASE_SEED = 0.1   # [seed, B19.12: the troop file's `contact.exposure.base` is null (uncalibrated; MBA-08 sets it by T-1 and
++EXPOSURE_BASE_SEED = float(__import__('os').environ.get('X_EXP','0.1'))   # [seed, B19.12: the troop file's `contact.exposure.base` is null (uncalibrated; MBA-08 sets it by T-1 and
+ #   T-2). 0.1 rounds a tick is the value at which the reference mirror field reads its pre-B19.12 casualties: the gauge's Line tier-3
+ #   mirror, friction off, n 60, mean casualties 5.6% against 5.5% on the pool (0.05: 3.0%; 0.2: 10.8%). Well under one round a tick,
+ #   as MBA §1.4 requires. Read only while the troop file's value is null; MBA-08 writes the calibrated value there and deletes this.]
+diff --git a/modules/mass_battle/core/state.py b/modules/mass_battle/core/state.py
+index 64420f7..583c5cf 100644
+--- a/modules/mass_battle/core/state.py
++++ b/modules/mass_battle/core/state.py
+@@ -12,6 +12,40 @@ from modules.mass_battle.percell import column_exhausted  # the one exhaustion r
+ __all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase']
+ 
+ 
++def _rout_resilience(atom):
++    """[ED-MB-0031] A subunit's inherent resistance to a morale break, 0..1, from its stable quality:
++    Discipline (2->0, 5->1, saturating) blended with starting Morale (eff_morale_start on the 1-7 scale
++    normalized by 7). A steady, disciplined, high-morale body (resilience -> 1) skews its break-point toward
++    the ROUT_CAP (holds to ~30% losses); a loose, shaken one (resilience -> 0) breaks toward ROUT_ONSET
++    (~15%). Uses starting morale AND starting discipline (not live) so the break-point reflects inherent
++    quality; live morale erosion still routs a unit independently via the canonical §A.4 path.
++    eff_discipline_start, not eff_discipline: the break-point is drawn lazily on first check, which happens
++    AFTER phase-1 discipline degradation, so reading LIVE discipline would give identical-quality units different
++    break distributions purely by casualty *timing*, contradicting the 'stable quality' contract above."""
++    disc = max(0.0, min(1.0, (atom.eff_discipline_start - 2.0) / 3.0))  # [canonical: FORK:c451bcb:engine/params/factions/stats_1_7_scale.md — discipline 2->0/5->1 normalization, same curve as resolution._disc_prep]
++    ms = getattr(atom, 'eff_morale_start', 0) or 0
++    # [canonical: FORK:c451bcb:engine/params/factions/stats_1_7_scale.md — attributes on the 1-7 scale] normalize starting morale to 0..1
++    mor = max(0.0, min(1.0, ms / 7.0)) if ms else 0.5
++    return 0.5 * disc + 0.5 * mor
++
++
++def _stochastic_break(atom, loss_frac):
++    """[ED-MB-0031, Jordan 2026-07-23: routs at 15% (early) to 30% (upper).] du Picq will-to-fight collapse:
++    each subunit draws ONE fractional break-point in the [ROUT_ONSET, ROUT_CAP] casualty band, skewed by
++    its resilience, and routs once its casualty fraction (`loss_frac`, passed in by the caller = 1 - survival
++    fraction) crosses it. Returns True if the subunit breaks this check. Fractional throughout (random draw +
++    fractional band + fractional loss). Reproducible under the seeded RNG; only consumed when
++    MB_STOCHASTIC_ROUT is on (else never called -> byte-exact)."""
++    bp = getattr(atom, '_rout_breakpoint', None)
++    if bp is None:
++        resil = _rout_resilience(atom)
++        # skew the uniform draw toward the CAP (later break) as resilience rises: exponent < 1 pushes high.
++        skewed = rngsource.get().random() ** (1.0 / (0.5 + resil))
++        bp = ROUT_ONSET_FRAC + (ROUT_CAP_FRAC - ROUT_ONSET_FRAC) * skewed
++        atom._rout_breakpoint = bp
++    return loss_frac >= bp
++
++
+ def morale_check_phase(unit_a, unit_b, phase_idx):  # noqa: ARG001
+     """Phase-boundary morale = exhaustion pressure ONLY (D-7).
+     Per-tick morale handles casualty-based triggers separately.
+@@ -89,8 +123,25 @@ def morale_check_phase(unit_a, unit_b, phase_idx):  # noqa: ARG001
+                 atom.check_cell_breaks()
+                 # A subunit whose broken cells hold a decisive share of its men has come apart as a BODY, even if its aggregate morale is still
+                 # positive -- the men are present but the formation is not. [ASSUMPTION: half (`CELL_BREAK_ROUT_FRAC`), Jordan to correct]
+-                if not atom.routed and atom.broken_cell_share() >= CELL_BREAK_ROUT_FRAC:
++                if not atom.routed and atom.broken_cell_share() >= float(__import__('os').environ.get('X_GONE', CELL_BREAK_ROUT_FRAC)):
+                     atom.routed = True
++            if __import__('os').environ.get('X_COLBAND') and atom.cell_morale and not atom.routed and atom.cell_start_troops:
++                live, start = {}, {}
++                for cid, m in atom.cell_start_troops.items():
++                    start[cid[1]] = start.get(cid[1], 0.0) + m; live[cid[1]] = live.get(cid[1], 0.0) + atom.cell_troops.get(cid, 0.0)
++                points = atom.__dict__.setdefault('_col_points', {})
++                for col in sorted(start):
++                    if start[col] <= 0: continue
++                    if col not in points:
++                        points[col] = ROUT_ONSET_FRAC + (ROUT_CAP_FRAC - ROUT_ONSET_FRAC) * rngsource.get().random() ** (1.0 / (0.5 + _rout_resilience(atom)))
++                    if 1.0 - live[col] / start[col] >= points[col]:
++                        for cid in atom.cell_start_troops:
++                            if cid[1] == col and atom.cell_troops.get(cid, 0.0) > 0 and not atom.cell_broken(cid): atom.break_cell(cid)
++                if atom.broken_cell_share() >= float(__import__('os').environ.get('X_GONE', CELL_BREAK_ROUT_FRAC)): atom.routed = True
++            if __import__('os').environ.get('X_BAND') and not atom.routed and _stochastic_break(atom, 1.0 - frac):
++                if atom.morale is None:
++                    atom.morale = atom.eff_morale
++                atom.routed = True
+ 
+ 
+ def rout_resolution(unit_a, unit_b, phase_idx):  # noqa: ARG001
+diff --git a/modules/mass_battle/hierarchy/units.py b/modules/mass_battle/hierarchy/units.py
+index e1d3098..d1c70dd 100644
+--- a/modules/mass_battle/hierarchy/units.py
++++ b/modules/mass_battle/hierarchy/units.py
+@@ -2157,6 +2157,14 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s
+         tot = sum(self.cell_troops.values())
+         if tot <= 0:
+             return 0.0
++        _x = __import__('os').environ.get('X_LINE')
++        if _x:
++            files = {}
++            for cid, t in self.cell_troops.items():
++                if t > 0:
++                    f = files.setdefault(cid[1], [0, 0, 0.0]); f[0] += 1; f[1] += bool(self.cell_broken(cid)); f[2] += t
++            need = lambda n: n if _x == '1' else min(n, int(_x))
++            return sum(m for n, b, m in files.values() if b >= need(n)) / tot - 1e-6
+         gone = sum(t for cid, t in self.cell_troops.items() if self.cell_broken(cid))
+         return gone / tot
+ 
+@@ -2326,6 +2334,24 @@ def _separate_bodies(cells_a, cells_b, same_side):
+ 
+ 
+ def separate_all_bodies(unit_a, unit_b):
++    if not __import__('os').environ.get('X_SYM'):
++        return _separate_all_bodies(unit_a, unit_b)
++    atoms = [x for u in (unit_a, unit_b) for x in u.units if hasattr(x, '_node_pos')]
++    was = [dict(x._node_pos) for x in atoms]
++    n = _separate_all_bodies(unit_a, unit_b)
++    if not n:
++        return n
++    one = [dict(x._node_pos) for x in atoms]
++    for x, w in zip(atoms, was):
++        x._node_pos.clear(); x._node_pos.update(w)
++    _separate_all_bodies(unit_b, unit_a)
++    for x, o in zip(atoms, one):
++        for c in o:
++            x._node_pos[c] = ((o[c][0] + x._node_pos[c][0]) / 2, (o[c][1] + x._node_pos[c][1]) / 2)
++    return n
++
++
++def _separate_all_bodies(unit_a, unit_b):
+     """The end-of-tick guarantee: no two bodies on the field interpenetrate. Movement already keeps them apart
+     (_separate_bodies), but position is written by other steps too: a Column or Arrowhead that drops below its
+     minimum discipline is re-laid as a Line around its anchor (check_drift), the ranks close up behind casualties,
+@@ -2504,6 +2530,9 @@ def resolve_toi_and_commit(all_atoms_a, all_atoms_b):
+     #     blocked by an enemy stops early while the cell behind it still moves its full step into it. (3) checks the
+     #     positions actually committed and separates any bodies that would interpenetrate.
+     finals = _separate_bodies(cells_a, cells_b, MB_CELL_EXCLUSION)
++    if __import__('os').environ.get('X_SYM'):
++        _o = _separate_bodies(cells_b, cells_a, MB_CELL_EXCLUSION)
++        finals = {k: ((v[0] + _o[k][0]) / 2, (v[1] + _o[k][1]) / 2) for k, v in finals.items()}
+     for entries in (cells_a, cells_b):
+         for e in entries:
+             if not e.movable or e.cid in e.atom.halted_cells:
+@@ -2707,6 +2736,17 @@ class Army:
+         if tot <= 0: return STAMINA_MAX
+         return sum(b.stamina * b.density for b in blocks) / tot
+ 
++    def _line_gone(self):
++        """TRIAL: more than half of the army's men stand in columns that are gone, and no unit that has not fought is left -- or a lull has passed since the line went."""
++        if self._broken_share() <= 0.5:
++            self._gone_bout = None
++            return False
++        now = getattr(self, '_bout', 0)
++        if getattr(self, '_gone_bout', None) is None:
++            self._gone_bout = now
++        fresh = any(not u.routed and not getattr(u, '_fought', False) and u.troop_total() > 0 for u in self.units)
++        return not fresh or (bool(__import__('os').environ.get('X_LULL')) and now > self._gone_bout)
++
+     def _broken_share(self):
+         """[ED-MB-0041] Fraction of this unit's STARTING strength sitting in routed units.
+ 
+@@ -2719,6 +2759,9 @@ class Army:
+         property this needs: the numerator must grow monotonically as sections break, and a live weight
+         would let a collapsing army read as progressively more intact.
+         """
++        if __import__('os').environ.get('X_ARMYCELL'):
++            tot = sum((getattr(a, '_start_troops', 0) or a.troop_count) for a in self.units)
++            return sum((getattr(a, '_start_troops', 0) or a.troop_count) * (1.0 if a.routed else max(0.0, a.broken_cell_share())) for a in self.units) / tot if tot > 0 else (1.0 if self.units else 0.0)
+         tot = sum((getattr(a, '_start_troops', 0) or a.troop_count) for a in self.units)
+         if tot <= 0:
+             return 1.0 if self.units else 0.0
+@@ -2743,7 +2786,7 @@ class Army:
+         # reach 1.0 when none are left unbroken -- `test_rout_contagion.py::test_threshold_1_0_is_inert` pins that
+         # boundary directly.
+         # [B19.54] With the stand draw on, a commander's removal is drawn unit by unit (`battle_loop.run_battle`), not an army-wide rout here.
+-        if (self.command <= 0 and STAND['arm'] != 'on') or self._broken_share() >= ROUT_CASCADE_FRAC or self.agg_morale() <= 0:
++        if (self.command <= 0 and STAND['arm'] != 'on') or (self._line_gone() if __import__('os').environ.get('X_LINE') else self._broken_share() >= ROUT_CASCADE_FRAC) or self.agg_morale() <= 0:
+             self.routed = True
+             for a in self.units:
+                 a.routed = True
+diff --git a/modules/mass_battle/orchestration.py b/modules/mass_battle/orchestration.py
+index 111c6fd..7937327 100644
+--- a/modules/mass_battle/orchestration.py
++++ b/modules/mass_battle/orchestration.py
+@@ -654,6 +654,8 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
+             _octagon_cell_mods, cell_dmg_a, cell_dmg_b, t, first_tick=_first_tick(charge, p))
+         dmg_a += _pair_a
+         dmg_b += _pair_b
++        if __import__('os').environ.get('X_A6'):
++            _sh_a, _sh_b = _sh_a and not atom_b.routed, _sh_b and not atom_a.routed
+         if _sh_a: shocked_a = True
+         if _sh_b: shocked_b = True
+     return {"dmg_a": dmg_a, "dmg_b": dmg_b, "engagements": len(pairs),
+@@ -940,6 +942,8 @@ def _contact_face(dfd, atk, dfd_cells, atk_cells):
+     zone, angle = octagon_angle(by, at, front)
+     if zone == 'GREEN':
+         return 'F'
++    if __import__('os').environ.get('X_POS') and (front[0] * (by[0] - at[0]) + front[1] * (by[1] - at[1])) / fmath.hypot(front[0], front[1]) >= 0.5:
++        return 'F'
+     # The rear is behind: past abeam AND at least half a cell back along the front. A striker level with the end of the files is on a
+     # flank, though a wheel of a few degrees puts its bearing past 90 (A3's half-cell, ED-MB-0166, for the rear alone).
+     behind = -(front[0] * (by[0] - at[0]) + front[1] * (by[1] - at[1])) / fmath.hypot(front[0], front[1])
+@@ -1212,6 +1216,27 @@ def _charge_size(charge, dfd_cells, t):
+     return _charge_shock_sigma(charge.unit_dfd, dfd_cells, charge.row['stand'], charge.dfd, t) / MB_CHARGE_SIGMA * LEVEL_CHARGE_CAP
+ 
+ 
++_ARC_OF_ZONE = {zone: arc for arc, zone in _ZONE_OF_ARC.items()}
++
++
++def _cell_arcs(atk, dfd, dfd_links):
++    """`{struck cell: 'front' | 'flank' | 'rear'}`: for each cell of `dfd` in contact, the arc the cells of `atk` it touches stand in, read off
++    that cell's OWN facing (`octagon_angle`, the mean of their live positions)."""
++    apos, dpos = atk.cell_positions(), dfd.cell_positions()
++    out = {}
++    for c, touching in dfd_links.items():
++        pts = [apos[a] for a in touching if a in apos]
++        if not pts or c not in dpos:
++            continue
++        centre = (fmath.ltr_sum(r for r, _c in pts) / len(pts), fmath.ltr_sum(_c for _r, _c in pts) / len(pts))
++        zone, _ang = octagon_angle(centre, dpos[c], dfd.get_cell_facing(*c))
++        _f = dfd.get_cell_facing(*c)
++        if __import__('os').environ.get('X_CPOS') and (_f[0] * (centre[0] - dpos[c][0]) + _f[1] * (centre[1] - dpos[c][1])) / (fmath.hypot(_f[0], _f[1]) or 1.0) >= 0.5:
++            zone = 'GREEN'
++        out[c] = _ARC_OF_ZONE[zone]
++    return out
++
++
+ def stand_sites(reads, t, charge, bout):
+     """The two contact sites of the stand draw, for the pair's `reads` (`_pair_reads`, taken BEFORE the pair's own resolution: the charge latch is set
+     there), EACH STRUCK CELL ROLLING FOR ITSELF (ED-MB-0167): a CHARGE (the first tick of contact by an enemy whose closing speed was above base pace,
+@@ -1221,7 +1246,7 @@ def stand_sites(reads, t, charge, bout):
+     the outer cells of a wide line face nearly sideways in a head-on fight. [ASSUMPTION: the unit's arc until cells face by the command facing,
+     `ED-MB-0166` rulings C1 and A2b; Jordan to correct] A unit that broke already, or has no cell in contact, rolls nothing."""
+     for _side, atk, dfd, unit_atk, unit_d, arc, dfd_cells, _atk_cells, charging, _links in reads:
+-        arcs = {c: arc for c in dfd_cells}
++        arcs = _cell_arcs(atk, dfd, _links) if __import__('os').environ.get('X_CELLARC') else {c: arc for c in dfd_cells}
+         rolled = getattr(dfd, '_stand_arc_cells', None)
+         if rolled is None:
+             rolled = dfd._stand_arc_cells = {}
+@@ -1285,6 +1310,8 @@ def support_strain(atom, contacts):
+     weight `q`, the share of that side's rim cells that are struck. A cell stands behind a face when it is at least `BEHIND_LINE` along `a` from the
+     foremost struck cell (the support draw's own depth test). Its strain is `sum(q) - |sum(q a)|` over the faces it stands behind: 0 for one, up to
+     `2 q` for two opposite; no scale is chosen, and another contact can only add. Cells behind fewer than two faces carry none."""
++    if __import__('os').environ.get('X_NOSTRAIN'):
++        return {}
+     here = atom.cell_positions()
+     live = [c for c in _standing_cells(atom) if c in here]
+     faces = {}
+@@ -1309,6 +1336,8 @@ def support_strain(atom, contacts):
+         ar, ac = ar / mag, ac / mag
+         rim = _rim_cells(atom, outward[name])
+         q = min(1.0, len(struck) / len(rim)) if rim else 1.0
++        if __import__('os').environ.get('X_QMEN'):
++            q = len(struck) / len(live)   # the share of the unit's men drawn that way
+         pulls.append((q, ar, ac, min(here[c][0] * ar + here[c][1] * ac for c in struck)))
+     strain = {}
+     for c in live:
+@@ -1343,6 +1372,32 @@ def stand_strain(unit_a, unit_b, pairs, t):
+             if broke:
+                 stand_apply(atom, broke, drives=False)
+                 trace_event('draw', tick=t, side=army.faction, unit=getattr(atom, 'name', '?'), kind='strain', band=DEGREE_LABEL[Degree.FAILURE])
++    if __import__('os').environ.get('X_SPENT'):
++        # TRIAL: a file with no fresh man left to put in front asks its fighting cell to stand, once a bout
++        from modules.mass_battle.percell import file_key
++        base = STAND['obstacle']['base']
++        eng = {}
++        for p in pairs:
++            for atom, cells in ((p['atom_a'], p['a_cells']), (p['atom_b'], p['b_cells'])):
++                eng.setdefault(id(atom), set()).update(cells)
++                if cells: atom.__dict__['_fought'] = True
++        for army in (unit_a, unit_b):
++            spent = {b.col for b in (getattr(army, 'col_grid', None) or ()) if b.alive() and b.stamina <= 0}
++            if not spent:
++                continue
++            for i, atom in enumerate(army.units):
++                if atom.routed or not atom.cell_morale:
++                    continue
++                done = atom.__dict__.setdefault('_spent_asked', {})
++                rolls = {}
++                for c in sorted(eng.get(id(atom), ())):
++                    if file_key(i, c) in spent and done.get(c) != bout and atom.cell_troops.get(c, 0.0) > 0 and not atom.cell_broken(c):
++                        done[c] = bout
++                        rolls[c] = stand_draw(army, atom, Shock('strain', 1000, 'front', False, base), c)
++                broke = {c: r for c, r in rolls.items() if r == STAND_BREAKS}
++                if broke:
++                    stand_apply(atom, broke, drives=False)
++                    trace_event('draw', tick=t, side=army.faction, unit=getattr(atom, 'name', '?'), kind='spent', band=DEGREE_LABEL[Degree.FAILURE])
+ 
+ 
+ # ─── PURSUIT (G-11) ─────────────────────────────────────────────────────
+diff --git a/modules/mass_battle/orderofbattle.py b/modules/mass_battle/orderofbattle.py
+index f6658d0..832d5dc 100644
+--- a/modules/mass_battle/orderofbattle.py
++++ b/modules/mass_battle/orderofbattle.py
+@@ -77,7 +77,7 @@ def formation_of(strategy: str) -> str:
+ # [ASSUMPTION; medium; Jordan to correct: 3 rows is the smallest gap measured to join every melee type in one turn.]
+ #: The FLOOR of the opening distance (was `_APPROACH_ROWS`, 3): what `opening_rows: auto` falls to when no missile arm out-ranges it, so two armies
+ #: with no missiles start three rows apart as they always did. The row (`formations.<name>.opening_rows`) is the head where it is a whole number.
+-APPROACH_ROWS = 3
++APPROACH_ROWS = int(__import__('os').environ.get('X_ROWS','3'))
+ # [ED-IN-0306 -- a deployment ASSUMPTION of this module, not canon; Jordan to correct] The deployment is the field's continuous centre, BATTLEFIELD_SIZE / 2
+ # on the axis where cell i spans [i, i + 1) ("the grid is nominal": a start row or column is a whole cell only because a footprint is laid on cells).
+ # A's front face, the near edge of its front row, stands half the floor opening past the centre and B's face (`_place`) the same distance short of it,

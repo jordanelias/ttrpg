@@ -1,0 +1,10 @@
+main spearmen: attacker 3000 v defender 3000: won 5 lost 11 both 4 undecided 0 of 20, median 25 steps
+main spearmen: attacker 4500 v defender 3000: won 16 lost 3 both 1 undecided 0 of 20, median 9 steps
+main spearmen: attacker 6000 v defender 3000: won 19 lost 0 both 1 undecided 0 of 20, median 6 steps
+main spearmen: attacker 3000 v defender 6000: won 4 lost 16 both 0 undecided 0 of 20, median 14 steps
+main heavy_infantry: attacker 3000 v defender 3000: won 0 lost 0 both 0 undecided 20 of 20, median 108 steps
+main heavy_infantry: attacker 4500 v defender 3000: won 18 lost 1 both 1 undecided 0 of 20, median 11 steps
+main heavy_infantry: attacker 6000 v defender 3000: won 19 lost 1 both 0 undecided 0 of 20, median 6 steps
+main heavy_infantry: attacker 3000 v defender 6000: won 0 lost 20 both 0 undecided 0 of 20, median 20 steps
+main levy: attacker 3000 v defender 3000: won 1 lost 4 both 5 undecided 0 of 10, median 18 steps
+main levy: attacker 9000 v defender 3000: won 10 lost 0 both 0 undecided 0 of 10, median 6 steps

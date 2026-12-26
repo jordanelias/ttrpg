@@ -1,0 +1,3 @@
+2 season 1 cpu 115 []
+2 season 2 cpu 378 [(1, 'set_s_032', 'soldiers', 2000.0, 4000, 'walls')]
+2 season 3 cpu 728 [(2, 'set_alt_1', 'soldiers', 5249.0, 0, 'open'), (2, 'set_s_027', 'soldiers', 1162.0, 2000, 'walls')]

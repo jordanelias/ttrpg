@@ -1,0 +1,6 @@
+6x2 men 1200 as 1: wins {'A': 5, 'B': 7} | ours broken units {0: 7, 1: 5} | {'B broke': 4, 'A army broke': 5, 'no one': 3}
+6x2 men 1200 as 3: wins {'B': 12} | ours broken units {0: 3, 3: 9} | {'no one': 3, 'A army broke': 9}
+12x1 men 1200 as 1: wins {'A': 8, 'B': 4} | ours broken units {1: 7, 0: 5} | {'A army broke': 7, 'B broke': 5}
+12x1 men 1200 as 3: wins {'B': 10, 'A': 2} | ours broken units {3: 10, 0: 1, 1: 1} | {'A army broke': 10, 'B broke': 2}
+9x2 men 1800 as 1: wins {'A': 8, 'B': 4} | ours broken units {0: 8, 1: 4} | {'B broke': 2, 'A army broke': 4, 'no one': 6}
+9x2 men 1800 as 3: wins {'B': 8, 'A': 4} | ours broken units {3: 8, 1: 2, 0: 2} | {'A army broke': 8, 'B broke': 4}

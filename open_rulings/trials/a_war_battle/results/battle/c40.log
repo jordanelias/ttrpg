@@ -1,0 +1,4 @@
+CAN fin40_0 {'as recorded': ('Rome 0 Carthage 1 other 0', 'lost 24.0/7.7'), 'swapped': ('Rome 0 Carthage 1 other 0', 'lost 19.5/12.5')} steps [92, 94]
+CAN fin40_2 {'as recorded': ('Rome 0 Carthage 0 other 1', 'lost 1.3/6.7'), 'swapped': ('Rome 0 Carthage 1 other 0', 'lost 17.5/5.7')} steps [90, 108]
+CAN fin40_3 {'as recorded': ('Rome 0 Carthage 0 other 1', 'lost 0.7/7.1'), 'swapped': ('Rome 0 Carthage 0 other 1', 'lost 27.8/7.7')} steps [108, 108]
+CAN fin40_1 {'as recorded': ('Rome 0 Carthage 0 other 1', 'lost 5.3/6.1'), 'swapped': ('Rome 1 Carthage 0 other 0', 'lost 14.5/8.2')} steps [68, 108]

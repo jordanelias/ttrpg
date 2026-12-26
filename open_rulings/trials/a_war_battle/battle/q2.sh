@@ -1,0 +1,3 @@
+cd @WORK@; . ./env2.sh; H=heavy_infantry; S=spearmen; W="heavy_infantry*1*2400,spearmen*1*1200,archers*1*1000*VolleyLine,light_cavalry*1*600*Flanker"
+{ for i in 0 1 2; do s=$((i*6)); for a in "$H*6*500 $H*3*1000" "$S*6*500 $S*3*1000" "$H*3*1000,cavalry*2*300 $H*3*1000" "$H*3*1000 $H*3*1000" "$S*3*1000 $S*3*1000"  "$H*6*1000 $H*3*1000" "$W $W"; do echo "TAG=new $R2|$a 6 $s"; done
+echo "TAG=main ROOT=@WORK@/main|$H*3*1000,cavalry*2*300 $H*3*1000 6 $s"; echo "TAG=rule1 X_SPENT=1 X_LINE=1 X_CELLARC=1 ROOT=@WORK@/rule|$H*3*1000,cavalry*2*300 $H*3*1000 6 $s"; done; } | xargs -P 4 -I{} bash -c 'IFS="|" read e a <<< "{}"; env PYTHONHASHSEED=0 $e timeout 600 python3 grp.py $a 2>&1 | tail -1 >> q2.log'

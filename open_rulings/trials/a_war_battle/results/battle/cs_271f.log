@@ -1,0 +1,10 @@
+== X_GAP=0 X_GONE=0.99 X_ARMYCELL=1
+{'first': 15, 'second': 7, 'other': 2}
+('first', 'arc', 'flank') 495 {'breaks': 282, 'gives_ground': 113, 'stands': 100}
+('second', 'arc', 'flank') 749 {'stands': 154, 'breaks': 428, 'gives_ground': 167}
+('first', 'arc', 'rear') 242 {'breaks': 188, 'gives_ground': 33, 'stands': 21}
+('second', 'arc', 'rear') 232 {'breaks': 189, 'gives_ground': 25, 'stands': 18}
+('first', 'panic', 'front') 1410 {'stands': 998, 'gives_ground': 247, 'breaks': 165}
+('second', 'panic', 'front') 1318 {'stands': 919, 'gives_ground': 217, 'breaks': 182}
+('first', 'strain', 'front') 191 {'breaks': 66, 'stands': 75, 'gives_ground': 50}
+('second', 'strain', 'front') 1380 {'stands': 943, 'breaks': 141, 'gives_ground': 296}

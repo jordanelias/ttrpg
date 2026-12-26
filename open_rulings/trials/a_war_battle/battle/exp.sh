@@ -1,0 +1,2 @@
+cd @WORK@; R="X_SPENT=1 X_CELLARC=1 X_LINE=1 ROOT=@WORK@/rule"
+{ for x in 0.02 0.04; do for a in "spearmen 3 1000 16" "levy 3 1000 16" "light_infantry 3 1000 16" "pike 3 1000 8"; do echo "TAG=x$x X_EXP=$x $R|$a"; done; done; for x in 0.3 0.6; do echo "TAG=x$x X_EXP=$x $R|heavy_infantry 3 1000 16"; done; echo "TAG=x0.02 X_EXP=0.02 $R|heavy_infantry 3 1000 16"; } | xargs -P 4 -I{} bash -c 'IFS="|" read e a <<< "{}"; env PYTHONHASHSEED=0 $e timeout 100 python3 eqs.py $a 2>&1 | tail -1'

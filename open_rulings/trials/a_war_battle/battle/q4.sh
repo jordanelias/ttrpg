@@ -1,0 +1,2 @@
+cd @WORK@; . ./env2.sh; H=heavy_infantry; S=spearmen
+{ for i in 0 1; do s=$((i*6)); for k in 1 2; do for a in "$H*6*500 $H*3*1000" "$S*6*500 $S*3*1000"; do echo "TAG=ns_ah$k $R2 X_NOSTRAIN=1 X_AHEAD=$k|$a 6 $s"; done; done; echo "TAG=st_ah1 $R2 X_AHEAD=1|$H*6*500 $H*3*1000 6 $s";  echo "TAG=st_ah1 $R2 X_AHEAD=1|$S*6*500 $S*3*1000 6 $s"; done; } | xargs -P 4 -I{} bash -c 'IFS="|" read e a <<< "{}"; env PYTHONHASHSEED=0 $e timeout 600 python3 grp.py $a 2>&1 | tail -1 >> q4.log'

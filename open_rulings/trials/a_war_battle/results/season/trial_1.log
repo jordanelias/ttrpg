@@ -1,0 +1,3 @@
+1 season 1 cpu 110 []
+1 season 2 cpu 350 [(1, 'set_s_005', 'soldiers', 3750.0, 2000, 'walls'), (1, 'set_s_005', 'soldiers', 1975.0, 1990, 'walls'), (1, 'terr_T14', 'soldiers', 1899.0, 0, 'open')]
+1 season 3 cpu 660 [(2, 'terr_T14', 'soldiers', 2654.0, 0, 'open'), (2, 'set_s_005', 'soldiers', 2654.0, 3934, 'walls'), (2, 'set_s_002', 'soldiers', 2760, 2000, 'walls'), (2, 'terr_T3', 'soldiers', 1550.0, 0, 'open'), (2, 'set_s_026', 'soldiers', 2736, 4000, 'walls'), (2, 'set_s_010', 'soldiers', 1550.0, 4000, 'walls')]

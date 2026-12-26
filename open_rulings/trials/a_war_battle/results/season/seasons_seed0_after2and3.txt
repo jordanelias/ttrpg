@@ -1,0 +1,42 @@
+w_s0_t2.pkl {'war.declared': 4, 'declare.refused': 4, 'march.declared': 20, 'march.refused': 24, 'field.won': 2, 'field.lost': 2, 'field.unopposed': 8, 'army.arrived': 10, 'rung.seized': 4}
+0 1 rung.seized | by Aldric Tormann | seize_place on set_s_003 set_s_003 | for fac_church_of_solmund | holder now fac_church_of_solmund
+0 1 rung.seized | by Magnus Vaynard | seize_place on set_s_002 set_s_002 | for fac_varfell | holder now fac_varfell
+0 5 war.declared | by Lisbeth Ehrenwall | declare on Valorsmark  | for fac_löwenritter | holder now 
+0 8 war.declared | by Zoe Palaiologina | declare on Varfell  | for fac_altonia | holder now 
+0 8 war.declared | by Zoe Palaiologina | declare on True  | for fac_altonia | holder now 
+0 18 war.declared | by Inge Baralta | declare on True  | for fac_hafenmark | holder now 
+0 19 march.declared | by Vidar Haldorsen | march on set_s_005 set_s_005 | for fac_löwenritter | holder now fac_valorsmark
+0 19 march.declared | by Njal Torberg | march on set_alt_1 set_alt_1 | for fac_varfell | holder now fac_altonia
+0 20 march.declared | by Sigrid Torsvald | march on set_s_007 set_s_007 | for fac_löwenritter | holder now fac_valorsmark
+0 22 march.declared | by Zoe Palaiologina | march on set_s_033 set_s_033 | for fac_altonia | holder now fac_altonia
+0 32 field.won | by Zoe Palaiologina | march on set_s_033 set_s_033 | for fac_altonia | holder now fac_altonia
+0 37 march.declared | by Theodor Kreutz | march on terr_T1 terr_T1 | for fac_valorsmark | holder now fac_valorsmark
+0 37 march.declared | by Vidar Haldorsen | march on set_s_010 set_s_010 | for fac_löwenritter | holder now fac_valorsmark
+0 37 field.lost | by Theodor Kreutz | march on terr_T1 terr_T1 | for fac_valorsmark | holder now fac_valorsmark
+0 38 march.declared | by Zoe Palaiologina | march on set_s_030 set_s_030 | for fac_altonia | holder now fac_altonia
+0 38 rung.seized | by Stephanos Doukas | seize_place on set_s_033 set_s_033 | for fac_altonia | holder now fac_altonia
+0 40 field.unopposed | by Sigrid Torsvald | march on set_s_007 set_s_007 | for fac_löwenritter | holder now fac_valorsmark
+0 55 march.declared | by Lisbeth Ehrenwall | march on set_s_013 set_s_013 | for fac_löwenritter | holder now fac_valorsmark
+0 56 march.declared | by Sigrid Torsvald | march on set_s_014 set_s_014 | for fac_löwenritter | holder now fac_valorsmark
+0 58 field.unopposed | by Zoe Palaiologina | march on set_s_030 set_s_030 | for fac_altonia | holder now fac_altonia
+0 74 rung.seized | by Stephanos Doukas | seize_place on set_s_030 set_s_030 | for fac_altonia | holder now fac_altonia
+0 76 field.won | by Sigrid Torsvald | march on set_s_014 set_s_014 | for fac_löwenritter | holder now fac_valorsmark
+1 1 march.declared | by Vidar Haldorsen | march on set_s_015 set_s_015 | for fac_löwenritter | holder now fac_valorsmark
+1 1 march.declared | by Sigrid Torsvald | march on set_s_011 set_s_011 | for fac_löwenritter | holder now fac_valorsmark
+1 1 march.declared | by Björn Holdar | march on set_s_030 set_s_030 | for fac_varfell | holder now fac_altonia
+1 5 march.declared | by Zoe Palaiologina | march on set_s_031 set_s_031 | for fac_altonia | holder now fac_varfell
+1 5 field.unopposed | by Lisbeth Ehrenwall | march on set_s_013 set_s_013 | for fac_löwenritter | holder now fac_valorsmark
+1 11 field.unopposed | by Sigrid Torsvald | march on set_s_011 set_s_011 | for fac_löwenritter | holder now fac_valorsmark
+1 15 field.unopposed | by Zoe Palaiologina | march on set_s_031 set_s_031 | for fac_altonia | holder now fac_varfell
+1 19 march.declared | by Zoe Palaiologina | march on set_s_027 set_s_027 | for fac_altonia | holder now fac_varfell
+1 19 march.declared | by Sigrid Torsvald | march on terr_T2 terr_T2 | for fac_löwenritter | holder now fac_valorsmark
+1 19 march.declared | by Vidar Haldorsen | march on set_s_013 set_s_013 | for fac_löwenritter | holder now fac_valorsmark
+1 25 march.declared | by Inge Baralta | march on set_s_022 set_s_022 | for fac_hafenmark | holder now fac_hafenmark
+1 29 field.unopposed | by Sigrid Torsvald | march on terr_T2 terr_T2 | for fac_löwenritter | holder now fac_valorsmark
+1 37 march.declared | by Vidar Haldorsen | march on set_s_001 set_s_001 | for fac_löwenritter | holder now fac_valorsmark
+1 37 march.declared | by Magnus Vaynard | march on set_alt_1 set_alt_1 | for fac_varfell | holder now fac_altonia
+1 39 field.unopposed | by Zoe Palaiologina | march on set_s_027 set_s_027 | for fac_altonia | holder now fac_varfell
+1 47 field.unopposed | by Magnus Vaynard | march on set_alt_1 set_alt_1 | for fac_varfell | holder now fac_altonia
+1 55 field.lost | by Inge Baralta | march on set_s_022 set_s_022 | for fac_hafenmark | holder now fac_hafenmark
+1 73 march.declared | by Vidar Haldorsen | march on set_s_007 set_s_007 | for fac_löwenritter | holder now fac_valorsmark
+hurt named [('Carin Vedel', 1, 1000), ('Joren Bergvall', 51, 499), ('Dalla Virke', 60, 99), ('Kolbrun Thale', 51, 1000), ('Hedda Kronvald', 304, 1000), ('Annika Feldhaus', 300, 499), ('Elske Almqvist', 51, 499), ('Theodor Kreutz', 51, 1000), ('Aldric Hann', 22, 799), ('Olaf Geirson', 51, 1000), ('Njal Torberg', 51, 1000), ('Frieda Kessler', 1, 799), ('Stephanos Doukas', 99, 1000)]

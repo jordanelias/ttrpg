@@ -1,0 +1,11 @@
+x0.02  3 x 1000 heavy_infantry, equal: 9/6/both 1/undecided 0 of 16; steps median 56 (24-90); mean loss 0.3%
+x0.3   3 x 1000 heavy_infantry, equal: 10/6/both 0/undecided 0 of 16; steps median 44 (24-79); mean loss 3.7%
+x0.6   3 x 1000 heavy_infantry, equal: 9/7/both 0/undecided 0 of 16; steps median 43 (24-84); mean loss 6.9%
+x0.02  3 x 1000 levy, equal: 4/4/both 8/undecided 0 of 16; steps median 18 (18-20); mean loss 6.0%
+x0.04  3 x 1000 levy, equal: 6/4/both 6/undecided 0 of 16; steps median 18 (17-18); mean loss 9.4%
+x0.02  3 x 1000 light_infantry, equal: 6/9/both 1/undecided 0 of 16; steps median 27 (21-44); mean loss 7.4%
+x0.04  3 x 1000 light_infantry, equal: 6/9/both 1/undecided 0 of 16; steps median 20 (18-24); mean loss 11.1%
+x0.02  3 x 1000 pike, equal: 0/0/both 0/undecided 8 of 8; steps median 108 (108-108); mean loss 5.2%
+x0.04  3 x 1000 pike, equal: 0/0/both 0/undecided 8 of 8; steps median 108 (108-108); mean loss 8.7%
+x0.02  3 x 1000 spearmen, equal: 11/5/both 0/undecided 0 of 16; steps median 27 (24-42); mean loss 5.4%
+x0.04  3 x 1000 spearmen, equal: 2/12/both 2/undecided 0 of 16; steps median 24 (20-60); mean loss 9.7%

@@ -1,0 +1,4 @@
+c43     n=20 A wins 20 B wins 0 both break 0 neither 0 | ticks median 23 (min 7 max 58) | loser lost 0.2% winner lost 0.1%
+equal   n=30 A wins 10 B wins 17 both break 3 neither 0 | ticks median 40 (min 24 max 64) | loser lost 1.1% winner lost 1.1%
+horse   n=30 A wins 27 B wins 0 both break 3 neither 0 | ticks median 26 (min 17 max 96) | loser lost 0.8% winner lost 0.4%
+c53     n=20 A wins 17 B wins 2 both break 1 neither 0 | ticks median 18 (min 15 max 24) | loser lost 0.4% winner lost 0.2%

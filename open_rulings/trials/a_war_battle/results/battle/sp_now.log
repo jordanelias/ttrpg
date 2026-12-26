@@ -1,0 +1,3 @@
+now depth 2 two of 1000 v one of 2000 ({'A': 10}, 'ticks', 5, {('B', 'Success'): 1, ('B', 'Failure'): 10, ('B', 'Partial'): 4, ('A', 'Partial'): 1, ('A', 'Failure'): 3, ('A', 'Success'): 1})
+now depth 2 three of 2000/3 v one of 2000 ({'A': 4, 'B': 2, 'both': 4}, 'ticks', 5, {('B', 'Success'): 1, ('A', 'Success'): 3, ('A', 'Partial'): 5, ('B', 'Failure'): 8, ('B', 'Partial'): 3, ('A', 'Failure'): 15})
+now 2:1 same bodies six v three of 1000 ({'A': 6}, 'ticks', 6, {('B', 'Failure'): 12, ('A', 'Failure'): 14, ('A', 'Success'): 3, ('A', 'Partial'): 1, ('B', 'Partial'): 2})

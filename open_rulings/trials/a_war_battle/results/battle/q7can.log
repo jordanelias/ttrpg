@@ -1,0 +1,8 @@
+CAN r5near {'as recorded': ('Rome 5 Carthage 1 other 0', 'lost 7.8/2.2'), 'swapped': ('Rome 4 Carthage 2 other 0', 'lost 6.2/1.6')} steps [9, 11, 12, 12, 14, 14, 14, 14, 14, 20, 21, 21]
+CAN r5near {'as recorded': ('Rome 5 Carthage 1 other 0', 'lost 7.5/2.3'), 'swapped': ('Rome 6 Carthage 0 other 0', 'lost 6.5/1.4')} steps [12, 13, 13, 13, 13, 13, 14, 14, 14, 18, 20, 21]
+CAN r5far {'as recorded': ('Rome 1 Carthage 0 other 0', 'lost 18.3/11.2'), 'swapped': ('Rome 0 Carthage 0 other 1', 'lost 3.3/5.9')} steps [92, 108]
+CAN r5far {'as recorded': ('Rome 0 Carthage 0 other 1', 'lost 0.3/6.2'), 'swapped': ('Rome 1 Carthage 0 other 0', 'lost 15.2/6.9')} steps [65, 108]
+CAN r5far {'as recorded': ('Rome 0 Carthage 0 other 1', 'lost 3.3/8.4'), 'swapped': ('Rome 1 Carthage 0 other 0', 'lost 12.7/10.2')} steps [92, 108]
+CAN r5far {'as recorded': ('Rome 0 Carthage 0 other 1', 'lost 4.4/6.8'), 'swapped': ('Rome 0 Carthage 0 other 1', 'lost 5.2/7.8')} steps [108, 108]
+CAN r5far {'as recorded': ('Rome 0 Carthage 1 other 0', 'lost 19.4/7.7'), 'swapped': ('Rome 0 Carthage 0 other 1', 'lost 15.9/7.7')} steps [74, 86]
+CAN r5far {'as recorded': ('Rome 0 Carthage 0 other 1', 'lost 0.4/4.7'), 'swapped': ('Rome 0 Carthage 0 other 1', 'lost 14.9/9.0')} steps [108, 108]

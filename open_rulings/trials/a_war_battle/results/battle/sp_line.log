@@ -1,0 +1,4 @@
+depth 2 one of 2000 v one of 2000 ({'B': 6, 'both': 2, 'A': 1, 'none': 1}, 'ticks', 61, {})
+depth 2 two of 1000 v one of 2000 ({'A': 7, 'none': 3}, 'ticks', 97, {('B', 'Success'): 32})
+depth 4 one of 2000 v one of 2000 ({'none': 10}, 'ticks', 108, {})
+depth 4 two of 1000 v one of 2000 ({'A': 4, 'none': 6}, 'ticks', 108, {('B', 'Success'): 49, ('A', 'Success'): 33})

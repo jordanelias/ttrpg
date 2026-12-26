@@ -1,0 +1,1 @@
+equal   n=20 A wins 8 B wins 11 both break 1 neither 0 | ticks median 36 (min 24 max 61) | loser lost 1.1% winner lost 1.1%

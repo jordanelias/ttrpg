@@ -1,0 +1,83 @@
+diff --git a/modules/mass_battle/hierarchy/units.py b/modules/mass_battle/hierarchy/units.py
+index 6b068e3..c59d4b3 100644
+--- a/modules/mass_battle/hierarchy/units.py
++++ b/modules/mass_battle/hierarchy/units.py
+@@ -2361,6 +2361,24 @@ def _separate_bodies(cells_a, cells_b, same_side):
+ 
+ 
+ def separate_all_bodies(unit_a, unit_b):
++    if 'sym' not in __import__('os').environ.get('FLIP',''):
++        return _separate_all_bodies(unit_a, unit_b)
++    atoms = [x for u in (unit_a, unit_b) for x in u.units if hasattr(x, '_node_pos')]
++    was = [dict(x._node_pos) for x in atoms]
++    n = _separate_all_bodies(unit_a, unit_b)
++    if not n:
++        return n
++    one = [dict(x._node_pos) for x in atoms]
++    for x, w in zip(atoms, was):
++        x._node_pos.clear(); x._node_pos.update(w)
++    _separate_all_bodies(unit_b, unit_a)
++    for x, o in zip(atoms, one):
++        for c in o:
++            x._node_pos[c] = ((o[c][0] + x._node_pos[c][0]) / 2, (o[c][1] + x._node_pos[c][1]) / 2)
++    return n
++
++
++def _separate_all_bodies(unit_a, unit_b):
+     """The end-of-tick guarantee: no two bodies on the field interpenetrate. Movement already keeps them apart
+     (_separate_bodies), but position is written by other steps too: a Column or Arrowhead that drops below its
+     minimum discipline is re-laid as a Line around its anchor (check_drift), the ranks close up behind casualties,
+@@ -2370,6 +2388,7 @@ def separate_all_bodies(unit_a, unit_b):
+     already clear, so a tick that overlaps nowhere is untouched. Returns the number of cells it moved."""
+     if not (FIELD_MOVEMENT and MB_NODE_COHESION):
+         return 0
++    if 'sep' in __import__('os').environ.get('FLIP',''): unit_a, unit_b = unit_b, unit_a
+     items = []
+     for u in (unit_a, unit_b):
+         for atom in u.units:
+@@ -2415,6 +2434,7 @@ def turn_to_face_aggressors(unit_a, unit_b):
+     reads the facing the cell had turned to by the tick before. Only on the field path. Returns the number turned."""
+     if not (FIELD_MOVEMENT and MB_NODE_COHESION and MB_FACING_MODEL and MB_FACING_ATTENTION):
+         return 0
++    if 'face' in __import__('os').environ.get('FLIP',''): unit_a, unit_b = unit_b, unit_a
+     items = []
+     for side, u in ((0, unit_a), (1, unit_b)):
+         for atom in u.units:
+@@ -2495,6 +2515,7 @@ def resolve_toi_and_commit(all_atoms_a, all_atoms_b):
+                     out.append(_ToiCell(atom, cid, r, c, r, c, reach, facing, movable=False))
+         return out
+ 
++    if 'toi' in __import__('os').environ.get('FLIP',''): all_atoms_a, all_atoms_b = all_atoms_b, all_atoms_a
+     cells_a = _flat(all_atoms_a)
+     cells_b = _flat(all_atoms_b)
+     D = 2.0 * CELL_RADIUS   # bodies are circles one pitch across: two touch when their centres are D apart
+@@ -2539,6 +2560,9 @@ def resolve_toi_and_commit(all_atoms_a, all_atoms_b):
+     #     blocked by an enemy stops early while the cell behind it still moves its full step into it. (3) checks the
+     #     positions actually committed and separates any bodies that would interpenetrate.
+     finals = _separate_bodies(cells_a, cells_b, MB_CELL_EXCLUSION)
++    if 'sym' in __import__('os').environ.get('FLIP',''):
++        _o = _separate_bodies(cells_b, cells_a, MB_CELL_EXCLUSION)
++        finals = {k: ((v[0] + _o[k][0]) / 2, (v[1] + _o[k][1]) / 2) for k, v in finals.items()}
+     for entries in (cells_a, cells_b):
+         for e in entries:
+             if not e.movable or e.cid in e.atom.halted_cells:
+diff --git a/modules/mass_battle/orchestration.py b/modules/mass_battle/orchestration.py
+index 537f2ee..6e191dc 100644
+--- a/modules/mass_battle/orchestration.py
++++ b/modules/mass_battle/orchestration.py
+@@ -646,12 +646,14 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
+         if charge is not None and not charge_closes(charge, p, t):
+             continue
+         if STAND['arm'] == 'on':   # [B19.54] the stand draw's charge and flank/rear sites; at `off` the pair reads as it did
+-            stand_sites(reads, t, charge, getattr(unit_a, '_bout', 0))
++            stand_sites(reads[::-1] if 'stand' in __import__('os').environ.get('FLIP','') else reads, t, charge, getattr(unit_a, '_bout', 0))
+         _pair_a, _pair_b, _sh_a, _sh_b = resolve_melee_pair(
+             p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_mod, a_fixed_other, b_fixed_other, eng_counts, _atom_sides,
+             _octagon_cell_mods, cell_dmg_a, cell_dmg_b, t, first_tick=_first_tick(charge, p))
+         dmg_a += _pair_a
+         dmg_b += _pair_b
++        if 'a6' in __import__('os').environ.get('FLIP',''):
++            _sh_a, _sh_b = _sh_a and not atom_b.routed, _sh_b and not atom_a.routed
+         if _sh_a: shocked_a = True
+         if _sh_b: shocked_b = True
+     return {"dmg_a": dmg_a, "dmg_b": dmg_b, "engagements": len(pairs),
