@@ -43,7 +43,7 @@ from ..data.requires import (SPELL_STEM,
 from ..data.rosters import (
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES, SUCCESSIONS,
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
-    DECLARED, GROWN_KINDS, INVESTED, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS,
+    DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
     RECIPES, RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
@@ -2461,11 +2461,12 @@ def _beyond_towns(w: World) -> dict:
     """`{town rung: (rung, ...)}`: WHAT REACHES EACH TOWN FROM OUTSIDE BY ITSELF (ED-SE-0098): the towns the open roads of the settlement map lead to
     (`data/geography.py::settlement_neighbours`), nearest first, then the lords' stores above it and above them. `None` for a town that is itself CUT OFF; a town the map does not hold is
     absent. Nobody orders, carries or sells: a Query, and MATTER's debit is the only write. CUT OFF, by war [ASSUMPTION; Jordan to correct]: a field was fought or a siege pressed in its
-    territory this season or the last, or a faction at war with its holder occupies it. Nothing passes into, out of or through such a town, and a town gets nothing from or through land
-    whose holder its own is at war with, nor from a store such a faction's seat keeps."""
+    territory this season or the last, or an army of another faction marched in and holds it (`troubles`' `occupation`). Nothing passes into, out of or through such a town, and a town gets nothing from or through land
+    whose holder its own is at war with, nor from a store only such factions' seats keep."""
     near, rung_of = geo_data.settlement_neighbours(), {c: r for r, c in geo_data.settlement_by_rung(geo_data.geography()).items() if r in w.rungs}
-    fought = _war_territories(w, (*ROAD_WAR_KINDS, *VERB_TABLE["march"].emits_at(INVESTED)))
-    shut = {c for c, r in rung_of.items() if enclosing_territory(w, r) in fought}
+    fought = _war_territories(w, tuple(VERB_TABLE["march"].emits_at(band)[0] for band in (WON, LOST, DRAWN, INVESTED)))
+    taken = {t.place for t in troubles(w) if t.kind == "occupation" and t.closed is None} if any(e.kind == ARMY_ARRIVED_KIND for e in w.log) else set()
+    shut = {c for c, r in rung_of.items() if enclosing_territory(w, r) in fought or taken.intersection(ancestry(w, r))}
     side: dict = {}
     foes: dict = {}                # faction -> the factions it is at war with; nothing is asked where nobody is at war
     keepers: dict = {}             # rung -> the factions whose seats sit there
@@ -2473,7 +2474,6 @@ def _beyond_towns(w: World) -> dict:
         side = {c: holder_faction_of(w, r) for c, r in rung_of.items()}
         parties = sorted(faction_props(w))
         foes = {a: {b for b in parties if b != a and at_war(w, a, b)} for a in {s for s in side.values() if s is not None}}
-        shut |= {c for c, r in rung_of.items() if any(occupies(w, r, f) for f in foes.get(side[c], ()))}
         for oid, o in w.offices.items():
             keepers.setdefault(o.rung, set()).add(seat_faction(w, oid))
     above = {r: [x for x in ancestry(w, r)[1:] if x in w.rungs] for r in rung_of.values()}
@@ -2487,7 +2487,7 @@ def _beyond_towns(w: World) -> dict:
         for here in found:         # breadth first: `found` grows as it is read
             found += [c for c in near.get(here, ()) if c in rung_of and c not in shut and c not in found and side.get(c) not in against]
         towns = [rung_of[c] for c in found]
-        stores = (x for r in towns for x in above[r] if not keepers.get(x, frozenset()) & against)
+        stores = (x for r in towns for x in above[r] if not (keepers.get(x) and keepers[x] <= against))
         out[rung] = tuple(dict.fromkeys((*towns[1:], *stores)))
     return out
 
@@ -2497,22 +2497,26 @@ HUNGER_CAUSE = "hunger_cause"          # the predicate `hunger.began` carries it
 CUT_OFF, HARVEST_FAILED, TOO_MANY_MOUTHS = "cut off by war", "the harvest failed", "more mouths than food"
 
 
-def hunger_cause(w: World, rung_id: str, draw: dict) -> Optional[str]:
-    """WHY THE TOWN `rung_id` IS HUNGRY under `draw`, or `None` where it is not (ED-SE-0098: the player can see which). `CUT_OFF` where war keeps from it a store, or a town's surplus over what its
-    own people want, of a kind it is short of (a town the map does not hold is never cut off); else `HARVEST_FAILED` where the harvests that failed this season in the land that feeds it lost at least
-    what is missing there; else `TOO_MANY_MOUTHS`. [ASSUMPTION; Jordan to correct: the first that holds, in that order]"""
+def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = None) -> Optional[str]:
+    """WHY THE TOWN `rung_id` IS HUNGRY under `draw`, or `None` where it is not (ED-SE-0098: the player can see which). Each answer must cover what is missing in the land that feeds it, of a kind
+    it is short of: `CUT_OFF` where the lords' stores and other towns' surplus over their own people's want that war keeps from it would (a town the map does not hold is never cut off); else
+    `HARVEST_FAILED` where what this season's failed harvests lost there would; else `TOO_MANY_MOUTHS`. `reach` is a caller's own `_beyond_towns`. [ASSUMPTION; Jordan to correct: the first that holds, in that order]"""
     want, got = demanded(w, rung_id, draw), delivered(w, rung_id, draw)
     short = {k for k in want if want[k] > got.get(k, 0)}
     if not short:
         return None
-    reach = _beyond_towns(w)
+    reach = _beyond_towns(w) if reach is None else reach
     fed_by = {rung_id, *(reach.get(rung_id) or ())}
+    cells = [row for home, row in draw.values() if settlement_over(w, home) in fed_by]
+    missing = {k: sum(row[k][0] - row[k][1] for row in cells if k in row) for k in short}
     if rung_id in reach:
-        every = {x for r in reach for x in ancestry(w, r) if x in w.rungs}
-        for r in sorted(every - fed_by):
+        kept = dict.fromkeys(short, 0)
+        for r in {x for t in reach for x in ancestry(w, t) if x in w.rungs} - fed_by:
             need = demanded(w, r, draw) if r in reach else {}
-            if any((w.rungs[r].stores or {}).get(k, 0) > need.get(k, 0) for k in short):
-                return CUT_OFF
+            for k in short:
+                kept[k] += max(0, (w.rungs[r].stores or {}).get(k, 0) - need.get(k, 0))
+        if any(kept[k] >= missing[k] for k in short):
+            return CUT_OFF
     failed, hands, scale = DEGREE_LABEL[Degree.FAILURE], dict(labour_ratios(w)), w.fixtures.get("condition_scale")
     lost: dict = {}
     for s in w.sites.values():
@@ -2522,8 +2526,6 @@ def hunger_cause(w: World, rung_id: str, draw: dict) -> Optional[str]:
         for k, base in (SITE_YIELD.get(s.kind) or {}).items():
             if k in GROWN_KINDS:
                 lost[k] = lost.get(k, 0) + base * max(0, s.condition) / scale * hands.get(s.rung, 1) * max(0.0, 1 - season_factor_of(w, ground))
-    cells = [row for home, row in draw.values() if settlement_over(w, home) in fed_by]
-    missing = {k: sum(row[k][0] - row[k][1] for row in cells if k in row) for k in short}
     return HARVEST_FAILED if any(lost.get(k, 0) >= missing[k] for k in short) else TOO_MANY_MOUTHS
 
 
@@ -2674,7 +2676,7 @@ def demanded(w: World, rung_id: str, draw: Optional[dict] = None) -> dict:
 
 def delivered(w: World, rung_id: str, draw: Optional[dict] = None) -> dict:
     """`{kind: units}`: WHAT THE LARDER LADDER DELIVERS AGAINST `demanded(w, rung_id)`. It is the sum
-    of the same eaters' `take`, from whichever larder at or above their home the walk found. So
+    of the same eaters' `take`, from whichever larder the walk found. So
     `demanded - delivered`, per kind, is exactly the unmet subsistence of the people under the rung.
     That is the shortfall. Plan position `19d`, G3's second Query.
 

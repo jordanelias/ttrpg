@@ -13,7 +13,7 @@ from ..queries import world_q
 from .test_b23_08_09_18_won_fold import FIELD, MARCHER, MARCHER_SEAT
 from .test_cp_t09_declare import FOE, OWN, _crown_war
 from .test_in34_bodies_clock import SURE, _growing
-from .test_march import _contested, _fold_one, _march_act, _patch_lost, build_realm as march_realm
+from .test_march import _contested, _fold_one, _march_act, _patch_lost, _patch_won, build_realm as march_realm
 
 FAILED = DEFAULT_FIXTURES.sweep("season_spell_draw", (100,))        # no harvest clears it: every territory's is a Failure
 
@@ -108,6 +108,18 @@ def test_no_food_reaches_a_town_from_land_its_holder_is_at_war_with():
     assert reached(OWN, "fac_varfell") and reached(FOE, "fac_varfell"), "a land at peace with both feeds both"
 
 
+def test_a_declaration_shuts_no_town_and_an_army_that_marches_in_does(monkeypatch):
+    w = build_realm(0)
+    _crown_war(w, SeasonDriver(w))
+    assert None not in world_q._beyond_towns(w).values(), "a town was cut off by a declaration alone"
+    _patch_won(monkeypatch)
+    w = _contested(march_realm(0))
+    for e in _fold_one(w, _march_act(MARCHER, FIELD, MARCHER_SEAT)):
+        w.log.append(e)
+    w.tick += 5                                                                  # long after the field: the army still holds the town
+    assert world_q._beyond_towns(w)[FIELD] is None
+
+
 def test_a_crowd_past_its_food_goes_hungry_and_loses_people_until_it_is_fed():
     """What reaches the town is held at twenty people's food a season. Forty go short; their bodies fail, then a quarter of them go each season, and it stops once the town is fed."""
     w = _growing(0.0, 40, 99, famine_loss=DEFAULT_FIXTURES.get("famine_loss"))
@@ -126,6 +138,17 @@ def test_a_crowd_past_its_food_goes_hungry_and_loses_people_until_it_is_fed():
     heads = [n for _band, n in seen]
     assert seen[0][0] == world_q.HUNGER_STARVING and heads == sorted(heads, reverse=True) and len(set(heads)) >= 3, seen
     assert 10 <= heads[-1] <= 20 and [band for band, _n in seen[-3:]] == [world_q.HUNGER_FED] * 3, seen
+
+
+def test_a_crowd_of_two_is_never_left_as_one_person_nobody_feeds():
+    w = _growing(0.0, 2, 99, stores={}, famine_loss=DEFAULT_FIXTURES.get("famine_loss"), hunger_severity_draw=False)
+    d, seen = SeasonDriver(w), []
+    while S.POPULACE in w.persons and len(seen) < 12:
+        for r in w.rungs.values():
+            r.stores = {}
+        _barrier(w, d)
+        seen.append(w.persons[S.POPULACE].weight if S.POPULACE in w.persons else 0)
+    assert len(seen) >= 3 and seen[-1] == 0 and set(seen[:-1]) == {2}, seen
 
 
 def test_a_fed_crowd_that_grows_can_outgrow_its_food():
