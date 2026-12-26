@@ -104,10 +104,11 @@ hear, while eleven matters stood undecided when the season ended. Why, read from
 4. **A case can be spoken to and judged with no court at all.** Seven people "spoke at a sitting" on Theodor Kreutz's case on seven different days; its court sat on days 47 to 49, and none of the seven spoke then.
    In the small world built for hearings, one judge rules alone on day 1 in 24 worlds of 24 and nobody speaks. With its court set for day 19, they still rule on day 1.
 5. **Nothing asks a party to speak.** A judge is prompted to rule; the one who brought the case is prompted to do nothing.
-6. **A ruling can win and still count for nothing.** In every case that comes up in play today, a ruling does one thing: it makes the person owe service to the judge's office. If they owe it already, there is nothing to write, so
+6. **A ruling can win and still count for nothing.** Outside motions put to a council, a ruling today does one thing: it makes the person owe service to the judge's office. If they owe it already, there is nothing to write, so
    the ruling is refused, no reason is given, and the case stays open (`_eff_determine`, `loop/effects_information.py`). Traced in the trial below: the King ruled on Lisbeth Ehrenwall with the best possible result, and it was
    refused because Ehrenwall already served the King's office. At the start of the game only 3 of the 46 named people are in that position, but every ruling adds one, and so does swearing service to an office:
    **while that service lasts, the same judge's office cannot rule on the same person again.**
+   A council motion that is nearly carried is held over to another day, which is right, but it too is reported as "refused" with no reason.
 
 **What was already ruled.**
 - `A-139`, on whether one person may hold every part: "it's the sitting with one character that is nonsensical"; a noble who hears a petitioner and then decides may be both party and judge. So a judge
@@ -124,7 +125,7 @@ half was never built.
 
 | | matters decided, today | with the change |
 |---|---|---|
-| world 0, two seasons | 0 | 4 (the King's court heard four at one sitting and decided three) |
+| world 0, two seasons | 0 | 4 (one granted, three dismissed; two more rulings were refused, for the two reasons under cause 6) |
 | world 1, two seasons | 0 | 0 |
 | hearing world, 12 starts: the one who brought the case speaks | 0 | 9 |
 | hearing world: the ruling falls on the court's day | 0 of 12 | 12 of 12 |
@@ -141,7 +142,7 @@ speaks before anyone rules, and if another judge is there, that judge rules. A j
 - `speak` and `determine` need the court to be sitting on that matter. One condition, in the one place that says how an act reaches (`reach_query`). This also settles `speak` in question 6.
 - Calling a court is offered only where something waits (one word, `narrows`, on an existing line of `occasion_answers`).
 - One new line beside the judge's: a matter you brought, or are accused in, at a court you attend, calls on you to speak.
-- A ruling closes its case whether or not the person already serves the judge's office, and the ruling is recorded and told either way. What it costs the person comes from the charge, once sentences follow the
+- A ruling closes its case whether or not the person already serves the judge's office, and the ruling is recorded and told either way. A motion held over says so. What it costs the person comes from the charge, once sentences follow the
   charge as already planned.
 - Among the judges present, one who did not bring the case rules first. A sitting needs a second person in the room, as `A-139` says.
 
@@ -149,7 +150,7 @@ speaks before anyone rules, and if another judge is there, that judge rules. A j
 fault 10 (arrest warrants) all stand on this.
 
 **What would prove it wrong.** Over two seasons in worlds 0 to 2: any court sits with an empty list; fewer than three matters are decided in all three worlds together; in more than half of the cases decided, the one who
-brought it stood in the room and did not speak; any case is judged on a day no court sat; or a ruling that won is refused.
+brought it stood in the room and did not speak; any case is judged on a day no court sat; or a ruling that won is refused, or one held over is reported as refused.
 
 **How sure.** High on the causes, each seen in the code and in a run. Medium that this is enough: world 1 stayed at none in the trial, and the sixth cause was found afterwards, so its cure has not been tried.
 
