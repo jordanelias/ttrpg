@@ -537,8 +537,8 @@ something to do about it, and does.**
 - **Run.** Three worlds, four seasons: towns that changed hands after a battle. In decision A's trial no winner held
   the town at the end of the third season. After: in at least two of three worlds a town changes hands by force and
   is still held a season later. Control: the same worlds with the question removed.
-- **Owns.** `loop/effects_combat.py::_eff_march` as it hands over a won town (TOWN WALLS has landed; WOUNDS and
-  AFTERMATH take other parts of the same function, in that order after this card); `verb_table.yaml`: `seize_place`;
+- **Owns.** `loop/effects_combat.py::_eff_march` as it hands over a won town (TOWN WALLS and WOUNDS have landed in it;
+  AFTERMATH takes another part of the same function after this card); `verb_table.yaml`: `seize_place`;
   the `revocation` rows of `offices.yaml` for seats that stand on one town.
 - **Waits for.** TOWN WALLS.
 - **Wrong if.** No town changes hands by force in two of three worlds over four seasons.

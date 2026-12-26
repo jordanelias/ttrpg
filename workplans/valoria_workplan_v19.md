@@ -1,6 +1,6 @@
 # Valoria workplan v19, part 1: the page for Jordan, the waves and the cards
 
-## Status: PROPOSED 2026-12-26. Not adopted. One critic reads it before Jordan does. Resolves nothing at runtime (CLAUDE.md §0.05).
+## Status: PROPOSED 2026-12-26. Not adopted. One critic has read it and its changes are made; it is with Jordan. Resolves nothing at runtime (CLAUDE.md §0.05).
 ## Lane: IN, covering all nine lanes. On adoption it is the one active plan for every lane and replaces v17; the unmerged v18 (pull request 893) is material only.
 ## Parts: this file · `_part2` rules, the first readings and the first wave · `_part3` the chains · `_part4` strife, the deck, battle and the seat · `_part5` long play, the nine, tidying and records · `_part6` where every known issue about the game went · `_part7` the same for tools, tidiness, records and what earlier plans left.
 
@@ -248,7 +248,7 @@ Three landings (section 4). "L" is the landing.
 | seat | ENDING | every ending told from where the person stands; the realm can empty; burning towns no longer shortens the way to peace | WAR AND PEACE |
 | talk | ARGUMENT | winning an argument moves the listener on the thing argued; odds believed differ by who speaks | OWN DEED |
 | talk | TELLING | a telling carries something new, is passed on, and weakens as it goes | ARGUMENT, NEWS |
-| talk | INQUIRY | **an inquiry, to an accusation**: crimes are reported, suspects found, a confession must be founded | COURT |
+| talk | INQUIRY | **an inquiry, to an accusation**: crimes are reported, suspects found | COURT |
 | talk | LIES | a lie can be caught and seen to be caught; the dead leave the conversation; a claim carries when it was seen | INQUIRY, TELLING |
 | talk | FORGERY | forging has a use and a cost | INQUIRY |
 
@@ -302,7 +302,7 @@ nothing else in the file.
 | `state/gate.py`, `boot/realm.py`, `seam/wrappers/mass_battle.py` | by function |
 
 **Three functions are edited by more than one card, in a fixed order.** `loop/effects_combat.py::_eff_march`: TOWN
-WALLS, then TAKEN TOWN, then WOUNDS, then AFTERMATH. The season pass in `loop/matter.py`: FIELDS, then WOUNDS.
+WALLS, then WOUNDS, then TAKEN TOWN, then AFTERMATH. The season pass in `loop/matter.py`: FIELDS, then WOUNDS.
 `queries/world_q.py::questions_for`: every card that adds a prompt owns its own stamp there and nothing else (in wave
 2: OFFICIALS, COURT, PLEA, WAR AND PEACE, AFTERMATH, RISING; in wave 3: STRAWS, TORN GROUND, INQUIRY), landing in
 that order.
