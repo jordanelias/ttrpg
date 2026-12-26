@@ -1,0 +1,906 @@
+# Player seat: Magnus Vaynard, Duke of Varfell: grab power
+
+Regenerate (from /home/user/ttrpg/audit_data): `PYTHONHASHSEED=0 python harness/play.py duke 4`
+Code: origin/claude/snapshot-sim-1798254000 at 99fcb21e. Seed 0, 4 seasons, the engine's `play_surface.serve` JSON-lines protocol.
+Every row offered at every stop is in `seat_data/duke_offers.jsonl`.
+
+**Intent.** Make war on the Crown and on Hafenmark, raise and move the army, seize land and towns, buy followers with oaths and offices, forge a claim where it helps. Give nothing away.
+
+**How picks were made.** By this written rule, not by hand: at each stop, go down the list below; each line takes at most one
+row per distinct target (at most two rows per line) until the budget the game shows is spent; a row already picked twice
+running is passed over if another fits. Lines that find nothing are listed as such.
+
+1. declare war (declare)
+2. march (march)
+3. seize land (seize_place, seize, capture)
+4. raise men (recruit, form_unit)
+5. place and order men (assign_troops, order_unit, marshal)
+6. declare war (any) (declare)
+7. take a sworn follower (covenant)
+8. buy a follower (retain, confer)
+9. claim by paper (forge)
+10. say the land is yours (utter)
+11. tax and take (requisition, petition)
+12. command (issue)
+
+When someone comes to the seat asking them to do something, the seat answers `no`.
+
+## Where the game asked nothing, offered nothing, or hid what happened
+
+- 11 stops of 20 stretches; 4 ran on without stopping; in the other 5 the game sent nothing at all (by the protocol's own rule, he is not stopped when on a road or when nothing is asked of him: `play_surface.py`, `serve`). No person came to the seat at all.
+- Intent line with nothing on offer: march, at 1 of 11 stops.
+- All 33 questions put to the Duke were "a claim has landed".
+- Picks came back: ran 14, refused 11, waited 21 (mostly "not_begun": the act had not started by the next stop).
+- A `declare` pick is shown as "ran" with an empty outcome list; the world records 7 `declare.refused` and 2 `war.declared` (closing list).
+
+## Stop 1: season 1, stretch 1 of 5 (days 1-18)
+
+Why the game stopped here: a season opens
+Question put to the seat: source `claim_landed`, about c_acq_p_npc_052_cohort_guard_off_duke_varfell, naming the guard of the Duke of Varfell, Halvardshelm province, Sigurdshelm province, Oastad province, Grauwald province
+Question put to the seat: source `claim_landed`, about c_oath_p_npc_052_t_cohort_guard_off_duke_varfell_oblige, naming the guard of the Duke of Varfell, Halvardshelm province, Sigurdshelm province, Oastad province, Grauwald province
+Question put to the seat: source `claim_landed`, about c_acq_p_npc_052_p_npc_073, naming Björn Holdar
+Body 1000, budget 5.
+
+**News since the last stop:** 113 claims: tenure.opened ×58, held_by ×12, proposition.uttered ×10, exists:Person ×8, hold ×3, bond:rivalry ×1, calamity_blamed_on ×1, conquest_was ×1, secession_was ×1, vaynard_took_the_seat ×1, longhouse_burned ×1, duty.taken ×1
+  - Maret Uln: exists:Person = 1 (firsthand)
+  - Almud Almqvist: exists:Person = 1 (firsthand)
+  - Lenneth Almqvist: exists:Person = 1 (firsthand)
+  - Inge Baralta: exists:Person = 1 (firsthand)
+  - Björn Holdar: exists:Person = 1 (firsthand)
+  - Ingrid Stenskald: exists:Person = 1 (firsthand)
+  - Njal Torberg: exists:Person = 1 (firsthand)
+  - Gustav Linder: tenure.opened = 1 (told_by)
+  - the Archbishop's Representative: tenure.opened = 1 (told_by)
+  - Osten Jarnstal: tenure.opened = 1 (told_by)
+
+**Offered:** 696 rows. By verb: covenant 400, issue 224, forge 9, commit 7, release 7, declare 7, conceal 5, establish 4, oblige 4, convene 4, surrender 4, revoke 3, create_record 2, utter 2, seize_place 1, assign_troops 1, discharge_troops 1, tie 1, surveil 1, dispatch 1, disband_unit 1, retain 1, recruit 1, research 1, form_unit 1, raze 1, order_unit 1, examine 1
+- covenant (400): covenant [Guilds] to=Maret Uln, form=homage · covenant [Guilds] to=Maret Uln, form=farm · covenant [Guilds] to=Maret Uln, form=tribute ...
+- issue (224): issue [Restoration Movement] to=Ingrid Stenskald · issue [Restoration Movement] to=Ingrid Stenskald, form=land_grant · issue [Restoration Movement] to=Ingrid Stenskald, form=march ...
+- forge (9): forge [the dispensation paper (terms the Duchy of Varfell)] to=the guard of the Duke of Varfell · forge [the dispensation paper (terms the Duchy of Varfell)] to=Inge Baralta · forge [the dispensation paper (terms the Duchy of Varfell)] to=Lenneth Almqvist ...
+- commit (7): commit [Church Of Solmund] to=Church Of Solmund · commit [Löwenritter] to=Löwenritter · commit [Restoration Movement] to=Restoration Movement ...
+- release (7): release [the OUGHT word 'Askeheim province Varfell holds the Southernmost dominion -- Askeheim, the region the · release [Halvardshelm province] · release [Grauwald province] ...
+- declare (7): declare [Restoration Movement] to=Restoration Movement · declare [Löwenritter] to=Löwenritter · declare [Altonia] to=Altonia ...
+- conceal (5): conceal [Oastad province] to=Oastad province · conceal [Halvardshelm province] to=Halvardshelm province · conceal [Sigurdshelm province] to=Sigurdshelm province ...
+- establish (4): establish [Oastad province] · establish [Grauwald province] · establish [Halvardshelm province] ...
+- oblige (4): oblige [the Military Jarl]  · oblige [the Skald-Chief]  · oblige [the Duke of Varfell]  ...
+- convene (4): convene [Oastad province] · convene [Sigurdshelm province] · convene [Grauwald province] ...
+- surrender (4): surrender [Oastad province] to=Oastad province · surrender [Grauwald province] to=Grauwald province · surrender [Halvardshelm province] to=Halvardshelm province ...
+- revoke (3): revoke [the Skald-Chief] · revoke [the Senior Jarl of the Western Highlands] · revoke [the Military Jarl]
+- create_record (2): create_record [Sigurdshelm province] to=Sigurdshelm province · create_record [the guard of the Duke of Varfell] to=the guard of the Duke of Varfell
+- utter (2): utter [Sigurdshelm province] to=Sigurdshelm province, mood=HOLDS, cites=['c_held_p_npc_052_terr_T12'] · utter [the guard of the Duke of Varfell] to=the guard of the Duke of Varfell, mood=HOLDS, cites=['c_oath_p_npc
+- seize_place (1): seize_place [Auerheim] to=Auerheim, effort=1
+- assign_troops (1): assign_troops [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- discharge_troops (1): discharge_troops [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- tie (1): tie [the guard of the Duke of Varfell] to=the guard of the Duke of Varfell
+- surveil (1): surveil [the jarls hall at Sigurdshelm] to=the jarls hall at Sigurdshelm
+- dispatch (1): dispatch [the guard of the Duke of Varfell] 
+- disband_unit (1): disband_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- retain (1): retain [the guard of the Duke of Varfell] to=the guard of the Duke of Varfell
+- recruit (1): recruit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- research (1): research [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- form_unit (1): form_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- raze (1): raze [Auerheim] to=Auerheim
+- order_unit (1): order_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- examine (1): examine [the dwelling at the jarls hall at Sigurdshelm] site=the dwelling at the jarls hall at Sigurdshelm, to
+
+**Picked:**
+- row 690: declare [Hafenmark] to=Hafenmark (odds None) — declare war
+- row 695: declare [Valorsmark] to=Valorsmark (odds None) — declare war
+- row 4: seize_place [Auerheim] to=Auerheim, effort=1 (odds 0.7367027941205816) — seize land
+- row 377: recruit [the army paper (faction Varfell)] to=the army paper (faction Varfell) (odds None) — raise men
+- row 551: form_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell) (odds None) — raise men
+Intent lines with nothing on offer: march
+
+## Stop 2: season 1, stretch 3 of 5 (days 37-54)
+
+Why the game stopped here: something asks an answer ['order', 'a paper']; something asks an answer ['order', 'a paper']
+Question put to the seat: source `claim_landed`, about a5bd45142200b597, naming Lisbeth Ehrenwall
+Question put to the seat: source `claim_landed`, about 0b3ebae778942fc7, naming Osten Jarnstal
+Question put to the seat: source `claim_landed`, about 7515651496465d1d, naming Inge Baralta
+Body 1000, budget 4.
+
+**What became of what was chosen before:**
+- {"verb": "declare", "key": "Hafenmark", "about": ["Hafenmark", "Hafenmark"], "fate": "ran", "why": {"outcomes": []}}
+- {"verb": "declare", "key": "Valorsmark", "about": ["Valorsmark", "Valorsmark"], "fate": "ran", "why": {"outcomes": []}}
+- {"verb": "seize_place", "key": "Auerheim", "about": ["Auerheim", "Auerheim"], "fate": "ran", "why": {"outcomes": [{"kind": "rung.seized", "degree": "Success"}]}}
+- {"verb": "recruit", "key": "army_fac_varfell_0", "about": ["army_fac_varfell_0", "army_fac_varfell_0"], "fate": "ran", "why": {"outcomes": []}}
+- {"verb": "form_unit", "key": "army_fac_varfell_0", "about": ["army_fac_varfell_0", "army_fac_varfell_0"], "fate": "ran", "why": {"outcomes": []}}
+
+**News since the last stop:** 369 claims: tenure.closed ×97, commitment.ended ×89, seen ×64, tenure.opened ×14, stores:grain ×13, war.declared ×12, held_by ×8, confer.held ×7, establish.no_office ×6, content:dispensation ×6, order.given ×6, stores.changed ×5
+  - Auerheim: stores.changed = True (told_by)
+  - Auerheim: seen = {'stratum': None, 'marks': None, 'who': None, 'why': None} (told_by)
+  - Auerheim: yield.taken = True (told_by)
+  - Auerheim: seen = {'stratum': None, 'marks': None, 'who': None, 'why': None} (told_by)
+  - Auerheim: stores.changed = True (told_by)
+  - Auerheim: stores:grain = 26 (told_by)
+  - Auerheim: seen = {'stratum': None, 'marks': None, 'who': None, 'why': None} (told_by)
+  - Sigurdshelm province: stores.changed = True (told_by)
+  - Sigurdshelm province: stores:grain = 57 (told_by)
+  - Sigurdshelm province: seen = {'stratum': None, 'marks': None, 'who': None, 'why': None} (told_by)
+Calendar: [{"mark": "asked", "what": "declare", "subject": "Hafenmark", "with": "Hafenmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "declare", "subject": "Valorsmark", "with": "Valorsmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "form_unit", "subject": "army_fac_varfell_0", "with": "army_fac_varfell_0", "from": [0, 2], "until": null}, {"mark": "asked", "what": "recruit"
+Letters and orders out: [{"act": "9248ccf4058ee9ec", "verb": "declare", "form": "wrote", "to": "Hafenmark", "subject": "Hafenmark", "sent": [0, 1], "word": null}, {"act": "b8fcc0e310769caa", "verb": "declare", "form": "wrote", "to": "Valorsmark", "subject": "Valorsmark", "sent": [0, 1], "word": null}, {"act": "5d24311b8869d855", "verb": "form_unit", "form": "order", "to": "army_fac_varfell_0", "subject": "army_fac_varfell_0", "sent": [0, 2], "word": null}, {"act": "98d28b1ec4ea6b5d", "verb": "recruit", "form": "order",
+
+**Offered:** 1122 rows. By verb: covenant 500, issue 280, convene 49, surrender 49, move 38, train 36, march 30, migrate 13, interview 12, exchange 10, tie 10, retain 10, requisition 9, declare 9, commit 9, forge 9, open_case 5, release 5, revoke 4, dispatch 4, establish 4, oblige 4, transfer 3, research 3, evade / defy 2, construe 2, comply 2, utter 1, petition 1, surveil 1, recruit 1, form_unit 1, raze 1, order_unit 1, examine 1, conceal 1, seize_place 1, create_record 1
+- covenant (500): covenant [Guilds] to=Maret Uln, form=homage · covenant [Guilds] to=Maret Uln, form=farm · covenant [Guilds] to=Maret Uln, form=tribute ...
+- issue (280): issue [Restoration Movement] to=Ingrid Stenskald · issue [Restoration Movement] to=Ingrid Stenskald, form=land_grant · issue [Restoration Movement] to=Ingrid Stenskald, form=march ...
+- convene (49): convene [Halvardshelm] · convene [Lowenskyst province] · convene [the hall at Gransol] ...
+- surrender (49): surrender [Gelbgrund] to=Gelbgrund · surrender [Grauwald] to=Grauwald · surrender [Kronmark province] to=Kronmark province ...
+- move (38): move [the court at Valorsplatz] to=the court at Valorsplatz · move [Ehrenfeld] to=Ehrenfeld · move [Salgrund] to=Salgrund ...
+- train (36): train [Magnus Klapp] to=Magnus Klapp, kind=inquiry, effort=2 · train [Magnus Klapp] to=Magnus Klapp, kind=argue, effort=2 · train [Magnus Klapp] to=Magnus Klapp, kind=arms, effort=2 ...
+- march (30): march [Gransol province] to=Gransol province · march [Valorsplatz province] to=Valorsplatz province · march [Niedersol] to=Niedersol ...
+- migrate (13): migrate [Skogheim] to=Skogheim · migrate [Oastad] to=Oastad · migrate [the workshop at Grauwald] to=the workshop at Grauwald ...
+- interview (12): interview [Osten Jarnstal] to=Osten Jarnstal, questioning=press, on=Lisbeth Ehrenwall · interview [Gustav Linder] to=Gustav Linder, questioning=press, on=Lisbeth Ehrenwall · interview [Arnlod Olafsson] to=Arnlod Olafsson, questioning=press, on=Lisbeth Ehrenwall ...
+- exchange (10): exchange [Auerheim] from=the jarls hall at Sigurdshelm, kind=grain, amount=1, to=Auerheim, return_kind=salt, r · exchange [Sigurdshelm province] from=the jarls hall at Sigurdshelm, kind=grain, amount=1, to=Sigurdshelm provi · exchange [Salgrund] from=the jarls hall at Sigurdshelm, kind=grain, amount=1, to=Salgrund, return_kind=salt, r ...
+- tie (10): tie [the guard of the Duke of Varfell] to=the guard of the Duke of Varfell · tie [Arnlod Olafsson] to=Arnlod Olafsson, effort=2 · tie [Gustav Linder] to=Gustav Linder, effort=2 ...
+- retain (10): retain [the guard of the Duke of Varfell] to=the guard of the Duke of Varfell · retain [Ingrid Stenskald] to=Ingrid Stenskald · retain [Arnlod Olafsson] to=Arnlod Olafsson ...
+- requisition (9): requisition [Salgrund] kind=grain, amount=1, to=Salgrund · requisition [Sundfjord] kind=grain, amount=1, to=Sundfjord · requisition [Geirsvik] kind=grain, amount=1, to=Geirsvik ...
+- declare (9): declare [a sworn word] to=a sworn word · declare [a sworn word] to=a sworn word · declare [Restoration Movement] to=Restoration Movement ...
+- commit (9): commit [Church Of Solmund] to=Church Of Solmund · commit [Löwenritter] to=Löwenritter · commit [Restoration Movement] to=Restoration Movement ...
+- forge (9): forge [the dispensation paper (terms the Duchy of Varfell)] to=the guard of the Duke of Varfell · forge [the dispensation paper (terms the Duchy of Varfell)] to=Inge Baralta · forge [the dispensation paper (terms the Duchy of Varfell)] to=Lenneth Almqvist ...
+- open_case (5): open_case [Inge Baralta] to=Inge Baralta · open_case [Almud Almqvist] to=Almud Almqvist · open_case [Lisbeth Ehrenwall] to=Lisbeth Ehrenwall ...
+- release (5): release [the OUGHT word 'Askeheim province Varfell holds the Southernmost dominion -- Askeheim, the region the · release [the OUGHT word 'Oastad province Varfell holds Oastad, its gate to Askeheim Varfell'] · release [the OUGHT word 'Arne Himlensendt Expel the Church and the Altonian residue from the peninsula True'] ...
+- revoke (4): revoke [off_lord_terr_T7] · revoke [the Skald-Chief] · revoke [the Senior Jarl of the Western Highlands] ...
+- dispatch (4): dispatch [the guard of the Duke of Varfell] dest=the croft at Skogheim · dispatch [Njal Torberg] dest=the croft at Skogheim · dispatch [Björn Holdar] dest=Grauwald, deed=send_grain ...
+- establish (4): establish [Oastad province] · establish [Grauwald province] · establish [Halvardshelm province] ...
+- oblige (4): oblige [the Duke of Varfell]  · oblige [the Military Jarl] effort=2 · oblige [the Skald-Chief] effort=2 ...
+- transfer (3): transfer [Skogheim] from=the Duchy of Varfell, kind=grain, amount=1, to=Skogheim · transfer [the croft at Skogheim] from=the Duchy of Varfell, kind=grain, amount=1, to=the croft at Skogheim · transfer [Grauwald] from=the Duchy of Varfell, kind=grain, amount=1, to=Grauwald
+- research (3): research [the army paper (faction Varfell)] to=the army paper (faction Varfell) · research [a paper] to=a paper · research [a paper] to=a paper
+- evade / defy (2): evade / defy [a paper] to=a paper, issuer_seat=the King · evade / defy [a paper] to=a paper, issuer_seat=the King
+- construe (2): construe [a paper] to=a paper, issuer_seat=the King · construe [a paper] to=a paper, issuer_seat=the King
+- comply (2): comply [a paper] to=a paper, issuer_seat=the King · comply [a paper] to=a paper, issuer_seat=the King
+- utter (1): utter [Lisbeth Ehrenwall] to=Lisbeth Ehrenwall, mood=HOLDS, cites=['c_seat_p_npc_052_off_grand_master_0', 'be8
+- petition (1): petition [Almud Almqvist] to=Björn Holdar, from=the jarls hall at Sigurdshelm
+- surveil (1): surveil [the jarls hall at Sigurdshelm] to=the jarls hall at Sigurdshelm
+- recruit (1): recruit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- form_unit (1): form_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- raze (1): raze [Auerheim] to=Auerheim
+- order_unit (1): order_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- examine (1): examine [the dwelling at the jarls hall at Sigurdshelm] site=the dwelling at the jarls hall at Sigurdshelm, to
+- conceal (1): conceal [Lisbeth Ehrenwall] to=Lisbeth Ehrenwall
+- seize_place (1): seize_place [Auerheim] to=Auerheim
+- create_record (1): create_record [Lisbeth Ehrenwall] to=Lisbeth Ehrenwall
+
+**Picked:**
+- row 959: declare [Hafenmark] to=Hafenmark (odds None) — declare war
+- row 1004: declare [Valorsmark] to=Valorsmark (odds None) — declare war
+- row 0: march [Gransol province] to=Gransol province (odds None) — march
+- row 1: march [Valorsplatz province] to=Valorsplatz province (odds None) — march
+
+## Stop 3: season 1, stretch 5 of 5 (days 73-90)
+
+Why the game stopped here: something asks an answer ['order', 'a paper']
+Question put to the seat: source `claim_landed`, about 78e8ecc1fb880923, naming Björn Holdar, Auerheim, Halvardshelm province, Sigurdshelm province, Oastad province, Grauwald province
+Question put to the seat: source `claim_landed`, about d0dd930158e01efe, naming Björn Holdar, Auerheim, Halvardshelm province, Sigurdshelm province, Oastad province, Grauwald province
+Question put to the seat: source `claim_landed`, about 2ca2561532f890e3, naming Gransol province
+Body 1000, budget 3.
+
+**What became of what was chosen before:**
+- {"verb": "march", "key": "Gransol province", "about": ["Gransol province", "Gransol province"], "fate": "ran", "why": {"outcomes": [{"kind": "march.declared", "degree": "Declared"}, {"kind": "field.unopposed", "degree": "Unopposed"}, {"kind": "army.arrived", "degree": "Unopposed"}]}}
+- {"verb": "declare", "key": "Hafenmark", "about": ["Hafenmark", "Hafenmark"], "fate": "waited", "why": {"reason": "not_begun"}}
+- {"verb": "declare", "key": "Valorsmark", "about": ["Valorsmark", "Valorsmark"], "fate": "waited", "why": {"reason": "not_begun"}}
+- {"verb": "march", "key": "Valorsplatz province", "about": ["Valorsplatz province", "Valorsplatz province"], "fate": "waited", "why": {"reason": "not_begun"}}
+
+**News since the last stop:** 38 claims: tenure.opened ×12, seen ×5, held_by ×5, exists:Rung ×2, field.unopposed ×2, at ×2, army.arrived ×2, tenure.closed ×2, dispensation.ignored ×2, march.declared ×1, stores:grain ×1, pursuit.moved ×1
+  - Gransol province: march.declared = True (firsthand, by Magnus Vaynard)
+  - Gransol province: exists:Rung = 1 (firsthand, by Magnus Vaynard)
+  - the jarls hall at Sigurdshelm: seen = {'stratum': 'contested_physical', 'marks': ['southern_einhir', 'Duke'], 'who': 'Magnus Vay (firsthand, by Magnus Vaynard)
+  - Almud Almqvist: tenure.opened = True (told_by)
+  - Lisbeth Ehrenwall: tenure.opened = True (told_by)
+  - off_lord_terr_T6: tenure.opened = True (told_by)
+  - Almud Almqvist: tenure.opened = True (told_by)
+  - Lisbeth Ehrenwall: tenure.opened = True (told_by)
+  - off_lord_terr_T14: tenure.opened = True (told_by)
+  - Almud Almqvist: tenure.opened = True (told_by)
+Calendar: [{"mark": "asked", "what": "declare", "subject": "Hafenmark", "with": "Hafenmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "declare", "subject": "Valorsmark", "with": "Valorsmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "form_unit", "subject": "army_fac_varfell_0", "with": "army_fac_varfell_0", "from": [0, 2], "until": null}, {"mark": "asked", "what": "recruit"
+Letters and orders out: [{"act": "9248ccf4058ee9ec", "verb": "declare", "form": "wrote", "to": "Hafenmark", "subject": "Hafenmark", "sent": [0, 1], "word": null}, {"act": "b8fcc0e310769caa", "verb": "declare", "form": "wrote", "to": "Valorsmark", "subject": "Valorsmark", "sent": [0, 1], "word": null}, {"act": "5d24311b8869d855", "verb": "form_unit", "form": "order", "to": "army_fac_varfell_0", "subject": "army_fac_varfell_0", "sent": [0, 2], "word": null}, {"act": "98d28b1ec4ea6b5d", "verb": "recruit", "form": "order",
+
+**Offered:** 1200 rows. By verb: covenant 500, issue 280, train 66, convene 51, surrender 51, move 40, march 30, interview 22, retain 18, tie 14, migrate 13, release 10, requisition 9, declare 9, commit 9, forge 9, revoke 8, conceal 6, open_case 5, establish 4, dispatch 4, seize_place 4, raze 4, oblige 4, research 4, evade / defy 3, construe 3, comply 3, transfer 3, create_record 3, utter 2, survey 2, petition 2, surveil 1, forgive 1, recruit 1, form_unit 1, order_unit 1
+- covenant (500): covenant [Guilds] to=Maret Uln, form=homage · covenant [Guilds] to=Maret Uln, form=farm · covenant [Guilds] to=Maret Uln, form=tribute ...
+- issue (280): issue [Restoration Movement] to=Ingrid Stenskald · issue [Restoration Movement] to=Ingrid Stenskald, form=land_grant · issue [Restoration Movement] to=Ingrid Stenskald, form=march ...
+- train (66): train [Magnus Klapp] to=Magnus Klapp, kind=inquiry, effort=2 · train [Magnus Klapp] to=Magnus Klapp, kind=argue, effort=2 · train [Magnus Klapp] to=Magnus Klapp, kind=arms, effort=2 ...
+- convene (51): convene [Halvardshelm] · convene [Lowenskyst province] · convene [the hall at Gransol] ...
+- surrender (51): surrender [Gelbgrund] to=Gelbgrund · surrender [Grauwald] to=Grauwald · surrender [Kronmark province] to=Kronmark province ...
+- move (40): move [the court at Valorsplatz] to=the court at Valorsplatz · move [Ehrenfeld] to=Ehrenfeld · move [Salgrund] to=Salgrund ...
+- march (30): march [Gransol province] to=Gransol province · march [Valorsplatz province] to=Valorsplatz province · march [Niedersol] to=Niedersol ...
+- interview (22): interview [Osten Jarnstal] to=Osten Jarnstal, questioning=press, on=Björn Holdar · interview [Gustav Linder] to=Gustav Linder, questioning=press, on=Björn Holdar · interview [Arnlod Olafsson] to=Arnlod Olafsson, questioning=press, on=Björn Holdar ...
+- retain (18): retain [the people of Stillhelm] to=the people of Stillhelm · retain [Ingrid Stenskald] to=Ingrid Stenskald · retain [Sigrid Torsvald] to=Sigrid Torsvald ...
+- tie (14): tie [Arnlod Olafsson] to=Arnlod Olafsson, effort=2 · tie [Gustav Linder] to=Gustav Linder, effort=2 · tie [Sigrid Torsvald] to=Sigrid Torsvald, effort=2 ...
+- migrate (13): migrate [Skogheim] to=Skogheim · migrate [Oastad] to=Oastad · migrate [the workshop at Grauwald] to=the workshop at Grauwald ...
+- release (10): release [the OUGHT word 'Askeheim province Varfell holds the Southernmost dominion -- Askeheim, the region the · release [Halvardshelm province] · release [Auerheim] ...
+- requisition (9): requisition [Salgrund] kind=grain, amount=1, to=Salgrund · requisition [Sundfjord] kind=grain, amount=1, to=Sundfjord · requisition [Geirsvik] kind=grain, amount=1, to=Geirsvik ...
+- declare (9): declare [a sworn word] to=a sworn word · declare [a sworn word] to=a sworn word · declare [Restoration Movement] to=Restoration Movement ...
+- commit (9): commit [Church Of Solmund] to=Church Of Solmund · commit [Löwenritter] to=Löwenritter · commit [Restoration Movement] to=Restoration Movement ...
+- forge (9): forge [the dispensation paper (terms the Duchy of Varfell)] to=the guard of the Duke of Varfell · forge [the dispensation paper (terms the Duchy of Varfell)] to=Inge Baralta · forge [the dispensation paper (terms the Duchy of Varfell)] to=Lenneth Almqvist ...
+- revoke (8): revoke [off_lord_terr_T7] · revoke [off_lord_terr_T6] · revoke [the Skald-Chief] ...
+- conceal (6): conceal [Auerheim] to=Auerheim · conceal [Oastad province] to=Oastad province · conceal [Halvardshelm province] to=Halvardshelm province ...
+- open_case (5): open_case [Inge Baralta] to=Inge Baralta · open_case [Almud Almqvist] to=Almud Almqvist · open_case [Lisbeth Ehrenwall] to=Lisbeth Ehrenwall ...
+- establish (4): establish [Oastad province] · establish [Grauwald province] · establish [Halvardshelm province] ...
+- dispatch (4): dispatch [Njal Torberg] dest=the croft at Skogheim · dispatch [Björn Holdar] dest=Grauwald, deed=send_grain · dispatch [Ingrid Stenskald] dest=the croft at Skogheim ...
+- seize_place (4): seize_place [Saltbrück] to=Saltbrück · seize_place [Niedersol] to=Niedersol · seize_place [Gransol] to=Gransol ...
+- raze (4): raze [Saltbrück] to=Saltbrück · raze [Niedersol] to=Niedersol · raze [Auerheim] to=Auerheim ...
+- oblige (4): oblige [the Duke of Varfell]  · oblige [the Military Jarl] effort=2 · oblige [the Skald-Chief] effort=2 ...
+- research (4): research [the army paper (faction Varfell)] to=the army paper (faction Varfell) · research [a paper] to=a paper · research [a paper] to=a paper ...
+- evade / defy (3): evade / defy [a paper] to=a paper, issuer_seat=the King · evade / defy [a paper] to=a paper, issuer_seat=the King · evade / defy [a paper] to=a paper, issuer_seat=the King
+- construe (3): construe [a paper] to=a paper, issuer_seat=the King · construe [a paper] to=a paper, issuer_seat=the King · construe [a paper] to=a paper, issuer_seat=the King
+- comply (3): comply [a paper] to=a paper, issuer_seat=the King · comply [a paper] to=a paper, issuer_seat=the King · comply [a paper] to=a paper, issuer_seat=the King
+- transfer (3): transfer [Skogheim] from=the Duchy of Varfell, kind=grain, amount=1, to=Skogheim · transfer [the croft at Skogheim] from=the Duchy of Varfell, kind=grain, amount=1, to=the croft at Skogheim · transfer [Grauwald] from=the Duchy of Varfell, kind=grain, amount=1, to=Grauwald
+- create_record (3): create_record [Sigurdshelm province] to=Sigurdshelm province · create_record [Auerheim] to=Auerheim · create_record [Björn Holdar] to=Björn Holdar
+- utter (2): utter [Sigurdshelm province] to=Sigurdshelm province, mood=HOLDS, cites=['c_held_p_npc_052_terr_T12'] · utter [Auerheim] to=Auerheim, mood=HOLDS, cites=['b13819effd15eeaa']
+- survey (2): survey [Auerheim] to=Auerheim · survey [Björn Holdar] to=Björn Holdar
+- petition (2): petition [Almud Almqvist] to=Torvi Heljason, from=Gransol province · petition [Inge Baralta] to=Torvi Heljason, from=Gransol province
+- surveil (1): surveil [Gransol province] to=Gransol province
+- forgive (1): forgive [Björn Holdar] to=Björn Holdar
+- recruit (1): recruit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- form_unit (1): form_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- order_unit (1): order_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+Withheld: [{"verb": "utter", "subject": "Björn Holdar", "unmet": "duty: his own faction's officer, and no grievance past the band"}]
+
+**Picked:**
+- row 1026: declare [Hafenmark] to=Hafenmark (odds None) — declare war
+- row 1071: declare [Valorsmark] to=Valorsmark (odds None) — declare war
+- row 5: march [Niedersol] to=Niedersol (odds None) — march
+
+## Stop 4: season 2, stretch 1 of 5 (days 1-18)
+
+Why the game stopped here: a season opens; something can no longer happen ['march', 'Niedersol', ['Niedersol', 'Niedersol']]
+Question put to the seat: source `claim_landed`, about 78e8ecc1fb880923, naming Björn Holdar, Auerheim, Halvardshelm province, Sigurdshelm province, Oastad province, Grauwald province
+Question put to the seat: source `claim_landed`, about 9154d5eaa80954d8, naming Björn Holdar, Auerheim, Halvardshelm province, Sigurdshelm province, Oastad province, Grauwald province
+Question put to the seat: source `claim_landed`, about c179d486f5249930, naming Björn Holdar, Auerheim, Halvardshelm province, Sigurdshelm province, Oastad province, Grauwald province
+Body 1000, budget 5.
+
+**What became of what was chosen before:**
+- {"verb": "march", "key": "Niedersol", "about": ["Niedersol", "Niedersol"], "fate": "refused", "why": {"outcomes": [{"kind": "march.refused", "heard": [["Niedersol", "march.refused", true], ["Niedersol", "exists:Rung", 1]]}]}}
+- {"verb": "declare", "key": "Hafenmark", "about": ["Hafenmark", "Hafenmark"], "fate": "waited", "why": {"reason": "not_begun"}}
+- {"verb": "declare", "key": "Valorsmark", "about": ["Valorsmark", "Valorsmark"], "fate": "waited", "why": {"reason": "not_begun"}}
+
+**News since the last stop:** 27 claims: seen ×6, dispensation.ignored ×5, date.scheduled ×4, content:dispensation ×4, tenure.closed ×2, commitment.ended ×2, march.refused ×1, exists:Rung ×1, migrate.refused ×1, retain.refused ×1
+  - Wilhelm Voss: date.scheduled = True (told_by)
+  - bb75c417307853c1: date.scheduled = True (told_by)
+  - bb75c417307853c1: seen = {'stratum': 'binding_decision', 'marks': None, 'who': None, 'why': None} (told_by)
+  - Niedersol: march.refused = True (firsthand, by Magnus Vaynard)
+  - Niedersol: exists:Rung = 1 (firsthand, by Magnus Vaynard)
+  - Gransol province: seen = {'stratum': 'contested_physical', 'marks': ['southern_einhir', 'Duke'], 'who': 'Magnus Vay (firsthand, by Magnus Vaynard)
+  - the jarls hall at Sigurdshelm: migrate.refused = True (firsthand)
+  - Gransol province: seen = {'stratum': 'movement', 'marks': [], 'who': 'the guard of the Duke of Varfell', 'why': Non (firsthand)
+  - Magnus Vaynard: retain.refused = True (inferred)
+  - the court at Valorsplatz: seen = {'stratum': 'social', 'marks': None, 'who': None, 'why': None} (inferred)
+Calendar: [{"mark": "asked", "what": "declare", "subject": "Hafenmark", "with": "Hafenmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "declare", "subject": "Valorsmark", "with": "Valorsmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "form_unit", "subject": "army_fac_varfell_0", "with": "army_fac_varfell_0", "from": [0, 2], "until": null}, {"mark": "asked", "what": "recruit"
+Letters and orders out: [{"act": "9248ccf4058ee9ec", "verb": "declare", "form": "wrote", "to": "Hafenmark", "subject": "Hafenmark", "sent": [0, 1], "word": null}, {"act": "b8fcc0e310769caa", "verb": "declare", "form": "wrote", "to": "Valorsmark", "subject": "Valorsmark", "sent": [0, 1], "word": null}, {"act": "5d24311b8869d855", "verb": "form_unit", "form": "order", "to": "army_fac_varfell_0", "subject": "army_fac_varfell_0", "sent": [0, 2], "word": null}, {"act": "98d28b1ec4ea6b5d", "verb": "recruit", "form": "order",
+
+**Offered:** 1388 rows. By verb: covenant 580, issue 280, train 102, convene 51, surrender 51, move 40, interview 34, march 31, retain 23, conspire 20, tie 17, migrate 14, argue 14, commit 11, declare 11, release 10, requisition 9, forge 9, revoke 8, tell 6, conceal 6, open_case 5, give 5, establish 4, dispatch 4, oblige 4, research 4, evade / defy 3, construe 3, seize_place 3, comply 3, transfer 3, raze 3, create_record 3, capture 2, survey 2, utter 2, petition 2, surveil 1, form_unit 1, lie 1, order_unit 1, recruit 1, forgive 1
+- covenant (580): covenant [a sworn word] to=Njal Torberg, form=homage · covenant [a sworn word] to=Njal Torberg, form=farm · covenant [a sworn word] to=Njal Torberg, form=tribute ...
+- issue (280): issue [Restoration Movement] to=the guard of the Duke of Varfell · issue [Restoration Movement] to=the guard of the Duke of Varfell, form=land_grant · issue [Restoration Movement] to=the guard of the Duke of Varfell, form=march ...
+- train (102): train [Olaf Geirson] to=Olaf Geirson, kind=inquiry · train [Olaf Geirson] to=Olaf Geirson, kind=argue · train [Olaf Geirson] to=Olaf Geirson, kind=arms ...
+- convene (51): convene [Königsbrück] · convene [Nordhain] · convene [Rendstad] ...
+- surrender (51): surrender [Stillhelm] to=Stillhelm · surrender [Sundfjord] to=Sundfjord · surrender [Königsbrück] to=Königsbrück ...
+- move (40): move [Sundfjord] to=Sundfjord · move [Holzbrück] to=Holzbrück · move [Tiefental] to=Tiefental ...
+- interview (34): interview [Sigrid Torsvald] to=Sigrid Torsvald, questioning=press, on=Björn Holdar · interview [Arne Himlensendt] to=Arne Himlensendt, questioning=press, on=Björn Holdar · interview [Aldric Tormann] to=Aldric Tormann, questioning=press, on=Björn Holdar ...
+- march (31): march [Gransol province] to=Gransol province · march [Valorsplatz province] to=Valorsplatz province · march [Saltbrück] to=Saltbrück ...
+- retain (23): retain [Björn Holdar] to=Björn Holdar · retain [Magnus Klapp] to=Magnus Klapp · retain [Ingrid Stenskald] to=Ingrid Stenskald ...
+- conspire (20): conspire [Inge Baralta] to=the guard of the Duke of Varfell · conspire [Almud Almqvist] to=the guard of the Duke of Varfell · conspire [Lisbeth Ehrenwall] to=the guard of the Duke of Varfell ...
+- tie (17): tie [Olaf Geirson] to=Olaf Geirson · tie [Ingrid Stenskald] to=Ingrid Stenskald, effort=2 · tie [Osten Jarnstal] to=Osten Jarnstal, effort=2 ...
+- migrate (14): migrate [Yrnastead] to=Yrnastead · migrate [the workshop at Grauwald] to=the workshop at Grauwald · migrate [the court at Valorsplatz] to=the court at Valorsplatz ...
+- argue (14): argue [the OUGHT word 'Arne Himlensendt Expel the Church and the Altonian residue from the peninsula True'] to · argue [Altonia] to=the guard of the Duke of Varfell · argue [Varfell] to=the guard of the Duke of Varfell ...
+- commit (11): commit [a sworn word] to=a sworn word · commit [Altonia] to=Altonia · commit [Hafenmark] to=Hafenmark ...
+- declare (11): declare [a sworn word] to=a sworn word · declare [a sworn word] to=a sworn word · declare [Guilds] to=Guilds ...
+- release (10): release [Halvardshelm province] · release [Sigurdshelm province] · release [a sworn word] ...
+- requisition (9): requisition [Sigurdshelm province] kind=grain, amount=1, to=Sigurdshelm province · requisition [Brynjard] kind=grain, amount=1, to=Brynjard · requisition [Yrnastead] kind=grain, amount=1, to=Yrnastead ...
+- forge (9): forge [the dispensation paper (terms the Duchy of Varfell)] to=Njal Torberg · forge [the dispensation paper (terms the Duchy of Varfell)] to=Ingrid Stenskald · forge [the dispensation paper (terms the Duchy of Varfell)] to=Magnus Vaynard ...
+- revoke (8): revoke [off_lord_terr_T7] · revoke [off_lord_terr_T14] · revoke [off_lord_terr_T3] ...
+- tell (6): tell [Auerheim] to=the guard of the Duke of Varfell, in_confidence=False, said_rank=0 · tell [Auerheim] to=the guard of the Duke of Varfell, in_confidence=False, said_rank=1 · tell [Sigurdshelm province] to=the guard of the Duke of Varfell, in_confidence=False, said_rank=0 ...
+- conceal (6): conceal [Björn Holdar] to=Björn Holdar · conceal [Oastad province] to=Oastad province · conceal [Halvardshelm province] to=Halvardshelm province ...
+- open_case (5): open_case [Inge Baralta] to=Inge Baralta · open_case [Almud Almqvist] to=Almud Almqvist · open_case [Lisbeth Ehrenwall] to=Lisbeth Ehrenwall ...
+- give (5): give [Sigurdshelm province] to=the guard of the Duke of Varfell · give [Grauwald province] to=the guard of the Duke of Varfell · give [Oastad province] to=the guard of the Duke of Varfell ...
+- establish (4): establish [Oastad province] · establish [Halvardshelm province] · establish [Sigurdshelm province] ...
+- dispatch (4): dispatch [Njal Torberg] dest=the croft at Skogheim · dispatch [Björn Holdar] dest=Grauwald, deed=send_grain · dispatch [Ingrid Stenskald] dest=the croft at Skogheim ...
+- oblige (4): oblige [the Duke of Varfell]  · oblige [the Military Jarl] effort=2 · oblige [the Skald-Chief] effort=2 ...
+- research (4): research [the army paper (faction Varfell)] to=the army paper (faction Varfell) · research [a paper] to=a paper · research [a paper] to=a paper ...
+- evade / defy (3): evade / defy [a paper] to=a paper, issuer_seat=the King · evade / defy [a paper] to=a paper, issuer_seat=the King · evade / defy [a paper] to=a paper, issuer_seat=the King
+- construe (3): construe [a paper] to=a paper, issuer_seat=the King · construe [a paper] to=a paper, issuer_seat=the King · construe [a paper] to=a paper, issuer_seat=the King
+- seize_place (3): seize_place [Saltbrück] to=Saltbrück · seize_place [Niedersol] to=Niedersol · seize_place [Gransol] to=Gransol
+- comply (3): comply [a paper] to=a paper, issuer_seat=the King · comply [a paper] to=a paper, issuer_seat=the King · comply [a paper] to=a paper, issuer_seat=the King
+- transfer (3): transfer [the croft at Skogheim] from=the Duchy of Varfell, kind=grain, amount=1, to=the croft at Skogheim · transfer [Grauwald] from=the Duchy of Varfell, kind=grain, amount=1, to=Grauwald · transfer [Skogheim] from=the Duchy of Varfell, kind=grain, amount=1, to=Skogheim
+- raze (3): raze [Gransol] to=Gransol · raze [Niedersol] to=Niedersol · raze [Saltbrück] to=Saltbrück
+- create_record (3): create_record [Auerheim] to=Auerheim · create_record [Sigurdshelm province] to=Sigurdshelm province · create_record [Björn Holdar] to=Björn Holdar
+- capture (2): capture [Kolbrun Thale] to=Kolbrun Thale, context=war · capture [Olaf Geirson] to=Olaf Geirson, context=war
+- survey (2): survey [Auerheim] to=Auerheim · survey [Björn Holdar] to=Björn Holdar
+- utter (2): utter [Auerheim] to=Auerheim, mood=HOLDS, cites=['b13819effd15eeaa'] · utter [Sigurdshelm province] to=Sigurdshelm province, mood=HOLDS, cites=['c_held_p_npc_052_terr_T12']
+- petition (2): petition [Almud Almqvist] to=Torvi Heljason, from=Gransol province · petition [Inge Baralta] to=Torvi Heljason, from=Gransol province
+- surveil (1): surveil [Gransol province] to=Gransol province
+- form_unit (1): form_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- lie (1): lie [Björn Holdar] to=the guard of the Duke of Varfell, in_confidence=False
+- order_unit (1): order_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- recruit (1): recruit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- forgive (1): forgive [Björn Holdar] to=Björn Holdar
+Withheld: [{"verb": "give", "subject": "Björn Holdar", "unmet": "held: held_by"}, {"verb": "utter", "subject": "Björn Holdar", "unmet": "duty: his own faction's officer, and no grievance past the band"}]
+
+**Picked:**
+- row 1086: declare [Valorsmark] to=Valorsmark (odds None) — declare war
+- row 1089: declare [Hafenmark] to=Hafenmark (odds None) — declare war
+- row 5: march [Saltbrück] to=Saltbrück (odds None) — march
+- row 6: march [Erntehof] to=Erntehof (odds None) — march
+- row 56: seize_place [Saltbrück] to=Saltbrück (odds 0.5599901005393532) — seize land
+
+## Stop 5: season 2, stretch 2 of 5 (days 19-36)
+
+Why the game stopped here: something can no longer happen ['declare', 'Valorsmark', ['Valorsmark', 'Valorsmark']]; something can no longer happen ['declare', 'Hafenmark', ['Hafenmark', 'Hafenmark']]; something can no longer happen ['march', 'Erntehof', ['Erntehof', 'Erntehof']]; something can no longer happen 59bf45210802cb39
+Question put to the seat: source `claim_landed`, about 5f46a9297381693d, naming Björn Holdar, Auerheim, Halvardshelm province, Sigurdshelm province, Oastad province, Grauwald province
+Question put to the seat: source `claim_landed`, about 512cb2d9df385c8b, naming Arne Himlensendt
+Question put to the seat: source `claim_landed`, about cef4fa3cff1099d7, naming Magnus Vaynard
+Body 1000, budget 4.
+
+**What became of what was chosen before:**
+- {"verb": "declare", "key": "Valorsmark", "about": ["Valorsmark", "Valorsmark"], "fate": "refused", "why": {"outcomes": [{"kind": "declare.refused", "heard": [["Valorsmark", "declare.refused", true], ["Valorsmark", "exists:Proposition", 1]]}]}}
+- {"verb": "declare", "key": "Hafenmark", "about": ["Hafenmark", "Hafenmark"], "fate": "refused", "why": {"outcomes": [{"kind": "declare.refused", "heard": [["Hafenmark", "declare.refused", true], ["Hafenmark", "exists:Proposition", 1]]}]}}
+- {"verb": "march", "key": "Saltbrück", "about": ["Saltbrück", "Saltbrück"], "fate": "ran", "why": {"outcomes": [{"kind": "march.declared", "degree": "Declared"}, {"kind": "field.unopposed", "degree": "Unopposed"}, {"kind": "army.arrived", "degree": "Unopposed"}]}}
+- {"verb": "march", "key": "Erntehof", "about": ["Erntehof", "Erntehof"], "fate": "refused", "why": {"outcomes": [{"kind": "march.refused", "heard": [["Erntehof", "march.refused", true], ["Erntehof", "exists:Rung", 1]]}]}}
+- {"verb": "seize_place", "key": "Saltbrück", "about": ["Saltbrück", "Saltbrück"], "fate": "waited", "why": {"reason": "not_begun"}}
+
+**News since the last stop:** 144 claims: seen ×50, stores:grain ×14, act.ineligible ×12, stores.changed ×7, matter.docketed ×6, tenure.closed ×6, date.scheduled ×6, commitment.ended ×5, tie.refused ×4, term.matured ×3, train.refused ×3, body ×3
+  - the army paper (faction Varfell): term.matured = True (firsthand)
+  - the army paper (faction Varfell): seen = {'stratum': None, 'marks': None, 'who': None, 'why': '4fa8082fdbacb7d1'} (firsthand)
+  - a paper: term.matured = True (firsthand)
+  - a paper: seen = {'stratum': None, 'marks': None, 'who': None, 'why': None} (firsthand)
+  - a paper: term.matured = True (firsthand)
+  - a paper: seen = {'stratum': None, 'marks': None, 'who': None, 'why': None} (firsthand)
+  - a paper: matter.docketed = True (told_by)
+  - a paper: seen = {'stratum': None, 'marks': None, 'who': None, 'why': None} (told_by)
+  - a paper: matter.docketed = True (told_by)
+  - a paper: seen = {'stratum': None, 'marks': None, 'who': None, 'why': None} (told_by)
+Calendar: [{"mark": "asked", "what": "declare", "subject": "Hafenmark", "with": "Hafenmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "declare", "subject": "Valorsmark", "with": "Valorsmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "form_unit", "subject": "army_fac_varfell_0", "with": "army_fac_varfell_0", "from": [0, 2], "until": null}, {"mark": "own", "what": "seize_plac
+Letters and orders out: [{"act": "9248ccf4058ee9ec", "verb": "declare", "form": "wrote", "to": "Hafenmark", "subject": "Hafenmark", "sent": [0, 1], "word": null}, {"act": "b8fcc0e310769caa", "verb": "declare", "form": "wrote", "to": "Valorsmark", "subject": "Valorsmark", "sent": [0, 1], "word": null}, {"act": "5d24311b8869d855", "verb": "form_unit", "form": "order", "to": "army_fac_varfell_0", "subject": "army_fac_varfell_0", "sent": [0, 2], "word": null}, {"act": "98d28b1ec4ea6b5d", "verb": "recruit", "form": "order",
+
+**Offered:** 1774 rows. By verb: covenant 789, issue 364, train 138, convene 52, surrender 52, interview 46, move 41, march 31, retain 30, tie 25, conspire 20, argue 17, migrate 16, commit 14, declare 14, exchange 10, release 10, forge 10, revoke 8, tell 6, conceal 6, open_case 5, requisition 5, transfer 5, give 5, establish 4, warrant 4, dispatch 4, capture 4, oblige 4, research 4, evade / defy 3, construe 3, comply 3, create_record 3, seize_place 2, raze 2, survey 2, examine 2, utter 2, petition 2, restore 1, surveil 1, form_unit 1, order_unit 1, recruit 1, lie 1, forgive 1
+- covenant (789): covenant [a sworn word] to=Njal Torberg, form=homage · covenant [a sworn word] to=Njal Torberg, form=farm · covenant [a sworn word] to=Njal Torberg, form=tribute ...
+- issue (364): issue [Schoenland] to=Njal Torberg · issue [Schoenland] to=Njal Torberg, form=land_grant · issue [Schoenland] to=Njal Torberg, form=march ...
+- train (138): train [Nessa Grindvold] to=Nessa Grindvold, kind=inquiry · train [Nessa Grindvold] to=Nessa Grindvold, kind=argue · train [Nessa Grindvold] to=Nessa Grindvold, kind=arms ...
+- convene (52): convene [the Duchy of Varfell] · convene [Königsbrück] · convene [Nordhain] ...
+- surrender (52): surrender [Stillhelm] to=Stillhelm · surrender [Sundfjord] to=Sundfjord · surrender [Königsbrück] to=Königsbrück ...
+- interview (46): interview [Sigrid Torsvald] to=Sigrid Torsvald, questioning=press, on=Björn Holdar · interview [Osten Jarnstal] to=Osten Jarnstal, questioning=press, on=Björn Holdar · interview [Arnlod Olafsson] to=Arnlod Olafsson, questioning=press, on=Björn Holdar ...
+- move (41): move [Sundfjord] to=Sundfjord · move [Holzbrück] to=Holzbrück · move [Tiefental] to=Tiefental ...
+- march (31): march [Gransol province] to=Gransol province · march [Saltbrück] to=Saltbrück · march [Valorsplatz province] to=Valorsplatz province ...
+- retain (30): retain [Sæmund Haelgrund] to=Sæmund Haelgrund · retain [Björn Holdar] to=Björn Holdar · retain [Magnus Klapp] to=Magnus Klapp ...
+- tie (25): tie [Olaf Geirson] to=Olaf Geirson · tie [the people of Stillhelm] to=the people of Stillhelm · tie [Ingrid Stenskald] to=Ingrid Stenskald, effort=2 ...
+- conspire (20): conspire [Inge Baralta] to=Peder Almstedt · conspire [Almud Almqvist] to=Peder Almstedt · conspire [Lisbeth Ehrenwall] to=Peder Almstedt ...
+- argue (17): argue [the OUGHT word 'Arne Himlensendt Expel the Church and the Altonian residue from the peninsula True'] to · argue [Altonia] to=Peder Almstedt · argue [Varfell] to=Peder Almstedt ...
+- migrate (16): migrate [Yrnastead] to=Yrnastead · migrate [the workshop at Grauwald] to=the workshop at Grauwald · migrate [the court at Valorsplatz] to=the court at Valorsplatz ...
+- commit (14): commit [a sworn word] to=a sworn word · commit [Altonia] to=Altonia · commit [Hafenmark] to=Hafenmark ...
+- declare (14): declare [a sworn word] to=a sworn word · declare [a sworn word] to=a sworn word · declare [Guilds] to=Guilds ...
+- exchange (10): exchange [Yrnastead] from=Saltbrück, kind=grain, amount=1, to=Yrnastead, return_kind=salt, return_amount=1 · exchange [Sigurdshelm] from=Saltbrück, kind=grain, amount=1, to=Sigurdshelm, return_kind=salt, return_amount=1 · exchange [Sigurdshelm province] from=Saltbrück, kind=grain, amount=1, to=Sigurdshelm province, return_kind=sal ...
+- release (10): release [Halvardshelm province] · release [Sigurdshelm province] · release [the OUGHT word 'Arne Himlensendt Expel the Church and the Altonian residue from the peninsula True'] ...
+- forge (10): forge [the dispensation paper (terms the Duchy of Varfell)] to=Njal Torberg · forge [the dispensation paper (terms the Duchy of Varfell)] to=Ingrid Stenskald · forge [the dispensation paper (terms the Duchy of Varfell)] to=Peder Almstedt ...
+- revoke (8): revoke [off_lord_terr_T7] · revoke [off_lord_terr_T14] · revoke [off_lord_terr_T3] ...
+- tell (6): tell [Auerheim] to=Peder Almstedt, in_confidence=False, said_rank=0 · tell [Auerheim] to=Peder Almstedt, in_confidence=False, said_rank=1 · tell [Sigurdshelm province] to=Peder Almstedt, in_confidence=False, said_rank=0 ...
+- conceal (6): conceal [Björn Holdar] to=Björn Holdar · conceal [Oastad province] to=Oastad province · conceal [Halvardshelm province] to=Halvardshelm province ...
+- open_case (5): open_case [Inge Baralta] to=Inge Baralta · open_case [Almud Almqvist] to=Almud Almqvist · open_case [Lisbeth Ehrenwall] to=Lisbeth Ehrenwall ...
+- requisition (5): requisition [Brynjard] kind=grain, amount=52, to=Brynjard · requisition [Yrnastead] kind=grain, amount=46, to=Yrnastead · requisition [Sigurdshelm] kind=grain, amount=46, to=Sigurdshelm ...
+- transfer (5): transfer [the croft at Skogheim] from=the Duchy of Varfell, kind=grain, amount=1, to=the croft at Skogheim · transfer [Grauwald] from=the Duchy of Varfell, kind=grain, amount=1, to=Grauwald · transfer [Brynjard] from=the Duchy of Varfell, kind=grain, amount=1, to=Brynjard ...
+- give (5): give [Sigurdshelm province] to=Peder Almstedt · give [Grauwald province] to=Peder Almstedt · give [Oastad province] to=Peder Almstedt ...
+- establish (4): establish [Oastad province] · establish [Halvardshelm province] · establish [Sigurdshelm province] ...
+- warrant (4): warrant [Theodor Kreutz] to=the guard of the Duke of Varfell · warrant [Theodor Kreutz] to=Ingrid Stenskald · warrant [Theodor Kreutz] to=Njal Torberg ...
+- dispatch (4): dispatch [Njal Torberg] dest=the croft at Skogheim · dispatch [Björn Holdar] dest=Grauwald, deed=send_grain · dispatch [Ingrid Stenskald] dest=the croft at Skogheim ...
+- capture (4): capture [Uta Falkenrath] to=Uta Falkenrath, context=war · capture [Kolbrun Thale] to=Kolbrun Thale, context=war · capture [Torvi Heljason] to=Torvi Heljason, context=war ...
+- oblige (4): oblige [the Duke of Varfell]  · oblige [the Military Jarl] effort=2 · oblige [the Skald-Chief] effort=2 ...
+- research (4): research [the army paper (faction Varfell)] to=the army paper (faction Varfell) · research [a paper] to=a paper · research [a paper] to=a paper ...
+- evade / defy (3): evade / defy [a paper] to=a paper, issuer_seat=the King · evade / defy [a paper] to=a paper, issuer_seat=the King · evade / defy [a paper] to=a paper, issuer_seat=the King
+- construe (3): construe [a paper] to=a paper, issuer_seat=the King · construe [a paper] to=a paper, issuer_seat=the King · construe [a paper] to=a paper, issuer_seat=the King
+- comply (3): comply [a paper] to=a paper, issuer_seat=the King · comply [a paper] to=a paper, issuer_seat=the King · comply [a paper] to=a paper, issuer_seat=the King
+- create_record (3): create_record [Auerheim] to=Auerheim · create_record [Sigurdshelm province] to=Sigurdshelm province · create_record [Björn Holdar] to=Björn Holdar
+- seize_place (2): seize_place [Saltbrück] to=Saltbrück · seize_place [Gransol] to=Gransol
+- raze (2): raze [Saltbrück] to=Saltbrück · raze [Gransol] to=Gransol
+- survey (2): survey [Auerheim] to=Auerheim · survey [Björn Holdar] to=Björn Holdar
+- examine (2): examine [the harbour at Saltbrück] site=the harbour at Saltbrück, to=the harbour at Saltbrück · examine [the garrison at Saltbrück] site=the garrison at Saltbrück, to=the garrison at Saltbrück
+- utter (2): utter [Auerheim] to=Auerheim, mood=HOLDS, cites=['b13819effd15eeaa'] · utter [Sigurdshelm province] to=Sigurdshelm province, mood=HOLDS, cites=['c_held_p_npc_052_terr_T12']
+- petition (2): petition [Almud Almqvist] to=Torvi Heljason, from=Saltbrück · petition [Inge Baralta] to=Torvi Heljason, from=Saltbrück
+- restore (1): restore [the harbour at Saltbrück] site=the harbour at Saltbrück, to=the harbour at Saltbrück
+- surveil (1): surveil [Saltbrück] to=Saltbrück
+- form_unit (1): form_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- order_unit (1): order_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- recruit (1): recruit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- lie (1): lie [Björn Holdar] to=Peder Almstedt, in_confidence=False
+- forgive (1): forgive [Björn Holdar] to=Björn Holdar
+Withheld: [{"verb": "give", "subject": "Björn Holdar", "unmet": "held: held_by"}, {"verb": "utter", "subject": "Björn Holdar", "unmet": "duty: his own faction's officer, and no grievance past the band"}]
+
+**Picked:**
+- row 1265: declare [Hafenmark] to=Hafenmark (odds None) — declare war
+- row 1476: declare [Valorsmark] to=Valorsmark (odds None) — declare war
+- row 6: march [Halvarshelm Town] to=Halvarshelm Town (odds None) — march
+- row 7: march [Tiefental] to=Tiefental (odds None) — march
+
+## Stop 6: season 2, stretch 3 of 5 (days 37-54)
+
+Why the game stopped here: something can no longer happen ['declare', 'Valorsmark', ['Valorsmark', 'Valorsmark']]
+Question put to the seat: source `claim_landed`, about eb059d69bff0ba50, naming 
+Question put to the seat: source `claim_landed`, about 45a26bfeda482398, naming Halvarshelm Town
+Question put to the seat: source `claim_landed`, about 725b479d5ee5cb93, naming Halvarshelm Town
+Body 1000, budget 3.
+
+**What became of what was chosen before:**
+- {"verb": "declare", "key": "Valorsmark", "about": ["Valorsmark", "Valorsmark"], "fate": "refused", "why": {"outcomes": [{"kind": "declare.refused", "heard": [["Valorsmark", "declare.refused", true], ["Valorsmark", "exists:Proposition", 1]]}]}}
+- {"verb": "march", "key": "Halvarshelm Town", "about": ["Halvarshelm Town", "Halvarshelm Town"], "fate": "ran", "why": {"outcomes": [{"kind": "march.declared", "degree": "Declared"}, {"kind": "field.unopposed", "degree": "Unopposed"}, {"kind": "army.arrived", "degree": "Unopposed"}]}}
+- {"verb": "declare", "key": "Hafenmark", "about": ["Hafenmark", "Hafenmark"], "fate": "waited", "why": {"reason": "not_begun"}}
+- {"verb": "march", "key": "Tiefental", "about": ["Tiefental", "Tiefental"], "fate": "waited", "why": {"reason": "not_begun"}}
+
+**News since the last stop:** 19 claims: seen ×9, declare.refused ×1, exists:Proposition ×1, march.declared ×1, exists:Rung ×1, migrate.refused ×1, field.unopposed ×1, at ×1, stores:grain ×1, held_by ×1, army.arrived ×1
+  - Valorsmark: declare.refused = True (firsthand, by Magnus Vaynard)
+  - Valorsmark: exists:Proposition = 1 (firsthand, by Magnus Vaynard)
+  - Saltbrück: seen = {'stratum': 'binding_decision', 'marks': ['southern_einhir', 'Duke'], 'who': 'Magnus Vayna (firsthand, by Magnus Vaynard)
+  - Halvarshelm Town: march.declared = True (firsthand, by Magnus Vaynard)
+  - Halvarshelm Town: exists:Rung = 1 (firsthand, by Magnus Vaynard)
+  - Saltbrück: seen = {'stratum': 'contested_physical', 'marks': ['southern_einhir', 'Duke'], 'who': 'Magnus Vay (firsthand, by Magnus Vaynard)
+  - Arnlod Olafsson: seen = {'stratum': 'social', 'marks': None, 'who': None, 'why': None} (told_by)
+  - Erntehof: migrate.refused = True (firsthand)
+  - Saltbrück: seen = {'stratum': 'movement', 'marks': ['northern_einhir'], 'who': 'the people of Saltbrück', 'w (firsthand)
+  - Osten Jarnstal: seen = {'stratum': 'social', 'marks': None, 'who': None, 'why': None} (told_by)
+Calendar: [{"mark": "asked", "what": "declare", "subject": "Hafenmark", "with": "Hafenmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "declare", "subject": "Valorsmark", "with": "Valorsmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "form_unit", "subject": "army_fac_varfell_0", "with": "army_fac_varfell_0", "from": [0, 2], "until": null}, {"mark": "own", "what": "declare", 
+Letters and orders out: [{"act": "9248ccf4058ee9ec", "verb": "declare", "form": "wrote", "to": "Hafenmark", "subject": "Hafenmark", "sent": [0, 1], "word": null}, {"act": "b8fcc0e310769caa", "verb": "declare", "form": "wrote", "to": "Valorsmark", "subject": "Valorsmark", "sent": [0, 1], "word": null}, {"act": "5d24311b8869d855", "verb": "form_unit", "form": "order", "to": "army_fac_varfell_0", "subject": "army_fac_varfell_0", "sent": [0, 2], "word": null}, {"act": "98d28b1ec4ea6b5d", "verb": "recruit", "form": "order",
+
+**Offered:** 1906 rows. By verb: covenant 878, issue 364, train 204, interview 68, convene 52, surrender 52, move 41, retain 41, march 33, tie 33, migrate 17, commit 14, declare 14, forge 11, capture 9, revoke 8, transfer 6, open_case 5, requisition 5, release 5, establish 4, warrant 4, dispatch 4, oblige 4, research 4, examine 4, evade / defy 3, construe 3, seize_place 3, comply 3, raze 3, petition 2, surveil 1, speak 1, form_unit 1, order_unit 1, recruit 1
+- covenant (878): covenant [a sworn word] to=the people of Saltbrück, form=homage · covenant [a sworn word] to=the people of Saltbrück, form=farm · covenant [a sworn word] to=the people of Saltbrück, form=tribute ...
+- issue (364): issue [Schoenland] to=Njal Torberg · issue [Schoenland] to=Njal Torberg, form=land_grant · issue [Schoenland] to=Njal Torberg, form=march ...
+- train (204): train [Nessa Grindvold] to=Nessa Grindvold, kind=inquiry · train [Nessa Grindvold] to=Nessa Grindvold, kind=argue · train [Nessa Grindvold] to=Nessa Grindvold, kind=arms ...
+- interview (68): interview [Sigrid Torsvald] to=Sigrid Torsvald, questioning=press, on=a paper · interview [Osten Jarnstal] to=Osten Jarnstal, questioning=press, on=a paper · interview [Arnlod Olafsson] to=Arnlod Olafsson, questioning=press, on=a paper ...
+- convene (52): convene [the Duchy of Varfell] · convene [Königsbrück] · convene [Nordhain] ...
+- surrender (52): surrender [Stillhelm] to=Stillhelm · surrender [Sundfjord] to=Sundfjord · surrender [Königsbrück] to=Königsbrück ...
+- move (41): move [Sundfjord] to=Sundfjord · move [Holzbrück] to=Holzbrück · move [Tiefental] to=Tiefental ...
+- retain (41): retain [Zoe Palaiologina] to=Zoe Palaiologina · retain [Torben Almqvist] to=Torben Almqvist · retain [Sæmund Haelgrund] to=Sæmund Haelgrund ...
+- march (33): march [Gransol province] to=Gransol province · march [Saltbrück] to=Saltbrück · march [Halvarshelm Town] to=Halvarshelm Town ...
+- tie (33): tie [Olaf Geirson] to=Olaf Geirson · tie [Hedda Kronvald] to=Hedda Kronvald, effort=2 · tie [the people of Stillhelm] to=the people of Stillhelm ...
+- migrate (17): migrate [Yrnastead] to=Yrnastead · migrate [the workshop at Grauwald] to=the workshop at Grauwald · migrate [the court at Valorsplatz] to=the court at Valorsplatz ...
+- commit (14): commit [a sworn word] to=a sworn word · commit [Altonia] to=Altonia · commit [Hafenmark] to=Hafenmark ...
+- declare (14): declare [a sworn word] to=a sworn word · declare [a sworn word] to=a sworn word · declare [Guilds] to=Guilds ...
+- forge (11): forge [the dispensation paper (terms the Duchy of Varfell)] to=Njal Torberg · forge [the dispensation paper (terms the Duchy of Varfell)] to=Ingrid Stenskald · forge [the dispensation paper (terms the Duchy of Varfell)] to=Peder Almstedt ...
+- capture (9): capture [Uta Falkenrath] to=Uta Falkenrath, context=war · capture [Hedda Kronvald] to=Hedda Kronvald, context=war · capture [Wilhelm Voss] to=Wilhelm Voss, context=war ...
+- revoke (8): revoke [off_lord_terr_T7] · revoke [off_lord_terr_T14] · revoke [off_lord_terr_T3] ...
+- transfer (6): transfer [the croft at Skogheim] from=the Duchy of Varfell, kind=grain, amount=1, to=the croft at Skogheim · transfer [Grauwald] from=the Duchy of Varfell, kind=grain, amount=1, to=Grauwald · transfer [Gransol] from=the Duchy of Varfell, kind=grain, amount=1, to=Gransol ...
+- open_case (5): open_case [Inge Baralta] to=Inge Baralta · open_case [Almud Almqvist] to=Almud Almqvist · open_case [Lisbeth Ehrenwall] to=Lisbeth Ehrenwall ...
+- requisition (5): requisition [Brynjard] kind=grain, amount=52, to=Brynjard · requisition [Yrnastead] kind=grain, amount=46, to=Yrnastead · requisition [Sigurdshelm] kind=grain, amount=46, to=Sigurdshelm ...
+- release (5): release [the OUGHT word 'Arne Himlensendt Expel the Church and the Altonian residue from the peninsula True'] · release [a sworn word] · release [the OUGHT word 'Oastad province Varfell holds Oastad, its gate to Askeheim Varfell'] ...
+- establish (4): establish [Oastad province] · establish [Halvardshelm province] · establish [Sigurdshelm province] ...
+- warrant (4): warrant [Theodor Kreutz] to=the guard of the Duke of Varfell · warrant [Theodor Kreutz] to=Ingrid Stenskald · warrant [Theodor Kreutz] to=Njal Torberg ...
+- dispatch (4): dispatch [Njal Torberg] dest=the croft at Skogheim · dispatch [Björn Holdar] dest=the precinct at Sigurdshelm · dispatch [Ingrid Stenskald] dest=the croft at Skogheim ...
+- oblige (4): oblige [the Duke of Varfell]  · oblige [the Military Jarl] effort=2 · oblige [the Skald-Chief] effort=2 ...
+- research (4): research [the army paper (faction Varfell)] to=the army paper (faction Varfell) · research [a paper] to=a paper · research [a paper] to=a paper ...
+- examine (4): examine [the garrison at Halvarshelm Town] site=the garrison at Halvarshelm Town, to=the garrison at Halvarshe · examine [the harbour at Saltbrück] site=the harbour at Saltbrück, to=the harbour at Saltbrück · examine [the seam at Halvarshelm Town] site=the seam at Halvarshelm Town, to=the seam at Halvarshelm Town ...
+- evade / defy (3): evade / defy [a paper] to=a paper, issuer_seat=the King · evade / defy [a paper] to=a paper, issuer_seat=the King · evade / defy [a paper] to=a paper, issuer_seat=the King
+- construe (3): construe [a paper] to=a paper, issuer_seat=the King · construe [a paper] to=a paper, issuer_seat=the King · construe [a paper] to=a paper, issuer_seat=the King
+- seize_place (3): seize_place [Halvarshelm Town] to=Halvarshelm Town · seize_place [Gransol] to=Gransol · seize_place [Tiefental] to=Tiefental
+- comply (3): comply [a paper] to=a paper, issuer_seat=the King · comply [a paper] to=a paper, issuer_seat=the King · comply [a paper] to=a paper, issuer_seat=the King
+- raze (3): raze [Halvarshelm Town] to=Halvarshelm Town · raze [Gransol] to=Gransol · raze [Tiefental] to=Tiefental
+- petition (2): petition [Almud Almqvist] to=Inge Baralta, from=Halvarshelm Town · petition [Inge Baralta] to=Annika Feldhaus, from=Halvarshelm Town
+- surveil (1): surveil [Halvarshelm Town] to=Halvarshelm Town
+- speak (1): speak [Theodor Kreutz] to=Theodor Kreutz, cites=['b74de7e11197d011'], cited={'b74de7e11197d011': ['p_npc_035',
+- form_unit (1): form_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- order_unit (1): order_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- recruit (1): recruit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+
+**Picked:**
+- row 1355: declare [Valorsmark] to=Valorsmark (odds None) — declare war
+- row 1358: declare [Hafenmark] to=Hafenmark (odds None) — declare war
+- row 9: march [Feldmark] to=Feldmark (odds None) — march
+
+## Stop 7: season 2, stretch 4 of 5 (days 55-72)
+
+Why the game stopped here: something can no longer happen ['march', 'Feldmark', ['Feldmark', 'Feldmark']]
+Question put to the seat: source `claim_landed`, about 42e95bb33255a08d, naming Maret Uln, Auerheim, Halvardshelm province, Sigurdshelm province, Oastad province, Grauwald province
+Question put to the seat: source `claim_landed`, about 9289cc12c3038086, naming Maret Uln, Auerheim, Halvardshelm province, Sigurdshelm province, Oastad province, Grauwald province
+Question put to the seat: source `claim_landed`, about 1ba37c62f9b9c27a, naming Arne Himlensendt
+Body 1000, budget 3.
+
+**What became of what was chosen before:**
+- {"verb": "march", "key": "Feldmark", "about": ["Feldmark", "Feldmark"], "fate": "refused", "why": {"outcomes": [{"kind": "march.refused", "heard": [["Feldmark", "march.refused", true], ["Feldmark", "exists:Rung", 1]]}]}}
+- {"verb": "declare", "key": "Valorsmark", "about": ["Valorsmark", "Valorsmark"], "fate": "waited", "why": {"reason": "not_begun"}}
+- {"verb": "declare", "key": "Hafenmark", "about": ["Hafenmark", "Hafenmark"], "fate": "waited", "why": {"reason": "not_begun"}}
+
+**News since the last stop:** 47 claims: commitment.ended ×15, tenure.closed ×12, seen ×9, petition.filed ×4, date.scheduled ×2, content:petition ×2, march.refused ×1, exists:Rung ×1, travel.moved ×1
+  - Feldmark: march.refused = True (firsthand, by Magnus Vaynard)
+  - Feldmark: exists:Rung = 1 (firsthand, by Magnus Vaynard)
+  - Halvarshelm Town: seen = {'stratum': 'contested_physical', 'marks': ['southern_einhir', 'Duke'], 'who': 'Magnus Vay (firsthand, by Magnus Vaynard)
+  - Stephanos Doukas's pledge to the OUGHT word 'Zoe Palaiologina Keep the treaty's trade flowing through the Schoenland interface True': tenure.closed = True (told_by)
+  - Stephanos Doukas's pledge to the OUGHT word 'Zoe Palaiologina Keep the treaty's trade flowing through the Schoenland interface True': seen = {'stratum': 'binding_decision', 'marks': None, 'who': None, 'why': None} (told_by)
+  - the people of Saltbrück: travel.moved = True (firsthand)
+  - the people of Saltbrück: seen = {'stratum': 'movement', 'marks': ['northern_einhir'], 'who': 'the people of Saltbrück', 'w (firsthand)
+  - Maret Uln: commitment.ended = True (told_by)
+  - 4d2527a525736178: commitment.ended = True (told_by)
+  - 4d2527a525736178: seen = {'stratum': 'binding_decision', 'marks': None, 'who': None, 'why': None} (told_by)
+Calendar: [{"mark": "asked", "what": "declare", "subject": "Hafenmark", "with": "Hafenmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "declare", "subject": "Valorsmark", "with": "Valorsmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "form_unit", "subject": "army_fac_varfell_0", "with": "army_fac_varfell_0", "from": [0, 2], "until": null}, {"mark": "own", "what": "declare", 
+Letters and orders out: [{"act": "9248ccf4058ee9ec", "verb": "declare", "form": "wrote", "to": "Hafenmark", "subject": "Hafenmark", "sent": [0, 1], "word": null}, {"act": "b8fcc0e310769caa", "verb": "declare", "form": "wrote", "to": "Valorsmark", "subject": "Valorsmark", "sent": [0, 1], "word": null}, {"act": "5d24311b8869d855", "verb": "form_unit", "form": "order", "to": "army_fac_varfell_0", "subject": "army_fac_varfell_0", "sent": [0, 2], "word": null}, {"act": "98d28b1ec4ea6b5d", "verb": "recruit", "form": "order",
+
+**Offered:** 2077 rows. By verb: covenant 928, issue 392, train 216, interview 72, convene 52, surrender 52, retain 44, move 41, tie 36, march 33, conspire 20, argue 18, migrate 18, commit 15, declare 15, forge 11, capture 10, release 10, revoke 8, tell 6, transfer 6, conceal 6, open_case 5, requisition 5, give 5, establish 4, warrant 4, dispatch 4, oblige 4, research 4, examine 4, evade / defy 3, construe 3, comply 3, petition 3, utter 3, create_record 3, seize_place 2, raze 2, surveil 1, forgive 1, survey 1, form_unit 1, order_unit 1, recruit 1, lie 1
+- covenant (928): covenant [a sworn word] to=the people of Saltbrück, form=homage · covenant [a sworn word] to=the people of Saltbrück, form=farm · covenant [a sworn word] to=the people of Saltbrück, form=tribute ...
+- issue (392): issue [Schoenland] to=Njal Torberg · issue [Schoenland] to=Njal Torberg, form=land_grant · issue [Schoenland] to=Njal Torberg, form=march ...
+- train (216): train [Nessa Grindvold] to=Nessa Grindvold, kind=inquiry · train [Nessa Grindvold] to=Nessa Grindvold, kind=argue · train [Nessa Grindvold] to=Nessa Grindvold, kind=arms ...
+- interview (72): interview [Hedda Kronvald] to=Hedda Kronvald, questioning=press, on=Maret Uln · interview [Sigrid Torsvald] to=Sigrid Torsvald, questioning=press, on=Maret Uln · interview [Osten Jarnstal] to=Osten Jarnstal, questioning=press, on=Maret Uln ...
+- convene (52): convene [the Duchy of Varfell] · convene [Königsbrück] · convene [Nordhain] ...
+- surrender (52): surrender [Stillhelm] to=Stillhelm · surrender [Sundfjord] to=Sundfjord · surrender [Königsbrück] to=Königsbrück ...
+- retain (44): retain [Zoe Palaiologina] to=Zoe Palaiologina · retain [Torben Almqvist] to=Torben Almqvist · retain [Sæmund Haelgrund] to=Sæmund Haelgrund ...
+- move (41): move [Sundfjord] to=Sundfjord · move [Holzbrück] to=Holzbrück · move [Tiefental] to=Tiefental ...
+- tie (36): tie [the guard of the King] to=the guard of the King · tie [Olaf Geirson] to=Olaf Geirson · tie [the people of Stillhelm] to=the people of Stillhelm ...
+- march (33): march [Gransol province] to=Gransol province · march [Saltbrück] to=Saltbrück · march [Halvarshelm Town] to=Halvarshelm Town ...
+- conspire (20): conspire [Inge Baralta] to=the people of Saltbrück · conspire [Almud Almqvist] to=the people of Saltbrück · conspire [Lisbeth Ehrenwall] to=the people of Saltbrück ...
+- argue (18): argue [the OUGHT word 'Arne Himlensendt Expel the Church and the Altonian residue from the peninsula True'] to · argue [Altonia] to=the people of Saltbrück · argue [Varfell] to=the people of Saltbrück ...
+- migrate (18): migrate [Yrnastead] to=Yrnastead · migrate [the workshop at Grauwald] to=the workshop at Grauwald · migrate [the court at Valorsplatz] to=the court at Valorsplatz ...
+- commit (15): commit [a sworn word] to=a sworn word · commit [Altonia] to=Altonia · commit [Hafenmark] to=Hafenmark ...
+- declare (15): declare [a sworn word] to=a sworn word · declare [a sworn word] to=a sworn word · declare [plot:p_npc_013:off_restoration_leader] to=plot:p_npc_013:off_restoration_leader ...
+- forge (11): forge [the dispensation paper (terms the Duchy of Varfell)] to=Njal Torberg · forge [the dispensation paper (terms the Duchy of Varfell)] to=Ingrid Stenskald · forge [the dispensation paper (terms the Duchy of Varfell)] to=Peder Almstedt ...
+- capture (10): capture [Hedda Kronvald] to=Hedda Kronvald, context=war · capture [Uta Falkenrath] to=Uta Falkenrath, context=war · capture [Wilhelm Voss] to=Wilhelm Voss, context=war ...
+- release (10): release [Halvardshelm province] · release [Sigurdshelm province] · release [the OUGHT word 'Arne Himlensendt Expel the Church and the Altonian residue from the peninsula True'] ...
+- revoke (8): revoke [off_lord_terr_T7] · revoke [off_lord_terr_T14] · revoke [off_lord_terr_T3] ...
+- tell (6): tell [Auerheim] to=the people of Saltbrück, in_confidence=False, said_rank=0 · tell [Auerheim] to=the people of Saltbrück, in_confidence=False, said_rank=1 · tell [Sigurdshelm province] to=the people of Saltbrück, in_confidence=False, said_rank=0 ...
+- transfer (6): transfer [the croft at Skogheim] from=the Duchy of Varfell, kind=grain, amount=1, to=the croft at Skogheim · transfer [Grauwald] from=the Duchy of Varfell, kind=grain, amount=1, to=Grauwald · transfer [Gransol] from=the Duchy of Varfell, kind=grain, amount=1, to=Gransol ...
+- conceal (6): conceal [Oastad province] to=Oastad province · conceal [Halvardshelm province] to=Halvardshelm province · conceal [Maret Uln] to=Maret Uln ...
+- open_case (5): open_case [Almud Almqvist] to=Almud Almqvist · open_case [Inge Baralta] to=Inge Baralta · open_case [Lisbeth Ehrenwall] to=Lisbeth Ehrenwall ...
+- requisition (5): requisition [Brynjard] kind=grain, amount=52, to=Brynjard · requisition [Yrnastead] kind=grain, amount=46, to=Yrnastead · requisition [Sigurdshelm] kind=grain, amount=46, to=Sigurdshelm ...
+- give (5): give [Sigurdshelm province] to=the people of Saltbrück · give [Grauwald province] to=the people of Saltbrück · give [Oastad province] to=the people of Saltbrück ...
+- establish (4): establish [Oastad province] · establish [Halvardshelm province] · establish [Sigurdshelm province] ...
+- warrant (4): warrant [Theodor Kreutz] to=the guard of the Duke of Varfell · warrant [Theodor Kreutz] to=Ingrid Stenskald · warrant [Theodor Kreutz] to=Njal Torberg ...
+- dispatch (4): dispatch [Njal Torberg] dest=the croft at Skogheim · dispatch [Björn Holdar] dest=the precinct at Sigurdshelm · dispatch [Ingrid Stenskald] dest=the croft at Skogheim ...
+- oblige (4): oblige [the Duke of Varfell]  · oblige [the Military Jarl] effort=2 · oblige [the Skald-Chief] effort=2 ...
+- research (4): research [the army paper (faction Varfell)] to=the army paper (faction Varfell) · research [a paper] to=a paper · research [a paper] to=a paper ...
+- examine (4): examine [the garrison at Halvarshelm Town] site=the garrison at Halvarshelm Town, to=the garrison at Halvarshe · examine [the harbour at Saltbrück] site=the harbour at Saltbrück, to=the harbour at Saltbrück · examine [the seam at Halvarshelm Town] site=the seam at Halvarshelm Town, to=the seam at Halvarshelm Town ...
+- evade / defy (3): evade / defy [a paper] to=a paper, issuer_seat=the King · evade / defy [a paper] to=a paper, issuer_seat=the King · evade / defy [a paper] to=a paper, issuer_seat=the King
+- construe (3): construe [a paper] to=a paper, issuer_seat=the King · construe [a paper] to=a paper, issuer_seat=the King · construe [a paper] to=a paper, issuer_seat=the King
+- comply (3): comply [a paper] to=a paper, issuer_seat=the King · comply [a paper] to=a paper, issuer_seat=the King · comply [a paper] to=a paper, issuer_seat=the King
+- petition (3): petition [Lenneth Almqvist] to=Inge Baralta, from=Halvarshelm Town · petition [Almud Almqvist] to=Inge Baralta, from=Halvarshelm Town · petition [Inge Baralta] to=Annika Feldhaus, from=Halvarshelm Town
+- utter (3): utter [Maret Uln] to=Maret Uln, mood=HOLDS, cites=['bca14b853389f4e5', '0af84a079c3fbf8a', '9289cc12c3038086'] · utter [Auerheim] to=Auerheim, mood=HOLDS, cites=['b13819effd15eeaa'] · utter [Sigurdshelm province] to=Sigurdshelm province, mood=HOLDS, cites=['c_held_p_npc_052_terr_T12']
+- create_record (3): create_record [Auerheim] to=Auerheim · create_record [Sigurdshelm province] to=Sigurdshelm province · create_record [Maret Uln] to=Maret Uln
+- seize_place (2): seize_place [Halvarshelm Town] to=Halvarshelm Town · seize_place [Gransol] to=Gransol
+- raze (2): raze [Halvarshelm Town] to=Halvarshelm Town · raze [Gransol] to=Gransol
+- surveil (1): surveil [Halvarshelm Town] to=Halvarshelm Town
+- forgive (1): forgive [Maret Uln] to=Maret Uln
+- survey (1): survey [Auerheim] to=Auerheim
+- form_unit (1): form_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- order_unit (1): order_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- recruit (1): recruit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- lie (1): lie [Maret Uln] to=the people of Saltbrück, in_confidence=False
+Withheld: [{"verb": "give", "subject": "Maret Uln", "unmet": "held: held_by"}]
+
+**Picked:**
+- row 1463: declare [Valorsmark] to=Valorsmark (odds None) — declare war
+- row 1466: declare [Hafenmark] to=Hafenmark (odds None) — declare war
+- row 10: march [Holzbrück] to=Holzbrück (odds None) — march
+
+## Stop 8: season 3, stretch 1 of 5 (days 1-18)
+
+Why the game stopped here: a season opens
+Question put to the seat: source `claim_landed`, about 42e95bb33255a08d, naming Maret Uln, Auerheim, Halvardshelm province, Sigurdshelm province, Oastad province, Grauwald province
+Question put to the seat: source `claim_landed`, about 5f46a9297381693d, naming Björn Holdar, Auerheim, Halvardshelm province, Sigurdshelm province, Oastad province, Grauwald province
+Question put to the seat: source `claim_landed`, about 9289cc12c3038086, naming Maret Uln, Auerheim, Halvardshelm province, Sigurdshelm province, Oastad province, Grauwald province
+Body 1000, budget 5.
+
+**What became of what was chosen before:**
+- {"verb": "march", "key": "Holzbrück", "about": ["Holzbrück", "Holzbrück"], "fate": "ran", "why": {"outcomes": [{"kind": "march.declared", "degree": "Declared"}, {"kind": "field.unopposed", "degree": "Unopposed"}, {"kind": "army.arrived", "degree": "Unopposed"}]}}
+- {"verb": "declare", "key": "Valorsmark", "about": ["Valorsmark", "Valorsmark"], "fate": "waited", "why": {"reason": "not_begun"}}
+- {"verb": "declare", "key": "Hafenmark", "about": ["Hafenmark", "Hafenmark"], "fate": "waited", "why": {"reason": "not_begun"}}
+
+**News since the last stop:** 40 claims: petition.filed ×12, seen ×7, content:petition ×6, exists:Rung ×2, tenure.closed ×2, commitment.ended ×2, march.declared ×1, travel.set_out ×1, field.unopposed ×1, at ×1, stores:grain ×1, held_by ×1
+  - Holzbrück: march.declared = True (firsthand, by Magnus Vaynard)
+  - Holzbrück: exists:Rung = 1 (firsthand, by Magnus Vaynard)
+  - Halvarshelm Town: seen = {'stratum': 'contested_physical', 'marks': ['southern_einhir', 'Duke'], 'who': 'Magnus Vay (firsthand, by Magnus Vaynard)
+  - Arne Himlensendt: seen = {'stratum': 'social', 'marks': None, 'who': None, 'why': None} (told_by)
+  - the people of Saltbrück: travel.set_out = True (firsthand)
+  - the people of Saltbrück: seen = {'stratum': 'movement', 'marks': ['northern_einhir'], 'who': 'the people of Saltbrück', 'w (firsthand)
+  - Magnus Vaynard: field.unopposed = True (firsthand, by Magnus Vaynard)
+  - Holzbrück: exists:Rung = 1 (firsthand, by Magnus Vaynard)
+  - Magnus Vaynard: at = Holzbrück (firsthand, by Magnus Vaynard)
+  - Holzbrück: stores:grain = 0 (firsthand, by Magnus Vaynard)
+Calendar: [{"mark": "asked", "what": "declare", "subject": "Hafenmark", "with": "Hafenmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "declare", "subject": "Valorsmark", "with": "Valorsmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "form_unit", "subject": "army_fac_varfell_0", "with": "army_fac_varfell_0", "from": [0, 2], "until": null}, {"mark": "own", "what": "declare", 
+Letters and orders out: [{"act": "9248ccf4058ee9ec", "verb": "declare", "form": "wrote", "to": "Hafenmark", "subject": "Hafenmark", "sent": [0, 1], "word": null}, {"act": "b8fcc0e310769caa", "verb": "declare", "form": "wrote", "to": "Valorsmark", "subject": "Valorsmark", "sent": [0, 1], "word": null}, {"act": "5d24311b8869d855", "verb": "form_unit", "form": "order", "to": "army_fac_varfell_0", "subject": "army_fac_varfell_0", "sent": [0, 2], "word": null}, {"act": "98d28b1ec4ea6b5d", "verb": "recruit", "form": "order",
+
+**Offered:** 2038 rows. By verb: covenant 928, issue 392, train 222, interview 74, convene 52, surrender 52, retain 45, move 41, tie 37, march 34, migrate 21, commit 15, declare 15, forge 11, capture 10, release 10, revoke 8, transfer 7, conceal 6, open_case 5, requisition 5, establish 4, dispatch 4, warrant 4, oblige 4, research 4, evade / defy 3, construe 3, comply 3, examine 3, utter 3, create_record 3, petition 2, seize_place 1, surveil 1, recruit 1, order_unit 1, forgive 1, form_unit 1, raze 1, survey 1
+- covenant (928): covenant [Valorsmark] to=Inge Baralta, form=homage · covenant [Valorsmark] to=Inge Baralta, form=farm · covenant [Valorsmark] to=Inge Baralta, form=tribute ...
+- issue (392): issue [Altonia] to=Ingrid Stenskald · issue [Altonia] to=Ingrid Stenskald, form=land_grant · issue [Altonia] to=Ingrid Stenskald, form=march ...
+- train (222): train [Alexios Laskaris] to=Alexios Laskaris, kind=inquiry · train [Alexios Laskaris] to=Alexios Laskaris, kind=argue · train [Alexios Laskaris] to=Alexios Laskaris, kind=arms ...
+- interview (74): interview [Gerik Strand] to=Gerik Strand, questioning=press, on=Maret Uln · interview [Hedda Kronvald] to=Hedda Kronvald, questioning=press, on=Maret Uln · interview [Sæmund Haelgrund] to=Sæmund Haelgrund, questioning=press, on=Maret Uln ...
+- convene (52): convene [the Duchy of Varfell] · convene [Sigurdshelm province] · convene [Auerheim] ...
+- surrender (52): surrender [Ehrenfeld province] to=Ehrenfeld province · surrender [Gelbgrund] to=Gelbgrund · surrender [Yrnastead] to=Yrnastead ...
+- retain (45): retain [Nessa Grindvold] to=Nessa Grindvold · retain [Vidar Haldorsen] to=Vidar Haldorsen · retain [Njal Torberg] to=Njal Torberg ...
+- move (41): move [Niedersol] to=Niedersol · move [Nordhain] to=Nordhain · move [Sundfjord] to=Sundfjord ...
+- tie (37): tie [Halvar Brandt] to=Halvar Brandt, effort=2 · tie [Annalie Reichard] to=Annalie Reichard · tie [the guard of the King] to=the guard of the King ...
+- march (34): march [Holzbrück] to=Holzbrück · march [Gransol province] to=Gransol province · march [Valorsplatz province] to=Valorsplatz province ...
+- migrate (21): migrate [the court at Valorsplatz] to=the court at Valorsplatz · migrate [Grauwald] to=Grauwald · migrate [Geirsvik] to=Geirsvik ...
+- commit (15): commit [plot:p_npc_013:off_restoration_leader] to=plot:p_npc_013:off_restoration_leader · commit [Altonia] to=Altonia · commit [Schoenland] to=Schoenland ...
+- declare (15): declare [Valorsmark] to=Valorsmark · declare [a sworn word] to=a sworn word · declare [a sworn word] to=a sworn word ...
+- forge (11): forge [the dispensation paper (terms the Duchy of Varfell)] to=Maret Uln · forge [the dispensation paper (terms the Duchy of Varfell)] to=Peder Almstedt · forge [the dispensation paper (terms the Duchy of Varfell)] to=Njal Torberg ...
+- capture (10): capture [Gerik Strand] to=Gerik Strand, context=war · capture [Hedda Kronvald] to=Hedda Kronvald, context=war · capture [Torben Almqvist] to=Torben Almqvist, context=war ...
+- release (10): release [the OUGHT word 'Oastad province Varfell holds Oastad, its gate to Askeheim Varfell'] · release [Auerheim] · release [Grauwald province] ...
+- revoke (8): revoke [off_lord_terr_T7] · revoke [off_lord_terr_T14] · revoke [the Senior Jarl of the Western Highlands] ...
+- transfer (7): transfer [the croft at Skogheim] from=the Duchy of Varfell, kind=grain, amount=1, to=the croft at Skogheim · transfer [Grauwald] from=the Duchy of Varfell, kind=grain, amount=1, to=Grauwald · transfer [Skogheim] from=the Duchy of Varfell, kind=grain, amount=1, to=Skogheim ...
+- conceal (6): conceal [Auerheim] to=Auerheim · conceal [Oastad province] to=Oastad province · conceal [Grauwald province] to=Grauwald province ...
+- open_case (5): open_case [Almud Almqvist] to=Almud Almqvist · open_case [Inge Baralta] to=Inge Baralta · open_case [Lisbeth Ehrenwall] to=Lisbeth Ehrenwall ...
+- requisition (5): requisition [Sigurdshelm] kind=grain, amount=46, to=Sigurdshelm · requisition [Geirsvik] kind=grain, amount=46, to=Geirsvik · requisition [Yrnastead] kind=grain, amount=46, to=Yrnastead ...
+- establish (4): establish [Grauwald province] · establish [Oastad province] · establish [Halvardshelm province] ...
+- dispatch (4): dispatch [Njal Torberg] dest=the croft at Skogheim · dispatch [Björn Holdar] dest=the precinct at Sigurdshelm · dispatch [Ingrid Stenskald] dest=the croft at Skogheim ...
+- warrant (4): warrant [Theodor Kreutz] to=Njal Torberg · warrant [Theodor Kreutz] to=the guard of the Duke of Varfell · warrant [Theodor Kreutz] to=Björn Holdar ...
+- oblige (4): oblige [the Duke of Varfell]  · oblige [the Senior Jarl of the Western Highlands] effort=2 · oblige [the Military Jarl] effort=2 ...
+- research (4): research [a paper] to=a paper · research [the army paper (faction Varfell)] to=the army paper (faction Varfell) · research [a paper] to=a paper ...
+- evade / defy (3): evade / defy [a paper] to=a paper, issuer_seat=the King · evade / defy [a paper] to=a paper, issuer_seat=the King · evade / defy [a paper] to=a paper, issuer_seat=the King
+- construe (3): construe [a paper] to=a paper, issuer_seat=the King · construe [a paper] to=a paper, issuer_seat=the King · construe [a paper] to=a paper, issuer_seat=the King
+- comply (3): comply [a paper] to=a paper, issuer_seat=the King · comply [a paper] to=a paper, issuer_seat=the King · comply [a paper] to=a paper, issuer_seat=the King
+- examine (3): examine [the seam at Holzbrück] site=the seam at Holzbrück, to=the seam at Holzbrück · examine [the harbour at Saltbrück] site=the harbour at Saltbrück, to=the harbour at Saltbrück · examine [the garrison at Holzbrück] site=the garrison at Holzbrück, to=the garrison at Holzbrück
+- utter (3): utter [Maret Uln] to=Maret Uln, mood=HOLDS, cites=['bca14b853389f4e5', '0af84a079c3fbf8a', '9289cc12c3038086'] · utter [Auerheim] to=Auerheim, mood=HOLDS, cites=['b13819effd15eeaa'] · utter [Sigurdshelm province] to=Sigurdshelm province, mood=HOLDS, cites=['c_held_p_npc_052_terr_T12']
+- create_record (3): create_record [Auerheim] to=Auerheim · create_record [Sigurdshelm province] to=Sigurdshelm province · create_record [Maret Uln] to=Maret Uln
+- petition (2): petition [Almud Almqvist] to=Inge Baralta, from=Holzbrück · petition [Inge Baralta] to=Uta Falkenrath, from=Holzbrück
+- seize_place (1): seize_place [Gransol] to=Gransol
+- surveil (1): surveil [Holzbrück] to=Holzbrück
+- recruit (1): recruit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- order_unit (1): order_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- forgive (1): forgive [Maret Uln] to=Maret Uln
+- form_unit (1): form_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- raze (1): raze [Gransol] to=Gransol
+- survey (1): survey [Auerheim] to=Auerheim
+
+**Picked:**
+- row 182: declare [Valorsmark] to=Valorsmark (odds None) — declare war
+- row 1204: declare [Hafenmark] to=Hafenmark (odds None) — declare war
+- row 9: march [the Altonian seat] to=the Altonian seat (odds None) — march
+- row 10: march [Aschenbach] to=Aschenbach (odds None) — march
+- row 62: seize_place [Gransol] to=Gransol (odds 0.5599901005393532) — seize land
+
+## Stop 9: season 3, stretch 2 of 5 (days 19-36)
+
+Why the game stopped here: something can no longer happen ['declare', 'Valorsmark', ['Valorsmark', 'Valorsmark']]; something can no longer happen ['declare', 'Hafenmark', ['Hafenmark', 'Hafenmark']]; something can no longer happen 6297bc4922342b8f
+Question put to the seat: source `claim_landed`, about 102951a4bcd96a49, naming Arne Himlensendt
+Question put to the seat: source `claim_landed`, about 8f512697b3681ccf, naming Björn Holdar, Varfell, Auerheim, Halvardshelm province, Sigurdshelm province, Oastad province
+Question put to the seat: source `claim_landed`, about b6dc12c8d24f7ae7, naming Maret Uln, Varfell, Auerheim, Halvardshelm province, Sigurdshelm province, Oastad province
+Body 1000, budget 4.
+
+**What became of what was chosen before:**
+- {"verb": "declare", "key": "Valorsmark", "about": ["Valorsmark", "Valorsmark"], "fate": "refused", "why": {"outcomes": [{"kind": "declare.refused", "heard": [["Valorsmark", "declare.refused", true], ["Valorsmark", "exists:Proposition", 1]]}]}}
+- {"verb": "declare", "key": "Hafenmark", "about": ["Hafenmark", "Hafenmark"], "fate": "refused", "why": {"outcomes": [{"kind": "declare.refused", "heard": [["Hafenmark", "declare.refused", true], ["Hafenmark", "exists:Proposition", 1]]}]}}
+- {"verb": "march", "key": "the Altonian seat", "about": ["the Altonian seat", "the Altonian seat"], "fate": "ran", "why": {"outcomes": [{"kind": "march.declared", "degree": "Declared"}, {"kind": "field.unopposed", "degree": "Unopposed"}, {"kind": "army.arrived", "degree": "Unopposed"}]}}
+- {"verb": "march", "key": "Aschenbach", "about": ["Aschenbach", "Aschenbach"], "fate": "waited", "why": {"reason": "not_begun"}}
+- {"verb": "seize_place", "key": "Gransol", "about": ["Gransol", "Gransol"], "fate": "waited", "why": {"reason": "not_begun"}}
+
+**News since the last stop:** 123 claims: seen ×34, duty.lapsed ×22, stores:grain ×15, matter.docketed ×7, date.scheduled ×7, petition.filed ×6, stores.changed ×5, body ×5, content:petition ×3, tenure.closed ×2, held_by ×2, yield.taken ×2
+  - the army paper (faction Varfell): term.matured = True (firsthand)
+  - the army paper (faction Varfell): seen = {'stratum': None, 'marks': None, 'who': None, 'why': '59bf45210802cb39'} (firsthand)
+  - Arnlod Olafsson: duty.lapsed = True (told_by)
+  - 005406a18645a1f3: duty.lapsed = True (told_by)
+  - 005406a18645a1f3: seen = {'stratum': None, 'marks': None, 'who': None, 'why': None} (told_by)
+  - Lisbeth Ehrenwall: tenure.closed = True (told_by)
+  - the Riskbreaker Commander: tenure.closed = True (told_by)
+  - Lisbeth Ehrenwall: seen = {'stratum': None, 'marks': None, 'who': None, 'why': None} (told_by)
+  - Maret Uln: duty.lapsed = True (told_by)
+  - 1926cc83cfd4e567: duty.lapsed = True (told_by)
+Calendar: [{"mark": "asked", "what": "declare", "subject": "Hafenmark", "with": "Hafenmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "declare", "subject": "Valorsmark", "with": "Valorsmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "form_unit", "subject": "army_fac_varfell_0", "with": "army_fac_varfell_0", "from": [0, 2], "until": null}, {"mark": "own", "what": "march", "s
+Letters and orders out: [{"act": "9248ccf4058ee9ec", "verb": "declare", "form": "wrote", "to": "Hafenmark", "subject": "Hafenmark", "sent": [0, 1], "word": null}, {"act": "b8fcc0e310769caa", "verb": "declare", "form": "wrote", "to": "Valorsmark", "subject": "Valorsmark", "sent": [0, 1], "word": null}, {"act": "5d24311b8869d855", "verb": "form_unit", "form": "order", "to": "army_fac_varfell_0", "subject": "army_fac_varfell_0", "sent": [0, 2], "word": null}, {"act": "98d28b1ec4ea6b5d", "verb": "recruit", "form": "order",
+
+**Offered:** 1678 rows. By verb: covenant 928, issue 392, convene 52, surrender 52, move 41, march 32, train 24, migrate 23, commit 15, declare 15, forge 11, retain 9, tie 9, revoke 8, interview 8, open_case 5, requisition 5, release 5, establish 4, dispatch 4, warrant 4, oblige 4, research 4, evade / defy 3, construe 3, comply 3, seize_place 2, examine 2, raze 2, capture 1, utter 1, conceal 1, recruit 1, order_unit 1, form_unit 1, survey 1, surveil 1, create_record 1
+- covenant (928): covenant [Valorsmark] to=Inge Baralta, form=homage · covenant [Valorsmark] to=Inge Baralta, form=farm · covenant [Valorsmark] to=Inge Baralta, form=tribute ...
+- issue (392): issue [Altonia] to=Ingrid Stenskald · issue [Altonia] to=Ingrid Stenskald, form=land_grant · issue [Altonia] to=Ingrid Stenskald, form=march ...
+- convene (52): convene [the Duchy of Varfell] · convene [Holzbrück] · convene [Sigurdshelm province] ...
+- surrender (52): surrender [Halvarshelm Town] to=Halvarshelm Town · surrender [Ehrenfeld province] to=Ehrenfeld province · surrender [Gelbgrund] to=Gelbgrund ...
+- move (41): move [Niedersol] to=Niedersol · move [Nordhain] to=Nordhain · move [Sundfjord] to=Sundfjord ...
+- march (32): march [Valorsplatz province] to=Valorsplatz province · march [Holzbrück] to=Holzbrück · march [the Altonian seat] to=the Altonian seat ...
+- train (24): train [Carin Vedel] to=Carin Vedel, kind=inquiry · train [Carin Vedel] to=Carin Vedel, kind=argue · train [Carin Vedel] to=Carin Vedel, kind=arms ...
+- migrate (23): migrate [the court at Valorsplatz] to=the court at Valorsplatz · migrate [Grauwald] to=Grauwald · migrate [Halvarshelm Town] to=Halvarshelm Town ...
+- commit (15): commit [plot:p_npc_013:off_restoration_leader] to=plot:p_npc_013:off_restoration_leader · commit [Altonia] to=Altonia · commit [Schoenland] to=Schoenland ...
+- declare (15): declare [Valorsmark] to=Valorsmark · declare [a sworn word] to=a sworn word · declare [a sworn word] to=a sworn word ...
+- forge (11): forge [the dispensation paper (terms the Duchy of Varfell)] to=Maret Uln · forge [the dispensation paper (terms the Duchy of Varfell)] to=Peder Almstedt · forge [the dispensation paper (terms the Duchy of Varfell)] to=Njal Torberg ...
+- retain (9): retain [Njal Torberg] to=Njal Torberg · retain [Björn Holdar] to=Björn Holdar · retain [Nessa Grindvold] to=Nessa Grindvold ...
+- tie (9): tie [the guard of the Duke of Varfell] to=the guard of the Duke of Varfell · tie [Carin Vedel] to=Carin Vedel · tie [Njal Torberg] to=Njal Torberg ...
+- revoke (8): revoke [off_lord_terr_T7] · revoke [off_lord_terr_T14] · revoke [off_lord_terr_T3] ...
+- interview (8): interview [Hedda Kronvald] to=Hedda Kronvald, questioning=press, on=Arne Himlensendt · interview [Arne Himlensendt] to=Arne Himlensendt, questioning=press, on=Arne Himlensendt · interview [Hedda Kronvald] to=Hedda Kronvald, questioning=calm, on=Arne Himlensendt ...
+- open_case (5): open_case [Almud Almqvist] to=Almud Almqvist · open_case [Inge Baralta] to=Inge Baralta · open_case [Lisbeth Ehrenwall] to=Lisbeth Ehrenwall ...
+- requisition (5): requisition [Sigurdshelm] kind=grain, amount=61, to=Sigurdshelm · requisition [Geirsvik] kind=grain, amount=52, to=Geirsvik · requisition [Yrnastead] kind=grain, amount=61, to=Yrnastead ...
+- release (5): release [the OUGHT word 'Oastad province Varfell holds Oastad, its gate to Askeheim Varfell'] · release [a sworn word] · release [a sworn word] ...
+- establish (4): establish [Grauwald province] · establish [Oastad province] · establish [Halvardshelm province] ...
+- dispatch (4): dispatch [Njal Torberg] dest=the croft at Skogheim · dispatch [Björn Holdar] dest=the precinct at Sigurdshelm · dispatch [Ingrid Stenskald] dest=the croft at Skogheim ...
+- warrant (4): warrant [Theodor Kreutz] to=Njal Torberg · warrant [Theodor Kreutz] to=the guard of the Duke of Varfell · warrant [Theodor Kreutz] to=Björn Holdar ...
+- oblige (4): oblige [the Senior Jarl of the Western Highlands]  · oblige [the Military Jarl]  · oblige [the Duke of Varfell]  ...
+- research (4): research [a paper] to=a paper · research [the army paper (faction Varfell)] to=the army paper (faction Varfell) · research [a paper] to=a paper ...
+- evade / defy (3): evade / defy [a paper] to=a paper, issuer_seat=the King · evade / defy [a paper] to=a paper, issuer_seat=the King · evade / defy [a paper] to=a paper, issuer_seat=the King
+- construe (3): construe [a paper] to=a paper, issuer_seat=the King · construe [a paper] to=a paper, issuer_seat=the King · construe [a paper] to=a paper, issuer_seat=the King
+- comply (3): comply [a paper] to=a paper, issuer_seat=the King · comply [a paper] to=a paper, issuer_seat=the King · comply [a paper] to=a paper, issuer_seat=the King
+- seize_place (2): seize_place [the Altonian seat] to=the Altonian seat · seize_place [Gransol] to=Gransol
+- examine (2): examine [the seam at Holzbrück] site=the seam at Holzbrück, to=the seam at Holzbrück · examine [the harbour at Saltbrück] site=the harbour at Saltbrück, to=the harbour at Saltbrück
+- raze (2): raze [the Altonian seat] to=the Altonian seat · raze [Gransol] to=Gransol
+- capture (1): capture [Hedda Kronvald] to=Hedda Kronvald, context=war
+- utter (1): utter [Arne Himlensendt] to=Arne Himlensendt, mood=HOLDS, cites=['c_seat_p_npc_052_off_confessor_0']
+- conceal (1): conceal [Arne Himlensendt] to=Arne Himlensendt
+- recruit (1): recruit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- order_unit (1): order_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- form_unit (1): form_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- survey (1): survey [Arne Himlensendt] to=Arne Himlensendt
+- surveil (1): surveil [the Altonian seat] to=the Altonian seat
+- create_record (1): create_record [Arne Himlensendt] to=Arne Himlensendt
+
+**Picked:**
+- row 80: declare [Valorsmark] to=Valorsmark (odds None) — declare war
+- row 826: declare [Hafenmark] to=Hafenmark (odds None) — declare war
+- row 9: march [Stillhelm province] to=Stillhelm province (odds None) — march
+- row 10: march [Valorsplatz] to=Valorsplatz (odds None) — march
+
+## Stop 10: season 4, stretch 1 of 5 (days 1-18)
+
+Why the game stopped here: a season opens
+Question put to the seat: source `claim_landed`, about 102951a4bcd96a49, naming Arne Himlensendt
+Question put to the seat: source `claim_landed`, about 8f512697b3681ccf, naming Björn Holdar, Varfell, Auerheim, Halvardshelm province, Sigurdshelm province, Oastad province
+Question put to the seat: source `claim_landed`, about b6dc12c8d24f7ae7, naming Maret Uln, Varfell, Auerheim, Halvardshelm province, Sigurdshelm province, Oastad province
+Body 1000, budget 5.
+
+**What became of what was chosen before:**
+- {"verb": "march", "key": "Stillhelm province", "about": ["Stillhelm province", "Stillhelm province"], "fate": "ran", "why": {"outcomes": [{"kind": "march.declared", "degree": "Declared"}, {"kind": "field.unopposed", "degree": "Unopposed"}, {"kind": "army.arrived", "degree": "Unopposed"}]}}
+- {"verb": "march", "key": "Valorsplatz", "about": ["Valorsplatz", "Valorsplatz"], "fate": "ran", "why": {"outcomes": [{"kind": "march.declared", "degree": "Declared"}, {"kind": "field.unopposed", "degree": "Unopposed"}, {"kind": "army.arrived", "degree": "Unopposed"}]}}
+- {"verb": "declare", "key": "Valorsmark", "about": ["Valorsmark", "Valorsmark"], "fate": "waited", "why": {"reason": "not_begun"}}
+- {"verb": "declare", "key": "Hafenmark", "about": ["Hafenmark", "Hafenmark"], "fate": "waited", "why": {"reason": "not_begun"}}
+
+**News since the last stop:** 39 claims: seen ×13, pursuit.moved ×5, exists:Rung ×3, march.declared ×2, field.unopposed ×2, at ×2, stores:grain ×2, held_by ×2, army.arrived ×2, commitment.ended ×2, tenure.closed ×1, march.refused ×1
+  - Stillhelm province: march.declared = True (firsthand, by Magnus Vaynard)
+  - Stillhelm province: exists:Rung = 1 (firsthand, by Magnus Vaynard)
+  - the Altonian seat: seen = {'stratum': 'contested_physical', 'marks': ['southern_einhir', 'Duke'], 'who': 'Magnus Vay (firsthand, by Magnus Vaynard)
+  - Magnus Vaynard: field.unopposed = True (firsthand, by Magnus Vaynard)
+  - Magnus Vaynard: at = Stillhelm province (firsthand, by Magnus Vaynard)
+  - Stillhelm province: stores:grain = 0 (firsthand, by Magnus Vaynard)
+  - Magnus Vaynard: seen = {'stratum': 'contested_physical', 'marks': ['southern_einhir', 'Duke'], 'who': 'Magnus Vay (firsthand, by Magnus Vaynard)
+  - Magnus Vaynard: army.arrived = True (firsthand, by Magnus Vaynard)
+  - Magnus Vaynard: seen = {'stratum': 'contested_physical', 'marks': ['southern_einhir', 'Duke'], 'who': 'Magnus Vay (firsthand, by Magnus Vaynard)
+  - Aldric Tormann: pursuit.moved = True (told_by)
+Calendar: [{"mark": "asked", "what": "declare", "subject": "Hafenmark", "with": "Hafenmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "declare", "subject": "Valorsmark", "with": "Valorsmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "form_unit", "subject": "army_fac_varfell_0", "with": "army_fac_varfell_0", "from": [0, 2], "until": null}, {"mark": "own", "what": "declare", 
+Letters and orders out: [{"act": "9248ccf4058ee9ec", "verb": "declare", "form": "wrote", "to": "Hafenmark", "subject": "Hafenmark", "sent": [0, 1], "word": null}, {"act": "b8fcc0e310769caa", "verb": "declare", "form": "wrote", "to": "Valorsmark", "subject": "Valorsmark", "sent": [0, 1], "word": null}, {"act": "5d24311b8869d855", "verb": "form_unit", "form": "order", "to": "army_fac_varfell_0", "subject": "army_fac_varfell_0", "sent": [0, 2], "word": null}, {"act": "98d28b1ec4ea6b5d", "verb": "recruit", "form": "order",
+
+**Offered:** 1680 rows. By verb: covenant 928, issue 392, convene 52, surrender 52, move 41, march 33, migrate 24, train 24, commit 15, declare 15, forge 11, exchange 11, retain 9, tie 9, revoke 8, interview 8, open_case 5, requisition 5, release 5, dispatch 4, establish 4, warrant 4, oblige 4, examine 4, seize_place 1, capture 1, form_unit 1, recruit 1, utter 1, conceal 1, survey 1, raze 1, surveil 1, order_unit 1, research 1, create_record 1, petition 1
+- covenant (928): covenant [a sworn word] to=Njal Torberg, form=homage · covenant [a sworn word] to=Njal Torberg, form=farm · covenant [a sworn word] to=Njal Torberg, form=tribute ...
+- issue (392): issue [a sworn word] to=the guard of the Duke of Varfell · issue [a sworn word] to=the guard of the Duke of Varfell, form=land_grant · issue [a sworn word] to=the guard of the Duke of Varfell, form=march ...
+- convene (52): convene [the Duchy of Varfell] · convene [Ehrenfeld] · convene [Aschenbach] ...
+- surrender (52): surrender [Kronmark] to=Kronmark · surrender [Skogheim] to=Skogheim · surrender [Kronmark province] to=Kronmark province ...
+- move (41): move [Ehrenfeld] to=Ehrenfeld · move [Saatfeld] to=Saatfeld · move [Valorsplatz] to=Valorsplatz ...
+- march (33): march [Saatfeld] to=Saatfeld · march [Gransol province] to=Gransol province · march [Valorsplatz province] to=Valorsplatz province ...
+- migrate (24): migrate [Salgrund] to=Salgrund · migrate [Erntehof] to=Erntehof · migrate [the court at Valorsplatz] to=the court at Valorsplatz ...
+- train (24): train [Nessa Grindvold] to=Nessa Grindvold, kind=inquiry · train [Nessa Grindvold] to=Nessa Grindvold, kind=argue · train [Nessa Grindvold] to=Nessa Grindvold, kind=arms ...
+- commit (15): commit [a sworn word] to=a sworn word · commit [a sworn word] to=a sworn word · commit [Church Of Solmund] to=Church Of Solmund ...
+- declare (15): declare [Restoration Movement] to=Restoration Movement · declare [Altonia] to=Altonia · declare [a sworn word] to=a sworn word ...
+- forge (11): forge [the dispensation paper (terms the Duchy of Varfell)] to=Björn Holdar · forge [the dispensation paper (terms the Duchy of Varfell)] to=Peder Almstedt · forge [the dispensation paper (terms the Duchy of Varfell)] to=Almud Almqvist ...
+- exchange (11): exchange [Sigurdshelm province] from=Valorsplatz, kind=grain, amount=1, to=Sigurdshelm province, return_kind=s · exchange [Geirsvik] from=Valorsplatz, kind=grain, amount=1, to=Geirsvik, return_kind=salt, return_amount=1 · exchange [Yrnastead] from=Valorsplatz, kind=grain, amount=1, to=Yrnastead, return_kind=salt, return_amount=1 ...
+- retain (9): retain [Ingrid Stenskald] to=Ingrid Stenskald · retain [Carin Vedel] to=Carin Vedel · retain [Björn Holdar] to=Björn Holdar ...
+- tie (9): tie [Nessa Grindvold] to=Nessa Grindvold · tie [Carin Vedel] to=Carin Vedel · tie [Ingrid Stenskald] to=Ingrid Stenskald ...
+- revoke (8): revoke [off_lord_terr_T7] · revoke [off_lord_terr_T14] · revoke [off_lord_terr_T5] ...
+- interview (8): interview [Hedda Kronvald] to=Hedda Kronvald, questioning=press, on=Arne Himlensendt · interview [Arne Himlensendt] to=Arne Himlensendt, questioning=press, on=Arne Himlensendt · interview [Nessa Grindvold] to=Nessa Grindvold, questioning=press, on=Arne Himlensendt ...
+- open_case (5): open_case [Almud Almqvist] to=Almud Almqvist · open_case [Inge Baralta] to=Inge Baralta · open_case [Lisbeth Ehrenwall] to=Lisbeth Ehrenwall ...
+- requisition (5): requisition [Sigurdshelm] kind=grain, amount=61, to=Sigurdshelm · requisition [Geirsvik] kind=grain, amount=52, to=Geirsvik · requisition [Halvardshelm] kind=grain, amount=61, to=Halvardshelm ...
+- release (5): release [the OUGHT word 'Askeheim province Varfell holds the Southernmost dominion -- Askeheim, the region the · release [a sworn word] · release [the OUGHT word 'Arne Himlensendt Expel the Church and the Altonian residue from the peninsula True'] ...
+- dispatch (4): dispatch [Njal Torberg] dest=the croft at Skogheim · dispatch [Ingrid Stenskald] dest=the croft at Skogheim · dispatch [Björn Holdar] dest=the precinct at Sigurdshelm ...
+- establish (4): establish [Halvardshelm province] · establish [Grauwald province] · establish [Oastad province] ...
+- warrant (4): warrant [Theodor Kreutz] to=Björn Holdar · warrant [Theodor Kreutz] to=the guard of the Duke of Varfell · warrant [Theodor Kreutz] to=Njal Torberg ...
+- oblige (4): oblige [the Duke of Varfell]  · oblige [the Skald-Chief]  · oblige [the Military Jarl]  ...
+- examine (4): examine [the seam at Holzbrück] site=the seam at Holzbrück, to=the seam at Holzbrück · examine [the garrison at Valorsplatz] site=the garrison at Valorsplatz, to=the garrison at Valorsplatz · examine [the harbour at Saltbrück] site=the harbour at Saltbrück, to=the harbour at Saltbrück ...
+- seize_place (1): seize_place [Valorsplatz] to=Valorsplatz
+- capture (1): capture [Hedda Kronvald] to=Hedda Kronvald, context=war
+- form_unit (1): form_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- recruit (1): recruit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- utter (1): utter [Arne Himlensendt] to=Arne Himlensendt, mood=HOLDS, cites=['c_seat_p_npc_052_off_confessor_0']
+- conceal (1): conceal [Arne Himlensendt] to=Arne Himlensendt
+- survey (1): survey [Arne Himlensendt] to=Arne Himlensendt
+- raze (1): raze [Valorsplatz] to=Valorsplatz
+- surveil (1): surveil [Valorsplatz] to=Valorsplatz
+- order_unit (1): order_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- research (1): research [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- create_record (1): create_record [Arne Himlensendt] to=Arne Himlensendt
+- petition (1): petition [Almud Almqvist] to=Wilhelm Voss, from=Valorsplatz
+
+**Picked:**
+- row 280: declare [Hafenmark] to=Hafenmark (odds None) — declare war
+- row 870: declare [Valorsmark] to=Valorsmark (odds None) — declare war
+- row 1: march [Saatfeld] to=Saatfeld (odds None) — march
+- row 4: march [Erzbach] to=Erzbach (odds None) — march
+- row 53: seize_place [Valorsplatz] to=Valorsplatz (odds 0.5599901005393532) — seize land
+
+## Stop 11: season 4, stretch 3 of 5 (days 37-54)
+
+Why the game stopped here: something can no longer happen ['declare', 'Hafenmark', ['Hafenmark', 'Hafenmark']]; something can no longer happen ['declare', 'Valorsmark', ['Valorsmark', 'Valorsmark']]; something can no longer happen efa368a68fbc6b7e
+Question put to the seat: source `claim_landed`, about 5957bfeabd99d590, naming Björn Holdar, Varfell, Auerheim, Halvardshelm province, Sigurdshelm province, Oastad province
+Question put to the seat: source `claim_landed`, about 017b0b418841ef64, naming Auerheim
+Question put to the seat: source `claim_landed`, about 03655b506dca5c1b, naming Saatfeld
+Body 1000, budget 4.
+
+**What became of what was chosen before:**
+- {"verb": "declare", "key": "Hafenmark", "about": ["Hafenmark", "Hafenmark"], "fate": "refused", "why": {"outcomes": [{"kind": "declare.refused", "heard": [["Hafenmark", "declare.refused", true], ["Hafenmark", "exists:Proposition", 1]]}]}}
+- {"verb": "declare", "key": "Valorsmark", "about": ["Valorsmark", "Valorsmark"], "fate": "refused", "why": {"outcomes": [{"kind": "declare.refused", "heard": [["Valorsmark", "declare.refused", true], ["Valorsmark", "exists:Proposition", 1]]}]}}
+- {"verb": "march", "key": "Saatfeld", "about": ["Saatfeld", "Saatfeld"], "fate": "ran", "why": {"outcomes": [{"kind": "march.declared", "degree": "Declared"}, {"kind": "field.unopposed", "degree": "Unopposed"}, {"kind": "army.arrived", "degree": "Unopposed"}]}}
+- {"verb": "march", "key": "Erzbach", "about": ["Erzbach", "Erzbach"], "fate": "waited", "why": {"reason": "not_begun"}}
+- {"verb": "seize_place", "key": "Valorsplatz", "about": ["Valorsplatz", "Valorsplatz"], "fate": "waited", "why": {"reason": "not_offered"}}
+
+**News since the last stop:** 147 claims: seen ×38, tenure.closed ×17, stores:grain ×13, commitment.ended ×12, duty.lapsed ×10, body ×9, date.scheduled ×9, stores.changed ×7, petition.filed ×4, matter.docketed ×3, pursuit.moved ×3, shortfall:grain ×2
+  - Auerheim: card.drawn = True (told_by)
+  - Auerheim: card:card_storm_on_the_quay = True (told_by)
+  - Auerheim: seen = {'stratum': None, 'marks': None, 'who': None, 'why': None} (told_by)
+  - the army paper (faction Varfell): term.matured = True (firsthand)
+  - the army paper (faction Varfell): seen = {'stratum': None, 'marks': None, 'who': None, 'why': None} (firsthand)
+  - Olaf Geirson: duty.lapsed = True (told_by)
+  - a paper: duty.lapsed = True (told_by)
+  - Olaf Geirson: seen = {'stratum': None, 'marks': None, 'who': None, 'why': None} (told_by)
+  - Annalie Reichard: duty.lapsed = True (told_by)
+  - a paper: duty.lapsed = True (told_by)
+Calendar: [{"mark": "asked", "what": "declare", "subject": "Hafenmark", "with": "Hafenmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "declare", "subject": "Valorsmark", "with": "Valorsmark", "from": [0, 1], "until": null}, {"mark": "asked", "what": "form_unit", "subject": "army_fac_varfell_0", "with": "army_fac_varfell_0", "from": [0, 2], "until": null}, {"mark": "own", "what": "march", "s
+Letters and orders out: [{"act": "9248ccf4058ee9ec", "verb": "declare", "form": "wrote", "to": "Hafenmark", "subject": "Hafenmark", "sent": [0, 1], "word": null}, {"act": "b8fcc0e310769caa", "verb": "declare", "form": "wrote", "to": "Valorsmark", "subject": "Valorsmark", "sent": [0, 1], "word": null}, {"act": "5d24311b8869d855", "verb": "form_unit", "form": "order", "to": "army_fac_varfell_0", "subject": "army_fac_varfell_0", "sent": [0, 2], "word": null}, {"act": "98d28b1ec4ea6b5d", "verb": "recruit", "form": "order",
+
+**Offered:** 1900 rows. By verb: covenant 1077, issue 420, convene 52, surrender 52, move 41, march 33, train 30, migrate 26, commit 16, declare 16, forge 12, exchange 12, release 11, interview 10, retain 10, tie 10, revoke 8, warrant 8, conceal 7, open_case 5, requisition 5, examine 5, dispatch 4, establish 4, oblige 4, create_record 4, capture 3, utter 3, survey 3, petition 2, seize_place 1, form_unit 1, recruit 1, surveil 1, raze 1, order_unit 1, research 1
+- covenant (1077): covenant [a sworn word] to=Njal Torberg, form=homage · covenant [a sworn word] to=Njal Torberg, form=farm · covenant [a sworn word] to=Njal Torberg, form=tribute ...
+- issue (420): issue [a sworn word] to=the guard of the Duke of Varfell · issue [a sworn word] to=the guard of the Duke of Varfell, form=land_grant · issue [a sworn word] to=the guard of the Duke of Varfell, form=march ...
+- convene (52): convene [the Duchy of Varfell] · convene [Ehrenfeld] · convene [Aschenbach] ...
+- surrender (52): surrender [Kronmark] to=Kronmark · surrender [Skogheim] to=Skogheim · surrender [Kronmark province] to=Kronmark province ...
+- move (41): move [Ehrenfeld] to=Ehrenfeld · move [Saatfeld] to=Saatfeld · move [Valorsplatz] to=Valorsplatz ...
+- march (33): march [Saatfeld] to=Saatfeld · march [Gransol province] to=Gransol province · march [Valorsplatz province] to=Valorsplatz province ...
+- train (30): train [Nessa Grindvold] to=Nessa Grindvold, kind=inquiry · train [Nessa Grindvold] to=Nessa Grindvold, kind=argue · train [Nessa Grindvold] to=Nessa Grindvold, kind=arms ...
+- migrate (26): migrate [Salgrund] to=Salgrund · migrate [Erntehof] to=Erntehof · migrate [the court at Valorsplatz] to=the court at Valorsplatz ...
+- commit (16): commit [a sworn word] to=a sworn word · commit [a sworn word] to=a sworn word · commit [Church Of Solmund] to=Church Of Solmund ...
+- declare (16): declare [Restoration Movement] to=Restoration Movement · declare [Altonia] to=Altonia · declare [a sworn word] to=a sworn word ...
+- forge (12): forge [the dispensation paper (terms the Duchy of Varfell)] to=Björn Holdar · forge [the dispensation paper (terms the Duchy of Varfell)] to=Peder Almstedt · forge [the dispensation paper (terms the Duchy of Varfell)] to=Almud Almqvist ...
+- exchange (12): exchange [Sigurdshelm province] from=Saatfeld, kind=grain, amount=1, to=Sigurdshelm province, return_kind=salt · exchange [Geirsvik] from=Saatfeld, kind=grain, amount=1, to=Geirsvik, return_kind=salt, return_amount=1 · exchange [Yrnastead] from=Saatfeld, kind=grain, amount=1, to=Yrnastead, return_kind=salt, return_amount=1 ...
+- release (11): release [Oastad province] · release [Grauwald province] · release [Sigurdshelm province] ...
+- interview (10): interview [Hedda Kronvald] to=Hedda Kronvald, questioning=press, on=Björn Holdar · interview [Hedda Kronvald] to=Hedda Kronvald, questioning=calm, on=Björn Holdar · interview [Nessa Grindvold] to=Nessa Grindvold, questioning=press, on=Björn Holdar ...
+- retain (10): retain [Ingrid Stenskald] to=Ingrid Stenskald · retain [Carin Vedel] to=Carin Vedel · retain [Björn Holdar] to=Björn Holdar ...
+- tie (10): tie [Torben Almqvist] to=Torben Almqvist · tie [Nessa Grindvold] to=Nessa Grindvold · tie [Carin Vedel] to=Carin Vedel ...
+- revoke (8): revoke [off_lord_terr_T7] · revoke [off_lord_terr_T14] · revoke [off_lord_terr_T5] ...
+- warrant (8): warrant [Carin Vedel] to=Ingrid Stenskald · warrant [Carin Vedel] to=the guard of the Duke of Varfell · warrant [Carin Vedel] to=Björn Holdar ...
+- conceal (7): conceal [Grauwald province] to=Grauwald province · conceal [Sigurdshelm province] to=Sigurdshelm province · conceal [Halvardshelm province] to=Halvardshelm province ...
+- open_case (5): open_case [Almud Almqvist] to=Almud Almqvist · open_case [Inge Baralta] to=Inge Baralta · open_case [Lisbeth Ehrenwall] to=Lisbeth Ehrenwall ...
+- requisition (5): requisition [Sigurdshelm] kind=grain, amount=65, to=Sigurdshelm · requisition [Geirsvik] kind=grain, amount=50, to=Geirsvik · requisition [Halvardshelm] kind=grain, amount=49, to=Halvardshelm ...
+- examine (5): examine [the field at Saatfeld] site=the field at Saatfeld, to=the field at Saatfeld · examine [the seam at Holzbrück] site=the seam at Holzbrück, to=the seam at Holzbrück · examine [the garrison at Saatfeld] site=the garrison at Saatfeld, to=the garrison at Saatfeld ...
+- dispatch (4): dispatch [Njal Torberg] dest=the croft at Skogheim · dispatch [Ingrid Stenskald] dest=the croft at Skogheim · dispatch [Björn Holdar] dest=the precinct at Sigurdshelm ...
+- establish (4): establish [Halvardshelm province] · establish [Grauwald province] · establish [Oastad province] ...
+- oblige (4): oblige [the Duke of Varfell]  · oblige [the Skald-Chief]  · oblige [the Military Jarl]  ...
+- create_record (4): create_record [Sigurdshelm province] to=Sigurdshelm province · create_record [Björn Holdar] to=Björn Holdar · create_record [Varfell] to=Varfell ...
+- capture (3): capture [Hedda Kronvald] to=Hedda Kronvald, context=war · capture [Torben Almqvist] to=Torben Almqvist, context=war · capture [Elske Almqvist] to=Elske Almqvist, context=war
+- utter (3): utter [Auerheim] to=Auerheim, mood=HOLDS, cites=['b13819effd15eeaa'] · utter [Sigurdshelm province] to=Sigurdshelm province, mood=HOLDS, cites=['3df7efc74aa3b31b', '4f224407809897c8 · utter [Varfell] to=Varfell, mood=HOLDS, cites=['c_creed_p_npc_052_fac_varfell_0']
+- survey (3): survey [Varfell] to=Varfell · survey [Auerheim] to=Auerheim · survey [Björn Holdar] to=Björn Holdar
+- petition (2): petition [Lenneth Almqvist] to=Almud Almqvist, from=Saatfeld · petition [Almud Almqvist] to=Lenneth Almqvist, from=Saatfeld
+- seize_place (1): seize_place [Gransol] to=Gransol
+- form_unit (1): form_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- recruit (1): recruit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- surveil (1): surveil [Saatfeld] to=Saatfeld
+- raze (1): raze [Gransol] to=Gransol
+- order_unit (1): order_unit [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+- research (1): research [the army paper (faction Varfell)] to=the army paper (faction Varfell)
+Withheld: [{"verb": "utter", "subject": "Björn Holdar", "unmet": "duty: his own faction's officer, and no grievance past the band"}]
+
+**Picked:**
+- row 303: declare [Hafenmark] to=Hafenmark (odds None) — declare war
+- row 980: declare [Valorsmark] to=Valorsmark (odds None) — declare war
+- row 6: march [Rendstad] to=Rendstad (odds None) — march
+- row 7: march [Lowenskyst Fortress] to=Lowenskyst Fortress (odds None) — march
+
+## End of the run
+
+Stops with a choice: 11. Stretches that ran on without stopping: 4. Approaches made to the seat: 0. Content hash 52eab55016913f7818446399449aa38f.
+
+Last word on the picks:
+- {"verb": "march", "key": "Rendstad", "about": ["Rendstad", "Rendstad"], "fate": "ran", "why": {"outcomes": [{"kind": "march.declared", "degree": "Declared"}, {"kind": "field.unopposed", "degree": "Unopposed"}, {"kind": "army.arrived", "degree": "Unopposed"}]}}
+- {"verb": "march", "key": "Lowenskyst Fortress", "about": ["Lowenskyst Fortress", "Lowenskyst Fortress"], "fate": "refused", "why": {"outcomes": [{"kind": "march.refused", "heard": [["Lowenskyst Fortress", "march.refused", true], ["Lowenskyst Fortress", "exists:Rung", 1]]}]}}
+- {"verb": "declare", "key": "Hafenmark", "about": ["Hafenmark", "Hafenmark"], "fate": "waited", "why": {"reason": "not_begun"}}
+- {"verb": "declare", "key": "Valorsmark", "about": ["Valorsmark", "Valorsmark"], "fate": "waited", "why": {"reason": "not_begun"}}
+- {"verb": "seize_place", "key": "Valorsplatz", "about": ["Valorsplatz", "Valorsplatz"], "fate": "waited", "why": {"reason": "not_begun"}}
+
+News never shown at a stop (39 claims): seen ×9, tenure.closed ×8, commitment.ended ×4, exists:Rung ×3, petition.filed ×2, march.refused ×2, date.scheduled ×2, determine.refused ×1, march.declared ×1, pursuit.moved ×1
+
+## What the world records the seat did (read from the world after the run; the player is not shown this list)
+
+65 acts. For each: what the log shows came of it.
+
+- assign_troops ×19: assign_troops.refused
+- recruit ×10: levy.shirked [Failure]
+- declare ×7: declare.refused
+- march ×5: march.declared [Declared]; field.unopposed [Unopposed]; army.arrived [Unopposed]
+- recruit ×4: army.recruited [Partial]
+- march ×4: march.refused
+- recruit ×3: army.recruited [Success]
+- recruit ×3: army.recruited [Overwhelming]
+- march ×3: march.declared [Declared]; scar.taken; field.unopposed [Unopposed]; army.arrived [Unopposed]
+- form_unit ×2: unit.unformed [Failure]
+- create_record ×1: scar.taken; record.created [Success]
+- declare ×1: scar.healed; scar.taken; war.declared
+- declare ×1: war.declared
+- seize_place ×1: rung.seized [Success]
+- march ×1: scar.taken; march.declared [Declared]; field.unopposed [Unopposed]; army.arrived [Unopposed]
+
+Acts by others that name the seat in their operands: 203: interview ×68, forge ×45, conspire ×34, petition ×14, tie ×10, create_record ×8, train ×4, conceal ×3, covenant ×3, confer ×3, forgive ×3, issue ×2, dispatch ×2, retain ×2, utter ×2
+The seated person is alive at the end.
+Offices held at the end: Grauwald province, Halvardshelm province, Sigurdshelm province, Oastad province, the Duke of Varfell, the dispensation paper (terms the Duchy of Varfell), the army paper (faction Varfell), the war declared by Varfell on Hafenmark, the war declared by Varfell on Valorsmark, Auerheim
+Wars in the world: Varfell on Hafenmark (live=True); Varfell on Valorsmark (live=True); Löwenritter on Valorsmark (live=True); Altonia on Varfell (live=True); Altonia on Guilds (live=True); Hafenmark on Guilds (live=True)
+
+Totals of picks by verb: declare 22, march 17, seize_place 4, recruit 1, form_unit 1
+Fates reported back: waited 18, ran 13, refused 10
+Wall time 1059s.
+
+**Correction to the list above:** 40 acts of this person were written into the world when it was built (day 0: recruit ×19, assign_troops ×19, create_record ×1, form_unit ×1); they were not chosen in this run and should be taken off the counts above.

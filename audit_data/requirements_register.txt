@@ -1,0 +1,12 @@
+THE NINE (9 rows, ruled Jordan, 2026-09-05, ED-IN-0204)
+  met 3 · not_met 1 · partial 5
+    R-01  partial  2 of 3 conjuncts  tree e519894b427153dbd6ad64b3fb75a3ecdfc863cb (main 191d1e9d, S-R05's close; python 3.11)
+    R-02  met  2 of 2 conjuncts  tree e519894b427153dbd6ad64b3fb75a3ecdfc863cb (main 191d1e9d, S-R05's close; python 3.11)
+    R-03  met  3 of 3 conjuncts  tree e519894b427153dbd6ad64b3fb75a3ecdfc863cb (main 191d1e9d, S-R05's close; python 3.11)
+    R-04  partial  5 of 9 conjuncts  tree e519894b427153dbd6ad64b3fb75a3ecdfc863cb (main 191d1e9d, S-R05's close; python 3.11)
+    R-05  not_met  0 of 3 conjuncts  tree e519894b427153dbd6ad64b3fb75a3ecdfc863cb (main 191d1e9d, S-R05's close; python 3.11)
+    R-06  partial  2 of 3 conjuncts  tree e519894b427153dbd6ad64b3fb75a3ecdfc863cb (main 191d1e9d, S-R05's close; python 3.11)
+    R-07  partial  2 of 4 conjuncts  tree e519894b427153dbd6ad64b3fb75a3ecdfc863cb (main 191d1e9d, S-R05's close; python 3.11)
+    R-08  partial  2 of 3 conjuncts  tree e519894b427153dbd6ad64b3fb75a3ecdfc863cb (main 191d1e9d, S-R05's close; python 3.11)
+    R-09  met  5 of 5 conjuncts  tree e519894b427153dbd6ad64b3fb75a3ecdfc863cb (main 191d1e9d, S-R05's close; python 3.11)
+REQUIREMENTS: every row's status is supported by its conjuncts
