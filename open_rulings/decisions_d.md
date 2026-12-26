@@ -12,7 +12,7 @@ and thrown away; nothing here ships code. Times are processor time on this conta
 answers of November (`proposals/2026-11-12-subsystem-audit-suite/unified/DECISIONS_ANSWERED.md`). `X`, `C`, `O` and `M.D` numbers are
 calls made by the planning sessions of 24 December, not by Jordan, and may be changed
 (`proposals/2026-12-24-coordination/10_decisions.md`, `11_time.md`, `14_days_design.md`). "#813" is the pull request that brought in the
-ninety-day season.
+ninety-day season. Questions 13 to 15 were added by the coordinator after the first twelve were answered.
 
 ## The decisions in one table
 
@@ -30,6 +30,8 @@ ninety-day season.
 | 10 | Rooms or panels; the first screen | You will walk through places in the end, but start from a page showing the place you are in: who is there, what waits on you, your plan and Continue. A room is how a day spent about a place is drawn. | high on the order |
 | 11 | How long a season may take | After you press Continue the game is back within ten seconds, in season ten as in season one. The others choose while you decide, repeated sums go, hopeless options are not weighed. Nobody is made simpler and no news is dropped. | high on where the time goes; medium that it holds to season 10 |
 | 12 | The audit's "settled unless you object" | Ten lines checked: four stand, five stand with a correction, one is too narrow (everyone of name is asked before a march takes them, not only the lord). None contradicts a ruling. | high; medium on the two-season wait |
+| 13 | Threadwork: the time a working takes, and what the Leap risks | One day for each Leap, in person; a great working is several Leaps. You risk yourself, not your life: nothing in a sound place working with the grain; more where the place is torn, the work goes against the grain, the thing is large or you stay under. It stays held, as Jordan ruled; only "when" is left to them. | high on what is ruled and on a day; the sizes are unmeasured |
+| 14 | The player's turn: what to leave undone | The principle stands (Jordan's `A-48`); the scene generator does not. Three lists of real things: what waits on you, what calls for you, what you want. Each says what it costs; at the season's end you hear what came of those you let pass. | high for rulers; medium for people with no office, on whom little calls today |
 
 ---
 
@@ -566,7 +568,7 @@ drawn.*
 
 The journal, the map and the character sheet come next, then the first scene played from inside. That scene should be the hearing: it is the only one a person can already play by hand.
 
-**Who the first tests are played as.** Someone with a small office or none, in a town with several named people. The page must work there before it is asked to carry a ruler: a copyist's list was 29 to 137 rows, the King's
+**Who the first tests are played as.** Someone with a small office, in a town with several named people. (Not someone with none: question 14 found that almost nothing calls on them yet.) The page must work there before it is asked to carry a ruler: a copyist's list was 29 to 137 rows, the King's
 opens at 1,243. No person is named in any rule; it is a choice of test.
 
 **What it changes, in the least code.** In the game itself one new reading: who is here, *as the character knows*. The rest is sent today (`page`, `account`, `sheet`, `fates`, `calendar`). Names must be sent in place of
@@ -603,8 +605,9 @@ A season has five stretches and the player waits at each, so the wait is about 2
 seconds, divided much as above. It finds two kinds of waste I had not counted: 22,551 questions are drawn up in season 1 and 487 are answered; and two thirds of the scoring is of "the same, but try harder". With about a third of its
 work done, season 1 is down to 58 seconds and season 2 to 136, the game unchanged.
 
-*Where we differ.* It holds that the seasons grow mostly because small questions read through records that lengthen. By my count, from season 1 to season 3 the options grew three and a half times and the cost of each by two fifths, so the longer list
-matters more. The order below suits both: its work comes first, and steps 3 and 4 are to be priced on the faster game and not on the figures here.
+Its later figures, to season 4, are with the work about half done: 90, 178, 285 and 488 seconds became 54, 91, 125 and 216, the game unchanged. It also counted the options: 79,000, 175,000, 272,000 and 365,000 over four seasons, with **offers of agreement and forgeries making up
+83 in 100 by the fourth, and every other kind of act not growing at all.** That agrees with my own test below, and shows that both causes are real: small questions read through records that lengthen, which its work removes; and two lists that lengthen, which steps 3 and 4 remove. Those two steps should be priced again on the
+faster game.
 
 **So two of the three things offered up would save almost nothing.** Silencing the crowds saves 3 seconds in 100. Telling less news saves at most 11, and it would change what people know, which is the game.
 
@@ -631,8 +634,8 @@ save time.*
 2. **Repeated and wasted work.** Answers about a world that is standing still are kept until it moves; questions nobody will answer are not drawn up. The speed session owns this. No outcome changes; the fingerprint proves it, so this needs no approval each time.
 3. **Hopeless and pointless options**, which are two rulings already made for other reasons: what a person believes impossible is not weighed (question 9: 12 in 100 options name someone who is elsewhere), and forging counts as writing and
    is offered only where the paper has a use (audit, fault 6).
-4. **Options that are one option.** An agreement is weighed first as "with whom", and only then "on what, in which form", so eight forms times seven matters are not eight times seven options. This belongs to letter C question 9, which must decide how forms are
-   compared anyway.
+4. **Options that are one option.** An agreement is weighed first as "with whom", and only then "on what, in which form", so eight forms times seven matters are not eight times seven options. This is question 15 of this letter
+   (one way for each person and matter), with letter C question 9, which decides how forms are compared. Tried on world 0, it cut the rows a person weighs from 76,000 to 43,000 in a season.
 5. **Never:** fewer named people choosing, a cap on the list, crowds that need something but are not asked, or news left untold. Each would make the world duller to save a wait that the first four remove.
 
 **What it changes, in the least code.** (1) is in the play surface: ask the seated person last and start the rest first; the map does not care about order. (2) uses the store of answers the game already has for a world at rest
@@ -673,4 +676,120 @@ and one is too narrow.** None contradicts a ruling.
 argument; or, in "live one life", any of the 46 named people is told the game is over before the first season has run.
 
 **How sure.** High on the checks against rulings: every id above was opened. Medium on the two-season wait for a province, which nothing measured supports.
+
+
+## 13. Threadwork: how long a working takes, and what the Leap risks
+
+*(Added later at the coordinator's request, with questions 14 and 15.)*
+
+**The question.** Threadwork is reaching into the threads that hold a thing or a person together, to mend or change it. To do it a person must first let go of being
+themselves for a moment; that is the Leap. How long does such a working take in a season of ninety days, and what does the person stand to lose?
+
+**Today.** It is not in the game. Of the acts the running game can carry out, one is threadwork: reading a thread, which is switched off (`withheld_verbs` names it). Working a thread, and tying the deep bond called a knot, have no rule that
+carries them out. A model of workings exists (`systems/threadwork/sim/`) that nothing in the game calls. Four of the 46 named people are sensitive enough to do it, at 30 or more: Edeyja 75, Orm 60, Maret Uln 50, Sigrid Torsvald 35.
+
+**What is ruled.** More than the coordinator's question supposes.
+
+| the point | the ruling |
+|---|---|
+| Threadwork belongs in the game. | Jordan, 15 September: "yes, threadwork is in scope" (`ED-WR-0010`). |
+| It is not to be built now. | Jordan, 15 December: "Let's leave threadwork dead for now" (`ED-IN-0413`). It was to be deleted at the count of the nine requirements if not revived; on 18 December Jordan said "Keep verb rows" (`ED-IN-0515`), so it is held and not deleted. |
+| Events of the torn world are wanted. | Jordan, 23 December, names "threadwork events" among the things that must happen without anyone causing them (`ED-IN-0517`). |
+| **What the Leap risks.** | "Environment × duration, plus type × scale. Not inherent, not absent" (`canon/philosophy/RULINGS.md`, D-5; the wording is the editor's, not Jordan's). So: how torn the place is, times how long you stay under; plus whether you work with the grain of the thing or against it, times how large the thing is. |
+| What is lost. | "the cost is their coherence, and their ability to prevent that cost stems from how resilient their spirit is" (Jordan, R-14). |
+| What the loss is for. | "to prevent players/characters from spamming thread operations without penalty, so it's supposed to build up in increments or a big operation to discourage that player/character from doing it again without recuperation" (Jordan, C-2). |
+| Mending. | Costs nothing in a sound place, and draws the mender back toward themselves (ruled 8 September, `06_operations.md`, section 6.8). |
+| What losing all of it means. | You may keep your seat, but "become radically unknowable" (Jordan, `A-43`). |
+
+So **what the Leap risks is already answered.** What is missing is the time, and a way of saying the risk in play.
+
+**The options for time.**
+
+| option | best case | against it |
+|---|---|---|
+| A whole season's work, as in *Ars Magica*, where long work is counted by the season ([its rules, chapter ten](https://redcap.org/page/Ars_Magica_5E_Standard_Edition,_Chapter_Ten:_Long-Term_Events), opened) | Grave, and rare. | Canon puts the Leap at "minutes, repeatedly" (`06_operations.md`, 6.8). It also takes the choice away: one working a season cannot be overdone, so the ruled purpose of the cost has nothing to do. |
+| A number of days that grows with the size of the thing, as building does | Big things look big. | A person cannot stay under for days. It charges for size twice, in days and in self. |
+| One day for each Leap; a great working is several Leaps on several days | Fits canon. It makes the ruled choice real: do it all this week and come back less yourself, or space it out and mend between. | The player must be told where they stand; see below. |
+
+**The decision.** *A working takes a day, in person, beside the thing or the person you are working on. What is too great for one Leap is done in several, on days you choose; and what you risk is yourself: you come back a little less who you were, and rest or
+mending brings you back, unless you went too far.*
+
+What the Leap risks, as a player would meet it:
+1. **In a sound place, working with the grain: nothing.** Mending a thing in a quiet town is safe, and does the mender good.
+2. **Three things make it worse,** and each is a choice made beforehand: a torn place, a working against the grain, and a larger thing. A fourth is made inside the scene: after each thing done you may come back, or stay under and do another. Each one more is
+   harder and strains you more.
+3. **Failing to let go costs the day and nothing else.** You never left, so nothing could be lost.
+4. **You are not shown a number for how much of yourself is left.** Those near you tell you that you have changed. This follows the threadwork design, which rules out "A Coherence meter its owner can read" (`threadwork_applications_part2.md`, section 10; design, not a ruling), and the rule that a person has a reading of the world and never the world itself.
+5. Nobody dies of a Leap.
+
+**What stays under Jordan's hold.** Threadwork is not put back by this. The answer above is what it will be on the day Jordan lifts the hold. Until then the torn places and what comes out of them are events, met with ordinary acts: going to look, asking, reporting, leaving
+(call `C26` in `10_decisions.md`).
+
+**What is truly left for Jordan: one thing, when.** My advice is to lift the hold once courts decide things and wars end (this letter's question 2, letter A's question 3). Four people in 46 can do it, and a fifth kind of scene will not mend a world whose other scenes do not finish.
+
+**What it changes now, in the least code.** Two of the four rows on hold are not threadwork, and can be taken off the list. `tie` is making a friend: it is in play, and was tried 128 times in world 0's first season. `telling_privacy` is
+a setting for how private a conversation is. Only `knot` and `thread_read` are held. Nothing else changes. When the hold is lifted: one day each in the table of how acts reach, as `thread_read` already has; the working takes the state of the place as an input, which the model lacks for the
+Leap itself; and mending days count for the ruled return.
+
+**What would prove it wrong**, once built: a practitioner who works five days running comes back no worse than one who spaces the same five over the season; or mending in a sound place costs anything; or the Leap is equally risky everywhere (canon's own test, `10_constraints.md`, P-15).
+
+**How sure.** High on what is ruled. High on a day, since canon's minutes leave little else. The size of each strain, and how fast rest returns it, are invented figures in the old model (it says so) and must be found by running it.
+
+
+## 14. The player's turn: choosing what to leave undone
+
+**The question.** An old design gave each season a short list: four to nine openings, and three to five actions to spend on them (`player_agency_v30.md`, sections 4 and 6). The point was that you can never do everything, so choosing what to leave undone *is* the game. There
+is no code for it and no plan. Does it stand?
+
+**Today.** The two halves exist, but no screen joins them.
+- *The scarcity is real for people with an office, and missing for everyone else.* I counted, for each of the 46 named people over the first season of world 0, the things that stood open and called on them (an empty post, a hungry town, an order, a petition, a challenge and the like):
+
+  | | people | fewest | middle | most | more than five |
+  |---|---|---|---|---|---|
+  | holds an office | 30 | 2 | 8 | 87 (the King) | 24 |
+  | holds none | 16 | 0 | 1 | 6 | 3 |
+
+  Against that, each may start five meetings or fights, write five pieces, and spend ninety days. So a lord must choose, and an ordinary person has almost nothing to choose between: five of the sixteen had nothing calling on them all season.
+- *The list is not.* A player is shown thousands of rows and no picture of what is calling (question 8).
+
+**What was already ruled.**
+- `A-48`: the list is "a list of questions for the player", and everyone else takes the first. "Triage is player gameplay." So the principle has been settled since November.
+- Five meetings and five pieces a season, in ninety days (`R1`, `R2`, `R11`, `R23`), and the opening list is a plan (`R10`). These replace the three to five actions, and the action count that changed with difficulty.
+- A threshold "may open a mandatory scene, never decide it" (`A-47`).
+- "A character's choice makes change in society" (Jordan, August); events nobody causes act on the world (`ED-IN-0517`).
+
+**The options.**
+
+| option | best case | against it |
+|---|---|---|
+| Build the old design: a generator makes four to nine scenes each season | Tidy, and always a full plate. | It would give the ordinary person a full plate. But it invents scenes to fill a quota, one for "ambience", and prunes the rest where nobody sees, so what a player leaves undone would be something made up for them to leave. For a ruler the world already produces more than enough. It also carries a second budget beside the ruled one. |
+| Drop it: the lists of question 8 are enough | Nothing to build. | A list of what calls on you does not tell you that you cannot do it all, or what happens if you do not. The loss is then an accident and not a choice. |
+| Keep the principle and drop the machinery | The openings are the things that really stand open. The limit is the ruled one. What you leave is a thing somebody in the world wanted. | For someone without an office the lists are almost empty today. Something real has to fill them. |
+
+**Precedent.** In *Pathologic 2* the story "unfolds in real time, which implies even greater freedom for the player because they can simply choose to do nothing on time. An event can end and the player will miss it"; and doing nothing "is not a mistake, it's a conscious choice"
+([a talk by its narrative designer, A. Golubeva, 2019](https://gameworldobserver.com/2019/08/12/pathologic-2-narrative-design), opened). What makes leaving things undone weigh is that the player knew. The old design cites the same game for the same reason.
+
+**The decision.** *Every season more will call on you than you can answer, and you will see it: what calls, what it would cost you in days, and what is likely to follow if you let it pass. What you leave undone goes on without you, and at the season's end you are told what became of
+it, as far as your character has heard.*
+
+**In what form.**
+1. **The openings are the two lists of question 8**, "waiting on you" and "calls for you", **and a third, "what you want"**: your own aims, each with what you have heard that bears on it and who could help. Every one of the sixteen holds at least one aim and has heard some ninety things, so the third list is where their game is.
+   Nothing is generated to fill the lists, and nothing is hidden to shorten them. The page shows the nearest nine or so by default, those that lapse soonest first, and says how many more there are. Nine is the
+   old design's upper figure, kept as a starting value for the screen only.
+2. **Each line says three things:** who or what is asking; what it takes (a meeting, a piece of writing, so many days with the road); and when it lapses, or that it will wait.
+3. **The plan shows what is left** of the five, the five and the ninety days as you fill it. A line that no longer fits says so.
+4. **At the season's end, a short account of what you let pass:** "You did not answer Inge Baralta; they took it to the court at Gransol." Only what your character has heard goes in it.
+5. **Difficulty does not change how many actions you have.** The person you choose to play does. A ruler has more calling on them than anyone else, and the same ninety days.
+6. **Event cards, once built, add openings for everyone,** which is what Jordan asked them for: something that happens, about which people must choose (`ED-IN-0517`).
+
+**What it changes, in the least code.** The first list comes from the mark question 8 adds. The third is the character's own aims, which the seat already sends on the character sheet, joined to what they have heard about the same people and places. What an opening costs is known already (the table of how acts reach, and the length of each road). When it lapses is known for a court, which has its
+day; for the rest the line says "until somebody else settles it" until a rule gives it a day. The
+account at the end is one reader over the openings shown and never taken, joined to what the character has since heard. The scene generator, its seven steps, its pruning, the scenes watched without acting, and the action count by difficulty are not built.
+
+**Depends on.** Questions 8, 9, 10 and 11. Letter C question 4 (empty posts), since vacancies are part of what calls.
+
+**What would prove it wrong.** Played by someone new: at the season's end they cannot name one thing they chose to let go. Or, in worlds 0 to 2: the three lists together hold five things or fewer for most people without an office, so nothing has to be left (the first two alone fail this today); or an opening somebody ignored was never taken up, lapsed or
+worsened by season's end.
+
+**How sure.** High that the principle stands, since it is ruled. High that a generator is not needed for a ruler. Medium that aims and event cards are enough for the ordinary person: I counted the aims and did not try the list. Medium on nine lines, which only a player in front of a screen can settle.
 
