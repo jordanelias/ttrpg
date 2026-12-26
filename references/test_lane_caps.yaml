@@ -35,6 +35,11 @@ lanes:
         added: 1
         behaviour: >-
           tests/valoria/test_face_aggressors.py reads the facing of every cell in contact when two thirty-file lines meet head-on through run_battle.
+      - batch: MB stress test (volley overkill, 2026-12-26)
+        added: 1
+        behaviour: >-
+          One test fights a tick in which two archer units shoot one unit of 100 men, and reads that each army's strength still
+          equals the men in its cells: the army had been charged for the second volley's men although the unit had none left.
   social_contest:
     base: 0
     warrants: []
