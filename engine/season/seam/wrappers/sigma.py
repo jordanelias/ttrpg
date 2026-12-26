@@ -1900,7 +1900,7 @@ def believed_input(p: Any, verb: str, subject: Optional[str], fx: Any, *,
                    room: Optional[dict] = None, heard: bool = False,
                    effort: int = 0, office: Optional[str] = None, docketed: Optional[dict] = None,
                    tick: int = 0, exhibits: tuple = (), approach: tuple = (0, 0),
-                   corroboration: Optional[float] = None) -> Optional[SocialContestInput]:
+                   corroboration: Optional[float] = None, asks: bool = False) -> Optional[SocialContestInput]:
     """THE PERSON'S RECORD (mode (b)): the same `SocialContestInput`, filled only from what `p` holds.
 
     AX-2: it reads `p` (his own ledger) and the fixtures, never the World; the
@@ -1926,7 +1926,7 @@ def believed_input(p: Any, verb: str, subject: Optional[str], fx: Any, *,
         claims: unknown unless the caller passes his own believed `room` (`{"reception": .., "proofs": ..}`).
     His `effort` is his own act's, held with certainty like his pool (CP-T01-05), and so is the level of the seat he acts through
     (`office`, B05.20): the caller's, read off the seat's own row (`_seat_modifier`), as `person_subject` is the caller's. So is the arrangement
-    row the matter is docketed under (`docketed`, B05.21): the docket is public, the caller reads it. THE COUNTERPARTY'S STANCE TOWARD THE ACTOR IS
+    row the matter is docketed under (`docketed`, B05.21), and whether it asks a council's count (`asks`, v18): the docket is public, the caller reads it. THE COUNTERPARTY'S STANCE TOWARD THE ACTOR IS
     HIS INTERIOR, held in no claim of the believer's: where `regard_step` is not 0 and one person stands alone opposite, it is unknown to him (`None`),
     never a figure; at 0 the term reads nothing, so the answer is as it was; AT THE `ordinary` PRIOR it is read neutral (regard 0, an ordinary
     person's), so he gets a figure.
@@ -1989,7 +1989,7 @@ def believed_input(p: Any, verb: str, subject: Optional[str], fx: Any, *,
     elif corroboration is not None:
         room_terms = dict(proofs=corroboration)                         # the dealt roll's unheard conclusion branch (`_read_social_roll`), one reading
     return _frame(fx, pool if "dice" in roles else 0, opposition, 0.0, room_terms, effort, verb, edge, circumstance, office,
-                  docketed=docketed, heard=heard, bodies=(_body_of(p), None), exhibits=exhibits, side=_side_of(p.id, subject, _world_q.asks_count(w, subject)),      # his own body is his to know; another person's is not without a claim (B05.60)
+                  docketed=docketed, heard=heard, bodies=(_body_of(p), None), exhibits=exhibits, side=_side_of(p.id, subject, asks),      # his own body is his to know; another person's is not without a claim (B05.60)
                   approach=approach)      # B26.01: the caller's `_approach_of` -- his own act's press (the against half, a press he was put to, is not built: always 0)
 
 
@@ -2137,7 +2137,7 @@ def odds_of(w: Any, act: Any, *, believer: Any = None,
                          examined_record=examined is not None and examined in w.records,
                          room=believed_room if case is None or believed_room is None else {**believed_room, "proofs": 0.0},
                          heard=room is not None, effort=effort, office=_seat_modifier(w, act.via, room),
-                         docketed=_docketed_row(w, subject), tick=w.tick,
+                         docketed=_docketed_row(w, subject), asks=_world_q.asks_count(w, subject), tick=w.tick,
                          exhibits=_exhibits_of(w, case, known=believer) if case is not None else (),
                          approach=_approach_of(w, act),
                          corroboration=_corroboration(believer, act))
@@ -2684,15 +2684,19 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     if not claimants:
         _refuse("absent", "a proceeding needs a bearer")
     # v18 COUNCIL/2: A REQUEST FOR A COUNCIL'S COUNT IS MOVED BY THE MAN WHO ASKS, and the determiner judges it: he is the bearer, the seat that determines presides, and the other side is whoever on the
-    # floor is most opposed. Seated as an accused is, the asker argued against his own request. [ASSUMPTION; medium; Jordan to correct; revert: drop `judge` and its three reads]
-    judge = claimants[0] if verb == "determine" and subject in w.persons and subject != claimants[0] and _world_q.asks_count(w, subject) else None
+    # floor is most opposed. Seated as an accused is, the asker argued against his own request. And A SPEECH ON IT, his own or another's (`asked`), is put to the presiding seat, below: never to the man
+    # who asks, nor to whoever keeps his petition, who accuses nobody. [ASSUMPTION; medium; Jordan to correct; revert: drop `asked`, `judge` and their reads]
+    asked = subject in w.persons and _heard_on_docket(verb) and _world_q.asks_count(w, subject)
+    judge = claimants[0] if asked and verb == "determine" and subject != claimants[0] else None
     if judge is not None:
         claimants = [subject]
+    elif asked and subject != claimants[0]:
+        claimants = claimants[:1]
     fid = claimants[0]
     aid = next((c for c in claimants[1:] if c != fid), None)
     if len(claimants) > 1 and claimants[1] == fid:
         _refuse("both_parties", f"the two parties to the matter are one character ({fid})")
-    if aid is None and subject in w.persons and subject != fid:
+    if aid is None and subject in w.persons and subject != fid and not asked:
         aid = subject
     gone = [x for x in (fid, aid, arranger) if x is not None and x not in w.persons]
     if gone:
@@ -2722,10 +2726,11 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     # need not be at the venue]
     if judge is not None:
         bench = [judge]
-    elif aid is None and subject is not None and subject == fid:
-        accuser = _accuser(w, subject)
+    elif aid is None and subject is not None and (subject == fid or asked):
+        accuser = None if asked else _accuser(w, subject)
         aid = accuser if accuser is not None and accuser != fid else next(
-            (x for x in sorted(_bench_of(w, venue, topic, row["authority"]), key=lambda x: (-_power(w, x, regime)[1], x)) if x != fid), None)
+            (x for x in sorted(_bench_of(w, venue, topic, row["authority"]), key=lambda x: (-_power(w, x, regime)[1], x)) if x != fid),
+            subject if subject != fid else None)      # the one seat there is speaks on the request before him: to the man who asks
     # a speech put to no man (`speak` at a sitting on a matter that is no person; a self-plea is opposed, above) is put to the presiding seat of the row's own bench, who is the one addressed
     # [ASSUMPTION; Jordan to correct: B24p.19 -- the abridged row (`abridged()`) keeps its authority but no bench, so the speaker would sit alone (`refused[one_character]`)]
     # he is the one addressed and decides, but he is NOT a party (no side, never `against_id`): a party's stake floor is the party's, not his (V2 p4 §L 2)

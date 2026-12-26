@@ -25,7 +25,8 @@ from .test_cr56_matter_stamped import _witnessed
 from .test_u7_remit import DUKE, JUDGE, OUTSIDER, _determine, _fold, _kinds, _requisition, _world
 from .test_in45_carry import _carry
 from ._gov_fixtures import give_by_hand
-from ..loop.driver import SeasonDriver
+from ..data.matrix import WriteClass
+from ..loop.driver import SeasonDriver, mint_token
 from ..seam.wrappers import sigma
 from ..seam import Resolution
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
@@ -54,14 +55,14 @@ def _give(w, d, obj="S", key="g"):
     return _fold(w, d, Act(id=key, actor=DUKE, verb="give", payload={"subject": obj, "to": RECEIVER}))
 
 
-def _count(w, obj="S", holder=DUKE, via=COUNCIL_SEAT):
+def _count(w, obj="S", holder=DUKE, via=COUNCIL_SEAT, n=""):
     """A council's resolution naming `obj`, held by `holder`, its creating act a `determine` through `via` (what `confirming_resolutions`
-    reads off the log: a hand-planted Record no Event names licenses nothing)."""
-    rid = f"res_{obj}"
-    act = Act(id="a_count", actor=OUTSIDER, verb="determine", via=via, payload={"subject": obj})
+    reads off the log: a hand-planted Record no Event names licenses nothing); `n` tells a second one apart."""
+    rid = f"res_{obj}{n}"
+    act = Act(id=f"a_count{n}", actor=OUTSIDER, verb="determine", via=via, payload={"subject": obj})
     w.acts.append(act)
     w.records[rid] = Record(rid, "R", "resolution", subject_matter={"terms": obj, "to": [RECEIVER]})
-    w.log.append(Event("ev_count", "record.created", [P.about(w, rid)], [act.id], w.tick))
+    w.log.append(Event(f"ev_count{n}", "record.created", [P.about(w, rid)], [act.id], w.tick))
     w.add_tenure(Tenure(f"t_{rid}", holder, rid, "hold", since=0))
     return rid
 
@@ -273,6 +274,11 @@ def test_a_levy_is_taken_on_a_resolution_its_lord_has_only_heard_of(monkeypatch)
     w.persons[DUKE].ledger.append(Claim("c_heard_res", DUKE, rid, "matter.determined", 1, w.tick, "told_by", 100, OUTSIDER))
     assert _kinds(_fold(w, d, _requisition("rq2"))) == ["requisition.taken"]
     assert world_q.hold_force(w, rid).subject == RECEIVER
+    w, d = _world()                               # one body names, another confirms: a leave made through the seat he now levies through is none, held or heard of
+    rid = _count(w, holder=RECEIVER, via="off_duke")
+    w.records[rid].subject_matter["to"] = [DUKE]
+    w.persons[DUKE].ledger.append(Claim("c_heard_own", DUKE, rid, "matter.determined", 1, w.tick, "told_by", 100, OUTSIDER))
+    assert world_q.consented(w, DUKE, "S") and not world_q.consented(w, DUKE, "S", "off_duke")
 
 
 def test_only_the_council_over_the_land_hears_a_count_and_no_other_courts_sitting_takes_it(monkeypatch):
@@ -290,6 +296,7 @@ def test_only_the_council_over_the_land_hears_a_count_and_no_other_courts_sittin
     w.offices["off_house"] = Office("off_house", "off_house", "Hh", ["determine"], faction="Valorsmark")
     w.offices["off_house"].scope_rung = "Hh"
     assert not world_q.hears_count(w, "off_house", OWNER) and world_q.hears_count(w, "off_duke", OWNER)
+    assert (world_q.venue_backlog(w, "Hh"), world_q.venue_backlog(w, "D")) == (0, 1)      # nor does it crowd the docket of a court that cannot hear it
     w = sat("D")
     slot = world_q.slot_for(w, OWNER)
     assert slot is not None and slot["date"] == "dt"
@@ -333,7 +340,45 @@ def test_a_councils_leave_covers_one_levy_and_cedes_no_land(monkeypatch):
     w, d = _estate()
     assert _kinds(_give(w, d)) == ["give.unlicensed"]
     w.records[_count(w)].subject_matter["to"] = [DUKE]
+    assert _kinds(_fold(w, d, _requisition("rq4"))) == ["requisition.unlicensed"]
+    w.records[_count(w, n="_levy")].subject_matter["to"] = [DUKE]
+    assert _kinds(_fold(w, d, _requisition("rq5"))) == ["requisition.taken"]      # a second leave, for the levy; it spends no leave to cede
     assert _kinds(_give(w, d, key="g2")) == ["rung.ceded"]
+
+
+def test_a_leave_is_for_the_act_petitioned_for_whatever_else_was_refused_meanwhile(monkeypatch):
+    """v18 COUNCIL/2: the Duke is refused a levy, petitions for it, and before the council answers is refused a cession of the same town: the leave is still for the levy, and cedes nothing."""
+    from engine.season.loop import resolve as _resolve_mod
+    w, d = _estate()
+    assert _kinds(_fold(w, d, _requisition("rq0"))) == ["requisition.unlicensed"]
+    assert _kinds(_fold(w, d, Act(id="ask", actor=DUKE, verb="petition", payload={"record": "pet_D", "subject": "S", "to": RECEIVER, "from": "S"}))) == ["petition.filed"]
+    assert _kinds(_give(w, d)) == ["give.unlicensed"]
+    w.records[_count(w)].subject_matter["to"] = [DUKE]
+    assert _kinds(_give(w, d, key="g2")) == ["give.unlicensed"]
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
+    assert _kinds(_fold(w, d, _requisition("rq1"))) == ["requisition.taken"]
+
+
+def test_a_man_whose_council_has_answered_may_ask_again():
+    """v18 COUNCIL/2: a request filed to the Duke waits on him until the council is done with it; granted, it waits on nobody (the Duke holds no unanswered petition and is read to have ignored none), so
+    the owner, his leave gone, may petition for the same town again."""
+    w, d = _world(**JUDGE)
+    w.add_tenure(Tenure("hold_S_owner", OWNER, "S", "hold", since=0))
+    seed_seat_news(w)
+    _witnessed(w, d, _fold(w, d, Act(id="cede", actor=OWNER, verb="give", payload={"subject": "S", "to": RECEIVER})))
+    assert world_q.complaints_held(w, w.persons[OWNER]) == ("S",)
+    _witnessed(w, d, _fold(w, d, Act(id="file", actor=OWNER, verb="petition", payload={"record": PETITION, "subject": "S", "to": DUKE, "from": "S"})))
+    w.tick += 1
+    d.matter(mint_token(w, WriteClass.MATTER), [])
+    assert world_q.docketed(w, OWNER) and world_q.complaints_held(w, w.persons[OWNER]) == ()
+    assert world_q.petitions_held(w, w.persons[DUKE]) == ("S",) and world_q.petition_ignored_by(w, PETITION) == DUKE
+    out = _fold(w, d, _determine("dt", subject=OWNER))
+    assert _kinds(out) == ["matter.determined"]
+    _witnessed(w, d, out)
+    assert world_q.complaints_held(w, w.persons[OWNER]) == ()            # he holds the leave
+    del w.records[next(r.id for r in w.records.values() if r.kind == "resolution")]
+    assert world_q.petitions_held(w, w.persons[DUKE]) == () and world_q.petition_ignored_by(w, PETITION) is None
+    assert world_q.complaints_held(w, w.persons[OWNER]) == ("S",)
 
 
 def test_the_man_who_asks_for_a_count_moves_it_and_the_lord_who_determines_judges_it(monkeypatch):
@@ -345,6 +390,13 @@ def test_the_man_who_asks_for_a_count_moves_it_and_the_lord_who_determines_judge
     seats = {p.id: (p.side, p.decides) for p in inp.room}
     assert seats[OWNER] == ("for", False) and seats[DUKE] == (None, True), seats
     assert world_q.side_of(OWNER, OWNER, world_q.asks_count(w, OWNER)) == "for"
+
+    def heard_by(speaker):                        # who decides a speech on the matter
+        spoken, form, _, _ = world_q.proceeding_row(w, Act(id="sp", actor=speaker, verb="speak", payload={"subject": OWNER}))
+        inp, _ = sigma.proceeding_input(w, [speaker, OWNER] if speaker != OWNER else [OWNER], verb="speak", subject=OWNER, topic=OWNER, effort=1, row=spoken, form=form)
+        return [p.id for p in inp.room if p.decides]
+    give_by_hand(w, PETITION, RECEIVER)           # who keeps the paper accuses nobody
+    assert heard_by(OWNER) == heard_by(RECEIVER) == [DUKE] and heard_by(DUKE) == [OWNER]      # the judge hears it, never the man who asks; the one judge there is speaks to him
     w.docket[:] = [{**i, world_q.DOCKET_PETITION: None} for i in w.docket]
     inp, _ = sigma.proceeding_input(w, [DUKE, OWNER], verb="determine", subject=OWNER, topic=OWNER, effort=1, row=row, form="full")
-    assert {p.id: p.side for p in inp.room}[OWNER] == "against"
+    assert {p.id: p.side for p in inp.room}[OWNER] == "against" and heard_by("p_low") == [OWNER]
