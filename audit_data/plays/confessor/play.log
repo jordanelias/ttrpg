@@ -1,0 +1,35 @@
+STOP 1 season 1 stretch 1 days [1, 18] rows 190 at 4s
+   PICK tie [Yrsa Vossen] to=Yrsa Vossen said=["Yrsa Vossen", "tenure.opened", 1, 90, [], null] effort=2  (odds 0.7209546126736743)
+STOP 2 season 1 stretch 2 days [19, 36] rows 327 at 98s
+   PICK convene [the court at Valorsplatz]  (odds None)
+   PICK move [the court at Valorsplatz] to=the court at Valorsplatz  (odds 1.0)
+STOP 3 season 1 stretch 3 days [37, 54] rows 339 at 180s
+   PICK move [the court at Valorsplatz] to=the court at Valorsplatz  (odds 1.0)
+   PICK utter [Valorsplatz province] to=Valorsplatz province said=["Valorsplatz province", "held_by", "Almud Almqvist", 90, [], null] mood=HOLDS cites=["c_held_p_npc_021_terr_T1"]  (odds 1.0)
+STOP 4 season 1 stretch 4 days [55, 72] rows 420 at 225s
+   PICK declare [the war declared by Löwenritter on Valorsmark] to=the war declared by Löwenritter on Valorsmark  (odds None)
+   PICK revoke [the Lord of Stillhelm province]  (odds None)
+   PICK revoke [the Lord of Ehrenfeld province]  (odds None)
+   PICK revoke [the Lord of Lowenskyst province]  (odds None)
+   PICK move [Valorsplatz] to=Valorsplatz  (odds 1.0)
+STOP 5 season 1 stretch 5 days [73, 90] rows 462 at 264s
+   PICK tie [Almud Almqvist] to=Almud Almqvist said=["Almud Almqvist", "tenure.opened", 1, 90, [], null]  (odds 0.3864840386284901)
+   PICK tie [Lenneth Almqvist] to=Lenneth Almqvist said=["Lenneth Almqvist", "tenure.opened", 1, 90, [], null]  (odds 0.3864840386284901)
+   PICK tie [Gerik Strand] to=Gerik Strand said=["Gerik Strand", "tenure.opened", 1, 90, [], null]  (odds 0.3864840386284901)
+SEASON 1 done in 312s endings []
+STOP 6 season 2 stretch 1 days [1, 18] rows 612 at 327s
+   PICK tie [Lenneth Almqvist] to=Lenneth Almqvist said=["Lenneth Almqvist", "approach.refused", true, 95, [], null]  (odds 0.3864840386284901)
+   PICK retain [Lenneth Almqvist] to=Lenneth Almqvist  (odds 0.2636091876606498)
+   PICK interview [Lenneth Almqvist] to=Lenneth Almqvist questioning=press on=Lisbeth Ehrenwall  (odds 0.48373401027821794)
+STOP 7 season 2 stretch 2 days [19, 36] rows 696 at 399s
+   PICK tie [Lenneth Almqvist] to=Lenneth Almqvist said=["Lenneth Almqvist", "approach.refused", true, 100, [], null]  (odds 0.3864840386284901)
+   PICK tie [Magnus Vaynard] to=Magnus Vaynard said=["Magnus Vaynard", "tenure.opened", 1, 85, [], null]  (odds 0.3864840386284901)
+STOP 8 season 2 stretch 3 days [37, 54] rows 774 at 471s
+   PICK release [the OUGHT word 'the Leader the Church suppresses the Restoration Movement -- its leader is the Church's rival Church of Solmund']  (odds None)
+   PICK move [Himmelenger] to=Himmelenger  (odds 1.0)
+STOP 9 season 2 stretch 4 days [55, 72] rows 800 at 558s
+   PICK determine [Theodor Kreutz] to=Theodor Kreutz  (odds None)
+   PICK tie [Osten Jarnstal] to=Osten Jarnstal said=["Osten Jarnstal", "tenure.opened", 1, 85, [], null] effort=2  (odds 0.7209546126736743)
+STOP 10 season 2 stretch 5 days [73, 90] rows 881 at 610s
+SEASON 2 done in 363s endings []
+END at 679s hash 797a304d2c857529b6a67732ee3c68c0

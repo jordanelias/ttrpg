@@ -1,0 +1,38 @@
+STOP 1 season 1 stretch 1 days [1, 18] rows 327 at 4s
+   PICK recruit [the army paper (faction Hafenmark)] to=the army paper (faction Hafenmark)  (odds None)
+   PICK assign_troops [the army paper (faction Hafenmark)] to=the army paper (faction Hafenmark)  (odds None)
+   PICK form_unit [the army paper (faction Hafenmark)] to=the army paper (faction Hafenmark)  (odds None)
+   PICK declare [Guilds] to=Guilds  (odds None)
+   PICK establish [Rendstad province]  (odds None)
+STOP 2 season 1 stretch 2 days [19, 36] rows 701 at 38s
+   PICK recruit [the army paper (faction Hafenmark)] to=the army paper (faction Hafenmark)  (odds None)
+   PICK form_unit [the army paper (faction Hafenmark)] to=the army paper (faction Hafenmark)  (odds None)
+   PICK confer [the Lord of Rendstad province] to=Olaf Geirson  (odds None)
+   PICK retain [Hedda Kronvald] to=Hedda Kronvald  (odds 0.32560618983862355)
+STOP 3 season 1 stretch 3 days [37, 54] rows 754 at 97s
+   PICK declare [Altonia] to=Altonia  (odds None)
+   PICK recruit [the army paper (faction Hafenmark)] to=the army paper (faction Hafenmark)  (odds None)
+   PICK form_unit [the army paper (faction Hafenmark)] to=the army paper (faction Hafenmark)  (odds None)
+STOP 4 season 1 stretch 4 days [55, 72] rows 883 at 160s
+   PICK march [the Altonian seat] to=the Altonian seat  (odds None)
+STOP 5 season 1 stretch 5 days [73, 90] rows 869 at 241s
+   PICK march [Rendstad] to=Rendstad  (odds None)
+SEASON 1 done in 275s endings []
+STOP 6 season 2 stretch 1 days [1, 18] rows 988 at 290s
+   PICK capture [Frieda Kessler] to=Frieda Kessler context=war  (odds 1.0)
+   PICK challenge [Frieda Kessler] to=Frieda Kessler stakes=yield  (odds 1.0)
+   PICK recruit [the army paper (faction Hafenmark)] to=the army paper (faction Hafenmark)  (odds None)
+   PICK form_unit [the army paper (faction Hafenmark)] to=the army paper (faction Hafenmark)  (odds None)
+   PICK covenant [Guilds] to=Frieda Kessler form=capitulation  (odds None)
+APPROACH season 2 day 2: Frieda Kessler comes: conspire [Annika Feldhaus] -> yes
+APPROACH season 2 day 4: Frieda Kessler comes: conspire [Arnlod Olafsson] -> yes
+APPROACH season 2 day 12: Arne Himlensendt comes: conspire [Yrsa Vossen] -> yes
+STOP 7 season 2 stretch 2 days [19, 36] rows 1215 at 402s
+   PICK give [the dispensation paper (terms Guilds, to [Frieda Kessler], form capitulation)] to=Frieda Kessler  (odds 0.4706895300655778)
+   PICK interrogate [Frieda Kessler] questioning=press  (odds None)
+   PICK accept [the challenge paper (terms Inge Baralta, to [Inge Baralta])] to=Arne Himlensendt  (odds 0.5833333333333334)
+STOP 8 season 2 stretch 3 days [37, 54] rows 1221 at 464s
+STOP 9 season 2 stretch 4 days [55, 72] rows 1302 at 564s
+   PICK release [the war declared by Hafenmark on Guilds]  (odds None)
+   PICK release [the war declared by Hafenmark on Altonia]  (odds None)
+   PICK pardon [Frieda Kessler] to=Frieda Kessler  (odds None)

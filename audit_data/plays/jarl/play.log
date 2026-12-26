@@ -1,0 +1,44 @@
+STOP 1 season 1 stretch 1 days [1, 18] rows 14 at 4s
+   PICK survey [Magnus Vaynard] to=Magnus Vaynard  (odds None)
+   PICK tie [Magnus Vaynard] to=Magnus Vaynard said=["Magnus Vaynard", "tenure.opened", 1, 90, [], null]  (odds 0.2636091876606498)
+   PICK oblige [the Military Jarl]  (odds 0.3619196217540558)
+STOP 2 season 1 stretch 2 days [19, 36] rows 130 at 100s
+   PICK commit [the war declared by Varfell on Valorsmark] to=the war declared by Varfell on Valorsmark  (odds None)
+   PICK move [the jarls hall at Sigurdshelm] to=the jarls hall at Sigurdshelm  (odds 1.0)
+STOP 3 season 1 stretch 3 days [37, 54] rows 217 at 173s
+   PICK comply [the dispensation paper (terms Njal Torberg, to [Njal Torberg])] to=the dispensation paper (terms Njal Torberg, to [Njal Torberg]) issuer_seat=the Duke of Varfell  (odds None)
+STOP 4 season 1 stretch 4 days [55, 72] rows 302 at 213s
+   PICK utter [the croft at Skogheim] to=the croft at Skogheim said=["the croft at Skogheim", "stores:grain", 0, 100, [], null] mood=HOLDS cites=["969806eaa740c648"]  (odds 1.0)
+   PICK oblige [the Duke of Varfell]  (odds 0.144472418049284)
+   PICK commit [the war declared by Varfell on Valorsmark] to=the war declared by Varfell on Valorsmark  (odds None)
+   PICK forge [the faction_sheet paper (proposition Varfell, members [Maret Uln, Magnus Vaynard, Björn Holdar, Ingrid Stenskald, Njal Torberg], holdings [Auerheim, Hal…)] to=Njal Torberg  (odds None)
+APPROACH season 1 day 55: Björn Holdar comes: argue [Varfell] -> yes
+STOP 5 season 1 stretch 5 days [73, 90] rows 376 at 276s
+   PICK argue [Varfell] to=Björn Holdar  (odds None)
+   PICK tell [Magnus Vaynard] to=Björn Holdar in_confidence=false said=["Magnus Vaynard", "order.given", true, 75, [], null] said_rank=1  (odds None)
+   PICK conspire [Ingrid Stenskald] to=Björn Holdar  (odds 0.144472418049284)
+APPROACH season 1 day 75: Björn Holdar comes: conspire [Yrsa Vossen] -> yes
+APPROACH season 1 day 76: Björn Holdar comes: conspire [Gerik Strand] -> yes
+APPROACH season 1 day 79: Björn Holdar comes: conspire [Elske Almqvist] -> yes
+SEASON 1 done in 304s endings []
+STOP 6 season 2 stretch 1 days [1, 18] rows 112 at 323s
+   PICK tend [Njal Torberg] to=Njal Torberg  (odds None)
+   PICK commit [the war declared by Varfell on Valorsmark] to=the war declared by Varfell on Valorsmark  (odds None)
+   PICK tie [Björn Holdar] to=Björn Holdar said=["Björn Holdar", "tenure.opened", 1, 85, [], null] effort=2  (odds 0.44038673235726034)
+APPROACH season 2 day 11: Alexios Laskaris comes: tie [Njal Torberg] -> yes
+STOP 7 season 2 stretch 2 days [19, 36] rows 119 at 393s
+   PICK commit [the OUGHT word 'Magnus Vaynard plot:off_duke_varfell '] to=the OUGHT word 'Magnus Vaynard plot:off_duke_varfell '  (odds None)
+   PICK argue [the OUGHT word 'Magnus Vaynard plot:off_duke_varfell '] to=Björn Holdar  (odds None)
+   PICK tend [Njal Torberg] to=Njal Torberg  (odds None)
+APPROACH season 2 day 25: Peder Almstedt comes: tie [Njal Torberg] -> yes
+STOP 8 season 2 stretch 3 days [37, 54] rows 115 at 463s
+   PICK argue [the OUGHT word 'Magnus Vaynard plot:off_duke_varfell '] to=Björn Holdar  (odds None)
+   PICK tend [Njal Torberg] to=Njal Torberg  (odds None)
+APPROACH season 2 day 37: Peder Almstedt comes: covenant [Valorsmark] -> yes
+APPROACH season 2 day 42: Ingrid Stenskald comes: oblige [the Military Jarl] -> yes
+STOP 9 season 2 stretch 4 days [55, 72] rows 164 at 555s
+   PICK argue [the OUGHT word 'Magnus Vaynard plot:off_duke_varfell '] to=Ingrid Stenskald  (odds None)
+   PICK argue [the OUGHT word 'Magnus Vaynard plot:off_duke_varfell '] to=Björn Holdar  (odds None)
+STOP 10 season 2 stretch 5 days [73, 90] rows 164 at 605s
+SEASON 2 done in 355s endings []
+END at 662s hash 03cdb453f426da221192c54684027b8c

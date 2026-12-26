@@ -163,6 +163,10 @@ for a in w.acts:
         evs = [e for e in by_cause.get(a.id, []) if e.kind != "claim.deposited"]
         later.append({"actor": N.n(a.actor), "verb": a.verb, "subject": N.n(subject_of(a)), "events": [(e.kind, e.degree, e.emitted_at, e.day) for e in evs]})
 json.dump(later, open(os.path.join(G, "others_acts.json"), "w"), ensure_ascii=False, indent=0, default=str)
-json.dump([(e.kind, e.degree, e.emitted_at, e.day, [(N.n(c.subject), c.field, N.val(c.delta)) for c in e.changes][:6]) for e in w.log if e.kind != "claim.deposited"],
+by_id = {a.id: a for a in w.acts}
+def who(e):
+    a = next((by_id[c] for c in e.causes if c in by_id), None)
+    return None if a is None else (N.n(a.actor), a.verb, N.n(subject_of(a)), a.day)
+json.dump([(e.kind, e.degree, e.emitted_at, e.day, [(N.n(c.subject), c.field, N.val(c.delta)) for c in e.changes][:14], who(e)) for e in w.log if e.kind != "claim.deposited"],
           open(os.path.join(G, "events.json"), "w"), ensure_ascii=False, default=str)
 say(f"END at {time.time()-state['t']:.0f}s hash {end.get('content_hash')}")

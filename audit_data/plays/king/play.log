@@ -1,0 +1,51 @@
+STOP 1 season 1 stretch 1 days [1, 18] rows 1243 at 5s
+   PICK covenant [the OUGHT word 'the King the Crown holds the peninsula under the dynasty -- the king's seat is the Crown's goal Valorsmark'] to=Inge Baralta form=accord via=the King  (odds None)
+   PICK covenant [the OUGHT word 'the King the Crown holds the peninsula under the dynasty -- the king's seat is the Crown's goal Valorsmark'] to=Magnus Vaynard form=accord via=the King  (odds None)
+   PICK covenant [the OUGHT word 'the King the Crown holds the peninsula under the dynasty -- the king's seat is the Crown's goal Valorsmark'] to=Lisbeth Ehrenwall form=accord via=the King  (odds None)
+   PICK convene [Valorsplatz province] via=the King  (odds None)
+   PICK confer [the Knight of the Peace] to=Lenneth Almqvist via=the King  (odds None)
+APPROACH season 1 day 1: Elske Almqvist comes: oblige [the King] -> yes
+APPROACH season 1 day 1: Torben Almqvist comes: tie [Almud Almqvist] -> yes
+APPROACH season 1 day 1: Wilhelm Voss comes: oblige [the Duke of Valorsmark] -> yes
+APPROACH season 1 day 1: Lenneth Almqvist comes: oblige [the Duke of Valorsmark] -> yes
+APPROACH season 1 day 2: Rikard Solberg comes: interview [Almud Almqvist] -> yes
+APPROACH season 1 day 2: Hedda Kronvald comes: oblige [the King] -> yes
+APPROACH season 1 day 3: Gerik Strand comes: oblige [the King] -> yes
+APPROACH season 1 day 10: Gerik Strand comes: covenant [Valorsmark] -> yes
+STOP 2 season 1 stretch 2 days [19, 36] rows 2679 at 99s
+   PICK covenant [the war declared by Löwenritter on Valorsmark] to=Lisbeth Ehrenwall form=peace_letter via=the King  (odds None)
+   PICK retain [Lisbeth Ehrenwall] to=Lisbeth Ehrenwall via=the King  (odds 0.32560618983862355)
+APPROACH season 1 day 19: Torben Almqvist comes: train [Almud Almqvist] -> yes
+APPROACH season 1 day 31: Nessa Grindvold comes: tell [the court at Valorsplatz] -> yes
+STOP 3 season 1 stretch 3 days [37, 54] rows 2695 at 195s
+   PICK issue [the war declared by Löwenritter on Valorsmark] to=Lisbeth Ehrenwall said=["the war declared by Löwenritter on Valorsmark", "war.declared", true, 75, [], null] via=the King  (odds 1.0)
+   PICK covenant [the war declared by Löwenritter on Valorsmark] to=Lisbeth Ehrenwall form=peace_letter via=the King  (odds None)
+STOP 4 season 1 stretch 4 days [55, 72] rows 3552 at 251s
+   PICK covenant [the war declared by Löwenritter on Valorsmark] to=Lisbeth Ehrenwall form=peace_letter via=the King  (odds None)
+STOP 5 season 1 stretch 5 days [73, 90] rows 3965 at 296s
+   PICK covenant [the war declared by Löwenritter on Valorsmark] to=Lisbeth Ehrenwall form=peace_letter via=the King  (odds None)
+SEASON 1 done in 316s endings []
+STOP 6 season 2 stretch 1 days [1, 18] rows 4276 at 332s
+   PICK covenant [the war declared by Löwenritter on Valorsmark] to=Lisbeth Ehrenwall form=peace_letter via=the King  (odds None)
+   PICK covenant [the OUGHT word 'the King the Crown holds the peninsula under the dynasty -- the king's seat is the Crown's goal Valorsmark'] to=Magnus Vaynard form=accord via=the King  (odds None)
+   PICK covenant [the war declared by Hafenmark on Guilds] to=Inge Baralta form=peace_letter via=the King  (odds None)
+   PICK covenant [the OUGHT word 'the King the Crown holds the peninsula under the dynasty -- the king's seat is the Crown's goal Valorsmark'] to=Inge Baralta form=accord via=the King  (odds None)
+APPROACH season 2 day 2: Lenneth Almqvist comes: oblige [the King] -> yes
+APPROACH season 2 day 2: Torben Almqvist comes: tie [Almud Almqvist] -> yes
+APPROACH season 2 day 3: Hedda Kronvald comes: oblige [the King] -> yes
+APPROACH season 2 day 3: Elske Almqvist comes: oblige [the King] -> yes
+APPROACH season 2 day 4: Gerik Strand comes: oblige [the Duke of Valorsmark] -> yes
+STOP 7 season 2 stretch 4 days [55, 72] rows 4081 at 458s
+   PICK covenant [the war declared by Löwenritter on Valorsmark] to=Lisbeth Ehrenwall form=peace_letter via=the King  (odds None)
+   PICK covenant [the OUGHT word 'the King the Crown holds the peninsula under the dynasty -- the king's seat is the Crown's goal Valorsmark'] to=Magnus Vaynard form=accord via=the King  (odds None)
+   PICK covenant [the OUGHT word 'the King the Crown holds the peninsula under the dynasty -- the king's seat is the Crown's goal Valorsmark'] to=Lisbeth Ehrenwall form=accord via=the King  (odds None)
+   PICK move [the court at Valorsplatz] to=the court at Valorsplatz  (odds 1.0)
+APPROACH season 2 day 55: Wilhelm Voss comes: tie [Almud Almqvist] -> yes
+APPROACH season 2 day 55: Lenneth Almqvist comes: oblige [the King] -> yes
+APPROACH season 2 day 56: Hedda Kronvald comes: oblige [the King] -> yes
+APPROACH season 2 day 56: Torben Almqvist comes: tie [Almud Almqvist] -> yes
+APPROACH season 2 day 57: Gerik Strand comes: tie [Almud Almqvist] -> yes
+APPROACH season 2 day 58: Lenneth Almqvist comes: argue [Valorsmark] -> yes
+APPROACH season 2 day 61: Elske Almqvist comes: tie [Almud Almqvist] -> yes
+SEASON 2 done in 243s endings []
+END at 563s hash feca5c1acfe507b79813c490d1ec3614
