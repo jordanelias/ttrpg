@@ -19,6 +19,8 @@ ED-WR-0079 are rows of the ledgers `registers/editorial_ledger*.jsonl`. "A perso
 | 3 | what a war is for | Name what you want: a place, or a person who wronged you. Your enemy is whoever holds it. When it is won, both sides' leaders are pressed to make peace, and decide. No war on a power without land | high; medium on which places may be named |
 | 4 | two enemy armies meet on a road | They fight there, in the open, for no land. Either commander may turn back instead | high |
 | 5 | a drawn or beaten army is home the same day | Keep it (ruled for draws, extended to defeats). It comes home tired and does not march again that season | certain for draws, high for defeats |
+| 6 | may Altonia conquer | No, by Jordan's ruling: envoys, trade and money, no armies for now. Nor can the realm march on Altonia. No rule names it: a march needs men, and may only aim at land in the realm | certain; high |
+| 7 | does an empty store hold an army back | It does not stop an army setting out or shrink it in battle; the switched-off rule is deleted. It stops an army staying: abroad it eats from its lord's stores, and unfed men go home | high; medium on how much soldiers eat |
 
 ---
 
@@ -282,7 +284,7 @@ list of what may be coveted; it is there to keep the list short, and could be wi
 **The question.** Two armies at war come opposite ways along one road. What happens?
 
 **Today.** The army of the side the war was declared on turns round and goes home; the other marches on and is fought when it arrives. Size is never asked. I put
-the King, with his escort of eight and an army of 1,750, on the road to Altonia, and three Altonian nobles with no soldiers on the same road the other way.
+the King, seven others and an army of 1,750 on the road to Altonia, and three Altonian nobles with no soldiers on the same road the other way.
 
 | who declared the war | who turns back, on day 7 |
 |---|---|
@@ -345,18 +347,98 @@ Losses are carried. Fatigue is not: the switch `fatigue.carry` in `references/tr
   the draw ruling makes awkward, and it adds a state in which an army is neither here nor there.
 - *Beaten armies walk home and may be caught.* The best story, and the most work. A-68 was recorded with the note "no contested march home".
 
-> **DECISION.** Keep it: a beaten army, like a drawn one, is home the same day, as Jordan ruled for draws. It comes home tired as well as smaller, and an army that has fought does not
+> **DECISION.** Keep it: a beaten army, like a drawn one, is home the same day, as Jordan ruled for draws. It comes home tired as well as smaller, and does not
 > march out again until the next season.
 
 **Why the second sentence.** The free ride home matters only because it lets an army try again at once. Jordan's own ruling on fatigue closes that. An army that is spent can still defend the
 place where it stands. A winner who has moved into a town is not forced home.
 
-**What it changes, in the least code.** Turn `fatigue.carry` on, delete its off arm, and let `fields_in_reach` offer no march to a commander whose army fought this season (the army's row
-already records its last field). Nothing else moves.
+**What it changes, in the least code.** Turn `fatigue.carry` on, delete its off arm, and let `fields_in_reach` offer no march to a commander whose army drew or lost this season (the army's row
+already records its last field). An army that won may go on, tired. Nothing else moves.
 
 **On the screen.** The report should say that the army "is back at" its town and spent, so that the jump reads as a summary and not a mistake.
 
-**What would show it is wrong.** An army still fights two offensive battles in one season; or beaten factions, being unable to march, lose every war they lose one battle in.
+**What would show it is wrong.** A beaten army marches again in the same season; or beaten factions, being unable to march, lose every war they lose one battle in.
 
 **How sure.** Certain for draws. High for defeats: the same rule for both is the plainest reading of what was ruled. Medium on a whole season's rest; if war turns out too slow, one stretch of eighteen
 days would serve.
+
+---
+
+## 6. Whether Altonia may conquer
+
+**The question.** Altonia, the empire across the border, has three characters in the game and no soldiers. They march in and take towns. Should they?
+
+**Today.** Yes, and they are the most successful conquerors in the realm. It starts with one town, and after three seasons it held 5, 2 and 5 in the three worlds. In the audit's runs all 13 towns taken after a march were taken by Altonia. The other way round is just as odd: the King, a guard captain and the Duke of Varfell each walked into Altonia's own town, which has no walls and
+no people, and stood there unopposed.
+
+**The ruling.** "Foreign powers act through envoys and trade, and get no armies for now ... A foreign army needs a later ruling, with a commander, a place to stand and a way to raise it" (ED-WR-0079, Jordan, 24 December 2026: "follow
+recommendations"). Two others fit it: the foreign nations are "spoilers and limits to game world" (ED-IN-0310, Jordan's words), and the realm to be won is Valoria's own lands, not theirs (ED-IN-0355). So this is
+answered. The nobles' marches slip past the ruling only because three people without soldiers count as an army.
+
+The audit recommended letting it stand until question 1 is built, since it is "the only war that goes anywhere". Question 1 is the cure and not a reason to wait.
+
+> **DECISION.** No. For now Altonia works in the realm through its envoys, its trade, its money and the people it can win over, and it takes no land; nor can anyone in the realm march on Altonia. If Jordan later gives
+> it an army, that will be an invasion worth the name.
+
+**What it changes, in the least code.** No rule names Altonia.
+- The first half needs nothing beyond question 1: a march needs men, and Altonia has none.
+- The second half: a march may only be aimed at land inside the realm. `world_q.is_field_kind` asks also that the place lies under a realm. Altonia's town and land do not; every one of the realm's does.
+- A foreign power can still call for war under question 3, and someone in the realm with soldiers may answer. Backing one side of a quarrel is what a spoiler does.
+- [GAP: what Altonia does instead. The plan's event cards ("the Katepano is instructed", `proposals/2026-12-23-content-and-events/04_first_content.md`) and the treaty rules are its real tools and are thin today. If they are not built soon,
+  Altonia will be quiet.]
+
+**What would show it is wrong.** With question 1 built and starting armies written in, no town in three worlds changes hands in four seasons: then Altonia really was the only source of war, and the quarrel between the realm's own powers needs feeding
+(question 3), not Altonia an army.
+
+**How sure.** Certain on the first half, which is a ruling. High on the second.
+
+---
+
+## 7. Whether an empty store holds an army back
+
+**The question.** A rule is built, and switched off, by which a side can field only as many soldiers as its lord's store can feed. Turn it on, or delete it?
+
+**Today.** Two rules, one on and one off.
+- *Off* (`field_provisioning`): the store caps how many men fight. It was once on and was turned off because the King fielded nobody.
+- *On* (`standing_ration`): an army standing on another's land at the season's end eats from the store of the lord who sent it. If the store is short a note is written, and nothing happens to the army.
+
+I found why the King fielded nobody. An army eats from the store attached to the seat its commander marches through. The King marches as King, and the store attached to the kingship is empty from the first day and nothing ever fills it. His own duchy,
+which he also holds, starts with 240 grain and he may not use it. The Duke of Varfell, by contrast, kept 3,750 men abroad for two seasons and his store fell from 240 to 31.
+
+**Rulings that bear on it.**
+- Nobody should have to feed people by hand: "Characters should not need to actively feed the town" (ED-SE-0097), and food may reach a town from "any land not cut off" (ED-SE-0098).
+- The question was left open for Jordan as ED-MB-0103, with two choices: how much soldiers eat (a thousand men eat ten grain, as much as ten thousand townspeople), and which store feeds them.
+- Hungry, hurt and fled men are partly recovered; deserters are not (A-78). Nothing ships switched off (`CLAUDE.md` section 0.2).
+
+**The options.**
+- *Turn it on as it stands.* The King, the player's likeliest seat, can never fight. And a player who has raised 4,000 men and sees 1,200 on the field has no way to guess why.
+- *Delete it, and let armies eat nothing.* Simple. But then an army can sit in an enemy town for ever at no cost, and nothing presses anyone to finish a war or lift a siege.
+- *Delete the cap; let hunger thin an army that stays away.* The cost falls where history puts it.
+
+**History.** A soldier carried about ten days' food, wagons eat what they carry, and "an army that plans to be in the field for more than just a few days cannot bring all of the food it needs with it", so it lives off
+friendly stores on the way and off the country beyond them (Bret Devereaux, a historian of ancient armies, "Logistics, How Did They Do It, Part I", 2022, [read in part](https://acoup.blog/2022/07/15/collections-logistics-how-did-they-do-it-part-i-the-problem/);
+a scholar's blog, not peer-reviewed). The march in the game takes ten days a leg, so setting out on what men carry is right, and staying is what needs a store. The repository's own study draws the same conclusion
+(`research/historical/precedents_warfare.md`, section 1.3a).
+
+> **DECISION.** No: an empty store does not stop an army setting out, nor shrink it on the day of battle. It stops an army from staying: each season it stands on another's land it eats from its lord's stores without anyone having to
+> arrange it, and when they cannot feed it, the men who go hungry go home.
+
+The rest of the rule:
+1. "Its lord's stores" means every store the commander's seats give them, the nearest first. The King's army eats from the King's duchy.
+2. The hungry part of the army is counted as men who fled, and some come back in later seasons, by the rule already built for them.
+3. A soldier abroad goes on eating as much as ten townspeople. That stands for the horses, carters and spoilage of feeding men far from home, and it is what gives the rule weight: 4,000 men take 40 grain a season from a
+   store of 240 to 560, so a duchy can keep an army abroad for one to three years, less after a bad harvest. This settles the first choice in ED-MB-0103 as "keep".
+4. An army on its own side's land eats at home as now. An army that sits before a town is abroad.
+
+**What it changes, in the least code.**
+- Delete `field_provisioning`, its bound, its debit at the battle, its refusal when a game is built, and the setting for which foods a field eats if nothing else reads it. `settlements.provision` keeps its one other caller.
+- Delete the off arm of `standing_ration`. Its shortfall, already worked out in `loop/matter.py::_standing_ration`, is taken from the army's row as fled men.
+- `seat_treasury` for an army reads the commander's seats together.
+- Count an army's men together before rounding. Today each crowd's share rounds up by itself, so 3,750 men in nine groups eat as nine thousand.
+
+**What it rests on.** Question 1 (armies that matter), and B's decision on how much food the realm grows: if stores empty everywhere, no war will outlast a season.
+
+**What would show it is wrong.** Over eight seasons no army ever leaves enemy land for want of food; or every army abroad melts in its first season.
+
+**How sure.** High on deleting the cap: it failed for a reason nobody had traced, and thinning an army on the day of battle is the least visible way to charge for food. Medium on ten to one.
