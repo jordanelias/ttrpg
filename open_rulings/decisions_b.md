@@ -486,4 +486,4 @@ Not decisions. Each was seen while measuring and belongs to whoever plans the ne
 - No long run had everyone acting. The rules of questions 2, 4, 6 and 7 were not run at all: they rest on rulings, on the code as read, and on single hand-built checks.
 - Two decisions were tried in a slightly different form from the one written: the storm (a flat 200, not a fifth of what stands) and the riot (walls and injury as today, not soldiers only).
 - The National Archives, Paradox forum and Huntington pages refused to open. What is said from them comes from search summaries and is marked so.
-- The trials ran in a private copy that is not kept. Each changed rule is a few lines and is described above closely enough to be written again.
+- The trials ran in a copy outside the repository. The rule changes (as one patch), the scripts and the readings are in `trials/b_land_food_riots/`, whose README says which run stands behind which table.

@@ -1,0 +1,145 @@
+--- a/engine/season/loop/effects_economy.py
++++ b/engine/season/loop/effects_economy.py
+@@ -195,6 +195,7 @@
+         [ASSUMPTION; CALIBRATE].
+     DECLINES (B38.51 STOPS-IF, reported and not special-cased): a subject rung with no Site at or beneath it, or whose every Site stands at 0, stages nothing and is `riot.refused` at its
+     write (`NoOpReceipt`); so is a Failure by a body at or under the lowest floor (no floor lies beneath it), and an actor who is no person."""
++    w.__dict__.setdefault('_xrose', {})[a.actor] = w.tick
+     rung = _operand(a, "subject")
+     if "Person.body" in VERB_TABLE[a.verb].writes_at(None if res is None else res.degree):
+         p = w.persons.get(a.actor)
+@@ -202,6 +203,9 @@
+         if p is None or not below:
+             return NO_CHANGE
+         after = max(below)
++        from .matter import _OPT
++        if _OPT.get('riotfail') == 'none': return NO_CHANGE
++        if 'riotfail' in _OPT: after = max(0, p.body - int(_OPT['riotfail']))
+ 
+         def perform() -> None:
+             p.body = after
+--- a/engine/season/loop/effects_information.py
++++ b/engine/season/loop/effects_information.py
+@@ -1338,6 +1338,7 @@
+ 
+     v12 B25.05: the mint earns the row's FIRST kind (`petition.filed`) alone; `petition.ignored` is read at WITNESS (the row's `emits_note`). Who learns what it
+     says -- the addressee too, H-299 -- is WITNESS's (`rosters.yaml: read_to_addressee`), never a deposit made here: an effect writes no ledger (`04` §A.2)."""
++    if isinstance(a.payload, dict) and a.payload.get('subject') in w.rungs: w.__dict__.setdefault('_xasked', {})[a.actor] = w.tick
+     return _mint_document(w, a, "petition", _content_of(a, "petition"), _operand(a, "from"),
+                           earns=VERB_TABLE[a.verb].emits[0])
+ 
+--- a/engine/season/loop/matter.py
++++ b/engine/season/loop/matter.py
+@@ -292,6 +292,15 @@
+     return rows
+ 
+ 
++import os as _os
++_OPT = dict(o.split('=') if '=' in o else (o, '1') for o in _os.environ.get('VAR', '').split(',') if o)
++def _xwear(site, rate, hands):
++    from ..data.fixtures import SITE_YIELD
++    if 'nowear' in _OPT: return 0
++    if 'worked' not in _OPT or not SITE_YIELD.get(site.kind): return rate
++    return int(rate * (1 - hands.get(site.rung, 1)) + 0.5)
++
++
+ def _drawn_wear(w: "World", site_id: str, rate: int, rows: tuple, keyed) -> int:
+     """The wear a Site takes this season under `wear_draw`: ONE keyed draw `(world_seed, tick, site id, "wear")`, the pool rolled by the one
+     roller (`roll_net_continuous`) against an obstacle of `wear_draw_ob_step` per point of `rate` (the kind's rate plus the lattice pull, so
+@@ -709,6 +718,8 @@
+             continue
+         before = s.condition
+         after = max((f for f in floors.values() if f <= before), default=1) - 1
++        if 'storm' in _OPT: after = max(0, before - int(_OPT['storm']))
++        if 'nostorm' in _OPT: return []
+         mark = len(w._emitted_by_write)
+         w.write("condition", token, lambda s=s, after=after: setattr(s, "condition", max(0, after)), record_kind="Site", fieldname="condition",
+                 driver="Event", emits="condition.worn", subject=s.id, causes=[cause])
+@@ -1195,6 +1206,10 @@
+     # Reported by `census`, and read by the loop since B12b.40 (`world_q.subsist_input`'s `short_before`). It is
+     # what makes the shortfall MEASURABLE rather than only traceable, and it is item 3b's input.
+     w._subsistence_shortfall = short_by_person
++    _sp = w.__dict__.setdefault('_xspell', {})
++    for _q in list(_sp):
++        if _q not in short_by_person: del _sp[_q]
++    for _q in short_by_person: _sp.setdefault(_q, w.tick)
+ 
+     # -- THE SHORTFALL FALLS A BODY (item 3b) -----------------------------------
+     #
+@@ -1300,9 +1315,15 @@
+         fell_pids = {f.pid for f in sub.falls}
+         keyed = draw_factory(w.world_seed, lambda: w.tick)
+         chance = min(1.0, growth / len(SEASONS_OF_YEAR))
++        _spare = True
++        if 'growstore' in _OPT:
++            _heads = sum(x.weight for x in w.persons.values() if x.is_cohort)
++            for _k, _u in (('grain', 10), ('salt', 5)):
++                if sum((r.stores or {}).get(_k, 0) for r in w.rungs.values()) < float(_OPT['growstore']) * _u * _heads: _spare = False
+         for pid in sorted(w.persons):
+             person = w.persons[pid]
+             home = homes.get(pid)
++            if not _spare: break
+             if not person.is_cohort or home is None or person.body < scale_:
+                 continue
+             if pid in short_by_person or pid in fell_pids or world_q.settlement_at(w, home) in short_towns:
+@@ -1381,6 +1402,7 @@
+     # B12c.02: the hands ratio, ONE per rung (`world_q.labour_ratios`), read here and handed down unchanged; `()` at `labour_mode: off`, which
+     # `settlements.produce` reads as 1. It is read AFTER this season's body pass above, so a cohort that starved to its death this MATTER does not
+     # work this MATTER's yield, and a body it lost counts at what it was left.
++    _xhands = dict(world_q.labour_ratios(w))
+     prod = _step_call(PRODUCE)(world_q.produce_input(w, scale_, factor, produced_on, world_q.labour_ratios(w)))
+     yielded = {row.rung: (dict(row.produced), dict(row.credited)) for row in prod.rows}
+ 
+@@ -1456,7 +1478,7 @@
+         before = s.condition
+         # NO SILENT DEFAULT -- unregistered kind raises. Plus the coupling's pull: ONE wear write, so
+         # one `condition.worn` and one crossing check per Site whatever moved it.
+-        wear = w.fixtures.wear(s.kind) + pull.get(s.id, 0)
++        wear = _xwear(s, w.fixtures.wear(s.kind), _xhands) + pull.get(s.id, 0)
+         # B12a.10: `wear` above stays the ELIGIBILITY (the check below) and the control's value; under `wear_draw` it is the RATE the band picks
+         # from, so a drawn 0 (Overwhelming, or half of 1) is the same unwritten Site as a wear of 0 (`H-135`), and the crossing below stays a
+         # comparison on the drawn condition.
+--- a/engine/season/queries/world_q.py
++++ b/engine/season/queries/world_q.py
+@@ -8891,6 +8891,14 @@
+     `garrison` obstacle was past any pool and every riot failed: R01.motion/1's Phase 4, T2.) `None` for a man not short where he stands, or under no seat. The ONE owner of the riot's place: the `restive` term of
+     `questions_for` stamps it as `Restive`. Resolver-side and read-only.
+     [ASSUMPTION; medium; Jordan to correct; revert: drop the `restive` term and `riot`'s row.]"""
++    from ..loop.matter import _OPT
++    if 'riot' in _OPT:
++        if p.id not in w._subsistence_shortfall: return None          # hungry NOW
++        since = getattr(w, '_xspell', {}).get(p.id, w.tick)
++        if getattr(w, '_xrose', {}).get(p.id, -1) >= since: return None      # one rising a hunger
++        if _OPT['riot'] == 'asked':                                    # and only after it has asked and a season has passed
++            asked = getattr(w, '_xasked', {}).get(p.id)
++            if asked is None or asked < since or asked >= w.tick: return None
+     here = short_here(w, p)
+     return here if here is not None and seats_over(w, here) else None
+ 
+--- a/engine/season/state/gate.py
++++ b/engine/season/state/gate.py
+@@ -509,7 +509,12 @@
+     clause, of each seat a sworn holder holds -- never recursively."""
+     if seat.rung is None:
+         return False
+-    return rung == seat.rung or rung in descendants(w, seat.rung)
++    from .containment import parent_of
++    seen = set(); cur = rung
++    while cur is not None and cur not in seen:
++        if cur == seat.rung: return True
++        seen.add(cur); cur = parent_of(w, cur)
++    return False
+ 
+ 
+ def sworn_to(w: "World", seat_id: Optional[str]) -> list:
+--- a/modules/mass_battle/armyrecord.py
++++ b/modules/mass_battle/armyrecord.py
+@@ -945,6 +945,8 @@
+         for sf in r['units']:
+             for c, n in sf['assigned']:
+                 held[c] = held.get(c, 0) + n
++    import os
++    if 'armsfrac' in os.environ.get('VAR', ''): return tuple((c, n / TROOPS_PER_WEIGHT) for c, n in sorted(held.items()) if n > 0)
+     return tuple((c, -(-n // TROOPS_PER_WEIGHT)) for c, n in sorted(held.items()) if n > 0)
+ 
+ 
