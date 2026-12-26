@@ -28,6 +28,7 @@ ninety-day season.
 | 8 | The three assumptions in #927 | (a) Widened: whatever a person has put to you comes first, then what stands open and is yours to settle. (b) Changed: you learn at once that a letter was sent, and its outcome when word comes back. (c) Confirmed: crowds cannot be played. | high |
 | 9 | What is shown before choosing; what a refusal says | You see what your character believes they can do. What they believe they cannot is folded away with the reason; what they do not know is offered and says what it hangs on. A refusal always says what was short. | high |
 | 10 | Rooms or panels; the first screen | You will walk through places in the end, but start from a page showing the place you are in: who is there, what waits on you, your plan and Continue. A room is how a day spent about a place is drawn. | high on the order |
+| 11 | How long a season may take | After you press Continue the game is back within ten seconds, in season ten as in season one. The others choose while you decide, repeated sums go, hopeless options are not weighed. Nobody is made simpler and no news is dropped. | high on where the time goes; medium that it holds to season 10 |
 | 12 | The audit's "settled unless you object" | Ten lines checked: four stand, five stand with a correction, one is too narrow (everyone of name is asked before a march takes them, not only the lord). None contradicts a ruling. | high; medium on the two-season wait |
 
 ---
@@ -65,8 +66,9 @@ The King cannot have a word with his own steward in his own hall without spendin
 |---|---|---|---|---|
 | world 0 | 62 | 103 | 247 | 250 |
 | world 1 | 47 | 111 | 246 | 244 |
+| world 2 | 34 | 98 | 259 | 258 |
 
-Talk roughly doubles and nobody gives up a meeting for it, so passing words fill idle days and do not replace the meetings that matter.
+Two to three times as much is passed on, and nobody gives up a meeting for it, so passing words fill idle days and do not replace the meetings that matter.
 The season cost 119 seconds against 117 to compute in world 0.
 
 **Precedent in the game.** An order "goes to someone under you" (`R13`), and a letter to a superior is a petition and not an order (`A-22`).
@@ -206,9 +208,8 @@ travel?
 - A decree or a public order goes out by riders, three days for each stage of road, and is read out in each town on the day it gets there
   (`loop/post.py`). The nearest towns hear in 3 days, the usual pair of towns in 9, the furthest in 21.
 - Everything else that is public (offices filled, emptied and founded, wars declared, courts called, rulings) is known in every town the same
-  day. So a stranger at the far end of the realm hears that a seat was taken away before the person who held it, whose letter is still on the road. This is the
-  usual case, not the rare one: in the first season, of the public events that concerned a person in another town, strangers elsewhere knew before that person in 33 of 43 (world 0) and 37
-  of 55 (world 2), mostly by three to nine days.
+  day. So a stranger at the far end of the realm can hear that a seat was taken away before the person who held it, whose letter is still on the road. In world 0's first
+  season, of the public events that concerned a person in another town, somebody who stood no nearer to where it happened knew first in 14 of 37, by three to nine days.
 - **Most public news is then thrown away.** A person who is told of it must still pass the roll meant for a bystander who might or might not
   notice a deed. In a run of world 0, 79 in 100 people failed that roll for news of an emptied seat. For acts done in writing, a slip in
   `loop/post.py` (`send`) then hands the news back to everybody who missed it. So who hears depends on whether the thing was written or
@@ -237,7 +238,8 @@ travel?
 
 **What the trial showed.** Everything announced to the realm goes out by riders, and nobody rolls to notice it. World 0, one season: every kind of public
 news now reaches between 65 and 88 people, war aside (47: some wars are not the realm's); a founded office goes from 13 to 82, a decree from 15 to 87, a public order from 24 to 87.
-The season took 122 seconds against 111 to compute.
+World 1 gives the same figures (a founded office from 13 to 81). A stranger who stood no nearer now knew first in 1 case of 41; in 4 more the person concerned had
+still not heard when the season ended. The season took 122 seconds against 111 to compute.
 
 **History and other games.** News of Edward I's death in July 1307 took four days to reach the heir in London, "more than 300 miles at around 75
 miles per day", while ordinary travellers "routinely covered just 20 miles" a day
@@ -570,6 +572,68 @@ codes. Everything else is Godot's.
 needs a choice the page did not have.
 
 **How sure.** High on the order. High that rooms are wanted, since Jordan named the models. Medium that a day about a place is enough to fill a room; that needs a first room to judge.
+
+
+## 11. How long a season may take to compute, and what gives way
+
+**The question.** The player waits while everyone else chooses and acts. How long is acceptable, and if it is too long, what goes: fewer choices weighed, fewer crowds choosing, or fewer
+news items?
+
+**Today.** Processor time on this container, on `main`:
+
+| season | world 0 | world 1 | world 2 | options weighed, world 0 | of which offers of agreement | of which forgeries |
+|---|---|---|---|---|---|---|
+| 1 | 117 s | 133 s | 125 s | 77,357 | 43% | 8% |
+| 2 | 306 s | 258 s | 307 s | 173,941 | 51% | 18% |
+| 3 | 572 s | | | 271,497 | 55% | 26% |
+
+A season has five stretches and the player waits at each, so the wait is about 25 seconds in season 1, a minute in season 2 and nearly two in season 3. The cost of weighing one option hardly moves
+(1.5 to 2.1 thousandths of a second). The list grows, so the wait grows.
+
+**Where the time goes** (world 0, season 1): named people choosing 48%, working out what each is asked 21%, carrying out what was chosen 17%, telling the news 11%. Of all this, **the 54 crowds together cost
+3%.**
+
+**So two of the three things offered up would save almost nothing.** Silencing the crowds saves 3 seconds in 100. Telling less news saves at most 11, and it would change what people know, which is the game.
+
+**What was already ruled.** `R23`: the season is ninety days. Crowds already act only when hungry, homeless or in danger (Jordan, time model, item 46). The architecture has everyone choose at once on a world that stands
+still, "a parallel map over persons. This is the one that pays" (`architecture/holonic_ARCHITECTURE.md`, section 51), and nothing may depend on the order in which people are asked.
+
+**What the trials showed.**
+1. *The player need not wait for the choosing.* Nobody's choice depends on the player's choice in the same stretch. So everybody else can choose while the player is reading and deciding. Only carrying out the choices and
+   telling the news must wait: about 30 seconds in every 100.
+2. *The same sums are done again and again.* While the world stands still, I had the game remember some thirty kinds of answer about it ("who holds this place?") in place of working each out afresh. Season 1 fell from about 117 seconds
+   to 94 and season 2 from about 300 to 197. **The world's fingerprint was identical both times: it is exactly the same game.** In season 1, 317,000 of 364,000 such questions had been asked before.
+3. *Two lists carry most of the growth.* With offers of agreement and forgeries taken away altogether (a test of cost, not a proposal), season 1 took 93 seconds and season 2 took 165, against about 117 and 306.
+   The number of options then grew by a tenth from season 1 to season 2, where today it more than doubles.
+
+**The options for a limit.** The rule of thumb in interface research has stood since 1968: after ten seconds without a sign people turn to something else, and "Anything slower than 10 seconds needs a percent-done
+indicator" ([Nielsen Norman Group](https://www.nngroup.com/articles/response-times-3-important-limits/), opened). Players of long strategy games put up with more; the makers of *Galactic Civilizations III* called thirty
+seconds between turns too long ([development diary](https://www.stardock.com/games/article/480723/galciv-dev-diary-prelude-to-ai-work); from a search summary, not opened).
+
+**The decision.** *After you press Continue, the game comes back to you within ten seconds, in the tenth season as in the first. It works out what everyone else wants while you are deciding, and nobody is made simpler and no news is dropped to
+save time.*
+
+**What gives way, in this order:**
+1. **The player's waiting.** The others choose while the player reads. If the player is quicker than the machine, they see a progress bar that names the day. No outcome changes.
+2. **Repeated work.** Answers about a world that is standing still are kept until it moves. No outcome changes; the fingerprint proves it, so this needs no approval each time.
+3. **Hopeless and pointless options**, which are two rulings already made for other reasons: what a person believes impossible is not weighed (question 9: 12 in 100 options name someone who is elsewhere), and forging counts as writing and
+   is offered only where the paper has a use (audit, fault 6).
+4. **Options that are one option.** An agreement is weighed first as "with whom", and only then "on what, in which form", so eight forms times seven matters are not eight times seven options. This belongs to letter C question 9, which must decide how forms are
+   compared anyway.
+5. **Never:** fewer named people choosing, a cap on the list, crowds that need something but are not asked, or news left untold. Each would make the world duller to save a wait that the first four remove.
+
+**What it changes, in the least code.** (1) is in the play surface: ask the seated person last and start the rest first; the map does not care about order. (2) uses the store of answers the game already has for a world at rest
+(`cache_at_barrier`), filled for the questions asked most, beginning with who holds what. (3) and (4) are owned by the questions named.
+
+**How the ten seconds is held.** It is an assumption, on the machine this was measured on, for the part after the player's choice, in seasons 1, 3 and 10. The count of options per person is the early warning: today it doubles in a season; it should level off.
+
+**Depends on.** Questions 5 and 9; letter C question 9; the audit's fault 6. Question 1 adds a little.
+
+**What would prove it wrong.** In worlds 0 to 2, after steps 1 to 4: the wait after Continue is over ten seconds in season 3; or the number of options per person is still doubling from season to season; or a run with step 2 has a different fingerprint from one
+without it.
+
+**How sure.** High on where the time goes and on steps 1 and 2, which were measured. Medium that ten seconds can be held in season 10: with step 2 alone, the part the player must wait for was 7 seconds a stretch in season 1 and 15 in season 2, so
+carrying out the choices needs the same cure as the choosing. Nobody has run the current version past season 3.
 
 
 ## 12. "What I have settled unless you object": each line checked
