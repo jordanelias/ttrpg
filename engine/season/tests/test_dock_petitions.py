@@ -59,3 +59,17 @@ def test_a_petition_for_a_councils_count_is_docketed_for_its_maker_in_a_council_
     assert _kinds(_fold(w, d, Act(id="file_d", actor=DUKE, verb="petition", payload={"record": "pet_D", "subject": "S", "to": OWNER, "from": "S"}))) == ["petition.filed"]
     assert _kinds(_fold(w, d, _requisition("rq"))) == ["requisition.unlicensed"]
     assert _matter(w, d) == [] and not w.docket
+
+
+@pytest.mark.parametrize("accusation", ["pet_A", "pet_Z"])
+def test_a_charge_goes_before_its_targets_request_whichever_was_numbered_first(accusation):
+    """HEAR/2, at MATTER: a man's request for a count and an accusation of him, both waiting: the accusation is docketed, by either record id, and his request is not spent: it is docketed once the charge clears."""
+    w, d = _owner_files()
+    assert _kinds(_fold(w, d, Act(id="cede", actor=OWNER, verb="give", payload={"subject": "S", "to": "p_other"}))) == ["give.unlicensed"]
+    assert _kinds(_fold(w, d, Act(id="acc", actor="p_low", verb="petition", payload={"record": accusation, "subject": OWNER, "to": DUKE, "from": "S"}))) == ["petition.filed"]
+    assert [world_q._docketing_ref(w, e) for e in _matter(w, d)] == [accusation]
+    item, = world_q.docketed(w, OWNER)
+    item["matter"] = None                                        # a determination takes the charge off
+    assert [world_q._docketing_ref(w, e) for e in _matter(w, d)] == [COUNT_PETITION]
+    assert _kinds(_fold(w, d, Act(id="acc2", actor="p_low", verb="petition", payload={"record": "pet_B", "subject": OWNER, "to": DUKE, "from": "S"}))) == ["petition.filed"]
+    assert [world_q._docketing_ref(w, e) for e in _matter(w, d)] == ["pet_B"]      # and a later charge displaces it

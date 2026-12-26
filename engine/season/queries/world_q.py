@@ -283,7 +283,7 @@ def docketed(w: World, matter: Optional[str]) -> list[dict]:
     """THE DOCKET ITEMS NAMING `matter` -- the one owner of *is this matter before a room* (plan
     position `19`; `21_RECONCILIATION.md` PHASE 2 step 10). Read by the reader's `docket` branch
     (`exists:DocketItem`, `determine`'s docket conjunct) and by the two effects that write the
-    cell: `open_case` declines a matter already on it, and `determine` takes the matter off it.
+    cell: `open_case` declines a matter it already holds (`docket_holds`), and `determine` takes the matter off it.
 
     A docket item is a plain dict on `World.docket` (a `_STATE_SEQUENCES` member, so the content
     hash folds it): CALENDAR forms one per sitting with `matter: None` (`loop/calendar.py`, an empty

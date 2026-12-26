@@ -729,11 +729,12 @@ def _filed_stages(w: "World", a: "Act", f, band) -> list:
     return new
 
 
-def _dock(w: "World", matter, row, petition, slot: "dict | None") -> None:
-    """PUT A PETITION'S MATTER ON THE DOCKET: in the open `slot`, whose sitting's arranger keeps its forum (as `open_case`'s filling does), or dateless where there is none. `carry`'s write and MATTER's
+def _dock(w: "World", matter, row, petition, slot_of) -> None:
+    """PUT A PETITION'S MATTER ON THE DOCKET: in the open slot `slot_of()` names, read once his own waiting request has left it, whose sitting's arranger keeps its forum (as `open_case`'s filling does), or dateless where there is none. `carry`'s write and MATTER's
     `dock_petitions`'."""
     for waiting in docketed(w, matter):      # his own waiting request, which gives way to a charge (`docket_holds`)
         waiting["matter"] = None
+    slot = slot_of()
     if slot is None:
         w.docket.append(_docket_item(matter, row, petition))
         return
@@ -778,7 +779,7 @@ def _eff_carry(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     append itself rides on that receipt, as `open_case`'s rides on its case file -- the docket is a
     SEQUENCE the gate has no `get()` for, and a refused write would NOT put it back (the gate restores
     Tenures only). So every decline comes FIRST, before anything is built: a subject that is not a
-    petition `Record`; a petition with no `terms` to docket; a matter ALREADY on the docket
+    petition `Record`; a petition with no `terms` to docket; a matter the docket already HOLDS (`docket_holds`)
     (`docketed`, the one owner -- `open_case`'s decline); and stages that would read the same after
     as before (the only way the named subject could fail to move).
 
@@ -826,7 +827,7 @@ def _eff_carry(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         rec.stages = stages + kept
         # THE SITTING IS THE BAND'S: a whole share takes the room's next sitting and a part of one the sitting after (`task_share`, the one band table, so no band is named here); no such sitting
         # (or a matter no person) leaves the item dateless, as every carriage was.
-        _dock(w, matter, row, pid, carried_slot(w, matter, venue, ceil(1 - float(share))))
+        _dock(w, matter, row, pid, lambda: carried_slot(w, matter, venue, ceil(1 - float(share))))
     return Change((Subject.entity("records", pid),), perform)
 
 
