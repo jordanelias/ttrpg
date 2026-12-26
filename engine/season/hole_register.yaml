@@ -4279,7 +4279,7 @@ rows:
 
   - id:        H-236
     tier:      1
-    hole:      "THE LATTICE COUPLING HAS NO SOURCE IN THE BUILT REALM, SO A NON-ZERO WEIGHT THERE COUPLES ORDINARY WEAR, NOT A CALAMITY (v9 IN-35). The rule (H-235) only carries a gap outward; nothing makes one at Askeheim. No act strains the lattice AT ASKEHEIM -- thread operations as a carrier (H-85, plan `33`) are not built and no B-S position owns one; `sabotage` (`verb_table.yaml`, `loop/effects_economy.py::_eff_sabotage`) stages a fall on any present Site's condition, so it lowers any fabric it reaches, but on `build_realm(0)` it executes nowhere in the first two seasons (36 `sabotage.refused`, 0 executed, measured at the B-S close: no realm referent is a Site, per `test_season_weather.py`'s IN-12 step 9 note) -- and T15 holds no Site: its geography row has `settlements: []` and `build_realm` mints Sites only at settlements and hearths. So on the shipped world the weakest fabric anywhere is whatever ordinary wear has worn, and a non-zero weight drags the unworn kinds (dwellings and garrisons, wear 0) down behind the worn ones (harbours and seams, wear 10), every territory alike, with no order of distance from anything"
+    hole:      "THE LATTICE COUPLING HAS NO SOURCE IN THE BUILT REALM, SO A NON-ZERO WEIGHT THERE COUPLES ORDINARY WEAR, NOT A CALAMITY (v9 IN-35). The rule (H-235) only carries a gap outward; nothing makes one at Askeheim. No act strains the lattice AT ASKEHEIM -- thread operations as a carrier (H-85, plan `33`) are not built and no B-S position owns one; `sabotage` (`verb_table.yaml`, `loop/effects_economy.py::_eff_sabotage`) stages a fall on any present Site's condition, so it lowers any fabric it reaches, but on `build_realm(0)` it executes nowhere in the first two seasons (36 `sabotage.refused`, 0 executed, measured at the B-S close: no realm referent is a Site, per `test_season_weather.py`'s IN-12 step 9 note) -- and T15 holds only its three ruins' ground (v17 SIT-1 (b)), built whole. So on the shipped world the weakest fabric anywhere is whatever ordinary wear has worn, and a non-zero weight drags the unworn kinds (dwellings and garrisons, wear 0) down behind the worn ones (harbours and seams, wear 10), every territory alike, with no order of distance from anything"
     kind:      "PRODUCER"
     owner:     "H-85 (thread operations as a carrier, so strain can be an act's consequence); the world-gen of a fabric at Askeheim (`harness/populated.py::build_realm`), which would move the realm hash; Jordan, for #457's gate (the Calamity as matter motion or as a consequence of acts, P-07) and the baseline's sign"
     grade:     "measured"
@@ -6062,7 +6062,7 @@ rows:
 
   - id:        H-496
     tier:      1
-    hole:      "HOW HARD A BYSTANDER FINDS IT TO SEE A DEED DONE IN FRONT OF HIM -- `notice_ob` (v12 B11.66; `18_DETERMINISM_notice_is_a_draw` edits 3 and 6, C-02, A-24). Today every pair `observers_for` admits deposits the deed's claims, so whether a man in the market saw the cutpurse is a function of where he stood. At `notice_arm: on` a person admitted to a deed Event, who is neither its doer nor a subject of its changes, draws once (`notice.py::notice`): the obstacle is the level `notice_ob` names (a member of `rosters.yaml: difficulty_levels`, sized by `difficulty_ob`), raised one level where the admitting channel is not presence and one where the kind is covert, plus the doer's live cover's quality, composed by the one obstacle composer; his pool is his `inquiry` skill and his net sigma his Perception (`rosters.yaml: capability_uses`, site `notice`). Failure deposits nothing, Partial the deed with the hand withheld, Success as at `off`, Overwhelming at the full confidence. The member is set at calibration, not by a document; `notice_arm` ships `off` and B11.67 reads the gate and flips it"
+    hole:      "HOW HARD A BYSTANDER FINDS IT TO SEE A DEED DONE IN FRONT OF HIM -- `notice_ob` (v12 B11.66; `18_DETERMINISM_notice_is_a_draw` edits 3 and 6, C-02, A-24). Today every pair `observers_for` admits deposits the deed's claims, so whether a man in the market saw the cutpurse is a function of where he stood. At `notice_arm: on` a person admitted to a deed Event, who is neither its doer nor a subject of its changes, draws once (`notice.py::notice`): the obstacle is the level `notice_ob` names (a member of `rosters.yaml: difficulty_levels`, sized by `difficulty_ob`), raised one level where the admitting channel is neither presence nor his own watch and one where the kind is covert, plus the doer's live cover's quality, composed by the one obstacle composer; his pool is his `inquiry` skill and his net sigma his Perception (`rosters.yaml: capability_uses`, site `notice`). Failure deposits nothing, Partial the deed with the hand withheld, Success as at `off`, Overwhelming at the full confidence. The member is set at calibration, not by a document; `notice_arm` ships `off` and B11.67 reads the gate and flips it"
     kind:      "NUMBER"
     owner:     "notice.py::notice"
     grade:     "assumption"
@@ -7310,16 +7310,16 @@ rows:
 
   - id:        H-524
     tier:      1
-    hole:      "ENDINGS ARE REACHED BY A DRAW, AND THE DRAW'S TWO [CALIBRATE] VALUES ARE UNSET. `09_WR_B_draws_not_thresholds` edit 3 (A-47: an ending's selector is eligibility, the crossing decides nothing): an eligible `endings` row (its condition stands, an act among its antecedents) takes one keyed draw, the pool from the seasons the condition has stood and the share of the edges it reads that an act opened, the obstacle a fixture row plus the edges no act opened; Success or Overwhelming reaches it, Partial reports it `near`, Failure does not reach it this season. The source names the pool's and the obstacle's sizes as `[CALIBRATE: both, joint calibration, OWED §B]` and gives neither, so `ending_draw_pool_step` (the pool per season stood) and `ending_draw_ob` (the obstacle's base) shipped `None` and the arm (`ending_draw: True`) REFUSED with `Unspecified` naming the row until B98.24 set (6.0 and 2.4, ON, v16 R01.motion/1; the sentence that follows is the history) them; the shipped `ending_draw: False` is today's reaching. The pool's form (step times seasons stood times the acted share), the seasons stood (the latest opening Event's tick through this season, inclusive: the nearest the record places a crossing that may be authorless) and the edges counted (holds AND the sole commits the condition stands on, so a king who converts counts) are `[ASSUMPTION; medium; Jordan to correct]`."
+    hole:      "⚠ RETIRED AT v17 SPANS/5 (S8; R21, R28) -- AN ENDING IS COUNTED, NEVER ROLLED: no draw exists to size. `ending_draw`, `ending_draw_pool_step` and `ending_draw_ob` are deleted; an eligible row is reached once no major trouble stands and `Fixtures era_quiet_seasons` (H-2282) seasons have passed (`queries/world_q.py::_settled`). The id is kept for citations."
     kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption; B98 sets the two rows (the arm's flip). `engine/season/data/fixtures.py` the one home of the three rows; READER: `engine/season/queries/world_q.py::_ending_draw_rows` and `_ending_degree`, through `endings_reached` and `endings_near`"
-    grade:     "assumption"
-    default:   "ending_draw True, ending_draw_pool_step 6.0 (pool_add), ending_draw_ob 2.4 (the even line of a pool_add pool) -- SHIPPED at B98.24 [ASSUMPTION; medium; Jordan to correct; revert: ending_draw False and both rows None]. The control is ending_draw False: no draw taken, no row read past the switch, an eligible row reached exactly as before, `endings_near` `[]`. `True` with either row `None` raises `Unspecified`. The eligibility is the control's own (`_ending_edges` and `opened_by_acts`): an ineligible row takes no draw and is neither reached nor near"
-    site:      "Fixtures ending_draw, ending_draw_pool_step, ending_draw_ob, read ONLY by `engine/season/queries/world_q.py` (`_ending_draw_rows`, `_ending_degree`); the season's report adds `near` (`engine/season/loop/driver.py`)"
-    sweep:     ["False (the control: no draw taken, an eligible row reached)", "True with pool step 6.0, ob 2.4 (SHIPPED at B98.24)", "True with pool step 3.0, ob 1.0 (a test arm, not a chosen value)"]
-    unblocks:  "B98's flip of `ending_draw`; `09_WR_B_draws_not_thresholds` gate (3): a planted world meeting a holds row's condition reaches it at some seeds and not others over 200 seeds, and more often the longer the condition has stood; `site_band` rows (B38) draw on the same arm"
-    cite:      "MEASURED at B12a.12 on its working tree, `PYTHONHASHSEED=0`, the planted world of `test_in27_endings.py` (`_reached_world`: one hold opened by a `confer` act and one Crown commit planted by construction, so the pool's acted share is 1/2 and one edge enters the obstacle), seeds 0 to 199, the condition having stood 1 / 2 / 4 / 12 seasons: at pool step 6.0 / ob 0.0 the row was reached at 61 / 114 / 169 / 198 seeds and near at 48 / 34 / 14 / 1; at pool step 3.0 / ob 1.0 it was reached at 2 / 21 / 77 / 175 and near at 11 / 33 / 53 / 10. Both arms are test arms; the realm's calibration is B98's. CONTROL: `build_realm(0)`'s content hash at `ending_draw: False`, 0 / 1 / 2 seasons, equals B12a.10's after-reading (08a3ac15... / 94dc5293... / ba502b30...). FALSIFIERS: `engine/season/tests/test_in27_endings.py` (the control reaches the planted row at every one of 200 seeds, the arm at some and not others; an ineligible world is reached and near at none; reached rises with seasons stood; the two Queries write nothing and the season reports `near`; the arm refuses each unset row)."
-    source:    "workplan v12 B12a.12 (`09_WR_B_draws_not_thresholds` edit 3; B12a's H block slot 2)"
+    owner:     "none -- the three settings are deleted"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "nothing"
+    cite:      "`engine/season/tests/test_in27_endings.py::test_control_and_one_quiet_season_does_not_end_it_and_two_do_on_every_seed` (30 seeds give one answer)"
+    source:    "workplan v12 B12a.12; retired by workplan v17 part 2, SPANS/5"
 
   - id:        H-525
     tier:      1
@@ -7810,10 +7810,10 @@ rows:
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.exchange_terms` the one home. READER: `engine/season/loop/effects_economy.py::_eff_exchange`, through the band `Resolution.degree` of the drawn act"
     grade:     "assumption"
     default:   "{Overwhelming 1500, Success 1000, Partial 500} -- SHIPPED, the source's proposal [ASSUMPTION; medium; Jordan to correct; revert: 1000 at all three bands]: the control reads the whole `return_amount` at every winning band"
-    site:      "Fixtures exchange_terms, read by `_eff_exchange` once per executed exchange: `back = min(held by the other side of return_kind, ceil(a2 x terms[band] / 1000))`, at least 1, where `a2` is what the other side's prices give for the offer (`world_q.price_of`, B12c.16; B12c.14 scaled `return_amount`); an act with no band (the arm `off`) returns `a2` whole"
+    site:      "Fixtures exchange_terms, read by `_eff_exchange` once per executed exchange: `back = min(held by the other side of return_kind, ceil(a2 x terms[band] / 1000))`, at least 1, where `a2` is what the other side's prices give for the offer (`world_q.price_of`, B12c.16; B12c.14 scaled `return_amount`); a hand-built act with no band returns `a2` whole"
     sweep:     ["1000/1000/1000 (the control: par at every winning band)", "1500/1000/500 (the source's proposal, SHIPPED)", "each band off par in turn"]
     unblocks:  "`exchange`'s drawn return (B12c.14); CP-T08-05's price, when one is given, is par here"
-    cite:      "B12c.14; `14_VERBS_MATERIAL_B` §3. CONTROL: at 1000/1000/1000 an exchange returns `return_amount` whole at every winning band, as the undrawn row did, and Failure moves nothing at either setting (the draw's)."
+    cite:      "B12c.14; `14_VERBS_MATERIAL_B` §3. CONTROL: at 1000/1000/1000 an exchange returns `return_amount` whole at every winning band, as the undrawn row did, and Failure moves nothing at either setting (the other holder's no, `exchange.declined`, v17 REFUSE/4)."
     source:    "workplan v12 B12c.14 (B12c's H block slot 6; H-551 to H-555 were slots 1 to 5)"
 
   - id:        H-557
@@ -8644,7 +8644,7 @@ rows:
 
   - id:        H-1245
     tier:      1
-    hole:      "HOW MUCH OF A BODY'S HEADROOM ONE `tend` HEALS (R04.c2d, B37p.04; CP-T10-04 items 3, 4). `Fixtures tend_share`, read by `loop/effects_combat.py::_eff_tend` only: the share of the headroom to the person's own `body_ceiling` that lands, floored, then the band's share of it. 1.0 is the whole headroom (the control, the behaviour before this row). The source gives 0.5 and no rule for it."
+    hole:      "HOW MUCH OF A BODY'S HEADROOM ONE `tend` HEALS (R04.c2d, B37p.04; CP-T10-04 items 3, 4). `Fixtures tend_share`, read by `loop/effects_combat.py::_eff_tend` only: the share of the headroom to the person's own `body_ceiling` that lands, floored but at least 1 while a gap is open (v17 GOODS/2), then the band's share of it, rounded up. 1.0 is the whole headroom (the control, the behaviour before this row). The source gives 0.5 and no rule for it."
     kind:      "NUMBER"
     owner:     "Jordan (the pace of mending)"
     grade:     "assumption"
@@ -9305,7 +9305,7 @@ rows:
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.challenge_answer_ticks` the one home. READERS: `engine/season/queries/world_q.py::challenge_declined_by`, `engine/season/loop/effects_information.py::_eff_give`"
     grade:     "assumption"
     default:   "1 -- SHIPPED [ASSUMPTION -- UNDECIDED (U-4); medium; Jordan to correct; revert: no reader, and an unaccepted challenge stands forever]"
-    site:      "Fixtures challenge_answer_ticks, read twice: by `loop/effects_information.py::_eff_give`, which winds the challenge's answer stage `(served tick + challenge_answer_ticks, answer, the give)` when a taking hand-over serves it on its addressee, and by `world_q.challenge_declined_by` once per `term.matured` on a `challenge` Record at WITNESS. LIMIT, stated: a REFUSED tender (the `give` row's Failure, which writes nothing) is service but winds no answer stage, so a challenge served ONLY by a refused tender is read only when one of its mint's own stages ripens (`_declared_stages`), and one refused after its last such stage never reads as declined. v16 R04.c3 B28.33: THE SAME WINDOW serves a CITATION (`world_q.is_citation`: a `dispensation` whose `terms` is a case file), wound by the same `_eff_give` branch and read by `world_q.citation_lapsed_by` (the shared body `_served_unanswered`), which WITNESS deposits as `citation.lapsed` [ASSUMPTION; medium; Jordan to correct; revert: a window of its own]"
+    site:      "Fixtures challenge_answer_ticks, read three times: by `world_q.challenge_open` (WAR/1: a challenge past its window is closed), by `loop/effects_information.py::_eff_give`, which winds the challenge's answer stage `(served tick + challenge_answer_ticks, answer, the give)` when a taking hand-over serves it on its addressee, and by `world_q.challenge_declined_by` once per `term.matured` on a `challenge` Record at WITNESS. LIMIT, stated: a REFUSED tender (the `give` row's Failure, which writes nothing) is service but winds no answer stage, so a challenge served ONLY by a refused tender is read only when one of its mint's own stages ripens (`_declared_stages`), and one refused after its last such stage never reads as declined. v16 R04.c3 B28.33: THE SAME WINDOW serves a CITATION (`world_q.is_citation`: a `dispensation` whose `terms` is a case file), wound by the same `_eff_give` branch and read by `world_q.citation_lapsed_by` (the shared body `_served_unanswered`), which WITNESS deposits as `citation.lapsed` [ASSUMPTION; medium; Jordan to correct; revert: a window of its own]"
     sweep:     ["1 (SHIPPED)", "2", "3"]
     unblocks:  "a challenge nobody accepts resolving (S1-D's falsifier: a challenge that is never served and never declines, the dead end)"
     cite:      "B28.06; S1-D §3 (the answer window; C3-C7: declined is computed when read, MATTER emits `term.matured` only)."
@@ -9773,6 +9773,19 @@ rows:
 
   # block NOTICE (H-1841..1880; workplan v17): this track adds its rows under this line
 
+  - id:        H-1841
+    tier:      1
+    hole:      "HOW OFTEN A LETTER IS READ ON THE WAY (v17 NOTICE/4, change 18). A document sent to its addressee arrived with certainty, whatever land lay between. Where the road from the writer to the addressee passes a settlement held by a third person whose faction is at war with the writer's, one draw decides which of the two learns the text; the paper stays where it was. No document gives the odds."
+    kind:      "NUMBER"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.intercept_chance`; the reader is `engine/season/loop/witness.py::letter_taker`"
+    grade:     "assumption"
+    default:   "0.25, SHIPPED [ASSUMPTION; medium; Jordan to correct; revert: 0.0, the control]"
+    site:      "Fixtures intercept_chance, read only by `loop/witness.py::letter_taker`, once per addressee of a sent document whose road crosses such land"
+    sweep:     [0.0, 0.25, 1.0]
+    unblocks:  "what a letter risks against an envoy: a peace or a petition sent across a war's front"
+    cite:      "[ASSUMPTION: 0.25 is the card's own figure; the three sweep points are the control, the shipped value and certainty.] FALSIFIER `engine/season/tests/test_instruments.py::test_a_letter_crossing_an_enemys_land_can_be_read_on_the_way`."
+    source:    "workplan v17 part 3 NOTICE/4; `ED-FA-0058`; change 18"
+
   # block CHOOSE (H-1881..1920; workplan v17): this track adds its rows under this line
 
   # block COURTS (H-1921..1960; workplan v17): this track adds its rows under this line
@@ -9815,7 +9828,7 @@ rows:
     kind:      "ARM"
     owner:     "`loop/effects_combat.py::_eff_march`, the one reader, which refuses any other string (`rosters.yaml` `field_aftermaths`)"
     grade:     "assumption"
-    default:   "withdraw -- SHIPPED: each routed defender who is not removed goes to the nearest rung his faction holds above the field, and one negative row toward his own faction eases off each winner. off is the control: the field as B20.13 left it. Revert: `off`."
+    default:   "withdraw -- SHIPPED: each routed defender who is not removed AND whom the victor's seat may muster goes to the nearest rung his faction holds above the field (every other beaten defender leaves by his own `move`, `world_q.withdrawals`, which does not read this setting), and one negative row toward his own faction eases off each winner. off is the control: neither of the two happens. Revert: `off`."
     site:      "Fixtures field_aftermath, read by `loop/effects_combat.py::_eff_march`"
     sweep:     ["off", withdraw]
     unblocks:  "none: a row for a setting already built"
@@ -9946,14 +9959,28 @@ rows:
     tier:      1
     hole:      "HOW LONG THE REALM MUST BE QUIET FOR A PEACE TO BEGIN (v17 SPANS/3, S4): seasons since the last major trouble was resolved, none standing. No document gives it."
     kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption; `queries/world_q.py::_peace_cuts`, the one reader"
+    owner:     "Jordan, who corrects the assumption; `queries/world_q.py::_peace_cuts` and `_settled` (the ending), the two readers"
     grade:     "assumption"
     default:   "2 -- SHIPPED [ASSUMPTION; Jordan to correct]"
-    site:      "Fixtures era_quiet_seasons, read by queries/world_q.py::_peace_cuts"
+    site:      "Fixtures era_quiet_seasons, read by queries/world_q.py::_peace_cuts and _settled"
     sweep:     [1, 2, 3, 4]
     unblocks:  "the return to peace; SPANS/5's quiet count"
     cite:      "`tests/test_strife_flows.py` (the S4 tests) runs the shipped value; the other arms have not been run"
     source:    "workplan v17 part 2, SPANS/3"
+
+# block REFUSE
+  - id:        H-2371
+    tier:      1
+    hole:      "HOW MUCH AN UNFAIR ASK WEIGHS AGAINST A BARGAIN (v17 REFUSE/4). `Fixtures.unfair_step`, the obstacle one whole unit of unfairness is worth in the term `unfair`: the share of what the trader asks that his goods do not pay for at the other place's own prices. The card says the price decides how hard the other holder is to persuade and names no weight."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.unfair_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_unfair_term`, the `unfair` member of `OBSTACLE_TERMS`"
+    grade:     "assumption"
+    default:   "1.0 -- SHIPPED [ASSUMPTION; content; Jordan to correct; revert: 0, the control]: asking a great deal for next to nothing is one step harder than a fair ask"
+    site:      "Fixtures unfair_step, read by `seam/wrappers/sigma.py::_unfair_term` once per social-roll record of a row whose prize is `opposed_by: keeper`; at 0, or for a fair ask, the member is unlisted"
+    sweep:     ["0 (the control)", "0.5", "1 (SHIPPED)", "2"]
+    unblocks:  "a fair and an unfair price being refused at different rates"
+    cite:      "`tests/test_in33_exchange.py` runs the shipped value and the control; the other arms have not been run"
+    source:    "workplan v17 part 3, REFUSE/4"
 
 discharges:
   D1:   "row:H-01"

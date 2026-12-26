@@ -138,7 +138,7 @@ def test_exactly_four_cycles_remain_and_they_are_the_expected_families():
     # instrument sees (`build_g_code` walks the whole AST) and no `__main__` edge, matched by its EXACT member set (`aperture`, `governance_spine`,
     # `play_surface`, `scenarios`) and SHRINK-ONLY on the same discipline. It goes when the runner moves to a module no printer-importer imports (its
     # entry is deleted in that commit); the plan fixes the runner's home at `play_surface.py`, so it is declared, not hidden.
-    # THE EXIT: move `board`, `carry_on`, `creation_lines`, `deliberation_lines`, `dispatching_chooser`, `has_continuation` out of play_surface.py into a leaf both
+    # THE EXIT: move `board`, `carry_on`, `creation_lines`, `deliberation_lines`, `dispatching_chooser` out of play_surface.py into a leaf both
     # `scenarios` and `governance_spine` import, deleting this entry in that commit.
     # B12c.29 (`IS-B3-SE-01`) adds `engine.season.harness.valley` to the member set: `scenarios` registers the `valley` row from `valley`'s `build`/`ending`/`KINDS`, and `valley.run`
     # IS `scenarios.run` (one loop, its own deleted), reached by a function-local import: one edge each way, the registry and its entry. Same exit, same entry: it leaves the set

@@ -338,7 +338,7 @@ def cards() -> tuple:
 
 def deck() -> tuple:
     """Every card of the whole deck: `tensions.yaml`'s, then `deck/*.yaml`'s (`cards:`) in file-name order, under one schema, an id met twice
-    refused. The draw at the world's making reads `cards()`, the tension family alone; no fragment's card is drawn by it."""
+    refused. The world's making draws one tension from `cards()` and one grievance from here; MATTER draws the `DRAWN_FAMILIES` from here."""
     global _DECK
     if _DECK is None:
         rows = list((load_yaml(TENSIONS_YAML.read_text(encoding="utf-8")) or {}).get("tensions") or [])

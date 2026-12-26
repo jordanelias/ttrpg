@@ -22,6 +22,8 @@ has its edges, are TRUE and report nothing.
 """
 from __future__ import annotations
 
+import dataclasses
+
 import pytest
 
 from engine.season.data import rosters as R
@@ -296,6 +298,7 @@ def test_in27_a_king_who_commits_to_a_third_faction_is_no_theocracy():
     kinds = _fold(w, SeasonDriver(w), Act(id="in27_release3", actor=king, verb="release", payload={"subject": CROWN}),
                   Act(id="in27_commit3", actor=king, verb="commit", payload={"subject": third}))
     assert "commitment.made" in kinds and Q.faction_holding(w, king) == third, kinds
+    w.fixtures = w.fixtures.sweep("era_quiet_seasons", 0)   # only the gate and the condition can hold it now
     assert "theocracy" not in [r.ending for r in Q.endings_reached(w)], "a King of a third faction"
 
 
@@ -517,8 +520,10 @@ def test_in27_a_selector_the_query_cannot_enumerate_is_refused_not_read_as_a_run
 # THE PLANTED WORLD is `_reached_world`'s act (a `confer` that opens the Reeve's hold) read at set seasons.
 
 def _confer_world(monkeypatch):
+    """The last hold is taken in season 3 of a realm quiet since it was built, so a count that ran from the build would end it at once."""
     monkeypatch.setattr(Q, "ENDINGS", REEVE_ROW)
     w, d = _gov_world()
+    w.tick = 3
     w.add_tenure(Tenure("t_mid_crown", "p_mid", CROWN, "commit", 0))
     _fold(w, d, Act(id="in27_cf", actor="p_king", verb="confer", via="off_crown",
                     payload={"subject": "off_reeve", "office": "off_reeve", "to": "p_mid"}))
@@ -560,23 +565,35 @@ def test_a_change_of_control_restarts_the_count_and_a_major_trouble_standing_hol
     assert Q.endings_reached(w) == [], "one quiet season since the last resolution"
     w.tick = 8
     assert [r.ending for r in Q.endings_reached(w)] == ["crowned_reeve"]
+    _war(w, "war_2", 8)                                          # and a war that ends because the one who waged it dies
+    w.log.append(Event("e_died", "person.died", [P.about(w, "p_king")], [ROOT], 9))
+    w.persons.pop("p_king")
+    for w.tick, want in ((9, []), (10, []), (11, ["crowned_reeve"])):
+        assert [r.ending for r in Q.endings_reached(w)] == want, w.tick
 
 
 def test_a_season_report_and_the_run_loop_agree_on_the_season_it_ends(monkeypatch):
     """The season's own report reads before the clock moves on; the run loop reads after. Both end it after the same season."""
+    from engine.season.harness import governance_spine as GS, scenarios as SC
     w = _confer_world(monkeypatch)
+    monkeypatch.setattr(Q, "ENDINGS", {"crowned_reeve": dataclasses.replace(REEVE_ROW["crowned_reeve"], victory=True)})
     taken = w.tick
     for played in (taken, taken + 1, taken + 2):
         w.tick = played
         during = [r.ending for r in Q.endings_reached(w)]
         w.tick = played + 1
-        assert [r.ending for r in Q.endings_reached(w, w.tick - 1)] == during, played
+        assert (SC.realm_ending(w, None) is not None) == (GS._ending(w, 1, 9) is not None) == bool(during), played
     assert during == ["crowned_reeve"]
 
 
 def test_a_holder_giving_up_a_second_oath_restarts_the_count(monkeypatch):
+    from engine.season.state.carriers import Proposition
     w = _confer_world(monkeypatch)
     w.tick = 9
+    w.propositions["prop_strait"] = Proposition("prop_strait", "OUGHT", "p_mid", "the strait stays open", True, 0)
+    w.add_tenure(Tenure("t_aim", "p_mid", "prop_strait", "commit", 1))
+    next(t for t in w.tenures if t.id == "t_aim").until = 9
+    assert [r.ending for r in Q.endings_reached(w)] == ["crowned_reeve"], "control: an aim given up moves no control"
     w.add_tenure(Tenure("t_second_oath", "p_mid", CHURCH, "commit", 1))
     next(t for t in w.tenures if t.id == "t_second_oath").until = 9
     assert Q.endings_reached(w) == []

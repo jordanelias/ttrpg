@@ -207,7 +207,7 @@ def test_one_claim_opens_every_vacant_seat_that_names_the_title_and_closes_the_t
 
 
 def test_a_half_won_claim_keeps_the_title_and_the_heir_claims_again_when_the_term_lapses():
-    """Jordan 2026-12-24 (verb design, change 5): a Partial takes the throne for `provisional_term` only, so it may not destroy the heir's
+    """v17 L6 (ED-FA-0080) (verb design, change 5): a Partial takes the throne for `provisional_term` only, so it may not destroy the heir's
     title. The claim folds at a pinned Partial: a termed `hold`, the title still live, nothing closed. At the term MATTER lapses
     the hold and the heir, still titled, claims again; that Success lays the title down. FALSIFIER: the tree before closed the
     title at Partial, so the lapsed throne had no claimant."""

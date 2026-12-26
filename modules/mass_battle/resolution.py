@@ -74,6 +74,8 @@ def _brace_setup_ok(atom, t):
     A subunit deployed already braced is stamped 0 at construction (exempt from the delay -- it had
     time to set up before the battle began). MB_RECOIL_FRONTAL-style safety net: t=None -> caller
     didn't pass a tick -> treat as instantaneous (True) so old call sites stay byte-exact."""
+    if getattr(atom, 'reforming', False):
+        return False   # changing the weapon in its hands (`Unit.rearm`): nothing is braced
     if t is None or not MB_BRACE_SETUP_DELAY:
         return True
     since = getattr(atom, '_brace_since_tick', 0)

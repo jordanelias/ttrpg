@@ -4,7 +4,7 @@
   B2  `determine` forms only on a `Party`: a person on the docket of a fired sitting before the asker's bench (`world_q.parties_before`).
   B3  `pardon` forms only on a `Restrained` person: a live restraint on a seat the asker holds granting `determine` (`world_q.restrained_on_seats`),
       and is refused through a seat that is not the restraint's object.
-  B4  `pardon` is the seat's own decision, never drawn: custody and a ban both end (Jordan 2026-12-24).
+  B4  `pardon` is the seat's own decision, never drawn: custody and a ban both end (v17 L6 (ED-FA-0080)).
 All hand-built worlds (`test_u7_remit`'s `tiny_world` Duke, `test_in12_arrest`'s watch seat).
 """
 
@@ -118,7 +118,7 @@ def test_b3_pardon_through_a_seat_not_the_edge_object_refused():
 
 
 def test_a_pardon_is_the_seats_own_decision_and_is_never_denied_by_the_prisoner():
-    """Jordan 2026-12-24 (verb design, "pardon"): the row is `brute: seat`, so nothing is drawn and the man pardoned has no say. Forty
+    """v17 L6 (ED-FA-0080) (verb design, "pardon"): the row is `brute: seat`, so nothing is drawn and the man pardoned has no say. Forty
     seeds, the ablest Will the scale holds: every pardon ends the custody AND the ban and emits no denial. Service is not lifted
     (an `oblige` on the seat stays), and the record of the verdict is left as it was."""
     checked = 0

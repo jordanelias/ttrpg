@@ -29,6 +29,7 @@ from ..queries.world_q import CLAIM_MOOD, casus_ground, faction_props
 # `loop/`); asked here by `_req_confer` and `_req_revoke`.
 from ..queries.world_q import confirming_resolutions
 from ..queries.world_q import inherited_from      # B37p.03: the estate claim's one predicate, asked again by `_eff_succeed`
+from ..queries.world_q import WorldReader         # v17 COURTS/2: the one reading of `with`, asked by `_req_interrogate`
 from ..data.rosters import CASUS_GROUNDS     # the trace's list of the grounds asked; which holds is `casus_ground`'s
 from ..state.carriers import Office, operand_of, subject_of
 from ..trace_log import TRACE
@@ -626,7 +627,7 @@ def charged_file(w: "World", subj: str) -> Optional[str]:
     return None
 
 
-@requires_predicate("interrogate", clauses=("person", "custody", "seat", "own_seat", "purview", "charge"))
+@requires_predicate("interrogate", clauses=("person", "custody", "presence", "seat", "own_seat", "purview", "charge"))
 def _req_interrogate(w: "World", a: "Act") -> Answer:
     """v10 IN-12 step 5, H-226 ROUTE (a) [ASSUMPTION; medium; Jordan to correct; revert: route (b), the
     fold running an effect on a band whose writes are empty]: #453 §9.1, *the subject is a person; custody
@@ -636,7 +637,7 @@ def _req_interrogate(w: "World", a: "Act") -> Answer:
     read HERE, in the fold's `requires` step -- which runs before the seam is called (`loop/resolve.py::
     resolve`'s contest branch asks `_admits` first), so a refused act costs no draw.
 
-    THREE CLAUSES, EACH A REFUSAL (`interrogation.refused`, the row's one kind) AND NONE A RAISE. B25.27: EACH BRANCH NAMES ITS CLAUSE (`person`; `custody`, `seat`,
+    EACH CLAUSE A REFUSAL (`interrogation.refused`, the row's one kind) AND NONE A RAISE. B25.27: EACH BRANCH NAMES ITS CLAUSE (`person`; `custody`, `presence` (v17 COURTS/2: the questioner is with him), `seat`,
     `own_seat`, `purview`; `charge`, in branch order), which the row's one kind cannot say, so the refusal Event reads `clause:<name>` last (`_names_clause`):
       1. the subject is a person -- `w.persons`. A rung, a Record, a Proposition or nothing refuses.
       2. CUSTODY, AND IT IS THE SEAT EXERCISED'S OWN (B25.11, H-313): he owns a live `detain` (`world_q.restrained`, the restraint's
@@ -660,6 +661,8 @@ def _req_interrogate(w: "World", a: "Act") -> Answer:
         return _refuse_at("person", f"{a.actor} on {subj!r}", "an interrogation of no person the world holds")
     if not restrained(w, subj, DETAIN_KIND):
         return _refuse_at("custody", f"{a.actor} on {subj!r}", "an interrogation of a man held in no custody")
+    if WorldReader(w, a.actor).read(subj, f"with:{a.actor}") is not True:       # v17 COURTS/2 (W3): the questioner is with the prisoner
+        return _refuse_at("presence", f"{a.actor} on {subj!r}", "an interrogation of a man the questioner is not with")
     seat = w.offices.get(a.via) if isinstance(a.via, str) else None
     if seat is None:
         return _refuse_at("seat", f"{a.actor} via {a.via!r} on {subj!r}", "an interrogation exercised through no seat the world holds")

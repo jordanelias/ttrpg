@@ -49,7 +49,7 @@ from ..queries.world_q import (
     HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
     seats_on,                                              # B23.12: MOVED to `world_q` (the march's `claim` occasion reads it); re-exported, `faction_q.head`'s precedent
     ANSWER_STAGE, served_at,                               # B28.06 step 3: a challenge's answer window, wound at its service (`_eff_give`)
-    challenge_open,                                        # WAR/1: the one reading of a challenge still open
+    challenge_stands,                                      # WAR/1: a second call-out of a man while the first is open
     is_citation,                                           # v16 R04.c3 B28.33: a citation's answer window, wound as a challenge's
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
@@ -491,7 +491,7 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     too: the Record is minted with that `force`, the mint earns `challenge.failed` (the room laughs), and refusing it costs nothing
     (`challenge_declined_by`). Hearing it serves it (`served_at`); the ripening that reads it declined is one of the mint's own default stages
     (`record_stages_default` x `record_stage_term` covers every swept `challenge_answer_ticks`). A SECOND CHALLENGE OF THE SAME PERSON BY THE
-    SAME CHALLENGER IS DECLINED while the first is open (`challenge_open`).
+    SAME CHALLENGER IS DECLINED while the first is open (`challenge_stands`).
 
     B28.38 (v14 D-23; c_feud BS-8): THE RECORD NAMES ITS GROUNDS -- `grounds` (`GROUNDS_KEY`), the challenger's deed-claim ids his dispute with the
     challenged rests on (`person_q.dispute_grounds`, one per distinct deed, at the World's fixtures as the `dispute` conjunct reads them), so wrong
@@ -512,8 +512,7 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     content.update({RECORD_CONTENT.get("addressee"): _operand(a, "subject"),
                     STAKES_KEY: stakes, CHALLENGER_KEY: a.actor, FORCE_KEY: None if res is None else res.degree})
     who = _operand(a, "subject")
-    if any(r.kind == CHALLENGE_KIND and r.subject_matter.get(CHALLENGER_KEY) == a.actor and who in addressees_of(r.subject_matter)
-           and challenge_open(w, r, who) for r in w.records.values()):
+    if challenge_stands(w, a.actor, who):
         return NO_CHANGE
     p, fx = w.persons.get(a.actor), w.fixtures
     content[GROUNDS_KEY] = [] if p is None else list(dispute_grounds(
@@ -527,8 +526,8 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
 def _eff_marshal(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """v11 CP-T04-02 (B10-12): A STANDING ORDER IS A `Record` OF KIND `standing_order`, minted with the
     marshal's `hold` through `_mint_document`, the one mint. Its keys (`rosters.yaml: record_kinds`): `at` -- the
-    settlement it is read about, the act's `subject` (the side's place when the field is fought: the attacker's origin,
-    the defender's target); `retreat_at` -- an `order_retreat_at` member, the share of its strength at which each subunit of the line
+    settlement it is read about, the act's `subject` (the place marched on: `field_input` reads each side's order about it,
+    v17 ARMY/3); `retreat_at` -- an `order_retreat_at` member, the share of its strength at which each subunit of the line
     falls back (`massbattle.resolve_field`, CP-T04-03). B22.32 (H-361): THE ORDER CARRIES NO `role` -- a unit's role is its army's (`order_unit`). ⚠ `retreat_at` COMES FROM THE PAYLOAD,
     NOT FROM AN OPERAND (`challenge`'s `stakes` shape): a computed `marshal` carries it because `decision/options.py::operand_bags` ranges it over its closed set
     (`rosters.yaml: choice_sourced`).

@@ -867,8 +867,8 @@ def may_sit(w: "World", person_id: Optional[str]) -> bool:
     ONE BODY, FOUR READERS: `tenure_write_basis`'s `conferral` and `claim` clauses ask it of the subject of the opened seat-`hold`,
     and `loop/predicates.py::_req_confer` (of `to`) and `_req_succeed` (of the actor) ask it through the same name, so the fold
     refuses (`confer.refused`, `succession.refused`) where the gate would raise. The person-side counterparty fan
-    (`decision/options.py`) cannot ask it: AX-2 gives `decision/` no `World`, and a cohort's weight is the world's to say, so
-    a Candidate on a cohort forms and the fold refuses it. A seat-eligibility rule of a later item composes on this: it is its
+    (`decision/options.py`) cannot ask it (AX-2 gives `decision/` no `World`), so `world_q.questions_for` asks it for the persons
+    a vacancy names and the fan ranges over those alone (ORDERS/2): no `confer` forms on a cohort. A seat-eligibility rule of a later item composes on this: it is its
     first conjunct, never a second predicate."""
     p = w.persons.get(person_id) if person_id else None
     return p is not None and not p.is_cohort
@@ -891,7 +891,7 @@ def passes_a_seat(off: Office) -> bool:
     `off_heir`, the Princess, the consort once her standing grant is gone. A claim lays down such a title it claims by -- it was
     the claimant's licence and has no use beside the seat -- and keeps any other: a duke who takes the throne keeps his duchy,
     a consort whose seat still carries a grant keeps hers. A claim that takes its seats only for a term lays down none
-    (Jordan 2026-12-24). `_eff_succeed` closes by it and `tenure_write_basis` counts a title the claim did not close as licence by
+    (v17 L6 (ED-FA-0080)). `_eff_succeed` closes by it and `tenure_write_basis` counts a title the claim did not close as licence by
     it, so the two cannot disagree."""
     return off.conferral == "appointed" and not off.remit_acts
 
@@ -1572,7 +1572,7 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
                   has no other live `hold`, and whose `successions` title is in `released` -- the
                   actor ended his own `hold` on that title under `T-m` in this same write (v10 IN-61,
                   RS-27: the heir's `succeed`) -- or is a title still held that licenses it: one that
-                  passes no seat (B21.16), or any, where the opening is TERMED (Jordan 2026-12-24). `may_claim`;
+                  passes no seat (B21.16), or any, where the opening is TERMED (v17 L6 (ED-FA-0080)). `may_claim`;
                   causation-bound like `handover`, no seat exercised. Not spent: one title opens every
                   vacant seat naming it.
       `handover`  an OPENING of a `hold` on something that is NOT a seat, whose object is in
@@ -1864,7 +1864,7 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     # seat that names it (`claimable_seats`), and the seat's own vacancy (`besides=t`) bars a second.
     # B21.16: A TITLE THE CLAIM DOES NOT LAY DOWN (`passes_a_seat` false: a duke's duchy) licenses by being STILL HELD, so it is
     # counted with the ones `released`; a title that exists to pass a seat licenses an outright (untermed) taking only by its closure
-    # in this write. Jordan 2026-12-24: a TERMED taking (a half-won claim) is licensed by it still held, and keeps it.
+    # in this write. v17 L6 (ED-FA-0080): a TERMED taking (a half-won claim) is licensed by it still held, and keeps it.
     # B21.60: A SEAT IS HELD BY AN INDIVIDUAL -- `may_sit` of the subject of the opened seat-`hold`, on both openings (`claim`'s subject
     # is the actor, `conferral`'s the conferee). An existing edge's payload re-grant (`establish`'s re-stamp) opens no seat-hold: unchanged.
     if opened and owner == actor and may_sit(w, t.subject) and may_claim(
@@ -2007,7 +2007,7 @@ def not_yours(refused: list, actor: Optional[str], via: Optional[str], record_ki
               f"holder granted `{CESSION_ACT}` whose seat's purview reaches the place), "
               f"{FOUNDING} (a `contain` opened for a thing this same write brought into "
               f"existence, its only parent), or {CLAIM} (the actor's own `hold` opened on a vacant "
-              f"seat whose `successions` title he ended in the same write)",
+              f"seat whose `successions` title he ended in the same write, or still holds where the opening is termed)",
         law="04 §C.2 F3 / AX-4 clause 2 -- the owner is the value's ONLY writer, and a non-owner "
             "writes only under a declared basis. Per-verb eligibility enforced this by "
             "CONVENTION until G3; a revocation with no seat in Act.via is refused here, so 'a "

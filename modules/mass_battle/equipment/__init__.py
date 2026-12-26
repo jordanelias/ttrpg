@@ -16,12 +16,12 @@ from modules.mass_battle.equipment.armour import ARMOURY
 from modules.mass_battle.troop_types import table as _table
 
 
-def loadout_for(troop_type):
-    """(weapon_record, armour_record) a troop type carries, or (None, None) if unknown. Provisional --
+def loadout_for(troop_type, in_hand='primary'):
+    """(weapon_record, armour_record) a troop type carries, the weapon the one `in_hand` names (`table.IN_HAND`), or (None, None) if unknown. Provisional --
     a NAMED lookup over the two catalogues, not a derivation. [B17.10] The names are the troop file's `primary` and
     `armour` columns (`references/troops.yaml`, read by `troop_types/table.py::loadout_for_names`), transcribed from
     mass_battle_v30 §B.2; the old `TROOP_LOADOUT` table is deleted."""
-    w, a = _table.loadout_for_names(troop_type)
+    w, a = _table.loadout_for_names(troop_type, in_hand)
     if w is None and a is None:
         return (None, None)
     return (ARSENAL.get(w), ARMOURY.get(a))

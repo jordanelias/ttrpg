@@ -1,0 +1,42 @@
+# Given and family names by heritage (workplan v17 card NAM-1, W02). READ AT RUNTIME by `engine/season/loop/census.py::_individuate`:
+# a person individuated in play takes the heritage of the crowd living where they are minted and one name of each list, drawn on
+# (world seed, person id). The keys are `descriptor_registry.yaml: heritage_roster`'s five; no list may name a word of the cast's 46 names.
+# No sex is recorded on a person, so no name here may need one: the Einhir family names are saga farm and place names, not
+# `-sson`/`-sdottir` patronymics, and the Altonian given names are masculine, because the Greek family names are.
+# Norse saga names for the three Einhir, imperial Greek for Altonia, Hanseatic German for Schoenland.
+# Every name here is [ASSUMPTION; Jordan to correct]. Each list has its own keyed draw: adding a name moves only that list's draws.
+
+northern_einhir:
+  given: [Arnvid, Asmund, Brand, Eldrid, Eyvind, Finnbogi, Geirmund, Gudrun, Gunnlaug, Hallbera,
+          Hallstein, Herdis, Hrafnkel, Ingolf, Jorunn, Ketil, Ljot, Oddny, Ozur, Ragnvald,
+          Runa, Skarphedin, Snorri, Solveig, Steinvor, Thorbjorg, Thorgeir, Thorstein, Ulfhild, Vemund]
+  family: [Bjarg, Bjarkey, Drangar, Drangey, Eyjafjord, Halogaland, Hrafnista, Hrutafjord, Langanes, Ljosavatn,
+           Midfjord, Namdal, Oxarfjord, Reykjadal, Sandnes, Skagafjord, Torgar, Vatnsdal, Vatnsfjord, Vididal]
+
+central_einhir:
+  given: [Alfdis, Amundi, Asleif, Bergthora, Bodvar, Egil, Einar, Freydis, Gauk, Gest,
+          Gizur, Grima, Hallgerd, Hauk, Helga, Hjalti, Hoskuld, Illugi, Kari, Mord,
+          Ragnhild, Sigvat, Svala, Teit, Thjodolf, Thordis, Thorkatla, Valgard, Vigdis, Yngvild]
+  family: [Avaldsnes, Fjalir, Gaular, Gudbrandsdal, Hadeland, Hedmark, Hladir, Hordaland, Jadar, Moster,
+           Naustdal, Orkdal, Raumarike, Raumsdal, Ringerike, Sogn, Stiklestad, Stord, Valdres, Vestfold]
+
+southern_einhir:
+  given: [Aldis, Alof, Bersi, Dagny, Eirny, Eyjolf, Finna, Floki, Glum, Groa,
+          Halldis, Hrefna, Ivar, Kalf, Kormak, Liv, Modolf, Nidbjorg, Orlyg, Osvif,
+          Rannveig, Saxi, Steinunn, Sunniva, Thangbrand, Tofa, Ulfar, Unn, Vestein, Yngvar]
+  family: [Borg, Breidabolstad, Haukadal, Helgafell, Hitardal, Hjardarholt, Hlidarendi, Hofstad, Hvamm, Keldur,
+           Langadal, Laugar, Laxardal, Mosfell, Oddi, Reykholt, Saelingsdal, Skalholt, Svinafell, Tunga]
+
+altonian:
+  given: [Anastasios, Andronikos, Alexandros, Basileios, Bardas, Christophoros, Eustathios, Georgios, Sergios, Gregorios,
+          Ioannes, Isaakios, Theophilos, Konstantinos, Leontios, Isidoros, Michael, Nikephoros, Niketas, Photios,
+          Prokopios, Romanos, Kallistos, Kyrillos, Theophanes, Loukas, Markos, Manuel, Kosmas, Petros]
+  family: [Angelos, Argyros, Botaneiates, Bryennios, Choniates, Dalassenos, Diogenes, Gabras, Kantakouzenos, Komnenos,
+           Kourkouas, Maleinos, Melissenos, Monomachos, Phokas, Raoul, Skleros, Synadenos, Tornikes, Vatatzes]
+
+schoenlander:
+  given: [Adelheid, Albrecht, Anselm, Berthold, Brigitta, Conrad, Dietmar, Eberhard, Gertrud, Gerold,
+          Gisela, Hartwig, Heinrich, Hildegard, Hinrich, Johann, Kunigunde, Lambert, Ludolf, Mechtild,
+          Meinhard, Ortwin, Otbert, Reinholt, Tideman, Volkmar, Walburg, Werner, Wibke, Wulfhard]
+  family: [Attendorn, Bardewik, Brekewold, Castorp, Crispin, Darsow, Greverade, Hoyer, Kerkring, Lange,
+           Lueneburg, Morkerke, Pleskow, Segeberg, Stiten, Swerting, Vorrath, Warendorp, Wickede, Wittenborg]
