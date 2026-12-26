@@ -59,8 +59,8 @@ def _scaled(n: int, res: "Resolution | None", *, ceil: bool = False) -> int:
     itself, so an act with no band, or a full band, writes what it always wrote.
 
     B12c.04 (E-02): `ceil=True` rounds the share UP, so a winning band moves at least one unit of a non-zero `n` (a Partial on a unit-sized
-    `n` is 1, not 0) and Failure, share 0, still moves none. The floor is the default and B07's callers keep it (`train`'s one point lands
-    nothing at Partial); a material verb whose unit-sized full must move at a winning band passes it. ONE function, one table."""
+    `n` is 1, not 0) and Failure, share 0, still moves none. The floor is the default; a material verb whose unit-sized full must move at a winning
+    band passes it (`requisition` and `tend` since GOODS/2). ONE function, one table."""
     f = _share(res)
     if f == 1:
         return n

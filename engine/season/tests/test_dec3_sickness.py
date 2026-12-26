@@ -1,5 +1,5 @@
-"""v17 DEC-3 -- THE TWO SICKNESS CARDS AS SHIPPED (`deck/sickness.yaml`), read on the real realm over MATTER alone. THE CONTROL for each is the same seed
-with that one row taken out. FALSIFIERS: a card never falls; a fever falls on an empty house; a flux lowers nobody."""
+"""v17 DEC-3 -- THE TWO SICKNESS CARDS AS SHIPPED (`deck/sickness.yaml`), read on the real realm over MATTER alone. FALSIFIERS: a card never
+falls; it lowers nobody, or someone of another house or post. (An empty house is `test_drw2_effects.py`'s: over MATTER alone nobody leaves his.)"""
 from __future__ import annotations
 
 from ..boot.realm import build_realm
@@ -8,7 +8,6 @@ from ..loop import matter
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q
 from ..state.world import WriteClass
-from .test_drw1_draw import _draws
 
 SEASONS = 8
 ROWS = {"card_hearth_fever": "household", "card_camp_flux": "garrison"}

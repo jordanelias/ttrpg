@@ -101,13 +101,13 @@ _UNIT_POWER, _UNIT_COMMAND, _UNIT_DISCIPLINE = 4, COMMAND_DEFAULT, 5  # (command
 STANDING_ORDER_CAP = 4  # [JUSTIFIED: B20.01, D-U1-11f: the cap is a SEED, the form (a cap on a unit row's orders) is what is decided; exported as `standing_order_cap`]
 
 #: The kinds of trigger a row may name: the engine's own (`hierarchy/units.py::_ORDER_TRIGGER_KINDS`, each without its `:` payload mark), so a
-#: trigger the engine does not know is not exported and a row naming it is refused. Eight at B20.09: `immediate`, `enemy_broken` (B19.59), `in_lull` (B20.09),
-#: `tick`, `enemy_range`, `ally_at`, `own_strength`, `signal`. `flanked` and `volleys_spent` (`04_MB_unit_loadout_and_weapon_in_hand_B`, B31) join when the
-#: engine's set holds them (the set is then ten); this tuple then names them and `ORDER_TRIGGER_TEXT` must carry their line (the exporter refuses a member with none).
+#: trigger the engine does not know is not exported and a row naming it is refused. Nine: `immediate`, `enemy_broken` (B19.59), `in_lull` (B20.09), `flanked`,
+#: `tick`, `enemy_range`, `ally_at`, `own_strength`, `signal`. `volleys_spent` (`04_MB_unit_loadout_and_weapon_in_hand_B`, B31) joins when the
+#: engine's set holds it; this tuple then names it and `ORDER_TRIGGER_TEXT` must carry their line (the exporter refuses a member with none).
 ORDER_TRIGGERS = tuple(k.rstrip(':') for k in _ORDER_TRIGGER_KINDS)
 
-#: What a row may set: a named subset of the engine's `_ORDER_SAFE_FIELDS`. `in_hand` (the weapon in hand, B31) is not yet a safe field of the engine and joins with it.
-ORDER_BEHAVIOURS = ('stance', 'target_condition', 'yielding', 'conceded', 'route', 'fire_signal', 'pursue', 'reform', 'feign')   # B20.09 adds the last three
+#: What a row may set: a named subset of the engine's `_ORDER_SAFE_FIELDS`.
+ORDER_BEHAVIOURS = ('stance', 'target_condition', 'yielding', 'conceded', 'route', 'fire_signal', 'pursue', 'reform', 'feign', 'in_hand')   # B20.09 adds three; `in_hand`: the weapon in hand
 assert set(ORDER_BEHAVIOURS) <= _ORDER_SAFE_FIELDS, sorted(set(ORDER_BEHAVIOURS) - _ORDER_SAFE_FIELDS)
 
 #: One line of text per member of `ORDER_TRIGGERS` and `ORDER_BEHAVIOURS`, for the client to show a named choice (B34.07's shape; `tools/export_battle_orders.py`
@@ -116,6 +116,7 @@ ORDER_TRIGGER_TEXT = {
     'immediate': "At once; only as a unit's last order, since it always holds.",
     'enemy_broken': "When the enemy the unit was fighting has broken.",
     'in_lull': "In the lull between two bouts of the battle.",
+    'flanked': "When the unit has been struck on its side or from behind.",
     'tick': "At a set tick of the battle.",
     'enemy_range': "When the nearest enemy comes within a set distance.",
     'ally_at': "When a named ally comes within a set distance.",
@@ -159,14 +160,16 @@ ORDER_BEHAVIOUR_TEXT = {
     'pursue': "Chase the broken enemy (true) or hold and refuse to (false); only on the trigger 'enemy_broken'.",
     'reform': "Take a new formation: a shape, a depth, a width.",
     'feign': "Feign a retreat to draw the enemy on.",
+    'in_hand': "Take the other weapon in hand: primary or secondary. The change costs a moment in which the unit cannot strike.",
 }
 
 
-def validate_standing_orders(rows, label: str = 'standing_orders') -> tuple:
+def validate_standing_orders(rows, label: str = 'standing_orders', troop_type: Optional[str] = None) -> tuple:
     """B20.01: `rows` as the `((trigger, behaviour[, ally]), ...)` a unit row carries, or ValueError naming what is wrong. At most `STANDING_ORDER_CAP` rows; each
     trigger is of a kind in `ORDER_TRIGGERS` (its payload is the engine's own check, `Order`); each behaviour a non-empty dict of `ORDER_BEHAVIOURS`
     keys with values the engine reads; `immediate` only as the last row (an unconditional first row starves the rest). B20.20: a row on `ally_at` carries a third
-    element, the name of the sibling unit it watches, and a row on any other trigger refuses one. Returns the rows as a tuple of `(trigger, dict)` or
+    element, the name of the sibling unit it watches, and a row on any other trigger refuses one. With a `troop_type` (a unit's own rows; a doctrine's name none) `in_hand: secondary` is refused
+    where the troop row carries no second arm. Returns the rows as a tuple of `(trigger, dict)` or
     `(trigger, dict, ally)`, so the caller stores the clean form."""
     if not isinstance(rows, (tuple, list)):
         raise ValueError(f"{label} must be a list of (trigger, behaviour[, ally]) rows, got {rows!r}")
@@ -193,6 +196,11 @@ def validate_standing_orders(rows, label: str = 'standing_orders') -> tuple:
             raise ValueError(f"{label}[{i}]: stance {behaviour['stance']!r} not in {tuple(STANCE_SPEED_MOD)}")
         if 'target_condition' in behaviour and behaviour['target_condition'] not in TARGETINGS:
             raise ValueError(f"{label}[{i}]: target_condition {behaviour['target_condition']!r} not in {TARGETINGS}")
+        if 'in_hand' in behaviour:
+            if behaviour['in_hand'] not in _troops.IN_HAND:
+                raise ValueError(f"{label}[{i}]: in_hand {behaviour['in_hand']!r} not in {_troops.IN_HAND}")
+            if troop_type is not None and behaviour['in_hand'] == 'secondary' and not _troops.has_second(troop_type):
+                raise ValueError(f"{label}[{i}]: {troop_type!r} carries no second weapon to take in hand")
         for flag in ('yielding', 'conceded', 'pursue', 'feign'):
             if flag in behaviour and not isinstance(behaviour[flag], bool):
                 raise ValueError(f"{label}[{i}]: {flag} must be true or false, got {behaviour[flag]!r}")
@@ -304,7 +312,7 @@ def validate(oob: OrderOfBattle) -> None:
             raise ValueError(f"{sf.name!r}: posture {sf.posture!r} not in {POSTURES}")
         if sf.target not in TARGETINGS:
             raise ValueError(f"{sf.name!r}: target {sf.target!r} not in {TARGETINGS}")
-        for row in validate_standing_orders(sf.standing_orders, f"{sf.name!r}: standing_orders"):
+        for row in validate_standing_orders(sf.standing_orders, f"{sf.name!r}: standing_orders", sf.troop_type):
             if len(row) == 3 and (row[2] == sf.name or row[2] not in {u.name for u in oob.units}):      # B20.20: an ally is another unit of this order of battle
                 raise ValueError(f"{sf.name!r}: order {row[0]!r} names ally {row[2]!r}, which is no other unit of the order of battle")
         if sf.post is not None and sf.post not in _troops.formation(oob.formation)['posts']:

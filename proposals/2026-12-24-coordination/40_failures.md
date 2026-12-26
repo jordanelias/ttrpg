@@ -117,3 +117,27 @@ or test run to deliver, except as below.
 - **ARMY/3.** Its first version hit its wrong-if (a fall-back order that never fired). An earlier fall-back point
   was then approved; the rebuilt version is pull request 894, open.
 - **Waiting:** pull requests 775, 801, 813 and 893 to 899.
+
+## Added at the deadline (2026-12-25, about 07:35 UTC)
+
+Since the record above: pull request 920 put the goods, content, offices/law/courts closes and pull requests 894,
+896 to 899, 906, 908, 910, 913, 914, 916 and 918 on `main`.
+
+**Failed.**
+
+- **GOODS/4** (`session_01Ub36iNGGCxiVXwvV8UQ9YD`, pull request 909). The new craft act passes its tests and forms
+  0 times over 4 seasons at seeds 0 to 2: no individual stands at a workshop, and no workshop at floor holds ore and
+  timber. Shipping it would be inert. The fix is content (homes, stocks) outside the card's files.
+
+**Held, not failed.**
+
+- **War declarations** (pull request 907, v18 WAR/1). Departs from ruling A-20; the question is at the top of its
+  body.
+- **People and offers close** (pull request 915, thirteen fixes). On the combined tree every attempt to forgive is
+  lost, which turns `test_task_draw`'s two-band test red. Odds are the owner's; nothing was loosened.
+- **News and notice close** (`claude/close-news`). Its report did not reach the coordinator before the last run.
+- **Ninety-day spine** (pull requests 813 and 775). Most season files have not run since `main` was merged into it.
+- **Army units** (pull request 919) and the **mass-battle movement** work: finished too late for a combined run.
+
+**Owed to PINS, not re-recorded:** the stored hashes and oracle pins already red on `main`, and
+`test_cp_t03_08_tend_on_the_wounded.py`, whose reading moved from (54, 30) to (54, 32).

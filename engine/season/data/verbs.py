@@ -2340,6 +2340,7 @@ _check_dominance_kinds(DOMINANCE_KINDS, DEED_KINDS)
 # (`concluded:<deed kind>`, `loop/witness.py`). `CONCLUDING_VERBS` is read off the table, no verb listed: the rows that report the kind. Refused at import when
 # no row does, so a deposit nothing forms an act for cannot read as built.
 CONCLUSION_KIND, CONCLUDED_KEY, CONCLUDED_STEM = "conclusion.reached", "concluded", "concluded"
+WISH_STEM = "ought"      # v17 NEWS/2: the predicate stem of a wish heard, `ought:<what should be>` (written by `loop/witness.py`, never a fact to `person_q.believes`)
 # B11.75 (`19_LACUNA` R-19-04): WHICH SUSPECT IS A CHOICE. Where his ledger names several doers of a deed on one subject, `opening_set` forms one `reconstruct` Candidate per
 # `(deed kind, doer)`, each carrying its own `concluded` triple, the claims that name him (`CITES_KEY`) and this key -- its place among them -- so the acts' ids differ
 # (`choice_values`: `concluded` is a choice only where fanned, as `said` is); `decision/choose.py::settle_conclusions` keeps one, drawn by support.
@@ -3547,7 +3548,7 @@ def _check_choice_cells(choices: Optional[dict]) -> dict:
     Refused at load, each for a cell nothing would read: a key no verb's `choice_sourced` line carries (no candidate holds it in its
     operands; `commander_action`, B20.19, is the one key a decider reads inside a battle and no candidate carries), a value outside that key's `CHOICE_RANGES` (no candidate holds it), an axis off the roster (`axis_weight` never reaches it)
     and a cell that is not a number. No value is required to carry a cell: a value the block does not name scores as the table's default.
-    A value is spelt as `CHOICE_RANGES` spells it (`retreat_at`'s `0.5` is quoted in the YAML, and compared as the string it is)."""
+    A value is spelt as `CHOICE_RANGES` spells it (`retreat_at`'s `0.9` is quoted in the YAML, and compared as the string it is)."""
     sourced = {k for ks in CHOICE_SOURCED.values() for k in ks if k in CHOICE_RANGES} | {COMMANDER_ACTION_KEY}   # `said` ranges over no roster: it is scored by the claim's own valence; B20.19: `commander_action` is chosen in a battle, at no verb
     law = ("B10.56 / `02_CHAR_choice_alignment` -- a choice cell scores a value a candidate's operands can carry, on a rostered axis; "
            "a cell nothing reads is never reported")
@@ -3633,7 +3634,7 @@ def align(verb: str, axis: str) -> float:
 
 def align_choice(key: str, value, axis: str) -> float:
     """B10.56: the alignment of a CHOICE VALUE on an axis -- `align`'s reading for a `choice_sourced` payload key (`marshal`'s `retreat_at`
-    `0.5`), the `choice:<key>=<value>` cell of `rosters.yaml: tables.alignment.choices`, else the table's `default_cell`. ⚠ IT READS
+    `0.9`), the `choice:<key>=<value>` cell of `rosters.yaml: tables.alignment.choices`, else the table's `default_cell`. ⚠ IT READS
     `ALIGNMENT`, THE ONE BINDING (`align`'s warning): an `H-66` sweep point rebinds it, and a point built from the verb and deed cells alone
     (`uniform`) carries no choice cell, so a choice value scores `default_cell` there -- no value preferred, which is that control's claim."""
     return float(ALIGNMENT.get(axis, {}).get(f"{CHOICE_PREFIX}{key}={value}", ALIGNMENT_DEFAULT_CELL))

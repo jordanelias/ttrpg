@@ -490,12 +490,12 @@ characters:
     first_name: Alexios
     last_name: Laskaris
     faction: Altonia
-    role: Doux (Altonian Prince)
+    role: Doux (Altonian Duke)
     status: canonical
     title: Doux
     age: null  # [GAP]
     birthplace: Altonia
-    heritage: altonian  # this row's own text: `birthplace: Altonia`, title "Doux (Altonian Prince)"; birthplace alone is not descent
+    heritage: altonian  # this row's own text: `birthplace: Altonia`, role "Doux"; birthplace alone is not descent
     territory: null
     ts: null  # [GAP]
     coherence: null  # [GAP]
@@ -650,7 +650,7 @@ characters:
     goals: ["Keep the order of the realm by never flinching", "Keep Torben out of Altonian hands and have him ratified as heir"]  # PEO-1: canon/03_canonical_timeline.md:138; npc_behavior_v30 §2.1; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
     beliefs: ["I do not know that the caste that holds the southern Einhir is just", "Acting on what the Restoration claims would destroy everything the Crown maintains", "Torben ought to be kept from Altonian influence"]  # PEO-1: canon/03_canonical_timeline.md:138; npc_behavior_v30 §2.1; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
     resonant_style: Consequence  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
-    affiliations:  # ED-IN-0293: King (Crown); head diverges: privately sympathizes with Restoration, thinks the Thread may be real, does not act (extract :460): einhir_restoration 2, thread_truth 1 under orthodoxy 3
+    affiliations:  # ED-IN-0293: King (Crown); head diverges: thinks the Thread may be real, does not act (extract :460; its "privately sympathizes with Restoration" is superseded, canon/03_canonical_timeline.md "Conflicts Resolved": a governance pragmatist with ethical doubt): einhir_restoration 2, thread_truth 1 under orthodoxy 3
       solmund_orthodoxy: 3
       thread_truth: 1
       einhir_restoration: 2

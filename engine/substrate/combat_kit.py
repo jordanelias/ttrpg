@@ -60,6 +60,7 @@ FIELDS = {'weapon': WEAPONS, 'armor': ARMOUR_TIERS}
 _D_MASS = _SECTIONS['cfg']['D_MASS']
 _ARMOR_DEMAND = _SECTIONS['cfg']['ARMOR_DEMAND']
 _WEAPON_RECORDS = _SECTIONS['weapons']
+_CFG = _SECTIONS['cfg']          # the prices of a shortfall `carry_factors` reads (`ACT_BASE`, `ACT_WEIGHT`, `D_WT`, `CARRY_CLOSE_K`)
 
 
 def carry_demand_of(masses: tuple, armour: str) -> float:
@@ -95,3 +96,18 @@ def short_pair(primary: str, secondary, armour: str, strength: float) -> tuple:
     if secondary is None:
         return shortfall((), armour, strength), None
     return shortfall((secondary,), armour, strength), shortfall((primary,), armour, strength)
+
+
+def weapon_mass(weapon: str) -> float:
+    """The kilograms of a weapon record, from the export: what `carry_demand` looks up, for a caller that charges by mass (a troop row's arm)."""
+    return _WEAPON_RECORDS[weapon]['mass']
+
+
+def carry_factors(held: str, masses: tuple, armour: str, strength: float) -> tuple:
+    """`(fatigue, step)`: what a man with the weapon `held` in hand pays for the `masses` he carries besides, as two factors a body of men can be charged by (the carry rule at unit scale,
+    `04_MB_unit_loadout_and_weapon_in_hand_B.md` section 5). THE PRICES ARE A PERSON'S OWN, from the same export, and the two formulas restate the duel's (pinned against it by `tests/valoria/test_mass_battle_second_weapon.py`): `fatigue` is an uncommitted action's stamina with the shortfall over the
+    same action without it (`combat_systems.act_cost`: `ACT_WEIGHT / D_WT x short` on `ACT_BASE + ACT_WEIGHT x wield_heft`), and `step` is `close_rate`'s `1 / (1 + CARRY_CLOSE_K x short)`.
+    `(1.0, 1.0)` for a man at or over the demand."""
+    short = max(0.0, carry_demand_of(masses, armour) - strength)
+    action = _CFG['ACT_BASE'] + _CFG['ACT_WEIGHT'] * _SECTIONS['derived'][held]['wield_heft']
+    return 1.0 + _CFG['ACT_WEIGHT'] / _CFG['D_WT'] * short / action, 1.0 / (1.0 + _CFG['CARRY_CLOSE_K'] * short)

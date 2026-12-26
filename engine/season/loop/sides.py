@@ -28,10 +28,10 @@ from typing import Optional
 
 from .. import manifest
 from ..data.rosters import SUBTREE_OCCUPATION_KINDS
-from ..data.verbs import VerbRow
-from ..manifest.registry import OPPOSED_BY_HOLDER
+from ..data.verbs import VERB_TABLE, VerbRow
+from ..manifest.registry import OPPOSED_BY_HOLDER, OPPOSED_BY_KEEPER
 from ..queries.world_q import (
-    DETAIN_KIND, field_defender, hold_force, is_field_kind, march_origin, place_of, restrained, seat_people_at, standing_at,
+    DETAIN_KIND, field_defender, governing_hold, hold_force, is_field_kind, march_origin, place_of, restrained, seat_people_at, standing_at,
 )
 from .predicates import office_named_by
 from ..state.carriers import Act
@@ -63,12 +63,40 @@ def seat_named_by(w: World, a: Act, prize: str) -> Optional[str]:
     return seat if isinstance(seat, str) and seat in w.offices else None
 
 
+def keeper_opposed(prize: str) -> bool:
+    """REFUSE/4: DOES THE PRIZE'S ROW SAY THE KEEPER OF A PLACE STANDS OPPOSITE (`opposed_by: keeper`)? Read off the prize row, never the verb."""
+    row = manifest.resolve("contest", prize)
+    return row is not None and row.get("opposed_by") == OPPOSED_BY_KEEPER
+
+
+def strikes_a_bargain(verb: str) -> bool:
+    """IS AN ACT OF `verb` A BARGAIN WITH THE KEEPER OF A STORE (REFUSE/4)? Read off its prize's row (`keeper_opposed`), never a verb's name."""
+    row = VERB_TABLE.get(verb)
+    return row is not None and bool(row.contests) and keeper_opposed(row.contests)
+
+
+def keeper_of(w: World, place: Optional[str]) -> Optional[str]:
+    """REFUSE/4: THE PERSON WHO HOLDS `place` -- the subject of the hold that governs it (`governing_hold`, its own or the nearest above) -- or `None` where nobody does or it is no rung.
+    A person's own rung is his (`Person` and its rung share an id): he answers for it, not the lord of the ground he stands on. ONE OWNER, for `sides_of` (who stands opposite) and `bargained_with` (who hears of it)."""
+    if place in w.persons:
+        return place
+    held = governing_hold(w, place) if place in w.rungs else None
+    return held.subject if held is not None and held.subject in w.persons else None
+
+
+def bargained_with(w: World, a: Optional[Act]) -> Optional[str]:
+    """REFUSE/4: THE KEEPER `a` BARGAINS WITH (`keeper_of` the place its row's opponent operand names), or `None` for no act and for any act that is no bargain. WITNESS asks it (he hears
+    the answer he gave) and `notice.notice` (he is a party to it, never a bystander)."""
+    return keeper_of(w, (a.payload or {}).get(VERB_TABLE[a.verb].opponent_operand())) if a is not None and strikes_a_bargain(a.verb) else None
+
+
 def sides_of(w: World, a: Act, target: Optional[str],
              prize: str) -> tuple[list[str], Optional[str], Optional[str]]:
     """`(claimants, subject, rung)` for `contest()`, given `target` -- the act's
     `payload[row.opponent_operand()]`, its opponent -- and the PRIZE its verb row contests.
 
-    TWO SHAPES, dispatched on `manifest.resolve("contest", prize)["module"]`:
+    TWO SHAPES, dispatched on `manifest.resolve("contest", prize)["module"]` (and, within the first, two prize rows that say who stands opposite: `opposed_by: holder`, a seat's
+    holder; `opposed_by: keeper`, the man who holds the place `target` names, and no claimants where there is nobody to answer, REFUSE/4):
 
     - NOT `mass_battle` (`the body`, `a standing`, `a proposition`, `a matter`): the pre-M4 fold's
       `claimants = [a.actor, target]` (or `[a.actor]` alone when `target` is absent or IS the
@@ -119,7 +147,7 @@ def sides_of(w: World, a: Act, target: Optional[str],
         faction = seat_faction(w, a.via)
         # ED-IN-0306 phase 5: the origin is the nearest place a march can reach in the actor's home chain -- a
         # settlement for anyone housed in one, the territory itself for an army that has arrived at it and so lives
-        # there (`world_q.march_origin`, the one owner since CP-T04-02, which reads the standing order about it). A
+        # there (`world_q.march_origin`, the one owner since CP-T04-02). A
         # settlement is mustered by subtree (its people stand in buildings beneath it), a territory by who is
         # standing AT it, so a parked army can march on and a territory does not muster its whole realm.
         # B21.79 (CP-T09-07 (b)): THE SEAT'S PEOPLE AT A SETTLEMENT are its faction's members AND the seat's sworn men present
@@ -133,12 +161,8 @@ def sides_of(w: World, a: Act, target: Optional[str],
             claimants = seat_people_at(w, a.via, origin)
         else:
             claimants = standing_at(w, origin, faction)
-        # v9 SC-03a (#453 §10.4 step 3, K-53): A PRISONER IS NOT IN THE ARMY. Every claimant holding
-        # a live `detain` is excluded (`world_q.restrained`, the custody's one read), order kept. ⚠
-        # THE ATTACKING SIDE ONLY, AND THAT IS NAMED, NOT SETTLED: the DEFENDERS are mustered by the
-        # provider (`seam/wrappers/mass_battle.py`, `mustered` at the target), which #453 does not
-        # name as a reader; moving the exclusion into `mustered` itself would cover both sides from
-        # one owner and is the cleaner home, left to the lane that owns that wrapper.
+        # v9 SC-03a (#453 §10.4 step 3, K-53): A PRISONER IS NOT IN THE ARMY: every claimant holding a live `detain` is excluded (`world_q.restrained`, the custody's one read), order
+        # kept, as the readings above and the defenders' `mustered` (B22.35) leave him out.
         claimants = [p for p in claimants if not restrained(w, p, DETAIN_KIND)]
         # THE STAKE IS DERIVED AT THE DESTINATION, NEVER DECLARED (#453 §9.6 code edit (i), H-151's
         # reverted fix restored): `holder == mine` -- a relocation (or, if an enemy march follows, a
@@ -166,6 +190,11 @@ def sides_of(w: World, a: Act, target: Optional[str],
     # never the verb; an act naming no seat (`establish`'s holding) keeps its own opponent operand, as before. The act's operands are
     # untouched: the effect still reads the seat and the conferee off the payload. [ASSUMPTION; medium; Jordan to correct; revert:
     # drop the cell and this block -- `confer` is then opposed by its conferee, `revoke` by no person (a seat id is no claimant)]
+    if keeper_opposed(prize):
+        # v17 REFUSE/4: THE OTHER SIDE OF THE BARGAIN IS THE MAN WHO HOLDS THE PLACE `target` NAMES. A place nobody holds, or the actor's own, has nobody to bargain with: no claimants, which
+        # `_contest` answers with the row's `counterparty` refusal. [ASSUMPTION; medium; Jordan to correct; revert: drop the cell and this branch]
+        keeper = keeper_of(w, target)
+        return ([] if keeper is None or keeper == a.actor else [a.actor, keeper]), keeper, place_of(w, a.actor)
     seat = seat_named_by(w, a, prize)
     if seat is not None:
         held = hold_force(w, seat)

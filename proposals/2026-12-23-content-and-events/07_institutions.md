@@ -28,7 +28,7 @@ Method: every added line of every `.md`/`.yaml`/`.txt` ever committed, oldest fi
 
 | Institution | First | Main writing (last or best home) | Game |
 |---|---|---|---|
-| Church of Solmund (first "Church of Galbados") | 03-25 `92c14078e` | §1 below | 7 seats, 37 places of worship |
+| Church of Solmund (first under the retired name) | 03-25 `92c14078e` | §1 below | 7 seats, 37 places of worship |
 | Holy See; College of Prelates; four Cardinal arms; four Dicasteries | 04-02 / 04-17 | §1 | Holy See as a body name; Cardinals |
 | Inquisition; Church and Excommunication Tribunal | 03-26 | §1 | 1 Inquisitor; two hearing forms |
 | Knights Templar; Parish Militia | 03-25 `c5a1ffbc3`, 03-31 | §1 | 1 chapter house, no Templar |
@@ -53,7 +53,7 @@ Method: every added line of every `.md`/`.yaml`/`.txt` ever committed, oldest fi
 
 ### 1.1 The structure as written
 
-**Name and belief.** "Church of Galbados" became the Church of Solmund [doc: lore, rename]. It worships Solmund as an unchanging, all-knowing God who determines all; Solmund did not found it or design its rites or structure; the error is a category error, not a fraud (`canon/philosophy/08_history.md`; ruled 2026-09-07) [doc].
+**Name and belief.** The Church, first written under the retired name, became the Church of Solmund [doc: lore, rename]. It worships Solmund as an unchanging, all-knowing God who determines all; Solmund did not found it or design its rites or structure; the error is a category error, not a fraud (`canon/philosophy/08_history.md`; ruled 2026-09-07) [doc].
 
 **Rise.** Forms in the first 200 years: Cardinals, dioceses, Templars, a monopoly on education, one orthodoxy. Altonia contains it by granting a cathedral city, tax-free religious lands, education, archives and charity for political quiet. It consecrates the first Almqvist king (`canon/03_canonical_timeline.md` lines 50–62) [doc]. `PP-726` (`9b56c9d9d`) makes Himmelenger a sovereign church city-state like the Vatican; ED-IN-0342 says the Church owns its own territory (ruled) [doc].
 
