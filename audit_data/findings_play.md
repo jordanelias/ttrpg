@@ -1,7 +1,7 @@
 # Findings: playing the game (gameplay possibilities, and the player's seat)
 
 **Verdict: a player can already change the world, but cannot yet form a plan, carry it through and read why it failed.** What a plan
-needs next is often missing from the list. What is on the list often cannot work, and still shows a chance of success. When an act fails,
+needs next is often missing from the list. What is on the list often cannot work, sometimes with a chance of success printed beside it. When an act fails,
 the player gets the name of an event and not a reason. I played four plans. One reached a real turn: my Duchess beat a rival's leader in
 the field and took her prisoner, which nobody did in any unseated run. None of the four reached its goal. I could start a war and drop it
 at will; I could not make peace, gain an office, or bring two powers to agree.
