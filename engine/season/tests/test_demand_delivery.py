@@ -47,6 +47,7 @@ import dataclasses
 import pytest
 
 from ._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
+from .test_vm_s1_a_formation import _requisitions, _reeve_world, _tell
 
 from ..data.fixtures import DEFAULT_FIXTURES, X1_FIXTURES
 from ..data.matrix import Step, WriteClass
@@ -55,6 +56,7 @@ from ..data.requires import (
     Observation, _check_shortfall_stem, _check_operand_subset,
 )
 from ..data.rosters import RECORD_CONTENT
+from ..data.verbs import LARDER_CLASS
 from ..decision import make_chooser
 from ..decision.options import _derive_operand, _from_shortfall_claim, opening_set
 from ..gaps import InstrumentDefect, Unspecified
@@ -617,3 +619,79 @@ def test_build_leaves_no_zero_key_in_the_payer_stores():
         after[extra] = {k: stores.get(k) for k in price}
     assert all(v is None for v in after[0].values()), after[0]
     assert after[1] == {k: 1 for k in price}, after[1]
+
+
+# ======================================================================================
+# FEED/1 -- A LEVY ASKS FOR WHAT THE TAKING STORE WILL BE SHORT OF NEXT SEASON
+# ======================================================================================
+
+def test_feed1_a_levy_asks_next_seasons_need_before_the_store_is_empty():
+    """By his own news of the seat's store: the most a season of the past year wanted of it, less what it holds -- through the real formation path."""
+    w = _reeve_world()
+    _tell(w, S.GRANARY, 500)
+    seat, ledger = w.offices[S.REEVE_SEAT].rung, w.persons[S.REEVE].ledger
+    unit = [w.fixtures.get("default_transfer_amount")]
+
+    def news(predicate, value, when, chain=()):
+        ledger.append(Claim(f"c_{predicate}_{when}_{len(ledger)}", S.REEVE, seat, predicate, value, when, "firsthand", 100, "own", 0, chain=chain))
+
+    def asks():
+        return [a.payload["amount"] for a in _requisitions(w)]
+
+    news("stores:grain", 400, 0)
+    news("stores:grain", 230, 1)
+    assert asks() == unit, "it holds 230 and 170 went out: next season is covered"
+    news("stores:grain", 60, 2)
+    assert asks() == [110], "170 went out and 60 is left: the levy asks the 110 it will be short, with no dearth yet"
+    news("stores:grain", 500, 2, chain=("p_gossip",))
+    assert asks() == [110], "what he was told does not outrank his own report of that season"
+    news("stores:grain", 0, 3)
+    news("shortfall:grain", 137, 3)
+    assert asks() == [197], "the 60 it held and the 137 more that was wanted"
+    news("stores:grain", 0, 4)
+    assert asks() == [197], "a levy brought in and eaten shows in no fall: he still asks the year's worst season"
+    news("stores:grain", 300, 5)
+    assert asks() == unit, "it holds more than any season of the year asked of it"
+    news("stores:grain", 0, 6)
+    assert asks() == [300], "the season it drained from 300"
+
+
+def test_feed1_a_dry_season_hidden_by_its_own_harvest_is_still_counted():
+    """The seat's store held 38, was eaten dry with 20 unmet, and the harvest put 38 back in the same season: the want was 58, not 0 + 20."""
+    w = _reeve_world()
+    _tell(w, S.GRANARY, 500)
+    seat, ledger = w.offices[S.REEVE_SEAT].rung, w.persons[S.REEVE].ledger
+    for i, (predicate, value, when) in enumerate((("stores:grain", 38, 0), ("shortfall:grain", 20, 1), ("stores:grain", 38, 1))):
+        ledger.append(Claim(f"c_dry_{i}", S.REEVE, seat, predicate, value, when, "firsthand", 100, "own"))
+    assert [a.payload["amount"] for a in _requisitions(w)] == [20]
+
+def test_feed1_a_lord_whose_levies_work_does_not_forget_the_need():
+    """One dear season (40 held, 60 unmet), then every season fed with 40 reported: a year on, the newest season that showed a want still sizes the levy."""
+    w = _reeve_world()
+    _tell(w, S.GRANARY, 500)
+    seat, ledger = w.offices[S.REEVE_SEAT].rung, w.persons[S.REEVE].ledger
+    said = [("stores:grain", 40, 0), ("shortfall:grain", 60, 1)] + [("stores:grain", 40, t) for t in range(1, 7)]
+    for i, (predicate, value, when) in enumerate(said):
+        ledger.append(Claim(f"c_fed_{i}", S.REEVE, seat, predicate, value, when, "firsthand", 100, "own"))
+    assert [a.payload["amount"] for a in _requisitions(w)] == [60]
+
+def test_feed1_the_asks_across_a_lords_larders_never_add_up_to_more_than_the_need():
+    """One need, several larders: each is asked its share, in id order and a licensed one before any, and a larder with no share left is not levied at all."""
+    w = _reeve_world()
+    p, fx = w.persons[S.REEVE], w.fixtures
+    seat = w.offices[S.REEVE_SEAT].rung
+    larders = {"l_a": 30, "l_b": 50, "l_c": 45, "l_d": 8}
+    for i, (rung, held) in enumerate([*larders.items()]):
+        p.ledger.append(Claim(f"c_l_{i}", S.REEVE, rung, "stores:grain", held, w.tick, "firsthand", 100, "own"))
+    p.ledger.append(Claim("c_need", S.REEVE, seat, "shortfall:grain", 90, w.tick, "firsthand", 100, "own"))
+    q = Question("q:levy", "need", tuple(larders), classes=tuple((r, LARDER_CLASS) for r in larders))
+
+    def asks():
+        return {r: _derive_operand(p, "amount", q, r, fx, S.REEVE_SEAT, takes_subject=True) for r in larders}
+
+    assert asks() == {"l_a": 30, "l_b": 50, "l_c": 10, "l_d": None}
+    assert sum(v or 0 for v in asks().values()) == 90
+    w.add_tenure(Tenure("t_res", S.REEVE, "rec_res", "hold", 0))
+    p.ledger.append(Claim("c_res", S.REEVE, "rec_res", "content:resolution", (("terms", "l_d"),), w.tick, "firsthand", 100, "own"))
+    assert asks() == {"l_d": 8, "l_a": 30, "l_b": 50, "l_c": 2}, "the licensed larder is asked first"
+

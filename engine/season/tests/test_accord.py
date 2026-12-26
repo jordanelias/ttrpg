@@ -64,6 +64,17 @@ def test_an_accord_binds_the_acceptors_lands():
     assert Q.bound_to(w, HAF) == (), "the acceptor gained the accepted faction's lands"
 
 
+def test_no_accord_is_drawn_on_a_war_or_a_creed():
+    """Joining the war against the King, or his own faction, would read as accepting him: both would hold a live `commit` to its terms. CONTROL: another form may be drawn on either."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    king, other = (Q.hold_force(w, HEAD_SEAT[f]).subject for f in ("Valorsmark", "Hafenmark"))
+    w.propositions["prop_war"] = Proposition("prop_war", Q.WAR_MOOD, CROWN, "war", HAF, 0)
+    draft = lambda form, on: _fold(w, d, Act(f"a_{form}_{on}", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": on, "to": other, "form": form}))
+    for on in ("prop_war", CROWN):
+        assert draft("accord", on) == ["covenant.refused"] and draft("tribute", on) == ["covenant.offered"], on
+
+
 def test_land_an_accord_binds_counts_toward_the_ending():
     """R21, treaties count: with every other settled territory held under the Crown, the Duchess's accord ends the game after two quiet seasons, listed under the Crown.
     CONTROL: the accord released, or a treaty of another form, leaves her lands her own and ends nothing."""
@@ -95,8 +106,61 @@ def test_land_an_accord_binds_counts_toward_the_ending():
             next(t for t in w.persons[king].tenures if t.kind == "hold" and t.object == "rec:a_cov2").until = w.tick
             assert _fold(w, d, Act("a_yes2", duchess, "commit", payload={"subject": "prop_again"})) == ["commitment.made"]
             assert Q.endings_reached(w) == got
+            # nor does her word given again: a third accord on the first one's terms asks it anew, and the count goes on
+            w.tick = 3
+            assert _fold(w, d, Act("a_cov3", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": "prop_accord", "to": duchess, "form": "accord"})) == ["covenant.offered"]
+            assert _fold(w, d, Act("a_yes3", duchess, "commit", payload={"subject": "prop_accord"})) == ["commitment.made"]
+            assert [e.ending for e in Q.endings_reached(w)] == ["peninsular_sovereignty"], "a renewed word restarted the quiet count"
+            # CONTROL: the same word given up and given anew, in one season, is two acts: her lands left the Crown and came back
+            assert "commitment.ended" in _fold(w, d, Act("a_rel3", duchess, "release", payload={"subject": "prop_accord"}))
+            next(t for t in w.persons[duchess].tenures if t.kind == "commit" and t.live and t.object == "prop_again").until = w.tick
+            assert Q.bound_to(w, CROWN) == ()
+            assert _fold(w, d, Act("a_yes4", duchess, "commit", payload={"subject": "prop_accord"})) == ["commitment.made"]
+            assert Q.bound_to(w, CROWN) and Q.endings_reached(w) == [], "control moved twice and the quiet count went on"
         checked += 1
     assert checked == 3
+
+
+@pytest.mark.parametrize("before", [dict(form="tribute"), dict(handed=False)], ids=["another paper", "an accord she never had in hand"])
+def test_the_first_accord_on_terms_already_sworn_to_moves_control(before):
+    """The two had sworn to the terms years before, on a paper that bound no land. The accord on them binds her lands today, so the quiet count starts today. CONTROL: two quiet seasons on, it ends the game."""
+    from .test_in27_endings import _settled_territories
+    from ..data.rosters import FACTION_BY_PROP
+    w = _accord(**before)
+    for r in _settled_territories(w):
+        holder = Q.governing_hold(w, r).subject
+        if Q.faction_holding(w, holder) not in (CROWN, HAF):
+            for t in w.persons[holder].tenures:
+                if t.kind == "commit" and t.live and t.object in FACTION_BY_PROP:
+                    t.until = w.tick
+            w.add_tenure(Tenure(f"t_sworn_{holder}", holder, CROWN, "commit", 0))
+    d = SeasonDriver(w)
+    king, duchess = (Q.hold_force(w, HEAD_SEAT[f]).subject for f in ("Valorsmark", "Hafenmark"))
+    w.tick = 5
+    assert _fold(w, d, Act("a_acc", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": "prop_accord", "to": duchess, "form": "accord"})) == ["covenant.offered"]
+    w.add_tenure(Tenure("t_paper_acc", duchess, "rec:a_acc", "hold", since=w.tick))
+    assert Q.bound_to(w, CROWN) == (), "control failed -- the old word bound her"
+    assert _fold(w, d, Act("a_yes_acc", duchess, "commit", payload={"subject": "prop_accord"})) == ["commitment.made"]
+    assert Q.bound_to(w, CROWN) and Q.endings_reached(w) == [], "the game ended the moment she accepted"
+    w.tick += w.fixtures.get("era_quiet_seasons")
+    assert [e.ending for e in Q.endings_reached(w)] == ["peninsular_sovereignty"]
+
+
+def test_a_word_held_since_the_build_answers_no_paper_even_when_a_later_one_takes_its_place():
+    """She held the terms when the world was built and an accord was drawn at that same tick: her old word is no answer to it, and answering it anew does not make it one."""
+    w = _accord(form="tribute")
+    d = SeasonDriver(w)
+    king, duchess = (Q.hold_force(w, HEAD_SEAT[f]).subject for f in ("Valorsmark", "Hafenmark"))
+    w.propositions["prop_old"] = Proposition("prop_old", "OUGHT", king, "crowned", king, 0)
+    w.add_tenure(Tenure("t_built", duchess, "prop_old", "commit", 0))
+    assert _fold(w, d, Act("a_old", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": "prop_old", "to": duchess, "form": "accord"})) == ["covenant.offered"]
+    w.add_tenure(Tenure("t_paper_old", duchess, "rec:a_old", "hold", since=w.tick))
+    assert Q.bound_to(w, CROWN) == (), "control failed -- the old word answered"
+    w.tick = 5
+    assert _fold(w, d, Act("a_new", duchess, "commit", payload={"subject": "prop_old"})) == ["commitment.made"]
+    assert Q.bound_to(w, CROWN)
+    new = next(t for t in w.persons[duchess].tenures if t.kind == "commit" and t.live and t.object == "prop_old")
+    assert Q._word_since(w, new) == 5, "control passes when she answers, not when the world was built"
 
 
 def test_an_accord_binds_land_and_no_seat():
@@ -152,9 +216,12 @@ def test_the_accord_is_offered_to_the_highest_head_alone(seat, offered):
     for t in me.tenures:
         if t.kind == "hold" and t.object == office:
             t.payload = {**(t.payload or {}), "remit_acts": tuple(dict.fromkeys((*t.granted_acts, "issue")))}
-    got = {b.get("form") for b in options._form_fan(me, VERB_TABLE["covenant"], [{"subject": "prop_x", "to": "y"}], office)}
-    assert "tribute" in got, "control failed -- the seat is offered no covenant form at all"
-    assert ("accord" in got) is offered
+    head, nobody = Q.hold_force(w, HEAD_SEAT["Varfell"]).subject, "p_nobody"
+    got = lambda subject, to: {b.get("form") for b in options._form_fan(me, VERB_TABLE["covenant"], [{"subject": subject, "to": to}], office)}
+    assert "tribute" in got("prop_x", head), "control failed -- the seat is offered no covenant form at all"
+    assert ("accord" in got("prop_x", head)) is offered
+    assert "accord" not in got("prop_x", nobody), "an accord was offered to a man who heads no faction he knows of"
+    assert "accord" not in got(CROWN, head), "an accord was offered on a faction's own creed"
 
 
 def test_a_word_given_on_the_terms_binds_nothing_to_one_never_handed_the_accord():

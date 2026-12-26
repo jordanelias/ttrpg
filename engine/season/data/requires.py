@@ -876,7 +876,7 @@ ARMY_STATE_STEMS = ("muster_room", "surplus", "unformed", "unassigned", "underst
 # and the rung's inputs), `>=` the `amount` asked -- `craft`'s whole cell beside `existence` and `present_at`. WORLD-ONLY (below), `ration.taken`'s reason. No form, no operand.
 # ⚠ v12 B24a.01 (CR-58): `consent`: `relation` (form 5) asked of the act's SUBJECT and the actor -- *does the actor hold the council's count this
 # object's cession or requisition needs* (`queries/world_q.py::consented`, the one owner): true for a subject that is no rung of a kind
-# `rosters.yaml: consent_acts` lists, else the actor holds a live `resolution` naming it (`confirming_resolutions`, CR-36's reader). A cell
+# `rosters.yaml: consent_acts` lists, else a live `resolution` naming it is the actor's, held or heard of (v18, `world_q.consented`) (`confirming_resolutions`, CR-36's reader). A cell
 # carries it as the conjunct `licence` where the act is consent-gated; the stem is blind to the verb. WORLD-ONLY (below), `names`' reason: who holds
 # which resolution NOW is the world's to decide, and a CELL stem would deposit a `consent:<actor>` reading into every witness's ledger from a
 # refused `give`. The person forms the Candidate and the fold refuses it (`<verb>.unlicensed`). One stem; no form, no operand.

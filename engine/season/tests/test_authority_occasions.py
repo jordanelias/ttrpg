@@ -133,6 +133,13 @@ def test_a_question_put_to_him_is_a_reason_to_answer_it_until_he_has():
         w.tick = later + 2
         assert not [q for q in world_q.questions_for(w, p) if q.source == "asked"], "silence is allowed: it lapses"
         w.tick = later
+        from ..state.carriers import Claim
+        asker, still = qs[0].referents_for("Asker")[0], lambda: [q for q in world_q.questions_for(w, p) if q.source == "asked"]
+        for cid, what, on, lap in (("c_away", "absent", asker, d.lap + 1), ("c_dead", "exists:Person", asker, d.lap + 1), ("c_left", "travel.moved", ASKED, d.lap + 1)):
+            p.ledger.append(Claim(cid, ASKED, on, what, False if what == "exists:Person" else "S", w.tick, "firsthand", 100, "own", lap))
+            assert not still(), (what, "a question outlived the man who put it being there to answer")
+            p.ledger.pop()
+        assert still(), "control failed -- with those claims gone it stands"
         checked += 1
         _rank, _name, c = hit
         d.lap += 1                          # he answers in a later lap, as the driver does
@@ -276,3 +283,17 @@ def test_an_empty_seat_does_not_resist_a_conferral():
     assert read().opposition == 0.0
     w.add_tenure(Tenure("t_reeve", "p_mid", "off_reeve", "hold", since=0))
     assert sigma.contest_input(w, ["p_king", "p_mid"], verb="confer", subject="p_mid", seat="off_reeve", via="off_crown").opposition > 0      # as `sides_of` hands a held seat over
+
+
+def test_the_parity_arms_leave_the_answer_offered_to_the_asker():
+    """`harness/arms.py::occasion_row` edits the `asked` row in play: what the occasion is worth moves, whom the answer goes to does not."""
+    from ..harness.arms import occasion_row
+    w, d = _asking_world()
+    q = Question("q:asked:x", "asked", (TOPIC,), None, classes=((ASKER, "Asker"),))
+    p = w.persons[ASKED]
+    to = lambda: {(c.operands or {}).get("to") for c in _options.opening_set(p, _assemble(p, q, 12), q, w.fixtures) if c.verb in ("tell", "lie")}
+    shipped = to()
+    assert shipped == {ASKER}
+    for mode in ("absent", "placebo"):
+        with occasion_row("asked", mode):
+            assert to() == shipped, mode
