@@ -9,7 +9,10 @@ from __future__ import annotations
 from ..data.matrix import WriteClass
 from ..loop.driver import mint_token
 from ..queries import world_q
+from ..state.carriers import Act
 from .test_in45_carry import DUKE, PARTY, PETITION, _filed
+from .test_sc_consent import OWNER, PETITION as COUNT_PETITION, _owner_files
+from .test_u7_remit import _fold, _kinds, _requisition, _world
 import pytest
 
 pytestmark = pytest.mark.flat_fold
@@ -39,3 +42,20 @@ def test_the_same_petition_docks_nothing_where_the_seat_no_longer_grants_determi
     w._grant_remit(seat, force=True, acts=tuple(a for a in seat.granted_acts if a != "determine"))
     assert "determine" not in seat.granted_acts                  # the mutation happened (else this asserts nothing)
     assert _matter(w, d) == [] and not world_q.docketed(w, PARTY)
+
+
+def test_a_petition_for_a_councils_count_is_docketed_for_its_maker_in_a_council_that_is_not_his_own():
+    """v18 COUNCIL/2: a petition naming a settlement (a rung whose levy needs a council's count) puts the man who ASKS before the room, under the deliberating row, with nobody carrying it.
+    CONTROL: the Duke's own petition naming it docks nothing, since the one bench up the chain is his: nobody's own bench hears his cause."""
+    w, d = _owner_files()
+    assert _matter(w, d) == [] and not w.docket                  # CONTROL: he was refused nothing, so his plea about the town asks for no count (a hungry town petitions about itself)
+    assert _kinds(_fold(w, d, Act(id="cede", actor=OWNER, verb="give", payload={"subject": "S", "to": "p_other"}))) == ["give.unlicensed"]
+    docked = _matter(w, d)
+    assert len(docked) == 1 and docked[0].causes == [w.first_event_naming(COUNT_PETITION).id], docked
+    item, = world_q.docketed(w, OWNER)
+    assert (item["arrangement"], item[world_q.DOCKET_PETITION]) == ("parliamentary_debate", COUNT_PETITION)
+    assert _matter(w, d) == []
+    w, d = _world()
+    assert _kinds(_fold(w, d, Act(id="file_d", actor=DUKE, verb="petition", payload={"record": "pet_D", "subject": "S", "to": OWNER, "from": "S"}))) == ["petition.filed"]
+    assert _kinds(_fold(w, d, _requisition("rq"))) == ["requisition.unlicensed"]
+    assert _matter(w, d) == [] and not w.docket

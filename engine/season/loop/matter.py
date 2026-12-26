@@ -24,7 +24,7 @@ from ..data import tensions as tensions_data
 from ..data.geography import adjacent_territories
 from ..data.matrix import Step
 from ..data.requires import SHORTFALL_PREDICATE, Observation
-from ..data.rosters import (DEARTH_BEGAN, DEARTH_ENDED, DETAIN_KIND, HUNGER_BEGAN, HUNGER_ENDED, STANDING_CROSSED, require_member, roster,
+from ..data.rosters import (DEARTH_BEGAN, DEARTH_ENDED, DETAIN_KIND, HUNGER_BEGAN, HUNGER_ENDED, SEASONS_OF_YEAR, STANDING_CROSSED, require_member, roster,
                             roster_map)
 from ..decision import agreement, standing_of
 from ..decision.budget import bands_below
@@ -500,44 +500,53 @@ def dock_petitions(w: "World", token: Token) -> None:
     judge's ledger; the Event reaches the realm (`witness_channels.event_reach`), so the judge's ledger holds it and `world_q.docket_question` asks him to speak and determine.
     Only the petition is remembered, so a second petition about a man docketed and since cleared is docketed in its turn, unless the matter is barred from reopening as `carry` and `open_case`
     bar it (`world_q.reopening_barred`, their `fresh` conjunct: dismissed or lapsed within `docket_lapse`): one admission rule for the three routes.
+    v18 COUNCIL/2 -- A REQUEST FOR A COUNCIL'S COUNT IS DOCKETED TOO: a petition naming a rung that needs one, by a man an act of whose on that rung was refused for want of it and who still lacks it
+    (`consented`). The matter is then the man who ASKS (`carried_matter`), the room and row `petition_venue`'s, whoever it was addressed to; it takes the room's open sitting where there is one, and no
+    one-a-season rule binds it (the room's sittings do). [ASSUMPTION; medium; Jordan to correct; revert: petitions about persons alone]
     ⚠ LAYER 1, GRADED CONVENTION (S-R04.c3.01; the lapse pass below is the same kind of read): `04` §A.2:173 gives `DocketItem` to CALENDAR and §A.2:174 gives MATTER "ttl/term" reads; this
-    pass reads Records, the log and Tenures, each read MATTER already makes elsewhere in this file, and writes `(DocketItem, matter)`, a cell the write matrix gives MATTER."""
-    from .effects_information import _docket_item
-    from ..queries.person_q import ABOUT_KEYS, addressees_of
+    pass reads Records, the log, Tenures, Dates and the asker's ledger (`consented`), each read MATTER already makes elsewhere in this file, and writes `(DocketItem, matter)`, a cell the write matrix gives MATTER."""
+    from .effects_information import _dock
+    from ..queries.person_q import addressees_of
     from ..state.carriers import in_custody
     from ..state.gate import BENCH_BASIS, sits_over
-    # A petition is done when a docketing Event names it: by its ref (a `carry`'s subject, MATTER's anchor) or, for an act's Event, by the petition its payload names (an `open_case` whose
-    # subject is the matter, never the petition) -- else a matter `determine` cleared would be docketed again for a petition an `open_case` already put before the room.
+    # A petition is done when a docketing Event names it (`docketed_petitions`) -- else a matter `determine` cleared would be docketed again for a petition an `open_case` already put before the room.
     petitions = [rid for rid in sorted(w.records) if w.records[rid].kind == "petition"]
     if not petitions:                                  # most seasons: no complaint, so no log scan
         return
-    done: set = set()
-    for e in w.log:
-        if e.kind in world_q.DOCKETING_KINDS:
-            done.add(world_q._docketing_ref(w, e))
-            act = world_q.causing_act(w, e)          # `None` for MATTER's own Event: its cause is an Event id, not an act
-            if act is not None and isinstance(act.payload, dict):
-                done.add(act.payload.get(world_q.DOCKET_PETITION))
-    done.discard(None)
+    done = world_q.docketed_petitions(w)
+    refused = world_q.refusals(w.log, w)               # {(who, what): the act last refused for want of a council's count}
     used: set = set()
     for rid in petitions:
         if rid in done:
             continue
         sm = w.records[rid].subject_matter or {}
-        matter = sm.get(ABOUT_KEYS.get("petition"))
-        if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter) or world_q.reopening_barred(w, rid):
+        matter = world_q.carried_matter(w, rid)            # the man it is about, or, for a rung that needs a council's count, the man who asks for the count
+        counted = world_q._counted_rung(w, rid)
+        if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter):
             continue
-        place = world_q.place_of(w, matter)
-        seat = next((t.object for to in addressees_of(sm) if to in w.persons and to != matter and not in_custody(w.persons[to].tenures)
+        land = world_q.petition_matter(w, rid)
+        verb = refused.get((matter, land))
+        if counted and (verb is None or world_q.consented(w, matter, land, verb=verb)):      # a hungry town's plea about itself asks for bread, not for leave to levy it
+            continue
+        if world_q.reopening_barred(w, rid):
+            continue
+        place, row = world_q.place_of(w, matter), None
+        if counted:                                        # COUNCIL/2: the count is asked of the council `petition_venue` names, up from the land it names; its sittings' slots, not a one-a-season rule, bound what it hears
+            room, row = world_q.petition_venue(w, matter, rid) or (None, None)
+            if room is None:
+                continue
+            slot = world_q.carried_slot(w, matter, room)
+        else:
+            slot = None
+            seat = next((t.object for to in addressees_of(sm) if to in w.persons and to != matter and not in_custody(w.persons[to].tenures)
                      for t in w.persons[to].tenures
                      if t.kind == "hold" and t.live and t.object in w.offices and t.object not in used
                      and BENCH_BASIS in t.granted_acts and sits_over(w, w.offices[t.object], place, matter)), None)
-        if seat is None:
-            continue
-        used.add(seat)
+            if seat is None:
+                continue
+            used.add(seat)
         first = w.first_event_naming(rid)
-        item = _docket_item(matter, None, rid)
-        w.write("DocketItem", token, lambda item=item: w.docket.append(item),
+        w.write("DocketItem", token, lambda matter=matter, row=row, rid=rid, slot=slot: _dock(w, matter, row, rid, slot),
                 record_kind="DocketItem", fieldname="matter", driver="Event",
                 emits="matter.docketed", subject=rid, causes=[first.id if first is not None else ROOT])
 
@@ -613,7 +622,7 @@ def _hungry_and_lived_in(w: "World", rid: str, seen: dict) -> bool:
     homes = seen["homes"]
     if not any(home == rid for home in homes.values()):
         return False
-    town = next((r for r in ancestry(w, rid) if r in w.rungs and w.rungs[r].kind == "settlement"), None)
+    town = world_q.settlement_at(w, rid)
     if town is None:
         return False
     if "draw" not in seen:
@@ -1086,6 +1095,21 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # B12b.40: `World._subsistence_shortfall` is NOT cleared here. It holds the LAST barrier's record until `subsist_input` has read it (`short_before`, the crossing test)
     # and is overwritten below with this pass's; nothing between reads it.
     floors_body = (w.fixtures.get("band_floors") or {}).get("body", {})
+    # FEED/1: THE TOWNS TOO HUNGRY TO GROW, read before this season's eating writes a larder (after it, and before the yield, every store is at the season's low).
+    growth = w.fixtures.get("growth_rate")
+    if not (isinstance(growth, (int, float)) and 0 <= growth < float("inf")):     # `not ... <=`: a NaN or negative rate is refused, not read as 0
+        raise ValueError(f"growth_rate {growth!r} is not a finite non-negative rate (H-49)")
+    hungry_homes = set()
+    if growth:
+        fed_now, bands = world_q.subsistence_draw(w), {}
+        for home in set(world_q.residence_of(w).values()):
+            town = world_q.settlement_at(w, home)
+            if town is None:
+                continue
+            if town not in bands:
+                bands[town] = world_q.hunger(w, town, fed_now)[0]
+            if bands[town] in HUNGRY_BANDS:
+                hungry_homes.add(home)
     # ⚠ PLAN POSITION `19d`: THE ARITHMETIC ABOVE LIVES IN ONE OWNER, `settlements.larder_draw`, which
     # `settlements.subsist` runs (E2, below); this pass derives its writes from that outcome.
     # `demanded`/`delivered` need the same arithmetic, and a second copy would let MATTER feed a
@@ -1277,29 +1301,34 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # E05a: HARM ON ARRIVAL, after every mend of this barrier, so the band lost is still lost when he next chooses (before the mends it was made good at once).
     emitted.extend(_arrival_harm(w, token))
 
-    # -- A FED, HOUSED, QUIET COHORT REGROWS (B12b.38, `07_SE_population_regrowth_B` (a)-(c); closes CR-08's rising half) ----------
-    # `regrow_seasons` 0 is THE CONTROL: no read, no write. Otherwise a cohort at full body (`condition_scale`), housed (`residence_of`), fed in full this season (not in
-    # `short_by_person`, not among `sub.falls`), with no `body.changed` or `weight.changed` written on it for `regrow_seasons` seasons (`world_q.quiet_since`) and with room
-    # in its home (`population` under `capacity`, the bound `migrate`'s `has_room` reads) grows by one head. `Person.weight` is the one field written; the count of persons is
-    # not touched. The write is MATTER's, beside the falling thinning above (`write_matrix.yaml`'s `(Person, weight)` is `[MAT, CEN]`); CENSUS writes no clock (`holonic` §29).
-    # The population is read afresh per cohort, so two cohorts of one town cannot both take its last place.
-    regrow = w.fixtures.get("regrow_seasons")
-    if regrow:
-        homes = world_q.residence_of(w)
+    # -- CROWDS GROW, HEAD BY HEAD (B12b.38 as card FEED/1 re-forms it; closes CR-08's rising half) ----------
+    # `growth_rate` 0 is THE CONTROL: no draw, no write. Otherwise a cohort at full body (`condition_scale`), housed (`residence_of`), fed in full this season (not in
+    # `short_by_person`, not among `sub.falls`), whose town did not read hungry or starving as this barrier found its larders (`hungry_homes`), draws each of its heads at
+    # `growth_rate` a year, one keyed stream per cohort (`(world_seed, tick, pid, "growth")`), and gains what the draw gives up to the room in its home (`population` under
+    # `capacity`, the bound `migrate`'s `has_room` reads). `Person.weight` is the one field written; the count of persons is not touched. The write is MATTER's, beside the
+    # falling thinning above (`write_matrix.yaml`'s `(Person, weight)` is `[MAT, CEN]`); CENSUS writes no clock (`holonic` §29). The population is read afresh per cohort,
+    # so two cohorts of one town cannot both take its last place.
+    if growth:
+        homes = world_q.residence_of(w)      # read again: a cohort that starved at this barrier is gone
         fell_pids = {f.pid for f in sub.falls}
+        keyed = draw_factory(w.world_seed, lambda: w.tick)
+        chance = min(1.0, growth / len(SEASONS_OF_YEAR))
         for pid in sorted(w.persons):
             person = w.persons[pid]
             home = homes.get(pid)
             if not person.is_cohort or home is None or person.body < scale_:
                 continue
-            if pid in short_by_person or pid in fell_pids:
+            if pid in short_by_person or pid in fell_pids or home in hungry_homes:
                 continue
-            if world_q.quiet_since(w, pid, ("body.changed", "weight.changed")) < regrow:
+            room = world_q.capacity(w, home) - world_q.population(w, home, homes)
+            if room <= 0:
                 continue
-            if world_q.population(w, home, homes) >= world_q.capacity(w, home):
+            stream = keyed(pid, "growth")
+            born = min(room, sum(stream.random() < chance for _ in range(person.weight)))
+            if not born:
                 continue
             prior = w.last_emission_of("weight.changed", pid, written=True)
-            w.write("weight", token, lambda person=person: setattr(person, "weight", person.weight + 1),
+            w.write("weight", token, lambda person=person, born=born: setattr(person, "weight", person.weight + born),
                     record_kind="Person", fieldname="weight", driver="Event",
                     emits="weight.changed", subject=pid, causes=[prior] if prior else [ROOT])
 
