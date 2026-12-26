@@ -197,7 +197,7 @@ The owner's wiki is the root of the lore (ED-WR-0081); I did not try to read it.
 
 | Lore as first quoted | Now | Verdict |
 |---|---|---|
-| "Galbados" | Solmund | Deliberate, owner (v1: "User stated 'Galbados is now Solmund'"; ruled naming gate) |
+| [the retired name] | Solmund | Deliberate, owner (v1: "User stated '[the retired name] is now Solmund'"; ruled naming gate) |
 | Altonian conquest **122 before Solmund** | canon: about 50-200 AG, after Solmund, the Church already living under it | **Loss? Check first.** A history search finds "122 Before" only in that first integration file: the 04-03 rewrite dropped it, and canon's "~50 AG" was written on 04-11 (701eacfbf). It changes whether the Church predates or follows conquest |
 | Secession Wars "50-67", 17 years | canon: about 195-200 AG | Deliberate by an assistant's recommendation ("Canonical timeline governs. Lore dates are from pre-project drafts"); no owner statement found. Check |
 | Three **indigenous nations** that worshipped the Einhir | Altonian administrative overlays; pre-Calamity order "unknowable" | Deliberate (D-2, ED-723, 04-20), owner words not found. **Canon still says "three indigenous nations"** in its Secession section |

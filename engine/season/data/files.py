@@ -125,11 +125,9 @@ GOALS_YAML = PACKAGE_DIR / "goals.yaml"
 # `boot/realm.py::build_realm(tensions=True)`. Read through `data/tensions.py`, the ONE loader, and carried
 # by `tools/export_season_registries.py` (GO-09). Anchored here for the same reason every sibling is.
 TENSIONS_YAML = PACKAGE_DIR / "tensions.yaml"
-# X1, X2: the offence list and the order kinds (each its own `ids:` and rows), and the other ids agreed before content is authored. Read through
-# `data/content.py`, the ONE loader.
+# X1, X2: the offence list and the order kinds (each its own `ids:` and rows). Read through `data/content.py`, the ONE loader.
 OFFENCES_YAML = PACKAGE_DIR / "offences.yaml"
 ORDER_KINDS_YAML = PACKAGE_DIR / "order_kinds.yaml"
-CONTENT_IDS_YAML = PACKAGE_DIR / "content_ids.yaml"
 # FRAGMENT DIRECTORIES (X0, proposals/2026-12-24-coordination/13_content.md): a data family may be several `*.yaml` files, merged by its ONE loader,
 # which refuses an id met twice. A directory may be absent. Read through `data/rosters.py::read_fragments`.
 DECK_DIR = PACKAGE_DIR / "deck"          # beside `tensions.yaml`: `data/tensions.py::deck`
@@ -160,6 +158,9 @@ CLAUDE_MD = REPO_ROOT / "CLAUDE.md"
 # canonical roster, and a `title` on some. Named here because `files.py` is the one anchor; read
 # through `data/cast.py`, which is the one reader.
 NPC_REGISTRY_YAML = REFERENCES_DIR / "npc_registry.yaml"
+
+# The given and family names by heritage a person individuated in play is called by (v17 NAM-1); read by `data/cast.py::names_of`.
+NAMES_BY_HERITAGE_YAML = REFERENCES_DIR / "names_by_heritage.yaml"
 
 
 def subsystem_sim_dir(name: str) -> Path:

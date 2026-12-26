@@ -277,7 +277,7 @@ def test_lull_actions_are_drawn_and_legal_only_in_a_lull(monkeypatch):
     from modules.mass_battle.core import contact
     from modules.mass_battle.massbattle import CommanderAction, UnitRow, resolve_field
     rows = (UnitRow('van', 'heavy_infantry', 300.0, post='centre'), UnitRow('reserve', 'heavy_infantry', 300.0, post='reserve', posture='hold'))
-    foe = (UnitRow('foe', 'heavy_infantry', 400.0),)
+    foe = (UnitRow('foe', 'heavy_infantry', 300.0),)   # against 400 the van has routed by the lull in some fields (ED-MB-0166) and takes no order
     actions = (CommanderAction('commit', unit='reserve'), CommanderAction('reform', unit='van', arg={'depth': 3}),
                CommanderAction('relieve', unit='reserve', arg='van'))
 

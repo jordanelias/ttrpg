@@ -237,13 +237,13 @@ def test_finding_none_makes_no_event_kind_claim_but_teaches_its_actor_at_the_act
 
 def test_a_refused_opportunity_stays_closed_until_news_reaches_the_ledger():
     from ..loop.deliberate import _closed_by_refusal, _drop_what_was_already_done
-    from ..state.carriers import Act, Person, Scene
+    from ..state.carriers import Act, Person, Scene, Tenure
     from ..data.verbs import refusal_key
     act = Act(id="a1", actor=ME, verb="oblige", via=None, payload={"subject": SUBJECT})
     other_seat = Act(id="a2", actor=ME, verb="oblige", via="off_x", payload={"subject": SUBJECT})
 
-    def closed_for(p, other=None):
-        return {refusal_key("oblige", SUBJECT, act.payload, None): (SUBJECT, other, 3, 0)}
+    def closed_for(p, other=None, held=False):
+        return {refusal_key("oblige", SUBJECT, act.payload, None): (SUBJECT, other, 3, 0, held)}
 
     def kept(a, p, refused):
         out = _drop_what_was_already_done([Scene(id=f"s_{a.id}", actor=ME, acts=[a])], set(), _closed_by_refusal(p, refused))
@@ -263,6 +263,11 @@ def test_a_refused_opportunity_stays_closed_until_news_reaches_the_ledger():
     assert kept(act, q, closed_for(q, "p_third")) == []
     q.ledger.append(_claim(4, ME, "p_third", "exists:Person", 3, 0))
     assert kept(act, q, closed_for(q, "p_third")) == ["a1"], "a refusal that taught its actor the counterparty reopens it"
+    held = Person(id=ME)                                               # refused in custody: his release is news to him, though no claim names the subject
+    held.tenures.append(Tenure("t_cell", ME, "off_x", "detain", since=2))
+    assert kept(act, held, closed_for(held, held=True)) == []
+    held.tenures[0].until = 3
+    assert kept(act, held, closed_for(held, held=True)) == ["a1"] and kept(act, held, closed_for(held)) == []
 
 
 def test_an_interaction_hung_on_a_closed_lead_is_dropped_with_it_and_one_hung_on_a_realised_lead_runs_as_a_lead():

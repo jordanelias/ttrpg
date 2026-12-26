@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 625,
-    "uncited": 503,
+    "total": 627,
+    "uncited": 505,
     "of_which_assumption_grade": 7
   },
-  "count": 625,
+  "count": 627,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 61,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 332,
+    "engine.season.settings": 334,
     "engine.season.realm": 11
   },
   "params": [
@@ -5539,6 +5539,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.intercept_chance",
+      "name": "intercept_chance",
+      "value": 0.25,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1841`, swept 0.0 (control) / 0.25 (SHIPPED) / 1.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.strand_links",
       "name": "strand_links",
       "value": "subject_recent",
@@ -6647,6 +6658,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1267`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.unfair_step",
+      "name": "unfair_step",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2371`, swept 0 (control) / 0.5 / 1 (SHIPPED) / 2",
       "citation": null,
       "citation_grade": null
     },

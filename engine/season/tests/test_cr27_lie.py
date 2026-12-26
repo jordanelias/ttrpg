@@ -186,6 +186,10 @@ def test_v17_news5_a_newly_told_claim_is_set_against_what_the_hearer_already_saw
     assert bool(qs) is caught, qs
     if caught:
         assert qs[0].about == "c_told" and tuple(qs[0].referents) == ("p_low",), qs
+        p.ledger.append(Claim("c_told_again", "p_mid", "Hh", "condition:granary", 7, 5, "told_by", 1, "own", 2, chain=("p_low",)))
+        assert [q.about for q in world_q.contradicted_tellers(w, p, since=(5, 1))] == ["c_told"], "one liar, two false figures of one cell: asked about once"
+        p.ledger.append(Claim("c_look", "p_mid", "Hh", "condition:granary", 1, 5, "firsthand", 1, "own", 3))
+        assert [(q.about, tuple(q.referents)) for q in world_q.contradicted_tellers(w, p, since=(5, 1))] == [("c_look", ("p_low",))], "one liar, two false figures and a look: asked about once"
 
 
 def test_a_spoken_lie_brings_its_false_word_to_the_sitting_and_a_tell_does_not(monkeypatch):

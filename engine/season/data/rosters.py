@@ -2208,8 +2208,6 @@ def forge_quality_at(degree: Optional[str]) -> Optional[int]:
 COVERT_KINDS = roster("covert_kinds")
 # R04.c7: the covert kinds that make a paper FALSE (`queries/person_q.py::doubted`, `impeaches`); a burning is covert and falsifies nothing.
 FALSIFYING_KINDS = roster("falsifying_kinds")
-# The deed kinds whose claim subject is the man wronged, so no charge names him on them (`queries/person_q.py::charge_offence`).
-WRONGED_NAMED_KINDS = roster("wronged_named_kinds")
 if not FALSIFYING_KINDS <= COVERT_KINDS:
     raise Unspecified(f"`rosters.yaml: falsifying_kinds` names {sorted(FALSIFYING_KINDS - COVERT_KINDS)!r}, no `covert_kinds` member", "rosters.yaml",
                       needs=f"members of {sorted(COVERT_KINDS)}",
@@ -3282,6 +3280,8 @@ def _load_occasion_answers(raw) -> dict:
     return out
 
 
+#: v17 OFFER/4: what joins the man, the place and the seat in an `errand_at` stamp (`world_q._errand_rows`); no id holds it.
+ERRAND_SEP = "|"
 #: v14 B48.02: WHICH VERBS ANSWER EACH OCCASION (`_load_occasion_answers`), `{occasion: {answered_by, slot, needs, steps, narrows}}`: the one owner of the link from a
 #: producer's name (`Question.occasions`) to a verb. Read at import by `decision/choose.py` (a verb the table lacks is refused there) and
 #: `queries/world_q.py` (a key naming no term is refused there), and by B48.03's `occasion_of`.

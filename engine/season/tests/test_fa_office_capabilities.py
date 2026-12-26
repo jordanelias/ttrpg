@@ -38,7 +38,7 @@ def _load_with(tmp_path, monkeypatch, doc: dict) -> dict:
 def test_a_seat_row_naming_an_undefined_capability_is_refused(tmp_path, monkeypatch):
     real = _real()
     n = len(real["seats"])
-    assert len(_load_with(tmp_path, monkeypatch, real)["seats"]) == n  # control: the unchanged file loads
+    assert len(_load_with(tmp_path, monkeypatch, real)["seats"]) == n + 3  # control: the unchanged file loads, plus SEA-3's three fragment seats
 
     row = real["seats"][0]
     assert "capability" not in row  # control: no shipped row names one (the first commit authors none)
@@ -174,7 +174,7 @@ def test_a_founding_value_outside_its_roster_is_refused(tmp_path, monkeypatch):
     `revocation_bases`. The controls: the unchanged file loads and the module exports the shipped three values, so a loader that
     refused every file, or one that read nothing, cannot pass; a missing block is refused, not defaulted."""
     real = _real()
-    assert len(_load_with(tmp_path, monkeypatch, real)["seats"]) == len(real["seats"])  # control: the unchanged file loads
+    assert len(_load_with(tmp_path, monkeypatch, real)["seats"]) == len(real["seats"]) + 3  # control: the unchanged file loads, plus SEA-3's three fragment seats
     assert rosters.FOUNDER_KEEPS == ("confer", "revoke")
     assert (rosters.FOUNDED_CONFERRAL, rosters.FOUNDED_REVOCATION) == ("appointed", "rung_above_in_holdings")
     assert set(rosters.FOUNDER_KEEPS) <= rosters.REMIT_ACTS

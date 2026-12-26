@@ -2,6 +2,8 @@
 
 ## Status: PROPOSED (2026-12-25, lane MB, `ED-MB-0165`). Part 3 of 3. HELD BACK from ratification on merge (`ED-1094`): sections 1 to 5 are design and are not built, and section 7 is what needs Jordan's ruling; merging the pull request ratifies neither. Section 6 is what the pull request builds; section 8 is the critic's pass that the first draft of this part went through, and what it changed.
 
+⚠ **After this part was written (`ED-MB-0166`, part 4 of the formation audit, section 6 row 2):** fix 6 below is replaced by one pace (Discipline does not slow a march; the carry of the whole step stays), and the own-side stop inside one unit is repaired. The fix 6 paces and the brake described here as unbuilt are superseded by that, and so are section 6's tables of re-staged tests, red tests and re-recorded readings.
+
 ## 0. The shape of the answer
 
 The tree already owns four things a battle needs to do with space: a body that occupies ground (the cell, a circle

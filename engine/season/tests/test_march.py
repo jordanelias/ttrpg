@@ -65,7 +65,7 @@ from engine.season.queries import person_q as PQ
 from engine.season.queries import world_q
 from engine.season.seam.contest import Resolution
 from engine.season.state import gate as G
-from engine.season.state.carriers import Act, Person, Question, Rung, Sensation, Tenure, View
+from engine.season.state.carriers import Act, Event, Person, Question, Rung, Sensation, Tenure, View
 from engine.season.state.ids import H, draw_factory
 
 from ._dispatch_realm import realm_seating_dispatch as build_realm   # B21.03 fixture edit, named there
@@ -1304,6 +1304,14 @@ def test_a_held_town_is_taken_by_the_heavier_side_and_not_the_longer_list():
     """WAR/2 (W6), the held town: the Crown's one resident against the Church's six takes it when he stands for seven heads and the six for one each."""
     w = build_realm(0)
     assert len(world_q.mustered(w, "set_s_036", CROWN)) == 1 and _seize_kinds(w, "set_s_036") == ["seize.refused"]
+    # a field won there exempts its winner from the count, not the side it beat: the Church's victory at its own town licensed the Crown's one man
+    w.acts.append(_march_act("p_npc_021", "set_s_036", "off_confessor", act_id="m_relief"))
+    w.log.append(Event("ev_relief", "field.won", [], ["m_relief"], w.tick))
+    assert _seize_kinds(w, "set_s_036", act_id="z1b") == ["seize.refused"]
+    for actor, via, licensed in (("p_npc_020", "off_king", CROWN), ("p_npc_052", "off_duke_varfell", CROWN), ("p_npc_021", "off_confessor", None)):
+        w.acts.append(_march_act(actor, "set_s_036", via, act_id=f"m_{via}"))        # its own win licenses; an ally's after it leaves that be; the holder's ends it
+        w.log.append(Event(f"ev_{via}", "field.won", [], [f"m_{via}"], w.tick))
+        assert occupying_faction(w, "off_king", "set_s_036") == licensed, via
     _weigh(w, world_q.mustered(w, "set_s_036", CROWN), 7)
     assert _seize_kinds(w, "set_s_036", act_id="z2") == ["rung.seized"]
 
@@ -1511,11 +1519,9 @@ def test_no_claim_no_estimate():
 def test_an_unchosen_estimate_leaves_the_hash():
     """`content_hash` and the season draw are those of a world that never asked: the believed estimate reads and writes nothing, takes no
     season draw, shows one figure on every ask in a tick, and runs `believed_field_samples` fields (not the display's `estimate_samples`).
-    CONTROL: a world told a different strength reads a different figure over the same stream (the figure is the claim's, not a constant).
-    The seed is 2 since ED-MB-0165 because seed 0's four fields give both beliefs 0.0 after the movement fixes (a single seed's four fields
-    are not a verdict; the pooled test below it is the population reading)."""
+    CONTROL: a world told a different strength reads a different figure over the same stream (the figure is the claim's, not a constant)."""
     n = 4
-    control, called = (_told(_small_field(2, n), strength=_truth(_small_field(2))) for _ in range(2))
+    control, called = (_told(_small_field(0, n), strength=_truth(_small_field(0))) for _ in range(2))
     assert control.content_hash() == called.content_hash() and control.draw == called.draw
     first, again = _chance(called, ("Won", "Lost")), _chance(called, ("Won", "Lost"))
     assert first is not None and first == again, (first, again)
@@ -1524,7 +1530,7 @@ def test_an_unchosen_estimate_leaves_the_hash():
     assert abs(first * n - round(first * n)) < 1e-9, (first, n)                      # a share of `n` fields, not of the display's 400
     shipped = build_realm(0).fixtures
     assert shipped.get("believed_field_samples") == 40 != shipped.get("estimate_samples")
-    assert _chance(_told(_small_field(2, n), strength=1)) != _chance(called)
+    assert _chance(_told(_small_field(0, n), strength=1)) != _chance(called)
 
 
 def test_a_commander_told_a_false_strength_marches_where_a_truthful_one_does_not():
@@ -1954,3 +1960,10 @@ def test_a_sworn_man_in_custody_is_not_a_head_toward_taking_a_town(held):
         w.add_tenure(Tenure("t_pc_cell", sworn, "off_spymaster", world_q.DETAIN_KIND, 0))
     assert (sworn in world_q.seat_people_at(w, "off_king", "set_s_037")) is (not held)
     assert occupying_faction(w, "off_king", "set_s_037", unheld=True) == (None if held else CROWN)
+    # a territory, which no count guards: the Crown's one man there, a prisoner, occupied it for the King to seize
+    w = build_realm(0)
+    (man,) = world_q.mustered(w, "set_s_036", CROWN)
+    _station(w, [man], "terr_T9", "t_pc_terr")
+    if held:
+        w.add_tenure(Tenure("t_pc_cell2", man, "off_confessor", world_q.DETAIN_KIND, 0))
+    assert occupying_faction(w, "off_king", "terr_T9") == (None if held else CROWN)

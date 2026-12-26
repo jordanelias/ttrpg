@@ -119,6 +119,125 @@
       "canonical_source": "references/troops.yaml",
       "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; captured.share",
       "quoted_text": "share: {failure: 0.0, partial: 0.25, success: 0.5, overwhelming: 0.75}"
+    },
+    {
+      "sim_variable": "classes.non_pole.reach",
+      "value": 0.1,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; classes: `reach` (`missile` the same)",
+      "quoted_text": "non_pole: {reach: 0.1, support_ranks: 1, front_only: false}"
+    },
+    {
+      "sim_variable": "classes.pike.reach",
+      "value": 0.3,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; classes: `reach`",
+      "quoted_text": "pike:     {reach: 0.3, support_ranks: 3, front_only: true}"
+    },
+    {
+      "sim_variable": "troops.strength.light",
+      "value": 1.67,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; troops: `strength` of the rows in light armour (the header, CONTENT FOR JORDAN)",
+      "quoted_text": "is the carry demand of the row's own armour (personal combat's `ARMOR_DEMAND`: none 0, light 5/3, medium 10/3, heavy 5) to the hundredth above"
+    },
+    {
+      "sim_variable": "troops.strength.medium",
+      "value": 3.34,
+      "canonical_source": "references/troops.yaml",
+      "section": "generated literal of the troop file, pinned by tools/export_troops.py --check; troops: `strength` of the rows in medium armour, and of `armoured_foot`",
+      "quoted_text": "is the carry demand of the row's own armour (personal combat's `ARMOR_DEMAND`: none 0, light 5/3, medium 10/3, heavy 5) to the hundredth above"
+    },
+    {
+      "sim_variable": "carry.armoured_foot.primary.fatigue",
+      "value": 1.5551,
+      "canonical_source": "engine/substrate/combat_kit.py",
+      "section": "`carry_factors`, worked out by tools/export_troops.py::carry from the row's arms, armour and `strength`, to four places; pinned by its --check",
+      "quoted_text": "return 1.0 + _CFG['ACT_WEIGHT'] / _CFG['D_WT'] * short / action"
+    },
+    {
+      "sim_variable": "carry.armoured_foot.primary.step",
+      "value": 0.9234,
+      "canonical_source": "engine/substrate/combat_kit.py",
+      "section": "`carry_factors`, worked out by tools/export_troops.py::carry from the row's arms, armour and `strength`, to four places; pinned by its --check",
+      "quoted_text": "1.0 / (1.0 + _CFG['CARRY_CLOSE_K'] * short)"
+    },
+    {
+      "sim_variable": "carry.pikes_with_swords.primary.fatigue",
+      "value": 1.1266,
+      "canonical_source": "engine/substrate/combat_kit.py",
+      "section": "`carry_factors`, worked out by tools/export_troops.py::carry from the row's arms, armour and `strength`, to four places; pinned by its --check",
+      "quoted_text": "return 1.0 + _CFG['ACT_WEIGHT'] / _CFG['D_WT'] * short / action"
+    },
+    {
+      "sim_variable": "carry.pikes_with_swords.primary.step",
+      "value": 0.974,
+      "canonical_source": "engine/substrate/combat_kit.py",
+      "section": "`carry_factors`, worked out by tools/export_troops.py::carry from the row's arms, armour and `strength`, to four places; pinned by its --check",
+      "quoted_text": "1.0 / (1.0 + _CFG['CARRY_CLOSE_K'] * short)"
+    },
+    {
+      "sim_variable": "carry.pikes_with_swords.secondary.fatigue",
+      "value": 1.4492,
+      "canonical_source": "engine/substrate/combat_kit.py",
+      "section": "`carry_factors`, worked out by tools/export_troops.py::carry from the row's arms, armour and `strength`, to four places; pinned by its --check",
+      "quoted_text": "return 1.0 + _CFG['ACT_WEIGHT'] / _CFG['D_WT'] * short / action"
+    },
+    {
+      "sim_variable": "carry.pikes_with_swords.secondary.step",
+      "value": 0.9371,
+      "canonical_source": "engine/substrate/combat_kit.py",
+      "section": "`carry_factors`, worked out by tools/export_troops.py::carry from the row's arms, armour and `strength`, to four places; pinned by its --check",
+      "quoted_text": "1.0 / (1.0 + _CFG['CARRY_CLOSE_K'] * short)"
+    },
+    {
+      "sim_variable": "carry.archers_with_spears.primary.fatigue",
+      "value": 1.3879,
+      "canonical_source": "engine/substrate/combat_kit.py",
+      "section": "`carry_factors`, worked out by tools/export_troops.py::carry from the row's arms, armour and `strength`, to four places; pinned by its --check",
+      "quoted_text": "return 1.0 + _CFG['ACT_WEIGHT'] / _CFG['D_WT'] * short / action"
+    },
+    {
+      "sim_variable": "carry.archers_with_spears.primary.step",
+      "value": 0.957,
+      "canonical_source": "engine/substrate/combat_kit.py",
+      "section": "`carry_factors`, worked out by tools/export_troops.py::carry from the row's arms, armour and `strength`, to four places; pinned by its --check",
+      "quoted_text": "1.0 / (1.0 + _CFG['CARRY_CLOSE_K'] * short)"
+    },
+    {
+      "sim_variable": "carry.archers_with_spears.secondary.fatigue",
+      "value": 1.2128,
+      "canonical_source": "engine/substrate/combat_kit.py",
+      "section": "`carry_factors`, worked out by tools/export_troops.py::carry from the row's arms, armour and `strength`, to four places; pinned by its --check",
+      "quoted_text": "return 1.0 + _CFG['ACT_WEIGHT'] / _CFG['D_WT'] * short / action"
+    },
+    {
+      "sim_variable": "carry.archers_with_spears.secondary.step",
+      "value": 0.9571,
+      "canonical_source": "engine/substrate/combat_kit.py",
+      "section": "`carry_factors`, worked out by tools/export_troops.py::carry from the row's arms, armour and `strength`, to four places; pinned by its --check",
+      "quoted_text": "1.0 / (1.0 + _CFG['CARRY_CLOSE_K'] * short)"
+    },
+    {
+      "sim_variable": "carry.archers_with_swords.primary.fatigue",
+      "value": 1.2317,
+      "canonical_source": "engine/substrate/combat_kit.py",
+      "section": "`carry_factors`, worked out by tools/export_troops.py::carry from the row's arms, armour and `strength`, to four places; pinned by its --check",
+      "quoted_text": "return 1.0 + _CFG['ACT_WEIGHT'] / _CFG['D_WT'] * short / action"
+    },
+    {
+      "sim_variable": "carry.archers_with_swords.primary.step",
+      "value": 0.9739,
+      "canonical_source": "engine/substrate/combat_kit.py",
+      "section": "`carry_factors`, worked out by tools/export_troops.py::carry from the row's arms, armour and `strength`, to four places; pinned by its --check",
+      "quoted_text": "1.0 / (1.0 + _CFG['CARRY_CLOSE_K'] * short)"
+    },
+    {
+      "sim_variable": "carry.archers_with_swords.secondary.fatigue",
+      "value": 1.2998,
+      "canonical_source": "engine/substrate/combat_kit.py",
+      "section": "`carry_factors`, worked out by tools/export_troops.py::carry from the row's arms, armour and `strength`, to four places; pinned by its --check",
+      "quoted_text": "return 1.0 + _CFG['ACT_WEIGHT'] / _CFG['D_WT'] * short / action"
     }
   ]
 }

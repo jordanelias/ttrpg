@@ -20,6 +20,7 @@ from ..data.matrix import Step
 from ..state.ids import ROOT
 from ..state.world import WriteClass
 from .test_drw1_draw import _card, _deck, _draws, _matter
+from .test_drw3_arrival import _move
 from .test_tensions import _goal
 
 
@@ -93,6 +94,13 @@ def test_fever_lowers_the_household_and_flux_thins_the_garrison():
     w.step = Step.MATTER
     matter.CARD_EFFECTS["body_step"](w, token, hearth, {}, ROOT)
     assert all(w.persons[p].body == max(1, was[p] - w.fixtures.get("spell_step")) for p in sick) and sick
+    # an empty house: its one tenant has gone to another town and still lives here, so no fever is offered it and none finds him there
+    tenant, house = next((p, h) for p, h in sorted(homes.items()) if list(homes.values()).count(h) == 1 and matter._hungry_and_lived_in(w, h, {}))
+    _move(w, tenant, next(r for r in matter.PLACE_FINDERS["settlement"](w) if r not in world_q.ancestry(w, house)))
+    assert world_q.residence_of(w)[tenant] == house and not matter._hungry_and_lived_in(w, house, {})
+    was = w.persons[tenant].body
+    matter.CARD_EFFECTS["body_step"](w, token, house, {}, ROOT)
+    assert w.persons[tenant].body == was
 
     w = build_realm(0, tensions=False)
     posts = {r: matter._guard_cohorts(w, r) for r in matter.PLACE_FINDERS["garrison"](w)}
@@ -170,9 +178,10 @@ def test_the_old_wrong_is_drawn_at_the_worlds_making_and_never_after():
 
 
 def test_a_harvest_a_drought_made_poorer_names_the_card_among_its_causes():
-    """FALSIFIER: the drought is in the log and lowers the term, and no `yield.taken` of the struck territory cites it; or one outside it does."""
-    w = build_realm(0)
-    place = _falls(w, _with("c_dry", [{"kind": "set_spell", "spell": 1}], kind="farming_territory"))
+    """FALSIFIERS: the drought is in the log and no `yield.taken` of the struck territory cites it; or one outside it does; or the grain that season is what
+    it is in the same world without the card (seed 3, where the harder obstacle turns the season's draw)."""
+    w, without = build_realm(3), build_realm(3)
+    place = _falls(w, _with("c_dry", [{"kind": "set_spell", "spell": 1}], kind="farming_territory", condition="not_poor_year"))
     card = next(e.id for e in w.log if e.kind == "card.spell")
     by_id = {e.id: e for e in w.log}
     struck = spared = 0
@@ -187,3 +196,8 @@ def test_a_harvest_a_drought_made_poorer_names_the_card_among_its_causes():
             assert card not in by_id[last].causes, rid
             spared += 1
     assert struck and spared
+    with tensions.deck_replaced(()):
+        SeasonDriver(without).matter(mint_token(without, WriteClass.MATTER))
+    grain = [{r: dict(getattr(x, "yield") or {}).get("grain", 0) for r, x in v.rungs.items()} for v in (w, without)]
+    moved = {r for r in grain[0] if grain[0][r] != grain[1][r]}
+    assert moved and all(grain[0][r] < grain[1][r] and world_q.enclosing_territory(w, r) == place for r in moved)

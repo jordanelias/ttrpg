@@ -7,6 +7,7 @@ import pytest
 
 from ..boot.realm import build_realm
 from ..data.matrix import Step, WriteClass
+from ..data.verbs import VERB_TABLE
 from ..gaps import Forbidden, InstrumentDefect
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
@@ -22,7 +23,11 @@ BANDS = ("Overwhelming", "Success", "Partial", "Failure")
 
 def _fold(w, act, band):
     w.step = Step.RESOLVE
-    return [e.kind for e in SeasonDriver(w)._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution(band, {}))]
+    out = SeasonDriver(w)._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution(band, {}))
+    kinds = [e.kind for e in out]
+    # an act nothing could have carried is a precondition failed: with no band, the driver closes it until news of its subject, where a lost contest is spent
+    assert all((e.degree is None) == (e.kind in VERB_TABLE[act.verb].emits_on_refusal and e.kind not in VERB_TABLE[act.verb].draw_kinds) for e in out), [(e.kind, e.degree) for e in out]
+    return kinds
 
 
 def test_computing_every_effect_without_performing_it_moves_nothing():

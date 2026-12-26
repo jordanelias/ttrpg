@@ -19,14 +19,17 @@ import pytest
 
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.instruments import INSTRUMENTS, load_form
-from ..data.matrix import WriteClass
+from ..data.matrix import Step, WriteClass
 from ..data.verbs import DEED_KINDS, NEEDY_CLASS
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
+from ..loop.witness import letter_taker
 from ..queries import person_q, world_q
+from ..seam.contest import Resolution
 from ..state.carriers import Act, Claim, Event, Question, Tenure
 from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from .test_in10_record_operands import _acts, _content_claim, _formed, _hold_document, _knows, _reads_sworn, _resolve
+from .test_peace import ENEMY, _declared_and_heard
 
 SEAT, DUKE, KING, LOW = "off_duke", "p_high", "p_king", "p_low"
 PROP = "prop_s"
@@ -153,3 +156,41 @@ def test_kept_differs_by_what_the_payee_witnessed(monkeypatch):
     duke.ledger.append(Claim("c_seen_paid", DUKE, KING, "transfer.made", True, 0, "firsthand", 100, "own"))
     assert person_q.kept(duke, content, DUKE, 0, w.tick) == 1, "the same payment, held, is a period kept"
     assert world_q.breaches(w, duke) == ()
+
+
+def test_a_letter_crossing_an_enemys_land_can_be_read_on_the_way(monkeypatch):
+    """NOTICE/4: the head writes to a far enemy whose road passes another enemy's town. Over many worlds' draws some letters are taken and most arrive;
+    taken, the holder reads it, the addressee does not, and the paper stays the writer's. CONTROLS: no enemy land on the road, and chance 0."""
+    w, d, head, seat, war = _declared_and_heard(monkeypatch)
+    here = world_q.place_of(w, head)
+
+    def land(a):
+        path = (world_q.route(w, here, world_q.place_of(w, a)) or ((), 0))[0]
+        return [t.subject for s in path if (t := world_q.governing_hold(w, s)) and world_q.faction_holding(w, t.subject) == ENEMY and t.subject != a]
+
+    far = next(a for a in sorted(world_q.members(w, ENEMY)) if world_q.place_of(w, a) and land(a))
+    holder = land(far)[0]
+    safe = [a for a in sorted(w.persons) if a != head and world_q.place_of(w, a) and (world_q.route(w, here, world_q.place_of(w, a)) or ((), 0))[0] and not land(a)]
+    assert len(safe) >= 5, "no clean road to read the control on"
+    seed = w.world_seed
+    taken = 0
+    for n in range(200):
+        w.world_seed = n
+        taken += letter_taker(w, head, far, "rec:x") == holder
+        assert all(letter_taker(w, head, a, "rec:x") is None for a in safe[:5]), "a letter crossing no enemy land was taken"
+    assert 20 < taken < 90, taken
+    w.world_seed = seed
+    w.fixtures = w.fixtures.sweep("intercept_chance", 0.0)
+    assert all(letter_taker(w, head, far, f"rec:{n}") is None for n in range(50))
+    w.fixtures = w.fixtures.sweep("intercept_chance", 1.0)
+    w.step, w.frozen = Step.RESOLVE, False
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), Act("a_cov", head, "covenant", via=seat, payload={"subject": war, "to": far, "form": "peace_letter"}),
+                  Resolution("Success", {}))
+    w.log.extend(out)
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+
+    def read(p):
+        return any(c.subject == "rec:a_cov" and c.predicate == "content:dispensation" for c in w.persons[p].ledger)
+
+    assert read(holder) and not read(far)
+    assert world_q.hold_force(w, "rec:a_cov").subject == head, "the paper moved"

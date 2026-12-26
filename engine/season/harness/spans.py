@@ -7,11 +7,12 @@ A SPAN is its kind, what opened it, what closed it if anything, where, who is in
 Each kind is read off an owner that already exists:
 
   * era     `world_q.flows_in(w).eras`, cut by the peace rule (`world_q._peace_cuts`);
-  * regime  the faction at the realm's seat, over the log (`_regimes`); form of rule has no carrier;
-  * strife  the strands the code links today (`world_q.flows_in(w).strands`), not a table of troubles by place;
+  * regime  `world_q.regimes`: the faction at the realm's seat and the form of rule it selects, over the log;
+  * strife  the strands the code links today (`world_q.flows_in(w).strands`), and each row of `world_q.troubles`
+            (wars, contested seats, occupations, a town's hunger, the realm's dearth);
   * arc     a person's: `arc.read_arcs` over `arc.ambition_thrusts`. A place's: the stretches in which
             any strife stands there;
-  * story   none: acts do not record what prompted them.
+  * story   none: an act records what prompted it (`state/attribution.py::prompt_of`), and nothing here links those yet.
 
 `report(w, focus=pid)` builds each span from what `pid` has heard: the era and regime from their own
 marker season by season (`decision/sheet.py::marker`), strifes from `world_q.flows_known`, acts from
@@ -42,10 +43,10 @@ KINDS = ("era", "regime", "strife", "arc", "story")
 #: Printed with every report: what each column is read from, and what it cannot read.
 MARKS = (
     "eras are cut by the peace rule: a war that has stood long enough ends a peace, and quiet seasons with no major trouble open one",
-    "regimes follow the faction at the realm's seat; the form of rule has no record of its own",
-    "wars, contested seats and occupations are read from `troubles`, each opened and closed by its own Events; the rest of strife is read from the strands the code links today (flows_in); going quiet closes none",
+    "regimes follow the faction at the realm's seat, and a seated holder's conversion where it changes the form of rule",
+    "wars, contested seats, occupations, hunger and dearth are read from `troubles`, each opened and closed by its own Events; the rest of strife is read from the strands the code links today (flows_in); going quiet closes none",
     "a person's arc closes only on a released commitment; an aim met has no dated record, and the dead have no arc; a faction creed a member holds reads as an aim",
-    "the story column is empty: acts do not yet record the act that prompted them",
+    "the story column is empty: acts record what prompted them, and this report does not link those yet",
 )
 #: Printed under `--as` besides.
 FOCUS_MARKS = ("a ruler's faction is the one they held that season, whether or not this person had heard of a change",

@@ -607,6 +607,12 @@ def test_stores_hovering_at_the_line_write_one_start_and_a_fed_town_writes_one_e
         _feed(w, "s0", seasons=seasons_held)
         _season_of_hardship(w)
     assert (world_q.hunger(w, "s0")[0], _hardship(w)) == ("lean", [("hunger.began", "s0")]), "the bands between starving and fed move nothing"
+    home = next(t for t in w.persons["c_s0"].tenures if t.kind == "contain" and t.live)
+    _feed(w, "s0", seasons=0)
+    home.object = "s1"
+    _season_of_hardship(w)
+    assert _hardship(w) == [("hunger.began", "s0")], "an empty larder nobody was home to draw on was logged as a town fed"
+    home.object = "s0"
     _feed(w, "s0", seasons=10)
     _season_of_hardship(w)
     _season_of_hardship(w)

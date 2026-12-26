@@ -35,8 +35,8 @@ def role_allowed(troop_type, role):
 #: type -> the role its unit takes, from `roles_for(type)`: a plain line for the heavy foot, volleys for the
 #: bows, the flank for the horse, the reserve for the levy ([ASSUMPTION; medium; Jordan to correct; revert: 'Hold', B22.32's reading of a levy as a standing line: the preset army with sites then wins 1 of 16 seeds against a town's levy where it won 14 of 16 with Reserve, `test_army_menu_presets`]). None is a plain Line.
 ROLE_OF = {
-    'heavy_infantry': None, 'spearmen': None, 'pike': None, 'light_infantry': None,
-    'crossbow': 'Support', 'archers': 'VolleyLine', 'sling': 'Support', 'skirmishers': 'Skirmish',
+    'heavy_infantry': None, 'spearmen': None, 'pike': None, 'light_infantry': None, 'armoured_foot': None, 'hammermen': None, 'pikes_with_swords': None,
+    'crossbow': 'Support', 'archers': 'VolleyLine', 'archers_with_spears': 'VolleyLine', 'archers_with_swords': 'VolleyLine', 'sling': 'Support', 'skirmishers': 'Skirmish',
     'knights_templar': 'Support', 'cavalry': 'Flanker', 'light_cavalry': 'Flanker',
     'levy': 'Reserve',
 }
@@ -75,12 +75,12 @@ REACH_MELEE_DEFAULT = 0.1   # non-pole melee (P-DEC-1); the fallthrough for unma
 
 
 @_functools.lru_cache(maxsize=None)   # pure in troop_type and the static troop file; read per atom per tick
-def reach_for(troop_type):
+def reach_for(troop_type, in_hand='primary'):
     """[v2 Stage E, ED-MB-0014] Front-face weapon reach in lattice units (the formation pitch, 1.0) of the arm the troop
     type carries (the troop file's class row, P-DEC-1). A type with no arm, including bare 'infantry' (a real call-site
     default), and an unmapped one fall through to REACH_MELEE_DEFAULT=0.1 (non-pole melee). Lookup is
     case-insensitive, matching stats_for."""
-    reach = _table.reach_of(troop_type)
+    reach = _table.reach_of(troop_type, in_hand)
     return REACH_MELEE_DEFAULT if reach is None else reach
 
 
@@ -105,17 +105,17 @@ def default_role_for(troop_type):
 # levelled from the second rank behind; a pike's points project from the third; a missile arm used hand to hand is
 # non-pole). Lives here, not in config, because config sits below the loader's callers. [ASSUMPTION; medium; Jordan to correct]
 @_functools.lru_cache(maxsize=None)   # pure in troop_type and the static troop file; read per supporter cell
-def support_ranks_for(troop_type):
-    ranks = _table.support_ranks_of(troop_type)
+def support_ranks_for(troop_type, in_hand='primary'):
+    ranks = _table.support_ranks_of(troop_type, in_hand)
     return 1 if ranks is None else ranks
 
 
-def support_weight(depth, troop_type):
+def support_weight(depth, troop_type, in_hand='primary'):
     """Pool weight of a cell `depth` ranks behind its contact rank, for one troop type. The single owner of
     the support stack: core.exchange._pair_engaged_troops reads it.
     The cap flag and the weight table are read from config at CALL time, so a test can set the control
     without reloading anything."""
-    if _cfg.MB_SUPPORT_RANK_CAP and depth > support_ranks_for(troop_type):
+    if _cfg.MB_SUPPORT_RANK_CAP and depth > support_ranks_for(troop_type, in_hand):
         return 0.0
     return _cfg.SUPPORT_WEIGHTS.get(depth, _cfg.SUPPORT_WEIGHT_FLOOR)
 
@@ -127,11 +127,11 @@ def support_weight(depth, troop_type):
 # modules.mass_battle.equipment.loadout_for(troop_type) returns (weapon_record, armour_record) from
 # the provisional TROOP_LOADOUT table (mass_battle_v30 §B.2); a weapon record's `reach` field is
 # exactly 'melee'/'ranged' (equipment/weapons.py ARSENAL).
-def unit_type_for(troop_type):
-    """'ranged'/'melee' derived from troop_type's assigned weapon (TROOP_LOADOUT/loadout_for). An
+def unit_type_for(troop_type, in_hand='primary'):
+    """'ranged'/'melee' derived from troop_type's weapon in hand (TROOP_LOADOUT/loadout_for). An
     unmapped troop type (no loadout entry -- e.g. bare 'infantry', a real call-site default that is
     not a TROOP_TYPE_STATS/TROOP_LOADOUT key) falls through to 'melee'. Lookup is case-insensitive, matching stats_for/reach_for."""
-    weapon, _armour = loadout_for(troop_type)
+    weapon, _armour = loadout_for(troop_type, in_hand)
     if weapon is None:
         return 'melee'
     return weapon.get('reach', 'melee')

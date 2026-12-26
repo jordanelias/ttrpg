@@ -14,7 +14,7 @@ from modules.mass_battle.config import *
 from modules.mass_battle.geometry import *
 from modules.mass_battle.core.exchange import *
 from modules.mass_battle.troop_types.registry import *
-from modules.mass_battle.troop_types.table import volley_range, volleys_of   # [B19.21] a body's volley reach and stock are its arm's columns
+from modules.mass_battle.troop_types.table import IN_HAND, carry_factors_of, volley_range, volleys_of   # [B19.21] a body's volley reach and stock are its arm's columns
 from modules.mass_battle.percell import *
 from modules.mass_battle.resolution import *
 
@@ -236,6 +236,9 @@ _ORDER_SAFE_FIELDS = frozenset({
     #   `relieve` (the Unit this one relieves) is the commander's lull action, never a standing order's behaviour: `orderofbattle.ORDER_BEHAVIOURS`,
     #     the closed set a unit row draws on, does not name it, and `massbattle._apply_window_action` takes it in a lull only.
     'pursue', 'feign', 'reform', 'relieve',
+    # `in_hand` ('primary' | 'secondary'): the arm the unit fights with, of the two its troop row names. Read fresh by every reader of the arm (`table.py`'s arm functions take it);
+    #   `core/contact._apply_order` changes it through `rearm`, the one writer, because the change costs the tick.
+    'in_hand',
 })
 
 # Recognized trigger prefixes -- validated eagerly at construction so a
@@ -243,7 +246,7 @@ _ORDER_SAFE_FIELDS = frozenset({
 # for the rest of the battle (the two failure modes -- "malformed trigger" and "condition legitimately
 # never met" -- are otherwise behaviourally indistinguishable to a caller; a condition that's correctly
 # never satisfied SHOULD stay pending forever, that's by design, but a typo should not get that far).
-_ORDER_TRIGGER_KINDS = ('immediate', 'enemy_broken', 'in_lull', 'tick:', 'enemy_range:', 'ally_at:', 'own_strength:', 'signal:')   # `enemy_broken` (B19.59) and `in_lull` (B20.09) carry no payload
+_ORDER_TRIGGER_KINDS = ('immediate', 'enemy_broken', 'in_lull', 'flanked', 'tick:', 'enemy_range:', 'ally_at:', 'own_strength:', 'signal:')   # `enemy_broken` (B19.59) and `in_lull` (B20.09) carry no payload
 _ORDER_NO_PAYLOAD = tuple(k for k in _ORDER_TRIGGER_KINDS if not k.endswith(':'))   # the kinds that are a bare name
 
 
@@ -497,6 +500,10 @@ class Unit:
     # resolution._subunit_braced, which requires >=1 full tick since this stamp before treating the
     # subunit as braced).
     _brace_since_tick: int = -1
+    # The arm in hand, of the two the troop row may name (`troops.yaml`: `primary`, `secondary`), and whether the unit is changing it this tick: it then strikes no blow and
+    # looses no arrow (an order that fires inside a tick finds that tick's arrows already gone: volleys come first), and a blow it takes finds it re-forming (`stand.obstacle.reforming`). `rearm` writes both; `battle_loop.run_battle` ends the change when the tick's blows are struck.
+    in_hand: str = 'primary'
+    reforming: bool = False
     # [D2, 2026-07-05] Latch for `_envelop_goal`'s phase-1/phase-2 transition: entry and exit would otherwise
     # use the SAME threshold (no hysteresis), so turning toward a rear enemy cell re-crosses that row and
     # flips back to phase 1 every tick, a permanent limit cycle that never reaches contact. The latch commits
@@ -739,6 +746,15 @@ class Unit:
         if self.volleys is not None: return self.volleys
         u = self._u()
         return u.volleys if u is not None else MB_VOLLEYS_START
+    def rearm(self, in_hand):
+        """Take the other weapon in hand (an order's `in_hand`), the one writer of it: the unit fights with that arm's reach, ranks and blows from now on, shoots only if it is a missile arm,
+        and spends the tick on the change (`reforming`): no blow, no arrow, no brace. No change and no cost for the arm already held."""
+        if in_hand not in IN_HAND:
+            raise ValueError(f"Unit.in_hand {in_hand!r} not in {IN_HAND}")
+        if in_hand == self.in_hand:
+            return
+        self.in_hand, self.reforming = in_hand, True
+        self.unit_type = unit_type_for(self.troop_type, in_hand)
     def drain_volleys(self, amount):
         # Reduce effective volleys (floor 0). Own-else-inherited-Army write routing, as eff_volleys.
         new = max(0.0, self.eff_volleys - amount)
@@ -1142,10 +1158,10 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         maximum-ticks-in-battle (this class's own _resolve_maneuver_goal docstring, a 2026-07-02
         verbal ruling, ED-1096). The ticks are ROUTE_BUDGET_TICKS (which says why) times
         `Army.max_bouts`, 1 for a unit in no army. `speed` is this sub-unit's own UNDEGRADED base cell speed — the same
-        `base` local _node_advance derives before its discipline multiplier — not a live,
+        `base` local _node_advance marches at (Discipline does not slow it, A5) — not a live,
         continuously-recomputed rate: a route is a marching ORDER, planned once at issue time
         (check_orders clamps it there), so the budget should not shrink retroactively if the
-        sub-unit later takes discipline damage mid-route, any more than a real order's marching
+        sub-unit is later damaged mid-route, any more than a real order's marching
         distance would be renegotiated because the men grew tired.
 
         The budget includes the cavalry speed multiplier -- a STRUCTURAL, troop-type-derived property (like the
@@ -1157,6 +1173,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         base = min(nz) if nz else 0
         if PER_CELL and is_mounted(self.troop_type):
             base *= MB_CAVALRY_SPEED_MULT
+        base *= carry_factors_of(self.troop_type, self.in_hand)[1]   # what the men carry shortens the march an order may ask of them, as it shortens the step
         bouts = self._u().max_bouts if self._u() else 1
         return 0.5 * base * ROUTE_BUDGET_TICKS * bouts
 
@@ -1513,8 +1530,8 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         ar, ac = self._node_anchor
         nearest = min(enemy_cells, key=lambda e: (e[0] - ar) ** 2 + (e[1] - ac) ** 2)
         d = fmath.hypot(nearest[0] - ar, nearest[1] - ac)
-        far_bound = (volley_range(self.troop_type)[1] if self.unit_type == 'ranged' and self.eff_volleys > 0
-                     else reach_for(self.troop_type))
+        far_bound = (volley_range(self.troop_type, self.in_hand)[1] if self.unit_type == 'ranged' and self.eff_volleys > 0
+                     else reach_for(self.troop_type, self.in_hand))
         if d < MB_KITE_STANDOFF:
             return (2 * ar - nearest[0], 2 * ac - nearest[1])  # too close -> flee (reflect through anchor)
         if d > far_bound:
@@ -1603,15 +1620,12 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         # [DG-10, 2026-07-22 — Jordan ruling "if it's broken and not commensurate with system, disable ... fields,
         # not grids. no grids." + "what even is the point of the continuous velocity accumulator?"] The node/field
         # path is the LIVE default (FIELD_MOVEMENT=1 routes movement HERE, not to advance_cells). On this path `step`
-        # is the REAL velocity (no floor, no accumulator): a raw integer floor `max(0, math.floor(base*disc_mult) +
-        # stance_mod)` would grid-snap any sub-Discipline-5 body's velocity to 0 (floor(1*0.7)=0), whereas
-        # _node_anchor/_node_pos are already floats and the sole downstream consumer moves the anchor by
-        # `eff = min(step, mag)` along a unit vector -- fully float-safe. So a disc4 body advances 0.7 cells/tick on
-        # the continuous field, and a unit that degrades below Discipline 5 MID-battle keeps moving at its true
-        # reduced rate (disc 3 -> 0.7 cells/tick, disc 2 -> 0.4). A WHOLE-number velocity is kept as an int (below) so that WHILE a
-        # body holds Discipline>=5 it moves bit-for-bit as the integer path does. The legacy grid path
-        # (FIELD_MOVEMENT off) keeps its integer floor untouched.
-        vel = base * disc_mult
+        # is the REAL velocity (no floor, no accumulator): _node_anchor/_node_pos are floats and the sole downstream
+        # consumer moves the anchor by `eff = min(step, mag)` along a unit vector.
+        # [A5, ED-MB-0166, decided by delegation, Jordan to reverse] ONE PACE: Discipline does not slow a march (foot a
+        # cell a tick, horse MB_CAVALRY_SPEED_MULT times that, less what the men carry); it sets the shape and the turn
+        # below. The legacy grid path (FIELD_MOVEMENT off) keeps its Discipline floor untouched.
+        vel = base
         if PER_CELL and is_mounted(self.troop_type):
             vel *= MB_CAVALRY_SPEED_MULT
         # [ED-MB-0017, Jordan 2026-07-22] The envelop/sweep MANEUVER is a rapid flanking march (envelopment
@@ -1622,18 +1636,20 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         if 'envelop' in self.instructions or 'sweep' in self.instructions:
             vel *= MB_ENVELOP_SPEED_MULT
         if FIELD_MOVEMENT:
-            _sf = max(0.0, vel + stance_mod)                       # continuous field velocity (no grid floor)
+            # continuous field velocity (no grid floor); what the men carry shortens the whole step, pressing or not (`troops.yaml`: `strength`, `secondary`): exactly 1.0 for men strong enough for all of it
+            _sf = max(0.0, vel + stance_mod) * carry_factors_of(self.troop_type, self.in_hand)[1]
             # Keep a whole velocity as an int: a float 1.0 vs int 1 changes downstream int-typed
-            # speed-differential / cell_last_speed / charge-momentum reads (and the recorded digest),
-            # so an undegraded disc>=5 body stays bit-for-bit. Only a genuinely FRACTIONAL velocity
-            # (disc<5 -- previously floored to a frozen 0) stays a float and advances the anchor at its
-            # true sub-cell rate. "fields, not grids": the fraction is no longer floored away.
+            # speed-differential / cell_last_speed / charge-momentum reads (and the recorded digest).
+            # Only a genuinely FRACTIONAL velocity
+            # (stance, what the men carry) stays a float and advances the anchor at its true sub-cell
+            # rate. "fields, not grids": the fraction is not floored away.
             step = int(_sf) if _sf == int(_sf) else _sf
         else:
             step = max(0, math.floor(base * disc_mult) + stance_mod)   # legacy grid oracle: integer floor
             if PER_CELL and is_mounted(self.troop_type) and step > 0:
                 step = int(math.floor(step * MB_CAVALRY_SPEED_MULT))
-        # [DG-2 §2.5 anti-abuse, Jordan-ruled "build it now" 2026-07-08] "Speed capped below any
+        # [DG-2 §2.5 anti-abuse, Jordan-ruled "build it now" 2026-07-08] (Since A5, ED-MB-0166, foot march a cell a tick, so
+        # this cap no longer puts a yielding body below foot that follow it; only pressing foot and horse close on it.) "Speed capped below any
         # realistic pursuer's closing speed (1 cell/tick ceiling)" -- a yielding body cannot
         # indefinitely maintain a standoff gap the way a true kiter can. Applies regardless of the
         # unit's own speed stat (a cavalry subunit ordered to yield still only gives 1 cell/tick).
@@ -1742,9 +1758,9 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                     theta_new = theta_cur + kw * delta
                     self._node_facing = (fmath.cos(theta_new), fmath.sin(theta_new))
                 rc_w, rs_w = self._wheel()          # (cos, sin) of rotation f0 -> f
-        # Cohesion: the discipline multiplier again, on the SHAPE only. A cell is carried by the anchor's whole step and closes `k` of the
+        # Cohesion: the discipline multiplier, on the SHAPE only. A cell is carried by the anchor's whole step and closes `k` of the
         # way from where it stands to its slot (at the anchor the tick opened on, turned by the wheel): disciplined formations hold tight,
-        # ragged ones deform, and neither marches slower for it (the step already carries `disc_mult`).
+        # ragged ones deform, and neither marches slower for it.
         k = disc_mult
         step_r, step_c = nar - ar, nac - ac
         proposal = {}
@@ -1904,7 +1920,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         # node/field path (the early return above fires first); it runs only when MB_NODE_COHESION is off.
         kite_mode = None
         if MB_KITE_ENABLED and 'kite' in self.instructions and enemy_cells:
-            far_bound = volley_range(self.troop_type)[1] if self.unit_type == 'ranged' else reach_for(self.troop_type)
+            far_bound = volley_range(self.troop_type, self.in_hand)[1] if self.unit_type == 'ranged' else reach_for(self.troop_type, self.in_hand)
             mine = self.cells()
             if mine:
                 d = min((fmath.hypot(mr - er, mc - ec) if FIELD_MOVEMENT else max(abs(mr - er), abs(mc - ec))) for (mr, mc) in mine for (er, ec) in enemy_cells)  # [migration S2] Euclidean on the field (byte-exact OFF)
@@ -2477,7 +2493,7 @@ def resolve_toi_and_commit(all_atoms_a, all_atoms_b):
         out = []
         for atom in atoms:
             prop = getattr(atom, '_node_pending_proposal', None)
-            reach = reach_for(atom.troop_type)
+            reach = reach_for(atom.troop_type, atom.in_hand)
             if prop:
                 for cid, (sr, sc, pr, pc) in prop.items():
                     facing = atom.cell_facing_vec.get(cid, atom._node_facing or (atom.advance_dir, 0))
@@ -2510,17 +2526,19 @@ def resolve_toi_and_commit(all_atoms_a, all_atoms_b):
                 continue
             if not a_halted and s < ea.best_t: ea.best_t = s
             if not b_halted and s < eb.best_t: eb.best_t = s
-    # (2) SAME-SIDE first contact [ED-MB-0059]. s > 0 IS LOAD-BEARING: a formation is a lattice at pitch D, so every
-    #     adjacent cell is touching BY CONSTRUCTION and no cell is halted against its own neighbour; accepting
-    #     s == 0.0 here capped essentially the whole army to zero motion.
-    #     A pair already touching at the start is therefore left to (3), which holds it from getting closer.
+    # (2) SAME-SIDE first contact [ED-MB-0059], BETWEEN UNITS. Two cells of ONE unit do not stop each other [C8,
+    #     ED-MB-0166]: a block that turns while it marches brings neighbours a hair closer on their straight paths, and each
+    #     stopped the next, so a unit stood still with nothing near it. Their overlap is (3)'s to prevent; (3) reads only
+    #     where bodies end the tick, so a cell that moves more than its gap to a cell of its own unit can end past it.
+    #     s > 0 IS LOAD-BEARING: two units already touching are not stopped here (capping them at s == 0.0 freezes both);
+    #     they are left to (3), which holds them from getting closer.
     if MB_CELL_EXCLUSION:
         for entries in (cells_a, cells_b):
             for i, ea in enumerate(entries):
                 a_halted = ea.cid in ea.atom.halted_cells
                 for eb in entries[i + 1:]:
                     b_halted = eb.cid in eb.atom.halted_cells
-                    if a_halted and b_halted:
+                    if ea.atom is eb.atom or (a_halted and b_halted):
                         continue
                     s = _pair_toi_scale((ea.sr, ea.sc), (eb.sr, eb.sc), (ea.pr, ea.pc), (eb.pr, eb.pc), 1.0, 1.0, D)
                     if s is None or s <= 0.0:

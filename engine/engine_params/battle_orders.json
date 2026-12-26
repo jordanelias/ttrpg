@@ -70,12 +70,12 @@
       "text": "Never fall back: stand to the end."
     },
     {
-      "name": "0.5",
-      "text": "Fall back once the side is down to half its starting strength."
+      "name": "0.9",
+      "text": "Fall back once a unit is down to nine tenths of its starting strength."
     },
     {
-      "name": "0.25",
-      "text": "Fall back once the side is down to a quarter of its starting strength."
+      "name": "0.75",
+      "text": "Fall back once a unit is down to three quarters of its starting strength."
     }
   ],
   "triggers": [
@@ -90,6 +90,10 @@
     {
       "name": "in_lull",
       "text": "In the lull between two bouts of the battle."
+    },
+    {
+      "name": "flanked",
+      "text": "When the unit has been struck on its side or from behind."
     },
     {
       "name": "tick",
@@ -148,6 +152,10 @@
     {
       "name": "feign",
       "text": "Feign a retreat to draw the enemy on."
+    },
+    {
+      "name": "in_hand",
+      "text": "Take the other weapon in hand: primary or secondary. The change costs a moment in which the unit cannot strike."
     }
   ],
   "standing_order_cap": 4,

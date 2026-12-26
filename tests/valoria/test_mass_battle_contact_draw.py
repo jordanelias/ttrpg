@@ -148,8 +148,8 @@ def _armour_field(armour, seed, monkeypatch):
     from modules.mass_battle.massbattle import resolve_field
     orig = cd.fighter
 
-    def kit(atom, _orig=orig):
-        arm, _armour, skill = _orig(atom)
+    def kit(atom, side_on=False, _orig=orig):
+        arm, _armour, skill = _orig(atom, side_on)
         return arm, (armour if atom._unit.faction == 'B' else 'light'), skill     # 'B' is the defender (`_weighted_unit`)
     monkeypatch.setattr(cd, 'fighter', kit)
     try:

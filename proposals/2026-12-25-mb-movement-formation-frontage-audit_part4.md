@@ -1,6 +1,6 @@
 # Movement, formation and frontage in mass battles: the open rulings, decided
 
-## Status: PROPOSED (2026-12-26, lane MB; `ED-MB-0166`). Part 4 of 4. RULED BY DELEGATION, NOT BUILT: each decision below was made on Jordan's behalf by an Opus reviewer under his instruction of 2026-12-25, amended once after one adversarial critic's pass, and is his to reverse. Four questions are left to him (section 7); two of them because the answer first given here would have overturned a ruling he had already made. Nothing here is built in game code, and merging the pull request that carries this file ratifies none of it as built behaviour.
+## Status: PROPOSED (2026-12-26, lane MB; `ED-MB-0166`). Part 4 of 4. RULED BY DELEGATION, NOT BUILT: each decision below was made on Jordan's behalf by an Opus reviewer under his instruction of 2026-12-25, amended once after one adversarial critic's pass, and is his to reverse. Four questions are left to him (section 7); two of them because the answer first given here would have overturned a ruling he had already made. Of it, only section 6 row 2 (C8 and A5) is built; merging the pull request that carries this file ratifies none of it as built behaviour.
 
 ## 0. What this part is
 

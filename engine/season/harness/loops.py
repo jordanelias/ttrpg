@@ -160,6 +160,7 @@ STEM_READS = {
     "answerable":    (("Record.stages", "?"), ("Record.subject_matter", "?"), ("Person.claim_ledger", "?")),
     "forgivable":    (("Person.stance", "?"), ("Person.claim_ledger", "?")) + _TENURE,
     "holdable":      (("Office.exists", "?"), ("Record.exists", "?"), ("Record.subject_matter", "?"), ("Person.claim_ledger", "?"), (EVENT, "?")) + _TENURE,
+    "keeps":         (("Office.exists", "?"),) + _TENURE,      # REFUSE/3: `keeps_store` -- the holds, the actor's `reside` and the exercised seat's ground
     "exists":       None,
 }
 
