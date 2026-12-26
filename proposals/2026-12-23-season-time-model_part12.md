@@ -42,7 +42,8 @@ is the thin chair:** today such a person is approached about once in three seaso
 - **Regimes may turn over less often than eras**, against R16, because R5 keeps a regime through a change of
   ruler. The first report listing a finished game's eras and regimes will show it; nothing to decide until then.
 
-**Three questions that are yours.**
+**Three questions that are yours. Answered 2026-12-26 (part 2, R30 to R32): all three as recommended.** The
+choices under "Say if wrong" were not objected to.
 
 1. **If someone else brings the peace, or you hold no office when it comes, how does your game end?**
    *It ends for everyone and your ending is told from where you stand:* no chair is a certain loss; a patient
@@ -303,8 +304,8 @@ stand. Shown side by side.
 **When a strife is over (R27, read for three cases it did not name; I).**
 
 - *Between people* (a war, a claim, a refusal): the act named in the table ends it and nothing from it is still
-  held (R27). A captive released, exchanged or pardoned is not held. Whether one sentenced by a court is still
-  held is question 2; until answered, read it as held unless both sides accepted the sentence in the terms.
+  held (R27). A captive released, exchanged or pardoned is not held. One sentenced by a court is still held
+  unless both sides accepted the sentence in the terms (R31).
   Counted only among restraints the strife's own acts made, as of the closing act.
 - *Of circumstance* (hunger, dearth): it is over when the shortage un-crosses its line.
 - *With nobody left on one side*: every party on that side is dead and no heir, successor or faction carries the
@@ -352,8 +353,10 @@ not the realm was already at peace. It ends for certain; nothing is rolled. A da
 it on the day of conquest, and a town that joins by treaty in the middle of a long peace ends it two seasons later.
 
 - Control is every settled territory held by one faction, or by others bound to it by a treaty that counts.
-  Which treaties count is question 3. Until answered, read it as: the other party accepts the realm's highest
-  office as held by the winning faction, and keeps its own lands (**P**; canon says "treaties counting" and no more).
+  A treaty counts only if the other party accepts the realm's highest office as held by the winning faction,
+  and keeps its own lands (R32).
+- When it ends, it ends for every player, and each ending is told from where that person stands: office or none,
+  side, what became of their aims; no verdict of won or lost (R30).
 - Canon GD-1's other two clauses (Accord at least 2, Political Stability at most 6) name stored numbers the
   architecture removed (**C**, `rosters.yaml: endings`, the row's own note). "No major trouble standing" is what
   stands in their place. GD-1 is canon Jordan alone may change, so its wording is owed an amendment resting on
