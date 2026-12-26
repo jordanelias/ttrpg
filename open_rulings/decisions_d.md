@@ -104,6 +104,10 @@ hear, while eleven matters stood undecided when the season ended. Why, read from
 4. **A case can be spoken to and judged with no court at all.** Seven people "spoke at a sitting" on Theodor Kreutz's case on seven different days; its court sat on days 47 to 49, and none of the seven spoke then.
    In the small world built for hearings, one judge rules alone on day 1 in 24 worlds of 24 and nobody speaks. With its court set for day 19, they still rule on day 1.
 5. **Nothing asks a party to speak.** A judge is prompted to rule; the one who brought the case is prompted to do nothing.
+6. **A ruling can win and still count for nothing.** In every case that comes up in play today, a ruling does one thing: it makes the person owe service to the judge's office. If they owe it already, there is nothing to write, so
+   the ruling is refused, no reason is given, and the case stays open (`_eff_determine`, `loop/effects_information.py`). Traced in the trial below: the King ruled on Lisbeth Ehrenwall with the best possible result, and it was
+   refused because Ehrenwall already served the King's office. At the start of the game only 3 of the 46 named people are in that position, but every ruling adds one, and so does swearing service to an office:
+   **while that service lasts, the same judge's office cannot rule on the same person again.**
 
 **What was already ruled.**
 - `A-139`, on whether one person may hold every part: "it's the sitting with one character that is nonsensical"; a noble who hears a petitioner and then decides may be both party and judge. So a judge
@@ -137,17 +141,17 @@ speaks before anyone rules, and if another judge is there, that judge rules. A j
 - `speak` and `determine` need the court to be sitting on that matter. One condition, in the one place that says how an act reaches (`reach_query`). This also settles `speak` in question 6.
 - Calling a court is offered only where something waits (one word, `narrows`, on an existing line of `occasion_answers`).
 - One new line beside the judge's: a matter you brought, or are accused in, at a court you attend, calls on you to speak.
+- A ruling closes its case whether or not the person already serves the judge's office, and the ruling is recorded and told either way. What it costs the person comes from the charge, once sentences follow the
+  charge as already planned.
 - Among the judges present, one who did not bring the case rules first. A sitting needs a second person in the room, as `A-139` says.
 
 **Depends on.** Question 7 (reliable rides) and question 3 (a party who stays away). Letter B question 4 (who hears requests when the King is away), letter C question 5 (calling a king to account) and the audit's
 fault 10 (arrest warrants) all stand on this.
 
 **What would prove it wrong.** Over two seasons in worlds 0 to 2: any court sits with an empty list; fewer than three matters are decided in all three worlds together; in more than half of the cases decided, the one who
-brought it stood in the room and did not speak; or any case is judged on a day no court sat.
+brought it stood in the room and did not speak; any case is judged on a day no court sat; or a ruling that won is refused.
 
-**How sure.** High on the causes, each seen in the code and in a run. Medium that this is enough: world 1 stayed at none, and several rulings in the trial won their roll and were then turned away with no
-reason recorded, which I did not trace.
-
+**How sure.** High on the causes, each seen in the code and in a run. Medium that this is enough: world 1 stayed at none in the trial, and the sixth cause was found afterwards, so its cure has not been tried.
 
 ## 3. Judging a party who is on the road
 
@@ -594,6 +598,13 @@ A season has five stretches and the player waits at each, so the wait is about 2
 **Where the time goes** (world 0, season 1): named people choosing 48%, working out what each is asked 21%, carrying out what was chosen 17%, telling the news 11%. Of all this, **the 54 crowds together cost
 3%.**
 
+**A second measurement.** Another session is making the season faster with identical results, and sent me its figures (not yet pushed when I wrote this, so I have its word for them). On its machine three seasons take 90, 178 and 285
+seconds, divided much as above. It finds two kinds of waste I had not counted: 22,551 questions are drawn up in season 1 and 487 are answered; and two thirds of the scoring is of "the same, but try harder". With about a third of its
+work done, season 1 is down to 58 seconds and season 2 to 136, the game unchanged.
+
+*Where we differ.* It holds that the seasons grow mostly because small questions read through records that lengthen. By my count, from season 1 to season 3 the options grew three and a half times and the cost of each by two fifths, so the longer list
+matters more. The order below suits both: its work comes first, and steps 3 and 4 are to be priced on the faster game and not on the figures here.
+
 **So two of the three things offered up would save almost nothing.** Silencing the crowds saves 3 seconds in 100. Telling less news saves at most 11, and it would change what people know, which is the game.
 
 **What was already ruled.** `R23`: the season is ninety days. Crowds already act only when hungry, homeless or in danger (Jordan, time model, item 46). The architecture has everyone choose at once on a world that stands
@@ -616,7 +627,7 @@ save time.*
 
 **What gives way, in this order:**
 1. **The player's waiting.** The others choose while the player reads. If the player is quicker than the machine, they see a progress bar that names the day. No outcome changes.
-2. **Repeated work.** Answers about a world that is standing still are kept until it moves. No outcome changes; the fingerprint proves it, so this needs no approval each time.
+2. **Repeated and wasted work.** Answers about a world that is standing still are kept until it moves; questions nobody will answer are not drawn up. The speed session owns this. No outcome changes; the fingerprint proves it, so this needs no approval each time.
 3. **Hopeless and pointless options**, which are two rulings already made for other reasons: what a person believes impossible is not weighed (question 9: 12 in 100 options name someone who is elsewhere), and forging counts as writing and
    is offered only where the paper has a use (audit, fault 6).
 4. **Options that are one option.** An agreement is weighed first as "with whom", and only then "on what, in which form", so eight forms times seven matters are not eight times seven options. This belongs to letter C question 9, which must decide how forms are
