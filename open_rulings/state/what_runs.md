@@ -41,7 +41,7 @@ season 2. One seed, one run: a zero here does not show that a thing cannot happe
 | Food and goods | yields taken 37 / 36; stores changed 94 / 95; hunger began 0 / 5; transfers 0 / 3, none succeeded | Towns eat by rule; hunger starts in season 2 |
 | Places and building | wear 99 / 98; sites restored 2 / 4; restore failed 5 / 4; build failed 3 / 2; found refused 1 / 0 | |
 | Health | body changes 11 / 42; wounds taken 42 / 56, healed 24 / 33; nursing: failed 5 / 12, done 0 / 3 | |
-| Offices | offices established 5 / 4; appointments held or resisted 12 / 6; dismissals refused or resisted 9 / 3 | No office was taken away |
+| Offices | offices established 5 / 4; appointments held or resisted 12 / 6; dismissals refused or resisted 9 / 3 | Dismissals that succeed do not show as their own event; a second seed 0 run traced 3 removals from 12 tries |
 | Petitions, councils, courts | petitions 16 / 31; dockets formed 2 / 14; cases opened 1 / 2; rulings declared 0 / 1; warrants refused 0 / 9; no arrest | Courts barely decide |
 | Orders and obedience | orders given 18 / 16; obeyed 7 / 11; failed 14 / 15; ignored dispensations 11 / 9 | |
 | Plots and unrest | plots laid 6 / 11, joined 1 / 1; riots 0 / 6 put down | |
@@ -64,7 +64,25 @@ client in this repository.
 
 ## 4. Where the nine have moved since the earlier evaluation
 
-To be filled from the older evaluation (measured at `806545a9`).
+From the evaluation of 23 December (on the private page the coordinator named, measured at `806545a9`), the register, and merged pull requests. **No requirement is claimed newly met: none of its own conditions was run in full.**
+
+**R-01.** On 23 December: Partial. People's choices change what others do, but only about one act in eight answers another person; news and papers lose the fact that would make the next person act, many acts are turned away, and play barely moves feelings. Recorded now: partial, 2 of 3 (R-01.a, the corpus reading, is the no). Since then: Letters and orders now travel by days (M.D2), a warrant or charge reaches the person named (#777), news preferences changed (NEWS and OFFER/6), and petitions reach councils (#935). In one played season I saw 919 of 2,235 named acts refused. I did not run R-01's checks, so the reading stands unverified.
+
+**R-02.** On 23 December: Recorded met; on the evidence met for other people's decisions and weak for a person's own, because nothing records that an act was done last year. Recorded now: met, 2 of 2. Since then: The packer now skips an act already done this season, and grudges, sentences and bonds are kept (BONDS, REFUSE, #932). Across seasons only refusals are still remembered. Not re-run.
+
+**R-03.** On 23 December: Recorded met; met between rounds, not within one, and no condition watches one scene change the next. Recorded now: met, 3 of 3; the conditions are unchanged. Since then: The season is now ninety days in five stretches, resolved day by day, with journeys, meetings put off and courts on days (#813 through #937). Everyone still chooses at the start of a stretch. Not re-run.
+
+**R-04.** On 23 December: Partial, and flattered: 14 of 33 office-holders used an office power, only 4 a power of government; no court sat, no organised army fought, hungry towns got little relief. Recorded now: partial, 5 of 9 (no: R-04.a, c2, c4, c5). Since then: Courts, councils, war-by-head, armies and treaties were all worked on (#935, #822, #852, #869). In my one season (seed 0) seven of the nine seat verbs ran through a seat (requisition and determine did not), and three fields were contested. The valley (R-04.c6, recorded yes) still ends lost. Not met as far as I saw; only part of one conjunct's inputs was read.
+
+**R-05.** On 23 December: Not met: 28, 28 and 30 of 75 acts carried out at least once after four seasons. Recorded now: not_met, 0 of 3. Since then: Many acts gained listed reasons (now 33 of 75 have one) and the instruments were repaired (INST). My own aperture run, one season at seed 0 only, reads built out 30 of 75. That is not the condition's own command (two seasons, three seeds) and it is not comparable with the four-season figures. Petitions, lies, forgeries and defiance still cannot count.
+
+**R-06.** On 23 December: Barely partial: temperament decides little, no personal want can be won or lost, nobody refuses on principle. Recorded now: partial, 2 of 3 (R-06.a, a conviction term on every candidate, is the no). Since then: People's aims, beliefs and ties were written from the registry (PEO-1, ROY-1). A personal aim still cannot be met, and refusal on principle is still off. Not re-run.
+
+**R-07.** On 23 December: Partial: memory and mistaken belief work; strong feelings are set before play; relationships barely exist; its two noes are faults in the tests. Recorded now: partial, 2 of 4 (R-07.c the losers' stance, R-07.d a planted regard). Since then: The instrument behind R-07.c was repaired (7b259fbd9): my run at seed 0 shows 3 stance receipts on the losing side with 3 fields contested. The condition asks seeds 0 to 2 and I ran only seed 0, so I do not claim it. R-07.d was not run.
+
+**R-08.** On 23 December: Partial: not all-knowing holds; imperfect choice is too small to see, and the open condition cannot be read and asks the opposite of the sentence. Recorded now: partial, 2 of 3 (R-08.a unread). Since then: Each tie can now be printed (7310ebcf0), so R-08.a could be read; I did not read it, and its wording is unchanged.
+
+**R-09.** On 23 December: Met, thinly: acts are rolled and a later step in a scene can hang on the one before, but such steps are few. Recorded now: met, 5 of 5. Since then: New contested rows, ballots and day-long scenes were added. I did not run its tests (test_task_draw.py, test_draw.py) on this tree, so the recorded met is not re-confirmed.
 
 ## 5. Tests
 
