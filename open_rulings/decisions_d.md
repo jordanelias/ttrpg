@@ -19,6 +19,7 @@ ninety-day season.
 | # | question | decision | sure? |
 |---|---|---|---|
 | 1 | A word in passing to an office holder | You may speak in passing to anyone who does not stand above you. Someone whose office outranks yours must be asked for a meeting. | high |
+| 2 | Courts that decide little | A court is called to hear something, and all it concerns are told in time, the accuser included. It is heard on that day only; whoever brought it speaks before anyone rules; a judge alone in the room decides nothing. | high on the causes; medium that it is enough |
 | 3 | Judging a party on the road | Riding away does not save you: the court of the place you left may rule without you if word of it reached you. A prison sentence on someone absent makes them wanted, not held. | high; medium on the summons test |
 | 4 | Public news | What is announced to the realm goes out by riders and is told in each town the day they arrive. Everyone in the town hears it; nobody rolls to notice. | high on one speed and no roll; medium on the pace |
 | 5 | Agreements drawn up while the other side is away | Writing up terms alone is a written piece, not a meeting, and binds only the offer. An agreement is made when both are there: the paper changes hands in that meeting. | high |
@@ -26,6 +27,7 @@ ninety-day season.
 | 7 | Late arrivals | On an open road, in good health, you arrive on the day you reckoned. Badly hurt, or crossing an enemy's land, you may be a week late, and are told why. | high that easier odds are no cure; medium-high on the replacement |
 | 8 | The three assumptions in #927 | (a) Widened: whatever a person has put to you comes first, then what stands open and is yours to settle. (b) Changed: you learn at once that a letter was sent, and its outcome when word comes back. (c) Confirmed: crowds cannot be played. | high |
 | 9 | What is shown before choosing; what a refusal says | You see what your character believes they can do. What they believe they cannot is folded away with the reason; what they do not know is offered and says what it hangs on. A refusal always says what was short. | high |
+| 10 | Rooms or panels; the first screen | You will walk through places in the end, but start from a page showing the place you are in: who is there, what waits on you, your plan and Continue. A room is how a day spent about a place is drawn. | high on the order |
 | 12 | The audit's "settled unless you object" | Ten lines checked: four stand, five stand with a correction, one is too narrow (everyone of name is asked before a march takes them, not only the lord). None contradicts a ruling. | high; medium on the two-season wait |
 
 ---
@@ -84,6 +86,66 @@ tenth; or someone with no office gets a word with a duke without asking; or the 
 
 **How sure.** High that rank between two people is the right test, since the alternative on offer does nothing. It does not cure a separate
 fault the audit found: most tellings carry what the hearer already knew.
+
+## 2. Courts that decide little, and the accuser who seldom speaks
+
+**The question.** Courts are called and sit, and almost nothing is decided. When something is, it is usually by a judge acting before the person who brought the case has spoken. #813
+left it "as it is".
+
+**Today.** Two seasons each of worlds 0 and 1: 21 courts sat and **no matter was decided**. In world 0's second season ten courts sat; of 65 people called, 32 came; six courts had nothing to
+hear, while eleven matters were waiting somewhere else when the season ended. Why, read from the code and then seen in the run:
+
+1. **A court is called without a case.** A lord may call one with nothing waiting.
+2. **A case is matched to a court too late.** Not when the court is called, nor when the case is opened, but at the opening of the very stretch in which the court sits (`loop/calendar.py`). By then the
+   people concerned cannot be told or get there.
+3. **The person who brought the case is never called.** The summons goes to the judges and the accused (`called_to`).
+4. **A case can be spoken to and judged with no court at all.** Seven people "spoke at a sitting" on Theodor Kreutz's case on seven different days; its court sat on days 47 to 49, and none of the seven spoke then.
+   In the small world built for hearings, one judge rules alone on day 1 in 24 worlds of 24 and nobody speaks. With its court set for day 19, they still rule on day 1.
+5. **Nothing asks a party to speak.** A judge is prompted to rule; the one who brought the case is prompted to do nothing.
+
+**What was already ruled.**
+- `A-139`, on whether one person may hold every part: "it's the sitting with one character that is nonsensical"; a noble who hears a petitioner and then decides may be both party and judge. So a judge
+  must not sit alone, but the one who brings a case is **not** barred from judging it.
+- `A-133`: a proceeding must have "a real change for the world upon resolution". `A-81`: no scene leaves things as they were.
+- `R9`: a court may sit in the season it was called. `X6`: calling one is one of the caller's five meetings, so an empty one is a waste of the caller's own time.
+- Already planned and not done: "Wrong if a sitting is called at a bench with no case" (workplan v17, card PROMPTS/3).
+
+**The options.** (a) *Leave it.* Rulings would stay near nothing, and arrest, sentence, pardon and the calling of a king to account all hang from courts. (b) *Let judges rule from anywhere, any day.* More rulings, but
+no hearing: it is what the small world does now, and it makes the speeches pointless. (c) *Make the court day real for everyone it concerns.* The rules for judges already do this; the other
+half was never built.
+
+**What the trial showed.** (c), with reliable rides (question 7):
+
+| | matters decided, today | with the change |
+|---|---|---|
+| world 0, two seasons | 0 | 4 (the King's court heard five at one sitting) |
+| world 1, two seasons | 0 | 0 |
+| hearing world, 12 starts: the one who brought the case speaks | 0 | 9 |
+| hearing world: the ruling falls on the court's day | 0 of 12 | 12 of 12 |
+
+The 9 of 12 came from forbidding whoever brought the case to judge it. `A-139` does not allow that ban, so the decision below reaches the same end by asking them to speak first.
+
+**The decision.** *A court is called to hear something, and everyone it concerns is told in time: the judges, the accused, and whoever brought the case. It is heard on that day and no other. Whoever brought it
+speaks before anyone rules, and if another judge is there, that judge rules. A judge who finds nobody else in the room decides nothing.*
+
+**What it changes, in the least code.**
+- A case takes its place on a court's list when the court is called, or, if it is opened later, on the next court over that land that both sides can still reach. The step that does this exists (`_reslot`); it moves
+  earlier. A court takes every case waiting for it, not one.
+- Being on the list is the summons: the accused and whoever brought the case join those called.
+- `speak` and `determine` need the court to be sitting on that matter. One condition, in the one place that says how an act reaches (`reach_query`). This also settles `speak` in question 6.
+- Calling a court is offered only where something waits (one word, `narrows`, on an existing line of `occasion_answers`).
+- One new line beside the judge's: a matter you brought, or are accused in, at a court you attend, calls on you to speak.
+- Among the judges present, one who did not bring the case rules first. A sitting needs a second person in the room, as `A-139` says.
+
+**Depends on.** Question 7 (reliable rides) and question 3 (a party who stays away). Letter B question 4 (who hears requests when the King is away), letter C question 5 (calling a king to account) and the audit's
+fault 10 (arrest warrants) all stand on this.
+
+**What would prove it wrong.** Over two seasons in worlds 0 to 2: any court sits with an empty list; fewer than three matters are decided in all three worlds together; in more than half of the cases decided, the one who
+brought it stood in the room and did not speak; or any case is judged on a day no court sat.
+
+**How sure.** High on the causes, each seen in the code and in a run. Medium that this is enough: world 1 stayed at none, and several rulings in the trial won their roll and were then turned away with no
+reason recorded, which I did not trace.
+
 
 ## 3. Judging a party who is on the road
 
@@ -458,6 +520,55 @@ Four rules follow:
 than one act in twenty is turned away because the other person was known to be elsewhere (today about one in four is turned away for absence, known or not).
 
 **How sure.** High. The one doubt is how much a list of unknowns will clutter the page; it is why "you cannot" is folded shut.
+
+
+## 10. Rooms or panels, and what the first playable screen is
+
+**The question.** In Godot, does the player walk through the rooms of a place, or work from panels? And what is built first?
+
+**Today.** There is no screen. The game runs as a program that sends the player's situation as data and takes choices back. Godot has been shown to read it and answer (`proposals/2026-12-25-interface-solutions.md`,
+section 2). At the start of world 0 the 46 named people stand in 17 of the 41 towns; 38 of them share a town with someone, and the fullest holds 11.
+
+**What was already ruled.**
+- `ED-IN-0285`: beside the scenes (duels, battles, hearings, inquiries) and the management spaces (governing, the faction, the character sheet) there is "the surface where a player interacts with the world directly where
+  they can encounter NPCs and events". Jordan's models are *Tails Noir, Lacuna, Disco Elysium, Esoteric Ebb, Shadows of Doubt* and *Pentiment*. Of the five whose form was found, all are walked.
+- `ED-GO-0010`: the seat is a Godot window onto the running Python game.
+- The interface design proposed a panel first and walked rooms later, and marked the walked form as the one reading for Jordan to confirm.
+
+**The options.**
+
+| option | best case | against it |
+|---|---|---|
+| Panels only | Cheapest; suits a ruler's business. *Citizen Sleeper* does it well. | It drops something Jordan ruled in, with six named models. |
+| Rooms first | It is what those models feel like, and the best test of whether the world is worth being in. | It needs art for a dozen kinds of building before anything can be played, and hides what is untested: whether the choices mean anything. The design's own warning is *Tails Noir*, a walked game whose choices a reviewer found led nowhere. |
+| Panel first, rooms over it later, same choices beneath | Everything the panel needs, the room needs too, so nothing is thrown away. | For a time the game looks plain. |
+
+**What walking would be for.** The game already has a unit that is a walk through a place: *a day about the place*, on which you say or ask up to three small things of whoever is there (`14_days_design.md`, M.D9;
+question 1 widens whom you may speak to). That is one visit to a room full of people. So walking needs no new rule: a room is how such a day is shown. And no character has a position inside a room,
+only a place they are at, so where a figure stands is drawing and nothing else.
+
+**The decision.** *You will walk through places in the end; you start from a page that shows the place you are in. The two offer the same choices: a room is how a day spent about a place is
+drawn.*
+
+**The first playable screen** is one page for one season, and holds:
+1. **the place you are in**: a picture of its kind, and the people your character knows to be there. Choose a person to see what you may do with them;
+2. **what waits on you**, then what calls for you (question 8);
+3. **your plan** for the days ahead, what became of the last one, and one button: *Continue*.
+
+The journal, the map and the character sheet come next, then the first scene played from inside. That scene should be the hearing: it is the only one a person can already play by hand.
+
+**Who the first tests are played as.** Someone with a small office or none, in a town with several named people. The page must work there before it is asked to carry a ruler: a copyist's list was 29 to 137 rows, the King's
+opens at 1,243. No person is named in any rule; it is a choice of test.
+
+**What it changes, in the least code.** In the game itself one new reading: who is here, *as the character knows*. The rest is sent today (`page`, `account`, `sheet`, `fates`, `calendar`). Names must be sent in place of
+codes. Everything else is Godot's.
+
+**Depends on.** Questions 1, 8, 9 and 11. The port of the engine stays where Jordan put it, after the count of the active plan; this is the view, which is exempt.
+
+**What would prove it wrong.** Someone who has never seen the game, given this page and one season, cannot say afterwards what they tried, what came of it and why. Or, when the first room is drawn, it
+needs a choice the page did not have.
+
+**How sure.** High on the order. High that rooms are wanted, since Jordan named the models. Medium that a day about a place is enough to fill a room; that needs a first room to judge.
 
 
 ## 12. "What I have settled unless you object": each line checked
