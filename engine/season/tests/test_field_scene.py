@@ -136,8 +136,9 @@ def test_two_policies_end_in_different_bands():
     from ..harness import field_scene as FS
     storm = FS.Policy("storm", march=lambda sight: "storm" if sight.season == 0 else None)
     besiege_then_storm = FS.Policy("besiege_then_storm", march=lambda sight: "besiege" if sight.season == 0 else "storm")
-    # seed 2 for the pair (v17 M.D7): at seed 0 the duke who holds the town has marched off to storm another before the army comes up, and at seed 1 the invested town is empty when it is stormed. Here both storms meet defenders.
-    a, b, c = FS.play(2, storm, seasons=1), FS.play(2, besiege_then_storm, seasons=2), FS.play(1, storm, seasons=1)
+    # seed 4 for the pair (v17 M.D7): the storm of season 0 meets a garrison and both runs leave persons hurt. At seed 0 the duke who holds the town has marched off before the army comes up, at seeds 1 and 3 nobody
+    # is hurt when the invested town is stormed, at seed 2 both armies are met on the road's end and lose, and at seed 6 other people's fields are fought first.
+    a, b, c = FS.play(4, storm, seasons=1), FS.play(4, besiege_then_storm, seasons=2), FS.play(1, storm, seasons=1)
     assert a.bands and b.bands and c.bands, "each run drew a field or a siege"
     assert a.bands[0][1:] != b.bands[0][1:], f"season 0 is the policy's alone: storm and besiege drew the same band {a.bands[0]}"
     assert a.bands != b.bands, f"storm and besiege-then-storm ended in the same bands: {a.bands}"
