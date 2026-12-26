@@ -1,6 +1,6 @@
 # Movement, formation and frontage in mass battles: an audit of the mechanics as they stand
 
-## Status: PROPOSED (opened 2026-12-25, lane MB). Part 1 of several. Reference only: it resolves nothing at runtime, it builds nothing in game code, and merging the pull request that carries it ratifies nothing in it. IN PROGRESS: this head was pushed first, by instruction; the findings follow in later commits.
+## Status: PROPOSED (opened 2026-12-25, lane MB). Part 1 of 4. Reference only: it resolves nothing at runtime, it builds nothing in game code, and merging the pull request that carries it ratifies nothing in it.
 
 ## 0. The request, in Jordan's words
 
@@ -52,11 +52,90 @@ auditor's wording and is wrong; the research briefs' section headings that use i
 | S10 | re-orienting toward several points of contact ripples through the unit, so an attack from the side or behind has, for a time and on top of the support stress, a specific advantage against the cells it is in contact with |
 | S11 | a unit is not a static block: after first contact (an arrowhead's point is only that) its cells move to support and engage the surrounding enemy while roughly keeping enough depth for rotation and support |
 
-## 1. Scope and method (to be completed with the findings)
+## 1. Verdict
 
-- **What is audited:** `main` as it stands (`25ad388a` when this head was written), by running hand-built fields with
-  controls on `modules/mass_battle/`. For each finding the report says whether the two open pull requests that touch
-  this ground, #923 (movement and routes) and #919 (new units, a second weapon's cost), change it.
-- **What is built:** nothing in game code. Measurement scripts are instruments, hand-run and in no gate.
-- **Research:** the public web only, no connectors; each source cited with how much of it was read.
-- **One adversarial critic** reads the report before it is shown (CLAUDE.md section 0).
+**On `main` today none of the eleven statements holds outright. Nine hold in part, one is absent, and for a unit
+struck on opposite faces the engine does the reverse of one.** The engine owns every part the statements need: each
+cell has its own facing, front cells are refilled by a transfer that conserves men, turning is rate-limited by
+Discipline, a strike is read by arc. What it lacks is the composition. Replenishment reads no contact and always
+flows from one fixed edge of the unit; turning reaches only the cells an enemy touches and is blind to the rear; the
+unit's own facing is the bearing to its target and no order sets it; cells not in contact never move to the fight.
+And none of it decides a battle, because one roll at the first flank or rear contact routs the struck unit on the
+tick of contact, before turning, replenishment or strain has had a tick to act.
+
+| # | the statement, in short (section 0 governs) | on `main` | what the runs show | owner |
+|---|---|---|---|---|
+| S1 | each cell its own facing; the unit's facing is the command direction and orients its cells | **partly** | Cells have their own facing and the unit a separate one. The unit's is the bearing to its target's centre: not a command, set by no order (`facing` is refused), absent on a unit on hold. Cells aim at the target themselves; when a target changes they lead and the unit lags | `hierarchy/units.py::_node_advance`, `_commit_cell_position` |
+| S2 | front cells replenished from the cells behind, at their expense | **partly** | Front cells are topped back to full every tick by a transfer that conserves men. The men come from the last file of the last rank as the unit was laid out, whichever cell was struck; without limit, delay or cost; the routine reads no contact. On or off it barely changes the fight (14.4 against 14.3 men lost a tick). Depth protects the front through stamina and supporting ranks instead | `hierarchy/units.py::Unit.close_ranks` |
+| S3 | all cells of an engaged unit turn toward the engaged cells | **partly** | Only cells within two cells of an enemy turn to it, and not if it lies more than 105 degrees off their facing. Nine ticks after contact, a held unit has 1.00 of its cells facing a frontal contact, 0.12 a flank contact, 0.00 a rear one. The depth of a free unit faces its one target's centre, not its engaged cells | `hierarchy/units.py::turn_to_face_aggressors` |
+| S4 | engaged on several sides: replenishment from a reduced pool | **partly** | The pool is the whole unit and empties sooner, only because more men die. No front or flank cell is ever short: full at the end of every tick in every arrangement. A flat multiplier on the number of faces struck stands in for the strain | `close_ranks`; `orchestration.py::_compute_atom_sides` |
+| S5 | struck on opposite sides: support strained both ways | **opposite** (front and rear); **absent** (two flanks) | The ranks between the two faces give neither face a man (0.00 a tick). The front is refilled out of the rear rank, which is itself fighting: the rear face gets back 51% of what it loses and is emptied; the middle stands full behind it | `close_ranks` |
+| S6 | more points of contact, more stress on support | **partly** | One, two or four bodies on one face cost the same (12.8, 13.8, 12.8 men a tick). More FACES cost more, by the flat multiplier (1.5 for two). The support carries none of it | `_compute_atom_sides`; `core/contact_draw.py::resolve_melee_pair` |
+| S7 | contacts further apart, greater penalty | **absent** | Nothing measures the distance between two contacts. With the arc and face terms off: side by side 13.8, the two ends of a front 10.7, front and flank 14.3, two flanks 13.6, front and rear 13.2 | none |
+| S8 | a pincer is worst | **partly** | Front and rear costs the most men a tick of any two-body attack (27.3), by the arc and face terms; front and flank breaks the unit sooner (tick 29.7 against 36.6). As shipped, one body in the rear breaks a unit as often as a pincer (13 fields of 20 each) | `orchestration.py::stand_sites`, `stand_draw` |
+| S9 | no instantaneous change of facing on engagement | **partly** | A cell turns at most 60, 42 or 24 degrees a tick at Discipline 5, 4, 2. It starts on the tick of contact, with no lag for command; a unit's first look at any enemy is a whole turn in one tick; a cell struck from behind never turns | `hierarchy/units.py::_slew_facing` |
+| S10 | re-orientation ripples; a side or rear attacker has an advantage for a time | **partly** | No ripple: struck cells turn, the rest do not, or all turn together. A timed window exists only for a flank strike on a unit not engaged in front (exposure 1.88 falling to 1.17 in one to three ticks); a rear strike stays at 2.00 for as long as watched | `orchestration.py::_octagon_cell_mods` |
+| S11 | not a static block: cells move to support and engage, keeping depth | **partly** | A wedge flattens against a line (one cell in contact becomes five) and freezes. The overlapping files of a wider line slide a row and a half forward and stop: 0.0 cells sideways in 54 ticks, never round the end. A column never widens. On the game's own path no shape but the rectangle exists | `hierarchy/units.py::_node_advance`, `resolve_toi_and_commit` |
+| | hollowing (the clarification) | **absent** | In every arrangement the unit is eaten from its last laid-out rank forward. Ranks 1 to 9 of 12 stay full to the end. Struck front and rear it keeps more of its interior at tick 30 (91%) than struck front and flank (81%) | `close_ranks` |
+
+Neither open pull request changes a verdict. #923 (movement and routes) moves some figures, for better and for worse
+(section 3). #919 (new units, a second weapon) changes none: its figures are identical to `main` on every run made.
+
+The runs are in part 2, statement by statement, each with its controls. The repository's own record and the research
+are in part 3. What to do about it, and the open rulings as decided on Jordan's behalf, are in part 4.
+
+## 2. What decides a fight on `main` today
+
+Five findings stand over the eleven statements, because while they hold, nothing built for the statements would be
+seen in play.
+
+1. **One roll at first contact decides.** A unit first struck on a flank or rear arc draws once to stand. Over 40
+   fields each: struck in front, 0 routed; in flank, 33, at a median of 0 ticks after contact; in rear, 39. With
+   that roll switched off: 0, 0 and 0, and a melee costs about nine men in 2,400 over three bouts. So the time a
+   body needs to turn (S9), the ripple (S10) and the strain on its support (S4 to S8) are never played: the unit is
+   gone on the tick it is touched, or it is never in danger.
+2. **Fronts do not decide.** Two lines locked front to front lost half a percent of their men in 53 ticks and none
+   broke (0 fields of 60). Every break in every field counted came from a flank or rear roll.
+3. **The roll measures its arc from the block as it was laid out, not from where the men face.** A square-on flank
+   attack was drawn as a REAR attack in 100 fields of 100 (the tolerance at abeam is a hundredth of a degree). A unit
+   whose men had all turned to face an enemy behind them was still drawn as struck in the rear. A flanker marched
+   round by a route was itself drawn as struck in flank in 40 fields of 40, and broke on that draw in 22, against 17
+   for the unit it flanked.
+4. **A unit that has broken stays where it broke, in contact, and shocks the unit that beat it.** Part 2, section 6.
+5. **A block that turns while it marches brakes on its own cells** (the own-side stop applies inside one unit), and
+   **any bow on the field opens the armies forty rows apart instead of three.** Together these are why organised
+   armies run out of time undecided: 9 fields of 20, against none for the same men as a headcount. Part 2, section 5.
+
+## 3. The two open pull requests, attacked
+
+**#923 (movement and routes, this branch's earlier commits).** Its four fixes do what they say and change no verdict
+above. Read against this audit's runs they are not safe to merge alone:
+
+- **For it.** The side-slip is gone, so a flanker marched round by a route is drawn as struck on its own flank in 16
+  fields of 40 and breaks on that draw in 5 (40 and 22 on `main`); an organised army of five units meets its enemy at
+  tick 29, not 44 to 51, and its field ends at a median of 41 ticks, not 94.5.
+- **Against it.** One heavy unit of 2,000 against three units of 500, a field the larger side should win, goes from
+  15 wins in 20 on `main` to 2. Cause, traced: the heavy unit breaks an end unit, which stays standing in contact;
+  the heavy unit turns toward the live enemy, the broken one then reads as on its flank, and it must draw to stand.
+  Of its 28 stand draws, 25 came from the unit it had already broken (1 of 13 on `main`, where the side-slip happens
+  to keep the broken unit in front). Fixes 1 and 3 together are needed for the flip; barring a broken unit from
+  causing a draw takes it to 8 wins, 3 losses, 9 undecided. And the faster march makes the own-cell brake bite
+  harder: a Discipline 5 unit approaching an enemy 20 columns to one side covers 11.0 cells in 36 ticks, 20.2 on
+  `main`; organised army against organised army is undecided in 10 fields of 20, 9 on `main`.
+- **So:** #923 is right in what it repairs and wrong to stand alone. What must land with it is decided in part 4.
+
+**#919 (new units; a second weapon's cost in pace and stamina).** No run made for this audit reads differently on
+it. Its order list gains one word and still has no order that sets a facing, a width or a depth.
+
+## 4. Scope and method
+
+- **What was audited:** `main` at `25ad388a`, by running hand-built fields with controls on `modules/mass_battle/`
+  through the engine's own entries. These are fixtures: evidence of what the engine does when the state is staged,
+  not of what the season forms in play (in the shipped season every unit seen was a line two cells deep).
+- **What was built:** nothing in game code. The measuring scripts were hand-run and are not in the tree.
+- **The repository's record** was read from the unshallowed history and the hidden trees (part 3, section A).
+- **Research:** the public web only, no connectors; each source cited with how much of it was read (part 3,
+  section B, and the two briefs under `research/historical/`).
+- **The open rulings** were decided by an Opus reviewer under Jordan's delegation, each against the research, war
+  games, historical battles and a worked analysis of cells and units (part 4).
+- **One adversarial critic** read the report before it was shown (part 4, last section).
