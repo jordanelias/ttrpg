@@ -26,7 +26,7 @@ down nowhere else before this collection.
 
 Checked: 418 unchecked, 363 true, read, 75 true, run, 22 changed, 12 fixed, 2 in hand.
 
-**Audit findings carried, row by row** (every finding id was found in `issues.md` by script):
+**Audit findings carried, row by row** (every finding id was found by script; look one up in `id_index.md`):
 
 | file in `open_rulings/audit/` | findings | carried |
 |---|---|---|
@@ -60,14 +60,14 @@ them. **They are listed by subject, not ranked.**
 
 ## What is in hand elsewhere
 
-Four decision sessions (war; land and unrest; people and power; the season and the seat); thinning the tests and
+Decision session B (land and unrest) and one critic over all four decision files; thinning the tests and
 explaining the 28 failures on `main`; making the season faster; the coordinator's verification of the lost findings.
 
 ## What was not checked, and how far to trust this
 
 - **Each checker's table was read once and not re-checked**, apart from the rows noted as checked a second time. One row of mine was wrong and is corrected (dismissals do succeed).
 - **Runs are mostly one season, seed 0.** No long run was made, so decline, stakes and the ending rest on older measurements.
-- **Most harvest rows carry the harvest's status and were not re-checked**: see the NOT CHECKED column above. Weights on harvest rows are the merging reader's.
+- **Most harvest rows carry the harvest's status and were not re-checked**: see the checked counts above. Weights on harvest rows are the merging reader's.
 - **Duplicates were merged by readers working from the row text**, in two passes plus a pass over textually close pairs; they checked no code for this. Some near-duplicates surely remain, and two 15 December audit findings were never merged with each other. Where a merged row joins different wordings, both are shown.
 - **The system a row is filed under, its ten-worst place and its weight are readers' judgements.**
 - **"Unchecked since" dates are approximate**: the latest date of the source that names the row.
