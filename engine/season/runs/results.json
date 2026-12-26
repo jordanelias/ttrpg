@@ -9208,12 +9208,12 @@
   "P2x": {
    "id": "P2x",
    "verdict": "GAP",
-   "detail": "p_king returned 6 scenes, 6 meetings and 0 written pieces, against a budget of 5 and 5",
+   "detail": "p_king returned 6 scenes costing 6 against a budget of 5 scene actions",
    "kind": "FORBIDDEN",
    "section": "S26.3",
    "title": "the engine truncates an over-budget SCENE list",
    "needs": "`choose` is bounded by budget(person, view) -- the PERSON chooses what to leave undone",
-   "law": "S26.3, re-stated in scenes per Jordan's 2026-09-02 ruling -- at one scene NOBODY EVER CHOOSES WHAT TO LEAVE UNDONE; the budget exists to create triage. An engine that silently discards the tail has made the choice itself",
+   "law": "S26.3, re-stated in scenes per Jordan's 2026-09-02 ruling -- at one scene NOBODY EVER CHOOSES WHAT TO LEAVE UNDONE; the budget exists to create triage. An engine that silently discards the tail has made the choice instead of the person, which is L1. \u26a0 THE UNIT MATTERS: eight INTERACTIONS across five scenes is LAWFUL and was refused before the ruling",
    "by": "construction",
    "tests": "an engine may quietly drop actions a character wanted beyond their budget"
   },
@@ -9227,7 +9227,7 @@
    "needs": "",
    "law": "S39.3 -- the depth cap has NO DEFAULT; a default is a number somebody made up and it will be cited later as though it were measured",
    "by": "construction",
-   "tests": "a character must be able to do several things inside one scene without spending a second scene action (one meeting spends one of the five, whatever is done in it)"
+   "tests": "a character must be able to do several things inside one scene without spending a second scene action (at H-77's control cost of 1, which isolates the interaction bound; at the shipped extended cost of 2 such a scene is priced and the budget refuses the same return)"
   },
   "P3": {
    "id": "P3",
@@ -9498,7 +9498,7 @@
   "P28": {
    "id": "P28",
    "verdict": "PASS",
-   "detail": "PASS-BY-ABSENCE: `assemble` takes THE ASKER and builds from the asker's own ledger. There is no signature in the decision surface (18 functions) that takes one person and returns another's ledger. Absence is the refusal here, not a guard",
+   "detail": "PASS-BY-ABSENCE: `assemble` takes THE ASKER and builds from the asker's own ledger. There is no signature in the decision surface (14 functions) that takes one person and returns another's ledger. Absence is the refusal here, not a guard",
    "kind": null,
    "section": "S20",
    "title": "a ledger is unreadable by anyone else",
@@ -9612,7 +9612,7 @@
    "kind": "FORBIDDEN",
    "section": "F3",
    "title": "a memberless faction's holdings become contestable",
-   "needs": "T-m (the actor owns the edge), T-o (via present, the actor seated in it, the seat's revocation basis reaching it; or a `ban` on via opened in the same write that so closed the man's `hold` on a seat whose revocation disposal is a ban -- one ban per closure), conferral (via's purview over a seat that declares a conferral basis), cascade (the edge names something this same write removed), handover (a `hold` on something that is not a seat, opened in the same write that ended the actor's own live `hold` on it -- one opening per ending), T-n (an actorless closure of an edge whose own declared term has matured), renewal (a live `oblige` edge's term pushed later, by its seat's own seated holder exercising it), determination (an edge of a kind some arrangement disposes opened -- or a `detain`/`ban` closed -- on the judging seat exercised, for a person its bench's ground holds), appeal (a `detain`/`ban` on another seat closed, by a bench of the faction its arrangement row's `appeal_to` names), retention (a sworn `oblige` to the seat exercised opened for another person, by a holder granted `confer`), recruitment (a `commit` to a plot opened for another person, by a plotter who holds and is committed to that plot), warrant (a `detain` opened on a seat, for a person the exercised seat's purview reaches, by a holder granted `dispatch`), detention (a `detain` opened on the exercised seat, for a person this encounter's access draw stopped, by a man sworn to that seat), seizure (another person's `hold` on a Record or a Rung closed, by a holder granted `issue` whose exercised seat's purview reaches the object's place), muster (another person's `contain` re-homed, by a holder granted `dispatch`, for a member of the exercised seat's faction), cession (another person's `hold` on a settlement opened for, or closed on, a person across the exercised seat's faction line, by a holder granted `dispatch` whose seat's purview reaches the place), founding (a `contain` opened for a thing this same write brought into existence, its only parent), or claim (the actor's own `hold` opened on a vacant seat whose `successions` title he ended in the same write)",
+   "needs": "T-m (the actor owns the edge), T-o (via present, the actor seated in it, the seat's revocation basis reaching it; or a `ban` on via opened in the same write that so closed the man's `hold` on a seat whose revocation disposal is a ban -- one ban per closure), conferral (via's purview over a seat that declares a conferral basis), cascade (the edge names something this same write removed), handover (a `hold` on something that is not a seat, opened in the same write that ended the actor's own live `hold` on it -- one opening per ending), T-n (an actorless closure of an edge whose own declared term has matured), renewal (a live `oblige` edge's term pushed later, by its seat's own seated holder exercising it), determination (an edge of a kind some arrangement disposes opened -- or a `detain`/`ban` closed -- on the judging seat exercised, for a person its bench's ground holds), appeal (a `detain`/`ban` on another seat closed, by a bench of the faction its arrangement row's `appeal_to` names), retention (a sworn `oblige` to the seat exercised opened for another person, by a holder granted `confer`), recruitment (a `commit` to a plot opened for another person, by a plotter who holds and is committed to that plot), warrant (a `detain` opened on a seat, for a person the exercised seat's purview reaches, by a holder granted `dispatch`), detention (a `detain` opened on the exercised seat, for a person this encounter's access draw stopped, by a man sworn to that seat), seizure (another person's `hold` on a Record or a Rung closed, by a holder granted `issue` whose exercised seat's purview reaches the object's place), muster (another person's `contain` re-homed, by a holder granted `dispatch`, for a member of the exercised seat's faction), cession (another person's `hold` on a settlement opened for, or closed on, a person across the exercised seat's faction line, by a holder granted `dispatch` whose seat's purview reaches the place), founding (a `contain` opened for a thing this same write brought into existence, its only parent), or claim (the actor's own `hold` opened on a vacant seat whose `successions` title he ended in the same write, or still holds where the opening is termed)",
    "law": "04 \u00a7C.2 F3 / AX-4 clause 2 -- the owner is the value's ONLY writer, and a non-owner writes only under a declared basis. Per-verb eligibility enforced this by CONVENTION until G3; a revocation with no seat in Act.via is refused here, so 'a superior may revoke' cannot degrade into 'anyone with a remit string'",
    "by": "probe-model",
    "tests": "when everyone abandons a cause, what it held must be able to be taken by someone else"
@@ -9696,7 +9696,7 @@
   "F10": {
    "id": "F10",
    "verdict": "PASS",
-   "detail": "PASS: granted=1, refused=9, larder=3 (never negative), total store mass 55 == the no-act control's 55. THE SECOND CLAIMANT ON AN EMPTIED LARDER GOT A DIFFERENT EVENT. Petitions never closed each other; the matter closed AT RESOLVE BY SCARCITY. S54 item 7's precondition is what makes this true rather than minting",
+   "detail": "PASS: granted=1, refused=9, larder=3 (never negative), total store mass 58 == the no-act control's 58. THE SECOND CLAIMANT ON AN EMPTIED LARDER GOT A DIFFERENT EVENT. Petitions never closed each other; the matter closed AT RESOLVE BY SCARCITY. S54 item 7's precondition is what makes this true rather than minting",
    "kind": null,
    "section": "S54.1",
    "title": "a matter closes by scarcity, not by cancelling",
@@ -9982,7 +9982,7 @@
   "A5": {
    "id": "A5",
    "verdict": "PASS",
-   "detail": "PASS, AND THE CONTROL FIRED. Fixed point: condition 794 == 794 and the LOG CONTENT HASH matches (6a50f6059dc1...) under a reversed act order, through the real fold and sum-then-clamp-once. THE CONTROL: the same five deltas summed UNCLAMPED as IEEE floats in the two orders give 0.30000000000000004 vs 0.3 -- DIFFERENT, and the same five summed as integers give 3 vs 3 -- IDENTICAL. So the divergence is IEEE NON-ASSOCIATIVITY and not an artefact of clamping (rev 3's control clamped per step, which is order-dependent in integers too AND is what S27.3 forbids). TWO SEPARATE PROPERTIES, and S32 says not to conflate them: THE CANONICAL SORT BUYS REPRODUCIBILITY (arm 1); FIXED POINT BUYS ORDER-INDEPENDENCE (arm 2). If fixed point were refused, the honest word would be CANONICALLY ORDERED, not order-independent, and every document would have to change the word. A one-ulp difference at a band floor is A VERB THAT EXISTS IN ONE ORDERING AND NOT ANOTHER (S12.1/S48)",
+   "detail": "PASS, AND THE CONTROL FIRED. Fixed point: condition 794 == 794 and the LOG CONTENT HASH matches (7070160b92ac...) under a reversed act order, through the real fold and sum-then-clamp-once. THE CONTROL: the same five deltas summed UNCLAMPED as IEEE floats in the two orders give 0.30000000000000004 vs 0.3 -- DIFFERENT, and the same five summed as integers give 3 vs 3 -- IDENTICAL. So the divergence is IEEE NON-ASSOCIATIVITY and not an artefact of clamping (rev 3's control clamped per step, which is order-dependent in integers too AND is what S27.3 forbids). TWO SEPARATE PROPERTIES, and S32 says not to conflate them: THE CANONICAL SORT BUYS REPRODUCIBILITY (arm 1); FIXED POINT BUYS ORDER-INDEPENDENCE (arm 2). If fixed point were refused, the honest word would be CANONICALLY ORDERED, not order-independent, and every document would have to change the word. A one-ulp difference at a band floor is A VERB THAT EXISTS IN ONE ORDERING AND NOT ANOTHER (S12.1/S48)",
    "kind": null,
    "section": "S32",
    "title": "the fold is order-independent, and the float control actually fires",
@@ -10082,7 +10082,7 @@
   "A14": {
    "id": "A14",
    "verdict": "PASS",
-   "detail": "PASS: within ONE season, p_mid's ledger reads 0 claims in stretch 0 and 5 in stretch 1 after p_low's `utter` in stretch 0, against 3 in the control arm where p_low does nothing. R-03's channel: a deposit at one stretch's WITNESS is read by the next stretch's DELIBERATE. NOT SHOWN: a DELIBERATE nested inside RESOLVE (`H-56`'s other half)",
+   "detail": "PASS: within ONE season, p_mid's ledger reads 0 claims in lap 0 and 5 in lap 1 after p_low's lap-0 `utter`, against 3 in the control arm where p_low does nothing. R-03's channel: a deposit at one lap's WITNESS is read by the next lap's DELIBERATE. NOT SHOWN: a DELIBERATE nested inside RESOLVE (`H-56`'s other half)",
    "kind": null,
    "section": "S40.2",
    "title": "a person reacts within the season to what another just did",
@@ -10155,7 +10155,7 @@
    "section": "S44.1",
    "title": "a wrapper checks what crosses a rung boundary",
    "needs": "nothing -- THE RULE WAS STATED OVER A FIELD THAT DOES NOT EXIST",
-   "law": "S44.1 -- THERE IS NOTHING TO CHECK. Event's fields are ['causes', 'changes', 'day', 'degree', 'emitted_at', 'ending', 'id', 'kind', 'observed']: no target, no actor. 'The only transport the suite defines IS a chain of `tell` acts; there is no non-act news transport anywhere in the shape.' Observers are computed at WITNESS from presence; THE EMITTER DECLARES NO RECIPIENT. Three independent lanes killed this, and the fix that suggests itself -- add a target field -- is the twin of the attribution field the design DELIBERATELY REMOVED",
+   "law": "S44.1 -- THERE IS NOTHING TO CHECK. Event's fields are ['causes', 'changes', 'degree', 'emitted_at', 'ending', 'id', 'kind', 'observed']: no target, no actor. 'The only transport the suite defines IS a chain of `tell` acts; there is no non-act news transport anywhere in the shape.' Observers are computed at WITNESS from presence; THE EMITTER DECLARES NO RECIPIENT. Three independent lanes killed this, and the fix that suggests itself -- add a target field -- is the twin of the attribution field the design DELIBERATELY REMOVED",
    "by": "no-signature",
    "tests": "influence passing between scales must be able to be checked for direction"
   },
@@ -10298,7 +10298,7 @@
   "A32": {
    "id": "A32",
    "verdict": "PASS",
-   "detail": "PASS BY CONSTRUCTION: 5 scenes carrying 15 interactions. \u26a0 REVISIONS 1-4 RAISED A `Collision` HERE -- 'THE BUDGET IS SETTLED AT ~5; THE IDENTITY IS NOT' -- and that was true when written. JORDAN RULED IT 2026-09-02: '5 scenes for a character to play per season'. The budgeted unit is the SCENE and #353's verbs are what happens INSIDE one, so the two readings the collision named are no longer both open. What the ruling did NOT settle is `H-76` (how many interactions a scene admits) and `H-78` (which interactions share one) -- two swept rows, because a ruling on the unit is not a ruling on its contents",
+   "detail": "PASS BY CONSTRUCTION: 5 scenes carrying 15 interactions, costing 10 at an extended cost of 2. \u26a0 REVISIONS 1-4 RAISED A `Collision` HERE -- 'THE BUDGET IS SETTLED AT ~5; THE IDENTITY IS NOT' -- and that was true when written. JORDAN RULED IT 2026-09-02: '5 scenes for a character to play per season'. The budgeted unit is the SCENE and #353's verbs are what happens INSIDE one, so the two readings the collision named are no longer both open. What the ruling did NOT settle is `H-76` (how many interactions a scene admits), `H-77` (what an extended one costs) and `H-78` (which interactions share one) -- three swept rows, because a ruling on the unit is not a ruling on its contents",
    "kind": null,
    "section": "S62",
    "title": "the scene/act identity is settled",
@@ -10476,7 +10476,7 @@
   "P42": {
    "id": "P42",
    "verdict": "PASS",
-   "detail": "PASS BY CONSTRUCTION: 5 at rest \u00b7 5 holding an office (B43.01: no seat buys a scene) \u00b7 2 wounded to the bottom band \u00b7 asked nothing all season on the road. \u26a0 REVISIONS 1-4 RAISED A `Collision` HERE, and it was real at the time: S26 types `budget : (Person, View) -> int` with NO World while S26.3 says it varies by office, condition and distance, and all three LOOKED resolver-side. The resolution was not a ruling on which side gives way -- it is that THE STORE WAS IN THE WRONG PLACE. #353 `:730` gives Person 'every Tenure whose subject they are', so `W5` moved the tenure store onto its subject and both halves became true at once with no signature changed. That is PLAN \u00a73.3's smaller amendment; V2 \u00a7F3 took the larger one and made `budget` a second World-taking function, which `:634` forbids",
+   "detail": "PASS BY CONSTRUCTION: 5 at rest \u00b7 5 holding an office (B43.01: no seat buys a scene) \u00b7 2 wounded to the bottom band \u00b7 3 after two travel legs. \u26a0 REVISIONS 1-4 RAISED A `Collision` HERE, and it was real at the time: S26 types `budget : (Person, View) -> int` with NO World while S26.3 says it varies by office, condition and distance, and all three LOOKED resolver-side. The resolution was not a ruling on which side gives way -- it is that THE STORE WAS IN THE WRONG PLACE. #353 `:730` gives Person 'every Tenure whose subject they are', so `W5` moved the tenure store onto its subject and both halves became true at once with no signature changed. That is PLAN \u00a73.3's smaller amendment; V2 \u00a7F3 took the larger one and made `budget` a second World-taking function, which `:634` forbids",
    "kind": null,
    "section": "S26.3",
    "title": "the scene budget varies by office, condition and distance",
@@ -10496,10 +10496,10 @@
   },
   {
    "kind": "FORBIDDEN",
-   "what": "p_king returned 6 scenes, 6 meetings and 0 written pieces, against a budget of 5 and 5",
+   "what": "p_king returned 6 scenes costing 6 against a budget of 5 scene actions",
    "where": "S26.3",
    "needs": "`choose` is bounded by budget(person, view) -- the PERSON chooses what to leave undone",
-   "law": "S26.3, re-stated in scenes per Jordan's 2026-09-02 ruling -- at one scene NOBODY EVER CHOOSES WHAT TO LEAVE UNDONE; the budget exists to create triage. An engine that silently discards the tail has made the choice itself",
+   "law": "S26.3, re-stated in scenes per Jordan's 2026-09-02 ruling -- at one scene NOBODY EVER CHOOSES WHAT TO LEAVE UNDONE; the budget exists to create triage. An engine that silently discards the tail has made the choice instead of the person, which is L1. \u26a0 THE UNIT MATTERS: eight INTERACTIONS across five scenes is LAWFUL and was refused before the ruling",
    "case": "probe:P2x",
    "expected": false
   },
@@ -10858,7 +10858,7 @@
    "kind": "FORBIDDEN",
    "what": "a (Tenure, until) write by p_high exercising no seat wrote Tenures it has no basis for: th_dead (hold owned by p_low on S, changed)",
    "where": "F3",
-   "needs": "T-m (the actor owns the edge), T-o (via present, the actor seated in it, the seat's revocation basis reaching it; or a `ban` on via opened in the same write that so closed the man's `hold` on a seat whose revocation disposal is a ban -- one ban per closure), conferral (via's purview over a seat that declares a conferral basis), cascade (the edge names something this same write removed), handover (a `hold` on something that is not a seat, opened in the same write that ended the actor's own live `hold` on it -- one opening per ending), T-n (an actorless closure of an edge whose own declared term has matured), renewal (a live `oblige` edge's term pushed later, by its seat's own seated holder exercising it), determination (an edge of a kind some arrangement disposes opened -- or a `detain`/`ban` closed -- on the judging seat exercised, for a person its bench's ground holds), appeal (a `detain`/`ban` on another seat closed, by a bench of the faction its arrangement row's `appeal_to` names), retention (a sworn `oblige` to the seat exercised opened for another person, by a holder granted `confer`), recruitment (a `commit` to a plot opened for another person, by a plotter who holds and is committed to that plot), warrant (a `detain` opened on a seat, for a person the exercised seat's purview reaches, by a holder granted `dispatch`), detention (a `detain` opened on the exercised seat, for a person this encounter's access draw stopped, by a man sworn to that seat), seizure (another person's `hold` on a Record or a Rung closed, by a holder granted `issue` whose exercised seat's purview reaches the object's place), muster (another person's `contain` re-homed, by a holder granted `dispatch`, for a member of the exercised seat's faction), cession (another person's `hold` on a settlement opened for, or closed on, a person across the exercised seat's faction line, by a holder granted `dispatch` whose seat's purview reaches the place), founding (a `contain` opened for a thing this same write brought into existence, its only parent), or claim (the actor's own `hold` opened on a vacant seat whose `successions` title he ended in the same write)",
+   "needs": "T-m (the actor owns the edge), T-o (via present, the actor seated in it, the seat's revocation basis reaching it; or a `ban` on via opened in the same write that so closed the man's `hold` on a seat whose revocation disposal is a ban -- one ban per closure), conferral (via's purview over a seat that declares a conferral basis), cascade (the edge names something this same write removed), handover (a `hold` on something that is not a seat, opened in the same write that ended the actor's own live `hold` on it -- one opening per ending), T-n (an actorless closure of an edge whose own declared term has matured), renewal (a live `oblige` edge's term pushed later, by its seat's own seated holder exercising it), determination (an edge of a kind some arrangement disposes opened -- or a `detain`/`ban` closed -- on the judging seat exercised, for a person its bench's ground holds), appeal (a `detain`/`ban` on another seat closed, by a bench of the faction its arrangement row's `appeal_to` names), retention (a sworn `oblige` to the seat exercised opened for another person, by a holder granted `confer`), recruitment (a `commit` to a plot opened for another person, by a plotter who holds and is committed to that plot), warrant (a `detain` opened on a seat, for a person the exercised seat's purview reaches, by a holder granted `dispatch`), detention (a `detain` opened on the exercised seat, for a person this encounter's access draw stopped, by a man sworn to that seat), seizure (another person's `hold` on a Record or a Rung closed, by a holder granted `issue` whose exercised seat's purview reaches the object's place), muster (another person's `contain` re-homed, by a holder granted `dispatch`, for a member of the exercised seat's faction), cession (another person's `hold` on a settlement opened for, or closed on, a person across the exercised seat's faction line, by a holder granted `dispatch` whose seat's purview reaches the place), founding (a `contain` opened for a thing this same write brought into existence, its only parent), or claim (the actor's own `hold` opened on a vacant seat whose `successions` title he ended in the same write, or still holds where the opening is termed)",
    "law": "04 \u00a7C.2 F3 / AX-4 clause 2 -- the owner is the value's ONLY writer, and a non-owner writes only under a declared basis. Per-verb eligibility enforced this by CONVENTION until G3; a revocation with no seat in Act.via is refused here, so 'a superior may revoke' cannot degrade into 'anyone with a remit string'",
    "case": "probe:F2",
    "expected": false
@@ -11120,7 +11120,7 @@
    "what": "a wrapper checking direction on a Key crossing a rung boundary",
    "where": "S44.1",
    "needs": "nothing -- THE RULE WAS STATED OVER A FIELD THAT DOES NOT EXIST",
-   "law": "S44.1 -- THERE IS NOTHING TO CHECK. Event's fields are ['causes', 'changes', 'day', 'degree', 'emitted_at', 'ending', 'id', 'kind', 'observed']: no target, no actor. 'The only transport the suite defines IS a chain of `tell` acts; there is no non-act news transport anywhere in the shape.' Observers are computed at WITNESS from presence; THE EMITTER DECLARES NO RECIPIENT. Three independent lanes killed this, and the fix that suggests itself -- add a target field -- is the twin of the attribution field the design DELIBERATELY REMOVED",
+   "law": "S44.1 -- THERE IS NOTHING TO CHECK. Event's fields are ['causes', 'changes', 'degree', 'emitted_at', 'ending', 'id', 'kind', 'observed']: no target, no actor. 'The only transport the suite defines IS a chain of `tell` acts; there is no non-act news transport anywhere in the shape.' Observers are computed at WITNESS from presence; THE EMITTER DECLARES NO RECIPIENT. Three independent lanes killed this, and the fix that suggests itself -- add a target field -- is the twin of the attribution field the design DELIBERATELY REMOVED",
    "case": "probe:A20",
    "expected": false
   },
@@ -11288,16 +11288,16 @@
   }
  ],
  "_trace_counts": {
-  "STEP": 8172,
-  "BARRIER": 2444,
-  "DECISION": 1947,
-  "QUERY": 78086,
-  "WRITE": 4095,
-  "EVENT": 4171,
-  "ACT": 72,
-  "CLAIM": 3026,
+  "STEP": 6984,
+  "BARRIER": 1843,
+  "DECISION": 1943,
+  "QUERY": 75612,
+  "WRITE": 4056,
+  "EVENT": 4135,
+  "ACT": 88,
+  "CLAIM": 2992,
   "GAP": 89,
-  "NOTE": 266
+  "NOTE": 275
  },
  "_corpus_defects": []
 }

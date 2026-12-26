@@ -114,10 +114,10 @@ def _lethal(w, pids=None):
         w.persons[pid].body = 100
 
 
-def _realm_with_an_old_holder(arm, **build):
-    """`_build(0, **build)` with its first seat-holder who has company (found by the realm, not named) aged
+def _realm_with_an_old_holder(arm, seed=0, **build):
+    """`_build(seed, **build)` with its first seat-holder who has company (found by the realm, not named) aged
     to certain death at `age_step = arm`; the world's `age_step` is left at the shipped control."""
-    w = _build(0, **build)
+    w = _build(seed, **build)
     _young(w)
     seats = _seats(w)
     assert seats, "nobody is seated on the realm; the falsifier is vacuous"
@@ -207,7 +207,8 @@ def test_in34_a_seat_holders_death_by_age_deposits_claims_naming_him_where_he_st
         return {p: [c for c in w.persons[p].ledger if c.subject == holder
                     and (only is None or c.predicate == only)] for p in who if p in w.persons}
 
-    w, holder, office, place, home = _realm_with_an_old_holder(arm)
+    # Seed 1 (ED-SE-0098): whether anyone in the room marks the death is their own chance, and at seed 0 none of the seven does in the season as it is now played
+    w, holder, office, place, home = _realm_with_an_old_holder(arm, seed=1)
     _lethal(w, [holder])
     # v11 CR-81: the realm starts with acquaintances, so a co-member away from his place holds a BUILD-TIME `exists:Person`
     # claim naming him (`populated.seed_acquaintances`). That claim is no news of the death; the reach asserted below is
@@ -221,7 +222,7 @@ def test_in34_a_seat_holders_death_by_age_deposits_claims_naming_him_where_he_st
     others_hazard = [world_q.body_hazard(w, p) for p in w.persons if p != holder]
     assert not any(others_hazard), "someone else is old enough to die; the arm is not about one holder"
 
-    POP.run(seasons=1, seed=0, w=w)
+    POP.run(seasons=1, seed=1, w=w)
 
     died = [e for e in w.log if e.kind == "person.died" and any(c.subject == holder for c in e.changes)]
     assert len(died) == 1, f"{len(died)} `person.died` events name the holder"
@@ -569,16 +570,16 @@ def test_no_rise_in_a_short_or_hungry_town():
     """`body_step` 0 keeps the body at full, so the larder is the only reason the crowd does not rise."""
     short = _growing(SURE, 3, 99, stores=dict(scarce.HUNGRY_STOCK), body_step=0)
     assert _run(short, 2) == [3, 3] and not _rises(short) and short._subsistence_shortfall, "a cohort left short rose"
-    # FED IN FULL FROM THE LARDER ABOVE, BUT THE TOWN ITSELF HOLDS UNDER A SEASON'S FOOD (`hungry`): no rise either
+    # FED IN FULL FROM THE LARDER ABOVE, THE TOWN ITSELF HOLDING NOTHING: it is fed, so it rises (ED-SE-0097: a town is fed or it is not)
     thin = _growing(SURE, 3, 99, stores={}, body_step=0)
     thin.rungs["terr_march"].stores = dict(FED)
-    assert world_q.hunger(thin, scarce.HUNGRY)[0] == "hungry"
-    assert _run(thin, 1) == [3] and not thin._subsistence_shortfall and not _rises(thin), "a crowd in a hungry town rose"
+    assert world_q.hunger(thin, scarce.HUNGRY)[0] == "fed"
+    assert _run(thin, 1) == [6] and not thin._subsistence_shortfall, "a crowd fed from outside its town did not rise"
     fed = _growing(SURE, 3, 99, body_step=0)
     assert _run(fed, 1) == [6], "the control: the same cohort in a fed town rose"
     # A CROWD THAT STARVES TO DEATH THIS BARRIER IS GONE BEFORE GROWTH IS DRAWN
     # -- and a second crowd that grows in the same barrier must still be able to count who lives where
-    dying = _growing(SURE, 3, 99, stores={}, hunger_severity_draw=False)
+    dying = _growing(SURE, 3, 99, stores={}, hunger_severity_draw=False, famine_loss=0)      # the arm at which a crowd dies whole
     dying.persons[scarce.POPULACE].body = 1
     other = _second_crowd(dying, 3, 21)
     SeasonDriver(dying).season(P.NOCHOOSE, question=None, contest_max_depth=dying.fixtures.get("contest_max_depth"))
@@ -715,12 +716,14 @@ def test_dearth_raises_the_spell_share():
             w.fixtures = w.fixtures.sweep("illness_rate", 0.2).sweep("spell_want_factor", factor)
             top = max(w.fixtures.get("band_floors")["body"].values())
             people = _individuals(w)
+            for r in w.rungs.values():
+                r.stores = {}                    # a realm with nothing to eat: every peopled town reads `starving`
             _matter(w)
             n += sum(1 for pid in people if pid not in w.persons or w.persons[pid].body < top)
         return n
-    fed, hungry = fallen({}), fallen({"lean": 3, "hungry": 3})   # the built realm's persons read `lean` (27 of 46 at seed 0) and `hungry` (14)
+    fed, hungry = fallen({}), fallen({"starving": 3})
     assert fed > 0, "no one fell at the control factor; the instrument cannot see a strike"
-    assert hungry > 1.5 * fed, f"a want factor of 3 on the lean and hungry bands raised the fallen only from {fed} to {hungry}"
+    assert hungry > 1.5 * fed, f"a want factor of 3 on the starving band raised the fallen only from {fed} to {hungry}"
 
 
 # R04.c2d B37.19 (GOVERN-020): the injection point of an age sweep reaches the persons the builder places.

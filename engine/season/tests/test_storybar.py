@@ -1064,8 +1064,9 @@ def test_the_entrenched_arm_pins_contested_draws_and_no_others():
     from ..data.verbs import VERB_TABLE
     from ..loop import resolve
     from ..state import ids
+    seed = 2       # ED-SE-0098: at seed 0 no pinned contest moves a later act of the one season as it is now played
     ungraded = {*roster("field_degree_bands"), *COMBAT_BANDS}          # read off a field's end or a fight's wounds, as above: no draw to pin
-    w, d, _ = SB.drive(SEED, 1, "off", CAP)
+    w, d, _ = SB.drive(seed, 1, "off", CAP)
     contested = next(a for a in w.acts if VERB_TABLE[a.verb].contests)
     plain = next(a for a in w.acts if not VERB_TABLE[a.verb].contests)
     own = ids.draw_factory
@@ -1082,7 +1083,7 @@ def test_the_entrenched_arm_pins_contested_draws_and_no_others():
             checked += 1
         assert checked == 3
     assert resolve.draw_factory is own and ids.draw_factory is own
-    (free, df), (held, dh) = SB.drive(SEED, 1, "off", CAP)[:2], SB.drive(SEED, 1, "entrenched", CAP)[:2]
+    (free, df), (held, dh) = SB.drive(seed, 1, "off", CAP)[:2], SB.drive(seed, 1, "entrenched", CAP)[:2]
     # An argument the other man CONCEDES ends with no net drawn (its ending reads `yielded`), so there is nothing to pin: it is left out, and is not the escape this looks for.
     yielded = lambda e: any(part[0] == ENDING_HEAD and ENDING_YIELDED in part for part in e.ending)
     graded = lambda w_, d_: [e.degree for e in w_.log if not yielded(e) and e.id in d_.act_of and VERB_TABLE[d_.act_of[e.id].verb].contests and e.degree is not None and e.degree not in ungraded]

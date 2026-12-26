@@ -767,11 +767,6 @@ entries:
   # the next larder draw leaves part of the need under the settlement unmet. It is not a count of people
   # already short (`census`'s `eaters_short`), so the word says what the band computes.
   hunger.starving: {canonical: "short of food at the next draw", category: hunger_band, enforce: warn}
-  # The other four bands, in the roster's order. `hungry` and `lean` are the FLOOR bands: the settlement's
-  # stores A against D, what its people need this season, under that band's floor (`A < floor * D`, the
-  # floors being `Fixtures.hunger_band_floors`, a swept assumption, so the words name no number of seasons).
-  # `fed` is under no floor, also when D = 0 while a cohort lives there; `empty` is D = 0 and no cohort resides.
-  hunger.hungry: {canonical: "stores below the hungry floor", category: hunger_band, enforce: warn}
-  hunger.lean: {canonical: "stores below the lean floor", category: hunger_band, enforce: warn}
+  # `fed` is every mouth fed, also when D = 0 while a cohort lives there; `empty` is D = 0 and no cohort resides.
   hunger.fed: {canonical: "well enough fed", category: hunger_band, enforce: warn}
   hunger.empty: {canonical: "no one living there to feed", category: hunger_band, enforce: warn}

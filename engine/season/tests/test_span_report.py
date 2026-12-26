@@ -6,7 +6,8 @@ from ..harness import spans as SPANS
 from ..harness import storybar as SB
 from ..queries import world_q
 
-SEED, SEASONS, CAP = 5, 2, 10   # v17 M.C: a strand forms in this capped world at seeds 0, 2, 3 and 4 (one each) and 5 (two), and at 1, 6 and 7 none does
+SEED, SEASONS, CAP = 0, 2, 20   # ED-SE-0098: a trouble must stand for the report to name one, and a fed realm has no hunger to be it. In the ninety-day season no capped world of 10 read had both a strand and a trouble; this one has three and a war
+HUNGRY = 3, 3, 10               # and here towns starve: a trouble between no one, named by its place
 
 
 def test_the_report_places_every_act_by_the_games_own_eras_and_strands_and_changes_nothing():
@@ -30,7 +31,12 @@ def test_the_report_places_every_act_by_the_games_own_eras_and_strands_and_chang
     assert len(flows.strands) >= 1 and len(strands) == len(flows.strands) + len(rows)
     assert sorted(sorted(s.acts) for s in strands) == sorted([sorted({act_of[m.event].id for m in s.moves if m.event in act_of}) for s in flows.strands]
                                                              + [sorted({act_of[e].id for e in (t.opened, t.closed) if e in act_of}) for t in rows])
-    assert rows and not any(s.name.endswith(": ") for s in strands)             # a trouble between no one is named by its place
+    assert rows and not any(s.name.endswith(": ") for s in strands)
+    seed, seasons, cap = HUNGRY
+    starving = SB.drive(seed, seasons, "off", cap)[0]
+    alone = [t for t in world_q.troubles(starving) if not t.sides]
+    names = [s.name for s in SPANS.report(starving).of("strife")]
+    assert alone and len(names) >= len(alone) and not any(n.endswith(": ") for n in names)      # a trouble between no one is named by its place
     assert r.of("arc") and all(s.people and s.length(r.last) >= 1 for s in r.of("arc"))
     acted = SPANS._Acts(w).tick
     assert all(acted[a] >= s.opened for s in r.of("arc") if s.place is None for a in s.acts)

@@ -133,7 +133,7 @@ def test_a_cohort_the_larder_above_its_town_failed_may_move_for_as_long_as_it_go
     def season(stock):
         for r in w.rungs.values():
             r.stores = {}
-        w.rungs[above].stores = {k: n * stock or 1 for k, n in world_q.demanded(w, above).items()}
+        w.rungs[above].stores = {k: n * stock or 1 for k, n in world_q.demanded(w, "r_valoria").items()}      # the realm's need: what one town leaves reaches the rest (ED-SE-0098)
         for s in w.sites.values():
             s.condition = 0                                                          # nothing is grown, so the larder is the whole of it
         w.tick += 1

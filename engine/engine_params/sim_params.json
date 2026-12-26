@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 628,
-    "uncited": 506,
+    "total": 627,
+    "uncited": 505,
     "of_which_assumption_grade": 7
   },
-  "count": 628,
+  "count": 627,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 64,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 332,
+    "engine.season.settings": 331,
     "engine.season.realm": 11
   },
   "params": [
@@ -3716,20 +3716,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.hunger_band_floors",
-      "name": "hunger_band_floors",
-      "value": [
-        1,
-        2
-      ],
-      "kind": "vector",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-242`, swept () (control) / (1, 2) (SHIPPED) / (2, 4)",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.dearth_store_seasons",
       "name": "dearth_store_seasons",
       "value": 2,
@@ -4028,13 +4014,13 @@
     {
       "key": "engine.season.settings.famine_loss",
       "name": "famine_loss",
-      "value": 0,
+      "value": 250,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-49`, swept 0 (control, SHIPPED) / 250 / 500",
-      "citation": null,
-      "citation_grade": null
+      "note": "`H-49`, swept 0 (control) / 250 (SHIPPED, ED-SE-0098) / 500",
+      "citation": "ED-SE-0098",
+      "citation_grade": "source"
     },
     {
       "key": "engine.season.settings.growth_rate",
@@ -4117,13 +4103,12 @@
       "key": "engine.season.settings.spell_want_factor",
       "name": "spell_want_factor",
       "value": {
-        "hungry": 1.5,
         "starving": 2.5
       },
       "kind": "table",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1244`, swept {} (control: 1 at every band) / {\"starving\": 2} / {\"hungry\": 1.5, \"starving\": 2.5} (SHIPPED): the multiplier on `illness_rate` by `world_q.hunger`'s band of his home settlement",
+      "note": "`H-1244`, swept {} (control: 1 at every band) / {\"starving\": 2} / {\"starving\": 2.5} (SHIPPED): the multiplier on `illness_rate` by `world_q.hunger`'s band of his home settlement",
       "citation": null,
       "citation_grade": null
     },
@@ -4255,9 +4240,9 @@
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-528`, swept first (control) / through (SHIPPED, B12a.56's flip) / home_seat (built at S-R04.c6.05, ED-SE-0066; through, cut at the nearest seated rung above the home; the flip to it is H-1358) / through where the home rung holds the whole want (the walk stops at once)",
-      "citation": "ED-SE-0066",
-      "citation_grade": "source"
+      "note": "`H-528`, swept first (control) / through (SHIPPED, B12a.56's flip) / through where the home rung holds the whole want (the walk stops at once)",
+      "citation": null,
+      "citation_grade": null
     },
     {
       "key": "engine.season.settings.hunger_severity_draw",
