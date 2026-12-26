@@ -719,9 +719,9 @@ If none does, the Crown's army never marches without the King.
 | marches ordered on another's land with no such war | 5 | 4 |
 | marches ordered on their own side's land, or on land nobody held | 6 | 6 |
 
-So a lord already may ride against a neighbour without a war, and four did. Nothing marks it as a private quarrel, and nobody has to answer for it.
+So a lord already may ride against a neighbour without a war, and it happened four times. Nothing marks it as a private quarrel, and nobody has to answer for it.
 
-**Rulings that bear on it.** None decides the question. The ledger row on pardons and surrender says in so many words that it rules nothing "on who may declare war" (ED-FA-0080). The code calls the present rule "approved for now"; the plan's own note says it was "our call; no words of Jordan's were found". What surrounds it is firm:
+**Rulings that bear on it.** None decides the question. The ledger row on pardons and surrender says in so many words that it rules nothing "on who may declare war" (ED-FA-0080). The code calls the present rule "approved for now by Jordan"; the plan's own note calls it "our call; no words of Jordan's were found for either half". Either way the answer below keeps its core. What surrounds it is firm:
 - The seats that wage a war end it (A-20). So people other than the head already have a say in war.
 - A seat orders those below it, and "a writ to a superior is a petition" (A-22). So a lord cannot commit their head to anything; they can ask.
 - No declaration is needed to march: "sending your military into another's territory is a pretty clear sign of aggression" (A-58). A claim or a grievance is reason enough to think of it (A-74), and the want of a claim never forbids it (A-103).
