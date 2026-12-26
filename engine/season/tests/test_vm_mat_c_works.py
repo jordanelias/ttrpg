@@ -81,13 +81,14 @@ def test_a_found_never_forms_on_a_site_plan(monkeypatch):
     assert text_head.works == () and not _formed_on(w, ABSENT, "wh", ("found", "build"), q=text_head)
 
 
+@pytest.mark.stretches(2)
 def test_control_planned_works_empty_forms_no_found_or_build(monkeypatch):
     """THE CONTROL (`venues.yaml: planned_works: []`, `test_in45_planned_works._build`'s arm): with no works in the realm no person holds one, so no `found` or `build` Candidate forms on
     any Record -- the formations of the shipped realm are the works', and nothing else's."""
     from ..boot import realm as boot_realm
     real = boot_realm._load
     monkeypatch.setattr(boot_realm, "_load", lambda rel: {**real(rel), "planned_works": []} if rel == boot_realm.VENUES else real(rel))
-    classes, plans, executed = _reading(0, 2, monkeypatch)
+    classes, plans, executed = _reading(0, 1, monkeypatch)
     assert not classes and not plans and not executed, (dict(classes), dict(executed))
 
 

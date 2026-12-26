@@ -108,7 +108,7 @@ def test_field_event_names_the_orders_that_fired_and_the_actions_taken(monkeypat
 
     def plant(orders, acts):
         def fn(inp):
-            oob = OrderOfBattle((UnitRow("line", "heavy_infantry", 3000.0, standing_orders=orders),))
+            oob = OrderOfBattle((UnitRow("line", "heavy_infantry", 10000.0, standing_orders=orders),))
             return replace(inp, orders_of_battle=(oob, None), interventions=acts)
         return fn
     rows = (("tick:2", {"stance": "hold"}), ("tick:4", {"stance": "balanced"}))
