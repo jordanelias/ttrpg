@@ -252,6 +252,8 @@ def _eff_restore(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
                        alternatives=["raise the broken Site by `_rise` (the mortar the calamity's hole is not repaired with)"])
         return NO_CHANGE
     delta = _rise(w, site, res, ceil=True)
+    if not delta:                   # at its ceiling: declined here, so long work is not begun for it (v17 M.D8); the fold's refusal is the one an empty stage drew
+        return NO_CHANGE
     cell = Subject.staged("Site", sid, "condition")
     return Change((cell,), lambda: w.stage(cell.ref[1], a.id, delta))
 

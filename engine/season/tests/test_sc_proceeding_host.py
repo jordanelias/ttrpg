@@ -423,6 +423,7 @@ def test_declared_reads_the_quorum_th_best_seat_and_sets_no_veto():
     w = _world()
     for oid, who in (("off_c1", "p_other"), ("off_c2", "p_mid"), ("off_c3", "p_king")):
         _seat(w, oid, who, CHURCH, post="Dicastery")
+    next(t for t in w.persons["p_king"].tenures if t.kind == "contain" and t.live).object = "S"        # v17 M.D6: a judge sits where the court is
     row = ROWS["excommunication_deliberation"]
     assert (row["close"], row["quorum"]) == ("declared", 2)
     inp, card = _build(w, ("p_low",), row=row, subject="p_high", effort=1)

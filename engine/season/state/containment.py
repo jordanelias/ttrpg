@@ -99,6 +99,13 @@ def home_of_one(w: "World", pid: str) -> Optional[str]:
     return None
 
 
+def ground_of(w: "World", pid: str) -> Optional[str]:
+    """v17 M.D1: THE GROUND `pid` ANSWERS TO: where he stands, or, on a road, where he set out from until he arrives. What asks where he IS asks `home_of`, which has him nowhere."""
+    at = home_of_one(w, pid)
+    p = w.persons.get(pid) if at is None else None
+    return p.under_way.origin if p is not None and p.under_way is not None and p.under_way.place is None else at
+
+
 def parent_of(w: "World", rung_id: str) -> Optional[str]:
     for t in edges_of(w, "contain", rung_id):
         if t.live:

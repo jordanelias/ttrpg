@@ -1762,7 +1762,7 @@ def _eff_surrender(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
 
     WHAT LICENSES IT, IN THE ORDER IT IS ASKED, each one owner of its rule: (1) the subject is a settlement (a
     `subtree_occupation_kinds` Rung) that somebody holds (`holder_faction_of`; H-166: an unheld place is unruled); (2) a
-    `siege.pressed` names it THIS SEASON (`world_q.siege_pressed_by`), and the act that pressed it is the RECEIVER's -- a
+    siege of it was pressed and still stands (`world_q.siege_pressed_by`), and the act that pressed it is the RECEIVER's -- a
     living person committed to a faction other than the holder's; (3) THE CESSION BASIS'S PREDICATE (`may_cede`, `may_warrant`'s
     shape, asked in the effect as `_eff_arrest` asks it -- no new `requires` stem, `data/requires.py` has none for a seat's faction): the seat the actor exercises
     (`a.via`) BELONGS TO `holder_faction_of(subject)`, with the purview and the grant; (4) the yielding hold, if the place
@@ -1823,7 +1823,8 @@ def _eff_arrest(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     `data/verbs.py::_derive_openers_from_effects` reads `arrest` as a `detain` opener.
     G4 -- WHAT IT NAMES: the edge, which always moves (absent -> present)."""
     prisoner = _operand(a, "subject")
-    if prisoner not in w.persons or prisoner == a.actor or restrained(w, prisoner, DETAIN_KIND):
+    # v17 M.D1: nobody is met on a road: a man in no place is taken by no one.
+    if prisoner not in w.persons or prisoner == a.actor or restrained(w, prisoner, DETAIN_KIND) or place_of(w, prisoner) is None:
         return NO_CHANGE
     seat = _warrant_custody_seat(w, a.actor, prisoner, a.verb)
     if seat is None or not may_warrant(w, a.actor, a.via, prisoner):

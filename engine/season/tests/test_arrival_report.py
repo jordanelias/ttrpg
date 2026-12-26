@@ -1,9 +1,8 @@
-"""B12a.16 (`07_SE_kernel_repairs` D, H-327): ARRIVING TEACHES THE TRAVELLER THE PLACE, behind the fixture `arrival_report` (`loop/matter.py`).
+"""B12a.16 (`07_SE_kernel_repairs` D, H-327): ARRIVING TEACHES THE TRAVELLER THE PLACE, behind the fixture `arrival_report` (`loop/effects_migration.py::arrived`).
 
-THE ARM. MATTER's `travel.ended` write is the arrival. At `arrival_report: on` it carries `observed=_arrival_report(...)`: at most two
-`Observation`s about the rung the traveller now stands in -- `(rung, "stores:<default_store_kind>", units)` as `_stock_report` builds it,
-and `(rung, "held_by", the holder's id)` read through `world_q.governing_hold` -- and WITNESS deposits them to the write's witnesses, the
-traveller among them. `off` is the control (`on` ships since B98.25): the write carries nothing, as before the item (read once at B12a.16, not kept).
+THE ARM. The Event of an arrival, `travel.moved`, shows at `arrival_report: on` at most two `Observation`s about the rung the traveller now stands in --
+`(rung, "stores:<default_store_kind>", units)` and `(rung, "held_by", the holder's id)` read through `world_q.governing_hold` -- and WITNESS deposits them to the Event's
+witnesses, the traveller among them. `off` is the control (`on` ships since B98.25): the Event carries nothing of the place (read once at B12a.16, not kept).
 
 THE WORLD is `probes.tiny_world`: `p_low` lives in `Hh`, moves to `S` (which holds grain 40 and, planted by the holder test, a `hold`); `p_high`
 stands in `S`; `p_mid` stays in `Hh`.
@@ -48,15 +47,13 @@ def _world(**fx):
 
 
 def _arrive(w, d):
-    """The move to `S` folded, then the next season's MATTER (it ends the leg: `travel.ended`) and WITNESS over its Events. Returns them."""
+    """The move to `S` folded (inside one settlement: he is there that day), then WITNESS over its Events. Returns them."""
     out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="m1", actor=TRAVELLER, verb="move", payload={"to": "S"})],
                     contest_max_depth=w.fixtures.get("contest_max_depth"))
     w.log.extend(out)
     assert [e.kind for e in out] == ["travel.moved"], [e.kind for e in out]
-    w.tick += 1
-    events = d.matter(mint_token(w, WriteClass.MATTER), [])
-    d.witness(mint_token(w, WriteClass.INTERIOR), events)
-    return events
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return out
 
 
 def _about(w, pid, subject, predicate):
@@ -67,11 +64,10 @@ def test_an_arrival_with_the_report_on_deposits_the_places_stores_to_the_travell
     w, d = _world(arrival_report="on")
     assert not _about(w, TRAVELLER, "S", STORES), "the traveller held a claim about S's stores before he arrived"
     events = _arrive(w, d)
-    (ended,) = [e for e in events if e.kind == "travel.ended"]
-    # the units are what `S` holds when the leg ends: the larder and yield passes run before the travel pass and nothing writes `stores` after it
+    (came,) = [e for e in events if e.kind == "travel.moved"]
     units = w.rungs["S"].stores["grain"]
-    assert units != 40, "the world did not move S's stores, so the reading cannot tell the leg's end from the opening stock"
-    assert [(o.subject, o.predicate, o.value) for o in ended.observed if o.predicate == STORES] == [("S", STORES, units)], ended.observed
+    assert units != 40, "the world did not move S's stores, so the reading cannot tell the day he came from the opening stock"
+    assert [(o.subject, o.predicate, o.value) for o in came.observed if o.predicate == STORES] == [("S", STORES, units)], came.observed
     held = _about(w, TRAVELLER, "S", STORES)
     assert [c.value for c in held] == [units], [(c.subject, c.predicate, c.value) for c in w.persons[TRAVELLER].ledger]
     # the falsifier's arm: a claim in the co-located resident's ledger ALONE would pass the line above for the wrong reason, so the
@@ -85,13 +81,13 @@ def test_an_arrival_reports_who_holds_the_place_through_the_governing_hold():
     w, d = _world(arrival_report="on")
     w.add_tenure(Tenure("t_hold_s", "p_high", "S", "hold", since=0))
     events = _arrive(w, d)
-    (ended,) = [e for e in events if e.kind == "travel.ended"]
-    assert [o.value for o in ended.observed if o.predicate == "held_by"] == ["p_high"], ended.observed
+    (came,) = [e for e in events if e.kind == "travel.moved"]
+    assert [o.value for o in came.observed if o.predicate == "held_by"] == ["p_high"], came.observed
     assert [c.value for c in _about(w, TRAVELLER, "S", "held_by")] == ["p_high"]
 
     w2, d2 = _world(arrival_report="on")
     events = _arrive(w2, d2)
-    (ended,) = [e for e in events if e.kind == "travel.ended"]
-    assert [o.value for o in ended.observed if o.predicate == "held_by"] == [None], ended.observed
+    (came,) = [e for e in events if e.kind == "travel.moved"]
+    assert [o.value for o in came.observed if o.predicate == "held_by"] == [None], came.observed
     assert not _about(w2, TRAVELLER, "S", "held_by")
     assert _about(w2, TRAVELLER, "S", STORES), "the stores line is deposited whether or not the place is held"

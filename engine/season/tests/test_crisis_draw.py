@@ -136,4 +136,5 @@ def test_an_observers_crisis_band_does_not_practise_the_actor_who_scarred_him():
     w.tick = 1
     assert world_q.practice(w, w.persons["p_low"], "fight") == 0, "an observer's crisis band credited the actor who scarred him"
     w.log.append(Event("ev_good", "body.changed", [P.apparatus_receipt(w, "p_mid", "set", "Person")], ["a_fight"], 0, DEGREE_LABEL[Degree.OVERWHELMING]))
+    w.discard_caches()          # v17 M.C: the credits of the seasons that are over are read once a barrier, and this one is planted after the reading
     assert world_q.practice(w, w.persons["p_low"], "fight") == 1, "the reader no longer counts his own act's good result"

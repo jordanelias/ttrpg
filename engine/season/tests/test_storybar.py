@@ -326,8 +326,9 @@ def test_the_remove_cli_prints_a_replay_of_zero_and_refuses_an_unknown_person(ca
 
 #: BA1.99 re-pin (BA1.01's authored cast): at seed 0 the most-cited person (p_npc_087, cited 3 times) removed at the first lap
 #: changed no other person's act (`{'n': 0, 'm': 0, 'replay': 0}`, read `PYTHONHASHSEED=0`), so the test it carried observed nothing;
-#: seeds 1, 2 and 3 name p_npc_010 and read n = m = 59, 68, 83. The test reads seed 1; the assertions are unchanged.
-REMOVAL_SEED = 1
+#: seeds 1, 2 and 3 name p_npc_010 and read n = m = 59, 68, 83. The assertions are unchanged.
+#: v17 M.D3 on ED-SE-0098: the quiet control wants someone who chose nothing in a stretch and acted in a later one. Of seeds 0 to 7 only 6 and 7 have one; both pass, and the test reads seed 6.
+REMOVAL_SEED = 6
 
 
 def test_removal_changes_another_persons_later_act():
@@ -348,7 +349,19 @@ def test_removal_changes_another_persons_later_act():
 
     # `n` recomputed by hand over the two multisets, the removed person's keys left out; the same
     # difference with his keys left IN is larger (his own lap-0 acts are gone), so the exclusion is read
-    everyone, _f, _h = SB._removal_run(base, SEASONS, None, WHEN)
+    idle = set()                  # `(person, (tick, lap))` of each call of the chooser that chose nothing: a traveller, or whoever is at long work, is not asked at every lap (v17 M.D1, M.D8), and one whose only meeting
+    #                               was put off has no act to count and has taken another's time (M.D3)
+
+    def noting(chooser):
+        d = chooser.driver
+
+        def choose(p, v, s, ask_budget):
+            chose = chooser(p, v, s, ask_budget)
+            if not chose:
+                idle.add((p.id, (d.w.tick, d.lap)))
+            return chose
+        return choose
+    everyone, _f, _h = SB._removal_run(base, SEASONS, None, WHEN, inner=noting)
     got, _f, _h = SB._removal_run(base, SEASONS, who, WHEN)
     diff = {k: abs(everyone.get(k, 0) - got.get(k, 0)) for k in set(everyone) | set(got)}
     assert v["n"] == sum(n for k, n in diff.items() if k[0] != who)
@@ -357,9 +370,9 @@ def test_removal_changes_another_persons_later_act():
     # control 2: a person who forms no scene at a lap, removed there, changes nothing
     laps = sorted({k[1:3] for k in everyone})
     quiet = next(((p, at) for at in laps for p in sorted({k[0] for k in everyone})
-                  if not any(k[0] == p and k[1:3] == at for k in everyone)
+                  if (p, at) in idle and not any(k[0] == p and k[1:3] == at for k in everyone)
                   and any(k[0] == p and k[1:3] > at for k in everyone)), None)
-    assert quiet is not None, "every person acts at every lap; the quiet control observed nothing"
+    assert quiet is not None, "everyone asked at a lap acts at it; the quiet control observed nothing"
     p, at = quiet
     reference = SB._others(everyone, p)
     q, fired, _ = SB._removal_run(base, SEASONS, p, at)
@@ -650,14 +663,21 @@ def test_g5_told_claim_across_an_incompatible_pair_reads_minus_one():
     old = next((c for c in hearer.ledger if c.id == claim_id), None)
     told = (dataclasses.replace(old, chain=(teller.id,), source="told_by") if old is not None
             else Claim(claim_id, hearer.id, teller.id, "stores:grain", 8, 0, "told_by", 50, "own", chain=(teller.id,)))
-    hearer.ledger = [c for c in hearer.ledger if c.id != claim_id] + [told]
+    without = [c for c in hearer.ledger if c.id != claim_id]
     x, y = sorted(next(iter(sorted(INCOMPATIBLE, key=sorted))))
+
+    def added() -> dict:
+        """What the planted telling adds to each sign's counts: people in the run act on what others really told them too."""
+        reads = []
+        for ledger in (without, without + [told]):
+            hearer.ledger = ledger
+            reads.append(SB.overlaps(w, d, bounds, [SB.told_snapshot(w)])["G5"]["signs"])
+        return {sign: {k: reads[1][sign][k] - reads[0][sign][k] for k in ("acts", "convinced")} for sign in reads[1]}
     hearer.conviction, teller.conviction = {x: 3}, {y: 3}
-    got = SB.overlaps(w, d, bounds, [SB.told_snapshot(w)])["G5"]
-    assert got["signs"][-1]["acts"] == n and got["signs"][-1]["convinced"] == n and got["signs"][0]["acts"] == 0, got
+    none = {"acts": 0, "convinced": 0}
+    assert (got := added()) == {-1: {"acts": n, "convinced": n}, 0: none, 1: none}, got
     hearer.conviction = teller.conviction = {}
-    got = SB.overlaps(w, d, bounds, [SB.told_snapshot(w)])["G5"]
-    assert got["signs"][-1]["acts"] == 0 and got["signs"][0]["acts"] == n and got["signs"][0]["convinced"] == 0, got
+    assert (got := added()) == {-1: none, 0: {"acts": n, "convinced": 0}, 1: none}, got
 
 
 def test_g6_counts_a_conviction_moved_event_only_with_a_deposit_in_another_ledger():
@@ -934,7 +954,7 @@ def test_stories_block_moves_no_hash(driven):
 # B36.15 -- the story count's switches and the seat reading.
 # ---------------------------------------------------------------------------------------------
 
-def test_pin_rolls_returns_the_band_for_every_graded_draw():
+def test_pin_rolls_returns_the_band_for_every_graded_draw(monkeypatch):
     """GAME STATE, lane `season_loop`. Under `storybar.pin_rolls(BAND)` every graded draw reads `BAND`: (1) no module of the tree still holds the ladder's own function (by name or in a tuple,
     `seam/ladder.py::_LADDER`), so no site grades a draw on the unpinned ladder; (2) nets drawn from the one `Draw` read `BAND` against every obstacle, while a plain number is graded as the owner
     does (`band_floor`'s bisection of the ladder still works); (3) a driven realm's every Event that carries a band carries `BAND`, at each of the four bands; (4) the control, the same draws
@@ -944,8 +964,11 @@ def test_pin_rolls_returns_the_band_for_every_graded_draw():
     from engine.dice_engine.draw import Draw
     own = DE.degree_from_net
     from ..data.rosters import COMBAT_BANDS, roster
-    # an Event's band need not be a graded draw's: `Declared` is the fold's deferral token (`field_degree_bands`) and `Felled` / `Wounded` / `Untouched` read the fight's own wounds (`combat_degree_bands`, H-98)
-    ungraded = {roster("field_degree_bands", ordered=True)[0], *COMBAT_BANDS}
+    from ..seam.wrappers import sigma
+    # an Event's band need not be a graded draw's: a field's bands are read off its end (`Declared`, the fold's deferral token, `Won`, `Lost`, ...: `field_degree_bands`) and `Felled` / `Wounded` /
+    # `Untouched` off the fight's own wounds (`combat_degree_bands`, H-98). v17 M.C: a season of ninety days marches, so the field's others are met, and a sitting ends in a yield, whose band
+    # is a rule and no draw (`sigma._YIELDS`): it is set to the pinned band below.
+    ungraded = {*roster("field_degree_bands"), *COMBAT_BANDS}
     assert not ungraded & set(DE.DEGREE_LABEL.values()), ungraded
     graded = lambda w: {e.degree for e in w.log if e.degree is not None} - ungraded
     assert DE.degree_from_net(0, 5) is DE.Degree.FAILURE and DE.degree_from_net(9, 5) is DE.Degree.OVERWHELMING
@@ -957,6 +980,7 @@ def test_pin_rolls_returns_the_band_for_every_graded_draw():
     assert len(unpinned) >= 3, unpinned
     for label in DE.DEGREE_LABEL.values():
         want = next(k for k, v in DE.DEGREE_LABEL.items() if v == label)
+        monkeypatch.setattr(sigma, "_YIELDS", {who: want for who in sigma._YIELDS})
         with SB.pin_rolls(label):
             held = [(m.__name__, n) for m in list(sys.modules.values()) if m is not None and hasattr(m, "__dict__")
                     for n, v in list(vars(m).items()) if v is own or (isinstance(v, tuple) and any(x is own for x in v))]
@@ -1044,10 +1068,12 @@ def test_the_entrenched_arm_pins_contested_draws_and_no_others():
     the pinned ladder reads as the challenger's Failure, and the NUMBER is the owner's; the draw of an act whose row declares none, and every purpose that is not a roll, are the owner's own draw (equal
     to its stream, a plain float); the by-name copies of `draw_factory` are put back on exit. (2) On a driven realm the entrenched arm's graded Events of contested acts all read Failure, which the free
     arm's do not, and the two arms choose the same acts up to the first one the pin's consequences moved (an uncontested draw is untouched)."""
+    from ..data.rosters import COMBAT_BANDS, ENDING_HEAD, ENDING_YIELDED, roster
     from ..data.verbs import VERB_TABLE
     from ..loop import resolve
     from ..state import ids
     seed = 2       # ED-SE-0098: at seed 0 no pinned contest moves a later act of the one season as it is now played
+    ungraded = {*roster("field_degree_bands"), *COMBAT_BANDS}          # read off a field's end or a fight's wounds, as above: no draw to pin
     w, d, _ = SB.drive(seed, 1, "off", CAP)
     contested = next(a for a in w.acts if VERB_TABLE[a.verb].contests)
     plain = next(a for a in w.acts if not VERB_TABLE[a.verb].contests)
@@ -1066,7 +1092,9 @@ def test_the_entrenched_arm_pins_contested_draws_and_no_others():
         assert checked == 3
     assert resolve.draw_factory is own and ids.draw_factory is own
     (free, df), (held, dh) = SB.drive(seed, 1, "off", CAP)[:2], SB.drive(seed, 1, "entrenched", CAP)[:2]
-    graded = lambda w_, d_: [e.degree for e in w_.log if e.id in d_.act_of and VERB_TABLE[d_.act_of[e.id].verb].contests and e.degree is not None]
+    # An argument the other man CONCEDES ends with no net drawn (its ending reads `yielded`), so there is nothing to pin: it is left out, and is not the escape this looks for.
+    yielded = lambda e: any(part[0] == ENDING_HEAD and ENDING_YIELDED in part for part in e.ending)
+    graded = lambda w_, d_: [e.degree for e in w_.log if not yielded(e) and e.id in d_.act_of and VERB_TABLE[d_.act_of[e.id].verb].contests and e.degree is not None and e.degree not in ungraded]
     assert graded(held, dh) and set(graded(held, dh)) == {"Failure"}, "the arm pinned no graded contested Event, or one escaped"
     assert set(graded(free, df)) - {"Failure"}, "the free arm reads Failure only: the control cannot tell the pin"
     fa, ha = [(a.id, a.actor, a.verb) for a in free.acts], [(a.id, a.actor, a.verb) for a in held.acts]

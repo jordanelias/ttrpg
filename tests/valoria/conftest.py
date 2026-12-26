@@ -35,8 +35,8 @@ KNOWN_RED = {
     # `test_conditional_orders.py::test_conditional_withdraw_fires_when_enemy_closes` LEFT THIS SET at B10-12 (MB-07r):
     # at the recalibrated magnitudes (support cap ON, POOL_QUALITY_SCALE 0.8) the withdraw fires and the test passes; at
     # the old ones (`MB_SUPPORT_RANK_CAP=0 POOL_QUALITY_SCALE=0.5`) it still fails, so the recalibration is what moved it.
-    'test_stochastic_rout.py::test_per_cell_break_subsumes_the_body_level_one':
-        'per-cell and body-level break points have separated again (ED-MB-0061)',
+    # `test_stochastic_rout.py::test_per_cell_break_subsumes_the_body_level_one` LEFT THIS SET with ED-MB-0167: each contact cell rolls
+    # its own blows, the losses concentrate on the cells struck, and their break-points fire before the body's again.
 }
 
 

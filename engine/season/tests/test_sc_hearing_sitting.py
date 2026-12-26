@@ -305,6 +305,7 @@ def test_headless_hearing_auto_twice_same_hash():
     assert ran[0] == ran[1] and ran[0].startswith("CONTENT HASH: ") and len(ran[0].split()[-1]) == 32, ran
     # THE WORLD IS PICKED BY WHAT THE CLAIM NEEDS, a season whose sitting enters an exchange: the first of seeds 0..23 that holds one at `81e389745` (v14 B25-fi-questioning, which moved
     # the season's draws; `PYTHONHASHSEED=0`) is 16 (seeds 0 to 15 hold none that enters one); an exchange-entering sitting is reachable at that seed.
+    # RE-PICKED at v17 M.D6: seed 2; and on HEAR/2 in the ninety-day season: seed 16, with 0, 17 and 18 the ones of seeds 0 to 23 that hold one.
     assert any(e.kind == "matter.determined" and world_q.ending_exchanges(e) for e in S.run("hearing", 16, 1)["world"].log)
 
 
@@ -349,7 +350,7 @@ def test_scripted_player_echoing_the_npc_reproduces_the_auto_hash(monkeypatch):
     monkeypatch.setattr(sigma, "_npc_decider", lambda w, inp: built.__setitem__("npc", real(w, inp)) or built["npc"])   # the room's own, rebuilt for each sitting
     host = lambda f: PlayHost(frozenset({ACCUSER}), deciders={sigma.PROCEEDING_ROLE: f})
     checked = 0
-    for seed in (0, 8):         # seeds whose season HOLDS a sitting for the played host to play (at 806545a9, of seeds 0-15: 0, 8, 9, 10 and 15; 2, picked at B24, no longer does)
+    for seed in (8, 9):         # seeds whose season HOLDS a sitting for the played host to play (on HEAR/2 in the ninety-day season, of seeds 0-23: 8, 9 and 15; elsewhere another judge rules first)
         auto = S.run("hearing", seed, 1)["hash"]
         built.clear()
         assert S.run("hearing", seed, 1, host=host(lambda view: built["npc"](view, SimpleNamespace(id=view.mover))), person=ACCUSER)["hash"] == auto, seed

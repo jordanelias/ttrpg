@@ -8,6 +8,8 @@ from __future__ import annotations
 import hashlib
 from types import SimpleNamespace
 
+import pytest
+
 from engine.dice_engine import draw
 
 from ..data import arrangements as A
@@ -170,7 +172,7 @@ TAKING = ("Overwhelming", "Success")              # "at Success or better" (`IS-
 ACCEPTED = SITTING_PREDICATES["accepted"]
 
 
-def _computed_covenant(seed: int, exchanges: int = 1):
+def _computed_covenant(seed: int, exchanges: int = 1, apart: str = ""):
     """`(world, driver, proposition, act, events)`: the Duke (seated at `off_duke`, which grants `issue`) has heard of an uttered Proposition and knows the King, who stands with
     him; his own deliberation forms `covenant` on it to the King (`opening_set` on his question), the act is drawn through the real fold and its Events witnessed. The room
     decides by the NPC decider (`npc_decider_roles`, the governance spine's arm); `exchanges` is `Fixtures sitting_exchanges`."""
@@ -189,6 +191,9 @@ def _computed_covenant(seed: int, exchanges: int = 1):
     assert len(forms) == len(formed) > 1 and None not in forms, formed
     act, = _acts(w, DUKE, [forms["tribute"]])
     assert (act.payload["to"], act.via) == (OTHER, "off_duke"), act
+    for t in w.persons[OTHER].tenures:                  # `apart`: he leaves for another town, or takes the road, after the Duke has chosen and before the paper is drawn
+        if apart and t.live and t.kind == "contain":
+            t.object, t.until = ("R", t.until) if apart == "another town" else (t.object, w.tick)
     out = _resolve(w, d, act)
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     return w, d, pid, act, out
@@ -225,6 +230,18 @@ def test_a_computed_covenant_opens_a_negotiation():
                 _resolve(w, d, his, Act(id=f"cm_{DUKE}", actor=DUKE, verb="commit", payload={"subject": pid}))
             in_force += world_q.covenant_in_force(w, f"rec:{act.id}") > 0
     assert checked == len(COVENANT_SEEDS) and sat >= 1 and accepted >= 1 and in_force == accepted, (checked, sat, accepted, in_force)
+
+
+@pytest.mark.parametrize("apart", ["another town", "on a road"])
+def test_nobody_negotiates_with_someone_who_is_not_there(apart):
+    """v17 M.D1: the paper is still drawn at its band where the two are apart, but no negotiation is held. CONTROL: `test_a_computed_covenant_opens_a_negotiation`, the same seeds with the two together."""
+    taken = checked = 0
+    for seed in COVENANT_SEEDS:
+        e = _computed_covenant(seed, apart=apart)[4][0]
+        assert world_q.ending_sitting(e) is None, (seed, e.degree)
+        taken += e.degree in TAKING
+        checked += 1
+    assert checked == len(COVENANT_SEEDS) and taken >= 1, (checked, taken)
 
 
 def test_each_party_binds_by_his_own_act_after_acceptance():

@@ -18,6 +18,7 @@ from typing import Optional
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, Degree
 
+from ..data.days import stretch_days
 from ..data.matrix import MATRIX, Step
 from ..state.gate import Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
@@ -34,7 +35,7 @@ from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the 
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE, WISH_STEM)
 from ..data.verbs import EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
-from ..data.rosters import QUESTIONED_ABOUT, QUESTIONING_KEY
+from ..data.rosters import APPROACH_KINDS, APPROACH_LAPSED, QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
 # in `queries/person_q.py` (B11.21, D-74: `ledger_weigh` and `refracted_confidence` moved there; this step imports nothing from `decision/`);
@@ -56,13 +57,14 @@ from ..epistemic import (CHANNEL_PREDICATES, RUNG_EXISTS, SEEN_PREDICATE, found_
                          connects, non_anchor_subjects, observers_for, seen_showing, seen_subject, shown_terms)
 from ..notice import gave_verdict, notice, notice_on
 from ..queries import cache, world_q
-from ..queries.person_q import COMPLIANCE_WITHHELD, WRIT_ANSWERED_KINDS, HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, ledger_weigh, lossy_copy, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, WRIT_ANSWERED_KINDS, HAND_PREDICATE, HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, ledger_weigh, lossy_copy, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said
 from ..state import ledgers
 from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
+from .post import Post, deliver, road_of, send
 from .resolve import _milli
 from .sides import bargained_with
 from ..seam.wrappers.sigma import bench_reading, topic_of
@@ -77,6 +79,9 @@ TELLING_KIND = "news.told"
 TOLD_KINDS = frozenset({TELLING_KIND}) | check_told_on_kinds(TOLD_ON_KINDS, EVENT_KINDS)
 # B11.66: the bands the notice draw's reading of one pair acts on, as labels of the one ladder, and the term a Partial withholds (`HAND_TERM`, defined below beside the found deposit).
 NOTICE_FAILURE, NOTICE_PARTIAL, NOTICE_OVERWHELMING = (DEGREE_LABEL[d] for d in (Degree.FAILURE, Degree.PARTIAL, Degree.OVERWHELMING))
+
+#: v17 M.D2: the predicate of the claim a writer holds when what he wrote found its reader dead.
+LETTER_LAPSED = "letter.lapsed"
 
 # B09.04 (`H-111`): the arms of the `finding_none_deposit` fixture (`none` | `actor`), bound at import like the roster beside it.
 FINDING_NONE_DEPOSIT_ARMS = roster("finding_none_deposit_arms")
@@ -120,14 +125,15 @@ def addressee_reads(rec, pid: str, verb) -> bool:
     return verb in READ_TO_ADDRESSEE.get(rec.kind, ()) and addressed_to(rec.subject_matter, pid)
 
 
-def letter_taker(w, sender: str, addressee: str, rid: str) -> Optional[str]:
+def letter_taker(w, sender: str, addressee: str, rid: str, ends: Optional[tuple] = None) -> Optional[str]:
     """NOTICE/4 (v17 change 18): WHO READS LETTER `rid` IN THE ADDRESSEE'S PLACE, or `None` where it arrives. The road is the writer's to the addressee's
     (`world_q.route`); the first settlement on it held by a third person whose faction is at war with the writer's is where it can be taken, once, at
-    `Fixtures.intercept_chance`, on the writer's stream keyed `intercept:<record id>`. No road, or no such holder, takes no draw. The paper does not move."""
+    `Fixtures.intercept_chance`, on the writer's stream keyed `intercept:<record id>`. No road, or no such holder, takes no draw. The paper does not move.
+    `ends`: the two ends of the road it was sent by (`loop/post.py::road_of`); where the two stand now, with none given."""
     chance = float(w.fixtures.get("intercept_chance"))
     if not 0.0 <= chance <= 1.0:
         raise ValueError(f"intercept_chance {chance} is not a chance in [0, 1] (H-1841)")
-    a, b = world_q.place_of(w, sender), world_q.place_of(w, addressee)
+    a, b = (ends or (world_q.place_of(w, sender), world_q.place_of(w, addressee)))
     found = world_q.route(w, a, b) if a and b else None
     if not found or not found[0]:
         return None
@@ -425,7 +431,7 @@ def _ended_entities(w, e: Event) -> list:
     out = []
     for c in e.changes:
         after = c.delta[1] if isinstance(c.delta, tuple) and len(c.delta) == 2 else None
-        if not c.subject or not (c.mode == "delete" or after == (False,) or c.field == "exists"):
+        if not c.subject or not (c.mode == "delete" or after == (False,) or (c.field == "exists" and c.mode != "create")):      # M.D2: a letter tells of a making whose maker's paper may be gone since
             continue
         kinds = {k for (k, f) in MATRIX if f == c.field}
         if len(kinds) > 1:
@@ -518,13 +524,13 @@ def _found_claims(self, w, e: Event, claim_rule: str, conf, mode: str, gain, cfx
         if HAND_TERM not in terms:
             subjects = non_anchor_subjects(subjects, anchor_of(w, f))
         out = [Claim(H(w.world_seed, w.tick, pid, f"found:{e.id}:{fid}:{n}"), pid, subj, f.kind,
-                     True, w.tick, src, conf, "own", self.lap, doer=None)
+                     True, w.tick, src, conf, "own", e.day, doer=None)
                for n, subj in enumerate(subjects)]
         subj = seen_subject(w, f, pid, mode)
         if subj is not None:
             masked = seen_showing(w, f, act_f, pid, terms)
             out.append(Claim(H(w.world_seed, w.tick, pid, f"found_seen:{e.id}:{fid}"), pid, subj,
-                             SEEN_PREDICATE, masked, w.tick, src, conf, "own", self.lap, doer=None))
+                             SEEN_PREDICATE, masked, w.tick, src, conf, "own", e.day, doer=None))
         for c in out:
             # B11.61 (CP-T06-03): `holds_trail` is true only of a finder who holds the HAND, so a partial finder's later, better find reaches here
             # holding some of what it deposits. Only the triples he lacks are deposited -- the told channel's exact-triple guard (a held copy of
@@ -546,7 +552,7 @@ def _found_place_claims(self, w, e: Event, conf):
     finder, rungs = got
     src = CHANNEL_CLAIM_SOURCE[FOUND_CHANNEL]
     for r in rungs:
-        yield finder, Claim(H(w.world_seed, w.tick, finder.id, f"found_place:{e.id}:{r}"), finder.id, r, RUNG_EXISTS, 1, w.tick, src, conf, "own", self.lap, doer=None)
+        yield finder, Claim(H(w.world_seed, w.tick, finder.id, f"found_place:{e.id}:{r}"), finder.id, r, RUNG_EXISTS, 1, w.tick, src, conf, "own", e.day, doer=None)
 
 
 def _sitting_claims(self, w, e: Event, conf: int) -> list:
@@ -633,13 +639,13 @@ def _sitting_claims(self, w, e: Event, conf: int) -> list:
                 continue
             held.add((kind, subject, value, who))
             out.append((p, Claim(H(w.world_seed, w.tick, who, f"sitting:{e.id}:{len(held)}"), who, subject, SITTING_PREDICATES[kind], value, w.tick,
-                                 SITTING_SOURCE, conf if confidence is None else confidence, "own", self.lap, doer=None)))
+                                 SITTING_SOURCE, conf if confidence is None else confidence, "own", e.day, doer=None)))
         # B24.29: what each seat's public lean looks like to a man who does not decide: HIS OWN keyed reading of the sign the sitting wrote (`sigma.bench_reading`), into his own ledger
         for seat, sign in (bench if who not in card.decided_by else ()):
             read = bench_reading(w, who, e.id, seat, sign)
             held.add(("leans", seat, read, who))
             out.append((p, Claim(H(w.world_seed, w.tick, who, f"sitting:{e.id}:{len(held)}"), who, seat, SITTING_PREDICATES["leans"], read, w.tick,
-                                 SITTING_SOURCE, conf, "own", self.lap, doer=None)))
+                                 SITTING_SOURCE, conf, "own", e.day, doer=None)))
     return out
 
 
@@ -650,6 +656,33 @@ def _breach_confidence(w, e: Event, conf: int) -> int:
     reads `conf`. [ASSUMPTION; medium; Jordan to correct -- basis: S1-B: "the weight rides the claim's confidence, the one numeric slot WITNESS fills"; the par is the plan's own unmarked case. revert: `conf`.]"""
     strength = world_q.breach_strength(w, e)
     return conf if strength <= 0 else max(1, min(conf, int(round(conf * strength / world_q.breach_par(w)))))
+
+
+def _newly_held_by(w, events, since) -> dict:
+    """`{Event id: {Record id: (its holder, the Record)}}` for each Record with content an Event of `events` put into a hold opened in season `since`, `{}` for an Event that did not: the deposit
+    rule's trigger, read in `witness`. `since` `None` (a letter's, M.D2): whenever the hold was opened, and with no holder where nobody has it any more."""
+    out: dict = {e.id: {} for e in events}
+    for e in events:
+        for c in e.changes:
+            for named in (_public_edge_ends(w, c.subject) if c.subject else ()):
+                rec = w.records.get(named)
+                if rec is None or rec.subject_matter is None:
+                    continue
+                h = hold_force(w, rec.id)
+                if since is None or (h is not None and h.since == since):
+                    out[e.id][rec.id] = (None if h is None else h.subject, rec)
+    return out
+
+
+def _holders_by(w, events, since) -> dict:
+    """`{Event id: (_newly_held_by's answer, hold_holder_news')}`: who holds what each Event moved, asked while the answer is still that Event's."""
+    held, news = _newly_held_by(w, events, since), deposit_holder_on(w)
+    return {e.id: (held[e.id], hold_holder_news(w, e, late=since is None) if news else ()) for e in events}
+
+
+def keep_holders(self, events: list) -> None:
+    """v17 M.C: who came to hold what, a Record or a seat, on the day just folded, kept for the stretch's one WITNESS: by then it may have passed on again."""
+    self._holders.update(_holders_by(self.w, events, self.w.tick))
 
 
 # -- WITNESS -- barrier 4 -- THE JOIN (S28) -----------------------------
@@ -716,7 +749,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         events = [e for e in events if e.kind not in UNDEPOSITED_KINDS]
     fan: list[tuple[str, Event, str]] = [
         (pid, e, ch) for e in events
-        if not changes_only_held_claims(w, e, held, mode)
+        if not changes_only_held_claims(w, e, held, mode) and (mode == "total" or e.kind not in APPROACH_KINDS)
         for pid, ch in observers_for(w, e, mode, everyone)]
     # B11.66: AT `notice_arm: on` EACH ADMITTED BYSTANDER OF A DEED DRAWS ONCE (`notice.notice`, one call per pair, before the parallel map: the maps it reads are barrier caches).
     # `noticed` is `{(pid, event id): band}` for the pairs that drew; a Failure leaves the fan -- he was there and did not see; a later telling can still reach him -- and a Partial
@@ -724,6 +757,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # holds what he was told, and that deposit stays the told channel's (the source's "a telling ... is unchanged"). At `off`, `noticed` is empty and the fan is untouched.
     noticed: dict = {}
     notice_trail: dict = {}
+    missed: list = []                # v17 M.D2: whom the draw took out of the fan
     if notice_arm:
         drawn = []
         for pid, e, ch in fan:
@@ -732,6 +766,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 noticed[(pid, e.id)] = band
             if band != NOTICE_FAILURE:
                 drawn.append((pid, e, ch))
+            else:
+                missed.append((pid, e, ch))
         fan = drawn
     # (this count is the FAN alone: IN-22's purview extension below appends after it)
     TRACE.decision(f"fan-out over {n_handed} events -> {len(fan)} deposits", "S28/S61",
@@ -791,10 +827,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # `Rung.stores` during RESOLVE, so two transfers on one rung in one season read 8 then 7
     # (`test_wb_two_reads_of_one_cell_in_one_barrier_deposit_exactly_one_claim` builds it).
     # ⚠ WHICH READ SURVIVES IS STATED HERE, NOT LEFT TO A COMPARATOR IN ANOTHER CLASS.
-    # Within one barrier every read is equally recent BY `when`, so `LedgerReader` cannot rank
-    # them and something must: the first read the fan reaches -- i.e. the earliest Event in
+    # Within one DAY every read is equally recent (v17 M.C: a read of a later day is a later claim, and is
+    # kept beside the earlier where the value changed), so `LedgerReader` cannot rank them and something must: the first read the fan reaches -- i.e. the earliest Event in
     # RESOLVE order -- is kept, which is the answer `LedgerReader`'s strict `>` gives.
     seen_obs_by_pid: dict = {}
+    last_read: dict = {}             # v17 M.C: `(witness, subject, predicate)` -> the value this call last deposited for him
     # `(pid, entity, predicate)` this call has deposited at ZERO -- an ENDING (`_ended_entities`) or a read of 0. The ending deposit is skipped only when the
     # held value is already 0, so a read of the same cell at 1 earlier in the call never suppresses the ending that follows it.
     zero_held: set = set()
@@ -844,30 +881,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # named directly (`record.created`) passes through unchanged, and a `release` of a Record's
     # `hold` finds no live holder and deposits nothing -- so only a handover newly reaches here.
     content_stem = RECORD_CONTENT.get("predicate")
-    newly_held: dict = {}
-    # ⚠⚠ `hold_force(w, rec.id)` ANSWERS THE RECORD'S FINAL HOLDER FOR THE WHOLE BARRIER, NOT WHO
-    # THIS EVENT'S OWN CHANGE INSTALLED. If
-    # the same Record changes hold TWICE within one `witness()` call's `events` (e.g. two chained
-    # `give`s in one lap, A->B then B->C), both events' entries here resolve to the SAME final
-    # holder (C) -- so B, who genuinely held the Record however briefly and is the one who received
-    # it at their own event, never gets listed as a holder anywhere and mints no `content:<kind>`
-    # claim for it; the later dedup (below) then suppresses even the eventual C-side deposit if C
-    # also witnessed the first event. UNREACHABLE ON THE CURRENT TREE: `give` is the only verb this
-    # loop's `_public_edge_ends` scan reaches (`oblige` opens no `hold`, so it never enters
-    # `newly_held` at all), and `give` is chooser-unreachable (untyped, `operands_for` never derives
-    # it) -- no hand-built test exercises two gives of one Record in one lap either. A real fix
-    # keys this off the CHANGE's own before/after Tenure diff (`_public_edge_ends` already walks
-    # it) rather than a fresh `hold_force` read; not taken here, since nothing on the tree reaches
-    # this branch to verify a fix against.
-    for e in events:
-        for c in e.changes:
-            for named in (_public_edge_ends(w, c.subject) if c.subject else ()):
-                rec = w.records.get(named)
-                if rec is None or rec.subject_matter is None:
-                    continue
-                h = hold_force(w, rec.id)
-                if h is not None and h.since == w.tick:
-                    newly_held.setdefault(e.id, {})[rec.id] = (h.subject, rec)
+    # ⚠⚠ `hold_force(w, rec.id)` ANSWERS WHO HOLDS IT NOW, not whom THIS Event's own change installed, so it is asked at the end of the Event's own day
+    # (`keep_holders`, v17 M.C): a Record given on day 2 and given on again on day 9 taught both men what it says. Two gives of one Record on ONE day still both name the last holder.
+    kept, self._holders = self._holders, {}
+    holders = {**kept, **_holders_by(w, [e for e in events if e.id not in kept], w.tick)}
+    newly_held = {eid: held for eid, (held, _news) in holders.items()}
     # B21.18: THE VERB THAT MADE each newly held document of a kind `read_to_addressee` or `proclaimed` names (`world_q.
     # minting_verb`, a log scan), read once per Record here, before the parallel map, and handed to `addressee_reads`.
     made_by = {rid: world_q.minting_verb(w, rid) for held_by in newly_held.values() for rid, (_h, rec) in held_by.items()
@@ -916,6 +934,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # says (`addressee_reads`). Appended after the fan and the purview append, so every earlier deposit lands as before; the Record stays in its maker's hand
     # (ED-IN-0292 (1)). Not under `total`, where everyone is in the fan already.
     # NOTICE/4: an addressee this block would add can be forestalled -- `letter_taker` gives the text to the holder of an enemy's land on the road instead. One a channel had already admitted reads it as before.
+    forestalled: set = set()          # (whom it was for, Event id)
     taken: dict = {}      # NOTICE/4: (the person who took a letter on the road, Event id) -> its Record id, read by the content deposit
     if mode != "total":
         admitted = {(pid, e.id) for pid, e, _ch in fan}
@@ -929,9 +948,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 for aid in addressees_of(rec.subject_matter):
                     if aid not in w.persons or (aid, e.id) in admitted:
                         continue
-                    reader = letter_taker(w, _h, aid, rec.id)      # NOTICE/4: taken on the road, it is read by that land's holder and not by him
+                    reader = letter_taker(w, _h, aid, rec.id, road_of(w, e, _h, aid)[:2])      # NOTICE/4: taken on the road, it is read by that land's holder and not by him
                     if reader is not None:
                         taken[(reader, e.id)] = rec.id
+                        forestalled.add((aid, e.id))
                     reader = reader or aid
                     if (reader, e.id) not in admitted:
                         admitted.add((reader, e.id))
@@ -962,25 +982,53 @@ def witness(self, token: Token, events: list[Event]) -> int:
         admitted = {(pid, e.id) for pid, e, _ch in fan}
         for e in events:
             act = self.act_of.get(e.id)
-            if act is None or act.verb not in WRIT_ANSWERS or e.degree is None:
+            if act is None or act.verb not in WRIT_ANSWERS or (e.degree is None and e.kind != COMPLIANCE_DEFERRED):
                 continue
             issuer = world_q.issuer_of(w, (act.payload or {}).get("subject") if isinstance(act.payload, dict) else None)
             if issuer is not None and issuer != act.actor and (issuer, e.id) not in admitted:
                 admitted.add((issuer, e.id))
                 fan.append((issuer, e, DELIVERY_CHANNEL))
+        # v17 M.D3: WHAT BECAME OF GOING TO SEE SOMEONE IS HELD BY THE TWO OF THEM, whichever still lives, and by nobody else: a no, another day, or a day that came and could not be kept.
+        # Neither is drawn for: it was said to one by the other.
+        for e in events:
+            if e.kind in APPROACH_KINDS:
+                fan += [(pid, e, WITNESS_CHANNELS[0]) for pid in (self.act_of[e.id].actor, self._asked.pop(e.id)) if pid in w.persons]
     # v17 REFUSE/4: A BARGAIN'S ANSWER IS KNOWN TO THE MAN WHO GAVE IT. The keeper of the other place (`sides.bargained_with`) stood opposite in the roll, so an Event of a prize `opposed_by: keeper` that
-    # carries his answer (struck or declined) joins the fan for him wherever he stands, as an answered writ does for its issuer. A bargain he agreed to that his stock could not cover reads refused, and is not put to him. Appended last; not under `total`.
+    # carries his answer (struck or declined) joins the fan for him wherever he stands, as an answered writ does for its issuer. A bargain he agreed to that his stock could not cover reads refused, and is not put to him. Appended before the post, which holds back what is written; not under `total`.
     # [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
     if mode != "total":
         admitted = {(pid, e.id) for pid, e, _ch in fan}
         for e in events:
             act = self.act_of.get(e.id)
-            keeper = bargained_with(w, act)
+            keeper = bargained_with(w, act, e)
             if keeper is None or e.degree is None or e.kind not in VERB_TABLE[act.verb].emits_at(e.degree):
                 continue
             if keeper != act.actor and (keeper, e.id) not in admitted:
                 admitted.add((keeper, e.id))
                 fan.append((keeper, e, DELIVERY_CHANNEL))
+    # v17 M.D2: WHAT IS WRITTEN IS READ WHEN IT ARRIVES (`loop/post.py`). Everything above says who may learn of an Event; what is still on its way leaves the fan here, and what this stretch
+    # brings joins it, dated the day it came. A letter shows nobody the deed, so its reader holds no `seen` claim. Not under `total`, where everyone learns everything at once.
+    post = Post([], [], [], {})
+    if mode != "total":
+        fan = send(self, token, fan, missed, {eid: [(rec, proclaimed(rec, made_by.get(rec.id))) for _h, rec in held_by.values()] for eid, held_by in newly_held.items()}, DELIVERY_CHANNEL,
+                   taken, forestalled)
+        post = deliver(self, token, stretch_days(w.fixtures, self.lap)[1])
+        taken.update(post.taken)
+        late = [e for _pid, e, _ch in post.read + post.news if e.id not in newly_held]
+        self.act_of.update((e.id, act) for e in late if e.id not in self.act_of and (act := causing_act(w, e)) is not None)          # a game resumed since it was written
+        for eid, (held_by, news) in _holders_by(w, late, None).items():
+            newly_held[eid], holders[eid] = held_by, (held_by, news)
+            made_by.update((rid, world_q.minting_verb(w, rid)) for rid, (_h, rec) in held_by.items() if rec.kind in READ_TO_ADDRESSEE or rec.kind in PROCLAIMED)
+        for n, (pid, e, ch) in enumerate(post.read + post.news):
+            band = notice(w, pid, e, ch, notice_trail) if notice_arm and n >= len(post.read) else None      # a man reads what is sent to him; the town's news he may miss, as when it was near
+            noticed.pop((pid, e.id), None)          # what he drew on the day it was written, if he did, was for the room
+            if band is None:
+                notice_trail.pop((pid, e.id), None)
+            else:
+                noticed[(pid, e.id)] = band
+            if band != NOTICE_FAILURE:
+                seen_by.pop((pid, e.id), None)
+                fan.append((pid, e, ch))
     # THE CAP, ONE BODY FOR EVERY DEPOSIT THAT CAN FILL A LEDGER: the fan's, and since v9 FI-03 the found
     # deposit after it (one rule, two callers -- the loop below called it inline until then).
     def _cap(p, w=w, token=token, cap=cap) -> None:
@@ -1025,10 +1073,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # B11 close (Phase 3, F-A4): THE CELLS THIS CALL'S ENDINGS WRITE, per person -- a same-call READ of one (an earlier Event's gating `exists:Person` at 1) is not deposited, so
     # the ending is the ONE same-call claim on the cell. Both at one `when`, `LedgerReader._best` keeps the first appended on a tie and `_believed_gone` the last, so a read
     # deposited beside the ending made the two readers of one cell disagree (the witness read the victim alive and believed him gone).
-    _ended_by_event: dict = {}
+    _ended_by_event = {e.id: tuple(_ended_entities(w, e)) for e in {id(e): e for _p, e, _c in fan}.values()}
     ended_cells = {(pid, entity, f"exists:{kind}")
-                   for pid, e, _c in fan if reported.get((pid, e.id)) is None
-                   for entity, kind in _ended_by_event.setdefault(e.id, tuple(_ended_entities(w, e)))}
+                   for pid, e, _c in fan if _ended_by_event[e.id] and reported.get((pid, e.id)) is None
+                   for entity, kind in _ended_by_event[e.id]}
     # v12 B25.05 (v14 D-21 (e), H-57 [ASSUMPTION; medium; Jordan to correct; revert: drop this and the deposit below]): NEGLECT IS READ WHEN A PETITION'S FIRST STAGE
     # MATURES -- `{Event id: (the petition's holder, the addressee who holds it and answered nothing)}` for each `term.matured` on a petition that is its first
     # (`world_q.petition_ignored_by`), read here, before the parallel map, since it reads the addressee's ledger, which this pass may deposit into.
@@ -1046,7 +1094,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             neglected[e.id] = (h.subject, lord)
     # B38.05 (`20_NARRATIVE_C` edit 2): WHO HOLDS THE SEAT OR RUNG AN EVENT'S `hold` CHANGE OPENED OR CLOSED, per Event, read once before the parallel map (it reads `w.tenures`). `{}` at
     # `deposit_holder off` (the control): nothing below deposits a holder.
-    held_news = {e.id: hold_holder_news(w, e) for e in events} if deposit_holder_on(w) else {}
+    held_news = {eid: news for eid, (_held, news) in holders.items()}
     w._in_parallel_map = True
     told: dict = {}                    # Event id -> `_told_items` of it, read at the first hearer who needs it
     for pid, e, channel in fan:
@@ -1126,7 +1174,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 continue
             cid = (e.id if via_knot and n == 0
                    else H(w.world_seed, w.tick, pid, f"claim:{e.id}:{n}"))
-            # ⚠ `self.lap` IS THE LAST ARGUMENT AND `U2` IS WHY. §F1 Q2 is *a claim LANDING in
+            # ⚠ `e.day` (THE EVENT'S DAY) IS THE LAST ARGUMENT AND `U2` IS WHY. §F1 Q2 is *a claim LANDING in
             # the holder's ledger*, and a season is now several laps: a claim deposited in lap
             # 3 is NEW to a person who last deliberated in lap 3, and `when` alone cannot say so
             # because it is the same tick. `questions_for(w, p, since=(tick, lap))` compares the
@@ -1134,7 +1182,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # sort BEFORE the deliberation that should see it -- Q2 dead inside the season.
             if e.id not in breach_conf:             # B28.09 (S1-B §3): the weight of a broken covenant rides the deposit's confidence, once per Event (the release that broke it is over, and the strength is read at its moment)
                 breach_conf[e.id] = _breach_confidence(w, e, conf)
-            c = Claim(cid, pid, subj, e.kind, True, w.tick, src, breach_conf[e.id], "own", self.lap,
+            c = Claim(cid, pid, subj, e.kind, True, w.tick, src, breach_conf[e.id], "own", e.day,
                       doer=doer)
             if refracting:
                 c = _refract(c, p, channel, gain, prior_act, prior_weigh, cfx)
@@ -1149,7 +1197,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # (`person_q.believed_holder`, AX-7). A governor reached by purview for a read (`only`) gets the reads alone.
         if only is None:
             for n, (obj, holder) in enumerate(held_news.get(e.id, ())):
-                hc = Claim(H(w.world_seed, w.tick, pid, f"held_by:{e.id}:{n}"), pid, obj, HELD_BY_PREDICATE, holder, w.tick, src, conf, "own", self.lap, doer=doer)
+                hc = Claim(H(w.world_seed, w.tick, pid, f"held_by:{e.id}:{n}"), pid, obj, HELD_BY_PREDICATE, holder, w.tick, src, conf, "own", e.day, doer=doer)
                 if refracting:
                     hc = _refract(hc, p, channel, gain, prior_act, prior_weigh, cfx)
                 _deposit(p, hc, e)
@@ -1162,14 +1210,14 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # An Event that ended nothing adds nothing; a governor reached by purview (`only`) gets the reads alone.
         if only is None:
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
-            for entity, kind in _ended_entities(w, e):
+            for entity, kind in _ended_by_event[e.id]:
                 pred = f"exists:{kind}"
                 if (pid, entity, pred) in zero_held:
                     continue      # an ending OVERRIDES an earlier read at 1; only a held 0 makes it a second copy
                 zero_held.add((pid, entity, pred))
                 seen_obs.add((entity, pred))
                 xc = Claim(H(w.world_seed, w.tick, pid, f"ended:{e.id}:{entity}"), pid, entity, pred, 0, w.tick, src, conf, "own",
-                           self.lap, doer=doer)   # `U2`: see the event-kind deposit
+                           e.day, doer=doer)   # `U2`: see the event-kind deposit
                 if refracting:
                     xc = _refract(xc, p, channel, gain, prior_act, prior_weigh, cfx)
                 _deposit(p, xc, e)
@@ -1178,17 +1226,17 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # `(questioner, questioned_about, <the question's subject>)`, with the act's own `when`, through the observation deposit (`observation_deposit_mode`: `none` deposits nothing, the control).
         # The topic is the one the act carried (`on`, as `world_q.asked_questions` reads it), else himself. The general presence deposit already gives him `(his rung, seen, Seen(who=questioner))`
         # and `(himself, interview.asked, True)`; neither names the question's subject, and the first is about a rung, not the questioner. A refusal deposits nothing (nobody was asked).
-        # De-duplicated on `(questioner, questioned_about)` through `seen_obs`, as every observation is.
+        # De-duplicated on `(questioner, questioned_about, day)` through `seen_obs`, as every observation is.
         asking = self.act_of.get(e.id)
         if (obs_mode != "none" and only is None and asking is not None and QUESTIONING_KEY in CHOICE_SOURCED.get(asking.verb, ())
                 and asking.actor != pid and binding_from_act(asking).get(VERB_TABLE[asking.verb].counterparty) == pid):
             qrow = VERB_TABLE[asking.verb]
             asked_kinds = {k for ks in qrow.emits_by_degree.values() for k in ks}      # the kinds of an act that was folded and asked him: a refusal, a lost draw or a fold's own `act.ineligible` is none of them
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
-            if e.kind in asked_kinds and (asking.actor, QUESTIONED_ABOUT) not in seen_obs:
-                seen_obs.add((asking.actor, QUESTIONED_ABOUT))
+            if e.kind in asked_kinds and (asking.actor, QUESTIONED_ABOUT, e.day) not in seen_obs:
+                seen_obs.add((asking.actor, QUESTIONED_ABOUT, e.day))
                 topic = (asking.payload.get(TOPIC_OPERAND) if isinstance(asking.payload, dict) else None) or pid
-                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"questioned:{asking.id}"), pid, asking.actor, QUESTIONED_ABOUT, topic, w.tick, src, conf, "own", self.lap), e)
+                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"questioned:{asking.id}"), pid, asking.actor, QUESTIONED_ABOUT, topic, w.tick, src, conf, "own", e.day), e)
         # `W-B`. THE SECOND DEPOSIT: ONE CLAIM PER READ THE FOLD MADE, IN THE `requires`
         # VOCABULARY. `Observation` is `(subject, predicate, value)` and so is `Claim`; its
         # own docstring says an Observation *"is what a Claim would be if the reader wrote
@@ -1238,7 +1286,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # relative to no holder, and it is what anyone standing at the drained larder or holding it
         # saw. `none` is still the control and deposits nothing.
         if (obs_mode != "none" and e.observed
-                and (obs_mode == "total" or actor is None or pid == actor)):
+                and (obs_mode == "total" or actor is None or pid == actor or e.kind == APPROACH_LAPSED)):      # v17 M.D3: either of the two learns who was missing, and why
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
             # B11.71: the reads this Event's row LOOKS AT (`observes:`), by stem -- `()` for every row that declares none.
             looks = frozenset(lk.read for lk in getattr(VERB_TABLE.get(getattr(self.act_of.get(e.id), "verb", None)), "observes", ()))
@@ -1279,11 +1327,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     # A read the world could not answer (UNKNOWN) never reaches here, and a read of himself teaches nothing.
                     if (o is e.observed[-1] and actor is not None and pid == actor and o.value is False and o.subject != pid
                             and str(o.predicate).partition(":")[0] == WITH_STEM
-                            and (here := world_q.event_place_at(w, e)) is not None
-                            and (o.subject, ABSENT_PREDICATE) not in seen_obs):
-                        seen_obs.add((o.subject, ABSENT_PREDICATE))
+                            and (here := world_q.event_place(w, e)) is not None
+                            and (o.subject, ABSENT_PREDICATE, e.day) not in seen_obs):
+                        seen_obs.add((o.subject, ABSENT_PREDICATE, e.day))
                         _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"absent:{e.id}:{o.subject}"), pid, o.subject, ABSENT_PREDICATE, here,
-                                          w.tick, src, conf, "own", self.lap, doer=doer), e)
+                                          w.tick, src, conf, "own", e.day, doer=doer), e)
                     continue
                 # B11.71 (`08_FI_03` §2, FRES §8): A READ THE ROW'S `observes:` TOOK is deposited only where the Event's band lists its stem in
                 # `rosters.yaml: finding_terms` -- the one band-keyed table (no row, `Failure`, lists none) -- and at `Partial` a number goes through the
@@ -1299,10 +1347,13 @@ def witness(self, token: Token, events: list[Event]) -> int:
                                         str(o.predicate).partition(":")[0], look=True)
                 if (pid, o.subject, o.predicate) in ended_cells:
                     continue      # the ending (above) is this call's one claim on the cell
-                key = (o.subject, o.predicate)
-                if key in seen_obs:
+                # v17 M.C: who struck him is paired with its own Event's wound by the day (`person_q._seen_index`), and one WITNESS now covers a stretch of days: two fights are two reads.
+                # And a thing read again on a later day is a second claim where it has changed, so what he holds is the last he saw and not the first.
+                key = (o.subject, o.predicate, e.day)
+                if key in seen_obs or (o.predicate != HAND_PREDICATE and last_read.get((pid, o.subject, o.predicate), UNKNOWN) == value):
                     continue
                 seen_obs.add(key)
+                last_read[pid, o.subject, o.predicate] = value
                 if value == 0 and not isinstance(value, bool):
                     zero_held.add((pid, o.subject, o.predicate))
                 # `e.id` is in the digest, so the per-person counter need only separate
@@ -1310,7 +1361,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 # increasing, so no two ids collide.
                 oc = Claim(H(w.world_seed, w.tick, pid, f"obs:{e.id}:{len(seen_obs)}"),
                            pid, o.subject, o.predicate, value, w.tick, src, conf, "own",
-                           self.lap, doer=doer)   # `U2`: see the deposit above
+                           e.day, doer=doer)   # `U2`: see the deposit above
                 if refracting:
                     oc = _refract(oc, p, channel, gain, fx=cfx)
                 _deposit(p, oc, e)
@@ -1330,7 +1381,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 _pred = f"{CONCLUDED_STEM}:{_kind}"
                 if not _holds_live(w, p, _to, _pred, _said):
                     _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"concluded:{e.id}"), pid, _to, _pred, _said, w.tick,
-                                      CHANNEL_CLAIM_SOURCE[FOUND_CHANNEL], conf, "own", self.lap, doer=None), e)
+                                      CHANNEL_CLAIM_SOURCE[FOUND_CHANNEL], conf, "own", e.day, doer=None), e)
         # `R8.1`. THE THIRD DEPOSIT: ONE `seen` CLAIM PER (WITNESS, EVENT), BESIDE THE TWO ABOVE.
         # Its value is `epistemic.Seen` -- `{stratum, marks, who, why}`, each `None` where the
         # admitting channels withhold it -- and its subject is the changed thing, else the RUNG,
@@ -1345,7 +1396,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         if _seen is not None:
             sc = Claim(H(w.world_seed, w.tick, pid, f"seen:{e.id}"),
                        pid, _seen[0], SEEN_PREDICATE, _seen[1], w.tick, src, conf, "own",
-                       self.lap, doer=doer)   # `U2`: see the first deposit
+                       e.day, doer=doer)   # `U2`: see the first deposit
             if refracting:
                 sc = _refract(sc, p, channel, gain, prior_act, prior_weigh, cfx)
             _deposit(p, sc, e)
@@ -1375,7 +1426,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 continue
             dc = Claim(H(w.world_seed, w.tick, pid, f"content:{e.id}:{rec.id}"),
                        pid, rec.id, pred, said, w.tick, src, conf,
-                       "own", self.lap, doer=doer)   # `U2`: see the first deposit
+                       "own", e.day, doer=doer)   # `U2`: see the first deposit
             if refracting:
                 dc = _refract(dc, p, channel, gain, fx=cfx)
             _deposit(p, dc, e)
@@ -1383,7 +1434,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         # addressee (`neglected`, above), at this channel's source, so neglect is remembered as a deed is and fades as no stored value does.
         if neglected.get(e.id, (None,))[0] == pid and only is None:
             ic = Claim(H(w.world_seed, w.tick, pid, f"ignored:{e.id}"), pid, neglected[e.id][1], world_q.PETITION_IGNORED_KIND, True,
-                       w.tick, src, conf, "own", self.lap)
+                       w.tick, src, conf, "own", e.day)
             if refracting:
                 ic = _refract(ic, p, channel, gain, fx=cfx)
             _deposit(p, ic, e)
@@ -1504,7 +1555,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     _circle = _circle_of(w, _act, privacy)
                     tc = Claim(_told_hash or H(w.world_seed, w.tick, pid, _tid),
                                pid, _held.subject, _held.predicate, _told_val, w.tick,
-                               "told_by", _held.confidence, _circle or "own", self.lap,
+                               "told_by", _held.confidence, _circle or "own", e.day,
                                chain=_held.chain + (_act.actor,))
                     if hearing:
                         tc = _refract(tc, p, channel, gain, fx=cfx)
@@ -1522,11 +1573,13 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     _pairing = getattr(_held, "pairing", None)
                     if _pairing is not None:
                         _pv = _told_pairing(e, _pairing)
+                        # v17 M.C: skipped only for the copy it would be, one of this very telling's day and chain. A deed told on another day needs its own sighting to be paired
+                        # with; an equal one of an earlier telling left it with no doer.
                         if not any(c.subject == _held.subject and c.predicate == SEEN_PREDICATE and c.value == _pv
-                                   and (not c.chain or c.chain[0] == _origin) for c in p.ledger):
+                                   and (c.when, c.lap, c.chain) == (w.tick, e.day, _held.chain + (_act.actor,)) for c in p.ledger):
                             pc = Claim(H(w.world_seed, w.tick, pid, f"{_tid}:seen"),
                                        pid, _held.subject, SEEN_PREDICATE, _pv, w.tick,
-                                       "told_by", _held.confidence, _circle or "own", self.lap,
+                                       "told_by", _held.confidence, _circle or "own", e.day,
                                        chain=_held.chain + (_act.actor,))
                             if hearing:
                                 pc = _refract(pc, p, channel, gain, fx=cfx)
@@ -1546,7 +1599,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     if not any(c.subject == _rec.id and c.predicate == _pred and c.value == _terms for c in p.ledger):
                         dc = Claim(H(w.world_seed, w.tick, pid, f"told_content:{e.id}:{_rec.id}"),
                                    pid, _rec.id, _pred, _terms, w.tick, "told_by", _held.confidence,
-                                   _circle_of(w, _act, privacy) or "own", self.lap, chain=_held.chain + (_act.actor,))
+                                   _circle_of(w, _act, privacy) or "own", e.day, chain=_held.chain + (_act.actor,))
                         if hearing:
                             dc = _refract(dc, p, channel, gain, fx=cfx)
                         if regime:
@@ -1569,7 +1622,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
                    and (not c.chain or c.chain[0] == _chain[0]) for c in p.ledger):
                 continue
             ac = Claim(H(w.world_seed, w.tick, pid, f"account:{e.id}:{rec.id}"), pid, _said.subject, _said.predicate, _said.value, w.tick,
-                       "told_by", _said.confidence, "own", self.lap, chain=_chain)
+                       "told_by", _said.confidence, "own", e.day, chain=_chain)
             if refracting:
                 ac = _refract(ac, p, channel, gain, fx=cfx)
             if regime:
@@ -1635,7 +1688,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if not any(c.subject == rec.id for c in p.ledger):
                 continue
             dc = Claim(H(w.world_seed, w.tick, pid, f"{tag}:{e.id}"), pid, challenged, kind, True, w.tick,
-                       CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], held, "own", self.lap, doer=pid if pid == challenged else None)
+                       CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], held, "own", e.day, doer=pid if pid == challenged else None)
             _deposit(p, dc, e)
             _cap(p)
     # ED-FA-0059: AN ORDER RUN OUT UNANSWERED IS WITHHELD IN THE EYES OF WHO GAVE IT (`world_q.order_ignored_by`) -- a claim in his ledger alone, so `person_q.suspicions` counts silence as it
@@ -1647,9 +1700,14 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if p is None or any(x.subject == c.subject and x.predicate == COMPLIANCE_WITHHELD for x in p.ledger):
                 continue
             _deposit(p, Claim(H(w.world_seed, w.tick, p.id, f"silent:{e.id}:{c.subject}"), p.id, c.subject, COMPLIANCE_WITHHELD, True, w.tick,
-                              CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", self.lap), e)
+                              CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", e.day), e)
             _cap(p)
     w._in_parallel_map = False
+    # v17 M.D2: A LETTER THAT FOUND NOBODY CAME BACK. Its writer learns of the one it was for that it lapsed, as one knows by a paper's business; what became of him he is not told.
+    for writer, e, sought, day in post.lapsed:
+        p = w.persons[writer]
+        _deposit(p, Claim(H(w.world_seed, w.tick, writer, f"lapsed:{e.id}:{sought}"), writer, sought, LETTER_LAPSED, True, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", day), e)
+        _cap(p)
     # S9.3/S28: WITNESS NEVER TOUCHES A BELIEF. Nothing above writes `pursuits` -- its row
     # admits RES only, so a WITNESS attempt would raise rather than be caught by inspection.
     TRACE.step("WITNESS", "leave")

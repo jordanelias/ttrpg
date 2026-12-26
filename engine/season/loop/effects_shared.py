@@ -17,8 +17,8 @@ from typing import Optional
 
 from ..data.rosters import is_season_count, task_share
 from ..gaps import Forbidden, InstrumentDefect
-from ..state.carriers import Tenure, Term
-from ..state.gate import NO_CHANGE
+from ..state.carriers import Person, Tenure, Term, Underway
+from ..state.gate import NO_CHANGE, Token
 from ..state.ids import H
 from ..trace_log import TRACE
 
@@ -217,3 +217,10 @@ def _exercised_office(w: "World", a: "Act") -> Optional["Office"]:
     fallback (a document's `payload.rung`, else the actor) is for a Record write, not for either of
     these two, which have their own reasons to want the bare Office or nothing."""
     return w.offices.get(a.via) if a.via else None
+
+
+def set_under_way(w, token: Token, p: Person, u: Optional[Underway]) -> None:
+    """The one writer of `Person.under_way`. What it replaces with nothing is kept until the stretch's WITNESS has run (`World._ended`)."""
+    if u is None:
+        w._ended.append((p.id, p.under_way))
+    w.write("under_way", token, lambda: setattr(p, "under_way", u), record_kind="Person", fieldname="under_way", driver="Act", actor=p.id)

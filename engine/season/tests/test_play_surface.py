@@ -22,10 +22,12 @@ of the act it prices, subject by subject.
 from __future__ import annotations
 
 import dataclasses
+import json
 import os
 import re
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -37,6 +39,7 @@ from ..decision import options as O
 from ..decision.choose import _payload_of, _writing_bands
 from ..harness import populated as POP
 from ..harness import probes as P
+from ..harness.play_surface import creation_lines, serve
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..queries.person_q import CAPABILITY_CLAIM
 from ..state.ids import draw_factory
@@ -295,8 +298,8 @@ def _offer_at(p, v, asked_index):
 def test_scene_budget_overlay_gives_three_scenes():
     """FIDELITY GATE 3 (B34.08): difficulty is a `Fixtures` overlay chosen at world build, and nothing else in the engine reads one. A realm built with `scene_budget`
     swept to 3 (`on_build`, before the seat is bound) is played one season with `p_npc_001` seated on the shipped ranking. (a) The overlay differs from the shipped
-    `Fixtures` in that one key. (b) His own `budget` at his first deliberation is 3, the shipped 5's replacement, and he spends no more than three scene actions in
-    the season (the sum of `Scene.cost` over the scenes the fold stored with him as actor), at least one. (c) The season's `content_hash` is not the plain run's,
+    `Fixtures` in that one key. (b) His own `budget` at his first deliberation is 3, the shipped 5's replacement, and he starts no more than three meetings in
+    the season (over the scenes the fold stored with him as actor, less those the rules turned away), at least one. (c) The season's `content_hash` is not the plain run's,
     which is the control: the same seed and the same chooser, with the shipped fixtures, are `test_transcript_hash_equals_plain_run`'s hash."""
     from ..data.fixtures import DEFAULT_FIXTURES
     from ..decision.sheet import take_ranked
@@ -318,8 +321,7 @@ def test_scene_budget_overlay_gives_three_scenes():
     changed = {k for k in built[0]._v if built[0]._v[k] != w.fixtures._v[k]}
     assert changed == {"scene_budget"}, changed
     assert budgets and budgets[0] == 3, budgets
-    ext = w.fixtures.get("extended_scene_cost")
-    spent = sum(sc.cost(ext) for sc in w.acts.scenes() if sc.actor == SEATED)
+    spent = sum(sc.met for sc in w.acts.scenes() if sc.actor == SEATED)
     assert 1 <= spent <= 3, spent
     plain = build_realm(0)
     POP.run(1, 0, w=plain)
@@ -586,3 +588,295 @@ def test_reveal_returns_what_the_line_believed_beside_what_was_so():
     bad = [g for g in shown if not g.agrees]           # the planted three, the doer's claims that rest on the one altered sighting, and nothing else
     assert sum(1 for g in shown if g.agrees) >= 1 and sorted(g.kind for g in bad if g.kind != "doer") == ["death", "held_by", "holder"], bad
     assert [g for g in bad if g.kind == "doer"] and all(g.believed == wrong for g in bad if g.kind == "doer"), bad
+
+
+# -- v17 M.D10: his plan from one stretch to the next, his calendar, and when the days stop ------------------------------------------------
+def _openings(w, pid, plan, seasons=1):
+    """`[(the day, his calendar, what he sent, why the days stop)]` at each opening of `pid`, who plans nothing and is offered nothing; `plan` as `test_travel.py::_drive`'s."""
+    from ..data.days import stretch_days
+    from ..decision.sheet import Offer
+    from ..harness import play_surface as PS
+    from .test_travel import _drive
+    out, book = [], [None]
+    off = Offer((), ())
+
+    def opening(d):
+        p = w.persons[pid]
+        before = book[0]
+        kept = PS.noted(w, p, off, before or PS.Kept(), (w.tick, *stretch_days(w.fixtures, d.lap)))
+        out.append((d.day, PS.calendar_rows(p, kept), PS.sent_rows(p, kept), PS.stop_reasons(p, kept, before)))
+        book[0] = kept
+    real = SeasonDriver.deliberate
+
+    def deliberate(d, *a):
+        if pid in w.persons:
+            opening(d)
+        return real(d, *a)
+    SeasonDriver.deliberate = deliberate
+    try:
+        for n in range(seasons):
+            _drive(w, plan if n == 0 else [])
+    finally:
+        SeasonDriver.deliberate = real
+    return out
+
+
+def test_an_order_obeyed_goes_on_the_list_and_one_refused_stops_the_days(monkeypatch):
+    from ..harness.play_surface import BROKEN, SEASON
+    from ..loop import resolve as R
+    from . import test_letters as TL
+    from .test_letters import DUKE, WHO, _order, _world
+    from .test_travel import NEAR
+    monkeypatch.setattr(TL, "flat_fold", lambda w: w)              # an answer to an order is drawn for, and the draw is what its giver hears of
+    monkeypatch.setattr(R, "degree_of", lambda *a, **k: "Success")
+    other = "p_mid"
+    w = _world(**{WHO: NEAR, other: NEAR})
+    answer = lambda key, who, verb: Act(f"a_{key}", who, verb, payload={"subject": f"rec:{key}"})
+    got = _openings(w, DUKE, [(DUKE, 1, _order("o1", WHO)), (DUKE, 2, _order("o2", other)), (WHO, 20, answer("o1", WHO, "comply")), (other, 40, answer("o2", other, "evade / defy"))])
+    assert [day for day, *_ in got] == [1, 19, 37, 55, 73]
+    words = [{r["to"]: r["word"] and (r["word"]["says"], r["word"]["when"]) for r in sent} for _day, _cal, sent, _why in got]
+    yes, no = ("compliance.given", (0, 23)), ("compliance.withheld", (0, 43))       # each three days after it was said: a rider's road of one leg
+    assert words == [{}, {WHO: None, other: None}, {WHO: yes, other: None}, {WHO: yes, other: no}, {WHO: yes, other: no}]
+    assert [[why for why, _ in x[3]] for x in got] == [[SEASON], [], [], [BROKEN], []], got
+    assert [sorted((r["mark"], r["with"]) for r in x[1]) for x in got] == [[], sorted([("asked", WHO), ("asked", other)]), [("asked", other)], [], []]
+
+
+def test_a_season_with_nothing_planned_stops_only_as_a_season_opens():
+    from ..harness.play_surface import SEASON
+    from .test_letters import DUKE, _world
+    got = _openings(_world(), DUKE, [], seasons=2)
+    assert [(day, [why for why, _ in reasons]) for day, _c, _s, reasons in got] == [(1, [SEASON]), (19, []), (37, []), (55, []), (73, [])] * 2
+
+
+def test_what_is_booked_begins_and_one_that_lapsed_stops_the_days():
+    from ..harness import play_surface as PS
+    from .test_letters import DUKE, WHO, _world
+    w = _world()
+    p = w.persons[DUKE]
+    tie = Act("t", WHO, "tie", payload={"subject": DUKE, "to": DUKE})
+    w.booked.append({"act": "t", "asker": WHO, "asked": DUKE, "season": 0, "day": 40, "days": 2, "at": None, "acts": [tie], "occasion": None, "decided": None, "forgone": ()})
+    blank = type("Off", (), {"rows": ()})()
+    early = PS.noted(w, p, blank, PS.Kept(), (0, 19, 36))
+    assert PS.stop_reasons(p, early, early) == ()
+    assert PS.calendar_rows(p, early) == ({"mark": "firm", "what": "tie", "subject": DUKE, "with": WHO, "from": (0, 40), "until": (0, 41)},)
+    p.ledger.append(Claim("lost", DUKE, WHO, "approach.lapsed", "dead", 0, "firsthand", 90, "own", 31, doer=DUKE))     # as WITNESS stamps it for the one who asked
+    p.ledger.append(Claim("not_his", DUKE, "p_low", "approach.lapsed", "dead", 0, "firsthand", 90, "own", 31))
+    due = PS.noted(w, p, blank, early, (0, 37, 54))
+    assert PS.stop_reasons(p, due, early) == ((PS.BEGINS, ((0, 40), 2, WHO, "tie", DUKE)), (PS.BROKEN, "lost"))
+    assert PS.stop_reasons(p, due, due) == ((PS.BEGINS, ((0, 40), 2, WHO, "tie", DUKE)),), "what he was stopped for once does not stop him again"
+
+
+def test_a_pick_stays_until_it_begins_or_he_hears_it_cannot_happen():
+    from ..harness import play_surface as PS
+    from .test_letters import DUKE, WHO, _world
+    w = _world()
+    p = w.persons[DUKE]
+    row = lambda verb, subject, **ops: type("Row", (), {"candidate": O.Candidate(verb, subject, {"subject": subject, **ops}), "reach": type("R", (), {"form": "met", "other": None})()})()
+    offered = lambda *rows: type("Off", (), {"rows": rows})()
+    a, b = row("tie", WHO, to=WHO), row("survey", "x_1")
+    key = lambda r: PS.plan_key(r.candidate.verb, r.candidate.subject, r.candidate.operands)
+    kept = PS.noted(w, p, offered(a, b), PS.Kept(picks=(key(a), key(b))), (0, 19, 36))
+    assert kept.picks == (key(a), key(b)) and kept.gone == () and PS.stop_reasons(p, kept, kept) == ()
+    waits = PS.noted(w, p, offered(b), kept, (0, 37, 54))
+    assert waits.gone == () and PS.stop_reasons(p, waits, kept) == (), "one that nobody asks about this time is his plan still"
+    p.ledger.append(Claim("dead", DUKE, WHO, "exists:Person", 0, 0, "told_by", 90, "own", 40))
+    gone = PS.noted(w, p, offered(b), kept, (0, 37, 54))
+    assert PS.stop_reasons(p, gone, kept) == ((PS.BROKEN, key(a)),)
+    assert [(r["what"], r["possible"]) for r in PS.calendar_rows(p, gone)] == [("tie", False), ("survey", True)]
+    # What he is in the middle of is a plan no longer: it has begun, and the calendar says it is firm.
+    from ..state.carriers import Underway
+    p.under_way = Underway(Act("s", DUKE, "survey", payload={"subject": "x_1"}, form="work"), "S", "S", (0, 20), (0, 60))
+    begun = PS.noted(w, p, offered(b), kept, (0, 37, 54))
+    assert begun.picks == (key(a),) and [(r["mark"], r["what"]) for r in PS.calendar_rows(p, begun)] == [("firm", "survey"), ("own", "tie")]
+
+
+def _piped(monkeypatch, w, seat, replies, seasons=1):
+    """`serve` over the hand-built `w`, its lines answered by `replies(message)`: every line it wrote."""
+    import json
+    from ..harness import play_surface as PS
+    monkeypatch.setattr(PS, "build_realm", lambda seed: w)
+    said: list = []
+    out = type("Out", (), {"write": lambda s, x: said.append(json.loads(x)), "flush": lambda s: None})()
+    rin = type("In", (), {"readline": lambda s: json.dumps(replies(said[-1]))})()
+    PS.serve(0, seasons, [seat], rin, out)
+    return said
+
+
+def test_the_days_run_on_until_he_halts_them(monkeypatch):
+    from .test_letters import DUKE, _world
+    halting = []
+
+    def reply(m):
+        if "runs_on" in m and m["runs_on"]["stretch"] == 3:
+            halting.append(m)
+            return {"halt": True}
+        return {"pick": []} if "deliberation" in m else {"answer": "no"} if "approach" in m else {}
+    said = _piped(monkeypatch, _world(), DUKE, reply)
+    where = [(next(iter(m)), (m.get("runs_on") or m.get("stretch") or {}).get("stretch"), [x[0] for x in m.get("why", ())]) for m in said if "approach" not in m]
+    # He has heard nothing when the first stretch opens, so nobody asks him anything there, and the season's own stop waits for the second.
+    assert where == [("deliberation", 2, ["a season opens"]), ("runs_on", 3, []), ("deliberation", 3, []), ("runs_on", 4, []), ("runs_on", 5, []), ("end", None, [])], where
+    assert len(halting) == 1 and said[0]["stretch"] == {"season": 0, "stretch": 2, "of": 5, "days": [19, 36]}
+
+
+def test_one_who_is_set_upon_is_stopped_and_one_who_looked_on_is_not(monkeypatch):
+    from ..harness.play_surface import FORCE, SEASON
+    from ..loop import resolve as R
+    from . import test_letters as TL
+    from .test_letters import DUKE, STAYS, WHO, _world
+    from .test_travel import HOME
+    monkeypatch.setattr(TL, "flat_fold", lambda w: w)
+    monkeypatch.setattr(R, "degree_of", lambda *a, **k: "Wounded")
+    for pid, stops in ((DUKE, True), (STAYS, False)):
+        w = _world(**{WHO: HOME, STAYS: HOME})
+        got = _openings(w, pid, [(WHO, 5, Act("hit", WHO, "fight", payload={"subject": DUKE}))])
+        assert any(c.predicate == "fight.declared" for c in w.persons[pid].ledger), "both hold that there was a fight"
+        assert [{why for why, _ in x[3]} for x in got][:3] == [{SEASON}, {FORCE} if stops else set(), set()], got
+
+
+def test_an_order_that_ran_out_unanswered_stops_the_days_and_one_answered_does_not():
+    from ..harness import play_surface as PS
+    from .test_letters import DUKE, WHO, _world
+    p = _world().persons[DUKE]
+    kept = PS.Kept(now=(1, 1, 18), sent=(PS.Sent("o1", "issue", "order", WHO, "S", (0, 5), "rec:o1"),))
+    p.ledger.append(Claim("out", DUKE, "rec:o1", "term.matured", True, 1, "firsthand", 90, "own", 1))
+    assert PS.stop_reasons(p, kept, PS.Kept(now=(1, 1, 18))) == ((PS.BROKEN, "out"),)
+    p.ledger.append(Claim("yes", DUKE, "rec:o1", "compliance.given", True, 0, "told_by", 90, "own", 30))
+    assert PS.stop_reasons(p, kept, PS.Kept(now=(1, 1, 18))) == () and PS.sent_rows(p, kept)[0]["word"]["claim"] == "yes"
+
+
+def test_a_court_he_is_called_to_is_on_his_calendar_from_the_day_he_hears_and_stops_him_when_it_sits(monkeypatch):
+    from ..harness.play_surface import BEGINS, SEASON
+    from .test_courts import VENUE, _town
+    from .test_u7_remit import DUKE, _act
+    w = _town(monkeypatch)
+    got = _openings(w, DUKE, [(DUKE, 5, _act("cv", "convene", subject=VENUE, when=0, day=40))])
+    sits = [[(r["subject"], r["from"], r["until"]) for r in cal if r["what"] == "sitting" and r["mark"] == "firm"] for _day, cal, _sent, _why in got]
+    assert sits == [[], [(VENUE, (0, 40), (0, 42))], [(VENUE, (0, 40), (0, 42))], [], []]
+    assert [[why for why, _ in reasons] for *_, reasons in got] == [[SEASON], [], [BEGINS], [], []]
+    held = {c.id for c in w.persons[DUKE].ledger}
+    assert all(r["claim"] in held for _d, cal, *_ in got for r in cal if r["what"] == "sitting"), "a claim of his says so"
+
+
+# -- v17 SEAT/1: what became of what he chose --------------------------------------------------------------------
+
+KING = "p_npc_020"
+#: One done at a meeting, one the rules turn away, one long work: the three picks of the scripted seat.
+CHOSEN = (("confer", "off_knight_of_the_peace"), ("surrender", "terr_T14"), ("research", "works_hearth_auerheim"))
+
+
+class _Seat:
+    """A scripted client on `serve`'s two pipes: it reads each line written and keeps the line it will be asked for. It picks `CHOSEN` at the first
+    deliberation, leaves the plan standing after, and asks to be stopped at every opening."""
+
+    def __init__(self):
+        self.seen: list = []
+        self.reply = None
+
+    def write(self, text):
+        msg = json.loads(text)
+        self.seen.append(msg)
+        if "approach" in msg:
+            self.reply = {"answer": None}
+        elif "runs_on" in msg:
+            self.reply = {"halt": True}
+        elif "deliberation" in msg:
+            self.reply = {"halt": True}
+            if msg["deliberation"] == 1:
+                at = {(r["candidate"]["verb"], r["candidate"]["subject"]): r["index"] for r in reversed(msg["offer"]["rows"])}
+                self.reply["pick"] = [at[k] for k in CHOSEN]
+
+    def flush(self):
+        pass
+
+    def readline(self):
+        return json.dumps(self.reply) + "\n"
+
+    def deliberations(self):
+        return [m for m in self.seen if "deliberation" in m]
+
+
+@pytest.fixture(scope="module")
+def seat_run():
+    """The King on the pipe for one season at seed 0."""
+    client = _Seat()
+    assert serve(0, 1, [KING], rin=client, wout=client) is not None
+    return client
+
+
+def test_a_scripted_seat_reads_what_became_of_all_three_picks(seat_run):
+    first, second = seat_run.deliberations()[:2]
+    assert first["fates"] == []
+    fates = {(f["verb"], f["about"][0]): f for f in second["fates"]}
+    ran, refused, waits = (fates[k] for k in CHOSEN)
+    assert ran["fate"] == "ran" and ran["why"]["outcomes"], ran
+    assert refused["fate"] == "refused" and refused["why"]["outcomes"][0]["kind"] == "surrender.refused", refused
+    assert waits["fate"] == "waited" and waits["why"]["reason"] == "under_way", waits
+    told = [(f["verb"], f["about"][0]) for m in seat_run.deliberations()[1:] for f in m["fates"] if f["fate"] != "waited"]
+    assert len(told) == len(set(told)), "a thing that is over is told once"
+    end = seat_run.seen[-1]
+    assert end["end"] is True
+    settled = set(told) | {(f["verb"], f["about"][0]) for f in end["fates"][KING]}
+    assert set(CHOSEN) <= settled, "a pick made and never accounted for, at the run's end included"
+
+
+def test_the_account_and_the_sheet_are_data_with_keys(seat_run):
+    first, second = seat_run.deliberations()[:2]
+    assert first["sheet"]["id"] == KING and first["sheet"]["capability"] and first["sheet"]["holdings"]
+    assert first["account"] and {"claim", "own", "unattributed", "prior"} <= set(first["account"][0])
+    before = {r["claim"]["id"] for r in first["account"]}
+    assert not before & {r["claim"]["id"] for r in second["account"]}, "what he was told once is told again"
+
+
+def test_the_first_page_is_answers_then_folds_and_holds_every_row_once(seat_run):
+    msg = seat_run.deliberations()[0]
+    page = msg["page"]
+    shown = [*page["answers"], *(i for f in page["folds"] for i in f["rows"])]
+    assert sorted(shown) == [r["index"] for r in msg["offer"]["rows"]]
+    assert len(page["answers"]) + len(page["folds"]) <= 60 < len(msg["offer"]["rows"])
+    assert {f["by"] for f in page["folds"]} >= {"person", "place"}
+
+
+def test_only_people_who_can_act_are_listed_to_play():
+    w = build_realm(0)
+    listed = {line.split()[0] for line in creation_lines(w)}
+    assert listed == {p.id for p in w.persons.values() if not p.is_cohort}
+    assert listed and len(listed) < len(w.persons)
+
+
+def test_the_endings_a_run_seldom_shows_are_each_told_as_what_they_were(monkeypatch):
+    """`noted` over a hand-written log: a lost draw ran, a march declared and then turned away was refused, an order put off still waits, a thing begun that nothing holds any longer
+    is gone, and the reason for a refusal is what reached him from it."""
+    from ..harness import play_surface as PS
+    from ..state.carriers import PUT_OFF
+    monkeypatch.setattr(PS.world_q, "courts_of", lambda w, p: [])
+
+    def act(aid, verb, subject, **payload):
+        return SimpleNamespace(id=aid, actor="me", verb=verb, payload={"subject": subject, **payload}, form="own", sent_to=None, day=1)
+
+    def event(eid, cause, kind, degree=None, changes=()):
+        return SimpleNamespace(id=eid, kind=kind, degree=degree, causes=[cause], changes=list(changes), observed=(), emitted_at=0)
+
+    acts = {a.id: a for a in (act("a1", "survey", "lost"), act("a2", "march", "shut"), act("a3", "comply", "order", **{PUT_OFF: True}))}
+    log = [event("e1", "a1", "survey.failed", "Failure"), event("e2", "a2", "march.declared", "Declared"), event("e3", "a2", "march.refused"),
+           event("e4", "a3", "compliance.deferred"), event("e5", "e3", "claim.deposited", changes=[SimpleNamespace(subject="c1")])]
+    w = SimpleNamespace(log=log, acts=acts, booked=[], records={}, dates={}, class_of=lambda x: None)
+    p = SimpleNamespace(id="me", under_way=None, ledger=[SimpleNamespace(id="c1", subject="shut", predicate="march.refused", value=True, when=0, lap=1, teller=None, doer=None)])
+    picks = tuple(PS.plan_key(a.verb, "lost" if a.id == "a1" else "shut" if a.id == "a2" else "order", a.payload) for a in acts.values())
+    begun = PS.plan_key("found", "works", {"subject": "works"})
+    kept = PS.noted(w, p, None, PS.Kept(picks=picks, watch=(*picks, begun)), (0, 1, 1))
+    got = {r["verb"]: (r["fate"], r["why"]) for r in PS.fates(kept)}
+    assert got["survey"][0] == "ran" and got["survey"][1]["outcomes"] == ({"kind": "survey.failed", "degree": "Failure"},)
+    assert got["march"][0] == "refused" and got["march"][1]["outcomes"] == ({"kind": "march.refused", "heard": (("shut", "march.refused", True),)},)
+    assert got["comply"] == ("waited", {"reason": "put_off"}) and "comply" not in {k[0] for k in kept.watch}
+    assert got["found"] == ("gone", {"reason": "broken_off"})
+
+    # later the log speaks again of an act that had ended (its term runs out) while he means to do the same thing again: the new pick is untouched
+    again = PS.plan_key("survey", "lost", acts["a1"].payload)
+    w.log.append(event("e6", "a1", "survey.failed", "Failure"))
+    kept = PS.noted(w, p, None, dataclasses.replace(kept, picks=(again,), ended=()), (0, 2, 2))
+    assert kept.picks == (again,) and [r["fate"] for r in PS.fates(kept) if r["verb"] == "survey"] == ["waited"]
+
+    # what is about himself is not past doing, offered or not
+    rest = PS.plan_key("tend", "me", {"subject": "me"})
+    kept = PS.noted(w, p, None, PS.Kept(picks=(rest,), folded=len(w.log)), (0, 3, 3))
+    assert kept.gone == () and [(r["fate"], r["why"]["reason"]) for r in PS.fates(kept)] == [("waited", "not_begun")]

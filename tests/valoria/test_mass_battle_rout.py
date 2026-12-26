@@ -4,6 +4,8 @@
 (`registry.is_mounted`) or it carries the `pursue` instruction. `Army.speed` is not read.
 """
 
+import pytest
+
 import modules.mass_battle.hierarchy.units as _hu
 import modules.mass_battle.orchestration as _orch
 from systems.mass_battle.sim.engine import build_army
@@ -354,3 +356,48 @@ def test_chase_casualties_are_the_contact_draw_under_the_pursuit_row(monkeypatch
     print("B19.64 chase by routing armour:", [(a, round(m, 3), round(g, 3)) for a, m, g in means])
     assert all(x[1] > y[1] and x[2] > y[2] for x, y in zip(means, means[1:])), means
     assert checked >= 200
+
+
+# ─── ED-MB-0170: a chase is a move, and it ends when there is nothing left to follow ──────────────────────────────────────────────────────────
+
+def test_a_chase_follows_a_fleeing_body_and_ends_when_it_is_gone():
+    """`ED-MB-0170`: a unit that chases follows a body that flees; with that body gone it is free to chase another; a unit slower than the runner does
+    not set out. Before the fix the chaser stood still and stayed bound to its first runner for the rest of the bout. Game state: the units' positions
+    after `chase_step`. Falsifier: a chaser that does not move, or one still bound to a runner with no men. Lane: mass_battle."""
+    from engine.dice_engine import draw
+    from modules.mass_battle import rngsource
+    from modules.mass_battle.armies import build_army
+    from modules.mass_battle.battle_loop import chase_step
+
+    def army(faction, *specs):
+        return build_army([dict({'shape': 'Line', 'tier': 3}, **s) for s in specs], faction, faction)
+
+    hunter = army('A', {'troop_type': 'cavalry'})
+    quarry = army('B', {'troop_type': 'levy'}, {'troop_type': 'levy'})
+    chaser, first, second = hunter.units[0], *quarry.units
+    chasing = {}
+
+    def chase(runner, tick):
+        before = chaser.centroid()[0], runner.centroid()[0]
+        chaser.target_atom = runner   # what `run_battle` leaves for the chase site; it clears it again while the chase lasts
+        chase_step(hunter, quarry, tick, chasing)
+        chaser.target_atom = None
+        return chaser.centroid()[0] - before[0], runner.centroid()[0] - before[1]
+
+    with rngsource.using(draw.seeded(draw.H2('ed_mb_0170', 0))):
+        first.routed = True
+        for tick in (1, 2, 3):
+            moved, fled = chase(first, tick)
+            assert fled * first.advance_dir < 0 and moved == pytest.approx(fled), (tick, moved, fled)
+        first.cell_troops = {c: 0.0 for c in first.cell_troops}
+        second.routed = True
+        moved, fled = chase(second, 4)
+        assert fled * second.advance_dir < 0 and moved == pytest.approx(fled), ('a new runner', moved, fled)
+
+        foot, horse = army('A', {'troop_type': 'heavy_infantry', 'instructions': ('pursue',)}), army('B', {'troop_type': 'cavalry'})
+        horse.units[0].routed = True
+        foot.units[0].target_atom = horse.units[0]
+        stood = foot.units[0].centroid(), horse.units[0].centroid()
+        none = {}
+        chase_step(foot, horse, 1, none)
+        assert none == {} and (foot.units[0].centroid(), horse.units[0].centroid()) == stood, 'foot cannot follow horse'

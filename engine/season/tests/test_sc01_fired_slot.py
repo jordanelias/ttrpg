@@ -54,7 +54,7 @@ VENUE = "S"                     # where the Duke stands, inside his seat's scope
 
 
 def _convene(w, d, key="cv", venue=VENUE, via=SEAT):
-    out = _fold(w, d, _act(key, "convene", via=via, subject=venue))
+    out = _fold(w, d, _act(key, "convene", via=via, subject=venue, when=w.tick + 1))       # the season after: these tests turn the seasons over by hand
     assert _kinds(out) == ["date.scheduled"], _kinds(out)
     did, = [k for k, v in w.dates.items() if v.get("venue") == venue and not v.get("fired")]
     return did
@@ -68,7 +68,7 @@ def _next_season_calendar(w, d):
 
 def _sitting(w, d):
     """A convened sitting at `VENUE` that has fired and been witnessed: its date id."""
-    did = _convene(w, d)
+    did = _convene(w, d, key="cv" if w.tick == 0 else f"cv{w.tick}")
     cal = _next_season_calendar(w, d)
     d.witness(mint_token(w, WriteClass.INTERIOR), cal)
     return did
@@ -385,9 +385,9 @@ def test_an_overdue_date_asks_its_bench_on_the_tick_it_fired():
     w.tick = due + 1                                               # the barrier at `due` never ran: the Date is overdue
     cal = d.calendar(mint_token(w, WriteClass.CALENDAR))
     d.witness(mint_token(w, WriteClass.INTERIOR), cal)
-    assert w.dates[did]["fired"] and world_q.fired_tick(w, w.dates[did]) == due + 1 != due
+    assert w.dates[did]["fired"] and world_q.fired_tick(w, w.dates[did]) == (due + 1, 1)
     assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
     assert [(g[0], g[2]) for g in world_q.sittings_before(w, duke)] == [(did, (PARTY,))]
     w2, d2 = _world()
     did2 = _sitting(w2, d2)
-    assert world_q.fired_tick(w2, w2.dates[did2]) == w2.dates[did2]["due_at"]
+    assert world_q.fired_tick(w2, w2.dates[did2]) == (w2.dates[did2]["due_at"], 1)

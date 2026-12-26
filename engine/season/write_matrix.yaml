@@ -89,7 +89,7 @@ rows:
     steps:   []
     class:   "—"
     social:  "false"
-    by:      "B09.01: the value a claim was DEPOSITED at, seated by WITNESS's deposit (a `Claim`'s construction) and written NOWHERE in play: no step, so the gate refuses any write. A claim's fade is computed where it is read, `state/ledgers.py::present_confidence(confidence, when, tick, decay)` (`Fixtures claim_decay_per_season`), so no Event marks it and MATTER no longer walks ledgers (W2/H-40's clock, #353 :864, retired as a write)"
+    by:      "B09.01: the value a claim was DEPOSITED at, seated by WITNESS's deposit (a `Claim`'s construction) and written NOWHERE in play: no step, so the gate refuses any write. A claim's fade is computed where it is read, `state/ledgers.py::present_confidence(confidence, when, tick, decay)` (`Fixtures claim_decay_per_season`), so no Event marks it and MATTER no longer walks ledgers (W2/H-40's clock, #353 :870, retired as a write)"
     emits:   "—"
   - kind:    "ConveningCondition"
     field:   "attached"
@@ -98,6 +98,22 @@ rows:
     social:  "false"
     by:      "DR-3"
     emits:   "`condition.attached`"
+  - kind:    "Booking"
+    field:   "day"
+    steps:   [RES]
+    class:   "ACTS"
+    social:  "false"
+    by:      "v17 M.D3: a meeting put off to another day (`World.booked`), written by RESOLVE as it carries out the answer and taken away by `loop/calendar.py::fall_due` on its day. Not social: the agreement was the two persons'; this is the day it falls on."
+    emits:   "—"
+    unproduced: "H-2349: no verb writes it. An answer is not an act: it is given at the end of DELIBERATE and `approach.deferred` (`rosters.yaml: fold_kinds`) says it was."
+  - kind:    "Letter"
+    field:   "until"
+    steps:   [WIT]
+    class:   "INTERIOR"
+    social:  "false"
+    by:      "v17 M.D2: what is written and not yet read (`World.under_way`), put there and taken out by `loop/post.py`, WITNESS's own half"
+    emits:   "—"
+    unproduced: "H-2340: no verb writes it. The act of writing is the Event; what is on its way is when each reader's claim of it falls due."
   - kind:    "Date"
     field:   "due_at"
     steps:   [RES]
@@ -311,19 +327,15 @@ rows:
     # -- "the declaration is stale; delete it" -- which is exactly what caught this the moment
     # `march`'s row was added, rather than trusting the plan's own note that this step was owed.
   - kind:    "Person"
-    field:   "travel_leg"
-    steps:   [MAT, RES, ENC]
-    # ⚠ `ENC` ADDED AT v9 IN-13 (#453 §10.4 step 8, THE ARRIVAL), ON M4's PRECEDENT for `(Person,
-    # body)`/`(Person, stance)` above: a won or unopposed `march` relocates its army at ENCOUNTER,
-    # where the field is decided, through `move`'s one journey body (`_relocate`), which appends the
-    # destination to every arriving claimant's leg. `class:` is unchanged (ENCOUNTER shares
-    # RESOLVE's write class).
-    class:   "MATTER/ACTS"
+    field:   "under_way"
+    # What a person is in the middle of (`state/carriers.py::Underway`). v17 M.D8: long work, which emits nothing: it is known by what it makes, on its last day, and one that ends early by what ended it.
+    # M.D1: a journey, written at RESOLVE by the act that begins it, and by `loop/calendar.py::arrivals` on the day it ends, in RESOLVE's class: the end of that act.
+    # M.D7: `ENC`: an army sets out, stands on its field and sits down before a place at ENCOUNTER (`loop/encounter.py`), where its march is fought. `class:` is unchanged.
+    steps:   [RES, ENC]
+    class:   "ACTS"
     social:  "false"
-    by:      "DR-1, D10 — see §D4. ⚠ THE `MAT` STEP GAINED ITS WRITER AT PLAN POSITION `19c` (2026-09-30): `loop/matter.py`'s travel pass ends every leg at the next MATTER, so `decision/budget.py`'s distance penalty is a cost of the season travelled in and not, as it was, of every season after. `travel.ended` is that write's emission (`H-12`: MATTER emits per write, and `travel.moved` would report a move that did not happen)"
-    # B12b.11 (`16_PESSIMIST_WR_A` edit 7): `travel.delayed` is the Partial of the road's draw (`road_hazard` on) -- a traveller SPENT, his leg not ended this barrier. It is an
-    # Event with no write (the list is left as it is), caused by the `travel.moved` that laid the leg; `(Person, body)`'s emission is unchanged.
-    emits:   "`travel.moved` · `travel.ended` · `travel.delayed`"
+    by:      "v17 M.D8 (14_days_design.md, X4), M.D1: long work by `loop/effects_shared.py::set_under_way`; a journey by `loop/effects_migration.py::_set_out` and `loop/calendar.py::arrivals`"
+    emits:   "`travel.set_out` · `travel.moved` · `residence.changed` · `travel.turned_back`"
   - kind:    "Person"
     field:   "weight"
     steps:   [MAT, CEN]
@@ -471,7 +483,7 @@ rows:
     steps:   [RES, ENC]
     # ⚠ `ENC` ADDED AT v9 IN-13 (the arrival): a won or unopposed `march` opens each arriving
     # claimant's `contain` on the destination at ENCOUNTER (`_relocate`, under the gate's `muster`
-    # basis). M4's precedent, as `(Person, travel_leg)` above; `class:` unchanged.
+    # basis). M4's precedent; `class:` unchanged.
     class:   "ACTS"
     social:  "true"
     by:      "DR-2 — `confer`, `commit`, `oblige`, `tie`"

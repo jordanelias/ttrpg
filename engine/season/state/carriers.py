@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Mapping, NamedTuple, Optional
 
-from ..data import rosters
+from ..data.days import MET, WROTE
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import MATRIX
 from ..data.rosters import (
@@ -286,6 +286,9 @@ class Event:
     causes: list[str]
     emitted_at: int
     degree: Optional[str] = None
+    # v17 M.C: THE DAY OF THE SEASON IT HAPPENED ON (`data/days.py`), beside `emitted_at`, its season; 0 says none was given. Stamped by the driver, which holds the
+    # current day; every claim the Event deposits carries it (`Claim.lap`), and `World.content_hash` folds it. KEYWORD-ONLY: every construction before it is positional.
+    day: int = field(default=0, kw_only=True)
     # `W-B`. WHAT THE FOLD READ TO REACH THIS EVENT -- a tuple of `Observation`, the same triple a
     # `Claim` carries, which is what `Observation`'s own docstring says it is: *"an Observation is
     # what a Claim would be if the reader wrote one."*
@@ -365,10 +368,11 @@ class Claim:
     that predates the tick reads as lap 0 — which is exactly what a claim from the one-pass loop
     WAS. The generalisation is therefore exact at `R = 1`: `since == (tick - 1, 0)` selects the
     same claims `c.when == w.tick - 1` did.
-    ⚠ AND NO OTHER CARRIER GETS ONE (`D-21`, and U2's falsifier (d)). The lap index is a DRIVER
-    LOCAL — `SeasonDriver.lap` — because it is a fact about where the loop is, not about any
-    thing in the world. A `lap` on `Act` or `Event` would make it world state and put a fourth
-    clock in the model."""
+    ⚠ v17 M.C: `lap` HOLDS THE DAY (`data/days.py`) OF THE EVENT THE CLAIM CAME FROM, so every claim one
+    Event gives one person carries one day, which is what a ledger pairs two claims of one Event on
+    (`person_q._seen_index`). Below 0 is a claim laid down when the world was built (`boot/realm.py`), never a day.
+    ⚠ NO CARRIER HOLDS THE LAP INDEX (`D-21`): it is `SeasonDriver.lap`, a driver local, as the current day is
+    (`SeasonDriver.day`). `Act`, `Scene` and `Event` store the day they happened on, which nothing advances."""
     id: str
     holder: str
     subject: str
@@ -402,7 +406,7 @@ class Claim:
     # when the claim records HIS OWN act, else `None`. WITNESS stamps it only where the witness is
     # the actor (`loop/witness.py`, `pid == act.actor`) on the event-kind, `obs`, `seen` and content
     # deposits, never on a told copy: a person always knows his own act, so it leaks nothing a
-    # channel withholds. Its one reader in game code is `queries/world_q.py::attention_key`, which
+    # channel withholds. Its readers in game code are `queries/person_q.py::news_since` (v17 M.D3) and `queries/world_q.py::attention_key`, which
     # sorts the echo of his own deed last -- it is not news (`harness/soak.py` serialises it). Not
     # `person_q.deed_doer`, which infers the DOER OF ANOTHER'S deed from `seen.who`; this field is only
     # the holder's own id on his own act's deposits. KEYWORD-ONLY, default `None`: every other
@@ -676,6 +680,17 @@ class Candidate:
     operands: dict = field(default_factory=dict)
 
 
+class Asked(NamedTuple):
+    """v17 M.D3: WHOM A MEETING ASKED FOR A DAY, AND WHAT THEY SAID (`data/days.py`: `YES`, `NO`, `LATER`), settled as DELIBERATE ends. `when` is the `(season, day)` the two
+    meet, `None` on a no, and `days` how many running days they need; `at` the settlement both stood in. `acts` is all that was to be done in a meeting put off: its Scene keeps the asking alone, since nothing else has happened yet."""
+    who: str
+    said: str
+    when: Optional[tuple] = None
+    days: int = 1
+    at: Optional[str] = None
+    acts: tuple = ()
+
+
 @dataclass
 class Scene:
     """THE BUDGETED UNIT. Ruled by Jordan, 2026-09-02: *"5 scenes for a character to play per
@@ -691,9 +706,8 @@ class Scene:
     is exactly the triage the budget exists to create. The noun changes; the spray argument does
     not.
 
-    A scene filling more than one interaction slot (`slots`) costs more than one scene action
-    (`H-77`, swept). Both that cost and the interactions bound are FIXTURES and register rows --
-    Jordan ruled the UNIT and the NUMBER and ruled neither of these.
+    v17 M.C: A SCENE TAKES DAYS (`day`, `days`), and spends one of the five meetings its actor may start (`met`) or his written pieces (`wrote`), or neither. Up to
+    `interactions_per_scene` things done in one meeting spend one (R11, X1).
 
     ⚠ LAYER 1 DEPARTURE, NAMED HERE (B4's third disposition; C3-C16): `04` §B.9's `Scene` record is `(id, person, occasion, place,
     interactions)` and has no `decided`. `decided` is not in it and `04` is not edited. Its one reader is `harness/chronicle.py`
@@ -723,15 +737,11 @@ class Scene:
     # nothing here reads a scene's place; `place_of(w, event)` already answers that question from
     # the Event. Adding it to match a type signature would be the defect the idiom names.
     occasion: Optional["Question"] = None
+    day: int = 0           # v17 M.C: the first day it takes (`data/days.py`), given at DELIBERATE's release; 0 before it
+    days: int = 0          # v17 M.C: how many days it takes, 0 for what is written
+    asked: Optional[Asked] = None      # v17 M.D3: whose day it asked for and what they said; `None` where nobody was asked. Kept here for the fold, which carries the answer out
     decided: str = ""      # the deciding term of the Scene's first act; the docstring names it (a Layer 1 departure)
     forgone: tuple = ()    # `((verb, subject, margin), ...)`: what his scruple struck that he ranked above his lead act; the docstring names it
-
-    # roster-exempt: MECHANISM. `PLAIN_COST` is the DEFINITION OF THE UNIT -- one ordinary scene
-    # is one scene action -- not a tunable value. `H-77` tunes what an EXTENDED scene costs
-    # relative to it, and a "cost" whose base was itself variable would make the budget's units
-    # undefined. Named rather than inlined because §42.2.1's rule is that no bare literal sits in
-    # a body, and because naming it is what makes the distinction from `extended_cost` visible.
-    PLAIN_COST = 1
 
     @property
     def slots(self) -> int:
@@ -742,40 +752,31 @@ class Scene:
         deliberate.py::_drop_what_was_already_done`) cannot leave it stale."""
         return sum(1 + effort_of(a) for a in self.acts)
 
-    def cost(self, extended_cost: int) -> int:
-        """Scene actions this scene spends: 0 when it carries acts and every act's verb is in `rosters.MANAGEMENT_ORDERS` (B34.10, A-104: a management order
-        is no scene; the roster is read HERE, at call time, by the one price owner, and no caller passes anything; it ships empty, so nothing is free at control);
-        else `extended_cost` when it fills more than one slot, else `PLAIN_COST`. PRICED FROM THE SLOTS (CP-T01-05), not from a flag a
-        caller sets: a scene's price is what it carries, so a play-surface callback returning one effort-2 act pays for three slots. B12b.04: PLUS each act's `leg` points beyond
-        the first (`leg_of`), so a journey the chooser priced (`route_pricing` `on`) costs its leg from the scene budget.
-        THE ONE PRICE OWNER: no caller computes a price of its own."""
-        orders = rosters.MANAGEMENT_ORDERS
-        if orders and self.acts and all(a.verb in orders for a in self.acts):
-            return 0
-        base = extended_cost if self.slots > 1 else self.PLAIN_COST
-        return base + sum(leg_of(a) - 1 for a in self.acts)       # B12b.04: a journey's legs beyond the first point; no act carries one while `route_pricing` is `off`
+    @property
+    def met(self) -> int:
+        """v17 M.C: the meetings it spends of the five its actor may start: one, however much is done in it, where any act of it is one (`Act.form`), else none."""
+        return int(any(a.form == MET for a in self.acts))
+
+    @property
+    def wrote(self) -> int:
+        """v17 M.C: the written pieces it spends of his five: one per act that is one. An order and a first reply are none."""
+        return sum(1 for a in self.acts if a.form == WROTE)
+
+    @property
+    def spends(self) -> dict:
+        """v17 M.C: what it spends of his two fives, `{form: n}`, a form it spends none of left out."""
+        return {form: n for form, n in ((MET, self.met), (WROTE, self.wrote)) if n}
 
 
 EFFORT = "effort"       # the payload key (`Candidate.operands` -> `Act.payload`) `effort_of` reads and `decision/choose.py` forms
 
 
-LEG = "leg"             # the payload key (`Candidate.operands` -> `Act.payload`) `leg_of` reads and `decision/choose.py::pack_scenes` forms (B12b.04)
+PUT_OFF = "later"       # v17 M.D5: the payload key of an order put off, which `put_off` reads and `decision/choose.py::pack_scenes` sets
 
 
-def leg_of(act: "Act") -> int:
-    """B12b.04 (CP-T10-01): the SCENE POINTS a journey act costs, `1` when it carries no `leg` (today's price: one point). `decision/choose.py::pack_scenes`
-    stamps it, from `data/geography.py::leg_price`, on a `move` or `migrate` it priced under `route_pricing` `on`; `Scene.cost` adds its points beyond
-    the first. A `leg` that is not a whole number of at least 1 is REFUSED, as `effort_of` refuses a negative effort: a price below a point would
-    pay the person back budget he did not spend."""
-    payload = act.payload if isinstance(act.payload, dict) else {}
-    n = payload.get(LEG)
-    if n is None:
-        return 1
-    if isinstance(n, bool) or not isinstance(n, int) or n < 1:
-        raise Forbidden(f"act {act.id!r} carries leg {n!r}", "B12b.04",
-                        needs="`leg` a whole number of scene points, at least 1",
-                        law="a journey costs `max(1, ceil(cost / leg_unit))` scene points (`geography.leg_price`); a fraction or a price under one point would refund budget")
-    return n
+def put_off(payload: Any) -> bool:
+    """v17 M.D5: is this no obedience yet, but word sent back that the order waits?"""
+    return isinstance(payload, dict) and bool(payload.get(PUT_OFF))
 
 
 def effort_of(act: "Act") -> int:
@@ -811,6 +812,13 @@ class Act:
     # it flattens scenes into the produced list, so a caller that returns bare Acts (the
     # pre-`W17` accounting, still lawful under `as_scenes`) simply has none.
     scene: Optional[str] = None
+    # v17 M.C: THE DAY OF THE SEASON IT IS DONE ON (`data/days.py`), its Scene's, stamped beside `scene` at DELIBERATE's release; the fold's order reads it first. 0: a
+    # hand-built act given none. KEYWORD-ONLY.
+    day: int = field(default=0, kw_only=True)
+    # v17 M.C: WHAT IT IS, FOR WHAT ITS DOER MAY STILL DO (`data/verbs.py::Reach`: a meeting, a written piece, an order, ...), stamped at DELIBERATE's release; "" before it. KEYWORD-ONLY.
+    form: str = field(default="", kw_only=True)
+    # v17 M.D2: WHOM A PIECE IN WRITING IS SENT TO, stamped with its `form`: a seat's letter goes to whoever sat in it as the stretch opened (`queries/world_q.py::other_party`). `None` for any other act.
+    sent_to: Optional[str] = field(default=None, kw_only=True)
     # THE SEAT EXERCISED. `04 §B.9`: `Act := (id, actor : PersonId, via : SeatId?, ...)`, and
     # `04:120` (AX-1): *"only a person acts ... a seat enters through `Act.via`"*. An office id, or
     # `None` for a person acting as themselves. It is what `_eligible`'s `remit:` branch, `_req_revoke`,
@@ -842,6 +850,23 @@ class Act:
         # folded, and a hand-built Act carrying one must reach that refusal to be observed.
         if self.via is not None:
             self.via = SeatId(self.via)
+
+
+@dataclass(frozen=True)
+class Underway:
+    """v17 M.D8 and M.D1: WHAT A PERSON IS IN THE MIDDLE OF, long work or a journey, one at most (`Person.under_way`). Days are `(season, day)` (`data/days.py`).
+
+    On a road he stands nowhere: he has no live `contain` edge, nobody meets him, and he is asked nothing until it ends (`loop/calendar.py::arrivals`).
+    Long work is folded ONCE, on its last day, by the effect its verb has always had; a watch on its first, since how well he watches decides what he sees. Replaced whole, never edited."""
+    act: Act                    # what began it
+    place: Optional[str]        # the rung it holds him in; `None` on a road
+    origin: Optional[str]       # where he stood when it began
+    begun: tuple
+    until: tuple                # its last day
+    why: tuple = ()             # the Events that occasioned it: its Scene is not saved with the world, and its own Events cite them on its last day
+    to: Optional[str] = None    # M.D1, a journey's: the rung he is going to; `until` is the day he is there
+    by: tuple = ()              # the settlements his road goes through, the last one's own included
+    settles: bool = False       # he goes to live there, and not to visit (`migrate`)
 
 
 # S27: FIVE STRATA. movement / binding decisions / contested physical / uncontested material / social
@@ -890,6 +915,22 @@ def in_custody(tenures) -> bool:
     return any(t.kind == DETAIN_KIND and t.live for t in tenures)
 
 
+@dataclass(frozen=True)
+class Letter:
+    """v17 M.D2: SOMETHING WRITTEN THAT IS STILL ON ITS WAY (`World.under_way`; `loop/post.py` puts it there and takes it out): the news of `event`, to a person, or, for a proclaimed
+    document, to the people of a `place`. `begun` and `until` are `(season, day)`; `channel` is how its reader comes to know. `about`: a letter coming back, and whom it did not find.
+    `lost`: no road could take it. `taken`: the Record it is, where its reader is an enemy who took it on the road and not whom it was for (`loop/witness.py::letter_taker`)."""
+    event: str
+    to: str
+    channel: str
+    begun: tuple
+    until: tuple
+    place: bool = False
+    about: Optional[str] = None
+    lost: bool = False
+    taken: Optional[str] = None
+
+
 @dataclass
 class Person:
     """S9. A COHORT IS A PERSON AT weight > 1. ONE CLASS (S9.1)."""
@@ -902,10 +943,10 @@ class Person:
     # A belief is a `commit` to an OUGHT, not a field (`04:179` / `04:980`, PART D row 44): `Person`
     # carries no `beliefs`.
     ledger: list[Claim] = field(default_factory=list)
-    # Part D carries `(Person, body)` and `(Person, travel_leg)`; a row naming a field the class lacks is
-    # the `(Record, held_by)` defect (see `matrix_rows_without_a_field`). `budget` reads both, person-side, which is PLAN §3.3's
-    # smaller amendment: a Person owns every Tenure whose subject they are, so office-holding,
-    # body and travel are all the person's own state and `sense()` keeps §18.2's "the ONE".
+    # Part D carries `(Person, body)`; a row naming a field the class lacks is
+    # the `(Record, held_by)` defect (see `matrix_rows_without_a_field`). `budget` reads it, person-side, which is PLAN §3.3's
+    # smaller amendment: a Person owns every Tenure whose subject they are, so office-holding
+    # and body are the person's own state and `sense()` keeps §18.2's "the ONE".
     # `condition_scale`, not a literal 1000: a person at full body is at the top of the same
     # fixed-point scale `Site.condition` uses, which is what `H-38` closing on "`Site.condition`
     # is the model" MEANS. A bare 1000 here would be a second, silent copy of that scale — the
@@ -986,7 +1027,9 @@ class Person:
     # (`data/cast.py::manner_offset_of`), written at build only (`write_matrix.yaml`'s `Person.manner_offset` row has no step), and EMPTY where unauthored: an axis nobody
     # holds is absent, never 0.0. ONE READER: `queries/person_q.py::projected_axes` adds it to the projected axis; the refusal gate asks for the projection without it.
     manner_offset: Mapping[str, float] = field(default_factory=dict)
-    travel_leg: list[str] = field(default_factory=list)
+    # v17 M.D8, M.D1: what he is in the middle of (`Underway`), across the season's end: long work, written by `loop/effects_shared.py::set_under_way` (`queries/world_q.py::at_work` reads whether it still holds
+    # him), or a journey, written by the act that begins it and by `loop/calendar.py::arrivals`, which ends it.
+    under_way: Optional[Underway] = None
     # ⚠ THE TENURE STORE IS HERE, as `Tenure`'s OWN DOCSTRING says: "S15 -- THE ONE EDGE. Owned by its
     # SUBJECT (S15.1)." The person-side readers of it (`person_side_eligible`, `questions_for`) take no
     # `World`, which a flat world list would make UNSATISFIABLE and would make them non-decision functions taking a
@@ -1040,7 +1083,6 @@ class PersonInterior:
     body: int
     thread_sensitivity: Optional[int]
     stance: tuple
-    travel_leg: tuple
     tenures: tuple
     ledger: tuple
     weight: int = 1       # S9: a cohort is a Person at weight > 1; a chooser's callback may ask (harness/probes.py P21)
@@ -1073,7 +1115,7 @@ def interior_of(p: Person, tick: int, claim_decay: int) -> PersonInterior:
     return PersonInterior(
         p.id, p.name, frozen(p.capability), frozen(p.pursuits), frozen(p.conviction), frozen(p.scar),
         frozen(p.attributes), frozen(p.manner_offset),
-        p.body, p.thread_sensitivity, tuple(p.stance), tuple(p.travel_leg), tuple(p.tenures), tuple(p.ledger),
+        p.body, p.thread_sensitivity, tuple(p.stance), tuple(p.tenures), tuple(p.ledger),
         p.weight, p.heritage, tick, claim_decay)
 
 

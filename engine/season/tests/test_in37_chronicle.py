@@ -317,7 +317,7 @@ def test_a_graded_loss_that_writes_counts_and_a_refusal_that_writes_nothing_does
     loss = NS(id="el", kind="field.lost", causes=["loss"], changes=[_rc("p2", "body")])   # ARC_WORLD
     refusal = NS(id="er", kind="act.refused", causes=["refusal"], changes=[])
     noise = NS(id="en", kind="claim.deposited", causes=["noise"],
-               changes=[_rc("p3", "claim_ledger"), _rc("p3", "travel_leg")])   # neither is on a roster
+               changes=[_rc("p3", "claim_ledger"), _rc("p3", "under_way")])   # neither is on a roster
     log = [loss, refusal, noise]
     act_of = {e.id: NS(id=e.causes[0], actor=f"p{i + 1}", verb="fight") for i, e in enumerate(log)}
     assert ("Person", "body") in ARC.ARC_WORLD and ("Person", "claim_ledger") not in ARC.ARC_WORLD

@@ -66,7 +66,7 @@ from ..queries.world_q import WorldReader
 from ..queries.world_q import occasioned_by, questions_for
 from ..seam import combat_degree, contest, degree_ladder, degree_of, party_degree
 from ..state.carriers import (
-    Act, Claim, Event, Office, Person, Proposition, Question, Record, Scene, Sensation, Site, StateChange, Tenure, View,
+    Act, Candidate, Claim, Event, Office, Person, Proposition, Question, Record, Scene, Sensation, Site, StateChange, Tenure, View,
 )
 from ..state.ids import H, ROOT, draw_factory
 from ..state.ledgers import present_confidence
@@ -228,7 +228,7 @@ def test_d5_the_budget_is_the_persons_choice_not_an_engine_truncation():
     assert "w" not in sig.parameters and "world" not in sig.parameters
     w = _w()
     def over(p, v, s, ask_budget):
-        return [P.Act_(w, p, f"v{i}") for i in range(ask_budget() + 2)] if p.id == "p_low" else []
+        return [Act(f"a_{i}", p.id, "tie", payload={"subject": f"p_{i}", "to": f"p_{i}"}) for i in range(ask_budget() + 2)] if p.id == "p_low" else []     # v17 M.C: the count is of meetings
     with pytest.raises(Forbidden):
         P._run(w, over)
 
@@ -604,7 +604,8 @@ def test_event_never_grows_a_target_or_an_actor():
     # `undecided`). Neither attribution nor recipiency -- it names no doer and no addressee; it splits the
     # scene's outcome (the class `degree` holds for the act) by party. [ASSUMPTION; medium; Jordan to
     # correct; revert: the field and the Observation]
-    assert fields == {"id", "kind", "changes", "causes", "emitted_at", "degree", "observed", "ending"}
+    # v17 M.C MOVED IT BY ONE MORE: `day`, when in its season it happened. It names nobody either.
+    assert fields == {"id", "kind", "changes", "causes", "emitted_at", "degree", "observed", "ending", "day"}
 
 
 def test_causes_is_never_empty():
@@ -965,7 +966,7 @@ def test_r3_choose_asks_its_own_budget():
         "a budget of 0 deletes a person from the season silently")
     assert legged in asked and asked[legged] < base, (
         f"the person with a lowered body was asked {asked.get(legged)!r} against the base {base} "
-        f"({asked}) — `budget` is ignoring `p` again, which is #353 :912-913's 'a wounded duke "
+        f"({asked}) — `budget` is ignoring `p` again, which is #353 :921-922's 'a wounded duke "
         "gets fewer acts than a healthy one' unmet. This assertion is the falsifier for W5's "
         "person-side budget.")
     assert any(n == base for pid, n in asked.items() if pid != legged), (
@@ -1018,10 +1019,6 @@ def test_w5_budget_moves_with_the_persons_own_state_in_the_ruled_directions():
     assert decision.budget(p, v, k, fx) < lower, "the narrowing is not monotone across bands"
     assert decision.budget(p, v, k, fx) >= 1, "a dying person must still get one scene, not zero"
     p.body = was
-
-    # travel: a leg spent this season.
-    p.travel_leg = ["leg_a"]
-    assert decision.budget(p, v, k, fx) < base, "a travel leg did not lower the budget"
 
 
 def test_r4_the_l1_actor_identity_is_checked():
@@ -1326,7 +1323,7 @@ def test_w0_the_checker_fails_on_an_absent_row_with_no_cite():
     is not a refusal, it is an omission wearing one."""
     reg = REG.load()
     target = next(r for r in reg["rows"] if r["grade"] == "absent")
-    target["cite"] = "PLAN.md §3.1 -- test 4, precedent: #353 :927-930"
+    target["cite"] = "PLAN.md §3.1 -- test 4, precedent: #353 :943-946"
     assert not [b for b in REG.rule_G6(reg) if b.startswith(target["id"] + ":")], (
         "a cited absent row still failed G6")
     target["cite"] = "   "
@@ -2735,8 +2732,10 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # defiance given up at 0.0 on the defiance's three axes, so neither is judged as the act it failed to be.
     # ⚠ RE-RECORDED AT R04.c3 (B28.33's kind), THE SAME TRIPWIRE FIRED AS DESIGNED: `citation.lapsed` is a single-emitter kind (`open_case`, read at WITNESS) and the pass authors its
     # `deed:` cells on `open_case`'s three celled axes ([ASSUMPTION; medium]): a summons let lapse judged lightly against the party, at `challenge.declined`'s 0.3, so he is not judged as the case's opener.
+    # ⚠ RE-RECORDED AT v17 M.D5, THE SAME TRIPWIRE FIRED AS DESIGNED: `compliance.deferred` is a single-emitter kind (a `comply` put off) and the item authors its `deed:` cells at 0.0
+    # ([ASSUMPTION; Jordan to correct]): word that an order waits is neither obedience nor defiance, so nobody is judged by `comply`'s own lean for sending it.
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
-        "compliance.failed", "defiance.failed", "citation.lapsed",
+        "compliance.deferred", "compliance.failed", "defiance.failed", "citation.lapsed",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
         "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined", "exchange.declined"}, (
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
@@ -2860,11 +2859,10 @@ def test_w5_every_new_assumption_rows_sweep_is_actually_executed():
     pp = next(iter(w.persons.values()))
     fx = w.fixtures
     pp.body = 0
-    pp.travel_leg = ["a"] * 20
     # The View length is arbitrary: the assertion is on `max(1, b)`, which is independent of
     # the View's length (the control pair that once shared this length was deleted by B43.01).
     # [JUSTIFIED: the floor assertion ignores the View's length]
-    assert decision.budget(pp, View(pp.id, [], 12), fx.get("scene_budget"), fx) == 1, (
+    assert decision.budget(pp, View(pp.id, [], 12), 1, fx) == 1, (
         "the floor of 1 never fires — `max(1, b)` is unreachable, so H-70's stated floor is "
         "declared and untested")
 
@@ -2891,7 +2889,7 @@ def test_w17_the_budget_bounds_scenes_and_the_interaction_bound_is_separate():
             if p.id != "p_king":
                 return []
             return [Scene(f"s{i}", p.id,
-                            [P.Act_(w, p, "speak", key=f"{i}.{j}") for j in range(per)])
+                            [P.Act_(w, p, "tie", key=f"{i}.{j}") for j in range(per)])      # a meeting: what one of the five is spent on
                     for i in range(n)]
         return choose
 
@@ -2919,12 +2917,8 @@ def test_w17_the_budget_bounds_scenes_and_the_interaction_bound_is_separate():
     assert "scene" in str(over.value).lower(), f"the message lost its unit: {over.value}"
 
     # ---- and the SAME NUMBER of interactions, packed into a lawful number of scenes, PASSES ----
-    # ⚠ AT `extended_scene_cost` 1, H-77's control arm (CP-T01-05): `Scene.cost` prices a scene from the
-    # interaction slots it fills, not from the caller's `extended` flag, so these `b` multi-interaction
-    # scenes cost `b x 2` at the shipped extended cost of 2 and are refused for the BUDGET. This arm is about
-    # the INTERACTION bound being separate from the scene count, which the control cost isolates.
-    SeasonDriver(_1p(P.tiny_world(DEFAULT_FIXTURES.sweep("extended_scene_cost", 1)))).season(
-        _once(scenes(b, cap)), None)   # must not raise
+    # v17 M.C (R11): what is done in one meeting spends one of the five, so this is lawful as shipped.
+    SeasonDriver(_1p(_w())).season(_once(scenes(b, cap)), None)   # must not raise
     assert b * cap > b + 1, (
         f"the fixture cannot demonstrate the ruling: {b} scenes x {cap} interactions is not more "
         f"than the {b + 1} acts the first arm refused, so 'more interactions, fewer scenes' is "
@@ -2948,10 +2942,7 @@ def test_w17_the_interaction_bound_flips_across_its_sweep_and_the_flip_is_printe
     that does not move between `3` and `unbounded` is a verdict this bound was never deciding."""
     def run_at(bound):
         w = _w()
-        # `extended_scene_cost` 1 (H-77's control): the scene is priced from its slots (CP-T01-05), so at the
-        # shipped cost of 2 this 4-interaction scene would be refused for the BUDGET before the bound under
-        # test is read; the control cost leaves the interaction bound the only thing the sweep moves.
-        w.fixtures = w.fixtures.sweep("interactions_per_scene", bound).sweep("extended_scene_cost", 1)
+        w.fixtures = w.fixtures.sweep("interactions_per_scene", bound)
         def choose(p, v, s, ask_budget):
             return ([Scene("s0", p.id, [P.Act_(w, p, "speak", key=str(j)) for j in range(4)])]
                     if p.id == "p_king" else [])
@@ -2979,72 +2970,22 @@ def test_w17_the_interaction_bound_flips_across_its_sweep_and_the_flip_is_printe
     assert flipped, "the sweep does not move the verdict — H-76 would be declared and inert"
 
 
-def test_w17_the_packing_rule_and_the_extended_cost_are_both_live():
-    """`H-78` and `H-77`, and both existed as declared-but-dead before the W17 adversarial pass.
+def test_w17_the_packing_rule_is_live():
+    """`H-78`: which things share one meeting is a rule with three arms, and each packs one set of candidates differently (v17 M.C).
 
-    ⚠ `H-77` WAS INERT AND PASSED `R2` ANYWAY. Nothing priced a scene by what it carried, so
-    `Scene.cost()` returned 1 at every sweep point and the row's declared `1 · 2 · 3` could not
-    move any verdict — a row satisfying the injectable rule by being WRITTEN, which is exactly the
-    laundering `R2` exists to stop. A scene carrying more than one interaction slot is the extended
-    one (`Scene.cost` prices it from its `slots`), which is what the word means.
-
-    ⚠ `H-78` WAS A COMMENT. `make_chooser` packed scenes greedily in score order with no row, and
-    that decides how many interactions a season produces at all — `greedy` gives a five-scene
-    person up to fifteen, `one_per_scene` gives five. No probe VERDICT observes that, which is why
-    the "zero probe flips" control could not see it; the counter that moves is the act count, and
-    this asserts it."""
-    w = _w()
-    fx = w.fixtures
-    p = next(iter(w.persons.values()))
-    pr = Proposition("pr_pk", "OUGHT", "rec_writ", "x", True, 0)
-    w.propositions[pr.id] = pr
-    w.add_tenure(Tenure("t_pk", p.id, pr.id, "commit", since=0))
-    # ⚠ A MULTI-REFERENT QUESTION, DELIBERATELY. With ONE referent every candidate shares a
-    # subject, so `by_subject` is a no-op and is indistinguishable from `greedy` — correctly, but
-    # then the sweep cannot tell the two arms apart and would report a real rule as inert. The
-    # produced Q4 question carries one referent, so this builds a wider one.
-    assert len(questions_for(w, p)[0].referents) == 1, "the fixture changed; re-check the setup"
-    q = Question("q_pack", "need", ("rec_writ", "S", "p_low"))
-    v = View(p.id, [], fx.get("view_k"), q)
+    Two people, three things to do with each, and the order taken from him: `greedy` meets each once and does all three there; `one_per_scene` lets nothing join, so the
+    five meetings run out before the sixth thing; `by_subject` takes what shares a subject together, so it meets them in another order."""
+    fx = DEFAULT_FIXTURES
+    verbs = ("tie", "covenant", "argue")
+    cands = [Candidate(v, f"t_{n}_{q}", {"to": q}) for n, v in enumerate(verbs) for q in ("p_x", "p_y")]
+    cands[-1] = Candidate("argue", "t_0_p_x", {"to": "p_y"})          # about what the first is about, with the other person
     mint = lambda a, b, c: f"{a}:{b}:{c}"
-
-    # ---- H-78: the rule changes how many interactions a season produces. ----
-    counts, shapes, grouping = {}, {}, {}
-    for rule in sorted(SCENE_PACKING_RULES):
-        # `U4`: tau=0 is the ARGMAX control. These arms measure PACKING, so the choice must
-        # not be sampled or the shape they compare moves for a reason they do not name.
-        f2 = fx.sweep("scene_packing_rule", rule).sweep("choice_temperature", 0)
-        scenes = make_chooser(f2, mint)(p, v, Sensation(), lambda: 5)
-        counts[rule] = sum(len(sc.acts) for sc in scenes)
-        shapes[rule] = [len(sc.acts) for sc in scenes]
-        # ⚠ THE GROUPING, NOT THE SHAPE. `by_subject` and `greedy` produce the same SHAPE
-        # whenever every scene fills to the bound — only WHICH interactions share a scene
-        # differs, which is the whole of what H-78 decides. Comparing `[3,3,3]` to `[3,3,3]`
-        # would report two different rules as one arm.
-        grouping[rule] = tuple(tuple(a.verb for a in sc.acts) for sc in scenes)
-    print(f"\n  H-78 packing sweep (budget 5): shapes={shapes}")
-    print(f"    greedy      groups: {grouping['greedy']}")
-    print(f"    by_subject  groups: {grouping['by_subject']}")
-    assert counts["one_per_scene"] < counts["greedy"], (
-        f"packing does not change the interaction count: {counts} — H-78 would be declared and "
-        "inert, and the 'zero probe flips' control cannot observe it either")
-    assert len(set(grouping.values())) == 3, (
-        f"two of H-78's three rules group interactions identically, so one is not an arm: "
-        f"{ {r: g for r, g in grouping.items()} }")
-
-    # ---- H-77: `extended` is set, so the cost sweep can move the budget. ----
-    f_greedy = fx.sweep("scene_packing_rule", "greedy").sweep("choice_temperature", 0)
-    scenes = make_chooser(f_greedy, mint)(p, v, Sensation(), lambda: 5)
-    multi = [sc for sc in scenes if len(sc.acts) > 1]
-    assert multi, f"no scene carries more than one interaction: {shapes} — `extended` can never " \
-                  "be True and H-77's sweep is inert whatever the row says"
-    assert all(sc.slots > 1 and sc.cost(2) == 2 for sc in multi), \
-        "a multi-interaction scene is not priced as the extended one"
-    spend = {c: sum(sc.cost(c) for sc in scenes) for c in (1, 2, 3)}
-    print(f"  H-77 cost sweep — total spend at extended_scene_cost 1/2/3: {spend}")
-    assert len(set(spend.values())) == 3, (
-        f"the extended-scene cost does not change what a season spends: {spend}. The row declares "
-        "a three-point sweep and would pass R2 while being unexecutable.")
+    got = {rule: tuple(tuple((a.verb, a.payload["to"]) for a in sc.acts)
+                       for sc in decision.choose.pack_scenes(Person("p_a"), list(cands), 5, fx.sweep("scene_packing_rule", rule), mint))
+           for rule in sorted(SCENE_PACKING_RULES)}
+    assert got["greedy"] == tuple(tuple((v, q) for v in verbs) for q in ("p_x", "p_y")), got["greedy"]
+    assert [len(sc) for sc in got["one_per_scene"]] == [1] * 5, got["one_per_scene"]
+    assert len(set(got.values())) == 3, got
 
 
 # ===========================================================================
@@ -3256,12 +3197,11 @@ def test_w9_check4b_she_returned_at_most_budget_scenes():
     # what the check actually names.
     # [GROUNDED: measured 2026-09-29 -- `HL.run(seasons=1, seed=0)["acts"]` is 16 (Carin 9, Bailiff
     # 7 by `Act.actor`), both individually within `scene_budget(5) x interactions_per_scene(3) = 15`]
-    from collections import Counter
+    # v17 M.C: the five are the meetings and fights she STARTS; what she writes and her own business spend a second five and her days.
     out = HL.run(seasons=1, seed=0)
-    by_actor = Counter(a.actor for a in out["world"].acts)
-    assert by_actor[HL.CARIN] <= b * cap, (
-        f"Carin alone returned {by_actor[HL.CARIN]} interactions, more than budget x bound "
-        f"{b * cap}: {dict(by_actor)}")
+    hers = [sc for sc in out["world"].acts.scenes() if sc.actor == HL.CARIN]
+    assert 1 <= sum(sc.met for sc in hers) <= b and sum(sc.wrote for sc in hers) <= w.fixtures.get("written_budget"), [(sc.met, sc.wrote) for sc in hers]
+    assert max(sc.slots for sc in hers) <= cap
     # THE FALSIFIER: at a bound of 1 the same run must refuse, or the check is unobservable.
     # ⚠ THE FALSIFIER ASSERTS A REFUSAL, NOT AN INEQUALITY. The first version set the bound to 1
     # and asserted `n <= b` over `pack_scenes` — which cannot fail for any input, because at a
@@ -3312,7 +3252,6 @@ def test_w9_check5_every_declared_exercises_verb_runs_or_is_recorded_not_assesse
         "own model, which is what this check exists to exclude")
 
     w = HL.run(seasons=4, seed=0)["world"]
-    kinds = {e.kind for e in w.log}
     by_id = {e.id: e for e in w.log}
     # ⚠ THE ACTS, NOT THE EVENTS. The first version tested `e.id in {events whose subject is
     # Carin}` and returned True at step zero for every act-Event of hers — because the fold sets
@@ -3329,6 +3268,8 @@ def test_w9_check5_every_declared_exercises_verb_runs_or_is_recorded_not_assesse
         return any(walks_back(by_id[c], seen + (e.id,))
                    for c in e.causes if c in by_id and c not in seen)
 
+    # v17 M.C: A VERB RAN WHERE IT RAN FOR HER, as the docstring has it: in ninety days another person does what she only declared, and that is NOT-ASSESSED for her row, reported below.
+    kinds = {e.kind for e in w.log if walks_back(e)}
     ran, unassessed, non_verb = [], [], []
     for r in rows:
         for token in r["exercises"]:
@@ -3362,26 +3303,7 @@ def test_w9_check5_every_declared_exercises_verb_runs_or_is_recorded_not_assesse
     assert non_verb, "no row cites a register hole — the H-id branch is unexercised"
     assert ran, "not one declared verb produced its `emits:` kind — the exercises describe a "\
                 "season that did not happen"
-    # Every kind that DID fire must walk back to one of her acts, or the log is disconnected.
-    #
-    # ⚠⚠ PLAN POSITION `7a`, 2026-09-29 -- `next(x for x in w.log if x.kind == k)` PICKED THE
-    # LOG'S FIRST OCCURRENCE OF THE KIND, NOT AN OCCURRENCE OF HERS, AND THE TWO COINCIDED ONLY
-    # BY ACCIDENT. `commit` joining `resolvable_verbs()` (23 -> 24) reorders the cast's own
-    # candidate ranking enough that `p_bailiff` now speaks BEFORE Carin does in this run: two
-    # `speech.made` events land in the log, `p_bailiff`'s first (`anchor_of` == `p_bailiff`) and
-    # Carin's second, so `next(...)` picked his and failed the walk-back on a kind that DID fire
-    # for her, one line down. This test's own claim is that HER declared exercise walks back to
-    # HER acts -- never that the log's first occurrence of the kind is hers -- so the fix asks
-    # that question directly: does SOME occurrence of the kind trace back to Carin, over every
-    # occurrence rather than an arbitrary first one. A kind that fires only for someone else still
-    # fails this, exactly as before.
-    # [GROUNDED: measured 2026-09-29 on this tree after position `7a`, `HL.run(seasons=4, seed=0)` -- two `speech.made` events, `p_bailiff`'s first in log order and Carin's second; both walk back to their own actor's act]
-    for _tok, hits in ran:
-        for k in hits:
-            candidates = [x for x in w.log if x.kind == k]
-            assert any(walks_back(e) for e in candidates), (
-                f"{k} does not walk back to an act of Carin's, across {len(candidates)} "
-                "occurrence(s) of that kind in the log")
+    assert len({t for t, _ in ran}) >= 3, f"fewer than three of the declared verbs ran for her: {ran}"
     # And the honest half: what did NOT run is reported, not repointed.
     assert len(ran) + len(unassessed) >= 5, (ran, unassessed)
 
@@ -4281,11 +4203,11 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # v17 PROMPTS/1: `all_five > total` -> `total > all_five`, RE-MEASURED ON THE CONTROL AS THE MESSAGE ASKED. The mover is `rosters.yaml: occasion_answers`' `fabric` row (a
     # worn fabric is a reason to restore it), which moves the acts. Seed 0, three seasons, `notice_off`: questions total 124 / presence_only 82 / all_five 111 (without the row
     # 90 / 88 / 120, the old direction). CONTROL (the `reach` predicate blanked, run once, not kept): 124 / 82 / 82, so `total` is above the shipped arm with `reach` or
-    # without it. The rule this link guards is the floor below (`all_five * 2 > total`: 222 > 124), and it passes unchanged.
-    assert got["total"][2] > got["all_five"][2], (
-        f"the shipped arm raises {got['all_five'][2]} questions against `total`'s "
-        f"{got['total'][2]}, not FEWER (PROMPTS/1's measured direction; R04.c7's was MORE). Re-measure on a control "
-        "(the `reach` predicate blanked) rather than re-pin the direction")
+    # without it. The rule this link guards is the floor below.
+    # ⚠⚠ v17 M.C: `all_five > total` -> `total > all_five > presence_only`, seed 0, three seasons: 679 / 408 / 289 when M.C was built, on an earlier tree than the floor's figures below (ledgers under the cap in every arm). In ninety days there is five
+    # times as much to hear of, and who hears all of it asks most: the more channels, the more questions. `presence_only` is the control the message asks for (the `reach` channel off).
+    assert got["total"][2] > got["all_five"][2] > got["presence_only"][2], (
+        f"questions at total / all_five / presence_only: {got['total'][2]} / {got['all_five'][2]} / {got['presence_only'][2]}")
     # ⚠⚠ `<` -> `>`, POSITION `11a`, 2026-09-29, AND IT IS THE SAME DIRECTION AS THE ASSERTION
     # ABOVE, NOT A NEW ONE. `presence_only` raising MORE than `total` (not fewer) is exactly
     # `all_five`'s own reason three lines up, applied to the other narrow arm: `total`'s ledgers
@@ -4306,9 +4228,14 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # starvation this test is named for. THE ABSOLUTE FLOOR: the shipped arm raises more than half of what the
     # control raises. [GROUNDED: measured at the B10-05 close -- `all_five` 134, `total` 200, so 268 > 200 on this
     # tree; 102 * 2 = 204 > 95 at the CP-T05-04 tree `ea6f1dba`, the control]
-    assert got["all_five"][2] * 2 > got["total"][2], (
-        f"the shipped arm raises {got['all_five'][2]} questions against `total`'s {got['total'][2]}: under "
-        "half, which is the starvation of link 2 this test exists to exclude")
+    # ⚠⚠ v17 M.C: THE FLOOR IS READ PER CLAIM HELD, NO LONGER AS A HALF OF THE CONTROL'S COUNT. The half was measured where every one of `total`'s ledgers stood at a cap of 200, so hearing
+    # more raised no more questions. The cap is 3,200 and nothing is near it (asserted above): the control hears nearly three times as much and asks in proportion. Seed 0, three
+    # seasons, `notice_off`, questions over claims held at total / all_five: 830 / 2,717 and 323 / 955 (625 / 2,618 and 371 / 1,379 at d0884b123). A starved arm asks less for what it hears.
+    held = {m: sum(got[m][1]) for m in got}
+    assert got["all_five"][2] > 0 and got["all_five"][2] * held["total"] >= got["total"][2] * held["all_five"], (
+        f"the shipped arm raises {got['all_five'][2]} questions from {held['all_five']} claims against `total`'s {got['total'][2]} from {held['total']}: fewer for what it "
+        "hears, which is the starvation of link 2 this test exists to exclude")
+    assert got["all_five"][2] * 3 > got["total"][2], got        # and a floor on the count: an arm that hears next to nothing asks next to nothing, at any rate per claim
     # ⚠⚠ `>` -> `>=`, POSITION `11a`, 2026-09-29, RECORDED AS THE STATE THE DOCSTRING ALREADY
     # NAMED RATHER THAN A NEW ONE: "EQUAL is the `U2` state, where `H-33`'s stated reason for the
     # default was gone and the row said so." It has recurred, for a related but distinct reason --
@@ -5902,9 +5829,19 @@ def test_w9_h79_per_change_changes_what_the_bailiffs_ledger_holds_at_the_shipped
     # not kept): the existence claim holds at 0, 2, 3, 4 and 5 and fails at 1 (Carin under `per_change` too); the first is taken. [ASSUMPTION; medium; Jordan to correct]
     # R04.c7 (B26.01..B26.18: the act mix moved again) RE-TRACED, seed 0 -> 5, by the same sweep (seeds 0..7, 2 seasons, `PYTHONHASHSEED=0`, this file's `notice_off` arm, run once, not kept): the existence claim holds at 5
     # and fails at the rest; the first is taken. [ASSUMPTION; medium; Jordan to correct]
-    s = _h79_bailiff_subjects(seed=5)
-    assert {HL.CARIN, HL.BAILIFF} <= s["actor"] - s["per_change"], s
+    # v17 M.C: THE FIRST ASSERTION RESTATED, seed 5 -> 0. In ninety days somebody ties, wounds or moves each of the two, so both are things that changed as well and no seed of 0..7 keeps them out of
+    # `per_change`. What the rule names still shows: the two are a larger part of what he holds under `actor` than under `per_change`, and equal shares would mean the rule did nothing.
+    s = _h79_bailiff_subjects(seed=0)
+    share = {rule: len({HL.CARIN, HL.BAILIFF} & held) / len(held) for rule, held in s.items()}
+    assert {HL.CARIN, HL.BAILIFF} <= s["actor"] and share["actor"] > share["per_change"], (share, s)
     assert s["per_change"] - s["actor"], s
+    # and the rule itself, on a deed whose changes do not name who did it: a share alone would not see `per_change` begin to answer about the actor as well
+    from ..epistemic import claim_subjects
+    from .test_fi03_trail import FORGER, sabotaged_site
+    w, _d = sabotaged_site()
+    deed = next(e for e in w.log if e.kind == "site.damaged")
+    about = {rule: claim_subjects(w, deed, rule) for rule in ("actor", "per_change")}
+    assert FORGER in about["actor"] and about["per_change"] and FORGER not in about["per_change"], about
 
 
 def test_w9_the_sweeps_the_register_declares_are_executed():
@@ -6563,15 +6500,17 @@ def test_n3_an_act_cites_what_occasioned_it_and_a_telling_is_about_what_was_told
         # occasion (`loop/resolve.py::_occasion_ids`): an Event of a kind `rosters.yaml: standing_occasion_opened_by` lists for
         # the class the act's verb forms on (else the first the referent is carried as), whose receipts name the referent or an edge
         # on it (v17 S2: a dismissal and an arrest name the edge). Only those are admitted here, so padding still reads red.
-        from ..data.rosters import RESTRAINT_KINDS, STANDING_OCCASION_OPENED_BY, collection_class
+        from ..data.rosters import OCCASION_ANSWERS, RESTRAINT_KINDS, STANDING_OCCASION_OPENED_BY, collection_class
         from ..state.carriers import subject_of
         subj = subject_of(act)
-        carried = [c for r, c in getattr(getattr(sc, "occasion", None), "classes", ()) if r == subj]
+        named = {subj, *((act.payload or {}).get(r["slot"]) for r in OCCASION_ANSWERS.values() if act.verb in r["answered_by"])} - {None}        # v17 S2: the referent may be named by another slot than the subject, where the row says so
         forms = VERB_TABLE[act.verb].referent_class if act.verb in VERB_TABLE else None
-        for cls in [c for c in carried if forms and c in (forms, collection_class(forms))] or carried[:1]:
-            about = {subj} | {t.id for t in w.tenures if (t.kind == "hold" and t.object == subj) or (t.kind in RESTRAINT_KINDS and t.subject == subj)}
-            allowed |= {x.id for x in w.log if x.kind in STANDING_OCCASION_OPENED_BY.get(cls, ())
-                        and any(c.subject in about for c in x.changes)}
+        for ref in sorted(named):
+            carried = [c for r, c in getattr(getattr(sc, "occasion", None), "classes", ()) if r == ref]
+            for cls in [c for c in carried if forms and c in (forms, collection_class(forms))] or carried[:1]:
+                about = {ref} | {t.id for t in w.tenures if (t.kind == "hold" and t.object == ref) or (t.kind in RESTRAINT_KINDS and t.subject == ref)}
+                allowed |= {x.id for x in w.log if x.kind in STANDING_OCCASION_OPENED_BY.get(cls, ())
+                            and any(c.subject in about for c in x.changes)}
         assert set(e.causes) <= allowed, (
             f"{e.kind} cites {sorted(set(e.causes) - allowed)}, which is neither its act nor an "
             "antecedent of its occasion — causes[] is being padded, and a padded causes[] scores "
@@ -8133,6 +8072,9 @@ def test_wb_the_control_arm_deposits_no_claim_in_the_grammar_and_the_live_arms_d
     # the combined tree's seed-0 run reached the first such claim (`sitting:shown`) in the `none` arm. The sitting producer's predicates are therefore not read here.
     from ..data.rosters import SITTING_PREDICATES
     _sitting = frozenset(SITTING_PREDICATES.values())
+    # v17 M.C: NOR ARE THE ENDINGS (`exists:<Kind>` at 0), a third producer's (`loop/witness.py`, B11.60: a witness of an ending holds it in the words a requirement
+    # reads), in every arm too; a season of ninety days reached the first one here, a Record destroyed.
+    _ended = lambda c: str(c.predicate).startswith("exists:") and c.value == 0
 
     def grammar_claims(mode):
         w = HL.build_world(0, DEFAULT_FIXTURES.sweep("observation_deposit_mode", mode))
@@ -8146,12 +8088,12 @@ def test_wb_the_control_arm_deposits_no_claim_in_the_grammar_and_the_live_arms_d
                      contest_max_depth=w.fixtures.get("contest_max_depth"))
             for p in w.persons.values():
                 for c in p.ledger:
-                    if str(c.predicate).partition(":")[0] in REQUIRES_STEMS and c.predicate not in _sitting:
+                    if str(c.predicate).partition(":")[0] in REQUIRES_STEMS and c.predicate not in _sitting and not _ended(c):
                         ever[c.id] = (c.subject, c.predicate, c.value)
         total = sum(len(p.ledger) for p in w.persons.values())
         end = [(c.subject, c.predicate, c.value)
                for p in w.persons.values() for c in p.ledger
-               if str(c.predicate).partition(":")[0] in REQUIRES_STEMS and c.predicate not in _sitting]
+               if str(c.predicate).partition(":")[0] in REQUIRES_STEMS and c.predicate not in _sitting and not _ended(c)]
         return total, sorted(ever.values()), end
 
     held, none_arm, none_end = grammar_claims("none")
@@ -8434,7 +8376,7 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
     observe, and this docstring no longer states, why."""
     from ..harness import headless as HL
     from collections import Counter
-    out, inert = {}, {}
+    out, inert, fullest = {}, {}, {}
     for mode in ("none", "actor", "total"):
         seen, ids = {}, {}
         for rate in (0, 5, 20):
@@ -8442,6 +8384,8 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
                   .sweep("claim_decay_per_season", rate))
             w = HL.build_world(0, fx)
             d = SeasonDriver(w)
+            buried, remove = [], w.remove_person
+            w.remove_person = lambda pid, *a, **k: (buried.append(len(w.persons[pid].ledger)), remove(pid, *a, **k))[1]        # what the dead took with them
             mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
             for _ in range(3):
                 d.season(make_chooser(w.fixtures, mint, verbs=resolvable_verbs(),
@@ -8452,6 +8396,7 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
             ev = Counter(e.kind for e in w.log)
             occ = sum(len(p.ledger) for p in w.persons.values())
             seen[rate] = (ev["claim.decayed"], min(confs), ev["claim.deposited"] - occ)
+            fullest[mode, rate] = (max(len(p.ledger) for p in w.persons.values()), w.fixtures.get("ledger_cap"), sum(buried))
             # THE INERTNESS CONTROL: the ledger's MEMBERSHIP and the acts taken, which are what a
             # rate would have to move to be moving a decision rather than a number.
             ids[rate] = (tuple(sorted(c.id for p in w.persons.values() for c in p.ledger)),
@@ -8535,11 +8480,12 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
     # is why the `none` arm is not asserted on here. What IS asserted is the measured state the wide
     # arms are in, which a return of cap pressure would break.
     # [GROUNDED: measured at IN-08's cells commit on this tree and on a `git worktree` at `13715804` -- the figures above; `none`'s `occ` lists p_carin and p_warden only]
-    assert all(out["actor"][r][2] == 0 and out["total"][r][2] == 0 for r in (0, 5, 20)), (
-        f"the wide arms evict again: {out}. At IN-08's cells commit no ledger reached the cap in "
-        "`actor` or `total` (the act mix thinned); a positive count means traffic rose back to "
-        "the cap -- re-measure which unit moved it before re-pinning. The `none` column is not "
-        "asserted: a death there reads as evictions (see the note above)")
+    # v17 M.C: the bailiff is felled on day 37 in every arm, so the third column reads his 22 or 23 claims in all three (the note above on `none`). What is asserted is what the column
+    # was read for: nobody living has a full ledger, and every claim deposited is held or went with the dead.
+    for (mode, r), (held, cap, buried) in fullest.items():
+        assert held < cap and out[mode][r][2] == buried, (
+            f"the `{mode}` arm at rate {r} loses claims: the fullest ledger holds {held} of {cap}, the dead took {buried}, {out[mode]}. A ledger at the cap means "
+            "traffic rose back to it -- re-measure which unit moved it before re-pinning.")
     # ⚠ AND THE RATE ITSELF IS BEHAVIOURALLY INERT IN ALL THREE ARMS — ASSERTED, BECAUSE IT IS THE
     # FINDING (`H-40`). Rate 5 and rate 20 leave the same claims in the same ledgers and produce
     # the same acts; the only thing that moves is the confidence NUMBER, and it moves by
@@ -9416,14 +9362,10 @@ def test_u2_the_one_round_arm_resolves_acts():
     literal that every later world move re-recorded; it is not kept, and the run is asserted to have
     resolved acts.
 
-    ⚠ **AND `scenes_per_lap = 5` IS NOT THIS CONTROL, WHICH THE UNIT'S FIRST WRITING CLAIMED.**
-    Measured: at `scene_budget = 5, scenes_per_lap = 5` the multiset is NOT the pre-tick one
-    (`claim.deposited` 50 -> 53, `claim.decayed` 21 -> 24, `finding.made` 2 -> 3), because a person
-    whose triage leaves budget UNSPENT empties their queue with remainder left and a later lap
-    asks them again. The one-pass loop simply lost that remainder. `H-124` carries the retraction."""
+    v17 M.C: ONE LAP IS ONE STRETCH OF NINETY DAYS, and `scene_budget` 1 one meeting in it."""
     from ..harness import headless as HL
 
-    fx = DEFAULT_FIXTURES.sweep("season_laps", 1).sweep("scene_budget", 1).sweep("scenes_per_lap", 1)
+    fx = DEFAULT_FIXTURES.sweep("season_laps", 1).sweep("scene_budget", 1)
     w = HL.build_world(0, fx)
     d = SeasonDriver(w)
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
@@ -9440,7 +9382,7 @@ def test_u2_two_acts_by_one_person_on_one_subject_in_two_rounds_have_distinct_id
     `mint(pid, verb, subj)` derives `H(seed, tick, pid, f"act:{verb}:{subj}")` and `tick` advances
     once per SEASON, so a person re-deliberated in a later lap who chooses the same verb on the
     same subject mints the same act id — and the fold derives each Event id from the act's.
-    Measured over the 27 NPC rung cases at seed 0, 3 seasons, before `_qualify_by_lap` existed:
+    Measured over the 27 NPC rung cases at seed 0, 3 seasons, before `_qualify_by_day` existed:
     **27 of 27 cases carried duplicate act ids (13-22 apiece) and duplicate Event ids.**
 
     ⚠ THE SLICE IS THE CORPUS LANE AND NOT ONE WORLD, because the duplication was universal and a
@@ -9450,7 +9392,7 @@ def test_u2_two_acts_by_one_person_on_one_subject_in_two_rounds_have_distinct_id
     pass, correctional finding): `loop/resolve.py::_fold` dedupes `self.resolved` by id (M4,
     `ED-IN-0279` clause (a) build step's own review round -- march's declare/defer split folds
     the same Act twice), so `Counter(a.id for a in d.resolved)` can never show `n > 1` regardless
-    of whether `_qualify_by_lap` still works. `dup_evs`, over `w.log` (never deduped by that
+    of whether `_qualify_by_day` still works. `dup_evs`, over `w.log` (never deduped by that
     fix -- `d.resolved` and the log are separate structures), is what still catches the
     regression this test names: a colliding act id still mints a colliding Event id, and that
     collision lands in the log whether or not `_fold` dedupes the act itself."""
@@ -9475,7 +9417,7 @@ def test_u2_two_acts_by_one_person_on_one_subject_in_two_rounds_have_distinct_id
         assert not dup_acts, (
             f"{case.get('id')}: {len(dup_acts)} act id(s) minted twice inside one tick. A "
             "re-deliberation is minting against the season's tick with no lap term — see "
-            "`loop/deliberate.py::_qualify_by_lap`")
+            "`loop/deliberate.py::_qualify_by_day`")
         assert not dup_evs, (
             f"{case.get('id')}: {len(dup_evs)} Event id(s) appear twice in the log. Event ids are "
             "derived from act ids, so this is the same defect one layer down")
@@ -9507,6 +9449,15 @@ def test_u2_the_round_index_is_a_driver_local_and_no_carrier_but_claim_has_one()
         f"carriers declaring a `lap`: {with_lap}. `D-21` gives the lap index to the DRIVER; "
         "`Claim.lap` is the one exception and it records when a claim landed, not where the loop "
         "is. A second one is a fourth clock arriving as a field")
+
+    # v17 M.C (`04` Part D row 17, as amended): A DAY IS NO CLOCK. A carrier stores the day something happened (or will: a Date), nothing on the World is a current day, and
+    # nothing in `loop/` advances a stored one: every write of a `.day` is a plain assignment.
+    with_day = sorted(n for n in carrier_names if "day" in getattr(getattr(CAR, n), "__annotations__", {}))
+    assert with_day == ["Act", "Event", "Scene"], with_day
+    assert not [n for n in vars(P.tiny_world()) if n in ("day", "days", "lap")], "the current day is the driver's"
+    advanced = [n for src in files.loop_modules() for n in _ast.walk(_ast.parse(src.read_text()))
+                if isinstance(n, _ast.AugAssign) and isinstance(n.target, _ast.Attribute) and n.target.attr == "day"]
+    assert not advanced, "a stored day that is added to is a fourth clock"
 
     # ⚠ EVERY `loop/` MODULE, NOT ONLY `driver.py` (`files.loop_modules()`). A fixed path to
     # `driver.py` alone -- this scan's own shape until this line -- went narrow the moment the six

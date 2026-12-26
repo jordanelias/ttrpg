@@ -240,10 +240,10 @@ def test_g4_kill_is_judged_on_body_and_existence_and_a_refused_wound_scars_nobod
         "a wound that moved `body` scarred nobody, so the refused arm's empty scar proves nothing")
 
 
-def test_g4_a_second_identical_convening_is_refused_and_a_reschedule_is_not():
-    """`convene`'s Date id is `H(seed, tick, actor, venue)`, so a second identical act in one
+def test_g4_a_second_identical_convening_is_refused_and_one_for_another_season_is_not():
+    """`convene`'s Date id names the seat, the venue and the day (v17 M.D6), so a second identical act in one
     season finds the date already due when it says: nothing moves, `convene.refused` -- where it
-    used to publish a second `date.scheduled`. A different `when` moves `due_at`: a success."""
+    used to publish a second `date.scheduled`. A different `when` is a second court: a success."""
     w = P.tiny_world()
     d = _driver(w)
     fold = lambda aid, when: [e.kind for e in d._fold(
@@ -253,7 +253,7 @@ def test_g4_a_second_identical_convening_is_refused_and_a_reschedule_is_not():
     assert fold("g4_c0", 3) == ["date.scheduled"]
     assert fold("g4_c1", 3) == ["convene.refused"]
     assert fold("g4_c2", 4) == ["date.scheduled"]
-    assert [x["due_at"] for x in w.dates.values()] == [4]
+    assert [x["due_at"] for x in w.dates.values()] == [3, 4]
 
 
 def test_g4_a_transfer_from_a_rung_to_itself_is_refused_and_a_real_one_is_made():

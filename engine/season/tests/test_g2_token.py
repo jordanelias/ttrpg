@@ -144,6 +144,10 @@ def test_g2_season_hands_six_steps_a_token_and_deliberate_none():
                   if isinstance(n, ast.FunctionDef) and n.name == "season")
     handed = {}
     for n in ast.walk(season):
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name):         # a function of its own, handed the world and then the token (`work_due`)
+            for a in n.args:
+                if isinstance(a, ast.Call) and _callee(a) == "mint_token":
+                    handed[n.func.id] = ast.unparse(a.args[1])
         if (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
                 and isinstance(n.func.value, ast.Name) and n.func.value.id == "self"):
             first = n.args[0] if n.args else None
@@ -156,6 +160,9 @@ def test_g2_season_hands_six_steps_a_token_and_deliberate_none():
     assert handed == {
         "calendar": "WriteClass.CALENDAR", "matter": "WriteClass.MATTER",
         "deliberate": None, "resolve": "WriteClass.ACTS",
+        "fall_due": "WriteClass.ACTS",      # v17 M.D3: no step of its own, the head of each day RESOLVE folds
+        "work_due": "WriteClass.ACTS",      # v17 M.D8: the long work that ends on a day, at the head of it
+        "arrivals": "WriteClass.ACTS",      # v17 M.D1: who arrives on a day, at the head of it
         "encounter": "WriteClass.ACTS",
         "witness": "WriteClass.INTERIOR", "census": "WriteClass.MATTER",
     }, handed
