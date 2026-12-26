@@ -27,6 +27,7 @@ import os
 import re
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -840,3 +841,31 @@ def test_only_people_who_can_act_are_listed_to_play():
     listed = {line.split()[0] for line in creation_lines(w)}
     assert listed == {p.id for p in w.persons.values() if not p.is_cohort}
     assert listed and len(listed) < len(w.persons)
+
+
+def test_the_endings_a_run_seldom_shows_are_each_told_as_what_they_were(monkeypatch):
+    """`noted` over a hand-written log: a lost draw ran, a march declared and then turned away was refused, an order put off still waits, a thing begun that nothing holds any longer
+    is gone, and the reason for a refusal is what reached him from it."""
+    from ..harness import play_surface as PS
+    from ..state.carriers import PUT_OFF
+    monkeypatch.setattr(PS.world_q, "courts_of", lambda w, p: [])
+
+    def act(aid, verb, subject, **payload):
+        return SimpleNamespace(id=aid, actor="me", verb=verb, payload={"subject": subject, **payload}, form="own", sent_to=None, day=1)
+
+    def event(eid, cause, kind, degree=None, changes=()):
+        return SimpleNamespace(id=eid, kind=kind, degree=degree, causes=[cause], changes=list(changes), observed=(), emitted_at=0)
+
+    acts = {a.id: a for a in (act("a1", "survey", "lost"), act("a2", "march", "shut"), act("a3", "comply", "order", **{PUT_OFF: True}))}
+    log = [event("e1", "a1", "survey.failed", "Failure"), event("e2", "a2", "march.declared", "Declared"), event("e3", "a2", "march.refused"),
+           event("e4", "a3", "compliance.deferred"), event("e5", "e3", "claim.deposited", changes=[SimpleNamespace(subject="c1")])]
+    w = SimpleNamespace(log=log, acts=acts, booked=[], records={}, dates={}, class_of=lambda x: None)
+    p = SimpleNamespace(id="me", under_way=None, ledger=[SimpleNamespace(id="c1", subject="shut", predicate="march.refused", value=True, when=0, lap=1, teller=None, doer=None)])
+    picks = tuple(PS.plan_key(a.verb, "lost" if a.id == "a1" else "shut" if a.id == "a2" else "order", a.payload) for a in acts.values())
+    begun = PS.plan_key("found", "works", {"subject": "works"})
+    kept = PS.noted(w, p, None, PS.Kept(picks=picks, watch=(*picks, begun)), (0, 1, 1))
+    got = {r["verb"]: (r["fate"], r["why"]) for r in PS.fates(kept)}
+    assert got["survey"][0] == "ran" and got["survey"][1]["outcomes"] == ({"kind": "survey.failed", "degree": "Failure"},)
+    assert got["march"][0] == "refused" and got["march"][1]["outcomes"] == ({"kind": "march.refused", "heard": (("shut", "march.refused", True),)},)
+    assert got["comply"] == ("waited", {"reason": "put_off"})
+    assert got["found"] == ("gone", {"reason": "broken_off"})

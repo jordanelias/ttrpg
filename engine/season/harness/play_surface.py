@@ -93,7 +93,7 @@ from ..queries import faction_q, world_q
 from ..queries.person_q import COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, believed_holder, believed_holder_claim, content_kind, content_said, deed_doer_claims, deed_doers, dossier, holders_named, is_deed
 from ..queries.world_q import continuations
 from ..state.attribution import actor_of
-from ..state.carriers import interior_of, subject_of
+from ..state.carriers import interior_of, put_off, subject_of
 from ..state.ids import H, draw_factory
 from ..state.world import canonical, digest128
 
@@ -384,8 +384,9 @@ def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[
 FIRM, ASKED, OWN = "firm", "asked", "own"
 #: What became of a pick (v17 SEAT/1). `RAN` covers an attempt made and lost: `why` names its band.
 RAN, WAITED, REFUSED, GONE = "ran", "waited", "refused", "gone"
-#: Why a pick waits: his long work holds him, a day is set, this offer does not hold it, or it did not begin in the stretch (no room left, or he had done it this season).
-UNDER_WAY, BOOKED, NOT_OFFERED, NOT_BEGUN = "under_way", "booked", "not_offered", "not_begun"
+#: Why a pick waits: his long work holds him, a day is set, it is an order he has sent word will wait, this offer does not hold it, or it did not begin in the stretch (no room
+#: left, or he had done it this season). `BROKEN_OFF` is why one he had begun or had a day for is `GONE` with nothing said of how it came out.
+UNDER_WAY, BOOKED, PUT_BY, NOT_OFFERED, NOT_BEGUN, BROKEN_OFF = "under_way", "booked", "put_off", "not_offered", "not_begun", "broken_off"
 #: Why the days stop for him. There is no sixth: an empty plan is not a reason.
 BEGINS, ASKS, BROKEN, FORCE, SEASON = "something of his begins", "something asks an answer", "something can no longer happen", "force was used on him", "a season opens"
 #: The classes of paper that ask an answer of whoever they are addressed to (an order, a challenge).
@@ -411,6 +412,7 @@ class Kept:
     watch: tuple = ()           # `plan_key`s he picked that have not ended: in `picks`, under way, or with a day set
     ended: tuple = ()           # `fate_row`s of those that have ended and that he has not been told
     waiting: tuple = ()         # `fate_row`s of those of `watch` that had not ended at this opening, with why
+    so_far: tuple = ()          # `(plan_key, outcomes)` of those of `watch` that his acts have already said something of and that are still held up
 
 
 @dataclass(frozen=True)
@@ -452,26 +454,29 @@ def answers_him(r: Any) -> Optional[tuple]:
 
 def _outcome(a: Any, e: Any) -> Optional[dict]:
     """What one Event of his own act says of it, `None` where it is no outcome of the act (a mark it left). Of a letter only that it was refused: what came of one he sent is his
-    to hear (`sent_rows`), though the resolver has it at once. `unmet` is the reads that read false."""
-    turns_away = e.kind in _refusals(a.verb)
-    if not turns_away and e.kind not in (VERB_TABLE[a.verb].emits or ()):
+    to hear (`sent_rows`), though the resolver has it at once. `noted` adds `heard`, what reached him from that Event."""
+    row, turns_away = VERB_TABLE[a.verb], e.kind in _refusals(a.verb)
+    if not turns_away and e.kind not in (*(row.emits or ()), *row.draw_kinds, *row.access_kinds):      # a lost draw is on neither list (`data/verbs.py`)
         return None
-    if turns_away and e.degree is None:         # a refusal kind AT a band is a contest he made and lost (`loop/driver.py`), so it ran
-        return {"kind": e.kind, "degree": None, "refused": True,
-                "unmet": tuple((o.subject, o.predicate) for o in e.observed if not o.value)}
-    told = a.form not in LETTERS
-    return {"kind": e.kind if told else None, "degree": e.degree if told else None, "refused": False, "unmet": ()}
+    o = {"act": a.id, "event": e.id, "kind": e.kind, "degree": e.degree, "refused": turns_away and e.degree is None}   # a refusal kind AT a band is a contest he made and lost (`loop/driver.py`)
+    if put_off(a.payload):
+        o.update(refused=False, put_off=True)
+    elif not o["refused"] and a.form in LETTERS:
+        o.update(kind=None, degree=None)
+    return o
 
 
 def _ended(key: tuple, got: list) -> Optional[dict]:
-    """The row of a pick from the outcomes its own acts have had, `None` where they end nothing (another day set)."""
-    done = [o for o in got if not o["refused"]]
+    """The row of a pick from the outcomes its own acts have had, `None` where they end nothing (another day set, an order put off). One refusal at no band settles an act
+    (`loop/driver.py`'s reading): what else it said, a march declared before its road was found shut, does not make it one that ran."""
     no = [o for o in got if o["refused"] and o["kind"] != APPROACH_DEFERRED]
+    shut = {o["act"] for o in no}
+    done = [o for o in got if not o["refused"] and not o.get("put_off") and o["act"] not in shut]
     if done:
         return fate_row(key, RAN, outcomes=tuple({(o["kind"], o["degree"]): {"kind": o["kind"], "degree": o["degree"]} for o in done if o["kind"]}.values()))
     if no:
         return fate_row(key, GONE if all(o["kind"] == APPROACH_LAPSED for o in no) else REFUSED,
-                        outcomes=tuple({o["kind"]: {"kind": o["kind"], "unmet": o["unmet"]} for o in no}.values()))
+                        outcomes=tuple({o["kind"]: {"kind": o["kind"], "heard": o["heard"]} for o in no}.values()))
     return None
 
 
@@ -480,11 +485,16 @@ def noted(w: Any, p: Any, off: Any, kept: Kept, now: tuple) -> Kept:
     offer he is shown, and the courts he has heard he is called to. `off` is that offer (`None` at the run's end, where there is none); `now` is the stretch. What he has begun, or has a day set for, is a plan no longer."""
     sent, begun, turned, blows, struck, ledger = list(kept.sent), set(), {}, set(), {}, {c.id for c in p.ledger}
     watch = tuple(dict.fromkeys((*kept.watch, *kept.picks)))
-    got: dict = {}                                      # a watched pick -> what its acts' Events said since the last opening
+    got: dict = {k: list(v) for k, v in kept.so_far}    # a watched pick -> what its acts' Events have said
     known = {s.act for s in sent}
+    heard: dict = {}                                    # an Event -> what reached him from it, `(subject, predicate, value)` each
+    held_claims = {c.id: c for c in p.ledger}
     for e in w.log[kept.folded:]:
-        if e.kind == DEPOSITED and e.causes[0] in blows:            # what he holds of it names whoever did it, so it is known for his by the deed and not by its subject
-            struck.update((e.causes[0], s.subject) for s in e.changes if s.subject in ledger and e.causes[0] not in struck)
+        if e.kind == DEPOSITED:
+            for c in (c for s in e.changes if (c := held_claims.get(s.subject)) is not None and c.predicate != SEEN_PREDICATE):      # who was seen there is no reason
+                heard.setdefault(e.causes[0], []).append((c.subject, c.predicate, c.value))
+            if e.causes[0] in blows:                        # what he holds of it names whoever did it, so it is known for his by the deed and not by its subject
+                struck.update((e.causes[0], s.subject) for s in e.changes if s.subject in ledger and e.causes[0] not in struck)
             continue
         a = w.acts.get(e.causes[0]) if e.causes else None
         if a is None or a.actor != p.id:
@@ -525,8 +535,14 @@ def noted(w: Any, p: Any, off: Any, kept: Kept, now: tuple) -> Kept:
             k = plan_key(a.verb, subject_of(a), a.payload)
             held_up[k] = fate_row(k, WAITED, reason=BOOKED, begins=(b["season"], b["day"]), days=b["days"], other=b["asked"])
     ended, waiting, still = list(kept.ended), [], []
+    for o in (o for rows_of in got.values() for o in rows_of):
+        o["heard"] = o.get("heard") or tuple(heard.get(o["event"], ()))
     for k in watch:
-        row = None if k in held_up else _ended(k, got.get(k, []))
+        said = got.get(k, [])
+        later = any(o.get("put_off") for o in said)
+        row = None if k in held_up else _ended(k, said)
+        if row is None and k not in held_up and k not in picks and not later:     # begun or booked, and nothing holds it now: broken off with no word of an end
+            row = fate_row(k, GONE, reason=BROKEN_OFF)
         if row is not None:
             ended.append(row)
         elif k in gone:                                 # still his plan (`calendar_rows` shows it as impossible), and told once
@@ -536,8 +552,8 @@ def noted(w: Any, p: Any, off: Any, kept: Kept, now: tuple) -> Kept:
             still.append(k)
         else:
             still.append(k)
-            waiting.append(held_up.get(k) or fate_row(k, WAITED, reason=NOT_OFFERED if off is not None and k not in open_now else NOT_BEGUN))
-    return replace(kept, watch=tuple(still), ended=tuple(ended), waiting=tuple(waiting), now=now, picks=picks, gone=gone, turned=tuple(turned), asks=tuple(dict.fromkeys(asks)),
+            waiting.append(held_up.get(k) or fate_row(k, WAITED, reason=PUT_BY if later else NOT_OFFERED if off is not None and k not in open_now else NOT_BEGUN))
+    return replace(kept, so_far=tuple((k, tuple(got[k])) for k in still if k in got), watch=tuple(still), ended=tuple(ended), waiting=tuple(waiting), now=now, picks=picks, gone=gone, turned=tuple(turned), asks=tuple(dict.fromkeys(asks)),
                    booked=tuple(sorted(booked)), called=tuple(sorted(called)), sent=tuple(sent), struck=tuple(struck.values()), folded=len(w.log),
                    known=frozenset(c.id for c in p.ledger))
 
@@ -550,14 +566,17 @@ def fates(kept: Kept) -> tuple:
 def fold_page(w: Any, off: Any) -> dict:
     """HIS OFFER AS A PAGE, over row indices and dropping none: `answers` are the rows that answer something (`answers_him`), and `folds` the rest, one a person, place or other thing
     they are about, in the offer's order. A client may pick any index in either."""
-    answers, folds = [], {}
+    answers, folds, persons = [], {}, {}
     for i, r in enumerate(off.rows):
         if answers_him(r) is not None:
             answers.append(i)
             continue
         ops = r.candidate.operands
         named = tuple(x for x in (r.reach.other, ops.get("to"), ops.get("dest"), r.candidate.subject) if isinstance(x, str) and x)
-        by, about = (next((("person", x) for x in named if x in w.persons), None)
+        for x in named:
+            if x not in persons:
+                persons[x] = is_person(w, x)        # living or dead: a death he has not heard of moves no row
+        by, about = (next((("person", x) for x in named if persons[x]), None)
                      or next((("place", x) for x in named if w.class_of(x) in ("Rung", "Site")), None)
                      or ("thing", r.candidate.subject))
         folds.setdefault((by, about), []).append(i)
@@ -672,7 +691,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     WHERE SOMEBODY COMES TO HIM (v17 M.D3): `{"approach": {...}}`, and the reply is `{"answer": "yes" | "no" | "later"}`, or `null` for what he would say of himself.
     What is under way goes on whatever he replies: a halt undoes nothing.
 
-    The run ends with `{"end": true, "content_hash", "seasons", "tick", "deliberations", "fates"}` (`fates` by seated person, the last stretch's included); `content_hash` is the realm's, so a client that halts always, sends every index in order and answers
+    The run ends with `{"end": true, "content_hash", "seasons", "tick", "deliberations", "fates", "account"}` (both by seated person, the last stretch's included); `content_hash` is the realm's, so a client that halts always, sends every index in order and answers
     `null` reaches `take_ranked`'s. A refusal (`PickRefused`: a reply that is none, a repeated or out-of-range index, or an input that ends first; or a seat the realm does not hold) ends the run with
     `{"refused": reason}` and returns `None`; any other engine `Forbidden` propagates as the defect it is. Returns the hash."""
     rin, wout = sys.stdin if rin is None else rin, sys.stdout if wout is None else wout
@@ -681,7 +700,8 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     count = [0]
     verbs = resolvable_verbs()          # once: `seen_at` would scan the verb table on every deliberation
     books: dict = {}                    # person -> his `Kept` at his last opening
-    heard: dict = {}                    # person -> the ids of the claims sent him as his account
+    sent_claims: dict = {}              # person -> the ids of the claims sent him as his account
+    people: dict = {}                   # person -> himself, held past his death so the end line can say what became of his last picks
     halted: set = set()                 # who asked to be stopped at his next opening
 
     def ask(msg: dict, needs: str) -> Mapping:
@@ -704,6 +724,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
         seen = seen_at(w, sheet, verbs)
         p, off = w.persons[pid], seen[2]            # the person, for what he is in the middle of, which `PersonInterior` does not carry
         first, last = stretch_days(w.fixtures, d.lap)
+        people[pid] = p
         before = books.get(pid)
         kept = noted(w, p, off, before or Kept(), (w.tick, first, last))
         why = stop_reasons(p, kept, before)
@@ -719,8 +740,8 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
             return mine
         count[0] += 1
         needs = 'one JSON line `{"pick": [row index, ...]}` per deliberation'
-        told = heard.setdefault(pid, set())
-        news = tuple(r for r in account(p, (), sheet.view, w.fixtures) if r.claim.id not in told)
+        told = sent_claims.setdefault(pid, set())
+        news = tuple(r for r in account(seen[0], (), sheet.view, w.fixtures) if r.claim.id not in told)      # his claims as faded at this tick
         reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "why": wire(why), "calendar": wire(calendar_rows(p, kept)),
                      "sent": wire(sent_rows(p, kept)), "kept": mine, "fates": wire(fates(kept)), "page": fold_page(w, off),
                      "account": wire(news), "sheet": wire(creation_sheet((w.persons[pid],))[0])}, needs)
@@ -737,7 +758,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
             raise refused(reply, f"`pick` repeats a row or names one the offer ({len(sheet.candidates)} rows) does not hold", needs)
         rows = [plan_key(c.verb, c.subject, c.operands) for c in (off.rows[i].candidate for i in chosen)]
         waits = [k for k in kept.picks if chosen and k not in at and k not in kept.gone]            # what this offer does not hold he had no way to pick again
-        watch = (*rows, *(k for k in kept.watch if not chosen or k not in kept.picks), *waits)        # a plan he saw and did not pick again is dropped
+        watch = (*rows, *(k for k in kept.watch if k not in kept.picks), *waits)        # a plan he saw and did not pick again is dropped
         books[pid] = replace(kept, picks=tuple(dict.fromkeys((*rows, *waits))), gone=(), watch=tuple(dict.fromkeys(watch)))
         return chosen
 
@@ -756,9 +777,11 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
         out = {"refused": str(e)}
     else:
         w = built[0]
-        last = {pid: noted(w, w.persons[pid], None, k, k.now) if pid in w.persons else k for pid, k in books.items()}      # what the last stretch did with what he chose; a dead man's book is as he left it
+        last = {pid: noted(w, w.persons.get(pid, people[pid]), None, k, k.now) for pid, k in books.items()}      # what the last stretch did with what he chose
         out = {"end": True, "content_hash": w.content_hash(), "seasons": seasons, "tick": w.tick, "deliberations": count[0],
-               "fates": {pid: wire(fates(k)) for pid, k in last.items()}}
+               "fates": {pid: wire(fates(k)) for pid, k in last.items()},
+               "account": {pid: wire(tuple(r for r in account(interior_of(w.persons[pid], w.tick, w.fixtures.claim_decay()), (), None, w.fixtures) if r.claim.id not in sent_claims[pid]))
+                           for pid in last if pid in w.persons}}
     wout.write(json.dumps(out, separators=(",", ":"), allow_nan=False) + "\n")
     wout.flush()
     return out.get("content_hash")
