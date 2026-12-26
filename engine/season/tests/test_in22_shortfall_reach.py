@@ -542,42 +542,10 @@ def _town_fate(walk=None):
 def test_governed_at_the_shipped_fixtures_reads_the_shipped_larder_walk():
     """S-R04.c6.03: `governed` takes the fixtures it is handed, so the hungry town's fate at the shipped fixtures is its fate at the walk they name. The walk is a
     reach: `first` stops at the nearest rung holding any (the treasury stays, the cohort is left short), `through` goes on up the ladder (the treasury is drawn). The
-    control is that the two arms differ here; a pinned `first` would read the shipped town as `first`'s whatever ships. Re-read when the shipped walk moves (S-R04.c6.05)."""
-    arms = {walk: _town_fate(walk) for walk in ("first", "through", "home_seat")}
+    control is that the two arms differ here; a pinned `first` would read the shipped town as `first`'s whatever ships."""
+    arms = {walk: _town_fate(walk) for walk in ("first", "through")}
     assert arms["first"] != arms["through"], "the control: the walk moves this town"
     assert arms["first"][0] > arms["through"][0], "`first` leaves the march's treasury in place, `through` draws it"
     shipped = DEFAULT_FIXTURES.get("larder_walk")
     assert shipped in arms, f"the shipped walk {shipped!r} has no arm here: add it"
     assert _town_fate() == arms[shipped]
-
-
-# ======================================================================================
-# S-R04.c6.05 -- the `home_seat` walk (ED-SE-0066, J1 option B): the ladder stops at the nearest seated rung above the home
-# ======================================================================================
-
-
-def _drawn_parts(walk, seated=True):
-    """`scarce.governed` with the march's treasury emptied and 50 grain laid on the realm above it: the hungry cohort's `parts` for grain, and the units it is short, at `walk`.
-    `seated` False removes both seats, so no rung on the ladder is one."""
-    w = S.governed(fixtures=DEFAULT_FIXTURES.sweep("larder_walk", walk), steward_holds=False)
-    w.rungs[S.MARCH].stores = {}
-    w.rungs["r_realm"].stores = {"grain": 50}
-    if not seated:
-        w.offices.clear()
-    rows = {r.pid: r for r in world_q._entry(world_q.LARDER_DRAW)(world_q.larder_input(w)).rows}
-    cell = next(c for c in rows[S.POPULACE].cells if c[0] == "grain")
-    return dict(cell[4]), cell[1] - cell[2]
-
-
-def test_home_seat_stops_at_the_nearest_seated_rung_above_the_home():
-    """THE WALK, ONE WORLD, FOUR ARMS. The hungry town holds 5 grain, the seated march above it none, the unseated realm above that 50. `through` goes on to the realm;
-    `home_seat` stops at the march, so the realm's stock is not drawn and the cohort is left short; a ladder with no seated rung is walked whole (the realm is drawn);
-    `first` stops at the town's own. The control is that the arms differ at the realm and agree below it."""
-    through, through_short = _drawn_parts("through")
-    seat, seat_short = _drawn_parts("home_seat")
-    seatless, seatless_short = _drawn_parts("home_seat", seated=False)
-    first, _ = _drawn_parts("first")
-    assert through.get("r_realm", 0) > 0 and through_short < seat_short, "the control: `through` reaches the realm's stock and so is less short"
-    assert "r_realm" not in seat and seat_short > 0, "`home_seat` drew above the nearest seated rung"
-    assert seat == {"set_hungry": through["set_hungry"]} and first == seat, "the rungs at or below the seat are drawn alike"
-    assert seatless == through and seatless_short == through_short, "a seatless ladder is walked whole, as `through`"

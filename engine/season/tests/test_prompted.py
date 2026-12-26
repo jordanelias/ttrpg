@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from engine.season.data.matrix import Step, WriteClass
-from engine.season.data.rosters import RESTRAINT_KINDS
+from engine.season.data.rosters import OCCASION_ANSWERS, RESTRAINT_KINDS
 from engine.season.decision.choose import occasion_of
 from engine.season.harness import probes as P
 from engine.season.loop.driver import SeasonDriver, mint_token, resolvable_verbs
@@ -61,9 +61,10 @@ def test_an_answer_to_an_order_names_the_order(kind, classes):
     assert out and prompt_of(w, a) == order.id, (prompt_of(w, a), [e.causes for e in out])
 
 
-def test_an_answer_named_by_another_operand_than_the_subject_names_the_opening_not_the_question():
-    """`transfer` answers `needy` through `to`: the act's subject is the goods, and the place is not what the question asks about."""
+def test_an_answer_named_by_another_operand_than_the_subject_names_the_opening_not_the_question(monkeypatch):
+    """A planted row (`needy`, retired by ED-SE-0097: no shipped row names another slot) that `transfer` answers through `to`: the act's subject is the goods, and the place is not what the question asks about."""
     w0 = P.tiny_world()
+    monkeypatch.setitem(OCCASION_ANSWERS, "needy", {"answered_by": ("transfer",), "slot": "to", "needs": "shortfall", "steps": None, "narrows": False, "cohorts_only": False})
     short = _opening(w0, "ev_short", "stores.changed", "rg_short")
     origin, dep = _unrelated(w0)
     q = Question("q", "claim_landed", (), "claim_other", classes=(("rg_short", "Needy"),), occasions=(("rg_short", "needy"),))

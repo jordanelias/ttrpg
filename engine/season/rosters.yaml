@@ -2921,13 +2921,11 @@ rosters:
     ordered: true
     note: >-
       The bands of a settlement's hunger, MOST SEVERE FIRST. The first, `starving`, is `unmet > 0` (the
-      next draw leaves a mouth unfed); `fed` is "under no floor"; neither is a floor. The members between
-      them are the FLOOR bands, in the order `Fixtures.hunger_band_floors` lists their floors
-      (`world_q.HUNGER_FLOOR_BANDS`). The last, `empty`, is no one living there to be fed: `D == 0` and no
+      next draw leaves a mouth unfed); `fed` is every mouth fed: a town is fed or it is not (ED-SE-0097), so no band lies between them. The last, `empty`, is no one living there to be fed: `D == 0` and no
       cohort resides under the rung. `fed` and `empty` are read BY NAME (`world_q.HUNGER_FED`,
       `HUNGER_EMPTY`), not by position; a roster missing either raises at import (`world_q`'s `require_member`).
       `starving` is read as the roster's FIRST member (`world_q.HUNGER_STARVING`) and nothing refuses a roster that puts another band first.
-    values: [starving, hungry, lean, fed, empty]
+    values: [starving, fed, empty]
   seasons_of_year:
     source: "ED-IN-0332 (RULED, D-U1-10): the year is a roster; `data/fixtures.py` already speaks of \"two years at four seasons\""
     open: false
@@ -5812,13 +5810,6 @@ rosters:
     # `cohorts_only` (this row's key, boolean, default false): a cohort FORMS the answering verbs only on a question naming this occasion, a named person as before. It adds no worth: its id is
     # the person's own, which no `migrate` subject matches, so it restricts and does not pull.
     uprooted:    {answered_by: [migrate], cohorts_only: true}
-    # v14 B11F1.08 (D-20 (1), D-9 (b); c_famine BS-3; `[ASSUMPTION; medium; Jordan to correct; revert: delete the row]`): A NEED IS AN OCCASION FOR RELIEF, `needs: shortfall` (the id counts only where his OWN ledger
-    # holds a shortfall claim about it, `decision/choose.py::occasion_of`). `needy` (`world_q.places_in_need`, B12c.12): a rung his own ledger holds short answers `transfer`, `slot: to`, which carries the claim's `kind`
-    # and `amount` (`_from_shortfall_about`). TWO PRODUCERS THE ITEM NAMED HAVE NO NEED-GATED ROW, BY MEASUREMENT: `places_named` (`place`: `migrate`, `move`) would value going TO the place his ledger holds short -- the
-    # inverse of c_famine BS-5 (the hungry flee toward food) and CHOOSER-034 -- and at the shipped worth the governor's `move` to the short town went 0 -> 6 in six governed seasons (seed 0) while `transfer.made` rose no further
-    # than with `needy` alone, and the steward's relief at `test_demand_delivery`'s seed 9 gave way to a move; `larders_in_purview` is B51.17's `larder` row above, `needs: none`, since a larder in purview is a STOCKED place and
-    # no dearth claim is about it.
-    needy:       {answered_by: [transfer], slot: to, needs: shortfall}
     # S-R04.c3.02 (B27.32): the accused a live docket item names before a bench of his (`world_q.accused_before`), answered by the warrant, which FORMS only on him (`narrows`). [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     accused:     {answered_by: [warrant], narrows: true}
     # S-R01.motion.03 (R-S-R01-7): HUNGER BECOMES A PETITION. `complaint` is `world_q.complaints_held`'s term (`petition`'s own `referent_class`: the town he stands in once his ledger

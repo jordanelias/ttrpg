@@ -453,7 +453,7 @@ def _hardship_crossings(w: "World") -> None:
     `dearth_closes_share` (`H-2309`, `H-2310`). What stands is read from the log: the last such Event about the place.
 
     ⚠ IT RECORDS AND DECIDES NOTHING, `_standing_crossings`' shape: no `changes`, no gate write, not returned to
-    be witnessed. `observed` names the place (`(rung, "hunger", band)` / `(realm, "dearth", towns hungry)`);
+    be witnessed. A town's start also carries why (`(rung, "hunger_cause", world_q.hunger_cause)`). `observed` names the place (`(rung, "hunger", band)` / `(realm, "dearth", towns hungry)`);
     a start cites the place's last `stores.changed` (a dearth, the hunger starts standing), an end cites its start."""
     standing: dict = {}
     for e in w.log:
@@ -462,9 +462,9 @@ def _hardship_crossings(w: "World") -> None:
         elif e.kind in (HUNGER_ENDED, DEARTH_ENDED):
             standing.pop(e.observed[0].subject, None)
 
-    def record(kind: str, place: str, predicate: str, value, causes: list) -> str:
+    def record(kind: str, place: str, predicate: str, value, causes: list, *also: Observation) -> str:
         ev = Event(id=H(w.world_seed, w.tick, place, f"crossing:{kind}"), kind=kind, changes=[], causes=causes or [ROOT],
-                   emitted_at=w.tick, observed=(Observation(place, predicate, value),))
+                   emitted_at=w.tick, observed=(Observation(place, predicate, value), *also))
         w.log.append(ev)
         TRACE.event(ev.id, ev.kind, ev.causes)
         return ev.id
@@ -479,7 +479,8 @@ def _hardship_crossings(w: "World") -> None:
             peopled.append(rid)
         if band == world_q.HUNGER_STARVING and rid not in standing:
             prior = w.last_emission_of("stores.changed", rid)
-            standing[rid] = record(HUNGER_BEGAN, rid, "hunger", band, [prior] if prior else [])
+            standing[rid] = record(HUNGER_BEGAN, rid, "hunger", band, [prior] if prior else [],
+                                   Observation(rid, "hunger_cause", world_q.hunger_cause(w, rid, draw)))
         elif rid in standing and (band == world_q.HUNGER_EMPTY or band == world_q.HUNGER_FED and world_q.demanded(w, rid, draw)):      # `fed` is also read of a town whose people are all away
             record(HUNGER_ENDED, rid, "hunger", band, [standing.pop(rid)])
     (on, of_on), (off, of_off) = w.fixtures.get("dearth_opens_share"), w.fixtures.get("dearth_closes_share")
@@ -617,7 +618,6 @@ PLACE_FINDERS = {
     "garrison": lambda w: [s for s in _rungs_of(w, "settlement") if _guard_cohorts(w, s)],   # men, not walls [ASSUMPTION; Jordan to correct]
     "household": lambda w: _rungs_of(w, "hearth"),
 }
-HUNGRY_BANDS = frozenset({world_q.HUNGER_STARVING, world_q.HUNGER_FLOOR_BANDS[0]})
 
 
 def _guard_cohorts(w: "World", rid: str) -> list:
@@ -632,7 +632,7 @@ def _at_home(w: "World") -> dict:
 
 
 def _hungry_and_lived_in(w: "World", rid: str, seen: dict) -> bool:
-    """A household with someone who lives there at home, in a settlement whose hunger band says a mouth is unfed or near it."""
+    """A household with someone who lives there at home, in a settlement whose hunger band says a mouth is unfed."""
     if "homes" not in seen:
         seen["homes"] = _at_home(w)
     homes = seen["homes"]
@@ -643,7 +643,7 @@ def _hungry_and_lived_in(w: "World", rid: str, seen: dict) -> bool:
         return False
     if "draw" not in seen:
         seen["draw"] = world_q.subsistence_draw(w)
-    return world_q.hunger(w, town, seen["draw"])[0] in HUNGRY_BANDS
+    return world_q.hunger(w, town, seen["draw"])[0] == world_q.HUNGER_STARVING
 
 
 def _stores_above_two_seasons(w: "World", rid: str, seen: dict) -> bool:
@@ -1123,7 +1123,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 continue
             if town not in bands:
                 bands[town] = world_q.hunger(w, town, fed_now)[0]
-            if bands[town] in HUNGRY_BANDS:
+            if bands[town] == world_q.HUNGER_STARVING:
                 hungry_homes.add(home)
     # ⚠ PLAN POSITION `19d`: THE ARITHMETIC ABOVE LIVES IN ONE OWNER, `settlements.larder_draw`, which
     # `settlements.subsist` runs (E2, below); this pass derives its writes from that outcome.
@@ -1318,7 +1318,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
 
     # -- CROWDS GROW, HEAD BY HEAD (B12b.38 as card FEED/1 re-forms it; closes CR-08's rising half) ----------
     # `growth_rate` 0 is THE CONTROL: no draw, no write. Otherwise a cohort at full body (`condition_scale`), housed (`residence_of`), fed in full this season (not in
-    # `short_by_person`, not among `sub.falls`), whose town did not read hungry or starving as this barrier found its larders (`hungry_homes`), draws each of its heads at
+    # `short_by_person`, not among `sub.falls`), whose town did not read starving as this barrier found its larders (`hungry_homes`), draws each of its heads at
     # `growth_rate` a year, one keyed stream per cohort (`(world_seed, tick, pid, "growth")`), and gains what the draw gives up to the room in its home (`population` under
     # `capacity`, the bound `migrate`'s `has_room` reads). `Person.weight` is the one field written; the count of persons is not touched. The write is MATTER's, beside the
     # falling thinning above (`write_matrix.yaml`'s `(Person, weight)` is `[MAT, CEN]`); CENSUS writes no clock (`holonic` §29). The population is read afresh per cohort,

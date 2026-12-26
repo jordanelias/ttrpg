@@ -51,6 +51,7 @@ def subsist(inp: SubsistInput) -> SubsistOutcome:
     """Who ate what from where, who went short, whose body falls and to what, and each drawn larder after."""
     draw = larder_draw(inp.larder)
     debit: dict = {}          # source rung -> {kind: units given up}, first-debit order
+    chains = dict(inp.chains)
     short: dict = {}          # pid -> {kind: units short}, record order
     drained: dict = {}        # source rung -> {kinds it ran out of with a mouth unfed}
     for row in draw.rows:
@@ -61,8 +62,10 @@ def subsist(inp: SubsistInput) -> SubsistOutcome:
             if take < want:
                 short.setdefault(row.pid, {})[kind] = want - take
                 # a short cell gave out EVERY rung it drew from (under `through` a draw splits across rungs: each emptied)
-                for rung in (r for r, _ in parts) if parts else ((src,) if src is not None else ()):
-                    drained.setdefault(rung, set()).add(kind)
+                # -- a rung of its OWN ladder only: another town whose stock gave out feeding this one is short of nothing (ED-SE-0098)
+                for rung in (r for r, _ in parts) if parts else (src,):
+                    if rung in chains.get(row.home, ()):
+                        drained.setdefault(rung, set()).add(kind)
 
     # B12b.40 (D-69): A FIRST DEARTH IS REPORTED ONCE, AT THE CROSSING. A short cell no source gave out for (`src None`: its ladder holds nothing of the kind)
     # drained no rung above, so nothing would carry it. It is a crossing if the person was not short of that kind last barrier (`short_before`), and is
@@ -70,11 +73,10 @@ def subsist(inp: SubsistInput) -> SubsistOutcome:
     # ladder, at its first rung. `kind in short_before` makes either arm fire once per dearth, never per season.
     before = {pid: frozenset(kinds) for pid, kinds in inp.short_before}
     held_once = {rung: frozenset(kinds) for rung, kinds in inp.once_held}
-    ladders = dict(inp.larder.ladders)
 
     def dearth_rung(home, kind):
         """R2's rung for a short `kind` no source gave out for: the first ladder rung that ever carried a key for it, else (D-69) the ladder's first."""
-        ladder = ladders.get(home, ())
+        ladder = chains.get(home, ())
         at = next((r for r in ladder if kind in held_once.get(r, ())), None)
         return ladder[0] if at is None and ladder else at
 
@@ -83,10 +85,11 @@ def subsist(inp: SubsistInput) -> SubsistOutcome:
         for kind, want, take, src, _parts in row.cells:
             if take >= want:
                 continue
-            at = src if src is not None else dearth_rung(row.home, kind)
+            own = src in chains.get(row.home, ())
+            at = src if own else dearth_rung(row.home, kind)
             if at is not None:
                 short_at.setdefault(row.pid, at)
-            if src is not None or kind in before.get(row.pid, ()):
+            if own or kind in before.get(row.pid, ()):
                 continue                      # already counted as drained; or not a crossing
             if at is not None:
                 drained.setdefault(at, set()).add(kind)

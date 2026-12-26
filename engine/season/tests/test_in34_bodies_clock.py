@@ -213,7 +213,8 @@ def test_in34_a_seat_holders_death_by_age_deposits_claims_naming_him_where_he_st
     # claim naming him (`populated.seed_acquaintances`). That claim is no news of the death; the reach asserted below is
     # what the SEASON deposited, so the claims held at build are set aside (`acquaintances=False` reads 0 of them).
     at_build = {c.id for p in w.persons.values() for c in p.ledger}
-    w.fixtures = w.fixtures.sweep("age_step", arm).sweep("age_onset", 0)
+    # PINNED to the `first` walk (ED-SE-0098): one of the seven at his place noticed the death in the season as it was played before towns fed each other, and none does in the season played since
+    w.fixtures = w.fixtures.sweep("age_step", arm).sweep("age_onset", 0).sweep("larder_walk", "first")
     here = {p for p in w.persons if p != holder and home.get(p) == place}
     away = {p for p in w.persons if p != holder and home.get(p) != place}
     assert len(here) >= 1 and len(away) >= 1
@@ -557,11 +558,11 @@ def test_no_rise_in_a_short_or_hungry_town():
     """`body_step` 0 keeps the body at full, so the larder is the only reason the crowd does not rise."""
     short = _growing(SURE, 3, 99, stores=dict(scarce.HUNGRY_STOCK), body_step=0)
     assert _run(short, 2) == [3, 3] and not _rises(short) and short._subsistence_shortfall, "a cohort left short rose"
-    # FED IN FULL FROM THE LARDER ABOVE, BUT THE TOWN ITSELF HOLDS UNDER A SEASON'S FOOD (`hungry`): no rise either
+    # FED IN FULL FROM THE LARDER ABOVE, THE TOWN ITSELF HOLDING NOTHING: it is fed, so it rises (ED-SE-0097: a town is fed or it is not)
     thin = _growing(SURE, 3, 99, stores={}, body_step=0)
     thin.rungs["terr_march"].stores = dict(FED)
-    assert world_q.hunger(thin, scarce.HUNGRY)[0] == "hungry"
-    assert _run(thin, 1) == [3] and not thin._subsistence_shortfall and not _rises(thin), "a crowd in a hungry town rose"
+    assert world_q.hunger(thin, scarce.HUNGRY)[0] == "fed"
+    assert _run(thin, 1) == [6] and not thin._subsistence_shortfall, "a crowd fed from outside its town did not rise"
     fed = _growing(SURE, 3, 99, body_step=0)
     assert _run(fed, 1) == [6], "the control: the same cohort in a fed town rose"
     # A CROWD THAT STARVES TO DEATH THIS BARRIER IS GONE BEFORE GROWTH IS DRAWN
@@ -703,12 +704,14 @@ def test_dearth_raises_the_spell_share():
             w.fixtures = w.fixtures.sweep("illness_rate", 0.2).sweep("spell_want_factor", factor)
             top = max(w.fixtures.get("band_floors")["body"].values())
             people = _individuals(w)
+            for r in w.rungs.values():
+                r.stores = {}                    # a realm with nothing to eat: every peopled town reads `starving`
             _matter(w)
             n += sum(1 for pid in people if pid not in w.persons or w.persons[pid].body < top)
         return n
-    fed, hungry = fallen({}), fallen({"lean": 3, "hungry": 3})   # the built realm's persons read `lean` (27 of 46 at seed 0) and `hungry` (14)
+    fed, hungry = fallen({}), fallen({"starving": 3})
     assert fed > 0, "no one fell at the control factor; the instrument cannot see a strike"
-    assert hungry > 1.5 * fed, f"a want factor of 3 on the lean and hungry bands raised the fallen only from {fed} to {hungry}"
+    assert hungry > 1.5 * fed, f"a want factor of 3 on the starving band raised the fallen only from {fed} to {hungry}"
 
 
 # R04.c2d B37.19 (GOVERN-020): the injection point of an age sweep reaches the persons the builder places.
