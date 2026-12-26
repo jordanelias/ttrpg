@@ -151,10 +151,11 @@ def cell_felled(vec, table, rng):
     interpolating inside its own probability (`k - 0.5 + the uniform's place in the k-th step`, mean `k`), so more exposure never fells
     fewer. A normal clipped at zero, which the one-pair draw used, would inflate the losses of a cell whose expected count is well
     under one man."""
-    if vec.frontage <= 0:
+    front = round(vec.frontage, 6)   # men; a sliver of float noise in the engaged width must not change which whole number of men rolls
+    if front <= 0:
         return 0.0
     q = contact_mu_var(vec, table)[0] / vec.frontage
-    n = int(vec.frontage)
+    n = int(front)
     u, u_part = rng.u(), rng.u()
     felled = 0.0
     if q >= 1.0:
@@ -168,7 +169,7 @@ def cell_felled(vec, table, rng):
             k += 1
         if k > 0:
             felled = k - 0.5 + min(max((u - below) / pmf, 0.0), 1.0) if pmf > 0 else float(k)
-    if u_part < (vec.frontage - n) * q:
+    if u_part < (front - n) * q:
         felled += 1.0
     return min(felled, max(vec.men_d, 0.0))
 
@@ -221,6 +222,8 @@ def _side_rolls(atk, unit_atk, a_cells, a_links, a_widths, a_share, fight_a, dfd
         return 0.0
     broken = getattr(atk, 'cell_broken', None)
     troops = atk.cell_troops
+    if a_links is None:   # a contact that names its cells and no links (a hand-built pair): every one of them touches every one
+        a_links = {c: d_cells for c in a_cells}
     total = 0.0
     for c in sorted(set(a_cells)):
         if troops.get(c, 0.0) <= 0 or (broken is not None and broken(c)):
@@ -378,10 +381,10 @@ def resolve_melee_pair(p, atom_a, atom_b, unit_a, unit_b, a_angle_mod, b_angle_m
     slot_a = slot_of(unit_a, atom_a)
     slot_b = slot_of(unit_b, atom_b)
     # [ED-MB-0167] Each cell in contact rolls for itself; no one draw decides a pair. `cas_a` is what B's cells felled of A's.
-    cas_a = _side_rolls(atom_b, unit_b, p["b_cells"], p["b_links"], p.get("b_widths"), b_share, fight_b, atom_a, unit_a,
+    cas_a = _side_rolls(atom_b, unit_b, p["b_cells"], p.get("b_links"), p.get("b_widths"), b_share, fight_b, atom_a, unit_a,
                         p["a_cells"], a_share, _a_cm, _red, base_a, on_a, bout, t, slot_a, slot_b, 'A',
                         cell_dmg_a if MB_CELL_DAMAGE else None)
-    cas_b = _side_rolls(atom_a, unit_a, p["a_cells"], p["a_links"], p.get("a_widths"), a_share, fight_a, atom_b, unit_b,
+    cas_b = _side_rolls(atom_a, unit_a, p["a_cells"], p.get("a_links"), p.get("a_widths"), a_share, fight_a, atom_b, unit_b,
                         p["b_cells"], b_share, _b_cm, _red, base_b, on_b, bout, t, slot_a, slot_b, 'B',
                         cell_dmg_b if MB_CELL_DAMAGE else None)
     trace_event('melee', exp_a=round(exp_a, 4), exp_b=round(exp_b, 4),

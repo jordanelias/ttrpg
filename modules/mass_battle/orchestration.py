@@ -1066,8 +1066,8 @@ def _pair_reads(p, unit_a, unit_b, t):
     atom_a, atom_b = p["atom_a"], p["atom_b"]
     out = []
     for side, atk, dfd, unit_atk, unit_dfd, atk_cells, dfd_cells, dfd_links in (
-            ('a', atom_a, atom_b, unit_a, unit_b, p["a_cells"], p["b_cells"], p["b_links"]),
-            ('b', atom_b, atom_a, unit_b, unit_a, p["b_cells"], p["a_cells"], p["a_links"])):
+            ('a', atom_a, atom_b, unit_a, unit_b, p["a_cells"], p["b_cells"], p.get("b_links") or {c: p["a_cells"] for c in p["b_cells"]}),
+            ('b', atom_b, atom_a, unit_b, unit_a, p["b_cells"], p["a_cells"], p.get("a_links") or {c: p["b_cells"] for c in p["a_cells"]})):
         if dfd.routed:
             continue
         arc = _arc_of(dfd, atk, dfd_cells, atk_cells)
