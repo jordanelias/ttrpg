@@ -121,11 +121,12 @@ def test_land_an_accord_binds_counts_toward_the_ending():
     assert checked == 3
 
 
-def test_the_first_accord_on_terms_already_sworn_to_moves_control():
-    """The two had sworn to the terms years before, for a tribute that bound no land. The accord on them binds her lands today, so the quiet count starts today. CONTROL: two quiet seasons on, it ends the game."""
+@pytest.mark.parametrize("before", [dict(form="tribute"), dict(handed=False)], ids=["another paper", "an accord she never had in hand"])
+def test_the_first_accord_on_terms_already_sworn_to_moves_control(before):
+    """The two had sworn to the terms years before, on a paper that bound no land. The accord on them binds her lands today, so the quiet count starts today. CONTROL: two quiet seasons on, it ends the game."""
     from .test_in27_endings import _settled_territories
     from ..data.rosters import FACTION_BY_PROP
-    w = _accord(form="tribute")
+    w = _accord(**before)
     for r in _settled_territories(w):
         holder = Q.governing_hold(w, r).subject
         if Q.faction_holding(w, holder) not in (CROWN, HAF):
@@ -143,6 +144,23 @@ def test_the_first_accord_on_terms_already_sworn_to_moves_control():
     assert Q.bound_to(w, CROWN) and Q.endings_reached(w) == [], "the game ended the moment she accepted"
     w.tick += w.fixtures.get("era_quiet_seasons")
     assert [e.ending for e in Q.endings_reached(w)] == ["peninsular_sovereignty"]
+
+
+def test_a_word_held_since_the_build_answers_no_paper_even_when_a_later_one_takes_its_place():
+    """She held the terms when the world was built and an accord was drawn at that same tick: her old word is no answer to it, and answering it anew does not make it one."""
+    w = _accord(form="tribute")
+    d = SeasonDriver(w)
+    king, duchess = (Q.hold_force(w, HEAD_SEAT[f]).subject for f in ("Valorsmark", "Hafenmark"))
+    w.propositions["prop_old"] = Proposition("prop_old", "OUGHT", king, "crowned", king, 0)
+    w.add_tenure(Tenure("t_built", duchess, "prop_old", "commit", 0))
+    assert _fold(w, d, Act("a_old", king, "covenant", via=HEAD_SEAT["Valorsmark"], payload={"subject": "prop_old", "to": duchess, "form": "accord"})) == ["covenant.offered"]
+    w.add_tenure(Tenure("t_paper_old", duchess, "rec:a_old", "hold", since=w.tick))
+    assert Q.bound_to(w, CROWN) == (), "control failed -- the old word answered"
+    w.tick = 5
+    assert _fold(w, d, Act("a_new", duchess, "commit", payload={"subject": "prop_old"})) == ["commitment.made"]
+    assert Q.bound_to(w, CROWN)
+    new = next(t for t in w.persons[duchess].tenures if t.kind == "commit" and t.live and t.object == "prop_old")
+    assert Q._word_since(w, new) == 5, "control passes when she answers, not when the world was built"
 
 
 def test_an_accord_binds_land_and_no_seat():

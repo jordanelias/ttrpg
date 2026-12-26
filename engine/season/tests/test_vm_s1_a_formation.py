@@ -124,8 +124,10 @@ def test_offer1_a_man_sought_and_not_found_may_be_looked_for_again_after_a_journ
     w.tick += 3
     wanted = lambda: [c for q in questions_for(w, w.persons[PRESENT]) for c in _formed(w, PRESENT, q) if c.subject == ABSENT and "subject" in VERB_TABLE[c.verb].with_operands()]
     assert wanted(), "control failed -- his want of a living man offers him nothing"
-    w.persons[PRESENT].ledger.append(Claim("c_gone", PRESENT, ABSENT, "exists:Person", 0, w.tick - 3, "told_by", 90, "own", 2, chain=("p_x",)))
-    assert wanted() == [], "a man he knows is dead was sought"
+    for told in (("exists:Person", 0), ("person.died", True)):      # the two ways the news of a death is held
+        w.persons[PRESENT].ledger.append(Claim("c_gone", PRESENT, ABSENT, *told, w.tick - 3, "told_by", 90, "own", 2, chain=("p_x",)))
+        assert wanted() == [], (told, "a man he knows is dead was sought")
+        w.persons[PRESENT].ledger.pop()
 
 
 def test_offer1_no_act_asks_to_be_with_a_man_found_absent_whoever_named_him():

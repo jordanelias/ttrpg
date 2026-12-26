@@ -68,7 +68,7 @@ from .person_q import peace_letters      # v17 PROMPTS/8: the offers of peace he
 from ..data.instruments import PEACE_FORMS
 from .person_q import instrument_ground, instrument_parties, kept
 from .person_q import telling_hearers     # whether a man asked a question still believes his asker beside him (`asked_questions`)
-from .person_q import _believed_gone      # moved to person_q (one owner: `decision/options.py` reads it too); re-bound here for its importers
+from .person_q import heard_dead
 from ..data.arrangements import determining_arrangement
 from .person_q import cited_said, held_cites      # v17 OFFER/5: what he could cite
 from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
@@ -4630,9 +4630,11 @@ def _words_replaced(w: World, t: Tenure) -> tuple:
 
 
 def _stood_on_an_accord(w: World, t: Tenure) -> bool:
-    """WAS THE WORD `t` A PARTY'S TO AN ACCORD: his who drew one up on its terms, or an answer to one addressed to him (`_word_answers`)? Any other word on those terms bound no land."""
+    """WAS THE WORD `t` A PARTY'S TO AN ACCORD: his who drew one up on its terms, or an answer to one addressed to him (`_word_answers`) that he had in hand while the word stood, as `accords_in_force`
+    asks? Any other word on those terms bound no land."""
+    had = {h.object for h in w.persons[t.subject].tenures if h.kind == "hold" and (t.until is None or h.since <= t.until)}
     return any(w.records[rid].subject_matter.get(FORM_KEY) == ACCORD_FORM
-               and (issuer_of(w, rid) == t.subject or (t.subject in addressees_of(w.records[rid].subject_matter) and _word_answers(w, t, made_at(w, rid))))
+               and (issuer_of(w, rid) == t.subject or (t.subject in addressees_of(w.records[rid].subject_matter) and rid in had and _word_answers(w, t, made_at(w, rid))))
                for rid in _covenants_on(w, t.object) if t.until is None or made_at(w, rid) <= t.until)
 
 
@@ -5722,6 +5724,17 @@ def _class_as_asker_holds(w: World, ref, known: frozenset):
     (`known`, his `person_q.known_persons`) -- the one reading `_is_person_subject` and `_of_stamped_class` share (B44.03, H-492). An id nobody holds and he knows no person by is `None`."""
     cls = w.class_of(ref)
     return Person.__name__ if cls is None and ref in known else cls
+
+
+def _believed_gone(ledger) -> frozenset:
+    """THE PERSONS WHOSE NEWEST `exists:Person` CLAIM (`rosters.yaml: known_person_operands.claim`) IN `ledger` READS FALSE -- he was told, saw, or
+    was refused to learn that somebody is no more. `known_persons` reads the same claim's truthy half. A person he holds no such claim of is not gone."""
+    predicate = KNOWN_PERSON_CLAIM.get("predicate")
+    newest: dict = {}
+    for c in ledger:
+        if c.predicate == predicate and (c.subject not in newest or (c.when, c.lap) >= newest[c.subject][0]):
+            newest[c.subject] = ((c.when, c.lap), c.value)
+    return frozenset(s for s, (_, v) in newest.items() if not v)
 
 
 def vacancies(w: World, p: Person) -> tuple:
@@ -7328,8 +7341,11 @@ _UNDRAWN_FORCE = _FORCE_BY_BAND[DEGREE_LABEL[Degree.SUCCESS]]
 
 def _word_answers(w: World, t: Tenure, drawn: int) -> bool:
     """IS THE `commit` `t` NO OLDER THAN A PAPER DRAWN AT TICK `drawn`? The season, not the lap (no edge carries the lap): a word an act gave earlier in that season counts, and one
-    held since the world was built, which no act opened (one may have closed it), does not -- the first season's papers are drawn at the build's own tick."""
-    return t.since > drawn or (t.since == drawn and getattr(_creating_act(w, t.id), "verb", None) in _OPENERS_FROM_EFFECTS["commit"])
+    held since the world was built, which no act opened (one may have closed it, a `commit` that took its place among them), does not -- the first season's papers are drawn at the build's own tick."""
+    if t.since != drawn or getattr(_creating_act(w, t.id), "verb", None) not in _OPENERS_FROM_EFFECTS["commit"]:
+        return t.since > drawn
+    first = w.first_event_naming(t.id)      # his word's opening, or the write that closed one held since the build
+    return not any(t in _words_replaced(w, u) for u in (w.persons[t.subject].tenures if t.subject in w.persons else ()) if w.first_event_naming(u.id) is first)
 
 
 def _covenants_on(w: World, terms) -> list:
@@ -8941,7 +8957,7 @@ def asked_questions(w: World, p: Person) -> tuple:
         act = causing_act(w, heard) if heard is not None else None
         if act is None or act.actor == p.id:
             continue
-        if act.actor not in beside:     # he has gone on, or found his asker gone, or heard he is dead: an answer is given to a man's face, so the question would only hold his attention
+        if act.actor not in beside or heard_dead(p.ledger, act.actor, (c.when, c.lap)):     # he has gone on, or found his asker gone, or heard he is dead: an answer is given to a man's face, so the question would only hold his attention
             continue
         pay = act.payload if isinstance(act.payload, dict) else {}
         on = pay.get(TOPIC_OPERAND) or p.id

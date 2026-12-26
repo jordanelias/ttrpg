@@ -3359,17 +3359,6 @@ def absent_persons(claims, actor) -> frozenset:
     return _absent_since(claims, moved, _sightings(claims, moved))
 
 
-def _believed_gone(ledger) -> frozenset:
-    """THE PERSONS WHOSE NEWEST `exists:Person` CLAIM (`rosters.yaml: known_person_operands.claim`) IN `ledger` READS FALSE -- he was told, saw, or
-    was refused to learn that somebody is no more. `known_persons` reads the same claim's truthy half. A person he holds no such claim of is not gone."""
-    predicate = KNOWN_PERSON_CLAIM.get("predicate")
-    newest: dict = {}
-    for c in ledger:
-        if c.predicate == predicate and (c.subject not in newest or (c.when, c.lap) >= newest[c.subject][0]):
-            newest[c.subject] = ((c.when, c.lap), c.value)
-    return frozenset(s for s, (_, v) in newest.items() if not v)
-
-
 def _absent_since(claims, moved, seen: dict) -> frozenset:
     """`absent_persons`' reading over a movement and sightings the caller already holds."""
     absent: dict = {}

@@ -1670,7 +1670,7 @@ def _lets_a_wrong_go(verb: str) -> bool:
 def _grievance_of(w: Any, actor: Optional[str], referent: Optional[str]) -> tuple:
     """`(grievance, scar)`: HOW LARGE A WRONG THE FORGIVER HOLDS AGAINST `referent`, AND WHAT HIS SCARS ADD TO IT (B28.05, S1-D §2; OBS members 16, 17), in stance steps.
     `grievance` is the larger of the grudge he keeps (`held_against`, BONDS/2: `-valence x weight`) and the wrongs his own ledger holds, by the reader that decides whether there is
-    anything to forgive (`person_q._deed_grievance`, under `holds_dispute`), read unscarred: each deed counts once however often it was told, one he approves lessens none, a deed forgiven weighs at its
+    anything to forgive (`person_q._deed_grievance`, under `holds_dispute`), read unscarred: each deed counts once however often it was told (and two of one kind by the same man count as one: its LIMIT), one he approves lessens none, a deed forgiven weighs at its
     factor. A GRUDGE AND THE DEEDS THAT MADE IT ARE ONE WRONG, never a sum: a stance row carries no provenance (K-49), so where they are of different matters the larger stands alone.
     `scar` is how much larger the size reads at `Fixtures.scar_weight_shift`, never below 0, so the two part one quantity. `(0.0, 0.0)` for no actor person or no referent.
     [ASSUMPTION; medium; Jordan to correct -- basis: S1-D names `scar` "his scar shift against the referent" and no reader; the scar's one effect on a judgement
