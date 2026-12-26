@@ -19,6 +19,8 @@ ninety-day season.
 | # | question | decision | sure? |
 |---|---|---|---|
 | 1 | A word in passing to an office holder | You may speak in passing to anyone who does not stand above you. Someone whose office outranks yours must be asked for a meeting. | high |
+| 3 | Judging a party on the road | Riding away does not save you: the court of the place you left may rule without you if word of it reached you. A prison sentence on someone absent makes them wanted, not held. | high; medium on the summons test |
+| 6 | Which acts ask that both be there | What is done to someone's person, taken from their hands or said to their face needs both there; what is done by paper or office travels. Arrest and questioning already comply; seizing a paper and speaking at court do not. | high |
 
 ---
 
@@ -76,4 +78,97 @@ tenth; or someone with no office gets a word with a duke without asking; or the 
 
 **How sure.** High that rank between two people is the right test, since the alternative on offer does nothing. It does not cure a separate
 fault the audit found: most tellings carry what the hearer already knew.
+
+## 3. Judging a party who is on the road
+
+**The question.** Someone accused is away when their case is heard. A court may judge a person who is in another town of its land. May it
+judge one who happens to be riding between two towns?
+
+**Today.** No. Hand-built on the realm of world 0: the Duke of Varfell, as judge, may judge Carin Vedel while they stand in another town of the
+duchy; the moment they set out on a road the same court may not, because a rider "stands nowhere" (`state/gate.py`, `may_determine`). The
+same check, asked with the place where the matter waits, answers yes. The game already keeps that place: for a rider it is the town they set
+out from (`queries/world_q.py`, `waits_at`).
+
+**What was already ruled.** Nothing by Jordan. Three calls by planning sessions bear on it:
+- jurisdiction follows presence (`J-17`, in hole-register row `H-174`), marked an assumption for Jordan to correct;
+- "A party who does not come: the case is heard without them" (`14_days_design.md`, M.D6);
+- "a judge rules only over people present in their ground; that stays" (workplan v17, card COURTS/3).
+
+The second and third contradict one another for a rider. #813 took the third, "approved for now".
+
+**The options.**
+
+| option | best case | against it |
+|---|---|---|
+| Keep it: nobody is judged on a road | A court binds who is on its land. Simple. | It is a hiding place. A ride takes 21 days on the usual road and up to 49, the whole length of two of the season's five stretches. Whoever has heard a court is called can be on a road that day, every time, for nothing. A player will find this in an hour. |
+| Judge anyone, wherever they are | No hiding place. | A foreign court could sentence someone who has never set foot on its land. |
+| A rider still belongs to the place they left, until they arrive | Closes the hiding place and keeps "a court binds who is on its land". Uses a fact the game already has. | Someone who left in good faith before any charge was laid may be ruled against in absence. The summons rule below meets that. |
+
+**History.** English courts did not let flight stop a case. A person who would not come was called at five county courts running, and then
+outlawed ([The National Archives' guide](https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/outlaws-outlawry-medieval-early-modern-england);
+known to me only from a search summary, the page refused to open). Being absent made things worse, not safer, but only after being
+called.
+
+**The decision.** *Riding away does not save you from a court. If you were called and word reached you, the court of the place you left may rule
+without you; if it sentences you to prison, you are a wanted person until an officer takes you.*
+
+**What it changes, in the least code.**
+- `may_determine` asks where the matter waits when the party is on a road, by passing the place `waits_at` already gives. One argument.
+- A case may be heard without a party only once that party holds word of the court (their own record already shows it). A party who has not
+  heard is waited for, and the matter keeps its place.
+- A sentence of custody on someone who is not there becomes a warrant for their arrest and not a prisoner. Today the ruling would mark a person two
+  towns away as held, which stops them travelling or acting through an office although nobody has touched them (`_disposal` opens the
+  custody with no test of presence). No court in play gives custody yet, so this must be settled before sentences follow the charge.
+
+**Depends on.** Question 2 (courts), which decides who is called. Letter C question 7 (arrest without killing), since custody is now carried out by arrest.
+
+**What would prove it wrong.** Over two seasons in worlds 0 to 2: a person is ruled against who held no word of the court; or somebody accused
+is on a road on the court's day in more than a third of cases and none is ruled on; or anybody is held in custody who was never in one place with an officer.
+
+**How sure.** High that the road must not be a refuge. Medium on the summons condition: it adds one check, and courts are still so rare that its
+effect in play could not be measured.
+
+
+## 6. Which acts ask that both people be there
+
+**The question.** #813 reports that tying a knot, questioning a prisoner and making an arrest do not check that the two people are in one place, and
+that the first two "look wrong and should be the next to change".
+
+**Today.** That list is out of date. Read from the rules the running game loads (`engine/season/verb_table.yaml`,
+`loop/predicates.py`), for every act done to or with a person:
+
+| act | does it ask that both be there? |
+|---|---|
+| fight, capture, challenge, accept a challenge, **arrest**, nurse, tell, lie, question, befriend, hire, plot, argue, train, hand over | yes |
+| **question a prisoner** | yes, through its own rule (`_req_interrogate`, clause "presence") |
+| **tie a knot** | no; but it cannot be done at all. No rule carries it out, and the game offers it to nobody |
+| **speak at a court** | **no.** It asks only that the matter be on some court's list |
+| **seize a paper from the person who holds it** | **no.** It asks a warrant and a seat, not that the officer be with the holder |
+| draw up an agreement | no; see question 5 |
+
+The two in bold with a "no" are real. In world 0's second season nine people gave speeches on one man's case on nine different days, each marked as done "at a
+sitting", when no court was sitting on that matter. Both were on the plan's own list of things to repair and were not done (workplan v17, card COURTS/2:
+"`seize`: with the paper's holder where a person holds it. `speak`: at the place of the matter").
+
+**What was already ruled.** `A-21`: agreements and challenges are made in person. Jordan's distinction, in their own words: "Are they an actuality
+whereby the presence of others is required like a conversation, or a virtuality whereby a tangible content serves in lieu of a presence like
+reading a letter?" (time model, part 2, section 8, item 1). The knot belongs to threadwork, which Jordan has kept for themself (`ED-IN-0515`).
+
+**The options.** (a) Leave it. (b) Fix the acts one at a time as faults are noticed. (c) One rule for all of them. The third is best: the
+distinction is Jordan's own, it is easily learnt, and the check already exists for fifteen acts. Its cost is that a few acts done
+today will be refused.
+
+**The decision.** *If a thing is done to somebody's person, or taken out of their hands, or said to their face, you both have to be there. If it is done by paper or
+through an office, it travels.*
+
+**What it changes, in the least code.** Two rows gain the check the others have: `seize`, when a person holds the paper, and `speak`, which must be
+made at the court that is sitting on the matter (question 2 does this). The knot gains it on the day threadwork is built, copied from "befriend"; nothing is built for
+it now. The note in #813 is closed as already met for arrest and questioning.
+
+**Depends on.** Question 2 for `speak`.
+
+**What would prove it wrong.** Any paper changes hands by seizure between two towns; or a speech is recorded on a day its court is not sitting; or
+no paper is ever seized once officers must ride to it, over two seasons in worlds 0 to 2.
+
+**How sure.** High.
 
