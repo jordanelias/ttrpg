@@ -1645,15 +1645,13 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: every kind 0.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-428 -- site: Fixtures stakes_ob, graded `assumption`; T13 T4 gives the live `oblige` 0, `detain` 0.5, `ban` 1.0 and no document derives them, so it is injected at the control and swept 0 / 0.5x / 1x / 2x of those]
     # B12c.13 (`14_VERBS_MATERIAL_B` §4): THE TABLE ALSO CARRIES A ROW OF `graded_tasks` THAT WEIGHS A STORE TAKEN, keyed by its VERB (`requisition`): the size of ONE THIRD of the stock the asker knows the larder
-    # holds (`world_q.stock_thirds_asked`; `sigma.py::_stakes_term`). `0.1` DRAFTED (card FEED/1; was 0.5, as B12c.13 wrote it): a lord now asks for a season's need, one to three thirds, and at 0.5
-    # a levy with a pool of 11 failed 51 to 66 in 100; at 0.1 it fails 46 to 49. [ASSUMPTION; medium; Jordan to correct; revert: 0.5] Not a Tenure kind, so the load check below holds a verb
-    # key to `rosters.yaml: graded_tasks` and every Tenure kind to a size. Swept with the rest of the table under `H-428` (0 the control / 0.5x / 1x / 2x).
+    # holds (`world_q.stock_thirds_asked`; `sigma.py::_stakes_term`), `0.5` as the item writes it -- an ask of the whole larder weighs 1.5 in obstacle. Not a Tenure kind, so the load check below holds a verb
+    # key to `rosters.yaml: graded_tasks` and every Tenure kind to a size. Swept with the rest of the table under `H-428` (0 the control / 0.5x / 1x / 2x of 0.5).
     # v16 R04.c3 B98.02: T4's FIRST VALUES SHIP AT 1x (`oblige` 0, `detain` 0.5, `ban` 1.0, every other kind 0): 0.5x, 1x and 2x each read T4's falsifier false (an act opening
     # `ban` composes a larger obstacle than one opening `detain`, larger than one opening `oblige`) and change a band at the grid's two lowest pools, so the source's own 1x is kept
     # (CAL §3 step 2, U4). `determine` PROCEEDS (B24p.99) and its sitting reads no host obstacle term, so the docketed-row half of T4 has no reader: the size reaches `arrest`,
     # `capture`, `revoke` and `comply`/`oblige`/`retain` (`oblige`, 0). [ASSUMPTION; medium; Jordan to correct; revert: every Tenure kind 0.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-428 -- site: Fixtures stakes_ob, graded `assumption`; `requisition` 0.1 is drafted, card FEED/1]
-    stakes_ob={**{kind: 0 for kind in roster("tenure_kinds")}, "detain": 0.5, "ban": 1.0, "requisition": 0.1},   # `H-428`, swept 0 (control) / 0.5x / 1x (SHIPPED, B98.02) / 2x; `requisition` 0.1 (FEED/1; was 0.5, B12c.13)
+    stakes_ob={**{kind: 0 for kind in roster("tenure_kinds")}, "detain": 0.5, "ban": 1.0, "requisition": 0.5},   # `H-428`, swept 0 (control) / 0.5x / 1x (SHIPPED, B98.02) / 2x; `requisition` 0.5 (B12c.13)
     # `H-445` (B07.01; 18-A edit 7, UNDECIDED (11) (iii)). WHETHER THE LOOP TAKES A `graded_tasks` ROUTE THAT CARRIES `armed_by: task_draw_arm`
     # (`data/rosters.py::graded_route`, read by `loop/resolve.py` and `seam/wrappers/sigma.py::_rolled_as`): `off` -- each such verb (the 18 `task`
     # rows and `reconstruct`) folds flat, as before B07 (the control); `on` -- it is drawn through `seam.grade` and folded at its band. B07.05 flipped it (gate 5 read); the revert is the one value.

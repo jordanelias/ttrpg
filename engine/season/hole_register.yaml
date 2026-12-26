@@ -5609,7 +5609,7 @@ rows:
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.stakes_ob` the one home. READER: `engine/season/seam/wrappers/sigma.py::_stakes_term`, the `stakes` member of `OBSTACLE_TERMS`, which reads the kind off `data/verbs.py::_OPENERS_FROM_EFFECTS` and names no verb"
     grade:     "assumption"
-    default:   "`oblige` 0, `detain` 0.5, `ban` 1.0, the rest 0 (T13 T4 at 1x) -- SHIPPED by v16 R04.c3 B98.02 [ASSUMPTION; medium; Jordan to correct; revert: every kind 0, THE CONTROL (OBS §1): the term is not listed]. B12c.13 / FEED/1: the verb row `requisition` ships 0.1, DRAFTED (was 0.5, the size `14_VERBS_MATERIAL_B` §4 writes), because a lord now asks a season's need and at 0.5 a pool of 11 failed more often than not [ASSUMPTION; medium; Jordan to correct; revert: 0.5]"
+    default:   "`oblige` 0, `detain` 0.5, `ban` 1.0, the rest 0 (T13 T4 at 1x) -- SHIPPED by v16 R04.c3 B98.02 [ASSUMPTION; medium; Jordan to correct; revert: every kind 0, THE CONTROL (OBS §1): the term is not listed]. B12c.13: the verb row `requisition` ships 0.5 (the item's size, `14_VERBS_MATERIAL_B` §4), live, swept 0 / 0.5x / 1x / 2x with the rest [ASSUMPTION; medium; Jordan to correct; revert: 0]"
     site:      "Fixtures stakes_ob, read ONLY by `seam/wrappers/sigma.py::_stakes_kind` and `::_stakes_term` (through `obstacle_operands`, from `_frame`, for `contest_input` and `believed_input`)"
     sweep:     ["every kind 0 (control)", "the live sizes at 0.5x", "the live sizes at 1x (SHIPPED, B98.02)", "the live sizes at 2x"]
     unblocks:  "an arrest or a ban being harder to win than an obligation; the `stakes` member of `obstacle_terms`"

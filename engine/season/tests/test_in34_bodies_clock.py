@@ -498,6 +498,17 @@ def _rises(w):
     return [e for e in w.log if e.kind == "weight.changed"]
 
 
+def _second_crowd(w, weight, dwellings):
+    """A second cohort of `weight` residing at `set_granary`, fed and whole, with `dwellings` dwelling Sites there."""
+    other = dataclasses.replace(w.persons[scarce.POPULACE], id="p_other_crowd", weight=weight, body=w.fixtures.get("condition_scale"), tenures=[], ledger=[])
+    w.persons[other.id] = other
+    w.add_tenure(Tenure("t_other_home", other.id, scarce.GRANARY, "reside", 0))
+    w.rungs[scarce.GRANARY].stores = dict(FED)
+    for i in range(dwellings):
+        w.sites[f"s_other_{i}"] = Site(f"s_other_{i}", scarce.GRANARY, "dwelling", condition=w.fixtures.get("condition_scale"))
+    return other
+
+
 def test_a_fed_housed_crowd_grows_by_a_draw_on_each_head():
     w = _growing(SURE, 3, 99)
     heads = len(w.persons)
@@ -511,6 +522,26 @@ def test_a_fed_housed_crowd_grows_by_a_draw_on_each_head():
     control = _growing(0, 3, 99)
     assert _run(control, 2) == [3, 3] and not _rises(control), "`growth_rate` 0 is the control: no rise, no weight.changed"
     assert DEFAULT_FIXTURES.get("growth_rate") == 0.02
+
+
+def test_crowds_grow_over_eight_seasons_in_different_seasons_at_the_shipped_rate():
+    """FEED/1's proof: at `growth_rate` as shipped, two fed, housed crowds of 100 heads both grow within eight seasons, not together on one clock and not by more than
+    a few in the hundred. Lane: season_loop."""
+    w = _growing(DEFAULT_FIXTURES.get("growth_rate"), 100, 130)
+    other = _second_crowd(w, 100, 130)
+    d, when = SeasonDriver(w), {scarce.POPULACE: set(), other.id: set()}
+    for season in range(8):
+        before = {pid: w.persons[pid].weight for pid in when}
+        w.rungs[scarce.HUNGRY].stores, w.rungs[scarce.GRANARY].stores = dict(FED), dict(FED)
+        d.season(P.NOCHOOSE, question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+        for pid, was in before.items():
+            gain = w.persons[pid].weight - was
+            assert 0 <= gain <= 3, (season, pid, gain)          # at most a few in the hundred in any season
+            if gain:
+                when[pid].add(season)
+    first, second = when.values()
+    assert first and second and first != second and len(first | second) >= 3, when
+    assert all(100 < w.persons[pid].weight <= 112 for pid in when)
 
 
 def test_no_rise_past_capacity():
@@ -537,13 +568,7 @@ def test_no_rise_in_a_short_or_hungry_town():
     # -- and a second crowd that grows in the same barrier must still be able to count who lives where
     dying = _growing(SURE, 3, 99, stores={}, hunger_severity_draw=False)
     dying.persons[scarce.POPULACE].body = 1
-    other = dataclasses.replace(dying.persons[scarce.POPULACE], id="p_other_crowd", body=dying.fixtures.get("condition_scale"), tenures=[], ledger=[])
-    dying.persons[other.id] = other
-    dying.add_tenure(Tenure("t_other_home", other.id, scarce.GRANARY, "reside", 0))
-    dying.rungs[scarce.GRANARY].stores = dict(FED)
-    dying.sites["s_other_dwelling"] = Site("s_other_dwelling", scarce.GRANARY, "dwelling", condition=dying.fixtures.get("condition_scale"))
-    for i in range(20):
-        dying.sites[f"s_other_{i}"] = Site(f"s_other_{i}", scarce.GRANARY, "dwelling", condition=dying.fixtures.get("condition_scale"))
+    other = _second_crowd(dying, 3, 21)
     SeasonDriver(dying).season(P.NOCHOOSE, question=None, contest_max_depth=dying.fixtures.get("contest_max_depth"))
     assert scarce.POPULACE not in dying.persons and [c.subject for e in _rises(dying) for c in e.changes] == [other.id]
 
