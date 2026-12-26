@@ -14,6 +14,10 @@ calls made by the planning sessions of 24 December, not by Jordan, and may be ch
 (`proposals/2026-12-24-coordination/10_decisions.md`, `11_time.md`, `14_days_design.md`). "#813" is the pull request that brought in the
 ninety-day season. Questions 13 to 15 were added by the coordinator after the first twelve were answered.
 
+**After the review.** An independent critic read all four letters on 26 December (`open_rulings/decisions/verdict.md`, branch `claude/open-rulings-1798319027`). All fifteen decisions here stand; where the verdict differs from this file, the verdict governs. It corrects five: question 2 (what a court does if the accuser was told and stays away), 11 (an
+opinion kept after a deed is forgotten is kept at its faded strength, and can still be forgiven; and newcomers must be counted in the time), 13 (threadwork's four acts are "not ruled", not kept by Jordan), 14 (many people lose their aims within three weeks, so that repair comes first), and 15 (the way of doing a thing is drawn by how much each
+appeals, not always the best, since people "may not make the optimal decision"). Question 11 was then extended once more, on what the player waits for. The scripts and raw figures are in `open_rulings/trials/`.
+
 ## The decisions in one table
 
 | # | question | decision | sure? |
@@ -640,7 +644,8 @@ seconds between turns too long ([development diary](https://www.stardock.com/gam
 details of old deeds that never touched them, and keep what they think of one another.*
 
 **What gives way, in this order:**
-1. **The player's waiting.** The others choose while the player reads. If the player is quicker than the machine, they see a progress bar that names the day. No outcome changes.
+1. **The player's waiting.** The others choose while the player reads. If the player is quicker than the machine, they see a progress bar that names the day. No outcome changes. **This is not how it works today,** and everything else here rests on it: the player's choice is now taken in the middle of everyone else's, so they wait for nearly
+   the whole stretch: on the faster game about 9, 18, 25 and 30 seconds in seasons 1 to 4 (the speed session's reading of the code, which I checked in `loop/deliberate.py` and `loop/driver.py`). So this step is worth more than any other.
 2. **Repeated and wasted work.** The speed session's work, with identical results. It needs no approval each time, since the world's fingerprint proves it.
 3. **Then, only if seasons late in a game are still over ten seconds: the detail of old deeds, never the opinion they left.** What makes a season grow now is that memories fill: after one season a named person remembers about 700 things. 52 to 54 in 100 of them are deeds that touch neither them nor anyone or
    anything they are tied to. Such a deed, once old, is let go; what the person came to think of whoever did it stays with them. A deed that a paper or a case rests on is kept.
@@ -654,7 +659,9 @@ season ten". From then on the oldest go first, and old wrongs with them. So this
 
 **What has left this list.** An earlier version gave way on hopeless options and on near-identical ones, to save time. On the faster game, taking away every offer of agreement saves nothing that can be told from noise; hopeless options, 12 in 100 of the list, were not measured apart. Both still stand on their own merits (questions 9 and 15), and neither is owed to speed.
 
-**What it changes, in the least code.** (1) is in the play surface: ask the seated person last and start the rest first; the map does not care about order. (2) is being done. (3) has two parts, in this order. When a deed is let go, what
+**What it changes, in the least code.** (1) needs no second thread of work: send the player their page first, work out everyone else, and only then read the
+player's reply, which waits on the pipe meanwhile. Two places change: the player's own question is drawn up before the others' (`_questions_at_barrier`), and their page is sent before the round of choosing begins and not in the midst of it (`deliberate`, and `serve` in `harness/play_surface.py`). It is safe because the world stands still while people choose, and a test already
+holds that the season comes out the same whatever order people are asked in, with a player seated (`test_rem31_grid_suspension.py`). One thing cannot be moved: whether the player will receive a visitor is asked after everyone has chosen. (2) is being done. (3) has two parts, in this order. When a deed is let go, what
 it was worth is added to the opinion the person keeps (`stance_toward`, the stored half that `regard` already adds in). Then the function that decides what is forgotten (`evict_over_cap`, `state/ledgers.py`) lets go first of old deeds that touch nobody the person is tied to. The code itself says the next step is "a selective eviction rule", "not a larger number"
 (`data/fixtures.py`, beside `ledger_cap`).
 
@@ -664,8 +671,11 @@ it was worth is added to the opinion the person keeps (`stance_toward`, the stor
 
 **What would prove it wrong.** In worlds 0 to 2: the wait after Continue is over ten seconds in season 4 after steps 1 and 2, or in season 10 after step 3; or a run with step 2 has a different fingerprint from one without it; or, after step 3, a person's opinion of anybody changes on the day a deed is forgotten.
 
-**How sure.** High on where the time goes. Medium that ten seconds holds late in a game, and here is the sum. About 28 seconds in every 100 fall after the player's choice (measured before the speed work, not since). On the faster game that is 3, 5, 7 and 8 seconds a press in seasons 1 to 4. If seasons go on growing by 30 seconds each, it reaches ten in about season 5 and
-eighteen in season 10. So steps 1 and 2 are enough for a year of play and step 3 will probably be needed after it. Step 3's saving has not been measured; the flat cut, which removes more, took a quarter off season 3. Nobody has run past season 4.
+**How sure.** High on where the time goes. Medium that ten seconds holds late in a game, and here is the sum, for the game with steps 1 and 2 done.
+- *After the player's choice:* carrying out the choices, telling the news and the small steps between took 15, 24, 35 and 46 seconds of seasons 1 to 4 on the faster game (the speed session's count), which is 3, 5, 7 and 9 seconds a press.
+- *Then the player's own page.* I had left this out. Measured on `main` in world 0: for the King 1.6 seconds a press in season 1 and 3.2 in season 2, which adds about a quarter to what comes before it; for the middle person of the 46, 0.2 and 0.4. So a ruler waits longest, and shortening a ruler's list still helps the ruler.
+- *So:* if seasons go on growing by 30 seconds each, an ordinary person's wait reaches ten seconds in about season 5 and a king's in about season 4, and by season 10 it is near twenty. Steps 1 and 2 are enough for about a year of play; step 3 will be needed after it, and has not been measured. "In the tenth season as in the first" is the aim, not yet a finding.
+  Nobody has run past season 4.
 
 ## 12. "What I have settled unless you object": each line checked
 
