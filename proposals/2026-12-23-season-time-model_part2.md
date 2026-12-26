@@ -64,6 +64,7 @@ sure."; paperwork is free but capped; days were raised as a possibility.
 | R30 | If someone else brings the peace, or you hold no office when it comes, the game ends for everyone and your ending is told from where you stand | your office or none, your side, what became of your aims; no verdict of won or lost |
 | R31 | A settled war whose prisoners a court sentenced is over only if both sides accepted the sentences in the terms; otherwise they must first be freed, exchanged or pardoned | nearest to "nobody is still held over it" (R27) |
 | R32 | A treaty counts as control only if the other side accepts your faction as holder of the realm's highest office and keeps its own lands | nobody wins by friendship alone |
+| R33 | Canon GD-1's ending rule says no major trouble stands, in place of the Accord and Political Stability measures | canon amended 2026-12-26 |
 
 All five spans are temporal: "the legibility of aggregates of character(s) and events within contexts". The span
 form: context; characters and their parts; events; what opened it; its turns; what closed it, or still open; its
@@ -382,4 +383,7 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
     to improve upon everything and correct all issues encountered by viewing it against premises and logic and
     playability and emergence and quality and coherence or whatever" (2026-12-24, typed in this session)
 50. "Accept all recommendations" (2026-12-26, typed in this session, to the three questions of part 12 page one; recorded as R30 to R32.
-    The seven choices marked "say if wrong" on the same page were not objected to, and are read as let stand [ASSUMPTION])
+    The seven choices marked "say if wrong" on the same page were not rulings. The plan had already decided some of them
+    otherwise, and the built game follows the plan: only a declared war ends a peace, and an army holding ground does not.
+    Slower winter roads and the naming of a turbulent era were left out)
+51. "yes, amend GD-1 to say no major trouble stands" (2026-12-26, typed in this session)

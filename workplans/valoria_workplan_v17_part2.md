@@ -508,7 +508,7 @@ readers for creed and caste, a verb that changes a standing rule.
 | 11_time J1, the words of the five amended rows | ARCH as MAP §3 has them; merge held | ARCH's text changes. If he did not mean to reverse A-62, one line of M.C: a refused approach costs one of the five |
 | 11_time J2, which treaties count | **answered 2026-12-26 (R32):** only acceptance of the highest office, as built | nothing |
 | 11_time J3, sentenced prisoners | **answered 2026-12-26 (R31):** still held unless both sides accepted the sentences in the terms | owed: terms that can accept sentences; nothing carries them yet |
-| 11_time J4, canon `GD-1` | SPANS/5 reads "no major trouble"; canon is not edited | canon, by him alone |
+| 11_time J4, canon `GD-1` | **answered 2026-12-26 (R33):** canon amended to "no major trouble standing", as built | nothing |
 | 11_time J5, how the ending is told | **answered 2026-12-26 (R30):** it ends for every player, told from where they stand, no "won" or "lost" | owed: that telling; `realm_ending` returns only a name |
 
 **Known when it ships.** A person with no office has five meetings in ninety days and is approached about once in three seasons, so late stretches may stay empty until letters and gatherings arrive in them. Nobody has tested whether the days ever run short. DAYS-CORE's 21:00 report gives the first figures.

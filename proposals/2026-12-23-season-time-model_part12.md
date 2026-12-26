@@ -359,8 +359,7 @@ it on the day of conquest, and a town that joins by treaty in the middle of a lo
   side, what became of their aims; no verdict of won or lost (R30).
 - Canon GD-1's other two clauses (Accord at least 2, Political Stability at most 6) name stored numbers the
   architecture removed (**C**, `rosters.yaml: endings`, the row's own note). "No major trouble standing" is what
-  stands in their place. GD-1 is canon Jordan alone may change, so its wording is owed an amendment resting on
-  R21, R27 and R28.
+  stands in their place. Canon GD-1 was amended on 2026-12-26 to say so (R33).
 - The numbers: seasons a war must last (R29: two, ruled), and quiet seasons (R28: two, an assumption from GD-1).
   Kept as two configured values, since one is ruled and one is not. The ending and the era use the same quiet
   count, because R21 says the game ends by ushering in an era. They differ only in where the count starts.
