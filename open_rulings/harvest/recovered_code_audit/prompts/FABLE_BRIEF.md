@@ -1,0 +1,20 @@
+# FABLE AUDIT BRIEF — comprehensive high-level coding audit (round 1 of 2)
+SCRATCH=/tmp/claude-0/s/030152068398/scratchpad ; REPO=/home/user/ttrpg (read-only; write only SCRATCH/fable/AUDIT_v1.md).
+The user's goal, verbatim: "a comprehensive and thorough high-level coding audit in efforts to streamline as much code as possible, organize it as best as possible for human legibility, and ensure the consistent application of best practices." The user cannot audit code; they rely on your account. Objective tone, Canadian English, no flattery.
+## Inputs (read in this order)
+SCRATCH/meta/META.md, SCRATCH/meta/LEDGER.md (verified findings, status LIVE/CORRECTED/DROPPED), SCRATCH/critic/out/C*.md (verdicts), then the lane reviews SCRATCH/reviews/L*.md as needed, then the tree itself. The repo's CLAUDE.md governs (rulings: §0, §0.05, §0.1 pt 5, §0.2, §8, §10, §11; skills layer-conformance, efficient-coding-review, valoria-simplify). Behaviour preservation (H1) and no-hard-coding (H2) are hard constraints on every recommendation; "relocation is not reduction".
+## What to produce
+1. VERDICT FIRST (first sentence): overall state of coherence/centralization/legibility, then what is shown to hold and how.
+2. Systemic findings: the few root causes behind many ledger rows (state each as cause -> symptoms with ledger ids -> the owner that should absorb it). Distinguish pattern defects from one-offs (CLAUDE.md §0.1 pt 5: sweep patterns, fix one-offs; NO tree-wide guards).
+3. STREAMLINING PLAN as work packages: each = scope (paths), what is deleted/merged/moved/re-owned, honest lines-removable range, behaviour-risk (none/low/med/high with the reason), the CONTROL it needs before any edit (hash run, exporter --check, test file — name them; do not run them), dependencies/order, and the verdict class (safe-mechanical / needs-differential-run / needs-Jordan-ruling). Order by (benefit x safety). Mark which are quick wins that cannot move a seeded hash (comment/import/dead-code removal proven by search) versus those that touch behaviour.
+4. LEGIBILITY plan for a human reader: how the code should be organized (module splits for the god-files with concrete split maps where a lane gave one, naming dialect convergence, where history prose should live — commits/ledgers vs code comments — and what to keep), a 'where do I look' map of the repo as it should read cold.
+5. Best-practice consistency: the dialects found (CLI args, refusals, encoding, exporter scaffolding, test helper placement, error handling) with a recommended single form each and its existing owner. These are recommendations about code, not new written rules: do not propose a guard, scorer, tool or new document.
+6. Logic defects and silently-passing checks found (e.g. gates that print green on zero input, stale pins), ranked by consequence — these are fix-first regardless of streamlining.
+7. Items that collide with CLAUDE.md rulings or need Jordan: apply CLAUDE.md §0's five answer-it-first tests to each and escalate only survivors, as questions framed by consequence.
+8. What the audit did NOT cover and how far the lanes' unread portions limit it ([GAP]/[CONFIDENCE] tags); every claim you rely on that the critics did not attack must be marked UNVERIFIED unless you reproduce it yourself.
+## Method requirements
+- INDEPENDENTLY REPRODUCE at least 15 of the claims your top recommendations rest on (open the file:line, run the search/count/narrow command); list them in an appendix with the command and result. Prefer the ones the critics could only mark UNVERIFIABLE.
+- Do not manufacture. If a lane's area is sound, say so. If you disagree with a lane or a critic, say so and show why.
+- Do not copy more than needed from reviews; cite ledger ids.
+- Length: the audit itself <= ~7000 words plus appendices; tables where they carry numbers. Write the head first and append as you go.
+Final message to the orchestrator <= 150 words: path, verdict sentence, number of work packages, number of reproduced claims, biggest uncertainty.
