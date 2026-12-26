@@ -895,8 +895,8 @@ verbs:
     stratum:     "social"
     eligibility: ["own"]
     beneficiary: "subject"
-    difficulty:  "routine"
-    difficulty_note: "B28.05 (S1-D §2): `routine`, PLUS the obstacle's `grievance` and `scar` terms (OBS members 16, 17; `seam/wrappers/sigma.py::_grievance_of`, read for a row `rosters.yaml: own_stance_declines` names): the larger the wrong he holds, and the more his scars sharpen it, the harder it is to let go. Both are listed where they weigh (`Fixtures.grievance_step`: control 0, shipped 0.25; `scar` also needs `scar_weight_shift` above 0, which ships 0.5)."
+    difficulty:  "plain"
+    difficulty_note: "ED-SC-0097 (Jordan, 2026-12-26: 'yes, forgive small wrongs more often than not'): `plain`, and nobody opposes it (`sigma.py::contest_input`), so what makes a forgiveness hard is the wrong itself. [ASSUMPTION; Jordan to correct: the level and the absent opponent as the means; revert: `routine`.] B28.05 (S1-D §2): PLUS the obstacle's `grievance` and `scar` terms (OBS members 16, 17; `seam/wrappers/sigma.py::_grievance_of`, read for a row `rosters.yaml: own_stance_declines` names): the larger the wrong he holds, and the more his scars sharpen it, the harder it is to let go. Both are listed where they weigh (`Fixtures.grievance_step`: control 0, shipped 0.5; `scar` also needs `scar_weight_shift` above 0, which ships 0.5)."
     capability:  "none"
     capability_note: "no skill for letting go is defined (S1-D §2): the untrained `pool_default` rolls (`seam/wrappers/pool.py::faculty`); a skill for it is CHAR's to author."
     governing:   [attr.social.grace]

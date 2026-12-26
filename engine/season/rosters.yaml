@@ -2237,7 +2237,7 @@ rosters:
       `queries/person_q.py::_deed_grievance` read unscarred, and `scar` the same step times what his scars add to that size
       (the size at `Fixtures.scar_weight_shift`, less the unscarred size; never below 0), so the two members part one
       quantity and never count a deed twice (`sigma.py::_grievance_of`). Read for a row this roster's `own_stance_declines`
-      names (`forgive`), and listed only where it weighs (`grievance_step`: control 0, shipped 0.25; `scar` also needs `scar_weight_shift` above 0, which ships 0.5).
+      names (`forgive`), and listed only where it weighs (`grievance_step`: control 0, shipped 0.5; `scar` also needs `scar_weight_shift` above 0, which ships 0.5).
       [ASSUMPTION; medium; Jordan to correct -- basis: S1-D names `scar` as "his scar shift against the referent" and no
       step; the one step prices both halves of the one quantity. revert: the two members, their `bound:` cells and
       `grievance_step`.]
