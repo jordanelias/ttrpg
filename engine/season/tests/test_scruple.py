@@ -90,6 +90,7 @@ def test_scruple_is_zero_outside_the_set_and_positive_past_the_tolerance(monkeyp
     assert checked == 21
 
 
+@pytest.mark.stretches(2)
 def test_forgone_scores_exceed_released_lead(monkeypatch):
     """B10.24: armed, the gate strikes AFTER scoring and the Scene keeps what was given up. On a seed-0 realm season with a
     planted refusable verb (never the shipped cells), every Scene's `forgone` is exactly the struck candidates that out-scored

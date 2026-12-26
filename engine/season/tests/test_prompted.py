@@ -4,6 +4,8 @@
 for a standing want. The falsifiers: an answer to an order that does not name the order; a standing want that names anything; a prompt that
 names an Event the act's own Events come before.
 """
+import pytest
+
 from types import SimpleNamespace
 
 from engine.season.data.matrix import Step, WriteClass
@@ -158,6 +160,7 @@ def test_a_standing_want_prompts_nothing_and_an_unfolded_act_has_none():
     assert out and prompt_of(w, a) is None and all(e.causes == [a.id] for e in out)
 
 
+@pytest.mark.stretches(2)
 def test_in_a_season_no_prompt_names_a_later_event_and_standing_wants_name_none():
     from engine.season.boot.realm import build_realm
     w = build_realm(0)
