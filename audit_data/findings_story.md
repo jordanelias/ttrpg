@@ -199,14 +199,16 @@ that code, in `origin/main` and in the third-wave branch: none has a rule for a 
 seat calls for an appointment, an order for obedience, a challenge for acceptance). It has no line for a death, a defeat, a town lost or a plot discovered. Add
 those four, put to kin, sworn followers, the loser and the target, and let them answer with acts that exist: mourn by a visit or a petition, demand redress, offer
 peace, change sides, forgive, conspire, claim the seat. This also serves the ratchet, because each blow would then prompt another.
+The news has to arrive first: at present a death is meant to reach only those present, those on its trail and those told (`engine/season/epistemic.py`, line 721), and in the one death I replayed it
+reached nobody (thread 6).
 *Checked against rulings.* It makes the ratchet likely without scripting it, as ED-IN-0341 requires, since the lines name kinds of event and never persons. It touches no odds (ED-IN-0352).
 It leaves the scoring of declaring war, marching and retaining alone (ED-FA-0056). Most answers should be civil, because fighting is meant to be rare (ED-IN-0337). The current plan adds nine such lines
 (v17, PROMPTS/1 to 9) and none is one of these four. *It has worked if* in the same three seeds acts set off by deaths, defeats, losses and plots are no longer near zero, and new plots and
-wars no longer vanish after season 5.
+wars no longer dwindle to nothing by season 11.
 
 **2. Let blows and betrayals stick.** Three small rules. Whoever is known to be in arms against the giver counts as such when seats are handed out. Someone at death's door is out of play until mended,
 apart from what can be done from a bed. Once a death is known, the dead are no longer spoken to, sworn to or argued with.
-*Checked against rulings.* Small wrongs are still forgiven more often than not; I read marching on a man's home as not small, which is my reading and not a ruling. No yielding or
+*Checked against rulings.* Small wrongs are still forgiven more often than not; I read marching on someone's home as not small, which is my reading and not a ruling. No yielding or
 first-blood fight becomes deadly. ED-FA-0056 leaves the scoring alone for `declare`, `march` and `retain`; granting a seat is not among them, but the first rule comes close to it and should be shown to the
 owner in that light. The second needs the owner's word on length (fault 6). I found no plan item for any of the three.
 
