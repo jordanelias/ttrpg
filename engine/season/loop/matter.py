@@ -539,10 +539,7 @@ def dock_petitions(w: "World", token: Token) -> None:
     if not petitions:                                  # most seasons: no complaint, so no log scan
         return
     done = world_q.docketed_petitions(w)
-    refused: dict = {}                                 # {(who, what): the act last refused for want of a council's count}
-    for e in w.log:
-        if e.kind in world_q.UNLICENSED_KINDS and (act := world_q.causing_act(w, e)) is not None:
-            refused[(act.actor, world_q.subject_of(act))] = act.verb
+    refused = world_q.refusals(w.log, w)               # {(who, what): the act last refused for want of a council's count}
     used: set = set()
     for rid in petitions:
         if rid in done:

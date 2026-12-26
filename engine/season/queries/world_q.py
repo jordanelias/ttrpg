@@ -724,7 +724,7 @@ def open_slots(w: World, venue: Optional[str]) -> list[dict]:
 def slot_for(w: World, matter: Optional[str]) -> Optional[dict]:
     """THE SLOT A NEWLY OPENED MATTER FILLS, or `None` -- v9 SC-01 fired-slot step. The first open slot
     (`open_slots`) of the NEAREST sitting whose venue holds the matter: walking up from where the
-    matter is (`place_of`) through `ancestry` (the start rung included), so a sitting at the matter's
+    matter waits (`waits_at`) through `ancestry` (the start rung included), so a sitting at the matter's
     own settlement is filled before one at its duchy. ONLY A PERSON FILLS A SLOT: the one writer that
     empties a slot is `_eff_determine`, whose party cell binds a person, so any other matter (a rung,
     a Record -- `open_case` accepts any id) would hold its slot for ever and be asked about every
@@ -769,7 +769,6 @@ def undated_matters(w: World) -> list[dict]:
 # [ASSUMPTION; medium; Jordan to correct; revert: a `venue: arrangement` map in `arrangements.yaml`, which `petition_venue` reads in its place.]
 FALLBACK_ROW = VERB_TABLE["determine"].proceeds[-1][1]
 LEVY_TAKEN = VERB_TABLE["requisition"].emits      # the Events that spend a council's leave (`leave_stands`)
-_LEAVE_SOUGHT = UNLICENSED_KINDS | {VERB_TABLE["petition"].emits[0]}      # the Events that say what a leave was asked for (`leave_stands`): a refusal for want of a count, and the petition filed after it
 DETERMINED_KIND = "matter.determined"      # the Event a bench's determination emits (`verb_table.yaml: determine`), the one a venue's having heard a matter is read off
 
 
@@ -937,7 +936,8 @@ def parties_before(w: World, p: Person, sittings: Optional[list] = None) -> tupl
     if mine:
         heard = {m for _, ms in _docketed_in_ledger(w, p) for m in ms}
         before += [m for m, called_by in mine.items() if m in heard or called_by in {s.id for s in seats}]
-    return tuple(m for m in dict.fromkeys(before) if any(hears_count(w, s.id, m) for s in seats))
+    return tuple(m for m in dict.fromkeys(before) if not asks_count(w, m) or any(
+        hears_count(w, s.id, m) and may_determine(w, p.id, s.id, m, (docketed_row(w, m) or {}).get("id")) for s in seats))
 
 
 def _count_petition(w: World, matter: Optional[str]) -> Optional[str]:
@@ -6318,25 +6318,27 @@ def needs_count(w: World, obj) -> bool:
 def leave_stands(w: World, rid: str, verb: Optional[str]) -> bool:
     """v18 COUNCIL/2 [ASSUMPTION; Jordan to correct (the coordinator's decision); revert: return True]: DOES THE RESOLUTION `rid` STILL LICENSE `verb` -- a council's leave covers ONE levy, and only the act
     it was asked for. Read off the log, nothing stored on the paper:
-      * ITS PURPOSE is the act the man it names had last been refused for want of a count when he last petitioned about its object, or, where he filed none, when it was made: leave asked for a levy cedes
-        no land, whatever else he was refused while he waited. A resolution no refusal preceded names no purpose;
+      * ITS PURPOSE is the act the man it names had last been refused for want of a count when his request was docketed (`refusals`, the reading MATTER docketed it by): leave asked for a levy cedes no
+        land, whatever he was refused while he waited. A request no refusal preceded asks for a levy; a resolution no request preceded (a hand-planted one) names no purpose, and `verb` `None` asks none;
       * SPENT once a man it names, or one who has held it (never its maker), has TAKEN a levy on its object since it was made, where a levy is what it was for. A levy the town resisted took nothing and
         spends nothing, and a levy spends no leave to cede."""
     said, maker, made = w.records[rid].subject_matter, issuer_of(w, rid), w.first_event_naming(rid)
     obj, named = said.get(RESOLUTION_SEAT_KEY), set(addressees_of(said))
     at = next((n for n, e in enumerate(w.log) if made is not None and e.id == made.id), len(w.log))
-
-    def acts(kinds, events):
-        return ((e.kind, a) for e in events if e.kind in kinds and (a := causing_act(w, e)) is not None and subject_of(a) == obj)
-    refused, asked = None, None                                        # the act he was last refused, and the one he last petitioned for
-    for kind, a in acts(_LEAVE_SOUGHT, w.log[:at]):
-        if a.actor in named:
-            refused, asked = (a.verb, asked) if kind in UNLICENSED_KINDS else (refused, refused)
-    purpose = asked or refused
-    if purpose not in (None, verb):
+    docked = next((n for n in range(at - 1, -1, -1) if w.log[n].kind in DOCKETING_KINDS and (pet := _docketing_ref(w, w.log[n])) is not None
+                   and petition_matter(w, pet) == obj and issuer_of(w, pet) in named), None)
+    before = refusals(w.log[:at if docked is None else docked], w)
+    purpose = next((before[(who, obj)] for who in sorted(named) if (who, obj) in before), None if docked is None else "requisition")
+    if verb is not None and purpose not in (None, verb):
         return False
     users = (named | {t.subject for t in w.tenures if t.kind == "hold" and t.object == rid}) - {maker}
-    return not any(a.actor in users and purpose in (None, a.verb) for _, a in acts(LEVY_TAKEN, w.log[at:]))
+    return not any(e.kind in LEVY_TAKEN and purpose in (None, "requisition") and (a := causing_act(w, e)) is not None and a.actor in users and subject_of(a) == obj for e in w.log[at:])
+
+
+def refusals(events, w: World) -> dict:
+    """v18 COUNCIL/2: `{(who, what): verb}`, THE ACT EACH MAN WAS LAST REFUSED FOR WANT OF A COUNCIL'S COUNT among `events` (`UNLICENSED_KINDS`). The one owner of *what is his request for*: MATTER dockets a
+    request by it (`dock_petitions`) and `leave_stands` reads the leave's purpose by it."""
+    return {(a.actor, subject_of(a)): a.verb for e in events if e.kind in UNLICENSED_KINDS and (a := causing_act(w, e)) is not None}
 
 
 def consented(w: World, actor: Optional[str], obj, via: Optional[str] = None, verb: Optional[str] = None) -> bool:
@@ -7692,15 +7694,17 @@ def rungs_lacking(w: World, p: Person) -> list:
     """B50.02 (factored out of `matters_awaiting`, B24a.01's term; B50.01 (5.1) (a)): THE RUNGS HIS OWN LEDGER SAYS HE WAS REFUSED FOR WANT OF A COUNCIL'S COUNT (`UNLICENSED_KINDS`, the claim a `<verb>.unlicensed` leaves with
     the actor, its subject the act's object, firsthand and his own doing) AND STILL LACKS (`consented`), each once, in the order his ledger holds them. The one reader of *what he was refused a count for*: `matters_awaiting`
     (the tier of a council he may convene) and `complaints_held` (what he may petition about)."""
-    refused = dict.fromkeys((c.subject, KIND_VERB[c.predicate]) for c in p.ledger
-                            if c.predicate in UNLICENSED_KINDS and c.doer == p.id and c.firsthand and c.subject in w.rungs)
-    return list(dict.fromkeys(s for s, verb in refused if not consented(w, p.id, s, verb=verb)))
+    last: dict = {}                                                    # the act he was last refused on each rung: the one a request now would be for (`refusals`)
+    for c in p.ledger:
+        if c.predicate in UNLICENSED_KINDS and c.doer == p.id and c.firsthand and c.subject in w.rungs and (c.subject not in last or c.when >= last[c.subject].when):
+            last[c.subject] = c
+    return [s for s, c in last.items() if not consented(w, p.id, s, verb=KIND_VERB[c.predicate])]
 
 
 def matters_awaiting(w: World, p: Person) -> tuple:
     """THE TIERS WHERE A MATTER WAITS THAT `p` MAY CONVENE (v11 CR-56, reasons-to-convene RL1 [ASSUMPTION;
     medium; Jordan to correct; revert: drop the term in `questions_for`]): for each undated person-matter on
-    the docket (`undated_matters`, oldest first), the LOWEST rung that contains the matter's place (`place_of`,
+    the docket (`undated_matters`, oldest first), the LOWEST rung that contains the matter's place (`waits_at`,
     walking `ancestry` up, the start included) among the rungs of `p`'s own seats -- live `hold`s on an Office
     granting one of `data/verbs.py::CONVENING_REMIT_ACTS`, the remit acts of the rows that write a Date's
     `due_at` -- each rung once, in the order its first matter waits. A STANDING OCCASION, `detainees_held`'
@@ -8452,7 +8456,7 @@ def _council_done(w: World, rid) -> bool:
 
 def docketed_petitions(w: World) -> frozenset:
     """THE PETITIONS A DOCKETING EVENT NAMES (S-R04.c3.01; one owner for MATTER's `dock_petitions` and `_council_done`): by its ref (a `carry`'s subject, MATTER's anchor) or, for an act's Event, by the
-    petition its payload names (an `open_case` whose subject is the matter, never the petition). Scanned once a log length."""
+    petition its payload names (an `open_case` whose subject is the matter, never the petition). Scanned once a log length (a barrier index kept here, not in `queries/cache`, which imports this module)."""
     def scan() -> frozenset:
         out: set = set()
         for e in w.log:

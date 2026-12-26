@@ -336,7 +336,9 @@ def test_a_councils_leave_covers_one_levy_and_cedes_no_land(monkeypatch):
     assert _kinds(_fold(w, d, _requisition("rq1"))) == ["requisition.resisted"]
     monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
     assert _kinds(_fold(w, d, _requisition("rq2"))) == ["requisition.taken"]
-    assert _kinds(_fold(w, d, _requisition("rq3"))) == ["requisition.unlicensed"]
+    assert "S" not in world_q.rungs_lacking(w, w.persons[DUKE])
+    _witnessed(w, d, _fold(w, d, _requisition("rq3")))
+    assert w.log[-1].kind != "requisition.taken" and "S" in world_q.rungs_lacking(w, w.persons[DUKE])      # spent: he lacks it again, so he may ask again
     w, d = _estate()
     assert _kinds(_give(w, d)) == ["give.unlicensed"]
     w.records[_count(w)].subject_matter["to"] = [DUKE]
@@ -352,6 +354,7 @@ def test_a_leave_is_for_the_act_petitioned_for_whatever_else_was_refused_meanwhi
     w, d = _estate()
     assert _kinds(_fold(w, d, _requisition("rq0"))) == ["requisition.unlicensed"]
     assert _kinds(_fold(w, d, Act(id="ask", actor=DUKE, verb="petition", payload={"record": "pet_D", "subject": "S", "to": RECEIVER, "from": "S"}))) == ["petition.filed"]
+    w.log.append(Event("ev_dock", "matter.docketed", [P.about(w, "pet_D")], [w.first_event_naming("pet_D").id], w.tick))      # his request is before the council
     assert _kinds(_give(w, d)) == ["give.unlicensed"]
     w.records[_count(w)].subject_matter["to"] = [DUKE]
     assert _kinds(_give(w, d, key="g2")) == ["give.unlicensed"]
@@ -400,3 +403,15 @@ def test_the_man_who_asks_for_a_count_moves_it_and_the_lord_who_determines_judge
     w.docket[:] = [{**i, world_q.DOCKET_PETITION: None} for i in w.docket]
     inp, _ = sigma.proceeding_input(w, [DUKE, OWNER], verb="determine", subject=OWNER, topic=OWNER, effort=1, row=row, form="full")
     assert {p.id: p.side for p in inp.room}[OWNER] == "against" and heard_by("p_low") == [OWNER]
+
+
+def test_a_seat_over_no_council_of_the_land_neither_grants_nor_dismisses(monkeypatch):
+    """v18 COUNCIL/2, folded: a judge whose bench is the house the asker stands in determines his request for the town: refused, nothing minted, and the request still waits."""
+    w, d = _owner_files(**JUDGE)
+    assert _kinds(_carried(w, d, monkeypatch=monkeypatch)) == ["petition.carried"]
+    w.offices["off_house"] = Office("off_house", "off_house", "Hh", ["determine"], faction="Valorsmark")
+    w.offices["off_house"].scope_rung = "Hh"
+    w.add_tenure(Tenure("t_house", RECEIVER, "off_house", "hold", since=0))
+    out = _fold(w, d, Act(id="dt_h", actor=RECEIVER, verb="determine", via="off_house", payload={"subject": OWNER}))
+    assert "determine.refused" in _kinds(out), _kinds(out)
+    assert world_q.docketed(w, OWNER) and not any(r.kind == "resolution" for r in w.records.values())
