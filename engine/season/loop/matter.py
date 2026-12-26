@@ -537,7 +537,10 @@ def dock_petitions(w: "World", token: Token) -> None:
     if not petitions:                                  # most seasons: no complaint, so no log scan
         return
     done: set = set()
+    refused: set = set()                               # (who, what): the acts refused for want of a council's count
     for e in w.log:
+        if e.kind in world_q.UNLICENSED_KINDS and (act := world_q.causing_act(w, e)) is not None:
+            refused.add((act.actor, world_q.subject_of(act)))
         if e.kind in world_q.DOCKETING_KINDS:
             done.add(world_q._docketing_ref(w, e))
             act = world_q.causing_act(w, e)          # `None` for MATTER's own Event: its cause is an Event id, not an act
@@ -552,6 +555,8 @@ def dock_petitions(w: "World", token: Token) -> None:
         matter = world_q.carried_matter(w, rid)            # the man it is about, or, for a rung that needs a council's count, the man who asks for the count
         counted = matter != sm.get(ABOUT_KEYS.get("petition"))
         if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter) or world_q.reopening_barred(w, rid):
+            continue
+        if counted and (matter, world_q.petition_matter(w, rid)) not in refused:      # a hungry town's plea about itself asks for bread, not for leave to levy it
             continue
         place, row = world_q.place_of(w, matter), None
         if counted:                                        # COUNCIL/2: the count is asked of the council `petition_venue` names, up from the land it names; its sittings' slots, not a one-a-season rule, bound what it hears

@@ -846,7 +846,7 @@ def petition_venue(w: World, actor: str, petition: Optional[str]) -> Optional[tu
     sat = {w.offices[t.object].scope_rung for t in w.tenures
            if t.kind == "hold" and t.live and BENCH_BASIS in t.granted_acts and t.object in w.offices and (not counted or t.subject in council)
            and (not asked or may_determine(w, t.subject, t.object, matter, row))}
-    determined = _determined_at(w, matter)
+    determined = () if counted else _determined_at(w, matter)      # the matter of a count is the man who asks, and each of his petitions is its own cause: one heard bars no other
     return next(((r, row) for start in starts for r in ancestry(w, start) if r in sat and r not in determined), None)
 
 
@@ -934,10 +934,10 @@ def parties_before(w: World, p: Person, sittings: Optional[list] = None) -> tupl
 
 
 def hears_count(w: World, seat: str, matter: str) -> bool:
-    """v18 COUNCIL/2: MAY THE BENCH OF `seat` HEAR `matter` AS FAR AS A COUNCIL'S COUNT GOES -- true for a matter that asks none; for one docketed on a petition that does, only where `seat` sits for the
+    """v18 COUNCIL/2: MAY THE BENCH OF `seat` HEAR `matter` AS FAR AS A COUNCIL'S COUNT GOES -- true for a matter that asks none; for one docketed on a petition that does, only where `seat` sits over the
     room `petition_venue` names, so no lord licenses a levy on land his council does not hold. Asked by `parties_before` (formation) and `_eff_determine` (the mint)."""
     asked = [d[DOCKET_PETITION] for d in docketed(w, matter) if _counted_rung(w, d.get(DOCKET_PETITION))]
-    return all((room := petition_venue(w, matter, rid)) is not None and w.offices[seat].scope_rung == room[0] for rid in asked)
+    return all((room := petition_venue(w, matter, rid)) is not None and sits_over(w, w.offices[seat], room[0]) for rid in asked)
 
 
 def bench_seats(w: World, p: Person) -> tuple:
