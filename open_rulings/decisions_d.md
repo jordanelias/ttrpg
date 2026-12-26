@@ -92,8 +92,8 @@ fault the audit found: most tellings carry what the hearer already knew.
 **The question.** Courts are called and sit, and almost nothing is decided. When something is, it is usually by a judge acting before the person who brought the case has spoken. #813
 left it "as it is".
 
-**Today.** Two seasons each of worlds 0 and 1: 21 courts sat and **no matter was decided**. In world 0's second season ten courts sat; of 65 people called, 32 came; six courts had nothing to
-hear, while eleven matters were waiting somewhere else when the season ended. Why, read from the code and then seen in the run:
+**Today.** Two seasons each of worlds 0 and 1: 21 courts sat and **no matter was decided**. In world 0's second season ten courts sat; of 65 people called, 32 came; five courts had nothing to
+hear, while eleven matters stood undecided when the season ended. Why, read from the code and then seen in the run:
 
 1. **A court is called without a case.** A lord may call one with nothing waiting.
 2. **A case is matched to a court too late.** Not when the court is called, nor when the case is opened, but at the opening of the very stretch in which the court sits (`loop/calendar.py`). By then the
@@ -118,7 +118,7 @@ half was never built.
 
 | | matters decided, today | with the change |
 |---|---|---|
-| world 0, two seasons | 0 | 4 (the King's court heard five at one sitting) |
+| world 0, two seasons | 0 | 4 (the King's court heard four at one sitting and decided three) |
 | world 1, two seasons | 0 | 0 |
 | hearing world, 12 starts: the one who brought the case speaks | 0 | 9 |
 | hearing world: the ruling falls on the court's day | 0 of 12 | 12 of 12 |
