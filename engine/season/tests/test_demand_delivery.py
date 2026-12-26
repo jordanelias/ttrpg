@@ -47,6 +47,7 @@ import dataclasses
 import pytest
 
 from ._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
+from .test_vm_s1_a_formation import _requisitions, _reeve_world, _tell
 
 from ..data.fixtures import DEFAULT_FIXTURES, X1_FIXTURES
 from ..data.matrix import Step, WriteClass
@@ -617,3 +618,34 @@ def test_build_leaves_no_zero_key_in_the_payer_stores():
         after[extra] = {k: stores.get(k) for k in price}
     assert all(v is None for v in after[0].values()), after[0]
     assert after[1] == {k: 1 for k in price}, after[1]
+
+
+# ======================================================================================
+# FEED/1 -- A LEVY ASKS FOR WHAT THE TAKING STORE WILL BE SHORT OF NEXT SEASON
+# ======================================================================================
+
+def test_feed1_a_levy_asks_next_seasons_need_before_the_store_is_empty():
+    """By his own news of the seat's store: what went out last season, plus what it already failed to give, less what it holds -- through the real formation path."""
+    w = _reeve_world()
+    _tell(w, S.GRANARY, 500)
+    seat, ledger = w.offices[S.REEVE_SEAT].rung, w.persons[S.REEVE].ledger
+    unit = [w.fixtures.get("default_transfer_amount")]
+
+    def news(predicate, value, when):
+        ledger.append(Claim(f"c_{predicate}_{when}", S.REEVE, seat, predicate, value, when, "firsthand", 100, "own"))
+
+    def asks():
+        return [a.payload["amount"] for a in _requisitions(w)]
+
+    news("stores:grain", 400, 0)
+    news("stores:grain", 230, 1)
+    assert asks() == unit, "it holds 230 and 170 went out: next season is covered"
+    news("stores:grain", 60, 2)
+    assert asks() == [110], "170 went out and 60 is left: the levy asks the 110 it will be short, with no dearth yet"
+    news("stores:grain", 0, 3)
+    news("shortfall:grain", 37, 3)
+    assert asks() == [97], "60 went out and 37 more was wanted"
+    news("stores:grain", 0, 4)
+    assert asks() == [37], "empty and silent since: what it last failed to give"
+    news("stores:grain", 300, 5)
+    assert asks() == unit, "refilled after that dearth: the old shortfall is no need"

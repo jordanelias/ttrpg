@@ -1818,6 +1818,29 @@ def _newest_stores(p: Person, rung) -> dict:
     return {k: v for k, (_key, v) in newest.items() if isinstance(v, int) and not isinstance(v, bool)}
 
 
+def _coming_need(p: Person, rung, kind: str) -> Optional[int]:
+    """WHAT `p`'S OWN NEWS SAYS `rung` WILL BE SHORT OF `kind` NEXT SEASON (card FEED/1): what went out of it last season (the fall between his two newest seasons'
+    `stores:<kind>` claims, per season between them), plus what it already failed to give (his newest `shortfall:<kind>` claim, where no newer stock claim shows it
+    holding any), less what his newest claim says it holds. `None` where that is nothing or less, and where he holds no news. His ledger and nothing else.
+    [ASSUMPTION; medium; Jordan to correct; revert: ask the newest shortfall alone] LIMIT: what was carried in between the two claims hides that much of the draw."""
+    seen: dict = {}                                 # season -> (claim order within it, units)
+    for i, c in enumerate(p.ledger):
+        if c.subject == rung and c.predicate == f"{STOCK_PREDICATE}:{kind}" and isinstance(c.value, int) and not isinstance(c.value, bool):
+            if c.when not in seen or (c.lap, i) > seen[c.when][0]:
+                seen[c.when] = ((c.lap, i), c.value)
+    held = fall = 0
+    seasons = sorted(seen)
+    if seasons:
+        held = seen[seasons[-1]][1]
+        if len(seasons) > 1:
+            fall = max(0, seen[seasons[-2]][1] - held) // (seasons[-1] - seasons[-2])
+    short = _from_shortfall_about(p, rung, "amount", only=kind)
+    if short is not None and held > 0 and max(c.when for c in p.ledger if c.subject == rung and c.predicate == f"{SHORTFALL_PREDICATE}:{kind}") < seasons[-1]:
+        short = None                                # the store was refilled after that dearth
+    need = fall + (short or 0) - held
+    return need if need > 0 else None
+
+
 def _stock_kinds(p: Person, name: str, frm, to, fx: "Fixtures"):
     """`kind` AND `return_kind` OF A TRADE, READ OFF HIS OWN `stores:` CLAIMS ABOUT ITS TWO PLACES (B12c.14, `14_VERBS_MATERIAL_B` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop `stock_sourced` from
     the row, which reads both fixtures]): `kind` is the matter his newest claims about `frm` put highest (a positive quantity; the first kind by name among equals); `return_kind` is the matter his claims
@@ -2016,20 +2039,20 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     if name == "kind":
         return (store_kind_of(p, q, subject) if on_referent else None) or fx.get("default_store_kind")
     if name == "amount":
-        # v17 OFFER/1: A ROW THAT TAKES FROM ITS SUBJECT (a levy: `takes_from_subject`) ASKS WHAT THE TAKING STORE IS SHORT OF, THE SEAT'S RUNG (else where he stands): the newest shortfall
-        # claim he holds about it for the matter the act takes (`_from_shortfall_about`, `transfer`'s reader). No such claim leaves the fixture's one unit.
-        # LIMITS, read not fixed [ASSUMPTION; Jordan to correct]: each larder offered is asked the whole shortfall, so several levies can exceed the need; and the claim is read as it stands, not netted against newer stock news about the taking rung.
+        # v17 OFFER/1, card FEED/1: A ROW THAT TAKES FROM ITS SUBJECT (a levy: `takes_from_subject`) ASKS WHAT THE TAKING STORE WILL BE SHORT OF NEXT SEASON, THE SEAT'S RUNG (else
+        # where he stands), by his own news of it (`_coming_need`), so it asks before the store is empty. No need read there leaves the fixture's one unit.
+        # LIMIT, read not fixed [ASSUMPTION; Jordan to correct]: each larder offered is asked the whole need, so several levies can exceed it.
         if takes_subject:
             taker = treasury_of(p, seat) if seat is not None else containing_rung_of(p)
             kind = _derive_operand(p, "kind", q, subject, fx, seat, held, on_referent, shortfall_sourced, stock_sourced)
-            short = _from_shortfall_about(p, taker, "amount", only=kind) if taker is not None else None
-            if short is not None:
+            need = _coming_need(p, taker, kind) if taker is not None else None
+            if need is not None:
                 # NEVER MORE THAN HIS OWN NEWS SAYS THE STORE HOLDS: a larger ask would be known-false against `stores >= amount` and no levy would form at all
-                # [ASSUMPTION; Jordan to correct; revert: ask the whole shortfall]. TWO READINGS CAP IT: his newest claim, and the one the belief test reads (`belief_contradicts`: weighed, faded, lap ignored) -- the two can differ.
+                # [ASSUMPTION; Jordan to correct; revert: ask the whole need]. TWO READINGS CAP IT: his newest claim, and the one the belief test reads (`belief_contradicts`: weighed, faded, lap ignored) -- the two can differ.
                 tick, decay = fade_of(p)
                 believed = LedgerReader(p.ledger, ledger_weigh(p, fx, tick), tick=tick, decay=decay,
                                         fades=fx.get("grievance_fades")).read(subject, f"{STOCK_PREDICATE}:{kind}")
-                return min([short] + [n for n in (_newest_stores(p, subject).get(kind), believed)
+                return min([need] + [n for n in (_newest_stores(p, subject).get(kind), believed)
                                       if isinstance(n, int) and not isinstance(n, bool) and n > 0])
         return fx.get("default_transfer_amount")
     # v9 IN-33 (H-58), restored at v10 REM-2B [ASSUMPTION; medium; Jordan to correct]: WHAT THE ACTOR

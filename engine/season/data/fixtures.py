@@ -803,13 +803,13 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `famine_loss: 0`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: Fixtures famine_loss`; the source ships the arm 0 and the form of the write, so the arm is injected at the control and swept 0 / 250 / 500]
     famine_loss=0,                     # `H-49`, swept 0 (control, SHIPPED) / 250 / 500
-    # B12b.38 (`07_SE_population_regrowth_B` (a)-(c); closes CR-08's rising half): A FED, HOUSED, QUIET COHORT REGROWS. `regrow_seasons` is how many quiet, fed seasons a
-    # housed cohort waits before it grows by one head: `loop/matter.py`'s bodies clock writes `weight.changed` (+1) for a cohort at full body, fed in full this season,
-    # with room in its home (`world_q.population` under `world_q.capacity`) and no `body.changed` or `weight.changed` on it for that many seasons
-    # (`world_q.quiet_since`). 0 is THE CONTROL: no read, no write, the season is today's. 4 is SHIPPED (B98.31, drafted on the readings; 4 against 8 is Jordan's content, `H-1354`).
-    # [ASSUMPTION; medium; Jordan to correct; revert: `regrow_seasons: 0`]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: Fixtures regrow_seasons`; the source ships the arm 0 and the form of the write, so the arm is injected at the control and swept 0 / 1 / 2]
-    regrow_seasons=4,                  # `H-49`, swept 0 (control) / 4 (SHIPPED, B98.31) / 8
+    # B12b.38 as card FEED/1 re-forms it (closes CR-08's rising half): CROWDS GROW BY A DRAW PER HEAD, NOT ON A SHARED CLOCK. `growth_rate` is births net of ordinary deaths
+    # per head per YEAR; `loop/matter.py`'s bodies clock draws each head of a housed cohort at full body, fed in full this season, in a town neither hungry nor starving,
+    # with room (`world_q.population` under `world_q.capacity`), at `growth_rate` over the seasons of a year, and writes `weight.changed`. 0 is THE CONTROL: no draw, no write.
+    # 0.02 is DRAFTED: no document derives it (2 % a year is brisk, chosen so growth shows within a few years of play); Jordan to correct.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `growth_rate: 0`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: Fixtures growth_rate`; the source gives the form of the write and no rate, so it is injected and swept 0 / 0.005 / 0.02 / 0.05]
+    growth_rate=0.02,                  # `H-49`, swept 0 (control) / 0.005 / 0.02 (SHIPPED, DRAFTED, FEED/1) / 0.05
     # v9 IN-34 FORCE-BODIES (#457 D2, answered [medium; Jordan to correct]: ageing and illness are in
     # scope, a HAZARD READER only, rates swept). The hazard is `world_q.body_hazard`, a Query over
     # `Person.born` (ID-13: never a stored value); MATTER's bodies pass draws against it.
@@ -1645,13 +1645,15 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: every kind 0.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-428 -- site: Fixtures stakes_ob, graded `assumption`; T13 T4 gives the live `oblige` 0, `detain` 0.5, `ban` 1.0 and no document derives them, so it is injected at the control and swept 0 / 0.5x / 1x / 2x of those]
     # B12c.13 (`14_VERBS_MATERIAL_B` §4): THE TABLE ALSO CARRIES A ROW OF `graded_tasks` THAT WEIGHS A STORE TAKEN, keyed by its VERB (`requisition`): the size of ONE THIRD of the stock the asker knows the larder
-    # holds (`world_q.stock_thirds_asked`; `sigma.py::_stakes_term`), `0.5` as the item writes it -- an ask of the whole larder weighs 1.5 in obstacle. Not a Tenure kind, so the load check below holds a verb
+    # holds (`world_q.stock_thirds_asked`; `sigma.py::_stakes_term`). `0.1` DRAFTED (card FEED/1; was 0.5, as B12c.13 wrote it): a lord now asks for a season's need, one to three thirds, and at 0.5
+    # a levy with a pool of 11 failed 51 to 66 in 100; at 0.1 it fails 46 to 49. [ASSUMPTION; medium; Jordan to correct; revert: 0.5] Not a Tenure kind, so the load check below holds a verb
     # key to `rosters.yaml: graded_tasks` and every Tenure kind to a size. Swept with the rest of the table under `H-428` (0 the control / 0.5x / 1x / 2x of 0.5).
     # v16 R04.c3 B98.02: T4's FIRST VALUES SHIP AT 1x (`oblige` 0, `detain` 0.5, `ban` 1.0, every other kind 0): 0.5x, 1x and 2x each read T4's falsifier false (an act opening
     # `ban` composes a larger obstacle than one opening `detain`, larger than one opening `oblige`) and change a band at the grid's two lowest pools, so the source's own 1x is kept
     # (CAL §3 step 2, U4). `determine` PROCEEDS (B24p.99) and its sitting reads no host obstacle term, so the docketed-row half of T4 has no reader: the size reaches `arrest`,
     # `capture`, `revoke` and `comply`/`oblige`/`retain` (`oblige`, 0). [ASSUMPTION; medium; Jordan to correct; revert: every Tenure kind 0.]
-    stakes_ob={**{kind: 0 for kind in roster("tenure_kinds")}, "detain": 0.5, "ban": 1.0, "requisition": 0.5},   # `H-428`, swept 0 (control) / 0.5x / 1x (SHIPPED, B98.02) / 2x; `requisition` 0.5 (B12c.13)
+    # [JUSTIFIED: engine/season/hole_register.yaml H-428 -- site: Fixtures stakes_ob, graded `assumption`; `requisition` 0.1 is drafted, card FEED/1]
+    stakes_ob={**{kind: 0 for kind in roster("tenure_kinds")}, "detain": 0.5, "ban": 1.0, "requisition": 0.1},   # `H-428`, swept 0 (control) / 0.5x / 1x (SHIPPED, B98.02) / 2x; `requisition` 0.1 (FEED/1; was 0.5, B12c.13)
     # `H-445` (B07.01; 18-A edit 7, UNDECIDED (11) (iii)). WHETHER THE LOOP TAKES A `graded_tasks` ROUTE THAT CARRIES `armed_by: task_draw_arm`
     # (`data/rosters.py::graded_route`, read by `loop/resolve.py` and `seam/wrappers/sigma.py::_rolled_as`): `off` -- each such verb (the 18 `task`
     # rows and `reconstruct`) folds flat, as before B07 (the control); `on` -- it is drawn through `seam.grade` and folded at its band. B07.05 flipped it (gate 5 read); the revert is the one value.
