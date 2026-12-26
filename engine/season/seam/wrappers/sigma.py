@@ -827,6 +827,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         opposition = _opposing(w, opposite, verb)
     if "opposes" in roles and "vacancy" in (OCCASION_NARROWS.get(verb) or ()) and seat is not None and _world_q.hold_force(w, seat) is None:      # `confer`, read off the vacancy row it answers
         opposition = 0.0       # ORDERS/2: AN EMPTY SEAT DOES NOT RESIST. Nobody is unseated, so the roll is against the task alone (not the stand-in `None` brings)
+    if "opposes" in roles and _lets_a_wrong_go(verb):
+        opposition = 0.0       # ED-SC-0097: THE MAN FORGIVEN DOES NOT RESIST IT: he brings no score against the act (his dislike still weighs, `regard`)
     pool = faculty(w, actor, verb, skill=skill) if "dice" in roles else 0
     # THE `capability` SOURCE'S ROWS (B05.10): each `edge` row of the site whose `when` holds, with the value its side holds. A subject
     # who is the actor, or is no person, is read for nothing (nobody opposes himself).
@@ -1663,7 +1665,7 @@ def _room_carried_to(w: Any, verb: str, actor: str, petition: Optional[str]) -> 
 
 def _lets_a_wrong_go(verb: str) -> bool:
     """DOES AN ACT OF `verb` LET A WRONG GO (B28.05, S1-D §2)? Read off `rosters.yaml: own_stance_declines` (`data/verbs.py::OWN_STANCE_DECLINES`, the verbs formed only
-    on a grievance), never a verb's name, so `grievance` and `scar` (OBS members 16, 17) are terms of its obstacle and no other row's, and `rank_gap` is none of its."""
+    on a grievance), never a verb's name, so `grievance` and `scar` (OBS members 16, 17) are terms of its obstacle and no other row's, `rank_gap` is none of its, and nobody opposes it (ED-SC-0097)."""
     return verb in OWN_STANCE_DECLINES
 
 
@@ -1688,13 +1690,13 @@ def _grievance_of(w: Any, actor: Optional[str], referent: Optional[str]) -> tupl
 
 def _grievance_term(fx: Any, facts: dict) -> dict:
     """`grievance`: a large wrong is harder to let go (OBS §2 member 16; B28.05, S1-D §2): `grievance_step x` the size of what he holds against the referent (`facts["grievance"]`,
-    `_grievance_of`; 0 where the record's builder read none). Not listed at `grievance_step` 0 (the control; 0.25 ships)."""
+    `_grievance_of`; 0 where the record's builder read none). Not listed at `grievance_step` 0 (the control; 0.5 ships)."""
     return _weighing("grievance", float(facts.get("grievance") or 0.0), fx.get("grievance_step"))
 
 
 def _scar_term(fx: Any, facts: dict) -> dict:
     """`scar`: a wrong his scars sharpen is harder still (OBS §2 member 17; B28.05, S1-D §2): `grievance_step x` what his scars add to the size of the wrong (`facts["scar"]`,
-    `_grievance_of`). ONE STEP FOR BOTH MEMBERS: they part one quantity. Not listed at `grievance_step` 0, nor at `scar_weight_shift` 0 (the control; it ships 0.5 since R02.ch, so `scar` is non-zero in the shipped realm; `grievance_step` ships 0.25)."""
+    `_grievance_of`). ONE STEP FOR BOTH MEMBERS: they part one quantity. Not listed at `grievance_step` 0, nor at `scar_weight_shift` 0 (the control; it ships 0.5 since R02.ch, so `scar` is non-zero in the shipped realm; `grievance_step` ships 0.5)."""
     return _weighing("scar", float(facts.get("scar") or 0.0), fx.get("grievance_step"))
 
 
@@ -1965,6 +1967,8 @@ def believed_input(p: Any, verb: str, subject: Optional[str], fx: Any, *,
                 return None
             attribute = float(opposing_attribute(fx, _ORDINARY, verb) if said is None else said)     # an ordinary person's: the scale's mid-point
         opposition = None if skill is None else skill + attribute      # `None`: the module's `opposed_ob(pool_default)` stands, as in `_opposing`
+    if "opposes" in roles and _lets_a_wrong_go(verb):
+        opposition = 0.0       # as the dealt roll reads it (`contest_input`)
     if examined_record:
         return None
     # THE `capability` SOURCE'S ROWS, as the believer can read them: his own side is his to know; the subject's is a claim of his
