@@ -7,17 +7,95 @@ what was checked. Paths under `proposals/` are on `main` unless a branch is name
 
 ## 0. Strife and decks: ruled in, v19 must build it
 
-Jordan, 26 December 2026: "use the strife research and event decks in workplan v19". Every row here has that status.
+Jordan, 26 December 2026: "use the strife research and event decks in workplan v19". Everything in this section has
+that status.
+
+### The content prepared for v19
+
+`open_rulings/content/` on `claude/open-rulings-1798319027` at `67a783aba`: `01_strife.md` (what sets strife off, its
+forms and endings), `02_cards.md` (the cards, with their text), `03_machinery.md` (the additions they need),
+`04_check.md` (the author's one attack on the three) and `openers.yaml` (the seven new quarrels as data; its sentences
+are placeholders, and the ones in `02_cards.md` replace them). Read `03_machinery.md` first for the order of building.
+
+**Nothing in it is built.** Its author loaded the seven quarrels with the present loader, ran one season of world 0
+(one seed) with six of them, and ran the card draw alone. No play card, prompt or petition in it has been run.
+
+**The cards.** Seventeen new, thirty with the thirteen live:
+
+- Seven old quarrels, of which a world may open with one: the toll at the ford; grain in the short year; the family
+  from Skogheim; the Church's boundary; the jarl who was passed over; whose walls; shut out of the Guild.
+- Ten that fall in play: hard winter; the river is up; the river takes the low fields; fever on the road; the same
+  crack in two places; the crop that comes up wrong; the road that took too long; the Emperor asks for the Prince's
+  schooling; the envoy is told to win a duke; the ship from Schoenland is late.
+- No card starts strife in play: quarrels between the peninsula's own people are planted only at the start
+  (ED-WR-0077). `02_cards.md` section 7 gives a reason for every older card left out.
+
+**Load order, in the author's words and figures.**
+
+| | addition | what it does | needed by | waits on |
+|---|---|---|---|---|
+| 1 | OLD QUARRELS | seven data rows and one line so three of them plant ill will | the opening cards | nothing |
+| 2 | DRAW | choose the card, then its place; a fallen card rests five seasons | every card in play | nothing |
+| 3 | ANY SITE and CONDITIONS | storm-like harm on fields; three new conditions | low fields, wrong crop, fever, hard winter | 2; the storm half of B1; B5 before the two food cards |
+| 4 | ROADS | a card can lengthen journeys for a season | hard winter, river is up, road that took too long | 2 |
+| 5 | PAPER | a card can put a sealed instruction in an office-holder's hands | the two envoy cards | 3 (same file) |
+| 6 | LANDINGS | a card can halve one harbour's intake for a season | late ship | 3; B5 |
+| 7 | TWO PLACES and INSTRUCTED | the two prompts of OCC-1 | torn-ground and envoy cards | SPR-1; 5 |
+| 8 | ASKS | a petition carries one to three concrete asks | the old quarrels; hunger petitions | B4, which is its first third |
+| 9 | REFUSAL | a town or garrison refused may stop answering its lord | strife without a fight | B2; 8 |
+| 10 | BROKEN GRANT | people can act on a promise taken back | endings that start the next quarrel | 8 |
+| 11 | LAST STRAW | an unanswered wrong and a fresh event prompt somebody to act | all strife | 8 |
+| 12 | SPOKEN OF | the person talked about is prompted | rumour, feuds | nothing |
+| 13 | SOLDIERS' TERM | a body long under arms and away from home may ask to go back | mutiny in play | 8; 9 |
+| 14 | SPEAKER | a refusing town may raise its own speaker | towns governing themselves | 9; C4; **Jordan** |
+| - | PAY | soldiers are owed something | arrears in play | **not in v19**: no coin is in play |
+
+- Items 1 to 7 are the deck; 8 to 13 are the middle of strife, which the author rates as mattering more to play. If
+  only four are built: DRAW, ROADS, ASKS, REFUSAL.
+- Load the quarrels *family from Skogheim* and *whose walls* at once and the other five with ASKS.
+- Load none of the food cards before B1 and B5; hold *late ship* for B5.
+- Side by side: data (1), deck (2, 3, 5, 6), roads (4), petitions (B4, 8, B2, 9 in that order), prompts (7, 12, then
+  10, 11, 13). `world_q.py` and `rosters.yaml` are shared by three of these. Give the storm part of B1 and item 3 to
+  one builder.
+- Each addition is to be judged against the same world and seed with only its row removed.
+- SPEAKER is left to Jordan: (a) a refusal stays a refusal, recommended for v19; (b) a town can make its own ruler.
+
+**What it depends on** (the decisions are in `rulings.md` section 7: decided, not yet challenged; none built).
+
+| | what it is | what here rests on it |
+|---|---|---|
+| B1 | worked land keeps itself; a storm takes a fifth of a harbour and townspeople mend it | ANY SITE; the food cards; the low fields |
+| B2 | a town that wins a riot stops answering its lord (the "risen town") | REFUSAL, and through it SOLDIERS' TERM and SPEAKER |
+| B4 | a hungry town's petition asks the remedy for its cause; who hears when the King is away | ASKS |
+| B5 | towns grow a fifth more, after two repairs | the food cards, LANDINGS |
+| C4 | new people of name can be raised from the crowds | SPEAKER |
+| SPR-1 | v17's card: the ruined ground spreads; not built | the three torn-ground cards, TWO PLACES |
+| OCC-1 | v17's two designed prompts, not built | TWO PLACES, INSTRUCTED |
+
+The files also lean on B3 (riot stays a matter of hunger), B7 (no one act above a quarter), C3 (a ripe plot becomes a
+motion) and J-6 (revolt possible, never favoured). If B4 falls, ASKS carries the whole load; if B2 falls, REFUSAL has
+nothing to shut.
+
+**Left uncertain by its author:** whether the five held quarrels act once ASKS exists; whether the new prompts pay for
+the attention they take; how often any of it happens with everyone acting over years; every number (first values);
+whether SPOKEN OF can name the teller.
+
+**Faults it found**, now rows in `issues/`: forgiving comes before anything has happened about the wrong; no quarrel can
+be put on paper; a private wrong can plant no ill will; cards are drawn place first; cards can fall on foreign ground;
+a broken grant prompts and no act answers; a stale comment in the weather deck. Look up `CONT-1` to `CONT-7` in
+`id_index.md`.
+
+### The sources behind it, as collected before the content was prepared
 
 | what | where | state on `303638db5` | conflicts or limits |
 |---|---|---|---|
-| Strife typology and case docket (grievances, triggers kept apart from grievances, forms of unrest, disputes, anchor cases) | Jordan's private claude.ai page; the coordinator's readers will set out what it offers in `open_rulings/harvest/G4.md` (to come) | Named nowhere on `main` (the G3 harvest); nothing built from it | the repository is public: the page's text is not to be copied in |
+| Strife typology and case docket (grievances, triggers kept apart from grievances, forms of unrest, disputes, anchor cases) | Jordan's private claude.ai page; the coordinator's readers set out what it offers in `open_rulings/harvest/G4.md` | Named nowhere on `main` (the G3 harvest); nothing built from it | the repository is public: the page's text is not to be copied in |
 | Mechanics of strife study | Jordan's private claude.ai page; its id is in the infrastructure ledger | Only its move codes are in the game, as an instrument (`engine/season/harness/strife_moves.yaml`) | same |
 | Strife flows: the master and the kind list (ratified 4 November, ED-IN-0316) | `proposals/2026-11-04-strife-flows/00_MASTER.md`, `01_STRIFE_KINDS_DRAFT.md` | The reading instrument is built (`harness/strife.py`); spans and the ending read troubles (v17) | the strife instrument's note that a leader cannot die of age is stale (G3) |
 | Events from outside the realm: a deck with an envoy's instruction and a late Schoenland ship (v17 card DEC-4) | `workplans/valoria_workplan_v17_part4.md`, DEC-4; `proposals/2026-12-23-content-and-events/04_first_content.md` | Not built: no `deck/outside.yaml`. Stopped because nothing ships goods in | ED-WR-0079 (no foreign armies); ED-IN-0517 asks for foreign events; waits on delivery work |
 | Tears in the Thread: a tear card and its spread (v17 card SPR-1) | same, SPR-1; content parts 04 and 11 | Not built: no `deck/tear.yaml`; `wound` and `lattice_coupling` ship off | the threadwork verbs stay held (ED-IN-0515); with the wound on, decay reached two neighbouring territories and no act cited it (G3) |
 | Hard winter and delayed-traveller cards | content part 04; header of `engine/season/deck/weather.yaml` | Not built: no value exists for either; journeys now exist (#813), so a delay has somewhere to act | the time model sets how long a traveller is held |
-| Older decks: the event-card deck and the historical event catalogue (the richest), the Goldenfurt town deck, the archived tensions design, board-game decks, arc and conviction cards, the Miraculous Event, world-event rows, one card schema for all | locations in `open_rulings/harvest/G3.md` section A; `open_rulings/content/` (to come) will hold the decks gathered for the planner | None in the game | several use retired designs (Key types, old clocks, the arc carrier refused by ED-IN-0225) |
+| Older decks: the event-card deck and the historical event catalogue (the richest), the Goldenfurt town deck, the archived tensions design, board-game decks, arc and conviction cards, the Miraculous Event, world-event rows, one card schema for all | locations in `open_rulings/harvest/G3.md` section A; `open_rulings/content/` holds what was drawn from them (above) | None in the game | several use retired designs (Key types, old clocks, the arc carrier refused by ED-IN-0225) |
 | Faults the strife work has to meet (G3 harvest, carried into `issues.md`): no trouble ends in runs, so no era closes and the ending is out of reach; the "within your strife" stamp lands on nearly everyone; some strife categories have no opener or no ending; a strife's closing flaps on unrelated later arrests; no quarrel of creed or caste can be told apart; a failed harvest or disaster gives nobody a particular reason to act; crowds, Guilds and Schoenland cannot join a strife; a new card must be shown to change play against a control with only that row removed | `open_rulings/harvest/G3.md` rows 24 to 51 | measured in older runs or read; not re-run | |
 | Decks that ship now, for the planner's baseline | `engine/season/tensions.yaml` (6, one drawn), `deck/weather.yaml` (3), `deck/sickness.yaml` (2), `deck/grievance.yaml` (2) | Built and on. A drawn card changed one act in 972 in one older run and none in 995 in another | the header of `tensions.yaml` wrongly says the deck is off (G3) |
 

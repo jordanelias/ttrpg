@@ -11,7 +11,7 @@ fault is that acts seldom lead to the next thing: a death, a defeat, a lost town
 (KNOW-005), agreements stop short of the other party (BND-005), and news stops short of the person it concerns
 (CRT-001, WAR-002).
 
-**Ruled for v19:** strife research and event decks are to be built (`proposals.md` section 0). Decisions A (war),
+**Ruled for v19:** strife research and event decks are to be built; seventeen cards and their additions are prepared (`proposals.md` section 0; faults found: BND-014, WLD-008, WLD-009, WLD-010). Decisions A (war),
 C (people and power), D (season and seat) and B (land, food, unrest and endings) have
 also reported; a critic is now going over all four (`rulings.md` section 7).
 
@@ -34,10 +34,10 @@ also reported; a critic is now going over all four (`rulings.md` section 7).
 - **Decided, unbuilt:** the widow-regent ruling (CRT-031). C (not challenged): a house's officers claim a heirless seat; a wronged member of Parliament may move against the King. D: a court is called for a matter and all it concerns are told.
 
 ## Orders, unrest, bonds, peace, factions (`issues/bonds.md`)
-- **Works:** open refusal of an order raises turmoil and can cost an office (BND-041); regard affects obedience, almost as a switch (BND-028).
+- **Works:** open refusal of an order raises turmoil and can cost an office (BND-043); regard affects obedience, almost as a switch (BND-030).
 - **Broken:** rulers only offer homage and nothing is handed over (BND-005, BND-008); orders can say little (BND-001); pledges to built factions are always refused (BND-006).
-- **Missing:** a plot unlocks no deed (BND-002); a riot costs no ruler anything (BND-003); friendship changes little (BND-024).
-- **Decided, unbuilt:** consequences for silence as refusal (BND-032). C (not challenged): a ripe plot is a motion to remove; a faction's head admits; ties are never broken by list order. B (not challenged) decides what riots take and cost.
+- **Missing:** a plot unlocks no deed (BND-002); a riot costs no ruler anything (BND-003); friendship changes little (BND-026).
+- **Decided, unbuilt:** consequences for silence as refusal (BND-034). C (not challenged): a ripe plot is a motion to remove; a faction's head admits; ties are never broken by list order. B (not challenged) decides what riots take and cost.
 
 ## Food, goods, places and travel (`issues/food.md`)
 - **Found by the decision session on food:** soldiers are taken off the fields rounded up to whole heads of 10,000, so 225 soldiers take 10,000 farmers (FOOD-004); it calls this the largest single cause of hunger.
@@ -47,9 +47,9 @@ also reported; a critic is now going over all four (`rulings.md` section 7).
 - **Decided, unbuilt:** making goods is switched off (FOOD-028). B (not challenged): soldiers counted truly, growth on a year's store, 48 grain.
 
 ## Events, strife, story, ending (`issues/world.md`)
-- **Works:** the driver returns an ending (WLD-012); land bound by a treaty counts toward it (WLD-015).
-- **Broken:** one life can be won before the first turn and the realm victory is out of reach in runs (WLD-001, WLD-003); troubles never end (WLD-022).
-- **Missing:** no defeat (WLD-010); no newcomers (WLD-011); named people's wants are software requirements, not aims (WLD-006).
+- **Works:** the driver returns an ending (WLD-015); land bound by a treaty counts toward it (WLD-018).
+- **Broken:** one life can be won before the first turn and the realm victory is out of reach in runs (WLD-001, WLD-003); troubles never end (WLD-026).
+- **Missing:** no defeat (WLD-013); no newcomers (WLD-014); named people's wants are software requirements, not aims (WLD-006).
 - **Ruled, unbuilt:** strife research and event decks (`proposals.md` section 0); events from outside the realm and Thread events (ED-IN-0517); the ending told from where each person stands (R30).
 
 ## Knowledge, speech and inquiry (`issues/knowledge.md`)
