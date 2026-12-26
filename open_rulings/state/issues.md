@@ -7,7 +7,7 @@ Nothing was dropped: every merged row keeps all its ids and sources, and the unm
 |---|---|---|---|---|---|
 | `issues/war.md` | War, armies, mass battle | 129 | 22 | 78 | 29 |
 | `issues/duels.md` | Duels, health, bodies | 26 | 1 | 19 | 6 |
-| `issues/courts.md` | Offices, petitions, courts, custody | 99 | 17 | 62 | 20 |
+| `issues/courts.md` | Offices, petitions, courts, custody | 99 | 18 | 61 | 20 |
 | `issues/bonds.md` | Orders, unrest, bonds, peace, factions | 57 | 9 | 37 | 11 |
 | `issues/food.md` | Food, goods, places, travel | 60 | 7 | 35 | 18 |
 | `issues/world.md` | Events, strife, story, ending, content | 71 | 5 | 41 | 25 |

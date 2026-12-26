@@ -29,8 +29,8 @@ also reported; a critic is now going over all four (`rulings.md` section 7).
 
 ## Offices, petitions, courts and custody (`issues/courts.md`)
 - **Works:** warrants and charges reach their addressee (CRT-005); a refused request can be raised again (CRT-037).
-- **Broken:** courts almost never rule and arrests do not happen (CRT-005, CRT-011); a refused appointment reads as filled and news of an empty post is missed (CRT-008, CRT-001); heirs are never offered lands (CRT-002); a court can be called with no case and its accuser is not summoned, and a winning ruling can be refused with no reason (CRT-007, CRT-024).
-- **Missing:** no court jails or bans (CRT-010); nothing can cost a ruler the throne (CRT-018); elected posts are not elected (CRT-026).
+- **Broken:** courts almost never rule and arrests do not happen (CRT-005, CRT-012); a refused appointment reads as filled and news of an empty post is missed (CRT-009, CRT-001); heirs are never offered lands (CRT-002); a court can be called with no case and its accuser is not summoned, and a winning ruling can be refused with no reason (CRT-007, CRT-025).
+- **Missing:** no court jails or bans (CRT-011); nothing can cost a ruler the throne (CRT-019); elected posts are not elected (CRT-026).
 - **Decided, unbuilt:** the widow-regent ruling (CRT-032). C (not challenged): a house's officers claim a heirless seat; a wronged member of Parliament may move against the King. D: a court is called for a matter and all it concerns are told.
 
 ## Orders, unrest, bonds, peace, factions (`issues/bonds.md`)
@@ -52,7 +52,7 @@ also reported; a critic is now going over all four (`rulings.md` section 7).
 - **Missing:** no defeat (WLD-017); no newcomers (WLD-018); named people's wants are software requirements, not aims (WLD-007).
 - **Ruled, unbuilt:** strife research and event decks (`proposals.md` section 0); events from outside the realm and Thread events (ED-IN-0517); the ending told from where each person stands (R30).
 
-- **Stories:** speech has no content (WLD-003); little follows from others' acts (CHO-006, CHO-007); the sample arcs fail even forced (WLD-013).
+- **Stories:** speech has no content (WLD-003); little follows from others' acts (CHO-006, CHO-007); some sample-arc steps fail even forced (WLD-013); a case cannot name its court, which blocks the most (CRT-008).
 
 ## Knowledge, speech and inquiry (`issues/knowledge.md`)
 - **Works:** what people are told changes what they do (KNOW-001); some cases can be solved (KNOW-006).

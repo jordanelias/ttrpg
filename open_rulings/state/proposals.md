@@ -142,7 +142,8 @@ not merged here):
 
 - Readable content for claims and decrees.
 - A death, seizure, lost field or ruling becomes what the victims and their lord act on next.
-- A case opened by the game may name its court; without that, excommunication never arises unaided.
+- A case opened by the game may name its court. The session calls this the missing piece that blocks most: without it
+  a case can only end in an obligation to serve, which blocks the royal finding against Baralta and the excommunication.
 - The story tool prints place names and people's names in place of raw ids.
 
 ## 1. The plans

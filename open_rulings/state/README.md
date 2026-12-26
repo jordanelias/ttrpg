@@ -22,7 +22,7 @@ Look things up in `issues.md` (the list of files), `id_index.md` (any original i
 ## Counts
 
 **1017 rows went in; 912 distinct rows came out.** Nothing was dropped: a merged row keeps every id and source
-and shows the other wordings. 600 of the distinct rows are about the game (73 of them break play); the rest are tests
+and shows the other wordings. 600 of the distinct rows are about the game (74 of them break play); the rest are tests
 and tooling (115), code tidiness (154) and record-keeping (43). 258 distinct rows were written
 down nowhere else before this collection.
 

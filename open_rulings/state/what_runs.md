@@ -101,3 +101,8 @@ without help (3 worlds, 6 to 7 seasons).
 - **Arise by themselves:** the King convenes (2 of 3 worlds), Ehrenwall marches on Crown land (3 of 3), one failed
   challenge by Vaynard to Baralta (1 of 3).
 - **Only when fed:** the Confessor's case against Baralta and excommunication; Maret's case, arrest and judgment.
+- **Forced, as the session corrected itself the same day:** Baralta's army does fight the Crown when the arrival day is
+  run, and loses 10 of 10; the King's court does find against Baralta when the case names a court, 6 of 10.
+- **What makes a second act follow** (2,000 to 2,500 such acts a run, worlds 0 to 2): 62 to 69 per cent were set off by
+  news of the first; 28 to 33 per cent acted on a thing the first act made (a challenge accepted, an order defied, a
+  case heard); 1 to 4 per cent by a change in the world. The turns a person can read are mostly the second kind.
