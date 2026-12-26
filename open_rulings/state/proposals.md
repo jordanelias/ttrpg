@@ -135,6 +135,16 @@ From the coordinator's harvest of the private pages (`open_rulings/harvest/G4.md
 - G4-013: Offers a reply by the person talked about, giving a rumour a path to a feud.
 - G4-017: Missing in play, rivalry discounting and confidences are built and set to zero (HV9-21).
 
+## 0b. What Jordan's narrative session suggests for v19 (its own suggestions, not rulings)
+
+From `open_rulings/narrative_session.md` (26 December; its full report was asked for on that session's branch and is
+not merged here):
+
+- Readable content for claims and decrees.
+- A death, seizure, lost field or ruling becomes what the victims and their lord act on next.
+- A case opened by the game may name its court; without that, excommunication never arises unaided.
+- The story tool prints place names and people's names in place of raw ids.
+
 ## 1. The plans
 
 | what it proposes | where | status | conflicts with |

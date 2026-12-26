@@ -89,3 +89,15 @@ From the evaluation of 23 December (on the private page the coordinator named, m
 Not run by this collection. The last full run, on `9c1cf3dd` (the combined tree merged as #937), is recorded as 5,823
 passed and 28 failed, all 28 also failing on `main` before it (running list). Thinning the tests and explaining the 28
 is in hand (`claude/tests-thin-1798319027`).
+
+## Stories a player can follow (Jordan's narrative session, 26 December; not re-run here)
+
+Its answer: partly. There are threads a person can follow, but neither readable stories nor the written sample arcs
+without help (3 worlds, 6 to 7 seasons).
+
+- **Best thread with nothing fed (world 2):** the Confessor and Yrsa Vossen: claims, a duel in which Vossen is wounded,
+  Arnlod Olafsson opens a case, the Confessor judges their own adversary and finds against them, Vossen lies to Arnlod
+  because of it, a second duel.
+- **Arise by themselves:** the King convenes (2 of 3 worlds), Ehrenwall marches on Crown land (3 of 3), one failed
+  challenge by Vaynard to Baralta (1 of 3).
+- **Only when fed:** the Confessor's case against Baralta and excommunication; Maret's case, arrest and judgment.

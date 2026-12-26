@@ -11,7 +11,7 @@ fault is that acts seldom lead to the next thing: a death, a defeat, a lost town
 (KNOW-005), agreements stop short of the other party (BND-005), and news stops short of the person it concerns
 (CRT-001, WAR-002).
 
-**Ruled for v19:** strife research and event decks are to be built; seventeen cards and their additions are prepared (`proposals.md` section 0; faults found: BND-014, WLD-008, WLD-009, WLD-010). Decisions A (war),
+**Ruled for v19:** strife research and event decks are to be built; seventeen cards and their additions are prepared (`proposals.md` section 0; faults found: BND-014, WLD-009, WLD-010, WLD-011). Decisions A (war),
 C (people and power), D (season and seat) and B (land, food, unrest and endings) have
 also reported; a critic is now going over all four (`rulings.md` section 7).
 
@@ -28,10 +28,10 @@ also reported; a critic is now going over all four (`rulings.md` section 7).
 - **Decided, unbuilt:** A (not challenged): a wound improves one step each season, and at most one lasting mark.
 
 ## Offices, petitions, courts and custody (`issues/courts.md`)
-- **Works:** warrants and charges reach their addressee (CRT-005); a refused request can be raised again (CRT-036).
+- **Works:** warrants and charges reach their addressee (CRT-005); a refused request can be raised again (CRT-037).
 - **Broken:** courts almost never rule and arrests do not happen (CRT-005, CRT-011); a refused appointment reads as filled and news of an empty post is missed (CRT-008, CRT-001); heirs are never offered lands (CRT-002); a court can be called with no case and its accuser is not summoned, and a winning ruling can be refused with no reason (CRT-007, CRT-024).
-- **Missing:** no court jails or bans (CRT-010); nothing can cost a ruler the throne (CRT-018); elected posts are not elected (CRT-025).
-- **Decided, unbuilt:** the widow-regent ruling (CRT-031). C (not challenged): a house's officers claim a heirless seat; a wronged member of Parliament may move against the King. D: a court is called for a matter and all it concerns are told.
+- **Missing:** no court jails or bans (CRT-010); nothing can cost a ruler the throne (CRT-018); elected posts are not elected (CRT-026).
+- **Decided, unbuilt:** the widow-regent ruling (CRT-032). C (not challenged): a house's officers claim a heirless seat; a wronged member of Parliament may move against the King. D: a court is called for a matter and all it concerns are told.
 
 ## Orders, unrest, bonds, peace, factions (`issues/bonds.md`)
 - **Works:** open refusal of an order raises turmoil and can cost an office (BND-043); regard affects obedience, almost as a switch (BND-030).
@@ -47,10 +47,12 @@ also reported; a critic is now going over all four (`rulings.md` section 7).
 - **Decided, unbuilt:** making goods is switched off (FOOD-028). B (not challenged): soldiers counted truly, growth on a year's store, 48 grain.
 
 ## Events, strife, story, ending (`issues/world.md`)
-- **Works:** the driver returns an ending (WLD-015); land bound by a treaty counts toward it (WLD-018).
-- **Broken:** one life can be won before the first turn and the realm victory is out of reach in runs (WLD-001, WLD-003); troubles never end (WLD-026).
-- **Missing:** no defeat (WLD-013); no newcomers (WLD-014); named people's wants are software requirements, not aims (WLD-006).
+- **Works:** the driver returns an ending (WLD-019); land bound by a treaty counts toward it (WLD-022).
+- **Broken:** one life can be won before the first turn and the realm victory is out of reach in runs (WLD-001, WLD-004); troubles never end (WLD-029).
+- **Missing:** no defeat (WLD-017); no newcomers (WLD-018); named people's wants are software requirements, not aims (WLD-007).
 - **Ruled, unbuilt:** strife research and event decks (`proposals.md` section 0); events from outside the realm and Thread events (ED-IN-0517); the ending told from where each person stands (R30).
+
+- **Stories:** speech has no content (WLD-003); little follows from others' acts (CHO-006, CHO-007); the sample arcs fail even forced (WLD-013).
 
 ## Knowledge, speech and inquiry (`issues/knowledge.md`)
 - **Works:** what people are told changes what they do (KNOW-001); some cases can be solved (KNOW-006).
@@ -59,9 +61,9 @@ also reported; a critic is now going over all four (`rulings.md` section 7).
 - **Decided, unbuilt:** D (not challenged): public news travels by rider and everyone present hears it.
 
 ## How people choose (`issues/choice.md`)
-- **Works:** feelings toward a person drive first choices (CHO-038).
-- **Broken:** many attempts are turned away and some common acts nearly always fail (CHO-001, CHO-002); goals barely steer (CHO-007); about half of choices are exact ties (CHO-012).
-- **Missing:** no way to do nothing (CHO-016); many acts are never prompted (CHO-019).
+- **Works:** feelings toward a person drive first choices (CHO-040).
+- **Broken:** many attempts are turned away and some common acts nearly always fail (CHO-001, CHO-002); goals barely steer (CHO-009); about half of choices are exact ties (CHO-014).
+- **Missing:** no way to do nothing (CHO-018); many acts are never prompted (CHO-021).
 - **Decided, unbuilt:** C (not challenged): private wants count for more than office. A season's computing time is in hand with another session.
 
 ## The player's seat and Godot (`issues/seat.md`)
