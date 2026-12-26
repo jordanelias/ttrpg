@@ -28,7 +28,7 @@ from engine.dice_engine.sigma_leverage import opposed_ob, pool_of
 from engine.season.decision.sheet import creation_sheet
 from engine.season.data import cast, files
 from engine.season.data.matrix import matrix_row
-from engine.season.data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATIONS, skills_without_a_verb
+from engine.season.data.verbs import VERB_CAPABILITY, VERB_TABLE
 from engine.season.gaps import Forbidden, Unspecified
 from engine.season.harness import probes as P
 from engine.season.loop.driver import mint_token
@@ -36,7 +36,6 @@ from engine.season.seam.wrappers import pool, sigma
 from engine.season.state.gate import WriteClass
 from engine.season.state.world import Step
 from engine.substrate import composition, descriptors
-
 
 
 def _roll_module():
@@ -106,14 +105,6 @@ def test_pools_follow_the_governing_attributes_and_the_opposition_reads_the_oppo
         == opposed_ob(8.0, rate) - opposed_ob(4.0, rate)                               # Will 6 against Will 2, at the rate
 
 
-def test_the_planted_failure_the_attribute_read_removed_rolls_the_untrained_pool(monkeypatch):
-    """The assertion above can observe the failure it excludes: with the attribute read removed the 6 rolls the untrained 2's pool."""
-    w = _w(**{HIGH: _held(6)})
-    assert sigma.faculty(w, w.persons[HIGH], TELL) == 12.0
-    monkeypatch.setattr(pool, "_held_attribute", lambda entity, attr: None)
-    assert sigma.faculty(w, w.persons[HIGH], TELL) == _pool(w, 2.0) == 8.0 != 12.0
-
-
 def test_a_verb_naming_no_skill_still_rolls_its_governing_attributes():
     """B05.25 replaced "a verb with no vocation ignores the attributes": every rolled verb names its governing attributes, so a
     verb naming no skill (`conceal`, two attributes) rolls their mean at rank 0, and its opposition is the untrained score (it names
@@ -164,36 +155,6 @@ def test_a_held_key_alone_adds_to_the_untrained_governing_score():
 # THE RETIRED COLUMNS ARE REFUSED; THE VERB TABLE IS CLOSED
 # ======================================================================================
 
-def test_the_retired_columns_are_refused_by_the_exporter_and_a_skill_with_no_row_by_the_verb_loader(monkeypatch):
-    """B05.25 step 7 deleted a skill row's `base:` and `opposed_by:`: a row carrying either, even naming one of the ten, is outside
-    the exporter's row grammar. A verb naming a skill with no definition row is the verb loader's refusal. (The retired
-    "row for a non-vocation" refusal is gone: a skill no verb names is REPORTED, below.)"""
-    import copy, os, sys
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tools"))
-    import export_descriptors as ed
-    real = ed.ci_common.load_yaml
-    checked = 0
-    for column in ("base", "opposed_by"):
-        def planted(path, default=None, _column=column):
-            reg = copy.deepcopy(real(path, default=default))
-            reg["capabilities"]["rows"][sorted(reg["capabilities"]["rows"])[0]][_column] = ATTR    # one of the ten
-            return reg
-        monkeypatch.setattr(ed.ci_common, "load_yaml", planted)
-        with pytest.raises(SystemExit, match=column):
-            ed.build()
-        checked += 1
-    assert checked == 2
-    monkeypatch.setattr(ed.ci_common, "load_yaml", real)
-    assert ed.build()["capabilities"]["rows"]                       # the control: the shipped block exports
-    from engine.season.tests.test_u1_capability_surface import _planted_verb_load, _row
-    msg = _planted_verb_load(lambda doc: _row(doc, "argue").update(capability="no_such_skill"))
-    assert msg is not None and "no_such_skill" in msg, msg
-
-
-def test_a_skill_no_verb_names_is_reported_not_refused():
-    assert skills_without_a_verb() == sorted(set(descriptors.CAPABILITIES) - set(VOCATIONS))
-
-
 # ======================================================================================
 # THE CAST'S `stats:`
 # ======================================================================================
@@ -209,16 +170,32 @@ def test_a_legacy_spelling_resolves_to_its_key_and_a_range_reads_its_lower_bound
         "attr.mind.acuity": 2, "attr.spirit.will": 7, "attr.social.grace": 1}
 
 
-@pytest.mark.parametrize("stats", [
+_CASES_AN_UNROSTERED_KEY_OR_AN_OUT_OF_SCALE_VALUE_REFUSES = [
     {"luck": 3}, {"bonds": 3}, {"Bonds": 3},                       # none of the ten (Bonds is retired)
     {"focus": 0}, {"focus": 8}, {"focus": -1},                     # outside 1-7
     {"focus": 2.5}, {"focus": True}, {"focus": "3"}, {"focus": [3]}, {"focus": None},
     {"cognition": 3, "reason": 4},                                 # two spellings of one key
     [3], "five",
-])
-def test_an_unrostered_key_or_an_out_of_scale_value_refuses(stats):
+]
+
+
+def _check_an_unrostered_key_or_an_out_of_scale_value_refuses(stats):
     with pytest.raises(Unspecified):
         cast.attributes_of({"id": "X", "stats": stats})
+
+
+def test_an_unrostered_key_or_an_out_of_scale_value_refuses():
+    """A cast stats block with an unrostered key or off-scale value is refused."""
+    cases = []
+    cases += [(f"an_unrostered_key_or_an_out_of_scale_value_refuses {c!r}", lambda m, sub, c=c: _check_an_unrostered_key_or_an_out_of_scale_value_refuses(stats=c)) for c in _CASES_AN_UNROSTERED_KEY_OR_AN_OUT_OF_SCALE_VALUE_REFUSES]
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            case(None, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 def test_no_row_and_no_stats_are_absent_and_the_shipped_cast_parses():

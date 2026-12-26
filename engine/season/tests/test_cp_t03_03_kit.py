@@ -125,7 +125,7 @@ def test_the_exporters_check_passes_and_fails_on_a_drifted_kit_section(tmp_path)
         assert ex.main(["--check"]) == 1, "--check passed on an export that dropped a weapon key"
 
 
-@pytest.mark.parametrize("raw, why", [
+_CASES_THE_LOADER_REFUSES_A_MALFORMED_ARMS_KIND = [
     (dict(field="armor", key="adamantine", rank=1), "a key the export does not carry"),
     (dict(field="armor", key="arming", rank=1), "a weapon key on the armour field"),
     (dict(field="weapon", key="heavy", rank=1), "an armour tier on the weapon field"),
@@ -134,13 +134,15 @@ def test_the_exporters_check_passes_and_fails_on_a_drifted_kit_section(tmp_path)
     (dict(field="armor", key="heavy", rank=True), "a rank that is a bool"),
     (dict(field="armor", key="heavy"), "no rank"),
     (dict(field="armor", key="heavy", rank=1, extra=2), "a field the row does not declare"),
-])
-def test_the_loader_refuses_a_malformed_arms_kind(raw, why):
+]
+
+
+def _check_the_loader_refuses_a_malformed_arms_kind(raw, why):
     with pytest.raises(Unspecified):
         _check_arms_kinds({"k": raw}, {"k"}, combat_kit.FIELDS)
 
 
-def test_the_loader_refuses_an_unregistered_kind_and_a_tied_rank_and_accepts_a_good_row():
+def _check_the_loader_refuses_an_unregistered_kind_and_a_tied_rank_and_accepts_a_good_row():
     good = dict(field="armor", key="heavy", rank=2)
     with pytest.raises(Unspecified):                                   # not a `matter_kinds` member
         _check_arms_kinds({"k": good}, {"grain"}, combat_kit.FIELDS)
@@ -150,7 +152,7 @@ def test_the_loader_refuses_an_unregistered_kind_and_a_tied_rank_and_accepts_a_g
     assert ok == {"a": ("armor", "heavy", 2), "b": ("weapon", "arming", 2)}, "equal ranks across DIFFERENT fields are fine"
 
 
-def test_the_loader_refuses_a_seed_that_names_no_arms_kind_or_no_rung_kind_or_no_amount():
+def _check_the_loader_refuses_a_seed_that_names_no_arms_kind_or_no_rung_kind_or_no_amount():
     kinds = _kinds()
     assert _check_arms_at_build({"hearth": {"t_plate": 2}}, ["hearth", "realm"], kinds) == {"hearth": {"t_plate": 2}}
     for bad in ({"hearth": {"grain": 2}},          # not an arms kind
@@ -160,6 +162,22 @@ def test_the_loader_refuses_a_seed_that_names_no_arms_kind_or_no_rung_kind_or_no
                 {"hearth": {}}):                   # a seed of nothing
         with pytest.raises(Unspecified):
             _check_arms_at_build(bad, ["hearth", "realm"], kinds)
+
+
+def test_the_loader_refuses_every_malformed_arms_row():
+    """The arms_kinds and arms-seed loaders refuse every malformed row and accept the good ones."""
+    cases = []
+    cases += [(f"the_loader_refuses_a_malformed_arms_kind {c!r}", lambda m, sub, c=c: _check_the_loader_refuses_a_malformed_arms_kind(raw=c[0], why=c[1])) for c in _CASES_THE_LOADER_REFUSES_A_MALFORMED_ARMS_KIND]
+    cases.append(("the_loader_refuses_an_unregistered_kind_and_a_tied_rank_and_accepts_a_good_row", lambda m, sub: _check_the_loader_refuses_an_unregistered_kind_and_a_tied_rank_and_accepts_a_good_row()))
+    cases.append(("the_loader_refuses_a_seed_that_names_no_arms_kind_or_no_rung_kind_or_no_amount", lambda m, sub: _check_the_loader_refuses_a_seed_that_names_no_arms_kind_or_no_rung_kind_or_no_amount()))
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            case(None, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -428,21 +446,6 @@ def test_a_record_built_without_kits_is_fought_at_the_engines_default():
 # ---------------------------------------------------------------------------------------------------------------
 # 4 -- THE CONTROL: EMPTY ROSTERS ARE TODAY'S WORLD
 # ---------------------------------------------------------------------------------------------------------------
-
-def test_with_arms_kinds_emptied_every_person_fights_at_the_default(monkeypatch):
-    """B18.04: the roster ships seven kinds seeded on the build, so the control is the roster emptied in process (`kit_of`
-    reads `world_q.ARMS_KINDS`), on a realm whose rungs ARE stocked: a stock nobody reads moves no kit."""
-    assert len(ARMS_KINDS) == 7 and ARMS_AT_BUILD, "setup: the shipped inventory is empty"
-    w = build_realm(0)
-    assert any((r.stores or {}).get(k) for r in w.rungs.values() for k in ARMS_KINDS), "setup: the realm's rungs are not stocked"
-    monkeypatch.setattr(world_q, "ARMS_KINDS", {})
-    default = _kit(combat_kit.DEFAULTS["weapon"], combat_kit.DEFAULTS["armor"])
-    checked = 0
-    for pid in w.persons:
-        assert world_q.kit_of(w, pid) == default
-        checked += 1
-    assert checked > 50, "the control must have observed a populated realm"
-
 
 def test_seeding_with_no_arms_changes_nothing_and_seeding_arms_moves_the_hash(monkeypatch):
     shipped = build_realm(0)

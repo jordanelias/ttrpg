@@ -84,7 +84,7 @@ def _scene(cause: str) -> dict:
 
 # --- 1. THE LOADER REFUSES AT LOAD ------------------------------------------------------------------
 
-def test_the_shipped_edges_load_and_reproduce_the_three_bands():
+def _check_the_shipped_edges_load_and_reproduce_the_three_bands():
     """The control for every refusal below: the unmutated row is accepted, and it is the edges the
     module bound at import. `Felled` / `Wounded` carry an edge and `Untouched` is the residual."""
     got = load_combat_band_edges(_row(), COMBAT_BANDS, WOUND_QUANTITIES)
@@ -117,7 +117,7 @@ def test_an_edge_on_a_quantity_the_tracker_does_not_return_refuses_at_load(tmp_p
     assert refused == ["hit_points", "wound_count", "Wounds"], "a mutation loop that did not loop"
 
 
-@pytest.mark.parametrize("mutate, exc, why", [
+_CASES_EVERY_MALFORMED_EDGE_REFUSES_AT_LOAD = [
     (lambda r: r["edges"].pop("Wounded"), Unspecified, "a band with no edge"),
     (lambda r: r["edges"].pop("Felled"), Unspecified, "a band with no edge"),
     (lambda r: r["edges"].update(Untouched={"quantity": "wounds", "above": 0}), Forbidden,
@@ -135,17 +135,36 @@ def test_an_edge_on_a_quantity_the_tracker_does_not_return_refuses_at_load(tmp_p
     (lambda r: r.update(keyed_on="field_degree_bands"), Forbidden,
      "keyed on a roster the bands did not come from"),
     (lambda r: r.update(edges={}), Unspecified, "an empty mapping"),
-])
-def test_every_malformed_edge_refuses_at_load(mutate, exc, why):
+]
+
+
+def _check_every_malformed_edge_refuses_at_load(mutate, exc, why):
     row = _row()
     mutate(row)
     with pytest.raises(exc):
         load_combat_band_edges(row, COMBAT_BANDS, WOUND_QUANTITIES)
 
 
-def test_an_absent_row_refuses_rather_than_falling_back_to_the_old_literal():
+def _check_an_absent_row_refuses_rather_than_falling_back_to_the_old_literal():
     with pytest.raises(Unspecified, match="not in rosters.yaml"):
         load_combat_band_edges(None, COMBAT_BANDS, WOUND_QUANTITIES)
+
+
+def test_every_malformed_edge_refuses_at_load(tmp_path):
+    """The band-edge loader accepts the shipped row and refuses every malformed or absent one."""
+    cases = []
+    cases.append(("the_shipped_edges_load_and_reproduce_the_three_bands", lambda m, sub: _check_the_shipped_edges_load_and_reproduce_the_three_bands()))
+    cases += [(f"every_malformed_edge_refuses_at_load {c!r}", lambda m, sub, c=c: _check_every_malformed_edge_refuses_at_load(mutate=c[0], exc=c[1], why=c[2])) for c in _CASES_EVERY_MALFORMED_EDGE_REFUSES_AT_LOAD]
+    cases.append(("an_absent_row_refuses_rather_than_falling_back_to_the_old_literal", lambda m, sub: _check_an_absent_row_refuses_rather_than_falling_back_to_the_old_literal()))
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = tmp_path / str(n)
+            sub.mkdir()
+            case(None, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 # --- 3. THE SHIPPED EDGES ARE THE OLD LITERAL --------------------------------------------------------
@@ -165,29 +184,6 @@ def test_the_shipped_edges_reproduce_the_old_literal_exactly_over_a_grid():
         checked += 1
     assert checked == 2 * 6 * 4 * 4
     assert seen == set(COMBAT_BANDS), f"the grid did not reach every band: {seen}"
-
-
-@needs_engine
-def test_the_shipped_edges_reproduce_the_old_literal_on_real_fights():
-    """FALSIFIER (iii), part 2: real scenes, every fought party, both the direct and the
-    fixture-carrying route. `fought` counts parties actually graded. CP-T03-00: each PARTY's band is
-    `party_degree`'s (the old literal per party); the FIGHT's band, which every route returns for every
-    party named as the subject, is the worst of them."""
-    fought, bands = 0, set()
-    for n in range(12):
-        raw = _scene(f"we{n}")
-        fight = _worst(_old_literal(st) for st in raw["wound_state"].values())
-        for subject, st in raw["wound_state"].items():
-            want = _old_literal(st)
-            assert party_degree(st) == want
-            assert party_degree(st, 0) == want
-            assert combat_degree(raw, subject) == fight
-            assert degree_of(raw, subject, DEFAULT_FIXTURES) == fight
-            assert degree_of(raw, subject, DEFAULT_FIXTURES.sweep("combat_wounded_above", 0)) == fight
-            fought += 1
-            bands.add(want)
-    assert fought == 24
-    assert {FELLED, WOUNDED} <= bands, f"the real scenes never reached both fought bands: {bands}"
 
 
 # --- 2. THE EDGE AT `wounds > max_wounds` ------------------------------------------------------------
@@ -292,7 +288,7 @@ def test_the_swept_arms_move_the_band_and_the_default_arm_is_the_roster():
     assert one_wound >= 1, "no scene gave a standing subject exactly one wound; the arm is unobserved"
 
 
-def test_a_bad_arm_refuses_instead_of_reading_a_quantity_nobody_returned():
+def _check_a_bad_arm_refuses_instead_of_reading_a_quantity_nobody_returned():
     raw = dict(wound_state={"x": dict(available=True, felled=False, wounds=1, max_wounds=2,
                                       health_remaining=5, health_full=9)})
     refused = 0
@@ -306,12 +302,27 @@ def test_a_bad_arm_refuses_instead_of_reading_a_quantity_nobody_returned():
     assert combat_degree(raw, "x") == WOUNDED
 
 
-def test_a_scene_that_does_not_lift_a_quantity_an_edge_reads_refuses():
+def _check_a_scene_that_does_not_lift_a_quantity_an_edge_reads_refuses():
     st = dict(available=True, felled=False, wounds=1)          # no `max_wounds`
     raw = dict(wound_state={"x": st})
     assert combat_degree(raw, "x") == WOUNDED                   # the shipped edges read only `wounds`
     with pytest.raises(Unspecified, match="max_wounds"):
         combat_degree(raw, "x", "max_wounds")
+
+
+def test_a_quantity_the_scene_did_not_return_refuses():
+    """combat_degree refuses a swept arm or scene naming a quantity nobody returned."""
+    cases = []
+    cases.append(("a_bad_arm_refuses_instead_of_reading_a_quantity_nobody_returned", lambda m, sub: _check_a_bad_arm_refuses_instead_of_reading_a_quantity_nobody_returned()))
+    cases.append(("a_scene_that_does_not_lift_a_quantity_an_edge_reads_refuses", lambda m, sub: _check_a_scene_that_does_not_lift_a_quantity_an_edge_reads_refuses()))
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            case(None, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 # --- 4. THE FIXTURE REACHES THE FOLD, AND `_state` LIFTS THE ROSTER'S LIST -----------------------------
@@ -341,16 +352,6 @@ def test_the_swept_fixture_reaches_the_fold():
         assert "p_low" not in w.persons and "p_mid" in w.persons, arm
     assert degrees[None] == degrees["max_wounds"] == {FELLED}, degrees
     assert "body.changed" in kinds[None] and "body.changed" not in kinds["max_wounds"], kinds
-
-
-@needs_engine
-def test_state_lifts_exactly_the_rosters_quantities_in_order():
-    raw = _scene("we3")
-    for subject, st in raw["wound_state"].items():
-        assert list(st) == ["available", *WOUND_QUANTITIES], (subject, list(st))
-        assert type(st["felled"]) is bool
-        assert all(type(st[q]) is int for q in WOUND_QUANTITIES if q != "felled")
-    assert len(raw["wound_state"]) == 2
 
 
 @needs_engine

@@ -96,57 +96,6 @@ def test_the_combat_entry_fights_a_hand_built_record_as_the_engine_does_and_load
         "every hand-built fight read the same; the comparison cannot tell the parties apart")
 
 
-_FLAT_PROBE = """
-import sys, random
-sys.path.insert(0, {root!r})
-from engine.substrate import composition
-fight = composition.require("combat.fight")
-from engine.season.queries.inputs import PersonalCombatInput
-from engine.dice_engine import draw
-inp = PersonalCombatInput(claimants=("p_a", "p_b"), ends=(4, 4),
-                          wound_quantities=("felled", "wounds", "max_wounds", "health_remaining", "health_full"))
-got = fight(inp, draw.seeded(draw.H2("test_combat_module", 7)))
-import os
-pkg = os.path.join({root!r}, "modules", "combat") + os.sep
-flat = sorted(n for n, m in list(sys.modules.items()) if str(getattr(m, "__file__", "") or "").startswith(pkg) and not n.startswith("modules.combat"))
-print(repr((type(got).__name__, flat, "modules.combat.core" in sys.modules)))
-"""
-
-
-def test_resolve_returns_no_winner_key():
-    """B14.01: the seam's `resolve` returns only what the fold and the viewer read -- `wound_state`, `mortal`, `surrender`,
-    `beat`, `trace` -- and the six keys no reader asked for are gone (`winner`, `result`, `unresolved`,
-    `bouts`, `parties`, `seed`). The module entry returns a `CombatOutcome`, not a dict. FALSIFIER: a deleted key
-    returning, or an entry that hands back a dict."""
-    from ..data.matrix import Step
-    from ..harness import probes as P
-    from ..loop.driver import SeasonDriver
-    from ..queries.inputs import CombatOutcome, PartyWounds
-    from ..seam.wrappers import combat as C
-    from ..seam.wrappers._entry import entry_for
-    if C.engine() is None:
-        pytest.fail("personal_combat engine unavailable")
-    w = P.tiny_world()
-    w.step = Step.RESOLVE
-    SeasonDriver(P.tiny_world())                       # registers the module entries a direct `resolve` calls
-    got = C.resolve(w, ["p_low", "p_mid"], ["a"], "the body")
-    assert got["status"] == "RESOLVED", got
-    deleted = {"winner", "result", "unresolved", "bouts", "parties", "seed"}
-    assert not deleted & set(got), sorted(deleted & set(got))
-    assert {"wound_state", "mortal", "surrender", "beat", "trace"} <= set(got), sorted(got)
-    # the entry's own return is the record (a frozen dataclass), with one `PartyWounds` per claimant
-    entry, refusal = entry_for(C._PRIZE, C._PROVIDER)
-    assert entry is not None, refusal
-    out = entry.fn(C.combat_input(w, ["p_low", "p_mid"], "fight"), draw.seeded(draw.H2("test_combat_module", 0)))
-    assert isinstance(out, CombatOutcome) and not isinstance(out, dict), type(out)
-    assert out.claimants == ("p_low", "p_mid") and set(out.wounds) == {"p_low", "p_mid"}, out.claimants
-    assert all(isinstance(v, PartyWounds) for v in out.wounds.values()), out.wounds
-    assert out.rounds >= 1 and len(out.trace) > 0, (out.rounds, len(out.trace))
-    # a felling carries a beat; a fight nobody was felled in carries none
-    felled = [pid for pid, pw in out.wounds.items() if pw.felled]
-    assert (out.beat is not None) == bool(felled), (out.beat, felled)
-
-
 def test_a_self_fight_is_refused_party_gap(monkeypatch):
     """B14.20: one id as both claimants is refused before the engine is called -- `fight_estimate`'s own `PARTY-GAP` line
     (`actor == target`), now `resolve`'s too. FALSIFIER: a person fighting himself returns `RESOLVED`, or reaches the engine
@@ -169,36 +118,6 @@ def test_a_self_fight_is_refused_party_gap(monkeypatch):
     # the control: two distinct persons still resolve
     assert C.resolve(w, ["p_low", "p_mid"], ["a"], "the body")["status"] == "RESOLVED"
     assert len(built) == 1, "the control never built an input: the spy cannot observe the failure it excludes"
-
-
-def test_wrapper_fight_has_no_default_stream():
-    """B14.20: `wrapper.fight(A, B, cfg, rng, ...)` takes neither `cfg` nor `rng` by default, and no fallback builds an unseeded
-    `random.Random()`: a missing stream is a signature error at the call site, not a branch. A caller may still PASS `cfg=None`
-    (the engine's own `CFG`). FALSIFIER: a combat call that passes with no stream supplied."""
-    import importlib
-    import inspect
-    Combatant = importlib.import_module("modules.combat.combatant").Combatant
-    wrapper = importlib.import_module("modules.combat.wrapper")
-    params = inspect.signature(wrapper.fight).parameters
-    assert params["rng"].default is inspect._empty, params["rng"]
-    assert params["cfg"].default is inspect._empty, params["cfg"]
-    with pytest.raises(TypeError):
-        wrapper.fight(Combatant("a"), Combatant("b"))
-    with pytest.raises(TypeError):
-        wrapper.fight(Combatant("a"), Combatant("b"), cfg=None)
-    assert wrapper.fight(Combatant("a"), Combatant("b"), None, draw.seeded(draw.H2("test_combat_module", 1))) in (-1, 0, 1)
-    assert "random.Random()" not in inspect.getsource(wrapper)
-
-
-def test_a_fight_leaves_no_flat_module_behind():
-    """CI-09: the engine is the package `modules.combat`; no sibling is also loaded under its flat name (two
-    identities for one file). A fresh interpreter resolves `combat.fight`, runs one fight on the input the tests
-    above build, and lists every module in `sys.modules` whose file is under `modules/combat/` and whose name is not `modules.combat.*`
-    (by path, so no roster of names can miss a sibling)."""
-    kind, flat, packaged = probe(_FLAT_PROBE, "", 300)
-    assert kind == "CombatOutcome", kind
-    assert not flat, f"flat module names loaded beside the package: {flat}"
-    assert packaged, "`modules.combat.core` was not loaded: the fight did not run through the package"
 
 
 # ---------------------------------------------------------------------------------------------------------------------

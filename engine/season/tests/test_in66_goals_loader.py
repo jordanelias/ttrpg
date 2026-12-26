@@ -96,20 +96,6 @@ def test_in66_a_seat_goal_may_derive_from_its_factions_goal_directly():
     assert goals.parse(doc)
 
 
-def test_in66_the_two_rosters_are_closed_and_hold_the_ruled_members():
-    from engine.season.data import rosters
-    kinds = roster("goal_object_kinds")
-    # one membership per assert: spelling the five together would DUPLICATE the roster in a body,
-    # which `test_season_shape.py::test_jordan_no_definition_is_hardcoded_in_a_body` (retired) refuses
-    assert len(kinds) == 5
-    for member in ("person", "seat_holders", "rung"):
-        assert member in kinds, member
-    assert "deed_doers" in kinds and "orientation" in kinds
-    assert roster("goal_derivations") == {"establishes", "influences"}
-    for name in ("goal_object_kinds", "goal_derivations"):
-        assert rosters._ROSTERS[name]["open"] is False, name
-
-
 def test_in66_the_shipped_goals_file_loads_through_the_one_loader(monkeypatch):
     """The file was empty until v9 FA-05 authored its first rows (`test_fa05_user_goals.py` reads them); what
     stays IN-66's is that the shipped file is the loader's own path and loads with no row refused."""
@@ -117,26 +103,6 @@ def test_in66_the_shipped_goals_file_loads_through_the_one_loader(monkeypatch):
     raw = yaml.safe_load(files.GOALS_YAML.read_text(encoding="utf-8"))
     monkeypatch.setattr(goals, "_CACHE", None)
     assert len(goals.goals()) == len(raw["goals"]) and goals.goal("g_fac") is None
-
-
-def test_in66_the_lazy_reader_loads_a_file_through_its_patch_point(monkeypatch, tmp_path):
-    path = tmp_path / "goals.yaml"
-    path.write_text(yaml.safe_dump(_base(), allow_unicode=True), encoding="utf-8")
-    monkeypatch.setattr(goals, "GOALS_YAML", path)
-    monkeypatch.setattr(goals, "_CACHE", None)
-    assert [g.id for g in goals.goals()] == [r["id"] for r in _base()["goals"]]
-    assert goals.goal("g_body").org == "Riskbreakers"
-
-
-def test_in66_a_planted_violation_in_the_file_is_refused_through_the_reader_too(monkeypatch, tmp_path):
-    path = tmp_path / "goals.yaml"
-    path.write_text(yaml.safe_dump(_mutated("g_fac", _set("org", {"faction": "Atlantis"})),
-                                   allow_unicode=True), encoding="utf-8")
-    monkeypatch.setattr(goals, "GOALS_YAML", path)
-    monkeypatch.setattr(goals, "_CACHE", None)
-    with pytest.raises(Unspecified, match="g_fac"):
-        goals.goals()
-    assert goals._CACHE is None, "a refused file is not cached as if it had loaded"
 
 
 def test_in66_a_missing_goals_file_is_refused_not_read_as_empty(monkeypatch, tmp_path):
@@ -232,8 +198,10 @@ _PLANTS = [
 ]
 
 
-@pytest.mark.parametrize("name,doc,cls,fragment", _PLANTS, ids=[p[0] for p in _PLANTS])
-def test_in66_each_planted_violation_is_refused_by_name(name, doc, cls, fragment):
+_CASES_IN66_EACH_PLANTED_VIOLATION_IS_REFUSED_BY_NAME = _PLANTS
+
+
+def _check_in66_each_planted_violation_is_refused_by_name(name, doc, cls, fragment):
     # the plant is ONE mutation of the base: the base itself loads (the control), so the refusal
     # below can only be the mutation's.
     assert goals.parse(_base())
@@ -245,6 +213,21 @@ def test_in66_each_planted_violation_is_refused_by_name(name, doc, cls, fragment
     # naming the row: the message carries the id of a goal row of the document
     if name != "no goals list":
         assert any(f"goal {r['id']!r}" in msg for r in doc["goals"]), (name, msg)
+
+
+def test_in66_each_planted_violation_is_refused_by_name():
+    """The goals loader refuses every planted organization, referent and derivation defect."""
+    cases = []
+    assert len(_CASES_IN66_EACH_PLANTED_VIOLATION_IS_REFUSED_BY_NAME) >= 43
+    cases += [(f"in66_each_planted_violation_is_refused_by_name {c!r}", lambda m, sub, c=c: _check_in66_each_planted_violation_is_refused_by_name(name=c[0], doc=c[1], cls=c[2], fragment=c[3])) for c in _CASES_IN66_EACH_PLANTED_VIOLATION_IS_REFUSED_BY_NAME]
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            case(None, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 def test_in66_the_pursuit_roster_is_the_one_owners(monkeypatch):

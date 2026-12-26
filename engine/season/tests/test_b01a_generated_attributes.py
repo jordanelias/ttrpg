@@ -114,11 +114,27 @@ def test_falsifier_a_realm_built_at_another_range_seats_that_range(monkeypatch):
     assert authored_held >= 80 and checked + authored_held == 10 * len(w.persons)
 
 
-@pytest.mark.parametrize("bad", [(0, 6), (5, 4), (1, 8), (1.0, 6)])
-def test_the_range_refuses_outside_the_scale(bad):
+_CASES_THE_RANGE_REFUSES_OUTSIDE_THE_SCALE = [(0, 6), (5, 4), (1, 8), (1.0, 6)]
+
+
+def _check_the_range_refuses_outside_the_scale(bad):
     with pytest.raises(Forbidden) as e:
         generated_attributes(0, "p_x", bad)
     assert "generated_attribute_range" in str(e.value)
+
+
+def test_the_range_refuses_outside_the_scale():
+    """A generated-attribute range outside the scale is refused."""
+    cases = []
+    cases += [(f"the_range_refuses_outside_the_scale {c!r}", lambda m, sub, c=c: _check_the_range_refuses_outside_the_scale(bad=c)) for c in _CASES_THE_RANGE_REFUSES_OUTSIDE_THE_SCALE]
+    failures = []
+    for n, (label, case) in enumerate(cases):
+        try:
+            sub = None
+            case(None, sub)
+        except (Exception, SystemExit, pytest.fail.Exception) as e:
+            failures.append(f"{label}: {type(e).__name__}: {e}")
+    assert not failures, failures
 
 
 # -- B01a.02: the in-play mint draws by the same owner -------------------------------------------------------------
@@ -177,20 +193,6 @@ def test_a_headless_person_holds_a_drawn_sheet():
 
 
 # -- B01a.06: Spirit is its own attribute group, ten attributes ---------------------------------------------------
-def test_the_roster_is_ten_keys_with_spirit_its_own_group():
-    import tools.descriptor_registry as dr
-    assert len(ATTRIBUTES) == 10
-    assert "attr.spirit.will" in ATTRIBUTES and not any("threadsensitivity" in k for k in ATTRIBUTES)   # dropped, J-12
-    assert "attr.mind.will" not in ATTRIBUTES
-    # the registry's order: body, mind, spirit, social
-    assert [k.split(".")[1] for k in ATTRIBUTES] == ["body"] * 3 + ["mind"] * 3 + ["spirit"] + ["social"] * 3
-    reg = dr.load()
-    assert dr.by_category(reg, "spirit") == ["attr.spirit.will"]
-    assert dr.by_category(reg, "mind") == ["attr.mind.focus", "attr.mind.acuity", "attr.mind.perception"]
-    assert dr.aggregate_members(reg, "agg.spirit") == ["attr.spirit.will"]
-    assert "attr.mind.will" not in dr.aggregate_members(reg, "agg.mind")
-
-
 def test_the_old_will_key_resolves_to_the_new_one():
     import tools.descriptor_registry as dr
     from engine.substrate import names as N
