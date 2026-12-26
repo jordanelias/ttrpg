@@ -144,7 +144,7 @@ All four sessions have reported; an Opus critic has started on all four, so **no
 
 ### D: The season, word and the player's seat (decided, not yet challenged)
 
-`claude/rulings-d-1798319027` at `85aa60d03`, `open_rulings/decisions_d.md`. Whether the game does them: no; nothing is built.
+`claude/rulings-d-1798319027` at `30f4702d`, `open_rulings/decisions_d.md`, final at fifteen questions (13 to 15 added by the coordinator). Whether the game does them: no; nothing is built.
 
 | # | question | decision | sure? |
 |---|---|---|---|
@@ -160,6 +160,14 @@ All four sessions have reported; an Opus critic has started on all four, so **no
 | 10 | Rooms or panels; the first screen | You will walk through places in the end, but start from a page showing the place you are in: who is there, what waits on you, your plan and Continue. A room is how a day spent about a place is drawn. | high on the order |
 | 11 | How long a season may take | After you press Continue the game is back within ten seconds, in season ten as in season one. The others choose while you decide, repeated sums go, hopeless options are not weighed. Nobody is made simpler and no news is dropped. | high on where the time goes; medium that it holds to season 10 |
 | 12 | The audit's "settled unless you object" | Ten lines checked: four stand, five stand with a correction, one is too narrow (everyone of name is asked before a march takes them, not only the lord). None contradicts a ruling. | high; medium on the two-season wait |
+| 13 | Threadwork: the time a working takes, and what the Leap risks | One day for each Leap, in person; a great working is several Leaps. You risk yourself, not your life: nothing in a sound place working with the grain; more where the place is torn, the work goes against the grain, the thing is large or you stay under. It stays held, as Jordan ruled; only "when" is left to them. | high on what is ruled and on a day; the sizes are unmeasured |
+| 14 | The player's turn: what to leave undone | The principle stands (Jordan's `A-48`); the scene generator does not. Three lists of real things: what waits on you, what calls for you, what you want. Each says what it costs; at the season's end you hear what came of those you let pass. | high for rulers; medium for people with no office, on whom little calls today |
+| 15 | How the other people choose | No two-step draw: nothing important is crowded out any more, and what and with whom is already settled first. What is missing is the second step, so people settle on one way of doing a thing, the best to them, and chance decides only between equals. | high on both measurements; medium that it makes better stories until the ways are worth different things |
+
+Two hole-register rows, as D finds them:
+
+- `H-493` (the `oblige` flood) is out of date: the act is now offered only for offices of one's own faction. D closes it as met. What remains is that the way of an act is never chosen.
+- `H-1596` was misfiled when it was named to D with the question on how people choose: it is about whether acts record what caused them.
 
 ### B: Land, food, unrest and endings (decided, not yet challenged)
 

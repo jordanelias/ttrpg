@@ -28,10 +28,10 @@ also reported; a critic is now going over all four (`rulings.md` section 7).
 - **Decided, unbuilt:** A (not challenged): a wound improves one step each season, and at most one lasting mark.
 
 ## Offices, petitions, courts and custody (`issues/courts.md`)
-- **Works:** warrants and charges reach their addressee (CRT-005); a refused request can be raised again (CRT-034).
-- **Broken:** courts almost never rule and arrests do not happen (CRT-005, CRT-010); a refused appointment reads as filled and news of an empty post is missed (CRT-007, CRT-001); heirs are never offered lands (CRT-002).
-- **Missing:** no court jails or bans (CRT-009); nothing can cost a ruler the throne (CRT-017); elected posts are not elected (CRT-023).
-- **Decided, unbuilt:** the widow-regent ruling (CRT-029). C (not challenged): a house's officers claim a heirless seat; a wronged member of Parliament may move against the King. D: a court is called for a matter and all it concerns are told.
+- **Works:** warrants and charges reach their addressee (CRT-005); a refused request can be raised again (CRT-036).
+- **Broken:** courts almost never rule and arrests do not happen (CRT-005, CRT-011); a refused appointment reads as filled and news of an empty post is missed (CRT-008, CRT-001); heirs are never offered lands (CRT-002); a court can be called with no case and its accuser is not summoned, and a winning ruling can be refused with no reason (CRT-007, CRT-024).
+- **Missing:** no court jails or bans (CRT-010); nothing can cost a ruler the throne (CRT-018); elected posts are not elected (CRT-025).
+- **Decided, unbuilt:** the widow-regent ruling (CRT-031). C (not challenged): a house's officers claim a heirless seat; a wronged member of Parliament may move against the King. D: a court is called for a matter and all it concerns are told.
 
 ## Orders, unrest, bonds, peace, factions (`issues/bonds.md`)
 - **Works:** open refusal of an order raises turmoil and can cost an office (BND-041); regard affects obedience, almost as a switch (BND-028).
@@ -59,7 +59,7 @@ also reported; a critic is now going over all four (`rulings.md` section 7).
 - **Decided, unbuilt:** D (not challenged): public news travels by rider and everyone present hears it.
 
 ## How people choose (`issues/choice.md`)
-- **Works:** feelings toward a person drive first choices (CHO-037).
+- **Works:** feelings toward a person drive first choices (CHO-038).
 - **Broken:** many attempts are turned away and some common acts nearly always fail (CHO-001, CHO-002); goals barely steer (CHO-007); about half of choices are exact ties (CHO-012).
 - **Missing:** no way to do nothing (CHO-016); many acts are never prompted (CHO-019).
 - **Decided, unbuilt:** C (not challenged): private wants count for more than office. A season's computing time is in hand with another session.

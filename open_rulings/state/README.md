@@ -20,12 +20,12 @@ Look things up in `issues.md` (the list of files), `id_index.md` (any original i
 
 ## Counts
 
-**1000 rows went in; 899 distinct rows came out.** Nothing was dropped: a merged row keeps every id and source
-and shows the other wordings. 588 of the distinct rows are about the game (71 of them break play); the rest are tests
+**1002 rows went in; 901 distinct rows came out.** Nothing was dropped: a merged row keeps every id and source
+and shows the other wordings. 590 of the distinct rows are about the game (72 of them break play); the rest are tests
 and tooling (115), code tidiness (154) and record-keeping (42). 258 distinct rows were written
 down nowhere else before this collection.
 
-Checked: 417 unchecked, 364 true, read, 80 true, run, 24 changed, 12 fixed, 2 in hand.
+Checked: 416 unchecked, 364 true, read, 82 true, run, 25 changed, 12 fixed, 2 in hand.
 
 **Audit findings carried, row by row** (every finding id was found by script; look one up in `id_index.md`):
 

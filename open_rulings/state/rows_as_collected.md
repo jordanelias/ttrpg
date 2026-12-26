@@ -1163,7 +1163,7 @@ Not checked against the code. Older than the 24 December round unless said.
 |---|---|
 | IN | the v16 carry-overs (`check R3` is a one-seed boolean; ED-FA-0059; H-1422; held pardon, surrender, succeed rows since lifted by ED-FA-0080); 29 season reds from #671; `restore` and `revoke` regressions (see X-11); choice temperature and `risk_gain` drafts; faction heads' remit and the widow regent (ED-IN-0357) |
 | FA | B43 remainder; the B21 acceptance not met (R-04.a, R-04.c2); foreign faction seats and the Schoenland demand (ED-IN-0298); insurgency and vassalage |
-| FI | six inquiry dials assumed (H-948 to H-955); inquiry endings unreachable at two seasons (H-497); `oblige` floods the act mix (H-493); the telling settings unshipped |
+| FI | six inquiry dials assumed (H-948 to H-955); inquiry endings unreachable at two seasons (H-497); `oblige` floods the act mix (H-493, out of date per decisions D question 15, not yet challenged); the telling settings unshipped |
 | SC | the proceedings residue; calibration clause "no decider" |
 | PC | three golden tests red on `unarmed`; `arrest` has no producer of a Person warrant; the duel's certain matchups; fight length against the yield roll (ED-PC-0064); the season reaches little of the combat engine |
 | MB | see the mass-battle rows above (HANDOFF_MB is partly stale, X-12) |
