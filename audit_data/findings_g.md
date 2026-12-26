@@ -35,3 +35,15 @@ alone, and was used above (the fight and contest dice still follow the world's s
 which a later return could explain. Not reported.
 
 **Extra question G1, does a goal make a visible difference?** Hardly. See the first row.
+
+# Slice 2: Time, turn order, world setup, ending
+
+**Verdict on the premise: it does not hold.** Time passes, turn order is even-handed and repeatable, and earlier events are
+felt later. But the game cannot in practice be won, one player character has "won" before the first turn, and a season takes
+minutes and grows slower.
+
+| slice | direction | test | severity | what a player would see | evidence | related slices | needs owner's ruling |
+|---|---|---|---|---|---|---|---|
+| time and ending | top-down | premise, R | breaks play | Choose to play Duke Magnus Vaynard and the game is over, "won", before the first turn. | `scenarios.run('life', 0, 8, person=Magnus Vaynard)` returns ending `fulfilled`, kind `won`, 0 seasons; same on 99fcb21e and cfdf0bdd. His aim "Varfell holds Oastad, its gate to Askeheim" (`goals.yaml:366`) is already true when the world is built. He is the only one of 46 named people for whom that is so (seeds 0 and 1). | world setup, bonds | No: a game won before it starts cannot be intended. Which aim he should have instead is content. |
+| time and ending | bottom-up, vertical | premise, R, S | breaks play | A faction can take every town in a province and the province still belongs to its old lord, so conquest never brings the one victory closer. | Victory needs every settled province under one faction (`rosters.yaml: endings`), read from the hold on the province or above it, never from its towns (`queries/world_q.py::_ending_selected`). Forced on the built world: giving the King both towns of a Hafenmark province leaves the province Hafenmark's. In seeds 0 to 2 and two stress runs (39 season-runs) no province passed from one faction to another; towns were seized (11 in seed 0); of 9 tries to seize a province 3 succeeded, each re-taking one nobody held. | war, offices | Yes. Either a province follows whoever holds its towns (conquest builds toward victory), or the province title must be taken separately (then something must make that possible against a sitting holder). |
+| time and ending | horizontal | premise, R | breaks play | Sixteen seasons on, the map's provinces are divided as at the start and no ending is near. | No ending reached in any run. A victory also requires no war, civil war, famine or occupation anywhere for two seasons; seed 0 has a civil war and a foreign war standing in all 16 seasons, and famine from season 4. `tests/test_accord.py` shows the rule does fire in a hand-built world. | peace (C), food, war | Covered by the row above and by the peace audit. |
