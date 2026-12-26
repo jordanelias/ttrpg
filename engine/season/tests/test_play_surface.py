@@ -22,10 +22,12 @@ of the act it prices, subject by subject.
 from __future__ import annotations
 
 import dataclasses
+import json
 import os
 import re
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -37,6 +39,7 @@ from ..decision import options as O
 from ..decision.choose import _payload_of, _writing_bands
 from ..harness import populated as POP
 from ..harness import probes as P
+from ..harness.play_surface import creation_lines, serve
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..queries.person_q import CAPABILITY_CLAIM
 from ..state.ids import draw_factory
@@ -752,3 +755,128 @@ def test_a_court_he_is_called_to_is_on_his_calendar_from_the_day_he_hears_and_st
     assert [[why for why, _ in reasons] for *_, reasons in got] == [[SEASON], [], [BEGINS], [], []]
     held = {c.id for c in w.persons[DUKE].ledger}
     assert all(r["claim"] in held for _d, cal, *_ in got for r in cal if r["what"] == "sitting"), "a claim of his says so"
+
+
+# -- v17 SEAT/1: what became of what he chose --------------------------------------------------------------------
+
+KING = "p_npc_020"
+#: One done at a meeting, one the rules turn away, one long work: the three picks of the scripted seat.
+CHOSEN = (("confer", "off_knight_of_the_peace"), ("surrender", "terr_T14"), ("found", "works_hearth_auerheim"))
+
+
+class _Seat:
+    """A scripted client on `serve`'s two pipes: it reads each line written and keeps the line it will be asked for. It picks `CHOSEN` at the first
+    deliberation, leaves the plan standing after, and asks to be stopped at every opening."""
+
+    def __init__(self):
+        self.seen: list = []
+        self.reply = None
+
+    def write(self, text):
+        msg = json.loads(text)
+        self.seen.append(msg)
+        if "approach" in msg:
+            self.reply = {"answer": None}
+        elif "runs_on" in msg:
+            self.reply = {"halt": True}
+        elif "deliberation" in msg:
+            self.reply = {"halt": True}
+            if msg["deliberation"] == 1:
+                at = {(r["candidate"]["verb"], r["candidate"]["subject"]): r["index"] for r in reversed(msg["offer"]["rows"])}
+                self.reply["pick"] = [at[k] for k in CHOSEN]
+
+    def flush(self):
+        pass
+
+    def readline(self):
+        return json.dumps(self.reply) + "\n"
+
+    def deliberations(self):
+        return [m for m in self.seen if "deliberation" in m]
+
+
+@pytest.fixture(scope="module")
+def seat_run():
+    """The King on the pipe for one season at seed 0."""
+    client = _Seat()
+    assert serve(0, 1, [KING], rin=client, wout=client) is not None
+    return client
+
+
+def test_a_scripted_seat_reads_what_became_of_all_three_picks(seat_run):
+    first, second = seat_run.deliberations()[:2]
+    assert first["fates"] == []
+    fates = {(f["verb"], f["about"][0]): f for f in second["fates"]}
+    ran, refused, waits = (fates[k] for k in CHOSEN)
+    assert ran["fate"] == "ran" and ran["why"]["outcomes"], ran
+    assert refused["fate"] == "refused" and refused["why"]["outcomes"][0]["kind"] == "surrender.refused", refused
+    assert waits["fate"] == "waited" and waits["why"]["reason"] == "under_way", waits
+    told = [(f["verb"], f["about"][0]) for m in seat_run.deliberations()[1:] for f in m["fates"] if f["fate"] != "waited"]
+    assert len(told) == len(set(told)), "a thing that is over is told once"
+    end = seat_run.seen[-1]
+    assert end["end"] is True
+    settled = set(told) | {(f["verb"], f["about"][0]) for f in end["fates"][KING]}
+    assert set(CHOSEN) <= settled, "a pick made and never accounted for, at the run's end included"
+
+
+def test_the_account_and_the_sheet_are_data_with_keys(seat_run):
+    first, second = seat_run.deliberations()[:2]
+    assert first["sheet"]["id"] == KING and first["sheet"]["capability"] and first["sheet"]["holdings"]
+    assert first["account"] and {"claim", "own", "unattributed", "prior"} <= set(first["account"][0])
+    before = {r["claim"]["id"] for r in first["account"]}
+    assert not before & {r["claim"]["id"] for r in second["account"]}, "what he was told once is told again"
+
+
+def test_the_first_page_is_answers_then_folds_and_holds_every_row_once(seat_run):
+    msg = seat_run.deliberations()[0]
+    page = msg["page"]
+    shown = [*page["answers"], *(i for f in page["folds"] for i in f["rows"])]
+    assert sorted(shown) == [r["index"] for r in msg["offer"]["rows"]]
+    assert len(page["answers"]) + len(page["folds"]) <= 60 < len(msg["offer"]["rows"])
+    assert {f["by"] for f in page["folds"]} >= {"person", "place"}
+
+
+def test_only_people_who_can_act_are_listed_to_play():
+    w = build_realm(0)
+    listed = {line.split()[0] for line in creation_lines(w)}
+    assert listed == {p.id for p in w.persons.values() if not p.is_cohort}
+    assert listed and len(listed) < len(w.persons)
+
+
+def test_the_endings_a_run_seldom_shows_are_each_told_as_what_they_were(monkeypatch):
+    """`noted` over a hand-written log: a lost draw ran, a march declared and then turned away was refused, an order put off still waits, a thing begun that nothing holds any longer
+    is gone, and the reason for a refusal is what reached him from it."""
+    from ..harness import play_surface as PS
+    from ..state.carriers import PUT_OFF
+    monkeypatch.setattr(PS.world_q, "courts_of", lambda w, p: [])
+
+    def act(aid, verb, subject, **payload):
+        return SimpleNamespace(id=aid, actor="me", verb=verb, payload={"subject": subject, **payload}, form="own", sent_to=None, day=1)
+
+    def event(eid, cause, kind, degree=None, changes=()):
+        return SimpleNamespace(id=eid, kind=kind, degree=degree, causes=[cause], changes=list(changes), observed=(), emitted_at=0)
+
+    acts = {a.id: a for a in (act("a1", "survey", "lost"), act("a2", "march", "shut"), act("a3", "comply", "order", **{PUT_OFF: True}))}
+    log = [event("e1", "a1", "survey.failed", "Failure"), event("e2", "a2", "march.declared", "Declared"), event("e3", "a2", "march.refused"),
+           event("e4", "a3", "compliance.deferred"), event("e5", "e3", "claim.deposited", changes=[SimpleNamespace(subject="c1")])]
+    w = SimpleNamespace(log=log, acts=acts, booked=[], records={}, dates={}, class_of=lambda x: None)
+    p = SimpleNamespace(id="me", under_way=None, ledger=[SimpleNamespace(id="c1", subject="shut", predicate="march.refused", value=True, when=0, lap=1, teller=None, doer=None)])
+    picks = tuple(PS.plan_key(a.verb, "lost" if a.id == "a1" else "shut" if a.id == "a2" else "order", a.payload) for a in acts.values())
+    begun = PS.plan_key("found", "works", {"subject": "works"})
+    kept = PS.noted(w, p, None, PS.Kept(picks=picks, watch=(*picks, begun)), (0, 1, 1))
+    got = {r["verb"]: (r["fate"], r["why"]) for r in PS.fates(kept)}
+    assert got["survey"][0] == "ran" and got["survey"][1]["outcomes"] == ({"kind": "survey.failed", "degree": "Failure"},)
+    assert got["march"][0] == "refused" and got["march"][1]["outcomes"] == ({"kind": "march.refused", "heard": (("shut", "march.refused", True),)},)
+    assert got["comply"] == ("waited", {"reason": "put_off"}) and "comply" not in {k[0] for k in kept.watch}
+    assert got["found"] == ("gone", {"reason": "broken_off"})
+
+    # later the log speaks again of an act that had ended (its term runs out) while he means to do the same thing again: the new pick is untouched
+    again = PS.plan_key("survey", "lost", acts["a1"].payload)
+    w.log.append(event("e6", "a1", "survey.failed", "Failure"))
+    kept = PS.noted(w, p, None, dataclasses.replace(kept, picks=(again,), ended=()), (0, 2, 2))
+    assert kept.picks == (again,) and [r["fate"] for r in PS.fates(kept) if r["verb"] == "survey"] == ["waited"]
+
+    # what is about himself is not past doing, offered or not
+    rest = PS.plan_key("tend", "me", {"subject": "me"})
+    kept = PS.noted(w, p, None, PS.Kept(picks=(rest,), folded=len(w.log)), (0, 3, 3))
+    assert kept.gone == () and [(r["fate"], r["why"]["reason"]) for r in PS.fates(kept)] == [("waited", "not_begun")]
