@@ -409,14 +409,14 @@ def test_a_witness_judge_is_offered_the_case_on_the_doer():
     assert offers == {_CJ_DUKE: [], _CJ_KING: [], _CJ_WATCH: [], _CJ_COPYIST: []}, offers
 
 
-# --- B27.31: `determine` FORMS ONLY ON A MATTER THE JUDGE HOLDS DOCKETED -----------------------------------------------------------------------------------------------------------
+# --- B27.31, HEAR/2: `determine` FORMS ONLY ON A MATTER BEFORE THE JUDGE -----------------------------------------------------------------------------------------------------------
 
 def test_determine_forms_only_on_a_matter_the_judge_holds_docketed():
-    """B27.31 (c_justice BS-2b, `walk.py` W3): `determine` is formed only on a matter whose docketing the judge holds a claim of in his own ledger (a `case.opened` or `petition.carried` claim, or the sitting he was
-    asked to sit on). W3's world, the crime arm, nothing docketed: no seat-holder or witness is offered `determine` on anybody (before the read the Duke was offered it on the clerk, the King, the watch, the copyist and
+    """B27.31 (c_justice BS-2b, `walk.py` W3): `determine` is formed only on a man before the judge's bench at a fired sitting (the `Party` stamp; B27.31's own read of a docketing
+    claim is deleted, HEAR/2). W3's world, the crime arm, nothing docketed: no seat-holder or witness is offered `determine` on anybody (before the read the Duke was offered it on the clerk, the King, the watch, the copyist and
     the forged record, each only because a question named them; CONTROL, so the loop observes formation: the Duke is still offered the case on the clerk). THEN THE DUKE OPENS THE CASE through the real fold (the
     docket names the clerk): the item is dateless, so B32.24's `Party` class offers `determine` to nobody (it offered the Duke the clerk before); the
-    King, whose ledger holds no docketing claim, is offered none."""
+    King is offered none."""
     from ..harness.flat_fold import flat_fold_fixtures
     from ..harness.scenarios import step
     from ..loop.driver import SeasonDriver

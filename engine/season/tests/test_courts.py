@@ -9,7 +9,7 @@ import pytest
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver
 from ..queries import world_q
-from ..state.carriers import Candidate, Claim, Office, Rung, Tenure
+from ..state.carriers import Candidate, Claim, Office, Rung, Tenure, Underway
 from .test_u7_remit import DUKE, OPENS, OUTSIDER, PARTY, SEAT, _act, _fold, _kinds, _knows, _open, _world
 
 VENUE, ELSEWHERE = "S", "S2"
@@ -138,6 +138,27 @@ def test_a_party_who_is_in_another_town_is_judged_without_being_there(monkeypatc
     _stands(w, PARTY, ELSEWHERE)          # the court is the duchy's, which holds both towns
     _play(w, [(DUKE, 5, _act("cv", "convene", subject="D", when=0, day=40))])
     assert _judged(w)[:1] == [(DUKE, 40)]
+
+
+@pytest.mark.parametrize("arrives,judged", [(38, True), (41, False)])
+def test_a_party_riding_to_the_court_is_judged_if_he_is_there_by_its_day(monkeypatch, arrives, judged):
+    """The court of day 40 is judged by a man who plans that stretch on day 37, with the party, called while he was in town and gone since, riding back. CONTROL: one a day late is judged by nobody."""
+    w = _town(monkeypatch)
+    offered = {}
+
+    def rides(w, d):
+        p = w.persons[PARTY]
+        if d.day == 37:
+            offered[d.day] = [(m, seat) for m, seat, _paper in world_q.hearings_before(w, w.persons[DUKE], world_q.parties_before(w, w.persons[DUKE]))]
+        if d.day == 19 and p.under_way is None:
+            for t in p.tenures:
+                if t.kind == "contain" and t.live:
+                    t.until = w.tick
+            p.under_way = Underway(w.acts.append(_act("ride", "move", actor=PARTY, subject=VENUE)), None, ELSEWHERE, (0, 19), (0, arrives), to=VENUE, by=(VENUE,))
+            w.discard_caches()
+    _play(w, [(DUKE, 5, _act("cv", "convene", subject=VENUE, when=0, day=40)), *((DUKE, n, _act(f"s{n}", "survey", via=None, subject=f"x{n}")) for n in (19, 37))], watch=rides)
+    assert offered[37] == ([(PARTY, SEAT)] if judged else []), offered
+    assert bool([j for j in _judged(w) if j[1] == 40]) is judged, (_judged(w), [(e.kind, e.day) for e in w.log if e.day in (38, 40, 41)])
 
 
 @pytest.mark.parametrize("judges", [True, False])

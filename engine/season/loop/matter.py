@@ -510,7 +510,7 @@ def dock_petitions(w: "World", token: Token) -> None:
     from ..state.carriers import in_custody
     from ..state.gate import BENCH_BASIS, sits_over
     # A petition is done when a docketing Event names it (`docketed_petitions`) -- else a matter `determine` cleared would be docketed again for a petition an `open_case` already put before the room.
-    petitions = [rid for rid in sorted(w.records) if w.records[rid].kind == "petition"]
+    petitions = sorted((rid for rid in w.records if w.records[rid].kind == "petition"), key=lambda rid: (world_q._counted_rung(w, rid), rid))      # a charge before a request, which it would displace
     if not petitions:                                  # most seasons: no complaint, so no log scan
         return
     done = world_q.docketed_petitions(w)
@@ -522,7 +522,7 @@ def dock_petitions(w: "World", token: Token) -> None:
         sm = w.records[rid].subject_matter or {}
         matter = world_q.carried_matter(w, rid)            # the man it is about, or, for a rung that needs a council's count, the man who asks for the count
         counted = world_q._counted_rung(w, rid)
-        if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter):
+        if not isinstance(matter, str) or matter not in w.persons or world_q.docket_holds(w, matter, rid):
             continue
         land = world_q.petition_matter(w, rid)
         verb = refused.get((matter, land))
@@ -530,14 +530,12 @@ def dock_petitions(w: "World", token: Token) -> None:
             continue
         if world_q.reopening_barred(w, rid):
             continue
-        place, row = world_q.ground_of(w, matter), None
+        place, row, room = world_q.ground_of(w, matter), None, None
         if counted:                                        # COUNCIL/2: the count is asked of the council `petition_venue` names, up from the land it names; its sittings' slots, not a one-a-season rule, bound what it hears
             room, row = world_q.petition_venue(w, matter, rid) or (None, None)
             if room is None:
                 continue
-            slot = world_q.carried_slot(w, matter, room)
         else:
-            slot = None
             seat = next((t.object for to in addressees_of(sm) if to in w.persons and to != matter and not in_custody(w.persons[to].tenures)
                      for t in w.persons[to].tenures
                      if t.kind == "hold" and t.live and t.object in w.offices and t.object not in used
@@ -546,7 +544,7 @@ def dock_petitions(w: "World", token: Token) -> None:
                 continue
             used.add(seat)
         first = w.first_event_naming(rid)
-        w.write("DocketItem", token, lambda matter=matter, row=row, rid=rid, slot=slot: _dock(w, matter, row, rid, slot),
+        w.write("DocketItem", token, lambda matter=matter, row=row, rid=rid, room=room: _dock(w, matter, row, rid, lambda: world_q.carried_slot(w, matter, room) if room else None),
                 record_kind="DocketItem", fieldname="matter", driver="Event",
                 emits="matter.docketed", subject=rid, causes=[first.id if first is not None else ROOT])
 

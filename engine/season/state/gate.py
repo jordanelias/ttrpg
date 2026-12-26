@@ -1089,7 +1089,7 @@ def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: O
     """THE DETERMINATION BASIS, AS ONE PREDICATE: may `actor`, exercising
     `via`, open (or, for a restraint, close) a disposal edge on that seat that `party` owns -- bind
     `party` to the bench? (An `oblige` when no arrangement is declared; see `DISPOSABLE_KINDS`.)
-    `at`: where to take `party` to stand, for one who only asks which court his matter waits at while he is on a road (`petition_venue`); a judgment never gives it, and nobody is judged on a road (v17 M.D1).
+    `at`: where to take `party` to stand, for one who only asks which court his matter waits at while he is on a road (`petition_venue`), or who chooses now what to hear on the day he arrives (`hearings_before`); a judgment never gives it, and nobody is judged on a road (v17 M.D1).
 
     Four conjuncts, each the ONE owner of its rule (the fourth, v12 B24a.04, only where `row` -- the arrangement row the matter is docketed under, or the one
     the edge names (`Tenure.arranged_under`) -- is given; `None` is a computed matter, which docketed none):

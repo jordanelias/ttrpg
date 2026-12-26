@@ -610,6 +610,7 @@ class Question:
     works: tuple = ()
     occasions: tuple = ()
     issuers: tuple = ()      # ED-FA-0059: `((writ id, seat id), ...)`, the seat that sent each writ he may answer; never hashed
+    hearings: tuple = ()     # HEAR/2: `((man, seat id, paper id), ...)`, each man before his bench, a seat of his that may hear him and the paper his matter rests on; never hashed
 
     def referents_for(self, cls: Optional[str]) -> tuple:
         """THE REFERENTS A ROW DECLARING `cls` FORMS ON: the plain `referents` for `None` (a row
