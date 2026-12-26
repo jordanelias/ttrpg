@@ -394,6 +394,8 @@ def test_rem52_the_shipped_arm_falls_every_short_cohort_by_step_times_its_shortf
     from .test_b11a_scores_and_obstacle import revert_b11a_scores
     revert_b11a_scores(monkeypatch)   # B11 lane A (persons hold scores; the obstacle by task: a mover of the build and every season), the same way
     w = build_realm(0, fixtures=NO_GRANARY_FLAT_FALL.sweep("subsistence_weight", SUBSISTENCE_X1))   # B12b.44: sized at the x1 arm
+    for r in w.rungs.values():
+        r.stores = {k: n for k, n in (r.stores or {}).items() if k not in SUBSISTENCE_X1}     # ED-SE-0098: a farm town's stock would feed the rest, so none has any
     assert w.fixtures.get("body_step") == SHIPPED_ARM and SHIPPED_ARM in LIVE_ARMS, (
         "this test reads the SHIPPED default, unswept")
     scale = w.fixtures.get("condition_scale")

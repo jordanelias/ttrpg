@@ -193,10 +193,12 @@ def _troubles(w, rd: _Acts) -> list:
     def side(x: str) -> str:
         return CH._name(w.persons, x) if x in w.persons else FACTION_BY_PROP.get(x, x)
 
+    why = {e.id: o.value for e in w.log for o in e.observed if o.predicate == world_q.HUNGER_CAUSE}
     out = []
     for tr in world_q.troubles(w):
         ids = {rd.act_of[e].id for e in (tr.opened, tr.closed) if e in rd.act_of}
         name = f"{tr.kind.replace('_', ' ')}: {' and '.join(side(x) for x in tr.sides) or tr.place}"      # a hardship is between no one: named by its place
+        name += f" ({why[tr.opened]})" if tr.opened in why else ""                                                                      # a town's hunger says why it is hungry (ED-SE-0098)
         out.append(rd.span("strife", name, tr.opened_season, tr.closed_season, tr.place, ids,
                            frozenset(x for x in tr.sides if x in rd.persons) | rd.people(ids)))
     return out
