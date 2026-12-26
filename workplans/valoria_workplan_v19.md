@@ -94,7 +94,7 @@ The same three things are read from the record of three worlds with nobody playi
 
 Each part has a reading that says "not yet" today:
 - *forms a plan and carries it out*: the offer shows only what the character believes possible (card OFFERS);
-- *can read why it failed*: no refusal reaches a player without what was short (OFFERS; today a refusal is an event name);
+- *can read why it failed*: no refusal reaches a player without what was short (REFUSALS; today a refusal is an event name);
 - *other people answer what was done to them*: the share of acts that follow from another person's act, read by the
   measure built on card MEASURE (today between 0 and 36 in 100 for four leading people, `CHO-007`);
 - *troubles begin and end*: every kind of major trouble begins at least once and ends at least once in twelve seasons
@@ -120,8 +120,8 @@ follows each chain by hand on the merged tree before the stored results are show
 |---|---|---|---|---|
 | 0 | be ready to measure | 6 | 4, and the coordinator | first readings on the unchanged tree |
 | 1 | the nine faults that spoil measurement | 11 | 8 | point 1: Jordan's word on stored results |
-| 2 | the chains, the words, the first of the deck | 25 | 12, and the battle track | point 2 |
-| 3 | strife, the deck, trade, battle, the seat | 20 | 12 | point 3 |
+| 2 | the chains, the words, the first of the deck | 28 | 12, and the battle track | point 2 |
+| 3 | strife, the deck, trade, battle, the seat | 21 | 12 | point 3 |
 | 4 | long play, the nine, tidying | 8 | 6 | point 4, and the plan's own test |
 
 A card further down a track is built by the same session after the one above it. "Waits for" names cards only.
@@ -167,7 +167,9 @@ late, and point 1 is not held for it.
 |---|---|---|---|
 | petitions | PLEA | **hunger, to a petition, to an answer or a refusal** | OWN HUNGER, OFFICIALS |
 | petitions | RISING | **a grievance, to a refusal or a rising, to its ending** | PLEA, LEVY |
-| courts | COURT | **a wrong, to a court, to a sentence** | COURT NAMED |
+| courts | COURT | **a wrong, to a court, to a sentence**: the court sits, hears and closes | COURT NAMED |
+| courts | SENTENCE | the same chain: the sentence follows the charge | COURT |
+| courts | ARREST | the same chain: a warrant reaches someone who can arrest, and an arrest holds | SENTENCE, WOUNDS |
 | offices | OFFICIALS | officials at each rung under a leader; a territory's office that judges local matters; one representative for each settlement | nothing |
 | offices | MOTION | **a plot, to a motion**; a king called to account | OFFICIALS, COURT, SUCCESSION |
 | war | WAR AND PEACE | **a war, to its aim, its peace and its paper** | FORMS, AGREEMENTS, WAR'S HEIRS, TOWN WALLS |
@@ -188,7 +190,8 @@ late, and point 1 is not held for it.
 | words and deck | DRAW | the card is chosen before its place, and a fallen card rests | WORDS (same session) |
 | words and deck | FIRST QUARRELS | a world may open with *the family from Skogheim* or *whose walls* | DRAW, AIMS |
 | seat | MEANWHILE | the others choose while the player decides: the wait after Continue falls by about two thirds | SPEED |
-| seat | OFFERS | the list shows what the character believes they can do; every refusal says what was short | MEANWHILE, FORMS |
+| seat | REFUSALS | every refusal says what was short; what was refused or done is remembered | MEANWHILE |
+| seat | OFFERS | the list shows what the character believes they can do, and nothing they know to be impossible | REFUSALS, FORMS |
 | battle | RESERVES | at each lull every commander may send in a reserve, relieve, press or withdraw | UNIT SIZE, at once |
 
 ### Wave 3: strife, the deck, trade, battle, the seat
@@ -213,7 +216,8 @@ late, and point 1 is not held for it.
 | seat | ENDING | every ending told from where the person stands; the realm can empty; burning towns no longer shortens the way to peace | WAR AND PEACE |
 | talk | ARGUMENT | winning an argument moves the listener on the thing argued; odds believed differ by who speaks | OWN DEED |
 | talk | TELLING | a telling carries something new, is passed on, and weakens as it goes | ARGUMENT, NEWS |
-| talk | INQUIRY | **an inquiry, to an accusation**: crimes are reported, suspects found, a lie can be caught | COURT |
+| talk | INQUIRY | **an inquiry, to an accusation**: crimes are reported, suspects found, a confession must be founded | COURT |
+| talk | LIES | a lie can be caught and seen to be caught; the dead leave the conversation; a claim carries when it was seen | INQUIRY, TELLING |
 | talk | FORGERY | forging has a use and a cost | INQUIRY |
 
 ### Wave 4: long play, the nine, tidying
@@ -237,16 +241,16 @@ Jordan's narrative session of 26 December forced the steps of the written sample
 |---|---|---|---|
 | the King's court finds against Baralta | only with the court named by hand | COURT NAMED | 1 |
 | the Confessor's case against Baralta, and excommunication | only when fed: Baralta moved, the court named | COURT NAMED, then COURT | 1, 2 |
-| Maret's case, arrest and judgment | only with planted memories and a prior warrant | COURT | 2 |
+| Maret's case, arrest and judgment | only with planted memories and a prior warrant | COURT, SENTENCE, ARREST | 2 |
 | a duke marching into the King's home province draws an answer | never | AFTERMATH | 2 |
 | Baralta claims the throne | 0 of 60 even when forced | SUCCESSION, then MOTION | 2 |
 | abdication, and a claim to the succession | never unaided | SUCCESSION | 2 |
-| any ban | never | COURT | 2 |
+| any ban | never | SENTENCE | 2 |
 | Vaynard releases Maret | refused even when forced | PLEA ("release this prisoner" is an ask), WOUNDS | 2 |
 | a reader can follow what was said | no: speech has no content | WORDS | 2 |
 | Vaynard's understanding of Threads | nothing writes it | not in v19: threadwork is held | none |
 
-**Seventy cards.** Each is written out in parts 2 to 5 with: what a player would notice; the one run that shows it and
+**Seventy-four cards.** Each is written out in parts 2 to 5 with: what a player would notice; the one run that shows it and
 its control; the files it owns; what it waits for; what would show it wrong; the row ids it closes; its size.
 
 ---

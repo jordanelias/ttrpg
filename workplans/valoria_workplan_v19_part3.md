@@ -2,7 +2,7 @@
 
 ## Status: PROPOSED 2026-12-26 (see part 1). Resolves nothing at runtime.
 
-Twenty-five cards: twenty-four on twelve tracks, and RESERVES on the battle track, which is one session running
+Twenty-eight cards: twenty-seven on twelve tracks, and RESERVES on the battle track, which is one session running
 unbroken from wave 1 to wave 3 on its own files. Six of them each own one whole chain, from its first event to its last; a chain's
 card is not done until one reader has followed the chain by hand in one world and it has run unaided in at least two
 of three. The others are the repairs the chains stand on, the words they are read in, and the first of the deck. Rules and the form of a card are in part 2. Landing
@@ -92,43 +92,84 @@ put down or bought off; it ends, and something is left behind.**
 
 ### COURT · track: courts · L
 **The chain: a wrong is done; someone brings it to a court; the court is called for it and everyone concerned is
-told; the accuser speaks; a judge rules; the sentence fits the charge and is carried out.**
+told; the accuser speaks; a judge rules; the sentence fits the charge and is carried out.** The chain is three cards
+on one track, built in order by one session: COURT (the court sits and closes), SENTENCE and ARREST. It is not done
+until ARREST has landed and one reader has followed the whole of it by hand.
 - **Notice.** A court is called because something waits for it, on a named day. The judges, the accused and whoever
   brought the case are told in time. On the day the bringer speaks before anyone rules, and a judge alone in the room
   decides nothing. Riding away does not save you if word of the court reached you. A ruling is recorded and told
-  whether or not the person already serves the judge. Losing can mean custody or a ban, not always service; a prison
-  sentence on someone absent makes them wanted. An officer who can arrest is the one sent, and an arrest holds.
+  whether or not the person already serves the judge. A court that has heard its list closes. An accused person may
+  cite papers in their own defence.
 - **Run.** Three worlds, two seasons: courts that sat, matters decided, cases in which the bringer spoke, rulings
-  refused. Today: 21 courts sat in two worlds and decided nothing; five of ten in one season had nothing to hear;
-  nobody was arrested. Then the chain by hand in world 0: a wounding seen by a third person; that person opens a case;
-  the court is called; all three attend; the bringer speaks; the ruling is custody; an officer takes the person.
-  Control: the unchanged tree; and the same world with the summons row removed.
-- **Owns.** `loop/effects_information.py::_eff_determine`, `::_disposal`; `loop/calendar.py::_reslot` (a case is
-  matched to its court when the court is called); in `queries/world_q.py`: `hearings_before`, `docket_holds`,
-  `called_to`, `sittings_before`, `open_slots`, `matters_awaiting` (a judge may call a court over the ground they
-  judge, not only where their seat stands), `custody_seat`, `carried_row`; `state/gate.py::may_determine`;
-  `loop/effects_migration.py::_journey`; `queries/person_q.py::charge_offence`, `::listed_wrong`; `offences.yaml`;
-  `arrangements.yaml` (one owner for what a verdict does); `verb_table.yaml`: `warrant`, `arrest`, `speak`, `seize`,
-  `determine`; `rosters.yaml: occasion_answers`, the rows for calling a court and for speaking at one.
+  refused. Today: 21 courts sat in two worlds and decided nothing; five of ten in one season had nothing to hear.
+  Then by hand in world 0: a wounding seen by a third person; that person opens a case; the court is called; all
+  three attend; the bringer speaks; a ruling is given and closes the case. Control: the unchanged tree; and the same
+  world with the summons removed.
+- **Owns.** `loop/effects_information.py::_eff_determine` (the one line in it that chooses what a verdict does
+  becomes a call to a function SENTENCE owns); `loop/calendar.py::calendar`, `::_reslot`;
+  `loop/effects_governance.py::_eff_convene`; `loop/predicates.py::_req_convene`; in `queries/world_q.py`:
+  `hearings_before`, `docket_holds`, `called_to`, `sittings_before`, `open_slots`, `matters_awaiting`,
+  `sitting_asked`, `carried_row`, `citable_to`, `proofs`, and the reader of who is present at a sitting; `state/gate.py::may_determine`;
+  `loop/effects_migration.py::_journey`; `data/days.py::first_free`; `verb_table.yaml`: `speak`, `determine`,
+  `convene`; `rosters.yaml: occasion_answers`, the rows for calling a court and for speaking at one.
 - **Its parts, in order.** (1) Rides are reliable: on an open road, in good health, you arrive on the day reckoned;
   badly hurt or crossing an enemy's land you may be a week late and are told why. (2) The court's day: called only
-  where something waits; the list is the summons; the matter is heard that day; the bringer is prompted to speak; a
-  judge who did not bring the case rules first; a second person must be in the room. **If the accuser was told and
-  stays away, the court rules on the papers.** (3) A ruling closes its case; a held-over motion says so; an adjourned
-  court gets a new day. (4) The road is no refuge: the court of the place you left may rule without you once word
-  reached you. (5) The sentence follows the charge: custody, a ban or service, from the offence's own row; only wrongs
-  are charged, and the worst before the newest; a duel on agreed terms is not a wounding to be charged. (6) Warrants
-  go to someone who can arrest; an arrest stops the prisoner issuing, convening and dispatching as a free person.
+  where something waits; a judge may call a court over the ground they judge, not only where their seat stands; the
+  list is the summons; the matter is heard that day; the bringer is prompted to speak; a judge who did not bring the
+  case rules first; a second person must be in the room. **If the accuser was told and stays away, the court rules
+  on the papers.** (3) A ruling closes its case; a held-over motion says so; an adjourned court gets a new day; a
+  court with an empty list closes. (4) The road is no refuge: the court of the place you left may rule without you
+  once word reached you.
 - **Waits for.** COURT NAMED.
 - **Wrong if.** Any court sits with an empty list; fewer than three matters are decided in three worlds over two
   seasons; in more than half of decided cases the bringer stood in the room and did not speak; a person is ruled
-  against who held no word of the court; anybody is held who was never in one place with an officer; a winning ruling
-  is refused; or a summons delayed by weather arrives after its sitting and the person is judged for not coming.
+  against who held no word of the court; a winning ruling is refused; or a summons delayed by weather arrives after
+  its sitting and the person is judged for not coming.
 - **Rests on.** D2 as corrected, D3, D6, D7; A-139 (a judge must not sit alone; the accuser is not barred from
-  judging); ED-SC-0098 ("warrant should be a thing"); v17's unbuilt cards ADJOURN, COURTS/2, COURTS/3, COURTS/4, which
-  this card carries.
-- **Rows.** `CRT-010`, `CRT-013`, `CRT-014`, `CRT-016`, `CRT-017`, `CRT-018`, `CRT-023`, `CRT-025`, `CRT-027`,
-  `CRT-036`, `CRT-037`, `CRT-039`, `CRT-064`, `CRT-086`, `WLD-053`. **Moves:** yes.
+  judging); v17's unbuilt cards ADJOURN, COURTS/2 and COURTS/3, carried here.
+- **Rows.** `CRT-010`, `CRT-025`, `CRT-027`, `CRT-031`, `CRT-033`, `CRT-035`, `CRT-037`, `CRT-043`, `CRT-050`,
+  `CRT-051`, `CRT-052`, `CRT-064`, `CRT-076`, `CRT-086`, `CRT-088`, `CHO-045`, `WLD-053`. **Moves:** yes.
+- **Read after the three cards, not built.** How often a neutral judge grants (`CRT-042`), how cases end in the
+  hearing fixture (`CRT-070`), and how many docket and remit acts happen (`CRT-111`): three readings the chain's
+  reader takes.
+
+### SENTENCE · track: courts, after COURT · M
+- **Notice.** Losing a case can mean custody or a ban, not always service to the judge. Only wrongs are charged, and
+  the worst before the newest. A duel on agreed terms is not a wounding to be charged, and a captain is not charged
+  for winning a battle. A sentence to serve asks something of the person bound. A prison sentence on someone absent
+  makes them wanted, not held.
+- **Run.** Three worlds, two seasons: what each decided case ended in. Today every loss ends in service to the judge's
+  seat, whatever the accusation; 68 of 69 attempts to open a case charged a deed no offence row lists; after a duel
+  both fighters hold a charge of wounding. After: at least two kinds of ending are seen, and no case is opened on a
+  deed that is no wrong. Control: the unchanged tree.
+- **Owns.** `loop/effects_information.py::_disposal` and the one function COURT calls to choose what a verdict does;
+  `arrangements.yaml` and `data/arrangements.py::kind_at` (one owner for a verdict's outcome); `offences.yaml`;
+  `queries/person_q.py::charge_offence`, `::listed_wrong`, `::_seen_doing`; the reads of the disposal table in
+  `loop/witness.py`; `loop/predicates.py::_req_oblige` (a sentence is not counted as a job).
+- **Waits for.** COURT.
+- **Wrong if.** Every case still ends one way; or custody is given to someone who was never in one place with an
+  officer.
+- **Rests on.** D3 (custody on someone absent becomes a warrant); D12 line 1; v17's unbuilt COURTS/4, CRT-2 and
+  SIG-1, carried here.
+- **Rows.** `CRT-013`, `CRT-017`, `CRT-023`, `CRT-030`, `CRT-036`, `CRT-039`, `CRT-045`, `CRT-059`, `CRT-113`.
+  **Moves:** yes.
+
+### ARREST · track: courts, after SENTENCE · M
+- **Notice.** A warrant goes to someone who can arrest, and never to the person wanted, the sovereign or the officer
+  who issued it. An arrest holds: the prisoner cannot speak at court, act for themselves or travel as a free person.
+  A prisoner can be questioned, and is.
+- **Run.** Three worlds, two seasons: warrants issued, to whom, arrests made, prisoners questioned. Today nobody is
+  arrested, and most warrants are refused because the judge does not command the person ordered. By hand: the end of
+  the chain, from SENTENCE's ruling of custody to an officer taking the person. Control: the unchanged tree.
+- **Owns.** `verb_table.yaml`: `warrant`, `arrest`, `seize`, `interrogate`; `queries/world_q.py::custody_seat`,
+  `::accused_before`; `state/gate.py::may_warrant`; the offers of an officer and of custody in `decision/options.py`.
+- **Waits for.** SENTENCE; WOUNDS (which owns where a captive is held).
+- **Wrong if.** Anybody is held who was never in one place with an officer; or arrests kill more than WOUNDS allows.
+- **Rests on.** ED-SC-0098 ("warrant should be a thing"); D6; C7 as corrected.
+- **Rows.** `CRT-014`, `CRT-016`, `CRT-018`, `CRT-041`, `CRT-062`, `CRT-067`, `CHO-021`. **Moves:** yes.
+- **Checked against the code** (one reader, by reading, nothing run): of the 42 rows first given to COURT, 25 are
+  present as described, 12 can be told only by a run, and 5 are mostly gone; the two wholly gone are dropped in part 6
+  with what was seen.
 
 ### MOTION · track: power · L
 **The chain: people who want a post-holder gone gather in secret; when they judge they have the votes, one brings a
@@ -151,7 +192,7 @@ motion on a named day; it is voted; the post is taken away or the plotters are k
   the Church's posts (ruling A-35 applied in the same step, or no plot against a Church officer is ever offered; the
   Order's officers wait, by A-35); the Confessor's act to remove; the petition's naming of a post or the throne;
   `loop/effects_governance.py::_eff_revoke` (the ban and its news).
-- **Waits for.** COURT (the motion is heard on a named day with all concerned told); SUCCESSION (the race for an empty
+- **Waits for.** COURT, the first of its three cards (the motion is heard on a named day with all concerned told); SUCCESSION (the race for an empty
   throne); PLEA (an ignored plea opens the motion).
 - **Wrong if.** No plot ever brings a motion; more than half bring one in the season they form; motions carry more
   than half the time; the King falls in all three flooded worlds within a year, or in more than one of three ordinary
@@ -645,30 +686,51 @@ something to do about it, and does.**
   world, at the start); `content/02_cards.md` section 5 ("load two now, five later").
 - **Rows.** `WLD-062`. **Moves:** yes, every world that draws one.
 
-### OFFERS · track: seat, after MEANWHILE · L
+### REFUSALS · track: seat, after MEANWHILE · M
+- **Notice.** A refusal always says what was short, and your character then knows it: "needs 10 grain at Auerheim;
+  it has 7". The chance shown is the chance of doing it well once allowed. An act already done well this season is
+  not offered again as if new, and a refusal is remembered into the next season. A letter's outcome is shown when word
+  of it has come back, not blanked.
+- **Run.** Seated as the King in world 0, one season: refusals that reach the player with no reason, and acts refused
+  twice for the same want with no news between. Today "found the hearth at Auerheim" heads the list at 100 in 100, is
+  refused on day 1 with only an event name, and is listed again four times; officers posting soldiers are refused 43
+  times of 57 with every printed condition true. After: none of either. Control: the unchanged tree.
+- **Owns.** `loop/effects_founding.py` (every refusal carries what was read); `loop/effects_army.py::_apply` (the same
+  for the army acts); `loop/resolve.py::_admits`; `harness/play_surface.py::_outcome`, `::_ended`, `::last_word`; the
+  memory of what was refused and what was done, in `loop/driver.py` and `loop/deliberate.py`; `verb_table.yaml`: the
+  `requires` rows of `found` and `build` (a building's cost is a stated requirement).
+- **Waits for.** MEANWHILE (same file). It does not wait for FORMS.
+- **Wrong if.** Any refusal reaches a player with no reason; or the same person is refused the same act twice for the
+  same want with no news between.
+- **Rests on.** D9; D8 part b; v17's unbuilt CHOOSE/2 (a refusal is remembered), carried here.
+- **Rows.** `SEAT-005`, `CHO-011`, `CHO-035`, `KNOW-014`, `BND-036`, `WAR-020`, `WAR-033`, `WAR-094`, `WAR-107`,
+  `WAR-115`, `WLD-052`. **Moves:** yes.
+
+### OFFERS · track: seat, after REFUSALS · L
 - **Notice.** The list shows what your character believes they can do. What they believe they cannot is folded away
-  under "you cannot", with the reason. What they do not know is offered and says what it hangs on: "needs 10 grain at
-  Auerheim; you do not know what is there". The chance shown is the chance of doing it well once allowed. A refusal
-  always says what was short, and your character then knows it. Taking a paper from someone's hands, and speaking at
-  a court, need you to be there.
-- **Run.** Seated as the King in world 0, one season: refusals that reach the player with no reason; acts refused
-  twice for the same want with no news between; acts turned away because the other person was known to be elsewhere.
-  Today: "found the hearth at Auerheim" heads the list at 100 in 100, is refused on day 1 with only an event name, and
-  is listed again four times; 396 of 445 questionings are turned away for absence; the King's list runs from 1,243 to
-  3,232 rows. Control: the unchanged tree.
-- **Owns.** `decision/options.py::opening_set` (the reader that drops people found absent, widened to anyone the
-  character's newest word puts elsewhere), `::_stocked`; `decision/sheet.py::offer` (the withheld list gains acts
-  ruled out by belief); `loop/effects_founding.py` (every refusal carries what was read); `loop/predicates.py` (the
-  clause that failed is the one printed); `harness/play_surface.py::_outcome`, `::_ended`, `::last_word`;
-  `verb_table.yaml`: the `requires` rows of `found`, `build`, `seize`, `move`, `migrate`, `tend`.
-- **Waits for.** FORMS (the same list, after the ways of an act are settled).
-- **Wrong if.** Any refusal reaches a player with no reason; the same person is refused the same act twice for the
-  same want with no news between; more than one act in twenty is turned away because the other person was known to be
-  elsewhere; or the list of unknowns is so long that it hides the choices.
+  under "you cannot", with the reason. What they do not know is offered and says what it hangs on. Nobody is offered an
+  act on a person they know to be elsewhere, a move to where they stand, rest they will be refused, service from
+  someone who cannot give it, or a pledge to their own post. One act is one line, whichever of your offices does it.
+- **Run.** Seated as the King in world 0, one season: acts turned away because the other person was known to be
+  elsewhere, and the length of the list. Today 396 of 445 questionings are turned away for absence, 94 of 128 offers
+  of friendship and 83 of 123 lessons; 9,452 of 77,326 options weighed named someone elsewhere; the King's list runs
+  from 1,243 to 3,232 rows. After: under one act in twenty turned away for a known absence. Control: the unchanged
+  tree.
+- **Owns.** In `decision/options.py`: `_opening_set` (the reader that drops people found absent, widened to anyone the
+  character's newest word puts elsewhere), `_stocked`, `_kin_wrong`, `_person_bags`; `decision/sheet.py::offer` (the
+  withheld list gains acts ruled out by belief); `queries/person_q.py::faction_named`; `rosters.yaml: offer_needs`;
+  `verb_table.yaml`: the `requires` rows of `move`, `migrate`, `tend`, `retain`, `oblige` and `seize` (taking a paper
+  from someone's hands needs you to be there).
+- **Waits for.** REFUSALS (same session); FORMS (the same list, after the ways of an act are settled).
+- **Wrong if.** More than one act in twenty is turned away because the other person was known to be elsewhere; the
+  list of unknowns is so long that it hides the choices; or an act a character could have done is no longer offered.
 - **Rests on.** D9, D6; A-49; v17's unbuilt half of OFFER/3 (do not offer to hide nothing; held on five tests on
   `claude/offer-3`), which rides here.
-- **Rows.** `SEAT-001`, `SEAT-005`, `SEAT-006`, `SEAT-014`, `CHO-001`, `CHO-011`, `CHO-016`, `BND-004`, `WAR-020`, `WAR-033`,
-  `WAR-094`, `WAR-107`, `CRT-052`, `FOOD-043`, `KNOW-011`. **Moves:** yes.
+- **Rows.** `SEAT-001`, `SEAT-006`, `SEAT-013`, `CHO-001`, `CHO-009`, `CHO-016`, `CHO-055`, `BND-004`, `BND-057`,
+  `CRT-021`, `DUEL-023`, `FOOD-043`, `FOOD-065`, `KNOW-011`, `KNOW-028`, `WAR-120`. **Moves:** yes.
+- **Checked against the code** (one reader, by reading, nothing run): of the 35 rows first given to this card 26 are
+  present as described, 4 can be told only by a run, and 5 are gone or mostly gone and are dropped in part 6 with what
+  was seen.
 
 ---
 

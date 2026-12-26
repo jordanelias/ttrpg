@@ -92,12 +92,14 @@ them.
 | **WAR-019** | passage_granted and war_fields judge a covenant standing without the age rule, so a covenant with no force still grants passage. | Named on the card, which owns passage_granted and the covenant strength reading. |
 | WAR-084 | Accords can read differently from what was offered: the troubles reading asks today's accord about past arrivals, the offer asks who … | Accords are read the same way when offered and when in force. |
 
-### COURT NAMED (2)
+### COURT NAMED (4)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
 | **CRT-006** | A case the game opens cannot name its court, so it can only end in an obligation to serve. The session calls this the missing piece … | Named on the card: a matter stores the court it waits at. |
 | **CRT-015** | A docket item stores no venue, so a matter whose room has no open slot is re-slotted from the matter's place: a petition to the King … | Named on the card: the stored court stops a matter being re-slotted to the wrong judge. |
+| CRT-068 | No kind of wrong chooses a different court or judge, so every case is the same case. | The kind of wrong chooses the court, where a case is opened. |
+| CRT-071 | Grievances pile up with no outlet: 44 of 86 people held a dispute after two seasons (302 pairs), almost none opened a case and six … | Read after the card: how many held disputes are brought as cases. |
 
 ### HEADCOUNT (2)
 
@@ -171,52 +173,58 @@ them.
 | **WLD-016** | A riot put down injures the rioting common people by a whole band of health, and a riot that succeeds wears a building, which in the … | Named on the card: a riot put down no longer costs the crowd its life and building damage is deleted. |
 | **WLD-032** | Troubles do not end and cannot be read off the record: no strife closes, no regime turns over, strands never conclude and the span … | Named on the card: a rising gives a trouble a beginning and an end. |
 
-### COURT (42)
+### COURT (21)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
-| CHO-045 | A meeting or sitting of three days cannot be begun in the last two days of a season, because its days must all fall inside one season; … | Rides along: a sitting may run across the end of a season. |
+| **CHO-045** | A meeting or sitting of three days cannot be begun in the last two days of a season, because its days must all fall inside one season; … | Rides along: a sitting may run across the end of a season. |
 | **CRT-010** | Courts are called and sit with nothing before them. | Named on the card: a court is called only when a matter waits, and hears it that day. |
-| **CRT-013** | Whatever the accusation, losing means becoming sworn servant of the judge's seat; no court in play jails or bans anyone, and the … | Named on the card: the sentence follows the charge, with custody or a ban. |
-| **CRT-014** | Arrest orders go to people who cannot arrest, or to the wanted person, so nobody is arrested, questioned or pardoned. | Named on the card: warrants go to an officer who can arrest. |
-| **CRT-016** | Capture and arrest are not formed in play: a captor outside their seat's ground holds nobody (may_warrant), capture was offered in … | Named on the card: the warrant, arrest and custody steps form in play. |
-| **CRT-017** | After a duel both fighters hold a charge of wounding against the other, and may take it to court. | Named on the card: a duel on agreed terms is not a wounding to be charged. |
-| **CRT-018** | A successful arrest only stops the prisoner travelling: they can still issue, convene, dispatch and speak as a free person, and are … | Named on the card: an arrest stops the prisoner acting as a free person. |
-| **CRT-023** | People are charged with things that are not wrongs, and there are no arrests. | Named on the card: only wrongs are charged, and arrests hold. |
 | **CRT-025** | A ruling that wins is refused, with no reason given, when the person already serves the judge's office, and the case stays open; a … | Named on the card: a winning ruling is recorded and told and a held-over motion says so. |
 | **CRT-027** | A judge may call a court only over the ground where their seat stands, not over the ground they judge. The Cardinal of Justice, whose … | Named on the card: a judge may call a court over the ground they judge. |
-| CRT-030 | A sentence to serve the judge asks nothing: the judge almost never orders the person bound. | The card makes the sentence follow the charge (custody, ban or service) and owns the disposal function. |
-| CRT-031 | An accused person cannot cite papers in their own defence, and the weight of proofs reads nothing when the opponent is the actor. | An accused person may cite papers in their own defence (answered by Jordan; a card was owed). |
-| CRT-033 | A request for a council's count is heard only while the asker stands (or lives) on that council's land. | The card owns may_determine, which decides where the asker must be for a request to be heard. |
-| CRT-035 | The judge who rules on a charge also argues the case for it. | The card sets who speaks and who rules on a charge, which decides whether the judge also argues it. |
-| **CRT-036** | What a verdict does has two sources. The fold opens the arrangement row's one disposes kind at any disposing band, Partial included, … | Named on the card: one owner for what a verdict does. |
+| **CRT-031** | An accused person cannot cite papers in their own defence, and the weight of proofs reads nothing when the opponent is the actor. | An accused person may cite papers in their own defence (answered by Jordan; a card was owed). |
+| **CRT-033** | A request for a council's count is heard only while the asker stands (or lives) on that council's land. | The card owns may_determine, which decides where the asker must be for a request to be heard. |
+| **CRT-035** | The judge who rules on a charge also argues the case for it. | The card sets who speaks and who rules on a charge, which decides whether the judge also argues it. |
 | **CRT-037** | A convened court never closes: nothing ends a sitting, and an emptied docket slot reopens, so one convening makes a standing court … | Named on the card: a ruling closes its case and the court's sittings are reworked. |
-| **CRT-039** | A court is told the newest wrong, not the worst. | Named on the card: the worst wrong is charged before the newest. |
-| CRT-041 | Most warrants are refused, mainly because the judge does not command the person ordered. | The card owns warrant and sends it to someone who can arrest, which addresses the command refusals. |
-| CRT-042 | A neutral judge grants about 1 request in 12, short of the 1 in 4 target. | Read again after the card: how often a neutral judge grants, against the one-in-four target. |
-| CRT-043 | The accuser rarely gets to speak, because another judge rules first (3 of 24 seeds, against 11 on the earlier main). | The card has the bringer speak before anyone rules. |
-| CRT-044 | Judges can be out wounded or taken up with their faction's feud. | Another judge of the bench sits when the usual one is away or hurt. |
-| CRT-045 | The Church first charges its own captains for winning battles. | The card owns charge_offence and the offence list and charges only real wrongs. |
-| CRT-050 | The King can rule twice on one request through the crown seat and the ducal seat in one sitting where the land is in their own duchy; … | A ruling closes its case on this card, so a second ruling on the same request should not be offered. |
-| CRT-051 | Only one request is heard per sitting per season, so a queue builds before the King. A failed request with more than one ballot keeps … | The card owns the sitting, docket and slot functions that limit hearings to one request. |
-| CRT-054 | A judge may cite only the case file, which proves nothing, so a hearing can be decided on empty grounds. The case file has since been … | The card has the court rule on the papers when the accuser stays away, which is where what a judge may cite is decided. |
-| CRT-059 | A judge who was only told of a capture can charge nobody, because a telling carries no hand, while two captures in one lap, where one … | The card owns what can be charged at court, including a capture the judge was only told of. |
-| CRT-062 | A warrant refused for want of standing leaves the judge a claim that can stop them forming determine on that person, a refused … | The card owns warrant and arrest and sends an officer who can act on them. |
+| CRT-042 | A neutral judge grants about 1 request in 12, short of the 1 in 4 target. | Read after the three court cards, not built: how often a neutral judge grants. |
+| **CRT-043** | The accuser rarely gets to speak, because another judge rules first (3 of 24 seeds, against 11 on the earlier main). | The card has the bringer speak before anyone rules. |
+| **CRT-050** | The King can rule twice on one request through the crown seat and the ducal seat in one sitting where the land is in their own duchy; … | A ruling closes its case on this card, so a second ruling on the same request should not be offered. |
+| **CRT-051** | Only one request is heard per sitting per season, so a queue builds before the King. A failed request with more than one ballot keeps … | The card owns the sitting, docket and slot functions that limit hearings to one request. |
+| **CRT-052** | COURTS/2 is half built: seize, speak and carry still do not require presence, and each needs a new reader in WorldReader (using … | Named on the card. |
+| CRT-054 | A judge may cite only the case file, which proves nothing, so a hearing can be decided on empty grounds. The case file has since been … | Read after the card: the case file is now citable, so this may be moot. |
 | **CRT-064** | A party on a road on the day of a sitting cannot be judged, because no bench's ground covers them, while someone in another town can … | Named on the card: the court of the place you left may rule once word reached you. |
-| CRT-067 | Warrants were issued against the dead, the sovereign, a proposition and the issuing officer themselves (7 of 12 each). | The card owns warrant and who it can sensibly be issued against. |
-| CRT-068 | No kind of wrong chooses a different court or judge, so every case is the same case. | The card makes the sentence depend on the offence's own row, the nearest answer to every case being alike. |
-| CRT-070 | In the hearing fixture 10 of 10 cases opened, 2 were determined and 8 dismissed, and surveil ran 1 of 8; if dismissal is the usual … | The card's reading counts matters decided and rulings, which is where mostly-dismissed accusations would show. |
-| CRT-071 | Grievances pile up with no outlet: 44 of 86 people held a dispute after two seasons (302 pairs), almost none opened a case and six … | The card's chain begins with a wronged person bringing the wrong to a court. |
-| CRT-075 | Several conditions of the information batch's gate are unmet: construe is offered to people who agree with the terms, verbs that used … | The unmet conditions on custody, writs and arrangements are met by the card's parts 5 and 6; what is left after it is listed in its pull request. |
-| CRT-076 | A ruling needs no sitting and a sitting does not change the ruling; convene asks for no purview over the venue and summons nobody. | The card calls courts only for a waiting matter, tells those concerned and rules at the sitting. |
+| CRT-070 | In the hearing fixture 10 of 10 cases opened, 2 were determined and 8 dismissed, and surveil ran 1 of 8; if dismissal is the usual … | Read after the three court cards, not built: how cases end in the hearing fixture. |
+| **CRT-076** | A ruling needs no sitting and a sitting does not change the ruling; convene asks for no purview over the venue and summons nobody. | The card calls courts only for a waiting matter, tells those concerned and rules at the sitting. |
 | **CRT-086** | An adjourned court gets no new day. | Named on the card: an adjourned court gets a new day. |
-| CRT-088 | A convening with no venue still passes, although a past date is now refused. | The card reworks how a court is called, including the convening check for a venue. |
-| CRT-100 | A seat holder can open a case on themselves, and a later ruling can bind them by it. | The card sets who brings and who judges a case, including a holder opening one on themselves. |
-| CRT-110 | [PRODUCED AT v9 SC-03b (B-O): determine is contested (contests: "a proposition", the social_contest provider) and … | The card owns determine and how a ruling is contested. |
-| CRT-111 | THE FOUR REMIT VERBS PLAN POSITION 19 MADE RESOLVABLE EXECUTE FROM HAND-BUILT ACTS, AND IN THE SHIPPED WORLDS RARELY OR NEVER -- AND … | The card's chain makes the docket and remit acts happen in play. |
-| CRT-113 | A SENTENCE AND A JOB ARE THE SAME oblige EDGE TO EVERY READER, AND _req_oblige's DESIGN NEVER CONSIDERED TELLING THEM APART. … | The card owns the disposal that writes a sentence as the same edge as a job. |
-| KNOW-052 | Speaking for your own matter turns it against you half the time or more. | COURT owns the speak row, where speaking turns the matter against you. |
+| **CRT-088** | A convening with no venue still passes, although a past date is now refused. | The card reworks how a court is called, including the convening check for a venue. |
+| CRT-111 | THE FOUR REMIT VERBS PLAN POSITION 19 MADE RESOLVABLE EXECUTE FROM HAND-BUILT ACTS, AND IN THE SHIPPED WORLDS RARELY OR NEVER -- AND … | Read after the three court cards, not built: docket and remit acts over four seasons. |
 | **WLD-053** | Most journeys arrive a leg late, a high share that points at the odds. | Named on the card: rides are made reliable. |
+
+### SENTENCE (9)
+
+| row | what is wrong, in short | what happens to it |
+|---|---|---|
+| **CRT-013** | Whatever the accusation, losing means becoming sworn servant of the judge's seat; no court in play jails or bans anyone, and the … | Named on the card. |
+| **CRT-017** | After a duel both fighters hold a charge of wounding against the other, and may take it to court. | Named on the card. |
+| **CRT-023** | People are charged with things that are not wrongs, and there are no arrests. | Named on the card. |
+| **CRT-030** | A sentence to serve the judge asks nothing: the judge almost never orders the person bound. | Named on the card. |
+| **CRT-036** | What a verdict does has two sources. The fold opens the arrangement row's one disposes kind at any disposing band, Partial included, … | Named on the card. |
+| **CRT-039** | A court is told the newest wrong, not the worst. | Named on the card. |
+| **CRT-045** | The Church first charges its own captains for winning battles. | Named on the card. |
+| **CRT-059** | A judge who was only told of a capture can charge nobody, because a telling carries no hand, while two captures in one lap, where one … | Named on the card. |
+| **CRT-113** | A SENTENCE AND A JOB ARE THE SAME oblige EDGE TO EVERY READER, AND _req_oblige's DESIGN NEVER CONSIDERED TELLING THEM APART. … | Named on the card. |
+
+### ARREST (8)
+
+| row | what is wrong, in short | what happens to it |
+|---|---|---|
+| **CHO-021** | Some verbs are never offered because no reason can exist yet: interrogate (there are no detainees to prompt it), a move home for a … | Named on the card. |
+| **CRT-014** | Arrest orders go to people who cannot arrest, or to the wanted person, so nobody is arrested, questioned or pardoned. | Named on the card. |
+| **CRT-016** | Capture and arrest are not formed in play: a captor outside their seat's ground holds nobody (may_warrant), capture was offered in … | Named on the card. |
+| **CRT-018** | A successful arrest only stops the prisoner travelling: they can still issue, convene, dispatch and speak as a free person, and are … | Named on the card. |
+| **CRT-041** | Most warrants are refused, mainly because the judge does not command the person ordered. | Named on the card. |
+| **CRT-062** | A warrant refused for want of standing leaves the judge a claim that can stop them forming determine on that person, a refused … | Named on the card. |
+| **CRT-067** | Warrants were issued against the dead, the sovereign, a proposition and the issuing officer themselves (7 of 12 each). | Named on the card. |
+| CRT-075 | Several conditions of the information batch's gate are unmet: construe is offered to people who agree with the terms, verbs that used … | Its custody item is built here; the rest is listed in the pull request as left. |
 
 ### MOTION (12)
 
@@ -531,45 +539,46 @@ them.
 |---|---|---|
 | **WLD-062** | The old-grievances card was never measured over two seasons, and telling is the only route from it. | Named on the card. |
 
-### OFFERS (35)
+### REFUSALS (12)
+
+| row | what is wrong, in short | what happens to it |
+|---|---|---|
+| **BND-036** | A person turned down forgets it: declined gifts, oaths, duties and plot invitations are outside the chooser's refusal memory across … | Named on the card. |
+| **CHO-011** | The sheet shows a 100% chance for moving house and for founding, and both often fail; the refusal gives no reason (seen for "found the … | Named on the card. |
+| **CHO-035** | A refused act hung on another act's band that fails its own precondition is not closed, and claims stamped at boot can reopen a barred … | Named on the card. |
+| **KNOW-014** | A person repeats in a later season what they did before, because only refusals are remembered across seasons. | Named on the card. |
+| **SEAT-005** | A refusal is an event name with no reason, and the list of letters sent still says "no word" about news the player's own character … | Named on the card. |
+| SEAT-014 | An act the rules could never allow still reads as lost or resisted, a declaration is not covered by the refusal rule, and an … | Mostly gone in the code; what is left, a refusal at the gate read as a lost roll, rides here. |
+| **WAR-020** | The engine-wide rule that a refused act stays closed until news means a computer commander whose ledger says nothing is off doctrine … | Named on the card. |
+| **WAR-033** | Officers try to post soldiers and are refused without a reason. | Named on the card. |
+| **WAR-094** | In forced runs disband_unit, discharge_troops and order_unit were refused although every clause printed in the refusal read true, so … | Named on the card. |
+| **WAR-107** | A march refused for the season's limit tells the player no reason. | Named on the card. |
+| **WAR-115** | Two drill orders in three are refused, some with no recorded reason. | Named on the card. |
+| **WLD-052** | Many other journeys are blocked too. | Named on the card. |
+
+### OFFERS (19)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
 | **BND-004** | Offers of friendship, service and conspiracy mostly go to people who are not there or to guard companies, are refused, and are … | Named on the card: offers to absent people are dropped and hopeless acts folded away. |
-| BND-036 | A person turned down forgets it: declined gifts, oaths, duties and plot invitations are outside the chooser's refusal memory across … | The card stops the same act being refused twice for the same want with no news between. |
-| BND-057 | A relative also held by another tie is withheld from offers whole (an assumption). | The card owns what is offered or withheld, including a relative held by another tie. |
+| **BND-057** | A relative also held by another tie is withheld from offers whole (an assumption). | The card owns what is offered or withheld, including a relative held by another tie. |
 | **CHO-001** | Most attempts to question, befriend or teach someone are turned away, mostly because the person is not there. | Named on the card: people the character believes elsewhere are dropped from the list. |
-| CHO-009 | Trusted service is offered only to people who cannot take it. | The card's opening_set work drops acts aimed at people who are absent, though the offer to a guard company needs its own condition. |
-| **CHO-011** | The sheet shows a 100% chance for moving house and for founding, and both often fail; the refusal gives no reason (seen for "found the … | Named on the card: the shown chance is for doing it well once allowed and every refusal says what was short. |
+| **CHO-009** | Trusted service is offered only to people who cannot take it. | The card's opening_set work drops acts aimed at people who are absent, though the offer to a guard company needs its own condition. |
 | **CHO-016** | People are offered acts that cannot work and repeat them: a move to the town they already stand in, a migration barred by two sworn … | Named on the card: acts ruled out by belief are folded away. |
-| CHO-033 | The asker-only fan applies to every row with 'with to', not only tell and lie, so a silent person has argue, give and the like aimed … | A question put to someone is not turned into gifts and arguments aimed at the asker. |
-| CHO-035 | A refused act hung on another act's band that fails its own precondition is not closed, and claims stamped at boot can reopen a barred … | The card makes every refusal say what was short and the character learn it, which is what stops blind retries. |
-| CHO-055 | Offer preferences are unfinished: a town fed from the rung above is still withheld a tend the fold would admit, tell was held back … | The card reworks what is offered and withheld in options.py. |
-| CRT-021 | People keep trying to swear service to their own post or to empty ones. | The list folds away acts the character believes cannot work, such as swearing to their own or an empty post. |
-| **CRT-052** | COURTS/2 is half built: seize, speak and carry still do not require presence, and each needs a new reader in WorldReader (using … | Named on the card: acts that need you to be there are refused or folded away. |
-| CRT-079 | The built realm does not close the loop of order, answer, response, vacancy and filling; for example issue forms on pairs of person … | The list stops offering orders the character believes cannot work. |
-| CRT-102 | THE DECISION LAYER FORMS argue FOR HEARERS WHO ARE ELSEWHERE (premise-check, persuasion). Over 10 realm seeds x 2 seasons there were … | The list drops people the character knows to be elsewhere, so arguing at absent hearers stops being formed. |
-| CRT-112 | migrate IS RESOLVABLE AND EXECUTES ONLY FROM HAND-BUILT ACTS -- in the shipped worlds it is formed wherever move is and refused every … | The card owns the requires rows of migrate and says what was short at each refusal. |
-| CRT-123 | give OF A WRIT IS OFFERED TO ADDRESSEES WHO ARE NOT WHERE THE ISSUER IS (premise-check, orders). In realm seed 0, 41 of 42 attempted … | The card has handing over a paper require the other person to be there and drops the absent. |
-| DUEL-023 | People try to strike, or take up a challenge from, someone who is not there. | The card stops offering people the character's newest word puts elsewhere. |
+| **CHO-055** | Offer preferences are unfinished: a town fed from the rung above is still withheld a tend the fold would admit, tell was held back … | The card reworks what is offered and withheld in options.py. |
+| **CRT-021** | People keep trying to swear service to their own post or to empty ones. | The list folds away acts the character believes cannot work, such as swearing to their own or an empty post. |
+| CRT-112 | migrate IS RESOLVABLE AND EXECUTES ONLY FROM HAND-BUILT ACTS -- in the shipped worlds it is formed wherever move is and refused every … | Read after the card: whether migration is still refused every time. |
+| CRT-123 | give OF A WRIT IS OFFERED TO ADDRESSEES WHO ARE NOT WHERE THE ISSUER IS (premise-check, orders). In realm seed 0, 41 of 42 attempted … | Mostly gone in the code; what is left, a writ offered to someone never heard of, rides here. |
+| **DUEL-023** | People try to strike, or take up a challenge from, someone who is not there. | The card stops offering people the character's newest word puts elsewhere. |
 | **FOOD-043** | A hungry town crowd is offered rest that it is always refused. | Named on the card: a rest that will always be refused is no longer offered. |
-| FOOD-060 | ACTS ARE OFFERED, RELEASED AND PAID FOR THAT THE FOLD REFUSES EVERY TIME (premise-check, decision making). opening_set forms a … | Acts offered and always refused are what OFFERS removes from the list. |
-| FOOD-065 | THE DECISION LAYER'S move GOES, ALMOST ALWAYS, TO WHERE THE MOVER ALREADY IS (premise-check, exploration). Realm seed 0, two seasons: … | OFFERS owns the requires row of move, where a move to where one already stands should be left off the list. |
+| FOOD-060 | ACTS ARE OFFERED, RELEASED AND PAID FOR THAT THE FOLD REFUSES EVERY TIME (premise-check, decision making). opening_set forms a … | Read after the card: which acts are still refused every time, over three worlds. |
+| **FOOD-065** | THE DECISION LAYER'S move GOES, ALMOST ALWAYS, TO WHERE THE MOVER ALREADY IS (premise-check, exploration). Realm seed 0, two seasons: … | OFFERS owns the requires row of move, where a move to where one already stands should be left off the list. |
 | **KNOW-011** | A refused act also deposits that the person exists, so someone found absent is then known and the older presence filter drops them … | Named on the card: it owns the reader that drops people found absent. |
-| KNOW-014 | A person repeats in a later season what they did before, because only refusals are remembered across seasons. | An act already done well is not offered again as if new. |
-| KNOW-028 | Surveys of emerged factions no longer form since B26.08: a thing a player could do was removed and not listed. | Surveying a party founded in play is offered again. |
+| **KNOW-028** | Surveys of emerged factions no longer form since B26.08: a thing a player could do was removed and not listed. | Surveying a party founded in play is offered again. |
 | **SEAT-001** | The list offers acts the rules are bound to refuse, often with a chance printed beside them, chiefly acts on people who are not there. | Named on the card. |
-| **SEAT-005** | A refusal is an event name with no reason, and the list of letters sent still says "no word" about news the player's own character … | Named on the card. |
 | **SEAT-006** | The list grows without end, much of it the same act through two titles or a war, pledge or treaty about a war itself. | Named on the card. |
-| SEAT-013 | A person away from home is offered a gift out of the place they stand in and is always refused, is not offered their own hearth, may … | The card corrects what is offered against what the character believes, which covers the refused gift and missing hearth. |
-| **SEAT-014** | An act the rules could never allow still reads as lost or resisted, a declaration is not covered by the refusal rule, and an … | Named on the card. |
-| **WAR-020** | The engine-wide rule that a refused act stays closed until news means a computer commander whose ledger says nothing is off doctrine … | A refused act reopens when the character hears that what was short has changed, so one refusal no longer shuts an act for twenty seasons. |
-| **WAR-033** | Officers try to post soldiers and are refused without a reason. | Named on the card: the refusal prints the clause that failed. |
-| **WAR-094** | In forced runs disband_unit, discharge_troops and order_unit were refused although every clause printed in the refusal read true, so … | Named on the card: the refusal prints the clause that actually failed. |
-| **WAR-107** | A march refused for the season's limit tells the player no reason. | Named on the card: every refusal says what was short. |
-| WAR-115 | Two drill orders in three are refused, some with no recorded reason. | The card makes every refused drill order say what was short. |
-| WAR-120 | A prisoner is still offered the army orders and is refused. | The card folds away what a prisoner knows they cannot do and says why. |
-| WLD-052 | Many other journeys are blocked too. | OFFERS owns the requires rows of move and migrate and the refusals of blocked journeys. |
+| **SEAT-013** | A person away from home is offered a gift out of the place they stand in and is always refused, is not offered their own hearth, may … | The card corrects what is offered against what the character believes, which covers the refused gift and missing hearth. |
+| **WAR-120** | A prisoner is still offered the army orders and is refused. | The card folds away what a prisoner knows they cannot do and says why. |
 
 ### STRAWS (5)
 
@@ -734,37 +743,36 @@ them.
 | **KNOW-051** | Most good tellings told the listener nothing new (15 of 21); a change to tell only what the hearer had not witnessed was tried and … | Named on the card. |
 | **KNOW-053** | News that one person tells another rarely becomes the matter they act on. | Named on the card. |
 
-### INQUIRY (27)
+### INQUIRY (10)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
-| CHO-021 | Some verbs are never offered because no reason can exist yet: interrogate (there are no detainees to prompt it), a move home for a … | The card makes questioning an inquiry act with the person present; the move-home and amends prompts are not covered. |
 | **CRT-007** | A prisoner can confess to a crime they know nothing about, or only heard about. | Named on the card: what a confession rests on is settled with the inquiry-to-accusation chain. |
-| **CRT-090** | Nobody can look into what happened to a person: examining a person was refused every time. | Named on the card: examine and the inquiry acts are reworked. |
-| CRT-106 | A CONFESSION IS GRADED BY THE DICE AND NEVER BY WHETHER THERE IS ANYTHING TO CONFESS (premise-check, interrogation). interrogate's … | Same confession fault as CRT-007, which is named on this card. |
-| CRT-107 | THE DECISION LAYER FORMS INQUIRIES AND TELLINGS THE RESOLVER THEN REFUSES (premise-check, inquiry and telling). Seeded realm, 3 seeds: … | The card reworks the inquiry and telling acts that are formed and then refused. |
-| CRT-114 | NOTHING LETS A HEARER CHECK A TOLD CLAIM (premise-check, lying). The premise unless they check it has no owner: a search of … | The card lets a lie be caught by someone who saw the truth. |
-| CRT-121 | THE INQUIRY WORLD'S FOUR ENDINGS ARE NOT REACHABLE AT TWO SEASONS, SO NO RUN OF THE SHORTEST CASE ENDS BY A PREDICATE (v12 B11.76; … | The card owns inquiry_ending and how the inquiry case closes. |
+| **CRT-121** | THE INQUIRY WORLD'S FOUR ENDINGS ARE NOT REACHABLE AT TWO SEASONS, SO NO RUN OF THE SHORTEST CASE ENDS BY A PREDICATE (v12 B11.76; … | The card owns inquiry_ending and how the inquiry case closes. |
 | **KNOW-006** | Inquiry can hardly be won: nobody reports the crime, suspects come only from names the investigator already holds, and travel is often … | Named on the card: crimes are reported and new suspects can be found. |
-| **KNOW-007** | Lies are mostly told to someone who saw the truth. | Named on the card: a lie told to someone who saw the truth is caught. |
-| **KNOW-009** | Someone told that a person is gone keeps counting them gone after seeing them again, because only the newest "exists" claim is read … | Named on the card: someone seen again is no longer counted gone. |
-| **KNOW-013** | The dead stay in the conversation: people argue with them, forge and tell about them, and lie that they are dead. | Named on the card: it owns the absent-person and heard-dead readings. |
 | **KNOW-015** | In the inquiry scenario any conclusion about any crime closes the case, and questioning is not among its acts. | Named on the card: a case closes only on its own crime and questioning is among its acts. |
-| **KNOW-019** | A half-good lie about an amount is not caught by someone who saw the truth, and a test pins this on purpose against NEWS/5's own … | Named on the card: catching lies is its own. |
-| **KNOW-024** | A lie about who did a deed cannot be told, because no record holds a deed as false. | Named on the card: a lie can be about who did a deed. |
-| KNOW-026 | What each investigating act deposits, by degree, and whether its subject learns of it, is not defined. | INQUIRY owns the investigating verbs whose deposits are undefined. |
-| KNOW-029 | Every unpaired deed became a lead, and refused interviews rose from 9 to 17, so lists and scenes fill with questioning that is bound … | INQUIRY owns questioning, where the person asked must be there. |
-| KNOW-030 | Inquiry and forgery are thinner than designed: a pressed lie was not built (it needs a seam in the proceeding input), how the guilty … | INQUIRY owns lying and the trail, and FORGERY after it takes the forgery half. |
-| KNOW-032 | A claim carries no time of observation, so a lie about something seen in an earlier season is never caught, an honest repeat of an old … | INQUIRY owns lie detection and the told value, though no card promises disbelief of a hated teller. |
-| KNOW-034 | In play surveil never supplies the why that presence does, so the watch's admission is untested and surveillance may admit no one; two … | It is about what watching lets an investigator learn, which sits with the inquiry chain. |
-| KNOW-035 | An honest writer's slip in a written account is raised as a lie; speech has a rule against this and paper does not. | INQUIRY owns the reading that calls something a lie. |
+| **KNOW-026** | What each investigating act deposits, by degree, and whether its subject learns of it, is not defined. | INQUIRY owns the investigating verbs whose deposits are undefined. |
+| **KNOW-029** | Every unpaired deed became a lead, and refused interviews rose from 9 to 17, so lists and scenes fill with questioning that is bound … | INQUIRY owns questioning, where the person asked must be there. |
+| **KNOW-034** | In play surveil never supplies the why that presence does, so the watch's admission is untested and surveillance may admit no one; two … | It is about what watching lets an investigator learn, which sits with the inquiry chain. |
 | **KNOW-038** | Only the latest hidden deed of each kind at each place leaves a trail that can be found, so older crimes cannot be found. | Named on the card: it owns the trail reader. |
-| **KNOW-039** | Attunement was ruled to help spot a lie (ED-IN-0327), but no reader for it was found outside a bench reading. | Named on the card: attunement helps spot a lie. |
-| **KNOW-047** | Research and interview do not require the inquirer to be where the matter is, and interview has no check on the other party. | Named on the card: the person questioned must be there. |
-| **KNOW-049** | A liar or forger is never publicly seen to be caught. | Named on the card: a liar can be seen to be caught. |
-| KNOW-062 | A distant examine can leave a stale claim that something is not there. | INQUIRY owns examine, which leaves the stale claim. |
-| KNOW-072 | A finding raises its question only in the window right after it lands, and an unfollowed lead lapses without a mark. | A finding's question and a lapsing lead are steps of the inquiry chain. |
-| SEAT-010 | knot, interrogate and arrest do not ask that the two be in one place. | The card requires the person questioned to be there; the knot half is threadwork and held. |
+| **KNOW-062** | A distant examine can leave a stale claim that something is not there. | INQUIRY owns examine, which leaves the stale claim. |
+| **KNOW-072** | A finding raises its question only in the window right after it lands, and an unfollowed lead lapses without a mark. | A finding's question and a lapsing lead are steps of the inquiry chain. |
+
+### LIES (11)
+
+| row | what is wrong, in short | what happens to it |
+|---|---|---|
+| **CRT-114** | NOTHING LETS A HEARER CHECK A TOLD CLAIM (premise-check, lying). The premise unless they check it has no owner: a search of … | Named on the card. |
+| **KNOW-007** | Lies are mostly told to someone who saw the truth. | Named on the card. |
+| **KNOW-009** | Someone told that a person is gone keeps counting them gone after seeing them again, because only the newest "exists" claim is read … | Named on the card. |
+| **KNOW-013** | The dead stay in the conversation: people argue with them, forge and tell about them, and lie that they are dead. | Named on the card. |
+| **KNOW-019** | A half-good lie about an amount is not caught by someone who saw the truth, and a test pins this on purpose against NEWS/5's own … | Named on the card. |
+| **KNOW-024** | A lie about who did a deed cannot be told, because no record holds a deed as false. | Named on the card. |
+| **KNOW-030** | Inquiry and forgery are thinner than designed: a pressed lie was not built (it needs a seam in the proceeding input), how the guilty … | Named on the card. |
+| **KNOW-032** | A claim carries no time of observation, so a lie about something seen in an earlier season is never caught, an honest repeat of an old … | Named on the card. |
+| **KNOW-035** | An honest writer's slip in a written account is raised as a lie; speech has a rule against this and paper does not. | Named on the card. |
+| **KNOW-039** | Attunement was ruled to help spot a lie (ED-IN-0327), but no reader for it was found outside a bench reading. | Named on the card. |
+| **KNOW-049** | A liar or forger is never publicly seen to be caught. | Named on the card. |
 
 ### FORGERY (8)
 
@@ -901,7 +909,7 @@ them.
 
 ## 2. Left out, each with its reason
 
-### Not in v19: real, left out, and carried by name by LAST WORD (47)
+### Not in v19: real, left out, and carried by name by LAST WORD (49)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
@@ -918,6 +926,7 @@ them.
 | CHO-056 | Pressure as a person's standing crossing a band never fires in computed play. | Pressure from a crossing of standing never fires; no card turns on it. |
 | CHO-057 | The softer obstacle ceiling disagrees with the calibrated arm, so the flip to it is held. | A calibration choice between two obstacle ceilings, with no reading that favours either. |
 | CRT-029 | Elected posts are never elected: a superior may simply fill them, and the King can make a relative head of the Church. | Elected posts being elected needs its own design; a gathering and a vote exist only for Parliament. |
+| CRT-044 | Judges can be out wounded or taken up with their faction's feud. | Judges out wounded or busy with a feud: another judge of the bench sits (COURT); whether more is wanted waits on Jordan. |
 | CRT-049 | How severe a failure is, by who saw it, is not built. | How severe a failure is by who saw it: no ruling asks for it and no card turns on it. |
 | CRT-073 | A seat cannot seize a vassal's holding in peace (a settlement is taken only by an occupying army), and the person dispossessed is not … | Taking a vassal's holding in peace: a war now names the place wanted, and no ruling asks for more. |
 | CRT-074 | Factions are a flat set and offices have no superior, and governing authority, sovereign power and holdings are not modelled apart, so … | Institutions that sit under one another are a design nobody has ruled. |
@@ -940,6 +949,7 @@ them.
 | KNOW-018 | Interception changes little: a petition taken on the road is still docketed for the judge it was sent to, because the docket reads the … | What interception changes needs its own look once letters and courts run by day. |
 | KNOW-041 | The fieldwork design's depth axis, evidence track, case board, and exposure and cover tracks have no carrier in the season loop. | The fieldwork design's tracks and case board have no ruling to be built on. |
 | KNOW-043 | No witness channel reads faction, so a faction's members and rivals learn of its acts only by being in the room or having sworn to the … | Hearing by house is a design nobody has ruled. |
+| KNOW-052 | Speaking for your own matter turns it against you half the time or more. | How often speaking for your own matter turns it against you is tuning for Jordan, with no reading that it is wrong. |
 | KNOW-058 | With the intercept chance set to 1, 28 of 99 addressees' letters were taken, all by one enemy land holder. | A recorded measurement with no fault stated. |
 | KNOW-068 | A faction sheet drawn up by survey has no bound on what it may contain and little around it. | What a house's sheet may contain is a design nobody has ruled. |
 | WAR-058 | Battle orders take no time to travel: there is no messenger delay by distance and no relay through officers (go-codes were built), so … | Carried by name: battle orders that take time to reach a unit. |
@@ -953,13 +963,22 @@ them.
 | WLD-069 | What an early position made executable is not reached by the shipped worlds: works advance only a works that no computed act declares, … | Built acts the shipped worlds never reach; read again by THE NINE's count of acts carried out. |
 | WLD-071 | The new power that rises from lost land (canon GD-3: two neighbouring provinces nobody controls for two seasons) has no builder in any … | The new power of canon GD-3 needs a design of who that power is; RISING makes it reachable and LAST WORD carries it by name. |
 
-### Dropped: recorded as fixed (7)
+### Dropped: recorded as fixed (16)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
 | BND-010 | A person already committed to a covenant's cause cannot accept the covenant without first releasing: 35 of 53 covenants offered in … | Commit ff168e99f offers commit again on a later covenant. |
+| CHO-033 | The asker-only fan applies to every row with 'with to', not only tell and lie, so a silent person has argue, give and the like aimed … | Read in the code: only telling and lying are aimed at whoever asked. |
 | CRT-019 | People summoned to a court held for a province could not travel there. | Commit 9c1cf3dd9 sends the person to the nearest town of the court's land. |
+| CRT-079 | The built realm does not close the loop of order, answer, response, vacancy and filling; for example issue forms on pairs of person … | Read in the code: an order is offered only to those the seat commands; what is left is a weight in choosing. |
+| CRT-090 | Nobody can look into what happened to a person: examining a person was refused every time. | Read in the code: examine forms only on a place, so it is never tried on a person. That no inquiry takes a person as its subject is INQUIRY's. |
+| CRT-100 | A seat holder can open a case on themselves, and a later ruling can bind them by it. | Read in the code: a case against oneself is refused when formed and when resolved. |
+| CRT-102 | THE DECISION LAYER FORMS argue FOR HEARERS WHO ARE ELSEWHERE (premise-check, persuasion). Over 10 realm seeds x 2 seasons there were … | Read in the code: an argument is offered only to hearers seen since the speaker last moved; stale sightings are OFFERS' row CHO-001. |
+| CRT-106 | A CONFESSION IS GRADED BY THE DICE AND NEVER BY WHETHER THERE IS ANYTHING TO CONFESS (premise-check, interrogation). interrogate's … | Read in the code: a confession now reads the deed; what is left is row CRT-007, on INQUIRY. |
+| CRT-107 | THE DECISION LAYER FORMS INQUIRIES AND TELLINGS THE RESOLVER THEN REFUSES (premise-check, inquiry and telling). Seeded realm, 3 seeds: … | Read in the code: interview needs the other person there and surveillance a vantage; the rate of refusals left is read by OFFERS. |
+| CRT-110 | [PRODUCED AT v9 SC-03b (B-O): determine is contested (contests: "a proposition", the social_contest provider) and … | Read in the register: the row itself begins "produced"; what is left, a tenure's degree with no reader, goes to SEASON TIDY by row CRT-036's owner. |
 | DUEL-013 | On main at the time of the audit, a fight to a yield or to first blood could still kill. | Fixed by #813 (f4d635f0e): yield and blood terms cannot be mortal. |
+| KNOW-047 | Research and interview do not require the inquirer to be where the matter is, and interview has no check on the other party. | Read in the code: research asks that the inquirer be there and interview that the other party be. |
 | WAR-023 | One draw decided a pair of bodies although Jordan ruled that each cell in contact rolls individually. | Commit 6eb2c60db (ED-MB-0167, merged by #934) makes each cell in contact roll. |
 | WAR-067 | Marching cells turned toward the middle of the enemy unit, so a wide line took flank losses head on. | Commit 6c94d3a8 (ED-MB-0169, merged through #934) gives cells the unit's heading. |
 | WAR-068 | Cells that break one by one did not end their unit. | #934 makes half the men in broken cells break the unit; spread between units is carried by WAR-044. |
@@ -980,13 +999,14 @@ them.
 | WAR-136 | In a sweep of 48 fields the attacker lost 46. This is not a balance verdict and no campaign instrument exists, but if it holds, … | V1 closed it: attacking is no longer hopeless. |
 | WLD-048 | 45 written "signature breaks" (what would change a person) are read by nothing, so authored turning points never happen. | Closed by V2: these are lines a tool prints where two tables disagree, not authored turning points. |
 
-### Dropped: threadwork, held by Jordan (ED-IN-0515); nothing is deleted (7)
+### Dropped: threadwork, held by Jordan (ED-IN-0515); nothing is deleted (8)
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
 | BND-022 | The "knot", the deepest bond, does not exist in play. | The knot is a tie thread act held by ED-IN-0515. |
 | BND-053 | oblige binds only the actor, building a knot by hand crashes (48 of 48), and tie is held with threadwork, so two words do not do what … | The oblige, knot and tie words are held with threadwork under ED-IN-0515. |
 | BND-060 | Reading the thread takes no account of bonds, and a bond's strength never reaches the season. | Thread reading is threadwork, held under ED-IN-0515. |
+| SEAT-010 | knot, interrogate and arrest do not ask that the two be in one place. | Questioning and arrest now ask that both be there; only the knot is left, and it is threadwork, held. |
 | WAR-131 | systems/fieldwork/sim/knots.py IS CORRECT AND UNPLUGGED, WITH THREE EDGES (premise-check, threads). form_knot formed in 216 of 300 … | Knot and tie thread work is held by ED-IN-0515. |
 | WLD-026 | Threadwork depth and sensitivity gates. The Territorial depth has no difficulty of its own and falls to the easiest; weaving asks no … | Thread depth and sensitivity gates are threadwork, held by ED-IN-0515. |
 | WLD-028 | Nothing writes a person's coherence. | Coherence is written only by threadwork, which is held by ED-IN-0515. |

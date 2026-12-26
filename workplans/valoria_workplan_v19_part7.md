@@ -96,7 +96,7 @@ TIDY or BATTLE TIDY, which take whatever is left.
 
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
-| REC-033 | Notes about interview in the verb table and queries are stale and mislead builders; #922 removed the unread claim and the remaining … | The card owns interview in the verb table, where the stale notes are. |
+| **REC-033** | Notes about interview in the verb table and queries are stale and mislead builders; #922 removed the unread claim and the remaining … | The card owns interview in the verb table, where the stale notes are. |
 
 ### LONG PLAY (1)
 

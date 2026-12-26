@@ -2,7 +2,7 @@
 
 ## Status: PROPOSED 2026-12-26 (see part 1). Resolves nothing at runtime.
 
-Twenty cards. Strife and the deck are built in the order `open_rulings/content/03_machinery.md` gives, as the critic
+Twenty-one cards. Strife and the deck are built in the order `open_rulings/content/03_machinery.md` gives, as the critic
 adjusted it. Its items 8 and 9 (what a petition asks; a town's refusal) are already built in wave 2 by PLEA and
 RISING, because they are the middle of two chains. Its item 2 (the draw) and the two old quarrels that bring acts
 today are in wave 2 as well: nothing holds them back, and Jordan ruled the deck into this plan (ED-WR-0106). What
@@ -333,25 +333,54 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
 **The chain: something hidden is done; someone notices or is told; they look into it; they name a suspect; the
 accusation goes to a court.**
 - **Notice.** A crime is reported by whoever saw it. An investigator can find a suspect they did not already know of.
-  Questioning is among an inquiry's acts and the person questioned must be there. A lie told to someone who saw the
-  truth is caught, and a liar can be seen to be caught. Someone told that a person is gone, who then sees them,
-  believes their eyes. A lie can be about who did a deed.
-- **Run.** The inquiry scenario, twelve starts: today a player told the culprit solves 5 of them, and any conclusion
-  about any crime closes the case. After: the case closes only on its own crime, and an unaided investigator names the
-  right person in at least a third. Then by hand the whole chain, ending in COURT's first step. Control: the unchanged
-  tree.
-- **Owns.** `harness/scenarios.py::inquiry_ending`, `CUT_A_VERBS`; `queries/person_q.py::lie_said_of`, `::heard_dead`,
-  `::absent_persons`; `queries/world_q.py::_believed_gone`, `::filings`; `loop/witness.py::_told_value`;
-  `verb_table.yaml`: `research`, `interview`, `examine`, `lie`; the trail reader.
+  Questioning is among an inquiry's acts. Older crimes leave a trail as well as the newest. A lead not followed is
+  marked as lapsed. A prisoner can confess only to what they did, never to something they merely heard of. A look that
+  was refused leaves no false belief that the thing is not there.
+- **Run.** The inquiry scenario, twelve starts: today a player told the culprit solves 5 of them, any conclusion about
+  any crime closes the case, and questioning is not among its acts. After: the case closes only on its own crime, and
+  an unaided investigator names the right person in at least a third. Then by hand the whole chain, ending in COURT's
+  second part. And one prisoner questioned about a killing they only heard of: today the confession is accepted.
+  Control: the unchanged tree.
+- **Owns.** `harness/scenarios.py::inquiry_ending`, `CUT_A_VERBS`; `verb_table.yaml`: `research`, `interview`,
+  `examine`; `epistemic.py::trail_of`; `loop/effects_information.py::_founded_confession`;
+  `queries/world_q.py::leads_named`; the stamps for a reported crime and a lapsed lead in
+  `queries/world_q.py::questions_for`; `WORLD_ONLY_STEMS` in `data/requires.py`; the `surveil` row of
+  `rosters.yaml: observation_terms`.
 - **Waits for.** COURT.
-- **Rests on.** The coordinator's requirement that one card own inquiry to accusation; v17's unbuilt NEWS/6 and CLM-3
-  (clues), carried here; ED-IN-0327 (attunement helps spot a lie).
-- **Rows.** `KNOW-006`, `KNOW-007`, `KNOW-009`, `KNOW-013`, `KNOW-015`, `KNOW-019`, `KNOW-024`, `KNOW-038`,
-  `KNOW-039`, `KNOW-047`, `KNOW-049`, `CRT-090`, `CRT-007`. **Moves:** yes.
+- **Wrong if.** Every inquiry names the first person questioned; or the list fills with questioning that is bound to
+  fail (refused interviews rise).
+- **Rests on.** The coordinator's requirement that one card own inquiry to accusation; v17's unbuilt CLM-3 (clues),
+  carried here.
+- **Rows.** `KNOW-006`, `KNOW-015`, `KNOW-026`, `KNOW-029`, `KNOW-034`, `KNOW-038`, `KNOW-062`, `KNOW-072`, `CRT-007`,
+  `CRT-121`, `REC-033`. **Moves:** yes.
+- **Checked against the code** (one reader, by reading, nothing run): of the rows first given to this card four are
+  already gone and are dropped in part 6 with what was seen (`CRT-090`, `CRT-106`, `CRT-107`, `KNOW-047`).
+
+### LIES · track: talk, after INQUIRY · L
+- **Notice.** A lie told to someone who saw the truth is caught, and a liar can be seen to be caught, by everyone
+  who was there. Someone told that a person is gone, who then sees them, believes their eyes. The dead leave the
+  conversation. A lie can be about who did a deed. A claim carries when it was seen, so an honest repeat of old news
+  is not called a lie and a lie about last season can be. A hated or discredited teller is doubted. An honest slip in
+  a written account is not raised as a lie. Attunement helps a person spot one.
+- **Run.** Three worlds, two seasons: lies told, lies caught, and by whom. Today most lies say that a living person
+  no longer exists, are told to someone who saw the truth, and are believed; a half-good lie about an amount is not
+  caught by someone who saw the truth (a test pins this on purpose); nobody is ever publicly caught. By hand: tell
+  someone a person is dead, then put them in a room together. Control: the unchanged tree.
+- **Owns.** `queries/person_q.py::lie_said_of`, `::heard_dead`, `::absent_persons`, `::record`, `::teller_weight`;
+  `queries/world_q.py::_believed_gone`, `::filings`, `::contradicted_tellers`; `loop/witness.py::_told_value` and the
+  deposit of a deed held as false; `loop/effects_information.py::_account_of`; `verb_table.yaml`: `lie`.
+- **Waits for.** INQUIRY (same session; `contradicted_tellers` and `_believed_gone` are called from the function
+  INQUIRY stamps in); TELLING.
+- **Wrong if.** Lying stops altogether; every lie is caught; or a truthful teller is called a liar more than one time
+  in twenty.
+- **Rests on.** ED-IN-0327 (attunement helps spot a lie); v17's unbuilt NEWS/6 (a lie about who did a deed), carried
+  here; NEWS/5's own condition for being wrong, which the pinned test contradicts.
+- **Rows.** `KNOW-007`, `KNOW-009`, `KNOW-013`, `KNOW-019`, `KNOW-024`, `KNOW-030`, `KNOW-032`, `KNOW-035`,
+  `KNOW-039`, `KNOW-049`, `CRT-114`. **Moves:** yes.
 - **For Jordan to correct.** Whether a lie may say that a living person is dead. As built it may, and is disbelieved
   on sight of them.
 
-### FORGERY · track: talk, after INQUIRY · M
+### FORGERY · track: talk, after LIES · M
 - **Notice.** A forgery is made when there is a use for it, costs a written piece like any other paper, and a better
   one is harder to find out. Forging stops being the commonest thing anyone does.
 - **Run.** Three worlds, two seasons: papers forged (today 77 then 188 in world 0, the largest visible act of season
