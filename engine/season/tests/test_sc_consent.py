@@ -415,3 +415,33 @@ def test_a_seat_over_no_council_of_the_land_neither_grants_nor_dismisses(monkeyp
     out = _fold(w, d, Act(id="dt_h", actor=RECEIVER, verb="determine", via="off_house", payload={"subject": OWNER}))
     assert "determine.refused" in _kinds(out), _kinds(out)
     assert world_q.docketed(w, OWNER) and not any(r.kind == "resolution" for r in w.records.values())
+
+
+def test_a_request_that_fails_a_ballot_is_heard_again_the_next_season_and_dismissed_at_the_third(monkeypatch):
+    """HEAR/2: an assembly may take several ballots. A failed request stays before the council, is not asked twice in one season, is asked again the next, and is dismissed at the third failure."""
+    w, d = _owner_files(**JUDGE)
+    assert _kinds(_carried(w, d, monkeypatch=monkeypatch)) == ["petition.carried"]
+    w.dates["dt"] = {"id": "dt", "venue": "D", "holder": "off_duke", "due_at": w.tick, "fired": True}
+    world_q.docketed(w, OWNER)[0]["date"] = "dt"
+    from engine.season.loop import resolve as _resolve_mod
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Failure")
+    for n, ending in enumerate(("matter.undetermined", "matter.undetermined", "matter.dismissed")):
+        assert _kinds(_fold(w, d, _determine(f"f{n}", subject=OWNER)))[-1] == ending, n
+        if n < 2:
+            assert _kinds(_fold(w, d, _determine(f"again{n}", subject=OWNER))) == ["determine.refused"], n
+        w.tick += 1
+    assert not world_q.docketed(w, OWNER)
+
+
+def test_a_waiting_request_holds_up_no_charge_against_its_maker():
+    """HEAR/2: a petition accusing a man whose own request for a count is waiting takes his place on the docket; his request leaves it and is answered, so he may ask again. CONTROL: a second request does
+    not displace the first."""
+    w, d = _owner_files()
+    assert _kinds(_fold(w, d, _carry("c1", actor=OWNER, subject=PETITION))) == ["petition.carried"]
+    for rid, about in (("pet_2", "S"), ("pet_acc", OWNER)):
+        assert _kinds(_fold(w, d, Act(id=f"file_{rid}", actor="p_low", verb="petition", payload={"record": rid, "subject": about, "to": DUKE, "from": "S"}))) == ["petition.filed"]
+    assert world_q.docket_holds(w, OWNER, "pet_2") and not world_q.docket_holds(w, OWNER, "pet_acc") and not world_q.docket_holds(w, OWNER)
+    assert _kinds(_fold(w, d, _carry("c2", actor="p_low", subject="pet_acc"))) == ["petition.carried"]
+    item, = world_q.docketed(w, OWNER)
+    assert item[world_q.DOCKET_PETITION] == "pet_acc" and world_q._council_done(w, PETITION)
+    assert world_q.docket_holds(w, OWNER)

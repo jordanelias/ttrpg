@@ -684,6 +684,7 @@
           ],
           "authority": "polity",
           "reason_lean": -0.1,
+          "ballots": 3,
           "close": "bench",
           "bench_basis": "determine",
           "floor": "open",

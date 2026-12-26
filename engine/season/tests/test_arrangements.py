@@ -237,11 +237,11 @@ def test_a_negotiation_reaches_eff_oblige_the_opener_of_the_kind_it_disposes(mon
 
 
 def test_ballots_is_one_where_a_row_names_none_and_a_row_may_author_more_but_never_less(monkeypatch):
-    """B27.01 (ACQ edit 0): `ballots` is how many times a row's bench may be asked and fail before the matter is dismissed -- read as 1 on every shipped row (each dismisses on its first failed determination,
+    """B27.01 (ACQ edit 0): `ballots` is how many times a row's bench may be asked and fail before the matter is dismissed -- read as 1 on every shipped row but the assembly's (each other dismisses on its first failed determination,
     which `test_proceedings_residue.py` observes through the effect), authored as 3 for the Venetian shape, and refused below 1, as a non-integer, or as a boolean (`True` is `1` to Python and no count to the
     row). The loader's refusal names the row."""
     doc = load_yaml(A.ARRANGEMENTS_YAML.read_text(encoding="utf-8"))
-    assert all(row["ballots"] == 1 for row in A.ARRANGEMENTS.values()) and not any("ballots" in r for r in doc["arrangements"])
+    assert {i: row["ballots"] for i, row in A.ARRANGEMENTS.items() if row["ballots"] != 1} == {"parliamentary_debate": 3}      # HEAR/2: an assembly may take several
     base = dict(doc["arrangements"][0])
     assert A._load_arrangement({**base, "ballots": 3})["ballots"] == 3
     for bad in (0, -1, 2.0, True, "3", None):

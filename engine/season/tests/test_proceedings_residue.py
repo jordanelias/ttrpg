@@ -245,13 +245,14 @@ def test_a_petition_naming_a_seat_disposes_to_that_seat(monkeypatch):
 
 # --- B27.21: P-4 and V-4, each read on the base before anything was built -------------------------------------------------------------------
 
-def test_a_carried_and_vetoed_motion_persists_as_a_citable_record():
+def test_a_carried_and_vetoed_motion_persists_as_a_citable_record(monkeypatch):
     """B27.21 P-4 (EXIT: "a carried-and-vetoed motion persists as a citable record"). The motion is `test_cr36_nomination._court`'s petition `pet_clerk`, docketed under `parliamentary_debate`; its
     determination is handed the `Failure` the item says a veto folds at, and applied as the fold applies it. THE TREE HAS NO VETO to plant: `sigma.py`'s `declared` close is the quorum-th best seat's
     margin with 'no veto' (`test_sc_proceeding_host.py::test_declared_reads_the_quorum_th_best_seat_and_sets_no_veto`), so the item's "votes carry and the result is vetoed" is read as its stated
     fold, the band. After it: the matter is off the docket, the motion's own Record carries the `failed` stage (B27.01), no `resolution` was minted (the motion did not carry), and a later `speak` by the
     Record's holder that cites it is not refused and files it as a `record` item. CONTROLS: before the determination the Record carries no `failed` stage and the matter is docketed under the row; a
     speaker who holds no such Record citing the same id is refused (the cite check can fail)."""
+    monkeypatch.setitem(A.ARRANGEMENTS, MOTION_ROW, {**A.ARRANGEMENTS[MOTION_ROW], "ballots": 1})      # HEAR/2: the assembly's last ballot; a failure with one to spare keeps the matter docketed
     w, d = _court(**JUDGE)
     assert [i[world_q.DOCKET_ARRANGEMENT] for i in world_q.docketed(w, NOMINEE)] == [MOTION_ROW] and not any(is_failed(st) for st in w.records[PETITION].stages)
     cite = Act(id="sp_later", actor=NOMINEE, verb="speak", payload={"subject": NOMINEE, world_q.CITES_KEY: [PETITION]})

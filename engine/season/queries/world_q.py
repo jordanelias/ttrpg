@@ -448,16 +448,14 @@ def fired_tick(w: World, date: dict) -> Optional[int]:
 
 
 def sitting_asked(w: World, subject) -> bool:
-    """B27.01 (PRES §4.4) -- HAS THE BENCH ALREADY FAILED THIS MATTER AT THE SITTING ITS DOCKET ITEM IS HEARD AT: the case file carries a `failed` stage whose tick is at or after the tick the item's Date
-    fired (`fired_tick`: its `due_at` when CALENDAR fired it on time, the late barrier when it fired overdue); an item with no Date has no sitting, so the tick is the present one (a bench asked twice in one fold). The ONE reader of `sitting`: with `ballots` 1 it
+    """B27.01 (PRES §4.4) -- HAS THE BENCH ALREADY FAILED THIS MATTER AT THE PRESENT SITTING: the case file carries a `failed` stage of this season. One convening is a standing court (`sittings_before`), which
+    sits again each season, so a failure bars the bench for the season it fell in and not for ever: read from the Date's firing, a matter with ballots to spare kept its slot and could never be asked again (HEAR/2). The ONE reader of `sitting`: with `ballots` 1 it
     cannot bind (a failure dismisses, and the matter leaves the docket); it is what stops a bench with `ballots` 3 asking three times in one fold."""
     for item in docketed(w, subject):
         rec = w.records.get(case_file_of(w, item))
         if rec is None:
             continue
-        date = w.dates.get(item.get("date"))
-        since = fired_tick(w, date) if date is not None else None
-        if any(is_failed(st) and st[0] >= (w.tick if since is None else since) for st in rec.stages):
+        if any(is_failed(st) and st[0] >= w.tick for st in rec.stages):
             return True
     return False
 
@@ -950,6 +948,12 @@ def _count_petition(w: World, matter: Optional[str]) -> Optional[str]:
 def asks_count(w: World, matter: Optional[str]) -> bool:
     """v18 COUNCIL/2: DOES `matter`, AS DOCKETED, ASK A COUNCIL'S COUNT."""
     return _count_petition(w, matter) is not None
+
+
+def docket_holds(w: World, matter: Optional[str], petition: Optional[str] = None) -> bool:
+    """HEAR/2: DOES THE DOCKET ALREADY HOLD `matter` AGAINST A NEW ITEM resting on `petition` (`None` for a case): anything on it holds a second request for a count, and a waiting request holds up no charge
+    against the man who made it. The charge takes his place on the docket (`_dock`, `_eff_open_case`) and he may ask again (`_council_done`), since a matter is one man and a docket hears him under one row."""
+    return any(_counted_rung(w, petition) or not _counted_rung(w, d.get(DOCKET_PETITION)) for d in docketed(w, matter))
 
 
 def waits_at(w: World, matter: Optional[str]) -> Optional[str]:

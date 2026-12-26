@@ -547,7 +547,7 @@ def dock_petitions(w: "World", token: Token) -> None:
         sm = w.records[rid].subject_matter or {}
         matter = world_q.carried_matter(w, rid)            # the man it is about, or, for a rung that needs a council's count, the man who asks for the count
         counted = world_q._counted_rung(w, rid)
-        if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter):
+        if not isinstance(matter, str) or matter not in w.persons or world_q.docket_holds(w, matter, rid):
             continue
         land = world_q.petition_matter(w, rid)
         verb = refused.get((matter, land))
