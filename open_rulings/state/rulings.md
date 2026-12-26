@@ -106,11 +106,11 @@ breaks today.
 
 ## 7. Decided on 26 December, not yet challenged, and still being decided
 
-Sessions A, C and D have reported; an Opus critic is to go over all four, so **none of these is final**. They are decisions on Jordan's delegation, each reversible by Jordan. Session B (land, food, unrest and endings: B1 to B7) has not reported.
+All four sessions have reported; an Opus critic has started on all four, so **none of these is final**. They are decisions on Jordan's delegation, each reversible by Jordan.
 
-### A: War, armies and battle (decided, not yet challenged)
+### A: War, armies and battle, revised to eleven questions (decided, not yet challenged)
 
-`claude/rulings-a-1798319027` at `46e71b93b`, `open_rulings/decisions_a.md`. Whether the game does them: no; nothing is built.
+`claude/rulings-a-1798319027` at `58e516f89`, `open_rulings/decisions_a.md`. Whether the game does them: no; nothing is built.
 
 | # | question | decision | how sure |
 |---|---|---|---|
@@ -121,9 +121,10 @@ Sessions A, C and D have reported; an Opus critic is to go over all four, so **n
 | 5 | a drawn or beaten army is home the same day | Keep it (ruled for draws, extended to defeats). It comes home tired and does not march again that season | certain for draws, high for defeats |
 | 6 | may Altonia conquer | No, by Jordan's ruling: envoys, trade and money, no armies for now. Nor can the realm march on Altonia. No rule names it: a march needs men, and may only aim at land in the realm | certain; high |
 | 7 | does an empty store hold an army back | It does not stop an army setting out or shrink it in battle; the switched-off rule is deleted. It stops an army staying: abroad it eats from its lord's stores, and unfed men go home | high; medium on how much soldiers eat |
-| 8 | what breaks a unit and an army; how long a battle lasts | Each holds while it has fresh, steady men to put in front, and then breaks once more of its line has given way than still stands. Equals fight two to four clashes; a charge or long odds can end it in one. Men stand or run block by block. Tiredness breaks only men with nobody behind them. No bonus for the trapped | high on the rule; medium on the whole |
-| 9 | the order of building the rest of the movement audit | The rule of question 8, then commanders who send in reserves; then room to manoeuvre, one true front, men who turn and support one another; then losses fitted to history; wrapping round and relief last | high on what comes first; medium after |
+| 8 | what breaks a unit and an army; how long a battle lasts | Each holds while it has fresh, steady men to put in front, and then breaks once more of its line has given way than still stands. Equals should fight two to four clashes; a charge or long odds can end it in one. Every block stands or runs for itself. Tiredness breaks only men with nobody behind them. No bonus for the trapped | high on the rule; medium to low on the whole: it cures heavy foot, does nothing for deep pikes, and light foot also need the killing refitted |
+| 9 | the order of building the rest of the movement audit | The rule of question 8 with a first fitting of how fast men die, then commanders who send in reserves; then room to manoeuvre, one true front, men who turn and support one another; wrapping round and relief last | high on what comes first; medium after |
 | 10 | may a march carry its lord or a court along | Only those who serve go: soldiers, their officers and people sworn to the one marching. Lords, families and ministers stay unless they choose to go; a player who serves is asked | high |
+| 11 | who may declare a war | Only a power's head commits it. Anyone with a post in it may call for war, and the head must answer. A lord refused may ride out on their own quarrel with their own men, and answers for it | high; medium on how often heads agree |
 
 ### C: People, houses and power (decided, not yet challenged)
 
@@ -160,9 +161,21 @@ Sessions A, C and D have reported; an Opus critic is to go over all four, so **n
 | 11 | How long a season may take | After you press Continue the game is back within ten seconds, in season ten as in season one. The others choose while you decide, repeated sums go, hopeless options are not weighed. Nobody is made simpler and no news is dropped. | high on where the time goes; medium that it holds to season 10 |
 | 12 | The audit's "settled unless you object" | Ten lines checked: four stand, five stand with a correction, one is too narrow (everyone of name is asked before a march takes them, not only the lord). None contradicts a ruling. | high; medium on the two-season wait |
 
-### B: land, food, unrest and endings (being decided)
+### B: Land, food, unrest and endings (decided, not yet challenged)
 
-Repair and storms; what a successful riot takes; what a failed one costs; a hungry town's petition and who hears the King's requests; yield; collapse and how an ending is told; whether decline is wanted.
+`claude/rulings-b-1798319027` at `1ffadac29`, `open_rulings/decisions_b.md`. Whether the game does them: no; nothing is built. Its seven faults found on the way are rows in `issues/` (search `id_index.md` for `B-found`).
+
+| | question | the decision, in short | how sure |
+|---|---|---|---|
+| 1 | Does worked land keep itself, do people mend storm damage, what does a storm cost | Land with all its hands does not wear; short of hands it wears in proportion. A storm takes a fifth of what a harbour has, every time, and the townspeople mend it | high; medium on how fast they mend |
+| 2 | What a won riot takes from the ruler | The town stops answering its lord (no soldiers, no takings, no orders) until he grants what it asked, or it is fed two seasons running, or his men stand in it. When all of a province's towns have risen, nobody holds the province | high; medium on the province step |
+| 3 | What a failed riot costs the crowd | Its chance, not its life. A town may rise only if hungry now and refused or ignored by its lord, once for each hunger, and is hurt only if soldiers put it down. Walls no longer count against a riot | high |
+| 4 | What a hungry town may ask, and who hears requests when the King is away | The one thing that answers the recorded cause of its hunger: open the road, mend the harbour or field, or take nothing for a year. The lord answers by letter. A matter that needs a sitting is heard by whoever the King set over that land; if nobody, it waits and is held against him | high; medium on hearing |
+| 5 | Should towns grow more, and by what rule | Yes, a fifth more (48 grain, from 40), but two things first: stop taking 10,000 farmers off the fields for 225 soldiers (a fault), and let a town grow only on a year's food in store. The rule is the smallest harvest at which a peaceful realm holds steady and still grows | high on the fault, the limit and the rule; medium on 48 |
+| 6 | Can the story end in collapse; how an ending is told | Only when nobody is left living in any town. Short of that, decline is a chapter. Every ending is told from where the person stands, in four parts, never as won or lost. Burning towns no longer shortens the way to peace | high on the telling; medium on collapse |
+| 7 | Is decline wanted; what is a healthy long game | No. Left in peace the realm holds steady; everything lost can be regained, a razed town included. Eight readings define health | high; medium on the bounds |
+
+Build order the session gives: the soldier count, the land rule, the riot rules, the limit on growth and the harvest, then petitions, what a won riot takes, endings and the readings.
 
 ### The coordinator's points for the critic
 

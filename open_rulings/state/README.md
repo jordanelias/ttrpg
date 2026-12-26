@@ -6,7 +6,8 @@ nothing. It is never merged to `main`.
 ## Status of this collection
 
 Not final. The coordinator's verification files (V1, V2, the checked list of lost findings) and the deck folder were not
-yet published, and decision session B had not reported.
+yet published, nor the search for unrecorded rulings. All four decision sessions have reported and a critic is going
+over them; their decisions are marked "decided, not yet challenged".
 
 ## Read in this order
 
@@ -19,12 +20,12 @@ Look things up in `issues.md` (the list of files), `id_index.md` (any original i
 
 ## Counts
 
-**993 rows went in; 892 distinct rows came out.** Nothing was dropped: a merged row keeps every id and source
-and shows the other wordings. 581 of the distinct rows are about the game (71 of them break play); the rest are tests
+**1000 rows went in; 899 distinct rows came out.** Nothing was dropped: a merged row keeps every id and source
+and shows the other wordings. 588 of the distinct rows are about the game (71 of them break play); the rest are tests
 and tooling (115), code tidiness (154) and record-keeping (42). 258 distinct rows were written
 down nowhere else before this collection.
 
-Checked: 418 unchecked, 363 true, read, 75 true, run, 22 changed, 12 fixed, 2 in hand.
+Checked: 417 unchecked, 364 true, read, 80 true, run, 24 changed, 12 fixed, 2 in hand.
 
 **Audit findings carried, row by row** (every finding id was found by script; look one up in `id_index.md`):
 
@@ -41,7 +42,7 @@ Checked: 418 unchecked, 363 true, read, 75 true, run, 22 changed, 12 fixed, 2 in
 | findings_story.md | 14 | 14 |
 | total | 152 | 152 |
 
-The merged audit report's 13 decisions are being decided elsewhere (`rulings.md` section 7).
+The merged audit report's 13 decisions have been decided, not yet challenged, elsewhere (`rulings.md` section 7).
 
 ## The most serious things
 
@@ -53,14 +54,14 @@ them. **They are listed by subject, not ranked.**
 - **Courts barely decide, and nobody is arrested.** In one season, seed 0, no ruling was declared.
 - **War:** a lord is not told that their town has fallen; a refused march uses up the province's one march; a ruler at a duchy cannot march; most held towns have nobody to defend them; recorded soldiers outside a unit are not fielded; one guard turns a few people into thousands of soldiers.
 - **Offices and lands:** a refused appointment reads as filled; news of an empty post is missed; a dead person's lands are never offered to the heir.
-- **Food and places:** with nobody acting, towns go hungry from season 5 and the realm declines; worn fields and harbours are hardly repaired; only five building plans ever exist.
+- **Food and places:** soldiers are taken off the fields in whole heads of 10,000 (found by decision session B, its largest single cause of hunger); with nobody acting, towns go hungry from season 5 and the realm declines; worn fields and harbours are hardly repaired; only five building plans ever exist.
 - **Knowledge:** forged papers swell; lies mostly say a living person is gone and are believed; interviews are refused (418 of 445 in one season).
 - **The player's seat:** acts are offered that the rules will refuse, with a chance printed beside them; a lost duel can cripple for life; no scene of the player's own opens.
 - **Mass battle:** the same men grouped differently win 0 or 100 times in 100; Cannae is not reproduced; the roll to stand is still one per unit, against the ruling that each cell rolls.
 
 ## What is in hand elsewhere
 
-Decision session B (land and unrest) and one critic over all four decision files; thinning the tests and
+One critic over all four decision files; thinning the tests and
 explaining the 28 failures on `main`; making the season faster; the coordinator's verification of the lost findings.
 
 ## What was not checked, and how far to trust this
