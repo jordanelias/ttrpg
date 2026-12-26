@@ -18,6 +18,7 @@ from ._dispatch_realm import realm_seating_dispatch as build_realm
 from ._field_outcomes import SCALE
 
 import pytest
+from ._march_road import comes_up
 
 pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
@@ -55,6 +56,7 @@ def _fought_field(monkeypatch, plant=None):
     w.step, w.frozen = Step.RESOLVE, False
     events = d.resolve(mint_token(w, WriteClass.ACTS), [act], 2)
     events = events + d.encounter(mint_token(w, WriteClass.ACTS), events, 2)
+    events = events + comes_up(w, d)
     monkeypatch.setattr(MB, "entry_for", real_entry_for)     # undone here, so a test may fold two fields (the spy would otherwise wrap itself)
     assert len(seen) == 1, "the field was fought once"
     phases, others = {}, {}
@@ -134,13 +136,12 @@ def test_two_policies_end_in_different_bands():
     from ..harness import field_scene as FS
     storm = FS.Policy("storm", march=lambda sight: "storm" if sight.season == 0 else None)
     besiege_then_storm = FS.Policy("besiege_then_storm", march=lambda sight: "besiege" if sight.season == 0 else "storm")
-    a, b, c = FS.play(0, storm, seasons=1), FS.play(0, besiege_then_storm, seasons=2), FS.play(1, storm, seasons=1)
+    # seed 1 for the pair: at seed 0 the duke who holds the town has marched off to storm another before the army comes up (v17 M.D7), so nobody defends it and nobody is hurt
+    a, b, c = FS.play(1, storm, seasons=1), FS.play(1, besiege_then_storm, seasons=2), FS.play(0, storm, seasons=1)
     assert a.bands and b.bands and c.bands, "each run drew a field or a siege"
     assert a.bands[0][1:] != b.bands[0][1:], f"season 0 is the policy's alone: storm and besiege drew the same band {a.bands[0]}"
     assert a.bands != b.bands, f"storm and besiege-then-storm ended in the same bands: {a.bands}"
-    # B98.53: recuperation ships on, so a field's loss lands on the unit rows of every cohort the army drew from and the SET of persons hurt is the same under both policies (all four); that policies differ is read
-    # on the bands above and on the world they leave (the hash), the persons hurt only being asserted to exist
-    assert a.hurt and b.hurt and a.hash != b.hash, f"storm and besiege-then-storm left the same world: hurt {sorted(a.hurt)}"
+    assert a.hurt and a.hurt != b.hurt and a.hash != b.hash, f"storm and besiege-then-storm hurt the same persons: {sorted(a.hurt)}"       # four against nobody: the invested town was found empty when it was stormed
     assert {a.kind, b.kind, c.kind} <= {"won", "lost", "drawn"}
     assert (c.bands, c.hurt) != (a.bands, a.hurt), "the same policy at two seeds drew the same field"
 
@@ -198,6 +199,7 @@ class _Captured:
             act = Act(id="m1", actor=self.actor, verb="march", payload={"subject": FS.TARGET}, via=via)
             events = d.resolve(mint_token(w, WriteClass.ACTS), [act], 2)
             self.events = events + d.encounter(mint_token(w, WriteClass.ACTS), events, 2, host=host)
+            self.events = self.events + comes_up(w, d, 2, host)
         finally:
             MB.entry_for = real_entry_for
         assert len(seen) == 1, "the march drew one field"

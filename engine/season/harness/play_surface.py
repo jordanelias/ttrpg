@@ -45,8 +45,9 @@ THE STDIO ENTRY POINT (GO.07e, `evidence/2026-12-14-state-of-the-union/godot_dec
 
     python -m engine.season.harness.play_surface --stdio --seed S --seasons K --seat P [--seat Q ...]
 
-is `serve`: JSON lines on stdout, one per deliberation of a seated person (`deliberation_message`: the `Situation` and `Offer` as `wire` of the dataclasses, each row with its `index`, and
-`canonical`'s digest of both), and one line back on stdin, `{"pick": [index, ...]}`; the last line out is `{"end": true, "content_hash": ...}`. It is `surface_trace`'s loop with the pick on the pipe.
+is `serve`: JSON lines on stdout, one line back on stdin for each, `surface_trace`'s loop with the player on the pipe. A line is a deliberation (`deliberation_message`: the `Situation` and `Offer` as `wire` of
+the dataclasses, each row with its `index`, and `canonical`'s digest of both; with his calendar, what he sent and why the days stopped, v17 M.D10), a stretch they run on through, or somebody come to ask him for a
+day; `serve` says what each is answered with. The last line out is `{"end": true, "content_hash": ...}`.
 
 THE SEAT'S IMPACT (v16 S-R04.c1.01) is `storybar.seat_impact(base, seat, control)`: two pick policies at one seat, the other persons' later acts compared on
 `storybar`'s `--remove` multiset, against a same-policy arm (must read 0) and a seatless arm (the same two policies at a person who holds no Office);
@@ -69,27 +70,31 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from dataclasses import dataclass, fields, is_dataclass
+from dataclasses import dataclass, fields, is_dataclass, replace
 from enum import Enum
 from typing import Any, Callable, MutableMapping, Mapping, Optional, Sequence
 
 from ..boot.chooser import Callback, Chooser, chooser, dispatching_chooser, seat_space, take_reversed
 from ..boot.realm import build_realm
 from ..data import goals as goals_data
+from ..data.days import LATER, LETTERS, NO, NO_END, REPLY, YES, stretch_days
 from ..data.geography import geography
 from ..data.requires import ISSUER_SEAT_KEY
-from ..data.rosters import PERSON_DIED
-from ..data.verbs import DEED_KINDS
+from ..data.rosters import APPROACH_DEFERRED, APPROACH_LAPSED, PERSON_DIED, SEEN_PREDICATE
+from ..data.verbs import CONCLUDED_KEY, CONCLUDED_RANK_KEY, DEED_KINDS, RECORD_REFERENT_KINDS, SAID_KEY, SAID_RANK_KEY, VERB_TABLE, act_key
+from ..decision.budget import Allowance
 from ..decision.choose import TERM_NAMES
 from ..decision.options import seat_of
 from ..decision.sheet import account, chronicle, creation_sheet, development_space, offer, situation, take_ranked
 from ..gaps import Forbidden
-from ..loop.driver import SeasonDriver, resolvable_verbs
+from ..loop.driver import SeasonDriver, _refusals, resolvable_verbs
+from ..loop.effects_migration import TURNED_BACK
+from ..loop.witness import LETTER_LAPSED
 from ..queries import faction_q, world_q
-from ..queries.person_q import HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, believed_holder, believed_holder_claim, content_kind, content_said, deed_doer_claims, deed_doers, dossier, holders_named, is_deed
+from ..queries.person_q import COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, believed_holder, believed_holder_claim, content_kind, content_said, deed_doer_claims, deed_doers, dossier, holders_named, is_deed
 from ..queries.world_q import continuations
 from ..state.attribution import actor_of
-from ..state.carriers import interior_of
+from ..state.carriers import interior_of, put_off, subject_of
 from ..state.ids import H, draw_factory
 from ..state.world import canonical, digest128
 
@@ -131,9 +136,9 @@ def carry_on(w: Any, overrides: MutableMapping[str, Callback], pid: str, last: S
 
 
 def creation_lines(w: Any) -> list:
-    """THE CREATION SHEET AS PRINTED LINES, one per person (`decision/sheet.py::creation_sheet`): the pick list `main` prints, here and in
-    `scenarios.main`, for a scenario with no default seat. Reads `w`, writes nothing."""
-    return [f"   {c.id} · {c.name} · holds {list(c.holdings)} · pursuits {dict(c.pursuits)}" for c in creation_sheet(w.persons.values())]
+    """THE CREATION SHEET AS PRINTED LINES, one per person who can be played (`decision/sheet.py::creation_sheet`, a crowd left out: it is offered nothing but to answer an order
+    sent to it): the pick list `main` prints, here and in `scenarios.main`, for a scenario with no default seat. Reads `w`, writes nothing."""
+    return [f"   {c.id} · {c.name} · holds {list(c.holdings)} · pursuits {dict(c.pursuits)}" for c in creation_sheet(w.persons.values()) if not c.cohort]
 
 
 def board(p: Any, fixtures: Any) -> list:
@@ -280,9 +285,9 @@ def seen_at(w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> tuple:
     tick), his `Situation` and his `Offer` over the `fx` and `draw` the chooser was built with, rows in the sheet's own order (`DevelopmentSheet.asked_index`). The one place
     the transcript and `surface_trace` read the two readers, so they cannot show different things. Reads `w`, writes nothing."""
     p = interior_of(w.persons[sheet.person_id], w.tick, w.fixtures.claim_decay())
-    v = sheet.view
+    v, allow = sheet.view, Allowance.of(sheet.budget, w.fixtures)
     return (p, situation(p, v, lambda: sheet.budget),
-            offer(p, v, w.fixtures, resolvable_verbs() if verbs is None else verbs, draw_factory(w.world_seed, lambda: w.tick), sheet.asked_index))
+            offer(p, v, w.fixtures, resolvable_verbs() if verbs is None else verbs, draw_factory(w.world_seed, lambda: w.tick), sheet.asked_index, allow.reach, allow.court))
 
 
 def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> list:
@@ -303,7 +308,7 @@ def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) ->
         seat = seat_of(p, c)                                                                                          # and the seat the act is exercised through (`Act.via`)
         lines.append(f"   [{i}] " + " ".join(x for x in (c.verb, c.subject or "", said, f"through {seat}" if seat else "") if x)
                      + (f" · for {r.occasion}" if r.occasion else "") + f" · {terms}"
-                     + (f" · believes {r.odds:.2f}" if r.odds is not None else "") + f" · cost {r.cost}")
+                     + (f" · believes {r.odds:.2f}" if r.odds is not None else "") + f" · {r.reach.form}, {r.reach.days} days")
     for x in off.withheld:
         lines.append(f"   withheld {x.verb} {x.subject if x.subject is not None else ''}".rstrip() + f" · unmet {x.unmet}")
     return lines
@@ -315,13 +320,13 @@ def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) ->
 
 @dataclass(frozen=True)
 class SurfaceRow:
-    """One deliberation of one seated person (a harness record: never in `World`, never hashed). `tick` and `lap` are the driver's (`SeasonDriver.lap`); `budget` his season
+    """One deliberation of one seated person (a harness record: never in `World`, never hashed). `tick` and `day` are the driver's (`SeasonDriver.day`, the first of the stretch he chose in); `budget` his season
     remainder; `questions` the ids of `View.questions` in the order carried (`attention_key`'s); `rows` the length of the offer he was handed; `digest` the blake2b-128 hex of
     `canonical` (GO-07's encoding) over `(asked, kept)`: `asked` is `Situation.asked` as `(question id, source, about, his claim's id or None)` per row, and `kept` is, for
     each row of the `Offer` the pick took in the order it took them, `(verb, subject, sorted operands, occasion, terms, odds)`. With the control pick (`take_ranked`) `kept` is
     the whole offer in `make_ranker`'s order."""
     tick: int
-    lap: int
+    day: int
     person: str
     budget: int
     questions: tuple
@@ -330,13 +335,15 @@ class SurfaceRow:
 
 
 def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[[Any], Sequence[int]] = take_ranked,
-                  on_build: Optional[Callable[[Any], None]] = None) -> tuple:
+                  on_build: Optional[Callable[[Any], None]] = None, on_drive: Optional[Callable[[SeasonDriver], None]] = None,
+                  answer: Optional[Callable[[Any, Any, Any], Optional[str]]] = None) -> tuple:
     """Seat each of `seats` on `development_space(..., pick)` (default `take_ranked`, the control: the run is then the automated run, its hash the plain run's) over
     `build_realm(seed)` for `seasons` seasons, and record one `SurfaceRow` per deliberation of a seated person, in the order they happened. It forms nothing and ranks
     nothing: the rows are the `Offer` and `Situation` `seen_at` reads (`decision/sheet.py`'s readers) and the encoder is `state/world.py::canonical`, the one the world hash uses.
     `pick` is what a seated person takes; it sees the sheet only, and the digest is of the rows it keeps, so a pick that keeps fewer rows than `take_ranked` moves the
-    digest and not the hash (`World.content_hash` folds no offer). `on_build(w)` is handed the built world before any season, as `scenarios.run`'s is, for the caller that reads
-    `w.content_hash()` afterwards. A seat the world does not hold is refused (`Forbidden`)."""
+    digest; it is also what the seat means to do, packed as such, so the run may move with it. `on_build(w)` is handed the built world before any season, as `scenarios.run`'s is, for the caller that reads
+    `w.content_hash()` afterwards, and `on_drive(d)` its driver, for the one that reads the day. `answer(p, v, act)` is what a seated person says to whoever comes to them to do `act`
+    (v17 M.D3), `None` where it is left to what they would say of themselves. A seat the world does not hold is refused (`Forbidden`)."""
     w = build_realm(seed)
     if on_build is not None:
         on_build(w)
@@ -354,15 +361,290 @@ def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[
         asked = tuple((a.question.id, a.question.source, a.question.about, None if a.claim is None else a.claim.id) for a in s.asked)
         kept = tuple((r.candidate.verb, r.candidate.subject, tuple(sorted(r.candidate.operands.items())), r.occasion, tuple(r.terms), r.odds)
                      for r in (off.rows[i] for i in taken))
-        rows.append(SurfaceRow(w.tick, d.lap, sheet.person_id, sheet.budget, tuple(q.id for q in sheet.view.questions), len(sheet.candidates),
+        rows.append(SurfaceRow(w.tick, d.day, sheet.person_id, sheet.budget, tuple(q.id for q in sheet.view.questions), len(sheet.candidates),
                                digest128(canonical((asked, kept)))))
         return taken
 
     space = seat_space(w, seated, verbs)
-    choose = dispatching_chooser(chooser(w, verbs=verbs), {pid: space for pid in seats})
+    auto = chooser(w, verbs=verbs)
+    if answer is not None:
+        space.answer = lambda p, v, act: answer(p, v, act) or auto.answer(p, v, act)
+    if on_drive is not None:
+        on_drive(d)
+    choose = dispatching_chooser(auto, {pid: space for pid in seats})
     for _ in range(seasons):
         d.season(choose, None, contest_max_depth=w.fixtures.get("contest_max_depth"))
     return tuple(rows)
+
+
+# ---------------------------------------------------------------------------------------------------
+# THE PLAYER'S PLAN AND CALENDAR (v17 M.D10) -- the player's own notebook, kept here and not on the world: nothing in play reads a plan, and choosing writes nothing.
+# ---------------------------------------------------------------------------------------------------
+
+#: How much a calendar row binds him: `FIRM` has begun or is promised, `ASKED` is sent and unanswered, `OWN` is his own intention, his to change until it begins.
+FIRM, ASKED, OWN = "firm", "asked", "own"
+#: What became of a pick (v17 SEAT/1). `RAN` covers an attempt made and lost: `why` names its band.
+RAN, WAITED, REFUSED, GONE = "ran", "waited", "refused", "gone"
+#: Why a pick waits: his long work holds him, a day is set, it is an order he has sent word will wait, this offer does not hold it, or it did not begin in the stretch (no room
+#: left, or he had done it this season). `BROKEN_OFF` is why one he had begun or had a day for is `GONE` with nothing said of how it came out, `DIED` why one he never saw the end of is.
+UNDER_WAY, BOOKED, PUT_BY, NOT_OFFERED, NOT_BEGUN, BROKEN_OFF = "under_way", "booked", "put_off", "not_offered", "not_begun", "broken_off"
+DIED = "died"
+#: Why the days stop for him. There is no sixth: an empty plan is not a reason.
+BEGINS, ASKS, BROKEN, FORCE, SEASON = "something of his begins", "something asks an answer", "something can no longer happen", "force was used on him", "a season opens"
+#: The classes of paper that ask an answer of whoever they are addressed to (an order, a challenge).
+ANSWERED_CLASSES = frozenset(f"Record.{k}" for k in RECORD_REFERENT_KINDS)
+#: WITNESS's own Event, which ties a claim to the Event it came from, and MATTER's, a paper's last term running out.
+DEPOSITED, RAN_OUT = "claim.deposited", "term.matured"
+
+
+@dataclass(frozen=True)
+class Kept:
+    """What the surface keeps for one seated person from one stretch to the next (a harness record: never in `World`, never hashed). `noted` fills it, from what is his alone."""
+    now: tuple = ()             # `(season, first day, last day)` of the stretch that is opening
+    picks: tuple = ()           # `plan_key`s, what he means to do and has not begun, in his order
+    gone: tuple = ()            # those of `picks` that can no longer happen: he has heard that someone or something they are about is no more
+    turned: tuple = ()          # what he meant to do and was turned away from since the last opening: the rules refused it, or whoever he went to said no
+    asks: tuple = ()            # what waits on his answer: `("order", the paper)`, `("reply", whom, the matter)`
+    booked: tuple = ()          # his meetings to come: `(when, days, the other, verb, the matter)`
+    called: tuple = ()          # the courts to come that he was called to, has heard of and will be at (`world_q.courts_of`): `(when, the room, the claim he knows it by)`
+    sent: tuple = ()            # `Sent`, what he has written
+    struck: tuple = ()          # of the claims new to him, those of what somebody did to him by force (`VerbRow.how`), one an Event
+    folded: int = 0             # how much of the log his own acts have been read from
+    known: frozenset = frozenset()      # the ids of the claims he held
+    watch: tuple = ()           # `plan_key`s he picked that have not ended: in `picks`, under way, or with a day set
+    ended: tuple = ()           # `fate_row`s of those that have ended and that he has not been told
+    waiting: tuple = ()         # `fate_row`s of those of `watch` that had not ended at this opening, with why
+    so_far: tuple = ()          # `(plan_key, outcomes)` of those of `watch` that his acts have already said something of and that are still held up
+    acted: frozenset = frozenset()      # the ids of his acts the log has already shown: what it says of one of them later (a term running out) is no news of a new pick
+    live: frozenset = frozenset()       # the ids of those of them that were still to end: under way, or with a day set
+
+
+@dataclass(frozen=True)
+class Sent:
+    """One piece he wrote: `paper` is the Record it made, `None` where it made none."""
+    act: str
+    verb: str
+    form: str
+    to: Optional[str]
+    subject: Optional[str]
+    when: tuple
+    paper: Optional[str]
+
+
+def plan_key(verb: str, subject: Any, operands: Any) -> tuple:
+    """`(verb, key, whom or what it is about)`: what makes a kept pick and a row of a later offer, or the act it became, one thing (`data/verbs.py::act_key`). What is
+    said or concluded is named by what it says and not by its place among what he might say, which moves as he learns more."""
+    ops = operands if isinstance(operands, dict) else {}
+    said = ops.get(SAID_KEY)
+    what = (*((said.subject, said.predicate, str(said.value)) if said is not None else ()), *((str(ops[CONCLUDED_KEY]),) if ops.get(CONCLUDED_KEY) is not None else ()))
+    key = act_key(verb, subject, {k: v for k, v in ops.items() if k not in (SAID_RANK_KEY, CONCLUDED_RANK_KEY)})
+    return verb, "=".join((key, *what)), tuple(x for x in (subject, ops.get("to")) if isinstance(x, str) and x)
+
+
+def fate_row(key: tuple, fate: str, **why: Any) -> dict:
+    """What became of one pick, as data: `key` is its `plan_key`."""
+    verb, operand, about = key
+    return {"verb": verb, "key": operand, "about": about, "fate": fate, "why": why}
+
+
+def answers_him(r: Any) -> Optional[tuple]:
+    """What a row of an offer answers, as `Kept.asks` carries it: an order or challenge addressed to him, or a first reply to whoever wrote. `None` where it answers nothing."""
+    if VERB_TABLE[r.candidate.verb].referent_class in ANSWERED_CLASSES:
+        return "order", r.candidate.subject
+    if r.reach.form == REPLY:
+        return "reply", r.reach.other, r.candidate.subject
+    return None
+
+
+def _outcome(a: Any, e: Any) -> Optional[dict]:
+    """What one Event of his own act says of it, `None` where it is no outcome of the act (a mark it left). Of a letter only that it was refused: what came of one he sent is his
+    to hear (`sent_rows`), though the resolver has it at once. `noted` adds `heard`, what reached him from that Event."""
+    row, turns_away = VERB_TABLE[a.verb], e.kind in _refusals(a.verb)
+    if not turns_away and e.kind not in (*(row.emits or ()), *row.draw_kinds, *row.access_kinds, TURNED_BACK):      # a lost draw is on neither list (`data/verbs.py`)
+        return None
+    o = {"act": a.id, "event": e.id, "kind": e.kind, "degree": e.degree, "refused": turns_away and e.degree is None}   # a refusal kind AT a band is a contest he made and lost (`loop/driver.py`)
+    if put_off(a.payload):
+        o.update(refused=False, put_off=True)
+    elif not o["refused"] and a.form in LETTERS:
+        o.update(kind=None, degree=None)
+    return o
+
+
+def _ended(key: tuple, got: list) -> Optional[dict]:
+    """The row of a pick from the outcomes its own acts have had, `None` where they end nothing (another day set). An order put off is told once, as waiting: it is his to answer
+    and no longer his plan. One refusal at no band settles an act
+    (`loop/driver.py`'s reading): what else it said, a march declared before its road was found shut, does not make it one that ran."""
+    no = [o for o in got if o["refused"] and o["kind"] != APPROACH_DEFERRED]
+    shut = {o["act"] for o in no}
+    done = [o for o in got if not o["refused"] and not o.get("put_off") and o["act"] not in shut]
+    if done:
+        return fate_row(key, RAN, outcomes=tuple({(o["kind"], o["degree"]): {"kind": o["kind"], "degree": o["degree"]} for o in done if o["kind"]}.values()))
+    if no:
+        return fate_row(key, GONE if all(o["kind"] == APPROACH_LAPSED for o in no) else REFUSED,
+                        outcomes=tuple({o["kind"]: {"kind": o["kind"], "heard": o["heard"]} for o in no}.values()))
+    if any(o.get("put_off") for o in got):
+        return fate_row(key, WAITED, reason=PUT_BY)
+    return None
+
+
+def noted(w: Any, p: Any, off: Any, kept: Kept, now: tuple) -> Kept:
+    """HIS NOTEBOOK BROUGHT UP TO THIS OPENING, the one place the host reads the world for it, and it reads only what is his: his own acts and what they were done on, his bookings, the
+    offer he is shown, and the courts he has heard he is called to. `off` is that offer (`None` at the run's end, where there is none); `now` is the stretch. What he has begun, or has a day set for, is a plan no longer."""
+    sent, begun, turned, blows, struck, ledger = list(kept.sent), set(), {}, set(), {}, {c.id for c in p.ledger}
+    watch = tuple(dict.fromkeys((*kept.watch, *kept.picks)))
+    got: dict = {k: list(v) for k, v in kept.so_far}    # a watched pick -> what its acts' Events have said
+    known = {s.act for s in sent}
+    heard: dict = {}                                    # an Event -> what reached him from it, `(subject, predicate, value)` each
+    held_claims = {c.id: c for c in p.ledger}
+    acted: set = set()                                  # his acts this reading of the log shows
+    for e in w.log[kept.folded:]:
+        if e.kind == DEPOSITED:
+            for c in (c for s in e.changes if (c := held_claims.get(s.subject)) is not None and c.predicate != SEEN_PREDICATE):      # who was seen there is no reason
+                heard.setdefault(e.causes[0], []).append((c.subject, c.predicate, c.value))
+            if e.causes[0] in blows:                        # what he holds of it names whoever did it, so it is known for his by the deed and not by its subject
+                struck.update((e.causes[0], s.subject) for s in e.changes if s.subject in ledger and e.causes[0] not in struck)
+            continue
+        a = w.acts.get(e.causes[0]) if e.causes else None
+        if a is None or a.actor != p.id:
+            if a is not None and VERB_TABLE[a.verb].how == "force" and world_q.other_party(w, a.verb, a.payload) == p.id and e.kind not in (VERB_TABLE[a.verb].emits_on_refusal or ()):
+                blows.add(e.id)
+            continue
+        if a.id in kept.acted and a.id not in kept.live:    # an act that had ended, spoken of again
+            continue
+        acted.add(a.id)
+        key = plan_key(a.verb, subject_of(a), a.payload)
+        begun.add(key)
+        if key in watch and (o := _outcome(a, e)) is not None:
+            got.setdefault(key, []).append(o)
+        if key in kept.picks and e.degree is None and e.kind in _refusals(a.verb) and e.kind not in (APPROACH_DEFERRED, APPROACH_LAPSED):
+            turned[key] = None
+        if a.form in LETTERS:
+            paper = next((s.subject for s in e.changes if s.subject in w.records), None)
+            if a.id not in known:
+                known.add(a.id)
+                sent.append(Sent(a.id, a.verb, a.form, a.sent_to, subject_of(a), (e.emitted_at, a.day), paper))
+    held = [p.under_way.act] if p.under_way is not None else []
+    mine = [b for b in w.booked if p.id in (b["asker"], b["asked"])]
+    held_up = {plan_key(a.verb, subject_of(a), a.payload): fate_row(plan_key(a.verb, subject_of(a), a.payload), WAITED, reason=UNDER_WAY, begins=p.under_way.begun,
+                                                                    until=None if p.under_way.until == NO_END else p.under_way.until) for a in held}
+    for b in mine:
+        for a in b["acts"] if b["asker"] == p.id else ():
+            k = plan_key(a.verb, subject_of(a), a.payload)
+            held_up[k] = fate_row(k, WAITED, reason=BOOKED, begins=(b["season"], b["day"]), days=b["days"], other=b["asked"])
+    live = frozenset(a.id for a in (*held, *(a for b in mine if b["asker"] == p.id for a in b["acts"])))
+    begun |= held_up.keys()
+    picks = tuple(k for k in kept.picks if k not in begun)
+    rows = () if off is None else off.rows
+    open_now = {plan_key(r.candidate.verb, r.candidate.subject, r.candidate.operands) for r in rows}
+    asks = [x for r in rows if (x := answers_him(r)) is not None]
+    booked = tuple(((b["season"], b["day"]), b["days"], b["asked"] if b["asker"] == p.id else b["asker"], b["acts"][0].verb, subject_of(b["acts"][0])) for b in mine)
+    called = tuple((when, w.dates[did]["venue"], next(c.id for c in p.ledger if c.subject == did and c.predicate == world_q.SCHEDULED_KIND)) for did, when in world_q.courts_of(w, p))
+    # An offer is formed on what is asked of him, so a pick may be missing from one and be in the next: it is past doing only where, by the newest he has heard, what it is about is no more.
+    # `exists:<class>` is also what a refusal reads of the wrong kind of thing (a Record of a person's id), which says nothing of whether it stands.
+    stands: dict = {}                                   # what is no more, by the claim that says so; `None` for what he has newest heard stands
+    for c in sorted((c for c in p.ledger if c.subject != p.id and (c.predicate == PERSON_DIED or (c.predicate.startswith("exists:") and w.class_of(c.subject) in (None, c.predicate[7:])))),
+                    key=lambda c: (c.when, c.lap)):
+        stands[c.subject] = None if c.predicate != PERSON_DIED and bool(c.value) else c
+    gone = tuple(k for k in picks if k not in open_now and any(stands.get(x) is not None for x in k[2]))
+    ended, waiting, still = list(kept.ended), [], []
+    for o in (o for rows_of in got.values() for o in rows_of):
+        o["heard"] = o.get("heard") or tuple(heard.get(o["event"], ()))
+    for k in watch:
+        row = None if k in held_up else _ended(k, got.get(k, []))
+        if row is None and k not in held_up and k not in picks:     # begun or booked, and nothing holds it now: broken off with no word of an end
+            row = fate_row(k, GONE, reason=BROKEN_OFF)
+        if row is not None:
+            ended.append(row)
+        elif k in gone:                                 # still his plan (`calendar_rows` shows it as impossible), and told once
+            if k not in kept.gone:
+                why = next(stands[x] for x in k[2] if stands.get(x) is not None)
+                ended.append(fate_row(k, GONE, claim=why.id, says=why.predicate, about=why.subject))
+            still.append(k)
+        else:
+            still.append(k)
+            waiting.append(held_up.get(k) or fate_row(k, WAITED, reason=NOT_OFFERED if off is not None and k not in open_now else NOT_BEGUN))
+    return replace(kept, acted=kept.acted | acted, live=live, so_far=tuple((k, tuple(got[k])) for k in still if k in got), watch=tuple(still), ended=tuple(ended), waiting=tuple(waiting), now=now, picks=picks, gone=gone, turned=tuple(turned), asks=tuple(dict.fromkeys(asks)),
+                   booked=tuple(sorted(booked)), called=tuple(sorted(called)), sent=tuple(sent), struck=tuple(struck.values()), folded=len(w.log),
+                   known=frozenset(c.id for c in p.ledger))
+
+
+def fates(kept: Kept) -> tuple:
+    """WHAT BECAME OF WHAT HE CHOSE, AS FAR AS HE HAS NOT BEEN TOLD: what has ended, then what still waits."""
+    return (*kept.ended, *kept.waiting)
+
+
+def fold_page(w: Any, off: Any) -> dict:
+    """HIS OFFER AS A PAGE, over row indices and dropping none: `answers` are the rows that answer something (`answers_him`), and `folds` the rest, one a person, place or other thing
+    they are about, in the offer's order. A client may pick any index in either."""
+    answers, folds, persons = [], {}, {}
+    for i, r in enumerate(off.rows):
+        if answers_him(r) is not None:
+            answers.append(i)
+            continue
+        ops = r.candidate.operands
+        named = tuple(x for x in (r.reach.other, ops.get("to"), ops.get("dest"), r.candidate.subject) if isinstance(x, str) and x)
+        for x in named:
+            if x not in persons:
+                persons[x] = is_person(w, x)        # living or dead: a death he has not heard of moves no row
+        by, about = (next((("person", x) for x in named if persons[x]), None)
+                     or next((("place", x) for x in named if w.class_of(x) in ("Rung", "Site")), None)
+                     or ("thing", r.candidate.subject))
+        folds.setdefault((by, about), []).append(i)
+    return {"answers": answers, "folds": [{"by": by, "id": about, "rows": rows} for (by, about), rows in folds.items()]}
+
+
+def last_word(p: Any, s: Sent) -> Any:
+    """The newest claim in his ledger that is word of what he sent: of the paper it made, of what the one he wrote to has said of the matter since, or that it found its reader dead.
+    That its paper ran out is word only where there is no other. `None` where he has heard nothing. Never the truth, only what has reached him."""
+    since = [c for c in p.ledger if (c.when, c.lap) >= s.when and c.doer != p.id and c.predicate != SEEN_PREDICATE and not c.predicate.startswith("content:")]
+    of_it = [c for c in since if (s.paper is not None and c.subject == s.paper) or (c.teller is not None and c.teller == s.to and c.subject == s.subject)
+             or (c.predicate == LETTER_LAPSED and c.subject == s.to)]
+    return max(of_it, key=lambda c: (c.predicate != RAN_OUT, c.when, c.lap), default=None)
+
+
+def sent_rows(p: Any, kept: Kept) -> tuple:
+    """WHAT HE SENT AND THE LAST WORD HE HAS OF IT, one row a piece, the newest last. `word` is `None` where no word has come."""
+    out = []
+    for s in kept.sent:
+        c = last_word(p, s)
+        out.append({"act": s.act, "verb": s.verb, "form": s.form, "to": s.to, "subject": s.subject, "sent": s.when,
+                    "word": None if c is None else {"claim": c.id, "says": c.predicate, "when": (c.when, c.lap)}})
+    return tuple(out)
+
+
+def calendar_rows(p: Any, kept: Kept) -> tuple:
+    """HIS ONE CALENDAR: each row says how it binds him (`FIRM`, `ASKED`, `OWN`), what it is, from when until when (`None` where no day is set), and with or to whom. Every row is of his own
+    state, his own bookings and letters, a claim he holds, or his own picks."""
+    out = []
+    if p.under_way is not None:
+        u = p.under_way
+        out.append({"mark": FIRM, "what": u.act.verb, "subject": subject_of(u.act), "with": None, "from": u.begun, "until": None if u.until == NO_END else u.until})
+    out += [{"mark": FIRM, "what": verb, "subject": about, "with": other, "from": when, "until": (when[0], when[1] + days - 1)} for when, days, other, verb, about in kept.booked]
+    out += [{"mark": FIRM, "what": "sitting", "subject": venue, "with": None, "from": when, "until": (when[0], when[1] + world_q.COURT_DAYS - 1), "claim": claim} for when, venue, claim in kept.called]
+    out += [{"mark": ASKED, "what": r["verb"], "subject": r["subject"], "with": r["to"], "from": r["sent"], "until": None} for r in sent_rows(p, kept) if r["word"] is None]
+    out += [{"mark": OWN, "what": verb, "subject": key, "with": None, "from": None, "until": None, "possible": k not in kept.gone} for k in kept.picks for verb, key, _about in (k,)]
+    return tuple(out)
+
+
+def stop_reasons(p: Any, kept: Kept, since: Optional[Kept]) -> tuple:
+    """WHY THE DAYS STOP FOR HIM AT THIS OPENING, `(reason, what)` each, `()` where they run on. `since` is his notebook at the opening before (`None`: there was none).
+    An order obeyed, or tried and failed, is word on his list and stops nothing; one refused, or run out unanswered, stops him."""
+    season, first, last = kept.now
+    out = [] if since is not None and since.now[0] == season else [(SEASON, season)]
+    out += [(BEGINS, x) for x in (*kept.booked, *kept.called) if (season, first) <= x[0] <= (season, last)]
+    out += [(ASKS, x) for x in kept.asks if since is None or x not in since.asks]
+    out += [(BROKEN, x) for x in (*kept.turned, *(x for x in kept.gone if since is None or x not in since.gone))]
+    out += [(FORCE, x) for x in kept.struck]
+    papers = {s.paper for s in kept.sent if s.paper is not None}
+    ran_out = {c.id for s in kept.sent if (c := last_word(p, s)) is not None and c.predicate == RAN_OUT}
+    parties = {p.id, *(x[2] for x in (since.booked if since is not None else ()))}
+    for c in p.ledger:
+        if since is not None and c.id in since.known:
+            continue
+        if ((c.predicate == APPROACH_LAPSED and c.subject in parties) or c.predicate == LETTER_LAPSED        # a lapse is told him as his own doing where it was he who asked
+                or (c.predicate == COMPLIANCE_WITHHELD and c.subject in papers and c.doer != p.id) or c.id in ran_out):
+            out.append((BROKEN, c.id))
+    return tuple(out)
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -390,11 +672,12 @@ def wire(v: Any) -> Any:
     raise TypeError(f"no wire encoding for a {type(v).__module__}.{type(v).__qualname__} ({v!r}); `wire` follows `state/world.py::canonical`'s table")
 
 
-def deliberation_message(n: int, w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> dict:
+def deliberation_message(n: int, w: Any, sheet: Any, verbs: Optional[frozenset] = None, seen: Optional[tuple] = None) -> dict:
     """The line the process writes at one deliberation of a seated person: `{"deliberation": n, "tick", "person", "situation", "offer", "digest"}`. `situation` and `offer` are `wire` of the
     `Situation` and `Offer` `seen_at` reads (the transcript's and `surface_trace`'s one pair of readers); each `offer.rows` entry also carries its `index`, the number a pick names (the
-    sheet's own order). `digest` is the blake2b-128 hex of `canonical` over the wired pair, so a client that re-encodes what it received can see it is the offer the oracle formed."""
-    _, s, off = seen_at(w, sheet, verbs)
+    sheet's own order). `digest` is the blake2b-128 hex of `canonical` over the wired pair, so a client that re-encodes what it received can see it is the offer the oracle formed. `seen` is
+    `seen_at`'s answer where the caller has it."""
+    _, s, off = seen_at(w, sheet, verbs) if seen is None else seen
     pair = wire((s, off))
     offered = dict(pair[1], rows=[{"index": i, **r} for i, r in enumerate(pair[1]["rows"])])
     return {"deliberation": n, "tick": w.tick, "person": sheet.person_id, "situation": pair[0], "offer": offered,
@@ -406,46 +689,115 @@ class PickRefused(Forbidden):
 
 
 def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: Any = None) -> Optional[str]:
-    """Run `surface_trace(seed, seasons, seats, pick)` with the pick on a pipe: for each deliberation of a seated person write one JSON line (`deliberation_message`) to `wout` and read one
-    from `rin`, `{"pick": [row index, ...]}` in the order he would spend his budget (`[]` takes nothing), the `pick(sheet)` of `development_space`, which refuses an index outside the offer or
-    repeated as it always does. The run ends with `{"end": true, "content_hash", "seasons", "tick", "deliberations"}`; `content_hash` is the realm's, so a client that always sends every
-    index in order reaches `take_ranked`'s. A refusal (`PickRefused`: a reply that is no pick, a repeated or out-of-range index, or an input that ends first; or a seat the realm does not hold) ends the run with `{"refused": reason}` and returns `None`;
-    any other engine `Forbidden` propagates as the defect it is. Returns the hash."""
+    """Run `surface_trace(seed, seasons, seats, pick)` with the player on a pipe, one JSON line out and one back each time.
+
+    WHERE THE DAYS STOP (v17 M.D10): at a stretch's opening with a reason (`stop_reasons`), or one he asked to be stopped at, `deliberation_message` goes out with `stretch` (which of how
+    many, and their days: a stretch is folded whole, so what he sends is answered at the next one at the soonest), `why`, `calendar`, `sent`, `kept`, the rows his kept picks match, in his order, `fates`
+    (what became of what he chose, `noted`: each `ran`, `waited`, `refused` or `gone`, with why; a thing that is over is told once), `page` (`fold_page`), `account` (the claims of his not yet sent him) and `sheet`
+    (his creation sheet). The reply is
+    `{"pick": [row index, ...]}` in the order he would spend his budget (`[]` takes nothing and drops his plan; any other takes the place of what `kept` showed, and leaves what this offer did not hold); with no `pick` his plan stands. `"halt": true` beside it stops him at his next opening whatever happens.
+    He is not stopped on a road, nor where nothing at all is asked of him (`View.question` is `None`): there he chooses nothing, and what would have stopped him does at the next opening.
+    WHERE THEY RUN ON: `{"runs_on": {...}}`, and his kept picks are taken, or nothing where there are none. The reply is `{}`, or `{"halt": true}`: he is stopped here and asked.
+    WHERE SOMEBODY COMES TO HIM (v17 M.D3): `{"approach": {...}}`, and the reply is `{"answer": "yes" | "no" | "later"}`, or `null` for what he would say of himself.
+    What is under way goes on whatever he replies: a halt undoes nothing.
+
+    The run ends with `{"end": true, "content_hash", "seasons", "tick", "deliberations", "fates", "account"}` (both by seated person, the last stretch's included); `content_hash` is the realm's, so a client that halts always, sends every index in order and answers
+    `null` reaches `take_ranked`'s. A refusal (`PickRefused`: a reply that is none, a repeated or out-of-range index, or an input that ends first; or a seat the realm does not hold) ends the run with
+    `{"refused": reason}` and returns `None`; any other engine `Forbidden` propagates as the defect it is. Returns the hash."""
     rin, wout = sys.stdin if rin is None else rin, sys.stdout if wout is None else wout
     built: list = []
+    drivers: list = []
     count = [0]
     verbs = resolvable_verbs()          # once: `seen_at` would scan the verb table on every deliberation
+    books: dict = {}                    # person -> his `Kept` at his last opening
+    sent_claims: dict = {}              # person -> the ids of the claims sent him as his account
+    people: dict = {}                   # person -> himself, held past his death so the end line can say what became of his last picks
+    halted: set = set()                 # who asked to be stopped at his next opening
 
-    def emit(msg: dict) -> None:
+    def ask(msg: dict, needs: str) -> Mapping:
         wout.write(json.dumps(msg, separators=(",", ":"), allow_nan=False) + "\n")
         wout.flush()
-
-    def pick(sheet: Any) -> Sequence[int]:
-        count[0] += 1
-        emit(deliberation_message(count[0], built[0], sheet, verbs))
         line = rin.readline()
         try:
             reply = json.loads(line)
-            chosen = reply["pick"]
-            if not isinstance(chosen, list) or not all(type(i) is int for i in chosen):
-                raise ValueError(f"`pick` is not a list of row indices: {chosen!r}")
-            if len(set(chosen)) != len(chosen) or not all(0 <= i < len(sheet.candidates) for i in chosen):
-                raise ValueError(f"`pick` repeats a row or names one the offer ({len(sheet.candidates)} rows) does not hold: {chosen!r}")
-        except (ValueError, KeyError, TypeError) as e:
-            raise PickRefused(f"deliberation {count[0]}: no pick came back ({line.strip()!r}: {e})", "harness/play_surface.py::serve",
-                            needs='one JSON line `{"pick": [row index, ...]}` per deliberation', law="GO.07e -- one pick in for each deliberation out") from None
+            if not isinstance(reply, dict) or not isinstance(reply.get("halt", False), bool):
+                raise ValueError("a reply is an object, and its `halt` true or false")
+            return reply
+        except ValueError as e:
+            raise refused(line.strip(), e, needs) from None
+
+    def refused(said: Any, e: Any, needs: str) -> PickRefused:
+        return PickRefused(f"deliberation {count[0]}: no answer came back ({said!r}: {e})", "harness/play_surface.py::serve", needs=needs, law="GO.07e -- one line in for each line out")
+
+    def pick(sheet: Any) -> Sequence[int]:
+        w, d, pid = built[0], drivers[0], sheet.person_id
+        seen = seen_at(w, sheet, verbs)
+        p, off = w.persons[pid], seen[2]            # the person, for what he is in the middle of, which `PersonInterior` does not carry
+        first, last = stretch_days(w.fixtures, d.lap)
+        people[pid] = p
+        before = books.get(pid)
+        kept = noted(w, p, off, before or Kept(), (w.tick, first, last))
+        why = stop_reasons(p, kept, before)
+        at: dict = {}
+        for i, r in enumerate(off.rows):
+            at.setdefault(plan_key(r.candidate.verb, r.candidate.subject, r.candidate.operands), i)
+        mine = [at[k] for k in kept.picks if k in at]
+        books[pid] = kept
+        halt = pid in halted
+        halted.discard(pid)
+        stretch = {"season": w.tick, "stretch": d.lap + 1, "of": int(w.fixtures.get("season_laps")), "days": [first, last]}
+        if not why and not halt and not ask({"runs_on": {"person": pid, **stretch, "kept": mine}}, '`{}` or `{"halt": true}`').get("halt"):
+            return mine
+        count[0] += 1
+        needs = 'one JSON line `{"pick": [row index, ...]}` per deliberation'
+        told = sent_claims.setdefault(pid, set())
+        news = tuple(r for r in account(seen[0], (), sheet.view, w.fixtures) if r.claim.id not in told)      # his claims as faded at this tick
+        reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "why": wire(why), "calendar": wire(calendar_rows(p, kept)),
+                     "sent": wire(sent_rows(p, kept)), "kept": mine, "fates": wire(fates(kept)), "page": fold_page(w, off),
+                     "account": wire(news), "sheet": wire(creation_sheet((w.persons[pid],))[0])}, needs)
+        told.update(r.claim.id for r in news)
+        books[pid] = kept = replace(kept, ended=())
+        if reply.get("halt"):
+            halted.add(pid)
+        if "pick" not in reply:
+            return mine
+        chosen = reply["pick"]
+        if not isinstance(chosen, list) or not all(type(i) is int for i in chosen):
+            raise refused(reply, "`pick` is not a list of row indices", needs)
+        if len(set(chosen)) != len(chosen) or not all(0 <= i < len(sheet.candidates) for i in chosen):
+            raise refused(reply, f"`pick` repeats a row or names one the offer ({len(sheet.candidates)} rows) does not hold", needs)
+        rows = [plan_key(c.verb, c.subject, c.operands) for c in (off.rows[i].candidate for i in chosen)]
+        waits = [k for k in kept.picks if chosen and k not in at and k not in kept.gone]            # what this offer does not hold he had no way to pick again
+        watch = (*rows, *(k for k in kept.watch if k not in kept.picks), *waits)        # a plan he saw and did not pick again is dropped
+        books[pid] = replace(kept, picks=tuple(dict.fromkeys((*rows, *waits))), gone=(), watch=tuple(dict.fromkeys(watch)))
         return chosen
 
+    def answer(p: Any, v: Any, act: Any) -> Optional[str]:
+        said = ask({"approach": {"person": p.id, "from": act.actor, "verb": act.verb, "subject": subject_of(act), "season": built[0].tick, "day": act.day}},
+                   '`{"answer": "yes" | "no" | "later" | null}`').get("answer")
+        if said not in (YES, NO, LATER, None):
+            raise refused(said, "no such answer", '`{"answer": "yes" | "no" | "later" | null}`')
+        return said
+
     try:
-        surface_trace(seed, seasons, seats, pick=pick, on_build=built.append)
+        surface_trace(seed, seasons, seats, pick=pick, on_build=built.append, on_drive=drivers.append, answer=answer)
     except Forbidden as e:
         if not isinstance(e, PickRefused) and e.where != "harness/play_surface.py::surface_trace":
             raise                  # an engine refusal no `refusal_of` caught is a defect (gaps.py): it propagates, it is not the client's pick
-        emit({"refused": str(e)})
-        return None
-    h = built[0].content_hash()
-    emit({"end": True, "content_hash": h, "seasons": seasons, "tick": built[0].tick, "deliberations": count[0]})
-    return h
+        out = {"refused": str(e)}
+    else:
+        w = built[0]
+        last = {pid: noted(w, w.persons.get(pid, people[pid]), None, k, k.now) for pid, k in books.items()}      # what the last stretch did with what he chose
+        for pid, k in last.items():
+            if pid not in w.persons:                # nothing of a dead man's is still to come
+                last[pid] = replace(k, waiting=(), ended=(*k.ended, *(fate_row(x, GONE, reason=DIED) for x in k.watch if x not in k.gone)))
+        out = {"end": True, "content_hash": w.content_hash(), "seasons": seasons, "tick": w.tick, "deliberations": count[0],
+               "fates": {pid: wire(fates(k)) for pid, k in last.items()},
+               "account": {pid: wire(tuple(r for r in account(interior_of(w.persons.get(pid, people[pid]), w.tick, w.fixtures.claim_decay()), (), None, w.fixtures)
+                                           if r.claim.id not in sent_claims[pid])) for pid in last}}
+    wout.write(json.dumps(out, separators=(",", ":"), allow_nan=False) + "\n")
+    wout.flush()
+    return out.get("content_hash")
 
 
 def faction_line(w: Any, pid: Optional[str]) -> Optional[str]:

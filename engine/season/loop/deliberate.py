@@ -37,15 +37,17 @@ Tenure read here is already homed -- and builds the per-person question projecti
 from __future__ import annotations
 from ..decision import standing_of
 from ..gaps import InstrumentDefect
-from ..state.carriers import Scene, Sensation, subject_of as _subject_of
+from ..state.carriers import Asked, Scene, Sensation, subject_of as _subject_of
 from ..state.ids import H
 
+from copy import deepcopy
+from dataclasses import replace
 from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
-from ..data import rosters
-from ..data.rosters import ABSENT_PREDICATE, HEAD_SEATS, SEASONS_OF_YEAR
-from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key
+from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, HEAD_SEATS, JOURNEY_VERBS, SEASONS_OF_YEAR
+from ..data.days import LATER, LETTERS, MET, NO, REPLY, SITTING, WORK, WROTE, YES, season_days, span, stretch_days, take_days
+from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key, seems
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
 from ..queries import world_q
@@ -54,6 +56,7 @@ from ..seam.wrappers.sigma import believed_odds_query
 from ..state.carriers import Act, Person, in_custody, interior_of
 from ..state.world import World
 from ..trace_log import TRACE
+from .resolve import _canonical_order
 
 
 
@@ -83,18 +86,34 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     k_view = w.fixtures.get("view_k")
     # `scene_budget` is the BASE a person's own budget starts from, before `H-70`'s condition/leg
     # modifiers -- `H-10`'s declared `site:`. The number of laps in a season is a different fixture,
-    # `season_laps`, read by `driver.py::season`.
+    # `season_laps`, read by `driver.py::season`. `written_budget` is the second five (v17 M.C).
     k_budget = w.fixtures.get("scene_budget")
     q_rule = w.fixtures.get("question_aggregation_rule")
-    per_lap = w.fixtures.get("scenes_per_lap")
+    k_written = w.fixtures.get("written_budget")
+    first, last = stretch_days(w.fixtures, self.lap)
+    end = season_days(w.fixtures)
+    letters = world_q.letters_sent(w)
+    promised = world_q.booked_days(w)       # v17 M.D3: the days each has given to a meeting not yet held, this season's and the next's
+    deciders: dict = {}                     # `{person: (the copy `decision/` was handed, his View)}`: what an answer below is asked of
+    departs: set = set()                    # the scenes in which somebody sets out on a road
+    spread: dict = {}                       # `{scene id: the days it takes}`
     w._in_parallel_map = True       # S51: WorkerThreadPool over persons. The one that pays.
-    ext = w.fixtures.get("extended_scene_cost")
     # v10 REM-31 (`04` PART D row 41a): `choose` -- and through it a PLAYABLE host's own callback, which may
     # block for its player's person (`harness/play_surface.py`) -- runs INSIDE this map. The map is a map only if
     # what it returns does not depend on the order it visits persons, so the visit order is one named function
     # and the permutation falsifier varies it (`tests/test_rem31_grid_suspension.py`: the `Scene` set and the
     # season hash identical under a shuffle, PLAYABLE on and off; a callback writing shared state reds it).
     for p in deliberation_order(w):
+        # v17 M.D6: the sittings he will be at. Those three days are promised; one that opens in this stretch is dated and packed below, on its own day.
+        courts = world_q.courts_of(w, p)
+        riding = p.under_way is not None and p.under_way.place is None
+        sits = [(did, when) for did, when in courts if (w.tick, first) <= when <= (w.tick, last)]
+        if riding and not sits:
+            continue                            # v17 M.D1: he is on the road: he is asked again when it is done, or before, for what he will do at a court he arrives in time for
+        if courts:
+            promised.setdefault(p.id, set()).update((season, day + n) for _did, (season, day) in courts for n in range(world_q.COURT_DAYS))
+            # What sits in this stretch is his day's work from now: a sitting that runs into the next stretch is not given back when that one opens.
+            self._busy.setdefault(p.id, set()).update(day + n for _did, (_season, day) in sits for n in range(world_q.COURT_DAYS))
         s = sense(p, w)                         # a Sensation, per S26's signature
         # §F1 / `H-04`. The four question sources are computed at the barrier, from the loop's own
         # output.
@@ -152,105 +171,140 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                               head_seats=HEAD_SEATS,
                               strand_facts=world_q.strand_facts_known(w, p, strands, rd))
         # S26.3: the PERSON asks their own budget. `choose` receives the QUERY, not the answer.
-        # ⚠ `U2`: THE REMAINDER, NOT THE WHOLE. The budget is the SEASON's and the season is now
-        # several laps, so what a person has left to spend is what they were given minus what
-        # they have already spent.
-        ask_budget = lambda p=p, me=me, v=v: max(
-            0, decision.budget(me, v, k_budget, w.fixtures) - self._spent.get(p.id, 0))
+        # ⚠ `U2`: THE REMAINDER, NOT THE WHOLE. Both fives are the SEASON's and the season is several stretches, so what a person has left is what he was given less
+        # what he has spent. v17 M.C: beside them, his days -- the first he has free, and where the stretch and the season end (`decision/budget.py::Allowance`).
+        # B4, NAMED AT THE SITE (`layer-conformance`): how an act reaches is a World reading (`world_q.reach_query`: who stands where, who is under whom), handed to the person as a
+        # query bound to him, `View.odds`' departure and for its reason: `decision/` names no World.
+        reach = world_q.reach_query(w, p, letters, sits)
+        # v17 M.D3: a meeting put off to a later day is his already: he does not set out for it again, and it holds back one of his five until it is held.
+        due = [bk for bk in w.booked if bk["asker"] == p.id]
+        # What is written in it is held back the same way, from his written pieces; and a court he called is one of his five meetings (M.D6, X6).
+        kept = [Scene("", p.id, bk["acts"]) for bk in due if bk["season"] == w.tick]
+        held_back = {MET: sum(sc.met for sc in kept) + world_q.courts_called(w, p.id), WROTE: sum(sc.wrote for sc in kept)}
+        court = None if riding else world_q.leaves_for_court(w, p, courts)
+        held = world_q.held_until(w, p)
+        for season, day in sorted(promised.get(p.id, ())):          # a day promised in it makes the work that much longer (`loop/calendar.py::work_due`)
+            held += bool(held) and season == w.tick and day <= held
+        doing = [p.under_way.act] if held else []       # v17 M.D8: what he is in the middle of is an opportunity taken, though nothing has come of it yet
+        taken = (self._realised.get(p.id) or set()) | {opportunity_key(a.verb, _subject_of(a), a.payload) for a in (*doing, *(x for bk in due for x in bk["acts"]))}
+        closed = _closed_by_refusal(p, self._refused.get(p.id))
+        if court is not None:                   # he may have ridden there once already this season
+            ridden = {opportunity_key(verb, court, {"subject": court, "to": court}) for verb in JOURNEY_VERBS}
+            taken, closed = taken - ridden, {k for k in closed if k[0] not in ridden}
+        deciders[p.id] = me, v
+        # HIS OWN CALENDAR: the days from here to the season's end he has nothing on. What he packs is counted on these alone, as if the days he has promised were not there, so a long
+        # thing goes on around a meeting.
+        gone = self._busy.get(p.id, set()) | {day for season, day in promised.get(p.id, ()) if season == w.tick}
+        open_days = [day for day in range(first, end + 1) if day not in gone]
+        free = open_days[0] if open_days else end + 1
+        here = sum(1 for day in open_days if day <= last)
+        held = free - 1 + sum(1 for day in open_days if day <= held) + max(0, held - end) if held else 0        # the same count of days: along his open ones
+        ask_budget = lambda p=p, me=me, v=v, reach=reach, taken=taken, closed=closed, free=free, here=here, held=held, n_open=len(open_days), held_back=held_back, court=court, riding=riding: decision.Allowance(
+            max(0, decision.budget(me, v, k_budget, w.fixtures) - self._spent.get((p.id, MET), 0) - held_back[MET]),
+            wrote=max(0, decision.budget(me, v, k_written, w.fixtures) - self._spent.get((p.id, WROTE), 0) - held_back[WROTE]),
+            day=free, last=free + here - 1, end=free + n_open - 1, held=held, reach=reach, court=court, away=riding, done=lambda verb, payload, via: _spent_opportunity(verb, payload, via, taken, closed))
         b = ask_budget()
         # -------------------------------------------------------------------
-        # `U2`: A PERSON WITH BUDGET LEFT IS ASKED TO CHOOSE AT EVERY CALL, AND NO PLAN IS STORED.
-        # What `choose` returns is released this lap up to `scenes_per_lap` and the unreleased
-        # tail is not kept: the next lap asks again, over what the person then reads.
+        # `U2`: EVERYONE IS ASKED TO CHOOSE ONCE A STRETCH, AND NO PLAN IS STORED: what `choose` returns is what he does in it, and the next stretch asks again over what he then
+        # reads. Someone with both fives spent and no day free is asked too: an order spends neither.
         # -------------------------------------------------------------------
         scenes: list = []
-        # B34.10 (A-104): a person with the season's budget spent is still asked while a management order exists, since an order costs
-        # no scene (`Scene.cost`) and `pack_scenes` skips every priced chunk at a remainder of 0. The list ships empty: then this is `b > 0`.
-        if b > 0 or rosters.MANAGEMENT_ORDERS:
-            produced = choose(me, v, s, ask_budget)
-            # `W17`. THE BUDGETED UNIT IS THE SCENE (Jordan, 2026-09-02), so the bound below
-            # counts scenes and the interaction bound is a SEPARATE check. A bare `Act` is one
-            # scene carrying one interaction -- which is exactly the pre-ruling semantics, so
-            # every caller that returns Acts keeps its meaning and the change is additive.
-            chosen = as_scenes(produced, p.id, w)
-            # ⚠⚠ **BOTH CALLER-CONTRACT CHECKS ARE INSIDE THIS BRANCH.** They ask *did `choose` return
-            # more than it was given*, which is a question about a RETURN VALUE, so they belong where
-            # the return happens. Outside it they would re-examine the QUEUE every lap against a
-            # remainder that had since shrunk, and a person holding one unreleased scene with a
-            # remainder of 0 would be accused of "returning 1 scene against a budget of 0" -- about
-            # a call made three laps earlier that was lawful when made. The release loop below
-            # enforces the remainder by DEFERRING rather than refusing, the only reading that leaves
-            # the person's triage intact.
-            #
-            # ⚠⚠ **AND THEY READ `chosen`, WHAT `choose` RETURNED, NOT THE FILTERED QUEUE.** A
-            # `choose` returning ten scenes against a remainder of three would PASS whenever
-            # `_drop_what_was_already_done` happened to drop seven -- the S26.3 guard unable to
-            # observe the caller-contract violation it exists to exclude (§0.1 pt 2). The filter
-            # rewrites `sc.acts` in place, so an interaction check after it would read two on a scene
-            # that carried five, and the `Forbidden` message would misstate what the person returned.
-            # The filter runs AFTER both, on a return already judged.
-            spent = sum(sc.cost(ext) for sc in chosen)
-            # S26.3: the engine does NOT truncate. Any cap applied here would be AN ENGINE
-            # DECIDING A PERSON'S OPTIONS, which is L1. Over-budget is the CALLER'S defect.
-            if spent > b:
-                raise Forbidden(
-                    f"{p.id} returned {len(chosen)} scenes costing {spent} against a budget of "
-                    f"{b} scene actions", "S26.3",
-                    needs="`choose` is bounded by budget(person, view) -- the PERSON chooses what to leave undone",
-                    law="S26.3, re-stated in scenes per Jordan's 2026-09-02 ruling -- at one scene NOBODY EVER CHOOSES WHAT TO LEAVE UNDONE; the budget exists to create triage. An engine that silently discards the tail has made the choice instead of the person, which is L1. ⚠ THE UNIT MATTERS: eight INTERACTIONS across five scenes is LAWFUL and was refused before the ruling")
-            # ⚠ A SEPARATE FAILURE, DELIBERATELY. `PLAN.md` `W17` item 3: the two propositions are
-            # "a person returned more SCENES than `budget` allows" and "a scene carried more
-            # interactions than the swept bound". Folding them into one check would make the
-            # ruling's whole distinction unobservable.
-            cap = w.fixtures.get("interactions_per_scene")
-            # ⚠ THE BOUND COUNTS SLOTS, NOT ACTS (CP-T01-05): an act at effort `e` fills `1 + e` of the
-            # scene's interactions (`Scene.slots`), so one effort-2 act plus one more is 4 against a cap of 3.
-            # With every effort 0 (the shipped chooser) `slots` is `len(sc.acts)` and this is the check it was.
-            for sc in (chosen if cap is not None else ()):
-                if sc.slots > cap:
-                    # ⚠ `Ungraded`, NOT `Forbidden`. `Forbidden`'s own docstring is "a law
-                    # forbids what the case requires", and this bound is a SWEPT HARNESS
-                    # DEFAULT that Jordan explicitly did not rule. Filing it as `Forbidden`
-                    # put a fixture's refusal in the column `PROBES.md` reports as "raised BY
-                    # THE SHAPE ITSELF", i.e. charged a harness choice to the design. This
-                    # file already uses `Ungraded` for exactly that polarity on numbers.
-                    raise Ungraded(
-                        f"scene {sc.id} carries {sc.slots} interactions against a bound "
-                        f"of {cap}", "S26.3",
-                        needs="a scene carries 1-3 verb applications; the bound is swept, not constant",
-                        law="`H-76`, `assumption`. `player_agency_v30.md` §6.3 -- 'A scene contains 1-3 mechanical interactions' -- which is CANONICAL but pre-#337, so under CLAUDE.md §0.05 it is REFERENCE and this is a swept default, not a rule of the design. Jordan ruled the UNIT and the NUMBER of scenes; he did not rule this")
-            scenes = _drop_what_was_already_done(chosen, self._realised.get(p.id) or set(), _closed_by_refusal(p, self._refused.get(p.id)))
-            _qualify_by_lap(scenes, w, self.lap)
-            self._deliberated_at[p.id] = (w.tick, self.lap)
+        produced = choose(me, v, s, ask_budget)
+        # `W17`. THE BUDGETED UNIT IS THE SCENE (Jordan, 2026-09-02), so the bound below
+        # counts scenes and the interaction bound is a SEPARATE check. A bare `Act` is one
+        # scene carrying one interaction -- which is exactly the pre-ruling semantics, so
+        # every caller that returns Acts keeps its meaning and the change is additive.
+        chosen = as_scenes(produced, p.id, w)
+        # ⚠⚠ **BOTH CALLER-CONTRACT CHECKS ARE ON WHAT `choose` RETURNED.** They ask *did `choose` return
+        # more than it was given*, which is a question about a RETURN VALUE, so they belong where
+        # the return happens. Outside it they would re-examine the QUEUE every lap against a
+        # remainder that had since shrunk, and a person holding one unreleased scene with a
+        # remainder of 0 would be accused of "returning 1 scene against a budget of 0" -- about
+        # a call made three laps earlier that was lawful when made. The release loop below
+        # asks only for days.
+        #
+        # ⚠⚠ **AND THEY READ `chosen`, WHAT `choose` RETURNED, NOT THE FILTERED QUEUE.** A
+        # `choose` returning ten scenes against a remainder of three would PASS whenever
+        # `_drop_what_was_already_done` happened to drop seven -- the S26.3 guard unable to
+        # observe the caller-contract violation it exists to exclude (§0.1 pt 2). The filter
+        # rewrites `sc.acts` in place, so an interaction check after it would read two on a scene
+        # that carried five, and the `Forbidden` message would misstate what the person returned.
+        # The filter runs AFTER both, on a return already judged.
+        answered: set = set()
+        reached: dict = {}                      # `id(act)` -> how it reaches: what the scene's days are counted from, once the filter below has said which acts are left in it
+        for sc in chosen:
+            for a in sc.acts:                   # stamped here for every caller, the packer's own included: one reading, no caller's word for it
+                r = decision.first_reply(reach(a.verb, a.payload, a.via), _subject_of(a), answered)
+                a.form, a.sent_to = r.form, r.other if r.form in LETTERS else None
+                reached[id(a)] = r
+                if r.form == REPLY:
+                    answered.add((r.other, _subject_of(a)))
+        met, wrote = sum(sc.met for sc in chosen), sum(sc.wrote for sc in chosen)
+        # S26.3: the engine does NOT truncate. Any cap applied here would be AN ENGINE
+        # DECIDING A PERSON'S OPTIONS, which is L1. Over-budget is the CALLER'S defect.
+        if met > b or wrote > b.wrote:
+            raise Forbidden(
+                f"{p.id} returned {len(chosen)} scenes, {met} meetings and {wrote} written pieces, against a budget of "
+                f"{int(b)} and {b.wrote}", "S26.3",
+                needs="`choose` is bounded by budget(person, view) -- the PERSON chooses what to leave undone",
+                law="S26.3, re-stated in scenes per Jordan's 2026-09-02 ruling -- at one scene NOBODY EVER CHOOSES WHAT TO LEAVE UNDONE; the budget exists to create triage. An engine that silently discards the tail has made the choice itself")
+        # ⚠ A SEPARATE FAILURE, DELIBERATELY. `PLAN.md` `W17` item 3: the two propositions are
+        # "a person returned more SCENES than `budget` allows" and "a scene carried more
+        # interactions than the swept bound". Folding them into one check would make the
+        # ruling's whole distinction unobservable.
+        cap = w.fixtures.get("interactions_per_scene")
+        # ⚠ THE BOUND COUNTS SLOTS, NOT ACTS (CP-T01-05): an act at effort `e` fills `1 + e` of the
+        # scene's interactions (`Scene.slots`), so one effort-2 act plus one more is 4 against a cap of 3.
+        # With every effort 0 (the shipped chooser) `slots` is `len(sc.acts)` and this is the check it was.
+        for sc in (chosen if cap is not None else ()):
+            if sc.slots > cap:
+                # ⚠ `Ungraded`, NOT `Forbidden`. `Forbidden`'s own docstring is "a law
+                # forbids what the case requires", and this bound is a SWEPT HARNESS
+                # DEFAULT that Jordan explicitly did not rule. Filing it as `Forbidden`
+                # put a fixture's refusal in the column `PROBES.md` reports as "raised BY
+                # THE SHAPE ITSELF", i.e. charged a harness choice to the design. This
+                # file already uses `Ungraded` for exactly that polarity on numbers.
+                raise Ungraded(
+                    f"scene {sc.id} carries {sc.slots} interactions against a bound "
+                    f"of {cap}", "S26.3",
+                    needs="a scene carries 1-3 verb applications; the bound is swept, not constant",
+                    law="`H-76`, `assumption`. `player_agency_v30.md` §6.3 -- 'A scene contains 1-3 mechanical interactions' -- which is CANONICAL but pre-#337, so under CLAUDE.md §0.05 it is REFERENCE and this is a swept default, not a rule of the design. Jordan ruled the UNIT and the NUMBER of scenes; he did not rule this")
+        scenes = _drop_what_was_already_done(chosen, taken, closed)
+        for sc in scenes:
+            sc.days = decision.days_taken(sc.acts, [reached[id(a)] for a in sc.acts])
+        self._deliberated_at[p.id] = (w.tick, self.day)
         # ⚠ THE TRACE IS PER-SCENE, AND THE UNITS MUST NOT BE MIXED: `b` is a SCENE budget, and
         # enumerating the FLATTENED interactions against it would publish `budget_left=-10` for a
         # lawful season. A name is where the next reader learns what a number counts, and so is a
         # unit. `scene_left` is scenes; `interaction` is the position inside the scene.
         # -------------------------------------------------------------------
-        # `U2`: THE RELEASE. At most `scenes_per_lap` (`H-124`) of what the person chose runs
-        # this lap, and only while their season remainder covers the cost. The rest is not kept
-        # (the next lap asks again); a scene they cannot afford is left unreleased rather than
-        # trimmed, because the affordability is a fact about the season and not about the scene.
-        # ⚠ THE ONE-PASS ARM IS `season_laps = scene_budget = 1`, NOT `scenes_per_lap = 5`: five releases a
-        # person's whole season in lap 0 only when their triage spends the whole remainder; one
-        # that leaves budget UNSPENT empties its queue with remainder left and is asked again in a
-        # later lap, which the one-pass loop could not do. The arm that reproduces the one-pass
-        # multisets exactly is that one. See `H-124`.
+        # v17 M.C: THE RELEASE. Each scene takes his first free day, in the order he chose them (what is written takes none and is dated that day). One that would begin after
+        # this stretch is not kept: he is asked again. One that would run past the season's end is not begun, but for long work, which holds
+        # him where he is until it is done; what cannot be done beside it waits (M.D8, `data/days.py::take_days`).
         # -------------------------------------------------------------------
         produced = []
-        left = b
-        released = 0
-        while scenes and released < per_lap:
-            cost = scenes[0].cost(ext)
-            if cost > left:
-                break
-            sc = scenes.pop(0)
-            left -= cost
-            released += 1
-            # `04` PART D row 51 (D-51): a refused act costs its scene, since this debit is made at release;
-            # budget is a Query, never a field (#353, H-28). Ruled by Jordan's A-62 / A-97: `04` D-51 is
-            # amended and nothing is built.
-            self._spent[p.id] = self._spent.get(p.id, 0) + cost
+        day, held = b.day, b.held               # counted along `open_days`, whose first is `free`
+        away = riding
+        for n_kept, sc in enumerate(scenes):
+            sitting = next((on for a in sc.acts if a.form == SITTING and not reached[id(a)].days and (on := world_q.court_day(w, _subject_of(a), sits)) is not None), None)
+            if away and sitting is None:
+                continue                        # what is at the far end he does not know yet, but for a court he is called to: nothing else follows a journey in the stretch
+            leaves = any(reached[id(a)].leaves for a in sc.acts)
+            work = any(a.form == WORK for a in sc.acts)
+            at, then, holds = take_days(day, held, sc.days, WORK if work else "", all(reached[id(a)].beside for a in sc.acts))
+            if sc.days and (at > b.last or (not (work or leaves) and at + sc.days - 1 > b.end)):
+                continue
+            day, held, n = then, holds, at - free
+            sc.day = open_days[n] if at <= b.last else last
+            if sitting is not None:
+                sc.day, sc.days = sitting, world_q.COURT_DAYS        # on the first of the days he had promised it
+            if self.lap:
+                _qualify_by_day(sc, n_kept, w)
+            if sc.days and sitting is None:
+                spread[sc.id] = (sc.day,) if work or leaves else tuple(open_days[n:n + sc.days])       # work holds him past its first day and gives none away: those may be asked of him; a road takes its own (`Person.under_way`)
+                self._busy.setdefault(p.id, set()).update(spread[sc.id])
+            for form, n in sc.spends.items():
+                self._spent[p.id, form] = self._spent.get((p.id, form), 0) + n     # `SeasonDriver.season` gives it back where the rules turned the scene away (X2)
             # ⚠ THE RELEASE RECORDS WHAT WAS *ATTEMPTED*; `season()` PROMOTES ONLY WHAT WAS
             # *REALISED*. See `_drop_what_was_already_done` and `SeasonDriver.season` for why a
             # refused attempt must not bar its own retry.
@@ -260,10 +314,14 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
             # B09.16: THIS STEP STORES NOTHING (it holds no token, `04` §A.2); the map below is what it hands
             # RESOLVE, which keeps each Scene beside the acts it appends (`World.acts.scene_of`).
             released_scenes[sc.id] = sc
+            if leaves:
+                departs.add(sc.id)
             for n, a in enumerate(sc.acts):
-                TRACE.scene_act(p.id, a.verb, left, n + 1, len(sc.acts))
+                TRACE.scene_act(p.id, a.verb, int(b), n + 1, len(sc.acts))
                 a.scene = sc.id
+                a.day = sc.day
                 produced.append(a)
+            away = away or leaves
         for a in produced:
             # L1 -- THE PERSON IS THE ONLY ACTOR. `Act.actor` is a bare id, so without this check
             # `Act("x", "the_church", "excommunicate")` would reach `resolve` intact and A6's and F3's
@@ -275,8 +333,79 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                     "S3-L1", needs="a named person, and the person deciding is that person",
                     law="L1 -- NO INSTITUTION ACTS, NO FACTION ACTS, NO THRESHOLD ACTS. An institution acts BY A NAMED PERSON AT A VENUE. Without this check the id is a free string and the law is a convention")
     w._in_parallel_map = False
+    _settle_approaches(self, released_scenes, spread, departs, deciders, promised, last,
+                       getattr(choose, "answer", None) or (lambda p, v, act: decision.answer_request(p, v, act, w.fixtures)))
     TRACE.step("DELIBERATE", "leave")
     return released_scenes
+
+
+def _settle_approaches(self, scenes: dict, spread: dict, departs: set, deciders: dict, promised: dict, last: int, answer: Callable) -> None:
+    """v17 M.D3: EVERYONE HAS CHOSEN; NOW EACH PERSON SOMEBODY MEANS TO MEET SAYS WHETHER THEY WILL GIVE THE DAY, on the same frozen world, before anything is folded.
+
+    The approaches are taken in the fold's own order (`_canonical_order`: the day first), which does not depend on the order people are stored in; two callers may want one day, so it
+    cannot be settled person by person. `answer(person, view, act)` is the chooser's second entry (`boot/chooser.py`), asked with what that person decided on. What was said is left on
+    the Scene (`Scene.asked`) and in the days each has something on (`_busy`); RESOLVE carries it out and decides nothing.
+    ⚠ `04` §A.2 gives this step the frozen World "for `sense` only"; who stands with whom and what is booked are read here, as `reach_query` is above (CONVENTION, the same departure)."""
+    w = self.w
+    leaves: dict = {}                       # person -> the first day of this stretch they set out on: they cannot be met here after it, and can go to nobody here
+    for sc in scenes.values():
+        if sc.id in departs:
+            leaves[sc.actor] = min(sc.day, leaves.get(sc.actor, sc.day))
+    approach: dict = {}                     # lead act id -> (its Scene, whom it asks)
+    for sc in scenes.values():
+        lead = next((a for a in sc.acts if a.form == MET), None)
+        forced = any(a.verb in VERB_TABLE and VERB_TABLE[a.verb].how == "force" for a in sc.acts)       # nobody is asked for a day somebody means to take by force
+        who = world_q.approached(w, lead) if lead is not None and not forced and sc.id in spread and sc.day <= leaves.get(sc.actor, sc.day) else None
+        if who is not None:
+            approach[lead.id] = sc, lead, who
+    if not approach:
+        return
+    requests = []
+    for a in _canonical_order(w, [lead for _sc, lead, _who in approach.values()]):
+        sc, _lead, who = approach[a.id]
+        said = answer(*deciders[who], replace(deepcopy(a), verb=seems(a.verb)))          # a copy: another person's act is not a callback's to write on, and a lie comes as news
+        if said not in (YES, NO, LATER):
+            raise InstrumentDefect(f"{who} was asked for a day and the answer was {said!r}, which is none of {(YES, NO, LATER)}")
+        requests.append(decision.Request(sc.id, a.actor, who, spread[sc.id], said, w.persons[who].is_cohort, world_q.callers_heard(w, who)))
+    taken = {pid: {(w.tick, day) for day in self._busy.get(pid, ())} | set(promised.get(pid, ()))
+             for r in requests for pid in (r.asker, r.asked)}
+    sat = {pid: {day for day in self._busy.get(pid, ()) if (w.tick, day) in promised.get(pid, ())} for pid in taken}       # the days of a court that sits in this stretch: his day's work already
+    # No meeting is moved past the day one of them sets out.
+    after = {pid: {(w.tick, day) for day in range(leaves[pid] + 1, last + 1)} for pid in taken if pid in leaves}
+    for pid, days in after.items():
+        after[pid] = days - taken[pid]
+        taken[pid] |= days
+    callers = {(who, (w.tick, day)): n for (who, day), n in self._heard.items()}      # how many each hears already, on a day given or promised
+    for b in w.booked:
+        for day in span((b["season"], b["day"]), b["days"]):
+            if (w.tick, leaves.get(b["asked"], last)) < day <= (w.tick, last):
+                continue                    # they will have set out: it is no day for another caller
+            callers[b["asked"], day] = callers.get((b["asked"], day), 0) + 1
+    settled = decision.settle_requests(requests, taken, w.fixtures, w.tick, last, callers)
+    # A day promised is not kept here: it is the booking's (`booked_days`), and there is none where the one asking does not live to ask.
+    for r in requests:
+        said, when = settled[r.scene]
+        if said == LATER:
+            for pid in (r.asker, r.asked):
+                promised.setdefault(pid, set()).update(span(when, len(r.days)))
+        elif said == YES and not r.many:
+            for day in r.days if when[1] == r.days[0] else range(when[1], when[1] + len(r.days)):
+                self._heard[r.asked, day] = self._heard.get((r.asked, day), 0) + 1
+    for pid, days in taken.items():
+        booked = {day for day in promised.get(pid, ()) if (pid, day[1]) not in self._heard}        # a day somebody has been given besides is theirs whatever becomes of the promise
+        self._busy[pid] = {day for season, day in days - after.get(pid, set()) - booked if season == w.tick} | sat[pid]
+    for r in requests:
+        sc, (said, when) = scenes[r.scene], settled[r.scene]
+        sc.asked = Asked(r.asked, said, when, len(r.days), world_q.home_settlement(w, r.asker), tuple(sc.acts) if said == LATER else ())
+        if said == YES:
+            sc.day = when[1]
+        else:                               # nothing has happened but the asking, which took the day
+            spent = sc.spends
+            sc.acts, sc.days = [next(a for a in sc.acts if a.form == MET)], 1
+            for form, n in spent.items():
+                self._spent[sc.actor, form] -= n - sc.spends.get(form, 0)       # what was to be done beside the asking was not done
+        for a in sc.acts:
+            a.day = sc.day
 
 
 # ---------------------------------------------------------------------------
@@ -292,17 +421,28 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
 
 
 def _closed_by_refusal(p: Person, refused: Optional[dict]) -> set:
-    """S-R03.01 (H-952's ruling): THE `refusal_key` PAIRS (opportunity key, seat) `p` WAS REFUSED THIS SEASON ON A PRECONDITION AND HAS HEARD NOTHING NEW ABOUT SINCE.
+    """S-R03.01 (H-952's ruling): THE `refusal_key` PAIRS (opportunity key, seat) `p` WAS REFUSED THIS SEASON ON A PRECONDITION, OR IN ANY BY THE PERSON HE WENT TO (v17 M.D3), AND HAS HEARD NOTHING NEW ABOUT SINCE.
     A refusal is a DELAY while the world can change and a DENIAL while it cannot: the opportunity stays closed to the same person through the same seat
-    until a claim about its subject newer than the refusal, or about its counterparty made at or after it (not the refusal's own claim, nor the `absent` claim a refused `with` leaves, which is the reason for the refusal and no news: a refusal can TEACH its actor who the counterparty is, and that is what makes a retry worth trying), lands in his ledger (`person_q.news_since`; the ranking factor's `refusal_memory_claim` applies its strict subject leg, H-456, and not the counterparty leg), and the filter then lets the attempt through again. A refusal event AT a band (a lost contest) is never recorded: the driver's `_refused` holds degree-less refusals of acts that were not hung on another's band. A lost task draw is realised, as before.
-    A refusal he met in custody (the entry's fifth cell) is lifted on his release too: what changed is himself, and no claim about its subject says so."""
-    lifted = [k for k, (subject, other, tick, lap, held) in (refused or {}).items()
-              if news_since(p, subject, tick, lap)
-              or (held and not in_custody(p.tenures))
-              or (other and news_since(p, other, tick, lap, at_or_after=True, ignore=(*(VERB_TABLE[k[0][0]].emits_on_refusal or ()), ABSENT_PREDICATE)))]
+    until a claim about its subject newer than the refusal, or about its counterparty of the stretch it was refused in or after (he heard of it only once he had acted; not the refusal's own claim, nor the `absent` claim a refused `with` leaves, which is the reason for the refusal and no news: a refusal can TEACH its actor who the counterparty is, and that is what makes a retry worth trying), lands in his ledger (`person_q.news_since`; the ranking factor's `refusal_memory_claim` applies its strict subject leg, H-456, and not the counterparty leg), and the filter then lets the attempt through again. A refusal event AT a band (a lost contest) is never recorded: the driver's `_refused` holds degree-less refusals of acts that were not hung on another's band. A lost task draw is realised, as before.
+    A refusal he met in custody (the entry's sixth cell) is lifted on his release too: what changed is himself, and no claim about its subject says so."""
+    lifted = []
+    for k, (subject, other, tick, day, first, held, *no) in (refused or {}).items():
+        ignore = (*(VERB_TABLE[k[0][0]].emits_on_refusal or ()), *APPROACH_KINDS, ABSENT_PREDICATE)
+        if (news_since(p, subject, tick, day, others_only=any(no))
+                or (held and not in_custody(p.tenures))
+                or (other and news_since(p, other, tick, first, at_or_after=True, ignore=ignore, others_only=any(no)))):
+            lifted.append(k)
     for k in lifted:
         del refused[k]          # a lifted bar stays lifted: a claim evicted from a capped ledger must not close it again
     return set(refused or ())
+
+
+def _spent_opportunity(verb: str, payload: Any, via: Optional[str], taken: set, closed: set) -> bool:
+    """Has he DONE this already this season (`taken`), or been refused it on a precondition with nothing new heard since (`closed`)? What the chooser asks as he packs
+    (`Allowance.done`); `_drop_what_was_already_done` asks the same two sets of what any chooser returned, and needs to know which of them answered. An act that names nothing is neither."""
+    subject = payload.get("subject") if isinstance(payload, dict) else None
+    key = opportunity_key(verb, subject, payload)
+    return key is not None and (key in taken or refusal_key(verb, subject, payload, via) in closed)
 
 
 def _drop_what_was_already_done(scenes: list, taken: set, closed: set = frozenset()) -> list:
@@ -336,10 +476,10 @@ def _drop_what_was_already_done(scenes: list, taken: set, closed: set = frozense
     release a tenure they did not yet hold could never try again once they did.
     `SeasonDriver.season` promotes a pair into this set only after the fold has run and only
     when the act's Event was not one of its row's `emits_on_refusal` kinds. A failed attempt costs
-    the scene-action -- the budget is spent either way -- and leaves the opportunity open to a retry
+    its days, and its place among the five where the roll was lost and not where the rules turned it away (X2), and leaves the opportunity open to a retry
     in a later lap, EXCEPT a precondition refusal, which closes it until news of its subject
     reaches the person's ledger (S-R03.01, `closed`).
-    ⚠ THIS FILTER READS `_realised` AND `closed` (`_closed_by_refusal`, S-R03.01): the budget is spent on the attempt, and the
+    ⚠ THIS FILTER READS `_realised` AND `closed` (`_closed_by_refusal`, S-R03.01): the days are spent on the attempt, and the
     retry is barred by the realisation, or by a PRECONDITION refusal until news of its subject reaches the person's ledger (a refusal at a band bars nothing).
 
     ⚠ AND THE KEY IS `(verb, subject)`, NOT `verb`. A person may write two records about two
@@ -361,8 +501,7 @@ def _drop_what_was_already_done(scenes: list, taken: set, closed: set = frozense
     payload (`P2y` returns four scenes of `speak` with no subject). Every COMPUTED act carries a
     subject when its Candidate has one (`_payload_of`'s unconditional `setdefault`), so the corpus
     is unaffected by the carve-out; what it protects is the honest reading of the key."""
-    if not taken and not closed:
-        return scenes
+    taken = set(taken)          # v17 M.C: and what this very return has already taken: a whole stretch is released at once, so a second try at one opportunity has no later lap to be filtered in
     out = []
     for sc in scenes:
         keep, before_kept, prev_closed = [], True, False
@@ -378,6 +517,8 @@ def _drop_what_was_already_done(scenes: list, taken: set, closed: set = frozense
                     # more -- so it is attempted as a lead is (`None`), never read against another interaction's bands.
                     a.after = None
                 keep.append(a)
+                if key is not None:
+                    taken.add(key)
             before_kept, prev_closed = kept, shut or (prev_closed and not kept and a.after is not None)
         if keep:
             sc.acts = keep
@@ -385,47 +526,27 @@ def _drop_what_was_already_done(scenes: list, taken: set, closed: set = frozense
     return out
 
 
-def _qualify_by_lap(scenes: list, w: World, r: int) -> None:
-    """`U2` / `R-03`: A RE-DELIBERATION MINTS INSIDE THE SAME TICK, SO ITS IDS NEED THE LAP.
+def id_on_day(a: Act, day: int, w: World) -> str:
+    """The id of `a` as done on `day`: the one owner of the purpose, for `_qualify_by_day` and for a booked meeting's acts (`loop/calendar.py::fall_due`)."""
+    what = act_key(a.verb, _subject_of(a), a.payload) if _subject_of(a) else a.id
+    return H(w.world_seed, w.tick, a.actor, f"act:{a.verb}:{what}:d{day}")
 
-    ⚠ **THIS IS A NECESSITY, NOT A PRECAUTION.** `mint(pid, verb, subj)` derives
-    `H(seed, tick, pid, f"act:{verb}:{subj}")`, and `tick` advances once per SEASON. A person
-    re-deliberated in a later lap who chooses the same verb on the same subject therefore mints
-    THE SAME ACT ID as the one already resolved, and the fold derives each Event id from the act's,
-    so the duplication reaches the log. U2's design note calls this out as decision 6.
 
-    ⚠ **THE DRIVER DOES IT, AND THE ARGUMENT IS `make_chooser`'s OWN.** That docstring explains why
-    a person is handed a minter rather than minting for themselves: *"§33 derives every id from the
-    world seed and the tick … the barrier passes a minter closed over the seed and tick, which are
-    THE CLOCK, NOT ANYBODY'S INTERIOR."* The lap is part of that clock — a person cannot know
-    which lap it is and has no business knowing — so the term that names it is added at the
-    barrier, by the one object that does know. The alternative, threading the lap through
-    thirty-one caller-built minters, would put a fact about the loop into every harness and test
-    that builds one.
+def _qualify_by_day(sc: Scene, n: int, w: World) -> None:
+    """`U2` / `R-03`: A RE-DELIBERATION MINTS INSIDE THE SAME TICK, SO ITS IDS NEED THE DAY (v17 M.C; the lap before it).
 
-    ⚠ **LAP 0 IS UNTOUCHED, WHICH IS WHAT KEEPS THE CONTROL A CONTROL.** `r == 0` returns
-    immediately, so a one-lap season mints byte-identical ids to the pre-tick loop and the
-    `season_laps = 1` arm (with `scene_budget = 1`) reproduces its Event multiset exactly. Only a re-deliberation — the case
-    that could not arise before — is qualified.
+    ⚠ **THIS IS A NECESSITY, NOT A PRECAUTION.** `mint(pid, verb, subj)` derives `H(seed, tick, pid, f"act:{verb}:{subj}")`, and `tick` advances once per SEASON. A person asked again in
+    a later stretch who chooses the same verb on the same subject therefore mints THE SAME ACT ID as the one already resolved, and the fold derives each Event id from the act's.
 
-    ⚠ **RE-DERIVED, NOT RE-HASHED.** The new purpose is the original purpose plus `:r{n}`, so a
-    reader can see what the id is of; hashing the previous id would make it opaque. The scene is
-    derived from `(actor, index, lap)`, which is `pack_scenes`'s own purpose shape with the lap
-    added.
-    `04 PART D row 35` allows exactly this: `H(seed, tick, subject, purpose)`, *no counter, no
-    service*, with `purpose` uniqueness a CONVENTION — and the lap is what makes this one
-    unique."""
-    if r == 0:
-        return
-    for n, sc in enumerate(scenes):
-        for a in sc.acts:
-            a.id = H(w.world_seed, w.tick, a.actor,
-                     f"act:{a.verb}:{act_key(a.verb, _subject_of(a), a.payload)}:r{r}")
-        # ⚠ THE SCENE IS RE-DERIVED FROM `(actor, index, lap)`, NOT `f"scene:{sc.id}:r{r}"`:
-        # `sc.id` is ALREADY a digest at this point, so embedding it makes the purpose opaque -- a
-        # reader can no longer see what the id is of, which is the only reason the act branch
-        # re-derives.
-        sc.id = H(w.world_seed, w.tick, sc.actor, f"scene:{n}:r{r}")
+    ⚠ **THE DRIVER DOES IT, AND THE ARGUMENT IS `make_chooser`'s OWN**: the day is part of the clock, not of anybody's interior, so the term that names it is added at the barrier by the
+    one object that knows it. The first stretch is untouched: nothing in it can repeat an id, and a season of one stretch mints what its choosers minted.
+
+    ⚠ **RE-DERIVED, NOT RE-HASHED.** The new purpose is the original's plus `:d<day>`, so a reader can see what the id is of; an act that names nothing keeps its own id in the purpose,
+    since that is all that tells two of them apart. The scene is derived from `(actor, index, day)`, `pack_scenes`'s own purpose shape with the day added. `04 PART D row 35` allows
+    exactly this: `H(seed, tick, subject, purpose)`, *no counter, no service*."""
+    for a in sc.acts:
+        a.id = id_on_day(a, sc.day, w)
+    sc.id = H(w.world_seed, w.tick, sc.actor, f"scene:{n}:d{sc.day}")
 
 
 def sense(p: Person, w: World) -> Sensation:

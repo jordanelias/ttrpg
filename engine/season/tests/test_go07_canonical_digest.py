@@ -92,11 +92,12 @@ WORLD_FRAMES = (
     b"s4:kinds7:contains5:sincei0;s5:untilNs6:degreeNs7:payloadNs4:termN",
     b"t3:s1:Ts4:t_inos6:Tenure9:s2:ids4:t_ins7:subjects5:r_fixs6:objects7:r_realms4:kinds7:contain"
     b"s5:sincei0;s5:untilNs6:degreeNs7:payloadNs4:termN",
-    b"t6:s1:Es4:ev_1s11:site.workedi2;s7:Partialt2:s5:act:xs5:act:y",
+    b"t7:s1:Es4:ev_1s11:site.workedi2;i9;s7:Partialt2:s5:act:xs5:act:y",
     b"t6:s1:~s5:s_fixs5:writes5:act:xs9:conditioni-1;",
     b"t2:s1:^os11:Observation3:s7:subjects5:s_fixs9:predicates9:conditions5:valuei4;",
 )
-WORLD_VECTOR_HASH = "34224716fe583b71b7f9c38a7b40dec4"
+# RE-DERIVED (v17 M.C): an Event's frame holds the day it happened on, after its season (`e.day`). Was `34224716fe583b71b7f9c38a7b40dec4`, over six fields.
+WORLD_VECTOR_HASH = "ab1576197005b4a1194c199c97a38cc5"
 
 
 def _tiny_world() -> World:
@@ -111,7 +112,7 @@ def _tiny_world() -> World:
     # Event, change and observed frames is what is pinned, not how an Event reaches the log.
     w.log = [Event("ev_1", "site.worked",
                    [StateChange("s_fix", "write", "act:x", "condition", -1)],
-                   ["act:x", "act:y"], 2, "Partial", (Observation("s_fix", "condition", 4),))]
+                   ["act:x", "act:y"], 2, "Partial", (Observation("s_fix", "condition", 4),), day=9)]
     return w
 
 
@@ -310,20 +311,19 @@ def test_go07_control_the_world_did_not_move_only_its_digest():
 # `encode` and `decode` in `state/world.py` sit beside the GO-07 encoder. These tests compare a world with
 # its own decoded copy and read no pin, so they hold whatever the seeded pins read.
 
-def _after_two_seasons(seed: int) -> World:
+def _after_a_season(seed: int) -> World:
     w = build_realm(seed)
-    POP.run(2, seed, w=w)
+    POP.run(1, seed, w=w)
     return w
 
 
 def test_snapshot_round_trip_hash_equal_and_the_decoded_world_runs_the_same_next_season():
-    """`decode(encode(w), w.fixtures)` hashes as `w` does, at seeds 0, 1 and 2 after two seasons. At seed 0 it is also the control that the act store and
-    the tick came back: one more season on the decoded world equals the same season on the original (the third season is each copy's own
-    control run, compared with the other, not a reading of the game past the two-season cap). One test, so the seed-0 two-season world is
+    """`decode(encode(w), w.fixtures)` hashes as `w` does, at seeds 0, 1 and 2 after a season (v17 M.C: one of ninety days, which holds more than the two it was). At seed 0 it is also the control that the act store and
+    the tick came back: one more season on the decoded world equals the same season on the original. One test, so the seed-0 world is
     built once, not once per assertion (it was two tests that each built it)."""
     checked = 0
     for seed in (0, 1, 2):
-        w = _after_two_seasons(seed)
+        w = _after_a_season(seed)
         back, named = decode(encode(w), w.fixtures)       # the shipped realm is built under `REALM_FIXTURES`, not `decode`'s default (B12b.47)
         assert isinstance(back, World) and named is None, f"seed {seed}: the snapshot did not decode: {back!r}"
         assert back.content_hash() == w.content_hash(), f"seed {seed}: a field of state did not round-trip"

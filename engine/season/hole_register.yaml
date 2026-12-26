@@ -173,7 +173,7 @@ rows:
     site:      "Fixtures scene_budget, read by `loop/deliberate.py::deliberate` — the integer `budget` starts from, before the person's own modifiers (H-70). The count of rounds a season runs is a different fixture since 2026-12-24, `season_laps` (H-124)."
     sweep:     [2, 5, 9]
     unblocks:  "DELIBERATE"
-    cite:      "THE CEILING CLAUSE NO LONGER BINDS AFTER B43.01 (every budget <= releasable): `budget` is `scene_budget` less the body and distance penalties (`04` §A.3 row 15, no seat buys a scene), at most the releasable `season_laps` x `scenes_per_lap` (5 at the shipped fixtures, where `scene_budget` is also 5), so no scene is unspendable at the shipped values and the three repair forms (more rounds, denser rounds, a fixed slate) are moot there. THE SWEEP HALF: since the split of 2026-12-24, 2 / 5 / 9 sweeps a person's allowance alone, so at 9 at most five scenes are released in five laps at one a lap, and the whole nine is spent only where extended scenes (cost 2) make up the difference. `A31` sweeps the two together, so its count still tracks the number. NAMED BY `W9` CHECK 3. The band `~5` is RULED (#353 §26.3) and Jordan ruled the UNIT on 2026-09-02 — 5 SCENES per character per season — so the integer is not open in the way the empty `site:` implied; what stays open is that a band is not an integer, and `A31` sweeps it because every count verdict moves with the integer chosen. The sweep `2 / 5 / 9` is V2's own, recovered from its `default` cell by `W0`'s transcription."
+    cite:      "v17 M.C (R11): THE FIVE ARE THE MEETINGS AND FIGHTS A PERSON MAY START; a written piece spends another five (`written_budget`, H-2322) and everything else its days. | `A31` sweeps this and `season_laps` together, so its count still tracks the number. NAMED BY `W9` CHECK 3. The band `~5` is RULED (#353 §26.3) and Jordan ruled the UNIT on 2026-09-02 — 5 SCENES per character per season — so the integer is not open in the way the empty `site:` implied; what stays open is that a band is not an integer, and `A31` sweeps it because every count verdict moves with the integer chosen. The sweep `2 / 5 / 9` is V2's own, recovered from its `default` cell by `W0`'s transcription."
     source:    "ARCHITECTURE_V2.md §VII.1, transcribed verbatim | V2's grade cell: **assumption**"
   - id:        H-11
     tier:      0
@@ -290,10 +290,10 @@ rows:
     owner:     "**Person, as the Tenure's subject**"
     grade:     "assumption"
     default:   "the traveller owns the leg, as the Tenure's SUBJECT"
-    site:      "person.travel_legs"
+    site:      "Person.under_way (v17 M.D1)"
     sweep:     ["subject-owned (the default)", "owned by the containing Rung", "unowned -- refuse"]
     unblocks:  "1"
-    cite:      "PLAN §3.2/§3.3. RE-GRADED DOWN from V2's `ruled`, which is a STRENGTHENING and not a weakening: #353 :546 rules \"Every Tenure is owned by its SUBJECT\", but V2 §D4 reaches that answer by conflating a Person with its person-kind Rung, and #353 :539 types `contain : Rung -> Rung` while :390-392 keeps the two distinct. The ANSWER survives; the ARGUMENT for it does not, so the honest grade is `assumption`. Verified by hand 2026-09-02. THE DEFAULT IS SUPERSEDED IN FORM (2026-11-12, WR addendum B §6): the leg is held as `Person.travel_leg` (`loop/matter.py`), not as a Tenure's subject; CP-T10-01 changes the leg's element to a tuple and must update this row."
+    cite:      "PLAN §3.2/§3.3. RE-GRADED DOWN from V2's `ruled`, which is a STRENGTHENING and not a weakening: #353 :546 rules \"Every Tenure is owned by its SUBJECT\", but V2 §D4 reaches that answer by conflating a Person with its person-kind Rung, and #353 :539 types `contain : Rung -> Rung` while :390-392 keeps the two distinct. The ANSWER survives; the ARGUMENT for it does not, so the honest grade is `assumption`. Verified by hand 2026-09-02. THE DEFAULT IS SUPERSEDED IN FORM (2026-11-12, WR addendum B §6): the journey is held as `Person.under_way` (v17 M.D1), not as a Tenure's subject."
     source:    "ARCHITECTURE_V2.md §VII.2, transcribed verbatim | V2's grade cell: **ruled** — §D4, by precedent"
   - id:        H-28
     tier:      1
@@ -725,12 +725,12 @@ rows:
     source:    "W5 — §G's default for a hole PLAN.md §1.4 named (hole 7) and left ungraded"
   - id:        H-70
     tier:      1
-    hole:      "the two modifier MAGNITUDES in §F3's `budget` — condition penalty, distance penalty (the office bonus was refused by `04` §A.3 row 15 and deleted at B43.01)"
+    hole:      "the modifier MAGNITUDE in §F3's `budget` — the condition penalty (v17 M.D1: distance is paid in the days of the road, `days_between`, and is no term of the budget; the office bonus was refused by `04` §A.3 row 15 and deleted at B43.01)"
     kind:      "FORMULA"
     owner:     "Person (person-side only)"
     grade:     "assumption"
-    default:   "condition_penalty = bands fallen on `band_floors`, `body` row · distance_penalty 1 per travel leg · floor of 1"
-    site:      "Fixtures budget_leg_penalty; band table is Fixtures band_floors"
+    default:   "condition_penalty = bands fallen on `band_floors`, `body` row · floor of 1"
+    site:      "`decision/budget.py::budget`; band table is Fixtures band_floors"
     sweep:     [0, 1, 2]
     unblocks:  "every \"wounded duke\""
     cite:      "`H-28` rules the PLACEMENT (person-side) and #353 `:920-921` rules the DIRECTION of the condition and distance terms — \"a wounded duke gets fewer acts than a healthy one WITHOUT ANYBODY STORING A NUMBER\" — and NO in-chain line gives a magnitude. Direction ruled, magnitude open, is exactly a fixture. ⚠ THE BAND TABLE IS NOT INVENTED: `band_floors`, `body` row, already existed for the site gate, so this spends `H-38`'s closure in `PLAN.md` (\"`Site.condition` is the model\") rather than adding a second band scheme. THE FLOOR OF 1 IS A CHOICE AND IS STATED: a budget of 0 deletes a person from the season silently instead of narrowing them, and S26.3's whole point is triage. Falsifier: `test_w5_budget_moves_with_the_persons_own_state_in_the_ruled_directions`, one-variable comparisons against the same person (the office arm asserts no movement)."
@@ -785,11 +785,11 @@ rows:
     kind:      "FORMULA"
     owner:     "the scene (W17)"
     grade:     "assumption"
-    default:   "2 — an extended scene spends two of the five"
-    site:      "Fixtures extended_scene_cost, read by Scene.cost in SeasonDriver.deliberate; B12b.04: Fixtures route_pricing and leg_unit, which price a journey's scene points into the same Scene.cost (decision/choose.py pack_scenes, data/geography.py leg_price)"
+    default:   "none: the fixture is deleted (v17 M.C)"
+    site:      "none since v17 M.C; what a scene takes is `decision/budget.py::days_taken`"
     sweep:     [1, 2, 3]
     unblocks:  "the triage S26.3 says the budget exists to create"
-    cite:      "⚠ NOT RULED. `PLAN.md` §3.4: \"whether an extended scene costs 2 | **`assumption`, default 2** | same source, same grading\" — the source being `player_agency_v30.md` §6.3, pre-#337 and therefore reference. ⚠ THE SWEEP IS WIDENED FROM PLAN'S `1 · 2` TO `1 · 2 · 3`, AND THE REASON IS STATED RATHER THAN LEFT TO BE FOUND: rule `R2` requires three points, PLAN specifies two, and two of anything cannot separate a control from a trend. `1` IS THE CONTROL — at it an extended scene costs the same as an ordinary one, so `extended` is inert and any verdict that does not move between `1` and `2` is a verdict this cost was never deciding. `3` is the harsher reading. A cost of `0` was considered and rejected: free extension makes the budget unbounded in interactions, which is degenerate rather than informative."
+    cite:      "CLOSED BY v17 M.C (R11): up to three things done in one meeting spend one of the five, so an extended scene costs what a plain one does and the fixture `extended_scene_cost` is deleted. What an act at effort takes is a slot of its meeting, or its days once more (`decision/budget.py::days_taken`). | ⚠ NOT RULED. `PLAN.md` §3.4: \"whether an extended scene costs 2 | **`assumption`, default 2** | same source, same grading\" — the source being `player_agency_v30.md` §6.3, pre-#337 and therefore reference. ⚠ THE SWEEP IS WIDENED FROM PLAN'S `1 · 2` TO `1 · 2 · 3`, AND THE REASON IS STATED RATHER THAN LEFT TO BE FOUND: rule `R2` requires three points, PLAN specifies two, and two of anything cannot separate a control from a trend. `1` IS THE CONTROL — at it an extended scene costs the same as an ordinary one, so `extended` is inert and any verdict that does not move between `1` and `2` is a verdict this cost was never deciding. `3` is the harsher reading. A cost of `0` was considered and rejected: free extension makes the budget unbounded in interactions, which is degenerate rather than informative."
     source:    "W17 — Jordan's 2026-09-02 ruling creates it"
   - id:        H-78
     tier:      1
@@ -805,15 +805,15 @@ rows:
     source:    "W17 — found by the adversarial pass"
   - id:        H-124
     tier:      1
-    hole:      "how many scenes one person may take in ONE ROUND of the scene tick. `H-76` registers how many interactions a scene admits and `H-77` what an extended one costs; nothing registered the ROUND's own bound, because until `U2` a season was one pass and the question did not exist"
+    hole:      "how many stretches a season is run in, each a run of days in which everyone chooses once (`data/days.py::stretch_days`). Ninety days in five stretches of eighteen is the coordination plan's call (11_time.md section 1, item 2), not a ruling"
     kind:      "NUMBER"
     owner:     "the scene tick (U2 / R-03)"
     grade:     "assumption"
-    default:   "1 — one scene per round, which is what makes the tick scene-by-scene rather than season-by-season. NOT the same claim as `scene_budget`: that is 5 and is RULED, this is how the 5 are spread across the season. The number of ROUNDS is `season_laps` (5, assumption, split from `scene_budget` 2026-12-24; its control is 1); this is how many of a person's chosen scenes each round releases"
-    site:      "Fixtures season_laps, read by SeasonDriver.__init__ and SeasonDriver.season; Fixtures scenes_per_lap, read by SeasonDriver.deliberate -- the driver releases at most this many of a person's already-chosen scenes per round. It is NOT a bound on the person's triage: `decision.pack_scenes` still takes the season REMAINDER as its cost budget, so what this bounds is WHEN a chosen scene runs, never WHETHER"
-    sweep:     [1, 2, 5]
+    default:   "5 -- SHIPPED; the control is 1, one stretch of the whole season"
+    site:      "Fixtures season_laps, read by SeasonDriver.__init__, SeasonDriver.season and data/days.py::stretch_days"
+    sweep:     [1, 3, 5]
     unblocks:  "R-03 — *seasons must tick scene-by-scene, so what occurs after one scene can impact the next scene*"
-    cite:      "⚠ JORDAN RULED THE BUDGET AND THE TICK AND DID NOT RULE THIS, which is the same shape as `H-76` beside it. What is ruled is the UNIT and the COUNT PER SEASON -- 2026-09-02, *\"5 scenes for a character to play per season\"*, carried at `engine/season/data/fixtures.py` -- and that the tick is scene-granular, which is R-03's own statement in `engine/season/requirements.yaml` plus Jordan's 2026-09-05 pair quoted verbatim there (only players need the scene in its entirety; the loop lets events occur without a scene being called for non-players). HOW MANY OF THE FIVE A PERSON MAY SPEND IN ONE ROUND is a magnitude nobody supplied, so it is injected, declared and swept. ⚠⚠ THE FIRST WRITING OF THIS ROW CALLED THE `5` ARM THE ONE-PASS LOOP AND THAT IS MEASURABLY FALSE. It read, in terms, that at 5 a person takes their whole season in round 0 and rounds 1..4 find them spent. Measured 2026-09-11 at `build_world(0)`, 2 seasons: the Event multiset at `scene_budget=5, scenes_per_round=5` is NOT the pre-`U2` one -- `claim.deposited` 50 -> 53, `claim.decayed` 21 -> 24, `finding.made` 2 -> 3. The reason is that a person whose triage leaves budget UNSPENT empties their queue with remainder left, so a later round asks them again and they spend it; under the one-pass loop that remainder was simply lost. THE CONTROL IS THE `season_laps = 1` ARM with `scene_budget = 1`, which is what U2's plan states and what reproduces the act and Event-kind multisets exactly -- the content hash moves for a declared and unrelated reason, `Claim` gaining its `lap` field (was `round`, B04.01). `1` is the shipped tick; `2` is the point between; `5` is a real arm and not a control. ⚠ AND THE UNSPENT-REMAINDER EFFECT IS A BEHAVIOUR CHANGE THE TICK BUYS, REPORTED RATHER THAN NETTED OFF: people now use scene-actions their own packing used to strand, roughly a 6% rise in deposits in that world, and it is not what R-03 asked for. ⚠ IT IS A SCHEDULING BOUND, NOT A TRIAGE BOUND, AND THE FIRST DRAFT OF THIS UNIT MADE IT THE SECOND. `pack_scenes`'s `n_scenes` is a COST budget: an extended scene costs `extended_scene_cost` (2) against a plain one's 1. Passing a round allowance of 1 there makes every extended chunk cost 2 > 1 and be trimmed to one interaction, so no extended scene can form, `Scene.cost` returns 1 unconditionally, and `H-77`'s three-point sweep goes INERT -- the exact shape that row records itself recovering from, re-created as a side effect of an unrelated unit. So the person chooses against their whole season remainder and the DRIVER releases this many of the scenes they chose per round. S26.3's rule that the engine never truncates is untouched: nothing a person chose is discarded, only deferred, and a person whose inputs move is asked again and may replace the rest. ⚠⚠ THE REPRODUCE LINE HERE NAMED A COMMAND THAT CANNOT PRODUCE THIS ROW'S HEADLINE, AND IT IS REPLACED RATHER THAN TRIMMED. It read `python -m pytest engine/season/tests -q -k test_u2_`; those tests assert the ONE-ROUND control's Event multiset and never print a `scenes_per_round=5` figure, so the `50 -> 53` above was unreproducible from the command offered for it -- an unfalsifiable result claim, which is exactly what §0.1 pt 3 forbids. WHAT REPRODUCED THE CONTROL: the one-round arm's Event-kind multiset, measured once (2026-09-11) and deleted at B02.01 D as a trajectory literal; `test_u2_the_one_round_arm_resolves_acts` now asserts only that the arm resolves acts, so no committed command reproduces the multiset. WHAT REPRODUCES THE `5` ARM has no committed command and the recipe is given instead: build `headless.build_world(0, DEFAULT_FIXTURES.sweep('scene_budget', 5).sweep('scenes_per_lap', 5))` (the key is `scenes_per_lap` since the rename), run two seasons through `SeasonDriver.season` with `make_chooser(..., verbs=resolvable_verbs(), draw=draw_factory(...))` and a `contest_max_depth` from the fixtures, then `Counter(e.kind for e in w.log)`; compare against the same at `scenes_per_lap=1`."
+    cite:      "v17 M.C: `scenes_per_lap` IS DELETED. A stretch holds as many scenes as its days do, so nothing releases a scene at a time; what is left of this row is `season_laps`, the number of stretches a season is run in. | ⚠ JORDAN RULED THE BUDGET AND THE TICK AND DID NOT RULE THIS, which is the same shape as `H-76` beside it. What is ruled is the UNIT and the COUNT PER SEASON -- 2026-09-02, *\"5 scenes for a character to play per season\"*, carried at `engine/season/data/fixtures.py` -- and that the tick is scene-granular, which is R-03's own statement in `engine/season/requirements.yaml` plus Jordan's 2026-09-05 pair quoted verbatim there (only players need the scene in its entirety; the loop lets events occur without a scene being called for non-players). HOW MANY OF THE FIVE A PERSON MAY SPEND IN ONE ROUND is a magnitude nobody supplied, so it is injected, declared and swept. ⚠⚠ THE FIRST WRITING OF THIS ROW CALLED THE `5` ARM THE ONE-PASS LOOP AND THAT IS MEASURABLY FALSE. It read, in terms, that at 5 a person takes their whole season in round 0 and rounds 1..4 find them spent. Measured 2026-09-11 at `build_world(0)`, 2 seasons: the Event multiset at `scene_budget=5, scenes_per_round=5` is NOT the pre-`U2` one -- `claim.deposited` 50 -> 53, `claim.decayed` 21 -> 24, `finding.made` 2 -> 3. The reason is that a person whose triage leaves budget UNSPENT empties their queue with remainder left, so a later round asks them again and they spend it; under the one-pass loop that remainder was simply lost. THE CONTROL IS THE `season_laps = 1` ARM with `scene_budget = 1`, which is what U2's plan states and what reproduces the act and Event-kind multisets exactly -- the content hash moves for a declared and unrelated reason, `Claim` gaining its `lap` field (was `round`, B04.01). `1` is the shipped tick; `2` is the point between; `5` is a real arm and not a control. ⚠ AND THE UNSPENT-REMAINDER EFFECT IS A BEHAVIOUR CHANGE THE TICK BUYS, REPORTED RATHER THAN NETTED OFF: people now use scene-actions their own packing used to strand, roughly a 6% rise in deposits in that world, and it is not what R-03 asked for. ⚠ IT IS A SCHEDULING BOUND, NOT A TRIAGE BOUND, AND THE FIRST DRAFT OF THIS UNIT MADE IT THE SECOND. `pack_scenes`'s `n_scenes` is a COST budget: an extended scene costs `extended_scene_cost` (2) against a plain one's 1. Passing a round allowance of 1 there makes every extended chunk cost 2 > 1 and be trimmed to one interaction, so no extended scene can form, `Scene.cost` returns 1 unconditionally, and `H-77`'s three-point sweep goes INERT -- the exact shape that row records itself recovering from, re-created as a side effect of an unrelated unit. So the person chooses against their whole season remainder and the DRIVER releases this many of the scenes they chose per round. S26.3's rule that the engine never truncates is untouched: nothing a person chose is discarded, only deferred, and a person whose inputs move is asked again and may replace the rest. ⚠⚠ THE REPRODUCE LINE HERE NAMED A COMMAND THAT CANNOT PRODUCE THIS ROW'S HEADLINE, AND IT IS REPLACED RATHER THAN TRIMMED. It read `python -m pytest engine/season/tests -q -k test_u2_`; those tests assert the ONE-ROUND control's Event multiset and never print a `scenes_per_round=5` figure, so the `50 -> 53` above was unreproducible from the command offered for it -- an unfalsifiable result claim, which is exactly what §0.1 pt 3 forbids. WHAT REPRODUCED THE CONTROL: the one-round arm's Event-kind multiset, measured once (2026-09-11) and deleted at B02.01 D as a trajectory literal; `test_u2_the_one_round_arm_resolves_acts` now asserts only that the arm resolves acts, so no committed command reproduces the multiset. WHAT REPRODUCES THE `5` ARM has no committed command and the recipe is given instead: build `headless.build_world(0, DEFAULT_FIXTURES.sweep('scene_budget', 5).sweep('scenes_per_lap', 5))` (the key is `scenes_per_lap` since the rename), run two seasons through `SeasonDriver.season` with `make_chooser(..., verbs=resolvable_verbs(), draw=draw_factory(...))` and a `contest_max_depth` from the fixtures, then `Counter(e.kind for e in w.log)`; compare against the same at `scenes_per_lap=1`."
     source:    "U2 / R-03 — the scene tick creates it"
   - id:        H-125
     tier:      1
@@ -2999,10 +2999,7 @@ rows:
       an unheld settlement is invisible to a march there (opposition is the holder faction's people
       present only); (3) two armies of different factions marching on one empty target in ONE fold both
       arrive unopposed; (4) occupation ends only by `seize`, `give`, `release` or death. (5)
-      `loop/matter.py` (`travel.ended`'s cause) looks up the actor's last `travel.moved`, but an army
-      leg is laid by `army.arrived`, so a soldier's `travel.ended` roots at `[ROOT]` (and a soldier with
-      an earlier `move` gets a stale cause); the fix is not one line -- the event anchors on the actor,
-      `H-129`'s class. [T0.03: H-175 left the register as closed; see git history]"
+      closed by v17 M.D1, which deleted `travel.ended`. [T0.03: H-175 left the register as closed; see git history]"
     source:    "M4 review pass (`valoria-critic`), `ED-IN-0279` clause (a)'s own ruling text
       supplying the reasoning, not a fresh Jordan ruling"
 
@@ -4462,13 +4459,13 @@ rows:
     tier:      1
     hole:      "WHETHER AND HOW A PERSON SPENDS A SCENE ON ONE ROLL (CP-T01-05, THE NPC HALF, B10-10). The player seat can put `effort` on an act (H-244); the plan is silent on when the computed chooser may. `on` lets it form the act: for a contested candidate a believed chance can price (`decision/choose.py::_writing_bands`, the test `odds_weight` weights by), the variants at effort 1 .. `interactions_per_scene` - 1 are ordinary Candidates (`effort` an operand, `carriers.EFFORT`) scored by the SAME score as the base, so the pursuit term's believed chance (CR-17, `View.odds`, asked about the act WITH its effort) is the only thing that lifts one; each is priced by the acts it displaces (`Scene.slots`): net of the best other scores ranked beneath it, one per extra slot, a negative score counting 0. The best of base and variants is kept (one act per opportunity: they share one act id). `off` is the CONTROL, the chooser as it stood"
     kind:      "RULING"
-    owner:     "`decision/choose.py::settle_efforts`, called by `make_chooser`; arms in `rosters.yaml: npc_efforts`; the price of a scene is `Scene.cost`'s (`pack_scenes`' `take()` asks it of the built scene)"
+    owner:     "`decision/choose.py::settle_efforts`, called by `make_chooser`; arms in `rosters.yaml: npc_efforts`; what an effort scene takes is `decision/budget.py::days_taken`'s: its slots of the meeting, or a day more a slot (v17 M.C)"
     grade:     "assumption"
     default:   "`on` -- SHIPPED [ASSUMPTION; medium; Jordan to correct; revert: `npc_effort` `off`, the chooser forms no effort; the tree reads the same hash at `on` and `off` at every measured horizon, so no realm-level pin tells the two arms apart]. Taken at `CLAUDE.md` section 0's ladder step 5: nothing superseded it and no document or precedent says when a person puts a scene behind one roll; the believed chance (CR-17) and the slots effort fills (CP-T01-05) are both already the tree's, so the rule composes them and adds no number. The displaced acts are priced at their own scores ranked beneath the variant, not at a flat figure"
     site:      "Fixtures npc_effort, read by `engine/season/decision/choose.py::settle_efforts` once per deliberation; an arm outside `rosters.yaml: npc_efforts` raises"
     sweep:     ["off (the control; the chooser forms no effort)", "on (SHIPPED)"]
     unblocks:  "R-09's pools reading of what a person chooses to spend; REM-31, which re-bases on a chooser that can return an effort scene"
-    cite:      "BUILT at B10-10 (CP-T01-05 NPC half). FALSIFIER: `engine/season/tests/test_cp_t01_05_npc_effort.py` -- a believed chance rising with effort forms the variant and a flat one never does (the flat arm asserts the variants WERE asked); a strong rival beneath the act keeps the base (removing the price reddens it); no scene is overspent through `Scene.cost` over budgets 1-6, and the one-slot price planted back overspends. CONTROL: `off` returns the chooser's arguments untouched (chooser-level; no realm-level pin of `off` is kept). READ AT THE COMMIT (`PYTHONHASHSEED=0`, `build_realm(seed)`, `npc_effort` swept): the realm hash EQUAL at `on` and `off` at one and two seasons, seeds 0-2: the chooser forms an effort (seed 0, two seasons: 20 formations on 55 contested `determine` candidates, effort 2 on 18 and effort 1 on 2; `determine` is the only contested verb with a pursuit cell, so the only one the believed chance can lift), and the realm's acts carry none; the CAUSE IS UNATTRIBUTED (the producer's reading, a formed scene queued and never released, does not account for 19 of 20 formations missing from `pack_scenes`' output, which are lost earlier, at `take()`'s budget break or its strip to effort 0 -- neither measured). A SECOND, KNOWN BLOCK: since REM-30 `argue` and the inquiries cannot be priced against a person at all (H-248: the believed input is None with no depositor), so the contested verb that does carry a pursuit cell, `determine`, is the only one the believed chance can lift. The plan card called this half a mover; it is MEASURED EQUAL and ships `on` as the lowest-regret reading, inert until the cause is attributed. The verb that reaches the roll is therefore not moved by the formation within two seasons. ATTRIBUTED AT B08.99 (CF-E8-2; a test-side counter over `pack_scenes` and its inner `take()`, run at B08.01 and B08.04 and retired at the batch's close with its tests, `build_realm(0)`, two seasons, `PYTHONHASHSEED=0`): B08.01's three bins at 20 formations at the S13 base were break 20, strip 0, reach 0 (33 formed in the two seasons, all at the break; `reading @8142371`); after B08.04 and the close's counterparty ruling (44cdf60) they read break 33, strip 0, reach 0, trimmed 0, the same 33 formed (first 20: break 20; `reading @000d177` plus the B08.99 re-pin; before the ruling, at c32da4e, 29 formed); and B08.04's check that the Scenes `pack_scenes` returns equal those of the same call with `after` off, `effort` included (752 calls, 0 moved, run once), is the CF-E8-2 attribution: the residue is attributed to `take()`'s budget break"
+    cite:      "BUILT at B10-10 (CP-T01-05 NPC half). FALSIFIER: `engine/season/tests/test_cp_t01_05_npc_effort.py` -- a believed chance rising with effort forms the variant and a flat one never does (the flat arm asserts the variants WERE asked); a strong rival beneath the act keeps the base (removing the price reddens it); no scene is overspent over budgets 1-6. CONTROL: `off` returns the chooser's arguments untouched (chooser-level; no realm-level pin of `off` is kept). READ AT THE COMMIT (`PYTHONHASHSEED=0`, `build_realm(seed)`, `npc_effort` swept): the realm hash EQUAL at `on` and `off` at one and two seasons, seeds 0-2: the chooser forms an effort (seed 0, two seasons: 20 formations on 55 contested `determine` candidates, effort 2 on 18 and effort 1 on 2; `determine` is the only contested verb with a pursuit cell, so the only one the believed chance can lift), and the realm's acts carry none; the CAUSE IS UNATTRIBUTED (the producer's reading, a formed scene queued and never released, does not account for 19 of 20 formations missing from `pack_scenes`' output, which are lost earlier, at `take()`'s budget break or its strip to effort 0 -- neither measured). A SECOND, KNOWN BLOCK: since REM-30 `argue` and the inquiries cannot be priced against a person at all (H-248: the believed input is None with no depositor), so the contested verb that does carry a pursuit cell, `determine`, is the only one the believed chance can lift. The plan card called this half a mover; it is MEASURED EQUAL and ships `on` as the lowest-regret reading, inert until the cause is attributed. The verb that reaches the roll is therefore not moved by the formation within two seasons. ATTRIBUTED AT B08.99 (CF-E8-2; a test-side counter over `pack_scenes` and its inner `take()`, run at B08.01 and B08.04 and retired at the batch's close with its tests, `build_realm(0)`, two seasons, `PYTHONHASHSEED=0`): B08.01's three bins at 20 formations at the S13 base were break 20, strip 0, reach 0 (33 formed in the two seasons, all at the break; `reading @8142371`); after B08.04 and the close's counterparty ruling (44cdf60) they read break 33, strip 0, reach 0, trimmed 0, the same 33 formed (first 20: break 20; `reading @000d177` plus the B08.99 re-pin; before the ruling, at c32da4e, 29 formed); and B08.04's check that the Scenes `pack_scenes` returns equal those of the same call with `after` off, `effort` included (752 calls, 0 moved, run once), is the CF-E8-2 attribution: the residue is attributed to `take()`'s budget break"
     source:    "v10 B10-10 CP-T01-05 NPC half (`proposals/2026-10-24-master-workplan-v10/2026-10-24-v10-09-build-B10-10.md`)"
 
 
@@ -6104,9 +6101,9 @@ rows:
     kind:      "NUMBER"
     owner:     "`engine/season/queries/world_q.py::mortal_terms`, the one place `mortal_wound_ob` is read"
     grade:     "assumption"
-    default:   "death 3.0, yield 2.0, blood 1.0 -- SHIPPED by B15.07's sweep; spell 1.0 SHIPPED by B37.10 (0 reads 6 and 2 reads 30 natural deaths at the shipped rates over 96 seed-seasons, against 16). THE GRID: each of the three at 0, 1, 2, 3, 4; 1,000 felled parties a cell, the season-default pair (`tiny_world` p_low v p_mid, shipped fixtures), the module entry on the host's record, the same felled parties and keyed draws read at every obstacle. THE READINGS (share of fellings that become deaths; pool 8, no levels on that pair): death terms 0.073 / 0.179 / 0.309 / 0.474 / 0.637 at 0..4 (1,003 fights for 1,000 fellings); yield terms 0.086 / 0.180 / 0.304 / 0.468 / 0.644 (30,322 fights); blood terms: NO FELLING in 200,000 fights at B15.07 (the scene then ended at first blood), so its cell was read in closed form; since B15.10's yield roll a blood duel can go on past the first wound, and at the closing tree 173 of 6,000 blood duels fell someone and 37 end in a death (B15's premise-check pass), so the blood cell is live at module scale, not inert. Over the realm's 83 persons (seed 0) with their own levels (net -0.75 to +0.5 sigma), 20 keyed draws each: 0.117 / 0.212 / 0.363 / 0.530 / 0.684. THE PICK: under `death` a felling is a death about half the time (0.47 module, 0.53 realm) -- not certain (the standing rule) and not trivially survivable; one whole obstacle step less lethal a term down the terms' intent (`yield` 2: about 0.30; `blood` 1: about 0.18). One ladder: the same sampler and pool (8) as the survivor's mark roll (`mark_ob` 2.4, the even line), every obstacle within 0.4 of the even line plus a `difficulty_ob` level. [ASSUMPTION; medium; Jordan to correct (D-19); revert: 99.0 a cause, the control]"
+    default:   "death 3.0; yield -99.0 and blood -99.0 since v18 DAYS/1 (no roll falls short: a fight fought to a yield or to first blood kills nobody; under a season of ninety days B15.07's 2.0 and 1.0 made 9 deaths in the first season of seeds 0 to 7, 4 of them holders of seats, every one in such a fight). WHAT FOLLOWS IS B15.07's SWEEP: death 3.0, yield 2.0, blood 1.0 -- SHIPPED by it; spell 1.0 SHIPPED by B37.10 (0 reads 6 and 2 reads 30 natural deaths at the shipped rates over 96 seed-seasons, against 16). THE GRID: each of the three at 0, 1, 2, 3, 4; 1,000 felled parties a cell, the season-default pair (`tiny_world` p_low v p_mid, shipped fixtures), the module entry on the host's record, the same felled parties and keyed draws read at every obstacle. THE READINGS (share of fellings that become deaths; pool 8, no levels on that pair): death terms 0.073 / 0.179 / 0.309 / 0.474 / 0.637 at 0..4 (1,003 fights for 1,000 fellings); yield terms 0.086 / 0.180 / 0.304 / 0.468 / 0.644 (30,322 fights); blood terms: NO FELLING in 200,000 fights at B15.07 (the scene then ended at first blood), so its cell was read in closed form; since B15.10's yield roll a blood duel can go on past the first wound, and at the closing tree 173 of 6,000 blood duels fell someone and 37 end in a death (B15's premise-check pass), so the blood cell is live at module scale, not inert. Over the realm's 83 persons (seed 0) with their own levels (net -0.75 to +0.5 sigma), 20 keyed draws each: 0.117 / 0.212 / 0.363 / 0.530 / 0.684. THE PICK: under `death` a felling is a death about half the time (0.47 module, 0.53 realm) -- not certain (the standing rule) and not trivially survivable; one whole obstacle step less lethal a term down the terms' intent (`yield` 2: about 0.30; `blood` 1: about 0.18). One ladder: the same sampler and pool (8) as the survivor's mark roll (`mark_ob` 2.4, the even line), every obstacle within 0.4 of the even line plus a `difficulty_ob` level. [ASSUMPTION; medium; Jordan to correct (D-19); revert: 99.0 a cause, the control]"
     site:      "Fixtures mortal_wound_ob, read by `engine/season/queries/world_q.py::mortal_terms` only"
-    sweep:     ["99.0 a cause (control: every felled body dies, the realm hash equal to the pre-draw reading)", "0 / 1 / 2 / 3 / 4 a cause (B15.07's grid)", "death 3 / yield 2 / blood 1 (SHIPPED, B15.07)", "spell 0 / 1 (B37.01; the spell's obstacle before its age steps)"]
+    sweep:     ["99.0 a cause (control: every felled body dies, the realm hash equal to the pre-draw reading)", "0 / 1 / 2 / 3 / 4 a cause (B15.07's grid)", "death 3 / yield 2 / blood 1 (SHIPPED, B15.07 to v18 DAYS/1)", "death 3 / yield -99 / blood -99 (SHIPPED, v18 DAYS/1)", "spell 0 / 1 (B37.01; the spell's obstacle before its age steps)"]
     unblocks:  "B15.07's mortal-wound draw (PHY_A A3), and the spell's obstacle (B37)"
     cite:      "B15.07: `engine/season/tests/test_combat_module.py::test_unreachable_mortal_ob_reproduces_the_shipped_deaths` (the control: 300 seeded fights deal the deaths they dealt with no draw), `::test_mortal_wound_every_band_writes` (A-81) and `engine/season/tests/test_vm_phy_a_custody.py::test_a3_a_felling_is_followed_by_a_drawn_death` (bypass the roll and no felled party survives). FALSIFIER: PHY_A A3's falsifier, the control at an unreachable value reproducing 200 of 200 deaths in the F-PC-04 probe. `engine/season/tests/test_in34_bodies_clock.py::test_mortal_terms_takes_the_endurance_from_its_caller` (the pool is the one pool rule on the untrained default, the obstacle is this row, and the caller's endurance moves neither) and `::test_mortal_terms_refuses_an_unknown_cause`. CONTROL: the seed-0 realm hash after one season is equal before and after B15.06 (no caller). [ASSUMPTION; medium; Jordan to correct: that the control value is 99.0, PC_A's prototype's own.]"
     source:    "workplan v12 B15.06 (`14_VERBS_PHYSICAL_A_custody_and_force` A3, `22_HAPPENINGS_A_a_death_is_rare_caused_and_drawn` edit 3; B15's H block slot 1)"
@@ -7323,12 +7320,12 @@ rows:
 
   - id:        H-525
     tier:      1
-    hole:      "ARRIVING TEACHES THE TRAVELLER THE PLACE, AND NOTHING SAYS WHEN THE ARM FLIPS. `07_SE_kernel_repairs` D (narrows `H-327`: after a `move` the traveller held three claims about himself and none about where he is): MATTER's `travel.ended` write gains `observed=_arrival_report(w, pid, mode)`, at most two Observations about the rung the traveller now stands in -- `(rung, \"stores:<default_store_kind>\", units)` as `_stock_report` builds it, and `(rung, \"held_by\", holder id or None)` through `world_q.governing_hold` -- which WITNESS deposits to the write's witnesses, the traveller among them. The source ships the arm `off` and names no setter, no calibration and no target reading, so it ships at the control and the flip is B98's by D-22's rule (`BLOCKED (design: no target reading)` unless B98's author reads the source's test as the target). `on` is a declared mover: it moves every world with an arrival (`Event.observed` is folded by `World.content_hash()`)."
+    hole:      "ARRIVING TEACHES THE TRAVELLER THE PLACE, AND NOTHING SAYS WHEN THE ARM FLIPS. `07_SE_kernel_repairs` D (narrows `H-327`: after a `move` the traveller held three claims about himself and none about where he is): the arrival's Event carries (v17 M.D1: `loop/effects_migration.py::arrived`; until then MATTER's `travel.ended` write) at most two Observations about the rung the traveller now stands in -- `(rung, \"stores:<default_store_kind>\", units)` as `_stock_report` builds it, and `(rung, \"held_by\", holder id or None)` through `world_q.governing_hold` -- which WITNESS deposits to the write's witnesses, the traveller among them. The source ships the arm `off` and names no setter, no calibration and no target reading, so it ships at the control and the flip is B98's by D-22's rule (`BLOCKED (design: no target reading)` unless B98's author reads the source's test as the target). `on` is a declared mover: it moves every world with an arrival (`Event.observed` is folded by `World.content_hash()`)."
     kind:      "MECHANISM"
-    owner:     "Jordan, who corrects the assumption; B98 flips the arm. `engine/season/data/fixtures.py` the one home of the row; READER: `engine/season/loop/matter.py::_arrival_report` (the `travel.ended` write of the barrier); the arms are `rosters.yaml: arrival_reports`"
+    owner:     "Jordan, who corrects the assumption; B98 flips the arm. `engine/season/data/fixtures.py` the one home of the row; READER: `engine/season/loop/effects_migration.py::arrived` (the Event of an arrival); the arms are `rosters.yaml: arrival_reports`"
     grade:     "assumption"
-    default:   "arrival_report `on` -- SHIPPED since B98.25 (R04.c6/2); `off` is the control [ASSUMPTION; medium; Jordan to correct; revert: `off`]: the `travel.ended` write carries no Observation and no ledger gains a claim about the place, the realm content hash being the tree's before the item. An arm outside `rosters.yaml: arrival_reports` raises at the barrier"
-    site:      "Fixtures arrival_report, read ONLY by `engine/season/loop/matter.py`'s travel pass (`_arrival_report`)"
+    default:   "arrival_report `on` -- SHIPPED since B98.25 (R04.c6/2); `off` is the control [ASSUMPTION; medium; Jordan to correct; revert: `off`]: the arrival's Event carries no Observation of the place and no ledger gains a claim about the place, the realm content hash being the tree's before the item. An arm outside `rosters.yaml: arrival_reports` raises at the barrier"
+    site:      "Fixtures arrival_report, read ONLY by `engine/season/loop/effects_migration.py::arrived`"
     sweep:     ["off (the control: the write carries nothing)", "on (the stores line and the holder line ride the write)", "on, at a place nothing at or above it holds (the holder reads None, which WITNESS deposits nowhere; the stores line still arrives)"]
     unblocks:  "B98's flip of `arrival_report`; `H-327`'s closure (a traveller who knows who holds the place he reaches and what it stores)"
     cite:      "CONTROL: `build_realm(0)`'s content hash at `arrival_report: off`, 0 / 1 / 2 seasons, equals B12a.15's after-reading (08a3ac15... / 6671e3c6... / a5182a4e...). FALSIFIERS: `engine/season/tests/test_arrival_report.py` (a traveller to `S` holds a claim about its stores he did not hold before and a stayer in `Hh` holds none; the `off` control was read ONCE at B12a.16 (the write carried no Observation and no ledger gained a claim) and is not kept as a test; the holder line carries the `hold`'s holder, and None where nothing is held, deposited nowhere)."
@@ -7466,7 +7463,7 @@ rows:
 
   - id:        H-620
     tier:      1
-    hole:      "HOW OFTEN THE REALM MARCHES -- the natural-play march frequency (H-233) is answered in kind by a test cap (ED-IN-0317, A-103): `march_cap_per_territory`, the most marches the loop ADMITS in one season (one `w.tick`) into each territory, a march on a settlement counted against the territory that contains it, uniform for every marcher, civil-war marches included. It is the second conjunct of `march`'s cell (`march.nth <= march.cap`, `scalar_threshold`), read by `loop/resolve.py::_admits` and refused on `march.refused`; the count is `queries/world_q.py::marches_into`, over the `march.declared` Events of the current tick in `w.log`. No document derives the live value. STATED REACH: the log takes a lap's Events at the lap's end, so the cap sees the marches of the tick's EARLIER laps, not of its own lap."
+    hole:      "HOW OFTEN THE REALM MARCHES -- the natural-play march frequency (H-233) is answered in kind by a test cap (ED-IN-0317, A-103): `march_cap_per_territory`, the most marches the loop ADMITS in one season (one `w.tick`) into each territory, a march on a settlement counted against the territory that contains it, uniform for every marcher, civil-war marches included. It is the second conjunct of `march`'s cell (`march.nth <= march.cap`, `scalar_threshold`), read by `loop/resolve.py::_admits` and refused on `march.refused`; the count is `queries/world_q.py::marches_into`, over the `march.declared` Events of the current tick in `w.log`. No document derives the live value. STATED REACH: the log takes a day's Events at the day's end, so the cap sees the marches of the tick's EARLIER days, not of its own lap."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.march_cap_per_territory` the one home. READER: `engine/season/queries/world_q.py::marches_into`, through `WorldReader.read`'s `march.nth` and `march.cap` stems (`data/requires.py`), asked by `march`'s second `requires_typed` conjunct"
     grade:     "assumption"
@@ -7580,71 +7577,6 @@ rows:
     unblocks:  "B27.29: a lost impeachment felt by those who saw it, the build of this ruling (the plan's position, `workplans/valoria_master_workplan_v12_part31_cont.md`) [B27.29: BUILT -- `speak`'s Failure band emits `impeachment.failed` for an answering act that impeached (`loop/resolve.py::_impeachment_failed`), scored at `Fixtures impeachment_gain` (H-697) on the `deed:impeachment.failed` cells]"
     cite:      "MEASURED at B24.25's FI (d) reading: a failed impeachment cost the impeacher nothing in 60 of 60 runs. B24.44 took the consequence out of `standing`'s faults, the answering act's Event being what the room witnesses (B24.24, B24.25). RULED by Jordan: the cost falls on the impeacher, in the room, through those who witnessed it."
     source:    "workplan v12 B24.44 (step 3; B24 block slot 12); needs_jordan false (ruled)"
-
-  - id:        H-541
-    tier:      1
-    hole:      "WHETHER A JOURNEY THAT CROSSES A BORDER TAKES ONE DRAW ON HOW THE TRAVELLER ARRIVES. `16_PESSIMIST_WR_A_the_road_is_drawn` edit 1 (A-5, A-6, A-7, A-25, A-29, A-30, A-54): a thing that could go either way goes by a draw, and a journey could always have gone wrong; the road took no draw. `off` is the control and ships; `on` is the arm B12b.09 (`world_q.road_input`), B12b.10 (`_relocate`'s legs) and B12b.11 (the travel pass) build behind, and B12b.12 calibrates and flips."
-    kind:      "MODE"
-    owner:     "Jordan, who corrects the assumption; B12b.12 flips it with the calibration. `engine/season/data/fixtures.py` the one home of the row"
-    grade:     "assumption"
-    default:   "off -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: `off`]: at B12b.08 nothing reads it, and the module entry `settlements.exposure` is registered and called by nothing"
-    site:      "Fixtures road_hazard, read by nothing at B12b.08; B12b.11's travel pass (`engine/season/loop/matter.py`) reads it. Closed to its two arms where shipped and where swept (`data/fixtures.py::CLOSED_ARMS`)"
-    sweep:     ["off (SHIPPED, the control)", "on (the shipped sizes)", "on with `road_step_ob` 2 (a harder road)"]
-    unblocks:  "CP-T10-02 (a journey costs the traveller) and F-PES-WR-06: the road's draw, B12b.09 to B12b.12"
-    cite:      "CONTROL: `build_realm(0)`'s content hash at seed 0, one season, equals B12b.05's after-reading (f316d39f826d77961fc3a97aa63355d8): no code reads the row. FALSIFIER: `engine/season/tests/test_travel.py::test_road_hazard_off_hash_equal` (the three calibration rows swept to other values leave the season's hash unmoved while the arm is off)."
-    source:    "workplan v12 B12b.08 (`16_PESSIMIST_WR_A` edit 1; B12b block slot 1)"
-
-  - id:        H-542
-    tier:      1
-    hole:      "HOW HARD A ROAD IS BEFORE ITS HOSTILE TERMS. `16_PESSIMIST_WR_A` edit 1: the road's obstacle is composed as every task obstacle is (U1 architecture §4), with `road_base` the difficulty, a member of `rosters.yaml: difficulty_levels` sized by `Fixtures difficulty_ob`; its size is set by the joint calibration of A-5, A-6 and A-7, not by a number made up here."
-    kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption; B12b.12 calibrates it. `engine/season/data/fixtures.py` the one home of the row; refused at load unless a level of the roster"
-    grade:     "assumption"
-    default:   "routine -- SHIPPED, a PLACEHOLDER [ASSUMPTION; medium; Jordan to correct; revert: `road_hazard: off`, which reads no row]: read only by `road_input` (B12b.09), which an `off` arm never calls; B12b.12 replaces it"
-    site:      "Fixtures road_base, read by nothing at B12b.08; B12b.09's `engine/season/queries/world_q.py::road_input` reads it, only with `road_hazard` on"
-    sweep:     ["plain", "routine (SHIPPED, placeholder)", "demanding"]
-    unblocks:  "B12b.12's calibration (how often a three-border journey arrives hurt or spent)"
-    cite:      "CONTROL: as H-541's. No measurement at B12b.08: the level is read by nothing. [CALIBRATE: B12b.12, joint with H-543 and the traveller's pool.]"
-    source:    "workplan v12 B12b.08 (`16_PESSIMIST_WR_A` edit 1; B12b block slot 2)"
-
-  - id:        H-543
-    tier:      1
-    hole:      "HOW MUCH OBSTACLE ONE HOSTILE TERM OF THE ROAD ADDS. `16_PESSIMIST_WR_A` edit 4 (A-25): three named terms, each one step of `road_step_ob` -- a border the leg crosses, a crossed territory whose season draw this tick landed Failure, a crossed territory in which a field was fought this tick or the last. The step is a declared float on the typed input (A-29)."
-    kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption; B12b.12 calibrates it with `road_base`. `engine/season/data/fixtures.py` the one home of the row"
-    grade:     "assumption"
-    default:   "1 -- SHIPPED, a PLACEHOLDER [ASSUMPTION; medium; Jordan to correct; revert: `road_hazard: off`, which reads no row]: read only by `road_input` (B12b.09); B12b.12 replaces it"
-    site:      "Fixtures road_step_ob, read by nothing at B12b.08; B12b.09's `engine/season/queries/world_q.py::road_input` reads it, only with `road_hazard` on"
-    sweep:     ["0.5", "1 (SHIPPED, placeholder)", "2"]
-    unblocks:  "B12b.12's calibration; `test_four_borders_fail_more_than_one` (state sets the odds)"
-    cite:      "CONTROL: as H-541's. No measurement at B12b.08. [CALIBRATE: B12b.12, joint with H-542.]"
-    source:    "workplan v12 B12b.08 (`16_PESSIMIST_WR_A` edit 1; B12b block slot 3)"
-
-  - id:        H-544
-    tier:      1
-    hole:      "HOW MUCH BODY A ROAD TAKES FROM A TRAVELLER THE DRAW LANDS ON. `16_PESSIMIST_WR_A` edit 1: one body band is 300 wide at `band_floors.body`, so 100 is a third of a band; the fall is a step on `Person.body`, as `body_step` is for hunger (H-125)."
-    kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption. `engine/season/data/fixtures.py` the one home of the row"
-    grade:     "assumption"
-    default:   "100 -- SHIPPED, the source's [ASSUMPTION; medium; Jordan to correct; revert: `road_hazard: off`, which reads no row]: read only by the travel pass (B12b.11), under `road_hazard` on"
-    site:      "Fixtures road_step, read by nothing at B12b.08; B12b.11's travel pass (`engine/season/loop/matter.py`) reads it, only with `road_hazard` on"
-    sweep:     ["50", "100 (SHIPPED: a third of one body band)", "150"]
-    unblocks:  "B12b.11's travel pass; `test_hurt_traveller_is_tended_in_some_seed` (an outcome recoverable in play; not yet written; the B12b.12 calibration writes it)"
-    cite:      "CONTROL: as H-541's. No measurement at B12b.08."
-    source:    "workplan v12 B12b.08 (`16_PESSIMIST_WR_A` edit 1; B12b block slot 4)"
-
-  - id:        H-545
-    tier:      1
-    hole:      "NO CROSS-BORDER JOURNEY COMPLETES IN COMPUTED PLAY, SO THE ROAD'S DRAW IS NEVER REACHED. B12b.12 (`16_PESSIMIST_WR_A` \"the falsifier\") swept `road_base` over the four difficulty levels and `road_step_ob` over 0.5, 1, 2 at seeds 0, 1, 2, two seasons, `road_hazard` on: 36 cells, all identical (travellers who crossed a border 0, harmed 0, most moves by one person in one season 0). The log holds no `travel.moved`, only `travel.blocked` (30, 38, 35 at seeds 0, 1, 2) and `travel.failed` (20, 14, 16); the formed `move` acts end in the verb row's `path` refusal or its `draw` loss, and some name a person id as `to`. The base `fdfd350` reads the same at seed 0 (50 travel events, none `travel.moved`), so the fault is upstream of B12b: the chooser forms no cross-border `move` that arrives. The source's own falsifier names this case. RE-READ at the B12b.12 retry (@18c7669, seed 0, two seasons): CAUSE 1, WRONG-KIND DESTINATIONS -- every one of the 49 formed `move` acts bound `to` to a plain referent of the question (29 the settlement the mover already lives in, nearly all a cohort's: the effect's same-place decline H-140 after a won draw, or a lost draw; 13 a person id; 4 a hearth; 3 a Proposition or a Record), none to another place. REPAIRED at the owner: the `move` row declares `referent_class: Rung`, `migrate`'s destination channel (`world_q.places_named`), so `to` binds a place he was told of and does not live under (a declared hash mover; two `test_season_shape.py` tests whose setups rested on the wrong-kind moves were re-set by a source other than them). CAUSE 2, NO MOTIVE, NOT REPAIRED: with the class a `move` Candidate forms in 125, 149, 111 deliberations at seeds 0, 1, 2 (283, 284, 255 Candidates) and is chosen 1, 1, 2 times; its score is about 0 (median 0.0 against 6.0 for the third-ranked candidate at seed 0, one season; the gap is 0 or less in a quarter of the deliberations, all cohorts with no pursuit or regard, and 5.9 to 10.1 at the median to the ninth decile, the leaders' stance terms on a person). Two designs were tried, each run at seeds 0-2, two seasons, arm on, and neither was kept: (1) CONTENT, `migrate`'s two reasoned cells (0.3 on `precedent_substantive` and `rigid_flexible`) given to `move`: the seed-0 hash is unchanged and no journey crosses a border (a pursuit term is about 0.1 at most against a stance term of 6); (2) A SCORE READING OF EXISTING STATE, a journey candidate's stance read as the strongest regard the mover holds for the people his own `seen` claims place at the destination (prototyped in process, not built): 12 of 113 seed-0 Candidates have such a person and every regard read is 0.0, so nothing moves. A need reading has less to read: 1 of 85 persons is below his body ceiling after two seasons, and the destination's stock is believed in 19 of 283 Candidates. With the class landed: travellers who crossed a border 0 at every seed, harmed 0, most moves by one person in one season 0, 1, 1."
-    kind:      "MEASURED-GAP"
-    owner:     "the batch that gives a person a reason to travel to a place whose inputs computed play fills: a regard that lands on the people at a destination, a hunger, a believed stock, or H-195's holder reading. None is named in v12 (B12b.12 stays unbuilt: `road_hazard` off, `road_base` routine, `road_step_ob` 1)"
-    grade:     "measured"
-    default:   "off -- the control; with the class landed, flipping it still moves no hash at seed 0 over two seasons (ecbf83b395dc0b512bf81e03e737dea8 off, and on at `road_base` hard, `road_step_ob` 2): no traveller's leg crosses a border, so `road_input` names nobody"
-    site:      "`engine/season/data/fixtures.py` road_hazard, road_base, road_step_ob (H-541..H-543); `engine/season/loop/matter.py` travel pass (B12b.11); verb row `move` (`engine/season/verb_table.yaml`)"
-    sweep:     ["road_hazard off (SHIPPED)", "road_hazard on, any road_base, any road_step_ob (identical at every cell)"]
-    unblocks:  "B12b.12's calibration and `test_hurt_traveller_is_tended_in_some_seed` (not yet written; the B12b.12 calibration writes it); any reading of `travel.delayed` or a road-caused `body.changed` in a full run"
-    cite:      "CONTROL: road_hazard off reproduces B12b.11's hash (f316d39f826d77961fc3a97aa63355d8 at seed 0, one season, @5e21eba). FALSIFIER: the 36-cell sweep; reading @5e21eba. The control hashes in this row were read with `PYTHONHASHSEED=0`, `build_realm(seed)` then `populated.run(k, seed, w=w)` on the pre-merge tree (b49ed08 / 5e21eba), before main's B16.99 moved seeds 0 and 2; the merged tree's values are in `_realm_goldens.py`. RETRY @18c7669: the class moves the seed-0 one-season realm hash 4f556eb89403c1d0723d302971c00a2b -> e026f117d4ecf9453cb92b1856ffc549 (declared, B12b.99's re-pin); `test_hurt_traveller_is_tended_in_some_seed` (not yet written; the B12b.12 calibration writes it) would read red with it and without it (no road-hurt traveller at seeds 0-2, two seasons, arm on)."
-    source:    "workplan v12 B12b.12 (block slot 5); `proposals/16_PESSIMIST_WR_A_the_road_is_drawn.md` \"The falsifier\""
 
   - id:        H-546
     tier:      1
@@ -7960,7 +7892,7 @@ rows:
 
   - id:        H-1343
     tier:      1
-    hole:      "A JOURNEY TURNS BACK MORE OFTEN THAN IT ARRIVES. B22.08 draws `move` and `migrate` on the prize `a task` at difficulty `routine`, with every obstacle term (`distance`, `winter`, `body_below_first_band`, ...) shipping 0. Hand-built world, `p_low` from `Hh` to `S`, 200 acts (act id and tick varied): `travel.moved` 71, `travel.turned_back` 129; the realm over two seasons at seeds 0, 1, 2 (`aperture 2`): `travel.moved` 1 / 1 / 1, `travel.turned_back` 2 / 5 / 2. A one-hop trip to an adjacent place fails about two times in three, so a player's expectation that an ordinary short journey mostly arrives is contradicted (premise-check P1, R04.c6/1). The draw is the same pool-against-`routine` composer `found` and `build` use (`opposed_attribute` is read by nothing on an `a task` row); the item names no figure and says `routine` is the control, so nothing here is a code defect: it is the authored difficulty, the pool default and the unwired `distance` member (`seam/wrappers/sigma.py::_carries_a_store` keys on the Needy class). The realm line `move` executed share above the parent's is not met by this build (executed 2 of 82 at seed 0 two seasons before; 3 `travel.moved` over three seeds after)."
+    hole:      "CLOSED BY v17 M.D1: no throw turns a traveller back; a lost one arrives a leg late (`loop/effects_migration.py::_journey`). AS MEASURED BEFORE: A JOURNEY TURNS BACK MORE OFTEN THAN IT ARRIVES. B22.08 draws `move` and `migrate` on the prize `a task` at difficulty `routine`, with every obstacle term (`distance`, `winter`, `body_below_first_band`, ...) shipping 0. Hand-built world, `p_low` from `Hh` to `S`, 200 acts (act id and tick varied): `travel.moved` 71, `travel.turned_back` 129; the realm over two seasons at seeds 0, 1, 2 (`aperture 2`): `travel.moved` 1 / 1 / 1, `travel.turned_back` 2 / 5 / 2. A one-hop trip to an adjacent place fails about two times in three, so a player's expectation that an ordinary short journey mostly arrives is contradicted (premise-check P1, R04.c6/1). The draw is the same pool-against-`routine` composer `found` and `build` use (`opposed_attribute` is read by nothing on an `a task` row); the item names no figure and says `routine` is the control, so nothing here is a code defect: it is the authored difficulty, the pool default and the unwired `distance` member (`seam/wrappers/sigma.py::_carries_a_store` keys on the Needy class). The realm line `move` executed share above the parent's is not met by this build (executed 2 of 82 at seed 0 two seasons before; 3 `travel.moved` over three seeds after)."
     kind:      "MEASUREMENT"
     owner:     "S-R04.c6.01 (R04.c6/2): the one reading of why `move` attempts fail, then one edit at the owner; the difficulty level or the pool default is content (D-19) and is Jordan's to correct"
     grade:     "measured"
@@ -7973,13 +7905,13 @@ rows:
 
   - id:        H-1344
     tier:      1
-    hole:      "R04.c6/1 CARRIES SEVEN READINGS THAT ARE NOT BUILT, FOUND BY ITS CLOSE (methodology-close Phase 2, read and traced, four of them not run). (1) B22.06's gate reads 'above 0 at every seed'; the test pools seeds 0-2, and seed 2 executes no `move` (32 reach the effect, all refused), before and after; the corrected count of executed non-Failure moves reads 1 / 1 / 1 at seeds 0 / 1 / 2 (3 pooled), so the per-seed gate holds at seeds 0 and 1 and the realm holds one journey each. (2) B22.07's `(mover, at, dest)` is deposited to the actor alone at the shipped `observation_deposit_mode: actor` (`loop/witness.py` deposit loop), and `whereabouts_named` reads `at` claims about OTHER persons, so in the shipped realm the stamp term is empty and R-05's 'a witness knows where a traveller now is' is not advanced; it holds only under `total` (the test sweeps it). (3) A turned-back traveller lays a `travel_leg` and no `contain` edge, so MATTER's travel pass (`loop/matter.py`, `travel.ended`) names his PREVIOUS `travel.moved` (or ROOT) as the cause even with `road_hazard` off, and with it on `road_input` would re-draw the previous journey; the fix needs a log position the World does not keep for last-emission ids, and moves `content_hash` through Event `causes` wherever a traveller turns back. (4) A Failure-band `migrate` for a man already standing in his destination lays a leg and emits `travel.turned_back` while he is already there (Partial is declined; Failure is not): what a lesson that did not take or a journey that failed means for a man already there is a design question. (6) The Overwhelming band lays no `travel_leg` (`_LEGS_AT`), and MATTER skips a traveller with an empty leg list (`loop/matter.py`), so the best journey emits no `travel.ended` and no arrival report, and with `road_hazard` on can never reach the road's on-time report: the ladder inverts once `arrival_report` is on; the `move` writes_note and the effect comment say Overwhelming costs nothing next season, but with `road_hazard` off MATTER clears every leg, so the band changes the penalty only for the rest of the travelled season. (7) `train` at Partial runs no effect (the band writes nothing), so its ceiling and not-a-vocation declines never run: a lesson to a pupil at the ceiling or on a non-vocation `kind` emits `training.practised` and `world_q.practice` credits it, where the same act at Success is `train.refused`; `harness/scene.py` prints a lesson's pool without the carried skill. (5) `trained_at` has no reader in `engine/season` or `modules` (the item mandates the column; the `no_training_place` term is not built) and its shipped content `copying: [archive]` names no `site_kinds` member, so the exporter cannot validate it against a roster without rejecting Jordan's own row; `harness/decision_spread.py::is_self_plea` also now reads a self-taught `train` as a self-plea (it is contested against its subject)."
+    hole:      "R04.c6/1 CARRIES SEVEN READINGS THAT ARE NOT BUILT, FOUND BY ITS CLOSE (methodology-close Phase 2, read and traced, four of them not run). (1) B22.06's gate reads 'above 0 at every seed'; the test pools seeds 0-2, and seed 2 executes no `move` (32 reach the effect, all refused), before and after; the corrected count of executed non-Failure moves reads 1 / 1 / 1 at seeds 0 / 1 / 2 (3 pooled), so the per-seed gate holds at seeds 0 and 1 and the realm holds one journey each. (2) B22.07's `(mover, at, dest)` is deposited to the actor alone at the shipped `observation_deposit_mode: actor` (`loop/witness.py` deposit loop), and `whereabouts_named` reads `at` claims about OTHER persons, so in the shipped realm the stamp term is empty and R-05's 'a witness knows where a traveller now is' is not advanced; it holds only under `total` (the test sweeps it). (3) closed by v17 M.D1 (nobody is turned back by a throw, and no leg is laid). (4) closed by v17 M.D1 (a `migrate` that fails for a man already standing there is declined, `_eff_migrate`). (6) closed by v17 M.D1 (every arrival carries the report). (7) `train` at Partial runs no effect (the band writes nothing), so its ceiling and not-a-vocation declines never run: a lesson to a pupil at the ceiling or on a non-vocation `kind` emits `training.practised` and `world_q.practice` credits it, where the same act at Success is `train.refused`; `harness/scene.py` prints a lesson's pool without the carried skill. (5) `trained_at` has no reader in `engine/season` or `modules` (the item mandates the column; the `no_training_place` term is not built) and its shipped content `copying: [archive]` names no `site_kinds` member, so the exporter cannot validate it against a roster without rejecting Jordan's own row; `harness/decision_spread.py::is_self_plea` also now reads a self-taught `train` as a self-plea (it is contested against its subject)."
     kind:      "MEASUREMENT"
     owner:     "R04.c6/2 (S-R04.c6.01 for the journey readings); the `trained_at` content is Jordan's"
     grade:     "measured"
     default:   "built as described, none of the five fixed"
     site:      "`engine/season/tests/test_vm_mil_a_movement.py`; `engine/season/loop/witness.py`; `engine/season/queries/world_q.py::whereabouts_named`; `engine/season/loop/matter.py`; `engine/season/loop/effects_migration.py::_eff_migrate`; `references/descriptor_registry.yaml` capabilities `trained_at`"
-    sweep:     ["observation_deposit_mode actor vs total: whereabouts_named non-empty count at seeds 0-2", "turned-back traveller with road_hazard on: the road draw's cause"]
+    sweep:     ["observation_deposit_mode actor vs total: whereabouts_named non-empty count at seeds 0-2"]
     unblocks:  "R-05 (a witness knows where a traveller is); the `move` realm line"
     cite:      "B22.06, B22.07, B22.08, B22.13; H-1341; H-1343; methodology-close Phase 2 rulings 3, 4, 5, 6, 11."
     source:    "R04.c6/1 methodology-close Phase 2 (antagonist rulings), read on this PR's tree"
@@ -8062,19 +7994,6 @@ rows:
     cite:      "MEASURED 2026-12-17 (B98.23) on the tree at 4f2d336 (R04.c6's wear and winter settings read on the merged realm; a later merge of main, which carries a provisional content pass, will move these readings), PYTHONHASHSEED=0, `build_realm(s)`, `w.fixtures.sweep` for the three rows (pool 6), `populated.run(2, s, w=w)`, seeds 0-2, two seasons, one process per (step, seed); wear read from each `condition.worn` write, bands from `_drawn_wear` (the wear against the kind's rate 10: 0, 5, 10, 20). 332 Sites, 43 of a non-zero rate, 86 draws a seed (258 over three). CONTROL (wear_draw False): mean wear per Site per season 1.2952 at seeds 0, 1 and 2 (the spread is 0, so the band is +- 10 percent of the mean, 1.1657 to 1.4247). TABLE step: (a) Sites whose two-season wear differs from the control's, seeds 0/1/2 | band shares 0, half, rate, twice | (b) mean wear per Site per season, seeds 0/1/2: 0.06: 39/38/38 | 0.267, 0.407, 0.159, 0.167 | 0.9036, 0.8283, 0.9714 (all outside); 0.12: 36/38/40 | 0.155, 0.388, 0.202, 0.256 | 1.1220, 1.1446, 1.2575 (seeds 0 and 1 outside, seed 2 inside); 0.18: 41/39/39 | 0.089, 0.345, 0.190, 0.376 | 1.3705, 1.4006, 1.5587 (seed 2 outside); 0.24: 41/42/42 | 0.050, 0.248, 0.217, 0.484 | 1.6566, 1.6039, 1.8298 (all outside). Largest band share at any step 0.484. THE TWO READINGS OF THE RULE THAT THE PROBE FIXED: the control's mean taken over the three seeds (they are equal), and the spread 0, so the stated +- 10 percent of the mean. Falsifier: `engine/season/tests/test_wear_draw.py` at the shipped rows (unchanged, passes)."
     source:    "workplan v16 B98.23 (the batch's probe; ships nothing)"
 
-  - id:        H-1351
-    tier:      1
-    hole:      "B98.27'S DIRECTION DOES NOT HOLD AT EVERY SEED, SO `route_pricing` STAYS `\"off\"`. The rule: on the `on` arm the executed `move`s to a place other than the mover's own rise fall AND acts per acting person do not rise, at every seed. Executed `move`s that made a journey (a `travel.moved`, the origin read from the actor's rung before `_relocate`; a `travel.turned_back` is an executed `move` that goes nowhere and is not counted) read off / on 13 / 12 at seed 0, 18 / 19 at seed 1, 19 / 19 at seed 2: a fall at one seed, a rise at one, no change at one. Every executed `move`, turned back included, reads 30 / 29, 41 / 41, 39 / 39. Executed acts per acting person (100 actors at every seed and arm) do fall: 8.26 / 8.16, 8.15 / 8.11, 8.23 / 8.21. So the second half of the rule holds at 3 of 3 and the first at 1 of 3. The CONDITION (`move` executed at two seeds or more) holds, 30 / 41 / 39 at seeds 0 / 1 / 2 on B98.25's readings. A leg costs budget at `on` (`legs_end` 20 / 22 / 19 at `off`, 22 / 25 / 20 at `on`, the entries standing on travellers at the run's end) but a dearer leg does not make fewer journeys over two seasons: the moves that complete are chosen by the occasion term and the need rows, not by the budget a leg takes."
-    kind:      "RULING"
-    owner:     "Jordan: whether the card's direction (`CP-T10-01`, 'Control') is to be read per seed or over the three seeds' sum (on the sum, journeys that complete read 50 off against 50 on, no fall), or whether `route_pricing` is to flip on the card's mechanism alone"
-    grade:     "measured"
-    default:   "`route_pricing` `\"off\"`, as shipped by B12b.02 -- THE CONTROL [ASSUMPTION; medium; Jordan to correct; revert: none, nothing was changed]"
-    site:      "`engine/season/data/fixtures.py` `route_pricing`, `leg_unit`; `engine/season/loop/effects_migration.py::_relocate`, `::_legs`; `engine/season/decision/budget.py` (`len(p.travel_leg) * budget_leg_penalty`)"
-    sweep:     ["`route_pricing` off / on, seeds 0-2, two seasons, one process per (arm, seed)"]
-    unblocks:  "the flip of `route_pricing` (B98.27, B12b.02): a journey priced by its route's scene points instead of one entry"
-    cite:      "MEASURED 2026-12-17 (B98.27) on the tree at 1841649 (B98.25's flip, `arrival_report` on; a later merge of main, which carries a provisional content pass, will move these readings), PYTHONHASHSEED=0, `build_realm(s)`, `w.fixtures.sweep('route_pricing', arm)`, `storybar.drive(s, 2, 'off', None, world=w)`, seeds 0-2, one process per (arm, seed); the control arm's seed-0 two-season hash 7ee369f2253f766e1000403182d2a793 equals B98.25's after-reading; `on` reads ed41749bdfe5012bb458317422a2507a at seed 0 (two seasons). The probe wrapped `_relocate` to read the actor's rung before the journey; it was run once and is not kept."
-    source:    "workplan v16 B98.27 (the batch's probe; ships nothing)"
-
   - id:        H-1352
     tier:      1
     hole:      "THE SHIPPED REALM'S SAVED GAME NO LONGER RESUMES WITHOUT THE CLIENT NAMING ITS FIXTURES (B98.28's flip, on B47.08). With `tensions` True, `build_realm(seed)` sweeps `tension_goals` into the world's own fixtures, so a `life` snapshot's `fixtures_digest` is neither `DEFAULT_FIXTURES`' nor `REALM_FIXTURES`', the two `scenarios.resume` tries with `fixtures=None`, and `resume` returns `SnapshotRefused('fixtures_digest')`. `test_go07_canonical_digest.py::test_the_shipped_realms_saved_game_resumes_without_the_client_naming_its_fixtures` reads it red. Not caused by the draw: by the per-world rows B47.08 made necessary. Options: `resume` redraws the tension from the snapshot's `world_seed` (read from the frame before `decode`; `boot/realm.py::draw_tension` is the owner) and sweeps `tension_goals` into `REALM_FIXTURES` for its third try; or the client passes `fixtures=w.fixtures` (the test changes, the port's save format must carry the digest's inputs); or the test's claim is dropped. RESOLVED IN R04.c6/2'S CLOSE by option one: `scenarios.resume` tries a third fixture set when `REALM_FIXTURES` is refused, `REALM_FIXTURES` swept with the tension the snapshot's `world_seed` draws (`state/world.py::snapshot_world_seed`, `boot/realm.py::with_tension`, which `build_realm` also calls: one code path, no second draw); a client still need not name fixtures. `test_hunger`'s snapshot test decodes under the world's own fixtures."
@@ -8139,19 +8058,6 @@ rows:
     unblocks:  "B98.36's flip; B99's quote of row 45"
     cite:      "B98.36; B12c.18; CP-T08-08; A-114; H-559; readings on e399075 (pre-#737)."
     source:    "B98.36's producer, two-season in-process runs at seeds 0 to 2 at each lead, on its own tree"
-
-  - id:        H-1357
-    tier:      1
-    hole:      "B98.95 FLIPS NOTHING: THE CONDITION HOLDS (a cross-border journey now completes) BUT B12b.12's FALSIFIER READS RED IN ALL 36 CELLS, SO `road_hazard` STAYS `off`. CONDITION (base 337c64c, `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 2 s`, REALM block): `move  R  elig  33/67  formed  91  offered  91  att  46  ex  30  ref  16` at seed 0; `formed 89 offered 89 att 52 ex 41 ref 11` at seed 1; `formed 95 offered 95 att 57 ex 39 ref 18` at seed 2; `travel.moved` events 13 / 22 / 21. BORDER COUNT, read in process (`storybar.drive(seed, 2, 'off', None)`; each `travel.moved` mover's origin and arrival `contain` edges, `route(w, origin, dest)`, a border crossed where the route enters a territory other than the origin's own, `road_input`'s own rule): 3 of 13, 2 of 22, 2 of 21 journeys cross a border (seed 0 three, seeds 1 and 2 two each); at the travel pass `road_input` names 3 / 1 / 1 travellers. SWEEP (`road_base` plain / routine / demanding / hard x `road_step_ob` 0.5 / 1 / 2, seeds 0 to 2, two seasons, `road_hazard` on, `build_realm(seed)` then fixtures swept, `drive(seed, 2, 'off', None, world=w)`; 36 cells, one process per seed): hurt travellers (a `body.changed` caused by a `travel.moved`) at seed 0 / 1 / 2 are 1-3 / 0-1 / 0-1 per cell (at seed 1, 0 in 10 of 12 cells; at seed 2, 0 in 5 of 12), `travel.delayed` 0-1 per cell, `person.died` 0 in every cell, and a hurt traveller tended (a `body.tended` whose subject is a road-hurt person) 0 in every one of the 36 cells. At `hard` / 2 seed 0 the log holds one `body.tended`, on p_npc_001, not on a road-hurt person (cohort_set_s_020, cohort_set_s_025, p_npc_007, all hurt at tick 1, the run's last season). Two readings of the rule fail on the table itself: (a) the item's falsifier `test_hurt_traveller_is_tended_in_some_seed` (written as a three-seed test over the sweep's cells) would read red at every cell, and the hurt fall as the run's last season leaves no later season in which to tend; (b) B12b.12's selection rule (harmed at every seed, and fewer than every traveller harmed) cannot hold where a seed's crossers are one person (seeds 1 and 2: 1 of 1 harmed or 0 of 1, never between), at any cell. The arm's draw IS now reached (hurt travellers exist at 21 of 36 cell-seeds), which H-545 recorded as 0; what is missing is a reader of a road wound."
-    kind:      "MEASURED-GAP"
-    owner:     "the batch that gives a hurt person a reason to `tend` (or a longer horizon with more than one crosser per seed): until then B12b.12's falsifier and selection rule cannot read green. Not Jordan's: no value is open, the sweep is written"
-    grade:     "measured"
-    default:   "`road_hazard` off, `road_base` routine, `road_step_ob` 1, `road_step` 100 [ASSUMPTION; medium; Jordan to correct; revert: none, nothing shipped]"
-    site:      "`engine/season/data/fixtures.py` road_hazard, road_base, road_step_ob; `engine/season/loop/matter.py` travel pass; `engine/season/queries/world_q.py::road_input`; `engine/season/tests/test_travel.py`"
-    sweep:     ["road_hazard off (SHIPPED)", "road_hazard on, road_base plain / routine / demanding / hard x road_step_ob 0.5 / 1 / 2 at seeds 0 to 2, two seasons: tended 0 in all 36 cells"]
-    unblocks:  "B98.95's flip and `test_hurt_traveller_is_tended_in_some_seed`; supersedes H-545's reading that no cross-border journey completes"
-    cite:      "B98.95; B12b.12 (35fddb7a9 body); H-541 to H-545; readings on 337c64c (pre-#737). CONTROL: seed-0 content_hash one season d7d0ab981401782d536394e00fb8bc85, two seasons bda84e8e38caec9ae9023cfe5e168a1d (`PYTHONHASHSEED=0`, `storybar.drive(0, N, 'off', None)`), equal after this row."
-    source:    "B98.95's producer: the aperture at seeds 0 to 2, an in-process border count over `travel.moved`, and the 36-cell sweep, on its own tree"
 
   - id:        H-1358
     tier:      1
@@ -9887,6 +9793,138 @@ rows:
     cite:      "`engine/season/tests/test_dth1_failed_harvest.py`"
     source:    "DTH-1, workplan v17 (PROPOSED, branch claude/ecstatic-meitner-s2rpsu)"
 
+  # block DAYS-CORE
+  - id:        H-2321
+    tier:      1
+    hole:      "HOW MANY DAYS A SEASON HAS (M.C, v17 card DAYS-CORE). `data/days.py` divides them into `season_laps` stretches and every act, Event and Date falls on one."
+    kind:      "NUMBER"
+    owner:     "Jordan (R23: ninety, lengths adjustable); `data/days.py`, the one owner of the arithmetic"
+    grade:     "assumption"
+    default:   "90 -- SHIPPED"
+    site:      "Fixtures season_days, read only by data/days.py::season_days"
+    sweep:     [45, 90, 180]
+    unblocks:  "the season in days (M.C and every M.D item)"
+    cite:      "`engine/season/tests/test_season_days.py`"
+    source:    "M.C, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
+  - id:        H-2322
+    tier:      1
+    hole:      "HOW MANY WRITTEN PIECES ONE PERSON MAY SEND IN A SEASON (M.C, v17 card DAYS-CORE). An order to someone under him and the first reply to a piece sent to him are not among them."
+    kind:      "NUMBER"
+    owner:     "Jordan (R1, R2: five)"
+    grade:     "assumption"
+    default:   "5 -- SHIPPED"
+    site:      "Fixtures written_budget, read by loop/deliberate.py::deliberate and decision/budget.py::Allowance.of; `decision/budget.py::budget` narrows it for a wound as it narrows the meetings"
+    sweep:     [2, 5, 9]
+    unblocks:  "letters that travel (M.D2) and orders (M.D5)"
+    cite:      "`engine/season/tests/test_season_days.py`"
+    source:    "M.C, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+  - id:        H-2323
+    tier:      1
+    hole:      "WHAT KEEPS A PERSON FROM DOING EVERYTHING THAT COSTS HIM NOTHING (M.C). An order spends neither five and no day, and his own business only a day, so the computed chooser would send every order he can form (210 `issue` on three matters for one ruler, seed 0) and fill ninety days with what he does not care for."
+    kind:      "FORMULA"
+    owner:     "Jordan, who corrects the assumption; `decision/choose.py::pack_scenes`"
+    grade:     "assumption"
+    default:   "past the first thing he does in a stretch, what spends neither five is done only at a score above 0; one order about one matter goes to one person a stretch [ASSUMPTION; Jordan to correct]"
+    site:      "decision/choose.py::pack_scenes, off `Ranked.leans`; a player's own pick is asked neither"
+    sweep:     ["both tests (SHIPPED)", "neither: everything he can form"]
+    unblocks:  "the computed season in days"
+    cite:      "`engine/season/tests/test_season_days.py::test_the_computed_chooser_does_for_nothing_only_what_he_leans_to_and_orders_a_thing_once`"
+    source:    "M.C, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
+  # block DAYS-ANSWER
+  - id:        H-2340
+    tier:      1
+    hole:      "WHAT BECOMES OF A LETTER WHOSE READER HAS DIED (M.D2, v17 card DAYS-ROADS/2). No act names the day it is read, and none can name the day it is found out that it will not be."
+    kind:      "FORMULA"
+    owner:     "Jordan, who corrects the assumption; `loop/post.py::deliver`"
+    grade:     "assumption"
+    default:   "it comes back by the road it went, and its writer learns that day that it lapsed, and not why -- SHIPPED [ASSUMPTION; Jordan to correct]. What no road can take is known lost on the day it was written"
+    site:      "loop/post.py::deliver; the claim `letter.lapsed`, deposited by loop/witness.py::witness"
+    sweep:     ["it comes back (SHIPPED)", "nobody is told"]
+    unblocks:  "a paper mislaid or stopped on its way (M.D9)"
+    cite:      "`engine/season/tests/test_letters.py::test_one_that_finds_its_reader_dead_comes_back_to_its_writer`"
+    source:    "M.D2, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
+  - id:        H-2348
+    tier:      1
+    hole:      "WHAT MAKES A PERSON SAY NO TO SOMEONE WHO COMES TO THEM (M.D3, v17 card DAYS-ANSWER/1). The ranking they already have gives the act a score; no source says where on it a no begins."
+    kind:      "FORMULA"
+    owner:     "Jordan, who corrects the assumption; `decision/choose.py::answer_request`"
+    grade:     "assumption"
+    default:   "below zero -- SHIPPED [ASSUMPTION; Jordan to correct]: the act scored as if the one asked had proposed it to the one asking, with regard read toward the one asking. It adds no number, and a day refused would otherwise go unused"
+    site:      "decision/choose.py::answer_request, asked by loop/deliberate.py::_settle_approaches; a player's own answer (`choose.answer`) is asked instead where there is one"
+    sweep:     ["below zero (SHIPPED)", "everybody is received"]
+    unblocks:  "several callers (M.D4), orders put off (M.D5), a day about a place (M.D9)"
+    cite:      "`engine/season/tests/test_the_answer.py::test_the_score_is_the_one_they_already_have`"
+    source:    "M.D3, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
+  - id:        H-2349
+    tier:      1
+    hole:      "WHICH DAY 'ANOTHER DAY' IS (M.D3). A meeting nobody has a day for, or that the one asked puts off, is written down for a later day (`World.booked`), and no act of anybody's names that day."
+    kind:      "FORMULA"
+    owner:     "Jordan, who corrects the assumption; `decision/choose.py::settle_requests`"
+    grade:     "assumption"
+    default:   "the first day after this stretch both have free, in this season or the next -- SHIPPED [ASSUMPTION; Jordan to correct]. Until it is held it holds back one of the asker's five of that season"
+    site:      "decision/choose.py::settle_requests; written by loop/resolve.py::_put_off, taken up by loop/calendar.py::fall_due"
+    sweep:     ["the next stretch (SHIPPED)", "the same stretch only, and otherwise a no"]
+    unblocks:  "several callers (M.D4), the player's calendar (M.D10)"
+    cite:      "`engine/season/tests/test_the_answer.py::test_with_no_day_left_the_answer_is_another_day_and_the_count_falls_only_when_it_is_held`"
+    source:    "M.D3, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
+  - id:        H-2350
+    tier:      1
+    hole:      "HOW MANY CALLERS SOMEONE HEARS IN ONE DAY (M.D4, v17 card DAYS-ANSWER/2). Their own five meetings do not grow with it."
+    kind:      "NUMBER"
+    owner:     "Jordan (R3: two at a settlement, three at a territory, four at a duchy, five at the realm; anyone else one); `queries/world_q.py::callers_heard`, the one reader"
+    grade:     "assumption"
+    default:   "{settlement: 2, territory: 3, duchy: 4, realm: 5} -- SHIPPED"
+    site:      "Fixtures callers_heard_at, read only by queries/world_q.py::callers_heard; `decision/choose.py::settle_requests` applies it"
+    sweep:     [{settlement: 2, territory: 3, duchy: 4, realm: 5}, {}]
+    unblocks:  "a day about a place (M.D9), where an office holder is reached only as a caller"
+    cite:      "`engine/season/tests/test_several_callers.py`"
+    source:    "M.D4, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
+  # block DAYS-DATA
+  - id:        H-2336
+    tier:      1
+    hole:      "HOW MANY DAYS ONE LEG OF A ROAD TAKES FOR A PERSON ON FOOT (M.B3, v17 card DAYS-DATA/2). `geography.days_between` multiplies the route's legs by it."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `data/geography.py::days_between`, the one reader"
+    grade:     "assumption"
+    default:   "7 -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures days_per_leg_traveller and leg_unit (the route cost one leg is), read by data/geography.py::days_between"
+    sweep:     [5, 7, 10]
+    unblocks:  "journeys, letters and marches that take days (M.D1, M.D2, M.D7)"
+    cite:      "`engine/season/tests/test_route_leg.py`"
+    source:    "M.B3, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
+  - id:        H-2337
+    tier:      1
+    hole:      "HOW MANY DAYS ONE LEG OF A ROAD TAKES FOR A RIDER OR A LETTER (M.B3, v17 card DAYS-DATA/2). `geography.days_between` multiplies the route's legs by it."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `data/geography.py::days_between`, the one reader"
+    grade:     "assumption"
+    default:   "3 -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures days_per_leg_rider, read by data/geography.py::days_between"
+    sweep:     [2, 3, 5]
+    unblocks:  "journeys, letters and marches that take days (M.D1, M.D2, M.D7)"
+    cite:      "`engine/season/tests/test_route_leg.py`"
+    source:    "M.B3, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
+  - id:        H-2338
+    tier:      1
+    hole:      "HOW MANY DAYS ONE LEG OF A ROAD TAKES FOR AN ARMY (M.B3, v17 card DAYS-DATA/2). `geography.days_between` multiplies the route's legs by it."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `data/geography.py::days_between`, the one reader"
+    grade:     "assumption"
+    default:   "10 -- SHIPPED [ASSUMPTION; Jordan to correct]"
+    site:      "Fixtures days_per_leg_army, read by data/geography.py::days_between"
+    sweep:     [7, 10, 14]
+    unblocks:  "journeys, letters and marches that take days (M.D1, M.D2, M.D7)"
+    cite:      "`engine/season/tests/test_route_leg.py`"
+    source:    "M.B3, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
 # block HARDSHIP
   - id:        H-2309
     tier:      1
@@ -9913,6 +9951,20 @@ rows:
     unblocks:  "the end of the realm condition `dearth`, which S3d and the era rule read"
     cite:      "v17 HARDSHIP/1; `tests/test_hunger.py` runs the shipped value; the other arms have not been run"
     source:    "workplan v17 part 2, HARDSHIP/1"
+
+  # block DAYS-WORK
+  - id:        H-2355
+    tier:      1
+    hole:      "WHETHER LONG WORK MAY BE DONE WITH EFFORT, AND WHAT EFFORT WOULD COST IT (M.D8, v17 card DAYS-WORK/1). Effort's price is the acts not taken beside it, and long work has all its doer's days already; at M.C's price, its days once more per slot, a craft at effort 2 takes sixty days where the design has thirty the longest."
+    kind:      "FORMULA"
+    owner:     "Jordan, who corrects the assumption; `decision/choose.py::pack_scenes`"
+    grade:     "assumption"
+    default:   "without effort: founding, building, restoring, crafting, watching and researching take the days of their `reach:` rows and no extra dice [ASSUMPTION; Jordan to correct]"
+    site:      "decision/choose.py::pack_scenes, the `WORK` branch that takes the effort off"
+    sweep:     ["without effort (SHIPPED)", "at effort, its days once more per slot (`decision/budget.py::days_taken`)"]
+    unblocks:  "long work that ends inside a season"
+    cite:      "`engine/season/tests/test_long_work.py::test_long_work_is_done_without_effort_and_the_days_beside_it_are_counted_once`"
+    source:    "M.D8, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
 
   # block PEOPLE
   - id:        H-2201

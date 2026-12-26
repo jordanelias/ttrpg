@@ -204,7 +204,7 @@ def _tenure_row(t) -> tuple:
 def _claim_row(c) -> dict:
     return {"id": c.id, "holder": c.holder, "subject": c.subject, "predicate": c.predicate,
             "value": c.value, "when": c.when, "source": c.source, "confidence": c.confidence,
-            "visibility": c.visibility, "round": c.lap, "teller": c.teller,
+            "visibility": c.visibility, "day": c.lap, "teller": c.teller,
             "chain": list(c.chain), "doer": c.doer}
 
 
@@ -212,7 +212,7 @@ def _person_row(p) -> dict:
     ledger = list(p.ledger)
     return {
         "id": p.id, "name": p.name, "weight": p.weight, "is_cohort": p.is_cohort,
-        "body": p.body, "travel_leg": list(p.travel_leg), "stance": list(p.stance),
+        "body": p.body, "under_way": None if p.under_way is None else vars(p.under_way), "stance": list(p.stance),
         "pursuits": dict(p.pursuits),
         "tenures": [_tenure_row(t) for t in p.tenures if t.live],
         "ledger_len": len(ledger),

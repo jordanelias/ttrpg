@@ -25,7 +25,7 @@ import math
 from collections import namedtuple
 from dataclasses import dataclass, fields, replace
 from fractions import Fraction
-from typing import Callable, NamedTuple, Optional
+from typing import Any, Callable, NamedTuple, Optional
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_SCALE, Degree, degree_from_net
 from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `mortal_terms`' pool rule, one owner
@@ -34,6 +34,9 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data.matrix import Step
 from ..data.tensions import CARD_SPELL
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
+from ..data.rosters import JOURNEY_VERBS
+from ..data.days import FIRST_DAY, LETTERS, MET, NO_END, OWN, ROAD, SITTING, SMALL, Reach, day_after, day_from, due_day, first_free, next_opening, season_days, span, stretch_days                      # v17 M.C: `reach_query`
+from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
 from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's authority, the key a holder's faction reaches a constitution by
@@ -43,7 +46,7 @@ from ..data.requires import (SPELL_STEM,
 from ..data.rosters import (
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES, SUCCESSIONS,
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
-    DECLARED, GROWN_KINDS, INVESTED, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS,
+    DECLARED, GROWN_KINDS, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
     RECIPES, RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
@@ -56,7 +59,7 @@ from ..data.rosters import (
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, SittingEvent, clock_fold  # B21d.02/.03: the one fold, and the two Events as they read one
 from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determination's kind, `determine`'s disposal
-from ..data.rosters import FABRIC_NEWS, is_season_count
+from ..data.rosters import APPROACH_LAPSED, FABRIC_NEWS, is_season_count
 from ..data.rosters import CHALLENGER_KEY           # PREMISE-CHECK: a dead challenger's call-out is closed
 from ..data.rosters import is_warrant              # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
@@ -83,7 +86,7 @@ from ..data.verbs import (
     FIELD_CLASS, FRONT_CLASS, HAVEN_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WRIT_ANSWERS, WORN_CLASS, WOUNDED_CLASS,
     _OPENERS_FROM_EFFECTS, UNLICENSED_KINDS, COMPLAINT_CLASS, GOVERNOR_CLASS, MATTER_CLASS,
     NEW_ITEMS_KEY, ACCUSABLE_CLASS, HELD_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS,
-    ACTORLESS_DOCKETING_KINDS, DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
+    ACTORLESS_DOCKETING_KINDS, DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND, SCHEDULED_KIND, SITS,       # B27.31: moved to `data/verbs.py`, re-bound by name
 )
 from ..data.rosters import ERRAND_SEP           # v17 OFFER/4: the join of an errand's man and place
 from ..data.verbs import VANTAGE_CLASS            # B26.15 close: `surveil`'s class
@@ -93,6 +96,7 @@ from ..data.verbs import RESTIVE_CLASS             # v16 B38.84: the riot-place 
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # The asker-first module's readers (it may not import this one; this edge runs the other way).
+from .person_q import HELD_BY_PREDICATE
 from .person_q import (
     COMPLIANCE_GIVEN, WRIT_ANSWERED_KINDS, LedgerReader, OwnStateReader, addressed_to, content_said, content_value, ledger_names,
     suspicions)
@@ -128,7 +132,7 @@ from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOUR
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
-from ..state.carriers import Act, Claim, Person, Proposition, Question, Said, Site, Tenure, in_custody, subject_of
+from ..state.carriers import Act, Claim, Person, Proposition, Question, Said, Site, Tenure, Underway, in_custody, put_off, subject_of
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,
 # which may not import this module. These names are the same function objects as `state/containment`'s.
@@ -151,6 +155,7 @@ from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, sea
 from ..state.gate import sworn_to
 # B21.58 (A-20): `at_war`'s last line asks the gate's `may_wage` of each live commit's subject.
 from ..state.gate import commands_a_seated, may_admit, may_levy, may_wage
+from ..state.gate import seat_hold          # M.B3: `under` asks that the giver sits in the seat
 # B21b.18 (CP-T09-09): a plot's shape and its one reader live in the gate (`may_recruit` asks it too); `plot_id`, `plot_held`, `plot_targets` below compose on them.
 from ..state.gate import PLOT_PREDICATE, is_plot
 from ..state.ids import H, ROOT, draw_factory
@@ -160,7 +165,7 @@ from ..trace_log import TRACE
 # v9 IN-07 E1: the `settlements` module's records (the one host leaf a module imports) and the
 # role-string resolver its entries are reached through. Neither pulls in module code at import.
 from .inputs import (ArmyCommand, ArmyOptionsQuery, Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
-                     ProduceInput, RoadInput, Sitting, SpellInput, SubsistInput, Under, is_dismissed, is_excluded, is_failed, is_filed, is_first, is_voided, written)
+                     ProduceInput, Sitting, SpellInput, SubsistInput, Under, is_dismissed, is_excluded, is_failed, is_filed, is_first, is_voided, written)
 from ..data.fixtures import ENTRY_DRAW_ON, LABOUR_OFF, PARLIAMENT_READINGS, SITE_YIELD, check_season_weather
 from engine.substrate import combat_kit as _combat_kit, composition, troops as _troops
 
@@ -363,11 +368,15 @@ def construal(w: World, actor: Optional[str], writ) -> Optional[tuple]:
     return None if his is UNKNOWN or his == terms.value else (terms, his)
 
 
+def maker_of(w: World, rid) -> Optional[str]:
+    """THE PERSON WHO MADE THE RECORD `rid`, alive or not: the actor of its creating Act, or `None` where there is none."""
+    return getattr(_creating_act(w, rid) if isinstance(rid, str) else None, "actor", None)
+
+
 def issuer_of(w: World, rid) -> Optional[str]:
     """v12 B25.16 (OBS §2 member 25): THE PERSON WHO MADE THE RECORD `rid` -- the actor of the Act that caused its creating Event (`_creating_act`, `issuing_seat`'s read),
     or `None` (a hand-planted Record, an Event no act caused). The issuer a construer may hold above himself (`seam/wrappers/sigma.py::_deference_of`)."""
-    act = _creating_act(w, rid) if isinstance(rid, str) else None
-    actor = getattr(act, "actor", None)
+    actor = maker_of(w, rid)
     return actor if actor in w.persons else None
 
 
@@ -428,19 +437,19 @@ def reopening_barred(w: World, subject) -> bool:
                for e, dock in _lapse_pairs(w))
 
 
-def fired_tick(w: World, date: dict) -> Optional[int]:
-    """H-1181 -- THE TICK A DATE FIRED AT: the `emitted_at` of the first `date.fired` Event about its venue at or after its `due_at` (CALENDAR fires a Date at the first barrier at which it is due, so
+def fired_tick(w: World, date: dict) -> Optional[tuple]:
+    """H-1181 -- WHEN A DATE FIRED, `(season, day)` (v17 M.D6: a court may sit in the season it was called): the time of the first `date.fired` Event about its venue at or after its `due_at` (CALENDAR fires a Date at the first barrier at which it is due, so
     that Event is the Date's own: another Date of the venue due then fired at the same barrier, one due earlier at an earlier one), read from the log's tail and stopping where the log falls behind `due_at`.
     `due_at` where the Date has no such Event (a hand-built fired Date) and `None` for a Date with no `due_at`: an on-time firing reads `due_at`, as it did, and an OVERDUE one (B36.09) reads the late barrier it fired at."""
-    due, venue = date.get("due_at"), date.get("venue")
-    if due is None:
+    if date.get("due_at") is None:
         return None
+    due, venue = (date["due_at"], due_day(date)), date.get("venue")
     at = due
     for e in reversed(w.log):
-        if e.emitted_at < due:
+        if e.emitted_at < due[0]:
             break
-        if e.kind == FIRED_KIND and anchor_of(w, e) == venue:
-            at = e.emitted_at
+        if e.kind == FIRED_KIND and anchor_of(w, e) == venue and (e.emitted_at, e.day or due[1]) >= due:
+            at = e.emitted_at, e.day or due[1]
     return at
 
 
@@ -454,7 +463,7 @@ def sitting_asked(w: World, subject) -> bool:
             continue
         date = w.dates.get(item.get("date"))
         since = fired_tick(w, date) if date is not None else None
-        if any(is_failed(st) and st[0] >= (w.tick if since is None else since) for st in rec.stages):
+        if any(is_failed(st) and (st[0], getattr(w.acts.get(st[2]), "day", 0) or season_days(w.fixtures)) >= ((w.tick, FIRST_DAY) if since is None else since) for st in rec.stages):       # an act that names no day was the season's last word
             return True
     return False
 
@@ -884,7 +893,7 @@ def sittings_before(w: World, p: Person) -> list[tuple]:
         and a hand-planted one is skipped here; a date left with no such matter is no sitting);
       * `p` is on the bench at its venue (`judging_set`, the one owner of who sits over a rung);
       * `p`'s OWN ledger holds a `date.fired` claim about that venue made ON THE FIRING'S TICK --
-        CALENDAR's Event, deposited firsthand at WITNESS since IN-29, and the tick is `fired_tick`'s:
+        CALENDAR's Event, deposited firsthand at WITNESS since IN-29, and the time is `fired_tick`'s; or, for a court of this stretch, the claim that it was called:
         the Date's `due_at`, or the later barrier an overdue Date fired at (H-1181). A judge who never heard the sitting fired is not asked; HEARSAY OF A FIRING
         (a claim landing on a later tick) IS NOT ADMITTED, and a later firing at the same venue does
         not stand for an earlier one. The claim is also what the question cites, so an act formed
@@ -899,12 +908,14 @@ def sittings_before(w: World, p: Person) -> list[tuple]:
         matter = item.get("matter")
         if _is_person_id(w, matter) and slot_venue(w, item) is not None:
             by_date.setdefault(item["date"], []).append(matter)
-    out = []
+    out, coming = [], {did for did, _when in courts_of(w, p)} if by_date else set()
     for did, matters in by_date.items():
         venue, due = w.dates[did]["venue"], fired_tick(w, w.dates[did])
         heard = [c for c in p.ledger if c.subject == venue and c.predicate == FIRED_KIND
-                 and c.when == due]
-        if heard and p.id in judging_set(w, venue):
+                 and c.when == due[0] and c.lap in (0, due[1])]
+        if not heard and did in coming:          # v17 M.D6: he has heard the court was called for a day of this stretch, and he will be there
+            heard = [c for c in p.ledger if _tells_of_sitting(c, did)]
+        if heard and (did in coming or petitioned_seat(w, matters[0]) is not None or in_court(w, p.id, venue)) and p.id in judging_set(w, venue):
             # REA-1: of the matters before the room, those a seat of his on this bench reaches. An elected matter's bench is its electorate and asks no land.
             mine = tuple(m for m in dict.fromkeys(matters) if petitioned_seat(w, m) is not None or any(sits_over(w, s, venue, m) for s in bench_seats(w, p)))
             if mine:
@@ -1751,51 +1762,31 @@ def event_place(w: World, e, homes: Optional[dict] = None) -> Optional[str]:
     The limb places every ACTORLESS Event anchored on a person removed in that Event's own tick, so
     at MATTER also the same dying cohort's `body.changed` and its tier-3 `condition.band_crossed`
     (reachable only at `body_step > 0`, unmeasured; H-206), and an actorless MATTER Event about a
-    person killed at RESOLVE later in the same tick, e.g. `travel.ended` (`loop/matter.py`'s travel
-    pass), which is reachable at shipped defaults and unmeasured (H-206)."""
+    person killed at RESOLVE later in the same tick (H-206)."""
     # AN ACT-CAUSED EVENT IS PLACED WHERE ITS ACTOR STOOD, NOT WHERE ITS ANCHOR IS.
     # A cover's anchor is the cover's id, and `place_of` of a Record is its LIVE holder's place
     # (or, once the holder's hold closed, `Record.rung` -- the actor's own id for a computed
     # `conceal`, which `remove_person` pops). Uncovered, the anchor IS the actor (tier 1).
+    # v17 M.C: WITNESS runs once a stretch, when the actor may have moved on: an Event of this season is placed by where people stood on its own day,
+    # a man who died on a later one included (`place_of` answers for the living alone).
+    then = w.places_on(e) or {}
+    homes = then or homes
     a = causing_act(w, e)
+    who = a.actor if a is not None else anchor_of(w, e)
+    if who in then:
+        return then[who]
     if a is not None:
         here = place_of(w, a.actor, homes)
         if here is None and any(c.subject == a.actor for c in e.changes):
+            u = getattr(w.persons.get(a.actor), "under_way", None)
+            if u is not None and u.act.id == a.id:               # v17 M.D1: read as he sets out, before the day is kept: he was where he left
+                return u.origin
             return w.departed_from(a.actor, e.emitted_at)     # the act's own receipt on a felled actor
         return here
-    who = anchor_of(w, e)
     here = place_of(w, who, homes)
     if here is not None:
         return here
     return w.departed_from(who, e.emitted_at)     # `departed_from(None, t)` is None
-
-
-def event_place_at(w: World, e) -> Optional[str]:
-    """WHERE AN EVENT HAPPENED, AT THE TIME IT HAPPENED -- the rung of the actor's `contain` edge LIVE AT
-    `e.emitted_at` (`since <= t` and `until` unset or after `t`), where `event_place` answers where the actor
-    stands NOW. `event_place` is unchanged and stays WITNESS's read at the Event's own tick; this one is for a
-    reader that comes later (a chronicle line, a reason trail): a closed edge is kept with its `since`/`until`
-    (`Tenure`), so the earlier place is recoverable.
-
-    The actor is `event_place`'s: the causing act's actor for an act-caused Event, else `anchor_of(w, e)`. The
-    edges are `containment.edges_of`'s, the one view of them (live or closed), not a second scan. An edge closed at
-    tick `t` is not live at `t`: the edge the mover opened then (`since == t`) is, so an Event of the very tick of a
-    move reads the new place; the tick is the grain, and the edge carries no finer order. LAST WRITE WINS where a
-    person has two edges live at `t`, as `home_map` does.
-
-    NOT PLACED, AND SAID SO: a person the world no longer holds has no edges (a Tenure is owned by its subject and
-    leaves the store with him), so he is placed only by `World.departed_from` at his own tick, exactly as
-    `event_place` does; an Event whose actor is not a person (a rung, a site, a record) is placed by `event_place`,
-    which is not time-indexed for them. `None` is the answer to both of the rest."""
-    a = causing_act(w, e)
-    who = a.actor if a is not None else anchor_of(w, e)
-    if who not in w.persons:
-        return event_place(w, e)
-    at = None
-    for t in edges_of(w, "contain", who):
-        if t.since <= e.emitted_at and (t.until is None or e.emitted_at < t.until):
-            at = t.object
-    return at
 
 
 def ever_named(w: World, eid: str) -> bool:
@@ -2014,7 +2005,7 @@ def season_spell(w: World, territory: Optional[str] = None, tick: Optional[int] 
 def season_band_of(w: World, territory: Optional[str] = None, tick: Optional[int] = None) -> Optional[str]:
     """B12b.09 (`16_PESSIMIST_WR_A` edit 4): THE BAND THIS TICK'S SEASON DRAW LANDED IN OVER `territory` -- `"Overwhelming"`, `"Success"`, `"Partial"` or
     `"Failure"`, the key of `season_band_factors` -- or `None` with `season_factor_draw` at `()` (the control: nothing is drawn). THE ONE OWNER of the
-    draw `season_factor_of` reads its band factor by, and the one `road_input` asks "did this territory's season land Failure". The draw is keyed
+    draw `season_factor_of` reads its band factor by. The draw is keyed
     `(world_seed, tick, territory, "season_factor")`, so asking twice agrees and no ordinal moves. Refuses a swept arm that is no year, as `season_factor_of` did. `tick` (default `w.tick`) recomputes a
     PAST season's draw from its key (B21s.01): nothing is recorded during the run, so a reading after it asks again."""
     at = w.tick if tick is None else tick
@@ -2143,10 +2134,14 @@ def age_of(w: World, pid: str) -> int:
     return w.tick - w.persons[pid].born
 
 
+def settlement_at(w: World, rung_id: Optional[str]) -> Optional[str]:
+    """The settlement at or above a rung, `None` for a place in none and for no place."""
+    return next((r for r in ancestry(w, rung_id) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND), None) if rung_id is not None else None
+
+
 def home_settlement(w: World, pid: str) -> Optional[str]:
     """R04.c2d B37.02: THE SETTLEMENT `pid` STANDS IN -- the first rung of kind `HUNGER_KIND` on the walk up from his own live `contain` rung, or `None` when he has none."""
-    home = containing_rung_of(w.persons[pid])
-    return next((r for r in ancestry(w, home) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND), None) if home is not None else None
+    return settlement_at(w, containing_rung_of(w.persons[pid]))
 
 
 def body_hazard(w: World, pid: str, draw: Optional[dict] = None) -> float:
@@ -3257,21 +3252,73 @@ def admitted_to(w: World, person: str, prop: str) -> bool:
                if other != prop and person in members(w, other))
 
 
-def marches_into(w: World, target: str) -> Optional[tuple]:
+def marching(p: Person) -> Optional[Act]:
+    """v17 M.D7: the `march` whose road `p` is on, or `None`: he stands in no place until the day it is fought (`loop/encounter.py`)."""
+    u = p.under_way
+    return u.act if u is not None and u.act.verb == "march" and u.until != NO_END else None
+
+
+def on_road(p: Person, a: Act) -> bool:
+    """v17 M.D1: whether `p` is on a road, and `a` is not what set him on it: whatever else he had meant to do, he is not there to do."""
+    return p.under_way is not None and p.under_way.place is None and p.under_way.act.id != a.id
+
+
+def _road_of(w: World, u: Underway) -> list:
+    """The towns of the road the army `u` is on, from the one it left to where it is going; of a land with towns in it, the nearest, as `army_days` reckons its road."""
+    _days, a, b = min(_army_roads(w, u.origin, u.to), default=(0, u.origin, u.to))
+    return list(route(w, a, b)[0]) or [settlement_at(w, a) or a, settlement_at(w, b) or b]
+
+
+def _met_after(w: World, u: Underway, v: Underway) -> Optional[int]:
+    """The day, counted from this season's first, on which the travellers `u` and `v`, going opposite ways along one leg, come face to face on it, or `None`. Each goes at an even pace."""
+    def legs(x):
+        road, begun, until = _road_of(w, x), day_from(w.fixtures, w.tick, x.begun), day_from(w.fixtures, w.tick, x.until)
+        pace = Fraction(until - begun, len(road) - 1)
+        return begun, {(a, b): begun + pace * i for i, (a, b) in enumerate(zip(road, road[1:]))}, pace
+    (set_out, mine, pace), (they_set_out, theirs, their_pace) = legs(u), legs(v)
+    for (a, b), at in mine.items():
+        if (b, a) not in theirs or not pace or not their_pace:
+            continue
+        other = theirs[b, a]
+        day = (1 + at / pace + other / their_pace) / (1 / pace + 1 / their_pace)
+        if max(at, other) <= day <= min(at + pace, other + their_pace) and day > max(set_out, they_set_out):
+            return math.ceil(day)
+    return None
+
+
+def gives_way(w: World, p: Person) -> set:
+    """v18 DAYS/1: THE DAYS, counted from this season's first, ON WHICH THE ARMY `p` IS ON MEETS AN ENEMY'S COMING THE OTHER WAY AND TURNS BACK, one for each such host on its road: two armies of factions at war do not pass each other.
+    The host of the faction the war was declared ON gives way: it goes home to hold the place it left, and the declarer's comes on and is fought there on the day its own road ends
+    (`loop/encounter.py`), or finds nobody and enters. `effects_migration.turning_back` ends the march; `calendar.due_days` folds the day.
+    [ASSUMPTION; Jordan to correct: who gives way. The smaller host would be another rule, and a battle on the open road a third.]"""
+    a = marching(p)
+    mine = seat_faction(w, a.via) if a is not None else None
+    met: set = set()
+    for on in () if mine is None else {q.under_way.act.id: q.under_way for q in w.persons.values() if marching(q) is not None and q.under_way.act.id != a.id}.values():
+        theirs = seat_faction(w, on.act.via)
+        war = war_between(w, mine, theirs) if theirs is not None and theirs != mine else None
+        if war is not None and war.value == mine and (day := _met_after(w, p.under_way, on)) is not None:
+            met.add(day)
+    return met
+
+
+def marches_into(w: World, target: str, by: Optional[str] = None) -> Optional[tuple]:
     """`(nth, cap)` -- THE MARCH CAP'S TWO READINGS FOR A MARCH ON `target` (B21b.01, IN-36 (a), A-103; the `march.nth` and `march.cap` stems, one owner).
     `nth` is how many marches the current `w.tick` has ADMITTED into `target`'s territory, with the one asked; `cap` is `Fixtures march_cap_per_territory`.
     A march is ADMITTED when the log holds its `march.declared` (`march`'s `Declared` kind, read off the row; RESOLVE's deferral fold emits it only past
     `_admits`), and it lies in a territory by its act's `subject`, the target the act named, which counts against `enclosing_territory` (a settlement for the
     territory that contains it, a territory for itself; a target with no territory above it is its own count). `0` or `None` is NO CAP and reads `(0, 0)`:
     nothing is counted and `0 <= 0` holds. `None` for a `target` that is no rung (the stems read UNKNOWN, `ID-5`).
-    ⚠ THE LOG TAKES A LAP'S EVENTS AT THE LAP'S END (`loop/driver.py`), so two marches folded in ONE lap both read `nth` 1: the cap binds across the tick's laps
-    and not within one (H-620's STATED REACH). A march on a settlement razed since is not counted (its subject is no rung)."""
+    ⚠ THE LOG TAKES A DAY'S EVENTS AT THE DAY'S END (`loop/driver.py`), so two marches folded on ONE day both read `nth` 1: the cap binds across the season's days
+    and not within one (H-620's STATED REACH). A march counts in the season it is DECLARED, whenever it is fought (v17 M.D7). A march on a settlement razed since is not counted (its subject is no rung)."""
     TRACE.query("marches_into", "resolver")
     if target not in w.rungs:
         return None
     cap = w.fixtures.get("march_cap_per_territory")
     if not cap:
         return (0, 0)
+    if by in w.persons and marching(w.persons[by]) is not None:
+        return (0, cap)                 # v17 M.D7: `by` asks it of the march he is on, admitted the day it was declared: nobody on a road declares another
     here = enclosing_territory(w, target) or target
     n = sum(1 for _a, subj in _march_acts_this_tick(w, DECLARED)
             if subj in w.rungs and (enclosing_territory(w, subj) or subj) == here)
@@ -3494,8 +3541,8 @@ ENTRY_HOLDER = "holder"
 ENTRY_AGGRESSION_BANDS = frozenset((DEGREE_LABEL[Degree.OVERWHELMING], DEGREE_LABEL[Degree.SUCCESS]))
 #: The Event kinds `entry_reading` reads: the arrival (the last of `march`'s `Unopposed` kinds) and the won field (the first of its `Won` kinds).
 _MARCH_ENTRY_KINDS = frozenset((VERB_TABLE["march"].emits_at(UNOPPOSED)[-1], VERB_TABLE["march"].emits_at(WON)[0]))
-#: F2: the kind an armed `move`'s arrival is read at (`move`'s `Success` kind, the one every arriving band shares), and every kind `entry_reading` looks at.
-_MOVE_ARRIVAL = VERB_TABLE["move"].emits_at(DEGREE_LABEL[Degree.SUCCESS])[0]
+#: F2: the kind an armed `move`'s arrival is read at (the last of `move`'s `Success` kinds, the one every band shares), and every kind `entry_reading` looks at.
+_MOVE_ARRIVAL = VERB_TABLE["move"].emits_at(DEGREE_LABEL[Degree.SUCCESS])[-1]
 _ENTRY_EVENT_KINDS = _MARCH_ENTRY_KINDS | {_MOVE_ARRIVAL}
 
 
@@ -3728,10 +3775,9 @@ def garrison_sites(w: World, rung_id: str) -> list:
 
 def _march_acts_this_tick(w: World, band: str):
     """`(act, subject)` FOR EACH `march` ACT WHOSE `band` KIND (`march`'s row, read off it, never spelt here) THE LOG HOLDS FOR THIS `w.tick`, latest first:
-    the one scan of `w.log` that `marches_into` (`Declared`, the cap's count), `march_at_band` and so `siege_pressed_by` (`Invested`) and
-    `world_q.occupying_faction` (`Won`) share. An Event carries no payload, so the place is the causing act's `subject`. The log is
-    monotone in `emitted_at`, so the walk stops at the first earlier tick. ⚠ `w.log` takes a lap's Events at the lap's END (`loop/driver.py`): the tick's
-    EARLIER laps are read, never the lap folding now."""
+    the scan of `w.log` that `marches_into` (`Declared`, the cap's count) asks; what a won field licenses is `_march_acts_lately`'s. An Event carries no payload, so the place is the causing act's `subject`. The log is
+    monotone in `emitted_at`, so the walk stops at the first earlier tick. ⚠ `w.log` takes a day's Events at the day's END (`loop/driver.py`): the tick's
+    EARLIER days are read, never the day folding now."""
     kind = VERB_TABLE["march"].emits_at(band)[0]
     for e in reversed(w.log):
         if e.emitted_at < w.tick:
@@ -3743,10 +3789,29 @@ def _march_acts_this_tick(w: World, band: str):
             yield a, a.payload.get("subject")
 
 
-def march_at_band(w: World, place: str, band: str):
-    """THE LATEST `march` ACT OF `band` THIS SEASON NAMING `place` AS ITS SUBJECT, or `None` (`_march_acts_this_tick`'s scan)."""
-    TRACE.query("march_at_band", "resolver")
-    return next((a for a, subj in _march_acts_this_tick(w, band) if subj == place), None)
+def _march_acts_lately(w: World, band: str) -> tuple:
+    """v17 M.D7: `_march_acts_this_tick`'s pairs, latest first, FOR THE LAST SEASON'S LENGTH OF DAYS, over the season's end: ninety days back from the day of the last Event logged. What
+    a won field licenses and what a beaten man may flee are read by day, so a field won on a season's last day counts in the next as one won on its first counts to its last."""
+    log = w.log
+    if not len(log):
+        return ()
+    today = next((e.day if e.emitted_at == w.tick else 0 for e in reversed(log) if e.day or e.emitted_at < w.tick), 0)     # an Event of the day being folded has no day yet
+    key = f"marches_lately:{band}:{len(log)}"
+    got = w.barrier_cache_get(key)
+    if got is None:
+        kind, found = VERB_TABLE["march"].emits_at(band)[0], []
+        for e in reversed(log):
+            if e.emitted_at < w.tick - 1:
+                break
+            if e.kind != kind or (e.emitted_at < w.tick and e.day <= today):
+                continue
+            a = causing_act(w, e)
+            if a is not None and a.verb == "march" and isinstance(a.payload, dict):
+                found.append((a, a.payload.get("subject")))
+        got = tuple(found)
+        if not w._in_parallel_map:
+            w.cache_at_barrier(key, lambda: got)
+    return got
 
 
 def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Optional[str]:
@@ -3765,11 +3830,11 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
     without a won field of its own this lap goes to the faction with strictly more heads (`Person.weight`) mustered there (CP-T09-04 (b), Pax Pamir's rule);
     after a won field the licence is unchanged; a territory's is `occupies` alone. An UNHELD town (`unheld=True`) has no holder to outnumber, so the seat's
     people there must be strictly more than EVERY other faction's `mustered` there (B21b.06, CP-T09-04 (a); HR-4's first residue: every mustered faction counts;
-    its second, two armies arriving at one empty target, is a stated limit -- the licence goes to the one faction that outnumbers). B21b.04, the limit: "a won field" is a `field.won` in `w.log` at this `w.tick` whose causing
-    `march` named the place (`world_q.march_at_band`; an Event carries no payload, the act's `subject` is the field's rung), and the log takes a lap's
-    Events at the lap's END (`loop/driver.py`), so it reads the tick's EARLIER laps, never the lap folding now -- which a `seize` of the same lap precedes,
+    its second, two armies arriving at one empty target, is a stated limit -- the licence goes to the one faction that outnumbers). B21b.04, the limit: "a won field" is a `field.won` in `w.log` within the last season's length of days whose causing
+    `march` named the place (`_march_acts_lately`; an Event carries no payload, the act's `subject` is the field's rung), and the log takes a day's
+    Events at the day's END (`loop/driver.py`), so it reads EARLIER days, never the day folding now -- which a `seize` of the same day precedes,
     RESOLVE before ENCOUNTER, so it could not have read it either. The seat's side is `seat_people_at` (the faction's members and the seat's sworn there), the
-    holder's `mustered`; for a settlement held through a taken territory the territory is read too (either place licenses). THE WON FIELD IS READ OFF THE SEASON'S EARLIER LAPS: a field won in a season's LAST lap exempts nothing, and the next season's seizure meets the plurality against defenders the win did not remove. Every decline is a `NO_CHANGE` at the effect, so the order of these tests is not observable; a caller adds its own declines (`seize`: the actor must be
+    holder's `mustered`; for a settlement held through a taken territory the territory is read too (either place licenses). THE WON FIELD IS READ BY DAY, over the season's end (v17 M.D7, `_march_acts_lately`); a seizure meets the plurality against defenders the win did not remove. Every decline is a `NO_CHANGE` at the effect, so the order of these tests is not observable; a caller adds its own declines (`seize`: the actor must be
     committed to the seat's faction, and `may_seize` over the hold it replaces)."""
     rung = w.rungs.get(rid)
     mine = seat_faction(w, via)
@@ -3802,8 +3867,8 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
             if holder:
                 return heads(mustered(w, at, holder))
             return max((heads(mustered(w, at, f)) for f in faction_props(w) if f != mine), default=0)
-        def won(at: str) -> bool:               # a field this side won there this season, and has not since lost to the holder (at an unheld town, to anyone)
-            for march, place in _march_acts_this_tick(w, WON):
+        def won(at: str) -> bool:               # a field this side won there within the last season's length of days (`_march_acts_lately`), and has not since lost to the holder (at an unheld town, to anyone)
+            for march, place in _march_acts_lately(w, WON):
                 by = seat_faction(w, march.via) if place == at else None
                 if by is not None and (by == mine or holder is None or by == holder):
                     return by == mine
@@ -3829,10 +3894,11 @@ def place_seizable_by(w: World, via: str, rid: str) -> Optional[str]:
 
 def siege_pressed_by(w: World, place: str):
     """THE THREAT A `surrender` ANSWERS (CP-T04-07, AM-C-12): the `march` Act whose `Invested` band pressed a siege on `place`
-    THIS SEASON -- `march_at_band(place, Invested)` -- or `None`. The Act, not its actor: the actor is who receives the place, and `via`
-    names the seat he pressed it through. Read-only over `w.log`; the declared unfought `march` (CP-T04-04, held) joins it here when it lands."""
+    AND STILL STANDS -- its commander is in the middle of it (v17 M.D7: `Person.under_way`, `at_work`), in this season or a later one -- or `None`; of several, the one begun last. The Act, not its actor: the actor is who receives the place, and `via`
+    names the seat he pressed it through. Read-only; the declared unfought `march` (CP-T04-04, held) joins it here when it lands."""
     TRACE.query("siege_pressed_by", "resolver")
-    return march_at_band(w, place, INVESTED)
+    on = [u for p in w.persons.values() if p.under_way is not None and p.under_way.until == NO_END and (u := at_work(w, p)) is not None and subject_of(u.act) == place]
+    return max(on, key=lambda u: (u.begun, u.act.id)).act if on else None
 
 
 def training_sites(w: World, person_id: str) -> dict:
@@ -4049,11 +4115,13 @@ def away(w: World) -> dict:
     out: dict = {}
     for rec, read in _armies(w):
         held = hold_force(w, rec.id)
-        place = march_origin(w, held.subject) if held is not None else None
-        theirs = holder_faction_of(w, place) if place is not None else None
-        if theirs is None or theirs == read["faction"]:
-            continue
-        treasury = _marched_through(w, held.subject)
+        on = marching(w.persons[held.subject]) if held is not None and held.subject in w.persons else None
+        if on is None:
+            place = march_origin(w, held.subject) if held is not None else None
+            theirs = holder_faction_of(w, place) if place is not None else None
+            if theirs is None or theirs == read["faction"]:
+                continue
+        treasury = _marched_through(w, held.subject) if on is None else seat_treasury(w, on.via)        # v17 M.D7: an army on its road is abroad, and eats of the march it is on
         if treasury is None:
             continue
         for cohort, units in _entry(UNDER_ARMS)((read,)):
@@ -4111,9 +4179,15 @@ def enclosing_territory(w: World, rung_id: Optional[str]) -> Optional[str]:
     return None
 
 
+def _town(w: World, rung_id: Optional[str]) -> Optional[str]:
+    """The settlement geography id at or above a rung, `None` for one in no settlement on the map and for no rung."""
+    by_rung = geo_data.settlement_by_rung(geo_data.geography())
+    return next((by_rung[r] for r in ancestry(w, rung_id) if r in by_rung), None)
+
+
 def route(w: World, a: str, b: str) -> Optional[tuple]:
     """B12b.02 (CP-T10-01): THE ROUTE FROM RUNG `a` TO RUNG `b`, `(path, cost)`, or `None` where the journey is blocked. THE ONE OWNER of a
-    journey's path and price (the computation is `data/geography.py::route_over`, which `leg_price` calls too); in the loop, a sent document's road is read off it (`loop/witness.py::letter_taker`).
+    journey's path and price (the computation is `data/geography.py::route_over`); in the loop, a sent document's road is read off it (`loop/witness.py::letter_taker`).
 
     A rung's NODE is the settlement at or above it (`ancestry`, the one walk: the rung itself if it is a settlement, a hearth or Site
     below one reads that settlement). `path` is the tuple of settlement RUNG ids from `a`'s node to `b`'s, both included. Each step
@@ -4122,103 +4196,44 @@ def route(w: World, a: str, b: str) -> Optional[tuple]:
     the point), summed by `data/geography.py::shortest_path` (ties by sorted ids, so the path is deterministic). A settlement
     whose ground costs the matrix's `mountain` entry may not be entered: where `b` cannot be reached without entering one the answer is
     `None` and the journey is `travel.blocked`, as a border is. A rung with no settlement at or above it (a territory, a duchy, the
-    realm) and a journey inside one settlement cost the FLOOR, `((), 0.0)`, which `leg_points` prices at its minimum of 1.
+    realm) and a journey inside one settlement have no road to go by, `((), 0.0)`.
     `None` too where a node has no edge in the graph. Read-only; traces nothing."""
     geo = geo_data.geography()
-    by_rung = geo_data.settlement_by_rung(geo)
-
-    def node(rung_id: str) -> Optional[str]:
-        return next((by_rung[r] for r in ancestry(w, rung_id) if r in by_rung), None)
-
-    na, nb = node(a), node(b)
+    na, nb = _town(w, a), _town(w, b)
     if na is None or nb is None or na == nb:
         return ((), 0.0)
-    found = geo_data.route_over(na, nb, geo)        # the one owner of the path and its price (`leg_price` calls it too)
+    found = geo_data.route_over(na, nb, geo)        # the one owner of the path and its price
     if found is None:
         return None
     path, cost = found
     return tuple(settlement_rung_id(s) for s in path), cost
 
 
-def leg_points(w: World, a: str, b: str) -> Optional[int]:
-    """B12b.02: THE SCENE POINTS A JOURNEY FROM `a` TO `b` COSTS, `max(1, ceil(cost / leg_unit))` over `route`'s cost, or `None` where
-    `route` is blocked. `leg_unit` is the fixture. The floor is 1 point: a journey inside one settlement, or at a rung above settlement kind,
-    still costs a leg."""
-    found = route(w, a, b)
-    if found is None:
-        return None
-    return geo_data.leg_points_of(found[1], w.fixtures.get("leg_unit"))
+def road_days(w: World, a: Optional[str], b: str, kind: str = "traveller") -> Optional[int]:
+    """v17 M.D1: THE DAYS OF THE ROAD FROM RUNG `a` TO RUNG `b` for `kind` (`data/geography.py::days_between`, between the settlements they are in): 0 inside one settlement and
+    `None` where the road is blocked. A rung in no settlement on the map (a territory, a hand-built place), and no place at all, read one leg. A hearth is its settlement."""
+    here, there = settlement_at(w, a), settlement_at(w, b)
+    if a == b or (here is not None and here == there):
+        return 0
+    na, nb = _town(w, a), _town(w, b)
+    if na is None or nb is None:
+        return w.fixtures.get(f"days_per_leg_{kind}")
+    return geo_data.days_between(na, nb, kind, fixtures=w.fixtures)
 
 
-#: The Events a fought field leaves that put war on a road (`16_PESSIMIST_WR_A`: "`field.lost` / `field.won` placed there"); a `field.drawn` is no war on it.
-ROAD_WAR_KINDS = ("field.won", "field.lost")
+def army_days(w: World, a: Optional[str], b: str) -> Optional[int]:
+    """v17 M.D7: THE DAYS OF AN ARMY'S ROAD from rung `a` to rung `b`: `road_days`, and where either is a land with towns in it (a territory, which stands in no settlement), the road
+    between the nearest of its towns: 0 where the two share one. `None` where every road is blocked."""
+    return min((n for n, _x, _y in _army_roads(w, a, b)), default=None)
 
 
-def _last_journey(w: World, pid: str) -> Optional[tuple]:
-    """`(origin, dest)` OF `pid`'S LAST JOURNEY, off his `contain` edges: the live edge's object is where he arrived (`_relocate` re-homes him at the act) and the
-    latest edge closed at or before it is where he set out from. `None` where he has no live edge or none before it (a leg a probe laid by hand): a journey with
-    no known start crossed no border anyone can name."""
-    edges = edges_of(w, "contain", pid)
-    live = [t for t in edges if t.until is None]
-    if not live:
-        return None
-    arrived = live[-1]
-    left = [t for t in edges if t.until is not None and t.until <= arrived.since]
-    return (left[-1].object, arrived.object) if left else None
-
-
-def _war_territories(w: World) -> frozenset:
-    """THE TERRITORIES A FIELD WAS FOUGHT IN THIS TICK OR THE LAST: the territory enclosing where each `ROAD_WAR_KINDS` Event was placed (`event_place`).
-    `w.log` is monotone in `emitted_at`, so the walk stops at the first Event older than the tick before this one."""
-    out = set()
-    for e in reversed(w.log):
-        if e.emitted_at < w.tick - 1:
-            break
-        if e.kind in ROAD_WAR_KINDS:
-            territory = enclosing_territory(w, event_place(w, e))
-            if territory is not None:
-                out.add(territory)
-    return frozenset(out)
-
-
-def road_input(w: World, faculty) -> RoadInput:
-    """B12b.09 (`16_PESSIMIST_WR_A` edit 4, CP-T10-02): WHO IS ON THE ROAD AND THEIR ODDS -- one `(pid, pool, obstacle, draw_key)` for each person holding a `travel_leg`
-    whose last journey crossed a border, in `pid` order. Nothing in the loop calls it while `road_hazard` is `off`; a read, storing nothing.
-
-    THE JOURNEY is `_last_journey`'s, read through `route`: the settlements it passes, each under its `enclosing_territory`; the territories it ENTERED
-    (every one but the origin's own) are the ones it CROSSED. A journey that crossed none (inside one settlement, inside one territory, blocked, or with no known
-    start) draws nothing and is in the input of nobody: a journey of no border has no hazard.
-    POOL: `faculty(w, person, "move")`, handed in by the caller (MATTER; `seam/wrappers/pool.py::faculty` imports this module, so it is not imported here), the one owner of a person's pool for a verb, so a skill a designer attaches to `move` is read here
-    with no edit. OBSTACLE, a declared float (A-29): the difficulty `road_base` names (`difficulty_ob`, the even line against nobody opposite) plus `road_step_ob`
-    for each of three hostile terms -- the journey's distance (`leg_points_of`, the one price `leg_price` shows the chooser), each crossed territory whose
-    season draw this tick landed Failure (`season_band_of`; none at the weather arm's control), and each crossed territory a field was fought in this tick or the
-    last (`_war_territories`). DRAW KEY: `(world_seed, tick, pid, "road:<leg index>")`, the index of his last leg, through the one keyed-draw owner (A-30)."""
-    fx = w.fixtures
-    base, step, unit = float(fx.get("difficulty_ob")[fx.get("road_base")]), fx.get("road_step_ob"), fx.get("leg_unit")
-    failure = DEGREE_LABEL[Degree.FAILURE]
-    keyed = draw_factory(w.world_seed, lambda: w.tick)
-    war = None                                      # read once, and only for a person who has a journey to price
-    rows = []
-    for pid in sorted(w.persons):
-        person = w.persons[pid]
-        journey = _last_journey(w, pid) if person.travel_leg else None
-        found = route(w, *journey) if journey is not None else None
-        if not found or not found[0]:
-            continue
-        own = enclosing_territory(w, journey[0])
-        crossed = []
-        for rung_id in found[0]:
-            territory = enclosing_territory(w, rung_id)
-            if territory is not None and territory != own and territory not in crossed:
-                crossed.append(territory)
-        if not crossed:
-            continue
-        war = _war_territories(w) if war is None else war
-        steps = (geo_data.leg_points_of(found[1], unit)
-                 + sum(1 for t in crossed if season_band_of(w, t) == failure)
-                 + sum(1 for t in crossed if t in war))
-        rows.append((pid, faculty(w, person, "move"), base + steps * step, keyed(pid, f"road:{len(person.travel_leg) - 1}").key))
-    return RoadInput(tuple(rows))
+def _army_roads(w: World, a: Optional[str], b: str) -> list:
+    """`(days, from, to)` of each open road an army may take from `a` to `b`, one for each pair of their towns."""
+    def towns(rid):
+        if rid is None or settlement_at(w, rid) is not None:
+            return [rid]
+        return sorted(r for r in _subtree(w, rid) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND) or [rid]
+    return [(n, x, y) for x in towns(a) for y in towns(b) if (n := road_days(w, x, y, "army")) is not None]
 
 
 def closed_uses(w: World, rung_id: str) -> dict:
@@ -4833,6 +4848,333 @@ def commands(w: World, actor: Optional[str], via: Optional[str], person_id: str)
     if commands_a_seated(w, actor, via, person_id):         # (i) and (ii): B21.59 moved their one body to the gate (`may_levy` asks it too)
         return True
     return not w.seat_holds(person_id) and purview_reaches(w, seat, place_of(w, person_id))
+
+
+def under(w: World, giver: Optional[str], via: Optional[str], addressee: Optional[str]) -> bool:
+    """M.B3 / X21 (v17 DAYS-DATA/2): IS `addressee` UNDER `giver`, EXERCISING `via` -- so that what is sent is an order and costs the giver nothing? Read-only.
+
+    True where the giver sits in `via` and the addressee is sworn or retained to it, or holds an office beneath it that the giver may dismiss
+    (`commands_a_seated`, `commands`' first two classes, one body); or where `addressee` is the army Record the giver holds, an army being where its
+    commander is [ASSUMPTION; Jordan to correct: a unit is addressed as its army]. `commands`' third class, the unseated who live on the seat's
+    ground, is NOT under him. The giver is not under themselves."""
+    TRACE.query("under", "resolver")
+    if addressee is None or addressee == giver:
+        return False
+    rec = w.records.get(addressee)
+    if rec is not None:
+        held = hold_force(w, addressee)
+        return rec.kind == "army" and held is not None and held.subject == giver
+    return seat_hold(w, giver, via) is not None and commands_a_seated(w, giver, via, addressee)
+
+
+def other_party(w: World, verb: str, payload: Any) -> Optional[str]:
+    """v17 M.C: WHOM OR WHAT AN ACT IS DONE WITH OR SENT TO: the operand its row names as `counterparty:`, else its subject; a seat is whoever sits in it. `None`: it names nothing."""
+    other = aimed_at(verb, payload)
+    if other in w.offices:
+        held = hold_force(w, other)
+        return held.subject if held is not None else other
+    return other
+
+
+def at_work(w: World, p: Person) -> Optional[Underway]:
+    """v17 M.D8: the long work or the watch `p` is in the middle of, while it still holds him: until he is taken into custody, or no longer stands where it held him (carried off, or the
+    place is gone), or the Site he works at is gone. `None`: nothing holds him. A paper worked from that is gone is found on the last day, when the act is folded and refused."""
+    u = p.under_way
+    if u is None or u.place is None or in_custody(p.tenures) or place_of(w, p.id) != u.place:
+        return None
+    if u.until == NO_END:               # M.D7: A SIEGE stands while somebody of another faction holds the place; its commander lifts it by going elsewhere, or by beginning something that holds him
+        holder = holder_faction_of(w, subject_of(u.act)) if subject_of(u.act) in w.rungs else None
+        return u if holder is not None and holder != seat_faction(w, u.act.via) else None
+    site = u.act.payload.get("site") if isinstance(u.act.payload, dict) else None
+    return u if site is None or site in w.sites else None
+
+
+def held_until(w: World, p: Person) -> int:
+    """v17 M.D8: the last day `at_work` holds `p`, counted from this season's first; 0 where nothing does. A siege has no last day and bars him from nothing: to leave it is to lift it."""
+    u = at_work(w, p)
+    return 0 if u is None or u.until == NO_END else day_from(w.fixtures, w.tick, u.until)
+
+
+def letters_sent(w: World) -> dict:
+    """v17 M.C (X5): `{(writer, addressee, matter): (sent, come)}`, each the place in the act store of the last piece the one sent the other about that matter (the act's subject) in writing,
+    or -1: `come` counts only what is no longer on its way to him (`World.under_way`), since nobody answers what he has not read
+    (`data/days.py::LETTERS`; one turned away was none, X2: the driver takes its form off it). What `reach_query` reads a first reply off. Built once a stretch, before anyone chooses; read-only."""
+    riding = {(x.event, x.to) for x in w.under_way if not x.place and x.about is None}
+    due = {event for event, _to in riding}
+    causes = {e.id: e.causes[0] for e in w.log if e.id in due and e.causes} if due else {}
+    unread = {(causes[event], to) for event, to in riding if event in causes}
+    out: dict = {}
+    for n, a in enumerate(w.acts):
+        if a.form in LETTERS:
+            key = (a.actor, a.sent_to, subject_of(a))
+            out[key] = (n, out.get(key, _NO_LETTER)[1] if (a.id, a.sent_to) in unread else n)
+    return out
+
+
+_NO_LETTER = (-1, -1)
+
+
+def _bound_for(w: World, p: Person, verb: str, payload: Any) -> Optional[str]:
+    """v17 M.D1: where an act of `p`'s would take him: the place a journey names, or the one an order to him names that he would obey (`order_destination`); `None` for any other act."""
+    named = payload if isinstance(payload, dict) else {}
+    if verb in JOURNEY_VERBS:
+        return None if restrained(w, p.id, DETAIN_KIND) else named.get("to") or named.get("subject")
+    return ordered_to(w, p.id, named.get("subject")) if verb == "comply" else None
+
+
+def ordered_to(w: World, pid: str, rid) -> Optional[str]:
+    """v17 M.D1: where the order `rid` sends `pid` if he obeys it, `None` where it sends him nowhere: it names no place, it is not addressed to him, he is there, or he cannot go: in custody, a rung only an
+    army is placed at, or one the §10 ladder will not seat him in. `loop/effects_migration.py::_eff_comply` sends him there."""
+    dest = order_destination(w, rid)
+    if (dest is None or not addressed_to(w.records[rid].subject_matter, pid) or restrained(w, pid, DETAIN_KIND) or arrival_only(w, dest)
+            or dest == place_of(w, pid) or not w.contain_ascends(pid, dest)):
+        return None
+    return dest
+
+
+def reach_query(w: World, p: Person, letters: dict, courts: list = ()) -> Callable:
+    """v17 M.C: `reach(verb, payload, via) -> Reach`, HOW AN ACT OF `p`'S WOULD REACH TODAY: the world's half of `data/verbs.py::reach_of` (the row's half), bound to him. It answers
+    where the other party stands (in the settlement he stands in, or not; a thing with no place, a Proposition, is reached in writing unless it is only spoken), whether they are
+    under him (`under`), and whether this is his first reply to them: a piece about a matter (the act's subject) on which they wrote to him and he has not written back since (X5: a
+    reply answers what was asked) [ASSUMPTION; Jordan to correct: one matter is one subject, and `utter`, which addresses nobody, is spoken where he stands and is no written piece]. `letters` is `letters_sent(w)`.
+    `courts` (M.D6): the sittings of this stretch he will be at (`courts_of`): what he does there takes none of his free days, those three being promised already. A summons is an
+    order where everyone else it calls is under him, and one written piece otherwise, however many it calls (X6)."""
+    stands = containing_rung_of(p)
+    mine = settlement_at(w, stands)
+    towns: dict = {}
+    officers = officers_heard_of(w, p)
+
+    def town(x: str) -> Optional[str]:
+        if x not in towns:
+            towns[x] = settlement_at(w, place_of(w, x))
+        return towns[x]
+
+    def reach(verb: str, payload: Any, via: Optional[str] = None) -> Reach:
+        r = by_row(verb, payload, via)
+        # v17 M.D9 (X8): who holds an office is reached only as a caller. `utter` addresses nobody: whom it is of is not spoken to.
+        if r.form != SMALL or not (VERB_TABLE[verb].counterparty or VERB_TABLE[verb].how == "person"):
+            return r
+        if r.other in w.persons and town(r.other) != mine:
+            return r._replace(form=OWN)         # nobody stands there to be spoken to: no part of a day among those who do
+        return r._replace(form=MET) if r.other in officers and r.other != p.id else r          # to practise alone is to call on nobody
+
+    def by_row(verb: str, payload: Any, via: Optional[str]) -> Reach:
+        if put_off(payload):
+            return Reach(OWN, 0, None, True)        # v17 M.D5: word sent back takes no day
+        row, other = VERB_TABLE.get(verb), other_party(w, verb, payload)
+        to = _bound_for(w, p, verb, payload)
+        if to is not None and (days := road_days(w, stands, to)) != 0:
+            return Reach(OWN, 0, other) if days is None else Reach(ROAD, days, other)       # a blocked road: he is refused at no cost, and does what else he would
+        if row is not None and row.how == "sitting" and courts and isinstance(payload, dict) and (on := court_day(w, payload.get("subject"), courts)) is not None:
+            return Reach(SITTING, 0, other, True, on)
+        if row is not None and SITS in row.writes and isinstance(payload, dict):
+            called = called_to(w, payload.get("subject"))        # a court that can sit in the next season at the soonest is one of that season's five (`courts_called`)
+            return reach_of(verb, other=other, via=via, here=False, order=all(under(w, p.id, via, pid) for pid in called if pid != p.id))._replace(
+                calls=earliest_sitting(w, p.id, payload.get("subject"), opening(w), called)[0] == w.tick)
+        if row is None or row.how not in ("either", "writing"):
+            sent = order_destination(w, payload.get("subject")) if row is not None and row.days == "ordered" and isinstance(payload, dict) else None
+            r = reach_of(verb, other=other, via=via, here=other not in w.persons or town(other) == mine, stays=sent is None or sent == place_of(w, p.id))
+            return r._replace(marches=True) if verb == "march" and other in w.rungs and army_days(w, march_origin(w, p.id), other) else r
+        here = other == p.id or (mine is not None and other is not None and town(other) == mine) or (row.small and not row.counterparty)
+        if row.how == "either" and here:
+            return reach_of(verb, other=other, via=via)
+        matter = payload.get("subject") if isinstance(payload, dict) else None
+        return reach_of(verb, other=other, via=via, here=False, order=under(w, p.id, via, other),
+                        reply=letters.get((other, p.id, matter), _NO_LETTER)[1] > letters.get((p.id, other, matter), _NO_LETTER)[0])
+    return reach
+
+
+def officers_heard_of(w: World, p: Person) -> frozenset:
+    """v17 M.D9: WHOM `p` BELIEVES TO HOLD AN OFFICE, of any rung: for each seat his own ledger names, the holder in his newest `held_by` claim (`person_q.believed_holder`). It may be wrong, and stays wrong until he hears."""
+    seats = {c.subject for c in p.ledger if c.predicate == HELD_BY_PREDICATE and c.subject in w.offices}
+    return frozenset(h for seat in seats if (h := believed_holder(p, seat)) is not None)
+
+
+def approached(w: World, a: Act) -> Optional[str]:
+    """v17 M.D3: WHOSE DAY A MEETING ASKS FOR: the living person the act is done with, where the two stand in one settlement. `None` where nobody is asked: the act is no meeting, or is
+    done by force; it is aimed at himself or at nobody; they are not there (the fold turns it away); or he holds them in custody."""
+    row = VERB_TABLE.get(a.verb)
+    if a.form != MET or row is None or row.how == "force" or a.actor not in w.persons:
+        return None
+    who = other_party(w, a.verb, a.payload)
+    if who == a.actor or who not in w.persons or not stand_together(w, a.actor, who):
+        return None
+    seats = {t.object for t in w.persons[a.actor].tenures if t.kind == "hold" and t.live}
+    return None if any(t.kind == DETAIN_KIND and t.live and t.object in seats for t in w.persons[who].tenures) else who
+
+
+def callers_heard(w: World, pid: str) -> int:
+    """v17 M.D4 (R3): HOW MANY CALLERS `pid` HEARS IN ONE DAY: the most any office they hold allows, by the kind of rung it sits at (`Fixtures callers_heard_at`); one, with no such office,
+    and one in custody, which suspends a holder's every seat (A-23)."""
+    if in_custody(w.persons[pid].tenures):
+        return 1
+    at = w.fixtures.get("callers_heard_at")
+    seats = (w.offices[t.object] for t in w.persons[pid].tenures if t.kind == "hold" and t.live and t.object in w.offices)
+    return max((at.get(w.rungs[o.rung].kind, 1) for o in seats if o.rung in w.rungs), default=1)
+
+
+def stand_together(w: World, a: str, b: str) -> bool:
+    """v17 M.D3: do two living persons stand in one settlement? One who died earlier in the stretch, with a meeting still before him, does not."""
+    if a not in w.persons or b not in w.persons:
+        return False
+    at = home_settlement(w, a)
+    return at is not None and at == home_settlement(w, b)
+
+
+def in_the_same_town(w: World, a: str, b: str) -> bool:
+    """Can two living persons be face to face today: both stand somewhere (one on a road stands nowhere, M.D1), and no road lies between the two places (the same rung, or one settlement)."""
+    here, there = place_of(w, a), place_of(w, b)
+    return here is not None and there is not None and road_days(w, here, there) == 0
+
+
+def missing_from(w: World, asker: str, asked: str, at: Optional[str]) -> list:
+    """v17 M.D3: `[(person, why)]` for each of two people who cannot now meet as they were to in the settlement `at`: `dead`, or `elsewhere`. `[]` where they can."""
+    gone = [(who, "dead") for who in (asked, asker) if who not in w.persons]
+    if gone or stand_together(w, asker, asked):
+        return gone
+    return [(who, "elsewhere") for who in (asked, asker) if home_settlement(w, who) != at]
+
+
+def lapse_reads(missing: list) -> tuple:
+    """v17 M.D3: what `approach.lapsed` says: who was missing and why, and of the dead that they are."""
+    return tuple(o for who, why in missing
+                 for o in (Observation(who, APPROACH_LAPSED, why), *((Observation(who, "exists:Person", 0),) if why == "dead" else ())))
+
+
+# -- COURTS BY DAY (v17 M.D6) ------------------------------------------------
+# A `Date` carries whom its caller called (`called`, himself first, `caller`) beside its day. Who has heard, who can come and who came is worked out here and stored nowhere.
+COURT_DAYS = VERB_TABLE["determine"].days          # what a sitting takes of whoever attends
+
+
+def in_court(w: World, pid: str, venue: Optional[str], places: Optional[dict] = None) -> bool:
+    """Does `pid` stand where a court at `venue` sits: in its settlement, or, for a court of a wider place, anywhere in it. `places`: where everyone stood on another day."""
+    at = place_of(w, pid, places)
+    if at is None or venue is None:
+        return False
+    town = settlement_at(w, at)
+    return venue in ancestry(w, at) or (town is not None and town == settlement_at(w, venue))
+
+
+def court_of(w: World, matter: Optional[str]) -> Optional[str]:
+    """Where `matter` is heard: the venue of the sitting its docket item was formed for, else where the matter is (`judging_set`'s own reading)."""
+    return next((v for v in (slot_venue(w, d) for d in docketed(w, matter)) if v is not None), None) or place_of(w, matter)
+
+
+def bench_present(w: World, bench: list, matter: Optional[str]) -> list:
+    """Those of `bench` who are where `matter` is heard. A seat's electorate is asked for no presence: it sits wherever its members stand (`judging_set`) [ASSUMPTION; Jordan to correct]."""
+    if petitioned_seat(w, matter) is not None:
+        return list(bench)
+    return [pid for pid in bench if in_court(w, pid, court_of(w, matter))]
+
+
+def called_to(w: World, venue: Optional[str]) -> list[str]:
+    """Whom a court at `venue` calls: its bench, and each person whose matter waits to be heard there."""
+    waiting = [d["matter"] for d in w.docket if _is_person_id(w, d.get("matter")) and (slot_venue(w, d) == venue if d.get("date") is not None else in_court(w, d["matter"], venue))]
+    return list(dict.fromkeys([*judging_set(w, venue), *waiting]))
+
+
+def earliest_sitting(w: World, caller: str, venue: Optional[str], now: tuple, called: list) -> tuple:
+    """THE EARLIEST LAWFUL DAY of a court `caller` calls at `venue` on `now`: for each one called, the day the summons is with him, then the opening of the next stretch, when he next
+    chooses, then his road; the latest of these. Whoever is on a road, held, or at long work somewhere else is called and not waited for. The caller is reckoned as one who has heard."""
+    fx, ready = w.fixtures, []
+    here = place_of(w, caller)
+    for pid in dict.fromkeys([caller, *called]):
+        p = w.persons.get(pid)
+        at = place_of(w, pid) if p is not None else None
+        if at is None or in_custody(p.tenures) or (pid != caller and (u := at_work(w, p)) is not None and not in_court(w, pid, venue)):
+            continue
+        rides, goes = road_days(w, here, at, "rider"), 0 if in_court(w, pid, venue) else road_days(w, at, venue)
+        if rides is None or goes is None:
+            continue                                        # no road brings him
+        ready.append(day_after(fx, next_opening(fx, day_after(fx, now, rides)), goes))
+    return max(ready, default=next_opening(fx, now))
+
+
+def _tells_of_sitting(c, did: str) -> bool:
+    return c.subject == did and c.predicate == SCHEDULED_KIND
+
+
+def opening(w: World) -> tuple:
+    """`(season, day)` this stretch opened on: the one after the last day anything was folded on. Asked at DELIBERATE."""
+    return next_opening(w.fixtures, (w.tick, max(w._kept_days))) if w._kept_days else (w.tick, FIRST_DAY)
+
+
+def courts_of(w: World, p: Person, now: Optional[tuple] = None) -> list[tuple]:
+    """`[(date id, (season, day)), ...]`, THE SITTINGS `p` WAS CALLED TO, HAS HEARD OF, AND WILL BE AT, from `now` on (the stretch's opening at DELIBERATE; the day itself while days are folded): those three days are promised. He goes where he can still arrive in time;
+    one that falls on days he has promised already, or on those of a court he heard of first, he does not attend; nor any other than where he works while long work holds him."""
+    fx, now, out = w.fixtures, opening(w) if now is None else now, []
+    called = [(did, d) for did, d in w.dates.items() if p.id in d.get("called", ()) and (d["due_at"], due_day(d)) >= now]
+    if not called or in_custody(p.tenures):
+        return out
+    taken = set(booked_days(w).get(p.id, ()))
+    heard = []
+    for did, d in called:
+        told = min(((c.when, c.lap) for c in p.ledger if _tells_of_sitting(c, did)), default=None)
+        if told is not None:
+            heard.append((told, (d["due_at"], due_day(d)), did, d["venue"]))
+    u, at = p.under_way, place_of(w, p.id)
+    for _told, when, did, venue in sorted(heard):
+        if u is not None and u.place is None:
+            comes = u.until <= when and u.to is not None and (venue in ancestry(w, u.to) or settlement_at(w, u.to) == settlement_at(w, venue))
+        elif in_court(w, p.id, venue):
+            comes = True
+        else:
+            road = road_days(w, at, venue) if at is not None else None
+            sets_out = first_free(fx, taken, _last_opening(w, now, road, when), 1) if road is not None else None
+            back = min((day for day in taken if day > when), default=None)          # what he has promised already is here, and he must be back for it
+            comes = (sets_out is not None and at_work(w, p) is None and day_after(fx, sets_out, road) <= when and not any(sets_out <= day <= when for day in taken)
+                     and (back is None or day_after(fx, when, COURT_DAYS + road) <= back))
+        days = span(when, COURT_DAYS)
+        if comes and not days & taken:
+            taken |= days
+            out.append((did, when))
+    return sorted(out, key=lambda x: x[1])
+
+
+def _last_opening(w: World, now: tuple, road: int, when: tuple) -> tuple:
+    """The last opening of a stretch, from `now` on, at which whoever sets out on a road of `road` days is there by `when`; `now` where there is none."""
+    while day_after(w.fixtures, nxt := next_opening(w.fixtures, now), road) <= when:
+        now = nxt
+    return now
+
+
+def leaves_for_court(w: World, p: Person, courts: list) -> Optional[str]:
+    """The venue `p` must set out for in this stretch, or arrive too late if he waits for the next; `None` where he need not."""
+    now = opening(w)
+    for did, when in courts:
+        venue = w.dates[did]["venue"]
+        if p.under_way is not None or in_court(w, p.id, venue):
+            continue
+        if _last_opening(w, now, road_days(w, place_of(w, p.id), venue), when) == now:
+            return venue
+    return None
+
+
+def days_called(w: World, pid: str) -> set:
+    """The days of every sitting that `pid` was called to, whether or not he has heard."""
+    return {day for d in w.dates.values() if pid in d.get("called", ()) for day in span((d["due_at"], due_day(d)), COURT_DAYS)}
+
+
+def courts_called(w: World, pid: str) -> int:
+    """How many of `pid`'s five meetings of this season are courts he called: those still to sit, and those he came to."""
+    now = opening(w)
+    return sum(1 for d in w.dates.values() if d.get("caller") == pid and d["due_at"] == w.tick
+               and ((w.tick, due_day(d)) >= now or in_court(w, pid, d["venue"], w.places_at(due_day(d)))))
+
+
+def court_day(w: World, matter: Optional[str], courts: list) -> Optional[int]:
+    """The day of the season on which `matter` is heard at one of `courts` (`courts_of`), `None` where it waits before none of them."""
+    days = dict(courts)
+    return next((days[d["date"]][1] for d in docketed(w, matter) if d.get("date") in days), None)
+
+
+def booked_days(w: World) -> dict:
+    """v17 M.D3: `{person: {(season, day), ...}}`, the days each has promised to a meeting not yet held. A cohort that is asked is many people and gives no day (`settle_requests`)."""
+    out: dict = {}
+    for b in w.booked:
+        for who in (b["asker"], b["asked"]):
+            out.setdefault(who, set()).update(span((b["season"], b["day"]), b["days"]))
+    return out
 
 
 def upkeep_of(w: World, office_id: str) -> int:
@@ -5918,6 +6260,17 @@ def answered_writs(p: Person) -> set:
     return {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS and c.doer == p.id}
 
 
+def _answered_already(w: World, pid: str, rid: str) -> bool:
+    """HAS `pid` ANSWERED THE WRIT `rid` ON AN EARLIER DAY OF THIS SEASON -- his own act's logged Event of `WRIT_ANSWERED_KINDS`. What he chose to do in a stretch is folded day by day and
+    witnessed at its end (v17 M.C), so an answer of day 3 is in the log and not yet in his ledger when his reading of the same order comes up on day 4 (ORDERS/3: only one of them stands)."""
+    for e in reversed(w.log):
+        if e.emitted_at < w.tick:
+            break
+        if e.kind in WRIT_ANSWERED_KINDS and (a := causing_act(w, e)) is not None and a.actor == pid and subject_of(a) == rid:
+            return True
+    return False
+
+
 def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
     """THE WRITS ADDRESSED TO `p` THAT ARE HIS TO ANSWER (B21.22, `06_FA_decree_binds` edit 3, rulings A-21, A-22;
     was `writs_held`, v9 IN-09, H-203), sorted by id: the Records of a `RECORD_REFERENT_KINDS` kind
@@ -6784,16 +7137,16 @@ def withdrawal_rung(w: World, target: str, pid: str, home: Optional[str], entera
 
 def withdrawals(w: World, p: Person) -> tuple:
     """THE PLACE `p` MAY WITHDRAW TO FROM A FIELD HIS SIDE LOST (S-R04.c4.05; findings R-S-R04c-4, -5; [ASSUMPTION; medium; Jordan to correct; revert: drop the term
-    in `questions_for`]): `(rung,)` when a `march` was `Won` this season on a field `target` above where he stands (`_march_acts_this_tick`, the one scan
-    `march_at_band` reads), by a seat of a faction not his that stands there still (`mustered`), and his faction held the field or is at war with the victor (he was
+    in `questions_for`]): `(rung,)` when a `march` was `Won` in the last season's length of days on a field `target` above where he stands (`_march_acts_lately`,
+    the one scan), by a seat of a faction not his that stands there still (`mustered`), and his faction held the field or is at war with the victor (he was
     of the beaten side); the rung is `withdrawal_rung`'s, `enterable`. Else `()`. THE BEATEN MAN'S OWN `move` IS THE RETREAT: the victor's march re-homes only a man
     its seat may muster (`state/gate.py::may_muster`, K-33/K-52, unchanged), so a rival's flight is his own act (`T-m`), formed on this as on any `Rung` he names.
-    LIMIT: read this season only; a field won in a season's last lap offers no retreat after it."""
+    READ BY DAY, over the season's end (v17 M.D7, `_march_acts_lately`)."""
     mine = faction_holding(w, p.id)
     here = place_of(w, p.id)
     if mine is None or here is None:
         return ()
-    won = list(_march_acts_this_tick(w, WON))
+    won = _march_acts_lately(w, WON)
     if not won:
         return ()
     chain = ancestry(w, here)
@@ -7208,6 +7561,11 @@ def at_war(w: World, a: str, b: str) -> bool:
     world-generation code (`cast`, `boot/realm.py`'s `build_realm`, the corpus overlays) authors a declaration, so a world reads `False` for every pair until a
     seated muster-holder chooses one. The falsifiers (`test_faction_q.py`, `test_cp_t09_declare.py`) drive the real fold rather than planting a Tenure by hand."""
     TRACE.query("at_war", "resolver")
+    return war_between(w, a, b) is not None
+
+
+def war_between(w: World, a: str, b: str) -> Optional[Proposition]:
+    """THE LIVE `WAR` PROPOSITION BETWEEN TWO FACTIONS, or `None` (`at_war` says what makes one live): its `subject` is the faction that declared it, its `value` the one it was declared on."""
     pair = {a, b}
     for p in w.propositions.values():
         if p.mood != WAR_MOOD or {p.subject, p.value} != pair:
@@ -7220,8 +7578,8 @@ def at_war(w: World, a: str, b: str) -> bool:
                and ((t.subject in members(w, p.subject) and may_wage(w, t.subject, p.subject))     # B21.62: the declarer's own party's seat
                     or (t.subject in members(w, p.value) and may_wage(w, t.subject, p.value)))
                for t in w.tenures):
-            return True
-    return False
+            return p
+    return None
 
 
 def side_in(w: World, p: Person, W: str) -> Optional[str]:
@@ -8223,6 +8581,8 @@ def uprooted(w: World, p: Person) -> bool:
     [ASSUMPTION; medium; Jordan to correct: "in danger" is a march heard of on his ground, whoever's army it is; a
     wound, a plague or a ravaged site is not counted. Revert: drop the term, `OCCASION_TERMS`' `uprooted` and the `occasion_answers` row.]"""
     here, home = containing_rung_of(p), lives_in(p)
+    if p.under_way is not None:
+        return False                    # v17 M.D1: a man on a road stands in no place because he is going to one
     hungry = p.id in w._subsistence_shortfall and not any(t.kind == RESIDE_KIND and t.until == w.tick for t in p.tenures)
     if here is None or home is None or hungry or short_here(w, p) is not None:
         return True
@@ -8788,7 +9148,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
 
 
 def landing_floor(w: World, since: Optional[tuple] = None) -> tuple:
-    """THE `(tick, lap)` A CLAIM MUST HAVE LANDED AT OR AFTER TO BE NEW: `since` (the person's last
+    """THE `(tick, day)` A CLAIM MUST HAVE LANDED AT OR AFTER TO BE NEW: `since` (the person's last
     deliberation, `U2`), else `(w.tick - 1, 0)` -- last season's WITNESS. `questions_for` reads it as
     Q2's boundary and `loop/matter.py::_standing_crossings` as the cut between the past claims and all
     of them (v9 SC-02 `22b` step 23), so the two agree on what *new* means."""
@@ -8877,7 +9237,7 @@ def contradicted_tellers(w: World, p: Person, since: Optional[tuple] = None) -> 
 def asked_questions(w: World, p: Person) -> tuple:
     """v12 B25.14 (`14_VERBS_SOCIAL2_C_case_question_confession` §3; CP-T06-05 [ASSUMPTION; medium; Jordan to correct; revert: drop the call in `questions_for`]):
     A PERSON ASKED A QUESTION ATTENDS TO IT. For each `interview.asked` claim (`ASKED_KIND`) his own ledger holds OF HIMSELF, deposited this tick or the last
-    (a question put in a season's last lap is otherwise never heard), firsthand and not of his own act, and NOT YET ANSWERED (v17 PROMPTS/2: no claim of his own doing
+    (a question put on day 88 is otherwise never heard), firsthand and not of his own act, and NOT YET ANSWERED (v17 PROMPTS/2: no claim of his own doing
     that he told or lied about the topic, `news.told`/`news.untold`, since [ASSUMPTION; medium; Jordan to correct; revert: the `answered` skip and `w.tick - 1`]), one Question `q:asked:<claim id>` of source `asked`, about the claim, whose plain referent is the TOPIC the interview carried (`TOPIC_OPERAND`,
     fixed at the asker's CHOOSE by `decision/options.py::_derive_operand`; else himself) and which carries the man who asked as `Asker` -- the act's actor -- so
     a row whose `to` must be with him fans to the asker alone (`decision/options.py::operand_bags`): he answers him by his own `tell` or `lie`, each its own draw,
@@ -8904,9 +9264,9 @@ def asked_questions(w: World, p: Person) -> tuple:
             continue
         pay = act.payload if isinstance(act.payload, dict) else {}
         on = pay.get(TOPIC_OPERAND) or p.id
-        # an answer is a telling he landed in a LATER (when, lap): one of the same lap was chosen before he heard the question. And a man who holds no claim on the
+        # an answer is a telling he landed after he next chose (`next_opening`, v17 M.C): one of the same stretch was chosen before he heard the question. And a man who holds no claim on the
         # topic cannot answer (`tell`'s and `lie`'s cell), so no question is raised that would only hold his attention.
-        if not any(a.subject == on for a in p.ledger) or any(a.doer == p.id and a.subject == on and a.predicate in ("news.told", "news.untold") and (a.when, a.lap) > (c.when, c.lap) for a in p.ledger):
+        if not any(a.subject == on for a in p.ledger) or any(a.doer == p.id and a.subject == on and a.predicate in ("news.told", "news.untold") and (a.when, a.lap) >= next_opening(w.fixtures, (c.when, c.lap)) for a in p.ledger):
             continue
         out.append(Question(f"q:asked:{c.id}", ASKED_SOURCE, (on,), c.id, classes=((act.actor, ASKER_CLASS),)))
         acts.add(act.id)
@@ -8970,7 +9330,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     the previous season's WITNESS stamped `when = tick - 1` and DELIBERATE read it at `tick`. Once
     a season is several laps, a claim can land in lap 1 and be new to a person deliberating in
     lap 2 of the SAME tick, which `when` cannot express. `since` is the driver-owned
-    `(tick, lap)` of that person's LAST deliberation, and `Claim.lap` is the field that makes
+    `(tick, day)` of that person's LAST deliberation, and `Claim.lap`, which holds the day, is the field that makes
     the pair comparable.
     ⚠ THE DEFAULT IS THE SINGLE-PASS READING. `since=None` means `(w.tick - 1, 0)`; every claim carries
     `when <= tick - 1` at DELIBERATE, because WITNESS stamps `when = t` and the tick advances after it
@@ -9505,9 +9865,9 @@ def occasioned_by(w: "World", q: Optional["Question"]) -> list:
     if not about or q.source == "need":
         return []
     if q.source == "claim_landed":
-        for e in reversed(w.log):
-            if e.kind == "claim.deposited" and any(c.subject == about for c in e.changes):
-                return [x for x in (e.causes or []) if x != ROOT]
+        dep = w.last_emission_of("claim.deposited", about, written=True)          # the last deposit that names it
+        if dep is not None:
+            return [x for x in (event_by_id(w, dep).causes or []) if x != ROOT]
         # v9 SC-02 `22b` step 23: a standing crossing's question is about the crossing itself, which no
         # deposit names (nobody witnesses it), so the occasion IS that record -- whose own causes are the
         # deposits. Reached only after the deposit search finds nothing, so no earlier route moves.
@@ -9726,11 +10086,11 @@ class WorldReader:
             return not tie_live(w, arg, subject)
         if stem == "awaiting":
             # ED-FA-0059: IS THE WRIT `subject` ADDRESSED TO THE ACTOR (`arg`) AND NOT YET ANSWERED BY HIM -- the addressee key off the Record (`person_q.addressed_to`) and no answer of
-            # his own doing in his ledger (`WRIT_ANSWERED_KINDS`, as `writs_addressed` nets). UNKNOWN for an actor who is not this reader's, or a subject that is no Record (`ID-5`).
+            # his own doing in his ledger (`WRIT_ANSWERED_KINDS`, as `writs_addressed` nets) or in the log of this season's earlier days (`_answered_already`). UNKNOWN for an actor who is not this reader's, or a subject that is no Record (`ID-5`).
             rec = w.records.get(subject)
             if arg != self._actor or arg not in w.persons or rec is None:
                 return UNKNOWN
-            return addressed_to(rec.subject_matter, arg) and subject not in answered_writs(w.persons[arg])
+            return addressed_to(rec.subject_matter, arg) and subject not in answered_writs(w.persons[arg]) and not _answered_already(w, arg, subject)
         if stem == "reads_otherwise":      # `data/requires.py::READS_OTHERWISE_STEM`, spelt out: the stem closure reads a reader's source for the literal (`test_wa_an_unknown_predicate_stem_refuses_at_load`)
             # v12 B25.16 (S2B §2, steps 1-2 asked before the draw): DOES THE ACTOR (`arg`) READ THE WRIT `subject`'S TERMS OTHERWISE -- `construal`, the one owner: the terms
             # name a Proposition and his OWN ledger's newest claim on its cell holds another value (F8: this reader's own actor, and no other's ledger). UNKNOWN for an actor
@@ -9776,7 +10136,7 @@ class WorldReader:
             # no rung (`ID-5`). The person side never answers either (`WORLD_ONLY_STEMS`): the count is the lap's, not a belief.
             if subject not in w.rungs:
                 return UNKNOWN
-            return marches_into(w, subject)[0] if stem == "march.nth" else (w.fixtures.get("march_cap_per_territory") or 0)
+            return marches_into(w, subject, self._actor)[0] if stem == "march.nth" else (w.fixtures.get("march_cap_per_territory") or 0)
         if stem == "makeable":
             # B12c.25 (CP-T08-04): WHAT THE SITE `subject` CAN MAKE OF `arg` -- `makeable`, the one owner (the recipe's workshop, floor and inputs in one read). UNKNOWN for a subject that is no Site.
             # The person side never answers it (`WORLD_ONLY_STEMS`): what a rung holds NOW is the world's to decide, not a belief.
@@ -9875,14 +10235,15 @@ class WorldReader:
             if elected is not None:
                 return may_elect(w, self._actor, arg, subject, w.offices[elected])
             row = docketed_row(w, subject)          # B24a.04: the authority of the row the matter is docketed under (None: a computed matter, asked none)
-            return may_determine(w, self._actor, arg, subject, row["id"] if row is not None else None)
+            # v17 M.D6: and he is where the court is: a judge who did not come is not on that bench.
+            return may_determine(w, self._actor, arg, subject, row["id"] if row is not None else None) and in_court(w, self._actor, court_of(w, subject))
         if stem == "bench.size":
             # `determine`'s quorum, the LEFT side: how many persons sit on the bench for the
             # subject's place -- `judging_set`, the one owner of the bench (`H-32`). Distinct
             # PERSONS, the design's *"members of the bench"*; a seat held twice by one person is not
             # two members. A subject with no place has no bench to count: UNKNOWN, which refuses.
             venue = place_of(w, subject)
-            return UNKNOWN if venue is None else len(set(judging_set(w, venue, subject)))
+            return UNKNOWN if venue is None else len(set(bench_present(w, judging_set(w, venue, subject), subject)))        # v17 M.D6: those of them who came
         if stem == "quorum":
             # The RIGHT side, a second read on the same subject: the fixture
             # `bench_quorum` (`H-161`), the stand-in for an arrangement's own `quorum:` until a
@@ -9948,24 +10309,40 @@ def practice(w: World, p: Person, verb: str) -> int:
             needs="a window of at least one season and a step of at least one good result per die",
             law="ID-5 -- refuse, don't default: a zero step divides and a zero window is the arm off "
                 "under another name, which is `practice_cap` 0's to say")
-    first, good = w.tick - window, DEGREE_STEP["Success"]
+    return min(cap, len(practice_index(w).get((p.id, key), ())) // step)
+
+
+def practice_index(w: World) -> dict:
+    """`_practice_credits`, kept for the barrier under the tick and the window (it reads only seasons that are over, which nothing a barrier logs can add to). Inside a parallel map nothing may be built, so the driver asks for it before DELIBERATE;
+    a caller that did not reads the log."""
+    key = f"practice:{w.tick}:{w.fixtures.get('practice_window')}"
+    built = w.barrier_cache_get(key)
+    if built is not None:
+        return built
+    return _practice_credits(w) if w._in_parallel_map else w.cache_at_barrier(key, lambda: _practice_credits(w))
+
+
+def _practice_credits(w: World) -> dict:
+    """`{(person, capability key): the ids of the acts `practice` credits him}`, over the closed seasons of the window: `practice`'s one reading of the log, taken once a barrier
+    instead of once a question. It reads only seasons before `w.tick`, so nothing a barrier does can change it."""
+    first, good = w.tick - int(w.fixtures.get("practice_window")), DEGREE_STEP["Success"]
     lessons = _LESSON_KINDS                              # B22.13 (14-VM-B Edit 4): the lesson that did not take, read off `train`'s own Partial emit
-    acts: set = set()
-    for e in w.log:
+    out: dict = {}
+    for e in (w.log if w.tick else ()):
         if not first <= e.emitted_at < w.tick or e.kind == CONVICTION_MOVED:
             continue
         if e.kind in lessons:
             # THE LEARNER'S CREDIT, in the skill the causing act carried: the subject of the lesson, not its teacher.
             a = causing_act(w, e)
-            if a is not None and (a.payload or {}).get("subject") == p.id and (a.payload or {}).get(VOCATION_SOURCED.get(a.verb)) == key:
-                acts.add(a.id)
+            if a is not None and (key := (a.payload or {}).get(VOCATION_SOURCED.get(a.verb))):
+                out.setdefault(((a.payload or {}).get("subject"), key), set()).add(a.id)
             continue
         if DEGREE_STEP.get(e.degree, 0) < good:
             continue
         a = causing_act(w, e)
-        if a is not None and a.actor == p.id and VERB_CAPABILITY.get(a.verb) == key:
-            acts.add(a.id)
-    return min(cap, len(acts) // step)
+        if a is not None and VERB_CAPABILITY.get(a.verb):
+            out.setdefault((a.actor, VERB_CAPABILITY[a.verb]), set()).add(a.id)
+    return out
 
 
 # ===========================================================================
@@ -10250,6 +10627,13 @@ class _StrifeReading:
         self.realm = frozenset(r for r, g in w.rungs.items() if g.kind == REALM_KIND)
         self._anc: dict = {}
         self.memo: dict = {}           # what `ERA_CONDITION_READERS` carry from one Event to the next (B38.59): a local of the reading, as the rest
+
+    def once(self, name: str, key, read: Callable):
+        """`read(self, key)`, asked once in this reading: the World does not change under one, and the log holds hundreds of Events that ask the same of the same town."""
+        got = self.memo.setdefault(("once", name), {})
+        if key not in got:
+            got[key] = read(self, key)
+        return got[key]
 
     @functools.cached_property
     def homes(self) -> dict:
@@ -10835,8 +11219,9 @@ WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, ARMY_ARRIVED_KIND, SEIZED_KIND = "war.d
 #: A place handed over rather than taken (`give`'s Rung half, `surrender`): it moves the `hold` as `rung.seized` does, so the occupation readers ask it too.
 HANDED_KINDS = ("rung.ceded", "place.surrendered")
 RAZED_KIND = "rung.razed"
-#: The Events that say where they left people: an arrival and a field (its movers and its beaten, `loop/effects_combat.py`), and a person's own journeys.
-MOVING_KINDS = (ARMY_ARRIVED_KIND, *ROAD_WAR_KINDS, "travel.moved", "travel.ordered", "residence.changed")
+#: The Events that say where they left people: an arrival and a field (its movers and its beaten, `loop/effects_combat.py`), and a person's own journeys, from the day he sets out (v17 M.D1).
+SETTING_OUT_KINDS = ("travel.set_out", "travel.ordered")
+MOVING_KINDS = (ARMY_ARRIVED_KIND, "field.won", "field.lost", *SETTING_OUT_KINDS, "travel.moved", "travel.turned_back", "residence.changed")
 
 
 def _claims_standing(rd: _StrifeReading) -> list:
@@ -10933,10 +11318,13 @@ def _war_closes(side: str) -> Callable:
 
 def _whereabouts(e, a, rd: _StrifeReading) -> dict:
     """`{person: the rung `e` left them at}` for an Event of `MOVING_KINDS`: its own `at` observations, the arrival's `subject` operand for the commander who marched, and
-    for an obeyed order the place it names (`order_destination`; that Event observes none)."""
+    `None` for one who set out on a road that takes days: he is in no place until he arrives (v17 M.D1), and the arrival is an Event of its own."""
     went = {o.subject: o.value for o in e.observed if o.predicate == AT_STEM}
-    to = subject_of(a)
-    to = to if e.kind == ARMY_ARRIVED_KIND else order_destination(rd.w, to) if e.kind == "travel.ordered" else None
+    if a is None:
+        return went
+    if e.kind in SETTING_OUT_KINDS:
+        return {a.actor: None, **went}
+    to = subject_of(a) if e.kind == ARMY_ARRIVED_KIND else None
     return {**went, a.actor: to} if to else went
 
 
@@ -10960,16 +11348,26 @@ def _occupation_opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
 
 def _held_at(rd: _StrifeReading, rung: str, at: int) -> Optional[Tenure]:
     """The `hold` ON `rung` itself as it stood after log position `at`, or `None`: the next Event that moved a `hold` on it (`rd.hold_moves`) answers with the edge it ended, or `None` where
-    it ended none. No such Event: today's hold; for a rung since razed, the last it had (a razing closes the edge and keeps it in the store)."""
+    it ended none. No such Event: today's hold; for a rung since razed, the last it had (`_held_last`: a razing closes the edge and keeps it in the store)."""
     for i, ended in rd.hold_moves.get(rung, ()):
         if i > at:
             return ended
+    return rd.once("held", rung, _held_last)
+
+
+def _held_last(rd: _StrifeReading, rung: str) -> Optional[Tenure]:
+    """Today's hold on `rung`, or, razed, the last it had."""
     if rung in rd.w.rungs:
         return hold_force(rd.w, rung)
     return max((t for t in rd.tenures.values() if t.kind == "hold" and t.object == rung and t.until is not None), key=lambda t: t.until, default=None)
 
 
-def _land_above(rd: _StrifeReading, rung: str):
+def _land_above(rd: _StrifeReading, rung: Optional[str]) -> tuple:
+    """`_walk_above`, walked once a rung in one reading."""
+    return rd.once("above", rung, lambda rd, rung: tuple(_walk_above(rd, rung)))
+
+
+def _walk_above(rd: _StrifeReading, rung: Optional[str]):
     """`rung` and each rung containing it, nearest first; where nothing contains one now, the containment it last had (a razing closes the edges of the town and of what stood in it)."""
     seen: set = set()
     while rung is not None and rung not in seen:
@@ -10985,7 +11383,7 @@ def _land_above(rd: _StrifeReading, rung: str):
 def _governor_at(rd: _StrifeReading, rung: str, at: int) -> Optional[str]:
     """The faction governing `rung` as it stood after log position `at`: the holder of the nearest held rung at or above it (`holder_faction_of`'s walk, over `_held_at`), or `None`."""
     t = next((t for r in _land_above(rd, rung) for t in [_held_at(rd, r, at)] if t is not None), None)
-    return faction_holding(rd.w, t.subject) if t is not None else None
+    return rd.once("faction", t.subject, lambda rd, who: faction_holding(rd.w, who)) if t is not None else None
 
 
 def _moved_with(rd: _StrifeReading, rung: str, land: str, at: int) -> bool:
@@ -11701,10 +12099,20 @@ def strife_in_force(w: World) -> Optional[str]:
     """B51.06 (J-3; R-8): THE STRIFE ROW A COURT READS -- the `arrangements.yaml: context.strife` key of the conditions standing NOW, or `None` where none of them is mapped (the caller's
     own `peace`). A Query computed when read, nothing stored (T-a): the kinds of the `troubles` still open (S3c; a trouble that has closed is not read, though the era it stood in runs
     on), each mapped by `context.strife_of` (a condition the map does not name, `contested`, `occupation`, reads nothing); where several map, the row with the highest `unrest`, the first in
-    the roster's order on a tie `[ASSUMPTION; medium; Jordan to correct; revert: the first standing]`. The age is not read here: it stays `plain` (R-7)."""
+    the roster's order on a tie `[ASSUMPTION; medium; Jordan to correct; revert: the first standing]`. The age is not read here: it stays `plain` (R-7).
+
+    ONE READING SERVES EVERYONE WHO CHOOSES (v17 M.C): the driver asks it once before DELIBERATE (`keep_strife`), whose world is frozen, and a chooser inside the map is answered from that;
+    anyone else, and a caller whose driver did not ask, reads the log."""
+    if w._in_parallel_map and (kept := w.barrier_cache_get("strife")) is not None:
+        return kept[0]
     standing = {t.kind for t in troubles(w) if t.closed is None}
     rows = [CONTEXT["strife_of"][c] for c in ERA_CONDITIONS if c in standing and c in CONTEXT["strife_of"]]
     return max(rows, key=lambda r: CONTEXT["strife"][r]["unrest"]) if rows else None
+
+
+def keep_strife(w: World) -> None:
+    """`strife_in_force`, kept for the barrier (`(answer,)`, since the answer may be `None`)."""
+    w.cache_at_barrier("strife", lambda: (strife_in_force(w),))
 
 
 def errands(w: World, p: Person) -> tuple:

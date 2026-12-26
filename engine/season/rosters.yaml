@@ -425,7 +425,7 @@ rosters:
       knot, the partner's deposits"*) and one channel cannot. A placed actor is credited first by
       presence (`co_located`).
       `surveil` IS SECOND (v12 B26.15, `14_VERBS_PHYSICAL_C` C2; [ASSUMPTION; medium; Jordan to correct; revert: drop the value and its
-      `claim_source:` and `observation_terms.supplied_by` rows]): a watcher whose `surveil` of a Rung reached a finding band this season is
+      `claim_source:` and `observation_terms.supplied_by` rows]): a watcher whose `surveil` of a Rung reached a finding band, on a day the watch lasts, is
       admitted to an Event at that Rung or under it, on a keyed draw at `Fixtures.surveil_watch_rate[band]`, and sees the terms
       `finding_terms[band]` shows (`epistemic._ch_surveil`, `_terms_surveil`). He watched it himself, so it is `firsthand`, ranked after presence.
     ordered: true
@@ -1611,7 +1611,7 @@ rosters:
     # twice in one file.
     predicates:
       co_located:    "the person shares a live `contain` Tenure with the Event's place -- the presence index S28 already builds and the fan-out never read"
-      surveil:       "the person's own `surveil` of a Rung reached a finding band this season, the Event happened at that Rung or under it, and a keyed draw at `Fixtures.surveil_watch_rate[band]` admits him (v12 B26.15; `epistemic._ch_surveil`, `_watches`)"
+      surveil:       "the person's own `surveil` of a Rung reached a finding band, the watch lasts on the day of the Event (v17 M.D8), the Event happened at that Rung or under it, and a keyed draw at `Fixtures.surveil_watch_rate[band]` admits him (v12 B26.15; `epistemic._ch_surveil`, `_watches`)"
       document_key:  "the person holds a live `hold` Tenure over something THIS EVENT CHANGED -- a subject named in `changes[]` (a Record, a store). ⚠ THIS ROW READ *the Event's SUBJECT* until `R8.4`, and that clause is why the channel could not fire on a single act: every fold-emitted Event sets `subject = a.actor` and no `hold` takes a PERSON as object, so the equality held only on `MATTER`/`CALENDAR` kinds, which carry no verb and no actor. The parenthetical was always right and the clause it qualified was wrong. Corrected here in the same change as the predicate, because this row is where the meaning lives (see the note above) and `R5` quotes it verbatim as the channel's definition"
       witness_key:   "the person IS the Event's anchor (`state/attribution.py::anchor_of` -- the actor where one acted, the written thing otherwise; it read the deleted `Event.subject` until G1b), or shares a live `knot` Tenure with it -- S28's knot deposit, which already reuses the Event id; or the Event closed the person's own location (a razing: `epistemic._location_closed`, Jordan 2026-12-24), in which case they also draw no notice"
       post_remit:    "the person is an OBLIGEE of the seat the Event's act was exercised through (`Act.via`) -- a live `oblige` Tenure to it, read through `queries/world_q.py::establishment_of`, the one owner of that set -- AND stands AT that seat: the seat's rung is where they are or above it (`state/gate.py::purview_reaches`). Plan position `17a`, r2 item 9. ⚠ THIS ROW READ *the person holds a live office Tenure whose remit covers the verb that emitted this kind* until `17a` -- a remit-holder learning of every covered act anywhere in the realm, the place-blind broadcast r2 `02` §A.7 and `01` both delete. An Event no act caused, or an act exercised through no seat, admits nobody through this predicate. ONE other admission rides this channel's source (`inferred`) and its live/off switch, in `loop/witness.py` (v9 IN-22): an ACTORLESS Event's observation READS (MATTER's recorded shortfall) go to the holders of a live seat whose purview reaches the read rung (`queries/world_q.py::governors_of`) -- reads only, never an event-kind, `seen` or `content:` claim"
@@ -1882,21 +1882,6 @@ rosters:
       # `interview` left this roster at B25.14 (S2C §3, U-6): whether the questioned man engages is drawn (`contests: "a standing"`).
       # `seize` left this roster at B26.11 (`14_VERBS_MATERIAL_D` §6, P-12; the roster had it under `14_VERBS_BINDING_E_war_seats`): whether a warranted paper is taken is drawn (`contests: "a task"`).
 
-  # B34.10 (`IS-B3-GO-07`, A-104): THE ORDERS A SEAT GIVES FROM ITS DESK, WHICH COST NO SCENE. A closed set of verb names, each a
-  # `verb_table.yaml` row (refused at load by `data/verbs.py::_check_resolution_classes`). `Scene.cost` prices a scene whose every act is
-  # a member at 0, and `decision/choose.py::pack_scenes` puts each in a scene of its own, so an order is never a priced scene's rider.
-  # SHIPS EMPTY (the control: today's prices, the realm hash equal). The members are CL-MGMT's list, which is HELD -- A-104 names
-  # examples, not a list; read as `roster_list` because `roster()` refuses an empty `values:`.
-  management_orders:
-    source: >-
-      Jordan's A-104 (*"menu orders, which are management orders like 'assign this' or 'fire this person' or 'raise army' or
-      whatever do not cost scene budget because they are not scenes. however, these CAN prompt scenes after being performed."*);
-      workplan v12 B34.10 (`IS-B3-GO-07`).
-    note: >-
-      [BLOCKED: CONTENT -- CL-MGMT's list, A-104. Loading it is a declared hash mover, re-pinned once at that commit.]
-    keys: [verb_table]
-    orders: []
-
   # B07.02 (18-A edit 5; `U5c_VERBS_residue` §1 edit 3): THE ONE SHARE TABLE A DRAWN ACT'S BAND READS -- band -> the fraction of
   # the effect that lands. Every magnitude effect (`tend`, `work`, `restore`, `requisition`, `train`, `recruit`) and the
   # travel rows read it through `data/rosters.py::task_share`, and no effect names a band (`test_no_effect_names_a_band`).
@@ -2003,6 +1988,10 @@ rosters:
     values:
       ineligible: "act.ineligible"
       refused: "act.refused"
+      # v17 M.D3: what became of going to see someone, where it was not simply held: they said no, or another day; or the day came and it could not be.
+      approach_refused: "approach.refused"
+      approach_deferred: "approach.deferred"
+      approach_lapsed: "approach.lapsed"
 
   logged_kinds:
     source: >-
@@ -4531,11 +4520,10 @@ rosters:
   journey_verbs:
     source: >-
       v12 B12b.04 (CP-T10-01; `09_WR_B_weather` edit 3: "`decision/` prices a `move`/`travel` candidate"): the verbs whose act is a journey over the road.
-      [ASSUMPTION; medium; Jordan to correct; revert: `[move]` -- `migrate` is `move`'s journey and a settling, `verb_table.yaml`: both write through `_relocate`.]
+      [ASSUMPTION; medium; Jordan to correct; revert: `[move]` -- `migrate` is `move`'s journey and a settling, `verb_table.yaml`: both go by `loop/effects_migration.py::_journey`.]
     note: >-
-      THE VERBS `decision/choose.py::pack_scenes` prices by `data/geography.py::leg_price` when `Fixtures.route_pricing` is `on`: a Candidate of one of
-      them is stamped with its leg (`carriers.LEG`) and its scene costs the leg's points. `march` is not here: an army's march is not a person's
-      journey and `march_postures` own it. At `off` nothing reads the roster's members.
+      THE VERBS THAT NAME A PLACE AND GO TO IT, read by `queries/world_q.py::_bound_for`: such an act takes the days of its road (v17 M.D1). `march` is not here: an
+      army's road is `loop/encounter.py`'s (v17 M.D7).
     values: [move, migrate]
 
   said_slants:
@@ -4660,9 +4648,9 @@ rosters:
     source: >-
       v12 B12a.16 (`07_SE_kernel_repairs` D, `H-327`): *"`arrival_report` (`off`, shipped; `on`)"*.
     note: >-
-      THE ARMS OF `Fixtures.arrival_report` (`H-525`), read by `loop/matter.py` at MATTER's `travel.ended` write (once per barrier) and refused outside this set. `off` is the CONTROL,
-      shipped: the write carries no Observation, the tree before the item exactly. `on`: it carries `Observation(rung, "stores:<default_store_kind>", units)` and
-      `Observation(rung, "held_by", holder id or None)` about the rung the traveller now stands in, which WITNESS deposits to the write's witnesses, the traveller among them.
+      THE ARMS OF `Fixtures.arrival_report` (`H-525`), read by `loop/effects_migration.py::arrived` for the Event of an arrival and refused outside this set. `off` is the CONTROL:
+      the Event carries nothing of the place. `on` (shipped): it carries `Observation(rung, "stores:<default_store_kind>", units)` and
+      `Observation(rung, "held_by", holder id or None)` about the rung the traveller now stands in, which WITNESS deposits to the Event's witnesses, the traveller among them.
       `"off"` is QUOTED: bare, YAML reads it as the boolean false.
     values: ["off", "on"]    # quoted: bare `off` and `on` are YAML 1.1 booleans
 
@@ -6748,6 +6736,7 @@ tables:
         confer:         -0.8    # carried: conferral seats an office; the paradigm top-down act
         evade / defy:    0.9    # carried: refusing a demand outright is the direct negation of command
         "deed:compliance.failed": 0.45   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its three twins] S1-B §2: a botched obedience is judged LIGHTLY, at half of `compliance.withheld`'s cell (the `evade / defy` row's, which `align_kind` reads for it); without a cell it would fall back to `comply`'s own and be judged as an obedience
+        "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
         "deed:citation.lapsed": 0.3   # R04.c3 B28.33 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its two twins] the party lets a court's summons lapse unanswered -- a defiance by omission, judged LIGHTLY against him: `deed:challenge.declined`'s 0.3, on the side of `evade / defy`'s cell; doer the party (`world_q.citation_lapsed_by`); without a cell it would read `open_case`'s own and judge him as the man who opened the case
         establish:      -0.7    # carried: founding an office adds a rung to the ladder that was not there
@@ -6821,6 +6810,7 @@ tables:
         knot:           -0.5    # B25.19: the `tie / knot` cell, carried to each half of the split
         evade / defy:    0.5    # carried: breaks with the expected, established course
         "deed:compliance.failed": 0.25   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here
+        "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
         reconstruct:    -0.4    # carried: assembling what stands, not creating what is new
         confer:         -0.4    # carried: office and title pass down established forms of investiture
@@ -7052,6 +7042,7 @@ tables:
         establish:      null
         evade / defy:   null
         "deed:compliance.failed": 0.0   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here (it has none: 0.0, so `comply`'s cell is not read for a botch)
+        "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         exchange:       null
         forge:          null
         lie:            null    # CR-27 [ASSUMPTION]: considered, no source and no lean on this axis
@@ -7169,6 +7160,7 @@ tables:
         utter:          -0.7    # carried: the uttered word binds the utterer whatever advantage later counsels
         evade / defy:    0.7    # carried: putting your own calculus over a demand
         "deed:compliance.failed": 0.35   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here
+        "deed:compliance.deferred": 0.0   # v17 M.D5 [ASSUMPTION; Jordan to correct; revert: delete this cell and its twins]: word that an order waits is neither obedience nor defiance, so `comply`'s cell is not read for it
         "deed:defiance.failed": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
         construe:        0.7    # carried: calculated to serve the construer's aim
         exchange:        0.6    # carried: ledger-logic, no oath behind either side

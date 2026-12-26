@@ -237,7 +237,8 @@ def test_in50_real_run_refusals_cite_another_persons_act_and_r3_holds():
     # the first ARC case in the lane's order with refusals citing another person's act (11) and R3 True; NPC-088 is unchanged.
     # RE-PICKED at R04.c7 (#751, the stream changed): ARC-02 and NPC-088 now end with 0 such refusals (R3 True). Of the 143 cases, 80 end with at least one and R3 True;
     # ARC-01 (3) and NPC-087 (3) are the first of each lane in the lane's order.
-    wanted = {"ARC-01", "NPC-087"}
+    # RE-PICKED at v17 M.D5 (the stream changed): NPC-087 ends with 0 (R3 True); NPC-088, the first of its lane, with 15, and ARC-01 with 5.
+    wanted = {"ARC-01", "NPC-088"}
     cases = [c for lane in ("ARC", "NPC") for c in R.load_cases(lane) if c["id"] in wanted]
     assert {c["id"] for c in cases} == wanted, "a named corpus case is gone; re-pick the cases"
     total = 0

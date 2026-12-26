@@ -375,4 +375,6 @@ def test_in62_under_control_the_temperature_zero_column_reads_fewer_distinct_mul
     # THE COMMON PEOPLE'S MOVES (Jordan, 2026-12-24) re-traced it 200 -> 150 (measured 199 shipped / 209 control; 238 / 250 with `OCCASION_COHORT_NARROWS` emptied): a cohort forms `migrate`
     # only when hungry, homeless or in danger, so a season holds fewer acts. The comparison below still holds (41 against 49).
     assert shipped["acts"] >= 150 and control["acts"] >= 150, (shipped["acts"], control["acts"])
-    assert control["distinct_multisets_t0"] < shipped["distinct_multisets"], (control["distinct_multisets_t0"], shipped["distinct_multisets"])
+    # THE NINETY-DAY SEASON (v17 M.C) moved the reading to the season's first stretch: over ninety days all 49 people do a season that is no one else's in both arms (49 against 49, the ceiling),
+    # so the count could not fail there. Over the first eighteen days, 355 and 354 acts by 46 people, it reads 38 against 43 (seed 0).
+    assert control["distinct_opening_t0"] < shipped["distinct_opening"], (control["distinct_opening_t0"], shipped["distinct_opening"])

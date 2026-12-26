@@ -14,6 +14,7 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
 from ..state.carriers import Act, Tenure
 from ..state.gate import may_muster
+from ..harness.scenarios import roads_end
 from .test_in10_record_operands import _resolve
 
 import pytest
@@ -62,9 +63,9 @@ def _kinds(out):
     return [e.kind for e in out]
 
 
-def test_a_complied_dispatch_moves_the_man_and_charges_him_the_leg():
+def test_a_complied_dispatch_sends_the_man_by_the_road():
     """The sender's act moves nobody: it deposits the order (a `dispensation` addressed to the man, `at` the place) and the man
-    learns it. His `comply` is the act that moves him, through `_relocate`, and the journey is charged to him (`travel_leg`).
+    learns it. His `comply` is the act that sends him, and he arrives when the road is done (v17 M.D1).
     CONTROL: the same act before the answer; a second `comply` on the order is refused (ED-FA-0059: an order is answered once), and a
     `comply` on a second order to the place he is now at moves nothing."""
     w, d = _world()
@@ -72,18 +73,18 @@ def test_a_complied_dispatch_moves_the_man_and_charges_him_the_leg():
     assert _kinds(sent) == ["order.given"], _kinds(sent)
     rec = w.records["rec:d1"]
     assert rec.kind == "dispensation" and world_q.order_destination(w, rec.id) == TO
-    assert _place(w, MAN) == FROM and w.persons[MAN].travel_leg == [], "CONTROL: the sender's act moved nobody"
+    assert _place(w, MAN) == FROM and w.persons[MAN].under_way is None, "CONTROL: the sender's act moved nobody"
     assert any(c.subject == rec.id and c.predicate.startswith("content:") for c in w.persons[MAN].ledger), \
         "the man learned the order's terms (proclaimed)"
     assert rec.id in world_q.writs_addressed(w, w.persons[MAN]), "the order is his to answer"
     done = _answer(w, d, "comply", rec.id)
     assert _kinds(done) == ["compliance.given", "travel.ordered"], _kinds(done)
-    assert _place(w, MAN) == TO, "his own comply moved him"
-    assert w.persons[MAN].travel_leg == [TO], "and charged him the leg (`budget`'s distance penalty reads its length)"
+    assert _place(w, MAN) is None and w.persons[MAN].under_way.to == TO, "his own comply set him on the road"
+    assert _kinds(roads_end(w, d)) == ["travel.moved"] and _place(w, MAN) == TO, "and he arrives"
     assert _kinds(_answer(w, d, "comply", rec.id, key="ans2")) == ["compliance.impossible"], "answered once"
     assert _kinds(_dispatch(w, d, key="d2", dest=TO)) == ["order.given"]
     again = _answer(w, d, "comply", "rec:d2", key="ans3")
-    assert _kinds(again) == ["compliance.given"] and w.persons[MAN].travel_leg == [TO], "already there: answered, nothing to go to"
+    assert _kinds(again) == ["compliance.given"] and w.persons[MAN].under_way is None, "already there: answered, nothing to go to"
 
 
 def test_a_defied_dispatch_moves_nobody_and_is_read_by_the_issuer():
@@ -95,7 +96,7 @@ def test_a_defied_dispatch_moves_nobody_and_is_read_by_the_issuer():
     assert person_q.suspicions(w.persons[DUKE]).get(MAN, 0) == 0, "CONTROL"
     out = _answer(w, d, "evade / defy", rec.id)
     assert _kinds(out) == ["compliance.withheld"], _kinds(out)
-    assert _place(w, MAN) == FROM and w.persons[MAN].travel_leg == [], "nobody moved"
+    assert _place(w, MAN) == FROM and w.persons[MAN].under_way is None, "nobody moved"
     assert person_q.suspicions(w.persons[DUKE]).get(MAN, 0) == 1, "the issuer reads it"
 
 
@@ -184,6 +185,7 @@ def test_a_sworn_man_who_obeys_has_answered():
     w.add_tenure(Tenure("t_sworn", MAN, SEAT, "oblige", since=0))
     rec = w.records["rec:d1"]
     assert _kinds(_answer(w, d, "comply", rec.id)) == ["compliance.given", "travel.ordered"]
+    roads_end(w, d)                                           # nobody on a road answers anything (v17 M.D1)
     assert _kinds(_answer(w, d, "comply", rec.id, key="ans2")) == ["compliance.impossible"], "answered once"
     while w.tick <= max(st[0] for st in rec.stages):
         w.tick += 1

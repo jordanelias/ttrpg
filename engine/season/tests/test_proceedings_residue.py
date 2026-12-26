@@ -341,7 +341,7 @@ def _justice_world(crime):
     from ..data.matrix import WriteClass
     from ..harness import probes
     from ..harness.flat_fold import flat_fold_fixtures
-    from ..harness.scenarios import FAC, hear, step
+    from ..harness.scenarios import FAC, hear, step, walk
     from ..loop.driver import SeasonDriver
     from ..state.carriers import Proposition, Tenure
     w = probes.tiny_world(DEFAULT_FIXTURES)
@@ -361,7 +361,7 @@ def _justice_world(crime):
     hear(w, _CJ_CLERK, FAC)
     played, w.fixtures = w.fixtures, flat_fold_fixtures(w.fixtures)
     try:
-        assert [e.kind for e in step(w, d, Act(id="dk_mv", actor=_CJ_DUKE, verb="move", payload={"to": "Hh"}))] == ["travel.moved"]
+        assert [e.kind for e in walk(w, d, Act(id="dk_mv", actor=_CJ_DUKE, verb="move", payload={"to": "Hh"}))] == ["travel.moved"]
         from ..state.carriers import Record
         w.records["rec:crime_seed"] = Record("rec:crime_seed", "Hh", "faction_sheet", subject_matter={"proposition": FAC, "members": [], "holdings": [], "seats": [], "head": None}, stages=[])
         w.add_tenure(Tenure("t_hold_crime_seed", _CJ_CLERK, "rec:crime_seed", "hold", since=0))      # v12 B26.09: `forge` copies a paper he holds -- a sheet planted in the clerk's hand

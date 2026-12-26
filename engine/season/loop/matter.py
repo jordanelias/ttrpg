@@ -20,7 +20,6 @@ from typing import NamedTuple, Optional
 from engine.dice_engine.dice_engine import Degree, degree_from_net
 from engine.dice_engine.sigma_leverage import roll_net_continuous
 from .. import manifest
-from ..data.fixtures import ROAD_HAZARD_ON
 from ..data import tensions as tensions_data
 from ..data.geography import adjacent_territories
 from ..data.matrix import Step
@@ -36,7 +35,6 @@ from ..state.containment import ancestry, descendants
 from ..seam.wrappers.combat import party_end
 from .effects_combat import body_observed
 from ..seam.wrappers.mass_battle import provision_input
-from ..seam.wrappers.pool import faculty
 from ..state.carriers import Event, is_clock_stage
 from ..state.gate import PERSON_DIED, TENURE_CLOSED, Change, Token, death_subjects
 from ..state.ids import H, ROOT, draw_factory
@@ -56,12 +54,9 @@ TERM_LAPSED = "duty.lapsed"
 TERM_CLOSE_KINDS = (TENURE_CLOSED, TERM_LAPSED)
 SUBSIST = "settlements.subsist"
 PRODUCE = "settlements.produce"
-#: v12 B12b.08 (`16_PESSIMIST_WR_A` edit 3): the road's draw, `settlements.exposure`, a `step_call` MATTER's travel pass calls from B12b.11 (behind `road_hazard`).
-#: Declared here from B12b.08 so `require_entries` refuses its missing row at construction; nothing calls it while the arm is off.
-EXPOSURE = "settlements.exposure"
 #: R04.c2d B37.04 (`HAP_A` edit 4): the spell of illness' graded roll, `bodies.spell`, a `step_call` MATTER's bodies pass calls for each person the strike draw hit.
 SPELL = "bodies.spell"
-STEP_CALLS = ((SUBSIST, "step_call"), (PRODUCE, "step_call"), (EXPOSURE, "step_call"), (SPELL, "step_call"))
+STEP_CALLS = ((SUBSIST, "step_call"), (PRODUCE, "step_call"), (SPELL, "step_call"))
 
 
 def _step_call(role: str):
@@ -126,26 +121,6 @@ def _spoilage() -> dict:
     return {kind: rate for kind, rate in sorted(rates.items()) if rate}
 
 
-#: B12a.16 (`H-525`): the arms of `Fixtures.arrival_report`, `rosters.yaml: arrival_reports`.
-ARRIVAL_REPORTS = roster("arrival_reports")
-
-
-def _arrival_report(w: "World", pid: str, mode: str) -> tuple:
-    """WHAT ARRIVING TEACHES THE TRAVELLER ABOUT THE PLACE (B12a.16, `07_SE_kernel_repairs` D, `H-327`; [ASSUMPTION; medium; Jordan to
-    correct; revert: `arrival_report = off`]): `()` at `off`, else at most two `Observation`s about the rung `pid` now stands in -- its stores
-    as `_stock_report` builds them (`stores:<default_store_kind>`, the units the rung holds: that function at `season`, nothing laid over it),
-    and `(rung, "held_by", the id of whoever holds it)` through `world_q.governing_hold` (`None` where nothing at or above it is held, which
-    WITNESS deposits nowhere). `mode` is read and held to the roster by the caller. The report rides MATTER's `travel.ended` write, so WITNESS
-    gives it to that write's witnesses, the traveller among them: no new kind, no new channel."""
-    if mode == "off":
-        return ()
-    rid = world_q.place_of(w, pid)
-    if rid is None or rid not in w.rungs:
-        return ()
-    hold = world_q.governing_hold(w, rid)
-    return _stock_report(w, rid, {}, "season", {}) + (Observation(rid, "held_by", hold.subject if hold is not None else None),)
-
-
 # -- MATTER -- barrier 2 -- THE WORLD FREEZES AT ITS END (S25) -----------
 def _crossings(w: "World", subject_id: str, floors: dict, before, after,
                cause: "str | None", rising: bool = False) -> list:
@@ -201,7 +176,7 @@ def _write_body(w: "World", token, pid: str, person, after: int, observed: tuple
     """MATTER'S ONE BODY WRITE but the road's (hunger's fall, a mend, a spell, a sickness card, broken ground): `Person.body` set to `after` through the gate, emitting `body.changed`
     chained to the Event that last WROTE `pid`'s body; returns that Event or `None`. `written=True` (H-129, REM-52): the anchor read chains a
     combat-caused write on the wrong person -- the fold's `body.changed` anchors on the combatant, not on `pid`. The Event that WROTE `pid`'s
-    body is the one to chain to, as `_die`'s and `travel.ended`'s reads are.
+    body is the one to chain to, as `_die`'s read is.
     B12b.41 (`16_PESSIMIST_SE_A` R3): A FALL BY HUNGER CITES THE STORE. `short_at` is the rung its cohort was short at (`SubsistOutcome.short_at`); where that
     rung has a `stores.changed` the fall's cause is the last one, else (and for a mend, which passes none) the prior body write as before. No reader in the
     loop branches on a cause, so nothing a person does moves; a chronicle can now read *died of hunger at X*. `cause` (v17 DRW-3): the Event a harm that
@@ -784,7 +759,8 @@ def _arrival_harm(w: "World", token: Token) -> list:
         if floor is None or floor <= 1:
             continue
         leg = edges[first].id
-        cause = next((e.id for e in w.log if e.emitted_at == then and any(H(w.world_seed, then, pid, f"leg:{act}") == leg for act in e.causes)), ROOT)
+        cause = next((e.id for e in w.log if e.emitted_at == then and any(H(w.world_seed, then, pid, f"leg:{act}") == leg for act in e.causes)
+                      and any(o.subject == pid and o.predicate == world_q.AT_STEM for o in e.observed)), ROOT)        # v17 M.D1: the arrival, and not the setting out, which cites the same act
         out.extend(_lower_body(w, token, pid, person, floor - 1, cause, floors, body_observed(pid, floor - 1)))
     return out
 
@@ -1445,97 +1421,6 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 causes=[prior_s] if prior_s else [ROOT],
                 observed=_stock_report(w, rid, credited, stock_mode,
                                        stocked_before))
-
-    # -- TRAVEL: A LEG ENDS HERE (plan position `19c`, the ride-along) --------------------------
-    #
-    # ⚠⚠ THE MATTER HALF OF `(Person, travel_leg)`'s `steps: [MAT, RES]`. `_eff_move` appends every
-    # destination to `Person.travel_leg` at RESOLVE, and `decision/budget.py` subtracts
-    # `len(p.travel_leg) * budget_leg_penalty` from EVERY season's budget, so without a writer
-    # that empties it a person who had moved N times in their life would be N scenes short in every
-    # season after. `ARCHITECTURE_V2.md` §D4 names the field *"the movement in progress"* and gives
-    # arrival to the `contain` edge, which `_eff_move` re-homes at RESOLVE; this is the end of the
-    # movement. #353 §25 names TRAVEL as one of MATTER's motions, in this order: *"Events resolve
-    # FIRST, then bodies, larders, yield, travel, wear"* -- so it sits after the larder/yield loop
-    # above and before the wear loop below.
-    #
-    # WHAT THE PENALTY NOW MEANS. A `move` in season t adds a leg at RESOLVE; the laps after it in
-    # season t read the leg (`deliberate.py`'s queue key carries `travel_leg`, so the smaller budget
-    # re-opens the traveller's triage), and season t+1's MATTER ends it. The distance penalty is a
-    # cost of THE SEASON YOU TRAVEL IN, and nothing after it.
-    #
-    # ⚠ ONE WRITE PER TRAVELLER, AND IT EMITS, BECAUSE `H-12` IS RULED: *"MATTER emits an Event per
-    # write so crossings have an antecedent"*, and `World.write` refuses a MATTER write on a row that
-    # declares `emits:` without naming one. `travel.moved` would report a move that did not happen,
-    # so the row declares a second kind, `travel.ended` (`write_matrix.yaml`). It is witnessed like
-    # every MATTER emission -- the traveller and whoever stands where they arrived learn that the
-    # journey is over. Its cause is the move that laid the last leg, so the walk is
-    # `travel.ended -> travel.moved -> the act`; a leg no act laid (a probe's hand-set list) roots
-    # at `[ROOT]`, as a licensed clock's genuine first emission does.
-    #
-    # REJECTED, each for a reason: ending the leg at the traveller's NEXT act (it would never end for
-    # a person who then does nothing, which is the defect with a delay); a per-leg tick so `budget`
-    # counts only this season's legs (the list would still grow without bound, and `budget` is
-    # person-side and reads no clock); a guard over `travel_leg` (`CLAUDE.md` §0.1 pt 5 -- a one-off
-    # defect, fixed at its one missing writer; the plan says *"No guard"*).
-    # B12a.16 (`H-525`): THE ARRIVAL'S REPORT rides each `travel.ended` write below, `off` (the control) carrying nothing; `on` ships since B98.25.
-    arrival_mode = w.fixtures.get("arrival_report")
-    require_member(arrival_mode, ARRIVAL_REPORTS, f"arrival report {arrival_mode!r} is not in the roster", "H-525",
-                   law="`stock_report`'s precedent: an unknown arm silently reading `off` would make a sweep of the arm report the control twice")
-    # B12b.11 (`16_PESSIMIST_WR_A` edits 5 and 7, CP-T10-02): THE ROAD'S DRAW, BEHIND `road_hazard`. `off` (the control, shipped) is today's loop, byte for byte: `degrees` is `{}`, every leg list is cleared, no draw is taken. `on`: `settlements.exposure` is called ONCE, on the
-    # host's projection (`world_q.road_input`, read before any write of this pass), and each traveller it names ends this barrier by his degree --
-    #   Overwhelming  on time, with news: `travel.ended` carries the stock of the place he stands in (`stores:<kind>`, `_stock_report`'s predicate) if the
-    #                 arrival report has not already given it;
-    #   Success       on time: `travel.ended`, today's write;
-    #   Partial       SPENT: the leg is not ended, the budget penalty stands another season, and one `travel.delayed` Event (cause: his `travel.moved`) says so;
-    #   Failure       HURT: `body.changed` by `road_step` (cause: his `travel.moved`; `_crossings` as a hunger fall), then `travel.ended`. Death is not an outcome
-    #                 of the table: a body that reaches zero dies through `_die`, the one owner, as for hunger, and nothing more is written about him.
-    # THE LEG LIST LOSES ITS FIRST ENTRY, NOT ALL OF IT (`_relocate` appends one per point of the price when `route_pricing` is on, one otherwise): ONE LEG
-    # A BARRIER. READING TAKEN where the source is silent [ASSUMPTION; medium; Jordan to correct; revert: `road_hazard = off`]: a traveller with legs left
-    # draws AGAIN at each later barrier, a fresh draw each time because the key's leg index (`road:<len(travel_leg) - 1>`) and the tick both move, on the whole
-    # journey's obstacle (`road_input` prices the journey, not the remainder); a traveller whose journey crossed no border draws nothing and still loses a leg.
-    on_road = w.fixtures.get("road_hazard") == ROAD_HAZARD_ON
-    degrees = dict(_step_call(EXPOSURE)(world_q.road_input(w, faculty)).rows) if on_road else {}
-    road_step = w.fixtures.get("road_step")
-    for pid in sorted(w.persons):
-        traveller = w.persons[pid]
-        if not traveller.travel_leg:
-            continue
-        # `written=True`: `travel.moved` is act-caused, so its anchor is its actor -- or, for a covered
-        # mover (v9 IN-12 step 10), the cover's id -- and the lookup by anchor missed it; the Event's
-        # own receipt names the mover either way.
-        prior_leg = w.last_emission_of("travel.moved", pid, written=True)
-        degree = degrees.get(pid)
-        observed = _arrival_report(w, pid, arrival_mode)
-        if degree == Degree.PARTIAL:
-            late = Event(id=H(w.world_seed, w.tick, pid, "travel.delayed"), kind="travel.delayed", changes=[],
-                         causes=[prior_leg] if prior_leg else [ROOT], emitted_at=w.tick)
-            w.log.append(late)
-            emitted.append(late)
-            TRACE.event(late.id, late.kind, late.causes)
-            continue
-        if degree == Degree.FAILURE:
-            was = traveller.body
-            _m = len(w._emitted_by_write)
-            w.write("body", token,
-                    lambda traveller=traveller, after=max(0, was - road_step): setattr(traveller, "body", after),
-                    record_kind="Person", fieldname="body", driver="Event",
-                    emits="body.changed", subject=pid,
-                    causes=[prior_leg] if prior_leg else [ROOT])
-            fell = w._emitted_by_write[_m] if len(w._emitted_by_write) > _m else None
-            emitted.extend(_crossings(w, pid, floors_body, was, traveller.body, fell.id if fell else None))
-            if traveller.body <= 0:
-                _die(w, token, pid)
-                continue
-        elif degree == Degree.OVERWHELMING and not observed:
-            rid = world_q.place_of(w, pid)
-            observed = _stock_report(w, rid, {}, "season", {}) if rid is not None and rid in w.rungs else ()
-        rest = traveller.travel_leg[1:] if on_road else []
-        w.write("travel_leg", token,
-                lambda traveller=traveller, rest=rest: setattr(traveller, "travel_leg", rest),
-                record_kind="Person", fieldname="travel_leg", driver="Event",
-                emits="travel.ended", subject=pid,
-                causes=[prior_leg] if prior_leg else [ROOT],
-                observed=observed)
 
     # S25: NO SOCIAL QUANTITY MOVES HERE. L4 at its sharpest.
     scale = w.fixtures.get("condition_scale")

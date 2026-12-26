@@ -47,7 +47,6 @@ from typing import Callable, Iterator, Optional, Sequence
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.substrate import names as _names
 
-from ..data.geography import geography
 from ..boot.chooser import chooser
 from ..boot.realm import build_realm, place_person
 from ..data import files
@@ -59,7 +58,7 @@ from ..gaps import Forbidden
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..queries import faction_q, world_q
 from ..queries.inputs import VOIDED_KIND
-from ..queries.person_q import COMPLIANCE_WITHHELD, addressed_to, said_of
+from ..queries.person_q import COMPLIANCE_DEFERRED, COMPLIANCE_WITHHELD, addressed_to, said_of
 from ..state.attribution import causing_act
 from ..state.carriers import Act, Claim, Office, Person, Proposition, Rung, Site, Tenure, generated_attributes, is_clock_stage
 from ..state.containment import parent_of
@@ -553,7 +552,7 @@ def _ending(w: World, n: int, seasons: int, unseated: Optional[int] = None, ling
 # kinds named here are the ones the engine reads by name elsewhere (`TENURE_CLOSED`, `COMPLIANCE_WITHHELD`).
 _ANSWERS = ("comply", "evade / defy", "construe")
 _RESPONSES = ("revoke", "open_case", "arrest")
-_MADE = {v: _kinds_of(v) - frozenset(VERB_TABLE[v].emits_on_refusal) for v in ("issue", *_ANSWERS, *_RESPONSES)}
+_MADE = {v: _kinds_of(v) - frozenset(VERB_TABLE[v].emits_on_refusal) - {COMPLIANCE_DEFERRED} for v in ("issue", *_ANSWERS, *_RESPONSES)}
 # A SEAT-HOLD OPENS in the successful bands of the two verbs that give one (the Failure band writes no tenure); the kind a close takes is the one they share.
 _OPENS = frozenset(k for v in ("confer", "succeed") for degree, ks in VERB_TABLE[v].emits_by_degree.items()
                    if degree != DEGREE_LABEL[Degree.FAILURE] for k in ks) - {TENURE_CLOSED}
@@ -754,7 +753,7 @@ def _callback(w: World, chosen: tuple, verbs, out: Callable[[str], None]) -> Cal
         for line in _grouped_by_remit(deliberation_lines(w, sheet, verbs), sheet.candidates):
             out(line)
         return chosen
-    return development_space(w.fixtures, mint, pick_of, verbs, draw, geo=geography())
+    return development_space(w.fixtures, mint, pick_of, verbs, draw)
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -795,6 +794,9 @@ def build_hearing(seed: int = 0, exhibits: tuple = (EXHIBITS, EXHIBITS)) -> Worl
     w.propositions[CHARGE] = Proposition(CHARGE, "OUGHT", ACCUSED, "answers to the bench", True, 0)
     w.add_tenure(Tenure("lt_commit_accuser", ACCUSER, CHARGE, "commit", 0))
     mayor, seat = _holder_of(w, f"lo_{HEARING_VENUE[3:]}"), f"lo_{HEARING_VENUE[3:]}"
+    for t in w.tenures:                                           # v17 M.D6: a judge counts only where the court sits, so those of the wider places have come to it
+        if t.kind == "contain" and t.live and t.subject in world_q.judging_set(w, HEARING_VENUE) and not world_q.in_court(w, t.subject, HEARING_VENUE):
+            t.object = HEARING_VENUE
     w.fixtures = flat_fold_fixtures(w.fixtures)
     try:
         d = SeasonDriver(w)

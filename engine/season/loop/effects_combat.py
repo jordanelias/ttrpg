@@ -40,7 +40,7 @@ from ..state.ids import draw_factory
 
 from .effects_economy import _fall
 from ..queries.world_q import _may_close_custody, custody_seat, holds_against
-from .effects_migration import _relocate, at_observed
+from .effects_migration import _relocate, arrived, at_observed
 from .effects_shared import _debit, _detain_edge, _operand, _scaled, effect_for
 
 
@@ -544,7 +544,7 @@ def fight_ending(w: "World", parties, res: "Resolution", above) -> tuple:
 @effect_for("capture")
 def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """CP-T03-09 (`-08` AM-C-03): `fight`'s WOUNDS, AND THE BEATEN MAN TAKEN INTO A SEAT'S CUSTODY WHERE THE SCENE
-    ENDED IN HIS YIELD. A named fold of `fight`, not a second fight: `_eff_kill` is called and its `Change` is the
+    ENDED IN HIS YIELD OR WITH HIM ON THE GROUND. A named fold of `fight`, not a second fight: `_eff_kill` is called and its `Change` is the
     base (each party written by his own band, `seam/ladder.py::party_degree`), to which ONE `detain` EDGE is added,
     the captive (the act's `subject`) -> THE COURT WHOSE WARRANT IT IS: custody goes to the court whose warrant it is,
     `arrest`'s rule, one owner (B29.02, `14_VERBS_PHYSICAL_A` A2): the issuing seat (`issuing_seat`) of the first warrant
@@ -555,8 +555,8 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
 
     WHAT LICENSES THE EDGE, EACH ONE OWNER OF ITS RULE (`_eff_arrest`'s tests, minus the warrant): (1) the scene's
     `surrender` (`modules/combat/fight.py::_surrender`, lifted off the trace) names the SUBJECT as the one who
-    yielded -- a yield by the actor, or none, opens nothing, and a scene in which either party was felled opens
-    nothing (a felled actor holds no seat to take him into); (2) the subject is a person other than the actor and
+    yielded, or (v18 DAYS/1) the subject was felled and lives and the actor was not: a man beaten to the ground does not walk
+    away from his arrest. A yield by the actor, or neither, opens nothing; (2) the subject is a person other than the actor and
     not already in custody (`restrained`, one live `detain` per prisoner); (3) the exercised seat may take him
     (`may_warrant`, the gate's own predicate) -- or (B37.12) the prisoner is the man this encounter's access draw stopped
     (`_stopped`) -- AND the seat the custody goes to (above) has a live holder who could close it
@@ -579,7 +579,9 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     base = replace(base, subjects=tuple(replace(s, earns=tuple(k for k in s.kinds if k != CAPTURED))
                                         if CAPTURED in s.kinds else s for s in base.subjects))
     prisoner = _operand(a, "subject")
-    if _yielder(res) != prisoner or prisoner not in w.persons or prisoner == a.actor:
+    bands = (res.result.get("mortal") or {}) if stopped is None and res is not None and isinstance(res.result, dict) else {}
+    beaten = _yielder(res) == prisoner or (bands.get(prisoner) in _SURVIVOR_BANDS and a.actor not in bands)
+    if not beaten or prisoner not in w.persons or prisoner == a.actor:
         return base
     # A PARTY THE BASE REMOVES CANNOT BE HELD OR HOLD. `person.died` is the base's own record of it: a felled party
     # (every arm), and a WOUNDED one under `wound_harm_model: total` (`_harm` writes body 0 there, so `_wound`
@@ -814,8 +816,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
     ⚠ v9 IN-13 (#453 §10.4 step 8, THE ARRIVAL): ONE WRITE IS ADDED, AND IT IS PRESENCE, NOT TITLE. On
     `Won` and `Unopposed` every claimant is relocated to the destination (`_relocate`'s pair, keyed on
-    the mover: his live `contain` closes, one opens to the target, the target is appended to his
-    `travel_leg`), emitting `army.arrived` beside the band's kind; the gate admits another person's
+    the mover: his live `contain` closes and one opens to the target), emitting `army.arrived` beside the band's kind; the gate admits another person's
     legs under its `muster` basis (`state/gate.py::may_muster`). The winner's STANCE is
     never written (his BODY is, under CR-24's `engine` arm, above), and no `hold` moves (R-6, β: title moves by `seize`, `give`, `release` or
     death). `Lost` is unchanged: a routed army stays at its origin (R-7).
@@ -1019,7 +1020,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             # `_not_yet_under` asks of the marchers; a beaten defender is the OTHER faction's, so the gate refuses the whole march (`march.refused`, casualties and all) the
             # moment his `contain` is rewritten under this act. He is asked of here for `_eff_seize`'s reason (an act the precondition admitted is not killed at the gate), which
             # leaves the retreat reaching only a defender the seat may muster. S-R04.c4.05: EVERY OTHER BEATEN DEFENDER WITHDRAWS BY HIS OWN `move` (`T-m`), formed on
-            # `world_q.withdrawals` (the same `withdrawal_rung`) in the season's later laps -- the rival's flight is his own act, not the winner's march.
+            # `world_q.withdrawals` (the same `withdrawal_rung`) on a later day -- the rival's flight is his own act, not the winner's march.
             if (side.conceded or (part.routed if part is not None else side.routed)) and may_muster(w, a.actor, a.via, pid):
                 dest = withdrawal_rung(w, target, pid, homes.get(pid))
                 if dest is not None:
@@ -1067,10 +1068,10 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         _casualties()
         # THE ARRIVAL, AFTER THE CASUALTIES: on `Won` the losers are the defenders, never a mover.
         for pid in movers:
-            _relocate(w, a, target, mover=pid)
+            _relocate(w, a.id, target, pid)
         # B20.14: THE BEATEN WITHDRAW, and each winner's newest row against his own faction is eased (read now, after the casualties: a loser's own rows are not his).
         for pid, dest in retreat.items():
-            _relocate(w, a, dest, mover=pid)
+            _relocate(w, a.id, dest, pid)
         for pid, fac in eased.items():
             p = w.persons[pid]
             row = held_against(p, fac)[-1]
@@ -1117,8 +1118,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             w.records[rid].subject_matter = new
     fields = ("stance",) if model == "none" else ("body", "stance")
     # G4 -- WHAT IT NAMES: the losers by the fields the casualty writes (earning as above); the movers
-    # WHOLE, `move`'s reason (a `contain` leg is stored on its Person, so his digest carries the legs
-    # and `travel_leg`).
+    # WHOLE, `move`'s reason (a `contain` leg is stored on its Person, so his digest carries the legs).
     # v9 IN-52: each debited treasury is a subject by its `stores`, earning what the losers earn
     # (`loser_earns`): the band's own kinds beside a moving army, the band's kind alone when nobody
     # moves.
@@ -1141,7 +1141,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                                        observed=broke_observed(pid, side_broke[win_side[pid]]) if pid in win_share else ()),)))
     # B20.05: the field's report rides the band Event, once (`carry_scene`): what each phase cost each side.
     return Change(carry_scene(losers_named + winners_named
-                              + tuple(Subject.entity("persons", pid, earns=own, observed=broke_observed(pid, side_broke[0]) + at_observed(pid, target))
+                              + tuple(Subject.entity("persons", pid, earns=own, observed=broke_observed(pid, side_broke[0]) + arrived(w, pid, target))
                                       for pid in movers)
                               + tuple(Subject.entity("rungs", rid, earns=loser_earns, fields=("stores",))
                                       for rid in dict.fromkeys(rid for rid, _ in debits))
@@ -1156,7 +1156,7 @@ def _siege(w: "World", target: str) -> Change:
     share), so a siege and a saboteur are one quantity with one owner. B12c.04: IT PASSES `_fall` NO `res` -- the siege is no task, its band `Invested` is a `march` band off the task ladder (`task_share` would refuse it), so the fall is whole. WRITTEN DIRECTLY through the gate, in `perform`: wear
     staged through `World.stage` at ENCOUNTER is never applied (`loop/encounter.py` has no `take_staged`; the accumulator is
     RESOLVE-scoped, `World.stage`). No accumulator, no fixture and no ratio, and nobody is hurt or relocated: no `Person` and
-    no `travel_leg` is written. Every fall is read before any is applied, and each Site is its own Subject.
+    no `contain` edge is written. Every fall is read before any is applied, and each Site is its own Subject.
 
     A SITE THAT WOULD NOT FALL IS NOT NAMED (no condition to lose, or a share that rounds the fall to 0); a subtree with none
     that would declines `NO_CHANGE`, so the band's act is `march.refused`, as a band that moves nobody always has been.

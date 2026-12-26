@@ -123,16 +123,22 @@ def deposit_holder_on(w: "World") -> bool:
     return arm == "on"
 
 
-def hold_holder_news(w: "World", e: "Event") -> tuple:
+def hold_holder_news(w: "World", e: "Event", late: bool = False) -> tuple:
     """B38.05 (`20_NARRATIVE_C` edit 2), THE `hold` BRANCH'S OTHER HALF: `((object, holder), ...)`, one per Office or Rung that a `hold` Tenure named in `e.changes` is on, in
     change order -- WHO HOLDS IT AFTER THE EVENT (`world_q.hold_force` for a seat; for a rung `world_q.governing_hold`, the nearest held rung at or above it, the meaning `seed_held_by` seeds; a rung BELOW a changed one is not touched here), or `None` where the hold closed and nobody holds it now. `claim_subjects` reads such a
     change as its two ends (`_public_edge_ends`: the holder and the thing held); this is the one claim those two do not say, that THE HOLDER OF THE THING IS THIS MAN, which a witness
     deposits beside them as `(object, "held_by", holder)` (`loop/witness.py`), the shape `seed_held_by` seeds and `person_q.believed_holder` reads. A death is not read here: it names the seat
-    and not the edge (`Subject.seat`), so no belief is corrected on it (A-33). A STATED LIMIT: `w.tenures` is read once per witness barrier (`loop/witness.py`), so two Events of one barrier that change one seat both deposit the holder as the barrier leaves it, as `witness.py` says of a Record's custody. `()` for an Event that opens or closes no `hold` on a seat or a rung (a Record's custody is no holder of a place)."""
+    and not the edge (`Subject.seat`), so no belief is corrected on it (A-33). A STATED LIMIT: `w.tenures` is read at the end of the Event's day (`loop/witness.py::keep_holders`), so two Events of one day that change one seat both deposit the holder as the day leaves it, as `witness.py` says of a Record's custody. `()` for an Event that opens or closes no `hold` on a seat or a rung (a Record's custody is no holder of a place)."""
     news: dict = {}
     for c in e.changes:
         t = _tenure_by_id(w, c.subject) if c.subject else None
-        if t is None or t.kind != "hold" or t.object in news:
+        if t is None or t.kind != "hold":
+            continue
+        if late:                    # v17 M.D2: read out of a letter, which says what was so when it was written: the man the Event seated, or, of a hold it ended and gave to nobody, nobody
+            if t.object in w.offices or (t.object in w.rungs and c.field != "until"):       # an ended hold of a rung leaves whoever governs above it, whom the letter does not name
+                news[t.object] = t.subject if c.field != "until" else news.get(t.object)
+            continue
+        if t.object in news:
             continue
         rung = w.rungs.get(t.object)
         if t.object in w.offices or (rung is not None and rung.kind != "person"):
@@ -381,11 +387,7 @@ def trail_of(w: World, subject: Optional[str], pid: str) -> list:
     if a PERSON did it (`actor_of`; a MATTER write is no one's hand), the person is not `pid` (a man
     knows his own act), and `pid` does not already hold it (`holds_trail`).
 
-    ⚠ REACHABLE ONLY THROUGH A PLANT, AND THAT IS THE DATA, NOT A GAP HIDDEN HERE: the one covert kind
-    today is `record.forged`, a forged Record is minted into the forger's own hand, and an inquiry about
-    it (`research`) is formed by someone else only once a `give` hands it on. The seed-0 realm reaches
-    no trail by `research` (pinned by `engine/season/tests/test_fi03_trail.py::
-    test_the_realm_seed_twice_in_one_process_gives_one_hash_and_reaches_no_find`). The anchor side
+    The anchor side
     (`written=False`, deeds BY `subject`) is reachable only by a graded inquiry whose subject is a
     PERSON, and no graded inquiry takes one today (`surveil`'s Person case is named absent in
     `verb_table.yaml`; a `surveil` aimed at a person's same-id `person` Rung is refused by its
@@ -495,8 +497,8 @@ def _ch_co_located(w: "World", e, pid) -> bool:
     place = world_q.event_place(w, e, homes=cache.home_index(w))
     if place is None:
         return False
-    index = cache.presence_index(w)
-    return pid in index.get(place, ())
+    then = w.places_on(e)                       # v17 M.C: who stood there on the Event's own day; the index is of now
+    return then.get(pid) == place if then is not None else pid in cache.presence_index(w).get(place, ())
 
 
 def _ch_document_key(w: "World", e, pid) -> bool:
@@ -568,19 +570,22 @@ def _ch_document_key(w: "World", e, pid) -> bool:
     # IN-54: read through `cache.tenure_index` (object-side Tenures, a per-barrier cache -- its
     # docstring states why that is valid) rather than scanning `w.tenures` per (event, person). The answer
     # is the scan's: `pid` holds, live, an object some change of this Event wrote.
-    held = cache.tenure_index(w).holds.get(pid)
+    # v17 M.C: as they stood on the Event's own day (`World.keys_on`); the index is of now.
+    held = (w.keys_on(e) or cache.tenure_index(w)).holds.get(pid)
     if not held:
         return False
     return any(c.subject in held for c in e.changes if c.subject)
 
 
 def _location_closed(w: "World", e, pid) -> bool:
-    """DID `e` CLOSE `pid`'s OWN LOCATION? A razing closes the `contain` of what stood in the town: the person has no live `contain` now, and one ended with this Event's
+    """DID `e` CLOSE `pid`'s OWN LOCATION? A razing closes the `contain` of what stood in the town: the person had no live `contain` as the Event's day ended, and one ended with this Event's
     tick on a rung the Event names and the world no longer holds (one who left earlier in the season stands elsewhere and is not meant). Such a person is a party to
     the Event and no bystander: `_ch_witness_key` admits them and `notice` draws nothing."""
-    person = w.persons.get(pid)
-    return person is not None and not any(t.kind == "contain" and t.live for t in person.tenures) and any(t.kind == "contain" and t.until == e.emitted_at and t.object not in w.rungs
-                                      and any(c.subject == t.object for c in e.changes) for t in person.tenures)
+    person, then = w.persons.get(pid), w.places_on(e)
+    if person is None or (pid in then if then is not None else any(t.kind == "contain" and t.live for t in person.tenures)):
+        return False
+    return any(t.kind == "contain" and t.until == e.emitted_at and t.object not in w.rungs
+               and any(c.subject == t.object for c in e.changes) for t in person.tenures)
 
 
 def _ch_witness_key(w: "World", e, pid) -> bool:
@@ -601,7 +606,7 @@ def _ch_witness_key(w: "World", e, pid) -> bool:
         return True
     # IN-54: `pid != anchor` here, so a live knot with both in its two ends is exactly the pair
     # `(pid, anchor)` or `(anchor, pid)`. Read through `cache.tenure_index`, as `_ch_document_key` does.
-    knots = cache.tenure_index(w).knots
+    knots = (w.keys_on(e) or cache.tenure_index(w)).knots         # v17 M.C: of the Event's own day, as there
     return (pid, anchor) in knots or (anchor, pid) in knots
 
 
@@ -664,7 +669,7 @@ def _ch_post_remit(w: "World", e, pid) -> bool:
     named beats a saving nothing here is currently paying for)."""
     act = causing_act(w, e)
     seat = w.offices.get(act.via) if act is not None and act.via else None
-    if seat is None or pid not in world_q.establishment_of(w, seat.id) or not purview_reaches(w, seat, world_q.place_of(w, pid)):
+    if seat is None or pid not in world_q.establishment_of(w, seat.id) or not purview_reaches(w, seat, world_q.place_of(w, pid, w.places_on(e))):
         return _holds_sworn_seat(w, e, pid)
     return True
 
@@ -718,7 +723,7 @@ def _ch_reach(w: "World", e, pid) -> bool:
     reach = _reach_of(w, e.kind)
     if reach is None or (e.kind in SEAT_NEWS_KINDS and _seat_news(w) == "local"):
         return False
-    homes = cache.home_index(w)
+    homes = w.places_on(e) or cache.home_index(w)
     at, here = world_q.event_place(w, e, homes=homes) or _seat_place(w, e), world_q.place_of(w, pid, homes=homes)
     if at is None or here is None:
         return False
@@ -742,29 +747,29 @@ if WATCH_CHANNEL not in WITNESS_CHANNELS or WATCH_CHANNEL not in VERB_TABLE:
 
 
 def _watches(w: "World") -> dict:
-    """`{watcher: ((rung, band), ...)}` -- every finding of the watch verb (`WATCH_CHANNEL`) this season: an Event of this tick whose causing act is of that verb and
-    whose `degree` is a band `Fixtures.surveil_watch_rate` names (Failure names none, a refusal carries no band). The rung is the act's `subject`, read off the act
-    (`causing_act`; no new state). A barrier cache: built at the first ask after a barrier, so a later lap of the season sees the earlier laps' findings."""
+    """`{watcher: ((rung, band, first, last, still kept), ...)}` -- every watch kept or ended in this stretch (v17 M.D8: `Person.under_way`, `World._ended`), with its first and last day, `(season, day)`: a watch
+    counts on every day it lasts, over the season's end. Its band is its finding's: that of the Event its act caused, one `Fixtures.surveil_watch_rate` names (Failure names none, a
+    refusal carries no band). The rung is the act's `subject`. A barrier cache: a day's fold sees the watches of the days before it."""
     def build() -> dict:
         rates = w.fixtures.get("surveil_watch_rate") or {}
         out: dict = {}
-        for e in reversed(w.log):
-            if e.emitted_at != w.tick:
+        kept = {u.act.id: (pid, u) for pid, u in (*((p.id, p.under_way) for p in w.persons.values() if p.under_way is not None), *w._ended) if u.act.verb == WATCH_CHANNEL}
+        since = min((u.begun[0] for _, u in kept.values()), default=None)
+        for e in reversed(w.log if kept else ()):
+            if e.emitted_at < since:
                 break
-            if e.degree not in rates:
+            if e.degree not in rates or (act := causing_act(w, e)) is None or act.id not in kept:
                 continue
-            act = causing_act(w, e)
-            if act is None or act.verb != WATCH_CHANNEL:
-                continue
+            pid, u = kept[act.id]
             rung = (act.payload or {}).get("subject")
             if rung in w.rungs:
-                out.setdefault(act.actor, []).append((rung, e.degree))
+                out.setdefault(pid, []).append((rung, e.degree, u.begun, u.until, act.id in w._last_watch or (pid in w.persons and w.persons[pid].under_way is u)))
         return {pid: tuple(v) for pid, v in out.items()}
     return w.cache_at_barrier("surveil_watches", build)
 
 
 def _surveil_band(w: "World", e, pid) -> Optional[str]:
-    """THE BAND OF `pid`'s WATCH THAT ADMITS HIM TO `e`, or `None` (v12 B26.15): among his watches this season (`_watches`) whose rung is `e`'s place or lies above it
+    """THE BAND OF `pid`'s WATCH THAT ADMITS HIM TO `e`, or `None` (v12 B26.15): among his watches (`_watches`) that cover the day of `e` and whose rung is `e`'s place or lies above it
     (`ancestry` of the place), the one of the highest rate; then ONE keyed draw, `H(world_seed, tick, e.id, "surveil.watch:<pid>")` through the one draw owner
     (`state/ids.py::draw_factory`, A-30), below `Fixtures.surveil_watch_rate[band]`. A person who watched nothing is answered without a draw."""
     mine = _watches(w).get(pid)
@@ -775,7 +780,7 @@ def _surveil_band(w: "World", e, pid) -> Optional[str]:
         return None
     above = ancestry(w, at)
     rates = w.fixtures.get("surveil_watch_rate")
-    held = [(rates[band], DEGREE_STEP[band], band) for rung, band in mine if rung in above]
+    held = [(rates[band], DEGREE_STEP[band], band) for rung, band, begun, until, on in mine if rung in above and (begun <= (e.emitted_at, e.day) <= until if e.day else on)]     # an Event with no day yet is being folded: today's
     if not held:
         return None
     rate, _, band = max(held)          # a tie on rate goes to the higher band, by the ladder's ordinal (`DEGREE_STEP`, `DEGREE_ORDINAL` keyed by label), never the label's spelling
@@ -783,7 +788,7 @@ def _surveil_band(w: "World", e, pid) -> Optional[str]:
 
 
 def _ch_surveil(w: "World", e, pid) -> bool:
-    """THE WATCH CHANNEL (v12 B26.15, `14_VERBS_PHYSICAL_C` C2): `pid`'s `surveil` of a Rung reached a finding band this season, `e` happened at that Rung or under it,
+    """THE WATCH CHANNEL (v12 B26.15, `14_VERBS_PHYSICAL_C` C2): `pid`'s `surveil` of a Rung reached a finding band, `e` happened at that Rung or under it on a day the watch lasts,
     and his keyed draw at `surveil_watch_rate[band]` admits him (`_surveil_band`). He watched it himself: `firsthand` (`witness_channels.claim_source`)."""
     return _surveil_band(w, e, pid) is not None
 

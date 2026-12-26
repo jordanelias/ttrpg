@@ -12,7 +12,7 @@
     `ED-GO-` row.
   * THE BEHAVIOUR PINS -- what a port is CHECKED against and what moves with the game: the per-seed slice 1 (the build, the
     initial world's size by store, two seasons with no act, the trace and the function list), slice 2 (two seasons played
-    by the shipped chooser, per lap) and the `surface` block (what the declared seats were offered on a run that is slice 2's). A mover re-runs `--build` in its own commit and says so there; no ledger row.
+    by the shipped chooser, per day folded) and the `surface` block (what the declared seats were offered on a run that is slice 2's). A mover re-runs `--build` in its own commit and says so there; no ledger row.
 
 `--check` does the cheap half first (the registries and the `primitives` block, seconds) and stops there if it reds; only a
 current cheap half pays for the seeded realms (one fresh process per (slice, seed), run in parallel, in the caller's

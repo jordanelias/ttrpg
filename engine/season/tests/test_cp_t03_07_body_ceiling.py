@@ -211,9 +211,6 @@ _BODY_WRITES = {
     # `min(max(body, body_ceiling), ...)`, a raise to the ceiling), so `matter` must read `body_ceiling`. `_lower_body` (v17 DRW-2, DRW-3: a sickness
     # card, broken ground) relays through it too, `min(was, after, body_ceiling)`.
     'lambda: setattr(person, "body", after),': "relays",
-    # `loop/matter.py`'s road fall (B12b.11, a Failure on the road): `max(0, was - road_step)`, a LOWERING write -- it can only hold
-    # or lower a body.
-    'lambda traveller=traveller, after=max(0, was - road_step): setattr(traveller, "body", after),': "lowers",
     # `loop/effects_economy.py::_eff_riot` (B38.84), a Failure: the rioter's own body lowered to the next `band_floors.body` floor BENEATH it
     # (`after = max(f for f in floors if f < p.body)`, no write where none lies beneath), so it can only lower a body.
     "p.body = after": "lowers",

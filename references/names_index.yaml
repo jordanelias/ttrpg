@@ -453,6 +453,9 @@ entries:
   event.act.ineligible: {canonical: "act ruled out", category: event_kind, enforce: warn}
   event.act.refused: {canonical: "act refused", category: event_kind, enforce: warn}
   event.appointment.resisted: {canonical: "appointment resisted", category: event_kind, enforce: warn}
+  event.approach.deferred: {canonical: "meeting put off", category: event_kind, enforce: warn}
+  event.approach.lapsed: {canonical: "meeting lapsed", category: event_kind, enforce: warn}
+  event.approach.refused: {canonical: "visitor turned away", category: event_kind, enforce: warn}
   event.argument.held: {canonical: "argument held its ground", category: event_kind, enforce: warn}
   event.argument.lost: {canonical: "argument lost", category: event_kind, enforce: warn}
   event.argument.moot: {canonical: "argument moot", category: event_kind, enforce: warn}
@@ -505,6 +508,7 @@ entries:
   event.commitment.made: {canonical: "commitment made", category: event_kind, enforce: warn}
   event.peace.accepted: {canonical: "peace accepted", category: event_kind, enforce: warn}
   event.commitment.refused: {canonical: "commitment refused", category: event_kind, enforce: warn}
+  event.compliance.deferred: {canonical: "decree put off", category: event_kind, enforce: warn}
   event.compliance.failed: {canonical: "obedience botched", category: event_kind, enforce: warn}
   event.compliance.given: {canonical: "decree obeyed", category: event_kind, enforce: warn}
   event.defiance.failed: {canonical: "defiance that failed", category: event_kind, enforce: warn}
@@ -746,10 +750,9 @@ entries:
   event.transfer.made: {canonical: "transfer made", category: event_kind, enforce: warn}
   event.transfer.refused: {canonical: "transfer refused", category: event_kind, enforce: warn}
   event.travel.blocked: {canonical: "travel blocked", category: event_kind, enforce: warn}
-  event.travel.delayed: {canonical: "travel delayed", category: event_kind, enforce: warn}
-  event.travel.ended: {canonical: "journey ended", category: event_kind, enforce: warn}
   event.travel.moved: {canonical: "travelled", category: event_kind, enforce: warn}
   event.travel.ordered: {canonical: "travel ordered", category: event_kind, enforce: warn}
+  event.travel.set_out: {canonical: "set out", category: event_kind, enforce: warn}
   event.travel.turned_back: {canonical: "journey turned back", category: event_kind, enforce: warn}
   event.utter.refused: {canonical: "speaking refused", category: event_kind, enforce: warn}
   event.utterance.empty: {canonical: "nothing to say", category: event_kind, enforce: warn}

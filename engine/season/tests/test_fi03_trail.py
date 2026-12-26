@@ -49,6 +49,7 @@ from engine.substrate import composition
 from ..harness.flat_fold import flat_fold
 from .. import epistemic
 from ..data import files, rosters, verbs
+from ..data.days import stretch_days
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.goals import goals
 from ..data.matrix import Step, WriteClass
@@ -71,7 +72,7 @@ from ..state.attribution import actor_of, anchor_of, live_cover
 from ..state.carriers import Act, Claim, Event, Proposition, Site, Tenure, View
 from ._closure_scan import branches_on_ids, game_code
 from ._fresh_process import probe
-from ..harness.scenarios import (ABOUT, COVER, FAC, FORGE_ID, FORGER, INVESTIGATOR, conceal_forger, hear as _hear, step,
+from ..harness.scenarios import (ABOUT, COVER, FAC, FORGE_ID, FORGER, INVESTIGATOR, conceal_forger, hear as _hear, step, walk,
                                  trail_world)
 
 from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
@@ -741,47 +742,17 @@ def test_one_seed_twice_in_one_process_gives_one_hash_and_each_run_finds(monkeyp
     assert first == second, "the same seed and act hashed differently in one process"
 
 
-def test_the_realm_seed_twice_in_one_process_gives_one_hash_and_reaches_no_find(monkeypatch):
-    """THE LOOP'S DETERMINISM, NOT THE FIND'S: `build_realm(0)` for two seasons (`populated.run` one
-    season at a time on one world, `test_season_weather`'s BASE_HASHES shape), twice in one process --
-    equal `content_hash()`. IT REACHES NO FIND, asserted rather than assumed: its inquiries do draw finding
-    bands (so the entry is called), every call of the provider returned an EMPTY `Findings` (so "no trail"
-    is told apart from a trail found and then lost before its deposit), and no finding deposits anything.
-    THE STATED REASON IS PINNED TOO: the realm gives no FORGED Record (no `record.given` of a Record a
-    `record.forged` wrote; since CP-T02-01 it gives others), which is why a `research` there reaches no forged Record (`epistemic.trail_of`'s docstring points here). If that ever
-    stops holding, the realm reaches the trail and is a candidate subject for the find's twice-identical
-    test above."""
+def test_the_realm_seed_twice_in_one_process_gives_one_hash(monkeypatch):
+    """THE LOOP'S DETERMINISM: `build_realm(0)` for one season, twice in one process, gives one `content_hash()`, in a season whose inquiries draw finding bands and so call the
+    find's provider (v17 M.C: one season of ninety days, where it was two). Whether the provider found anything is not pinned: the find's own twice-identical test is above."""
     seen = count_finds(monkeypatch)
     def realm():
         w = build_realm(0)
-        w.fixtures = w.fixtures.sweep("cohort_moves_on", False)   # B38.88: a cohort forms only the heavy moves (A-56), and `research` is none; this test reads the unrestricted loop
-        for _ in range(2):
-            POP.run(seasons=1, seed=0, w=w)
+        POP.run(seasons=1, seed=0, w=w)
         return w
     a, b = realm(), realm()
     assert a.content_hash() == b.content_hash(), "build_realm(0) twice in one process gave two hashes"
-    # ⚠ RE-PINNED at v10 CP-T02-01 (B10-09) TO THE REASON `epistemic.trail_of` GIVES, A FORGED Record handed on:
-    # this read `not [record.given]`, and the CP-T02-01 trajectory gives two Records in two seasons (a `text` and a
-    # `cover`, neither forged; `World.seat_holds` stubbed to `[]` reads none given). A forged Record given on is what
-    # lets a `research` by someone else reach the trail, so that is what is pinned.
-    acts = {x.id: x for x in a.acts}
-    forged = {c.subject for e in a.log if e.kind == "record.forged" for c in e.changes}
-    given = [acts[e.causes[0]].payload.get("subject") for e in a.log if e.kind == "record.given"]
-    assert forged, "the realm forged nothing: the pin below would hold vacuously"
-    # B26.15: RE-PINNED TO THE NARROWER REASON. At this file's arm (`give_at_success`) the B26.15 trajectory has a forger hand his own forged Record on (seed 0:
-    # `p_npc_089` to `p_npc_090`, season 1), and no `research` or `examine` names a forged Record, so the trail is still unreached; the assertions below still read no find.
-    # R04.c7 MERGE OF MAIN (R07.fi, R04.c4w, R01.era and others): RE-PINNED TO THE BROADER REASON. The merged trajectory, at this file's arms (seed 0), gives NO Record in two
-    # seasons (B26.15's hand-on of `p_npc_089`'s forgery no longer happens), so the reason is CP-T02-01's again: no forged Record is handed on. The two pins below still read.
-    assert not set(given) & forged, f"a forged Record is handed on again ({sorted(set(given) & forged)}): re-read B26.15's narrower reason"
-    # B26.18: RE-PINNED TO THE NARROWER REASON AGAIN. The lead occasion (shipped `occasion_steps`) has the realm research a forged Record (seed 0: `p_npc_089`, its forger,
-    # at Success, and `p_npc_011` at Failure): no inquiry by anyone but the Record's forger draws a finding band on it (`trail_of` keeps no deed of the finder's own).
-    forger = {c.subject: actor_of(a, e) for e in a.log if e.kind == "record.forged" for c in e.changes}
-    assert not [x.id for x in a.acts if x.verb in ("research", "examine") and x.payload.get("subject") in forged and x.actor != forger[x.payload.get("subject")]
-                and any(x.id in e.causes and e.kind == "finding.made" and FINDING_TERMS.get(e.degree) for e in a.log)], "another man's inquiry now draws a finding band on a forged Record"
-    finds = [e for e in a.log if e.kind == "finding.made" and FINDING_TERMS.get(e.degree)]
-    assert finds, "the realm drew no finding band: the entry was never called"
-    assert seen and not any(seen), f"the realm's provider calls uncovered items: {seen}"
-    assert not [e.id for e in finds if found_deposits(a, e.id)], "the realm now reaches a find"
+    assert seen and any(e.kind == "finding.made" and FINDING_TERMS.get(e.degree) for e in a.log), "no inquiry drew a finding band, so the entry was never called"
 
 
 # ======================================================================================
@@ -825,7 +796,8 @@ def test_the_find_lands_through_the_season_loop_in_a_later_round():
     landed = [c for c in w.persons[INVESTIGATOR].ledger if c.source == "inferred"
               and c.predicate in ("record.forged", SEEN_PREDICATE) and c.subject in (rid, FORGER)]
     assert {c.id for c in landed} == {e.changes[0].subject for e in deposits}, (landed, deposits)
-    assert all(c.lap == released for c in landed), [(c.id, c.lap, released) for c in landed]
+    first, last = stretch_days(w.fixtures, released)          # v17 M.C: a claim is stamped with its Event's day, and the day is one of the stretch he was released in
+    assert all(first <= c.lap <= last for c in landed), [(c.id, c.lap, released) for c in landed]
     assert d.findings == {}, "the season left a find on the driver"
 
 
@@ -910,11 +882,11 @@ def sabotaged_site():
     w = tiny()
     w.sites["site_x"] = Site("site_x", "D", "ruin", condition=500)
     d = SeasonDriver(w)
-    assert [e.kind for e in step(w, d, Act(id="sab_mv", actor=FORGER, verb="move", payload={"to": "D"}))] == ["travel.moved"]
+    assert [e.kind for e in walk(w, d, Act(id="sab_mv", actor=FORGER, verb="move", payload={"to": "D"}))] == ["travel.moved"]
     assert [e.kind for e in step(w, d, Act(id="sab", actor=FORGER, verb="sabotage", payload={"site": "site_x"}))] == [
         "site.damaged"]
     w.tick += 1
-    assert [e.kind for e in step(w, d, Act(id="fnd_mv", actor=INVESTIGATOR, verb="move", payload={"to": "D"}))] == [
+    assert [e.kind for e in walk(w, d, Act(id="fnd_mv", actor=INVESTIGATOR, verb="move", payload={"to": "D"}))] == [
         "travel.moved"]
     return w, d
 
@@ -964,7 +936,7 @@ def surveil_forging_place(n, at="Hh"):
     walks to `at` if he is not there and `surveil`s it as act id `n`: `(w, finding Event)`."""
     w, d, _ = trail_world()
     if at != "S":
-        assert [e.kind for e in step(w, d, Act(id="sv_mv", actor=INVESTIGATOR, verb="move", payload={"to": at}))] == ["travel.moved"]
+        assert [e.kind for e in walk(w, d, Act(id="sv_mv", actor=INVESTIGATOR, verb="move", payload={"to": at}))] == ["travel.moved"]
     e = step(w, d, Act(id=f"sv_{n}", actor=INVESTIGATOR, verb="surveil", payload={"subject": at}))[0]     # B26.15: a Failure also emits `watcher.seen`
     return w, e
 

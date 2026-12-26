@@ -57,7 +57,7 @@ from ..data.fixtures import DEFAULT_FIXTURES, SITE_ENDOWMENT
 from ..data.matrix import MATRIX, Step, WriteClass
 # `CONVICTIONS` dropped 2026-09-16: `seed_pursuits` moved to `run_cases.py`, which is its
 # single owner, and nothing here reads the roster any more.
-from ..data.rosters import GRADED_TASKS, PURSUIT_AXES, RUNG_KINDS, SITE_KINDS, refuse_a_titled_post_off_its_rung, roster
+from ..data.rosters import APPROACH_KINDS, GRADED_TASKS, PURSUIT_AXES, RUNG_KINDS, SITE_KINDS, refuse_a_titled_post_off_its_rung, roster
 from ..data.pursuits import pursuit as _pursuit
 from ..data.verbs import EVENT_KINDS, REFUSAL_KINDS, VERB_TABLE, align, celled_verbs
 from ..decision import make_chooser
@@ -66,6 +66,7 @@ from ..gaps import Forbidden, InstrumentDefect, NoProducer, ShapeGap, Unowned, U
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..loop.effects import EFFECTS
 from ..queries.world_q import RESIDE_KIND, questions_for
+from ..queries.person_q import COMPLIANCE_DEFERRED
 from ..state.carriers import (Act, Event, Office, Person, Proposition, Receipt, Record, Rung, Site, Tenure,
                               generated_attributes)
 from ..state.attribution import actor_of, causing_act
@@ -1093,7 +1094,7 @@ FOLD_REFUSAL_KINDS = frozenset({"act.ineligible", "act.refused", "attempt.refuse
 
 def fold_prehistory(w: World, case_id, acts) -> list:
     """THE ONE FOLD OF A CASE'S PREHISTORY (B39.12; the further callers, B39.31 and B39.32, call this and keep no second one): each act of `acts`, in
-    order, `{actor, verb, subject, payload?}`, goes through the REAL RESOLVE and WITNESS at the world's own tick and seed -- one lap an act, its
+    order, `{actor, verb, subject, payload?}`, goes through the REAL RESOLVE and WITNESS at the world's own tick and seed -- one pass an act, its
     Events logged between the two as `SeasonDriver.season` logs them -- so the claims that result are deposited by the engine and what a person
     knows at the start is something play could have given him. NO `knows:` KEY EXISTS; there is no Claim construction site here.
 
@@ -1303,10 +1304,12 @@ def match_beats(w, driver, beats, log=None) -> list:
 
 
 def _check_actors(w: World, case_id, beats) -> None:
-    """A beat's `actor` must be a person the built world holds, by id (`_person`'s rule): a beat naming nobody would never match, silently."""
+    """A beat's `actor` must be a person the built world holds, by id (`_person`'s rule): a beat naming nobody would never match, silently. The world is read after it was
+    played, so one who acted in it and then died was held by it too."""
+    acted = {a.actor for a in w.acts}
     for b in beats:
         for alt in _alternatives(b):
-            if "actor" in alt:
+            if "actor" in alt and alt["actor"] not in acted:
                 _person(w, case_id, alt["actor"])
 
 
@@ -1506,7 +1509,7 @@ def _attribute_acts(w: World, acts, n: int) -> list:
         made, refused = (
             tuple(k for k in (kinds or ())
                   if any(_emission_id(w, t, a, k) in ids for t in range(n + 1)))
-            for kinds in (row.emits, row.emits_on_refusal))
+            for kinds in (tuple(k for k in row.emits if k != COMPLIANCE_DEFERRED), (*(row.emits_on_refusal or ()), *APPROACH_KINDS, COMPLIANCE_DEFERRED)))      # v17 M.D3: turned away or put off by the person he went to: not made
         out.append((a, made, refused))
     return out
 
@@ -1670,13 +1673,13 @@ def told_redeposits_in(ledger) -> int:
     whenever it overflows its cap (`queries/world_q.py::wounded_with`: "position is NOT arrival
     order"), so comparing positions can put a firsthand claim after a telling it preceded and miss a
     true redeposit. `Claim.when` is the tick of DEPOSIT: every deposit in `loop/witness.py` stamps
-    `w.tick`, and `_refract` / `_credit` replace only `confidence`. `Claim.lap` orders deposits
+    `w.tick`, and `_refract` / `_credit` replace only `confidence`. `Claim.lap`, the day, orders deposits
     within a tick (`state/carriers.py::Claim`). So a told claim is counted when an untold claim of
     its triple was deposited at an EARLIER OR EQUAL `(when, lap)`.
     ⚠ A TIE COUNTS. No field orders two deposits of one `(when, lap)` (the id is a hash), so a told
-    claim sharing its lap with a firsthand copy is counted as a redeposit: the counter's reader
+    claim sharing its day with a firsthand copy is counted as a redeposit: the counter's reader
     asserts zero, and a detector that cannot see the order must not resolve the tie in the
-    defect's favour. A told claim whose holder saw the same thing only in a LATER lap is not a
+    defect's favour. A told claim whose holder saw the same thing only on a LATER day is not a
     redeposit (B01a.99: EMG-C3, drawn sheets, told at `when` 2, firsthand at 3 and 5) and is not
     counted. The planted ledgers in `engine/season/tests/test_told_by_counter.py` are its falsifier."""
     first_own, told = {}, []

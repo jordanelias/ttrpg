@@ -135,10 +135,10 @@ def test_a_question_put_to_him_is_a_reason_to_answer_it_until_he_has():
         w.tick = later
         checked += 1
         _rank, _name, c = hit
-        d.lap += 1                          # he answers in a later lap, as the driver does
+        d.lap, d.day = d.lap + 1, 19        # he answers in the next stretch, when he next chooses (v17 M.C)
         from ..decision.choose import _payload_of
         from ..state.carriers import Act
-        if {"news.told", "news.untold"} & {e.kind for e in scenarios.step(w, d, Act(f"ans{i}", ASKED, c.verb, payload=_payload_of(c)))}:     # a lost telling is still his answer
+        if {"news.told", "news.untold"} & {e.kind for e in scenarios.step(w, d, Act(f"ans{i}", ASKED, c.verb, payload=_payload_of(c), day=19))}:     # a lost telling is still his answer
             assert not [q for q in world_q.questions_for(w, p) if q.source == "asked"], "he has answered, yet is asked again"
             answered += 1
     assert checked >= 1 and answered >= 1, (checked, answered)
