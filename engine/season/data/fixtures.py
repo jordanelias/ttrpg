@@ -639,8 +639,8 @@ DEFAULT_FIXTURES = Fixtures(
     # E01 (v17 DRW-1): THE SEASON DRAW'S LIMITS.
     # [JUSTIFIED: engine/season/hole_register.yaml H-2241 -- `site: Fixtures cards_per_territory, cards_per_realm, card_recurrence_seasons`, graded `assumption`: no source states them]
     cards_per_territory=1,            # `H-2241`, the most cards one territory takes in a season
-    cards_per_realm=3,                # `H-2241`, the most in the realm in a season
-    card_recurrence_seasons=8,        # `H-2241`, seasons before a card may fall on the same place again
+    cards_per_realm=3,                # `H-2241`, the most in the realm in a season # [JUSTIFIED: engine/season/hole_register.yaml H-2241 -- `site: Fixtures cards_per_realm`, graded `assumption`: no source states the value]
+    card_recurrence_seasons=8,        # `H-2241`, seasons before a card may fall on the same place again # [JUSTIFIED: engine/season/hole_register.yaml H-2241 -- `site: Fixtures card_recurrence_seasons`, graded `assumption`: no source states the value]
     # B47.08 (H-550): THE TENSION'S GOAL ROWS, the drawn card's `Goal`s, carried by the world that drew them: `build_realm(tensions=True)` sweeps a NEW Fixtures value
     # holding them (never a mutation of this default), and `data/goals.py::goal(id, fx)` and `world_rows(fx)` read them, so the person-side readers (`decision/`, AX-2:
     # no World) and the world-side ones read one source, two worlds in one process keep their own rows and a snapshot resumes only under them (`fixtures_digest`).
@@ -803,13 +803,13 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `famine_loss: 0`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: Fixtures famine_loss`; the source ships the arm 0 and the form of the write, so the arm is injected at the control and swept 0 / 250 / 500]
     famine_loss=0,                     # `H-49`, swept 0 (control, SHIPPED) / 250 / 500
-    # B12b.38 (`07_SE_population_regrowth_B` (a)-(c); closes CR-08's rising half): A FED, HOUSED, QUIET COHORT REGROWS. `regrow_seasons` is how many quiet, fed seasons a
-    # housed cohort waits before it grows by one head: `loop/matter.py`'s bodies clock writes `weight.changed` (+1) for a cohort at full body, fed in full this season,
-    # with room in its home (`world_q.population` under `world_q.capacity`) and no `body.changed` or `weight.changed` on it for that many seasons
-    # (`world_q.quiet_since`). 0 is THE CONTROL: no read, no write, the season is today's. 4 is SHIPPED (B98.31, drafted on the readings; 4 against 8 is Jordan's content, `H-1354`).
-    # [ASSUMPTION; medium; Jordan to correct; revert: `regrow_seasons: 0`]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: Fixtures regrow_seasons`; the source ships the arm 0 and the form of the write, so the arm is injected at the control and swept 0 / 1 / 2]
-    regrow_seasons=4,                  # `H-49`, swept 0 (control) / 4 (SHIPPED, B98.31) / 8
+    # B12b.38 as card FEED/1 re-forms it (closes CR-08's rising half): CROWDS GROW BY A DRAW PER HEAD, NOT ON A SHARED CLOCK. `growth_rate` is births net of ordinary deaths
+    # per head per YEAR; `loop/matter.py`'s bodies clock draws each head of a housed cohort at full body, fed in full this season, in a town neither hungry nor starving,
+    # with room (`world_q.population` under `world_q.capacity`), at `growth_rate` over the seasons of a year, and writes `weight.changed`. 0 is THE CONTROL: no draw, no write.
+    # 0.02 is DRAFTED: no document derives it (2 % a year is brisk, chosen so growth shows within a few years of play); Jordan to correct.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `growth_rate: 0`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: Fixtures growth_rate`; the source gives the form of the write and no rate, so it is injected and swept 0 / 0.005 / 0.02 / 0.05]
+    growth_rate=0.02,                  # `H-49`, swept 0 (control) / 0.005 / 0.02 (SHIPPED, DRAFTED, FEED/1) / 0.05
     # v9 IN-34 FORCE-BODIES (#457 D2, answered [medium; Jordan to correct]: ageing and illness are in
     # scope, a HAZARD READER only, rates swept). The hazard is `world_q.body_hazard`, a Query over
     # `Person.born` (ID-13: never a stored value); MATTER's bodies pass draws against it.
@@ -823,9 +823,9 @@ DEFAULT_FIXTURES = Fixtures(
     # `age_at_build` -- the age any person built WITHOUT one has at tick 0 (`Person.born = -age_at_build`) -- is a declared default: 140 seasons, 35 years, a prime
     # adult's, so that `age_onset` means something. [ASSUMPTION; medium; Jordan to correct; revert: `age_at_build: 0`]
     # The tests sweep their own arms and rule on none of them.
-    age_step=0.001,                    # v9 IN-34, B37.10: swept 0 (control) / 0.0005 / 0.001 (SHIPPED) / 0.002
-    illness_rate=0.04,                 # v9 IN-34, B37.10: swept 0 (control) / 0.02 / 0.04 (SHIPPED) / 0.08
-    age_at_build=140,                  # v9 IN-34, B37.08: a declared default (seasons old at tick 0) -- 35 years, a prime adult's; the 46 cast rows author `age_years`
+    age_step=0.001,                    # v9 IN-34, B37.10: swept 0 (control) / 0.0005 / 0.001 (SHIPPED) / 0.002 # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `site: Fixtures age_step`, graded `assumption`: no source states the value]
+    illness_rate=0.04,                 # v9 IN-34, B37.10: swept 0 (control) / 0.02 / 0.04 (SHIPPED) / 0.08 # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `site: Fixtures illness_rate`, graded `assumption`: no source states the value]
+    age_at_build=140,                  # v9 IN-34, B37.08: a declared default (seasons old at tick 0) -- 35 years, a prime adult's; the 46 cast rows author `age_years` # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `site: Fixtures age_at_build`, graded `assumption`: no source states the value]
     # R04.c2d B37.01 (`HAP_A` edit 5): THE SPELL OF ILLNESS' FIXTURES. Durations are in seasons (the year is `rosters.yaml: seasons_of_year`). All four are inert while both rates above are 0, so each lands at
     # its "proposed when on" value; B37.10 re-sets them from its two-season calibration.
     # [ASSUMPTION; medium; Jordan to correct; revert: the value in the row's `default:`]
@@ -2198,8 +2198,8 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-1261 -- site: Fixtures unwelcome_step, graded `assumption`; S1-B names the member and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
     unwelcome_step=0.5,               # `H-1261`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
     # B28.05 (S1-D §2, "Exact edits" 3; OBS §2 members 16, 17). HOW HARD A WRONG IS TO LET GO, in obstacle: the terms `grievance` and `scar` are `grievance_step x` the size of
-    # what the forgiver holds against the referent (`|judged + told|` of `person_q.deeds_judged`, unscarred) and of what his scars add to it (`sigma.py::_grievance_of`), for a row
-    # `rosters.yaml: own_stance_declines` names. `0` is the CONTROL (neither term reads anything or is listed); `0.5`, the middle of the sweep, is SHIPPED, so a great wrong is harder to let go than a small one (CLAUDE.md §0.2: nothing ships inert).
+    # what the forgiver holds against the referent (the larger of his grudge and the wrongs his ledger holds, each deed once, `person_q._deed_grievance`, unscarred) and of what his scars add to it (`sigma.py::_grievance_of`), for a row
+    # `rosters.yaml: own_stance_declines` names. `0` is the CONTROL (neither term reads anything or is listed); `0.5` is SHIPPED, the largest step of the sweep at which the heaviest grudge seen in play (4.0) keeps the 80 % bound at the smallest pool that met it (7), so a great wrong is harder to let go than a small one (CLAUDE.md §0.2: nothing ships inert).
     # [ASSUMPTION; content; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1262 -- site: Fixtures grievance_step, graded `assumption`; S1-D names the members and the fixture and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
     grievance_step=0.5,               # `H-1262`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1

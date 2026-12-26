@@ -31,6 +31,7 @@ THE FALSIFIERS, each with the failure it would show:
 
 from __future__ import annotations
 
+import dataclasses
 import math
 
 import pytest
@@ -459,15 +460,17 @@ def test_mortal_terms_refuses_an_unknown_cause():
     assert "mortal_causes" in str(unknown.value)
 
 
-# -- B12b.38 (`07_SE_population_regrowth_B` (a)-(c)): A FED, HOUSED, QUIET COHORT REGROWS, behind `regrow_seasons` ------------
+# -- B12b.38 as FEED/1 re-forms it: CROWDS GROW BY A DRAW PER HEAD at `growth_rate` a year ------------
 
 FED = {"grain": 100000, "salt": 100000}          # [JUSTIFIED: a test-fixture stock -- more than any cohort here eats in the seasons run]
+# [JUSTIFIED: a test arm -- a rate a year at which every head's draw succeeds in every season (four to a year), so the rise is certain]
+SURE = 4.0
 
 
-def _regrowing(regrow, weight, dwellings, stores=None, **sweeps):
-    """`scarce.build` (one cohort at `set_hungry`) under `regrow_seasons` with the cohort's weight planted, `dwellings` dwelling Sites standing at its
+def _growing(rate, weight, dwellings, stores=None, **sweeps):
+    """`scarce.build` (one cohort at `set_hungry`) under `growth_rate` with the cohort's weight planted, `dwellings` dwelling Sites standing at its
     town (capacity is their count) and the larder stocked to feed it in full unless `stores` says otherwise. Run by `_run`, no chooser."""
-    fx = DEFAULT_FIXTURES.sweep("regrow_seasons", regrow)
+    fx = DEFAULT_FIXTURES.sweep("growth_rate", rate)
     for name, value in sweeps.items():
         fx = fx.sweep(name, value)
     w = scarce.build(0, fx)
@@ -495,20 +498,54 @@ def _rises(w):
     return [e for e in w.log if e.kind == "weight.changed"]
 
 
-def test_quiet_fed_housed_cohort_rises_once_in_two_seasons():
-    w = _regrowing(2, 3, 9)
+def _second_crowd(w, weight, dwellings):
+    """A second cohort of `weight` residing at `set_granary`, fed and whole, with `dwellings` dwelling Sites there."""
+    other = dataclasses.replace(w.persons[scarce.POPULACE], id="p_other_crowd", weight=weight, body=w.fixtures.get("condition_scale"), tenures=[], ledger=[])
+    w.persons[other.id] = other
+    w.add_tenure(Tenure("t_other_home", other.id, scarce.GRANARY, "reside", 0))
+    w.rungs[scarce.GRANARY].stores = dict(FED)
+    for i in range(dwellings):
+        w.sites[f"s_other_{i}"] = Site(f"s_other_{i}", scarce.GRANARY, "dwelling", condition=w.fixtures.get("condition_scale"))
+    return other
+
+
+def test_a_fed_housed_crowd_grows_by_a_draw_on_each_head():
+    w = _growing(SURE, 3, 99)
     heads = len(w.persons)
-    assert _run(w, 2) == [3, 4], "a fed, housed cohort quiet two seasons did not rise by one in the second"
+    assert _run(w, 1) == [6], "every head drew and the crowd did not double"
     (rise,) = _rises(w)
-    assert rise.emitted_at == 1 and [c.subject for c in rise.changes] == [scarce.POPULACE] and rise.causes == [ROOT]
-    assert len(w.persons) == heads, "a rise changed the count of persons"
-    control = _regrowing(0, 3, 9)
-    assert _run(control, 2) == [3, 3] and not _rises(control), "`regrow_seasons` 0 is the control: no rise, no weight.changed"
-    assert w.fixtures.get("regrow_seasons") == 2 and DEFAULT_FIXTURES.get("regrow_seasons") == 4
+    assert [c.subject for c in rise.changes] == [scarce.POPULACE] and rise.causes == [ROOT] and len(w.persons) == heads
+    # AT A RATE BELOW CERTAINTY a crowd of 400 gains about a tenth of its heads in a season -- not one head, and the same on a replay
+    part, again = (_growing(0.4, 400, 500) for _ in range(2))
+    (after,) = _run(part, 1)
+    assert 420 <= after <= 460 and _run(again, 1) == [after], after
+    control = _growing(0, 3, 99)
+    assert _run(control, 2) == [3, 3] and not _rises(control), "`growth_rate` 0 is the control: no rise, no weight.changed"
+    assert DEFAULT_FIXTURES.get("growth_rate") == 0.02
 
 
-def test_no_rise_at_capacity():
-    w = _regrowing(1, 4, 4)
+def test_crowds_grow_over_eight_seasons_in_different_seasons_at_the_shipped_rate():
+    """FEED/1's proof: at `growth_rate` as shipped, two fed, housed crowds of 100 heads both grow within eight seasons, not together on one clock and not by more than
+    a few in the hundred. Lane: season_loop."""
+    w = _growing(DEFAULT_FIXTURES.get("growth_rate"), 100, 130)
+    other = _second_crowd(w, 100, 130)
+    d, when = SeasonDriver(w), {scarce.POPULACE: set(), other.id: set()}
+    for season in range(8):
+        before = {pid: w.persons[pid].weight for pid in when}
+        w.rungs[scarce.HUNGRY].stores, w.rungs[scarce.GRANARY].stores = dict(FED), dict(FED)
+        d.season(P.NOCHOOSE, question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+        for pid, was in before.items():
+            gain = w.persons[pid].weight - was
+            assert 0 <= gain <= 3, (season, pid, gain)          # at most a few in the hundred in any season
+            if gain:
+                when[pid].add(season)
+    first, second = when.values()
+    assert first and second and first != second and len(first | second) >= 3, when
+    assert all(100 < w.persons[pid].weight <= 112 for pid in when)
+
+
+def test_no_rise_past_capacity():
+    w = _growing(SURE, 4, 4)
     heads = len(w.persons)
     assert _run(w, 2) == [4, 4] and not _rises(w), "a cohort housed to the full rose past capacity"
     _dwell(w, 5)
@@ -516,22 +553,34 @@ def test_no_rise_at_capacity():
     assert world_q.population(w, scarce.HUNGRY) == world_q.capacity(w, scarce.HUNGRY) == 5 and len(w.persons) == heads
 
 
-def test_no_rise_in_a_short_season():
-    """`body_step` 0 keeps the body at full, so the short season is the only reason the cohort does not rise."""
-    short = _regrowing(1, 3, 9, stores=dict(scarce.HUNGRY_STOCK), body_step=0)
+def test_no_rise_in_a_short_or_hungry_town():
+    """`body_step` 0 keeps the body at full, so the larder is the only reason the crowd does not rise."""
+    short = _growing(SURE, 3, 99, stores=dict(scarce.HUNGRY_STOCK), body_step=0)
     assert _run(short, 2) == [3, 3] and not _rises(short) and short._subsistence_shortfall, "a cohort left short rose"
-    fed = _regrowing(1, 3, 9, body_step=0)
-    assert _run(fed, 1) == [4], "the control: the same cohort fed in full rose"
+    # FED IN FULL FROM THE LARDER ABOVE, BUT THE TOWN ITSELF HOLDS UNDER A SEASON'S FOOD (`hungry`): no rise either
+    thin = _growing(SURE, 3, 99, stores={}, body_step=0)
+    thin.rungs["terr_march"].stores = dict(FED)
+    assert world_q.hunger(thin, scarce.HUNGRY)[0] == "hungry"
+    assert _run(thin, 1) == [3] and not thin._subsistence_shortfall and not _rises(thin), "a crowd in a hungry town rose"
+    fed = _growing(SURE, 3, 99, body_step=0)
+    assert _run(fed, 1) == [6], "the control: the same cohort in a fed town rose"
+    # A CROWD THAT STARVES TO DEATH THIS BARRIER IS GONE BEFORE GROWTH IS DRAWN
+    # -- and a second crowd that grows in the same barrier must still be able to count who lives where
+    dying = _growing(SURE, 3, 99, stores={}, hunger_severity_draw=False)
+    dying.persons[scarce.POPULACE].body = 1
+    other = _second_crowd(dying, 3, 21)
+    SeasonDriver(dying).season(P.NOCHOOSE, question=None, contest_max_depth=dying.fixtures.get("contest_max_depth"))
+    assert scarce.POPULACE not in dying.persons and [c.subject for e in _rises(dying) for c in e.changes] == [other.id]
 
 
 def test_a_starved_cohort_thins_then_regrows_once_it_is_fed_and_whole():
-    w = _regrowing(1, 10, 20, stores={}, famine_loss=500, hunger_loss="per_head", hunger_severity_draw=False)
+    w = _growing(SURE, 10, 99, stores={}, famine_loss=500, hunger_loss="per_head", hunger_severity_draw=False)
     w.persons[scarce.POPULACE].body = 90                                  # under `withdrawal_only` (100): the famine thins it
     assert _run(w, 1) == [5], "the starved cohort did not thin"
     assert len(_rises(w)) == 1
     w.rungs[scarce.HUNGRY].stores = dict(FED)                             # the larder is filled and the body made whole (the healer's work, not the clock's)
     w.persons[scarce.POPULACE].body = w.fixtures.get("condition_scale")
-    assert _run(w, 1) == [6], "the cohort did not return one head once fed"
+    assert _run(w, 1) == [10], "the cohort did not grow once fed"
     assert len(_rises(w)) == 2
 
 
