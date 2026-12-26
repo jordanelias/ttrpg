@@ -18,11 +18,11 @@ this collection.
 
 | weight | PRESENT | CHANGED | FIXED | NOT CHECKED | IN HAND | other | all |
 |---|---|---|---|---|---|---|---|
-| breaks | 67 | 4 | 3 | 4 | 0 | 0 | 78 |
+| breaks | 68 | 5 | 3 | 2 | 0 | 0 | 78 |
 | weakens | 171 | 16 | 4 | 243 | 2 | 0 | 436 |
 | small | 96 | 6 | 4 | 199 | 0 | 0 | 305 |
 | other | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| all | 334 | 26 | 11 | 446 | 2 | 0 | 819 |
+| all | 335 | 27 | 11 | 444 | 2 | 0 | 819 |
 
 **Harvest rows** (ids HV…): from the coordinator's harvest of session reports, pull requests and unmerged branches
 (`open_rulings/harvest/`); M1-012 means the 12th table row of `M1.md`. "written down nowhere else" means the harvest found
@@ -779,8 +779,8 @@ The table above does not count section 2.17 (118 rows: 4 weakens, 114 small).
 
 | id | what is wrong | system | weight | on 303638db5 | reported in | files and functions | waits on |
 |---|---|---|---|---|---|---|---|
-| HV9-26 | Few acts had a cause in the world (1.7 percent), and a run reads as an audit trail of rolls with no prose. The causes are partly taken up by the v17 event deck; the lack of a readable story is recorded only in one ledger mention. | story; events | breaks (reader's) | NOT CHECKED (harvest: recorded for causes, lost for the readable story) | partly written down nowhere else; E1-055 (state-of-the-union gameplay survey; Fable report section B.1) | v17 part 4 DEC cards | nothing |
-| HV9-51 | The count of requirements did not pass at v16: 3 of 9 met (R-01 2 of 3, R-04 5 of 9, R-05 not met with 31 verbs never attempted). This is the baseline for the next plan. | whole game; instruments | breaks (reader's) | NOT CHECKED (harvest: recorded) | E1-088 (v16 section 8; v17 part 5 section 2) | engine/season/requirements.yaml | nothing |
+| HV9-26 | Few acts had a cause in the world (1.7 percent), and a run reads as an audit trail of rolls with no prose. The causes are partly taken up by the v17 event deck; the lack of a readable story is recorded only in one ledger mention. | story; events | breaks (reader's) | NOT CHECKED (the share of acts with a cause was not re-measured; the unreadable story is the same fault as STORY-4, which is present) | partly written down nowhere else; E1-055 (state-of-the-union gameplay survey; Fable report section B.1) | v17 part 4 DEC cards | nothing |
+| HV9-51 | The count of requirements did not pass at v16: 3 of 9 met (R-01 2 of 3, R-04 5 of 9, R-05 not met with 31 verbs never attempted). This is the baseline for the next plan. | whole game; instruments | breaks (reader's) | PRESENT (ran register --requirements now: 3 of 9 met; the readings themselves date from 18 December) | E1-088 (v16 section 8; v17 part 5 section 2) | engine/season/requirements.yaml | nothing |
 | HV9-2 | build_army silently ignores unknown keys in a unit spec, so a mistyped kit or size builds a default army and nobody is told. | mass battle; code | weakens (reader's) | PRESENT (read by the harvest reader) | written down nowhere else; E1-002 (AUD-L09a-09) | modules/mass_battle/armies.py about :267-345 | nothing |
 | HV9-3 | The armies record turns KeyError and TypeError into an ordinary refusal, so a programming fault in a battle reads as a refused order. | mass battle; code | weakens (reader's) | PRESENT (read by the harvest reader) | written down nowhere else; E1-003 (AUD-L09a-16) | armyrecord.py:783 | nothing |
 | HV9-6 | The mass-battle workbench, the one tool for looking at a battle, adds a stale path to sys.path and does not start (ModuleNotFoundError). | instruments; mass battle | weakens (reader's) | PRESENT (read by the harvest reader); not re-run | written down nowhere else; E1-006 (AUD-L09c-05) | systems/mass_battle/sim/workbench/server.py:29-30; trace.py:17 | nothing |
@@ -875,7 +875,7 @@ The table above does not count section 2.17 (118 rows: 4 weakens, 114 small).
 
 | id | what is wrong | system | weight | on 303638db5 | reported in | files and functions | waits on |
 |---|---|---|---|---|---|---|---|
-| HV12-1 | A successful arrest only stops the prisoner travelling: they can still issue, convene, dispatch and speak as a free person, and are still offered a move. | offices; custody | breaks (reader's) | NOT CHECKED (harvest: register row open; not re-run) | E3-062 (state-of-the-union records of 14 December, gap triage; hole register H-293) | engine/season/hole_register.yaml | nothing named |
+| HV12-1 | A successful arrest only stops the prisoner travelling: they can still issue, convene, dispatch and speak as a free person, and are still offered a move. | offices; custody | breaks (reader's) | CHANGED (read now: custody suspends every seat the prisoner holds, so seat acts such as issue, convene and dispatch are refused at state/gate.py and decision/options.py::seat_of; acts that need no seat, such as speaking, remain possible; whether a move is still offered was not checked) | E3-062 (state-of-the-union records of 14 December, gap triage; hole register H-293) | engine/season/hole_register.yaml | nothing named |
 | HV12-5 | Razing ends the place and nothing around it (those who stood in it are left placeless), only the razer witnesses it, and no computed person ever does it. | places; war | weakens (reader's) | NOT CHECKED (harvest: register row open; not re-run) | E3-075, E3-129 (state-of-the-union records of 14 December, gap triage; hole register H-228, H-231) | engine/season/hole_register.yaml | nothing named |
 | HV12-7 | The fight verb was never offered in a computed season, because no violence context (war, crime, duel or defence) ever arose in the built realm. | duels; choosing | weakens (reader's) | NOT CHECKED (harvest: register row open; not re-run); the register reading predates the later army and court work | E3-078 (state-of-the-union records of 14 December, gap triage; hole register H-264) | rosters.yaml violence_contexts; decision/options.py::opening_set | nothing named |
 | HV12-8 | A seat cannot seize a vassal's holding in peace (a settlement is taken only by an occupying army), and the person dispossessed is not told. | offices; property | weakens (reader's) | NOT CHECKED (harvest: register row open; not re-run) | E3-079 (state-of-the-union records of 14 December, gap triage; hole register H-295) | engine/season/hole_register.yaml | nothing named |
