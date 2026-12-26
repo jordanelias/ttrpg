@@ -19,7 +19,7 @@ from __future__ import annotations
 from ..harness import probes as P
 from ..queries import world_q
 from ..boot.realm import place_person, seed_seat_news
-from ..state.carriers import Act, Event, Office, Record, Tenure, View
+from ..state.carriers import Act, Claim, Event, Office, Record, Tenure, View
 from ..decision import opening_set
 from .test_cr56_matter_stamped import _witnessed
 from .test_u7_remit import DUKE, JUDGE, OUTSIDER, _determine, _fold, _kinds, _requisition, _world
@@ -226,6 +226,12 @@ def test_the_bench_mints_the_count_for_the_petitioner_and_it_licenses_nothing_th
     assert [r.subject_matter for r in made] == [{"terms": "S", "to": [OWNER]}], made
     rid = made[0].id
     assert world_q.hold_force(w, rid).subject == DUKE and world_q.issuing_seat(w, rid) == "off_duke"
+    assert not world_q.consented(w, OWNER, "S")                   # addressed to him, and he has not heard of it
+    assert not world_q.consented(w, DUKE, "S")                    # v18 COUNCIL/2: in the hand of the man who sat it, and no licence to him through any seat
+    mark = len(w.persons[OWNER].ledger)
+    w.persons[OWNER].ledger.append(Claim("c_heard_res", OWNER, rid, "matter.determined", 1, w.tick, "told_by", 100, DUKE))
+    assert world_q.consented(w, OWNER, "S") and world_q.hold_force(w, rid).subject == DUKE      # heard of: licensed, and no paper moved
+    del w.persons[OWNER].ledger[mark:]
     assert not world_q.consented(w, OWNER, "S")
     give_by_hand(w, rid, OWNER)
     assert world_q.consented(w, OWNER, "S")
