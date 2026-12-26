@@ -1819,10 +1819,10 @@ def _newest_stores(p: Person, rung) -> dict:
 
 
 def _coming_need(p: Person, rung, kind: str) -> Optional[int]:
-    """WHAT `p`'S OWN NEWS SAYS `rung` WILL BE SHORT OF `kind` NEXT SEASON (card FEED/1): THE MOST that was wanted of it in any season of the past year he has news of, less what
-    it holds now. A season's want is what went out of it (the fall between two seasons' `stores:<kind>` claims, per season between them) -- or, where he holds a
+    """WHAT `p`'S OWN NEWS SAYS `rung` WILL BE SHORT OF `kind` NEXT SEASON (card FEED/1): THE MOST that was wanted of it in any season of the past year he has news of -- or,
+    that year showing none, the newest season that did -- less what it holds now. A season's want is what went out of it (the fall between two seasons' `stores:<kind>` claims, per season between them) -- or, where he holds a
     `shortfall:<kind>` claim of that season, all it held before (it ran dry) -- plus that shortfall. The most, not the last: grain carried in and eaten between two claims shows
-    in no fall. Empty, with no want read in the year, it is what it last failed to give. His own report of a season outranks what he was told of it. `None` where the need is
+    in no fall. LIMIT: where the rung harvests after it is eaten, its reports are net of the harvest and the want is read low. His own report of a season outranks what he was told of it. `None` where the need is
     nothing or less, and where he holds no news. His ledger and nothing else. [ASSUMPTION; medium; Jordan to correct; revert: ask the newest shortfall alone]"""
     stock: dict = {}                                # season -> (rank among that season's claims, units)
     short: dict = {}
@@ -1842,9 +1842,7 @@ def _coming_need(p: Person, rung, kind: str) -> Optional[int]:
         was, now = stock[a][1], stock[b][1]
         want[b] = want.get(b, 0) + (was if b in short else max(0, was - now)) // (b - a)
     year_ago = max([*stock, *short]) - len(SEASONS_OF_YEAR)
-    most = max((v for s, v in want.items() if s > year_ago), default=0)
-    if not most and not held and short:
-        most = short[max(short)][1]
+    most = max((v for s, v in want.items() if s > year_ago), default=0) or next((want[s] for s in sorted(want, reverse=True) if want[s]), 0)
     return most - held if most > held else None
 
 
@@ -2047,7 +2045,7 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
         return (store_kind_of(p, q, subject) if on_referent else None) or fx.get("default_store_kind")
     if name == "amount":
         # v17 OFFER/1, card FEED/1: A ROW THAT TAKES FROM ITS SUBJECT (a levy: `takes_from_subject`) ASKS WHAT THE TAKING STORE WILL BE SHORT OF NEXT SEASON, THE SEAT'S RUNG (else
-        # where he stands), by his own news of it (`_coming_need`), so it asks before the store is empty. No need read there leaves the fixture's one unit.
+        # where he stands), by his own news of it (`_coming_need`), which can ask before the store is empty. No need read there leaves the fixture's one unit.
         # LIMIT, read not fixed [ASSUMPTION; Jordan to correct]: each larder offered is asked the whole need, so several levies can exceed it.
         if takes_subject:
             taker = treasury_of(p, seat) if seat is not None else containing_rung_of(p)

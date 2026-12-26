@@ -6899,7 +6899,7 @@ def requisitionable(w: World, rung_id: str, stores: Optional[dict] = None) -> bo
     correct]): it holds a positive amount of the matter a computed requisition carries, and at least
     that amount -- `held > 0 and held >= amount`, the kind and amount the fixtures' (`default_store_kind`,
     `default_transfer_amount`, H-121 / H-94), which is what `decision/options.py::_derive_operand` puts on
-    a classed `requisition` whose asker holds no shortfall claim about the taking rung (v17 OFFER/1; with news of the taking rung's coming need, it asks that, capped at the stock he believes). THE ONE OWNER OF THE STOCKED TEST: `larders_in_purview` asks it of every named
+    a classed `requisition` whose asker's news shows no coming need at the taking rung (FEED/1; with one, it asks that, capped at the stock he believes). THE ONE OWNER OF THE STOCKED TEST: `larders_in_purview` asks it of every named
     rung, and `loop/matter.py`'s stock report asks it before and after MATTER's writes to a rung, so the
     larder a seat is offered and the crossing that tells the seat of it are one predicate.
     `stores` is the rung's stores to read, by default its own (`Rung.stores`); MATTER passes the level its
@@ -6971,8 +6971,8 @@ def larders_in_purview(w: World, p: Person, named: Optional[frozenset] = None) -
     B12c.33 (A-116, J-02 option B): A SEAT WHOSE REACH IS `residence` IS OFFERED THE LARDERS UNDER THE RUNG IT HOLDS (`descendants`) WHETHER OR NOT HIS LEDGER NAMES THEM -- candidates `named | descendants(s.rung)`,
     the World's level, `purview_reaches` still asked. `questions_for` carries `added` as the question's own occasion (`need:<first>` where his ledger raised none), so the offer needs no claim to form on.
     ⚠ THE STAMP'S AMOUNT AND KIND are the fixtures' (`default_store_kind`, `default_transfer_amount`, H-94 /
-    H-121): a claim the question is about does not re-aim `requisition`'s classed referent. The ACT's kind is the same; its amount is the taking rung's known
-    shortfall where his news shows one (FEED/1, `_derive_operand`), capped at the stock he believes, else the fixtures'. ⚠ PURVIEW IS ASKED LAST, only of a
+    H-121): a claim the question is about does not re-aim `requisition`'s classed referent. The ACT's kind is the same; its amount is the taking rung's coming
+    need where his news shows one (FEED/1, `_derive_operand`), capped at the stock he believes, else the fixtures'. ⚠ PURVIEW IS ASKED LAST, only of a
     named, stocked rung: `purview_reaches` walks `w.tenures` for its oblige clause when the seat's own
     ground does not reach (the gate's walk, not a new one here). `()` for a person granted no such
     act, which is nearly everyone, so nothing else is read for him. REVERT: drop the term in

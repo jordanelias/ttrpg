@@ -54,8 +54,6 @@ from engine.substrate import composition
 TERM_LAPSED = "duty.lapsed"
 #: The two kinds a matured term's close can carry (a seat's `hold` keeps `tenure.closed`, any other edge closes as `duty.lapsed`): the one owner for the instruments that read a close as a term's end.
 TERM_CLOSE_KINDS = (TENURE_CLOSED, TERM_LAPSED)
-# FEED/1: the `world_q.hunger` bands at which a town's crowds do not grow: unfed, or holding under the lowest floor of seasons of food.
-NO_GROWTH_BANDS = (world_q.HUNGER_STARVING, world_q.HUNGER_FLOOR_BANDS[0])
 SUBSIST = "settlements.subsist"
 PRODUCE = "settlements.produce"
 #: v12 B12b.08 (`16_PESSIMIST_WR_A` edit 3): the road's draw, `settlements.exposure`, a `step_call` MATTER's travel pass calls from B12b.11 (behind `road_hazard`).
@@ -640,7 +638,7 @@ def _hungry_and_lived_in(w: "World", rid: str, seen: dict) -> bool:
     homes = seen["homes"]
     if not any(home == rid for home in homes.values()):
         return False
-    town = next((r for r in ancestry(w, rid) if r in w.rungs and w.rungs[r].kind == "settlement"), None)
+    town = world_q.settlement_over(w, rid)
     if town is None:
         return False
     if "draw" not in seen:
@@ -1125,7 +1123,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 continue
             if town not in bands:
                 bands[town] = world_q.hunger(w, town, fed_now)[0]
-            if bands[town] in NO_GROWTH_BANDS:
+            if bands[town] in HUNGRY_BANDS:
                 hungry_homes.add(home)
     # ⚠ PLAN POSITION `19d`: THE ARITHMETIC ABOVE LIVES IN ONE OWNER, `settlements.larder_draw`, which
     # `settlements.subsist` runs (E2, below); this pass derives its writes from that outcome.

@@ -663,3 +663,13 @@ def test_feed1_a_dry_season_hidden_by_its_own_harvest_is_still_counted():
     for i, (predicate, value, when) in enumerate((("stores:grain", 38, 0), ("shortfall:grain", 20, 1), ("stores:grain", 38, 1))):
         ledger.append(Claim(f"c_dry_{i}", S.REEVE, seat, predicate, value, when, "firsthand", 100, "own"))
     assert [a.payload["amount"] for a in _requisitions(w)] == [20]
+
+def test_feed1_a_lord_whose_levies_work_does_not_forget_the_need():
+    """One dear season (40 held, 60 unmet), then every season fed with 40 reported: a year on, the newest season that showed a want still sizes the levy."""
+    w = _reeve_world()
+    _tell(w, S.GRANARY, 500)
+    seat, ledger = w.offices[S.REEVE_SEAT].rung, w.persons[S.REEVE].ledger
+    said = [("stores:grain", 40, 0), ("shortfall:grain", 60, 1)] + [("stores:grain", 40, t) for t in range(1, 7)]
+    for i, (predicate, value, when) in enumerate(said):
+        ledger.append(Claim(f"c_fed_{i}", S.REEVE, seat, predicate, value, when, "firsthand", 100, "own"))
+    assert [a.payload["amount"] for a in _requisitions(w)] == [60]
