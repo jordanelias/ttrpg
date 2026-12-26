@@ -20,7 +20,7 @@ from typing import NamedTuple, Optional
 from engine.dice_engine.dice_engine import Degree, degree_from_net
 from engine.dice_engine.sigma_leverage import roll_net_continuous
 from .. import manifest
-from ..data.fixtures import ROAD_HAZARD_ON
+from ..data.fixtures import ROAD_HAZARD_ON, SITE_YIELD
 from ..data import tensions as tensions_data
 from ..data.geography import adjacent_territories
 from ..data.matrix import Step
@@ -315,6 +315,14 @@ def _wear_draw_rows(w: "World") -> Optional[tuple]:
                 f"`wear_draw` is on and the fixture `{name}` is unset", "B12a.10 / H-523",
                 needs=f"a value for `{name}` (a [CALIBRATE] row, set by B98); the control is `wear_draw: False`")
     return rows
+
+
+def _worked_wear(site, rate: int, hands: dict) -> int:
+    """TRIAL, NOT TO MERGE: the season's ordinary wear of a Site. One whose kind `site_yield` harvests wears by the share of its hands that is lacking (`world_q.labour_ratios`, the
+    ratio this season's harvest was multiplied by), so a fully worked place holds and an empty one wears at its full rate. Any other kind wears at its rate."""
+    if not SITE_YIELD.get(site.kind):
+        return rate
+    return int(rate * (1 - hands.get(site.rung, 1)) + 0.5)
 
 
 def _drawn_wear(w: "World", site_id: str, rate: int, rows: tuple, keyed) -> int:
@@ -1405,7 +1413,8 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # B12c.02: the hands ratio, ONE per rung (`world_q.labour_ratios`), read here and handed down unchanged; `()` at `labour_mode: off`, which
     # `settlements.produce` reads as 1. It is read AFTER this season's body pass above, so a cohort that starved to its death this MATTER does not
     # work this MATTER's yield, and a body it lost counts at what it was left.
-    prod = _step_call(PRODUCE)(world_q.produce_input(w, scale_, factor, produced_on, world_q.labour_ratios(w)))
+    hands = world_q.labour_ratios(w)
+    prod = _step_call(PRODUCE)(world_q.produce_input(w, scale_, factor, produced_on, hands))
     yielded = {row.rung: (dict(row.produced), dict(row.credited)) for row in prod.rows}
 
     for rid in sorted(w.rungs):
@@ -1571,7 +1580,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
         before = s.condition
         # NO SILENT DEFAULT -- unregistered kind raises. Plus the coupling's pull: ONE wear write, so
         # one `condition.worn` and one crossing check per Site whatever moved it.
-        wear = w.fixtures.wear(s.kind) + pull.get(s.id, 0)
+        wear = _worked_wear(s, w.fixtures.wear(s.kind), dict(hands)) + pull.get(s.id, 0)
         # B12a.10: `wear` above stays the ELIGIBILITY (the check below) and the control's value; under `wear_draw` it is the RATE the band picks
         # from, so a drawn 0 (Overwhelming, or half of 1) is the same unwritten Site as a wear of 0 (`H-135`), and the crossing below stays a
         # comparison on the drawn condition.
