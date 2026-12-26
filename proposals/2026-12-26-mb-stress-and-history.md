@@ -1,6 +1,6 @@
 # Mass battle: stress test and historical cases
 
-## Status: PROPOSED (2026-12-26, lane MB). A test plan and, below section 6, its results. Reference only: it resolves nothing at runtime and changes no game behaviour.
+## Status: PROPOSED (2026-12-26, lane MB). A test plan and, in section 6, its results. Reference only: it resolves nothing at runtime. The two count fixes it reports (6.4) ship with it.
 
 ## 0. The request (Jordan, 2026-12-26)
 
