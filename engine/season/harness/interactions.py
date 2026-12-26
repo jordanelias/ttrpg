@@ -13,7 +13,8 @@ remains because the hook is handed the ranking and not the View or the scenes pa
 question list off the View, the acts the chooser returned off its scenes, and a row for a person with no question (the
 hook does not fire for one). Whether the table IS the chooser's is still checked for MEMBERSHIP, not assumed: every act the
 chooser returned must match a candidate of its table by its minted id (`table_check`), and `test_interactions_log.py`
-asserts zero misses. The candidate table is in the chooser's own SCORE ORDER (`score_rank` is the row's index).
+asserts zero misses. ONE act stands outside the table by rule and is counted apart (`to_court`): the road to a court the person is called to and must set out for now, which the chooser puts before what it ranked
+and weighs by nothing (`choose.road_to_court`, v17 M.D6). The candidate table is in the chooser's own SCORE ORDER (`score_rank` is the row's index).
 `World.content_hash()` with the observer on equals the hash with it off (same test).
 
 ROWS (JSONL, one object per line, `kind` first):
@@ -248,14 +249,19 @@ def run(seed: int, seasons: int, acquaintances: bool = True, observe: bool = Tru
     fx = w.fixtures
     axis = fx.get("refusal_axis")
     delibs: list = []
-    by_act: dict = {}                      # id(Act) -> (deliberation index, candidate index)
-    held: list = []                        # keeps every returned Act alive, so `id()` stays unique
+    by_act: dict = {}                      # id(Act.payload) -> (deliberation index, candidate index): a meeting put off holds COPIES of the acts chosen, minted again on its day, and a copy keeps the payload
+    held: list = []                        # keeps every returned Act's payload alive, so `id()` stays unique
     season_no = [0]
     names = {pid: p.name for pid, p in w.persons.items()}     # every Person seen; grows at each deliberation
 
     def watched(p, v, s, ask_budget):
         heard.clear()
-        scenes = real(p, v, s, ask_budget)
+        allowed: list = []
+
+        def asked():
+            allowed.append(ask_budget())
+            return allowed[-1]
+        scenes = real(p, v, s, asked)
         for pid, x in w.persons.items():
             names.setdefault(pid, x.name)
         q = getattr(v, "question", None)
@@ -288,16 +294,21 @@ def run(seed: int, seasons: int, acquaintances: bool = True, observe: bool = Tru
         minted = {mint(p.id, c.verb, act_key(c.verb, c.subject, c.operands)): k for k, c in enumerate(cands)}
         returned = [a for sc in scenes for a in sc.acts]
         chosen = {}
-        missed = 0
+        court = next((getattr(a, "court", None) for a in allowed), None)
+        road = {mint(p.id, c.verb, act_key(c.verb, c.subject, c.operands)) for c in CH.road_to_court([], court)}
+        missed = to_court = 0
         for a in returned:
             k = minted.get(a.id)
             if k is None:
-                missed += 1
+                if a.id in road:
+                    to_court += 1
+                else:
+                    missed += 1
                 continue
             chosen[k] = a.id
-            by_act[id(a)] = (row["i"], k)
-            held.append(a)
-        row["table_check"] = {"returned_acts": len(returned), "unmatched": missed}
+            by_act[id(a.payload)] = (row["i"], k)
+            held.append(a.payload)
+        row["table_check"] = {"returned_acts": len(returned), "unmatched": missed, "to_court": to_court}
         for k, (c, t) in enumerate(zip(cands, terms)):
             ops = c.operands or {}
             row["candidates"].append({
@@ -340,7 +351,7 @@ def act_rows(w, d, seasons: int, delibs: list, by_act: dict, names: dict) -> lis
     out = []
     for a, made, refused in corpus_run.attempts(w, seasons):
         for t, roles in person_targets(names, a.actor, a.payload).items():
-            src = by_act.get(id(a))
+            src = by_act.get(id(a.payload))
             dl = delibs[src[0]] if src else None
             cand = dl["candidates"][src[1]] if src else None
             q = dl["question"] if dl else None

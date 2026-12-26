@@ -4406,13 +4406,16 @@ def _war_territories(w: World, kinds: tuple) -> frozenset:
     return frozenset(out)
 
 
+def _towns_of(w: World, rid: Optional[str]) -> list:
+    """The places a road to `rid` may end: itself where it is a town or in one, else each town of that land; itself for a land with none, and for no place."""
+    if rid is None or settlement_at(w, rid) is not None:
+        return [rid]
+    return sorted(r for r in _subtree(w, rid) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND) or [rid]
+
+
 def _army_roads(w: World, a: Optional[str], b: str) -> list:
     """`(days, from, to)` of each open road an army may take from `a` to `b`, one for each pair of their towns."""
-    def towns(rid):
-        if rid is None or settlement_at(w, rid) is not None:
-            return [rid]
-        return sorted(r for r in _subtree(w, rid) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND) or [rid]
-    return [(n, x, y) for x in towns(a) for y in towns(b) if (n := road_days(w, x, y, "army")) is not None]
+    return [(n, x, y) for x in _towns_of(w, a) for y in _towns_of(w, b) if (n := road_days(w, x, y, "army")) is not None]
 
 
 def closed_uses(w: World, rung_id: str) -> dict:
@@ -5271,6 +5274,13 @@ def called_to(w: World, venue: Optional[str]) -> list[str]:
     return list(dict.fromkeys([*judging_set(w, venue), *waiting]))
 
 
+def road_to_sitting(w: World, at: Optional[str], venue: Optional[str]) -> tuple:
+    """`(days, town)`: THE ROAD FROM `at` TO A COURT AT `venue`. A court of a wider place hears whoever stands anywhere in it (`in_court`), and nobody rides to a territory or a duchy itself (`arrival_only`): he goes
+    to the nearest of its towns by days, then by id. `days` is `None` where every road is blocked."""
+    roads = [(n, town) for town in _towns_of(w, venue) if (n := road_days(w, at, town)) is not None] if at is not None else []
+    return min(roads, default=(None, venue))
+
+
 def earliest_sitting(w: World, caller: str, venue: Optional[str], now: tuple, called: list) -> tuple:
     """THE EARLIEST LAWFUL DAY of a court `caller` calls at `venue` on `now`: for each one called, the day the summons is with him, then the opening of the next stretch, when he next
     chooses, then his road; the latest of these. Whoever is on a road, held, or at long work somewhere else is called and not waited for. The caller is reckoned as one who has heard."""
@@ -5281,7 +5291,7 @@ def earliest_sitting(w: World, caller: str, venue: Optional[str], now: tuple, ca
         at = place_of(w, pid) if p is not None else None
         if at is None or in_custody(p.tenures) or (pid != caller and (u := at_work(w, p)) is not None and not in_court(w, pid, venue)):
             continue
-        rides, goes = road_days(w, here, at, "rider"), 0 if in_court(w, pid, venue) else road_days(w, at, venue)
+        rides, goes = road_days(w, here, at, "rider"), 0 if in_court(w, pid, venue) else road_to_sitting(w, at, venue)[0]
         if rides is None or goes is None:
             continue                                        # no road brings him
         ready.append(day_after(fx, next_opening(fx, day_after(fx, now, rides)), goes))
@@ -5317,7 +5327,7 @@ def courts_of(w: World, p: Person, now: Optional[tuple] = None) -> list[tuple]:
         elif in_court(w, p.id, venue):
             comes = True
         else:
-            road = road_days(w, at, venue) if at is not None else None
+            road = road_to_sitting(w, at, venue)[0]
             sets_out = first_free(fx, taken, _last_opening(w, now, road, when), 1) if road is not None else None
             back = min((day for day in taken if day > when), default=None)          # what he has promised already is here, and he must be back for it
             comes = (sets_out is not None and at_work(w, p) is None and day_after(fx, sets_out, road) <= when and not any(sets_out <= day <= when for day in taken)
@@ -5337,14 +5347,15 @@ def _last_opening(w: World, now: tuple, road: int, when: tuple) -> tuple:
 
 
 def leaves_for_court(w: World, p: Person, courts: list) -> Optional[str]:
-    """The venue `p` must set out for in this stretch, or arrive too late if he waits for the next; `None` where he need not."""
+    """The town `p` must set out for in this stretch to be at a court (`road_to_sitting`), or arrive too late if he waits for the next; `None` where he need not."""
     now = opening(w)
     for did, when in courts:
         venue = w.dates[did]["venue"]
         if p.under_way is not None or in_court(w, p.id, venue):
             continue
-        if _last_opening(w, now, road_days(w, place_of(w, p.id), venue), when) == now:
-            return venue
+        road, town = road_to_sitting(w, place_of(w, p.id), venue)
+        if _last_opening(w, now, road, when) == now:
+            return town
     return None
 
 

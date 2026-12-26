@@ -251,10 +251,10 @@ def test_two_courts_of_one_seat_and_place_are_two(monkeypatch):
     assert [x["due_day"] for x in w.dates.values()] == [40, 60]
 
 
-@pytest.mark.parametrize("seated", [False, True])
-def test_a_judge_far_off_rides_to_the_court_he_is_called_to_and_judges_the_day_he_arrives(monkeypatch, seated):
+@pytest.mark.parametrize("seated,land", [(False, False), (True, False), (False, True)])
+def test_a_judge_far_off_rides_to_the_court_he_is_called_to_and_judges_the_day_he_arrives(monkeypatch, seated, land):
     """The chooser's own part: the road to the court comes before anything he would rather do, and what he will do at it is chosen from the road. A player in his seat who takes the
-    whole offer does the same, having been shown the road first."""
+    whole offer does the same, having been shown the road first. `land`: the court is the territory's that holds the town, which nobody can ride to; he rides to the town."""
     from ..boot.chooser import chooser
     from ..harness.play_surface import seen_at
     from ..boot.chooser import seat_space
@@ -264,6 +264,11 @@ def test_a_judge_far_off_rides_to_the_court_he_is_called_to_and_judges_the_day_h
     _seat_a_judge(w, OUTSIDER)
     _stands(w, OUTSIDER, ELSEWHERE)
     _knows(w, OUTSIDER, PARTY)
+    if land:
+        w.rungs["T"] = Rung("T", "territory")
+        next(t for t in w.tenures if t.subject == VENUE and t.kind == "contain").object = "T"
+        w.add_tenure(Tenure("t_land", "T", "D", "contain", since=0))
+        w.discard_caches()
     verbs, shown = frozenset({"move", "determine"}), []
 
     def whole(sheet):
@@ -274,7 +279,7 @@ def test_a_judge_far_off_rides_to_the_court_he_is_called_to_and_judges_the_day_h
 
     def choose(p, v, s, ask):
         if p.id == DUKE:
-            return [_act("cv", "convene", subject=VENUE)] if d.day == 1 else []
+            return [_act("cv", "convene", subject="T" if land else VENUE)] if d.day == 1 else []
         if p.id != OUTSIDER or d.day < 19:
             return []
         out = real(p, v, s, ask)

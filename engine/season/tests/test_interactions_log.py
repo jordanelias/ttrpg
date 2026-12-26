@@ -120,8 +120,14 @@ def test_the_re_read_table_is_the_choosers(season_one):
     delib = [r for r in rows if r["kind"] == "deliberation" and r["table_check"]]
     assert sum(r["table_check"]["returned_acts"] for r in delib) > 0
     assert sum(r["table_check"]["unmatched"] for r in delib) == 0
+    # v17 M.D6: the one act the chooser returns that it did not rank: the road to a court the person is called to. Some are, in these two seasons, and nobody's deliberation holds two.
+    roads = [r["table_check"]["to_court"] for r in delib]
+    assert sum(roads) >= 1 and max(roads) == 1
     acts = [r for r in rows if r["kind"] == "act"]
     assert acts and all(r["deliberation"] is not None for r in acts)
+    # each is traced to a deliberation of the person who did it and to a candidate of that verb which he chose, an act of a meeting put off to a later day among them
+    chose = {r["i"]: r["actor"] for r in delib}
+    assert all(chose[r["deliberation"]] == r["actor"] and r["candidate"]["chosen"] and r["candidate"]["verb"] == r["verb"] for r in acts)
 
 
 def test_the_logged_scores_are_the_choosers_own_and_carry_the_believed_odds_factor(monkeypatch):
