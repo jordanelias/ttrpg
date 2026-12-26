@@ -109,6 +109,7 @@ def _season_rolls(monkeypatch, seed) -> tuple:
 # [ASSUMPTION; medium; Jordan to correct; revert: seed 9, with R04.c6/2's content undone.]
 # AT THE R04.c5 MERGE WITH MAIN (both re-picks above, one tree): THE SWEEP, this test's own body, seeds 0 to 17, `PYTHONHASHSEED=0`, run once and not kept, holds at 0, 1, 2, 3, 11, 15
 # and 17; main's [0, 2] holds under the merged tree and is kept. A selected-seed existence claim, not a rate.
+@pytest.mark.stretches(3)
 @pytest.mark.parametrize("seed", [0, 2])
 def test_falsifier_every_season_roll_reads_pool_8_against_ob_1_unless_an_authored_holder_is_party(seed, monkeypatch):
     """BA1.99 re-point (was: every roll reads pool 8 against Ob 1.0). On the world with no attribute seated (B11 lane A's persons-hold-scores
