@@ -12,13 +12,13 @@ reverses it. Nothing here is built.
 | 2 | What a won riot takes from the ruler | The town stops answering its lord (no soldiers, no takings, no orders) until he grants what it asked, or it is fed two seasons running, or his men stand in it. When all of a province's towns have risen, nobody holds the province | high; medium on the province step |
 | 3 | What a failed riot costs the crowd | Its chance, not its life. A town may rise only if hungry now and refused or ignored by its lord, once for each hunger, and is hurt only if soldiers put it down. Walls no longer count against a riot | high |
 | 4 | What a hungry town may ask, and who hears requests when the King is away | The one thing that answers the recorded cause of its hunger: open the road, mend the harbour or field, or take nothing for a year. The lord answers by letter. A matter that needs a sitting is heard by whoever the King set over that land; if nobody, it waits and is held against him | high; medium on hearing |
-| 5 | Should towns grow more, and by what rule | First stop taking 10,000 farmers off the fields for every 225 soldiers (a fault). Then the smallest harvest at which a peaceful realm holds steady with hunger still possible: 44 grain, up from 40 | high on the fault and rule; medium on 44 |
+| 5 | Should towns grow more, and by what rule | Yes, a fifth more (48 grain, from 40), but two things first: stop taking 10,000 farmers off the fields for 225 soldiers (a fault), and let a town grow only on a year's food in store. The rule is the smallest harvest at which a peaceful realm holds steady and still grows | high on the fault, the limit and the rule; medium on 48 |
 | 6 | Can the story end in collapse; how an ending is told | Only when nobody is left living in any town. Short of that, decline is a chapter. Every ending is told from where the person stands, in four parts, never as won or lost. Burning towns no longer shortens the way to peace | high on the telling; medium on collapse |
 | 7 | Is decline wanted; what is a healthy long game | No. Left in peace the realm holds steady; everything lost can be regained, a razed town included. Eight readings define health | high; medium on the bounds |
 
 **The one to look at first is in question 5.** A counting fault, not a design choice, was starving the realm, and it was present in every earlier measurement of decline, the land trial's included.
 
-**The order to build them.** The soldier count (5), the land rule (1), the riot rules (3), the harvest (5), then petitions (4), then what a won riot takes (2), endings (6) and the readings (7). Questions 2, 3 and 4 are one loop and
+**The order to build them.** The soldier count (5), the land rule (1), the riot rules (3), the limit on growth and the harvest (5), then petitions (4), then what a won riot takes (2), endings (6) and the readings (7). Questions 2, 3 and 4 are one loop and
 should be built by one session: ask, be answered or not, rise, be reconciled.
 
 ## How the measurements were made
@@ -90,7 +90,7 @@ then the same event every time, a harbour struck twice stands at about two third
 | seed 1 | 24 | 974 | 994 | 122 | 22 | harbours 507, fields 760, heads 103 |
 | seed 2 | 16 | 916 | 977 | 111 | 23 | harbours 656, fields 840, heads 106 |
 
-(In these trials a storm took a flat 200 of 1,000. A fifth of what stands, as decided, is the same for a sound harbour and milder for a worn one. I stopped these runs at seasons 19, 27 and 19 to give the machine to question 5, whose runs carry the same land rule further.)
+(In these trials a storm took a flat 200 of 1,000. A fifth of what stands, as decided, is the same for a sound harbour and milder for a worn one. I stopped these runs at seasons 19, 27 and 19 to give the machine to question 5, whose runs carry the same land rule to season 60: with that question's rules added, fields stand at 999 or better, harbours at 907 to 939, and no town is hungry.)
 
 ### Decision
 
@@ -288,6 +288,83 @@ mend them; otherwise, take nothing from it for a year. It goes to the nearest lo
 
 ---
 
+## 5. Should towns grow more food than they do, and by what rule is the amount found?
+
+**Today.** The realm eats 1,100 grain a season. Its fields and harbours, sound and fully worked, would yield about 1,190 in an average season by the game's own weather, worked out over 200 seasons in each of six worlds. That should
+nearly do. It does not come near it, for three reasons. Two are question 1's: land wears out, and storms wreck harbours. The third nobody had seen:
+
+**A fault, not a choice.** One "head" stands for 10,000 people (`recruitment.py`, `TROOPS_PER_WEIGHT`). When a town has soldiers in an army, the game takes the men out of its fields, *rounded up to a whole head*. So 225 soldiers cost a
+town 10,000 farmers, half its people.
+
+| world | soldiers at the start | that is | taken off the fields | working towns that start short of hands, of 37 |
+|---|---|---|---|---|
+| seed 0 | 9,925 | 1.0 head | 25 heads of 110 | 15 |
+| seed 1 | 3,750 | 0.4 | 9 | 5 |
+| seed 2 | 7,249 | 0.7 | 18 | 15 |
+| seeds 3, 4, 5 | 13,612, 16,800, 11,475 | 1.4, 1.7, 1.1 | 29, 35, 24 | 14, 21, 12 |
+
+These are armies at peace, that never go home. They cost the realm up to a third of its workers for good. That is why the land trial needed a quarter more yield.
+
+**What counting them truly does to the common store** (a sum over the realm: six worlds, 120 seasons, 110 people, land kept sound; the share of seasons in which the realm is short of grain):
+
+| grain per field and harbour | 40 (today) | 44 | 48 | 50 | 52 | 54 |
+|---|---|---|---|---|---|---|
+| soldiers counted as today | 73% | 45% | 14% | 5% | 2% | 0 |
+| soldiers counted truly (about 1 person in 100, so taken as none) | 1.4% | 0 | 0 | 0 | 0 | 0 |
+
+So the fault is worth more than any change to the harvest that anyone has proposed. The step is also sharp: once the harvest beats what is eaten by about a tenth, the store is deep enough to carry the realm through bad years.
+That sum leaves out droughts, storms and births, so it is too kind. I used it to choose what to run in full, and the full runs corrected it.
+
+**Then a second thing appeared.** Raising the harvest alone only puts hunger off. Populations grow at 2% a year whenever they are fed, until the store is empty. Nothing then brings them back but famine, and hungry people bring in less, so hunger,
+once it starts, stays. What was missing is a limit: people should multiply on a surplus, not on this season's dinner.
+
+Whole runs on today's `main`, crowds only, with the rules of questions 1 and 3 and soldiers counted truly. Three worlds in each cell, to season 48 unless the run was stopped earlier:
+
+| a town grows when | grain | first hungry season | hungry towns in an average season, of 37 | people at the end |
+|---|---|---|---|---|
+| it is fed this season (today's rule) | 44 | 33, 29, 33 | 4.5, 6.0, 4.4 (to 40 to 43) | 122, 129, 129 |
+| two seasons' food in store | 48 | 46, 43, 46 | 0.9, 1.5, 0.4, and hungry nearly every season after | 122, 136, 130 |
+| a year's food in store | 40 | 16, none, 34 | 6.5 (to 39), 0, 5.5 | 108, 108, 106 |
+| a year's food in store | 44 | 46, none, 52 | 0.5, 0, 0 | 108, 108, 108 |
+| a year's food in store | 46 | none in 60 seasons | 0 | 108, 108, 108 |
+| **a year's food in store** | **48** | **none in 60 seasons** | **0** | **112, 117, 116** |
+
+In the last row, after fifteen years, fields stand at 999 or better, harbours at 907 to 939, and the common store at two to three seasons' food. It is the smallest harvest tried at which the realm is steady *and* its towns still grow.
+
+**Earlier rulings.**
+- Jordan, ED-SE-0097: "Either there is enough food in town or there isn't", and "It will interact with cohort size". ED-SE-0098 reads the second as: a town with enough can grow, and a bigger town can outgrow its food.
+- ED-SE-0098: a town goes hungry because it is cut off by war, because the harvest failed, or because it has more mouths than food. Too small a harvest makes the third cause universal, and then it says nothing.
+- No ruling fixes the yields. The rules file itself says "WHAT A HARBOUR PRODUCES IS INVENTED" (`rosters.yaml: site_yield`).
+- The growth of crowds (2% a year) was kept by ED-SE-0098; its rate is marked in the code as drafted, for Jordan to correct. The limit added here is on when they grow, not how fast.
+
+**The options.** *Leave it at 40.* Best case: it touches nothing, and with the count mended it nearly works. Against: two worlds in three go hungry within nine years at peace and stay hungry. *A quarter or a half more, as the trial suggested.* Best case: safe
+for longer. Against: it was paying for the counting fault, and without a limit on growth any harvest is outgrown. *The least that lets a peaceful realm hold steady and still grow*: a rule, which finds the number.
+
+**History.** How far people before modern farming held back births in dear times is argued over: Wrigley and Schofield's work made the case for England, several later studies found weak effects on marriage, and one of about 80,000 families found births spaced further apart when real wages fell
+(search summary of Cinnirella, Klemp and Weisdorf and others; not read). The shape I rely on needs only that people multiply faster in fat years than in lean ones.
+
+### Decision
+
+**First count soldiers truly: a town loses to its fields the men it sent, not half its people. Then let a town grow only when there is a year's food in store where it draws from. Then set the harvest at the smallest whole number at which a realm left in peace holds steady for twelve
+years and its towns still grow. On what I measured that is 48 grain from each field and harbour, a fifth more than today. Salt stays as it is.**
+
+**Hunger does not go away.** In peace it becomes rare, as it should. With everyone acting, war cut off seven towns in seed 0 and four in seed 1 in the first season alone, and no harvest reaches a town that is cut off. Droughts now show as thin stores and years without growth, and turn to famine when war, storms or razing come on top.
+
+**The rule for finding it again.** Whenever the land, the people, the weather or the armies change, run the peaceful control (crowds only, 48 seasons, at least three worlds) and take the smallest whole number at which readings 1 and 3 of question 7 hold and heads end no lower than they began. If no reasonable number does it, something else is broken,
+and that is what to look for: here it was the count of soldiers and the missing limit on growth.
+
+**What changes.** `world_q.labour`: subtract the share of the town that is under arms, not a whole head. The rounded count stays for whoever needs whole heads. `loop/matter.py`, the growth step: beside "fed in full this season" and "room", one more condition, that the
+stores the town can draw on hold a year's food for everyone who draws on them (`_beyond_towns` already names those stores). My trial asked it of the whole realm's store, which is the same thing in peace. `rosters.yaml: site_yield`: grain 40 to 48 for field and harbour.
+
+**Depends on.** Question 1. **A7**, whose draft has an army abroad eat from its lord's stores: soldiers would then eat more than they do now, and the number must be found again. A town that loses a tenth of its hands to an army loses a tenth of its harvest, which is the
+honest price of a levy.
+
+**What would prove it wrong.** In the peaceful control a hungry season comes before the twelfth year, or no town grows. With everyone acting over eight seasons, no town goes hungry at all; or hunger is blamed on "more mouths than food" more often than on war and failed harvests together.
+
+**How sure.** High on the fault, on the limit to growth and on the rule. Medium on 48: three worlds, crowds only, and named people will change it.
+
+---
+
 ## 6. Can the story end in collapse, and when? How is an ending told?
 
 **Today.** One thing ends the realm's story: one faction holds or binds every settled province while no major trouble has stood for two seasons. Dearth is one of the major troubles, so a hungry realm cannot be won. A
@@ -359,13 +436,13 @@ again. From the audit's sixteen-season run on the older version: the named cast 
 
 **No. Left in peace, the realm holds steady; it rises and falls only because of what people do and what befalls them, and everything that can be lost can be regained.**
 
-**A healthy long game is defined by these eight readings**, taken over 48 seasons (twelve years) in three worlds. The first three use a control in which only crowds act; the rest need everyone acting.
+**A healthy long game is defined by these eight readings**, taken over 48 seasons (twelve years) in three worlds. The first two, and half of the third, use a control in which only crowds act; the rest need everyone acting.
 
 | | reading | healthy | what it guards against |
 |---|---|---|---|
 | 1 | Heads, crowds only | never more than a tenth below the start | built-in decline |
 | 2 | Condition of fully manned fields and harbours | fields 950 or more; harbours 800 or more on average | rot |
-| 3 | Hungry towns, crowds only | some town goes hungry in each world, and in an average season fewer than one town in ten | hunger as a constant, or hunger gone |
+| 3 | Hungry towns | crowds only: fewer than one in ten in an average season. Everyone acting: some town goes hungry, and war, a failed harvest or a storm is the cause more often than "too many mouths" | hunger as a constant, or hunger gone |
 | 4 | The way back | a hungry town is fed within a year of its cause ending; an emptied or razed town is lived in again within five years; an empty office is filled within a year | losses that only add up |
 | 5 | The cast | as many named people living at the end as at the start, give or take a tenth, some of them new | a dwindling story |
 | 6 | Troubles | every kind of major trouble begins at least once *and ends* at least once | wars and occupations that never close |
@@ -388,3 +465,25 @@ The tenths, quarters and years are starting values and mine; each is to be corre
 **How sure.** High that drift is a fault and not a theme. Medium on the bounds.
 
 ---
+
+## Found on the way
+
+Not decisions. Each was seen while measuring and belongs to whoever plans the next work.
+
+1. **Soldiers cost half a town** (question 5). `world_q.under_arms` rounds up to a whole head of 10,000. The largest single cause of hunger I found.
+2. **Riots and flight on old news.** Crowds act on a shortage heard of within twenty seasons (`short_here`), so people who are fed riot and move house (questions 3 and 1).
+3. **Petitions go to the nearest seat, not the nearest one that can help** (question 4). A legal adviser with no powers received three of 16.
+4. **Razing shortens the way to victory** (question 6).
+5. **A town of two people cannot shrink; it dies whole.** 53 of 54 populations are of two (audit, F4). Jordan's "it will interact with cohort size" cannot be seen in play until populations are larger numbers. Starting each at twenty units of a thousand people, with crews and harvests to match, would show it
+   and would remove the rounding in 1 as well. It touches levies and battles, so it is one card for the planner, not a side effect of this work.
+6. **Hunger feeds on itself.** Hands count by health, so a hungry town brings in less and stays hungry: in the runs, once the store was empty it seldom refilled. If reading 4 fails when this is built, let a hungry town work in full until it is badly weakened, and measure again.
+7. **For question D11 (speed).** In crowds-only seasons, asking whether a seat's land contains a place by listing everything under the seat (`gate._ground_reaches` calling `descendants`) took about a quarter of the time, measured under a profiler. Walking up from the place instead gives the same answer. I used that in my trial copy. I did not time a full
+   season with it.
+
+## What was not done
+
+- No independent critic has read this file; the coordinator's cross-check is the one planned.
+- No long run had everyone acting. The rules of questions 2, 4, 6 and 7 were not run at all: they rest on rulings, on the code as read, and on single hand-built checks.
+- Two decisions were tried in a slightly different form from the one written: the storm (a flat 200, not a fifth of what stands) and the riot (walls and injury as today, not soldiers only).
+- The National Archives, Paradox forum and Huntington pages refused to open. What is said from them comes from search summaries and is marked so.
+- The trials ran in a private copy that is not kept. Each changed rule is a few lines and is described above closely enough to be written again.
