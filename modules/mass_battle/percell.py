@@ -1,14 +1,15 @@
 """modules.mass_battle.percell — per-file stamina/depth ledger, casualty distribution, fatigue,
 envelopment-sigma, defender depth, stamina. Behaviour-frozen P-A extract.
-Depends on config + geometry.
+Depends on config + geometry, and on the troop file's reader for what a body's loadout costs it (`carry_fatigue`).
 
 A FILE is nominal ("the grid is nominal", Jordan): the cells of one unit that share the label column `orig_c` of the starting formation.
 The ledger is keyed by `(slot, orig_c)` (`file_key`), the unit's place in its army and the file's label, so a file's stamina belongs to
 its men wherever they stand; no block is keyed by a position."""
 from modules.mass_battle.config import *
 from modules.mass_battle.geometry import *
+from modules.mass_battle.troop_types.table import carry_factors_of
 
-__all__ = ['ADJACENT_FILE', '_erode_cell_morale_from_damage', '_apply_with_spill', '_ColBlock', 'build_column_grid', '_engaged_cols', '_engaged_cells', 'slot_of', 'distribute_casualties', 'distribute_casualties_cellwise', 'sync_col_grid', 'column_stamina_share', 'column_exhausted', '_defender_depth', 'update_stamina', 'apply_to_subunit', 'file_key', 'file_keys']
+__all__ = ['ADJACENT_FILE', 'carry_fatigue', '_erode_cell_morale_from_damage', '_apply_with_spill', '_ColBlock', 'build_column_grid', '_engaged_cols', '_engaged_cells', 'slot_of', 'distribute_casualties', 'distribute_casualties_cellwise', 'sync_col_grid', 'column_stamina_share', 'column_exhausted', '_defender_depth', 'update_stamina', 'apply_to_subunit', 'file_key', 'file_keys']
 
 class _ColBlock:
     """One file of a unit's formation: a depleting troop density + stamina + depth (live rank count). `col` is the file's key
@@ -32,6 +33,12 @@ class _ColBlock:
 def file_key(slot, cid):
     """The ledger key of the file cell `cid` stands in: `(slot, orig_c)`, `slot` its unit's place in the army's `units`."""
     return (slot, cid[1])
+
+
+def carry_fatigue(unit, block):
+    """How much faster the men of the column block `block` tire, and how much more slowly they rest, for what they carry (`table.carry_factors_of`: 1.0 for men strong enough for all of it)."""
+    atom = unit.units[block.col[0]]                      # a file's key is `(slot, orig_c)` (`file_key`)
+    return carry_factors_of(atom.troop_type, atom.in_hand)[0]
 
 
 def slot_of(unit, atom):
@@ -325,11 +332,11 @@ def update_stamina(unit, pairs):
         if not b.alive():
             continue
         if b.col in eng:
-            drain = scale.get(b.col, 1.0) * MB_STAMINA_DRAIN / (1.0 + MB_DEPTH_ROTATE * (b.depth - 1))  # deeper -> slower drain
+            drain = scale.get(b.col, 1.0) * MB_STAMINA_DRAIN * carry_fatigue(unit, b) / (1.0 + MB_DEPTH_ROTATE * (b.depth - 1))  # deeper -> slower drain; loaded -> faster
             b.stamina = max(0.0, b.stamina - drain)
         else:
             # Only GENUINE reserves recover: a file with no live cell beside an engaged cell across the line (truly behind the
             # fighting), and only while battle is joined. A front-line file momentarily out of this tick's contact set is NOT a
             # reserve and must not spuriously heal (which masked front fatigue). Beside = within ADJACENT_FILE pitches, on live floats.
             if joined and not any(abs(c - ec) < ADJACENT_FILE for c in lateral.get(b.col, ()) for ec in eng_lateral):
-                b.stamina = min(float(STAMINA_MAX), b.stamina + MB_STAMINA_REST)
+                b.stamina = min(float(STAMINA_MAX), b.stamina + MB_STAMINA_REST / carry_fatigue(unit, b))

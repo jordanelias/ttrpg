@@ -2340,6 +2340,7 @@ _check_dominance_kinds(DOMINANCE_KINDS, DEED_KINDS)
 # (`concluded:<deed kind>`, `loop/witness.py`). `CONCLUDING_VERBS` is read off the table, no verb listed: the rows that report the kind. Refused at import when
 # no row does, so a deposit nothing forms an act for cannot read as built.
 CONCLUSION_KIND, CONCLUDED_KEY, CONCLUDED_STEM = "conclusion.reached", "concluded", "concluded"
+WISH_STEM = "ought"      # v17 NEWS/2: the predicate stem of a wish heard, `ought:<what should be>` (written by `loop/witness.py`, never a fact to `person_q.believes`)
 # B11.75 (`19_LACUNA` R-19-04): WHICH SUSPECT IS A CHOICE. Where his ledger names several doers of a deed on one subject, `opening_set` forms one `reconstruct` Candidate per
 # `(deed kind, doer)`, each carrying its own `concluded` triple, the claims that name him (`CITES_KEY`) and this key -- its place among them -- so the acts' ids differ
 # (`choice_values`: `concluded` is a choice only where fanned, as `said` is); `decision/choose.py::settle_conclusions` keeps one, drawn by support.

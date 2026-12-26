@@ -2504,14 +2504,16 @@ _NEVER_PREDICATES, _NEVER_STEMS, _NEVER_OWN = _load_never_news(NEVER_NEWS, _verb
 
 
 def _is_news(c) -> bool:
-    """v17 NEWS/2: MAY THE CLAIM BE PASSED ON AS NEWS. `doer` is stamped only where the holder did the deed, so `_NEVER_OWN` reads his own failures."""
-    return not (c.predicate in _NEVER_PREDICATES or str(c.predicate).partition(":")[0] in _NEVER_STEMS
-                or (c.predicate in _NEVER_OWN and c.doer is not None and c.doer == c.holder))
+    """v17 NEWS/2: MAY THE CLAIM BE PASSED ON AS NEWS. `doer` is stamped only where the holder did the deed, so `_NEVER_OWN` reads his own failures. That a thing exists is no news;
+    that it is no more (`exists:<kind>` 0) is, unless his own act read it: a refused act leaves its doer the same cell (`exists:DocketItem` 0, `exists:petition` 0), and nothing ended."""
+    own = c.doer is not None and c.doer == c.holder
+    return not (c.predicate in _NEVER_PREDICATES or ((c.value or own) and str(c.predicate).partition(":")[0] in _NEVER_STEMS)
+                or (c.predicate in _NEVER_OWN and own))
 
 
 def _names_a_person(c) -> bool:
-    """A conclusion (`concluded:<deed kind>`) that states who did it."""
-    return str(c.predicate).partition(":")[0] == _verbs.CONCLUDED_STEM and isinstance(c.value, str)
+    """A conclusion (`concluded:<deed kind>`), his own or one he was told, that states who did it -- unless it names himself: an accused man does not lead with the charge."""
+    return str(c.predicate).partition(":")[0] == _verbs.CONCLUDED_STEM and isinstance(c.value, str) and c.value != c.holder
 
 
 def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 0, weigh=None, news: bool = True) -> "Said | None":
@@ -2547,7 +2549,7 @@ def said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: int = 
     the newest thing he holds (decided at B09.07, `16_PESSIMIST_SC_B`).
 
     ⚠ v17 NEWS/2: WHAT IS NEVER NEWS (`rosters.yaml: said_slants` `never_news:`, `_is_news`) leaves the pool AFTER the subject's deeds join it whenever anything else is there, and a
-    conclusion that names a person is then picked before anything else, at every arm. `news=False` (a lie's pick, and a reading of what he knows) keeps the whole pool.
+    conclusion that names another person is then picked before anything else, at every arm. `news=False` (a lie's pick, and a reading of what he knows) keeps the whole pool.
 
     ⚠ B11.22 (`08_FI_06` edit 2, `Fixtures.told_pairing` `on`): the pool is also the deeds `subject` DID (`attributed_deeds`: a witness asked about K can say
     `(V, person.died, True)`), and a pick of a `PAIRED_KINDS` deed carries the sighting `deed_doer` pairs it with as `Said.pairing` (`paired_sighting`) -- his own, or
@@ -2613,7 +2615,9 @@ def said_set(claims, subject, fx, teller: "Person | None" = None, *, pick=None, 
     first = picked(claims)
     if not first:
         return ()
-    out, rest, claims_said = list(first), claims, 1      # `n` counts CLAIMS; a claim may be said more than one way
+    # v17 NEWS/2: only the first pick may be what is never news (`said_of`, with nothing else to say); a further choice beside it must be news. A lie's pool is not narrowed.
+    rest = [c for c in claims if _is_news(c)] if pick is said_of else claims
+    out, claims_said = list(first), 1      # `n` counts CLAIMS; a claim may be said more than one way
     while claims_said < n:
         rest = [c for c in rest if not (c.subject == out[-1].subject and c.predicate == out[-1].predicate)]
         nxt = picked(rest)
@@ -2669,9 +2673,13 @@ def lossy_copy(value, stem: str, sel: int, band: float, spare: Optional[str] = N
                 return tuple((k, new_to if k == addressee else v) for k, v in value)
         return value
     if isinstance(value, (int, float)) and not isinstance(value, bool) and stem in _verbs.QUANTITY_STEMS:
-        after = drifted(value, band, sel)
-        return min(after, ceiling) if ceiling is not None and stem == "condition" else after
+        return _on_scale(drifted(value, band, sel), stem, ceiling)
     return value
+
+
+def _on_scale(value, stem: str, ceiling: Optional[int]):
+    """v17 NEWS/1: A SAID AMOUNT NEVER PASSES THE TOP OF ITS SCALE, whether misremembered (`lossy_copy`) or made up (`lie_said_of`). Only a condition has one (`Fixtures.condition_scale`)."""
+    return min(value, ceiling) if ceiling is not None and stem == "condition" else value
 
 
 def is_cell(c) -> bool:
@@ -2721,11 +2729,12 @@ def lie_said_of(claims, subject, fx, teller: "Person | None" = None, *, tick: in
     if isinstance(held, bool):
         falses = [not held]
     elif isinstance(held, (int, float)):
-        if said.predicate.partition(":")[0] in _verbs.QUANTITY_STEMS:
-            # an AMOUNT moves one whole step each way (v12 B11.54): `sel` 0 is upward, `sel` the step (`max_delta`) the downward selector
+        stem = said.predicate.partition(":")[0]
+        if stem in _verbs.QUANTITY_STEMS:
+            # an AMOUNT moves one whole step each way (v12 B11.54): `sel` 0 is upward, `sel` the step (`max_delta`) the downward selector; of a thing at the top of its scale only the lower is left
             band = fx.get("told_drift_band")
             step = math.ceil(band * abs(held))
-            falses = [drifted(held, band, 0, whole_band=True), drifted(held, band, step, whole_band=True)]
+            falses = [_on_scale(drifted(held, band, sel, whole_band=True), stem, fx.get("condition_scale")) for sel in (0, step)]
         else:
             # an existence reading stored as 0/1 is negated by truthiness (v12 B11.51, `16_PESSIMIST_FI_A` edit 3)
             falses = [0 if held else 1]
@@ -4047,8 +4056,8 @@ def believes(p, matter: str, fx, tick: int) -> float:
     claim he would say of `matter` (the subject), a held truth value read as `+` (`for` asserts it true) or `-`, by how sure he is NOW
     (`present_confidence / Fixtures.confidence_default`: a claim nobody refreshed fades). Only a TRUTH-VALUED claim says which side he holds (the
     pool is the ledger's `bool` claims, as `lie_said_of`'s is its cells): a witnessed sitting about the man (`sitting:*`, a number or a name) is
-    not what he believes of him, nor is a bond he holds of him (`bond:<ground>`, `True`: a relationship, `BOND_STEM`). Nothing held is 0 [ASSUMPTION: the matter's `for` side asserts its claim as held; Jordan to correct]."""
-    said = said_of([c for c in p.ledger if isinstance(c.value, bool) and not c.predicate.startswith(BOND_STEM)], matter, fx, p, tick=tick, news=False)
+    not what he believes of him, nor is a bond he holds of him (`bond:<ground>`, `True`: a relationship, `BOND_STEM`), nor a wish he heard about him (`WISH_STEM`: what ought to be is not what is). Nothing held is 0 [ASSUMPTION: the matter's `for` side asserts its claim as held; Jordan to correct]."""
+    said = said_of([c for c in p.ledger if isinstance(c.value, bool) and not c.predicate.startswith((BOND_STEM, f"{_verbs.WISH_STEM}:"))], matter, fx, p, tick=tick, news=False)
     if said is None:
         return 0.0
     sure =_clip(said.confidence / fx.get("confidence_default"), 0.0, 1.0)

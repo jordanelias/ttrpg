@@ -22,7 +22,7 @@ from engine.substrate import composition
 from ..gaps import InstrumentDefect
 from ..data.rosters import (CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
                             ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, MARGIN_ENDING, STANCE_BANDS, STANCE_DECIDED,
-                            SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND,
+                            SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, RESTRAINT_KINDS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND, collection_class,
                             require_member, require_use_site, task_share)
 
 from types import SimpleNamespace
@@ -45,7 +45,7 @@ from ..seam.wrappers.pool import faculty, pool_pair
 from ..seam.wrappers.edge import site_net_sigma
 from ..seam.wrappers.sigma import arranged_by, precedence_net, topic_of
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
-from ..queries.person_q import (stands_for, broken_by, confided_outside, conviction_after_crisis,
+from ..queries.person_q import (HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, occasioned_by, place_of, something_new
@@ -394,7 +394,7 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
     #
     # B09.12 (H-457): THE STANDING OCCASION HAS AN OPENING EVENT, AND THAT EVENT IS THE ACT'S REASON. The question's occasion
     # is still unrelated, but the vacancy, writ, wound or detention the act answers was opened by an Event the log holds: the
-    # first kind `rosters.yaml: standing_occasion_opened_by` lists for the referent's class that was WRITTEN about it
+    # latest of the kinds `rosters.yaml: standing_occasion_opened_by` lists for the referent's class that was WRITTEN about it
     # (`World.last_emission_of`, the chaining primitive MATTER's clocks use). ONE id at most, so `causes[]` does not fan; none
     # where the log holds none (a seat vacant since the build). `standing_occasion_cause` False is the control: `[]`.
     # v12 B25.03: "a plain referent" is read as WHAT THE QUESTION IS ABOUT (`Question.asked_about`), so a `Matter` the docket or
@@ -407,23 +407,35 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
 
 
 def _opening_of(w: "World", a: Act, occ, thing: str) -> list:
-    """THE EVENT THAT OPENED THE STANDING OCCASION ON `thing` -- at most one id, so `causes[]` does not fan (B09.12). Two classes are
-    asked: the first the question carries `thing` as, then the class the act's verb forms on (`referent_class`) where the question
-    carries `thing` as that too (a `Record.<kind>` row, a second stamp). One man may be carried as several things, and a class the
-    act does not answer is never asked. The first kind `rosters.yaml: standing_occasion_opened_by` lists that was written about
-    `thing` answers; `[]` where the log holds none, or `standing_occasion_cause` is off.
+    """THE EVENT THAT OPENED THE STANDING OCCASION ON `thing` -- at most one id, so `causes[]` does not fan (B09.12). The class asked is the one the act's verb
+    forms on (`referent_class`, a `Record.<kind>` row's bare `Record` too) where the question carries `thing` as that: a man may be carried as several things, and a quarrel is
+    not opened by a wound. Where it does not (a verb of no class, a thing answered through another slot), the first class it is carried as. The latest Event
+    of a kind `rosters.yaml: standing_occasion_opened_by` lists for the class answers; `[]` where the log holds none, or `standing_occasion_cause` is off.
+    What a SEAT was opened by is its vacancy, so only an act that fills one (`person_q.HOLD_OPEN_KINDS`) is prompted by it: an oath to a sitting lord is not caused by his predecessor's fall.
     THE LIMIT: the lookup is by class, not by the occasion's name, so an `arrest` on a `warrant` or a `dispatch` on an `errand` names
     that man's last `body.changed` or nothing, not the warrant or the need."""
     if not w.fixtures.get("standing_occasion_cause"):
         return []
     carried = [c for r, c in occ.classes if r == thing]
     row = VERB_TABLE.get(a.verb)
-    for cls in dict.fromkeys(carried[:1] + [c for c in carried if row is not None and c == row.referent_class]):
-        for kind in STANDING_OCCASION_OPENED_BY.get(cls, ()):
-            eid = w.last_emission_of(kind, thing, written=True)
-            if eid is not None and eid != a.id:
-                return [eid]
+    forms = (row.referent_class, collection_class(row.referent_class)) if row is not None and row.referent_class else ()
+    fills = row is not None and any(k in HOLD_OPEN_KINDS for ks in (row.emits, *row.emits_by_degree.values()) for k in ks)
+    for cls in dict.fromkeys([c for c in carried if c in forms] or carried[:1]):
+        if cls == "Office" and not fills:
+            continue
+        eid = _last_written_about(w, STANDING_OCCASION_OPENED_BY.get(cls, ()), thing)
+        if eid is not None:
+            return [eid]
     return []
+
+
+def _last_written_about(w: "World", kinds, thing: str) -> Optional[str]:
+    """THE LATEST EVENT OF ANY OF `kinds` THAT WROTE `thing`, OR THE HOLDING OF IT, OR ITS CUSTODY: a dismissal closes the `hold` on a seat and an arrest opens a restraint on a man, and each names
+    the edge's own id. A seat's prisoners are no part of its vacancy, so a restraint counts for the man under it alone. `None` where the log holds none."""
+    edges = [t.id for t in w.tenures if (t.object == thing and t.kind == "hold") or (t.subject == thing and t.kind in RESTRAINT_KINDS)]
+    ids = {w.last_emission_of(kind, s, written=True) for kind in kinds for s in (thing, *edges)} - {None}
+    return next(iter(ids)) if len(ids) == 1 else next((e.id for e in reversed(w.log) if e.id in ids), None)
+
 
 def _clause_read(a: Act, clause: str) -> Observation:
     """B25.27: THE READ A REFUSAL NAMES ITS CLAUSE BY, `(the act's subject, "clause:<name>", False)` -- the subject is the operand the act names (the actor for an act naming

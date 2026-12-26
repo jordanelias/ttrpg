@@ -44,6 +44,7 @@ from ..data.verbs import (
     CLASS_SOURCED,      # B23.17: the stamped-class occasions an unclassed row is offered on (`give` on `Held`)
     align,
 )
+from ..data.verbs import QUANTITY_STEMS, WISH_STEM       # v17 NEWS/2: what an utterance at a need can wish
 from ..data.verbs import ASKED_KIND, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND   # v12 B25.14: the topic an interview carries; the asked question's fan
 from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND   # B28.06 step 4: what ends a held challenge's liveness (`holds_own_document`)
 from ..gaps import Forbidden, Unspecified
@@ -55,7 +56,7 @@ from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, belief_contradicts, belief_denies, channel_remove,
     absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, held_against, known_persons, ledger_names, ledger_range,
     holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
-    held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
+    _is_news, held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence,
     _judgement_factor, _judgement_rows,
     BUILD_TIME_GRIEVANCE, grievance_against, named_station, office_factions, officers_named, seat_rank,      # B21d.05: the duty decline's readers
@@ -139,7 +140,7 @@ def _told_first(p: Person, hearer: "str | None", said: tuple, again: Callable, p
     stale = {c.predicate for c in pool if c.subject == subject and known(c)}
     if not any(x.predicate in stale for x in said):
         return said
-    fresh = tuple(x for x in again([c for c in pool if not known(c)]) if x.predicate != SEEN_PREDICATE)
+    fresh = tuple(x for x in again([c for c in pool if not known(c) and _is_news(c)]) if x.predicate != SEEN_PREDICATE)      # v17 NEWS/2: nor does what is no news lead
     taken = {x.predicate for x in fresh}
     return (fresh + tuple(x for x in said if x.predicate not in taken))[:len(said)]
 
@@ -866,7 +867,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         if len(saids) > 1:       # a real choice: the rank is what the act's id and score read (`data/verbs.py::choice_values`)
                             cand_ops[SAID_RANK_KEY] = said_rank
                     if mood is not None:         # B25.06: the mood rides beside what he says (the creed's own mood overrides it below)
-                        cand_ops = {**cand_ops, MOOD_OPERAND: mood}
+                        # v17 NEWS/2: ONLY AN AMOUNT CAN BE WISHED ("it ought to be eight"), or a wish he has heard. What was done, who did it, that a man is no more, is a report: he
+                        # speaks of it as a thing he holds to be so whatever raised the question, or a culprit named at a need reaches the room as what ought to have been.
+                        wished = said is None or str(said.predicate).partition(":")[0] in (*QUANTITY_STEMS, WISH_STEM)
+                        cand_ops = {**cand_ops, MOOD_OPERAND: mood if wished else UTTER_MOOD_BY_SOURCE["claim_landed"]}
                         # B25 close (H-947; the `CITES_KEY` comment of `data/verbs.py`): AN UTTERANCE CITES WHAT IT IS UTTERED FROM -- the claims of his OWN ledger that hold the very cell he
                         # says (`said`'s subject, predicate and value), read off the row's `choice_sourced` line (`cites`) and no verb name, never a filing variant (`cites_of`: `utter` is no
                         # speech to a bench). `_eff_utter` refuses any he does not hold (`_held_cites`). No claim of his holds it (a said of a refracted value): none cited. NOT AT THE `utter_content` CONTROL (that arm mints the word as before B25.06, so its act ids and support are the parent's) and NOT ON THE FOUNDER'S CREED (`FACTION_CREED` replaces the cell below, so the claims of the cell he said are not the creed's).
@@ -874,14 +878,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             held_for_said = tuple(c.id for c in p.ledger if c.subject == said.subject and c.predicate == said.predicate and c.value == said.value)
                             if held_for_said:
                                 cand_ops = {**cand_ops, CITES_KEY: held_for_said}
-                    # v12 B25.14 (S2C §3): A ROW THAT ASKS CARRIES WHAT IT ASKS ABOUT -- `_derive_operand`'s `on`, no free choice -- and, as `said`, the claim of his own
-                    # the question is about (`asked_about_said`), which the told channel passes on at `interview.disclosed` (`rosters.yaml: told_on_kinds`). Like
-                    # `mood` neither is a `requires_operands` member: `binding_of` drops both. A question about no claim he holds carries no `said`, so nothing is disclosed.
+                    # v12 B25.14 (S2C §3): A ROW THAT ASKS CARRIES WHAT IT ASKS ABOUT -- `_derive_operand`'s `on`, no free choice. Like `mood` it is no `requires_operands` member:
+                    # `binding_of` drops it. It carries no `said` (v17 NEWS/1, W5): he asks, and tells the man nothing.
                     if asks:
                         cand_ops = {**cand_ops, TOPIC_OPERAND: _derive_operand(p, TOPIC_OPERAND, q, subject, fx)}
-                        disclosed = asked_about_said(p, q)
-                        if disclosed is not None:
-                            cand_ops[SAID_KEY] = disclosed
                     if subject in sent:
                         cand_ops = {**cand_ops, ISSUER_SEAT_KEY: sent[subject]}
                     # `H-134`: the seat rides on the Candidate ONLY where it was chosen among several,
@@ -2066,14 +2066,6 @@ def _about_claim(p: Person, q: "Question") -> Optional["Claim"]:
     """v12 B25.14: THE CLAIM OF HIS OWN `q` IS ABOUT (`q.about`, a claim id for every `claim_landed` and `asked` question), or `None` -- a `need`
     question is about a Proposition, a synthetic head about nothing. His own ledger only, no World."""
     return next((c for c in p.ledger if c.id == q.about), None) if q.about else None
-
-
-def asked_about_said(p: Person, q: "Question") -> Optional["Said"]:
-    """v12 B25.14 (S2C §3): WHAT AN INTERVIEW DISCLOSES AT `interview.disclosed` -- the claim of his own the asker's question is about, as he holds it
-    (`person_q.cited_said`, the one construction of a carried copy), fixed at CHOOSE as `said` is, so WITNESS reads the act and never his ledger. `None` where he
-    holds no such claim."""
-    about = _about_claim(p, q)
-    return cited_said(about) if about is not None else None
 
 
 _REFERENT_OPERANDS = ("subject", "to")

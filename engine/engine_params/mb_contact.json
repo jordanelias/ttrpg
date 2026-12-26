@@ -31,7 +31,8 @@
     },
     "pike": {
       "duel_key": "spear",
-      "duel_key_status": "proxy"
+      "duel_key_status": "proxy",
+      "sidearm": "dagger"
     },
     "bow": {
       "duel_key": null,

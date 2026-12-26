@@ -11,15 +11,22 @@
 #
 # WHAT THIS FILE IS AT LANDING (B17.10): a TRANSCRIPTION of the tables it replaced -- `TROOP_TYPE_STATS`,
 # `MOUNTED_TYPES`, `TROOP_TYPE_DENSITY_CAP`, `TROOP_TYPE_ROLES`, `ROLE_SPEC`, `TROOP_LOADOUT`, `TRAINING_SITE` -- row for
-# row, so no read of any of them moved. Every `secondary` is null, so no field computes anything from a second weapon.
-# Read by nothing yet: `strength`, `upkeep`, `secondary` (a later stage). `depth` (was `ranks`) and `deployment` are read (B19.17). `charge`, `wheel`, `default_role`, `arms` and
+# row, so no read of any of them moved.
+# Read by nothing yet: `upkeep`. `strength` and `secondary` are read (2026-12-25: A SECOND WEAPON, below). `depth` (was `ranks`) and `deployment` are read (B19.17). `charge`, `wheel`, `default_role`, `arms` and
 # `classes` are read (`troop_types/table.py`, `registry.py`: the four name tests and `reach_for`, B17.11). A missile arm carries its
 # volley's `range` (least and greatest cell distance, B19.24: the sourced reach), its `range_stated` (the same reach, an inert twin: read by the ammo test only) and its `volleys` (the
 # stock a body starts with): B19.21 moved them here from `VOLLEY_MIN_RANGE`, `VOLLEY_MAX_RANGE` and `MB_VOLLEYS_START` (`config.py`).
 #
-# CONTENT FOR JORDAN (authored seeds, not decisions of this file): every `mass_kg` is a seed at memory grade; every
-# `strength` is the smallest whole number at or above the carry demand of the row's own armour (personal combat's
-# `ARMOR_DEMAND`: none 0, light 5/3, medium 10/3, heavy 5), so a type carrying only its primary pays nothing, as today;
+# A SECOND WEAPON (Jordan, 2026-11-12: "a unit can carry different weapons, but carrying more raises fatigue cost and lowers movement speed"; again 2026-12-25). ONE RULE over any troop type,
+# primary and secondary: a row that names a `secondary` carries both, and the arm not in hand is charged by a person's own rule: the same demand (`engine/substrate/combat_kit.py::carry_demand_of`) at the duel's own prices (`carry_factors`,
+# over the arm's mass, the row's armour and its `strength`). `tools/export_troops.py` works the two prices out for every row and writes them as `carry`: how much faster the men tire (and more slowly
+# rest), and how much shorter their step; armour is charged by the same function, so a row whose `strength` is under its armour's demand pays for that too. The unit fights with the arm IN HAND, `primary` until an order says `in_hand: secondary`; the change costs a tick. The rows that carry two are
+# `pikes_with_swords`, `archers_with_spears` and `archers_with_swords`. No figure here is a historical one: 1 to 2 kg carried costs a walking man one or two parts in a hundred (`proposals/2026-12-25-unit-roster.md` section 9).
+#
+# CONTENT FOR JORDAN (authored seeds, not decisions of this file): every `mass_kg` is a seed at memory grade but the pike's (2 to 3 kg: Historisches Lexikon der Schweiz, "Langspiess"); every
+# `strength` is the carry demand of the row's own armour (personal combat's `ARMOR_DEMAND`: none 0, light 5/3, medium 10/3, heavy 5) to the hundredth above, so a type carrying only its primary pays
+# nothing and any second weapon costs (the ten rows of light and medium armour read 2 and 4 until 2026-12-25, when nothing read the column; at 4 a pikeman's sword would be free). `armoured_foot` alone is
+# set below its armour's demand. A designer raises it for men who carry a sword for free;
 # `heavy_cut` and `heavy_blunt` are weight classes more than weapons, and both carry a pole weapon's reach today;
 # knights templar are `mounted: false` with a 75-troop cell and a lance class, which today's tables say and which
 # contradict each other (one visible cell to set); which named weapons of personal combat's roster troops carry
@@ -66,7 +73,7 @@ arms:
   heavy_blunt: {class: pole,     mass_kg: 1.5, duel_key: mace,    duel_key_status: exact}
   spear:       {class: pole,                   duel_key: spear,   duel_key_status: exact}   # mass from personal combat's export (its key `spear`)
   arming:      {class: non_pole,               duel_key: arming,  duel_key_status: exact}   # mass from personal combat's export (its key `arming`)
-  pike:        {class: pike,     mass_kg: 3.5, duel_key: spear,   duel_key_status: proxy}
+  pike:        {class: pike,     mass_kg: 3.0, duel_key: spear,   duel_key_status: proxy, sidearm: dagger}   # the `sidearm`: what a pikeman has for the man at his side (`front_only`, below)
   bow:         {class: missile,  mass_kg: 2.0, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 40], range_stated: [2, 40], volleys: 10}
   crossbow:    {class: missile,  mass_kg: 4.0, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 40], range_stated: [2, 40], volleys: 10}
   sling:       {class: missile,  mass_kg: 0.8, duel_key: null, duel_key_status: none, sidearm: dagger, range: [2, 8], range_stated: [2, 8], volleys: 10}
@@ -82,12 +89,14 @@ arms:
 #                 value kept. No resolver reads it; `tests/valoria/test_mass_battle_ammo.py` does
 #   volleys       the volleys a body of the arm starts with (today's `MB_VOLLEYS_START`, 10 for every arm until Jordan sets one)
 # A body whose primary arm is not a missile arm (a `ranged` body of the unmustered `infantry`) shoots as `table.DEFAULT_MISSILE_ARM`.
-# The ruled P-DEC-1 map (ED-MB-0014), authored once.
+# The ruled P-DEC-1 map (ED-MB-0014), authored once. `front_only` (2026-12-25): an arm of the class serves only against an enemy before the man. The men of a body struck
+# on its flank or rear fight there with the other arm they carry, or with the arm's `sidearm` if they carry none, until they have turned to face (`table.side_arm_of`, `core/contact_draw.py::fighter`). True of the pike alone: Machiavelli (Art of War, book 2) has the pike useless against an enemy who has closed, so that the man must use
+# the sword; extended here to the man at one's side. It is what gives a pikeman's second weapon its use. [ASSUMPTION; medium; Jordan to correct; revert: false, and a pike fights every way alike]
 classes:
-  non_pole: {reach: 0.1, support_ranks: 1}
-  pole:     {reach: 0.2, support_ranks: 2}
-  pike:     {reach: 0.3, support_ranks: 3}
-  missile:  {reach: 0.1, support_ranks: 1}      # a missile weapon used hand to hand: REACH_MELEE_DEFAULT
+  non_pole: {reach: 0.1, support_ranks: 1, front_only: false}
+  pole:     {reach: 0.2, support_ranks: 2, front_only: false}
+  pike:     {reach: 0.3, support_ranks: 3, front_only: true}
+  missile:  {reach: 0.1, support_ranks: 1, front_only: false}      # a missile weapon used hand to hand: REACH_MELEE_DEFAULT
 
 # What a contact reads (A-100; B19a.01). Read by `core/contact_draw.py` and `core/volley.py`, through `contact_table.value`. Every value is `{value, status}`, `status` in seed | calibrated | derived (`table.STATUSES`); the loader refuses a
 # value with no status, and a null value anywhere but `exposure.base`. Every status below is `seed`: transcribed from today's
@@ -266,7 +275,7 @@ formations:
 #     charged_by_horse_unbraced     charged by horse while not braced and not holding a pole or pike arm (MV H1-H3)
 #     struck_flank, struck_rear     the arc the struck body is hit on (CR D2)
 #     shaken                        morale below half its start
-#     reforming                     re-forming or switching weapons this tick (MV X2): no state of a body says so yet, so it reads false until one does (`getattr(atom, 'reforming', False)`)
+#     reforming                     switching weapons this tick (MV X2; `Unit.reforming`, set by an order's `in_hand`); re-forming a shape does not set it yet
 #     braced_against_front_charge   braced, or in a Hold role with a pole or pike arm, against a frontal charge (SQ 3 step 5)
 #     reserve_behind                a held reserve of its own side within reach behind it (CR D3; SQ 3 step 6, SQ 8)
 stand:
@@ -314,7 +323,7 @@ captured:
 # data that writes orders (`orderofbattle.doctrine_orders`, which `presets.plan` calls). A unit that waits is held by a first row `[tick:0, {stance: hold}]`, since a
 # row has no posture of its own. [ASSUMPTION: the keys are MNV section 4's "name manoeuvres", the table's names in snake case; the operands (the ticks, distances
 # and fractions of a trigger) are the producer's pick inside each trigger's closed set, MNV section 3 giving none; each is read with the doctrine's readings.]
-# NOT EXPRESSED (the closed sets of `battle_orders.json` cannot say it yet): a weapon switch (`in_hand`, `volleys_spent`: B31), so `shoot_then_close` has no row;
+# NOT EXPRESSED (the closed sets of `battle_orders.json` cannot say it yet): a trigger on spent arrows (`volleys_spent`: B31), so `shoot_then_close` has no row (a doctrine's order is for a class, and `in_hand: secondary` is only for a kind that carries two arms);
 # `route: inward` (a route is waypoints); `depth` (a unit's own column); missile troops "behind an obstacle"; a unit of the `Pursue` role (on no menu); a unit told
 # from another of its class by where it stands; a row on `ally_at` (B20.20: it names a sibling UNIT, which a row of a class cannot), so `reserve_against_a_turn` holds the reserve
 # and gives it no order to go.
@@ -405,7 +414,7 @@ doctrines:
 #   skill, discipline, morale   today's stat line (§B.2); a row with a null among the three has no preset (`stats_for` None).
 #                               `skill` was `power`, values unchanged: the men's martial skill on the duel's `faculty` scale (B19a.01).
 #                               The loader returns no `power` key (the alias was deleted, B19.15).
-#   strength                    the score the carry demand is charged against (seed rule above)
+#   strength                    the score the carry demand is charged against (seed rule above); read by the exporter, which writes `carry`
 #   mounted                     speed, deployment on the flanks (today's `MOUNTED_TYPES`)
 #   charge                      charge penetration: 3 for today's `cavalry`, 0 otherwise
 #   wheel                       the fast enveloping wheel: today's `cavalry` and `light_cavalry`
@@ -414,7 +423,7 @@ doctrines:
 #   depth                       the unit formation's default depth, in cells (was `ranks`; the sourced depths): 2 for sword and spear foot and for
 #                               horse, 4 for pike, and 2 for missile troops [ASSUMPTION: missile depth not established in the sourced note --
 #                               basis: the lowest sourced foot depth]. A unit row's own `depth` and `width` (optional) win; read at `deployment.arm: grid`
-#   primary, secondary          an `arms` key, or null
+#   primary, secondary          an `arms` key, or null; a second arm costs what A SECOND WEAPON says
 #   armour                      an `armour_tiers` member, or null
 #   roles                       the type's menu, or null for `default_roles`
 #   training_site               a `site_kinds` member, or null (levy: the call-up of ordinary people needs no ground)
@@ -426,11 +435,11 @@ troops:
      cell_cap: 100, depth: 2, primary: light_cut, secondary: null, armour: none, roles: [Support, Reserve, Hold],      # B22.32: Hold, a levy line standing as a line (`presets.ROLE_OF`); the menu was `default_roles`
      training_site: null, min_site_condition: 0.0, upkeep: 0}
   light_infantry:
-    {skill: 3, discipline: 3, morale: 4, strength: 2, mounted: false, charge: 0, wheel: false, default_role: null,
-     cell_cap: 100, depth: 2, primary: light_cut, secondary: null, armour: light, roles: [Skirmish],
+    {skill: 3, discipline: 3, morale: 4, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
+     cell_cap: 100, depth: 2, primary: light_cut, secondary: null, armour: light, roles: [Skirmish, Flanker],      # Flanker: the one foot with the order that goes round a side at double pace (2026-12-25) [ASSUMPTION; Jordan to correct; revert: `[Skirmish]`]
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   heavy_infantry:
-    {skill: 4, discipline: 4, morale: 5, strength: 4, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 4, discipline: 4, morale: 5, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: heavy_cut, secondary: null, armour: medium, roles: [ShieldWall, Hold, Anvil, Push],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   cavalry:
@@ -438,15 +447,15 @@ troops:
      cell_cap: 75, depth: 2, primary: heavy_cut, secondary: null, armour: heavy, roles: [Shock, Flanker],
      training_site: stable, min_site_condition: 0.0, upkeep: 0}
   archers:
-    {skill: 3, discipline: 3, morale: 3, strength: 2, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 3, discipline: 3, morale: 3, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: bow, secondary: null, armour: light, roles: [VolleyLine],
      training_site: archery_range, min_site_condition: 0.0, upkeep: 0}
   crossbow:
-    {skill: 3, discipline: 3, morale: 3, strength: 2, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 3, discipline: 3, morale: 3, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: crossbow, secondary: null, armour: light, roles: null,
      training_site: archery_range, min_site_condition: 0.0, upkeep: 0}
   sling:
-    {skill: 2, discipline: 2, morale: 3, strength: 2, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 2, discipline: 2, morale: 3, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: sling, secondary: null, armour: light, roles: null,
      training_site: archery_range, min_site_condition: 0.0, upkeep: 0}
   artillery:
@@ -458,25 +467,55 @@ troops:
      cell_cap: 75, depth: 2, primary: heavy_blunt, secondary: null, armour: heavy, roles: null,
      training_site: stable, min_site_condition: 0.5, upkeep: 0}
   pike:
-    {skill: 4, discipline: 4, morale: 5, strength: 4, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 4, discipline: 4, morale: 5, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 4, primary: pike, secondary: null, armour: medium, roles: [ShieldWall, Hold, Anvil],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   spearmen:
-    {skill: 3, discipline: 3, morale: 4, strength: 2, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 3, discipline: 3, morale: 4, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: spear, secondary: null, armour: light, roles: [ShieldWall, Hold, Anvil],
      training_site: barracks, min_site_condition: 0.0, upkeep: 0}
   skirmishers:
-    {skill: 2, discipline: 2, morale: 3, strength: 2, mounted: false, charge: 0, wheel: false, default_role: null,
+    {skill: 2, discipline: 2, morale: 3, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
      cell_cap: 100, depth: 2, primary: javelin, secondary: null, armour: light, roles: [Skirmish],
      training_site: archery_range, min_site_condition: 0.0, upkeep: 0}
   mounted_archers:
-    {skill: 3, discipline: 3, morale: 3, strength: 2, mounted: true, charge: 0, wheel: false, default_role: Kite,
+    {skill: 3, discipline: 3, morale: 3, strength: 1.67, mounted: true, charge: 0, wheel: false, default_role: Kite,
      cell_cap: 75, depth: 2, primary: bow, secondary: null, armour: light, roles: [Kite],
      training_site: stable, min_site_condition: 0.0, upkeep: 0}
   light_cavalry:
-    {skill: 3, discipline: 3, morale: 4, strength: 2, mounted: true, charge: 0, wheel: true, default_role: null,
+    {skill: 3, discipline: 3, morale: 4, strength: 1.67, mounted: true, charge: 0, wheel: true, default_role: null,
      cell_cap: 75, depth: 2, primary: light_cut, secondary: null, armour: light, roles: [Flanker],
      training_site: stable, min_site_condition: 0.0, upkeep: 0}
+  # Two foot of the barracks (2026-12-25; history and its limits: `proposals/2026-12-25-unit-roster.md` section 9). [ASSUMPTION; Jordan to correct: both rows, stats and origins; revert: delete the row]
+  # armoured_foot: garrison men of the two Altonian passes in plate bought from Schoenland, drilled to stand and not to fence. Blades, spears and arrows do little to plate; hammers do.
+  # No role of theirs braces (`ShieldWall`, `Anvil`), so shock horse breaks them. They are no stronger than the other foot of the barracks, so the plate itself costs them: the one row whose `strength` is
+  # below its armour's demand (walking in a full harness took a man more than twice the energy: section 9 there). [revert: strength 5, and plate costs nothing]
+  armoured_foot:
+    {skill: 2, discipline: 4, morale: 4, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
+     cell_cap: 100, depth: 2, primary: light_cut, secondary: null, armour: heavy, roles: [Hold, Push],
+     training_site: barracks, min_site_condition: 0.5, upkeep: 0}
+  # hammermen: townsmen and garrison foot given long hammers from the Halvarshelm forges. The hammer fells men in plate or mail whom a blade barely hurts; spears and pikes cut them down.
+  hammermen:
+    {skill: 4, discipline: 3, morale: 4, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
+     cell_cap: 100, depth: 2, primary: heavy_blunt, secondary: null, armour: medium, roles: [Push, Hold],
+     training_site: barracks, min_site_condition: 0.0, upkeep: 0}
+  # Three kinds that carry a second weapon (Jordan's own examples: 2026-12-25, and "Archers carry arming swords too", 2026-11-12): each is the row it is named for, with another arm carried. They tire faster, rest more slowly and march a shorter
+  # step than that row, and gain the second arm: when an order puts it in their hands, and, for a pike, at a struck side without one. [ASSUMPTION; Jordan to correct: the rows; revert: delete the row]
+  # pikes_with_swords: the men struck at the side draw swords, where pikes alone leave them a dagger; the front keeps its pikes level.
+  pikes_with_swords:
+    {skill: 4, discipline: 4, morale: 5, strength: 3.34, mounted: false, charge: 0, wheel: false, default_role: null,
+     cell_cap: 100, depth: 4, primary: pike, secondary: light_cut, armour: medium, roles: [ShieldWall, Hold, Anvil],
+     training_site: barracks, min_site_condition: 0.0, upkeep: 0}
+  # archers_with_spears: archers who can fight foot that reach them. Order: `[enemy_range:3, {in_hand: secondary}]`.
+  archers_with_spears:
+    {skill: 3, discipline: 3, morale: 3, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
+     cell_cap: 100, depth: 2, primary: bow, secondary: spear, armour: light, roles: [VolleyLine, Hold],
+     training_site: archery_range, min_site_condition: 0.0, upkeep: 0}
+  # archers_with_swords: the same with an arming sword, lighter to carry than the spear and worse in the fight. Same order.
+  archers_with_swords:
+    {skill: 3, discipline: 3, morale: 3, strength: 1.67, mounted: false, charge: 0, wheel: false, default_role: null,
+     cell_cap: 100, depth: 2, primary: bow, secondary: arming, armour: light, roles: [VolleyLine, Hold],
+     training_site: archery_range, min_site_condition: 0.0, upkeep: 0}
   # The unmustered body of a side with no army Record, carrying the literals that side lends it today
   # (`massbattle._SEASON_FORCE_POWER` 4, `_MVP_UNIT_COMMAND['discipline']` 5). It has no `morale` (`_weighted_unit` sets
   # it from the season) and so no stat preset: `stats_for('infantry')` stays None, as today. No weapon, no armour:

@@ -11,12 +11,12 @@ from engine.substrate import composition
 
 from . import epistemic as EP
 from .data.requires import Observation
-from .data.rosters import DIFFICULTY_LEVELS, deed_band_operands, require_member, roster
+from .data.rosters import DIFFICULTY_LEVELS, ENDING_VERDICT, deed_band_operands, require_member, roster
 from .data.verbs import DEED_KINDS, VERB_TABLE, counterparty_of
 from .epistemic import NOTICE_ROLL
 from .queries import cache
 from .queries.inputs import SocialContestInput
-from .loop.sides import bargained_with
+from .loop.sides import bargained_with, seat_named_by
 from .state.attribution import causing_act, live_cover
 from .state.carriers import EFFORT, Event, effort_of
 from .state.ids import draw_factory
@@ -42,11 +42,16 @@ def notice_on(w: "World") -> bool:
     return arm == "on"
 
 
+def gave_verdict(e: "Event", pid: str) -> bool:
+    """DID `pid` GIVE A VERDICT OF HIS OWN IN THE SITTING `e` REPORTS (its `ending` lines): a hearer of a rally, a judge on a bench. He took part, so he is no bystander."""
+    return any(line[0] == ENDING_VERDICT and line[1] == pid for line in e.ending)
+
+
 def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = None) -> Optional[str]:
     """THE BAND OF `pid`'s NOTICE OF `e`, admitted by channel `ch` -- a label of the one ladder -- or `None` where the pair is out of scope and deposits as the channel gives it.
 
     SCOPE. A pair draws iff `e` is a deed (`DEED_KINDS`, the kinds a deed Event deposits) and `pid` is neither the doer of the act that caused `e` (read from the act store through
-    `e.causes`; an Event carries no actor), nor the person that act is aimed at (the operand its verb row names as `counterparty`), nor a subject of its changes, nor an end of an edge its changes name (`epistemic._public_edge_ends`: the dismissed, the freed, the robbed). A `public` verb row's deed deposits to the co-present, those the PRECEDENCE HEAD channel (`WITNESS_CHANNELS[0]`,
+    `e.causes`; an Event carries no actor), nor the person that act is aimed at (the operand its verb row names as `counterparty`, or asks to be with the doer: the man fought, tended or taught), nor a subject of its changes, nor an end of an edge its changes name (`epistemic._public_edge_ends`: the dismissed, the freed, the robbed), nor one who held, this season, the seat it was a contest for (`opposed_by: holder`), nor one who gave a verdict in it (`gave_verdict`). A `public` verb row's deed deposits to the co-present, those the PRECEDENCE HEAD channel (`WITNESS_CHANNELS[0]`,
     presence) or his own watch (`WATCH_CHANNEL`, v17 NOTICE/3) admitted, without a draw: the act's publicity is the channel's eligibility. [ASSUMPTION; medium; Jordan to correct: a public deed
     still draws for a person any other later channel admitted -- basis: the source says "to the co-present", and a seat or a document is not presence.]
 
@@ -65,10 +70,12 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
         return None
     act = causing_act(w, e)
     row = VERB_TABLE.get(act.verb) if act is not None else None
-    # THE PERSON THE ACT IS AIMED AT is a party, not a bystander: the operand the verb row names as its `counterparty` (`data/verbs.py::counterparty_of`; `give`'s `to`, `challenge`'s `subject`) holds the deed as the doer does
+    # THE PERSON THE ACT IS AIMED AT is a party, not a bystander: the operand the verb row names as its `counterparty` (`data/verbs.py::counterparty_of`; `give`'s `to`, `challenge`'s `subject`) holds the deed as the doer does.
     # REFUSE/4: and where that operand names a place, the man who keeps it and answered the offer (`bargained_with`).
-    aimed = act is not None and pid in (counterparty_of(act.verb, act.payload), bargained_with(w, act))
-    if (act is not None and act.actor == pid) or aimed or EP._location_closed(w, e, pid):
+    # So is one the row's cell asks to be WITH the doer (`VerbRow.with_operands`), whichever band the act came out at: `fight`, `tend` and `train` name no counterparty and are done to a man's face.
+    pay = act.payload if act is not None and isinstance(act.payload, dict) else {}
+    aimed = act is not None and (pid in (counterparty_of(act.verb, pay), bargained_with(w, act)) or (row is not None and any(pay.get(o) == pid for o in row.with_operands())))
+    if (act is not None and act.actor == pid) or aimed or gave_verdict(e, pid) or EP._location_closed(w, e, pid):
         return None
     head = ch in (EP.WITNESS_CHANNELS[0], EP.WATCH_CHANNEL)      # v17 NOTICE/3: a watch is no harder than standing there
     if head and row is not None and row.public:
@@ -76,6 +83,10 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     if any(c.subject and pid in EP._public_edge_ends(w, c.subject) for c in e.changes):      # last: `_tenure_by_id` scans every tenure
         return None
     from .seam.wrappers.pool import pool_pair, untrained       # at the call: `seam/` imports this module
+    # The officer who withstood a dismissal, whose Event changes no edge; one who lost the seat later in the lap withstood it too, and WITNESS reads the world after both.
+    seat = seat_named_by(w, act, row.contests) if row is not None and row.contests else None
+    if seat is not None and any(t.kind == "hold" and t.object == seat and (t.live or t.until == e.emitted_at) for t in w.persons[pid].tenures):
+        return None
     fx = w.fixtures
     levels = DIFFICULTY_LEVELS
     base = fx.get("notice_ob")
