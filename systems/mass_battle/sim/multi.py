@@ -47,11 +47,11 @@ def reset_morale_between_battles(unit):
             atom.set_morale(atom.eff_morale_start)  # own Morale -> nominal start [ED-MB-0042 sweep: via set_morale so the cells reset too]
         atom.routed = False
         atom.disordered = False
-        # Clear the cached stochastic-rout break-point (ED-MB-0031) and re-base the casualty denominator to this
-        # battle's starting strength: a rout is a per-BATTLE will-to-fight collapse, and a subunit that ended the
-        # prior battle past its drawn break-point would otherwise auto-rout on phase 1 of every later battle.
-        # (Only consumed under MB_STOCHASTIC_ROUT; between-battle only -> single-battle goldens inert.)
-        atom._rout_breakpoint = None
+        # Clear each cell's count of men felled and the breaks already spread, and re-base the casualty denominator to this
+        # battle's starting strength: a rout is a per-BATTLE will-to-fight collapse, and a subunit that ended the prior battle
+        # past its cells' break-points would otherwise auto-rout on phase 1 of every later battle.
+        atom.cell_felled = {}
+        atom.panic_seen = frozenset()
         atom._start_troops = atom.cur_troops
         # [ED-MB-0024, DG-2] pocketed is a live per-tick yield signal — clear it at the battle boundary
         # (a fresh battle re-derives it during the yield movement pass; inert when MB_YIELD_POCKET is off).

@@ -78,7 +78,7 @@ _KNOWN_INERT = {
     # reason began "self-gated OFF", which was circular; same measurement as above.
     'MB_RESERVE_COMMIT', 'RESERVE_COMMIT_TURN',
     # dead behind MB_CELL_MORALE (pinned '0'):
-    'CELL_BREAK_ROUT_FRAC', 'CELL_MORALE_PULL',
+    'CELL_BREAK_ROUT_FRAC', 
     # [MEASURED-INERT 2026-10-08, MB-04] needs a role keyword with a row in
     # hierarchy.units.ROLE_INSTRUCTION_PRIMITIVES that the table routes ('hold'/'push'/'charge'/'lure');
     # the battery's only instructions are 'brace' and the envelop presets' 'envelop' (bat.py), both

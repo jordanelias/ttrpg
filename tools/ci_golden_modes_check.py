@@ -62,7 +62,7 @@ FIELD_PINS = {
     'FIELD_CONTACT': '0', 'MB_FACING_MODEL': '0',
     'MB_OCTAGON_DMG': '1', 'MB_CELL_MORALE': '0',
     # Group A — unconditional in shared code (digest-relevant in all four modes)
-    'SIGMA_HEAD': '1', 'MORALE_FIX': '1', 'MB_STOCHASTIC_ROUT': '1',
+    'SIGMA_HEAD': '1', 'MORALE_FIX': '1', 
     # [A8, ED-MB-0067 Part A / ED-MB-0071, 2026-09-27, corrected same day] Was '1.0' (the pre-sweep
     # inert default), briefly '0.5', now '0.6' -- adversarial review found 0.5 under-evidenced once
     # the sweep's own row set was corrected to include C4/C7; 0.6 achieves the identical

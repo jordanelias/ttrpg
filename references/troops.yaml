@@ -289,6 +289,7 @@ stand:
     reforming: 1
     braced_against_front_charge: -1
     reserve_behind: -1
+    panic: 2
 
 # What an armour tier does to a routed side's rally (B19.57; 26_MASS_BATTLE_rout_pursuit_and_giving_ground section 5). `armour.<tier>.rally_step` is
 # the step a side of that tier adds to the rally roll's obstacle (heavily armoured men are slow to turn and re-form; unarmoured men run light), a

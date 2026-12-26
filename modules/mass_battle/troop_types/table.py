@@ -154,7 +154,7 @@ DOCTRINE_REQUIRED = ('commander_post', 'rows')
 DOCTRINE_COLUMNS = ('classes', 'post', 'standing_orders')
 SHARE_COLUMNS = ('group', 'share', 'types')
 SHARE_GROUPS = ('melee', 'missile', 'mounted')
-STAND_TERMS = ('base', 'charged_by_horse_unbraced', 'struck_flank', 'struck_rear', 'shaken', 'reforming', 'braced_against_front_charge', 'reserve_behind')
+STAND_TERMS = ('base', 'charged_by_horse_unbraced', 'struck_flank', 'struck_rear', 'shaken', 'reforming', 'braced_against_front_charge', 'reserve_behind', 'panic')
 
 
 class TroopFileError(ValueError):

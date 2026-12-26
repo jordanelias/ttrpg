@@ -12,40 +12,6 @@ from modules.mass_battle.percell import column_exhausted  # the one exhaustion r
 __all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase']
 
 
-def _rout_resilience(atom):
-    """[ED-MB-0031] A subunit's inherent resistance to a morale break, 0..1, from its stable quality:
-    Discipline (2->0, 5->1, saturating) blended with starting Morale (eff_morale_start on the 1-7 scale
-    normalized by 7). A steady, disciplined, high-morale body (resilience -> 1) skews its break-point toward
-    the ROUT_CAP (holds to ~30% losses); a loose, shaken one (resilience -> 0) breaks toward ROUT_ONSET
-    (~15%). Uses starting morale AND starting discipline (not live) so the break-point reflects inherent
-    quality; live morale erosion still routs a unit independently via the canonical §A.4 path.
-    eff_discipline_start, not eff_discipline: the break-point is drawn lazily on first check, which happens
-    AFTER phase-1 discipline degradation, so reading LIVE discipline would give identical-quality units different
-    break distributions purely by casualty *timing*, contradicting the 'stable quality' contract above."""
-    disc = max(0.0, min(1.0, (atom.eff_discipline_start - 2.0) / 3.0))  # [canonical: FORK:c451bcb:engine/params/factions/stats_1_7_scale.md — discipline 2->0/5->1 normalization, same curve as resolution._disc_prep]
-    ms = getattr(atom, 'eff_morale_start', 0) or 0
-    # [canonical: FORK:c451bcb:engine/params/factions/stats_1_7_scale.md — attributes on the 1-7 scale] normalize starting morale to 0..1
-    mor = max(0.0, min(1.0, ms / 7.0)) if ms else 0.5
-    return 0.5 * disc + 0.5 * mor
-
-
-def _stochastic_break(atom, loss_frac):
-    """[ED-MB-0031, Jordan 2026-07-23: routs at 15% (early) to 30% (upper).] du Picq will-to-fight collapse:
-    each subunit draws ONE fractional break-point in the [ROUT_ONSET, ROUT_CAP] casualty band, skewed by
-    its resilience, and routs once its casualty fraction (`loss_frac`, passed in by the caller = 1 - survival
-    fraction) crosses it. Returns True if the subunit breaks this check. Fractional throughout (random draw +
-    fractional band + fractional loss). Reproducible under the seeded RNG; only consumed when
-    MB_STOCHASTIC_ROUT is on (else never called -> byte-exact)."""
-    bp = getattr(atom, '_rout_breakpoint', None)
-    if bp is None:
-        resil = _rout_resilience(atom)
-        # skew the uniform draw toward the CAP (later break) as resilience rises: exponent < 1 pushes high.
-        skewed = rngsource.get().random() ** (1.0 / (0.5 + resil))
-        bp = ROUT_ONSET_FRAC + (ROUT_CAP_FRAC - ROUT_ONSET_FRAC) * skewed
-        atom._rout_breakpoint = bp
-    return loss_frac >= bp
-
-
 def morale_check_phase(unit_a, unit_b, phase_idx):  # noqa: ARG001
     """Phase-boundary morale = exhaustion pressure ONLY (D-7).
     Per-tick morale handles casualty-based triggers separately.
@@ -112,41 +78,15 @@ def morale_check_phase(unit_a, unit_b, phase_idx):  # noqa: ARG001
             # When gated on, a subunit whose casualties cross its own drawn break-point routs NOW (drive its
             # morale <=0 -> rout_resolution breaks it this phase). Fires AFTER the §A.4 erosion so a unit
             # already collapsing by canon still routs; this only pulls the break EARLIER, into the band.
-            # [ED-MB-0041 phase 1+2] The per-cell loop, run once per phase alongside the body-wide
-            # morale steps above. ORDER MATTERS and is deliberate:
-            #   1. contagion — a cell that has already broken shakes the cells beside it, so a gap
-            #      spreads from where it opened (du Picq, one level below ROUT_CASCADE_FRAC);
-            #   2. cohesion — the body then pulls its cells back toward its own holistic morale,
-            #      discipline-gated. Running it AFTER contagion is what makes the two compete: a
-            #      disciplined body can hold a gap closed, a ragged one loses the line. Reversing the
-            #      order would let the body paper over a break before the break had spread, and the
-            #      contagion would never do anything.
-            # Both are no-ops when per-cell morale is unseeded (MB_CELL_MORALE=0).
+            # [ED-MB-0041, ED-MB-0168] The cell loop, run once per phase alongside the body-wide morale steps above: each cell gives way at its own
+            # casualty break-point, drawn in the historical 15-30% band (ED-MB-0031). Panic then runs cell to cell (`orchestration.stand_spread`);
+            # no body draws a break-point of its own and no cell is pulled to the body's average.
             if atom.cell_morale:
-                # [phase 2b] Local break-points FIRST: a cell gives way at its own casualty fraction,
-                # before contagion spreads from it and before cohesion tries to close it (see check_cell_breaks).
                 atom.check_cell_breaks()
-                atom.propagate_cell_breaks()
-                atom.cohere_cells()
-                # A subunit whose broken cells hold a decisive share of its men has come apart as a
-                # BODY, even if its aggregate morale is still positive -- the men are present but the
-                # formation is not. Same contagion threshold as the army level, applied one scale down.
+                # A subunit whose broken cells hold a decisive share of its men has come apart as a BODY, even if its aggregate morale is still
+                # positive -- the men are present but the formation is not. [ASSUMPTION: half (`CELL_BREAK_ROUT_FRAC`), Jordan to correct]
                 if not atom.routed and atom.broken_cell_share() >= CELL_BREAK_ROUT_FRAC:
                     atom.routed = True
-            if MB_STOCHASTIC_ROUT and not atom.routed and _stochastic_break(atom, 1.0 - frac):
-                # Materialize OWN morale before the rout punch: a subunit that inherits the shared unit pool (morale=None)
-                # would write that pool <=0, and every sibling — including 0-casualty reserves — would read morale<=0 and
-                # rout too, defeating the point of a per-subunit break. Setting atom.morale here makes the punch local.
-                if atom.morale is None:
-                    # [ED-MB-0042 sweep] materialize the scalar ONLY — deliberately NOT set_morale. This
-                    # copies the body's current value down so the punch below is local to this subunit; the
-                    # cells already hold that value, and rewriting them here would be a no-op at best and
-                    # would flatten genuine per-cell divergence at worst.
-                    atom.morale = atom.eff_morale
-                # Clamp the erode amount to >=0: when eff_morale is already <=-1 (reachable via §A.4 -3/phase stacking),
-                # eff_morale+1.0 is negative and erode_morale would ADD, raising morale and cancelling a rout canon already
-                # earned. max(...,0) drives morale to -1 (rout) without ever un-routing.
-                atom.erode_morale(max(atom.eff_morale + 1.0, 0.0))   # will breaks -> morale <=0 -> routs
 
 
 def rout_resolution(unit_a, unit_b, phase_idx):  # noqa: ARG001

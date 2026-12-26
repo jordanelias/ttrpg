@@ -386,6 +386,9 @@ class Unit:
     # [ED-MB-0041 phase 2b] Per-cell strength at seed time + each cell's OWN drawn break-point.
     cell_start_troops: Dict[Tuple[int, int], float] = field(default_factory=dict)
     cell_breakpoint: Dict[Tuple[int, int], float] = field(default_factory=dict)
+    cell_felled: Dict[Tuple[int, int], float] = field(default_factory=dict)   # men felled in each cell (`percell._apply_with_spill`); the cell's break-point reads it, so men passed forward break nothing
+    panic_seen: frozenset = frozenset()   # broken cells whose neighbours have already rolled (`orchestration.stand_spread`)
+    faces_struck: int = 0                  # faces the body was struck on this tick
     # Position snapshot at start of advance_cells, used to revert on
     # discipline-pass collision (cell returns to its formation slot).
     # [canonical: Jordan design 2026-05-12 — discipline-gated formation hold]
@@ -702,6 +705,8 @@ class Unit:
         self.cell_morale = {cid: float(m) for cid in self.cell_troops}
         self.cell_start_troops = dict(self.cell_troops)
         self.cell_breakpoint = {}
+        self.cell_felled = {}
+        self.panic_seen = frozenset()
 
     def erode_cell_morale(self, cid, amount):
         """Local morale loss on one cell. No floor — rout is a <=0 threshold, matching erode_morale."""
@@ -710,28 +715,6 @@ class Unit:
         if cid in self.cell_morale:
             self.cell_morale[cid] -= amount
 
-    def cohere_cells(self, rate=None):
-        """[ED-MB-0041 phase 1] MODULATE-DOWN: pull each cell toward the body's holistic morale.
-
-        The other half of Jordan's loop. Cells aggregate up into the subunit's score; that score then
-        disciplines the cells — a steady body steadies a shaky corner, a disintegrating one drags a firm
-        corner down. Discipline-gated, because holding when your neighbours are hit is exactly what
-        discipline names (du Picq: men hold because the men beside them hold).
-
-        Applied AFTER local erosion so a cell that was just savaged is pulled back toward its body rather
-        than the body being averaged toward it twice in one tick.
-        """
-        if not self.cell_morale:
-            return
-        agg = self.eff_morale
-        r = CELL_MORALE_PULL if rate is None else rate
-        # discipline scales the pull: a disciplined body closes ranks harder around a wavering cell
-        d = max(0.0, min(1.0, self.eff_discipline / 6.0))   # [canonical: mass_battle_v30.md §B.2 — Discipline 1-6 stat range]
-        r = r * d
-        if r <= 0:
-            return
-        for cid, m in self.cell_morale.items():
-            self.cell_morale[cid] = m + r * (agg - m)
     @property
     def eff_morale_start(self):
         if self.morale_start is not None: return self.morale_start
@@ -1047,6 +1030,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             self.cell_troops = {}
             if self.cell_morale:
                 self.cell_morale = {}; self.cell_start_troops = {}; self.cell_breakpoint = {}
+                self.cell_felled = {}; self.panic_seen = frozenset()
             return
 
         # Every group is read off the OLD maps before any map is overwritten.
@@ -1074,7 +1058,7 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             new_troops = {pid: (per_b if pid in rear else per_u) for pid in new_ids}
             groups = [(new_intact, intact), (new_broken, broken)]
         if seeded and not identity:
-            morale, start, bp = {}, {}, {}
+            morale, start, bp, felled = {}, {}, {}, {}
             for new_group, old_group in groups:
                 if not new_group:
                     continue
@@ -1085,14 +1069,18 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                 drawn = [cid for cid in old_group if cid in self.cell_breakpoint]
                 w_bp = sum(self.cell_start_troops.get(cid, 0.0) for cid in drawn)
                 g_bp = sum(self.cell_start_troops.get(cid, 0.0) * self.cell_breakpoint[cid] for cid in drawn) / w_bp if w_bp > 0 else None
+                f_tot = sum(self.cell_felled.get(cid, 0.0) for cid in old_group)
                 for pid in new_group:
                     morale[pid] = m
                     start[pid] = s_tot / len(new_group)
+                    felled[pid] = f_tot / len(new_group)
                     if g_bp is not None:
                         bp[pid] = g_bp
             self.cell_morale = {pid: morale[pid] for pid in new_ids}
             self.cell_start_troops = {pid: start[pid] for pid in new_ids}
             self.cell_breakpoint = {pid: bp[pid] for pid in new_ids if pid in bp}
+            self.cell_felled = {pid: felled[pid] for pid in new_ids if pid in felled}
+            self.panic_seen = frozenset()
         self.cell_troops = new_troops
 
         def _mean(d, default=0.0):
@@ -2142,13 +2130,17 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                 _d = max(0.0, min(1.0, self.eff_discipline / 6.0))  # [canonical: mass_battle_v30.md §B.2 — Discipline 1-6]
                 bp = ROUT_ONSET_FRAC + (ROUT_CAP_FRAC - ROUT_ONSET_FRAC) * (rngsource.get().random() ** (1.0 / (0.5 + _d)))
                 self.cell_breakpoint[cid] = bp
-            lost = 1.0 - (self.cell_troops.get(cid, 0.0) / start)
+            lost = self.cell_felled.get(cid, 0.0) / start   # men FELLED, not men gone: a cell that passes men forward has not been cut down
             if lost >= bp:
-                # drive THIS cell below zero without touching its siblings -- the whole point of a
-                # LOCAL break. Body-wide paths still go through erode_morale.
-                self.cell_morale[cid] = min(self.cell_morale.get(cid, 0.0), -1.0)
+                self.break_cell(cid)   # body-wide paths still go through erode_morale
                 broke += 1
         return broke
+
+    def break_cell(self, cid):
+        """The one owner of a cell's break: its morale goes below zero without touching its siblings -- the whole point of a LOCAL break.
+        A casualty break-point (`check_cell_breaks`) and a failed stand roll (`orchestration.stand_cells`) both come here."""
+        if self.cell_morale:
+            self.cell_morale[cid] = min(self.cell_morale.get(cid, 0.0), -1.0)
 
     def cell_broken(self, cid):
         """[ED-MB-0041 phase 2] A cell whose morale has collapsed. Local break, not a whole-body rout.
@@ -2172,39 +2164,6 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             return 0.0
         gone = sum(t for cid, t in self.cell_troops.items() if self.cell_broken(cid))
         return gone / tot
-
-    def propagate_cell_breaks(self):
-        """[ED-MB-0041 phase 2] A broken cell shakes the cells beside it — contagion at cell scale.
-
-        The same du Picq mechanism `ROUT_CASCADE_FRAC` applies between units, one level down: men
-        break because the men beside them broke, and a gap in the line spreads outward from where it
-        opened rather than appearing uniformly across the body, so the spread follows the formation's
-        actual shape — a gap in a deep column propagates differently from one in a thin line, without
-        any shape-specific code.
-
-        The cells beside a broken one are the cells within one pitch and a half of it, on live positions (ED-MB-0102): after a
-        formation deforms or wheels the men beside the gap are not the cells whose labels are adjacent. On an undeformed lattice
-        that is exactly the label 8-neighbourhood (sqrt 2 < 1.5 < 2).
-
-        Returns the number of cells newly shaken, so a caller can tell whether anything happened.
-        """
-        if not self.cell_morale:
-            return 0
-        broken = [cid for cid in self.cell_morale if self.cell_broken(cid)]
-        if not broken:
-            return 0
-        pos = self.cell_positions()
-        shaken = 0
-        for b in broken:
-            bp = pos[b]
-            for nb in self.cell_morale:
-                if nb != b and fmath.hypot(pos[nb][0] - bp[0], pos[nb][1] - bp[1]) < ADJACENT_FILE and not self.cell_broken(nb):
-                    # scaled by the same per-phase cap the other morale paths use, and by the pull
-                    # rate, so contagion and cohesion are the same order of magnitude: a body can
-                    # hold a gap closed if it is disciplined enough, or lose the line if it is not.
-                    self.cell_morale[nb] -= MORALE_PHASE_CAP * CELL_MORALE_PULL
-                    shaken += 1
-        return shaken
 
     def get_cell_facing(self, orig_r, orig_c):
         """Return the facing vector for a cell. Defaults to advance_dir if never moved."""
