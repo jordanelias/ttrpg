@@ -1,0 +1,273 @@
+# Decisions B: land, food, unrest and endings
+
+26 December 2026. Decided on Jordan's behalf, under "Yes. For open rulings, have Opus run premise check, refer to precedents and
+research, and scan overall videogame trajectory and previous rulings in order to decide best approach". Each stands until Jordan
+reverses it. Nothing here is built.
+
+## The decisions
+
+(table filled at the end)
+
+## How the measurements were made
+
+- **Version.** The current `main` (303638db5), which has the ninety-day season, petitions, marching and food. Every "today" below was
+  run on it, not taken from the audit.
+- **Who acts.** A full season with everyone choosing costs minutes, so long runs use one of three casts: *nobody* (only weather, wear,
+  harvest, hunger and birth), *crowds only* (the 54 town populations choose; the 46 named people do not), and *everyone*.
+- **Heads** are the people the crowds stand for: 110 at the start of every world. **Condition** is out of 1,000. A season is three months.
+- **Changed rules** were tried in a copy outside the repository. Three starting worlds (seeds 0, 1 and 2) unless said.
+- **Limit.** No long run has everyone acting. What named people would add over decades (war, razing, repair, relief) is not measured.
+
+---
+
+## 1. Does fully worked land keep itself in repair, do townspeople mend storm damage, and what should a storm cost?
+
+**Today.** Every field, harbour and mine loses 10 of 1,000 a season however well it is worked. Storms strike harbours on top: 15 to 18
+in 24 seasons over 14 harbours. The first storm costs a harbour up to 200; the second costs 600 to 700; the third finishes it (one
+harbour in seed 0: 980 to 789, then 709 to 89, then 19 to nothing). That is because a storm drops the harbour to just below the next
+of its "floors" (800 and 100), and the gap between those two floors was an invented number (hole H-08), not a choice about storms.
+
+Townspeople cannot mend, because mending is not among the things a crowd may do. Named people may, but they live in buildings and a
+mender must stand at the town itself, so fields and harbours are the places nobody mends.
+
+| nobody acting, today's rules | heads at season 16 | 24 | 36 | 48 | harbours / fields at 24 |
+|---|---|---|---|---|---|
+| seed 0 | 100 | 79 | 14 | stopped at 37 | 458 / 760 |
+| seed 1 | 118 | 103 | 44 | stopped at 45 | 507 / 760 |
+| seed 2 | 106 | 69 | 18 | 0 | 439 / 760 |
+
+So a realm at peace, in which nobody does anything wrong, is empty within twelve years.
+
+**Earlier rulings.**
+- Jordan, ED-IN-0255: "subsistence/starvation should largely be an abstract/governance issue". Jordan, ED-SE-0097: "Characters should not
+  need to actively feed the town. Either there is enough food in town or there isn't." A rule under which towns starve unless a named
+  person mends fields is feeding the town by another name.
+- A-56: the common people have "a few heavy moves (petition, migrate, work, tend, comply or refuse, riot)". *Work* is on the list.
+- A-54: wear answers to how a place is kept ("a steward's skill bears on it").
+- Architecture rule AX-5: the world moves by itself only through matter, bodies, fading memory and drawn events. Wear is matter, so how
+  fast a place wears may depend on its hands. A place that *rises* by itself has no such licence; somebody must mend it.
+- No ruling exists on wear, repair or storms. The storm's size is marked as an assumption for Jordan to correct.
+
+**The options.**
+- *Keep wear, let people mend it.* Best case: upkeep is work, and neglect shows. Against: it asks for several hundred acts of mending a
+  decade that no player would notice, and the trial found that with ordinary wear and no mending by crowds the realm dies at every yield.
+- *Land repairs itself, storms included.* Best case: least code. Against: AX-5; it removes the one thing a lord can order done; and the
+  trial found it is not needed.
+- *Worked land holds; damage needs hands.* Best case: ordinary upkeep is part of the farming already counted in the harvest, so it costs
+  nobody an act. Land falls into ruin exactly when its people are gone: dead, fled, or taken for soldiers (the game already leaves men
+  under arms out of the count of hands). A long war then costs a lord his fields, and he can see why.
+
+**History.** Upkeep of banks, drains and quays fell on those who worked and held the land beside them; storms were what broke that
+bargain. Dunwich, whose harbour the sea choked, petitioned the Crown again and again, and its yearly payment was cut from £65 to £14 10s 9d
+in 1357 after a storm (search summary of the National Archives catalogue, SC 8 petitions; the pages refused to open).
+**Games.** Old World's cities repair themselves under "autonomous rule" and leave the player the rest
+(`research/game_precedent_suite/tutorials/T01_realm.md:197`); Songs of Syx makes maintenance the work of staffed people
+(`tutorials/T03_colony_a.md:207,237`).
+
+**What a storm costs.** Two sister cards already measure their harm the same way: rot in the granary takes a fifth of the grain, and camp
+flux takes a fifth of the garrison (`engine/season/deck/weather.yaml`, `sickness.yaml`). A storm should take a fifth of the harbour. It is
+then the same event every time, a harbour struck twice stands at about two thirds, and no invented floor decides who starves.
+
+**Tried together** on today's `main`, crowds only, with the riot rule of question 3 and today's harvest. The land holds; it does not by itself feed everyone (question 5):
+
+| | season | harbours | fields | heads | towns hungry | nobody acting, today's rules |
+|---|---|---|---|---|---|---|
+| seed 0 | 16 | 926 | 987 | 108 | 25 | harbours 663, fields 840, heads 100 |
+| seed 1 | 24 | 974 | 994 | 122 | 22 | harbours 507, fields 760, heads 103 |
+| seed 2 | 16 | 916 | 977 | 111 | 23 | harbours 656, fields 840, heads 106 |
+
+(I stopped these runs at seasons 19, 27 and 19 to give the machine to question 5, whose runs carry the same land rule further.)
+
+### Decision
+
+**Land that has all its hands does not wear out; land short of hands wears in proportion, and land with nobody wears at the full rate. A
+storm takes a fifth of what a harbour has, every time, and the townspeople mend it as part of their work, sooner if their lord orders it.**
+
+**What changes.** `loop/matter.py`, the wear step: a producing place's wear is multiplied by the share of its hands that is missing, the
+same share the harvest already reads (`world_q.labour_ratios`). `deck/weather.yaml`: the storm's row says a fifth (`per_mille: 200`), and
+`_card_site_band`, which no other card uses, becomes a share like `_card_store_share`. `rosters.yaml: cohort_moves`: `restore` is added as
+the second verb of A-56's *work*, exactly as `comply` and `evade / defy` are the two verbs of its "comply or refuse". Buildings that produce
+nothing (churches, schools, houses) are outside this rule. The order to mend, already written in `order_kinds.yaml` and never offered, is
+offered (question 4).
+
+**Depends on.** Question 5 for the size of the harvest and question 3 for what empties the towns.
+
+**What would prove it wrong.** With nobody but the crowds acting for 48 seasons, a fully manned field ends lower than it began; or harbours
+average under 800; or a lord who keeps his farmers under arms for two years sees no fall in his fields.
+
+**How sure.** High on the wear rule and on the storm. Medium on how fast crowds mend: about four tries in ten succeed, which was enough
+here but was not measured with everyone acting.
+
+---
+
+## 2. What does a successful riot take from the ruler?
+
+**Today: nothing.** A won riot damages the building in the town that is in the best repair. In all 37 towns that is a house, because houses
+never wear, and the state of a house changes nothing (audit, finding P4). I played one won riot by hand in the King's town: the only thing that
+moved was the condition of the townspeople's own chapel house. The King still held the town, could still levy the same 22 populations, and
+no province changed hands.
+
+**Earlier rulings.**
+- Canon GD-3: revolt is how new powers are born. Two neighbouring provinces that nobody controls for two seasons become an insurgency, and an
+  insurgency can become a faction. The game has a reading for land nobody controls (`world_q.uncontrolled`), described in its own text as
+  "what a revolt leaves behind", and no riot has ever been able to reach it.
+- J-6 (Jordan, 10 December, in ED-WR-0024): "ensure that there isn't a specific bias for revolt and uprising, just that it's possible". The same
+  row: a holder answers defiance "by concession or force alike".
+- A-81: "scenes ALWAYS move the game world somehow". A-80: a held position must build pressure and give others something to act on.
+- A-57 and A-58: a won *battle* takes land only for an aggressor who marched to take it. A riot is not a battle, so it may not hand the land to anyone.
+- Older design: at the lowest public order a town revolts and its "Governor [is] expelled unless garrison present"
+  (`.designs/.../settlement_layer_v30.md`, section 4.3).
+
+**The options.**
+- *Dues and levy stop until the town is fed or answered* (the audit's recommendation). Best case: it takes exactly what a lord wants from a town,
+  it is easy to foresee, and it can be undone. Against: "dues" do not exist in the game (`order_kinds.yaml`: "nothing performs them"), so the
+  rule must rest on what does: soldiers, requisitions, orders.
+- *A second riot drives out the steward* (also the audit's). Against: there is no steward to drive out. Of the 34 offices filled at the start, two sit
+  in a town, and both are Altonian posts abroad. It would be a rule about nothing.
+- *The town changes hands at once.* Best case: dramatic. Against: to whom? It favours revolt (J-6), and one hungry season would cost a king a province.
+- *The lord loses standing only.* Against: standing already moves on riots, and nothing follows from it.
+
+**History and games.** Crowds in dearth acted on what they wanted: they stopped grain leaving, opened stores, set the price (E. P. Thompson 1971, in
+`research/fa_se_historical_precedent_research_v1.md`, theme T3); officials were bargained with. Bohstedt's publisher sums up three centuries of English
+food riots: rioters sometimes "parleyed with magistrates" and, in the book's own phrase, "food riots worked"
+([Routledge](https://www.routledge.com/products/9781315554297)). In *Anno 1800* rioters stop working and stop paying
+(`research/game_precedent_suite/tables/R8_npc_life_economy.md:55`). In *Crusader Kings III* a discontented county presents a demand first and
+rebels only if refused, and it yields less tax and fewer soldiers while out of control (search summary of the developers' diary; the page refused to open).
+
+### Decision
+
+**When a hungry town wins its riot, it stops answering its lord: he can raise no soldiers there, take nothing from it, and give its people no
+order, until he grants what it asked for, or it has gone two seasons without hunger; his soldiers can make it obey only while they stand in it.
+When every living town of a province has stopped answering, nobody holds the province, and anyone the rules allow may claim it.**
+
+A partial success is the same for one season only.
+
+**What changes.**
+- One new reading, `risen(town)`, worked out from the record (the last won riot, not yet answered, not yet two seasons fed) and stored nowhere.
+  Two seasons is the quiet time the endings already use (`era_quiet_seasons`), not a new number.
+- Three places ask it: raising soldiers (`gate.may_levy`), requisition (its `purview` clause), and orders and writs to the town's people (the `command`
+  clause). Not the general test of a seat's reach, because a petition uses that test and a risen town must still be able to petition.
+- `world_q.holder_faction_of`, the one owner of who controls a place, answers "nobody" for a province whose living towns have all risen. The lord keeps
+  the title and has lost the land. That is what lets `uncontrolled`, and later GD-3's insurgency, begin from play.
+- The won riot no longer damages a building. The write in `_eff_riot` is deleted.
+- The lord is told, at a rider's pace, and the player's sheet lists the towns that do not answer him, and what each asked for.
+
+**Depends on.** Question 4 (what the town asked for). Question A1 (whether a town's garrison is men who fight): I assume yes, so "his soldiers" means people
+under arms, not walls. Question C4 (new people of name): an insurgency needs a leader, and I assume one may rise from the crowd that rose. If C4 says no, a lost
+province simply stands open to its neighbours.
+
+**What would prove it wrong.** Over eight seasons with everyone acting, no lord ever grants, marches to or loses a risen town (then it is scenery again); or more
+than one province in ten is held by nobody because of riots while its lord has answered every petition (then revolt is favoured, against J-6).
+
+**How sure.** High that it must cost the lord obedience and not a building. Medium on the province step: it is canon's own pipeline, but no run has reached it.
+
+---
+
+## 3. What does a failed riot cost the crowd?
+
+**Today.** A failed riot cuts every rioter's health to the next floor: 1,000 to 800, 800 to 500, 500 to 100. The same crowd may try again every
+stretch of every season, because the rule asks only whether it has heard of a shortage in the last *twenty* seasons, not whether it is hungry now. And
+a riot nearly always fails: worked out exactly for all 54 populations, between 76% and 96% of the time, and 87% for the middle one. The chief reason is
+that the town's walls count fully against it, and all 37 towns are walled. The weaker the crowd, the surer the failure, so each defeat makes the next one likelier.
+
+| heads, crowds only | season 12 | 16 | 20 | riots won / put down by then |
+|---|---|---|---|---|
+| nobody acts, no riots possible | 115, 115, 113 | 100, 118, 106 | 86, 120, 89 | none |
+| **today's rule** | 104, 115, 107 | 23, 108, 42 | 2, 91, (stopped at 16) | 24/157, 15/124, 39/188 |
+| one riot for each hunger, same injury | 114, 115, 114 | 81, 118, 97 | 37, 117, 66 | 10/59, 2/53, 16/60 |
+| **and only after the town has asked and waited a season** | 114, 115, 114 | 89, 118, 100 | 62, 118, 80 | 3/27, 1/15, 8/26 |
+
+(Three worlds in each cell. Land and food as they are today, so the towns still starve; only the riot rule differs.)
+
+So today's riots do not follow the famine, they outrun it: in seed 0 they turn a realm of 86 into a realm of 2.
+
+**Earlier rulings.**
+- **The odds are already ruled.** ED-SC-0097, Jordan, 26 December, on how often an attempt may fail: "the 80 % ceiling stands". 48 of 54 populations are past it.
+- A-81 again: a failure must still leave something behind. A-64 (Jordan): when someone "is trying to petition but can't get through", the petition's
+  "content intensifies". Asking comes first, and being ignored is what raises the stakes.
+- ED-SE-0098: hunger itself already thins a crowd by a quarter a season. A riot need not do hunger's work for it.
+- ED-WR-0024 calls riot "the commoner's opener", the act that opens a quarrel. A town that petitions first still opens the quarrel with its riot, because an unanswered petition is not strife.
+
+**The options.**
+- *Nothing.* Best case: the realm lives. Against: A-81, and I tried it. With no price a crowd simply tries again: 238 refused attempts in ten seasons in one world.
+- *A smaller injury each time.* Against: it is still a slow bleeding, and it needs an invented number.
+- *Heads.* Against: a town population is two people; losing one is losing half.
+- *The chance itself.* Best case: a crowd that has been beaten off has spent what it had. The lord knows who rose and that he won, and the town must live with its hunger until something changes.
+
+**History.** Deaths were the exception. "Occasionally troops killed rioters, or judges condemned them to the gallows", but riots increasingly "prompted wealthy
+citizens to procure relief supplies" (Routledge's description of Bohstedt, as above). The price of a failed riot fell on a few, and it needed soldiers.
+
+### Decision
+
+**A town asks before it rises: a riot can start only when the town is hungry now and its lord has refused its petition or let a season pass without
+answering. A riot that fails costs the crowd its chance, not its life: it cannot rise again over the same hunger, and it is hurt (one step, once) only if
+soldiers were there to put it down.**
+
+**What changes.**
+- `world_q.riot_place`: hungry *now*, one rising for each hunger, and only on a petition refused or ignored. The game already records an ignored petition
+  (`petition.ignored`), so nothing new is stored. The same twenty-season memory also lets crowds leave home long after they are fed (`uprooted`), against
+  ED-SE-0076 ("only when hungry, homeless or in danger"); it should ask about hunger now too.
+- The odds: soldiers present count against a riot, walls do not (`_garrison_term` reads men under arms), and a riot is a `routine` act, not a `demanding` one. Worked out
+  exactly for the 54 populations: the middle one then fails 65% of the time, and one of the 54 stays past 80% (82%). That one is measured again when built. Walls keep their use against armies.
+- `_eff_riot`: the injury is written only when soldiers were there.
+
+**Depends on.** Question A1 for what counts as soldiers in a town. If towns have no soldiers of their own, a failed riot injures nobody, and the decision still holds.
+
+**What would prove it wrong.** With the land rule of question 1 and crowds only, heads fall further with riots than without them by more than a tenth over 48 seasons; or riots stop
+happening at all (none in eight seasons with everyone acting, in worlds where a town went hungry).
+
+**How sure.** High. The harm, its cause and the cure were each measured. Not tried together: soldiers instead of walls, and injury only where there are soldiers; both can only lower the cost shown in the table.
+
+---
+
+## 4. What may a hungry town's petition ask for, and who hears requests when the King is away?
+
+**Today.** The town's paper says only its own name, to whom, and from where: `{terms: set_s_036, to: p_npc_021, from: set_s_036}`. It does not say what is wanted. After eight
+seasons with crowds acting I read the King's list of choices about the four hungry towns whose petitions he held. He could call a council, swap, move, *requisition from them*, surrender,
+hide the matter, tell someone or lie about it. Nothing on it would help. The two answers the rules name are sending food, which since ED-SE-0098 reaches towns by itself, and opening
+a court case. Seven of the 16 petitions went to the Royal Marshal or to a legal adviser, being the nearest seats; neither can grant a town anything.
+
+**Earlier rulings.**
+- Jordan, ED-SE-0097 and ED-SE-0098: food moves without anyone sending it, from "any land not cut off". So a petition may not ask for a delivery.
+- ED-SE-0098: when a town goes hungry the game records why: cut off by war, the harvest failed, or more mouths than food. The question answers itself, because
+  each cause has one thing a lord can do about it.
+- Jordan, ED-IN-0516: "responding to individual petitions can be done in a sequential batch that also does not count". R15: changing a standing rule of a place you run "takes no days and no count".
+- Jordan, 2 September (`offices.yaml`): "all of Kings, Dukes, Counts and Lords can assign others of lesser rank to govern any of their holdings in their stead". The architecture text records his ruling of
+  3 September that regency must be possible, as "a seat conferred over the domain while the title stays put" (`architecture/meta/01_AXIOMS.md`, section E.2).
+- ED-IN-0357: the Queen's sovereign powers begin when the King is gone for good, so she does not stand in while he travels.
+
+**The options for what to ask.** *Drop the plea* (audit B: "if nothing, drop the plea"). Against: it is the crowds' one formal voice, and question 3 makes it the lord's fair warning.
+*One general plea*: it cannot be granted, because nobody can tell what granting it means. *The remedy for the recorded cause*: three things, each an act that already exists.
+
+**History.** Dunwich again: a storm, then petitions asking for a lighter yearly payment or an inquiry, then the payment cut (search summary; pages refused). James Scott's finding is that what
+breaks obedience is not how much is taken but taking the same in a bad year (`research/fa_se_historical_precedent_research_v1.md`, theme T3).
+
+**The options for who hears.** *Leave it.* The case for change has weakened: on the current version the King does decide requests in seasons 6 to 8, and lapses are 3, 2 and 4 in
+three worlds (`running_list.md`, HEAR/2 final figures). *Any member of Parliament whose seat covers the land* (that session's recommendation): I read every office at the start, and in the King's
+own provinces the only seats that can judge are his. The rule would change nothing there until he appoints someone. *Whoever he has set to govern that land*: Jordan's own sentence.
+
+### Decision
+
+**A hungry town's petition names the cause of its hunger and asks for the one thing that answers it: if war has cut it off, open the road; if its fields or harbour are damaged or short of
+hands, mend them or send its people home; otherwise, take nothing from it for a year. It goes to the nearest lord who can grant that, he answers by letter from wherever he is, and it costs him nothing but the choice.**
+
+**A request that needs a sitting is heard by whoever the King has set to govern that land, and by the King where he has set nobody. If he is away and has left nobody, it waits, and the wait is held against him.**
+
+**What changes.**
+- The petition gains one line, `asks`, filled from the cause the town was told (`world_q.hunger_cause`). That reading must be corrected first: it calls worn or empty fields "more mouths than food"
+  (`running_list.md`), and with question 1's rule it can tell them apart by condition and hands.
+- `occasion_answers.petition_held`: `transfer` goes; the answers become `issue` with the form *immunity* (already written: the lord forbears to requisition there) for four seasons; `dispatch` with the order
+  *mend*; `discharge_troops` for its own men; `march`, or an offer of peace, for the road.
+- A refusal is an answer the town hears, and with silence it is what lets a riot start (question 3). Granting it is what ends one (question 2). One loop: ask, be answered or not, rise, be reconciled.
+- `governors_named`: skip a seat that has no power to grant the thing asked.
+- Sittings: the room is the nearest one over the land whose holder may judge. That is already how the search runs (`petition_venue` walks up from the land), and a
+  founded lordship already carries the power to call and judge (`offices.yaml: founding`). What is missing is a reason: no row of the list of prompts ties an unheard request to founding a lordship. One row is
+  added, so that a request nobody can hear prompts the King to set someone over that land.
+
+**Depends on.** Question 1 (mending) and question A3 (offering peace). If A3 leaves no way to end a war by offer, "open the road" is answered by marching alone.
+
+**What would prove it wrong.** Over eight seasons with everyone acting, fewer than one hunger petition in four is answered either way; or lords grant all of them, so that no riot can ever start; or requests lapse more often than they do now.
+
+**How sure.** High on naming the cause and on a letter being enough. Medium on hearing: it rests on Jordan's sentence and on reading the offices, not on a run.
+
+---
