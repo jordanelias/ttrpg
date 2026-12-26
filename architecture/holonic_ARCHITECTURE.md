@@ -820,6 +820,10 @@ open.**
            reads the post-eviction ledger set ONCE · individuation · envelope   (⚠ A-115, L1-A115: envelope deleted)
 ```
 
+> ⚠ AMENDED 2026-12-24 (Jordan: "I think it should be days-based with travel accounted for"; R14, "yes"; R9, "1 Yes"): the drawing is no longer one pass. The season is run in stretches of days: CALENDAR,
+> DELIBERATE, RESOLVE, ENCOUNTER and WITNESS run in each stretch; MATTER (in the first), CENSUS and the
+> advance of the season run once (`04` §C.1).
+
 **Six steps, four barriers, and the counts differ for two structural reasons:** DELIBERATE is a map,
 not a barrier; CENSUS shares WITNESS's join rather than opening its own.
 
@@ -848,6 +852,8 @@ shape.
 ## §24 · CALENDAR — barrier 1
 
 **Dates come due. Dockets form. Option availability is recomputed. NOTHING IS DECIDED.**
+
+> ⚠ AMENDED 2026-12-24 (R9, "1 Yes"): CALENDAR opens each stretch of days, and the dates that come due are those whose day falls in it.
 
 - **CALENDAR does not advance the season counter.** Exactly one module may, and it already does.
   A second advance double-ticks the world.
@@ -909,10 +915,20 @@ language has no module system and no visibility modifiers. §53.
 
 ### §26.2 The world is frozen from the end of MATTER to the start of RESOLVE
 
+> ⚠ AMENDED 2026-12-24 (Jordan: "I think it should be days-based with travel accounted for"; R14, "yes"; R9, "1 Yes"): the freeze holds within a stretch of days, from the end of CALENDAR (in the first
+> stretch, of MATTER) to the start of RESOLVE.
+
 **This is what makes the map safe to parallelise**, and it is the property a per-rung clock
 would destroy (§40).
 
-### §26.3 The act budget is ~5, and it is RULED
+### §26.3 The act budget is five and five, and it is RULED
+
+> ⚠ AMENDED 2026-12-24 (Jordan, R11, "yes"; R2, "Yes, five you start, first replies free"; R23, "4 Yes"): five meetings or fights a person starts, and five written pieces; what comes to him and
+> the orders he gives count against neither (`04` §B.9). Read the heading "The act budget is ~5, and it is
+> RULED", and "~5 acts" below as five and five. A petition is a written piece and counts among the five written:
+> "no cap" below means no cap of its own for petitions (Jordan: "the count-based cap should be for administrative
+> verbs that are not orders like petitioning, etc"). The pricing sentences below are read the same way: petitions
+> spend the written five, not the meetings. No office adds to either five (`04` §A.3 row 15).
 
 > **`02_SCENE_BUDGET_RULING.md` (#351), Jordan, verbatim:** *"please note for the ideal proposal that
 > i expect a character to get ~5 playable scenes per season, which may mean that they get ~5
@@ -984,7 +1000,7 @@ blocker cannot hold a line, helping one claimant cannot starve another, a shortf
 of resolution.**
 
 > **The minimal fix is not a new function; it is a fold.** Each act sees the world its predecessors
-> left. **Sequence, not simultaneity.** ⚠ AMENDED 2026-11-12 (Jordan, A-9, A-64; A-97, nodes L1-A9, L1-A64): **the fold's unit is the scene: scenes are ordered by stratum and hash; within a scene the acts apply in the chooser's order, and a step may hang on the band of the one before; and scenes that claim one person's round are ordered among themselves by a keyed precedence draw that office rank weighs and never sorts** (`04` §C.4, PART D row 36).
+> left. **Sequence, not simultaneity.** ⚠ AMENDED 2026-11-12 (Jordan, A-9, A-64; A-97, nodes L1-A9, L1-A64): **the fold's unit is the scene: scenes are ordered by day, stratum and hash; within a scene the acts apply in the chooser's order, and a step may hang on the band of the one before; and scenes that claim one person's round are ordered among themselves by a keyed precedence draw that office rank weighs and never sorts** (`04` §C.4, PART D row 36). ⚠ AMENDED 2026-12-24 (Jordan: "I think it should be days-based with travel accounted for"; R14, "yes"): read "ordered by stratum and hash".
 >
 > **Scarcity then falls out for free** — the second claimant on an emptied granary gets a *different
 > Event* because the granary is already empty — **and no act needs to know that another act existed**,
@@ -1176,7 +1192,7 @@ ownership row (§22.3), and they move a person **between** rungs.
 > seeded winner. **A person loader that draws from the shared stream moves every golden for reasons
 > that have nothing to do with the people it added.**
 
-**Ties break on a hash. Rank never breaks a tie. There is no hidden turn order.** ⚠ AMENDED 2026-11-12 (Jordan, A-64; A-97, node L1-A64): where several scenes claim one person's round, office rank is a declared weight of a keyed precedence draw, never a sort key, so a lower rank is sometimes seen first (`04` PART D row 36).
+**Ties break on a hash. Rank never breaks a tie. There is no hidden turn order.** ⚠ AMENDED 2026-11-12 (Jordan, A-64; A-97, node L1-A64): where several scenes claim one person's round, office rank is a declared weight of a keyed precedence draw, never a sort key, so a lower rank is sometimes seen first (`04` PART D row 36). ⚠ AMENDED 2026-12-24 (Jordan: "I think it should be days-based with travel accounted for"; R14, "yes"): the fold orders by day first, then as above (`04` PART D row 36).
 
 ## §34 · What the loop refuses — and whether the refusal is mechanical
 
@@ -1207,8 +1223,7 @@ column is the failure mode.**
 - **No phase in which a rung decides.** Every decision has a person's id on it. ⚠ AMENDED 2026-11-12 (Jordan, A-96; A-97, node L1-A96): one act is formed without a decision, the guard's `capture` on a Failure of the access draw to a guarded target; it carries the guard's id and is the only such act (`04` PART D row 52).
 - **No phase in which an off-board polity acts without a person.** Off-board pressure enters as an
   **Event**, which is why it needs no phase of its own.
-- **No reaction inside a season at person scale.** *"You anticipated, or you are late."* ⚠ AMENDED 2026-11-12 (Jordan, A-96; A-97, node L1-A96): one named exception, the guard's `capture` formed in the same encounter as a failed attempt on a guarded target (`04` PART D row 52).
-  ⚠ **But see §40.2 — the seam qualifies this and the design has not reconciled the two.**
+- **Reaction inside a season takes as long as the news does.** A person may answer, later in the same season, anything that has reached him; he may not answer what has not. *"You anticipated, or you are late"* holds for whatever happens before word arrives. ⚠ AMENDED 2026-12-24 (Jordan, R9, "1 Yes"; Jordan: "I think it should be days-based with travel accounted for"; R14, "yes"): read "**No reaction inside a season at person scale.** *"You anticipated, or you are late."*" The line under it, "But see §40.2 — the seam qualifies this and the design has not reconciled the two", is deleted: with reaction allowed, that conflict is gone. ⚠ AMENDED 2026-11-12 (Jordan, A-96; A-97, node L1-A96): one named exception, the guard's `capture` formed in the same encounter as a failed attempt on a guarded target (`04` PART D row 52).
 - **No hidden turn order.**
 - **No step for the three deferred subsystems.** A contest **subdivides** the tick at RESOLVE.
 
