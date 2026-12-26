@@ -91,7 +91,7 @@ def _snap(army) -> dict:
             f = s.cell_facing_vec.get(cid, body) or (s.advance_dir, 0)
             cells.append((cid, r, c, s.cell_troops.get(cid, 0.0), f[0], f[1]))
         units.append({'i': i, 'name': s.name or f'unit{i}', 'type': s.troop_type, 'routed': bool(s.routed),
-                      'disordered': bool(s.disordered), 'yielding': bool(getattr(s, 'gave_ground', False)),
+                      'disordered': bool(s.disordered), 'yielding': bool(s.yielding or s.gave_ground),
                       'stance': s.eff_stance, 'morale': float(s.eff_morale), 'troops': float(s.troop_total()),
                       'advance': s.advance_dir, 'pursuit_lost': float(s.pursuit_lost),
                       'captured': float(s.captured_men), 'cells': cells})
