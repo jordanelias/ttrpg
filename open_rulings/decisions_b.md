@@ -27,8 +27,9 @@ in 24 seasons over 14 harbours. The first storm costs a harbour up to 200; the s
 harbour in seed 0: 980 to 789, then 709 to 89, then 19 to nothing). That is because a storm drops the harbour to just below the next
 of its "floors" (800 and 100), and the gap between those two floors was an invented number (hole H-08), not a choice about storms.
 
-Townspeople cannot mend, because mending is not among the things a crowd may do. Named people may, but they live in buildings and a
-mender must stand at the town itself, so fields and harbours are the places nobody mends.
+Townspeople cannot mend, because mending is not among the things a crowd may do. Named people may, but a mender must stand at the place, and
+they live in houses inside the town, beside its church. With everyone acting (seed 0 for two seasons, seed 1 for three) they mended 16 things: 12 churches,
+two harbours, two mines and no field.
 
 | nobody acting, today's rules | heads at season 16 | 24 | 36 | 48 | harbours / fields at 24 |
 |---|---|---|---|---|---|
@@ -269,5 +270,106 @@ hands, mend them or send its people home; otherwise, take nothing from it for a 
 **What would prove it wrong.** Over eight seasons with everyone acting, fewer than one hunger petition in four is answered either way; or lords grant all of them, so that no riot can ever start; or requests lapse more often than they do now.
 
 **How sure.** High on naming the cause and on a letter being enough. Medium on hearing: it rests on Jordan's sentence and on reading the offices, not on a run.
+
+---
+
+## 6. Can the story end in collapse, and when? How is an ending told?
+
+**Today.** One thing ends the realm's story: one faction holds or binds every settled province while no major trouble has stood for two seasons. Dearth is one of the major troubles, so a hungry realm cannot be won. A
+player's own run also ends if their line dies out, or their seasons run out. Nothing notices a realm that empties. In question 1's table seed 2 has no townspeople left at season 48 and the game would simply go on.
+
+I also found a hole. The game counts as "settled" only a province that still has a town. I took away the one town of the Church's province (T9), as a razing does, and the victory asked for 14 provinces instead of 15.
+A conqueror can therefore shorten the way to peace by burning towns. In seed 1, with everyone acting, three towns were razed in the first season and a fourth in the second.
+
+**Earlier rulings.**
+- Jordan, R21: the game "ends by ushering in an era of peace and stability"; R28: it then ends for certain. GD-1: control of the peninsula "is the sole victory condition", over "all 15 territories".
+- Jordan, R30: when peace comes the game "ends for everyone and each ending is told from where that person stands; no verdict of won or lost". R31: a settled war whose prisoners a court sentenced is over only if both sides accepted the
+  sentences in the terms. Both are marked as owed.
+- Older design disagrees with itself. The victory document and the strain document: "**No shared loss. No fade to black.** Every crisis becomes a new chapter", with one true end, after "a decade of complete failure". The campaign
+  document: a shared loss when the world's fabric fails. No ruling settles it (`proposals/2026-12-23-content-and-events/11_geography_and_threadwork.md:139,207` looked and found none; so did I).
+- The code can already read a losing ending from ruined places, drawn by chance (`site_band`). None is listed, and R28 replaced chance with counting for endings.
+
+**The options.**
+- *Collapse at a threshold, say half the towns empty.* Best case: stakes. A game that can only be won or run on has a soft floor, and the repository's own research calls *The Republic of Rome*'s shared loss "non-optional"
+  (`research/valoria_game_precedent_companion_v1.md`). Against: that reason is about players round a table who will block each other for ever unless ruin threatens them all. Here one person plays, and the computer's people do not weigh the realm's end, so
+  a shared loss would change nobody's conduct. It would take the game away from the player at its most dramatic point. And "half" is a tuned number.
+- *Never.* Best case: it is the letter of R21 and of "no fade to black". Against: with nobody left alive there is no next chapter, only seasons in which nothing can happen.
+- *Only when there is nobody left to rule.* It adds no number, and it does for the realm what the end of a line already does for a person.
+
+**Games.** *Crusader Kings III* ends only when your line does, never because the realm is in ruins (`research/game_precedent_suite/tables/R1_dynasty_realm.md:14,75`). *Songs of Syx*'s community wiki says losing citizens or money does not end the
+game (`tutorials/T03_colony_a.md:244`; contested there). *Frostpunk* ends at a threshold of discontent (`tables/R3b_colony_sims_2.md:103`), but it is a few hours long and built around that threshold.
+
+### Decision
+
+**The realm's story ends in collapse only when no town in it has anyone living there. Short of that, decline is a chapter and not an ending: an age is named for its troubles, and the game goes on, because people can come back.**
+
+**An ending is told from where the person stands, in the same four parts for everyone: what they held when it came; what became of each thing they wanted; who of their own is living, dead, estranged or in prison; and what the realm has become. It
+never says won or lost.**
+
+**What changes.**
+- `rosters.yaml: endings`: one row, `empty_realm`, not a victory, which selects the realm's towns and is reached when none has a living crowd. The unused chance-drawn `site_band` form is deleted (nothing ships switched off).
+- The victory asks for the provinces that were settled *when the world was built*, so razing removes nothing from it. That restores GD-1's fifteen.
+- `realm_ending` (`harness/scenarios.py`) returns a telling, not a bare name, built from readings that exist: seats held, `aim_state` for each ambition, kin and ties, prisoners, and the realm's towns and people against the first season. The words
+  "won", "lost" and "drawn" stay inside the test instruments and never reach the player. That holds for the end of a line and for running out of seasons as well: R30 speaks of the peace, but the reason for it covers them.
+- R31: a paper of peace carries one line on prisoners, either *they go free* or *the sentences stand*. Accepting the paper accepts the line. `open_referents` stops counting a prisoner under sentence once both sides have accepted *the sentences stand*. The line appears only
+  when there is such a prisoner.
+- The player's sheet shows how far the realm is from peace: which provinces are lacking and which troubles stand. That is worked out every season (`endings_near`) and never shown.
+
+**Depends on.** Questions 1, 3 and 5, without which every long game reaches the empty realm. Question A3 for peace papers. Question C1 (lands with no heir), since a province nobody can hold also blocks peace.
+
+**What would prove it wrong.** Any run in which the realm is emptied while its people were fed and at peace (the collapse is then a fault, not a story); or players who are shown decline and cannot say what they could have done about it.
+
+**How sure.** High on what is told and on closing the razing hole. Medium on collapse: Jordan's words name one ending, and I read them as naming how the game is *meant* to end, not as forbidding it to stop when nobody is left.
+
+---
+
+## 7. Is decline over long play wanted, and what does a healthy long game look like?
+
+**Today** everything declines and nothing refills. Fields, harbours and town populations: question 1. Riots: question 3. With everyone acting, towns are razed (41 places at the start were 40 in seed 0 and 37 in seed 1 after two seasons) and a razed town cannot be founded
+again. From the audit's sixteen-season run on the older version: the named cast fell from 46 to 40 with nobody new, 19 offices stood empty by season 11, and building ended by season 4 when five plans were used up. A town of two people gains one head in about a hundred seasons and dies in one.
+
+**Earlier rulings.**
+- Jordan, A-80: "we want to generate gameplay opportunities and worldly churn"; a control must show "positions hold and the world still produces stories". Jordan, R19 and R20: ages of peace, of war, of change. An age can only turn if it can turn back.
+- Jordan's definition of *robust* (`CLAUDE.md`, 0.06): "emergent and compelling narrative hooks and scenarios WITHOUT player involvement".
+- Architecture rule AX-5: what moves by itself is a short list. A general rot is not on it.
+- A-55: "fixed map"; "never adding nodes" stands. A-73: the taker may ruin what he took.
+- The plan (v17, SPR-1) already holds the one slow decline that belongs to this world: ruin spreading from the broken ground in the far south. It has a source, a place, a direction and a cure, and it is not yet switched on.
+
+**The options.**
+- *Decline is the theme.* Best case: older designs had a clock that ran down every year, and a dying world is a mood. Against: a clock nobody caused gives the player nothing to answer and makes every long game one story.
+- *Growth.* Against: it removes hunger and want, which make people act.
+- *No drift either way: every loss has a cause and a way back.* Best case: the world can go badly wrong, someone did it or something befell it, and the next generation can mend it.
+
+### Decision
+
+**No. Left in peace, the realm holds steady; it rises and falls only because of what people do and what befalls them, and everything that can be lost can be regained.**
+
+**A healthy long game is defined by these eight readings**, taken over 48 seasons (twelve years) in three worlds. The first three use a control in which only crowds act; the rest need everyone acting.
+
+| | reading | healthy | what it guards against |
+|---|---|---|---|
+| 1 | Heads, crowds only | never more than a tenth below the start | built-in decline |
+| 2 | Condition of fully manned fields and harbours | fields 950 or more; harbours 800 or more on average | rot |
+| 3 | Hungry towns, crowds only | some town goes hungry in each world, and in an average season fewer than one town in ten | hunger as a constant, or hunger gone |
+| 4 | The way back | a hungry town is fed within a year of its cause ending; an emptied or razed town is lived in again within five years; an empty office is filled within a year | losses that only add up |
+| 5 | The cast | as many named people living at the end as at the start, give or take a tenth, some of them new | a dwindling story |
+| 6 | Troubles | every kind of major trouble begins at least once *and ends* at least once | wars and occupations that never close |
+| 7 | Acts that answer a great event (a death, a defeat, a lost town, a plot found) | no fewer in the last year than in the first | a world that goes quiet |
+| 8 | Sameness | no one act is more than a quarter of all acts in any season after the first year | copying papers, courting, forging |
+
+The tenths, quarters and years are starting values and mine; each is to be corrected once from the first run that can take it. A reading that fails names a fault to fix, never a number to tune until it passes.
+
+**What changes.**
+- `harness/soak.py` already grades a long run's cost and the mix of its acts. It gains these readings; no new instrument is built.
+- **A razed town may be founded again on its own ground.** That adds no node to the map (A-55): the place was always there. Someone must bring people and timber, so it is a deed.
+- **Empty towns fill from neighbours.** The people who move are, by ruling, the hungry, the homeless and those in danger. An empty town with standing houses and unworked fields should be the first place they think of: today 51 of 79 households that left a starving
+  town went to another starving one (audit A).
+- Decisions elsewhere refill the rest: new people (C4), offices (C1, and the plain fault that records a refused post as filled), building plans (audit part 6).
+
+**Depends on.** Every other question in this part; C1 and C4; and the speed of a season (question D11), since readings 4 to 8 need long runs with everyone acting, which today cost hours.
+
+**What would prove it wrong.** All eight are healthy and the seasons read alike; then steadiness has become stillness, which A-80 forbids. Or a player who does nothing for twelve years finds no trouble worth answering.
+
+**How sure.** High that drift is a fault and not a theme. Medium on the bounds.
 
 ---
