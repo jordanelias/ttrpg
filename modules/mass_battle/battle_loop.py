@@ -99,7 +99,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
     from modules.mass_battle.orchestration import (
         CASCADING_ENABLED, FIELD_MOVEMENT, LANCHESTER_ENABLED, MB_CELL_DAMAGE, MB_CLOSE_RANKS,
         MB_ENVELOP_SHOCK, MB_FRONTAGE_BLEND, MB_FRONTAGE_REF, MB_NODE_COHESION, PER_CELL,
-        STAND, UNIT_ROUT_FLOOR, CELL_BREAK_ROUT_FRAC, TICKS_PER_PHASE, rout_exits, captured_exits, stand_fall, stand_spread,
+        STAND, UNIT_ROUT_FLOOR, CELL_BREAK_ROUT_FRAC, TICKS_PER_PHASE, rout_exits, captured_exits, stand_fall, stand_spread, stand_strain,
         _engaged_cols, _engaged_cells, _is_moving_atom, _unit_snapshot, apply_to_subunit, assign_targets, file_keys,
         attribute_hp_loss, check_orders, discipline_check_cascade, distribute_casualties,
         distribute_casualties_cellwise, find_contacts, phase_boundary, resolve_cross_side_contention,
@@ -434,7 +434,8 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
                 if _sdisc > 0 and u.command > 0 and not discipline_check_cascade(u, tick=t):
                     u.cascade_morale_hit(_dmg / (_sdisc * u.span()))   # the commander's span: the hit is army-wide (27A-5)
 
-        if STAND['arm'] == 'on':   # [ED-MB-0168] panic runs cell to cell, one ring a tick, before the rout check reads the broken share
+        if STAND['arm'] == 'on':   # [ED-MB-0168] the pulled-apart support first, then panic cell to cell, one ring a tick, before the rout check
+            stand_strain(unit_a, unit_b, pairs, t)
             for u in [unit_a, unit_b]:
                 if not u.routed:
                     stand_spread(u, t)

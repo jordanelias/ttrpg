@@ -216,3 +216,65 @@ def test_a_drifted_body_keeps_its_cell_morale_on_the_live_ids():
         assert grid.shape == 'Line' and set(grid.cell_ids()) == ids0, "the grid footprint is the same cells under either shape"
         assert grid.cell_morale == morale0 and grid.cell_start_troops == start0 and grid.cell_breakpoint == bp0
         assert [c for c in sorted(ids0) if grid.cell_broken(c)] == front_ids, "the same cells are broken: none healed, none newly broken"
+
+
+def _body_and_struck(faces):
+    """A levy of twelve files by four with a small enemy laid against each named side (`F` front, `L`, `R` its flanks), and the contacts
+    `support_strain` reads."""
+    import modules.mass_battle.orchestration as O
+    from modules.mass_battle.hierarchy.units import Unit
+
+    def unit(row, col, width, depth, adv):
+        return Unit.of_type('heavy_infantry', 'Line', 2, (row, col), troops=100.0 * width * depth, width=width, depth=depth, advance_dir=adv)
+    body = unit(30, 20, 12, 4, 1)
+    fr, fc = body.front()
+    ways = {'F': (fr, fc), 'L': (-fc, fr), 'R': (fc, -fr)}
+    contacts = []
+    for name in faces:
+        way = ways[name]
+        cells = O._rim_cells(body, way)
+        at = body.mean_position(cells)
+        enemy = unit(30, 20, 2, 2, -1)
+        row, col = enemy.centroid()
+        enemy.translate(at[0] + 2 * way[0] - row, at[1] + 2 * way[1] - col)
+        contacts.append((enemy, cells, list(enemy.cell_troops)))
+    return body, contacts
+
+
+def test_support_is_strained_more_the_more_sides_and_the_further_apart():
+    """[ED-MB-0168; Jordan's statements 4 to 8] One side struck strains no cell's support; front and a flank strain the cells behind both; two
+    opposite flanks strain them more; adding a side never lowers any cell's strain."""
+    import modules.mass_battle.orchestration as O
+    total = {}
+    cells = {}
+    for faces in ('F', 'FL', 'LR', 'FLR'):
+        body, contacts = _body_and_struck(faces)
+        cells[faces] = O.support_strain(body, contacts)
+        total[faces] = max(cells[faces].values(), default=0.0)
+    assert cells['F'] == {}
+    assert 0.0 < total['FL'] < total['LR'], total
+    assert cells['FL'] and all(cells['FLR'].get(c, 0.0) >= v - 1e-9 for c, v in cells['FL'].items()), 'a third side never steadies a cell'
+
+
+def test_a_cell_giving_ground_as_ordered_is_not_asked_by_a_charge_of_foot():
+    """[ED-MB-0168] A charge of foot on the front of a unit giving ground as ordered asks nothing; the same charge on the same unit not under that
+    order rolls, and some seed fails. Once driven past its order (`stand_apply`) it rolls again."""
+    import modules.mass_battle.orchestration as O
+    army = build_army([{'shape': 'Line', 'tier': 3, 'discipline': 3}], 'A', 'A')
+    atom = army.units[0]
+    atom.discipline = max(atom.eff_discipline, C.D_YIELD)
+    cell = sorted(atom.cell_troops)[0]
+    shock = O.Shock('charge', 1, 'front', False)
+
+    def results(ordered):
+        atom.yielding, atom._yield_ordered = True, ordered
+        out = []
+        for seed in range(60):
+            with rngsource.using(draw.seeded(draw.H2('ed_mb_0168_order', seed))):
+                out.append(O.stand_draw(army, atom, shock, cell))
+        return out
+    assert all(r == O.STAND_STANDS for r in results(True))
+    assert any(r != O.STAND_STANDS for r in results(False))
+    atom.yielding, atom._yield_ordered = True, True
+    O.stand_apply(atom, {c: O.STAND_BREAKS for c in atom.cell_troops})
+    assert not atom._yield_ordered, 'half its men failed: it is driven back, not giving ground'

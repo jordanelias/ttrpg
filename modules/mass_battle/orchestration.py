@@ -59,7 +59,7 @@ from modules.mass_battle import rngsource  # single owner of engine randomness (
 
 # [canonical: designs/provincial/mass_battle_v30.md §map — 25×25 grid, 5-cell buffer per side]
 from modules.mass_battle.config import *
-from modules.mass_battle.core.exchange import BEHIND_LINE  # P-A: constants extracted to mass_battle/config.py
+from modules.mass_battle.core.exchange import BEHIND_LINE, _contact_axis  # P-A: constants extracted to mass_battle/config.py; the support draw's depth axis
 from modules.mass_battle.core.exchange import *  # [Stage-1] pool primitives extracted to core.exchange
 from modules.mass_battle.core.state import *  # [Stage-1] morale/discipline/rout transitions extracted to core.state
 from modules.mass_battle.core.attrition import *  # [Stage-1] Lanchester attrition law extracted to core.attrition
@@ -678,8 +678,6 @@ def resolve_engagements_cascading(unit_a, unit_b, pairs, t=None):
     # would feed each sub-call only its group's pairs, so an encircled body would show 1 face / 1 engagement
     # per call and the multi-side shock + encirclement penalty would never fire.
     full_sides = _compute_atom_sides(pairs) if MB_OCTAGON_DMG else {}
-    for _atom in (*unit_a.units, *unit_b.units):
-        _atom.faces_struck = len(full_sides.get(id(_atom), ()))   # read by `stand_spread`: a body struck two ways steadies its cells worse
     full_eng = count_engagements_per_atom(pairs)
     full_fixers = _compute_front_fixers(pairs)   # [ED-MB-0041 Tier-2] full-tick scope, not per-group
     _expire_charger_latches(unit_a, unit_b, pairs)   # [ED-MB-0041 Tier-2] see the latch note in resolve_engagements
@@ -983,6 +981,12 @@ def _reserve_behind(unit, atom):
     return False
 
 
+def _gives_ground_as_ordered(atom):
+    """Whether `atom` is giving ground because it was told to (ED-MB-0168): an order set it yielding (`contact._apply_order` marks it), it still has
+    the Discipline to yield, it has room (`pocketed` is an enemy behind or the field's edge) and no stand roll has driven half its men."""
+    return bool(getattr(atom, '_yield_ordered', False)) and atom.yield_active and not atom.pocketed
+
+
 def stand_draw(unit, atom, shock, cell):
     """`stands`, `gives_ground` or `breaks` for ONE CELL `cell` of `atom`, a unit of the army `unit`, struck as `shock` says (26_MASS_BATTLE section 1;
     ED-MB-0167: each cell rolls individually, no one roll decides for a body). A roll of the unit's Discipline pool against `base` plus the
@@ -993,8 +997,10 @@ def stand_draw(unit, atom, shock, cell):
     braced = _subunit_braced(atom, shock.tick)
     pole = _pole_arm(atom)
     charge = shock.kind == 'charge'
-    obstacle = 0 if shock.kind == 'panic' else terms['base']   # panic carries only what spreads and what steadies (`stand_spread`)
-    if charge or shock.kind == 'panic':
+    # a cell that gives ground as ordered is not being beaten: a charge on its front carries no `base`, only what the charger and its own state add
+    ordered = charge and shock.arc == 'front' and _gives_ground_as_ordered(atom)
+    obstacle = 0 if ordered or shock.kind in ('panic', 'strain') else terms['base']   # panic and strain carry only what presses the cell and what steadies it
+    if charge or shock.kind in ('panic', 'strain'):
         obstacle += shock.size   # the charge's moral shock: the matchup row's `stand` over the wall's preparedness (`_charge_size`); or, for panic, the cell's own reading of the breaks beside it (`stand_spread`)
     if charge and shock.horse and not braced and not pole:
         obstacle += terms['charged_by_horse_unbraced']
@@ -1011,6 +1017,8 @@ def stand_draw(unit, atom, shock, cell):
         obstacle += terms['reforming']
     if _reserve_behind(unit, atom):
         obstacle += terms['reserve_behind']
+    if ordered and obstacle <= 0:
+        return STAND_STANDS   # nothing presses it beyond the step back it was told to take: it is asked nothing
     slot = slot_of(unit, atom)
     key = _draw.H2(rngsource.get().key, f"stand|{getattr(unit, '_bout', 0)}|{shock.tick}|{unit.faction}|{unit.name}|{slot}|{shock.kind}|{shock.src}|{cell[0]},{cell[1]}")
     net = roll_net_continuous(pool_of(atom.eff_discipline, 0.0, 0.0, 1), rng=_draw.seeded(key))
@@ -1040,8 +1048,8 @@ def stand_spread(unit, t, wave=-1):
     cells beside it whichever unit they belong to, and a steady neighbour of any unit steadies them. Every standing cell beside a cell that has broken
     (or whose body has routed) since the last call rolls to stand, one ring a call -- one a tick on the field -- so a break travels as a wave. Its
     obstacle is the terms of its own state (`stand_draw`), plus `panic` (the one spread number, `references/troops.yaml`) x the share of the cells
-    beside it that are panicked; an unbroken neighbour behind it adds `reserve_behind` (support behind); a body struck on two or more faces adds
-    `struck_flank`. No roll is for a body and no cell is pulled to an average. Returns the number of cells newly broken.
+    beside it that are panicked; an unbroken neighbour behind it adds `reserve_behind` (support behind);
+    its own strain (`support_strain`) is added. No roll is for a body and no cell is pulled to an average. Returns the number of cells newly broken.
     `wave` separates the keys of several calls at one tick. [ASSUMPTION: "behind" is at least `BEHIND_LINE` back along the cell's own facing]"""
     terms = STAND['obstacle']
     atoms = [a for a in unit.units if a.cell_morale]
@@ -1073,8 +1081,7 @@ def stand_spread(unit, t, wave=-1):
             facing = atom.get_cell_facing(*c)
             if any(k not in panicked and _ahead(at, pos[k], facing) <= -BEHIND_LINE for k in nbrs):
                 size += terms['reserve_behind']
-            if atom.faces_struck >= 2:
-                size += terms['struck_flank']
+            size += atom.strain.get(c, 0.0)   # its support pulled more than one way (`support_strain`)
             rolls[c] = stand_draw(unit, atom, Shock('panic', t, 'front', False, size, wave), c)
         if rolls:
             stand_apply(atom, rolls)
@@ -1098,7 +1105,7 @@ def stand_cells(unit, atom, cells, shock):
     return broke
 
 
-def stand_apply(atom, rolls):
+def stand_apply(atom, rolls, drives=True):
     """What a body's cell rolls (`{cell id: stand_draw result}`) do: a cell that `breaks` breaks (it strikes nobody, shakes the cells beside it
     and counts toward the body's broken share, `Unit.break_cell`); the body gives ground (the `yielding` switch, `gave_ground`) when the men of
     the cells that failed to stand (gave ground or broke) are at least `CELL_BREAK_ROUT_FRAC` of the BODY's men -- the basis the break rule
@@ -1114,7 +1121,8 @@ def stand_apply(atom, rolls):
             atom.break_cell(c)
     if not atom.cell_morale and broke >= CELL_BREAK_ROUT_FRAC:   # MB_CELL_MORALE off: no cell to break, the body breaks on the share
         atom.set_morale(0.0)
-    if failed >= CELL_BREAK_ROUT_FRAC:
+    if drives and failed >= CELL_BREAK_ROUT_FRAC:
+        atom._yield_ordered = False   # driven past what it was told: from here it is driven back, not giving ground
         if atom.unit_type != 'ranged':   # the switch is for melee bodies (`Unit.yield_active`); left set on archers it would wait for the day they take up a spear
             atom.yielding = True
         atom.gave_ground = True
@@ -1217,6 +1225,8 @@ def stand_sites(reads, t, charge, bout):
         rolled = getattr(dfd, '_stand_arc_cells', None)
         if rolled is None:
             rolled = dfd._stand_arc_cells = {}
+        if arc != 'front':
+            dfd._stand_arc_bout = bout   # the unit's own mark: a `flanked` standing order reads it (`contact.check_orders`)
         if charging:
             size = _charge_size(charge if charge is not None and charge.dfd is dfd else None, dfd_cells, t)
             stand_cells(unit_d, dfd, arcs, Shock('charge', t, 'front', is_mounted(atk.troop_type), size, slot_of(unit_atk, atk)))
@@ -1256,12 +1266,83 @@ def stand_fall(unit, t):
             stand_cells(unit, atom, cells, Shock('fall', t, 'front', False))
 
 
-def _front_cells(atom):
-    """The cells of `atom`'s front: those with no cell of their own unit beside them and ahead along the unit's front."""
+def _rim_cells(atom, way):
+    """The standing cells of `atom` on its side `way`: those with no cell of their own unit beside them and ahead that way."""
     here = atom.cell_positions()
-    front = atom.front()
     live = [c for c in _standing_cells(atom) if c in here]
-    return [c for c in live if not any(n != c and _beside(here[c], here[n]) and _ahead(here[c], here[n], front) >= BEHIND_LINE for n in live)]
+    return [c for c in live if not any(n != c and _beside(here[c], here[n]) and _ahead(here[c], here[n], way) >= BEHIND_LINE for n in live)]
+
+
+def _front_cells(atom):
+    """The cells of `atom`'s front (`_rim_cells` along the unit's front)."""
+    return _rim_cells(atom, atom.front())
+
+
+def support_strain(atom, contacts):
+    """`{cell id: strain}` for the cells of `atom` whose support is pulled more than one way (ED-MB-0168; Jordan's statements 4 to 8: one shrinking pool
+    refills the front, the further apart the contacts the worse, a pincer worst). `contacts` is `[(enemy unit, atom's contact cells, its contact
+    cells)]` of enemies still fighting. Each face struck (`_contact_face`) has a way into the body `a` (the mean contact axis, `_contact_axis`) and a
+    weight `q`, the share of that side's rim cells that are struck. A cell stands behind a face when it is at least `BEHIND_LINE` along `a` from the
+    foremost struck cell (the support draw's own depth test). Its strain is `sum(q) - |sum(q a)|` over the faces it stands behind: 0 for one, up to
+    `2 q` for two opposite; no scale is chosen, and another contact can only add. Cells behind fewer than two faces carry none."""
+    here = atom.cell_positions()
+    live = [c for c in _standing_cells(atom) if c in here]
+    faces = {}
+    for enemy, mine, theirs in contacts:
+        mine = [c for c in mine if c in here and not atom.cell_broken(c)]
+        theirs = [c for c in theirs if enemy.cell_troops.get(c, 0.0) > 0 and not enemy.cell_broken(c)]
+        if not mine or not theirs:
+            continue
+        axis = _contact_axis(atom, here, set(mine), enemy, theirs)
+        face = faces.setdefault(_contact_face(atom, enemy, mine, theirs), [set(), 0.0, 0.0])
+        face[0].update(mine)
+        face[1] += axis[0] * len(mine)
+        face[2] += axis[1] * len(mine)
+    if len(faces) < 2:
+        return {}
+    fr, fc = atom.front()
+    outward = {'F': (fr, fc), 'B': (-fr, -fc), 'L': (-fc, fr), 'R': (fc, -fr)}
+    pulls = []
+    for name in sorted(faces):
+        struck, ar, ac = faces[name]
+        mag = fmath.hypot(ar, ac) or 1.0
+        ar, ac = ar / mag, ac / mag
+        rim = _rim_cells(atom, outward[name])
+        q = min(1.0, len(struck) / len(rim)) if rim else 1.0
+        pulls.append((q, ar, ac, min(here[c][0] * ar + here[c][1] * ac for c in struck)))
+    strain = {}
+    for c in live:
+        behind = [(q, ar, ac) for q, ar, ac, edge in pulls if here[c][0] * ar + here[c][1] * ac - edge >= BEHIND_LINE]
+        if len(behind) < 2:
+            continue
+        pulled = sum(q for q, _r, _c in behind) - fmath.hypot(sum(q * r for q, r, _c in behind), sum(q * k for q, _r, k in behind))
+        if pulled > 1e-9:   # [canonical: epsilon: float residual of two contacts along one line]
+            strain[c] = pulled
+    return strain
+
+
+def stand_strain(unit_a, unit_b, pairs, t):
+    """The pulled-apart pool, once a tick: every unit's strain is read off the tick's contacts before either army is asked (no order between the sides),
+    then each strained cell not already asked by a flank or rear roll this bout rolls to stand against it. One draw a cell a bout (the key carries
+    no tick), judged again as the strain grows. A cell that fails to stand breaks or not; strain alone never sets the body giving ground."""
+    contacts = {}
+    for p in pairs:
+        for dfd, atk, mine, theirs in ((p['atom_a'], p['atom_b'], p['a_cells'], p['b_cells']), (p['atom_b'], p['atom_a'], p['b_cells'], p['a_cells'])):
+            if not (dfd.routed or atk.routed or atk.disordered):
+                contacts.setdefault(id(dfd), []).append((atk, mine, theirs))
+    for army in (unit_a, unit_b):
+        for atom in army.units:
+            atom.strain = support_strain(atom, contacts[id(atom)]) if id(atom) in contacts and atom.cell_morale and not atom.routed else {}
+    for army in (unit_a, unit_b):
+        bout = getattr(unit_a, '_bout', 0)
+        for atom in army.units:
+            asked = getattr(atom, '_stand_arc_cells', None) or {}
+            rolls = {c: stand_draw(army, atom, Shock('strain', 0, 'front', False, atom.strain[c]), c)
+                     for c in sorted(atom.strain) if asked.get(c) != bout and not atom.cell_broken(c)}
+            broke = {c: r for c, r in rolls.items() if r == STAND_BREAKS}
+            if broke:
+                stand_apply(atom, broke, drives=False)
+                trace_event('draw', tick=t, side=army.faction, unit=getattr(atom, 'name', '?'), kind='strain', band=DEGREE_LABEL[Degree.FAILURE])
 
 
 # ─── PURSUIT (G-11) ─────────────────────────────────────────────────────
@@ -1472,4 +1553,4 @@ def discipline_check_cascade(unit, tick=None):
     return net >= MORALE_CASCADE_OB
 
 
-__all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase', 'rally_check', 'reform_check', 'phase_boundary', 'Unit', 'Army', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom', '_momentum_speed', '_cascade_depth_key', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'engaged_files', 'resolve_engagements', 'resolve_engagements_cascading', '_atom_distance', 'volley_phase', 'run_battle', 'BETWEEN_TURN_MORALE_RECOVERY', 'REARGUARD_PENALTY', 'RECALL_OB', 'pursuit_damage', 'may_pursue', 'stand_draw', 'stand_cells', 'stand_apply', 'stand_spread', 'recall_check', 'rally_roll', 'rout_exits', 'captured_exits', 'RALLIED_MORALE', 'MORALE_CASCADE_OB', 'ROUT_CONTAGION_MORALE_HIT', 'FREED_ATTACKER_FLANK_PENALTY', 'discipline_check_cascade', 'roles_for', 'role_allowed', 'stats_for', 'TROOP_TYPE_STATS']
+__all__ = ['morale_check_phase', 'rout_resolution', 'discipline_check_phase', 'rally_check', 'reform_check', 'phase_boundary', 'Unit', 'Army', 'assign_targets', 'resolve_cross_side_contention', 'find_contacts', 'count_engagements_per_atom', '_momentum_speed', '_cascade_depth_key', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'engaged_files', 'resolve_engagements', 'resolve_engagements_cascading', '_atom_distance', 'volley_phase', 'run_battle', 'BETWEEN_TURN_MORALE_RECOVERY', 'REARGUARD_PENALTY', 'RECALL_OB', 'pursuit_damage', 'may_pursue', 'stand_draw', 'stand_cells', 'stand_apply', 'stand_spread', 'support_strain', 'stand_strain', 'recall_check', 'rally_roll', 'rout_exits', 'captured_exits', 'RALLIED_MORALE', 'MORALE_CASCADE_OB', 'ROUT_CONTAGION_MORALE_HIT', 'FREED_ATTACKER_FLANK_PENALTY', 'discipline_check_cascade', 'roles_for', 'role_allowed', 'stats_for', 'TROOP_TYPE_STATS']

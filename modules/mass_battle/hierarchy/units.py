@@ -388,7 +388,7 @@ class Unit:
     cell_breakpoint: Dict[Tuple[int, int], float] = field(default_factory=dict)
     cell_felled: Dict[Tuple[int, int], float] = field(default_factory=dict)   # men felled in each cell (`percell._apply_with_spill`); the cell's break-point reads it, so men passed forward break nothing
     panic_seen: frozenset = frozenset()   # broken cells whose neighbours have already rolled (`orchestration.stand_spread`)
-    faces_struck: int = 0                  # faces the body was struck on this tick
+    strain: Dict[Tuple[int, int], float] = field(default_factory=dict)   # support pulled more than one way, per cell, this tick (`orchestration.support_strain`)
     # Position snapshot at start of advance_cells, used to revert on
     # discipline-pass collision (cell returns to its formation slot).
     # [canonical: Jordan design 2026-05-12 — discipline-gated formation hold]
@@ -488,6 +488,7 @@ class Unit:
     # [MB-04] True once the stance was WRITTEN on purpose (an Order's `stance` behavior, or a build spec's
     # `stance` key), including 'balanced': eff_stance then never lets a role keyword override it.
     _stance_explicit: bool = field(default=False, repr=False)
+    _yield_ordered: bool = field(default=False, repr=False)   # an order set it yielding, and no stand roll has since driven half its men
     # [Stage C] Escort / formation-relative positioning ("hold position in front of the marching
     # archers"): a subunit tracking a friendly's position instead of (or until) engaging an enemy.
     # All default-inert -> byte-exact for any existing Unit.
