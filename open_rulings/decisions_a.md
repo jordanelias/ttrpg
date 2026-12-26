@@ -577,7 +577,7 @@ The last two are the tester's second fault. On `main` the mixed armies fought 13
 **Does it achieve the principle? Not yet.** More units no longer win as such, and the smallest units no longer run untouched: the advantage has gone from about nine in ten to nowhere steady. But grouping still tilts a battle by as much as two to one, now one way and now the other, and in the repository's own test with bodies of 1,200 to 1,800 the force cut in three still does worse than the same force
 whole (0 wins of 12 against 5, 2 against 8, 4 against 8). I watched why in one battle: units in one line shove forward one at a time, the line staggers, and each small unit's side lies open. That is the keeping of a line, step 5 of question 9. If step 1 cannot pass its own check without it, that part comes forward into step 1; nothing goes to `main` while the check fails.
 
-**Is the order of the armies cured?** Nearly. Over all the decided battles in this table except Cannae the army named first won 241 and the other 204, which chance would do about one time in twelve. The builder should look for a second, smaller cause.
+**Is the order of the armies cured?** Nearly. Over all the decided battles in this table except Cannae the army named first won 277 and the other 240, which chance would do about one time in ten. The builder should look for a second, smaller cause.
 
 *Which of my earlier mixed-army figures stand.* Foot with horse against foot: yes. I had given 27 of 30 and 18 of 20 with the horse's side always first; both ways round it is 28 to 6 on `main` and 28 to 4 now. Cannae: no. On `main` Rome won 7 to 3 as recorded, but 3 to 3, and 4 without a winner, handed over the other way. Every Cannae figure I gave before this one should be read as unproven.
 
