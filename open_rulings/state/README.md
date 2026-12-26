@@ -5,29 +5,26 @@ nothing. It is never merged to `main`.
 
 ## Status of this collection
 
-DRAFT: the coordinator's verification files (V1, V2, the checked list of lost findings) and the deck folder were not
-yet published when this was written.
+Not final. The coordinator's verification files (V1, V2, the checked list of lost findings) and the deck folder were not
+yet published, and decision session B had not reported.
 
-## The files
+## Read in this order
 
-| file | what it holds |
-|---|---|
-| `what_runs.md` | the commands run and their results; the nine requirements; system by system from a two-season run; where the nine have moved |
-| `issues.md` | every known issue, one row each, by area |
-| `proposals.md` | strife and decks (ruled in: v19 must build it); every plan and proposal since 22 December; the next-steps cards checked against `main`; proposals from the harvest |
-| `rulings.md` | Jordan's rulings since 20 December and whether the game does them; what is being decided elsewhere |
-| `unmerged.md` | unmerged branches, what is worth keeping, and corrections from the branch harvest |
+1. `overview.md`: two pages, system by system.
+2. `issues/<system>.md`: one file at a time; each game file opens with its ten worst for play.
+3. `rulings.md`, `proposals.md` (strife and decks first), `what_runs.md`, `unmerged.md`.
+
+Look things up in `issues.md` (the list of files), `id_index.md` (any original id to its row) and `rows_as_collected.md`
+(every row as first collected, unmerged, with full state notes).
 
 ## Counts
 
-**Issue rows: 993** (section 2 of `issues.md`; plan cards and lane items in sections 3 and 4 are not counted). Of these, **298 were written down nowhere else** before this collection and 66 partly so.
+**993 rows went in; 892 distinct rows came out.** Nothing was dropped: a merged row keeps every id and source
+and shows the other wordings. 581 of the distinct rows are about the game (71 of them break play); the rest are tests
+and tooling (115), code tidiness (154) and record-keeping (42). 258 distinct rows were written
+down nowhere else before this collection.
 
-| weight | PRESENT | CHANGED | FIXED | NOT CHECKED | IN HAND | all |
-|---|---|---|---|---|---|---|
-| breaks | 68 | 5 | 3 | 2 | 0 | 78 |
-| weakens | 179 | 16 | 4 | 245 | 2 | 446 |
-| small | 244 | 6 | 5 | 214 | 0 | 469 |
-| all | 491 | 27 | 12 | 461 | 2 | 993 |
+Checked: 418 unchecked, 363 true, read, 75 true, run, 22 changed, 12 fixed, 2 in hand.
 
 **Audit findings carried, row by row** (every finding id was found in `issues.md` by script):
 
@@ -71,8 +68,9 @@ explaining the 28 failures on `main`; making the season faster; the coordinator'
 - **Each checker's table was read once and not re-checked**, apart from the rows noted as checked a second time. One row of mine was wrong and is corrected (dismissals do succeed).
 - **Runs are mostly one season, seed 0.** No long run was made, so decline, stakes and the ending rest on older measurements.
 - **Most harvest rows carry the harvest's status and were not re-checked**: see the NOT CHECKED column above. Weights on harvest rows are the merging reader's.
-- **Duplicates remain.** Readers matched harvest rows to rows already there when they read; harvest rows from different files can still describe one fault twice. The row count overstates the number of distinct faults.
-- **Section 2.17** (118 findings of the 15 December audit) was added row for row without matching.
+- **Duplicates were merged by readers working from the row text**, in two passes plus a pass over textually close pairs; they checked no code for this. Some near-duplicates surely remain, and two 15 December audit findings were never merged with each other. Where a merged row joins different wordings, both are shown.
+- **The system a row is filed under, its ten-worst place and its weight are readers' judgements.**
+- **"Unchecked since" dates are approximate**: the latest date of the source that names the row.
 - **The test suites were not run.** The 28 failures are recorded, not re-run.
 - **The player's seat was not played** by this collection.
 - **Godot:** nothing outside this repository was looked at.
