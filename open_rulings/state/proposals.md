@@ -21,6 +21,42 @@ Jordan, 26 December 2026: "use the strife research and event decks in workplan v
 | Faults the strife work has to meet (G3 harvest, carried into `issues.md`): no trouble ends in runs, so no era closes and the ending is out of reach; the "within your strife" stamp lands on nearly everyone; some strife categories have no opener or no ending; a strife's closing flaps on unrelated later arrests; no quarrel of creed or caste can be told apart; a failed harvest or disaster gives nobody a particular reason to act; crowds, Guilds and Schoenland cannot join a strife; a new card must be shown to change play against a control with only that row removed | `open_rulings/harvest/G3.md` rows 24 to 51 | measured in older runs or read; not re-run | |
 | Decks that ship now, for the planner's baseline | `engine/season/tensions.yaml` (6, one drawn), `deck/weather.yaml` (3), `deck/sickness.yaml` (2), `deck/grievance.yaml` (2) | Built and on. A drawn card changed one act in 972 in one older run and none in 995 in another | the header of `tensions.yaml` wrongly says the deck is off (G3) |
 
+### What the strife pages offer a writer, and what they find missing
+
+From the coordinator's harvest of the private pages (`open_rulings/harvest/G4.md`), in the readers' own words. Ids are G4 table rows.
+
+- Part 1 bullets: Offers the docket's frame of three separate things (a standing grievance in nine families, a trigger, and a form), with its limits: chosen anchor cases, no frequencies or ranking; 15 of 21 crushed, 3 won concessions, 1 compromise, 2 successes.
+- Part 1 bullets: The author withdrew the escalation ladder, the ranked triggers, the "shock, legitimacy and organizer" formula and the claim that hunger matters less than profiteering; nothing should be built on them.
+- Part 1 bullets: Opener, hunger arriving with an administrative failure (unpaid ration, labour levy, wage freeze, relief work that becomes a new burden).
+- Part 1 bullets: Opener, legitimacy (disputed or extinct line, child's regency, double election, rival brothers, usurper or suspected impostor), with existing factions attaching to claimants.
+- Part 1 bullets: Opener, a named fiscal exaction (head, hearth, salt or food tax, tithe, tribute, tax farming, forced loans, purveyance, labour levy, debased coin, debt bondage).
+- Part 1 bullets: Opener, governance (corrupt or harsh minister, judicial abuse, foreign-born court, subsidy for the ruler's ambitions, charters or liberties withdrawn, castles and bailiffs, centralizing audits that squeeze officers).
+- Part 1 bullets: Opener, foreign rule (garrisons, profaned holy places, a client kingdom annexed, another people's law, a lost war that leaves lords unable to protect anyone).
+- Part 1 bullets: Opener, religion (forced liturgy, a burned preacher, heresy laws, iconoclasm, prophecy).
+- Part 1 bullets: Opener, social order (serf dues, enclosure, shut-out workers, slavery, land concentration, refused franchise).
+- Part 1 bullets: Opener, soldiers (arrears, length of service, ordered wintering abroad, bad coin).
+- Part 1 bullets: Opener, custom (bans on language, dress, music or names, strict moral law, conscription abuses).
+- Part 1 bullets: Triggers (rumoured tax or seizure, an omen, a ruler's death raising hopes of debt relief, an enforcement act, a single outrage against a person).
+- Part 1 bullets: Demands as short concrete lists (pay grain owed, cancel debts and burn their records, dismiss named officials, commune's own priest, limited tithes, end of serfdom, commons restored, fixed rents, charters restored, tax bought out, citizenship).
+- Part 1 bullets: Appeals to the ruler against the ruler's agents in tax and custom risings, absent where rebels had their own claimant or prophet (the page marks the absence as low confidence).
+- Part 1 bullets: Twelve forms (walkout or secession of a body, riot, tax or debt revolt, peasant war, urban revolution, mutiny, officers' or magnates' revolt, war between claimants, deposing secession, millenarian rising, anti-colonial war, slave revolt); palace coups, tyrannicide, guard regicide and pogroms are kept apart.
+- Part 1 bullets: Endings (partial delivery, grain guarantee, a new office for the aggrieved, tax bought out, debt cancelled, negotiated gain, treaty, concession later withdrawn, leaders executed after talks, charters revoked with public penance, privileges cut, new servitude, a people dispersed, mutiny bought off or absorbed, usurper raised by the army, new dynasty).
+- Part 1 bullets: Twelve cases where historians disagree, usable as two in-world chronicles of one rising.
+- Part 1 bullets: Missing, the tensions deck's six cards cover aims and a lean harvest with no fiscal, soldiers', custom or social-order grievance; the two grievance cards are an unpaid due and a forged charter.
+- Part 1 bullets: The docket adds what people wanted, what set them off and what shape it took; the separate mechanics study supplies move codes and links, used only by an instrument that resolves nothing.
+- G4-001: Missing, the docket was named nowhere on main at 303638db5, so a builder could not find it.
+- G4-002: Missing, no trigger list in the strife design or content proposals, and no omen in the loop.
+- G4-003: Missing, demands as lists; a petition carries only a subject.
+- G4-004: Missing, no collective refusal of work or pay, no mutiny, no self-run camp or town takeover.
+- G4-005: Offers a caution against tuning risings to succeed often.
+- G4-006: Possibly missing carriers for costly endings (unchecked).
+- G4-007: Missing, no running pay or due, so soldiers' grievances cannot start (H11-1).
+- G4-008: Missing, more openers and endings; only two grievance cards are built and no thread had concluded in four seasons (HV3-55).
+- G4-009: Missing, no riot has been seen to succeed (HV2-46).
+- G4-012: Offers a cost to the teller for gossip and accusation, which would feed quarrels.
+- G4-013: Offers a reply by the person talked about, giving a rumour a path to a feud.
+- G4-017: Missing in play, rivalry discounting and confidences are built and set to zero (HV9-21).
+
 ## 1. The plans
 
 | what it proposes | where | status | conflicts with |
