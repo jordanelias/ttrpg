@@ -406,7 +406,7 @@ def test_rem52_the_shipped_arm_falls_every_short_cohort_by_step_times_its_shortf
     assert short, "the season recorded no cohort short; the arm has nothing to fall"
     tended = {c.subject for e in w.log if e.kind == "body.tended" for c in e.changes}
     put_down = {c.subject for e in w.log if e.kind == "riot.put_down" for c in e.changes}   # B38.84: a riot put down wounds the cohort beyond the hunger's fall, so its body is not this arm's arithmetic
-    fought = {c.subject for e in w.log if e.kind.startswith("field.") for c in e.changes if c.field == "body"}      # v17 M.D7: nor is that of a crowd a field wounded (day 29): ninety days leave time to march
+    fought = {c.subject for e in w.log if e.kind.startswith("field.") for c in e.changes if c.field == "body" and not (c.delta and c.delta[0][1] == c.delta[1][1])}      # a receipt that shows the body unmoved is a crowd that won unhurt (ED-MB-0167). v17 M.D7: nor is that of a crowd a field wounded (day 29): ninety days leave time to march
     checked, fell = 0, 0
     for pid in sorted(short):
         lost = int(SHIPPED_ARM * sum(w._subsistence_shortfall[pid].values()) / w.persons[pid].weight)    # B98.31: `per_head`, divided by the cohort's weight
