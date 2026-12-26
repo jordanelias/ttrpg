@@ -27,7 +27,7 @@ import pytest
 from ..data import verbs as VERBS
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
-from ..data.verbs import DUEL_TERMS_BY_VERB, VERB_TABLE
+from ..data.verbs import _OPENERS_FROM_EFFECTS, DUEL_TERMS_BY_VERB, VERB_TABLE
 from ..gaps import Forbidden
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
@@ -108,6 +108,12 @@ def _assert_held(w, out):
 # ---------------------------------------------------------------------------------------------------------------
 # 1 -- THE ROW, THE ROSTER, THE OPENER'S CREDIT, THE KIND
 # ---------------------------------------------------------------------------------------------------------------
+
+def test_the_opener_is_credited_to_capture_and_not_to_the_fights_it_shares_wounds_with():
+    openers = _OPENERS_FROM_EFFECTS["detain"]
+    assert {"arrest", "capture"} <= set(openers), openers
+    assert "fight" not in openers and "accept" not in openers, openers
+
 
 def test_duel_terms_names_capture_and_accept_and_is_checked_against_the_engines_tuple_not_redeclared():
     assert DUEL_TERMS_BY_VERB == {"capture": "yield", "accept": "blood"}     # v11 CR-87 added `accept: blood`

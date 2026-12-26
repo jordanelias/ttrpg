@@ -96,6 +96,27 @@ def test_the_combat_entry_fights_a_hand_built_record_as_the_engine_does_and_load
         "every hand-built fight read the same; the comparison cannot tell the parties apart")
 
 
+def test_a_fight_carries_a_decisive_beat_exactly_when_somebody_is_felled():
+    """The beat is what puts the blow's source and weapon on a death (`loop/effects_combat.py`): the entry returns one for a fight that felled a party and none for one that did not."""
+    from ..data.matrix import Step
+    from ..harness import probes as P
+    from ..loop.driver import SeasonDriver
+    from ..seam.wrappers import combat as C
+    from ..seam.wrappers._entry import entry_for
+    w = P.tiny_world()
+    w.step = Step.RESOLVE
+    SeasonDriver(P.tiny_world())                       # registers the module entries
+    entry, refusal = entry_for(C._PRIZE, C._PROVIDER)
+    assert entry is not None, refusal
+    seen = set()
+    for seed in range(40):
+        out = entry.fn(C.combat_input(w, ["p_low", "p_mid"], "fight"), draw.seeded(draw.H2("test_combat_module", seed)))
+        felled = [pid for pid, pw in out.wounds.items() if pw.felled]
+        assert (out.beat is not None) == bool(felled), (seed, out.beat, felled)
+        seen.add(bool(felled))
+    assert seen == {True, False}, f"only one outcome in 40 fights: {seen}"
+
+
 def test_a_self_fight_is_refused_party_gap(monkeypatch):
     """B14.20: one id as both claimants is refused before the engine is called -- `fight_estimate`'s own `PARTY-GAP` line
     (`actor == target`), now `resolve`'s too. FALSIFIER: a person fighting himself returns `RESOLVED`, or reaches the engine

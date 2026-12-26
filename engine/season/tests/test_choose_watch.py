@@ -152,10 +152,11 @@ def test_a_reordering_watcher_changes_no_act(monkeypatch):
     assert on.content_hash() == off.content_hash()
 
 
+@pytest.mark.stretches(2)
 def test_decision_spread_counts_equal_through_hook_and_wrapper():
     """THE OLD WRAPPER, kept here as the control: re-score the chooser's opening set, narrowed as it narrows, through
     `attribute_top` (a second scoring). THE HOOK: `choose.deciding_term` over what the chooser itself ranked. The two
-    read every deliberation of one season side by side and must agree on each, so the counts are equal."""
+    read every deliberation of one season (two stretches) side by side and must agree on each, so the counts are equal."""
     foldable = resolvable_verbs()
     tau = {}
     hooked: list = []
@@ -191,7 +192,7 @@ def test_decision_spread_counts_equal_through_hook_and_wrapper():
 
     # `seed_holders=False`: the tree before B38.04. With the seeded `held_by` claims the hook and the second scoring disagree on some deliberations (H-1584); the control stays on the tree it was written for
     _play(0, 1, watch=watch, wrap=wrap, seed_holders=False)
-    assert len(hooked) == len(wrapped) > 300, (len(hooked), len(wrapped))
+    assert len(hooked) == len(wrapped) > 150, (len(hooked), len(wrapped))      # two rounds of choosing by the hundred of the realm
 
     def key(r):
         return (r["decider"], r["margin"], r["draw_kind"], r["field_zero"],

@@ -16,12 +16,17 @@ MUTATION (run at IN-23): `legitimacy` and `stability` stubbed to a constant redd
 from __future__ import annotations
 
 
+import ast
+import dataclasses
+
 import pytest
 
+from ..data import files
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.verbs import DEED_KINDS
 from ..harness import storybar as SB
 from ..queries import person_q as PQ
+from ..state import carriers
 from ..state.carriers import Claim, Person
 
 RUNG, HOLDER = "r_in23", "p_in23_holder"
@@ -150,3 +155,19 @@ def test_in23_asking_writes_nothing(driven):
 
 
 # (d) ---------------------------------------------------------------------------------------------
+
+def test_in23_no_carrier_and_no_world_attribute_holds_such_a_value(driven):
+    names = ("legitimacy", "stability")
+    tree = ast.parse((files.STATE_DIR / "world.py").read_text())
+    world = next(n for n in ast.walk(tree) if isinstance(n, ast.ClassDef) and n.name == "World")
+    attrs = {t.attr for n in ast.walk(world) if isinstance(n, (ast.Assign, ast.AnnAssign, ast.AugAssign))
+             for t in (n.targets if isinstance(n, ast.Assign) else [n.target])
+             if isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name) and t.value.id == "self"}
+    assert len(attrs) > 10, "the scan found no World attributes: it observes nothing"
+    assert not [a for a in attrs if any(n in a for n in names)], attrs
+    w, _d, _b = driven
+    assert not [a for a in vars(w) if any(n in a for n in names)]
+    fields = {f.name for c in vars(carriers).values() if dataclasses.is_dataclass(c) and isinstance(c, type)
+              for f in dataclasses.fields(c)}
+    assert "ledger" in fields and not [f for f in fields if any(n in f for n in names)]
+

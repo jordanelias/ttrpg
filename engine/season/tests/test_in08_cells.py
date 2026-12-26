@@ -105,3 +105,18 @@ def test_a_role_template_naming_a_retired_pursuit_refuses_at_load():
     t[first] = dict(t[first], Authority=0.2)
     with pytest.raises(Forbidden, match=re.escape('outside the roster')):
         V._load_role_template_pursuits(t)
+
+
+def test_accept_carries_fights_bands_and_two_cells_more():
+    """`accept` carries `fight`'s degree-keyed writes and emits BY HAND (the YAML has no inheritance), and one effect resolves both, so an edit to `fight`'s bands that forgets `accept` leaves duels behind.
+    At `Felled` and `Wounded` it holds exactly two cells more: B28.37's `Person.stance` (a decided duel settles the dispute it answered) and B28.07's `Record.stages` (the challenge is spent). The
+    `Declared` band names each verb's own declaration (REM-31)."""
+    fight, accept = V.VERB_TABLE["fight"], V.VERB_TABLE["accept"]
+    added = {"Felled": ["Person.stance", "Record.stages"], "Wounded": ["Person.stance", "Record.stages"]}
+    assert set(accept.writes_by_degree) == set(fight.writes_by_degree)
+    assert {b: w + added.get(b, []) for b, w in fight.writes_by_degree.items()} == accept.writes_by_degree, accept.writes_by_degree
+    fe, ae = fight.emits_by_degree, accept.emits_by_degree
+    assert set(ae) == set(fe)
+    assert {b: k for b, k in ae.items() if b != "Declared"} == {b: k for b, k in fe.items() if b != "Declared"}
+    assert "duel.yielded" in ae["Wounded"] and "duel.yielded" in fe["Wounded"]
+    assert (fe["Declared"], ae["Declared"]) == (["fight.declared"], ["accept.declared"])

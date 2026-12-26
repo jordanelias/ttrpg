@@ -8,8 +8,10 @@ in-test below, `test_the_planted_failure_...`). CONTROL: the one-season hash wit
 shipped one (the shipped state's movers are the authored holders': NPC-004's and NPC-088's `inquiry` among them, and the cast's authored scores since BA1.01); the shipped hash is `_realm_goldens.py`'s.
 
 Built on `build_realm` with a PLANTED `lifepath:` on a row that authors none (NPC-030), so the falsifier does not
-read the registry's own authoring; the registry's authored set is pinned separately.
+read the registry's own authoring.
 """
+
+import dataclasses
 
 import pytest
 
@@ -23,19 +25,17 @@ from engine.season.gaps import Unspecified
 from engine.season.boot.realm import build_realm
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.seam.wrappers import pool, sigma
-from engine.season.state.carriers import Act, Question
+from engine.season.state.carriers import Act, Person, Question
 from engine.season.state.gate import WriteClass
 from ..harness.flat_fold import flat_fold
 from .test_in10_record_operands import _resolve
 
 pytestmark = pytest.mark.flat_fold
 
-#: The four Niflhel ids the archived file STRIKES (it prints no row for them): never members.
 PLANTED, OTHER = "NPC-030", "NPC-031"                   # two rows that author no lifepath and (BA1.99: re-picked from NPC-087, NPC-084, which BA1.01 authors `argue: 3` on) no `capabilities:`
 P_ID, Q_ID = "p_npc_030", "p_npc_031"
 LIFEPATH_TO_INQUIRY = "3-CH5"                           # Church Investigator: `holds: [inquiry]`
 
-#: `{case id: lifepath}` -- the whole authored set, pinned so a key added without its row's own text reddens here.
 # ======================================================================================
 # THE ROSTER AND THE LOADER: closed both ways
 # ======================================================================================
@@ -163,6 +163,14 @@ def test_train_on_inquiry_raises_the_holder_and_mints_the_other_a_first_rank(pla
     assert _train(w, d, P_ID) == ["capability.raised"]
     assert w.persons[P_ID].capability == {"inquiry": default + 1}
     assert sigma.faculty(w, w.persons[P_ID], "research") == before + 1, "the raised key is not in the pool"
+
+
+def test_the_lifepath_id_is_stored_nowhere_on_a_person(planted_world):
+    w, _d = planted_world
+    p = w.persons[P_ID]
+    assert LIFEPATH_TO_INQUIRY not in repr(p)
+    assert not [f.name for f in dataclasses.fields(Person) if "lifepath" in f.name or "vocation" in f.name]
+    assert not any(LIFEPATH_TO_INQUIRY in repr(x) for x in w.persons.values())
 
 
 MARTIAL = ("3-CR2", "3-CH2", "3-HA3", "3-HA4", "3-LO1", "3-CF1")    # B18.05 [ASSUMPTION; low; Jordan to correct]: rows whose `ground:` reads combat, defence or battle movement

@@ -645,30 +645,16 @@ def test_causes_is_never_empty():
     assert Event("i", "a.b", [], [ROOT], 0).causes == [ROOT]
 
 
-def _case_a_view_raises_on_any_world_collection():
+def test_a_view_raises_on_any_world_collection():
     v = View("p", [], 5)
     for attr in ("persons", "rungs", "sites", "log", "tenures", "anything_at_all"):
         with pytest.raises(Forbidden):
             getattr(v, attr)
 
 
-def _case_a_view_is_capped_at_k():
+def test_a_view_is_capped_at_k():
     with pytest.raises(Forbidden):
         View("p", ["a", "b", "c"], 2)
-
-
-def test_a_view_refuses_world_collections_and_holds_at_most_k():
-    """A View raises on any world collection and on more than k claims."""
-    failures = []
-    try:
-        _case_a_view_raises_on_any_world_collection()
-    except (AssertionError, pytest.fail.Exception) as e:
-        failures.append(("a_view_raises_on_any_world_collection", str(e)))
-    try:
-        _case_a_view_is_capped_at_k()
-    except (AssertionError, pytest.fail.Exception) as e:
-        failures.append(("a_view_is_capped_at_k", str(e)))
-    assert not failures, failures
 
 
 def test_sensation_is_constructed_by_the_loop_and_standing_raises_on_read():
@@ -2246,7 +2232,7 @@ def _case_w5_sense_is_still_the_only_world_taking_non_decision_function():
         "signatures, so this guard would miss a real regression in the file's own style")
 
 
-def _case_decision_package_never_names_world_anywhere_under_it():
+def test_decision_package_never_names_world_anywhere_under_it():
     """AX-2 (`architecture/meta/01_AXIOMS.md`): *"A person decides from what they hold, and what
     they hold may be false. There is no view of world truth available inside a decision -- not
     capped, not filtered: absent."*
@@ -2649,10 +2635,6 @@ def test_no_person_side_code_reaches_the_world():
         _case_w5_sense_is_still_the_only_world_taking_non_decision_function()
     except (AssertionError, pytest.fail.Exception) as e:
         failures.append(("w5_sense_is_still_the_only_world_taking_non_decision_function", str(e)))
-    try:
-        _case_decision_package_never_names_world_anywhere_under_it()
-    except (AssertionError, pytest.fail.Exception) as e:
-        failures.append(("decision_package_never_names_world_anywhere_under_it", str(e)))
     try:
         _case_person_q_cannot_reach_the_world_side()
     except (AssertionError, pytest.fail.Exception) as e:

@@ -33,7 +33,7 @@ import pytest
 from engine.substrate import combat_kit
 
 from ..data import rosters
-from ..data.rosters import ARMS_AT_BUILD, ARMS_KINDS, _check_arms_at_build, _check_arms_kinds
+from ..data.rosters import ARMS_KINDS, _check_arms_at_build, _check_arms_kinds
 from ..gaps import Unspecified
 from ..harness import probes as P
 from ..boot import realm as boot_realm

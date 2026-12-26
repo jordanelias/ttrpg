@@ -124,6 +124,8 @@ def test_sc01_s13_s15_a_bad_provider_or_composition_row_refuses_at_driver_constr
 # ================================================================================================
 
 def test_sc01_s15_an_entry_returning_a_winner_is_refused_at_the_host_boundary(monkeypatch):
+    from ..queries.inputs import Margin
+    assert set(Margin.__dataclass_fields__) == {"net", "ob", "terms"}, "the one record the boundary admits has grown a field: no winner, no band, no side"
     winners = (
         (("a", "win"), None),                              # the kernel's own return, `((band, reason), bout)`
         dict(status="RESOLVED", winner="p_low", net=3.0, ob=2.0),

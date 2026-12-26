@@ -2703,7 +2703,6 @@ def test_lb1_bo10_gate_closed_by_in11_the_utterers_hold_report_not_repair():
         "a `commit` was attempted that `opening_set` did not form for that person")
 
 
-@pytest.mark.shipped_pin     # P15: an inline act-count pin, re-recorded at B52.01 and by each slice closer (plan v16 §1.3 (b)); `_reads_pin` does not see an inline literal
 @pytest.mark.stretches(1)
 def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
     """A DWELLING DOES NOT WEAR AND TROUBLES NOBODY (B09.21: `condition.worn` is written only where the wear is above 0, and a dwelling's is 0). Over a season of the realm other Sites wear and
