@@ -827,8 +827,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         opposition = _opposing(w, opposite, verb)
     if "opposes" in roles and "vacancy" in (OCCASION_NARROWS.get(verb) or ()) and seat is not None and _world_q.hold_force(w, seat) is None:      # `confer`, read off the vacancy row it answers
         opposition = 0.0       # ORDERS/2: AN EMPTY SEAT DOES NOT RESIST. Nobody is unseated, so the roll is against the task alone (not the stand-in `None` brings)
-    if _lets_a_wrong_go(verb):
-        opposition = 0.0       # ED-SC-0097: NOBODY RESISTS A WRONG LET GO, the man forgiven least of all: the roll is against the wrong's size alone (`_grievance_of`)
+    if "opposes" in roles and _lets_a_wrong_go(verb):
+        opposition = 0.0       # ED-SC-0097: THE MAN FORGIVEN DOES NOT RESIST IT: he brings no score against the act (his dislike still weighs, `regard`)
     pool = faculty(w, actor, verb, skill=skill) if "dice" in roles else 0
     # THE `capability` SOURCE'S ROWS (B05.10): each `edge` row of the site whose `when` holds, with the value its side holds. A subject
     # who is the actor, or is no person, is read for nothing (nobody opposes himself).
@@ -1967,8 +1967,8 @@ def believed_input(p: Any, verb: str, subject: Optional[str], fx: Any, *,
                 return None
             attribute = float(opposing_attribute(fx, _ORDINARY, verb) if said is None else said)     # an ordinary person's: the scale's mid-point
         opposition = None if skill is None else skill + attribute      # `None`: the module's `opposed_ob(pool_default)` stands, as in `_opposing`
-    if _lets_a_wrong_go(verb):
-        opposition = 0.0       # as the dealt roll reads it (`contest_input`): nobody resists a wrong let go
+    if "opposes" in roles and _lets_a_wrong_go(verb):
+        opposition = 0.0       # as the dealt roll reads it (`contest_input`)
     if examined_record:
         return None
     # THE `capability` SOURCE'S ROWS, as the believer can read them: his own side is his to know; the subject's is a claim of his

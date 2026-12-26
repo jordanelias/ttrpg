@@ -190,20 +190,23 @@ def test_a_larger_grudge_is_harder_to_let_go_and_only_while_the_step_is_on():
 
 def test_a_small_wrong_is_forgiven_more_often_than_not_and_a_heavy_one_less(monkeypatch):
     """ED-SC-0097 (Jordan, 2026-12-26: "yes, forgive small wrongs more often than not"). The input the real fold builds, read at the pools that met a forgiveness in play
-    (7 to 11): a grudge of half a stance step, the size the small ones seen in play reach, loses less than half the draws at each; one of 4.0, the heaviest seen, loses more of them, and
+    (7 to 12): a deed that weighs half a stance step, the size the small ones seen in play reach, loses less than half the draws at each; a grudge of 4.0, the heaviest seen, loses more of them, and
     no more than the 80 % bound of H-1262. Then the same by drawing. A forgiveness in part (Partial) is a forgiveness."""
     frame, rolled = sigma._frame, []
     monkeypatch.setattr(sigma, "_frame", lambda *a, **k: rolled.append(frame(*a, **k)) or rolled[-1])
     def forgiven(size, seed):
         w, d = _scene(seed)
         p = w.persons[DUKE]
-        p.ledger = [c for c in p.ledger if c.predicate != WRONG]        # the grudge alone, so its size is the size of the wrong
-        p.stance = [(OTHER, -1.0, size)]
+        if size < 1:                                                    # as in play: a small wrong is a deed held at half confidence, a heavy one a grudge
+            p.ledger = [dataclasses.replace(c, confidence=50) if c.predicate == WRONG else c for c in p.ledger]
+        else:
+            p.stance = [(OTHER, -1.0, size)]
         return _forgive(w, d, "b28_s")[0].degree != BANDS[Degree.FAILURE]
     drawn = {size: sum(forgiven(size, seed) for seed in range(120)) for size in (0.5, 4.0)}
     assert len(rolled) == 240 and drawn[4.0] < drawn[0.5] and drawn[0.5] > 60, drawn
     small, heavy = rolled[0], rolled[-1]
-    for pool in (7, 8, 9, 11):
+    assert 0.4 < dict((n, raw) for n, raw, _ in small.obstacle_operands)["grievance"] < 0.6, small.obstacle_operands
+    for pool in (7, 8, 9, 10, 11, 12):
         lost = [record_odds(pool, obstacle(dataclasses.replace(inp, pool=float(pool)))[0], leverage(inp))[0] for inp in (small, heavy)]
         assert lost[0] < 0.5 and lost[0] < lost[1] <= 0.8, (pool, lost)
 

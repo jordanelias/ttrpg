@@ -2155,7 +2155,7 @@ rosters:
       lane A step, then the ceiling and the floor). `even` -- the pool's even line, `MU_PER_DIE x pool_add`
       (`sigma_leverage.even_line`); `difficulty` -- the act's own, its level's size (`Fixtures.difficulty_ob`); `opposition` -- the
       one acted against, `opposed_ob(opposing attribute + skill score, opposition_rate)`, or the untrained score where no person
-      is opposite (never absent); `standard` -- what the room demands (OBS §2 member 3; B05.21): for an act a bench hears on a
+      is opposite, and 0 where nobody resists (an empty seat, ORDERS/2; a wrong let go, ED-SC-0097); `standard` -- what the room demands (OBS §2 member 3; B05.21): for an act a bench hears on a
       docketed matter, the size (`Fixtures.difficulty_ob`) of the `standard:` level of the arrangement row the matter is docketed
       under; `stakes` -- the weight of what the act would take or impose (member 5): `Fixtures.stakes_ob` of the Tenure kind the act
       opens (a kind the verb alone opens, or the one the docketed row `disposes:` for a verb that opens several); `rank_gap` -- how
@@ -3927,7 +3927,7 @@ rosters:
       nothing. Before B28.05 a dispute formed no `forgive`, and the grudge `challenge` reads was never let go.
       [ASSUMPTION; medium; Jordan to correct; revert: `held_against` alone.]
       LAND/2: the verbs named here also read no `rank_gap` (`sigma.py::_rank_gap_term`): letting go of one's own grudge is done to no one and opposed by no one, so the seat of
-      the man forgiven does not weigh. [ASSUMPTION; Jordan to correct; revert: that function's test.]
+      the man forgiven does not weigh. ED-SC-0097: nor does he bring any opposition (`sigma.py::contest_input`, `believed_input`), so a verb added here meets none. [ASSUMPTION; Jordan to correct; revert: those functions' tests.]
     values: [forgive]
 
   own_faction_declines:
