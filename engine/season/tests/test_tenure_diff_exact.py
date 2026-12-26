@@ -286,6 +286,7 @@ def test_l_a_field_moved_behind_setattr_is_invisible_to_the_diff_and_loud_at_the
         t.__dict__["until"] = old
 
 
+@pytest.mark.stretches(2)
 def test_m_a_clean_realm_passes_the_barrier_check_before_and_after_a_season(monkeypatch):
     """The barrier check runs, against a live shadow, at least once while the season plays (the store's last write may reshape it and drop the shadow, so the season's end is not the place to read it)."""
     from ..state.world import World
