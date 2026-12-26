@@ -208,9 +208,9 @@ def test_a_razed_resident_may_set_out_for_another_place():
     assert _raze(w) == ["rung.razed", "site.razed"]
     assert world_q.place_of(w, cohort) is None
     assert world_q.WorldReader(w, cohort).read(cohort, f"contain.path:{DEST}") is True
-    # and the commander who arrived and razed in one season: home's `contain` and the town's ended together, and the town was the later
+    # and the commander who arrived and razed in one season: home's `contain`, home's again (v17 M.D7: the day his army comes up he stands where he set out from) and the town's ended together, and the town was the latest
     ended = [t for t in w.persons[ACTOR].tenures if t.kind == "contain"]
-    assert len(ended) == 2 and len({t.until for t in ended}) == 1 and ended[0].object in w.rungs, ended
+    assert len({t.until for t in ended}) == 1 and ended[0].object in w.rungs and [t.object for t in ended] == [ended[0].object] * 2 + [TOWN], ended
     assert world_q.WorldReader(w, ACTOR).read(ACTOR, f"contain.path:{DEST}") is True
     d = SeasonDriver(w)
     out = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="mg1", actor=cohort, verb="migrate", payload={"to": DEST}), Resolution("Success", {}))
