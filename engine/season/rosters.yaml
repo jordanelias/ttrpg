@@ -4061,7 +4061,7 @@ rosters:
       behind `Fixtures cohort_moves_on`; B38.88 turned the switch on). A-56's "comply or refuse" is the two rows `comply` and `evade / defy` (the verb table has no `refuse` row; `evade / defy` is the
       refusal of a writ's terms). `riot` is A-56's seventh move; it joined with its verb row (B38.84).
       [ASSUMPTION; medium; Jordan to correct; revert: delete the roster, the `COHORT_MOVES` loader line and its `_check_resolution_classes` entry; `riot` alone: drop the member with its row.]
-    values: [petition, migrate, work, tend, comply, "evade / defy", riot]
+    values: [petition, migrate, work, tend, comply, "evade / defy", riot, restore]      # TRIAL, NOT TO MERGE: `restore`
 
   own_title_declines:
     source: >-
