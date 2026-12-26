@@ -1158,10 +1158,10 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         maximum-ticks-in-battle (this class's own _resolve_maneuver_goal docstring, a 2026-07-02
         verbal ruling, ED-1096). The ticks are ROUTE_BUDGET_TICKS (which says why) times
         `Army.max_bouts`, 1 for a unit in no army. `speed` is this sub-unit's own UNDEGRADED base cell speed — the same
-        `base` local _node_advance derives before its discipline multiplier — not a live,
+        `base` local _node_advance marches at (Discipline does not slow it, A5) — not a live,
         continuously-recomputed rate: a route is a marching ORDER, planned once at issue time
         (check_orders clamps it there), so the budget should not shrink retroactively if the
-        sub-unit later takes discipline damage mid-route, any more than a real order's marching
+        sub-unit is later damaged mid-route, any more than a real order's marching
         distance would be renegotiated because the men grew tired.
 
         The budget includes the cavalry speed multiplier -- a STRUCTURAL, troop-type-derived property (like the
@@ -1648,7 +1648,8 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             step = max(0, math.floor(base * disc_mult) + stance_mod)   # legacy grid oracle: integer floor
             if PER_CELL and is_mounted(self.troop_type) and step > 0:
                 step = int(math.floor(step * MB_CAVALRY_SPEED_MULT))
-        # [DG-2 §2.5 anti-abuse, Jordan-ruled "build it now" 2026-07-08] "Speed capped below any
+        # [DG-2 §2.5 anti-abuse, Jordan-ruled "build it now" 2026-07-08] (Since A5, ED-MB-0166, foot march a cell a tick, so
+        # this cap no longer puts a yielding body below foot that follow it; only pressing foot and horse close on it.) "Speed capped below any
         # realistic pursuer's closing speed (1 cell/tick ceiling)" -- a yielding body cannot
         # indefinitely maintain a standoff gap the way a true kiter can. Applies regardless of the
         # unit's own speed stat (a cavalry subunit ordered to yield still only gives 1 cell/tick).
@@ -2527,10 +2528,10 @@ def resolve_toi_and_commit(all_atoms_a, all_atoms_b):
             if not b_halted and s < eb.best_t: eb.best_t = s
     # (2) SAME-SIDE first contact [ED-MB-0059], BETWEEN UNITS. Two cells of ONE unit do not stop each other [C8,
     #     ED-MB-0166]: a block that turns while it marches brings neighbours a hair closer on their straight paths, and each
-    #     stopped the next, so a unit stood still with nothing near it. Their overlap is (3)'s to prevent. s > 0 IS LOAD-BEARING: a formation is a lattice at pitch D, so every
-    #     adjacent cell is touching BY CONSTRUCTION and no cell is halted against its own neighbour; accepting
-    #     s == 0.0 here capped touching formations to zero motion.
-    #     A pair already touching at the start is therefore left to (3), which holds it from getting closer.
+    #     stopped the next, so a unit stood still with nothing near it. Their overlap is (3)'s to prevent; (3) reads only
+    #     where bodies end the tick, so a cell that moves more than its gap to a cell of its own unit can end past it.
+    #     s > 0 IS LOAD-BEARING: two units already touching are not stopped here (capping them at s == 0.0 freezes both);
+    #     they are left to (3), which holds them from getting closer.
     if MB_CELL_EXCLUSION:
         for entries in (cells_a, cells_b):
             for i, ea in enumerate(entries):

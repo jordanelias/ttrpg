@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """movement_probe.py -- how do bodies move on the mass-battle field, and what does a blow from the side or rear do?
 
-WHAT IT MEASURES, on small hand-built fields fought through the module's `run_battle`. One section per question, run
+WHAT IT MEASURES, on small hand-built fields fought through the module's `run_battle` (`preset`: whole fields through `resolve_field`). One section per question, run
 in this order when none is named:
 
   speeds           cells a tick by troop type, with its discipline
@@ -22,7 +22,8 @@ HAND-RUN, and in no gate. From the repo root:
     PYTHONHASHSEED=0 PYTHONPATH=. python systems/mass_battle/sim/movement_probe.py [section ...] [--fields N] [--first-seed S]
 
 FIGURES ARE REPORTED IN `proposals/2026-12-25-mb-movement-and-routes.md` (sections 2 and 3) and
-`proposals/2026-12-25-mb-movement-and-routes_part3.md` (section 6), `ED-MB-0165`.
+`proposals/2026-12-25-mb-movement-and-routes_part3.md` (section 6), `ED-MB-0165`; `march` and `preset` are the two checks of
+`proposals/2026-12-25-mb-movement-formation-frontage-audit_part4.md` section 6 row 2, `ED-MB-0166`.
 
 WHAT IT DOES NOT SHOW. Every field here is built by hand: it is evidence that an act EXECUTES, not that the game
 forms that field. No balance claim follows from it.
@@ -455,7 +456,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Hand-run movement probes for the mass-battle module.")
     ap.add_argument('sections', nargs='*', help=f"any of: {', '.join(SECTIONS)} (default: all)")
     ap.add_argument('--fields', type=int, default=None,
-                    help="fields per case in ret, ring, line (default 20) and envelop, arc (default 30)")  # [JUSTIFIED: help text]
+                    help="fields per case in ret, ring, line, preset (default 20) and envelop, arc (default 30)")  # [JUSTIFIED: help text]
     ap.add_argument('--first-seed', type=int, default=0, help="first seed (default 0)")  # [JUSTIFIED: the probe's first seed]
     args = ap.parse_args(argv)
     unknown = [s for s in args.sections if s not in SECTIONS]

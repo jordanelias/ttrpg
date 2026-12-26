@@ -108,7 +108,7 @@ def test_a_second_weapon_serves_where_the_first_does_not(monkeypatch):
     print(f'\nsecond weapon, n={n}: archers with spears (won, lost) ordered {ordered}, not ordered {unordered}; light foot lost at the side of pikes with swords {swords:.3f}, with daggers and the same load {daggers:.3f}')
     assert ordered[0] > n / 2 and unordered[1] > n / 2
     assert swords > daggers
-    fired = [o for s in range(4) for o in _field([heavy, ('light_infantry', 300, 'Flanker')], ('pikes_with_swords', 600, None), s, (("flanked", {"in_hand": "secondary"}),)).report.orders_fired]
+    fired = [o for s in range(n) for o in _field([heavy, ('light_infantry', 300, 'Flanker')], ('pikes_with_swords', 600, None), s, (("flanked", {"in_hand": "secondary"}),)).report.orders_fired]
     assert any(trigger == 'flanked' for *_, trigger in fired), f'pikes struck at the side never took the order that waits on it: {fired}'
 
     def felled(change):
