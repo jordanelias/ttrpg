@@ -756,7 +756,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
         out = {"refused": str(e)}
     else:
         w = built[0]
-        last = {pid: noted(w, w.persons[pid], None, k, k.now) for pid, k in books.items() if pid in w.persons}      # what the last stretch did with what he chose
+        last = {pid: noted(w, w.persons[pid], None, k, k.now) if pid in w.persons else k for pid, k in books.items()}      # what the last stretch did with what he chose; a dead man's book is as he left it
         out = {"end": True, "content_hash": w.content_hash(), "seasons": seasons, "tick": w.tick, "deliberations": count[0],
                "fates": {pid: wire(fates(k)) for pid, k in last.items()}}
     wout.write(json.dumps(out, separators=(",", ":"), allow_nan=False) + "\n")
