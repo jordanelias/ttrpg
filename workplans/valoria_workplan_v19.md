@@ -2,7 +2,7 @@
 
 ## Status: PROPOSED 2026-12-26. Not adopted. One critic reads it before Jordan does. Resolves nothing at runtime (CLAUDE.md §0.05).
 ## Lane: IN, covering all nine lanes. On adoption it is the one active plan for every lane and replaces v17; the unmerged v18 (pull request 893) is material only.
-## Parts: this file · `_part2` rules, the first readings and the first wave · `_part3` the chains · `_part4` strife, the deck, battle and the seat · `_part5` long play, the nine, tidying and records · `_part6` where every known issue went.
+## Parts: this file · `_part2` rules, the first readings and the first wave · `_part3` the chains · `_part4` strife, the deck, battle and the seat · `_part5` long play, the nine, tidying and records · `_part6` where every known issue about the game went · `_part7` the same for tools, tidiness, records and what earlier plans left.
 
 Written against `main` at `303638db`. Sources: the collected state (`open_rulings/state/` on branch
 `claude/state-for-v19-1798319027`), the forty-two decisions taken on Jordan's behalf and the critic's verdict on them
@@ -112,7 +112,7 @@ follows each chain by hand on the merged tree before the stored results are show
 | 0 | be ready to measure | 5 | 3, and the coordinator | first readings on the unchanged tree |
 | 1 | the nine faults that spoil measurement | 11 | 8 | point 1: Jordan's word on stored results |
 | 2 | the chains | 18 | 12 | point 2 |
-| 3 | strife, the deck, battle, the seat | 19 | 12 | point 3 |
+| 3 | strife, the deck, battle, the seat | 23 | 12 | point 3 |
 | 4 | long play, the nine, tidying | 8 | 6 | point 4, and the plan's own test |
 
 A card further down a track is built by the same session after the one above it. "Waits for" names cards only.
@@ -173,7 +173,9 @@ written to be replaced by it.
 
 | track | card | what it adds | waits for |
 |---|---|---|---|
-| prompts | STRAWS | the last straw; an answer to a broken grant; the person spoken of; soldiers kept too long | RISING |
+| prompts | STRAWS | the last straw; an answer to a broken grant; the person spoken of; soldiers kept too long; sabotage | RISING |
+| orders | ORDERS | **an order, to its being obeyed, refused or ignored, to what follows** | RISING, FORMS |
+| orders | SWITCHES | the four settings shipped off are each turned on or deleted, and the rest of what ships off with them | ORDERS, AIMS, RESERVES, FORMS |
 | deck | QUARRELS | each world opens with one of nine old quarrels | PLEA |
 | deck | DRAW | the card is chosen before its place, and a fallen card rests | nothing |
 | deck | SITES | cards that harm fields, harbours and landings; three new conditions; a sealed paper from outside | DRAW, FIELDS |
@@ -184,14 +186,16 @@ written to be replaced by it.
 | battle | FRONT | a unit has one front; men turn to meet an attack | GROUND |
 | battle | RANKS | the fallen are replaced from behind; idle men close round; units relieve one another; losses fitted for good | FRONT |
 | battle | ARMS | the armour table is mended; the roster's open questions | WOUNDS |
+| battle | DUELS | a decided duel closes its quarrel; the odds shown tell the danger; challenges close rightly | ARMS, FORMS |
 | seat | PAGE | the first screen's data: the place, who is there as the character knows, three lists, the plan | OFFERS, NEWS |
 | seat | WORDS | what people say can be read; the chronicle names places and people and follows what led to what | nothing |
 | seat | ENDING | every ending told from where the person stands; the realm can empty; burning towns no longer shortens the way to peace | WAR AND PEACE |
 | talk | ARGUMENT | winning an argument moves the listener on the thing argued; odds believed differ by who speaks | OWN DEED |
+| talk | TELLING | a telling carries something new, is passed on, and weakens as it goes | ARGUMENT, NEWS |
 | talk | INQUIRY | **an inquiry, to an accusation**: crimes are reported, suspects found, a lie can be caught | COURT |
 | talk | FORGERY | forging has a use and a cost | INQUIRY |
+| goods | BUILDING | new building plans can be drawn; a razed town can be founded again | FIELDS |
 | goods | GOODS | workshops are supplied and arms usable; goods with no use are cut | FIELDS |
-| settings | SWITCHES | the four settings shipped off are each turned on or deleted, and the rest of what ships off with them | AIMS, RESERVES, FORMS |
 
 ### Wave 4: long play, the nine, tidying
 
@@ -206,7 +210,7 @@ written to be replaced by it.
 | RECORDS | record-keeping rows: stale comments, ledger rows that say the wrong thing, retired files | wave 3 |
 | LAST WORD | the plan's own test is played; Jordan hears about threadwork before the count; what is unbuilt is carried by name | all |
 
-**Sixty-one cards.** Each is written out in parts 2 to 5 with: what a player would notice; the one run that shows it and
+**Sixty-five cards.** Each is written out in parts 2 to 5 with: what a player would notice; the one run that shows it and
 its control; the files it owns; what it waits for; what would show it wrong; the row ids it closes; its size.
 
 ---

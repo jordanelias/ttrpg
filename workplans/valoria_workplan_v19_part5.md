@@ -4,10 +4,10 @@
 
 Eight cards. Tidiness, tools and records are gathered into four of them, and most of their rows will already have
 gone by the time this wave opens: a build session takes along the small rows that sit in lines it is changing (part 2,
-rule 12), and part 6 names the card that owns each row's file. What these four cards hold is what is left.
+rule 12), and parts 6 and 7 name the card each row rides with. What these four cards hold is what is left.
 
 **No card here adds a check on the repository's own process** (CLAUDE.md §0.1 pt 5). A row that asks for one is
-answered by deleting the thing that can be wrong without cost, or is dropped in part 6 with that reason.
+answered by deleting the thing that can be wrong without cost, or is dropped in part 7 with that reason.
 
 ---
 
@@ -59,12 +59,12 @@ answered by deleting the thing that can be wrong without cost, or is dropped in 
 ### SEASON TIDY · one session · L
 - **Does.** The tidiness rows of the season's code that no earlier card took along: a second owner of one fact, dead
   code, a comment that says the opposite of the code, a function with no caller. Each is settled by editing the owner
-  or deleting; none adds apparatus. Rows are worked file by file in the order of part 6.
+  or deleting; none adds apparatus. Rows are worked file by file in the order of part 7.
 - **Run.** For each row, the behaviour is unchanged: the fingerprints of three worlds over two seasons are identical
   before and after. That is its control, and the reason it runs after the last point at which results move.
-- **Owns.** Under `engine/season/`: the files part 6 lists against this card.
+- **Owns.** Under `engine/season/`: the files of the rows part 7 lists against this card.
 - **Wrong if.** Any fingerprint moves.
-- **Rows.** Part 6, under SEASON TIDY. **Moves:** no. That is its test.
+- **Rows.** Part 7, under SEASON TIDY. **Moves:** no. That is its test.
 
 ### BATTLE TIDY · one session · M
 - **Does.** The same for `modules/mass_battle/`, `modules/combat/` and their tools under `systems/`: the workbench that
@@ -72,7 +72,7 @@ answered by deleting the thing that can be wrong without cost, or is dropped in 
   where its name exists.
 - **Run.** The battle and duel lanes, and the stored tables' own export checks, identical before and after.
 - **Waits for.** RANKS.
-- **Rows.** `WAR-060`, `WAR-061`, `TOOL-005`, and part 6 under BATTLE TIDY. **Moves:** no.
+- **Rows.** `WAR-060`, `WAR-061`, `TOOL-005`, and part 7 under BATTLE TIDY. **Moves:** no.
 
 ### TOOLS · one session · L
 - **Does.** What outlives the thinning of the tests: instruments that cannot see their subject are repaired on a
@@ -82,19 +82,19 @@ answered by deleting the thing that can be wrong without cost, or is dropped in 
 - **Run.** Per row: the instrument reads its planted positive and its planted zero. For the export:
   `python tools/export_oracle_pins.py --check` and `python tools/export_season_registries.py --check`. For saving: a
   game saved, loaded and continued has the same fingerprint as one never interrupted.
-- **Owns.** The files under `tools/`, `engine/season/harness/` and `tests/` that part 6 lists against this card.
+- **Owns.** The files under `tools/`, `engine/season/harness/` and `tests/` named by the rows part 7 lists against this card.
 - **Waits for.** TESTS.
 - **Wrong if.** An instrument is kept that still cannot read a planted positive.
 - **Rests on.** CLAUDE.md §3 (a tool whose subject has died is deleted); ED-1050 (a port never corrects its oracle in
   place); ED-GO-0010.
-- **Rows.** `TOOL-004`, `TOOL-008`, `TOOL-010`, `TOOL-026`, and part 6 under TOOLS. **Moves:** no.
+- **Rows.** `TOOL-004`, `TOOL-008`, `TOOL-010`, `TOOL-026`, and part 7 under TOOLS. **Moves:** no.
 
 ### RECORDS · the coordinator · M
 - **Does.** Record-keeping rows: ledger rows that say the wrong thing, registers that point at retired files, hole
   rows closed by this plan's cards, the two stale comments not taken by QUARRELS. Each hole-register row that a card
   of this plan met is closed with the pull request that met it.
 - **Run.** `python tools/validate_ed_citations.py` and `python tools/freshness_gate.py` before and after.
-- **Rows.** Part 6, under RECORDS. **Moves:** no.
+- **Rows.** Part 7, under RECORDS. **Moves:** no.
 
 ### LAST WORD · the coordinator, with Jordan · S
 - **Does.** Four things. (1) **The plan's own test** (part 1, section 2) is played by someone who has not seen the
@@ -112,5 +112,7 @@ answered by deleting the thing that can be wrong without cost, or is dropped in 
   - Sieges, ships, engines and the unit kinds that need a mechanism each.
   - Elected posts being elected.
   - What Altonia does instead of conquering, beyond the three envoy cards.
-- **Rows.** Part 6, under LAST WORD: each row there is dropped from v19 with its reason and carried by this card's
-  list.
+  - Battle orders that take time to reach a unit; a battle a player can read back; fleeing a fight.
+  - Sides for the crowds; people and land for the Guilds and Schoenland.
+  - Every row marked "not in v19" in part 6, each with its reason.
+- **Rows.** Parts 6 and 7, "not in v19": each row there is left out of v19 with its reason and carried by this card.

@@ -136,7 +136,8 @@ motion on a named day; it is voted; the post is taken away or the plotters are k
   told who that is before joining. When it is ripe one member brings a motion; every member who turns up counts for
   it and the holder's sworn people against. Carried, the superior may strip the post with no further roll. Failed, the
   names are public and the holder holds it against each. A plot ends when its target dies or leaves the post, and a
-  new one may be laid against the next holder. A king is called to account the same way: a member of Parliament he
+  new one may be laid against the next holder. Someone dismissed is told if they are barred, and the bar ends with
+  the tenure of whoever made it. A king is called to account the same way: a member of Parliament he
   has wronged, or whose plea he ignored for a season, moves to unseat him; Parliament votes; the Church must agree;
   the King keeps life, family and duchy, and yields or fights.
 - **Run.** Three worlds, four seasons: plots laid, motions brought, carried, failed. Today: 39 living plots after two
@@ -147,7 +148,8 @@ motion on a named day; it is voted; the post is taken away or the plotters are k
 - **Owns.** `loop/effects_information.py::_eff_conspire`; in `queries/world_q.py`: `plot_held`, `plot_targets`,
   `plot_id`, `petition_seat`, `grievance_against`; `offices.yaml` and `offices/orders.yaml`: the `revocation` rows of
   the Church's posts (ruling A-35 applied in the same step, or no plot against a Church officer is ever offered; the
-  Order's officers wait, by A-35); the Confessor's act to remove; the petition's naming of a post or the throne.
+  Order's officers wait, by A-35); the Confessor's act to remove; the petition's naming of a post or the throne;
+  `loop/effects_governance.py::_eff_revoke` (the ban and its news).
 - **Waits for.** COURT (the motion is heard on a named day with all concerned told); SUCCESSION (the race for an empty
   throne); PLEA (an ignored plea opens the motion).
 - **Wrong if.** No plot ever brings a motion; more than half bring one in the season they form; motions carry more
@@ -155,7 +157,7 @@ motion on a named day; it is voted; the post is taken away or the plotters are k
   worlds over eight seasons; or the same invitation is made again to someone already in.
 - **Rests on.** C3 as corrected (the plot ends with its target; the other approved ending, claiming the post, is kept
   for a member who holds a title); C5; A-16, A-96, A-35, A-14; canon's Settlement.
-- **Rows.** `BND-002`, `BND-016`, `BND-011`, `CRT-020`, `CRT-005`, `CRT-038`, `SEAT-003`. **Moves:** yes.
+- **Rows.** `BND-002`, `BND-016`, `BND-011`, `CRT-020`, `CRT-005`, `CRT-026`, `CRT-038`, `SEAT-003`. **Moves:** yes.
 - **For Jordan to correct.** Whether the Church's agreement should also be drawn (as decided it is a person's choice).
 
 ### WAR AND PEACE · track: war · L
@@ -178,7 +180,7 @@ both.**
 - **Owns.** `verb_table.yaml`: `declare`; `loop/effects_information.py::_eff_declare` and the peace branch of
   `_eff_commit` (this card takes that branch from AGREEMENTS once that has landed); in `queries/world_q.py`:
   `war_fields`, `war_targets`, `claimed_rungs` (deleted), `peace_offered`, `grievance_creeds`, `claim_creeds`,
-  `is_field_kind`; `queries/person_q.py::peace_letters`; `state/gate.py::may_declare`; `instruments.yaml`: the peace
+  `is_field_kind`, `head` (the head of a power is whoever holds its head seat); `queries/person_q.py::peace_letters`; `state/gate.py::may_declare`; `instruments.yaml`: the peace
   form, with its line on prisoners and, from OWN DEED, a post among its terms; `rosters.yaml: occasion_answers`, the
   rows for a call to war and for an aim met.
 - **Its parts, in order.** (1) A declaration names its aim; rumours and plots can no longer be declared on. (2) Who
@@ -457,7 +459,8 @@ something to do about it, and does.**
 ### WANTS · track: deeds, after OWN DEED · M
 - **Notice.** Every named person wants something that is about a real person or place, and opens the season with it
   unless called to something. Their own want counts for more than the call of office and less than a wrong just done
-  to them. A want can be met, and lost.
+  to them. A want can be met, and lost. Nobody's want is a place they have never heard of. Every act says something
+  about a person's nature, so that nature can show in any choice.
 - **Run.** Three worlds, four seasons: the share of acts aimed at the thing wanted. Today about one choice in 80 is
   for a person's own want, and 6 to 8 acts in 100 touch the wanted thing; the trial read 46 opening turns of about
   225 and 9 to 10 in 100. Today 12 wants are named in the text of old test requirements and 34 are dealt out in list
@@ -472,8 +475,12 @@ something to do about it, and does.**
   turn.
 - **Rests on.** C6 as corrected (the order of the weights is a session's proposal; Jordan's words are "smaller spans
   hold harder"); R25; D12 line 9; R1 row 19 (an office informs the choices available; this card removes none).
-- **Rows.** `CHO-012`, `CHO-013`, `WLD-008`, `WLD-001`, `WLD-011`, `CHO-032`, `BND-013`. **Moves:** yes.
-- **For Jordan to correct.** The seventeen wants that name nobody, each written in and marked; the weight.
+- **Rows.** `CHO-012`, `CHO-013`, `WLD-008`, `WLD-001`, `WLD-004`, `WLD-011`, `WLD-039`, `CHO-015`, `CHO-032`,
+  `BND-013`. **Moves:** yes.
+- **Also owns.** `rosters.yaml: tables.alignment` (the 21 acts with no conviction cell gain one);
+  `references/npc_registry.yaml` for the three ruled Restoration figures (Solberg, Erikssen, Katri Voss).
+- **For Jordan to correct.** The seventeen wants that name nobody, each written in and marked; the weight; the
+  conviction cells.
 
 ### OFFERS · track: seat · L
 - **Notice.** The list shows what your character believes they can do. What they believe they cannot is folded away
@@ -497,7 +504,7 @@ something to do about it, and does.**
   elsewhere; or the list of unknowns is so long that it hides the choices.
 - **Rests on.** D9, D6; A-49; v17's unbuilt half of OFFER/3 (do not offer to hide nothing; held on five tests on
   `claude/offer-3`), which rides here.
-- **Rows.** `SEAT-001`, `SEAT-005`, `SEAT-006`, `SEAT-014`, `CHO-001`, `CHO-011`, `CHO-016`, `BND-004`, `WAR-033`,
+- **Rows.** `SEAT-001`, `SEAT-005`, `SEAT-006`, `SEAT-014`, `CHO-001`, `CHO-011`, `CHO-016`, `BND-004`, `WAR-020`, `WAR-033`,
   `WAR-094`, `WAR-107`, `CRT-052`, `FOOD-043`, `KNOW-011`. **Moves:** yes.
 
 ---

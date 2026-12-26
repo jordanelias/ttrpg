@@ -33,7 +33,7 @@ These carry forward workplan v17's rules for a build session, which worked, with
 10. Commit and push after each step, with `[skip ci]` in work-in-progress subjects. Only pushed work survives.
 11. **New: edit the owner before adding.** If the card can be met by changing, cutting or reusing what exists, it is.
     A new file, table or setting is named in the pull request with the reason nothing existing would serve.
-12. **New: riders.** Part 6 lists small rows about tidiness that sit in the functions of your write set. Take those
+12. **New: riders.** Parts 6 and 7 list small rows about tidiness that sit in the functions of your write set. Take those
     that fall inside lines you are already changing, say which in the pull request, and leave the rest.
 
 **Never.**
@@ -65,7 +65,7 @@ These carry forward workplan v17's rules for a build session, which worked, with
 | `moved by this card:` | every stored result that now differs, or `none` |
 | `rests on:` | the ruling or decision, by id |
 | `assumed:` | every `[ASSUMPTION; Jordan to correct]` |
-| `riders:` | rows from part 6 taken along |
+| `riders:` | rows from parts 6 and 7 taken along |
 | `undone:` | what is not done or not checked |
 
 The coordinator merges when the files are inside the write set, the first reading said "not yet", the reading moved
@@ -77,7 +77,7 @@ commit, never a squash.
 Each card below gives: **Notice** (what a player would notice); **Run** (the one run that shows it and its control,
 with today's reading, which is the "not yet"); **Owns** (its write set); **Waits for**; **Wrong if** (what would show
 the card wrong even though it was built as written); **Rests on**; **Rows** (the rows of the collected issues that
-define it; every row it closes is in part 6); **Moves** (whether stored results move); **Size** (S: half a day or
+define it; every row it closes is in part 6 or part 7); **Moves** (whether stored results move); **Size** (S: half a day or
 less; M: about a day; L: several days for one session).
 
 Every run names its worlds. "Three worlds" is seeds 0, 1 and 2 with `PYTHONHASHSEED=0`. Counting how often a thing
@@ -97,7 +97,7 @@ happens in one arm shows nothing: every run is read beside its control.
   `skills/methodology-execute/SKILL.md` that names v17's paths so that it names this plan's.
 - **Run.** `python tools/validate_ed_citations.py` passes on the tree with the new rows.
 - **Wrong if.** Any card later cites a ruling by a row of a file that is not on `main`.
-- **Rows.** `REC-` rows about ids and plans (part 6).
+- **Rows.** None of its own.
 
 ### SPEED · the session already at work · M
 - **Notice.** A season comes back sooner; nothing else changes.
@@ -115,7 +115,7 @@ happens in one arm shows nothing: every run is read beside its control.
   failing on `main` with its cause: stale, a real fault (then which card owns it), or measuring nothing.
 - **Run.** The lanes before and after, with counts; each of the 28 has a line.
 - **Wrong if.** A test that observed the game is gone and nothing else observes the same thing.
-- **Rows.** `TOOL-020` and the test rows part 6 lists under TESTS. **Moves:** no.
+- **Rows.** `TOOL-020` and the test rows part 7 lists under TESTS. **Moves:** no.
 
 ### MEASURE · one session · M
 - **Notice.** Nothing in play. It is what lets every later card say "this happened because of that".
@@ -142,7 +142,7 @@ happens in one arm shows nothing: every run is read beside its control.
 - **Wrong if.** It cannot finish twelve seasons of one world in an afternoon: then say so at once, and LONG PLAY in
   wave 4 is planned at eight seasons.
 - **Rests on.** B7; D11.
-- **Rows.** `WLD-006`, `WLD-029`, `TOOL-001`. **Moves:** no.
+- **Rows.** None of its own: it is the first reading for LONG PLAY's and THE NINE's rows. **Moves:** no.
 
 ---
 

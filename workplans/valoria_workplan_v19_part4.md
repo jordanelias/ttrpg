@@ -2,7 +2,7 @@
 
 ## Status: PROPOSED 2026-12-26 (see part 1). Resolves nothing at runtime.
 
-Nineteen cards. Strife and the deck are built in the order `open_rulings/content/03_machinery.md` gives, as the critic
+Twenty-three cards. Strife and the deck are built in the order `open_rulings/content/03_machinery.md` gives, as the critic
 adjusted it. Its items 8 and 9 (what a petition asks; a town's refusal) are already built in wave 2 by PLEA and
 RISING, because they are the middle of two chains. What remains is here.
 
@@ -26,7 +26,8 @@ Counting acts in one arm shows nothing.
   or, if hungry, riot. A false rumour works as a true one. A town whose lord takes back what he granted may answer at
   once. The person talked about hears that they were talked about, and may ask the teller for a meeting, challenge,
   answer, forgive or open a case. A body of soldiers kept under arms more than four seasons away from its home town,
-  or abroad on short rations, may ask to be sent home, and refuse if refused.
+  or abroad on short rations, may ask to be sent home, and refuse if refused. Someone who resents the lord they
+  believe holds their ground is offered sabotage, which the act for it never was.
 - **Run.** Four readings by hand, each with its arms. *Last straw:* an old wrong with no arrest; an arrest with no old
   wrong; both; only the third prompts; then the same with the arrest merely lied about. *Broken grant:* the lord frees
   a town of levies and levies it next season; the town is prompted and may refuse without asking first; without the
@@ -37,7 +38,8 @@ Counting acts in one arm shows nothing.
 - **Owns.** `rosters.yaml`: one list of straws in data (the lord's death, an arrest or taking there, a killing or
   wounding by the lord's people, a levy, a torn-ground card, a neighbouring town's refusal being granted, and any of
   these heard from someone else), and the `occasion_answers` rows `last_straw`, `breach`, `spoken_of` and the
-  soldiers' complaint; `queries/world_q.py::questions_for` (those four stamps), `::breaches` (a grant whose paper is
+  soldiers' complaint; `queries/world_q.py::questions_for` (those four stamps, and the stamp for "within your strife" narrowed to the
+  person's own lord and town), `::fabric_resented` (it reads the holder a person believes in), `::breaches` (a grant whose paper is
   destroyed or revoked, or ended early by its maker, reads as broken).
 - **Its parts, in order.** Spoken of; broken grant; last straw; soldiers' term. A lord's death does one thing more:
   pleas the dead lord left unanswered are put to whoever takes the seat, who has refused nothing yet.
@@ -49,7 +51,32 @@ Counting acts in one arm shows nothing.
 - **Rests on.** `content/01_strife.md` sections 4, 8 and 10; `content/03_machinery.md` items 10 to 13; J-6; the
   critic's contradiction 4 (**a quarrel may end by lapse as well as by an act**: Jordan, 7 December; the content's
   rule to the contrary is struck).
-- **Rows.** `BND-029`, `WLD-024` (pay is not built; the term is), `WAR-020`. **Moves:** yes.
+- **Rows.** `BND-029`, `WLD-024` (pay is not built; the term is), `WAR-035`, `BND-039`, `WLD-041`. **Moves:** yes.
+
+### ORDERS · track: orders · L
+**The chain: a lord gives an order; the person ordered obeys, refuses, reads it otherwise or says nothing; the lord
+learns which; something follows.**
+- **Notice.** An order says what it orders: go, send, mend, attend, muster, hold. "Your decree was ignored" is said
+  when the person ordered has let its time pass, not on the day it was written. Obeying can be seen in the world.
+  Silence past the order's time counts as refusal and can cost a post. An order's maker can withdraw it, and it lapses
+  when its maker loses the seat. A king can order his own officers.
+- **Run.** Three worlds, two seasons: orders by kind, and for each whether it was obeyed, refused or ignored, as the
+  giver comes to know it. Today orders say little but "go there" or "send grain", no order to mend, attend or muster
+  is ever given, no record carries an order's kind so nothing can say whether it was obeyed, and the rule for silence
+  does not fire inside two seasons because an order's last stage falls about three seasons out. Control: the same
+  worlds with the kinds removed.
+- **Owns.** `order_kinds.yaml` and its loader in `data/content.py`; `loop/effects_migration.py::_eff_comply`;
+  the `issue` effect and `_eff_dispatch`; `loop/witness.py`, the rule for silence; `verb_table.yaml`: `issue`,
+  `comply`, `evade / defy`, `dispatch`; `queries/person_q.py::commanded_read`; `offices.yaml`: which officers stand
+  beneath the crown seat.
+- **Waits for.** RISING (which owns refusal by a town), FORMS (the kinds of decree).
+- **Wrong if.** More than half of orders are of one kind; an order is judged obeyed on a half delivery; or regard for
+  the giver still decides obedience outright within a tenth of a point.
+- **Rests on.** ED-FA-0059 (Jordan: "Yes, but ensure consequences for not obeying"); ED-IN-0410 (a writ pays `comply`
+  only); v17's held ORD-1 (was the order obeyed), carried here.
+- **Rows.** `BND-001`, `BND-035`, `BND-038`, `BND-048`, `BND-049`, `BND-056`, `CRT-046`, `CRT-053`, `CRT-124`.
+  **Moves:** yes.
+- **For Jordan to correct.** Whether a duke's decree may reach another house's officer (as built: no).
 
 ---
 
@@ -227,6 +254,24 @@ beside everything else.
   not make a dagger deadlier.
 - **Rows.** `WAR-034`, `WAR-078`, `WAR-080`, `WAR-081`, `WAR-108`, `WAR-128`. **Moves:** yes.
 
+### DUELS · track: battle, the second session, after ARMS · M
+- **Notice.** A decided duel closes the quarrel it was fought over, and those who saw it remember who won. The odds
+  shown before a fight say when one side would be beaten down and live. A challenge is laughed off only for a reason,
+  and whether the call-out lands decides whether the duel happens. A challenge closes, and reads as declined,
+  correctly.
+- **Run.** Three worlds, three seasons: challenges made, fought, laughed off; wrongs held before and after a decided
+  duel (today the old wrongs close and the wound becomes a new one). The estimate for a fight to a yield today shows
+  no chance of being beaten down and mostly "undecided". Control: the unchanged tree.
+- **Owns.** `loop/effects_combat.py::fight_ending`; `loop/effects_information.py::_eff_challenge`;
+  `queries/world_q.py::challenge_open`, `::challenge_declined_by`; `seam/wrappers/combat.py::fight_estimate`,
+  `::scene_outcome`; `queries/person_q.py::held_against`.
+- **Waits for.** WOUNDS (same file), FORMS (the terms of a challenge).
+- **Rests on.** D12 line 1 (a decided duel closes the quarrel; a fresh wrong may open a new one); ED-IN-0336; A-125.
+- **Rows.** `DUEL-003`, `DUEL-004`, `DUEL-005`, `DUEL-009`, `DUEL-016`, `DUEL-021`, `DUEL-024`, `DUEL-026`.
+  **Moves:** yes.
+- **For Jordan to correct.** The drafted challenge values; whether winning should bring anything beyond the quarrel
+  closed.
+
 ---
 
 ## 4. The seat, and what can be read
@@ -254,7 +299,7 @@ beside everything else.
 - **Rests on.** D8, D10, D14 as corrected (the third list is empty for many until AIMS and WANTS land; cards will not
   fill it), D11 step 1; ED-GO-0010 (the view is exempt from the wait on the count; the engine's port is not planned
   here).
-- **Rows.** `SEAT-004` (the list half), `SEAT-011`, `SEAT-015`, `SEAT-017`, `SEAT-018`, `SEAT-019`, `SEAT-020`,
+- **Rows.** `SEAT-011`, `SEAT-015`, `SEAT-017`, `SEAT-018`, `SEAT-019`, `SEAT-020`,
   `SEAT-021`, `SEAT-022`, `WLD-020`. **Moves:** no world's results; the seat's own stored pages do.
 
 ### WORDS · track: seat, a second session · L
@@ -273,7 +318,7 @@ beside everything else.
 - **Wrong if.** A line names the wrong cause; or the same sentence serves two different events.
 - **Rests on.** Jordan's narrative session of 26 December; ED-IN-0352 (legible plot points; the draw itself is not
   touched); the brief's ninth requirement.
-- **Rows.** `WLD-003`, `WLD-007`, `WLD-013`, `WLD-021`, `WLD-034`, `SEAT-004` (the record half), `SEAT-009`,
+- **Rows.** `WLD-003`, `WLD-007`, `WLD-013`, `WLD-021`, `WLD-034`, `SEAT-004`, `SEAT-009`,
   `WLD-031`, `KNOW-010`, `BND-012`. **Moves:** no.
 
 ### ENDING · track: seat, a third session · M
@@ -297,15 +342,31 @@ beside everything else.
 ### ARGUMENT · track: talk · M
 - **Notice.** Winning an argument moves the listener on the thing argued and on the want the speech appealed to, and
   on nothing else. The loser no longer drifts toward the winner, and remembers. What a person believes their chance
-  to be depends on who they are and whom they face.
+  to be depends on who they are and whom they face. A first lesson in arguing or fighting changes the next argument
+  or fight.
 - **Run.** MEASURE's reading: one argument played to a win and to a loss; today the thing argued changes nothing and
   the loser moves toward the opponent. And the believed chance for ten speakers before ten listeners: today 21.4 in
   100 for everyone. Control: a want the speech never touched does not move.
 - **Owns.** `loop/effects_information.py::_argued`, `::_eff_argue`; `seam/wrappers/sigma.py::
-  believed_proceeding_odds`; the `argue_backstep` value, deleted.
+  believed_proceeding_odds`; `seam/wrappers/pool.py::skill_score`; the `argue_backstep` value, deleted.
 - **Waits for.** OWN DEED.
 - **Rests on.** D12 line 5 (A-142, A-143, A-81); V2 row 5.
-- **Rows.** `KNOW-001`, `KNOW-003`, `KNOW-004`, `KNOW-022`, `KNOW-045`, `KNOW-069`. **Moves:** yes.
+- **Rows.** `KNOW-001`, `KNOW-003`, `KNOW-004`, `KNOW-022`, `KNOW-045`, `KNOW-069`, `CHO-010`. **Moves:** yes.
+
+### TELLING · track: talk, after ARGUMENT · M
+- **Notice.** When someone tells you something, it is mostly something you did not know. What you were told you can
+  pass on, and it weakens as it goes. The histories written for the cast come up in talk. News that one person tells
+  another can become the matter they act on.
+- **Run.** Three worlds, one season: tellings that told the hearer something new (today 6 of 21); told claims passed
+  on a second time (today almost none); authored histories said aloud (today 0 of 188 remembered claims never said);
+  and MEASURE's reading on one telling. Control: the same worlds with the preference for news removed.
+- **Owns.** `verb_table.yaml`: `tell`; the choice of what to say in `decision/options.py` (`said_choices`);
+  `loop/witness.py`, the deposit of a told claim and its chain of tellers; `data/claims_seed.py`.
+- **Waits for.** ARGUMENT (same track); NEWS.
+- **Wrong if.** Tellings fall by more than a quarter; or a rumour is as strong at the third mouth as at the first.
+- **Rests on.** Jordan's test for any mechanic (23 December): content is pulled in from the world, used, and then
+  affects the world. A plain telling keeps its roll, by ruling A-24 (what is in doubt is drawn).
+- **Rows.** `KNOW-012`, `KNOW-020`, `KNOW-031`, `KNOW-040`, `KNOW-044`, `KNOW-051`, `KNOW-053`. **Moves:** yes.
 
 ### INQUIRY · track: talk, a second session · L
 **The chain: something hidden is done; someone notices or is told; they look into it; they name a suspect; the
@@ -342,7 +403,26 @@ accusation goes to a court.**
   holds a paper to copy and a person to show it to. Reversible by Jordan.
 - **Rows.** `KNOW-002`, `KNOW-033`, `KNOW-036`, `KNOW-046`, `CHO-004`, `KNOW-042`. **Moves:** yes.
 
-### GOODS · track: goods · M
+### BUILDING · track: goods · M
+- **Notice.** A lord may have a new building plan drawn for a town they hold, for a building that does something, so
+  building does not end when the five plans the world opens with are used. A razed town may be founded again on its
+  own ground by someone who brings people and timber, and its people are not left living in no town. An empty town
+  with standing houses and unworked fields is the first place the hungry and homeless think of.
+- **Run.** Three worlds, eight seasons: plans drawn, places built, founded and restored. Today the world opens with
+  five plans and no act draws another; building ended by season 4 in the old long run; 51 of 79 households leaving a
+  starving town went to another starving one. By hand: raze a town, then found it again. Control: the same worlds
+  with the plan-drawing act removed.
+- **Owns.** `venues.yaml: planned_works`; `loop/effects_information.py::_eff_create_record` as it draws a plan;
+  `loop/effects_founding.py` (the raze effect and founding again); `loop/effects_migration.py::_eff_migrate` and
+  `queries/world_q.py::has_room` (where the uprooted go).
+- **Waits for.** FIELDS.
+- **Wrong if.** Every town builds the same thing; or a razed town is never lived in again within five years (B7,
+  reading 4).
+- **Rests on.** D12 line 6 as corrected (ruling A-55; nothing asks for repair unless its condition changes
+  something); B7 (everything lost can be regained, a razed town included).
+- **Rows.** `FOOD-001`, `FOOD-010`, `FOOD-033`, `FOOD-034`, `WLD-049`. **Moves:** yes.
+
+### GOODS · track: goods, after BUILDING · M
 - **Notice.** A smith with ore and timber makes arms, and arms can be carried. Goods that do nothing are no longer
   listed.
 - **Run.** Three worlds, four seasons: things made at a workshop (today none: no workshop stands where ore and timber
@@ -359,7 +439,7 @@ accusation goes to a court.**
 - **Not built here.** Coin and pay. There is no coin in play; putting it in is a change to the whole economy with
   soldiers' arrears as one fruit. LAST WORD carries it by name.
 
-### SWITCHES · track: settings · M
+### SWITCHES · track: orders, after ORDERS · M
 - **Does.** Settles every setting that ships switched off. For each: on, with a run that shows it doing something
   beside the same world with it off; or deleted, with the code that only it reaches.
 
@@ -368,6 +448,7 @@ accusation goes to a court.**
 | `npc_decider_roles` | `data/fixtures.py` | **on**, by RESERVES | commanders choose at a lull |
 | `crisis_arm` | `data/fixtures.py` | **on as a draw**, if a crisis of faith then fires in three worlds over four seasons; otherwise **deleted** with its arm | held at `rule` because, drawn, none ever fired; a rule nobody meets is scenery |
 | `rival_gain` | `data/fixtures.py` | **on**, at the smallest value at which a planted rivalry changes one first choice in MEASURE's reading; otherwise **deleted** | Jordan, 7 December: "don't ship at 0 weighting for stuff" |
+| `risk_gain` | `data/fixtures.py` | on or deleted by the same test as `rival_gain` | ships at zero |
 | `telling_privacy` | `data/fixtures.py` | **deleted** | it no longer reaches computed play: a computed telling carries its own confidence (`KNOW-070`) |
 | `ORDER_OBEY` | `modules/mass_battle/config.py` | on or deleted by the same test | |
 | `fatigue.carry` | `references/troops.yaml` | **on**, by ROAD AND HOME | decision A5 |
