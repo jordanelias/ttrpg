@@ -11,8 +11,10 @@
 **The unit of ATTENTION is a SCENE:** one person's attention, one occasion, one place. Three bounds
 closing on one object. `interaction < SCENE < season < campaign`.
 
-**The budget counts scenes, not interactions** (since 2026-12-24, R2 and R11: five meetings or fights started and five written pieces, within the days a person has) — which is the whole of why ~5 matters. **At one,
+**The budget counts scenes, not interactions** — which is the whole of why ~5 matters. **At one,
 a King's scarcity is identical to a copyist's and nobody ever chooses what to leave undone.**
+
+⚠ AMENDED 2026-12-26 (R2, R11, `ED-IN-0518`): read "~5" as five meetings or fights started and five written pieces, within the season's days (`04` §B.9).
 
 **Fidelity does not fork the slice.** Summarised in a line, narrated, or expanded into its own
 contest — same object, different rendering. **That is what stops a played scene and a summarised one
@@ -70,9 +72,11 @@ another existed.**
 # §4 · Loops — and the one that matters has never run
 
 **The season loop:** `CALENDAR → MATTER → DELIBERATE → RESOLVE → ENCOUNTER → WITNESS → CENSUS`.
-Seven steps, four barriers, the world frozen between MATTER and RESOLVE. Since 2026-12-24 (R9, R14, R23) the season is run in stretches of days: MATTER and CENSUS once, the rest in each (`04` §C.1). ENCOUNTER (M4,
+Seven steps, four barriers, the world frozen between MATTER and RESOLVE. ENCOUNTER (M4,
 `ED-IN-0279` clause (a), 2026-09-28) shares barrier 3 and RESOLVE's write class rather than
 opening a fifth barrier — see `03_VERBS_AND_LOOPS.md` §D.1 and `04_CODE_ARCHITECTURE.md` §A.2/§C.1.
+
+⚠ AMENDED 2026-12-26 (R9, `ED-IN-0518`): the loop is run in stretches of days, so the freeze is from the end of CALENDAR (in the first stretch, of MATTER) to RESOLVE (`04` §C.1).
 
 **The contest nest:** the same loop, smaller person set, shorter clock, entered at exactly one place —
 RESOLVE — bounded by a caller-supplied cap.

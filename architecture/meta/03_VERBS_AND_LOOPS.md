@@ -124,7 +124,7 @@ A slice of play is bounded by three things at once, and they close on a single o
 | unit | bounded by | who bounds it |
 |---|---|---|
 | **interaction** | one exchange resolving | the verb |
-| **SCENE** | attention · occasion · place | **the budget** — five meetings or fights started and five written pieces per character per season, within its days (`04` §B.9) |
+| **SCENE** | attention · occasion · place | **the budget** — five meetings or fights started and five written pieces per character per season, within its days. ⚠ AMENDED 2026-12-26 (R2, R11, `ED-IN-0518`): read "~5 per character per season" |
 | **season** | the seven steps completing | the loop |
 | **campaign** | a fixed point, or somebody's ending | nobody — and §D.4 |
 
