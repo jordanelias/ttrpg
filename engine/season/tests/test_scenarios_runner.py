@@ -70,7 +70,7 @@ def test_a_played_season_replays_from_its_script(tmp_path):
 
 def test_the_run_stops_on_an_ending_or_a_dead_seat_with_no_continuation(monkeypatch):
     """Two planted worlds. (1) The seat dies before the first season and the headless world holds no tie to carry his line on:
-    `line_extinct`, after the one season. (2) `endings_reached` is non-empty at build and holds no holder of his faction: `realm_fallen`, before any season."""
+    `line_extinct`, after the one season. (2) a victory is reached at build: `realm_ended`, before any season."""
     row = SC.SCENARIOS["season"]
     dead = []
 

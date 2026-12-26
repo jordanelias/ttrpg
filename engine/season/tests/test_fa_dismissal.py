@@ -150,7 +150,7 @@ def test_a_dismissal_tells_no_hearer_the_dismissers_seat_is_empty():
 
 def test_dismiss_then_pardon_through_the_ducal_seat():
     """G3 (B21.53). The King dismisses the Marshal through `off_duke_valorsmark`, which opens the permanent ban on that seat, and the
-    reappointment through the duchy is refused while it stands. The King then `pardon`s him through the SAME seat (undrawn, Jordan 2026-12-24: one try): `ban.ended`, and the reappointment opens (a `confer` is drawn, so tried until it lands). FALSIFIER: the duchy
+    reappointment through the duchy is refused while it stands. The King then `pardon`s him through the SAME seat (undrawn, v17 L6 (ED-FA-0080): one try): `ban.ended`, and the reappointment opens (a `confer` is drawn, so tried until it lands). FALSIFIER: the duchy
     without `determine` on its grant (the bench asks the grant and the object, not more): `pardon.refused` at every seed, the ban stands.
     Read as a count over seeds."""
     checked = pardoned = reappointed = 0
@@ -195,7 +195,7 @@ def test_pardon_through_off_king_still_refused():
             continue
         checked += 1
         assert _resolve(w, d, Act(id=f"fa_pk_{seed}", actor=king, verb="pardon", via=THRONE, payload={"subject": marshal})) \
-            == ["pardon.refused"]       # Jordan 2026-12-24: undrawn -- refused, the seat not being the ban's object
+            == ["pardon.refused"]       # v17 L6 (ED-FA-0080): undrawn -- refused, the seat not being the ban's object
         assert _banned(w, marshal)
     assert checked >= 3, checked
 

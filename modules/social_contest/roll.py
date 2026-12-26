@@ -95,8 +95,8 @@ def obstacle(inp: SocialContestInput) -> tuple:
     act's own (the size of its verb row's level); `opposition` is the one acted against: a PERSON opposite opposes with what he brings
     (his opposing attribute plus his skill score, A-79, A-137 -- the host reads it, `sigma.py::OBSTACLE_TERMS`), read at
     `sigma_leverage.opposed_ob` and `opposition_rate`, and where NO person stands opposite (a docket item, a Record, a site, a self-plea:
-    nobody opposes himself) it is `opposed_ob(pool_default)` -- NEVER ABSENT, so no act's obstacle is zero for want of a counterparty
-    and no verb is named here. `obstacle_operands` carries the members that are a raw operand times a step (the room's hostile `reception` and the `capability` circumstances).
+    nobody opposes himself) it is `opposed_ob(pool_default)`, so no act's obstacle is zero for want of a counterparty
+    and no verb is named here; the one 0.0 the host hands over is a `confer` on an empty seat, which nobody resists (ORDERS/2). `obstacle_operands` carries the members that are a raw operand times a step (the room's hostile `reception` and the `capability` circumstances).
     Every member is non-negative; a negative one raises `ValueError` (nothing lowers the obstacle). The values in `terms` sum to `ob`.
 
     ⚠ WHAT STANDS AGAINST THE ACT RAISES THE OBSTACLE AND NOTHING LOWERS IT; WHAT THE ACTOR BRINGS IS LEVERAGE (B05.17, PES-A; `ED-884`):

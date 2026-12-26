@@ -6,7 +6,7 @@ the real chooser; H-203's IN-09 OUTCOME and AMENDED, checkpoints `a1c83e62`, `60
 at v10 REM-2B as a declared mover, with no realm execution required (P9).
 
 The cell, all three: `existence` of `subject` kind `dispensation` + `own_ledger` of `subject` (ED-FA-0059 adds
-`awaiting`: addressed to the actor and unanswered by him; `comply` and `evade / defy` also `stage_open`).
+`awaiting`: addressed to the actor and unanswered by him; all three also `stage_open`).
 (`construe` does NOT carry the checkpoint's third conjunct, `relation` `held_by`: on the current loader a
 `Record` row asking `held_by` is a HOLDING row, `data/verbs.py::HOLDING_RECORD_KINDS`, which would stamp
 every holder's dispensation for every `Record` row -- (5)'s custodian test is its control.) Formation:

@@ -1,6 +1,6 @@
-"""v17 DEC-2 -- THE THREE WEATHER CARDS AS SHIPPED (`deck/weather.yaml`), read on the real realm. THE CONTROL for each is the same seed with that one row
-taken out of the deck. FALSIFIERS: a row's condition or amount is not the card's; a card never falls; its effect is not on the record; a drought falls on a
-year already poor. The amounts' arithmetic is `test_drw2_effects.py`'s."""
+"""v17 DEC-2 -- THE THREE WEATHER CARDS AS SHIPPED (`deck/weather.yaml`), read on the real realm. THE CONTROL for the drought, whose effect is a
+reading and no write, is the same seed with that row taken out of the deck. FALSIFIERS: a row's condition or amount is not the card's; a card never falls;
+its effect is not on the record at its place; a drought falls on a year already poor. The amounts' arithmetic is `test_drw2_effects.py`'s."""
 from __future__ import annotations
 
 from ..boot.realm import build_realm
@@ -37,7 +37,7 @@ def test_the_three_rows_are_the_files_with_their_conditions_and_amounts():
     assert {c.id: c.place_kind for c in _weather()} == ROWS
 
 
-def test_each_card_falls_and_changes_its_place_where_the_control_does_not():
+def test_each_card_falls_and_changes_its_place():
     rows = _weather()
     fell = set()
     for seed in range(3):
@@ -45,9 +45,8 @@ def test_each_card_falls_and_changes_its_place_where_the_control_does_not():
         draws = _draws(whole)
         for tick, place, card in draws:
             fell.add(card)
-            without = _run(seed, tuple(c for c in rows if c.id != card))
-            assert card not in {c for _, _, c in _draws(without)}
             if card == "card_drought":
+                without = _run(seed, tuple(c for c in rows if c.id != card))
                 top = max(whole.fixtures.get("season_spell_draw"))
                 assert world_q.season_spell(whole, place, tick) == top
                 assert world_q.season_spell(without, place, tick) < top, "a year already poor is not made poorer: the card never falls on one"
@@ -55,7 +54,8 @@ def test_each_card_falls_and_changes_its_place_where_the_control_does_not():
                 lost = [e for e in whole.log if e.kind == "stores.changed" and e.emitted_at == tick and fell_from(whole, e, place)]
                 assert lost, (seed, tick, place)
             else:
-                assert any(e.kind == "condition.worn" and e.emitted_at == tick for e in whole.log if card_cause(whole, e)), (seed, tick, place)
+                worn = [whole.sites[e.changes[0].subject].rung for e in whole.log if e.kind == "condition.worn" and e.emitted_at == tick and card_cause(whole, e)]
+                assert any(place in {r, *world_q.ancestry(whole, r)} for r in worn), (seed, tick, place)
     assert fell == set(ROWS), "every card falls at some seed"
 
 

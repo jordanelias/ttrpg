@@ -1,8 +1,8 @@
 """PEO-1 (workplan v17 part 4): what is written about the 46 reaches the built people.
 
 FALSIFIER: a row's relation, rank of command or sensitivity is authored and the built person does not hold it, or a row carries more
-beliefs or aims than the card allows (three and two). The aims and beliefs have no builder yet (ROY-1's), so they are read through
-`cast.goals_of` and `cast.beliefs_of` here.
+beliefs or aims than the card allows (three and two). The aims and beliefs are read through `cast.goals_of` and `cast.beliefs_of` here;
+that the build commits a person to the first is `test_roy1_world_data.py`'s.
 """
 from __future__ import annotations
 

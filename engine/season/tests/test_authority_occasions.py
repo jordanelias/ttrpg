@@ -6,6 +6,8 @@ Two behaviours the slate repair rests on, each read off the game and not off the
 """
 from __future__ import annotations
 
+import pytest
+
 from ..decision import assemble as _assemble
 from ..decision import options as _options
 from ..decision import choose as CH
@@ -14,8 +16,15 @@ from ..data.rosters import faction_prop_id
 from ..harness import scarce as S
 from ..harness import scenarios
 from ..queries import world_q
-from ..state.carriers import Question, Tenure
+from ..state.carriers import Claim, Office, Question, Tenure
+from .test_fa_decree_binds import DEFY, DUKE as ISSUER, OTHER as ADDRESSEE, _construe_scene, _season
+from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture: these two tests are about what is offered, not the writ's draw)
+from .test_in12_covenant import _world
+from ..data.matrix import Step, WriteClass
+from ..loop.driver import mint_token
+from ..seam.contest import Resolution
 from .test_larder_reach import _reeve_world, _tell
+from .test_peace import OTHER, WAR, _commit, _peace_in_hand, _war
 from .test_vm_mat_a_mending import DUKE, SITE, _worn_world
 from .test_vm_s2_c_case import ASKED, ASKER, TOPIC, _asking_world, _interview_act
 
@@ -139,6 +148,85 @@ def test_a_question_put_to_him_is_a_reason_to_answer_it_until_he_has():
     assert hit is None, ("control: unasked, he is offered no telling to the asker at all", hit and hit[:2])
 
 
+SEAT2 = "off_stw_unrostered"
+
+
+def _best(w, p, verb, subject):
+    """`verb` on `subject` in the first question `p` is offered it: `(rank from 0 by score, the occasion it answers, its score)`, or `None`."""
+    for q in world_q.questions_for(w, p):
+        fx, memo = w.fixtures, CH.deliberation_memo(p, w.fixtures)
+        cands = _options.opening_set(p, _assemble(p, q, 12), q, fx)
+        score = {id(c): CH.score_total(CH.score_terms(p, c, fx, memo, None, q)) for c in cands}
+        for i, c in enumerate(sorted(cands, key=lambda c: -score[id(c)])):
+            if c.verb == verb and c.subject == subject:
+                hit = occasion_of(p, c, q, fx)
+                return i, hit and hit[1], score[id(c)]
+    return None
+
+
+@pytest.mark.usefixtures("writ_at_success")
+@pytest.mark.notice_off
+def test_a_writ_that_reads_otherwise_is_a_reason_to_construe_it(monkeypatch):
+    """PROMPTS/5 (v17 part 3 §6): the addressee of a writ ranks reading it in his first three, as he does answering it."""
+    w, _d = _construe_scene()
+    rank, name, worth = _best(w, w.persons[ADDRESSEE], "construe", "rec:fa_is")
+    assert rank < 3 and name == "writ", (rank, name)
+    monkeypatch.setitem(CH.OCCASION_ANSWERS, "writ", {**CH.OCCASION_ANSWERS["writ"], "answered_by": ["comply", "evade / defy"]})
+    _rank, name, bare = _best(w, w.persons[ADDRESSEE], "construe", "rec:fa_is")
+    assert name is None and bare < worth, ("control: without the row nothing raises it", name, bare, worth)
+
+
+@pytest.mark.usefixtures("writ_at_success")
+@pytest.mark.notice_off
+def test_three_defied_seasons_are_a_reason_to_revoke():
+    """PROMPTS/6 (V5): after three seasons of defied writs the issuer ranks stripping the defier's seat in his first three; after two he has no such reason."""
+    w, d = _world()                             # `_recall_scene` with a seat id no rostered row holds: `off_steward` is rostered with no revocation basis, so no `revoke` forms on it
+    w.offices[SEAT2] = Office(SEAT2, "Steward", "S", ["issue"], faction="Valorsmark", revocation="rung_above_same_faction")
+    w.add_tenure(Tenure("t_stw2", ADDRESSEE, SEAT2, "hold", since=w.tick))
+    w.offices["off_duke_x"] = Office("off_duke_x", "Duke", "R", ["revoke", "issue"], faction="Valorsmark")           # his `off_duke` grants `issue` alone here
+    w.add_tenure(Tenure("t_duke_x", ISSUER, "off_duke_x", "hold", since=w.tick))
+    w.persons[ISSUER].ledger.append(Claim("c_stw_seat", ISSUER, SEAT2, "exists:Office", True, 0, "firsthand", 100, "own"))     # `revoke` forms only on a seat he can name
+    for season in range(2):
+        _season(w, d, season, DEFY)
+    early = _best(w, w.persons[ISSUER], "revoke", SEAT2)
+    assert early is None or early[1] is None, ("control: two seasons are under the bar", early)
+    _season(w, d, 2, DEFY)
+    rank, name, _worth = _best(w, w.persons[ISSUER], "revoke", SEAT2)
+    assert rank < 3 and name == "recall", (rank, name)
+
+
+@pytest.mark.notice_off
+def test_a_peace_offered_is_a_reason_to_leave_the_war():
+    """PROMPTS/8 (change 17): a man committed to a war who holds an offer of peace on it, or has heard one accepted, has a reason to `release` it; hearing one
+    accepted it ranks in his first three.
+    (A marshal with a field to march on still ranks the march above it: that row carries 6 steps, this one the common worth, unweighted per the card.)"""
+    w, d = _world()
+    _war(w, d)
+    p = w.persons[ISSUER]
+    assert world_q.peace_offered(w, p) == ()
+    bare = _best(w, p, "release", WAR)
+    _peace_in_hand(w, ISSUER, WAR)
+    assert world_q.peace_offered(w, p) == (WAR,)
+    rank, name, worth = _best(w, p, "release", WAR)
+    assert name == "peace_offered", (rank, name)        # holding the paper, he weighs it against obeying or defying that same paper (`writ`, the same worth): 4th here
+    assert bare is None or (bare[1] is None and bare[2] < worth), ("control: no offer, no reason", bare, worth)
+    heard, d2 = _world()                       # the other side accepts, and the maker standing by hears it: a real fold and witness
+    _war(heard, d2)
+    _peace_in_hand(heard, OTHER, WAR)
+    heard.step, heard.frozen = Step.RESOLVE, False
+    out = d2._fold(heard, mint_token(heard, WriteClass.ACTS), _commit(OTHER, WAR, "c_peace"), Resolution("Success", {}))
+    heard.log.extend(out)
+    assert [e.kind for e in out] == ["peace.accepted"]
+    d2.witness(mint_token(heard, WriteClass.INTERIOR), out)
+    q = heard.persons[ISSUER]
+    assert world_q.peace_offered(heard, q) == (WAR,), "an acceptance heard is an offer to him"
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(world_q, "side_in", lambda _w, _p, _war: "fac_a")
+        assert world_q.peace_offered(heard, q) == (), "control: one of his own side accepting offers him nothing"
+    rank, name, _worth = _best(heard, q, "release", WAR)
+    assert rank < 3 and name == "peace_offered", (rank, name)
+
+
 def test_without_its_row_the_larder_carries_no_occasion_on_requisition(monkeypatch):
     """The control the larder row needs: the term and its producer pre-date the row, so a told larder is named either way; what the ROW adds is that `requisition` answers it."""
     w = _reeve_world()
@@ -155,10 +243,13 @@ def test_without_its_row_the_larder_carries_no_occasion_on_requisition(monkeypat
 
 def test_a_population_is_not_offered_a_seat():
     """ORDERS/2(a). A vacancy names the persons who may sit (`may_sit`), and `confer`'s conferee is one of them. FALSIFIER: a seat offered on a
-    group. CONTROL: an individual he knows is offered it."""
+    group. CONTROL: an individual he knows is offered it, and so is one who has died since: he has not been told, and the fold refuses it."""
     from ..state.carriers import Claim
     from .test_in53_vacancy_need import _heard_world, _know
-    w, _ = _heard_world()
+    from ..data.matrix import Step, WriteClass
+    from ..loop.driver import mint_token
+    from ..loop.matter import _die
+    w, d = _heard_world()
     _know(w, "p_king", "p_mid", "p_low")
     w.persons["p_low"].weight = 50
     assert w.persons["p_low"].is_cohort
@@ -168,6 +259,11 @@ def test_a_population_is_not_offered_a_seat():
     assert "p_mid" in named and "p_low" not in named, named
     tos = {c.operands.get("to") for q in qs for c in _options.opening_set(p, _assemble(p, q, 12), q, w.fixtures) if c.verb == "confer"}
     assert "p_mid" in tos and "p_low" not in tos, tos
+    w.step, w._emitted_by_write = Step.MATTER, []
+    _die(w, mint_token(w, WriteClass.MATTER), "p_mid")
+    assert "p_mid" in {i for q in world_q.questions_for(w, p) for i, n in q.occasions if n == "vacancy"}, "the list of sitters told him of a death"
+    p.ledger.append(Claim("c_gone", "p_king", "p_mid", "exists:Person", 0, w.tick + 1, "told_by", 100, "own"))
+    assert "p_mid" not in {i for q in world_q.questions_for(w, p) for i, n in q.occasions if n == "vacancy"}, "he has heard of the death, and is offered the dead man"
 
 
 def test_an_empty_seat_does_not_resist_a_conferral():

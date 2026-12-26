@@ -29,7 +29,7 @@ from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATION
 from ..gaps import Unspecified
 from ..queries.inputs import ArmyCommand, RALLY_DRAW
 from ..queries.person_q import HAND_PREDICATE, forgiveness_mark, held_against
-from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, faction_holding, field_defender, garrison_sites, holder_faction_of, home_of, passage_granted, restrained, SPENT_STAGE, challenge_open, withdrawal_rung
+from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, faction_holding, field_defender, garrison_sites, holder_faction_of, home_of, passage_granted, restrained, SPENT_STAGE, withdrawal_rung
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
@@ -188,8 +188,6 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # settles nothing (D-37). [ASSUMPTION; medium; Jordan to correct; revert: one line, the test below admits `ENDING_UNDECIDED`]
     answered = w.records.get(d.get("subject")) if isinstance(d.get("subject"), str) else None
     challenge = answered if answered is not None and answered.kind == CHALLENGE_KIND else None
-    if challenge is not None and not challenge_open(w, challenge, a.actor):     # WAR/1: fought, answered or lapsed -- the prompt's one reading
-        return NO_CHANGE
     settled = challenge is not None and any(end != ENDING_UNDECIDED for _, end in ending)
     parties = tuple(dict.fromkeys((a.actor, who)))
     forgiven = {pid: [*w.persons[pid].stance, *(forgiveness_mark(w.persons[pid], o, 0.0, w.tick) for o in parties if o != pid)]

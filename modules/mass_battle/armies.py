@@ -339,8 +339,8 @@ def build_army(specs, name, faction, *, power=4, command=4, discipline=5, morale
         # would resupply once per sibling per turn, with its drain not isolated from its siblings'. Same fix shape as
         # the morale defaulting immediately above (DG-4); a melee subunit's ammo count is never read for combat, so
         # only the SHOOTER's own pool is isolated.
-        if kw.get('volleys') is None and kw['unit_type'] == 'ranged':
-            kw['volleys'] = _troops.volleys_of(tt)   # [B19.21] the stock of the arm in hand
+        if kw.get('volleys') is None and (kw['unit_type'] == 'ranged' or _troops.missile_reach([tt])):
+            kw['volleys'] = _troops.volleys_of(tt)   # [B19.21] the stock of its missile arm, in hand or not
         subs.append(Unit.of_type(tt, shape, tier, pos, **kw))
     _resolve_allies(subs)
     return Army(name=name, faction=faction, power=power, command=command,

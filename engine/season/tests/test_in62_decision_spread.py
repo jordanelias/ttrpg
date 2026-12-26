@@ -11,8 +11,8 @@ term decided a top. Five claims, each executed and each able to fail:
      `pursuit`. MUTATION (run 2026-10-15): `score_terms` returning pursuit 0 reddens it -- the tops
      collapse onto one candidate and the attribution reads `tiebreak`;
   3. the attribution can say "no state decided": persons with nothing separating their candidates read
-     `draw` / `tiebreak`, never `pursuit`; under `--null` (H-66 `uniform`) every realm top is
-     `draw` / `tiebreak` while the shipped alignment reads `pursuit` for some (so the assertion is
+     `draw` / `tiebreak`, never `pursuit`; under `--null` (H-66 `uniform`) no realm top is
+     `pursuit` (it is `draw`, `tiebreak`, `stance` by the rows' signs, or a lone candidate) while the shipped alignment reads `pursuit` for some (so the assertion is
      one that could fail);
   4. the pair that differs only in pursuits scores identically, candidate by candidate, under
      `--control`, and differently before it;
@@ -302,12 +302,14 @@ def test_in62_under_the_null_every_realm_top_is_draw_or_tiebreak_and_the_shipped
     cast = [row for row in null["rows"] if row["stratum"] == "cast"]
     assert len(cast) >= 6 and all(row["forming"] == row["handed"] > 0 for row in cast), cast
     assert checked == sum(row["handed"] for row in cast) >= 200, checked
-    # `sole` is a person offered one candidate. `stance` is not the alignment the null flattens: rows of the common set carry opposite
-    # `regard_sign` (`utter` +1 against -1), so what a person holds toward the referent separates them with every alignment cell equal.
+    # `sole` is a person offered one candidate, the few of them. `stance` is not the alignment the null flattens: rows of the common set carry
+    # opposite `regard_sign` (`tell` +1, `utter` -1), so what a person holds toward the referent separates them with every alignment cell equal.
     assert seen_null <= {"draw", "tiebreak", "sole", "stance"}, f"under the null a top was attributed to {seen_null}"
-    # THE CONTROL FOR THAT: under the `legacy` polarity every row takes regard with one sign, so stance separates nothing.
+    sole = sum(row["deciders"].get("sole", 0) for row in null["rows"])
+    assert sole <= checked // 4, (sole, checked)
+    # THE CONTROL FOR THAT: the `regard` polarity reads the same regard and drops the row's sign alone, and stance then separates nothing.
     unsigned = build_realm(seed)
-    unsigned.fixtures = unsigned.fixtures.sweep("stance_polarity", "legacy")
+    unsigned.fixtures = unsigned.fixtures.sweep("stance_polarity", "regard")
     with DS.null_alignment():
         flat = {d for row in DS.read_decisions(unsigned)["rows"] for d in row["deciders"]}
     assert flat <= {"draw", "tiebreak", "sole"}, f"under the null with unsigned regard a top was attributed to {flat}"

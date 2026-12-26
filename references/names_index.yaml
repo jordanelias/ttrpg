@@ -407,7 +407,7 @@ entries:
   act.knot: {canonical: "form a knot", category: verb, enforce: warn}
   act.lie: {canonical: "tell a lie", category: verb, enforce: warn}
   act.march: {canonical: "march an army", category: verb, enforce: warn}
-  act.marshal: {canonical: "give a standing order", category: verb, enforce: warn}
+  act.marshal: {canonical: "battle orders", category: verb, enforce: warn}
   act.migrate: {canonical: "move house", category: verb, enforce: warn}
   act.move: {canonical: "travel", category: verb, enforce: warn}
   act.oblige: {canonical: "take up a duty", category: verb, enforce: warn}
@@ -586,7 +586,7 @@ entries:
   event.establish.refounding: {canonical: "office already founded", category: event_kind, enforce: warn}
   event.establish.refused: {canonical: "establishing refused", category: event_kind, enforce: warn}
   event.establish.unauthorized: {canonical: "establishing outside authority", category: event_kind, enforce: warn}
-  event.exchange.failed: {canonical: "trade failed", category: event_kind, enforce: warn}
+  event.exchange.declined: {canonical: "trade declined", category: event_kind, enforce: warn}
   event.exchange.made: {canonical: "trade made", category: event_kind, enforce: warn}
   event.exchange.refused: {canonical: "trade refused", category: event_kind, enforce: warn}
   event.faction.surveyed: {canonical: "faction surveyed", category: event_kind, enforce: warn}

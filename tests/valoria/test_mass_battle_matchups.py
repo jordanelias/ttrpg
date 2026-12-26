@@ -17,7 +17,8 @@ from modules.mass_battle.troop_types import table
 EXPECTED = {
     'levy': 'foot_short', 'light_infantry': 'foot_short', 'infantry': 'foot_short',          # `infantry`: no arm in hand, the melee default
     'heavy_infantry': 'foot_pole', 'spearmen': 'foot_pole', 'knights_templar': 'foot_pole',   # templar: `mounted` false, `charge` 0 (the file's contradiction)
-    'pike': 'foot_pike',
+    'hammermen': 'foot_pole', 'armoured_foot': 'foot_short',
+    'pike': 'foot_pike', 'pikes_with_swords': 'foot_pike', 'archers_with_spears': 'foot_missile', 'archers_with_swords': 'foot_missile',
     'archers': 'foot_missile', 'crossbow': 'foot_missile', 'sling': 'foot_missile', 'skirmishers': 'foot_missile',
     'artillery': 'crew',
     'cavalry': 'horse_shock', 'light_cavalry': 'horse_light', 'mounted_archers': 'horse_missile',
@@ -145,18 +146,18 @@ def _oob(*rows):
     return OrderOfBattle(units, drawn=tuple((u.name, u.name, u.troops) for u in units))
 
 
-def _field(a, b, stances, seed, key):
-    """One field of order `a` (the attacker) against `b`, drawn from `H2(key, seed)` so every arm of a test shares its seeds."""
+def _field(a, b, stances, seed, key, bouts=1):
+    """One field of order `a` (the attacker) against `b`, drawn from `H2(key, seed)` so every arm of a test shares its seeds; `bouts` its most bouts."""
     inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=stances, walls_dr=None, origin=None,
-                          geography=_GEO, condition_scale=_SCALE, orders_of_battle=(a, b))
+                          geography=_GEO, condition_scale=_SCALE, orders_of_battle=(a, b), max_bouts=bouts)
     out = massbattle.resolve_field(inp, _draw.seeded(_draw.H2(key, seed)))
     assert isinstance(out, FieldOutcome), f'the field was refused, not fought: {out!r}'
     return out
 
 
-def _arm(a, b, stances=_EVEN, key='b1963', n=_N):
+def _arm(a, b, stances=_EVEN, key='b1963', n=_N, bouts=1):
     """`(horse wins, horse losses, [fields])` of `n` fields: a win is `field_degree` Won, a loss Lost, anything else a draw."""
-    fields = [_field(a, b, stances, s, key) for s in range(n)]
+    fields = [_field(a, b, stances, s, key, bouts) for s in range(n)]
     bands = [field_degree(f) for f in fields]
     return sum(x == WON for x in bands), sum(x == LOST for x in bands), fields
 
@@ -224,6 +225,45 @@ def test_t6c_a_horse_screen_helps_a_pike_block_under_bows():
     assert bare - screened > abs(bare_ctl - screened_ctl), 'the control moves as much as the arm'
 
 
+
+def test_plate_hammers_and_light_foot_sent_round_a_side_each_decide_a_field(monkeypatch):
+    """Game-state, lane mass_battle, ~20 s. The barracks foot of `proposals/2026-12-25-unit-roster.md`. Three claims, each beside the same field on the same seeds with one thing changed:
+    `armoured_foot` beat `spearmen`, and with their plate taken off (`armour: medium`) lose to them; `hammermen` beat `armoured_foot`, and with a blade for the hammer (`primary: heavy_cut`)
+    lose to them; beside 600 heavy foot, 300 `light_infantry` ordered round the side (`Flanker`) strike 600 pikes there, and in the line (no role) seldom do, and win fewer fields. Two readings
+    against another kind, not controls: `hammermen` lose to `spearmen`; half as many shock horse beat `armoured_foot` in every role its menu allows, and lose to a braced pike block of the same
+    size. n 40 per arm, the bouts the season fights (`deployment.max_bouts`). Falsifier: a control that does as its subject does (the thing changed is not what decides)."""
+    def forget():                                                                   # the loader's cached views, which other tests of this file fill (`stats_for`, `roles_for`)
+        for view in (table._stats, table._mounted, table._menus, table._sites):
+            view.cache_clear()
+    doc = copy.deepcopy(table._data())
+    plate, hammer = doc['troops']['armoured_foot'], doc['troops']['hammermen']
+    doc['troops']['armoured_foot_unplated'] = dict(plate, armour='medium')          # a new name: `reach_for` is cached by troop type
+    doc['troops']['hammermen_with_blades'] = dict(hammer, primary='heavy_cut')
+    _swap(monkeypatch, doc)
+    n, men, bouts = 40, 600, table.deployment()['max_bouts']
+
+    def fought(mine, foe):
+        """`(won, lost, fields in which the foe's side was struck)`; what is left of `n` was drawn."""
+        wins, losses, fields = _arm(_oob(*mine), _oob(foe), key='roster', n=n, bouts=bouts)
+        return wins, losses, sum(any(ph.flanked[1] for ph in f.report.phases) for f in fields)
+    forget()
+    try:
+        spears, plates, horse, pikes = ('spearmen', men, None), ('armoured_foot', men, None), ('cavalry', men // 2, 'Shock'), ('pike', men, None)
+        beats = {'plate v spears': (fought([plates], spears), fought([('armoured_foot_unplated', men, None)], spears)),
+                 'hammers v plate': (fought([('hammermen', men, None)], plates), fought([('hammermen_with_blades', men, None)], plates))}
+        round_side, in_line = (fought([('heavy_infantry', men, None), ('light_infantry', men // 2, role)], pikes) for role in ('Flanker', None))
+        hammers_v_spears = fought([('hammermen', men, None)], spears)
+        ridden = {role: fought([horse], ('armoured_foot', men, role)) for role in (None, *plate['roles'])}
+        held = fought([horse], ('pike', men, 'ShieldWall'))
+    finally:
+        forget()
+    print(f'\nroster, (won, lost, side struck) of {n}: claim and control {beats}; light foot beside heavy v pikes: round {round_side}, in the line {in_line}; '
+          f'hammers v spears {hammers_v_spears}; horse v plate by role {ridden}, v braced pikes {held}')
+    for claim, (subject, control) in beats.items():
+        assert subject[0] > n / 2 and control[1] > n / 2, f'{claim}: {subject}, control {control}'
+    assert round_side[2] > n / 2 > in_line[2] and round_side[0] > in_line[0]
+    assert hammers_v_spears[1] > n / 2 and held[1] > n / 2
+    assert len(ridden) == 3 and min(w for w, _l, _s in ridden.values()) > n / 2, f'a role of the plate foot holds the horse: {ridden}'
 
 
 def test_a_wiped_screen_no_longer_takes_the_arrows():

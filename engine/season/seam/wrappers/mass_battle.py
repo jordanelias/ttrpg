@@ -323,7 +323,7 @@ def _walls_dr(w: Any, fort: float) -> Optional[int]:
 
 
 def field_input(w: Any, claimants: list, other: list, rung: str,
-                factions: tuple = (None, None), origin_place: Optional[str] = None,
+                factions: tuple = (None, None),
                 actor: Optional[str] = None, via: Optional[str] = None) -> MassBattleInput:
     """THE HOST INPUT BUILDER (plan position `31c`, A-25): `World` -> the frozen record the field reads.
 
@@ -346,9 +346,8 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
     B22.03: `entry_stamina` is `_entry_stamina`'s: full unless `fatigue.carry` is on and a unit's row says it fought lately.
     B19.22: `max_bouts` is the troop file's `deployment.max_bouts` (`engine/substrate/troops.py`), the bouts the entry fights the field in.
     B17.03: `condition_scale` is the `condition_scale` fixture, the body scale the module quantises each survivor share onto.
-    CP-T04-02 (`H-361`): `orders` is each side's STANDING ORDER (`_standing_order`): the attacker's about
-    `origin_place` (the settlement it marched from, `world_q.march_origin`), the defender's about `rung` (the target). A
-    side whose faction's seats hold no order about its place reads `None`; neither side having one leaves `orders` `None`,
+    CP-T04-02 (`H-361`): `orders` is each side's STANDING ORDER (`_standing_order`), both about `rung`, the place marched on
+    (v17 ARMY/3). A side whose faction's seats hold no order about it reads `None`; neither side having one leaves `orders` `None`,
     the record exactly as it was.
     B19.70 (27A-6): `commanders` is each side's `command_record` (`(attacker, defender)`): an army's holder when he is among the side (his record also rides on the order
     of battle, with each unit's officer), else the marching `actor` of a headcount ATTACKER, who rides through the seat `via` (`Act.via`; the seat is his march's, so the
@@ -364,7 +363,7 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
     oobs = (_order_of_battle(w, factions[0], claimants, actor, via), _order_of_battle(w, factions[1], other))
     commanders = (_side_commander(w, oobs[0], claimants, actor, via), _side_commander(w, oobs[1], other, None, None))
     pool_add, pool_floor = pool.pool_pair(w.fixtures, FIELD_SITE) if commanders != (None, None) else (0, 0)
-    orders = (_standing_order(w, factions[0], origin_place), _standing_order(w, factions[1], rung))
+    orders = (_standing_order(w, factions[0], rung), _standing_order(w, factions[1], rung))      # v17 ARMY/3: `marshal` writes each side's order about the place marched ON
     fort = world_q.fortification_of(w, rung) if w.rungs[rung].kind in SUBTREE_OCCUPATION_KINDS else 0.0
     return MassBattleInput(
         weights=(weights(claimants), weights(other)),
@@ -696,7 +695,6 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     factions = (seat_faction(w, act.via) if act is not None else None, subject)
     inp = field_input(w, claimants, other, rung,
                       factions=factions,
-                      origin_place=world_q.march_origin(w, act.actor) if act is not None else None,
                       actor=act.actor if act is not None else None, via=act.via if act is not None else None)
     if inp.orders_of_battle is not None:
         # WHO FOUGHT, for `_eff_march` to write casualties to (ED-IN-0306): a side fought as an order of battle drew
@@ -792,7 +790,7 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
     if entry is None:
         return refusal
     inp = field_input(w, claimants, other, rung, factions=(seat_faction(w, via), subject if believed is None else None),
-                      origin_place=world_q.march_origin(w, actor), actor=actor, via=via)
+                      actor=actor, via=via)
     if believed is not None:
         walls = believed.get("walls") or 0.0
         inp = replace(inp, weights=(inp.weights[0], (strength,)), members=(inp.members[0], (BELIEVED_DEFENDERS,)),

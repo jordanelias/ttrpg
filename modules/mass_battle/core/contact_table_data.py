@@ -14,7 +14,7 @@ CONTACT_DATA = {'_generated': 'tools/export_mb_contact.py -- do not hand-edit; e
           'heavy_blunt': {'duel_key': 'mace', 'duel_key_status': 'exact'},
           'spear': {'duel_key': 'spear', 'duel_key_status': 'exact'},
           'arming': {'duel_key': 'arming', 'duel_key_status': 'exact'},
-          'pike': {'duel_key': 'spear', 'duel_key_status': 'proxy'},
+          'pike': {'duel_key': 'spear', 'duel_key_status': 'proxy', 'sidearm': 'dagger'},
           'bow': {'duel_key': None, 'duel_key_status': 'none', 'sidearm': 'dagger'},
           'crossbow': {'duel_key': None, 'duel_key_status': 'none', 'sidearm': 'dagger'},
           'sling': {'duel_key': None, 'duel_key_status': 'none', 'sidearm': 'dagger'},

@@ -21,7 +21,7 @@ from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, A
 from ..data.verbs import VERB_TABLE, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
 from ..state.attribution import causing_act
-from ..state.carriers import Act, Event, put_off, subject_of
+from ..state.carriers import DETAIN_KIND, Act, Event, put_off, subject_of
 from ..state.containment import home_map
 from ..state.gate import Token
 from ..state.world import World
@@ -284,7 +284,7 @@ class SeasonDriver:
         # may be retried are different sets; only the second is kept. (S-R03.01 narrows the retry: `_refused`, below.)
         self._realised: dict = {}
         # S-R03.01: a PRECONDITION refusal (a refusal event with no degree) closes its opportunity to the same actor through the same
-        # seat until news of its subject or its counterparty reaches his ledger, within the season; and so does a no from the person he went to, however many seasons on (v17 M.D3), the last element saying which: `{actor: {`refusal_key`: (subject, counterparty, tick, day, the first day of its stretch, was it a person)}}`.
+        # seat until news of its subject or its counterparty reaches his ledger, within the season; and so does a no from the person he went to, however many seasons on (v17 M.D3), the last element saying which: `{actor: {`refusal_key`: (subject, counterparty, tick, day, the first day of its stretch, was he in custody this season, was it a person)}}`.
         # `loop/deliberate.py::_closed_by_refusal` reads it; a refusal event AT a band (a lost contest whose Failure band emits a refusal kind) closes nothing. (A lost task DRAW is `<verb>.failed`, which is realised, as before.)
         self._refused: dict = {}
 
@@ -322,7 +322,7 @@ class SeasonDriver:
             if a is None or a.after is not None or (key := refusal_key(a.verb, subject_of(a), a.payload, a.via)) is None:
                 continue
             first = next(f for f, last in (stretch_days(w.fixtures, n) for n in range(int(w.fixtures.get("season_laps")))) if a.day <= last)
-            noes.setdefault(a.actor, {})[key] = (subject_of(a), _other_of(a), e.emitted_at, a.day, first, True)
+            noes.setdefault(a.actor, {})[key] = (subject_of(a), _other_of(a), e.emitted_at, a.day, first, False, True)
         return noes
 
     def _give_back(self, sc) -> None:
@@ -535,7 +535,8 @@ class SeasonDriver:
                         if _key is not None:        # an act that names nothing is never recorded
                             self._realised.setdefault(a.actor, set()).add(_key)
                     elif a.id in _barred_acts and (_rk := refusal_key(a.verb, subject_of(a), a.payload, a.via)) is not None:
-                        self._refused.setdefault(a.actor, {})[_rk] = (subject_of(a), _other_of(a), w.tick, a.day, first, a.id in _no)
+                        self._refused.setdefault(a.actor, {})[_rk] = (subject_of(a), _other_of(a), w.tick, a.day, first,
+                                                                          a.actor in w.persons and any(t.kind == DETAIN_KIND and t.until in (None, w.tick) for t in w.persons[a.actor].tenures), a.id in _no)
                 # v17 M.C (X2): AN ACT THE RULES TURNED AWAY IS NO MEETING AND NO WRITTEN PIECE. Its days are gone; the count comes back. A lost roll is a meeting held:
                 # its Event stands at a band. A scene comes back only where nothing in it was let through.
                 # A battle is let through when it is declared and may still be turned away when it is fought, so one refusal at no band settles it; one whose army had a road to go is turned away on a later day, and its count is spent (M.D7).
@@ -568,7 +569,7 @@ class SeasonDriver:
         # token, no Event, no write, and the run does not halt on it; `world_q.endings_reached` says
         # what an ending is and why the realm as built reaches none.
         endings = world_q.endings_reached(w)
-        near = world_q.endings_near(w)        # B12a.12: the rows the ending draw read Partial; `[]` at the control, a read like `endings`
+        near = world_q.endings_near(w)        # v17 S8: each ending not reached, with who holds what and the troubles in the way; a read like `endings`
         w.tick += 1
         # `rounds` (the lap count; the output key keeps its string) IS REPORTED because the tick is otherwise invisible in the artifacts: the
         # summary's `acts/events/deposits` are also what a one-pass season produces. It is a

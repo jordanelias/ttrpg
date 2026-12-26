@@ -2206,8 +2206,6 @@ def forge_quality_at(degree: Optional[str]) -> Optional[int]:
 COVERT_KINDS = roster("covert_kinds")
 # R04.c7: the covert kinds that make a paper FALSE (`queries/person_q.py::doubted`, `impeaches`); a burning is covert and falsifies nothing.
 FALSIFYING_KINDS = roster("falsifying_kinds")
-# The deed kinds whose claim subject is the man wronged, so no charge names him on them (`queries/person_q.py::charge_offence`).
-WRONGED_NAMED_KINDS = roster("wronged_named_kinds")
 if not FALSIFYING_KINDS <= COVERT_KINDS:
     raise Unspecified(f"`rosters.yaml: falsifying_kinds` names {sorted(FALSIFYING_KINDS - COVERT_KINDS)!r}, no `covert_kinds` member", "rosters.yaml",
                       needs=f"members of {sorted(COVERT_KINDS)}",

@@ -485,7 +485,7 @@ def test_a_verdicts_chain_reaches_the_crime():
     opened = next(e for e in out if e.kind == "case.opened")
     forged = next(e for e in w.log if e.kind == "record.forged")
     assert forged.id in opened.causes, opened.causes
-    ch = EI._eff_determine(w, Act(id="dt", actor=_CJ_DUKE, verb="determine", via="off_duke", payload={"subject": _CJ_CLERK}), SimpleNamespace(degree="Success", result={}))
+    ch = EI._eff_determine(w, Act(id="dt", actor=_CJ_DUKE, verb="determine", via="off_duke", payload={"subject": _CJ_CLERK}), SimpleNamespace(**{"degree": "Success", "result": {}}))
     assert ch.causes == (opened.id,), ch.causes             # `matter.determined` cites the opening, whose causes reach the crime: the chain runs verdict -> case -> forgery
     bare = _justice_world(True)           # CONTROL: no cite held, so the case cites its own act only
     bare.persons[_CJ_DUKE].ledger[:] = [c for c in bare.persons[_CJ_DUKE].ledger if c.subject != _CJ_CLERK or c.predicate == "exists:Person"]

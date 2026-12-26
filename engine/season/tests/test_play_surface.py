@@ -536,15 +536,17 @@ def test_reveal_returns_what_the_line_believed_beside_what_was_so():
     claims left alone agree: a sighting that names a wrong hand (doer), a wrong holder named for a seat, a `held_by` claim naming a wrong holder (what the marker shows), and a death said of a person who lives; the `held_by` claims the builder seeded agree. CONTROL: `content_hash()` is equal before and
     after the reveal (it writes nothing)."""
     from ..harness import play_surface as PS, scenarios as SC
-    from ..queries.person_q import HOLD_OPEN_KINDS, SEEN_PREDICATE
+    from ..queries.person_q import HAND_PREDICATE, HOLD_OPEN_KINDS, SEEN_PREDICATE
     from ..data.rosters import PERSON_DIED
     from ..queries import world_q
     r = SC.run("life", 1, 1, person=SEATED)    # seed 1: the season must leave a sighting to alter, which seed 0 no longer does (workplan v17 CHOOSE/1)
     w, ending = r["world"], r["ending"]
     assert ending is not None
     # a person with a doer row, whose sighting is the pairing of it, and none of whose claims the season has already left stale (v17 DEC-2: the control below needs every
-    # one of his seeded claims to agree, and a season's acts may move a holding he has not heard of, which the reveal then rightly shows)
-    who, row = next((p, h) for p in sorted(w.persons) for rows in (PS.reveal(w, p, ending).held_against_true,) if all(x.agrees for x in rows)
+    # one of his seeded claims to agree, and a season's acts may move a holding he has not heard of, which the reveal then rightly shows). Nor one who holds who struck a man
+    # (`struck_by`): that names the hand too, so altering his sighting leaves him two names and no doer row.
+    who, row = next((p, h) for p in sorted(w.persons) if not any(c.predicate == HAND_PREDICATE for c in w.persons[p].ledger)
+                    for rows in (PS.reveal(w, p, ending).held_against_true,) if all(x.agrees for x in rows)
                     for h in rows if h.kind == "doer")
     ledger = w.persons[who].ledger
     deed = next(c for c in ledger if c.id == row.claim)

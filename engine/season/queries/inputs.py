@@ -1089,7 +1089,7 @@ class MassBattleInput:
                        the side as it was: one subunit sized by Σ weight. `person` is one subunit per member;
       * `orders`    -- CP-T04-02 (`H-361`): `(attacker, defender)`, each a `FieldOrder` or `None`, the standing order
                        `field_input` read for that side (the `standing_order` Record its faction's seat holds
-                       about the side's settlement whose holder edge is newest). `None`, the default, is both sides
+                       about the place marched on whose holder edge is newest). `None`, the default, is both sides
                        without one: the field as it was;
       * `geography` -- the parsed geography file (`data/geography.py::geography`, read once per process
                        and SHARED by every record: read-only). The module's terrain lookup and river test

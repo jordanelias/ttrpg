@@ -576,7 +576,7 @@ def life_reading(w: World, pid: Optional[str]) -> str:
     return f"met {', '.join(met)}" if met else "no ambition met"
 
 
-#: `seat=None`: no default person; `--person` names one. A reached realm ending is named by the seat's side, as the `season` row's is (`realm_ending`, B34.20).
+#: `seat=None`: no default person; `--person` names one. A reached victory reads `realm_ended`, as the `season` row's does (`realm_ending`).
 SCENARIOS["life"] = Scenario(build=build_realm, seat=None, ending=life_ending, kinds=LIFE_KINDS, reading=life_reading)
 
 
