@@ -7,4 +7,4 @@ Read `verdict.md` beside each file: **where the two differ, the verdict governs.
 3. No town makes its own ruler unasked in v19. "Let us elect our mayor" is one of the things a petition may ask and a lord may grant (Jordan's September words; canon GD-3 for land nobody holds).
 4. A refusal by a town is slow and safe, a riot quick and risky: a province is lost by refusal only when all its towns have refused for two full seasons unanswered.
 5. Threadwork stays held and its rows stay in place. ED-IN-0413 says they are deleted at the count of the nine requirements unless revived; ED-IN-0515, later, keeps them as Jordan's. Nothing deletes them without Jordan's word.
-6. Decision A may still be amended on two battle faults (grouping of units; the army read first). The amendment is copied here when it comes.
+6. Decision A is in its final form (49d81b9d9). Question 8 is a direction to build in, not a rule fit to ship: it fails its own bar on grouping (34 to 22, 16 to 36, 26 to 30 in sixty battles each) and on reserves, and nothing of it goes to main until step 1 passes.
