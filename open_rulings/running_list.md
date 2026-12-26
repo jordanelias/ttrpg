@@ -99,3 +99,12 @@ Also: a unit giving ground stretches (front halts, rear walks: depth 3->10 cells
 - PLAY SURFACE: the King is offered "found the hearth at Auerheim" at odds 1.0 though the town has no timber; it is refused on day 2 and the player's report says only `found.refused`, no reason. Offer should show/omit the unaffordable and the refusal should say what is short.
 - PR #937 = wave 5. Part 5: three NEW failures (movement onto territories, arms control, interactions log) given to the DAYS/1 session, which works on claude/integrate-wave5-1798275302 directly. Test speed for the prune pass: test_oblige_forms_and_admission_is_drawn 99 min, cr87 violence band 45 min, seen_why 40 min, rumour 32 min, field_scene 28 min, choose_watch 22 min, told_by_channel 22 min.
 - WAVE 5 FULLY TESTED at 9c1cf3dd: 5,823 pass, 28 fail, all known on main. Waits only on Jordan's two approvals.
+
+## 26 Dec 21:05 UTC: ALL OF THE ROUND IS IN MAIN (303638db5, #937). Next steps, reconciled with proposals/2026-12-26-next-steps.md on claude/next-steps-1798244597
+- Its first wave (LAND/1, LAND/2, HEAR, FEED/1, DAYS/1, SEAT/1, WAR/1) is all merged. PINS/1 is due now ("nothing else merging").
+- Running now: Rulings A session_01Ub36iNzmphsmPRg14GfBsa, B session_01Ub36iPiFRNXEmRxW4dChqj, C session_01Ub36iM6J93xQzAkFSzsoPo, D session_01Ub36iQP4Xnj6gZrUdE8s2o (branches claude/rulings-{a,b,c,d}-1798319027; brief on claude/open-rulings-1798319027); collection for v19 session_01Ub36iN94rXwZT993f3YPb6 (claude/state-for-v19-1798319027); tests thinned (claude/tests-thin-1798319027); season speed (claude/season-speed-1798319027).
+- Then: one Opus critic over the four decision files together; report to Jordan; ask once for the stored values; Fable writes v19; Opus critic; adopt (retire v17, close #893).
+- Second-wave cards still wanted and not built, for v19: TRADE, CASE, PEACE, SEAT/2, SMITHS (#909), LIES, FIELD/1; third wave DEFY, SENTENCE, MARCH (partly built in #813), DOUBT, TRUTH, CHOICE/REQ/READ.
+- WAR/1 follow-ups: a lord who has heard his head's call to war has no reason to answer it; at_war asks the committer to be a member of the party, narrower than A-20.
+- Its owner questions 2 (Confessor) and 5 (who hears a complaint against the King) = rulings A3 and C5; 3 = C7; 4 = D10.
+- PRs open: 909, 893, 863. #768 closed. par-1 7 commits unmerged (does #926 hold them? collection checks).
