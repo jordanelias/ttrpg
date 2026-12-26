@@ -36,16 +36,19 @@ PROP = "prop_s"
 
 
 def test_a_commit_older_than_the_paper_gives_a_covenant_no_force():
-    """BONDS/3 (change 6): a party other than the maker is bound to a covenant only by a `commit` no older than the paper. CONTROL: the same man's commit made at the tick the
-    paper was drafted, and a later one, give it force."""
+    """BONDS/3 (change 6): a party other than the maker is bound to a covenant only by a `commit` no older than the paper. A word held since the world was built is older than any paper, the
+    first season's among them, which are drawn at the build's own tick. CONTROL: the same man's commit given by an act in the season the paper was drafted, and a later one, give it force."""
     from ._commit_helpers import covenants_at
+    from .test_bond_effects import _commit, _fold
     from .test_in12_covenant import DUKE as MAKER, OTHER, _covenant, _utter, _world
-    for given, later, expect in ((-1, False, False), (0, False, True), (1, True, True)):
+    for given, later, expect in ((-1, False, False), ("built", False, False), ("act", False, True), (1, True, True)):
         w, d = _world()
         pid = _utter(w, d)
         w.tick = 3
-        if not later:
-            w.add_tenure(Tenure("t_c_other", OTHER, pid, "commit", since=w.tick + given))
+        if given == "act":
+            assert _fold(w, d, _commit(OTHER, pid, "c_other")) == ["commitment.made"]
+        elif not later:
+            w.add_tenure(Tenure("t_c_other", OTHER, pid, "commit", since=w.tick + (0 if given == "built" else given)))
         with covenants_at("Success"):      # the drafting is a drawn task; its band is not this test's question
             out = d.resolve(mint_token(w, WriteClass.ACTS), [_covenant(pid)], contest_max_depth=w.fixtures.get("contest_max_depth"))
         w.log.extend(out)
@@ -54,6 +57,10 @@ def test_a_commit_older_than_the_paper_gives_a_covenant_no_force():
             w.tick += 1
             w.add_tenure(Tenure("t_c_other", OTHER, pid, "commit", since=w.tick))
         assert (world_q.covenant_in_force(w, "rec:cv_c") > 0) is expect, (given, later)
+        if given in ("built", "act"):      # and what he gave up by releasing it is read the same way: a covenant never in force is not broken
+            left = _fold(w, d, Act(id="a_rel", actor=OTHER, verb="release", payload={"subject": pid}))
+            assert left == ["tenure.closed", "commitment.ended"], left
+            assert (world_q.breach_strength(w, w.log[-1]) > 0) is expect, given
     assert MAKER != OTHER
 
 

@@ -25,7 +25,7 @@ from ..data import tensions as tensions_data
 from ..data.geography import adjacent_territories
 from ..data.matrix import Step
 from ..data.requires import SHORTFALL_PREDICATE, Observation
-from ..data.rosters import (DEARTH_BEGAN, DEARTH_ENDED, DETAIN_KIND, HUNGER_BEGAN, HUNGER_ENDED, STANDING_CROSSED, require_member, roster,
+from ..data.rosters import (DEARTH_BEGAN, DEARTH_ENDED, DETAIN_KIND, HUNGER_BEGAN, HUNGER_ENDED, SEASONS_OF_YEAR, STANDING_CROSSED, require_member, roster,
                             roster_map)
 from ..decision import agreement, standing_of
 from ..decision.budget import bands_below
@@ -638,7 +638,7 @@ def _hungry_and_lived_in(w: "World", rid: str, seen: dict) -> bool:
     homes = seen["homes"]
     if not any(home == rid for home in homes.values()):
         return False
-    town = next((r for r in ancestry(w, rid) if r in w.rungs and w.rungs[r].kind == "settlement"), None)
+    town = world_q.settlement_over(w, rid)
     if town is None:
         return False
     if "draw" not in seen:
@@ -1110,6 +1110,21 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # B12b.40: `World._subsistence_shortfall` is NOT cleared here. It holds the LAST barrier's record until `subsist_input` has read it (`short_before`, the crossing test)
     # and is overwritten below with this pass's; nothing between reads it.
     floors_body = (w.fixtures.get("band_floors") or {}).get("body", {})
+    # FEED/1: THE TOWNS TOO HUNGRY TO GROW, read before this season's eating writes a larder (after it, and before the yield, every store is at the season's low).
+    growth = w.fixtures.get("growth_rate")
+    if not (isinstance(growth, (int, float)) and 0 <= growth < float("inf")):     # `not ... <=`: a NaN or negative rate is refused, not read as 0
+        raise ValueError(f"growth_rate {growth!r} is not a finite non-negative rate (H-49)")
+    hungry_homes = set()
+    if growth:
+        fed_now, bands = world_q.subsistence_draw(w), {}
+        for home in set(world_q.residence_of(w).values()):
+            town = world_q.settlement_over(w, home)
+            if town is None:
+                continue
+            if town not in bands:
+                bands[town] = world_q.hunger(w, town, fed_now)[0]
+            if bands[town] in HUNGRY_BANDS:
+                hungry_homes.add(home)
     # ⚠ PLAN POSITION `19d`: THE ARITHMETIC ABOVE LIVES IN ONE OWNER, `settlements.larder_draw`, which
     # `settlements.subsist` runs (E2, below); this pass derives its writes from that outcome.
     # `demanded`/`delivered` need the same arithmetic, and a second copy would let MATTER feed a
@@ -1301,29 +1316,34 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # E05a: HARM ON ARRIVAL, after every mend of this barrier, so the band lost is still lost when he next chooses (before the mends it was made good at once).
     emitted.extend(_arrival_harm(w, token))
 
-    # -- A FED, HOUSED, QUIET COHORT REGROWS (B12b.38, `07_SE_population_regrowth_B` (a)-(c); closes CR-08's rising half) ----------
-    # `regrow_seasons` 0 is THE CONTROL: no read, no write. Otherwise a cohort at full body (`condition_scale`), housed (`residence_of`), fed in full this season (not in
-    # `short_by_person`, not among `sub.falls`), with no `body.changed` or `weight.changed` written on it for `regrow_seasons` seasons (`world_q.quiet_since`) and with room
-    # in its home (`population` under `capacity`, the bound `migrate`'s `has_room` reads) grows by one head. `Person.weight` is the one field written; the count of persons is
-    # not touched. The write is MATTER's, beside the falling thinning above (`write_matrix.yaml`'s `(Person, weight)` is `[MAT, CEN]`); CENSUS writes no clock (`holonic` §29).
-    # The population is read afresh per cohort, so two cohorts of one town cannot both take its last place.
-    regrow = w.fixtures.get("regrow_seasons")
-    if regrow:
-        homes = world_q.residence_of(w)
+    # -- CROWDS GROW, HEAD BY HEAD (B12b.38 as card FEED/1 re-forms it; closes CR-08's rising half) ----------
+    # `growth_rate` 0 is THE CONTROL: no draw, no write. Otherwise a cohort at full body (`condition_scale`), housed (`residence_of`), fed in full this season (not in
+    # `short_by_person`, not among `sub.falls`), whose town did not read hungry or starving as this barrier found its larders (`hungry_homes`), draws each of its heads at
+    # `growth_rate` a year, one keyed stream per cohort (`(world_seed, tick, pid, "growth")`), and gains what the draw gives up to the room in its home (`population` under
+    # `capacity`, the bound `migrate`'s `has_room` reads). `Person.weight` is the one field written; the count of persons is not touched. The write is MATTER's, beside the
+    # falling thinning above (`write_matrix.yaml`'s `(Person, weight)` is `[MAT, CEN]`); CENSUS writes no clock (`holonic` §29). The population is read afresh per cohort,
+    # so two cohorts of one town cannot both take its last place.
+    if growth:
+        homes = world_q.residence_of(w)      # read again: a cohort that starved at this barrier is gone
         fell_pids = {f.pid for f in sub.falls}
+        keyed = draw_factory(w.world_seed, lambda: w.tick)
+        chance = min(1.0, growth / len(SEASONS_OF_YEAR))
         for pid in sorted(w.persons):
             person = w.persons[pid]
             home = homes.get(pid)
             if not person.is_cohort or home is None or person.body < scale_:
                 continue
-            if pid in short_by_person or pid in fell_pids:
+            if pid in short_by_person or pid in fell_pids or home in hungry_homes:
                 continue
-            if world_q.quiet_since(w, pid, ("body.changed", "weight.changed")) < regrow:
+            room = world_q.capacity(w, home) - world_q.population(w, home, homes)
+            if room <= 0:
                 continue
-            if world_q.population(w, home, homes) >= world_q.capacity(w, home):
+            stream = keyed(pid, "growth")
+            born = min(room, sum(stream.random() < chance for _ in range(person.weight)))
+            if not born:
                 continue
             prior = w.last_emission_of("weight.changed", pid, written=True)
-            w.write("weight", token, lambda person=person: setattr(person, "weight", person.weight + 1),
+            w.write("weight", token, lambda person=person, born=born: setattr(person, "weight", person.weight + born),
                     record_kind="Person", fieldname="weight", driver="Event",
                     emits="weight.changed", subject=pid, causes=[prior] if prior else [ROOT])
 

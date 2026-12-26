@@ -14,7 +14,7 @@ is the verbs' own and a refusal is a refusal. THE PLAN is deterministic: it draw
 on the commander's `command` (B22.21, B22.26), so each folded command lands as its band says, and the same plan gives the same army only at the same seed.
 
 ⚠ THIS IS `Fixtures armies_at_build`'s `mustered` ARM (B22.23): `boot/realm.py::build_realm`'s last step calls it for `mustered`, and for `empty` with `organise=False` (the empty army each faction's first waging leader
-mints, to be raised by the commander's own acts). Shipped `off`, so nothing calls it and no seeded run moves; any other caller (a test, a probe) gives the one line of its own.
+mints, to be raised by the commander's own acts). `mustered` ships, so every built realm calls it (`off`, the control, does not); any other caller (a test, a probe) gives the one line of its own.
 
 ⚠ IT SPENDS NO PERSON'S BUDGET. The commands are folded directly, between seasons, as the hand-built acts the army verbs
 are (`loop/effects_army.py`), not offered through DELIBERATE. That is the difference from the menu's `callback`, which a

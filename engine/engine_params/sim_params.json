@@ -3996,13 +3996,13 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.regrow_seasons",
-      "name": "regrow_seasons",
-      "value": 4,
+      "key": "engine.season.settings.growth_rate",
+      "name": "growth_rate",
+      "value": 0.02,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-49`, swept 0 (control) / 4 (SHIPPED, B98.31) / 8",
+      "note": "`H-49`, swept 0 (control) / 0.005 / 0.02 (SHIPPED, DRAFTED, FEED/1) / 0.05",
       "citation": null,
       "citation_grade": null
     },
@@ -6590,11 +6590,11 @@
     {
       "key": "engine.season.settings.grievance_step",
       "name": "grievance_step",
-      "value": 0.5,
+      "value": 0.25,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1262`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1",
+      "note": "`H-1262`, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1",
       "citation": null,
       "citation_grade": null
     },
