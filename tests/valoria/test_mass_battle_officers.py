@@ -220,7 +220,7 @@ def test_a_forward_post_buys_obedience_and_costs_exposure(monkeypatch):
     test; one that made the term read nothing at a post's displacement would. THE FIELD was re-staged at `ED-MB-0165`, because on the old one
     the foe's unopposed right horse now reaches the centre's flank at tick 1 and in 368 of 400 fields the order is never drawn on: side A has a right wing of its own
     to meet it, `front` stands three deep, and (`ED-MB-0166`: with foot at a cell a tick the two arms read alike again) `back` holds as a reserve,
-    so it is farther from `wing`. Measured, at once forward 70 of 189 draws, reserve 7 of 189 (z 8.0).
+    so it is farther from `wing` (the gap comes from `wing` marching away from a standing unit; with both marching, a forward post bought nothing on this field). Measured, at once forward 70 of 189 draws, reserve 7 of 189 (z 8.0).
     FALSIFIER: a forward post that buys nothing, the obedience arm (at the shipped
     `reach` it reads z 0). ⚠ THE EXPOSURE ARM IS NOT A FALSIFIER OF THE POST: `commander_post`'s only readers are the distance term and the window view's
     `reach_steps`, so nothing turns the commander's post into a cost; the arm records where he stands (the front unit is struck in more fields than the one behind it
