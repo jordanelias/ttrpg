@@ -158,6 +158,8 @@ def test_an_addressee_takes_one_answer_to_a_writ():
         whole = [c.verb for c in ranked if c.subject == rid and c.verb in THREE]
         if not whole:
             continue
+        own = [a.verb for sc in release(rec, ranked, 99, w.fixtures, lambda *a: "_".join(a), q) for a in sc.acts if a.payload and a.payload.get("subject") == rid and a.verb in answers]
+        assert len(own) <= 1, own   # the computed person's own packing, which may leave both out where he leans to neither
         ranked.leans = None         # v17 M.C: packed as a player's own pick is, so that what he does not lean to is not left out before the rule under test is asked
         scenes = release(rec, ranked, 99, w.fixtures, lambda *a: "_".join(a), q)
         packed = [a.verb for sc in scenes for a in sc.acts if a.payload and a.payload.get("subject") == rid and a.verb in THREE]

@@ -18,6 +18,7 @@ from ..data.rosters import _ROSTERS, PURSUIT_AXES, refusable
 from ..decision import choose as _choose
 from ..decision import options as _options
 from ..loop.driver import SeasonDriver, resolvable_verbs
+from ..state.carriers import subject_of
 from .test_cr21_cells import _deontological_axis
 
 
@@ -123,7 +124,8 @@ def test_forgone_scores_exceed_released_lead(monkeypatch):
         seen["struck_persons"] += margin > 0
         for sc, first in zip(scenes, leads):
             lead = sc.acts[0]
-            assert first.verb == lead.verb
+            said_to = lambda have: tuple((have or {}).get(k) for k in ("to", "said"))
+            assert (first.verb, first.subject or "", *said_to(first.operands)) == (lead.verb, subject_of(lead) or "", *said_to(lead.payload)), "the packer weighed another candidate than the one it put first"
             if id(first) not in score:           # v17 M.D6: the road to a court he has promised is packed before anything is weighed, so it out-scored nothing
                 assert first.verb == "move" and sc.forgone == (), (first, sc.forgone)
                 continue

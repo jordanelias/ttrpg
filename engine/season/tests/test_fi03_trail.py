@@ -702,10 +702,8 @@ def test_a_planted_branch_on_an_entity_id_in_the_real_provider_is_found(source):
 # ======================================================================================
 # 7 -- STEP 3, ONE SEED, TWICE, ONE HASH
 # ======================================================================================
-# THE SUBJECT IS PINNED BY MEASUREMENT, NOT SWAPPED AT RUN TIME: `build_realm(0)` reaches no find in two
-# seasons (no `record.given`, so no forged Record reaches another hand -- `trail_of`'s docstring), so the
-# twice-identical test of the FIND runs `trail_world`; the realm's twice-identical run is a separate,
-# separately named test of the LOOP, which asserts the absence it relies on.
+# THE SUBJECT IS PINNED, NOT SWAPPED AT RUN TIME: the twice-identical test of the FIND runs `trail_world`, where a find is sure;
+# the realm's twice-identical run is a separate, separately named test of the LOOP, and says nothing of whether anything was found.
 
 def count_finds(monkeypatch) -> list:
     """Wrap the registered `inquiry` provider (the entry every finding reaches, `seam.find_trail`) to

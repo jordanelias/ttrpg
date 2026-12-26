@@ -219,7 +219,8 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     minted = {pid: v for pid, v in held.items() if pid not in authored}
     # v18 DAYS/1 RE-DERIVED: `max(minted.values()) <= 2` -> some minted holder at or below 2, and whoever has come through more bloodied fights than that (3 of 11 holders at seed 27, each at 3) rolls the
     # score he has earned and no other. In ninety days people fight several times over, and a fight to a yield kills nobody, so a survivor is minted past the untrained score within a season.
-    assert min(minted.values()) <= untrained(w.fixtures), minted
+    raises = {pid: sum(e.kind == "capability.raised" and any(c.subject == pid for c in e.changes) for e in w.log) for pid in minted}
+    assert min(minted.values()) <= untrained(w.fixtures) and all(v <= raises[pid] for pid, v in minted.items()), (minted, raises)        # a rank is no more than the raises that made it
     assert all(held[pid] >= v for pid, v in authored.items()), (authored, held)       # a fight never lowers an authored rank
     pool_add, pool_floor = pool_pair(w.fixtures, FIGHT_DICE_SITE)
     scores = {untrained(w.fixtures)} | {s for pid, v in authored.items() for s in range(v, held[pid] + 1)} | {s for v in minted.values() for s in range(untrained(w.fixtures), v + 1)}

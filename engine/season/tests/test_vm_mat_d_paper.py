@@ -49,15 +49,16 @@ def test_accounts_have_content_and_no_cohort_writes_one():
     forged = {f"rec:{a.id}" for a in w.acts if a.verb == "forge"}
     accounts = [r for r in w.records.values() if r.kind == "account" and r.id not in forged]       # B26.09: a forged copy's `terms` is the person it names, not its `said`'s subject
     assert accounts, sorted({r.kind for r in w.records.values()})
-    checked = 0
+    checked = in_hand = 0
     for r in accounts:
         said, writer = r.subject_matter["said"], r.subject_matter["said"]["chain"][-1]
         assert r.subject_matter["terms"] == said["subject"], r.subject_matter
         assert not cohort[writer], writer
         if writer in w.persons:
             assert next(t.subject for t in w.tenures if t.kind == "hold" and t.object == r.id) == writer, r.id      # made into his hand; he may have let it go since (v17 M.D9)
+            in_hand += 1
         checked += 1
-    assert checked == len(accounts) >= 1
+    assert checked == len(accounts) and in_hand >= 1, (checked, in_hand)
 
 
 def test_a_given_account_teaches_its_holder_with_the_writer_on_the_chain():

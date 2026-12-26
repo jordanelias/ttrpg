@@ -4235,6 +4235,7 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     assert got["all_five"][2] > 0 and got["all_five"][2] * held["total"] >= got["total"][2] * held["all_five"], (
         f"the shipped arm raises {got['all_five'][2]} questions from {held['all_five']} claims against `total`'s {got['total'][2]} from {held['total']}: fewer for what it "
         "hears, which is the starvation of link 2 this test exists to exclude")
+    assert got["all_five"][2] * 3 > got["total"][2], got        # and a floor on the count: an arm that hears next to nothing asks next to nothing, at any rate per claim
     # ⚠⚠ `>` -> `>=`, POSITION `11a`, 2026-09-29, RECORDED AS THE STATE THE DOCSTRING ALREADY
     # NAMED RATHER THAN A NEW ONE: "EQUAL is the `U2` state, where `H-33`'s stated reason for the
     # default was gone and the row said so." It has recurred, for a related but distinct reason --
@@ -5835,6 +5836,13 @@ def test_w9_h79_per_change_changes_what_the_bailiffs_ledger_holds_at_the_shipped
     share = {rule: len({HL.CARIN, HL.BAILIFF} & held) / len(held) for rule, held in s.items()}
     assert {HL.CARIN, HL.BAILIFF} <= s["actor"] and share["actor"] > share["per_change"], (share, s)
     assert s["per_change"] - s["actor"], s
+    # and the rule itself, on a deed whose changes do not name who did it: a share alone would not see `per_change` begin to answer about the actor as well
+    from ..epistemic import claim_subjects
+    from .test_fi03_trail import FORGER, sabotaged_site
+    w, _d = sabotaged_site()
+    deed = next(e for e in w.log if e.kind == "site.damaged")
+    about = {rule: claim_subjects(w, deed, rule) for rule in ("actor", "per_change")}
+    assert FORGER in about["actor"] and about["per_change"] and FORGER not in about["per_change"], about
 
 
 def test_w9_the_sweeps_the_register_declares_are_executed():
@@ -6495,10 +6503,10 @@ def test_n3_an_act_cites_what_occasioned_it_and_a_telling_is_about_what_was_told
         # occasion (`loop/resolve.py::_occasion_ids`): an Event of a kind `rosters.yaml: standing_occasion_opened_by` lists for
         # the class the act's verb forms on (else the first the referent is carried as), whose receipts name the referent or an edge
         # on it (v17 S2: a dismissal and an arrest name the edge). Only those are admitted here, so padding still reads red.
-        from ..data.rosters import RESTRAINT_KINDS, STANDING_OCCASION_OPENED_BY, collection_class
+        from ..data.rosters import OCCASION_ANSWERS, RESTRAINT_KINDS, STANDING_OCCASION_OPENED_BY, collection_class
         from ..state.carriers import subject_of
         subj = subject_of(act)
-        named = {subj, *(v for v in (act.payload or {}).values() if isinstance(v, str))}        # v17 S2: the referent may be named by another slot than the subject (`occasion_answers`)
+        named = {subj, *((act.payload or {}).get(r["slot"]) for r in OCCASION_ANSWERS.values() if act.verb in r["answered_by"])} - {None}        # v17 S2: the referent may be named by another slot than the subject, where the row says so
         forms = VERB_TABLE[act.verb].referent_class if act.verb in VERB_TABLE else None
         for ref in sorted(named):
             carried = [c for r, c in getattr(getattr(sc, "occasion", None), "classes", ()) if r == ref]
@@ -8379,6 +8387,8 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
                   .sweep("claim_decay_per_season", rate))
             w = HL.build_world(0, fx)
             d = SeasonDriver(w)
+            buried, remove = [], w.remove_person
+            w.remove_person = lambda pid, *a, **k: (buried.append(len(w.persons[pid].ledger)), remove(pid, *a, **k))[1]        # what the dead took with them
             mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
             for _ in range(3):
                 d.season(make_chooser(w.fixtures, mint, verbs=resolvable_verbs(),
@@ -8389,7 +8399,7 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
             ev = Counter(e.kind for e in w.log)
             occ = sum(len(p.ledger) for p in w.persons.values())
             seen[rate] = (ev["claim.decayed"], min(confs), ev["claim.deposited"] - occ)
-            fullest[mode, rate] = (max(len(p.ledger) for p in w.persons.values()), w.fixtures.get("ledger_cap"), ev["person.died"])
+            fullest[mode, rate] = (max(len(p.ledger) for p in w.persons.values()), w.fixtures.get("ledger_cap"), sum(buried))
             # THE INERTNESS CONTROL: the ledger's MEMBERSHIP and the acts taken, which are what a
             # rate would have to move to be moving a decision rather than a number.
             ids[rate] = (tuple(sorted(c.id for p in w.persons.values() for c in p.ledger)),
@@ -8474,10 +8484,10 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
     # arms are in, which a return of cap pressure would break.
     # [GROUNDED: measured at IN-08's cells commit on this tree and on a `git worktree` at `13715804` -- the figures above; `none`'s `occ` lists p_carin and p_warden only]
     # v17 M.C: the bailiff is felled on day 37 in every arm, so the third column reads his 22 or 23 claims in all three (the note above on `none`). What is asserted is what the column
-    # was read for: nobody living has a full ledger, so the cap has put nothing out; and where nobody died the column itself is 0.
-    for (mode, r), (held, cap, died) in fullest.items():
-        assert held < cap and (died or out[mode][r][2] == 0), (
-            f"the `{mode}` arm at rate {r} evicts again: the fullest ledger holds {held} of {cap}, {died} dead, {out[mode]}. A ledger at the cap means "
+    # was read for: nobody living has a full ledger, and every claim deposited is held or went with the dead.
+    for (mode, r), (held, cap, buried) in fullest.items():
+        assert held < cap and out[mode][r][2] == buried, (
+            f"the `{mode}` arm at rate {r} loses claims: the fullest ledger holds {held} of {cap}, the dead took {buried}, {out[mode]}. A ledger at the cap means "
             "traffic rose back to it -- re-measure which unit moved it before re-pinning.")
     # ⚠ AND THE RATE ITSELF IS BEHAVIOURALLY INERT IN ALL THREE ARMS — ASSERTED, BECAUSE IT IS THE
     # FINDING (`H-40`). Rate 5 and rate 20 leave the same claims in the same ledgers and produce

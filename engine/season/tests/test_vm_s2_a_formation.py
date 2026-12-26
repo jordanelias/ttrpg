@@ -173,8 +173,8 @@ def _interviews_at_fold(monkeypatch, seed):
         out = admits(self, w, a, row)
         s = a.payload.get("subject") if isinstance(a.payload, dict) else None
         if a.verb == "interview" and a.id not in seen:
-            kind = ("self" if s == a.actor else "non-person" if s not in people
-                    else "present" if world_q.place_of(w, s) == world_q.place_of(w, a.actor) else "absent")        # one who has died since he was sought (v17 M.C: days pass) is a person, and absent
+            kind = ("self" if s == a.actor else "non-person" if s not in people or (s not in w.persons and s in world_q._believed_gone(w.persons[a.actor].ledger))
+                    else "present" if world_q.place_of(w, s) == world_q.place_of(w, a.actor) else "absent")        # one who has died since he was sought (v17 M.C: days pass) is a person, and absent, unless the asker already held him dead
             seen[a.id] = (kind, bool(out[0]))
         if a.verb in ("speak", "open_case") and a.id not in docket:
             docket[a.id] = (a.verb, bool(s) and bool(world_q.docketed(w, s)))

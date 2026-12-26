@@ -333,6 +333,7 @@ def test_snapshot_round_trip_hash_equal_and_the_decoded_world_runs_the_same_next
             assert out_back["acts"] == out_w["acts"] > 0, "the control season did nothing: it observed nothing"
             assert back.tick == w.tick and len(back.log) == len(w.log) and len(back.acts) == len(w.acts)
             assert back.content_hash() == w.content_hash(), "the decoded world's next season diverged from the original's"
+            assert decode(encode(w), w.fixtures).world.content_hash() == w.content_hash(), "a field first written in the second season did not round-trip"
         checked += 1
     assert checked == 3
 

@@ -159,7 +159,7 @@ def test_play_prints_the_offer_and_holds_no_second_menu():
     text = "\n".join(lines)
     asked = {ln.split()[1] for ln in lines if ln.startswith("   asked ")}
     assert asked, text[:2000]
-    comply = [ln for ln in lines if " comply " in ln and ln.lstrip().startswith("[")]
+    comply = [ln for ln in lines if " comply " in ln and ln.lstrip().startswith("[") and ln.endswith(" days")]        # each row says what it costs him
     assert comply and all(ln.split(" · for ")[1].split(" ·")[0] in asked for ln in comply), (asked, comply)
     heads = [i for i, ln in enumerate(lines) if ln.startswith("  by the remit to ") or ln.startswith("  as himself")]
     assert heads, "the offer is grouped by remit act in the print"
