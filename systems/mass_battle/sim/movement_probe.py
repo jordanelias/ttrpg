@@ -14,6 +14,8 @@ in this order when none is named:
   line             line against line, aligned and offset: the stand draws on interior and end units
   envelop          the sim harness's envelopment preset, wings released and wings frozen (the control)
   arc              one attacker on the front, the flank and the rear: stand draws, wins, damage multiplier
+  march            a lone Discipline 5 body sent obliquely at a far enemy: cells made in 36 ticks, against straight ahead
+  preset           the balanced doctrine's army of 2,000 against its army of 1,500 in whole fields: how many end undecided
 
 HAND-RUN, and in no gate. From the repo root:
 
@@ -39,11 +41,15 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 from engine.dice_engine import draw
 
 import modules.mass_battle.orchestration as orch  # noqa: E402
-from modules.mass_battle import rngsource  # noqa: E402
+from engine.season.queries.inputs import MassBattleInput  # noqa: E402
+from modules.mass_battle import massbattle, rngsource  # noqa: E402
+from modules.mass_battle.geometry import CELL_RADIUS  # noqa: E402
 from modules.mass_battle.hierarchy.units import Army, Order, Unit  # noqa: E402
 from modules.mass_battle.orchestration import run_battle  # noqa: E402
+from modules.mass_battle.orderofbattle import OrderOfBattle, UnitRow  # noqa: E402
 from modules.mass_battle.resolution import tracing  # noqa: E402
-from modules.mass_battle.troop_types.registry import stats_for  # noqa: E402
+from modules.mass_battle.troop_types import table  # noqa: E402
+from modules.mass_battle.troop_types.registry import ROLE_OF, stats_for  # noqa: E402
 from systems.mass_battle.sim.engine import build_army, build_envelopment  # noqa: E402
 
 # Every number below is a size, place or count chosen for the probe's own hand-built fields; none is a game magnitude.
@@ -382,7 +388,67 @@ def arc(seed, fields):
               '; damage multiplier on defender', mult)
 
 
-SECTIONS = {f.__name__: f for f in (speeds, diag, longleg, route_then_file, routstand, ret, ring, line, envelop, arc)}
+def closest_pair(events):
+    """The smallest distance, in pitches, between two cells of ONE unit at the end of any traced tick (1.0: they touch)."""
+    least = math.inf
+    for e in positions(events):
+        for side in ('a', 'b'):
+            for sub in e[side]['subunits']:
+                at = [c['pos'] for c in sub['cells']]
+                for i, p in enumerate(at):
+                    for q in at[i + 1:]:
+                        least = min(least, math.dist(p, q))
+    return least / (2.0 * CELL_RADIUS)
+
+
+def march(seed, fields):
+    """One Discipline 5 body alone, the enemy 50 rows off, straight ahead (the control) or 20 columns aside, on hold: how
+    far its centre gets in two bouts of 18 ticks."""
+    def go(width, depth, aside):
+        su = unit('heavy_infantry', 200, 100, -1, troops=width * depth * 50, width=width, depth=depth, discipline=5)  # [JUSTIFIED: 50 men to a cell]
+        foe = unit('heavy_infantry', 150, 100 + aside, 1, troops=width * depth * 50, width=width, depth=depth, discipline=5, stance='hold')  # [JUSTIFIED: the probe's own far enemy]
+        ua, ub = army('A', 'A', [su]), army('B', 'B', [foe])
+        r0, c0 = su.centroid()
+        with seeded('probe_march', seed), tracing(spatial=True) as rec:
+            for _b in range(2):  # [JUSTIFIED: 36 ticks]
+                run_battle(ua, ub, max_ticks=18)  # [JUSTIFIED: the probe's own run length]
+        r, c = su.centroid()
+        return math.hypot(r - r0, c - c0), closest_pair(rec)
+    for width, depth in ((8, 2), (8, 4), (16, 2), (16, 4), (20, 2)):  # [JUSTIFIED: the probe's own bodies]
+        aside, gap_a = go(width, depth, 20)  # [JUSTIFIED: the probe's own offset]
+        ahead, gap_b = go(width, depth, 0)
+        print(f'MARCH {width}x{depth} cells made in 36 ticks: 20 columns aside {aside:.1f}, straight ahead {ahead:.1f}; '
+              f'closest two cells of one unit {min(gap_a, gap_b):.6f} pitches')
+
+
+def doctrine_army(men):
+    """The balanced doctrine's mix of `men`: the first type of each group at its share, the levy taking the rest."""
+    rows = [(types[0], round(men * share)) for _group, share, types in table.doctrine_shares('balanced')]
+    rows.append(('levy', men - sum(n for _t, n in rows)))
+    return OrderOfBattle(tuple(UnitRow(t, t, n, role=ROLE_OF[t]) for t, n in rows), 'line')
+
+
+def preset(seed, fields):
+    """The balanced army of 2,000 against that of 1,500 through `resolve_field`, on open ground: undecided fields."""
+    n = fields or 20  # [JUSTIFIED: the probe's own field count]
+    ended = collections.Counter()
+    ticks, least = [], math.inf
+    for s in range(seed, seed + n):
+        inp = MassBattleInput(weights=((10,), (10,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None,  # [JUSTIFIED: the headcount weights are unread with orders of battle]
+                              origin=None, geography={}, condition_scale=100,  # [JUSTIFIED: the scale the shares are quantised onto]
+                              max_bouts=table.deployment()['max_bouts'], orders_of_battle=(doctrine_army(2000), doctrine_army(1500)))  # [JUSTIFIED: the two sizes compared]
+        with tracing(spatial=True) as rec:
+            out = massbattle.resolve_field(inp, draw.seeded(draw.H2('probe_preset', s)))
+        out_a = out.attacker.routed or out.attacker.conceded
+        out_b = out.defender.routed or out.defender.conceded
+        ended['undecided' if out_a == out_b else ('defender' if out_a else 'attacker')] += 1
+        ticks.append(out.ticks)
+        least = min(least, closest_pair(rec))
+    print('PRESET 2,000 v 1,500', 'n', n, dict(sorted(ended.items())), 'median ticks', statistics.median(ticks),
+          f'; closest two cells of one unit {least:.6f} pitches')
+
+
+SECTIONS = {f.__name__: f for f in (speeds, diag, longleg, route_then_file, routstand, ret, ring, line, envelop, arc, march, preset)}
 
 
 def main(argv=None):

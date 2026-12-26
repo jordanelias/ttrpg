@@ -169,10 +169,20 @@ def test_a_unit_rocking_in_place_gives_its_waypoint_up():
     assert offered == ROUTE_BUDGET_TICKS - 1, f"the waypoint was dropped after {offered + 1} ticks, not a bout's"
 
 
-@pytest.mark.parametrize("discipline, speed", [(5, 1.0), (4, 0.7), (2, 0.4)])
-def test_foot_marches_at_its_discipline_step(discipline, speed):
-    """How far a body has marched straight at a far enemy after four ticks: one cell a tick at Discipline 5, 0.7 at 4 and 0.4 at 2."""
+@pytest.mark.parametrize("discipline", [5, 2])
+def test_foot_marches_at_one_pace_whatever_its_discipline(discipline):
+    """How far a body has marched straight at a far enemy after four ticks: a cell a tick at Discipline 5 and at 2 (A5, ED-MB-0166)."""
     unit = _foot((160, 100), -1, discipline=discipline)
     row, _col = unit._node_anchor
     _fight(_army('A', unit), _army('B', _foot((60, 100), 1, stance='hold')), ticks=4)
-    assert (row - unit._node_anchor[0]) / 4 == pytest.approx(speed, abs=1e-6)
+    assert (row - unit._node_anchor[0]) / 4 == pytest.approx(1.0, abs=1e-6)
+
+
+def test_a_block_that_turns_as_it_marches_is_not_stopped_by_its_own_cells():
+    """How far a lone sixteen-file unit gets in eighteen ticks towards an enemy far off to one side: nearly a cell a tick (C8, ED-MB-0166;
+    with its own cells stopping one another it made under half of that)."""
+    unit = _foot((200, 100), -1, width=16, troops=1600)
+    row, col = unit.centroid()
+    _fight(_army('A', unit), _army('B', _foot((150, 120), 1, width=16, troops=1600, stance='hold')), ticks=18)
+    made = math.dist((row, col), unit.centroid())
+    assert made >= 15.0, f"the unit made {made:.1f} cells in 18 ticks"

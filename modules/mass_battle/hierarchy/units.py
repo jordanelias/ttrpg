@@ -1620,15 +1620,12 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         # [DG-10, 2026-07-22 — Jordan ruling "if it's broken and not commensurate with system, disable ... fields,
         # not grids. no grids." + "what even is the point of the continuous velocity accumulator?"] The node/field
         # path is the LIVE default (FIELD_MOVEMENT=1 routes movement HERE, not to advance_cells). On this path `step`
-        # is the REAL velocity (no floor, no accumulator): a raw integer floor `max(0, math.floor(base*disc_mult) +
-        # stance_mod)` would grid-snap any sub-Discipline-5 body's velocity to 0 (floor(1*0.7)=0), whereas
-        # _node_anchor/_node_pos are already floats and the sole downstream consumer moves the anchor by
-        # `eff = min(step, mag)` along a unit vector -- fully float-safe. So a disc4 body advances 0.7 cells/tick on
-        # the continuous field, and a unit that degrades below Discipline 5 MID-battle keeps moving at its true
-        # reduced rate (disc 3 -> 0.7 cells/tick, disc 2 -> 0.4). A WHOLE-number velocity is kept as an int (below) so that WHILE a
-        # body holds Discipline>=5 it moves bit-for-bit as the integer path does. The legacy grid path
-        # (FIELD_MOVEMENT off) keeps its integer floor untouched.
-        vel = base * disc_mult
+        # is the REAL velocity (no floor, no accumulator): _node_anchor/_node_pos are floats and the sole downstream
+        # consumer moves the anchor by `eff = min(step, mag)` along a unit vector.
+        # [A5, ED-MB-0166, decided by delegation, Jordan to reverse] ONE PACE: Discipline does not slow a march (foot a
+        # cell a tick, horse MB_CAVALRY_SPEED_MULT times that, less what the men carry); it sets the shape and the turn
+        # below. The legacy grid path (FIELD_MOVEMENT off) keeps its Discipline floor untouched.
+        vel = base
         if PER_CELL and is_mounted(self.troop_type):
             vel *= MB_CAVALRY_SPEED_MULT
         # [ED-MB-0017, Jordan 2026-07-22] The envelop/sweep MANEUVER is a rapid flanking march (envelopment
@@ -1642,10 +1639,10 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             # continuous field velocity (no grid floor); what the men carry shortens the whole step, pressing or not (`troops.yaml`: `strength`, `secondary`): exactly 1.0 for men strong enough for all of it
             _sf = max(0.0, vel + stance_mod) * carry_factors_of(self.troop_type, self.in_hand)[1]
             # Keep a whole velocity as an int: a float 1.0 vs int 1 changes downstream int-typed
-            # speed-differential / cell_last_speed / charge-momentum reads (and the recorded digest),
-            # so an undegraded disc>=5 body stays bit-for-bit. Only a genuinely FRACTIONAL velocity
-            # (disc<5 -- previously floored to a frozen 0) stays a float and advances the anchor at its
-            # true sub-cell rate. "fields, not grids": the fraction is no longer floored away.
+            # speed-differential / cell_last_speed / charge-momentum reads (and the recorded digest).
+            # Only a genuinely FRACTIONAL velocity
+            # (stance, what the men carry) stays a float and advances the anchor at its true sub-cell
+            # rate. "fields, not grids": the fraction is not floored away.
             step = int(_sf) if _sf == int(_sf) else _sf
         else:
             step = max(0, math.floor(base * disc_mult) + stance_mod)   # legacy grid oracle: integer floor
@@ -1760,9 +1757,9 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                     theta_new = theta_cur + kw * delta
                     self._node_facing = (fmath.cos(theta_new), fmath.sin(theta_new))
                 rc_w, rs_w = self._wheel()          # (cos, sin) of rotation f0 -> f
-        # Cohesion: the discipline multiplier again, on the SHAPE only. A cell is carried by the anchor's whole step and closes `k` of the
+        # Cohesion: the discipline multiplier, on the SHAPE only. A cell is carried by the anchor's whole step and closes `k` of the
         # way from where it stands to its slot (at the anchor the tick opened on, turned by the wheel): disciplined formations hold tight,
-        # ragged ones deform, and neither marches slower for it (the step already carries `disc_mult`).
+        # ragged ones deform, and neither marches slower for it.
         k = disc_mult
         step_r, step_c = nar - ar, nac - ac
         proposal = {}
@@ -2528,9 +2525,11 @@ def resolve_toi_and_commit(all_atoms_a, all_atoms_b):
                 continue
             if not a_halted and s < ea.best_t: ea.best_t = s
             if not b_halted and s < eb.best_t: eb.best_t = s
-    # (2) SAME-SIDE first contact [ED-MB-0059]. s > 0 IS LOAD-BEARING: a formation is a lattice at pitch D, so every
+    # (2) SAME-SIDE first contact [ED-MB-0059], BETWEEN UNITS. Two cells of ONE unit do not stop each other [C8,
+    #     ED-MB-0166]: a block that turns while it marches brings neighbours a hair closer on their straight paths, and each
+    #     stopped the next, so a unit stood still with nothing near it. Their overlap is (3)'s to prevent. s > 0 IS LOAD-BEARING: a formation is a lattice at pitch D, so every
     #     adjacent cell is touching BY CONSTRUCTION and no cell is halted against its own neighbour; accepting
-    #     s == 0.0 here capped essentially the whole army to zero motion.
+    #     s == 0.0 here capped touching formations to zero motion.
     #     A pair already touching at the start is therefore left to (3), which holds it from getting closer.
     if MB_CELL_EXCLUSION:
         for entries in (cells_a, cells_b):
@@ -2538,7 +2537,7 @@ def resolve_toi_and_commit(all_atoms_a, all_atoms_b):
                 a_halted = ea.cid in ea.atom.halted_cells
                 for eb in entries[i + 1:]:
                     b_halted = eb.cid in eb.atom.halted_cells
-                    if a_halted and b_halted:
+                    if ea.atom is eb.atom or (a_halted and b_halted):
                         continue
                     s = _pair_toi_scale((ea.sr, ea.sc), (eb.sr, eb.sc), (ea.pr, ea.pc), (eb.pr, eb.pc), 1.0, 1.0, D)
                     if s is None or s <= 0.0:
