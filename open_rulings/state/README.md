@@ -20,14 +20,14 @@ yet published when this was written.
 
 ## Counts
 
-**Issue rows: 937** (section 2 of `issues.md`; plan cards and lane items in sections 3 and 4 are not counted). Of these, **243 were written down nowhere else** before this collection and 66 partly so.
+**Issue rows: 993** (section 2 of `issues.md`; plan cards and lane items in sections 3 and 4 are not counted). Of these, **298 were written down nowhere else** before this collection and 66 partly so.
 
 | weight | PRESENT | CHANGED | FIXED | NOT CHECKED | IN HAND | all |
 |---|---|---|---|---|---|---|
 | breaks | 68 | 5 | 3 | 2 | 0 | 78 |
-| weakens | 175 | 16 | 4 | 243 | 2 | 440 |
-| small | 209 | 6 | 5 | 199 | 0 | 419 |
-| all | 452 | 27 | 12 | 444 | 2 | 937 |
+| weakens | 179 | 16 | 4 | 245 | 2 | 446 |
+| small | 244 | 6 | 5 | 214 | 0 | 469 |
+| all | 491 | 27 | 12 | 461 | 2 | 993 |
 
 **Audit findings carried, row by row** (every finding id was found in `issues.md` by script):
 
