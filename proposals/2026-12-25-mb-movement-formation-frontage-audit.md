@@ -54,6 +54,10 @@ auditor's wording and is wrong; the research briefs' section headings that use i
 
 ## 1. Verdict
 
+> **Jordan's ruling of 2026-12-26, after this report was written: "One roll DOES NOT DECIDE. each cell in contact
+> rolls individually" (`ED-MB-0167`).** It overrules part 4's C5, and C4 as far as strain was the obstacle of one draw
+> for a whole body, and it drops question 3 of part 4 section 7. Part 5 traces what was built per cell and lost.
+
 **On `main` today one of the eleven statements holds (S9, for a struck cell that can see its attacker), eight hold in
 part, and two are absent (S5 and S7); the hollowing of the clarification is absent too.** The engine owns every part the statements need: each
 cell has its own facing, front cells are refilled by a transfer that conserves men, turning is rate-limited by
