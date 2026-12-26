@@ -3625,6 +3625,34 @@ def parliament_sits(w: World) -> bool:
     return False
 
 
+def _load_body_members() -> dict:
+    """`rosters.yaml: office_bodies.members` as `{body: the lowest rung kind a member's seat sits on}`. Refuses at import a body that is no `office_bodies`
+    member, a rule with any key but `seat_rung_at_least`, and a kind that is no `rung_kinds` member: each would seat nobody, or somebody else, silently."""
+    bodies, out = roster_map("office_bodies", "faction"), {}
+    for body, rule in roster_map("office_bodies", "members").items():
+        require_member(body, bodies, f"`office_bodies.members` names {body!r}, which is no body", "rosters.yaml -- office_bodies", law="a body is a member of `office_bodies.faction`")
+        kind = rule.get("seat_rung_at_least") if isinstance(rule, dict) and set(rule) == {"seat_rung_at_least"} else None
+        require_member(kind, RUNG_KINDS, f"`office_bodies.members` row {body!r} is not `{{seat_rung_at_least: <rung kind>}}`: {rule!r}", "rosters.yaml -- office_bodies",
+                       law="the one membership rule there is")
+        out[body] = kind
+    return out
+
+
+_BODY_MEMBERS = _load_body_members()
+
+
+def members_of(w: World, body: str) -> tuple:
+    """WHO SITS IN `body` (v17 PAR-1; `ED-IN-0353`, "One parliament."), sorted by id: every living person with the live `hold` on a seat whose own rung is of
+    the kind `rosters.yaml: office_bodies.members` names for `body` or a higher one. Derived from the seats on each call, never stored; a seat with no rung
+    sits nowhere. A body with no rule there refuses rather than answering an empty roll."""
+    TRACE.query("members_of", "resolver")
+    require_member(body, _BODY_MEMBERS, f"`office_bodies.members` gives no rule for {body!r}", "rosters.yaml -- office_bodies", law="an empty roll would read as nobody sits")
+    floor = RUNG_KINDS.index(_BODY_MEMBERS[body])
+    return tuple(sorted({t.subject for oid, off in w.offices.items()
+                         if off.rung in w.rungs and RUNG_KINDS.index(w.rungs[off.rung].kind) >= floor
+                         for t in (hold_force(w, oid),) if t is not None and t.subject in w.persons}))
+
+
 def standing_at(w: World, rung_id: str, faction: str) -> list:
     """ED-IN-0306 phase 5. The members of `faction` whose live `contain` is AT `rung_id` itself, not anywhere beneath it:
     who an army that has arrived at a territory is made of. `mustered` is the subtree reading (a settlement's people
@@ -8501,6 +8529,7 @@ OCCASION_TERMS = (
     "estate", "uprooted",                          # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
     "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
     "unrest",      # B21s.03: the governors of a town he holds a sign of unrest about
+    "uncounted",      # v18 COUNCIL/1: the rungs he was refused for want of a council's count and still lacks (`rungs_lacking`), as the matter of a petition
     "aggrieved",      # v14 B51.04: the holders his own ledger says wronged him past the bar, as the matter of a petition (`aggrieved_at`)
     "restive",        # v16 B38.84: the one place a man short where he stands may rise at (`riot_place`), as `Restive`
     "citable",                                     # v17 OFFER/5: the claims and papers a speech on the matter before him could file (`citable_to`)
@@ -9378,6 +9407,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # with no complaint, and then the output is byte-identical.
     complaints = complaints_held(w, p)
     held_terms.append(("complaint", tuple((x, COMPLAINT_CLASS) for x in complaints)))
+    held_terms.append(("uncounted", tuple((x, COMPLAINT_CLASS) for x in rungs_lacking(w, p) if x in complaints)))      # v18 COUNCIL/1: of those, the levies refused for want of a count, by the reason that answers them
     # v14 B51.04 (J-4, J-5; R-1, R-3; [ASSUMPTION; medium; Jordan to correct; revert: `aggrieved_threshold` `None`, which empties `aggrieved_at`; delete the `aggrieved` term, its
     # `OCCASION_TERMS` name and its `occasion_answers` row]): A PERSON'S OWN GRIEVANCE IS AN OCCASION -- the holders his own ledger says wronged him past the bar (`aggrieved_at`), less a
     # matter he has filed that his lord holds unanswered (`unfiled_matters`, `complaints_held`'s own rule), as `Complaint`, the class `petition` forms on (the row's `referent_class`; a

@@ -6274,6 +6274,11 @@
           "source": "`systems/world/reference/worldbuilding_v30.md` \u00a76.1 (Court Parliament and Governance), \u00a73.1 (Church Four-Cardinal structure), \u00a74.1 (L\u00f6wenritter internal structure), \u00a75.1 (Guild structure).",
           "row": "H-99",
           "note": "\u26a0 THIS IS THE *TYPE OF OFFICE* AXIS JORDAN ASKED FOR, AND IT IS CANON'S OWN ORGANIZATION NAMES RATHER THAN A TAXONOMY FOLDED OUT OF THEM. Jordan, 2026-09-02: *\"does the office schema include faction belonging, scale of office, type of office, etc?\"* World gives four tables of bodies with a Function column each; collapsing those functions into a tidy set (`judicial, military, economic, knowledge, administrative, ...`) is NOT TAKEN. World is canon for ORGANIZATIONS; an invented functional taxonomy sitting where canon named bodies would read as canon to the next session, which is the defect the precedence ruling names. \u26a0 `faction` AND `function` ARE PROPERTIES OF THE BODY, SO AN OFFICE AUTHORS ONE FIELD AND DERIVES TWO. `office.body` is the authored value; the faction it belongs to and what it does are looked up here. Where a case's office has no canonical body \u2014 the Restoration Movement's authority is *\"informal\"* (\u00a78) and it has no organ in world \u2014 `office.faction` is authored directly and `body` is absent. That is a real gap in canon, carried as one. \u26a0 THE `function` STRINGS ARE QUOTED, NOT PARAPHRASED. Each is world's own Function/Portfolio cell, so a reader can diff this against the source table without interpretation in between. \u26a0 `Lions' Helm` CARRIES ITS OWN CANON WARNING. \u00a74.1's cell is literally *\"Naval affairs [NO MECHANICS \u2014 ED-NEW-10: future naval design question]\"*. It is a member because it is a real arm of a real faction; an office seated in it has no mechanical support and canon says so. \u26a0 SCALE IS NOT HERE. An office's scale is the rung it is seated at (`rung_kinds`), which the case's `scale.is` already carries. A body does not fix a rung: `Praefectures` administer regions and `Ministries` serve the realm, but the SEAT is where the person sits.",
+          "members": {
+            "Court Parliament": {
+              "seat_rung_at_least": "territory"
+            }
+          },
           "faction": {
             "Imperial Court": "Valorsmark",
             "Court Parliament": "Valorsmark",
@@ -8390,6 +8395,17 @@
             "slot": "subject",
             "needs": "none",
             "steps": null
+          },
+          "matter": {
+            "answered_by": [
+              "convene"
+            ],
+            "steps": 6
+          },
+          "uncounted": {
+            "answered_by": [
+              "petition"
+            ]
           },
           "uprooted": {
             "answered_by": [
