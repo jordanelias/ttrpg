@@ -1318,7 +1318,9 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             home = homes.get(pid)
             if not person.is_cohort or home is None or person.body < scale_:
                 continue
-            if pid in short_by_person or pid in fell_pids or home in hungry_homes or pid not in home_of_row:       # v17 M.D1: one on a road drew on no larder, and was not fed
+            if pid in short_by_person or pid in fell_pids or home in hungry_homes:
+                continue
+            if person.under_way is not None and person.under_way.place is None:       # v17 M.D1: one on a road drew on no larder, and was not fed
                 continue
             room = world_q.capacity(w, home) - world_q.population(w, home, homes)
             if room <= 0:

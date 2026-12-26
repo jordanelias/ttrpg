@@ -859,7 +859,7 @@ def petition_venue(w: World, actor: str, petition: Optional[str]) -> Optional[tu
     own = bench_seats(w, w.persons[matter]) if counted and matter in w.persons else ()      # where the asker himself judges, the men beneath him do not judge him
     sat = {w.offices[t.object].scope_rung for t in w.tenures
            if t.kind == "hold" and t.live and BENCH_BASIS in t.granted_acts and t.object in w.offices and (not counted or t.subject in council)
-           and (not asked or may_determine(w, t.subject, t.object, matter, row))}
+           and (not asked or may_determine(w, t.subject, t.object, matter, row, at=ground_of(w, matter)))}
     determined = () if counted else _determined_at(w, matter)      # the matter of a count is the man who asks, and each of his petitions is its own cause: one heard bars no other
     return next(((r, row) for start in starts for r in ancestry(w, start) if r in sat and r not in determined and not any(sits_over(w, s, r) for s in own)), None)
 
@@ -10844,19 +10844,6 @@ class _StrifeReading:
         return {t.id: t for t in self.w.tenures}
 
     @functools.cached_property
-    def marched(self) -> dict:
-        """v17 M.D7: `{march id: whoever set out on it}`: those still on its road, and those an Event of it has since left somewhere."""
-        out: dict = {}
-        for p in self.w.persons.values():
-            if marching(p) is not None:
-                out.setdefault(marching(p).id, set()).add(p.id)
-        for e in self.w.log:
-            a = causing_act(self.w, e) if e.kind in MOVING_KINDS else None
-            if a is not None and a.verb == "march":
-                out.setdefault(a.id, {a.actor}).update(o.subject for o in e.observed if o.predicate == AT_STEM)
-        return out
-
-    @functools.cached_property
     def hold_moves(self) -> dict:
         """`{held id: [(log position, the hold that Event ended, or `None`)]}`, in log order. Read off the Tenures and NOT the receipt's `field`: one write names one field, so the
         edge a taking opens says `until` too. That edge is the first a taking or hand-over names (`_take_hold`'s order); any other hold an Event names is one it ended, if it has ended."""
@@ -11435,7 +11422,6 @@ RAZED_KIND = "rung.razed"
 #: The Events that say where they left people: an arrival and a field (its movers and its beaten, `loop/effects_combat.py`), and a person's own journeys, from the day he sets out (v17 M.D1).
 SETTING_OUT_KINDS = ("travel.set_out", "travel.ordered")
 MOVING_KINDS = (ARMY_ARRIVED_KIND, "field.won", "field.lost", *SETTING_OUT_KINDS, "travel.moved", "travel.turned_back", "residence.changed")
-MARCH_DECLARED_KIND = VERB_TABLE["march"].emits_at(DECLARED)[0]
 
 
 def _claims_standing(rd: _StrifeReading) -> list:
@@ -11553,8 +11539,6 @@ def _whereabouts(e, a, rd: _StrifeReading) -> dict:
         return went
     if e.kind in SETTING_OUT_KINDS:
         return {a.actor: None, **went}
-    if e.kind == MARCH_DECLARED_KIND:                       # M.D7: an army leaves on the day its march is declared, and no Event says who went but the ones that say where each came to stand
-        return dict.fromkeys(rd.marched.get(a.id, ()))
     to = subject_of(a) if e.kind == ARMY_ARRIVED_KIND else None
     return {**went, a.actor: to} if to else went
 
@@ -11636,7 +11620,7 @@ def _occupation_closes(e, a, rd: _StrifeReading) -> tuple:
         return ()
     if e.kind == PERSON_DIED:
         gone = {c.subject for c in e.changes if c.subject in occ}
-    elif e.kind in (*MOVING_KINDS, MARCH_DECLARED_KIND):
+    elif e.kind in MOVING_KINDS:
         gone = {who for who, to in _whereabouts(e, a, rd).items() if who in occ and occ[who][1] not in ((to,) if e.kind == ARMY_ARRIVED_KIND else _land_above(rd, to))}
     else:
         at, itself = rd.memo["at"], subject_of(a) if e.kind in (SEIZED_KIND, RAZED_KIND) else None
@@ -11681,7 +11665,7 @@ _ERA_EMITS = {
     "contested": ("succession.claimed", TENURE_OPENED),
     "civil_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND, PERSON_DIED),
     "foreign_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND, PEACE_ACCEPTED_KIND, PERSON_DIED),
-    "occupation": (*MOVING_KINDS, MARCH_DECLARED_KIND, PERSON_DIED, SEIZED_KIND, RAZED_KIND, TENURE_CLOSED, *HANDED_KINDS),
+    "occupation": (*MOVING_KINDS, PERSON_DIED, SEIZED_KIND, RAZED_KIND, TENURE_CLOSED, *HANDED_KINDS),
     "dearth": (DEARTH_BEGAN, DEARTH_ENDED),
     ERA_HUNGER: (HUNGER_BEGAN, HUNGER_ENDED),
 }

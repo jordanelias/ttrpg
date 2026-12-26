@@ -1037,7 +1037,7 @@ def _church_reaches(w: "World", seat: Office, accused: Optional[str]) -> bool:
         return True
     if _land_holder is None:
         raise InstrumentDefect("a Church bench was asked whose land a man stands on before `queries/world_q.py` provided the reader")
-    at = home_of(w).get(accused)
+    at = ground_of(w, accused)
     return at is not None and _land_holder(w, at) in CHURCH_REACH
 
 
@@ -1085,10 +1085,11 @@ def scope_reaches(w: "World", seat: Office, rung: Optional[str], accused: Option
     return (purview_reaches(w, seat, rung) and _church_reaches(w, seat, accused)) if seat.scope_rung is None else sits_over(w, seat, rung, accused)
 
 
-def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: Optional[str], row: Optional[str] = None) -> bool:
+def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: Optional[str], row: Optional[str] = None, at: Optional[str] = None) -> bool:
     """THE DETERMINATION BASIS, AS ONE PREDICATE: may `actor`, exercising
     `via`, open (or, for a restraint, close) a disposal edge on that seat that `party` owns -- bind
     `party` to the bench? (An `oblige` when no arrangement is declared; see `DISPOSABLE_KINDS`.)
+    `at`: where to take `party` to stand, for one who only asks which court his matter waits at while he is on a road (`petition_venue`); a judgment never gives it, and nobody is judged on a road (v17 M.D1).
 
     Four conjuncts, each the ONE owner of its rule (the fourth, v12 B24a.04, only where `row` -- the arrangement row the matter is docketed under, or the one
     the edge names (`Tenure.arranged_under`) -- is given; `None` is a computed matter, which docketed none):
@@ -1141,7 +1142,7 @@ def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: O
         return False
     if party is None or party == actor or party not in w.persons:
         return False
-    return seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")) and sits_over(w, w.offices[via], ground_of(w, party), party)
+    return seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")) and sits_over(w, w.offices[via], at or home_of(w).get(party), party)
 
 
 def may_appeal(w: "World", actor: Optional[str], via: Optional[str], edge: Tenure) -> bool:

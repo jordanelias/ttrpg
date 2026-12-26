@@ -553,6 +553,7 @@ def test_a_crowd_on_the_road_draws_on_no_larder_and_does_not_grow():
             t.until = 0
     crowd.under_way = Underway(Act("ride", crowd.id, "move"), None, scarce.HUNGRY, (0, 1), (9, 1), to=scarce.GRANARY)
     assert _run(w, 1) == [3]
+    assert _run(_growing(SURE, 3, 99, subsistence_weight={}), 1) == [6], "control: where nobody eats, a crowd at home still grows"
 
 
 def test_no_rise_past_capacity():

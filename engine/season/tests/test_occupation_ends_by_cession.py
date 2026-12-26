@@ -5,10 +5,9 @@ from __future__ import annotations
 
 import pytest
 
-from engine.season.data.days import NO_END
 from engine.season.harness import probes as P
 from engine.season.queries import world_q as W
-from engine.season.state.carriers import Act, Event, Tenure, Underway
+from engine.season.state.carriers import Act, Event, Tenure
 
 from . import test_march as M
 from ._gov_fixtures import consent_waived  # noqa: F401
@@ -38,17 +37,6 @@ def test_a_ceded_town_ends_its_new_holders_occupation_and_keeps_the_row(to, ends
     w.log.extend(out)
     rows = [(t.kind, t.opened, t.closed) for t in W.troubles(w) if t.kind == "occupation"]
     assert rows == [("occupation", "e_arr", out[0].id if ends else None)]
-
-
-def test_an_army_that_marches_away_ends_its_occupation_the_day_it_leaves(monkeypatch):
-    """v17 M.D7: on the road for ninety days, it holds nothing in the town it left; the reading does not wait for it to come up. The day it comes back up to the town, it is occupied anew."""
-    w, d = _occupied()
-    leaves = w.acts.append(Act(id="a_go", actor=RECEIVER, verb="march", payload={"subject": "D"}))
-    w.log.append(Event("e_go", W.MARCH_DECLARED_KIND, [], ["a_go"], w.tick))
-    assert [t.closed for t in W.troubles(w)] == [None], "control: declared, and nobody has set out"
-    w.persons[RECEIVER].under_way = Underway(leaves, None, RUNG, (0, 1), (0, NO_END), to="D")
-    monkeypatch.setattr(W, "marching", lambda p: p.under_way and p.under_way.act)
-    assert [t.closed for t in W.troubles(w)] == ["e_go"]
 
 
 def test_a_real_seizure_closes_the_occupation_and_does_not_erase_it():
