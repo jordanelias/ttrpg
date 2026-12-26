@@ -38,8 +38,9 @@ def _told(w, pid):
     return [c for c in w.persons[pid].ledger if (c.subject, c.predicate) == GRAIN and c.source == "told_by"]
 
 
+@pytest.mark.stretches(2)
 def test_accounts_have_content_and_no_cohort_writes_one():
-    """Seed 0, one season, through the real chooser: the realm writes accounts, each saying something (`terms` and a `said` whose chain ends in
+    """Seed 0, one season of two stretches, through the real chooser: the realm writes accounts, each saying something (`terms` and a `said` whose chain ends in
     its writer, into whose hand it was made), and no cohort is among the writers. CONTROL: the realm's other Record kinds are minted too, so the count is the
     branch and not an idle season."""
     w = build_realm(0)
