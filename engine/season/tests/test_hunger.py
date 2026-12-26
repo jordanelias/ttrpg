@@ -477,6 +477,7 @@ def _below_fed_by_the_per_head_term(w) -> set:
     return shipped - dropped
 
 
+@pytest.mark.stretches(1)
 def test_shipped_arm_reads_below_fed_after_season_one():
     """The exit at two seasons (A-114), seeds 0-2, the shipped realm: after season 2, on a quarter of its stock, at least one settlement reads below `fed` that the dropped
     per-head term reads `fed` (reading (a)); and, the season-0 floor rule, no cohort's body crosses a `band_floors.body` floor in season 1. At x1

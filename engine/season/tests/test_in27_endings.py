@@ -489,6 +489,7 @@ def test_in27_the_loader_refuses_every_malformed_ending_row_naming_it():
 # (e) THE STEP EXECUTES IN A REAL SEASON, AND THE BUILT REALM REACHES NOTHING
 # ======================================================================================
 
+@pytest.mark.stretches(1)
 def test_in27_two_seasons_of_the_built_realm_run_the_step_and_report_no_ending(monkeypatch):
     """`season()` on `build_realm(0)`, twice: the Query is CALLED (spied, once per season, on this world)
     and its answer is that season's reported `endings`, `[]`. (The seasons' hashes are `_realm_goldens.py`'s; this

@@ -13,6 +13,8 @@ in the engine. So each predicate is broken deliberately here and must fire, and
 `test_the_entity_set_covers_every_world_collection_a_tenure_can_name` pins the set against
 `World`'s own `__init__` so the over-firing direction cannot come back either.
 """
+import pytest
+
 import os
 import sys
 
@@ -96,6 +98,7 @@ def _played_realm(seed):
     return w
 
 
+@pytest.mark.stretches(2)
 def test_the_engine_is_clean_under_the_sweep_on_a_played_realm():
     """The second sweep: all eight invariants over a world that HAS offices, stance rows and tenures.
 

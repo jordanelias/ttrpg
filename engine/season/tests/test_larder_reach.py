@@ -251,6 +251,7 @@ def _settlements(calls, w):
     return {r for _, out in calls for r in out if w.rungs[r].kind == "settlement"}
 
 
+@pytest.mark.stretches(1)
 def test_an_issuing_seat_is_offered_a_larder_in_the_built_realm(monkeypatch):
     """THE ITEM'S OBSERVABLE (A-116): at the shipped arms (`season`, `believed`) the built realm's `larders_in_purview` offers an `issue` seat's holder a SETTLEMENT's larder."""
     assert DEFAULT_FIXTURES.get("stock_report") == "season" and DEFAULT_FIXTURES.get("larder_stock_read") == "believed"
