@@ -137,3 +137,11 @@ As the harvest gives them; not checked against a transcript, and whether the gam
 | "approve for now so long as it is rational and complies with premise" (25 December, for the A-62 reversal and the architecture wording). | P3-115: #813 | recorded in 10_decisions.md |
 | "One parliament." | P3-116: #799 | ED-IN-0353; rosters.yaml |
 | Common people migrate only when hungry, homeless or in danger (24 December). | P3-117: #793 | recorded and built (ED-SE-0076) |
+| The back-step size is Jordan's value (H-695, 1.0). | B1-064 (pull request 687, SCPC-3; workplan v16 section 11 item 8) | Recorded; the value is unchanged |
+| Change in peninsular society comes from characters' choices; weather, foreign empire and tears in the substrate are events acting on the world (31 August). | G3-032 (content-and-events part 01; coordination part 01; ED-IN-0517) | The line every card must respect |
+| Regimes turn over more often than eras ("that is obvious"); this replaced the November rule that any change of ruler ends an era (24 December, 04:44). | G3-053 (coordination/round2; season time model part 02, R16 and R18) | Settled; already in rulings.md under R16 to R20 |
+| How worldly events gather and spread across rungs into era, regime and strife (a question asked between 7 and 14 December). | G1 Part C (other_sessions.md) | found only second-hand, no matching wording in proposals or ledgers; the design it led to landed; written down nowhere else as a quotation |
+| A request for a Fire Emblem style battle simulator, with an expectation about who takes damage in an exchange (14 December). | G1 Part C (other_sessions.md) | found only second-hand; written down nowhere else as a quotation |
+| An instruction to make sure that era, regime and strife actually move play (15 December). | G1 Part C (other_sessions.md) | found only second-hand; written down nowhere else as a quotation |
+| A test for any mechanic: content is pulled in from the world, used, and then affects the world (23 December). | G1 Part C (other_sessions.md) | the harvest did not search for it separately |
+| 25 verb rows were to be deleted and Jordan kept them, so deleting them should not be proposed again (ED-IN-0515). | E1-079 (R05.del; v16 retirement message) | ruled; overtakes the deletion task |
