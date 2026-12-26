@@ -7,7 +7,8 @@ independent session checked them (`open_rulings/decisions/verdict.md` on `claude
 and 11 are written in here.
 
 **How to read it.** "Today" means the game on `main` at `303638db`, which I ran: whole seasons at three starting worlds (seeds 0, 1
-and 2), and hand-built marches and battles. My scripts were scratch and are not kept; the figures say what was run. Codes such as
+and 2), and hand-built marches and battles. The scripts, the changed
+rules as patches and the raw results are in `open_rulings/trials/a_war_battle/`, with a note on what not to trust. Codes such as
 A-68 are rows of Jordan's answers in `proposals/2026-11-12-subsystem-audit-suite/unified/DECISIONS_ANSWERED.md`; codes such as
 ED-WR-0079 are rows of the ledgers `registers/editorial_ledger*.jsonl`. ED-MB-0168 is so far only on the branch
 `claude/mb-standing`. "A person of name" is one of the 46 written characters. A
