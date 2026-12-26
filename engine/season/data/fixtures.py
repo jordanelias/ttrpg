@@ -575,12 +575,6 @@ DEFAULT_FIXTURES = Fixtures(
     # the CONTROL: one band, so nothing crosses and no person-keyed question is ever raised.
     # [JUSTIFIED: engine/season/hole_register.yaml H-223 -- `site: Fixtures standing_band_floors`, graded `assumption`; no document gives where the standing gap's bands fall, so it is injected and swept () / (500,) / (250, 500, 750)]
     standing_band_floors=(500,),       # `H-223`, swept () (control) / (500,) (SHIPPED) / (250, 500, 750)
-    # REM-50: WHERE A SETTLEMENT'S HUNGER BANDS FALL, in whole SEASONS OF FOOD ON HAND: the first floor is
-    # `hungry`'s, the second `lean`'s (`world_q.HUNGER_FLOOR_BANDS`); `starving` (a shortfall in the next
-    # draw) is not a floor. Read ONLY by `world_q.hunger`, which the bodies pass and the season's card draw read; `loop/matter.py::_hardship_crossings` reads its `starving`, `fed` and `empty`. `()` is the
-    # CONTROL: no floor band, so `starving` or `fed`.
-    # [JUSTIFIED: engine/season/hole_register.yaml H-242 -- `site: Fixtures hunger_band_floors`, graded `assumption`; no document gives where a settlement's hunger bands fall, so the floors are injected and swept () / (1, 2) / (2, 4)]
-    hunger_band_floors=(1, 2),         # `H-242`, swept () (control) / (1, 2) (SHIPPED) / (2, 4)
     # DTH-1 (v17, K02): HOW MANY SEASONS OF ITS OWN NEED A SETTLEMENT MUST HAVE PUT BY for a failed harvest not to be a dearth, read by
     # `world_q.failed_harvest_at` for each grown kind eaten; exactly this many is enough. `0` is the control: nothing is ever a dearth.
     # [ASSUMPTION; Jordan to correct; revert: `0`]
@@ -798,13 +792,14 @@ DEFAULT_FIXTURES = Fixtures(
     hunger_loss="per_head",            # `H-49`, swept per_cohort (control) / per_head (SHIPPED, B98.31)
     # B12b.36 (`07_SE_population_census` §4 (b), (c); closes CR-08's falling half): A STARVING COHORT THINS BEFORE IT DIES. `famine_loss` is the share of a cohort's
     # weight, in thousandths, that it loses each season its body stands under `band_floors.body.withdrawal_only` (at least one head, never below weight 1), written
-    # at MATTER as `weight.changed` caused by the body write; 0 is THE CONTROL, SHIPPED: no read of the floor, no write, and a cohort dies at body 0 as before.
-    # Under it a cohort dies at body 0 only at weight 1. B98.31 read 250 and 500 over four seasons at seeds 0 to 2 and no cohort stood under the floor (no `weight.changed`), so it stays 0 (`H-1354`).
+    # at MATTER as `weight.changed` caused by the body write; 0 is THE CONTROL: no read of the floor, no write, and a cohort dies whole at body 0.
+    # Under it a cohort dies at body 0 only at weight 1. B98.31 read 250 and 500 over four seasons at seeds 0 to 2 and no cohort stood under the floor (no `weight.changed`), so it stayed 0 (`H-1354`);
+    # 250 SHIPS since ED-SE-0098, because hunger bears on how many people a crowd holds (ED-SE-0097): a crowd too big for its food loses a quarter a season until it is fed, instead of dying whole.
     # [ASSUMPTION; medium; Jordan to correct; revert: `famine_loss: 0`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: Fixtures famine_loss`; the source ships the arm 0 and the form of the write, so the arm is injected at the control and swept 0 / 250 / 500]
-    famine_loss=0,                     # `H-49`, swept 0 (control, SHIPPED) / 250 / 500
+    famine_loss=250,                   # `H-49`, swept 0 (control) / 250 (SHIPPED, ED-SE-0098) / 500
     # B12b.38 as card FEED/1 re-forms it (closes CR-08's rising half): CROWDS GROW BY A DRAW PER HEAD, NOT ON A SHARED CLOCK. `growth_rate` is births net of ordinary deaths
-    # per head per YEAR; `loop/matter.py`'s bodies clock draws each head of a housed cohort at full body, fed in full this season, in a town neither hungry nor starving,
+    # per head per YEAR; `loop/matter.py`'s bodies clock draws each head of a housed cohort at full body, fed in full this season, in a town that is not starving,
     # with room (`world_q.population` under `world_q.capacity`), at `growth_rate` over the seasons of a year, and writes `weight.changed`. 0 is THE CONTROL: no draw, no write.
     # 0.02 is DRAFTED: no document derives it (2 % a year is brisk, chosen so growth shows within a few years of play); Jordan to correct.
     # [ASSUMPTION; medium; Jordan to correct; revert: `growth_rate: 0`]
@@ -815,7 +810,7 @@ DEFAULT_FIXTURES = Fixtures(
     # `Person.born` (ID-13: never a stored value); MATTER's bodies pass draws against it.
     # `age_step` is the chance a spell strikes added per season of age past `age_onset`, `illness_rate` the age-free chance a season (B37.02's `body_hazard`); a strike is a
     # GRADED roll (`bodies.spell`), not a death. R04.c2d B37.10 (A-15: natural death is on) SHIPPED ON: `illness_rate` 0.04, `age_step` 0.001, `mortal_wound_ob["spell"]` 1,
-    # `spell_want_factor` {hungry 1.5, starving 2.5}, `age_onset` 180, `spell_age_every` 60, `spell_step` 200, picked from a barrier-only calibration (twelve MATTER barriers on
+    # `spell_want_factor` {starving 2.5 (and hungry 1.5, a band since retired, ED-SE-0097)}, `age_onset` 180, `spell_age_every` 60, `spell_step` 200, picked from a barrier-only calibration (twelve MATTER barriers on
     # `build_realm` seeds 0 to 7, 46 individuals, `recovery_step` and `tend` as shipped, no chooser): about one struck person in twenty-five a season at 30 to 40, one in
     # nine at 60, falls 249 and natural deaths 16 over 96 seed-seasons (2 a twelve-season campaign; the source says one to three), none from a body at the top floor.
     # [ASSUMPTION; medium; Jordan to correct; revert: `illness_rate: 0.0`, `age_step: 0.0`]
@@ -836,7 +831,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-1243 -- `site: Fixtures spell_step`, graded `assumption`; the source names one band of `band_floors["body"]` and no rule]
     spell_step=200,                    # `H-1243`, swept 100 / 200 / 300: how far a spell lowers a body, per degree of the draw
     # [JUSTIFIED: engine/season/hole_register.yaml H-1244 -- `site: Fixtures spell_want_factor`, graded `assumption`; the source says sickness follows dearth and gives no factor]
-    spell_want_factor={"hungry": 1.5, "starving": 2.5},   # `H-1244`, swept {} (control: 1 at every band) / {"starving": 2} / {"hungry": 1.5, "starving": 2.5} (SHIPPED): the multiplier on `illness_rate` by `world_q.hunger`'s band of his home settlement
+    spell_want_factor={"starving": 2.5},   # `H-1244`, swept {} (control: 1 at every band) / {"starving": 2} / {"starving": 2.5} (SHIPPED): the multiplier on `illness_rate` by `world_q.hunger`'s band of his home settlement
     # R04.c2d B37p.04 (CP-T10-04 items 3, 4): HOW MUCH OF A BODY'S HEADROOM TO ITS CEILING ONE `tend` HEALS (`loop/effects_combat.py::_eff_tend`). 1.0 is the control: the whole headroom, as before.
     # [ASSUMPTION; medium; Jordan to correct; revert: `tend_share: 1.0`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1245 -- `site: Fixtures tend_share`, graded `assumption`; the source gives 0.5 and no rule]
@@ -914,7 +909,8 @@ DEFAULT_FIXTURES = Fixtures(
     # `first` reproduces B12a.55's realm byte for byte. Revert: `first`.
     # [ASSUMPTION; medium; Jordan to correct; revert: `larder_walk: first`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-528 -- `site: Fixtures larder_walk`, graded `assumption`; the source gives the continued walk and names no setting that ships it, so the arm is injected and swept first (control) / through (SHIPPED)]
-    larder_walk="through",             # `H-528`, swept first (control) / through (SHIPPED, B12a.56's flip) / home_seat (built at S-R04.c6.05, ED-SE-0066; through, cut at the nearest seated rung above the home; the flip to it is H-1358) / through where the home rung holds the whole want (the walk stops at once)
+    # ED-SE-0098: under `through` a town still short goes on to the towns the open roads reach (`world_q._beyond_towns`), then to the stores above it.
+    larder_walk="through",             # `H-528`, swept first (control) / through (SHIPPED, B12a.56's flip) / through where the home rung holds the whole want (the walk stops at once)
     # B12a.58 (`16_PESSIMIST_GAME_the_world_draws` edit 1; the conversion rows are B12a.57's design): HUNGER IS DRAWN. `False` is THE CONTROL: today's
     # exact step (`body_step` times the units short), no draw taken, none of the three rows below read. `True` is the arm: per eater short this season one keyed
     # draw (`draw_factory(...)(pid, "hunger_severity")`), graded on the one ladder, the band choosing the multiple of that step (`hunger_band_steps`), read by

@@ -42,7 +42,7 @@ class EngineConfig:
     YIELD_RALLY_MORALE_FRAC: float = 0.75
     MB_YIELD_POCKET: bool = True
     YIELD_POCKET_REACH: float = 3.0
-    MB_YIELD_PACE: float = 0.7
+    MB_YIELD_PACE: float = 0.7    # [JUSTIFIED: ED-MB-0166 -- a unit giving ground is slower than any pursuer (ruled); the figure is inherited, the pace Discipline 3 and 4 foot marched at before]
     MB_INTENT_RESOLUTION: bool = True
     SIGMA_HEAD_ENABLED: bool = True
     MORALE_FIX: bool = True

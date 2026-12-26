@@ -12,12 +12,9 @@ from __future__ import annotations
 
 from ..boot.realm import place_person
 from ..data.fixtures import X1_FIXTURES
-from ..data.rosters import OCCASION_ANSWERS
 from ..decision.choose import occasion_of
 from ..decision.options import _derive_operand, opening_set
-from ..harness import probes as P
 from ..harness import scarce as S
-from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..queries import world_q
 from ..state.carriers import Claim, Question, Rung, Site, Tenure, View
 from .test_demand_delivery import _season
@@ -73,6 +70,7 @@ def _held_died(w, pid, victim):
 def test_a_cohort_death_is_held_by_its_settlements_governors():
     """B11F1.11 (v14 D-20 (4), c_famine BS-7): a cohort that dies of hunger at a settlement is known to the persons whose seat's purview contains it, through the seat channel."""
     w = _world()
+    w.fixtures = w.fixtures.sweep("famine_loss", 0)      # ED-SE-0098: the arm at which a crowd dies whole at body 0; the news of the death is the subject
     pop = w.persons[S.POPULACE]
     w.rungs[S.HUNGRY].stores, w.rungs[S.MARCH].stores = {}, {}      # planted: a ladder with nothing to draw, and a body one fall from 0, so the season's hunger pass takes it through `_die`
     pop.body = 1
@@ -86,11 +84,8 @@ def test_a_cohort_death_is_held_by_its_settlements_governors():
 
 
 # ======================================================================================
-# B11F1.08 -- a need is an occasion for relief (v14 D-20 (1), D-9 (b))
+# a town's hunger prompts nobody to feed it (ED-SE-0097; it was B11F1.08's `needy` occasion, retired)
 # ======================================================================================
-
-_NEED_ROWS = ("needy",)      # the need-gated row B11F1.08 appends (no `place` row: valuing a move TO a short place is the inversion; `larder` is B51.17's, `needs: none`)
-
 
 def _candidates(w, pid, verb):
     """`(candidate, question)` for every `verb` candidate the real formation offers `pid`, over his own questions."""
@@ -98,45 +93,22 @@ def _candidates(w, pid, verb):
     return [(c, q) for q in world_q.questions_for(w, p) for c in opening_set(p, View(p.id, [], 99, q), q, w.fixtures) if c.verb == verb]
 
 
-def _relief(steps, rows=True, monkeypatch=None):
-    """One governed season (the real chooser) at `occasion_steps` `steps`; `(hash, [(actor, to, amount) of each transfer.made])`. `rows=False` removes the need rows first (the parent's roster)."""
-    if not rows:
-        for name in _NEED_ROWS:
-            monkeypatch.delitem(OCCASION_ANSWERS, name)
-    w = S.governed(fixtures=X1_FIRST.sweep("occasion_steps", steps), steward_holds=False)
-    d = SeasonDriver(w)
-    d.season(P.chooser(w, verbs=resolvable_verbs()), None, contest_max_depth=w.fixtures.get("contest_max_depth"))
-    made = [(a.actor, (a.payload or {}).get("to"), (a.payload or {}).get("amount")) for a in d.resolved
-            if a.verb == "transfer" and any(e.kind == "transfer.made" and e.causes and e.causes[0] == a.id for e in w.log)]
-    return w.content_hash(), made
-
-
-def test_a_short_towns_governor_sends_relief_carrying_the_claims_amount(monkeypatch):
-    """WT-5: the governor whose ledger holds the town's shortfall claim has the town's need as an occasion for `transfer`, carrying the claim's amount; the far reeve, who holds none, has none."""
+def test_a_lord_may_send_relief_and_nothing_prompts_him_to():
+    """ED-SE-0097: the governor whose ledger holds the town's shortfall claim can still form a `transfer` to it, carrying the claim's kind and amount, and no occasion adds worth to it; the far
+    reeve, who holds no such claim, forms none."""
     w = S.governed(fixtures=X1_FIRST, steward_holds=False)
     _season(w)
     claims = {c.value for c in w.persons[S.REEVE].ledger if c.subject == S.HUNGRY and str(c.predicate) == "shortfall:grain"}
     assert claims, "the premise: the governor holds the short town's grain shortfall claim"
     found = [(c, occasion_of(w.persons[S.REEVE], c, q, w.fixtures)) for c, q in _candidates(w, S.REEVE, "transfer") if c.subject == S.HUNGRY]
-    assert found and found[0][1] is not None and found[0][1][:2] == (S.HUNGRY, "needy"), "the short town's need is no occasion for the governor's transfer"
+    assert found and all(o is None for _c, o in found), found
     assert found[0][0].operands["amount"] in claims and found[0][0].operands["kind"] == "grain"
-    # CONTROL: the far reeve holds no claim about the town, so no transfer to it forms, let alone an occasion for one
     assert [c for c, q in _candidates(w, S.FAR_REEVE, "transfer") if c.subject == S.HUNGRY] == []
-    # THE SWEEP: at every worth the transfer is made, by the governor alone, to the town, carrying the claim's amount
-    hashes = {}
-    for steps in (0.0, 4.5, 8.0):
-        hashes[steps], made = _relief(steps)
-        assert made and all(m[0] == S.REEVE and m[1] == S.HUNGRY and m[2] in claims for m in made), (steps, made)
-    # CONTROL: at `occasion_steps` 0 the term returns 0.0 first, so the world is the one the parent's roster (no need rows) played
-    assert _relief(0.0, rows=False, monkeypatch=monkeypatch)[0] == hashes[0.0]
-    # and at a worth above 0 the row is what moves the world: the same season without the row reads another hash (the row is not inert)
-    monkeypatch.undo()
-    assert _relief(4.5, rows=False, monkeypatch=monkeypatch)[0] != hashes[4.5], "the needy row moved nothing at the shipped worth"
 
 
 def test_the_fed_are_not_offered_migration_into_the_famine():
     """WT-5's mirror (CHOOSER-034): no one is given an occasion to move or migrate INTO the short town -- not the fed cohort, not the short cohort (told only of the stocked sibling), not the governor who
-    holds the town's shortfall claim -- while that same governor's `transfer` to the town IS occasioned."""
+    holds the town's shortfall claim."""
     w = _world()
     _season(w)
     seen = 0
@@ -146,9 +118,6 @@ def test_the_fed_are_not_offered_migration_into_the_famine():
                 seen += 1
                 assert occasion_of(w.persons[pid], c, q, w.fixtures) is None, (pid, verb, c.subject)
     assert seen >= 4, "the loop asserted nothing"
-    # CONTROL: the need the governor holds IS an occasion, for relief
-    held = [occasion_of(w.persons[S.REEVE], c, q, w.fixtures) for c, q in _candidates(w, S.REEVE, "transfer") if c.subject == S.HUNGRY]
-    assert held and held[0] is not None and held[0][:2] == (S.HUNGRY, "needy")
 
 
 def test_the_shortfall_operand_reads_the_candidates_own_referent():

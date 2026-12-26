@@ -95,8 +95,8 @@ def test_a_saved_world_holds_the_last_barriers_shortfall_that_the_next_barrier_r
 
 def test_i_under_ground_no_cohort_is_short_at_season_0():
     """B12a.55 (`07_SE_ground_and_granaries` §5, "no cohort short at season 0"), on the SHIPPED realm (`ground`, `granary_seasons` 4), seed 0: the
-    draw the build's stores give leaves no populated settlement unmet, so no cohort under any is short. Control `granary_seasons` 0 under
-    `ground`: the same read finds settlements short (22 of the 37 populated at B12a.54's reading)."""
+    draw the build's stores give leaves no populated settlement unmet, so no cohort under any is short. Control: the same realm with every store emptied is short everywhere (ED-SE-0098: at
+    `granary_seasons` 0 the farm towns' surplus feeds the rest, so that arm is short nowhere)."""
     def short(realm):
         draw = world_q.subsistence_draw(realm)
         rids = [r for r in sorted(realm.rungs) if realm.rungs[r].kind == world_q.HUNGER_KIND
@@ -105,7 +105,11 @@ def test_i_under_ground_no_cohort_is_short_at_season_0():
     gone, populated = short(build_realm(0))
     assert populated >= 30, "the loop asserted nothing: no settlement carried a cohort"
     assert gone == [], gone
-    assert short(build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("granary_seasons", 0)))[0], "the control is not short: the assertion cannot see the failure"
+    assert short(build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("granary_seasons", 0)))[0] == []
+    bare = build_realm(0)
+    for r in bare.rungs.values():
+        r.stores = {}
+    assert len(short(bare)[0]) == populated, "the control is not short: the assertion cannot see the failure"
 
 
 def test_a_severity_of_two_doubles_the_fall_and_zero_spares_it():
@@ -462,7 +466,7 @@ def _below_fed_by_the_per_head_term(w) -> set:
 
 
 def test_shipped_arm_reads_below_fed_after_season_one():
-    """The exit at two seasons (A-114), seeds 0-2, the shipped realm: after season 2 at least one settlement reads below `fed` that the dropped
+    """The exit at two seasons (A-114), seeds 0-2, the shipped realm: after season 2, on a quarter of its stock, at least one settlement reads below `fed` that the dropped
     per-head term reads `fed` (reading (a)); and, the season-0 floor rule, no cohort's body crosses a `band_floors.body` floor in season 1. At x1
     the count is 0 at every seed (B12b.44's reading: the below-`fed` set is the same with the term dropped), so the assertion can fail."""
     floors = DEFAULT_FIXTURES.get("band_floors")["body"].values()
@@ -475,6 +479,8 @@ def test_shipped_arm_reads_below_fed_after_season_one():
                    if pid not in w.persons or any(b >= f > w.persons[pid].body for f in floors)]
         assert crossed == [], f"seed {seed}: a cohort's body crossed a floor (or it died) in season 1 at the shipped arm: {crossed}"
         POP.run(1, seed, w=w)
+        for r in w.rungs.values():             # ED-SE-0098: a town is short only where the realm is, so the realm is left a quarter of its stock
+            r.stores = {k: n // 4 for k, n in (r.stores or {}).items()}
         assert _below_fed_by_the_per_head_term(w), f"seed {seed}: no settlement reads below `fed` by the per-head term after season 2"
         checked += 1
     assert checked == 3
@@ -606,18 +612,20 @@ def test_stores_hovering_at_the_line_write_one_start_and_a_fed_town_writes_one_e
     for seasons_held in (0, 1, 0, 1):
         _feed(w, "s0", seasons=seasons_held)
         _season_of_hardship(w)
-    assert (world_q.hunger(w, "s0")[0], _hardship(w)) == ("lean", [("hunger.began", "s0")]), "the bands between starving and fed move nothing"
+    turns = [("hunger.began", "s0"), ("hunger.ended", "s0")]
+    assert (world_q.hunger(w, "s0")[0], _hardship(w)) == ("fed", turns * 2), "a town is fed or it is not (ED-SE-0097): one season's food is enough for one season"
     home = next(t for t in w.persons["c_s0"].tenures if t.kind == "contain" and t.live)
     _feed(w, "s0", seasons=0)
+    _season_of_hardship(w)
     home.object = "s1"
     _season_of_hardship(w)
-    assert _hardship(w) == [("hunger.began", "s0")], "an empty larder nobody was home to draw on was logged as a town fed"
+    assert _hardship(w) == turns * 2 + turns[:1], "an empty larder nobody was home to draw on was logged as a town fed"
     home.object = "s0"
     _feed(w, "s0", seasons=10)
     _season_of_hardship(w)
     _season_of_hardship(w)
-    assert _hardship(w) == [("hunger.began", "s0"), ("hunger.ended", "s0")]
-    began, ended = [e for e in w.log if e.kind.startswith("hunger.")]
+    assert _hardship(w) == turns * 3
+    began, ended = [e for e in w.log if e.kind.startswith("hunger.")][-2:]
     assert ended.causes == [began.id] and ended.emitted_at > began.emitted_at
 
 

@@ -95,6 +95,8 @@ def test_fever_lowers_the_household_and_flux_thins_the_garrison():
     matter.CARD_EFFECTS["body_step"](w, token, hearth, {}, ROOT)
     assert all(w.persons[p].body == max(1, was[p] - w.fixtures.get("spell_step")) for p in sick) and sick
     # an empty house: its one tenant has gone to another town and still lives here, so no fever is offered it and none finds him there
+    for r in w.rungs.values():
+        r.stores = {}                                                                # every peopled town is short, so a lived-in house is hungry
     tenant, house = next((p, h) for p, h in sorted(homes.items()) if list(homes.values()).count(h) == 1 and matter._hungry_and_lived_in(w, h, {}))
     _move(w, tenant, next(r for r in matter.PLACE_FINDERS["settlement"](w) if r not in world_q.ancestry(w, house)))
     assert world_q.residence_of(w)[tenant] == house and not matter._hungry_and_lived_in(w, house, {})
