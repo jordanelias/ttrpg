@@ -5,8 +5,8 @@ nothing. It is never merged to `main`.
 
 ## Status of this collection
 
-Not final. The coordinator's verification files (V1, V2, the checked list of lost findings) and the search for
-unrecorded rulings are not yet published. The strife and deck content is merged: it is the first part of
+Not final. The first verification file (V1, war to houses, checked by running the game) is merged and its verdicts
+govern. V2 is not yet published. The strife and deck content is merged: it is the first part of
 `proposals.md`, ruled in by Jordan. The 65 rulings found in no ledger are in `rulings.md` section 9. All four decision sessions have reported and a critic is going
 over them; their decisions are marked "decided, not yet challenged".
 
@@ -21,12 +21,12 @@ Look things up in `issues.md` (the list of files), `id_index.md` (any original i
 
 ## Counts
 
-**1017 rows went in; 912 distinct rows came out.** Nothing was dropped: a merged row keeps every id and source
-and shows the other wordings. 600 of the distinct rows are about the game (74 of them break play); the rest are tests
+**1046 rows went in; 910 distinct rows came out.** Nothing was dropped: a merged row keeps every id and source
+and shows the other wordings. 598 of the distinct rows are about the game (76 of them break play); the rest are tests
 and tooling (115), code tidiness (154) and record-keeping (43). 258 distinct rows were written
 down nowhere else before this collection.
 
-Checked: 413 unchecked, 367 true, read, 93 true, run, 25 changed, 12 fixed, 2 in hand.
+Checked: 398 unchecked, 356 true, read, 107 true, run, 21 changed, 12 fixed, 8 closed as false, 3 already decided, 3 partly true, 2 in hand.
 
 **Audit findings carried, row by row** (every finding id was found by script; look one up in `id_index.md`):
 
@@ -46,6 +46,15 @@ Checked: 413 unchecked, 367 true, read, 93 true, run, 25 changed, 12 fixed, 2 in
 The merged audit report's 13 decisions have been decided, not yet challenged, elsewhere (`rulings.md` section 7).
 
 ## The most serious things
+
+**Verified by running (V1), its ten to fix first.** 1: a town can be taken or burned in peacetime because one resident
+belongs to another faction. 2: people give up their aims at random. 3: agreements never bind. 4: battles turn on which
+side is listed first and how men are grouped. 5: a war outlives its declarer's seat and blocks both endings. 6:
+confession without knowledge. 7: prisoners sent to the enemy. 8: one plot a person for ever. 9: sabotage never offered.
+10: dismissal (Church officers cannot be dismissed; the dismissed are barred for life and not told). They head their
+files in `issues/`.
+
+The list below was gathered before V1.
 
 These break play and were confirmed present, by a run or by reading the code, and several independent readers reported
 them. **They are listed by subject, not ranked.**

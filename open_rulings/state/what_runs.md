@@ -106,3 +106,46 @@ without help (3 worlds, 6 to 7 seasons).
 - **What makes a second act follow** (2,000 to 2,500 such acts a run, worlds 0 to 2): 62 to 69 per cent were set off by
   news of the first; 28 to 33 per cent acted on a thing the first act made (a challenge accepted, an order defied, a
   case heard); 1 to 4 per cent by a change in the world. The turns a person can read are mostly the second kind.
+
+## Is attacking still nearly hopeless? (V1, run; not re-run here)
+
+No. But numbers help only when they come as more units.
+
+Fought through the game's own battle, six bouts at most, graded as the season grades it: 1,652 fights in the two tables. Open ground unless it says walls.
+
+**Band accepted beforehand.** Equal numbers: the attacker should win 35 to 65% of decided fights. Two to one: at least 65%.
+
+| Attacker against defender | Fights | Won | Lost | Drawn | In the band? |
+|---|---|---|---|---|---|
+| Spearmen 3,000 v 3,000 | 120 | 37 | 45 | 38 | yes, 45% |
+| Levy 1,500 v 1,500 | 120 | 47 | 32 | 41 | yes, 59% |
+| Heavy foot 600 v 600 | 120 | 10 | 6 | 104 | yes, 63%, but nearly all drawn |
+| Mixed 5,200 v 5,200, told to advance against told to defend (the walkthrough's case, once 2 of 12) | 60 | 41 | 14 | 5 | above it, 75% |
+| Mixed 5,200 v 5,200, both told to advance | 60 | 27 | 21 | 12 | yes, 56% |
+| Mixed 5,200 v 5,200, both on the plain line plan | 60 | 10 | 47 | 3 | **no, 18%** (row 4) |
+| Spearmen 3,000 v 3,000 behind walls | 60 | 0 | 60 | 0 | no, and walls should do that |
+| Spearmen 6,000 v 3,000, six units against three (once 0 of 120) | 120 | 114 | 4 | 2 | yes |
+| The same, told to advance against told to defend | 120 | 120 | 0 | 0 | yes |
+| The same, defender behind walls | 60 | 58 | 2 | 0 | yes |
+| Levy 3,000 v 1,500, six units against three | 120 | 120 | 0 | 0 | yes |
+| The same, defender behind walls | 60 | 60 | 0 | 0 | yes |
+| Heavy foot 1,200 v 600, two units against one | 120 | 118 | 0 | 2 | yes |
+| Spearmen 3,000 v 6,000, three units against six | 120 | 14 | 106 | 0 | (the weaker side attacks) |
+
+The same two to one, but with the extra men put into bigger units instead of more of them:
+
+| Attacker against defender | Fights | Won | Lost | Drawn |
+|---|---|---|---|---|
+| Spearmen 6,000 v 3,000, three units each | 60 | 35 | 16 | 9 |
+| Spearmen 3,000 v 6,000, three units each | 60 | 14 | 44 | 2 |
+| Levy 3,000 v 1,500, three units each | 60 | 2 | 0 | 58 |
+| Heavy foot 1,200 v 600, one unit each | 60 | 1 | 0 | 59 |
+| Mixed 10,400 v 5,200, four units each, line plan | 16 | 7 | 9 | 0 |
+| Mixed 5,200 v 10,400, four units each, line plan | 16 | 6 | 9 | 1 |
+| **Spearmen 3,000 v 3,000, six units against three** | 60 | **53** | 6 | 1 |
+
+**What decides a fight is how many units a side has, not how many men.** A unit breaks when struck, on a roll of its Discipline, or as its morale runs down, whatever its size; an army runs once six tenths of its strength is in broken units (`ROUT_CASCADE_FRAC`). Three units run when two break; six units need four. Hardly anyone is killed: about 1% of the winner at two to one, about 23% of each side between equal spearmen. So the same 3,000 men cut into six units beat 3,000 in three units 53 to 6, and an army twice the size but no more units may do no better than even. This is on record (`issues.md` RL-split and E-seen) and nobody is on it; it needs a ruling on whether a bigger unit should hold longer.
+
+This is a sense check, not a balance verdict: no named leaders, one set of army sizes, and only 16 fights for the two largest cases.
+
+

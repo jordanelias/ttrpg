@@ -8,18 +8,20 @@ reference beside "works" often points to a fault row whose note records the part
 **The game as a whole.** It runs, repeats exactly from a seed, and breaks none of the eight checked invariants over 24
 seeds. The nine requirements read 3 met, 5 partial, 1 not met, from readings taken on 18 December. The single widest
 fault is that acts seldom lead to the next thing: a death, a defeat, a lost town or a found plot prompts nobody
-(KNOW-005), agreements stop short of the other party (BND-005), and news stops short of the person it concerns
+(KNOW-005), agreements stop short of the other party (BND-006), and news stops short of the person it concerns
 (CRT-001, WAR-002).
+
+**First to fix, by verification (V1, run):** a town is read as occupied, and may be taken or burned in peacetime from any distance, because one resident belongs to another faction; it happens on day 1 (WAR-006). Its next nine head the files they belong to; next among them: people give up their aims at random (CHO-002), agreements never bind (BND-006), battles turn on which side is listed first and on how men are grouped (WAR-007, WAR-008).
 
 **Ruled for v19:** strife research and event decks are to be built; seventeen cards and their additions are prepared (`proposals.md` section 0; faults found: BND-014, WLD-009, WLD-010, WLD-011). Decisions A (war),
 C (people and power), D (season and seat) and B (land, food, unrest and endings) have
 also reported; a critic is now going over all four (`rulings.md` section 7).
 
 ## War and battle (`issues/war.md`)
-- **Works:** each cell in contact rolls its own casualties (WAR-022); marching cells keep their unit's facing (WAR-064); the army verbs and marshalling are offered (WAR-061).
-- **Broken:** grouping and one guard decide battles more than numbers do (WAR-005, WAR-010); most towns have no defender and many armies have nobody in units (WAR-004, WAR-001); a march takes everyone unasked, and a ruler at a duchy gathers nobody (WAR-014, WAR-003); the lord is not told (WAR-002).
-- **Missing:** no commander acts during a battle (WAR-051); no prisoner is taken and no person of name dies (WAR-034, WAR-040); surrender cannot work (WAR-033).
-- **Decided, unbuilt:** per-cell standing, on a branch only (WAR-041); most of the movement landings (WAR-043, WAR-026). Decisions A (not challenged): towns defend themselves; a war names what it wants; armies meeting on a road fight; a unit breaks when more of its line has given way than stands; only a power's head commits it to war. Attackers are not at a loss by being attackers (A, run on `main`).
+- **Works:** each cell in contact rolls its own casualties (WAR-023); marching cells keep their unit's facing (WAR-065); the army verbs and marshalling are offered (WAR-063).
+- **Broken:** grouping and one guard decide battles more than numbers do (WAR-008, WAR-012); most towns have no defender and many armies have nobody in units (WAR-004, WAR-001); a march takes everyone unasked, and a ruler at a duchy gathers nobody (WAR-016, WAR-003); the lord is not told (WAR-002).
+- **Missing:** no commander acts during a battle (WAR-054); no prisoner is taken and no person of name dies (WAR-038, WAR-043); surrender cannot work (WAR-101).
+- **Decided, unbuilt:** per-cell standing, on a branch only (WAR-044); most of the movement landings (WAR-046, WAR-027). Decisions A (not challenged): towns defend themselves; a war names what it wants; armies meeting on a road fight; a unit breaks when more of its line has given way than stands; only a power's head commits it to war. Attackers are not at a loss by being attackers (A, run on `main`).
 
 ## Duels, health and bodies (`issues/duels.md`)
 - **Works:** a fight to a yield or first blood no longer kills (DUEL-012); challenges lead to duels (DUEL-021).
@@ -28,23 +30,23 @@ also reported; a critic is now going over all four (`rulings.md` section 7).
 - **Decided, unbuilt:** A (not challenged): a wound improves one step each season, and at most one lasting mark.
 
 ## Offices, petitions, courts and custody (`issues/courts.md`)
-- **Works:** warrants and charges reach their addressee (CRT-005); a refused request can be raised again (CRT-037).
-- **Broken:** courts almost never rule and arrests do not happen (CRT-005, CRT-012); a refused appointment reads as filled and news of an empty post is missed (CRT-009, CRT-001); heirs are never offered lands (CRT-002); a court can be called with no case and its accuser is not summoned, and a winning ruling can be refused with no reason (CRT-007, CRT-025).
-- **Missing:** no court jails or bans (CRT-011); nothing can cost a ruler the throne (CRT-019); elected posts are not elected (CRT-026).
-- **Decided, unbuilt:** the widow-regent ruling (CRT-032). C (not challenged): a house's officers claim a heirless seat; a wronged member of Parliament may move against the King. D: a court is called for a matter and all it concerns are told.
+- **Works:** warrants and charges reach their addressee (CRT-010); a refused request can be raised again (CRT-039).
+- **Broken:** courts almost never rule and arrests do not happen (CRT-010, CRT-014); a refused appointment reads as filled and news of an empty post is missed (CRT-011, CRT-001); heirs are never offered lands (CRT-002); a court can be called with no case and its accuser is not summoned, and a winning ruling can be refused with no reason (CRT-010, CRT-025).
+- **Missing:** no court jails or bans (CRT-013); nothing can cost a ruler the throne (CRT-020); elected posts are not elected (CRT-029).
+- **Decided, unbuilt:** the widow-regent ruling (CRT-034). C (not challenged): a house's officers claim a heirless seat; a wronged member of Parliament may move against the King. D: a court is called for a matter and all it concerns are told.
 
 ## Orders, unrest, bonds, peace, factions (`issues/bonds.md`)
-- **Works:** open refusal of an order raises turmoil and can cost an office (BND-043); regard affects obedience, almost as a switch (BND-030).
-- **Broken:** rulers only offer homage and nothing is handed over (BND-005, BND-008); orders can say little (BND-001); pledges to built factions are always refused (BND-006).
-- **Missing:** a plot unlocks no deed (BND-002); a riot costs no ruler anything (BND-003); friendship changes little (BND-026).
-- **Decided, unbuilt:** consequences for silence as refusal (BND-034). C (not challenged): a ripe plot is a motion to remove; a faction's head admits; ties are never broken by list order. B (not challenged) decides what riots take and cost.
+- **Works:** open refusal of an order raises turmoil and can cost an office (BND-045); regard affects obedience, almost as a switch (BND-032).
+- **Broken:** rulers only offer homage and nothing is handed over (BND-006, BND-008); orders can say little (BND-001); pledges to built factions are always refused (BND-005).
+- **Missing:** a plot unlocks no deed (BND-002); a riot costs no ruler anything (BND-003); friendship changes little (BND-028).
+- **Decided, unbuilt:** consequences for silence as refusal (BND-035). C (not challenged): a ripe plot is a motion to remove; a faction's head admits; ties are never broken by list order. B (not challenged) decides what riots take and cost.
 
 ## Food, goods, places and travel (`issues/food.md`)
 - **Found by the decision session on food:** soldiers are taken off the fields rounded up to whole heads of 10,000, so 225 soldiers take 10,000 farmers (FOOD-004); it calls this the largest single cause of hunger.
-- **Works:** towns are fed by rule; food can be offered for sending (FOOD-029).
-- **Broken:** with nobody acting the realm goes hungry and shrinks, worn fields go unrepaired and storms can wipe out a harbour (FOOD-002, FOOD-003, FOOD-005); hungry towns are given the wrong reason (FOOD-012).
-- **Missing:** no act draws a new building plan (FOOD-001); most goods have no use (FOOD-028).
-- **Decided, unbuilt:** making goods is switched off (FOOD-028). B (not challenged): soldiers counted truly, growth on a year's store, 48 grain.
+- **Works:** towns are fed by rule; food can be offered for sending (FOOD-028).
+- **Broken:** with nobody acting the realm goes hungry and shrinks, worn fields go unrepaired and storms can wipe out a harbour (FOOD-002, FOOD-003, FOOD-005); hungry towns are given the wrong reason (FOOD-011).
+- **Missing:** no act draws a new building plan (FOOD-001); most goods have no use (FOOD-027).
+- **Decided, unbuilt:** making goods is switched off (FOOD-027). B (not challenged): soldiers counted truly, growth on a year's store, 48 grain.
 
 ## Events, strife, story, ending (`issues/world.md`)
 - **Works:** the driver returns an ending (WLD-019); land bound by a treaty counts toward it (WLD-022).
@@ -52,21 +54,21 @@ also reported; a critic is now going over all four (`rulings.md` section 7).
 - **Missing:** no defeat (WLD-017); no newcomers (WLD-018); named people's wants are software requirements, not aims (WLD-007).
 - **Ruled, unbuilt:** strife research and event decks (`proposals.md` section 0); events from outside the realm and Thread events (ED-IN-0517); the ending told from where each person stands (R30).
 
-- **Stories:** speech has no content (WLD-003); little follows from others' acts (CHO-006, CHO-007); some sample-arc steps fail even forced (WLD-013); a case cannot name its court, which blocks the most (CRT-008).
+- **Stories:** speech has no content (WLD-003); little follows from others' acts (CHO-007, CHO-008); some sample-arc steps fail even forced (WLD-013); a case cannot name its court, which blocks the most (CRT-006).
 
 ## Knowledge, speech and inquiry (`issues/knowledge.md`)
 - **Works:** what people are told changes what they do (KNOW-001); some cases can be solved (KNOW-006).
 - **Broken:** forging is free and swells (KNOW-002); lies that a living person is gone stick (KNOW-008); argument ignores its subject (KNOW-003); questioning is mostly refused (KNOW-007).
-- **Missing:** great events prompt nobody (KNOW-005); liars are never publicly caught (KNOW-049).
+- **Missing:** great events prompt nobody (KNOW-005); liars are never publicly caught (KNOW-048).
 - **Decided, unbuilt:** D (not challenged): public news travels by rider and everyone present hears it.
 
 ## How people choose (`issues/choice.md`)
-- **Works:** feelings toward a person drive first choices (CHO-040).
-- **Broken:** many attempts are turned away and some common acts nearly always fail (CHO-001, CHO-002); goals barely steer (CHO-009); about half of choices are exact ties (CHO-014).
-- **Missing:** no way to do nothing (CHO-018); many acts are never prompted (CHO-022).
+- **Works:** feelings toward a person drive first choices (CHO-042).
+- **Broken:** many attempts are turned away and some common acts nearly always fail (CHO-001, CHO-003); goals barely steer (CHO-011); about half of choices are exact ties (CHO-016).
+- **Missing:** no way to do nothing (CHO-020); many acts are never prompted (CHO-024).
 - **Decided, unbuilt:** C (not challenged): private wants count for more than office. A season's computing time is in hand with another session.
 
-- **Switched off with no ruling (v19 turns on or deletes):** four settings (CHO-020).
+- **Switched off with no ruling (v19 turns on or deletes):** four settings (CHO-022).
 
 ## The player's seat and Godot (`issues/seat.md`)
 - **Works:** a person can be seated and is offered acts with chances (SEAT-001); each pick is reported back (pull request 927).
