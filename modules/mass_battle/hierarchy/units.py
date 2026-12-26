@@ -2130,11 +2130,15 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
                 self.cell_breakpoint[cid] = bp
             lost = 1.0 - (self.cell_troops.get(cid, 0.0) / start)
             if lost >= bp:
-                # drive THIS cell below zero without touching its siblings -- the whole point of a
-                # LOCAL break. Body-wide paths still go through erode_morale.
-                self.cell_morale[cid] = min(self.cell_morale.get(cid, 0.0), -1.0)
+                self.break_cell(cid)   # body-wide paths still go through erode_morale
                 broke += 1
         return broke
+
+    def break_cell(self, cid):
+        """The one owner of a cell's break: its morale goes below zero without touching its siblings -- the whole point of a LOCAL break.
+        A casualty break-point (`check_cell_breaks`) and a failed stand roll (`orchestration.stand_cells`) both come here."""
+        if self.cell_morale:
+            self.cell_morale[cid] = min(self.cell_morale.get(cid, 0.0), -1.0)
 
     def cell_broken(self, cid):
         """[ED-MB-0041 phase 2] A cell whose morale has collapsed. Local break, not a whole-body rout.

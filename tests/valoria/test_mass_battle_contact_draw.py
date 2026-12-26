@@ -128,13 +128,13 @@ def test_one_key_per_purpose(monkeypatch):
     for seed in range(20):
         base, (n0, n1) = _one_tick(seed)
         assert n1 == n0, 'the contact draw consumed the field stream: a change elsewhere in the field would re-key it'
-        orig = cd.contact_z
+        orig = cd.contact_key
 
-        def rekeyed(bout, t, slot_a, slot_b, side, _orig=orig):
-            return _orig(bout, t, slot_a, slot_b, side + ('-rekeyed' if slot_a == 0 else ''))
-        monkeypatch.setattr(cd, 'contact_z', rekeyed)
+        def rekeyed(bout, t, slot_a, slot_b, side, cell, _orig=orig):
+            return _orig(bout, t, slot_a, slot_b, side + ('-rekeyed' if slot_a == 0 else ''), cell)
+        monkeypatch.setattr(cd, 'contact_key', rekeyed)
         moved, _ = _one_tick(seed)
-        monkeypatch.setattr(cd, 'contact_z', orig)
+        monkeypatch.setattr(cd, 'contact_key', orig)
         assert moved[1] == base[1], (seed, base, moved)       # the other contact's casualties did not move
         if moved[0] != base[0]:
             checked += 1                                      # the re-key reached the contact it was applied to

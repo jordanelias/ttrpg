@@ -98,7 +98,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
     from modules.mass_battle.orchestration import (
         CASCADING_ENABLED, FIELD_MOVEMENT, LANCHESTER_ENABLED, MB_CELL_DAMAGE, MB_CLOSE_RANKS,
         MB_ENVELOP_SHOCK, MB_FRONTAGE_BLEND, MB_FRONTAGE_REF, MB_NODE_COHESION, PER_CELL,
-        STAND, UNIT_ROUT_FLOOR, TICKS_PER_PHASE, rout_exits, captured_exits, stand_fall,
+        STAND, UNIT_ROUT_FLOOR, CELL_BREAK_ROUT_FRAC, TICKS_PER_PHASE, rout_exits, captured_exits, stand_fall,
         _engaged_cols, _engaged_cells, _is_moving_atom, _unit_snapshot, apply_to_subunit, assign_targets, file_keys,
         attribute_hp_loss, check_orders, discipline_check_cascade, distribute_casualties,
         distribute_casualties_cellwise, find_contacts, phase_boundary, resolve_cross_side_contention,
@@ -114,7 +114,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
     assert (not FIELD_MOVEMENT) or MB_NODE_COHESION, \
         "FIELD_MOVEMENT=1 requires MB_NODE_COHESION=1 (the coordinate field runs on the node float path)"
     # [B19.12] The BOUT: each entry is one more engagement turn of these armies, and the contact draw's key carries it
-    # (`contact_draw.contact_z`, MBA §1.3 step 5: `(field, bout, tick, pair, side, "contact")`), so a later turn -- or an instrument
+    # (`contact_draw.contact_key`, MBA §1.3 step 5: `(field, bout, tick, pair, side, cell)`), so a later turn -- or an instrument
     # stepping the field one tick a call -- never re-reads an earlier turn's draws at the same tick number. Both armies carry it.
     unit_a._bout = unit_b._bout = max(getattr(unit_a, '_bout', 0), getattr(unit_b, '_bout', 0)) + 1
     ticks = 0
@@ -438,7 +438,10 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
             if u.routed:
                 continue
             for atom in u.units:
+                # [ED-MB-0167] a body whose broken cells hold a decisive share of its men has come apart, the same
+                # tick: cells break one by one (each rolls, or crosses its own break-point), never the body on one roll.
                 if not atom.routed and (atom.eff_morale <= 0
+                                        or atom.broken_cell_share() >= CELL_BREAK_ROUT_FRAC
                                         or atom.troop_total() < UNIT_ROUT_FLOOR):
                     atom.routed = True
             _note_breaks('A' if u is unit_a else 'B', u)       # B17.03: named BEFORE `derive_rout` sweeps the rest
