@@ -204,11 +204,10 @@ one has yet played with stale news on a screen. If it is worse, the pace can be 
 
 **The question.** May someone draw up an agreement with a person who is not there, and when does it count?
 
-**Today.** You may draw one up alone, and it costs you a meeting with nobody. In world 0, in both of the first two seasons, **every** agreement that was
-drawn up (127 of 127) was drawn up with the other side in another town or on a road. Each took one of the maker's five meetings and three days. Of the 30 tried in season 1
-with the other side in the room, none was held that season: the other side put every one off to another day. (#813 counted 32 of 101 as
-made alone, on an earlier version.) And the paper then goes nowhere: across the first season of worlds 0 to 2, 98 papers were finished and
-none was handed to the person it was for. The audit found the same on the older version: 769 drawn up, one attempt to hand one over.
+**Today.** You may draw one up alone, and it costs you a meeting with nobody: one of the maker's five and three days (#813 counted 32 of 101 in
+the first season of world 0; being measured again on the current version). And the finished paper then goes nowhere, whether or not the other side was
+in the room: across the first season of worlds 0 to 2, 98 papers were finished and none was handed to the person it was for. The audit found the same
+on the older version: 769 drawn up, one attempt to hand one over.
 
 **What was already ruled.**
 - `A-21`: "covenants and challenges stay in person".
@@ -245,7 +244,7 @@ this decision alone would only deliver homage. Letter A question 3 (ending a war
 **What would prove it wrong.** Over two seasons in worlds 0 to 2: fewer than half of finished papers reach the other side; or none is accepted; or somebody is held to terms
 they never held in their hands; or drawing up alone still takes a meeting.
 
-**How sure.** High. Both halves follow rulings, and today's figures could hardly be worse.
+**How sure.** High. Both halves follow rulings, and no paper reaches anyone today.
 
 
 ## 6. Which acts ask that both people be there
