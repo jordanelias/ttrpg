@@ -1,14 +1,7 @@
-"""ED-MB-0031 — stochastic rout breakpoint at the historical 15-30% casualty band
-(Jordan historical research 2026-07-23: "routs would occur as early as 15% losses with 30% the
-upper hand"). Verifies the break-point draw lands in the band, resilience skews it, a subunit routs
-once its casualties cross it, the loser now breaks near the historical band (not ~90%), and it is
-inert/byte-exact when gated off.
-
-[ED-MB-0041, 2026-07-25] The DEFAULT IS NOW ON. It shipped OFF, and the casualty scoreboard measured
-what that cost: the loser reached 61-87% casualties on every gauge row against this band's own 15-30%
-expectation. Turning it on gives 29-41%. The flip drops the win-share count 10/20 -> 7/20 and is still
-correct — see config.py's note at the flag. The on/off toggle below is unchanged and still exercises
-both paths; only the assertion about which way it points has moved.
+"""The break-point at the historical 15-30% casualty band (ED-MB-0031; Jordan historical research 2026-07-23: "routs would occur as early as 15%
+losses with 30% the upper hand"), drawn by each CELL (ED-MB-0041) with panic running cell to cell (ED-MB-0168, ED-MB-0167: each cell rolls for
+itself). Verifies each cell's point lands in the band, Discipline skews it, a cell breaks once its casualties cross it, the loser breaks near the
+band (not at the grind), and panic reaches a broken cell's neighbours on live positions. The body's own single draw (ED-MB-0031) is gone.
 """
 import os
 import statistics
@@ -21,7 +14,6 @@ if _SIM not in sys.path:
     sys.path.insert(0, _SIM)
 
 import modules.mass_battle.config as C  # noqa: E402
-import modules.mass_battle.core.state as S  # noqa: E402
 from systems.mass_battle.sim.engine import build_army, resolve_battle, SIDE_A_START_ROW, SIDE_B_START_ROW  # noqa: E402
 from engine.dice_engine import draw  # noqa: E402
 from modules.mass_battle import rngsource  # noqa: E402
@@ -35,17 +27,10 @@ def _unit(faction, disc=5, mor=6):
 
 
 def test_default_is_on():
-    """[ED-MB-0041] Ratified ON. This assertion previously read `is False`.
-
-    It was not wrong when written — the flag moved the goldens, so gating it off kept them stable. What
-    changed is the evidence: with the casualty scoreboard in place, OFF measurably means the loser is
-    annihilated (61-87%) against this very band's 15-30% claim. A test that pins a default is pinning a
-    DECISION, so when the decision is re-made on evidence the test moves with it — and says why, rather
-    than being quietly deleted.
-    """
-    assert C.MB_STOCHASTIC_ROUT is True, (
-        "stochastic rout is ratified ON (ED-MB-0041): OFF leaves the loser at 61-87% casualties against "
-        "the 15-30% band this module tests. Reversible via MB_STOCHASTIC_ROUT=0.")
+    """[ED-MB-0041, ED-MB-0168] The early break-point ships on, in the cells: a built body has cell morale, so its cells draw the 15-30% points.
+    [ED-MB-0168] read `MB_STOCHASTIC_ROUT`, the body's own draw, until each cell drew and no body does."""
+    assert C.MB_CELL_MORALE is True, "cell break-points are ratified ON: without them the loser grinds to annihilation"
+    assert _unit('A').units[0].cell_morale
 
 
 def test_band_is_historical():
@@ -53,54 +38,53 @@ def test_band_is_historical():
     assert C.ROUT_CAP_FRAC == pytest.approx(0.30)
 
 
+def _breakpoints(disc, bodies):
+    """Every cell's drawn break-point over `bodies` freshly built bodies of Discipline `disc` (`check_cell_breaks` draws them, breaking none)."""
+    bps = []
+    for _ in range(bodies):
+        su = _unit('A', disc=disc).units[0]
+        assert not su.cell_breakpoint
+        assert su.check_cell_breaks() == 0
+        bps.extend(su.cell_breakpoint.values())
+    return bps
+
+
 def test_breakpoint_in_band():
+    checked = 0
     with rngsource.using(draw.seeded(draw.H2("test_stochastic_rout", 12345))):
         for disc in (2, 3, 4, 5):
-            su = _unit('A', disc=disc).units[0]
-            assert getattr(su, '_rout_breakpoint', None) is None
-            S._stochastic_break(su, 0.0)  # draws the break-point lazily
-            bp = su._rout_breakpoint
-            assert C.ROUT_ONSET_FRAC <= bp <= C.ROUT_CAP_FRAC, f"break-point {bp} outside the 15-30% band"
-
-
-def test_resilience_orders_by_discipline():
-    # a steady, disciplined body should be at least as resilient as a loose one
-    lo = S._rout_resilience(_unit('A', disc=2).units[0])
-    hi = S._rout_resilience(_unit('A', disc=5).units[0])
-    assert hi > lo
+            for bp in _breakpoints(disc, 1):
+                assert C.ROUT_ONSET_FRAC <= bp <= C.ROUT_CAP_FRAC, f"break-point {bp} outside the 15-30% band"
+                checked += 1
+    assert checked >= 4 * 8
 
 
 def test_disciplined_skews_breakpoint_higher():
-    # averaged over many draws, higher discipline -> break-point skewed toward the cap (holds longer)
-    def mean_bp(disc, n=200):
-        bps = []
+    # averaged over many cells, higher discipline -> break-point skewed toward the cap (holds longer)
+    def mean_bp(disc):
         with rngsource.using(draw.seeded(draw.H2("test_stochastic_rout", 999))):
-            for _ in range(n):
-                su = _unit('A', disc=disc).units[0]
-                S._stochastic_break(su, 0.0)
-                bps.append(su._rout_breakpoint)
-            return statistics.mean(bps)
+            return statistics.mean(_breakpoints(disc, 40))
     assert mean_bp(5) > mean_bp(2) + 0.01, "disciplined units must break later on average"
 
 
 def test_break_fires_when_casualties_cross():
     su = _unit('A', disc=5).units[0]
-    su._rout_breakpoint = 0.20  # pin a known break-point
-    assert S._stochastic_break(su, 0.10) is False   # 10% losses -> below the point -> no break
-    assert S._stochastic_break(su, 0.25) is True    # 25% losses -> past the point -> break
+    cell = sorted(su.cell_troops)[0]
+    su.cell_breakpoint[cell] = 0.20  # pin a known break-point
+    with rngsource.using(draw.seeded(draw.H2("test_stochastic_rout", 7))):   # the other cells draw theirs on the first check
+        su.cell_felled[cell] = 0.10 * su.cell_start_troops[cell]
+        su.check_cell_breaks()
+        assert not su.cell_broken(cell)   # 10% losses -> below the point -> no break
+        su.cell_felled[cell] = 0.25 * su.cell_start_troops[cell]
+        assert su.check_cell_breaks() == 1 and su.cell_broken(cell)   # 25% losses -> past the point -> that cell, and no other, breaks
 
 
-def _mean_loser_casualties(on, n=16, cells=False):
-    """`cells` controls MB_CELL_MORALE, which must be pinned rather than inherited — see
-    test_loser_breaks_near_historical_band and test_per_cell_break_subsumes_the_body_level_one."""
-    import modules.mass_battle.config as cfg
+def _mean_loser_casualties(cells, n=16):
+    """`cells` controls MB_CELL_MORALE: off, no cell has a break-point and no cell stands for itself. Returns (mean loser casualties in percent,
+    fields with a winner)."""
     import modules.mass_battle.hierarchy.units as U
-    prev = S.MB_STOCHASTIC_ROUT
     prev_cells = U.MB_CELL_MORALE
-    prev_stand = cfg.STAND['arm']
-    S.MB_STOCHASTIC_ROUT = on
     U.MB_CELL_MORALE = cells       # read by Unit.__post_init__ to decide whether to seed cells
-    cfg.STAND['arm'] = 'off'       # the stand draw (B19.54) breaks and yields units by its own coin; this measures the break-point draw alone
     try:
         loser = []
         for s in range(n):
@@ -113,91 +97,50 @@ def _mean_loser_casualties(on, n=16, cells=False):
                     loser.append(100 * (b0 - ub.hp) / b0)
                 elif w == 'B':
                     loser.append(100 * (a0 - ua.hp) / a0)
-        return statistics.mean(loser) if loser else 0.0
+        return (statistics.mean(loser) if loser else 0.0), len(loser)
     finally:
-        S.MB_STOCHASTIC_ROUT = prev
         U.MB_CELL_MORALE = prev_cells
-        cfg.STAND['arm'] = prev_stand
 
 
 def test_loser_breaks_near_historical_band():
-    """With the gate ON the loser breaks far earlier than the ~90% grind — into/near the 15-30% band.
-
-    Pinned to MB_CELL_MORALE=OFF, and that pin is the point: this test measures the BODY-LEVEL
-    break-point, and per-cell morale supplies its own break-point one scale down. Were per-cell
-    morale on, the OFF arm would already be broken by the cells and this would read as a no-op — see
-    test_per_cell_break_subsumes_the_body_level_one, which asserts exactly that and is the reason for
-    the pin rather than a separate curiosity.
-
-    [ED-MB-0045 S7, corrected 2026-07-29] This docstring used to describe per-cell morale as "default
-    ON since 2026-07-25". **That is false.** The flip was RETRACTED the same day it landed (the
-    confounded measurement that produced CLAUDE.md §0.1), and `config.py:100` reads
-    `MB_CELL_MORALE = environ.get('MB_CELL_MORALE', '0') == '1'   # RETRACTED to OFF 2026-07-25`.
-    The pin here therefore matches the shipped default rather than departing from it — which changes
-    nothing about the pin's correctness, but the reason given for it was wrong.
-    """
-    off = _mean_loser_casualties(False, cells=False)
-    on = _mean_loser_casualties(True, cells=False)
+    """The loser breaks far earlier than the grind, into or near the 15-30% band: the cells' own break-points and stand draws end the body
+    (`ED-MB-0041`, `ED-MB-0168`). Control: with no cell morale the same seeds grind past 60%. Falsifier: a loser past 45%, or no field decided."""
+    off, off_n = _mean_loser_casualties(cells=False)
+    on, on_n = _mean_loser_casualties(cells=True)
+    assert off_n >= 4 and on_n >= 4, f"too few decided fields to read: {off_n} off, {on_n} on"
     assert off > 60.0, f"baseline should grind to high casualties (got {off:.1f})"
-    assert on < 45.0, f"stochastic rout must break the loser far earlier (got {on:.1f})"
+    assert on < 45.0, f"cells breaking for themselves must end the loser far earlier (got {on:.1f})"
     assert on < off - 30.0
 
 
-def test_per_cell_break_subsumes_the_body_level_one():
-    """[ED-MB-0042] With cells carrying their own break-points, the body-level flag stops mattering.
+def test_panic_reaches_the_cell_beside_it_after_a_deformation(monkeypatch):
+    """[ED-MB-0102, B19.74, ED-MB-0168] A broken cell's panic reaches the cells BESIDE it, read on live positions, not the cells whose LABELS are adjacent.
 
-    Measured 2026-07-25: with MB_CELL_MORALE ON, the loser reaches ~35.6% casualties with stochastic
-    body-rout OFF and ~36.1% with it ON — no separation at all. The cells break first (each drawing from
-    the same 15-30% band, discipline-skewed) and CELL_BREAK_ROUT_FRAC ends the body before the
-    subunit-level draw is ever consulted.
-
-    This is recorded rather than quietly acted on. Read it for exactly what it measures: a CONDITIONAL
-    about the arm this test pins ON, `MB_CELL_MORALE=1`.
-
-    [ED-MB-0045 S7, corrected 2026-07-29] This paragraph used to conclude that MB_STOCHASTIC_ROUT "is
-    now inert in the SHIPPED configuration ... so it is a retirement CANDIDATE". **That is false, and
-    inverted.** It inherited the same mistaken premise as the docstring above — that per-cell morale
-    ships ON. It does not (`config.py:100`, default `'0'`, RETRACTED 2026-07-25). In the SHIPPED
-    configuration `atom.cell_morale` is empty, so the entire per-cell break block at
-    `core/state.py:124-134` (`check_cell_breaks` / `propagate_cell_breaks` / `cohere_cells` /
-    `CELL_BREAK_ROUT_FRAC`) is skipped, and `MB_STOCHASTIC_ROUT` at `core/state.py:135` — itself
-    defaulted ON (`config.py:128`) — is the ONLY early break-point the engine ships. Far from being a
-    retirement candidate, it is the single mechanism keeping shipped battles out of the ~90% grind;
-    the subsumption measured below is what WOULD happen if the cell flag were flipped back on, which
-    is why it is worth pinning, not evidence that the body-level flag is dead.
-    """
-    off = _mean_loser_casualties(False, cells=True)
-    on = _mean_loser_casualties(True, cells=True)
-    assert abs(on - off) < 10.0, (
-        f"per-cell breaks should already be doing this work (off {off:.1f} vs on {on:.1f}); if these "
-        f"have separated again, the cell break-point has stopped firing before the body-level one")
-    assert off < 45.0, f"cells alone must break the loser well short of the grind (got {off:.1f})"
-
-
-def test_contagion_reaches_the_cell_beside_it_after_a_deformation():
-    """[ED-MB-0102, B19.74] A broken cell shakes the cells BESIDE it, read on live positions, not the cells whose LABELS are adjacent.
-
-    Control: on the undeformed formation the shaken set is the label 8-neighbourhood (the move is conditional). Then a deformation: a
-    label-adjacent cell is set 3 pitches away and a label-distant cell 1 pitch from the broken one. The far label-neighbour is not
-    shaken; the label-distant near one is."""
-    su = build_army([{'shape': 'Line', 'tier': 3}], 'A', 'A', anchor_col=20).units[0]
+    Control: on the undeformed formation the cells asked to stand are the label 8-neighbourhood (the move is conditional). Then a deformation: a
+    label-adjacent cell is set 3 pitches away and a label-distant cell 1 pitch from the broken one. The far label-neighbour is not asked; the
+    label-distant near one is."""
+    import modules.mass_battle.orchestration as O
+    army = build_army([{'shape': 'Line', 'tier': 3}], 'A', 'A', anchor_col=20)
+    su = army.units[0]
     su.seed_cell_morale()
     start = dict(su.cell_morale)
     b = (2, 2)
+    asked = set()
+    monkeypatch.setattr(O, 'stand_draw', lambda unit, atom, shock, cell: asked.add(cell) or O.STAND_STANDS)
 
-    def shaken_after(setup=None):
-        su.cell_morale = dict(start)
+    def asked_after(setup=None):
+        asked.clear()
+        su.cell_morale, su.panic_seen = dict(start), frozenset()
         su.cell_morale[b] = 0.0
         if setup:
             setup()
-        n = su.propagate_cell_breaks()
-        return {c for c, m in su.cell_morale.items() if c != b and m < start[c]}, n
+        O.stand_spread(army, 1)
+        return set(asked)
 
     label_nbrs = {(b[0] + dr, b[1] + dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1) if (dr, dc) != (0, 0)}
     assert label_nbrs <= set(start)
-    base_shaken, n = shaken_after()
-    checked = len(base_shaken)
-    assert checked >= 1 and base_shaken == label_nbrs and n == len(label_nbrs), "undeformed: shaken set must be the label 8-neighbourhood"
+    base_asked = asked_after()
+    assert base_asked == label_nbrs, "undeformed: the cells asked must be the label 8-neighbourhood"
 
     far_label_nb, near_label_distant = (2, 3), (4, 4)
     br, bc = su._node_pos[b]
@@ -206,7 +149,7 @@ def test_contagion_reaches_the_cell_beside_it_after_a_deformation():
         su._node_pos[far_label_nb] = (br, bc + 3.0)             # label-adjacent, 3 pitches away
         su._node_pos[near_label_distant] = (br + 0.6, bc + 0.8)  # label-distant, 1 pitch away
 
-    deformed, _ = shaken_after(deform)
+    deformed = asked_after(deform)
     assert near_label_distant in deformed, "a cell one pitch from the broken one stands beside it, whatever its label"
     assert far_label_nb not in deformed, "a cell three pitches from the broken one does not, even with an adjacent label"
 

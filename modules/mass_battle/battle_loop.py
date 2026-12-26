@@ -423,7 +423,9 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         # (agg_discipline x command), via cascade_morale_hit). The sibling CHARGE-shock branches in
         # resolve_engagements are a different mechanism. MB_ENVELOP_SHOCK-gated defensively (shocked_a/b can
         # only be True when it is already on) — byte-exact OFF, same convention as every other MB_ flag here.
-        if MB_ENVELOP_SHOCK:
+        # [ED-MB-0168] With cells standing for themselves the cells struck on a flank or rear roll on their own Discipline (`orchestration.stand_sites`)
+        # and panic carries it, so the army-wide hit would count the same fright twice: it runs only at the stand draw's `off` arm.
+        if MB_ENVELOP_SHOCK and STAND['arm'] != 'on':
             for u, _shocked, _dmg in ((unit_a, result.get("shocked_a", False), result["dmg_a"]),
                                        (unit_b, result.get("shocked_b", False), result["dmg_b"])):
                 if not _shocked or u.routed or u.disordered:

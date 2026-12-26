@@ -664,6 +664,11 @@ class Unit:
         if self.morale is not None: return self.morale
         return self._u().morale if self._u() else 0
 
+    def standing_morale(self):
+        """The morale of the men still standing: `eff_morale` over the unbroken cells alone (None when every cell that holds men has broken). What a
+        sibling unit's pull reads once panic carries the broken cells cell to cell (`core.state.morale_check_phase`), so one fright is not counted twice."""
+        return self._cell_morale_mean([c for c in self.cell_morale if not self.cell_broken(c)])
+
     def _cell_morale_mean(self, ids):
         """The troop-weighted mean of `cell_morale` over `ids` (iterated in the order given), counting only cells that hold men;
         None when they hold none. The one owner of the weighting `eff_morale` reads and `rekey_cells` carries across a drift."""

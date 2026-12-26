@@ -31,15 +31,19 @@ def morale_check_phase(unit_a, unit_b, phase_idx):  # noqa: ARG001
         # erosion below, so a subunit's own bad phase always has the final say on whether IT routs this phase. A
         # sibling's state can soften/harden the morale a subunit ENTERS this phase's own erosion with; it cannot
         # erase that erosion's result.
-        snapshot = {id(s): s.eff_morale for s in u.units if not s.routed}
+        # [ED-MB-0168] With cells standing for themselves a broken cell already frightens its neighbours of any unit (`orchestration.stand_spread`), so
+        # the pull reads each unit's morale over the men still standing: the same fright is not counted a second time. A unit with none is left out.
+        per_cell = STAND['arm'] == 'on'
+        snapshot = {id(s): m for s in u.units if not s.routed
+                    for m in ((s.standing_morale() if per_cell and s.cell_morale else s.eff_morale),) if m is not None}
         # step 3 (Jordan directive 2026-06-03): canonical Size-fraction morale triggers (§A.4),
         # replacing the per-tick absolute-damage erosion. Routs occur at meaningful casualty levels,
         # not ~98% intact. No general-floor in the unit duel (units rout from their own casualties).
         for atom in u.units:
             if atom.routed:
                 continue
-            siblings = [s for s in u.units if s is not atom and not s.routed]
-            if siblings:
+            siblings = [s for s in u.units if s is not atom and id(s) in snapshot]
+            if siblings and id(atom) in snapshot:
                 sib_troops = sum(s.troop_count for s in siblings)
                 if sib_troops > 0:
                     sib_agg = sum(snapshot[id(s)] * s.troop_count for s in siblings) / sib_troops

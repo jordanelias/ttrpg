@@ -526,27 +526,20 @@ def _fall_field(seed, units=10):
 
 
 def test_a_generals_fall_breaks_some_units_not_all(monkeypatch):
-    """B19.54, gate 3: the army's commander removed from command at tick 3 of a ten-unit army, n 200 fields, arm `on`: the count of units
-    whose stand draw breaks is neither 0 nor 10 in most fields (and some fields end with units standing). Control: the same seeds at `off`
-    rout every unit in every field (today's army-wide `set_morale(0.0)`). Falsifier: a fall that routs every unit in every field.
-    Game state: the field's units after `run_battle`. Lane: mass_battle."""
+    """B19.54 gate 3, ED-MB-0168: the army's commander removed from command at tick 3 of a ten-unit army, n 200 fields, arm `on`. The fall is
+    felt first by the cells nearest his post, so only the units there roll; units stand apart here, so panic cannot carry to the rest. Most fields
+    rout some units and not all, and no field asks a unit away from the post. Control: the same seeds at `off` rout every unit in every field
+    (today's army-wide `set_morale(0.0)`). Falsifier: a fall that routs every unit, or none in most fields. Game state: the field's units after
+    `run_battle`. Lane: mass_battle."""
     from modules.mass_battle import config as _cfg
     n = 200
     with monkeypatch.context() as control:
         control.setitem(_cfg.STAND, 'arm', 'off')
         assert all(sum(u.routed for u in _fall_field(s)[0].units) == 10 for s in range(n)), 'control: at `off` the fall routs all ten'
-    checked = mixed = standing = 0
-    counts = []
+    mixed = 0
     for s in range(n):
         army, drawn = _fall_field(s)
-        if len(drawn) == 10:
-            checked += 1
-        k = sum(e['band'] == 'Failure' for e in drawn)
-        counts.append(k)
-        mixed += 0 < k < 10
-        standing += any(not u.routed for u in army.units)
-    print(f'\nB19.54 fall n={n}: units broken by the draw per field: min {min(counts)} max {max(counts)} mean {sum(counts) / n:.2f}; '
-          f'fields with 0<k<10: {mixed}; fields ending with a unit standing: {standing}')
-    assert checked >= 200, f'the fall drew ten units in only {checked} of {n} fields'
-    assert mixed > n // 2, f'the draw broke some-not-all in only {mixed} of {n} fields'
-    assert 0 < standing < n
+        routed = sum(u.routed for u in army.units)
+        assert 1 <= len(drawn) <= 2 and routed <= len(drawn), (s, len(drawn), routed)   # the post lies between the two middle units
+        mixed += 0 < routed < 10
+    assert mixed > n / 2, f'some units and not all broke in only {mixed} of {n} fields'

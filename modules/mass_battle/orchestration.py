@@ -64,6 +64,7 @@ from modules.mass_battle.core.exchange import *  # [Stage-1] pool primitives ext
 from modules.mass_battle.core.state import *  # [Stage-1] morale/discipline/rout transitions extracted to core.state
 from modules.mass_battle.core.attrition import *  # [Stage-1] Lanchester attrition law extracted to core.attrition
 from modules.mass_battle.core.contact import *  # [Stage-1] targeting/contact extracted to core.contact
+from modules.mass_battle.core.contact import _post_cell  # where the commander is: `stand_fall` asks the cells nearest it
 from modules.mass_battle.core.contact_draw import resolve_melee_pair, pursuit_damage, captured_share, REARGUARD_PENALTY, _momentum_speed, LEVEL_CHARGE_CAP  # B19.10 (ED-1043): the melee pair's resolution and the pursuit
 from modules.mass_battle.core.volley import volley_phase, _atom_distance  # B19.10 (ED-1043): Phase 2 volley
 from modules.mass_battle.troop_types.registry import *  # [Stage-1] troop-type stats/roles extracted
@@ -1024,46 +1025,63 @@ def _standing_cells(atom):
     return [c for c, men in atom.cell_troops.items() if men > 0 and not atom.cell_broken(c)]
 
 
-def stand_spread(unit, t):
-    """Panic runs cell to cell (ED-MB-0168; ED-MB-0167: each cell rolls for itself). Every standing cell beside a cell that has broken since the
-    last tick rolls to stand, one ring a tick, so a break travels as a wave. Its obstacle is `base` and the terms of its own state (`stand_draw`),
-    plus `panic` (the one spread number, `references/troops.yaml`) x the share of the cells beside it that are broken, so steady neighbours steady
-    it; an unbroken neighbour behind it adds `reserve_behind` (support behind); a body struck on two or more faces adds `struck_flank`. No roll is
-    for the body and no cell is pulled to the body's average. The body breaks, as ever, when its broken cells hold `CELL_BREAK_ROUT_FRAC` of its men.
-    [ASSUMPTION: "beside" is within `ADJACENT_FILE` of a live position, the neighbourhood `percell` calls the file next to a cell; "behind" is at least
-    `BEHIND_LINE` back along the cell's own facing]"""
-    terms = STAND['obstacle']
-    for atom in unit.units:
-        if atom.routed or not atom.cell_morale:
-            continue
-        broken = {c for c in atom.cell_morale if atom.cell_broken(c)}
-        new = broken - atom.panic_seen
-        atom.panic_seen = atom.panic_seen | broken
-        if not new:
-            continue
-        pos = atom.cell_positions()
+def _beside(a, b):
+    """Two live positions are neighbours: within `ADJACENT_FILE`, the neighbourhood `percell` calls the file next to a cell."""
+    return fmath.hypot(a[0] - b[0], a[1] - b[1]) < ADJACENT_FILE
 
-        def beside(a, b):
-            return a in pos and b in pos and fmath.hypot(pos[a][0] - pos[b][0], pos[a][1] - pos[b][1]) < ADJACENT_FILE
+
+def _ahead(a, b, facing):
+    """How far `b` lies ahead of `a` along `facing` (negative: behind)."""
+    return ((b[0] - a[0]) * facing[0] + (b[1] - a[1]) * facing[1]) / (fmath.hypot(facing[0], facing[1]) or 1.0)
+
+
+def stand_spread(unit, t, wave=-1):
+    """Panic runs cell to cell (ED-MB-0168; ED-MB-0167: each cell rolls for itself), across every unit of the army `unit`: a panicked cell shakes the
+    cells beside it whichever unit they belong to, and a steady neighbour of any unit steadies them. Every standing cell beside a cell that has broken
+    (or whose body has routed) since the last call rolls to stand, one ring a call -- one a tick on the field -- so a break travels as a wave. Its
+    obstacle is the terms of its own state (`stand_draw`), plus `panic` (the one spread number, `references/troops.yaml`) x the share of the cells
+    beside it that are panicked; an unbroken neighbour behind it adds `reserve_behind` (support behind); a body struck on two or more faces adds
+    `struck_flank`. No roll is for a body and no cell is pulled to an average. Returns the number of cells newly broken.
+    `wave` separates the keys of several calls at one tick. [ASSUMPTION: "behind" is at least `BEHIND_LINE` back along the cell's own facing]"""
+    terms = STAND['obstacle']
+    atoms = [a for a in unit.units if a.cell_morale]
+    pos, panicked, new = {}, set(), []
+    for i, atom in enumerate(atoms):
+        here = atom.cell_positions()
+        gone = {c for c in atom.cell_morale if atom.routed or atom.cell_broken(c)}
+        for c in atom.cell_morale:
+            if c in here and (c in gone or atom.cell_troops.get(c, 0.0) > 0):
+                pos[(i, c)] = here[c]
+        panicked.update((i, c) for c in gone)
+        new.extend(here[c] for c in gone - atom.panic_seen if c in here)
+        atom.panic_seen = atom.panic_seen | gone
+    if not new:
+        return 0
+    broke = 0
+    for i, atom in enumerate(atoms):
+        if atom.routed:
+            continue
         rolls = {}
         for c in sorted(_standing_cells(atom)):
-            if not any(beside(c, b) for b in new):
+            at = pos.get((i, c))
+            if at is None or not any(_beside(at, b) for b in new):
                 continue
-            nbrs = [n for n in atom.cell_morale if n != c and beside(c, n) and (n in broken or atom.cell_troops.get(n, 0.0) > 0)]
+            nbrs = [k for k, p in pos.items() if k != (i, c) and _beside(at, p)]
             if not nbrs:
                 continue
-            size = terms['panic'] * sum(n in broken for n in nbrs) / len(nbrs)
-            fr, fc = atom.get_cell_facing(*c)
-            mag = fmath.hypot(fr, fc) or 1.0
-            if any(n not in broken and ((pos[n][0] - pos[c][0]) * fr + (pos[n][1] - pos[c][1]) * fc) / mag <= -BEHIND_LINE for n in nbrs):
+            size = terms['panic'] * sum(k in panicked for k in nbrs) / len(nbrs)
+            facing = atom.get_cell_facing(*c)
+            if any(k not in panicked and _ahead(at, pos[k], facing) <= -BEHIND_LINE for k in nbrs):
                 size += terms['reserve_behind']
             if atom.faces_struck >= 2:
                 size += terms['struck_flank']
-            rolls[c] = stand_draw(unit, atom, Shock('panic', t, 'front', False, size), c)
+            rolls[c] = stand_draw(unit, atom, Shock('panic', t, 'front', False, size, wave), c)
         if rolls:
             stand_apply(atom, rolls)
+            broke += sum(r == STAND_BREAKS for r in rolls.values())
             trace_event('draw', tick=t, side=unit.faction, unit=getattr(atom, 'name', '?'), kind='panic', band=DEGREE_LABEL[
                 Degree.FAILURE if STAND_BREAKS in rolls.values() else Degree.SUCCESS])
+    return broke
 
 
 def stand_cells(unit, atom, cells, shock):
@@ -1210,13 +1228,40 @@ def stand_sites(reads, t, charge, bout):
                 stand_cells(unit_d, dfd, fresh, Shock('arc', t, 'front', False))
 
 
+def _cells_at_post(army):
+    """`[(unit, cell)]`: the standing cells nearest the commander's post (`contact._post_cell`), the nearest and those within a neighbour of it."""
+    post = _post_cell(army, army.commander_post)
+    near = []
+    for atom in army.units:
+        if atom.routed:
+            continue
+        here = atom.cell_positions()
+        near.extend((fmath.hypot(here[c][0] - post[0], here[c][1] - post[1]), atom, c) for c in _standing_cells(atom) if c in here)
+    if not near:
+        return []
+    edge = min(d for d, _a, _c in near) + ADJACENT_FILE
+    return [(atom, c) for d, atom, c in near if d < edge]
+
+
 def stand_fall(unit, t):
-    """The third site: the army's commander is removed from command (`unit.command <= 0`), every cell of each unit of it not yet asked rolls to stand
-    once, in place of the army-wide `set_morale(0.0)`."""
+    """The third site: the army's commander is removed from command (`unit.command <= 0`). It is felt first by the cells nearest his post, each rolling
+    to stand once, in place of the army-wide `set_morale(0.0)`; cells elsewhere learn of it only as panic reaches them (`stand_spread`)."""
+    if getattr(unit, '_stand_fell', False):
+        return
+    unit._stand_fell = True
+    at_post = _cells_at_post(unit)
     for atom in unit.units:
-        if not atom.routed and not getattr(atom, '_stand_fell', False):
-            atom._stand_fell = True
-            stand_cells(unit, atom, {c: 'front' for c in _standing_cells(atom)}, Shock('fall', t, 'front', False))
+        cells = {c: 'front' for a, c in at_post if a is atom}
+        if cells:
+            stand_cells(unit, atom, cells, Shock('fall', t, 'front', False))
+
+
+def _front_cells(atom):
+    """The cells of `atom`'s front: those with no cell of their own unit beside them and ahead along the unit's front."""
+    here = atom.cell_positions()
+    front = atom.front()
+    live = [c for c in _standing_cells(atom) if c in here]
+    return [c for c in live if not any(n != c and _beside(here[c], here[n]) and _ahead(here[c], here[n], front) >= BEHIND_LINE for n in live)]
 
 
 # ─── PURSUIT (G-11) ─────────────────────────────────────────────────────
@@ -1301,7 +1346,7 @@ def _feint_baits(army):
 def resolve_feigned_retreat(pursuer, feigning_unit, tick=0):
     """Resolve a Feigned Retreat when `pursuer` begins chasing a `feigning_unit`. Inert unless
     MB_FEIGNED_RETREAT is ON. Three-stage (B20.10 puts the bait's own draw first): the bait's own Discipline (`stand_draw` with no shock term, so against `STAND` `base` and
-    the terms of its own state) -- a bait that BREAKS is not feigning, its flight is real, nothing else is drawn and the pursuer is neither deceived nor
+    the terms of its own state) -- a bait that BREAKS (its front first, panic carrying it) is not feigning, its flight is real, nothing else is drawn and the pursuer is neither deceived nor
     overextended (`real`); then recognise (Command Ob 2), then, if deceived, Discipline Ob 1 per §A.12. On a failed Discipline check the pursuer is marked OVEREXTENDED (its next
     engagement pool is cut by OVEREXTEND_PENALTY — see multi.base_combat_pool). Returns a dict
     describing the outcome (`recognized`, `overextended`, `real`), or None if the feint did not apply. The bait's draw is behind `STAND['arm']` (at `off` there is none).
@@ -1311,8 +1356,13 @@ def resolve_feigned_retreat(pursuer, feigning_unit, tick=0):
     if not MB_FEIGNED_RETREAT or not (getattr(feigning_unit, 'feigned', False) or unit_lures(feigning_unit)):
         return None
     if STAND['arm'] == 'on':
-        for bait in _feint_baits(feigning_unit):
-            stand_cells(feigning_unit, bait, {c: 'front' for c in _standing_cells(bait)}, Shock('feint', tick, 'front', False))
+        baits = _feint_baits(feigning_unit)
+        for bait in baits:   # the baited front feels it first; panic carries it from there, to quiescence: the field is over, no tick is left
+            stand_cells(feigning_unit, bait, {c: 'front' for c in _front_cells(bait)}, Shock('feint', tick, 'front', False))
+        wave = 0
+        while baits and stand_spread(feigning_unit, tick, wave):
+            wave += 1
+        for bait in baits:
             if bait.routed or bait.eff_morale <= 0 or bait.broken_cell_share() >= CELL_BREAK_ROUT_FRAC:
                 return {'recognized': False, 'overextended': False, 'real': True}
     if feigned_retreat_recognized(pursuer):

@@ -210,7 +210,7 @@ DATA = {'_generated': 'tools/export_troops.py -- do not hand-edit; edit referenc
                         'reforming': 1,
                         'braced_against_front_charge': -1,
                         'reserve_behind': -1,
-                        'panic': 2}},
+                        'panic': 1}},
  'armour': {'none': {'rally_step': -1},
             'light': {'rally_step': 0},
             'medium': {'rally_step': 0},
