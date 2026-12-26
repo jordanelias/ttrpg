@@ -19,7 +19,7 @@ class ArcRosterRefused(ValueError):
 
 #: What no roster may name, besides a non-RES cell: the walking self-write and the death cell.
 #: `claim_ledger` is matched on the FIELD (TL §1.2 "names `claim_ledger`").
-_EXCLUDED_CELLS = frozenset({("Person", "travel_leg"), ("Person", "exists")})
+_EXCLUDED_CELLS = frozenset({("Person", "under_way"), ("Person", "exists")})
 _EXCLUDED_FIELDS = frozenset({"claim_ledger"})
 
 # roster-exempt: THIS INSTRUMENT'S OWN ROSTERS, homed here by the B0.1 piece (not in `rosters.yaml`)
@@ -42,7 +42,7 @@ ARC_WORLD = frozenset({
 def validate_roster(pairs) -> frozenset:
     """`pairs` as a frozenset, or `ArcRosterRefused`: every pair must be a key of the write matrix
     (`data/matrix.py::MATRIX`), carry a `RES` step (an ACTS-class cell), carry no `WIT` step (an
-    INTERIOR cell), and be neither `claim_ledger` (any kind), `Person.travel_leg` nor `Person.exists`."""
+    INTERIOR cell), and be neither `claim_ledger` (any kind), `Person.under_way` nor `Person.exists`."""
     out = set()
     for pair in pairs:
         kind, field = pair
@@ -52,7 +52,7 @@ def validate_roster(pairs) -> frozenset:
         if field in _EXCLUDED_FIELDS:
             raise ArcRosterRefused(f"{kind}.{field}: claim_ledger is witness bookkeeping, never an arc effect")
         if pair in _EXCLUDED_CELLS:
-            raise ArcRosterRefused(f"{kind}.{field} is excluded by name (travel_leg is the walking self-write; "
+            raise ArcRosterRefused(f"{kind}.{field} is excluded by name (under_way is the walking self-write; "
                                    "exists is a death, counted apart)")
         if Step.RESOLVE not in row.steps:
             raise ArcRosterRefused(f"{kind}.{field} has no RES step: not an ACTS-class cell")

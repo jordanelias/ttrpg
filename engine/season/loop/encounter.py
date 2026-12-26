@@ -8,7 +8,10 @@ fought yet. This step selects the acts that declaration produced and calls `_con
 now that `w.step` is ENCOUNTER, the SAME deferral check inside `_contest` takes the other branch:
 dispatch to the seam, fold at the degree the subsystem's own result decides.
 
-⚠ HOLDS NO STATE BETWEEN STEPS. The declaration is an Event in the lap's own list (this step's
+⚠ HOLDS NO STATE BETWEEN STEPS, but for a march's (v17 M.D7): its army is on its road for days (`Person.under_way`, `_march_off`) and is fought the day it comes up (`_fight_for_it`),
+selected then by that and not by an Event of the day. LAYER 1 (`04` §A.2 gives this step RESOLVE's `Event[]`): an exceedance named here (CONVENTION), as is the write of each soldier's own
+legs under his own name on the day he leaves: the seat's authority over him (`may_muster`) is asked before it, by `_not_yet_under`, since the gate's `muster` basis admits a
+re-homing and no departure. For every other contest: the declaration is an Event in the lap's own list (this step's
 one input, alongside what `self.act_of` already maps it to); the act is already in `w.acts`
 (RESOLVE appended it before folding). No new carrier, no field, no Tenure kind, no clock -- the
 seven ratified Tenure kinds are closed and none of them needed touching to build this.
@@ -30,20 +33,26 @@ CENSUS/MATTER); the STEP, not the class, is what the write matrix's `steps:` col
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any, Optional
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree, degree_from_net
 
-from .resolve import _act_events, _canonical_order, _contests_of, _sequence_refusal
+from .effects_combat import _not_yet_under
+from .effects_migration import _relocate, _set_out
+from .effects_shared import set_under_way
+from .resolve import _act_events, _canonical_order, _contests_of, _refuse_party_gap, _sequence_refusal
+from .sides import sides_of
+from ..data.days import FIRST_DAY, NO_END, day_after, day_from
 from ..data.matrix import Step
-from ..data.rosters import DECLARED, SEEN_COMING_KEY, STOPPED_KEY, SURRENDER_KEY, UNTOUCHED
+from ..data.rosters import DECLARED, INVESTED, SEEN_COMING_KEY, STOPPED_KEY, SURRENDER_KEY, UNTOUCHED
 from ..data.verbs import ACCESS_CLAUSE, ACCESS_CONTEXTS, GUARD_VERB, VERB_TABLE
-from ..queries.world_q import guard_post, guard_weight, guards_at, place_of
+from ..queries.world_q import enclosing_territory, guard_post, guard_weight, guards_at, march_origin, marching, place_of, army_days
 from ..seam import Resolution
 from ..seam.wrappers.combat import context_of
 from ..seam.wrappers.sigma import access_margin
-from ..state.carriers import Act
-from ..state.gate import Token
+from ..state.carriers import Act, Underway, subject_of
+from ..state.gate import Change, Subject, Token
 from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
 
@@ -70,18 +79,23 @@ def encounter(self, token: Token, events: list,
     w.discard_caches()
     # THE SELECTION. `self.act_of` is cumulative across the whole season (never reset,
     # `loop/resolve.py`'s own note on why), so this reads only the ACTS THIS ROUND'S EVENTS
-    # NAME -- never an earlier lap's declaration, which would already have been fought.
+    # NAME -- never an earlier lap's declaration: that has been fought, or its army is on its road.
     declared: dict = {}
     for e in events:
         if e.degree == DECLARED:
             a = self.act_of.get(e.id)
             if a is not None:
                 declared[a.id] = a
-    if not declared:
+    # v17 M.D7: AND THE MARCHES WHOSE ARMY COMES UP TODAY, declared on the day it set out.
+    come_up = {on.id: on for p in w.persons.values() if (on := marching(p)) is not None and p.under_way.until <= (w.tick, self.day)}
+    if not declared and not come_up:
         TRACE.step("ENCOUNTER", "leave")
         return []
     out: list = []
-    for a in _canonical_order(w, list(declared.values())):
+    for a in _canonical_order(w, [*come_up.values(), *declared.values()]):
+        if a.id in come_up:
+            out.extend(_fight_for_it(self, w, token, a, contest_max_depth, host))
+            continue
         # B08.02: a step hung on a deferred prize was deferred with it; its `after` is read here, against the band the
         # fight just produced (`_sequence_refusal`, the one reader, with RESOLVE's Events and this step's own).
         gone = self._survives(w, a) or _sequence_refusal(self, w, a, events, out)
@@ -94,12 +108,78 @@ def encounter(self, token: Token, events: list,
             out.extend(stopped)
             continue
         contests = _contests_of(a, row)
+        left = _march_off(self, w, token, a, contests)
+        if left is not None:
+            out.extend(left)
+            continue
         produced = self._contest(w, token, a, contests, contest_max_depth, host)
         for e in produced:
             self.act_of[e.id] = a
         out.extend(produced)
     TRACE.step("ENCOUNTER", "leave")
     return out
+
+
+def _march_off(self, w, token: Token, a: Act, contests: list) -> Optional[list]:
+    """v17 M.D7: THE ARMY OF A DECLARED `march` SETS OUT, ten days a leg (`Fixtures days_per_leg_army`), its mustering among them. `[]`: it is on the road, and is fought the day it comes up.
+    `None`: it is fought today, being there already (inside one settlement), or being nobody, whom the seam refuses; so is every contest that is no march. A blocked road is the
+    row's refusal, and nobody has moved.
+
+    IT IS TREATED AS ANY TRAVELLER [ASSUMPTION; Jordan to correct]: it stands in no place and meets nobody but an enemy's army on the same road (`world_q.gives_way`), and whatever is sent to one of it waits for the day the march ends. Each
+    leaves by a write of his own legs (`T-m`), as `effects_migration._set_out` writes any traveller's."""
+    target = subject_of(a)
+    if a.verb != "march" or target not in w.rungs:
+        return None
+    who = sides_of(w, a, target, contests[0])[0]
+    if not who:
+        return None
+    goes = _not_yet_under(w, dict.fromkeys((a.actor, *who)), target, a.actor, a.via)        # whoever orders a march goes with it, sworn to its faction or not
+    if a.actor not in goes:
+        return None
+    days = army_days(w, march_origin(w, a.actor), target)
+    if days is None:
+        return _refuse_party_gap(self, w, a, "party_gap")
+    if not days:
+        return None
+    for pid in goes:
+        p = w.persons[pid]
+        if p.under_way is not None:                                # what he was at is dropped: he is taken from it, and a watch sees nothing after today
+            set_under_way(w, token, p, replace(p.under_way, until=min(p.under_way.until, (w.tick, self.day))))
+            set_under_way(w, token, p, None)
+        w.write("under_way", token, None, record_kind="Person", fieldname="under_way", driver="Act", actor=pid,
+                change=Change((Subject.entity("persons", pid),), lambda pid=pid: _set_out(w, a, pid, target, days)))
+    return []
+
+
+def _fight_for_it(self, w, token: Token, a: Act, contest_max_depth: Optional[int], host: Optional[Any]) -> list:
+    """v17 M.D7: THE DAY AN ARMY COMES UP. Its march is fought by whoever set out with it and is alive (`loop/sides.py::sides_of`), unless he who ordered it is dead, and nobody exercises it; and `_eff_march` writes what it always wrote: the winners
+    stand in the place, and everyone else stands again where he set out from, as a traveller turned back does, or, where that is razed, in the first town of his road that stands or the land about the place. The field takes the days of the row from the army.
+    An invested place is besieged from today: its commander is in the middle of it until it is lifted (`queries/world_q.py::at_work`)."""
+    army = [p for p in w.persons.values() if (on := marching(p)) is not None and on.id == a.id]
+    begun, target = army[0].under_way.begun, subject_of(a)
+    for p in army:
+        u = p.under_way
+        station = next((r for r in (u.origin, *u.by[:-1], enclosing_territory(w, target), target) if r in w.rungs), None)
+        if station is None:                     # nothing of his road is left: he stands nowhere, and `world_q.uprooted` finds him
+            set_under_way(w, token, p, None)
+            continue
+        w.write("under_way", token, None, record_kind="Person", fieldname="under_way", driver="Act", actor=p.id,
+                change=Change((Subject.entity("persons", p.id),), lambda p=p, station=station: _relocate(w, f"{a.id}:station", station, p.id)))
+    row = VERB_TABLE[a.verb]
+    produced = self._survives(w, a)
+    if not produced:                            # asked again before a blow is struck: his seat may have been lost to him since the day he set out
+        ok, kinds, verdict = self._admits(w, a, row)
+        produced = self._contest(w, token, a, _contests_of(a, row), contest_max_depth, host) if ok else _act_events(self, w, a, kinds, observed=verdict.observed if verdict else ())
+    for e in produced:
+        self.act_of[e.id] = a
+    days = row.days
+    for p in army:
+        if p.id not in w.persons or p.under_way is None:
+            continue
+        self._busy.setdefault(p.id, set()).update(range(max(FIRST_DAY, day_from(w.fixtures, w.tick, begun)), self.day + days))
+        sits_down = p.id == a.actor and any(e.kind in row.emits_at(INVESTED) for e in produced) and (here := place_of(w, p.id)) is not None
+        set_under_way(w, token, p, Underway(a, here, here, (w.tick, self.day), NO_END) if sits_down else None)
+    return produced
 
 
 def _access(self, w, token: Token, a: Act, row) -> list:

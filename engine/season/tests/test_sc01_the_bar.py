@@ -128,9 +128,13 @@ def test_a_verdict_can_be_lost_on_the_shipped_hearing():
 # RE-PICKED AT R07.ch's merge, seeds [2, 9] -> [8, 9]: B45.05's cells (R07.ch) are one cause of seed 2 no longer binding (cells reverted, it binds; the other flips were not tried one by one). THE SWEEP, as above, seeds 0 to 11, `PYTHONHASHSEED=0`, run once and not kept: a sitting binds at 8, 9 and 11. [ASSUMPTION; medium; Jordan to correct]
 # RE-PICKED AT v16 R04.c3 B28.33, seeds [8, 9] -> [7, 9]: an opening now also cites the party (a second Record and hold), which moved the hearing's courses, and at seed 8 the sitting no longer
 # binds. THE SWEEP, as above, seeds 0 to 11, `PYTHONHASHSEED=0`, run once and not kept: a sitting binds at 7 and 9. [ASSUMPTION; medium; Jordan to correct; revert: seed 8, with B28.33 undone.]
-@pytest.mark.parametrize("seed", [7, 9])
+# RE-PICKED AT v17 M.C (the season in days), seeds [7, 9] -> [2, 9]. THE SWEEP, seeds 0 to 39, `PYTHONHASHSEED=0`, run once and not kept: every hearing now reaches a determination, 14 of 40
+# bind (2, 4, 6, 9, 12, ...) and 26 are dismissed. 9 is kept; at 7 the matter is dismissed.
+# RE-PICKED AT v17 M.D6, seeds [2, 9] -> [2, 5]: a judge counts only where the court sits, and the hearing's judges have come to it. Of seeds 0 to 23, 2, 5, 17, 18, 20 and 21 end in a determination.
+# RE-PICKED ON HEAR/2 in the ninety-day season, seeds [2, 5] -> [9, 12]: of seeds 0 to 23, 0, 9, 12, 15, 16, 17, 18, 21 and 23 end in a determination that binds and the rest are dismissed.
+@pytest.mark.parametrize("seed", [9, 12])
 def test_the_hearing_with_zero_authored_acts_runs_twice_byte_identical(seed):
-    """Two runs of the same seeded hearing, every act the chooser's, hash the same (seeds 8 and 9 are two whose sitting binds, so the run reaches an edge)."""
+    """Two runs of the same seeded hearing, every act the chooser's, hash the same (the two seeds are ones whose sitting binds, so the run reaches an edge)."""
     hashes = []
     for _ in range(2):
         w, chosen, premise = _hearing(seed)

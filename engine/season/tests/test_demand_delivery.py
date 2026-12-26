@@ -272,7 +272,7 @@ def test_19d_an_acts_reads_still_reach_only_its_actor(monkeypatch):
     the steward's `transfer.made` (`co_located`) and must NOT receive the fold's reads, which are the
     steward's (`H-122`'s `actor` arm). The same clerk DOES receive what MATTER read at his own
     larder, had it run dry; here it does not, so only the act half is asked."""
-    w = S.build(seed=9)   # seed re-picked at the B12c close (was 7, 4, 0): the stream changed (seeds 0..16 scanned with the dial pins above; 9 is the first where the steward transfers)
+    w = S.build(seed=6)   # of seeds 0 to 16 he sends grain at nine, and at 6, 13 and 16 the clerk also notices it (with `notice_arm` off he does at all nine)
     w.persons["p_clerk"] = Person("p_clerk", "a clerk")
     w.rungs["p_clerk"] = Rung("p_clerk", "person")
     w.add_tenure(Tenure("t_clerk_in", "p_clerk", S.GRANARY, "contain", 0))

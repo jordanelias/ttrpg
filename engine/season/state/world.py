@@ -44,11 +44,11 @@ from ..gaps import Forbidden, InstrumentDefect, NoProducer, ShapeGap, Unowned, U
 from ..trace_log import TRACE
 from .attribution import actor_of, anchor_of, cover_at_logging
 from .carriers import (
-    Act, Claim, Event, Office, Person, Proposition, Receipt, Record, Rung, Said, Site, StateChange, Tenure, Term,
+    Act, Asked, Claim, Event, Letter, Office, Person, Proposition, Question, Receipt, Record, Rung, Said, Scene, Site, StateChange, Tenure, Term, Underway,
 )
 from .ids import H
 from .acts import ActStore
-from .containment import home_of
+from .containment import home_map, home_of
 from .gate import (
     EDGE, ENTITY, STAGED, TENURE_WRITE_CLASSES, Change, Gate, NoToken, Subject, Token, no_op,
     not_yours, refuse_unauthored)
@@ -406,9 +406,13 @@ def _entity_moved(item: Any, was: dict) -> bool:
 #                                            logging: a live read of the world, so decode must not re-read it) and
 #                                            `subsistence_shortfall` (the last MATTER's `{pid: {kind: units short}}`,
 #                                            read by the next barrier's `subsist_input` as `short_before`).
+#   `scenes`                                 the Scene of each act somebody is still in the middle of (`Person.under_way`, v17
+#                                            M.D1 and M.D8): it ends next season, and who did it then knows what they did it for
+#                                            (`epistemic.py::_occasion_claim`). So does the Scene of each asking whose meeting
+#                                            was put off (`World.booked`), which `approach.lapsed` cites. No other Scene is read after its season.
 # NO GENERATOR STATE: a draw is a function of its key (A-30), so a loaded world continues with the draws the
 # unbroken run would have made. NOT HELD, rebuilt or per-tick: the log's last-emission indexes (re-derived from
-# the log), the gate's receipt serials (re-registered from the receipts the log holds), `draw`, `_departed`,
+# the log), the gate's receipt serials (re-registered from the receipts the log holds), `draw`, `_departed`, `_kept_days`,
 # `_staged`, the barrier cache and the tenure shadow (all empty at a season boundary),
 # `manifest` (resolved by `boot`), `event_kinds` (the default roster), and the realm builder's census attributes
 # (`_office_census`, `_tie_of` and the like: reported by the harness, read by no step of the loop).
@@ -417,8 +421,8 @@ def _entity_moved(item: Any, was: dict) -> bool:
 _SNAPSHOT_TAG = "snapshot"
 # Class name -> class, for the `o` objects a snapshot may hold; a class defined above this module (`epistemic.Seen`)
 # enters it with `register_snapshot_type`, where it is defined.
-_SNAPSHOT_TYPES: dict = {c.__name__: c for c in (Act, Claim, Event, Office, Person, Proposition, Receipt, Record, Rung,
-                                                  Said, Site, StateChange, Tenure, Term, Observation)}
+_SNAPSHOT_TYPES: dict = {c.__name__: c for c in (Act, Asked, Claim, Event, Letter, Office, Person, Proposition, Receipt, Record, Rung,
+                                                  Said, Scene, Site, StateChange, Tenure, Term, Underway, Observation, Question)}
 
 
 class _SnapshotError(ValueError):
@@ -447,12 +451,19 @@ def fixtures_digest(fixtures: Fixtures) -> str:
     return digest128(canonical(fixtures._v))
 
 
+def _scenes_still_read(w: World) -> list:
+    """The `scenes` frame (its note, above), each Scene once: a whole host marches on one act."""
+    acts = [p.under_way.act for _pid, p in sorted(w.persons.items()) if p.under_way is not None] + [a for bk in w.booked if (a := w.acts.get(bk["act"])) is not None]
+    return list({sc.id: sc for a in acts if (sc := w.acts.scene(a.scene)) is not None}.values())
+
+
 def encode(w: "World", scenario: "str | None" = None) -> bytes:
     """`w`'s snapshot: see the block above for what it holds. `scenario` is the name of the row that built `w`, which the world does not know."""
     frames = [("world_seed", w.world_seed), ("tick", w.tick), ("acts", list(w.acts)),
               ("fixtures", fixtures_digest(w.fixtures)), ("scenario", scenario), ("unowned", list(w._unowned)),
               ("log", list(w.log)), ("covers_logged", w._covers_logged),
-              ("places_logged", w._places_logged), ("subsistence_shortfall", w._subsistence_shortfall)]
+              ("places_logged", w._places_logged), ("subsistence_shortfall", w._subsistence_shortfall),
+              ("scenes", _scenes_still_read(w))]
     frames += [(n, getattr(w, n)) for n in w._STATE_COLLECTIONS]
     frames += [(n, list(getattr(w, n))) for n in w._STATE_SEQUENCES]
     return canonical((_SNAPSHOT_TAG, tuple(frames)), ordered=True)
@@ -616,6 +627,8 @@ def _world_from(frames: dict, fixtures: Fixtures) -> "World":
     w._tenure_version += 1
     for a in frames["acts"]:
         w.acts.append(a)
+    for sc in frames["scenes"]:
+        w.acts.add_scene(sc)
     # The gate re-registers the receipts the log holds, so the log's identity check passes and the next
     # receipt's serial follows the last one. One receipt sits in several Events and encodes once per Event;
     # a serial names ONE minted object, so the copies of a serial are folded back to the first decoded.
@@ -728,6 +741,12 @@ class World:
         # 'Unclaimed' is read, not stored: an object is claimable while `world_q.hold_force(obj)` is `None`. Read by `world_q.heir_of`.
         self.estates: dict[str, dict] = {}
         self.docket: list[dict] = []
+        # v17 M.D3: THE MEETINGS TWO PEOPLE HAVE AGREED TO AND NOT YET HELD, in the order they were agreed: `{"act": the asking's id, "asker", "asked", "season", "day", "days", "at": the settlement, "acts"}`, and why he set out
+        # (`"occasion"`, `"decided"`, `"forgone"`, the asking Scene's own: the Scene store is not saved, and the meeting's acts are folded against them).
+        # Written by RESOLVE, which carries out what was answered, and emptied by `loop/calendar.py::fall_due` on the day.
+        self.booked: list[dict] = []
+        # v17 M.D2: WHAT IS WRITTEN AND NOT YET ARRIVED (`state/carriers.py::Letter`), in the order it was sent. `loop/post.py` alone fills and empties it, at WITNESS.
+        self.under_way: list = []
         self.manifest: dict[str, str] = {}      # S43 -- role -> provider, resolved AT BOOT
         self.step: Optional[Step] = None
         self.frozen = False
@@ -748,6 +767,15 @@ class World:
         # tick, so everything it decides reaches the hashed log as `claim.deposited` that same tick.
         # Unhashed for that reason, not because it is derived (`test_h118`'s underscore exclusion).
         self._departed: dict[str, tuple] = {}
+        # v17 M.C: `{day: (where everyone stood, who held what and was knotted to whom)}` as that day ended (`{person: rung}`, `queries/cache.py::TenureIndex`), for the days of THIS season
+        # on which anyone acted. WITNESS runs once a stretch, after people have moved on, and what happened on a day was seen by who stood there on it. Per-tick scratch, `_departed`'s
+        # kind: the driver writes and clears it (`SeasonDriver.keep_day`), `places_on` and `keys_on` read it, nothing hashes it.
+        self._kept_days: dict[int, tuple] = {}
+        # v17 M.D8: `(person id, Underway)` of each work or watch that ended in this stretch: WITNESS runs at the stretch's end and must still read a watch kept on its third day
+        # (`epistemic.py::_watches`). Per-stretch scratch, emptied by CALENDAR; not state, as `_kept_days` is not.
+        self._ended: list[tuple] = []
+        # The act ids of the watches whose last day is the one being folded: a fold still sees them. Reset at the head of each day (`loop/calendar.py::work_due`); scratch, as `_ended` is.
+        self._last_watch: set = set()
         # WHO WAS SHORT OF FOOD IN THE LAST MATTER, `{pid: {kind: units short}}`: set by `loop/matter.py`'s
         # subsistence pass (overwritten at its end), read by `harness/populated.py::census`, by tests, by `world_q.uprooted` (is he hungry) and (B12b.40) by the NEXT
         # barrier's `world_q.subsist_input` as `short_before`, the crossing test. Not state: the content hash does not fold it; the snapshot holds it (`encode`'s `subsistence_shortfall` frame).
@@ -905,7 +933,7 @@ class World:
     # afterwards -- and it runs inside whichever of its verb's `writes:` pairs comes FIRST, so the
     # declared pair is not where the Tenure changes (`kill / wound` closes its edges inside a
     # `(Person, body)` write; `establish` re-stamps grants inside `(Office, exists)`; `move` swaps
-    # its legs inside `(Person, travel_leg)`). A check keyed on `record_kind == "Tenure"` would see
+    # its legs inside `(Person, under_way)`). A check keyed on `record_kind == "Tenure"` would see
     # none of them. So the store is OBSERVED instead: a snapshot before `apply()`, a diff after, and
     # every changed Tenure put to `state/gate.py::tenure_write_basis` -- whatever pair it hid in.
     # ⚠ THE OBSERVATION STAYS UNDER A GATE-APPLIED `Change`, FOR TWO REASONS. (1) A `Change` names its subjects before it runs, but its
@@ -1404,6 +1432,42 @@ class World:
             self.rungs.pop(who, None)
         return seats
 
+    def places_on(self, e) -> Optional[dict]:
+        """v17 M.C: where everyone stood on the day of `e`, an Event of this season: the last day kept at or before it. `None`: no day was kept (another season's Event, one not logged yet,
+        a hand-built one), and where people stand now is the answer. `world_q.event_place` and the co-presence channels ask it."""
+        return self._kept_on(e)[0]
+
+    def keys_on(self, e) -> Any:
+        """v17 M.C: who held what and who was knotted to whom on the day of `e`, as `places_on` answers where they stood, `None` in the same cases. The `document_key` and
+        `witness_key` channels ask it."""
+        return self._kept_on(e)[1]
+
+    def roads_on(self, e) -> dict:
+        """v17 M.D2: `{person: his journey}` for whoever was on a road on the day of `e`, as `places_on` answers where the rest stood; as they are now where no day was kept."""
+        roads = self._kept_on(e)[3]
+        return {p.id: p.under_way for p in self.persons.values() if p.under_way is not None and p.under_way.place is None} if roads is None else roads
+
+    def _kept_on(self, e) -> tuple:
+        """What the driver kept on the last day at or before `e`'s own; `None` four times where it kept none."""
+        if not e.day or e.emitted_at != self.tick:
+            return None, None, None, None
+        return self._kept_at(e.day)
+
+    def _kept_at(self, day: int) -> tuple:
+        kept = self._kept_days.get(day)
+        if kept is None:            # nobody acted on that day: as the last day before it left things
+            kept = self._kept_days.get(max((d for d in self._kept_days if d < day), default=None), (None, None, None, None))
+        return kept
+
+    def places_at(self, day: int) -> dict:
+        """v17 M.D2: where everyone stood on `day` of this season, as `places_on` reads it for an Event; as they stand now where no day was kept."""
+        places = self._kept_at(day)[0 if day in self._kept_days else 2]         # who set out on the last day kept was there on it, and is not there after it
+        return home_map(self) if places is None else places
+
+    def days_from(self, day: int) -> tuple:
+        """`day`, and each later day of this season something was folded on."""
+        return (day, *sorted(d for d in self._kept_days if d > day))
+
     def _departed_at(self, who: str, tick: int):
         """`_departed`'s record for `who` -- `(rung, tick, was_a_cohort)` -- only where `remove_person` took him out at `tick` and he is gone (the one guard of both readers)."""
         at = self._departed.get(who)
@@ -1632,7 +1696,7 @@ class World:
                 f"({record_kind}, {fieldname}) is social:true and was written by {driver}", "S3-L4",
                 needs="a named person's act",
                 law=f"L4 -- social:true means ONLY AN ACT may write it. The world may silt a harbour; IT MAY NOT SOUR A TOWN'S MOOD. [row provenance: {prov}]")
-        # `(Person, coherence)` is written ONLY through seam Events (#353 :1904), and
+        # `(Person, coherence)` is written ONLY through seam Events (#353 :1925), and
         # the seam is RESOLVE via `contest` (:98). A row's comment constrains nothing, so it is
         # bounded here, on `(Tenure, until)`'s precedent one block below.
         if (record_kind, fieldname) == ("Person", "coherence") and driver != "Seam":
@@ -1640,7 +1704,7 @@ class World:
             raise Forbidden(
                 f"(Person, coherence) written by {driver}", "S54 item 15",
                 needs="driver='Seam' -- a contest Event at RESOLVE",
-                law="#353 :1904 -- Coherence is 'written only through SEAM Events', and :98 puts "
+                law="#353 :1925 -- Coherence is 'written only through SEAM Events', and :98 puts "
                     "the seam at RESOLVE via `contest`. Any other writer makes it a FOURTH "
                     "licensed clock, and §25.1 says the three are exhaustive")
 
@@ -1971,10 +2035,10 @@ class World:
     # roster-exempt: MECHANISM, as `_STATE_COLLECTIONS` directly above -- the one state field that
     # is a LIST rather than a mapping, split out because its order is semantic (S31's queue) and
     # it is therefore folded positionally rather than sorted.
-    _STATE_SEQUENCES = ("docket",)
+    _STATE_SEQUENCES = ("docket", "booked", "under_way")
 
     def content_hash(self) -> str:
-        """`H-118`: folds EVERY game-state collection (`_STATE_COLLECTIONS` + `_STATE_SEQUENCES` + `tenures`; `_departed` is the one per-tick exception, cleared at each season and read only for its own tick) --
+        """`H-118`: folds EVERY game-state collection (`_STATE_COLLECTIONS` + `_STATE_SEQUENCES` + `tenures`; `_departed` and `_kept_days` are the per-tick exceptions, cleared at each season and read only for their own tick) --
         IN ID ORDER -- ahead of the log, so a state divergence that never reaches the log is visible to it
         (delete a person from one of two identical worlds with no Event appended, and the hashes differ).
 
@@ -1993,7 +2057,7 @@ class World:
         concatenation, in this order, of the encoding of one TUPLE per frame:
         `(name, key, entity)` per entry of each `_STATE_COLLECTIONS` member, keys in sorted order;
         `(name, n, item)` per `_STATE_SEQUENCES` entry, `n` its position; `("T", t.id, t)` per Tenure,
-        sorted by id; and per Event in log order `("E", id, kind, emitted_at, degree, causes)`
+        sorted by id; and per Event in log order `("E", id, kind, emitted_at, day, degree, causes)`
         (`causes` as a tuple), then `("~", subject, mode, driver, field, delta)` per change, then
         `("^", o)` per observed record, then `("!", ending)` -- ONE frame, the whole `Event.ending` tuple,
         folded only when `ending` is non-empty (CP-T03-02). Keys and ids sort as Python sorts `str`, by code point. Tenures
@@ -2013,7 +2077,7 @@ class World:
             # `Event.subject` does not exist, so it is not folded. The
             # written thing is folded as `changes[]` below; an act's actor is not folded
             # as a name, only through the ids it was minted into (`e.id`, `causes[]`).
-            h.update(canonical(("E", e.id, e.kind, e.emitted_at, e.degree, tuple(e.causes))))
+            h.update(canonical(("E", e.id, e.kind, e.emitted_at, e.day, e.degree, tuple(e.causes))))
             for c in e.changes:
                 h.update(canonical(("~", c.subject, c.mode, c.driver, c.field, c.delta)))
             # `Event.observed` is folded here. The `getattr` default is not a claim that the

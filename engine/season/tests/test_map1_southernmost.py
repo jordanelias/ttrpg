@@ -7,6 +7,7 @@ from __future__ import annotations
 from ..boot.realm import build_realm, settlement_rung_id
 from ..data.matrix import WriteClass
 from ..data.geography import geography, route_over, settlement_neighbours
+from ..harness.scenarios import roads_end
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries.world_q import ancestry, enclosing_territory, home_of, place_of
 from ..state.carriers import Act
@@ -49,5 +50,6 @@ def test_a_move_from_oastad_ends_in_the_locked_city():
     pid = min(p for p, home in home_of(w).items() if settlement_rung_id("S-034") in (home, *ancestry(w, home)))
     out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="map1_go", actor=pid, verb="move", payload={"to": settlement_rung_id("S-101")})],
                     contest_max_depth=w.fixtures.get("contest_max_depth"))
-    assert [e.kind for e in out] == ["travel.moved"], [e.kind for e in out]
+    assert [e.kind for e in out] == ["travel.set_out"], [e.kind for e in out]
+    assert [e.kind for e in roads_end(w, d)] == ["travel.moved"], "and he is there when the road is done (v17 M.D1)"
     assert settlement_rung_id("S-101") in (place_of(w, pid), *ancestry(w, place_of(w, pid)))

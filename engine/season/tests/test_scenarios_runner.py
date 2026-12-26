@@ -45,14 +45,15 @@ def test_take_ranked_reproduces_the_automated_hash(seed):
     out = SC.run("season", seed, 2)
     assert out["hash"] == headless.run(2, seed)["hash"]
     assert out["seat_deliberations"] >= 1, "the seated person was never asked; the equality shows nothing about the seat"
-    assert (out["ending"], out["kind"], out["seasons"]) == ("time", "drawn", 2)
+    alive = out["seat"] in out["world"].persons        # v17 M.C: in ninety days the seat may be killed (seed 2), and the row then says so
+    assert (out["ending"], out["kind"], out["seasons"]) == (("time", "drawn", 2) if alive else ("line_extinct", "lost", 2))
 
 
 def test_a_scripted_deviation_moves_the_hash(tmp_path):
     """One pick changed at lap 1, seed 0. If the hash did not move the pick is not load-bearing and 'plays' is false."""
     lines, base = _recorded(0, 2)
-    assert lines and len(lines[0].split()) >= 2, "lap 1 offered the seat fewer than two candidates; a deviation has nothing to drop"
-    deviant = " ".join(lines[0].split()[:1])                          # lap 1: the first candidate only, the rest unpicked
+    assert lines and len(lines[0].split()) >= 2, "lap 1 offered the seat fewer than two candidates; a deviation has nothing to choose"
+    deviant = lines[0].split()[-1]                                    # lap 1: the last candidate alone, in place of the first (v17 M.C: the first alone may be all the ranking did)
     out = SC.run("season", 0, 2, pick=_script(tmp_path, [deviant]))      # once the script is spent the ranking is taken whole
     assert out["hash"] != base["hash"]
 

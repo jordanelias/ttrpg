@@ -267,13 +267,13 @@ def _answers(w, seed):
 
 
 def test_the_questioned_answer_or_decline():
-    """S2C Gate §3 on the hand-built world, act ids `iv0`-`iv9` (the seeds): the interview is formed on the topic of the asker's question (`on`, and no `said`:
-    he asks and tells him nothing, v17 NEWS/1); across the ten draws `interview.declined` occurs, and at some draw the man questioned is asked (his question is the `asked` one, on
+    """S2C Gate §3 on the hand-built world, act ids `iv0`-`iv39` (the seeds, as many as the test below reads; ten asked him once, v17 M.C: what spends neither five is done at a score above 0): the interview is formed on the topic of the asker's question (`on`, and no `said`:
+    he asks and tells him nothing, v17 NEWS/1); across the draws `interview.declined` occurs, and at some draw the man questioned is asked (his question is the `asked` one, on
     the topic, carrying the asker) and in the same tick forms a `tell` or `lie` of the topic to the asker; folded, the asker holds the answer with him on its chain."""
     a = _interview_act(_asking_world()[0], "iv")
     assert a.payload["on"] == TOPIC and "said" not in a.payload, a.payload
     declined = answered = held = 0
-    for i in range(10):
+    for i in range(40):
         w, d = _asking_world()
         kinds = [e.kind for e in scenarios.step(w, d, _interview_act(w, f"iv{i}"))]
         declined += kinds == ["interview.declined"]
@@ -285,7 +285,7 @@ def test_the_questioned_answer_or_decline():
         for act in answer[:1]:
             told = [e.kind for e in scenarios.step(w, d, act)]
             held += any(c.subject == TOPIC and c.chain and c.chain[-1] == ASKED for c in w.persons[ASKER].ledger) and "news.told" in told
-    assert declined >= 1 and answered >= 1 and held >= 1, (declined, answered, held)
+    assert declined >= 1 and answered >= 4 and held >= 1, (declined, answered, held)        # one in ten answers, as when ten were asked (7 of 40 read, 33 declined)
 
 
 def test_the_questioned_answers_the_asker_at_some_draw():

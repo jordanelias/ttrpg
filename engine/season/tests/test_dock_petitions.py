@@ -9,7 +9,8 @@ from __future__ import annotations
 from ..data.matrix import WriteClass
 from ..loop.driver import mint_token
 from ..queries import world_q
-from ..state.carriers import Act
+from ..state.carriers import Act, Underway
+from ..state.gate import may_determine
 from .test_in45_carry import DUKE, PARTY, PETITION, _filed
 from .test_sc_consent import OWNER, PETITION as COUNT_PETITION, _owner_files
 from .test_u7_remit import _fold, _kinds, _requisition, _world
@@ -34,6 +35,27 @@ def test_a_petition_to_a_judge_who_sits_over_the_matter_is_docketed_once_and_cau
     assert len(items) == 1 and items[0][world_q.DOCKET_PETITION] == PETITION
     assert world_q._docketing_ref(w, docked[0]) == PETITION
     assert _matter(w, d) == []                                   # once: nothing is docketed twice
+
+
+@pytest.mark.parametrize("filed,who", [(_filed, PARTY), (lambda: _refused_owner(), OWNER)])
+def test_a_petition_is_docketed_while_the_man_it_waits_on_is_on_a_road(filed, who):
+    """v17 M.D1: he stands nowhere until he arrives, and his matter waits where he set out from: the accused's, and the one who asks a count. CONTROL: nobody judges him until then."""
+    w, d = filed()
+    p = w.persons[who]
+    at = next(t for t in p.tenures if t.kind == "contain" and t.live)
+    at.until = w.tick
+    p.under_way = Underway(Act("ride", who, "move"), None, at.object, (0, 1), (9, 1), to="S")
+    assert world_q.place_of(w, who) is None and world_q.waits_at(w, who) == at.object
+    assert len(_matter(w, d)) == 1 and world_q.docketed(w, who)
+    row = world_q.docketed(w, who)[0]["arrangement"]
+    seat = next(t for t in w.persons[DUKE].tenures if t.kind == "hold" and "determine" in t.granted_acts).object
+    assert not may_determine(w, DUKE, seat, who, row) and may_determine(w, DUKE, seat, who, row, at=at.object)
+
+
+def _refused_owner():
+    w, d = _owner_files()
+    assert _kinds(_fold(w, d, Act(id="cede", actor=OWNER, verb="give", payload={"subject": "S", "to": "p_other"}))) == ["give.unlicensed"]
+    return w, d
 
 
 def test_the_same_petition_docks_nothing_where_the_seat_no_longer_grants_determine():
