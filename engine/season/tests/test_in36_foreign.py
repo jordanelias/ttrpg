@@ -361,9 +361,10 @@ def _the_witness_seed_picks_the_march_and_the_fold_reaches_the_seam(seed):
     assert records[0].territory == "T1" and records[0].origin == FOREIGN_CAST[EMPIRE]["territory"]["code"], records[0]
 
 
+@pytest.mark.stretches(1)
 def test_the_witness_seed_reaches_the_seam_in_a_full_one_season_run_too():
     """The fold above takes the chosen act in isolation. H-233 records seeds whose same march folds to the seam alone
-    and arrives `field.unopposed` in the full run, so a witness is not honest until the whole season is run:
+    and arrives `field.unopposed` in the full run, so a witness is not honest until a whole season (here of one stretch) is run:
     `aperture.instrumented_season` (the realm section's own instrument, the unrestricted chooser throughout) on each
     witness seed (`_witness_seeds`) reaches `mass_battle.field_input` at least once, from the empire's root or on a field she fought on her own march from ground an earlier one reached. The
     Katepano is told of the capital first (`_told_of_the_capital`, REM-27)."""
