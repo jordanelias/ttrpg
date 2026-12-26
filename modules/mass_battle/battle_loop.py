@@ -351,6 +351,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         # SIMULTANEOUS HP — apply damage to both units, THEN recalc_size for both.
         # [canonical: params/mass_combat.md PP-233 — "Damage is simultaneous.
         #  Both sides deal and receive damage before Size is recalculated."]
+        _short_a = _short_b = 0.0
         if PER_CELL:
             # Increment 2: mirror the same total casualties onto the per-column grid (keeps sum==hp).
             # [B19.51] EVERY volley draw is drawn on one target atom (`best_target`, the nearest in range, or the ordered one), so
@@ -367,6 +368,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
             # byte-exact as before.
             _cda = result.get("cell_dmg_a") if MB_CELL_DAMAGE else None
             _cdb = result.get("cell_dmg_b") if MB_CELL_DAMAGE else None
+            _men_a, _men_b = (sum(_a.troop_total() for _a in _u.units) for _u in (unit_a, unit_b))
             if _cda:
                 distribute_casualties_cellwise(unit_a, result["dmg_a"], _cda)
                 distribute_casualties(unit_a, volley_dmg_a - _ord_a_tot, pairs)
@@ -377,14 +379,14 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
                 distribute_casualties(unit_b, volley_dmg_b - _ord_b_tot, pairs)
             else:
                 distribute_casualties(unit_b, result["dmg_b"] + (volley_dmg_b - _ord_b_tot), pairs)
-            # A volley is drawn on the men its target had before this tick's other losses, so two volleys on one dying unit (or a chase or
-            # a melee that got there first) draw men who are not there. The army is charged, below, for the men the cells gave.
-            _short_a = sum(_d - apply_to_subunit(unit_a, _su, _d) for _su, _d in _ord_a)
-            _short_b = sum(_d - apply_to_subunit(unit_b, _su, _d) for _su, _d in _ord_b)
-            if _short_a > 1e-9:   # [canonical: epsilon: `_apply_with_spill`'s own residual guard]
-                volley_dmg_a -= _short_a
-            if _short_b > 1e-9:
-                volley_dmg_b -= _short_b
+            for _su, _d in _ord_a:
+                apply_to_subunit(unit_a, _su, _d)
+            for _su, _d in _ord_b:
+                apply_to_subunit(unit_b, _su, _d)
+            # Men drawn who were not there: two volleys on one dying unit, or a melee on a front with fewer men than it was charged. The
+            # cells give only what they hold, so the army is charged below for what they gave.
+            _short_a, _short_b = (_drawn - (_had - sum(_a.troop_total() for _a in _u.units)) for _u, _had, _drawn in (
+                (unit_a, _men_a, result["dmg_a"] + volley_dmg_a), (unit_b, _men_b, result["dmg_b"] + volley_dmg_b)))
             if MB_CLOSE_RANKS:
                 # [ED-MB-0028] Cell-level closing-ranks: AFTER both units' casualties are applied (so it
                 # stays simultaneous — neither side's reflow sees the other mid-tick), rear cells step up
@@ -404,8 +406,8 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         _a_before, _b_before = unit_a.hp, unit_b.hp
         _vol_a = volley_dmg_a
         _vol_b = volley_dmg_b
-        unit_a.hp = max(0, unit_a.hp - result["dmg_a"] - volley_dmg_a)
-        unit_b.hp = max(0, unit_b.hp - result["dmg_b"] - volley_dmg_b)
+        unit_a.hp = max(0, unit_a.hp - result["dmg_a"] - volley_dmg_a + (_short_a if _short_a > 1e-9 else 0))   # [canonical: epsilon: `_apply_with_spill`'s own residual guard]
+        unit_b.hp = max(0, unit_b.hp - result["dmg_b"] - volley_dmg_b + (_short_b if _short_b > 1e-9 else 0))
         if tracing_on():
             # Split the clamped total across its two sources in proportion to their nominal share,
             # so the parts always sum to the whole even on a killing blow (where the clamp bites).

@@ -204,7 +204,8 @@ def check(cfg: dict, inp: MassBattleInput, out, frames: list) -> dict:
     tol, violations, anomalies = cfg['troop_tol'], [], []
 
     def bad(rule, f, side, what):
-        violations.append({'rule': rule, 'frame': f['k'], 'bout': f['bout'], 't': f['t'], 'side': side, 'what': what})
+        violations.append({'rule': rule, 'frame': f['k'], 'bout': f['bout'], 't': f['t'], 'side': side, 'what': what,
+                           'stage': f['stage']})
 
     def odd(rule, f, side, what):
         anomalies.append({'rule': rule, 'frame': f['k'], 'bout': f['bout'], 't': f['t'], 'side': side, 'what': what})

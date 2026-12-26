@@ -225,20 +225,18 @@ def apply_to_subunit(unit, subunit, dmg):
     then refresh the unit's column grid. Used by ORDERED volley fire (build E) to CONCENTRATE
     casualties on a chosen target subunit instead of spreading them across the whole unit. The same
     `dmg` the caller removes from unit.hp for this portion is removed here from the target's cells,
-    preserving the cell == hp invariant. Returns the men removed, which is less than `dmg` when the target had not that many left:
-    the caller charges the army what was returned.
+    preserving the cell == hp invariant.
     [canonical: directed/aimed fire concentration -- longbow fire discipline, Crecy/Agincourt;
     mass_battle §A.7 volley targeting.]"""
     if dmg <= 0:
-        return 0.0
+        return
     cells = [(pid, t) for pid, (_r, _c), t in subunit.iter_cells() if t > 0]
     tot = sum(t for _p, t in cells)
     if tot <= 0:
-        return 0.0
+        return
     # [ED-MB-0041] same shared spill primitive — see distribute_casualties.
-    removed = _apply_with_spill([(subunit, pid, t) for pid, t in cells], dmg)
+    _apply_with_spill([(subunit, pid, t) for pid, t in cells], dmg)
     sync_col_grid(unit)
-    return removed
 
 
 def column_stamina_share(unit, engaged_cols):
