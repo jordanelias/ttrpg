@@ -16,6 +16,9 @@ ED-WR-0079 are rows of the ledgers `registers/editorial_ledger*.jsonl`. "A perso
 |---|---|---|---|
 | 1 | what a person of name is worth beside soldiers; does a town defend itself | One fighter, bringing only the men who follow them. Every held town is defended by its own people on its own walls; taking one needs an army | high, high |
 | 2 | how long a wound lasts, what it stops, may a battle kill | One step better each whole season (near death, badly hurt, hurt, sound). Near death keeps you in bed. A battle never kills someone of name (Jordan, ED-898); the beaten may be taken prisoner. At most one lasting mark, from a fight to the death | certain on death; high on mending; medium on capture |
+| 3 | what a war is for | Name what you want: a place, or a person who wronged you. Your enemy is whoever holds it. When it is won, both sides' leaders are pressed to make peace, and decide. No war on a power without land | high; medium on which places may be named |
+| 4 | two enemy armies meet on a road | They fight there, in the open, for no land. Either commander may turn back instead | high |
+| 5 | a drawn or beaten army is home the same day | Keep it (ruled for draws, extended to defeats). It comes home tired and does not march again that season | certain for draws, high for defeats |
 
 ---
 
@@ -30,7 +33,7 @@ commander is present, ever defend a town: the town's own people never do.
 
 | what I ran | result |
 |---|---|
-| seeds 0 to 2, two seasons each: the 37 marches that arrived and were not turned back | 29 met nobody, 7 were fights between people of name only, 1 had soldiers in it |
+| three worlds, three seasons each: the 60 marches that reached their target | 47 met nobody, 12 were fights between people of name only, 1 had soldiers in it |
 | the 37 held towns at the start of a game | 26 have no defender; every one of the 26 has walls in full repair and a crowd that could put 2,000 to 4,000 men on them |
 | Altonia's three nobles, no soldiers, marching by hand on three towns, 14 times each | the two with named defenders were taken 14 times in 14, the third entered 14 in 14 |
 
@@ -124,14 +127,13 @@ hurt, so 1 to 1,000 takes twenty seasons, five years. Health falls into four ste
 marches and fights. A survivor may also be marked for life: their best possible health drops to 799, 499 or 99, and a second bad fight
 drops it again.
 
-| what I ran | seed 0 | seed 1 | seed 2 |
+| after three seasons | seed 0 | seed 1 | seed 2 |
 |---|---|---|---|
-| seasons played | 2 | 3 | 2 |
-| people of name below 100, of 46 | 11 | 9 | 8 |
-| marked for life / of them at 99 for ever | 6 / 1 | 6 / 1 | 4 / 2 |
-| hurts taken in accepted duels / from sickness or bad roads | 13 / 12 | 22 / 4 | 11 / 1 |
+| people of name below 100, of 46 | 10 | 9 | 7 |
+| marked for life / of them at 99 for ever | 9 / 2 | 6 / 1 | 6 / 3 |
+| hurts taken in accepted duels / in any other way | 18 / 16 | 22 / 4 | 17 / 5 |
 
-Two or three seasons in, about one character in five is at death's door, nearly always from a duel, and it changes little about them.
+After three seasons about one character in five is at death's door, mostly from duels, and it changes little about them.
 In the audit's sixteen-season run 19 of 40 were at 99 for life.
 
 **Rulings that bear on it.**
@@ -196,5 +198,165 @@ prisoner could not be questioned, and ransom or release must be a term of peace 
 no one is taken prisoner in any lost battle, or most are; or a captured ruler's realm carries on as if nothing had happened.
 
 **How sure.** Certain on death, which is a ruling. High that near death should mean bed and that mending should take seasons and not years:
-replaying the same hurts with one step a season cuts those near death from 11, 9 and 8 to 6, 2 and 1. Medium on the escape roll, which
+replaying the same hurts with one step a season leaves 4, 2 and 6 near death where there are 10, 9 and 7, and most of those that remain were hurt that very
+season in duels, which rule 2 answers. Medium on the escape roll, which
 nothing has tested.
+
+---
+
+## 3. What a war is for
+
+**The question.** Must whoever declares a war say what they want from it; what happens when they have it; and can war be declared on a power
+that holds no land?
+
+**Today.** The head of a faction may declare war on any rival they read as slightly worse than indifferent. It costs nothing, states nothing
+and is never finished. The game's record of a war holds two names and an empty space where its purpose could stand.
+
+| three worlds, three seasons each | |
+|---|---|
+| wars declared | 10, all in the first season, none later |
+| wars ended | 0 (nine still being waged, one, the Church's, never answered by anyone with soldiers) |
+| declared on the Guilds, who hold no town | 4 of 10 |
+| declared by the Löwenritter, Altonia or the Church, none of which has an army | 7 of 10 |
+
+**Rulings that bear on it.**
+- The game is won by "gaining control of the peninsula by domination, treaties or both" and ends in peace (R21, ED-IN-0518). A trouble is over
+  when an act ends it, and "going quiet does not" end it (R27). So a war nobody can finish blocks every ending.
+- The seats that wage a war end it (A-20). So a war cannot stop by itself when its purpose is met.
+- A claim is what makes someone think of marching, never a permission slip (A-103); a march may also come from a grievance (A-74). A march's purpose is
+  read from the act and needs "no declaration" (A-58). That is about a march. Nothing has been ruled on what a declaration of war must say.
+- After winning, the victor chooses to take the place, hold it, or leave (A-66).
+- Whether one's prisoners' sentences stand is settled in the peace terms (R31).
+
+**The options.**
+- *As now.* Best case: quick to use, and dislike is a true cause of war. But nothing marks success, so nobody can stop, and all wars look alike.
+- *A lawful cause is required.* Closest to history. But at the start of a game almost nobody holds a claim, so there would be no wars, and it would turn
+  A-103 upside down.
+- *An aim is required, just or not.* Say what you want. A claim or a wrong behind it makes the war look just; without one it is naked conquest,
+  still allowed. Success becomes a fact anyone can check.
+- *An aim with a score and forced terms*, as in Paradox's games. Clear, but it adds a hidden tally and takes the peace out of the leaders' hands,
+  which A-20 forbids.
+
+**Precedent and history.** In the late medieval German feud, the nearest thing to these wars, "a just feud was initiated when a party put
+forth a justiciable claim"; the crucial step was a public declaration by letter or herald, "preferably three days in advance"; and it "was
+usually concluded when one or both parties felt compelled to negotiate" ("Putting the Violence Back in the Late Medieval German Feud",
+*Austrian History Yearbook*, doi 10.1017/S006723782400047X, [read in part](https://www.cambridge.org/core/product/62BB7167CD6B34EAD0B277BE4A7D932E/core-reader)).
+*Europa Universalis IV* ties each war to a goal such as a province, lets a war be declared without cause at a price in stability, and
+lets the goal's holder press for peace (from a search summary, not read).
+
+> **DECISION.** To declare war you name what you want: a town or land, or a person who has wronged you and is sheltered there; your enemy is
+> whoever holds it. When you have it, the leaders on both sides are pressed to make peace on that footing, and it is theirs to agree or fight on.
+
+The rest of the rule:
+1. **No war on a power with no land.** There is nothing to take from it. A quarrel with the Guilds is pursued by summons, arrest, duel, trade or plot. A
+   landless power that has soldiers may itself declare, on a place it wants.
+2. **Only those with soldiers begin a war.** A head who has none, such as the Church's today, can call for one, as the game already has it; it starts when someone
+   with soldiers takes it up, and by A-20 nobody is bound to.
+3. **What may be named.** A place claimed or lost before; a place of the rival's bordering your own land; or the person who did you a named wrong. The first and last
+   are remembered as just cause, the middle one as conquest, and people judge the declarer accordingly.
+4. **When it is met.** A place: the declarer's side holds it. A person: they are in the declarer's custody, dead, or have been forgiven. If the place passes to a third
+   party, the war has lost its object and the same prompt is given.
+5. The other side may answer a lost aim with a war of its own to get the place back. That is a new war with a stated aim, and a good story.
+
+**What it changes, in the least code.**
+- `declare` (`verb_table.yaml`, `_eff_declare`) is formed on the thing wanted and not on the enemy's name, and the enemy is read from it with
+  `holder_faction_of`. The aim goes into the war record's empty `predicate`; no new field. This also cures the offers to declare war on a
+  rumour (audit: 123 of 177 refusals), and rule 1 needs no check of its own.
+- `war_fields` already limits a war fought over a claim to the claimed places (`claimed_rungs`). It reads the aim instead, and `claimed_rungs` is
+  deleted.
+- One new question, "is the aim met", stamped on the leaders of both sides beside `peace_offered`, and answered by a peace or by leaving the war.
+- `gate.may_declare` asks for soldiers and not only for a seat that could raise them.
+- **Depends on** the audit's faults 1 and 2: until a ruler offers something other than homage and hands the paper over, being pressed to make
+  peace leads nowhere. Depends on question 1 for a town being worth a war, and on D's rulings on how public news travels: an aim is known when the war is.
+
+**What would show it is wrong.** Over eight seasons at three worlds: no war ends within four seasons of its aim being met; or no war is declared
+after the first season; or every war names a neighbour's town and none a claim or a wrong.
+
+**How sure.** High that an aim must be named and that landless powers are out: both follow from needing wars that can end. Medium on "a bordering place" as the
+list of what may be coveted; it is there to keep the list short, and could be widened.
+
+---
+
+## 4. Two armies of enemies meet on a road
+
+**The question.** Two armies at war come opposite ways along one road. What happens?
+
+**Today.** The army of the side the war was declared on turns round and goes home; the other marches on and is fought when it arrives. Size is never asked. I put
+the King, with his escort of eight and an army of 1,750, on the road to Altonia, and three Altonian nobles with no soldiers on the same road the other way.
+
+| who declared the war | who turns back, on day 7 |
+|---|---|
+| Altonia | the King and his army |
+| the Crown | the three nobles |
+
+In nine seasons of play it happened four times.
+
+**Rulings that bear on it.**
+- Jordan's own description of the act: a "mass battle is initiated by a verb called 'march' which is about **marching an army out into a geography where they
+  would meet an opposition army**" (ED-IN-0279, 27 September 2026).
+- A won battle takes land only if the winner marched to take land, "as opposed to battle **in a neutral location**" (A-57). Battles away from a town are therefore
+  expected, and move no title.
+- After a draw both armies are home at once (A-67, A-68, A-70).
+
+**The options.**
+- *The side declared on goes home (built).* Best case: it always gives a battle at a town, where walls matter, and it was simple to build. Against it: a defender can never
+  strike back along the same road, and an army runs from three people.
+- *The smaller goes home.* Sensible, but it robs the smaller side of the choice, and small armies have won famous meetings.
+- *They fight, always.* Closest to Jordan's words. But most commanders in history who were badly outnumbered did not accept battle.
+- *They fight, unless one commander chooses to turn back.* A real decision at the right moment for a player, and the same rule for everyone.
+
+> **DECISION.** They meet and fight where they meet, in open country with no walls, and nobody gains land by it. Either commander may choose instead to turn
+> back and go home; the other then marches on.
+
+The rest of the rule:
+1. The winner continues to the place they set out for and arrives on the day they would have. The loser is home (question 5). After a draw both are home.
+2. **Who turns back when nobody is playing.** A commander turns back if, on what they believe of the other's strength, they are more likely to lose than to win. The game
+   already works out such an estimate from a person's own beliefs. Someone who knows nothing of the enemy's strength stands, and so lies about numbers can turn an army.
+3. A player who commands is asked, with the same estimate in front of them.
+
+**What it changes, in the least code.** `world_q.gives_way` keeps its reckoning of the day they meet and loses its rule about who declared; it
+answers for both hosts. On that day `loop/encounter.py` fights one host against the other, through the same call as any field, with the
+terrain of the nearest land and no walls; or, where a commander turns back, does what it does now. `march` gets no new operand. `field_estimate`
+with a person's beliefs (`believed_field`) is the estimate and exists.
+
+**What it rests on.** Question 1: with a march needing men, two bands of nobles no longer meet as armies. The ending of a road battle uses question 5.
+
+**What would show it is wrong.** In eight seasons at three worlds armies that meet turn back nine times in ten, so that the battle on the road never happens; or an army
+beaten on the road still reaches its target.
+
+**How sure.** High. The ruling's own words describe it, and the present rule turns an army back before three people.
+
+---
+
+## 5. An army that draws or loses is home the same day
+
+**The question.** A beaten or drawn army stands again where it set out, on the same day, though the road took weeks. Keep that?
+
+**Today.** Yes, for both. In nine seasons five fields were drawn or lost by the marcher, and one of the five marched again in the same season.
+
+**Rulings that bear on it.** For a draw this is settled, in Jordan's words: "drawn aggressor army returns to their original station" (A-67); "**return is immediate**" (A-68); "defender army
+on draw returns to their own base" (A-70). For a loss nothing has been ruled; the code marks it as an assumption. Jordan also ruled that "**armies carry fatigue and losses back**" (A-69).
+Losses are carried. Fatigue is not: the switch `fatigue.carry` in `references/troops.yaml` is off, and `CLAUDE.md` section 0.2 says nothing ships turned off.
+
+**The options.**
+- *Keep it for both.* Best case: a defeat is over when it is over; no empty weeks of retreat for a player to watch; nobody is stranded. Against it: in a season
+  counted in days, thousands of men cross the realm overnight.
+- *Beaten armies walk home.* Truer to the calendar, and it would allow a pursuit along the road. But a draw and a defeat would then follow different clocks, which
+  the draw ruling makes awkward, and it adds a state in which an army is neither here nor there.
+- *Beaten armies walk home and may be caught.* The best story, and the most work. A-68 was recorded with the note "no contested march home".
+
+> **DECISION.** Keep it: a beaten army, like a drawn one, is home the same day, as Jordan ruled for draws. It comes home tired as well as smaller, and an army that has fought does not
+> march out again until the next season.
+
+**Why the second sentence.** The free ride home matters only because it lets an army try again at once. Jordan's own ruling on fatigue closes that. An army that is spent can still defend the
+place where it stands. A winner who has moved into a town is not forced home.
+
+**What it changes, in the least code.** Turn `fatigue.carry` on, delete its off arm, and let `fields_in_reach` offer no march to a commander whose army fought this season (the army's row
+already records its last field). Nothing else moves.
+
+**On the screen.** The report should say that the army "is back at" its town and spent, so that the jump reads as a summary and not a mistake.
+
+**What would show it is wrong.** An army still fights two offensive battles in one season; or beaten factions, being unable to march, lose every war they lose one battle in.
+
+**How sure.** Certain for draws. High for defeats: the same rule for both is the plainest reading of what was ruled. Medium on a whole season's rest; if war turns out too slow, one stretch of eighteen
+days would serve.
