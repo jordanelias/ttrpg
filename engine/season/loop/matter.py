@@ -525,44 +525,53 @@ def dock_petitions(w: "World", token: Token) -> None:
     judge's ledger; the Event reaches the realm (`witness_channels.event_reach`), so the judge's ledger holds it and `world_q.docket_question` asks him to speak and determine.
     Only the petition is remembered, so a second petition about a man docketed and since cleared is docketed in its turn, unless the matter is barred from reopening as `carry` and `open_case`
     bar it (`world_q.reopening_barred`, their `fresh` conjunct: dismissed or lapsed within `docket_lapse`): one admission rule for the three routes.
+    v18 COUNCIL/2 -- A REQUEST FOR A COUNCIL'S COUNT IS DOCKETED TOO: a petition naming a rung that needs one, by a man an act of whose on that rung was refused for want of it and who still lacks it
+    (`consented`). The matter is then the man who ASKS (`carried_matter`), the room and row `petition_venue`'s, whoever it was addressed to; it takes the room's open sitting where there is one, and no
+    one-a-season rule binds it (the room's sittings do). [ASSUMPTION; medium; Jordan to correct; revert: petitions about persons alone]
     ⚠ LAYER 1, GRADED CONVENTION (S-R04.c3.01; the lapse pass below is the same kind of read): `04` §A.2:173 gives `DocketItem` to CALENDAR and §A.2:174 gives MATTER "ttl/term" reads; this
-    pass reads Records, the log and Tenures, each read MATTER already makes elsewhere in this file, and writes `(DocketItem, matter)`, a cell the write matrix gives MATTER."""
-    from .effects_information import _docket_item
-    from ..queries.person_q import ABOUT_KEYS, addressees_of
+    pass reads Records, the log, Tenures, Dates and the asker's ledger (`consented`), each read MATTER already makes elsewhere in this file, and writes `(DocketItem, matter)`, a cell the write matrix gives MATTER."""
+    from .effects_information import _dock
+    from ..queries.person_q import addressees_of
     from ..state.carriers import in_custody
     from ..state.gate import BENCH_BASIS, sits_over
-    # A petition is done when a docketing Event names it: by its ref (a `carry`'s subject, MATTER's anchor) or, for an act's Event, by the petition its payload names (an `open_case` whose
-    # subject is the matter, never the petition) -- else a matter `determine` cleared would be docketed again for a petition an `open_case` already put before the room.
+    # A petition is done when a docketing Event names it (`docketed_petitions`) -- else a matter `determine` cleared would be docketed again for a petition an `open_case` already put before the room.
     petitions = [rid for rid in sorted(w.records) if w.records[rid].kind == "petition"]
     if not petitions:                                  # most seasons: no complaint, so no log scan
         return
-    done: set = set()
-    for e in w.log:
-        if e.kind in world_q.DOCKETING_KINDS:
-            done.add(world_q._docketing_ref(w, e))
-            act = world_q.causing_act(w, e)          # `None` for MATTER's own Event: its cause is an Event id, not an act
-            if act is not None and isinstance(act.payload, dict):
-                done.add(act.payload.get(world_q.DOCKET_PETITION))
-    done.discard(None)
+    done = world_q.docketed_petitions(w)
+    refused = world_q.refusals(w.log, w)               # {(who, what): the act last refused for want of a council's count}
     used: set = set()
     for rid in petitions:
         if rid in done:
             continue
         sm = w.records[rid].subject_matter or {}
-        matter = sm.get(ABOUT_KEYS.get("petition"))
-        if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter) or world_q.reopening_barred(w, rid):
+        matter = world_q.carried_matter(w, rid)            # the man it is about, or, for a rung that needs a council's count, the man who asks for the count
+        counted = world_q._counted_rung(w, rid)
+        if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter):
             continue
-        place = world_q.place_of(w, matter)
-        seat = next((t.object for to in addressees_of(sm) if to in w.persons and to != matter and not in_custody(w.persons[to].tenures)
+        land = world_q.petition_matter(w, rid)
+        verb = refused.get((matter, land))
+        if counted and (verb is None or world_q.consented(w, matter, land, verb=verb)):      # a hungry town's plea about itself asks for bread, not for leave to levy it
+            continue
+        if world_q.reopening_barred(w, rid):
+            continue
+        place, row = world_q.place_of(w, matter), None
+        if counted:                                        # COUNCIL/2: the count is asked of the council `petition_venue` names, up from the land it names; its sittings' slots, not a one-a-season rule, bound what it hears
+            room, row = world_q.petition_venue(w, matter, rid) or (None, None)
+            if room is None:
+                continue
+            slot = world_q.carried_slot(w, matter, room)
+        else:
+            slot = None
+            seat = next((t.object for to in addressees_of(sm) if to in w.persons and to != matter and not in_custody(w.persons[to].tenures)
                      for t in w.persons[to].tenures
                      if t.kind == "hold" and t.live and t.object in w.offices and t.object not in used
                      and BENCH_BASIS in t.granted_acts and sits_over(w, w.offices[t.object], place, matter)), None)
-        if seat is None:
-            continue
-        used.add(seat)
+            if seat is None:
+                continue
+            used.add(seat)
         first = w.first_event_naming(rid)
-        item = _docket_item(matter, None, rid)
-        w.write("DocketItem", token, lambda item=item: w.docket.append(item),
+        w.write("DocketItem", token, lambda matter=matter, row=row, rid=rid, slot=slot: _dock(w, matter, row, rid, slot),
                 record_kind="DocketItem", fieldname="matter", driver="Event",
                 emits="matter.docketed", subject=rid, causes=[first.id if first is not None else ROOT])
 

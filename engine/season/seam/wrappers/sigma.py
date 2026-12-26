@@ -827,6 +827,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         opposition = _opposing(w, opposite, verb)
     if "opposes" in roles and "vacancy" in (OCCASION_NARROWS.get(verb) or ()) and seat is not None and _world_q.hold_force(w, seat) is None:      # `confer`, read off the vacancy row it answers
         opposition = 0.0       # ORDERS/2: AN EMPTY SEAT DOES NOT RESIST. Nobody is unseated, so the roll is against the task alone (not the stand-in `None` brings)
+    if "opposes" in roles and _lets_a_wrong_go(verb):
+        opposition = 0.0       # ED-SC-0097: THE MAN FORGIVEN DOES NOT RESIST IT: he brings no score against the act (his dislike still weighs, `regard`)
     pool = faculty(w, actor, verb, skill=skill) if "dice" in roles else 0
     # THE `capability` SOURCE'S ROWS (B05.10): each `edge` row of the site whose `when` holds, with the value its side holds. A subject
     # who is the actor, or is no person, is read for nothing (nobody opposes himself).
@@ -898,7 +900,7 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
                     place_concealment(w, examined, claimants[0]) if inquiring else 0.0)
     inp = _frame(fx, pool, opposition, concealed, room_terms, effort, verb, edge, circumstance, office,
                  docketed=docketed, heard=room is not None or carriage is not None, regard=regard, bodies=bodies, counts=counts,
-                 exhibits=_exhibits_of(w, case) if case is not None else (), side=_side_of(claimants[0], subject), approach=approach)
+                 exhibits=_exhibits_of(w, case) if case is not None else (), side=_side_of(claimants[0], subject, subject == claimants[0] and _world_q.asks_count(w, subject)), approach=approach)
     levels = _levels_count(advantage_levels(fx, _advantage_operands(effort, edge, room_terms, office, regard, *bodies, approach=approach)))     # the same sources `leverage` summed (OBS §5)
     read = {"dice": governing_score(w, actor, verb) + rank(actor, verb, skill) if "dice" in roles else None, "opposes": opposition}   # the pool's own base (B05.25), not `score`
     chosen = {id(r): (value, levels_to_net_sigma(*_edge_levels(r, key, value))) for r, key, value in edge}
@@ -1663,7 +1665,7 @@ def _room_carried_to(w: Any, verb: str, actor: str, petition: Optional[str]) -> 
 
 def _lets_a_wrong_go(verb: str) -> bool:
     """DOES AN ACT OF `verb` LET A WRONG GO (B28.05, S1-D §2)? Read off `rosters.yaml: own_stance_declines` (`data/verbs.py::OWN_STANCE_DECLINES`, the verbs formed only
-    on a grievance), never a verb's name, so `grievance` and `scar` (OBS members 16, 17) are terms of its obstacle and no other row's, and `rank_gap` is none of its."""
+    on a grievance), never a verb's name, so `grievance` and `scar` (OBS members 16, 17) are terms of its obstacle and no other row's, `rank_gap` is none of its, and nobody opposes it (ED-SC-0097)."""
     return verb in OWN_STANCE_DECLINES
 
 
@@ -1688,13 +1690,13 @@ def _grievance_of(w: Any, actor: Optional[str], referent: Optional[str]) -> tupl
 
 def _grievance_term(fx: Any, facts: dict) -> dict:
     """`grievance`: a large wrong is harder to let go (OBS §2 member 16; B28.05, S1-D §2): `grievance_step x` the size of what he holds against the referent (`facts["grievance"]`,
-    `_grievance_of`; 0 where the record's builder read none). Not listed at `grievance_step` 0 (the control; 0.25 ships)."""
+    `_grievance_of`; 0 where the record's builder read none). Not listed at `grievance_step` 0 (the control; 0.5 ships)."""
     return _weighing("grievance", float(facts.get("grievance") or 0.0), fx.get("grievance_step"))
 
 
 def _scar_term(fx: Any, facts: dict) -> dict:
     """`scar`: a wrong his scars sharpen is harder still (OBS §2 member 17; B28.05, S1-D §2): `grievance_step x` what his scars add to the size of the wrong (`facts["scar"]`,
-    `_grievance_of`). ONE STEP FOR BOTH MEMBERS: they part one quantity. Not listed at `grievance_step` 0, nor at `scar_weight_shift` 0 (the control; it ships 0.5 since R02.ch, so `scar` is non-zero in the shipped realm; `grievance_step` ships 0.25)."""
+    `_grievance_of`). ONE STEP FOR BOTH MEMBERS: they part one quantity. Not listed at `grievance_step` 0, nor at `scar_weight_shift` 0 (the control; it ships 0.5 since R02.ch, so `scar` is non-zero in the shipped realm; `grievance_step` ships 0.5)."""
     return _weighing("scar", float(facts.get("scar") or 0.0), fx.get("grievance_step"))
 
 
@@ -1901,7 +1903,7 @@ def believed_input(p: Any, verb: str, subject: Optional[str], fx: Any, *,
                    room: Optional[dict] = None, heard: bool = False,
                    effort: int = 0, office: Optional[str] = None, docketed: Optional[dict] = None,
                    tick: int = 0, exhibits: tuple = (), approach: tuple = (0, 0),
-                   corroboration: Optional[float] = None) -> Optional[SocialContestInput]:
+                   corroboration: Optional[float] = None, asks: bool = False) -> Optional[SocialContestInput]:
     """THE PERSON'S RECORD (mode (b)): the same `SocialContestInput`, filled only from what `p` holds.
 
     AX-2: it reads `p` (his own ledger) and the fixtures, never the World; the
@@ -1927,7 +1929,7 @@ def believed_input(p: Any, verb: str, subject: Optional[str], fx: Any, *,
         claims: unknown unless the caller passes his own believed `room` (`{"reception": .., "proofs": ..}`).
     His `effort` is his own act's, held with certainty like his pool (CP-T01-05), and so is the level of the seat he acts through
     (`office`, B05.20): the caller's, read off the seat's own row (`_seat_modifier`), as `person_subject` is the caller's. So is the arrangement
-    row the matter is docketed under (`docketed`, B05.21): the docket is public, the caller reads it. THE COUNTERPARTY'S STANCE TOWARD THE ACTOR IS
+    row the matter is docketed under (`docketed`, B05.21), and whether it asks a council's count (`asks`, v18): the docket is public, the caller reads it. THE COUNTERPARTY'S STANCE TOWARD THE ACTOR IS
     HIS INTERIOR, held in no claim of the believer's: where `regard_step` is not 0 and one person stands alone opposite, it is unknown to him (`None`),
     never a figure; at 0 the term reads nothing, so the answer is as it was; AT THE `ordinary` PRIOR it is read neutral (regard 0, an ordinary
     person's), so he gets a figure.
@@ -1965,6 +1967,8 @@ def believed_input(p: Any, verb: str, subject: Optional[str], fx: Any, *,
                 return None
             attribute = float(opposing_attribute(fx, _ORDINARY, verb) if said is None else said)     # an ordinary person's: the scale's mid-point
         opposition = None if skill is None else skill + attribute      # `None`: the module's `opposed_ob(pool_default)` stands, as in `_opposing`
+    if "opposes" in roles and _lets_a_wrong_go(verb):
+        opposition = 0.0       # as the dealt roll reads it (`contest_input`)
     if examined_record:
         return None
     # THE `capability` SOURCE'S ROWS, as the believer can read them: his own side is his to know; the subject's is a claim of his
@@ -1990,7 +1994,7 @@ def believed_input(p: Any, verb: str, subject: Optional[str], fx: Any, *,
     elif corroboration is not None:
         room_terms = dict(proofs=corroboration)                         # the dealt roll's unheard conclusion branch (`_read_social_roll`), one reading
     return _frame(fx, pool if "dice" in roles else 0, opposition, 0.0, room_terms, effort, verb, edge, circumstance, office,
-                  docketed=docketed, heard=heard, bodies=(_body_of(p), None), exhibits=exhibits, side=_side_of(p.id, subject),      # his own body is his to know; another person's is not without a claim (B05.60)
+                  docketed=docketed, heard=heard, bodies=(_body_of(p), None), exhibits=exhibits, side=_side_of(p.id, subject, asks),      # his own body is his to know; another person's is not without a claim (B05.60)
                   approach=approach)      # B26.01: the caller's `_approach_of` -- his own act's press (the against half, a press he was put to, is not built: always 0)
 
 
@@ -2138,7 +2142,7 @@ def odds_of(w: Any, act: Any, *, believer: Any = None,
                          examined_record=examined is not None and examined in w.records,
                          room=believed_room if case is None or believed_room is None else {**believed_room, "proofs": 0.0},
                          heard=room is not None, effort=effort, office=_seat_modifier(w, act.via, room),
-                         docketed=_docketed_row(w, subject), tick=w.tick,
+                         docketed=_docketed_row(w, subject), asks=_world_q.asks_count(w, subject), tick=w.tick,
                          exhibits=_exhibits_of(w, case, known=believer) if case is not None else (),
                          approach=_approach_of(w, act),
                          corroboration=_corroboration(believer, act))
@@ -2684,11 +2688,20 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     era, regime = CONTEXT["ages"][AGE], CONTEXT["constitutions"][in_force]
     if not claimants:
         _refuse("absent", "a proceeding needs a bearer")
+    # v18 COUNCIL/2: A REQUEST FOR A COUNCIL'S COUNT IS MOVED BY THE MAN WHO ASKS, and the determiner judges it: he is the bearer, the seat that determines presides, and the other side is whoever on the
+    # floor is most opposed. Seated as an accused is, the asker argued against his own request. And A SPEECH ON IT, his own or another's (`asked`), is put to the presiding seat, below: never to the man
+    # who asks, nor to whoever keeps his petition, who accuses nobody. [ASSUMPTION; medium; Jordan to correct; revert: drop `asked`, `judge` and their reads]
+    asked = subject in w.persons and _heard_on_docket(verb) and _world_q.asks_count(w, subject)
+    judge = claimants[0] if asked and verb == "determine" and subject != claimants[0] else None
+    if judge is not None:
+        claimants = [subject]
+    elif asked and subject != claimants[0]:
+        claimants = claimants[:1]
     fid = claimants[0]
     aid = next((c for c in claimants[1:] if c != fid), None)
     if len(claimants) > 1 and claimants[1] == fid:
         _refuse("both_parties", f"the two parties to the matter are one character ({fid})")
-    if aid is None and subject in w.persons and subject != fid:
+    if aid is None and subject in w.persons and subject != fid and not asked:
         aid = subject
     gone = [x for x in (fid, aid, arranger) if x is not None and x not in w.persons]
     if gone:
@@ -2716,10 +2729,13 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     # the reader is he. [ASSUMPTION; medium; Jordan to correct; revert: delete this block and `_accuser` -- the plea is then put to the presiding
     # seat as the one addressed, no party (B24p.19); basis: B28.34's row (5), the accuser on `DocketItem.petition`, else the bench; an accuser
     # need not be at the venue]
-    if aid is None and subject is not None and subject == fid:
-        accuser = _accuser(w, subject)
+    if judge is not None:
+        bench = [judge]
+    elif aid is None and subject is not None and (subject == fid or asked):
+        accuser = None if asked else _accuser(w, subject)
         aid = accuser if accuser is not None and accuser != fid else next(
-            (x for x in sorted(_bench_of(w, venue, topic, row["authority"]), key=lambda x: (-_power(w, x, regime)[1], x)) if x != fid), None)
+            (x for x in sorted(_bench_of(w, venue, topic, row["authority"]), key=lambda x: (-_power(w, x, regime)[1], x)) if x != fid),
+            subject if subject != fid else None)      # the one seat there is speaks on the request before him: to the man who asks
     # a speech put to no man (`speak` at a sitting on a matter that is no person; a self-plea is opposed, above) is put to the presiding seat of the row's own bench, who is the one addressed
     # [ASSUMPTION; Jordan to correct: B24p.19 -- the abridged row (`abridged()`) keeps its authority but no bench, so the speaker would sit alone (`refused[one_character]`)]
     # he is the one addressed and decides, but he is NOT a party (no side, never `against_id`): a party's stake floor is the party's, not his (V2 p4 §L 2)
@@ -2735,6 +2751,8 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
         if opposed:
             aid = min(opposed, key=lambda x: (ltr_sum(stakes[x]), x))
             watchers = [x for x in watchers if x != aid]
+    if judge is not None and aid is None:      # nobody on the floor opposes the request, so there is nobody to concede it to
+        rite = replace(rite, moves=tuple((side, tuple(m for m in ms if PROCEEDING_MOVES[m]["effect"] != "yield")) for side, ms in rite.moves))
     bears: dict = {}                                          # [HOOK: what tags the matter bears on has no carrier; B27.05 owns it (C(B24p) UNDECIDED (5))]
     precedence = {x: _power(w, x, regime)[1] for x in bench}
     # who sits: the authority's seats, the presiding seat first; a conflicted non-party steps down where another can sit (a party who sits does not)
@@ -2793,7 +2811,7 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
                    lean=public_lean(w, close, topic, row), cited=tuple(cited), verb=verb)
     room = tuple(_present(w, (seen or {}).get(x, w.persons[x]), side, decides, ctx, act) for x, (side, decides) in cells.items())
     filed = _filed_exhibits(w, verb, topic, knower) if exhibits is None else exhibits
-    room, exhibits = _sitting_items(w, room, _on_axis(filed, _side_of(fid, subject)))
+    room, exhibits = _sitting_items(w, room, _on_axis(filed, _side_of(fid, subject, _world_q.asks_count(w, subject))))
     dials = dict(proceeding_dials(fx))
     dials["moves"] = {m: (r["effect"], r["draw"]) for m, r in PROCEEDING_MOVES.items()}      # the two rosters the module is handed (its head)
     dials["reads"] = {g: r["reads"] for g, r in GROUNDS.items()}
@@ -3112,7 +3130,7 @@ def believed_proceeding(w: Any, believer: Any, claimants: list, *, verb: str, su
         inp, card_ = proceeding_input(w, [c for c in claimants if c in w.persons], verb=verb, subject=subject, topic=topic,
                                       effort=effort, row=row, form=form, arranger=arranger, rig=rig, seen=_Believed(w, believer, acc), first_heard=first_heard,
                                       cited=cited, answered_over=answered_over, knower=believer, exhibits=filed, act=act)
-        return inp, card_, mod.view(inp, mod.start(inp), mod.who(inp, believer.id), _NoNoise())
+        return inp, card_, mod.view(inp, mod.start(inp), who if (who := mod.who(inp, believer.id)).side else mod.lead(inp, "for"), _NoNoise())      # a man who only judges reads the mover's chance
     try:
         inp, _, first = read(1.0)
         inp, card_, seen = read(first.acc)
