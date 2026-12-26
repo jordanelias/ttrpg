@@ -10628,6 +10628,13 @@ class _StrifeReading:
         self._anc: dict = {}
         self.memo: dict = {}           # what `ERA_CONDITION_READERS` carry from one Event to the next (B38.59): a local of the reading, as the rest
 
+    def once(self, name: str, key, read: Callable):
+        """`read(self, key)`, asked once in this reading: the World does not change under one, and the log holds hundreds of Events that ask the same of the same town."""
+        got = self.memo.setdefault(("once", name), {})
+        if key not in got:
+            got[key] = read(self, key)
+        return got[key]
+
     @functools.cached_property
     def homes(self) -> dict:
         return home_map(self.w)
@@ -11341,16 +11348,26 @@ def _occupation_opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
 
 def _held_at(rd: _StrifeReading, rung: str, at: int) -> Optional[Tenure]:
     """The `hold` ON `rung` itself as it stood after log position `at`, or `None`: the next Event that moved a `hold` on it (`rd.hold_moves`) answers with the edge it ended, or `None` where
-    it ended none. No such Event: today's hold; for a rung since razed, the last it had (a razing closes the edge and keeps it in the store)."""
+    it ended none. No such Event: today's hold; for a rung since razed, the last it had (`_held_last`: a razing closes the edge and keeps it in the store)."""
     for i, ended in rd.hold_moves.get(rung, ()):
         if i > at:
             return ended
+    return rd.once("held", rung, _held_last)
+
+
+def _held_last(rd: _StrifeReading, rung: str) -> Optional[Tenure]:
+    """Today's hold on `rung`, or, razed, the last it had."""
     if rung in rd.w.rungs:
         return hold_force(rd.w, rung)
     return max((t for t in rd.tenures.values() if t.kind == "hold" and t.object == rung and t.until is not None), key=lambda t: t.until, default=None)
 
 
-def _land_above(rd: _StrifeReading, rung: str):
+def _land_above(rd: _StrifeReading, rung: Optional[str]) -> tuple:
+    """`_walk_above`, walked once a rung in one reading."""
+    return rd.once("above", rung, lambda rd, rung: tuple(_walk_above(rd, rung)))
+
+
+def _walk_above(rd: _StrifeReading, rung: Optional[str]):
     """`rung` and each rung containing it, nearest first; where nothing contains one now, the containment it last had (a razing closes the edges of the town and of what stood in it)."""
     seen: set = set()
     while rung is not None and rung not in seen:
@@ -11366,7 +11383,7 @@ def _land_above(rd: _StrifeReading, rung: str):
 def _governor_at(rd: _StrifeReading, rung: str, at: int) -> Optional[str]:
     """The faction governing `rung` as it stood after log position `at`: the holder of the nearest held rung at or above it (`holder_faction_of`'s walk, over `_held_at`), or `None`."""
     t = next((t for r in _land_above(rd, rung) for t in [_held_at(rd, r, at)] if t is not None), None)
-    return faction_holding(rd.w, t.subject) if t is not None else None
+    return rd.once("faction", t.subject, lambda rd, who: faction_holding(rd.w, who)) if t is not None else None
 
 
 def _moved_with(rd: _StrifeReading, rung: str, land: str, at: int) -> bool:
