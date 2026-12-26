@@ -1,0 +1,937 @@
+937	closed	2026-12-26T21:02:46Z	2026-12-26	claude/integrate-wave5-1798275302	1bb5cc6bbd65cac9e55466033c31b4cc0cd8ac3d	[simulation] Wave 5: the ninety-day season, cells that roll, picks answered
+936	closed	2026-12-26T07:18:16Z	2026-12-26	claude/integrate-wave3-1798264200	19ecc3c571d67c34a415806b308fdaa3f4a1439f	[simulation] Towns feed themselves; one marching pace in battle
+935	closed	2026-12-26T08:29:52Z	2026-12-26	claude/hear-2	82d1847f431a898a5baf0c43024d95cc57ab3bbf	[fix] HEAR/2: a judge rules on what is before him; requests shield no one
+934	closed	2026-12-26T21:02:47Z	2026-12-26	claude/mb-cells	7dbbeea5623ae0ac511272112a34268ce6ee22fe	[fix] Mass battle: each cell in contact rolls its blows (ED-MB-0167)
+933	closed	2026-12-26T07:18:17Z	2026-12-26	claude/hunger-ruling-1	daa7449eac196e35f52b1491672d294fde63474b	Towns feed themselves unless cut off (ED-SE-0097, ED-SE-0098)
+932	closed	2026-12-26T03:46:27Z	2026-12-26	claude/integrate-wave2-1798255300	964d67d28fe67cc86fc80818a1c2161567e17167	[infrastructure] Petitions, forgiveness, and a repair to main's checks
+931	closed	2026-12-26T03:20:35Z	2026-12-26	claude/integrate-wave1-1798253251	290fac1c4f25b7b22b15fd820ea9608f440e73c1	[infrastructure] People, war and food fixes, and rulings R30 to R33
+930	closed	2026-12-26T03:46:29Z	2026-12-26	claude/forgive-small	58f8ad0ef72a22c374c57fe654f4462ba3c1b3e3	ED-SC-0097: small wrongs are forgiven more often than not
+929	closed	2026-12-26T03:20:37Z	2026-12-26	claude/quirky-davinci-5ti0g2	1f07957aa0d60fe7ee4e7c7faf9219222bce27dc	[design] Record time-model rulings R30 to R33; amend GD-1
+928	closed	2026-12-26T03:20:37Z	2026-12-26	claude/land-2	6f07f30a79fee9ddbcd3dd40268094b4aaefef8b	LAND/2: land the people and bonds close; forgiveness can succeed
+927	closed	2026-12-26T21:02:48Z	2026-12-26	claude/seat-1	aa5cf733d45ade75030660b96f59752e5693c7c5	[godot] SEAT/1: a player is told what became of each pick
+926	closed	2026-12-26T03:46:29Z	2026-12-26	claude/hear-1	b81cf37707ec2f1c292b47ce996b9753c3e407f7	[design] HEAR: councils answer petitions, licensing levies
+925	closed	2026-12-26T03:20:37Z	2026-12-26	claude/feed-1	f4462416685ba7788f2b30a819271fb30f3e5896	[simulation] FEED/1: levies ask next season's need; crowds grow by draw
+924	closed	2026-12-26T00:02:31Z	2026-12-26	claude/integrate-late-1798241240	fe474fa5b7f06d063f40d434f04eb34d78967dce	[design] Land the news close and the new army units
+923	closed	2026-12-26T07:18:17Z	2026-12-25	claude/mb-movement	6085665fc42b0401f524ef770f2ac2a1ac049c3f	[fix] Mass-battle movement: own-cell stop, one pace (ED-MB-0165/0166)
+922	closed	2026-12-26T00:02:32Z	2026-12-25	claude/close-news	ef13c116241b5e91574dee08fc57ee4c52552cb2	[fix] Close of the news and notice group: where ten merged items meet
+921	closed	2026-12-25T07:35:06Z	2026-12-25	claude/coordination-record-1798184074	06c8d51f967ec9ba41890fee17a22d9c97306d5e	[editorial] Coordination record at the deadline
+920	closed	2026-12-25T07:33:37Z	2026-12-25	claude/coordination-final2-1798182648	866ba2a455cc650f3d1a3eb9ab439b147c4270c2	[compilation] Last combined merge of the coordination round
+919	closed	2026-12-26T00:02:32Z	2026-12-25	claude/content-units	782607d456524bfc5e38f6e04462bdfb35836f30	[simulation] New barracks units, and a second weapon that costs pace and stamina
+918	closed	2026-12-25T07:33:38Z	2026-12-25	claude/close-law	1cdd2d0b022c7af69c7516a20039403fe40870be	[fix] Offices, orders, law, courts: one close over 13 merged PRs (hold the merge)
+917	closed	2026-12-25T06:52:09Z	2026-12-25	claude/gameplay-read	f4e6de17d8ce6ee5592c6ef1fa5f2abcf00d949a	[design] Interface design for the player's seat; report verified
+916	closed	2026-12-25T07:33:38Z	2026-12-25	claude/close-content	95b15787d705c0246d28caf9ac7843d6758c72b8	[fix] v17 content close: fever at home, arrival harm, faster world build
+915	closed	2026-12-26T03:20:37Z	2026-12-25	claude/close-people	c3d70db259a19bf0e1caa5e703ef1cabbd2d533e	[fix] Close of the people group: where 18 merged cards meet
+914	closed	-	2026-12-25	claude/close-inst	47afb5fd69c12d12c4b94741447ab19fc3e173c5	[fix] Instruments group close: endings, troubles, regimes, loosened tests
+913	closed	2026-12-25T07:33:38Z	2026-12-25	claude/prompts-10	499fd3b01e7c78126ebb67948682839c9fdccc9a	PROMPTS/5, /6, /8: construe a writ, revoke a defier, take an offered peace
+912	closed	2026-12-25T06:09:15Z	2026-12-25	claude/gameplay-read	550b48a89c55ea60f04e0b72a4a426aa0d908aee	[design] Gameplay read: how Valoria plays today, seat by seat
+911	closed	-	2026-12-25	claude/close-war	68087c22c7531736e8e4921d3b2d9b1e63a3959e	[fix] War and army close: leave, occupation, prisoners; carries #894
+910	closed	2026-12-25T07:33:38Z	2026-12-25	claude/close-goods	3fb7d97e5ef7e74e502faa22769b8082aa4513f4	[fix] Goods, war and instruments closes in one, with #896 and #894
+909	open	-	2026-12-25	claude/goods-4	14e5c34a011823d00a3af93148d978a2050f9fac	[design] GOODS/4: craft is offered at a workshop
+908	closed	2026-12-25T07:33:38Z	2026-12-25	claude/courts	356e5d5432fe15b7260bb64c3a799c75836dbf89	COURTS/2 (part): be there to arrest or question; a warrant needs standing
+907	closed	2026-12-26T03:20:37Z	2026-12-25	claude/v18-war-1	11ab41f4506055ec62917a5146b0bb273a811712	[simulation] WAR/1 (v18): only the head of a faction declares war
+906	closed	2026-12-25T07:33:38Z	2026-12-25	claude/content-people	702b33e0197c3c5f9460b3110355adf9969d5ad4	[design] SEA-3: the Order's three empty seats
+905	closed	2026-12-25T06:19:53Z	2026-12-25	claude/v18-food-1	f320bad8a0986d6bbb5f722a2780dc308443710d	[simulation] FOOD/1: the realm makes the salt it eats
+904	closed	2026-12-25T06:19:43Z	2026-12-25	claude/v18-inst-1	667471d87d6e29534dfdfff5df08aab9f3d0a952	[fix] INST/1: corpus run survives a refused case build
+903	closed	2026-12-25T05:25:25Z	2026-12-25	claude/godot-supply	0f6a3a160dc4abba56ff171108ad11fe7a39836b	[godot] What Godot 4.7 supplies, by subsystem (proposal; held back)
+902	closed	2026-12-25T06:09:04Z	2026-12-25	claude/offer-4	4009f9809c5b2186edd615b3595aff71a60ef03d	[patch] OFFER/4: an errand's order names the place in need
+901	closed	2026-12-25T04:42:42Z	2026-12-25	claude/ecstatic-meitner-s2rpsu	e5f9d5e4bb8f960679050218d1a33fe895addffe	[editorial] Record of what failed to merge, and two rulings
+900	closed	2026-12-25T06:08:54Z	2026-12-25	claude/content-law	effd62f0bb4273ad2701ce49a6bfed35c0e5dc8c	[simulation] CLM-1: charters and decrees people hold
+899	closed	2026-12-25T07:33:38Z	2026-12-25	claude/content-draw	65043f7185abe6e1c276a9fa83b881df0fbcb2d3	[design] DRW-3: harm on arriving in broken ground
+898	closed	2026-12-25T06:08:43Z	2026-12-25	claude/notice-4	dbf5a4f194929ac708a5f314dbb8abe4839bdcc2	[simulation] NOTICE/4: a letter read on the way
+897	closed	2026-12-25T07:33:38Z	2026-12-25	claude/practical-ritchie-7aledm	72f4e4bd65e705f1b1fa73fb42f4af219b4a30e4	[infrastructure] CI: keep main runs, six season legs, always run unit tests
+896	closed	2026-12-25T07:33:38Z	2026-12-25	claude/refuse	1939a1109d4ab8dcf3d4c38f3823b2d3956c4c0b	[simulation] REFUSE/3 and /4: give only what is yours; a swap asks its holder
+895	closed	2026-12-25T03:49:53Z	2026-12-25	claude/ecstatic-meitner-s2rpsu	e850986db73488b31fc2866f764f859a4c79f7ba	[design] Record the season-time, content and verb proposals (PRs 769, 771, 773, 772)
+894	closed	2026-12-25T07:33:38Z	2026-12-25	claude/army	aa29a356705984741b120b2f978e15412fce155d	[fix] ARMY/3: the marshal's order is read, and falls back before a unit breaks
+893	open	-	2026-12-25	claude/fable-next-steps	3aee53aa03beb67f969645c1b5521aa72ee600ca	[design] Next steps toward the nine: the game as it runs (HOLD, PROPOSED)
+892	closed	2026-12-25T04:21:40Z	2026-12-25	claude/content-people	26556e33d927ab5f1cac1f16f9cc588eb531f0a4	[design] SEA-2: electors for the Church and Varfell heads
+891	closed	2026-12-25T04:21:25Z	2026-12-25	claude/content-draw	87cd655925b47c1347c7cd96b4a3cd593b9059ef	[design] DEC-3: the two sickness cards
+890	closed	2026-12-25T04:21:10Z	2026-12-25	claude/content-law	85281e02f6130b8f7696715cf34a12438aca4029	[simulation] CLM-2: what people remember
+889	closed	2026-12-25T02:51:11Z	2026-12-25	claude/premise-war	eea5cbc41e3c3f7d66fd0c13e6b55a11378bc99f	[fix] Make main green: the standing-ration test imports no module code
+888	closed	2026-12-25T02:37:42Z	2026-12-25	claude/premise-choice	2354e9832f0f6db41751184bc25640e1984f19db	[fix] CHOOSE/1: conferring on oneself scores no self-regard
+887	closed	2026-12-25T02:16:36Z	2026-12-25	claude/premise-days	4808f98439ee2a22fc5f6e07ca1e92cfc6d7f1e3	Days premise check: nobody negotiates with someone who is not there
+886	closed	2026-12-25T00:49:23Z	2026-12-25	claude/days-roads-5	a1ca80556fe2187e36e5749f7b3be866b0d59af3	[fix] test_rumour: the dead keep nothing they were told
+885	closed	2026-12-25T01:29:57Z	2026-12-24	claude/premise-orders	0c1ef926453c3d2e0ee08c1058275af181692537	[fix] Premise check: charges name an offence the fold will try
+884	closed	2026-12-25T01:29:42Z	2026-12-24	claude/premise-news	63f157d5c4e674a6a67bcb627acde422ac21b719	[fix] Premise checks on NEWS/NOTICE: a rally's point goes to the moved
+883	closed	2026-12-25T01:31:13Z	2026-12-24	claude/content-places-sit1b	483d32cd88d4601e8af496739110cfd8bb53ab44	[design] SIT-1 (b): each ruin is given its own ground
+882	closed	2026-12-25T01:30:58Z	2026-12-24	claude/army	6988c14298cafcb9698e307174db64ccda7287a8	[fix] ARMY/2: named discharge is banded; a half-success order keeps one field
+881	closed	2026-12-25T01:30:43Z	2026-12-24	claude/premise-world	d9acf873c086574ac625bcbf94d293ca1b90ef7f	[fix] Premise check of cards, places and people: a drought is a cause
+880	closed	2026-12-25T02:36:58Z	2026-12-24	claude/premise-war	ff50b322caced46b4b8e203a7f4fc2c45e68f47d	[fix] Premise check of the war mechanics: five corrections
+879	closed	2026-12-25T01:30:28Z	2026-12-24	claude/premise-hardship	43404c15fe007bb77c1fb2a19a504755a78f6583	[fix] A trouble with no place or people left ends and stays recorded
+878	closed	2026-12-25T01:30:12Z	2026-12-24	claude/premise-bonds	223c01742325ae4e58c76cb583f302e965d3f8b1	[fix] Premise check of the bond mechanics: two stale comments
+877	closed	2026-12-24T23:10:29Z	2026-12-24	claude/days-work	e865695778ab028cfe3ba4689219b90166a77a78	[design] M.D10: the plan and the player's calendar (DAYS-WORK/3)
+876	closed	2026-12-25T01:29:27Z	2026-12-24	claude/offer-7	53d2ae0b44e5ffac71eb69c2eb89ce8dd8db5277	[patch] OFFER/6: tell prefers what the hearer did not witness
+875	closed	2026-12-25T01:29:11Z	2026-12-24	claude/orders-3	d85fe9c00e056982f4d10214c76b3fb22c2f0fe4	[design] ORDERS/3: a failed defiance, and a reading that answers
+874	closed	2026-12-24T23:10:29Z	2026-12-24	claude/days-answer	53adc37ff18807471050164d154f7fe2aa5441ce	[simulation] M.D5: an order is obeyed, refused or put off
+873	closed	-	2026-12-24	claude/premise-offers	c274a2609a723820032d44af4e57d606b4681502	[fix] OFFER/1: a man found absent is named in no with-operand
+872	closed	2026-12-25T01:28:27Z	2026-12-24	claude/content-draw	ede89c6bd79645226f9317d7ff61e7894a77ead9	[design] DEC-2: the three weather cards
+871	closed	2026-12-24T21:36:23Z	2026-12-24	claude/days-roads-4	b7ec8b14cf1199433931e9e439cf7b131a7744d8	[fix] Two season tests read the history the days make
+870	closed	2026-12-24T21:50:05Z	2026-12-24	claude/days-work	1acf828f0ddfa189c83538f97e84738788313993	[infrastructure] M.D7: war by day (DAYS-WORK/2)
+869	closed	2026-12-25T02:37:11Z	2026-12-24	claude/accord	45a22732f318010021b6d60b35065d553376f512	[design] ACCORD: a treaty that counts as control (stacked on #852)
+868	closed	2026-12-24T21:36:23Z	2026-12-24	claude/days-answer	aaa52a7e4ccc3e5323948f1541e345f38d24edcb	[simulation] M.D9: a day about the place one is in
+867	closed	2026-12-25T00:37:34Z	2026-12-24	claude/spans-5	34c2453fdab83dd2e25ee65909bafc16aa918b78	[simulation] S8: the ending is counted, never rolled
+866	closed	2026-12-24T21:40:56Z	2026-12-24	claude/content-people	9d1b8c7b133fbc03c338c1375076c98c7255af2a	[design] AIM-1: an aim for the Praefectures
+865	closed	2026-12-25T00:37:36Z	2026-12-24	claude/spans-4	621f6e5fb7cd8d4c4b5e62665c4d118befb3c3be	[simulation] S5: regimes
+864	closed	2026-12-24T18:55:56Z	2026-12-24	claude/days-answer	5382ddfca86d11b6baef3fbbdc8003fc875d3a11	[simulation] M.D4: an office holder hears several callers in a day
+863	open	-	2026-12-24	claude/prompts-7a	53f721e35d37aeb6db117c8084d9131531a65821	PROMPTS/7a: a seat nobody is sworn to is a reason to retain
+862	closed	2026-12-25T02:37:26Z	2026-12-24	claude/content-law	4457d1a100da96349edec39777f32caaec347fd6	[simulation] DEC-1: the two old grievances
+861	closed	2026-12-24T21:36:23Z	2026-12-24	claude/days-roads-3	6bd1771f1bd199d0db86da09036a372a2a3edd92	[simulation] M.D6: courts by day (all but the adjourned day)
+860	closed	2026-12-24T21:40:24Z	2026-12-24	claude/content-places-map1	4612b7ac6e675aa42ea8dffa22a1d366d9434970	[design] MAP-1: three unpeopled ruins in the Southernmost
+859	closed	2026-12-25T00:30:18Z	2026-12-24	claude/content-places-plc4	96dd8730177d1b0bde942d99d19b5d7b032c8394	[design] PLC-4: named buildings for Himmelenger and Schoenland
+858	closed	2026-12-24T19:56:10Z	2026-12-24	claude/l2-contact-table	0dd269d3d70d528e6b526a445996245bba17dd61	[simulation] L2: re-measure the mass-battle contact table (H-1325)
+857	closed	2026-12-24T18:00:42Z	2026-12-24	claude/days-work	20c8acffc8aecc3db7695ccc23b1cf3b3b3f95d8	M.D8: long work holds a person for its days and lands on the last
+856	closed	2026-12-25T00:45:47Z	2026-12-24	claude/prompts-2	8b0ba12d92cf41c9ca1500a6c97c2a8f0af32443	PROMPTS/2: a question put to a person is a reason to answer
+855	closed	2026-12-24T19:55:36Z	2026-12-24	claude/spans-3	d4f813ce119f63d8a0dd5f5985ba8a82cf2f9b29	[simulation] S4: the one era rule
+854	closed	2026-12-24T21:40:12Z	2026-12-24	claude/prompts-1	e0bdad8477e83118a9ec04de75892d3afbfc13f1	PROMPTS/1: a fabric heard worn is a reason to restore it
+853	closed	2026-12-24T19:55:47Z	2026-12-24	claude/notice-3	cdba220d58af9be2d4af7819dfc3277c7adf8afa	[patch] NOTICE/3: a watch is no blindfold
+852	closed	2026-12-25T02:36:56Z	2026-12-24	claude/bonds-4	c58721b9fb72747d2087bfaa035490f9a7f09711	[design] BONDS/4: peace by letter or by envoy
+851	closed	2026-12-25T00:29:32Z	2026-12-24	claude/content-roy	7d8d4cc8d77c21be203f3571010414880a2df73e	[simulation] ROY-1: realm builds registry aims, claims, vacant seats
+850	closed	2026-12-24T19:55:58Z	2026-12-24	claude/orders-2	a9a29f0fa1e9a237e466a1bff558036b4bf8cf96	[design] ORDERS/2: seats go to persons
+849	closed	2026-12-25T00:29:44Z	2026-12-24	claude/content-places	cbcf767a3d927f20cad5c88d402776f720afcc87	[design] PLC-1: named buildings for the Crown settlements
+848	closed	2026-12-25T00:30:06Z	2026-12-24	claude/content-places-plc3	f578412a5d5957b90cdc46ff3f8bf94c6f4c044b	[design] PLC-3: named buildings for the Varfell settlements
+847	closed	2026-12-24T18:00:08Z	2026-12-24	claude/days-answer	52f3f5c6bbc3470eab7daf1080658eb1767f23ac	[simulation] M.D3: going to someone asks for their day
+846	closed	2026-12-24T18:00:08Z	2026-12-24	claude/days-roads-2	88a9f267bdde8a36a993eb9bdbdc41ad0a962a95	[simulation] M.D2: letters and orders that travel
+845	closed	2026-12-24T18:00:08Z	2026-12-24	claude/days-roads	b90748a019f3f1a22e0adbdeec0e4fda6ad23ce7	[simulation] M.D1: a journey takes the days of its road
+844	closed	2026-12-24T15:57:47Z	2026-12-24	claude/fix-main-checks	2f19aa7bbac4120de1849210cc22c53acc79e1c5	[fix] Re-export names.json so export_names --check passes
+843	closed	2026-12-25T00:29:55Z	2026-12-24	claude/content-places-plc2	15cd21d910b439769123b9eb18d3a08f42190f1e	[design] PLC-2: named buildings for the Hafenmark settlements
+842	closed	2026-12-24T21:40:36Z	2026-12-24	claude/content-places-sit1	f0af6f2414aa56f9b797871951cbf2a43a444b39	[design] SIT-1 (a): three settlements get the ground their description names
+841	closed	2026-12-24T17:44:35Z	2026-12-24	claude/inst-4	cfc4c61c6eec8cc56c3a34e0b55350b6a0b60810	[fix] INST-4: register rows H-1702 to H-1704 for three settings
+840	closed	2026-12-24T15:37:01Z	2026-12-24	claude/inst-5	6a173978f79ca3b898f9167e4bfbfd19ff6c9913	[patch] INST-5: work a believer's pool out once per deliberation
+839	closed	2026-12-24T21:39:50Z	2026-12-24	claude/courts	6453aa02d3555693e131736e36d4d7bb68ea4a8f	CRT-1 (part): a case names the offence its charge is
+838	closed	2026-12-24T19:56:33Z	2026-12-24	claude/offer-6	5226d1167cb9c7d73be61b111eb0a77d4a720a8f	[patch] OFFER/6: tell prefers fresh news; no tend on an empty store
+837	closed	2026-12-24T15:36:29Z	2026-12-24	claude/inst-2a	17a297800d0cc490da5e8fc7440fb8abcc923bd9	[fix] INST-2a: a lost roll's kinds are declared, not foreign
+836	closed	2026-12-24T19:56:21Z	2026-12-24	claude/offer-5	42626428f7af9f9a2bf07a4a058f47df941b48f6	[patch] OFFER/5: no speech with nothing to cite
+835	closed	2026-12-24T15:36:06Z	2026-12-24	claude/offer-3	7450f6a50a8bd7b81957d3e14a6b4df3082652d2	[patch] OFFER/3: release of kin only over a wrong (conceal held)
+834	closed	2026-12-24T15:35:55Z	2026-12-24	claude/offer-2	c0ae7ea3dcd9a21302bba8bd9c481e15dbd5e301	[patch] OFFER/2: open_case charges a wrong the judge holds
+833	closed	2026-12-24T15:35:43Z	2026-12-24	claude/offer	9257f64fb011a06e1a831e9c23a789727b84a31d	[patch] OFFER/1: no act on a man found absent; a levy asks the shortfall
+832	closed	2026-12-24T15:36:50Z	2026-12-24	claude/inst-3	85a66b0c32da6d79696e532b3aed9d1e2a8ed083	[fix] INST-3: print whether the beaten side leaves a fought field
+831	closed	2026-12-24T17:44:23Z	2026-12-24	claude/notice-2	46bb2e334cc3e23dc3a4c59efc2e59739f296916	[patch] NOTICE/2: a warrant is not an errand
+830	closed	2026-12-24T19:55:25Z	2026-12-24	claude/content-draw	297f5f597bc97cb0736ef9393c1f7155264580df	[design] DRW-2: what a card does, and the old grievance
+829	closed	2026-12-25T03:48:11Z	2026-12-24	claude/war-5	65040268a2b4036782589aa8519f68da6df34036	[simulation] WAR/5: a yielded captive is held at the nearest able seat
+828	closed	2026-12-24T12:36:15Z	2026-12-24	claude/fix-tests-works	1ad54947cb24a0dc652265c8b65e97e189154bd5	[fix] Repair the failing season tests in eight files
+827	closed	2026-12-25T03:48:09Z	2026-12-24	claude/refuse	149e5c3684fa74fb1d77dda85b3886f9b64af65f	[simulation] REFUSE/1 and /2, with WAR/5, #880, BONDS/4 and ACCORD merged in
+826	closed	2026-12-24T16:26:53Z	2026-12-24	claude/inst-2b	8a5ac2dbe1a5da9e1ccb6af018403fbdf521e151	[fix] INST-2b: split a lost roll out of aperture's neither
+825	closed	2026-12-24T15:36:18Z	2026-12-24	claude/inst-1	c8b40521571875800e39ea505374c2b9c8afebdc	[fix] INST-1: count the world's building apart from play
+824	closed	2026-12-24T17:44:47Z	2026-12-24	claude/goods-1	92ea259a18bff2fca32946946a44a4a5834354b0	[design] GOODS/1: work where you stand
+823	closed	2026-12-24T13:36:16Z	2026-12-24	claude/spans-2	e976fbdc7b2ab101bff1b44b9cfb396ad9b3da55	[simulation] S3d: when a trouble is over
+822	closed	2026-12-24T21:40:01Z	2026-12-24	claude/army	b77f05557975458964502452009b28115666174b	[fix] ARMY/1: units under the ceiling, armies raised to peace
+821	closed	2026-12-24T17:44:12Z	2026-12-24	claude/content-people	01533ed2302c02dd2f27488f7987c3fac6520493	[design] PEO-1: what is written about the 46 people
+820	closed	2026-12-24T13:21:37Z	2026-12-24	claude/bonds-3	bb5ce02309b7ee88bac6d2aaf8f304fd92dd0f20	[design] BONDS/3: no bond in absence (stacked on BONDS/2)
+819	closed	2026-12-24T13:21:23Z	2026-12-24	claude/bonds-2	fd06e9975346d40d0d13b6ce8ee82558fef9125a	[design] BONDS/2: four bond effects
+818	closed	2026-12-24T13:36:29Z	2026-12-24	claude/content-law	33276ffa47f8a9e762b8b14ea55cac094f9fd2ca	[simulation] LAW-2: the five order kinds
+817	closed	2026-12-24T14:17:11Z	2026-12-24	claude/fix-main-checks	da9613f805ff138a813bf0b4d2014791b018601c	[fix] Repair the failing checks on main outside the season lanes
+816	closed	2026-12-25T01:28:43Z	2026-12-24	claude/choose	4ffd1cafdf3043d9ef3e750e72152c8c21830830	[design] CHOOSE/1: liking scores only where it is a reason
+815	closed	2026-12-24T15:25:05Z	2026-12-24	claude/notice	92dcfb440f3907af45167e78d713efd9c5e44861	[patch] NOTICE/1: the person an act was done to draws no notice
+814	closed	2026-12-24T13:21:09Z	2026-12-24	claude/war-1	832fe271027bb5bbb8db323095d11916335b7459	[simulation] WAR/1: a spoken challenge stands; one reading of open
+813	closed	2026-12-26T21:02:47Z	2026-12-24	claude/days-spine	344be74df00b69b6e94c5e20cf128d003d3f7b3d	DAYS: the season in ninety days, with dates, journeys, letters and a calendar
+812	closed	2026-12-24T11:10:08Z	2026-12-24	claude/content-draw	dedef0e5868f21711b6186006860abed3a4386f6	[design] DRW-1: the season's card draw
+811	closed	2026-12-24T10:48:31Z	2026-12-24	claude/rea-1	82e32974d73fc2a8796a9c00a597a3f43e551850	[design] REA-1: a Church court reaches by whose land the accused is on
+810	closed	2026-12-24T10:49:01Z	2026-12-24	claude/goods-2	a654b37086f0f2346d659016cd5e660790a80d1f	[design] GOODS/2: a half measure still takes, and heals, one
+809	closed	2026-12-24T10:18:19Z	2026-12-24	claude/content-law	bcf79317b0e989e93fb85ba5f96be686366f856c	[simulation] LAW-1: the eleven offence rows
+808	closed	2026-12-24T09:56:41Z	2026-12-24	claude/bonds-1	b7bbf4bce304dd7a1264d4e19b4bd716f3eb91ba	[design] BONDS/1: a lost give, oblige or plot gets its own kind
+807	closed	2026-12-24T09:56:30Z	2026-12-24	claude/prompted	2b7562f30bd69619b23ec8810b4af81c22b6b9d1	v17 S2: each act records what prompted it
+806	closed	2026-12-24T09:07:35Z	2026-12-24	claude/fix-rally-test	b1e55b70a607fa1155eddbb5432087881e948ccb	[fix] FIX-1: rally test sets morale through its owner
+805	closed	2026-12-24T11:00:21Z	2026-12-24	claude/courts	e6fbf0db31a2c18c74d67ea670af5b11f80fff0e	COURTS/1: a sitting and a petition go to the right room
+804	closed	2026-12-24T09:27:57Z	2026-12-24	claude/war-2	11fa6accf536f5450902225ba2bd489a95023658	[simulation] WAR/2: occupation counts heads; a named front stays named
+803	closed	2026-12-24T09:27:48Z	2026-12-24	claude/fix-tests-people	484712ea6e50f49710ae1b0d1d5fa119860e3e76	[fix] Repair 18 season-test reds; boot/ builds armies without harness/
+802	closed	-	2026-12-24	claude/days-data	8ef189a7e4f5c9cab5ef0cfb4cd53266456e8327	[godot] M.B2: how each verb reaches, its days, if small (HELD for spine)
+801	closed	2026-12-25T06:19:14Z	2026-12-24	claude/nam-1	a3c1482671446fb2dcd8f1f0c6782ac12852757f	[design] NAM-1: names and heritage for people individuated in play
+800	closed	2026-12-24T08:45:03Z	2026-12-24	claude/spans	b44778b95da9623e8d98540530cb562ad655998c	[simulation] S3c: one reading of the troubles that stand
+799	closed	-	2026-12-24	claude/par-1	7b3112bc3227340b027b7771e83c1c3e8e19f6be	[design] PAR-1 (a): who sits in Parliament, read off the seats
+798	closed	2026-12-24T10:38:35Z	2026-12-24	claude/hardship	c6f868ebd8a22ec8a8cedd893e2bcf59d7e90035	[simulation] Hunger and dearth get a start and an end (v17 HARDSHIP/1)
+797	closed	2026-12-24T09:06:15Z	2026-12-24	claude/fix-tests-military	7b16184b7760a110ecaf0fa4464b5d8529c4a414	[fix] Repair 14 season-test failures in the military files
+796	closed	2026-12-24T09:06:08Z	2026-12-24	claude/l3-pass-conditions	7f330e0a1cf99b9062e34ac132bdfc923459649f	L3 follow-up: mark a tie score from a raised effort
+795	closed	2026-12-24T09:06:02Z	2026-12-24	claude/b1-split-scene-budget	066d9723e14740ce264581fbe9d77022bd82dea6	[simulation] Split scene_budget: season_laps is the number of passes
+794	closed	2026-12-24T09:27:39Z	2026-12-24	claude/news-4	9c9842825af1a8e416f11664f70a7d24f65bac10	[fix] NEWS/4: a won argument leaves its point
+793	closed	2026-12-24T13:20:56Z	2026-12-24	claude/l4-migrate-needs	5a4adeeb50e05113f4809eb5369eba3a443228c4	[simulation] Common people migrate only in need (hold the merge)
+792	closed	2026-12-24T09:05:55Z	2026-12-24	claude/x-content-schema-x1	c0fa08851b16559f6da01287f33f120fef8d581f	[infrastructure] X1, X2: content loader fields and agreed ids
+791	closed	2026-12-24T09:05:48Z	2026-12-24	claude/x-content-schema	23e667f569b68d11c718928486c195e4375b3a08	[infrastructure] X0: a data family may be fragment files
+790	closed	2026-12-24T07:41:24Z	2026-12-24	claude/orders-1	61f4c555d43f41f2f11d11b9f98840f3be68efa3	[fix] ORDERS/1: a dismissal misinforms nobody
+789	closed	2026-12-24T09:27:30Z	2026-12-24	claude/news-5	ebe21c8c3e9b7754e2cc36ee7ceb214336c7d349	[fix] NEWS/5: a lie met by what one already saw
+788	closed	2026-12-24T09:27:22Z	2026-12-24	claude/news-3	5389e1b75e801aec23afcd9817def4fb9bb34c6d	[fix] NEWS/3: an account names whom it concerns (W4)
+787	closed	2026-12-24T09:27:13Z	2026-12-24	claude/news-2	331d38e9b55fabaaecc139990431584a1f5bf0c1	[fix] NEWS/2: what is worth saying
+786	closed	2026-12-24T08:26:32Z	2026-12-24	claude/news-1	4d8c318e14fbec1464b20a75cc8f4be51b0357bd	[fix] NEWS/1: four small corrections (W5)
+785	closed	2026-12-24T07:28:57Z	2026-12-24	claude/l1-faster-season	a55e8fa233bf57506c3ae8dc4e7b18dd6ec563b1	[infrastructure] L1: re-derive the oracle pins after #783
+784	closed	2026-12-24T07:36:12Z	2026-12-24	claude/l3-pass-conditions	888af66a6a1709d2bbfc596e4209cc3865b47d88	L3: print top ties; read a field's stance write
+783	closed	2026-12-24T07:16:05Z	2026-12-24	claude/l1-faster-season	7d336c105de142ae73558ed389708ce8429a667d	[infrastructure] L1: a season runs 26-31% faster, same hashes
+782	closed	2026-12-24T15:35:32Z	2026-12-24	claude/l6-heir-pardon	1b0d4aa45d26d3bd7b368f48b282ed14e445db7c	L6: keep the heir's title; make pardon the seat's decision
+781	closed	2026-12-24T07:03:32Z	2026-12-24	claude/fix-tests-decision	a48e26599f535d8daa0e98947c80d7d069954d78	[fix] Season tests: repair 12 stale expectations; 5 need a ruling
+780	closed	2026-12-24T06:59:48Z	2026-12-24	claude/dth-1	08a4455fc4fb7e4ac718b1a3f124e533d1c44dd7	[simulation] DTH-1: failed harvest with thin grain stores
+779	closed	2026-12-24T06:46:11Z	2026-12-24	claude/l8-span-report	d73424fa3d252540d27fcb260da706583ff20596	[simulation] L8: read-only span report over the record
+778	closed	2026-12-24T20:37:46Z	2026-12-24	claude/l5-obedience	0bdaafcbb6d06c2747fbc42e9efc9a19bf065468	[design] Orders are obeyed or not by who sent them (hold the merge)
+777	closed	2026-12-24T17:44:00Z	2026-12-24	claude/l5-order-delivery	07a244caa30bbeb7c81c28cec64e99fd0ca729f4	[design] A warrant or charge reaches the person it names (hold the merge)
+776	closed	2026-12-24T06:27:34Z	2026-12-24	claude/fix-tests-knowledge	285dd72d2f9a8c50934ac3691d14cbc2829fb84e	[fix] Repair 14 season tests left stale by later season-loop changes
+775	closed	2026-12-26T21:02:47Z	2026-12-24	claude/arch-days	f38b486b21bc69278f6f4acd7a38e884e3f50c58	ARCH (M.A): Layer 1 text for a season counted in days
+774	closed	2026-12-25T03:31:40Z	2026-12-24	claude/ecstatic-meitner-s2rpsu	1eb4ac27656143c2a9a80180e255b92a76a134ac	[infrastructure] Coordination record; adopt workplan v17
+773	closed	2026-12-25T03:49:55Z	2026-12-24	claude/epic-allen-o75h44	d9834fa1723b6fa54981c0d03c395d7d2ffc0189	[design] Season rulings and proposal; time and wiring review of all 75 verbs
+772	closed	2026-12-25T03:49:55Z	2026-12-23	claude/friendly-cannon-gku8qu	562c3a57852485eef1e5585b906375c313d436b2	Proposal: making the season loop's verbs work in play
+771	closed	2026-12-25T03:49:55Z	2026-12-23	claude/hopeful-heisenberg-8v2k8d	79b578b13d31e44a2afb378ef92ac38883813287	[design] Proposal: missing content, event deck, order of work
+770	closed	2026-12-26T03:32:48Z	2026-12-23	claude/verb-premise-check	3fbfad1727703b5f374ec19842f6ca65c8645ae7	[simulation] Premise check of the season loop verbs
+769	closed	2026-12-25T03:49:55Z	2026-12-23	claude/quirky-davinci-5ti0g2	43c59d319f160a1db93b5ed5d23b38d5d891523c	[design] The season's time model: rulings, proposals, critique rule
+768	closed	-	2026-12-23	claude/bold-gauss-sswsdx	721dc9d59715164cf97257d504cef2c3e733756f	[design] Season time handoff; next-plan draft (not adopted)
+767	closed	2026-12-23T00:48:08Z	2026-12-23	claude/epic-archimedes-myqiqc	d12c1eb3a33a225c41642674a9e433261a9e08b4	[infrastructure] Handoff after THE COUNT; keep the 25 verb rows (ED-IN-0515)
+766	closed	2026-12-18T05:58:06Z	2026-12-18	claude/the-count	b15d24647d25e598e91e628cea08cdda678ba4c9	[simulation] THE COUNT: nine rows read at 191d1e9d, 3 of 9 met
+765	closed	-	2026-12-18	claude/s-r05-verb-proposal	729a849828895ca5e36d5ec48c24951c6f289110	[proposal, do not merge] S-R05.06 verb-row deletions (held for Jordan)
+764	closed	2026-12-18T00:41:26Z	2026-12-18	claude/s-r05-close	5b3a08a0fe641e76168cbdec118f59a45e374a50	[simulation] S-R05 close, PR A: deletions, R-05 readings (verb rows withheld)
+763	closed	2026-12-17T22:32:51Z	2026-12-17	claude/s-r01-close	cff493bdd7797f0a05e1200a1aa05396c5f8cc10	[simulation] S-R01 close: R-01 read, gathering and defiance deleted, slice deleted from plan v16
+762	closed	2026-12-17T22:17:32Z	2026-12-17	claude/s-r08-close	34020c529f4867c0238603d885e9becf336ae04a	[simulation] S-R08 close: R-08 read, slice deleted from plan v16
+761	closed	2026-12-17T21:26:28Z	2026-12-17	claude/s-r02-close	0cf10b4a11342282e35207994e4acc12e20ff5a4	[simulation] S-R02 close: R-02 read, no pin moved, slice deleted
+760	closed	2026-12-17T21:18:51Z	2026-12-17	claude/s-r06-close	f817070122869cfc68ed54dde25d17f7bdf333a6	[simulation] S-R06 close: R-06 read, slice deleted from plan
+759	closed	2026-12-17T20:37:26Z	2026-12-17	claude/s-r07-close	b12fabbe2b03da8c79469c26e63bc0f0fc339102	[simulation] S-R07 close: R-07 readings, pins, slice deleted
+758	closed	2026-12-17T20:33:12Z	2026-12-17	claude/s-r04-close	2a0ece0267ad153b35615e26fe6325d4c3b0caab	[simulation] S-R04 close: R-04 read, stopped rows recorded, slice deleted
+757	closed	2026-12-17T20:06:44Z	2026-12-17	claude/fix-armoff-wide-unit	27c73bd7beb2897c6a4e2a793241d4c5671b695f	[fix] a body wider than the field is laid deeper, not refused (H-1525)
+756	closed	2026-12-17T19:50:49Z	2026-12-17	claude/s-r03-close	2570536234960adb8ccad3e346162dd71620f573	[simulation] S-R03 closes: readings, conjuncts, pins, slice off the plan
+755	closed	2026-12-17T19:15:03Z	2026-12-17	claude/s-r09-close	2e3c42681f0295e87a37638613f1a2dd732713ce	[simulation] S-R09 close: R-09 read, pins re-recorded, slice deleted
+754	closed	2026-12-17T18:40:54Z	2026-12-17	claude/fix-decision-spread-played	11e3fa221fd398fbfbe608f7bd0178074668d1ce	[fix] decision_spread --decisions reads a quorum set, not the intersection (degenerated at R04.c7)
+753	closed	2026-12-17T17:55:30Z	2026-12-17	claude/storybar-remove-stamp	ff089d257d67658cad7dde6f1ad765e1c0883e02	[fix] storybar --remove stamps acts no chooser call returned (R04.c4/2 military_menu)
+752	closed	2026-12-17T16:22:29Z	2026-12-17	claude/r04-c3-pr3	d875e41b97151e04960878005bdcdead5bce4171	[simulation] R04.c3/3: the negotiation, instruments registry, order answers, citations, persuasion
+751	closed	2026-12-17T12:47:58Z	2026-12-17	claude/epic-archimedes-myqiqc	a73f3758e8fe93239c4fdf27f385fe5ad45f4d1b	[simulation] R04.c7 inquiry ends: 23 rows built (merged with main)
+750	closed	2026-12-17T13:28:57Z	2026-12-17	claude/mb-r04-c4-2	f0084ede8752ea530696ff0ab01a233b6beec358	[MB] R04.c4/2: armies and war (B22 rest, B23.13, S-R04.c4.01, AUD-L09b)
+749	closed	2026-12-17T12:37:57Z	2026-12-17	claude/r01-motion-pr2	2e5b33bf2f7456b92bff4532a8cab3bfca0a83bf	[simulation] R01.motion/2: strand lapse, body band, balance instrument, threads reader, defiance
+748	closed	2026-12-17T11:48:22Z	2026-12-17	claude/r01-era-pr3	ab31032a9c4c3ab97578e3d0708e6820f91f8f8c	[simulation] R01.era/3: cascade census, covenant clause, flow stamp on
+747	closed	2026-12-17T10:00:23Z	2026-12-17	claude/epic-archimedes-myqiqc	cb20d315b77c767e6565a01f88b5e453bece5c8a	[simulation] R04.c3/2: the carried petition, commitment and covenant draws, council count (merged with caps repair)
+746	closed	2026-12-17T10:00:24Z	2026-12-17	claude/r04-c3-pr2	920893f6778c5546b61984ede2c7b20304d22b89	[simulation] R04.c3/2: petition draw, commitment draw, covenant in force, licence route
+745	closed	2026-12-17T09:16:43Z	2026-12-17	claude/r04-c2d-2	ab79fa99241e6b179d196a71a16fbbad8b0080fb	[simulation] R04.c2d/2: B37.16 where the seat-holders live
+744	closed	2026-12-17T07:40:36Z	2026-12-17	claude/r09-mb-track-2	b46657f51dd9465e5ee2eb9b0dc85c324ba12369	[simulation] R09.mb/2: B19.67 readings, B19.68 the multiplier deleted (stale table, ruled)
+743	closed	2026-12-17T06:05:48Z	2026-12-17	claude/se-r04c6-pr2	25b7de426d12a64e696dd4b2bc9083f0f0391c94	[SE] R04.c6/2: the rest of R04.c6 (relief, cohorts, Church sites, move formation, B98 flips)
+742	closed	2026-12-17T03:15:51Z	2026-12-17	claude/epic-archimedes-myqiqc	3a11ff41c3d2bf232aa67c8de4f4d843795a208b	[fix] R04.c3/1 close: unwelcome_step and grievance_step ship on, the give act, the forgiveness lap
+741	closed	2026-12-17T02:11:57Z	2026-12-17	claude/epic-archimedes-myqiqc	f39aac45fc8952d4b1bcee42b60654601a0b452c	[design] Senior Jarl of the Western Highlands sits across the Varfell duchy
+740	closed	2026-12-17T01:02:19Z	2026-12-17	claude/r04-c3j-2	1cc2614b3c36e0b84eb49fbceac458d9844a9658	[simulation] R04.c3j/2: bench, warrant, confession, impeachment cost; seven rows stopped (H-1601)
+739	closed	2026-12-17T00:03:38Z	2026-12-17	claude/epic-archimedes-myqiqc	2d96e4ae3c354535fa97d582e9e6dc945329691e	[editorial] Record the historical-governance check on the provisional content rows
+738	closed	2026-12-17T00:54:51Z	2026-12-16	claude/r04-c1-2	199a019d5b2072cac3b095d46a0506aa5eb70960	[GO] R04.c1/2: the seat's era and recap surfaces (B38.74 to .77)
+737	closed	2026-12-16T23:04:54Z	2026-12-16	claude/provisional-content	2bd73aabb12283395a0d4f5f4e2249c7a3f640b3	[simulation] Provisional content pass: war, works, canon ages and succession, creed and goal stages (H-1641..H-1688)
+736	closed	2026-12-16T22:51:45Z	2026-12-16	claude/r08-in-2	02b245e3bce250b3ed084d3fd83f8c214037245f	[simulation] R08.in/2: a writ is answered once; rival_precedence hash; ceiling read
+735	closed	2026-12-17T00:44:43Z	2026-12-16	claude/r01-era-2	9d4e25c38591d360f7a2bf063ed50131b13a4768	[simulation] R01.era/2: an office reach, the flow instruments, the unaware field (B11F2.02-.09)
+734	closed	2026-12-16T23:20:10Z	2026-12-16	claude/v16-r01-motion-followup	149a854c905dd309fbe67b81f71b54a676298ca5	[fix] R01.motion follow-up: the gathering ships on (R-16)
+733	closed	2026-12-16T21:48:35Z	2026-12-16	claude/epic-archimedes-myqiqc	b3e9431296d9d5d39a429a25dda3120ee32ee501	[infrastructure] Reserve ids for the provisional content pass
+732	closed	2026-12-16T21:00:56Z	2026-12-16	claude/epic-archimedes-myqiqc	ff0a482a69d5683fb8f7824cb86c9f7c8b89bb6d	[editorial] Record the five delegated rulings (ED-IN-0504)
+731	closed	2026-12-16T19:33:20Z	2026-12-16	claude/r03-in-h1181-tier	9643146fd17ee7eb6f3b0224bf5a804f2f25f8eb	[fix] H-1181 is a tier-1 row (R03.in follow-up)
+730	closed	2026-12-16T19:06:32Z	2026-12-16	claude/r07-fi-party	d35a31f2dac3e8fc70f76676edc2a0aeeb79baa4	[R07.fi] the person an act is aimed at draws no notice
+729	closed	2026-12-16T18:56:52Z	2026-12-16	claude/r02ch-confliction	352e219167e6bdebba3e89af457d0585357ea4b6	[fix] R02.ch/2: delete confliction_weight (byte-equal)
+728	closed	2026-12-16T17:41:56Z	2026-12-16	claude/epic-archimedes-myqiqc	fc627768c4446c6daeed92a2641cc6b547cd2ae2	[simulation] Re-export season registries after #702's notice_arms text
+727	closed	2026-12-16T17:30:13Z	2026-12-16	claude/ledger-archive-1797434616	2188aafb4c3a496c3c41fbe7d33b83a085fe3f5b	[infrastructure] Archive 19 settled IN ledger ids (ED-IN-0245 criteria)
+726	closed	2026-12-16T17:32:51Z	2026-12-16	claude/t0-in-2	9582c6b666b672383737588ce9f028bb6e5012a5	[infrastructure] T0.in/2: reds placed, the register trim, rate over draws (B52.04, T0.03, T0.05)
+725	closed	2026-12-16T17:30:37Z	2026-12-16	claude/t0-obs-close	570730492a3cc9fa01d6800f85faf55cad3525b1	[fix] T0.obs close: follow-up fixes, H-1562, two reds on main
+724	closed	2026-12-16T17:35:11Z	2026-12-16	claude/r06-ch	f1d9d6b79b7db4369cb3aca6a8ed485621e0e189	[R06.ch] character: a person holds what he stands for and refuses what he holds wrong
+723	closed	2026-12-16T17:31:49Z	2026-12-16	claude/r09-engine-close	4295069139f12b1daa6f0f7beb5ecdd19101503b	[infrastructure] R09.engine close: kernel-vector exporter fixes and ratchet warrant
+722	closed	2026-12-17T11:46:45Z	2026-12-16	claude/t0mb-contact-goldens	b4717090a602c8457f39a7941218c20d5d6f1c1d	[infrastructure] T0.mb: contact table re-measure and field goldens (B52.05, B52.06)
+721	closed	2026-12-17T12:48:00Z	2026-12-16	claude/fi-r04-c7	1d0d3e424f666e10c6b25daf5e932026e0252a26	[simulation] R04.c7 inquiry ends: B26.01 to .10 built, 14 rows waiting
+720	closed	2026-12-16T20:42:40Z	2026-12-16	claude/ruling-record-179740329711942	6d00a6937b0bde8344888d2ba1cda2b6893579db	[infrastructure] Record Jordan's ruling on full closes and merge order (ED-IN-0502)
+719	closed	2026-12-16T17:31:40Z	2026-12-16	claude/r04-c3-ratchet	5a00145b5409f257b8473ff3fa28a11fa47fd833	[infrastructure] Warrant R04.c3/1's seven season_loop tests
+718	closed	2026-12-16T19:35:36Z	2026-12-16	claude/wr-r01-readers	9f2c773dddb8ae383e9d3282ace63c62e6c9c202	[simulation] R01.readers: the log read as an account (11 rows, hash EQUAL)
+717	closed	2026-12-17T07:14:28Z	2026-12-16	claude/track-r04-c5	84761ee9d0569d0412acdbf810aa9f8f67ebaa0b	R04.c5: the duel — a challenged man fights (built rows; B98.38 waits on T0.mb)
+716	closed	2026-12-16T21:53:11Z	2026-12-16	claude/v16-r01-motion-1	a0a65bd3bcfb61a8ad4c52432544e982ce86e0b5	[v16] R01.motion/1: the world moves when nobody acts (WR)
+715	closed	2026-12-17T02:22:24Z	2026-12-16	claude/r09-mb-track	d81431bf7a1421a7ec7733a0d3a4e9e76f17958d	[simulation] R09.mb: arc reader, shock trace, terrain gauge rows (B19.67-.69 wait on T0.mb)
+714	closed	2026-12-16T18:30:18Z	2026-12-16	claude/se-r04c6-pr1	65cfd8fb899dc45d0fdfc961355309916c82158b	[simulation] R04.c6/1: move, train, church sites, tension rows, grain spoil
+713	closed	2026-12-16T18:51:37Z	2026-12-16	claude/r04c1-1	8a4b64fe47a3bcdd718bcec5e83f5de43aa76bf7	[GO] R04.c1/1: the seat's contract half, GO.07e, the case runner (hash EQUAL)
+712	closed	2026-12-16T18:35:15Z	2026-12-16	claude/r03-in-v16	b6ffa053f2fe7a749d807a2e5e6734699a399abf	[simulation] R03.in: scenes go to what matters (B36.09, S-R03.01, S-R03.03)
+711	closed	2026-12-16T06:32:28Z	2026-12-16	claude/r04-c3-pr1	d07d975eb98d61c7df644797e4230b8665bc237f	[simulation] R04.c3/1: documents reach addressees, forgiveness drawn, lies reach the sitting
+710	closed	2026-12-16T19:20:11Z	2026-12-16	claude/r04-c4w	a812ba091f62f2c1177a156ae88e9e61f9cbbcdd	[R04.c4w] War and land: seats close with a seized place, seize_place, entry draw, leave, the retreat
+709	closed	2026-12-16T17:59:32Z	2026-12-16	claude/wr-r01-era-1	c72eaaddacaee8a24d3b62c0239e140706885781	[simulation] R01.era/1: seat holders known and told; the era and strand state (B38.04, .05, .57-.64)
+708	closed	2026-12-16T19:54:42Z	2026-12-16	claude/r05-del-1	39a4aa5bc0fa9c74ce510ac9766eedeada382b0a	[R05.del/1] Dead settings, fields, code and tools leave (S-R05.01 to .04, B98.46)
+707	closed	2026-12-16T19:25:45Z	2026-12-16	claude/r04-c2d-1	a5424fc09ae34be0b8e89b318fa6819a3fa53c5a	[simulation] R04.c2d/1: bodies — natural death, illness, mending (B37.01–.10, B37.19, B37p.04–.05)
+706	closed	2026-12-16T18:23:35Z	2026-12-16	claude/r08-in-1	c92944e0eb9fbee342bbe241bef91c403b5ff319	[simulation] R08.in/1: the slate repair (S-R08.01-.04, B51.17)
+705	closed	2026-12-16T06:30:50Z	2026-12-16	claude/t0-in-1	2de4329bd41e6cbaf395d62e313e7f885f81e1af	[infrastructure] T0.in/1: named reds, the one base pin re-record, hole ids (T0.06, B52.01, B52.02)
+704	closed	2026-12-16T17:56:01Z	2026-12-16	claude/fa-r04-c2	ae31d4ef2f5b944eedffdef6d87f97114f3ebfbd	[simulation] R04.c2: governance at a seat (lane FA, 16 rows, MOVER)
+703	closed	2026-12-16T17:47:59Z	2026-12-16	claude/track-r02ch	d9c74d78c44b76a010c75eb34dc8fdfa847abfe0	[simulation] R02.ch: scar arms and aim_gain ship on; confliction held back
+702	closed	2026-12-16T17:40:13Z	2026-12-16	claude/r07-fi	7d2538a350614e205f5931632347dafd371ab244	[R07.fi] tellers choose; B98.17 shipped, notice flips held
+701	closed	2026-12-16T17:51:40Z	2026-12-16	claude/r04c4-1	29abc9cd716a27cdc8620b954f08a19db40012a5	[simulation] R04.c4/1: march on a Field, raze on an occupied town, raze drawn (B22.28 to .31)
+700	closed	2026-12-16T17:43:45Z	2026-12-16	claude/sc-r04-c3j-1	bff2e4af394885ee70df782ba796f25f53afa23a	[R04.c3j/1] S-R04.c3.01 MATTER dockets a held petition; c3.06 read and reverted
+699	closed	2026-12-17T03:54:20Z	2026-12-16	claude/mb-r04-c5g	f14de804e7cbc3d28e9dfac951203048c9a4cfda	[MB] R04.c5g: the squad grid (B30.01 to B30.07)
+698	closed	2026-12-16T06:31:02Z	2026-12-16	claude/v16-t0-obs	19f586778a38ce959db4bedda3bae900c9c9a313	[simulation] T0.obs: the readers falsifiers count with, and the base reading (WR)
+697	closed	2026-12-16T06:30:56Z	2026-12-16	claude/r09-engine-draw-kernel-data	6afc085fb1fe4112e091a657e108504c23b1386f	[infrastructure] R09.engine: the draw kernel's vectors as data (GO.03, S-R09.01)
+696	closed	2026-12-16T18:05:46Z	2026-12-16	claude/track-r07-ch	7e223255e5af346b535420f4c9a0b056a0f6d829	[simulation] R07.ch: regard moves for reasons a reader can name
+695	closed	2026-12-16T00:53:53Z	2026-12-16	claude/epic-archimedes-myqiqc	33ff379b0c5d6012955700f7a001f670ab64a05e	[infrastructure] Claim the v16 tracks in the nine lane handoffs (ED-IN-0412)
+694	closed	2026-12-16T00:38:27Z	2026-12-16	claude/adopt-v16-1781560000	443f48be404d6322e0c554db229ddf3f4636562d	[design] Adopt workplan v16; retire v15 and the folded proposals (ED-IN-0412)
+693	closed	2026-12-15T11:42:22Z	2026-12-15	claude/v16-workplan-1781500000	bc68fdcf08266bc5c1bd3d02f1c42b646e52dd99	[design] v16: the definitive workplan by lane (verified, challenged, rewritten)
+692	closed	2026-12-15T04:44:06Z	2026-12-15	claude/critic-verdicts-17973072672326	f8a77dc33ee033270ecd930b5efd8865ed378619	[design] Critic verdicts on the 2026-12-15 code-audit findings
+691	closed	2026-12-15T04:05:32Z	2026-12-15	claude/blissful-pascal-2u3b39	63bd822284cc68d267b92761de571ff89d3437dc	[infrastructure] Allow ScheduleWakeup in settings.json deny list
+690	closed	2026-12-15T04:05:56Z	2026-12-15	claude/v16-integration-1781499000	3dcad24d788ff528aa3e7ed1c0702558811270b1	[design] v16: verification of the v15 premise check and the integrated workplan by lane (in progress)
+689	closed	2026-12-15T03:25:34Z	2026-12-15	claude/festive-einstein-uat05c	e6d56c4b4f1eca8e0bfaad78f060ad66b5883688	[design] v15 premise check, cross-system check and fold inputs
+688	closed	2026-12-15T03:19:36Z	2026-12-15	claude/eager-cannon-uir9dk	ea29319f844f13790335feb8eb29242771d579f0	[design] PC premise-check: resolution plan against workplan v15
+687	closed	2026-12-15T00:33:30Z	2026-12-15	claude/clever-bell-6xjwp5	d015c68592fb68eeec47725e0a4d11eb9a02b17c	[design] Premise check of social contests: proposal to fold into v15
+686	closed	2026-12-15T00:37:59Z	2026-12-15	claude/keen-keller-aqjb0w	b0459d0cbfe4bf4462cfcbfb083b4345b75db5b9	[design] MB: premise-check findings and a plan to fold into v15
+685	closed	2026-12-15T00:32:36Z	2026-12-15	claude/epic-albattani-i7lt0e	b93bd08e95a3e2497ce25f865a724222bf602ba6	[design] Premise check: arcs and decisions against workplan v15
+684	closed	2026-12-15T03:19:20Z	2026-12-15	claude/modest-allen-77i0oi	447d5ea81ebd278ae088aec66d9943e811e2740d	[design] Four-seed narrative findings and a resolution plan against v15
+683	closed	2026-12-15T00:32:59Z	2026-12-15	claude/modest-davinci-5dvxev	98808f727af03fbea2566905720c6316d0d7fe86	[design] Premise check: governance, offices, settlements (PROPOSED)
+682	closed	2026-12-15T00:59:49Z	2026-12-14	claude/eager-cannon-uir9dk	962e897e9191dc8ea02f5bcad9495814dfe343b6	[bugfix] arms ranks follow the measured fight order; close H-263, H-350
+681	closed	2026-12-14T23:46:01Z	2026-12-14	claude/gifted-ritchie-a9ssp6	21d5b940f050f631db60b0150fcd8b02e073b8bb	Adopt workplan v15 (nine parallel slices); retire v14; state-of-the-union audit
+680	closed	2026-12-14T23:50:50Z	2026-12-14	claude/sleepy-goldberg-u23709	0db32eb42ca58789f8e83f382e9a0044dc702348	[design] PC: character sheet, strategy-RPG battle sim, weapon and ability designers
+679	closed	2026-12-14T02:44:58Z	2026-12-14	claude/game-traditions-design-xb4yfa	cd031e2de66334689a16a52de10cc9f41cad7882	[design] PC: a suite of thirteen traditions built from weapon, skill, lever and ability
+678	closed	2026-12-14T02:13:20Z	2026-12-14	claude/confident-rubin-6vvgyn	fadb83235fbefc5c0258cf4443e14e68ccb129d5	[infrastructure] Add path-scoped Python style rule under .claude/rules
+677	closed	2026-12-14T02:59:43Z	2026-12-12	ccr-284562f7-4h043j	12c40c54e7bbb13d066f530b10fdb376e528cad6	[simulation] B25-fi-questioning: questioning, the word and the case file as drawn acts
+676	closed	2026-12-14T02:17:25Z	2026-12-12	claude/tau-repin-1797057343	ededce3d86db0c88db65b2525d5622bdf090e379	[simulation] choice_temperature 0.05 -> 0.1 and its re-pin (H-96)
+675	closed	2026-12-14T02:39:15Z	2026-12-12	claude/wizardly-cannon-tedaxt	57915d854a0d5f173fc33999a8ad765d8c6e3cd1	[simulation] Batch B27-sc-proceedings (in progress)
+674	closed	-	2026-12-12	claude/charming-cray-usibfv	3d94c9e380848c4fe7eef4f99cafb5c1b63ef27d	[infrastructure] Batch B25-fi-questioning (in progress)
+673	closed	2026-12-14T02:14:24Z	2026-12-12	claude/kind-pascal-4m8ztg	fc4d9dfe6f130cdad41e8acd4a25adee488f8efd	[MB] Batch B20-mb-orders (in progress)
+672	closed	2026-12-13T12:25:06Z	2026-12-12	claude/zen-ramanujan-vv649l	ab43f4037cdcecbb12083c8e5793600a917f5575	[simulation] Batch B49-chooser-movers (workplan v14, lane IN)
+671	closed	2026-12-12T06:35:23Z	2026-12-10	ccr-d051da05-jr2jlb	03c59c6373717e17740d9127d87969862f1ddbf1	[B12c] material verbs and the valley (SE+WR)
+670	closed	2026-12-09T00:54:52Z	2026-12-09	ccr-64c66a8b-xux0g4	478e9b0b3d83e71dd8f082e676280e1220477dfb	[skill] methodology-close: premise-check as new Phase 1; others 2-4
+669	closed	2026-12-07T04:52:23Z	2026-12-07	claude/b24a-gate-shas-179661867218909	312ab832a82984205523d40eb858c76acb61d418	[cleanup] B24a gates name the squash commit, 74fc1c032
+668	closed	2026-12-14T02:19:42Z	2026-12-07	ccr-94da3966-io517x	63c74e80e85b7a77e29e3d33500bdf5420ea38f8	[design] Strife triggers and era/regime/strife inputs: proposal head
+667	closed	2026-12-07T04:06:01Z	2026-12-07	ccr-0e39a149-qrf9ow	6a060894f3c60d6287b16eccb264ed967a8c662d	[infrastructure] B19 closed as is (ED-MB-0104): the batch gate reads as met; five positions stay unbuilt
+666	closed	2026-12-07T04:43:48Z	2026-12-07	ccr-bf1b9c06-mw4h4v	f960805a450617f07b60bd700cd2c9b77f0fa388	[simulation] Batch B24a-sc-outside-the-room: consent, appeal, authority and scope, the case file
+665	closed	2026-12-08T22:18:37Z	2026-12-07	ccr-e01e99c7-8l4pdi	16c3af71ee9c120701952740f6152c2f0eb46011	[PC] B42-pc-residue: personal-combat residue and the feud chain supply
+664	closed	2026-12-07T04:48:54Z	2026-12-07	ccr-975ff188-gonsr5	8cb25859c643e89712cbaa220925892edc1d2017	[fix] Batch B43-fa-governance-residue (B43.04 step 2a stays for B49)
+663	closed	2026-12-07T03:08:57Z	2026-12-06	ccr-0e39a149-qrf9ow	7bedaed7cb0aeb1608a78bce178b9fb484bd372e	[simulation] B19 partial: B19.72 to B19.75 (nominal grid ledger row, dead-name cuts, live-position reads)
+662	closed	2026-12-07T01:21:58Z	2026-12-06	ccr-38e2b577-c3h88s	ec4bd6f2a1aaf408cf849b0cb8b4b722721cbd77	[infrastructure] Batch B48-occasion-carrier (workplan v14, lane IN)
+661	closed	2026-12-06T09:47:26Z	2026-12-06	claude/serene-allen-dx8w3e	f07ff0847df50584d95169c40b8bb0c5190b0e45	[design] workplan v13: review amendments (ED-IN-0406)
+660	closed	2026-12-05T22:48:44Z	2026-12-05	claude/zealous-euler-lj0egu	13839fbd5a61e4e6a990930ecce53fbce597ac79	[infrastructure] adopt workplan v13 as the active plan (ED-IN-0406)
+659	closed	2026-12-02T19:41:24Z	2026-12-02	ccr-6ae0586b-g7v8qi	6fd25ffb90c717fc92c24eb709c2338659835af7	[fix] mass battle: the grid is nominal; contact and the stand arc read live positions
+658	closed	2026-12-02T19:40:19Z	2026-11-30	ccr-0f2d3078-a04ch2	30960d5bcada6add2ea4d2c00b9b30dfa1f8f225	[fix] cp_t03_08: re-record the realm tended count (40, 18) (B12b.44)
+657	closed	2026-11-30T08:39:49Z	2026-11-30	ccr-6ae0586b-g7v8qi	ee011ecc34e7787f675b18297b5a02b4d92ad2ca	[simulation] B19-mb-field-calibration: partial close (B19.01–B19.66, B19.70)
+656	closed	2026-11-29T01:40:58Z	2026-11-28	ccr-cb86fef8-pshzx5	2cb04bb4f7d78b5dde8c7e1d5835a313f222eea7	[fix] B21d merge: tensions card rows by id, two pins re-recorded
+655	closed	2026-11-28T22:27:33Z	2026-11-28	ccr-18e92535-nd469g	2010567670657eb116ca0174b8f274fa641aee1b	[simulation] Batch B12b-weather-arcs-population (remainder): the weather live, hunger binds, the Tensions receiver, the supply flip
+654	closed	2026-11-28T22:29:35Z	2026-11-28	ccr-cb86fef8-pshzx5	50bbe74407ddfd3b7d2a3e6a2b344d0a2fab3b42	[simulation] Batch B21d-fa-arc: the two clocks, the clock-marks instrument, the duty of office
+653	closed	2026-11-28T22:22:48Z	2026-11-28	ccr-3559a278-73g6dx	483b928c8694f41c79b8e6f9ff06f17bd05b5c18	[simulation] Batch B21c-fa-seats: ladders, election, nomination, deposition, the bench design
+652	closed	2026-11-28T03:35:24Z	2026-11-28	ccr-c5d60e15-i4j1xh	36cedddf45284b0dc9d44302ef3d276782fdad30	[simulation] B21b-fa-war re-open: B21b.28, B21b.30; B21b.29 STOPS IF
+651	closed	2026-11-27T16:16:50Z	2026-11-27	ccr-c5d60e15-i4j1xh	269086a7143720f373e025008993175cb87f79fc	[simulation] B21b-fa-war: the remainder (B21b.05–.26, .99); R-05.b gate FAILED
+650	closed	2026-11-27T17:05:08Z	2026-11-27	ccr-a4524dbb-tdzrcp	e68ea9e9c317e9c774c2582cf66e653d5d52e7ea	[simulation] Batch B18-pc-content: the starter inventory, the unarmed fighter, the slot interface, the carry rule and a secondary weapon
+649	closed	2026-11-27T16:10:11Z	2026-11-27	claude/trusting-davinci-7457pa	1b7a5bc84501e28f7175a5b76a9db518e57c71ad	[simulation] Batch B12b-weather-arcs-population (partial): the road, the tally, hunger, the weather's drawn form
+648	closed	2026-11-27T16:14:28Z	2026-11-27	ccr-8803c51d-dar6mi	5123005df2b3b6b70dec698dfc1c66ea49410564	[simulation] Batch B29-pc-custody: arrest on an addressed warrant, capture to the court
+647	closed	2026-11-28T01:05:10Z	2026-11-27	ccr-ca5eae81-b9g6ww	8054ff8a36b347ca292493815566960f1133295f	[simulation] B34-go-surface: the player's surface, the scene contract, the seat-news draw
+646	closed	2026-11-27T16:12:46Z	2026-11-27	ccr-b31194ca-1fznxf	4509903c202f89d72725fba3d99c654984d7fa5d	[simulation] B19a: the measured duel table and its exporter (EQUAL)
+645	closed	2026-11-27T01:24:09Z	2026-11-26	ccr-0a461ba3-emwwmh	65924f5b9881f85b2ddd316a35c7b282c07b5fd3	[fix] re-pick two seeded picks the keyed round moved (B16.99)
+644	closed	2026-11-26T23:25:53Z	2026-11-26	ccr-0a461ba3-emwwmh	c291756fff1141efcf26b3ff70c4ed4bb024061e	[fix] B16.99: the realm re-pinned on the tree after B24's merge
+643	closed	2026-11-27T01:48:43Z	2026-11-26	ccr-d3fb9cad-kc4k7p	d4a94216ca40d67a0dee04f9cd5758b919959a74	[infrastructure] Subsystem suites, deferred pins, slow-test cuts, march-cap fix
+642	closed	2026-11-26T22:35:00Z	2026-11-26	ccr-0a461ba3-emwwmh	03c518c3130a655f6bb234ef49374cef40d56420	[simulation] B16 boundary: the batch closes by the menu ruling and leaves the plan
+641	closed	2026-11-26T22:22:36Z	2026-11-26	ccr-781e222b-cc85qy	9a87f819fb26c72189d7d87d38bd78cf27b83116	[simulation] B24-sc-hearing: the social contest's played hearing, its evidence cycle, the kernel's retirement
+640	closed	2026-11-26T22:31:10Z	2026-11-26	ccr-0a461ba3-emwwmh	2c03ae48306cf6aadd3769291f8482be96a79a4d	[simulation] B16-pc-round, partial batch: the round as its own entry, the rename, the per-round key
+639	closed	2026-11-26T22:20:33Z	2026-11-26	ccr-d3fb9cad-kc4k7p	c7badfbb7b969e3e856c80618a5e1603b1aca1da	[infrastructure] Split season-tests rest shard into three legs
+638	closed	2026-11-26T00:31:11Z	2026-11-25	ccr-c9204b7a-3g4a4c	b0b091f9e377b3bd5ceead58e62d4b0d4d5d5b3f	[simulation] Batch B08-scene-order: a scene runs in its own order, rivals draw for precedence
+637	closed	2026-11-26T22:18:10Z	2026-11-25	ccr-c5d60e15-i4j1xh	87b8ef866956d68a5ac3772d868b0d33f1518fa2	[simulation] B21b-fa-war, partial: march cap, guards on, town plurality
+636	closed	2026-11-26T05:38:31Z	2026-11-25	ccr-1cfcb7f2-0ghkhn	e53c41790adfd47c451da12e9d534b0155d5aee1	[simulation] Batch B12a-world-motion-and-ground: the world moves, places are endowed, hunger and wear are drawn
+635	closed	2026-11-25T16:02:12Z	2026-11-25	ccr-b6014323-j6n7oi	6df6e2a108f09508a1fd6f80cd3331aa76f2445c	[simulation] Batch B11-fi-readers: referents, rumour, inquiry, scenarios
+634	closed	2026-11-25T07:43:28Z	2026-11-25	ccr-f66757b9-hwhkny	0568bf77f2b6085ed824cbbba167edae09214f1b	[simulation] B21 FA governance: seats, drawn verbs, command basis
+633	closed	2026-11-25T08:25:50Z	2026-11-25	ccr-ee48dc77-bm33n5	82fd8f1fd3ff54d41aa3f77e9122771b0ee1a7f9	[simulation] B24p-sc-proceeding: the social contest as V2 states it
+632	closed	2026-11-25T02:13:01Z	2026-11-24	ccr-09daf20d-ml7xe6	cd9a500eda6884829d795c02f25e383276b69e83	[simulation] Batch B15-pc-calibration: the fight's calibration, one re-record
+631	closed	2026-11-25T02:18:00Z	2026-11-23	ccr-444807cd-9ia37e	79b9fb3382169c9df5e5fe11956f8d3c68af81c0	[simulation] BA1-cast-content close: the manner rows held back, Phases 1 to 3, the expunge
+630	closed	2026-11-23T22:09:39Z	2026-11-23	ccr-444807cd-9ia37e	06fd2f79c983e4b77dd691e75dad85ef13037453	[simulation] Batch BA1-cast-content: the cast's authored values, the signatures mode, the re-pin
+629	closed	2026-11-23T14:33:44Z	2026-11-23	ccr-5330731e-lg9to5	b7baa674b0fa397cd98c5356a56063a75e8f4c8d	[simulation] Batch B10-character: regard, scar, crisis, refusal, temper, aim, risk, voices, manner, self-knowledge
+628	closed	2026-11-23T07:26:43Z	2026-11-23	claude/sleepy-bohr-2lmusz	221e590a63845ec0cb99965f832524c0687a2370	[infrastructure] Workplan v12: parallel sets inside batches, mover sets, suite markers
+627	closed	2026-11-23T01:01:17Z	2026-11-22	ccr-b2415a6a-w6y4f1	43d4e39808839bad4815e07a2bc75e808af127d6	[skill] close speed and test economy: lanes, carried reds, one suite, a ratchet against accretion
+626	closed	2026-11-22T03:44:54Z	2026-11-21	claude/inspiring-galileo-xyr0n9	22109e0b9a3276ca8793bf82c1bb833614e70a55	[infrastructure] Workplan v12 batch B09-memory (B09.01 to B09.22, B09.99)
+625	closed	2026-11-21T04:24:45Z	2026-11-21	claude/lucid-bardeen-17i1uo	82c3a35dddf8af7ff42669c091c9324e27d35c2e	Fix: B07's FORK row cites no ED id pattern
+624	closed	2026-11-21T04:23:11Z	2026-11-21	claude/lucid-bardeen-17i1uo	7488a190c39352b4919f64d922e7766806bc0b73	B07 boundary: B07 leaves the plan; gates pin the merge sha
+623	closed	2026-11-21T04:19:12Z	2026-11-21	claude/lucid-bardeen-17i1uo	864120e12699d38c9f4b320eabf3119d7f1d6ebb	B07-task-draw: the task draw is on; R-09.a and R-09.d read
+622	closed	2026-11-21T00:51:01Z	2026-11-20	ccr-77c561ab-sxt9du	21b2cb2149bfa70d5b93f09dbe025649b32268b9	[infrastructure] B17-mb-scale: one scale, a typed field outcome, the troop file
+621	closed	2026-11-20T02:28:17Z	2026-11-19	claude/lucid-bardeen-17i1uo	55ae9afc475091399f2fd836eccff00725a2ad80	[infrastructure] B06 close: merged-tree re-pin, B06 leaves the plan
+620	closed	2026-11-19T21:51:25Z	2026-11-19	ccr-77c561ab-sxt9du	be49bf2051efa2eeb65a3053b2f655b2492a92be	[infrastructure] B14-pc-outcome close: Phase 3, the boundary, the plan file expunged
+619	closed	2026-11-19T06:53:29Z	2026-11-18	ccr-77c561ab-sxt9du	ef3955bdfa4b0cad42ea2a41630d0178eb29f18d	[infrastructure] B14-pc-outcome: the combat outcome the season reads, built out
+618	closed	2026-11-19T22:19:25Z	2026-11-18	claude/lucid-bardeen-17i1uo	0a16a56977a8808d2965b06a93a3e1145b318667	[infrastructure] B06-keyed-draw: one draw owner, one float contract, one re-pin
+617	closed	2026-11-18T18:42:09Z	2026-11-18	claude/lucid-bardeen-17i1uo	f628cbf3aa1826dd6217d17210b2e9fe2689b3f2	[infrastructure] B05-one-roll: one roll, one obstacle form, one pool rule
+616	closed	2026-11-18T02:24:59Z	2026-11-17	ccr-b6777216-ysygt3	41c1858bbd508dca5120e0a6f3da33e69ee30df3	[editorial] Repair pointers found by the CLAUDE.md / layers audit
+615	closed	2026-11-18T02:03:03Z	2026-11-17	claude/lucid-bardeen-17i1uo	4328df23c64333ea3ecaf22f9233bad14c081e72	[infrastructure] B04-capability-home: one skill roster, its uses as data
+614	closed	2026-11-17T04:50:59Z	2026-11-17	ccr-ef587cd0-nbwjff	12c3ff86317f121eec937e65704312f5c65a1f98	[design] SC V2 stress-test fixes: cut-first pass, re-tested
+613	closed	2026-11-17T01:49:58Z	2026-11-17	ccr-8a1ec576-5gnc31	6e3954e38f4240ed39c8205a144c147168b1d3f1	[infrastructure] B13-pc-package: personal combat is a package; the path seam is gone
+612	closed	2026-11-17T01:43:15Z	2026-11-17	claude/happy-shannon-xweegz	03d90349a401d6b1b53680e2715fa123207e32e0	[infrastructure] B16M-mb-engine-words: the battle engine's names (Army, Unit, disordered, max_ticks)
+611	closed	2026-11-16T19:33:44Z	2026-11-16	ccr-ef587cd0-nbwjff	4094e7de59a9c2538a749453ebb6294a49204a15	[design] B24p workplan folded to SC redesign V2
+610	closed	2026-11-16T04:32:41Z	2026-11-15	ccr-8a1ec576-5gnc31	9745bd315880da729bf57ac144bcdbf0b5855a57	[infrastructure] B16L-mb-words: the army's season-facing names (units, standing_order, posture)
+609	closed	2026-11-15T21:16:02Z	2026-11-15	ccr-8a1ec576-5gnc31	e8ec86d0a7194d864a935f67887e6d065558893c	[infrastructure] B03g-go-early-landings: four port checks landed early
+608	closed	2026-11-16T09:17:48Z	2026-11-15	ccr-ef587cd0-nbwjff	a7e223f02feb4e20f089e7bfa8f5e23c38288005	[design] SC redesign: logic breaks fixed, conflicts resolved, R12 built; v2 proposed
+607	closed	-	2026-11-15	exec/v12-b00-b03	ae2579aaef056cc548205ab6821bb91640925aba	[infrastructure] workplan v12 execution: B00, B01, B01a closed; B02 in flight
+606	closed	2026-11-15T18:49:49Z	2026-11-15	ccr-8a1ec576-5gnc31	0d5bf6aa0655ab1abfc88442c0343ea1cf880bc2	[cleanup] B03-hygiene: dead code, one owner per fact, contract rows
+605	closed	2026-11-15T05:46:08Z	2026-11-15	ccr-8a1ec576-5gnc31	59f2583f53e1d002d311d33a4b7f846f5ed9c20a	[infrastructure] adopt workplan v12; retire v11 (ED-IN-0362)
+604	closed	2026-11-15T01:10:21Z	2026-11-13	exec/v12-b00-b03	f98e73255d861c02ec9d1ebf71b58abfd82de3a8	[infrastructure] B00.01: allocate every batch's ED block and hole-register block, land next_free first [skip ci]
+603	closed	2026-11-12T06:48:54Z	2026-11-12	ccr-c077c758-i2vkdv	5ec13107bb3a991f4d329516ecefdc7c02d32b25	[skill] methodology-execute: plan all agent assignments at batch open
+602	closed	2026-11-13T05:36:08Z	2026-11-12	ccr-62958c70-0kjhsw	67176cd0ecd339505250882b1a3515790865c766	[design] Subsystem audit suite and workplan v12 (proposal), with Layer 1 amendments A-97..A-116
+601	closed	2026-11-10T23:22:17Z	2026-11-10	claude/modest-archimedes-rkegxw-combat	63fda3737f88abd9f657fc87174778842b536ca0	[cleanup] efficiency pass over personal combat (modules/combat)
+600	closed	2026-12-09T02:29:51Z	2026-11-10	claude/bold-lamport-kgjif8	3b4aee8083095cfc453adedf86f849b6f43d7c10	[design] PC: tradition kits, traditions as jobs with a board, esoteric concepts mapped to levers
+599	closed	2026-11-10T20:38:57Z	2026-11-10	claude/modest-archimedes-rkegxw	7a6b78e68fbcfbe884bf9cc88c92867b247a2a02	[cleanup] efficiency pass over engine/season and modules
+598	closed	2026-11-09T00:14:41Z	2026-11-08	ccr-bd870f3e-83xa1f	59d09725321c29182aa9c21394160b4fefb997a9	[simulation] B10-12: mass battle (T04 items, CR-24, MB-07r; CR-12 design)
+597	closed	2026-11-08T21:54:51Z	2026-11-08	ccr-775822b0-bwzxng	9c485f69275a572acdae43de84c468e33d391206	[design] correct drifted citations in the flow-conditioning plan
+596	closed	2026-11-08T23:04:48Z	2026-11-08	ccr-9db7a7ce-4uy52a	669cb16eaca9f6bb43928b6f28f8f492d72c65ce	[design] Record rulings ED-IN-0353..0357; file the critique report
+595	closed	2026-11-08T19:25:07Z	2026-11-08	ccr-775822b0-bwzxng	67c9a892f3034ed32e0d2a07369d2b9574111705	[design] flow-conditioning plan, ED-IN-0352, canon T9/T4-T13 fix
+594	closed	2026-11-08T07:29:53Z	2026-11-08	ccr-bd870f3e-83xa1f	afba3488374d01787777a8e5bf22896744a60a4f	[simulation] B10-13: social contest and proceedings (CR-96, CP-T05-02/-03, SC-04, CR-55/-56, CR-34, CR-27, CR-31; SC-02 design)
+593	closed	2026-11-08T03:45:04Z	2026-11-08	claude/workplan-v11-build-optimization-h7tfte	e61ec85c9b4cf5a7b479e9738e348d0bd2184b57	[editorial] workplan v11: literal readings and pins now read P16
+592	closed	2026-11-08T03:38:51Z	2026-11-08	claude/workplan-v11-build-optimization-h7tfte	0e7343c67a6898e01ff6bfa306fe0e866518b2a8	[editorial] workplan v11: P16 build economy for unbuilt batches
+591	closed	2026-11-08T03:17:19Z	2026-11-08	ccr-e2df41cb-hk3892	02f034da976ac958c571685aac81b4f7c88ac6e3	[editorial] Hole register: mass battle premise-check findings
+590	closed	2026-11-08T03:04:32Z	2026-11-08	ccr-a68e30b5-6vwvdw	10bd63ee15910ebabb2487be7f50737f715e26b1	[editorial] File factions premise-check findings in the hole register
+589	closed	2026-11-08T02:49:19Z	2026-11-08	ccr-e0f1a5da-xgnvta	95b595d4632d3c6aa91d9423fdf2fcc851ba1c59	[simulation] hole register: combat premise-check stress pass
+588	closed	2026-11-08T02:35:23Z	2026-11-08	ccr-b182677b-i5wiu1	11185886cc7862bea8b921fd60e39e75e8a6907f	[editorial] Hole register: H-346 always-refused acts, H-347 forge
+587	closed	2026-11-07T20:01:49Z	2026-11-07	ccr-dffb3bf1-0exkym	a2226a4a108d7e114543d81200cba929f86f90e8	[skill] Execute #583: efficiency pass; claim-review takes the method
+586	closed	2026-11-07T20:01:03Z	2026-11-07	ccr-6c82ac30-bmifse	24af070a9c5d2a000b9022b5e8036299d6df4019	[simulation] hole register: 36 measured fieldwork gaps, H-310..H-345
+585	closed	2026-11-07T19:57:22Z	2026-11-07	ccr-2782d71d-c65t0y	f3b0d2892a705654247a39d9330e39f12d980f54	[design] hole register: 21 gaps from the governance/settlement premise-check
+584	closed	2026-11-07T19:49:06Z	2026-11-07	ccr-9207f975-dylpas	860f203cf56a0b573bc847a304ca871a898ea61e	[simulation] hole register: Proceedings premise-check, H-276..H-288
+583	closed	2026-11-07T19:55:39Z	2026-11-07	ccr-dffb3bf1-0exkym	8279bc5687b5e7a903646f8d0869b295394794cd	[skill] Propose a fixed standard and end point for efficient-coding-review
+582	closed	2026-11-08T01:45:05Z	2026-11-07	ccr-bd870f3e-83xa1f	dd413afae49d3dc8743d947b7ac959104c734210	[simulation] B10-11b: personal combat, the attribute rulings (PC-06 K-1, PC-18 to PC-20) and PC-22's design
+581	closed	2026-11-07T19:06:00Z	2026-11-07	ccr-bd870f3e-83xa1f	c3ba955f63e507b05c45be6e242b09ce084e17cc	[simulation] B11-S5: CR-79, the credit term at WITNESS (regime_gain 0.5, a declared mover)
+580	closed	2026-11-07T14:51:16Z	2026-11-07	ccr-bd870f3e-83xa1f	e264a7da4bcaf8dc460a0f7f1ba5bbc7a7fe1cff	[simulation] B11-S4: CR-78, the stamp of a held flow's stakes (built, flipped on)
+579	closed	2026-11-07T04:59:38Z	2026-11-07	ccr-bd870f3e-83xa1f	0d5ec4e9ee40c1ab224179d6e40511822405bdb5	[simulation] B10-11 close three: /simplify, Phase 3, suite reds, expunge
+578	closed	2026-11-07T05:10:25Z	2026-11-07	ccr-03d7614c-fs9suv	68147a8911ec4d8fbcdfafe07fac33c46a1bd5dc	[skill] premise-check: run a premise sentence against its plain meaning
+577	closed	2026-11-07T03:24:13Z	2026-11-06	ccr-bd870f3e-83xa1f	a07f4520f5ff8377d22bb7bf1c749f57a7aa93ca	[simulation] CP-T03-03: the kit reaches the fight
+576	closed	2026-11-06T22:40:03Z	2026-11-06	ccr-bd870f3e-83xa1f	d507b270d5c05b27963f414914279e1f100863fc	[simulation] B11-S3 residue: CR-76, the study's 16 links and the leave-and-rejoin profile
+575	closed	2026-11-06T21:18:38Z	2026-11-06	claude/content-parameters-docket-r0p6s5	80c01aa66f1f2fbd8e2834ac431677dc72042cc5	[design] Docket content-entry sheets: one row per entity, columns = parameters
+574	closed	2026-11-06T21:00:03Z	2026-11-06	ccr-bd870f3e-83xa1f	a8cd7d083ade9d62f5f5dbc59b0c70defa3fc1da	[simulation] B11-S3: CR-75 to CR-77, the strife kind list and the two readings
+573	closed	2026-11-06T17:57:59Z	2026-11-06	ccr-bd870f3e-83xa1f	4e5353e67ce296ea257a3eea7605fd7708a246cc	[simulation] B11-S3: the strife kind list, the world reading, the person reading
+572	closed	2026-11-06T17:12:39Z	2026-11-06	ccr-bd870f3e-83xa1f	3488c9cbd870788fed5b934bf121f5078db7e39e	[simulation] B11-S2: CR-71, why the routed strife codes stay unseen
+571	closed	2026-11-06T18:42:43Z	2026-11-06	ccr-e9a8d3cc-rdaotb	44059d642f2a419038ea4df558968b1a17cb2a1c	[simulation] B10-11 close two: capture, duel terms and the yield, violence made exceptional
+570	closed	2026-11-06T08:57:08Z	2026-11-06	ccr-e9a8d3cc-rdaotb	d8c68e897ca09c816a26ca86bb158f090d6bd4e4	[simulation] B10-11 close one: CP-T03-01 cohorts never fight, CP-T03-05 fight_estimate
+569	closed	2026-11-06T08:58:00Z	2026-11-06	ccr-1fd24b41-n5s6qk	35a872fa9948fec5d53b7916306b6dc9a9c415f3	[skill] Stop inside a card needs a named risk; CI is not a required check
+568	closed	2026-11-06T05:01:02Z	2026-11-06	ccr-e9a8d3cc-rdaotb	892db35562309b3040c150cc3b80eed069433b4e	[fix] B10-10b close six: PC-17, the generic levers and the tempo log-edge
+567	closed	2026-11-06T02:44:19Z	2026-11-06	ccr-e9a8d3cc-rdaotb	67ad01fb1a895d9a7d94d08d86c90e2b24dad1b0	[cleanup] B10-10b close five: PC-16, stale registries and comments
+566	closed	2026-11-06T02:13:50Z	2026-11-06	ccr-e9a8d3cc-rdaotb	4f62032706984c275a0b7e20b1d3a763e0636a61	[simulation] B10-10b close four: PC-14, PC-15
+565	closed	2026-11-06T00:47:26Z	2026-11-05	ccr-e9a8d3cc-rdaotb	076e1829e2aa07c5701ff8c1a108b15d65984913	[simulation] B10-10b close three: PC-13, the combat trace is complete
+564	closed	2026-11-05T23:28:02Z	2026-11-05	ccr-e9a8d3cc-rdaotb	52219e85c43d2de6ca4586467135b2c8784eb54f	[simulation] B10-10b close two: PC-12, the v30 combat owner leaves
+563	closed	2026-11-05T20:27:43Z	2026-11-05	ccr-e9a8d3cc-rdaotb	22f76e40c179b3c820a4384e8a5fd80f7c37fe03	[simulation] B10-10b close one: PC-11, the fingerprint control and combat's dead code
+562	closed	2026-11-05T11:04:19Z	2026-11-05	ccr-4701be86-aps9po	aaa88173fd9cd6a8127616ba56f87e5c83e5cf83	[skill] methodology-execute: accretion pass in BATCH-CLOSE
+561	closed	2026-11-05T07:21:27Z	2026-11-05	ccr-4701be86-aps9po	2a5839e8d3f08c555b793dbd74a0d5ff40a16c88	[skill] methodology-close: off-the-happy-path row in Phase 3
+560	closed	2026-11-05T07:22:38Z	2026-11-05	ccr-af6cebc0-o9fvpp	23304ca1ae68a2c72c7acc41e17febedcaed2385	[design] Verb to attribute map for the ten attributes (ED-IN-0328)
+559	closed	2026-11-05T15:42:07Z	2026-11-05	ccr-e9a8d3cc-rdaotb	9a636ccece86fe802dedcc12e809b531b9d39f66	[simulation] B10-10: scale builds (closed)
+558	closed	2026-11-05T05:16:37Z	2026-11-04	ccr-e9a8d3cc-rdaotb	be638da812f8756a98a072b21074008f964c4ab3	[simulation] B10-09 close two: acquaintances, retained ledgers, computed establish, believed odds (closed)
+557	closed	2026-11-04T19:54:28Z	2026-11-04	ccr-e9a8d3cc-rdaotb	55b7543fc1b17829903679fe0a52dda19275930f	[cleanup] B10-09 close one boundary: eight built rows leave the plan
+556	closed	2026-11-04T19:45:51Z	2026-11-04	ccr-1aed0ee9-ucqa1f	52130befd0484a6e5a83fd4f6c157776709fe1bb	[design] v11: march casus belli, four-season strife testing, guards (ED-IN-0317)
+555	closed	2026-11-04T19:03:47Z	2026-11-04	ccr-1aed0ee9-ucqa1f	be75a27b8a5a568b90943d9b5381d5bb4b131af7	[design] Workplan v11 (successor to v10); strife master and kind list ratified
+554	closed	2026-11-04T04:52:25Z	2026-11-04	ccr-1aed0ee9-ucqa1f	d1836156ed6893bba350648ae6be4f65b020d97a	[simulation] S1r: strife instrument residue, terminal routes, duel and foreign-field signatures
+553	closed	2026-11-04T03:49:38Z	2026-11-04	ccr-1aed0ee9-ucqa1f	d02ef8dbc6ba355ff0c72845d239494a91ffcdba	[simulation] Strife instrument (side-aware), strife-flows master design, and foreign=True default (ED-IN-0310)
+552	closed	2026-11-04T18:32:03Z	2026-11-04	ccr-aac9ee3a-2p2plr	4bac1a7733b3c74f62c0255eb9dbef5639533778	[simulation] Season loop and suite speed: tenure diff, worksteal, one corpus pass
+551	closed	2026-11-04T00:22:41Z	2026-11-04	claude/content-parameters-docket-r0p6s5	fce8d48f6c33b41116a34b706084aeaf5f25044a	[design] Content parameters docket: master and eleven chapters
+550	closed	2026-11-04T04:13:34Z	2026-11-02	ccr-b654d284-0r5pky	ad266bbe4b7601aacfe0dd36cc78a9cf14daee65	[design] Fold the story-telling proposals into workplan v10 (ED-IN-0309)
+549	closed	2026-11-02T07:50:54Z	2026-11-02	worktree-agent-a93fa82a96805be18	671c9699f3ca84632018ec06e29df40f087b0685	[simulation] B10-09 close one: BATCH-CLOSE done, CP-T02-05 reverted
+548	closed	2026-11-02T20:16:23Z	2026-11-02	ccr-517c6f8d-9n8dfu	dde77e5269fff301df98e3a0a344e384626e85f5	[fix] v10 plan reconciliation; realm hash identical on Python 3.11 and 3.13; faster tests
+547	closed	2026-11-02T01:14:16Z	2026-11-02	ccr-b7eb1362-ak1icz	1b2c46a589d880a17b35a29f0b3d417ccdd6bcb3	[design] Old decks and Goldenfurt template rewritten into engine form
+546	closed	2026-11-02T01:13:19Z	2026-11-02	ccr-3f4f9c88-6ls3mq	7bc1bf41d3bfbdc64a465adc5b818532d42c8b6b	[design] Ratify the social-contest build-all fold into workplan v10 (CR-55 to CR-67, B10-18c)
+545	closed	2026-11-02T00:01:27Z	2026-11-01	ccr-3f4f9c88-6ls3mq	4cd6e011b2da1de65550d332e48e958c443afc56	[design] Social contest companion: all-directions pass and patch
+544	closed	2026-11-01T23:08:43Z	2026-11-01	ccr-674f4657-5f1saw	a78332f656bafd95e6a829ef549446c9d44da526	[design] v10 fold: personal combat's own debt as B10-10b, PC-11 to PC-17
+543	closed	2026-11-01T22:57:41Z	2026-11-01	ccr-3f4f9c88-6ls3mq	8395b7ade011b270b5ebaab5e8372ef32b97bd0b	[design] Social contest: matters, standpoints and the season fold
+542	closed	2026-11-01T20:05:52Z	2026-11-01	claude/youthful-cannon-tq93em	b835a75c3547964f7862766598cfcde6efc56bbc	[design] Social contest: proposal 4 (authority-staged), critic's pass, revised recommendation
+541	closed	2026-11-01T07:30:28Z	2026-11-01	ccr-d1dd1c98-5uelhh	829ef71b1b2b538ed40b037f4452d168a8ac63f3	[simulation] B10-08: dice, one faculty, one odds function, one ceiling (closed)
+540	closed	2026-11-02T00:07:07Z	2026-11-01	ccr-55a490b5-scmcs9	138f5610c476910e67ab2de4958b52067bea4101	[simulation] Mass battle: circle cell body, cells face aggressors, stress harness
+539	closed	2026-10-31T22:15:30Z	2026-10-31	ccr-cf754b2b-izn04a	66d374561668851481198f5fa3647b16b562e12b	[design] v10 fold: R-05 close as B10-18b, CR-46 to CR-54
+538	closed	2026-10-31T22:12:02Z	2026-10-31	ccr-d1dd1c98-5uelhh	5a609483224f60250edda9274e83f739271fc968	[simulation] B10-07b: the chooser's dials and cells (closed)
+537	closed	2026-11-01T20:05:40Z	2026-10-31	ccr-74e1a0bf-8fmweq	292963fd667f79aa7016005bf78168440990a8a6	[design] Stress tests: findings sorted to proposal or season loop
+536	closed	2026-10-31T05:17:57Z	2026-10-31	claude/youthful-cannon-tq93em	5c0e25ec4f54c12948d48259442672db995bb5ad	[design] Social contest: stress tests of the three proposals
+535	closed	2026-10-31T05:17:47Z	2026-10-31	ccr-d1dd1c98-5uelhh	4de5f994d6c8084f44a23e7ea7447a552a027d18	[cleanup] B10-07: CR-45 closed (an unknown verb is attributed from VERB_TABLE)
+534	closed	2026-10-30T22:42:14Z	2026-10-30	fix/presets-arm-shares	695d080e53df6211a48870c2948c7f5b139aafdf	[fix] Rename presets DOCTRINE to ARM_SHARES (false value-pointer link)
+533	closed	2026-10-30T23:51:06Z	2026-10-30	claude/youthful-cannon-tq93em	ef4e90224aa24b3c5d1ff7539a143e99d04c2c38	[design] Social contest: primitives and kinds, with Jordan's rulings
+532	closed	2026-10-31T00:27:57Z	2026-10-30	ccr-d1dd1c98-5uelhh	8012077115102134d07e23a1c1e04c13dae68af6	[cleanup] B10-07: REM-44 closed (urgency, benefits_me, subsistence deleted); CR-45 left open
+531	closed	2026-10-30T21:13:49Z	2026-10-30	ccr-45043554-gdhjrw	cfd1902dd9794f33f7efd5219c02582972bcbc9c	[design] v10 fold: CR-45, four held CL rows, part 15 design-resolution plan
+530	closed	2026-10-30T21:28:18Z	2026-10-30	parliament-stress-test	ac880f41ca3a6b0bc4dd3742289abf81c070c9be	[design] Stress test: social contest and the debate surface
+529	closed	2026-10-30T22:17:10Z	2026-10-30	mb-army-formations	e22e2a66ab5d849600dd5d1babe44afe10e7dd91	[simulation] Army order of battle: troop types, subformations, territory occupation, menu, presets (ED-IN-0306, phases 1-5c)
+528	closed	2026-10-30T20:34:35Z	2026-10-30	ccr-d1dd1c98-5uelhh	2a52d4dca7d4820992eda4636b78b3b4de34d1f9	[simulation] B10-06: reach, scarcity and restores (closed)
+527	closed	2026-10-30T04:32:08Z	2026-10-30	parliament-resolution-design	79b7defa8eb94edf768e53b7c104521d4b27e9ea	[design] Parliament resolution design: licence by count, measured
+526	closed	2026-10-30T00:38:55Z	2026-10-30	ccr-d1dd1c98-5uelhh	b4d1184f4f55e7e5ece02d93b6a908c87b6e3b16	[simulation] B10-06 in flight: REM-28 done (convene, dispatch, revoke)
+525	closed	2026-10-29T22:22:41Z	2026-10-29	fix/world-q-citation-drift	16c12f99342e602d9798d1b1932c751f4f22c27c	[editorial] thrust layer: cite endings_reached by symbol; refresh drift note
+524	closed	2026-10-29T22:22:57Z	2026-10-29	ccr-d1dd1c98-5uelhh	3177d4b0cba8c5d7eb9a1b7a8cba4b3ab30e265f	[simulation] B10-06 in flight: REM-26 measured, left unclassed
+523	closed	2026-10-29T22:23:08Z	2026-10-29	parliament-debate-proposal	89f317358c7dd3ab1b9477107606adb7d521f7f4	[design] Parliament and debate: CR-38's design file, widened
+522	closed	2026-10-29T17:58:04Z	2026-10-29	ccr-d1dd1c98-5uelhh	e1c8da0f11ba2175dacbe6c024ef73fc90963689	[simulation] B10-05: acts form only on what they can reach (closed)
+521	closed	2026-10-29T05:55:18Z	2026-10-29	reconcile/nonv10-prs-2026-10-28	6f0a98102c4e388205bfac2148f0548cb3ca442f	[infrastructure] Reconcile today's non-v10 PRs; rename review skill
+520	closed	2026-10-29T01:36:20Z	2026-10-29	fix/claude-md-cap	43944fdb71e3c51c89b73cb3fcf6b5339a3c61bb	[fix] CLAUDE.md back to its 640-line cap: one review row
+519	closed	2026-10-29T01:30:25Z	2026-10-29	fix/thrust-layer-review-edits	0738353acd1da33aa808e99aa4698d558d88d5a5	[editorial] thrust-layer: carry adversarial-review corrections
+518	closed	2026-10-29T01:30:52Z	2026-10-29	skill/adversarial-review	e47e28acc2da80a72a90895f9b9393becddc9530	[skill] adversarial-review: attack a work product, not a diff
+517	closed	2026-10-29T01:30:05Z	2026-10-29	layer0-layer1-alignment	51de591e197ad8fec863f8b65b15503cf4bfe6f6	[infrastructure] Layer 0/1 alignment; rung, scene, module, game/ ruled
+516	closed	2026-10-29T00:49:42Z	2026-10-28	ccr-6964ef63-wdjqoh	4eebac1aadbd4eab397134f10b846325810855a6	[design] Major takeaways expanded and the session's full reports (PROPOSED)
+515	closed	2026-10-28T21:56:55Z	2026-10-28	ccr-d1dd1c98-5uelhh	654dfc88299650f60c2749275df3ed9ae549b879	[fix] B10-03b close: GO-07 digest corrections and the batch's expunge
+514	closed	2026-10-29T01:05:25Z	2026-10-28	research/emergent-narrative-literature	a3d5927a11bc9f3bb2b0516a2634935669335b28	[editorial] research: read emergent-narrative literature + apparatus
+513	closed	2026-10-29T00:49:33Z	2026-10-28	ccr-c01719c0-agcuyh	6f5b45eabef22eae86ae1dae1c9e420ccfa5990d	[skill] valoria-simplify supersedes engine-simplify
+512	closed	2026-10-28T20:37:20Z	2026-10-28	ccr-d1dd1c98-5uelhh	ca5f5fba80bab93a5985e2dc8956b785ee96c6c0	[simulation] B10-03b: GO-07 canonical language-neutral world digest
+511	closed	2026-10-28T19:34:24Z	2026-10-28	ccr-d1dd1c98-5uelhh	dab7638da708baec2b26bc479af6f57a23954068	[simulation] B10-04: REM-50 world_q.hunger and its census line
+510	closed	2026-10-28T10:53:34Z	2026-10-28	ccr-d1dd1c98-5uelhh	3018d4900611c209ae6ea63b66c77a96caadc47b	[cleanup] B10-03: conformance A, no-hash deletions and corrections
+509	closed	2026-10-28T05:24:48Z	2026-10-27	ccr-d1dd1c98-5uelhh	065222ae43b58626f649bedf566ee6e0b1de9850	[simulation] B10-02: instruments that can see the failures (closed)
+508	closed	2026-10-26T21:15:14Z	2026-10-26	ccr-d1dd1c98-5uelhh	0b7aab71248704586be267a3ad295359d5fdc52f	[simulation] B10-02: instruments that can see the failures (batch in progress)
+507	closed	2026-10-26T19:46:36Z	2026-10-26	ccr-edc32cdb-2nsop2	58fefa1fe340c44511bf705b10082d748f18fe74	[design] v10 adopted, B10-01 closed, six decisions folded in, "Confirm all" applied
+506	closed	2026-10-25T19:22:16Z	2026-10-25	ccr-6964ef63-wdjqoh	eba0492732f6a3bfc43c178ccb69f95b80667d82	[design] Thrust layer design v2, missing-in-code register, toy-world evidence (PROPOSED)
+505	closed	2026-10-26T21:14:46Z	2026-10-24	ccr-f66cfde2-p22eeq	331de9ca0b6f5fe104f38b4b0d05ab65afbc2ca9	[design] character progression adjudication; four layers of a person
+504	closed	2026-10-26T02:11:25Z	2026-10-24	ccr-edc32cdb-2nsop2	d942fc066e5730d05aed99c1c8c547e38a05e11c	[design] Master workplan v10 and code-based state report (PROPOSED)
+503	closed	2026-10-24T02:46:43Z	2026-10-23	ccr-f41e4008-foqvzb	6c518ede83c76b853ad2bd476e4d4b458cdbce33	[simulation] B-T: settlements module (IN-07 E1-E6), IN-52 shipped off; SE-04 (a)
+502	closed	2026-10-23T21:05:19Z	2026-10-23	ccr-f41e4008-foqvzb	b33d5b6c99dff6a6350d246fe1b329603a529551	[simulation] B-Y: duel terms stop rule, guard_weight, the access gate; PC-10b stopped (H-240)
+501	closed	2026-10-23T23:31:38Z	2026-10-23	ccr-8f6e014b-ahkda8	44f1b002895aaa51cf7ee93b77346e30df1c55da	[design] Subsystem completion proposals, ten files and index (PROPOSED)
+500	closed	2026-10-23T08:03:14Z	2026-10-23	ccr-f41e4008-foqvzb	ddbc8b73334771218c76e7297b28a97ba555bebd	[simulation] B-S: lattice coupling (IN-35), Thread Sensitivity (K-3), IN-06 re-review; IN-32 falsified
+499	closed	2026-10-23T00:29:08Z	2026-10-22	ccr-f41e4008-foqvzb	73068e35b1456e46beec10279a5b15a79cfdf8a1	[infrastructure] B-V remainder: Katepano presses the capital; FA-01 clause held (ED-IN-0298)
+498	closed	2026-10-22T10:54:53Z	2026-10-22	ccr-f41e4008-foqvzb	44b095355c9ee1b6e6de3affae85a527519efedc	[simulation] B-V: foreign faction cast, guard cohorts, NPC overlays (FA-01 clause held)
+497	closed	2026-10-22T10:55:13Z	2026-10-22	ccr-b24f5ece-v6dd7a	66c7e8cc86fb9296e8db9b280edb84a1a83ec9b0	[design] Game precedent suite and round-3 revision of the system description (PROPOSED)
+496	closed	2026-10-22T06:35:45Z	2026-10-22	ccr-f41e4008-foqvzb	f06f670e635f32ac182c7e6f6f0203123e8f5eda	[simulation] B-R verbs III: IN-70, arrest/pardon, raze, give+Rung; IN-61 stopped
+495	closed	2026-10-22T00:56:32Z	2026-10-22	ccr-b24f5ece-v6dd7a	3aa908be42d90bd48c4eb957d7701c622b33b5a0	[design] Valoria system description and subsystem tutorials (PROPOSED)
+494	closed	2026-10-22T00:52:16Z	2026-10-21	ccr-f41e4008-foqvzb	2c588d3cfe8ad5d63419d9bf5df5249b4911143a	[simulation] B-U: chronicle render, ending vocabulary, legitimacy and stability Queries; IN-30 stopped
+493	closed	2026-10-21T21:19:38Z	2026-10-21	ccr-248cbf6e-7il9q9	c75088d5eea58768024a86799b9776fdd2aa2878	[design] v9 remediation proposal, four parts (PROPOSED, held back)
+492	closed	2026-10-21T02:17:29Z	2026-10-21	claude/verb-list-critique-pr487-ofcsdg	20c0bbee889f9f138826e08752e23c84b007d822	[design] Key rows for the uploaded verb list's folded names
+491	closed	2026-10-20T23:43:51Z	2026-10-20	ccr-14b3012d-xcbftr	a675be6c2b09a70e750731c5a3bb2d9df1e503b5	[editorial] rename the v2 verb suite by part and move it to its own subdirectory
+490	closed	2026-10-21T20:24:37Z	2026-10-18	ccr-f41e4008-foqvzb	c11680607633f3eecb9ffaa023ee45d401bee181	[simulation] B-P proceedings tail and B-Q verbs II (covenant, step 9, conceal, forgive, IN-26, IN-31)
+489	closed	2026-10-17T19:33:08Z	2026-10-17	ccr-f41e4008-foqvzb	c31fa7fbce4a834f6b4dce972ca7cc9f5036ef49	[simulation] B-O closed: FI-03 counter-espionage trail with FI-02's inquiry role
+488	closed	2026-10-17T16:48:29Z	2026-10-17	ccr-f41e4008-foqvzb	b82b96e6d7cab87e353b05eeefad5fe5abdfb8af	[simulation] B-O: determine contested (SC-03b), SC-08 pinned, FI-01 inquiries graded; FI-02 stopped
+487	closed	2026-10-17T03:45:08Z	2026-10-17	ccr-14b3012d-xcbftr	cb8a86967d5baf81d9040e50698a73b975e8a812	[design] v2 verbs rebuilt by subsystem and suite; etymology audited
+486	closed	2026-10-17T03:41:53Z	2026-10-17	ccr-f41e4008-foqvzb	e67e14df0118265dabf94f100b9c2fdee3d177e2	[simulation] B-N proceedings core: speak, ceiling, provider, fired slot
+485	closed	2026-10-16T21:17:37Z	2026-10-16	ccr-14b3012d-xcbftr	fdd0534ee1b27bfdd90eccb0f43de22b8e393d52	[fix] regenerate TRACE.txt and re-pin weather season 2 after the rename
+484	closed	2026-10-16T18:36:47Z	2026-10-16	ccr-f41e4008-foqvzb	0de8059b1e85195757c247819762c41365364cd1	[simulation] B-M seize and the arrival: IN-12 step 6, IN-13
+483	closed	2026-10-16T14:53:43Z	2026-10-16	ccr-f41e4008-foqvzb	f1581991fc481514e8b4faefdb33ade55249d26f	[simulation] B-K refused verbs and works: IN-10, IN-45, IN-49, IN-28
+482	closed	2026-10-16T19:58:33Z	2026-10-16	ccr-14b3012d-xcbftr	79e01a6fc9b903922cc48367b248f45fe90f5522	[fix] rename the levy verb to requisition; troop stock design draft
+481	closed	2026-10-16T03:54:30Z	2026-10-15	ccr-14b3012d-xcbftr	3081e65f59ae75c85aa44d8457589b8c5df34179	[editorial] research: precedent index, ten lane audits, comparative analysis
+480	closed	2026-10-16T02:15:05Z	2026-10-15	ccr-f41e4008-foqvzb	ff39eccebfd2947a45c31ee340902b79ae0b1b26	[simulation] B-X decision surface: cast, goals, salience (EXIT does not hold on leg 3)
+479	closed	2026-10-15T06:32:55Z	2026-10-15	ccr-f41e4008-foqvzb	15c9be57ceea31fdbac844f171f44905ff1fd33c	[fix] B-W close: Tenure index per barrier; plan closed as built
+478	closed	2026-10-15T00:44:21Z	2026-10-14	ccr-19f3d2e2-t6nns5	df19d8750c031e5127003533235711bdc17893f1	[design] NERS audit of the game as built to the v9 plan (reference)
+477	closed	2026-10-15T02:37:36Z	2026-10-14	ccr-f41e4008-foqvzb	2856e00e6b6cfaa1cfaa6a7436b74666ddfb4078	[editorial] B-J merged: gates and exit line carry 092fc453
+476	closed	2026-10-14T19:33:38Z	2026-10-14	ccr-f41e4008-foqvzb	a7d7fb3706a08beb107890638b86bf4f681dc500	[simulation] B-J sub-batch 2: FA-01 test, IN-31 design; IN-48 reverted (Layer-1 conflict)
+475	closed	2026-10-14T06:08:02Z	2026-10-14	ccr-a484756f-abrc2c	c02361817c08f54d18e9e7b18b0baf85f5aedfb4	[design] v9: fold emergence audit into plan, batches B-W and B-Y
+474	closed	2026-10-14T05:05:28Z	2026-10-14	ccr-f41e4008-foqvzb	46c08d9c828c594338a4282def1a6aceb1b16b07	[infrastructure] B-J in progress: IN-10 (c) revert verified
+473	closed	2026-10-13T21:17:26Z	2026-10-13	ccr-8d364f0b-r01bve	55c6a9bd1a1e2f2361b09e91e8d93048c239a56c	[design] Narration mechanisms for the season loop (proposal)
+472	closed	2026-10-14T01:59:53Z	2026-10-12	ccr-f41e4008-foqvzb	83eb81367c85f9d0f8522b80cd521f53afe96f5c	[infrastructure] B-I: IN-53 falsified a third time and reverted; chain stays blocked
+471	closed	2026-10-12T18:17:01Z	2026-10-12	ccr-f41e4008-foqvzb	e716f10b6af554958079ded3bcd9b74cb8a26fae	[simulation] B-F and B-L: IN-22 live arm; modules/ split (IN-03/04/05); MB-03, MB-05r, PC-06
+470	closed	2026-10-12T01:49:40Z	2026-10-10	ccr-f41e4008-foqvzb	bce92ceeae82950a17c8563062b0eb1aa3fc0dd3	[simulation] B-F (partial) and B-I rulings: IN-21, SE-01, IN-34 dark; rung_above_in_holdings
+469	closed	2026-10-10T05:17:33Z	2026-10-10	ccr-f41e4008-foqvzb	068ec3225a521924e6e9a78bf09789a2a820f420	[simulation] B-I (partial): IN-11, IN-50, IN-18 G6 landed; IN-09 and IN-10 falsified and reverted; R-01 met
+468	closed	2026-10-09T20:17:33Z	2026-10-09	ccr-f41e4008-foqvzb	c3a698ce3c08b8896b03b8b962295a097a8cff74	[simulation] B-E: telling + score (IN-15..IN-18, IN-25, IN-22, PC-06 S-1), gains shipped live
+467	closed	-	2026-10-09	ccr-72947e99-ipaqi6	24f62f11a69ab147c4b2ee4f8faa5e4a3c791780	[godot] ED-GO-0002: engine version ruled (4.7); clear J-9 hold
+466	closed	2026-10-09T01:23:13Z	2026-10-09	ccr-f41e4008-foqvzb	a59d52f97866ce05f3cf2da3ec3886ecee5dd608	[simulation] B-H: IN-08's interior chain (scar by observation, conviction, crisis, confliction)
+465	closed	2026-10-08T20:38:23Z	2026-10-08	ccr-f41e4008-foqvzb	4cb6efe855351eef5be0a7268aeab5d61d1967f9	[infrastructure] B-G: IN-08 atomic cells commit (15x7 pursuits, +challenge/accept)
+464	closed	2026-10-08T17:12:43Z	2026-10-08	ccr-f41e4008-foqvzb	1371580471493db4ee999f1f6495035860eeb35e	[fix] B-D1: personal-combat lane (PC-01..05, PC-07), in progress
+463	closed	2026-10-08T08:52:12Z	2026-10-08	ccr-f41e4008-foqvzb	002c9ebcc39a766ef38b969961cb4e2eea5a8684	[infrastructure] B-C: instruments, records, designs; mc_v18 sweep; ARC-23 diagnosed
+462	closed	2026-10-07T20:29:58Z	2026-10-07	ccr-96a1b027-88dhtr	872b93283f0a5e1e2266318a50eb82507854f6d7	[skill] cut skills, CLAUDE.md, orientation files to rules only
+461	closed	2026-10-07T20:39:20Z	2026-10-07	ccr-9bf84609-a32ht6	41214803c5cede986a04004d392c264145895940	[infrastructure] B-B: close-30, IN-41, IN-29 landed; IN-14 measured, not landed
+460	closed	2026-10-07T03:18:49Z	2026-10-07	ccr-9bf84609-a32ht6	0c94170796d87e235d369f20eb5a024e1dea5555	[infrastructure] B-X: extract edit history from references/*.yaml into _history.md supplements
+459	closed	2026-10-06T23:28:27Z	2026-10-06	ccr-3bff0ac0-h2110n	e4b2654e69d62bc2666c635c1883c8e4e56955be	[infrastructure] adopt master workplan v9; retire v8 and the telling plan
+458	closed	2026-10-06T22:20:28Z	2026-10-06	ccr-578c39c8-ad2jhh	5b00699410defa1aa90f89ea6d64822188ff128d	[skill] methodology-execute: batches, batch-close pipeline, per-batch driver; retire methodology-close
+457	closed	2026-10-04T20:50:33Z	2026-10-04	ccr-f1820dbd-yfbmx5	a649c2d93272abaf8b8b65d8a443f98e95b61d9c	[design] what else the game needs: forcing, churn, story bar
+456	closed	2026-10-04T07:26:04Z	2026-10-04	ccr-22002654-17pmjc	9086afb71b1c6df4e1905641e7fcfe1630915c1c	[infrastructure] 30: the module registrar, roster and refusals
+455	closed	2026-10-04T15:20:45Z	2026-10-04	ccr-ce9ae3bd-6vwrcv	442079b265587be96644157f13984d7636d87dec	[design] verb gap-fill revs 4–6: two surveys interrogated, closed by review; proclaim and steal deferred
+454	closed	2026-10-04T00:45:20Z	2026-10-04	ccr-8866e6e9-rjzy56	c05ace4fd3030ddf13fc6f1d252fadc5e7eb1b22	[infrastructure] 34, 35: the dice engine directory and one owner for scan roots
+453	closed	2026-10-04T04:09:58Z	2026-10-03	ccr-ce9ae3bd-6vwrcv	9f2d50812639c1adbf022b01c0c6364d90447aee	[design] verb coverage audit and gap-fill proposal for the 44 verbs
+452	closed	2026-10-03T21:50:38Z	2026-10-02	ccr-8866e6e9-rjzy56	99cf801b2a76d06acf47665ffc6baa86b299c326	[infrastructure] season-tests split; 24h P5; Batch 3a reversed; modules/ and the adapter model (Layer 1 corrected)
+451	closed	2026-10-02T05:10:31Z	2026-10-01	ccr-766ceb8d-nai7z0	e25be43abcb109bfaef6e8f3156d97d3d2b4becc	[infrastructure] v8 building: Batch A (tails) and Batch 2 chain, in progress
+450	closed	2026-10-01T12:30:14Z	2026-10-01	ccr-2a708bce-qvzl4z	c8ab519fb45f8797c6c66b832f89a1b88ec688f1	[cleanup] Batch 1: retire the mc_v18 spine and its dependent sims
+449	closed	2026-10-01T18:24:13Z	2026-10-01	ccr-1a171fc9-p2fyir	98325abe5f269fbeb762a6d110bb341b4d46fb43	[design] telling: T0–T6 built and closed in two batches (ED-IN-0282, IN lane)
+448	closed	2026-10-01T04:08:01Z	2026-10-01	ccr-d2fd29e7-bs36eb	a6b7ccd1af23a4bbd8b3edfdc1f3c11a9a49471f	[infrastructure] Retire every plan; master workplan v8 is the one plan
+447	closed	2026-10-01T01:55:16Z	2026-10-01	ccr-8fb2104d-1komrx	00c314a25d8f71c881f738c2041b78ec5946d785	H-156 cross-cite (confer/establish/revoke); R-01/R-06/R-07 realm measurements
+446	closed	2026-10-01T00:11:04Z	2026-09-30	ccr-40727faa-il7aqk	dfd6c214918e4a3b3fc86fa6f051a98e9fd1b880	wd_collect rebase, soak harness, U6/U5 decouple — soak-run prerequisites
+445	closed	2026-09-30T22:37:29Z	2026-09-30	ccr-43ff5cf5-9pd6dr	431b441bae80c7b706cfa46c1eb965dc45196509	[design] Character and play surface: session digest (held back)
+444	closed	2026-09-30T19:47:35Z	2026-09-29	ccr-6e398727-k35uhq	4ff273667ffda0aa4a0e59e613bbde74a8b3258f	Phase 2 (workplan): the governance/settlement content chain, in progress
+443	closed	2026-09-29T07:29:59Z	2026-09-29	fix/ci-red-fork-hash-and-id-reservations-cap	0cc66b4b37788a307b591078462375e50e250fa6	[infrastructure] fix a fabricated FORK hash and id_reservations.yaml narrative-creep
+442	closed	2026-09-29T07:25:06Z	2026-09-29	ccr-6523456a-a21nbg	f1867d4b65a9358931b8867e01b35ba0082b8319	Phase 3 (workplan): position 10 attempted/reverted; position 27 landed (partial)
+441	closed	2026-09-29T07:26:42Z	2026-09-29	ccr-4c1a6732-rc99yw	3c4f627e1663b1d6c0e1b2ffea688a4a23923941	[infrastructure] Phase 2 (governance/settlement content) — mc_v18 retirement plan
+440	closed	2026-09-29T07:27:28Z	2026-09-29	ccr-1dd181b2-9v1k1f	fdf8901e95080bbe7a3a68c27c7e941d712db277	Split methodology into methodology-close and methodology-execute
+439	closed	2026-09-29T07:12:48Z	2026-09-28	ccr-28abbbf6-dy0zig	2be9651befca54d65a3f62db82de1500c6b9d39e	[infrastructure] Plan Phase 1 (positions 1-12) + full /methodology close
+438	closed	2026-09-28T22:13:55Z	2026-09-28	ccr-155398fd-lioz7q	c933bc660221b99840d439a1d90755b9d6a592e7	[infrastructure] Repository armature — structural snapshot at ecacb57
+437	closed	2026-09-28T20:20:08Z	2026-09-28	claude/methodology-skill-7qfxdx	d4c23125ff14cb5eaf8b56fb40968b7e5b71ca63	[skill] add methodology: agonist/antagonist verification pipeline
+436	closed	2026-09-28T19:31:38Z	2026-09-27	claude/work-plan-recent-pr-ee1vlb	8fc00d56a7ee5ace53bae76b6235ce573b7909a7	[design] mc_v18-retirement M0-M3: faction_q, mass-battle season provider
+435	closed	2026-09-27T18:01:10Z	2026-09-27	claude/weekly-recap-simulations-jrjco1	43a9fb8b1e0d49d8a1e37663e062fbb4592a9315	[design] mc_v18 retirement plan reconciled; ED-IN-0279 filed
+434	closed	2026-09-27T03:40:27Z	2026-09-27	claude/character-ethics-decisions-ff17xq	e99249db2fd3c984d1bd10ba8fc7043f070e471f	[design+simulation] H-146 deontology gate; decision-layer plan drafted (ED-IN-0261)
+433	closed	2026-09-27T03:35:18Z	2026-09-27	claude/pr431-tier2-execution-r3hhid	83d6113d2373834e94016122445a1f1ba5a4b827	PR #431 Tier-2: A3+C5, A7, A8 executed; C2/C3 designed
+432	closed	2026-09-27T02:47:05Z	2026-09-26	claude/social-contest-code-proposals-mvj3oq	4519ff100f0474775b8debb7faaffe1eb81b3553	[SC+IN] ED-SC-0038, legacy stub retirement, and R8.1 seen-claim integration
+431	closed	2026-09-26T21:31:07Z	2026-09-25	claude/mass-battle-audit-reconcile-av88xf	530f4d619ae189aa0dbb690eba5fbdd664f7ad5a	[simulation] Squad-engagement: MB canon reconciliation, d.1, and Tier-1 build slate
+430	closed	2026-09-26T03:32:45Z	2026-09-25	claude/agent-architecture-compliance-rh45st	9187c6803e907af5e08175aca84721ccabd35bf2	[infrastructure] Layer-1 conformance fixes across engine/season
+429	closed	2026-09-27T01:57:09Z	2026-09-25	claude/season-engine-loop-mub5h1	7ec20603aee129e035aafdd58c4230bc465369a0	[simulation] G1b, partial: two more Event.subject readers migrated (ED-IN-0269)
+428	closed	2026-09-25T00:49:39Z	2026-09-24	claude/season-loop-engine-decisions-a6rmjt	5219cbdd6293b991bbb6544215b656e220b0b59f	H-71's others-half closed, and the pursuits rename lands (ED-IN-0267, ED-IN-0268)
+427	closed	2026-09-23T00:48:55Z	2026-09-22	claude/token-efficiency-ecosystem-6ite9b	1f73b0aa8d86c6cde377134d0d52e66410e6e835	[infrastructure] Pointer indexes + layer-conformance ratified (ED-IN-0263)
+426	closed	2026-09-22T13:07:41Z	2026-09-22	claude/token-efficiency-confirmation-nqlzvz	495c20bc1a3f41acdca191ba8b082d970d691139	[infrastructure] Sweep the lane ledgers, and three repairs (ED-IN-0262)
+425	closed	2026-09-20T06:19:08Z	2026-09-20	claude/four-rulings-parking-mechanisms-khsyfl	60282ddf1ff5c27452b0cb25882a0f31ceb1cc68	[infrastructure] The board and the PC lane catch up with the seam (ED-IN-0261)
+424	closed	2026-09-20T06:06:26Z	2026-09-20	claude/four-rulings-parking-mechanisms-khsyfl	6a4c817c15334c1c7a0056c9bea609824e4478c6	[design+simulation] The character model ruled, and the combat seam gets a person-side door (ED-IN-0261, ED-WR-0012)
+423	closed	2026-09-20T03:12:37Z	2026-09-20	claude/four-rulings-parking-mechanisms-khsyfl	63a6c6842110b1a0d0f284d691b996d33a66f820	[editorial] H-10 was live, not latent — five records corrected (ED-IN-0260)
+422	closed	2026-09-20T02:34:00Z	2026-09-19	claude/currency-xkf6xj	8927ff52c36629f7a25eda3f12ee90a80bcf2149	[simulation] G1a — the act store, the receipt mint, and a log that refuses (ED-IN-0258), plus the currency gate's line-citation fix (ED-IN-0257)
+421	closed	2026-09-19T04:15:41Z	2026-09-18	claude/status-update-sji6dp	8f984d7146b7c170d5eca9b0cfbcbc0fec32c752	[design] The gather: every proposal tree dispositioned, plus Jordan's 09-18 conviction rulings recorded (ED-IN-0251/0252)
+420	closed	2026-09-18T13:29:14Z	2026-09-18	claude/claude-use-evaluation-v5q12z	f210f693c4d25a3ad0191fcb5c14c5a19383e50d	[infrastructure] Cut CLAUDE.md 24% and re-sweep the §11 deny roster (ED-IN-0250)
+419	closed	2026-09-18T05:50:57Z	2026-09-18	claude/decision-making-review-ioduz9	2a7f27250969e8f5b4611e1223e409c6e1d1db71	[design] Jordan's authoring surface for the conviction split — every cell, nothing derived
+418	closed	2026-09-18T03:53:34Z	2026-09-18	claude/phase6-review-fixes	966e848806a9563d285284a09c746d1a23234b68	[fix] The /code-review and /simplify pass over items 6d and 6e — six real defects, four false claims, three vacuous assertions
+417	closed	2026-09-18T03:17:43Z	2026-09-18	claude/phase6-6e-person-scar	ae5c10310513341f74244b6902a7208a061b2174	[simulation] Phase-6 item 6e: the first write to any `Person` interior field — and a false inertness claim a control caught (ED-IN-0249)
+416	closed	2026-09-18T02:51:10Z	2026-09-18	claude/recent-pr-orientation-3kfbah	60df9e0e3910d14328633d7c22a6b920c27352cb	[simulation] Phase-6 item 6d: the beneficiary, declared — and a column that CANNOT be derived (ED-IN-0248)
+415	closed	2026-09-17T22:39:08Z	2026-09-17	claude/settlements-governance-decisions-hrqqlc	82c256f011c8b4402128afa8c771314fc5e96b72	[simulation] Item 3b: a body finally falls — shipped at its control arm, because the corpus cannot answer for the number (ED-IN-0247)
+414	closed	2026-09-17T22:01:19Z	2026-09-17	claude/settlements-governance-decisions-hrqqlc	9a228fd553ef2100c7d90ff0de6786035e3d7c81	[simulation] Four items of the build order RUN: 16 and 3a landed, 1 held, 4 reverted (ED-IN-0246)
+413	closed	2026-09-17T20:02:27Z	2026-09-17	claude/exciting-ritchie-anftks	75b420bb90042d35846e6df20968b451309d542c	[design] The seam between the governance suite and the behaviour layer — all 21 questions dispositioned, and AX-7 ruled into the axiom set (ED-IN-0243/0244/0245)
+412	closed	2026-09-17T18:25:22Z	2026-09-17	claude/token-waste-prevention-7746cm	e50bd131a6d3f962123be6d37856a2ac6ae9f1aa	[editorial] Ratify-on-merge for PR #411: two needs_jordan flags cleared on questions that PR answered itself (ED-1094)
+411	closed	2026-09-17T17:02:06Z	2026-09-17	claude/token-waste-prevention-7746cm	287ecf0d1a11d41984fe00b40eaf9439dae8c367	[infrastructure] HANDOFF_IN pass 2, the closed-work lever measured spent, and three resolutions (ED-IN-0238/0239)
+410	closed	2026-09-17T16:13:37Z	2026-09-17	claude/governance-settlements-framework-rj1qog	9e54cc53aa707f8256476da450adaf47e144064d	[design] EXECUTION_PLAN.md for the r2 suite, and CLAUDE.md §10's missing rule: the fan-out's cost is its reading
+409	closed	2026-09-17T13:55:29Z	2026-09-17	claude/conviction-decision-framework-lgptpa	bb15143c2a32b247c63e0bb17934542c96de3395	[design] The behaviour layer: a synthesis, an adjudication register, and the sweep after ED-IN-0232
+408	closed	2026-09-17T13:40:40Z	2026-09-17	claude/governance-settlements-framework-rj1qog	f797d6bcc6d0453f952de50d788b9823908686d3	[design] Governance at every rung, and the built world — two rounds, the second written from the first's own verdict (ED-IN-0233/0234/0235, ED-SE-0053; round one renumbered to ED-IN-0236/0237)
+407	closed	2026-09-17T00:36:49Z	2026-09-16	claude/markdown-contamination-prs-ka6bf0	1cf2e5b151b0431dc1e6481953e96c339499df04	[infrastructure] Two rulings: design prose to `.designs/` + the audit corpus to `.audit/` (ED-IN-0231), and the Key substrate retired (ED-IN-0232)
+406	closed	2026-09-16T23:57:54Z	2026-09-16	claude/conviction-decision-framework-lgptpa	d780327655c6bb228564a872c585c0c4c37f13dd	[design] The decision layer: census, three architectures, formal analysis — and H-71's sweep
+405	closed	2026-09-16T04:57:17Z	2026-09-16	claude/conviction-decision-framework-lgptpa	9863973c8958606cbc9fad56a899ecc2b1af9bd7	[design] The decision layer interrogated — twelve inputs, one of them live (ED-IN-0228)
+404	closed	2026-09-16T13:07:48Z	2026-09-13	claude/game-engine-schema-dtb06d	55d7e89e46fa87a908964dbfcbb83734fc5dd09e	[design] The world gets a governance layer — polity Queries, the cast read from canon, and the ladder corrected against a ratified ruling
+403	closed	2026-09-13T06:29:43Z	2026-09-13	claude/work-plan-orientation-vle2kn	d82b5e9fe92ad8d9815192932c53c882f7afb2be	[design] The corpus gets a counterparty, a cast, and one ordered work list — plus the measurement that reframes R-07
+402	closed	2026-09-13T01:57:48Z	2026-09-13	claude/proposals-design-audit-31oi9d	e4543b592eb42d55407fcf531d6c1c7f7c02e71b	[cleanup] The lane handoffs split — closed work hived off, verbatim and proved lossless (ED-IN-0221)
+401	closed	2026-09-13T01:13:50Z	2026-09-12	claude/proposals-design-audit-31oi9d	724dec9f9768e1b3b5bc0c8ddba3cf8b7926c3c5	[design] The v2 proposal suite, workplan v7 Amendment 1, and the four items Jordan cleared — OI-05 filed, the order fork answered, the size cap measured into silence (ED-IN-0217..0220, ED-WR-0011)
+400	closed	2026-09-12T05:44:27Z	2026-09-12	claude/proposals-design-audit-31oi9d	be80310c87c60adbfa0750e1ec2462e2822b4526	[design] v2 of the emergent-narrative suite — scored on what improves the game, and the R2 ruling v1 never cited (ED-IN-0217)
+399	closed	2026-09-12T05:00:15Z	2026-09-12	claude/proposals-design-audit-31oi9d	7a83572245e16a444b1057336d0a2b4693663404	[design] Seven research documents NERS-audited, Valoria plotted on every axis, and the verb grammar scored back (ED-IN-0217)
+398	closed	2026-09-12T00:53:00Z	2026-09-12	claude/repo-review-work-plans-2ly5xc	d9ca6420becf956a087a9286b9f095ed45599135	[editorial] Ratify v7 and the reconciled program on merge — the ED-1094 step #397 did not carry (ED-IN-0215, ED-IN-0216)
+397	closed	2026-09-12T00:46:11Z	2026-09-11	claude/repo-review-work-plans-2ly5xc	209b66e6f459e3f167fd5fdc21af2274a837a3f4	[design] Master workplan v7 + the reconciled program — the queue sorted by who can answer it, and M1 measured (ED-IN-0215, ED-IN-0216)
+396	closed	2026-09-11T05:30:37Z	2026-09-11	claude/test-suite-timing-1gw6b3	299584afc7f34e31e77f9441881a138b57e43719	[infrastructure] The full suite is a CLOSE step, not an inner loop — and CLAUDE.md was documenting the serial command CI never ran (ED-IN-0213)
+395	closed	2026-09-11T07:03:59Z	2026-09-10	claude/repo-workplans-state-xk44q2	7915952d7500b9dbc272f5791c5178539ac93c7d	[fix] The R3 fall measured and attributed, and the instrument baseline given one owner (ED-FI-0009, ED-IN-0206)
+394	closed	2026-09-11T07:44:18Z	2026-09-10	claude/fable-5-1-review-5dwto7	69552c777fd92424d1f65ef008565e1413d30c27	[editorial] §4: renumbering to `next_free` does not escape a same-lane collision — 11 of 12 external process recommendations rejected
+393	closed	2026-09-10T07:40:47Z	2026-09-10	claude/fable-5.1-review-plan-luvo21	ffc109a6affcb87892018dc248176518a7972cb6	[design] The blocking-rulings queue measured — it is not what blocks the game (ED-IN-0207)
+392	closed	2026-09-10T12:53:31Z	2026-09-10	claude/code-architecture-compliance-apqj33	ddad0c014f952bd99a791768d90f7dafbb0d1cf1	[skill] The layer-conformance skill — placement and Layer-1 conformance, one method owner (ED-IN-0209)
+391	closed	2026-09-10T06:33:47Z	2026-09-10	claude/settlements-factions-architecture-ei2g9g	7ffa99da1a87514376438b13fccb57b1c88a4d54	[design] The NERS pass on the seven settlement/faction/population proposals — run rather than cited. All seven `paper`; two do not load (ED-SE-0051)
+390	closed	2026-09-10T07:19:28Z	2026-09-10	claude/ners-skill-size-8dkoby	84ed2d2eb4b347a0bb514d201c9eea8c6ec058c2	[skill] Split the σ-leverage resolution diagnostic out of `ners` into its own skill (ED-IN-0207)
+389	closed	2026-09-10T05:37:00Z	2026-09-10	claude/settlements-factions-architecture-ei2g9g	d252976c1ef661abd08f95f234e4c55c4dfbfb4c	[design] Settlements, factions and populations: seven proposals from the primitives up — HELD BACK FROM RATIFICATION-ON-MERGE IN FULL (ED-SE-0051) · plus the /ners rename
+388	closed	2026-09-10T06:11:37Z	2026-09-10	claude/philosophy-threadwork-salvage-yoy0w0	3c1745eaf12f924dbce0bf847ce4ab8a893c153f	[design] Threadwork practical applications by subsystem — the Unreality Suite's applied corpus, carried across and re-priced — PROPOSED, HELD BACK FROM RATIFICATION-ON-MERGE IN FULL (ED-WR-0010)
+387	closed	2026-09-10T13:23:54Z	2026-09-10	claude/workplan-orientation-u1-u10-e13l6x	922f3dead4172efe2e0d6f1043017638fd445422	[design] Build the six investigation acts — 6 of 32 verbs execute becomes 10 of 37, and §F1 clause 4 stops being a monoculture (ED-FI-0009)
+386	closed	2026-09-10T04:42:40Z	2026-09-09	claude/fable-5.1-review-plan-luvo21	5a2159446c12847ee69c4423b2e4404f2cc1f684	[design] Assess PRs #383/#384/#385, and plan the Layer-1 conformance the decomposition did not reach (ED-IN-0206, ED-SC-0037)
+385	closed	2026-09-09T20:53:07Z	2026-09-09	claude/fable-5-1-escalation-row	0d1fa67cf910dce4b6a53279420950f7f7a2b991	[editorial] File the one real escalation as a ledger row, and give the three evicted state facts a lane (ED-SC-0037)
+384	closed	2026-09-09T09:17:16Z	2026-09-09	claude/fable-5-1-repo-analysis-isosb3	0445df2e28f412d5f4dc6ce44974bedcf74e8c8c	[design] The nine R-rows sequenced, unit by unit — and seven planner claims overturned (ED-IN-0204)
+383	closed	2026-09-09T14:37:22Z	2026-09-08	claude/shape-py-refactor-6f7uiu	b0ccc3fab19cadc8c8ec5b56a178e5ad8454fb07	[infrastructure] The shape.py decomposition, steps 5–10 — COMPLETE: shape.py 4,153 → 0, and the Layer-1 gap it does not close (ED-IN-0203, ED-IN-0206)
+382	closed	2026-09-07T23:54:34Z	2026-09-07	claude/ed-in-0202-renumber-sweep	732dff37884ce622c885e0b33fd2361c54587aab	[fix] Sweep the 26 ED-IN-0202 citations the renumber left behind — the merge that renumbered ADOPT IN FULL wrote fresh ones into CLAUDE.md (ED-IN-0204)
+381	closed	2026-09-07T23:02:07Z	2026-09-07	claude/continue-378-hx8vfb	7bce317fdb80003a2b50956d361fe027622ec837	[infrastructure] Decomposition step 4: state/carriers.py + state/world.py, shape.py 5,165 → 4,146 — and the Jordan guard the carve blinded (ED-IN-0203)
+380	closed	2026-09-07T23:27:22Z	2026-09-07	claude/issue-376-next-steps-ckl1jl	e9ba614bc2752e00b4dd5ed119ea8645d231b257	[infrastructure] Fan-out off `total` — R7 executed in the season loop (ED-IN-0205)
+379	closed	2026-09-07T06:14:22Z	2026-09-07	claude/pr376-handoff-y3qrye	25afe686830f96c69e3317d2d4386470852f8cb4	[fix] R8.4: document_key reads changes[], so R5's bureaucratic channel can reach an act (ED-IN-0202)
+378	closed	2026-09-07T15:16:46Z	2026-09-07	claude/shape-py-modular-architecture-b013sg	d699f2e5c3f24e9d8f391e5237746fff23a6ab41	[infrastructure] engine/season/ decomposed: shape.py 6,771 → 5,165, plus R8.4's repair (ED-IN-0203)
+377	closed	2026-09-09T09:26:53Z	2026-09-07	claude/philosophy-docs-review-4j15nu	d207cae7011d325e178bcf6e5458475d90a2af08	[editorial] Philosophy suite: Fable review, reorganization, and the author's rulings
+376	closed	2026-09-07T02:37:28Z	2026-09-07	claude/social-subsystem-stress-tests-n94hxg	ced2febaff77331517ef26dd16300e963bd4cef6	[design] Stress-test the proceedings subsystem: 38 executable tests, and the bill for running one (ED-SC-0036)
+375	closed	2026-09-06T23:09:46Z	2026-09-06	claude/layer-0-1-proposal-summary-kun23a	a940596fee90a6edadb8668fc0ccdeec768c0a1d	[design] Record the two execution plans so they survive the session (ED-IN-0202)
+374	closed	2026-09-06T22:53:07Z	2026-09-06	claude/layer-0-1-proposal-summary-kun23a	416c9a31594b976e65b659e5f9e7ec5fac1f749b	[editorial] Retract the 2,403-fork baseline (H-117), and record Jordan's eight design rulings of 2026-09-06 (ED-IN-0202)
+373	closed	2026-09-06T19:54:33Z	2026-09-06	claude/fable-conflict-resolution-subsystem-3wx4eo	670f5a84dde6b33e2ea9823987d38a07cfba9f67	[design] Proceedings: a game structure whose games are parameter rows (PROPOSED, HELD BACK IN FULL)
+372	closed	2026-09-05T22:14:27Z	2026-09-05	claude/game-architecture-review-kagi8k	588a822778cb0358f777bb2e6cd73221bc6868e9	[editorial] A reference for future sessions, and eight claims the tree makes about itself that are false (ED-IN-0202)
+371	closed	-	2026-09-05	claude/issue-368-architecture-review-2nnilz	480cb43f43af0b0845c6b345545f57c20a7b2872	ADOPT IN FULL — the season loop becomes the system, in two layers (ED-IN-0202)
+370	closed	-	2026-09-05	claude/character-primary-attributes-1hjf7b	5ac22c3dddca2e606efa9803868e5a6e3264e261	[design] A primary-attribute core derived from the four resolving systems (PROPOSED — HELD BACK IN FULL)
+369	closed	2026-09-05T16:12:42Z	2026-09-05	claude/social-contest-system-review-dn2y5d	1e092a89188f7711c57f913c199a8d60dc1f3927	[design] Social contest: four-games audit, six-lens interrogation, parliament fold — and J-P1 closed raw
+368	closed	2026-09-05T01:10:15Z	2026-09-04	claude/test-recent-pr-arcs-npcs-e3vz66	62124d6ed94317467dc2687a37759c4c99ba4a01	Opening the loop the forking exercise found closed — six of seven items, and what each measurement retracted
+367	closed	-	2026-09-04	claude/retrieve-366-w-plans-zss2lf	a46e814e41d1f9ad4ff1cee9c8fb883280152d30	[design] W-D's fixture point yields zero real forks — corrected, and the pre-W-A baseline measured corpus-wide (PROPOSED, HELD BACK IN FULL)
+366	closed	2026-09-04T05:51:42Z	2026-09-04	claude/test-recent-pr-arcs-npcs-e3vz66	5fe08ac7bc993e2d31b044db79985ddb9d41f7bc	[design] The forking exercise — every decision in the ARC/NPC corpus flipped, followed 3 decisions on: 2,403 forks, 100% reconvergence (PROPOSED, HELD BACK IN FULL)
+365	closed	2026-09-04T19:28:33Z	2026-09-04	claude/social-contest-system-review-dn2y5d	b9b5340af0ae96a2f7f0996aae2285645b28a02a	[design] Social contest: the three unbuilt branches — shape spec + agonist proposals (PROPOSED, HELD BACK IN FULL)
+364	closed	2026-09-04T19:29:17Z	2026-09-04	claude/ners-skill-redevelop-ml2fqx	f1826b50e8f1f773d607e442db6cc9f0f614c3a8	[skill] Home the NERS definitions (§0.06), rebuild the resolution diagnostic on σ-leverage, and fix the 1D pool floor
+363	closed	2026-09-04T03:05:01Z	2026-09-04	claude/ners-skill-redevelop-ml2fqx	ed4c244e633395589b0bf138c945c32e8e94e32a	[skill] Redevelop the NERS skill around what a NERS pass actually performs
+362	closed	2026-09-04T01:47:45Z	2026-09-03	claude/pr-358-meta-design-update-plkiuk	8fd713cc782e786833acad34c4074f954837fb25	[design] Meta-architecture rev. 3, and #357 made to run and to fit it — R3 goes 0/30 to 30/30 (PROPOSED, HELD BACK IN FULL)
+361	closed	2026-09-03T20:24:33Z	2026-09-03	claude/governance-corpus-rebuild-eval-194icw	b3bce4f021fe55c89b822c3721485a4dfe06a1fe	[design] Evaluate governance design-v2 (#359) against the meta-architecture (#358) — falsifier, not source (PROPOSED, HELD BACK IN FULL)
+360	closed	2026-09-03T04:40:21Z	2026-09-03	claude/pr-meta-architecture-review-h4eej8	7f010541fccf95c4d84ad0468cfb3f67cb0bc11f	[design] Fold the faction amendment into Stage 4 and the front door — and record the guard it cost
+359	closed	2026-09-03T04:10:08Z	2026-09-03	claude/videogame-doc-architecture-ec0zeq	710c6ecd76fa02e1bf3f9e3e12cd5c7620a6e855	[design] Governance corpus decomposed and rebuilt — v1, critique, v2 (PROPOSAL, no head moves)
+358	closed	2026-09-03T04:19:42Z	2026-09-03	claude/pr-meta-architecture-review-h4eej8	60efc7cb81ab78a9fd69d7c8ab9cd87ca4381ed9	[design] Meta-architecture Stage 1 — five axioms, the theorems under the laws, and authority as a property of the seat (PROPOSED, HELD BACK IN FULL)
+357	closed	2026-09-03T00:15:14Z	2026-09-02	claude/agonist-antagonist-workplan-rbc3oc	924acf4a69adc202aa52c6929bf1a93bbff2b414	[design] The seam CALLS personal combat, and a plan rewrite against the goal of running all 143 cases (PROPOSED, HELD BACK IN FULL)
+356	closed	2026-09-02T20:26:29Z	2026-09-02	claude/agonist-antagonist-workplan-rbc3oc	c2669dace2a2ef8dfed283ff7f9fe0e79058ccf7	[design] Executing PLAN.md — fourteen stages, fifteen adversarial passes, ARTIFACT 2 RUNS, and running it found that no act carries operands (PROPOSED, HELD BACK IN FULL)
+355	closed	2026-09-02T02:30:15Z	2026-09-02	claude/season-loop-testing-analysis-00w7hg	3d66fc0177285773ee43a518dc418936756158b6	[design] Adjudicate PR #354 and turn it into an improvement plan — 11 of 12 refusals close, H-35 RULED, the escalation queue is empty (PROPOSED, HELD BACK IN FULL)
+354	closed	2026-09-02T00:32:44Z	2026-09-01	claude/season-loop-testing-analysis-00w7hg	f759f602f42de71656641483b2df7613d259e0b2	[design] Season-loop tests of PR #353 (46 NPCs · 97 arcs), four adversarial passes, and the executable successor (PROPOSED, HELD BACK IN FULL)
+353	closed	2026-09-01T20:15:56Z	2026-09-01	claude/holonic-godot-architecture-b7a9b5	971cd424e37184f9deb455a684aa70ccdc46330b	[design] The season loop, holonically — the architecture and the Godot build guide (PROPOSED, HELD BACK IN FULL)
+352	closed	2026-09-01T18:29:06Z	2026-09-01	claude/fable5-code-audit-1i72q8	a13bbd763b71553b449b701feaba03ca8a8eb4e6	[design] Shape-tracer audit of PR #351, adversarially reviewed, and the doctrine it produced (PROPOSED, HELD BACK IN FULL)
+351	closed	2026-09-01T02:02:21Z	2026-08-31	claude/pr350-npc-world-audit-9we7hu	f4c24ef516cd1e6723073936037d696d29868787	[design] Two executed tests of PR #350's shape (27 NPCs · 50 arcs), and a unified proposal (PROPOSED, HELD BACK IN FULL)
+350	closed	2026-08-31T20:49:27Z	2026-08-31	claude/pr345-trace-reconciliation-kysn30	d1f4e4649a5266d347548f6daa8627509d0f2223	[design] The ideal unified code shape — PR #345's traces adjudicated and reconciled (PROPOSED, HELD BACK IN FULL)
+349	closed	2026-08-31T19:32:28Z	2026-08-31	claude/fable5-session-complete	a4fc6ffb216d45790ae09c72941161b6c1cfddc2	[design] The session's remaining work, re-landed complete and additive-only
+348	closed	-	2026-08-31	claude/fable5-throughlines-provenance	a33e74b62023da70c2f2e03d84e756c922a468af	[design] The three throughlines-stage files, restored after a second merge-from-behind
+347	closed	2026-08-31T19:29:20Z	2026-08-31	revert-346-claude/fable5-pr343-adversarial-review-48gvs3	f2cf1a2fb4078f4f4ef9d2c6f10802c4e86fe569	Revert "[design] The session's throughlines — ten, after a critique broke five of twelve"
+346	closed	2026-08-31T19:28:03Z	2026-08-31	claude/fable5-pr343-adversarial-review-48gvs3	1cba0def6a7ae35ee682eda59b47742bb138ad24	[design] The session's throughlines — ten, after a critique broke five of twelve
+345	closed	2026-08-31T18:44:27Z	2026-08-31	claude/code-architecture-pr-analysis-v3obfe	313746cb6f26a6e868af089e005d9ffd057041a6	[design] The authoritative architecture — PRs #337–#344 reconciled, adjudicated, and written to Godot 4.6 (PROPOSED, HELD BACK IN FULL)
+344	closed	2026-08-31T05:42:10Z	2026-08-31	claude/fable5-pr343-adversarial-review-48gvs3	a833832fca36b95a1c0e3bab604e03bd768b92b5	[design] Adversarial review of PR #343 — the architecture is right and the vocabulary is incomplete
+343	closed	2026-08-31T02:47:53Z	2026-08-30	claude/fable5-throughline-review-6xabgh	813d02db110e640fe366121e9fea1adef9767a69	[design] Valoria from scratch — the coverage instrument, the arc reachability test, the adversarial integration, and the superseding document (PROPOSED, HELD BACK)
+342	closed	2026-08-30T20:39:16Z	2026-08-29	claude/fable5-throughline-review-6xabgh	245f3a3c976f1dbf699407d3821344f99c00617e	[design] Valoria from scratch — a suite built on the nine throughlines, audited (PROPOSED, HELD BACK)
+341	closed	2026-08-29T05:19:40Z	2026-08-29	claude/fable5-proposal-critique-y16yp7	7ff36137e697c0fc0fa67330051a02b0169ff615	[design] Fable 5 throughline critique — nine read-only adversarial passes over the v2 suite (FILED, IN PROGRESS)
+340	closed	2026-08-29T03:04:31Z	2026-08-29	claude/fable5-systems-redesign-emqma1	3107e97772544c4be57250a7d2df97db2d2a8d9c	[design] Greenfield suite v2 — archive v1 after the adversarial critique, and rebuild (IN PROGRESS)
+339	closed	2026-08-29T00:05:50Z	2026-08-28	claude/fable5-systems-redesign-emqma1	d9804ebd646ffb03b755fde2bf82e5d6345d6d78	[design] Greenfield systems suite — eight systems rebuilt on four primitives (PROPOSED, HELD BACK IN FULL)
+338	closed	2026-08-28T20:57:35Z	2026-08-28	claude/gameplay-actions-scales-fb6ahu	a69055037088e13f5da2d3e354ad9067dc52d30e	[design] The precedent matrix, the slice decomposition, the critique, and the unified imports
+337	closed	2026-08-28T03:45:55Z	2026-08-28	claude/gameplay-actions-scales-fb6ahu	6c2752c91b501e427a882abd3b0e1d2a017432ec	[design] Systems integration master + game precedent companion (6 parts, FILED reference)
+336	closed	2026-08-27T23:46:16Z	2026-08-27	claude/gameplay-actions-scales-fb6ahu	0961b96f97e14c1ddd8042c69bb9f805751475e4	[design] Cross-scale action catalogue + phase-ordered personnel/governance/muster integration master (FILED, reference only)
+335	closed	2026-08-27T18:51:47Z	2026-08-27	claude/fable5-repo-audit-id36va-followup	1d5f1d1f5dda56e4d83b4366389a35cbb3bb8626	Post-merge audit: a duplicate ED id shipped, and two rulings were logged nowhere (ED-PC-0057, ED-FA-0038, ED-IN-0200)
+334	closed	2026-08-27T04:07:23Z	2026-08-27	claude/fable5-repo-audit-id36va	bcebf87300b7012fb081dddf98fc764181520fc2	engine_clock, the single degree ladder, the injection seam, and the abolished fiat ceiling (ED-IN-0199, ED-SC-0031/0032, ED-PC-0041)
+333	closed	2026-08-25T09:29:36Z	2026-08-25	claude/fable5-repo-audit-id36va	d5c22768f7a4ecd6129f7418a7d7e3055a0932ce	TN7 always: the ruling enforced in code, two verified defect fixes, and an xdist race (ED-IN-0196/0197, ED-MB-0066, ED-SE-0050, ED-FA-0037)
+332	closed	2026-08-25T09:27:53Z	2026-08-25	claude/fable5-valoria-proposal-analysis-fyi9jw	daa7a4c3675ba72d5a0bc1126e8e0d0d0794e1ab	[design] Throughlines and precedent — a cross-scale analysis (PROPOSED, DO NOT RATIFY ON MERGE)
+331	closed	2026-08-25T00:06:13Z	2026-08-24	claude/resume-recent-work-vyg21h	de7cb9ac4fa5c32fd6d3b7a91c85e7cde71c664c	main was red: 23 test-side failures from the engine swap — and `engine/tests` is GREEN, which answers the open question
+330	closed	2026-08-24T23:28:34Z	2026-08-24	claude/hub-and-bus-contract	cd4d7ffb42a71bb56da782aa009b27731959d632	Master session document — throughlines, warnings, loose ends, direction (main is RED)
+329	closed	2026-08-24T23:22:01Z	2026-08-24	claude/hub-and-bus-contract	6a2b23bab9ea7511f48681e6bd2b6f2a1fbaec6a	⚠ DO NOT MERGE AT HEAD — hub-and-bus centralization + an unfinished mass-battle engine port
+328	closed	2026-08-23T23:10:02Z	2026-08-23	claude/resume-recent-work-vyg21h	ec40060da157f585c23fd56b9a8d7a79b28d6831	S6: `deprecated/` retires, a FORK row gets one meaning — and four of the step's six instructions were wrong when measured
+327	closed	2026-08-23T18:01:56Z	2026-08-22	claude/execution-order-proposal-itcnb2	07812266bfc356d4a2bce6d4d8a22c74de9bb2a2	S5 contracts-as-registration, complete: engine/ stops naming systems/, the world's opening position becomes a table, ED-IN-0029's floors run, and module_contracts.yaml becomes the single registration table
+326	closed	2026-08-22T19:54:53Z	2026-08-20	claude/fable5-infrastructure-review-l0lw8r	0d94759caaa7c0f5df971e63ac1e0418ee1b37e5	Break the infrastructure loop: culling waves 1–3 + 5 (−196k lines), the wiring fixes, and M1 juncture 1 half A
+325	closed	2026-08-21T18:50:27Z	2026-08-20	claude/return-to-game-execution-74fdvc	5320b1d7fe709d4c2f2d119da1620482940b2557	Retire the last driver, correct three false CLAUDE.md claims, invert engine→systems seam 2
+324	closed	2026-08-20T13:47:00Z	2026-08-20	claude/return-to-game-execution-74fdvc	47ccb6c216fc9c978372de27b845c72666072632	Make references/ load-bearing at runtime, and start inverting engine → systems
+323	closed	2026-08-20T05:19:19Z	2026-08-19	claude/return-to-game-execution-74fdvc	64b610ccdbf41fbc82d8b4152622e9c0120398b2	[infrastructure] Break the infrastructure loop — doctrine amendments, done = it runs, empty the banner
+322	closed	2026-08-19T05:23:55Z	2026-08-19	claude/workplan-adversarial-critique-fw9k4a	3431211633b9ead0be2c56684cfa02e5f861649f	Return-to-Game program: an executable queue that runs unattended, with staged adversarial review
+321	closed	2026-08-19T03:18:14Z	2026-08-18	claude/break-infrastructure-recursion-a7owwq	e525d12938991f427d8315d2ac3e6e13c48923a8	Correct the recursion diagnosis after Fable-5 adjudication, and hand off to the next session
+320	closed	2026-08-24T23:52:16Z	2026-08-18	claude/fable5-investigations-architecture-1phbx9	254f8cae3be9d810ab9b481d05e2265ca9d555ba	[design] Epistemic propositions with provenance — the belief layer, homed in npc_memory (PROPOSED)
+319	closed	2026-08-18T04:52:53Z	2026-08-18	claude/break-infrastructure-recursion-a7owwq	d996abd8056bbe88529e7ca8f407060a92cf1ed5	Breaking the recursion: diagnosis, the game repo measured, and the one change that ends it
+318	closed	2026-08-18T05:52:14Z	2026-08-18	claude/fable5-investigations-architecture-1phbx9	dc2546f8f70fe81ec9771c83c6c246f33704d114	[design] Fieldwork/investigation architecture — non-adversarial play, wired not redesigned (PROPOSED)
+317	closed	-	2026-08-17	audit-refresh/decisions-digest-2026-08-17-32004223040	008cc42b85b5b7b5b28878c4629cc38213ef9afa	Scheduled decisions-digest + proposals refresh (2026-08-17)
+316	closed	2026-08-18T03:52:04Z	2026-08-17	claude/weekly-code-review-audits-gsy7ft	6a071a6b9d7f36062dff2c79ec20859eaa089fcb	Culling plan v1 + weekly review and three-lens audit (ED-IN-0194)
+315	closed	2026-08-16T19:54:41Z	2026-08-15	claude/valoria-progression-systems-5rdj94	877a19f919f6b384cb45fe6a58b520cec1f18c41	[design] Character/faction scores + progression scaffolding — measured from code (PROPOSED, information-only)
+314	closed	-	2026-08-15	claude/recent-commits-review-oumr8s	a87d157bcfb16258a492b8356427e2e80c27d35f	main is RED: regenerate the engine atlas (ED-IN-0187)
+313	closed	2026-08-15T02:29:50Z	2026-08-14	claude/review-commits-workplan-7x4q4g	39dcc266149a3634327c215b6579ab0b22dda8d3	Track A: CURRENT.md 81,415 → 16,755 bytes — history deleted, oversized rows split, and the guard that makes the rot visible (ED-IN-0189)
+312	closed	2026-08-15T00:04:47Z	2026-08-14	claude/recent-commits-review-oumr8s	81100f5f4f0c8e2e7ea9da11b0dc9dd1b3cfbd21	Ratify the ruling agenda: ED-IN-0185 is RULED, not open (ED-1094)
+311	closed	2026-08-14T18:34:50Z	2026-08-14	claude/recent-commits-review-oumr8s	df49933ffe9f7ce0a1506f1794e841d04945eea6	Jordan's ruling session: degree ladder unified, strategic dice on d10, Mil>=3 conquest gate deleted — two sites HELD (ED-IN-0187/0188)
+310	closed	2026-08-14T05:07:24Z	2026-08-14	claude/recent-commits-next-waves-50prde-wave3	f3937cae9d115500d12f41fee413373398084051	Land Waves 3–5 on main, plus the six-lens assessment, the contradiction fixes, and the remediation plan (ED-IN-0178..0185)
+309	closed	2026-08-14T01:53:18Z	2026-08-13	claude/recent-commits-next-waves-50prde-wave45	bb45b88dfe61aa8d5dbe2b59e69a890fe9790113	Waves 4+5: the single-owner guardrail — plus a destructive fix reverted, and a second review that found five defects including two in work already called finished (ED-IN-0180..0182)
+308	closed	2026-08-14T01:52:59Z	2026-08-13	claude/recent-commits-next-waves-50prde-wave3	26629f6c2932e9f7c1b966e1812e99672797247f	Wave 3: the alias plan's foundation EXECUTED, not read — confirmed, plus the anti-fabrication finding only a control could produce (ED-IN-0178)
+307	closed	2026-08-14T01:51:53Z	2026-08-13	claude/recent-commits-next-waves-50prde	be15c3a4812fa46ba4b2ed9903852cf52d697e2b	Waves 1+2: compliance debt closed, G2 DONE, CI/local parity swept — plus an adversarial review that found seven defects in the first two commits (ED-IN-0173..0177)
+306	closed	2026-08-13T00:41:13Z	2026-08-12	claude/resume-last-commit-qb0217	4e598275e20ef404dbb5097d4f2156b37b375e75	Track G continued: G3 and G9 executed, ED-IN-0162 closed — and three of my own claims refuted before commit (ED-IN-0166/0167/0168)
+305	closed	2026-08-12T04:36:28Z	2026-08-12	claude/review-commits-execute-workplan-u5o0up	fe495004bee88fa4b729b3de8cd416722598850b	Execute the consolidation plan of record: Track G steps G7 and G8, with four corrections to the plan they execute (ED-IN-0160/0161)
+304	closed	2026-08-11T18:47:16Z	2026-08-11	claude/python-architecture-audit-k5t0bc	25f1959bb69d7528e5ab21fbd3505080756addd9	systems/ Python architecture audit: nine degree implementations, four `net` conventions, and what is actually consolidatable
+303	closed	2026-08-11T20:46:30Z	2026-08-11	claude/repo-cleanup-consolidation-lig2jo	18425394ff6513548a2cc902fc2dfe9eb89c5deb	Consolidation sweep: 8 opportunities, 3 candidate findings killed by the adversarial pass (ED-IN-0156)
+302	closed	2026-08-11T17:52:34Z	2026-08-11	claude/game-world-schema-gaps-q2hcd4	877a928a00bb09837b8d4f7593e5b878728eb964	Two adversarial findings that shipped in #300, corrected (ED-IN-0153)
+301	closed	2026-08-11T06:08:01Z	2026-08-11	claude/standardize-nomenclature-grep-q37d0n	8d2c24b0a931208db0bd0c8b73fbc08901c6e971	Canonical nomenclature: the plan, and the finding that it is an adoption problem (PROPOSED — ratifies nothing)
+300	closed	2026-08-11T13:30:05Z	2026-08-11	claude/game-world-schema-gaps-q2hcd4	2525c873308deb47e1a9ae0e9b442f54cf399935	World-schema gap audit: three-axis agonist→antagonist interrogation of the entity ladder (ED-IN-0153)
+299	closed	2026-08-11T00:46:14Z	2026-08-10	claude/game-subsystem-skeletons-16cm23	b98daa1be1ccd4ad521a621bd02815844b494b97	Subsystem flow skeletons, engine atlas, and index-tool corrections (ED-IN-0152)
+298	closed	2026-08-10T22:01:54Z	2026-08-10	claude/module-contracts-keys-map-6kmt7r	d23b9718d812f0a054c470ac0d22cf75711fdfe4	[infrastructure] Reviewable contract + key indexes (ED-IN-0151)
+297	closed	-	2026-08-10	audit-refresh/decisions-digest-2026-08-10-31367486601	0386bd1570ad155a0ef5f0cb0076d41346d1d94d	Scheduled decisions-digest + proposals refresh (2026-08-10)
+296	closed	2026-08-09T05:44:58Z	2026-08-09	claude/weekly-overview-repo-state-jz4z5p	ca9dfe7eaa80e2a18d2fcd8c7131cf807c97b449	Generated per-subsystem glossary + master term index (ED-IN-0150)
+295	closed	2026-08-09T04:31:33Z	2026-08-09	claude/fable-world-churn-audit-0gydi3	90890f10bb40b5289e9e16b10d9f53893b6127a1	[fix] Name the instrument behind ED-IN-0149's numbers — main is red on the claim-provenance gate
+294	closed	2026-08-09T04:23:38Z	2026-08-08	claude/fable-world-churn-audit-0gydi3	92023f71d78132ffb09f740de5fcc775430f271d	World-churn audit: the churn machinery is built and DISCONNECTED, not scripted (ED-IN-0148)
+293	closed	2026-08-09T03:49:20Z	2026-08-08	claude/weekly-overview-repo-state-jz4z5p	a91f5a061545fd7f77ce1e1a66394dba4a23dd43	J2 is ruled-but-not-executable: record corrected, nothing deleted (ED-MB-0065)
+292	closed	2026-08-08T16:03:22Z	2026-08-06	claude/social-contest-audit-n63p07	96b4ecf9f852ccf0c974ddf311fb84fa379f1126	[design] Social contest: three-lens pessimistic NERS audit + upload delta (ED-SC-0017..0022)
+291	closed	2026-08-08T18:56:43Z	2026-08-06	claude/weekly-overview-repo-state-jz4z5p	e068fc5fb4ba1184e94b8703a5cce28eace133b3	Post-evacuation vector audit + GM Resolution Register (ED-IN-0148); personal-combat docs consolidated 5→1 (ED-PC-0056)
+290	closed	2026-08-06T00:13:52Z	2026-08-05	claude/repo-analysis-improvement-gezxjx	92e54c98cbd5f91d3e9fff86c775cd362d75c5d5	Six-lens read-only sweep: CLAUDE.md §4/§8 restored after collateral deletion, one vacuous blocking gate retired (ED-IN-0147)
+289	closed	2026-08-05T03:57:20Z	2026-08-05	claude/forking-strategy-pull-plan-p7k0hl	0d9d6466ef5502f90d05dd00eee9dcfe45775d59	Post-evacuation cleanup: 24 test failures → 0, mostly by deleting what lost its subject
+288	closed	2026-08-05T01:24:30Z	2026-08-04	claude/forking-strategy-pull-plan-p7k0hl	681e6e2b6581309e6c1e1e13a7a341c5ad69e1ed	Fork direction INVERTED to keep-main; J1/J2 registered; eight held C-items ruled (ED-IN-0125..0127, ED-MB-0064)
+287	closed	2026-08-03T22:14:12Z	2026-08-03	claude/repository-shape-proposal-zo1bk8	e14ceb937036f7dde038e437ad896cc0bcdef52d	[design] Fork Plan of Record rewritten to execute: nine corrections from two read-only Fable-5 passes (ED-IN-0124)
+286	closed	2026-08-03T21:35:27Z	2026-08-03	claude/resume-infrastructure-work-hi7lz5	3d92db31e4352c4aaf49b5be9d068502ac663400	[fix] Adversarial pass: Faction.L does NOT reconstruct — correcting my own prior claim (ED-IN-0123)
+285	closed	-	2026-08-03	audit-refresh/decisions-digest-2026-08-03-30803473206	e13a1f0d509126de629f05766367ad087092c8a3	Scheduled decisions-digest + proposals refresh (2026-08-03)
+284	closed	2026-08-03T14:09:14Z	2026-08-01	claude/resume-infrastructure-work-hi7lz5	4473b1a40ec618320ed72ce5e9111903e836c25c	[infrastructure] Four gates that could not see what they guard (ED-IN-0115..0118)
+283	closed	2026-08-01T05:20:05Z	2026-08-01	claude/workflow-assessment-report-0v3x9q	2228b39b99bc67bc287c6232174f79933db47845	[infrastructure] Collapse 25 validator jobs into 2 + three gates that were reporting clean over nothing (ED-MB-0063)
+282	closed	2026-08-01T04:24:26Z	2026-08-01	claude/workflow-assessment-report-0v3x9q	a1146bf70397cce9f5c113750e20070d3dc1c1c6	[infrastructure] Split id_reservations into state + history — 14,263 → 6,280 tokens (ED-MB-0063)
+281	closed	2026-08-01T02:08:26Z	2026-08-01	claude/workflow-assessment-report-0v3x9q	77ae0f44ed5ee33dd6113de1f83a71855d15af1b	[fix] Track-F F2 closed + register archiving + approaching-cap warning (ED-MB-0063)
+280	closed	2026-08-01T01:22:29Z	2026-08-01	claude/workflow-assessment-report-0v3x9q	c9ee9518132164e377827ee34f5f84df61c4ddee	[design] Decision-policy draft + age-weighted scope signals + absolute golden mode keys + register archiving (ED-IN-0113, ED-IN-0114, ED-MB-0062)
+279	closed	2026-08-01T00:41:43Z	2026-07-31	claude/workflow-assessment-report-0v3x9q	15d1309359c2d9dcc91fc553d27c0f1123fd78d4	[fix] Close four of the five filed adversarial findings (ED-IN-0113)
+278	closed	2026-07-31T18:14:41Z	2026-07-31	claude/wave-4-orchestration-tandem-b6moqn	22a1eb8c2766582d26503aad7dbd1ebe90f2c414	[editorial] File the audit-family critique + unblock PC: correct the stale freeze record (ED-IN-0099)
+277	closed	2026-07-31T22:31:46Z	2026-07-31	claude/workflow-assessment-report-0v3x9q	a260776720b7a298fdb61ab3433e35444f199d20	[infrastructure] M1 program scaffolding: scope ratchet, season acceptance gate, dashboard panel (ED-IN-0112)
+276	closed	2026-07-31T17:30:41Z	2026-07-30	claude/wave-4-orchestration-tandem-b6moqn	5c052f1b564195b7d8f31bd42b2cbc208a407efc	[infrastructure] W5 walk-back: release the ID blocks + close four vocabulary/guard defects (ED-IN-0098)
+275	closed	2026-07-31T00:34:49Z	2026-07-30	claude/combat-work-resume-8gkcie	108ef10dd5bfa66fb042f3541c63e4a0188cc225	[editorial] ED-1094 ratify-on-merge flip for PR #273 — selective, exceptions preserved
+274	closed	2026-07-31T01:01:27Z	2026-07-30	claude/mb-handoff-continuation-x0r1cl	3a628a044503a7bd6eda5e8e278d53b1f623c3f9	[MB] Session retrospective: G13–G21, Track F, the PC_FACING_MODEL bisect, and the geometry spec that corrects both workplans (ED-MB-0061)
+273	closed	2026-07-30T04:42:34Z	2026-07-29	claude/combat-work-resume-8gkcie	4c6029cb1055b73666e63fbdc2fcfbd9c031069b	[fix] E2b/E3a/E3b + A7a cut grading + contact moment (ED-PC-0048..0052)
+272	closed	2026-07-29T18:18:48Z	2026-07-29	claude/wave-4-orchestration-tandem-b6moqn	b3c897ac3411be983ca71f7ffbeb8fe7cde438a2	[infrastructure] W4: centralization P2 — cycle break, single-owner consolidation, contract↔code join (ED-IN-0097)
+271	closed	2026-07-30T03:16:56Z	2026-07-29	claude/mb-handoff-continuation-x0r1cl	16e48ff846b256daf57421fa8a86d067c232d8a5	[MB] Plan-v2 continuation: E4+I4, A3, A5a, A6a→A6b — the attrition-law instrument now measures melee p=3.20 (ED-MB-0047..0050)
+270	closed	2026-07-29T18:18:21Z	2026-07-29	claude/combat-balance-strategy-sdmt43	9c2420e1a0d4e84438c88cbd61b3181a8b983019	[fix] E2a: repair the percussion lever + ship the shared strike-point form (ED-PC-0047)
+269	closed	2026-07-29T16:26:46Z	2026-07-29	claude/combat-balance-strategy-sdmt43	8ab21b381d03fda03d5d85e322c24a4d9ff0756c	[fix] E1–E3: combat correctness batches on the E0 substrate (ED-PC-0045+)
+268	closed	2026-07-29T14:35:25Z	2026-07-29	claude/orchestration-plan-strategy-0d28gx	c7ff6a1cd41d01496320949aa41ca6d91b9b7982	[infrastructure] W4 prep: launch-ready wave4-central workflow + fresh-session handoff (pause per Jordan)
+267	closed	2026-07-29T14:30:26Z	2026-07-29	claude/orchestration-plan-strategy-0d28gx	fbbda8a9f0df750b1441ba959daed612b3685256	[infrastructure] W3: Keys & contract truth — consumers, contract sweep, scalars, live causes[], silent-emitter registration (ED-IN-0096)
+266	closed	2026-07-29T10:45:16Z	2026-07-29	claude/orchestration-plan-strategy-0d28gx	789226b89dc3a8be481e2348369293b0236e2199	[infrastructure] W2: seam orphan closure + declared golden re-record + ED-IN-0094 intake (ED-IN-0095, ED-FA-0036, ED-WR-0009, ED-SE-0049)
+265	closed	2026-07-29T06:52:51Z	2026-07-29	claude/orchestration-plan-strategy-0d28gx	bfd571cfd9634be29a936da561bd687b96100494	[infrastructure] W1: stubwire + pipeline-reach oracle + flag-OFF combat bridge + stub conversions (ED-IN-0093)
+264	closed	2026-07-29T05:29:01Z	2026-07-29	claude/mb-a4-sweep	792a9730f1cfc79d8636830a0afc293b7029564f	[fix] A4-sweep: test-commensurability repairs — counted assertions, honest fixtures, one conservation owner (ED-MB-0045 A4, ED-MB-0046)
+263	closed	2026-07-29T04:58:41Z	2026-07-29	claude/mb-e8-record	c06dbda540288070718a500e77eb29c61ed4c2d0	[editorial] E8: correct the record — armour inversion, p=2.50, APEX (ED-MB-0045)
+262	closed	2026-07-29T05:32:56Z	2026-07-29	claude/ci-duplication-centralization-iphj0x	c4f7ba4c8a03da2da51addff73f9169c61d5499b	[infrastructure] Centralization &amp; single-ownership plan + workplans pointer convention (ED-IN-0103)
+261	closed	2026-07-29T14:33:20Z	2026-07-29	claude/mb-a1b-field-ci	080ca16bf9a5b0201fddb35365bc9198f3c37556	[infrastructure] A1b: wire the field goldens into CI with the full pin vector (ED-MB-0045)
+260	closed	2026-07-29T04:10:33Z	2026-07-29	claude/mass-battle-fable-strategy-ozklck	ae096d49afbef0dbda911078f9896aa05820a5a3	[simulation] A1a: bisect + re-record the two red field goldens, per-mechanism delta published (ED-MB-0045)
+259	closed	2026-07-29T14:32:47Z	2026-07-29	claude/combat-balance-strategy-sdmt43	ae8fa467e555b4ab9d96a1a0152e652729f560b5	[fix] E0 batch COMPLETE: CI enforcement + vocabulary ownership + riders (ED-PC-0041..0043)
+258	closed	2026-07-29T03:48:45Z	2026-07-29	claude/orchestration-plan-strategy-0d28gx	afcecb7863da626fa9c59b8b103f6381d7af1d5f	[infrastructure] W0b: §5 Jordan docket + OI-55 detector integrity + execution ledger (ED-IN-0092)
+257	closed	2026-07-29T03:54:22Z	2026-07-29	claude/mb-e1-emit-row	b6f6b961b134f597e709b6023a025ad412547c06	[editorial] E1: delete the scene_outcome.battle_concluded emit row (ED-MB-0010 — merge = ratification)
+256	closed	2026-07-29T03:08:12Z	2026-07-29	claude/orchestration-plan-strategy-0d28gx	bb9877fc3b7f53aac620411a05a8cf634cb996d2	[infrastructure] W0a: pre-allocate all three sessions' ED blocks; freeze id_reservations.yaml (ED-IN-0091)
+255	closed	-	2026-07-29	claude/mb-id-block	8427c8f69cff19305f518fed492acaa144096996	[editorial] Pre-allocate ED-MB-0046..0055 to the MB plan-v2 execution session (plan §12 I5)
+254	closed	2026-07-29T02:19:39Z	2026-07-29	claude/pytest-slow-marker-fast-lane	05a792f0234da3a560b4b3a90188db4f691f5fbe	[infrastructure] pytest slow marker: an 82s inner loop, with a guard that the shipping gate never shrinks
+253	closed	2026-07-29T02:16:23Z	2026-07-29	claude/ci-suite-sequencing-consolidation	514f4e8740cafe2d1d2399c0a71c16c66047331a	[infrastructure] Revive a CI check dead for 10 days, guard the class, and cut the vector-audit pipeline 4.4x
+252	closed	2026-07-29T02:08:29Z	2026-07-29	claude/audit-open-items-plan-zjx0a1	d340f601bc0ca180657067e6688c99b6b557fa91	[infrastructure] Code-shape open-items register + 3-session orchestration plan (ED-IN-0091)
+251	closed	2026-07-29T02:16:10Z	2026-07-29	claude/combat-balance-customization-69u2br	74347b297daced8dd72d3c9fa052809c96daca10	[design] HANDOFF_PC: point the PC lane at the merged execution plan, fix a dead artifact pointer
+250	closed	2026-07-29T01:07:59Z	2026-07-29	claude/mass-battle-vector-audit-daza8b	716d0cab9071e8cbd47ef6f75b81c1046fa7aaf4	[fix] ED-MB-0045: mark provenance in plan v2 §0 + add G12 (agent output is a lead, not a fact)
+249	closed	2026-07-29T01:14:40Z	2026-07-28	claude/combat-remediation-exec-plan	f99e51dee4184ee793a89be8f3ca4c544921d010	[design] Execution plan: a session-ready work order for the 2026-07-26 combat remediation
+248	closed	2026-07-29T00:55:40Z	2026-07-28	claude/mass-battle-vector-audit-daza8b	dc43639fd1ea67de62a5d88ee510025b79d5594d	[design] Mass battle — comprehensive execution plan from the 2026-07-26 session (ED-MB-0045)
+247	closed	2026-07-29T00:43:22Z	2026-07-28	claude/ttrpg-doctrines-investigation-4bf5kq	07dc2b24ac030514510b61f86c65c62233eeceb4	[infrastructure] Execute P1–P8: repair the .claude/ apparatus and wire run discipline (ED-IN-0086)
+246	closed	2026-07-28T19:38:11Z	2026-07-28	claude/ttrpg-doctrines-investigation-4bf5kq	854f3499eb018ea03786ba6894a7cb7f3f8926b4	[infrastructure] External practice corpus: investigation, instrument, and proposals (ED-IN-0085)
+245	closed	2026-07-28T22:46:49Z	2026-07-28	claude/send-later-context-waste-22xkwb	9901f403871e70c67a76b3b503a48fc5e99e31fc	[infrastructure] Handoff status-tag convention + skeleton/infill/archive tool (ED-IN-0085)
+244	closed	2026-07-28T05:08:38Z	2026-07-27	audit-refresh/decisions-digest-2026-07-27-30256329640	77ee0e83f4ddc51acf0ede1f25c7b41cdfcf9839	Scheduled decisions-digest + proposals refresh (2026-07-27)
+243	closed	-	2026-07-26	audit-refresh/decisions-digest-2026-07-26-30211956976	dd69ffa3493a10c927daa2535931d5f80693b42b	Scheduled decisions-digest + proposals refresh (2026-07-26)
+242	closed	2026-07-26T15:58:13Z	2026-07-26	claude/mass-battle-vector-audit-daza8b	bc520266a85581d076490ad4dae3e19a13be5e6b	[design] Fable-5 six-dimension audit of mass battle + exhaustive remediation plan (ED-MB-0045)
+241	closed	2026-07-26T17:05:54Z	2026-07-26	claude/send-later-context-waste-22xkwb	78ab35079cecc60e6cfc41b901b85b9439f6a89a	[infrastructure] No self-scheduling: block PR check-in wake-ups (ED-IN-0084)
+240	closed	2026-07-26T15:57:48Z	2026-07-26	claude/combat-balance-customization-69u2br	2353b315dd63f9476b46c93bf11f0afed99d78d6	[design] Extend the player-agency plan (§12–§15) + adversarial pass (§16); correct my own A7d no-op
+239	closed	2026-07-26T07:54:32Z	2026-07-26	claude/mass-battle-vector-audit-daza8b	d0d2dd7e668e7d567e85e563c84d85b1593c5746	[design] Vector audit — mass battle, all modules/scripts, all directions (ED-MB-0043)
+238	closed	2026-07-26T06:17:31Z	2026-07-26	claude/combat-balance-customization-69u2br	27187a67a822396b3771b349896baad92348ef7b	[design] Personal-combat balance state + customization surface (measured report) + player-agency proposal
+237	closed	2026-07-25T15:55:51Z	2026-07-25	claude/u9-morphology-levers-disabled-177iqw	255730ccf9e45ba7d357718373370a40c141a59e	[infrastructure] Meta-review lessons converted to enforcement (ED-PC-0040)
+236	closed	2026-07-25T15:55:16Z	2026-07-25	claude/spatial-model-v2-stages-vq5hli	ce22fb42e91146641349db25cc9908af513ee123	[simulation] ED-MB-0041/0042: gauge instruments, per-cell morale, one default flipped and one retracted
+235	closed	2026-07-25T01:01:26Z	2026-07-25	claude/spatial-model-v2-stages-vq5hli	3f491ad22122f177773f699d9de513489aaf9424	[simulation] ED-MB-0041 remediation: Tier-0/1/2 — measurement integrity, distorting defects, dead machinery (gauge multi 5/20 → 10/20)
+234	closed	2026-07-24T20:54:16Z	2026-07-24	claude/spatial-model-v2-stages-vq5hli	620a4366ba6c2731a51bce3e569d1ea80a343732	[simulation] Envelopment stability diagnosis — root-cause the H3/H10 side-asymmetry (ED-MB-0039)
+233	closed	2026-07-24T16:09:26Z	2026-07-24	claude/spatial-model-v2-stages-vq5hli	e7269ef17e9efb589361f36362cfd0ca479066b8	[simulation] Mass-battle dead-mechanic sweep: remove superseded orphans (ED-MB-0037)
+232	closed	2026-07-24T15:13:43Z	2026-07-24	claude/spatial-model-v2-stages-vq5hli	6698850f26df4e7d58f8227eab2b1bfe813347e1	[simulation] Mass-battle field-coordinate unification — abandon the dead spawn lattice (ED-MB-0034, Fable-audit B1+B2+B3)
+231	closed	2026-07-24T15:33:06Z	2026-07-24	claude/u9-morphology-levers-disabled-177iqw	89d773b2b45d0477da11ef65d079e0a37482ece7	[simulation] Reach/approach re-architecture arc — arrest-impulse, disengage, percussion, rapier fall-off, stale-grip fix (ED-PC-0029..0033)
+230	closed	2026-07-24T05:39:52Z	2026-07-24	claude/spatial-model-v2-stages-vq5hli	1f06bbf5184f34a4ee281d5c919e21f7e9184f11	[simulation] Mass-battle emergence: intent, conditional orders, stochastic rout, fractional pool + Fable logic audit (ED-MB-0029..0033)
+229	closed	2026-07-23T23:22:59Z	2026-07-23	claude/spatial-model-v2-stages-vq5hli	a28a20960f89ced7cebc443b70a9858d36d4fc06	[simulation] Explicit frontage×depth (columns×rows) subunit primitive + gradient-forwarding fix (ED-MB-0026)
+228	closed	2026-07-23T20:17:02Z	2026-07-23	claude/spatial-model-v2-stages-vq5hli	e06c2c78be558025ab8eddf1696078f9b285af63	[simulation] Mass-battle emergence restoration — explicit subunit deployment primitives (ED-MB-0025)
+227	closed	2026-07-23T23:22:30Z	2026-07-23	claude/u9-morphology-levers-disabled-177iqw	d08ec7db1b1358d470b4ec714659d1f4a6c00a43	[simulation] Levels of investment for techniques + PR #226 ratification-flip (ED-PC-0024)
+226	closed	2026-07-23T08:32:22Z	2026-07-23	claude/u9-morphology-levers-disabled-177iqw	5cf81da6e0c316e22d53be312bd554413966ebae	[simulation] U10 lever activation + fiat/broken-logic audit (ED-PC-0022, ED-PC-0023)
+225	closed	2026-07-23T08:18:40Z	2026-07-23	claude/spatial-model-v2-stages-vq5hli	47c9368b2600a3896179715f0e3552de77ad38a5	[simulation] Mass-battle ratified-but-unbuilt backlog — Feigned Retreat, Reserve, DG-2 residuals (ED-MB-0022–0024)
+224	closed	2026-07-23T02:55:43Z	2026-07-23	claude/repo-state-vector-audit-pidsc3	dd6887b17827f7afca1990885e32fd10429439b1	[infrastructure] Reconcile the post-#223 adversarial pass (Mode-D determinism + 5 fixes)
+223	closed	2026-07-23T02:23:59Z	2026-07-23	claude/repo-state-vector-audit-pidsc3	1b3374d14db849652bdab411efb8d3b78935f5ef	[infrastructure] Vector-audit hardening (7 fixes) + explicit dashboard section menu
+222	closed	2026-07-23T03:29:12Z	2026-07-23	claude/combat-engine-stress-test-ibhh5n	0cf59da67ac2e7fd1d19a4d63de6738b50c645f2	[editorial] Ratify U9 capstone verdict (ED-PC-0021) — post-merge flip
+221	closed	-	2026-07-23	audit-refresh/decisions-digest-2026-07-23-29971915761	3d821b75326d1b83ed6e42be85abe2eb1f3b32f3	Scheduled decisions-digest + proposals refresh (2026-07-23)
+220	closed	2026-07-23T02:11:50Z	2026-07-22	claude/combat-engine-stress-test-ibhh5n	5b23f0b8e1d0f99f72f9e3410367d0a1c1d92275	[simulation] U9: capstone ablation gate — keep all six morphology levers at K=0 (ED-PC-0021)
+219	closed	2026-07-22T21:20:54Z	2026-07-22	claude/combat-engine-stress-test-ibhh5n	6b6a23824a3f6f4b8750bed2da7345e8eb27dc73	[simulation] U7: weapon-class-aware facing — facing_pref regime (ED-PC-0020)
+218	closed	2026-07-22T21:15:24Z	2026-07-22	claude/combat-engine-stress-test-ibhh5n	8085dc7730befca076d07286410e01546eef90c5	[simulation] U5: polearm choke counterbalance — accuracy + thrust cost (ED-PC-0019)
+217	closed	2026-07-22T20:53:15Z	2026-07-22	claude/combat-engine-stress-test-ibhh5n	0316baf67f808464a8191aaa569fc090637baac1	[simulation] U3: edge-count primitive — per-element edges={sides,false_edge_frac} (ED-PC-0018)
+216	closed	2026-07-22T21:07:49Z	2026-07-22	claude/repo-state-vector-audit-pidsc3	316a6c01063fd156ee42b128c0d0e3cb9a3947d6	[infrastructure] Wire the Missing face into the mobile Pages dashboard (deploy-bundled)
+215	closed	2026-07-23T03:28:54Z	2026-07-22	claude/spatial-model-v2-stages-vq5hli	0b28a331e584d30239ed804a70930fc8eaa7c5cf	[simulation] Spatial-model v2 Stages D–G — continuous frontage, weapon reach, verification, engine retirement
+214	closed	2026-07-22T16:07:48Z	2026-07-22	claude/mobile-friendly-dashboard-e0guor	a5a66410b5e4991e9b07f1a1eaef86cab484043f	[infrastructure] Make the status dashboard mobile-friendly
+213	closed	2026-07-22T20:35:10Z	2026-07-22	claude/combat-engine-stress-test-ibhh5n	73a9396f3558aa0d810e569c7dcfb6cdf40dc1c6	[simulation] PC-4: point-token thrust-magnitude scaling — THRUST_AUTH_REF (ED-PC-0017, executes ED-PC-0012)
+212	closed	2026-07-22T06:25:37Z	2026-07-22	claude/combat-engine-stress-test-ibhh5n	a756669c68eaec0c53dda8a57db76415eb50eef8	[simulation] PC-2: half-sword ricasso expansion — capability shipped, switch HELD (ED-PC-0016)
+211	closed	2026-07-22T06:01:55Z	2026-07-22	claude/mass-battle-stress-test-plnygg	859e53959d49ab453bdefc7920fdd429a7a1339a	[simulation] ED-MB-0012: spatial-model v2 Stage B+C — analytic OBB TOI + collide-not-decelerate
+210	closed	2026-07-22T05:43:13Z	2026-07-22	claude/combat-engine-stress-test-ibhh5n	a44f86d8dd6052523020729735ad9d12fa9fc587	[simulation] PC-1 + PC-5: emergent half-sword affordance + thrust authority (ED-PC-0014, ED-PC-0015)
+209	closed	2026-07-22T04:37:45Z	2026-07-22	claude/repo-documentation-xj6hmu	85b0deb4ea93331eddb98bdccc85b971ec615f78	[infrastructure] currency stamp reconcile past ED-IN-0081
+208	closed	2026-07-22T04:31:14Z	2026-07-22	claude/repo-documentation-xj6hmu	5e5f43c3cd65936d306537a3a50b3fe89a23db0b	[infrastructure] SessionStart open-work surfacing + §0 method doctrine (ED-IN-0081)
+207	closed	2026-07-22T05:14:24Z	2026-07-22	claude/mass-battle-stress-test-plnygg	73673c132844a545c051c13a8731eb380a889e4c	[bugfix] ED-MB-0011: DG-10 field-movement freeze fix + field-based stress test
+206	closed	2026-07-22T04:22:35Z	2026-07-22	claude/combat-engine-stress-test-ibhh5n	d2f9a6a8710d17cfed636d812186066ae569c47d	[simulation] PC: combat-engine stress test — mechanical + grounding battery (audit)
+205	closed	2026-07-22T06:30:08Z	2026-07-21	claude/repo-state-vector-audit-pidsc3	08a295357dc4560f7cd39dc4af9ea50f30c00628	[infrastructure] ED-1094 ratification-flip + Reconciliation R2 (canonical identifiers)
+204	closed	2026-07-21T20:29:00Z	2026-07-21	claude/loom-r1-prototype	c38fb2ca448608020966ebc29176b50e1289c1d6	[design] R1: the Workbench prototype — engine↔prose reconciliation
+203	closed	2026-07-21T19:09:18Z	2026-07-21	claude/repo-state-vector-audit-pidsc3	5ba6efc4e646122c0e28fc8e7d04530482eee532	[design] Proposal: the Reconciliation Program — engine↔prose iteration as the design workflow
+202	closed	2026-07-21T18:16:54Z	2026-07-21	claude/repo-state-vector-audit-pidsc3	179e47877b544cee522b48975948b0675487ccdb	[design] Proposal: holonic refactor of the observatory (Assay / Atlas / Augur)
+201	closed	2026-07-21T04:30:46Z	2026-07-21	claude/references-consolidation-qjlw4l	234550f956819f8247c68d4a65d956561c397567	[cleanup] Consolidate references/: retire duplicate/stale residue, relocate misfiled docs, retire spent design_registry + atomizer
+200	closed	2026-07-21T04:19:55Z	2026-07-21	claude/reassign-sim-files-gycaqh	4c2226510bdf5ca15d693d67966d8849012391ed	[infrastructure] sim/ hollow-out: reassign residual sim modules to systems/ + engine/ (ED-IN-0071 P4 continuation)
+199	closed	2026-07-21T05:15:56Z	2026-07-21	claude/repo-state-vector-audit-pidsc3	a9b7d1f2a53cc9cccde3d9fd975c9dd692fbfe32	[design] Vector audit (v3 multi-graph) over live tree + fix 4 instrument stale-path bugs
+198	closed	2026-07-20T05:51:15Z	2026-07-20	claude/module-attributes-interdependencies-6dxuq7	05d503008265022c7a04e4057309a2687502f1c2	[infrastructure] Values layer — browse "By value" surface (ED-IN-0079)
+197	closed	2026-07-20T05:47:37Z	2026-07-20	claude/module-attributes-interdependencies-6dxuq7	1c4ff848049a232f5efa3e1e0270a94a3d2961ca	[infrastructure] Values layer — link values to pointers (ED-IN-0079)
+196	closed	2026-07-20T05:41:32Z	2026-07-20	claude/module-attributes-interdependencies-6dxuq7	ae937a913abdee4cc5fea889aa957a790609ce24	[infrastructure] Phase 3 vocab fold (name_collision duplicated) + values-layer slice 1 (ED-IN-0078/0079)
+195	closed	2026-07-20T05:12:10Z	2026-07-20	claude/module-attributes-interdependencies-6dxuq7	85385895fc1eee2f6531bfc43276b1c4d216e86a	[infrastructure] Phase 3 vocab fold — registers become generated views of one source (ED-IN-0078)
+194	closed	2026-07-20T05:02:41Z	2026-07-20	claude/module-attributes-interdependencies-6dxuq7	a0de78618aa57e4a17f82f4af999d7f90ddecca4	[infrastructure] Armature artifact face + browse explorer + Phase-2 definitions store (ED-IN-0077)
+193	closed	2026-07-20T03:48:33Z	2026-07-20	claude/module-attributes-interdependencies-6dxuq7	a358ccdcb5f08ec10c7811444f64b526e8f89f37	[infrastructure] Repository State Armature v1 — Phase 0/1 (ED-IN-0077)
+192	closed	2026-07-20T01:37:11Z	2026-07-20	cleanup/claudemd-designs-retired	933675f733168c505a5ebda982f90529114875d0	[cleanup] CLAUDE.md: reflect designs/ retirement (follow-up to #191)
+191	closed	2026-07-20T01:24:36Z	2026-07-20	cleanup/ed-in-0071-retire-designs-tree	55527c52bd07b8fcd93f1ebc76702c3a911e39cc	[cleanup] Retire designs/ — audit corpus → audit/, subsystem leftovers → systems/ (ED-IN-0071 P4/P5)
+190	closed	2026-07-19T23:37:59Z	2026-07-19	claude/module-attributes-interdependencies-6dxuq7	3ce4b4fddf716d8858fd8f0592f0a4e6882e5d03	[design] World-state primitive registry — writers/readers + module I/O survey
+189	closed	2026-07-19T05:41:09Z	2026-07-19	claude/formula-registry-a18-exporter	24e5d354ff005013133386ce982df05e390c4304	Formula register (ED-1052): widen engine-params export + A18 prose-drift detector
+188	closed	2026-07-19T05:16:02Z	2026-07-19	audit-refresh/decisions-digest-2026-07-19-29674567909	d31c770b9e34ed9e6b4ff59b60abac10a3b168ef	Scheduled decisions-digest + proposals refresh (2026-07-19)
+187	closed	2026-07-19T04:42:21Z	2026-07-19	cleanup/audit-lane-reorg	7a8252a067ee73b17192437afe67488de08dfe45	[cleanup] Consolidate the audit corpus into audit/ by lane
+186	closed	2026-07-18T06:45:57Z	2026-07-18	claude/review-unify-work-d6sxsi	f2b0fc9c1b15d034f76402d338d1254dc0e2c0f4	[editorial] Balance audit — adversarial-review corrections
+185	closed	2026-07-18T06:28:05Z	2026-07-18	claude/review-unify-work-d6sxsi	8f81917b71db3192b6b921a2ef68b5ac7e386d19	[editorial] Two-day work review (2026-07-16..17): review, classify & unify
+184	closed	2026-07-18T05:46:02Z	2026-07-18	claude/project-state-assessment-pu2ydn	009b9dbd284abca92df135905d1694131ff5aa14	[design] ED-IN-0073: character-decision remediation program (agonist-antagonist plan)
+183	closed	2026-07-18T05:45:06Z	2026-07-18	claude/monte-carlo-wiring-question-thpxul	a355a1dcc33b062306f05d2c82df4209e7588174	[editorial] add held-defects brief (D1/D3/D6/D8) to the MC-wiring audit (ED-IN-0074)
+182	closed	2026-07-18T05:41:04Z	2026-07-18	claude/monte-carlo-wiring-question-thpxul	231066ab7d8e3b7ca5a59e2e2e339268c558e942	[bugfix] correct audit defect D4 — add ratified fac.intel field (ED-IN-0074)
+181	closed	2026-07-18T05:40:52Z	2026-07-18	claude/world-factions-npcs-assessment-j89z9d	feb49c0e571e6e85f6fc94ce641f30e286fc6c4b	[design] Precedent → mechanism design brief — texture-to-mechanism translation across subsystems
+180	closed	2026-07-18T04:56:01Z	2026-07-18	claude/monte-carlo-wiring-question-thpxul	4914ad7f21d61b331f3ceebf152564a3103272c0	[bugfix] correct audit defects D2/D5/D7 (ED-IN-0074)
+179	closed	2026-07-18T04:55:50Z	2026-07-18	claude/project-state-assessment-pu2ydn	4640e611cdd5a53ab24e9e0d9f1ca20c2b1e6654	[infrastructure] ED-IN-0076: IN lane-ledger archive pass + per-lane archive convention
+178	closed	2026-07-18T03:39:41Z	2026-07-18	claude/project-state-assessment-pu2ydn	d5b93a8e68523e7f977a4fdadd36e1c212f3589d	[design] ED-IN-0075: "Truth" axis — ruling + corpus-wide Certainty→Truth rename
+177	closed	2026-07-18T03:39:17Z	2026-07-18	claude/monte-carlo-wiring-question-thpxul	ab7604640cd80dfe49493a169429196b20038498	[infrastructure] wire wiring_map_check into CI + local enforcement (ED-IN-0074)
+176	closed	2026-07-18T00:45:25Z	2026-07-18	claude/project-state-assessment-pu2ydn	7613d51e557212065df7e5cbc8cb2a65571604d5	[infrastructure] P4 slice 10: extract factions → systems/factions/ (ED-IN-0071)
+175	closed	2026-07-18T01:31:07Z	2026-07-18	claude/world-factions-npcs-assessment-j89z9d	1d928e0bdd73111770f9b650366bed91e2bc597f	[design] Cast & culture expansion — consolidated roster, 11 new NPCs, cultural intensification
+174	closed	2026-07-17T23:48:53Z	2026-07-17	claude/project-state-assessment-pu2ydn	6b702b70162310bd1fb919a3e9fbfa4e0b739b0d	[infrastructure] P4 slice 9: extract mass_battle → systems/mass_battle/ (ED-IN-0071)
+173	closed	2026-07-18T01:34:18Z	2026-07-17	claude/monte-carlo-wiring-question-thpxul	7ea5c3bba913556073f3d4f104ddb44b0828c3cc	[design] MC-engine wiring & build-state coverage audit (ED-IN-0074)
+172	closed	2026-07-17T20:53:46Z	2026-07-17	claude/project-state-assessment-pu2ydn	daba2504879ebacdcd70357d1ab2693968809333	[infrastructure] P4 slice 8: extract combat → systems/combat/ + retire the `import systems` landmine (ED-IN-0071)
+171	closed	2026-07-17T23:50:19Z	2026-07-17	claude/world-factions-npcs-assessment-j89z9d	dcef40ed30a71cb87a19b8136bece902a00c6703	[design] Narrative compendium + speculative companion — world, factions & NPCs
+170	closed	2026-07-17T19:16:29Z	2026-07-17	claude/project-state-assessment-pu2ydn	3e570b10b9f921603b4cd21e2c7cb1fafb73aeec	[infrastructure] P4 slice 7: extract social_contest → systems/social_contest/ (ED-IN-0071)
+169	closed	2026-07-17T17:54:08Z	2026-07-17	claude/project-state-assessment-pu2ydn	e325bbbac5e64517d820a6ea8495b7f715a0c308	P4 slice 6: extract fieldwork → systems/fieldwork/ — first cross-subdir split (ED-IN-0071)
+168	closed	2026-07-17T15:07:16Z	2026-07-17	claude/project-state-assessment-pu2ydn	7100eaca207b649f64b4d50de86f81859bedee73	P4 slice 5: territory/ + sim/ → systems/settlements/ (ED-IN-0071)
+167	closed	2026-07-17T14:04:27Z	2026-07-17	claude/character-decision-mechanics-8vv7u7	2c3b4f5562499cfc457fb2f4c5c0122050874811	[editorial] Adversarial audit of the character-decision machinery + L1/L2 fix design + emergence oracle spec (ED-IN-0073)
+166	closed	2026-07-17T14:03:57Z	2026-07-17	claude/project-state-assessment-pu2ydn	88ea29d3a1181b3b861d5832433fc8c7ed9a374a	P4 slice 4: world designs/ + sim/ → systems/world/ (ED-IN-0071)
+165	closed	2026-07-17T06:12:41Z	2026-07-17	claude/project-state-assessment-pu2ydn	b090172e43920257cda46bd3b3c4eccaf2c4fa64	P4 slice 3: designs/architecture/ → systems/_architecture/ — substrate design docs (ED-IN-0071)
+164	closed	2026-07-17T05:42:50Z	2026-07-17	claude/project-state-assessment-pu2ydn	4ce14558ba2bc14b8ab2308b38c83de4c9271e78	P4 slice 2: threadwork designs/ + sim/ → systems/ — the doc+sim template (ED-IN-0071)
+163	closed	2026-07-17T04:34:33Z	2026-07-17	claude/project-state-assessment-pu2ydn	c6d7c8c2ba75e4844f00f5246f300fe96f44732a	P4 slice 1: designs/{npcs,articulation,ui} → systems/ — stand up the systems/ primary (ED-IN-0071)
+162	closed	2026-07-17T02:51:06Z	2026-07-17	claude/project-state-assessment-pu2ydn	fdd9e29affe198f94c348d20e8737c6f04374a43	P3 Phase A: sim engine-core → engine/ — the oracle move (ED-IN-0071)
+161	closed	2026-07-17T00:51:39Z	2026-07-16	claude/project-state-assessment-pu2ydn	4e851b5283a3d39eeaf1b878cec45d0fd604873d	P3: params/ → engine/params/ — the big prose-numeric-layer move (ED-IN-0071)
+160	closed	2026-07-16T22:29:16Z	2026-07-16	claude/project-state-assessment-pu2ydn	c1da82c2d0eed8155fb8a18093e2ed9ef311ceb8	P3 seed: references/engine_params/ → engine/engine_params/ (ED-IN-0071)
+159	closed	2026-07-16T22:12:51Z	2026-07-16	claude/project-state-assessment-pu2ydn	3c8fcc3b6a3631b003b85e798b1054bae020e679	P5 fork #1: merge the two graveyards — archives/ → deprecated/archives/ (ED-IN-0071)
+158	closed	2026-07-17T05:47:46Z	2026-07-16	claude/simulation-emergent-arcs-l4miqk	9516067495ced6b709536fb85587d92b8305ac31	[simulation] mc_v18 walkthrough + sim-generated emergent arcs 56–65 (PROVISIONAL)
+157	closed	2026-07-16T21:42:06Z	2026-07-16	claude/project-state-assessment-pu2ydn	431d32a132da6399308ed9cf4a6864f3f6f69600	P0b part 1: move handoffs/ → registers/handoffs/ (ED-IN-0071)
+156	closed	2026-07-16T21:19:42Z	2026-07-16	claude/project-state-assessment-pu2ydn	7440d696cebde71267da92dd7d748d282378fc85	arcs: rename gm_ref → simulated + consolidate the numbered arc-batches into it
+155	closed	2026-07-16T21:00:04Z	2026-07-16	claude/project-state-assessment-pu2ydn	9e9ff37e288dcc29aeeb4056351b437b840e040e	arcs: promote narrative content + arc registers to a top-level arcs/ primary (ED-IN-0071)
+154	closed	2026-07-16T21:00:37Z	2026-07-16	claude/workplan-items-resolution-mqxqry	9a70347d042a2a42003523f709876bae185170ab	Reconcile Knot Pool formula to the ratified form (ED-FI-0005)
+153	closed	2026-07-16T20:21:33Z	2026-07-16	claude/project-state-assessment-pu2ydn	ca8518ea55b2b6861d86e271eaa9a8b71ca160b9	P1+P2: primary promotions + Godot consolidation (ED-IN-0071)
+152	closed	2026-07-16T18:51:05Z	2026-07-16	claude/workplan-items-resolution-mqxqry	f608691e9f327f14ce8eaffffb48cda8cceebf4a	Workplan actionable-items resolution — cheap-wins tranche (currency + register honesty, then mechanical sweeps)
+151	closed	2026-07-16T19:19:28Z	2026-07-16	claude/project-state-assessment-pu2ydn	17de4959ae767d39c3f6b28258cd7bcc8349f2aa	P0: registers out of canon/ → registers/ + ED-IN-0071 ratification (ED-IN-0071)
+150	closed	2026-07-16T15:49:51Z	2026-07-15	claude/project-state-assessment-pu2ydn	c0e44d7fb37f8954fbe7bea743eb6cd682be1990	Repository reorganization proposal (ED-IN-0071, PROPOSED)
+149	closed	-	2026-07-15	audit-refresh/decisions-digest-2026-07-15-29438728253	389349320d46626472f699b457ce6956c26328a2	Scheduled decisions-digest + proposals refresh (2026-07-15)
+148	closed	2026-07-15T17:42:42Z	2026-07-15	claude/design-inventory-audit-djrrcu	36b21f6b5a4810e56048335a0dbbeb3ea7c80509	Ratify ED-IN-0068 open→resolved post-merge (ED-1094)
+147	closed	2026-07-15T17:36:27Z	2026-07-15	claude/design-proposals-audit-shp0rw	64c828142540aea833c6824c2558a1e840417d3c	[design] Reconcile awaiting-ratification proposals by lane (ED-IN-0069/0070)
+146	closed	2026-07-15T17:17:09Z	2026-07-15	claude/design-inventory-audit-djrrcu	b68df5a4e2666b57f755cb3f021f60058d1f8560	Consolidate the observability apparatus: shared core + unified proposals register + prune (ED-IN-0068)
+145	closed	2026-07-14T23:22:43Z	2026-07-14	claude/dashboard-v2	0158fb9c0604a22d3857a037da006e9c8e7c190d	[infrastructure] Dashboard v2: repo links, categorized work queue, proposals, repo-shape, keys & actions
+144	closed	2026-07-14T23:04:37Z	2026-07-14	claude/dashboard-drift-panel	46d9528b819dc1ae27cb7111dd6aff28fd7a1c39	[infrastructure] Dashboard: deterministic Reconciliation-status (drift) panel
+143	closed	2026-07-14T22:53:20Z	2026-07-14	claude/weekly-review-planning-yw0qmg	37ec92bebee92df835f80c1874609395054fc603	[editorial] Weekly review & planning (2026-07-07 → 07-14): categorized assessment + workplan reconciliation
+142	closed	2026-07-14T22:29:36Z	2026-07-14	claude/wizardly-albattani-e9qwfj	afa7b0c695cd2477b168d29afda32b37e45a880c	[design] Fable review of session outputs + PR #139 — remediation plan hardened (ED-IN-0066)
+141	closed	2026-07-14T21:15:54Z	2026-07-14	claude/governance-multi-scale-design-r926bx	625d9d38927f51fbc877eda7ea7198a81ab4d2fe	Multi-scale governance: research corpus + chain/gap docket + holistic unification (ED-IN-0064)
+140	closed	2026-07-14T21:17:28Z	2026-07-14	claude/wizardly-albattani-e9qwfj	5bc4b0f84d3ffe88068542986d5814f33d3c2a71	[design] Observatory Remediation Program v1 — the resolve-everything plan (ED-IN-0066, incorporates PR #139)
+139	closed	2026-07-14T20:51:05Z	2026-07-14	claude/repo-pointers-audit-plan-2o1pau	d590d716e87309e6c2f4eee1e6d0369091db344e	[design] Holistic 5-critic adversarial pass + unification doc, + ED-1094 ratification — observatory integrity fixes
+138	closed	2026-07-14T20:36:28Z	2026-07-14	claude/wizardly-albattani-e9qwfj	36637cbd9bd5c6d5bc6046859bd90f0883772017	[design] Gameplay-Subsystem Observatory — architecture, connectivity, gaps & all-directions coverage (ED-IN-0064)
+137	closed	2026-07-14T17:30:31Z	2026-07-14	claude/repo-pointers-audit-plan-2o1pau	e28bca62d93404975b8a292af47108e24be7ab92	[fix] Fable-5 audit reconciliation batches 2–4 — Structural Observatory F/H disclosures + J/K/M test coverage
+136	closed	2026-07-14T17:12:25Z	2026-07-14	claude/faction-governance-design-jjgw00	eb6851b813abe621af0cc6e8e3e69211aaa616b3	L/PS wiring — buildable spec (E5 execution)
+135	closed	2026-07-14T16:46:13Z	2026-07-14	claude/repo-pointers-audit-plan-2o1pau	5b6045fb28709ecb3c56bf5d03bcaabe1386cc86	[fix] Fable-5 audit reconciliation of the WS0+WS1 observatory (ED-IN-0063)
+134	closed	2026-07-14T16:46:03Z	2026-07-14	claude/faction-governance-design-jjgw00	0dd23519faa0dfe346ac18fd350874f91bde1a1c	Cross-scale governance docket — Fable-5 audit + interactive artifact (ED-IN-0051 follow-up)
+133	closed	2026-07-14T01:16:35Z	2026-07-14	claude/faction-governance-design-jjgw00	9b1d16ace5135bd0093ea29d47adcb558f521816	Cross-scale governance grounding docket (ED-IN-0051)
+132	closed	2026-07-14T01:21:40Z	2026-07-13	claude/repo-pointers-audit-plan-2o1pau	4ba4de1f899acd7d125390518f7d76d870a7bfc5	[skill] Structural Observatory — full Tier-0 layer stack (L0 + G_code/L2 + G_pointer + L1 + G_generation) — WS0
+131	closed	2026-07-13T06:39:31Z	2026-07-13	claude/multi-agent-audit-compliance-xsy3ck	4f4d746b0d63ae0452c6d6d8026b37cb0bc39aba	Multi-agent audit: mechanic audit + module adjudicator + vector audit + compliance check
+130	closed	2026-07-13T06:25:45Z	2026-07-13	claude/work-summary-dqswhk	f825f307149d35a368ac8318738bf7334c692289	[editorial] Rule governance_consolidation_v1's D1–D5 (ED-IN-0046); ratify 6 confirmed-clean PR#119 items
+129	closed	2026-07-13T02:35:15Z	2026-07-13	claude/work-summary-dqswhk	13c6991e69d24e64a8dd8e2524685d4b20aec889	[design] Reconcile PR#127 (harness-verification) with PR#128 (VSG generation methodology)
+128	closed	2026-07-13T00:31:44Z	2026-07-12	claude/vectorized-stack-throughlines-analysis-yqnpf9	35a6b2554dfd7133d05438f39257e8a79814513f	[design] Goldenfurt generation methodology + VSG v1 settlement generator proposal
+127	closed	2026-07-13T00:32:36Z	2026-07-12	claude/work-summary-dqswhk	cba6bdafc94be8e8936554a71dacd03dd8ceedd6	PR#119/#125 provisional-mechanic verification via sim_harness (Goldenfurt-grounded)
+126	closed	2026-07-12T06:37:53Z	2026-07-12	claude/skills-evaluation-azdmqx	74bd37560a8295d224526fd169d2c881fc4d4b76	Skills-ecosystem staleness remediation, Phase 7 (ED-IN-0038..0042)
+125	closed	2026-07-12T08:00:03Z	2026-07-12	claude/medieval-governance-settlement-systems-rt7r2b	7323a6a1d72545f82a8517ff92c8ff91cbfc52ef	Settlement-season stress test: 7 seeds × 5 seasons, depth-3 failure tracing on PR#119 provisional mechanics
+124	closed	2026-07-12T21:20:16Z	2026-07-12	claude/repo-audit-testing-methodology-w2f1wo	b5e234ecfc202d2032c77968d2eaa7bb673606c7	Simulation/test harness methodology proposal + Gate-0 prototype (ED-IN-0044)
+123	closed	2026-07-11T15:57:33Z	2026-07-11	claude/github-project-dashboard-9e2n19	1cd49b4cd8cd10df116836fe8cbed40a9569d9e9	Extend dashboard with balance/victory data and register stats (ED-IN-0037)
+122	closed	2026-07-11T07:29:25Z	2026-07-11	claude/audit-docs-run-history-d6t3dr	df96e4fbc269f64ae53344a7899b582729158d6e	Audit ecosystem: consolidation, reconciliation, and always-fresh infrastructure
+121	closed	2026-07-11T01:28:03Z	2026-07-11	claude/github-project-dashboard-9e2n19	4dbb8fe8ecfba0fad4d0e2297b8e7c77c0485c90	Add mobile-friendly GitHub Pages status dashboard (ED-IN-0031)
+120	closed	2026-07-14T01:18:26Z	2026-07-10	claude/review-workplan-registries-ledgers-ol91gf	8fb8909eed7925be1d57388512801abd213d8805	[editorial] Refresh workplan progress board (as_of b5db2c8)
+119	closed	2026-07-11T16:12:46Z	2026-07-09	claude/medieval-governance-settlement-systems-rt7r2b	86b8bfbbd0bebad3eded0651e9f929e14ca87622	Comparative-governance research round 2: Byzantium/China/Japan/HRE/Venice/Italy/Spain (settlement management + rank advancement)
+118	closed	2026-07-10T23:05:09Z	2026-07-08	claude/token-efficiency-8ski2h	def02cec05ce9071d56135cab77e38d2f88789f6	Atomize HANDOFF continuity and the editorial ledger by lane
+117	closed	2026-07-08T23:30:14Z	2026-07-08	claude/editorial-items-review-ucyxog	c4630d1295b3829532a35193aad3150e592c002d	[editorial] Open-items Jordan decision docket — recommendations for all 32 open needs_jordan items
+116	closed	2026-07-08T22:45:28Z	2026-07-08	claude/crunch-cognitive-load-audit-p2z57d	b70c857e26558726ad1f259894bd9105239e0905	Pessimist Subtractive NERS + corpus contamination/hardcode registry (follow-up to #101)
+115	closed	2026-07-08T23:25:27Z	2026-07-08	claude/harness-pointer-usage-dxv215	37aacd8a68db2e51533e416844fc739380df7f72	Wave-Q-step-3 tooling build: A17 stat-vocabulary closure (ED-IN-0029)
+114	closed	2026-07-08T22:36:20Z	2026-07-08	claude/mass-battle-workplan-s2hux2	56689e17a2bc0712a050f627e566637f67b78f87	Mass battle: full 11-surface gauge architecture audit (ED-MB-0007)
+113	closed	2026-07-08T21:26:26Z	2026-07-08	claude/work-overview-integration-co9wub	342f7feda33336d55ecd64e9ca201760625c6345	[editorial] Codify handoff-pointer completeness rule in Master Workplan v6
+112	closed	2026-07-08T21:17:36Z	2026-07-08	claude/exploratory-audit-pipeline-q7a675	77c708b037e8cb5174660134a92c16f83b92f9f1	Partial ratification of the attribute/value coherence docket (ED-IN-0029)
+111	closed	2026-07-08T21:19:37Z	2026-07-08	claude/work-overview-integration-co9wub	7897b8d9be0b5b7c423e218bb20441ad913b6ee4	[editorial] Refresh progress board + reconcile Master Workplan v6 §4/§5
+110	closed	2026-07-08T20:27:59Z	2026-07-08	claude/exploratory-audit-pipeline-q7a675	32aea8191f0de584d1f6b834c5f3cf81748ce6bf	Quantity reference & decision-surface — planning companion to the coherence audit (ED-IN-0029)
+109	closed	2026-07-08T20:19:47Z	2026-07-08	claude/personal-combat-26crwl	525bda1b53641076719567d5b05e046e4a86b2e7	[design] Personal combat: JD-4/JD-9 live wiring (ED-PC-0011) + ED-PC-0012 residual
+108	closed	2026-07-08T19:21:53Z	2026-07-08	claude/fable5-audit-resolution-plan-r6kzsa	01c99eaaf329586d55e3d9a5562cdc32ef5b0003	ED-IN-0016 closed, ED-IN-0030 filed: consumer/contract hygiene wave (§6.3 wave 3)
+107	closed	2026-07-08T19:22:10Z	2026-07-08	claude/work-overview-integration-co9wub	0cac5abbed0a736a348ac011eaa6d5bcd42c792f	[editorial] Refresh workplan progress board (as_of e6d8bd1)
+106	closed	2026-07-08T18:02:27Z	2026-07-08	claude/exploratory-audit-pipeline-q7a675	a7977ac9f0dfcd1783e2ae5f9a8365e9c613bf25	Attribute/value coherence audit — quantity-layer extension of the shaping armature (ED-IN-0029)
+105	closed	2026-07-08T22:36:35Z	2026-07-08	claude/social-contest-workplan-ji1jmn	b7c059ae3f6743bcaefcfed7e1ccb26b6e9c32ea	Social contest workplan + FA/SE historical-precedent build (P3-lite Agôn, Muster/action-mix/conquest rework, Parliamentary Censure)
+104	closed	2026-07-08T19:21:30Z	2026-07-08	claude/fable-analysis-opportunities-4rfy7j	7a3fca5d9bbb5e8abe3e38cf052d68b4d3a8881c	Execute ratified SC subtractive-action verdicts (ED-SC-0012) + 4 audit-residual decision packets
+103	closed	2026-07-08T06:56:53Z	2026-07-08	claude/fable-analysis-opportunities-4rfy7j	5033cefa5d4ea69b743f89b933687b7de12cd31c	Defer PC pessimist-audit verdicts — target is stale (ED-PC-0007 → deferred)
+102	closed	2026-07-08T18:07:49Z	2026-07-08	claude/mass-battle-workplan-s2hux2	25d2e50bc7669b39a023d5026eb1a78f2e1d8eaf	Mass battle: partition-invariance fix (ED-MB-0004) + DG-2 yield mechanic (ED-MB-0005)
+101	closed	2026-07-08T06:50:41Z	2026-07-08	claude/crunch-cognitive-load-audit-p2z57d	70bb0fb5617a179d8916c747b823ebcef3cb8b42	Crunch-cascade / cognitive-load / legibility audit across all 9 active subsystems
+100	closed	2026-07-08T06:52:33Z	2026-07-08	claude/fable-analysis-opportunities-4rfy7j	b5ee387a81ae4e1a0e7ea86e28a72c671786db72	Execute ratified FI subtractive-action verdicts (ED-FI-0004)
+99	closed	2026-07-08T18:41:15Z	2026-07-08	claude/personal-combat-26crwl	b40c884bf486b407846a7f00ae0560bfa25005b0	[design] Personal combat: U1 PoB recalibration + JD-4/JD-9 determined + ED-PC-0006 wound-Ob
+98	closed	2026-07-08T06:39:26Z	2026-07-08	claude/fable-analysis-opportunities-4rfy7j	b73410fb8c8d0cf2322a31954f506a304a494ca7	Execute ratified WR subtractive-action verdicts (ED-WR-0007)
+97	closed	2026-07-08T06:22:58Z	2026-07-08	claude/fable-analysis-opportunities-4rfy7j	c25e277d11e2b287c06a59245d7ddc4ecd66da79	Execute ratified FA subtractive-action verdicts (ED-FA-0006)
+96	closed	2026-07-08T06:37:10Z	2026-07-08	claude/social-contest-workplan-ji1jmn	2519d2b67da2674493334ee510ec6ec0187f369b	Social contest: wire scene_dispatch to the promoted kernel (ED-SC-0006)
+95	closed	2026-07-08T18:03:03Z	2026-07-08	claude/fable5-audit-resolution-plan-r6kzsa	9b61ad7285576e32359f3cde53ef134b3ba2997a	[simulation] ED-SC-0006/0007/0002: consequence spine LIVE (parliamentary vote + composed echo, ECHO_TRANSPORT default ON)
+94	closed	2026-07-08T06:12:27Z	2026-07-08	claude/fable-analysis-opportunities-4rfy7j	c5d4a1d4dccf62a99bb73f6d7547e5f9cded67b6	Execute ratified SE subtractive-action verdicts (ED-SE-0005)
+93	closed	2026-07-08T05:54:24Z	2026-07-08	claude/fable-analysis-opportunities-4rfy7j	20bf5f7ea948c31963b2bb52d152a54097070111	Ratify pessimist subtractive-action audit in full (ED-IN-0027)
+92	closed	2026-07-08T03:25:38Z	2026-07-08	claude/fable5-audit-resolution-plan-r6kzsa	13ab2de3f0705fb6473f027e4e4c074deb7f0b05	[resolution-plan] ED-PC-0005 wound ruling (Stratum-B close) + ED-IN-0028 echo-transport (Stratum-C, PR-2a)
+91	closed	2026-07-08T01:55:42Z	2026-07-08	claude/fable-analysis-opportunities-4rfy7j	70e93357c5a0f093618adc6f636b602460058c1e	Pessimist subtractive NERS audit — player-available actions (ED-IN-0027)
+90	closed	2026-07-08T00:58:27Z	2026-07-08	claude/fable5-audit-resolution-plan-r6kzsa	061d05b6c3388a7f4daa95c3fa6fe7a577cc4944	[editorial] Stratum-B: correct combatant.py's false "no Ob penalty" claims; flag ED-PC-0005
+89	closed	2026-07-08T00:45:51Z	2026-07-08	claude/fable5-audit-resolution-plan-r6kzsa	a3a60f7cdc0c5926d9cb55ea1261855b5a8c7f72	[simulation] Stratum-B: rebuild knots.py onto the ED-912 −5..+5 gauge (C-TW-12)
+88	closed	2026-07-08T00:29:56Z	2026-07-08	claude/fable5-audit-resolution-plan-r6kzsa	b548ca30761cb06e677c32d7088f8d1ee87976e0	[simulation] Stratum-B oracle-to-canon, first slice — ED-871 sim closure + CI-75 dead constant
+87	closed	2026-07-08T00:10:00Z	2026-07-08	claude/fable5-audit-resolution-plan-r6kzsa	db8e770736740b4f57c20088c88ab7f26aa4261f	[simulation] F7 smoke oracle — resolution plan PR-2 baseline (ED-IN-0021)
+86	closed	2026-07-07T23:50:30Z	2026-07-07	claude/fable5-audit-resolution-plan-r6kzsa	655f86dcee4b308a2b2cccc6fb56a7dd6ce8b531	[editorial] Resolution Plan v1 — Stratum-A truth reconciliation (first pass)
+85	closed	2026-07-07T22:08:15Z	2026-07-07	claude/fable5-audit-coverage-gaps-22nz7i	7e3c74acd1586f90e6a028714fd77be0ac0ff882	Unaddressed-areas comprehensive audit (ED-IN-0017) + Key & Echo Armature v1 with executable substrate (ED-IN-0018)
+84	closed	2026-07-05T16:51:41Z	2026-07-05	claude/mass-battle-ed-mb-0003-followup	70bb9f1665b48ac52322179c46186ea0db92fa09	Mass-battle Cannae follow-up (ED-MB-0003): fix 4 real defects, complete DG-1/DG-3, capture DG-2
+83	closed	2026-07-05T16:50:52Z	2026-07-05	claude/fable5-social-contest-audit-oxibtb	9046986cfc906ed486c74fe7144fe28073733894	[editorial] Ratify Fable 5 social-contest audit — file all 11 EDs, flip statuses, refresh currency surfaces
+82	closed	2026-07-05T16:49:30Z	2026-07-05	claude/fable5-playability-audit-y5wj43	0a80fa6fde191800359baaa2252ef7e9c472523c	[editorial] Ratify edge-playability audit in full — file all 10 §7 remediation items as lane EDs
+81	closed	2026-07-05T06:34:42Z	2026-07-05	claude/fable5-playability-audit-y5wj43	5f8c906d1ec25b461819bbf6f66ff156c68fbda9	[design] Edge-playability audit v1 — every seam, every scale, every direction (lane IN)
+80	closed	2026-07-05T06:41:31Z	2026-07-05	claude/fable5-social-contest-audit-oxibtb	78228befde14b8c4337e4214285e736cea09c510	[design] Fable 5 read-only audit — Social Contest system (six-dimension)
+79	closed	2026-07-05T06:22:18Z	2026-07-05	claude/begin-u0-arppwt	f21f145eeb9b3c19d1556fd739915271080dacd0	U0 units honesty — scene-combat lengths to honest metres, byte-identical (ED-PC-0001)
+78	closed	2026-07-05T06:10:34Z	2026-07-05	claude/ners-audit-fable5-9cpfdz	d5915b43514b4f1ee33b0eeab155fad87a8a789c	NERS ratification (12 EDs) + Narrative Engine v1→v2 "Churn Engine" + Master Workplan v6
+77	closed	2026-07-04T23:49:26Z	2026-07-04	claude/ners-audit-fable5-9cpfdz	7dfd8f3d398f65bb9f4b8e5e620a8c4c932b0e3e	[design] Qualitative NERS audit — North-Star (playability · cohesion · interdependencies · emergent narrative)
+76	closed	2026-07-04T16:48:09Z	2026-07-04	claude/scene-combat-closing-distance-mg18pq	751ce8431e2102e1c956c71d7bf6446b4806bebc	R3 consolidation — ratified PC-lane plan-of-record + implementation base (U0→U9 + T-P2 + T5)
+75	closed	2026-07-04T16:47:54Z	2026-07-04	claude/mass-battle-cannae-gauge-dg-rulings	2f7c1f4378266a8e24f5edf96e742c16df9bfe00	Mass-battle: implement DG-3/DG-4 (ED-MB-0002) — bottom-up pool + sibling morale
+74	closed	2026-07-04T03:49:09Z	2026-07-04	claude/weapon-morphology-viz-7wmfvq	861ab39362a86d0e69f31b0aff953a841623f5e9	[design] Weapon-morphology granularity audit (PROPOSED, PC lane)
+73	closed	2026-07-04T03:54:50Z	2026-07-04	claude/mass-battle-cannae-gauge-audit	30f5ea313f260ebf97717b759be055d9601fead6	Mass-battle: Fable-led audit of the Cannae gauge-band pacing failure (PROPOSED, needs decision-gate ratification)
+72	closed	2026-07-04T06:07:25Z	2026-07-03	claude/scene-combat-closing-distance-mg18pq	f8d97bb6525794190b40b8e98948cf746ba12f91	Scene-combat R2: implement ratified closing-distance/facing/grip redesign (I0…)
+71	closed	2026-07-03T00:19:25Z	2026-07-03	scene-combat-morphology-rearch	c43884e1c303ac66dbe5a9fd4961340efbf80827	Scene-combat morphology re-architecture (Phase 0-B6) + closing-distance redesign plan (R0/R1)
+70	closed	2026-07-03T00:15:53Z	2026-07-02	claude/handoff-lane-split	6040659634a07062a6ef36924778a4370a1e563b	Split HANDOFF.md into per-lane files (ED-XX-NNNN taxonomy)
+69	closed	2026-07-02T20:44:13Z	2026-07-02	claude/adjudication-docket-reconciliation	613d3cb956d6c749e6e0182b3bdac11530772e59	Adjudicate D1-D5 docket against working tree (ED-IN-0002)
+68	closed	2026-07-02T20:07:41Z	2026-07-02	claude/adjudication-docket	333222542921fbbb4030bb3ce99249ff399f6899	[editorial] Adjudication docket — open ecosystem-review items for the Month work-overview & architecture session
+67	closed	2026-07-02T20:35:25Z	2026-07-02	claude/ed-lane-tagged-namespace	bf786a188e6558b9f52aecf922682c5682f2c67e	ED-XX-NNNN lane-tagged editorial namespace (ED-IN-0001)
+66	closed	2026-07-03T00:18:25Z	2026-07-02	claude/mass-battle-audit-5c6nih	63b0c4584ad78d3a6bedeadf064ec2a16c235525	Mass-battle: movement/pathing fix (ED-MB-0001) — envelop/sweep/kite now work on the live default path
+65	closed	2026-07-02T17:33:15Z	2026-07-02	claude/mass-battle-audit-5c6nih	3f01de0c59d1654205790a1539eb2243edaf5e29	Mass-battle: Stage F investigation + D2 fidelity-fix verification (ED-1092)
+64	closed	2026-07-02T16:16:22Z	2026-07-02	claude/mass-battle-audit-5c6nih	9040c08d79ec5746981dcb5028ca165edc345258	Mass-battle Stage E MVP: Army Configuration Mode (click-to-place deployment)
+63	closed	2026-07-03T00:17:30Z	2026-07-02	claude/happy-shaw-da0f1d	88231f27b4c76d72b77ed6587ceb45fe868dc8a4	Social-contest engine: Stage 3 / Gate C — rhetoric grounding + adjudicator armature
+62	closed	2026-07-02T15:57:16Z	2026-07-02	claude/mass-battle-audit-5c6nih	8443b4c47772c1e87353ba492c842014dc91b3ae	Mass-battle: execute three Jordan rulings — field default ON (ED-1089), subunit cap 11 (ED-1090), frontal recoil gate (ED-1091)
+61	closed	2026-07-02T04:56:14Z	2026-07-02	fix/mass-battle-bat-check-timeout	6836550c46879bd68c746cfdecb8b184d3c739e6	[fix] mass-battle byte-exact gate: timeout + CI-authoritative cell-mode check
+60	closed	-	2026-07-02	debug/mass-battle-cell-digest-dump	666bed5f49abf8daca13fa064b79c2b9a1390baa	[DEBUG, do not merge] cell-mode digest cross-env dump
+59	closed	2026-07-02T05:18:17Z	2026-07-02	claude/mass-battle-audit-5c6nih	703d081e7664e986f5c3ffb8e23cc14f347bc3dd	Mass-battle LC-8: retire Horseshoe/RefusedFlank as Subunit.shape values
+58	closed	2026-07-02T18:34:09Z	2026-07-02	claude/month-overview-architecture-consolidation-8sdvo2	fc5477a1b52ba851fc0cdb521299cfeaf5360b2a	Merge-ratifies-by-default convention; ratify ED-1083/ED-1093 doctrine + propagation spec
+57	closed	2026-07-03T00:16:41Z	2026-07-02	claude/mass-battle-handoff-update	5d5ac5baa98184c3d11740d8b1c0c02333cf2469	HANDOFF: record mass-battle Stage A-D completion + open decisions
+56	closed	2026-07-02T03:00:24Z	2026-07-02	claude/mass-battle-stage-d	b14371f6f12f565a222e23fcad5ce6c2e0e51d94	Mass-battle Stage D: wire role (ED-907 L3) + Envelopment/Refused-Flank presets
+55	closed	2026-07-02T02:43:14Z	2026-07-02	claude/month-overview-architecture-consolidation-8sdvo2	0c89f1591772f9af3770ab87b379b48c836957d3	Month overview + architecture consolidation: truth reconciliation, holonic doctrine, centralization, self-updating gates, Godot typed-params seed
+54	closed	2026-07-02T01:38:23Z	2026-07-02	scene-combat-polearm-closequarters-grounding	bb59c87fe4de7a920fa53c1fe4e253a67e45cb76	Scene-combat: polearm close-quarters grounding (grip-overhang + thrust-degradation)
+53	closed	2026-07-02T00:24:57Z	2026-07-02	scene-combat-track2-recommendations	4af6427603b390d932fb7217a4029f68b7e78215	Scene-combat Track-2 residuals: reconciled recommendations for ratification
+52	closed	2026-07-02T02:31:07Z	2026-07-01	claude/mass-battle-field-flip	8cfe05d6487d406e674e792b728e3fd624e15e88	Mass-battle coordinate field: true-adjacency halt, facing, command layer, exact TOI + reach advantage
+51	closed	2026-07-01T08:52:38Z	2026-07-01	scene-combat-wt-spd-decision-prep	174a1a5d5fbb2d595b91d54a9ed1a83cabe815f0	Scene-combat Track-2 decision prep: measured wt/spd + reach/authority comparisons
+50	closed	2026-07-01T07:45:50Z	2026-07-01	scene-combat-housekeeping-provenance	20fc6c53af0e771cd1f9dfd9f158f2737c883637	Scene-combat: reconcile merge state + recover lost Phase 4/5 provenance
+49	closed	2026-07-01T07:41:04Z	2026-07-01	claude/inspiring-hodgkin-89e423	9261241e5bd63c202730f28976e4016f6759863f	[cleanup] Fix workplan sprawl + document sim/ naming collision
+48	closed	-	2026-07-01	design/scene-combat-v1	9c5800dbac567366d3d5843f729865981c240ce0	Scene-combat: reconcile merge state + recover lost Phase 4/5 provenance
+47	closed	2026-07-01T06:48:32Z	2026-07-01	scene-combat-track2-cleanup	f9444239925f6aec70417f797fe246798dc3aa6d	Scene-combat Track-2 cleanup: single-source dedup + dead-field retirement + capabilities.py resync
+46	closed	-	2026-07-01	design/scene-combat-v1	ebd28d6c10ba686002ca0f3a3f3e57bd98b55210	Scene-combat Track-2 cleanup: single-source dedup + dead-field retirement + capabilities.py resync
+45	closed	2026-07-01T06:48:22Z	2026-07-01	claude/mass-battle-field-flip	fb748bdf13623a6263f7e86b579049bf29edf160	[simulation] Mass-battle coordinate-field flip — byte-exact OFF; field-ON candidate (needs ratification)
+44	closed	2026-07-02T02:25:07Z	2026-07-01	claude/happy-shaw-da0f1d	f374b816bb229b72ebae5b3590aa04272fd3de7a	Social-contest engine rebuild (staged, gated) — Stages 0–1c + substrate decisions
+43	closed	2026-07-01T04:46:39Z	2026-07-01	claude/mass-battle-stage3	34ae67fb0031d98e952a44a14f7f20129a398c45	[simulation] Mass-battle coordinate-field migration S2: Euclidean distance (byte-exact OFF)
+42	closed	2026-07-01T03:57:01Z	2026-07-01	claude/brave-herschel-b81234	be376affa9786b1d8809760308fae68f82bec952	[simulation] Contest rebuild Stage 0 + 1a (numpy-free σ-leverage) + sigma_space_ob_shift parity/CONVENTIONS hygiene
+41	closed	2026-07-01T04:04:20Z	2026-07-01	claude/dazzling-euler-c4eb08	f9371c48c5938989ba8e9c39075147840a5a5034	[simulation] Contest rebuild: Stage 0 (Gate-0) + Stage 1a sigma_leverage + level() follow-up
+40	closed	2026-07-01T04:46:19Z	2026-07-01	design/scene-combat-v1	9b3ae518d730f5428eb2a7a1d5d045b735e6e9e0	Scene-combat engine v1: grounded, primitive-emergent personal-combat resolution
+39	closed	2026-07-01T03:49:06Z	2026-07-01	claude/upbeat-mendeleev-106ed6	0280461f50cb412cc7a1d7cec332b3f31e7f14b1	[infrastructure] Add §10 model-tiering guidance for multi-agent workflows
+38	closed	2026-07-01T03:49:19Z	2026-06-30	claude/mass-battle-stage2	e8c4671073c0d0813ae657c0f3996e405173696a	[simulation] Mass-battle Stage 2: standalone weapons + armour modules
+37	closed	-	2026-06-30	claude/ed-1052-engine-params	cd739d32ed8824cb3f083fe6dd5847bd8baddcde	[infrastructure] ED-1052: typed engine-params layer (Godot ingestion source) + round-trip gate
+36	closed	2026-06-30T21:13:52Z	2026-06-30	claude/ed-1053-integrity-port	3e03e37553d65db4c4f172382d5cb281b3bebb01	[infrastructure] ED-1053: working-tree integrity port + sim oracle + fabrication-guard hardening
+35	closed	2026-06-30T21:14:06Z	2026-06-30	massbattle-stage1-finish	5e74ec9eb9de00682de83ff82c2e14484b514f33	[simulation] Mass-battle Stage 1g: engine.py true wrapper (build_unit + resolve_battle)
+34	closed	2026-06-30T16:23:00Z	2026-06-30	claude/mass-battle-audit-5c6nih	da8fc8c19cfc57cc408ca11be205c9cd6feb6b11	[editorial] Mass-battle bottom-up re-architecture audit + gated roadmap (ED-1043)
+33	closed	2026-06-30T16:20:56Z	2026-06-30	claude/claude-md-docs-dy4ov1	cc2d952fbeff5fc096c1c1acc98a20b4d6fae70e	[infrastructure] Expand CLAUDE.md with repo map, currency entrypoints, and conventions
+32	closed	2026-06-30T21:13:26Z	2026-06-29	design/scene-combat-v1	daebcc1235d6050457934b97d946d058ef9002fa	Scene combat engine: build, recovered-corpus salvage, and modular re-architecture
+31	closed	2026-06-29T01:46:34Z	2026-06-29	cleanup/dead-damage-scale-audit-harnesses	0846b5be6d34ebad6a6f1a378ed3185a07ad9f67	Cleanup/dead damage scale audit harnesses
+30	closed	2026-06-29T01:34:18Z	2026-06-29	design/mb-fidelity	5bc3543a9eea93afd898b973238ea01e5e23cb62	Mass-battle fidelity: D1 charge-recoil gate + critique battery (WIP)
+29	closed	-	2026-06-29	chore/deprecation-archive-2026-06-28	614a0919e7c50514a268c00d763eea38972c874b	Chore/deprecation archive 2026 06 28
+28	closed	2026-06-29T01:25:50Z	2026-06-29	audit/distillation-relabels-2026-06-28	a69c50f2d66e575e1f4d94268d33c8a165190317	[infrastructure] distillation-coherence: contract relabels
+27	closed	2026-06-29T01:25:24Z	2026-06-29	claude/editorial-decisions-review-fckcnl	4982d1028e8c47c48e457e06763343d2e2c02e30	[editorial] Reconcile ED-citation backlog to zero; make the gate blocking
+26	closed	2026-06-29T01:03:16Z	2026-06-29	audit/distillation-coherence-2026-06-28	e785acf205748587b9f0f2a36e7d881db80f0630	[infrastructure] distillation-coherence: ESCP lens + safe resolutions
+25	closed	2026-06-29T00:42:06Z	2026-06-28	claude/editorial-decisions-review-fckcnl	bb5df34bd47fdbe56e930af8eb814947032626da	[editorial] Relevance-triage of 93 unresolved ED items — strike 31, resolve 25
+24	closed	-	2026-06-28	claude/ci-cleanup-reconciled	c7fb843efc166b7eafdc7aa09c71de8a18b4f162	[infrastructure] Finish Claude-env cleanup remainder (reconciled onto main, verified)
+23	closed	2026-06-28T20:37:23Z	2026-06-28	claude/work-review-consolidate-ttjv2c	ab83a1063ee5a3e9c90bf74efdfe1e59761d44ef	[infrastructure] Unify open sessions into main — complete LB-22 (PR #18) + de-stale workplan v5
+22	closed	2026-06-28T18:31:58Z	2026-06-28	claude/centralized-definitions-naming-jfm7fv	44b8addfb5c52bc47928b9c1d66880b85ee2c5ce	[infrastructure] Centralize definition naming in a unified names index
+21	closed	2026-06-28T18:27:21Z	2026-06-28	cleanup/dead-damage-scale-audit-harnesses	0846b5be6d34ebad6a6f1a378ed3185a07ad9f67	Cleanup/dead damage scale audit harnesses
+20	closed	2026-06-28T18:28:35Z	2026-06-28	claude/ed-citation-fix	3b7173d08daeed56552deecebe62bb4feb782dfb	[fix] Make the ED-citation system trustworthy — validator precision + grounded ledger fixes
+19	closed	2026-06-28T18:28:06Z	2026-06-28	claude/game-narrative-state-design-4zggkq	d3b70dd990edd6b6f7d593187a9ef6e4a11ad205	[editorial] Narrative-state propagation review + deterministic narration architecture
+18	closed	-	2026-06-28	claude/github-ci-environment-review-oiw2t2	4d5d359fa4a63ec0768b51e8548934c6191715e3	[infrastructure] Complete Claude-env migration cleanup + CI/ergonomics hardening
+17	closed	2026-06-28T18:24:01Z	2026-06-28	chore/deprecation-archive-2026-06-28	85124bc99908ca6ed88f80b8f2e03b787dddfd35	[currency] Deprecation sweep + v40 generation: archive 34 folders, deprecate combat v31/v32, CURRENT.md + v40 gate
+16	closed	2026-06-28T18:23:38Z	2026-06-28	claude/recent-work-workplan-8uuzsg	5dc8cc6dc937969ad1322990076cd1efe355762b	[infrastructure] Master Workplan v5 — orchestrate recent work into one register + clear 2 infra quick-wins
+15	closed	2026-06-28T07:50:14Z	2026-06-28	design/sgr-base	4e734ae2d13ab993473da7b0648635f08187df86	[infrastructure] 2026-06-28 design-audit batch: social-contest deliberation critique + combat/distillation/deprecation artifacts
+14	closed	2026-06-28T07:02:50Z	2026-06-28	design/sgr-base	d1fbbd39aecbe9bd9679d2a92cbbda945f3b2380	[editorial] ED-912: unify Disposition & Knot strain on a ±5 swing
+13	closed	2026-06-27T00:52:53Z	2026-06-27	fix/social-contest-j31-docs	0b7c1996f25914dc5049b9d37540905a12986247	[editorial] J-31: social-contest cross-corpus reference + terminology repair
+12	closed	2026-06-27T00:52:04Z	2026-06-27	fix/combat-engine-er2-deadparams	9e8f787f6722c4f7a00d16a2421b7f9ec8756fd0	[fix] Combat engine: ER-2 continuity correction in degree() + remove dead DAMAGE_SCALE/CAP_END
+11	closed	2026-06-25T05:38:08Z	2026-06-25	chore/cc-migration	6d129807d9a0d84f9a7aec58084775b2fed8d25a	[infrastructure] Migrate Claude↔GitHub ecosystem to Claude Code-native architecture
+10	closed	-	2026-06-25	fix/combat-dead-damage-scale	f1fb944607513a739f00e6b8bb3536450cdcc4c7	[fix] combat engine: delete dead DAMAGE_SCALE/CAP_END config knobs
+9	closed	2026-06-26T00:39:57Z	2026-06-25	design/sgr-base	d446cc22ebf20c5bbe1b41760f2c8fe0dd56764a	[audit] Stage ledger candidates from audit-of-the-audits verification
+8	closed	2026-06-24T03:25:33Z	2026-06-24	design/sgr-base	72c890e0005df29e6e4b21254c435826caf7c520	personal-combat: Godot module extraction + audit reconciliation + stress-test harness
+7	closed	2026-06-24T03:29:51Z	2026-06-24	chore/faction-action-audit-docs	214288f97a81d3a40734c0ee746793fe809db655	[fix] Faction-action audit: doc/citation cleanup + report
+6	closed	2026-06-24T03:30:21Z	2026-06-23	design/settlement-governance-redesign	3ebccb85f67958565ad6878a6b5a47bc04a03712	[design] Settlement governance redesign + Goldenfurt vertical slice + territory audit
+5	closed	2026-06-24T03:25:35Z	2026-06-23	chore/observability-tooling-and-config	079716d1e82be92a6fe384013948fdac5de7b56a	[infrastructure] Add observability tooling + project config
+4	closed	2026-05-29T23:02:00Z	2026-05-29	auto/commit-1780095718-db09e9	052673b07aa3951d9eec462b585626e9c959ded4	[infrastructure] commit remaining mass-battle foundation work products
+3	closed	2026-05-29T22:46:14Z	2026-05-29	auto/commit-1780094771-a87a1b	0dae6709e728b1648602234d2275c7cb6e995677	[infrastructure] resolve B6: add PR-merge fallback to atomic_commit
+2	closed	2026-05-29T22:37:46Z	2026-05-29	mb-sim-foundation-2026-05-29	9bde798f1ab8079d53b05fcab7bd3ec1fdff64ac	Mass battle sim: validation foundation (M1 gauge + M2 D-B) + M3 handoff
+1	closed	2026-05-29T23:00:10Z	2026-05-29	cleanup/remove-deprecated	497f91892636fa9cf9fa4b0c4c68535e59ff9332	[cleanup] Remove deprecated material from main (archived to 'deprecated' branch)

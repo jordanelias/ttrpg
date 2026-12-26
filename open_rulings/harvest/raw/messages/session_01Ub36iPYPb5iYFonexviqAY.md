@@ -1,0 +1,2 @@
+### 2026-12-25T05:24:52.352Z
+COMPLETE claude/v18-food-1 #905 f320bad8a0986d6bbb5f722a2780dc308443710d https://github.com/jordanelias/ttrpg/pull/905 — methodology-close done (Opus xhigh reviewers); 7 red: 6 also on main, 1 (runs/results.json byte check) is this change's, for PINS; salt holds four seasons, but inland towns go short from season 5 (delivery, for FOOD/3).

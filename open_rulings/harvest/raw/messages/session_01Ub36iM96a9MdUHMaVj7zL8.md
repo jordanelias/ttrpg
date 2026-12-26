@@ -1,0 +1,2 @@
+### 2026-12-24T08:26:37.423Z
+COMPLETE claude/par-1 #799 7b3112bc3227340b027b7771e83c1c3e8e19f6be https://github.com/jordanelias/ttrpg/pull/799 — PAR-1 (a) only; card says hold the PR open until VD 8 (b not built). Note: it re-derives oracle_pins.json (my roster key moved the digest); full suite not re-run after the two main merges, only the failing ids and pin tests.

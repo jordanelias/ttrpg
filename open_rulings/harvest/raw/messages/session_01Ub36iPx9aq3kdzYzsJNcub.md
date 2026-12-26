@@ -1,0 +1,2 @@
+### 2026-12-24T06:45:49.988Z
+COMPLETE L8 #779 d73424fa3d252540d27fcb260da706583ff20596. One action is yours: the lane ratchet fails 4173 &gt; 4172 because of the one new test; the warrant line is in the PR body (I did not edit the caps file). Three tests in the covering files fail identically on base.

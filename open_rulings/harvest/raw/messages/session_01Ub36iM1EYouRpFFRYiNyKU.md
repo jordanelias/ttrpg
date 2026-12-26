@@ -1,0 +1,2 @@
+### 2026-12-24T09:07:22.021Z
+COMPLETE claude/fix-rally-test https://github.com/jordanelias/ttrpg/pull/806 b1e55b70a607fa1155eddbb5432087881e948ccb — FIX-1. mb_season+mass_battle: 6 failed/536 passed; the 6 (5 in test_mass_battle_partition, 1 in test_mass_battle_contact_draw) also fail on base 9518c3c4, so your partition five are among them and none is from this diff. Also seen: export_mb_contact.py --check reports STALE CALIBRATION.

@@ -1,0 +1,2 @@
+### 2026-12-24T09:17:50.430Z
+COMPLETE claude/prompted #807 2b7562f30bd69619b23ec8810b4af81c22b6b9d1 — 9 tests newly red from the hash move (go07, scene_sequence, scene_store, task_draw, oracle_pins x5) need a re-pin outside my write set; persons_with_arc stays 0 at seeds 0 and 1, so per S2 the fault is in arc.py (SPANS). https://github.com/jordanelias/ttrpg/pull/807

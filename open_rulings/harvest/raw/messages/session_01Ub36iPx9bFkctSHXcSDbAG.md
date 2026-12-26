@@ -1,0 +1,19 @@
+### 2026-12-24T07:03:04.722Z
+Season-test repair done. Branch claude/fix-tests-decision, head a48e26599f535d8daa0e98947c80d7d069954d78, PR #781 (not merged, not subscribed). Test-only diff, no shared source.
+    FIXED (12): season_shape task-draw; u7_remit test_19; sc_tuning grid; scruple draw; governance h2 x3; governance 24d_i; in57 seed0 season1; in62 null seeds 0-2.
+    NEEDS A RULING (5): cr17 tau x3 (H-1482: no grid value satisfies the rule); test_regard_unit (verb slate shrank at #714/#751: 196/200 vs bound 100; touches verb design #772); in62 cast pursuit share (R-06.d's failing arm: 139 vs 152 control).
+    NOT TRACED: none, though for in62 cast I traced only to #751/#754 readability, not to the line that flips the sign.
+    PLEASE CHECK: 24d_i's control arm now holds dwelling capacity fixed (31-act gap was migration room); in62 null now admits sole and stance, with a legacy-polarity control.
+    NOT VERIFIED: tests/valoria not run; CI not read; 24d_i only under python 3.11. tests_for_diff: 379 passed, 1 failed (in62 cast).
+
+### 2026-12-24T07:13:32.850Z
+#781 was already merged (6b6de71b9, 07:03:32Z, head a48e26599) before my PASS block could matter; the block is in the PR body now. I had merged main af3db72ad into the branch (f3ab699bf) and re-run the nine files under 3.11: 401 passed, 5 failed (cr17 x3, in62 cast share, regard_unit), the same five failing on af3db72ad with the same figures. git diff origin/main f3ab699bf is empty, so that run is of main's tree at 6b6de71b9. My push re-created the deleted branch claude/fix-tests-decision with only that redundant merge commit; no second PR needed. A PR-activity subscription appeared on #781 that I did not request; I unsubscribed. Nothing further running.
+
+### 2026-12-24T09:37:03.536Z
+Nothing left to push: all repairs are on main via #781 (6b6de71b9). Figures below are on that tree, not current main (2071149aa).
+    
+    cr17 x3 (test_tau_is_the_largest_grid_value..[0,1,2]). Asserts: shipped choice_temperature (0.1) keeps over half of readings decided by score, and every larger grid value does not. Now: 0.25 reads 155|155|150 of 276, over half; 0.5 reads 142|138|138 (over half at seed 0 only). Moved by: already red at e041d6b (PR #688); mover not traced (H-1482). Ruling, H-96's rule. Recommend: keep 0.1 and drop the "largest" half of the test (no change in play). Alternative: "largest over half at every seed" picks 0.25 and makes choices more random; then 0.5 fails only at seeds 1,2, so the test must read all seeds together.
+    
+    regard_unit (test_a_strong_loyalty..). Asserts: with a grudge-scale stance toward B, the act against B is drawn in under half of 200. Now: 196 at scale 0.2, 141 at 0.4, 0 at 0.8; without the stance 200/200/200 (run just now). Moved by: #714 (73 -&gt; 109), then #751 (-&gt; 196); fewer competing verbs form. Recommend: assert with-stance &lt; without-stance at each scale and 0 &lt; takes somewhere; independent of how many verbs form. That weakens "rare", so it needs Jordan's yes; better to wait for verb design #772 if "rare" must hold.
+    
+    in62 cast share (test_in62_decisions_cast_stratum_pursuit_share..). Asserts: pursuits decide at least 13 of 276 more cast choices with real pursuits than with everyone given the realm mean (R-06.d). Now: 139 vs 152. Moved by: #751 cut the common set to one candidate (unreadable); #754's quorum made it readable and it was already negative. 47 vs 18 persons have only one candidate. Recommend: leave red, do not edit the test; give it to the R-06 owner to trace with verb design #772. Which line flips it is not traced.

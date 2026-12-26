@@ -1,0 +1,4 @@
+### 2026-12-24T08:26:37.423Z
+COMPLETE X 791 23e667f569b68d11c718928486c195e4375b3a08
+    COMPLETE X 792 c0fa08851b16559f6da01287f33f120fef8d581f (stacked: merge 791 first)
+    Realm hashes equal at seeds 0-2. Full season lane not run to the end, CI not run (heads are [skip ci]). Read "undone" in both before the content tracks start: a fragment cannot amend an offices.yaml seat; test_governance_build pins 32 seats; every fragment needs the season_registries.json re-export; E01-E04 still need new card effects. On the tree merged with main 8b947ac2: the lane ratchet reads season_loop 4181 &gt; cap 4172 and export_mb_contact --check is stale; neither is from these PRs.
