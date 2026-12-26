@@ -7,6 +7,8 @@ exact lines, in the same file on `main`. A high share means the work landed by a
 not, or was later rewritten. It is a mechanical measure: it does not prove that behaviour is present. Pull-request
 states were read once from GitHub.
 
+**Three sessions started from `main` on 26 December and are in hand** (not reviewed here): the decision sessions' `rulings-*` branches, `tests-thin-1798319027` (thin the tests and explain the 28 failures) and `season-speed-1798319027` (faster season, same results). The last two had pushed no branch when this was written.
+
 **Open pull requests: three.** #863 (`prompts-7a`), #893 (`fable-next-steps`), #909 (`goods-4`).
 
 ## 1. Holds something not on main that is worth keeping for v19
@@ -17,13 +19,14 @@ states were read once from GitHub.
 | `next-steps-1798244597` | none | 9429d5283, 26 Dec | `proposals/2026-12-26-next-steps.md`: the coordinator's build cards after the 24 to 25 December round, with the critic's corrections. Its two instruments `ns_arms.py` and `ns_supply.py` are **not committed anywhere** (they were in a session scratchpad) | none |
 | `bold-gauss-sswsdx` | #768, closed unmerged | 721dc9d59, 26 Dec | `2026-12-24-next-plan.md` (draft plan, marked overtaken by v17) and `2026-12-23-season-time-model.md` (part 1, the time brief) | none |
 | `mb-standing` | none | 2ae70355e, 26 Dec | Per-cell standing with panic spread, support pulled several ways, ordered giving ground (ED-MB-0168), and new tests. **Held**: it fails or changes the Cannae bar and waits on rout thresholds and pace | 1% |
+| `mb-standing-wip` | none | 83b1e7f9f | `_cell_arcs` (each struck cell reads front, flank or rear from its own facing; found in no other branch, read), with the held per-cell standing and the cell-network note. Marked never to merge as it is; sent to the decision session on war for the build order | not on main |
 | `goods-4` | #909, open | 14e5c34a0, 25 Dec | `craft` offered at a workshop. Held because no smith has ore | none |
 | `offer-3` | none open | 03feee584, 24 Dec | The last commit: `conceal` is offered only to someone with something to hide. The running list records an answer: do not offer to hide nothing | none |
 | `trial-worked-upkeep` | none | 983889cc7, 26 Dec | A trial: fully worked land does not wear, and crowds may mend (13 lines). Marked never to be merged as it is; the numbers behind decision B1 come from it | none |
 | `whole-game-audit-1798274729` | none | 9ad3d512d, 26 Dec | The merged audit report and nine findings files. Kept, never merged. Copies are in `open_rulings/audit/` | copies only |
 | `audit-data-1798254000` | none | f26cd4e5c, 26 Dec | `audit_data/` (51 files: the saved runs, chronicles, per-slice totals and the harness). The findings cite event ids that only these runs hold. Never to be merged | none |
 | `audit-play-1798254000` | none | 71eba9ece, 26 Dec | The played seats' answers and the play harness, beside the play findings | none |
-| `open-rulings-1798319027` | none | 2b99578b1, 26 Dec | The brief, audit and running list; the deciding sessions write beside it | working branch |
+| `open-rulings-1798319027` | none | e25e41fe1, 26 Dec | The brief, audit and running list; the deciding sessions write beside it | working branch |
 
 ## 2. Closed or superseded: nothing that needs keeping, on this reading
 
