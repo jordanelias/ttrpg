@@ -1,0 +1,29 @@
+cards:
+  - &t {id: card_toll_at_the_ford, family: grievance, text: "the ford toll was raised to mend the crossing and never came down again", source: test, effects: [
+      {kind: seed_fact, holders: [NPC-007], subject: p_npc_009, predicate: kept_the_raised_toll, value: for_the_crowns_chest},
+      {kind: seed_fact, holders: [NPC-009], subject: p_npc_009, predicate: kept_the_raised_toll, value: to_mend_the_crossing},
+      {kind: goal, goal: {id: goal_grievance_toll, org: {seat: off_guild_comptroller}, text: "the toll should come down", object: {kind: person, case: NPC-009}, stance: -1, pursuits: {wealth: 0.5, justice: 0.5}, source: test}}]}
+  - {id: card_grain_in_the_short_year, family: grievance, text: "grain went out of a short town", source: test, effects: [
+      {kind: seed_fact, holders: [NPC-084], subject: p_npc_050, predicate: took_grain_in_a_short_year, value: by_order},
+      {kind: seed_fact, holders: [NPC-050], subject: p_npc_050, predicate: took_grain_in_a_short_year, value: by_fair_bargain},
+      {kind: goal, goal: {id: goal_grievance_grain, org: {seat: off_guild_leader}, text: "she should answer for it", object: {kind: person, case: NPC-050}, stance: -1, pursuits: {community: 0.5, justice: 0.5}, source: test}}]}
+  - {id: card_family_taken, family: grievance, text: "a family was taken", source: test, effects: [
+      {kind: seed_fact, holders: [NPC-073], subject: p_npc_004, predicate: took_the_family_of_skogheim, value: without_a_judge},
+      {kind: seed_fact, holders: [NPC-004], subject: p_npc_004, predicate: took_the_family_of_skogheim, value: on_a_sworn_charge},
+      {kind: goal, goal: {id: goal_grievance_family, org: {seat: off_senior_jarl_west}, text: "say where they are", object: {kind: person, case: NPC-004}, stance: -1, pursuits: {family: 0.5, justice: 0.5}, source: test}}]}
+  - {id: card_exemption_stretched, family: grievance, text: "the see's exemption covers land it never named", source: test, effects: [
+      {kind: seed_fact, holders: [NPC-037], subject: p_npc_021, predicate: stretched_the_exemption, value: over_land_it_never_named},
+      {kind: seed_fact, holders: [NPC-021], subject: p_npc_021, predicate: stretched_the_exemption, value: as_every_confessor_has_read_it},
+      {kind: goal, goal: {id: goal_grievance_exemption, org: {seat: off_lord_treasurer}, text: "bounds should be read again", object: {kind: person, case: NPC-021}, stance: -1, pursuits: {stewardship: 0.5, justice: 0.5}, source: test}}]}
+  - {id: card_passed_over, family: grievance, text: "the jarl was passed over", source: test, effects: [
+      {kind: seed_fact, holders: [NPC-082], subject: p_npc_052, predicate: took_the_dukes_seat, value: against_the_jarls_count},
+      {kind: seed_fact, holders: [NPC-052], subject: p_npc_052, predicate: took_the_dukes_seat, value: with_the_jarls_consent},
+      {kind: goal, goal: {id: goal_grievance_passed_over, org: {seat: off_military_jarl}, text: "count again", object: {kind: person, case: NPC-052}, stance: -1, pursuits: {honour: 0.6, reputation: 0.4}, source: test}}]}
+  - {id: card_whose_walls, family: grievance, text: "whose fortress", source: test, effects: [
+      {kind: seed_fact, holders: [NPC-036], subject: p_npc_070, predicate: keeps_ehrenfeld, value: on_loan_from_the_crown},
+      {kind: seed_fact, holders: [NPC-070], subject: p_npc_070, predicate: keeps_ehrenfeld, value: by_right_of_the_oath},
+      {kind: goal, goal: {id: goal_grievance_walls, org: {seat: off_royal_marshal}, text: "the crown commands its fortress", object: {kind: person, case: NPC-070}, stance: -1, pursuits: {stability: 0.5, honour: 0.5}, source: test}}]}
+  - {id: card_shut_out_of_the_guild, family: grievance, text: "shut out", source: test, effects: [
+      {kind: seed_fact, holders: [NPC-081], subject: p_npc_007, predicate: shut_the_small_trades_out, value: to_keep_the_price},
+      {kind: seed_fact, holders: [NPC-007], subject: p_npc_007, predicate: shut_the_small_trades_out, value: to_keep_the_standard},
+      {kind: goal, goal: {id: goal_grievance_shut_out, org: {seat: off_commune_rep_hm}, text: "open the rolls", object: {kind: person, case: NPC-007}, stance: -1, pursuits: {community: 0.5, liberty: 0.5}, source: test}}]}
