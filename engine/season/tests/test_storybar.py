@@ -326,8 +326,9 @@ def test_the_remove_cli_prints_a_replay_of_zero_and_refuses_an_unknown_person(ca
 
 #: BA1.99 re-pin (BA1.01's authored cast): at seed 0 the most-cited person (p_npc_087, cited 3 times) removed at the first lap
 #: changed no other person's act (`{'n': 0, 'm': 0, 'replay': 0}`, read `PYTHONHASHSEED=0`), so the test it carried observed nothing;
-#: seeds 1, 2 and 3 name p_npc_010 and read n = m = 59, 68, 83. The test reads seed 1; the assertions are unchanged.
-REMOVAL_SEED = 1
+#: seeds 1, 2 and 3 name p_npc_010 and read n = m = 59, 68, 83. The assertions are unchanged.
+#: v17 M.D3 on ED-SE-0098: the quiet control wants someone who chose nothing in a stretch and acted in a later one. Of seeds 0 to 7 only 6 and 7 have one; both pass, and the test reads seed 6.
+REMOVAL_SEED = 6
 
 
 def test_removal_changes_another_persons_later_act():
@@ -348,11 +349,18 @@ def test_removal_changes_another_persons_later_act():
 
     # `n` recomputed by hand over the two multisets, the removed person's keys left out; the same
     # difference with his keys left IN is larger (his own lap-0 acts are gone), so the exclusion is read
-    asked = set()                 # `(person, (tick, lap))` of each call of the chooser: a traveller, or whoever is at long work, is not asked at every lap (v17 M.D1, M.D8)
+    idle = set()                  # `(person, (tick, lap))` of each call of the chooser that chose nothing: a traveller, or whoever is at long work, is not asked at every lap (v17 M.D1, M.D8), and one whose only meeting
+    #                               was put off has no act to count and has taken another's time (M.D3)
 
     def noting(chooser):
         d = chooser.driver
-        return lambda p, v, s, ask_budget: (asked.add((p.id, (d.w.tick, d.lap))), chooser(p, v, s, ask_budget))[1]
+
+        def choose(p, v, s, ask_budget):
+            chose = chooser(p, v, s, ask_budget)
+            if not chose:
+                idle.add((p.id, (d.w.tick, d.lap)))
+            return chose
+        return choose
     everyone, _f, _h = SB._removal_run(base, SEASONS, None, WHEN, inner=noting)
     got, _f, _h = SB._removal_run(base, SEASONS, who, WHEN)
     diff = {k: abs(everyone.get(k, 0) - got.get(k, 0)) for k in set(everyone) | set(got)}
@@ -362,7 +370,7 @@ def test_removal_changes_another_persons_later_act():
     # control 2: a person who forms no scene at a lap, removed there, changes nothing
     laps = sorted({k[1:3] for k in everyone})
     quiet = next(((p, at) for at in laps for p in sorted({k[0] for k in everyone})
-                  if (p, at) in asked and not any(k[0] == p and k[1:3] == at for k in everyone)
+                  if (p, at) in idle and not any(k[0] == p and k[1:3] == at for k in everyone)
                   and any(k[0] == p and k[1:3] > at for k in everyone)), None)
     assert quiet is not None, "everyone asked at a lap acts at it; the quiet control observed nothing"
     p, at = quiet
