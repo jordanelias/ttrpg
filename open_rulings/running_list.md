@@ -111,3 +111,9 @@ Also: a unit giving ground stretches (front halts, rear walks: depth 3->10 cells
 - claude/mb-standing-wip 83b1e7f9f (never merge as is): `_cell_arcs`, each struck cell reads front/flank/rear from its own facing. In no other branch; sent to Rulings A for the build order.
 - #768 settled: nothing lands; main's citations name the PR and branch. Session closed.
 - Test runners 1-3 kept idle for the next landing (tests + speed).
+- Earlier nine-requirements evaluation + two audits (at 806545a9), only on the private page https://claude.ai/artifact/Nhoqc1CZmKtrmg1nhHA5Fs; collection session told to read it. #768 session archived.
+
+## Archived-session harvest (Jordan, 26 Dec: "Their information is CRITICAL ... must be taken in and used for next workplan")
+- Raw: open_rulings/harvest/raw (session reports, agent reports, 260 PR texts). Tables: open_rulings/harvest/{M,P}*.md, B1.md. State session merges them into issues.md/proposals.md.
+- RULING NOT IN THE LEDGER: Jordan to the movement session, "Yes, build per-cell rolling for both casualties and standing" (relayed 26 Dec 03:20). Owed: a ledger row; ED-MB-0167's assumption becomes ruled. Standing was held by the coordinator, not by Jordan. Sent to Rulings A.
+- After all tables: one Opus reviewer tests the worst LOST findings on current main; then the state session merges; the collection lands in main by PR with v19 under evidence/, replacing evidence/2026-12-14-state-of-the-union as that ruling provides.
