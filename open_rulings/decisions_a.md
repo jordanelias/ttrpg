@@ -15,6 +15,7 @@ ED-WR-0079 are rows of the ledgers `registers/editorial_ledger*.jsonl`. "A perso
 | # | question | decision | how sure |
 |---|---|---|---|
 | 1 | what a person of name is worth beside soldiers; does a town defend itself | One fighter, bringing only the men who follow them. Every held town is defended by its own people on its own walls; taking one needs an army | high, high |
+| 2 | how long a wound lasts, what it stops, may a battle kill | One step better each whole season (near death, badly hurt, hurt, sound). Near death keeps you in bed. A battle never kills someone of name (Jordan, ED-898); the beaten may be taken prisoner. At most one lasting mark, from a fight to the death | certain on death; high on mending; medium on capture |
 
 ---
 
@@ -109,3 +110,91 @@ it wins.
 
 **How sure.** High that a person is one fighter and that towns resist: the odds above come out sensibly without a single tuned number.
 Medium that war stays lively; the trial below is the evidence, and question 3's aims and question 7's supplies pull on it too.
+
+---
+
+## 2. How long a bad wound lasts, what it stops, and whether a battle may kill someone of name
+
+**The question.** When a character is badly hurt, how soon are they well, what can they not do meanwhile, how lasting is the damage,
+and can a battle kill them?
+
+**Today.** Health runs from 1 to 1,000. A beaten duellist is commonly left at 1. A person of name gets back 50 a season whatever the
+hurt, so 1 to 1,000 takes twenty seasons, five years. Health falls into four steps already used by the game (sound from 800, then
+500, then 100, then below). Each step costs one of the five meetings a season and nothing else: someone at 1 of 1,000 still rides,
+marches and fights. A survivor may also be marked for life: their best possible health drops to 799, 499 or 99, and a second bad fight
+drops it again.
+
+| what I ran | seed 0 | seed 1 | seed 2 |
+|---|---|---|---|
+| seasons played | 2 | 3 | 2 |
+| people of name below 100, of 46 | 11 | 9 | 8 |
+| marked for life / of them at 99 for ever | 6 / 1 | 6 / 1 | 4 / 2 |
+| hurts taken in accepted duels / from sickness or bad roads | 13 / 12 | 22 / 4 | 11 / 1 |
+
+Two or three seasons in, about one character in five is at death's door, nearly always from a duel, and it changes little about them.
+In the audit's sixteen-season run 19 of 40 were at 99 for life.
+
+**Rulings that bear on it.**
+- **"No mass-battle mechanic kills a player or named character. The worst battlefield outcome for a general or officer is incapacitation
+  and, if their side loses the field, capture"** (ED-898, "Jordan directive 2026-06-01", still the row's last word; the text stands in
+  `.designs/systems/mass_battle/reference/mass_battle_v30.md`, section A.5, and the battle code cites it at
+  `modules/mass_battle/battle_loop.py:434`). The audit's recommendation that a battle may rarely kill would overturn this. It did not
+  know of the row.
+- A duel's victor "is not to kill or severely wound the other", unless it is to the death (A-125).
+- A wound is a handicap on a roll (A-8). A learned skill is never lost to wounds (A-106). Hurt soldiers partly return after a battle
+  (A-69, A-78). A captive ruler is already one of the four ways the game reads a reign (`era_rule_standings`, ED-WR-0066).
+- Rulers may pardon prisoners (ED-FA-0080); peace terms are to settle what becomes of them (R31, ED-IN-0560).
+
+**The options.**
+- *On death.* Best case for letting battles kill: about 30% of noble men who died before 1550 died in battle, under 5% after (Neil
+  Cummins, "Lifespans of the European Elite, 800–1800", *Journal of Economic History*, 2017, peer-reviewed; abstract and results
+  [read](https://www.cambridge.org/core/product/BE252C4B25C4AAC29ED62D591A1675AC/core-reader)), and a throne could fall empty by war.
+  Against: Jordan has ruled it out, and capture does the same work with the person still in the story. It is also good history. At
+  Poitiers in 1356 the King of France, his young son and 2,000 to 3,000 men-at-arms were taken alive ([Wikipedia](https://en.wikipedia.org/wiki/Battle_of_Poitiers),
+  read). At Towton, the bloodiest day of its war, 5 of the 27 peers who can be placed there died, all on the losing side
+  ([History of Parliament](https://historyofparliament.com/2020/03/29/was-the-battle-of-towton-bloody/), read).
+- *On mending.* The story reviewer wanted wounds to weigh more, the play reviewer wanted them shorter. Both are right: today a wound is
+  long and weightless. Keep it long: the cast wears out. Make it quick and harmless: fights stop mattering. Short and heavy serves both.
+- *On the pace.* A bigger number than 50 is one more tuned figure. The four steps already exist and can be named on a screen.
+- *On marks.* None: a fight to the death leaves no trace. Stacking, as now: it ends at 99 for ever, which under the rule below would be a
+  life sentence in bed. One, once: a visible scar that costs something and never ends a career. Götz von Berlichingen lost a hand and
+  went on fighting for decades.
+
+*Total War: Three Kingdoms* does the same thing: a general who falls is wounded, misses battles while recovering, and returns (known to me from a
+search summary only).
+
+> **DECISION.** A wound is counted in steps: near death, badly hurt, hurt, sound. Each whole season without a new hurt brings a person up one
+> step, so even someone near death is well within a year; while near death they keep to their bed, and can receive callers, write
+> and give orders, but not travel, march, fight or duel. A battle never kills someone of name, as Jordan ruled: the beaten may be struck
+> down and taken prisoner by the winner instead.
+
+The rest of the rule:
+1. **Marks.** Only a fight to the death can mark a person for life, and only once: they are never quite sound again, one meeting fewer a
+   season. No second or third mark.
+2. **A duel that is not to the death cannot leave anyone near death** (A-125 says no severe wound). The worst it does is "badly hurt". C7
+   decides duels; I expect the same answer there.
+3. **After a lost battle each person of name on the beaten side makes one roll to get away.** Well done: away unhurt. Half done: away, one step
+   worse. Failed: one step worse and a prisoner, held by the seat of the winner's commander. In a stormed town, where there is no way out,
+   the roll is harder. The winning side's people are not harmed.
+4. An army whose commander is in bed does not march under them. Someone else must be given it.
+
+**What it changes, in the least code.**
+- `loop/matter.py`'s body pass: the season's gain becomes "up to the next step, unless hurt this season", read off `band_floors`. The
+  figure `recovery_step` (50) is deleted.
+- One question, "can this person leave where they are", asked where the code now asks "are they in custody" (`restrained`): a prisoner or
+  someone near death does not march, travel, fight or duel.
+- `marked_ceiling` stops at the first step and the walk down to 99 is deleted; the mark is asked only of fights on terms of death.
+- `_eff_march`: leaders no longer lose the same share of health as their troops. The escape roll uses the one shared roller, and a failure opens the
+  same custody `capture` opens. Today the men a battle "captures" are written nowhere, and this road must be allowed by the rule that says
+  who may hold someone (`write_matrix.yaml` and the gate).
+- [ASSUMPTION: how hard the escape is. Start at the ordinary even roll, one step harder in a stormed town, and measure.]
+
+**What it rests on.** Question 1 (few brawls between people of name), C7 (duels), and prisoners leading somewhere: the audit found a held
+prisoner could not be questioned, and ransom or release must be a term of peace (question 3).
+
+**What would show it is wrong.** After eight seasons at three seeds more than one person of name in ten is near death at a season's end; or
+no one is taken prisoner in any lost battle, or most are; or a captured ruler's realm carries on as if nothing had happened.
+
+**How sure.** Certain on death, which is a ruling. High that near death should mean bed and that mending should take seasons and not years:
+replaying the same hurts with one step a season cuts those near death from 11, 9 and 8 to 6, 2 and 1. Medium on the escape roll, which
+nothing has tested.
