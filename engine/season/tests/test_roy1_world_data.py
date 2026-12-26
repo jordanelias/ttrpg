@@ -114,7 +114,7 @@ def test_a_seeded_document_is_held_by_its_holder_and_a_clue_by_nobody_at_its_pla
     assert DOC["content"]["to"] == "p_npc_001", "the loader's row is not rewritten by a build"
 
 
-@pytest.mark.parametrize("row", [
+CASES_THE_LOADER_REFUSES_A_ROW_THAT_IS_NEITHER_A_CLAIM_A_DOCUMENT_NOR_A_CLUE = [
     {"record": DOC, "holders": ["A", "B"]},                                              # one document, one holder
     {"record": DOC},                                                                     # a clue with no place
     {"record": DOC, "holders": ["A"], "place": PLACE},                                   # a held document is where its holder is
@@ -124,8 +124,23 @@ def test_a_seeded_document_is_held_by_its_holder_and_a_clue_by_nobody_at_its_pla
     {"holders": ["A", "A"], "subject": "x", "predicate": "y"},                           # one holder, once
     {"holders": ["A"], "record": {"kind": "army", "content": None}},                      # armies are the army module's
     {"record": {"kind": "petition", "content": None}, "place": PLACE},                    # MATTER dockets an unheld petition
-])
-def test_the_loader_refuses_a_row_that_is_neither_a_claim_a_document_nor_a_clue(monkeypatch, row):
+]
+
+
+def _case_the_loader_refuses_a_row_that_is_neither_a_claim_a_document_nor_a_clue(monkeypatch, row):
     monkeypatch.setattr(claims_seed.cast, "row", lambda cid: {})
     with pytest.raises((claims_seed.Forbidden, claims_seed.Unspecified)):
         claims_seed.claim_of({"id": "roy1_bad", "source": "test", **row})
+
+
+def test_the_loader_refuses_every_row_that_is_neither_a_claim_a_document_nor_a_clue(monkeypatch):
+    """The claims-seed loader refuses every row that is neither a claim, a document nor a clue."""
+    failures = []
+    assert len(CASES_THE_LOADER_REFUSES_A_ROW_THAT_IS_NEITHER_A_CLAIM_A_DOCUMENT_NOR_A_CLUE) >= 9
+    for i, row in enumerate(CASES_THE_LOADER_REFUSES_A_ROW_THAT_IS_NEITHER_A_CLAIM_A_DOCUMENT_NOR_A_CLUE):
+        try:
+            with monkeypatch.context() as m:
+                _case_the_loader_refuses_a_row_that_is_neither_a_claim_a_document_nor_a_clue(monkeypatch=m, row=row)
+        except (AssertionError, pytest.fail.Exception) as e:
+            failures.append((f"the_loader_refuses_a_row_that_is_neither_a_claim_a_document_nor_a_clue[{i}]", str(e)))
+    assert not failures, failures

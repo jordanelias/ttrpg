@@ -1,3 +1,4 @@
+import pytest
 """Behaviour pins for the S2 acceptance-oracle probe rows (return_to_game_queue.yaml S2,
 ED-IN-0112, tools/m1_acceptance.py).
 
@@ -29,7 +30,7 @@ sys.path.insert(0, REPO_ROOT)
 import m1_acceptance as m1  # noqa: E402
 
 
-def test_engine_probe_import_succeeded():
+def _case_engine_probe_import_succeeded():
     """Falsifier for every test below: if the head's harness failed to import, both rows would
     silently read as `blocked` again (a real green from a real run vs. a defensive fallback
     are otherwise indistinguishable from the outside) -- this asserts the live path was taken."""
@@ -39,7 +40,7 @@ def test_engine_probe_import_succeeded():
     )
 
 
-def test_the_probe_runs_the_head_and_not_the_superseded_prototype():
+def _case_the_probe_runs_the_head_and_not_the_superseded_prototype():
     """THE POINT OF THE 2026-09-13 RE-POINT, ASSERTED RATHER THAN TRUSTED TO A COMMENT.
 
     The old campaign driver was a superseded prototype; `engine/season/` is the head. A gate
@@ -47,6 +48,20 @@ def test_the_probe_runs_the_head_and_not_the_superseded_prototype():
     incorrectly, in the direction that looks like progress, which is how this survived six days.
     So the import is asserted by MODULE PATH, which cannot be satisfied by a comment."""
     assert m1._headless.__name__.startswith('engine.season.'), m1._headless.__name__
+
+
+def test_the_probe_imports_the_head():
+    """The acceptance probe imports the season head's harness."""
+    failures = []
+    try:
+        _case_engine_probe_import_succeeded()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("engine_probe_import_succeeded", str(e)))
+    try:
+        _case_the_probe_runs_the_head_and_not_the_superseded_prototype()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_probe_runs_the_head_and_not_the_superseded_prototype", str(e)))
+    assert not failures, failures
 
 
 def test_determinism_row_is_measured_and_passes():

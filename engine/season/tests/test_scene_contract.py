@@ -8,6 +8,8 @@ fixture is HELD (`hole_register.yaml` H-580, its builder retired unbuilt), so no
 """
 from __future__ import annotations
 
+import pytest
+
 import functools
 
 from engine.season.harness import scene
@@ -30,7 +32,7 @@ def _one_act_season(seed: int, host) -> str:
     return w.content_hash()
 
 
-def test_echo_decider_equals_no_decider():
+def _case_echo_decider_equals_no_decider():
     """GATE 1: `scene.play('combat.fight', ...)` with no decider and with a decider that echoes the engine's own per-round policy (`engage`) return one record at the
     same seed (the trace of every round included), and the echo WAS ASKED at every seed (a host never called proves nothing, CLAUDE.md section 0.1 pt 2).
     FALSIFIER: a wrapper that builds another input, or draws another key, when a host is present."""
@@ -55,7 +57,7 @@ def test_empty_deciders_is_hash_equal_to_no_host():
     assert not asked and moved > 0, (len(asked), moved)
 
 
-def test_a_deviating_decider_moves_a_played_module():
+def _case_a_deviating_decider_moves_a_played_module():
     """GATE 3, for `combat.fight`: a decider that engages the first round and withdraws after it ends the scene differently from the automated one at some seed
     (the decider is the module loop's input, handed through `played_by`). FALSIFIER: an identical record at every seed, the decider being read nowhere."""
     differ = 0
@@ -64,6 +66,20 @@ def test_a_deviating_decider_moves_a_played_module():
         out = scene.play(ROLE, FIXTURE, seed=seed, decide=lambda view: "engage" if view.round == 1 else "withdraw")
         differ += out["result"] != auto["result"]
     assert differ > 0, differ
+
+
+def test_a_decider_is_asked_and_only_a_deviating_one_moves_the_fight():
+    """A decider echoing the engine's policy changes nothing and one that deviates changes the fight."""
+    failures = []
+    try:
+        _case_echo_decider_equals_no_decider()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("echo_decider_equals_no_decider", str(e)))
+    try:
+        _case_a_deviating_decider_moves_a_played_module()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_deviating_decider_moves_a_played_module", str(e)))
+    assert not failures, failures
 
 
 def test_apply_false_goes_through_seam_contest():
@@ -111,7 +127,7 @@ def _dealt() -> tuple:
     return tuple(out)
 
 
-def test_the_roll_fixture_prints_terms_that_sum_to_the_obstacle():
+def _case_the_roll_fixture_prints_terms_that_sum_to_the_obstacle():
     """The record the fixture prints names every term of the obstacle and the terms sum to the obstacle the roll was thrown at (`roll.py::obstacle`: *the values in
     `terms` sum to `ob`*), at every seed; the pool's parts sum to the pool; the dealt band is one of the four. FALSIFIER: a term left out of the print, or a printed `ob`
     that is not the roll's own, leaves a gap of at least a tenth (the smallest term, `difficulty`, is 0.8)."""
@@ -132,7 +148,7 @@ def test_the_roll_fixture_prints_terms_that_sum_to_the_obstacle():
     assert checked == len(SEEDS), checked
 
 
-def test_printed_odds_match_realised_bands():
+def _case_printed_odds_match_realised_bands():
     """The exact odds the record prints (`sigma_leverage.band_odds` over the roll's own pool, obstacle and leverage) are the odds of the bands the same call deals, over
     2,000 seeds: each band's realised count is within four standard deviations of the sum of the odds printed for it (a Poisson-binomial: each seed is its own world and
     prints its own odds). FALSIFIER: odds printed from another pool or another boost misses a band's count by far more than that."""
@@ -143,6 +159,20 @@ def test_printed_odds_match_realised_bands():
         spread = sum(odds[place] * (1.0 - odds[place]) for _, odds, _ in dealt) ** 0.5
         realised = sum(1 for degree, _, _ in dealt if degree == band)
         assert abs(realised - expected) <= 4.0 * spread, (band, realised, expected, spread)
+
+
+def test_the_printed_roll_is_the_roll_that_was_thrown():
+    """The printed obstacle terms sum to the obstacle and the printed odds match the dealt bands."""
+    failures = []
+    try:
+        _case_the_roll_fixture_prints_terms_that_sum_to_the_obstacle()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_roll_fixture_prints_terms_that_sum_to_the_obstacle", str(e)))
+    try:
+        _case_printed_odds_match_realised_bands()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("printed_odds_match_realised_bands", str(e)))
+    assert not failures, failures
 
 
 def test_effort_changes_the_printed_odds_and_some_dealt_band():

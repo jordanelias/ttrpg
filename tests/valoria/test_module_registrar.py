@@ -61,6 +61,8 @@ import os
 import subprocess
 import sys
 
+import pytest
+
 ROOT = __file__.rsplit("/tests/", 1)[0]
 
 _HEAD = """
@@ -260,7 +262,7 @@ print(repr((role, in_rows, before, construct())))
     assert checked == 3 * len(needs), checked
 
 
-def test_a_prize_entry_whose_composition_row_targets_another_module_refuses_naming_it():
+def _case_a_prize_entry_whose_composition_row_targets_another_module_refuses_naming_it():
     """`31a`, agreement fact 2: the composition row's target lies in a module other than the prize
     row's `module:` -- the two owners of which module is called disagree. Planted by re-targeting the
     row at an engine callable (its package is not the prize's module)."""
@@ -273,7 +275,7 @@ print(repr((role, construct())))
     _assert_refused(refusal, repr(role), "is not a `verb_call` into module")
 
 
-def test_a_prize_entry_bound_to_a_verb_whose_prize_does_not_name_it_refuses_naming_it():
+def _case_a_prize_entry_bound_to_a_verb_whose_prize_does_not_name_it_refuses_naming_it():
     """`31a`, agreement fact 3: the composition row's `verb:` contests a prize whose row does not
     name the entry, so the verb the entry is bound to can never reach it. The verb is chosen from the
     tables -- a contested verb whose prize row names another entry or none -- not named.
@@ -309,7 +311,7 @@ print(repr(construct()))
     _assert_refused(refusal, "planted.orphan", "a verb nobody declared")
 
 
-def test_one_entry_registered_twice_by_two_rows_with_one_target_refuses():
+def _case_one_entry_registered_twice_by_two_rows_with_one_target_refuses():
     """Falsifier (6), refusal (d): one module entry, two composition rows."""
     refusal = _run("""
 verbs = sorted(VERB_TABLE)
@@ -320,7 +322,7 @@ print(repr(construct()))
     _assert_refused(refusal, "registered twice", "planted.one", "planted.two")
 
 
-def test_two_verb_call_rows_for_one_verb_refuse():
+def _case_two_verb_call_rows_for_one_verb_refuse():
     """Refusal (d)'s second form -- [ASSUMPTION, `SM-5`]: which module a verb calls has one answer, so
     two `verb_call` rows (two different targets) for one verb are refused. Two entries, not one
     registered twice; the rule is the registrar's reading of A-25's *\"two owners say which module is
@@ -334,7 +336,7 @@ print(repr(construct()))
     _assert_refused(refusal, "planted.one", "planted.two")
 
 
-def test_one_entry_registered_twice_by_a_second_writer_refuses():
+def _case_one_entry_registered_twice_by_a_second_writer_refuses():
     """Refusal (d): the table already holds the role, bound by something other than the registrar.
     The planted entry differs from its row in the CALLABLE only (same target), so the refusal must
     show both entries whole -- naming the targets alone would read "holds X and now names X"."""
@@ -349,7 +351,25 @@ print(repr(construct()))
                     "degree_from_net")
 
 
-def test_a_prize_row_with_its_provider_cleared_refuses_naming_the_prize():
+def test_one_entry_bound_twice_refuses():
+    """Driver construction refuses an entry bound twice, by two rows or a second writer."""
+    failures = []
+    try:
+        _case_one_entry_registered_twice_by_two_rows_with_one_target_refuses()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("one_entry_registered_twice_by_two_rows_with_one_target_refuses", str(e)))
+    try:
+        _case_two_verb_call_rows_for_one_verb_refuse()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("two_verb_call_rows_for_one_verb_refuse", str(e)))
+    try:
+        _case_one_entry_registered_twice_by_a_second_writer_refuses()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("one_entry_registered_twice_by_a_second_writer_refuses", str(e)))
+    assert not failures, failures
+
+
+def _case_a_prize_row_with_its_provider_cleared_refuses_naming_the_prize():
     """Falsifier (3), refusal (c) half 2: a prize row whose `provider:` nobody registered. The prize
     is chosen from the roster, not named here (no entity is special-cased)."""
     got = _run("""
@@ -368,7 +388,7 @@ print(repr((prize, construct())))
     _assert_refused(refusal, repr(prize), "nobody registered")
 
 
-def test_a_verb_contesting_a_prize_no_row_claims_refuses_naming_the_verb():
+def _case_a_verb_contesting_a_prize_no_row_claims_refuses_naming_the_verb():
     """Falsifier (4), refusal (c) half 1. The loader refuses this at load (`data/verbs.py`, invariant
     9), so it reaches the driver only through a table changed after load -- planted that way here."""
     got = _run("""
@@ -381,7 +401,29 @@ print(repr((verb, construct())))
     _assert_refused(refusal, repr(verb), "a prize nobody claims")
 
 
-def test_a_writing_row_with_its_effect_cleared_refuses_naming_the_verb():
+def test_a_prize_whose_module_entry_disagrees_refuses():
+    """Driver construction refuses a prize, provider, module entry or contesting verb that disagree."""
+    failures = []
+    try:
+        _case_a_prize_row_with_its_provider_cleared_refuses_naming_the_prize()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_prize_row_with_its_provider_cleared_refuses_naming_the_prize", str(e)))
+    try:
+        _case_a_verb_contesting_a_prize_no_row_claims_refuses_naming_the_verb()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_verb_contesting_a_prize_no_row_claims_refuses_naming_the_verb", str(e)))
+    try:
+        _case_a_prize_entry_whose_composition_row_targets_another_module_refuses_naming_it()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_prize_entry_whose_composition_row_targets_another_module_refuses_naming_it", str(e)))
+    try:
+        _case_a_prize_entry_bound_to_a_verb_whose_prize_does_not_name_it_refuses_naming_it()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_prize_entry_bound_to_a_verb_whose_prize_does_not_name_it_refuses_naming_it", str(e)))
+    assert not failures, failures
+
+
+def _case_a_writing_row_with_its_effect_cleared_refuses_naming_the_verb():
     """Falsifier (5), refusal (a): clear the effect of a writing row that carries no
     `effect_decline_note:`. Chosen from the tables -- a writing, uncontested row with an effect and no
     decline -- not named."""
@@ -405,7 +447,7 @@ formation_declined = sorted(str(r["verb"]) for r in _doc["verbs"]
 """
 
 
-def test_refusal_a_covers_contested_rows_and_lets_every_declared_row_construct():
+def _case_refusal_a_covers_contested_rows_and_lets_every_declared_row_construct():
     """Refusal (a)'s reach, observed. A writing row with no effect that carries an
     `effect_decline_note:` constructs (every shipped such row does); a row whose note declines its
     FORMATION (`formation_decline_note:` -- `oblige`, `destroy_record`, derived from the file, not
@@ -436,7 +478,7 @@ print(repr((silent_ok, formation_declined, formation_with_effect, control, conte
         assert repr(v) not in refusal[1], (v, refusal)
 
 
-def test_a_row_with_an_effect_and_an_effect_declining_note_refuses_naming_the_verb():
+def _case_a_row_with_an_effect_and_an_effect_declining_note_refuses_naming_the_verb():
     """IN-41 falsifier (2), refusal (a)'s CONVERSE arm (`SM-9`): plant an `effect_decline_note:` on a
     writing row that HAS an effect -- chosen from the tables, not named. Before the split this arm
     could not be armed, because `oblige` and `destroy_record` carried an effect and a `decline_note:`
@@ -451,7 +493,7 @@ print(repr((verb, construct())))
     _assert_refused(refusal, repr(verb), "effect_decline_note", "HAVE an effect")
 
 
-def test_a_row_that_writes_nothing_and_carries_an_effect_decline_note_refuses_naming_the_verb():
+def _case_a_row_that_writes_nothing_and_carries_an_effect_decline_note_refuses_naming_the_verb():
     """The converse arm's OTHER cell: `effect_decline_note:` declines an effect a WRITING row lacks
     (`data/verbs.py`'s own definition of the column), so on a row that writes nothing there is no
     effect to decline and the note is stale. The two arms of the twin `check_preconditions` cover
@@ -466,7 +508,7 @@ print(repr((verb, construct())))
     _assert_refused(refusal, repr(verb), "effect_decline_note", "write nothing")
 
 
-def test_a_row_with_an_untyped_precondition_nothing_evaluates_refuses_naming_the_verb():
+def _case_a_row_with_an_untyped_precondition_nothing_evaluates_refuses_naming_the_verb():
     """IN-41 falsifier (1), `check_preconditions` (`SM-11`): un-type a row whose precondition a TYPED
     CELL evaluates (and no `REQUIRES_PREDICATES` entry does), with no `requires_decline_note:` --
     chosen from the tables, not named. Before IN-41 `resolvable_verbs()` dropped such a row without a
@@ -487,7 +529,7 @@ print(repr((verb, before, after, construct())))
     _assert_refused(refusal, repr(verb), "nothing evaluates", "requires_decline_note")
 
 
-def test_a_row_whose_precondition_is_evaluable_and_declined_refuses_naming_the_verb():
+def _case_a_row_whose_precondition_is_evaluable_and_declined_refuses_naming_the_verb():
     """`check_preconditions`'s CONVERSE arm, refusal (a)'s shape one gate over: plant a
     `requires_decline_note:` on a row a registered predicate evaluates -- chosen from the tables, not
     named. A note saying nothing evaluates a precondition that something does is a stale declaration."""
@@ -500,6 +542,36 @@ print(repr((verb, construct())))
 """)
     verb, refusal = got
     _assert_refused(refusal, repr(verb), "requires_decline_note", "IS evaluable")
+
+
+def test_a_verb_row_and_what_is_registered_for_it_must_agree():
+    """Driver construction refuses a verb row whose effect or precondition disagrees with what is registered for it."""
+    failures = []
+    try:
+        _case_a_writing_row_with_its_effect_cleared_refuses_naming_the_verb()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_writing_row_with_its_effect_cleared_refuses_naming_the_verb", str(e)))
+    try:
+        _case_refusal_a_covers_contested_rows_and_lets_every_declared_row_construct()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("refusal_a_covers_contested_rows_and_lets_every_declared_row_construct", str(e)))
+    try:
+        _case_a_row_with_an_effect_and_an_effect_declining_note_refuses_naming_the_verb()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_row_with_an_effect_and_an_effect_declining_note_refuses_naming_the_verb", str(e)))
+    try:
+        _case_a_row_that_writes_nothing_and_carries_an_effect_decline_note_refuses_naming_the_verb()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_row_that_writes_nothing_and_carries_an_effect_decline_note_refuses_naming_the_verb", str(e)))
+    try:
+        _case_a_row_with_an_untyped_precondition_nothing_evaluates_refuses_naming_the_verb()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_row_with_an_untyped_precondition_nothing_evaluates_refuses_naming_the_verb", str(e)))
+    try:
+        _case_a_row_whose_precondition_is_evaluable_and_declined_refuses_naming_the_verb()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_row_whose_precondition_is_evaluable_and_declined_refuses_naming_the_verb", str(e)))
+    assert not failures, failures
 
 
 def test_every_shipped_row_dropped_on_its_precondition_says_why():

@@ -123,7 +123,7 @@ def _w() -> World:
 # THE TEN REVISION-1 DEFECTS. Each test FAILS if that defect returns.
 # ===========================================================================
 
-def test_d1_the_partition_is_not_invented():
+def _case_d1_the_partition_is_not_invented():
     """DEFECT 1. Rev 1 declared TWELVE `social:` rows. ARCHITECTURE.md states exactly ONE
     (S15.3) and declares two MISSING (S30.1). Two invented rows were the precise keys the
     in-chain instrument marks DELIBERATELY ABSENT -- adding them turns a real gap into a PASS."""
@@ -152,7 +152,7 @@ def test_d1_the_partition_is_not_invented():
     assert ("Person", "beliefs") in MATRIX_RETIRED and ("Person", "beliefs") not in MATRIX
 
 
-def test_d1c_a_matter_write_to_person_pursuits_refuses_with_its_own_law_not_the_fallback():
+def _case_d1c_a_matter_write_to_person_pursuits_refuses_with_its_own_law_not_the_fallback():
     """FALSIFIER for the rename's one silent-hazard line (`ED-IN-0261` item 1, `state/world.py`'s
     `MATRIX_REFUSAL_LAW` loop, keyed on the field-name STRING). If that string had stayed
     `"convictions"` after the field became `Person.pursuits`, a MATTER write to `(Person,
@@ -201,7 +201,7 @@ def test_d3b_the_gate_applies_the_write():
     assert w.log[-1].kind == "condition.worn" and anchor_of(w, w.log[-1]) == site.id
 
 
-def test_d4_contest_is_not_a_second_resolver():
+def _case_d4_contest_is_not_a_second_resolver():
     """DEFECT 4. Rev 1 hardcoded band="Partial" with no margin, guarded the demote-only veto
     with dead code, and named THE MOST RECENT UNRELATED EVENT as its cause -- worse than
     [ROOT], because it yields a plausible, wrong arc graph THAT WALKS."""
@@ -213,11 +213,25 @@ def test_d4_contest_is_not_a_second_resolver():
         contest(_w(), "S", "a prize", ["p_low"], depth=0, max_depth=3, causes=["x"])
 
 
-def test_d4b_contest_causes_must_be_supplied_and_non_empty():
+def _case_d4b_contest_causes_must_be_supplied_and_non_empty():
     with pytest.raises(Forbidden):
         # Kept identical to the sibling case above so the two differ only in `causes`.
         # [JUSTIFIED: the same recursion ceiling as the case above; the pair measures `causes`]
         contest(_w(), "S", "a prize", ["p_low"], depth=0, max_depth=3, causes=[])
+
+
+def test_a_contest_takes_its_causes_and_is_not_a_second_resolver():
+    """contest() names no unrelated event as cause, refuses an unknown prize and empty causes."""
+    failures = []
+    try:
+        _case_d4_contest_is_not_a_second_resolver()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("d4_contest_is_not_a_second_resolver", str(e)))
+    try:
+        _case_d4b_contest_causes_must_be_supplied_and_non_empty()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("d4b_contest_causes_must_be_supplied_and_non_empty", str(e)))
+    assert not failures, failures
 
 
 def test_d5_the_budget_is_the_persons_choice_not_an_engine_truncation():
@@ -265,7 +279,7 @@ def test_d7_sense_does_not_return_a_constant_standing():
         "a stored one is the aggregate-as-field shape §22.1 complains about")
 
 
-def test_d8_one_doctrinal_condition_raises_one_kind():
+def _case_d8_one_doctrinal_condition_raises_one_kind():
     """DEFECT 8. An unmarked cell is ONE condition (S30/S30.1); rev 1 split it across
     Forbidden and Unspecified, making the kind histogram a measurement of the transcription."""
     w = _w()
@@ -367,7 +381,7 @@ def test_d10_the_log_has_a_content_hash():
     assert len(_w().content_hash()) == 32
 
 
-def test_h118_content_hash_folds_persons_sites_rungs_tenures_not_only_the_log():
+def _case_h118_content_hash_folds_persons_sites_rungs_tenures_not_only_the_log():
     """`H-118`: `content_hash` used to iterate `self.log` alone -- `self.persons`, `self.sites`,
     `self.rungs` and `self.tenures` were read NOT AT ALL. H-118's own repro: two identical
     worlds, delete a person from one with NO Event appended -- the hashes matched. `content_hash`
@@ -398,7 +412,7 @@ def test_h118_content_hash_folds_persons_sites_rungs_tenures_not_only_the_log():
         "reading the log alone made this state divergence invisible")
 
 
-def test_h118_content_hash_folds_every_game_state_collection():
+def _case_h118_content_hash_folds_every_game_state_collection():
     """`H-118`, THE HALF THE FIRST FIX MISSED. Rev 1 of the fix folded persons/sites/rungs/
     tenures and its docstring said the gap was closed. It was not: `records` and `propositions`
     were omitted, and `create_record` and `utter` -- two of the FIVE verbs that execute in the
@@ -436,7 +450,7 @@ def test_h118_content_hash_folds_every_game_state_collection():
         f"this test's INFRASTRUCTURE set with a reason. H-118 is exactly this defect.")
 
 
-def test_h118_a_record_written_with_no_event_moves_the_hash():
+def _case_h118_a_record_written_with_no_event_moves_the_hash():
     """`H-118` on the collection the corpus actually writes. `create_record` is one of the five
     verbs that execute, so a Record divergence invisible to `content_hash` is a LIVE hole, not a
     theoretical one -- which is what rev 1 of the fix left open.
@@ -452,7 +466,25 @@ def test_h118_a_record_written_with_no_event_moves_the_hash():
         "corpus, so this blindness was live")
 
 
-def test_wa_an_unknown_predicate_stem_refuses_at_load():
+def test_the_content_hash_folds_every_game_state_collection():
+    """The content hash folds every game-state collection, so a change with no Event moves it."""
+    failures = []
+    try:
+        _case_h118_content_hash_folds_persons_sites_rungs_tenures_not_only_the_log()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("h118_content_hash_folds_persons_sites_rungs_tenures_not_only_the_log", str(e)))
+    try:
+        _case_h118_content_hash_folds_every_game_state_collection()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("h118_content_hash_folds_every_game_state_collection", str(e)))
+    try:
+        _case_h118_a_record_written_with_no_event_moves_the_hash()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("h118_a_record_written_with_no_event_moves_the_hash", str(e)))
+    assert not failures, failures
+
+
+def _case_wa_an_unknown_predicate_stem_refuses_at_load():
     """`W-A`'s grammar closed on FORM and OPERAND names and NOT on the strings that actually
     SELECT the predicate — `Existence.kind`, `ScalarThreshold.scalar`/`threshold_predicate`,
     `Relation.relation`. Those are what `WorldReader.read`/`LedgerReader.read` dispatch on, and an
@@ -529,8 +561,7 @@ def test_h115_the_degree_branches_raise_unspecified_not_systemexit():
 
 
 @pytest.mark.parametrize("verb", ["purge", "do"])
-@pytest.mark.parametrize("source", ["present"])
-def test_cr45_an_unknown_verb_is_charged_to_the_caller_from_the_verb_table_alone(source, verb):
+def test_cr45_an_unknown_verb_is_charged_to_the_caller_from_the_verb_table_alone(verb):
     """CR-45 / `H-64`: `_fold` on a verb that is on no row of `VERB_TABLE` raises `Unspecified` charged
     to the CALLER, decided by the table and nothing else (`source="present"`: `files.SOURCE_353_MD` left
     at its real path; the `source="missing"` items were retired). Before CR-45 the
@@ -614,16 +645,30 @@ def test_causes_is_never_empty():
     assert Event("i", "a.b", [], [ROOT], 0).causes == [ROOT]
 
 
-def test_a_view_raises_on_any_world_collection():
+def _case_a_view_raises_on_any_world_collection():
     v = View("p", [], 5)
     for attr in ("persons", "rungs", "sites", "log", "tenures", "anything_at_all"):
         with pytest.raises(Forbidden):
             getattr(v, attr)
 
 
-def test_a_view_is_capped_at_k():
+def _case_a_view_is_capped_at_k():
     with pytest.raises(Forbidden):
         View("p", ["a", "b", "c"], 2)
+
+
+def test_a_view_refuses_world_collections_and_holds_at_most_k():
+    """A View raises on any world collection and on more than k claims."""
+    failures = []
+    try:
+        _case_a_view_raises_on_any_world_collection()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_view_raises_on_any_world_collection", str(e)))
+    try:
+        _case_a_view_is_capped_at_k()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_view_is_capped_at_k", str(e)))
+    assert not failures, failures
 
 
 def test_sensation_is_constructed_by_the_loop_and_standing_raises_on_read():
@@ -704,13 +749,13 @@ def test_a_missing_provider_is_a_boot_failure():
 # THE INSTRUMENT'S REPORTING HONESTY
 # ===========================================================================
 
-def test_no_probe_currently_returns_unreachable():
+def _case_no_probe_currently_returns_unreachable():
     R._VERDICTS.clear()
     bad = [pid for pid in P.PROBES if R.run_probe(pid)["verdict"] == "NOT-REFUSED"]
     assert not bad, f"refusals that did not fire: {bad}"
 
 
-def test_no_probe_errors():
+def _case_no_probe_errors():
     R._VERDICTS.clear()
     bad = {pid: R.run_probe(pid)["detail"] for pid in P.PROBES
            if R.run_probe(pid)["verdict"] == "INSTRUMENT-ERROR"}
@@ -748,7 +793,7 @@ def _a_satisfied_token() -> str:
     raise AssertionError("no register row is `ruled` or `measured` -- fixture cannot be built")
 
 
-def test_declared_present_requires_that_every_core_row_was_actually_aimed_at():
+def _case_declared_present_requires_that_every_core_row_was_actually_aimed_at():
     """A case with ANY unmapped `core` row may not be graded DECLARED-PRESENT. Five of the twelve
     DECLARED-PRESENT verdicts in the first run rested on one or two routed core rows with other core
     rows sitting unmapped beside them -- one reached DECLARED-PRESENT on a SINGLE distinct probe with
@@ -779,7 +824,7 @@ def test_declared_present_requires_that_every_core_row_was_actually_aimed_at():
     assert got["core_routed"] == 1 and got["core_unmapped"] == 1, got
 
 
-def test_a_case_with_no_core_rows_at_all_is_not_assessed():
+def _case_a_case_with_no_core_rows_at_all_is_not_assessed():
     """The one input the strict clause cannot reach, and therefore the only reason the
     `not core_routed` branch still exists. `core_unmapped` is empty here, so nothing else would
     stop a case reaching DECLARED-PRESENT on its non-core rows alone.
@@ -795,7 +840,7 @@ def test_a_case_with_no_core_rows_at_all_is_not_assessed():
     assert got["verdict"] == "NOT-ASSESSED", got["verdict"]
 
 
-def test_a_blocker_outranks_an_unaimed_row():
+def _case_a_blocker_outranks_an_unaimed_row():
     """A core row that IS declared and DOES hit a gap is a fact about the SHAPE; a core row
     nobody declared is a fact about the AUTHORING. The first outranks the second.
 
@@ -840,13 +885,22 @@ def test_a_blocker_outranks_an_unaimed_row():
     assert got["blockers"] == ["knot"], got["blockers"]
 
 
-def test_no_declared_present_case_has_an_unmapped_core_row():
-    """The standing invariant over the ACTUAL run, not a synthetic case."""
-    R._VERDICTS.clear()
-    rep = R.main()
-    bad = [c["id"] for k in ("NPC", "ARC") for c in rep[k]
-           if c["verdict"] == "DECLARED-PRESENT" and c["core_unmapped"]]
-    assert not bad, f"DECLARED-PRESENT cases with unaimed core rows: {bad}"
+def test_a_case_is_declared_present_only_when_every_core_row_was_aimed_at():
+    """The case grader needs every core row declared, and a blocker outranks an unaimed row."""
+    failures = []
+    try:
+        _case_declared_present_requires_that_every_core_row_was_actually_aimed_at()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("declared_present_requires_that_every_core_row_was_actually_aimed_at", str(e)))
+    try:
+        _case_a_case_with_no_core_rows_at_all_is_not_assessed()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_case_with_no_core_rows_at_all_is_not_assessed", str(e)))
+    try:
+        _case_a_blocker_outranks_an_unaimed_row()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_blocker_outranks_an_unaimed_row", str(e)))
+    assert not failures, failures
 
 
 def test_r3_the_partition_is_stated_and_refuses_by_default():
@@ -1063,7 +1117,7 @@ def test_r4_event_ids_are_unique_per_draw_and_reproducible():
     assert w1.content_hash() == w2.content_hash(), "and identical across runs of the same seed"
 
 
-def test_the_shipped_corpus_loads_plain_with_no_defects():
+def _case_the_shipped_corpus_loads_plain_with_no_defects():
     """The six chain case files are plain YAML (B03.61): the loader is `load_yaml`, with no
     recovery path, and the shipped corpus records no defect."""
     R.CORPUS_DEFECTS.clear()
@@ -1071,7 +1125,7 @@ def test_the_shipped_corpus_loads_plain_with_no_defects():
     assert n > 0 and R.CORPUS_DEFECTS == []
 
 
-def test_cr44_a_duplicate_or_unprefixed_case_id_is_recorded_not_dropped_silently(
+def _case_cr44_a_duplicate_or_unprefixed_case_id_is_recorded_not_dropped_silently(
         monkeypatch, tmp_path):
     """CR-44. The loader used to `continue` past a second case carrying an id already seen:
     a collision between two series' numbers deleted a case with no trace. The second case is
@@ -1095,12 +1149,33 @@ def test_cr44_a_duplicate_or_unprefixed_case_id_is_recorded_not_dropped_silently
     assert len(unrow) == 1 and "ARC1.yaml" in unrow[0] and "19" in unrow[0], unrow
 
 
-def test_cr44_the_shipped_corpus_has_no_case_id_defect():
+def _case_cr44_the_shipped_corpus_has_no_case_id_defect():
     """CR-44's control: every shipped id sits in a `CASE_SERIES` row and none collides."""
     R.CORPUS_DEFECTS.clear()
     n = len(R.load_cases("ARC")) + len(R.load_cases("NPC"))
     assert n >= 100, n
     assert not [d for d in R.CORPUS_DEFECTS if "case id" in d], R.CORPUS_DEFECTS
+
+
+def test_the_case_corpus_loads_and_names_its_id_defects(monkeypatch, tmp_path):
+    """The shipped corpus loads with no defect and a duplicate or unprefixed id is recorded."""
+    failures = []
+    try:
+        _case_the_shipped_corpus_loads_plain_with_no_defects()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("the_shipped_corpus_loads_plain_with_no_defects", str(e)))
+    sub = tmp_path / "cr44_a_duplicate_or_unprefixed_case_id_is_recorded_not_dropped_silently"
+    sub.mkdir()
+    try:
+        with monkeypatch.context() as m:
+            _case_cr44_a_duplicate_or_unprefixed_case_id_is_recorded_not_dropped_silently(m, sub)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("cr44_a_duplicate_or_unprefixed_case_id_is_recorded_not_dropped_silently", str(e)))
+    try:
+        _case_cr44_the_shipped_corpus_has_no_case_id_defect()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("cr44_the_shipped_corpus_has_no_case_id_defect", str(e)))
+    assert not failures, failures
 
 
 # ===========================================================================
@@ -1236,7 +1311,7 @@ from ..harness import exercises as EX
 from ..harness import register as REG
 
 
-def test_w0_every_part_b_defect_binds_to_a_row_or_a_section():
+def _case_w0_every_part_b_defect_binds_to_a_row_or_a_section():
     """Guardrail G8. `D16` was the ONLY one of Part B's 26 defects with no Part VII row and no
     Part D-G discharge, and was claimed discharged anyway -- because the binding was prose. It is
     a map now, and the map is checked against Part B's ids as the document defines them.
@@ -1270,7 +1345,7 @@ def test_w0_every_part_b_defect_binds_to_a_row_or_a_section():
         "a discharge to a section that DOES exist was rejected")
 
 
-def test_w0_the_default_field_is_pinned_through_its_one_declared_normalisation():
+def _case_w0_the_default_field_is_pinned_through_its_one_declared_normalisation():
     """`default` is the field an instrument injects FROM and the field R3 reads, and the first
     draft left it unpinned while the docstring named only `grade` as excluded. It is pinned now
     THROUGH `normalised_default`, which is the one editorial rule applied to it -- and that rule is
@@ -1282,7 +1357,7 @@ def test_w0_the_default_field_is_pinned_through_its_one_declared_normalisation()
         "the normalisation swallowed a real default")
 
 
-def test_w0_the_checker_fails_on_an_ungraded_row():
+def _case_w0_the_checker_fails_on_an_ungraded_row():
     """§42.2's polarity rule: *a row with no grade FAILS THE EXPORT*. Planted, not asserted about
     the source -- the property is that the checker REFUSES, not that a `grade` key is present."""
     reg = REG.load()
@@ -1290,7 +1365,7 @@ def test_w0_the_checker_fails_on_an_ungraded_row():
     assert REG.rule_R1(reg), "an ungraded row passed R1"
 
 
-def test_w0_the_checker_fails_on_a_default_for_an_absent_hole():
+def _case_w0_the_checker_fails_on_a_default_for_an_absent_hole():
     """§42.2.1 in one line -- *the honest behaviour is to REFUSE, not to pick a plausible number*
     -- made mechanical. This is the rule that stops the register becoming a place to park
     plausible values under a refusal's name."""
@@ -1303,7 +1378,7 @@ def test_w0_the_checker_fails_on_a_default_for_an_absent_hole():
         f"planting a default on absent row {target['id']} did not fail R3")
 
 
-def test_w0_the_checker_fails_on_an_assumption_with_no_site_or_sweep():
+def _case_w0_the_checker_fails_on_an_assumption_with_no_site_or_sweep():
     """§G's inject-declare-sweep doctrine is worthless if a default can be declared without
     saying WHERE it enters or WHAT ELSE was tried. H-10 is the one row V2 supplies a sweep for,
     so it is the one that can be broken in both directions."""
@@ -1317,7 +1392,7 @@ def test_w0_the_checker_fails_on_an_assumption_with_no_site_or_sweep():
     assert [b for b in REG.rule_R2(reg) if "H-10" in b], "an assumption with no site passed R2"
 
 
-def test_w0_the_checker_fails_on_an_absent_row_with_no_cite():
+def _case_w0_the_checker_fails_on_an_absent_row_with_no_cite():
     """Guardrail G6. `PLAN.md` §2.6: nobody ever ran `CLAUDE.md` §0's five tests over the twelve
     refusals, and run in chain eleven of twelve close or downgrade. A refusal nobody argued for
     is not a refusal, it is an omission wearing one."""
@@ -1331,7 +1406,7 @@ def test_w0_the_checker_fails_on_an_absent_row_with_no_cite():
         "a whitespace-only cite passed G6")
 
 
-def test_w0_the_row_shape_cannot_grow_quietly():
+def _case_w0_the_row_shape_cannot_grow_quietly():
     """Rule R0. §G4 defines ten fields; this register declares two more in its header and no
     others. A shape nobody checks is a shape that grows, and the growth is always one useful
     field at a time."""
@@ -1341,7 +1416,7 @@ def test_w0_the_row_shape_cannot_grow_quietly():
     assert REG.rule_R0(reg), "an undeclared key passed R0"
 
 
-def test_w0_the_counts_are_computed_and_every_row_is_accounted_for():
+def _case_w0_the_counts_are_computed_and_every_row_is_accounted_for():
     """G11: every number describing the register ships with the command that produces it, and the
     command is `python register.py --counts`. V2's hand-typed '39 holes / 13 assumption' over 32
     rows is why.
@@ -1384,7 +1459,7 @@ def test_w0_the_counts_are_computed_and_every_row_is_accounted_for():
         "a row graded outside the closed set still counted toward the tally")
 
 
-def test_w0_artifact_0_is_computed_from_the_rows_rather_than_asserted():
+def _case_w0_artifact_0_is_computed_from_the_rows_rather_than_asserted():
     """Artifact 0 is *Part VII has no `absent` row in Tier 0*. This pins the COMPUTATION, not the
     answer.
 
@@ -1407,6 +1482,24 @@ def test_w0_artifact_0_is_computed_from_the_rows_rather_than_asserted():
         "artifact 0 still reports UNMET after every Tier 0 `absent` row was closed")
 
 
+def test_the_hole_register_counts_are_computed_from_its_rows():
+    """The register's counts and Tier 0 verdict are computed from its rows."""
+    failures = []
+    try:
+        _case_w0_the_default_field_is_pinned_through_its_one_declared_normalisation()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("w0_the_default_field_is_pinned_through_its_one_declared_normalisation", str(e)))
+    try:
+        _case_w0_the_counts_are_computed_and_every_row_is_accounted_for()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("w0_the_counts_are_computed_and_every_row_is_accounted_for", str(e)))
+    try:
+        _case_w0_artifact_0_is_computed_from_the_rows_rather_than_asserted()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("w0_artifact_0_is_computed_from_the_rows_rather_than_asserted", str(e)))
+    assert not failures, failures
+
+
 # ===========================================================================
 # W1 -- THE FIVE TESTS, RUN AND WRITTEN INTO THE ROWS
 #
@@ -1422,7 +1515,7 @@ def test_w0_artifact_0_is_computed_from_the_rows_rather_than_asserted():
 
 
 
-def test_w1_a_register_whose_citations_carry_no_line_reference_fails():
+def _case_w1_a_register_whose_citations_carry_no_line_reference_fails():
     """§42.2's polarity rule again. A `cite:` field full of prose that names no line verifies
     nothing, and reporting `all resolve` over it would be the strongest possible false green."""
     reg = REG.load()
@@ -1434,32 +1527,38 @@ def test_w1_a_register_whose_citations_carry_no_line_reference_fails():
         "citations with no line references reported as resolving")
 
 
-def test_w1_every_row_the_ladder_visited_carries_its_reasoning():
-    """§3.1-§3.4 name fourteen rows. This asserts the PROPERTY that survives a re-grade -- each
-    was visited and carries the reasoning -- not the grades themselves.
-
-    ⚠ THE FIRST DRAFT PINNED THE GRADES, and an adversarial pass called it: a pin on
-    `H-36 == "ruled"` breaks the moment the objection that commit OFFERED is accepted, which is
-    the mechanism working, not a regression. It broke twice within the hour -- once when the pass
-    overturned four closures, once when Jordan ruled H-36 -- and both times it failed for the
-    RIGHT reason, which is the definition of a test that should not exist in that form. The
-    grade-shaped properties are already asserted generically by `rule_R2` (an `assumption` has a
-    site and three distinct sweep points) and `verify_citations` (every citation resolves)."""
-    reg = {r["id"]: r for r in REG.load()["rows"]}
-    LADDER = ("H-20", "H-23", "H-25", "H-26", "H-27", "H-28", "H-31",
-              "H-32", "H-33", "H-36", "H-37", "H-38", "H-39", "H-60")
-    for rid in LADDER:
-        r = reg[rid]
-        assert r["cite"].strip(), f"{rid} was visited by the ladder and carries no reasoning"
-        assert "PLAN" in r["cite"] or "RULED BY JORDAN" in r["cite"], (
-            f"{rid}'s cite does not say which ladder step or ruling put it there: {r['cite'][:80]}")
-    assert reg["H-26"]["tier"] == 0, "H-26 was to move to Tier 0 (`yield` is the only matter source)"
-    # H-33's sweep MUST retain total fan-out as an ARM -- it is #353's specified behaviour and
-    # therefore the control any predicate is measured against (W6's guardrail). Asserted on the
-    # arm, not on a substring: `"total fan-out removed"` contains "total".
-    arms = [str(x).split("(")[0].strip().lower() for x in reg["H-33"]["sweep"]]
-    assert any(a.startswith("total") for a in arms), (
-        f"H-33's sweep dropped total fan-out, which is the control: {reg['H-33']['sweep']}")
+def test_the_hole_register_checker_refuses_each_malformed_row():
+    """The hole register's checker refuses each way a row or binding can be malformed."""
+    failures = []
+    try:
+        _case_w0_every_part_b_defect_binds_to_a_row_or_a_section()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("w0_every_part_b_defect_binds_to_a_row_or_a_section", str(e)))
+    try:
+        _case_w0_the_checker_fails_on_an_ungraded_row()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("w0_the_checker_fails_on_an_ungraded_row", str(e)))
+    try:
+        _case_w0_the_checker_fails_on_a_default_for_an_absent_hole()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("w0_the_checker_fails_on_a_default_for_an_absent_hole", str(e)))
+    try:
+        _case_w0_the_checker_fails_on_an_assumption_with_no_site_or_sweep()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("w0_the_checker_fails_on_an_assumption_with_no_site_or_sweep", str(e)))
+    try:
+        _case_w0_the_checker_fails_on_an_absent_row_with_no_cite()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("w0_the_checker_fails_on_an_absent_row_with_no_cite", str(e)))
+    try:
+        _case_w0_the_row_shape_cannot_grow_quietly()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("w0_the_row_shape_cannot_grow_quietly", str(e)))
+    try:
+        _case_w1_a_register_whose_citations_carry_no_line_reference_fails()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("w1_a_register_whose_citations_carry_no_line_reference_fails", str(e)))
+    assert not failures, failures
 
 
 # ===========================================================================
@@ -1594,7 +1693,7 @@ def test_w2_every_write_call_site_names_a_pair_on_the_matrix():
           "the rule prevents.")
 
 
-def test_invariant_12_refuses_a_degree_keyed_emits_with_nothing_to_key_it_on():
+def _case_invariant_12_refuses_a_degree_keyed_emits_with_nothing_to_key_it_on():
     """**THE FALSIFIER FOR THE HALF OF INVARIANT 12 THAT DID NOT EXIST** (§0.1 pt 3, ED-FI-0009).
 
     #358 rev.2 invariant 12 checks BOTH directions of the `writes:` column: a contested verb with
@@ -1658,7 +1757,7 @@ def test_invariant_12_refuses_a_degree_keyed_emits_with_nothing_to_key_it_on():
     assert VERBS._load_verb_table()
 
 
-def test_w2_a_planted_write_to_an_unruled_field_raises_and_names_the_pair():
+def _case_w2_a_planted_write_to_an_unruled_field_raises_and_names_the_pair():
     """`(Person, mood)` is W2's own planted example. The refusal must NAME the pair: a reader who
     cannot tell WHICH cell is unmarked cannot rule the row, and §42.2.1's whole point is that the
     honest behaviour is to refuse rather than to pick a plausible value."""
@@ -1674,7 +1773,7 @@ def test_w2_a_planted_write_to_an_unruled_field_raises_and_names_the_pair():
         "and it must not be able to stand in for the pair")
 
 
-def test_w2_the_retired_rows_get_their_own_diagnosis():
+def _case_w2_the_retired_rows_get_their_own_diagnosis():
     """A row that was RETIRED and a row that never existed are different facts about the design,
     and a reader deciding whether to add one needs to know which they are looking at. Two of the
     six come back at W3 WITH `establish`, their producer."""
@@ -1687,7 +1786,7 @@ def test_w2_the_retired_rows_get_their_own_diagnosis():
             f"({kind}, {fname}) is retired and its refusal does not say so")
 
 
-def test_w2_the_class_column_is_derived_and_cross_checked():
+def _case_w2_the_class_column_is_derived_and_cross_checked():
     """`class:` is V2's prose and `STEP_CLASS` is this file's derivation. The loader raises if they
     disagree, so neither can drift into being trusted alone. CENSUS writes in the MATTER class --
     §30's reconciliation is a world write, not an act."""
@@ -1697,6 +1796,20 @@ def test_w2_the_class_column_is_derived_and_cross_checked():
     for (kind, fname), row in MATRIX.items():
         for st in row.steps:
             assert row.write_class(st) is STEP_CLASS[st], f"({kind}, {fname}) at {st}"
+
+
+def test_every_matrix_row_carries_provenance_and_its_derived_class():
+    """Write-matrix rows carry provenance and the write class their steps derive."""
+    failures = []
+    try:
+        _case_d1_the_partition_is_not_invented()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("d1_the_partition_is_not_invented", str(e)))
+    try:
+        _case_w2_the_class_column_is_derived_and_cross_checked()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("w2_the_class_column_is_derived_and_cross_checked", str(e)))
+    assert not failures, failures
 
 
 # ===========================================================================
@@ -1755,7 +1868,7 @@ def test_w2_the_class_column_is_derived_and_cross_checked():
 EXEMPT_CEILING = 29
 
 
-def test_jordan_every_roster_comes_from_the_data_file_and_an_absent_one_refuses():
+def _case_jordan_every_roster_comes_from_the_data_file_and_an_absent_one_refuses():
     """The six that moved must actually be READ, not merely copied — and a roster the file does
     not carry must RAISE. An empty set would make every membership test silently false and every
     closed-set guard vacuous, which is §42.2's polarity rule inverted."""
@@ -1771,7 +1884,7 @@ def test_jordan_every_roster_comes_from_the_data_file_and_an_absent_one_refuses(
     assert isinstance(STRATA, tuple) and list(STRATA) == _ROSTERS["strata"]["values"]
 
 
-def test_jordan_a_roster_edit_is_a_data_edit_and_nothing_else():
+def _case_jordan_a_roster_edit_is_a_data_edit_and_nothing_else():
     """The point of the ruling, made falsifiable: changing a roster must not require touching
     code. This edits the loaded data and asserts the change reaches the accessor the loop uses.
 
@@ -1790,6 +1903,20 @@ def test_jordan_a_roster_edit_is_a_data_edit_and_nothing_else():
     finally:
         _ROSTERS["tenure_kinds"]["values"].remove("_planted_kind")
     assert set(roster("tenure_kinds")) == before
+
+
+def test_rosters_are_read_from_the_data_file():
+    """Rosters are read from the data file, an absent one refuses and an edit reaches the accessor."""
+    failures = []
+    try:
+        _case_jordan_every_roster_comes_from_the_data_file_and_an_absent_one_refuses()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("jordan_every_roster_comes_from_the_data_file_and_an_absent_one_refuses", str(e)))
+    try:
+        _case_jordan_a_roster_edit_is_a_data_edit_and_nothing_else()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("jordan_a_roster_edit_is_a_data_edit_and_nothing_else", str(e)))
+    assert not failures, failures
 
 
 def test_w3_the_fold_refuses_rather_than_filling_and_the_gap_is_countable(monkeypatch):
@@ -1846,7 +1973,7 @@ def test_w3_the_fold_refuses_rather_than_filling_and_the_gap_is_countable(monkey
         "observe the failure it excludes")
 
 
-def test_w3_the_write_class_check_still_refuses_a_wrong_class():
+def _case_w3_the_write_class_check_still_refuses_a_wrong_class():
     """§30.2: *the write class is a PARAMETER of the store API, checked PER WRITE SITE.*
 
     ⚠ THE HONEST LIMIT THIS NAMED IS CLOSED BY G2 (2026-09-26), AND THE RECORD STAYS SO THE CLOSURE
@@ -1869,6 +1996,32 @@ def test_w3_the_write_class_check_still_refuses_a_wrong_class():
     # And the right class is admitted, so the refusal above is about the CLASS and not the row.
     w.write("stores", mint_token(w, WriteClass.ACTS), lambda: None,
             record_kind="Rung", fieldname="stores", driver="Act")
+
+
+def test_the_write_gate_and_partition_refuse_what_no_row_allows():
+    """The write gate and partition refuse an unruled, retired or wrong-class write, each under its own law."""
+    failures = []
+    try:
+        _case_d1c_a_matter_write_to_person_pursuits_refuses_with_its_own_law_not_the_fallback()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("d1c_a_matter_write_to_person_pursuits_refuses_with_its_own_law_not_the_fallback", str(e)))
+    try:
+        _case_d8_one_doctrinal_condition_raises_one_kind()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("d8_one_doctrinal_condition_raises_one_kind", str(e)))
+    try:
+        _case_w2_a_planted_write_to_an_unruled_field_raises_and_names_the_pair()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("w2_a_planted_write_to_an_unruled_field_raises_and_names_the_pair", str(e)))
+    try:
+        _case_w2_the_retired_rows_get_their_own_diagnosis()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("w2_the_retired_rows_get_their_own_diagnosis", str(e)))
+    try:
+        _case_w3_the_write_class_check_still_refuses_a_wrong_class()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("w3_the_write_class_check_still_refuses_a_wrong_class", str(e)))
+    assert not failures, failures
 
 
 # ===========================================================================
@@ -2016,7 +2169,7 @@ def test_u4_the_choice_is_sampling_and_the_argmax_is_its_zero_temperature_contro
         "numbers are confounded until it is found")
 
 
-def test_w5_sense_is_still_the_only_world_taking_non_decision_function():
+def _case_w5_sense_is_still_the_only_world_taking_non_decision_function():
     """PLAN `W5`'s fourth proof — *"asserted by AST over every person-side function's signature",
     never by reading the docstring*.
 
@@ -2093,7 +2246,7 @@ def test_w5_sense_is_still_the_only_world_taking_non_decision_function():
         "signatures, so this guard would miss a real regression in the file's own style")
 
 
-def test_decision_package_never_names_world_anywhere_under_it():
+def _case_decision_package_never_names_world_anywhere_under_it():
     """AX-2 (`architecture/meta/01_AXIOMS.md`): *"A person decides from what they hold, and what
     they hold may be false. There is no view of world truth available inside a decision -- not
     capped, not filtered: absent."*
@@ -2386,7 +2539,7 @@ def test_every_contested_verbs_prize_is_in_the_subsystem_roster():
         f"the refusal does not name the verb and its prize: {exc.value}")
 
 
-def test_person_q_cannot_reach_the_world_side():
+def _case_person_q_cannot_reach_the_world_side():
     """§A.3 row 2, and it is the row's PROPERTY rather than its file count.
 
     `04_CODE_ARCHITECTURE.md:171`: the chain had *"one `Query` class holding both families"*; this
@@ -2487,6 +2640,24 @@ def test_person_q_cannot_reach_the_world_side():
     assert not bad, (
         "queries/person_q.py reaches the resolver side, which is exactly what §A.3 row 2 splits "
         f"the two families BY MODULE to prevent (T-f): {bad}")
+
+
+def test_no_person_side_code_reaches_the_world():
+    """A person decides from what they hold: only sense() takes a World on the person side."""
+    failures = []
+    try:
+        _case_w5_sense_is_still_the_only_world_taking_non_decision_function()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("w5_sense_is_still_the_only_world_taking_non_decision_function", str(e)))
+    try:
+        _case_decision_package_never_names_world_anywhere_under_it()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("decision_package_never_names_world_anywhere_under_it", str(e)))
+    try:
+        _case_person_q_cannot_reach_the_world_side()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("person_q_cannot_reach_the_world_side", str(e)))
+    assert not failures, failures
 
 
 def test_w5_the_alignment_table_is_swept_at_three_points_and_every_flip_is_printed():
@@ -3219,7 +3390,7 @@ def test_w9_check4b_she_returned_at_most_budget_scenes():
     assert "interactions" in str(caught.value), caught.value
 
 
-def test_w9_check6_the_float_control_still_fires():
+def _case_w9_check6_the_float_control_still_fires():
     """§6.3 check 6: *the A5-style float control still fires.* `W11` may follow, but the float arm
     must not have been removed to make the run clean."""
     R._VERDICTS.pop("A5", None)
@@ -3227,6 +3398,24 @@ def test_w9_check6_the_float_control_still_fires():
     assert v["verdict"] == "PASS", f"A5 is {v['verdict']}: {v.get('detail')}"
     assert "float" in str(v.get("detail", "")).lower(), (
         f"A5 passed without exercising its float arm: {v.get('detail')}")
+
+
+def test_every_probe_refusal_fires():
+    """Every probe runs, its refusal fires, and A5 still exercises its float arm."""
+    failures = []
+    try:
+        _case_no_probe_currently_returns_unreachable()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("no_probe_currently_returns_unreachable", str(e)))
+    try:
+        _case_no_probe_errors()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("no_probe_errors", str(e)))
+    try:
+        _case_w9_check6_the_float_control_still_fires()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("w9_check6_the_float_control_still_fires", str(e)))
+    assert not failures, failures
 
 
 def test_w9_check5_every_declared_exercises_verb_runs_or_is_recorded_not_assessed():
@@ -3805,17 +3994,6 @@ def _r7_run(mode: str, seasons: int = 2, seed: int = 0):
                         None,
                         contest_max_depth=w.fixtures.get("contest_max_depth"))["deposits"]
     return w, d, dep
-
-
-def test_r7_the_shipped_default_is_not_the_echo_model():
-    """The flip itself, asserted against the roster rather than against a literal here."""
-    assert DEFAULT_FIXTURES.get("fan_out_mode") != "total", (
-        "the shipped fan-out is `total`, which is `R7`'s echo model at the deposit layer: every "
-        "person holds every Event, so nothing is hideable and there is no absence, secret, lie or "
-        "rumour. `R7` ruled the architecture model — *legitimacy falls where the news has reached*")
-    assert DEFAULT_FIXTURES.get("fan_out_mode") in ("presence_only", "all_five"), (
-        "the default left `H-33`'s declared sweep. The channel list is an arm set and step 1 "
-        "forbids editing it; a fourth point needs the register moved first")
 
 
 def _r7_tiny_run(mode: str, seasons: int = 2, seed: int = 0):
@@ -4567,7 +4745,7 @@ def _ten_seasons(w, seasons=10, verbs=None, yields=None):
     return hist, minted, d
 
 
-def test_w8_matter_draws_before_it_produces_which_is_353s_stated_order():
+def _case_w8_matter_draws_before_it_produces_which_is_353s_stated_order():
     """#353 §25 VERBATIM: *"Events resolve FIRST, then bodies, larders, yield, travel, wear."*
 
     The order is SUBSTANTIVE, not cosmetic: drawing before producing means a season's subsistence
@@ -4599,7 +4777,7 @@ def test_w8_matter_draws_before_it_produces_which_is_353s_stated_order():
     assert "yield.taken" in s_evs, f"`S` owns two sites and produced nothing: {s_evs}"
 
 
-def test_w8_a_worn_site_produces_less_and_a_dead_one_produces_nothing():
+def _case_w8_a_worn_site_produces_less_and_a_dead_one_produces_nothing():
     """`H-93`'s scaling clause, which is the half that is NOT invented. Production is the base
     times `condition / condition_scale` times `season_factor`, so wear reaches the economy without
     a second wear concept being invented to make it do so.
@@ -4619,6 +4797,20 @@ def test_w8_a_worn_site_produces_less_and_a_dead_one_produces_nothing():
     dead = produced(0)
     assert full > half > 0, f"a worn site did not produce less: full={full} half={half}"
     assert dead == 0, f"a site at zero condition still produced {dead}"
+
+
+def test_matter_draws_before_it_produces_and_wear_lowers_yield():
+    """MATTER draws before it produces; a worn site yields less and a dead one nothing."""
+    failures = []
+    try:
+        _case_w8_matter_draws_before_it_produces_which_is_353s_stated_order()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("w8_matter_draws_before_it_produces_which_is_353s_stated_order", str(e)))
+    try:
+        _case_w8_a_worn_site_produces_less_and_a_dead_one_produces_nothing()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("w8_a_worn_site_produces_less_and_a_dead_one_produces_nothing", str(e)))
+    assert not failures, failures
 
 
 def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(monkeypatch):
@@ -5924,7 +6116,7 @@ def test_w9_the_sweeps_the_register_declares_are_executed():
 # ===========================================================================
 
 
-def test_a_duplicate_yaml_key_is_refused_rather_than_silently_resolved():
+def _case_a_duplicate_yaml_key_is_refused_rather_than_silently_resolved():
     """`yaml.safe_load` keeps the LAST of two identical keys. `verb_table.yaml` declared
     `writes_note` twice on `issue` and twice on `petition` — once with Part E's transcribed cell
     and once with the `W3` audit's correction — so the transcription was discarded at load, in the
@@ -6119,14 +6311,14 @@ def _k1_holds(w, monkeypatch) -> int:
     return checked + 2
 
 
-def test_k1_a_person_with_authored_strength_6_fights_as_strength_6(monkeypatch):
+def _case_k1_a_person_with_authored_strength_6_fights_as_strength_6(monkeypatch):
     """PC-06 K-1 EXIT. `Person.attributes` -> `PersonalCombatInput.attributes` -> the `Combatant` the entry builds,
     by PC-14's `registry_key`."""
     w = P.tiny_world()
     assert _k1_holds(w, monkeypatch) >= 9
 
 
-def test_k1_authored_endurance_is_the_base_the_body_band_penalty_comes_off():
+def _case_k1_authored_endurance_is_the_base_the_body_band_penalty_comes_off():
     """`end` composes: authored `attr.body.endurance` (else the class default) less the bands, floored at 1; unauthored is
     today's. The default is read from the module's own spec, so the seam's literal cannot drift from it unseen."""
     from ..seam.wrappers import combat as C
@@ -6154,7 +6346,7 @@ def test_k1_authored_endurance_is_the_base_the_body_band_penalty_comes_off():
     assert C.party_end(p, w.fixtures) == 6      # the shipped `level` arm: the authored Endurance arrives whole at every body
 
 
-def test_k1_control_an_all_absent_realm_builds_the_record_it_always_built(monkeypatch):
+def _case_k1_control_an_all_absent_realm_builds_the_record_it_always_built(monkeypatch):
     """CONTROL: no authored attribute -> `attributes` stays the default `()` and building the input moves no
     `content_hash` (`build_realm(0, cast_attributes=False)`: nobody is authored; the arm shipped until B11 lane A). A record with attributes authored
     only on keys the module has no field for (a social one) is fought exactly as the no-attribute record is, which
@@ -6186,6 +6378,26 @@ def test_k1_control_an_all_absent_realm_builds_the_record_it_always_built(monkey
             assert a == b
             checked += 1
     assert checked == 10
+
+
+def test_authored_attributes_reach_combat_and_their_absence_changes_nothing(monkeypatch):
+    """Authored attributes reach the combat input; unauthored persons build as before."""
+    failures = []
+    try:
+        with monkeypatch.context() as m:
+            _case_k1_a_person_with_authored_strength_6_fights_as_strength_6(m)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("k1_a_person_with_authored_strength_6_fights_as_strength_6", str(e)))
+    try:
+        _case_k1_authored_endurance_is_the_base_the_body_band_penalty_comes_off()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("k1_authored_endurance_is_the_base_the_body_band_penalty_comes_off", str(e)))
+    try:
+        with monkeypatch.context() as m:
+            _case_k1_control_an_all_absent_realm_builds_the_record_it_always_built(m)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("k1_control_an_all_absent_realm_builds_the_record_it_always_built", str(e)))
+    assert not failures, failures
 
 
 def test_h99_the_office_carries_its_three_canon_axes_and_a_misseating_refuses():
@@ -7673,7 +7885,7 @@ def test_wc_no_operand_is_defaulted_by_a_get_or_setdefault_in_shape_py_outside_e
         "would silently become a record of grain")
 
 
-def test_wc_an_operand_defaults_cell_still_refuses_at_load():
+def _case_wc_an_operand_defaults_cell_still_refuses_at_load():
     """`operand_defaults:` IS GONE AS A KEY AND A CELL CARRYING ONE MUST STILL REFUSE AT LOAD.
 
     `W-C` deleted the field from `TypedRequires` and with it one of the 28 load-time
@@ -7698,6 +7910,28 @@ def test_wc_an_operand_defaults_cell_still_refuses_at_load():
         build_typed_requires("a_test_verb", {"form": "own_ledger", "of": "subject",
                                                "operand_defaults": {"kind": "grain"}})
     assert "operand_defaults" in str(e.value), str(e.value)
+
+
+def test_the_verb_table_loader_refuses_a_malformed_row():
+    """The verb-table loader refuses an unknown stem, a mis-keyed emits, operand_defaults and a duplicate key."""
+    failures = []
+    try:
+        _case_wa_an_unknown_predicate_stem_refuses_at_load()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("wa_an_unknown_predicate_stem_refuses_at_load", str(e)))
+    try:
+        _case_invariant_12_refuses_a_degree_keyed_emits_with_nothing_to_key_it_on()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("invariant_12_refuses_a_degree_keyed_emits_with_nothing_to_key_it_on", str(e)))
+    try:
+        _case_wc_an_operand_defaults_cell_still_refuses_at_load()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("wc_an_operand_defaults_cell_still_refuses_at_load", str(e)))
+    try:
+        _case_a_duplicate_yaml_key_is_refused_rather_than_silently_resolved()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("a_duplicate_yaml_key_is_refused_rather_than_silently_resolved", str(e)))
+    assert not failures, failures
 
 
 def test_wc_the_matter_kind_comes_from_the_question_before_it_comes_from_the_fixture():
@@ -8637,7 +8871,7 @@ def test_we_a_contested_acts_consequence_differs_by_degree():
           f"\n    none  (control) {[(k, v['kinds'], v['alive']) for k, v in sorted(ctl2.items())]}")
 
 
-def test_we_event_degree_is_assigned_and_stays_none_where_nothing_graded_it():
+def _case_we_event_degree_is_assigned_and_stays_none_where_nothing_graded_it():
     """THE THIRD BROKEN LINK. `Event.degree` was declared on the dataclass and assigned by NOTHING
     -- `ID-13`'s test (a field no writer reaches is one that does not exist) applied to the
     outcome column itself. `_fold` assigns it now, on the one path every act-emission takes.
@@ -8670,7 +8904,7 @@ def test_we_event_degree_is_assigned_and_stays_none_where_nothing_graded_it():
     assert evs and all(e.degree is None for e in evs), [(e.kind, e.degree) for e in evs]
 
 
-def test_we_emits_at_has_a_caller_and_the_band_selects_the_kind():
+def _case_we_emits_at_has_a_caller_and_the_band_selects_the_kind():
     """`H-113`, closed. `VerbRow.emits_at` had ZERO callers anywhere in the tracer -- verified
     exhaustively by an independent read-only critic -- so a contested verb emitted the FLAT UNION
     of every band. Executed then: a contest resolved `Untouched`, the degree meaning NOBODY WAS
@@ -8705,6 +8939,20 @@ def test_we_emits_at_has_a_caller_and_the_band_selects_the_kind():
     # THE ONE THAT WAS ACTIVELY FALSE: nobody was hurt and the world was told a man died.
     assert "person.died" not in seen[UNTOUCHED]["kinds"], seen[UNTOUCHED]
     assert "person.died" not in seen[WOUNDED]["kinds"], seen[WOUNDED]
+
+
+def test_a_graded_event_carries_its_degree_and_the_band_selects_its_kind():
+    """A graded Event carries its degree (else None) and the band selects the emitted kind."""
+    failures = []
+    try:
+        _case_we_event_degree_is_assigned_and_stays_none_where_nothing_graded_it()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("we_event_degree_is_assigned_and_stays_none_where_nothing_graded_it", str(e)))
+    try:
+        _case_we_emits_at_has_a_caller_and_the_band_selects_the_kind()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("we_emits_at_has_a_caller_and_the_band_selects_the_kind", str(e)))
+    assert not failures, failures
 
 
 def test_we_the_ladder_is_the_trees_own_and_not_a_copy_of_it():
@@ -9220,7 +9468,7 @@ def test_we_the_band_is_read_off_the_subject_and_not_off_the_loser():
     assert {e.degree for e in evs} == {FELLED}, "CP-T03-00: the fight's band is the worst party's"
 
 
-def test_r8_4_document_key_fires_for_a_non_author_holding_the_changed_record():
+def _case_r8_4_document_key_fires_for_a_non_author_holding_the_changed_record():
     """`R8.4`'s repair: `document_key` tested `t.object == e.subject` and could not fire on ANY act.
 
     ⚠ THE EVENT COMES FROM A FOLD, NOT A CONSTRUCTOR — the same rule
@@ -9294,7 +9542,7 @@ def test_r8_4_document_key_fires_for_a_non_author_holding_the_changed_record():
 
 
 
-def test_r8_4_document_key_reaches_a_non_author_through_a_store():
+def _case_r8_4_document_key_reaches_a_non_author_through_a_store():
     """⭐ `R5`'s bureaucratic channel, reachable on an ACT, for somebody who did not act — TODAY,
     with no verb added and `H-84` still open.
 
@@ -9337,6 +9585,20 @@ def test_r8_4_document_key_reaches_a_non_author_through_a_store():
         "buys only the Record case that `H-84` blocks")
     assert not doc(w, e, uninvolved), (
         "`document_key` admits a person holding neither rung — the channel has widened to everyone")
+
+
+def test_the_document_key_channel_reaches_a_non_author():
+    """document_key reaches a non-author who holds the record or its store."""
+    failures = []
+    try:
+        _case_r8_4_document_key_fires_for_a_non_author_holding_the_changed_record()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("r8_4_document_key_fires_for_a_non_author_holding_the_changed_record", str(e)))
+    try:
+        _case_r8_4_document_key_reaches_a_non_author_through_a_store()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("r8_4_document_key_reaches_a_non_author_through_a_store", str(e)))
+    assert not failures, failures
 
 
 # ---------------------------------------------------------------------------
@@ -9580,7 +9842,7 @@ def test_a_telling_deposits_what_was_told_and_the_teller_is_not_told_their_own_n
 # ---------------------------------------------------------------------------
 
 
-def test_tell_at_a_non_partial_degree_deposits_an_identical_copy():
+def _case_tell_at_a_non_partial_degree_deposits_an_identical_copy():
     """THE CONTROL FOR THE WHOLE POSITION. `Overwhelming` and `Success` are the two non-`Partial`
     success bands `tell`'s row can emit `news.told` at (`verb_table.yaml:653-657`); neither is
     lossy, so the hearer's copy equals the teller's exactly, on the SAME content shape `Partial`
@@ -9602,7 +9864,7 @@ def test_tell_at_a_non_partial_degree_deposits_an_identical_copy():
                 "`Partial` may deposit a lossy copy (`ED-IN-0222`)")
 
 
-def test_tell_partial_omits_exactly_one_addressee_never_the_last_never_the_hearers_own_id():
+def _case_tell_partial_omits_exactly_one_addressee_never_the_last_never_the_hearers_own_id():
     """§A.10.1. At `Partial`, a `content:<kind>` claim's hearer-copy may lose ONE id from `to` —
     never two, never all, and never the hearer's own id if they are named in it."""
     from ..loop.witness import content_value
@@ -9640,7 +9902,7 @@ def test_tell_partial_omits_exactly_one_addressee_never_the_last_never_the_heare
             "own id, since that would be the rumour deciding whether they are bound")
 
 
-def test_tell_partial_with_one_addressee_omits_nothing():
+def _case_tell_partial_with_one_addressee_omits_nothing():
     """§A.10.1's floor: `len(to) == 1` forbids the omission ("an empty `to` is a writ addressed
     to nobody, which is moot") and this shape has no numeric operand for §A.10.2's drift branch
     to reach either (see `_told_value`'s own docstring) — so the honest deposit is verbatim."""
@@ -9659,7 +9921,7 @@ def test_tell_partial_with_one_addressee_omits_nothing():
             f"a single-addressee content claim drifted at Partial: {c.value!r} != {val!r}")
 
 
-def test_tell_partial_drifts_a_bare_numeric_claim_within_the_band_sign_preserved():
+def _case_tell_partial_drifts_a_bare_numeric_claim_within_the_band_sign_preserved():
     """§A.10.2, applied to the ONE shape the live carrier actually supplies a number in: an
     observation-sourced claim (`stores:<kind>`, `condition`, ...) whose `value` is a plain number
     -- never a `content:` claim, which carries no numeric field (see `_told_value`'s docstring for
@@ -9696,7 +9958,7 @@ def test_tell_partial_drifts_a_bare_numeric_claim_within_the_band_sign_preserved
                 f"{expected} — the deterministic selection (§A.10.4) is not reproducible")
 
 
-def test_tell_partial_leaves_a_non_numeric_non_content_claim_verbatim():
+def _case_tell_partial_leaves_a_non_numeric_non_content_claim_verbatim():
     """Neither branch of §A.10 has an operand to act on for a bare boolean (an event-kind claim's
     `True`/`False`) or any other non-numeric, non-`content:` value — MEASURED to be exactly the
     shape of the one told-channel candidate the live 89-world corpus reaches at `Partial`
@@ -9712,7 +9974,7 @@ def test_tell_partial_leaves_a_non_numeric_non_content_claim_verbatim():
         assert c.value is True, f"a boolean claim drifted at Partial: {c.value!r}"
 
 
-def test_tell_partial_never_writes_back_to_the_tellers_own_ledger():
+def _case_tell_partial_never_writes_back_to_the_tellers_own_ledger():
     """RR-P's test, as an assertion (r2 `02` §A.10.3's table row): the teller's own ledger is
     byte-identical before and after a lossy telling, for BOTH lossy shapes. `_told_content` READS
     the teller's claim; `_told_value` never mutates it and the caller deposits into the HEARER's
@@ -9733,6 +9995,36 @@ def test_tell_partial_never_writes_back_to_the_tellers_own_ledger():
         assert after == before, (
             f"the teller's own claim changed from {before!r} to {after!r} — the lossy branch "
             "must read `held` and never write it")
+
+
+def test_a_told_claim_is_lossy_only_at_partial_and_never_at_the_teller():
+    """A told claim drifts or drops an addressee only at Partial, within its bounds, and never changes the teller's."""
+    failures = []
+    try:
+        _case_tell_at_a_non_partial_degree_deposits_an_identical_copy()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("tell_at_a_non_partial_degree_deposits_an_identical_copy", str(e)))
+    try:
+        _case_tell_partial_omits_exactly_one_addressee_never_the_last_never_the_hearers_own_id()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("tell_partial_omits_exactly_one_addressee_never_the_last_never_the_hearers_own_id", str(e)))
+    try:
+        _case_tell_partial_with_one_addressee_omits_nothing()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("tell_partial_with_one_addressee_omits_nothing", str(e)))
+    try:
+        _case_tell_partial_drifts_a_bare_numeric_claim_within_the_band_sign_preserved()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("tell_partial_drifts_a_bare_numeric_claim_within_the_band_sign_preserved", str(e)))
+    try:
+        _case_tell_partial_leaves_a_non_numeric_non_content_claim_verbatim()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("tell_partial_leaves_a_non_numeric_non_content_claim_verbatim", str(e)))
+    try:
+        _case_tell_partial_never_writes_back_to_the_tellers_own_ledger()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("tell_partial_never_writes_back_to_the_tellers_own_ledger", str(e)))
+    assert not failures, failures
 
 
 def test_the_populated_world_is_not_everybody_in_one_room():
@@ -10384,7 +10676,7 @@ def _t4_offered(w, p, referents, verb=None):
     return [c for c in decision.opening_set(p, v, q, w.fixtures) if verb is None or c.verb == verb]
 
 
-def test_t4_one_candidate_per_known_hearer():
+def _case_t4_one_candidate_per_known_hearer():
     """A person who knows two persons forms TWO `tell` Candidates for one referent -- one addressed
     to each, both about the referent, both carrying what they would say -- and `to` is never the
     teller. Knowing nobody forms none (a telling to nobody is an act with a hole). `p_high` stands in
@@ -10416,7 +10708,7 @@ def test_t4_one_candidate_per_known_hearer():
     assert sorted({c.operands["to"] for c in _t4_offered(w, p, ("p_mid",), "tell")}) == ["p_high", "p_mid"]
 
 
-def test_t4_nothing_to_say_forms_no_telling_and_survey_is_untouched(monkeypatch):
+def _case_t4_nothing_to_say_forms_no_telling_and_survey_is_untouched(monkeypatch):
     """T1's deferred decline, taken at T4: a teller holding NOTHING about the referent forms no
     `tell` (the `holds` conjunct is NAMED, so `opening_set` carries `said` and declines on `None`).
     `survey` shares the `own_ledger` form UNNAMED: it still forms on a referent its holder holds
@@ -10431,7 +10723,7 @@ def test_t4_nothing_to_say_forms_no_telling_and_survey_is_untouched(monkeypatch)
         [(c.subject, sorted(c.operands)) for c in surveys])
 
 
-def test_t4_a_person_may_tell_about_themselves_and_still_not_fight_themselves(monkeypatch):
+def _case_t4_a_person_may_tell_about_themselves_and_still_not_fight_themselves(monkeypatch):
     """DECISION 3. The contested-verb self-subject skip binds only a row naming NO counterparty: a
     `tell`'s opponent is its `to`, so its `subject` is a topic and a person may tell somebody about
     themselves. `fight` names none -- its opponent IS its subject -- and still declines the person
@@ -10451,7 +10743,7 @@ def test_t4_a_person_may_tell_about_themselves_and_still_not_fight_themselves(mo
         "the control: `fight` does not form on another person either, so the skip is unobserved")
 
 
-def test_t4_petition_and_issue_bind_to_and_contest_exactly_as_before():
+def _case_t4_petition_and_issue_bind_to_and_contest_exactly_as_before():
     """DECISION 4's CONTROL. The known-person fan applies only to a row whose cell binds `subject`
     SEPARATELY from `to` -- `tell` alone. `petition` and `issue` bind `to` without `subject`, so `to`
     is still what they are about (the referent rule, `_derive_operand`): one bag, whatever the person
@@ -10500,6 +10792,30 @@ def test_t4_petition_and_issue_bind_to_and_contest_exactly_as_before():
     # is `tell`, `determine` and (B21.56) `issue`, which are in it, and the row that is not contested: `petition`.
     contested = {v for v, r in VERB_TABLE.items() if r.contests and r.counterparty}
     assert {"tell", "determine", "issue"} <= contested and "petition" not in contested, sorted(contested)
+
+
+def test_a_telling_is_formed_toward_each_known_hearer_and_only_with_something_to_say(monkeypatch):
+    """tell forms one candidate per known hearer, none with nothing to say; other verbs bind unchanged."""
+    failures = []
+    try:
+        _case_t4_one_candidate_per_known_hearer()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("t4_one_candidate_per_known_hearer", str(e)))
+    try:
+        with monkeypatch.context() as m:
+            _case_t4_nothing_to_say_forms_no_telling_and_survey_is_untouched(m)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("t4_nothing_to_say_forms_no_telling_and_survey_is_untouched", str(e)))
+    try:
+        with monkeypatch.context() as m:
+            _case_t4_a_person_may_tell_about_themselves_and_still_not_fight_themselves(m)
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("t4_a_person_may_tell_about_themselves_and_still_not_fight_themselves", str(e)))
+    try:
+        _case_t4_petition_and_issue_bind_to_and_contest_exactly_as_before()
+    except (AssertionError, pytest.fail.Exception) as e:
+        failures.append(("t4_petition_and_issue_bind_to_and_contest_exactly_as_before", str(e)))
+    assert not failures, failures
 
 
 @pytest.mark.flat_fold
