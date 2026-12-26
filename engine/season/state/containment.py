@@ -30,24 +30,23 @@ from ..trace_log import TRACE
 
 
 class _LiveEdges:
-    """The barrier's view of the Tenures a hot reader asks by `(kind, subject)`: Tenure OBJECTS, in
-    `w.tenures` order, for the kinds in `_VIEWED`. Objects, not ids, because `seat_hold` returns the
+    """The barrier's view of the Tenures a hot reader asks by kind and one end: Tenure OBJECTS, in
+    `w.tenures` order. Objects, not ids, because `seat_hold` returns the
     Tenure; so a reader re-asks `t.live` / `t.until` of the object it is handed, and a Tenure closed
     since the view was built reads as closed. What a held object cannot show is a Tenure ADDED or REMOVED, which
     `stamp` (`World.tenure_extent`) catches: `_view` rebuilds on a changed stamp.
 
-    THE BOUND. The edges are filed by `kind` and `subject` (`by`) and by `object` (`children`, the walk `descendants` makes). Any
-    of the three rewritten in place, or a list edited by hand, moves no stamp and is not seen until the next `discard_caches`.
+    THE BOUND. The edges are filed by `(kind, subject)` (`by`), by `(kind, object)` (`to`), by `kind` (`all`) and by id (`ids`). Outside a
+    parallel map only `edges_of` a `hold` or a `contain`, and `descendants`, read it; every other question scans the store there (`_frozen`). Any of the four rewritten in place, or a list edited by hand, moves no stamp and is not seen until the next `discard_caches`.
     The game does neither outside the store's own writers, which all move it; a harness that rewrites an edge by hand must discard."""
-    __slots__ = ("stamp", "by", "children")
+    __slots__ = ("stamp", "by", "to", "all", "ids")
 
     def __init__(self) -> None:
         self.stamp = None
         self.by: dict = {}
-        self.children: dict = {}           # `{object: [its `contain` Tenures]}`, the same edges read from the other end
-
-
-_VIEWED = ("hold", "contain")
+        self.to: dict = {}
+        self.all: dict = {}
+        self.ids: dict = {}
 
 
 def _view(w: "World") -> Optional["_LiveEdges"]:
@@ -61,32 +60,58 @@ def _view(w: "World") -> Optional["_LiveEdges"]:
         return view if view is not None and view.stamp == stamp else None
     view = w.cache_at_barrier("live_edges", _LiveEdges)
     if view.stamp != stamp:
-        by: dict = {}
-        children: dict = {}
+        view.by, view.to, view.all, view.ids = {}, {}, {}, {}
         for t in w.tenures:
-            if t.kind in _VIEWED:
-                by.setdefault((t.kind, t.subject), []).append(t)
-                if t.kind == "contain":
-                    children.setdefault(t.object, []).append(t)
-        view.by, view.children, view.stamp = by, children, stamp
+            view.by.setdefault((t.kind, t.subject), []).append(t)
+            view.to.setdefault((t.kind, t.object), []).append(t)
+            view.all.setdefault(t.kind, []).append(t)
+            view.ids.setdefault(t.id, t)
+        view.stamp = stamp
     return view
 
 
-def edges_of(w: "World", kind: str, subject: str) -> list:
-    """Every `kind` Tenure of `subject` (live or closed), in `w.tenures` order; the caller filters.
+def _frozen(w: "World") -> Optional["_LiveEdges"]:
+    """`_view` inside a parallel map, where nothing may write a tie, by hand or otherwise; elsewhere `None`, and the reader scans the store."""
+    return _view(w) if w.in_parallel_map else None
+
+
+def edges_of(w: "World", kind: str, subject: Optional[str]) -> list:
+    """Every `kind` Tenure of `subject` (live or closed), in `w.tenures` order; the caller filters, and writes into none of them.
 
     From the barrier's cache (`World.cache_at_barrier`, key `"live_edges"`, dropped by `discard_caches`
     like every barrier index) where a current one may be read (`_view`): `parent_of`, `seat_hold` and `_eligible` read this
     inside loops, and each asked `w.tenures`, which sorts and concatenates the whole store per call. Where
-    none may be, or for a kind the view does not carry, the answer is the same scan of `w.tenures` those
+    none may be, the answer is the same scan of `w.tenures` those
     readers made, so the two routes agree.
 
     This lives in `state/` and not in `queries/cache.py` because `state/` may not import `queries/`
     (`gate.py` is a reader); the key and the shape have this one owner."""
-    view = _view(w) if kind in _VIEWED else None
+    view = _view(w) if kind in ("hold", "contain") else _frozen(w)
     if view is not None:
         return view.by.get((kind, subject), [])
     return [t for t in w.tenures if t.kind == kind and t.subject == subject]
+
+
+def edges_to(w: "World", kind: str, obj: Optional[str]) -> list:
+    """`edges_of`, asked from the other end: every `kind` Tenure whose object is `obj`."""
+    view = _frozen(w)
+    if view is not None:
+        return view.to.get((kind, obj), [])
+    return [t for t in w.tenures if t.kind == kind and t.object == obj]
+
+
+def edges_all(w: "World", kind: str) -> list:
+    """`edges_of`, asked of everybody: every `kind` Tenure."""
+    view = _frozen(w)
+    return view.all.get(kind, []) if view is not None else [t for t in w.tenures if t.kind == kind]
+
+
+def edge_named(w: "World", tid: str) -> Optional["Tenure"]:
+    """The Tenure with this id (the first in `w.tenures` order), or `None`. `notice.py::notice` asks it once per change for each pair that reaches its last test
+    (`ED-IN-0267`); `loop/witness.py`'s deposit trigger also reads every change of every Event through `epistemic._public_edge_ends`, and
+    `hold_holder_news` makes the same lookup once more per change."""
+    view = _frozen(w)
+    return view.ids.get(tid) if view is not None else next((t for t in w.tenures if t.id == tid), None)
 
 
 def home_of_one(w: "World", pid: str) -> Optional[str]:
@@ -117,20 +142,12 @@ def descendants(w: "World", rung_id: str) -> list[str]:
     """S6.1 -- the CONTAINMENT TREE and only it. S38.1: ITERATIVE, with a visited set --
     the reference graph is cyclic ON PURPOSE and a tree walk hangs on the NORMAL case."""
     TRACE.query("descendants", "resolver")
-    # Each object's `contain` edges, in Tenure order -- the order a per-node scan of `w.tenures` visits them in, so the
-    # walk's output is unchanged. Liveness is read off the edge at the walk, so one closed since the view was built is out.
+    # Each object's `contain` edges are read in Tenure order. Liveness is read off the edge at the walk, so one closed since the view was built is out.
     view = _view(w)
-    if view is not None:
-        children = view.children
-    else:
-        children = {}
-        for t in w.tenures:
-            if t.kind == "contain":
-                children.setdefault(t.object, []).append(t)
     out, seen, stack = [], {rung_id}, [rung_id]
     while stack:
         cur = stack.pop()
-        for t in children.get(cur, ()):
+        for t in view.to.get(("contain", cur), ()) if view is not None else edges_to(w, "contain", cur):
             if t.until is None and t.subject not in seen:
                 seen.add(t.subject); out.append(t.subject); stack.append(t.subject)
     return out
@@ -170,8 +187,7 @@ def home_map(w: "World") -> dict:
     """`home_of`'s map WITHOUT its trace row: the one place the rule lives, read by `home_of` (which traces) and
     by `queries/cache.py::home_index` (the barrier-scoped copy, whose readers trace per read instead, so the
     row stream is the one `home_of` per call wrote). Same last-write-wins as `home_of`."""
-    return {t.subject: t.object for t in w.tenures
-            if t.kind == "contain" and t.live and t.subject in w.persons}
+    return {t.subject: t.object for t in edges_all(w, "contain") if t.live and t.subject in w.persons}
 
 
 def ancestry(w: "World", rung_id: str) -> list[str]:

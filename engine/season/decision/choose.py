@@ -29,6 +29,7 @@ string. Enforced BY PATH over this directory (`04 §E.1`).
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from itertools import chain
 from typing import Any, Callable, NamedTuple, Optional
 
@@ -518,7 +519,7 @@ def duty_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optiona
     return out
 
 
-def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures") -> Optional[tuple]:
+def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures", memo: Optional[dict] = None) -> Optional[tuple]:
     """THE ONE MATCHER OF A CANDIDATE TO THE OCCASION IT ANSWERS (v14 B48.03; `occasion_term` calls it): the first `(id, name)` on `q.occasions` whose
     `rosters.yaml: rosters.occasion_answers` row lists `c.verb` and whose id sits in the candidate's `slot` (`c.subject` for `subject`, else the operand of that name)
     and, for a row with `needs: shortfall`, about whose id his OWN ledger holds a live shortfall claim (`data/requires.py::SHORTFALL_PREDICATE`, over the window
@@ -527,10 +528,11 @@ def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures") 
     common worth are fixtures. Reads the person's own ledger only (AX-2)."""
     if q is None or not q.occasions:
         return None
-    for oid, name in q.occasions:
-        row = OCCASION_ANSWERS.get(name)
-        if row is None or c.verb not in row["answered_by"]:
-            continue
+    memo = {} if memo is None else memo
+    asked = memo.get(("occasions", c.verb))         # the question's occasions this verb answers, read once a deliberation: `(q, them)`
+    if asked is None or asked[0] is not q:
+        asked = memo["occasions", c.verb] = q, [(oid, name, row) for oid, name in q.occasions if (row := OCCASION_ANSWERS.get(name)) is not None and c.verb in row["answered_by"]]
+    for oid, name, row in asked[1]:
         slot = c.subject if row["slot"] == "subject" else (c.operands or {}).get(row["slot"])
         if slot != oid:
             continue
@@ -559,7 +561,7 @@ def occasion_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Opt
         raise ValueError(f"occasion_steps {steps} is not a finite number >= 0: a negative worth would score the occasion's answer against it (H-941)")
     if steps == 0.0:
         return 0.0
-    hit = occasion_of(p, c, q, fx)
+    hit = occasion_of(p, c, q, fx, memo)
     if hit is None:
         return 0.0
     g, share = stance_scalers(fx)
@@ -627,6 +629,14 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
         raise ValueError("score_terms needs a memo from `deliberation_memo(p, fx)` "
                          "(or `make_chooser`'s): the pursuit weights are "
                          "hoisted per deliberation") from None
+    chance: list = []
+
+    def once(act: Act, bands) -> Optional[float]:
+        """The believed chance of this one act: the terms below each ask it, and it is reckoned the first time."""
+        if not chance:
+            chance.append(odds(act, bands))
+        return chance[0]
+    ask = None if odds is None else once
     pursuit = ltr_sum(axis_w[ax] * align(c.verb, ax) for ax in _AXES)
     # B10.56: the candidate's CHOICE VALUES (`choice_sourced` keys its operands carry), scored by their own alignment cells through the same
     # weights, so `odds_weight` below prices them with the verb's. Added only where a cell moves it: no cell authored (the shipped
@@ -638,13 +648,13 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
             pursuit += by_choice
     stance = stance_term(p, c, fx, memo)
     fit = fit_term(p, c, fx)
-    aim = aim_term(p, c, fx, memo, odds, q)
-    duty = duty_term(p, c, fx, memo, odds, q)
+    aim = aim_term(p, c, fx, memo, ask, q)
+    duty = duty_term(p, c, fx, memo, ask, q)
     # B49.05: the factor a remembered refusal puts on every value-bearing term, read once per candidate and only where some term is non-zero (a ledger scan
     # otherwise buys nothing: a product with zero is zero). Value-equal; the one difference is an invalid `refusal_memory` raising only on such a candidate.
     admitted = admission_weight(p, c, fx, memo) if (pursuit != 0.0 or stance != 0.0 or fit != 0.0 or aim != 0.0 or duty != 0.0) else 1.0
     if pursuit != 0.0:
-        pursuit *= odds_weight(p, c, fx, odds)
+        pursuit *= odds_weight(p, c, fx, ask)
         pursuit *= admitted
     else:
         _odds_arm(fx)           # a zero term is zero whatever the factor: the query is not asked (it scans the log), the arm is still checked.
@@ -653,7 +663,7 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     fit *= admitted
     aim *= admitted
     duty *= admitted
-    return (pursuit, stance, fit, aim, duty, occasion_term(p, c, fx, memo, odds, q))
+    return (pursuit, stance, fit, aim, duty, occasion_term(p, c, fx, memo, ask, q))
 
 
 def _npc_effort_arm(fx: "Fixtures") -> str:
@@ -845,7 +855,7 @@ def settle_conclusions(cands: list, scores: dict, p: Person, fx: "Fixtures", dra
     return kept, {id(c): scores[id(c)] for c in kept}
 
 
-def settle_efforts(cands: list, scores: dict, score: Callable, fx: "Fixtures") -> tuple:
+def settle_efforts(cands: list, scores: dict, score: Callable, fx: "Fixtures", most: Optional[Callable] = None) -> tuple:
     """THE CHOOSER FORMS `effort` (CP-T01-05, NPC half; `H-249`): for each CONTESTED candidate whose believed
     chance can price it (`_writing_bands`), the variants at effort `1 .. interactions_per_scene - 1` are
     ordinary Candidates (`effort` an operand, `carriers.EFFORT`, which `_payload_of` carries to the act and
@@ -864,27 +874,33 @@ def settle_efforts(cands: list, scores: dict, score: Callable, fx: "Fixtures") -
 
     `off` returns its arguments untouched (the CONTROL); a verb that has no believed chance to ask, a
     chance of `None`, and `odds_weighting` `none` all leave a variant scoring as its base, so the base stays.
+    `most(c)`, where given, is a score no effort can take `c` past. The others under its base are the least any effort costs it, so one that could not win
+    even at that score and that price is not weighed: no chance is asked, and the choice is the same.
     Returns `(cands, scores)` for the kept set, `scores` keyed on `id(c)` as `score_order` wants."""
     if _npc_effort_arm(fx) == "off":
         return cands, scores
     per = fx.get("interactions_per_scene")
     if per is None or per < 2:
         return cands, scores                # no scene bound, or no room for a second slot: no effort can be formed
+    ranked = sorted(scores[id(c)] for c in cands)
+
+    def price(raw: float, base: float, e: int) -> float:
+        """The `e` best scores of the others that are no more than `raw`; `base`, the candidate's own, is in `ranked` beneath it."""
+        cut = bisect_right(ranked, raw)
+        near = ranked[max(0, cut - e - 1):cut]
+        del near[near.index(base) if base in near else 0]
+        return ltr_sum(max(0.0, x) for x in near)
     kept, kept_scores = [], {}
     for c in cands:
         base = scores[id(c)]
         best, best_net, best_score = c, base, base
-        if _writing_bands(c) is not None:
-            others = None
+        if _writing_bands(c) is not None and (most is None or most(c) - price(base, base, 1) > base - ATTRIBUTION_EPS):
             for e in range(1, per):
                 v = Candidate(c.verb, c.subject, {**(c.operands or {}), EFFORT: e})
                 raw = score(v)
                 if raw <= base:
                     continue                # the price is never negative, so a variant that does not out-score its base cannot win
-                if others is None:
-                    others = sorted(scores[id(o)] for o in cands if o is not c)         # ascending
-                beneath = [max(0.0, x) for x in others if x <= raw]
-                priced = raw - ltr_sum(beneath[-e:])                                   # the `e` best beneath it
+                priced = raw - price(raw, base, e)
                 if priced > best_net:
                     best, best_net, best_score = v, priced, raw
         kept.append(best)
@@ -1320,7 +1336,8 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
         # CP-T01-05 NPC half: the person may put effort behind a contested act (`npc_effort`); `off` is a no-op.
         cands, _scores = settle_confidences(cands, _scores)       # B11.10: a telling in confidence and one not are one opportunity
         cands, _scores = settle_conclusions(cands, _scores, p, fx, draw)    # B11.75: where his ledger names several doers, one suspect, drawn by support
-        cands, _scores = settle_efforts(cands, _scores, score, fx)
+        # At certain odds (`odds` None) no believed chance holds a term down, and one that is a loss is left out: every effort's score is at or under it.
+        cands, _scores = settle_efforts(cands, _scores, score, fx, lambda c: ltr_sum(max(0.0, t) for t in score_terms(p, c, fx, memo, None, q)))
         ranked = score_order(cands, _scores)
         # ⚠ KEYED ON `id(c)` AND THAT IS SAFE HERE, NARROWLY: `cands` holds every Candidate alive
         # for the whole of this call, so no id can be recycled underneath the dict. A Candidate is

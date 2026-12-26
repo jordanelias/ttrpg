@@ -43,13 +43,21 @@ class EventLog:
     """Append-only event log with provenance checks. Indexable, iterable, reversible."""
 
     # roster-exempt: MECHANISM -- the log's own private attributes, as on `state/gate.py`.
-    __slots__ = ("_events", "_ids", "_gate", "_act_ids", "_on_append", "_kinds")
+    __slots__ = ("_events", "_ids", "_gate", "_act_ids", "_on_append", "_kinds", "_at", "_of_kind", "_naming", "_ended", "_graded")
 
     def __init__(self, gate: Any = None, kinds: frozenset = frozenset(),
                  act_ids: Optional[Callable[[], frozenset]] = None,
                  on_append: Optional[Callable[[Event], None]] = None) -> None:
         self._events: list[Event] = []
         self._ids: dict[str, Event] = {}         # id -> the first Event logged with it (`has_id`, `by_id`)
+        # WHERE EACH EVENT STANDS, filed as it is appended (`append` is the one writer, nothing leaves the log and an appended Event is not edited, so no
+        # entry can go stale): its id, its kind and each subject its changes name -> its position, and
+        # those that carry an `ending`, and those a draw gave a `degree`. What a reader of a few kinds or edges asks instead of the whole log.
+        self._at: dict[str, int] = {}
+        self._of_kind: dict[str, list[int]] = {}
+        self._naming: dict[str, list[int]] = {}
+        self._ended: list[Event] = []
+        self._graded: list[Event] = []
         self._gate = gate
         # REQUIRED IN SUBSTANCE: the default is the EMPTY roster, which refuses every kind, so a log built
         # without one cannot quietly accept anything. A VALUE handed in, not an import (see the head).
@@ -117,6 +125,14 @@ class EventLog:
                     "exactly as it drops ROOT, so an id naming nothing and no id at all are the "
                     "same object to every reader")
 
+        at = self._at[ev.id] = len(self._events)
+        self._of_kind.setdefault(ev.kind, []).append(at)
+        for subject in {c.subject for c in ev.changes}:
+            self._naming.setdefault(subject, []).append(at)
+        if ev.ending:
+            self._ended.append(ev)
+        if ev.degree is not None:
+            self._graded.append(ev)
         self._events.append(ev)
         self._ids.setdefault(ev.id, ev)
         if self._on_append is not None:
@@ -150,6 +166,27 @@ class EventLog:
     def by_id(self, eid: str) -> "Event | None":
         """The Event logged with this id, or `None`: the map `append` keeps to resolve causes, read once more (`state/attribution.py::event_by_id`)."""
         return self._ids.get(eid)
+
+    @property
+    def positions(self) -> dict:
+        """`{Event id: where the last Event logged with it stands}`: the map `append` keeps, read and never written."""
+        return self._at
+
+    def of_kinds(self, kinds) -> "list[tuple[int, Event]]":
+        """`(position, Event)` for every Event of one of `kinds`, in log order."""
+        return [(i, self._events[i]) for i in sorted(i for k in set(kinds) for i in self._of_kind.get(k, ()))]
+
+    def naming(self, subjects) -> "list[tuple[int, Event]]":
+        """`(position, Event)` for every Event with a change to one of `subjects`, in log order."""
+        return [(i, self._events[i]) for i in sorted({i for s in subjects for i in self._naming.get(s, ())})]
+
+    def ended(self) -> "list[Event]":
+        """Every Event that carries an `ending`, in log order; read and never written."""
+        return self._ended
+
+    def graded(self) -> "list[Event]":
+        """Every Event that was logged with a `degree`, in log order; read and never written."""
+        return self._graded
 
     def extend(self, events) -> None:
         """⚠ ROUTES THROUGH `append`, ONE AT A TIME, AND THAT IS THE WHOLE REASON IT EXISTS.

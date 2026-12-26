@@ -101,9 +101,23 @@ def route_over(a: str, b: str, geo: Optional[dict] = None) -> Optional[tuple]:
     where it is blocked. Each step over a `settlement_adjacency` edge costs `terrain_cost_matrix[t]`, `t` the terrain at the coords of the settlement
     ENTERED (`mass_battle.terrain_type_at`, reached by its `query` role; `plains` where no polygon holds the point), summed by `shortest_path`. A
     settlement whose ground costs the matrix's `mountain` entry may not be entered. A function of the two ids and `geo`, nothing else: `world_q.route`
-    (which finds each id by `ancestry`) and `days_between` call it. `geo` `None` reads `geography()`."""
-    from engine.substrate import composition        # lazy, as `fixtures.py` does: the loader of the file does not need the module until a journey is priced
+    (which finds each id by `ancestry`) and `days_between` call it. `geo` `None` reads `geography()`.
+    Each pair's answer is kept (`_ROUTES`) for the map last asked about, and another map object starts it afresh: nothing writes into a map in play (the head)."""
+    global _ROUTES
     geo = geography() if geo is None else geo
+    if _ROUTES[0] is not geo:
+        _ROUTES = geo, {}
+    if (a, b) not in _ROUTES[1]:
+        _ROUTES[1][a, b] = _route(a, b, geo)
+    return _ROUTES[1][a, b]
+
+
+_ROUTES: tuple = (None, {})
+
+
+def _route(a: str, b: str, geo: dict) -> Optional[tuple]:
+    """`route_over`'s one computation."""
+    from engine.substrate import composition        # lazy, as `fixtures.py` does: the loader of the file does not need the module until a journey is priced
     matrix, locate = geo["terrain_cost_matrix"], composition.require(TERRAIN_TYPE_AT)
     impassable = matrix["mountain"]
 
