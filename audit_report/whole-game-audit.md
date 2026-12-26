@@ -186,7 +186,7 @@ Each changes what kind of game this is. They are in order of how much waits on t
 3. **What is a war for?** *Recommended:* a declaration must name an aim (a place, a person, a wrong); when it is met, the war's leaders are prompted to end it, since you have ruled that they decide. Today any dislike is enough and nothing is gained.
    When two armies meet on a road, *recommended:* they fight, unless the smaller chooses to turn back.
 4. **What should a successful riot take from the ruler?** *Recommended:* the town stops answering to its lord (no dues, no levy) until it is fed again, or he forgives its dues or mends its fields or harbour. A second riot drives out his steward.
-   The same three things are what a hungry town's petition could ask for. Without some answer, unrest is scenery.
+   The same three things are what a hungry town's petition could ask for. Without some answer, unrest does nothing to rulers and slowly kills the towns (see the end of this part).
 5. **Who takes the lands of a great house with no heir?** *Recommended:* the house's own people contest them, and a superior takes back only lands inside his own faction. If the superior simply took them, each duke's death would hand the King a duchy
    and end your four-power struggle; if nobody does, as today, the house dissolves.
 6. **Who may admit someone to a faction?** *Recommended:* its head, by offering the pledge. The alternative is a council or a sponsor, which makes joining slower and more political.
@@ -199,7 +199,10 @@ Each changes what kind of game this is. They are in order of how much waits on t
 12. **Should private wants drive what people do?** You have ruled that office and faction shape conduct. *Recommended:* yes, about half as strongly as liking and dislike. People become more purposeful and still quarrel.
 13. **Should an empty store hold an army back?** The rule is built and switched off, because it left the King fielding nobody. *Recommended:* try it again after decision 1; if it still fails, delete it.
 
-Still open from before: whether fully worked land keeps itself in repair (recommended). A quarter more grain and salt was enough only with storm damage off; with storms the harbours failed at every yield, so people must also be able to mend them.
+Still open from before: **does fully worked land keep itself in repair?** *Recommended:* yes, with townspeople able to mend storm damage. A trial finished on 26 December shows this works: with a quarter more yield, fields and harbours stay
+sound for as long as there are people to work them. It does not save the realm by itself. With only the crowds acting, about 110 heads at the start of each of three worlds fell to 45, 30 and 22 by season 100. The cause was riots, not land: from 85% to 89% are put down, and each one
+put down injures the rioters. With riots switched off, 111 to 133 heads were still there at season 72. So the answer to choice 4 must also say what a failed riot costs the crowd; at today's price it empties the realm. Whether the
+named people would soften or worsen this is not known, since a hundred seasons with everyone acting takes too long to run.
 
 ## 6. What I have settled unless you object
 
