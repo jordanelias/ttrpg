@@ -5,10 +5,11 @@ nothing. It is never merged to `main`.
 
 ## Status of this collection
 
-Not final. The first verification file (V1, war to houses, checked by running the game) is merged and its verdicts
-govern. V2 is not yet published. The strife and deck content is merged: it is the first part of
-`proposals.md`, ruled in by Jordan. The 65 rulings found in no ledger are in `rulings.md` section 9. All four decision sessions have reported and a critic is going
-over them; their decisions are marked "decided, not yet challenged".
+Complete but for one thing: the critic's verdict on decisions A to D. Until it arrives they stay marked "decided, not
+yet challenged", and A may still be amended on two battle faults. Both verification files are merged and their verdicts
+govern: V1 (war to houses) and V2 (choice, feelings, news, land, world build, saving, measuring tools), each checked by
+running the game. The strife and deck content is the first part of `proposals.md`, ruled in by Jordan. The 65 rulings
+found in no ledger are in `rulings.md` section 9.
 
 ## Read in this order
 
@@ -21,12 +22,12 @@ Look things up in `issues.md` (the list of files), `id_index.md` (any original i
 
 ## Counts
 
-**1046 rows went in; 910 distinct rows came out.** Nothing was dropped: a merged row keeps every id and source
-and shows the other wordings. 598 of the distinct rows are about the game (76 of them break play); the rest are tests
-and tooling (115), code tidiness (154) and record-keeping (43). 258 distinct rows were written
+**1103 rows went in; 952 distinct rows came out.** Nothing was dropped: a merged row keeps every id and source
+and shows the other wordings. 639 of the distinct rows are about the game (80 of them break play); the rest are tests
+and tooling (116), code tidiness (154) and record-keeping (43). 258 distinct rows were written
 down nowhere else before this collection.
 
-Checked: 398 unchecked, 356 true, read, 107 true, run, 21 changed, 12 fixed, 8 closed as false, 3 already decided, 3 partly true, 2 in hand.
+Checked: 425 unchecked, 350 true, read, 115 true, run, 10 partly true, 22 changed, 12 fixed, 11 closed as false, 3 already decided, 2 not settled, 2 in hand.
 
 **Audit findings carried, row by row** (every finding id was found by script; look one up in `id_index.md`):
 
@@ -54,7 +55,14 @@ confession without knowledge. 7: prisoners sent to the enemy. 8: one plot a pers
 10: dismissal (Church officers cannot be dismissed; the dismissed are barred for life and not told). They head their
 files in `issues/`.
 
-The list below was gathered before V1.
+**Verified by running (V2), its ten to fix first.** 1: people throw away their aims to fill a season's letters (the same
+fault as V1's 2; one changed line kept about nine aims in ten). 2: starving crowds cannot complain or rise. 3: Varfell's
+founding goal is a place nobody has heard of. 4: losing leaves no mark, and being refused makes you like the refuser.
+5: everyone believes the same 21 per cent chance in talk. 6: wars that never close. 7: first lessons teach nothing. 8:
+sabotage. 9: the built-out count is stale and low. 10: no tool measures whether one act changes the next.
+
+The list below was gathered before V1 and V2; where it differs, their rows govern (most questions are refused because
+the person asked is not there).
 
 These break play and were confirmed present, by a run or by reading the code, and several independent readers reported
 them. **They are listed by subject, not ranked.**
@@ -72,12 +80,15 @@ them. **They are listed by subject, not ranked.**
 ## What is in hand elsewhere
 
 One critic over all four decision files; thinning the tests and
-explaining the 28 failures on `main`; making the season faster; the coordinator's verification of the lost findings.
+explaining the 28 failures on `main`; making the season faster.
 
 ## What was not checked, and how far to trust this
 
 - **Each checker's table was read once and not re-checked**, apart from the rows noted as checked a second time. One row of mine was wrong and is corrected (dismissals do succeed).
 - **Runs are mostly one season, seed 0.** No long run was made, so decline, stakes and the ending rest on older measurements.
+- **Matching V1 and V2 findings to older rows was one reader's work, one pass.** A matched row takes the verification's
+  verdict, so a wrong match carries a wrong mark; the older wording is kept beside it.
+- **E3's register rows** (quoted from its gap triage) are unchecked and weighted small.
 - **Most harvest rows carry the harvest's status and were not re-checked**: see the checked counts above. Weights on harvest rows are the merging reader's.
 - **Duplicates were merged by readers working from the row text**, in two passes plus a pass over textually close pairs; they checked no code for this. Some near-duplicates surely remain, and two 15 December audit findings were never merged with each other. Where a merged row joins different wordings, both are shown.
 - **The system a row is filed under, its ten-worst place and its weight are readers' judgements.**

@@ -1,6 +1,6 @@
 # Duels, health and bodies
 
-26 distinct rows. Weight is breaks play, weakens it, or small, as the sources or readers gave it. **Checked** is: true, run (seen in a run or a call); true, read (read in the code); changed; fixed; in hand; already decided; partly true; closed as false; or unchecked since the date of the latest source. Where V1 (verification by running the game) tested a row, its verdict stands. Index of every original id: `../id_index.md`. Rows as first collected, unmerged and with their full state notes: `../rows_as_collected.md`.
+26 distinct rows. Weight is breaks play, weakens it, or small, as the sources or readers gave it. **Checked** is: true, run (seen in a run or a call); true, read (read in the code); changed; fixed; in hand; already decided; partly true; not settled; closed as false; or unchecked since the date of the latest source. Where V1 or V2 (verification by running the game) tested a row, its verdict stands. Index of every original id: `../id_index.md`. Rows as first collected, unmerged and with their full state notes: `../rows_as_collected.md`.
 
 ## Ten worst for play
 

@@ -144,7 +144,7 @@ All four sessions have reported; an Opus critic has started on all four, so **no
 
 ### D: The season, word and the player's seat (decided, not yet challenged)
 
-`claude/rulings-d-1798319027` at `30f4702d`, `open_rulings/decisions_d.md`, final at fifteen questions (13 to 15 added by the coordinator). Whether the game does them: no; nothing is built.
+`claude/rulings-d-1798319027` at `7a2a7a1e` (question 11 revised), `open_rulings/decisions_d.md`, final at fifteen questions (13 to 15 added by the coordinator). Whether the game does them: no; nothing is built.
 
 | # | question | decision | sure? |
 |---|---|---|---|
@@ -158,7 +158,7 @@ All four sessions have reported; an Opus critic has started on all four, so **no
 | 8 | The three assumptions in #927 | (a) Widened: whatever a person has put to you comes first, then what stands open and is yours to settle. (b) Changed: you learn at once that a letter was sent, and its outcome when word comes back. (c) Confirmed: crowds cannot be played. | high |
 | 9 | What is shown before choosing; what a refusal says | You see what your character believes they can do. What they believe they cannot is folded away with the reason; what they do not know is offered and says what it hangs on. A refusal always says what was short. | high |
 | 10 | Rooms or panels; the first screen | You will walk through places in the end, but start from a page showing the place you are in: who is there, what waits on you, your plan and Continue. A room is how a day spent about a place is drawn. | high on the order |
-| 11 | How long a season may take | After you press Continue the game is back within ten seconds, in season ten as in season one. The others choose while you decide, repeated sums go, hopeless options are not weighed. Nobody is made simpler and no news is dropped. | high on where the time goes; medium that it holds to season 10 |
+| 11 | How long a season may take | After you press Continue the game is back within ten seconds, in season ten as in season one. The others choose while you decide, and repeated sums go. If a long game is still too slow, people forget the details of old deeds that never touched them, and keep what they think of one another. Nobody is made simpler and no news is withheld. | high on where the time goes; medium that it holds past season 5 |
 | 12 | The audit's "settled unless you object" | Ten lines checked: four stand, five stand with a correction, one is too narrow (everyone of name is asked before a march takes them, not only the lord). None contradicts a ruling. | high; medium on the two-season wait |
 | 13 | Threadwork: the time a working takes, and what the Leap risks | One day for each Leap, in person; a great working is several Leaps. You risk yourself, not your life: nothing in a sound place working with the grain; more where the place is torn, the work goes against the grain, the thing is large or you stay under. It stays held, as Jordan ruled; only "when" is left to them. | high on what is ruled and on a day; the sizes are unmeasured |
 | 14 | The player's turn: what to leave undone | The principle stands (Jordan's `A-48`); the scene generator does not. Three lists of real things: what waits on you, what calls for you, what you want. Each says what it costs; at the season's end you hear what came of those you let pass. | high for rulers; medium for people with no office, on whom little calls today |

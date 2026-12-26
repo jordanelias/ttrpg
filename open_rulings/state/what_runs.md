@@ -149,3 +149,16 @@ The same two to one, but with the extra men put into bigger units instead of mor
 This is a sense check, not a balance verdict: no named leaders, one set of army sizes, and only 16 fights for the two largest cases.
 
 
+
+## Does one act change the odds of the next? (V2, run; not re-run here)
+
+
+I built the realm three times for each of eight kinds of act, forced the same act to succeed, to fail, and to succeed again, let the news settle, and read the chance of six next acts for all 46 people toward the two parties (up to 990 chances an act).
+
+- The repeat (success twice) differed by 0 every time, so the reading is clean.
+- Training moved one person's chances by 5 points, so the reading can see a change.
+- An agreement, a duty, an order, an appointment, a statement, a friendship and a new office moved none. Two earlier trials (argument, interview) moved 0 of 20 each.
+
+**So today one act almost never changes the odds of the next.** It changes who is offered what and who knows what. Removing one Duke's choices for a season changed 683 of 2,058 acts by others; removing a person with no seat changed 423 of 2,048.
+
+**Smallest honest measure.** Load one saved world. Take twenty acts people really did. Play each to a success and to a failure in two copies, with a second success as the control that must read 0. Report the share of acts that move any next chance by a point or more, and by how much, for the actor, the target and one bystander. Include one training act as the planted yes. It needs no season runs and took me well under ten minutes for eight acts. Read what is offered next beside it, since that is where the effect is.
