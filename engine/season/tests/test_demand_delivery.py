@@ -56,6 +56,7 @@ from ..data.requires import (
     Observation, _check_shortfall_stem, _check_operand_subset,
 )
 from ..data.rosters import RECORD_CONTENT
+from ..data.verbs import LARDER_CLASS
 from ..decision import make_chooser
 from ..decision.options import _derive_operand, _from_shortfall_claim, opening_set
 from ..gaps import InstrumentDefect, Unspecified
@@ -673,3 +674,24 @@ def test_feed1_a_lord_whose_levies_work_does_not_forget_the_need():
     for i, (predicate, value, when) in enumerate(said):
         ledger.append(Claim(f"c_fed_{i}", S.REEVE, seat, predicate, value, when, "firsthand", 100, "own"))
     assert [a.payload["amount"] for a in _requisitions(w)] == [60]
+
+def test_feed1_the_asks_across_a_lords_larders_never_add_up_to_more_than_the_need():
+    """One need, several larders: each is asked its share, in id order and a licensed one before any, and a larder with no share left is not levied at all."""
+    w = _reeve_world()
+    p, fx = w.persons[S.REEVE], w.fixtures
+    seat = w.offices[S.REEVE_SEAT].rung
+    larders = {"l_a": 30, "l_b": 50, "l_c": 45, "l_d": 8}
+    for i, (rung, held) in enumerate([*larders.items()]):
+        p.ledger.append(Claim(f"c_l_{i}", S.REEVE, rung, "stores:grain", held, w.tick, "firsthand", 100, "own"))
+    p.ledger.append(Claim("c_need", S.REEVE, seat, "shortfall:grain", 90, w.tick, "firsthand", 100, "own"))
+    q = Question("q:levy", "need", tuple(larders), classes=tuple((r, LARDER_CLASS) for r in larders))
+
+    def asks():
+        return {r: _derive_operand(p, "amount", q, r, fx, S.REEVE_SEAT, takes_subject=True) for r in larders}
+
+    assert asks() == {"l_a": 30, "l_b": 50, "l_c": 10, "l_d": None}
+    assert sum(v or 0 for v in asks().values()) == 90
+    w.add_tenure(Tenure("t_res", S.REEVE, "rec_res", "hold", 0))
+    p.ledger.append(Claim("c_res", S.REEVE, "rec_res", "content:resolution", (("terms", "l_d"),), w.tick, "firsthand", 100, "own"))
+    assert asks() == {"l_d": 8, "l_a": 30, "l_b": 50, "l_c": 2}, "the licensed larder is asked first"
+

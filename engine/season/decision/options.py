@@ -31,6 +31,8 @@ from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
+from ..data.rosters import RESOLUTION_KIND, RESOLUTION_SEAT_KEY
+from ..data.verbs import LARDER_CLASS
 from ..data.rosters import (SEASONS_OF_YEAR,
     CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS,
     FACTION_BY_PROP, refusable, refusing_pole, require_member,
@@ -1846,6 +1848,37 @@ def _coming_need(p: Person, rung, kind: str) -> Optional[int]:
     return most - held if most > held else None
 
 
+def _can_give(p: Person, rung, kind: str, fx: "Fixtures") -> Optional[int]:
+    """WHAT `p`'S OWN NEWS SAYS `rung` CAN GIVE OF `kind`, `None` where it says nothing. NEVER MORE THAN HIS NEWS SAYS THE STORE HOLDS: a larger ask would be known-false
+    against `stores >= amount` and no levy would form at all [ASSUMPTION; Jordan to correct; revert: ask regardless]. TWO READINGS CAP IT: his newest claim, and the one the
+    belief test reads (`belief_contradicts`: weighed, faded, lap ignored) -- the two can differ."""
+    tick, decay = fade_of(p)
+    believed = LedgerReader(p.ledger, ledger_weigh(p, fx, tick), tick=tick, decay=decay, fades=fx.get("grievance_fades")).read(rung, f"{STOCK_PREDICATE}:{kind}")
+    return min((n for n in (_newest_stores(p, rung).get(kind), believed) if isinstance(n, int) and not isinstance(n, bool) and n > 0), default=None)
+
+
+def _levy_share(p: Person, q: "Question", subject, taker, kind: str, need: int, fx: "Fixtures") -> Optional[int]:
+    """WHAT ONE LARDER IS ASKED OF A SEAT'S ONE `need` (card FEED/1), so that the asks across a lord's larders never add up to more than it: the larders `q` offers (class
+    `Larder`, the taking rung left out) each take what they can give (`_can_give`; all that is left, where his news says nothing of one) toward what is still unmet, in one
+    order -- those a `resolution` he holds names first (a council's count is for one rung), then by id: an order his news cannot reshuffle mid-season (ranked by fullness, a share
+    moved from a larder already asked to one not yet asked). `None` where `subject`'s share is nothing:
+    no levy forms on it. A subject `q` offers no larder class for is asked alone. [ASSUMPTION; medium; Jordan to correct; revert: ask each the whole need]
+    LIMIT: he holds no record of what he has asked, so where his news of an earlier larder's stock falls mid-season the later shares grow and the total can pass the need by that fall."""
+    offered = {r for r, cls in (q.classes if q is not None else ()) if cls == LARDER_CLASS and r != taker}
+    if subject not in offered:
+        offered = {subject}
+    held = _held_objects(p)
+    licensed = {(content_said(c) or {}).get(RESOLUTION_SEAT_KEY) for c in p.ledger if c.subject in held and content_kind(c) == RESOLUTION_KIND}
+    can = {r: _can_give(p, r, kind, fx) for r in offered}
+    left = need
+    for r in sorted(offered, key=lambda r: (r not in licensed, r)):
+        part = left if can[r] is None else min(left, can[r])
+        if r == subject:
+            return part or None
+        left -= part
+    return None
+
+
 def _stock_kinds(p: Person, name: str, frm, to, fx: "Fixtures"):
     """`kind` AND `return_kind` OF A TRADE, READ OFF HIS OWN `stores:` CLAIMS ABOUT ITS TWO PLACES (B12c.14, `14_VERBS_MATERIAL_B` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop `stock_sourced` from
     the row, which reads both fixtures]): `kind` is the matter his newest claims about `frm` put highest (a positive quantity; the first kind by name among equals); `return_kind` is the matter his claims
@@ -2045,20 +2078,14 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
         return (store_kind_of(p, q, subject) if on_referent else None) or fx.get("default_store_kind")
     if name == "amount":
         # v17 OFFER/1, card FEED/1: A ROW THAT TAKES FROM ITS SUBJECT (a levy: `takes_from_subject`) ASKS WHAT THE TAKING STORE WILL BE SHORT OF NEXT SEASON, THE SEAT'S RUNG (else
-        # where he stands), by his own news of it (`_coming_need`), which can ask before the store is empty. No need read there leaves the fixture's one unit.
-        # LIMIT, read not fixed [ASSUMPTION; Jordan to correct]: each larder offered is asked the whole need, so several levies can exceed it.
+        # where he stands), by his own news of it (`_coming_need`), so it can ask before the store is empty. That is ONE need: each larder asks only its share of it (`_levy_share`),
+        # and a larder whose share is nothing forms no levy. No need read there leaves the fixture's one unit.
         if takes_subject:
             taker = treasury_of(p, seat) if seat is not None else containing_rung_of(p)
             kind = _derive_operand(p, "kind", q, subject, fx, seat, held, on_referent, shortfall_sourced, stock_sourced)
             need = _coming_need(p, taker, kind) if taker is not None else None
             if need is not None:
-                # NEVER MORE THAN HIS OWN NEWS SAYS THE STORE HOLDS: a larger ask would be known-false against `stores >= amount` and no levy would form at all
-                # [ASSUMPTION; Jordan to correct; revert: ask the whole need]. TWO READINGS CAP IT: his newest claim, and the one the belief test reads (`belief_contradicts`: weighed, faded, lap ignored) -- the two can differ.
-                tick, decay = fade_of(p)
-                believed = LedgerReader(p.ledger, ledger_weigh(p, fx, tick), tick=tick, decay=decay,
-                                        fades=fx.get("grievance_fades")).read(subject, f"{STOCK_PREDICATE}:{kind}")
-                return min([need] + [n for n in (_newest_stores(p, subject).get(kind), believed)
-                                      if isinstance(n, int) and not isinstance(n, bool) and n > 0])
+                return _levy_share(p, q, subject, taker, kind, need, fx)
         return fx.get("default_transfer_amount")
     # v9 IN-33 (H-58), restored at v10 REM-2B [ASSUMPTION; medium; Jordan to correct]: WHAT THE ACTOR
     # RECEIVES IN RETURN -- `exchange`'s other side. The question names what the actor gives (`kind`/
