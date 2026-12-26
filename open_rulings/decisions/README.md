@@ -1,6 +1,6 @@
 # Forty-two decisions taken for Jordan, and the one critic's verdict (26 December 2026)
 
-Read `verdict.md` beside each file: **where the two differ, the verdict governs.** 19 decisions hold as written and 23 hold with the one-sentence correction in its table. The coordinator accepts every correction, and adds:
+Read `verdict.md` beside each file: **where the two differ, the verdict governs.** 20 decisions hold as written and 22 hold with the one-sentence correction in its table. The coordinator accepts every correction, and adds:
 
 1. Per-cell standing (A8) lands only with the unit's own breaking point of 15 to 30 per cent losses restored (ED-MB-0031), which its branch had deleted.
 2. People draw between the ways of doing a thing by how much each appeals (D15 as corrected, with C9): requirement R-08 is Jordan's.
