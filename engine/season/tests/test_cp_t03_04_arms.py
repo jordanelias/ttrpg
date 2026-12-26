@@ -148,6 +148,7 @@ def test_falsifier_arms_5_rolls_pool_11_and_is_attacked_at_ob_mu_x_5_through_the
     assert checked == 6
 
 
+@pytest.mark.stretches(3)
 def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_holders_own_score_does(monkeypatch, _engine):
     """The item moves formation, not a roll: the season's fights roll no MINTED `arms` rank above the untrained score (was: nobody holds
     one at the build; BA1.99 re-pointed it to the persons who author none). B05.99 re-pin: B05.09 took the attribute out of the skill score and B05.57/B05.58 make the fight's pool
@@ -321,6 +322,7 @@ def test_capture_and_accept_grow_by_the_same_rule():
 # ---- the season: outcome mover once a key is held, formation mover at control -----------------------------------
 
 
+@pytest.mark.stretches(3)
 def test_season_every_person_holding_arms_2_some_survivor_grows_at_the_encounter_step(_engine):
     """Every person in the seeded realm (`build_realm(0)`, see the re-trace notes below) planted at `arms` 2 (= `pool_default`, so no roll moves: pool 8, Ob 0.8):
     after one season at least one survivor holds 3 -- the write admitted at ENCOUNTER, where the season fights --
