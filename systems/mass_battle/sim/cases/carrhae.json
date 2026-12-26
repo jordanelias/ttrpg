@@ -1,0 +1,449 @@
+{
+ "id": "carrhae",
+ "title": "Carrhae",
+ "date": "53 BC",
+ "scale": 0.1,
+ "terrain": "open_flat",
+ "max_bouts": 8,
+ "sources": [
+  {
+   "key": "plutarch_crassus",
+   "cite": "Plutarch, Crassus 20-31, tr. B. Perrin (Loeb), Perseus digital text",
+   "url": "https://raw.githubusercontent.com/PerseusDL/canonical-greekLit/master/data/tlg0007/tlg039/tlg0007.tlg039.perseus-eng2.xml",
+   "read": "excerpt"
+  },
+  {
+   "key": "wikipedia_carrhae",
+   "cite": "\"Battle of Carrhae\", Wikipedia (relays the modern estimates)",
+   "url": "https://en.wikipedia.org/wiki/Battle_of_Carrhae",
+   "read": "summary"
+  }
+ ],
+ "composition_sources": [
+  {
+   "key": "dia_carrhae",
+   "cite": "T. A. Dodge, Caesar, vol. II (1892), plan \"Battle of Carrhae\", as reproduced on Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Battle_of_Carrhae",
+   "read": "full (the diagram image itself was seen)",
+   "used_for": "The Roman oblong: seven or eight blocks on each long side, three on each end, light troops and baggage inside; Parthian horse in arcs before three of its sides and a mass in reserve."
+  },
+  {
+   "key": "cc_carrhae",
+   "cite": "Commands & Colors: Ancients, scenario 402 Carrhae, set-up map",
+   "url": "https://www.commandsandcolors.net/ancients/maps/roman-parthian-wars-53bc-217ad/402-carrhae-53-bc.html",
+   "read": "full (the diagram image itself was seen)",
+   "used_for": "Cassius on the Roman left, Crassus in the centre rear, Publius with the medium horse on the Roman right (Plutarch does not say which wing each had); nine units of horse archers and two of light horse in one line, three of cataphracts behind it."
+  },
+  {
+   "key": "tw_rome2",
+   "cite": "Total War: Rome II encyclopedia, \"Historical battles\"",
+   "url": "https://r2enc.totalwar.com/en/manual/historical-info/index.html",
+   "read": "excerpt (descriptive text only; it gives no unit roster and no roster was found elsewhere)",
+   "used_for": "Checked: this battle is not in that text. Search results say it is a historical battle in Rome: Total War (2004); no page with its roster was found or opened."
+  }
+ ],
+ "figures_note": "Plutarch: seven legions, nearly 4,000 horse and about as many light troops (20.1); Surena with 1,000 mail-clad horse and no fewer than 10,000 horsemen in all, by one reading of 21.6 his own household's following. Modern: 28,000 to 35,000 legionaries, 1,000 cataphracts and 9,000 horse archers; 28,000 is taken. Publius led 1,300 horse, 500 archers and eight cohorts (25.2); a cohort is taken as 400 men, and his 500 archers, 50 at this scale, are counted with the light troops. The losses are for the whole campaign, 20,000 dead and 10,000 taken (31.7); the first day alone is not given, so the band below is this file's sum: Publius' 5,000 or so destroyed bar 500 taken, and 4,000 wounded left behind (25.12, 28.1), about a quarter of 36,000, up to three fifths. 'left' and 'right' are the map's, as the Parthians see them, so Publius, on the Roman right, stands at 'left'. Eight bouts for a fight from midday to dark. Composition, games against history: Commands & Colors opens the square into two loose lines; the square of Plutarch 23 and Dodge's plan is followed as far as posts allow: a front, two flanks and a rear. The cataphracts are one unit and not the game's three, because at a tenth they are a hundred men.",
+ "cannot_express": [
+  "The hollow square: every unit faces the enemy's side of the field, so the flanks and rear of the square are only a wide line and a second line.",
+  "The camel train that kept the archers in arrows (25.1), which is why the shooting did not stop: the engine gives each missile unit a fixed number of volleys and no resupply. A failure of P7 or P8 may show this and nothing else.",
+  "Feigned flight: the engine's feint is settled only at the end of a battle. Publius is sent out by a signal once the front has lost three men in a hundred, and is not drawn on.",
+  "Surrounding the army and shooting into it from all sides, and driving the Romans into a narrow space.",
+  "Night ending the fight with neither side broken: the battle simply runs out of bouts.",
+  "Gauls crawling under the horses, the heat and thirst, the drums, and Publius' head on a spear."
+ ],
+ "control_differs_in": "The same Parthian horsemen in the same places have no bows (light cavalry, who must close to fight). Without bows on the field the armies also open closer together, which the engine sets by itself. P1, P5 and P7 should not hold in the control.",
+ "arms": {
+  "history": {
+   "attacker": {
+    "label": "Parthia (Surena)",
+    "strategy": "advance",
+    "formation": "line",
+    "units": [
+     {
+      "name": "horse_archers_1",
+      "troop_type": "mounted_archers",
+      "troops": 225,
+      "post": "centre"
+     },
+     {
+      "name": "horse_archers_2",
+      "troop_type": "mounted_archers",
+      "troops": 225,
+      "post": "centre"
+     },
+     {
+      "name": "horse_archers_l",
+      "troop_type": "mounted_archers",
+      "troops": 225,
+      "post": "left"
+     },
+     {
+      "name": "horse_archers_r",
+      "troop_type": "mounted_archers",
+      "troops": 225,
+      "post": "right"
+     },
+     {
+      "name": "cataphracts",
+      "troop_type": "cavalry",
+      "troops": 100,
+      "post": "reserve",
+      "posture": "hold",
+      "standing_orders": [
+       [
+        "enemy_range:12",
+        {
+         "stance": "aggressive"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "defender": {
+    "label": "Rome (Crassus)",
+    "strategy": "defend",
+    "formation": "line",
+    "units": [
+     {
+      "name": "front_l",
+      "troop_type": "heavy_infantry",
+      "troops": 400,
+      "post": "centre",
+      "posture": "hold",
+      "standing_orders": [
+       [
+        "own_strength:0.97",
+        {
+         "fire_signal": "sally"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "front_r",
+      "troop_type": "heavy_infantry",
+      "troops": 400,
+      "post": "centre",
+      "posture": "hold"
+     },
+     {
+      "name": "flank_l",
+      "troop_type": "heavy_infantry",
+      "troops": 420,
+      "post": "left",
+      "posture": "hold"
+     },
+     {
+      "name": "flank_r",
+      "troop_type": "heavy_infantry",
+      "troops": 420,
+      "post": "right",
+      "posture": "hold"
+     },
+     {
+      "name": "rear_l",
+      "troop_type": "heavy_infantry",
+      "troops": 420,
+      "post": "reserve",
+      "posture": "hold"
+     },
+     {
+      "name": "rear_r",
+      "troop_type": "heavy_infantry",
+      "troops": 420,
+      "post": "reserve",
+      "posture": "hold"
+     },
+     {
+      "name": "publius_foot",
+      "troop_type": "heavy_infantry",
+      "troops": 320,
+      "post": "left",
+      "posture": "hold",
+      "standing_orders": [
+       [
+        "signal:sally",
+        {
+         "stance": "aggressive"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "publius_horse",
+      "troop_type": "cavalry",
+      "troops": 130,
+      "post": "left",
+      "posture": "hold",
+      "standing_orders": [
+       [
+        "signal:sally",
+        {
+         "stance": "aggressive"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "light_troops",
+      "troop_type": "skirmishers",
+      "troops": 400,
+      "post": "rear",
+      "depth": 1
+     },
+     {
+      "name": "other_horse",
+      "troop_type": "cavalry",
+      "troops": 270,
+      "post": "right",
+      "posture": "hold"
+     }
+    ]
+   }
+  },
+  "control": {
+   "attacker": {
+    "label": "Parthia (Surena)",
+    "strategy": "advance",
+    "formation": "line",
+    "units": [
+     {
+      "name": "horse_archers_1",
+      "troop_type": "light_cavalry",
+      "troops": 225,
+      "post": "centre"
+     },
+     {
+      "name": "horse_archers_2",
+      "troop_type": "light_cavalry",
+      "troops": 225,
+      "post": "centre"
+     },
+     {
+      "name": "horse_archers_l",
+      "troop_type": "light_cavalry",
+      "troops": 225,
+      "post": "left"
+     },
+     {
+      "name": "horse_archers_r",
+      "troop_type": "light_cavalry",
+      "troops": 225,
+      "post": "right"
+     },
+     {
+      "name": "cataphracts",
+      "troop_type": "cavalry",
+      "troops": 100,
+      "post": "reserve",
+      "posture": "hold",
+      "standing_orders": [
+       [
+        "enemy_range:12",
+        {
+         "stance": "aggressive"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "defender": {
+    "label": "Rome (Crassus)",
+    "strategy": "defend",
+    "formation": "line",
+    "units": [
+     {
+      "name": "front_l",
+      "troop_type": "heavy_infantry",
+      "troops": 400,
+      "post": "centre",
+      "posture": "hold",
+      "standing_orders": [
+       [
+        "own_strength:0.97",
+        {
+         "fire_signal": "sally"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "front_r",
+      "troop_type": "heavy_infantry",
+      "troops": 400,
+      "post": "centre",
+      "posture": "hold"
+     },
+     {
+      "name": "flank_l",
+      "troop_type": "heavy_infantry",
+      "troops": 420,
+      "post": "left",
+      "posture": "hold"
+     },
+     {
+      "name": "flank_r",
+      "troop_type": "heavy_infantry",
+      "troops": 420,
+      "post": "right",
+      "posture": "hold"
+     },
+     {
+      "name": "rear_l",
+      "troop_type": "heavy_infantry",
+      "troops": 420,
+      "post": "reserve",
+      "posture": "hold"
+     },
+     {
+      "name": "rear_r",
+      "troop_type": "heavy_infantry",
+      "troops": 420,
+      "post": "reserve",
+      "posture": "hold"
+     },
+     {
+      "name": "publius_foot",
+      "troop_type": "heavy_infantry",
+      "troops": 320,
+      "post": "left",
+      "posture": "hold",
+      "standing_orders": [
+       [
+        "signal:sally",
+        {
+         "stance": "aggressive"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "publius_horse",
+      "troop_type": "cavalry",
+      "troops": 130,
+      "post": "left",
+      "posture": "hold",
+      "standing_orders": [
+       [
+        "signal:sally",
+        {
+         "stance": "aggressive"
+        }
+       ]
+      ]
+     },
+     {
+      "name": "light_troops",
+      "troop_type": "skirmishers",
+      "troops": 400,
+      "post": "rear",
+      "depth": 1
+     },
+     {
+      "name": "other_horse",
+      "troop_type": "cavalry",
+      "troops": 270,
+      "post": "right",
+      "posture": "hold"
+     }
+    ]
+   }
+  }
+ },
+ "predicates": [
+  {
+   "id": "P1",
+   "kind": "wins",
+   "args": {
+    "side": "defender"
+   },
+   "expect": "rarely",
+   "why": "Crassus' army, some three and a half times as numerous, never held the field. The control should show Rome winning.",
+   "source": "plutarch_crassus 27-28"
+  },
+  {
+   "id": "P2",
+   "kind": "contact",
+   "args": {
+    "side": "attacker",
+    "unit": "cataphracts",
+    "other_unit": "publius_horse"
+   },
+   "expect": "usually",
+   "why": "The mailed horse was posted against Publius' Gauls, who charged into it.",
+   "source": "plutarch_crassus 25.4-8"
+  },
+  {
+   "id": "P3",
+   "kind": "unit_breaks",
+   "args": {
+    "side": "defender",
+    "unit": "publius_foot"
+   },
+   "expect": "usually",
+   "why": "The detachment that left the square was destroyed.",
+   "source": "plutarch_crassus 25.7-12"
+  },
+  {
+   "id": "P4",
+   "kind": "breaks_before",
+   "args": {
+    "side": "defender",
+    "unit": "publius_horse",
+    "other_side": "defender",
+    "other_unit": "front_r"
+   },
+   "expect": "usually",
+   "why": "The sortie was destroyed first; the main body was still in order when his head was shown to it.",
+   "source": "plutarch_crassus 25-26"
+  },
+  {
+   "id": "P5",
+   "kind": "contact",
+   "args": {
+    "side": "attacker",
+    "unit": "horse_archers_2",
+    "other_unit": "front_r"
+   },
+   "expect": "rarely",
+   "why": "The Parthians gave up the charge on seeing the depth of the shields and shot from a distance. The control should show contact.",
+   "source": "plutarch_crassus 24.3-6"
+  },
+  {
+   "id": "P6",
+   "kind": "unit_stands",
+   "args": {
+    "side": "defender",
+    "unit": "front_r"
+   },
+   "expect": "usually",
+   "why": "The square suffered until dark but did not break that day.",
+   "source": "plutarch_crassus 27.1-2"
+  },
+  {
+   "id": "P7",
+   "kind": "loss_ratio_at_least",
+   "args": {
+    "loser": "defender",
+    "ratio": 5
+   },
+   "expect": "usually",
+   "why": "Rome lost some three quarters of its army in the campaign and the Parthian loss was slight. The control should not show it.",
+   "source": "plutarch_crassus 31.7; wikipedia_carrhae casualties"
+  },
+  {
+   "id": "P8",
+   "kind": "loss_between",
+   "args": {
+    "side": "defender",
+    "min": 0.15,
+    "max": 0.6
+   },
+   "expect": "usually",
+   "why": "On the first day Publius' five thousand or so were destroyed and four thousand wounded had to be left.",
+   "source": "plutarch_crassus 25.12, 28.1"
+  }
+ ]
+}

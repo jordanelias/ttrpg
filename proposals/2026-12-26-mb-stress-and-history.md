@@ -6,6 +6,14 @@
 
 > Please stress test mass battle across many scenarios while ensuring robust army unit and troop counts. Diagram every tick for visual analysis, and transcribe within each diagram what changed for provenance. Use historical battle analyses as case studies to simulate and test. Use Opus as required, and plan how to execute this properly
 
+Added by Jordan the same day, while the run was under way (before any case or combined-arms army was fought):
+
+> refer to diagrams from actual military conflicts, from war board games and from total war videogames for references on how to compose army
+
+So every historical order of battle cites its battle diagrams, board-game set-ups and Total War counterparts, and
+the combined-arms stress armies are sourced templates (`cases/compositions.json`), not a mix chosen by the author.
+Where a game and the history differ, the history is followed and the difference noted.
+
 What changes in `engine/season/`: nothing.
 
 ## 1. What is under test
@@ -28,6 +36,19 @@ The measured tree rolls each cell in contact on its own (`ED-MB-0167`, built 202
 4. **Counts are checked on every tick of every run**, diagrammed or not.
 5. **No engine change for fit or balance.** A defect that breaks a troop or unit count is fixed, with a test that
    fails without the fix, because robust counts are the request. Everything else is reported.
+
+6. **How a predicate is scored** (set after the case author attacked the first draft, before any case was fought).
+   *Holds*: the history arm meets it (`usually`: at least 80% of fields; `rarely`: at most 20%), printed with its
+   Wilson 95% interval. *Discriminates*: it holds and the control arm does not meet it; only these say anything
+   about the case's cause. A predicate marked `order_check` tests that a standing order was carried out and counts
+   for neither. `struck_on` uses the engine's own reading of the arc a unit is struck on
+   (`orchestration._arc_of`). `gives_ground` follows the cells alive in both of two frames, so losses at the front
+   do not read as a retreat.
+7. **Limits known in advance.** One tenth scale leaves many units 1 to 4 cells. `wins` needs the enemy routed or
+   conceded, so a field that runs out of bouts passes any "rarely wins". `breaks_before` passes when the second
+   unit never breaks. `loss_ratio_at_least` compares shares of each army, not men. "Usually" asks a model to
+   reproduce events that happened once. The case author had seen the earlier Cannae probe and knows the engine's
+   rules, so the cases are not blind.
 
 ## 3. The count ledger (checked on every tick)
 

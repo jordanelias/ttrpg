@@ -1,0 +1,443 @@
+{
+ "id": "zama",
+ "title": "Zama",
+ "date": "202 BC",
+ "scale": 0.1,
+ "terrain": "open_flat",
+ "max_bouts": 6,
+ "sources": [
+  {
+   "key": "polybius_shuckburgh",
+   "cite": "Polybius, Histories 15.9-15.14, tr. E. S. Shuckburgh (1889), Perseus digital text",
+   "url": "https://raw.githubusercontent.com/PerseusDL/canonical-greekLit/master/data/tlg0543/tlg001/tlg0543.tlg001.perseus-eng2.xml",
+   "read": "excerpt"
+  },
+  {
+   "key": "wikipedia_zama",
+   "cite": "\"Battle of Zama\", Wikipedia (relays Polybius, Appian, Goldsworthy, Carey, Lazenby, Taylor, Hoyos), first two thirds of the page",
+   "url": "https://en.wikipedia.org/wiki/Battle_of_Zama",
+   "read": "summary"
+  },
+  {
+   "key": "repo_casualties",
+   "cite": "research/historical/mass_battle_casualties_and_results_grounding.md (relays Sabin 2000)",
+   "url": null,
+   "read": "full"
+  }
+ ],
+ "composition_sources": [
+  {
+   "key": "dia_zama",
+   "cite": "\"Battle of Zama\", Wikimedia Commons diagram by Mohammad Adil Rais",
+   "url": "https://commons.wikimedia.org/wiki/File:Mohammad_adil_rais-battle_of_zama-1.PNG",
+   "read": "full (the diagram image itself was seen)",
+   "used_for": "Three Roman lines of equal front, three Punic lines with the third standing off; Italian horse on the Roman left, a double body of Numidians on the Roman right; Punic horse one body on each wing."
+  },
+  {
+   "key": "spqr_zama",
+   "cite": "R. H. Berg and M. Herman, SPQR Scenario Book (GMT Games, 2008), Zama, pp. 17-19",
+   "url": "https://www.gmtgames.com/gbsp/SPQR08ScenarioBook.pdf",
+   "read": "excerpt (deployment lists by hex and design notes; its map was not seen)",
+   "used_for": "Line by line order (velites, hastati, principes, triarii and allied cohorts); Hannibal in three lines: mercenaries, levies, veterans (five phalanx and twelve Bruttian units) in reserve; Massinissa with about twice Laelius' horse units; both infantry lines of equal length."
+  },
+  {
+   "key": "cc_zama",
+   "cite": "Commands & Colors: Ancients, scenario 015 Zama, set-up map",
+   "url": "https://www.commandsandcolors.net/ancients/maps/second-punic-war-218-202-bc/015-zama-202-bc.html",
+   "read": "full (the diagram image itself was seen)",
+   "used_for": "Laelius left, Massinissa right; light troops in the intervals of the first line; triarii as separate blocks at the rear; heavy foot with Hannibal at the rear."
+  },
+  {
+   "key": "tw_rome2",
+   "cite": "Total War: Rome II encyclopedia, \"Historical battles\"",
+   "url": "https://r2enc.totalwar.com/en/manual/historical-info/index.html",
+   "read": "excerpt (descriptive text only; it gives no unit roster and no roster was found elsewhere)",
+   "used_for": "Checked for a roster: text only (veterans, elephants and levies against legions with Numidian horse)."
+  },
+  {
+   "key": "tw_hatg",
+   "cite": "Total War Wiki, \"Hannibal at the Gates Campaign Pack\"",
+   "url": "https://wiki.totalwar.com/w/Hannibal_at_the_Gates_Campaign_Pack",
+   "read": "summary (text; no roster)",
+   "used_for": "Checked for a roster: text only (elephant charge, return of the Roman horse)."
+  }
+ ],
+ "figures_note": "Polybius gives an order of battle but few numbers: 12,000 mercenaries in Hannibal's first line, more than eighty elephants, Roman dead over 1,500, Carthaginian over 20,000 with almost as many taken (15.11, 15.14). The totals are modern: Rome 29,000-30,000 (23,000-24,000 foot, 6,100 horse: Massinissa 4,000, Dacamas 600, Laelius 1,500), against 40,000 in Bagnall and 34,500 in Appian; Carthage about 40,000 (36,000 foot, 4,000 horse), against Appian's 50,000. The split of the Roman foot (7,000 hastati, 7,000 principes, 3,000 triarii, 6,000 light including Numidian foot) is this file's, from the usual legion. Hannibal's second and third lines are not known; 12,000 each is taken (the veterans: Carey 12,000, Goldsworthy 15,000-20,000, Miles and Taylor 20,000). 'left' and 'right' are the map's, as the attacker (Rome) sees them, so Hannibal's Numidians, on his own left, stand at 'right' facing Massinissa. Composition, games against history: Commands & Colors merges Hannibal's first two lines into one row; Polybius, the diagram and SPQR have three, which is kept. All three show elephants in front, which cannot be entered. The veterans are left as one unit, though the games use five to seventeen, because the battle turns on them as one body. The first and second lines are two units each and not the diagram's six, so that a unit is not down to two or three cells.",
+ "cannot_express": [
+  "Elephants: no troop type is an elephant. The 80 beasts, the lanes left for them between the maniples and the panic that threw the Punic horse into disorder are left out, so the Punic wings lose their opening disadvantage.",
+  "Horse that chases the enemy off the field and later comes back. A unit either pursues or does not, so 'did not chase, and is still there' stands for 'came back in time'.",
+  "The second line refusing to support the first, and the mercenaries turning on it.",
+  "Hannibal's veterans levelling spears to keep fugitives out of their ranks, and standing more than a stade behind (the reserve post is one clear row behind).",
+  "The velites in the lanes between the maniples of the first line: they stand in the rearmost line, where Scipio told them to retire to.",
+  "Scipio's recall of the hastati and the redeployment of three lines into one wide line."
+ ],
+ "control_differs_in": "The Roman and Numidian horse are ordered to pursue the beaten wings instead of holding back from the chase, so nothing returns to strike Hannibal's last line. P4 should not hold in the control, and P5 and P6 should hold less often.",
+ "arms": {
+  "history": {
+   "attacker": {
+    "label": "Rome (Scipio)",
+    "strategy": "advance",
+    "formation": "line",
+    "units": [
+     {
+      "name": "hastati_l",
+      "troop_type": "heavy_infantry",
+      "troops": 350,
+      "post": "centre"
+     },
+     {
+      "name": "hastati_r",
+      "troop_type": "heavy_infantry",
+      "troops": 350,
+      "post": "centre"
+     },
+     {
+      "name": "principes_l",
+      "troop_type": "heavy_infantry",
+      "troops": 350,
+      "post": "rear",
+      "posture": "balanced"
+     },
+     {
+      "name": "principes_r",
+      "troop_type": "heavy_infantry",
+      "troops": 350,
+      "post": "rear",
+      "posture": "balanced"
+     },
+     {
+      "name": "triarii_l",
+      "troop_type": "spearmen",
+      "troops": 150,
+      "post": "reserve",
+      "posture": "balanced"
+     },
+     {
+      "name": "triarii_r",
+      "troop_type": "spearmen",
+      "troops": 150,
+      "post": "reserve",
+      "posture": "balanced"
+     },
+     {
+      "name": "velites",
+      "troop_type": "skirmishers",
+      "troops": 600,
+      "post": "reserve"
+     },
+     {
+      "name": "laelius",
+      "troop_type": "cavalry",
+      "troops": 150,
+      "post": "left",
+      "posture": "aggressive",
+      "standing_orders": [
+       [
+        "enemy_broken",
+        {
+         "pursue": false
+        }
+       ]
+      ]
+     },
+     {
+      "name": "massinissa",
+      "troop_type": "light_cavalry",
+      "troops": 460,
+      "post": "right",
+      "posture": "aggressive",
+      "standing_orders": [
+       [
+        "enemy_broken",
+        {
+         "pursue": false
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "defender": {
+    "label": "Carthage (Hannibal)",
+    "strategy": "line",
+    "formation": "line",
+    "units": [
+     {
+      "name": "mercenaries_l",
+      "troop_type": "light_infantry",
+      "troops": 600,
+      "post": "centre",
+      "posture": "aggressive"
+     },
+     {
+      "name": "mercenaries_r",
+      "troop_type": "light_infantry",
+      "troops": 600,
+      "post": "centre",
+      "posture": "aggressive"
+     },
+     {
+      "name": "second_line_l",
+      "troop_type": "spearmen",
+      "troops": 600,
+      "post": "rear",
+      "posture": "hold"
+     },
+     {
+      "name": "second_line_r",
+      "troop_type": "spearmen",
+      "troops": 600,
+      "post": "rear",
+      "posture": "hold"
+     },
+     {
+      "name": "veterans",
+      "troop_type": "heavy_infantry",
+      "troops": 1200,
+      "post": "reserve",
+      "posture": "hold"
+     },
+     {
+      "name": "punic_horse",
+      "troop_type": "cavalry",
+      "troops": 200,
+      "post": "left"
+     },
+     {
+      "name": "punic_numidians",
+      "troop_type": "light_cavalry",
+      "troops": 200,
+      "post": "right"
+     }
+    ]
+   }
+  },
+  "control": {
+   "attacker": {
+    "label": "Rome (Scipio)",
+    "strategy": "advance",
+    "formation": "line",
+    "units": [
+     {
+      "name": "hastati_l",
+      "troop_type": "heavy_infantry",
+      "troops": 350,
+      "post": "centre"
+     },
+     {
+      "name": "hastati_r",
+      "troop_type": "heavy_infantry",
+      "troops": 350,
+      "post": "centre"
+     },
+     {
+      "name": "principes_l",
+      "troop_type": "heavy_infantry",
+      "troops": 350,
+      "post": "rear",
+      "posture": "balanced"
+     },
+     {
+      "name": "principes_r",
+      "troop_type": "heavy_infantry",
+      "troops": 350,
+      "post": "rear",
+      "posture": "balanced"
+     },
+     {
+      "name": "triarii_l",
+      "troop_type": "spearmen",
+      "troops": 150,
+      "post": "reserve",
+      "posture": "balanced"
+     },
+     {
+      "name": "triarii_r",
+      "troop_type": "spearmen",
+      "troops": 150,
+      "post": "reserve",
+      "posture": "balanced"
+     },
+     {
+      "name": "velites",
+      "troop_type": "skirmishers",
+      "troops": 600,
+      "post": "reserve"
+     },
+     {
+      "name": "laelius",
+      "troop_type": "cavalry",
+      "troops": 150,
+      "post": "left",
+      "posture": "aggressive",
+      "standing_orders": [
+       [
+        "enemy_broken",
+        {
+         "pursue": true
+        }
+       ]
+      ]
+     },
+     {
+      "name": "massinissa",
+      "troop_type": "light_cavalry",
+      "troops": 460,
+      "post": "right",
+      "posture": "aggressive",
+      "standing_orders": [
+       [
+        "enemy_broken",
+        {
+         "pursue": true
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   "defender": {
+    "label": "Carthage (Hannibal)",
+    "strategy": "line",
+    "formation": "line",
+    "units": [
+     {
+      "name": "mercenaries_l",
+      "troop_type": "light_infantry",
+      "troops": 600,
+      "post": "centre",
+      "posture": "aggressive"
+     },
+     {
+      "name": "mercenaries_r",
+      "troop_type": "light_infantry",
+      "troops": 600,
+      "post": "centre",
+      "posture": "aggressive"
+     },
+     {
+      "name": "second_line_l",
+      "troop_type": "spearmen",
+      "troops": 600,
+      "post": "rear",
+      "posture": "hold"
+     },
+     {
+      "name": "second_line_r",
+      "troop_type": "spearmen",
+      "troops": 600,
+      "post": "rear",
+      "posture": "hold"
+     },
+     {
+      "name": "veterans",
+      "troop_type": "heavy_infantry",
+      "troops": 1200,
+      "post": "reserve",
+      "posture": "hold"
+     },
+     {
+      "name": "punic_horse",
+      "troop_type": "cavalry",
+      "troops": 200,
+      "post": "left"
+     },
+     {
+      "name": "punic_numidians",
+      "troop_type": "light_cavalry",
+      "troops": 200,
+      "post": "right"
+     }
+    ]
+   }
+  }
+ },
+ "predicates": [
+  {
+   "id": "P1",
+   "kind": "wins",
+   "args": {
+    "side": "attacker"
+   },
+   "expect": "usually",
+   "why": "Scipio won.",
+   "source": "polybius_shuckburgh 15.14"
+  },
+  {
+   "id": "P2",
+   "kind": "breaks_before",
+   "args": {
+    "side": "defender",
+    "unit": "punic_numidians",
+    "other_side": "defender",
+    "other_unit": "mercenaries_r"
+   },
+   "expect": "usually",
+   "why": "Both Punic wings were driven off while the lines of heavy foot were still advancing on each other.",
+   "source": "polybius_shuckburgh 15.12"
+  },
+  {
+   "id": "P3",
+   "kind": "breaks_before",
+   "args": {
+    "side": "defender",
+    "unit": "mercenaries_l",
+    "other_side": "defender",
+    "other_unit": "veterans"
+   },
+   "expect": "usually",
+   "why": "Hannibal's first line gave way while the veterans still stood in their original position.",
+   "source": "polybius_shuckburgh 15.13"
+  },
+  {
+   "id": "P4",
+   "kind": "struck_on",
+   "args": {
+    "side": "defender",
+    "unit": "veterans",
+    "arc": "rear",
+    "by_units": [
+     "laelius",
+     "massinissa"
+    ]
+   },
+   "expect": "usually",
+   "why": "Massinissa and Laelius charged Hannibal's rear 'in the very nick of time', which decided an even fight. The control should not show it.",
+   "source": "polybius_shuckburgh 15.14"
+  },
+  {
+   "id": "P5",
+   "kind": "unit_breaks",
+   "args": {
+    "side": "defender",
+    "unit": "veterans"
+   },
+   "expect": "usually",
+   "why": "The veterans fought without giving a step until struck in the rear, and were then destroyed. In the control the fight should stay undecided more often.",
+   "source": "polybius_shuckburgh 15.14"
+  },
+  {
+   "id": "P6",
+   "kind": "loss_between",
+   "args": {
+    "side": "defender",
+    "min": 0.5,
+    "max": 1.0
+   },
+   "expect": "usually",
+   "why": "Over 20,000 dead and almost as many taken of about 40,000. The control should fall short.",
+   "source": "polybius_shuckburgh 15.14"
+  },
+  {
+   "id": "P7",
+   "kind": "loss_ratio_at_least",
+   "args": {
+    "loser": "defender",
+    "ratio": 5
+   },
+   "expect": "usually",
+   "why": "20,000 dead to 1,500 is about thirteen to one in men and ten to one in shares; five is half the lower figure.",
+   "source": "polybius_shuckburgh 15.14"
+  }
+ ]
+}

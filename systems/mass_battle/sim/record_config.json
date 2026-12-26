@@ -1,0 +1,25 @@
+{
+  "_what": "Settings of the battle recorder, its ledger and its diagrams (battle_record.py, tick_diagram.py, run_cases.py). No value here is a game magnitude.",
+  "troop_tol": 0.001,
+  "max_step_foot": 4.0,
+  "max_step_mounted": 12.0,
+  "overlap_depth": 0.1,
+  "idle_ticks": 6,
+  "move_eps": 0.001,
+  "facing_flip_deg": 150,
+  "unexplained_loss_men": 0.5,
+  "condition_scale": 1000,
+  "seeds_default": 20,
+  "usually_rate": 0.8,
+  "rarely_rate": 0.2,
+  "front_deg": 60,
+  "rear_deg": 120,
+  "diagram": {
+    "map_px": 940,
+    "panel_px": 760,
+    "pad_cells": 3,
+    "line_px": 14,
+    "colour": {"A": "#0072B2", "B": "#D55E00"},
+    "contact": "#000000"
+  }
+}
