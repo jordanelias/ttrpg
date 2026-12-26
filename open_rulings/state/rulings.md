@@ -106,3 +106,28 @@ Four Opus sessions are deciding these (`open_rulings/brief.md`). This file does 
 - **Land, food, unrest and endings (B1 to B7):** repair and storms; what a successful riot takes; what a failed one costs; a hungry town's petition and who hears the King's requests; yield; collapse and how an ending is told; whether decline is wanted.
 - **People, houses and power (C1 to C9):** heirless lands; who admits to a faction; a ripe plot; new people of name; calling a king to account; wants; death by violence; offices to enemies in arms; breaking ties.
 - **The season, word and the seat (D1 to D13):** seven questions of pull request 813; the three assumptions of pull request 927; what a player is shown before choosing; rooms or panels and the first screen; how long a season may take; part 6 of the audit.
+
+## 8. Words and rulings found by the harvest
+
+As the harvest gives them; not checked against a transcript, and whether the game does each was not checked here.
+
+| words or ruling | from | note |
+|---|---|---|
+| "Yes, build per-cell rolling for both casualties and standing" (typed by Jordan to the movement session) | M2-001 (NDs5u (PR #934)) | written down nowhere else; authority to build standing, which is held; ED-MB-0167 only assumes the ruling covers standing; casualties are built |
+| A scene's acts chosen together, later ones depending on the earlier roll, is Jordan's ruled design (A-9); do not repair it by asking again mid-scene. | M1-016 (msg:…CNZ2) | The ruling exists; the warning to later builders is written down nowhere else. |
+| Under a Church head of state parliamentary_debate is unlawful and requests lapse unheard. Decided: leave it. | M2-046 (LXJX3) | A coordinator decision, recorded in the running list. |
+| Does a treaty bind the person or the seat? A peace binds only its parties. | M2-055 (LXMFR) | Coordinator's answer, recorded; row C-C2 cites it. |
+| One jarl may prosecute across the whole Western Highlands (Jordan, 2026-12-17: yes). | P2-017 (HR H-1601; `offices.yaml`) | Built as duchy scope Varfell, an assumption (H-1601). |
+| On time: a thing is a scene with another character and consequences; fieldwork may be its own phase; paperwork costs nothing but is capped; a season has x days and events take 1 day to a month; no spamming or repeating. | M1-043: message of 24 December, CNZ2 | design intent for the next plan; ED-IN-0516 |
+| "Characters should not need to actively feed the town" (hunger). | M3-122 | landed in ED-SE-0097, #933 |
+| "yes, amend GD-1 to say no major trouble stands"; "Accept all recommendations" (R30 to R33). | M3-123 | ED-IN-0560 and 0561, #929; terms that accept sentences (R31) and the ending told from where each person stands (R30) are still owed with no card |
+| "yes, and they move only when hungry, homeless or in danger"; "Both as each method has pro and con"; "Yes, but ensure consequences for not obeying"; "Yes, yes and yes". | M3-124 | ED-SE-0076, ED-FA-0058, ED-FA-0059, ED-FA-0080 |
+| "Content needs to include event decks and, perhaps, strife deck"; events no character causes (weather, threadwork, foreign powers); "Strike that October ruling"; the wiki "it's the starting point ... the root"; "Yes" to old grievance; "follow recommendations". | M3-125 | ED-IN-0517, ED-WR-0076 to 0081, #771 |
+| "send to coordinator for review". | M3-126: #813, #893, #907, #915 | reviews requested; #893 still open as the harvest gives it |
+| "Retire v15. Adopt v16. Approve rulings. Merge and close session." | P1-078: #694 | a session read approve rulings as approving every recommendation in the plan's section 11, marked for correction; many design calls rest on that reading; ED-IN-0412 |
+| "Every session must run methodology-execute in full with a full close. All need a PR. Merge per the plan so conflicts are managed. Use agonist-antagonist." | P1-079: #720 | standing instruction on how builds run; ED-IN-0502 |
+| "Carefully manage all merge conflicts. Log your behaviours." | P1-080: #720 body | the coordinator's log records that it wrongly told sessions the field digests matched on Python 3.11 and 3.13, merged four pull requests with no close and applied a --no-verify allowance wider than Jordan gave; ED-IN-0503 only points to the pull request body |
+| The ninety-day season reverses axiom A-62: a refused meeting costs days but not one of the five starts, approved "for now so long as it is rational and complies with premise". | P3-021: #813, 25 December | a ruling later work must not undo; architecture/meta/04_CODE_ARCHITECTURE.md row 51; 10_decisions.md |
+| "approve for now so long as it is rational and complies with premise" (25 December, for the A-62 reversal and the architecture wording). | P3-115: #813 | recorded in 10_decisions.md |
+| "One parliament." | P3-116: #799 | ED-IN-0353; rosters.yaml |
+| Common people migrate only when hungry, homeless or in danger (24 December). | P3-117: #793 | recorded and built (ED-SE-0076) |
