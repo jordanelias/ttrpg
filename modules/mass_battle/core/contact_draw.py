@@ -154,7 +154,7 @@ def cell_felled(vec, table, rng):
     interpolating inside its own probability (`k - 0.5 + the uniform's place in the k-th step`, mean `k`), so more exposure never fells
     fewer. A normal clipped at zero, which the one-pair draw used, would inflate the losses of a cell whose expected count is well
     under one man."""
-    front = round(vec.frontage, 6)   # men; a sliver of float noise in the engaged width must not change which whole number of men rolls
+    front = round(vec.frontage, 6)   # [JUSTIFIED: men; a numerical guard, not a game value: a sliver of float noise in the engaged width must not change which whole number of men rolls]
     if front <= 0:
         return 0.0
     q = contact_mu_var(vec, table)[0] / vec.frontage
