@@ -867,5 +867,16 @@ def test_the_endings_a_run_seldom_shows_are_each_told_as_what_they_were(monkeypa
     got = {r["verb"]: (r["fate"], r["why"]) for r in PS.fates(kept)}
     assert got["survey"][0] == "ran" and got["survey"][1]["outcomes"] == ({"kind": "survey.failed", "degree": "Failure"},)
     assert got["march"][0] == "refused" and got["march"][1]["outcomes"] == ({"kind": "march.refused", "heard": (("shut", "march.refused", True),)},)
-    assert got["comply"] == ("waited", {"reason": "put_off"})
+    assert got["comply"] == ("waited", {"reason": "put_off"}) and "comply" not in {k[0] for k in kept.watch}
     assert got["found"] == ("gone", {"reason": "broken_off"})
+
+    # later the log speaks again of an act that had ended (its term runs out) while he means to do the same thing again: the new pick is untouched
+    again = PS.plan_key("survey", "lost", acts["a1"].payload)
+    w.log.append(event("e6", "a1", "survey.failed", "Failure"))
+    kept = PS.noted(w, p, None, dataclasses.replace(kept, picks=(again,), ended=()), (0, 2, 2))
+    assert kept.picks == (again,) and [r["fate"] for r in PS.fates(kept) if r["verb"] == "survey"] == ["waited"]
+
+    # what is about himself is not past doing, offered or not
+    rest = PS.plan_key("tend", "me", {"subject": "me"})
+    kept = PS.noted(w, p, None, PS.Kept(picks=(rest,), folded=len(w.log)), (0, 3, 3))
+    assert kept.gone == () and [(r["fate"], r["why"]["reason"]) for r in PS.fates(kept)] == [("waited", "not_begun")]
