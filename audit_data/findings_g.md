@@ -4,7 +4,7 @@ Game code audited: commit 99fcb21e. Where a line was also checked on `origin/mai
 Audit only; no game code was changed. One reviewer (NERS and an attempt to break my measurements) ran once; its
 corrections are built in.
 
-**Count: 4 findings that break play, 4 that weaken it, 1 small.**
+**Count: 3 findings that break play, 5 that weaken it, 1 small.**
 
 The worst three:
 1. A season takes 2 minutes at first and about 19 by season 16, mostly because forged papers pile up as options.
