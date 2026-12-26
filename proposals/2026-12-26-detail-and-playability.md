@@ -25,14 +25,14 @@ already ruled against (ED-MB-0167) and which decides battles more than the troop
 
 | ruling | your words |
 |---|---|
-| ED-SE-0099 | "I don't want to be concerned about how fast trees grow and how many there are or the ability to mine iron deposits when we can just say some territories have lots of wood and some have lots of iron." |
-| ED-SE-0100 | "some territories have more arable land … weather/climate over seasons can have positive, neutral or adverse effects upon crop growth. We can respect seasonal cycles … We don't need to know about corn breeds or soil conditions." |
-| ED-SE-0101 | "we can have trade among settlements, so surfeits and deficits can occur across both good stores as well as finances" |
-| ED-FA-0101 | (hedged "likely") leaders need "supporting characters/staff/courts/bureaucracy that can filter and manage" so only the most critical demands reach them |
-| ED-FA-0102 | "officials/officers at each rung below the faction leader … fan out with greater numbers at each rung … Real life political structures, basically." |
-| ED-FA-0103 | (put as "could") institutions of many nameless people "represented by one or two named characters" |
-| ED-FA-0104 | "settlements communities and hearths just have representatives" |
-| ED-FA-0105, 0106 | "we don't need a million random characters"; "hearths stay for named characters arc purposes and stuff, but they don't necessarily need characters" |
+| ED-SE-0105 | "I don't want to be concerned about how fast trees grow and how many there are or the ability to mine iron deposits when we can just say some territories have lots of wood and some have lots of iron." |
+| ED-SE-0106 | "some territories have more arable land … weather/climate over seasons can have positive, neutral or adverse effects upon crop growth. We can respect seasonal cycles … We don't need to know about corn breeds or soil conditions." |
+| ED-SE-0107 | "we can have trade among settlements, so surfeits and deficits can occur across both good stores as well as finances" |
+| ED-FA-0106 | (hedged "likely") leaders need "supporting characters/staff/courts/bureaucracy that can filter and manage" so only the most critical demands reach them |
+| ED-FA-0107 | "officials/officers at each rung below the faction leader … fan out with greater numbers at each rung … Real life political structures, basically." |
+| ED-FA-0108 | (put as "could") institutions of many nameless people "represented by one or two named characters" |
+| ED-FA-0109 | "settlements communities and hearths just have representatives" |
+| ED-FA-0110, ED-FA-0111 | "we don't need a million random characters"; "hearths stay for named characters arc purposes and stuff, but they don't necessarily need characters" |
 
 None of these is built.
 
@@ -144,6 +144,14 @@ That ordinary trade runs by itself is this report's choice, not your ruling.
 there; settlements, communities and hearths have almost none. Petitions have a route upward and almost nothing travels
 it (18 filed, one carried, none decided, in one season). You said on 12 November what you wanted here (A-64):
 "someone is trying to petition but can't get through to person meanwhile the petition content intensifies."
+
+**Correction: older rulings, recorded after this was written** (pull request 939). The design below was drawn
+without them. Every rung has a title, including a **province** under a count (ED-SE-0101, 2 September); the game treats a
+province as something worked out from its territories and builds no unit for it. Kings, dukes, counts and lords may
+assign others to govern their holdings, a council over a province among them (ED-FA-0104); that handing-over is not
+built. So the council pattern below applies to provinces too, and handing a holding to a deputy or council is the way
+you have already ruled for a leader to shed work. You also ruled for "a chain of generic NPCs with generic offices from
+hearth to realm" (ED-SE-0103, 18 September), which today's hearth ruling narrows at the hearth.
 
 **Design, from what exists.**
 
