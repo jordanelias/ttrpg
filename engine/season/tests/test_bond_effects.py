@@ -18,13 +18,16 @@ from engine.season.harness import probes as P
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.seam.contest import Resolution
 from engine.season.seam.wrappers import sigma
-from engine.season.state.carriers import Act
+from engine.season.state.carriers import Act, Claim
 
 import pytest
 
 from .test_in12_covenant import DUKE, OTHER, _covenant, _live, _utter, _world
 
 pytestmark = pytest.mark.notice_off
+
+
+APPROVED = "commitment.made"      # a deed a man of doctrine approves
 
 
 def _fold(w, d, act, degree="Success"):
@@ -140,15 +143,23 @@ def test_a_word_given_again_does_not_unsettle_the_realm():
     assert not _settled(w, land, {})
 
 
-def test_a_wrong_is_counted_once_and_deeds_he_approves_are_no_part_of_it(monkeypatch):
-    """The size of a wrong is what he holds AGAINST the man: good deeds leave the same grudge no harder to drop, and a grudge and the deeds that made it are one wrong, the larger
-    reading of the two. CONTROL: deeds he condemns more than the grudge says make it larger."""
+def test_a_wrong_is_counted_once_and_deeds_he_approves_are_no_part_of_it():
+    """The size of a wrong is what he holds AGAINST the man: a deed told him twice, or a grudge no larger than the deed that made it, is the same wrong, and a deed he approves lessens it by
+    nothing. CONTROLS: a second wrong and a larger grudge each make it larger."""
     w = P.tiny_world()
     SeasonDriver(w)
     man = w.persons["p_mid"]
-    man.stance = list(man.stance) + [("p_high", -1.0, 1.0)]
-    size = lambda net: (monkeypatch.setattr(sigma, "deeds_judged", lambda *a, **k: (net, 0.0)), sigma._grievance_of(w, "p_mid", "p_high")[0])[1]
-    assert (size(0.0), size(4.0), size(-0.5), size(-4.0)) == (1.0, 1.0, 1.0, 4.0)
+    man.pursuits = {"doctrine": 5}
+    man.ledger, rows = [], list(man.stance)
+
+    def size(kinds, felt=0.0):
+        man.ledger = [Claim(f"c_{n}", "p_mid", "p_high", k, True, w.tick, "firsthand", 100, "own") for n, k in enumerate(kinds)]
+        man.stance = rows + ([("p_high", -1.0, felt)] if felt else [])
+        return sigma._grievance_of(w, "p_mid", "p_high")[0]
+    one = size(["record.forged"])
+    assert one > 0 and size([APPROVED]) == 0.0, "fixture: a deed he condemns and one he approves"
+    assert size(["record.forged"] * 2) == size(["record.forged", APPROVED]) == size(["record.forged"], one / 2) == one
+    assert size(["record.forged", "plot.laid"]) > one and size(["record.forged"], 4.0) == size([], 4.0) == 4.0 > one
 
 
 def test_a_grudge_kept_as_feeling_is_part_of_the_size_of_the_wrong():

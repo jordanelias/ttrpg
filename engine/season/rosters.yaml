@@ -861,8 +861,8 @@ rosters:
       but still does through any other question naming the party as a plain referent (a claim about him), and the fold declines it (`docketed`).
       `Asker` (v12 B25.14, S2C §3 [ASSUMPTION; medium; Jordan to correct; revert: drop the value and the `asked` loop's stamp]): THE MAN WHO ASKED HIM, stamped
       by `queries/world_q.py::questions_for` on the `asked` question it raises from his own `interview.asked` claim (the act's actor), `Governor`'s shape (no
-      collection; named by `data/verbs.py::ASKER_CLASS`). No row declares it: `decision/options.py::operand_bags` fans a row whose `to` must be with him
-      (`tell`, `lie`) over it alone, so on the asked question he answers the asker or keeps silent.
+      collection; named by `data/verbs.py::ASKER_CLASS`). No row declares it: `decision/options.py::operand_bags` fans a row that answers a question
+      (`tell`, `lie`: `occasion_answers`) over it alone, so on the asked question he answers the asker or keeps silent.
       `Accusable` (B27.30, c_justice BS-1 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `open_case` declares `Person`]): A PERSON THE ASKER HOLDS A DISPUTE WITH,
       BESIDE HIM OR NOT, stamped by the standing occasion `queries/world_q.py::accusables_held` (over `person_q.holds_dispute`, the one owner `disputes_held` reads too, without
       its beside-him filter) onto the question he answers, `Disputant`'s shape (no collection; named by `data/verbs.py::ACCUSABLE_CLASS`; occasion-only). `open_case` declares it:
@@ -2233,11 +2233,11 @@ rosters:
       read from the receiver's side), for a row this roster's `delivery_sourced` names (`give`), and listed only where it weighs (`unwelcome_step`: control 0,
       shipped 0.5). [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `unwelcome_step`.]
       B28.05 adds `grievance` and `scar` (host, last; OBS §2 members 16, 17, S1-D §2; the names are the source's): how hard a wrong
-      is to let go -- `grievance_step x` the size of what the actor holds against the referent, the larger of his grudge and `|judged + told|` of
-      `queries/person_q.py::deeds_judged` read unscarred, and `scar` the same step times what his scars add to that size
-      (`deeds_judged` at `Fixtures.scar_weight_shift`, less the unscarred size; never below 0), so the two members part one
+      is to let go -- `grievance_step x` the size of what the actor holds against the referent, the larger of his grudge and the wrongs his ledger holds, each deed once,
+      `queries/person_q.py::_deed_grievance` read unscarred, and `scar` the same step times what his scars add to that size
+      (the size at `Fixtures.scar_weight_shift`, less the unscarred size; never below 0), so the two members part one
       quantity and never count a deed twice (`sigma.py::_grievance_of`). Read for a row this roster's `own_stance_declines`
-      names (`forgive`), and listed only where it weighs (`grievance_step`: control 0, shipped 0.25; `scar` also needs `scar_weight_shift` above 0, which ships 0).
+      names (`forgive`), and listed only where it weighs (`grievance_step`: control 0, shipped 0.25; `scar` also needs `scar_weight_shift` above 0, which ships 0.5).
       [ASSUMPTION; medium; Jordan to correct -- basis: S1-D names `scar` as "his scar shift against the referent" and no
       step; the one step prices both halves of the one quantity. revert: the two members, their `bound:` cells and
       `grievance_step`.]
@@ -3926,6 +3926,8 @@ rosters:
       creed half is not read: forgiveness ends no commitment to a rival creed, so a decline on it would form an act that ends
       nothing. Before B28.05 a dispute formed no `forgive`, and the grudge `challenge` reads was never let go.
       [ASSUMPTION; medium; Jordan to correct; revert: `held_against` alone.]
+      LAND/2: the verbs named here also read no `rank_gap` (`sigma.py::_rank_gap_term`): letting go of one's own grudge is done to no one and opposed by no one, so the seat of
+      the man forgiven does not weigh. [ASSUMPTION; Jordan to correct; revert: that function's test.]
     values: [forgive]
 
   own_faction_declines:

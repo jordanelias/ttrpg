@@ -64,18 +64,20 @@ from ..decision.options import holds_own_document, opening_set
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
 from ..seam import Resolution
+from ..seam.wrappers import sigma
 from ..state.carriers import Act, Candidate, Claim, Question, is_clock_stage
 from ._gov_fixtures import see
 from .test_in10_record_operands import _resolve
 from .test_in12_covenant import DUKE, OTHER, _world
 
 WRONG = "record.forged"                       # a deed a man of `doctrine` condemns (`test_cr88_duty_of_office._WRONGS`)
+MORE_WRONGS = ("plot.laid", "exchange.made", "conceal.failed")      # three more he condemns: one deed told again is one wrong, so four wrongs are four deeds
 BANDS = {d: DEGREE_LABEL[d] for d in (Degree.OVERWHELMING, Degree.SUCCESS, Degree.PARTIAL, Degree.FAILURE)}
 ENDING = {BANDS[Degree.OVERWHELMING], BANDS[Degree.SUCCESS]}
 
 
-def _deed(p, n: int, when: int) -> None:
-    p.ledger.append(Claim(f"c_b28_{n}", p.id, OTHER, WRONG, True, when, "firsthand", 100, "own"))
+def _deed(p, n: int, when: int, wrong: str = WRONG) -> None:
+    p.ledger.append(Claim(f"c_b28_{n}", p.id, OTHER, wrong, True, when, "firsthand", 100, "own"))
 
 
 def _scene(seed: int = 1):
@@ -177,11 +179,26 @@ def test_a_larger_grudge_is_harder_to_let_go_and_only_while_the_step_is_on():
             if step is not None:
                 w.fixtures = w.fixtures.sweep("grievance_step", step)
             for i in range(1, deeds):
-                _deed(w.persons[DUKE], i, w.tick)
+                _deed(w.persons[DUKE], i, w.tick, MORE_WRONGS[i - 1])
             n += _forgive(w, d)[0].degree == BANDS[Degree.FAILURE]
         return n
     assert failures(4) > failures(1), "the grudge's size moved nothing"
     assert failures(4, 0.0) == failures(1, 0.0), "the control must not move with the size"
+
+
+def test_a_wrong_by_a_man_of_high_seat_is_no_harder_to_let_go(monkeypatch):
+    """LAND/2: a grudge let go is done to no one, so the seat of the man forgiven does not weigh. CONTROL: a challenge to the same man lists his rank."""
+    rolled = {}
+    frame = sigma._frame
+    monkeypatch.setattr(sigma, "_frame", lambda *a, **k: rolled.setdefault("inp", frame(*a, **k)))
+    monkeypatch.setattr(sigma, "_rank_gap_of", lambda w, via, subject: 4 if subject == OTHER else 0)
+    def terms(verb, **more):
+        rolled.clear()
+        w, d = _scene()
+        _resolve(w, d, Act(id="b28_r", actor=DUKE, verb=verb, payload={"subject": OTHER, **more}))
+        return {name for name, *_ in rolled["inp"].obstacle_operands}
+    assert "rank_gap" in terms("challenge", stakes="blood"), "control: the rank of the man acted on weighs"
+    assert "grievance" in terms("forgive") and "rank_gap" not in terms("forgive")
 
 
 # ======================================================================================
