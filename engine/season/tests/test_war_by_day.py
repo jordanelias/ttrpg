@@ -218,7 +218,7 @@ def test_a_won_field_is_read_for_ninety_days_and_not_for_a_season():
         w.tick = season
         w.acts.append(Act(f"a_{season}_{day}", SPY, "utter", payload={"subject": TARGET}))
         w.log.append(Event(f"e_{season}_{day}", "proposition.uttered", [], causes=[f"a_{season}_{day}"], emitted_at=season, day=day))
-        return world_q.march_at_band(w, TARGET, "Won") is not None
+        return any(place == TARGET for _, place in world_q._march_acts_lately(w, "Won"))
     assert [won(*x) for x in ((0, 90), (1, 5), (1, 79), (1, 80))] == [True, True, True, False]
 
 

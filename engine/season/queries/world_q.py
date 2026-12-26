@@ -3814,12 +3814,6 @@ def _march_acts_lately(w: World, band: str) -> tuple:
     return got
 
 
-def march_at_band(w: World, place: str, band: str):
-    """THE LATEST `march` ACT OF `band` IN THE LAST SEASON'S LENGTH OF DAYS NAMING `place` AS ITS SUBJECT, or `None` (`_march_acts_lately`'s scan)."""
-    TRACE.query("march_at_band", "resolver")
-    return next((a for a, subj in _march_acts_lately(w, band) if subj == place), None)
-
-
 def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Optional[str]:
     """THE LICENCE OF OCCUPATION (#453 §10.4 steps 8 and 11), the one reading `seize` (a Rung) and `raze` share:
     the faction of the exercised seat `via`, when it OCCUPIES the place `rid` (`world_q.occupies`, the one
@@ -3837,7 +3831,7 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
     after a won field the licence is unchanged; a territory's is `occupies` alone. An UNHELD town (`unheld=True`) has no holder to outnumber, so the seat's
     people there must be strictly more than EVERY other faction's `mustered` there (B21b.06, CP-T09-04 (a); HR-4's first residue: every mustered faction counts;
     its second, two armies arriving at one empty target, is a stated limit -- the licence goes to the one faction that outnumbers). B21b.04, the limit: "a won field" is a `field.won` in `w.log` within the last season's length of days whose causing
-    `march` named the place (`world_q.march_at_band`; an Event carries no payload, the act's `subject` is the field's rung), and the log takes a day's
+    `march` named the place (`_march_acts_lately`; an Event carries no payload, the act's `subject` is the field's rung), and the log takes a day's
     Events at the day's END (`loop/driver.py`), so it reads EARLIER days, never the day folding now -- which a `seize` of the same day precedes,
     RESOLVE before ENCOUNTER, so it could not have read it either. The seat's side is `seat_people_at` (the faction's members and the seat's sworn there), the
     holder's `mustered`; for a settlement held through a taken territory the territory is read too (either place licenses). THE WON FIELD IS READ BY DAY, over the season's end (v17 M.D7, `_march_acts_lately`); a seizure meets the plurality against defenders the win did not remove. Every decline is a `NO_CHANGE` at the effect, so the order of these tests is not observable; a caller adds its own declines (`seize`: the actor must be
@@ -7132,8 +7126,8 @@ def withdrawal_rung(w: World, target: str, pid: str, home: Optional[str], entera
 
 def withdrawals(w: World, p: Person) -> tuple:
     """THE PLACE `p` MAY WITHDRAW TO FROM A FIELD HIS SIDE LOST (S-R04.c4.05; findings R-S-R04c-4, -5; [ASSUMPTION; medium; Jordan to correct; revert: drop the term
-    in `questions_for`]): `(rung,)` when a `march` was `Won` in the last season's length of days on a field `target` above where he stands (`_march_acts_lately`, the one scan
-    `march_at_band` reads), by a seat of a faction not his that stands there still (`mustered`), and his faction held the field or is at war with the victor (he was
+    in `questions_for`]): `(rung,)` when a `march` was `Won` in the last season's length of days on a field `target` above where he stands (`_march_acts_lately`,
+    the one scan), by a seat of a faction not his that stands there still (`mustered`), and his faction held the field or is at war with the victor (he was
     of the beaten side); the rung is `withdrawal_rung`'s, `enterable`. Else `()`. THE BEATEN MAN'S OWN `move` IS THE RETREAT: the victor's march re-homes only a man
     its seat may muster (`state/gate.py::may_muster`, K-33/K-52, unchanged), so a rival's flight is his own act (`T-m`), formed on this as on any `Rung` he names.
     READ BY DAY, over the season's end (v17 M.D7, `_march_acts_lately`)."""
