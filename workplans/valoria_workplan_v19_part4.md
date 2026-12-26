@@ -81,7 +81,7 @@ Counting acts in one arm shows nothing.
   seasons and the Prince's schooling once. After: every card falls between three and nine times. Control: the same
   seeds on the unchanged tree; and the same seed twice gives the same draws.
 - **Owns.** `loop/matter.py::draw_cards` (the card is drawn before its place), `::_recently_fallen`; one new value
-  `card_rest_seasons` in `data/fixtures.py`; `data/tensions.py::PLACE_FINDERS` (foreign roots left out of every kind
+  `card_rest_seasons` in `data/fixtures.py`; `PLACE_FINDERS` in `loop/matter.py` (foreign roots left out of every kind
   of place except `seat`).
 - **Waits for.** Nothing.
 - **Wrong if.** Any card falls more than once in four seasons on average; or a season with an eligible card in every
@@ -98,10 +98,10 @@ Counting acts in one arm shows nothing.
   eligible; without the traveller it is not. One harbour takes half its grain and salt this season and all of it the
   next. The envoy, and nobody else, holds the paper and knows it. Each beside the same season without the card. Then
   B7's first reading, crowds only, with and without the four rows that take food.
-- **Owns.** `data/tensions.py`: `PLACE_CONDITIONS`, `CONDITIONS` (winter; spring or autumn; a guest from a sick
-  place) and the effects `site_share`, `paper_to` and `landings_short`; `loop/matter.py`, the part that applies a
-  card's effect; `queries/world_q.py::produce_input`; `deck/weather.yaml`, `deck/sickness.yaml`, `deck/tear.yaml`,
-  `deck/outside.yaml`; one row of `write_matrix.yaml` (a card may make a document); `rosters.yaml: tension_effects`.
+- **Owns.** `PLACE_CONDITIONS` in `loop/matter.py` and `CONDITIONS` in `data/tensions.py` (winter; spring or autumn; a
+  guest from a sick place), and the effects `site_share`, `paper_to` and `landings_short`; `loop/matter.py`, the part that applies a
+  card's effect; `queries/world_q.py::produce_input`; `deck/weather.yaml`, `deck/sickness.yaml`, and two new files
+  beside them for the torn-ground and foreign cards (`deck/tear.yaml`, `deck/outside.yaml`); one row of `write_matrix.yaml` (a card may make a document); `rosters.yaml: tension_effects`.
 - **Waits for.** DRAW (same file); FIELDS (its storm rule and item 3 change one function, and the cards that take food
   are not loaded until the harvest is found).
 - **Wrong if.** The fever reaches a third of households in ten years; fields average under 900 with only crowds

@@ -285,4 +285,6 @@ arrest; five seasons' rest for a fallen card; the persons or places written in f
 nobody; the armies each power starts with; the ages and names drafted for the cast.
 
 **The grain levy.** The critic asked where the rule came from that a lord needs a council's leave to take grain, which
-no council ever gives. The trace and its consequence for card LEVY are in part 3.
+no council ever gives. It came from a plan's assumption, marked in the code for you to correct; no ruling of yours
+asks for it (part 3, section 3). Card LEVY lets a lord take from their own towns without leave. If you would rather
+every levy were voted by a council, that is the other road, and it makes a different game: say so before wave 2.

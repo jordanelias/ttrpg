@@ -102,7 +102,7 @@ told; the accuser speaks; a judge rules; the sentence fits the charge and is car
   nobody was arrested. Then the chain by hand in world 0: a wounding seen by a third person; that person opens a case;
   the court is called; all three attend; the bringer speaks; the ruling is custody; an officer takes the person.
   Control: the unchanged tree; and the same world with the summons row removed.
-- **Owns.** `loop/effects_information.py::_eff_determine`, `::_disposal`, `::_reslot`; `loop/calendar.py` (a case is
+- **Owns.** `loop/effects_information.py::_eff_determine`, `::_disposal`; `loop/calendar.py::_reslot` (a case is
   matched to its court when the court is called); in `queries/world_q.py`: `hearings_before`, `docket_holds`,
   `called_to`, `sittings_before`, `open_slots`, `matters_awaiting` (a judge may call a court over the ground they
   judge, not only where their seat stands), `custody_seat`, `carried_row`; `state/gate.py::may_determine`;
@@ -258,15 +258,24 @@ something to do about it, and does.**
   acting: the duchies' grain, today 1,040 falling to 988, 839 and 619 with nothing refilling it. After: some levy is
   taken in every world, a lord's store rises when he takes, and a risen town can be shown to shut that door. Control:
   the same worlds with the changed condition restored.
-- **Owns.** `loop/effects_governance.py::_eff_requisition`; `loop/predicates.py::_req_requisition`; in
-  `queries/world_q.py`: `consented`, `confirming_resolutions`, `rungs_lacking`, `seat_treasury`; the `requisition`
-  row of `verb_table.yaml` and its stake; `decision/options.py::_derive_operand`, `::_from_shortfall_about` (a levy is
+- **Owns.** `loop/effects_governance.py::_eff_requisition`; `rosters.yaml: consent_acts`; in
+  `queries/world_q.py`: `consented`, `needs_count`, `confirming_resolutions`, `rungs_lacking`, `seat_treasury`; the
+  `requisition` row of `verb_table.yaml`, its `licence` conjunct and its stake; `decision/options.py::_derive_operand`, `::_from_shortfall_about` (a levy is
   netted against newer news and against what others have taken).
 - **Waits for.** HEADCOUNT.
 - **Wrong if.** Lords empty their own towns (a town levied goes hungry in more than one case in four); no levy is ever
   refused; or a successor cannot use leave given to the seat.
-- **Rests on.** The critic's change 4 and its first gap; A7 as corrected; section 3.
+- **What changes.** (1) A levy by the holder of a land, on a town or store of that land, needs no leave. The
+  requirement of a council's count stays where it was first meant: for giving land away, and for a levy on land that
+  another lord holds. (2) Leave, where still needed, belongs to the seat and not the person, so a successor may use
+  it. (3) The odds of a levy that is allowed are found again: today it fails about two times in three whether a third
+  or the whole of a store is asked. (4) A refused levy says what was short.
+- **Rests on.** The critic's change 4 and its first gap; A7 as corrected; section 3 below; B4 (a town's remedy is
+  "take nothing from us for a year", which supposes its lord can take); ruling A-116 (a lord requisitions on what he
+  has last been told a granary holds).
 - **Rows.** `CRT-009`, `CRT-032`, `FOOD-030`, `FOOD-018`, `WAR-132`, `CHO-005`. **Moves:** yes.
+- **For Jordan to correct.** Whether a lord should need anyone's leave to take from their own towns (as planned:
+  no); the odds of a levy.
 
 ### SUPPLY · track: stores, after LEVY · M
 - **Notice.** An empty store does not stop an army setting out. It stops it staying: abroad it eats from its lord's
@@ -495,4 +504,37 @@ something to do about it, and does.**
 
 ## 3. Why a lord's levy needs the leave of a council that never sits
 
-*(Filled from the trace; see the commit that adds it.)*
+The critic asked the planner to trace this before choosing. Read in the code on `main` at `303638db`.
+
+**What the code requires.** The act is `requisition`. The last of its conditions, called `licence`, asks that the
+actor hold a council's resolution naming the place levied (`verb_table.yaml`, the `requisition` row;
+`queries/world_q.py::consented`). The places that need such a count are listed in `rosters.yaml: consent_acts`:
+every settlement, territory, province, duchy and the realm. So every levy on any town needs one. A refusal on it is
+`requisition.unlicensed`, which is what all 50 refusals were.
+
+**Why no council gives it.** Three things, each enough alone. A count that the actor's own determination made through
+the same seat is no licence ("one body names, another confirms"), and a resolution the actor determined himself never
+counts, "so no council licenses the man who sat it"; yet the lord refused is prompted to call his own council, which
+cannot grant it (`queries/world_q.py::matters_awaiting`; row `CRT-009`). Nobody can hear the King's own request
+(`CRT-005`). And a court called today mostly sits with nothing before it (`CRT-010`).
+
+**Whether a ruling asks for it. None found does.** The requirement came in with workplan v12, item B24a.01, from a
+planning row called CR-58. Every place it is written marks it as a builder's assumption for Jordan to correct, with
+the way to undo it: the roster's note says "THE LIST IS CONTENT (Jordan's)... the row is drafted for his correction...
+[ASSUMPTION; medium; Jordan to correct; revert: `rung_kinds: []`]", and the verb row says "[ASSUMPTION; medium; Jordan
+to correct; revert: drop the conjunct and its key]". The planning note behind it says the plan "rules a cession of
+land and a requisition only", which is a plan's choice and not a ruling of Jordan's. His one answer that touches a
+levy, A-116 of 12 November, is about how a lord learns what a town's granary holds "so he can requisition it", and
+supposes that he can. On 26 December the coordinator decided, for a Church head of state, that no levy is raised by
+leave. The sixty-five unrecorded rulings hold nothing on levies or consent.
+
+**So the plan treats it as an assumption that did not work**, not as a ruling to be kept. Card LEVY removes the need
+for leave where a lord takes from land they hold, keeps it for giving land away and for taking from another lord's
+land, and leaves the towns their own answers: the plea "take nothing from us for a year", a paper of immunity, and
+refusal. That is the smaller change and the one the other decisions already assume. The other road, making councils
+sit and letting a body other than the lord's own grant the count, would give a realm in which every tax is voted; it
+is a different game, and it is named in part 1, section 6 for Jordan.
+
+*How far this was checked.* The three code sites and the two notes were opened and read. The ledgers were searched by
+word for a ruling on levies and consent, and the November answers and the unrecorded rulings were read for it; a
+ruling worded in some other way could have been missed. No season was run for this trace: the 50 refusals are V1's.
