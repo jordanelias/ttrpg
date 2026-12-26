@@ -1312,7 +1312,7 @@ def may_declare(w: "World", person: Optional[str], faction: Optional[str]) -> bo
     """MAY `person` DECLARE WAR FOR `faction`? (WAR/1, v18; `10_decisions.md` V6, approved for now by Jordan.) `faction` is the Proposition id. War is
     the act of the faction's head: he sits in its `head_seat` (HEAD_SEAT; he need be no member, as in `may_admit`: a Duchess who inherits the throne
     heads the Crown), is not in custody, and SOME seat of the faction can wage the war (`may_wage` of whoever holds it), which need not be his: the
-    Confessor musters nobody and the Church's judges do; his declaration is a call, and the war stands when one of them commits (`world_q.at_war`, A-20). A faction with no head seat authored keeps the older
+    Confessor musters nobody and the Church's judges do; his declaration is a call, and the war stands when a muster-holder of either party commits (`world_q.at_war`, A-20). A faction with no head seat authored keeps the older
     rule: any live member of it who `may_wage` (Altonia's one muster-holder; the Guilds, Schoenland and an emerged party hold no such seat)."""
     head = HEAD_SEAT.get(FACTION_BY_PROP.get(faction))
     if head is None:

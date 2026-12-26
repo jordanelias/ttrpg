@@ -7212,7 +7212,8 @@ def at_war(w: World, a: str, b: str) -> bool:
     owner, exactly as a faction's own membership commits close -- and a second wager's commit
     keeps the war alive after the first's release. B21b.11 (CP-T09-02 (a)): and the Proposition was minted by a `declare` -- the creating Event's causing act
     (`_creating_act`, `causing_act` of the first Event naming it) is a `declare`, the second conjunct beside `may_wage`. WAR/1 (v18), A-20: a head who musters nobody (the Confessor) declares and no war stands
-    until a holder of a muster seat of either party, a member of it, commits to it (the membership conjunct is B21.62's, narrower than A-20's words). The commit the declaration itself opened counts where its owner `may_wage` for his own party,
+    until a holder of a muster seat of either party, a member of it, commits to it (the membership conjunct is B21.62's, narrower than A-20's words).
+    A-20 is Jordan's ruling and overrides the provisional `10_decisions.md` V6 where V6 would have the Confessor's word alone make a war. The commit the declaration itself opened counts where its owner `may_wage` for his own party,
     member or not (a Duchess who inherits the throne declares for the Crown and is no member of it).
 
     ⚠ A WAR UTTERED AND COMMITTED TO BY HAND IS NO WAR (B21b.11): `_eff_utter` (generic over `mood`) and `_eff_commit` still mint such a chain through the real
@@ -7241,9 +7242,9 @@ def at_war(w: World, a: str, b: str) -> bool:
 def war_called(w: World, person: str, own: str, target: str) -> bool:
     """WAR/1 (v18): IS `person` STILL COMMITTED TO A CALL FOR WAR BY `own` ON `target` -- a live `commit` of his, as declarer or since, to a WAR Proposition of those
     two that a `declare` made? A call nobody who musters has answered is no war (`at_war`), and is not made a second time."""
-    mine = {t.object for t in w.persons[person].tenures if t.kind == "commit" and t.live} if person in w.persons else set()
-    return any(p.id in mine and p.mood == WAR_MOOD and (p.subject, p.value) == (own, target)
-               and getattr(_creating_act(w, p.id), "verb", None) == "declare" for p in w.propositions.values())
+    mine = w.persons[person].tenures if person in w.persons else ()
+    return any(t.kind == "commit" and t.live and (p := w.propositions.get(t.object)) is not None and p.mood == WAR_MOOD
+               and (p.subject, p.value) == (own, target) and minting_verb(w, p.id) == "declare" for t in mine)
 
 
 def side_in(w: World, p: Person, W: str) -> Optional[str]:
@@ -10922,12 +10923,14 @@ def _war_side(p) -> str:
 
 def _call_only(rd: _StrifeReading, a, who: str, faction: str) -> bool:
     """WAR/1 (A-20): WAS THIS DECLARATION ONLY A CALL -- made through a seat whose grant musters nobody, by a man who musters nobody now? The grant is the holder's own
-    `Tenure.granted_acts` on the seat he acted through, open or closed; a declarer since dead left no Tenure, and the authored seat row answers. A hand-built act naming
-    no seat is read as a declaration, as before."""
+    `Tenure.granted_acts` on the seat he acted through, open or closed; a declarer since dead left no Tenure, and the authored seat row answers (a founded seat has
+    none and grants no `confer`, so a declaration through it was admitted by `dispatch`: no call). A hand-built act naming no seat is read as a declaration, as before."""
     if a is None or a.via not in rd.w.offices or may_wage(rd.w, who, faction):
         return False
     grants = [t.granted_acts for t in rd.tenures.values() if t.kind == "hold" and t.object == a.via and t.subject == who]
-    grants = grants or [(SEAT_ROW_BY_ID.get(a.via) or {}).get("remit_acts", ())]
+    if not grants:
+        row = SEAT_ROW_BY_ID.get(a.via)
+        return row is not None and MUSTER_ACT not in row.get("remit_acts", ())
     return not any(MUSTER_ACT in g for g in grants)
 
 
