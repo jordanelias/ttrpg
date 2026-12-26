@@ -2145,8 +2145,12 @@ def age_of(w: World, pid: str) -> int:
 
 def home_settlement(w: World, pid: str) -> Optional[str]:
     """R04.c2d B37.02: THE SETTLEMENT `pid` STANDS IN -- the first rung of kind `HUNGER_KIND` on the walk up from his own live `contain` rung, or `None` when he has none."""
-    home = containing_rung_of(w.persons[pid])
-    return next((r for r in ancestry(w, home) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND), None) if home is not None else None
+    return settlement_over(w, containing_rung_of(w.persons[pid]))
+
+
+def settlement_over(w: World, rung: Optional[str]) -> Optional[str]:
+    """The settlement `rung` is in: the first rung of kind `HUNGER_KIND` on the walk up from it, or `None`."""
+    return next((r for r in ancestry(w, rung) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND), None) if rung is not None else None
 
 
 def body_hazard(w: World, pid: str, draw: Optional[dict] = None) -> float:
@@ -3034,7 +3038,7 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
 
     ⚠ A DERIVED QUERY, OWNED BY NOBODY (T-a): it writes no World store and appends no Event, and reuses
     `demanded` and `delivered`, so the band cannot disagree with the draw that runs (§8). THE LOOP READS IT
-    THROUGH `body_hazard` and `spell_terms` (R04.c2d B37.02, one call per person, each with its own `subsistence_draw`) and, once a season per settlement, `loop/matter.py::_hardship_crossings` (v17 HARDSHIP/1). ID-13 (a Query nobody calls) WAS WAIVED: REM-51, its first game caller, is CUT (AM-A-03), so its
+    THROUGH `body_hazard` and `spell_terms` (R04.c2d B37.02, one call per person, each with its own `subsistence_draw`) and, once a season per settlement, `loop/matter.py::_hardship_crossings` (v17 HARDSHIP/1) and its growth block (FEED/1). ID-13 (a Query nobody calls) WAS WAIVED: REM-51, its first game caller, is CUT (AM-A-03), so its
     other reader is `harness/populated.py::census` until CP-T10-05's `illness_by_hunger` lands (CP-T10-03 reads
     its `cover` in a falsifier; CP-T08-06's `unrest` shares this band method, AM-E-17, and does not call it),
     and `tests/test_hunger.py` is what catches a wrong band. The floors are an injected, swept assumption
@@ -6895,7 +6899,7 @@ def requisitionable(w: World, rung_id: str, stores: Optional[dict] = None) -> bo
     correct]): it holds a positive amount of the matter a computed requisition carries, and at least
     that amount -- `held > 0 and held >= amount`, the kind and amount the fixtures' (`default_store_kind`,
     `default_transfer_amount`, H-121 / H-94), which is what `decision/options.py::_derive_operand` puts on
-    a classed `requisition` whose asker holds no shortfall claim about the taking rung (v17 OFFER/1; with one, it asks the shortfall, capped at the stock he believes). THE ONE OWNER OF THE STOCKED TEST: `larders_in_purview` asks it of every named
+    a classed `requisition` whose asker holds no shortfall claim about the taking rung (v17 OFFER/1; with news of the taking rung's coming need, it asks that, capped at the stock he believes). THE ONE OWNER OF THE STOCKED TEST: `larders_in_purview` asks it of every named
     rung, and `loop/matter.py`'s stock report asks it before and after MATTER's writes to a rung, so the
     larder a seat is offered and the crossing that tells the seat of it are one predicate.
     `stores` is the rung's stores to read, by default its own (`Rung.stores`); MATTER passes the level its
@@ -6968,7 +6972,7 @@ def larders_in_purview(w: World, p: Person, named: Optional[frozenset] = None) -
     the World's level, `purview_reaches` still asked. `questions_for` carries `added` as the question's own occasion (`need:<first>` where his ledger raised none), so the offer needs no claim to form on.
     ⚠ THE STAMP'S AMOUNT AND KIND are the fixtures' (`default_store_kind`, `default_transfer_amount`, H-94 /
     H-121): a claim the question is about does not re-aim `requisition`'s classed referent. The ACT's kind is the same; its amount is the taking rung's known
-    shortfall where the asker holds one (v17 OFFER/1, `_derive_operand`), capped at the stock he believes, else the fixtures'. ⚠ PURVIEW IS ASKED LAST, only of a
+    shortfall where his news shows one (FEED/1, `_derive_operand`), capped at the stock he believes, else the fixtures'. ⚠ PURVIEW IS ASKED LAST, only of a
     named, stocked rung: `purview_reaches` walks `w.tenures` for its oblige clause when the seat's own
     ground does not reach (the gate's walk, not a new one here). `()` for a person granted no such
     act, which is nearly everyone, so nothing else is read for him. REVERT: drop the term in

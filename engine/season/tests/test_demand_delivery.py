@@ -625,14 +625,14 @@ def test_build_leaves_no_zero_key_in_the_payer_stores():
 # ======================================================================================
 
 def test_feed1_a_levy_asks_next_seasons_need_before_the_store_is_empty():
-    """By his own news of the seat's store: what went out last season, plus what it already failed to give, less what it holds -- through the real formation path."""
+    """By his own news of the seat's store: the most a season of the past year wanted of it, less what it holds -- through the real formation path."""
     w = _reeve_world()
     _tell(w, S.GRANARY, 500)
     seat, ledger = w.offices[S.REEVE_SEAT].rung, w.persons[S.REEVE].ledger
     unit = [w.fixtures.get("default_transfer_amount")]
 
-    def news(predicate, value, when):
-        ledger.append(Claim(f"c_{predicate}_{when}", S.REEVE, seat, predicate, value, when, "firsthand", 100, "own"))
+    def news(predicate, value, when, chain=()):
+        ledger.append(Claim(f"c_{predicate}_{when}_{len(ledger)}", S.REEVE, seat, predicate, value, when, "firsthand", 100, "own", 0, chain=chain))
 
     def asks():
         return [a.payload["amount"] for a in _requisitions(w)]
@@ -642,10 +642,24 @@ def test_feed1_a_levy_asks_next_seasons_need_before_the_store_is_empty():
     assert asks() == unit, "it holds 230 and 170 went out: next season is covered"
     news("stores:grain", 60, 2)
     assert asks() == [110], "170 went out and 60 is left: the levy asks the 110 it will be short, with no dearth yet"
+    news("stores:grain", 500, 2, chain=("p_gossip",))
+    assert asks() == [110], "what he was told does not outrank his own report of that season"
     news("stores:grain", 0, 3)
-    news("shortfall:grain", 37, 3)
-    assert asks() == [97], "60 went out and 37 more was wanted"
+    news("shortfall:grain", 137, 3)
+    assert asks() == [197], "the 60 it held and the 137 more that was wanted"
     news("stores:grain", 0, 4)
-    assert asks() == [37], "empty and silent since: what it last failed to give"
+    assert asks() == [197], "a levy brought in and eaten shows in no fall: he still asks the year's worst season"
     news("stores:grain", 300, 5)
-    assert asks() == unit, "refilled after that dearth: the old shortfall is no need"
+    assert asks() == unit, "it holds more than any season of the year asked of it"
+    news("stores:grain", 0, 6)
+    assert asks() == [300], "the season it drained from 300"
+
+
+def test_feed1_a_dry_season_hidden_by_its_own_harvest_is_still_counted():
+    """The seat's store held 38, was eaten dry with 20 unmet, and the harvest put 38 back in the same season: the want was 58, not 0 + 20."""
+    w = _reeve_world()
+    _tell(w, S.GRANARY, 500)
+    seat, ledger = w.offices[S.REEVE_SEAT].rung, w.persons[S.REEVE].ledger
+    for i, (predicate, value, when) in enumerate((("stores:grain", 38, 0), ("shortfall:grain", 20, 1), ("stores:grain", 38, 1))):
+        ledger.append(Claim(f"c_dry_{i}", S.REEVE, seat, predicate, value, when, "firsthand", 100, "own"))
+    assert [a.payload["amount"] for a in _requisitions(w)] == [20]

@@ -54,8 +54,8 @@ from engine.substrate import composition
 TERM_LAPSED = "duty.lapsed"
 #: The two kinds a matured term's close can carry (a seat's `hold` keeps `tenure.closed`, any other edge closes as `duty.lapsed`): the one owner for the instruments that read a close as a term's end.
 TERM_CLOSE_KINDS = (TENURE_CLOSED, TERM_LAPSED)
-# FEED/1: the `world_q.hunger` bands at which a town's crowds do not grow (the two in which its stores will not see the season through, or nearly).
-NO_GROWTH_BANDS = ("starving", "hungry")
+# FEED/1: the `world_q.hunger` bands at which a town's crowds do not grow: unfed, or holding under the lowest floor of seasons of food.
+NO_GROWTH_BANDS = (world_q.HUNGER_STARVING, world_q.HUNGER_FLOOR_BANDS[0])
 SUBSIST = "settlements.subsist"
 PRODUCE = "settlements.produce"
 #: v12 B12b.08 (`16_PESSIMIST_WR_A` edit 3): the road's draw, `settlements.exposure`, a `step_call` MATTER's travel pass calls from B12b.11 (behind `road_hazard`).
@@ -1112,21 +1112,21 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # B12b.40: `World._subsistence_shortfall` is NOT cleared here. It holds the LAST barrier's record until `subsist_input` has read it (`short_before`, the crossing test)
     # and is overwritten below with this pass's; nothing between reads it.
     floors_body = (w.fixtures.get("band_floors") or {}).get("body", {})
-    # FEED/1: THE TOWNS TOO HUNGRY TO GROW, read before this season's eating writes a larder (after it, and before the yield, every store is at its yearly lowest).
+    # FEED/1: THE TOWNS TOO HUNGRY TO GROW, read before this season's eating writes a larder (after it, and before the yield, every store is at the season's low).
     growth = w.fixtures.get("growth_rate")
     if not (isinstance(growth, (int, float)) and 0 <= growth < float("inf")):     # `not ... <=`: a NaN or negative rate is refused, not read as 0
         raise ValueError(f"growth_rate {growth!r} is not a finite non-negative rate (H-49)")
-    lean_towns = set()
+    hungry_homes = set()
     if growth:
         fed_now, bands = world_q.subsistence_draw(w), {}
         for home in set(world_q.residence_of(w).values()):
-            town = next((r for r in ancestry(w, home) if r in w.rungs and w.rungs[r].kind == world_q.HUNGER_KIND), None)
+            town = world_q.settlement_over(w, home)
             if town is None:
                 continue
             if town not in bands:
                 bands[town] = world_q.hunger(w, town, fed_now)[0]
             if bands[town] in NO_GROWTH_BANDS:
-                lean_towns.add(home)
+                hungry_homes.add(home)
     # ⚠ PLAN POSITION `19d`: THE ARITHMETIC ABOVE LIVES IN ONE OWNER, `settlements.larder_draw`, which
     # `settlements.subsist` runs (E2, below); this pass derives its writes from that outcome.
     # `demanded`/`delivered` need the same arithmetic, and a second copy would let MATTER feed a
@@ -1320,7 +1320,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
 
     # -- CROWDS GROW, HEAD BY HEAD (B12b.38 as card FEED/1 re-forms it; closes CR-08's rising half) ----------
     # `growth_rate` 0 is THE CONTROL: no draw, no write. Otherwise a cohort at full body (`condition_scale`), housed (`residence_of`), fed in full this season (not in
-    # `short_by_person`, not among `sub.falls`), whose town did not read hungry or starving as this barrier found its larders (`lean_towns`), draws each of its heads at
+    # `short_by_person`, not among `sub.falls`), whose town did not read hungry or starving as this barrier found its larders (`hungry_homes`), draws each of its heads at
     # `growth_rate` a year, one keyed stream per cohort (`(world_seed, tick, pid, "growth")`), and gains what the draw gives up to the room in its home (`population` under
     # `capacity`, the bound `migrate`'s `has_room` reads). `Person.weight` is the one field written; the count of persons is not touched. The write is MATTER's, beside the
     # falling thinning above (`write_matrix.yaml`'s `(Person, weight)` is `[MAT, CEN]`); CENSUS writes no clock (`holonic` §29). The population is read afresh per cohort,
@@ -1335,7 +1335,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             home = homes.get(pid)
             if not person.is_cohort or home is None or person.body < scale_:
                 continue
-            if pid in short_by_person or pid in fell_pids or home in lean_towns:
+            if pid in short_by_person or pid in fell_pids or home in hungry_homes:
                 continue
             room = world_q.capacity(w, home) - world_q.population(w, home, homes)
             if room <= 0:

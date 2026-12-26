@@ -31,6 +31,7 @@ THE FALSIFIERS, each with the failure it would show:
 
 from __future__ import annotations
 
+import dataclasses
 import math
 
 import pytest
@@ -533,10 +534,18 @@ def test_no_rise_in_a_short_or_hungry_town():
     fed = _growing(SURE, 3, 99, body_step=0)
     assert _run(fed, 1) == [6], "the control: the same cohort in a fed town rose"
     # A CROWD THAT STARVES TO DEATH THIS BARRIER IS GONE BEFORE GROWTH IS DRAWN
+    # -- and a second crowd that grows in the same barrier must still be able to count who lives where
     dying = _growing(SURE, 3, 99, stores={}, hunger_severity_draw=False)
     dying.persons[scarce.POPULACE].body = 1
+    other = dataclasses.replace(dying.persons[scarce.POPULACE], id="p_other_crowd", body=dying.fixtures.get("condition_scale"), tenures=[], ledger=[])
+    dying.persons[other.id] = other
+    dying.add_tenure(Tenure("t_other_home", other.id, scarce.GRANARY, "reside", 0))
+    dying.rungs[scarce.GRANARY].stores = dict(FED)
+    dying.sites["s_other_dwelling"] = Site("s_other_dwelling", scarce.GRANARY, "dwelling", condition=dying.fixtures.get("condition_scale"))
+    for i in range(20):
+        dying.sites[f"s_other_{i}"] = Site(f"s_other_{i}", scarce.GRANARY, "dwelling", condition=dying.fixtures.get("condition_scale"))
     SeasonDriver(dying).season(P.NOCHOOSE, question=None, contest_max_depth=dying.fixtures.get("contest_max_depth"))
-    assert scarce.POPULACE not in dying.persons and not _rises(dying)
+    assert scarce.POPULACE not in dying.persons and [c.subject for e in _rises(dying) for c in e.changes] == [other.id]
 
 
 def test_a_starved_cohort_thins_then_regrows_once_it_is_fed_and_whole():

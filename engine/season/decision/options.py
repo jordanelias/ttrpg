@@ -31,7 +31,7 @@ from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
-from ..data.rosters import (
+from ..data.rosters import (SEASONS_OF_YEAR,
     CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, ERRAND_SEP, OCCASION_ANSWERS, OCCASION_COHORT_NARROWS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS,
     FACTION_BY_PROP, refusable, refusing_pole, require_member,
 )
@@ -1819,26 +1819,33 @@ def _newest_stores(p: Person, rung) -> dict:
 
 
 def _coming_need(p: Person, rung, kind: str) -> Optional[int]:
-    """WHAT `p`'S OWN NEWS SAYS `rung` WILL BE SHORT OF `kind` NEXT SEASON (card FEED/1): what went out of it last season (the fall between his two newest seasons'
-    `stores:<kind>` claims, per season between them), plus what it already failed to give (his newest `shortfall:<kind>` claim, where no newer stock claim shows it
-    holding any), less what his newest claim says it holds. `None` where that is nothing or less, and where he holds no news. His ledger and nothing else.
-    [ASSUMPTION; medium; Jordan to correct; revert: ask the newest shortfall alone] LIMIT: what was carried in between the two claims hides that much of the draw."""
-    seen: dict = {}                                 # season -> (claim order within it, units)
+    """WHAT `p`'S OWN NEWS SAYS `rung` WILL BE SHORT OF `kind` NEXT SEASON (card FEED/1): THE MOST that was wanted of it in any season of the past year he has news of, less what
+    it holds now. A season's want is what went out of it (the fall between two seasons' `stores:<kind>` claims, per season between them) -- or, where he holds a
+    `shortfall:<kind>` claim of that season, all it held before (it ran dry) -- plus that shortfall. The most, not the last: grain carried in and eaten between two claims shows
+    in no fall. Empty, with no want read in the year, it is what it last failed to give. His own report of a season outranks what he was told of it. `None` where the need is
+    nothing or less, and where he holds no news. His ledger and nothing else. [ASSUMPTION; medium; Jordan to correct; revert: ask the newest shortfall alone]"""
+    stock: dict = {}                                # season -> (rank among that season's claims, units)
+    short: dict = {}
     for i, c in enumerate(p.ledger):
-        if c.subject == rung and c.predicate == f"{STOCK_PREDICATE}:{kind}" and isinstance(c.value, int) and not isinstance(c.value, bool):
-            if c.when not in seen or (c.lap, i) > seen[c.when][0]:
-                seen[c.when] = ((c.lap, i), c.value)
-    held = fall = 0
-    seasons = sorted(seen)
-    if seasons:
-        held = seen[seasons[-1]][1]
-        if len(seasons) > 1:
-            fall = max(0, seen[seasons[-2]][1] - held) // (seasons[-1] - seasons[-2])
-    short = _from_shortfall_about(p, rung, "amount", only=kind)
-    if short is not None and held > 0 and max(c.when for c in p.ledger if c.subject == rung and c.predicate == f"{SHORTFALL_PREDICATE}:{kind}") < seasons[-1]:
-        short = None                                # the store was refilled after that dearth
-    need = fall + (short or 0) - held
-    return need if need > 0 else None
+        stem, sep, k = str(c.predicate).partition(":")
+        if c.subject != rung or k != kind or stem not in (STOCK_PREDICATE, SHORTFALL_PREDICATE) or not isinstance(c.value, int) or isinstance(c.value, bool):
+            continue
+        said, rank = stock if stem == STOCK_PREDICATE else short, (not c.chain, c.lap, i)
+        if c.when not in said or rank > said[c.when][0]:
+            said[c.when] = (rank, c.value)
+    if not stock and not short:
+        return None
+    seasons = sorted(stock)
+    held = stock[seasons[-1]][1] if seasons else 0
+    want = {s: v for s, (_rank, v) in short.items()}
+    for a, b in zip(seasons, seasons[1:]):
+        was, now = stock[a][1], stock[b][1]
+        want[b] = want.get(b, 0) + (was if b in short else max(0, was - now)) // (b - a)
+    year_ago = max([*stock, *short]) - len(SEASONS_OF_YEAR)
+    most = max((v for s, v in want.items() if s > year_ago), default=0)
+    if not most and not held and short:
+        most = short[max(short)][1]
+    return most - held if most > held else None
 
 
 def _stock_kinds(p: Person, name: str, frm, to, fx: "Fixtures"):

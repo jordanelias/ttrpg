@@ -1647,7 +1647,7 @@ DEFAULT_FIXTURES = Fixtures(
     # B12c.13 (`14_VERBS_MATERIAL_B` §4): THE TABLE ALSO CARRIES A ROW OF `graded_tasks` THAT WEIGHS A STORE TAKEN, keyed by its VERB (`requisition`): the size of ONE THIRD of the stock the asker knows the larder
     # holds (`world_q.stock_thirds_asked`; `sigma.py::_stakes_term`). `0.1` DRAFTED (card FEED/1; was 0.5, as B12c.13 wrote it): a lord now asks for a season's need, one to three thirds, and at 0.5
     # a levy with a pool of 11 failed 51 to 66 in 100; at 0.1 it fails 46 to 49. [ASSUMPTION; medium; Jordan to correct; revert: 0.5] Not a Tenure kind, so the load check below holds a verb
-    # key to `rosters.yaml: graded_tasks` and every Tenure kind to a size. Swept with the rest of the table under `H-428` (0 the control / 0.5x / 1x / 2x of 0.5).
+    # key to `rosters.yaml: graded_tasks` and every Tenure kind to a size. Swept with the rest of the table under `H-428` (0 the control / 0.5x / 1x / 2x).
     # v16 R04.c3 B98.02: T4's FIRST VALUES SHIP AT 1x (`oblige` 0, `detain` 0.5, `ban` 1.0, every other kind 0): 0.5x, 1x and 2x each read T4's falsifier false (an act opening
     # `ban` composes a larger obstacle than one opening `detain`, larger than one opening `oblige`) and change a band at the grid's two lowest pools, so the source's own 1x is kept
     # (CAL §3 step 2, U4). `determine` PROCEEDS (B24p.99) and its sitting reads no host obstacle term, so the docketed-row half of T4 has no reader: the size reaches `arrest`,
