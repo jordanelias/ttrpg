@@ -22,6 +22,7 @@ of the act it prices, subject by subject.
 from __future__ import annotations
 
 import dataclasses
+import json
 import os
 import re
 import subprocess
@@ -37,6 +38,7 @@ from ..decision import options as O
 from ..decision.choose import _payload_of, _writing_bands
 from ..harness import populated as POP
 from ..harness import probes as P
+from ..harness.play_surface import creation_lines, serve
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..queries.person_q import CAPABILITY_CLAIM
 from ..state.ids import draw_factory
@@ -752,3 +754,89 @@ def test_a_court_he_is_called_to_is_on_his_calendar_from_the_day_he_hears_and_st
     assert [[why for why, _ in reasons] for *_, reasons in got] == [[SEASON], [], [BEGINS], [], []]
     held = {c.id for c in w.persons[DUKE].ledger}
     assert all(r["claim"] in held for _d, cal, *_ in got for r in cal if r["what"] == "sitting"), "a claim of his says so"
+
+
+# -- v17 SEAT/1: what became of what he chose --------------------------------------------------------------------
+
+KING = "p_npc_020"
+#: One done at a meeting, one the rules turn away, one long work: the three picks of the scripted seat.
+CHOSEN = (("confer", "off_knight_of_the_peace"), ("surrender", "terr_T14"), ("found", "works_hearth_auerheim"))
+
+
+class _Seat:
+    """A scripted client on `serve`'s two pipes: it reads each line written and keeps the line it will be asked for. It picks `CHOSEN` at the first
+    deliberation, leaves the plan standing after, and asks to be stopped at every opening."""
+
+    def __init__(self):
+        self.seen: list = []
+        self.reply = None
+
+    def write(self, text):
+        msg = json.loads(text)
+        self.seen.append(msg)
+        if "approach" in msg:
+            self.reply = {"answer": None}
+        elif "runs_on" in msg:
+            self.reply = {"halt": True}
+        elif "deliberation" in msg:
+            self.reply = {"halt": True}
+            if msg["deliberation"] == 1:
+                at = {(r["candidate"]["verb"], r["candidate"]["subject"]): r["index"] for r in reversed(msg["offer"]["rows"])}
+                self.reply["pick"] = [at[k] for k in CHOSEN]
+
+    def flush(self):
+        pass
+
+    def readline(self):
+        return json.dumps(self.reply) + "\n"
+
+    def deliberations(self):
+        return [m for m in self.seen if "deliberation" in m]
+
+
+@pytest.fixture(scope="module")
+def seat_run():
+    """The King on the pipe for one season at seed 0."""
+    client = _Seat()
+    assert serve(0, 1, [KING], rin=client, wout=client) is not None
+    return client
+
+
+def test_a_scripted_seat_reads_what_became_of_all_three_picks(seat_run):
+    first, second = seat_run.deliberations()[:2]
+    assert first["fates"] == []
+    fates = {(f["verb"], f["about"][0]): f for f in second["fates"]}
+    ran, refused, waits = (fates[k] for k in CHOSEN)
+    assert ran["fate"] == "ran" and ran["why"]["outcomes"], ran
+    assert refused["fate"] == "refused" and refused["why"]["outcomes"][0]["kind"] == "surrender.refused", refused
+    assert waits["fate"] == "waited" and waits["why"]["reason"] == "under_way", waits
+    told = [(f["verb"], f["about"][0]) for m in seat_run.deliberations()[1:] for f in m["fates"] if f["fate"] != "waited"]
+    assert len(told) == len(set(told)), "a thing that is over is told once"
+    end = seat_run.seen[-1]
+    assert end["end"] is True
+    settled = set(told) | {(f["verb"], f["about"][0]) for f in end["fates"][KING]}
+    assert set(CHOSEN) <= settled, "a pick made and never accounted for, at the run's end included"
+
+
+def test_the_account_and_the_sheet_are_data_with_keys(seat_run):
+    first, second = seat_run.deliberations()[:2]
+    assert first["sheet"]["id"] == KING and first["sheet"]["capability"] and first["sheet"]["holdings"]
+    assert first["account"] and {"claim", "own", "unattributed", "prior"} <= set(first["account"][0])
+    before = {r["claim"]["id"] for r in first["account"]}
+    assert not before & {r["claim"]["id"] for r in second["account"]}, "what he was told once is told again"
+
+
+def test_the_first_page_is_answers_then_folds_and_holds_every_row_once(seat_run):
+    msg = seat_run.deliberations()[0]
+    page = msg["page"]
+    shown = [*page["answers"], *(i for f in page["folds"] for i in f["rows"])]
+    assert sorted(shown) == [r["index"] for r in msg["offer"]["rows"]]
+    assert len(page["answers"]) + len(page["folds"]) <= 60 < len(msg["offer"]["rows"])
+    assert {f["by"] for f in page["folds"]} >= {"person", "place"}
+
+
+def test_only_people_who_can_act_are_listed_to_play():
+    w = build_realm(0)
+    listed = {line.split()[0] for line in creation_lines(w)}
+    assert listed == {p.id for p in w.persons.values() if not p.is_cohort}
+    assert listed and len(listed) < len(w.persons)
