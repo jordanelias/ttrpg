@@ -793,13 +793,13 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `famine_loss: 0`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: Fixtures famine_loss`; the source ships the arm 0 and the form of the write, so the arm is injected at the control and swept 0 / 250 / 500]
     famine_loss=0,                     # `H-49`, swept 0 (control, SHIPPED) / 250 / 500
-    # B12b.38 (`07_SE_population_regrowth_B` (a)-(c); closes CR-08's rising half): A FED, HOUSED, QUIET COHORT REGROWS. `regrow_seasons` is how many quiet, fed seasons a
-    # housed cohort waits before it grows by one head: `loop/matter.py`'s bodies clock writes `weight.changed` (+1) for a cohort at full body, fed in full this season,
-    # with room in its home (`world_q.population` under `world_q.capacity`) and no `body.changed` or `weight.changed` on it for that many seasons
-    # (`world_q.quiet_since`). 0 is THE CONTROL: no read, no write, the season is today's. 4 is SHIPPED (B98.31, drafted on the readings; 4 against 8 is Jordan's content, `H-1354`).
-    # [ASSUMPTION; medium; Jordan to correct; revert: `regrow_seasons: 0`]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: Fixtures regrow_seasons`; the source ships the arm 0 and the form of the write, so the arm is injected at the control and swept 0 / 1 / 2]
-    regrow_seasons=4,                  # `H-49`, swept 0 (control) / 4 (SHIPPED, B98.31) / 8
+    # B12b.38 as card FEED/1 re-forms it (closes CR-08's rising half): CROWDS GROW BY A DRAW PER HEAD, NOT ON A SHARED CLOCK. `growth_rate` is births net of ordinary deaths
+    # per head per YEAR; `loop/matter.py`'s bodies clock draws each head of a housed cohort at full body, fed in full this season, in a town neither hungry nor starving,
+    # with room (`world_q.population` under `world_q.capacity`), at `growth_rate` over the seasons of a year, and writes `weight.changed`. 0 is THE CONTROL: no draw, no write.
+    # 0.02 is DRAFTED: no document derives it (2 % a year is brisk, chosen so growth shows within a few years of play); Jordan to correct.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `growth_rate: 0`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: Fixtures growth_rate`; the source gives the form of the write and no rate, so it is injected and swept 0 / 0.005 / 0.02 / 0.05]
+    growth_rate=0.02,                  # `H-49`, swept 0 (control) / 0.005 / 0.02 (SHIPPED, DRAFTED, FEED/1) / 0.05
     # v9 IN-34 FORCE-BODIES (#457 D2, answered [medium; Jordan to correct]: ageing and illness are in
     # scope, a HAZARD READER only, rates swept). The hazard is `world_q.body_hazard`, a Query over
     # `Person.born` (ID-13: never a stored value); MATTER's bodies pass draws against it.
@@ -2192,11 +2192,11 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-1261 -- site: Fixtures unwelcome_step, graded `assumption`; S1-B names the member and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
     unwelcome_step=0.5,               # `H-1261`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
     # B28.05 (S1-D §2, "Exact edits" 3; OBS §2 members 16, 17). HOW HARD A WRONG IS TO LET GO, in obstacle: the terms `grievance` and `scar` are `grievance_step x` the size of
-    # what the forgiver holds against the referent (`|judged + told|` of `person_q.deeds_judged`, unscarred) and of what his scars add to it (`sigma.py::_grievance_of`), for a row
-    # `rosters.yaml: own_stance_declines` names. `0` is the CONTROL (neither term reads anything or is listed); `0.5`, the middle of the sweep, is SHIPPED, so a great wrong is harder to let go than a small one (CLAUDE.md §0.2: nothing ships inert).
+    # what the forgiver holds against the referent (the larger of his grudge and the wrongs his ledger holds, each deed once, `person_q._deed_grievance`, unscarred) and of what his scars add to it (`sigma.py::_grievance_of`), for a row
+    # `rosters.yaml: own_stance_declines` names. `0` is the CONTROL (neither term reads anything or is listed); `0.25` is SHIPPED, the largest step of the sweep at which the heaviest grudge seen in play (4.0) keeps the 80 % bound at the usual pool, so a great wrong is harder to let go than a small one (CLAUDE.md §0.2: nothing ships inert).
     # [ASSUMPTION; content; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1262 -- site: Fixtures grievance_step, graded `assumption`; S1-D names the members and the fixture and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
-    grievance_step=0.5,               # `H-1262`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
+    grievance_step=0.25,              # `H-1262`, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1
     # B28.05 (S1-D §2, "Exact edits" 3). HOW MUCH OF A WRONG A FORGIVENESS LEAVES, BY BAND: the factor the FORGIVENESS MARK carries (`loop/effects_combat.py::_eff_forgive`), at which
     # the deeds of the forgiven he held before it count (`person_q.forgiven_since`, `attributed_deeds`' `mark`) and to which each of his rows against him is kept (0 removes it).
     # A factor on one field, not a share table (`task_fraction` is the share of an amount); Failure is the draw's (`task_share` 0 folds to `forgive.failed` before the effect), so it

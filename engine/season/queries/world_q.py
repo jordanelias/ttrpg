@@ -70,6 +70,8 @@ from ..data.verbs import KIND_VERB
 from .person_q import peace_letters      # v17 PROMPTS/8: the offers of peace he holds
 from ..data.instruments import PEACE_FORMS
 from .person_q import instrument_ground, instrument_parties, kept
+from .person_q import telling_hearers     # whether a man asked a question still believes his asker beside him (`asked_questions`)
+from .person_q import heard_dead
 from ..data.arrangements import determining_arrangement
 from .person_q import cited_said, held_cites      # v17 OFFER/5: what he could cite
 from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
@@ -154,7 +156,7 @@ from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, sea
 # (below) composes on it.
 from ..state.gate import sworn_to
 # B21.58 (A-20): `at_war`'s last line asks the gate's `may_wage` of each live commit's subject.
-from ..state.gate import commands_a_seated, may_admit, may_levy, may_wage
+from ..state.gate import commands_a_seated, may_admit, may_declare, may_levy, may_wage
 from ..state.gate import seat_hold          # M.B3: `under` asks that the giver sits in the seat
 # B21b.18 (CP-T09-09): a plot's shape and its one reader live in the gate (`may_recruit` asks it too); `plot_id`, `plot_held`, `plot_targets` below compose on them.
 from ..state.gate import PLOT_PREDICATE, is_plot
@@ -740,7 +742,7 @@ def slot_for(w: World, matter: Optional[str]) -> Optional[dict]:
     Jordan names another key] THE VENUE IS THE MATCH KEY, matched by the containment walk the bench
     itself is found by (`sits_over`): `_eff_convene` keys its Date on `venue`, and a sitting hears
     what stands within it -- so any judge `judging_set` seats over the venue also sits over the
-    matter's place, and `determine`'s `bench` conjunct holds wherever the slot was found. A matter
+    matter's place, and `determine`'s `bench` conjunct holds wherever the slot was found, save a Church judge's where the accused stands on land his court does not reach (`church_reach`, REA-1). A matter
     with no place (`None`) fills nothing. REVERT: return `None` (every case appends a dateless item)."""
     if not _is_person_id(w, matter):
         return None
@@ -2201,22 +2203,6 @@ def spell_terms(w: World, pid: str, draw: Optional[dict] = None) -> tuple:
             Observation(pid, f"{SPELL_STEM}:age", _seasons_past_onset(w, pid)))
 
 
-def quiet_since(w: World, pid: str, kinds: tuple) -> int:
-    """B12b.38 (`07_SE_population_regrowth_B` (a)): HOW MANY SEASONS HAVE PASSED SINCE THE NEWEST Event of any of `kinds` WROTE `pid` -- `w.tick` less that Event's
-    `emitted_at` -- or since tick 0 when none has. The bodies clock's regrowth reads it (`regrow_seasons`); beside `body_hazard`, a Query over what the log holds, storing nothing.
-    THE SEASON READ IN COUNTS: a season is quiet from the tick after the Event, so one written at tick `t` reads 0 at `t` and 1 at `t + 1`; with none, the first season (tick 0) is
-    itself quiet, so it reads `w.tick + 1` (the baseline is an Event at tick -1). That makes `regrow_seasons` 2 a rise in a world's second season, as the item's test reads it.
-    The newest candidate per kind is `World.last_emission_of(kind, pid, written=True)` (the Event that WROTE the person, so a combat wound's `body.changed` counts, H-129);
-    the log is walked back to the first of them, so a person written lately costs a short walk."""
-    newest = {e for e in (w.last_emission_of(k, pid, written=True) for k in kinds) if e is not None}
-    if not newest:
-        return w.tick + 1
-    for ev in reversed(w.log):
-        if ev.id in newest:
-            return w.tick - ev.emitted_at
-    raise InstrumentDefect(f"`quiet_since`: an indexed Event of {kinds} on {pid!r} is in no log position")
-
-
 def mortal_terms(w: World, pid: str, cause: str, endurance: float) -> tuple:
     """B15.06 (`HAP_A` edit 3): `(pool, obstacle)` OF THE DRAW THAT DECIDES WHETHER A FELLED OR STRICKEN BODY DIES --
     the one owner of how hard a body is to kill, so a wound and an illness are one ladder for one quantity.
@@ -3045,7 +3031,7 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
 
     ⚠ A DERIVED QUERY, OWNED BY NOBODY (T-a): it writes no World store and appends no Event, and reuses
     `demanded` and `delivered`, so the band cannot disagree with the draw that runs (§8). THE LOOP READS IT
-    THROUGH `body_hazard` and `spell_terms` (R04.c2d B37.02, one call per person, each with its own `subsistence_draw`) and, once a season per settlement, `loop/matter.py::_hardship_crossings` (v17 HARDSHIP/1). ID-13 (a Query nobody calls) WAS WAIVED: REM-51, its first game caller, is CUT (AM-A-03), so its
+    THROUGH `body_hazard` and `spell_terms` (R04.c2d B37.02, one call per person, each with its own `subsistence_draw`) and, once a season per settlement, `loop/matter.py::_hardship_crossings` (v17 HARDSHIP/1) and its growth block (FEED/1). ID-13 (a Query nobody calls) WAS WAIVED: REM-51, its first game caller, is CUT (AM-A-03), so its
     other reader is `harness/populated.py::census` until CP-T10-05's `illness_by_hunger` lands (CP-T10-03 reads
     its `cover` in a falsifier; CP-T08-06's `unrest` shares this band method, AM-E-17, and does not call it),
     and `tests/test_hunger.py` is what catches a wrong band. The floors are an injected, swept assumption
@@ -4632,6 +4618,31 @@ def endings_near(w: World) -> list:
     return out
 
 
+def _words_replaced(w: World, t: Tenure) -> tuple:
+    """THE OLDER WORDS OF THE SAME MAN ON THE SAME THING THAT `t` TOOK THE PLACE OF, closed in the very write that opened it (`_eff_commit`'s answer to a later covenant on the same terms): the edges
+    the Event first naming `t` names before it, for that write names the word it opens last. `()` for a word given to nothing older: one released and given again, in one season too, is two writes."""
+    made = w.first_event_naming(t.id)
+    named = [c.subject for c in made.changes] if made is not None else []
+    if not named or named[-1] != t.id or t.subject not in w.persons:
+        return ()
+    return tuple(u for u in w.persons[t.subject].tenures if u.id in named[:-1] and u.kind == t.kind and u.object == t.object)
+
+
+def _stood_on_an_accord(w: World, t: Tenure) -> bool:
+    """WAS THE WORD `t` A PARTY'S TO AN ACCORD: his who drew one up on its terms, or an answer to one addressed to him (`_word_answers`) that he had in hand while the word stood, as `accords_in_force`
+    asks? Any other word on those terms bound no land."""
+    had = {h.object for h in w.persons[t.subject].tenures if h.kind == "hold" and (t.until is None or h.since <= t.until)}
+    return any(w.records[rid].subject_matter.get(FORM_KEY) == ACCORD_FORM
+               and (issuer_of(w, rid) == t.subject or (t.subject in addressees_of(w.records[rid].subject_matter) and rid in had and _word_answers(w, t, made_at(w, rid))))
+               for rid in _covenants_on(w, t.object) if t.until is None or made_at(w, rid) <= t.until)
+
+
+def _word_since(w: World, t: Tenure) -> int:
+    """SINCE WHEN THE WORD `t` HAS STOOD ON AN ACCORD: its own season, or, where it took the place of one that stood on an accord in one write (`_words_replaced`, `_stood_on_an_accord`), that one's. A word
+    given again to a second accord moves no control; one given up and given anew does, and so does the first accord on terms he had sworn to for another paper."""
+    return min((_word_since(w, u) for u in _words_replaced(w, t) if _stood_on_an_accord(w, u)), default=t.since)
+
+
 def _settled(w: World, edges: tuple, opened: dict, season: Optional[int] = None) -> bool:
     """Is the condition SETTLED (v17 S8): no major trouble stands, and `Fixtures era_quiet_seasons` seasons have passed since the later of the last
     major resolution and the last change of control, the latest opening Event among the edges the condition stands on that an act opened (the
@@ -4643,7 +4654,7 @@ def _settled(w: World, edges: tuple, opened: dict, season: Optional[int] = None)
     # (to a faction: an aim, a war or a treaty's terms he gives up moves no control)
     holders = [w.persons[s] for s in sorted({x.subject for x in edges if x.kind == "hold"}) if s in w.persons]
     factions = faction_props(w)
-    since = max([t.closed_season for t in major] + [opened[x.id][0].emitted_at for x in edges if x.id in opened]
+    since = max([t.closed_season for t in major] + [opened[x.id][0].emitted_at if x.kind != "commit" or x.object in factions else _word_since(w, x) for x in edges if x.id in opened]
                 + [t.until for p in holders for t in p.tenures if t.kind == "commit" and t.object in factions and t.until is not None], default=0)
     return (w.tick if season is None else season) - since >= w.fixtures.get("era_quiet_seasons")
 
@@ -5633,19 +5644,27 @@ def joinable(w: World, p: Person, heard: tuple) -> tuple:
     return tuple(o for o in heard if o not in rivals or o in keep)
 
 
+def declares_for(w: World, p: Person) -> tuple:
+    """THE FACTIONS `p` MAY DECLARE WAR FOR (WAR/1, v18), sorted: those of the seats he holds that `gate.may_declare` admits him for. The one gate of `declare`'s
+    three occasions below. Mostly one he belongs to; not always, for a head seat inherited brings no membership. `()` for nearly everyone."""
+    seats = {seat_faction(w, t.object) for t in p.tenures if t.kind == "hold" and t.live} - {None}
+    return tuple(sorted(f for f in seats if may_declare(w, p.id, f)))
+
+
 def war_targets(w: World, p: Person, heard: tuple) -> tuple:
-    """THE RIVAL CREEDS A SEATED MUSTER-HOLDER MAY DECLARE WAR ON (B21b.11, CP-T09-02 (a), AM-F-11's re-base check; [ASSUMPTION; medium; Jordan to correct;
+    """THE RIVAL CREEDS THE HEAD OF A FACTION MAY DECLARE WAR ON (B21b.11, CP-T09-02 (a), AM-F-11's re-base check; [ASSUMPTION; medium; Jordan to correct;
     revert: `questions_for` appends no `war_targets`, and `declare` forms only on a creed some other term already stamps]): of `heard`
     (`propositions_heard`'s output) the rostered factions' Propositions (`FACTION_BY_PROP`) he is not a member of and READS BELOW INDIFFERENCE (`opinion_of`),
-    for a person who belongs to a faction in whose seat he wages (`gate.may_wage`) -- `joinable`'s mirror, the creeds he favours over his own being its.
+    for a person who may declare for a faction (`declares_for`, WAR/1 (v18)) -- `joinable`'s mirror, the creeds he favours over his own being its.
     `questions_for` adds them as `Proposition`-classed referents (`_stamped`), so `declare` (and the class-wide `commit` and `argue`, the declared widening)
-    form on them; whether the act then passes is the fold's (`_eff_declare`). Computed when asked, stored nowhere; `()` for a man in no wagers' seat."""
+    form on them; whether the act then passes is the fold's (`_eff_declare`). Computed when asked, stored nowhere; `()` for a man who may not declare."""
     rivals = [o for o in heard if o in FACTION_BY_PROP]
     if not rivals:
         return ()
-    mine = own_factions(w, p)
-    if not any(may_wage(w, p.id, f) for f in mine):
+    led = declares_for(w, p)
+    if not led:
         return ()
+    mine = (*own_factions(w, p), *led)
     return tuple(o for o in rivals if o not in mine and opinion_of(w, p, o) < INDIFFERENCE)
 
 
@@ -5653,18 +5672,19 @@ WOUND_KIND = "body.changed"        # the Event kind a wound deposits (`person_q.
 
 
 def grievance_creeds(w: World, p: Person, doers: tuple) -> tuple:
-    """THE CREEDS A WOUND TURNS A SEATED MUSTER-HOLDER'S ANGER TOWARD (B21b.12, CP-T09-02 (b), the grievance occasion; [ASSUMPTION; medium; Jordan to correct;
+    """THE CREEDS A WOUND TURNS THE HEAD OF A FACTION'S ANGER TOWARD (B21b.12, CP-T09-02 (b), the grievance occasion; [ASSUMPTION; medium; Jordan to correct;
     revert: `questions_for` appends no `grievance_creeds`, and `declare` forms on a rival's creed only through `war_targets` or a creed he has heard]): of `doers`
     -- the doers of the WOUNDS (`WOUND_KIND`) whose questions `opinion_referents` turned toward a faction (`questions_for` collects them: a wound `p` judges,
     by a doer whose faction `p` regards below indifference, the gate that function owns) -- each doer's faction (`faction_holding`) he is not a member of,
-    for a person who belongs to a faction in whose seat he wages (`gate.may_wage`), in `doers` order, none twice. Stamped as `Proposition`, so `declare` forms
+    for a person who may declare for a faction (`declares_for`, WAR/1 (v18)), in `doers` order, none twice. Stamped as `Proposition`, so `declare` forms
     on a creed no one told him of (and, the declared widening, `commit` and `argue`, as `war_targets`). A KILLING RAISES NOTHING: a dead victim's claim never reaches a
-    question (H-209), so no death is a doer here until it does. Computed when asked, stored nowhere; `()` for a man in no wagers' seat."""
+    question (H-209), so no death is a doer here until it does. Computed when asked, stored nowhere; `()` for a man who may not declare."""
     if not doers:
         return ()
-    mine = own_factions(w, p)
-    if not any(may_wage(w, p.id, f) for f in mine):
+    led = declares_for(w, p)
+    if not led:
         return ()
+    mine = (*own_factions(w, p), *led)
     return tuple(dict.fromkeys(f for f in (faction_holding(w, d) for d in doers) if f in FACTION_BY_PROP and f not in mine))
 
 
@@ -5935,18 +5955,19 @@ def claimed_rungs(w: World, war) -> tuple:
 
 
 def claim_creeds(w: World, p: Person) -> tuple:
-    """THE CREEDS A HELD CLAIM TO A TERRITORY TURNS A SEATED MUSTER-HOLDER TOWARD (B21b.13, CR-91 (2), CP-T09-02 (b)'s occasion; [ASSUMPTION; medium; Jordan to
+    """THE CREEDS A HELD CLAIM TO A TERRITORY TURNS THE HEAD OF A FACTION TOWARD (B21b.13, CR-91 (2), CP-T09-02 (b)'s occasion; [ASSUMPTION; medium; Jordan to
     correct; revert: `questions_for` appends no `claim_creeds`]): for each claim to a territory he HOLDS (a live `hold` -- the utterer's own -- or `commit` on it) of a
-    faction he belongs to, the faction holding the claimed rung (`holder_faction_of`) where it is not his, in his tenures' order, none twice; for a person who belongs to
-    a faction in whose seat he wages (`gate.may_wage`), as `grievance_creeds`. Stamped as `Proposition`, so `declare` forms on the holder's creed. The claim is the
+    faction he belongs to or may declare for, the faction holding the claimed rung (`holder_faction_of`) where it is not his, in his tenures' order, none twice; for a person who may
+    declare for a faction (`declares_for`, WAR/1 (v18)), as `grievance_creeds`. Stamped as `Proposition`, so `declare` forms on the holder's creed. The claim is the
     occasion; no opinion is asked of it. Computed when asked, stored nowhere; `()` for a man holding no claim."""
     claims = [w.propositions[t.object] for t in p.tenures
               if t.live and t.kind in ("hold", "commit") and t.object in w.propositions and w.propositions[t.object].mood == CLAIM_MOOD]
     if not claims:
         return ()
-    mine = own_factions(w, p)
-    if not any(may_wage(w, p.id, f) for f in mine):
+    led = declares_for(w, p)
+    if not led:
         return ()
+    mine = (*own_factions(w, p), *led)
     return tuple(dict.fromkeys(f for f in (holder_faction_of(w, c.value) for c in claims if c.subject in mine and isinstance(c.value, str))
                                if f in FACTION_BY_PROP and f not in mine))
 
@@ -7264,7 +7285,7 @@ def requisitionable(w: World, rung_id: str, stores: Optional[dict] = None) -> bo
     correct]): it holds a positive amount of the matter a computed requisition carries, and at least
     that amount -- `held > 0 and held >= amount`, the kind and amount the fixtures' (`default_store_kind`,
     `default_transfer_amount`, H-121 / H-94), which is what `decision/options.py::_derive_operand` puts on
-    a classed `requisition` whose asker holds no shortfall claim about the taking rung (v17 OFFER/1; with one, it asks the shortfall, capped at the stock he believes). THE ONE OWNER OF THE STOCKED TEST: `larders_in_purview` asks it of every named
+    a classed `requisition` whose asker's news shows no coming need at the taking rung (FEED/1; with one, it asks that, capped at the stock he believes). THE ONE OWNER OF THE STOCKED TEST: `larders_in_purview` asks it of every named
     rung, and `loop/matter.py`'s stock report asks it before and after MATTER's writes to a rung, so the
     larder a seat is offered and the crossing that tells the seat of it are one predicate.
     `stores` is the rung's stores to read, by default its own (`Rung.stores`); MATTER passes the level its
@@ -7336,8 +7357,8 @@ def larders_in_purview(w: World, p: Person, named: Optional[frozenset] = None) -
     B12c.33 (A-116, J-02 option B): A SEAT WHOSE REACH IS `residence` IS OFFERED THE LARDERS UNDER THE RUNG IT HOLDS (`descendants`) WHETHER OR NOT HIS LEDGER NAMES THEM -- candidates `named | descendants(s.rung)`,
     the World's level, `purview_reaches` still asked. `questions_for` carries `added` as the question's own occasion (`need:<first>` where his ledger raised none), so the offer needs no claim to form on.
     ⚠ THE STAMP'S AMOUNT AND KIND are the fixtures' (`default_store_kind`, `default_transfer_amount`, H-94 /
-    H-121): a claim the question is about does not re-aim `requisition`'s classed referent. The ACT's kind is the same; its amount is the taking rung's known
-    shortfall where the asker holds one (v17 OFFER/1, `_derive_operand`), capped at the stock he believes, else the fixtures'. ⚠ PURVIEW IS ASKED LAST, only of a
+    H-121): a claim the question is about does not re-aim `requisition`'s classed referent. The ACT's kind is the same; its amount is the taking rung's coming
+    need where his news shows one (FEED/1, `_derive_operand`), capped at the stock he believes, else the fixtures'. ⚠ PURVIEW IS ASKED LAST, only of a
     named, stocked rung: `purview_reaches` walks `w.tenures` for its oblige clause when the seat's own
     ground does not reach (the gate's walk, not a new one here). `()` for a person granted no such
     act, which is nearly everyone, so nothing else is read for him. REVERT: drop the term in
@@ -7554,12 +7575,15 @@ def at_war(w: World, a: str, b: str) -> bool:
     no war alive. Peace is still the commit's own release -- `until` written on that edge by its
     owner, exactly as a faction's own membership commits close -- and a second wager's commit
     keeps the war alive after the first's release. B21b.11 (CP-T09-02 (a)): and the Proposition was minted by a `declare` -- the creating Event's causing act
-    (`_creating_act`, `causing_act` of the first Event naming it) is a `declare`, the second conjunct beside `may_wage`.
+    (`_creating_act`, `causing_act` of the first Event naming it) is a `declare`, the second conjunct beside `may_wage`. WAR/1 (v18), A-20: a head who musters nobody (the Confessor) declares and no war stands
+    until a holder of a muster seat of either party, a member of it, commits to it (the membership conjunct is B21.62's, narrower than A-20's words).
+    A-20 is Jordan's ruling and overrides the provisional `10_decisions.md` V6 where V6 would have the Confessor's word alone make a war. The commit the declaration itself opened counts where its owner `may_wage` for his own party,
+    member or not (a Duchess who inherits the throne declares for the Crown and is no member of it).
 
     ⚠ A WAR UTTERED AND COMMITTED TO BY HAND IS NO WAR (B21b.11): `_eff_utter` (generic over `mood`) and `_eff_commit` still mint such a chain through the real
     fold, and it reads `False`; only `declare` (`loop/effects_information.py::_eff_declare`, the one mint plus the declarer's own `commit`) makes a war. No
-    world-generation code (`cast`, `boot/realm.py`'s `build_realm`, the corpus overlays) authors a declaration, so a world reads `False` for every pair until a
-    seated muster-holder chooses one. The falsifiers (`test_faction_q.py`, `test_cp_t09_declare.py`) drive the real fold rather than planting a Tenure by hand."""
+    world-generation code (`cast`, `boot/realm.py`'s `build_realm`, the corpus overlays) authors a declaration, so a world reads `False` for every pair until the
+    head of a faction (or a member who musters, in a faction with no head seat) chooses one. The falsifiers (`test_faction_q.py`, `test_cp_t09_declare.py`) drive the real fold rather than planting a Tenure by hand."""
     TRACE.query("at_war", "resolver")
     return war_between(w, a, b) is not None
 
@@ -7574,12 +7598,22 @@ def war_between(w: World, a: str, b: str) -> Optional[Proposition]:
         # `commit` (a hand-built chain, or an oath sworn to a rumour) is no war however seated its committer.
         if getattr(_creating_act(w, p.id), "verb", None) != "declare":
             continue
+        opened = {c.subject for c in w.first_event_naming(p.id).changes}     # WAR/1 (v18): what the declaration wrote, the declarer's commit among it
         if any(t.kind == "commit" and t.object == p.id and t.live
-               and ((t.subject in members(w, p.subject) and may_wage(w, t.subject, p.subject))     # B21.62: the declarer's own party's seat
+               and ((t.id in opened and may_wage(w, t.subject, p.subject))     # WAR/1: the declarer's own seat, membership or not
+                    or (t.subject in members(w, p.subject) and may_wage(w, t.subject, p.subject))     # B21.62: the declarer's own party's seat
                     or (t.subject in members(w, p.value) and may_wage(w, t.subject, p.value)))
                for t in w.tenures):
             return p
     return None
+
+
+def war_called(w: World, person: str, own: str, target: str) -> bool:
+    """WAR/1 (v18): IS `person` STILL COMMITTED TO A CALL FOR WAR BY `own` ON `target` -- a live `commit` of his, as declarer or since, to a WAR Proposition of those
+    two that a `declare` made? A call nobody who musters has answered is no war (`at_war`), and is not made a second time."""
+    mine = w.persons[person].tenures if person in w.persons else ()
+    return any(t.kind == "commit" and t.live and (p := w.propositions.get(t.object)) is not None and p.mood == WAR_MOOD
+               and (p.subject, p.value) == (own, target) and minting_verb(w, p.id) == "declare" for t in mine)
 
 
 def side_in(w: World, p: Person, W: str) -> Optional[str]:
@@ -7670,6 +7704,31 @@ _FORCE_BY_BAND = {DEGREE_LABEL[d]: n for d, n in DEGREE_ORDINAL.items()}
 _UNDRAWN_FORCE = _FORCE_BY_BAND[DEGREE_LABEL[Degree.SUCCESS]]
 
 
+def _word_answers(w: World, t: Tenure, drawn: int) -> bool:
+    """IS THE `commit` `t` NO OLDER THAN A PAPER DRAWN AT TICK `drawn`? The season, not the lap (no edge carries the lap): a word an act gave earlier in that season counts, and one
+    held since the world was built, which no act opened (one may have closed it, a `commit` that took its place among them), does not -- the first season's papers are drawn at the build's own tick."""
+    if t.since != drawn or getattr(_creating_act(w, t.id), "verb", None) not in _OPENERS_FROM_EFFECTS["commit"]:
+        return t.since > drawn
+    first = w.first_event_naming(t.id)      # his word's opening, or the write that closed one held since the build
+    return not any(t in _words_replaced(w, u) for u in (w.persons[t.subject].tenures if t.subject in w.persons else ()) if w.first_event_naming(u.id) is first)
+
+
+def _covenants_on(w: World, terms) -> list:
+    """The covenants drawn on `terms`: the ids of the `dispensation` Records a `rosters.yaml: terms_drafted` verb made that name them."""
+    return [rid for rid, rec in w.records.items() if rec.kind == "dispensation" and isinstance(rec.subject_matter, dict) and rec.subject_matter.get("terms") == terms
+            and getattr(_creating_act(w, rid), "verb", None) in TERMS_DRAFTED]
+
+
+def covenant_asks(w: World, pid: str, terms: str) -> bool:
+    """DOES A COVENANT ON `terms` STILL ASK `pid` FOR HIS WORD: one addressed to him, whose terms are no faction's creed and no war, that no live `commit` of his answers (`_word_answers`)?
+    The fold's question where he holds an older word (`loop/effects_information.py::_eff_commit`): given again, it answers the paper."""
+    prop = w.propositions.get(terms)
+    if prop is None or prop.mood == WAR_MOOD or is_faction_proposition(terms, prop):
+        return False
+    words = [t for t in w.tenures if t.kind == "commit" and t.object == terms and t.subject == pid and t.live]
+    return any(pid in addressees_of(w.records[rid].subject_matter) and not any(_word_answers(w, t, made_at(w, rid)) for t in words) for rid in _covenants_on(w, terms))
+
+
 def _covenant_strength(w: World, rid, at: "int | None" = None) -> float:
     """THE ONE BODY OF `covenant_in_force` AND `breach_strength`: `force x min(commit_weight)` over the parties of the covenant Record `rid`, `0.0` where it is none (no Record, a kind that is no dispensation, an
     instrument no act of a `rosters.yaml: terms_drafted` verb made, terms that name no Proposition) or where a party holds no `commit` on its terms. The parties are its maker (`issuer_of`) and each man its `to` names;
@@ -7684,11 +7743,13 @@ def _covenant_strength(w: World, rid, at: "int | None" = None) -> float:
     if terms not in w.propositions or getattr(act, "verb", None) not in TERMS_DRAFTED:
         return 0.0
     parties = {act.actor, *((to,) if isinstance(to, str) else to or ())}
-    drawn = made_at(w, rid)     # the season, not the lap: no edge carries the lap, so a word given earlier in the drafting season counts
+    drawn = made_at(w, rid)
+    words = [t for t in w.tenures if t.kind == "commit" and t.object == terms and t.subject in parties and (t.live if at is None else t.until in (None, at))]
+    # a word another took the place of that season was not his word at the release: the newer one was
+    past = {u.id for t in words for u in _words_replaced(w, t)}
     held = {}
-    for t in w.tenures:
-        if (t.kind == "commit" and t.object == terms and t.subject in parties and (t.subject == act.actor or t.since >= drawn)
-                and (t.live if at is None else t.until in (None, at))):
+    for t in words:
+        if t.id not in past and (t.subject == act.actor or _word_answers(w, t, drawn)):
             held[t.subject] = max(held.get(t.subject, 0.0), commit_weight(w, t))
     if set(held) != parties:
         return 0.0
@@ -7712,8 +7773,7 @@ def breach_strength(w: World, e) -> float:
     terms = (getattr(act, "payload", None) or {}).get("subject") if act is not None else None
     if terms not in w.propositions:
         return 0.0
-    return max((_covenant_strength(w, rid, e.emitted_at) for rid, rec in w.records.items()
-                if rec.kind == "dispensation" and isinstance(rec.subject_matter, dict) and rec.subject_matter.get("terms") == terms and _party_to(w, rid, act.actor)), default=0.0)
+    return max((_covenant_strength(w, rid, e.emitted_at) for rid in _covenants_on(w, terms) if _party_to(w, rid, act.actor)), default=0.0)
 
 
 def _party_to(w: World, rid, who: str) -> bool:
@@ -7769,7 +7829,7 @@ def accords_in_force(w: World, faction: Optional[str]) -> dict:
             head = hold_force(w, HEAD_SEAT[FACTION_BY_PROP[theirs]]) if theirs != faction and FACTION_BY_PROP.get(theirs) in HEAD_SEAT else None
             if head is not None and head.subject == pid:
                 edges = [top, head, *(t for t in w.tenures if t.kind == "commit" and t.live and t.object == said.get("terms") and t.subject in (top.subject, pid))]
-                out[theirs] = min(out.get(theirs, edges), edges, key=lambda ts: max(t.since for t in ts))
+                out[theirs] = min(out.get(theirs, edges), edges, key=lambda ts: max(_word_since(w, t) if t.kind == "commit" else t.since for t in ts))
     return out
 
 
@@ -9240,7 +9300,7 @@ def asked_questions(w: World, p: Person) -> tuple:
     (a question put on day 88 is otherwise never heard), firsthand and not of his own act, and NOT YET ANSWERED (v17 PROMPTS/2: no claim of his own doing
     that he told or lied about the topic, `news.told`/`news.untold`, since [ASSUMPTION; medium; Jordan to correct; revert: the `answered` skip and `w.tick - 1`]), one Question `q:asked:<claim id>` of source `asked`, about the claim, whose plain referent is the TOPIC the interview carried (`TOPIC_OPERAND`,
     fixed at the asker's CHOOSE by `decision/options.py::_derive_operand`; else himself) and which carries the man who asked as `Asker` -- the act's actor -- so
-    a row whose `to` must be with him fans to the asker alone (`decision/options.py::operand_bags`): he answers him by his own `tell` or `lie`, each its own draw,
+    a row that answers a question (`tell`, `lie`: `rosters.yaml: occasion_answers`) fans to the asker alone (`decision/options.py::operand_bags`): he answers him by his own `tell` or `lie`, each its own draw,
     or keeps silent. The claim is the generic event-kind deposit (`(him, interview.asked, True)`, `loop/witness.py`, not edited), which names neither; the act it
     reports names both, and is read as `standing_crossed` reads a crossing's causes: the claim's `claim.deposited` Event, the witnessed Event among its causes, the
     act among that one's (`causing_act`). What he reads is what was put to his face -- who asked and about what -- never the asker's ledger.
@@ -9253,14 +9313,18 @@ def asked_questions(w: World, p: Person) -> tuple:
     ⚠ READS HIS OWN LEDGER AND THE LOG, AND WRITES NOTHING."""
     out: list = []
     acts: set = set()
-    for c in p.ledger:
-        if c.predicate != ASKED_KIND or c.subject != p.id or c.when < w.tick - 1 or c.chain or c.doer == p.id:
-            continue
+    asked = [c for c in p.ledger if c.predicate == ASKED_KIND and c.subject == p.id and c.when >= w.tick - 1 and not c.chain and c.doer != p.id]
+    if not asked:
+        return out, frozenset()
+    beside = set(telling_hearers(p.ledger, p.id, w.fixtures)) - _believed_gone(p.ledger)
+    for c in asked:
         dep = w.last_emission_of("claim.deposited", c.id)
         dep_ev = event_by_id(w, dep) if dep is not None else None
         heard = next((e for e in (event_by_id(w, k) for k in dep_ev.causes) if e is not None), None) if dep_ev is not None else None
         act = causing_act(w, heard) if heard is not None else None
         if act is None or act.actor == p.id:
+            continue
+        if act.actor not in beside or heard_dead(p.ledger, act.actor, (c.when, c.lap)):     # he has gone on, or found his asker gone, or heard he is dead: an answer is given to a man's face, so the question would only hold his attention
             continue
         pay = act.payload if isinstance(act.payload, dict) else {}
         on = pay.get(TOPIC_OPERAND) or p.id
@@ -9592,7 +9656,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     reached = tally_reached(w, p)
     told = ledger_names(p.ledger)
     # B21b.11 (CP-T09-02 (a), AM-F-11's re-base check; [ASSUMPTION; medium; Jordan to correct; revert: drop `war_targets` from the splice]): AND, BESIDE `joinable`,
-    # THE RIVAL CREEDS A SEATED MUSTER-HOLDER READS BELOW INDIFFERENCE (`war_targets`), as `Proposition` -- `declare` forms on them (and `commit` and `argue`, the declared widening).
+    # THE RIVAL CREEDS THE HEAD OF A FACTION READS BELOW INDIFFERENCE (`war_targets`), as `Proposition` -- `declare` forms on them (and `commit` and `argue`, the declared widening).
     heard_props = propositions_heard(w, p)
     founding = holdings_to_found(w, p)
     # v14 B48.01: THE SPLICE AS NAMED TERMS, in the order it stood (`OCCASION_TERMS`): `added` is their ids concatenated, so it, and `classes`, are unchanged;
@@ -9623,7 +9687,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              # world reading, passed only while `Fixtures stamp_flow_within` is on (`loop/driver.py::_questions_at_barrier`); `None` computes nothing, and the output is byte-identical.
              ("flow_stake", flow_stake_ids),
              # B21b.12 (CP-T09-02 (b), (c); [ASSUMPTION; medium; Jordan to correct]), APPENDED LAST, one term per sub-edit. (d), THE RALLY, IS NO TERM: the `war.declared` claim's subject is the WAR Proposition, so `propositions_heard` already stamps it as `Proposition` for every hearer and `commit` forms on it for a defender as for a declarer (`test_cp_t09_declare.py`).
-             # (b) THE CREEDS A WOUND HE JUDGES TURNS A SEATED MUSTER-HOLDER AGAINST (`grievance_creeds`), as `Proposition` -- `declare` forms on them. REVERT: drop the term.
+             # (b) THE CREEDS A WOUND HE JUDGES TURNS THE HEAD OF A FACTION AGAINST (`grievance_creeds`), as `Proposition` -- `declare` forms on them. REVERT: drop the term.
              ("grievance_creed", grievance_creeds(w, p, tuple(wound_doers))),
              # (c) THE ENEMY TOWNS OF A LIVE WAR (`war_fields`: every one for a party's seat since B43.10, those his purview reaches for an ally's), as `Rung` -- every Rung-forming row reads them, `seize` through `warrant_sourced`. REVERT: drop the term.
              ("war_field", war_fields(w, p)),
@@ -11283,10 +11347,23 @@ def _war_side(p) -> str:
     return "foreign_war" if any(f in FOREIGN_FACTION_IDS for f in (p.subject, p.value)) else "civil_war"
 
 
+def _call_only(rd: _StrifeReading, a, who: str, faction: str) -> bool:
+    """WAR/1 (A-20): WAS THIS DECLARATION ONLY A CALL -- made through a seat whose grant musters nobody, by a man who musters nobody now? The grant is the holder's own
+    `Tenure.granted_acts` on the seat he acted through, open or closed; a declarer since dead left no Tenure, and the authored seat row answers (a founded seat has
+    none and grants no `confer`, so a declaration through it was admitted by `dispatch`: no call). A hand-built act naming no seat is read as a declaration, as before."""
+    if a is None or a.via not in rd.w.offices or may_wage(rd.w, who, faction):
+        return False
+    grants = [t.granted_acts for t in rd.tenures.values() if t.kind == "hold" and t.object == a.via and t.subject == who]
+    if not grants:
+        row = SEAT_ROW_BY_ID.get(a.via)
+        return row is not None and MUSTER_ACT not in row.get("remit_acts", ())
+    return not any(MUSTER_ACT in g for g in grants)
+
+
 def _war_opens(side: str) -> Callable:
     def opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
-        """A commit to a WAR Proposition wages the war it is: the declarer's own, as `declare` writes it (`war.declared`, whose act the gate held to
-        a seat that wages), or a `commitment.made` by a member who `may_wage` NOW (a stated live-state limit). THE WAR IS ITS PROPOSITION (S3c): it
+        """A commit to a WAR Proposition wages the war it is: the declarer's own, as `declare` writes it (`war.declared`), unless it was only a call
+        (`_call_only`: a head who musters nobody, A-20), or a `commitment.made` by a member who `may_wage` NOW (a stated live-state limit). THE WAR IS ITS PROPOSITION (S3c): it
         opens on the first counted commit while none stands, and a further one is the same war. `declare` mints a Proposition per act, so a new
         declaration after the war ended is another. Its sides are the Proposition's two factions; it is at no one rung."""
         if e.kind not in (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND):
@@ -11296,6 +11373,8 @@ def _war_opens(side: str) -> Callable:
         if hit is None or _war_side(hit[1]) != side or hit[0] in wars:
             return None
         edge, p, who = hit
+        if e.kind == WAR_DECLARED_KIND and _call_only(rd, a, who, p.subject):
+            return None
         if e.kind == COMMITMENT_MADE_KIND and not any(who in members(rd.w, f) and may_wage(rd.w, who, f) for f in (p.subject, p.value)):
             return None
         stood = any(war == p.id for _, war, _ in wars.values())

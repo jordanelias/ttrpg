@@ -1,6 +1,6 @@
 """B21b.11 (CP-T09-02 (a), AM-F-10, AM-F-11): `declare` -- THE ROW, AND THE WAR ONLY A DECLARATION OPENS.
 
-`declare` is a seated muster-holder's act (`remit:dispatch`, `march`'s and `raze`'s eligibility): through the one mint `_eff_utter` makes it writes the WAR
+`declare` is the act of a faction's head, exercised through a seat (WAR/1, v18: `gate.may_declare`): through the one mint `_eff_utter` makes it writes the WAR
 Proposition (subject the seat's faction, value the target) and the declarer's own `commit` to it in one write. `world_q.at_war` asks, beside B21's `may_wage`,
 that the Proposition's creating Event's causing act is a `declare`. All three drive the built realm, seed 0, forming through `opening_set` and folding through
 the shipped `SeasonDriver.resolve`.
@@ -8,7 +8,7 @@ the shipped `SeasonDriver.resolve`.
 from __future__ import annotations
 
 from engine.season.boot.realm import build_realm
-from engine.season.data.rosters import FACTION_BY_PROP, SEEN_PREDICATE
+from engine.season.data.rosters import FACTION_BY_PROP, HEAD_SEAT, SEEN_PREDICATE
 from engine.season.epistemic import Seen
 from engine.season.data.matrix import WriteClass
 from engine.season.decision.choose import _payload_of
@@ -17,7 +17,7 @@ from engine.season.loop.driver import SeasonDriver, mint_token
 from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
 from engine.season.queries import world_q as Q
 from engine.season.state import gate
-from engine.season.state.carriers import Act, Claim
+from engine.season.state.carriers import Act, Claim, Tenure
 
 from .test_in53_vacancy_need import _formed
 import pytest
@@ -316,33 +316,43 @@ def test_a_peace_covenant_held_by_an_enemy_committer_forms_release():
     assert not Q.at_war(w, OWN, FOE) and not Q.at_war(w, FOE, OWN), "every committer released, the war stands"
 
 
+def _heads(w, pid):
+    """Does `pid` sit in a head seat of a faction he belongs to, or in a muster seat of a headless one? Read off the roster and his Tenures, not by `gate.may_declare`."""
+    held = {t.object for t in w.persons[pid].tenures if t.kind == "hold" and t.live}
+    return any(HEAD_SEAT[name] in held if (name := FACTION_BY_PROP.get(f)) in HEAD_SEAT else gate.may_wage(w, pid, f)
+               for f in Q.own_factions(w, w.persons[pid]))
+
+
 def test_every_muster_holder_knows_each_rival_creed_at_build():
     """B43.08 (c_war BS-1): `build_realm(0)` at tick 0, untouched -- every holder of a seat whose grant carries `dispatch` (read off
     `Tenure.granted_acts`, not `gate.may_wage`) has heard (`propositions_heard`) the Proposition of each rostered faction the world minted that he
-    is not a member of, and `war_targets` names exactly the heard rivals he reads below indifference, for the ones that wage in their faction's
-    seat. Before `boot/realm.py::seed_creed_news` no muster-seat holder had heard one. [ASSUMPTION: test name]"""
+    is not a member of, and `war_targets` names exactly the heard rivals he reads below indifference for the ones who may declare for their faction
+    (WAR/1), and nothing for the rest. Before `boot/realm.py::seed_creed_news` no muster-seat holder had heard one. [ASSUMPTION: test name]"""
     w = build_realm(0)
     assert w.tick == 0
     holders = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices
                       and t.subject in w.persons and gate.MUSTER_ACT in t.granted_acts})
     creeds = [f for f in sorted(FACTION_BY_PROP) if f in w.propositions]
-    pairs = 0
+    pairs = silent = 0
     for pid in holders:
         p = w.persons[pid]
         heard, mine = Q.propositions_heard(w, p), Q.own_factions(w, p)
         rivals = [f for f in creeds if f not in mine]
         assert rivals and set(rivals) <= set(heard), (pid, sorted(set(rivals) - set(heard)))
         below = [f for f in rivals if Q.opinion_of(w, p, f) < Q.INDIFFERENCE]
-        if any(gate.may_wage(w, pid, f) for f in mine):
+        if _heads(w, pid):
             assert list(Q.war_targets(w, p, heard)) == below, (pid, Q.war_targets(w, p, heard), below)
             pairs += len(below)
-    assert len(holders) >= 13 and pairs >= 13, (len(holders), pairs)
+        else:
+            assert Q.war_targets(w, p, heard) == (), (pid, Q.war_targets(w, p, heard))
+            silent += len(below)
+    assert len(holders) >= 13 and pairs >= 4 and silent >= 4 and pairs + silent >= 13, (len(holders), pairs, silent)
 
 
 def test_a_grudge_against_a_faction_lowers_the_opinion_of_it():
     """B43.09 (WAR-054, c_war BS-2): a stance row of -2.0 on a FACTION id (what a lost field writes; the build's creed-loyalty row and a loser's morale row are the same
-    shape) counts in `opinion_of`'s regard beside the persons he regards. This observes a faction with NO regarded person (`faction_regarded` empty): a muster-holder
-    who reads it just above indifference reads it below with the row; with its creed heard, `war_targets` then names it. Control: his reading of every other faction,
+    shape) counts in `opinion_of`'s regard beside the persons he regards. This observes a faction with NO regarded person (`faction_regarded` empty): the head of a faction
+    (WAR/1) who reads it at or just above indifference reads it below with the row; with its creed heard, `war_targets` then names it. Control: his reading of every other faction,
     and of this one before the row, is untouched. NOT observed: a faction with a regarded person, where the row joins the mean and, if his existing regard is below
     the row's value, RAISES it. (Before: the pair read equal.)"""
     w = build_realm(0)
@@ -350,9 +360,10 @@ def test_a_grudge_against_a_faction_lowers_the_opinion_of_it():
     holders = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices
                       and t.subject in w.persons and gate.MUSTER_ACT in t.granted_acts})
     pairs = [(pid, f) for pid in holders for f in creeds
-             if f not in Q.own_factions(w, w.persons[pid]) and any(gate.may_wage(w, pid, o) for o in Q.own_factions(w, w.persons[pid]))
-             and Q.faction_regarded(w, w.persons[pid], f) == () and 0 < Q.opinion_of(w, w.persons[pid], f) < 0.08]
-    assert pairs, "no muster-holder reads a rival just above indifference: the fixture is gone"
+             if f not in Q.own_factions(w, w.persons[pid]) and _heads(w, pid)
+             and Q.faction_regarded(w, w.persons[pid], f) == () and Q.members(w, f)
+             and Q.INDIFFERENCE <= Q.opinion_of(w, w.persons[pid], f) < 0.08]
+    assert pairs, "no head of a faction reads a rival at or just above indifference: the fixture is gone"
     pid, f = pairs[0]
     p = w.persons[pid]
     news = set(w._creed_news)                     # plant the creed explicitly: unhear what the build told him, then tell him this one
@@ -392,3 +403,133 @@ def test_the_declarer_has_fields_in_his_own_war():
     reached = tuple(towns[0] for t in w2.persons[duke].tenures if t.kind == "hold" and t.live and t.object in w2.offices
                     and gate.MUSTER_ACT in t.granted_acts and gate.purview_reaches(w2, w2.offices[t.object], towns[0]))
     assert Q.war_fields(w2, w2.persons[duke]) == tuple(dict.fromkeys(reached)), "the claim branch's targets moved off the claimed rung its purview reaches"
+
+
+# --- WAR/1 (v18; `10_decisions.md` V6, approved for now): ONLY THE HEAD OF A FACTION DECLARES WAR --------------------------------------------
+
+CHURCH, CONFESSOR_SEAT = "fac_church_of_solmund", HEAD_SEAT["Church of Solmund"]
+
+
+def _sitting(w, seat):
+    return next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == seat)
+
+
+def _muster_seats(w, faction):
+    """`[(holder, seat)]`: the live, granted muster seats of `faction`, off the Tenures."""
+    return sorted((t.subject, t.object) for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices
+                  and gate.MUSTER_ACT in t.granted_acts and gate.seat_faction(w, t.object) == faction)
+
+
+def test_no_holder_of_a_lesser_seat_declares_and_no_occasion_turns_him_to_a_rival():
+    """Every man who sits in a muster seat that is not his faction's head seat, and does not head it by another, is refused (`declare.refused`, no war
+    Proposition, no `at_war`) on a rival his faction's head is admitted against in the same world; and none of the three occasions names him a creed: the
+    creeds he has heard, a wound, a claim he holds. CONTROL: the head, through his own seat, declares, and the occasions name him one."""
+    refused = led = called = 0
+    for faction, seat in sorted((f, HEAD_SEAT[n]) for f, n in FACTION_BY_PROP.items() if n in HEAD_SEAT):
+        w = build_realm(0)
+        d = SeasonDriver(w)
+        head = _sitting(w, seat)
+        lesser = [(p, s) for p, s in _muster_seats(w, faction) if p != head]
+        if not lesser:
+            continue
+        rival = FOE if faction != FOE else OWN
+        town = next(r.id for r in w.rungs.values() if r.kind == "settlement" and Q.holder_faction_of(w, r.id) == rival)
+        claim = type(w.propositions[OWN])(Q.claim_id(faction, town), Q.CLAIM_MOOD, faction, "claims", town, 0)
+        w.propositions[claim.id] = claim
+        doer = Q.members(w, rival)[0]
+        for who in [head] + [p for p, _ in lesser]:
+            edge = next(t for t in w.persons[who].tenures if t.kind == "commit" and t.live and t.object == faction)
+            w.add_tenure(type(edge)(f"t_claim_{who}", who, claim.id, "commit", w.tick))
+            w.persons[who].stance.append((rival, -8.0, 1))
+        for n, (pid, s) in enumerate(lesser):
+            p = w.persons[pid]
+            assert _fold(w, d, Act(f"a_low_{n}", pid, "declare", payload={"subject": rival}, via=s)) and w.log[-1].kind == "declare.refused", (pid, s)
+            assert (Q.war_targets(w, p, Q.propositions_heard(w, p)), Q.grievance_creeds(w, p, (doer,)), Q.claim_creeds(w, p)) == ((), (), ()), (pid, s)
+            refused += 1
+        assert not Q.at_war(w, faction, rival)
+        me = w.persons[head]
+        assert Q.grievance_creeds(w, me, (doer,)) == (rival,) and Q.claim_creeds(w, me) == (rival,), head
+        assert _fold(w, d, Act("a_head", head, "declare", payload={"subject": rival}, via=seat))[0].kind == "war.declared"
+        stands = gate.may_wage(w, head, faction)          # A-20: a head who musters nobody only calls
+        assert (Q.at_war(w, faction, rival), Q.at_war(w, rival, faction)) == (stands, stands), head
+        led += stands
+        called += not stands
+    assert refused >= 8 and led and called, (refused, led, called)
+
+
+def test_the_confessor_calls_for_war_and_it_begins_when_a_seat_that_musters_answers():
+    """A-20. The Church's head seat grants no `dispatch`, and other seats of the Church do. The Confessor forms `declare` on a rival creed and folds it through
+    his own seat: his call is made, no war stands and no trouble opens, and he does not make the same call twice. A holder of a muster seat of the Church hears
+    it, forms `commit` on it and folds it: the war stands, and ends when that seat releases it. CONTROL: with every muster seat of the Church empty he is
+    refused; released, his call may be made again."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    pid = _sitting(w, CONFESSOR_SEAT)
+    me = w.persons[pid]
+    assert not gate.may_wage(w, pid, CHURCH) and _muster_seats(w, CHURCH), "the fixture needs a head who musters nobody and a seat that does"
+    assert TARGET in Q.war_targets(w, me, Q.propositions_heard(w, me))
+    cand = next(c for q in Q.questions_for(w, me) for c in _formed(w, pid, q) if c.verb == "declare" and c.subject == TARGET)
+    assert seat_of(me, cand) == CONFESSOR_SEAT
+    out = _fold(w, d, Act("a_decl", pid, "declare", payload=_payload_of(cand), via=seat_of(me, cand)))
+    assert [e.kind for e in out] == ["war.declared"]
+    civil = lambda: len([t for t in Q.troubles(w) if t.kind == "civil_war" and t.closed is None])
+    assert not Q.at_war(w, CHURCH, TARGET) and not Q.at_war(w, TARGET, CHURCH), "a head who musters nobody made a war by himself"
+    assert civil() == 0, "the trouble reader and `at_war` disagree"
+    assert _fold(w, d, Act("a_twice", pid, "declare", payload={"subject": TARGET}, via=CONFESSOR_SEAT))[0].kind == "declare.refused"
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    judge = next(p for p, _ in _muster_seats(w, CHURCH) if any(c.predicate == "war.declared" for c in w.persons[p].ledger))
+    answer = next(c for q in Q.questions_for(w, w.persons[judge]) for c in _formed(w, judge, q) if c.verb == "commit" and c.subject == "prop:a_decl")
+    assert _fold(w, d, Act("a_answer", judge, "commit", payload=_payload_of(answer)))[0].kind == "commitment.made"
+    assert Q.at_war(w, CHURCH, TARGET) and Q.at_war(w, TARGET, CHURCH) and civil() == 1
+    _fold(w, d, Act("a_peace", judge, "release", payload={"subject": "prop:a_decl"}))
+    assert not Q.at_war(w, CHURCH, TARGET) and civil() == 0
+    _fold(w, d, Act("a_withdraw", pid, "release", payload={"subject": "prop:a_decl"}))
+    wagers = [t for t in w.tenures if t.kind == "hold" and t.live and (t.subject, t.object) in _muster_seats(w, CHURCH)]
+    for t in wagers:
+        t.until = w.tick
+    assert _fold(w, d, Act("a_none", pid, "declare", payload={"subject": TARGET}, via=CONFESSOR_SEAT))[0].kind == "declare.refused"
+    for t in wagers:
+        t.until = None
+    assert _fold(w, d, Act("a_anew", pid, "declare", payload={"subject": TARGET}, via=CONFESSOR_SEAT))[0].kind == "war.declared"
+
+
+def test_a_head_in_custody_declares_nothing():
+    """A detained head sits in his seat still and exercises nothing through it (`carriers.in_custody`). CONTROL: the same head, free, may."""
+    w = build_realm(0)
+    pid = _sitting(w, CONFESSOR_SEAT)
+    assert gate.may_declare(w, pid, CHURCH)
+    w.add_tenure(Tenure("t_held", pid, CONFESSOR_SEAT, gate.DETAIN_KIND, w.tick))
+    assert not gate.may_declare(w, pid, CHURCH)
+    assert _fold(w, SeasonDriver(w), Act("a_held", pid, "declare", payload={"subject": OWN}, via=CONFESSOR_SEAT))[0].kind == "declare.refused"
+
+
+def test_a_duchess_who_inherits_the_throne_declares_for_the_crown():
+    """Succession opens a `hold` and no membership. The Duchess of Hafenmark on the throne heads the Crown: she is turned to the rivals she dislikes, declares
+    through `off_king`, and the war is the Crown's; the marshal under her still may not. CONTROL: before the throne passes she may not declare for the Crown."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    throne, duchess = HEAD_SEAT["Valorsmark"], _sitting(w, HEAD_SEAT["Hafenmark"])
+    assert not gate.may_declare(w, duchess, OWN)
+    for t in w.persons[_sitting(w, throne)].tenures:
+        if t.kind == "hold" and t.object == throne:
+            t.until = w.tick
+            w.add_tenure(Tenure("t_heir", duchess, throne, "hold", w.tick, payload=t.payload))
+    assert duchess not in Q.members(w, OWN) and set(Q.declares_for(w, w.persons[duchess])) == {OWN, FOE}
+    assert not {OWN, FOE} & set(Q.war_targets(w, w.persons[duchess], Q.propositions_heard(w, w.persons[duchess])))
+    marshal, seat = next((p, s) for p, s in _muster_seats(w, OWN) if p != duchess)
+    assert _fold(w, d, Act("a_low", marshal, "declare", payload={"subject": TARGET}, via=seat))[0].kind == "declare.refused"
+    assert _fold(w, d, Act("a_heir", duchess, "declare", payload={"subject": TARGET}, via=throne))[0].kind == "war.declared"
+    assert Q.at_war(w, OWN, TARGET) and not Q.at_war(w, FOE, TARGET)
+
+
+def test_a_faction_with_no_head_seat_goes_to_war_by_any_member_who_wages():
+    """Altonia has no head seat authored: its one muster-holder declares, and the war stands. A member of it who sits in no such seat does not."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    faction = "fac_altonia"
+    assert FACTION_BY_PROP[faction] not in HEAD_SEAT
+    pid, seat = _muster_seats(w, faction)[0]
+    unseated = next(p for p in sorted(Q.members(w, faction)) if p != pid)
+    assert gate.may_declare(w, pid, faction) and not gate.may_declare(w, unseated, faction)
+    assert _fold(w, d, Act("a_decl", pid, "declare", payload={"subject": OWN}, via=seat))[0].kind == "war.declared"
+    assert Q.at_war(w, faction, OWN)

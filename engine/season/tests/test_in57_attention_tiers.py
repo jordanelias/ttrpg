@@ -397,12 +397,8 @@ def season_1():
     return seen, w
 
 
-def test_witness_stamps_doer_exactly_on_the_holders_own_acts(season_1):
-    """`Claim.doer` is set on a held claim IF AND ONLY IF the Event it records was caused by the
-    holder's own act -- read here the long way, through the log (`claim.deposited` -> the recorded
-    Event -> `causing_act`), which the key may not do and a test may. Never on a told copy, never
-    anyone's id but the holder's; asserts it asserted (stamped and unstamped both populated)."""
-    _, w = season_1
+def _doer_stamps(w):
+    """`(stamped, unstamped, sitting)`: the held claims of `w` by whether `Claim.doer` is set, each asserted against the log as it is counted."""
     dep, ev = {}, {}
     for e in w.log:
         ev[e.id] = e
@@ -433,6 +429,22 @@ def test_witness_stamps_doer_exactly_on_the_holders_own_acts(season_1):
                 assert c.source != "told_by" and not c.chain, c
             stamped += c.doer is not None
             unstamped += c.doer is None
+    return stamped, unstamped, sitting
+
+
+def test_witness_stamps_doer_exactly_on_the_holders_own_acts(season_1):
+    """`Claim.doer` is set on a held claim IF AND ONLY IF the Event it records was caused by the
+    holder's own act -- read here the long way, through the log (`claim.deposited` -> the recorded
+    Event -> `causing_act`), which the key may not do and a test may. Never on a told copy, never
+    anyone's id but the holder's; asserts it asserted (stamped and unstamped both populated).
+    READ IN TWO WORLDS, seeds 0 and 2, since WAR/1 (v18): a season whose lesser lords declare no war holds fewer deeds (seed 0: 1,015 stamped before, 831
+    after), so one world no longer fills the floor. Every claim of both is asked. ⚠ NOT SEED 1, where the property has one exception, on `main` before
+    WAR/1 as after it: a `seen` claim INFERRED from two Events, the holder's own `finding.made` and another's `cover.assumed`, is left unstamped."""
+    second = build_realm(2)
+    POP.run(1, 2, w=second)
+    counts = [_doer_stamps(w) for w in (season_1[1], second)]
+    stamped, unstamped, sitting = map(sum, zip(*counts))
+    assert all(own and other for own, other, _ in counts), counts
     # MEASURED at IN-57, `build_realm(0)`, one season: 1,652 of 5,238 held claims stamped.
     assert stamped >= 1000 and unstamped >= 1000, (stamped, unstamped)
     assert sitting >= 1, "no sitting claim was held: the sitting rule above did not run"

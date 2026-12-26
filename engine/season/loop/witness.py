@@ -116,7 +116,7 @@ def addressee_reads(rec, pid: str, verb) -> bool:
     a decree's terms reach EVERY witness of its making), or they are put to the addressee's face (`rosters.yaml:
     read_to_addressee`) and he is among its addressees (`person_q.addressed_to`, the one owner). The content deposit's
     second reader beside the holder (below, in `witness`). The verb is what keeps a `covenant`'s dispensation in person:
-    it is made by `issue`'s body, and only `issue`'s is listed. [ASSUMPTION; medium; Jordan to correct; revert: both
+    it is made by `issue`'s body, and only `issue`'s is listed. One covenant is sent all the same, a peace by letter (`_peace_letter`, BONDS/4). [ASSUMPTION; medium; Jordan to correct; revert: both
     rosters `{}`.]"""
     if proclaimed(rec, verb):
         return True
