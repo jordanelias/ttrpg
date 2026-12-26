@@ -16,7 +16,9 @@ playing. Trials changed the game's rules in memory only. The audit's figures are
 | # | question | decision | sure? |
 |---|---|---|---|
 | 1 | Who takes the lands of a great house with no heir | The house's own officers may claim the empty seat, and whoever wins the seat takes the lands with it. No outsider may fill it while an officer of the house lives. | high on the rule, medium on how often it is contested |
+| 2 | Who may admit someone to a faction | Its head, or an officer trusted to fill posts, when the person asks in person or is asked. They say yes unless they think ill of the person, who must first lay down any post held for another faction. | high |
 | 3 | What a ripe plot allows | A motion to take the post away, on a named day, with the plot's members as its votes. No murder is added. | high on the form, medium on timing |
+| 4 | Whether new people of name rise from the crowds | Yes. Whoever may fill an empty post can raise someone from the people of the place. Nobody appears unless someone chooses to raise them. Jordan ruled the wider cast in November (A-44). | high |
 | 5 | How a king is called to account | A member of Parliament the King has wronged, and who got no redress in a season, may move to unseat them. Parliament votes and the Church must agree; then the throne is empty and the King yields or fights. | high, medium on the last step |
 | 7 | Whether a fight to a yield may kill | Never in a duel on agreed terms. In an arrest or in self-defence, seldom, since nobody agreed to terms there. | high, medium on the number |
 
@@ -84,6 +86,47 @@ Hafenmark once they were told, and I did not repeat that on `main`.
 
 ---
 
+## 2. Who may admit someone to a faction
+
+**The question.** A person wants to join a faction, or a faction wants a person. Whose word makes them a member?
+
+**Today.** The rule exists and nobody can use it, so nobody joins.
+
+- The code already says who may admit: the holder of the faction's head seat, or a member whose post carries the power to name people to posts; and any member where a faction has no such post, as with the Guilds (`state/gate.py::may_admit`).
+- The words that would admit someone are never formed. In three worlds over two seasons, 140 separate attempts were made by a person to join a particular faction. **Not one succeeded.** Two or so members a world left.
+- In 80 of the 140 the person knew somebody with the right to admit them. The other way about, 41 written offers went from someone with that right to an outsider, and none reached a yes.
+- Allowing those written offers to count as an admission changed nothing at all: the world came out identical after a season at world 0, because the people who were offered are not the people who ask.
+
+**What is already ruled.** `Office.binds` has one value, "members by admission". A-105: a post holder from a foreign faction "should be uncommon". `ED-IN-0338` and `ED-IN-0335`: a post binds its holder to the faction's duties, and a major betrayal "should take a significant series of
+events". A-46 counts leaving a faction as a move in the strife. The workplan (v17, head section 6) held this item for want of a design on the admitting side.
+
+**The options.**
+- *Its head, by offering* (the audit's advice). Simple to picture. But it answers the wrong side: people ask three times as often as heads offer.
+- *A council or a sponsor.* Slower and more political. Most factions have no council that sits, so joining would stay impossible.
+- *The person asks, and someone with the right to admit says yes or no.* It fits what people already try to do, it is a scene between two people, and the yes or no already has a rule.
+
+**Precedents.** The old ceremony was exactly this: "The vassal would announce he wished to become 'the man', and the lord would announce his acceptance"
+([Commendation ceremony](https://en.wikipedia.org/wiki/Commendation_ceremony), opened). In Bannerlord "only the leader of a faction can appoint you as a vassal", and will accept if you are not in bad standing with them
+([Gamepressure](https://www.gamepressure.com/mount-blade-ii-bannerlord/faction/zdd351), opened).
+
+**The decision.** *To join a faction you go to its head, or to an officer the head trusts to fill posts, and ask; they say yes unless they think ill of you. If you hold a post for another faction, you must lay it down first, and taking the new pledge ends the old one, in the open.*
+
+A head who wants somebody uses the same meeting from the other side: they go and ask, and the person says yes or no. A crowd cannot join.
+
+**What it would give.** Applying those rules to the 140 attempts: 98 were by people holding a post elsewhere, which leaves 42; 32 of those knew someone to ask; 13 would have been let in, which is **2, 2 and 4 people in the three worlds over two seasons**. Among them are the spymaster the King
+dismissed, going to the Guilds, and the Princess's Altonian husband, going over to the Crown. That is about the right pace: enough to notice, few enough to matter.
+
+**How it is built.** The pledge to a faction gains the other person it needs: whoever may admit. It then uses the meeting, and the yes or no, that the ninety-day season built for every such approach (`choose.answer_request`: no if they dislike who asks, otherwise yes). The accepted pledge closes the old
+one in the same act. The unused sentence of admission (`admission_stands`) is deleted. The act is offered only to someone who holds no post elsewhere and knows a person who may admit them, so the list stops offering what must fail.
+
+**Depends on.** Nothing in the other sets. It feeds question 1 (houses keep members) and 5 (who counts as whose vote).
+
+**What would prove it wrong.** Over eight seasons at three worlds: nobody joins; or more than one named person in ten changes side in a year; or one faction gains members in every world while the others only lose.
+
+**How sure.** High. The right to admit is already in the code, the yes or no is already in the code, and the pace was counted on real attempts. The pace is a count and not a played trial; a trial in which only people liked by an admitter get in is noted under "Trials" at the end.
+
+---
+
 ## 3. What a ripe plot allows
 
 **The question.** People form plots against office holders and draw others in. What can they then do?
@@ -93,7 +136,7 @@ Hafenmark once they were told, and I did not repeat that on `main`.
 - A plot is meant to end by the plotters taking the post away or claiming it. That was put to Jordan as "the bloodless form" and approved on 16 December ("Approve rulings", workplan v16, item C7; the plan itself marks as an assumption that
   those words covered it). **In none of the 39 could any member do either.** None holds the authority to strip the post, and none holds a title to claim it.
 - 31 of the 39 aim at a post that nobody in the game has the power to take away: most Church posts, both dukes, the army's Grand Master, the Restoration's leader.
-- Most invitations fail: at world 0, of 244 tries, 17 laid a plot; the rest were declined, refused or missed the person.
+- Most invitations fail: at world 0, of 253 tries, 17 laid a plot; the rest were declined, refused or missed the person.
 - Three charges for plotting were brought in the three worlds together.
 
 **What is already ruled.** The bloodless ending above. A-16 lets a person kill "of his own motive", rarely, out of grievance and hatred, whether or not there is a plot, and A-96 has a failed attacker "caught and detained, always".
@@ -132,6 +175,46 @@ would empty offices faster than they fill.
 
 ---
 
+## 4. Whether new people of name rise from the crowds when offices stand empty
+
+**The question.** The world opens with 46 named people. May others appear, and when?
+
+**Today.** No. In three worlds after three seasons: 46 named people, none new, none dead. Posts grow, because dukes found lordships: from 37 to 48. Empty posts go from 3 to 6, 4 and 6, and one person holds as many as six. The audit's one long run (older code) ended with 40 people and 19 empty posts.
+No birth rate exists in the settings, although births are ruled in.
+
+The means exists. If an order is sent to a clerk nobody has ever met, that clerk comes into being where the order was given, with a name and descent drawn from the crowd living there (`loop/census.py`; its 13 tests pass on `main`). It never happens in play, because nobody sends such an order.
+
+**What is already ruled. This question was answered in November and later forgotten.**
+- `ED-WR-0011` (13 September): "for now, is just the 46 NPCs we built. We will return much later."
+- **A-44 (12 November), later and so in force:** the cast is "about 94 generated persons plus kin, capped". The choice put to Jordan was "46 only" or a generated supporting cast.
+- A-75: children are born in play as named persons. They take years to matter.
+- The coordinating files of 24 December asked the question again and built on "no" as a default, citing only the September row. That default was the coordinator's. A-44 stands over it.
+- The architecture's own law: no clock creates people; a person appears because somebody's act calls for them.
+
+**The options.**
+- *Never; let the cast dwindle.* Every face stays authored. A long game empties, and A's answers on death become impossible to afford.
+- *Refill on a timer.* Easy, and against the law above.
+- *A new person appears when someone with a post to fill reaches past the people they know.* It comes from a choice, it belongs to a place, and the newcomer owes somebody.
+
+**Precedents.** English kings of the fifteenth century raised "new men", "granted ministerial positions because of their own skills rather than because of a noble background", so that the great families "were not allowed to become over-mighty"
+([New Men](https://en.wikipedia.org/wiki/New_men), opened). In *Shadow of Mordor* an unnamed fighter who survives or wins is promoted and becomes someone ([page](https://en.wikipedia.org/wiki/Middle-earth:_Shadow_of_Mordor), opened).
+
+**The decision.** *Yes. Whoever may fill an empty post can always choose to raise someone from the people of that place, and that person then has a name, a home and a patron. Nobody appears without someone choosing to raise them.*
+
+The newcomer is a stranger to everyone but the one who raised them. A ruler prefers people they like, and prefers a stranger to people they dislike; that is already how a candidate is weighed, and it is what decides when a newcomer is chosen. Newcomers hold at least one post by nature, know few people, and
+begin with ordinary skill. They are of name for good: they can be befriended, dismissed, sent to court, fought and buried.
+
+**How it is built.** The list of candidates for an empty post gains one line, "someone of the place", which names a person who does not yet exist. The refusal that already calls a clerk into being (`person.demanded`) then does the same for a post, and the appointment follows once they exist. They start sworn to the
+post and thinking well of the one who raised them. The limit is A-44's: no more than 94 such people at once.
+
+**Depends on.** D's question 11 (how long a season may take). Each person adds computing time, and A-44's option warned that the full number "doubles a season's cost"; if D sets a tighter budget, the cap comes down, not the rule. The names file is written. A's question 2 and question 7 here (deaths) depend on this one.
+
+**What would prove it wrong.** Three worlds, eight seasons: more posts stand empty at the end than at the start; or newcomers hold more than a third of all posts, which would drown the authored cast; or rulers raise strangers while people they like stand idle.
+
+**How sure.** High on yes, since Jordan already said so. Medium on the single way in: a leader thrown up by a riot is a good second way, but it belongs with B's answer on riots and I have not added it.
+
+---
+
 ## 5. How a king is called to account
 
 **The question.** Can anything the King's subjects do cost the King the crown?
@@ -139,8 +222,9 @@ would empty offices faster than they fill.
 **Today.** On paper, yes; in play, no.
 
 - The rules hold one route: a motion naming the throne, carried by a bench, then the Confessor's act to remove.
-- Read in the three worlds after two seasons: every bench that may judge the King belongs to the Church (the Confessor, the Cardinals, the Inquisitor). Neither duke and no lord may. So the written route has the Church on both sides of it and Parliament nowhere.
-- Nine petitions named the King. None was decided, and none could ask about the crown, since a petition can name only a person or a place.
+- Read in the three worlds after two seasons: while the King is on their own land or the Church's, every bench that may judge them belongs to the Church (the Confessor, the Cardinals, the Inquisitor). A duke may do so only while the King happens to be standing in that duchy, as in world 1. So the written route has the Church on both sides of it and
+  Parliament nowhere.
+- Nine petitions named the King and none was ruled on. Seven attempts to open a case against the King, by both dukes and a Cardinal, were all refused as beyond the asker's right. None could ask about the crown, since a petition can name only a person or a place.
 - I ran the route by hand 200 times with untrained people. The motion carried in 73. With a carried motion already in hand, the Confessor's act then removed the king in 5 of 200. A second roll that nearly always fails sits on top of the vote.
 
 **What is already ruled.**
@@ -196,7 +280,7 @@ These settle the first half. A duel to a yield or first blood may not kill. They
 
 **The options.**
 - *Leave it covering everything.* Safe for the cast. But an armed man who resists the guard is in no danger, and neither are the guards, so a warrant frightens no one.
-- *Let every such fight kill as before.* That gave nine deaths in the first season of eight worlds, four of them office holders, "every one in a fight to a yield" (#813). Those were almost all duels, which Jordan's words forbid.
+- *Let every such fight kill as before.* That gave nine deaths in the first season of eight worlds, four of them office holders, "every one in a fight to a yield" (#813). I take those to have been duels, which were 44 of the 45 fights I counted, and a duel is what Jordan's words protect.
 - *Split by what was agreed.* Terms bind the two who accepted them. Nobody accepts terms with a guard who has come to seize them, or with someone who has just struck them.
 
 **Precedent.** Real sword duels were deadlier than this game's will be: "More than a fifth of the 105 participants in sampled sword duels were killed", a figure its author says "almost certainly exaggerate[s]" (Robert Shoemaker, "The taming of the duel", *Historical Journal* 45, 2002, p. 528;
@@ -207,7 +291,7 @@ page opened, peer-reviewed). Jordan has chosen a gentler duel on purpose.
 **How it is built.** The two lines `crime` and `defence` in `rosters.yaml: context_terms`, and the line for seizing a person, still stop at a yield but take a cause of death of their own, "force". Its difficulty starts at 2.0, the value measured for a yield before the change, at which
 about three in ten of those beaten to the ground die `[ASSUMPTION; found by measurement]`. The duel's lines stay as they are. No other rule changes.
 
-**Depends on.** Question 9, which makes first blood the ordinary duel and so halves how often anyone is beaten to the ground. Question 4, which lets the dead be replaced. A's question 2, on death in battle. Today it moves almost nothing, because arrests never happen; it matters once the warrant
+**Depends on.** Question 9, which makes first blood the ordinary duel; the audit's forced fights left the loser on the ground in 66% of duels to a yield and about a third of duels to first blood. Question 4, which lets the dead be replaced. A's question 2, on death in battle. Today it moves almost nothing, because arrests never happen; it matters once the warrant
 fault is repaired.
 
 **What would prove it wrong.** Eight worlds, four seasons, after arrests work: it is wrong if a duel on agreed terms kills anyone; if arrest and self-defence together kill more than one named person in twenty a year; or if nobody at all dies by violence in the eight.
