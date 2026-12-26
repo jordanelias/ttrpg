@@ -949,6 +949,8 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     sat = res.result.get("proceeding") if res is not None and isinstance(res.result, dict) else None
     if isinstance(sat, Outcome) and sat.voided:
         return _voided(w, a, party)                   # B27.12 (VERD edit 3): a sitting whose bearing side has nothing left standing could not lawfully decide, at WHATEVER band the draw fell: no disposal, no failure counted
+    if seat is not None and not hears_count(w, seat, party):
+        return NO_CHANGE                              # v18 COUNCIL/2: a seat over no council of the land neither grants the count nor dismisses it
     if res is not None and res.degree not in DISPOSING_BANDS:
         return _failed(w, a, party, rows, res)       # B27.01 (ACQ edit 2, H-162 (c)): the band whose `writes:` opens no edge is branched on FIRST, before any disposal is built
     if seat is None or len(rows) > 1:
@@ -980,9 +982,9 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         # HELD BY THE DETERMINING ACTOR -- ED-IN-0292 (1), RULED NO, bars minting a newborn Record's hold to anyone else; delivery is a
         # `give`. At the bands whose `writes:` name `Record.exists` (Overwhelming, Success) or an uncontested hand-built call; a band that
         # does not (Partial: the disposal table's `docket:adjourned`) declines, and the matter stays docketed. Declines where the petition
-        # names no seat, or (v18) where the seat exercised sits over no council of the land (`hears_count`). The creating Act's seat (`world_q.issuing_seat`) is what `confer`'s confirmation reads: the receipt names the Record.
+        # names no seat. The creating Act's seat (`world_q.issuing_seat`) is what `confer`'s confirmation reads: the receipt names the Record.
         seat = petitioned_seat(w, party, RECORD_DISPOSAL)
-        if seat is None or not hears_count(w, a.via, party) or (res is not None and _MINTED not in VERB_TABLE[a.verb].writes_at(res.degree)):
+        if seat is None or (res is not None and _MINTED not in VERB_TABLE[a.verb].writes_at(res.degree)):
             return NO_CHANGE
         made = _mint_document(w, a, RESOLUTION_KIND, {RESOLUTION_SEAT_KEY: seat, RECORD_CONTENT["addressee"]: party}, _seat_rung(w, a))
         if not made.subjects:                                       # `_mint_document` declines an id already taken

@@ -298,6 +298,11 @@ def test_only_the_council_over_the_land_hears_a_count_and_no_other_courts_sittin
     duke = w.persons[DUKE]
     duke.ledger[:] = [c for c in duke.ledger if c.predicate not in world_q.DOCKETING_KINDS]
     assert OWNER in world_q.parties_before(w, duke)
+    w = sat("D")                                  # his own bench at the house he petitions about is no council for him, nor is any room it sits over
+    w.offices["off_own"] = Office("off_own", "off_own", "D", ["determine"], faction="Valorsmark")
+    w.offices["off_own"].scope_rung = "D"
+    w.add_tenure(Tenure("t_own", OWNER, "off_own", "hold", since=0))
+    assert world_q.count_room(w, OWNER) is None
     w = sat("Hh")
     w.add_tenure(Tenure("t_held", DUKE, "off_crown", "detain", since=0))
     assert world_q.count_room(w, OWNER) is None and world_q.slot_for(w, OWNER) is None

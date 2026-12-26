@@ -557,10 +557,12 @@ def dock_petitions(w: "World", token: Token) -> None:
         sm = w.records[rid].subject_matter or {}
         matter = world_q.carried_matter(w, rid)            # the man it is about, or, for a rung that needs a council's count, the man who asks for the count
         counted = matter != sm.get(ABOUT_KEYS.get("petition"))
-        if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter) or world_q.reopening_barred(w, rid):
+        if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter):
             continue
         land = world_q.petition_matter(w, rid)
         if counted and ((matter, land) not in refused or world_q.consented(w, matter, land)):      # a hungry town's plea about itself asks for bread, not for leave to levy it
+            continue
+        if world_q.reopening_barred(w, rid):
             continue
         place, row = world_q.place_of(w, matter), None
         if counted:                                        # COUNCIL/2: the count is asked of the council `petition_venue` names, up from the land it names; its sittings' slots, not a one-a-season rule, bound what it hears
