@@ -411,6 +411,8 @@ The audit recommended letting it stand until question 1 is built, since it is "t
 **What would show it is wrong.** With question 1 built and starting armies written in, no town in three worlds changes hands in four seasons: then Altonia really was the only source of war, and the quarrel between the realm's own powers needs feeding
 (question 3), not Altonia an army.
 
+A first sign of that is already there. In question 1's trial (three worlds, three seasons, without written starting armies) Altonia kept to its own town, as it should, and no town at all changed hands after a battle, because the two armies that won a town never claimed it.
+
 **How sure.** Certain on the first half, which is a ruling. High on the second.
 
 ---
@@ -533,8 +535,8 @@ The reason for the last is plain in the code: at a lull no computed commander is
 
 **The questions under it, answered.**
 1. **Standing cell by cell lands, with this rule, and not as it is held.** It was held because Carthage broke every time at Cannae. That was the wrong test for it: the armies open so close that the battle is over before the horse has gone anywhere.
-2. **Tiredness alone may break men, but only men with nobody fresh behind them.** This is the closest any answer here comes to one of Jordan's rulings, and I read it as beside it and not against it. His 15 to 30 per cent stays, untouched, as the point at which
-   *losses* break a unit. The new thing is one more occasion for the standing roll he already approved. Without it equal lines never decide, and he has also said front cells live on the cells behind them.
+2. **Tiredness alone may break men, but only men with nobody fresh behind them.** This is the closest any answer here comes to one of Jordan's rulings, and I read it as beside the ruling and not against it. Jordan's 15 to 30 per cent stays, untouched, as the point at which
+   *losses* break a unit. The new thing is one more occasion for the standing roll Jordan already approved. Without it equal lines never decide, and Jordan's statements also have the front living on the men behind it. If this reading is wrong, the rest of the rule still works for shocks and reserves, and equal lines go on standing until night.
 3. **Trapped men do not fight harder.** The sources disagree: Vegetius and others advise leaving a door open; at Cannae the ring simply killed (the audit, part 4, section 7). They simply cannot run. A closed ring therefore costs the winner time and yields prisoners, an open one
    gives a quicker rout and a longer chase, and that is choice enough without a bonus.
 4. **A flank blow is felt at the first touch**, by the cells it touches. The audit asked whether to wait six steps because one roll then broke a whole unit; now a few cells failing cannot.
