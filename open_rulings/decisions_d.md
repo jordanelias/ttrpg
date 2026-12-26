@@ -206,8 +206,9 @@ travel?
 - A decree or a public order goes out by riders, three days for each stage of road, and is read out in each town on the day it gets there
   (`loop/post.py`). The nearest towns hear in 3 days, the usual pair of towns in 9, the furthest in 21.
 - Everything else that is public (offices filled, emptied and founded, wars declared, courts called, rulings) is known in every town the same
-  day. So a stranger at the far end of the realm can hear that a seat was taken away before the person who held it, whose letter is still on the road
-  (#813, question 6).
+  day. So a stranger at the far end of the realm hears that a seat was taken away before the person who held it, whose letter is still on the road. This is the
+  usual case, not the rare one: in the first season, of the public events that concerned a person in another town, strangers elsewhere knew before that person in 33 of 43 (world 0) and 37
+  of 55 (world 2), mostly by three to nine days.
 - **Most public news is then thrown away.** A person who is told of it must still pass the roll meant for a bystander who might or might not
   notice a deed. In a run of world 0, 79 in 100 people failed that roll for news of an emptied seat. For acts done in writing, a slip in
   `loop/post.py` (`send`) then hands the news back to everybody who missed it. So who hears depends on whether the thing was written or
@@ -271,7 +272,7 @@ one has yet played with stale news on a screen. If it is worse, the pace can be 
 **The question.** May someone draw up an agreement with a person who is not there, and when does it count?
 
 **Today.** You may draw one up alone, and it costs you a meeting with nobody: one of the maker's five and three days. In world 0's first
-season 70 were attempted to the end, 32 of them with the other side in another town or on a road (the same 32 that #813 counted). And the finished paper then goes nowhere, whether or not the other side was
+season 70 were attempted to the end, 32 of them with the other side in another town or on a road (the same 32 that #813 counted); in world 1, 37 of 74. And the finished paper then goes nowhere, whether or not the other side was
 in the room: across the first season of worlds 0 to 2, 98 papers were finished and none was handed to the person it was for. The audit found the same
 on the older version: 769 drawn up, one attempt to hand one over.
 
