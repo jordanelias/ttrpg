@@ -36,3 +36,6 @@ STOP 9 season 2 stretch 4 days [55, 72] rows 1302 at 564s
    PICK release [the war declared by Hafenmark on Guilds]  (odds None)
    PICK release [the war declared by Hafenmark on Altonia]  (odds None)
    PICK pardon [Frieda Kessler] to=Frieda Kessler  (odds None)
+STOP 10 season 2 stretch 5 days [73, 90] rows 1547 at 625s
+SEASON 2 done in 392s endings []
+END at 671s hash ce8b36721d4b10880c405f08943d9fc4

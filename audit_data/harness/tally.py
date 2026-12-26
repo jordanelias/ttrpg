@@ -25,7 +25,7 @@ for g in sys.argv[1:]:
         elif x["fate"] == "waited": c["never begun"] += 1
         elif x["fate"] == "gone": c["gone"] += 1
         elif not out: c["said to have run, nothing more said"] += 1; silent.append((os.path.basename(g), v, x["about"][0][:50] if x["about"] else ""))
-        elif all(o.get("degree") == "Failure" for o in out if o.get("degree")) and any(o.get("degree") for o in out): c["ran and lost the roll"] += 1
+        elif "travel.moved" not in kinds and all(o.get("degree") == "Failure" for o in out if o.get("degree")) and any(o.get("degree") for o in out): c["ran and lost the roll"] += 1
         else: c["ran and did something"] += 1
     print(os.path.basename(g), dict(c)); tot.update(c)
 print("ALL", dict(tot)); print("refusal kinds", reasons.most_common()); print("refused though a chance was shown:"); [print("  ", x) for x in odds_ref]
