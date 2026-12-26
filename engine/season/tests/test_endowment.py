@@ -217,10 +217,15 @@ def test_the_farm_towns_feed_the_highlands_with_no_granary_at_all():
     full = {pid: p.body for pid, p in w.persons.items() if p.is_cohort}
     assert not any((r.stores or {}).get("grain") for r in w.rungs.values() if r.kind != world_q.HUNGER_KIND)
     assert not any((w.rungs[t].stores or {}).get("grain") for t in seam_towns)
-    _season(w, _season(w))
-    assert all(w.persons[pid].body == full[pid] for pid in full)
+    d = None
+    for _ in range(2):
+        d = _season(w, d)
+        assert not w._subsistence_shortfall, w._subsistence_shortfall       # every mouth's demand was met (the capital's guard falls to a camp flux in season 0, which is no hunger)
+    assert not [e for e in w.log if e.kind == "hunger.began"]
+    assert all(w.persons[pid].body == full[pid] for srid in seam_towns for pid in _cohorts_by_settlement(w)[srid])
     for r in control.rungs.values():
         r.stores = {}
     seam = {pid for srid in seam_towns for pid in _cohorts_by_settlement(control)[srid]}
     _season(control)
+    assert control._subsistence_shortfall, "the control is not short: the assertion above cannot see the failure"
     assert len(seam) >= 10 and all(control.persons[pid].body < full[pid] for pid in seam)

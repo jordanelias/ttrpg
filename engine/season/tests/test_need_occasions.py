@@ -70,6 +70,7 @@ def _held_died(w, pid, victim):
 def test_a_cohort_death_is_held_by_its_settlements_governors():
     """B11F1.11 (v14 D-20 (4), c_famine BS-7): a cohort that dies of hunger at a settlement is known to the persons whose seat's purview contains it, through the seat channel."""
     w = _world()
+    w.fixtures = w.fixtures.sweep("famine_loss", 0)      # ED-SE-0098: the arm at which a crowd dies whole at body 0; the news of the death is the subject
     pop = w.persons[S.POPULACE]
     w.rungs[S.HUNGRY].stores, w.rungs[S.MARCH].stores = {}, {}      # planted: a ladder with nothing to draw, and a body one fall from 0, so the season's hunger pass takes it through `_die`
     pop.body = 1

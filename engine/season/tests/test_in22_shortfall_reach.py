@@ -172,7 +172,8 @@ def test_in22_an_acts_reads_do_not_reach_a_governor():
     d = _season(w)
     _knows_stock(w, S.STEWARD, S.GRANARY)
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
-    real = make_chooser(w.fixtures, mint, verbs=resolvable_verbs(),
+    assert "transfer" in resolvable_verbs()
+    real = make_chooser(w.fixtures, mint, verbs={"transfer"},       # ED-SE-0097: nothing prompts him to feed a town, so the act is put in his hands; the reads are the subject here
                         draw=draw_factory(w.world_seed, lambda: w.tick))
     only_steward = lambda p, v, s, b: real(p, v, s, b) if p.id == S.STEWARD else []
     n = len(d.resolved)
@@ -405,7 +406,7 @@ def test_in22_the_governors_shortfall_claim_is_refracted_by_the_gain():
 
 
 def _armed(step):
-    return _one_season(X1.sweep("body_step", step))
+    return _one_season(X1.sweep("body_step", step).sweep("famine_loss", 0))        # ED-SE-0098: the arm at which a crowd dies whole at body 0, so the lethal arm still kills
 
 
 def test_in22_live_arm_the_hunger_bites_and_the_claim_still_reaches_the_governor_in_purview():

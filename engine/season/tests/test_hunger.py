@@ -616,15 +616,16 @@ def test_stores_hovering_at_the_line_write_one_start_and_a_fed_town_writes_one_e
     assert (world_q.hunger(w, "s0")[0], _hardship(w)) == ("fed", turns * 2), "a town is fed or it is not (ED-SE-0097): one season's food is enough for one season"
     home = next(t for t in w.persons["c_s0"].tenures if t.kind == "contain" and t.live)
     _feed(w, "s0", seasons=0)
+    _season_of_hardship(w)
     home.object = "s1"
     _season_of_hardship(w)
-    assert _hardship(w) == turns * 2, "an empty larder nobody was home to draw on was logged as a town fed"
+    assert _hardship(w) == turns * 2 + turns[:1], "an empty larder nobody was home to draw on was logged as a town fed"
     home.object = "s0"
     _feed(w, "s0", seasons=10)
     _season_of_hardship(w)
     _season_of_hardship(w)
-    assert _hardship(w) == [("hunger.began", "s0"), ("hunger.ended", "s0")]
-    began, ended = [e for e in w.log if e.kind.startswith("hunger.")]
+    assert _hardship(w) == turns * 3
+    began, ended = [e for e in w.log if e.kind.startswith("hunger.")][-2:]
     assert ended.causes == [began.id] and ended.emitted_at > began.emitted_at
 
 
