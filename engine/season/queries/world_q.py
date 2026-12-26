@@ -7211,8 +7211,8 @@ def at_war(w: World, a: str, b: str) -> bool:
     no war alive. Peace is still the commit's own release -- `until` written on that edge by its
     owner, exactly as a faction's own membership commits close -- and a second wager's commit
     keeps the war alive after the first's release. B21b.11 (CP-T09-02 (a)): and the Proposition was minted by a `declare` -- the creating Event's causing act
-    (`_creating_act`, `causing_act` of the first Event naming it) is a `declare`, the second conjunct beside `may_wage`. WAR/1 (v18), A-20 as written: a head who musters nobody (the Confessor) declares and no war
-    stands until a holder of a muster seat of either party commits to it. The commit the declaration itself opened counts where its owner `may_wage` for his own party,
+    (`_creating_act`, `causing_act` of the first Event naming it) is a `declare`, the second conjunct beside `may_wage`. WAR/1 (v18), A-20: a head who musters nobody (the Confessor) declares and no war stands
+    until a holder of a muster seat of either party, a member of it, commits to it (the membership conjunct is B21.62's, narrower than A-20's words). The commit the declaration itself opened counts where its owner `may_wage` for his own party,
     member or not (a Duchess who inherits the throne declares for the Crown and is no member of it).
 
     ⚠ A WAR UTTERED AND COMMITTED TO BY HAND IS NO WAR (B21b.11): `_eff_utter` (generic over `mood`) and `_eff_commit` still mint such a chain through the real
@@ -7239,8 +7239,8 @@ def at_war(w: World, a: str, b: str) -> bool:
 
 
 def war_called(w: World, person: str, own: str, target: str) -> bool:
-    """WAR/1 (v18): DOES `person`'S CALL FOR WAR BY `own` ON `target` STILL STAND -- a live `commit` of his to a WAR Proposition of those two that a `declare`
-    made? A call nobody who musters has answered is no war (`at_war`), and is not made a second time."""
+    """WAR/1 (v18): IS `person` STILL COMMITTED TO A CALL FOR WAR BY `own` ON `target` -- a live `commit` of his, as declarer or since, to a WAR Proposition of those
+    two that a `declare` made? A call nobody who musters has answered is no war (`at_war`), and is not made a second time."""
     mine = {t.object for t in w.persons[person].tenures if t.kind == "commit" and t.live} if person in w.persons else set()
     return any(p.id in mine and p.mood == WAR_MOOD and (p.subject, p.value) == (own, target)
                and getattr(_creating_act(w, p.id), "verb", None) == "declare" for p in w.propositions.values())
@@ -9254,7 +9254,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     reached = tally_reached(w, p)
     told = ledger_names(p.ledger)
     # B21b.11 (CP-T09-02 (a), AM-F-11's re-base check; [ASSUMPTION; medium; Jordan to correct; revert: drop `war_targets` from the splice]): AND, BESIDE `joinable`,
-    # THE RIVAL CREEDS A SEATED MUSTER-HOLDER READS BELOW INDIFFERENCE (`war_targets`), as `Proposition` -- `declare` forms on them (and `commit` and `argue`, the declared widening).
+    # THE RIVAL CREEDS THE HEAD OF A FACTION READS BELOW INDIFFERENCE (`war_targets`), as `Proposition` -- `declare` forms on them (and `commit` and `argue`, the declared widening).
     heard_props = propositions_heard(w, p)
     founding = holdings_to_found(w, p)
     # v14 B48.01: THE SPLICE AS NAMED TERMS, in the order it stood (`OCCASION_TERMS`): `added` is their ids concatenated, so it, and `classes`, are unchanged;
@@ -9285,7 +9285,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              # world reading, passed only while `Fixtures stamp_flow_within` is on (`loop/driver.py::_questions_at_barrier`); `None` computes nothing, and the output is byte-identical.
              ("flow_stake", flow_stake_ids),
              # B21b.12 (CP-T09-02 (b), (c); [ASSUMPTION; medium; Jordan to correct]), APPENDED LAST, one term per sub-edit. (d), THE RALLY, IS NO TERM: the `war.declared` claim's subject is the WAR Proposition, so `propositions_heard` already stamps it as `Proposition` for every hearer and `commit` forms on it for a defender as for a declarer (`test_cp_t09_declare.py`).
-             # (b) THE CREEDS A WOUND HE JUDGES TURNS A SEATED MUSTER-HOLDER AGAINST (`grievance_creeds`), as `Proposition` -- `declare` forms on them. REVERT: drop the term.
+             # (b) THE CREEDS A WOUND HE JUDGES TURNS THE HEAD OF A FACTION AGAINST (`grievance_creeds`), as `Proposition` -- `declare` forms on them. REVERT: drop the term.
              ("grievance_creed", grievance_creeds(w, p, tuple(wound_doers))),
              # (c) THE ENEMY TOWNS OF A LIVE WAR (`war_fields`: every one for a party's seat since B43.10, those his purview reaches for an ally's), as `Rung` -- every Rung-forming row reads them, `seize` through `warrant_sourced`. REVERT: drop the term.
              ("war_field", war_fields(w, p)),
@@ -10920,10 +10920,21 @@ def _war_side(p) -> str:
     return "foreign_war" if any(f in FOREIGN_FACTION_IDS for f in (p.subject, p.value)) else "civil_war"
 
 
+def _call_only(rd: _StrifeReading, a, who: str, faction: str) -> bool:
+    """WAR/1 (A-20): WAS THIS DECLARATION ONLY A CALL -- made through a seat whose grant musters nobody, by a man who musters nobody now? The grant is the holder's own
+    `Tenure.granted_acts` on the seat he acted through, open or closed; a declarer since dead left no Tenure, and the authored seat row answers. A hand-built act naming
+    no seat is read as a declaration, as before."""
+    if a is None or a.via not in rd.w.offices or may_wage(rd.w, who, faction):
+        return False
+    grants = [t.granted_acts for t in rd.tenures.values() if t.kind == "hold" and t.object == a.via and t.subject == who]
+    grants = grants or [(SEAT_ROW_BY_ID.get(a.via) or {}).get("remit_acts", ())]
+    return not any(MUSTER_ACT in g for g in grants)
+
+
 def _war_opens(side: str) -> Callable:
     def opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
-        """A commit to a WAR Proposition wages the war it is: the declarer's own, as `declare` writes it (`war.declared`), where the seat he declared through
-        musters or he `may_wage` NOW (a head who musters nobody only calls for it, A-20), or a `commitment.made` by a member who `may_wage` NOW (a stated live-state limit). THE WAR IS ITS PROPOSITION (S3c): it
+        """A commit to a WAR Proposition wages the war it is: the declarer's own, as `declare` writes it (`war.declared`), unless it was only a call
+        (`_call_only`: a head who musters nobody, A-20), or a `commitment.made` by a member who `may_wage` NOW (a stated live-state limit). THE WAR IS ITS PROPOSITION (S3c): it
         opens on the first counted commit while none stands, and a further one is the same war. `declare` mints a Proposition per act, so a new
         declaration after the war ended is another. Its sides are the Proposition's two factions; it is at no one rung."""
         if e.kind not in (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND):
@@ -10933,8 +10944,7 @@ def _war_opens(side: str) -> Callable:
         if hit is None or _war_side(hit[1]) != side or hit[0] in wars:
             return None
         edge, p, who = hit
-        seat = rd.w.offices.get(a.via) if e.kind == WAR_DECLARED_KIND and a is not None else None
-        if e.kind == WAR_DECLARED_KIND and MUSTER_ACT not in getattr(seat, "remit_acts", ()) and not may_wage(rd.w, who, p.subject):
+        if e.kind == WAR_DECLARED_KIND and _call_only(rd, a, who, p.subject):
             return None
         if e.kind == COMMITMENT_MADE_KIND and not any(who in members(rd.w, f) and may_wage(rd.w, who, f) for f in (p.subject, p.value)):
             return None
