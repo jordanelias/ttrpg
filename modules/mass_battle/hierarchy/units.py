@@ -2396,7 +2396,7 @@ def separate_all_bodies(unit_a, unit_b):
     # A unit that holds its ground is not pushed off it while the other body can give: everything else moves first, and
     # only what that leaves overlapping moves every body.
     firm = [atom.eff_stance != 'hold' for atom, _cid, _p in items]
-    for mv in (firm, [True] * len(pos)):
+    for mv in ((firm,) if all(firm) else (firm, [True] * len(pos))):   # no unit holding: one pass, over every body
         for _ in range(_SEPARATE_ROUNDS):
             # Every pair within two pitches is a candidate, not only the pairs overlapping now: pushing one body
             # apart carries it toward its other neighbours, and the pairs are rebuilt each round for the same reason.
