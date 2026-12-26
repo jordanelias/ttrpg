@@ -50,6 +50,7 @@ from ..queries.world_q import (
     HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
     seats_on,                                              # B23.12: MOVED to `world_q` (the march's `claim` occasion reads it); re-exported, `faction_q.head`'s precedent
     ANSWER_STAGE, served_at,                               # B28.06 step 3: a challenge's answer window, wound at its service (`_eff_give`)
+    hears_count,                                           # v18 COUNCIL/2: only the council over the land counts for a levy on it
     challenge_stands,                                      # WAR/1: a second call-out of a man while the first is open
     is_citation,                                           # v16 R04.c3 B28.33: a citation's answer window, wound as a challenge's
 )
@@ -728,6 +729,17 @@ def _filed_stages(w: "World", a: "Act", f, band) -> list:
     return new
 
 
+def _dock(w: "World", matter, row, petition, slot: "dict | None") -> None:
+    """PUT A PETITION'S MATTER ON THE DOCKET: in the open `slot`, whose sitting's arranger keeps its forum (as `open_case`'s filling does), or dateless where there is none. `carry`'s write and MATTER's
+    `dock_petitions`'."""
+    if slot is None:
+        w.docket.append(_docket_item(matter, row, petition))
+        return
+    convened = w.dates.get(slot.get("date")) or {}
+    rigged = convened.get(RIG_KEY)
+    slot.update(_docket_item(matter, row, petition, slot.get("date"), convened.get(DOCKET_ARRANGER) if rigged else None, float(rigged or 0)))
+
+
 @effect_for("carry")
 def _eff_carry(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """v9 IN-45 -- A HELD PETITION IS PUT BEFORE THE ROOM: the one route by which someone without a
@@ -812,13 +824,7 @@ def _eff_carry(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         rec.stages = stages + kept
         # THE SITTING IS THE BAND'S: a whole share takes the room's next sitting and a part of one the sitting after (`task_share`, the one band table, so no band is named here); no such sitting
         # (or a matter no person) leaves the item dateless, as every carriage was.
-        slot = carried_slot(w, matter, venue, ceil(1 - float(share)))
-        if slot is None:
-            w.docket.append(_docket_item(matter, row, pid))
-            return
-        convened = w.dates.get(slot.get("date")) or {}      # the sitting's arranger keeps its forum, as `open_case`'s filling does
-        rigged = convened.get(RIG_KEY)
-        slot.update(_docket_item(matter, row, pid, slot.get("date"), convened.get(DOCKET_ARRANGER) if rigged else None, float(rigged or 0)))
+        _dock(w, matter, row, pid, carried_slot(w, matter, venue, ceil(1 - float(share))))
     return Change((Subject.entity("records", pid),), perform)
 
 
@@ -946,6 +952,8 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     sat = res.result.get("proceeding") if res is not None and isinstance(res.result, dict) else None
     if isinstance(sat, Outcome) and sat.voided:
         return _voided(w, a, party)                   # B27.12 (VERD edit 3): a sitting whose bearing side has nothing left standing could not lawfully decide, at WHATEVER band the draw fell: no disposal, no failure counted
+    if seat is not None and not hears_count(w, seat, party):
+        return NO_CHANGE                              # v18 COUNCIL/2: a seat over no council of the land neither grants the count nor dismisses it
     if res is not None and res.degree not in DISPOSING_BANDS:
         return _failed(w, a, party, rows, res)       # B27.01 (ACQ edit 2, H-162 (c)): the band whose `writes:` opens no edge is branched on FIRST, before any disposal is built
     if seat is None or len(rows) > 1:
