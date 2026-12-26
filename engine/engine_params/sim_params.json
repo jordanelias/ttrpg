@@ -3746,7 +3746,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-2241`, the most in the realm in a season",
+      "note": "`H-2241`, the most in the realm in a season # [JUSTIFIED: engine/season/hole_register.yaml H-2241 -- `site: Fixtures cards_per_realm`, graded `assumption`: no source states the value]",
       "citation": null,
       "citation_grade": null
     },
@@ -3757,7 +3757,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-2241`, seasons before a card may fall on the same place again",
+      "note": "`H-2241`, seasons before a card may fall on the same place again # [JUSTIFIED: engine/season/hole_register.yaml H-2241 -- `site: Fixtures card_recurrence_seasons`, graded `assumption`: no source states the value]",
       "citation": null,
       "citation_grade": null
     },
@@ -3999,7 +3999,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "v9 IN-34, B37.10: swept 0 (control) / 0.0005 / 0.001 (SHIPPED) / 0.002",
+      "note": "v9 IN-34, B37.10: swept 0 (control) / 0.0005 / 0.001 (SHIPPED) / 0.002 # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `site: Fixtures age_step`, graded `assumption`: no source states the value]",
       "citation": null,
       "citation_grade": null
     },
@@ -4010,7 +4010,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "v9 IN-34, B37.10: swept 0 (control) / 0.02 / 0.04 (SHIPPED) / 0.08",
+      "note": "v9 IN-34, B37.10: swept 0 (control) / 0.02 / 0.04 (SHIPPED) / 0.08 # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `site: Fixtures illness_rate`, graded `assumption`: no source states the value]",
       "citation": null,
       "citation_grade": null
     },
@@ -4021,7 +4021,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "v9 IN-34, B37.08: a declared default (seasons old at tick 0) -- 35 years, a prime adult's; the 46 cast rows author `age_years`",
+      "note": "v9 IN-34, B37.08: a declared default (seasons old at tick 0) -- 35 years, a prime adult's; the 46 cast rows author `age_years` # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `site: Fixtures age_at_build`, graded `assumption`: no source states the value]",
       "citation": null,
       "citation_grade": null
     },
@@ -6575,11 +6575,11 @@
     {
       "key": "engine.season.settings.grievance_step",
       "name": "grievance_step",
-      "value": 0.25,
+      "value": 0.5,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1262`, swept 0 (control) / 0.25 (SHIPPED) / 0.5 / 1",
+      "note": "`H-1262`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1",
       "citation": null,
       "citation_grade": null
     },
