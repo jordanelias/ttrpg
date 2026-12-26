@@ -383,15 +383,6 @@ class VerbRow:
         person is offered an act (`decision/options.py::opening_set`) and which bags he forms (`::_person_bags`) both ask it."""
         return tuple(dict.fromkeys(c.of for c in self._top_clauses() if isinstance(c, Relation) and c.relation == WITH_STEM))
 
-    def docketed_operands(self) -> tuple:
-        """THE `of:` OPERANDS OF THE ROW'S `existence` CONJUNCTS OF A `DocketItem` WHOSE SAME CELL ASKS THE ACTOR TO SIT THE BENCH OVER THEM (`basis: bench`) (B27.31): the matter the row's actor closes,
-        `subject` for `determine`. A row whose cell asks a docket item alone (`speak`: a party or a witness is heard at a docket he need not know of) is no bench's close and reads none. Read off the
-        typed cell's TOP-LEVEL clauses as `with_operands` is, by each clause's form and kind, never a verb name; an untyped row has none. The one reader of the conjunct at formation
-        (`decision/options.py::opening_set`)."""
-        clauses = self._top_clauses()
-        benched = {c.of for c in clauses if isinstance(c, Basis) and c.basis == "bench"}
-        return tuple(dict.fromkeys(c.of for c in clauses if isinstance(c, Existence) and c.kind == DOCKET_KIND and c.of in benched))
-
     def known_person_operands(self) -> tuple:
         """THE OPERANDS A CANDIDATE OF THIS ROW TAKES FROM SOMEBODY THE PERSON KNOWS, one bag per
         person known (`decision/options.py::operand_bags`) -- the ONE owner, read by `operand_bags`

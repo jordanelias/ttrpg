@@ -26,7 +26,7 @@ from ..data.rosters import FORM_KEY                         # v12 B32.05: the co
 from ..data.rosters import WARRANT_MARK                     # v17 NOTICE/2: the mark `warrant`'s effect writes
 from ..data.rosters import is_faction_proposition
 from ..data.matrix import matrix_row
-from ..data.requires import REQUIRES_OPERANDS, Observation
+from ..data.requires import HEARING_KEY, REQUIRES_OPERANDS, Observation
 from ..data.rosters import (
     DEGREE_STEP, MATTERS, task_share,
     ACCOUNT_KIND, ACCOUNT_SAID_KEY, CASE_KIND, CHALLENGE_KIND, FORGEABLE_KINDS, FORGED_KEY, CHALLENGE_TERMS, CHALLENGER_KEY, GROUNDS_KEY, COVER_AS, COVER_KEY, COVER_KIND, FACTION_BY_PROP, ORDER_AT_KEY, ORDER_KIND,
@@ -951,6 +951,8 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     not happen. ⚠ NOT AT `Failure`, WHERE THE PLAN MOVES HIM
     AGAINST HIS AXIS (`H-221`): `_failed` (B27.01) returns before this body and calls no `consequence_pursuits`, so a failed hearing moves no pursuit. Named, not built."""
     party, seat = _operand(a, "subject"), a.via
+    if (chosen := (a.payload or {}).get(HEARING_KEY)) is not None and chosen != case_file_for(w, party):
+        return NO_CHANGE                              # HEAR/2: the paper he chose to rule on has left the docket (a charge took its place): his ruling is on that paper and lands on no other
     rows = docketed_under(w, party)
     sat = res.result.get("proceeding") if res is not None and isinstance(res.result, dict) else None
     if isinstance(sat, Outcome) and sat.voided:

@@ -226,6 +226,9 @@ COMPARATORS = {">=": lambda a, b: a >= b, "<=": lambda a, b: a <= b}
 VIA = "via"
 #: ED-FA-0059: the key a Candidate that answers a writ carries the issuing seat under (`Question.issuers`), read by `decision/choose.py::stance_referent` and dropped from the Act's payload.
 ISSUER_SEAT_KEY = "issuer_seat"
+#: HEAR/2: the key a judge's act carries the paper he chose to rule on under (`Question.hearings`), on the Act's payload: a docket holds a MAN, so without it a charge that displaced his request took the ruling
+#: meant for the request (`loop/effects_information.py::_eff_determine`). No binding and no part of the act's id.
+HEARING_KEY = "hearing"
 
 REQUIREMENT_TYPES: dict = {}
 

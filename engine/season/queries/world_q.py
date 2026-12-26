@@ -942,6 +942,18 @@ def parties_before(w: World, p: Person, sittings: Optional[list] = None) -> tupl
         hears_count(w, s.id, m) and may_determine(w, p.id, s.id, m, (docketed_row(w, m) or {}).get("id")) for s in seats))
 
 
+def hearings_before(w: World, p: Person, parties: tuple) -> tuple:
+    """HEAR/2: `((man, seat, paper), ...)`: EACH OF `parties` (`parties_before`) WITH EACH BENCH SEAT OF `p`'s THAT MAY HEAR HIM, and the paper his docket item rests on (`case_file_for`) -- the test the fold's
+    `bench` conjunct asks of the seat (`may_elect` for an elected matter, else `may_determine`) and the council's (`hears_count`). A seat that cannot hear a man is not offered his matter: a king refused through
+    his duchy held the refusal against the request his crown could hear."""
+    out = []
+    for m in parties:
+        elected, row, paper = petitioned_seat(w, m), (docketed_row(w, m) or {}).get("id"), case_file_for(w, m)
+        out += [(m, s.id, paper) for s in bench_seats(w, p)
+                if (may_elect(w, p.id, s.id, m, w.offices[elected]) if elected is not None else may_determine(w, p.id, s.id, m, row) and hears_count(w, s.id, m))]
+    return tuple(out)
+
+
 def _count_petition(w: World, matter: Optional[str]) -> Optional[str]:
     """v18 COUNCIL/2: THE PETITION FOR A COUNCIL'S COUNT THAT A DOCKET ITEM OF `matter` RESTS ON (`_counted_rung`), or `None`."""
     return next((d[DOCKET_PETITION] for d in docketed(w, matter) if _counted_rung(w, d.get(DOCKET_PETITION))), None)
@@ -9603,7 +9615,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # B32.24 / B32.25 (VB-B commits B2, B3; [ASSUMPTION; medium; Jordan to correct; revert: drop these two lines, `determine`'s `referent_class` to `Matter`, `pardon`'s to none]): AND THE PERSONS BEFORE HIS BENCH
     # (`parties_before`: at a fired sitting he heard, or docketed to his hearing), as `Party` -- `determine` forms only on them -- AND THE PERSONS RESTRAINED ON HIS SEATS (`restrained_on_seats`), as `Restrained` -- `pardon` forms only on them. Empty for a man
     # on no fired sitting's bench and a seat holding nobody, and then the output is byte-identical.
-    held_terms.append(("party", tuple((m, PARTY_CLASS) for m in parties_before(w, p, sittings))))
+    hearings = hearings_before(w, p, parties_before(w, p, sittings))
+    held_terms.append(("party", tuple((m, PARTY_CLASS) for m in dict.fromkeys(m for m, _seat, _paper in hearings))))
     held_terms.append(("restrained", tuple((x, RESTRAINED_CLASS) for x in restrained_on_seats(w, p))))
     held_terms.append(("accused", tuple((m, DOCKETED_CLASS) for m in accused_before(w, p))))        # S-R04.c3.02: the accused a live docket item names before his bench, as `Docketed`; `warrant` forms only on them
     if out or added or any(pcs for _, pcs in held_terms):
@@ -9661,6 +9674,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     if out and (lead := leads_named(p)):
         out[:1] = [_stamped(out[0], (), w, (), tuple((i, "lead") for i in lead))]
     # ED-FA-0059: AND THE SEAT THAT SENT EACH WRIT HE MAY ANSWER rides the question (`Question.issuers`), so the answer's regard is read toward who he believes holds it.
+    if out and hearings:      # HEAR/2: and, for each man before his bench, the seat that may hear him and the paper (`Question.hearings`)
+        out[:1] = [replace(out[0], hearings=hearings)]
     if out and (issuers := tuple((rid, seat) for rid in writs if (seat := issuing_seat(w, rid)) is not None)):
         out[:1] = [replace(out[0], issuers=issuers)]
     # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`); `()` for every man while `upkeep_lead` is `None`.
