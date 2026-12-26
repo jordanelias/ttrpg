@@ -2,7 +2,7 @@
 from dataclasses import dataclass, fields as _fields
 from modules.mass_battle.troop_types import table as _troops   # the troop file's reader: a data file, imports nothing of this package, so no cycle
 
-__all__ = ['BATTLEFIELD_SIZE', 'UNIT_GRID_SIZE', 'SIDE_A_START_ROW', 'SIDE_B_START_ROW', 'POOL_VARIANT', 'TIP_SUPPORT_ENABLED', 'TIP_SUPPORT_GAP', 'TROOPS_PER_TIER', 'TROOPS_PER_SIZE', 'CELL_FLOOR', 'CELL_CAP', 'MIN_CELLS_PER_UNIT', 'MIN_UNITS_PER_ARMY', 'MIN_ARMY_TROOPS', 'MB_TROOP_DENSITY_CAP', 'cell_cap_for', 'UNIT_ROUT_FLOOR', 'ROUT_CASCADE_FRAC', 'MB_CELL_MORALE', 'CELL_MORALE_PULL', 'CELL_BREAK_ROUT_FRAC', 'MAX_TROOPS_PER_UNIT', 'LINE_ASPECT', 'ENCIRCLEMENT_PENALTY', 'SUPPORT_STACK_ENABLED', 'SUPPORT_WEIGHTS', 'SUPPORT_WEIGHT_FLOOR', 'MB_SUPPORT_RANK_CAP', 'PUNCTURE_ENABLED', 'PUNCTURE_CAP', 'CASCADING_ENABLED', 'MAX_SUB_PHASES', 'TICKS_PER_PHASE', 'BLOCK_SIZE', 'CASUALTY_SCALE', 'STAMINA_MAX', 'MB_STOCHASTIC_ROUT', 'ROUT_ONSET_FRAC', 'ROUT_CAP_FRAC', 'MORALE_PHASE_CAP', 'DISCIPLINE_LOSS_THRESHOLD', 'VOLLEY_ENABLED', 'MB_VOLLEY_DENSITY_ENABLED', 'MB_VOLLEY_DENSITY_REF', 'MB_VOLLEY_DENSITY_FLOOR', 'MB_VOLLEY_DENSITY_CAP', 'MIN_DISCIPLINE', 'ANGLE_DEF_MOD', 'OCTAGON_DMG_MULT', 'MB_OCTAGON_DMG', 'FACING_REACTION_TICKS', 'MULTI_SIDE_SHOCK', 'OCTAGON_LOCAL_REACH', 'MB_FEIGNED_RETREAT', 'FEIGNED_RECOGNIZE_OB', 'FEIGNED_RETREAT_OB', 'OVEREXTEND_PENALTY', 'MB_RESERVE_COMMIT', 'RESERVE_COMMIT_TURN', 'MB_YIELD_EMERGENT', 'MB_YIELD_RALLY', 'YIELD_RALLY_MORALE_FRAC', 'MB_YIELD_POCKET', 'YIELD_POCKET_REACH', 'STANCE_SPEED_MOD', 'MB_INTENT_RESOLUTION', 'STANCE_COMMITMENT', 'INTENT_DEFENSE_D', 'SIGMA_HEAD_ENABLED', 'SIGMA_PER_D','MORALE_FIX', 'MORALE_EROSION_DAMP', 'MORALE_SIGMA_SCALE', 'MORALE_SIBLING_PULL', 'PER_CELL', 'MB_STAMINA_DRAIN', 'MB_STAMINA_REST', 'MB_DEPTH_ROTATE', 'MB_FRONTAGE_BLEND', 'MB_FRONTAGE_REF', 'MB_CLOSE_RANKS', 'MB_CELL_DAMAGE', 'MB_CHARGE_SIGMA', 'MB_SHOCK_FRONT', 'MB_SHOCK_BRACE_FLOOR', 'MB_SHOCK_HOLD_BRACE', 'MB_SHOCK_DISC_FULL', 'MB_SHOCK_DEPTH_FULL', 'MB_SHOCK_DEPTH_REF', 'MB_SHOCK_SHAKEN_GAIN', 'MB_CAVALRY_SPEED_MULT', 'MB_ENVELOP_SPEED_MULT', 'ENVELOP_STANDOFF', 'ENVELOP_ORBIT_CAP', 'MB_BRACE_ENABLED', 'MB_RECOIL_FRONTAL', 'MB_BRACE_SETUP_DELAY', 'MB_WHEEL', 'REAR_BLIND_DEG', 'FOV_HALF_DEG', 'MB_PIN_REACH', 'MB_REFUSE', 'MB_ENVELOP_MOD', 'MB_ENVELOP_DEPTH_RESIST', 'MB_POCKET_MOD', 'MB_POCKET_REACH', 'LANCHESTER_ENABLED', 'COMMAND_DEFAULT', 'ORDER_OBEY', 'STAND', 'CAPTURED', 'TROOP_TYPE_ROLES', 'ROLE_SPEC', 'MB_KITE_ENABLED', 'MB_KITE_STANDOFF', 'MB_NODE_COHESION', 'MB_CELL_EXCLUSION', 'ROUTE_WAYPOINT_EPS', 'ROUTE_BUDGET_TICKS', 'MB_AMMO_ENABLED', 'MB_VOLLEYS_START', 'MB_VOLLEYS_RESUPPLY', 'D_YIELD','MB_ENVELOP_PATH', 'MB_SWEEP', 'FIELD_MOVEMENT', 'FIELD_CONTACT', 'MB_FACING_MODEL', 'MB_FACING_ATTENTION', 'MB_FACING_SLEW_BASE', 'MB_FACING_FOV_GATE', 'MB_FACING_ROUT', 'MB_ROLE_INSTRUCTIONS', 'REFORM_CHECK_ENABLED', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'MB_FIXING_FLANK', 'MB_ENVELOP_SHOCK', 'MB_VOLLEY_TARGETING']
+__all__ = ['BATTLEFIELD_SIZE', 'UNIT_GRID_SIZE', 'SIDE_A_START_ROW', 'SIDE_B_START_ROW', 'POOL_VARIANT', 'TIP_SUPPORT_ENABLED', 'TIP_SUPPORT_GAP', 'TROOPS_PER_TIER', 'TROOPS_PER_SIZE', 'CELL_FLOOR', 'CELL_CAP', 'MIN_CELLS_PER_UNIT', 'MIN_UNITS_PER_ARMY', 'MIN_ARMY_TROOPS', 'MB_TROOP_DENSITY_CAP', 'cell_cap_for', 'UNIT_ROUT_FLOOR', 'ROUT_CASCADE_FRAC', 'MB_CELL_MORALE', 'CELL_MORALE_PULL', 'CELL_BREAK_ROUT_FRAC', 'MAX_TROOPS_PER_UNIT', 'LINE_ASPECT', 'ENCIRCLEMENT_PENALTY', 'SUPPORT_STACK_ENABLED', 'SUPPORT_WEIGHTS', 'SUPPORT_WEIGHT_FLOOR', 'MB_SUPPORT_RANK_CAP', 'PUNCTURE_ENABLED', 'PUNCTURE_CAP', 'CASCADING_ENABLED', 'MAX_SUB_PHASES', 'TICKS_PER_PHASE', 'BLOCK_SIZE', 'CASUALTY_SCALE', 'STAMINA_MAX', 'MB_STOCHASTIC_ROUT', 'ROUT_ONSET_FRAC', 'ROUT_CAP_FRAC', 'MORALE_PHASE_CAP', 'DISCIPLINE_LOSS_THRESHOLD', 'VOLLEY_ENABLED', 'MB_VOLLEY_DENSITY_ENABLED', 'MB_VOLLEY_DENSITY_REF', 'MB_VOLLEY_DENSITY_FLOOR', 'MB_VOLLEY_DENSITY_CAP', 'MIN_DISCIPLINE', 'ANGLE_DEF_MOD', 'OCTAGON_DMG_MULT', 'MB_OCTAGON_DMG', 'FACING_REACTION_TICKS', 'MULTI_SIDE_SHOCK', 'OCTAGON_LOCAL_REACH', 'MB_FEIGNED_RETREAT', 'FEIGNED_RECOGNIZE_OB', 'FEIGNED_RETREAT_OB', 'OVEREXTEND_PENALTY', 'MB_RESERVE_COMMIT', 'RESERVE_COMMIT_TURN', 'MB_YIELD_EMERGENT', 'MB_YIELD_RALLY', 'YIELD_RALLY_MORALE_FRAC', 'MB_YIELD_POCKET', 'YIELD_POCKET_REACH', 'MB_YIELD_PACE', 'STANCE_SPEED_MOD', 'MB_INTENT_RESOLUTION', 'STANCE_COMMITMENT', 'INTENT_DEFENSE_D', 'SIGMA_HEAD_ENABLED', 'SIGMA_PER_D','MORALE_FIX', 'MORALE_EROSION_DAMP', 'MORALE_SIGMA_SCALE', 'MORALE_SIBLING_PULL', 'PER_CELL', 'MB_STAMINA_DRAIN', 'MB_STAMINA_REST', 'MB_DEPTH_ROTATE', 'MB_FRONTAGE_BLEND', 'MB_FRONTAGE_REF', 'MB_CLOSE_RANKS', 'MB_CELL_DAMAGE', 'MB_CHARGE_SIGMA', 'MB_SHOCK_FRONT', 'MB_SHOCK_BRACE_FLOOR', 'MB_SHOCK_HOLD_BRACE', 'MB_SHOCK_DISC_FULL', 'MB_SHOCK_DEPTH_FULL', 'MB_SHOCK_DEPTH_REF', 'MB_SHOCK_SHAKEN_GAIN', 'MB_CAVALRY_SPEED_MULT', 'MB_ENVELOP_SPEED_MULT', 'ENVELOP_STANDOFF', 'ENVELOP_ORBIT_CAP', 'MB_BRACE_ENABLED', 'MB_RECOIL_FRONTAL', 'MB_BRACE_SETUP_DELAY', 'MB_WHEEL', 'REAR_BLIND_DEG', 'FOV_HALF_DEG', 'MB_PIN_REACH', 'MB_REFUSE', 'MB_ENVELOP_MOD', 'MB_ENVELOP_DEPTH_RESIST', 'MB_POCKET_MOD', 'MB_POCKET_REACH', 'LANCHESTER_ENABLED', 'COMMAND_DEFAULT', 'ORDER_OBEY', 'STAND', 'CAPTURED', 'TROOP_TYPE_ROLES', 'ROLE_SPEC', 'MB_KITE_ENABLED', 'MB_KITE_STANDOFF', 'MB_NODE_COHESION', 'MB_CELL_EXCLUSION', 'ROUTE_WAYPOINT_EPS', 'ROUTE_BUDGET_TICKS', 'MB_AMMO_ENABLED', 'MB_VOLLEYS_START', 'MB_VOLLEYS_RESUPPLY', 'D_YIELD','MB_ENVELOP_PATH', 'MB_SWEEP', 'FIELD_MOVEMENT', 'FIELD_CONTACT', 'MB_FACING_MODEL', 'MB_FACING_ATTENTION', 'MB_FACING_SLEW_BASE', 'MB_FACING_FOV_GATE', 'MB_FACING_ROUT', 'MB_ROLE_INSTRUCTIONS', 'REFORM_CHECK_ENABLED', 'MB_ROLLUP_PER_RANK', 'MB_ROLLUP_MARGIN', 'MB_ROLLUP_REACH', 'MB_ROLLUP_CAP', 'MB_ROLLUP_FLANK_REACH', 'MB_ROLLUP_MIN_DEPTH', 'MB_FIXING_FLANK', 'MB_ENVELOP_SHOCK', 'MB_VOLLEY_TARGETING']
 
 @dataclass(frozen=True)
 class EngineConfig:
@@ -42,6 +42,7 @@ class EngineConfig:
     YIELD_RALLY_MORALE_FRAC: float = 0.75
     MB_YIELD_POCKET: bool = True
     YIELD_POCKET_REACH: float = 3.0
+    MB_YIELD_PACE: float = 0.7
     MB_INTENT_RESOLUTION: bool = True
     SIGMA_HEAD_ENABLED: bool = True
     MORALE_FIX: bool = True
@@ -346,6 +347,10 @@ YIELD_RALLY_MORALE_FRAC = DEFAULT.YIELD_RALLY_MORALE_FRAC  # [CALIBRATED-DEBT �
 # place) emerging from the standoff substrate. Gated OFF -> `pocketed` never set -> malus path unchanged.
 MB_YIELD_POCKET = DEFAULT.MB_YIELD_POCKET
 YIELD_POCKET_REACH = DEFAULT.YIELD_POCKET_REACH  # [CALIBRATED-DEBT — an enemy within 3 cells in the retreat direction counts as 'gotten behind'; not independently derived, flagged per §5]
+# The most cells a tick a unit giving ground makes, on foot or mounted. Jordan's ruling (2026-07-08, DG-2 section 2.5): below any
+# realistic pursuer's closing speed, so it is caught and does not escape. It must stay below the slowest foot's marching
+# pace (a cell a tick less what it carries: 0.92 for armoured foot); tests/valoria/test_mass_battle_movement.py holds that.
+MB_YIELD_PACE = DEFAULT.MB_YIELD_PACE  # [ASSUMPTION: 0.7, what Discipline 3 and 4 foot marched at before ED-MB-0166 ended Discipline's slowing of a march; Jordan to correct]
 # [CALIBRATED-DEBT: -99 is a structural sentinel (effectively-zero speed for 'hold') — no external source; was tagged `canonical: sim_verification_ledger.json`, the bare-integer self-whitelist deleted in ED-MB-0041 Tier-0.1]
 STANCE_SPEED_MOD = {"aggressive": 1, "balanced": 0, "hold": -99, "retreat": 0}
 # [ED-MB-0029, Jordan directive 2026-07-23: "a subunit trying to hold ground and defend versus a subunit
@@ -441,18 +446,17 @@ MB_POCKET_REACH = DEFAULT.MB_POCKET_REACH    # lateral column reach to count a f
 # mag>=0.5 checks) rather than a game-balance magnitude — a marching order should not require
 # landing on the exact float coordinate to count as "passed through B".]
 ROUTE_WAYPOINT_EPS = 0.5
-# Jordan's ruled path-length budget for a route, "0.5*speed*maximum-ticks-in-battle"
-# (2026-07-02, cited verbatim in _resolve_maneuver_goal's own docstring), enforced by check_orders'
-# route clamp. DERIVED from
-# TICKS_PER_PHASE (not a second independently-asserted magnitude): 3 phases/engagement is the
-# same "limit of three phases per simultaneous engagement per turn" convention run_battle's own
-# max_ticks=18 default already encodes. [ASSUMPTION: "maximum-ticks-in-battle" read as ONE
-# engagement (run_battle's own 18-tick cap), not a whole multi-turn campaign — basis: `t` resets
-# to 1 at the start of every run_battle call and neither check_orders nor the route resolver has
-# any visibility into which multi-turn battle-turn is currently running, so "one engagement" is
-# the only locally-computable reading; a route re-issued at the start of the next engagement earns
-# a fresh budget, consistent with routes being a per-engagement marching order rather than a single
-# plan spanning an entire campaign.]
+# One bout's ticks, the per-bout part of Jordan's ruled path-length budget for a route, which check_orders' route
+# clamp enforces: "use a formula based upon like 0.5×speed×maximum-ticks-in-battle that determines the maximum length of
+# the pathing route" (Jordan's words as the 2026-07-02 movement audit `ED-1096` records them; the ledger row itself only
+# paraphrases them). That audit reads the maximum ticks as the whole multi-turn battle's, not one turn's. DERIVED from TICKS_PER_PHASE (not a second independently-asserted
+# magnitude): 3 phases/engagement is the same "limit of three phases per simultaneous engagement per turn" convention
+# run_battle's own max_ticks=18 default already encodes. The maximum ticks in the BATTLE are this times the bouts the
+# field may run to: since B19.22 a field is up to `max_bouts` bouts (`massbattle._run_and_grade`), so
+# `Unit._route_speed_budget` multiplies this by the army's `max_bouts` (1 for a bare run_battle, which is one bout).
+# Every route order is budgeted for the whole field whenever it is issued: one issued late, at a later window, is still
+# budgeted for all of it, not for the bouts left. It is also, by itself, how many ticks without coming closer to a
+# waypoint `_resolve_route_goal` allows before dropping it.
 ROUTE_BUDGET_TICKS = 3 * TICKS_PER_PHASE  # [canonical: mass_battle_v30.md §A.7 — 18-tick battle (3 phases x 6); Jordan direction — "limit of three phases per simultaneous engagement per turn"]
 
 # [A2, ED-MB-0067 Part A — "Order conditions limited to what the unit can know"] core/contact.py's
