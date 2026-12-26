@@ -132,3 +132,10 @@ Also: a unit giving ground stretches (front halts, rear walks: depth 3->10 cells
 4. Write out strife and event decks as build cards (Jordan's ruling).
 5. Read open_rulings/harvest/E4.md section 12 (19 points) before writing.
 6. Success is also stated in a player's terms: a player forms a plan, carries it out, and can read why it failed.
+
+## For the critic over decisions A to D (one Opus, extra effort, once all four are in)
+- A is complete (46e71b93b) with a question added after: who may declare war. Press on A8: tiredness against ED-MB-0031 and A-61; "no bonus for trapped men" and "two attacks at opposite ends" against Jordan's own ten points of 25 Dec on facing, support and pincers (a pincer has the biggest effect); Cannae does not come out though Jordan named it; an army with a reserve loses 10 of 10 because no computed commander is asked to send it in.
+- A1: a town defended by its own people: 8 sieges, 2 won, neither winner claimed the town. Without that repair wars take nothing.
+- Joins between sessions: A1 with B2 (a riot opens the gates); A2 with C7 (a duel by terms cannot leave one near death); A3 with D (a war's aim becomes known); A7 with B (stores not empty everywhere).
+- D is complete (85aa60d0), three questions added after: threadwork's time and the Leap's risk; whether a turn shows more openings than there is time for; whether a person's draw picks the matter first, then the way. Press on D7 against A-24 (outcomes are drawn); D2's trial decided 4 matters in one world and 0 in another, and barred the accuser from judging, which A-139 does not allow; D11 rests on two sessions' timings that differ on why seasons grow.
+- Faults D found on main, for v19: a ruling that makes someone owe service to the judge's office is refused without a reason if they already do, and that office can never rule on them again (_eff_determine); a person who writes to another town knows the outcome the same day (112 of 112); most people fail the bystander's roll for realm news (79 in 100) and post.py then hands written acts back to them.
