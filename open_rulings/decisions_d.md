@@ -6,7 +6,7 @@ overturns anything Jordan has ruled; where an answer changes a rule that was onl
 
 **What was run.** The version of the game decided on is `main` at `303638db`, which holds the ninety-day season, petitions, marching, the
 food ruling and the player's seat. "World 0, 1, 2" are the realm built from starting seeds 0, 1 and 2. Trials were made in scratch copies
-and thrown away; nothing here ships code. Times are processor time on this container.
+and thrown away; nothing here ships code. Times are processor time on this container; the same season took between 111 and 117 seconds on different runs.
 
 **How to read an id.** `R` numbers are Jordan's rulings on time (ledger rows `ED-IN-0518` and `ED-IN-0560`). `A-` numbers are Jordan's
 answers of November (`proposals/2026-11-12-subsystem-audit-suite/unified/DECISIONS_ANSWERED.md`). `X`, `C`, `O` and `M.D` numbers are
@@ -41,7 +41,7 @@ costs one of their five for the season and may be refused?
 **Today.** Anyone you have heard holds an office, of any rank, can be reached only by asking for a meeting
 (`queries/world_q.py`, `reach_query` and `officers_heard_of`). Of the 46 named people, 33 hold an office. Counting every pair of named
 people who stand in one town when the game opens, one can speak to the other in passing in 61 cases of 204 (the same in worlds 0, 1 and 2).
-The King cannot have a word with his own steward in his own hall without spending one of five meetings.
+The King cannot have a word with their own steward in their own hall without spending one of five meetings.
 
 **What was already ruled.**
 - Jordan was asked "Is a slot spent on anything you do in person, alone or with someone, however minor, with no days at all?" and answered
@@ -260,7 +260,8 @@ has to be lucky to notice.*
 - Deleted: the unused "local" arm of `seat_news`.
 
 **Depends on.** Helps letter C question 4 and the audit's fault 3 (empty posts stay empty because nine people in ten miss the notice). The news of a town's
-fall to its lord (audit fault 5) should use the same riders. A war's news outruns its army, which takes ten days a stage.
+fall to its lord (audit fault 5) should use the same riders. A court's day already allows for the summons to ride out (`earliest_sitting`), so
+slower news does not make anyone miss a court. A war's news outruns its army, which takes ten days a stage.
 
 **What would prove it wrong.** In worlds 0 to 2 over two seasons: fewer than three in four people in the realm hold the news of an emptied seat thirty days after; or
 fewer empty seats are claimed than today; or a person learns of their own dismissal after a stranger who stands further from the court than they do.
@@ -603,8 +604,8 @@ still, "a parallel map over persons. This is the one that pays" (`architecture/h
    telling the news must wait: about 30 seconds in every 100.
 2. *The same sums are done again and again.* While the world stands still, I had the game remember some thirty kinds of answer about it ("who holds this place?") in place of working each out afresh. Season 1 fell from about 117 seconds
    to 94 and season 2 from about 300 to 197. **The world's fingerprint was identical both times: it is exactly the same game.** In season 1, 317,000 of 364,000 such questions had been asked before.
-3. *Two lists carry most of the growth.* With offers of agreement and forgeries taken away altogether (a test of cost, not a proposal), season 1 took 93 seconds and season 2 took 165, against about 117 and 306.
-   The number of options then grew by a tenth from season 1 to season 2, where today it more than doubles.
+3. *Two lists carry most of the growth.* With offers of agreement and forgeries taken away altogether (a test of cost, not a proposal), three seasons took 93, 165 and 260 seconds, against about 117, 306 and 572.
+   The options weighed went from 35,000 to 38,000 to 52,000, where today they go from 77,000 to 174,000 to 271,000. So the growth is much slower, but it does not stop.
 
 **The options for a limit.** The rule of thumb in interface research has stood since 1968: after ten seconds without a sign people turn to something else, and "Anything slower than 10 seconds needs a percent-done
 indicator" ([Nielsen Norman Group](https://www.nngroup.com/articles/response-times-3-important-limits/), opened). Players of long strategy games put up with more; the makers of *Galactic Civilizations III* called thirty
