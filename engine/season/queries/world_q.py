@@ -6260,6 +6260,17 @@ def answered_writs(p: Person) -> set:
     return {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS and c.doer == p.id}
 
 
+def _answered_already(w: World, pid: str, rid: str) -> bool:
+    """HAS `pid` ANSWERED THE WRIT `rid` ON AN EARLIER DAY OF THIS SEASON -- his own act's logged Event of `WRIT_ANSWERED_KINDS`. What he chose to do in a stretch is folded day by day and
+    witnessed at its end (v17 M.C), so an answer of day 3 is in the log and not yet in his ledger when his reading of the same order comes up on day 4 (ORDERS/3: only one of them stands)."""
+    for e in reversed(w.log):
+        if e.emitted_at < w.tick:
+            break
+        if e.kind in WRIT_ANSWERED_KINDS and (a := causing_act(w, e)) is not None and a.actor == pid and subject_of(a) == rid:
+            return True
+    return False
+
+
 def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
     """THE WRITS ADDRESSED TO `p` THAT ARE HIS TO ANSWER (B21.22, `06_FA_decree_binds` edit 3, rulings A-21, A-22;
     was `writs_held`, v9 IN-09, H-203), sorted by id: the Records of a `RECORD_REFERENT_KINDS` kind
@@ -10075,11 +10086,11 @@ class WorldReader:
             return not tie_live(w, arg, subject)
         if stem == "awaiting":
             # ED-FA-0059: IS THE WRIT `subject` ADDRESSED TO THE ACTOR (`arg`) AND NOT YET ANSWERED BY HIM -- the addressee key off the Record (`person_q.addressed_to`) and no answer of
-            # his own doing in his ledger (`WRIT_ANSWERED_KINDS`, as `writs_addressed` nets). UNKNOWN for an actor who is not this reader's, or a subject that is no Record (`ID-5`).
+            # his own doing in his ledger (`WRIT_ANSWERED_KINDS`, as `writs_addressed` nets) or in the log of this season's earlier days (`_answered_already`). UNKNOWN for an actor who is not this reader's, or a subject that is no Record (`ID-5`).
             rec = w.records.get(subject)
             if arg != self._actor or arg not in w.persons or rec is None:
                 return UNKNOWN
-            return addressed_to(rec.subject_matter, arg) and subject not in answered_writs(w.persons[arg])
+            return addressed_to(rec.subject_matter, arg) and subject not in answered_writs(w.persons[arg]) and not _answered_already(w, arg, subject)
         if stem == "reads_otherwise":      # `data/requires.py::READS_OTHERWISE_STEM`, spelt out: the stem closure reads a reader's source for the literal (`test_wa_an_unknown_predicate_stem_refuses_at_load`)
             # v12 B25.16 (S2B §2, steps 1-2 asked before the draw): DOES THE ACTOR (`arg`) READ THE WRIT `subject`'S TERMS OTHERWISE -- `construal`, the one owner: the terms
             # name a Proposition and his OWN ledger's newest claim on its cell holds another value (F8: this reader's own actor, and no other's ledger). UNKNOWN for an actor

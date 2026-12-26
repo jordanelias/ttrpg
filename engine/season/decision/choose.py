@@ -41,7 +41,7 @@ from ..data.rosters import CHALLENGE_KIND, RUNG_KINDS, STANCE_MAX, collection_cl
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
-    CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, VERB_TABLE, WRIT_ANSWERS, act_key, align, align_choice, choice_values, opportunity_key,
+    CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, VERB_TABLE, act_key, align, align_choice, choice_values, opportunity_key,
     counterparty_of, prize_step,
 )
 from ..gaps import Unspecified
@@ -1476,8 +1476,6 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         chance = opportunity_key(c.verb, c.subject, payload)
         if (chance is not None and chance in packed) or allow.done(c.verb, payload, seat):
             continue
-        if c.verb in WRIT_ANSWERS and any(x.verb in WRIT_ANSWERS and x.subject == c.subject for sc in scenes for x in sc.lead):
-            continue                     # ONE ANSWER A STRETCH (ED-FA-0059, ORDERS/3): `settle_answers` leaves a reading (`construe`) beside an answer to the same writ, and his ledger, which the fold's `awaiting` reads, holds the first only once the stretch is witnessed; word that it waits counts as an answer here
         r = first_reply(allow.reach(c.verb, payload, seat), c.subject, answered)
         if away and not (r.form == SITTING and not r.days):
             wait(c)

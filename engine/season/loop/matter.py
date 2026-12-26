@@ -759,7 +759,8 @@ def _arrival_harm(w: "World", token: Token) -> list:
         if floor is None or floor <= 1:
             continue
         leg = edges[first].id
-        cause = next((e.id for e in w.log if e.emitted_at == then and any(H(w.world_seed, then, pid, f"leg:{act}") == leg for act in e.causes)), ROOT)
+        cause = next((e.id for e in w.log if e.emitted_at == then and any(H(w.world_seed, then, pid, f"leg:{act}") == leg for act in e.causes)
+                      and any(o.subject == pid and o.predicate == world_q.AT_STEM for o in e.observed)), ROOT)        # v17 M.D1: the arrival, and not the setting out, which cites the same act
         out.extend(_lower_body(w, token, pid, person, floor - 1, cause, floors, body_observed(pid, floor - 1)))
     return out
 
