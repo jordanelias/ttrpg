@@ -5,8 +5,10 @@ research, and scan overall videogame trajectory and previous rulings in order to
 reverses it. Nothing here is built, and no stored value was changed.
 
 **How "today" was read.** All runs are of `main` at 303638db (26 December, with the ninety-day season, petitions, marching, the food ruling
-and per-cell casualties in it), under Python 3.11. "The three worlds" are the ordinary world at starting numbers 0, 1 and 2, run for two seasons with nobody
-playing. Trials changed the game's rules in memory only. The audit's figures are quoted only where marked, since the audit read older code.
+and per-cell casualties in it), under Python 3.11. "The three worlds" are the ordinary world at starting numbers 0, 1 and 2, run with nobody playing, for two seasons
+unless a section says otherwise. Trials changed the game's rules in memory only. The audit's figures are quoted only where marked, since the audit read older code.
+
+**Sources.** A web page marked "opened" was read by a reading agent, which returned the sentences quoted; I read the Shoemaker page myself. Anything known only from a search summary says so.
 
 **How to read an id.** `A-` rows are Jordan's answers of 12 to 15 November, in
 `proposals/2026-11-12-subsystem-audit-suite/unified/DECISIONS_ANSWERED.md`. `ED-` rows are in `registers/`. `R` numbers are the time rulings in `ED-IN-0518`.
@@ -20,7 +22,10 @@ playing. Trials changed the game's rules in memory only. The audit's figures are
 | 3 | What a ripe plot allows | A motion to take the post away, on a named day, with the plot's members as its votes. No murder is added. | high on the form, medium on timing |
 | 4 | Whether new people of name rise from the crowds | Yes. Whoever may fill an empty post can raise someone from the people of the place. Nobody appears unless someone chooses to raise them. Jordan ruled the wider cast in November (A-44). | high |
 | 5 | How a king is called to account | A member of Parliament the King has wronged, and who got no redress in a season, may move to unseat them. Parliament votes and the Church must agree; then the throne is empty and the King yields or fights. | high, medium on the last step |
+| 6 | Whether private wants drive what people do | Yes. Everyone opens the season with their own want. It counts for more than the call of office and less than a wrong just done to them. First, every want must be about the right person or place; today they are not. | high, medium on the opening turn |
 | 7 | Whether a fight to a yield may kill | Never in a duel on agreed terms. In an arrest or in self-defence, seldom, since nobody agreed to terms there. | high, medium on the number |
+| 8 | Whether the Crown is meant to buy off its enemies with offices | No. A ruler's own people come first and an enemy in arms last, behind a stranger. To buy an enemy off, the post is the price in a peace. | high |
+| 9 | What breaks a tie between equally good choices | Reason first: each form of an act is offered only where it makes sense. What is still equal is settled by chance, the same way every time for the same world. List order never decides. | high, medium on the list of reasons |
 
 ---
 
@@ -77,7 +82,7 @@ again: there the superior and the house are the same side. If a house has nobody
 4. News that a seat is empty reaches everyone, as Jordan ruled (A-32). The fault that hides it is number 3 in the audit's list and must be repaired first, or nobody claims.
 
 **Depends on.** Fault 3's repair. Question 4 below, for houses that run out of officers. A1, whose draft says every *held* town is defended by its own people: a town of a house with no head is not held, so an unsettled succession is also an open door, which is a good reason to settle it fast. A3, whose draft lets a war name a place:
-land nobody holds has no enemy to name, so I assume it may be entered without one, as today.
+land nobody holds has no enemy to name, so I assume it may be entered without one, as today. D12's table lets whoever holds every town of a province for two seasons claim its seat; that is the road by which an outsider who marched can win an heirless duchy, and it stands beside the officers' claim.
 
 **What would prove it wrong.** Kill both dukes at the start of worlds 0, 1 and 2 and run four seasons. It is wrong if a seat with living officers stands empty for more than two seasons in most of them; if the
 same office wins every time (the race is then no race); or if fewer than two people ever claim the same seat, since then there is no contest to watch.
@@ -147,7 +152,7 @@ A-35: a head may strip an officer, "by a resistible draw", Church officers inclu
 **The options.**
 - *One deed on a named day: an attack, a seizure or a motion* (the audit's advice). Vivid, and what players of such games expect. But an attack is already open to anyone who hates enough, so the plot would add only better odds of murder, and it
   goes against the bloodless ending already approved.
-- *Leave plots to the courts.* No work. A plot then exists only to be punished, and 39 plots a year end in three charges and no story.
+- *Leave plots to the courts.* No work. A plot then exists only to be punished, and today 39 living plots have brought three charges and no story.
 - *A motion to remove the person, with the backers as its votes.* It uses the paper, the hearing and the vote that exist. It turns a secret into a public day.
 
 **Precedents.** In 1387 and 1388 five English lords went after the king's favourites, and did it by "calling the 'Merciless Parliament' of 1388 to pass judgement"
@@ -167,13 +172,13 @@ A plot is offered only against a post that somebody could be asked to take away,
 member's pledge to the plot counts as a declared vote; `conspire` keeps its two pledges and gains nothing. If the motion carries, the paper it makes lets the superior strip the post, as built for the King's seat. If it fails, the names are public and the
 holder holds it against each of them. A-35 is applied to the Church posts whose rows still say "nobody".
 
-**Depends on.** Question 5 (one motion serves both). B's and the petition work's answer on who sits when the usual judge is away: I assume another member of the same bench does. The repair that lets a warrant reach an officer (audit, fault 10), so that a
+**Depends on.** Question 5 (one motion serves both). D2, whose draft has a matter heard on its named day and no other, with everyone it concerns told in time: the holder therefore always gets warning of the motion. B's and the petition work's answer on who sits when the usual judge is away: I assume another member of the same bench does. The repair that lets a warrant reach an officer (audit, fault 10), so that a
 discovered plot has a cost.
 
 **What would prove it wrong.** Over worlds 0 to 2 and four seasons: no motion is ever brought by a plot; or more than half of plots bring one in the season they are formed (then secrecy means nothing); or motions carry more than half the time, which
 would empty offices faster than they fill.
 
-**How sure.** High that plots need an ending they can reach, and that the bloodless one is the ruled one. Medium that computer-played plotters will wait for backers rather than move at two; the trial above is what will show it.
+**How sure.** High that plots need an ending they can reach, and that the bloodless one is the ruled one. Medium that computer-played plotters will wait for backers rather than move at two; the runs just named are what will show it.
 
 ---
 
@@ -209,7 +214,7 @@ begin with ordinary skill. They are of name for good: they can be befriended, di
 **How it is built.** The list of candidates for an empty post gains one line, "someone of the place", which names a person who does not yet exist. The refusal that already calls a clerk into being (`person.demanded`) then does the same for a post, and the appointment follows once they exist. They start sworn to the
 post and thinking well of the one who raised them. The limit is A-44's: no more than 94 such people at once.
 
-**Depends on.** D's question 11 (how long a season may take). Each person adds computing time, and A-44's option warned that the full number "doubles a season's cost"; if D sets a tighter budget, the cap comes down, not the rule. The names file is written. Question 7 here (deaths) depends on this one. B7's draft calls a long game healthy when there are as many named people at the end as at the start, give or take a tenth. I read that as a floor: A-44 allows the cast to grow with the number of posts. B2's draft notes that a province which has
+**Depends on.** D11, whose draft wants the game back within ten seconds of Continue, in season ten as in season one. Each person adds computing time, and A-44's option warned that the full number "doubles a season's cost"; if the ten seconds cannot be kept, the cap comes down, not the rule. The names file is written. Question 7 here (deaths) depends on this one. B7's draft calls a long game healthy when there are as many named people at the end as at the start, give or take a tenth. I read that as a floor: A-44 allows the cast to grow with the number of posts. B2's draft notes that a province which has
 thrown off its lord then has no leader of its own; that stays true until the insurgency canon speaks of is designed.
 
 **What would prove it wrong.** Three worlds, eight seasons: more posts stand empty at the end than at the start; or newcomers hold more than a third of all posts, which would drown the authored cast; or rulers raise strangers while people they like stand idle.
@@ -259,12 +264,65 @@ The King does not sit on their own case. If the Church refuses, the motion dies 
 4. The Confessor's act on a carried motion succeeds without the contest roll. The rest of the route stands as built, and the crown then goes to A-19's race.
 
 **Depends on.** Fault 3 (news of an empty seat) and question 1, for what follows. It does not clash with B4, whose draft gives a request about land to whoever the King has set to govern that land: that is for a King who is away, and this is for a King who is the accused. B4's draft (a request left waiting is held against the King) supplies the
-ignored petition that opens a motion here.
+ignored petition that opens a motion here. D2 gives the motion its day, and D3's draft, by which riding away does not save the accused once word has reached them, stops the King from escaping the vote by staying on the road.
 
 **What would prove it wrong.** Give every lord a standing wrong against the King (the audit's "grievance flood") and run four seasons at three starting numbers: it is wrong if no motion is ever voted on, or if the King falls in all three within a year. In ordinary play a king should fall
 seldom: more than one in three worlds over eight seasons would be too many.
 
 **How sure.** High on Parliament and Church together: canon, H-90 and the lore all point there, and only the wiring is missing. Medium on letting the act succeed outright. A-24 asks that outcomes be drawn, and I read the vote as the draw; if Jordan wants the last step drawn too, its odds must be far better than 1 in 40.
+
+---
+
+## 6. Whether private wants drive what people do, and how strongly
+
+**The question.** Each named person has a want of their own: "Keep Elske safe", "Take the Crown by right of deed". Should it steer what they do, and how does it rank beside liking and duty?
+
+**Today.** It steers almost nothing, for three reasons. The first two were not known before this work.
+
+1. **The want is filed against the wrong person.** Each want is a line of text with a target, and the targets do not match the text. The Duchess's "Take the Crown by right of deed" is about Hedda Kronvald, a Crown officer. The Treasurer's "Keep the Crown's accounts sound" is about Sigrid Torsvald, a soldier. "Keep Elske safe" is about Njal Torberg.
+   The cast file says how each target was picked (`npcs.yaml`, column `tie`): 12 were named in an old test text, and 34 were dealt out in list order to someone of the same institution, the same roof or the next house. The wants were later rewritten and the targets kept.
+2. **The want seldom gets a turn.** In three worlds over three seasons the named people chose what to take up 1,900 times. It was their own want 23 times, about 1 in 80. Nine turns in ten, crowds included, answered news.
+3. **The want has no weight.** By the code's own note it scores nothing (`decision/choose.py::aim_term`).
+
+**What is already ruled.**
+- **R25, Jordan: "yes, smaller spans hold harder".** The order written for that ruling runs from weakest to strongest: the times, the government and one's office, a trouble one is party to, **one's own want**, something just done to one. It adds that "a weight for a person's own want ... does not exist yet" (time model, part 11, section 4).
+  The workplan's card for it (GRADES) left the want's weight "not decided". This decides it.
+- `ED-IN-0335` and `ED-IN-0338`: office and faction shape conduct, and grave betrayal needs a long lead-up.
+- `ED-IN-0352`: a weight on a choice is allowed; the dice of outcomes are not to be touched.
+- `AR-04`: among the things a choice reads are "pursuits convictions ambitions goals obligations demands".
+
+**The options.**
+- *No: wants only direct attention*, as now in principle. People stay creatures of news, and one turn in eighty is their own.
+- *Yes, half as strong as liking* (the audit's advice). Sensible, but it puts the want below the call of office, against R25.
+- *Yes, ranked by R25*: stronger than duty's call, weaker than a fresh wrong.
+
+**A trial.** I read the 46 wants and gave a fitting target to the 29 whose own words name or plainly imply one. I then gave each person's own want the first of the season's five stretches, unless something else already did, and weighed acts that help or harm the wanted thing. One season, three worlds.
+
+| | today | right target, a turn, small weight (2 steps) | the same, weight as R25 asks (6.5 steps) | (control: same rules, dice rolled again) |
+|---|---|---|---|---|
+| stretches spent on one's own want, of about 225, crowds included | 8 | 46 | 46 | 8 |
+| acts aimed at the wanted thing, by those 29 people | 6.2%, 7.6%, 6.8% | 10.4%, 8.6%, 9.5% | 9.6%, 10.1% (two worlds) | 6.8%, 6.8%, 7.0% |
+| acts that differ from today's | none | 29%, 36%, 33% | 29%, 37% | 45%, 47%, 43% |
+
+Weight alone, without the turn, did little (6.8%, 8.4%, 7.5%). **The turn does most of the work, and the exact weight hardly matters**: the stronger one makes nobody obsessed.
+
+**Precedent.** Characters in *The Sims 3* choose among scored actions by weighted chance ([Utility system](https://en.wikipedia.org/wiki/Utility_system), opened); the game here already works so, and a want is one more reason in the score. The season's plan is Jordan's own device (R10: the opening slate is "Plan").
+
+**The decision.** *Yes. Everyone opens the season with what they want for themselves, unless they are called to something. When it comes to choosing, their own want counts for more than the call of their office and for less than a wrong just done to them; whom they like and dislike goes on counting beside it.*
+
+So a loyal officer is loyal most of the time, and once a season is a person with a purpose. A player can learn what someone wants and predict them by it, or use it.
+
+**How it is built.**
+1. Each want becomes a row like the faction goals in `goals.yaml`: whom or what it is about, and whether for or against. The dealt-out targets and the code that deals them are deleted. Seventeen wants name nobody ("Keep procedure correct") and need a person or place written for them, marked as an assumption; a few may have none, and then the
+   want guides which matters they notice and adds no weight.
+2. The first stretch of a season takes up the person's own want. The standing business of their post stays with it, as it does today with whatever they take up first.
+3. Acts that help or harm the wanted thing gain a weight on the scale that prompts already use, placed between the office's strongest (6) and a fresh wrong (7 once the card GRADES is built) `[ASSUMPTION: 6.5]`. The order is what matters, and that card makes the loader refuse a file that breaks it.
+
+**Depends on.** Nothing in the other sets. It makes the ending told "from where each person stands" (R30, set B) worth telling, because each person will have had an aim. The workplan's card K10 fixed the wording of the wants and left their targets; this finishes it.
+
+**What would prove it wrong.** Three worlds, four seasons: acts aimed at the wanted thing stay under 8 in 100, or pass 25 in 100; or people with a post answer their superior's orders noticeably less often than today; or two people with opposite wants act alike.
+
+**How sure.** High that wants should count, and where they rank (Jordan's order). High that their targets are wrong, since the list can be read. Medium on giving them the first stretch, which is my device; the trial supports it, for one season a world.
 
 ---
 
@@ -295,13 +353,63 @@ page opened, peer-reviewed). Jordan has chosen a gentler duel on purpose.
 **How it is built.** The two lines `crime` and `defence` in `rosters.yaml: context_terms`, and the line for seizing a person, still stop at a yield but take a cause of death of their own, "force". Its difficulty starts at 2.0, the value measured for a yield before the change, at which
 about three in ten of those beaten to the ground die `[ASSUMPTION; found by measurement]`. The duel's lines stay as they are. No other rule changes.
 
-**Depends on.** Question 9, which makes first blood the ordinary duel; the audit's forced fights left the loser on the ground in 66% of duels to a yield and about a third of duels to first blood. Question 4, which lets the dead be replaced. It agrees with A2, whose draft finds that Jordan already ruled out death in battle (ED-898), so that arrest, self-defence, murder and the duel to
+**Depends on.** Question 9, which makes first blood the ordinary duel; the audit's forced fights left the loser on the ground in 66% of duels to a yield and about a third of duels to first blood. Question 4, which lets the dead be replaced. It agrees with A2, whose draft lets a duel on terms short of death leave nobody worse than "badly hurt", and finds that Jordan already ruled out death in battle (ED-898), so that arrest, self-defence, murder and the duel to
 the death are the only ways a named person dies by the sword. Today it moves almost nothing, because arrests never happen; it matters once the warrant
 fault is repaired.
 
 **What would prove it wrong.** Eight worlds, four seasons, after arrests work: it is wrong if a duel on agreed terms kills anyone; if arrest and self-defence together kill more than one named person in twenty a year; or if nobody at all dies by violence in the eight.
 
 **How sure.** High on duels (Jordan's own words). High that arrest and self-defence are a different thing. Medium on three in ten, which is a starting value.
+
+---
+
+## 8. Whether the Crown is meant to buy off its enemies with offices
+
+**The question.** The King hands posts and lordships to rivals, even while they are at war with the Crown. Is that policy or a fault?
+
+**Today.** A fault, with a cause that can be named. In the first season of the three worlds the King made 30 appointments. **24 went to Lisbeth Ehrenwall or Duke Vaynard, and 8 to someone at war with the King that day.** In world 0 Ehrenwall declared war on day 5, and from day 15 to day 73 was given seven posts,
+the spymaster's among them. The King knew of the war: it is in the King's own memory.
+
+- The King likes hardly anybody. At the start the King's regard is 0 for the Crown's own marshal, treasurer, steward, guard captain and son, and 0.36 for the two rivals, because both have sworn service. That small liking decides every appointment.
+- Declaring war on the King costs 0.15 to 0.3 of that regard. **Accepting a post raises it by about 0.25 each time**, because being appointed is counted as a good deed of the one appointed. Ehrenwall went from 0.36 to 2.11 in the season they went to war, 1.48 of it from the King's own gifts. The King grows
+  fonder of an enemy by paying them.
+- The dukes do not do this. Nearly all their posts go to their own people.
+
+**What is already ruled.** A-105, Jordan: a post holder from a foreign faction "should be uncommon ... but in the event that it DOES happen", as when "the king has someone from his court appointed as an officer in varfell", power between the two decides. `ED-IN-0338`: posts bind their holders to the faction's duties. A-24 and A-103 prefer a tendency to a
+bar, and set D's check of the audit's provisional rule ("weighs heavily ... without barring") finds it stands.
+
+**The options.**
+- *Yes, it is policy.* Kings did buy great men, and it makes for irony. But nothing is bought: no promise is asked, and the war goes on.
+- *Bar enemies from posts.* Clear. It also takes a real choice from a player who wants to try it.
+- *Weigh it.* An enemy stands behind everyone else, one's own people come first, and a ruler who wants to buy an enemy does it in a peace.
+
+**Precedent.** Henry IV of France is the great case of buying enemies, and he did it by treaty. Villars, who "had successfully resisted the King in arms, now consented to treat" and gave up Rouen in 1594; Mercœur received an amnesty and "more than four million livres in return for the surrender of the province" in 1598
+([Cambridge Modern History, ch. 20](https://mateo.uni-mannheim.de/camenaref/cmh/cmh320.html), opened). They were still armed when they bargained; the price was paid for peace.
+
+**A trial.** Three changes together, in memory, one season: enemies off the list; a member of the giver's faction, or of the post's, counted as one step better liked; being appointed no longer a good deed of the one appointed.
+
+| King's appointments, three worlds | today | trial |
+|---|---|---|
+| to Ehrenwall or Vaynard | 24 of 30 | 9 of 28 |
+| to the Crown's own people | 6 of 30 | 19 of 28 |
+
+Taking enemies off the list was not enough alone: in world 0 the posts simply went to the other rival, six of ten to Vaynard. In that world three still reached Ehrenwall, because the King had settled on them at the start of the stretch, before the war was declared.
+
+**The decision.** *No. A ruler fills posts from their own people first, and someone in arms against them comes last of all, behind even a stranger. If a ruler wants to buy an enemy off, the post is the price in a peace: the enemy lays down the war, and the post follows.*
+
+It is a weight and not a wall. A player on the throne may still name an enemy, and is told what it is: a gift to someone at war with them.
+
+**How it is built.**
+1. Being appointed stops counting as a deed of the one appointed. It is the giver's deed. This is the fault underneath, and it touches every liking in the game, not only the King's.
+2. In filling a post, a member of the giver's faction or of the post's faction counts as one step better liked. Someone whose side is at war with the giver counts as less than a stranger, however well liked, for as long as the war lasts.
+3. An appointment planned before a war is thought over again on the day it is made.
+4. A peace may carry a post among its terms: one more clause in the peace form of `instruments.yaml`, honoured when the war is laid down.
+
+**Depends on.** Question 9 and A3, for peace to be offered at all; step 4 waits for them and steps 1 to 3 do not. D12's draft corrects the peace so that it ends the war for both sides at once, which step 4 needs, and leaves the weight against an enemy to this question. Question 4 supplies the stranger.
+
+**What would prove it wrong.** Three worlds, four seasons: more than one appointment in ten goes to someone at war with the giver; or more than one in four to another faction, which would not be "uncommon"; or no foreigner is ever appointed, which would make A-105's story impossible.
+
+**How sure.** High that today's behaviour is a fault, since its cause was found and removing it changed the result. Medium on one step as the worth of being one's own side: it is a starting value.
 
 ---
 
@@ -317,6 +425,8 @@ One thing is already right. When different acts, or the same act toward differen
 
 **What is already ruled.** A-125: a duel to the death is "extremely unlikely", accepted only out of real hatred or where nothing else can settle the matter. `ED-IN-0336`: duels are "typically to first wound". A-87, A-89 and the rest give people reasons to differ. `ED-IN-0352` forbids touching the
 dice of outcomes; this is not one, it is a choice.
+
+**The list decides the character of the realm.** I handed each person's list of choices over backwards at world 0 for one season and changed nothing else. All 70 agreements became surrenders, all 16 challenges became duels to the death, and nearly every decree became a commission.
 
 **A trial.** I let the same kind of draw look at the form, and changed nothing else (worlds 0 and 1, two seasons).
 
@@ -348,9 +458,35 @@ to write about.
 **How it is built.** The draw gains one more key, made from the whole content of the choice: one line in `_sample_order`. The conditions go where one already stands, the rule that offers a peace only on a war (`decision/options.py::_form_fan`), as one more column in `instruments.yaml`, each condition a reading that
 exists. Nothing else picks "the first of equals": where code takes the first of a sorted list for a person's choice, it uses this draw.
 
-**Depends on.** A's question 3 (what a war is for) for who counts as losing. Question 8 below, which wants an office to be promised in a peace. Audit fault 2 (papers never reach the other side) must be repaired, or a peace is offered and never read.
+**Depends on.** A's question 3 (what a war is for) for who counts as losing. Question 8 above, which wants an office to be promised in a peace. Audit fault 2 (papers never reach the other side) must be repaired, or a peace is offered and never read.
 
-**What would prove it wrong.** Hand the list of choices over backwards and run a season: the world must come out identical, and today it does not. Over eight seasons at three worlds: no form takes more than two in three of its act; duels to the death stay under one in twenty; at least one peace is offered in every
+**What would prove it wrong.** Hand the list of choices over backwards and run a season: the world must come out identical. In the trial it did, to the last detail (the same fingerprint, fe7af040); today it does not. Over eight seasons at three worlds: no form takes more than two in three of its act; duels to the death stay under one in twenty; at least one peace is offered in every
 world with a war.
 
 **How sure.** High on reason before chance, which Jordan's words on duels require. Medium on the listed conditions, which are a first set to be corrected by play.
+
+---
+
+## How the nine fit together
+
+**One machine serves three of them.** A motion to take a post away is what a ripe plot does (3) and what unseats a king (5); the race that follows is the one that settles an heirless house (1).
+
+**In what order.** Each step works alone, and later steps need the earlier ones.
+1. The draw between equal forms, and a reason for each form (9). Without it no peace is offered and no trial of anything else is honest.
+2. Being appointed is not a deed; own people first, enemies last (8, steps 1 to 3).
+3. The audit's repairs to news of an empty seat and to a refused post, then the lands that follow the seat (1).
+4. Joining by asking (2), and raising someone new (4).
+5. The right target for each want, then its turn and its weight (6).
+6. The motion, for plots and for the throne (3, 5).
+7. Force in an arrest or in self-defence (7), once arrests happen.
+
+**No ruling is overturned.** Two came close. The coordinating files of 24 December had built on "no new people"; that was their default and not Jordan's word, and A-44 already said otherwise (4). Jordan's A-24 asks that outcomes be drawn; in question 5 I let the Church's last act succeed outright because the vote before it is drawn.
+
+## What was not done
+
+- No repair was tried in play beyond the trials described: questions 1, 3, 4, 5 and 7 are decided on rulings, precedent and today's behaviour, not on a trial of the new rule.
+- Trials ran one or two seasons in two or three worlds. Nothing here was watched over a long game.
+- The 29 wants were matched to their targets by me, for the trial only; they are not proposed as data.
+- Crusader Kings' own pages would not open, so nothing rests on them.
+- The links to sets A, B and D were read from their branches at commits 46e71b93b, 98ac93683 and 85aa60d03. Those drafts may move.
+- These decisions were not put to a critic. The independent session that follows does that.
