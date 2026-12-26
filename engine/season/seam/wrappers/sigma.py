@@ -898,7 +898,7 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
                     place_concealment(w, examined, claimants[0]) if inquiring else 0.0)
     inp = _frame(fx, pool, opposition, concealed, room_terms, effort, verb, edge, circumstance, office,
                  docketed=docketed, heard=room is not None or carriage is not None, regard=regard, bodies=bodies, counts=counts,
-                 exhibits=_exhibits_of(w, case) if case is not None else (), side=_side_of(claimants[0], subject, _world_q.asks_count(w, subject)), approach=approach)
+                 exhibits=_exhibits_of(w, case) if case is not None else (), side=_side_of(claimants[0], subject, subject == claimants[0] and _world_q.asks_count(w, subject)), approach=approach)
     levels = _levels_count(advantage_levels(fx, _advantage_operands(effort, edge, room_terms, office, regard, *bodies, approach=approach)))     # the same sources `leverage` summed (OBS §5)
     read = {"dice": governing_score(w, actor, verb) + rank(actor, verb, skill) if "dice" in roles else None, "opposes": opposition}   # the pool's own base (B05.25), not `score`
     chosen = {id(r): (value, levels_to_net_sigma(*_edge_levels(r, key, value))) for r, key, value in edge}

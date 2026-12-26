@@ -292,7 +292,7 @@ def test_only_the_council_over_the_land_hears_a_count_and_no_other_courts_sittin
         w.docket.append({"date": "dt", "matter": None})
         return w
     w = sat("Hh")
-    assert world_q.count_room(w, OWNER) == "D" and world_q.slot_for(w, OWNER) is None
+    assert world_q.waits_at(w, OWNER) == "D" and world_q.slot_for(w, OWNER) is None
     w.offices["off_house"] = Office("off_house", "off_house", "Hh", ["determine"], faction="Valorsmark")
     w.offices["off_house"].scope_rung = "Hh"
     assert not world_q.hears_count(w, "off_house", OWNER) and world_q.hears_count(w, "off_duke", OWNER)
@@ -309,10 +309,10 @@ def test_only_the_council_over_the_land_hears_a_count_and_no_other_courts_sittin
     w.offices["off_own"] = Office("off_own", "off_own", "D", ["determine"], faction="Valorsmark")
     w.offices["off_own"].scope_rung = "D"
     w.add_tenure(Tenure("t_own", OWNER, "off_own", "hold", since=0))
-    assert world_q.count_room(w, OWNER) is None
+    assert world_q.waits_at(w, OWNER) is None
     w = sat("Hh")
     w.add_tenure(Tenure("t_held", DUKE, "off_crown", "detain", since=0))
-    assert world_q.count_room(w, OWNER) is None and world_q.slot_for(w, OWNER) is None
+    assert world_q.waits_at(w, OWNER) is None and world_q.slot_for(w, OWNER) is None
 
 
 def test_a_refused_request_for_a_count_is_no_charge_against_the_man_who_asked():

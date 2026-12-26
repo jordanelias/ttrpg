@@ -531,36 +531,30 @@ def dock_petitions(w: "World", token: Token) -> None:
     ⚠ LAYER 1, GRADED CONVENTION (S-R04.c3.01; the lapse pass below is the same kind of read): `04` §A.2:173 gives `DocketItem` to CALENDAR and §A.2:174 gives MATTER "ttl/term" reads; this
     pass reads Records, the log, Tenures, Dates and the asker's ledger (`consented`), each read MATTER already makes elsewhere in this file, and writes `(DocketItem, matter)`, a cell the write matrix gives MATTER."""
     from .effects_information import _dock
-    from ..queries.person_q import ABOUT_KEYS, addressees_of
+    from ..queries.person_q import addressees_of
     from ..state.carriers import in_custody
     from ..state.gate import BENCH_BASIS, sits_over
-    # A petition is done when a docketing Event names it: by its ref (a `carry`'s subject, MATTER's anchor) or, for an act's Event, by the petition its payload names (an `open_case` whose
-    # subject is the matter, never the petition) -- else a matter `determine` cleared would be docketed again for a petition an `open_case` already put before the room.
+    # A petition is done when a docketing Event names it (`docketed_petitions`) -- else a matter `determine` cleared would be docketed again for a petition an `open_case` already put before the room.
     petitions = [rid for rid in sorted(w.records) if w.records[rid].kind == "petition"]
     if not petitions:                                  # most seasons: no complaint, so no log scan
         return
-    done: set = set()
+    done = world_q.docketed_petitions(w)
     refused: dict = {}                                 # {(who, what): the act last refused for want of a council's count}
     for e in w.log:
         if e.kind in world_q.UNLICENSED_KINDS and (act := world_q.causing_act(w, e)) is not None:
             refused[(act.actor, world_q.subject_of(act))] = act.verb
-        if e.kind in world_q.DOCKETING_KINDS:
-            done.add(world_q._docketing_ref(w, e))
-            act = world_q.causing_act(w, e)          # `None` for MATTER's own Event: its cause is an Event id, not an act
-            if act is not None and isinstance(act.payload, dict):
-                done.add(act.payload.get(world_q.DOCKET_PETITION))
-    done.discard(None)
     used: set = set()
     for rid in petitions:
         if rid in done:
             continue
         sm = w.records[rid].subject_matter or {}
         matter = world_q.carried_matter(w, rid)            # the man it is about, or, for a rung that needs a council's count, the man who asks for the count
-        counted = matter != sm.get(ABOUT_KEYS.get("petition"))
+        counted = world_q._counted_rung(w, rid)
         if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter):
             continue
         land = world_q.petition_matter(w, rid)
-        if counted and ((matter, land) not in refused or world_q.consented(w, matter, land, verb=refused[(matter, land)])):      # a hungry town's plea about itself asks for bread, not for leave to levy it
+        verb = refused.get((matter, land))
+        if counted and (verb is None or world_q.consented(w, matter, land, verb=verb)):      # a hungry town's plea about itself asks for bread, not for leave to levy it
             continue
         if world_q.reopening_barred(w, rid):
             continue
