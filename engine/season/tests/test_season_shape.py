@@ -5872,9 +5872,7 @@ def test_w9_the_sweeps_the_register_declares_are_executed():
     # H-06 — the condition scale. Verdicts must be INVARIANT under an order of magnitude, because
     # every band is a fraction of the scale; a move would mean a band edge is read as an absolute.
     hashes = {}
-    # v17 M.C: 100 -> 100000. A season now holds enough wounds that the whole-number steps at a scale of 100 (a wound of 33, not 33.3) round a body across a band:
-    # {100: 1014, 1000: 1064, 10000: 1064}. An absolute edge would move the ten- and hundredfold scales, where nothing rounds.
-    for scale in (1000, 10000, 100000):
+    for scale in (100, 1000, 10000):
         fx = DEFAULT_FIXTURES.sweep("condition_scale", scale)
         fx = fx.sweep("band_floors", {k: {kk: vv * scale // 1000 for kk, vv in v.items()}
                                       for k, v in fx.get("band_floors").items()})

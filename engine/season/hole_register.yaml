@@ -123,7 +123,7 @@ rows:
     grade:     "assumption"
     default:   "`1000`"
     site:      "Fixtures condition_scale — the fixed-point scale every band reads (Site.condition, Person.body, standing)"
-    sweep:     [1000, 10000, 100000]        # v17 M.C: 100 is too coarse to read. A wound of 33 for 33.3 rounds a body across a band in a season of ninety days (1,014 events against 1,064), which is no absolute edge
+    sweep:     [100, 1000, 10000]
     unblocks:  "any Site"
     cite:      "NAMED BY `W9` CHECK 3, WHICH IS WHY IT HAS A SITE AT ALL. #353 §48 makes condition an int on an EXPORTED scale and §22 assigns the scale to `params`; the in-chain params document proposes NO VALUES, so it is a fixture. The row existed with an EMPTY `site:` since `W0` — declared and unlocatable, which `R2` reported and nobody had spent. Artifact 2 reads it 60+ times a season (every band comparison, `standing_of`, `body_band_penalty`), so it was the largest single fill off the register in the run. The sweep is by ORDER OF MAGNITUDE because that is what a fixed-point scale can vary by; the verdicts are expected to be invariant under it, and a verdict that MOVES would mean a band edge is being read as an absolute rather than as a fraction of the scale."
     source:    "ARCHITECTURE_V2.md §VII.1, transcribed verbatim | V2's grade cell: **assumption**"
