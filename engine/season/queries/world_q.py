@@ -923,14 +923,15 @@ def parties_before(w: World, p: Person, sittings: Optional[list] = None) -> tupl
     `questions_for` stamps them as `Party`, the class only `determine` declares, so a bench forms the act on a man who stands before it and on no other person a question names. World-read, as
     `sittings_before` is.
     v18 COUNCIL/2: AND EACH MATTER HE HAS HEARD DOCKETED (`_docketed_in_ledger`, the docket question's gate) THAT A FIRED SITTING HOLDS AND A BENCH SEAT OF HIS MAY DECIDE (`may_determine`): news of a
-    docketing reaches the realm and news of a firing only the room, so a king was never told that a cause waiting on him had its sitting. A petition for a council's count is before the council
+    docketing reaches the realm and news of a firing only the room, so a king was never told that a cause waiting on him had its sitting. The seat that called a sitting
+    knows what is before it, whoever told him. A petition for a council's count is before the council
     `petition_venue` names and no other bench (`hears_count`). `()` for a man on no such bench. [ASSUMPTION; medium; Jordan to correct; revert: the fired sittings' matters alone]"""
     before = [m for _did, _claim, matters in (sittings_before(w, p) if sittings is None else sittings) for m in matters]
     seats = () if in_custody(p.tenures) else bench_seats(w, p)
-    dated = [d["matter"] for d in w.docket if _is_person_id(w, d.get("matter")) and slot_venue(w, d) is not None] if seats else []
+    dated = {d["matter"]: w.dates[d["date"]].get("holder") for d in w.docket if _is_person_id(w, d.get("matter")) and slot_venue(w, d) is not None} if seats else {}
     if dated:
         heard = {m for _, ms in _docketed_in_ledger(w, p) for m in ms}
-        before += [m for m in dated if m in heard and any(may_determine(w, p.id, s.id, m, (docketed_row(w, m) or {}).get("id")) for s in seats)]
+        before += [m for m, called_by in dated.items() if (m in heard or called_by in {s.id for s in seats}) and any(may_determine(w, p.id, s.id, m, (docketed_row(w, m) or {}).get("id")) for s in seats)]
     return tuple(m for m in dict.fromkeys(before) if any(hears_count(w, s.id, m) for s in seats))
 
 
