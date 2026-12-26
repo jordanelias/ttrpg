@@ -167,6 +167,7 @@ def _formed_on_object(w, goal) -> int:
 PLAYED = "tension_feldmark_famine"
 
 
+@pytest.mark.stretches(1)
 def test_every_shipped_card_seeds_and_a_committed_person_forms_a_candidate_on_its_goals_object():
     """Switch on, EVERY card of the shipped deck, each dealt alone (`tensions.cards_replaced((card,))`) at seed = its ordinal, 0-5: the card drawn is
     the one dealt (coverage: all six are drawn, where six equally-likely seeded draws need not reach every card); its scales are swept in at the
@@ -174,8 +175,8 @@ def test_every_shipped_card_seeds_and_a_committed_person_forms_a_candidate_on_it
     any, are minted and committed to, and at least one committed person forms on the goal's own question a candidate whose subject is the goal's
     object (counted, so a vacuous loop fails). The candidate is read at the opening, not after a run: a seat goal binds its holder at seeding, and
     the holder may be dead by the second season, which is the world playing, not the card failing.
-    COST: the per-card checks are the opening (build + candidate formation); ONE card's realm (`PLAYED`) plays two seasons (A-114), so the test is
-    six builds and one two-season run, where it was six builds and six runs."""
+    COST: the per-card checks are the opening (build + candidate formation); ONE card's realm (`PLAYED`) plays two seasons of one stretch each, so the
+    second season opens on a realm the first has played."""
     deck = tensions.cards()
     assert tuple(c.id for c in deck) == SHIPPED, "the six cards load from the shipped file"
     drawn, played = [], 0

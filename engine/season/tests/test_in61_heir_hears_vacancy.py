@@ -125,6 +125,7 @@ def _plant(monkeypatch, route, seed=0):
     return deposited, control, spy, [e.kind for e in events]
 
 
+@pytest.mark.stretches(1)
 def test_planted_death_of_the_throne_holder_reaches_the_heir_as_a_classed_office_referent(monkeypatch):
     deposited, control, spy, kinds = _plant(monkeypatch, "death")
     assert "tenure.closed" in kinds, f"the death named no seat: {kinds}"
@@ -135,6 +136,7 @@ def test_planted_death_of_the_throne_holder_reaches_the_heir_as_a_classed_office
     assert any(r["answered"] for r in readings)
 
 
+@pytest.mark.stretches(1)
 def test_planted_release_of_the_throne_reaches_the_heir_as_a_classed_office_referent(monkeypatch):
     """The `release` route IN-61's GATE names: the throne vacated by its holder's own `release` (T-m),
     through the real fold. No death, no `person.died`: the seat reaches the heir by `release`'s own
