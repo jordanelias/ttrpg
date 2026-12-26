@@ -490,12 +490,14 @@ def test_a_ruling_lands_on_the_matter_the_judge_chose(monkeypatch):
 
 
 def test_a_ruling_is_prompted_by_what_put_its_paper_before_the_room(monkeypatch):
-    """HEAR/2: whatever question the Duke was answering, his ruling on the owner's request cites the Event that docketed the request. CONTROL: a ruling that names no paper cites that question's own Event or none."""
+    """HEAR/2: the Duke was answering a question about something else; his ruling on the owner's request cites the Event that docketed the request. CONTROL: a ruling that names no paper cites nothing of it."""
+    import dataclasses
     from types import SimpleNamespace
     from engine.season.loop.resolve import _occasion_ids
     w, _ = _before_the_duke(monkeypatch)
     docketed, = (e.id for e in w.log if e.kind == "petition.carried")
-    q = world_q.questions_for(w, w.persons[DUKE])[0]
-    monkeypatch.setattr(w.acts, "scene_of", lambda i: SimpleNamespace(occasion=q))
+    stamped = world_q.questions_for(w, w.persons[DUKE])[0]
+    q = dataclasses.replace(stamped, source="claim_landed", about="c_other", referents=("S",), classes=tuple(rc for rc in stamped.classes if rc[1] != "Matter"))
+    monkeypatch.setattr(type(w.acts), "scene_of", lambda self, i: SimpleNamespace(occasion=q))
     assert _occasion_ids(None, w, _determine("p1", subject=OWNER, hearing=PETITION)) == [docketed]
     assert docketed not in _occasion_ids(None, w, _determine("p2", subject=OWNER))

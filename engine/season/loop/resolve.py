@@ -376,11 +376,6 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
     if sc is None:
         return []
     occ = getattr(sc, "occasion", None)
-    # HEAR/2: A RULING IS PROMPTED BY WHAT PUT THE PAPER HE CHOSE BEFORE HIS ROOM, whatever question it rode on: the docketing names the paper and not the man, so no roster row on `Party` could find it.
-    paper = a.payload.get(HEARING_KEY) if isinstance(a.payload, dict) else None
-    if paper is not None and w.fixtures.get("standing_occasion_cause"):
-        docked = docketing_event_of(w, paper)
-        return [docked] if docked is not None else []
     # v17 S2: AN ACT THAT ANSWERS A STAMPED OCCASION IS PROMPTED BY WHAT OPENED THAT THING, not by the question it rode on. `occasion_of`
     # is the one matcher (the act's subject, or the slot its `occasion_answers` row names). An id the question is itself ABOUT keeps the
     # question's Event below; a thing with no opening Event in the log (a standing want) is prompted by nothing.
@@ -421,6 +416,10 @@ def _opening_of(w: "World", a: Act, occ, thing: str) -> list:
     that man's last `body.changed` or nothing, not the warrant or the need."""
     if not w.fixtures.get("standing_occasion_cause"):
         return []
+    # HEAR/2: A RULING ON A MAN HIS QUESTION WAS NOT ABOUT IS PROMPTED BY WHAT PUT THE CHOSEN PAPER BEFORE HIS ROOM: the docketing names the paper and not the man, so no roster row on `Party` could find it.
+    if (paper := a.payload.get(HEARING_KEY) if isinstance(a.payload, dict) else None) is not None:
+        docked = docketing_event_of(w, paper)
+        return [docked] if docked is not None else []
     carried = [c for r, c in occ.classes if r == thing]
     row = VERB_TABLE.get(a.verb)
     forms = (row.referent_class, collection_class(row.referent_class)) if row is not None and row.referent_class else ()
