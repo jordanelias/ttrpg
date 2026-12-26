@@ -938,8 +938,11 @@ def _contact_face(dfd, atk, dfd_cells, atk_cells):
     zone, angle = octagon_angle(by, at, front)
     if zone == 'GREEN':
         return 'F'
-    if zone == 'RED' and angle >= _ABEAM_DEG + _ARC_ABEAM_TOL_DEG:
-        return 'B'   # exactly abeam is the end of its files, a flank: float drift of the means must not tip it into the rear hemisphere
+    # The rear is behind: past abeam AND at least half a cell back along the front. A striker level with the end of the files is on a
+    # flank, though a wheel of a few degrees puts its bearing past 90 (A3's half-cell, ED-MB-0166, for the rear alone).
+    behind = -(front[0] * (by[0] - at[0]) + front[1] * (by[1] - at[1])) / fmath.hypot(front[0], front[1])
+    if zone == 'RED' and angle >= _ABEAM_DEG + _ARC_ABEAM_TOL_DEG and behind >= CELL_RADIUS:
+        return 'B'
     return 'L' if front[0] * (by[1] - at[1]) - front[1] * (by[0] - at[0]) > 0 else 'R'
 
 

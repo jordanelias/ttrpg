@@ -1648,13 +1648,11 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
             step = max(0, math.floor(base * disc_mult) + stance_mod)   # legacy grid oracle: integer floor
             if PER_CELL and is_mounted(self.troop_type) and step > 0:
                 step = int(math.floor(step * MB_CAVALRY_SPEED_MULT))
-        # [DG-2 §2.5 anti-abuse, Jordan-ruled "build it now" 2026-07-08] (Since A5, ED-MB-0166, foot march a cell a tick, so
-        # this cap no longer puts a yielding body below foot that follow it; only pressing foot and horse close on it.) "Speed capped below any
-        # realistic pursuer's closing speed (1 cell/tick ceiling)" -- a yielding body cannot
-        # indefinitely maintain a standoff gap the way a true kiter can. Applies regardless of the
-        # unit's own speed stat (a cavalry subunit ordered to yield still only gives 1 cell/tick).
+        # [DG-2 §2.5 anti-abuse, Jordan-ruled "build it now" 2026-07-08] "Speed capped below any realistic pursuer's closing
+        # speed": a body giving ground cannot hold a standoff gap as a true kiter can. Applies whatever the unit's own speed
+        # (a mounted unit ordered to yield too). The figure and what bounds it are `config.MB_YIELD_PACE`'s.
         if self.yield_active:
-            step = min(step, 1)
+            step = min(step, MB_YIELD_PACE)
         toi_deferred = bool(FIELD_MOVEMENT and enemy_cells_float)
         ar, ac = self._node_anchor
         nar, nac = ar, ac
@@ -2395,16 +2393,17 @@ def separate_all_bodies(unit_a, unit_b):
     before = [list(p) for p in pos]
     came_from = [atom._node_prev_pos.get(cid, p) for (atom, cid, _p), p in zip(items, before)]   # `_apart`: where each stood before this tick's move
     D = 2.0 * CELL_RADIUS
-    mv = [True] * len(pos)
-    clear = False
-    for _ in range(_SEPARATE_ROUNDS):
-        # Every pair within two pitches is a candidate, not only the pairs overlapping now: pushing one body
-        # apart carries it toward its other neighbours, and the pairs are rebuilt each round for the same reason.
-        near = [(i, j, D - _BODY_TOL) for i, j in _pairs_within(pos, 2.0 * D)]
-        if not any(fmath.hypot(pos[i][0] - pos[j][0], pos[i][1] - pos[j][1]) < f - _BODY_TOL for i, j, f in near):
-            clear = True
-            break
-        _relax_bodies(pos, near, mv, _SEPARATE_PASSES, apart=came_from)
+    # A unit that holds its ground is not pushed off it while the other body can give: everything else moves first, and
+    # only what that leaves overlapping moves every body.
+    firm = [atom.eff_stance != 'hold' for atom, _cid, _p in items]
+    for mv in (firm, [True] * len(pos)):
+        for _ in range(_SEPARATE_ROUNDS):
+            # Every pair within two pitches is a candidate, not only the pairs overlapping now: pushing one body
+            # apart carries it toward its other neighbours, and the pairs are rebuilt each round for the same reason.
+            near = [(i, j, D - _BODY_TOL) for i, j in _pairs_within(pos, 2.0 * D) if mv[i] or mv[j]]
+            if not any(fmath.hypot(pos[i][0] - pos[j][0], pos[i][1] - pos[j][1]) < f - _BODY_TOL for i, j, f in near):
+                break
+            _relax_bodies(pos, near, mv, _SEPARATE_PASSES, apart=came_from)
     moved = 0
     for (atom, cid, p), b in zip(items, before):
         if p[0] != b[0] or p[1] != b[1]:

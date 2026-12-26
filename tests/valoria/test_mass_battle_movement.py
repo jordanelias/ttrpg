@@ -15,6 +15,8 @@ from modules.mass_battle.hierarchy.units import Army, Order, Unit
 from modules.mass_battle.orchestration import run_battle
 from modules.mass_battle.orderofbattle import OrderOfBattle, UnitRow
 from modules.mass_battle.resolution import tracing
+from modules.mass_battle.troop_types import table
+from modules.mass_battle.troop_types.registry import TROOP_TYPE_STATS, is_mounted
 from .test_mass_battle_order_of_battle import _record
 
 
@@ -186,3 +188,29 @@ def test_a_block_that_turns_as_it_marches_is_not_stopped_by_its_own_cells():
     _fight(_army('A', unit), _army('B', _foot((150, 120), 1, width=16, troops=1600, stance='hold')), ticks=18)
     made = math.dist((row, col), unit.centroid())
     assert made >= 15.0, f"the unit made {made:.1f} cells in 18 ticks"
+
+
+def test_a_pursuer_of_every_foot_kind_gains_on_a_unit_giving_ground():
+    """How far a foot unit of each troop type, in each arm it carries, stands behind a yielding one after four ticks: nearer than
+    it began, for every one of them (Jordan's ruling: a unit giving ground is slower than any pursuer; `MB_YIELD_PACE`)."""
+    checked = 0
+    for troop_type in sorted(TROOP_TYPE_STATS):
+        if is_mounted(troop_type):
+            continue
+        for in_hand in table.IN_HAND:
+            if in_hand == 'secondary' and not table.has_second(troop_type):
+                continue
+            pursuer = Unit.of_type(troop_type, 'Line', 2, (170, 100), troops=800, width=8, depth=2, advance_dir=-1, stance='balanced')
+            if in_hand == 'secondary':
+                pursuer.rearm(in_hand)
+                pursuer.reforming = False
+            giving = _foot((160, 100), 1, yielding=True)
+            assert giving.yield_active, "control: the unit is giving ground"
+            start = pursuer.centroid()[0] - giving.centroid()[0]
+            _fight(_army('A', pursuer), _army('B', giving), ticks=4)
+            gap = pursuer.centroid()[0] - giving.centroid()[0]
+            assert giving.centroid()[0] < 160.0, f"control: the yielding unit gave ground before {troop_type}"
+            assert gap < start - 0.5, f"{troop_type} ({in_hand}) did not gain on a unit giving ground: {start:.2f} -> {gap:.2f}"
+            checked += 1
+    assert checked >= 15, checked
+
