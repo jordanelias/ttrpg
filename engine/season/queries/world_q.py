@@ -149,7 +149,7 @@ from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, sea
 # its one body lives in `state/gate.py`; `world_q.sworn_to is gate.sworn_to`. `establishment_of`
 # (below) composes on it.
 from ..state.gate import sworn_to
-# B21.58 (A-20): `at_war`'s last line asks the gate's `may_wage` of each live commit's subject, and `may_declare` of the declaration's own (WAR/1 (v18)).
+# B21.58 (A-20): `at_war`'s last line asks the gate's `may_wage` of each live commit's subject.
 from ..state.gate import commands_a_seated, may_admit, may_declare, may_levy, may_wage
 # B21b.18 (CP-T09-09): a plot's shape and its one reader live in the gate (`may_recruit` asks it too); `plot_id`, `plot_held`, `plot_targets` below compose on them.
 from ..state.gate import PLOT_PREDICATE, is_plot
@@ -7211,9 +7211,9 @@ def at_war(w: World, a: str, b: str) -> bool:
     no war alive. Peace is still the commit's own release -- `until` written on that edge by its
     owner, exactly as a faction's own membership commits close -- and a second wager's commit
     keeps the war alive after the first's release. B21b.11 (CP-T09-02 (a)): and the Proposition was minted by a `declare` -- the creating Event's causing act
-    (`_creating_act`, `causing_act` of the first Event naming it) is a `declare`, the second conjunct beside `may_wage`. WAR/1 (v18): and THE COMMIT THE DECLARATION ITSELF OPENED counts while
-    its owner may still declare for his party (`gate.may_declare`), so the war of a head who musters nobody himself (the Confessor) stands while some seat of his faction
-    wages. ⚠ `04` §B.10-§B.12's row (A-20) names only the holders of a seat that may muster; WAR/1 (v18)'s card counts the head's too, taken as the later and more specific. Released, it is over: a commit he makes to it afterwards is a joiner's, asked `may_wage` here as `_war_opens` asks it, and he goes to war again by declaring again.
+    (`_creating_act`, `causing_act` of the first Event naming it) is a `declare`, the second conjunct beside `may_wage`. WAR/1 (v18), A-20 as written: a head who musters nobody (the Confessor) declares and no war
+    stands until a holder of a muster seat of either party commits to it. The commit the declaration itself opened counts where its owner `may_wage` for his own party,
+    member or not (a Duchess who inherits the throne declares for the Crown and is no member of it).
 
     ⚠ A WAR UTTERED AND COMMITTED TO BY HAND IS NO WAR (B21b.11): `_eff_utter` (generic over `mood`) and `_eff_commit` still mint such a chain through the real
     fold, and it reads `False`; only `declare` (`loop/effects_information.py::_eff_declare`, the one mint plus the declarer's own `commit`) makes a war. No
@@ -7228,14 +7228,22 @@ def at_war(w: World, a: str, b: str) -> bool:
         # `commit` (a hand-built chain, or an oath sworn to a rumour) is no war however seated its committer.
         if getattr(_creating_act(w, p.id), "verb", None) != "declare":
             continue
-        opened = {c.subject for c in w.first_event_naming(p.id).changes}     # WAR/1 (v18): what the declaration wrote, the declarer's commit among it (`_war_commit`'s read)
+        opened = {c.subject for c in w.first_event_naming(p.id).changes}     # WAR/1 (v18): what the declaration wrote, the declarer's commit among it
         if any(t.kind == "commit" and t.object == p.id and t.live
-               and ((t.id in opened and may_declare(w, t.subject, p.subject))
+               and ((t.id in opened and may_wage(w, t.subject, p.subject))     # WAR/1: the declarer's own seat, membership or not
                     or (t.subject in members(w, p.subject) and may_wage(w, t.subject, p.subject))     # B21.62: the declarer's own party's seat
                     or (t.subject in members(w, p.value) and may_wage(w, t.subject, p.value)))
                for t in w.tenures):
             return True
     return False
+
+
+def war_called(w: World, person: str, own: str, target: str) -> bool:
+    """WAR/1 (v18): DOES `person`'S CALL FOR WAR BY `own` ON `target` STILL STAND -- a live `commit` of his to a WAR Proposition of those two that a `declare`
+    made? A call nobody who musters has answered is no war (`at_war`), and is not made a second time."""
+    mine = {t.object for t in w.persons[person].tenures if t.kind == "commit" and t.live} if person in w.persons else set()
+    return any(p.id in mine and p.mood == WAR_MOOD and (p.subject, p.value) == (own, target)
+               and getattr(_creating_act(w, p.id), "verb", None) == "declare" for p in w.propositions.values())
 
 
 def side_in(w: World, p: Person, W: str) -> Optional[str]:
@@ -10914,8 +10922,8 @@ def _war_side(p) -> str:
 
 def _war_opens(side: str) -> Callable:
     def opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
-        """A commit to a WAR Proposition wages the war it is: the declarer's own, as `declare` writes it (`war.declared`, whose act the gate held to
-        a seat that wages), or a `commitment.made` by a member who `may_wage` NOW (a stated live-state limit). THE WAR IS ITS PROPOSITION (S3c): it
+        """A commit to a WAR Proposition wages the war it is: the declarer's own, as `declare` writes it (`war.declared`), where the seat he declared through
+        musters or he `may_wage` NOW (a head who musters nobody only calls for it, A-20), or a `commitment.made` by a member who `may_wage` NOW (a stated live-state limit). THE WAR IS ITS PROPOSITION (S3c): it
         opens on the first counted commit while none stands, and a further one is the same war. `declare` mints a Proposition per act, so a new
         declaration after the war ended is another. Its sides are the Proposition's two factions; it is at no one rung."""
         if e.kind not in (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND):
@@ -10925,6 +10933,9 @@ def _war_opens(side: str) -> Callable:
         if hit is None or _war_side(hit[1]) != side or hit[0] in wars:
             return None
         edge, p, who = hit
+        seat = rd.w.offices.get(a.via) if e.kind == WAR_DECLARED_KIND and a is not None else None
+        if e.kind == WAR_DECLARED_KIND and MUSTER_ACT not in getattr(seat, "remit_acts", ()) and not may_wage(rd.w, who, p.subject):
+            return None
         if e.kind == COMMITMENT_MADE_KIND and not any(who in members(rd.w, f) and may_wage(rd.w, who, f) for f in (p.subject, p.value)):
             return None
         stood = any(war == p.id for _, war, _ in wars.values())

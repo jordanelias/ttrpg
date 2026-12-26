@@ -44,7 +44,7 @@ from ..queries.world_q import (
     occupying_faction, place_seizable_by,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
     occasioned_by, opening_event_of, adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, army_read, holder_faction_of, issuing_seat, place_of, restrained,
-     siege_pressed_by, side_of, slot_for, carried_slot, carried_matter, petition_venue, FALLBACK_ROW, tie_live, warrants_for, works_for, works_target, WAR_MOOD,
+     siege_pressed_by, side_of, slot_for, carried_slot, carried_matter, petition_venue, FALLBACK_ROW, tie_live, warrants_for, works_for, works_target, WAR_MOOD, war_called,
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
     HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
     seats_on,                                              # B23.12: MOVED to `world_q` (the march's `claim` occasion reads it); re-exported, `faction_q.head`'s precedent
@@ -2004,7 +2004,8 @@ def _eff_declare(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     that this very act made the Proposition (`causing_act` of its creating Event is a `declare`): a hand-built WAR `utter` plus a `commit` is no war.
     DECLINES (`NO_CHANGE` -> `declare.refused`, nothing minted and no edge opened): the seat has no faction; the target is the seat's own faction or no
     rostered faction's Proposition (`FACTION_BY_PROP`) or one nobody belongs to; the declarer may not declare
-    for his seat's faction (`may_declare`, WAR/1 (v18): its head, where some seat of it wages, so a war he opens is one `at_war` reads live); the two are already at war (`faction_q.at_war`: a second declare would mint a second WAR
+    for his seat's faction (`may_declare`, WAR/1 (v18): its head, where some seat of it wages); his own call on that faction already stands (`war_called`: a head who musters
+    nobody declares, and no war stands until a muster-holder of either party commits, A-20); the two are already at war (`faction_q.at_war`: a second declare would mint a second WAR
     Proposition and a second `war.declared` for the one war, B21b.99's close); the id was already uttered.
     G4 -- WHAT IT NAMES: THE PROPOSITION, whole, and the edge. Both always move (absent -> present), and each earns the row's one kind, `war.declared`.
     [ASSUMPTION; medium; Jordan to correct; revert: delete the row and this effect, `at_war` back to B21's `may_wage` conjunct alone.]"""
@@ -2012,7 +2013,7 @@ def _eff_declare(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     own = seat_faction(w, a.via)
     pid = f"prop:{a.id}"
     if (own is None or target == own or target not in FACTION_BY_PROP or target not in w.propositions or pid in w.propositions
-            or faction_q.at_war(w, own, target)
+            or faction_q.at_war(w, own, target) or war_called(w, a.actor, own, target)
             or not faction_q.members(w, target) or not may_declare(w, a.actor, own)):
         return NO_CHANGE
     prop, held = _mint_utterance(w, a.actor, pid, WAR_MOOD, own, "", target)

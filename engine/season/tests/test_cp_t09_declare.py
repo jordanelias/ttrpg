@@ -424,7 +424,7 @@ def test_no_holder_of_a_lesser_seat_declares_and_no_occasion_turns_him_to_a_riva
     """Every man who sits in a muster seat that is not his faction's head seat, and does not head it by another, is refused (`declare.refused`, no war
     Proposition, no `at_war`) on a rival his faction's head is admitted against in the same world; and none of the three occasions names him a creed: the
     creeds he has heard, a wound, a claim he holds. CONTROL: the head, through his own seat, declares, and the occasions name him one."""
-    refused = 0
+    refused = led = called = 0
     for faction, seat in sorted((f, HEAD_SEAT[n]) for f, n in FACTION_BY_PROP.items() if n in HEAD_SEAT):
         w = build_realm(0)
         d = SeasonDriver(w)
@@ -450,14 +450,18 @@ def test_no_holder_of_a_lesser_seat_declares_and_no_occasion_turns_him_to_a_riva
         me = w.persons[head]
         assert Q.grievance_creeds(w, me, (doer,)) == (rival,) and Q.claim_creeds(w, me) == (rival,), head
         assert _fold(w, d, Act("a_head", head, "declare", payload={"subject": rival}, via=seat))[0].kind == "war.declared"
-        assert Q.at_war(w, faction, rival) and Q.at_war(w, rival, faction)
-    assert refused >= 8, refused
+        stands = gate.may_wage(w, head, faction)          # A-20: a head who musters nobody only calls
+        assert (Q.at_war(w, faction, rival), Q.at_war(w, rival, faction)) == (stands, stands), head
+        led += stands
+        called += not stands
+    assert refused >= 8 and led and called, (refused, led, called)
 
 
-def test_the_confessor_is_offered_a_war_declares_it_and_it_stands():
-    """The Church's head seat grants no `dispatch`, and other seats of the Church do. The Confessor forms `declare` on a rival creed, the act goes through his
-    own seat, and the war reads live though he sits in no muster seat; it ends when he releases it. CONTROL: with every muster seat of the Church empty he
-    is refused, and a war already declared stops reading live."""
+def test_the_confessor_calls_for_war_and_it_begins_when_a_seat_that_musters_answers():
+    """A-20. The Church's head seat grants no `dispatch`, and other seats of the Church do. The Confessor forms `declare` on a rival creed and folds it through
+    his own seat: his call is made, no war stands and no trouble opens, and he does not make the same call twice. A holder of a muster seat of the Church hears
+    it, forms `commit` on it and folds it: the war stands, and ends when that seat releases it. CONTROL: with every muster seat of the Church empty he is
+    refused; released, his call may be made again."""
     w = build_realm(0)
     d = SeasonDriver(w)
     pid = _sitting(w, CONFESSOR_SEAT)
@@ -466,24 +470,27 @@ def test_the_confessor_is_offered_a_war_declares_it_and_it_stands():
     assert TARGET in Q.war_targets(w, me, Q.propositions_heard(w, me))
     cand = next(c for q in Q.questions_for(w, me) for c in _formed(w, pid, q) if c.verb == "declare" and c.subject == TARGET)
     assert seat_of(me, cand) == CONFESSOR_SEAT
-    act = Act("a_decl", pid, "declare", payload=_payload_of(cand), via=seat_of(me, cand))
-    assert [e.kind for e in _fold(w, d, act)] == ["war.declared"]
-    assert Q.at_war(w, CHURCH, TARGET) and Q.at_war(w, TARGET, CHURCH), "a war the head declared does not read as a war"
+    out = _fold(w, d, Act("a_decl", pid, "declare", payload=_payload_of(cand), via=seat_of(me, cand)))
+    assert [e.kind for e in out] == ["war.declared"]
+    civil = lambda: len([t for t in Q.troubles(w) if t.kind == "civil_war" and t.closed is None])
+    assert not Q.at_war(w, CHURCH, TARGET) and not Q.at_war(w, TARGET, CHURCH), "a head who musters nobody made a war by himself"
+    assert civil() == 0, "the trouble reader and `at_war` disagree"
+    assert _fold(w, d, Act("a_twice", pid, "declare", payload={"subject": TARGET}, via=CONFESSOR_SEAT))[0].kind == "declare.refused"
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    judge = next(p for p, _ in _muster_seats(w, CHURCH) if any(c.predicate == "war.declared" for c in w.persons[p].ledger))
+    answer = next(c for q in Q.questions_for(w, w.persons[judge]) for c in _formed(w, judge, q) if c.verb == "commit" and c.subject == "prop:a_decl")
+    assert _fold(w, d, Act("a_answer", judge, "commit", payload=_payload_of(answer)))[0].kind == "commitment.made"
+    assert Q.at_war(w, CHURCH, TARGET) and Q.at_war(w, TARGET, CHURCH) and civil() == 1
+    _fold(w, d, Act("a_peace", judge, "release", payload={"subject": "prop:a_decl"}))
+    assert not Q.at_war(w, CHURCH, TARGET) and civil() == 0
+    _fold(w, d, Act("a_withdraw", pid, "release", payload={"subject": "prop:a_decl"}))
     wagers = [t for t in w.tenures if t.kind == "hold" and t.live and (t.subject, t.object) in _muster_seats(w, CHURCH)]
     for t in wagers:
         t.until = w.tick
-    assert not Q.at_war(w, CHURCH, TARGET), "a war stands that no seat of its declarer's faction can wage"
-    assert _fold(w, d, Act("a_none", pid, "declare", payload={"subject": FOE}, via=CONFESSOR_SEAT))[0].kind == "declare.refused"
+    assert _fold(w, d, Act("a_none", pid, "declare", payload={"subject": TARGET}, via=CONFESSOR_SEAT))[0].kind == "declare.refused"
     for t in wagers:
         t.until = None
-    assert Q.at_war(w, CHURCH, TARGET)
-    _fold(w, d, Act("a_peace", pid, "release", payload={"subject": "prop:a_decl"}))
-    assert not Q.at_war(w, CHURCH, TARGET)
-    assert _fold(w, d, Act("a_again", pid, "commit", payload={"subject": "prop:a_decl"}))[0].kind == "commitment.made"
-    assert not Q.at_war(w, CHURCH, TARGET), "a war he ended came back on a later commit by a man who musters nobody"
-    assert [t for t in Q.troubles(w) if t.kind == "civil_war" and t.closed is None] == [], "the trouble reader and `at_war` disagree"
     assert _fold(w, d, Act("a_anew", pid, "declare", payload={"subject": TARGET}, via=CONFESSOR_SEAT))[0].kind == "war.declared"
-    assert Q.at_war(w, CHURCH, TARGET) and len([t for t in Q.troubles(w) if t.kind == "civil_war" and t.closed is None]) == 1
 
 
 def test_a_head_in_custody_declares_nothing():
