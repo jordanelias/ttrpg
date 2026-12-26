@@ -23,6 +23,7 @@ ninety-day season.
 | 4 | Public news | What is announced to the realm goes out by riders and is told in each town the day they arrive. Everyone in the town hears it; nobody rolls to notice. | high on one speed and no roll; medium on the pace |
 | 5 | Agreements drawn up while the other side is away | Writing up terms alone is a written piece, not a meeting, and binds only the offer. An agreement is made when both are there: the paper changes hands in that meeting. | high |
 | 6 | Which acts ask that both be there | What is done to someone's person, taken from their hands or said to their face needs both there; what is done by paper or office travels. Arrest and questioning already comply; seizing a paper and speaking at court do not. | high |
+| 7 | Late arrivals | On an open road, in good health, you arrive on the day you reckoned. Badly hurt, or crossing an enemy's land, you may be a week late, and are told why. | high that easier odds are no cure; medium-high on the replacement |
 | 8 | The three assumptions in #927 | (a) Widened: whatever a person has put to you comes first, then what stands open and is yours to settle. (b) Changed: you learn at once that a letter was sent, and its outcome when word comes back. (c) Confirmed: crowds cannot be played. | high |
 | 9 | What is shown before choosing; what a refusal says | You see what your character believes they can do. What they believe they cannot is folded away with the reason; what they do not know is offered and says what it hangs on. A refusal always says what was short. | high |
 
@@ -206,8 +207,8 @@ one has yet played with stale news on a screen. If it is worse, the pace can be 
 
 **The question.** May someone draw up an agreement with a person who is not there, and when does it count?
 
-**Today.** You may draw one up alone, and it costs you a meeting with nobody: one of the maker's five and three days (#813 counted 32 of 101 in
-the first season of world 0; being measured again on the current version). And the finished paper then goes nowhere, whether or not the other side was
+**Today.** You may draw one up alone, and it costs you a meeting with nobody: one of the maker's five and three days. In world 0's first
+season 70 were attempted to the end, 32 of them with the other side in another town or on a road (the same 32 that #813 counted). And the finished paper then goes nowhere, whether or not the other side was
 in the room: across the first season of worlds 0 to 2, 98 papers were finished and none was handed to the person it was for. The audit found the same
 on the older version: 769 drawn up, one attempt to hand one over.
 
@@ -293,6 +294,59 @@ no paper is ever seized once officers must ride to it, over two seasons in world
 **How sure.** High.
 
 
+## 7. Late arrivals
+
+**The question.** When someone rides to another town, one throw is made. If it goes badly, the ride takes a stage longer, a whole week. Most rides get one. #813 suggests "the
+odds, not the rule, would be what to change".
+
+**Today.** Worked out with the game's own roll for each of the 46 named people, in worlds 0 and 1:
+
+| how hard the ride is counted | average chance of being a week late | people more likely late than not | the worst rider |
+|---|---|---|---|
+| "routine" (today) | 68 in 100 | 41 of 46 | 92 in 100 |
+| "plain", the easiest there is | 56 in 100 | 27 of 46 | 85 in 100 |
+
+**So the odds cannot mend it.** Even at the easiest level a ride on an open road is late more often than not, and some people pass the limit Jordan has let stand, that nothing should
+fail more than 80 times in 100 (`ED-SC-0097`). The usual ride is 21 days, so a week is a third more.
+
+It does damage beyond annoyance. A court's day is set at the first day those called could be there. If two riders in three are a week late, they miss it. In world 0's first season
+two courts called 13 people and one came. With ordinary rides made reliable (and the changes of question 2), five came; in the second season it went from 32 of 65 to 38 of 60.
+
+**What was already ruled.**
+- "I think it should be days-based with travel accounted for" (Jordan, time model, part 2, section 8, item 24).
+- That a bad throw adds days and turns nobody back was a planning call (`V3`, `X19`).
+- `A-24`: outcomes are drawn, not fixed by rule. This is a real constraint on the answer; see below.
+- Slower winter roads were considered and dropped (`ED-IN-0560`).
+
+**The options.**
+
+| option | best case | against it |
+|---|---|---|
+| Keep it | Travel is uncertain, as it was. | It is not uncertain. It is nearly always late, for no reason a player can see. |
+| Make it "plain" | One word. Jordan did exactly this for forgiving a small wrong. | Still late more often than not. |
+| A bad throw costs a day a stage and not a week | In proportion to the road. | Still late for no reason, so courts are still missed. |
+| No throw at all | Letters and armies already arrive on the day reckoned, with no throw. Only a person riding is thrown for. | Nothing ever goes wrong on a road. |
+| Throw only when something stands in the way | A late arrival has a cause that can be named: a wound, an enemy's land. Planning becomes possible, and going through hostile country becomes a choice with a price. | Two causes to state. |
+
+**On `A-24`.** The rule was made for outcomes that are in doubt: a crisis of faith, a scruple, an oath. Riding an open road to the next town in good health is not in doubt, and the
+game already makes no throw for a journey inside one town, for a letter's rider or for an army's march. Where there is doubt, the throw stays. If Jordan reads `A-24` as covering
+every ride, take the third option in its place.
+
+**The decision.** *On an open road, in good health, you arrive on the day you reckoned. If you are badly hurt, or your road crosses the land of someone at war with you, you may be a week late, and you
+are told why.*
+
+**What it changes, in the least code.** In `_journey` (`loop/effects_migration.py`), a lost throw adds its week only where the rider is under the line of health that already limits
+their meetings, or the road crosses an enemy's land, by the test that already decides whether a letter is taken on the way (`letter_taker`). The arrival says which. No new setting. When event cards with travel
+effects are written, a storm over the road is a third cause.
+
+**Depends on.** Letter A question 2: if a person near death cannot travel at all, the line for "badly hurt" here lies above that one. Question 2 of this letter needs reliable rides.
+
+**What would prove it wrong.** Over two seasons in worlds 0 to 2: more than one ride in three is late; or any late arrival gives no cause; or no ride is ever late, so that crossing an
+enemy's land costs nothing.
+
+**How sure.** High that the odds are not the cure, since that is arithmetic. Medium-high on the replacement, because of `A-24`.
+
+
 ## 8. The three assumptions about what a player is told
 
 The player's seat (pull request #927, now on `main`) marked three assumptions for Jordan. I seated a player as the King in world 0 for a season, stopping at every
@@ -354,7 +408,7 @@ entries at a stop. 8b: any character's record holds the outcome of a letter earl
 **The question.** Should an act that is bound to be refused be offered at all? And when an act is refused, what is the player told?
 
 **Today.** Seated as the King in world 0:
-- "Found the hearth at Auerheim" heads the list with a chance of 100 in 100. It is refused on the first day. The report says `found.refused`, and nothing else. At the next three openings
+- "Found the hearth at Auerheim" heads the list with a chance of 100 in 100. It is refused on the first day. The report says `found.refused`, and nothing else. At each of the four openings after that
   it is on the list again, again at 100.
 - The reason exists and is not recorded. A hearth costs 10 grain. Auerheim held 40 when the world was built, and 7 after the season's meals. (The note that reached me blamed missing
   timber. That is wrong: a hearth needs none.)
