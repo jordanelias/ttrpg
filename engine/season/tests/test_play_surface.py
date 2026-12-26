@@ -348,6 +348,7 @@ def _seats():
     return next(p for p, n in by.items() if n == 0), next(p for p, n in by.items() if n >= 1)
 
 
+@pytest.mark.stretches(1)
 def test_a_reached_victory_stops_the_transcript_for_every_seat(monkeypatch):
     """v17 S8 (R28): a victory ending reached in season 1 ends the transcript at season 1 whether or not the seat has a continuation, naming the ending's id and
     `realm_ended`, never won or lost. The control is the run with nothing planted, which plays both."""
@@ -367,6 +368,7 @@ def test_a_reached_victory_stops_the_transcript_for_every_seat(monkeypatch):
     assert checked == 2
 
 
+@pytest.mark.stretches(1)
 def test_an_ending_that_is_no_victory_is_recorded_and_plays_on(monkeypatch):
     """A reached row that is nobody's win (`theocracy`'s shape) is printed and recorded, and the run plays both seasons."""
     from ..harness import play_surface as PS
@@ -380,6 +382,7 @@ def test_an_ending_that_is_no_victory_is_recorded_and_plays_on(monkeypatch):
     assert r["recorded"] == ["planted_end"] and any("planted_end" in line for line in lines)
 
 
+@pytest.mark.stretches(1)
 def test_a_killed_seat_continues_under_the_heir(monkeypatch):
     """§F rule 2: the seat dies (planted through the row's `ending`, as the matter step would kill him) and `carry_on` offers his living ties. The transcript says it
     re-seated him and the second season is deliberated by the one he became."""
@@ -411,6 +414,7 @@ def test_a_killed_seat_continues_under_the_heir(monkeypatch):
 # GAME-STATE, lane season_loop. (1) one season of the realm through the transcript on a planted reader; (2) the hand-built governance world `test_in27_endings.py`
 # plants its `crowned_reeve` row on, no season played; (3) the readers on the built realm, no season played.
 
+@pytest.mark.stretches(2)
 def test_the_transcript_stops_on_an_ending_and_prints_its_kind(monkeypatch):
     """A planted reader names `planted_won` once a season has been played, of a row whose `kinds` makes it `won`; three seasons are asked. The transcript stops at one,
     prints the seated person's chronicle and his WHOLE `account` (one row a claim of his ledger), and its last line is `ENDING planted_won won`, once."""
