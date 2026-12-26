@@ -103,8 +103,8 @@ class ActStore:
         WRITTEN BY RESOLVE ONLY, as `append` is: this store has no token of its own, the discipline is where it is
         reached from (`loop/resolve.py::resolve`, the ACTS step) and that `loop/deliberate.py` holds none and stores
         nothing (`test_g2_token.py::test_g2_deliberate_mutates_no_store_by_any_route` measures the world around it).
-        NOT IN THE CONTENT HASH (`World.content_hash`'s frames name `acts`, not this): it is NOT in `encode`/`decode`
-        (`state/world.py`), so a decoded world holds no Scenes and its `scene_of` answers `None`."""
+        NOT IN THE CONTENT HASH (`World.content_hash`'s frames name `acts`, not this). `encode` (`state/world.py`) saves only the Scenes of acts
+        still under way, and `decode` puts those back; of any other act a decoded world's `scene_of` answers `None`."""
         if not isinstance(sc, Scene):
             raise Unspecified(
                 f"the scene store holds Scene, not {type(sc).__name__}", "S27",
@@ -126,6 +126,10 @@ class ActStore:
         if act is None:
             return None
         sid = getattr(act, "scene", None)
+        return self._scenes.get(sid) if sid else None
+
+    def scene(self, sid: Optional[str]) -> Optional[Scene]:
+        """The Scene `sid`, or `None`: for an act released in it and not stored yet (long work, v17 M.D8: stored on its last day)."""
         return self._scenes.get(sid) if sid else None
 
     def scenes(self) -> tuple:

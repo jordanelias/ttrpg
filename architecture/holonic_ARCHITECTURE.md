@@ -50,7 +50,7 @@ readable.
 | **10** | Structural-edge aggregation cannot rebuild a ratchet | ⚠ **NEEDS A THIRD CLAUSE.** Ended Tenures persist as *"historical claim subjects"*, so a count over live **and ended** edges is monotone. §22.4 | B |
 | **11** | R-1/R-2 *"never appear again"* | ⚠ **CORRECTED.** R-1 recurs and does work — CALENDAR's convening predicate may read *"an R-1 compute-on-demand aggregate over its descendants"*. **R-2 does not recur.** The *no owner* claim survives; the sentence did not | A, B, C |
 | **12** | Census item 16 (the twelve argument faults) was dropped | ⛔ **STRUCK.** Declared out of scope by a stated narrowing, not silently lost. A declared scoping is not a drop | D |
-| **13** | **Petition spray is reopened at ~5 and must be re-answered by cost** | ⛔ **RETRACTED — RULED ALLOWABLE.** *"if a character wants to spend their entire season meeting with people to petition, let them."* **No cap, no dedup, no required cost gate**; the budget is the whole of the pricing, and spending it all on petitions **is** the triage the budget exists to create. §26.3 | Jordan, 2026-09-01 |
+| **13** | **Petition spray is reopened at ~5 and must be re-answered by cost** | ⛔ **RETRACTED — RULED ALLOWABLE.** *"if a character wants to spend their entire season meeting with people to petition, let them."* **No cap, no dedup, no required cost gate**; the budget is the whole of the pricing, and spending it all on petitions **is** the triage the budget exists to create. §26.3. ⚠ AMENDED 2026-12-26 (R2, `ED-IN-0518`): read "no cap" as no cap of its own; a petition is a written piece, and a person starts at most five (§26.3) | Jordan, 2026-09-01 |
 | **14** | *(gap — nothing said about inventing values a build needs)* | ➕ **ADDED.** The chain's own audit ranked *"declare the invented constants harness fixtures; run a 3-point sensitivity sweep"* as a remediation and this document did not carry it. **§42.2.1** — inject, grade, sweep, and **a verdict that flips across the sweep is itself a finding** | audit §6 item 9 |
 
 > ### **WHAT SURVIVED, AND IT IS THE THESIS**
@@ -820,6 +820,10 @@ open.**
            reads the post-eviction ledger set ONCE · individuation · envelope   (⚠ A-115, L1-A115: envelope deleted)
 ```
 
+> ⚠ AMENDED 2026-12-24 (Jordan: "I think it should be days-based with travel accounted for"; R14, "yes"; R9, "1 Yes"): the drawing is no longer one pass. The season is run in stretches of days: CALENDAR,
+> DELIBERATE, RESOLVE, ENCOUNTER and WITNESS run in each stretch; MATTER (in the first), CENSUS and the
+> advance of the season run once (`04` §C.1).
+
 **Six steps, four barriers, and the counts differ for two structural reasons:** DELIBERATE is a map,
 not a barrier; CENSUS shares WITNESS's join rather than opening its own.
 
@@ -848,6 +852,8 @@ shape.
 ## §24 · CALENDAR — barrier 1
 
 **Dates come due. Dockets form. Option availability is recomputed. NOTHING IS DECIDED.**
+
+> ⚠ AMENDED 2026-12-24 (R9, "1 Yes"): CALENDAR opens each stretch of days, and the dates that come due are those whose day falls in it.
 
 - **CALENDAR does not advance the season counter.** Exactly one module may, and it already does.
   A second advance double-ticks the world.
@@ -892,8 +898,8 @@ a licensed clock, so this is sanctioned world-driving, not a new exception.**
 ## §26 · DELIBERATE — a map, not a barrier
 
 ```
-choose : (Person, View, Sensation) -> Act[]          -- ordered, bounded by budget(person, view)  ⚠ AMENDED 2026-11-12 (Jordan, A-104; A-97, node L1-A104): the bound is the summed cost of the scenes chosen; a scene of management orders costs 0 (`04` §B.9, PART D row 51)
-budget : (Person, View)            -> int            -- a QUERY, never a field
+choose : (Person, View, Sensation) -> Act[]          -- ordered, bounded by budget(person, view)  ⚠ AMENDED 2026-11-12 (Jordan, A-104; A-97, node L1-A104): the bound is the summed cost of the scenes chosen; a scene of management orders costs 0 (`04` §B.9, PART D row 51)  ⚠ AMENDED 2026-12-26 (R2, R11): the bound is now two counts and days (§26.3, `04` §B.9)
+budget : (Person, View)            -> int            -- a QUERY, never a field  (⚠ AMENDED 2026-12-26: not one int; two counts and days)
 sense  : (Person, frozen_world)    -> Sensation      -- the only bridge from world truth into choose
 ```
 
@@ -909,10 +915,20 @@ language has no module system and no visibility modifiers. §53.
 
 ### §26.2 The world is frozen from the end of MATTER to the start of RESOLVE
 
+> ⚠ AMENDED 2026-12-24 (Jordan: "I think it should be days-based with travel accounted for"; R14, "yes"; R9, "1 Yes"): the freeze holds within a stretch of days, from the end of CALENDAR (in the first
+> stretch, of MATTER) to the start of RESOLVE.
+
 **This is what makes the map safe to parallelise**, and it is the property a per-rung clock
 would destroy (§40).
 
-### §26.3 The act budget is ~5, and it is RULED
+### §26.3 The act budget is five and five, and it is RULED
+
+> ⚠ AMENDED 2026-12-24 (Jordan, R11, "yes"; R2, "Yes, five you start, first replies free"; R23, "4 Yes"): five meetings or fights a person starts, and five written pieces; what comes to him and
+> the orders he gives count against neither (`04` §B.9). Read the heading "The act budget is ~5, and it is
+> RULED", and "~5 acts" below as five and five. A petition is a written piece and counts among the five written:
+> "no cap" below means no cap of its own for petitions (Jordan: "the count-based cap should be for administrative
+> verbs that are not orders like petitioning, etc"). The pricing sentences below are read the same way: petitions
+> spend the written five, not the meetings. No office adds to either five (`04` §A.3 row 15).
 
 > **`02_SCENE_BUDGET_RULING.md` (#351), Jordan, verbatim:** *"please note for the ideal proposal that
 > i expect a character to get ~5 playable scenes per season, which may mean that they get ~5
@@ -984,7 +1000,7 @@ blocker cannot hold a line, helping one claimant cannot starve another, a shortf
 of resolution.**
 
 > **The minimal fix is not a new function; it is a fold.** Each act sees the world its predecessors
-> left. **Sequence, not simultaneity.** ⚠ AMENDED 2026-11-12 (Jordan, A-9, A-64; A-97, nodes L1-A9, L1-A64): **the fold's unit is the scene: scenes are ordered by stratum and hash; within a scene the acts apply in the chooser's order, and a step may hang on the band of the one before; and scenes that claim one person's round are ordered among themselves by a keyed precedence draw that office rank weighs and never sorts** (`04` §C.4, PART D row 36).
+> left. **Sequence, not simultaneity.** ⚠ AMENDED 2026-11-12 (Jordan, A-9, A-64; A-97, nodes L1-A9, L1-A64): **the fold's unit is the scene: scenes are ordered by day, stratum and hash; within a scene the acts apply in the chooser's order, and a step may hang on the band of the one before; and scenes that claim one person's round are ordered among themselves by a keyed precedence draw that office rank weighs and never sorts** (`04` §C.4, PART D row 36). ⚠ AMENDED 2026-12-24 (Jordan: "I think it should be days-based with travel accounted for"; R14, "yes"): read "ordered by stratum and hash".
 >
 > **Scarcity then falls out for free** — the second claimant on an emptied granary gets a *different
 > Event* because the granary is already empty — **and no act needs to know that another act existed**,
@@ -1007,6 +1023,10 @@ folds in `stores(hearth(giver), kind) >= amount`.
 Clamping may not depend on arrival order. Sum all deltas, clamp **once**.
 
 ### §27.4 An attempt at `Ob > 2 × Pool` is refused, and the season is spent
+
+> ⚠ AMENDED 2026-12-26 ("I think proposing a refused scene shouldn't cost a slot"; `04` PART D row 51): "the season is spent" is read as: the
+> attempt's days are spent and it does not count against the five. Treating this gate as the rules turning an
+> act away, not as a lost roll, is our reading and not ruled.
 
 An uncontested attempt routes to a **gate**, never to an `Ob = 0` roll.
 
@@ -1176,7 +1196,7 @@ ownership row (§22.3), and they move a person **between** rungs.
 > seeded winner. **A person loader that draws from the shared stream moves every golden for reasons
 > that have nothing to do with the people it added.**
 
-**Ties break on a hash. Rank never breaks a tie. There is no hidden turn order.** ⚠ AMENDED 2026-11-12 (Jordan, A-64; A-97, node L1-A64): where several scenes claim one person's round, office rank is a declared weight of a keyed precedence draw, never a sort key, so a lower rank is sometimes seen first (`04` PART D row 36).
+**Ties break on a hash. Rank never breaks a tie. There is no hidden turn order.** ⚠ AMENDED 2026-11-12 (Jordan, A-64; A-97, node L1-A64): where several scenes claim one person's round, office rank is a declared weight of a keyed precedence draw, never a sort key, so a lower rank is sometimes seen first (`04` PART D row 36). ⚠ AMENDED 2026-12-24 (Jordan: "I think it should be days-based with travel accounted for"; R14, "yes"): the fold orders by day first, then as above (`04` PART D row 36).
 
 ## §34 · What the loop refuses — and whether the refusal is mechanical
 
@@ -1207,8 +1227,7 @@ column is the failure mode.**
 - **No phase in which a rung decides.** Every decision has a person's id on it. ⚠ AMENDED 2026-11-12 (Jordan, A-96; A-97, node L1-A96): one act is formed without a decision, the guard's `capture` on a Failure of the access draw to a guarded target; it carries the guard's id and is the only such act (`04` PART D row 52).
 - **No phase in which an off-board polity acts without a person.** Off-board pressure enters as an
   **Event**, which is why it needs no phase of its own.
-- **No reaction inside a season at person scale.** *"You anticipated, or you are late."* ⚠ AMENDED 2026-11-12 (Jordan, A-96; A-97, node L1-A96): one named exception, the guard's `capture` formed in the same encounter as a failed attempt on a guarded target (`04` PART D row 52).
-  ⚠ **But see §40.2 — the seam qualifies this and the design has not reconciled the two.**
+- **Reaction inside a season takes as long as the news does.** A person may answer, later in the same season, anything that has reached him; he may not answer what has not. *"You anticipated, or you are late"* holds for whatever happens before word arrives. ⚠ AMENDED 2026-12-24 (Jordan, R9, "1 Yes"; Jordan: "I think it should be days-based with travel accounted for"; R14, "yes"): read "**No reaction inside a season at person scale.** *"You anticipated, or you are late."*" The line under it, "But see §40.2 — the seam qualifies this and the design has not reconciled the two", is deleted: with reaction allowed, that conflict is gone. ⚠ AMENDED 2026-11-12 (Jordan, A-96; A-97, node L1-A96): one named exception, the guard's `capture` formed in the same encounter as a failed attempt on a guarded target (`04` PART D row 52).
 - **No hidden turn order.**
 - **No step for the three deferred subsystems.** A contest **subdivides** the tick at RESOLVE.
 
@@ -1457,6 +1476,8 @@ DELIBERATE re-runs inside RESOLVE against a partially-moved world.
 ⚠ **The design has NOT reconciled this with *"no reaction inside a season"*** (§34.1). Both sentences
 are in the chain. **The honest reading: the season-level map has no reaction; the seam introduces a
 bounded one, and the bound is the cap.** §62.
+
+⚠ AMENDED 2026-12-26 (R9, `ED-IN-0518`): settled. §34.1 now lets reaction inside a season take as long as the news does; the two paragraphs above read as they stood before.
 
 ### §40.3 So why no clock?
 
@@ -2010,9 +2031,9 @@ both dissolve — the act budget is **ruled** (§26.3) and the log question is *
 
 | question | the two options |
 |---|---|
-| **Does a scene equal an act?** | The ruling is *"~5 playable scenes… which may mean ~5 actions"*. **The budget is settled at ~5; the identity is not.** §26.3 |
+| **Does a scene equal an act?** | The ruling is *"~5 playable scenes… which may mean ~5 actions"*. **The budget is settled at ~5; the identity is not.** §26.3 ⚠ AMENDED 2026-12-26 (R11, R2): now five and five (§26.3). |
 | **Is refraction emitter-side or receiver-side?** | R-2 says the emitter emits a refraction; the act vocabulary puts `refract` at the receiving end beside `comply`, `evade`, `defy`. **The chain has not reconciled these.** §37.4 |
-| **Does "no reaction inside a season" survive the seam?** | The season-level map has none; a nested contest introduces a bounded one. **Both sentences are in the chain.** §40.2 |
+| **Does "no reaction inside a season" survive the seam?** | The season-level map has none; a nested contest introduces a bounded one. **Both sentences are in the chain.** §40.2 ⚠ AMENDED 2026-12-26 (R9): settled; §34.1 allows reaction as the news arrives. |
 | **May a social quantity sink by neglect alone**, as memory already does, and is a person acting on witnessed loss enough to turn that sinking into a crisis? | **Three arcs.** If yes, most of the cost vanishes and no law moves. If no, three arcs lose their engine and the design says so out loud |
 | **How much does a dispensation distort in transit?** | T6 says it distorts; **nothing specifies by how much** |
 
@@ -2022,8 +2043,8 @@ both dissolve — the act budget is **ruled** (§26.3) and the log question is *
 
 | accepted state | ruling / basis |
 |---|---|
-| **The act vocabulary is thin.** If spending five acts petitioning is an attractive season, there is not yet enough for a character to do | **Ruled acceptable at this stage** (Jordan, 2026-09-01): *"this may point towards the lack of actions available so far for characters to perform, **which is okay at this point**."* ⚠ **Do not close this gap by capping petitions** — §26.3 |
-| **Petition spray is allowable** | Ruled. §26.3. **No cap, no dedup, no required cost gate** |
+| **The act vocabulary is thin.** If spending five acts petitioning is an attractive season, there is not yet enough for a character to do | **Ruled acceptable at this stage** (Jordan, 2026-09-01): *"this may point towards the lack of actions available so far for characters to perform, **which is okay at this point**."* ⚠ **Do not close this gap by capping petitions** — §26.3 ⚠ AMENDED 2026-12-26 (R2): "no cap" means none of its own for petitions; they count among the five written pieces (§26.3). |
+| **Petition spray is allowable** | Ruled. §26.3. **No cap, no dedup, no required cost gate** ⚠ AMENDED 2026-12-26 (R2): "no cap" means none of its own for petitions; they count among the five written pieces (§26.3). |
 | **`Record` and `(Person, exists)` have no Partition rows** | Known (§30.1). **Rule the row before adding it** |
 
 ## §63.2 · Two things a reader should carry about the chain itself

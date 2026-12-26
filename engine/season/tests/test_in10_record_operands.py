@@ -46,6 +46,7 @@ from __future__ import annotations
 
 import pytest
 
+from ..data.days import WORK
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
 from ..data.rosters import RECORD_CONTENT
@@ -110,13 +111,16 @@ def _formed(w, pid, q):
 
 def _acts(w, pid, cands):
     mint = lambda who, verb, subj: H(w.world_seed, w.tick, who, f"act:{verb}:{subj}")
-    acts = [a for s in pack_scenes(w.persons[pid], cands, 99, w.fixtures, mint) for a in s.acts]
+    acts = [a for c in cands for s in pack_scenes(w.persons[pid], [c], 1, w.fixtures, mint) for a in s.acts]        # each alone: together they would be triaged
     for a in acts:
         a.after = None      # B08.04: each act is folded ALONE below, out of its scene, so none has a previous interaction to hang on
     return acts
 
 
 def _resolve(w, d, *acts):
+    """The acts folded. Long work is folded as on its last day (v17 M.D8): what is asked here is what it does, not when."""
+    for a in acts:
+        a.form = "" if a.form == WORK else a.form
     out = d.resolve(mint_token(w, WriteClass.ACTS), list(acts),
                     contest_max_depth=w.fixtures.get("contest_max_depth"))
     w.log.extend(out)

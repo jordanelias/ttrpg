@@ -16,9 +16,11 @@ from dataclasses import replace
 from typing import Optional
 
 from ..data.rosters import BINDS_BASES, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID, SUCCESSIONS
+from ..data.days import FIRST_DAY, day_after, first_free, season_days
 from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
 from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_named_by
+from ..queries import world_q
 from ..queries.inputs import VOIDED_STAGE
 from ..queries.world_q import BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals
 from ..queries.world_q import inherited_from      # B37p.03: the estate claim's one predicate (`_req_succeed` asks it first)
@@ -529,10 +531,13 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     calendar and stops, which is `L5`: a clock may not produce an outcome. `W7` is the item that
     makes the sitting decide.
 
-    G4 -- WHAT IT NAMES: THE DATE, whole. Its id is `H(seed, tick, actor, seat, venue)`, so a SECOND
-    identical convening by the same person at the same venue through the same seat in the same season finds the date
-    already due when it says and already attached -- it moves nothing, and is `convene.refused`.
-    A different `when` moves `due_at` and is a real reschedule.
+    v17 M.D6: IT SITS ON A DAY, `when` (a season) and `day`, of this season or a later one. An act that names neither, or a season alone, sits on the earliest lawful day of it on which the
+    caller has the days of a sitting free (`world_q.earliest_sitting`, `COURT_DAYS`) [ASSUMPTION; Jordan to correct: he weighs nothing else]; one that names a day before that, or one too near a season's end for a whole sitting, is refused.
+    `called`, on the Date, is the caller and whom he calls; each hears of it as of any letter (`loop/post.py`).
+
+    G4 -- WHAT IT NAMES: THE DATE, whole. Its id is `H(seed, tick, actor, seat, venue, day)`, so two sittings of one seat and place are two Dates, and a SECOND
+    identical convening by the same person at the same venue through the same seat for the same day, or for no day where he has a court of that seat to come there already, finds the date
+    already due when it says and already attached -- it moves nothing, and is `convene.refused`. Nothing moves a court once called: a different day is a second one.
 
     ⚠ THE VENUE RIDES `subject` NOW, NOT `venue` (plan position `18`/PROC-A, 2026-09-29; C-11,
     `21_RECONCILIATION.md:379`: *"subject already binds the rung"*). `w.dates[...]["venue"]` is
@@ -562,20 +567,33 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     act), a `(tick, "voided", cause, refused act)` stage is appended to the case file, earning `matter.voided`, and the matter stays docketed (nothing here touches the docket: the standing court re-hears it,
     `sittings_before`). The Date's own receipt earns `date.scheduled` BY NAME, so the one act is two kinds, each earned by what moved for it. A venue with no such refusal writes nothing more, and the act is as it was."""
     d = (a.payload or {}) if isinstance(a.payload, dict) else {}
-    when = int(d.get("when", w.tick + 1))
     venue = d.get("subject")
     rig = d.get(RIG_KEY, 0)
     if isinstance(rig, bool) or not isinstance(rig, (int, float)) or rig not in RIG_LEVELS:
         return NO_CHANGE
-    did = H(w.world_seed, w.tick, a.actor, f"convene:{a.via or '-'}:{venue or '-'}")
+    now, named = (w.tick, a.day or FIRST_DAY), d.get("when")
+    called = world_q.called_to(w, venue)
+    lawful = world_q.earliest_sitting(w, a.actor, venue, now, called)
+    if d.get("day") is not None:
+        due = day_after(w.fixtures, (int(named if named is not None else w.tick), FIRST_DAY), int(d["day"]) - FIRST_DAY)      # a day past the season's end is one of the next
+        if due < lawful or due[1] + world_q.COURT_DAYS - 1 > season_days(w.fixtures):
+            return NO_CHANGE
+    else:
+        if any(not x.get("fired") and named in (None, x["due_at"]) and (x.get("caller"), x["venue"], x["holder"]) == (a.actor, venue, a.via) for x in w.dates.values()):
+            return NO_CHANGE
+        due = first_free(w.fixtures, world_q.booked_days(w).get(a.actor, set()) | world_q.days_called(w, a.actor), max(lawful, (int(named), FIRST_DAY)) if named is not None else lawful, world_q.COURT_DAYS)
+        if named is not None and due[0] != int(named):
+            return NO_CHANGE
+    did = H(w.world_seed, w.tick, a.actor, f"convene:{a.via or '-'}:{venue or '-'}:{due[0]}.{due[1]}")
     scheduled, voided = VERB_TABLE[a.verb].emits
     unmarked = unvoided_refusals(w, venue)
 
     def perform() -> None:
-        # roster-exempt: MECHANISM -- a Date's own field names (`id`, `venue`, `holder`, `arranger`, `rig`), the shape of the
+        # roster-exempt: MECHANISM -- a Date's own field names (`id`, `venue`, `holder`, `caller`, `called`, `arranger`, `rig`), the shape of the
         # carrier this line constructs, the class `state/carriers.py::Rung._DECLARED` is exempted for.
         date = w.dates.setdefault(did, {"id": did, "venue": venue, "holder": a.via})
-        date["due_at"] = when
+        date["due_at"], date["due_day"] = due
+        date["caller"], date["called"] = a.actor, tuple(dict.fromkeys([a.actor, *called]))
         date["convening_attached"] = True
         if rig > 0:
             date[DOCKET_ARRANGER], date[RIG_KEY] = a.actor, float(rig)

@@ -4,6 +4,12 @@ Settled entries (dated 2026-07-25 and earlier) are in `tests/coverage_matrix_arc
 which was restored 2026-08-23 after the evacuation deleted it — see that file for why this
 one had drifted to 94% of a blocking cap with no working relief valve.
 
+## 2026-12-26 — ED-MB-0167 (each cell rolls): `gauge_mb.py`'s fortune wrapper passes the new keywords on
+
+`tests/sim/gauge_mb.py` changed only in `_applied`'s `fortune_vector`: `contact_draw.contact_vector` now takes keyword arguments (each
+striking cell is its own draw), and the wrapper hands them through. No gauge constant, test row or instrument was added. **Not
+re-run:** the gauge's rows. `tests/valoria/test_mass_battle_matchups.py`, which imports the gauge, passes on the merged tree.
+
 ## 2026-12-12 — B20 (orders): `gauge_mb.py`'s fall-back helper builds a standing order
 
 `tests/sim/gauge_mb.py` changed in one line, at B20.01: `_with_fall_back` set the unit field `fall_back_at`, which B20.01 retired in

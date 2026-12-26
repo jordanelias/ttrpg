@@ -3,20 +3,20 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 626,
-    "uncited": 504,
+    "total": 627,
+    "uncited": 505,
     "of_which_assumption_grade": 7
   },
-  "count": 626,
+  "count": 627,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 61,
+    "engine.season": 64,
     "mass_battle": 155,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 333,
+    "engine.season.settings": 331,
     "engine.season.realm": 11
   },
   "params": [
@@ -216,6 +216,17 @@
       "module": "engine.season",
       "file": "engine/season/data/cast.py",
       "note": "[JUSTIFIED: B10.62 edit 2 -- \"valence is -1 or +1\": a relation's side, its size is the weight's; STANCE_VALENCE_SCALE bounds the row type, not this]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.FIRST_DAY",
+      "name": "FIRST_DAY",
+      "value": 1,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/data/days.py",
+      "note": "a day of 0 on a carrier says it was given none (a hand-built act or Event); it sorts before every day",
       "citation": null,
       "citation_grade": null
     },
@@ -832,6 +843,17 @@
       "citation_grade": "source"
     },
     {
+      "key": "engine.season.SEEN_KEPT_MOST",
+      "name": "SEEN_KEPT_MOST",
+      "value": 256,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/queries/person_q.py",
+      "note": "[JUSTIFIED: a bound on memory, above the realm's hundred persons; no result reads it]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.SHARED_FACTION_TIE",
       "name": "SHARED_FACTION_TIE",
       "value": 0.3,
@@ -880,6 +902,20 @@
       "name": "_DEED_DOERS_SIDE",
       "value": -1,
       "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/queries/world_q.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season._NO_LETTER",
+      "name": "_NO_LETTER",
+      "value": [
+        -1,
+        -1
+      ],
+      "kind": "vector",
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",
       "note": "",
@@ -3340,13 +3376,51 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.written_budget",
+      "name": "written_budget",
+      "value": 5,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2322`, swept 2 / 5 (SHIPPED) / 9",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.callers_heard_at",
+      "name": "callers_heard_at",
+      "value": {
+        "settlement": 2,
+        "territory": 3,
+        "duchy": 4,
+        "realm": 5
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2350`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.season_days",
+      "name": "season_days",
+      "value": 90,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2321`, swept 45 / 90 (SHIPPED) / 180",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.season_laps",
       "name": "season_laps",
       "value": 5,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-124`; the control is 1 (one lap)",
+      "note": "`H-124`, swept 1 (control: one stretch) / 3 / 5 (SHIPPED)",
       "citation": null,
       "citation_grade": null
     },
@@ -3806,17 +3880,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.extended_scene_cost",
-      "name": "extended_scene_cost",
-      "value": 2,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-77`, swept 1 / 2 / 3",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.scene_packing_rule",
       "name": "scene_packing_rule",
       "value": "greedy",
@@ -3824,17 +3887,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-78`, swept greedy / one_per_scene / by_subject",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.scenes_per_lap",
-      "name": "scenes_per_lap",
-      "value": 1,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-124`, swept 1 / 2 / 5; the control is `season_laps = scene_budget = 1`",
       "citation": null,
       "citation_grade": null
     },
@@ -3874,17 +3926,6 @@
     {
       "key": "engine.season.settings.record_stage_term",
       "name": "record_stage_term",
-      "value": 1,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.budget_leg_penalty",
-      "name": "budget_leg_penalty",
       "value": 1,
       "kind": "scalar",
       "module": "engine.season.settings",
@@ -6529,13 +6570,35 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.route_pricing",
-      "name": "route_pricing",
-      "value": "off",
-      "kind": "other",
+      "key": "engine.season.settings.days_per_leg_traveller",
+      "name": "days_per_leg_traveller",
+      "value": 7,
+      "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "B12b.02, swept off (control, SHIPPED) / on",
+      "note": "`H-2336`, swept 5 / 7 (SHIPPED) / 10",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.days_per_leg_rider",
+      "name": "days_per_leg_rider",
+      "value": 3,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2337`, swept 2 / 3 (SHIPPED) / 5",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.days_per_leg_army",
+      "name": "days_per_leg_army",
+      "value": 10,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2338`, swept 7 / 10 (SHIPPED) / 14",
       "citation": null,
       "citation_grade": null
     },
@@ -6752,50 +6815,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-551`, swept on (SHIPPED) / off (the control: yield as before the hands counted) / on with every `site_crew` 0",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.road_hazard",
-      "name": "road_hazard",
-      "value": "off",
-      "kind": "other",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-541`, swept off (control, SHIPPED) / on",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.road_base",
-      "name": "road_base",
-      "value": "routine",
-      "kind": "other",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-542`, swept routine (placeholder, SHIPPED) / plain / demanding",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.road_step_ob",
-      "name": "road_step_ob",
-      "value": 1,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-543`, swept 0.5 / 1 (placeholder, SHIPPED) / 2",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.road_step",
-      "name": "road_step",
-      "value": 100,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-544`, swept 50 / 100 (the source's, SHIPPED) / 150",
       "citation": null,
       "citation_grade": null
     },

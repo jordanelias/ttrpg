@@ -158,6 +158,9 @@ def test_an_addressee_takes_one_answer_to_a_writ():
         whole = [c.verb for c in ranked if c.subject == rid and c.verb in THREE]
         if not whole:
             continue
+        own = [a.verb for sc in release(rec, ranked, 99, w.fixtures, lambda *a: "_".join(a), q) for a in sc.acts if a.payload and a.payload.get("subject") == rid and a.verb in answers]
+        assert len(own) <= 1, own   # the computed person's own packing, which may leave both out where he leans to neither
+        ranked.leans = None         # v17 M.C: packed as a player's own pick is, so that what he does not lean to is not left out before the rule under test is asked
         scenes = release(rec, ranked, 99, w.fixtures, lambda *a: "_".join(a), q)
         packed = [a.verb for sc in scenes for a in sc.acts if a.payload and a.payload.get("subject") == rid and a.verb in THREE]
         assert set(whole) == set(THREE), whole
@@ -169,7 +172,7 @@ def test_an_addressee_takes_one_answer_to_a_writ():
 def test_a_reading_and_an_answer_to_one_order_never_share_a_scene():
     """ORDERS/3: `construe` answers an order when it wins, and one scene folds before anything in it is witnessed, so a reading packed beside an obeying or a defying of the same order let both stand
     (60 of 400 draws before the packer split them). Over 100 drawn orders the two are never in one scene. CONTROL: in some of them both are packed, so the split is what is observed;
-    and once the reading has won and is witnessed, the obeying is refused."""
+    and once the reading has won, the obeying is refused, the next day of the same stretch and after it is witnessed."""
     from random import Random
     from engine.season.decision import assemble
     from ..decision.choose import make_ranker, release
@@ -184,6 +187,9 @@ def test_a_reading_and_an_answer_to_one_order_never_share_a_scene():
     assert both >= 10, both
     out = _resolve(w, d, Act(id="a2", actor=OTHER, verb="construe", payload={"subject": rid}))        # "a2": a draw the reading takes
     assert out[0].kind == "terms.construed", [e.kind for e in out]
+    w.log.extend(e for e in out if e not in w.log)          # v17 M.C: the day's Events are logged at its end, and witnessed only when the stretch ends
+    with answers_at():
+        assert [e.kind for e in _resolve(w, d, Act(id="fa_next_day", actor=OTHER, verb="comply", payload={"subject": rid}))] == ["compliance.impossible"]
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     with answers_at():
         assert [e.kind for e in _resolve(w, d, Act(id="fa_then", actor=OTHER, verb="comply", payload={"subject": rid}))] == ["compliance.impossible"]

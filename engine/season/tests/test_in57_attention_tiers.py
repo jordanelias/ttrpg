@@ -411,14 +411,18 @@ def _doer_stamps(w):
         for c in p.ledger:
             if c.id not in dep:
                 continue
-            if c.predicate in sat:
+            if c.predicate in sat and not c.chain:         # what he saw there himself; told of a sitting by another he may well be its subject, and is asked as any told claim is
                 # B24p.99: a SITTING claim (B24p.22) is what a man saw ANOTHER do in a room (`_sitting_claims`: "a man holds no claim of
                 # himself"), so it records no act of its holder's whatever caused the Event, even a sitting his own act opened: `doer` None.
                 assert c.doer is None and c.subject != p.id, (p.id, c)
                 sitting += 1
                 continue
-            own = any((a := causing_act(w, ev[x])) is not None and a.actor == p.id
-                      for x in dep[c.id] if x in ev)
+            # v17 M.C: A FOUND DEED IS NOT THE FINDER'S. What an inquiry turns up is deposited `inferred`, caused by the finding and by the deed found, and records the deed
+            # (`_found_claims`, `doer=None`); no realm season reached a find before the season had its days.
+            records = [ev[x] for x in dep[c.id] if x in ev]
+            if c.source == "inferred" and len(records) > 1:
+                records = [e for e in records if e.kind != "finding.made"]
+            own = any((a := causing_act(w, e)) is not None and a.actor == p.id for e in records)
             assert c.doer in (None, p.id), (p.id, c)
             assert (c.doer == p.id) == own, (p.id, c.id, c.predicate, c.doer, own)
             if c.doer is not None:

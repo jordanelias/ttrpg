@@ -128,8 +128,9 @@ def test_the_two_body_literal_kinds_are_declared_columns_and_in_the_derived_rost
     """F.20b's kinds, as the live fold emits them (`act.ineligible` and `act.refused`; `04` names
     `contest.resolved` for a third, which the live fold never emits, and S27.4's `attempt.refused` lost its
     only emitter at B03.55)."""
-    assert len(FOLD_KIND_KEYS) == 2, FOLD_KINDS
-    assert set(FOLD_KINDS.values()) == {"act.ineligible", "act.refused"}
+    assert len(FOLD_KIND_KEYS) == 5, FOLD_KINDS
+    assert set(FOLD_KINDS.values()) == {"act.ineligible", "act.refused",
+                                        "approach.refused", "approach.deferred", "approach.lapsed"}      # v17 M.D3: what became of going to someone, which no verb row can declare
     assert set(FOLD_KINDS.values()) <= EVENT_KINDS
     # the roster is DERIVED: every verb-row column and every matrix `emits:` is a member
     for name, row in VERB_TABLE.items():

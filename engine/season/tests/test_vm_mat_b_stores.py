@@ -170,6 +170,11 @@ def test_transfer_at_the_control_arm_delivers_whole_at_every_winning_band(monkey
     assert arrived == {"Overwhelming": 15, "Success": 15, "Partial": 15, "Failure": 0}, arrived
 
 
+def _at_his_granary(w):
+    """v17 M.D1: a ride is not lost on its throw any more, so in his season the steward may have gone to the hungry town himself; what is asked here is asked where he keeps his stores."""
+    next(t for t in w.persons[S.STEWARD].tenures if t.kind == "contain" and t.live).object = S.GRANARY
+
+
 def test_transfer_places_in_need_are_the_askers_own_reasons_and_never_where_he_gives_from():
     """(a) a shortfall claim in his OWN ledger, (b) the rung of an unmade works he holds, (c) where a man he knows to be obliged to a seat he holds stands: each stamps a rung, each beside a
     control that stamps nothing, and the rung he gives from (where he stands, or a held seat's rung) is never among them."""
@@ -177,6 +182,7 @@ def test_transfer_places_in_need_are_the_askers_own_reasons_and_never_where_he_g
     w = S.build(seed=0, fixtures=X1)
     assert world_q.places_in_need(w, w.persons[S.STEWARD]) == ()
     S.run(1, w=w)
+    _at_his_granary(w)
     assert world_q.places_in_need(w, w.persons[S.STEWARD]) == (S.HUNGRY,)
     assert world_q.places_in_need(w, w.persons[S.POPULACE]) == ()          # who holds no claim of it, and stands there himself
     # a stores claim at 0 is a reason too, and a positive one is not; the rung he stands in is never one
@@ -210,6 +216,7 @@ def test_a_needy_stamp_on_the_givers_own_rung_forms_no_transfer(monkeypatch):
     import dataclasses
     w = S.build(seed=0, fixtures=X1)
     S.run(1, w=w)
+    _at_his_granary(w)
     st = w.persons[S.STEWARD]
     q = Question("q:b12c12", "need", (), classes=((S.GRANARY, "Needy"), (S.HUNGRY, "Needy")))
     form = lambda: [c for c in opening_set(st, View(st.id, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "transfer"]
@@ -226,6 +233,7 @@ def test_a_computed_transfer_names_a_rung_recipient_and_a_stocked_source():
     each, names a Rung `to` other than its `from`, and a `from` the actor's ledger holds a positive claim of the kind."""
     w = S.build(seed=0, fixtures=X1)
     S.run(1, w=w)
+    _at_his_granary(w)
     st = w.persons[S.STEWARD]
     q = Question("q:b11f109", "need", (), classes=((S.HUNGRY, "Needy"),))
     form = lambda: [c for c in opening_set(st, View(st.id, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "transfer"]

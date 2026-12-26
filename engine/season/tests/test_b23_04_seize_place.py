@@ -21,6 +21,7 @@ from engine.season.state.carriers import Act
 from engine.season.state.gate import purview_reaches
 
 from .test_in12_raze import ACTOR, CROWN, SEAT, TOWN, _occupy
+from ._march_road import comes_up
 
 HAFENMARK = "fac_hafenmark"
 TREASURER = "p_npc_037"               # holds a Crown seat granting `issue` and no muster, so `raze`'s term (`towns_occupied`) stamps nothing for him
@@ -130,6 +131,7 @@ def test_an_occupied_territory_outside_purview_is_not_offered_and_a_town_held_th
     m = w.acts.append(Act(id="m1", actor=ACTOR, verb="march", payload={"subject": terr}, via=SEAT))
     out = d.resolve(mint_token(w, WriteClass.ACTS), [m], depth)
     w.log.extend(out + d.encounter(mint_token(w, WriteClass.ACTS), out, depth))
+    w.log.extend(comes_up(w, d, depth))
     assert world_q.occupies(w, terr, CROWN) and world_q.hold_force(w, terr) is not None
     assert not purview_reaches(w, w.offices[SEAT], terr)
     formed = _formed(w)
@@ -159,6 +161,7 @@ def test_a_seat_on_a_town_beneath_a_seized_territory_does_not_block_the_seizure(
     m = w.acts.append(Act(id="m1", actor=ACTOR, verb="march", payload={"subject": "terr_T7"}, via=SEAT))
     out = d.resolve(mint_token(w, WriteClass.ACTS), [m], depth)
     w.log.extend(out + d.encounter(mint_token(w, WriteClass.ACTS), out, depth))
+    w.log.extend(comes_up(w, d, depth))
     assert world_q.occupies(w, "terr_T7", CROWN)
     w.step, w.frozen = Step.RESOLVE, False
     act = Act(id="sp_t7", actor=ACTOR, verb="seize_place", payload={"subject": "terr_T7"}, via=SEAT)

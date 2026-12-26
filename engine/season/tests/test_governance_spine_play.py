@@ -149,7 +149,7 @@ def test_world_realm_reproduces_populated_run_hash():
 
 def test_play_prints_the_offer_and_holds_no_second_menu():
     """B34.09: the spine holds no menu of its own. `governance_spine.offered` is gone; `play`'s callback prints the `Offer` through `play_surface.deliberation_lines`
-    (the asked rows, then every row with its occasion, terms and cost), and the grouping by remit act is read off each row's verb `eligibility` cell in the print.
+    (the asked rows, then every row with its occasion, terms, form and days), and the grouping by remit act is read off each row's verb `eligibility` cell in the print.
     Read on the `order` opening, seed 0, `pick=()` (show the offer, take nothing): the Duke is asked questions, `comply` is offered FOR one of them (its `occasion`), every
     index printed under a remit heading belongs to a row whose verb the heading's act gates, and `succeed`-like verbs no remit gates sit under the heading that says
     so; and a row prints the string operands its act carries and the seat it is exercised through (`to=...`, `through lo_...`)."""
@@ -159,7 +159,7 @@ def test_play_prints_the_offer_and_holds_no_second_menu():
     text = "\n".join(lines)
     asked = {ln.split()[1] for ln in lines if ln.startswith("   asked ")}
     assert asked, text[:2000]
-    comply = [ln for ln in lines if " comply " in ln and " · cost " in ln]
+    comply = [ln for ln in lines if " comply " in ln and ln.lstrip().startswith("[") and ln.endswith(" days")]        # each row says what it costs him
     assert comply and all(ln.split(" · for ")[1].split(" ·")[0] in asked for ln in comply), (asked, comply)
     heads = [i for i, ln in enumerate(lines) if ln.startswith("  by the remit to ") or ln.startswith("  as himself")]
     assert heads, "the offer is grouped by remit act in the print"

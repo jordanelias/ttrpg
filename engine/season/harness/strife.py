@@ -672,7 +672,7 @@ def columns(w, fl, done, memo, seed: int) -> tuple:
     broken = sum(1 for pid, d in doses.items() if d["presented_within"] > cap(pid))
     default_open = sum(1 for s in world_q.flows_in(w).strands if not world_q.concluded(w, s) and done.get(s.id))
     num.update(g_stamp_share=_share(stamped, len(w.persons)), g_realm_share=_share(realm, total), g_bound_broken=broken, g_default_open_code_concluded=default_open)
-    out.append(f"  (g) THE FIELD THE STAMP WOULD REACH (at the last lap-end): persons with a non-empty within-stamp {stamped} of {len(w.persons)}; "
+    out.append(f"  (g) THE FIELD THE STAMP WOULD REACH (at the end of the last stretch): persons with a non-empty within-stamp {stamped} of {len(w.persons)}; "
                f"stamp from realm-rung strands alone {realm} of {total}; persons over the flow-capacity bound {broken} (0 expected below the realm; the open era's realm-rung strands are stamped uncapped); "
                f"strands the kind-level terminal reads open while the code-level one reads concluded {default_open}")
     em = emergence_row(w)

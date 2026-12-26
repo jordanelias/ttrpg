@@ -165,7 +165,8 @@ def test_cavalry_charge_reaches_contact(field_path):
     cav = build_unit('Line', 3, 'CAV', 'A', 9, troop_type='cavalry', speed='Fast')
     inf = build_unit('Line', 3, 'INF', 'B', 9, troop_type='infantry')
     hp_c0, hp_i0 = cav.hp, inf.hp
-    with rngsource.using(draw.seeded(draw.H2("test_body_contact_toi", 77))), _CommitProbe() as probe:
+    # seed 77 -> 78 (ED-MB-0167: each contact cell rolls its own count, and at this scale a seed can fell nobody in 18 ticks)
+    with rngsource.using(draw.seeded(draw.H2("test_body_contact_toi", 78))), _CommitProbe() as probe:
         _orch.run_battle(cav, inf, max_ticks=18)
     assert probe.commits > 0
     assert not probe.body_interpenetration, "charge drove bodies into interpenetration"

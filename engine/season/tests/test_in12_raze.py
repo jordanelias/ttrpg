@@ -17,11 +17,13 @@ from engine.season.data.matrix import Step, WriteClass
 from engine.season.harness import populated as POP
 from engine.season.boot.realm import build_realm
 from engine.season.seam.contest import Resolution
+from engine.season.harness.scenarios import roads_end
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q
 from engine.season.state import gate as G
-from engine.season.state.carriers import Act
+from engine.season.state.carriers import Act, Tenure
 import pytest
+from ._march_road import comes_up
 
 pytestmark = pytest.mark.flat_fold
 
@@ -41,6 +43,7 @@ def _fold(w, act, encounter=False):
     out = d.resolve(mint_token(w, WriteClass.ACTS), [act], depth)
     if encounter:
         out = out + d.encounter(mint_token(w, WriteClass.ACTS), out, depth)
+        out = out + comes_up(w, d, depth)
     w.log.extend(out)
     return [e.kind for e in out]
 
@@ -205,14 +208,14 @@ def test_a_razed_resident_may_set_out_for_another_place():
     assert _raze(w) == ["rung.razed", "site.razed"]
     assert world_q.place_of(w, cohort) is None
     assert world_q.WorldReader(w, cohort).read(cohort, f"contain.path:{DEST}") is True
-    # and the commander who arrived and razed in one season: home's `contain` and the town's ended together, and the town was the later
+    # and the commander who arrived and razed in one season: home's `contain`, home's again (v17 M.D7: the day his army comes up he stands where he set out from) and the town's ended together, and the town was the latest
     ended = [t for t in w.persons[ACTOR].tenures if t.kind == "contain"]
-    assert len(ended) == 2 and len({t.until for t in ended}) == 1 and ended[0].object in w.rungs, ended
+    assert len({t.until for t in ended}) == 1 and ended[0].object in w.rungs and [t.object for t in ended] == [ended[0].object] * 2 + [TOWN], ended
     assert world_q.WorldReader(w, ACTOR).read(ACTOR, f"contain.path:{DEST}") is True
     d = SeasonDriver(w)
     out = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="mg1", actor=cohort, verb="migrate", payload={"to": DEST}), Resolution("Success", {}))
-    assert [e.kind for e in out] == ["residence.changed"]
-    assert world_q.place_of(w, cohort) == DEST
+    assert [e.kind for e in out] == ["travel.set_out"]
+    assert [e.kind for e in roads_end(w, d)] == ["residence.changed"] and world_q.place_of(w, cohort) == DEST
 
 
 def test_no_location_without_a_destroyed_place_is_no_licence_to_set_out():
@@ -226,14 +229,20 @@ def test_no_location_without_a_destroyed_place_is_no_licence_to_set_out():
     assert world_q.WorldReader(w, cohort).read(cohort, f"contain.path:{DEST}") is not True
 
 
-def test_a_razed_resident_learns_their_place_was_destroyed():
+@pytest.mark.parametrize("gone_since", [False, True])
+def test_a_razed_resident_learns_their_place_was_destroyed(gone_since):
     """The razing closes the `contain` of what stood in the town, so they are placed nowhere the co-located channel reaches. WITNESS still tells them: the Event
-    closed their own location. CONTROL: a person elsewhere in the realm, on no other channel, is not told."""
+    closed their own location, and tells them though they have set out for another town by the time it runs (v17 M.C). CONTROL: a person elsewhere in the realm, on no other channel, is not told."""
     w = _occupy(build_realm(0))
     cohort = f"cohort_{TOWN}"
     assert _raze(w) == ["rung.razed", "site.razed"]
     ev, = [e for e in w.log if e.kind == "rung.razed"]
-    SeasonDriver(w).witness(mint_token(w, WriteClass.INTERIOR), [ev])
+    d = SeasonDriver(w)
+    if gone_since:
+        ev.day = 5
+        d.keep_day(5)
+        w.add_tenure(Tenure("t_set_out", cohort, ORIGIN, "contain", since=w.tick))
+    d.witness(mint_token(w, WriteClass.INTERIOR), [ev])
     assert any(c.predicate == ev.kind and c.subject == TOWN for c in w.persons[cohort].ledger)
     assert not any(c.predicate == ev.kind for c in w.persons[f"cohort_{ORIGIN}"].ledger)
 

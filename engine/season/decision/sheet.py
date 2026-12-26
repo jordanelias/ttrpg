@@ -56,6 +56,7 @@ from dataclasses import dataclass, replace
 from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
 
 from ...substrate.descriptors import ATTRIBUTE_GLOSSES, CAPABILITIES, attribute_key
+from ..data.days import Reach
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.rosters import (AFFILIATIONS, PERSON_DIED, PORTENT_DUE_LAPSING, PORTENT_ENEMY_PLACED, PORTENT_FAILING, PORTENT_GONE_QUIET, PORTENT_KINDS, PORTENT_UNREST,
                             SEASONS_OF_YEAR, SEEN_PREDICATE, STRIFE_KINDS)
@@ -64,10 +65,11 @@ from ..queries.person_q import (
     BODY_KIND, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, SEAT_FOUNDING_KINDS, LedgerReader, Value, attributed_deeds, believed_holder, believed_holder_claim,
     containing_rung_of, conviction_stand, decisiveness, era_known, era_seat, kind_engagement_sign, recognised, regard, unrest_signs)
 from ..queries.person_q import account as _account
-from ..state.carriers import Act, Candidate, Claim, Person, PersonInterior, Question, Scene, View, fade_of, frozen
+from ..state.carriers import Candidate, Claim, Person, PersonInterior, Question, View, fade_of, frozen
 from ..state.ledgers import present_confidence
-from .choose import TERM_NAMES, Ranked, _believed_chance, _payload_of, make_ranker, release
-from .options import ledger_weigh, own_state_declines
+from .choose import TERM_NAMES, Ranked, _believed_chance, _payload_of, make_ranker, release, road_to_court
+from .budget import row_reach
+from .options import ledger_weigh, own_state_declines, seat_of
 
 def describe(key: str) -> str:
     """The gloss of a skill or an attribute: the leaf's text, no `World` (B04.02, DEF Edit 1). A skill is read by
@@ -177,8 +179,7 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
                       pick: Callable[[DevelopmentSheet], Sequence[int]],
                       verbs: Optional[frozenset] = None,
                       draw: Optional[Callable[[str, str], Any]] = None,
-                      ask: Optional[Callable[["Situation"], int]] = None,
-                      geo: Optional[dict] = None) -> Callable[..., list]:
+                      ask: Optional[Callable[["Situation"], int]] = None) -> Callable[..., list]:
     """A play-surface callback `(p, v, s, ask_budget, auto) -> list[Scene]` for the player's person; `p` is the
     `PersonInterior` DELIBERATE hands `choose` (B03.58), the same type, so the space cannot assign to the person.
 
@@ -193,8 +194,7 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
     A pick past the first RANKS ON THAT QUESTION (`rank` over the View `_asked_on` rebuilds on it, as `opening_set` reads its referents from `View.question`): the
     candidates are the ones the picked question forms, the sheet's `question` is the one picked and the Scenes his pick packs are occasioned by it (at `ask` 0 under the `all` / `one_per_source` aggregation rules `sheet.question` is the
     synthetic aggregate `questions.py` builds, `q:agg:...`, not `situation.asked[0]`). `None`, or a pick of the first question, is the shipped ranking: the automated
-    chooser is untouched, and a space built with no `ask` is `make_chooser`'s control as before. An index outside `asked` is refused (`Forbidden`). B12b.04: `geo` is the loaded geography (`data/geography.py::geography`) handed to `release` as `make_chooser` hands it, read only while `route_pricing` is `on`: without it the player's
-    journeys go unpriced while the world still bills their legs."""
+    chooser is untouched, and a space built with no `ask` is `make_chooser`'s control as before. An index outside `asked` is refused (`Forbidden`)."""
     rank = make_ranker(fx, verbs, draw)
 
     def space(p: PersonInterior, v: View, s: Any, ask_budget: Callable[[], int], auto: Any = None) -> list:
@@ -209,7 +209,7 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
                 raise Forbidden(f"{p.id}'s pick of question {at} is not one of the {len(v.questions)} asked of him", "IN-47 rule 1", law=_LAW)
         if at > 0:
             q = v.questions[at]
-        cands = rank(p, _asked_on(v, q) if at > 0 else v)
+        cands = road_to_court(rank(p, _asked_on(v, q) if at > 0 else v), getattr(n, "court", None))
         sheet = DevelopmentSheet(p.id, v, q, tuple(copy.deepcopy(c) for c in cands), n, frozen(p.capability),
                                  frozen(recognised(p, p.pursuits)), tuple(p.stance), frozen(p.conviction),
                                  frozen(p.scar), p.body, frozen(p.attributes), p.thread_sensitivity, p.heritage,
@@ -223,7 +223,11 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
         # automated chooser's does; `decide` stays off (a pick is no sampled order, `Ranked`'s note).
         picked = Ranked(cands[i] for i in chosen)
         picked.forgone_of = getattr(cands, "forgone_of", None)
-        return release(p, picked, n, fx, mint, q, geo)
+        # v17 M.C: to take the offer whole, in its order, is to let the shipped policy decide, so it is packed as the automated chooser packs it (`Ranked.leans`). Anything he picks
+        # out himself is what he means to do and is asked nothing.
+        if chosen == list(range(len(cands))):
+            picked.leans = getattr(cands, "leans", None)
+        return release(p, picked, n, fx, mint, q)
     return space
 
 
@@ -295,12 +299,13 @@ class OfferRow:
     """One candidate he may take, in `make_ranker`'s order. `candidate` is a deep copy; `occasion` the id of the first `asked` question that names
     `candidate.subject` among its referents (plain or classed), `None` for a standing candidate; `terms` the `score_terms` tuple the chooser summed
     (`make_ranker`'s `watch` hook is its one source); `odds` what he BELIEVES of the bands the verb writes in (`choose._believed_chance`, the one ask:
-    a chance, or `None` where nothing prices the candidate), which may be wrong; `cost` in `Scene.cost`'s unit."""
+    a chance, or `None` where nothing prices the candidate), which may be wrong; `reach` how it would reach and the days it takes
+    (`data/days.py::Reach`: a meeting and a written piece each spend one of a five)."""
     candidate: Candidate
     occasion: Optional[str]
     terms: tuple
     odds: Optional[float]
-    cost: int
+    reach: Reach
 
     def value(self, which: str) -> Value:
         """The `pursuit` or `stance` term of this row as the player met it, for `person_q.explain` (the index is `choose.TERM_NAMES`', its one owner)."""
@@ -322,12 +327,13 @@ class Offer:
 
 
 def offer(p: PersonInterior, v: View, fx: Any, verbs: Optional[frozenset] = None,
-          draw: Optional[Callable[[str, str], Any]] = None, asked_index: int = 0) -> Offer:
-    """WHAT HE MAY DO: the rows `make_ranker(fx, verbs, draw)` orders for him, each with the terms its `watch` hook reported, his believed odds and its
-    cost, and the verbs his own state withheld. `fx`, `verbs` and `draw` are the ones the chooser was built with (`rank` needs `fx`; a different `verbs`
+          draw: Optional[Callable[[str, str], Any]] = None, asked_index: int = 0, reach: Callable[..., Reach] = row_reach, court: Optional[str] = None) -> Offer:
+    """WHAT HE MAY DO: the rows `make_ranker(fx, verbs, draw)` orders for him, each with the terms its `watch` hook reported, his believed odds and how
+    it reaches (its form and days), and the verbs his own state withheld. `fx`, `verbs` and `draw` are the ones the chooser was built with (`rank` needs `fx`; a different `verbs`
     or `draw` is a different offer, as `development_space` says); the source's `offer(p, v)` has no way to reach them. Forms nothing, ranks nothing of its
     own, and writes nothing. A View with no question offers nothing. `asked_index` is `DevelopmentSheet.asked_index`: the rows in the order `development_space`
-    gave that pick (ranked on `v.questions[asked_index]`, as `development_space` does), so `[i]` is the index a pick names."""
+    gave that pick (ranked on `v.questions[asked_index]`), so `[i]` is the index a pick names. `reach` is his allowance's own (`Allowance.reach`), else what the row alone says; `court` his allowance's too: the road to a sitting
+    he is called to is the first row, with terms of 0, since nothing weighed it."""
     q = getattr(v, "question", None)
     if q is None:
         return Offer((), ())
@@ -336,16 +342,13 @@ def offer(p: PersonInterior, v: View, fx: Any, verbs: Optional[frozenset] = None
         v = _asked_on(v, q)
     watched: list = []
     order = make_ranker(fx, verbs, draw, lambda _p, _q, ranked, terms, sampled: watched.append((ranked, terms)))(p, v)
+    order = road_to_court(order, court)
     terms_of = {id(c): t for c, t in zip(*watched[-1])} if watched else {}
     odds = getattr(v, "odds", None)
-    extended = fx.get("extended_scene_cost")
     asked = tuple(v.questions)
 
-    def cost(c: Candidate) -> int:
-        return Scene(f"offer:{c.verb}", p.id, [Act(f"offer:{c.verb}", p.id, c.verb, payload=_payload_of(c))]).cost(extended)
-
-    rows = tuple(OfferRow(copy.deepcopy(c), _occasion_of(asked, c.subject), tuple(terms_of[id(c)]),
-                          None if odds is None else _believed_chance(p, c, odds), cost(c)) for c in order)
+    rows = tuple(OfferRow(copy.deepcopy(c), _occasion_of(asked, c.subject), tuple(terms_of.get(id(c)) or (0.0,) * len(TERM_NAMES)),
+                          None if odds is None else _believed_chance(p, c, odds), reach(c.verb, _payload_of(c), seat_of(p, c))) for c in order)
     withheld = tuple(WithheldRow(*d) for d in dict.fromkeys(own_state_declines(p, v, q, fx)) if verbs is None or d[0] in verbs)
     return Offer(rows, withheld)
 

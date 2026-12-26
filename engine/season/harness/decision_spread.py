@@ -131,6 +131,7 @@ from engine.substrate.descriptors import PURSUITS
 
 from ..data import goals as goals_data
 from ..data import verbs as V
+from ..data.days import stretch_days
 from ..data.pursuits import PURSUIT_SIGNATURES
 from ..data.requires import WORLD_ONLY_STEMS
 from ..data.rosters import FACTION_BY_PROP, PURSUIT_AXES, faction_prop_id
@@ -693,7 +694,7 @@ def play_season(w, seasons: int = 1, rebuild=None) -> dict:
 
     `rebuild` is a callable returning a fresh world built as `w` was (same seed, same arm): when given, the SAME reading is taken
     on it with `choice_temperature` swept to 0 (the score order alone, no draw) and its `distinct_multisets`, `largest_shared`
-    and `hash` come back as `distinct_multisets_t0`, `largest_shared_t0` and `hash_t0`; without it they are `None` (a caller
+    and `hash` come back as `distinct_multisets_t0`, `largest_shared_t0` and `hash_t0` (`distinct_opening`, the first season's first stretch alone, as `distinct_opening_t0`); without it they are `None` (a caller
     that holds no way to build the arm again, as `run_arms`' swept worlds, reads the one column).
 
     WHAT "DID" MEANS (HR-8): the acts the fold RESOLVED (`d.resolved`), not the acts EXECUTED (made, in
@@ -727,9 +728,15 @@ def play_season(w, seasons: int = 1, rebuild=None) -> dict:
                     by_act[(p.id, a.verb, subject_of(a))] = heard[0]
         return scenes
 
+    opening = None      # v17 M.C: what each did in the first stretch: ninety days hold enough for everyone's season to be their own
     for _ in range(seasons):
         d.season(watched, question=None,
                  contest_max_depth=w.fixtures.get("contest_max_depth"))
+        if opening is None:
+            opening = {}
+            for a in d.resolved:
+                if a.day <= stretch_days(w.fixtures, 0)[1]:
+                    opening.setdefault(a.actor, Counter())[a.verb] += 1
     multisets: dict = {}
     per_act: Counter = Counter()
     unmapped = 0
@@ -748,6 +755,8 @@ def play_season(w, seasons: int = 1, rebuild=None) -> dict:
         t0 = play_season(w0, seasons)
     return {"seasons": seasons, "acts": len(d.resolved), "actors": len(multisets),
             "distinct_multisets": len(sigs), "largest_shared": max(sigs.values(), default=0),
+            "distinct_opening": len({tuple(sorted(c.items())) for c in (opening or {}).values()}),
+            "distinct_opening_t0": None if t0 is None else t0["distinct_opening"],
             "distinct_multisets_t0": None if t0 is None else t0["distinct_multisets"],
             "largest_shared_t0": None if t0 is None else t0["largest_shared"],
             "hash_t0": None if t0 is None else t0["hash"],

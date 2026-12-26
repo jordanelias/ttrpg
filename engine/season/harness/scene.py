@@ -180,8 +180,8 @@ def play(role: str, fixture: dict, *, seed: int = 0, decide: Optional[Callable] 
 
 
 def _season(driver: Any, act: Act, max_depth: Optional[int], host: Optional[PlayHost]) -> None:
-    """A ONE-ACT SEASON: `act` is what its actor's `choose` returns, ONCE (a season has several laps and the driver stamps a fresh id on an act each lap it is returned: handed
-    out every lap, the act would be played again and the record would read the last play's), and every other person's `choose` returns nothing. The one loop, `SeasonDriver.season`."""
+    """A ONE-ACT SEASON: `act` is what its actor's `choose` returns, ONCE (a season has several stretches and the driver stamps a fresh id on an act each stretch it is returned: handed
+    out every stretch, the act would be played again and the record would read the last play's), and every other person's `choose` returns nothing. The one loop, `SeasonDriver.season`."""
     handed: list = []
     def choose(p: Any, v: Any, s: Any, ask_budget: Callable[[], int]) -> list:
         if p.id != act.actor or handed:

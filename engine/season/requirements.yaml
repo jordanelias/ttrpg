@@ -215,7 +215,7 @@ scales:
       stays `false`, and the sentence above stands): `python -m engine.season.harness.aperture 1 s` at seeds 0, 1, 2 (`PYTHONHASHSEED=0`)
       reads `fieldwork.find` entered 14, 35, 28 times and `examine` executed 3, 1, 5, and FOUND DEPOSITS (a two-cause `claim.deposited` whose
       first cause is a finding the provider returned items for) 0, 3, 0: above 0 at ONE seed of three, not two. At two seasons
-      the same count reads 0, 3, 3 (two of three). The seed-0 realm test of `test_fi03_trail.py` reads no find at seed 0 at either span.
+      the same count reads 0, 3, 3 (two of three). Since the ninety-day season the seed-0 realm test of `test_fi03_trail.py` no longer says whether anything was found.
       `scenarios inquiry --seed s --seasons 2` ends by no predicate at seeds 0 to 2 (H-497).
 
 rows:

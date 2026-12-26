@@ -76,6 +76,8 @@ def _world(**fx):
 
 def _fold(w, d, *acts):
     """One RESOLVE pass -- the staged clamp included -- its Events logged as `season` logs them."""
+    for a in acts:
+        a.form = ""             # long work is folded here as on its last day (v17 M.D8): what is asked is what it does
     with commits_at():                                   # B28.08: `commit` is drawn; a planted commit is plumbing here, so it folds at Success
         out = d.resolve(mint_token(w, WriteClass.ACTS), list(acts),
                         contest_max_depth=w.fixtures.get("contest_max_depth"))

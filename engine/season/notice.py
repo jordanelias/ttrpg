@@ -74,7 +74,7 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     # REFUSE/4: and where that operand names a place, the man who keeps it and answered the offer (`bargained_with`).
     # So is one the row's cell asks to be WITH the doer (`VerbRow.with_operands`), whichever band the act came out at: `fight`, `tend` and `train` name no counterparty and are done to a man's face.
     pay = act.payload if act is not None and isinstance(act.payload, dict) else {}
-    aimed = act is not None and (pid in (counterparty_of(act.verb, pay), bargained_with(w, act)) or (row is not None and any(pay.get(o) == pid for o in row.with_operands())))
+    aimed = act is not None and (pid in (counterparty_of(act.verb, pay), bargained_with(w, act, e)) or (row is not None and any(pay.get(o) == pid for o in row.with_operands())))
     if (act is not None and act.actor == pid) or aimed or gave_verdict(e, pid) or EP._location_closed(w, e, pid):
         return None
     head = ch in (EP.WITNESS_CHANNELS[0], EP.WATCH_CHANNEL)      # v17 NOTICE/3: a watch is no harder than standing there

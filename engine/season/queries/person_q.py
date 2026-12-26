@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import functools
 import math
+import operator
 from fractions import Fraction
 from dataclasses import dataclass
 from typing import Any, Callable, NamedTuple, Optional
@@ -609,6 +610,24 @@ def _seen_index(ledger) -> tuple:
     `(who, when, lap) -> {(subject, stratum)}` -- what the holder saw each actor act on, the inverse of the first (B10.20: `deed_counterparty`);
     and a FIFTH, the TOLD sightings, `(subject, when, lap, chain) -> [seen]` (B11.22): the sighting a telling carried beside a deed, deposited with the
     deed's own `when`, `lap` and chain, so a told deed is paired with the sighting of its own telling and never with the holder's own."""
+    claims = tuple(ledger)
+    held, index = _SEEN_KEPT.get(id(ledger), ((), None))
+    if index is None or len(held) != len(claims) or not all(map(operator.is_, held, claims)):
+        if len(_SEEN_KEPT) >= SEEN_KEPT_MOST:
+            _SEEN_KEPT.clear()
+        index = _index_sightings(claims)
+        _SEEN_KEPT[id(ledger)] = claims, index
+    return index
+
+
+#: THE INDEXES LAST BUILT, `{id of the ledger: (the claims it held, its index)}`: a person weighing hundreds of acts asks for his own each time, and his ledger does not change while he
+#: weighs. An entry answers only for the same claims in the same order, so a ledger written to, or another list on a reused id, is indexed again. A cache: nothing in it is state.
+_SEEN_KEPT: dict = {}
+SEEN_KEPT_MOST = 256      # [JUSTIFIED: a bound on memory, above the realm's hundred persons; no result reads it]
+
+
+def _index_sightings(ledger) -> tuple:
+    """`_seen_index`'s build, in one pass."""
     by_subject: dict = {}
     acting: dict = {}
     hand: dict = {}
@@ -1402,13 +1421,14 @@ def refusal_memory_claim(p: Person, kinds: tuple, subject: str, tick: int = 0, d
     return newest
 
 
-def news_since(p: Person, subject: str, when: int, lap: int, *, at_or_after: bool = False, ignore: tuple = ()) -> bool:
+def news_since(p: Person, subject: str, when: int, lap: int, *, at_or_after: bool = False, ignore: tuple = (), others_only: bool = False) -> bool:
     """WHETHER `p`'S LEDGER HOLDS A CLAIM ABOUT `subject` NEWER THAN `(when, lap)`. THE ONE OWNER of "news of the subject": it supersedes a refusal memory
     (`refusal_memory_claim`, the ranking factor: strictly newer, a refusal's own deposits share its `(when, lap)`) and lifts a refusal's bar on a retry
     (`loop/deliberate.py::_closed_by_refusal`: `at_or_after`, with the refusal's own kinds in `ignore`, because a refusal can TEACH its actor about an
-    operand in the lap it is made, and that is what makes a retry worth trying)."""
+    operand in the lap it is made, and that is what makes a retry worth trying).
+    `others_only` (v17 M.D3, a no from the person he went to): what he did himself (`Claim.doer`) or worked out for himself is no news."""
     return any(c.subject == subject and ((c.when, c.lap) >= (when, lap) if at_or_after else (c.when, c.lap) > (when, lap))
-               and c.predicate not in ignore for c in p.ledger)
+               and c.predicate not in ignore and not (others_only and (c.doer == p.id or str(c.predicate).startswith(_verbs.CONCLUDED_STEM + ":"))) for c in p.ledger)
 
 
 def conviction_stand(p: Person, affiliation: str) -> float:
@@ -2217,7 +2237,7 @@ class LedgerReader:
         return [support[i] for i in idx]
 
     def _best(self, match):
-        """THE COMPARATOR, ONCE. *Most recent, then most confident*, over whatever `match` admits
+        """THE COMPARATOR, ONCE. *Most recent (the season, then the day, v17 M.C), then most confident*, over whatever `match` admits
         -- and, under a `weigh`, *best supported* first (`_support`). Strict `>`, so the first
         found wins a tie, in both forms.
 
@@ -2234,12 +2254,12 @@ class LedgerReader:
         if self._weigh is None:
             best = None
             for c in matches:
-                if best is None or (c.when, self.present(c)) > (best.when, self.present(best)):
+                if best is None or (c.when, c.lap, self.present(c)) > (best.when, best.lap, self.present(best)):
                     best = c
             return best
         best, best_key = None, None
         for c, s in zip(matches, self._support(matches)):
-            key = (s, c.when, self.present(c))
+            key = (s, c.when, c.lap, self.present(c))
             if best is None or key > best_key:
                 best, best_key = c, key
         return best
@@ -2831,6 +2851,8 @@ def addressed_to(said, pid) -> bool:
 #: THE ANSWERS TO A WRIT, as the kinds `comply`, `evade / defy` and a won `construe` emit (the claims a witness of the answer holds). The one home:
 #: `WRIT_ANSWERED_KINDS`, just below, is them as a set.
 COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD = "compliance.given", "compliance.withheld"
+#: v17 M.D5: WORD THAT AN ORDER WAITS. No answer to it, so it is not among them: the order stays open, and left until it runs out it reads as silence (`world_q.order_ignored_by`).
+COMPLIANCE_DEFERRED = "compliance.deferred"
 WRIT_ANSWERED_KINDS = frozenset({COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, "terms.construed"})      # ORDERS/3: a won reading answers. The one spelling of them: `world_q` (the net) and `decision/choose.py::ANSWER_VERBS` import it
 
 

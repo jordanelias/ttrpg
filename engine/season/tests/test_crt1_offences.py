@@ -136,14 +136,16 @@ def test_a_captor_found_out_in_two_searches_can_be_charged():
     charge = lambda ledger, who: person_q.charge_offence(ledger, who, Said(who, "person.captured", True, 100, ()))
     w, d, out = CAP._yielding_scene()
     taken, p = next(e for e in out if e.kind == "person.captured"), w.persons["p_other"]
-    for lap, (band, charged) in enumerate((("Partial", (False, None)), ("Success", (True, "unlawful_holding")))):
+    for lap, day, band, charged in ((0, 5, "Partial", (False, None)), (1, 25, "Success", (True, "unlawful_holding"))):       # a claim holds the day of the search that found it (v17 M.C)
         d.lap = lap
         search = CAP._run(w, d, CAP.Act(id=f"look{lap}", actor=p.id, verb="surveil", payload={"subject": "Hh"}))
+        for e in search:
+            e.day = day
         d.findings.clear()
         d.findings[search[0].id] = ((taken.id, FINDING_TERMS[band]),)
         d.witness(mint_token(w, WriteClass.INTERIOR), search)
         assert charge(p.ledger, CAP.ACTOR) == charged and charge(p.ledger, CAP.CAPTIVE) == (False, None), band
-    assert {(c.subject, c.lap) for c in p.ledger if c.predicate == "person.captured"} >= {(CAP.CAPTIVE, 0), (CAP.ACTOR, 1)}
+    assert {(c.subject, c.lap) for c in p.ledger if c.predicate == "person.captured"} >= {(CAP.CAPTIVE, 5), (CAP.ACTOR, 25)}
 
 
 def test_a_judge_is_offered_a_case_only_on_a_wrong_the_fold_will_try():

@@ -166,6 +166,9 @@ def test_the_entity_set_covers_every_world_collection_a_tenure_can_name():
     w = _world()
     for coll in World._STATE_COLLECTIONS:
         assert hasattr(w, coll), f"World has no {coll!r} — _entities names a collection that is gone"
+        if coll == "estates":                # keyed by the dead, whom no live Tenure may name (v17 M.C: a man dies in this world, so it is no longer empty)
+            assert not set(w.estates) & I._entities(w)
+            continue
         # every id the collection holds is an entity -- the over-firing direction, per collection
         assert set(getattr(w, coll)) <= I._entities(w), (
             f"`_entities` omits ids from {coll!r}; a Tenure naming one would read as dangling")

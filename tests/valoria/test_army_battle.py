@@ -28,6 +28,7 @@ from engine.season.manifest.registrar import MODULE_ENTRIES
 from engine.season.queries import world_q
 from engine.season.seam.wrappers.mass_battle import field_input, resolve
 from engine.season.state.carriers import Act, Record, Tenure
+from engine.season.tests._march_road import comes_up
 
 ACTOR, SEAT, ORIGIN, TARGET = "p_npc_036", "off_royal_marshal", "set_s_001", "set_s_036"
 ATTACKER, DEFENDER = "fac_valorsmark", "fac_church_of_solmund"
@@ -180,6 +181,7 @@ def _fold(w, *acts):
     w.frozen = False
     events = d.resolve(mint_token(w, WriteClass.ACTS), list(acts), 2)
     events = events + d.encounter(mint_token(w, WriteClass.ACTS), events, 2)
+    events = events + comes_up(w, d)
     w.log.extend(events)
     return events
 

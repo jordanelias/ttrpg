@@ -1,4 +1,4 @@
-"""HOW A SPELL OF ILLNESS GOES -- the `bodies` module's entry (R04.c2d, B37.04; `HAP_A` edit 4; the shape of `modules/settlements/exposure.py`).
+"""HOW A SPELL OF ILLNESS GOES -- the `bodies` module's entry (R04.c2d, B37.04; `HAP_A` edit 4).
 
 MODULE ENTRY: reached by the composition row whose target is `spell` below (`entry: step_call` -- MATTER's bodies pass calls it once a season).
 Registered in `manifest.MODULE_ENTRIES` by the registrar at driver construction and held there by `manifest/registrar.py::require_entries` against

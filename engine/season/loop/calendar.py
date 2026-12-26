@@ -7,18 +7,25 @@ read a step's body rely on (ED-IN-0203 step 9).
 
 ⚠ **THE TOKEN IS HANDED IN BY THE DRIVER (G2).** `SeasonDriver.season` mints a CALENDAR `Token`
 through `loop/driver.py::mint_token` and passes it as `token`; every gate write below presents
-it. This module constructs none and calls no minter -- `tests/test_g2_token.py` fails if it does.
+it, but for `fall_due` (v17 M.D3) and `work_due` (v17 M.D8), which the driver hands the ACTS token at the head of each day it folds. This module constructs none and calls no minter -- `tests/test_g2_token.py` fails if it does.
 """
 
 from __future__ import annotations
 
+from dataclasses import replace
+
+from ..data.days import FIRST_DAY, MET, NO_END, WORK, YES, day_after, day_from, due_day, stretch_days
 from ..data.matrix import Step
+from ..data.rosters import APPROACH_LAPSED
 from ..queries import world_q
 from ..queries.world_q import FIRED_KIND
-from ..state.carriers import Event
+from ..state.carriers import Asked, Event, Scene, in_custody
 from ..state.gate import Token
-from ..state.ids import ROOT
+from ..state.ids import H, ROOT
 from ..trace_log import TRACE
+from .deliberate import id_on_day
+from .effects_shared import set_under_way
+from .effects_migration import arrival, turning_back
 
 
 
@@ -29,12 +36,74 @@ def _reslot(w, item: dict, slot: dict) -> None:
     w.docket[:] = [{**item, "date": slot["date"]} if d is slot else d for d in w.docket if d is not item]
 
 
+# -- LONG WORK (v17 M.D8) -- the ACTS token, at the head of each day the driver folds: `fall_due`'s departure from `04` §A.2's row for this module, and for its reason (CONVENTION) ------
+def work_due(w, token: Token, day: int, scenes: dict, lent: dict) -> tuple:
+    """v17 M.D8: `(the scenes of `day` that can happen, the acts of long work that ends today, {person: days he gives to others from today})`, before the day is folded.
+
+    Someone at work starts nothing else, so a scene of his that cannot be done beside it is left out (a visitor made the work a day longer after he had chosen). Each day he gives to a
+    meeting, his own or a visitor's who stands in the same settlement, a fight brought to him included, or to a court that calls him there, makes the work that much longer (X4), however many come that day and however their
+    meetings overlap: `lent` is `{person: the days of this season he has already given}`, kept by the driver and added to here. Work that no longer holds him ends with nothing left (`world_q.at_work`). Work whose last day this is, is handed over to be folded; a watch, folded on its first day, just ends."""
+    w.step, w.frozen = Step.RESOLVE, False
+    w.discard_caches()
+    w._last_watch.clear()
+    held = {}
+    for p in w.persons.values():
+        if p.under_way is None or p.under_way.place is None:        # a journey (M.D1) is held in no place
+            continue
+        if (u := world_q.at_work(w, p)) is not None:
+            if u.until != NO_END:           # a siege (M.D7) bars its commander from nothing, and no visit moves an end it has not
+                held[p.id] = u
+        else:
+            set_under_way(w, token, p, replace(p.under_way, until=min(p.under_way.until, (w.tick, day - 1))))
+            set_under_way(w, token, p, None)
+    sits = {pid: world_q.courts_of(w, w.persons[pid], (w.tick, day)) for pid in held}
+    begins = {sc.actor for sc in scenes.values() if any(a.form == WORK for a in sc.acts)}      # one who begins today may be visited today too
+    if not held and not begins:
+        return scenes, [], {}
+    now, kept, given = (w.tick, day), {}, {}
+    for pid, courts in sits.items():
+        if held[pid].until >= now and any(when == now for _did, when in courts):          # he sits in the court of the place he works in, whether or not he judges anything there
+            given.setdefault(pid, set()).update(range(day, day + world_q.COURT_DAYS))
+    for sid, sc in scenes.items():
+        if sc.actor in held and held[sc.actor].until >= now:
+            reach = world_q.reach_query(w, w.persons[sc.actor], {}, sits[sc.actor])
+            if not all(reach(a.verb, a.payload, a.via).beside for a in sc.acts):
+                continue
+            given.setdefault(sc.actor, set()).update(range(day, day + sc.days))
+        kept[sid] = sc
+        # Whoever gave him the day is counted with him: one who was asked and said yes, or one a fight is brought to, who is not asked.
+        others = [] if sc.actor not in w.persons else ([sc.asked.who] if sc.asked.said == YES else []) if sc.asked is not None else [        # a visitor who died before the day gives nobody one
+            world_q.other_party(w, a.verb, a.payload) for a in sc.acts if a.form == MET]
+        for other in others:
+            if (other in held or other in begins) and other != sc.actor and other in w.persons and world_q.stand_together(w, sc.actor, other):
+                given.setdefault(other, set()).update(range(day, day + sc.days))
+    for pid, days in given.items():
+        given[pid] = len(days - lent.setdefault(pid, set()))
+        lent[pid] |= days
+    ends = []
+    for pid, u in held.items():
+        p = w.persons[pid]
+        if u.until >= now and given.get(pid):
+            set_under_way(w, token, p, replace(u, until=day_after(w.fixtures, u.until, given[pid])))
+        elif u.until <= now:
+            if u.act.form == WORK and u.act.id not in w.acts:
+                ends.append(replace(u.act, day=day))          # `loop/resolve.py::resolve` clears the state as it folds the act
+            else:
+                w._last_watch.add(u.act.id)                   # it lasts through today (`epistemic.py::_watches`)
+                set_under_way(w, token, p, None)
+    return kept, ends, given
+
+
 # -- CALENDAR -- barrier 1 -- DECIDES NOTHING (S24) ----------------------
-def calendar(self, token: Token) -> list[Event]:
+def calendar(self, token: Token, lap: int = 0) -> list[Event]:
+    """v17 M.C: CALENDAR OPENS EACH STRETCH. A Date fires in the stretch that holds its day (`data/days.py::due_day`), its Events carrying that day; one overdue from an
+    earlier season fires at the first barrier that reaches it, on that stretch's first day. A waiting matter is re-slotted when one does, and at the season's opening."""
     w = self.w
+    first, last = stretch_days(w.fixtures, lap)
     w.step = Step.CALENDAR
     TRACE.step("CALENDAR", "enter"); TRACE.barrier(1, "CALENDAR")
     w.discard_caches()
+    w._ended.clear()        # v17 M.D8: the works and watches the last stretch ended were read by its WITNESS
     # ⚠ RETURNS ITS OWN EMISSIONS, SO `season()` CAN HAND THEM TO WITNESS BESIDE MATTER'S (IN-29).
     # `World.write` buffers an emission for fan-out ONLY at `Step.MATTER` (`state/world.py`, the
     # `_emitted_by_write` guard, which exists to keep WITNESS's own `claim.deposited` from looping),
@@ -43,8 +112,9 @@ def calendar(self, token: Token) -> list[Event]:
     _mark = len(w.log)
     for did, d in list(w.dates.items()):
         due = d.get("due_at")
-        if d.get("fired") or due is None or due > w.tick:
+        if d.get("fired") or due is None or (due, due_day(d)) > (w.tick, last):
             continue
+        day, _at = (max(first, due_day(d)) if due == w.tick else first), len(w.log)
         vacant = not d.get("holder")
         TRACE.decision(f"date {did} came due", "S24",
                        chose="fire-and-lapse" if vacant else "fire-as-sitting",
@@ -72,6 +142,10 @@ def calendar(self, token: Token) -> list[Event]:
                     record_kind="DocketItem", fieldname="matter", driver="Event",
                     emits="docket.formed", subject=d.get("venue"),
                     causes=[fired] if fired else [ROOT])
+        self.stamp_day(_at, day)
+    if lap and len(w.log) == _mark:         # v17 M.D6: a waiting matter is re-slotted whenever a date comes due, and at the season's opening, when a slot emptied since may take it
+        TRACE.step("CALENDAR", "leave")
+        return []
     # -- v11 CR-56: A WAITING MATTER IS RE-SLOTTED (reasons-to-convene §0 line 1, RL1's re-slot step;
     # [ASSUMPTION; medium; Jordan to correct; revert: drop this loop]). No act back-fills a matter already
     # waiting: `open_case` and `carry` both decline a docketed matter, and only `open_case` fills a slot, at
@@ -103,5 +177,76 @@ def calendar(self, token: Token) -> list[Event]:
                 record_kind="DocketItem", fieldname="matter", driver="Event",
                 emits="docket.formed", subject=venue,
                 causes=[fired] if fired else [ROOT])
+    self.stamp_day(_mark, first)
     TRACE.step("CALENDAR", "leave")
     return w.log[_mark:]
+
+
+# -- WHAT WAS SET FOR A DAY, ON THAT DAY (v17 M.D3) -----------------------
+def due_days(w, first: int, last: int) -> set:
+    """The days of this season from `first` to `last` on which something falls due (`fall_due`, `work_due`), so the driver folds them whether or not anybody acts on them."""
+    ends = (day_from(w.fixtures, w.tick, p.under_way.until) for p in w.persons.values() if p.under_way is not None)       # v17 M.D8: the last day of long work
+    meets = (day for p in w.persons.values() for day in world_q.gives_way(w, p))                   # the day an army on its road meets an enemy's
+    sits = (when[1] for p in w.persons.values() if world_q.held_until(w, p) for _did, when in world_q.courts_of(w, p, (w.tick, first)) if when[0] == w.tick)         # a court calls a man from his long work for its days
+    return {day for day in (*(b["day"] for b in w.booked if b["season"] == w.tick), *ends, *meets, *sits) if first <= day <= last}
+
+
+def fall_due(self, token: Token, day: int) -> tuple:
+    """`(events, scenes)`: what had been set for `day` of this season and falls on it, called by the driver at the head of each day it folds, with the ACTS token: the Events of it, for the
+    log and for WITNESS, and the Scenes to be folded with the day's own.
+
+    A MEETING PUT OFF TO THIS DAY (`World.booked`) is held: its acts are minted again as this day's, and it is one of the asker's five from now and not before. Where either of the two has
+    died, is in custody, or does not stand where the other does, it lapses: `approach.lapsed`, which carries who was missing and why, spends nothing and takes no day."""
+    w = self.w
+    due = [b for b in w.booked if (b["season"], b["day"]) == (w.tick, day)]
+    if not due:
+        return [], []
+    w.step, w.frozen = Step.RESOLVE, False          # barrier 3's own writes, a moment before RESOLVE opens the day: a departure from `04` §A.2's row for this module, whose token is CALENDAR's (CONVENTION)
+    w.write("booked", token, lambda: w.booked.__setitem__(slice(None), [b for b in w.booked if (b["season"], b["day"]) != (w.tick, day)]),
+            record_kind="Booking", fieldname="day", driver="Event")
+    events, scenes = [], []
+    for b in due:
+        asking, asker, asked = w.acts.get(b["act"]), b["asker"], b["asked"]
+        missing = [(who, "held") for who in (asked, asker) if who in w.persons and in_custody(w.persons[who].tenures)] or world_q.missing_from(w, asker, asked, b["at"])
+        if missing:
+            e = Event(H(w.world_seed, w.tick, asker, f"{APPROACH_LAPSED}:{asking.id}"), APPROACH_LAPSED, [], [asking.id], w.tick, observed=world_q.lapse_reads(missing))
+            self.act_of[e.id], self._asked[e.id] = asking, asked
+            events.append(e)
+            continue
+        sid = H(w.world_seed, w.tick, asker, f"scene:booked:{asking.id}")
+        acts = [replace(a, id=id_on_day(a, day, w), scene=sid, day=day, prompt=None)
+                for a in b["acts"]]
+        scenes.append(Scene(sid, asker, acts, occasion=b["occasion"], decided=b["decided"], forgone=b["forgone"], day=day, days=b["days"],
+                            asked=Asked(asked, YES, (w.tick, day), b["days"])))
+    return events, scenes
+
+
+# -- v17 M.D1 -- what somebody was in the middle of falls due -----------------------------------------
+def arrivals(self, token: Token) -> list[Event]:
+    """v17 M.D1: ON THE DAY BEING FOLDED (`SeasonDriver.day`), WHO ARRIVES, AND WHO IS STOPPED ON THE WAY. The driver calls it as each day opens and again as it closes, with the ACTS
+    token: the arrival is the end of the act that set him out (`Underway.act`), and its Event cites that act, so what a `move` is read by reads this. Several who arrive on one
+    day are taken in a keyed order, never by their names, since the first may fill the last room. It returns its Events; the driver logs them.
+
+    LAYER 1 (`04` §A.2 gives CALENDAR its own token and state): it is a RESOLVE-class write made on a day of the calendar, as `loop/effects_migration.py` writes under."""
+    w, now, out = self.w, (self.w.tick, self.day), []
+    homeward = {p.id for p in w.persons.values() if self.day in world_q.gives_way(w, p)}       # read before anybody moves, so a host turns home whole
+    for p in sorted((p for p in w.persons.values() if p.under_way is not None and p.under_way.place is None),
+                    key=lambda p: H(w.world_seed, w.tick, p.id, f"order:arrive:{p.under_way.act.id}")):
+        u = p.under_way
+        change = turning_back(w, p.id, p.id in homeward)
+        spent = self.day + 1                    # turned back: today is gone too
+        if change is None:
+            if u.until > now or world_q.marching(p) is not None:         # an army that has come up is fought for its place, and not let in (M.D7, `loop/encounter.py`)
+                continue
+            change, spent = arrival(w, p.id), self.day
+        if not out:
+            w.step, w.frozen = Step.RESOLVE, False
+            w.discard_caches()
+        got = w.write("under_way", token, None, record_kind="Person", fieldname="under_way", driver="Act", actor=p.id, change=change)
+        w.discard_caches()
+        self._busy.setdefault(p.id, set()).update(range(max(FIRST_DAY, day_from(w.fixtures, w.tick, u.begun)), spent))
+        for s, receipt in got:
+            e = Event(H(w.world_seed, w.tick, p.id, f"{s.earns}:{u.act.id}"), s.earns, [receipt], [u.act.id], w.tick, observed=s.observed, ending=change.ending)
+            self.act_of[e.id] = u.act
+            out.append(e)
+    return out

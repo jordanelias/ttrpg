@@ -40,11 +40,15 @@ def _drive(seats, answer):
     with subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1) as child:
         for line in child.stdout:
             msg = json.loads(line)
-            if "deliberation" not in msg:
+            if "approach" in msg:                       # v17 M.D3, M.D10: somebody comes to ask for a day: what they would say of themselves
+                reply = {"answer": None}
+            elif "deliberation" in msg:                 # `halt`: stopped at every opening, as the in-process run asks at every one
+                asked.append(msg)
+                reply = {"pick": answer(msg), "halt": True}
+            else:
                 end = msg
                 break
-            asked.append(msg)
-            child.stdin.write(json.dumps({"pick": answer(msg)}) + "\n")
+            child.stdin.write(json.dumps(reply) + "\n")
             child.stdin.flush()
         child.stdin.close()
         assert child.wait(timeout=60) == 0

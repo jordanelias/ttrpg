@@ -22,6 +22,7 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.rosters import BOOKKEEPING_VERBS, CONTEST_OWED, GRADED_TASKS
 from ..data.verbs import DRAW_CLAUSE, VERB_TABLE
 from ..harness import populated as POP
+from ..state.carriers import put_off
 from ._realm_goldens import ARM_OFF as ARM_OFF_PINS, SHIPPED
 
 #: The converted verbs, read off the roster (never listed): every route the batch armed.
@@ -217,6 +218,8 @@ def gate1_counts(w) -> dict:
         a = next((act_of[c] for c in e.causes if c in act_of), None)
         if a is None or a.verb not in VERB_TABLE or a.verb in BOOKKEEPING_VERBS:
             continue
+        if put_off(a.payload):
+            continue                                 # v17 M.D5: an order put off is not drawn, and nothing has succeeded yet
         row = VERB_TABLE[a.verb]
         if a.verb in CONTEST_OWED:
             owed_success += e.kind in row.emits and e.kind not in row.emits_on_refusal

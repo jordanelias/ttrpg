@@ -97,12 +97,12 @@ def test_the_play_transcript_never_prints_the_true_doer(monkeypatch, capsys):
     _planted_row(monkeypatch)
     plain = _transcript(monkeypatch, capsys)
     dev = _transcript(monkeypatch, capsys, "--developer")
-    assert any(t.startswith("-- lap") for t in plain), "the run held no lap: nothing was played"
+    assert any(t.startswith("-- stretch") for t in plain), "the run held no stretch: nothing was played"
     assert any(" · ending determined" in t for t in plain), "the planted run did not end determined"
     assert not [t for t in plain if "DEVELOPER" in t or "actor" in t], "the play transcript printed the doer's reading"
     marked = [i for i, t in enumerate(dev) if t.startswith("DEVELOPER · named p_forger")]
     assert len(marked) == 1 and "named is the actor: yes" in dev[marked[0]], dev[-6:]
-    assert marked[0] > max(i for i, t in enumerate(dev) if t.startswith("-- lap")), "printed while the run lived"
+    assert marked[0] > max(i for i, t in enumerate(dev) if t.startswith("-- stretch")), "printed while the run lived"
     src = inspect.getsource(S).splitlines()
     calls = [i for i, t in enumerate(src) if ".answer(" in t]
     assert len(calls) == 1 and "if a.developer" in src[calls[0] - 1], [src[i - 1: i + 1] for i in calls]

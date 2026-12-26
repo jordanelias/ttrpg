@@ -15,6 +15,7 @@ import functools
 from collections import Counter
 
 from ..boot.realm import build_realm
+from ..data.days import FIRST_DAY, stretch_days
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..epistemic import SEEN_PREDICATE
 from ..harness import populated
@@ -28,7 +29,8 @@ CONTROL = DEFAULT_FIXTURES.sweep("telling_hearers", "known")     # B49.04 ships 
 
 @functools.lru_cache(maxsize=None)
 def reading(seed: int, arm: bool) -> dict:
-    """`{"two_hop": claims held with a chain of two or more, "told": claims held with a chain, "news_told", "news_untold", "refused": event counts}`
+    """`{"two_hop": claims held with a chain of two or more, "told": claims held with a chain, "unheard": tellings that deposited nothing because
+    everyone they were told to died in the stretch they were told in, "news_told", "news_untold", "refused": event counts}`
     for the realm at `seed` after two seasons, under the two new arms (`arm`) or the control."""
     w = build_realm(seed, fixtures=ARM if arm else CONTROL)
     populated.run(2, seed, w=w)
@@ -38,8 +40,18 @@ def reading(seed: int, arm: bool) -> dict:
     # and the end-state count then reads a telling that landed as one that did not (B11 merge with main: 18 held of 19 told, every one of the 19 deposited)
     caused = Counter(c for e in w.log if e.kind == "claim.deposited" for c in e.causes)
     told_events = [e for e in w.log if e.kind == "news.told"]
+    # WITNESS deposits at a stretch's end, so who dies in the stretch he was told something in (told and killed on one day) holds nothing of it. The one told is `with:<teller>` on the Event
+    stretches = [stretch_days(w.fixtures, n) for n in range(int(w.fixtures.get("season_laps")))]
+
+    def stretch(e):
+        return e.emitted_at, next(n for n, (first, last) in enumerate(stretches) if first <= (e.day or FIRST_DAY) <= last)
+    died = {(c.subject, stretch(e)) for e in w.log if e.kind == "person.died" for c in e.changes}
+
+    def unheard(e) -> bool:
+        listeners = {o.subject for o in e.observed if str(o.predicate).startswith("with:")}
+        return not caused[e.id] and bool(listeners) and all((pid, stretch(e)) in died for pid in listeners)
     return {"two_hop": sum(1 for c in held if len(c.chain) >= 2), "told": sum(1 for c in held if c.chain),
-            "told_landed": sum(1 for e in told_events if caused[e.id] >= 1),
+            "told_landed": sum(1 for e in told_events if caused[e.id] >= 1), "unheard": sum(1 for e in told_events if unheard(e)),
             "news_told": kinds.count("news.told"), "news_untold": kinds.count("news.untold"), "refused": kinds.count("tell.refused")}
 
 
@@ -55,9 +67,10 @@ def test_told_claims_per_news_told_at_least_one():
     checked = 0
     for s in SEEDS:
         r = reading(s, True)
-        if r["news_told"]:
+        heard = r["news_told"] - r["unheard"]       # all but what was told to somebody who died before it could be his
+        if heard:
             checked += 1
-            assert r["told_landed"] == r["news_told"], (s, r)       # every telling deposited at least one told claim
+            assert r["told_landed"] == heard, (s, r)       # every such telling deposited at least one told claim
     assert checked >= 1
 
 

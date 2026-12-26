@@ -724,7 +724,7 @@ def _load_with(table_text: str):
     from pathlib import Path
     from ..data import files, verbs as _verbs
     real = files.VERB_TABLE_YAML
-    table = _verbs.VERB_TABLE            # the dict `loop/resolve.py`, `loop/driver.py` and the rest bound at import
+    bound = dict(vars(_verbs))           # every object `loop/resolve.py`, `seam/wrappers/pool.py` and the rest bound at import
     with tempfile.TemporaryDirectory() as d:
         arm = Path(d) / "verb_table.yaml"
         arm.write_text(table_text)
@@ -734,14 +734,11 @@ def _load_with(table_text: str):
         finally:
             files.VERB_TABLE_YAML = real
             importlib.reload(_verbs)
-            # The restoring reload binds a NEW dict; every module that imported the first keeps the old one, so a
-            # test that plants a row through `data.verbs.VERB_TABLE` after this call would plant where nobody
-            # reads. Keep the first dict's identity and refill it with the restored table.
-            restored = _verbs.VERB_TABLE
-            if restored is not table:
-                table.clear()
-                table.update(restored)
-                _verbs.VERB_TABLE = table
+            # The restoring reload binds NEW objects; every module that imported the first ones keeps them, so a test that plants through
+            # `data.verbs` after this call would plant where nobody reads (`VERB_TABLE`; `VERB_CAPABILITY`, by which the arms control in
+            # `test_cp_t03_04_arms.py` failed whenever this ran before it in one process). The first bindings are put back, all of them.
+            vars(_verbs).clear()
+            vars(_verbs).update(bound)
 
 
 def _row_head(verb: str) -> str:
@@ -2914,8 +2911,13 @@ def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
     assert not [c for p in w.persons.values() for c in p.ledger if c.subject in dw and _wear(c)], (
         "a person's ledger holds a wear claim about a dwelling: nothing should have deposited one at wear 0")
     ledger_of = {c.id: c for p in w.persons.values() for c in p.ledger}
+    # A claim pushed out of a full ledger since is read off the log: what its deposit came of, an act of `work`.
+    by_id = {e.id: e for e in w.log}
+    worked = {c.subject for e in w.log if e.kind == "claim.deposited" for c in e.changes for k in e.causes if k in by_id
+              for act in by_id[k].causes if act in w.acts and w.acts.get(act).verb == "work"}
     dwelling_qs = [q for q in qs if {q.about, *q.referents} & set(dw)
-                   and not (q.about in ledger_of and ledger_of[q.about].subject in dw and not _wear(ledger_of[q.about]))]
+                   and not (q.about in ledger_of and ledger_of[q.about].subject in dw and not _wear(ledger_of[q.about]))
+                   and q.about not in worked]
     assert not dwelling_qs, (
         f"a question names a dwelling ({len(dwelling_qs)}) other than by a claim a `work` deposited: wear at 0 writes none")
     # THE CONTROL KEEPS THE BUILT CAPACITY. A dwelling is also the room `migrate` reads (`world_q.capacity`, ED-SE-0051 and ED-SE-0055), so

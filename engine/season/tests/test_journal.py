@@ -101,7 +101,11 @@ def test_two_persons_sharing_a_reach_get_different_journals(driven):
     w, _, _ = driven
     cells: dict = {}
     for p in w.persons.values():
-        sight = {(c.subject, c.when, c.lap): c.value for c in p.ledger if isinstance(c.value, Seen) and not c.chain}
+        seen: dict = {}
+        for c in p.ledger:
+            if isinstance(c.value, Seen) and not c.chain:
+                seen.setdefault((c.subject, c.when, c.lap), []).append(c.value)
+        sight = {k: v[0] for k, v in seen.items() if len(v) == 1}               # one sighting on the key: with two, which of them is the deed's is what this test cannot say
         for c in p.ledger:
             if c.predicate in DEED_KINDS and c.value is True and not c.chain and (c.subject, c.when, c.lap) in sight:
                 cells.setdefault((c.subject, c.predicate, c.when, c.lap), []).append((p, c, sight[(c.subject, c.when, c.lap)]))

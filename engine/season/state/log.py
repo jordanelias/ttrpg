@@ -49,7 +49,7 @@ class EventLog:
                  act_ids: Optional[Callable[[], frozenset]] = None,
                  on_append: Optional[Callable[[Event], None]] = None) -> None:
         self._events: list[Event] = []
-        self._ids: set[str] = set()
+        self._ids: dict[str, Event] = {}         # id -> the first Event logged with it (`has_id`, `by_id`)
         self._gate = gate
         # REQUIRED IN SUBSTANCE: the default is the EMPTY roster, which refuses every kind, so a log built
         # without one cannot quietly accept anything. A VALUE handed in, not an import (see the head).
@@ -118,7 +118,7 @@ class EventLog:
                     "same object to every reader")
 
         self._events.append(ev)
-        self._ids.add(ev.id)
+        self._ids.setdefault(ev.id, ev)
         if self._on_append is not None:
             self._on_append(ev)
 
@@ -146,6 +146,10 @@ class EventLog:
         causes, read once more. v9 SC-02 `22b` step 23 -- `world_q.standing_crossed` asks it per
         person per lap, where `in` (a scan of Events) would cost the whole log each time."""
         return eid in self._ids
+
+    def by_id(self, eid: str) -> "Event | None":
+        """The Event logged with this id, or `None`: the map `append` keeps to resolve causes, read once more (`state/attribution.py::event_by_id`)."""
+        return self._ids.get(eid)
 
     def extend(self, events) -> None:
         """⚠ ROUTES THROUGH `append`, ONE AT A TIME, AND THAT IS THE WHOLE REASON IT EXISTS.

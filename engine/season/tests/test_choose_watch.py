@@ -208,13 +208,14 @@ def test_decision_spread_counts_equal_through_hook_and_wrapper():
 def _first_scene_subject(rename):
     """`pack_scenes` at `by_subject` over two subjects ranked z-first by score (the ranked list is the order handed in);
     `rename` maps each subject to the ID it carries. Returns the subject (by its role) of the first scene's first act."""
-    verb = sorted(VERB_TABLE)[0]
+    verb, another = sorted(VERB_TABLE)[:2]          # two acts on the one subject: the same act on it twice is one opportunity, taken once a stretch (v17 M.C)
     ranked = [Candidate(verb, rename["first"]), Candidate(verb, rename["second"]),
-              Candidate(verb, rename["first"])]
+              Candidate(another, rename["first"])]
     fx = DEFAULT_FIXTURES.sweep("scene_packing_rule", "by_subject").sweep("interactions_per_scene", 1)
     p = Person(id="p_pack", name="p_pack")
     scenes = CH.pack_scenes(p, ranked, 5, fx, lambda *a: "|".join(a))
     assert len(scenes) == 3
+    assert sorted(a.verb for s in scenes for a in s.acts) == sorted((verb, verb, another))
     return [(a.payload or {}).get("subject") for s in scenes for a in s.acts]
 
 

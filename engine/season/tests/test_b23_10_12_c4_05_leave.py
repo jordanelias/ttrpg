@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from engine.season.boot.realm import build_realm as shipped_realm
 from engine.season.data.matrix import Step, WriteClass
+from engine.season.harness.scenarios import roads_end
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q
 from engine.season.seam.contest import Resolution
@@ -206,8 +207,10 @@ def test_the_beaten_side_withdraws_by_its_own_move(monkeypatch):
     (dest,) = world_q.withdrawals(w, w.persons[g])
     w.step, w.frozen = Step.RESOLVE, False
     move = w.acts.append(Act(id="mv1", actor=g, verb="move", payload={"to": dest}))
-    kinds = [e.kind for e in SeasonDriver(w)._fold(w, mint_token(w, WriteClass.ACTS), move, Resolution("Success", {}))]
-    assert "travel.moved" in kinds, kinds
+    d = SeasonDriver(w)
+    kinds = [e.kind for e in d._fold(w, mint_token(w, WriteClass.ACTS), move, Resolution("Success", {}))]
+    assert "travel.set_out" in kinds and TOWN not in world_q.ancestry(w, world_q.place_of(w, g)), kinds
+    assert [e.kind for e in roads_end(w, d)] == ["travel.moved"]
     assert TOWN not in world_q.ancestry(w, world_q.place_of(w, g)) and dest in world_q.ancestry(w, world_q.place_of(w, g)), "he is still on the field"
 
     _patch_lost(monkeypatch)

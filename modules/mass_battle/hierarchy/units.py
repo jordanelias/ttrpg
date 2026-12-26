@@ -1819,27 +1819,16 @@ order. Precedent: the `eff_morale` weighting (ED-MB-0041), `Army.check_drift`'s 
         no-clamp paths, from _node_advance itself) or once per cell from resolve_toi_and_commit after
         the cross-side TOI resolve has determined the final position on the FIELD_MOVEMENT +
         enemy_cells_float path."""
-        # (a) attention (facing model): face the ENGAGED target; else keep the WHEEL-slewed body facing.
-        # [Stage B] This branch OVERWRITES cell_facing_vec with a fresh target-direction vector, so it is slewed
-        # here too (reusing _slew_facing, the same function the legacy path uses, gated identically): without it
-        # the WHEEL slew's latency (a body-level heading, a different quantity) would be discarded -- the
-        # instantaneous hyper-reactive snap this facing model exists to prevent.
-        # [DG-2 §2.3, Jordan-ruled "build it now" 2026-07-08] "Facing is preserved toward the enemy"
-        # -- mechanically load-bearing (octagon_angle's zone gating is a pure function of facing), so
-        # this fires REGARDLESS of MB_FACING_MODEL (which defaults OFF): a yielding body must not
-        # inherit the raw-movement-vector facing that would otherwise point it in its flee direction,
-        # the exact "faces away like a routing body" failure this mechanic exists to avoid. Default
-        # `yielding=False` -> inert for every existing scenario, independent of the facing-model toggle.
-        if self.yield_active and self.target_atom is not None:
-            _tc = self.target_atom.centroid()
-            self.cell_facing_vec[cid] = (_tc[0] - nr, _tc[1] - nc)
-        elif MB_FACING_MODEL and MB_FACING_ATTENTION and self.target_atom is not None:
-            _tc = self.target_atom.centroid()
-            _desired = (_tc[0] - nr, _tc[1] - nc)
-            _cur = self.cell_facing_vec.get(cid, self._node_facing or (self.advance_dir, 0))
-            self.cell_facing_vec[cid] = _slew_facing(_cur, _desired, discipline)
-        elif self._node_facing is not None:
-            self.cell_facing_vec[cid] = self._node_facing
+        # A CELL FACES ITS UNIT'S WAY (`ED-MB-0169`; Jordan's first statement: each cell has its own facing, the unit's facing is the command direction).
+        # It does not aim at the middle of the enemy body from where it stands: on a wide line that turned the outer cells nearly sideways and a head-on
+        # fight took flank losses. A cell turns off the unit's heading only for an enemy close enough to it (`turn_to_face_aggressors`). The turn is
+        # slewed at the disciplined rate (`_slew_facing`); a yielding body keeps its heading to the enemy at once, never the way it gives ground (DG-2 2.3).
+        if self._node_facing is not None:
+            if MB_FACING_MODEL and MB_FACING_ATTENTION and not self.yield_active:
+                _cur = self.cell_facing_vec.get(cid, (self.advance_dir, 0))
+                self.cell_facing_vec[cid] = _slew_facing(_cur, self._node_facing, discipline)
+            else:
+                self.cell_facing_vec[cid] = self._node_facing
         elif target_centroid:
             self.cell_facing_vec[cid] = (target_centroid[0] - nr, target_centroid[1] - nc)
         self._node_pos[cid] = (nr, nc)

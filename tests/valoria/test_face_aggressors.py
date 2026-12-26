@@ -15,6 +15,8 @@ import pytest
 
 import modules.mass_battle.hierarchy.units as _hu
 import modules.mass_battle.orchestration as _orch
+from engine.dice_engine import draw
+from modules.mass_battle import rngsource
 from systems.mass_battle.sim import validators as _val
 from systems.mass_battle.sim.engine import build_unit
 
@@ -111,3 +113,30 @@ def test_the_grid_oracle_is_untouched(field_path):
     a = build_unit('Line', 3, 'A', 'A', 9)
     b = build_unit('Line', 3, 'B', 'B', 9)
     assert _hu.turn_to_face_aggressors(a, b) == 0
+
+
+def test_a_wide_line_met_head_on_faces_its_front_end_to_end(field_path):
+    """`ED-MB-0169`: a cell faces its unit's way, not the middle of the enemy body from where it stands. Two lines thirty files wide march head-on; on
+    the last tick before they touch, every cell of both faces within 30 degrees of its unit's heading, the outermost files among them. Before the fix
+    the end files aimed at the enemy's centre and stood nearly sideways, so a frontal fight was read as struck in flank. Game state: the cells after
+    `run_battle`. Falsifier: any cell more than 30 degrees off. Lane: mass_battle."""
+    def army(faction, row, adv):
+        su = _orch.Unit.of_type('heavy_infantry', 'Line', 2, (row, 20), troops=3000, width=30, depth=2, advance_dir=adv)
+        return _orch.Army(name=faction, faction=faction, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6,
+                          units=[su], dr=1)
+    last = None
+    for ticks in range(1, 20):
+        a, b = army('A', 20, 1), army('B', 34, -1)
+        with rngsource.using(draw.seeded(draw.H2("test_face_aggressors", 5))):
+            _orch.run_battle(a, b, max_ticks=ticks)
+        if _orch.find_contacts(a, b):
+            break
+        last = (a, b)
+    assert last is not None and ticks > 1, 'the lines were in contact at once: no approach to observe'
+    checked = 0
+    for army_, heading in zip(last, ((1.0, 0.0), (-1.0, 0.0))):
+        unit = army_.units[0]
+        off = {c: _bearing_error(unit.get_cell_facing(*c), heading) for c in unit.cell_troops}
+        checked += len(off)
+        assert max(off.values()) <= 30.0, (ticks, sorted(off.items(), key=lambda kv: -kv[1])[:4])
+    assert checked >= 100, f'only {checked} cells observed'

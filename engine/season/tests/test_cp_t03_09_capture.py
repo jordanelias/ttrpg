@@ -334,6 +334,17 @@ def test_a_clean_yield_runs_the_effect_because_untouched_declares_tenure_since()
     _assert_held(w, out)
 
 
+def test_a_man_beaten_to_the_ground_who_lives_is_taken_and_two_on_the_ground_take_nobody():
+    """v18 DAYS/1: a fight to a yield kills nobody, so a man felled in a `capture` is alive on the ground; he is held as one who yielded is."""
+    w, d = _world()
+    down = _state(4, 0)
+    out = _fold_at(w, d, _capture(0), "Wounded", {**_scene(captive=down), "mortal": {CAPTIVE: "overwhelming"}})
+    _assert_held(w, out)
+    w2, d2 = _world()
+    out = _fold_at(w2, d2, _capture(0), "Wounded", {**_scene(actor=down, captive=down), "mortal": {CAPTIVE: "overwhelming", ACTOR: "overwhelming"}})
+    assert not _detains(w2) and "person.captured" not in _kinds(out)
+
+
 def test_a_yield_by_the_actor_opens_nothing():
     w, d = _world()
     out = _fold_at(w, d, _capture(0), "Untouched", _scene(surrender=dict(by=ACTOR, turn=1, accepted=True)))

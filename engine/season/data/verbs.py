@@ -32,15 +32,17 @@ from . import files, rosters as _rosters
 from ...substrate.descriptors import ATTRIBUTES, CAPABILITIES
 from ..gaps import Forbidden, InstrumentDefect, Ungraded, Unspecified
 from .arrangements import ARRANGEMENTS, CONTEXT, _DISPOSES_LITERALS, kinds_of
+from .days import MET, ORDER, OWN, REPLY, SITTING, SMALL, WORK, WROTE, Reach
 from .matrix import MATRIX, Step
 from .requires import (
     CELL_STEMS, HEARING_KEY, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, STOCK_SOURCED_OPERANDS, VIA, AllOf, Basis, Existence, Relation,
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
 from .rosters import (
+    CHALLENGE_KIND,
     CHALLENGE_TERMS, STAKES_KEY,                    # B28.06: `challenge`'s `stakes` choice (`CHOICE_RANGES`)
     FORM_KEY,                                       # v12 B32.05: `issue`'s and `covenant`'s `form` choice (`CHOICE_CARRIER`), `record_kinds.optional`'s key
-    ACTOR_DEED_KINDS, ARMY_COMMAND_KEYS, ARMY_VERBS, AMOUNT_SHARE_KEY, AMOUNT_SHARES, QUESTIONING_KEY, QUESTIONING_LEVELS, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
+    ACTOR_DEED_KINDS, ARMY_COMMAND_KEYS, ARMY_VERBS, AMOUNT_SHARE_KEY, AMOUNT_SHARES, QUESTIONING_KEY, QUESTIONING_LEVELS, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
     RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
     RECORD_CLASS, STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, collection_class, load_yaml, record_qualifier, require_member, roster,
@@ -306,6 +308,11 @@ class VerbRow:
     # B12c.14 (`14_VERBS_MATERIAL_B` §3): THE OPERANDS A ROW READS OFF THE ASKER'S OWN `stores:<kind>` CLAIMS ABOUT ITS TWO PLACES -- `exchange`'s `[kind, return_kind]` (`rosters.yaml:
     # stock_sourced_operands`; `decision/options.py::_stock_kinds`). `()` is the declared absence (every other row). The loader requires the pair, in the roster's order, bound by the row's typed cell.
     stock_sourced: tuple = ()
+    # M.B2 (v17 DAYS-DATA/1): HOW THE VERB REACHES, ITS DAYS, AND WHETHER IT IS A SMALL THING. Filled from `verb_table.yaml`'s own `reach:` block and never from the
+    # verb's row (`_apply_reach`), which requires all three for every verb. `days` is a count, `road` (a journey takes its road) or `ordered` (the days of what was ordered).
+    how: str = ""
+    days: object = None
+    small: bool = False
 
     def sits_after_draw(self) -> bool:
         """B28.13 (`IS-B2-SC-05` step 2): THE SITTING THIS ROW'S `proceeds:` NAMES FOLLOWS THE ACT'S OWN DRAW -- the row proceeds AND has a `graded_tasks` route, so its dice are
@@ -575,13 +582,71 @@ class VerbRow:
                     "union, which would write more than the contest actually resolved")
         return tuple(self.writes_by_degree[degree])
 
+_REACH_KEYS = frozenset(("how", "days", "small"))   # M.B2: the three `VerbRow` fields the `reach:` block fills
+
 # Loader invariant 10's verb-row key set, DERIVED from `VerbRow` rather than listed: every field a
 # YAML column fills (the two `*_by_degree` maps are built from `writes:`/`emits:`, and
 # `refusals_by_clause` from `emits_on_refusal:`, not read), plus `domain` (read for `release`,
 # invariant 6) and `source` (every row's provenance column).
 _VERB_ROW_KEYS = (frozenset(f.name for f in fields(VerbRow)
-                            if not f.name.endswith(("_by_degree", "_by_clause")))
+                            if not f.name.endswith(("_by_degree", "_by_clause")) and f.name not in _REACH_KEYS)
                   | {"domain", "source"})
+
+# M.B2: the closed sets of the `reach:` block. `how`, `days` and `small` live only there, so a row's own key of that name is unknown and refused.
+REACHES = ("person", "either", "writing", "force", "journey", "sitting", "place", "alone", "rule")
+DAY_WORDS = ("road", "ordered")
+
+def seems(verb: str) -> str:
+    """v17 M.D9: WHAT AN ACT OF `verb` LOOKS LIKE TO WHOEVER IT IS DONE WITH: a verb that passes off a false value (`LIE_VERBS`; `lie`) comes as the honest one that emits its first kind."""
+    if verb not in LIE_VERBS:
+        return verb
+    return next((v for v, row in VERB_TABLE.items() if v not in LIE_VERBS and row.emits[:1] == VERB_TABLE[verb].emits[:1]), verb)
+
+
+def reach_of(verb: str, *, other: Optional[str] = None, via: Optional[str] = None, here: bool = True, order: bool = False, reply: bool = False, stays: bool = True) -> Reach:
+    """v17 M.C: THE ONE READING OF A ROW'S `how`, `days` AND `small`. `here`: the doer and the other party stand in one settlement; `order`: the other party is under him; `reply`: they
+    wrote to him last; `stays`: an order he answers does not send him elsewhere. The world's half, which answers those three, is `queries/world_q.py::reach_query`. A verb with no row (a probe's) is his own business for a day.
+
+    A journey reads one day here, and `comply` one: the road is the world's half (`reach_query`, M.D1), and what else was ordered is not counted [ASSUMPTION; Jordan to correct]. `transfer` from one's own store
+    (no seat exercised) is no written piece."""
+    row = VERB_TABLE.get(verb)
+    if row is None or not row.how:
+        return Reach(OWN, 1, other)
+    days = row.days if type(row.days) is int else 1
+    if row.how == "writing" or (row.how == "either" and not here):
+        if row.how == "writing" and via is None and "hold:<store>" in row.eligibility:
+            return Reach(OWN, 0, other, True)
+        return Reach(ORDER if order else REPLY if reply else WROTE, 0, other, True)
+    if row.how in ("person", "either", "force"):
+        return Reach(SMALL if row.small else MET, days, other, here and (row.how != "force" or row.referent_class == f"Record.{CHALLENGE_KIND}"))     # a duel he was called to is a fight brought to him
+    if row.how == "sitting":
+        return Reach(SITTING, days, other, here or not row.counterparty)       # whom he judges stands where he does
+    if row.how == "place" and days > 1:
+        return Reach(WORK, days, other)
+    return Reach(OWN, days, other, not days or (verb in WRIT_ANSWERS and stays))
+
+
+def _apply_reach(rows: dict, block) -> dict:
+    """The rows with `how`, `days` and `small` filled from the `reach:` block; refuses a verb with no row, a row for no verb, or a bad value."""
+    if not isinstance(block, dict):
+        raise SystemExit("verb_table.yaml: no `reach:` block. Every verb says how it reaches, its days and whether it is small.")
+    bad = [f"{v!r}: no `reach:` row" for v in rows if v not in block] + [f"{v!r}: a `reach:` row for no verb" for v in block if v not in rows]
+    for verb, cell in block.items():
+        if not isinstance(cell, dict) or set(cell) != _REACH_KEYS:
+            bad.append(f"{verb!r}: keys {sorted(map(str, cell)) if isinstance(cell, dict) else cell!r}, not {sorted(_REACH_KEYS)}")
+            continue
+        how, days, small = cell["how"], cell["days"], cell["small"]
+        if how not in REACHES:
+            bad.append(f"{verb!r}: `how: {how!r}` is none of {list(REACHES)}")
+        if not (days in DAY_WORDS or (type(days) is int and days >= 0)):
+            bad.append(f"{verb!r}: `days: {days!r}` is neither a whole number of days nor one of {list(DAY_WORDS)}")
+        if type(small) is not bool:
+            bad.append(f"{verb!r}: `small: {small!r}` is not a boolean")
+    if bad:
+        raise SystemExit(f"verb_table.yaml: `reach:` block: {bad}.")
+    return {v: replace(row, **block[v]) for v, row in rows.items()}
+
+
 
 # THE TWO FAILABLE CLAUSES THE FOLD OWNS, BESIDE A ROW'S OWN NAMED CONJUNCTS --
 # the keys a keyed `emits_on_refusal:` uses for them. `ELIGIBILITY_CLAUSE` is `04 §C.4`'s own
@@ -806,14 +871,13 @@ def _check_resolution_classes(rows: dict) -> None:
     row has `contests:`), `task` (a `graded_tasks` route), `bookkeeping` (a `bookkeeping_verbs` member), and the fourth,
     `contest` owed to the lane named (`contest_owed`). A row that writes or emits a finding (a kind `rosters.yaml:
     inquiry_modules.findings` keys) and is in none, or any row in two, is refused naming it; so is a `contest_owed` member
-    that declares `contests:` (its verb leaves the roster in that commit), a roster member (including a `management_orders` member, B34.10) that is no verb row, a
+    that declares `contests:` (its verb leaves the roster in that commit), a roster member that is no verb row, a
     `bookkeeping` row with no `why:`, and a `bookkeeping` row whose `writes:` touch another's body, holding or stores
     (`_bookkeeping_cells_touched`) unless it declares `brute:` (UNDECIDED (10): the loader's column for a write with no roll),
     or that emits a finding. The loader's refusal per data family (CLAUDE.md §0.05), not a tree-wide guard."""
     findings = frozenset(roster_map("inquiry_modules", "findings"))
     bad = [f"`{name}` names {v!r}, which is no verb row"
            for name, members in (("bookkeeping_verbs", BOOKKEEPING_VERBS), ("contest_owed", CONTEST_OWED),
-                             ("management_orders", MANAGEMENT_ORDERS),     # B34.10 (A-104): a management order is a verb row
                              ("cohort_moves", COHORT_MOVES))                # B38.82 (A-56): a heavy move of the common people is a verb row
            for v in members if v not in rows]
     bad += [f"`bookkeeping_verbs` {v!r} has no `why:` line" for v, r in BOOKKEEPING_VERBS.items()
@@ -1699,7 +1763,7 @@ def _load_verb_table() -> dict:
     # B05.25: EVERY ROW IS ONE OF FOUR KINDS (`_check_governing_attributes`; B24p.16 added `proceeds`), and a `proceeds:` cell is routing the load checks.
     _check_governing_attributes(out, _PRIZES)
     _check_proceeds(out)
-    return out
+    return _apply_reach(out, doc.get("reach"))
 
 
 def _produced_pairs(table: dict) -> set:
@@ -1964,7 +2028,7 @@ def act_key(verb: str, subject, operands) -> str:
     deliberation share `(actor, verb, subject)` and `state/acts.py` refuses the second. Present only on
     a row `vocation_sourced` names.
     ONE OWNER for both minting sites: `decision/choose.py::pack_scenes` and
-    `loop/deliberate.py::_qualify_by_lap` (`04 PART D row 35`: purpose uniqueness is a
+    `loop/deliberate.py::_qualify_by_day` (`04 PART D row 35`: purpose uniqueness is a
     convention, and this is where it is kept)."""
     key = "" if subject is None else str(subject)
     row = VERB_TABLE.get(verb)
@@ -1992,6 +2056,11 @@ def counterparty_of(verb: str, operands) -> Optional[str]:
     dict. The one read of it: `opportunity_key` (identity of an opportunity), `decision/choose.py` (`hangs_on`, a hang only on the same counterparty) and `notice.notice` (the person an act is aimed at is a party) share it."""
     row = VERB_TABLE.get(verb)
     return operands.get(row.counterparty) if row is not None and row.counterparty and isinstance(operands, dict) else None
+
+
+def aimed_at(verb: str, operands) -> Optional[str]:
+    """v17 M.C: whom or what an act names as its other side: the operand its row names as `counterparty:`, else its subject."""
+    return counterparty_of(verb, operands) or (operands.get("subject") if isinstance(operands, dict) else None)
 
 
 def opportunity_key(verb: str, subject, operands) -> Optional[tuple]:
@@ -2022,10 +2091,8 @@ def opportunity_key(verb: str, subject, operands) -> Optional[tuple]:
     # realised act be realised again. A refused act through the wrong seat is never in the REALISED set (the
     # driver records realised acts only), and a PRECONDITION refusal is closed per seat by `refusal_key` below, so neither bars the same act
     # through the right seat.
-    # Two seat-acts formed in ONE deliberation share this key and BOTH survive: `loop/deliberate.py`
-    # filters only against what EARLIER laps realised (`_drop_what_was_already_done`, one call
-    # site) and a queued scene is released without re-filtering, so the key bars a twin only across
-    # a re-deliberation.
+    # Two seat-acts formed in ONE deliberation share this key and the packer takes the first (`decision/choose.py::pack_scenes`, v17 M.C);
+    # `loop/deliberate.py::_drop_what_was_already_done` bars one that an earlier stretch realised, and a twin any other chooser returns.
     digest = _command_digest(verb, operands)       # B22.21 item 4: two spoken army commands are two opportunities; the doctrine's step is the one, once a season
     if other is None or other == subject:
         return (verb, subject, digest) if digest else (verb, subject)
@@ -2974,6 +3041,8 @@ ARMY_ASKS = _load_army_asks(roster_map("army_asks", "values"))
 def _command_digest(verb: str, ops) -> str:
     """B22.21 item 4: THE DIGEST OF A SPOKEN ARMY COMMAND -- the payload keys `rosters.yaml: army_command_keys` names, sorted, the values as written -- `""` for a verb that is no army verb and for the doctrine's step, which names none
     (so it is once a season, MB R-17's disposition). The choice suffix's shape (`#...`); the one owner for `act_key` and `opportunity_key`, so two spoken commands of one season are two opportunities and one step is one."""
+    if isinstance(ops, dict) and ops.get("day") is not None and SITS in getattr(VERB_TABLE.get(verb), "writes", ()):
+        return f"#{ops.get('when')}.{ops['day']}"           # v17 M.D6: a court for a day he names is not the one for another
     if verb not in ARMY_VERBS or not isinstance(ops, dict):
         return ""
     cmd = sorted((k, repr(ops[k])) for k in ARMY_COMMAND_KEYS if ops.get(k) is not None)
@@ -3382,6 +3451,9 @@ if ACCUSABLE_CLASS not in REFERENT_CLASSES:
 DOCKET_KIND = "DocketItem"
 DOCKET_PETITION = "petition"
 FIRED_KIND = "date.fired"
+# v17 M.D6: the kind a summons is known by, off the row that writes a Date's day.
+SITS = "Date.due_at"
+(SCHEDULED_KIND,) = {row.emits[0] for row in VERB_TABLE.values() if SITS in row.writes}
 # v10 CP-T05-04 (B10-05, AM-D-05): THE EVENT KINDS THAT PUT A MATTER BEFORE A ROOM: the success kinds of the rows that write a docket item's `petition` key -- `_docket_item`'s whole shape, which
 # only the two docketing acts declare (`open_case` by remit, `carry` by right; `determine` clears a matter and declares `DocketItem.matter` alone), derived off the rows (no verb name, no kind
 # literal) and refused at import if no row writes it: `docket_question` would otherwise match nothing for ever and read as an honest absence. S-R04.c3.01 adds the kinds MATTER itself writes

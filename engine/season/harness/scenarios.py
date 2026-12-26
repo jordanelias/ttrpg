@@ -29,7 +29,7 @@ THE ROW (`Scenario`, frozen):
   * `reading(w, pid) -> str`  -- the row's own figure for the summary line (B11.76): a computed read of the world at the run's end, stored
                                  nowhere. `None` prints none.
   * `answer(w, pid) -> str`   -- what the world holds that the seated person does not, printed only under `--developer` and only after the
-                                 run has ended, never per lap (B11.76, A-49: nothing is revealed in play). `None` prints none.
+                                 run has ended, never per stretch (B11.76, A-49: nothing is revealed in play). `None` prints none.
 
 THE LOOP (`run`) is `populated.run`'s: the chooser comes from `boot/chooser.py::chooser`, the seat is bound through
 `play_surface.dispatching_chooser`, `SeasonDriver.season` is called with the fixtures' `contest_max_depth`, a dead seat is
@@ -44,9 +44,9 @@ import sys
 from dataclasses import dataclass, field
 from typing import Callable, Mapping, Optional
 
-from ..data.geography import geography
 from ...substrate import composition
 from ..data import goals as goals_data
+from ..data.days import season_days
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_FIXTURES, Fixtures
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import COVERT_KINDS, SEEN_PREDICATE, faction_prop_id
@@ -57,6 +57,7 @@ from ..decision.sheet import DevelopmentSheet, creation_sheet, development_space
 from ..boot.chooser import chooser
 from ..boot.realm import build_realm, draw_tension, place_person, seed_goals, with_tension
 from ..gaps import Forbidden
+from ..loop.effects_migration import SET_OUT
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..queries import world_q
 from ..state.attribution import actor_of, anchor_of, causing_act, event_by_id, live_cover
@@ -210,7 +211,7 @@ def _play(name: str, row: Scenario, w: World, seasons: int, pick, host, person: 
     def counted(sheet):
         asked["n"] += 1
         return (take_ranked if pick is None else pick)(sheet)
-    space = development_space(w.fixtures, mint, counted, verbs=verbs, draw=draw, ask=ask, geo=geography())
+    space = development_space(w.fixtures, mint, counted, verbs=verbs, draw=draw, ask=ask)
     overrides = bind_seat(creation_sheet(w.persons.values()), pid, space)
     choose = dispatching_chooser(chooser(w, verbs=verbs), overrides)
     d = SeasonDriver(w)
@@ -263,15 +264,29 @@ def hear(w, holder, subject):
 
 
 def step(w, d, *acts):
-    """RESOLVE then WITNESS one lap of `acts` through the driver; the Events reach `w.log` between the
+    """RESOLVE then WITNESS one pass of `acts` through the driver; the Events reach `w.log` between the
     two, as `SeasonDriver.season` puts them there. Returns the Events."""
     w.step = Step.RESOLVE
     out = d.resolve(mint_token(w, WriteClass.ACTS), list(acts),
                     contest_max_depth=w.fixtures.get("contest_max_depth"))
-    w.log.extend(out)
+    d.happen(out)                       # logged as of the driver's day, as the season's are
     w.step = Step.WITNESS
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     return out
+
+
+def roads_end(w, d) -> list:
+    """v17 M.D1: everyone whose road ends this season arrives, all on its last day, as the driver folds a day somebody arrives on. Returns the arrivals' Events, logged."""
+    d.day = season_days(w.fixtures)
+    return d.happen(d.arrivals(mint_token(w, WriteClass.ACTS)))
+
+
+def walk(w, d, act):
+    """`step` of a journey, with its road gone to the end and WITNESS over the arrival: `act`'s Events but the setting out."""
+    out = [e for e in step(w, d, act) if e.kind != SET_OUT]
+    came = roads_end(w, d)
+    d.witness(mint_token(w, WriteClass.INTERIOR), came)
+    return out + came
 
 
 def hand_over(w, d, act):
@@ -337,7 +352,7 @@ def trail_world(verb="forge", kind="record.forged", second=None, fixtures=None, 
         assert [e.kind for e in out] == [kind], [e.kind for e in out]
     w.tick += 1
     with journeys_arrive_here():                     # B22.08: a journey is drawn whatever the arm reads, and the premise needs the forger THERE
-        assert [e.kind for e in step(w, d, Act(id="fi03_move", actor=FORGER, verb="move",
+        assert [e.kind for e in walk(w, d, Act(id="fi03_move", actor=FORGER, verb="move",
                                                payload={"to": "S"}))] == ["travel.moved"]
     assert [e.kind for e in hand_over(w, d, Act(id="fi03_give", actor=FORGER, verb="give",
                                                 payload={"subject": rid, "to": INVESTIGATOR}))] == [
@@ -411,7 +426,7 @@ def inquiry_world(seed: int = 0) -> World:
         w.tick += 1
         with journeys_arrive_here():                 # B22.08: a journey is drawn whatever the arm reads, and the premise needs the forger THERE
             for n, to in enumerate((TOWN, HAND_PLACE)):
-                assert [e.kind for e in step(w, d, Act(id=f"inq_move_{n}", actor="p_forger", verb="move", payload={"to": to}))] == ["travel.moved"]
+                assert [e.kind for e in walk(w, d, Act(id=f"inq_move_{n}", actor="p_forger", verb="move", payload={"to": to}))] == ["travel.moved"]
         assert [e.kind for e in hand_over(w, d, Act(id="inq_give", actor="p_forger", verb="give",
                                                     payload={"subject": rid, "to": "p_holder"}))] == ["record.given"]
     finally:
@@ -637,7 +652,7 @@ def played_host(person: str, read: Callable[[str], str] = input, out: Callable[[
 
 
 def board_lines(w: World, pid: str) -> list:
-    """The board's lines for `pid`, printed before each lap's offered acts: `play_surface.board(w.persons[pid], w.fixtures)` rendered one line a row (a `dossier` row, the suspects
+    """The board's lines for `pid`, printed before each stretch's offered acts: `play_surface.board(w.persons[pid], w.fixtures)` rendered one line a row (a `dossier` row, the suspects
     line, a held document). A person the world no longer holds has no board. It prints what he holds and nothing of the world's truth (A-49): a claim's own fields, its support
     and the ids of his claims that disagree with it."""
     p = w.persons.get(pid)
@@ -670,11 +685,11 @@ def _parse(argv) -> argparse.Namespace:
 
 
 def _picker(a: argparse.Namespace, world: Optional[Callable[[], World]] = None) -> Callable[[DevelopmentSheet], list]:
-    """The command line's `pick`. `world()` returns the built world (`run`'s `on_build`): with it each lap prints `board_lines` for the seated person between its
-    header and the offered acts; without it the lap prints no board (a caller that has no world). `pick.tie` is the `tie` for `run` (B11.79): when the seat is dead
+    """The command line's `pick`. `world()` returns the built world (`run`'s `on_build`): with it each stretch prints `board_lines` for the seated person between its
+    header and the offered acts; without it no board is printed (a caller that has no world). `pick.tie` is the `tie` for `run` (B11.79): when the seat is dead
     and `carry_on` offers his living ties, it prints them and takes the index the script's next line (or stdin, under `--play`) gives, blank the first."""
     lines = open(a.script).read().splitlines() if a.script else []
-    state = {"lap": 0, "read": 0}
+    state = {"stretch": 0, "read": 0}
 
     def next_line(prompt: str) -> str:
         if a.play:
@@ -694,8 +709,8 @@ def _picker(a: argparse.Namespace, world: Optional[Callable[[], World]] = None) 
         return offer[at]
 
     def pick(sheet: DevelopmentSheet) -> list:
-        state["lap"] += 1
-        print(f"-- lap {state['lap']} · {sheet.person_id} · budget {sheet.budget}")
+        state["stretch"] += 1
+        print(f"-- stretch {state['stretch']} · {sheet.person_id} · budget {sheet.budget}")
         if a.developer:
             print(f"   decisiveness {sheet.decisiveness:.3f} · pursuits {dict(sheet.pursuits)} · tenures {list(sheet.tenures)}")
         if world is not None:
@@ -737,7 +752,7 @@ def main(argv=None) -> int:
     print(f"{line} · null scenes {null}/{total}")                  # THE SUMMARY LINE (`IS-B2-CORE-03` (2), `08_FI_07` §4): one line, computed from the world
     for text in aperture.inquiry_lines(w, seat):
         print(text)
-    if a.developer and row.answer is not None:                     # the run has ended: no lap prints this (A-49)
+    if a.developer and row.answer is not None:                     # the run has ended: no stretch prints this (A-49)
         print(row.answer(w, seat))
     print(f"CONTENT HASH: {r['hash']}")
     return 0

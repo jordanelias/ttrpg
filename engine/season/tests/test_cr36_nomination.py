@@ -106,6 +106,7 @@ def _arm(arm):
     actor, via = "p_high", REGENT_SEAT
     if arm == "iv_one_seat":
         actor, via = "p_king", KING_SEAT
+        next(t for t in w.persons["p_king"].tenures if t.kind == "contain" and t.live).object = "S"        # v17 M.D6: a judge sits where the court is
     out = _fold(w, d, _determine(f"n_{arm}", actor=actor, via=via))
     assert out[0].degree in OPENS, (arm, _kinds(out))
     (rid, _), = _resolutions(w).items()

@@ -23,10 +23,10 @@ the dead holder held, which is no record the death wrote, so `read_arcs` skips t
 WHY THE ROSTERS EXIST (the failure the planted worlds observe). Every witnessed act deposits a claim
 (`loop/witness.py`: `w.write("claim_ledger", ... emits="claim.deposited", subject=c.id, ...)`), so a
 reading over ANY Receipt meets clause (3) after every seen act, and clause (2) by any self-write such
-as `move`'s `Person.travel_leg`: "moved and was seen" would read as an arc, and a shuffled-`causes`
+as `move`'s `Person.under_way`: "moved and was seen" would read as an arc, and a shuffled-`causes`
 null could not catch it because the links are real. The rosters therefore name `(kind, field)` pairs
 restricted to ACTS-class cells (rows of `write_matrix.yaml` whose `steps` include `RES`) and exclude by
-name `claim_ledger`, every INTERIOR (`WIT`) cell and `Person.travel_leg`. `validate_roster` REFUSES a
+name `claim_ledger`, every INTERIOR (`WIT`) cell and `Person.under_way`. `validate_roster` REFUSES a
 pair that is not a `write_matrix.yaml` key, has no `RES` step, or is one of those exclusions, and it
 runs at import and on every `read_arcs` call, so a roster handed in is refused the same way.
 
@@ -66,7 +66,7 @@ graded loss counts as refused, as the driver counts it. Pass `refused=` to overr
 THE TWO NULLS (controls, not verdicts). `shuffled_causes(log, seed)` permutes the `causes` lists among the
 Events; a reading over it keeps every roster and every Receipt and breaks only the links. `unrestricted=True`
 is the BOOKKEEPING NULL: the same log with every Receipt counting as a write (self when its record is `p`'s,
-world otherwise, claim deposits and `travel_leg` included, a death still counted apart); it must read
+world otherwise, claim deposits and `under_way` included, a death still counted apart); it must read
 HIGHER than the restricted reading on a log with witnessed acts, and when it does not the roster is
 leaking and is fixed before anything else.
 

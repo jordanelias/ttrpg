@@ -49,7 +49,7 @@ from ..harness.flat_fold import flat_fold
 from ..harness.scenarios import hear
 from ..loop.driver import SeasonDriver, mint_token
 from ..seam import Resolution
-from ..state.carriers import Act, Record, Tenure
+from ..state.carriers import Act, Record, Tenure, Underway
 
 WATCHER, GIVER, TAKER, BY = "p_high", "p_low", "p_mid", "p_by"
 EVERY_BAND_ONE = {"Overwhelming": 1.0, "Success": 1.0, "Partial": 1.0}     # the control: the band alone admits
@@ -60,6 +60,8 @@ def _fold(w, d, act, band):
     out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution(band, {}))
     w.log.extend(out)
     d.act_of.update({e.id: act for e in out})
+    if act.verb == "surveil":            # as `resolve` holds him to it (v17 M.D8); the fold alone is called here
+        w.persons[act.actor].under_way = Underway(act, "S", "S", (w.tick, 0), (w.tick, 90))
     w.step = Step.WITNESS
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     return out

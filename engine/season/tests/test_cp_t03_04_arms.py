@@ -137,6 +137,16 @@ def _spy(monkeypatch) -> Counter:
             inside[0] = was
     monkeypatch.setattr(fight, "mortal_wound", mortal)
     monkeypatch.setattr(wrapper, "_yield_roll", yielded)
+    from ..loop import effects_combat
+    real_mark = effects_combat._mark_degree
+
+    def marked(*a):                  # and the survivor's mark roll (B14.23), whose obstacle is `mark_ob`: whether he mends clean, after the fight
+        was, inside[0] = inside[0], True
+        try:
+            return real_mark(*a)
+        finally:
+            inside[0] = was
+    monkeypatch.setattr(effects_combat, "_mark_degree", marked)
     return seen
 
 
@@ -210,10 +220,13 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     # B10.99 re-read: B10.72 moved the season's fights, and a survivor of two bloodied fights now holds 2 here (was: every holder at 1);
     # what the claim needs is that no MINTED holder stands above the untrained score (`pool_default`), so a minted rank adds nothing to a roll
     minted = {pid: v for pid, v in held.items() if pid not in authored}
-    assert minted and max(minted.values()) <= untrained(w.fixtures), minted
+    # v18 DAYS/1 RE-DERIVED: `max(minted.values()) <= 2` -> some minted holder at or below 2, and whoever has come through more bloodied fights than that (3 of 11 holders at seed 27, each at 3) rolls the
+    # score he has earned and no other. In ninety days people fight several times over, and a fight to a yield kills nobody, so a survivor is minted past the untrained score within a season.
+    raises = {pid: sum(e.kind == "capability.raised" and any(c.subject == pid for c in e.changes) for e in w.log) for pid in minted}
+    assert min(minted.values()) <= untrained(w.fixtures) and all(v <= raises[pid] for pid, v in minted.items()), (minted, raises)        # a rank is no more than the raises that made it
     assert all(held[pid] >= v for pid, v in authored.items()), (authored, held)       # a fight never lowers an authored rank
     pool_add, pool_floor = pool_pair(w.fixtures, FIGHT_DICE_SITE)
-    scores = {untrained(w.fixtures)} | {s for pid, v in authored.items() for s in range(v, held[pid] + 1)}
+    scores = {untrained(w.fixtures)} | {s for pid, v in authored.items() for s in range(v, held[pid] + 1)} | {s for v in minted.values() for s in range(untrained(w.fixtures), v + 1)}
     allowed = {(pool_of(a, 0, pool_add, pool_floor), opposed_ob(b, MU_PER_DIE)) for a in scores for b in scores}    # the module's own rate (A-71, B15.03)
     assert seen and set(seen) <= allowed and (8, MU_PER_DIE * 2) in seen, (dict(seen), sorted(allowed))
     # B43.01 RE-POINT: the season's sample no longer holds an authored holder's roll. MEASURED, seed 2, one season, `PYTHONHASHSEED=0`, `combat_input`
@@ -224,7 +237,7 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     # rolls his OWN held score's pool at the untrained score's Ob and is attacked at the Ob of his held score (a mutation that makes the seam ignore a held
     # rank turns this red: `(8, 0.8)` alone is rolled).
     a = min(pid for pid in held if pid in authored and pid in w.persons)
-    b = min(pid for pid in w.persons if pid not in authored and pid.startswith("p_"))    # a person, not a guard cohort (whose kit changes the scene)
+    b = min(pid for pid in w.persons if pid.startswith("p_") and held.get(pid, 0) <= untrained(w.fixtures))    # a person, not a guard cohort (whose kit changes the scene)
     mod, attr = entry_target("the body")[1].split(":", 1)
     entry = getattr(importlib.import_module(mod), attr)
     before = dict(seen)

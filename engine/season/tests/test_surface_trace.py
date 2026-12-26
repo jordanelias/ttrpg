@@ -4,7 +4,7 @@
 leaves it equal. Three tests, each observing a run:
 
   * gate 1 -- the trace is a reader: the run it seats persons in has the plain run's hash. (Hash-seed independence is read by running this test under `PYTHONHASHSEED` 0, 1 and 2 by hand; nothing here sets it.)
-  * gate 2 -- a pick that keeps only the first `budget x interactions_per_scene` rows of each offer leaves the hash equal and moves every seated person's digest.
+  * gate 2 -- a pick that keeps only the first `budget x interactions_per_scene` rows of an offer moves that offer's digest, and is the seat's own choice: the hash moves too.
   * the control -- one seat taking one different row (the last, not the first) moves the hash, so the instrument can see a difference in a run.
 """
 import pytest
@@ -47,21 +47,21 @@ def test_trace_run_hash_equals_plain_run(plain, traced):
     assert all(len(r.digest) == 32 for r in rows)
 
 
-def test_truncating_pick_changes_every_digest_and_not_the_hash(plain, traced):
+def test_a_cut_pick_changes_the_digest_of_the_same_offer_and_is_the_seats_own_choice(plain, traced):
+    # RE-DERIVED (v17 M.C, the season in days): the hash was EQUAL and now DIFFERS. A budget of scenes used to stop the packer at `budget x interactions_per_scene` rows, so the rows cut were
+    # ones it never reached. Days stop it now, and it goes further down the offer; and only an offer taken whole is packed as the computed person packs it (`decision/sheet.py`), a part of it being
+    # what the player means to do. The digest is compared where the two runs are still one: each seat's first deliberation.
     base_rows, _ = traced
     per = plain["per"]
-    trunc_rows, h = _trace(plain["seats"], pick=lambda sheet: range(min(len(sheet.candidates), sheet.budget * per)))
-    assert h == plain["hash"]
-    assert [(r.tick, r.lap, r.person) for r in trunc_rows] == [(r.tick, r.lap, r.person) for r in base_rows]
-    moved = {pid: False for pid in plain["seats"]}
-    cut = 0
-    for a, b in zip(base_rows, trunc_rows):
-        if a.rows > a.budget * per:
-            cut += 1
-        if a.digest != b.digest:
-            moved[a.person] = True
-    assert cut > 0, "no offer was long enough for the truncation to cut it"
-    assert all(moved.values()), moved
+    cut_rows, h = _trace(plain["seats"], pick=lambda sheet: range(min(len(sheet.candidates), sheet.budget * per)))
+    checked = 0
+    for pid in plain["seats"]:
+        a, b = (next(r for r in rows if r.person == pid) for rows in (base_rows, cut_rows))
+        assert (a.tick, a.day, a.budget, a.questions, a.rows) == (b.tick, b.day, b.budget, b.questions, b.rows), "the offer itself is the same"
+        assert (a.digest != b.digest) == (a.rows > a.budget * per), pid
+        checked += a.rows > a.budget * per
+    assert checked > 0, "no offer was long enough for the truncation to cut it"
+    assert h != plain["hash"]
 
 
 def test_one_seat_one_different_row_moves_the_hash(plain, traced):

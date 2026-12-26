@@ -15,7 +15,7 @@ The falsifier the position names, observed rather than assumed (§0.1 pt 3):
 Every FALSE has a control that proves the world was not empty: the same log read with the bookkeeping
 Receipts counting (`unrestricted=True`) reads TRUE for (iv) and (v), and the same chain with its missing
 piece restored reads TRUE for (ii) and (iii). The planted failure -- the exclusion of `claim_ledger` and
-`Person.travel_leg` dropped -- turns (iv) and (v) TRUE (`test_dropping_the_exclusions_...`), and was run
+`Person.under_way` dropped -- turns (iv) and (v) TRUE (`test_dropping_the_exclusions_...`), and was run
 as a source mutation once at the build (the roster edited and `validate_roster` bypassed: (iv) and (v)
 red). Two nulls: the shuffled-`causes` null, and the bookkeeping null, which must read HIGHER than the
 restricted reading (the STOP-IF: when it does not, the roster is leaking).
@@ -45,7 +45,7 @@ import pytest
 pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
 THRUST = "th_planted"
-CLAIM_LEDGER, TRAVEL_LEG = ("Person", "claim_ledger"), ("Person", "travel_leg")
+CLAIM_LEDGER, UNDER_WAY = ("Person", "claim_ledger"), ("Person", "under_way")
 
 
 def _on(*act_ids):
@@ -152,7 +152,7 @@ def test_the_rosters_are_acts_class_cells_of_the_write_matrix():
             row = MATRIX[pair]                      # KeyError: not a write_matrix.yaml key
             assert {s.name for s in row.steps} & {"RESOLVE"}, pair
             assert not {s.name for s in row.steps} & {"WITNESS"}, pair
-            assert pair[1] != "claim_ledger" and pair not in (TRAVEL_LEG, ("Person", "exists")), pair
+            assert pair[1] != "claim_ledger" and pair not in (UNDER_WAY, ("Person", "exists")), pair
             checked += 1
     assert checked == len(A.ARC_SELF) + len(A.ARC_WORLD) >= 20
     assert A.validate_roster(A.ARC_SELF) == A.ARC_SELF and A.validate_roster(A.ARC_WORLD) == A.ARC_WORLD
@@ -161,7 +161,7 @@ def test_the_rosters_are_acts_class_cells_of_the_write_matrix():
 @pytest.mark.parametrize("pair,why", [
     (("Nowhere", "field"), "not a key"),
     (("Person", "claim_ledger"), "claim_ledger"),
-    (("Person", "travel_leg"), "excluded by name"),
+    (("Person", "under_way"), "excluded by name"),
     (("Person", "exists"), "excluded by name"),
     (("Person", "weight"), "no RES step"),      # CENSUS only
     (("Rung", "yield"), "no RES step"),         # MATTER only
@@ -215,11 +215,11 @@ def test_iv_a_witnessed_move_reads_false(monkeypatch):
     on = _by(actor)
     assert not A.read_arcs(w, d, on).holds(actor)
     assert A.read_arcs(w, d, on).persons == (actor,)
-    # the control: the move DID write (travel_leg) and was SEEN (deposits in other ledgers); with the
+    # the control: the move DID write (under_way) and was SEEN (deposits in other ledgers); with the
     # bookkeeping Receipts counted the same log reads TRUE, so the FALSE above is the roster's doing
     assert A.read_arcs(w, d, on, unrestricted=True).holds(actor)
     mv = next(e for e in w.log if e.kind == "travel.moved")
-    assert [A._Records(w).of(r, mv)[0] for r in mv.changes] == [TRAVEL_LEG]       # its one write is the excluded one
+    assert [A._Records(w).of(r, mv)[0] for r in mv.changes] == [UNDER_WAY]       # its one write is the excluded one
     seen = [e for e in w.log if e.kind == "claim.deposited" and mv.id in e.causes]
     assert seen, "the move was not witnessed; the FALSE above observed no bookkeeping"
 

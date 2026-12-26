@@ -327,7 +327,7 @@ def test_ruin_is_one_step_per_floor_of_the_site_kind_above_its_condition():
 
 from ..data.verbs import RESENTED_CLASS
 from ..harness import probes as P
-from ..harness.scenarios import step
+from ..harness.scenarios import step, walk
 from ..seam.wrappers.sigma import contest_input
 from ..state.carriers import Act, Site, Tenure
 
@@ -409,7 +409,7 @@ def test_an_examine_finds_the_hand(monkeypatch):
     assert {pid for pid, p in w.persons.items() if any(c.predicate == "site.damaged" for c in p.ledger)} == {DUKE}, "a ledger other than the saboteur's names the deed"
     assert not [c for c in w.persons[finder].ledger if c.predicate == "site.damaged"]
     w.tick += 1
-    assert [e.kind for e in step(w, d, Act(id="fnd_mv", actor=finder, verb="move", payload={"to": "S"}))] == ["travel.moved"]
+    assert [e.kind for e in walk(w, d, Act(id="fnd_mv", actor=finder, verb="move", payload={"to": "S"}))] == ["travel.moved"]
     step(w, d, Act(id="ex_wall", actor=finder, verb="examine", payload={"site": WALL, "subject": WALL}))
     assert {c.subject for c in w.persons[finder].ledger if c.predicate == "site.damaged" and c.value is True} >= {DUKE, WALL}
     # B12c.09, the co-located arm (`IS-B3-SE-05`): the same deed with a man standing at the Site, `notice_arm: on`. Over 200 world seeds he holds the attribution (a `site.damaged` claim
@@ -422,7 +422,7 @@ def test_an_examine_finds_the_hand(monkeypatch):
         w, d = _resented_world(seed)
         w.fixtures = w.fixtures.sweep("notice_arm", arm)
         w.persons[bystander].capability["inquiry"] = 7
-        assert [e.kind for e in step(w, d, Act(id="by_mv", actor=bystander, verb="move", payload={"to": "S"}))] == ["travel.moved"]
+        assert [e.kind for e in walk(w, d, Act(id="by_mv", actor=bystander, verb="move", payload={"to": "S"}))] == ["travel.moved"]
         out = step(w, d, *_sabotage_on_wall(w))
         assert [e.kind for e in out] == ["site.damaged"], [e.kind for e in out]
         return any(c.subject == DUKE and c.predicate == "site.damaged" for c in w.persons[bystander].ledger)
@@ -467,7 +467,7 @@ def test_a_failed_sabotage_is_a_deed_seen(monkeypatch):
     monkeypatch.setitem(DEFAULT_FIXTURES._v, "notice_arm", "off")                # `undo` took the file mark's arm with it (R07.fi B98.18)
     w, d = _resented_world()
     acts = _sabotage_on_wall(w)
-    assert [e.kind for e in step(w, d, Act(id="by_mv", actor="p_other", verb="move", payload={"to": "S"}))] == ["travel.moved"]
+    assert [e.kind for e in walk(w, d, Act(id="by_mv", actor="p_other", verb="move", payload={"to": "S"}))] == ["travel.moved"]
     monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Failure")
     step(w, d, *acts)
     seen = w.persons["p_other"].ledger

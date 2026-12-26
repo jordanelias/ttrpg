@@ -13,11 +13,13 @@ The realm readings (the hash, the counts) are commit-body readings, never assert
 """
 from __future__ import annotations
 
+from collections import Counter
+
 from engine.season.boot.realm import build_realm
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.decision import assemble
 from engine.season.decision.options import opening_set
-from engine.season.harness import aperture as A
+from engine.season.harness import populated
 from engine.season.loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from engine.season.data.fixtures import DEFAULT_FIXTURES
 from engine.season.harness import probes as P
@@ -82,15 +84,15 @@ def test_a_lost_pledge_is_not_formed_again_that_season(monkeypatch):
 
 
 def test_oblige_forms_and_admission_is_drawn():
-    lost = kept = 0
-    for seed in range(3):
-        m = A.measure_world(build_realm, seed, 2)
-        c = A.verb_counts(m, ["oblige"], resolvable_verbs())["oblige"]
-        assert c["formed"] > 0 and c["att"] >= 1, (seed, c)
-        lost += m["kinds"]["counts"].get("duty.declined", {}).get("events", 0)
-        kept += sum(m["kinds"]["counts"].get(k, {}).get("events", 0) for k in ("duty.taken", "duty.probation"))
-    assert lost >= 1, "no joiner lost the draw at any seed: admission is still a fiat"
-    assert kept >= 1, "no oath stood at any seed"
+    # ONE SEASON OF ONE REALM, PLAYED PLAIN: an `oblige` in the act store was formed by the chooser and attempted, and one ninety-day season holds well over a hundred, some declined and some
+    # standing. It was two seasons at three seeds through `aperture.measure_world`, which plays each world twice (its own control arm, which nothing here read).
+    w = build_realm(0)
+    populated.run(1, 0, w=w)
+    tried = {a.id for a in w.acts if a.verb == "oblige"}
+    came = Counter(e.kind for e in w.log if tried & set(e.causes))
+    assert tried, "no person forms an oath"
+    assert came["duty.declined"] >= 1, f"no joiner lost the draw: admission is still a fiat: {came}"
+    assert came["duty.taken"] + came["duty.probation"] >= 1, f"no oath stood: {came}"
     # planted: the bands, on one man and one seat
     w_s, seat, out_s = _planted("Success")
     (edge_s,) = _oaths(w_s, seat)

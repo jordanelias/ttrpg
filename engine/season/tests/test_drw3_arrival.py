@@ -4,6 +4,8 @@ harms; the harm falls twice for one arrival; a second leg inside the ground hide
 brought him; a man whose last place was razed seasons ago is spared; who stands with him holds him whole."""
 from __future__ import annotations
 
+from dataclasses import replace
+
 from ..boot.realm import build_realm
 from ..data import tensions
 from ..data.matrix import Step
@@ -43,9 +45,13 @@ def test_an_arrival_in_broken_ground_costs_one_band_once_and_locked_ground_none(
     d = SeasonDriver(w)
     before = {p: w.persons[p].body for p in (a, b, c)}
     w.step = Step.RESOLVE
-    came = [e for verb in ("move", "migrate") for e in d._fold(w, mint_token(w, WriteClass.ACTS), Act(id=f"probe_{verb}", actor=a, verb=verb,
-            payload={"to": ground["snapped_ground"]}), Resolution("Success", {}))]
-    assert [e.kind for e in came] == ["travel.moved", "residence.changed"]      # he goes, and settles where he then stands: one leg, two Events
+    ride = lambda verb: d._fold(w, mint_token(w, WriteClass.ACTS), Act(id=f"probe_{verb}", actor=a, verb=verb, payload={"to": ground["snapped_ground"]}), Resolution("Success", {}))
+    came = ride("move")
+    road = w.persons[a].under_way                          # v17 M.D1: a journey takes the days of its road
+    w.persons[a].under_way, d.day = replace(road, until=(w.tick, 90)), 90
+    came += d.arrivals(mint_token(w, WriteClass.ACTS))
+    came += ride("migrate")
+    assert [e.kind for e in came] == ["travel.set_out", "travel.moved", "residence.changed"]      # he goes, and settles where he then stands: one leg
     w.log.extend(came)
     w.rungs["h_probe"] = Rung("h_probe", "hearth")
     w.add_tenure(Tenure("t_h_probe", "h_probe", ground["oscillating_ground"], "contain", 0))
@@ -54,7 +60,7 @@ def test_an_arrival_in_broken_ground_costs_one_band_once_and_locked_ground_none(
     _move(w, c, ground["locked_ground"])
     _barrier(w, d)
     (hurt,) = [e for e in w.log if e.kind == "body.changed" and any(x.subject == a for x in e.changes)]
-    assert hurt.causes == [came[0].id], "the harm cites the journey that brought him"
+    assert hurt.causes == [came[1].id], "the harm cites his arrival, not his setting out"
     floors = sorted(w.fixtures.get("band_floors")["body"].values())
     for p in (a, b):
         assert w.persons[p].body == max(f for f in floors if f <= before[p]) - 1, p
