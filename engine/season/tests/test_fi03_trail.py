@@ -723,6 +723,7 @@ def test_one_seed_twice_in_one_process_gives_one_hash_and_each_run_finds(monkeyp
     assert first == second, "the same seed and act hashed differently in one process"
 
 
+@pytest.mark.stretches(2)
 def test_the_realm_seed_twice_in_one_process_gives_one_hash(monkeypatch):
     """THE LOOP'S DETERMINISM: `build_realm(0)` for one season, twice in one process, gives one `content_hash()`, in a season whose inquiries draw finding bands and so call the
     find's provider (v17 M.C: one season of ninety days, where it was two). Whether the provider found anything is not pinned: the find's own twice-identical test is above."""

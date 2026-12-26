@@ -23,20 +23,16 @@ from __future__ import annotations
 
 import dataclasses
 import json
-import os
 import re
-import subprocess
-import sys
 from types import SimpleNamespace
 
 import pytest
 
 from ..boot.realm import build_realm
-from ..data import files
 from ..data.requires import OWN_STATE_STEMS
 from ..data.verbs import VERB_TABLE
 from ..decision import options as O
-from ..decision.choose import _payload_of, _writing_bands
+from ..decision.choose import _writing_bands
 from ..harness import populated as POP
 from ..harness import probes as P
 from ..harness.play_surface import creation_lines, serve
@@ -92,25 +88,28 @@ def _deliberations(seed: int, per_person=None, limit: int = 10 ** 9, overlay=Non
 
 # -- gate 1 ----------------------------------------------------------------------------------------------------
 
+@pytest.mark.stretches(2)
 @pytest.mark.slow
 @pytest.mark.parametrize("seed", [0, 1, 2])
-def test_transcript_hash_equals_plain_run(seed):
-    """GATE 1: `python -m engine.season.harness.play_surface --seed S --person p_npc_001 --seasons 1` exits 0 and its `content_hash` is the plain
-    run's (`build_realm(S)`, `populated.run(1, S)`) at the same seed. The CONTROL is the plain run, read in this process on this tree."""
+def test_transcript_hash_equals_plain_run(seed, capsys):
+    """GATE 1: the command `play_surface --seed S --person p_npc_001 --seasons 1` ends 0 and its `content_hash` is the plain run's (`build_realm(S)`, `populated.run(1, S)`) at the same
+    seed. The CONTROL is the plain run on this tree. In process (`main` is what `python -m` calls), so both sides play the season the mark sets; that the module starts as a
+    command of its own is `test_play_surface_stdio.py`'s."""
+    from ..harness import play_surface as PS
     w = build_realm(seed)
     POP.run(1, seed, w=w)
     plain = w.content_hash()
-    env = {**os.environ, "PYTHONHASHSEED": "0"}
-    proc = subprocess.run([sys.executable, "-m", "engine.season.harness.play_surface", "--seed", str(seed), "--person", SEATED,
-                           "--seasons", "1"], capture_output=True, text=True, cwd=str(files.REPO_ROOT), env=env, timeout=900)
-    assert proc.returncode == 0, proc.stderr[-2000:]
-    hashes = re.findall(r"content_hash\W+([0-9a-f]{32})", proc.stdout)
-    assert hashes, f"the transcript printed no content_hash:\n{proc.stdout[-1500:]}"
+    capsys.readouterr()
+    assert PS.main(["--seed", str(seed), "--person", SEATED, "--seasons", "1"]) == 0
+    out = capsys.readouterr().out
+    hashes = re.findall(r"content_hash\W+([0-9a-f]{32})", out)
+    assert hashes, f"the transcript printed no content_hash:\n{out[-1500:]}"
     assert hashes[-1] == plain, (seed, hashes[-1], plain)
 
 
 # -- gate 2 ----------------------------------------------------------------------------------------------------
 
+@pytest.mark.stretches(1)
 def test_offer_rows_follow_make_ranker_and_watch_terms():
     """GATE 2, in two arms read in one season of the realm. (a) At each of the first 40 deliberations the order of `Offer.rows` is `make_ranker`'s
     (the order the `watch` hook was handed) and each row's `terms` is what the hook reported for it. (b) At the first deliberation that prices an
@@ -215,6 +214,7 @@ def test_account_prior_teller_unattributed():
 
 # -- gate 5 ----------------------------------------------------------------------------------------------------
 
+@pytest.mark.stretches(1)
 def test_withheld_rows_are_own_state_only():
     """GATE 5, over the realm's first season: every `WithheldRow` is of a verb whose `requires_typed` cell asks an own-state stem, and its `unmet`
     names one; so no verb whose requirement is the world's is ever withheld. `checked` is asserted, so a season that withheld nothing is a red
@@ -238,6 +238,7 @@ def test_withheld_rows_are_own_state_only():
 
 # -- B34.16: the player is shown all his questions ----------------------------------------------------------------
 
+@pytest.mark.stretches(1)
 def test_development_space_ranks_for_the_picked_question():
     """B34.16 (`01_CORE` edit 5). The sheet is shown the player's questions (`Situation.asked`) and `development_space(..., ask=)` takes his pick of one, ranking FOR it.
     Read at the realm's first season under the SHIPPED `question_aggregation_rule` (`first`: `v.question` is the head question alone), at each of the first 40
@@ -294,6 +295,7 @@ def _offer_at(p, v, asked_index):
 
 # -- gate 3 of `11_GO_fidelity_and_campaign_modes` (B34.08) ------------------------------------------------------
 
+@pytest.mark.stretches(2)
 @pytest.mark.slow
 def test_scene_budget_overlay_gives_three_scenes():
     """FIDELITY GATE 3 (B34.08): difficulty is a `Fixtures` overlay chosen at world build, and nothing else in the engine reads one. A realm built with `scene_budget`

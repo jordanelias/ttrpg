@@ -131,6 +131,7 @@ def test_the_recall_opening_writes_a_writ_at_all_four_bands_and_the_addressee_is
     assert checked >= 40 and bands == set(DEGREE_LABEL.values()), bands
 
 
+@pytest.mark.stretches(2)
 def test_world_realm_reproduces_populated_run_hash():
     """THE CONTROL (B21.74's falsifier): `play(world="realm")` leaves the built realm where `populated.run` leaves the same seed after the same season: one
     season, seed 0. The reference moved off its build (asserted), so equal hashes are not two untouched worlds. STATED REASON FOR ITS ~10 s: the control is a
