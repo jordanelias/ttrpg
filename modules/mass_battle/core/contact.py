@@ -682,13 +682,14 @@ def _find_contacts_adjacent(unit_a, unit_b):
     fb = {id(b): list(zip(b.cell_ids(), b.cells())) for b in unit_b.units}
     for atom_a in unit_a.units:
         for atom_b in unit_b.units:
-            ea, eb = set(), set()
+            ea, eb = {}, {}   # {cell id: {ids it touches}}, one side each (ED-MB-0167: each cell in contact rolls on its own)
             for ia, (ra, ca) in fa[id(atom_a)]:
                 for ib, (rb, cb) in fb[id(atom_b)]:
                     if abs(ra - rb) <= 1 and abs(ca - cb) <= 1:
-                        ea.add(ia); eb.add(ib)
+                        ea.setdefault(ia, set()).add(ib); eb.setdefault(ib, set()).add(ia)
             if ea:
-                pairs.append({"atom_a": atom_a, "atom_b": atom_b, "a_cells": sorted(ea), "b_cells": sorted(eb)})
+                pairs.append({"atom_a": atom_a, "atom_b": atom_b, "a_cells": sorted(ea), "b_cells": sorted(eb),
+                              "a_links": {c: sorted(v) for c, v in ea.items()}, "b_links": {c: sorted(v) for c, v in eb.items()}})
     return pairs
 
 
@@ -716,6 +717,7 @@ def _find_contacts_standoff(unit_a, unit_b):
             # [v2 Stage D, ED-MB-0013] The ENGAGED cell bodies (index-deduped) feed engaged_frontage(): a CONTINUOUS
             # front-overlap width per side, the contact's frontage magnitude.
             eng_a, eng_b = {}, {}
+            link_a, link_b = {}, {}   # which engaged cell touches which, by index (ED-MB-0167)
             for ia, ((ar, ac), body_a) in enumerate(zip(fa, bodies_a)):
                 for ib, ((br, bc), body_b) in enumerate(zip(fb, bodies_b)):
                     # Cheap reject: a's reach body reaches b's body only if their centres are within the two radii plus
@@ -726,17 +728,34 @@ def _find_contacts_standoff(unit_a, unit_b):
                     if reach_reaches(body_a, body_b):
                         eng_a.setdefault(ia, body_a)
                         eng_b.setdefault(ib, body_b)
+                        link_a.setdefault(ia, []).append(ib)
+                        link_b.setdefault(ib, []).append(ia)
             if eng_a:
                 # Representative frontage axis per side = perpendicular to the atom's live facing
                 # (matches _cell_heading's fallback chain: node facing, else advance_dir).
                 head_a = getattr(atom_a, '_node_facing', None) or (atom_a.advance_dir, 0)
                 head_b = getattr(atom_b, '_node_facing', None) or (atom_b.advance_dir, 0)
                 bodies_ea, bodies_eb = list(eng_a.values()), list(eng_b.values())
+                a_front = engaged_frontage(bodies_ea, bodies_eb, head_a)
+                b_front = engaged_frontage(bodies_eb, bodies_ea, head_b)
                 pairs.append({"atom_a": atom_a, "atom_b": atom_b,
                                "a_cells": sorted(ids_a[i] for i in eng_a), "b_cells": sorted(ids_b[i] for i in eng_b),
-                               "a_front": engaged_frontage(bodies_ea, bodies_eb, head_a),
-                               "b_front": engaged_frontage(bodies_eb, bodies_ea, head_b)})
+                               "a_front": a_front, "b_front": b_front,
+                               "a_links": {ids_a[i]: sorted(ids_b[j] for j in v) for i, v in link_a.items()},
+                               "b_links": {ids_b[j]: sorted(ids_a[i] for i in v) for j, v in link_b.items()},
+                               "a_widths": _cell_widths(ids_a, eng_a, link_a, eng_b, head_a, a_front),
+                               "b_widths": _cell_widths(ids_b, eng_b, link_b, eng_a, head_b, b_front)})
     return pairs
+
+
+def _cell_widths(ids, bodies, links, enemy_bodies, heading, side_width):
+    """`{cell id: width}`: how much of `side_width`, the side's engaged front, is each engaged cell's own -- its meeting width with the
+    enemy cells it touches (`engaged_frontage`), scaled so the cells' widths sum to the side's front. Two ranks that meet the same enemy
+    cells share that stretch of front instead of counting it twice."""
+    own = {i: engaged_frontage([bodies[i]], [enemy_bodies[j] for j in links[i]], heading) for i in bodies}
+    total = sum(own.values())
+    scale = side_width / total if total > 0 else 0.0
+    return {ids[i]: w * scale for i, w in own.items()}
 
 
 def count_engagements_per_atom(pairs):
