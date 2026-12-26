@@ -139,8 +139,8 @@ def _bands(w) -> dict:
 
 
 def test_ground_reaches_produce_the_settlements_do_not_share_one_band():
-    """THE SOURCE'S FALSIFIER: under `ground`, after the first yield, the realm's settlements sit in more than one hunger band (a
-    territory of fields yields grain and a territory of seams yields none); under `uniform` they still share one."""
+    """THE SOURCE'S FALSIFIER: under `ground`, after the first yield, some settlements hold grain and some none (a territory of fields yields grain and a
+    territory of seams yields none); under `uniform` every one holds it. Read on the stock, not the hunger band: a town of seams is fed by the fields (ED-SE-0098)."""
     x1 = ("subsistence_weight", SUBSISTENCE_X1)                         # B12b.44: the one-band uniform realm is sized at the x1 arm
     # the hands are not what separates the bands here (`labour_mode`'s control), nor is a year's weather (`season_spell_draw`'s control, B98.29: a regional spell lowers one
     # settlement's yield under either arm, which is a band the ground did not make)
@@ -154,8 +154,8 @@ def test_ground_reaches_produce_the_settlements_do_not_share_one_band():
     covered = [sum(POP.census(w)["hunger_by_settlement"].values()) for w in (ground, uniform)]
     assert covered[0] == covered[1] == sum(1 for r in ground.rungs.values() if r.kind == "settlement") >= 30, covered
     assert sum(g.values()) >= 30 and sum(u.values()) >= 30, (g, u)
-    assert len(g) >= 2, g
-    assert len(u) == 1, u
+    grows = [{bool((w.rungs[f"set_{_slug(sid)}"].stores or {}).get("grain")) for sid in _peopled()} for w in (ground, uniform)]
+    assert grows == [{True, False}, {True}], grows
 
 
 # --- B12a.52: THE TREASURY IS THE GRANARY (`07_SE_treasury_granary_B` §4 (a), (b)) ------------------------------------------------------
@@ -184,11 +184,14 @@ def _season(w, d=None):
 def test_every_draw_source_above_a_settlement_is_a_seat_rung():
     """THE FLIP'S GATE (`07_SE_treasury_granary_B` §4 (c), B12a.55), on the SHIPPED realm (`ground`, `granary_seasons` 4; no fixture override), seeds
     0 to 2, two seasons, no acts: every draw cell whose `source` lies ABOVE its settlement names a rung at which an Office sits, and at each seed
-    at least one such cell exists. (Red at `granary_seasons` 0: no stock above any settlement, so no cell is drawn from above one.)"""
+    at least one such cell exists. The towns' own stock is emptied at the start: a lord's store feeds a town last (ED-SE-0098). (Red at `granary_seasons` 0.)"""
     checked = 0
     for seed in range(3):
         w = build_realm(seed)
         d, seats, here = None, {o.rung for o in w.offices.values() if o.rung is not None}, 0
+        for r in w.rungs.values():
+            if r.kind == world_q.HUNGER_KIND:
+                r.stores = {}
         for _ in range(2):
             for home, cells in world_q.subsistence_draw(w).values():      # the draw the stores as they stand give = MATTER's next one (no act writes between)
                 chain = world_q.ancestry(w, home)
@@ -203,27 +206,26 @@ def test_every_draw_source_above_a_settlement_is_a_seat_rung():
     assert checked >= 3, "the loop asserted nothing"
 
 
-def test_ground_granaries_feed_the_highlands_then_run_down():
-    """`07_SE_ground_and_granaries` §5's named test at two seasons (A-114): `granary_seasons` 1 seeds exactly one season of the deficit, so the
-    granary empties inside the cap. Seed 0, no acts, weather draw off. Season 0: no cohort under a seam territory is short while its treasury holds
-    grain, and the treasury's grain falls; season 1: those cohorts' bodies fall. Control `granary_seasons` 0: they fall from season 0."""
+def test_the_farm_towns_feed_the_highlands_with_no_granary_at_all():
+    """ED-SE-0097, ED-SE-0098 (it read `test_ground_granaries_feed_the_highlands_then_run_down`, which asserted that a town of seams starves once its duchy's store is empty, beside
+    farm towns with grain to spare). Seed 0, no acts, weather draw off: at `granary_seasons` 0 no lord holds any grain, and no cohort falls in two seasons, the seam towns' among them.
+    Control: the same realm with the farm towns' stores emptied falls from season 0."""
     seam_towns = {f"set_{_slug(sid)}" for sid, row in _peopled().items()
                   if set(endowment_for(GROUND, sid, row["territory"])) == {"seam"}}
     assert len(seam_towns) >= 10
-    w, control = build_realm(0, fixtures=_ground_with(1)), build_realm(0, fixtures=_ground_with(0))
-    cohorts, full = _cohorts_by_settlement(w), {pid: p.body for pid, p in w.persons.items() if p.is_cohort}
-    seam = {pid for srid in seam_towns for pid in cohorts[srid]}
-    treasuries = {world_q.treasury_above(w, srid) for srid in seam_towns}
-    grain0 = {t: (w.rungs[t].stores or {}).get("grain", 0) for t in treasuries}
-    assert None not in treasuries and all(g > 0 for g in grain0.values()), grain0
-    harbour = {pid for sid, row in _peopled().items() if "harbour" in endowment_for(GROUND, sid, row["territory"])
-               for pid in cohorts[f"set_{_slug(sid)}"]}
-    d = _season(w)
-    assert all(w.persons[pid].body == full[pid] for pid in full) and len(seam) >= 10      # season 0: nobody in the realm is short
-    assert all((w.rungs[t].stores or {}).get("grain", 0) < g for t, g in grain0.items()), "no treasury was drawn in season 0"
-    _season(w, d)
-    assert all(w.persons[pid].body < full[pid] for pid in seam), "the granary is empty and the highlands are still at full body"
-    assert len(harbour) >= 15 and all(w.persons[pid].body == full[pid] for pid in harbour), "a harbour cohort fell: its own Sites cover both kinds"
-    ccohorts = _cohorts_by_settlement(control)
+    w, control = build_realm(0, fixtures=_ground_with(0)), build_realm(0, fixtures=_ground_with(0))
+    full = {pid: p.body for pid, p in w.persons.items() if p.is_cohort}
+    assert not any((r.stores or {}).get("grain") for r in w.rungs.values() if r.kind != world_q.HUNGER_KIND)
+    assert not any((w.rungs[t].stores or {}).get("grain") for t in seam_towns)
+    d = None
+    for _ in range(2):
+        d = _season(w, d)
+        assert not w._subsistence_shortfall, w._subsistence_shortfall       # every mouth's demand was met (the capital's guard falls to a camp flux in season 0, which is no hunger)
+    assert not [e for e in w.log if e.kind == "hunger.began"]
+    assert all(w.persons[pid].body == full[pid] for srid in seam_towns for pid in _cohorts_by_settlement(w)[srid])
+    for r in control.rungs.values():
+        r.stores = {}
+    seam = {pid for srid in seam_towns for pid in _cohorts_by_settlement(control)[srid]}
     _season(control)
-    assert all(control.persons[pid].body < full[pid] for srid in seam_towns for pid in ccohorts[srid])
+    assert control._subsistence_shortfall, "the control is not short: the assertion above cannot see the failure"
+    assert len(seam) >= 10 and all(control.persons[pid].body < full[pid] for pid in seam)

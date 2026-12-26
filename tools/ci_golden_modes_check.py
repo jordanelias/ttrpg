@@ -111,6 +111,9 @@ FIELD_PINS = {
     # digest-moving in all three modes. Shipped ON since MB-07r (with the pool scale recalibrated);
     # pinned at that default so an ambient '0' produces a named red, not a mystery mismatch.
     'MB_SUPPORT_RANK_CAP': '1',
+    # [ED-MB-0166] The pace of a unit giving ground. Read only while `Unit.yield_active`, but it moves
+    # where such a unit stands, so it is pinned at its shipped default like the rest of this dict.
+    'MB_YIELD_PACE': '0.7',
 }
 
 # [ED-MB-0053 / plan-v2 §4a, 2026-07-29] Renamed from ci_field_golden_check.py: this tool is the

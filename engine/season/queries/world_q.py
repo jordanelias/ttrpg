@@ -43,7 +43,7 @@ from ..data.requires import (SPELL_STEM,
 from ..data.rosters import (
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES, SUCCESSIONS,
     FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
-    DECLARED, GROWN_KINDS, INVESTED, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS,
+    DECLARED, GROWN_KINDS, INVESTED, LOST, DRAWN, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     BODY_FACTION, RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
     RECIPES, RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
@@ -2457,11 +2457,100 @@ def _larder_parts(w: World) -> tuple:
     want = season_term(w, "want")
     scaled = tuple(sorted((kind, math.floor(weight * want + 0.5)) for kind, weight in weights.items()))
     walk = w.fixtures.get("larder_walk")
-    # S-R04.c6.05 (ED-SE-0066, J1 option B): `home_seat` stops each ladder at the nearest seated rung above its home, so the module is handed which rungs are seated, and only then.
-    seated = tuple(sorted(seated_rungs(w))) if walk == "home_seat" else ()
+    # ED-SE-0098: under `through` a home's ladder ends at its own town, and what feeds the town from outside follows it. `first`, the control, reads the whole ancestry and nothing else.
+    beyond = []
+    if walk == "through":
+        reach, own = _beyond_towns(w), []
+        for home, ladder in ladders:
+            at = next((i for i, r in enumerate(ladder) if w.rungs[r].kind == HUNGER_KIND), None)
+            if at is None:                                       # a home in no town: its ancestry is all it has
+                own.append((home, ladder))
+                continue
+            own.append((home, ladder[:at + 1]))
+            lands = reach.get(ladder[at], ladder[at + 1:])         # a town the map does not hold has only the stores above it
+            if lands is None:                                    # the town itself is cut off, from the stores above it too
+                continue
+            beyond.append((home, lands))
+            for rid in beyond[-1][1]:
+                if rid not in seen:
+                    seen.add(rid)
+                    stores.append((rid, tuple((w.rungs[rid].stores or {}).items())))
+        ladders = own
     return (LarderInput(scaled, tuple(eaters), tuple(ladders), tuple(stores),
-                        walk, _larder_order(w, [e.pid for e in eaters if e.is_cohort]), seated),
+                        walk, _larder_order(w, [e.pid for e in eaters if e.is_cohort]), tuple(beyond)),
             tuple(chains))
+
+
+def _beyond_towns(w: World) -> dict:
+    """`{town rung: (rung, ...)}`: WHAT REACHES EACH TOWN FROM OUTSIDE BY ITSELF (ED-SE-0098): the towns the open roads of the settlement map lead to
+    (`data/geography.py::settlement_neighbours`), nearest first, then the lords' stores above it and above them. `None` for a town that is itself CUT OFF; a town the map does not hold is
+    absent. Nobody orders, carries or sells: a Query, and MATTER's debit is the only write. CUT OFF, by war [ASSUMPTION; Jordan to correct]: a field was fought or a siege pressed in its
+    territory this season or the last, or an army of another faction marched in and holds it (`troubles`' `occupation`). Nothing passes into, out of or through such a town, and a town gets nothing from or through land
+    whose holder its own is at war with, nor from a store only such factions' seats keep."""
+    near, rung_of = geo_data.settlement_neighbours(), {c: r for r, c in geo_data.settlement_by_rung(geo_data.geography()).items() if r in w.rungs}
+    fought = _war_territories(w, tuple(VERB_TABLE["march"].emits_at(band)[0] for band in (WON, LOST, DRAWN, INVESTED)))
+    taken = {t.place for t in troubles(w) if t.kind == "occupation" and t.closed is None} if any(e.kind == ARMY_ARRIVED_KIND for e in w.log) else set()
+    shut = {c for c, r in rung_of.items() if enclosing_territory(w, r) in fought or taken.intersection(ancestry(w, r))}
+    side: dict = {}
+    foes: dict = {}                # faction -> the factions it is at war with; nothing is asked where nobody is at war
+    keepers: dict = {}             # rung -> the factions whose seats sit there
+    if any(p.mood == WAR_MOOD for p in w.propositions.values()):
+        side = {c: holder_faction_of(w, r) for c, r in rung_of.items()}
+        parties = sorted(faction_props(w))
+        foes = {a: {b for b in parties if b != a and at_war(w, a, b)} for a in {s for s in side.values() if s is not None}}
+        for oid, o in w.offices.items():
+            keepers.setdefault(o.rung, set()).add(seat_faction(w, oid))
+    above = {r: [x for x in ancestry(w, r)[1:] if x in w.rungs] for r in rung_of.values()}
+    out: dict = {}
+    for start, rung in rung_of.items():
+        if start in shut:
+            out[rung] = None
+            continue
+        against = foes.get(side.get(start), frozenset())
+        found = [start]
+        for here in found:         # breadth first: `found` grows as it is read
+            found += [c for c in near.get(here, ()) if c in rung_of and c not in shut and c not in found and side.get(c) not in against]
+        towns = [rung_of[c] for c in found]
+        stores = (x for r in towns for x in above[r] if not (keepers.get(x) and keepers[x] <= against))
+        out[rung] = tuple(dict.fromkeys((*towns[1:], *stores)))
+    return out
+
+
+#: Why a town goes hungry, `hunger_cause`'s three answers: food it cannot be reached by, a harvest that failed, or more mouths than the land in reach feeds.
+HUNGER_CAUSE = "hunger_cause"          # the predicate `hunger.began` carries it under
+CUT_OFF, HARVEST_FAILED, TOO_MANY_MOUTHS = "cut off by war", "the harvest failed", "more mouths than food"
+
+
+def hunger_cause(w: World, rung_id: str, draw: dict, reach: Optional[dict] = None) -> Optional[str]:
+    """WHY THE TOWN `rung_id` IS HUNGRY under `draw`, or `None` where it is not (ED-SE-0098: the player can see which). Each answer must cover what is missing in the land that feeds it, of a kind
+    it is short of: `CUT_OFF` where the lords' stores and other towns' surplus over their own people's want that war keeps from it would (a town the map does not hold is never cut off); else
+    `HARVEST_FAILED` where what this season's failed harvests lost there would; else `TOO_MANY_MOUTHS`. `reach` is a caller's own `_beyond_towns`. [ASSUMPTION; Jordan to correct: the first that holds, in that order]"""
+    want, got = demanded(w, rung_id, draw), delivered(w, rung_id, draw)
+    short = {k for k in want if want[k] > got.get(k, 0)}
+    if not short:
+        return None
+    reach = _beyond_towns(w) if reach is None else reach
+    fed_by = {rung_id, *(reach.get(rung_id) or ())}
+    cells = [row for home, row in draw.values() if settlement_over(w, home) in fed_by]
+    missing = {k: sum(row[k][0] - row[k][1] for row in cells if k in row) for k in short}
+    if rung_id in reach:
+        kept = dict.fromkeys(short, 0)
+        for r in {x for t in reach for x in ancestry(w, t) if x in w.rungs} - fed_by:
+            need = demanded(w, r, draw) if r in reach else {}
+            for k in short:
+                kept[k] += max(0, (w.rungs[r].stores or {}).get(k, 0) - need.get(k, 0))
+        if any(kept[k] >= missing[k] for k in short):
+            return CUT_OFF
+    failed, hands, scale = DEGREE_LABEL[Degree.FAILURE], dict(labour_ratios(w)), w.fixtures.get("condition_scale")
+    lost: dict = {}
+    for s in w.sites.values():
+        ground = enclosing_territory(w, s.rung) if s.rung in fed_by else None
+        if ground is None or season_band_of(w, ground) != failed:
+            continue
+        for k, base in (SITE_YIELD.get(s.kind) or {}).items():
+            if k in GROWN_KINDS:
+                lost[k] = lost.get(k, 0) + base * max(0, s.condition) / scale * hands.get(s.rung, 1) * max(0.0, 1 - season_factor_of(w, ground))
+    return HARVEST_FAILED if any(lost.get(k, 0) >= missing[k] for k in short) else TOO_MANY_MOUTHS
 
 
 def _larder_order(w: World, cohort_pids: list) -> tuple:
@@ -2611,7 +2700,7 @@ def demanded(w: World, rung_id: str, draw: Optional[dict] = None) -> dict:
 
 def delivered(w: World, rung_id: str, draw: Optional[dict] = None) -> dict:
     """`{kind: units}`: WHAT THE LARDER LADDER DELIVERS AGAINST `demanded(w, rung_id)`. It is the sum
-    of the same eaters' `take`, from whichever larder at or above their home the walk found. So
+    of the same eaters' `take`, from whichever larder the walk found. So
     `demanded - delivered`, per kind, is exactly the unmet subsistence of the people under the rung.
     That is the shortfall. Plan position `19d`, G3's second Query.
 
@@ -3056,9 +3145,7 @@ def has_room(w: World, person: str, dest: str, residence: Optional[dict] = None)
 
 
 # THE RUNG KIND `hunger` IS DEFINED FOR, and its bands: `rosters.yaml: hunger_bands` is the one owner, most
-# severe first. `starving` is `unmet > 0` and `fed` is "under no floor"; the members between them are the FLOOR
-# bands, in the order `Fixtures.hunger_band_floors` lists their floors (the first floor is the first floor
-# band's). `fed` and `empty` are read BY NAME, not by position (B12b.37): the floor bands are the members between the first and `fed`.
+# severe first: `starving` is `unmet > 0`. `fed` and `empty` are read BY NAME, not by position (B12b.37).
 # Refused at import if the roster stops carrying the kind (`witness.SEAT_CHANNEL`'s shape).
 HUNGER_KIND = "settlement"
 HUNGER_FED, HUNGER_EMPTY = "fed", "empty"
@@ -3066,7 +3153,6 @@ for _band in (HUNGER_FED, HUNGER_EMPTY):
     require_member(_band, HUNGER_BANDS, f"hunger band {_band!r} is not a `HUNGER_BANDS` member", "rosters.yaml -- hunger_bands",
                    law="`hunger` names `fed` and `empty` by name; a roster without either cannot read a settlement's band")
 HUNGER_STARVING = HUNGER_BANDS[0]
-HUNGER_FLOOR_BANDS = tuple(HUNGER_BANDS[1:HUNGER_BANDS.index(HUNGER_FED)])
 require_member(HUNGER_KIND, RUNG_KINDS,
                f"rung kind {HUNGER_KIND!r} is not a `RUNG_KINDS` member",
                "rosters.yaml -- rung_kinds",
@@ -3098,56 +3184,37 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
         `cover` Record kind of `conceal`; likewise the band `lean` is not `person_q`'s pursuit `lean`);
         `Fraction(0)` when D = 0. A `Fraction` and not `density`'s
         `(A, D)` pair, because the pair cannot say "0" for D = 0; no float.
-      * `band`: `"starving"` if `unmet > 0`; else the first of `HUNGER_FLOOR_BANDS` whose floor in
-        `Fixtures.hunger_band_floors` the stores fall under, `A < floor * D` in whole numbers; else `"fed"`
-        (also when D = 0 and a cohort resides under S); `"empty"` when D = 0 and NO cohort resides under S
-        (`residence_of`: no one lives there to be fed). `()` is THE CONTROL: no floor band exists, so only
-        `"starving"`, `"fed"` or `"empty"`. A
-        floor list that is not whole, non-negative and ascending, or longer than `HUNGER_FLOOR_BANDS`,
-        RAISES `Forbidden` (the sweep arm would otherwise mislabel a band).
+      * `band`: `"starving"` if `unmet > 0`; `"empty"` when D = 0 and NO cohort resides under S (`residence_of`: no one lives
+        there to be fed); else `"fed"`. A TOWN IS FED OR IT IS NOT (ED-SE-0097): how thin its own stock is names no band, because
+        it eats what reaches it (`_beyond_towns`), not only what it holds.
 
     ⚠ A DERIVED QUERY, OWNED BY NOBODY (T-a): it writes no World store and appends no Event, and reuses
     `demanded` and `delivered`, so the band cannot disagree with the draw that runs (§8). THE LOOP READS IT
     THROUGH `body_hazard` and `spell_terms` (R04.c2d B37.02, one call per person, each with its own `subsistence_draw`) and, once a season per settlement, `loop/matter.py::_hardship_crossings` (v17 HARDSHIP/1) and its growth block (FEED/1). ID-13 (a Query nobody calls) WAS WAIVED: REM-51, its first game caller, is CUT (AM-A-03), so its
     other reader is `harness/populated.py::census` until CP-T10-05's `illness_by_hunger` lands (CP-T10-03 reads
     its `cover` in a falsifier; CP-T08-06's `unrest` shares this band method, AM-E-17, and does not call it),
-    and `tests/test_hunger.py` is what catches a wrong band. The floors are an injected, swept assumption
-    (`H-242`); the band names are `rosters.yaml: hunger_bands`.
+    and `tests/test_hunger.py` is what catches a wrong band. The band names are `rosters.yaml: hunger_bands`.
 
-    ⚠ THREE LIMITS, stated and not fixed:
+    ⚠ TWO LIMITS OF `cover`, which no band reads:
       * A COUNTS STORES THE EATERS NEVER DRAW. Eaters draw at S and ABOVE (the walk is `ancestry(home)`,
         upward from a cohort's home to the first id that is not a rung, taking from the first rung that holds
         any: `_larder_parts`, `larder_input`), while hearths and communities sit BENEATH S (in the default
         `boot/realm.py::build_realm`, `guards=False`, every cohort is homed AT a settlement; `guards=True` posts guard
         cohorts where their principals stand), and A sums `_subtree`. So a store under S on no cohort's
         ladder is counted though never drawn, and one ABOVE S, which a draw does reach, is not counted.
-        `unmet` (the draw itself) is exact; `cover` and the floor bands inherit the mismatch.
+        `unmet` (the draw itself) is exact; `cover` inherits the mismatch.
       * A and D sum UNLIKE kinds, as the plan's `Σ_k` does, while the draw substitutes none
         (`settlements.larder_draw` walks kind by kind). A surplus of one eaten kind can lift `cover` over a
         floor another kind sits under: grain 20 and salt 1000 against a want of grain 20 and salt 10 read
-        `fed` at cover 34. `unmet` is per kind, so the mask hides `hungry` or
-        `lean`, never `starving`.
-      * Read with no draw at a first floor of 1 (the shipped arm), `hungry` is reachable only through a take
-        from ABOVE S: every unit the draw takes at S or beneath is in A, so `unmet == 0` gives `A >= D`. A
-        settlement with no cohort residing under it reads `empty`, not `fed` (B12b.37); D = 0 with a
-        cohort residing there still reads `fed`. (`demanded` walks `contain`, the band's `empty` test walks
-        `reside`: a cohort standing in a town it does not live in feeds there and does not populate it.)"""
+        `fed` at cover 34; `unmet` is per kind, so it never hides `starving`.
+    A settlement with no cohort residing under it reads `empty`, not `fed` (B12b.37); D = 0 with a cohort residing there still reads `fed`. (`demanded` walks `contain`,
+    the band's `empty` test walks `reside`: a cohort standing in a town it does not live in feeds there and does not populate it.)"""
     TRACE.query("hunger", "resolver")
     rung = w.rungs.get(rung_id)
     if rung is None or rung.kind != HUNGER_KIND:
         raise InstrumentDefect(
             f"`hunger` asked of {rung_id!r}, " + ("not a rung" if rung is None else
             f"a {rung.kind!r} rung, not a {HUNGER_KIND!r} (defined for that kind only)"))
-    floors = tuple(w.fixtures.get("hunger_band_floors"))
-    if (len(floors) > len(HUNGER_FLOOR_BANDS)
-            or any(isinstance(f, bool) or not isinstance(f, int) or f < 0 for f in floors)
-            or list(floors) != sorted(floors)):
-        raise Forbidden(
-            f"fixture hunger_band_floors is {floors!r}", "REM-50",
-            needs=f"at most {len(HUNGER_FLOOR_BANDS)} whole, non-negative, ascending seasons "
-                  f"(one floor per band of {HUNGER_FLOOR_BANDS}; H-242's sweep is () / (1, 2) / (2, 4))",
-            law="a band is the first floor the stores fall under; an unsorted or fractional floor "
-                "list labels the wrong band")
     if draw is None:        # one walk of the ladder, not one in `demanded` and another in `delivered`
         draw = subsistence_draw(w)
     need = demanded(w, rung_id, draw)
@@ -3160,7 +3227,7 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
     elif D == 0 and not _cohort_resides_under(w, rung_id):
         band = HUNGER_EMPTY
     else:
-        band = next((name for name, floor in zip(HUNGER_FLOOR_BANDS, floors) if A < floor * D), HUNGER_FED)
+        band = HUNGER_FED
     return band, (Fraction(A, D) if D else Fraction(0)), unmet
 
 
@@ -4253,15 +4320,16 @@ def _last_journey(w: World, pid: str) -> Optional[tuple]:
     return (left[-1].object, arrived.object) if left else None
 
 
-def _war_territories(w: World) -> frozenset:
-    """THE TERRITORIES A FIELD WAS FOUGHT IN THIS TICK OR THE LAST: the territory enclosing where each `ROAD_WAR_KINDS` Event was placed (`event_place`).
+def _war_territories(w: World, kinds: tuple = ROAD_WAR_KINDS) -> frozenset:
+    """THE TERRITORIES A FIELD WAS FOUGHT IN THIS TICK OR THE LAST: the territory enclosing where each Event of `kinds` was placed (`event_place`).
     `w.log` is monotone in `emitted_at`, so the walk stops at the first Event older than the tick before this one."""
     out = set()
     for e in reversed(w.log):
         if e.emitted_at < w.tick - 1:
             break
-        if e.kind in ROAD_WAR_KINDS:
-            territory = enclosing_territory(w, event_place(w, e))
+        if e.kind in kinds:
+            act = causing_act(w, e)          # a march's field is where it marched ON (its `subject`), and `event_place` answers where the marcher stands
+            territory = enclosing_territory(w, subject_of(act) if act is not None and act.verb == "march" else event_place(w, e))
             if territory is not None:
                 out.add(territory)
     return frozenset(out)
@@ -4518,14 +4586,8 @@ def treasury_above(w: World, rung_id: str) -> Optional[str]:
     owner of *whose treasury relieves this place*; read-only; traces as a resolver. `ancestry` includes `rung_id` itself, so `[1:]` is
     "strictly above". A stock held at a rung no Office names has no keeper (`loop/effects_governance.py`: the treasury is the seat's rung)."""
     TRACE.query("treasury_above", "resolver")
-    seated = seated_rungs(w)
+    seated = {o.rung for o in w.offices.values() if o.rung is not None}
     return next((r for r in ancestry(w, rung_id)[1:] if r in seated), None)
-
-
-def seated_rungs(w: World) -> frozenset:
-    """S-R04.c6.05: the rungs at which some Office sits. The one reading of *a seated rung*: `treasury_above` takes the nearest above a place, and `larder_input`
-    hands the set to the `home_seat` walk, which stops there. A read, traces nothing."""
-    return frozenset(o.rung for o in w.offices.values() if o.rung is not None)
 
 
 def faction_of(w: World, subject: str) -> Optional[str]:
@@ -7063,7 +7125,7 @@ def requisitionable(w: World, rung_id: str, stores: Optional[dict] = None) -> bo
     correct]): it holds a positive amount of the matter a computed requisition carries, and at least
     that amount -- `held > 0 and held >= amount`, the kind and amount the fixtures' (`default_store_kind`,
     `default_transfer_amount`, H-121 / H-94), which is what `decision/options.py::_derive_operand` puts on
-    a classed `requisition` whose asker's news shows no coming need at the taking rung (FEED/1; with one, it asks that, capped at the stock he believes). THE ONE OWNER OF THE STOCKED TEST: `larders_in_purview` asks it of every named
+    a classed `requisition` whose asker holds no shortfall claim about the taking rung (v17 OFFER/1; with one, it asks the shortfall, capped at the stock he believes). THE ONE OWNER OF THE STOCKED TEST: `larders_in_purview` asks it of every named
     rung, and `loop/matter.py`'s stock report asks it before and after MATTER's writes to a rung, so the
     larder a seat is offered and the crossing that tells the seat of it are one predicate.
     `stores` is the rung's stores to read, by default its own (`Rung.stores`); MATTER passes the level its
@@ -7136,7 +7198,7 @@ def larders_in_purview(w: World, p: Person, named: Optional[frozenset] = None) -
     the World's level, `purview_reaches` still asked. `questions_for` carries `added` as the question's own occasion (`need:<first>` where his ledger raised none), so the offer needs no claim to form on.
     ⚠ THE STAMP'S AMOUNT AND KIND are the fixtures' (`default_store_kind`, `default_transfer_amount`, H-94 /
     H-121): a claim the question is about does not re-aim `requisition`'s classed referent. The ACT's kind is the same; its amount is the taking rung's coming
-    need where his news shows one (FEED/1, `_derive_operand`), capped at the stock he believes, else the fixtures'. ⚠ PURVIEW IS ASKED LAST, only of a
+    shortfall where he holds a claim of one (`_derive_operand`), capped at the stock he believes, else the fixtures'. ⚠ PURVIEW IS ASKED LAST, only of a
     named, stocked rung: `purview_reaches` walks `w.tenures` for its oblige clause when the seat's own
     ground does not reach (the gate's walk, not a new one here). `()` for a person granted no such
     act, which is nearly everyone, so nothing else is read for him. REVERT: drop the term in

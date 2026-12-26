@@ -204,7 +204,9 @@ def test_a_sides_marshalled_fall_back_reaches_each_army_unit_with_no_order_of_it
 
 def test_a_marshalled_fall_back_changes_a_field_on_either_side():
     """v17 ARMY/3, the card's own falsifier: the same field at the same seed ends differently with a side's fall-back point at nine tenths and with no order, the attacker's and the defender's. THE
-    FALSIFIER: a fall-back set below the 15-30% losses a unit breaks at is never reached, and the two outcomes are one."""
+    FALSIFIER: a fall-back set below the 15-30% losses a unit breaks at is never reached, and the two outcomes are one.
+
+    THE DEFENDER'S CASE is staged at half strength, so that it is the side losing: at full strength it wins before a unit of it has lost the tenth that sends it back (ED-MB-0166)."""
     from dataclasses import replace
     from engine.dice_engine import draw
     from engine.season.harness import field_scene as FS
@@ -219,5 +221,12 @@ def test_a_marshalled_fall_back_changes_a_field_on_either_side():
         o = fn(i, draw.seeded(draw.H2("vm_mil_d", s)))
         return (o.ended, o.ticks, o.attacker, o.defender)
 
-    for label, orders in (("attacker", (FieldOrder("0.9"), None)), ("defender", (None, FieldOrder("0.9")))):
+    def defender_at(i, share):                         # the same field with the defending army's units cut to `share` of their men
+        attacker, defender = i.orders_of_battle
+        cut = replace(defender, units=tuple(replace(u, troops=u.troops * share) for u in defender.units), drawn=tuple((n, c, t * share) for n, c, t in defender.drawn))
+        return replace(i, orders_of_battle=(attacker, cut))
+
+    full = inp
+    for label, orders, share in (("attacker", (FieldOrder("0.9"), None), 1.0), ("defender", (None, FieldOrder("0.9")), 0.5)):
+        inp = defender_at(full, share)
         assert any(ending(replace(inp, orders=orders), s) != ending(inp, s) for s in range(3)), label
