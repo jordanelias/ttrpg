@@ -46,7 +46,8 @@ from ..loop.driver import mint_token
 from ..state.ids import ROOT
 
 
-def test_a_bare_call_with_no_write_open_raises_and_mutates_nothing():
+def test_a_bare_remove_person_is_refused_and_the_real_callers_write_succeeds():
+    """The second half is the control arm: `loop/matter.py`'s own shape (`w.write(..., apply=lambda: ...)`)."""
     w = tiny_world()
     victim_edges = [t for t in w.tenures if (t.subject == "p_high" or t.object == "p_high")
                     and t.live]
@@ -58,11 +59,7 @@ def test_a_bare_call_with_no_write_open_raises_and_mutates_nothing():
 
     assert "p_high" in w.persons, "the refused call removed the person anyway"
     assert all(t.live for t in victim_edges), "the refused call closed an edge anyway"
-
-
-def test_the_same_call_wrapped_in_the_real_callers_own_pattern_still_succeeds():
-    """The control arm: `loop/matter.py`'s own shape (`w.write(..., apply=lambda: ...)`), not a
-    new one invented for this test."""
+    # The same call wrapped in the real caller's own pattern, on a fresh world.
     w = tiny_world()
     w.step = Step.MATTER
     victim_edges = [t for t in w.tenures if (t.subject == "p_high" or t.object == "p_high")
@@ -78,12 +75,9 @@ def test_the_same_call_wrapped_in_the_real_callers_own_pattern_still_succeeds():
     assert all(not t.live for t in victim_edges), "a live edge survived the death"
 
 
-def test_a_bare_call_after_a_prior_successful_write_still_raises():
-    """The realistic case: this is NOT a pristine world. One legitimate write has already
-    succeeded, and the gate must have closed again -- not stayed open from that write -- or a
-    later bare call would wrongly slip through. Uses a DIFFERENT victim (`p_other`) than the one
-    the prior write removed, so this call is genuinely unrelated to it, not a second write on the
-    same closure."""
+def test_the_gate_closes_again_after_a_write_that_succeeds_or_raises():
+    """NOT a pristine world: after one legitimate write, and after a write whose S33 check (a declared emission with no `subject=`) raises
+    `Forbidden` from deep in `write()`'s own tail, a later bare call on an unrelated victim (`p_other`) must still be refused."""
     w = tiny_world()
     w.step = Step.MATTER
     w.write("Tenure", mint_token(w, WriteClass.MATTER), lambda: w.remove_person("p_high"),
@@ -99,16 +93,7 @@ def test_a_bare_call_after_a_prior_successful_write_still_raises():
         w.remove_person("p_other")
 
     assert "p_other" in w.persons, "the refused call removed the person anyway"
-
-
-def test_a_write_that_raises_from_its_own_tail_still_closes_the_gate():
-    """The mid-write exception case: the mutation succeeds, and THEN the S33 check (a declared
-    emission with no `subject=`) raises `Forbidden` from deep in `write()`'s own tail -- before any
-    mint on this path, since S33 guards the `Event`/`gate.mint(...)` block that would otherwise
-    follow it -- an exit that existed before this position and that the first, hand-written
-    `close()` fix never touched. If the window leaked open here, this test could not tell it apart
-    from a correctly-closed one just by checking `is_open` once; the second bare call on an
-    unrelated victim is what actually proves it."""
+    # The mid-write exception case: the mutation succeeds, and THEN S33 raises.
     w = tiny_world()
     w.step = Step.MATTER
 

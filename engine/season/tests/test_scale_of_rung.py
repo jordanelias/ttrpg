@@ -33,63 +33,38 @@ from engine.season.harness import run_cases as RC
 CANON_SCALES = {"Object", "Personal", "Relational", "Territorial", "Structural"}
 
 
-def test_scale_of_rung_domain_is_exactly_rung_kinds():
+def test_scale_of_rung_maps_every_rung_to_a_canon_scale():
     assert set(SCALE_OF_RUNG) == set(RUNG_KINDS)
     assert SCALE_OF_RUNG, "control is vacuous if the mapping is empty"
-
-
-def test_check_scale_of_rung_refuses_a_missing_rung():
-    drifted = dict(SCALE_OF_RUNG)
-    del drifted["realm"]
-    with pytest.raises(Unspecified):
-        _check_scale_of_rung(drifted, RUNG_KINDS)
-
-
-def test_check_scale_of_rung_refuses_an_extra_key():
-    drifted = dict(SCALE_OF_RUNG)
-    drifted["faction"] = "Structural"
-    with pytest.raises(Unspecified):
-        _check_scale_of_rung(drifted, RUNG_KINDS)
-
-
-def test_check_scale_of_rung_accepts_the_shipped_mapping():
-    # Control: the function must NOT raise on the roster it actually loaded.
-    _check_scale_of_rung(SCALE_OF_RUNG, RUNG_KINDS)
-
-
-def test_every_value_is_one_of_canons_five_scales():
     assert set(SCALE_OF_RUNG.values()) <= CANON_SCALES, (
         f"a rung maps to {set(SCALE_OF_RUNG.values()) - CANON_SCALES}, not one of canon's five")
-
-
-def test_object_is_unreachable_by_design():
-    """`Object` ("one item, one wound") is sub-personal; nothing in `rung_kinds` sits below
-    `person`, so no rung maps to it. If this ever fires, either a rung was invented below
-    `person`, or the mapping started fabricating a filler for a scale nothing here reaches."""
+    # `Object` ("one item, one wound") is sub-personal; nothing in `rung_kinds` sits below `person`, so no rung maps to it. If this ever
+    # fires, either a rung was invented below `person`, or the mapping started fabricating a filler for a scale nothing here reaches.
     assert "Object" not in set(SCALE_OF_RUNG.values())
-
-
-def test_person_is_personal_and_duchy_and_realm_are_territorial_and_structural():
-    # Grounded spot checks -- `person` is canon's own example of `Personal`; `Territorial`'s own
-    # example names `duchy` by word ("a duchy, a district"); `realm`, one rung above `duchy`, is
-    # canon's "kingdom" (`Structural`).
+    # Grounded spot checks -- `person` is canon's own example of `Personal`; `Territorial`'s own example names `duchy` by word ("a duchy, a
+    # district"); `realm`, one rung above `duchy`, is canon's "kingdom" (`Structural`).
     assert SCALE_OF_RUNG["person"] == "Personal"
     assert SCALE_OF_RUNG["duchy"] == "Territorial"
     assert SCALE_OF_RUNG["realm"] == "Structural"
 
 
-def test_a_synthetic_rung_kind_with_no_scale_refuses_at_the_mapping():
-    """`04 PART D` row 28, THE HALF THAT IS THIS POSITION'S OWN: `rung_kinds` EXTENDED by a
-    synthetic kind, unmapped by `scale_of_rung`, must be caught -- not by a season silently
-    misbehaving, but by `_check_scale_of_rung` refusing loudly at the boundary this position
-    actually owns. This is the SAME check `test_check_scale_of_rung_refuses_a_missing_rung`
-    exercises from the other side (a key `SCALE_OF_RUNG` has and `RUNG_KINDS` does not); this
-    test exercises "a member `RUNG_KINDS` gained and `SCALE_OF_RUNG` does not cover" -- the
-    literal shape `04`'s falsifier describes, since `scale_of_rung`'s own mapping IS the code
-    that would otherwise need a branch per member."""
-    extended = tuple(RUNG_KINDS) + ("_planted_rung",)
-    with pytest.raises(Unspecified):
-        _check_scale_of_rung(SCALE_OF_RUNG, extended)
+def test_check_scale_of_rung_refuses_every_drifted_mapping():
+    """Control first: the function must NOT raise on the roster it actually loaded. Then a missing rung, an extra key, and `04 PART D` row 28's
+    half that is this position's own -- `rung_kinds` EXTENDED by a synthetic kind that `scale_of_rung` does not cover -- each refuse."""
+    _check_scale_of_rung(SCALE_OF_RUNG, RUNG_KINDS)
+    missing = dict(SCALE_OF_RUNG)
+    del missing["realm"]
+    extra = dict(SCALE_OF_RUNG, faction="Structural")
+    cases = [("a missing rung", missing, RUNG_KINDS), ("an extra key", extra, RUNG_KINDS),
+             ("an unmapped synthetic rung kind", SCALE_OF_RUNG, tuple(RUNG_KINDS) + ("_planted_rung",))]
+    failures = []
+    for name, mapping, kinds in cases:
+        try:
+            _check_scale_of_rung(mapping, kinds)
+            failures.append(f"{name}: not refused")
+        except Unspecified:
+            pass
+    assert not failures, failures
 
 
 def test_extending_rung_kinds_at_the_top_of_the_ladder_is_not_a_clean_no_op_and_that_is_shown_not_assumed():

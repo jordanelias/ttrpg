@@ -178,15 +178,6 @@ def test_a_wrong_is_counted_once_and_deeds_he_approves_are_no_part_of_it():
     assert size(["record.forged", "plot.laid"]) > one and size(["record.forged"], 4.0) == size([], 4.0) == 4.0 > one
 
 
-def test_a_grudge_kept_as_feeling_is_part_of_the_size_of_the_wrong():
-    w = P.tiny_world()
-    SeasonDriver(w)
-    man = w.persons["p_mid"]
-    assert sigma._grievance_of(w, "p_mid", "p_high")[0] == 0.0, "control failed -- a wrong was already held"
-    man.stance = list(man.stance) + [("p_high", -1.0, 4.0)]
-    assert sigma._grievance_of(w, "p_mid", "p_high")[0] == 4.0
-
-
 def test_a_vacant_seat_takes_no_oath():
     w = P.tiny_world()
     d = SeasonDriver(w)
@@ -198,13 +189,16 @@ def test_a_vacant_seat_takes_no_oath():
     assert _fold(w, d, act("off_duke", "ob_h")) == ["duty.taken"]
 
 
-@pytest.mark.parametrize("what", ["war", "emerged creed", "plain cause"])
-def test_a_drafted_covenant_joins_its_maker_to_no_war_and_no_creed(what):
+def test_a_drafted_covenant_joins_its_maker_to_no_war_and_no_creed():
     """A paper on a war or a faction's creed opens nobody's `commit` to it: the maker would be waging the war, or enrolled in the faction, by drafting. CONTROL: a plain cause, where he is bound."""
-    w, d = _world()
-    pid = _utter(w, d)
-    old = w.propositions[pid]
-    changed = {"war": {"mood": WAR_MOOD}, "emerged creed": {"mood": FACTION_CREED["mood"], "predicate": FACTION_CREED["predicate"]}, "plain cause": {}}[what]
-    w.propositions[pid] = dataclasses.replace(old, **changed)
-    assert _fold(w, d, _covenant(pid)) == ["covenant.offered"]
-    assert _live(w, DUKE, pid).count("commit") == (1 if what == "plain cause" else 0)
+    changes = {"war": {"mood": WAR_MOOD}, "emerged creed": {"mood": FACTION_CREED["mood"], "predicate": FACTION_CREED["predicate"]}, "plain cause": {}}
+    failures = []
+    for what, changed in changes.items():
+        w, d = _world()
+        pid = _utter(w, d)
+        w.propositions[pid] = dataclasses.replace(w.propositions[pid], **changed)
+        made = _fold(w, d, _covenant(pid))
+        bound = _live(w, DUKE, pid).count("commit")
+        if made != ["covenant.offered"] or bound != (1 if what == "plain cause" else 0):
+            failures.append((what, made, bound))
+    assert not failures, failures

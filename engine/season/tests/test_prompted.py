@@ -6,8 +6,6 @@ names an Event the act's own Events come before.
 """
 from types import SimpleNamespace
 
-import pytest
-
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.data.rosters import OCCASION_ANSWERS, RESTRAINT_KINDS
 from engine.season.decision.choose import occasion_of
@@ -47,18 +45,20 @@ def _fold_one(w, d, act):
     return d.resolve(mint_token(w, WriteClass.ACTS), [act], 2)
 
 
-@pytest.mark.parametrize("kind, classes", [
-    ("dispensation.issued", (("rec_order", "Record"),)),
-    ("order.given", (("rec_order", "Record"), ("rec_order", "Record.dispensation")))])      # a `dispatch`'s writ
-def test_an_answer_to_an_order_names_the_order(kind, classes):
-    w0 = P.tiny_world()
-    order = _opening(w0, "ev_order", kind, "rec_order")
-    origin, dep = _unrelated(w0)
-    q = Question("q", "claim_landed", (), "claim_other", classes=classes, occasions=(("rec_order", "writ"),))
-    w, d = _world(w0, q, origin, dep, order)
-    a = Act(id="a_comply", actor=ACTOR, verb="comply", payload={"subject": "rec_order"}, scene=SCENE)
-    out = _fold_one(w, d, a)
-    assert out and prompt_of(w, a) == order.id, (prompt_of(w, a), [e.causes for e in out])
+def test_an_answer_to_an_order_names_the_order():
+    failures = []
+    for kind, classes in (("dispensation.issued", (("rec_order", "Record"),)),
+                          ("order.given", (("rec_order", "Record"), ("rec_order", "Record.dispensation")))):      # a `dispatch`'s writ
+        w0 = P.tiny_world()
+        order = _opening(w0, "ev_order", kind, "rec_order")
+        origin, dep = _unrelated(w0)
+        q = Question("q", "claim_landed", (), "claim_other", classes=classes, occasions=(("rec_order", "writ"),))
+        w, d = _world(w0, q, origin, dep, order)
+        a = Act(id="a_comply", actor=ACTOR, verb="comply", payload={"subject": "rec_order"}, scene=SCENE)
+        out = _fold_one(w, d, a)
+        if not (out and prompt_of(w, a) == order.id):
+            failures.append((kind, prompt_of(w, a), [e.causes for e in out]))
+    assert not failures, failures
 
 
 def test_an_answer_named_by_another_operand_than_the_subject_names_the_opening_not_the_question(monkeypatch):
@@ -94,19 +94,21 @@ def test_a_thing_with_no_opening_event_prompts_nothing():
     assert all(e.causes == [a.id] for e in out), [e.causes for e in out]
 
 
-@pytest.mark.parametrize("first", [True, False])
-@pytest.mark.parametrize("beside", ["Wounded", "Person"])
-def test_a_class_the_act_does_not_form_on_prompts_nothing(beside, first):
+def test_a_class_the_act_does_not_form_on_prompts_nothing():
     """One man carried as `Disputant` and as something a wound opens, whichever is stamped first: a `challenge` answers his quarrel, not his wound."""
-    w0 = P.tiny_world()
-    wound = _opening(w0, "ev_wound", "body.changed", "p_mid")
-    origin, dep = _unrelated(w0)
-    q = Question("q", "claim_landed", (), "claim_other", classes=(("p_mid", beside), ("p_mid", "Disputant"))[::1 if first else -1])
-    w, d = _world(w0, q, origin, dep, wound)
-    a = Act(id="a_call", actor=ACTOR, verb="challenge", payload={"subject": "p_mid"}, scene=SCENE)
-    out = _fold_one(w, d, a)
-    assert out and prompt_of(w, a) is None, (prompt_of(w, a), [e.causes for e in out])
-    assert all(wound.id not in e.causes for e in out), [e.causes for e in out]
+    failures = []
+    for beside in ("Wounded", "Person"):
+        for first in (True, False):
+            w0 = P.tiny_world()
+            wound = _opening(w0, "ev_wound", "body.changed", "p_mid")
+            origin, dep = _unrelated(w0)
+            q = Question("q", "claim_landed", (), "claim_other", classes=(("p_mid", beside), ("p_mid", "Disputant"))[::1 if first else -1])
+            w, d = _world(w0, q, origin, dep, wound)
+            a = Act(id="a_call", actor=ACTOR, verb="challenge", payload={"subject": "p_mid"}, scene=SCENE)
+            out = _fold_one(w, d, a)
+            if not (out and prompt_of(w, a) is None and all(wound.id not in e.causes for e in out)):
+                failures.append((beside, first, prompt_of(w, a), [e.causes for e in out]))
+    assert not failures, failures
 
 
 def test_a_vacancy_is_opened_by_the_dismissal_that_made_it_and_not_by_an_older_death():
@@ -127,21 +129,24 @@ def test_a_vacancy_is_opened_by_the_dismissal_that_made_it_and_not_by_an_older_d
     assert out and prompt_of(w, oath) is None, "an oath to the seat was laid to the fall of a man who held it once"
 
 
-@pytest.mark.parametrize("verb, cls, thing, earlier, later", [
-    ("restore", "Worn", "site_seam", ("site.ravaged", "site_seam"), ("condition.worn", "site_seam")),
-    ("interrogate", "Detainee", "p_mid", ("person.captured", "t_old_custody"), ("arrest.made", "t_custody")),
-    ("interrogate", "Detainee", "p_mid", ("arrest.made", "t_old_custody"), ("matter.determined", "t_custody"))])
-def test_the_opening_is_the_latest_thing_that_opened_it(verb, cls, thing, earlier, later):
+def test_the_opening_is_the_latest_thing_that_opened_it():
     """A ravage long mended is not what wore the site this season, nor a capture he was freed from what holds the man now; a custody is named by its edge."""
-    w0 = P.tiny_world()
-    for tid in ("t_old_custody", "t_custody"):
-        w0.add_tenure(Tenure(tid, "p_mid", "off_duke", "detain", since=0))
-    old, new = _opening(w0, "ev_old", *earlier), _opening(w0, "ev_new", *later)
-    origin, dep = _unrelated(w0)
-    w, d = _world(w0, Question("q", "claim_landed", (), "claim_other", classes=((thing, cls),)), origin, dep, old, new)
-    a = Act(id="a_latest", actor=ACTOR, verb=verb, payload={"subject": thing}, scene=SCENE)
-    out = _fold_one(w, d, a)
-    assert out and prompt_of(w, a) == new.id, (prompt_of(w, a), [e.causes for e in out])
+    failures = []
+    for verb, cls, thing, earlier, later in (
+            ("restore", "Worn", "site_seam", ("site.ravaged", "site_seam"), ("condition.worn", "site_seam")),
+            ("interrogate", "Detainee", "p_mid", ("person.captured", "t_old_custody"), ("arrest.made", "t_custody")),
+            ("interrogate", "Detainee", "p_mid", ("arrest.made", "t_old_custody"), ("matter.determined", "t_custody"))):
+        w0 = P.tiny_world()
+        for tid in ("t_old_custody", "t_custody"):
+            w0.add_tenure(Tenure(tid, "p_mid", "off_duke", "detain", since=0))
+        old, new = _opening(w0, "ev_old", *earlier), _opening(w0, "ev_new", *later)
+        origin, dep = _unrelated(w0)
+        w, d = _world(w0, Question("q", "claim_landed", (), "claim_other", classes=((thing, cls),)), origin, dep, old, new)
+        a = Act(id="a_latest", actor=ACTOR, verb=verb, payload={"subject": thing}, scene=SCENE)
+        out = _fold_one(w, d, a)
+        if not (out and prompt_of(w, a) == new.id):
+            failures.append((verb, earlier, later, prompt_of(w, a), [e.causes for e in out]))
+    assert not failures, failures
 
 
 def test_a_standing_want_prompts_nothing_and_an_unfolded_act_has_none():

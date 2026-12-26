@@ -35,24 +35,17 @@ def _on_land_of(w, judge, faction):
     return next(p for p in sorted(w.persons) if p != judge and homes.get(p) is not None and world_q.holder_faction_of(w, homes.get(p)) == want)
 
 
-@pytest.mark.parametrize("faction", ADMITTED)
-def test_the_church_bench_reaches_admitted_land(realm, faction):
+def test_the_church_bench_reaches_admitted_land_and_no_barred_land(realm):
     w, judge = realm
-    accused = _on_land_of(w, judge, faction)
-    place = world_q.place_of(w, accused)
-    assert G.may_determine(w, judge, SEAT, accused)
-    assert judge in world_q.judging_set(w, place, accused)
-    assert G.scope_reaches(w, w.offices[SEAT], place, accused)
-
-
-@pytest.mark.parametrize("faction", BARRED)
-def test_the_church_bench_does_not_reach_barred_land(realm, faction):
-    w, judge = realm
-    accused = _on_land_of(w, judge, faction)
-    place = world_q.place_of(w, accused)
-    assert not G.may_determine(w, judge, SEAT, accused)
-    assert judge not in world_q.judging_set(w, place, accused)
-    assert not G.scope_reaches(w, w.offices[SEAT], place, accused)
+    failures = []
+    for faction in ADMITTED + BARRED:
+        want = faction in ADMITTED
+        accused = _on_land_of(w, judge, faction)
+        place = world_q.place_of(w, accused)
+        got = (G.may_determine(w, judge, SEAT, accused), judge in world_q.judging_set(w, place, accused), G.scope_reaches(w, w.offices[SEAT], place, accused))
+        if got != (want,) * 3:
+            failures.append((faction, "may_determine, judging_set, scope_reaches", got, want))
+    assert not failures, failures
 
 
 @pytest.mark.parametrize("faction,event", [("Hafenmark", "case.unauthorized"), ("Church of Solmund", "case.opened")])
@@ -85,25 +78,22 @@ def test_land_nobody_holds_is_not_reached():
     assert G.purview_reaches(w, seat, world_q.place_of(w, PARTY))      # orders and appointments read purview, which asks no land
 
 
-@pytest.mark.parametrize("admitted", [True, False])
-def test_a_fired_sitting_summons_the_church_judge_only_about_men_he_reaches(admitted):
-    w, d = _world()
-    w.offices["off_dicastery"] = Office("off_dicastery", "Dicastery", "S", ["determine"], faction="Church of Solmund", scope_rung="R")
-    w.add_tenure(Tenure("t_cleric", "p_other", "off_dicastery", "hold", since=0))
-    if admitted:
-        church_land(w, "R")
-    did = _sitting(w, d)
-    assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
-    heard, = [c for c in w.persons[DUKE].ledger if c.predicate == "date.fired" and c.subject == VENUE]
-    w.persons["p_other"].ledger.append(replace(heard, id="c_heard", holder="p_other"))
-    got = [(g[0], g[2]) for g in world_q.sittings_before(w, w.persons["p_other"])]
-    assert got == ([(did, (PARTY,))] if admitted else []), got
-
-
-def test_every_listed_faction_is_a_faction():
-    from ..data.rosters import roster
-    assert roster("church_reach") <= roster("factions")
-    assert sorted(roster("church_reach")) == sorted(ADMITTED)
+def test_a_fired_sitting_summons_the_church_judge_only_about_men_he_reaches():
+    failures = []
+    for admitted in (True, False):
+        w, d = _world()
+        w.offices["off_dicastery"] = Office("off_dicastery", "Dicastery", "S", ["determine"], faction="Church of Solmund", scope_rung="R")
+        w.add_tenure(Tenure("t_cleric", "p_other", "off_dicastery", "hold", since=0))
+        if admitted:
+            church_land(w, "R")
+        did = _sitting(w, d)
+        assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
+        heard, = [c for c in w.persons[DUKE].ledger if c.predicate == "date.fired" and c.subject == VENUE]
+        w.persons["p_other"].ledger.append(replace(heard, id="c_heard", holder="p_other"))
+        got = [(g[0], g[2]) for g in world_q.sittings_before(w, w.persons["p_other"])]
+        if got != ([(did, (PARTY,))] if admitted else []):
+            failures.append((admitted, got))
+    assert not failures, failures
 
 
 def test_an_unscoped_church_seat_opens_no_case_on_barred_land():

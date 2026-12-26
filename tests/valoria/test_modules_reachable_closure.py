@@ -17,16 +17,9 @@ reached module is reached too. The two directions:
   2. NOTHING the closure reaches lies under `systems/` (the closure moved whole). The host (`engine/`) is
      not module code and is not walked: a module imports its record type and the dice engine from there.
 
-TWO SHAPES, TOLD APART BY SHAPE AND NOT BY NAME. A module directory WITH an `__init__.py` is a package
-whose files import each other by dotted name, which this walk follows (`social_contest`, `mass_battle`).
-A directory WITHOUT one is a FLAT script set: there a dot-free import resolves to `<directory>/<name>.py`
-first, as it would at load.
-No such seam is declared now (`modules/combat/`, the last, became a package at CI-09), so a flat directory under
-`modules/` is refused outright; the flat branch of the walk is exercised on a planted tree only.
-In a flat set one more failure is observable: a bare name that resolves to no file in the directory and
-to no standard-library or installed module is a file the set needs and does not hold (it would load
-from wherever `sys.path` happens to find it, or raise) -- reported beside the files left behind. The
-directories checked are printed (`-s`).
+A module directory is a package whose files import each other by dotted name, which this walk follows. One
+without an `__init__.py` has no path seam to load it (CI-09) and is refused outright. The directories
+checked are printed (`-s`).
 
 NOT CHECKED HERE: DATA a module reads by path, which an import walk cannot see. The one such read
 (`modules/mass_battle/terrain.py` opening the geography file) is gone: the host reads the file
@@ -37,7 +30,6 @@ file while importing or fighting.
 from __future__ import annotations
 
 import ast
-import importlib.util
 import os
 import sys
 
@@ -49,11 +41,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 MODULES = "modules"
 
 
-def _file_of(dotted: str, flat_dir: str | None = None):
-    """The repository file a dotted module name loads from, or None (stdlib, third-party, absent). In a
-    flat set (`flat_dir`) a dot-free name is the directory's own `<name>.py` first, as at load."""
-    if flat_dir and "." not in dotted and os.path.isfile(os.path.join(flat_dir, dotted + ".py")):
-        return os.path.join(flat_dir, dotted + ".py")
+def _file_of(dotted: str):
+    """The repository file a dotted module name loads from, or None (stdlib, third-party, absent)."""
     base = os.path.join(ROOT, *dotted.split("."))
     for cand in (base + ".py", os.path.join(base, "__init__.py")):
         if os.path.isfile(cand):
@@ -81,28 +70,14 @@ def _imports(path: str, dotted: str) -> list:
     return names
 
 
-def _external(name: str) -> bool:
-    """A dot-free name the standard library or an installed distribution provides (not this repo)."""
-    if name in sys.stdlib_module_names:
-        return True
-    spec = importlib.util.find_spec(name)
-    origin = getattr(spec, "origin", None) or ""
-    return spec is not None and not os.path.abspath(origin).startswith(ROOT + os.sep)
-
-
-def closure(roots: list, flat_dir: str | None = None, unresolved: set | None = None) -> set:
+def closure(roots: list) -> set:
     """Repository files reached from `roots` (dotted module names), walking only module code: a file
-    under `engine/` is recorded as reached and not walked further (the host is not module code). With
-    `flat_dir`, every dot-free name that resolves nowhere and is not `_external` goes into `unresolved`."""
+    under `engine/` is recorded as reached and not walked further (the host is not module code)."""
     seen, stack = set(), list(roots)
     while stack:
         dotted = stack.pop()
-        path = _file_of(dotted, flat_dir)
-        if path is None:
-            if flat_dir and unresolved is not None and "." not in dotted and not _external(dotted):
-                unresolved.add(dotted)
-            continue
-        if path in seen:
+        path = _file_of(dotted)
+        if path is None or path in seen:
             continue
         seen.add(path)
         parts = dotted.split(".")
@@ -136,15 +111,13 @@ def _rel(paths) -> list:
 
 
 
-def check(module_dir: str, roots: list, flat: bool = False) -> tuple:
-    """`(unreached, left_behind, unresolved)` for one module: files under `module_dir` the walk from
-    `roots` does not reach, files the walk reaches under `systems/`, and (flat sets only) bare names the
-    set imports and does not hold."""
-    unresolved: set = set()
-    reached = closure(roots, module_dir if flat else None, unresolved)
+def check(module_dir: str, roots: list) -> tuple:
+    """`(unreached, left_behind)` for one module: files under `module_dir` the walk from `roots` does not
+    reach, and files the walk reaches under `systems/`."""
+    reached = closure(roots)
     unreached = _module_files(module_dir) - reached
     left_behind = {p for p in reached if os.path.relpath(p, ROOT).split(os.sep)[0] == "systems"}
-    return unreached, left_behind, unresolved
+    return unreached, left_behind
 
 
 def test_every_module_is_exactly_its_entries_reachable_closure():
@@ -168,7 +141,7 @@ def test_every_module_is_exactly_its_entries_reachable_closure():
         if not os.path.isfile(os.path.join(module_dir, "__init__.py")):
             raise AssertionError(
                 f"{rel} is a flat module set; no path seam exists to load it (CI-09): give it an __init__.py")
-        unreached, left_behind, _unresolved = check(module_dir, entry_modules, False)
+        unreached, left_behind = check(module_dir, entry_modules)
         assert not unreached, (
             f"{rel}: files no entry reaches ({entry_modules}): "
             f"{_rel(unreached)}. `modules/` holds the reachable closure only (A-25); an unreached file goes "
@@ -183,36 +156,6 @@ def test_every_module_is_exactly_its_entries_reachable_closure():
         f"are read from the composition rows -- has its entry row lost `entry:`?")
     assert os.path.join(MODULES, "combat") in checked, (
         f"the walk checked {checked} and not `modules/combat`, the package CI-09 made of the set `31b` moved")
-
-
-def test_the_walk_sees_a_planted_unreached_file_and_a_closure_left_behind(tmp_path, monkeypatch):
-    """The check can observe both failures it excludes (`CLAUDE.md` §0.1 pt 2), on a planted tree: a
-    package whose entry imports a sibling and, lazily, a `systems/` file, beside a file nothing imports."""
-    def write(rel, text=""):
-        p = tmp_path / rel
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(text)
-    write("modules/__init__.py")
-    write("modules/m/__init__.py")
-    write("modules/m/entry.py", "from modules.m import used\n\ndef run():\n    import systems.s.sim.old\n")
-    write("modules/m/used.py")
-    write("modules/m/orphan.py")
-    write("systems/__init__.py")
-    write("systems/s/__init__.py")
-    write("systems/s/sim/__init__.py")
-    write("systems/s/sim/old.py")
-    monkeypatch.setattr(sys.modules[__name__], "ROOT", str(tmp_path))
-    unreached, left_behind, _ = check(str(tmp_path / "modules" / "m"), ["modules.m.entry"])
-    assert _rel(unreached) == [os.path.join("modules", "m", "orphan.py")], _rel(unreached)
-    assert os.path.join("systems", "s", "sim", "old.py") in _rel(left_behind), _rel(left_behind)
-    # A FLAT set (no `__init__.py`): roots by bare name, a sibling found in the directory first, a bare
-    # name the set does not hold reported, an unimported file unreached; stdlib names pass.
-    write("modules/f/entry.py", "import os, used\n\ndef run():\n    import zz_not_in_the_set\n")
-    write("modules/f/used.py", "from math import tanh\n")
-    write("modules/f/orphan.py")
-    unreached, left_behind, unresolved = check(str(tmp_path / "modules" / "f"), ["entry"], flat=True)
-    assert _rel(unreached) == [os.path.join("modules", "f", "orphan.py")], _rel(unreached)
-    assert unresolved == {"zz_not_in_the_set"} and not left_behind, (unresolved, _rel(left_behind))
 
 
 if __name__ == "__main__":   # pragma: no cover

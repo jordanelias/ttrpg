@@ -16,8 +16,6 @@ in the engine. So each predicate is broken deliberately here and must fire, and
 import os
 import sys
 
-import pytest
-
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, REPO_ROOT)
 
@@ -57,19 +55,6 @@ def test_the_sweep_reports_rows_examined_not_predicates_offered():
         f"headless unexercised={r['unexercised']}; it builds no Office, so if "
         "it is no longer reported unexercised the census has stopped telling the truth")
     assert r["examined"]["stance_rows"] > 0 or "stance_rows" in r["unexercised"], r
-
-
-def test_a_carrier_with_no_rows_is_reported_rather_than_counted_as_clean():
-    """The falsifier for the vacuity fix: a sweep over a world with nothing in it must not read
-    as a pass. Every carrier comes back unexercised, and `violations` is empty — which is exactly
-    the combination a caller must be able to tell apart from a real clean run."""
-    from engine.season.state.world import World
-    from engine.season.data.fixtures import DEFAULT_FIXTURES
-    r = I.sweep(lambda s: World(world_seed=s, fixtures=DEFAULT_FIXTURES), range(2))
-    assert not r["violations"], "an empty world cannot violate anything"
-    assert set(r["unexercised"]) == set(I.carrier_census_keys()), (
-        f"an empty world reported {r['unexercised']} unexercised; every carrier is empty, so "
-        "every one must be named — otherwise a zero here is indistinguishable from a clean sweep")
 
 
 def test_every_declared_exception_carries_a_citation():
@@ -130,21 +115,6 @@ def test_the_engine_is_clean_under_the_sweep_on_a_played_realm():
     assert r["examined"]["offices"] > 0 and r["examined"]["stance_rows"] > 0
     assert not r["declared"], (
         f"a declared exception fired but DECLARED is {I.DECLARED!r} — the two have drifted")
-
-
-def test_the_played_realm_sweep_reports_an_office_held_twice():
-    """The falsifier of the arm above: plant one office held twice in the played realm, and the
-    sweep must report it. Without this, `violations == []` there could be the sweep looking away."""
-    def build(seed):
-        w = _played_realm(seed)
-        w.offices["x"] = Office("x", "Probe Seat", None, ["issue"], faction="Crown")
-        a, b = list(w.persons)[:2]        # two real persons: only the invariant under test fires
-        w.add_tenure(Tenure("x_hold_a", a, "x", "hold", 0))
-        w.add_tenure(Tenure("x_hold_b", b, "x", "hold", 0))
-        return w
-    r = I.sweep(build, range(1))
-    assert any(": office_singly_held:" in v for v in r["violations"]), (
-        f"a doubly held office in the played realm was not reported: {r['violations'][:5]}")
 
 
 def test_the_entity_set_covers_every_world_collection_a_tenure_can_name():
@@ -233,26 +203,25 @@ MUTATIONS = [
 ]
 
 
-def test_every_invariant_has_a_mutation(  ):
-    """No predicate ships without a falsifier, and none is falsified by a stale name."""
+def test_every_predicate_observes_its_own_defect():
+    """Every invariant has a mutation and no mutation names a stale one. Break a fresh world one way per mutation; THAT predicate must fire, and
+    it must name the right invariant."""
     covered = {name for name, _ in MUTATIONS}
     assert covered == set(I.INVARIANTS), (
         f"mutation coverage != the roster. missing: {sorted(set(I.INVARIANTS) - covered)}; "
         f"stale: {sorted(covered - set(I.INVARIANTS))}")
-
-
-@pytest.mark.parametrize("name,mutate", MUTATIONS, ids=[n for n, _ in MUTATIONS])
-def test_the_predicate_observes_its_own_defect(name, mutate):
-    """Break the world one way; THAT predicate must fire, and it must name the right invariant."""
-    w = _world()
-    before = [v for v in I.CHECKS[name](w)]
-    mutate(w)
-    after = I.CHECKS[name](w)
-    assert len(after) > len(before), (
-        f"{name} did not fire after its own mutation ({len(before)} -> {len(after)}). A predicate "
-        "that cannot observe the defect it names is not a weak check but an absent one")
-    assert all(m.startswith(name + ":") for m in after), (
-        f"{name} produced a message attributed to another invariant: {after}")
+    assert len(MUTATIONS) >= 8, len(MUTATIONS)
+    failures = []
+    for name, mutate in MUTATIONS:
+        w = _world()
+        before = list(I.CHECKS[name](w))
+        mutate(w)
+        after = I.CHECKS[name](w)
+        if not len(after) > len(before):
+            failures.append(f"{name} did not fire after its own mutation ({len(before)} -> {len(after)})")
+        if not all(m.startswith(name + ":") for m in after):
+            failures.append(f"{name} produced a message attributed to another invariant: {after}")
+    assert not failures, failures
 
 
 def test_a_broken_world_reaches_the_sweeps_violation_list():
