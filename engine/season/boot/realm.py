@@ -17,36 +17,39 @@ The census of what was built, the season run and the creed sweep belong to the i
 from __future__ import annotations
 
 import re
+from copy import deepcopy
 from functools import cache
 from collections import Counter, defaultdict
 
-from ..data import cast, files
+from ..data import cast, claims_seed, files
 from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
-from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SELF_STEM, holds_self_key, known_persons
+from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SEAT_FOUNDING_KINDS, SELF_STEM, holds_self_key, known_persons
 from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for
 from ..data.rosters import (SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
-                            faction_prop_id, load_yaml, refuse_a_titled_post_off_its_rung,
+                            faction_prop_id, load_yaml, read_fragments, require_member, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
-from ..data.geography import geography
+from ..data.geography import geography, ruins
 from ..data.pursuits import temperament_pursuits
 from ..loop.effects import EFFECTS
+from ..loop.effects_information import _addressed
 from ..data.requires import KNOWN_PERSON_CLAIM
-from ..data.verbs import VERB_TABLE
+from ..data.verbs import DEED_KINDS, VERB_TABLE
 from ..epistemic import CHANNEL_PREDICATES, claim_subjects
-from ..state.carriers import (Act, Claim, Event, Office, Person, Proposition, Rung, Site, StateChange, Tenure,
+from ..state.carriers import (Act, Claim, Event, Office, Person, Proposition, Record, Rung, Site, StateChange, Tenure,
                               generated_attributes)
-from ..state.gate import NO_CHANGE, is_sworn_to, may_dismiss, purview_reaches, seat_faction, sworn_to
+from ..state.gate import NO_CHANGE, is_sworn_to, may_claim, may_dismiss, purview_reaches, seat_faction, sworn_to
 from ..state.ids import H, ROOT, draw_factory
 from ..state.world import World
 
 GEOGRAPHY = files.GEOGRAPHY_YAML.relative_to(files.REPO_ROOT).as_posix()  # the path's one owner is `data/files.py`
 VENUES = "engine/season/venues.yaml"
+VENUES_DIR = files.VENUES_DIR
 ROSTER = "engine/season/npcs.yaml"
 
 
@@ -274,6 +277,66 @@ def _load(rel):
     return load_yaml((files.REPO_ROOT / rel).read_text(encoding="utf-8"))
 
 
+def venues() -> dict:
+    """`venues.yaml` with its fragments (`venues/*.yaml`, X0) merged; a planned-works id met twice is refused.
+
+    X1: a fragment MAY carry `settlements: {<geography code>: {quarters: [...], buildings: [...]}}`, the quarters and buildings THAT settlement
+    has beside its type's, and under `drop:` the slugs of its
+    type's buildings it does NOT have (PLC-3). One block per settlement across the fragments; a building row is a type row's shape; its quarter is one the settlement
+    has; a quarter or slug the settlement already has is refused."""
+    ven = _load(VENUES)
+    blocks: dict = {}
+    for name, more in read_fragments(VENUES_DIR, {"planned_works": list, "settlements": dict}):
+        ven["planned_works"] = [*(ven.get("planned_works") or []), *(more.get("planned_works") or [])]
+        for sid, block in (more.get("settlements") or {}).items():
+            _settlement_block(ven, sid, block, f"venues/{name} -- {sid}", blocks)
+    if blocks:
+        ven["settlements"] = blocks
+    ids = [r.get("id") for r in ven.get("planned_works") or [] if isinstance(r, dict)]
+    repeated = sorted({str(i) for i in ids if ids.count(i) > 1})
+    if repeated:
+        raise Forbidden(f"venues.yaml and venues/*.yaml carry more than one `planned_works` row under the id(s) {repeated}",
+                        "engine/season/venues -- planned_works", needs="one row per `id`", law="X0 -- an id met twice is refused")
+    return ven
+
+
+BUILDING_REQUIRED = frozenset({"slug", "name", "quarter", "serves"})
+
+
+def _settlement_block(ven: dict, sid, block, where: str, blocks: dict) -> None:
+    """One fragment's per-settlement block, checked against geography and the settlement's type, into `blocks`."""
+    def refuse(what: str, needs: str):
+        raise Unspecified(f"{where}: {what}", where, needs=needs, law="X1 -- a settlement's own quarters and buildings")
+    places = geography()["settlements"]          # the cached reading: one block is checked per settlement, and the file is not parsed once for each
+    if sid not in places:
+        refuse("no settlement of the geography file", "a geography code, `S-nnn`")
+    if sid in blocks:
+        refuse("a second block for this settlement", "one block per settlement")
+    if not isinstance(block, dict) or set(block) - {"quarters", "buildings", "drop"}:
+        refuse(f"the block is {block!r}", "`quarters:`, `buildings:` and `drop:` and nothing else")
+    kind = places[sid]["type"]
+    quarters, buildings = list(ven["quarters"][kind]), [b["slug"] for b in ven["buildings"][kind]]
+    if any(not isinstance(block.get(k, []), list) for k in ("quarters", "buildings", "drop")):
+        refuse(f"the block is {block!r}", "`quarters:`, `buildings:` and `drop:` are lists")
+    for slug_ in block.get("drop") or []:
+        if slug_ not in buildings:
+            refuse(f"drop {slug_!r}", "the slug of one of the type's buildings")
+    for q in block.get("quarters") or []:
+        if not isinstance(q, str) or q in quarters:
+            refuse(f"quarter {q!r}", "a new quarter name")
+        quarters.append(q)
+    for b in block.get("buildings") or []:
+        if not isinstance(b, dict) or not BUILDING_REQUIRED <= set(b) or set(b) - BUILDING_REQUIRED - {"site"}:
+            refuse(f"building {b!r}", f"the keys {sorted(BUILDING_REQUIRED)}, and `site` if it has one")
+        if not all(isinstance(b[k], str) and b[k] for k in ("slug", "name", "quarter")) or not isinstance(b["serves"], list) \
+                or not all(isinstance(s, str) for s in b["serves"]):
+            refuse(f"building {b!r}", "`slug`, `name` and `quarter` strings and a `serves:` list of strings")
+        if b["quarter"] not in quarters or b["slug"] in buildings:
+            refuse(f"building {b['slug']!r}", "a new slug, a quarter the settlement has and a `serves:` list")
+        buildings.append(b["slug"])
+    blocks[sid] = block
+
+
 _slug = slug  # an id fragment, `data/rosters.py::slug`'s: one owner, since `settlement_rung_id` is built on it
 
 
@@ -399,7 +462,7 @@ def _institutions() -> list:
     global _INST_CACHE
     if _INST_CACHE is not None:
         return _INST_CACHE
-    ven = _load(VENUES)
+    ven = venues()
     order = list(ven.get("seat_precedence") or [])
     seats = set(ven.get("seats") or {})
     if set(order) != seats:
@@ -496,7 +559,7 @@ def concerns_of(case: dict, by_name: dict) -> tuple:
 # them reads as it always did (CR-107): `label` (one word), `heritage` (a `Person.heritage` member) and `conviction`
 # (`data/affiliations.py::conviction_map`'s `{affiliation: intensity}`). `faction:` is HELD (CR-107b) and so refused as undeclared.
 COHORT_REQUIRED = frozenset({"rung", "weight"})
-COHORT_FIELDS = COHORT_REQUIRED | {"label", "heritage", "conviction"}
+COHORT_FIELDS = COHORT_REQUIRED | {"label", "heritage", "conviction", "side"}
 # The id a cohort's `Person` (and its `person` rung) is minted under: this prefix, the rung it lives in and, where the row
 # carries a `label`, `_<label>`. One cohort per `(rung, label)`, so those two are the whole of what distinguishes two of them.
 COHORT_PREFIX = "cohort_"
@@ -514,6 +577,14 @@ def _cohort_label(row: dict, n: int) -> str | None:
             needs="one lowercase word (letters and digits, a letter first), or no label",
             law="CR-107 -- a label closes the cohort's id, so it is one word and not free text")
     return v
+
+
+def _cohort_side(row: dict, n: int) -> None:
+    """X1: a row MAY name its `side:`, a `rosters.yaml: factions` member. Validated only; nothing is minted from it (P02). Not `faction:`,
+    which stays refused while CR-107b is held."""
+    if row.get("side") is not None:
+        require_member(row["side"], FACTIONS, f"`cohorts.yaml` row {n} ({row['rung']!r}) has side {row['side']!r}, which is no faction",
+                       "engine/season/cohorts.yaml", law="X1 -- a cohort's side is a rostered faction")
 
 
 def _cohort_traits(row: dict, n: int) -> tuple:
@@ -570,6 +641,7 @@ def cohort_rows(text: str | None = None) -> list:
                     "individual, which this file never does")
         label = _cohort_label(row, n)
         _cohort_traits(row, n)
+        _cohort_side(row, n)
         if (row["rung"], label) in seen:
             raise Unspecified(
                 f"`cohorts.yaml` names {row['rung']!r} twice" + (f" with the label {label!r}" if label else " with no label"),
@@ -974,6 +1046,83 @@ def seed_seat_news(w: World) -> list:
                 w.persons[pid].ledger.append(Claim(cid, pid, subject, e.kind, 1, when, source, conf, "own", lap))
                 written.append(cid)
     return written
+
+
+def _as_heard(seed) -> object:
+    """The value a seeded claim (`data/claims_seed.py`'s row, a fragment's or a card's) is held at. A `value: true` under a DEED kind is written as `1`:
+    `True` there is a deed claim (`person_q.is_deed`), which would make the row's subject the doer of its predicate, and what a person remembers is
+    not an act anybody did. Any other predicate (`bond:kin`) keeps `True`, which its readers ask for."""
+    return 1 if seed.value is True and seed.predicate in DEED_KINDS else seed.value
+
+
+def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> list:
+    """WHAT THE CONTENT FRAGMENTS PUT IN PEOPLE'S HEADS AS THE WORLD IS MADE (ROY-1; K07a, W03), and what is heard of an empty seat.
+
+    (1) Each `claims/*.yaml` row (`data/claims_seed.py`) is one claim on each of its holders, and on nobody else, its value `_as_heard`. A holder a `cap` left unseated is skipped (`partial`), and so is a document whose holder it is; in a whole realm a holder with no person is refused.
+    (2) For each row of `seat_rows` with a null `holder:`, every holder of a seat above it (`state/gate.py::purview_reaches`) and everyone who may
+    claim it by title (`may_claim`)
+    holds its founding claim (`SEAT_FOUNDING_KINDS`), which `person_q.vacant_named` reads as empty: `world_q.vacancies` offers a seat only to one who
+    has heard it so, and nobody has held or left this one. Returns the claim ids written.
+
+    A row with a `record:` is no claim. It is a `Record` of that kind saying that content, with no stages: held by its one holder and drawn up at them
+    (as `create_record` draws one up at its maker), or, with a `place:`, lying at that rung with nobody holding it (a clue). Its holder gets no
+    content claim: WITNESS deposits one from an Event that opens a hold, and there is none here. A claim's `subject` and a record's `content` name
+    things by world id (`terr_T15`, `p_npc_001`, `off_king`), not by cast id as `holders:` does.
+
+    `when` is one season before the first floor and the source `told_by` (the `reach` channel's), `seed_held_by`'s shape: what was always known
+    is not news."""
+    conf = w.fixtures.get("confidence_default")
+    when = landing_floor(w)[0] - 1
+    source = CHANNEL_CLAIM_SOURCE["reach"]
+    written = []
+
+    def tell(pid, cid, subject, predicate, value):
+        w.persons[pid].ledger.append(Claim(cid, pid, subject, predicate, value, when, source, conf, "own"))
+        written.append(cid)
+
+    for claim in claims_seed.claims():
+        for holder in claim.holders:
+            pid = f"p_{_slug(holder)}"
+            if pid not in w.persons:
+                if partial:
+                    continue
+                raise Unspecified(f"seeded claim {claim.id!r} names the holder {holder!r}, who is not in the cast this realm built",
+                                  "claims/*.yaml", needs="a holder from the built cast", law="X0 -- a holder is a case id in the cast")
+            if claim.record is None:
+                tell(pid, f"c_seed_{pid}_{claim.id}", claim.subject, claim.predicate, _as_heard(claim))
+        if claim.record is None:
+            continue
+        holder = f"p_{_slug(claim.holders[0])}" if claim.holders else None
+        if holder is not None and holder not in w.persons:
+            continue                  # refused above in a whole realm
+        rid = f"rec:seed:{claim.id}"
+        rung = holder if holder is not None else resolve_anchor(w, anchors, claim.place, f"seeded clue {claim.id!r}")
+        # the mint's own addressee shape (`to` an id list), on a copy: the loader's rows are cached and shared by every world built
+        w.records[rid] = Record(rid, rung, claim.record["kind"], subject_matter=_addressed(deepcopy(claim.record["content"])))
+        if holder is not None:
+            w.add_tenure(Tenure(f"t_{rid}_hold", holder, rid, "hold", 0))
+    founded = sorted(SEAT_FOUNDING_KINDS)[0]
+    vacant = sorted(r["id"] for r in seat_rows if r["holder"] is None and r["id"] in w.offices)
+    held = {pid: {t.object for t in w.seat_holds(pid)} for pid in sorted(w.persons)} if vacant else {}
+    for seat in vacant:
+        off = w.offices[seat]
+        for pid, seats in held.items():
+            # a seat above it (`purview_reaches`, `may_fill`'s own walk), or a claim to it by a title they hold (`may_claim`)
+            if any(purview_reaches(w, w.offices[v], off.rung) for v in seats) or may_claim(w, pid, off, seats):
+                tell(pid, f"c_vacant_{pid}_{seat}", seat, founded, 1)
+    return written
+
+
+def seed_grievance(w: World, seeds: tuple, person_of: dict) -> None:
+    """A DRAWN CARD'S `seed_fact` CLAIMS, into each holder's own ledger (K11): the old wrong he knows of. `seed_held_by`'s shape -- the `reach` channel's
+    source, `confidence_default`, `when` one season before the first floor -- and no draw. `person_of` is case id -> person id (a claim names a holder by
+    his cast row); a holder the world did not seat (`cap`) is skipped."""
+    for seed in seeds:
+        for case in sorted(seed.holders):
+            pid = person_of.get(str(case))
+            if pid in w.persons:
+                w.persons[pid].ledger.append(Claim(f"c_wrong_{pid}_{seed.id}", pid, seed.subject, seed.predicate, _as_heard(seed), landing_floor(w)[0] - 1,
+                                                   CHANNEL_CLAIM_SOURCE["reach"], w.fixtures.get("confidence_default"), "own"))
 
 
 def seed_held_by(w: World) -> None:
@@ -1534,16 +1683,26 @@ def seed_arms(w: World, seeds: dict | None = None) -> int:
 
 
 def draw_tension(world_seed: int, cards: tuple | None = None):
-    """B12b.45 (CL-EVENTS commit (3)): THE WORLD'S TENSION, or `None` over an empty deck. ONE card, equally likely, by the factory every other world-gen
+    """B12b.45 (CL-EVENTS commit (3)): WHAT THE WORLD'S MAKING DRAWS -- one tension and, since K11, one old grievance -- or `None` where neither deck has a card. ONE tension card, equally likely, by the factory every other world-gen
     draw keys on, `draw_factory(world_seed, lambda: 0)("world", "tension")`, and each of its `choose_one` lists by the same factory keyed on the card's id and
     the list's ordinal (`(card id, "choose_one:<ordinal>")`). A function of the seed alone: it reads no World and writes none, so asking twice agrees.
-    `cards` (default: `tensions.yaml`, `data/tensions.py::cards`) is the deck."""
+    `cards` (default: `tensions.yaml`, `data/tensions.py::cards`) is the tension deck; the grievance cards are `data/tensions.py::deck`'s."""
     deck = tensions_data.cards() if cards is None else cards
-    if not deck:
-        return None
     draw = draw_factory(world_seed, lambda: 0)
-    card = draw("world", "tension").pick(deck)
-    return tensions_data.resolve(card, lambda cid, i, options: draw(cid, f"choose_one:{i}").pick(options))
+
+    def pick(card):
+        return tensions_data.resolve(card, lambda cid, i, options: draw(cid, f"choose_one:{i}").pick(options))
+
+    drawn = pick(draw("world", "tension").pick(deck)) if deck else None
+    # K11 (DRW-2): ONE OLD GRIEVANCE beside the tension, from the deck's `grievance` family, drawn here and nowhere after. Its aims and
+    # claims join the tension's in one `Drawn`, so the world (and a resumed one, `harness/scenarios.py`) carries them the one way.
+    old = [c for c in tensions_data.deck() if c.family == "grievance"]
+    if not old:
+        return drawn
+    wrong = pick(draw("world", "grievance").pick(old))
+    if drawn is None:
+        return wrong
+    return tensions_data.Drawn(drawn.card, drawn.goals + wrong.goals, drawn.yield_scale, drawn.seeds + wrong.seeds)
 
 
 def with_tension(fixtures, tension):
@@ -1577,7 +1736,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     world's making: its `goal` effects' rows join `goals.yaml`'s in the one `seed_goals` call and are carried by the world as `Fixtures tension_goals` (B47.08: read by
     `goals_data.goal(id, fx)` and `world_rows`), and its `yield_scale` effects ride a NEW `Fixtures` value by `.sweep` (the shared default is never mutated). A card is a world-gen draw, read once here by no step of the season loop, and adds no World field. `True` ships (B98.28: at seeds 0-5 over two seasons a committed
     person forms a candidate on the drawn goal's object at every seed, the six seeds draw four distinct cards, and the aperture's BUILT OUT and NULL SCENES readings
-    hold at seeds 0-2): a declared mover of the build and of every season. `False` is the CONTROL ARM, and so is `True` over an empty deck or a card with no effects:
+    hold at seeds 0-2): a declared mover of the build and of every season. It also draws one grievance card (K11) and puts its claims in their holders' ledgers (`seed_grievance`). `False` is the CONTROL ARM, and so is `True` over an empty deck or a card with no effects:
     the realm is byte-identical to the build without it. [ASSUMPTION; medium; Jordan to correct (the six cards are D-19 content); revert: default `tensions=False`, and
     the realm hashes and 1-/2-season pins re-recorded.]
 
@@ -1625,8 +1784,9 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     a hidden default -- a run that quietly seated twenty people while reporting on a hundred and
     forty-three would be the confounded arm `CLAUDE.md` §0.1 pt 1 exists to refuse.
 
-    `from_roster` reads `engine/season/npcs.yaml` for each person's institution, home, want and
-    the SUBJECT of their tie. That file is the AUTHORITY on those four fields once it exists.
+    `from_roster` reads `engine/season/npcs.yaml` for each person's institution, home and
+    the SUBJECT of their tie. That file is the AUTHORITY on those fields once it exists. Its `want` is not
+    read: what a person wants is their registry row's aim (the tie block, K10).
     `False` forces the derivation and is what `tools/export_npc_roster.py` calls to regenerate --
     the one caller that must not read the file it is about to write.
 
@@ -1639,7 +1799,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     declared-but-unread row and `01_AXIOMS.md` ID-13 calls such a thing *"a mechanism that does not
     exist, wearing a schema's clothes"*.
     """
-    geo, ven = _load(GEOGRAPHY), _load(VENUES)
+    geo, ven = _load(GEOGRAPHY), venues()
     # `H-241`, B22.36: THE SHIPPED REALM'S FIXTURES are `DEFAULT_FIXTURES.sweep(*REALM_SWEEP)` (`data/fixtures.py`, the one sweep, named once), which is
     # `REALM_FIXTURES`; since B22.36 its one override is False (the levy decides a field's size, not the treasury's ration). A capped realm is a reduced
     # harness realm whose treasuries are not the shipped ones and reads `DEFAULT_FIXTURES`; a caller that hands its own `fixtures` (a sweep, a control)
@@ -1751,10 +1911,11 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
 
     # -- the authored layers: quarters, then buildings -------------------------
     # ⚠ A SETTLEMENT WITH NO VENUE ROW WOULD SILENTLY HOLD NOBODY, so an unknown type RAISES
-    # rather than defaulting. `venues.yaml` covers all seven types the geography uses and a
+    # rather than defaulting. `venues.yaml` covers every type a peopled settlement has and a
     # validator asserts that; this is the second reading of the same rule, at the call site.
     buildings_at: dict = defaultdict(list)
-    for sid, s in geo["settlements"].items():
+    peopled = {sid: s for sid, s in geo["settlements"].items() if sid not in ruins()}    # MAP-1: an unpeopled place is a rung and its ground Site (SIT-1)
+    for sid, s in peopled.items():
         kind = s["type"]
         if kind not in ven["buildings"]:
             raise KeyError(
@@ -1762,11 +1923,12 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                 f"A settlement with no building holds nobody and would vanish from the world "
                 f"silently. Known: {sorted(ven['buildings'])}")
         srid = settlement_rung_id(sid)
-        for q in ven["quarters"][kind]:
+        own = (ven.get("settlements") or {}).get(sid) or {}          # X1: what this settlement has beside its type's
+        for q in [*ven["quarters"][kind], *(own.get("quarters") or [])]:
             qid = f"q_{_slug(sid)}_{q}"
             w.rungs[qid] = Rung(qid, "community")
             w.add_tenure(Tenure(f"t_{qid}_in", qid, srid, "contain", 0))
-        for b in ven["buildings"][kind]:
+        for b in [*(b for b in ven["buildings"][kind] if b["slug"] not in (own.get("drop") or [])), *(own.get("buildings") or [])]:
             bid = f"b_{_slug(sid)}_{b['slug']}"
             w.rungs[bid] = Rung(bid, "hearth")
             # THE FIFTH ANCHOR FORM (v10 IN-45): a building is `{hearth: "<geography code>:<slug>"}`, so a
@@ -1784,7 +1946,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # under `endowment_mode`. The id is `s_<slug>_<kind>` for the first Site of a kind and `s_<slug>_<kind>_<n>` (n the 1-based ordinal) for the
     # rest, so the `uniform` arm (`harbour`, `seam`) mints today's ids byte for byte. (Looping every `SITE_YIELD` kind would mint a `field` at
     # every settlement once the table has the row.)
-    for sid in geo["settlements"]:
+    for sid in geo["settlements"]:                              # SIT-1 (b): a ruin is given its ground here and nothing else
         minted: dict = {}
         for k in endowment_for(w.fixtures, sid, geo["settlements"][sid]["territory"]):
             minted[k] = minted.get(k, 0) + 1
@@ -1838,7 +2000,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # ⚠ `governance_spine.build`, `corpus_run.build_at`, `probes.tiny_world` and
     # `headless.build_world` do NOT seed a garrison; `fortification_of`'s docstring names only
     # `boot/realm.py`'s build step 11.
-    for sid in geo["settlements"]:
+    for sid in peopled:
         s_id = f"s_{_slug(sid)}_garrison"
         w.sites[s_id] = Site(s_id, settlement_rung_id(sid), "garrison",
                              condition=w.fixtures.get("condition_scale"))
@@ -2303,10 +2465,12 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     for row in seat_rows:
         if row["id"] in authored:
             continue
-        pid = f"p_{_slug(row['holder'])}"
-        if pid not in w.persons and cap is not None:
+        # A ROW WHOSE `holder:` IS NULL IS A VACANT SEAT: built, with no `hold`, and filled in play (`seed_content` tells those who may).
+        # ⚠ A NEW row only: nulling a shipped row's holder leaves the per-case loop to seat that person again from their registry role.
+        pid = None if row["holder"] is None else f"p_{_slug(row['holder'])}"
+        if pid is not None and pid not in w.persons and cap is not None:
             continue                  # a deliberately partial cast: the per-case loop skips its absent too
-        if pid not in w.persons:
+        if pid is not None and pid not in w.persons:
             raise Unspecified(
                 f"{row['id']} names the holder {row['holder']!r}, who is not in the cast this "
                 f"realm built", "offices.yaml -- seats",
@@ -2314,8 +2478,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                 law="r2 03 §A.14 -- the holder is a case id in the cast")
         # a person the cast built may still have no registry row (the per-case loop above skips
         # `r is None` for the same reason), and the seat's `proposed` status is read off that row
-        holder_row = cast.row(row["holder"])
-        if holder_row is None:
+        holder_row = None if pid is None else cast.row(row["holder"])
+        if pid is not None and holder_row is None:
             raise Unspecified(
                 f"{row['id']} names the holder {row['holder']!r}, who is in the cast this realm "
                 f"built but has no `npc_registry.yaml` row", "offices.yaml -- seats",
@@ -2337,11 +2501,12 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
             row["id"], row["post"], rung, authored_remit(row), scope_rung=seat_scope(w, anchors, row, rung),
             body=row.get("body"), faction=row.get("faction"),
             conferral=row.get("conferral"), revocation=row.get("revocation"), modifier=row.get("modifier"))
-        w.add_tenure(Tenure(f"t_{row['id']}_hold", pid, row["id"], "hold", 0))
+        if pid is not None:
+            w.add_tenure(Tenure(f"t_{row['id']}_hold", pid, row["id"], "hold", 0))
+            seated += 1
         authored[row["id"]] = row["id"]
         minted.append(row["id"])
-        seated += 1
-        if str(holder_row.get("status")) != "canonical":
+        if holder_row is not None and str(holder_row.get("status")) != "canonical":
             proposed.append(row["holder"])
     # -- A SEAT'S OBLIGEES SERVE IT (`obligees:`; `04 §B.7` call 2: a council is one seat and many
     # holders, through `oblige`). Opened with no term: `term?` is lawful null, and a seat seeded at
@@ -2350,7 +2515,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         seat = authored.get(row["id"])
         if seat is None:
             continue                  # a `cap` dropped this seat's holder, so the seat does not exist
-        holder_pid = f"p_{_slug(row['holder'])}"
+        holder_pid = None if row["holder"] is None else f"p_{_slug(row['holder'])}"
         for ob in row.get("obligees") or ():
             opid = f"p_{_slug(ob)}"
             if opid == holder_pid:
@@ -2383,8 +2548,10 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # a live `commit` to (Q4). A world seeded with none of those gives every person an empty
     # option set, and an empty option set is not a quiet world -- it is no world at all.
     #
-    # ⚠ THE WANT IS THE CASE'S OWN, NOT A CONSTANT. `wants_of` reads the first `core` row of
-    # `season_requires`.
+    # ⚠ THE WANT IS THE PERSON'S OWN AIM (K10): the first of their registry row's `goals:`, else the first of its `beliefs:`.
+    # A case's `season_requires` says what the CASE needs of the engine, which nobody in the world wants; `wants_of` is not
+    # read here (the corpus harness still reads it). A person whose row states neither holds no Proposition and no
+    # `commit`. The roster's `want` column is what `tools/export_npc_roster.py` derives and is not read back.
     #
     # ⚠ THE SUBJECT IS A PERSON, WHICH IS RULED RATHER THAN CHOSEN. `ED-IN-0210` Ruling 1
     # (Jordan, 2026-09-10): *"verbs invoke mechanisms or interactions between a character and
@@ -2422,10 +2589,6 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         cid = str(case.get("id"))
         pid = f"p_{_slug(cid)}"
         row = (roster or {}).get(cid)
-        # ⚠ THE ROSTER'S `want` APPLIES ON EVERY BRANCH: read only inside the roster-tie branch, a
-        # hand-corrected want would be DISCARDED for any row whose `concerns` is blank -- the file
-        # being the authority on one field and not on the next.
-        want = str(row["want"]) if row and row.get("want") else wants_of(case)
         about = why = None
         if row and row.get("concerns"):
             cand = f"p_{_slug(str(row['concerns']))}"
@@ -2450,14 +2613,21 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                 if pool:
                     about, why = pool[n % len(pool)], tag
         # ⚠ ONE WRITE, AFTER THE WHOLE CHAIN, so no two paths can disagree about what a tie WRITES.
-        # A person with no tie at all is the one case that writes nothing: an OUGHT about nobody
+        # A person with no tie, or no aim, writes nothing: an OUGHT about nobody
         # is not a motive.
         if about is None:
             continue
-        ties[why] += 1
         tie_of[cid] = why
+        # ⚠ A BELIEF CARRIES NO SUBJECT OF ITS OWN (`data/cast.py::beliefs_of` reads sentences), so it concerns the person the tie
+        # names, as a goal does. [ASSUMPTION; medium; Jordan to correct; revert: give `beliefs:` rows a subject and read it here]
+        # [ASSUMPTION; medium; Jordan to correct] one Proposition per person, from the first aim written.
+        r = cast.row(cid) or {}
+        aims = cast.goals_of(r) or cast.beliefs_of(r)
+        if not aims:
+            continue
+        ties[why] += 1
         prop_id = f"prop_{_slug(cid)}"
-        w.propositions[prop_id] = Proposition(prop_id, "OUGHT", about, want, True, 0)
+        w.propositions[prop_id] = Proposition(prop_id, "OUGHT", about, aims[0], True, 0)
         w.add_tenure(Tenure(f"t_{prop_id}_commit", pid, prop_id, "commit", 0))
     w._tie_census = dict(ties)   # reported by `census`, never read by the loop
     # WHICH RULE CHOSE EACH TIE, per case. Read by `tools/export_npc_roster.py` to fill the
@@ -2520,8 +2690,11 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # `seed_holders=False` is the control arm.
     if seed_holders:
         seed_held_by(w)
+    seed_grievance(w, tension.seeds if tension is not None else (), {str(c.get("id")): f"p_{_slug(str(c.get('id')))}" for c in cases})
     # v14 B43.08 (c_war BS-1; A-32 by precedent): AND WHICH PARTIES THE REALM HOLDS, as its seated persons heard their creeds -- beside the seat news.
     w._creed_news = seed_creed_news(w)
+    # ROY-1 (K07a, K10): THE CLAIMS THE CONTENT FRAGMENTS SEED, and the vacancy of every seat built empty. No row and no vacant seat writes nothing.
+    seed_content(w, seat_rows, anchors, partial=cap is not None)
     # B21.55 repair (A-22): WHAT EACH SEAT'S HOLDER KNOWS OF WHOM IT COMMANDS -- after every seat, oath (the guards' too) and
     # acquaintance exists, so only the sworn men he does not already know are made known.
     seed_command_knowledge(w)
@@ -2541,6 +2714,6 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # B22.23 (`14_VERBS_MILITARY_C` Edit 7; `Fixtures armies_at_build`): THE ARMIES THE WORLD IS MADE WITH, the last step, through the fold: `off` (shipped) none, `empty` each faction's first waging leader's empty army,
     # `mustered` the preset army raised and organised. A realm capped to a reduced cast seats whoever it seats, and the arm reads that.
     if w.fixtures.get("armies_at_build") != "off":
-        from ..harness import army_presets      # inside: the harness folds acts through the loop, which reads this module
+        from . import army_presets              # inside: it folds acts through the loop, which reads this module
         army_presets.install(w, organise=w.fixtures.get("armies_at_build") == "mustered")
     return w

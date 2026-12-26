@@ -133,6 +133,7 @@ def _warrant_to_watchman(w, d, names=PRISONER, issuer=DUKE, seat=SEAT, key="w1")
     assert _kinds(_fold(w, d, _act(key, "issue", issuer, seat, subject=names, to=PRISONER))) \
         == ["dispensation.issued"]
     rid = f"rec:{key}"
+    w.records[rid].subject_matter["warrant"] = True      # v17 NOTICE/2: the mark `_eff_warrant` writes; an unmarked writ is an errand and licenses no arrest
     for t in w.tenures:
         if t.kind == "hold" and t.object == rid and t.live:
             t.until = w.tick
@@ -157,9 +158,8 @@ def test_in12_5_arrest_and_pardon_are_resolvable_typed_uncelled_rows():
     assert a.refusal_for(COUNTERPARTY_CLAUSE) == ("arrest.refused",)
     assert set(a.emits_on_refusal) == {"arrest.unauthorized", "arrest.refused"}, "K-02: two kinds"
     assert "arrest" in _OPENERS_FROM_EFFECTS["detain"], _OPENERS_FROM_EFFECTS["detain"]
-    assert p.eligibility == ("remit:determine",) and p.contests == "a matter" and p.writes_at("Success") == ("Tenure.until",) and p.writes_at("Failure") == ()
-    assert p.emits_at("Success") == ("detention.ended", "ban.ended") and p.emits_at("Partial") == ("detention.ended",)
-    assert p.emits_at("Failure") == ("pardon.denied",) and p.emits_on_refusal == ("pardon.refused",)
+    assert p.eligibility == ("remit:determine",) and p.brute == "seat" and not p.contests and p.writes == ("Tenure.until",)
+    assert p.emits == ("detention.ended", "ban.ended") and p.emits_on_refusal == ("pardon.refused",)
     assert p.requires_typed is not None, "typed on seize's precedent"
     cells, uncelled = table("alignment"), table_meta("alignment")["uncelled"]
     for verb in ("arrest", "pardon"):
@@ -299,6 +299,36 @@ def test_in12_5_arrest_opens_custody_on_the_issuing_seat_blocks_move_and_pardon_
         == list(VERB_TABLE["pardon"].refusal_for(WRITE_CLAUSE))
 
 
+def _stand(w, who, rung):
+    """`who` stands at `rung` now: the live `contain` closes and one opens there."""
+    for t in w.tenures:
+        if t.kind == "contain" and t.subject == who and t.live:
+            t.until = w.tick
+    w.add_tenure(Tenure(f"t_stand_{who}_{rung}_{len(w.tenures)}", who, rung, "contain", since=w.tick))
+
+
+def test_courts2_an_officer_arrests_only_a_man_he_is_with():
+    """v17 COURTS/2: an officer who is not where the prisoner is (here, outside their hearth) is refused; one who went there is not."""
+    w, d = _world()
+    _warrant_to_watchman(w, d)
+    _stand(w, WATCHMAN, "S")                                                  # the prisoner stays in the hearth
+    out = _fold_at(w, d, "Success", _act("a_far", "arrest", WATCHMAN, WATCH, subject=PRISONER))
+    assert _kinds(out) == ["arrest.refused"] and not _restraints(w), _kinds(out)
+    _stand(w, WATCHMAN, "Hh")
+    out = _fold_at(w, d, "Success", _act("a_near", "arrest", WATCHMAN, WATCH, subject=PRISONER))
+    assert _kinds(out) == ["arrest.made"] and _restraints(w), _kinds(out)
+
+
+def test_courts2_a_warrant_is_issued_only_by_a_seat_that_may_judge_the_man():
+    """v17 COURTS/2: the Duke's bench (scope `D`) warrants a man of the duchy and none outside it."""
+    w, d = _world()
+    w.persons[WATCHMAN].tenures.append(Tenure("t_oath_w", WATCHMAN, SEAT, "oblige", since=0))
+    out = _fold_at(w, d, "Success", _act("w_out", "warrant", DUKE, SEAT, subject=FAR, to=WATCHMAN))
+    assert _kinds(out) == ["warrant.refused"], _kinds(out)
+    out = _fold_at(w, d, "Success", _act("w_in", "warrant", DUKE, SEAT, subject=PRISONER, to=WATCHMAN))
+    assert _kinds(out) == ["warrant.issued"], _kinds(out)
+
+
 def test_in12_5_control_no_held_warrant_no_custody():
     """CONTROLS, each one change from the admitted arrest: the warrant names another man; the watchman
     holds no warrant at all (the Duke keeps his); a prisoner outside the watch's purview."""
@@ -309,6 +339,7 @@ def test_in12_5_control_no_held_warrant_no_custody():
     w, d = _world(**JUDGE)
     assert _kinds(_fold(w, d, _act("w1", "issue", DUKE, SEAT, subject=PRISONER, to=PRISONER))) \
         == ["dispensation.issued"]
+    w.records["rec:w1"].subject_matter["warrant"] = True      # a warrant in the Duke's hand, so only WHO holds it differs
     assert _kinds(_fold(w, d, _act("a1", "arrest", WATCHMAN, WATCH, subject=PRISONER))) \
         == ["arrest.refused"]
     assert not _restraints(w)
@@ -368,13 +399,26 @@ def _arrests(w, referents, who=WATCHMAN):
 def test_in12_5_arrest_forms_only_on_a_person_a_held_warrant_names():
     w, d = _world(**JUDGE)
     _hold_document(w, w.persons[WATCHMAN], "dispensation",
-                   {"terms": PRISONER, "to": [WATCHMAN], "at": None, "force": None}, rec_id="rec_held")
+                   {"terms": PRISONER, "to": [WATCHMAN], "at": None, "force": None, "warrant": True}, rec_id="rec_held")
     (cand,) = _arrests(w, (PRISONER, FAR))
     assert cand.subject == PRISONER
     (act,) = _acts(w, WATCHMAN, [cand])
     assert act.verb == "arrest" and act.via == WATCH, (act.verb, act.via)
     w2, _ = _world()
     assert _arrests(w2, (PRISONER, FAR)) == [], "CONTROL: formed with no warrant held"
+
+
+def test_an_errand_paper_licenses_no_arrest():
+    """v17 NOTICE/2 (change 7): an `issue` writ naming a man is an order, not a warrant: the fold refuses the arrest it would have licensed. CONTROL: the same
+    paper carrying the mark `_eff_warrant` writes admits it, so the mark is what licenses and nothing else differs."""
+    for marked, kinds in ((False, ["arrest.refused"]), (True, ["arrest.made"])):
+        w, d = _world(**JUDGE)
+        rid = _warrant_to_watchman(w, d)
+        if not marked:
+            del w.records[rid].subject_matter["warrant"]
+        assert world_q.warrants_for(w, WATCHMAN, PRISONER) == ((rid,) if marked else ())
+        got = _kinds(_fold_at(w, d, "Success", _act("a1", "arrest", WATCHMAN, WATCH, subject=PRISONER)))
+        assert got == kinds, (marked, got)
 
 
 def test_a_detained_holder_forms_and_is_admitted_no_act_through_his_seat():
@@ -412,7 +456,7 @@ def test_a_detained_holder_forms_and_is_admitted_no_act_through_his_seat():
     assert arrest(w, d) == ["arrest.made"] and len(_restraints(w)) == 1          # released: admitted again
     w, d = _world(**JUDGE)
     _hold_document(w, w.persons[WATCHMAN], "dispensation",
-                   {"terms": PRISONER, "to": [WATCHMAN], "at": None, "force": None}, rec_id="rec_held")
+                   {"terms": PRISONER, "to": [WATCHMAN], "at": None, "force": None, "warrant": True}, rec_id="rec_held")
     (cand,) = _arrests(w, (PRISONER, FAR))
     assert seat_of(w.persons[WATCHMAN], cand) == WATCH
     custody = Tenure("t_custody", WATCHMAN, SEAT, "detain", since=w.tick)

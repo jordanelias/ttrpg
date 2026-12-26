@@ -345,14 +345,14 @@ def test_faculty_varies_by_person_once_train_raises_carins_vocation():
     assert carin.capability == {"copying": 3}, carin.capability
     others = [p for pid, p in sorted(w.persons.items()) if pid != CARIN and not p.capability]
     assert others, "no person without a capability to compare against"
-    before = sigma.faculty(w, carin, "carry")
+    before = sigma.faculty(w, carin, "utter")
     cands = [c for c in _formed(w, CARIN, "train", CARIN) if c.operands.get("kind") == "copying"]
     assert len(cands) == 1, [c.operands for c in cands]
     (act,) = _acts(w, CARIN, cands)
     assert act.payload["kind"] == "copying"
     assert _kinds(_resolve(w, d, act)) == ["capability.raised"]
     assert carin.capability == {"copying": 4}
-    pools = {p.id: sigma.faculty(w, p, "carry") for p in [carin, *others]}
+    pools = {p.id: sigma.faculty(w, p, "utter") for p in [carin, *others]}
     # B05.99 re-pin (B05.25's pool, B05.23's base 6): Carin is governing 1.0 + rank 4 + 6, one die over her pool before the
     # training (was 4, the key alone); the persons without a key read their drawn sheets' means + 6: {p_b: 10.0, p_c: 9.0}
     # (was {3, 2}, the larger of attribute and key)
@@ -360,7 +360,8 @@ def test_faculty_varies_by_person_once_train_raises_carins_vocation():
     # B06.99 re-pin (B06.04: the keyed mix draws the sheets; a stream change, not a balance change): {p_b: 11.5, p_c: 9.5}
     # (was {9.0, 10.0}). B24p.99: read on `carry` (charisma + grace; `tell`, which was acuity + attunement, proceeds and is no pool), the same
     # drawn sheets give {p_b: 10.5, p_c: 11.0}: a different verb reads a different mean of the same two persons' scores
-    assert {pools[p.id] for p in others} == {10.5, 11.0}, pools
+    # B28.04 (#747) makes `carry` a petition carried by a draw, `capability: none`, so no rank enters its pool: read on `utter` (charisma, `capability: copying`)
+    assert {pools[p.id] for p in others} == {10.0, 11.0}, pools
     assert len(set(pools.values())) > 1, pools
 
 
@@ -467,9 +468,9 @@ def test_a_pupil_whose_vocation_reads_argue_or_inquiry_is_trained_and_faculty_fo
     assert {sigma.faculty(w, p, v) for v in inquiries} == {default + 4 + add}
     # B24.10 REPOINT: `determine` was the `argue` key's pooled roll (B24p.99: `argue` proceeds); it proceeds now, so no pooled verb names `argue`: the rank
     # reaches the dice through the proceeding's `Present.rank` (`sigma._rank_key`), and a pooled verb of another key (`arrest`, `arms`) reads the default
-    # B25.16: `construe` (a reading of a writ, drawn against its plain terms) was the one pooled verb that names `argue`; B32.26: `pardon` (drawn, on `determine`'s skill) is the second;
-    # B28.06: `challenge` (the issue, drawn) is the third
-    assert sorted(v for v, k in VERB_CAPABILITY.items() if k == "argue" and not VERB_TABLE[v].proceeds) == ["challenge", "construe", "pardon"]
+    # B25.16: `construe` (a reading of a writ, drawn against its plain terms) was the one pooled verb that names `argue`;
+    # B28.06: `challenge` (the issue, drawn) is the second (`pardon` named it while it was drawn, B32.26 to v17 L6 (ED-FA-0080))
+    assert sorted(v for v, k in VERB_CAPABILITY.items() if k == "argue" and not VERB_TABLE[v].proceeds) == ["challenge", "construe"]
     assert sigma.faculty(w, p, "arrest") == default + add
     # a verb drawing on no vocation still rolls the untrained man's pool (B05.25: `conceal`, was `lie`; a brute verb like `transfer` rolls nothing)
     assert sigma.faculty(w, p, "conceal") == default + add, "a verb drawing on no vocation still rolls the default"

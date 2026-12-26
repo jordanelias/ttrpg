@@ -35,6 +35,7 @@ import math
 
 import pytest
 
+from ..data import tensions
 from ..data.matrix import Step, WriteClass
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..harness import populated as POP
@@ -588,7 +589,14 @@ def _spell_run(seed, body=None):
         w.tick += 1
     return w.fixtures, out
 
+@pytest.fixture
+def no_cards():
+    """The clock these tests read alone: no card of the deck falls (v17 DEC-3)."""
+    with tensions.deck_replaced(()):
+        yield
 
+
+@pytest.mark.usefixtures("no_cards")
 def test_no_individual_dies_in_a_season_entered_at_full_body_and_all_four_bands_occur():
     checked, bands = 0, {"shrugged": 0, "ailed": 0, "grave": 0, "low": 0}
     for seed in range(8):
@@ -720,6 +728,8 @@ def test_a_success_or_partial_never_kills_however_low_the_body_and_the_terms_are
 
 
 # R04.c2d B37.04 arm (a): at the control rates the pass takes no strike and writes no spell.
+
+@pytest.mark.usefixtures("no_cards")
 def test_control_both_rates_zero_takes_no_strike_and_writes_no_spell():
     w = _build(0)
     assert w.fixtures.get("illness_rate") == 0 and w.fixtures.get("age_step") == 0

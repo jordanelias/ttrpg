@@ -55,12 +55,10 @@ from __future__ import annotations
 import random
 import sys
 from collections import Counter
-from typing import Callable, NamedTuple
 
 from ..data.matrix import MATRIX
 from ..data.requires import SHORTFALL_PREDICATE
-from ..data.rosters import (BAN_KIND, DETAIN_KIND, FLOW_STAKE_CLASSES, GRADED_TASKS, ROLE_TEMPLATE_OF, RUNG_KINDS,
-                            office_faction)
+from ..data.rosters import (BAN_KIND, DETAIN_KIND, FLOW_STAKE_CLASSES, GRADED_TASKS, RUNG_KINDS)
 from ..data.verbs import VERB_TABLE
 from ..decision.sheet import opened_on                  # the kind a strand opened on: the one reading (`decision/sheet.py::opened_on`)
 from ..loop.driver import resolvable_verbs
@@ -72,89 +70,10 @@ from . import arc as ARC
 from . import chronicle as CH
 from . import populated
 from . import storybar as SB
-from .corpus_run import _Records, _reach, attempts, closed_by, death_seats, shuffled_causes
+from .corpus_run import _Records, _reach, attempts, closed_by, shuffled_causes
 from ..boot.realm import build_realm
+from .strife_codes import _SIG_KINDS, Readers, act_template, classify, readers_for, terminal_codes, terminal_for   # noqa: F401  (moved; re-bound for their readers)
 from .strife_data import LINKS, MOVES, SIGNATURES, STUDY_FLOW, base_code
-
-
-class Readers(NamedTuple):
-    """What a signature needs to know about an Event, as functions, so a planted test can stand in
-    for a World. `cause_verb` is the verb of the act that caused the Event, or `None` when no act did.
-    `attacker_side` is `A`, `R` or `O` (a foreign faction) for a march and `None` otherwise or when it cannot be told.
-    `victim_held` is true when the person the Event reports dead held a live `detain` tenure at its tick.
-    `via_template` is the role template of the seat the causing act was exercised through (`act_template`), or `None`.
-    `seat_held` is true when the death the Event reports emptied a seat (B21s.04: DN is a LEADER dying), read off the log (`corpus_run.death_seats`)."""
-    cause_verb: Callable
-    attacker_side: Callable
-    victim_held: Callable = staticmethod(lambda e: False)
-    via_template: Callable = staticmethod(lambda e: None)
-    seat_held: Callable = staticmethod(lambda e: False)
-
-
-def act_template(w, a):
-    """B21s.02 (CR-74): THE ROLE TEMPLATE OF THE SEAT THE ACT `a` WAS EXERCISED THROUGH, or `None` (no act, no seat, a seat of a faction with no template):
-    `ROLE_TEMPLATE_OF` of the seat's faction (`office_faction`, the one owner of seat -> faction). A church seat is one whose template is `ecclesiastical`,
-    so a second church is covered by its roster row and a signature never names a faction."""
-    seat = w.offices.get(a.via) if a is not None and a.via else None
-    return ROLE_TEMPLATE_OF.get(office_faction(seat.body, seat.faction)) if seat is not None else None
-
-
-def readers_for(w) -> Readers:
-    def cause_verb(e):
-        a = causing_act(w, e)
-        return a.verb if a is not None else None
-
-    def attacker_side(e):
-        return world_q.march_side(w, causing_act(w, e))     # the side read's one owner (CR-76)
-
-    def held(e, kind):
-        victims = {c.subject for c in e.changes if c.field in ("exists", "body")}
-        return any(t.kind == kind and t.subject in victims and t.since <= e.emitted_at
-                   and (t.until is None or t.until >= e.emitted_at) for t in w.tenures)
-
-    def victim_held(e):
-        return held(e, DETAIN_KIND)
-
-    seats: dict = {}
-
-    def seat_held(e):
-        # B21s.04: read off the LOG (`corpus_run.death_seats`), never `w.tenures`: a death pops the dead man and his seat `hold`s
-        # with him (`World.remove_person`), so after a real death no live or closed seat of his is left in the store to find.
-        if seats.get("n") != len(w.log):
-            seats.update(n=len(w.log), by=death_seats(w))
-        return bool(seats["by"].get(e.id))
-
-    def via_template(e):
-        return act_template(w, causing_act(w, e))
-
-    return Readers(cause_verb, attacker_side, victim_held, via_template, seat_held)
-
-
-def classify(e, rd: Readers, signatures=SIGNATURES) -> list:
-    """The codes `e` matches, as `(code, side)`; `side` is the march's `A`/`R` or `None`."""
-    out = []
-    verb = side = None
-    seen = False
-    for g in signatures:
-        if g["kind"] != e.kind:
-            continue
-        if not seen:
-            verb, side, seen = rd.cause_verb(e), rd.attacker_side(e), True
-        cv = g.get("cause_verb")
-        if cv == "none" and verb is not None:
-            continue
-        if cv not in (None, "none") and verb != cv:
-            continue
-        if "attacker" in g and side != g["attacker"]:
-            continue
-        if "victim_held" in g and bool(rd.victim_held(e)) != g["victim_held"]:
-            continue
-        if "via" in g and rd.via_template(e) != g["via"]:
-            continue
-        if "office" in g and bool(rd.seat_held(e)) != g["office"]:
-            continue
-        out.append((g["code"], side))
-    return out
 
 
 def route(row: dict, resolvable=None) -> list:
@@ -206,11 +125,6 @@ def grade(row: dict, seen: Counter, act: Counter, has_sig: bool) -> tuple:
     return ("OBSERVED" if n else "UNOBSERVED"), n
 
 
-def terminal_codes(rows) -> frozenset:
-    """Codes a case can END on: `ends > 0` and `terminal` not false (XP is the study's mark of later linked trouble)."""
-    return frozenset(r["code"] for r in rows if r.get("ends", 0) > 0 and r.get("terminal", True))
-
-
 def routeless_terminals(rows, resolvable=None) -> list:
     """Terminal codes with no static route, in file order: the per-code half of master section 7's check. The
     per-pair half, opening kind to terminal code, is `opening_routes`/`routeless_pairs`."""
@@ -252,7 +166,6 @@ def routeless_pairs(routes: dict) -> list:
     return sorted(p for p, (o, t) in routes.items() if not o or not t)
 
 
-_TERMINAL = terminal_codes(MOVES)
 _KIND_CODES = {}
 for _r in MOVES:
     for _k in _r["kinds"]:
@@ -260,7 +173,6 @@ for _r in MOVES:
 del _r, _k
 # A kind read BY SIGNATURE ALONE (`_SIG_KINDS`): one with a signature that does not carry `via`. A `via` signature (CH) LAYERS a code over a kind's kind-only
 # codes (`_VIA_KINDS`: `arrest.made` is CH through a church seat and still BR, CA and PU by kind), so the strand reading keeps those codes (B21s.02).
-_SIG_KINDS = frozenset(g["kind"] for g in SIGNATURES if "via" not in g)
 _VIA_KINDS = frozenset(g["kind"] for g in SIGNATURES if "via" in g)
 _VIA_CODES = frozenset(g["code"] for g in SIGNATURES if "via" in g)
 
@@ -289,21 +201,6 @@ def move_codes(e, rd: Readers) -> list:
     if e.kind in _VIA_KINDS:                                        # B21s.02: the layered code only where its seat is read
         codes = (codes - _VIA_CODES) | {c for c, _ in classify(e, rd)}
     return sorted(codes)
-
-
-def terminal_for(w) -> Callable:
-    """`world_q.flows_in`'s terminal test at CODE level, `terminal(e, a)` with `a` the causing act `flows_in`
-    already resolved: a kind with signatures is terminal when a code it matches is terminal (`terminal_codes`:
-    `ends` above 0 and `terminal` not false), read through `a`'s verb and march side; any other kind when every
-    code it maps to is (`world_q.CONCLUDING_KINDS`)."""
-    base = readers_for(w)
-
-    def terminal(e, a) -> bool:
-        if e.kind in _SIG_KINDS:
-            rd = Readers(lambda _: a.verb if a is not None else None, lambda _: world_q.march_side(w, a), base.victim_held, seat_held=base.seat_held)
-            return any(c in _TERMINAL for c, _ in classify(e, rd))
-        return e.kind in world_q.CONCLUDING_KINDS
-    return terminal
 
 
 def _single_code_runs(seq) -> list:
@@ -580,14 +477,14 @@ def plot_reading(w, strands, causes_log=None) -> dict:
 
 
 def closure_class(w, s, done=None, log_ix=None) -> str:
-    """(a') CLOSURE CLASS of strand `s` from its latest terminal move: `open` if it is not concluded at the horizon (`world_q.concluded`); `threshold` if that move's
+    """(a') CLOSURE CLASS of strand `s` from its latest terminal move, or from the death that left a side with nobody (S3d) where that is what ended it: `open` if it is not concluded at the horizon (`world_q.concluded`); `threshold` if that move's
     Event has no causing act (a MATTER or CALENDAR Event); `roll` if the act's verb declares a `contests:` prize or is a `graded_tasks` route (the roll decides);
     else `decider` (an act settles it with no draw against another). The labels borrow `ENDINGS_CLASSIFIED.yaml`'s vocabulary and read nothing from it."""
     if not (world_q.concluded(w, s) if done is None else done):
         return "open"
     log_ix = {e.id: e for e in w.log} if log_ix is None else log_ix
-    last = next(m for m in reversed(s.moves) if m.terminal)
-    a = causing_act(w, log_ix[last.event])
+    last = world_q.strand_closing(w, s).id
+    a = causing_act(w, log_ix[last])
     if a is None:
         return "threshold"
     row = VERB_TABLE.get(a.verb)
@@ -841,7 +738,7 @@ def strands_block(w, seed: int, resolvable=None, earlier=None, numbers=None) -> 
                    f"opening {opened_on(s):<18} {'concluded' if done[s.id] else 'open':<9} "
                    f"state={state[s.id]:<9} subject={len(s.subject)} "
                    f"incompatible-span {world_q.incompatible_span(w, s)}  {seq[:60]}")
-    arms = Counter(r[0] for s in fl.strands for r in world_q.open_referents(w, s.parties, s.referents))
+    arms = Counter(r[0] for s in fl.strands for r in world_q.open_referents(w, s.parties, s.referents, world_q._own_moves(w, s)))
     out.append("  open referents over the strands, by arm (an arm at 0 is vacuous in this world): "
                + ", ".join(f"{k} {arms[k]}" for k in (DETAIN_KIND, BAN_KIND, "at_war", "docketed")))
     slots, grouped = world_q.presented(w, fl)

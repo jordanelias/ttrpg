@@ -19,7 +19,7 @@ from ..decision import assemble
 from ..decision import choose as CH
 from ..gaps import Unspecified
 from ..queries import person_q, world_q
-from ..state.carriers import Claim
+from ..state.carriers import Candidate, Claim
 from .test_fi_referents import hears_of
 from .test_g3_not_yours import _gov_world
 
@@ -38,7 +38,7 @@ def _load_with(tmp_path, monkeypatch, doc: dict) -> dict:
 def test_a_seat_row_naming_an_undefined_capability_is_refused(tmp_path, monkeypatch):
     real = _real()
     n = len(real["seats"])
-    assert len(_load_with(tmp_path, monkeypatch, real)["seats"]) == n  # control: the unchanged file loads
+    assert len(_load_with(tmp_path, monkeypatch, real)["seats"]) == n + 3  # control: the unchanged file loads, plus SEA-3's three fragment seats
 
     row = real["seats"][0]
     assert "capability" not in row  # control: no shipped row names one (the first commit authors none)
@@ -174,7 +174,7 @@ def test_a_founding_value_outside_its_roster_is_refused(tmp_path, monkeypatch):
     `revocation_bases`. The controls: the unchanged file loads and the module exports the shipped three values, so a loader that
     refused every file, or one that read nothing, cannot pass; a missing block is refused, not defaulted."""
     real = _real()
-    assert len(_load_with(tmp_path, monkeypatch, real)["seats"]) == len(real["seats"])  # control: the unchanged file loads
+    assert len(_load_with(tmp_path, monkeypatch, real)["seats"]) == len(real["seats"]) + 3  # control: the unchanged file loads, plus SEA-3's three fragment seats
     assert rosters.FOUNDER_KEEPS == ("confer", "revoke")
     assert (rosters.FOUNDED_CONFERRAL, rosters.FOUNDED_REVOCATION) == ("appointed", "rung_above_in_holdings")
     assert set(rosters.FOUNDER_KEEPS) <= rosters.REMIT_ACTS
@@ -203,3 +203,18 @@ def test_a_founding_value_outside_its_roster_is_refused(tmp_path, monkeypatch):
     other = next(b for b in sorted(rosters.CONFERRAL_BASES) if b != founding["conferral"])
     loaded = _load_with(tmp_path, monkeypatch, dict(real, founding=dict(founding, conferral=other)))
     assert loaded["founding"]["conferral"] == other
+
+
+def test_seating_oneself_scores_no_regard_for_oneself():
+    """v17 CHOOSE/1 (change 10): liking oneself is no reason to confer a seat on oneself, and disliking oneself none against it. CONTROL: the same liking of another is scored."""
+    w = _vacancy_world()
+    p = w.persons["p_king"]
+    fx = w.fixtures.sweep("confer_fit_weight", 1.0)
+
+    def fit(to):
+        return CH.fit_term(p, Candidate("confer", _OFFICE, {"to": to}), fx)
+
+    for liking in (5, -5):
+        p.stance[:] = [("p_king", liking, 5), ("p_mid", liking, 5)]
+        assert fit("p_king") == 0.0, liking
+        assert fit("p_mid") != 0.0, "control: liking another is read"

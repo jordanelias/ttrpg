@@ -533,16 +533,20 @@ def _stands_beside(kind: str, far: bool) -> tuple:
 def test_a_witnessed_crossing_at_his_rung_stamps_the_site():
     """One person, one claim of a crossing (`condition.band_crossed`, then `site.ruptured`) on a Site at his rung, a claim about himself sorting
     ahead of it: the question he answers carries the Site as a `Site`-classed referent, so `restore` forms for him. The falsifier arm: the same claim
-    on a Site at a rung he does not stand on stamps nothing."""
+    on a Site at a rung he does not stand on stamps nothing. B26.14 (`sites_here`) also stamps the Sites where he stands, crossing or none, so the
+    near arm is asked with that term silenced and the far arm asks that the FAR Site is absent, not that no Site is carried."""
     for kind in ("condition.band_crossed", "site.ruptured"):
         w, p, site = _stands_beside(kind, far=False)
         assert world_q.place_of(w, site) == world_q.place_of(w, p.id)
-        got = world_q.questions_for(w, p)
+        with pytest.MonkeyPatch.context() as m:
+            m.setattr(world_q, "sites_here", lambda *_a: ())
+            got = world_q.questions_for(w, p)
         assert got and got[0].about == "c_0_self" and got[0].referents_for("Site") == (site,), (kind, got)
         w, p, site = _stands_beside(kind, far=True)
         assert world_q.place_of(w, site) != world_q.place_of(w, p.id)
+        assert world_q.crossed_sites(w, p) == (), kind
         got = world_q.questions_for(w, p)
-        assert got and got[0].about == "c_0_self" and not got[0].referents_for("Site"), (kind, got)
+        assert got and got[0].about == "c_0_self" and site not in got[0].referents_for("Site"), (kind, got)
 
 
 def test_restore_or_mend_attempted_at_a_crossed_site():

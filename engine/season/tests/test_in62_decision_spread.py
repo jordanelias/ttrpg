@@ -11,8 +11,8 @@ term decided a top. Five claims, each executed and each able to fail:
      `pursuit`. MUTATION (run 2026-10-15): `score_terms` returning pursuit 0 reddens it -- the tops
      collapse onto one candidate and the attribution reads `tiebreak`;
   3. the attribution can say "no state decided": persons with nothing separating their candidates read
-     `draw` / `tiebreak`, never `pursuit`; under `--null` (H-66 `uniform`) every realm top is
-     `draw` / `tiebreak` while the shipped alignment reads `pursuit` for some (so the assertion is
+     `draw` / `tiebreak`, never `pursuit`; under `--null` (H-66 `uniform`) no realm top is
+     `pursuit` (it is `draw`, `tiebreak`, `stance` by the rows' signs, or a lone candidate) while the shipped alignment reads `pursuit` for some (so the assertion is
      one that could fail);
   4. the pair that differs only in pursuits scores identically, candidate by candidate, under
      `--control`, and differently before it;
@@ -297,8 +297,22 @@ def test_in62_under_the_null_every_realm_top_is_draw_or_tiebreak_and_the_shipped
     for row in null["rows"]:
         seen_null |= set(row["deciders"])
         checked += sum(row["deciders"].values())
-    assert checked >= 400, checked
-    assert seen_null <= {"draw", "tiebreak"}, f"under the null a top was attributed to {seen_null}"
+    # Only the cast forms a common set since `cohort_moves_on` (B38.88, PR #716): a cohort forms only the heavy moves. So the floor is
+    # the cast itself, each referent's every handed person read, where it was 400 readings over cast and cohorts.
+    cast = [row for row in null["rows"] if row["stratum"] == "cast"]
+    assert len(cast) >= 6 and all(row["forming"] == row["handed"] > 0 for row in cast), cast
+    assert checked == sum(row["handed"] for row in cast) >= 200, checked
+    # `sole` is a person offered one candidate, the few of them. `stance` is not the alignment the null flattens: rows of the common set carry
+    # opposite `regard_sign` (`tell` +1, `utter` -1), so what a person holds toward the referent separates them with every alignment cell equal.
+    assert seen_null <= {"draw", "tiebreak", "sole", "stance"}, f"under the null a top was attributed to {seen_null}"
+    sole = sum(row["deciders"].get("sole", 0) for row in null["rows"])
+    assert sole <= checked // 4, (sole, checked)
+    # THE CONTROL FOR THAT: the `regard` polarity reads the same regard and drops the row's sign alone, and stance then separates nothing.
+    unsigned = build_realm(seed)
+    unsigned.fixtures = unsigned.fixtures.sweep("stance_polarity", "regard")
+    with DS.null_alignment():
+        flat = {d for row in DS.read_decisions(unsigned)["rows"] for d in row["deciders"]}
+    assert flat <= {"draw", "tiebreak", "sole"}, f"under the null with unsigned regard a top was attributed to {flat}"
     assert _pursuit_tops(null) == 0, null["rows"]
     assert _pursuit_tops(shipped) > _pursuit_tops(null), (
         f"seed {seed}: the shipped reading attributed {_pursuit_tops(shipped)} tops to pursuit, the null "
@@ -358,5 +372,7 @@ def test_in62_under_control_the_temperature_zero_column_reads_fewer_distinct_mul
     # B11 merge with main re-traced it 350 -> 300 (measured 392 shipped / 348 control): both arms still play a whole season, which is all the floor is for.
     # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1) re-traced it 300 -> 250 (measured 357 shipped / 289 control): the hotter draw spreads over more verbs, so a season holds fewer acts at the control.
     # B38.88 (`cohort_moves_on` shipped) re-traced it 250 -> 200 (measured 242 shipped / 243 control): a cohort forms only the heavy moves, so a season holds fewer acts; both arms still play a whole season.
-    assert shipped["acts"] >= 200 and control["acts"] >= 200, (shipped["acts"], control["acts"])
+    # THE COMMON PEOPLE'S MOVES (Jordan, 2026-12-24) re-traced it 200 -> 150 (measured 199 shipped / 209 control; 238 / 250 with `OCCASION_COHORT_NARROWS` emptied): a cohort forms `migrate`
+    # only when hungry, homeless or in danger, so a season holds fewer acts. The comparison below still holds (41 against 49).
+    assert shipped["acts"] >= 150 and control["acts"] >= 150, (shipped["acts"], control["acts"])
     assert control["distinct_multisets_t0"] < shipped["distinct_multisets"], (control["distinct_multisets_t0"], shipped["distinct_multisets"])

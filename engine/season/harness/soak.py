@@ -276,7 +276,7 @@ def _run_world(args: argparse.Namespace, head: str, world_dir: Path, argv: list)
         "batches": args.batches, "seasons_per_batch": args.seasons_per_batch,
         "season_wall_ceiling": args.season_wall_ceiling, "out": str(world_dir),
         "fixtures": {k: w.fixtures.get(k) for k in
-                     ("question_aggregation_rule", "scene_budget", "observation_deposit_mode",
+                     ("question_aggregation_rule", "scene_budget", "season_laps", "observation_deposit_mode",
                       "fan_out_mode", "field_casualty_model", "contest_max_depth")},
         "census_before": pre_census,
         # `resolved_len` is `None`, not `0`, before any season has run: a run killed before

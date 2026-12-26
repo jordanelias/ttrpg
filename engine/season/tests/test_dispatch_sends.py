@@ -65,7 +65,8 @@ def _kinds(out):
 def test_a_complied_dispatch_moves_the_man_and_charges_him_the_leg():
     """The sender's act moves nobody: it deposits the order (a `dispensation` addressed to the man, `at` the place) and the man
     learns it. His `comply` is the act that moves him, through `_relocate`, and the journey is charged to him (`travel_leg`).
-    CONTROL: the same act before the answer, and a second `comply` on the order (he is there already) moves nothing."""
+    CONTROL: the same act before the answer; a second `comply` on the order is refused (ED-FA-0059: an order is answered once), and a
+    `comply` on a second order to the place he is now at moves nothing."""
     w, d = _world()
     sent = _dispatch(w, d, dest=TO)
     assert _kinds(sent) == ["order.given"], _kinds(sent)
@@ -79,7 +80,9 @@ def test_a_complied_dispatch_moves_the_man_and_charges_him_the_leg():
     assert _kinds(done) == ["compliance.given", "travel.ordered"], _kinds(done)
     assert _place(w, MAN) == TO, "his own comply moved him"
     assert w.persons[MAN].travel_leg == [TO], "and charged him the leg (`budget`'s distance penalty reads its length)"
-    again = _answer(w, d, "comply", rec.id, key="ans2")
+    assert _kinds(_answer(w, d, "comply", rec.id, key="ans2")) == ["compliance.impossible"], "answered once"
+    assert _kinds(_dispatch(w, d, key="d2", dest=TO)) == ["order.given"]
+    again = _answer(w, d, "comply", "rec:d2", key="ans3")
     assert _kinds(again) == ["compliance.given"] and w.persons[MAN].travel_leg == [TO], "already there: answered, nothing to go to"
 
 
@@ -141,10 +144,49 @@ def test_a_need_he_has_heard_of_in_his_purview_is_the_errand_dispatch_answers():
     duke.ledger.append(Claim("c_short_R", DUKE, "R", "shortfall:grain", 3, 0, "firsthand", 100, "own"))
     assert world_q.errands(w, duke) == (), "CONTROL: a need above his purview is no errand of his seat"
     duke.ledger.append(Claim("c_short_Hh", DUKE, "Hh", "shortfall:grain", 3, 0, "firsthand", 100, "own"))
-    assert world_q.errands(w, duke) == (MAN,)
+    assert world_q.errands(w, duke) == ((MAN, "Hh"),)
     q = world_q.questions_for(w, duke)[0]
     assert (MAN, "errand") in q.occasions and (MAN, "Person") in q.classes
     sent = [c for c in opening_set(duke, View(DUKE, [], w.fixtures.get("view_k"), q), q, w.fixtures)
             if c.verb == "dispatch" and c.subject == MAN]
     assert sent, "the errand's man is offered the order"
     assert all((occasion_of(duke, c, q, w.fixtures) or ())[:2] == (MAN, "errand") for c in sent), "the order answers the errand"
+    assert all(c.operands.get("dest") == "Hh" for c in sent), "v17 OFFER/4: the order names the place in need"
+    assert all(c.operands.get("deed") == "send_grain" for c in sent), "and its deed"
+    # ... and while that order stands unanswered the pair is not offered again; whoever complies is found there.
+    salted = _world()[0]
+    lord = salted.persons[DUKE]
+    lord.ledger.append(Claim("c_oath_seen", DUKE, MAN, person_q.DUTY_TAKEN, True, 0, "firsthand", 100, "own"))
+    lord.ledger.append(Claim("c_salt", DUKE, "Hh", "shortfall:salt", 3, 0, "firsthand", 100, "own"))
+    sq = world_q.questions_for(salted, lord)[0]
+    salt = [c for c in opening_set(lord, View(DUKE, [], salted.fixtures.get("view_k"), sq), sq, salted.fixtures) if c.verb == "dispatch" and c.subject == MAN]
+    assert salt and all(c.operands.get("dest") == "Hh" and "deed" not in c.operands for c in salt), "a lack of salt orders no grain"
+    d = SeasonDriver(w)
+    _dispatch(w, d, **{k: sent[0].operands[k] for k in ("dest", "deed")})          # the offered order, as offered
+    assert world_q.errands(w, duke) == (), "the same pair is not ordered twice while the first stands"
+    def offered():
+        return [c for q in world_q.questions_for(w, duke) for c in opening_set(duke, View(DUKE, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "dispatch" and c.subject == MAN]
+    assert offered() == [], "and no bare order to him either"
+    for t in w.persons[DUKE].tenures:          # handed over: the sender's hold on the paper closes, and the order still stands
+        if t.kind == "hold" and t.object == "rec:d1":
+            t.until = w.tick
+    assert world_q.errands(w, duke) == (), "an order handed to the man still stands"
+    _answer(w, d, "comply", "rec:d1")
+    assert _place(w, MAN) == "Hh", "whoever complies is found there"
+    assert world_q.errands(w, duke) == (), "and a man already there is not sent again"
+
+
+def test_a_sworn_man_who_obeys_has_answered():
+    """ED-FA-0059: a man already sworn to the seat opens no new obedience by complying, and the move changes only him. His answer is still
+    recorded against the order: a second one is refused, and the issuer counts no silence when its last stage ripens."""
+    w, d = _world()
+    _dispatch(w, d, dest=TO)
+    w.add_tenure(Tenure("t_sworn", MAN, SEAT, "oblige", since=0))
+    rec = w.records["rec:d1"]
+    assert _kinds(_answer(w, d, "comply", rec.id)) == ["compliance.given", "travel.ordered"]
+    assert _kinds(_answer(w, d, "comply", rec.id, key="ans2")) == ["compliance.impossible"], "answered once"
+    while w.tick <= max(st[0] for st in rec.stages):
+        w.tick += 1
+        _witnessed(w, d, d.matter(mint_token(w, WriteClass.MATTER), []))
+    said = [c.predicate for c in w.persons[DUKE].ledger if c.subject == rec.id and c.predicate.startswith("compliance.")]
+    assert "compliance.given" in said and "compliance.withheld" not in said, said

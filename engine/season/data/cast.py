@@ -160,6 +160,8 @@ def load() -> dict:
     for r in rows.values():
         faction_of(r), pursuits_of(r), conviction_of(r), thread_sensitivity_of(r), attributes_of(r), heritage_of(r), traits_of(r)
         manner_offset_of(r, bound), relations_of(r), kin_of(r), unaware_of(r), capabilities_of(r), capability_of(r, pool), title_of(r)
+        goals_of(r), beliefs_of(r)
+    names_of(HERITAGES[0])
     return rows
 
 
@@ -421,6 +423,31 @@ def heritage_of(r: dict) -> Optional[str]:
         law="CR-30 -- a heritage outside the registry's roster is refused at build")
 
 
+NAMES_BY_HERITAGE_YAML = files.NAMES_BY_HERITAGE_YAML
+NAME_PARTS = ("given", "family")
+_NAMES: Optional[dict] = None
+
+
+def names_of(heritage: str) -> dict:
+    """NAM-1: `{"given": [...], "family": [...]}`, what a person of `heritage` minted in play may be called (`loop/census.py::_name_of`), from
+    `references/names_by_heritage.yaml`, read once and kept. Refused: a key set that is not the registry's five heritages, a row that is not the
+    two lists, an empty list, a name twice in one."""
+    global _NAMES
+    if _NAMES is None:
+        raw = load_yaml(NAMES_BY_HERITAGE_YAML.read_text(encoding="utf-8")) or {}
+        ok = isinstance(raw, dict) and set(raw) == set(HERITAGES) and all(
+            isinstance(row, dict) and set(row) == set(NAME_PARTS)
+            and all(isinstance(v, list) and v and all(isinstance(n, str) and n for n in v) and len(set(v)) == len(v) for v in row.values())
+            for row in raw.values())
+        if not ok:
+            raise Unspecified(
+                "`names_by_heritage.yaml`", "references/names_by_heritage.yaml",
+                needs=f"exactly the heritages {', '.join(HERITAGES)}, each with non-empty lists {NAME_PARTS} of distinct names",
+                law="NAM-1 -- a name list that does not cover the heritage roster names nobody of the missing heritage")
+        _NAMES = raw
+    return _NAMES[heritage]
+
+
 def traits_of(r: dict) -> frozenset:
     """`Person.traits`' authored source (B04.07, A-107): the row's `resonant_style:` value, read lowercase through
     `descriptors.TRAITS[*].seated_by` -- the one trait that value seats -- as a one-member frozenset, or `frozenset()`
@@ -650,6 +677,27 @@ def title_of(r: dict) -> Optional[str]:
     them onto the eight-rung ladder would invent a placement canon does not make."""
     t = r.get("title")
     return str(t).strip() if t else None
+
+
+def _statements(r: dict, key: str) -> tuple:
+    """The row's `goals:` or `beliefs:`, a list of non-empty strings; `()` where the key is absent or null."""
+    v = r.get(key)
+    if v is None:
+        return ()
+    if not isinstance(v, list) or not all(isinstance(s, str) and s.strip() for s in v):
+        raise Unspecified(f"{r.get('id', '?')}: `{key}:` is {v!r}", "references/npc_registry.yaml",
+                          needs=f"`{key}: [<a sentence>, ...]`, or no key", law="X1 -- a row's aims and beliefs are a list of sentences")
+    return tuple(v)
+
+
+def goals_of(r: dict) -> tuple:
+    """The row's authored aims. Validated at load; `boot/realm.py::build_realm` commits the person to the first (K10)."""
+    return _statements(r, "goals")
+
+
+def beliefs_of(r: dict) -> tuple:
+    """The row's authored beliefs. Validated at load; `boot/realm.py::build_realm` commits a person with no aim to the first (K10)."""
+    return _statements(r, "beliefs")
 
 
 # ⭐ RULED by Jordan, 2026-09-13: *"Loyalty can be invented. Just do it on a scale of 0-100."* The

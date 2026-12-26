@@ -43,7 +43,7 @@ T2_FIRST_VALUES = {"arbitration": "plain", "examination": "plain", "negotiation"
 #: v12 B21c.02 (CR-35 step 4): the two seat-filling rows carry `council_of_state`'s level, the same one layer (`interposed: [procedure]`).
 CR35_STANDARDS = {"election": "routine", "succession": "routine"}
 #: T1 row values at commit 2 (T13 edit 7): `interrogate` `demanding`, `give` `plain` (B28.02), `challenge` `plain` (B28.06), every other rolled row (the inquiries with them) `routine`.
-COMMIT_2_DIFFICULTY = {verb: ("demanding" if verb in ("interrogate", "establish", "sabotage", "found", "build", "riot") else "plain" if verb in ("give", "challenge") else "routine") for verb in TOF.ROLLED}   # `establish`: B21.09; `sabotage`, `found`, `build`: B12c.08 and .21 (contested rows, `demanding`); `riot`: B38.84 (the same)
+COMMIT_2_DIFFICULTY = {verb: ("demanding" if verb in ("interrogate", "establish", "sabotage", "found", "build", "riot") else "plain" if verb in ("give", "destroy_record", "challenge") else "routine") for verb in TOF.ROLLED}   # `establish`: B21.09; `sabotage`, `found`, `build`: B12c.08 and .21 (contested rows, `demanding`); `riot`: B38.84 (the same); `destroy_record` `plain`: B26.10 (R04.c7, PR #751)
 #: Two opposite temperaments, as the pursuits a person holds (the realm's projection target).
 TEMPERAMENTS = ({PURSUITS[1]: 1.0, PURSUITS[3]: 0.8}, {PURSUITS[4]: 1.0, PURSUITS[5]: 0.9})
 
@@ -170,7 +170,7 @@ def test_a_bench_seat_modifier_is_one_level_for_its_own_bench_only():
             bare_there = sigma.contest_input(w, [speaker, party], verb="arrest",subject=party, room=away)
             assert there.leverage == bare_there.leverage, (seat, away, there.leverage, bare_there.leverage)
             foreign += 1
-    assert checked == len(authored) == 7 and foreign >= 5, (checked, foreign)
+    assert checked == len(authored) == 11 and foreign >= 5, (checked, foreign)   # SEA-2 adds the four electors' seats
     other = next(s for s in sorted(rosters.SEAT_ROW_BY_ID) if s not in benches and s in holder)     # a seat that is no bench brings nothing
     speaker = holder[other]
     party = next(p for p in sorted(w.persons) if p != speaker)

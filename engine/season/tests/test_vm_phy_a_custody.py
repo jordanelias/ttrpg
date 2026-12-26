@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import pytest
 
+from .test_in12_arrest import _stand
 from ..data.rosters import CHALLENGE_KIND, CHALLENGE_TERMS
 from ._seat_at_success import challenge_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from ..decision import assemble
@@ -36,7 +37,10 @@ import pytest
 pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
 A, B = "p_mid", "p_low"           # `tiny_world`: both stand at the hearth; A holds the grievance, B is its object
-SEEDS = (37, 39, 40, 41, 42, 43, 45, 46, 50, 52, 54, 55)   # S-R03 CLOSE RE-SELECT (seeds 36-70 scanned one at a time, python 3.11, `PYTHONHASHSEED=0`, main `7c628262`): 36, 38, 44 and 47-49, 51, 53, 56, 58, 60, 62-64, 66, 67 issue no challenge now; these twelve each issue it and complete the chain (the mover is not bisected). The note that follows is the earlier range's:             # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seeds 0-59 scanned once and not kept, 14-25 no longer all issue a challenge (20, 22, 24 issue none); 36-55 all do, 36-47 taken (the chain completes at 36, 37, 40, 41, 42, 44, 47). Measured on `tiny_world`; see LIMITS above. Was range(21) before B24 (seed 6 then issues no challenge), range(6) before it: under the keyed stream (B06) the chain completes at none of 0-5
+# WAR/1 RE-SELECT (python 3.11, `PYTHONHASHSEED=0`): `challenge` now writes at every band, so the chooser reads it as certain and ranks it lower; at 39, 41,
+# 43, 45, 46, 50, 52 it is offered and no longer released. Seeds 36-99 scanned: 37, 40, 42, 54, 55, 59, 61, 68, 69, 71, 73, 78, 82, 89, 91, 94 issue it and
+# complete the chain; the first twelve are taken. The note on the S-R03 line below is the earlier set's.
+SEEDS = (37, 40, 42, 54, 55, 59, 61, 68, 69, 71, 73, 78)   # S-R03 CLOSE RE-SELECT (seeds 36-70 scanned one at a time, python 3.11, `PYTHONHASHSEED=0`, main `7c628262`): 36, 38, 44 and 47-49, 51, 53, 56, 58, 60, 62-64, 66, 67 issue no challenge now; these twelve each issue it and complete the chain (the mover is not bisected). The note that follows is the earlier range's:             # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seeds 0-59 scanned once and not kept, 14-25 no longer all issue a challenge (20, 22, 24 issue none); 36-55 all do, 36-47 taken (the chain completes at 36, 37, 40, 41, 42, 44, 47). Measured on `tiny_world`; see LIMITS above. Was range(21) before B24 (seed 6 then issues no challenge), range(6) before it: under the keyed stream (B06) the chain completes at none of 0-5
 #: How many of `SEEDS` the whole bound chain completes at, measured at the tree this floor was written on (14, 16, 22, 24, 25 of 14-25;
 #: was 8, 13, 20 of 0-20 before B24, and 0, 3, 5 of 0-5 before B06's stream; the floor is unchanged).
 FLOOR = 3
@@ -314,6 +318,7 @@ def _warrant_world(to, monkeypatch):
                                                             payload={"subject": PRISONER, "to": to})],
                         contest_max_depth=w.fixtures.get("contest_max_depth"))
     assert [e.kind for e in out] == ["dispensation.issued"], [e.kind for e in out]
+    w.records["rec:a_vm_phy_a_w"].subject_matter["warrant"] = True      # v17 NOTICE/2: the mark `_eff_warrant` writes, set before WITNESS so the heard claim carries it
     w.log.extend(out)
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     return w, d
@@ -334,6 +339,7 @@ def test_arrest_on_an_addressed_and_heard_warrant(monkeypatch):
     from ..data.rosters import DETAIN_KIND
     from ..loop.driver import mint_token
     w, d = _warrant_world(OFFICER, monkeypatch)
+    _with_the_officer(w)
     formed = _formed(w, OFFICER, "arrest")
     assert formed and {c.subject for c in formed} == {PRISONER}, formed
     act = _act_of(w, OFFICER, formed[0])
@@ -357,6 +363,11 @@ def test_arrest_on_an_addressed_and_heard_warrant(monkeypatch):
 # ---------------------------------------------------------------------------------------------------------------------
 # A2 (B29.02): `capture` FORMS ONLY ON A PERSON UNDER `war` OR `crime`, AND ITS CUSTODY GOES TO THE WARRANT'S COURT (the audit's §2.7 gate).
 # ---------------------------------------------------------------------------------------------------------------------
+def _with_the_officer(w):
+    """PLANTED: an arrest and a fight both need the man where the officer stands (`arrest`'s and `capture`'s `with` cells, v17 COURTS/2)."""
+    _stand(w, PRISONER, world_q.place_of(w, OFFICER))
+
+
 def _captured_world(monkeypatch):
     """`_warrant_world`'s officer, his `arrest` folded at Failure and his `capture` folded through the real packer and fold with the scene pinned to a yield by the man: `(w, act)`,
     the world after `person.captured`. Shared by the A2 gate and B22.35's (a captive musters nowhere)."""
@@ -365,9 +376,9 @@ def _captured_world(monkeypatch):
     from ..loop import resolve as R
     from ..loop.driver import mint_token
     from ..seam import Resolution
-    from ..state.carriers import Tenure
     from engine.dice_engine.dice_engine import Degree
     w, d = _warrant_world(OFFICER, monkeypatch)
+    _with_the_officer(w)
     (arrest,) = [c for c in _formed(w, OFFICER, "arrest") if c.subject == PRISONER][:1]
     with monkeypatch.context() as m:
         m.setattr(SeasonDriver, "_contest", _at_degree(Degree.FAILURE, "arrest"))
@@ -379,11 +390,6 @@ def _captured_world(monkeypatch):
     assert formed and {c.subject for c in formed} == {PRISONER}, [(c.subject, c.operands) for c in formed]
     act = _act_of(w, OFFICER, formed[0])
     assert act.via is not None and act.via != COURT, (act.via, COURT)
-    here = world_q.place_of(w, OFFICER)                      # PLANTED: a fight needs the man where the officer stands (`capture`'s `with` cell; `arrest` asks no presence)
-    for t in w.tenures:
-        if t.subject == PRISONER and t.kind == "contain" and t.until is None:
-            t.until = w.tick
-    w.add_tenure(Tenure("t_plant_at_officer_prisoner", PRISONER, here, "contain", since=w.tick))
     w.step, w.frozen = Step.RESOLVE, False
     scene = {"status": "RESOLVED", "surrender": {"by": PRISONER, "turn": 1, "accepted": True},
              "wound_state": {p: {"available": True, "felled": False, "wounds": 0, "max_wounds": 4, "health_remaining": 10, "health_full": 10}

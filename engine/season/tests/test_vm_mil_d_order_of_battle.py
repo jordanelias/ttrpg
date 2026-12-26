@@ -3,17 +3,27 @@ the steadier bodies a better commander makes, and the order of battle an army ra
 """
 from __future__ import annotations
 
+import importlib
+
 import pytest
 
 from engine.season.boot.realm import build_realm
-from engine.season.tests._dispatch_realm import armyless_fixtures
+from engine.season.tests._dispatch_realm import armyless_fixtures, undrawn
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.harness import military_menu as MM
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q
 from engine.season.seam.wrappers import mass_battle as MB
 from engine.season.state.carriers import Act
-from modules.mass_battle import armyrecord as A
+
+
+# by name and inside the call: `engine/` imports no module code, and `test_engine_does_not_import_systems` imports every file here
+def _armyrecord():
+    return importlib.import_module("modules.mass_battle.armyrecord")
+
+
+def _registry():
+    return importlib.import_module("modules.mass_battle.troop_types.registry")
 
 VARFELL, DUKE, DUKE_SEAT = "fac_varfell", "p_npc_052", "off_duke_varfell"
 _N = [0]
@@ -29,7 +39,8 @@ def _fold(w, *acts) -> list:
 
 def _army():
     w = build_realm(0, fixtures=armyless_fixtures())     # B22.33: the realm holds armies; this world mints its own
-    assert "record.created" in [e.kind for e in _fold(w, MM.act_for(w, DUKE, "create_record"))]
+    with undrawn(w):
+        assert "record.created" in [e.kind for e in _fold(w, MM.act_for(w, DUKE, "create_record"))]
     return w, world_q.army_of(w, VARFELL)
 
 
@@ -67,10 +78,10 @@ def test_the_four_stems_read_army_state():
     # a unit ordered off its doctrine row is off doctrine until the step brings it back
     assert [e.kind for e in _step(w, rid, "order_unit", name="levy-1", role="Support")] == ["army.ordered"]
     assert _state(w, rid)["off_doctrine"] is True
-    assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.ordered"] and _state(w, rid)["off_doctrine"] is False and _rec(w, rid)["units"][0]["role"] == "Hold"
+    assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.ordered"] and _state(w, rid)["off_doctrine"] is False and _rec(w, rid)["units"][0]["role"] == _registry().ROLE_OF["levy"]
     # a unit too small to stand, with no man waiting for it
     rec = w.records[rid]
-    rec.subject_matter = A.assign(A.form(A.raised(rec.subject_matter, "cohort_set_s_026", "heavy_infantry", 10), "tiny", "heavy_infantry"), "tiny", "cohort_set_s_026", 10)
+    rec.subject_matter = _armyrecord().assign(_armyrecord().form(_armyrecord().raised(rec.subject_matter, "cohort_set_s_026", "heavy_infantry", 10), "tiny", "heavy_infantry"), "tiny", "cohort_set_s_026", 10)
     assert _state(w, rid)["understrength"] is True
     assert [e.kind for e in _step(w, rid, "disband_unit")] == ["army.disbanded"] and _state(w, rid)["understrength"] is False
     for stem in STEMS:                                       # the grammar asks the same state, `<stem>:<actor>`
@@ -108,28 +119,28 @@ def test_each_of_the_four_has_four_bands():
     w, rid = _army()
     cohort, empty = "cohort_set_s_026", _rec(w, rid)
     # form: 100 levy trained, no unit
-    base = A.raised(empty, cohort, "levy", 100)
+    base = _armyrecord().raised(empty, cohort, "levy", 100)
     seen = _bands_of(w, rid, "form_unit", base)
     assert set(seen) == {"Overwhelming", "Success", "Partial", "Failure"}, set(seen)
     assert {k for k, _r, _o in seen["Failure"]} == {"unit.unformed"} and all(r == base for _k, r, _o in seen["Failure"]), "a failed draw writes nothing"
     assert {tuple(sf.get("raw", False) for sf in r["units"]) for _k, r, _o in seen["Partial"]} == {(True,)}
     assert {tuple(sf.get("raw", False) for sf in r["units"]) for b in ("Success", "Overwhelming") for _k, r, _o in seen[b]} == {(False,)}
     # assign: a unit of 100 and 60 more waiting
-    base = A.assign(A.form(A.raised(empty, cohort, "levy", 160), "screen", "levy"), "screen", cohort, 100)
+    base = _armyrecord().assign(_armyrecord().form(_armyrecord().raised(empty, cohort, "levy", 160), "screen", "levy"), "screen", cohort, 100)
     seen = _bands_of(w, rid, "assign_troops", base)
     assert set(seen) == {"Overwhelming", "Success", "Partial", "Failure"}
     waiting = lambda r: sum(n for _c, _t, n in r["trained"])
     assert {k for k, _r, _o in seen["Failure"]} == {"assign.balked"}
     assert ({waiting(r) for b in ("Success", "Overwhelming") for _k, r, _o in seen[b]}, {waiting(r) for _k, r, _o in seen["Partial"]}, {waiting(r) for _k, r, _o in seen["Failure"]}) == ({0}, {30}, {60})
     # disband: a unit of 50 men, none waiting
-    base = A.assign(A.form(A.raised(empty, cohort, "levy", 50), "scrap", "levy"), "scrap", cohort, 50)
+    base = _armyrecord().assign(_armyrecord().form(_armyrecord().raised(empty, cohort, "levy", 50), "scrap", "levy"), "scrap", cohort, 50)
     seen = _bands_of(w, rid, "disband_unit", base)
     assert set(seen) == {"Overwhelming", "Success", "Partial", "Failure"} and {k for k, _r, _o in seen["Failure"]} == {"unit.balked"}
     assert {waiting(r) for b in ("Success", "Overwhelming") for _k, r, _o in seen[b]} == {50} and {waiting(r) for _k, r, _o in seen["Partial"]} == {25}
     assert {dict(o).get("army:discharged") for _k, _r, o in seen["Partial"]} == {25}, "the half sent home rides the Event"
     # order: a heavy foot unit on `refuse_to_chase`, posture hold and no standing order, off its row on both
-    base = A.assign(A.form(A.raised({**empty, "doctrine": "refuse_to_chase"}, cohort, "heavy_infantry", 400), "wall", "heavy_infantry"), "wall", cohort, 400)
-    base = A.order(base, "wall", posture="hold")
+    base = _armyrecord().assign(_armyrecord().form(_armyrecord().raised({**empty, "doctrine": "refuse_to_chase"}, cohort, "heavy_infantry", 400), "wall", "heavy_infantry"), "wall", cohort, 400)
+    base = _armyrecord().order(base, "wall", posture="hold")
     seen = _bands_of(w, rid, "order_unit", base)
     assert set(seen) == {"Overwhelming", "Success", "Partial", "Failure"} and {k for k, _r, _o in seen["Failure"]} == {"order.unheeded"}
     row = lambda r: (r["units"][0]["posture"], r["units"][0]["standing_orders"] != ())
@@ -141,7 +152,7 @@ def test_a_better_commander_makes_more_steady_bodies():
     """Two commanders in one army, `command` 5 and none, 200 `form_unit` acts each on one record of trained men: the share of units formed drilled (not raw) is higher for the one with the skill, by more than three
     standard errors of the difference."""
     w, rid = _army()
-    base = A.raised(_rec(w, rid), "cohort_set_s_026", "levy", 100)
+    base = _armyrecord().raised(_rec(w, rid), "cohort_set_s_026", "levy", 100)
     steady = {}
     for skill in (0, 5):
         w.persons[DUKE].capability = {**w.persons[DUKE].capability, "command": skill}
@@ -163,3 +174,50 @@ def test_an_npc_raised_army_has_an_order_of_battle():
     oob = MB._order_of_battle(w, VARFELL, [DUKE])
     assert oob is not None and oob.units and sum(u.troops for u in oob.units) == sum(n for sf in _rec(w, rid)["units"] for _c, n in sf["assigned"]) > 0
     assert not any(u.raw for u in oob.units), "a unit formed at Success is drilled"
+
+
+def test_a_marshals_order_is_read_for_the_place_marched_on():
+    """W (v17 ARMY/3): `marshal` writes a standing order about the place marched ON, so the field reads the attacker's under the target, not under the place it marched from. The King gives both by the
+    verb, a different share each. THE FALSIFIER: reading the origin gives the other share; reading neither gives none."""
+    from engine.season.queries.inputs import FieldOrder
+    w, _rid = _army()
+    king, target, origin = "p_npc_020", "set_s_026", world_q.march_origin(w, "p_npc_020")
+    with undrawn(w):
+        for n, (place, share) in enumerate(((target, "0.9"), (origin, "0.75"))):
+            assert [e.kind for e in _fold(w, Act(id=f"mo{n}", actor=king, verb="marshal", payload={"subject": place, "retreat_at": share}, via="off_king"))] == ["order.marshaled"]
+    assert MB.field_input(w, [king], [DUKE], target, factions=("fac_valorsmark", VARFELL)).orders == (FieldOrder("0.9"), None)
+
+
+def test_a_sides_marshalled_fall_back_reaches_each_army_unit_with_no_order_of_its_own():
+    """v17 ARMY/3: on a field with an order of battle, a unit with no standing order of its own carries its side's marshalled fall-back point; a unit with its own keeps its own. THE FALSIFIER: the
+    army's side built without the order."""
+    MBm = importlib.import_module("modules.mass_battle.massbattle")
+    OOB = importlib.import_module("modules.mass_battle.orderofbattle")
+    own = (("own_strength:0.6", {"stance": "retreat"}),)
+    oob = OOB.OrderOfBattle((OOB.UnitRow("bare", "levy", 500), OOB.UnitRow("ordered", "levy", 500, standing_orders=own)))
+    for side in ("A", "B"):
+        bare, ordered = MBm._oob_unit(oob, 1.0, side, 6, retreat_at="0.9").units
+        assert [o.trigger for o in bare.orders] == ["own_strength:0.9"], (side, bare.orders)
+        assert [o.trigger for o in ordered.orders] == ["own_strength:0.6"], (side, ordered.orders)
+        assert not MBm._oob_unit(oob, 1.0, side, 6).units[0].orders, (side, "control: no order held")
+
+
+def test_a_marshalled_fall_back_changes_a_field_on_either_side():
+    """v17 ARMY/3, the card's own falsifier: the same field at the same seed ends differently with a side's fall-back point at nine tenths and with no order, the attacker's and the defender's. THE
+    FALSIFIER: a fall-back set below the 15-30% losses a unit breaks at is never reached, and the two outcomes are one."""
+    from dataclasses import replace
+    from engine.dice_engine import draw
+    from engine.season.harness import field_scene as FS
+    from engine.season.manifest.registrar import MODULE_ENTRIES
+    from engine.season.queries.inputs import FieldOrder
+    w = FS.build(0)
+    SeasonDriver(w)
+    inp = MB.field_input(w, world_q.mustered(w, FS.HOME, FS.PLAYED), world_q.mustered(w, FS.TARGET, FS.FOE), FS.TARGET, factions=(FS.PLAYED, FS.FOE))
+    assert inp.orders_of_battle and None not in inp.orders_of_battle and inp.orders is None, "premise: two armies, no order held"
+    fn = MODULE_ENTRIES["mass_battle.resolve_field"].fn
+    def ending(i, s):                                  # how the battle ENDS: not the report, which changes as soon as any order fires
+        o = fn(i, draw.seeded(draw.H2("vm_mil_d", s)))
+        return (o.ended, o.ticks, o.attacker, o.defender)
+
+    for label, orders in (("attacker", (FieldOrder("0.9"), None)), ("defender", (None, FieldOrder("0.9")))):
+        assert any(ending(replace(inp, orders=orders), s) != ending(inp, s) for s in range(3)), label

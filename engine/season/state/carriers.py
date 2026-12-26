@@ -605,6 +605,7 @@ class Question:
     owed: tuple = ()
     works: tuple = ()
     occasions: tuple = ()
+    issuers: tuple = ()      # ED-FA-0059: `((writ id, seat id), ...)`, the seat that sent each writ he may answer; never hashed
 
     def referents_for(self, cls: Optional[str]) -> tuple:
         """THE REFERENTS A ROW DECLARING `cls` FORMS ON: the plain `referents` for `None` (a row
@@ -826,6 +827,11 @@ class Act:
     # A-9 clause names the hang without naming its carrier; it rides the Act, not the Scene, because the chooser sets it per interaction from
     # the row and the fold reads it per act (CONVENTION departure from §B.9, as `changes` and `contests` are).
     after: Optional[tuple] = field(default=None, compare=False)   # out of equality: `ActStore.append` treats equal acts on one id as a no-op (acts.py:71-82)
+    # v17 S2 (PROMPTED): THE ID OF THE EVENT THAT PROMPTED THE ACT, or, for an engine-formed act, the id of the ACT whose outcome formed it
+    # (`formed_by`); `None` for a standing want with no Event behind it. Set by the fold where it builds the act's `causes`
+    # (`loop/resolve.py::_act_events`); readers use `state/attribution.py::prompt_of`. Out of equality, as `after` is. `04` §B.9's `Act` tuple names no
+    # `prompt` (CONVENTION departure, as `after` is).
+    prompt: Optional[str] = field(default=None, compare=False)
 
     def __post_init__(self) -> None:
         # `04` §B.9 `via : SeatId?`, §B.1: the seat exercised is a TYPED seat id -- the same string,
@@ -963,9 +969,9 @@ class Person:
     # v10 CR-30: HERITAGE -- DESCENT, one of `references/descriptor_registry.yaml: heritage_roster`'s five
     # (`engine/substrate/descriptors.py::HERITAGES`), as a read-off field (`architecture/meta/01_AXIOMS.md`
     # §D.1.1): the one member of the dropped `marks[]` no Tenure derives. `None` IS "UNAUTHORED", never a
-    # default member. Filled ONCE at world build from a cast row's `heritage:` (`data/cast.py::heritage_of`) and
-    # NEVER WRITTEN IN PLAY, `thread_sensitivity`'s precedent: no `write_matrix.yaml` row, so the gate refuses a
-    # write. ONE READER: `epistemic.py::_term_marks`, which deposits it TRUE and verbatim to every co-located
+    # default member. Filled ONCE as the person is made: at world build from a cast row's `heritage:`
+    # (`data/cast.py::heritage_of`), at CENSUS from the crowd he is minted among (`loop/census.py::_individuate`). NEVER WRITTEN
+    # AFTER, `thread_sensitivity`'s precedent: no `write_matrix.yaml` row, so the gate refuses a write. ONE READER: `epistemic.py::_term_marks`, which deposits it TRUE and verbatim to every co-located
     # witness beside `who` (AX-7: no competence or prior-belief mediation).
     heritage: Optional[str] = None
     # B04.07 (A-107): TRAITS -- what this person is MOVED BY, the members of `descriptors.TRAITS` he holds, each held or

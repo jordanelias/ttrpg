@@ -1,0 +1,19 @@
+# THE OFFENCE LIST (X1). `ids:` is the list agreed before authoring (X2); the rows are K03's. Read through `data/content.py`.
+# A row: {id: <one of ids>, events: [<event kind on record>], civil: custody|ban, church: custody|ban, tag: <word>} -- civil, church, tag optional.
+ids: [forgery, destroying_record, damaging_building, laying_waste, killing, wounding, unlawful_holding, defying_order, resisting_arrest, conspiracy, false_identity]
+offences:
+  # [ASSUMPTION; Jordan to correct: every row, after CN 04 §2.] `custody` is CN's `detain`; where CN writes an oath the sentence is left off, and the
+  # court's own default applies (13_content D1). CN's "none" (wounding and resisting arrest for the Church, false identity for the Church) also
+  # loads as a missing key: the schema cannot tell it from a left-off oath, so CRT-1 must not give those three a Church default.
+  # The tag is the pursuit a sitting about it bears on (K06). A row's condition is stated on it; the schema has no field for one, and `charge_offence` asks only killing's (a hand seen behind the death) so far.
+  - {id: forgery, events: [record.forged], civil: custody, church: ban, tag: justice}                      # covert: someone must find it
+  - {id: destroying_record, events: [record.destroyed], civil: custody, church: ban, tag: scholastics}
+  - {id: damaging_building, events: [site.damaged], tag: stewardship}
+  - {id: laying_waste, events: [site.ravaged, rung.razed], civil: custody, church: ban, tag: community}    # only outside a declared war
+  - {id: killing, events: [person.died], civil: custody, church: ban, tag: family}                         # only with an act behind the death; the source exempts no duel or battle
+  - {id: wounding, events: [body.changed], tag: honour}                                                    # Church: none. Only by a fight that was no accepted challenge
+  - {id: unlawful_holding, events: [person.captured], civil: custody, church: ban, tag: liberty}           # only without a warrant (a door guard's own detention needs none: loop/effects_combat.py)
+  - {id: defying_order, events: [compliance.withheld], church: ban, tag: stability}                        # the charge names the order
+  - {id: resisting_arrest, events: [arrest.resisted], civil: custody, tag: justice}                        # Church: none. The offender is the arrest's subject, not its actor
+  - {id: conspiracy, events: [plot.laid, plot.joined], civil: custody, church: ban, tag: stability}        # needs a witness inside. The first two bind each other in one `plot.laid` (BONDS/2), a later recruit is `plot.joined`; each is claimed about the one who invited, never the recruit or the target
+  - {id: false_identity, events: [cover.assumed], civil: custody, tag: reputation}                   # Church: none

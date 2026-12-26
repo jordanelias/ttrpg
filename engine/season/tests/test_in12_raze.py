@@ -29,6 +29,7 @@ CROWN = "fac_valorsmark"
 TOWN = "set_s_016"            # Hafenmark-held; no Crown member stands there at build
 ACTOR, SEAT = "p_npc_036", "off_royal_marshal"   # a Crown seat granted `dispatch` (the Spymaster's grant is `issue` alone, B21.03); his army stands at `set_s_001`
 ORIGIN = "set_s_001"          # the Crown town the army marches from (the Marshal's home)
+DEST = "set_s_002"            # a settlement with room for the razed town's cohort (`set_s_001` is full)
 
 
 def _fold(w, act, encounter=False):
@@ -158,9 +159,8 @@ def test_in12_11_somebody_learns_of_the_razing():
     Event is handed to WITNESS directly because a season run after the fold fans only its own Events.
     POSITIVE CONTROL, same world: before the razing the march's `army.arrived` (act-caused, placed at
     the town) has observers, so an empty fan here would be the razing's, not the instrument's.
-    ⚠ MEASURED 2026-10-22, NOT PINNED: the razer's own `contain` closes in the razing write, so
-    `event_place` is `None` and the co-located channel admits nobody; the one observer is the razer
-    (`witness_key`), and the others who stood in the town learn nothing."""
+    ⚠ The razer's own `contain` closes in the razing write, so `event_place` is `None` and the
+    co-located channel admits nobody; `witness_key` admits the razer and those whose location it closed."""
     w = _occupy(build_realm(0))
     mode = w.fixtures.get("fan_out_mode")
     arrived = [e for e in w.log if e.kind == "army.arrived"][-1]
@@ -193,3 +193,73 @@ def test_in12_11_h228_what_stood_in_the_town_is_left_placeless_pinned_as_it_read
     assert not [s for s in w.sites.values() if s.rung == TOWN], "B22.31 closed H-228's Site half: the razed town's Sites end with it"
     POP.run(seasons=1, seed=0, w=w)
     assert TOWN not in w.rungs
+
+
+# ---- Jordan 2026-12-24 (verb design change 21 (a), (b)): the razed may set out, and learn their place was destroyed ------------------------------------------------
+
+def test_a_razed_resident_may_set_out_for_another_place():
+    """A person with no location has no path by the ladder; he may set out for any rung all the same. The migration is folded at a planted band, so what is read
+    is the row's admission and not the draw. CONTROL: a person who has a location and no `contain` path is still refused one (a Rung he is not under)."""
+    w = _occupy(build_realm(0))
+    cohort = f"cohort_{TOWN}"
+    assert _raze(w) == ["rung.razed", "site.razed"]
+    assert world_q.place_of(w, cohort) is None
+    assert world_q.WorldReader(w, cohort).read(cohort, f"contain.path:{DEST}") is True
+    # and the commander who arrived and razed in one season: home's `contain` and the town's ended together, and the town was the later
+    ended = [t for t in w.persons[ACTOR].tenures if t.kind == "contain"]
+    assert len(ended) == 2 and len({t.until for t in ended}) == 1 and ended[0].object in w.rungs, ended
+    assert world_q.WorldReader(w, ACTOR).read(ACTOR, f"contain.path:{DEST}") is True
+    d = SeasonDriver(w)
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="mg1", actor=cohort, verb="migrate", payload={"to": DEST}), Resolution("Success", {}))
+    assert [e.kind for e in out] == ["residence.changed"]
+    assert world_q.place_of(w, cohort) == DEST
+
+
+def test_no_location_without_a_destroyed_place_is_no_licence_to_set_out():
+    """A person whose `contain` ended on a rung that still stands (as a traveller between places would) has no location and may not set out for anywhere."""
+    w = build_realm(0)
+    cohort = f"cohort_{TOWN}"
+    for t in w.persons[cohort].tenures:
+        if t.kind == "contain":
+            t.until = w.tick
+    assert world_q.place_of(w, cohort) is None and TOWN in w.rungs
+    assert world_q.WorldReader(w, cohort).read(cohort, f"contain.path:{DEST}") is not True
+
+
+def test_a_razed_resident_learns_their_place_was_destroyed():
+    """The razing closes the `contain` of what stood in the town, so they are placed nowhere the co-located channel reaches. WITNESS still tells them: the Event
+    closed their own location. CONTROL: a person elsewhere in the realm, on no other channel, is not told."""
+    w = _occupy(build_realm(0))
+    cohort = f"cohort_{TOWN}"
+    assert _raze(w) == ["rung.razed", "site.razed"]
+    ev, = [e for e in w.log if e.kind == "rung.razed"]
+    SeasonDriver(w).witness(mint_token(w, WriteClass.INTERIOR), [ev])
+    assert any(c.predicate == ev.kind and c.subject == TOWN for c in w.persons[cohort].ledger)
+    assert not any(c.predicate == ev.kind for c in w.persons[f"cohort_{ORIGIN}"].ledger)
+
+
+# ---- v17 S3d: a razing ends an occupation, it does not unmake it ----------------------------------------------------------------
+
+@pytest.mark.parametrize("taken_first", [False, True])
+def test_a_razing_ends_the_occupation_and_leaves_it_on_the_record(taken_first):
+    """The army arrives (the occupation opens), the town is razed: the trouble stays listed, between the same two, closed by the razing in its
+    season -- also where the army took the town before razing it (there the taking closes it). CONTROL: before the razing it stands (or, taken, is
+    already over), so the row is not the razing's own making."""
+    w = _occupy(build_realm(0))
+
+    def occupations():
+        return [t for t in world_q.troubles(w) if t.kind == "occupation" and t.place == TOWN]
+
+    if taken_first:
+        w.step, w.frozen = Step.RESOLVE, False
+        w.log.extend(SeasonDriver(w)._fold(w, mint_token(w, WriteClass.ACTS), Act(id="sz1", actor=ACTOR, verb="seize_place", payload={"subject": TOWN}, via=SEAT),
+                                           Resolution("Success", {})))
+        assert world_q.holder_faction_of(w, TOWN) == CROWN, "fixture: the taking was refused"
+    before, = occupations()
+    assert (before.closed is None) is not taken_first
+    w.tick = 3
+    assert _raze(w)[0] == "rung.razed"
+    after, = occupations()
+    assert after.sides == before.sides == (CROWN, "fac_hafenmark") and after.opened == before.opened
+    assert after.closed == (before.closed if taken_first else [e.id for e in w.log if e.kind == "rung.razed"][0])
+    assert after.closed_season == (before.closed_season if taken_first else 3)

@@ -47,7 +47,7 @@ from pathlib import Path
 
 import pytest
 
-from ..data import files
+from ..data import files, tensions
 from ..data.fixtures import SUBSISTENCE_X1
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import PURSUITS, table
@@ -295,6 +295,14 @@ def test_se01_the_sweep_has_a_control_and_at_least_one_live_arm():
         "(REM-52 ships H-125's live arm; revert 0 is the delegated pick's own)")
 
 
+@pytest.fixture
+def no_cards():
+    """The clock these tests read alone: no card of the deck falls (v17 DEC-3)."""
+    with tensions.deck_replaced(()):
+        yield
+
+
+@pytest.mark.usefixtures("no_cards")
 @pytest.mark.parametrize("arm", LIVE_ARMS)
 def test_24f_falsifier_in_dearth_the_office_holder_keeps_his_body_and_the_cohort_does_not(arm):
     """`_part2` 24f's FALSIFIER, verbatim: *"Under a non-zero `body_step` arm: a `weight == 1`
@@ -339,7 +347,7 @@ def test_24f_falsifier_in_dearth_the_office_holder_keeps_his_body_and_the_cohort
     assert fell and fell <= set(_cohorts(w)), f"a body.changed about a non-cohort: {fell}"
     assert all(w.persons[pid].body == before[pid] for pid in w.persons if pid not in _cohorts(w))
 
-
+@pytest.mark.usefixtures("no_cards")
 def test_24f_control_at_the_control_body_step_no_body_moves_in_the_same_dearth():
     """THE PAIRED CONTROL: the same realm, the same first draw, `body_step` swept to `H-125`'s control
     arm. The cohorts are short and no body moves, so the fall above is `body_step`'s. v10 REM-52: the
@@ -410,7 +418,9 @@ def test_rem52_the_shipped_arm_falls_every_short_cohort_by_step_times_its_shortf
             fell += 1
         checked += 1
     assert checked == len(short) and fell >= 1, (checked, fell)
-    lowest = min(w.persons[pid].body for pid in cohorts if pid not in put_down)
+    # a guard cohort that marched and fought in season zero is wounded by the field, not by hunger: not this arm's arithmetic either. A cohort SHORT and fought stays in the loop above.
+    fought = {c.subject for e in w.log if e.kind.startswith("field.") for c in e.changes if c.field == "body"} - short
+    lowest = min(w.persons[pid].body for pid in cohorts if pid not in put_down and pid not in fought)
     # the home's falsifier, re-derived at the shipped step: the lowest cohort stands at scale - step * (its want)
     assert lowest == scale - max(int(SHIPPED_ARM * sum(_want(cohorts[pid].weight, w.fixtures).values()) / cohorts[pid].weight) for pid in short), (   # B98.31: `per_head`
         f"the lowest cohort body is {lowest}")
@@ -442,7 +452,9 @@ def test_24f_drain_guard_a_cohort_draws_stock_on_the_built_realm_and_matter_is_c
     # B12b.44: the second draw's surplus is sized at the x1 arm. B98.29: and with no year's spell (`season_spell_draw`'s control): the shipped spell draws a regional
     # hardship for the year, and at seed 0 it lands on s_001..s_003 (six cohorts short, measured; with the spell off none is, at the 54 cohorts the 51 rows and the guards make),
     # so "the realm is in surplus" is a precondition of this guard's draw and the weather is not what it observes (the drawing, the conservation).
-    w = build_realm(0, fixtures=UNIFORM.sweep("subsistence_weight", SUBSISTENCE_X1).sweep("season_spell_draw", ()))
+    # v17 ARMY/1: and with no army at the build: a cohort under arms does not farm, and which cohorts the world-gen army holds is the draw's, so at seed 0 it can leave s_001 short. The surplus is
+    # this guard's precondition and the armies are not what it observes.
+    w = build_realm(0, fixtures=UNIFORM.sweep("subsistence_weight", SUBSISTENCE_X1).sweep("season_spell_draw", ()).sweep("armies_at_build", "off"))
     _matter(w)
     w.tick += 1
     seen: list = []

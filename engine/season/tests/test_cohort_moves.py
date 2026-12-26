@@ -7,12 +7,17 @@ forms what he did; off, everybody forms what they did (the control and the rever
 """
 from __future__ import annotations
 
+import pytest
+
+from ..boot.realm import build_realm
 from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.matrix import Step
 from ..data.rosters import COHORT_MOVES
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..harness import scarce as S
-from ..queries import world_q
+from ..queries import person_q, world_q
+from ..state.carriers import Claim, Tenure
 from .test_aggrieved import LORD, _grieved_town
 
 _ON, _OFF = DEFAULT_FIXTURES.sweep("cohort_moves_on", True), DEFAULT_FIXTURES.sweep("cohort_moves_on", False)
@@ -53,3 +58,100 @@ def test_a_named_person_is_unrestricted():
         formed[name] = _formed(w, S.POPULACE)
     assert formed["on"] == formed["off"]
     assert formed["on"] - set(COHORT_MOVES), "control failed -- the named person forms nothing outside the roster"
+
+
+# ---- Jordan 2026-12-24 (verb design change 21 (c)): the common people migrate only when hungry, homeless or in danger ------------------------------------------------
+
+_COHORT, _DEST = "cohort_set_s_016", "set_s_002"
+
+
+def _placed(person=None):
+    """`build_realm(0)`'s cohort of `set_s_016`, who has heard of another settlement (so `migrate` has somewhere to form on) and holds no sign of any need."""
+    w = build_realm(0)
+    p = w.persons[person or _COHORT]
+    _hears(w, p, _DEST, "stores:grain", 40)
+    return w, p
+
+
+def _hears(w, p, subject, predicate, value):
+    p.ledger.append(Claim(f"c_{subject}_{predicate}", p.id, subject, predicate, value, 0, "firsthand", w.fixtures.get("confidence_default"), "own", 0))
+
+
+def test_the_common_people_migrate_only_in_need():
+    """Fed, housed and unthreatened, a cohort that knows of another settlement forms no `migrate`. CONTROL: the settlement is a referent of their question (so the
+    refusal to form is the need's and not an empty destination); the needs below form it from the same world."""
+    w, p = _placed()
+    assert p.is_cohort
+    qs = world_q.questions_for(w, p)
+    assert any(_DEST in q.referents_for("Settlement") for q in qs), "fixture: no destination"
+    assert not world_q.uprooted(w, p)
+    assert "migrate" not in _formed(w, p.id)
+
+
+@pytest.mark.parametrize("need", ["hungry", "homeless", "in_danger"])
+def test_each_of_the_three_needs_offers_migrate(need):
+    w, p = _placed()
+    here = person_q.containing_rung_of(p)
+    if need == "hungry":
+        _hears(w, p, here, "shortfall:grain", 3)
+    elif need == "homeless":
+        for t in p.tenures:
+            if t.kind == "reside":
+                t.until = w.tick
+    else:
+        _hears(w, p, here, "march.declared", True)
+    assert world_q.uprooted(w, p)
+    assert "migrate" in _formed(w, p.id)
+
+
+def test_a_cohort_lodged_off_its_own_ground_may_still_settle():
+    """A Partial `migrate` moves where a cohort stands and leaves where it lives; it is not stuck there."""
+    w, p = _placed()
+    for t in p.tenures:
+        if t.kind == "contain":
+            t.until = w.tick
+    w.add_tenure(Tenure("t_lodged", p.id, "set_s_001", "contain", w.tick))
+    assert world_q.uprooted(w, p) and "migrate" in _formed(w, p.id)
+
+
+def test_a_named_person_migrates_with_no_need():
+    w, p = _placed()
+    p.weight = 1
+    assert "migrate" in _formed(w, p.id)
+
+
+def test_a_cohort_the_larder_above_its_town_failed_may_move_for_as_long_as_it_goes_short():
+    """MATTER's own shortfall, no claim planted: the territory's larder feeds the town and runs dry, so the dearth is reported about the territory and the cohort holds no claim about where it stands. It is
+    hungry all the same, that season and the next, which nothing reports again; fed again, it stays. CONTROL: the same world with a full larder offers no `migrate`."""
+    from ..data.matrix import WriteClass
+    from ..loop.driver import SeasonDriver, mint_token
+    w, p = _placed()
+    here = world_q.place_of(w, p.id)
+    above = world_q.ancestry(w, here)[1]
+    d = SeasonDriver(w)
+
+    def season(stock):
+        for r in w.rungs.values():
+            r.stores = {}
+        w.rungs[above].stores = {k: n * stock or 1 for k, n in world_q.demanded(w, above).items()}
+        for s in w.sites.values():
+            s.condition = 0                                                          # nothing is grown, so the larder is the whole of it
+        w.tick += 1
+        events = d.matter(mint_token(w, WriteClass.MATTER), [])
+        w.step = Step.WITNESS
+        d.witness(mint_token(w, WriteClass.INTERIOR), events)
+        return "migrate" in _formed(w, p.id)
+
+    assert not season(10) and p.id not in w._subsistence_shortfall, "control failed -- a fed cohort was offered the road"
+    for n in range(2):
+        assert season(0), n
+        assert world_q.short_here(w, p) is None and p.id in w._subsistence_shortfall, "fixture: the dearth was reported about the town itself"
+    edges = [t for t in p.tenures if t.live and t.kind in ("contain", "reside")]
+    for t in edges:                                                                  # it settles elsewhere: its need is answered, and it is not offered the road again that season
+        t.until = w.tick
+        w.add_tenure(Tenure(f"{t.id}_new", p.id, "set_s_001", t.kind, w.tick))
+    assert p.id in w._subsistence_shortfall and not world_q.uprooted(w, p)
+    for t in edges:
+        w.persons[p.id].tenures.remove(next(x for x in p.tenures if x.id == f"{t.id}_new"))
+        t.until = None
+    assert not season(10)

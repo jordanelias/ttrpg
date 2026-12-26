@@ -1089,7 +1089,7 @@ class MassBattleInput:
                        the side as it was: one subunit sized by Σ weight. `person` is one subunit per member;
       * `orders`    -- CP-T04-02 (`H-361`): `(attacker, defender)`, each a `FieldOrder` or `None`, the standing order
                        `field_input` read for that side (the `standing_order` Record its faction's seat holds
-                       about the side's settlement whose holder edge is newest). `None`, the default, is both sides
+                       about the place marched on whose holder edge is newest). `None`, the default, is both sides
                        without one: the field as it was;
       * `geography` -- the parsed geography file (`data/geography.py::geography`, read once per process
                        and SHARED by every record: read-only). The module's terrain lookup and river test
@@ -1268,6 +1268,11 @@ class PhaseSummary:
     attacker: tuple = (0, 0)
     defender: tuple = (0, 0)
     flanked: tuple = (False, False)
+
+
+#: THE DRAW KIND a rally is traced under (`FieldReport.draws`' fifth member), named because the word is also an `arrangements.yaml` row id: a reader comparing it names this, and the
+#: comparison is not read as a branch on that arrangement (`tests/test_sc01_the_bar.py`'s closure scan).
+RALLY_DRAW = "rally"
 
 
 @dataclass(frozen=True)
@@ -1694,7 +1699,7 @@ class ArmyOptionsQuery:
 @dataclass(frozen=True)
 class ArmyPresetQuery:
     """What `mass_battle.army_preset` (`modules/mass_battle/troop_types/presets.py::plan`) reads (ED-IN-0306 phase 5c). Built
-    by `harness/army_presets.py`: `faction` (its Proposition id), and `cohorts`, `full` and `others` as
+    by `boot/army_presets.py`: `faction` (its Proposition id), and `cohorts`, `full` and `others` as
     `ArmyOptionsQuery` has them. The entry returns the commands, in order."""
     faction: str
     cohorts: tuple

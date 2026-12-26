@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 619,
-    "uncited": 497,
+    "total": 627,
+    "uncited": 505,
     "of_which_assumption_grade": 7
   },
-  "count": 619,
+  "count": 627,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 61,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 326,
+    "engine.season.settings": 334,
     "engine.season.realm": 11
   },
   "params": [
@@ -3340,6 +3340,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.season_laps",
+      "name": "season_laps",
+      "value": 5,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-124`; the control is 1 (one lap)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.ledger_cap",
       "name": "ledger_cap",
       "value": 3200,
@@ -3645,6 +3656,45 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.dearth_store_seasons",
+      "name": "dearth_store_seasons",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2276`, swept 0 (control) / 1 / 2 (SHIPPED) / 4",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.dearth_opens_share",
+      "name": "dearth_opens_share",
+      "value": [
+        1,
+        2
+      ],
+      "kind": "vector",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2309`, swept (1, 4) / (1, 2) (SHIPPED) / (3, 4)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.dearth_closes_share",
+      "name": "dearth_closes_share",
+      "value": [
+        1,
+        4
+      ],
+      "kind": "vector",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2310`, swept (1, 10) / (1, 4) (SHIPPED) / (1, 2)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.season_factor",
       "name": "season_factor",
       "value": 1.0,
@@ -3689,6 +3739,39 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-26`, `()` (control, SHIPPED) / a card's `yield_scale` rows",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.cards_per_territory",
+      "name": "cards_per_territory",
+      "value": 1,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2241`, the most cards one territory takes in a season",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.cards_per_realm",
+      "name": "cards_per_realm",
+      "value": 3,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2241`, the most in the realm in a season",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.card_recurrence_seasons",
+      "name": "card_recurrence_seasons",
+      "value": 8,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2241`, seasons before a card may fall on the same place again",
       "citation": null,
       "citation_grade": null
     },
@@ -3765,7 +3848,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-124`, swept 1 / 2 / 5; the control is `scene_budget = 1`",
+      "note": "`H-124`, swept 1 / 2 / 5; the control is `season_laps = scene_budget = 1`",
       "citation": null,
       "citation_grade": null
     },
@@ -4044,39 +4127,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-523`, swept False (control, SHIPPED) / True (pool 4, step 0.12) / True (pool 6, step 0.08)",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.ending_draw",
-      "name": "ending_draw",
-      "value": true,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-524`, swept False (control) / True (pool step 6, ob 2.4, SHIPPED)",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.ending_draw_pool_step",
-      "name": "ending_draw_pool_step",
-      "value": 6.0,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "[JUSTIFIED: hole_register.yaml H-524, swept on test_in27_endings' planted world] `H-524`, `pool_add` dice per season stood, read only under `ending_draw` True",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.ending_draw_ob",
-      "name": "ending_draw_ob",
-      "value": 2.4,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "[JUSTIFIED: hole_register.yaml H-524, swept on test_in27_endings' planted world] `H-524`, the even line of a `pool_add` pool (`sigma_leverage.even_line`), read only under `ending_draw` True",
       "citation": null,
       "citation_grade": null
     },
@@ -5489,6 +5539,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.intercept_chance",
+      "name": "intercept_chance",
+      "value": 0.25,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1841`, swept 0.0 (control) / 0.25 (SHIPPED) / 1.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.strand_links",
       "name": "strand_links",
       "value": "subject_recent",
@@ -6601,6 +6662,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.unfair_step",
+      "name": "unfair_step",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2371`, swept 0 (control) / 0.5 / 1 (SHIPPED) / 2",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.challenge_answer_ticks",
       "name": "challenge_answer_ticks",
       "value": 1,
@@ -6970,6 +7042,28 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1148`, swept False (control; revert) / True (SHIPPED, B51.06)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.era_war_seasons",
+      "name": "era_war_seasons",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: Jordan's R29, \"a war lasting two seasons ends an era of peace\"; hole_register.yaml H-2281]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.era_quiet_seasons",
+      "name": "era_quiet_seasons",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: hole_register.yaml H-2282, v17 S4 -- no document gives it; the card drafts two]",
       "citation": null,
       "citation_grade": null
     },

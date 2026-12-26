@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import pytest
 
+from ..data import rosters, tensions
 from ..data.fixtures import check_season_weather
 from ..gaps import Unspecified
 from ..queries import world_q
@@ -35,7 +36,7 @@ def _hands_do_not_gate_the_yield(monkeypatch):
     """This file builds worlds with nobody standing at the producing rungs and reads what they yield: `labour_mode` is off here (its control; B12c premise check shipped it on, where a producing rung with nobody present yields nothing)."""
     from engine.season.data.fixtures import DEFAULT_FIXTURES
     monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
-    from engine.season.data import rosters      # and grain does not spoil here (`store_spoil`'s control; shipped 50 per-mille since B98.33, rounded up: it takes 2 units off a stock of 40)
+    # and grain does not spoil here (`store_spoil`'s control; shipped 50 per-mille since B98.33, rounded up: it takes 2 units off a stock of 40)
     monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
 
 
@@ -44,9 +45,8 @@ def _bands(monkeypatch):
     _plant(monkeypatch, SPREAD_BANDS, HARDSHIP)
 
 
-# Test data, not a claim about Valoria's economy: one harbour at full condition yields 40 grain and 30 salt a season
-# at factor 1 (`test_season_weather.py`'s own reading), so a factor of 0.5 / 1 / 2 yields half / the same / double.
-CONTROL_YIELD = {"grain": 40, "salt": 30}
+# What one harbour at full condition yields in a season at factor 1, read off the roster: a factor of 0.5 / 1 / 2 yields half / the same / double.
+CONTROL_YIELD = dict(rosters.table("site_yield")["harbour"])
 
 #: territory -> the settlements under it; `None` is the settlement under the realm itself (no territory above it).
 LAYOUT = {"terr_a": ("set_a1", "set_a2"), "terr_b": ("set_b",), None: ("set_free",)}
@@ -129,7 +129,8 @@ def test_cl_events_1_matter_hands_produce_a_factor_per_rung_and_each_rung_is_cre
         return seen[-1]
 
     monkeypatch.setattr(world_q, "produce_input", spy)
-    _matter(w)
+    with tensions.deck_replaced(()):      # the harvest draw alone: no card falls (v17 DEC-2)
+        _matter(w)
     assert len(seen) == 1, "MATTER built the produce record other than once a season"
     inp = seen[0]
     factors = dict(inp.factor)
@@ -151,7 +152,7 @@ def test_cl_events_1_matter_hands_produce_a_factor_per_rung_and_each_rung_is_cre
 
 def test_cl_events_1_the_control_arm_reads_the_bare_constant_at_every_rung_and_draws_nothing(monkeypatch):
     """THE CONTROL (`season_factor_draw` = `()`, the shipped arm): no mint is touched, every rung reads
-    `season_factor`, and every harbour yields the control's 40 and 30."""
+    `season_factor`, and every harbour yields the control yield."""
     w = _world(0, ())
     assert w.fixtures.get("season_factor_draw") == (), "fixture: the shipped arm is not `()`"
     # B12a.99: `hunger_severity_draw` (shipped True since B12a.62) builds its own `draw_factory` in every MATTER (`world_q._hunger_severity`), which the patch below would read as a
@@ -168,7 +169,8 @@ def test_cl_events_1_the_control_arm_reads_the_bare_constant_at_every_rung_and_d
     base = DEFAULT.get("season_factor")
     assert world_q.season_factors_by_rung(w) == tuple((r, base) for r in RUNGS)
     assert world_q.season_factor_of(w, "terr_a") == world_q.season_factor_of(w, "terr_b") == world_q.season_factor_of(w) == base
-    _matter(w)
+    with tensions.deck_replaced(()):      # the harvest draw alone: no card falls (v17 DEC-2)
+        _matter(w)
     for rid in RUNGS:
         assert _yield_of(w, rid) == {k: int(v * base) for k, v in CONTROL_YIELD.items()}
 

@@ -22,15 +22,17 @@ from engine.substrate import composition
 from ..gaps import InstrumentDefect
 from ..data.rosters import (CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVERRIDDEN, PERSON_DEMANDED, FOLD_INELIGIBLE, FOLD_REFUSED, armed_route_off, graded_route, roster,
                             ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, MARGIN_ENDING, STANCE_BANDS, STANCE_DECIDED,
-                            SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND,
+                            SCAR_HOLDS, SCAR_SEASON_CAPS, SCAR_VINDICATIONS, RESTRAINT_KINDS, STANDING_OCCASION_OPENED_BY, STRATA, UNROUTED_BAND, collection_class,
                             require_member, require_use_site, task_share)
 
+from types import SimpleNamespace
 from typing import Any, Optional
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
 from ..data.verbs import (COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
                           PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, social_roll_verbs)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
+from ..decision.choose import occasion_of
 from ..loop.effects import EFFECTS
 from ..loop.predicates import REQUIRES_PREDICATES, office_named_by
 from ..loop.sides import _contests_of, seat_named_by, sides_of    # `_contests_of` lives in sides.py (B10-08 close)
@@ -43,7 +45,7 @@ from ..seam.wrappers.pool import faculty, pool_pair
 from ..seam.wrappers.edge import site_net_sigma
 from ..seam.wrappers.sigma import arranged_by, precedence_net, topic_of
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
-from ..queries.person_q import (stands_for, broken_by, confided_outside, conviction_after_crisis,
+from ..queries.person_q import (HOLD_OPEN_KINDS, stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, occasioned_by, place_of, something_new
@@ -374,6 +376,15 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
     if sc is None:
         return []
     occ = getattr(sc, "occasion", None)
+    # v17 S2: AN ACT THAT ANSWERS A STAMPED OCCASION IS PROMPTED BY WHAT OPENED THAT THING, not by the question it rode on. `occasion_of`
+    # is the one matcher (the act's subject, or the slot its `occasion_answers` row names). An id the question is itself ABOUT keeps the
+    # question's Event below; a thing with no opening Event in the log (a standing want) is prompted by nothing.
+    person = w.persons.get(a.actor)
+    if occ is not None and person is not None and w.fixtures.get("standing_occasion_cause"):     # off: the question's Event, as before
+        answered = occasion_of(person, SimpleNamespace(verb=a.verb, subject=subject_of(a),
+                                                       operands=a.payload if isinstance(a.payload, dict) else {}), occ, w.fixtures)
+        if answered is not None and answered[0] not in occ.asked_about():
+            return _opening_of(w, a, occ, answered[0])
     # Batch B-I close (F1): AN ACT ON A CLASSED REFERENT ANSWERS THE STANDING OCCASION, NOT THE
     # QUESTION IT RODE ON. A vacancy, a seat told of or a writ held is stamped onto whatever
     # question the person answers (`queries/world_q.py::questions_for`, IN-53 D1), so that
@@ -383,7 +394,7 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
     #
     # B09.12 (H-457): THE STANDING OCCASION HAS AN OPENING EVENT, AND THAT EVENT IS THE ACT'S REASON. The question's occasion
     # is still unrelated, but the vacancy, writ, wound or detention the act answers was opened by an Event the log holds: the
-    # first kind `rosters.yaml: standing_occasion_opened_by` lists for the referent's class that was WRITTEN about it
+    # latest of the kinds `rosters.yaml: standing_occasion_opened_by` lists for the referent's class that was WRITTEN about it
     # (`World.last_emission_of`, the chaining primitive MATTER's clocks use). ONE id at most, so `causes[]` does not fan; none
     # where the log holds none (a seat vacant since the build). `standing_occasion_cause` False is the control: `[]`.
     # v12 B25.03: "a plain referent" is read as WHAT THE QUESTION IS ABOUT (`Question.asked_about`), so a `Matter` the docket or
@@ -391,15 +402,40 @@ def _occasion_ids(self, w: "World", a: Act) -> list:
     subj = subject_of(a)
     if (subj and subj not in (occ.asked_about() if occ is not None else ())
             and any(r == subj for r, _ in getattr(occ, "classes", ()))):
-        if not w.fixtures.get("standing_occasion_cause"):
-            return []
-        cls = next(c for r, c in occ.classes if r == subj)
-        for kind in STANDING_OCCASION_OPENED_BY.get(cls, ()):
-            eid = w.last_emission_of(kind, subj, written=True)
-            if eid is not None and eid != a.id:
-                return [eid]
-        return []
+        return _opening_of(w, a, occ, subj)
     return [c for c in occasioned_by(w, occ) if c != a.id]
+
+
+def _opening_of(w: "World", a: Act, occ, thing: str) -> list:
+    """THE EVENT THAT OPENED THE STANDING OCCASION ON `thing` -- at most one id, so `causes[]` does not fan (B09.12). The class asked is the one the act's verb
+    forms on (`referent_class`, a `Record.<kind>` row's bare `Record` too) where the question carries `thing` as that: a man may be carried as several things, and a quarrel is
+    not opened by a wound. Where it does not (a verb of no class, a thing answered through another slot), the first class it is carried as. The latest Event
+    of a kind `rosters.yaml: standing_occasion_opened_by` lists for the class answers; `[]` where the log holds none, or `standing_occasion_cause` is off.
+    What a SEAT was opened by is its vacancy, so only an act that fills one (`person_q.HOLD_OPEN_KINDS`) is prompted by it: an oath to a sitting lord is not caused by his predecessor's fall.
+    THE LIMIT: the lookup is by class, not by the occasion's name, so an `arrest` on a `warrant` or a `dispatch` on an `errand` names
+    that man's last `body.changed` or nothing, not the warrant or the need."""
+    if not w.fixtures.get("standing_occasion_cause"):
+        return []
+    carried = [c for r, c in occ.classes if r == thing]
+    row = VERB_TABLE.get(a.verb)
+    forms = (row.referent_class, collection_class(row.referent_class)) if row is not None and row.referent_class else ()
+    fills = row is not None and any(k in HOLD_OPEN_KINDS for ks in (row.emits, *row.emits_by_degree.values()) for k in ks)
+    for cls in dict.fromkeys([c for c in carried if c in forms] or carried[:1]):
+        if cls == "Office" and not fills:
+            continue
+        eid = _last_written_about(w, STANDING_OCCASION_OPENED_BY.get(cls, ()), thing)
+        if eid is not None:
+            return [eid]
+    return []
+
+
+def _last_written_about(w: "World", kinds, thing: str) -> Optional[str]:
+    """THE LATEST EVENT OF ANY OF `kinds` THAT WROTE `thing`, OR THE HOLDING OF IT, OR ITS CUSTODY: a dismissal closes the `hold` on a seat and an arrest opens a restraint on a man, and each names
+    the edge's own id. A seat's prisoners are no part of its vacancy, so a restraint counts for the man under it alone. `None` where the log holds none."""
+    edges = [t.id for t in w.tenures if (t.object == thing and t.kind == "hold") or (t.subject == thing and t.kind in RESTRAINT_KINDS)]
+    ids = {w.last_emission_of(kind, s, written=True) for kind in kinds for s in (thing, *edges)} - {None}
+    return next(iter(ids)) if len(ids) == 1 else next((e.id for e in reversed(w.log) if e.id in ids), None)
+
 
 def _clause_read(a: Act, clause: str) -> Observation:
     """B25.27: THE READ A REFUSAL NAMES ITS CLAUSE BY, `(the act's subject, "clause:<name>", False)` -- the subject is the operand the act names (the actor for an act naming
@@ -467,26 +503,10 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             # grammar that evaluates False. Attaching only to the success would build the
             # channel and leave out the traffic.
             #
-            # ⚠ POSITION `11a`: `S12.1`'s `floor` READ CAN RAISE HERE, AND IT MUST BE CAUGHT THE
-            # WAY `PARTY-GAP` ALREADY IS BELOW (`contest()`'s call, same file) -- NAMED, NARROW,
-            # AND FALLING THROUGH TO THE ORDINARY REFUSAL. `WorldReader.read`'s `floor` stem raises
-            # `Unspecified("S12.1", ...)` for a site KIND with no registered band floors at all
-            # (`dwelling`/`garrison` ship `{}` ON PURPOSE, `24d-i`/M4), and `reach`/`place_of`
-            # (`queries/world_q.py`) make a claim about a co-located Site an ordinary
-            # `claim_landed` question, so `work`'s `site` operand can bind to a dwelling. This
-            # paragraph's own polarity rule decides it: `no band floors for this kind` IS zero
-            # evidence, not a software defect, so it resolves to `UNKNOWN` (refusal) rather than
-            # propagating. `where == "S12.1"` is this ONE raise's own tag, so a FUTURE raise
-            # `WorldReader.read` might grow for a different reason is not silently swallowed with
-            # it -- the same discipline `PARTY-GAP`'s own catch states for `ENGINE-UNAVAILABLE`.
-            # GO-10 (B41.03): the `S12.1` raise comes back as a `Refusal` (`gaps.py::refusal_of`, matched on its `where`); any other raise propagates.
             # B27.01 (PRES §4.5): an act that BRINGS SOMETHING NEW to a matter a dismissal or lapse bars is read with the `fresh` conjunct waived (`something_new`: a typed cell cannot ask about the
             # act's own payload, `04` §F.24a, so the waiver is the reader's, and the rest of the cell is asked as it was).
             # v12 B26.07: `admitting_cell` -- the row's cell, less its `own_ledger` conjuncts for an `admits_unsaid` row's act carrying no `said`.
-            verdict = refusal_of(lambda: evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via), binding_from_act(a)),
-                                 (Unspecified, "no band floors", "S12.1"))
-            if isinstance(verdict, Refusal):
-                verdict = Verdict(UNKNOWN, ())
+            verdict = evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via), binding_from_act(a))
             ok = verdict.value is True
         else:
             pred = REQUIRES_PREDICATES.get(a.verb)
@@ -674,8 +694,55 @@ def _proceeding_ending(resolution: "Resolution | None") -> tuple:
 def _refusal_degree(row: "VerbRow", degree):
     """B07.10: the band a REFUSAL Event carries. A task row (`draw_kinds` set) is drawn before its write is known, so a
     refusal after the draw is a precondition failed, not an outcome: `None`, as `_admits`'s and `_refuse_party_gap`'s refusals
-    carry none. A contested row keeps its band (unchanged). The `draw` clause's `<verb>.failed` keeps its band (an outcome)."""
+    carry none. A contested row keeps its band, unless no band could have carried it (`refuse`'s `impossible`). The `draw` clause's `<verb>.failed` keeps its band (an outcome)."""
     return None if row.draw_kinds else degree
+
+
+#: The lost end of the ladder a rolled act lands on. A fight's bands, a march's and the deferral token are not on it.
+_FAILURE = DEGREE_LABEL[Degree.FAILURE]
+
+
+def _no_band_carries(w: "World", a: Act, row: "VerbRow", resolution: "Resolution | None") -> "Change | None":
+    """REFUSE/1 (v17, `12_verbs.md` W1): ON A LOST ROLL, WHAT WOULD THE EFFECT HAVE DONE ON A BETTER ONE? Its decline (`NO_CHANGE` or `declined`: a `Change`
+    naming no subject; Success's, for its reason) where it declines at every band that writes, or `None` where some band would have written, or where the
+    question does not arise. An act that no roll could have carried is refused, never reported as lost: the fold already refuses it on a won roll, and this asks
+    the same judge. Every band is asked, not Success alone: `seize_place` may break a garrison's works at Partial where its seizer can take no title.
+
+    A ROLL IS LOST where its band writes nothing and says what Failure says: the row's `draw` clause (a drawn task), or Failure's own kinds (`seize`'s Partial
+    too). A band that writes (`petition_carried`'s lost draw among them) has its effect run by the fold, and it declines for itself."""
+    degree = resolution.degree if resolution is not None else None
+    if degree not in DEGREE_LABEL.values():
+        return None
+    if row.draw_kinds:
+        if task_share(degree) != 0 or a.verb in PETITION_CARRIED:
+            return None
+    elif row.writes_at(degree) or row.emits_at(degree) != row.emits_at(_FAILURE):
+        return None
+    return _no_band_writes(w, a, row, resolution)
+
+
+def _no_band_writes(w: "World", a: Act, row: "VerbRow", resolution: "Resolution | None") -> "Change | None":
+    """The judge `_no_band_carries` asks: the effect's decline where it declines at every band that writes, or `None`. A verb `write_optional` names is not asked: its
+    decline is no refusal. Nor is an act dealt by a sitting (`VerbRow.dealt_by_sitting`): the room sat, so its loss is a loss, and a refusal would tell the
+    questioner that a prisoner he failed to move had nothing to confess.
+
+    COMPUTED, NEVER PERFORMED: an effect returns its write and does not make it, and `effect_body_observed` refuses one whose body does.
+
+    ⚠ THE BOUND: only the effect's own decline is seen. A write the GATE would have refused (`NotYours`, or a subject that would not have moved) is known
+    only by making it, so such an act still reads as lost."""
+    if resolution is None or resolution.degree not in DEGREE_LABEL.values() or not row.writes or a.verb in WRITE_OPTIONAL or row.dealt_by_sitting():
+        return None
+    declined = None
+    for band in (DEGREE_LABEL[d] for d in (Degree.SUCCESS, Degree.PARTIAL, Degree.OVERWHELMING)):
+        pairs = row.writes_at(band)
+        if not pairs:
+            continue
+        kind, _, fld = pairs[0].partition(".")
+        change = w.effect_body_observed(lambda: EFFECTS[a.verb](w, a, replace(resolution, degree=band)), a.actor, a.via, kind, fld)
+        if change.subjects:
+            return None
+        declined = declined or change
+    return declined
 
 
 def _fold(self, w: "World", token: Token, a: Act,
@@ -759,10 +826,11 @@ def _fold(self, w: "World", token: Token, a: Act,
     def ev(kinds, changes=None):
         return _act_events(self, w, a, kinds, changes, _degree, tuple(verdict.observed) + looked + _shown, _sitting, formed_by=formed)
 
-    def refuse(kinds, why=()):
-        # B07.10: a refusal is a precondition failed, never an outcome (04 §C.4), so a task act's refusal carries no band.
+    def refuse(kinds, why=(), impossible=False):
+        # B07.10: a refusal is a precondition failed, never an outcome (04 §C.4), so a task act's refusal carries no band. Nor does an `impossible` contested act's, one no band could have
+        # carried (REFUSE/1): with a band the driver would read a lost contest and let him try the same impossible act again every lap (`loop/driver.py`, S-R03.01).
         # S-R04.c6.01: `why` -- the reads a declined effect gave as its reason (`Change.why`) -- rides the Event after the reads that admitted it.
-        return _act_events(self, w, a, kinds, None, _refusal_degree(row, _degree), tuple(verdict.observed) + tuple(why), _sitting, formed_by=formed)
+        return _act_events(self, w, a, kinds, None, None if impossible else _refusal_degree(row, _degree), tuple(verdict.observed) + tuple(why), _sitting, formed_by=formed)
 
     # §E2's first two steps, THROUGH THE ONE OWNER (`_admits`): `resolve()`'s contest branch never
     # enters this function, so written out here they would be skipped there.
@@ -774,6 +842,10 @@ def _fold(self, w: "World", token: Token, a: Act,
         return refuse(_refusal_kinds)
     if row.observes:
         looked = WorldReader(w, a.actor).looks(row, binding_from_act(a))
+    # REFUSE/1: AN ACT NO ROLL COULD HAVE CARRIED IS REFUSED ON A LOST ONE TOO, with the write clause's kinds and the effect's reason, as on a won one below.
+    _declined = _no_band_carries(w, a, row, resolution)
+    if _declined is not None:
+        return refuse(_demand_earned(w, a, row.refusal_for(WRITE_CLAUSE), False) or (FOLD_REFUSED,), _declined.why, impossible=True)
     # B07.05 (18-A "The resolution, decided" 4, A-81): A LOST DRAW WRITES NOTHING AND EMITS THE ROW'S `draw` CLAUSE. A drawn
     # `task` row at a band whose share is zero (`task_share`, `rosters.yaml: task_fraction`; no band named here) folds to its
     # keyed `emits_on_refusal` clause `draw` (`<verb>.failed`), stamped with the band, before any effect runs: the act was
@@ -872,7 +944,8 @@ def _fold(self, w: "World", token: Token, a: Act,
                                chose="emit the refusal, not the success",
                                alternatives=["emit `emits:` anyway (publishes an event for a "
                                              "state change that did not happen)"])
-                return refuse(_demand_earned(w, a, row.refusal_for(WRITE_CLAUSE), False) or (FOLD_REFUSED,), carried.get("why", ()))
+                return refuse(_demand_earned(w, a, row.refusal_for(WRITE_CLAUSE), False) or (FOLD_REFUSED,), carried.get("why", ()),
+                              impossible=not row.draw_kinds and _no_band_writes(w, a, row, resolution) is not None)
         # ⚠ H-143 (B03.76): THE GATE'S REFUSAL EMITS TOO, `04 §C`'s row *"a refusal emits, never
         # raises"* (MECHANICAL). `NotYours` is F3's judgment that the write is not the actor's; a
         # precondition that admitted what the gate then refuses would end the season here, where
@@ -1577,8 +1650,8 @@ def _contest(self, w: "World", token: Token, a: Act, contests: list,
     # ⚠ A PARTY-GAP IS A REFUSAL HERE, NOT A RAISE (M4). `seam/contest.py`'s S39.1 -- *"claimant[]
     # is PERSONS, ALWAYS"* -- refuses an EMPTY list exactly as it would a wrong-shaped one
     # (`if not claimants: raise Forbidden(...)`), which every verb before M4 never triggered:
-    # `sides_of`'s non-`mass_battle` branch always seeds `_parties` with `a.actor`, so it is
-    # never empty. `march`'s army-muster branch genuinely CAN be -- an actor with no seat, or an
+    # `sides_of`'s non-`mass_battle` branch seeds `_parties` with `a.actor`, so it is empty only for
+    # a bargain with nobody to answer it (REFUSE/4, `opposed_by: keeper`). `march`'s army-muster branch genuinely CAN be -- an actor with no seat, or an
     # origin that musters nobody -- and that is `march`'s own eligibility/effects question
     # (`ED-IN-0279` clause (a)), not an instrument defect. Refusing it the same way `_admits`'s
     # ineligibility already does, rather than letting `contest()`'s hard raise escape a caller
@@ -2027,7 +2100,11 @@ def _act_events(self, w: "World", a: Act, kinds, changes=None, degree=None,
             "declares. 04 §B.13 #7 / F.20b -- the Event-kind roster is derived from every emission "
             "column (verb rows' `emits`/`emits_on_refusal`, `write_matrix.yaml`, `rosters.yaml: "
             "fold_kinds`); a definition living as a literal in a body is what ID-12 refuses.")
-    cited = list(dict.fromkeys([a.id, *((formed_by,) if formed_by else ()), *self._occasion_ids(w, a)]))
+    occasion = self._occasion_ids(w, a)
+    cited = list(dict.fromkeys([a.id, *((formed_by,) if formed_by else ()), *occasion]))
+    # v17 S2: WHAT PROMPTED THE ACT (`state/attribution.py::prompt_of`). A deferred act folds twice; the first fold that finds one wins.
+    if a.prompt is None:
+        a.prompt = formed_by or (occasion[0] if occasion else None)
     return [Event(H(w.world_seed, w.tick, a.actor, f"{k}:{a.id}"),
                   k, list(changes or []), list(cited), w.tick,
                   degree=degree, observed=observed, ending=ending)

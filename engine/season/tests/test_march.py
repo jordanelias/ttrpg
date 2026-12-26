@@ -65,7 +65,7 @@ from engine.season.queries import person_q as PQ
 from engine.season.queries import world_q
 from engine.season.seam.contest import Resolution
 from engine.season.state import gate as G
-from engine.season.state.carriers import Act, Person, Question, Rung, Sensation, Tenure, View
+from engine.season.state.carriers import Act, Event, Person, Question, Rung, Sensation, Tenure, View
 from engine.season.state.ids import H, draw_factory
 
 from ._dispatch_realm import realm_seating_dispatch as build_realm   # B21.03 fixture edit, named there
@@ -1118,6 +1118,29 @@ def test_an_unheld_town_goes_to_the_strict_plurality_of_the_factions_mustered_th
     assert world_q.holder_faction_of(w, "set_s_037") == CROWN
 
 
+def test_the_plurality_is_counted_in_heads_and_not_in_entries():
+    """WAR/2 (W6): a `Person.weight` is the heads he stands for, so three men of weight 1 do not outnumber one cohort of 300, and one cohort of 300 does
+    outnumber three men. CONTROL: at weight 1 throughout, three against two takes the town (the test above)."""
+    for heavy, licensed in ((CHURCH, False), (CROWN, True)):
+        w = _unheld_town_with(3 if heavy == CHURCH else 1, 1 if heavy == CHURCH else 3)
+        _weigh(w, world_q.mustered(w, "set_s_037", heavy), 300)
+        assert occupying_faction(w, "off_king", "set_s_037", unheld=True) == (CROWN if licensed else None), heavy
+
+
+def test_a_later_unnamed_claim_does_not_hide_a_front_named_earlier():
+    """WAR/2 (change 20): `world_q.fronts_known` keeps the newest claim about a place that names an attacker."""
+    w = build_realm(0)
+    king, town = "p_npc_020", "set_s_016"            # a Hafenmark town within the King's purview
+    for i, doer in enumerate((king, None)):          # his own march names him (WITNESS stamps `doer` on the holder's own deeds only); a later claim names nobody
+        w.persons[king].ledger.append(_front_claim(i, king, town, doer, w.tick))
+    assert world_q.fronts_known(w, w.persons[king]) == (town,)
+
+
+def _front_claim(n, pid, place, doer, tick):
+    from engine.season.state.world import Claim
+    return Claim(f"c_front_{n}", pid, place, "march.declared", True, tick, "firsthand", 100, "own", 0, doer=doer)
+
+
 def test_a_seat_holder_is_offered_the_uncontrolled_territory_his_faction_stands_in(monkeypatch):
     """B21b.06, CP-T09-04 (d), IN-30's EXIT: the King dead, the territories nobody holds (`terr_T1` among them) are a standing occasion for a holder of a seat
     that may `seize` (`uncontrolled_in_purview`), stamped on the question he answers as a `Rung`; `march` -- which forms on a stamped `Rung` -- is formed on
@@ -1275,6 +1298,22 @@ def test_a_town_is_taken_when_the_seat_faction_outnumbers_the_holder():
     assert len(world_q.mustered(w, "set_s_036", CROWN)) == 7 and world_q.mustered(w, "set_s_036", CHURCH) == church
     assert _seize_kinds(w, "set_s_036", act_id="z2") == ["rung.seized"]
     assert world_q.holder_faction_of(w, "set_s_036") == CROWN
+
+
+def test_a_held_town_is_taken_by_the_heavier_side_and_not_the_longer_list():
+    """WAR/2 (W6), the held town: the Crown's one resident against the Church's six takes it when he stands for seven heads and the six for one each."""
+    w = build_realm(0)
+    assert len(world_q.mustered(w, "set_s_036", CROWN)) == 1 and _seize_kinds(w, "set_s_036") == ["seize.refused"]
+    # a field won there exempts its winner from the count, not the side it beat: the Church's victory at its own town licensed the Crown's one man
+    w.acts.append(_march_act("p_npc_021", "set_s_036", "off_confessor", act_id="m_relief"))
+    w.log.append(Event("ev_relief", "field.won", [], ["m_relief"], w.tick))
+    assert _seize_kinds(w, "set_s_036", act_id="z1b") == ["seize.refused"]
+    for actor, via, licensed in (("p_npc_020", "off_king", CROWN), ("p_npc_052", "off_duke_varfell", CROWN), ("p_npc_021", "off_confessor", None)):
+        w.acts.append(_march_act(actor, "set_s_036", via, act_id=f"m_{via}"))        # its own win licenses; an ally's after it leaves that be; the holder's ends it
+        w.log.append(Event(f"ev_{via}", "field.won", [], [f"m_{via}"], w.tick))
+        assert occupying_faction(w, "off_king", "set_s_036") == licensed, via
+    _weigh(w, world_q.mustered(w, "set_s_036", CROWN), 7)
+    assert _seize_kinds(w, "set_s_036", act_id="z2") == ["rung.seized"]
 
 
 # ---- THE RE-HOMED REGARD FALSIFIER (#457 CARRY-INTERIOR `:161`, #445 P-1; IN-18 G1) ------------------
@@ -1907,3 +1946,24 @@ def test_a_cohort_at_half_body_fields_half_its_weight_on_both_paths(monkeypatch)
             p.body = full // 2
     half = sum(u.troops for u in MB._order_of_battle(w, "fac_valorsmark", sorted(w.persons)).units)
     assert whole > 0 and half == whole / 2, (whole, half)
+
+
+@pytest.mark.parametrize("held", [False, True])
+def test_a_sworn_man_in_custody_is_not_a_head_toward_taking_a_town(held):
+    """PREMISE-CHECK 2026-12-24 (B22.35: a man in custody musters nowhere): a sworn prisoner of another faction still counted
+    for the seat, so one man and a prisoner outnumbered the town's one. CONTROL: free, the same man licenses it."""
+    w = _unheld_town_with(1, 1)
+    sworn = next(p for p in world_q.members(w, "fac_guilds") if p not in world_q.mustered(w, "set_s_037", CHURCH))
+    _station(w, [sworn], "set_s_037", "t_pc_sworn")
+    w.add_tenure(Tenure("t_pc_oath", sworn, "off_king", "oblige", 0))
+    if held:
+        w.add_tenure(Tenure("t_pc_cell", sworn, "off_spymaster", world_q.DETAIN_KIND, 0))
+    assert (sworn in world_q.seat_people_at(w, "off_king", "set_s_037")) is (not held)
+    assert occupying_faction(w, "off_king", "set_s_037", unheld=True) == (None if held else CROWN)
+    # a territory, which no count guards: the Crown's one man there, a prisoner, occupied it for the King to seize
+    w = build_realm(0)
+    (man,) = world_q.mustered(w, "set_s_036", CROWN)
+    _station(w, [man], "terr_T9", "t_pc_terr")
+    if held:
+        w.add_tenure(Tenure("t_pc_cell2", man, "off_confessor", world_q.DETAIN_KIND, 0))
+    assert occupying_faction(w, "off_king", "terr_T9") == (None if held else CROWN)

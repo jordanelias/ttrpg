@@ -163,7 +163,9 @@ def test_a_witnessed_change_does_move_the_candidates():
     assert _released_through_the_fold(heard, SEAT) == {"tenure.closed"}
     k = heard.persons[KING]
     assert vacant_named(k.ledger, SEAT) and not vacant_named(base.persons[KING].ledger, SEAT)
-    assert world_q.vacancies(heard, k) == (SEAT,)
+    ORDER_EMPTY = ("off_investigator", "off_knight_of_the_peace", "off_riskbreaker_commander")   # SEA-3: built vacant, so the King hears of them at build
+    assert world_q.vacancies(base, base.persons[KING]) == ORDER_EMPTY
+    assert world_q.vacancies(heard, k) == tuple(sorted((*ORDER_EMPTY, SEAT)))
     assert _candidates(heard, KING) != _candidates(base, KING)
     # refused the King: a falsy `exists:Person` claim newer than the acquaintance he holds of him (`when` 1 beats the build's 0, as a refusal
     # deposited in play beats it), and the acts whose cell asks that the subject exist (`tie`) decline on him

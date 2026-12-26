@@ -12,6 +12,8 @@ Each test reads the harbour's `yield` after one MATTER, and compares it with the
   (d) `test_arm_off_is_byte_identical` -- at `off` the yield is the Site's full condition-scaled base whatever the crew, and the world's content hash does not
       read the crew.
 
+  (e) `test_the_built_realm_makes_the_salt_it_eats` -- not `scarce.build`: the built realm at seed 1, one barrier, the salt stock no lower after it.
+
 The yield is read in SALT, which is not a `grown_kinds` member, so the season's weather factor does not enter it.
 """
 
@@ -19,7 +21,8 @@ from __future__ import annotations
 
 import pytest
 
-from ..boot.realm import place_person
+from ..data import tensions
+from ..boot.realm import build_realm, place_person
 from ..data import rosters
 from ..data.fixtures import DEFAULT_FIXTURES, X1_FIXTURES
 from ..data.matrix import WriteClass
@@ -57,17 +60,28 @@ def _stand(w, pid: str, rung: str) -> None:
     w.discard_caches()
 
 
-def _salt(w, rung: str = S.GRANARY) -> int:
-    """One MATTER barrier, then the salt `yield` it wrote at `rung` (0 where nothing was written)."""
+def _barrier(w) -> None:
+    """One MATTER barrier, the next tick, over the whole world."""
     w.tick += 1
-    SeasonDriver(w).matter(mint_token(w, WriteClass.MATTER), [])
+    with tensions.deck_replaced(()):      # labour alone: no card falls (v17 DEC-2)
+        SeasonDriver(w).matter(mint_token(w, WriteClass.MATTER), [])
+
+
+def _yielded(w, rung: str) -> int:
+    """The salt `yield` the last MATTER wrote at `rung` (0 where nothing was written)."""
     return dict(getattr(w.rungs[rung], "yield", None) or {}).get("salt", 0)
+
+
+def _salt(w, rung: str = S.GRANARY) -> int:
+    """One MATTER barrier, then the salt yield at `rung`."""
+    _barrier(w)
+    return _yielded(w, rung)
 
 
 def test_halving_weight_halves_yield(monkeypatch):
     _crew(monkeypatch, 40)
     full, half = _salt(_world("on", weight=20)), _salt(_world("on", weight=10))
-    assert full == SALT_BASE // 2 and half == full // 2 > 0       # 20 of 40 hands and 10 of 40: salt 30 -> 15 -> 7, the truncation of 7.5
+    assert full == SALT_BASE // 2 and half == full // 2 > 0       # 20 of 40 hands and 10 of 40: half the base and a quarter of it, truncated
     assert int(SALT_BASE * 10 / 40) == half
     # CONTROL: the arm off reads neither weight
     assert _salt(_world("off", weight=20)) == _salt(_world("off", weight=10)) == SALT_BASE
@@ -89,10 +103,10 @@ def test_a_person_arriving_raises_the_rungs_yield(monkeypatch):
     w.sites["s_granary_harbour_2"] = Site("s_granary_harbour_2", S.GRANARY, "harbour", condition=w.fixtures.get("condition_scale"))
     # two harbours want 80 hands; ten present give 10 / 80 of each Site's base
     before = _salt(w)
-    assert before == 2 * int(SALT_BASE * 10 / 80)                   # two Sites, each int(30 x 10/80) = 3
+    assert before == 2 * int(SALT_BASE * 10 / 80)                   # two Sites, each truncated on its own
     place_person(w, "p_newcomer", "the newcomer", S.HUNGRY, weight=10)
     _stand(w, "p_newcomer", S.GRANARY)
-    assert _salt(w) == 2 * int(SALT_BASE * 20 / 80) > before        # both Sites rise at once: int(30 x 20/80) = 7 each
+    assert _salt(w) == 2 * int(SALT_BASE * 20 / 80) > before        # both Sites rise at once
     _stand(w, "p_newcomer", S.HUNGRY)
     assert _salt(w) == before                                       # standing off lowers it again
     # CONTROL: a person arriving at the OTHER rung moves the granary's yield not at all
@@ -120,3 +134,16 @@ def test_arm_off_is_byte_identical(monkeypatch):
         _salt(w)
         on.append(w.content_hash())
     assert on[0] != on[1]
+
+
+def test_the_built_realm_makes_the_salt_it_eats():
+    """v18 FOOD/1 (A2): the built realm, seed 1, no card falling, through one MATTER barrier -- every mouth is fed its salt and the realm's stock of
+    salt is no lower after it than before. At harbour salt 30 it fell by about 150 of 550 eaten."""
+    w = build_realm(1)
+    held = lambda: sum((r.stores or {}).get("salt", 0) for r in w.rungs.values())
+    before = held()
+    _barrier(w)                           # a quiet season: no card falls
+    made = sum(_yielded(w, rid) for rid in w.rungs)
+    eaten = before + made - held()
+    assert eaten > 0 and not any("salt" in kinds for kinds in w._subsistence_shortfall.values()), (eaten, "a short draw would leave the stock up by hunger")
+    assert held() >= before, f"the realm made {made} salt and ate {eaten}: stock {before} -> {held()}"

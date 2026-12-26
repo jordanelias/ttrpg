@@ -11,7 +11,7 @@ the one owner, and `project.godot` and the CI pin in that repo are owed a move t
 
 **This file holds rules only, and POINTERS, never figures** (§1). Reasoning and history live in
 `CLAUDE_RATIONALE.md` — reference, never binding, not required reading; the story goes there, the rule
-here. Open it when a rule here looks arbitrary and you are about to change it. **The cap is 645 lines
+here. Open it when a rule here looks arbitrary and you are about to change it. **The cap is 649 lines
 (`wc -l CLAUDE.md`), and that number is the cap.** Past it, cut something; if the rules genuinely no longer fit, raise the cap in
 the same commit and say what you added. **(RULED)** marks a rule as Jordan's, not agent-revisable; it covers the heading or point it sits on, not what is under it.
 
@@ -83,6 +83,10 @@ is reported in. Name the conflict; never silently rank them.
     materially different games, or where the answer would overwrite ratified canon. ⚠ **This cuts BOTH
     ways** — clearing the standing queue is session work when the request or an open M1 juncture names it;
     otherwise it is scope growth (next bullet).
+- **A PROPOSAL IS CRITIQUED BEFORE JORDAN SEES IT (RULED, Jordan, 2026-12-23: *"that must be done before you
+  show it as a proposal"*).** Any design proposal or design thought is first put to an Opus critic for a
+  curious, adversarial STEELMAN: build the strongest version of it and of what it rejects, then attack both.
+  Until that is done it is not shown to him as a proposal. It is that deliverable's one round (next bullet).
 - **THE REQUEST IS THE SCOPE; REVIEW RUNS ONE ROUND, THEN STOPS (RULED).** Audit → fix → audit-the-fixes → fix is the forbidden shape. (1) An audit, critic
   or fix pass the request did not name is scope growth: ask Jordan one question, do not start it. (2) The
   adversarial pass runs ONCE per deliverable; its fixes are not themselves audited, and its findings do not
@@ -563,8 +567,8 @@ drop saves.** Do that calculation for the task at hand; do not assert a tier.
   authorship, P-01..P-15 adjudication with trade-offs, contract closure, and the verify/judge stage that
   *gates* a result.
 - **`fable`** — **read-only audit · planner · orchestrator · guardrail. NOT synthesis or artifact
-  authorship** (RULED). An *upgrade trigger*, never a default. ⚠️ Subscription metering and
-  zero-data-retention availability are **unverified**.
+  authorship** (RULED). **Sessions open on 2026-12-24 may also use it to interrogate, unify, reconcile and design content (RULED, Jordan).**
+  An *upgrade trigger*, never a default. ⚠️ Subscription metering and zero-data-retention availability are **unverified**.
 
 **How to set it.** Agent tool: `model: "haiku" | "sonnet" | "opus" | "fable"`. Effort ladder
 `low | medium | high | xhigh | max`, **default `high`** — set it explicitly per call. Canonical fan-out:

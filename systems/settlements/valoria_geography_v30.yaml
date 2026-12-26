@@ -195,7 +195,7 @@ provinces:
     fort_level: 0
     spiritual_weight: 5
     proximity_calamity: 0
-    settlements: []
+    settlements: [S-101, S-102, S-103]
     wound: {kind: harbour, condition: 0}   # [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     description: "Calamity epicenter. Forgetting zone. Two gates: Oastad (T13) and Stillhelm (T6)."
   T16:
@@ -527,6 +527,36 @@ settlements:
     stats: [4, 2, 4]
     description: Independent island republic. Altonian trade. Naval choke control. Harbor collapses into this settlement as a port district (PP-726). Single sea-edge to Valorsplatz; awaiting ED-055 naval-scope expansion.
 
+  # THE SOUTHERNMOST (MAP-1, E05a; ED-WR-0076: the Calamity's site is a former populated region). `unpeopled: true`: `boot/realm.py::build_realm`
+  # gives such a place no quarters, buildings or garrison, and no Site but its own ground (`rosters.yaml: site_endowment`). [ASSUMPTION; Jordan to correct: names, coords, stats, links, descriptions.]
+  S-101:
+    name: Askeheim City
+    territory: T15
+    type: Ruin
+    controller: Uncontrolled
+    unpeopled: true
+    coords: [900, 2650]
+    stats: [0, 0, 0]
+    description: The locked city. It stands whole and shut, and nobody lives there.
+  S-102:
+    name: Broken Ground
+    territory: T15
+    type: Ruin
+    controller: Uncontrolled
+    unpeopled: true
+    coords: [1050, 2600]
+    stats: [0, 0, 0]
+    description: A former settled district where the ground is snapped and displaced.
+  S-103:
+    name: Trembling Ground
+    territory: T15
+    type: Ruin
+    controller: Uncontrolled
+    unpeopled: true
+    coords: [880, 2750]
+    stats: [0, 0, 0]
+    description: A former settled district where the ground still oscillates.
+
 # ─── ADJACENCY EDGES (26) ───
 # Edge type per settlement_adjacency_v30 §1.1: road | river | mountain_pass | coastal | gate
 # (gate = Askeheim Gate edges, treated as marsh-entry with attacker −1D fatigue)
@@ -569,10 +599,10 @@ adjacency:
 #
 # 14 provinces in 3 duchies (Valorsmark/Almud, Hafenmark/Baralta, Varfell/Vaynard) = 35 settlements;
 # Himmelenger Church city-state = 1; Schoenland foreign Altonian island = 1; total 37.
-# Askeheim has 0 settlements (Calamity wilderness, no siege targets until healing).
+# Askeheim (T15) holds S-101..103, unpeopled ruins (MAP-1); the counts here are of the 37 peopled settlements.
 #
 # Total edges: 55 (28 intra-province + 24 primary inter-province + 1 Schoenland sea + 3 second-routes
-# satisfying ≥2-connection rule for 2-settlement-province spokes).
+# satisfying ≥2-connection rule for 2-settlement-province spokes), plus MAP-1's 5 edges to and among the ruins.
 # Composes with the territory-level adjacency block above for two-tier strategic-tactical resolution
 # (the territory-level edges = inter-province edges; settlement-level edges = full march-route graph).
 
@@ -652,6 +682,13 @@ settlement_adjacency:
   - {from: S-017, to: S-020, type: road, note: "Rendstad↔Gransol second route (bridge-trade alt)"}
   - {from: S-022, to: S-030, type: road, note: "Spartfell↔Halvardshelm second route (foothills bypass)"}
   - {from: S-033, to: S-035, type: road, note: "Sigurdshelm↔Oastad second route (salt-pans coastal alt)"}
+
+  # ─── The Southernmost (MAP-1): reached from Oastad and Stillhelm, and nowhere else ───
+  - {from: S-034, to: S-101, type: gate, note: "Oastad gate↔the locked city"}
+  - {from: S-012, to: S-102, type: gate, note: "Stillhelm gate↔snapped ground"}
+  - {from: S-101, to: S-102, type: road, note: "intra-Askeheim"}
+  - {from: S-101, to: S-103, type: road, note: "intra-Askeheim"}
+  - {from: S-102, to: S-103, type: road, note: "intra-Askeheim"}
 
 # ─── TERRAIN LAYER (8 types) ───
 # Types: plains, forest, highland, mountain, mountain_pass, fjord_coast, coast, marsh

@@ -97,7 +97,6 @@ _TENURE = (("Tenure.since", "?"), ("Tenure.until", "?"))
 STEM_READS = {
     "stores":       (("Rung.stores", "+"),),
     "condition":    (("Site.condition", "+"),),
-    "floor":        (),                                   # `band_floors`, a fixture: written by none
     "quorum":       (),                                   # `bench_quorum`, a fixture
     "thread_sensitivity":      (),                        # `Person.thread_sensitivity`: set at build, written by none (K-3)
     "thread_sensitivity.gate": (),                        # `thread_sensitivity_gate`, a fixture
@@ -128,6 +127,7 @@ STEM_READS = {
     "untied":       _TENURE,
     # v12 B25.16: `world_q.construal` -- the writ's terms (its content and the Proposition it names) and the actor's own claim on the terms' cell
     "reads_otherwise": (("Record.subject_matter", "?"), ("Proposition.exists", "?"), ("Person.claim_ledger", "?")),
+    "awaiting":   (("Record.subject_matter", "?"), ("Person.claim_ledger", "?")),
     "claim.held":   (("Person.claim_ledger", "+"),),
     # v11 CR-87: `person_q.holds_dispute` -- the actor's own deed claims, judged by his own pursuits; B21d.05 (CR-88 (4)): the deed half of
     # `grievance_against`, which also reads his own live `hold` Tenures (a deed on what he holds is done to him)
@@ -154,6 +154,13 @@ STEM_READS = {
     # B27.01: `sitting_asked` -- the docket item, its Date's `due_at` and the case file's stages; `reopening_barred` -- a `dismissed` stage or a `matter.lapsed` Event on the docket
     "sitting":       (("DocketItem.case", "?"), ("Date.due_at", "?"), ("Record.stages", "?")),
     "fresh":         (("DocketItem.matter", "?"), ("Record.stages", "?"), (EVENT, "?")),
+    # REFUSE/2: `in_custody` -- the person's own live `detain`; `challenge_open` -- the challenge's stages, its addressees and the challenged man's own claims; `holds_against` -- his stance rows, then
+    # `dispute`'s reads; `custody_seat` -- the captive's restraint, the seats that reach him, and the warrants held or heard of with the Event that minted each
+    "at_liberty":    _TENURE,
+    "answerable":    (("Record.stages", "?"), ("Record.subject_matter", "?"), ("Person.claim_ledger", "?")),
+    "forgivable":    (("Person.stance", "?"), ("Person.claim_ledger", "?")) + _TENURE,
+    "holdable":      (("Office.exists", "?"), ("Record.exists", "?"), ("Record.subject_matter", "?"), ("Person.claim_ledger", "?"), (EVENT, "?")) + _TENURE,
+    "keeps":         (("Office.exists", "?"),) + _TENURE,      # REFUSE/3: `keeps_store` -- the holds, the actor's `reside` and the exercised seat's ground
     "exists":       None,
 }
 

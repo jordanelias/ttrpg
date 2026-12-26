@@ -200,7 +200,7 @@ _BODY_WRITES = {
     "p.body = 0": "lowers",
     # (B17.03: the loser's own part's share, an integer on `condition_scale` clamped to `0..scale` at the write, so it can only hold
     # or lower a body.)
-    "p.body = max(1, int(p.body) * min(scale, max(0, share_of(loser_side, pid))) // scale)": "lowers",
+    "p.body = max(1, int(p.body) * min(scale, max(0, body_share(loser_side, pid))) // scale)": "lowers",
     # `_eff_march` (CR-24, `field_winner_casualties: engine`): the winners' own casualties, `body` only; `win_share` is clamped
     # to `0..scale` at its one write (`min(scale, max(0, mine))`), so the write can only hold or lower a body.
     'p.body = 0 if model == "total" else max(1, int(p.body) * win_share[pid] // scale)': "lowers",
@@ -208,7 +208,8 @@ _BODY_WRITES = {
     "p.body = whole": "raises",
     # `loop/matter.py::_write_body`, the hunger pass's one body write (B12b.14), in the `setattr` form a `.body =` grep misses: it
     # sets the `after` `matter` handed it -- the subsistence fall (`fall.body_after`, a loss) and the fed body's mend (`body_mend`,
-    # `min(max(body, body_ceiling), ...)`, a raise to the ceiling), so `matter` must read `body_ceiling`.
+    # `min(max(body, body_ceiling), ...)`, a raise to the ceiling), so `matter` must read `body_ceiling`. `_lower_body` (v17 DRW-2, DRW-3: a sickness
+    # card, broken ground) relays through it too, `min(was, after, body_ceiling)`.
     'lambda: setattr(person, "body", after),': "relays",
     # `loop/matter.py`'s road fall (B12b.11, a Failure on the road): `max(0, was - road_step)`, a LOWERING write -- it can only hold
     # or lower a body.

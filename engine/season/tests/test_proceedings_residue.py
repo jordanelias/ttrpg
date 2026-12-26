@@ -33,7 +33,7 @@ from ..state.ids import draw_factory
 from .test_in10_record_operands import _resolve
 from .test_in12_step9 import ARGUER, HEARER, _argue, _argue_world, _kinds as _argue_kinds
 from .test_cr36_nomination import NOMINEE, PETITION, ROW as MOTION_ROW, _court, _determine as _motion
-from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _determine, _row_disposing, _fold, _kinds, _open, _ready, _world as _world_ready          # noqa: F401  (the fixture and its acts)
+from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _determine, _row_disposing, _fold, _kinds, _open, _ready, _wronged, _world as _world_ready          # noqa: F401  (the fixture and its acts)
 
 pytestmark = [pytest.mark.flat_fold, pytest.mark.notice_off]
 
@@ -176,6 +176,7 @@ def test_no_case_is_opened_on_its_actor():
     the hand-built self act (`case.refused`, opening nothing)."""
     w, d = _world_ready()
     duke = w.persons[DUKE]
+    _wronged(w, DUKE, PARTY)                                       # v17 OFFER/2: and on a man only where he holds a wrong of him
     formed = {}
     for matter in (DUKE, PARTY):
         q = Question("q_self", "claim_landed", (matter,), matter, classes=((matter, VERB_TABLE["open_case"].referent_class),))
@@ -484,7 +485,7 @@ def test_a_verdicts_chain_reaches_the_crime():
     opened = next(e for e in out if e.kind == "case.opened")
     forged = next(e for e in w.log if e.kind == "record.forged")
     assert forged.id in opened.causes, opened.causes
-    ch = EI._eff_determine(w, Act(id="dt", actor=_CJ_DUKE, verb="determine", via="off_duke", payload={"subject": _CJ_CLERK}), SimpleNamespace(degree="Success", result={}))
+    ch = EI._eff_determine(w, Act(id="dt", actor=_CJ_DUKE, verb="determine", via="off_duke", payload={"subject": _CJ_CLERK}), SimpleNamespace(**{"degree": "Success", "result": {}}))
     assert ch.causes == (opened.id,), ch.causes             # `matter.determined` cites the opening, whose causes reach the crime: the chain runs verdict -> case -> forgery
     bare = _justice_world(True)           # CONTROL: no cite held, so the case cites its own act only
     bare.persons[_CJ_DUKE].ledger[:] = [c for c in bare.persons[_CJ_DUKE].ledger if c.subject != _CJ_CLERK or c.predicate == "exists:Person"]
@@ -524,3 +525,6 @@ def test_after_the_case_the_bench_is_offered_a_warrant_on_the_accused():
         w.fixtures = played
     assert kinds[0] in ("warrant.issued", "warrant.ignored"), kinds
     assert world_q.warrants_for(w, _CJ_WATCH, _CJ_CLERK) == ("rec:wr",) and world_q.warrants_for(w, _CJ_WATCH, _CJ_COPYIST) == ()
+    # v17 NOTICE/2: AN ERRAND IS NO WARRANT. The same man named in the same place by an unmarked `dispensation` (an order) licenses nothing.
+    assert w.records["rec:wr"].subject_matter.pop("warrant") is True
+    assert world_q.warrants_for(w, _CJ_WATCH, _CJ_CLERK) == ()

@@ -15,7 +15,6 @@ import math
 from dataclasses import replace
 from typing import Optional
 
-from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..data.rosters import BINDS_BASES, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID, SUCCESSIONS
 from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
@@ -175,20 +174,21 @@ def _eff_confer(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
 def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """v10 IN-61 (RS-27): THE HEIR'S CLAIM, ONE ACT, ONE WRITE. Opens the claimant's `hold` on EVERY vacant
     seat whose `successions` titles include one he holds (`state/gate.py::claimable_seats` -- the King
-    who dies holding two such seats leaves both to one claim), then closes his `hold` on each such title that
-    exists to pass a seat (B21.16: `passes_a_seat`; a duke keeps his duchy).
+    who dies holding two such seats leaves both to one claim), then, where the seats are taken outright, closes
+    his `hold` on each such title that exists to pass a seat (B21.16: `passes_a_seat`; a duke keeps his duchy).
 
     THE GATE ADMITS EACH EDGE BY NAME: the title's closure is `T-m` (his own seat-`hold`, laid down -- a
     pure closure, which `T-m`'s seat carve-out keeps), and each opened seat-`hold` is the CLAIM basis,
-    licensed by that closure in the same write (`refuse_unauthored`'s second pass). Split across two writes
-    the opening would be refused (no title ended in its write) -- so it is one. `_req_succeed` asked the
+    licensed by that closure in the same write (`refuse_unauthored`'s second pass) -- or, where it is termed,
+    by the title still held. Split across two writes an outright taking would be refused (no title ended in
+    its write) -- so it is one. `_req_succeed` asked the
     same `may_claim` first; an act that skipped it opens nothing the gate would refuse, because a seat
     `claimable_seats` returns is one the gate's conjuncts admit.
 
     ⚠ THE `Tenure(..., "hold")` IS A LITERAL, DELIBERATELY: `data/verbs.py::_derive_openers_from_effects`
     reads the kind off this construction, so `succeed` joins `hold`'s openers and `world_q.endings_reached`
     credits a seat taken by claim as it credits one conferred. The grant (`Tenure.granted_acts`) is
-    stamped by `World.add_tenure`, as for every seat-`hold`. Limits: one title deep -- the title it
+    stamped by `World.add_tenure`, as for every seat-`hold`. Limits: one title deep -- a title it
     closes passes to nobody; the first valid claim wins (a later one finds the seat held)."""
     seat = _operand(a, "subject")
     if isinstance(seat, str) and seat not in w.offices:
@@ -204,7 +204,7 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if not listed:
         return NO_CHANGE
     # B21.16 (HAPPENINGS-B edit 3): ANY LISTED TITLE MAY CLAIM, and the claim is by the ones he holds (a title is a seat,
-    # `check_successions`). It lays down each of those that exists only to pass a seat (`passes_a_seat`) and keeps the rest: a duke
+    # `check_successions`). Taking outright, it lays down each of those that exists only to pass a seat (`passes_a_seat`) and keeps the rest: a duke
     # who takes the throne keeps his duchy, a consort whose seat still carries a grant keeps hers. Every such title is the licence
     # of the opened seats (`tenure_write_basis`'s claim arm counts a title not laid down as still held).
     by = [t for t in w.seat_holds(a.actor) if t.object in listed]
@@ -213,10 +213,11 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     seats = tuple(s for s in seats if not restrained(w, a.actor, BAN_KIND, at=w.offices[s].rung))
     if seat not in seats:
         return NO_CHANGE
-    held = [t for t in by if passes_a_seat(w.offices[t.object])]
-    # B21.14 (BIND_C edit 7): A PARTIAL CLAIM TAKES EACH SEAT PROVISIONALLY -- opened with `_provisional_term`, under the same claim
-    # basis and the title laid down in the same write, exactly as at Success. At the control the term is none (Partial = Success).
+    # B21.14 (BIND_C edit 7): A PARTIAL CLAIM TAKES EACH SEAT PROVISIONALLY -- opened with `_provisional_term`, under the claim basis.
+    # v17 L6 (ED-FA-0080) (verb design, change 5): A PROVISIONAL CLAIM KEEPS THE TITLE, so when the term lapses the heir can claim again; only a seat
+    # taken outright lays it down. At the control the term is none, and a Partial is a Success.
     term = _provisional_term(w, a) if _provisional(res) else None
+    held = [t for t in by if passes_a_seat(w.offices[t.object])] if term is None else []
     opened = [Tenure(H(w.world_seed, w.tick, a.actor, f"hold:{s}"), a.actor, s, "hold", w.tick, term=term)
               for s in seats]
     # B32.33 (v14 D-26; c_succ BS-6 (a)): A LANDED CLAIM LEAVES ITS BEATEN RIVALS A GRUDGE -- every OTHER living holder of a `successions` title of a
@@ -391,7 +392,8 @@ def _eff_revoke(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     in the world. The kind is spelled LITERALLY so `data/verbs.py::_derive_openers_from_effects` reads
     `revoke` as a `ban` opener (`_disposal`'s precedent); any other disposal kind has no site here and
     opens nothing. The ban carries no term. Only `_eff_pardon` closes one (every live restraint of the subject whose object is
-    `Act.via`, by a holder the dismissing seat's bench admits), so otherwise it lasts until his death (the cascade). Both edges earn `None` -- the row's one kind, `tenure.closed` -- so an
+    `Act.via`, by a holder the dismissing seat's bench admits), so otherwise it lasts until his death (the cascade). The closed holds earn the row's one kind, `tenure.closed`, and the ban
+    rides no Event (ORDERS/1, at the write below), so an
     appointed and an elected revocation emit the same Event, and the ban is no event of its own
     (`determine`'s precedent: its disposal edge earns only `matter.determined`). The write gate admits
     the ban under `T-o`, licensed by the closure in the same write (`refuse_unauthored`'s `revoked`).
@@ -443,16 +445,22 @@ def _eff_revoke(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
             t.until = w.tick
         for b in bans:
             w.add_tenure(b)
-    return Change(tuple(Subject.edge(t) for t in closed) + tuple(Subject.edge(b) for b in bans),
-                  perform)
+    # ORDERS/1 (W5): THE BAN RIDES NO EVENT. Its object is the DISMISSER'S seat, so on the `tenure.closed` Event it expanded to
+    # `(dismisser's seat, tenure.closed)` and hearers read that seat as empty. Where one subject names its kinds all must (H-141):
+    # each closed hold names the row's kind, the ban `_UNTOLD`, which no column emits, so `loop/resolve.py::_fold` puts it on no
+    # Event. The write still moves it and the gate still licenses it. So its receipt sits in no Event:
+    # a reader of `Event.changes` sees the dismissal and not the ban.
+    return Change(tuple(Subject.edge(t, TENURE_CLOSED) for t in closed) + tuple(Subject.edge(b, _UNTOLD) for b in bans), perform)
+
+
+#: ORDERS/1: the `Subject.earns` of an edge a write moves and no Event reports. A name no `emits:` column holds; never emitted.
+_UNTOLD = "unannounced"
 
 
 # v9 IN-12 step 5: THE KIND EACH CLOSED RESTRAINT EARNS -- the `pardon` row's `emits:` in its declared
 # order (`detain` then `ban`, `verb_table.yaml`), read off the table so no kind is spelt here (`seize`'s
-# `_SEIZED_RECORD, _SEIZED_RUNG` precedent). B32.26: the row's `emits:` is keyed by band, and the band that closes both (`Success`) is the one read for the pairing; a
-# band's own list (`emits_at`) then says which of the two kinds that band closes.
-_PARDON = VERB_TABLE["pardon"]
-_DETENTION_ENDED, _BAN_ENDED = _PARDON.emits_at(DEGREE_LABEL[Degree.SUCCESS])
+# `_SEIZED_RECORD, _SEIZED_RUNG` precedent).
+_DETENTION_ENDED, _BAN_ENDED = VERB_TABLE["pardon"].emits
 _RESTRAINT_ENDED = {DETAIN_KIND: _DETENTION_ENDED, BAN_KIND: _BAN_ENDED}
 if set(_RESTRAINT_ENDED) != set(RESTRAINT_KINDS):
     raise InstrumentDefect(
@@ -467,7 +475,10 @@ def _eff_pardon(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     disposal, or IN-31's revocation cost) whose OBJECT is `Act.via`. It is `revoke`'s shape -- a seat
     closing another's edge under a basis -- and never `release`'s (the prisoner's own edge he may not
     end himself, `RELEASABLE_KINDS`), and never an `oblige` (D-5: no obligee-side closer of an
-    obligation, #453 §8.3).
+    obligation, #453 §8.3): a pardon lifts custody and a ban, never service, and writes no verdict.
+
+    v17 L6 (ED-FA-0080): THE SEAT'S OWN DECISION, NEVER DRAWN (the row is `brute: seat`), so the man pardoned has
+    no say in it. It is formed on a restrained person; nothing yet gives a reason for mercy.
 
     THE CLOSURE BASIS (the entry's): `state/gate.py`'s `determination` closes a `detain`/`ban` only
     through the seat that is the edge's object, by a holder `may_determine` admits -- the row's `bench`
@@ -475,8 +486,6 @@ def _eff_pardon(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     custody `arrest` opened on the ISSUING seat is pardoned by that seat's bench, not the arresting one.
     B24a.03 (CR-59, A-39): AND THE APPEAL'S -- a restraint on ANOTHER seat that `gate.may_appeal` admits to this one (its arrangement row's `appeal_to`
     names this seat's faction) ends too, the gate's `appeal` basis; the grounds are not asked here (B27's).
-
-    B32.26: THE BAND DECIDES WHICH RESTRAINTS (see the body): `Partial` closes the `detain` edges only, and a ban stands.
 
     EACH EDGE EARNS ITS OWN KIND (`_RESTRAINT_ENDED`): `detention.ended` for a custody, `ban.ended` for
     an exclusion, so one act ending both publishes both and a custody alone never an ended ban.
@@ -487,10 +496,7 @@ def _eff_pardon(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     party, seat = _operand(a, "subject"), a.via
     if seat is None:
         return NO_CHANGE
-    # B32.26: PARDON IS DRAWN, AND THE BAND SAYS HOW MUCH OF IT: a restraint kind closes at a band where the row's `emits:` for it names that kind's ended-kind (`Partial` names `detention.ended`
-    # alone, so a custody ends and a ban stands -- a commutation). `Failure` writes nothing, so this body never runs at it; an undrawn act (no `res`: a hand-built one) closes as `Success` does.
-    declared = _PARDON.emits_at(DEGREE_LABEL[Degree.SUCCESS] if res is None or res.degree is None else res.degree)
-    edges = [t for t in w.tenures if t.subject == party and t.kind in RESTRAINT_KINDS and t.live and _RESTRAINT_ENDED[t.kind] in declared
+    edges = [t for t in w.tenures if t.subject == party and t.kind in RESTRAINT_KINDS and t.live
              and (t.object == seat or may_appeal(w, a.actor, seat, t))]
 
     def perform() -> None:
@@ -701,9 +707,9 @@ def _eff_requisition(w: "World", a: "Act", res: "Resolution | None" = None) -> C
     kind, amount = _operand(a, "kind"), _operand(a, "amount")
     if src is None or dst is None:
         return NO_CHANGE
-    # B07.02 (18-A edit 5): "the share of `amount` taken" is the band's (`_scaled`; no band, or a full one, takes it all).
-    amount = _scaled(amount, res) if isinstance(amount, int) else amount
-    if not whole_amount(amount):    # H-306: a requisition of 0 (or a band's share of it floored to 0) is declined here
+    # B07.02 (18-A edit 5): "the share of `amount` taken" is the band's (`_scaled`; no band, or a full one, takes it all). GOODS/2 (W5): rounded UP, so a half success on one measure takes the one.
+    amount = _scaled(amount, res, ceil=True) if isinstance(amount, int) else amount
+    if not whole_amount(amount):    # H-306: a requisition of 0 (a share of none, Failure's) is declined here
         return _decline_amount("requisition", amount)
     return Change((Subject.entity("rungs", src.id), Subject.entity("rungs", dst.id)),
                   lambda: _shift(src, dst, kind, amount))

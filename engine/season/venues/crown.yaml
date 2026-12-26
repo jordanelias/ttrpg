@@ -1,0 +1,61 @@
+# PLC-1 (workplan v17 part 4): what each Crown settlement, S-001 to S-015, has beside its type's buildings (`venues.yaml`).
+# AUTHORED FOR PLAY, NOT CANON. No row mints a training kind (barracks, stable, archery range, siege workshop): `recruit` reads them.
+# [ASSUMPTION; Jordan to correct: every row.] Each follows the geography file's `description`, the settlements
+# research (`proposals/2026-12-23-content-and-events/06_settlements.md`, unmerged branch) or the deleted culture prose (cadf9c756^, C.3).
+# Every building serves an institution, so none joins the `serves: []` commons the unaffiliated are spread over.
+settlements:
+  S-001:   # the Seat: the palace and the hall Parliament sits in (ED-IN-0353: one parliament); cathedral and riverside are the type's
+    buildings:
+      - {slug: palace, name: "Royal Palace", quarter: precinct, serves: [Crown, court]}
+      - {slug: parliament_hall, name: "Parliament Hall", quarter: precinct, serves: [Parliament]}
+      - {slug: safe_house, name: "Safe House", quarter: riverside, serves: [Crown]}
+  S-002:   # Auerheim: Latinate riverside market town
+    buildings:
+      - {slug: river_fair, name: "River Fair Ground", quarter: market_quarter, serves: [Guild]}
+      - {slug: rite_chapel, name: "Latinate Chapel", quarter: backstreets, serves: [Church], site: {kind: worship, condition: 650}}
+  S-003:   # Königsbrück: river-bridge crossing town
+    buildings:
+      - {slug: bridge_post, name: "Bridge Post House", quarter: market_quarter, serves: [Crown]}
+  S-004:   # Kronmark: the breadbasket's administration
+    buildings:
+      - {slug: estate_office, name: "Crown Estate Office", quarter: market_quarter, serves: [Crown]}
+      - {slug: tithe_barn, name: "Tithe Barn", quarter: backstreets, serves: [Church]}
+  S-005:   # Saatfeld: grain village
+    buildings:
+      - {slug: seed_barn, name: "Seed Barn", quarter: common, serves: [Guild]}
+  S-006:   # Goldenfurt: tolled river ford, the Guild toll dispute
+    buildings:
+      - {slug: weigh_house, name: "Ford Weigh House", quarter: market_quarter, serves: [Guild]}
+      - {slug: ford_smithy, name: "Ford Smithy", quarter: backstreets, serves: [Guild], site: {kind: smithy, condition: 650}}
+      - {slug: toll_post, name: "Toll Post", quarter: market_quarter, serves: [Crown]}
+  S-007:   # Lowenskyst: the garrison town is a civilian district of the fortress
+    buildings:
+      - {slug: garrison_town, name: "Garrison Town Hall", quarter: ward, serves: [Guild]}
+  S-008:   # Tiefental: the valley village that supplies the fortress
+    buildings:
+      - {slug: supply_depot, name: "Fortress Supply Depot", quarter: common, serves: ["Löwenritter"]}
+  S-009:   # Feldmark: the granary complex
+    buildings:
+      - {slug: granary, name: "Great Granary", quarter: market_quarter, serves: [Crown]}
+  S-010:   # Erntehof: harvest collection
+    buildings:
+      - {slug: collection_barn, name: "Harvest Collection Barn", quarter: common, serves: [Crown]}
+  S-011:   # Spelzdorf: spelt village
+    buildings:
+      - {slug: drying_kiln, name: "Spelt Drying Kiln", quarter: common, serves: [Guild]}
+  S-012:   # Stillhelm: the watch outpost, the vigil, the gate camp
+    quarters: [south_gate]
+    buildings:
+      - {slug: gate_camp, name: "Gate Camp", quarter: south_gate, serves: [Crown]}
+      - {slug: vigil_chapel, name: "Vigil Chapel", quarter: south_gate, serves: [Church], site: {kind: worship, condition: 300}}
+  S-013:   # Aschenbach: creek village, uneasy
+    buildings:
+      - {slug: creek_shrine, name: "Creek Shrine", quarter: common, serves: [Church], site: {kind: worship, condition: 300}}
+  S-014:   # Ehrenfeld: the Löwenritter's citadel and the Risk Breakers'
+    buildings:
+      - {slug: citadel, name: "Citadel", quarter: ward, serves: ["Löwenritter"]}
+      - {slug: risk_breaker_barracks, name: "Risk Breaker Barracks", quarter: muster_field, serves: [Crown]}
+      - {slug: safe_house, name: "Safe House", quarter: ward, serves: [Crown]}
+  S-015:   # Nordhain: military-hinge support village
+    buildings:
+      - {slug: remount_yard, name: "Remount Yard", quarter: common, serves: ["Löwenritter"]}

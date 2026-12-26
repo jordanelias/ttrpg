@@ -96,7 +96,7 @@ def test_covenant_is_a_resolvable_remit_issue_verb_that_opens_hold_and_is_declar
     assert row.eligibility == ("remit:issue",), "an `own` alternative would let anyone mint a treaty (K-14)"
     assert row.beneficiary == "to" and row.counterparty == "to"
     assert row.stratum == "social", "a `binding_decision` row's kinds are chronicled by kind"
-    assert row.writes == ("Record.exists", "Record.stages")
+    assert row.writes == ("Record.exists", "Record.stages", "Tenure.since")
     assert row.emits == ("covenant.offered",)
     assert "covenant" in resolvable_verbs()
     assert "covenant" in _OPENERS_FROM_EFFECTS["hold"], _OPENERS_FROM_EFFECTS["hold"]
@@ -119,7 +119,8 @@ def test_a_covenant_mints_a_dispensation_naming_the_proposition_held_by_its_make
     assert rec.kind == "dispensation"
     assert rec.subject_matter["terms"] == pid
     assert list(rec.subject_matter["to"]) == [OTHER]
-    assert rec.subject_matter["force"] is None, "B21.56: `force` is the issuing draw's band, written by `_eff_issue` alone"
+    offered = next(e for e in w.log if e.kind == "covenant.offered")
+    assert offered.degree is not None and rec.subject_matter["force"] == offered.degree, "B28.09 (#747): the drafting is drawn and its band is the instrument's `force`"
     assert rec.rung == w.offices[SEAT].rung, "drawn up at the exercised seat's rung"
     assert rec.stages, "the term is wound (H-80's default for an act declaring none)"
     assert hold_force(w, "rec:cv_c").subject == DUKE, "the mint holds only the maker (K-54)"

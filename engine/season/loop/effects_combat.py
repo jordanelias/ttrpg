@@ -27,19 +27,19 @@ from ..data.matrix import matrix_row
 from ..data.requires import Observation
 from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATIONS
 from ..gaps import Unspecified
-from ..queries.inputs import ArmyCommand
-from ..queries.person_q import HAND_PREDICATE, forgiveness_mark, grievance_fade, held_against, holds_dispute
+from ..queries.inputs import ArmyCommand, RALLY_DRAW
+from ..queries.person_q import HAND_PREDICATE, forgiveness_mark, held_against
 from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, faction_holding, field_defender, garrison_sites, holder_faction_of, home_of, passage_granted, restrained, SPENT_STAGE, withdrawal_rung
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
 from ..state.gate import (
-    NO_CHANGE, PERSON_DIED, Change, Subject, death_subjects, may_muster, may_warrant, own_kinds, seat_faction,
+    NO_CHANGE, PERSON_DIED, Change, Subject, death_subjects, may_muster, own_kinds, seat_faction,
 )
 from ..state.ids import draw_factory
 
 from .effects_economy import _fall
-from .effects_information import _may_close_custody, _warrant_custody_seat
+from ..queries.world_q import _may_close_custody, custody_seat, holds_against
 from .effects_migration import _relocate, at_observed
 from .effects_shared import _debit, _detain_edge, _operand, _scaled, effect_for
 
@@ -550,7 +550,8 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     `arrest`'s rule, one owner (B29.02, `14_VERBS_PHYSICAL_A` A2): the issuing seat (`issuing_seat`) of the first warrant
     the actor holds or was addressed and heard of (`world_q.warrants_for`) naming him whose seat's holder could close the
     custody (`_may_close_custody`). Where no such warrant stands -- a capture in war, or on a man no warrant names -- it is the
-    seat the act is exercised through (`Act.via`), as before (PC-10b's challenge Record is `accept`'s, not `capture`'s).
+    nearest seat at or above the exercised one (`Act.via`) whose holder could close it (WAR/5, `_nearest_custody_seat`); PC-10b's challenge Record is
+    `accept`'s, not `capture`'s.
 
     WHAT LICENSES THE EDGE, EACH ONE OWNER OF ITS RULE (`_eff_arrest`'s tests, minus the warrant): (1) the scene's
     `surrender` (`modules/combat/fight.py::_surrender`, lifted off the trace) names the SUBJECT as the one who
@@ -588,20 +589,21 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     # act; returning `base` keeps the capture.
     if any(PERSON_DIED in s.kinds for s in base.subjects) or restrained(w, prisoner, DETAIN_KIND):
         return base
-    # B37.12 (`HAP_C` edit 8b, A-97): THE EXERCISED SEAT MAY TAKE HIM -- `may_warrant`, or he is the man this encounter's
-    # access draw stopped (`_stopped`), whom the gate's `detention` admits to the guard sworn to `via`.
-    if a.via is None or not (may_warrant(w, a.actor, a.via, prisoner) or stopped == prisoner):
+    if a.via is None:
         return base
+    # B37.12 (`HAP_C` edit 8b, A-97): THE EXERCISED SEAT MAY TAKE HIM -- `may_warrant` (asked in `custody_seat`, REFUSE/2), or he is the man this encounter's
+    # access draw stopped (`_stopped`), whom the gate's `detention` admits to the guard sworn to `via`.
     # B29.02 (`14_VERBS_PHYSICAL_A` A2 [ASSUMPTION; medium; Jordan to correct; revert: `seat = a.via`]): CUSTODY GOES TO THE COURT WHOSE WARRANT IT IS --
     # `_eff_arrest`'s rule (the issuing seat of the first warrant `warrants_for` reads whose holder could close the custody), read here and not
-    # re-decided; with no such warrant it is the seat the act is exercised through, as before. THE STOPPED MAN IS HELD FOR `via` ALONE: his
+    # re-decided; with no such warrant it is the nearest seat at or above the exercised one whose holder could close it (WAR/5). THE STOPPED MAN IS HELD FOR `via` ALONE: his
     # detention is the gate's `detention` basis, which admits a `detain` on the seat the guard is sworn to and no other, so a warrant from
     # another seat the guard happens to hold is not read for him (it would point the edge at a seat that basis does not reach).
-    seat = None if stopped == prisoner else _warrant_custody_seat(w, a.actor, prisoner)
+    if stopped == prisoner:
+        seat = a.via if _may_close_custody(w, a.via, prisoner) else None
+    else:       # WAR/5: a warrant's court first, else the nearest seat at or above the exercised one whose holder could close the custody
+        seat = custody_seat(w, a.actor, a.via, prisoner)
     if seat is None:
-        seat = a.via
-        if not _may_close_custody(w, seat, prisoner):
-            return base
+        return base
     nt = _detain_edge(w, a, prisoner, seat)
 
     def perform() -> None:
@@ -962,7 +964,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     def rally_of(ix: int, pid: str, record: dict):
         """The band of the last rally draw (`FieldReport.draws`) of a unit the cohort `pid` fed on side `ix`, or None where none was drawn."""
         units = {sf["name"] for sf in record["units"] if any(c == pid for c, _n in sf["assigned"])}
-        bands = [d[5] for d in outcome.report.draws if d[2] == "AB"[ix] and d[4] == "rally" and d[3] in units]
+        bands = [d[5] for d in outcome.report.draws if d[2] == "AB"[ix] and d[4] == RALLY_DRAW and d[3] in units]
         return bands[-1] if bands else None
     army_rows, dead_share = _army_aftermath(w, a, outcome, fielded, (seat_faction(w, a.via), field_defender(w, a.via, target)) if outcome is not None else (None, None), scale, rally_of) \
         if (_troops.fatigue()["carry"] == "on" or _troops.aftermath()["recuperation"] == "on") else ((), {})
@@ -1236,8 +1238,8 @@ def _eff_tend(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     to the ceiling -- the person's own `Person.body_ceiling` (v11 CP-T03-07), built at `condition_scale` and lowered
     only by a fight's lasting mark (`_marks`) -- of which `Fixtures.tend_share` lands (R04.c2d B37p.04: 0.5 ships, a share, so a wound mends in more than one tend;
     1.0 is the whole headroom), taken whole at a full band, because the `share` term is the commons of a fabric and a body has none, and
-    `f(degree)` is `rosters.yaml: task_fraction`'s share of it (B07.02, `H-164`; the identity with no band, share 1; a share whose floored headroom is
-    nothing writes the body to itself, which the gate reads as no change -> `tend.refused`). So one tender restores a person whole in one act at `tend_share` 1.0 (the control; 0.5 ships, R04.c2d B37p.04), as
+    `f(degree)` is `rosters.yaml: task_fraction`'s share of it (B07.02, `H-164`; the identity with no band, share 1; a share of a gap already closed
+    writes the body to itself, which the gate reads as no change -> `tend.refused`). So one tender restores a person whole in one act at `tend_share` 1.0 (the control; 0.5 ships, R04.c2d B37p.04), as
     one hand raises a fabric to its ceiling [ASSUMPTION; medium; Jordan to correct; revert: a swept
     fixture fraction of the headroom -- #453's *'fast partial and slow full form'*, C-48].
 
@@ -1257,9 +1259,10 @@ def _eff_tend(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         return NO_CHANGE
     # v11 CP-T03-07: HEALS TOWARD THE PERSON'S OWN CEILING, never `condition_scale`: a marked man is restored to his mark.
     # B07.02 (18-A edit 5, D-05): the band lets a share of the headroom land (`_scaled`; share 1, or no band, is the whole).
-    # R04.c2d B37p.04 (CP-T10-04 items 3, 4): `tend` HEALS `tend_share` OF THE HEADROOM to the ceiling (floored), then the band's share of that; `tend_share` 1.0 is the whole headroom as before.
-    headroom = int((max(p.body, p.body_ceiling) - p.body) * w.fixtures.get("tend_share"))
-    whole = p.body + _scaled(headroom, res, ceil=True)     # B12c premise check: a Partial on a unit of headroom moves it at `tend_share` 1.0; at the shipped 0.5 a unit floors to 0 and is 'refused' (the named mend closes it)
+    # R04.c2d B37p.04 (CP-T10-04 items 3, 4): `tend` HEALS `tend_share` OF THE HEADROOM to the ceiling (floored, at least 1 while a gap is open), then the band's share of that; `tend_share` 1.0 is the whole headroom as before.
+    gap = max(p.body, p.body_ceiling) - p.body
+    headroom = max(int(gap * w.fixtures.get("tend_share")), 1 if gap > 0 else 0)     # GOODS/2 (W5): the last point of healing rounds UP, so a person one point short of whole can be tended
+    whole = p.body + _scaled(headroom, res, ceil=True)
 
     def perform() -> None:
         p.body = whole
@@ -1329,9 +1332,7 @@ def _eff_forgive(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         return NO_CHANGE
     fx = w.fixtures
     against = held_against(p, who)
-    if not against and not holds_dispute(p, who, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"),
-                                          fx.get("scar_hold"), fx.get("scar_primary_mass"), fx.get("kin_bond"),
-                                          grievance_fade(fx, w.tick)):     # B51.08: faded, as the fold's `dispute` stem reads it
+    if not holds_against(w, p, who):
         return NO_CHANGE
     factor = 0.0 if res is None else fx.get("forgive_factor_by_band").get(res.degree)
     if factor is None:

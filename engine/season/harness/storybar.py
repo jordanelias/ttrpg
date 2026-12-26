@@ -120,6 +120,10 @@ from .corpus_run import _Records, attempts, closed_by, closes, graded_losses, re
 from ..boot.chooser import dispatching_chooser, seat_space, take_reversed
 from . import probes as P
 from .soak import _occasion_row
+from . import valley_world
+from .act_render import render
+from .consequence import ARC_WORLD, consequence_kinds
+from .strife_codes import terminal_for
 from ..boot.realm import COHORT_PREFIX, build_realm
 
 #: arm name -> {fixture name: value}; each value is a member of that fixture's own declared `sweep:`
@@ -887,7 +891,7 @@ SHAPES = (
           Beat((), "other"), (), YEAR, "kind"),
     Shape("S-43/S-44", "a verdict, an acquittal", Beat(("petition.filed", "case.opened")), Beat(("matter.advanced", "matter.turned"), "other"),
           Beat(("matter.determined", "matter.dismissed")), ("Tenure.since",), YEAR, "kind+band"),
-    Shape("S-27", "a duel", Beat(("challenge.issued",)), Beat(("accept.declared",), "counterparty"),
+    Shape("S-27", "a duel", Beat(("challenge.issued", "challenge.failed")), Beat(("accept.declared",), "counterparty"),
           Beat(("duel.yielded", "person.died")), ("Person.body",), YEAR, "kind+band"),
     Shape("S-33", "blame", Beat(("term.matured", "matter.lapsed", "dearth.observed")), None,
           Beat(_emitted_by("petition", "speak", "tell", "challenge", "release"), "same"), ("Person.stance",), YEAR, "kind"),
@@ -966,8 +970,7 @@ def _read_cascades(w, act_of: dict, log: list, season_at: list, bounds: list, sh
     """E-12 (`30_WR_E` §3): each end of a consequence chain (`chronicle.consequence_chains`' ends: `chain_ends` over `read`'s executed rows with every act that left no mark cut, `arc.consequence_kinds` the one owner of
     the mark) of `CASCADE_DEPTH` acts or more whose acts' Receipts write `CASCADE_CELLS` or more different cells of `arc.ARC_WORLD` on a record that is not the actor's. The chain is walked back from the end by
     the deepest cross antecedent each step (ties by act id); the variant is the cells in the order the chain wrote them, `Kind.field > ...`. Reads only; calls no draw."""
-    from . import arc as ARC                      # lazy: `arc` imports this module
-    made = ARC.consequence_kinds(w, act_of, log)
+    made = consequence_kinds(w, act_of, log)
     cut = frozenset(a.id for a in act_of.values() if a.id not in made)
     rows = read(log, act_of, bounds, cut)["executed"]
     records = _Records(w)
@@ -979,7 +982,7 @@ def _read_cascades(w, act_of: dict, log: list, season_at: list, bounds: list, sh
         for r in e.changes:
             if isinstance(r, Receipt) and not (e.kind == TENURE_CLOSED and r.subject in w.offices):
                 pair, owner = records.of(r, e)
-                if pair in ARC.ARC_WORLD and owner != a.actor and pair not in cells[a.id]:
+                if pair in ARC_WORLD and owner != a.actor and pair not in cells[a.id]:
                     cells[a.id].append(pair)
     first, who, pos = _first_events(log, act_of), {a.id: a.actor for a in act_of.values()}, {e.id: i for i, e in enumerate(log)}
     out = []
@@ -1405,8 +1408,7 @@ def entrenched(w):
 
 def _act_text(w, d, rows: dict, chain: list) -> str:
     """The acts `chain` (act ids, opening first) as a person reads them: `chronicle.render`, the one route `story_instance_text` and the overlaps instances share."""
-    from . import chronicle
-    return chronicle.render(w.log, d.act_of, rows, w.persons, w.acts, getattr(w, "propositions", None), chain)
+    return render(w.log, d.act_of, rows, w.persons, w.acts, getattr(w, "propositions", None), chain)
 
 
 def story_instance_text(w, d, rows: dict, inst: Instance) -> str:
@@ -1441,8 +1443,7 @@ def strand_life(w) -> dict:
     """B38.64: `{strand id: (state, moves, rung kind)}` for the world reading's strands as the world stands (`world_q.strand_state`: open, concluded, dormant or
     lapsed), each person's own reading taken once. A harness read: nothing is written. A strand merged into an older one by a later move keeps the
     older id (`world_q.Strand`), so a strand that merges reads as the older strand moving, never as two."""
-    from . import strife as strife_h               # lazy: `strife` reaches `arc`, which reads this module's neighbours
-    fl = world_q.flows_in(w, strife_h.terminal_for(w))
+    fl = world_q.flows_in(w, terminal_for(w))
     known = {pid: world_q.flows_known(w, p) for pid, p in w.persons.items()}
     memo = world_q._StrifeReading(w)
     return {s.id: (world_q.strand_state(w, s, known, memo), len(s.moves), w.rungs[s.rung].kind if s.rung in w.rungs else None)
@@ -1583,8 +1584,7 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
     if world == "valley":
         if control != "none":
             raise ValueError("world valley takes no control (the flat control rebuilds the realm)")
-        from . import valley
-        w, d, bounds = drive(seed, seasons, arm, cap, on_season=on_season, world=valley.build(seed))
+        w, d, bounds = drive(seed, seasons, arm, cap, on_season=on_season, world=valley_world.build(seed))
     else:
         w, d, bounds = drive_control(seed, seasons, arm, cap, control, on_season=on_season)
     if executed or with_situations:
@@ -1674,8 +1674,7 @@ def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_ov
             dn = {"arms": l1(out[0]["seeds"][seed]["verbs"], out[1]["seeds"][seed]["verbs"])}
             if control == "none":                     # the noise runs are the shipped realm's; a flattened realm has its own, not built here
                 if world == "valley":
-                    from . import valley
-                    base = valley.build(seed)
+                    base = valley_world.build(seed)
                 else:
                     base = build_realm(seed, cap)
                 drawn = []

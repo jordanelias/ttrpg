@@ -33,7 +33,8 @@ SEAT = "off_duke"                 # the tiny world's Duke: scope `D`, which cont
 #: The seven bench seats B05.23 authors `modifier: minor` on (its commit body names them: the holders of a live hold Tenure
 #: granting `determine` on a seat with a `scope_rung` in build_realm 0, 1, 2). A test pin, read off `offices.yaml` at B05.99.
 BENCH_SEATS = frozenset({"off_king", "off_widow_regent", "off_confessor", "off_cardinal_justice", "off_senior_inquisitor",
-                         "off_senior_jarl_west", "off_skald_chief"})
+                         "off_senior_jarl_west", "off_skald_chief",
+                         "off_cardinal_fortitude", "off_cardinal_prudence", "off_cardinal_temperance", "off_military_jarl"})   # SEA-2: electors
 PRIZE = "a matter"
 
 
@@ -118,7 +119,7 @@ def test_an_unknown_level_name_is_refused(tmp_path, monkeypatch):
         monkeypatch.setattr(rosters, "OFFICES_YAML", path)
         return rosters._load_offices()
 
-    assert len(load(real)["seats"]) == len(real["seats"])                # control: the unchanged file loads
+    assert len(load(real)["seats"]) == len(real["seats"]) + 3            # control: the unchanged file loads, plus SEA-3's three fragment seats
     # B05.99 re-pin (B05.23 authors `modifier: minor` on the seven bench seats; was "no shipped row authors one at landing"):
     # the planted row is the first seat that authors none, so each planted value is the only thing that differs
     assert {r["id"] for r in real["seats"] if r.get("modifier")} == BENCH_SEATS

@@ -81,7 +81,7 @@ def test_a_refused_tender_is_service(give_at):
     assert not world_q.served(w, RID, OTHER), "served before any tender"
     give_at["band"] = BANDS[Degree.FAILURE]
     out = _tender(w, d)
-    assert [e.kind for e in out] == ["give.refused"], [e.kind for e in out]
+    assert [e.kind for e in out] == ["give.declined"], [e.kind for e in out]
     assert world_q.hold_force(w, RID).subject == DUKE, "a refused tender moved the hold"
     assert world_q.served(w, RID, OTHER), "the addressee's firsthand claim of the refused tender is not service"
     # CONTROL: the issuer witnessed the same tender and is no addressee; a man who saw nothing is not served either.
@@ -100,8 +100,8 @@ def test_a_taking_band_moves_the_hold_and_a_failure_deposits_the_tender(give_at)
         holder = world_q.hold_force(w, RID).subject
         moved = stance_toward(w.persons[OTHER], DUKE) - before
         if deg == Degree.FAILURE:
-            assert holder == DUKE and kinds == ["give.refused"], (band, holder, kinds)
-            assert any(c.subject == RID and c.predicate == "give.refused" and c.firsthand
+            assert holder == DUKE and kinds == ["give.declined"], (band, holder, kinds)
+            assert any(c.subject == RID and c.predicate == "give.declined" and c.firsthand
                        for c in w.persons[OTHER].ledger), "a Failure deposited no tender"
         else:
             assert holder == OTHER, (band, holder)
@@ -216,7 +216,7 @@ def test_a_covenant_is_in_force_only_while_both_keep_their_word_and_a_breach_is_
     deeds = disputes = checked = 0
     for seed in range(20):
         w, d, pid, rid, _ = _drafted(seed, SUCCESS)
-        assert world_q.covenant_in_force(w, rid) == 0.0, "in force before either gave his word"
+        assert world_q.covenant_in_force(w, rid) == 0.0, "in force before the counterparty gave his word"
         _give_word(w, d, DUKE, pid)
         assert world_q.covenant_in_force(w, rid) == 0.0, "in force with the counterparty uncommitted"
         _give_word(w, d, OTHER, pid)
@@ -233,22 +233,20 @@ def test_a_covenant_is_in_force_only_while_both_keep_their_word_and_a_breach_is_
 
 
 def test_a_covenants_strength_is_its_force_times_the_weaker_word_and_a_weaker_breach_is_a_lighter_deed():
-    """`covenant_in_force` = force x min(commit weight): drafted at each taking band, the King's word given at each, the reading is `{3, 2, 1} x {1.5, 1.0, 0.5}` as `Fixtures.degree_weight` weighs a band. And
+    """`covenant_in_force` = force x min(commit weight): drafted at each taking band, the King's word given at each, the reading is `{3, 2, 1} x {1.0, 1.0, 0.5}` (BONDS/2: the maker's word, given by the drafting, weighs 1.0) as `Fixtures.degree_weight` weighs a band. And
     the breach of a covenant weaker than a plain one (Success force, Success words: 2.0) is deposited at a lower confidence than a plain one's, by their ratio, and a stronger one at the full default."""
     grid = {}
     for drafted, force in ((BANDS[Degree.OVERWHELMING], 3), (SUCCESS, 2), (PARTIAL, 1)):
         for given, weight in ((BANDS[Degree.OVERWHELMING], 1.5), (SUCCESS, 1.0), (PARTIAL, 0.5)):
             w, d, pid, rid, _ = _drafted(1, drafted)
-            _give_word(w, d, DUKE, pid, BANDS[Degree.OVERWHELMING])
             _give_word(w, d, OTHER, pid, given)
-            grid[drafted, given] = (world_q.covenant_in_force(w, rid), force * weight)       # the Duke gave his word at Overwhelming (1.5), so the King's is the weaker
+            grid[drafted, given] = (world_q.covenant_in_force(w, rid), force * min(1.0, weight))       # BONDS/2: the Duke's word is given by the drafting, undrawn (weight 1.0)
     assert len(grid) == 9 and all(got == want for got, want in grid.values()), grid
     default, seen = DEFAULT_FIXTURES.get("confidence_default"), {}
     for drafted in (BANDS[Degree.OVERWHELMING], SUCCESS, PARTIAL):
         held, strength = [], set()
         for seed in range(20):                     # the notice draw is the room's: read every seed's deposit
             w, d, pid, rid, _ = _drafted(seed, drafted)
-            _give_word(w, d, DUKE, pid)
             _give_word(w, d, OTHER, pid)
             out = _resolve(w, d, Act(id="b28_rel", actor=OTHER, verb="release", payload={"subject": pid}))
             (ended,) = [e for e in out if e.kind == "commitment.ended"]
@@ -356,7 +354,7 @@ def test_obeying_and_defying_leave_different_worlds_and_the_distant_issuer_holds
             assert world_q.hold_force(w, ORDER).subject == OTHER, (verb, band, "the writ left his hand")
             held_against = person_q.suspicions(w.persons[DUKE]).get(OTHER, 0)
             if deg == Degree.FAILURE:
-                assert kinds == [{OBEY: "compliance.failed", DEFY: "compliance.yielded"}[verb]], (verb, kinds)
+                assert kinds == [{OBEY: "compliance.failed", DEFY: "defiance.failed"}[verb]], (verb, kinds)
                 assert not _obediences(w) and held_against == 0, (verb, band, held_against)
             elif verb == OBEY:
                 assert kinds == ["compliance.given"], kinds

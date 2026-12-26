@@ -29,17 +29,23 @@ from unittest import mock
 
 import pytest
 
+from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
+
 from ..data import requires as REQ
 from ..data.matrix import Step, WriteClass
 from ..data.requires import CELL_STEMS, REQUIRES_STEMS, UNKNOWN, WORLD_ONLY_STEMS, Relation, build_typed_requires
 from ..data.rosters import CHALLENGE_TERMS, COMBAT_BANDS
 from ..data.verbs import KIND_VERB, RECORD_REFERENT_KINDS, VERB_TABLE
+from ..decision.options import holds_own_document
 from ..gaps import Forbidden
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from ..loop.matter import _die
 from ..queries import world_q
+from ..seam import Resolution
 from ..seam.wrappers import combat
 from ..state.carriers import Act, Office, Record, Tenure
+from ..state.world import Claim
 
 from ._seat_at_success import challenge_at_success  # noqa: F401  (the fixture; its reason is in its module)
 
@@ -160,7 +166,7 @@ def test_the_accept_row_binds_a_challenge_record_against_the_opponent_on_to():
     row = VERB_TABLE["accept"]
     assert row.referent_class == "Record.challenge" and row.referent_named and row.counterparty == "to"
     assert row.opponent_operand() == "to"
-    assert set(row.requires_typed.stems()) == {"exists", "names", "with", "individual"}
+    assert set(row.requires_typed.stems()) == {"exists", "names", "answerable", "with", "individual"}      # `answerable`: REFUSE/2
     assert "accept" in resolvable_verbs()
     assert RECORD_REFERENT_KINDS == frozenset({"dispensation", "challenge"})
     assert VERB_TABLE["challenge"].writes == ("Record.exists",)
@@ -392,3 +398,145 @@ def test_the_names_reader_answers_off_the_one_map():
     w.records["rec:writ"] = Record("rec:writ", "Hh", "dispensation",
                                    subject_matter={"terms": ACC, "to": [CHAL], "at": None, "force": None})
     assert world_q.record_names(w, "rec:writ", "to", CHAL) is True                  # an addressee list names each
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# WAR/1 -- A CHALLENGE SPOKEN FACE TO FACE STANDS; "STILL OPEN" HAS ONE READING
+# ---------------------------------------------------------------------------------------------------------------
+
+SPOKEN = "rec:ch0"
+
+
+def _spoken(band=Degree.SUCCESS, stakes=None, aid="ch0"):
+    """`CHAL` calls `ACC` out to his face, at `band`: the real fold, then the real WITNESS, so `ACC` hears it."""
+    w, d = _world()
+    out = _say(w, d, band, aid, stakes)
+    return w, d, out
+
+
+def _say(w, d, band=Degree.SUCCESS, aid="ch0", stakes=None):
+    w.step, w.frozen = Step.RESOLVE, False
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), _challenge(stakes, aid=aid), Resolution(DEGREE_LABEL[band], {}))
+    w.log.extend(out)
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return out
+
+
+def _next_season(w, d):
+    w.tick += 1
+    out = d.matter(mint_token(w, WriteClass.MATTER), [])
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+
+
+def _declined(w):
+    return [c for p in w.persons.values() for c in p.ledger if c.predicate == world_q.CHALLENGE_DECLINED_KIND]
+
+
+def test_a_spoken_challenge_left_unanswered_reads_declined():
+    w, d, out = _spoken()
+    assert _kinds(out) == ["challenge.issued"]
+    assert world_q.served_at(w, SPOKEN, ACC) == w.tick, "heard in person is not served"
+    _next_season(w, d)
+    assert _declined(w), "a challenge made in person and left unanswered was never read as declined"
+
+
+def test_once_the_decline_has_been_read_the_challenge_cannot_be_fought():
+    """The answer window's last season is open until the ripening is read; a later lap of that season finds it closed."""
+    w, d, _ = _spoken()
+    _next_season(w, d)
+    assert _declined(w) and world_q.challenges_heard(w, w.persons[ACC]) == ()
+
+
+def test_a_laughed_off_challenger_can_challenge_again():
+    """The paper stays in his hand, but the room laughed: by his own ledger it is closed, so it declines no new `challenge` of his. CONTROL: one that
+    landed still does. The man he called out may still answer, so until the window has passed HE is not offered again: the fold would refuse a second."""
+    for band, holds in ((Degree.FAILURE, False), (Degree.SUCCESS, True)):
+        w, d, _ = _spoken(band)
+        assert holds_own_document(w.persons[CHAL], "challenge") == holds, band
+    w, d, _ = _spoken(Degree.FAILURE)
+    for season, offered in enumerate((False, False, True)):
+        assert (ACC in world_q.disputes_held(w, w.persons[CHAL])) == offered, season
+        assert _kinds(_say(w, d, aid=f"ch_again{season}")) == ["challenge.issued" if offered else "challenge.refused"], season
+        _next_season(w, d)
+
+
+def test_a_laughed_off_challenge_stands_and_refusing_it_costs_nothing():
+    w, d, out = _spoken(Degree.FAILURE)
+    assert _kinds(out) == ["challenge.failed"]
+    assert w.records[SPOKEN].subject_matter["force"] == DEGREE_LABEL[Degree.FAILURE]
+    assert world_q.challenges_heard(w, w.persons[ACC]) == (SPOKEN,), "a challenge spoken to his face did not stand"
+    assert world_q.served_at(w, SPOKEN, ACC) == w.tick
+    _next_season(w, d)
+    assert _declined(w) == []
+
+
+def test_a_second_challenge_is_refused_while_one_is_open():
+    w, d, _ = _spoken()
+    assert _kinds(_say(w, d, aid="ch1")) == ["challenge.refused"]
+    assert "rec:ch1" not in w.records
+    w.tick += w.fixtures.get("challenge_answer_ticks") + 1          # CONTROL: the first one lapsed
+    assert _kinds(_say(w, d, aid="ch2")) == ["challenge.issued"]
+
+
+def test_a_call_out_never_heard_bars_the_next_for_the_window_only():
+    """He left before the lap was witnessed, so nothing served it and nothing reads it declined; it barred every later call-out of him, for ever."""
+    w, d, _ = _spoken()
+    w.persons[ACC].ledger[:] = [c for c in w.persons[ACC].ledger if c.subject != SPOKEN]
+    ticks = w.fixtures.get("challenge_answer_ticks")
+    assert world_q.served_at(w, SPOKEN, ACC) is None and _kinds(_say(w, d, aid="ch1")) == ["challenge.refused"]
+    assert holds_own_document(w.persons[CHAL], "challenge", (w.tick, ticks)), "within the window his own paper bars him"
+    w.tick += ticks + 1
+    assert not holds_own_document(w.persons[CHAL], "challenge", (w.tick, ticks)), "the paper in his hand barred him from calling out anyone"
+    assert _kinds(_say(w, d, aid="ch2")) == ["challenge.issued"]
+    # the old paper put in his hand after it does not open a second duel beside the new one
+    w.persons[ACC].ledger.append(Claim("c_late", ACC, SPOKEN, sorted(world_q.TENDER_KINDS)[0], True, w.tick, "firsthand", 100, "own"))
+    assert world_q.served_at(w, SPOKEN, ACC) == w.tick and world_q.challenges_heard(w, w.persons[ACC]) == ("rec:ch2",)
+
+
+def test_a_lapsed_challenge_is_closed_to_the_prompt_and_the_fold():
+    w, d, _ = _spoken()
+    ticks = w.fixtures.get("challenge_answer_ticks")
+    w.tick += ticks                                                # the last season it may be answered in
+    assert world_q.challenges_heard(w, w.persons[ACC]) == (SPOKEN,)
+    w.tick += 1
+    assert world_q.challenges_heard(w, w.persons[ACC]) == ()
+    body = {pid: w.persons[pid].body for pid in (ACC, CHAL)}
+    for i in range(10):
+        out = _run(w, d, _accept(i))
+        assert "body.changed" not in _kinds(out) and "person.died" not in _kinds(out), (i, _kinds(out))
+    assert {pid: w.persons[pid].body for pid in (ACC, CHAL)} == body
+
+
+def test_an_accept_declared_and_never_fought_leaves_the_challenge_open():
+    w, d, _ = _spoken()
+    w.persons[ACC].ledger.append(Claim("c_declared", ACC, SPOKEN, "accept.declared", True, w.tick, "firsthand", 100, "own", doer=ACC))
+    assert world_q.challenges_heard(w, w.persons[ACC]) == (SPOKEN,)
+
+
+def test_an_answered_challenge_is_not_offered_again_whatever_the_duel_did():
+    untouched = 0
+    for i in range(400):                                           # an untouched scene is rare under `death` (about 1 in 400)
+        w, d, _ = _spoken(stakes="death")
+        out = _run(w, d, _accept(i))
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        if "contest.undecided" not in _kinds(out):
+            continue
+        untouched += 1
+        assert world_q.challenges_heard(w, w.persons[ACC]) == (), (i, _kinds(out))
+        break
+    assert untouched, "no scanned scene ended untouched, so the claim was never tested"
+
+
+@pytest.mark.parametrize("dies", [False, True])
+def test_a_dead_challengers_call_out_is_neither_answered_nor_declined(dies):
+    """PREMISE-CHECK 2026-12-24: after the challenger died the challenged was still offered the duel and was then read as
+    declining it. CONTROL: with him alive it is open and, unanswered past the window, declined by `ACC`."""
+    w, d = _challenged()
+    w.step = Step.WITNESS
+    d.witness(mint_token(w, WriteClass.INTERIOR), list(w.log))        # hearing it serves it
+    if dies:
+        w.step, w._emitted_by_write = Step.MATTER, []
+        _die(w, mint_token(w, WriteClass.MATTER), CHAL)
+    assert world_q.challenges_heard(w, w.persons[ACC]) == (() if dies else ("rec:ch0",))
+    w.tick = 1
+    assert world_q.challenge_declined_by(w, "rec:ch0") == (None if dies else ACC)

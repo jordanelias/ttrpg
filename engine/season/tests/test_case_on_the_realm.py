@@ -14,6 +14,7 @@ What each test observes, and the failure it can see:
 import pytest
 import yaml
 
+from engine.season.boot.realm import build_realm
 from engine.season.data import files
 from engine.season.gaps import Forbidden
 from engine.season.harness import arc
@@ -176,8 +177,17 @@ def test_prehistory_goes_through_the_fold_and_a_refusal_fails_the_build(tmp_path
     w, control = C.build_case(_case(), 0, a), C.build_case(_case(), 0, bare)
     made = [e for e in w.log if e.kind in {"argument.won", "argument.lost"}]
     assert len(made) == 1 and actor_of(w, made[0]) == "p_npc_088"        # the Event the real RESOLVE made, caused by the act
-    assert not control.log and held(w) > held(control)                         # WITNESS ran: the engine put claims in the people who saw it
+    # the realm's own build folds events too (`armies_at_build: mustered`, B22.33): the control holds those and nothing more
+    assert [e.kind for e in control.log] == [e.kind for e in build_realm(0).log] and held(w) > held(control)                         # WITNESS ran: the engine put claims in the people who saw it
     refused = _overlay(tmp_path, monkeypatch, {"setup": _realm(prehistory=[{"actor": "p_npc_087", "verb": "arrest", "subject": "p_npc_088"}])})[CASE]
     with pytest.raises(Forbidden) as red:
         C.build_case(_case(), 0, refused)
     assert "refused prehistory act 0" in str(red.value) and "arrest.unauthorized" in str(red.value)
+
+
+def test_run_case_files_a_case_whose_build_is_refused_and_does_not_raise(tmp_path, monkeypatch):
+    refused = _overlay(tmp_path, monkeypatch, {"setup": _realm(prehistory=[{"actor": "p_npc_087", "verb": "arrest", "subject": "p_npc_088"}])})[CASE]
+    monkeypatch.setitem(C.AUTHORED, CASE, refused)
+    r = C.run_case(_case(), 0, "NPC", 1)
+    assert r["status"] == "DESIGN-GAP" and r["checks"] == {"R1": False}                  # filed as this case's gap, never as passing
+    assert "refused prehistory act 0" in r["why"] and "arrest.unauthorized" in r["why"]

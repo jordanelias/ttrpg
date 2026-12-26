@@ -25,7 +25,7 @@ from collections import Counter
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 
-from ..data import files
+from ..data import files, tensions
 from ..data.matrix import MATRIX, Step, WriteClass
 from ..data.rosters import CONFERRAL_BASES, REVOCATION_BASES, RUNG_KINDS, SEAT_ROW_BY_ID, TITLE_DOMAINS, title_domain
 from ..data.verbs import VERB_TABLE, align
@@ -603,6 +603,14 @@ def test_lb3b_control_a_stocked_world_moves_no_body_and_no_budget():
     assert not person_crossings, f"a fed person crossed a band: {person_crossings}"
 
 
+@pytest.fixture
+def no_cards():
+    """The clock this test reads alone: no card of the deck falls (v17 DEC-3)."""
+    with tensions.deck_replaced(()):
+        yield
+
+
+@pytest.mark.usefixtures("no_cards")
 def test_lb3b_the_zero_arm_is_the_pre_item_tree_exactly():
     """`body_step = 0` IS THE CONTROL ARM OF THE SWEEP, and it must reproduce the day before this
     landed: nothing moves, nothing is emitted, nobody dies.
@@ -1911,7 +1919,7 @@ def test_8a_a_repeated_row_id_refuses_at_load_instead_of_being_collapsed(tmp_pat
     monkeypatch.setattr(rosters, "OFFICES_YAML", path)
 
     path.write_text(yaml.safe_dump(real), encoding="utf-8")
-    assert len(rosters._load_offices()["seats"]) == 32
+    assert len(rosters._load_offices()["seats"]) == 35   # SEA-3: the three empty Order seats
 
     first = real["seats"][0]
     for twin in (dict(first), dict(first, holder="NPC-999", post="Somebody Else")):
@@ -2027,7 +2035,7 @@ def test_13d_iii_every_authored_anchor_resolves_to_one_live_rung_of_its_own_kind
             f"stands at {off.rung!r}")
         by_kind[kind] += 1
         new_resolved += row["note"].startswith("[NEW]")
-    assert sum(by_kind.values()) == len(_seat_rows()) == 32, by_kind
+    assert sum(by_kind.values()) == len(_seat_rows()) == 35, by_kind
     assert set(by_kind) == {"realm", "duchy", "territory"}, (
         f"{by_kind}: a form no row uses is not observed here -- the settlement form has its own test")
     assert new_resolved == 10, f"{new_resolved} `[NEW]`-marked rows resolved; r2 `03` marks ten"
@@ -2226,8 +2234,8 @@ def test_13d_iii_a_cap_keeps_exactly_the_seats_whose_holders_it_kept():
     cap = ids.index(row["holder"]) + 1
     assert ids.index(obligee) >= cap, "the obligee is inside the cap: this probe cannot drop it"
     w = build_realm(seed=0, cap=cap)
-    kept = {r["id"] for r in OFFICES_SEATS if f"p_{r['holder'].lower().replace('-', '_')}" in w.persons}
-    assert 0 < len(kept) < len(OFFICES_SEATS) == 32, len(kept)
+    kept = {r["id"] for r in OFFICES_SEATS if r["holder"] is None or f"p_{r['holder'].lower().replace('-', '_')}" in w.persons}   # SEA-3: an empty seat is built whatever the cap
+    assert 0 < len(kept) < len(OFFICES_SEATS) == 35, len(kept)
     assert set(w._office_census["authored"]) == kept, sorted(set(w._office_census["authored"]) ^ kept)
     assert row["id"] in w._office_census["authored"]
     assert f"p_{obligee.lower().replace('-', '_')}" not in w.persons
@@ -2304,7 +2312,7 @@ def test_13d_iii_every_seat_the_realm_builds_has_a_rung(_realm13):
     w = _realm13
     cen = w._office_census
     assert cen["unauthored"] == [], cen["unauthored"]
-    assert len(w.offices) == cen["seated"] and w.offices, (len(w.offices), cen["seated"])
+    assert len(w.offices) == cen["seated"] + 3 and w.offices, (len(w.offices), cen["seated"])   # SEA-3: three seats are built empty, so nobody is seated in them
     anchored = 0
     for oid, off in w.offices.items():
         if oid in cen["unauthored"]:
@@ -2330,7 +2338,8 @@ def test_13d_iii_the_six_rows_no_loop_seat_stands_for_are_minted_from_the_row_al
     # ED-IN-0310: the Altonian seats (`offices.yaml: foreign_seats`) are minted from their rows too; the six realm rows are unchanged.
     assert set(minted) - foreign_ids == {"off_duke_valorsmark", "off_lord_steward", "off_cardinal_fortitude",
                                           "off_cardinal_temperance", "off_senior_inquisitor",
-                                          "off_restoration_leader"}, minted
+                                          "off_restoration_leader",
+                                          "off_knight_of_the_peace", "off_investigator", "off_riskbreaker_commander"}, minted   # SEA-3: built empty
     assert set(minted) & foreign_ids == {"off_katepano", "off_kommerkiarios"}, minted
     checked = 0
     for rid in minted:
@@ -2340,10 +2349,10 @@ def test_13d_iii_the_six_rows_no_loop_seat_stands_for_are_minted_from_the_row_al
         assert off.remit_acts == sorted(row["remit_acts"]), (
             f"{rid}: a minted seat holds nothing before the overlay, so nothing is kept: {off.remit_acts}")
         holds = [t for t in w.tenures if t.kind == "hold" and t.object == rid and t.live]
-        assert [t.subject for t in holds] == [f"p_{row['holder'].lower().replace('-', '_')}"], rid
-        assert holds[0].granted_acts == tuple(off.remit_acts), rid
+        assert [t.subject for t in holds] == ([] if row["holder"] is None else [f"p_{row['holder'].lower().replace('-', '_')}"]), rid   # SEA-3: an empty seat has no hold
+        assert all(h.granted_acts == tuple(off.remit_acts) for h in holds), rid
         checked += 1
-    assert checked == 8      # 6 -> 8 at ED-IN-0310: the six realm rows and the two Altonian rows
+    assert checked == 11     # 6 -> 8 at ED-IN-0310 (the two Altonian rows); 8 -> 11 at SEA-3 (the three empty Order seats)
 
 
 def test_13d_iii_an_authored_obligee_serves_the_seat_with_no_term(_realm13):
@@ -2379,7 +2388,7 @@ def test_13d_iii_a_seat_holds_a_remit_act_if_and_only_if_its_row_names_it(_realm
         empty_rows += not row["remit_acts"]
         dispatchers += "dispatch" in off.remit_acts
         checked += 1
-    assert checked == 32 and dispatchers >= 1, (checked, dispatchers)
+    assert checked == 35 and dispatchers >= 1, (checked, dispatchers)
     assert cen["unauthored"] == [], "a seat no row authors would be filled from the testing default"
     assert sorted(w.offices["off_guild_leader"].remit_acts) == ["convene"]
 
@@ -2478,21 +2487,26 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
     from ..data.rosters import FOREIGN_CAST
     from ..boot.realm import _slug
     alt = {f"set_{_slug(p['settlement']['code'])}" for p in FOREIGN_CAST.values()}
-    settlements = [r for r in w.rungs.values() if r.kind == "settlement" and r.id not in alt]
+    from ..data.geography import geography                      # MAP-1: nor an `unpeopled` ruin, which is given nothing
+    ruins = {f"set_{_slug(sid)}" for sid, s in geography()["settlements"].items() if s.get("unpeopled")}
+    settlements = [r for r in w.rungs.values() if r.kind == "settlement" and r.id not in alt | ruins]
     outside = [r for r in w.rungs.values() if r.id in alt]
     # B12a.51: the producing Sites a realm mints are its `endowment_mode`'s list (`uniform`, shipped: `harbour`, `seam`), not every `SITE_YIELD` kind (`field` is the `ground` arm's).
     producing = [k for k in SITE_ENDOWMENT["uniform"] if SITE_YIELD[k]]
     assert settlements and producing, "fixture: no settlement or no producing kind"
     # B11F1.02: the Church's Sites (worship, school, templar_quarters) are minted by `venues.yaml`'s `site:` rows, not by the endowment census.
     others = Counter(s.kind for s in w.sites.values() if s.kind not in ("dwelling", "garrison", "worship", "school", "templar_quarters"))
-    assert others == Counter({k: len(settlements) for k in producing}), others
+    from ..boot.realm import venues                       # plus the non-Church `site:` rows of the settlements' own venue blocks
+    rowed = Counter(b["site"]["kind"] for block in venues().get("settlements", {}).values() for b in block.get("buildings", [])
+                    if "site" in b and b["site"]["kind"] not in ("worship", "school", "templar_quarters"))
+    assert others == Counter({k: len(settlements) for k in producing}) + rowed, others
     assert len(outside) == 1, "control: the Altonian settlement is seated by default (ED-IN-0310)"
     assert not [x for x in w.sites.values() if x.id.startswith(outside[0].id)], "the Altonian settlement was minted Sites"
     garrisons = [s for s in w.sites.values() if s.kind == "garrison"]
     assert len(garrisons) == len(settlements), (
         f"{len(garrisons)} garrison Sites for {len(settlements)} settlements -- not one each")
     assert len(w.sites) == (len(settlements) * len(producing) + len(_hearths(w))
-                             + len(settlements)
+                             + len(settlements) + sum(rowed.values())
                              + sum(1 for x in w.sites.values() if x.kind in ("worship", "school", "templar_quarters"))), len(w.sites)
     assert not [s.id for s in w.sites.values() if s.id in w.rungs], "a Site id shadows a rung id"
 
@@ -2537,9 +2551,13 @@ def test_24d_i_the_loader_refuses_dwelling_without_its_wear_or_floor_row(monkeyp
 
 
 def _h2_setup():
-    from ..state.carriers import Question
+    from ..state.carriers import Question, Record
     w = P.tiny_world()
     p = w.persons["p_mid"]
+    # He holds the writ, so `release` forms beside `conceal` and `knot`: the gate tests need three verbs, and since R04.c7 (PR #751)
+    # `create_record`, `forge`, `reconstruct`, `surveil` and `survey` no longer form on a paper he merely has named to him.
+    w.records["rec_writ"] = Record("rec_writ", "S", "text")
+    w.add_tenure(Tenure("t_h2_writ", p.id, "rec_writ", "hold", since=0))
     q = Question("q:h2", "need", ("rec_writ",))
     v = View(p.id, [], w.fixtures.get("view_k"), q)
     return w, p, q, v
@@ -2900,7 +2918,14 @@ def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
                    and not (q.about in ledger_of and ledger_of[q.about].subject in dw and not _wear(ledger_of[q.about]))]
     assert not dwelling_qs, (
         f"a question names a dwelling ({len(dwelling_qs)}) other than by a claim a `work` deposited: wear at 0 writes none")
-    cw, cdw, cqs, cout = season(strip=True)
+    # THE CONTROL KEEPS THE BUILT CAPACITY. A dwelling is also the room `migrate` reads (`world_q.capacity`, ED-SE-0051 and ED-SE-0055), so
+    # deleting the Sites alone refuses moves the kept arm makes, and the arms part for that and not for anything said about a dwelling.
+    # MEASURED, seed 0, one season, python 3.11: without this (304, 273), `migrate.refused` 27 / 63, `travel.moved` 5 / 0; with it (304, 305).
+    built, real = build_realm(0, fixtures=uniform), world_q.capacity
+    held = {r: real(built, r) for r in built.rungs}
+    with monkeypatch.context() as m:
+        m.setattr(world_q, "capacity", lambda w_, r: held[r] if r in held else real(w_, r))
+        cw, cdw, cqs, cout = season(strip=True)
     assert cdw == {}, "the control still has dwellings"
 
     # ⚠ v9 IN-57 INVERTED THE ACT-COUNT ARM (`out["acts"] != cout["acts"]` became `==`). A dwelling
@@ -3129,7 +3154,7 @@ def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
     # B43.04 leaves (380, 377) (read at `c32f7d2`); B43.02, B43.03, B43.05 and B43.06 leave (312, 310) (read at `b9a404e`); B43.09 and B43.10 leave (308, 306). The arms still part by two acts.
     # R04.c5 RE-RECORD (B28.06's drawn challenge and its follow-ons on the track, not read one at a time): (262, 259) -> (261, 258), seed 0, one season, `uniform` arm; origin/main
     # reads (262, 259) and the track is main plus its own commits; B98.38 excluded (at `CARRY_CLOSE_K` 0.0 the tip still reads (261, 258)). The arms still part by three acts.
-    assert (out["acts"], cout["acts"]) == (304, 273), (   # S-R09 close re-record (261, 258) -> (304, 273), seed 0, one season, python 3.11; PROVISIONAL-CONTENT RE-PIN (lanes L1-L4, the mover: march/seize/riot/goal deliberation reachable; (337, 337) before) -- R08.IN/1 RE-PIN on the merged tree (e270d4d83; the pin read (336, 335) one merge earlier, so it moves with every merge) (the slate repair: `oblige` forms only on a faction's seats, the `challenge`/`works`/`larder` rows lift their verbs): (432, 431) -> (337, 337), seed 0, one season, `uniform` arm, `PYTHONHASHSEED=0`. B52.01 re-record: (281, 280) -> (432, 431), 21 stale movers read once (commit f88258910; seed 0, one season, `PYTHONHASHSEED=0`); the arms still part by one act. Earlier: CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1, H-96): (284, 284) -> (281, 280), seed 0, one season, `PYTHONHASHSEED=0`; the arms part by one act again, the parting this test polices (the line after B12c below reads the equality the merged tree held at 0.05)      # B12c MERGE re-record, (308, 306) -> (284, 284) (seed 0, one season, `PYTHONHASHSEED=0`): B12c's material verbs, premise-check dials (`labour_mode` on, grain spoils 5), `stock_report` season and `larder_stock_read` believed together with B43's re-pin; the two arms read the same count now (they parted by two acts at B43.99). merge of B21c, B12b and B21d re-record: (443, 440) -> (380, 377) (seed 0, one season, `PYTHONHASHSEED=0`; the three movers together, none alone read); earlier, B21d.05 re-record: the duty decline and the duty term move the act mix, (434, 430) -> (443, 440) (seed 0, one season, `PYTHONHASHSEED=0`; the pin names the unit that moved it); B34.24's seat-news draw (H-758), merged with B21b/B29/B18: (422, 421) -> (434, 430); B21b.99 re-record: (414, 413) -> (422, 421) (the remainder of B21b, B21b.05 to B21b.25, and the close fixes; seed 0, one season, `PYTHONHASHSEED=0`); earlier: B21b partial re-record on the merge with B08 and B12a: (392, 391) -> (414, 413) (the guards ship on, B21b.02); B12a.99: at the `uniform` arm the merged tree (B08 and this batch) reads (392, 391), as B08.99 did, so the pin stands; the shipped `ground` arm reads (408, 408) and parts nothing; B11 merge with main re-record: (432, 431) -> (392, 391) (`_realm_goldens.CENSUS[(0, 1)]` records the 392); B24p merge with B21 re-record: (584, 583) -> (432, 431), the B21 movers and the proceeding's five verbs together (B24p merge with B15.99: (583, 582) -> (584, 583); B15.99: (570, 568) -> (583, 582), the fight calibration)
+    assert (out["acts"], cout["acts"]) == (304, 305), (   # (304, 273) -> (304, 305): the control arm now keeps the built capacity (above); the kept arm is unmoved. Earlier: S-R09 close re-record (261, 258) -> (304, 273), seed 0, one season, python 3.11; PROVISIONAL-CONTENT RE-PIN (lanes L1-L4, the mover: march/seize/riot/goal deliberation reachable; (337, 337) before) -- R08.IN/1 RE-PIN on the merged tree (e270d4d83; the pin read (336, 335) one merge earlier, so it moves with every merge) (the slate repair: `oblige` forms only on a faction's seats, the `challenge`/`works`/`larder` rows lift their verbs): (432, 431) -> (337, 337), seed 0, one season, `uniform` arm, `PYTHONHASHSEED=0`. B52.01 re-record: (281, 280) -> (432, 431), 21 stale movers read once (commit f88258910; seed 0, one season, `PYTHONHASHSEED=0`); the arms still part by one act. Earlier: CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1, H-96): (284, 284) -> (281, 280), seed 0, one season, `PYTHONHASHSEED=0`; the arms part by one act again, the parting this test polices (the line after B12c below reads the equality the merged tree held at 0.05)      # B12c MERGE re-record, (308, 306) -> (284, 284) (seed 0, one season, `PYTHONHASHSEED=0`): B12c's material verbs, premise-check dials (`labour_mode` on, grain spoils 5), `stock_report` season and `larder_stock_read` believed together with B43's re-pin; the two arms read the same count now (they parted by two acts at B43.99). merge of B21c, B12b and B21d re-record: (443, 440) -> (380, 377) (seed 0, one season, `PYTHONHASHSEED=0`; the three movers together, none alone read); earlier, B21d.05 re-record: the duty decline and the duty term move the act mix, (434, 430) -> (443, 440) (seed 0, one season, `PYTHONHASHSEED=0`; the pin names the unit that moved it); B34.24's seat-news draw (H-758), merged with B21b/B29/B18: (422, 421) -> (434, 430); B21b.99 re-record: (414, 413) -> (422, 421) (the remainder of B21b, B21b.05 to B21b.25, and the close fixes; seed 0, one season, `PYTHONHASHSEED=0`); earlier: B21b partial re-record on the merge with B08 and B12a: (392, 391) -> (414, 413) (the guards ship on, B21b.02); B12a.99: at the `uniform` arm the merged tree (B08 and this batch) reads (392, 391), as B08.99 did, so the pin stands; the shipped `ground` arm reads (408, 408) and parts nothing; B11 merge with main re-record: (432, 431) -> (392, 391) (`_realm_goldens.CENSUS[(0, 1)]` records the 392); B24p merge with B21 re-record: (584, 583) -> (432, 431), the B21 movers and the proceeding's five verbs together (B24p merge with B15.99: (583, 582) -> (584, 583); B15.99: (570, 568) -> (583, 582), the fight calibration)
         f"the two arms' act counts are {(out['acts'], cout['acts'])}: a move here is a move of the act mix -- "
         "re-record it with the unit that moved it")
     # B10.99: the counts above DIFFER (563 / 561), and that is the parting this test polices -- deleting 211 Sites moves what

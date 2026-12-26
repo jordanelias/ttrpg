@@ -14,6 +14,7 @@ from engine.season.queries import world_q
 from engine.season.state.carriers import Act, Event, Proposition, Tenure
 
 from .test_b23_04_seize_place import _copy, _planted
+from ._dispatch_realm import armyless_fixtures
 from .test_in12_raze import ACTOR, CROWN, SEAT, TOWN, _occupy
 from .test_march import _fold_one, _patch_won, _station
 
@@ -53,7 +54,7 @@ def test_a_faction_present_under_a_live_covenant_does_not_occupy():
     w.propositions["prop:pass"] = Proposition(id="prop:pass", mood="OUGHT", subject=CROWN, predicate="passage", value=TOWN, when=w.tick)
     assert _fold(w, Act(id="cv1", actor=DUCHESS, verb="covenant", via=DUCHY_SEAT, payload={"subject": "prop:pass", "to": ACTOR})) == ["covenant.offered"]
     assert not world_q.passage_granted(w, CROWN, HAFENMARK, TOWN), "an offer nobody has accepted is no leave"
-    assert _fold(w, Act(id="c1", actor=DUCHESS, verb="commit", payload={"subject": "prop:pass"})) == ["commitment.made"]
+    assert _fold(w, Act(id="c1", actor=DUCHESS, verb="commit", payload={"subject": "prop:pass"})) == ["commitment.refused"]      # BONDS/2: the covenant already bound its maker
     assert _fold(w, Act(id="c2", actor=ACTOR, verb="commit", payload={"subject": "prop:pass"})) == ["commitment.made"]
     assert world_q.passage_granted(w, CROWN, HAFENMARK, TOWN)
     assert world_q.mustered(w, TOWN, CROWN) and not world_q.occupies(w, TOWN, CROWN), "a guest by leave occupies"
@@ -62,6 +63,38 @@ def test_a_faction_present_under_a_live_covenant_does_not_occupy():
     assert "commitment.ended" in _fold(w, Act(id="r1", actor=ACTOR, verb="release", payload={"subject": "prop:pass"}))
     assert not world_q.passage_granted(w, CROWN, HAFENMARK, TOWN) and world_q.occupies(w, TOWN, CROWN)
     assert _planted(w, "Success") == ["rung.seized"] and world_q.holder_faction_of(w, TOWN) == CROWN
+
+
+def test_a_peace_offered_between_enemies_is_no_leave_and_an_ally_keeps_his():
+    """game-state. Both heads are sworn to the war, so their two commits are to the war and not to the paper that names it: while the Duchess's peace is unanswered neither side has leave and the
+    Crown's army still occupies. The same of a peace the Crown writes as Varfell's ally. CONTROL: the covenant that made him the ally, on the same war, is leave between the two allies."""
+    varfell, duke, duke_seat = "fac_varfell", "p_npc_052", "off_duke_varfell"
+
+    def at_war(enemy, *sworn):
+        w = _occupy(build_realm(0))
+        w.propositions["prop:war"] = Proposition(id="prop:war", mood="WAR", subject=enemy, predicate="war", value=HAFENMARK, when=w.tick)
+        for pid in sworn:
+            assert _fold(w, Act(id=f"cw_{pid}", actor=pid, verb="commit", payload={"subject": "prop:war"})) == ["commitment.made"]
+        return w
+
+    def paper(w, act_id, actor, seat, to, **form):          # a covenant is drawn: the first id whose draw lands
+        assert any(_fold(w, Act(id=f"{act_id}{i}", actor=actor, verb="covenant", via=seat, payload={"subject": "prop:war", "to": to, **form})) == ["covenant.offered"] for i in range(20))
+        return next(r for r in w.records if r.startswith(f"rec:{act_id}"))
+
+    w = at_war(CROWN, DUCHESS, ACTOR)
+    paper(w, "pc", DUCHESS, DUCHY_SEAT, ACTOR, form="peace")
+    paper(w, "px", DUCHESS, DUCHY_SEAT, ACTOR)              # nor any other paper on it
+    assert not world_q.passage_granted(w, CROWN, HAFENMARK, TOWN) and not world_q.passage_granted(w, HAFENMARK, CROWN, "set_s_001")
+    assert world_q.occupies(w, TOWN, CROWN) and world_q.occupying_faction(w, SEAT, TOWN) == CROWN
+
+    w = at_war(varfell, duke, DUCHESS)
+    w.add_tenure(Tenure("t_ally", ACTOR, paper(w, "al", duke, duke_seat, ACTOR), "hold", since=w.tick))
+    assert _fold(w, Act(id="cw_ally", actor=ACTOR, verb="commit", payload={"subject": "prop:war"})) == ["commitment.made"]
+    paper(w, "pa", ACTOR, SEAT, DUCHESS, form="peace")
+    w.add_tenure(Tenure("t_foe", ACTOR, paper(w, "aa", DUCHESS, DUCHY_SEAT, ACTOR, form="peace"), "hold", since=w.tick))      # the enemy's peace in his hand moves him to no side
+    assert world_q.side_in(w, w.persons[ACTOR], "prop:war") == varfell
+    assert not world_q.passage_granted(w, HAFENMARK, CROWN, "set_s_001")
+    assert world_q.passage_granted(w, varfell, CROWN, "set_s_001"), "control: the ally's covenant grants none"
 
 
 def test_entry_draw_off_writes_no_ending_and_every_entry_occupies():
@@ -178,14 +211,15 @@ def test_an_open_strand_and_a_war_raise_the_entry_draws_aggression_count(monkeyp
     """game-state. D6's levels, read off the draw (H-1301). TREATED: the marshal declares war on Hafenmark and wins a field over the Duchess at the
     Hafenmark town, which opens one strife strand naming both factions and keeps it open (the war); CONTROL: the same realm with neither. For 40 act ids the
     entry draw onto the town (`entry_ending`, the one reader `_eff_march` calls) carries the `strands` and `war` levels on the treated world and neither on
-    the control, and reads aggression strictly more often on the treated world."""
-    treated = build_realm(0)
+    the control, and reads aggression strictly more often on the treated world. BOTH REALMS ARE ARMYLESS (B22.33): the premise is a field over the Duchess, and with Hafenmark's army mustered its levy cohort fights
+    in her place; a cohort is committed to no faction, so that field's strand names no Hafenmark party."""
+    treated = build_realm(0, fixtures=armyless_fixtures())
     assert _fold(treated, Act(id="d1", actor=ACTOR, verb="declare", payload={"subject": HAFENMARK}, via=SEAT)) == ["war.declared"]
     _station(treated, [DUCHESS], TOWN, "t_f8_def")
     _patch_won(monkeypatch)
     treated.log.extend(_fold_one(treated, treated.acts.append(Act(id="m0", actor=ACTOR, verb="march", payload={"subject": TOWN}, via=SEAT))))
     assert world_q.open_strands_between(treated, CROWN, HAFENMARK) == 1 and world_q.at_war(treated, CROWN, HAFENMARK)
-    control = build_realm(0)
+    control = build_realm(0, fixtures=armyless_fixtures())
     assert world_q.open_strands_between(control, CROWN, HAFENMARK) == 0 and not world_q.at_war(control, CROWN, HAFENMARK)
     lv = treated.fixtures.get("entry_draw_levels")
     counts = {"treated": 0, "control": 0}

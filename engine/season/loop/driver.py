@@ -18,7 +18,7 @@ from ..data import load_all
 from ..data.matrix import WriteClass
 from ..data.verbs import VERB_TABLE, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
-from ..state.carriers import Act, Event, subject_of
+from ..state.carriers import DETAIN_KIND, Act, Event, subject_of
 from ..state.gate import Token
 from ..state.world import World
 from ..queries import world_q
@@ -188,11 +188,11 @@ class SeasonDriver:
         check_preconditions(VERB_TABLE, REQUIRES_PREDICATES)
         # `U5a_CORE_owed_edits` §B row 18: a season with no lap is not a season. The fixture's own refusal,
         # at construction (a boot refusal, never a raise in play), naming the fixture.
-        if int(w.fixtures.get("scene_budget")) < 1:
+        if int(w.fixtures.get("season_laps")) < 1:
             raise Forbidden(
-                f"scene_budget is {w.fixtures.get('scene_budget')}, under one: a season with no lap deposits nothing",
+                f"season_laps is {w.fixtures.get('season_laps')}, under one: a season with no lap deposits nothing",
                 "loop/driver.py::SeasonDriver.__init__",
-                needs="a `scene_budget` of at least one",
+                needs="a `season_laps` of at least one",
                 law="a season with no lap is not a season (a loader-family refusal, at boot)")
         # B12b.24 (`16_PESSIMIST_SE_B` R4; H-241's sweep arm 'True on empty treasuries'): a loader-family refusal at boot. `field_provisioning` ON
         # bounds each side's troops by the treasury the field reads (`seam/wrappers/mass_battle.py::provision_input`: the attacker's the seat rung
@@ -260,9 +260,22 @@ class SeasonDriver:
         # may be retried are different sets; only the second is kept. (S-R03.01 narrows the retry: `_refused`, below.)
         self._realised: dict = {}
         # S-R03.01: a PRECONDITION refusal (a refusal event with no degree) closes its opportunity to the same actor through the same
-        # seat until news of its subject or its counterparty reaches his ledger, within the season: `{actor: {`refusal_key`: (subject, counterparty, tick, lap)}}`.
+        # seat until news of its subject or its counterparty reaches his ledger, within the season: `{actor: {`refusal_key`: (subject, counterparty, tick, lap, was he in custody this season)}}`.
         # `loop/deliberate.py::_closed_by_refusal` reads it; a refusal event AT a band (a lost contest whose Failure band emits a refusal kind) closes nothing. (A lost task DRAW is `<verb>.failed`, which is realised, as before.)
         self._refused: dict = {}
+
+    # -- one act between seasons -------------------------------------------
+    def fold_between(self, act: Act) -> list:
+        """One hand-built act through RESOLVE, its Events appended to the log as the season loop appends a round's; returns their kinds. The world's step and freeze
+        are put back, since this runs between seasons and not inside one. THE DRIVER MINTS THE TOKEN (G2): game code outside it hands an Act in."""
+        w = self.w
+        step, frozen = w.step, w.frozen
+        try:
+            ev = self.resolve(mint_token(w, WriteClass.ACTS), [act], 2)
+            w.log.extend(ev)
+        finally:
+            w.step, w.frozen = step, frozen
+        return [e.kind for e in ev]
 
     # -- the question projection, built at barrier 2 -----------------------
     def _questions_at_barrier(self) -> dict:
@@ -312,7 +325,7 @@ class SeasonDriver:
         whole channel R-03 asks for. MATTER's and CALENDAR's events are seasonal, so they join lap
         0's fan-out and no other — carrying them into every lap would deposit one wear five times.
 
-        ⚠ **THE CONTROL IS THE `scene_budget = 1` ARM**: one lap, which is the one-pass loop
+        ⚠ **THE CONTROL IS THE `season_laps = 1`, `scene_budget = 1` ARM**: one lap and one scene, which is the one-pass loop
         reproduced THROUGH this code path rather than around it. (`H-124`'s `scenes_per_lap = 5`
         is not that arm: a person whose triage leaves budget UNSPENT empties their queue with
         remainder left, so a later lap asks them again.)
@@ -349,7 +362,7 @@ class SeasonDriver:
         # the expression. DELIBERATE, below, is the one step called with none.
         calendar_events = self.calendar(mint_token(w, WriteClass.CALENDAR))
         matter_events = self.matter(mint_token(w, WriteClass.MATTER), actorless)
-        laps = int(w.fixtures.get("scene_budget"))
+        laps = int(w.fixtures.get("season_laps"))
         n_acts, n_events, deposits = 0, len(matter_events), 0
         # IN-29: CALENDAR's own Events (`date.fired`) are seasonal like MATTER's and ride the same
         # first-lap fan-out, in barrier order. `n_events` does not count them (it counts MATTER's
@@ -409,7 +422,7 @@ class SeasonDriver:
                     if _key is not None:        # an act that names nothing is never recorded
                         self._realised.setdefault(a.actor, set()).add(_key)
                 elif a.id in _barred_acts and (_rk := refusal_key(a.verb, subject_of(a), a.payload, a.via)) is not None:
-                    self._refused.setdefault(a.actor, {})[_rk] = (subject_of(a), _other_of(a), w.tick, r)
+                    self._refused.setdefault(a.actor, {})[_rk] = (subject_of(a), _other_of(a), w.tick, r, a.actor in w.persons and any(t.kind == DETAIN_KIND and t.until in (None, w.tick) for t in w.persons[a.actor].tenures))
             for e in events:
                 w.log.append(e)              # S19.5 -- ONE LOG, NOT TWO
                 TRACE.event(e.id, e.kind, e.causes)
@@ -425,7 +438,7 @@ class SeasonDriver:
         # token, no Event, no write, and the run does not halt on it; `world_q.endings_reached` says
         # what an ending is and why the realm as built reaches none.
         endings = world_q.endings_reached(w)
-        near = world_q.endings_near(w)        # B12a.12: the rows the ending draw read Partial; `[]` at the control, a read like `endings`
+        near = world_q.endings_near(w)        # v17 S8: each ending not reached, with who holds what and the troubles in the way; a read like `endings`
         w.tick += 1
         # `rounds` (the lap count; the output key keeps its string) IS REPORTED because the tick is otherwise invisible in the artifacts: the
         # summary's `acts/events/deposits` are also what a one-pass season produces. It is a

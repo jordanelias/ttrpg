@@ -30,7 +30,7 @@ from ..data.matrix import MATRIX, WriteClass
 from ..data.requires import Observation
 from ..data.rosters import (
     AUTHORITY_BY_FACTION, BAN_KIND, CONCURRING_BODIES, CONFERRAL_BASES, DETAIN_KIND, FACTION_BY_PROP, HEAD_SEAT, LADDERS, MARCH_TARGET_KINDS, RESTRAINT_KINDS, REVOCATION_BASES,
-    SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition,
+    SEAT_ROW_BY_ID, PERSON_DIED, SUCCESSIONS, TENURE_KINDS, faction_prop_id, is_faction_proposition, roster,
 )
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 from .carriers import Office, Receipt, Tenure, in_custody
@@ -867,8 +867,8 @@ def may_sit(w: "World", person_id: Optional[str]) -> bool:
     ONE BODY, FOUR READERS: `tenure_write_basis`'s `conferral` and `claim` clauses ask it of the subject of the opened seat-`hold`,
     and `loop/predicates.py::_req_confer` (of `to`) and `_req_succeed` (of the actor) ask it through the same name, so the fold
     refuses (`confer.refused`, `succession.refused`) where the gate would raise. The person-side counterparty fan
-    (`decision/options.py`) cannot ask it: AX-2 gives `decision/` no `World`, and a cohort's weight is the world's to say, so
-    a Candidate on a cohort forms and the fold refuses it. A seat-eligibility rule of a later item composes on this: it is its
+    (`decision/options.py`) cannot ask it (AX-2 gives `decision/` no `World`), so `world_q.questions_for` asks it for the persons
+    a vacancy names and the fan ranges over those alone (ORDERS/2): no `confer` forms on a cohort. A seat-eligibility rule of a later item composes on this: it is its
     first conjunct, never a second predicate."""
     p = w.persons.get(person_id) if person_id else None
     return p is not None and not p.is_cohort
@@ -890,8 +890,9 @@ def passes_a_seat(off: Office) -> bool:
     """IS `off` A TITLE THAT EXISTS ONLY TO PASS A SEAT? (B21.16, HAPPENINGS-B edit 3.) `conferral: appointed` and an empty remit:
     `off_heir`, the Princess, the consort once her standing grant is gone. A claim lays down such a title it claims by -- it was
     the claimant's licence and has no use beside the seat -- and keeps any other: a duke who takes the throne keeps his duchy,
-    a consort whose seat still carries a grant keeps hers. `_eff_succeed` closes by it and `tenure_write_basis` counts a title
-    the claim did not close as licence by it, so the two cannot disagree."""
+    a consort whose seat still carries a grant keeps hers. A claim that takes its seats only for a term lays down none
+    (v17 L6 (ED-FA-0080)). `_eff_succeed` closes by it and `tenure_write_basis` counts a title the claim did not close as licence by
+    it, so the two cannot disagree."""
     return off.conferral == "appointed" and not off.remit_acts
 
 
@@ -1017,7 +1018,30 @@ def may_renew(w: "World", actor: Optional[str], via: Optional[str], off: Office)
     return via == off.id and seat_hold(w, actor, via) is not None
 
 
-def sits_over(w: "World", seat: Office, rung: Optional[str]) -> bool:
+# REA-1 (I05a): the factions on whose land a Church bench reaches an accused (`rosters.yaml: church_reach`), as Proposition ids.
+CHURCH_REACH = frozenset(faction_prop_id(f) for f in roster("church_reach"))
+# WHICH FACTION HOLDS A RUNG, HANDED IN: `queries/world_q.py::holder_faction_of` is the one owner and `state/` may not import a Query, so that module
+# provides it at import. Asked before it is provided, the bench refuses loudly and never answers on a guess.
+_land_holder: Optional[Callable] = None
+
+
+def provide_land_holder(reader: Callable) -> None:
+    global _land_holder
+    _land_holder = reader
+
+
+def _church_reaches(w: "World", seat: Office, accused: Optional[str]) -> bool:
+    """MAY THIS SEAT'S BENCH REACH `accused`, BY WHOSE LAND HE STANDS ON? Asks nothing of a seat of any authority but the church's, and nothing where
+    no person is accused. Land nobody holds is in no faction's row, so it is not reached."""
+    if AUTHORITY_BY_FACTION.get(seat.faction) != "church" or accused not in w.persons:
+        return True
+    if _land_holder is None:
+        raise InstrumentDefect("a Church bench was asked whose land a man stands on before `queries/world_q.py` provided the reader")
+    at = home_of(w).get(accused)
+    return at is not None and _land_holder(w, at) in CHURCH_REACH
+
+
+def sits_over(w: "World", seat: Office, rung: Optional[str], accused: Optional[str] = None) -> bool:
     """THE BENCH'S CONTAINMENT TEST, ONCE: does `seat` sit in judgment over `rung`?
 
     `H-32`'s ruled default, verbatim in substance: *"an Office ... whose `scope_rung` contains the
@@ -1032,10 +1056,13 @@ def sits_over(w: "World", seat: Office, rung: Optional[str]) -> bool:
     (`Office.__post_init__` sets `scope_rung = rung` for a titled post) and differ on a ranked,
     untitled seat with no authored `scope_rung`, which purview reaches and no bench seats. Whether a
     bench's ground IS its purview is `H-32`'s sweep (*"remit+scope · remit only · scope only"*), not
-    this function's to decide. A rung of `None` is judged by nobody."""
+    this function's to decide. A rung of `None` is judged by nobody.
+
+    REA-1: where a person is `accused`, a Church seat's bench reaches him only if `_church_reaches` also says so. A caller asking about a room or about
+    one seat's ground against another's names nobody, and gets containment alone."""
     if seat.scope_rung is None or rung is None:
         return False
-    return seat.scope_rung in ancestry(w, rung)
+    return seat.scope_rung in ancestry(w, rung) and _church_reaches(w, seat, accused)
 
 
 # v12 B24a.04 (CR-60): the authorities an OFFICE bears -- the members `rosters.yaml: authorities.by_faction` maps a faction to. The rest (`parties`, `none`) are
@@ -1052,10 +1079,10 @@ def seat_has_authority(seat: Office, authority: Optional[str]) -> bool:
     return authority is None or authority not in OFFICE_AUTHORITIES or AUTHORITY_BY_FACTION.get(seat.faction) == authority
 
 
-def scope_reaches(w: "World", seat: Office, rung: Optional[str]) -> bool:
+def scope_reaches(w: "World", seat: Office, rung: Optional[str], accused: Optional[str] = None) -> bool:
     """`open_case`'s ground (v12 B24a.04, CR-60): the seat's bench ground where it has one (`sits_over`), else its purview -- a seat built outside the realm with no
     `scope_rung` (`corpus_run._seat_office`, an untitled post) sits over nothing (`judging_set`'s warning) and keeps `purview_reaches`' reach."""
-    return purview_reaches(w, seat, rung) if seat.scope_rung is None else sits_over(w, seat, rung)
+    return (purview_reaches(w, seat, rung) and _church_reaches(w, seat, accused)) if seat.scope_rung is None else sits_over(w, seat, rung, accused)
 
 
 def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: Optional[str], row: Optional[str] = None) -> bool:
@@ -1114,7 +1141,7 @@ def may_determine(w: "World", actor: Optional[str], via: Optional[str], party: O
         return False
     if party is None or party == actor or party not in w.persons:
         return False
-    return seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")) and sits_over(w, w.offices[via], home_of(w).get(party))
+    return seat_has_authority(w.offices[via], ARRANGEMENTS.get(row, {}).get("authority")) and sits_over(w, w.offices[via], home_of(w).get(party), party)
 
 
 def may_appeal(w: "World", actor: Optional[str], via: Optional[str], edge: Tenure) -> bool:
@@ -1530,8 +1557,10 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
       `claim`     an OPENING of the ACTOR'S OWN `hold` on a seat whose `FILLED_BY` names it, which
                   has no other live `hold`, and whose `successions` title is in `released` -- the
                   actor ended his own `hold` on that title under `T-m` in this same write (v10 IN-61,
-                  RS-27: the heir's `succeed`). `may_claim`; causation-bound like `handover`, no seat
-                  exercised. Not spent: one title opens every vacant seat naming it.
+                  RS-27: the heir's `succeed`) -- or is a title still held that licenses it: one that
+                  passes no seat (B21.16), or any, where the opening is TERMED (v17 L6 (ED-FA-0080)). `may_claim`;
+                  causation-bound like `handover`, no seat exercised. Not spent: one title opens every
+                  vacant seat naming it.
       `handover`  an OPENING of a `hold` on something that is NOT a seat, whose object is in
                   `released` -- the actor ended their own live `hold` on that object under `T-m`
                   in this same write. `give` is the verb; the basis is general
@@ -1820,11 +1849,12 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     # the second pass only, `handover`'s licence read for a seat. Not spent: one title opens every vacant
     # seat that names it (`claimable_seats`), and the seat's own vacancy (`besides=t`) bars a second.
     # B21.16: A TITLE THE CLAIM DOES NOT LAY DOWN (`passes_a_seat` false: a duke's duchy) licenses by being STILL HELD, so it is
-    # counted with the ones `released`; a title that exists to pass a seat licenses only by its closure in this write.
+    # counted with the ones `released`; a title that exists to pass a seat licenses an outright (untermed) taking only by its closure
+    # in this write. v17 L6 (ED-FA-0080): a TERMED taking (a half-won claim) is licensed by it still held, and keeps it.
     # B21.60: A SEAT IS HELD BY AN INDIVIDUAL -- `may_sit` of the subject of the opened seat-`hold`, on both openings (`claim`'s subject
     # is the actor, `conferral`'s the conferee). An existing edge's payload re-grant (`establish`'s re-stamp) opens no seat-hold: unchanged.
     if opened and owner == actor and may_sit(w, t.subject) and may_claim(
-            w, actor, seat, set(released) | {s.object for s in w.seat_holds(actor) if not passes_a_seat(w.offices[s.object])},
+            w, actor, seat, set(released) | {s.object for s in w.seat_holds(actor) if t.term is not None or not passes_a_seat(w.offices[s.object])},
             besides=t):
         return CLAIM
     # B21.69 (`IS-B3-FA-07`, A-105): A REDUCTION OF A SITTING HOLDER'S GRANT IS A PARTIAL REVOCATION. A re-stamp of a live seat-`hold` that is
@@ -1963,7 +1993,7 @@ def not_yours(refused: list, actor: Optional[str], via: Optional[str], record_ki
               f"holder granted `{CESSION_ACT}` whose seat's purview reaches the place), "
               f"{FOUNDING} (a `contain` opened for a thing this same write brought into "
               f"existence, its only parent), or {CLAIM} (the actor's own `hold` opened on a vacant "
-              f"seat whose `successions` title he ended in the same write)",
+              f"seat whose `successions` title he ended in the same write, or still holds where the opening is termed)",
         law="04 §C.2 F3 / AX-4 clause 2 -- the owner is the value's ONLY writer, and a non-owner "
             "writes only under a declared basis. Per-verb eligibility enforced this by "
             "CONVENTION until G3; a revocation with no seat in Act.via is refused here, so 'a "
