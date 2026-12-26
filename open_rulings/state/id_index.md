@@ -4,12 +4,21 @@ Row prefixes name the file in `issues/`. Search this file for an id.
 
 | id | row |
 |---|---|
-| A-F1 | FOOD-011 (food) |
-| A-F2 | FOOD-025 (food) |
-| A-F3 | WAR-032 (war) |
+| A-F1 | FOOD-011 (food), FOOD-017 (food) |
+| A-F2 | FOOD-018 (food), FOOD-025 (food) |
+| A-F3 | CHO-001 (choice), WAR-032 (war) |
 | A-F4 | FOOD-008 (food) |
-| A-F5 | FOOD-012 (food) |
-| A-F6 | SEAT-001 (seat) |
+| A-F5 | CHO-007 (choice), FOOD-012 (food) |
+| A-F6 | BND-012 (bonds), CHO-007 (choice), SEAT-001 (seat) |
+| A-F7 | KNOW-012 (knowledge) |
+| A-F8 | CHO-043 (choice), TOOL-039 (tools) |
+| A-F10 | BND-024 (bonds) |
+| A-F13 | WAR-006 (war), WAR-031 (war) |
+| A-F14 | CHO-007 (choice) |
+| A-F15 | BND-005 (bonds) |
+| A-F16 | CRT-005 (courts) |
+| A-F17 | CHO-017 (choice) |
+| A-F18 | KNOW-053 (knowledge) |
 | A-P1 | DUEL-001 (duels) |
 | A-P2 | FOOD-001 (food) |
 | A-P3 | FOOD-009 (food) |
@@ -343,7 +352,7 @@ Row prefixes name the file in `issues/`. Search this file for an id.
 | B1r-161 | TOOL-061 (tools) |
 | B1r-163 | TIDY-036 (tidy) |
 | B1r-164 | TIDY-151 (tidy) |
-| B-1 | CRT-007 (courts) |
+| B-1 | CRT-007 (courts), CRT-058 (courts) |
 | B-2 | CRT-001 (courts) |
 | B-3 | CRT-008 (courts) |
 | B-4 | CRT-002 (courts) |
@@ -351,7 +360,7 @@ Row prefixes name the file in `issues/`. Search this file for an id.
 | B-6 | SEAT-002 (seat) |
 | B-7 | CRT-017 (courts) |
 | B-8 | CRT-022 (courts) |
-| B-9 | CRT-018 (courts) |
+| B-9 | CRT-018 (courts), CRT-034 (courts) |
 | B-10 | CRT-019 (courts) |
 | B-11 | CRT-076 (courts) |
 | B-13 | CRT-020 (courts) |
@@ -359,12 +368,14 @@ Row prefixes name the file in `issues/`. Search this file for an id.
 | B-15 | CRT-010 (courts) |
 | B-16 | CRT-023 (courts) |
 | B-17 | CRT-004 (courts) |
-| B-18 | FOOD-014 (food) |
+| B-18 | CRT-004 (courts), FOOD-014 (food) |
 | B-19 | CRT-035 (courts) |
+| B-20 | CHO-001 (choice), SEAT-001 (seat) |
 | B-21 | CRT-005 (courts) |
-| C-B1 | BND-008 (bonds) |
+| C-B1 | BND-005 (bonds), BND-008 (bonds), WLD-003 (world) |
+| C-B2 | BND-005 (bonds) |
 | C-B4 | BND-014 (bonds) |
-| C-B5 | BND-004 (bonds) |
+| C-B5 | BND-004 (bonds), CHO-001 (choice) |
 | C-B6 | BND-006 (bonds) |
 | C-B7 | BND-015 (bonds) |
 | C-C1 | BND-016 (bonds) |
@@ -373,23 +384,27 @@ Row prefixes name the file in `issues/`. Search this file for an id.
 | C-C4 | BND-006 (bonds) |
 | C-C5 | BND-011 (bonds) |
 | C-C6 | WAR-067 (war) |
-| C-C7 | BND-023 (bonds) |
+| C-C7 | BND-023 (bonds), CRT-003 (courts) |
 | C-C8 | SEAT-006 (seat) |
 | C-C9 | BND-044 (bonds) |
 | C-O1 | BND-001 (bonds) |
-| C-O2 | BND-008 (bonds) |
+| C-O2 | BND-001 (bonds), BND-008 (bonds) |
 | C-O3 | BND-002 (bonds) |
 | C-O4 | BND-010 (bonds) |
 | C-O5 | BND-004 (bonds) |
-| C-O6 | BND-003 (bonds) |
+| C-O6 | BND-003 (bonds), BND-021 (bonds) |
 | C-O7 | CRT-017 (courts) |
 | C-O8 | BND-013 (bonds) |
+| C-O9 | CHO-002 (choice) |
 | D813-1 | BND-017 (bonds) |
 | D813-2 | CRT-078 (courts) |
 | D813-3 | CRT-079 (courts) |
 | D813-4 | SEAT-026 (seat) |
 | D813-5 | DUEL-003 (duels) |
+| D813-6 | WAR-034 (war) |
 | D813-7 | REC-021 (records) |
+| D813-8 | WAR-111 (war) |
+| D813-9 | CRT-027 (courts) |
 | D813-Q4 | CRT-005 (courts) |
 | D813-Q8 | SEAT-011 (seat) |
 | D813-Q10 | WLD-044 (world) |
@@ -402,11 +417,14 @@ Row prefixes name the file in `issues/`. Search this file for an id.
 | D-A-5 | KNOW-012 (knowledge) |
 | D-A-6 | CHO-001 (choice) |
 | D-A-7 | KNOW-052 (knowledge) |
+| D-A-8 | CRT-016 (courts) |
 | D-A-9 | WLD-043 (world) |
 | D-K-1 | KNOW-001 (knowledge) |
+| D-K-2 | KNOW-002 (knowledge) |
 | D-K-2 (with G-choosing-2) | KNOW-002 (knowledge) |
 | D-K-3 | KNOW-019 (knowledge) |
-| D-K-4 | KNOW-008 (knowledge) |
+| D-K-4 | KNOW-001 (knowledge), KNOW-008 (knowledge) |
+| D-K-5 | CHO-001 (choice), SEAT-001 (seat) |
 | D-K-6 | CHO-014 (choice) |
 | D-K-7 | KNOW-049 (knowledge) |
 | E1-001 | TIDY-041 (tidy) |
@@ -717,37 +735,56 @@ Row prefixes name the file in `issues/`. Search this file for an id.
 | E4-080 | CHO-035 (choice) |
 | E4-081 | TOOL-106 (tools) |
 | E4-082 | CHO-008 (choice) |
+| E-BR1 | WAR-011 (war) |
 | E-BR2 | WAR-013 (war) |
 | E-BR3 | WAR-040 (war) |
-| E-BR4 | WAR-041 (war) |
-| E-WR1 | WAR-002 (war) |
+| E-BR4 | WAR-024 (war), WAR-041 (war) |
+| E-WR1 | WAR-002 (war), WAR-016 (war) |
 | E-WR2 | WAR-010 (war) |
 | E-WR3 | WAR-003 (war) |
-| E-WR4 | WAR-004 (war) |
+| E-WR4 | WAR-004 (war), WAR-024 (war) |
 | E-WR5 | WAR-036 (war) |
 | E-WR6 | WAR-037 (war) |
 | E-WR7 | WAR-038 (war) |
 | E-WR8 | WAR-024 (war) |
 | E-WR9 | WAR-039 (war) |
 | E-WR10 | WAR-106 (war) |
+| E-bat1 | WAR-011 (war) |
 | E-bat1, E-BR1, E-attackB1 | WAR-011 (war) |
+| E-bat2 | WAR-012 (war) |
 | E-bat2, E-attackB2 | WAR-012 (war) |
+| E-bat3 | WAR-014 (war) |
 | E-bat3, E-attackB3 | WAR-014 (war) |
+| E-bat4 | WAR-102 (war) |
 | E-bat4, E-attackB4 | WAR-102 (war) |
+| E-bat5 | WAR-052 (war), WAR-110 (war) |
 | E-bat5, E-attackB5 | WAR-052 (war) |
+| E-bat6 | WAR-103 (war) |
 | E-bat6, E-attackB6, P4-5.1 | WAR-103 (war) |
 | E-seen | WAR-005 (war) |
+| E-war1 | WAR-061 (war) |
 | E-war1, E-attack1 | WAR-061 (war) |
+| E-war2 | WAR-105 (war) |
 | E-war2, E-attack2 | WAR-105 (war) |
+| E-war3 | WAR-009 (war) |
 | E-war3, E-attack3 | WAR-009 (war) |
+| E-war4 | WAR-029 (war) |
 | E-war4, E-attack4 | WAR-029 (war) |
+| E-war5 | WAR-033 (war) |
 | E-war5, E-attack5 | WAR-033 (war) |
+| E-war6 | WAR-006 (war) |
 | E-war6, E-attack6 | WAR-006 (war) |
+| E-war7 | WAR-001 (war), WAR-062 (war) |
 | E-war7, E-attack7 | WAR-001 (war) |
+| E-war8 | WAR-090 (war) |
 | E-war8, E-attack8 | WAR-090 (war) |
+| E-war9 | WAR-034 (war) |
 | E-war9, E-attack9 | WAR-034 (war) |
+| E-war10 | WAR-035 (war) |
 | E-war10, E-attack10 | WAR-035 (war) |
+| E-war11 | WAR-113 (war) |
 | E-war11, E-attack11 | WAR-113 (war) |
+| E-war12 | WAR-114 (war) |
 | E-war12, E-attack12 | WAR-114 (war) |
 | F-Combat F1 | DUEL-002 (duels) |
 | F-Combat F2 | DUEL-001 (duels) |
@@ -771,6 +808,12 @@ Row prefixes name the file in `issues/`. Search this file for an id.
 | FA-13b | WAR-031 (war) |
 | FA-16 | CRT-005 (courts) |
 | FA-17 | CHO-017 (choice) |
+| FB-A3 | TOOL-040 (tools) |
+| FB-D2 | TOOL-003 (tools), TOOL-006 (tools) |
+| FB-D3 | TOOL-039 (tools) |
+| FB-D4 | CHO-007 (choice) |
+| FB-D5 | CHO-008 (choice) |
+| FB-D8 | CRT-038 (courts) |
 | G1-001 | TOOL-007 (tools) |
 | G1-002 | TOOL-007 (tools) |
 | G1-003 | TOOL-007 (tools) |
@@ -916,9 +959,10 @@ Row prefixes name the file in `issues/`. Search this file for an id.
 | G4-026 | DUEL-019 (duels) |
 | G4-028 | SEAT-004 (seat) |
 | G4-029 | FOOD-024 (food) |
-| G-choosing-1 | CHO-006 (choice) |
+| G-choosing-1 | CHO-006 (choice), CHO-007 (choice) |
+| G-choosing-2 | KNOW-002 (knowledge) |
 | G-choosing-3 | KNOW-012 (knowledge) |
-| G-ending-1 | WLD-001 (world) |
+| G-ending-1 | CHO-007 (choice), WLD-001 (world) |
 | G-ending-2 | WLD-003 (world) |
 | G-ending-3 | WLD-008 (world) |
 | G-ending-4 | WLD-009 (world) |
@@ -1065,20 +1109,25 @@ Row prefixes name the file in `issues/`. Search this file for an id.
 | H-1481 | BND-048 (bonds) |
 | H-1482 | CHO-034 (choice) |
 | H-1484 | BND-048 (bonds) |
+| H-1525 | TOOL-029 (tools) |
 | H-1562 | TOOL-074 (tools) |
 | H-1587 | TIDY-133 (tidy) |
 | H-1588 | TIDY-134 (tidy) |
 | H-1601 | CRT-067 (courts) |
 | H-2323 | CHO-049 (choice) |
+| HO-approach | WAR-027 (war) |
 | HO-closeranks | WAR-043 (war) |
+| HO-depth | WAR-115 (war) |
 | HO-floor | WAR-108 (war) |
 | HO-grid | TIDY-008 (tidy) |
 | HO-levy | WAR-063 (war) |
 | HO-lighthorse | WAR-107 (war) |
+| HO-partition | WAR-005 (war) |
 | HO-redtests | TOOL-069 (tools) |
 | HO-reserve | WAR-068 (war) |
 | HO-roles | WAR-109 (war) |
 | HO-scale | WAR-062 (war) |
+| HO-seat | WAR-115 (war) |
 | HO-seat, HO-depth | WAR-115 (war) |
 | HO-tired | WAR-104 (war) |
 | HO-unheld | WAR-112 (war) |
@@ -1451,7 +1500,7 @@ Row prefixes name the file in `issues/`. Search this file for an id.
 | HV8-23 | REC-013 (records) |
 | HV8-24 | CHO-013 (choice) |
 | HV8-25 | CHO-014 (choice) |
-| HV8-26 | CRT-082 (courts) |
+| HV8-26 | CRT-072 (courts), CRT-082 (courts) |
 | HV8-27 | CRT-062 (courts) |
 | HV8-28 | BND-046 (bonds) |
 | HV8-29 | KNOW-040 (knowledge) |
@@ -2218,11 +2267,13 @@ Row prefixes name the file in `issues/`. Search this file for an id.
 | P4-L1 | TOOL-036 (tools) |
 | P4-L2 | WAR-066 (war) |
 | P4-L3 | WAR-044 (war) |
+| P4-L4 | WAR-027 (war) |
 | P4-L4, HO-approach | WAR-027 (war) |
-| P4-L5 | WAR-045 (war) |
+| P4-L5 | WAR-045 (war), WAR-064 (war) |
 | P4-L6 | WAR-046 (war) |
 | P4-L7 | WAR-047 (war) |
 | P4-L8a | WAR-022 (war) |
+| P4-L8b | WAR-048 (war) |
 | P4-L8b, P4-flankdraw, P4-5.2 | WAR-048 (war) |
 | P4-L9 | WAR-050 (war) |
 | P4-L10 | WAR-110 (war) |
@@ -2320,6 +2371,9 @@ Row prefixes name the file in `issues/`. Search this file for an id.
 | P5-109 | TOOL-020 (tools) |
 | P5-110 | TOOL-073 (tools) |
 | P5-111 | TOOL-001 (tools) |
+| PLAY-1 | BND-005 (bonds) |
+| PLAY-2 | WAR-015 (war) |
+| PLAY-3 | DUEL-001 (duels) |
 | PLAY-4 | SEAT-001 (seat) |
 | PLAY-5 | SEAT-003 (seat) |
 | PLAY-6 | SEAT-005 (seat) |
@@ -2330,28 +2384,34 @@ Row prefixes name the file in `issues/`. Search this file for an id.
 | PLAY-11 | WLD-011 (world) |
 | PLAY-12 | SEAT-025 (seat) |
 | PLAY-Q5 | SEAT-007 (seat) |
-| RL-1 | FOOD-002 (food) |
-| RL-2 | FOOD-003 (food) |
+| RL-1 | CHO-005 (choice), FOOD-002 (food), REC-024 (records) |
+| RL-2 | FOOD-003 (food), FOOD-031 (food) |
 | RL-3 | FOOD-010 (food) |
 | RL-4 | FOOD-004 (food) |
-| RL-5 | WLD-007 (world) |
-| RL-6 | FOOD-007 (food) |
+| RL-5 | BND-021 (bonds), WLD-007 (world) |
+| RL-6 | FOOD-007 (food), FOOD-018 (food) |
 | RL-10 | CRT-024 (courts) |
-| RL-17a | CRT-025 (courts) |
-| RL-17b | CRT-026 (courts) |
-| RL-27 | CRT-033 (courts) |
+| RL-17a | CRT-025 (courts), FOOD-006 (food) |
+| RL-17b | CRT-026 (courts), FOOD-006 (food) |
+| RL-27 | CRT-005 (courts), CRT-033 (courts) |
 | RL-28 | CRT-036 (courts) |
+| RL-67a | KNOW-005 (knowledge) |
+| RL-67b | CRT-021 (courts), CRT-039 (courts) |
 | RL-67c | CRT-028 (courts) |
 | RL-90 | CRT-027 (courts) |
-| RL-98 | CRT-037 (courts) |
+| RL-95 | WLD-007 (world) |
+| RL-98 | CRT-005 (courts), CRT-037 (courts) |
 | RL-cannae | WAR-025 (war) |
 | RL-cellpanic | WAR-065 (war) |
 | RL-departed | WAR-111 (war) |
 | RL-eachcell | WAR-023 (war) |
 | RL-facing | WAR-064 (war) |
+| RL-fieldwon | WAR-016 (war) |
+| RL-split | WAR-005 (war) |
 | RL-split, HO-partition | WAR-005 (war) |
-| RL-standing | WAR-042 (war) |
+| RL-standing | WAR-042 (war), WAR-065 (war) |
 | RL-stretch | WAR-026 (war) |
+| RL-taken | WAR-015 (war) |
 | RL-taken, PLAY-2 | WAR-015 (war) |
 | RL-thresholds | WAR-014 (war) |
 | S927-1 | SEAT-021 (seat) |
@@ -2359,8 +2419,9 @@ Row prefixes name the file in `issues/`. Search this file for an id.
 | S927-3 | SEAT-008 (seat) |
 | S927-4 | SEAT-023 (seat) |
 | S927-5 | TOOL-038 (tools) |
-| STORY-1 | KNOW-005 (knowledge) |
+| STORY-1 | KNOW-005 (knowledge), KNOW-014 (knowledge) |
 | STORY-2 | WLD-004 (world) |
+| STORY-3 | SEAT-002 (seat) |
 | STORY-4 | SEAT-004 (seat) |
 | STORY-5 | KNOW-011 (knowledge) |
 | STORY-6 | DUEL-011 (duels) |
@@ -2369,7 +2430,9 @@ Row prefixes name the file in `issues/`. Search this file for an id.
 | STORY-9 | CRT-021 (courts) |
 | STORY-10 | CHO-003 (choice) |
 | STORY-11 | KNOW-009 (knowledge) |
+| STORY-12 | WLD-010 (world) |
 | STORY-13 | CRT-083 (courts) |
+| STORY-14 | CRT-028 (courts) |
 | STORY-K | SEAT-012 (seat) |
 | WG-10 | CRT-016 (courts) |
 | X-1 | TOOL-020 (tools) |
@@ -2378,9 +2441,9 @@ Row prefixes name the file in `issues/`. Search this file for an id.
 | X-4 | WLD-002 (world) |
 | X-5 | TOOL-001 (tools) |
 | X-6 | TOOL-070 (tools) |
-| X-7 | TOOL-004 (tools) |
+| X-7 | TOOL-004 (tools), TOOL-008 (tools) |
 | X-8 | REC-007 (records) |
 | X-9 | WAR-009 (war) |
-| X-10 | TOOL-073 (tools) |
+| X-10 | TOOL-027 (tools), TOOL-073 (tools) |
 | X-11 | CRT-034 (courts) |
 | X-12 | REC-008 (records) |
