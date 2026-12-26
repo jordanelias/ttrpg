@@ -32,6 +32,7 @@ ninety-day season. Questions 13 to 15 were added by the coordinator after the fi
 | 12 | The audit's "settled unless you object" | Ten lines checked: four stand, five stand with a correction, one is too narrow (everyone of name is asked before a march takes them, not only the lord). None contradicts a ruling. | high; medium on the two-season wait |
 | 13 | Threadwork: the time a working takes, and what the Leap risks | One day for each Leap, in person; a great working is several Leaps. You risk yourself, not your life: nothing in a sound place working with the grain; more where the place is torn, the work goes against the grain, the thing is large or you stay under. It stays held, as Jordan ruled; only "when" is left to them. | high on what is ruled and on a day; the sizes are unmeasured |
 | 14 | The player's turn: what to leave undone | The principle stands (Jordan's `A-48`); the scene generator does not. Three lists of real things: what waits on you, what calls for you, what you want. Each says what it costs; at the season's end you hear what came of those you let pass. | high for rulers; medium for people with no office, on whom little calls today |
+| 15 | How the other people choose | No two-step draw: nothing important is crowded out any more, and what and with whom is already settled first. What is missing is the second step, so people settle on one way of doing a thing, the best to them, and chance decides only between equals. | high on both measurements; medium that it makes better stories until the ways are worth different things |
 
 ---
 
@@ -793,3 +794,52 @@ worsened by season's end.
 
 **How sure.** High that the principle stands, since it is ruled. High that a generator is not needed for a ruler. Medium that aims and event cards are enough for the ordinary person: I counted the aims and did not try the list. Medium on nine lines, which only a player in front of a screen can settle.
 
+
+## 15. How the other people choose: the matter first, and then the way?
+
+**The question.** When a computer-played person chooses, every possible act is one ticket in a draw, weighted by its worth. In December, thirty near-identical acts ("bind this one, bind that one") held thirty tickets and crowded out the single important one. Should the draw first
+pick what to deal with, and only then how?
+
+**Today.** The December finding was true of an older version, and has mostly been cured. Three things changed. The act that flooded (`oblige`, binding oneself to an office) is now offered only for offices of one's own faction, so the register's row `H-493` is out of date. All tickets for the same act
+upon the same person or thing now share one draw. And a person does some forty things in a ninety-day season, not five. (Row `H-1596`, also named to me, is about something else: whether acts record what caused them.)
+
+Measured on `main`, world 0 to 2, one season each, 684 choices by named people:
+- **Nothing important is crowded out any more.** The kind of act a person thinks worth most comes first on their list in 84 choices of 100. It is done in that same stretch of days in 61, and at some time in the season in 94. Where it is not done, two times in three they had already done it earlier.
+- What crowds the list now is **ways of doing one thing.** An agreement with one person on one matter appears once for each of its forms, a lesson once for each skill, a questioning once pressed and once calm. They are worth the same, or a hair apart, so they stand in a row.
+- **And the way is never chosen.** All 296 agreements in the three worlds were homage, the first on the list of forms. In world 0, 440 of 445 questionings were pressed, and 74 of 123 lessons were in arguing, the first skill in the alphabet. (And 28 of world 0's 100 agreements were the same homage offered to the same person a second time: the first paper never reaches them, question 5.)
+
+So the two steps asked about are half there: the draw already settles *what, and with whom*. The second step, *how*, is missing.
+
+**What was already ruled.** `A-24`: what is in doubt is drawn. `A-48`: a person deals with one question at a time, and "NPCs take the first". So the matter is already settled before the draw begins. The code has the rule needed here, four times over, for other acts: "a base and its variants are one opportunity,
+so one of them stays" (`settle_confidences`, and with it `settle_efforts`, `settle_conclusions` and `settle_answers`, in `decision/choose.py`).
+
+**The options, each tried** (one season, worlds 0 to 2, against today):
+
+| | the worthiest kind of act is done in that stretch | of the three worthiest kinds, done in that stretch | how many kinds of act are in real use, by world | how unlike two people's seasons are (0 the same, 1 nothing shared) | forms of agreement used |
+|---|---|---|---|---|---|
+| today | 61 in 100 | 51 in 100 | 22, 26, 24 | 0.73, 0.77, 0.73 | 1 |
+| draw the kind of act first, then which one | 58 | 51 | 22, 30, 24 | 0.72, 0.76, 0.73 | 1 |
+| draw the matter first, then the way | 60 | 52 | 24, 28, 22 | 0.73, 0.74, 0.71 | 1 |
+| **settle on one way for each person and matter** | 60 | 51 | 23, 28, 24 | 0.74, 0.78, 0.74 | 5 |
+
+**Variety.** No way of drawing changes what gets done, because worth already decides it. (On the list itself the two-step draws look better: they bring more of the worthiest kinds near the top. It does not carry over into what people do, so I set it aside.) Settling on one way does two things the others cannot: the forms of agreement come into use,
+and the list a person weighs falls by almost half, from about 79,000 rows a season to 43,000.
+
+**Character.** Also hardly moved. What makes two people differ is what things are worth to them, not how the tickets are drawn. The differences between the four rows are too small to mean anything in one season.
+
+**Research.** The December worry is a known fault of drawing by weight: add a second bus that differs only in colour, and buses take two thirds of the travellers in place of half. The cure in the literature is to treat near-copies as one choice, with the choice among them made inside it
+([M. Kovach and G. Tserenjigmid, 2021](https://arxiv.org/abs/2112.07155), abstract opened; the bus example is from a search summary). In games, *Zoo Tycoon 2* sorted options into ranked groups and drew only within the best one
+([K. Dill, "Dual-Utility Reasoning"](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter03_Dual-Utility_Reasoning.pdf), pages 24 to 26, opened). That is stricter than wanted here: a person who only ever does the most pressing kind of thing has no life besides it.
+
+**The decision.** *A person decides what to do and with whom, and then the best way to do it: one way, not each in turn. Where two ways seem equally good to them, it is left to chance.*
+
+**What it changes, in the least code.** One more function of the kind that exists four times, or better, those four and this one made into one: of the ways of doing one act, with one person, about one thing, keep the worthiest, and draw between equals. It runs before the main draw, which stays as it is. The player sees one line for the act,
+with its ways beneath it, which also shortens the player's list (questions 9 and 11). `H-493` is closed as met.
+
+**Depends on.** Letter C question 9, and strongly. In my trial the forms were spread by chance alone, and 28 of 100 agreements in world 0 became offers of capitulation, picked by nothing but chance. Until each form is worth something different to the one who offers it, this rule replaces one foolish habit with a random one. The two must land together.
+
+**What it does not cure.** Two scenes in three are still decided by chance, in every version tried, because so many options are worth the same to a person. No way of drawing mends that. Giving things different worth does, and that is the work of the other questions: what a want is worth once met, what a form is for, who is feared.
+
+**What would prove it wrong.** Over two seasons in worlds 0 to 2: one form makes up more than two thirds of agreements; or the worthiest kind of act is done within the season less often than today's 94 in 100.
+
+**How sure.** High that a two-step draw is not needed and that the way is not chosen today: both were measured, in one season of each of three worlds. Medium that settling on one way makes better stories: that waits on letter C giving the forms different worth.
