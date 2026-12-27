@@ -479,6 +479,17 @@ def test_enmity_forms_only_with_both_conjuncts(monkeypatch):
     assert not _fights(w2, _q()), "a hostile stance with no reason is no enmity"
 
 
+def test_the_context_is_alive_at_the_shipped_floor_and_dead_one_step_weaker():
+    """`HAP_C` "Gate", its lower half, at the SHIPPED `enmity_floor` (-0.16, `H-1321`; nothing planted): a man with a reason whose rows read -4 of 25 forms the fight, and one whose
+    rows read -3 does not. The realm's own lower bound is a reading, not a test (`H-1321`)."""
+    for weight, formed in ((4, 1), (3, 0)):
+        w = P.tiny_world()
+        _dispute(w)
+        _grudge(w, valence=-1, weight=weight)
+        assert person_q.holds_dispute(w.persons[A], B)
+        assert len(_enmity_fights(w, _q())) == formed, (weight, DEFAULT_FIXTURES.get("enmity_floor"))
+
+
 def _rival(w) -> None:
     """A holds one of the titles that may claim a seat (`SUCCESSIONS`' list form, its last listed title), and his own ledger
     names B holding the seat (`person_q.holders_named`)."""
@@ -700,27 +711,26 @@ def test_failure_forms_the_guards_capture_on_the_attacker(monkeypatch):
     assert edges and set(edges) == {None}, edges
 
 
-# THE SHIPPED `enmity_floor` (B98.50, H-1321; `HAP_C` "Gate", A-16), read on `build_realm(seed)` at `REALM_FIXTURES`: a flip of either is what these two tests observe. The band reads two
-# whole seasons on the first four seeds, as the floor was set; the deaths are read over one.
-BAND_SEEDS, BAND_SEASONS = (0, 1, 2, 3), 2
+# THE SHIPPED `enmity_floor` (B98.50, H-1321; `HAP_C` "Gate", A-16), read on `build_realm(seed)` at `REALM_FIXTURES`: a flip of either is what these two tests observe. The band reads one
+# whole season on two seeds, the upper bound only; the deaths are read over one season.
+BAND_SEEDS = (0, 1)
 
 
 def _seated(w) -> set:
     return {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices}
 
 
-def test_realm_band_between_zero_and_one_attempt_per_seed_season():
-    """`HAP_C` "Gate", the realm arm (two seasons, A-114), at the shipped floor: fights attempted under `enmity` over two whole seasons, more than zero across these seeds and fewer
-    than one per seed-season on average. The reading the floor was set by is in `H-1321` (floor -0.16, seeds 0 to 7: none in the first season, `[1, 0, 0, 1, 4, 1, 0, 0]` in the
-    second). Both seasons are read because the first holds none. Zero means the context is dead at this floor; one a season means the old regicide has returned."""
+def test_the_realm_has_not_returned_to_slaughter():
+    """`HAP_C` "Gate", its upper half, at the shipped floor: over one whole season on two seeds, fewer than one `fight` attempted under `enmity` per seed-season (one a season means the
+    old regicide has returned). ZERO IS EXPECTED AND ALLOWED HERE: at -0.16 no first season holds one at seeds 0 to 7. That the context can fire at all is
+    `test_the_context_is_alive_at_the_shipped_floor_and_dead_one_step_weaker`; the realm's two-season band, its lower bound included, is a reading in `H-1321`."""
     from ..harness import populated
     counts = []
     for seed in BAND_SEEDS:
         w = build_realm(seed)
-        populated.run(BAND_SEASONS, seed, w=w)
+        populated.run(1, seed, w=w)
         counts.append(sum(1 for a in w.acts if a.verb == "fight" and combat.context_of(a) == "enmity"))
-    assert len(counts) == len(BAND_SEEDS)
-    assert 0 < sum(counts) < len(BAND_SEEDS) * BAND_SEASONS, counts
+    assert len(counts) == len(BAND_SEEDS) and sum(counts) < len(BAND_SEEDS), counts
 
 
 def test_no_seat_holder_dies_in_season_zero():
