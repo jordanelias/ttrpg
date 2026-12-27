@@ -29,6 +29,7 @@ from modules.mass_battle import armyrecord as A
 from modules.mass_battle.config import MIN_ARMY_TROOPS
 from modules.mass_battle.troop_types import recruitment as R
 import pytest
+from engine.season.tests._before_walls import before_the_walls  # noqa: F401 -- a march from before the town's people held its walls (v19 TOWN WALLS)
 from engine.season.tests._march_road import comes_up
 
 pytestmark = pytest.mark.flat_fold
@@ -188,6 +189,7 @@ def test_a_move_cannot_seat_a_person_at_a_territory():
     assert "travel.blocked" in to_terr and not world_q.standing_at(w, up, CROWN), to_terr
 
 
+@pytest.mark.usefixtures("before_the_walls")
 def test_an_army_parked_at_a_territory_can_march_on():
     w = build_realm(0, fixtures=armyless_fixtures())
     kinds = _fold(w, Act(id="m1", actor=ACTOR, verb="march", payload={"subject": UNDEFENDED}, via=SEAT))
@@ -207,6 +209,7 @@ def test_a_territory_field_is_not_a_walled_assault():
 
 
 # ------------------------------------------------------------------------------------------------ M8: the ration
+@pytest.mark.usefixtures("before_the_walls")
 def test_an_army_is_provisioned_by_the_cohorts_it_drew_from(monkeypatch):
     w = build_realm(0, fixtures=armyless_fixtures())
     w.fixtures = w.fixtures.sweep("field_provisioning", True)
@@ -223,6 +226,7 @@ def test_an_army_is_provisioned_by_the_cohorts_it_drew_from(monkeypatch):
 
 
 # ----------------------------------------------------------------------------------- M2 again: who bleeds, at home
+@pytest.mark.usefixtures("before_the_walls")
 def test_a_lost_army_costs_the_cohorts_at_home_their_bodies():
     """The people an army drew from bleed, wherever they live, and only they. A Crown army of spearmen takes the field
     against a Hafenmark levy raised from its ten cohorts and commanded by a member standing in the territory.
