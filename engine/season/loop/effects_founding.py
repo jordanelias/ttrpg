@@ -17,7 +17,7 @@ from ..data.requires import Observation
 from ..data.rosters import RUNG_KINDS, SITE_KINDS
 from ..queries.world_q import PRICED_STEM, made_id, may_ruin, works_target   # B12c.19: `made_id` is `queries/world_q.py`'s, the one owner of the made thing's id (`works_unmade` reads it too)
 from ..state.carriers import Rung, Site, Tenure
-from ..state.gate import NO_CHANGE, Change, Subject
+from ..state.gate import Change, Subject
 from ..state.ids import H
 from ..state.world import rung_kind_ascends
 from ..trace_log import TRACE
@@ -51,7 +51,7 @@ def _works_named(w: "World", a: "Act") -> tuple:
 
 def _cost(w: "World", rec, plan: str, res: "Resolution | None", verb: str, *, carries: bool):
     """v9 IN-28 (`H-166` limit 1), DRAWN SINCE B12c.21 (`14_VERBS_MATERIAL_C` §3 (e)) -- `(the rung that pays, {matter kind:
-    (consumed, carried)}, the band it was priced at)` for a works of `plan`, or `None` with the reason TRACEd when it cannot be
+    (consumed, carried)}, the band it was priced at)` for a works of `plan`, or `(why, reads)` with the reason TRACEd when it cannot be
     paid. `found`'s and `build`'s one reading of the price, so the two verbs cannot come to disagree about what a plan costs.
 
     THE PAYER IS THE WORKS' RUNG, `Record.rung` -- where the works is kept, and where a `transfer`
@@ -88,7 +88,7 @@ def _cost(w: "World", rec, plan: str, res: "Resolution | None", verb: str, *, ca
     band = None if res is None else res.degree
     why, owed, reads = None, None, ()
     if not price:
-        why = f"no `works_cost` row prices a {plan!r}, so nobody can pay for one"
+        why = f"nothing prices a {plan}, so nobody can pay for one"
     elif payer is None:
         why = f"the works' rung {rec.rung!r} is no rung, so nothing can pay its price"
     elif any(not whole_amount(n) for n in price.values()):
@@ -107,7 +107,7 @@ def _cost(w: "World", rec, plan: str, res: "Resolution | None", verb: str, *, ca
             band = _FAILURE
             owed = _outlay(w, verb, band, price, carries)
         if owed is None:
-            why = f"`works_outlay` names no share of a {verb} at band {band!r}, or no whole per-mille one"
+            why = f"no share is set for this outcome of a {verb}"
         else:
             short = {k: c + r for k, (c, r) in sorted(owed.items()) if held.get(k, 0) < c + r}
             if short:
@@ -186,7 +186,7 @@ def _eff_found(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         keeps only its own preconditions (well-formed operands, the maker's standing, strict
         ascent). The refusal for a full rung is `19c`'s `migrate`'s.
 
-    DECLINES (`NO_CHANGE` -> `found.refused`), each a clause the grammar cannot spell: the subject is
+    DECLINES (`short_of` -> `found.refused`), each a clause the grammar cannot spell: the subject is
     no works or its `at` is no rung (`_works_named`); the plan is not a `rung_kinds` member (a works
     to build a Site is `build`'s); the works has already founded (`made_id`'s id is taken); and the
     plan does not strictly ascend into `at` -- declined HERE, on `_eff_move`'s precedent, because
@@ -207,7 +207,7 @@ def _eff_found(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     pairs a verb declares), so the edge's pair is checked for class, step and partition."""
     rec, plan, parent = _works_named(w, a)
     if rec is None or plan not in RUNG_KINDS:
-        return short_of(a, "no works that plans a place")
+        return short_of(a, "no works that plans a place at a rung that stands")
     rid = made_id(rec, plan)
     if rid in w.rungs:
         return short_of(a, "this works has already founded its place")
@@ -289,7 +289,7 @@ def _eff_build(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     rung it stands at (`queries/world_q.py::hold_force(w, site.rung)`) -- a dwelling built in a
     founded hearth is its founder's. Nothing is minted here for it.
 
-    DECLINES (`NO_CHANGE` -> `build.refused`): the subject is no works or its `at` is no rung
+    DECLINES (`short_of` -> `build.refused`): the subject is no works or its `at` is no rung
     (`_works_named`, `found`'s one reading); the plan is not a `site_kinds` member (a works to found
     a Rung is `found`'s); the works has already built (`made_id`'s id is taken); the plan has no
     price or its rung cannot pay it (`_cost`). ⚠ `site_kinds` CARRIES `body`, WHICH ITS OWN NOTE SAYS
@@ -300,7 +300,7 @@ def _eff_build(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     G4 -- WHAT IT NAMES: THE SITE, whole, earning `site.built`; it always moves (absent -> present)."""
     rec, plan, rung = _works_named(w, a)
     if rec is None or plan not in SITE_KINDS:
-        return short_of(a, "no works that plans a building")
+        return short_of(a, "no works that plans a building at a rung that stands")
     sid = made_id(rec, plan)
     if sid in w.sites:
         return short_of(a, "this works has already built")
@@ -346,7 +346,7 @@ def _eff_raze(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # ED-IN-0306 phase 4: a territory is marched on and occupied now, and still not razed (`raze_target_kinds`, `may_ruin`'s own first test). B21b.06 (CP-T09-04 (a)): nobody holds the place -> declined,
     # whatever `occupying_faction`'s `unheld` default is (`may_ruin` reads the holder arm only for a held place).
     if not may_ruin(w, a.via, rid):
-        return short_of(a, "no town there that this seat holds with soldiers to raze it")
+        return short_of(a, "no town there that this seat may raze")
     band = _SUCCESS if res is None else res.degree
     share = (w.fixtures.get("raze_sack_share") or {}).get(band)
     src = w.rungs[rid]

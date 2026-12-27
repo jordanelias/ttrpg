@@ -87,7 +87,6 @@ from ..decision.choose import TERM_NAMES, _payload_of
 from ..decision.options import seat_of
 from ..decision.sheet import account, chronicle, creation_sheet, development_space, offer, situation, take_ranked
 from ..gaps import Forbidden
-from ..loop.deliberate import _closed_by_refusal, _spent_opportunity
 from ..loop.driver import SeasonDriver, _refusals, resolvable_verbs
 from ..loop.effects_migration import TURNED_BACK
 from ..loop.witness import LETTER_LAPSED
@@ -470,7 +469,8 @@ def _outcome(a: Any, e: Any) -> Optional[dict]:
     o = {"act": a.id, "event": e.id, "kind": e.kind, "degree": e.degree, "refused": turns_away and e.degree is None}   # a refusal kind AT a band is a contest he made and lost (`loop/driver.py`)
     if o["refused"] and e.observed:     # v19 REFUSALS (D9): what was short: the last read, which decided (`loop/resolve.py::_names_clause`). A person's own no reads nothing: its kind says it
         r = e.observed[-1]
-        o["short"] = (r.subject, r.predicate, None if r.value is UNKNOWN else r.value)
+        # a last read that held is not what was short: the effect found nothing it could change and gave no reason of its own
+        o["short"] = (r.subject, "clause:nothing it could change", False) if r.value is True else (r.subject, r.predicate, None if r.value is UNKNOWN else r.value)
     if put_off(a.payload):
         o.update(refused=False, put_off=True)
     elif not o["refused"] and a.form in LETTERS:
@@ -604,7 +604,7 @@ def fold_page(w: Any, off: Any) -> dict:
 def last_word(p: Any, s: Sent) -> Any:
     """The newest claim in his ledger that is word of what he sent: of the paper it made, of what the one he wrote to has said of the matter since, or that it found its reader dead.
     That its paper ran out is word only where there is no other. `None` where he has heard nothing. Never the truth, only what has reached him."""
-    since = [c for c in p.ledger if (c.when, c.lap) >= s.when and (c.doer != p.id or c.teller is not None) and c.predicate != SEEN_PREDICATE and not c.predicate.startswith("content:")]
+    since = [c for c in p.ledger if (c.when, c.lap) >= s.when and c.doer != p.id and c.predicate != SEEN_PREDICATE and not c.predicate.startswith("content:")]
     of_it = [c for c in since if (s.paper is not None and c.subject == s.paper) or (c.teller is not None and c.teller == s.to and c.subject == s.subject)
              or (c.predicate == LETTER_LAPSED and c.subject == s.to)]
     return max(of_it, key=lambda c: (c.predicate != RAN_OUT, c.when, c.lap), default=None)
@@ -765,9 +765,8 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
         needs = 'one JSON line `{"pick": [row index, ...]}` per deliberation'
         told = sent_claims.setdefault(pid, set())
         news = tuple(r for r in account(seen[0], (), sheet.view, w.fixtures) if r.claim.id not in told)      # his claims as faded at this tick
-        # v19 REFUSALS: the rows he has done well this season, or was turned away from with no news since: the sets the computed chooser drops a second attempt by
-        done, closed = d._realised.get(pid) or set(), _closed_by_refusal(p, d._refused.get(pid))
-        spent = [i for i, r in enumerate(off.rows) if _spent_opportunity(r.candidate.verb, _payload_of(r.candidate), seat_of(p, r.candidate), done, closed)]
+        # v19 REFUSALS: the rows he has done well this season, or was turned away from with no news since: the chooser's own test of a second attempt (`Allowance.done`)
+        spent = [i for i, r in enumerate(off.rows) if sheet.budget.done(r.candidate.verb, _payload_of(r.candidate), seat_of(p, r.candidate))]
         reply = ask({**deliberation_message(count[0], w, sheet, verbs, seen), "stretch": stretch, "spent": spent, "why": wire(why), "calendar": wire(calendar_rows(p, kept)),
                      "sent": wire(sent_rows(p, kept)), "kept": mine, "fates": wire(fates(kept)), "page": fold_page(w, off),
                      "account": wire(news), "sheet": wire(creation_sheet((w.persons[pid],))[0])}, needs)
