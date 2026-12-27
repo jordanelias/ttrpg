@@ -3363,31 +3363,15 @@ def members(w: World, faction: str) -> list[str]:
     return sorted(t.subject for t in edges_to(w, "commit", faction) if t.live and t.subject in w.persons)
 
 
-ADMISSION_MOOD = "OUGHT"   # the mood an admission Proposition is uttered in -- `commit`'s own cause-shape (`boot/realm.py`'s creeds)
 
 
-def admission_stands(w: World, person: str, faction: str) -> bool:
-    """DOES AN ADMISSION OF `person` INTO `faction` STAND? (B21.63, `16_PESSIMIST_FA_B` edit 3, R-02.) An admission is a Proposition of mood
-    `OUGHT` whose `subject` is the joiner and whose `value` is the faction Proposition's id, `commit`ted to (live) by a member who may admit
-    (`gate.may_admit`: the faction's head seat or a confer-granting seat of it, or any member where it has none). It is `covenant`'s shape --
-    two commits make it in force -- with no new carrier: `utter` makes the Proposition, `commit` is the admitting member's yes, and releasing
-    the commit withdraws it. `person` and the admitter may be one man only if he may admit himself (a head seat's holder joining his own
-    faction needs no one: he is already a member)."""
-    return any(q.mood == ADMISSION_MOOD and q.subject == person and q.value == faction
-               and any(t.live and may_admit(w, t.subject, faction) for t in edges_to(w, "commit", q.id))
-               for q in w.propositions.values())
-
-
-def admitted_to(w: World, person: str, prop: str) -> bool:
-    """MAY `person`'S `commit` TO `prop` STAND AS A JOINING? (B21.63, `16_PESSIMIST_FA_B` edit 3; `admitted`, the `requires` stem.) A
-    membership is a unilateral sentence nowhere: it is an offer the faction answers. TRUE when
-      * `prop` is no rostered faction Proposition (`FACTION_BY_PROP`) -- a cause, a creed of nobody's, any other `commit` is not a joining; or
-      * `prop` is a rostered faction with no live member -- the first to join founds it (a faction nobody belongs to has nobody to answer); or
-      * `person` is already a live member of it -- a re-commit is no joining; or
-      * an admission stands (`admission_stands`) AND `person` belongs to no rostered faction incompatible with it
-        (`data/rosters.py::factions_compatible`: two different factions are incompatible unless `rosters.yaml: factions.compatible_with`
-        pairs them) -- a man leaves one faction by his own `release` before an admission into another serves.
-    Leaving stays the member's own `release` (AX-1); nothing here ends an edge."""
+def admitted_to(w: World, person: str, prop: str, to: Optional[str] = None) -> bool:
+    """MAY `person`'S `commit` TO `prop` STAND AS A JOINING? (B21.63 rebuilt at v19 JOINING, decision C2; `admitted`, the `requires` stem, and `_eff_commit`.) TRUE when
+      * `prop` is no rostered faction Proposition -- any other `commit` is not a joining; or
+      * it has no live member -- the first to join founds it; or `person` is already one -- a re-commit is no joining; or
+      * `person` is an individual who holds no seat of another faction, and somebody who may admit (`gate.may_admit`) stands where they do: `to` when the act
+        names one, anybody when it does not (the precondition, which reads no payload).
+    What the admitter SAYS is the meeting's (`decision/choose.py::answer_request`): a no is never folded. A pledge to another house ends with the joining (`_eff_commit`)."""
     TRACE.query("admitted_to", "resolver")
     name = FACTION_BY_PROP.get(prop)
     if name is None:
@@ -3395,10 +3379,11 @@ def admitted_to(w: World, person: str, prop: str) -> bool:
     live = members(w, prop)
     if not live or person in live:
         return True
-    if not admission_stands(w, person, prop):
+    p = w.persons.get(person)
+    if p is None or p.is_cohort or any(seat_faction(w, t.object) not in (None, prop) for t in p.tenures if t.kind == "hold" and t.live):
         return False
-    return all(factions_compatible(name, FACTION_BY_PROP[other]) for other in FACTION_BY_PROP
-               if other != prop and person in members(w, other))
+    askable = (to,) if to is not None else w.persons
+    return any(x != person and stand_together(w, person, x) and may_admit(w, x, prop) for x in askable)
 
 
 def marching(p: Person) -> Optional[Act]:
@@ -7662,12 +7647,6 @@ def propositions_heard(w: World, p: Person) -> tuple:
     (B43.08) gives every SEATED person the claims naming each rostered faction's Proposition, so for him it names the creeds at build."""
     heard = ledger_names([c for c in p.ledger if c.doer != p.id])
     out = {o for o in heard if w.class_of(o) == "Proposition"}
-    # B21.63 (`16_PESSIMIST_FA_B` edit 3): AN ADMISSION HE HAS HEARD OF -- an `OUGHT` naming him and a faction, which stands
-    # (`admission_stands`) -- carries the faction's Proposition into his question too, so a joiner so told forms `commit` on the faction
-    # (the admission is the occasion; `commit`'s `admitted` cell is the fold's answer). Nothing is added for a person no admission names.
-    out |= {q.value for q in (w.propositions.get(o) for o in out)
-            if q is not None and q.mood == ADMISSION_MOOD and q.subject == p.id and q.value in FACTION_BY_PROP
-            and admission_stands(w, p.id, q.value)}
     return tuple(sorted(out))
 
 

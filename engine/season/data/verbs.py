@@ -208,6 +208,8 @@ class VerbRow:
     # `loop/resolve.py::_admits`). The loader admits it only on a row whose counterparty a known
     # person fills (`known_person_operands`), the only rows the fan reaches.
     counterparty_may_be_self: bool = False
+    #: v19 JOINING: the row's `counterparty:` is named only by some of its acts (`commit`: whom a joiner asks), so an act naming none is no missing second party.
+    counterparty_optional: bool = False
     # IN-10 (a) (H-203, DECISION 2026-10-13): MUST A CLASSED REFERENT BE ONE THE PERSON WAS TOLD OF?
     # `False` (every row but one): the row forms on every referent its class partition yields -- for
     # `confer`, the vacancies `world_q.vacancies` stamps, which no ledger names. `True` (`oblige`):
@@ -335,7 +337,7 @@ class VerbRow:
         """IS `other`, ON THIS ROW'S COUNTERPARTY OPERAND, NO SECOND PARTY? Nobody (`None`) always;
         the actor himself unless the row declares `counterparty_may_be_self`. The one owner of the
         test `opening_set` (person-side) and `loop/resolve.py::_admits` (the fold) both ask."""
-        return other is None or (other == actor and not self.counterparty_may_be_self)
+        return (other is None and not self.counterparty_optional) or (other == actor and not self.counterparty_may_be_self)
 
     def opponent_operand(self) -> str:
         """THE PAYLOAD OPERAND AN ACT OF THIS ROW CONTESTS AGAINST: its `counterparty:` when the row names one, else
@@ -1130,6 +1132,7 @@ def _load_verb_table() -> dict:
                       requires_decline_note=str(r.get("requires_decline_note") or "").strip(),
                       referent_class=str(r.get("referent_class") or "").strip(),
                       counterparty_may_be_self=r.get("counterparty_may_be_self", False),
+                      counterparty_optional=r.get("counterparty_optional", False),
                       referent_named=r.get("referent_named", False),
                       subject_may_be_self=r.get("subject_may_be_self", False),
                       admits_unsaid=r.get("admits_unsaid", False),
@@ -1168,7 +1171,7 @@ def _load_verb_table() -> dict:
         # hole is there). The name must still be a `requires_operands` member, so a typo is refused
         # rather than silently making a verb unformable. A TYPED row keeps the stricter rule: a
         # counterparty its own cell does not bind is a typo, not a declaration.
-        if row.counterparty and (
+        if row.counterparty and not row.counterparty_optional and (     # v19 JOINING: an optional one is carried by the acts that name it
                 row.counterparty not in REQUIRES_OPERANDS if row.requires_typed is None
                 else row.counterparty not in row.requires_typed.operands()):
             raise SystemExit(

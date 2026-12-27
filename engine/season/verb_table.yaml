@@ -310,6 +310,9 @@ verbs:
     stratum:     "social"
     eligibility: ["own"]
     beneficiary: "actor"
+    counterparty: "to"
+    counterparty_optional: true
+    counterparty_note: "v19 JOINING (decision C2): joining a house is asked of somebody who may admit (`state/gate.py::may_admit`), so the joining names them in `to` and the meeting and its yes or no carry their consent; any other `commit` names nobody."
     difficulty:  "plain"
     difficulty_note: "B28.08 (S1-D §4): `plain`, PLUS the obstacle's `violated` term (OBS member 14; `seam/wrappers/sigma.py::_violated_of`, read for a row `rosters.yaml: pledge_sourced` names): how far the Proposition's predicate, read as a deed kind, leans against his own pursuits -- the more the word given goes against what he holds, the harder to give it -- weighed at `unwelcome_step` (one step for the terms of a paper and the terms of a pledge, the same lean). `cross_pressure` (OBS member 15, `Fixtures.cross_pressure_step` x his live commits to Propositions contrary to this one) is a member of the roster and counts NOTHING: no reader of contrary Propositions exists (`BLOCKED: a carrier is owed -- SC: the test that two Propositions are contrary`, DEP-NOCARRIER), and none is invented here."
     capability:  "none"
@@ -333,6 +336,7 @@ verbs:
     emits:       ["commitment.made", "peace.accepted"]
     emits_on_refusal:
       write:       ["commitment.refused"]
+      counterparty: ["commitment.refused"]
       draw:        ["commitment.failed"]
       sequence:    ["commitment.refused"]
     draw_note:   "B28.08 (S1-D §4; A-81): the `draw` clause's Event reports a LOST DRAW -- he could not give his word -- not a refusal, so it writes nothing (no edge opens) and WITNESS deposits it to those present AND to the person the Proposition's `value` names where he is present (`rosters.yaml: pledge_sourced`, `loop/witness.py`: the asker learns he was refused). [ASSUMPTION: the kind -- S1-D names `commitment.refused`; that kind is this row's precondition and `write` refusal, and B07.10's rule is that a task row's refusal kind carries no band (`tests/test_task_draw.py`'s `banded_refusals`), so a lost draw takes the task rows' own `<verb>.failed` (`carry.failed`, `forgive.failed`). revert: `commitment.refused` here.]"

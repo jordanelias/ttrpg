@@ -56,7 +56,7 @@ from ..queries.person_q import containing_rung_of      # moved to person_q at th
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, peace_letters, belief_contradicts, belief_denies, channel_remove,
     _absent_since, _sightings, absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, heard_dead, held_against, holds_kept, known_persons, ledger_names, ledger_range,
-    SEATS_OF_FACTION, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
+    SEATS_OF_FACTION, believed_holder, holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named, charge_offence, is_news,
     _judgement_factor, _judgement_rows,
@@ -2358,7 +2358,12 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
     fan = row.known_person_operands()
     if not fan:
         ops = _operands(p, row, q, subject, fx, {}, seat)
-        return [] if ops is None else [ops]
+        if ops is None:
+            return []
+        # v19 JOINING: a pledge to a house he is not in is asked of somebody who may admit: one bag per admitter he knows, none where the asking would have to fail.
+        if row.counterparty_optional and subject in FACTION_BY_PROP and not any(t.kind == "commit" and t.live and t.object == subject for t in p.tenures):
+            return [{**ops, row.counterparty: who} for who in _admitters(p, subject, fx)]
+        return [ops]
     # B11 lane A (the duel chain's fourth link, [ASSUMPTION; medium; Jordan to correct; revert: drop this branch]):
     # A ROW ABOUT A DOCUMENT (`referent_class: Record`) WHOSE SUBJECT HE HAS READ, AND WHOSE KIND ANSWERS EVERY FAN
     # OPERAND (`rosters.yaml: record_sourced_operands`, `_content_answer`), takes them from the document, not one bag
@@ -2427,6 +2432,23 @@ def _person_bags(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixture
         TRACE.note(f"{row.verb!r} needs {list(fan)} from a person {p.id} knows, and they know "
                    f"nobody; NO Candidate is formed (T4)", "§F1/H-94")
     return out
+
+
+def _admitters(p: Person, prop: str, fx: "Fixtures") -> tuple:
+    """WHOM `p` MAY ASK TO BE TAKEN INTO `prop` (v19 JOINING): the person-side reading of `state/gate.py::may_admit`, off their own ledger and the roster -- who they know to hold its
+    head seat or a seat of it that names people to posts; in a faction with neither, anybody they know to be of it. A crowd cannot join, and nobody holding a post of another faction
+    asks (they lay it down first). `()` then, and no Candidate forms."""
+    name = FACTION_BY_PROP[prop]
+    if p.is_cohort or office_factions(p) - {name}:
+        return ()
+    head = HEAD_SEAT.get(name)
+    seats = tuple(s for s in SEATS_OF_FACTION.get(name, ()) if s == head or "confer" in (SEAT_ROW_BY_ID[s].get("remit_acts") or ()))
+    if seats:
+        named = SeatHolders(p.ledger)
+        found = tuple(dict.fromkeys(h for s in seats for h in (*named[s], believed_holder(p, s)) if h is not None))
+    else:
+        found = tuple(x for x in known_persons(p.ledger, p.id) if faction_named(p.ledger, x) == prop)
+    return tuple(x for x in found if x != p.id)
 
 
 def _operands(p: Person, row: "VerbRow", q: "Question", subject, fx: "Fixtures",

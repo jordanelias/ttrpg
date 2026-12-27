@@ -24,7 +24,7 @@ from ..loop.driver import mint_token
 from ..loop.sides import seat_named_by, sides_of
 from .. import manifest
 from ..seam.wrappers import sigma
-from ..state.carriers import Act, Claim, Office
+from ..state.carriers import Tenure, Act, Claim, Office
 from ._seat_at_success import seat_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from .test_g3_not_yours import _gov_world, _hold
 
@@ -177,68 +177,32 @@ def _do(w, d, actor, verb, payload, aid):
         return [e.kind for e in d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))]
 
 
-def _admission(w, d, who, joiner, tag):
-    """`who` utters an `OUGHT` naming `joiner` and the Restoration Movement, then commits to it -- the admission, as a member makes it."""
-    said = [e.kind for e in _held_utter(w, d, Act(id=f"elig_{tag}", actor=who, verb="utter", payload={"mood": "OUGHT", "subject": joiner, "value": RESTORATION}))]   # B25.06
-    return said + _do(w, d, who, "commit", {"subject": f"prop:elig_{tag}"}, f"elig_{tag}_c")
+def _beside(w, who, other):
+    """Put `who` where `other` stands (a meeting needs one settlement), by hand."""
+    at = next(t for t in w.persons[other].tenures if t.kind == "contain" and t.live).object
+    for t in w.persons[who].tenures:
+        if t.kind == "contain" and t.live:
+            t.until = w.tick
+    w.persons[who].tenures.append(Tenure(f"t_beside_{who}", who, at, "contain", w.tick))
+    w.discard_caches()
 
 
-def test_non_member_commit_refused_without_admission():
-    """G3: the King's `commit` to the Restoration Movement with no admission is refused (`commitment.refused`); a rank-and-file member's
-    admission does not stand (an admission is an `OUGHT` naming him and the faction, `commit`ted to by a member WHO MAY ADMIT: the head seat's
-    holder or a seat that confers), the leader's does: `commitment.made`. The default is incompatible: a man who still belongs to Valorsmark
-    is refused whatever stands, and is admitted once he leaves (his own `release`). CONTROL: a member's re-commit and a `commit` to a
-    Proposition that is no faction's are unchanged."""
+def test_non_member_commit_is_a_joining_asked_of_somebody_who_may_admit():
+    """v19 JOINING (B21.63's admission sentence deleted): the King's `commit` to the Restoration Movement naming nobody, or a rank-and-file member, is refused
+    (`commitment.refused`); naming an admitter who stands with him it lands, and his pledge to Valorsmark ends with it. CONTROL: a member's re-commit is unchanged."""
     w = build_realm(0)
     d = SeasonDriver(w)
     king = next(p for p in w.persons if any(t.kind == "hold" and t.live and t.object == "off_king" for t in w.persons[p].tenures))
     ours = world_q.members(w, RESTORATION)
     admitter = next(p for p in ours if gate.may_admit(w, p, RESTORATION))
     rank_and_file = next(p for p in ours if not gate.may_admit(w, p, RESTORATION))
-    liege = next(p for p in world_q.members(w, "fac_valorsmark") if p != king and p not in ours)   # a Valorsmark man who joins no faction else
-    assert king not in ours and {king, liege} <= set(world_q.members(w, "fac_valorsmark")), "fixture"
-
-    def joins(who):
-        return who in world_q.members(w, RESTORATION)
-
-    # the King leaves Valorsmark by his own release, so the default pair no longer stands between him and the Movement
-    assert "commitment.ended" in _do(w, d, king, "release", {"subject": "fac_valorsmark"}, "elig_leave")
-    assert _do(w, d, king, "commit", {"subject": RESTORATION}, "elig_join_bare") == ["commitment.refused"] and not joins(king)
-    assert _admission(w, d, rank_and_file, king, "weak") == ["proposition.uttered", "commitment.made"]
-    assert not world_q.admission_stands(w, king, RESTORATION), "a rank-and-file member's admission stood"
-    assert _do(w, d, king, "commit", {"subject": RESTORATION}, "elig_join_weak") == ["commitment.refused"] and not joins(king)
-    assert _admission(w, d, admitter, king, "strong") == ["proposition.uttered", "commitment.made"]
-    assert _do(w, d, king, "commit", {"subject": RESTORATION}, "elig_join") == ["commitment.made"] and joins(king), "the admitted man was refused"
-    # a standing admission serves nobody who still belongs to an incompatible faction
-    assert _admission(w, d, admitter, liege, "liege") == ["proposition.uttered", "commitment.made"]
-    assert world_q.admission_stands(w, liege, RESTORATION), "the admission did not stand"
-    assert _do(w, d, liege, "commit", {"subject": RESTORATION}, "elig_join_incompat") == ["commitment.refused"] and not joins(liege)
-    assert "commitment.ended" in _do(w, d, liege, "release", {"subject": "fac_valorsmark"}, "elig_leave_liege")
-    assert _do(w, d, liege, "commit", {"subject": RESTORATION}, "elig_join_liege") == ["commitment.made"] and joins(liege)
-    # CONTROL: a member's re-commit is no joining, and a `commit` to a Proposition no faction owns is asked of nobody
-    assert _do(w, d, admitter, "commit", {"subject": RESTORATION}, "elig_recommit") == ["commitment.refused"] and joins(admitter), "BONDS/2: a second live word changes nothing"
-    assert _do(w, d, king, "commit", {"subject": "prop:elig_weak"}, "elig_plain") == ["commitment.made"], \
-        "a commit to a non-faction Proposition was asked an admission"
-
-
-def test_a_heard_standing_admission_carries_the_faction_into_the_named_mans_question():
-    """B21.63's `propositions_heard` admission block: the Movement's admitter utters and commits to an admission naming the King (it
-    stands). The King, once a claim naming that admission is in his ledger (told it by another: `doer` is not his), has the Movement's
-    Proposition among what he has heard of; before he hears it he has not, and a second man told the same admission, which names not him,
-    does not either. Delete the block and the first assertion after the telling reads red (run once at the B21 close, not kept)."""
-    w = build_realm(0)
-    d = SeasonDriver(w)
-    king = next(p for p in w.persons if any(t.kind == "hold" and t.live and t.object == "off_king" for t in w.persons[p].tenures))
-    ours = world_q.members(w, RESTORATION)
-    admitter = next(p for p in ours if gate.may_admit(w, p, RESTORATION))
-    other = next(p for p in world_q.members(w, "fac_valorsmark") if p != king and p not in ours)
-    assert _admission(w, d, admitter, king, "heard") == ["proposition.uttered", "commitment.made"]
-    assert world_q.admission_stands(w, king, RESTORATION), "fixture: the admission does not stand"
-    news = set(w._creed_news)                       # B43.08: unhear the creeds the build told every seated person (`seed_creed_news`), so the telling is the only hearing
-    for who in (king, other):
-        w.persons[who].ledger[:] = [c for c in w.persons[who].ledger if c.id not in news]
-        assert RESTORATION not in world_q.propositions_heard(w, w.persons[who]), "fixture: the faction was heard before the telling"
-        w.persons[who].ledger.append(Claim(f"c_told_{who}", who, "prop:elig_heard", "proposition.uttered", True, w.tick, "told", 80, "own"))
-    assert RESTORATION in world_q.propositions_heard(w, w.persons[king]), "the named man heard a standing admission and not its faction"
-    assert "prop:elig_heard" in world_q.propositions_heard(w, w.persons[other])     # he heard the admission itself ...
-    assert RESTORATION not in world_q.propositions_heard(w, w.persons[other]), "an admission naming another carried its faction"
+    for t in w.persons[king].tenures:                   # he lays his crown down first: a post of another house asks for nothing
+        if t.kind == "hold" and t.live and t.object in w.offices:
+            t.until = w.tick
+    _beside(w, king, admitter)
+    _beside(w, rank_and_file, admitter)
+    assert king not in ours and king in world_q.members(w, "fac_valorsmark"), "fixture"
+    assert _do(w, d, king, "commit", {"subject": RESTORATION, "to": rank_and_file}, "join_weak") == ["commitment.refused"]
+    assert "commitment.made" in _do(w, d, king, "commit", {"subject": RESTORATION, "to": admitter}, "join_ok")
+    assert king in world_q.members(w, RESTORATION) and king not in world_q.members(w, "fac_valorsmark")
+    assert _do(w, d, admitter, "commit", {"subject": RESTORATION}, "recommit") == ["commitment.refused"], "a second live word changes nothing"

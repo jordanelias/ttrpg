@@ -40,6 +40,8 @@ from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, D
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
 from ..queries.person_q import ABOUT_KEYS, addressed_to, addressees_of, argued_pursuits, attributed_deeds, charge_offence, consequence_pursuits, dispute_grounds, grievance_fade, held_cites, listed_wrong, lossy_copy, peace_letters
+from ..data.rosters import factions_compatible      # v19 JOINING
+from ..queries.world_q import admitted_to, members      # v19 JOINING: the one reading of a joining, asked again where the act names its admitter
 from ..queries.world_q import (
     covenant_asks,
     _warrant_custody_seat,
@@ -2214,15 +2216,21 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     # A MEMBERSHIP RENEWED IS NOT RE-GRADED (v19 AGREEMENTS): a word given again on a house's creed keeps the band of the word it replaces, so renewing moves neither who heads the house
     # (`world_q.head` takes the last graded word) nor the member's weight in it.
     renewed = older and is_faction_proposition(prop_id, w.propositions[prop_id])
+    # v19 JOINING: THE ADMITTER THE ACT NAMES MUST BE ONE (the precondition reads no payload), and joining ends a pledge to any house this one is not compatible with.
+    joined = not older and prop_id in FACTION_BY_PROP and members(w, prop_id)
+    if joined and not admitted_to(w, a.actor, prop_id, a.payload.get("to")):
+        return NO_CHANGE
+    left = [t for t in w.persons[a.actor].tenures if t.kind == "commit" and t.live and t.object in FACTION_BY_PROP and t.object != prop_id
+            and not factions_compatible(FACTION_BY_PROP[prop_id], FACTION_BY_PROP[t.object])] if joined else []
     nt = _commit_edge(w, a.actor, prop_id, a.id, older[-1].degree if renewed else None if res is None else res.degree)
 
     # HIS WORD GIVEN AGAIN, TO A COVENANT DRAFTED SINCE HE LAST GAVE IT (`world_q.covenant_asks`; the older word is no answer to it): the new edge takes the older one's place in one
     # write, so he holds one live word and has broken none. [ASSUMPTION; medium; Jordan to correct; revert: `if older: return NO_CHANGE`.]
     def give() -> None:
-        for t in older:
+        for t in (*older, *left):
             t.until = w.tick
         w.add_tenure(nt)
-    return Change((*(Subject.edge(t, "commitment.made") for t in older), Subject.edge(nt, "commitment.made")), give)
+    return Change((*(Subject.edge(t, "commitment.made") for t in (*older, *left)), Subject.edge(nt, "commitment.made")), give)
 
 
 @effect_for("tie")
