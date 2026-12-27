@@ -12151,12 +12151,12 @@ class Trouble(NamedTuple):
 
 
 def troubles(w: World, strands: Optional[tuple] = None) -> list:
-    """`_read_troubles`, with its LAST answer kept while the world has not moved: no write, no Event, no tie added or removed, the same season.
+    """`_read_troubles`, with its LAST answer kept while the world has not moved: no write, no Event, no tie added, removed or edited, the same season.
     Held as `state/containment.py::_view` holds the tie view: in the barrier's cache (so `discard_caches` drops it, and a world edited by hand
     must be discarded), checked against a stamp, read and never built inside a parallel map. A caller that hands its own `strands` is read afresh."""
     if strands is not None:
         return _read_troubles(w, strands)
-    stamp = (w.tick, len(w.log), len(w.writes), w.tenure_extent())
+    stamp = (w.tick, len(w.log), len(w.writes), w.tenure_extent(), sum(t._v for t in w.tenures))     # `_v`: a tie edited in place counts
     kept = (w.barrier_cache_get("troubles") or []) if w.in_parallel_map else w.cache_at_barrier("troubles", list)
     if kept and kept[0] == stamp:
         return list(kept[1])
