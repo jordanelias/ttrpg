@@ -50,3 +50,31 @@ def test_a_joining_is_asked_of_somebody_who_may_admit_and_ends_the_old_pledge():
     assert "commitment.made" in kinds, kinds
     mine = {t.object for t in w.persons[who].tenures if t.kind == "commit" and t.live and t.object.startswith("fac_")}
     assert mine == {GUILDS}, (before, mine)
+
+
+def test_an_empty_seat_filled_with_someone_of_the_place_raises_them():
+    """C4: the refusal of a `confer` on someone not yet there calls them into being, at the seat's place, a friend of whoever raised them; then the same `confer` seats them."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    king = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_king")
+    seat = next(o for o in sorted(w.offices) if o.startswith("off_") and w.offices[o].conferral == "appointed" and world_q.may_fill(w, king, "off_king", w.offices[o]))
+    w.step = Step.MATTER
+    for t in w.tenures:
+        if t.kind == "hold" and t.object == seat and t.live:
+            t.until = w.tick
+    w.discard_caches()
+    newcomer = f"p_of_{seat}"
+    act = lambda n: Act(id=f"raise{n}", actor=king, verb="confer", via="off_king", payload={"subject": seat, "to": newcomer})
+    fold = lambda a: (setattr(w, "step", Step.RESOLVE), setattr(w, "frozen", False),
+                      d.resolve(mint_token(w, WriteClass.ACTS), [a], contest_max_depth=w.fixtures.get("contest_max_depth")))[-1]
+    out = fold(act(0))
+    assert "person.demanded" in [e.kind for e in out], [e.kind for e in out]
+    w.log.extend(out)
+    d.census(mint_token(w, WriteClass.MATTER))
+    p = w.persons[newcomer]
+    assert not p.is_cohort and p.stance[0][0] == king, p.stance
+    for n in range(1, 12):
+        kinds = [e.kind for e in fold(act(n))]
+        if kinds != ["appointment.resisted"]:
+            break
+    assert "tenure.opened" in kinds, kinds

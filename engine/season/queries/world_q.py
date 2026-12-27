@@ -54,7 +54,7 @@ from ..data.rosters import (
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
     remove_distance, require_member, require_mortal_cause,
     roster, roster_map, CONSENT_RUNG_KINDS, OCCASION_ANSWERS, COVERT_KINDS,
-    task_share,
+    task_share, NEWCOMER_PREFIX,
 )
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, SittingEvent, clock_fold  # B21d.02/.03: the one fold, and the two Events as they read one
@@ -1921,7 +1921,12 @@ def demanded_person(w: World, a) -> Optional[str]:
     CENSUS after, so a death folded earlier in the same RESOLVE pass would be invisible to the first
     and visible to the second (unreachable today: `dispatch` is a binding decision and resolves
     before the contested physical acts that kill)."""
-    s = binding_from_act(a).get("subject")
+    b = binding_from_act(a)
+    s = b.get("subject")
+    if a.verb == "confer":      # v19 JOINING (C4): or "someone of the place", raised to an empty seat by whoever may fill it
+        off, s = w.offices.get(s), b.get("to")
+        if off is None or s != f"{NEWCOMER_PREFIX}{off.id}" or hold_force(w, off.id) is not None or not may_fill(w, a.actor, a.via, off):
+            return None
     return s if isinstance(s, str) and s and not ever_named(w, s) else None
 
 

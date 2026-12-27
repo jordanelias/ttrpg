@@ -11717,6 +11717,9 @@
             "own"
           ],
           "beneficiary": "actor",
+          "counterparty": "to",
+          "counterparty_optional": true,
+          "counterparty_note": "v19 JOINING (decision C2): joining a house is asked of somebody who may admit (`state/gate.py::may_admit`), so the joining names them in `to` and the meeting and its yes or no carry their consent; any other `commit` names nobody.",
           "difficulty": "plain",
           "difficulty_note": "B28.08 (S1-D \u00a74): `plain`, PLUS the obstacle's `violated` term (OBS member 14; `seam/wrappers/sigma.py::_violated_of`, read for a row `rosters.yaml: pledge_sourced` names): how far the Proposition's predicate, read as a deed kind, leans against his own pursuits -- the more the word given goes against what he holds, the harder to give it -- weighed at `unwelcome_step` (one step for the terms of a paper and the terms of a pledge, the same lean). `cross_pressure` (OBS member 15, `Fixtures.cross_pressure_step` x his live commits to Propositions contrary to this one) is a member of the roster and counts NOTHING: no reader of contrary Propositions exists (`BLOCKED: a carrier is owed -- SC: the test that two Propositions are contrary`, DEP-NOCARRIER), and none is invented here.",
           "capability": "none",
@@ -11754,6 +11757,9 @@
           ],
           "emits_on_refusal": {
             "write": [
+              "commitment.refused"
+            ],
+            "counterparty": [
               "commitment.refused"
             ],
             "draw": [
@@ -11974,7 +11980,8 @@
               "confer.bad_term"
             ],
             "conferee": [
-              "confer.bad_conferee"
+              "confer.bad_conferee",
+              "person.demanded"
             ],
             "banned": [
               "confer.banned"

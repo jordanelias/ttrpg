@@ -816,6 +816,7 @@ DEFAULT_FIXTURES = Fixtures(
     # v19 SUCCESSION: THE AGE OF MAJORITY, in years. Under it a child with a living regent claims no seat, and the regent's claim runs to that day
     # (`state/gate.py::regency_ends`). [ASSUMPTION; Jordan to correct]
     majority_years=16,                 # [JUSTIFIED: workplans/valoria_workplan_v19_part9.md, the age of majority drafted at 16 for Jordan to correct]
+    newcomers_max=94,                  # [JUSTIFIED: evidence/2026-12-27-v19-basis/decisions/decisions_c.md section 4, A-44's "about 94 generated persons"]
     # R04.c2d B37.01 (`HAP_A` edit 5): THE SPELL OF ILLNESS' FIXTURES. Durations are in seasons (the year is `rosters.yaml: seasons_of_year`). All four are inert while both rates above are 0, so each lands at
     # its "proposed when on" value; B37.10 re-sets them from its two-season calibration.
     # [ASSUMPTION; medium; Jordan to correct; revert: the value in the row's `default:`]

@@ -15,8 +15,11 @@ INDIVIDUATION IS A REFUSAL"*): a `dispatch` naming an id the world does not hold
 
 from __future__ import annotations
 
+from typing import Optional
+
 from ..data import cast
 from ..data.matrix import Step
+from ..data.rosters import NEWCOMER_PREFIX
 from ..queries import world_q
 from ..state.attribution import causing_act
 from ..state.carriers import Person, Rung, Tenure, generated_attributes
@@ -92,6 +95,12 @@ def census(self, token: Token) -> None:
         # not its actor), so the person is individuated where the order was given, on the
         # day it was given (v17 M.C); a place razed since is none, and the demand individuates nobody (below).
         at = world_q.event_place(w, e)
+        raiser = None
+        if pid.startswith(NEWCOMER_PREFIX):     # v19 JOINING: someone of the seat's own place, while the cast has room for them
+            seat = w.offices.get(pid[len(NEWCOMER_PREFIX):])
+            if sum(1 for x in w.persons if x.startswith(NEWCOMER_PREFIX)) >= w.fixtures.get("newcomers_max"):
+                continue
+            at, raiser = (seat.rung if seat is not None and seat.rung in w.rungs and rung_kind_ascends("person", w.rungs[seat.rung].kind) else at), a.actor
         if at not in w.rungs:
             TRACE.note(f"{e.id} demanded {pid!r} at no place; individuated nobody "
                        "(F.30: a Person with no `contain` edge is nowhere)")
@@ -119,13 +128,13 @@ def census(self, token: Token) -> None:
                        "person; individuated nobody")
             continue
         w.write("exists", token,
-                lambda pid=pid, at=at: _individuate(w, pid, at),
+                lambda pid=pid, at=at, raiser=raiser: _individuate(w, pid, at, raiser),
                 record_kind="Person", fieldname="exists", driver="Event",
                 emits="person.individuated", subject=pid, causes=[e.id])
     TRACE.step("CENSUS", "leave")
 
 
-def _individuate(w, pid: str, at: str) -> None:
+def _individuate(w, pid: str, at: str, raiser: Optional[str] = None) -> None:
     # `born`: a person minted now is `age_at_build` old NOW (v9 IN-34); the bare default would be
     # `-age_at_build`, i.e. that old at tick 0, and so older by every season the realm has run.
     # `attributes`: the sheet is drawn by the build's own owner (B01a.02), passed to the constructor and not
@@ -134,8 +143,14 @@ def _individuate(w, pid: str, at: str) -> None:
     # `heritage` is so set here as well as at build (`04` §B writes "at world build only"): a constructor argument, as `attributes` is.
     heritage = _heritage_at(w, at)
     name = pid if heritage is None else _name_of(w.world_seed, pid, heritage)
+    taken, n = {p.name for p in w.persons.values()}, 0
+    while name in taken and heritage is not None and n < 8:      # no two of one full name, while the lists can tell them apart
+        n += 1
+        name = _name_of(w.world_seed, f"{pid}#{n}", heritage)
     w.persons[pid] = Person(pid, name, heritage=heritage, born=w.tick - w.fixtures.get("age_at_build"),
                             attributes=generated_attributes(w.world_seed, pid,
                                                             w.fixtures.get("generated_attribute_range")))
     w.rungs[pid] = Rung(pid, "person")
     w.add_tenure(Tenure(f"t_{pid}_in", pid, at, "contain", w.tick))
+    if raiser is not None:      # a patron: they think well of whoever raised them [ASSUMPTION; Jordan to correct: one stance row at the grudge's weight]
+        w.persons[pid].stance = [(raiser, 1.0, w.fixtures.get("field_grudge_weight"))]

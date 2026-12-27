@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 628,
-    "uncited": 506,
+    "total": 629,
+    "uncited": 507,
     "of_which_assumption_grade": 7
   },
-  "count": 628,
+  "count": 629,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 65,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 331,
+    "engine.season.settings": 332,
     "engine.season.realm": 11
   },
   "params": [
@@ -4085,6 +4085,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "[JUSTIFIED: workplans/valoria_workplan_v19_part9.md, the age of majority drafted at 16 for Jordan to correct]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.newcomers_max",
+      "name": "newcomers_max",
+      "value": 94,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: evidence/2026-12-27-v19-basis/decisions/decisions_c.md section 4, A-44's \"about 94 generated persons\"]",
       "citation": null,
       "citation_grade": null
     },

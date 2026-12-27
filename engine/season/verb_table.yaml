@@ -455,7 +455,7 @@ verbs:
       office:             ["confer.no_office"]
       basis:              ["confer.no_basis"]
       term:               ["confer.bad_term"]
-      conferee:           ["confer.bad_conferee"]
+      conferee:           ["confer.bad_conferee", "person.demanded"]
       banned:             ["confer.banned"]
       purview:            ["confer.unauthorized"]
       nomination:         ["confer.refused"]
