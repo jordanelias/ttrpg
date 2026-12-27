@@ -9,6 +9,10 @@ lanes:
   season_loop:
     base: 3853
     warrants:
+      - batch: v19 DRAW (2026-12-27)
+        added: 1
+        behaviour: >-
+          a card is drawn before its place, so one that fits one office falls as often as one that fits every harbour, and none falls outside the realm
       - batch: v19 WORDS (2026-12-27)
         added: 3
         behaviour: >-
