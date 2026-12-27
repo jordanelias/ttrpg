@@ -173,8 +173,8 @@ def test_decision_spread_counts_equal_through_hook_and_wrapper():
             scenes = real(p, v, s, ask_budget)
             q = getattr(v, "question", None)
             if q is not None:
-                # THE CHOOSER'S OWN SETTLED SET (`make_ranker`'s chain), not the raw opening set: `settle_efforts` swaps a contested candidate for a higher-effort variant, and the hook is handed
-                # that set. The wrapper used to re-score the raw set and agreed only while no variant decided a deliberation (the premise was already false at 36908b69d: 95 of 305 sets differed).
+                # THE CHOOSER'S OWN CHAIN (`make_ranker`'s), up to the effort step: `settle_efforts` swaps a contested candidate for a higher-effort variant, and `attribute_top` takes that step itself.
+                # It is taken once: a second pass prices each variant against the raised scores of the others, and can raise one the chooser left alone.
                 odds, fx = getattr(v, "odds", None), w.fixtures
                 cands = [c for c in opening_set(p, v, q, fx) if c.verb in foldable]
                 memo = CH.deliberation_memo(p, fx)
