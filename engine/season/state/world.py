@@ -1546,7 +1546,7 @@ class World:
               matured_term: Optional[str] = None,
               observed: tuple = (),
               spec: Any = None,
-              stopped: frozenset = frozenset()) -> Any:
+              stopped: frozenset = frozenset(), taken: frozenset = frozenset()) -> Any:
         """`G4`. A WRITE IS HANDED EITHER A CLOSURE (`apply`) OR A `Change` (`change`), NEVER BOTH.
 
         A `Change` is the fold's: the subjects an effect writes, named before it runs, and the
@@ -1792,7 +1792,7 @@ class World:
                     # caller claims neither set; the store's before-and-after is the evidence.
                     born = frozenset().union(*(set(store) - was_ids for was_ids, (_, store)
                                                in zip(existed, self._entity_stores())))
-                    refused = refuse_unauthored(self, changes, actor, via, gone, born, stopped=stopped)
+                    refused = refuse_unauthored(self, changes, actor, via, gone, born, stopped=stopped, taken=taken)
                     if refused:
                         # THE REFUSAL IS ONLY HONEST IF THE EDGE IS AS IT WAS: the store goes back
                         # first, the trace records a refused write, and the mint window SHUTS -- a

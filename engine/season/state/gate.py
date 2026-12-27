@@ -253,6 +253,9 @@ WARRANT = "warrant"
 # (`is_sworn_to`: a live oath, not an imposed sentence). Not a warrant: an oath grants no `dispatch` (A-97 dropped the
 # oath arm of `may_warrant`), so this basis reaches the one detain the Failure admits and nothing more.
 DETENTION = "detention"
+# `field_capture` (WOUNDS, decision A2 rule 3) -- an OPENING of a `detain` on a seat, owned by a person the march's own field took (`taken`, the write's
+# caller's): who was beaten and failed to get away is the effect's reading of the fight it wrote, as `stopped` is the access draw's.
+FIELD_CAPTURE = "field_capture"
 # [ASSUMPTION; medium; Jordan to correct; revert: name another remit act here, or drop the grant
 # conjunct from `may_warrant`]: `dispatch` is the act whose grant licenses a warrant. K-52 names it,
 # and a seat holds a remit act iff its row names it (`engine/season/offices.yaml`), so the posts that
@@ -1578,7 +1581,7 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
                        born: frozenset = frozenset(),
                        rehomed: frozenset = frozenset(),
                        revoked: frozenset = frozenset(),
-                       stopped: frozenset = frozenset()) -> Optional[str]:
+                       stopped: frozenset = frozenset(), taken: frozenset = frozenset()) -> Optional[str]:
     """F3's JUDGMENT FOR ONE CHANGED TENURE: the name of the basis that admits it, or `None`.
 
     `t` is the Tenure as it stands after the write; `was` is a detached copy of it from before, or
@@ -1702,6 +1705,8 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
                   `WARRANT_ACT`, whose purview reaches where the prisoner is. v9 SC-03a, K-52;
                   AUTHORITY-BOUND on `via`, reading Tenures and `state/` readers only. Its producer
                   is `arrest` (v9 IN-12 step 5).
+      `field_capture` an OPENING of a `detain` on any seat, and the presence moved (`contain`), owned by a person in `taken` -- the march's own field took them (`loop/effects_combat.py::
+                  _eff_march`, handed down on its `Change`). WOUNDS.
       `detention` an OPENING of a `detain` whose OBJECT is `via` (a seat), owned by a person in `stopped`,
                   by an actor sworn to `via` (`is_sworn_to`). B37.12 (A-96/A-97); asked AFTER `warrant`,
                   so a write `warrant` admits keeps its name. Its producer is `capture` on the formed
@@ -1895,6 +1900,8 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     # B37.12 (`HAP_C` edit 8, A-96/A-97): THE DETENTION. An OPENED `detain` on the seat exercised, owned by a man whose
     # access draw this encounter ended in a Failure (`stopped`, the caller's), by a man sworn to that seat. After
     # `warrant`, so a write `warrant` admits keeps its name; an oath alone never reaches `warrant` (A-97).
+    if (t.kind == "contain" and (opened or closed) and owner in taken) or (opened and t.kind == DETAIN_KIND and t.subject in taken and t.object in w.offices):
+        return FIELD_CAPTURE
     if (opened and t.kind == DETAIN_KIND and t.subject in stopped and via is not None and t.object == via
             and t.object in w.offices and is_sworn_to(w, actor, via)):
         return DETENTION
@@ -1967,7 +1974,7 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
 
 def refuse_unauthored(w: "World", changes: list, actor: Optional[str], via: Optional[str],
                       gone: frozenset, born: frozenset = frozenset(), *,
-                      stopped: frozenset = frozenset()) -> list:
+                      stopped: frozenset = frozenset(), taken: frozenset = frozenset()) -> list:
     """Every `(t, was)` in `changes` that NO basis admits, as `(t, was)` pairs -- `[]` admits all.
     `born` is passed through to every judgment, for `founding`; `stopped` likewise, for `detention` (B37.12).
 
@@ -2005,7 +2012,7 @@ def refuse_unauthored(w: "World", changes: list, actor: Optional[str], via: Opti
     c_shut = Counter(was.subject for (t, was), closed in zip(changes, closes)
                      if closed and was.kind == "contain")
     rehomed = frozenset(s for s, n in c_open.items() if n == 1 and c_shut[s] >= 1)
-    bases = [tenure_write_basis(w, t, was, actor, via, gone, born=born, rehomed=rehomed, stopped=stopped)
+    bases = [tenure_write_basis(w, t, was, actor, via, gone, born=born, rehomed=rehomed, stopped=stopped, taken=taken)
              for t, was in changes]
     released = Counter(was.object for (t, was), basis, closed in zip(changes, bases, closes)
                        if closed and basis == T_M and was.kind == "hold")
@@ -2022,7 +2029,7 @@ def refuse_unauthored(w: "World", changes: list, actor: Optional[str], via: Opti
         if basis is None and (+released or +revoked):
             basis = tenure_write_basis(w, t, was, actor, via, gone, frozenset(+released),
                                        born=born, rehomed=rehomed, revoked=frozenset(+revoked),
-                                       stopped=stopped)
+                                       stopped=stopped, taken=taken)
             if basis == HANDOVER:
                 released[t.object] -= 1
             elif basis == T_O:          # only the ban arm can answer `T-o` on a second pass
@@ -2080,7 +2087,7 @@ def not_yours(refused: list, actor: Optional[str], via: Optional[str], record_ki
               f"`detain` opened on a seat, for a person the exercised seat's purview reaches, by "
               f"a holder granted `{WARRANT_ACT}`), {DETENTION} (a `detain` opened on the "
               f"exercised seat, for a person this encounter's access draw stopped, by a man sworn "
-              f"to that seat), {SEIZURE} (another person's `hold` on a "
+              f"to that seat), {FIELD_CAPTURE} (a `detain` opened on a seat, for a person this march's field took), {SEIZURE} (another person's `hold` on a "
               f"Record or a Rung closed, by a holder granted `{SEIZURE_ACT}` whose exercised "
               f"seat's purview reaches the object's place), {MUSTER} (another person's "
               f"`contain` re-homed, by a holder granted `{MUSTER_ACT}`, for a member of the "
@@ -2297,6 +2304,8 @@ class Change:
     # B27.34: THE EVENTS THE WRITE WAS OCCASIONED BY, beyond the act and its scene's occasion -- ids the log already holds, which the fold appends to the success Events' `causes`
     # (`loop/resolve.py::_fold`). `()` for every effect that cites none, so those Events are byte-identical. The gate does not read it.
     causes: tuple = ()
+    # WOUNDS: the persons a lost field took, whose `detain` edges this Change opens: `field_capture`'s licence, handed to the gate as `stopped` is.
+    taken: frozenset = frozenset()
 
     def __post_init__(self) -> None:
         # H-141: `_fold` reads an EMPTY `earned` set as "every declared kind", so one named subject

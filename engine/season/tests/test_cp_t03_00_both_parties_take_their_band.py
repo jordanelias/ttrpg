@@ -256,6 +256,8 @@ def test_march_control_the_shipped_arm_publishes_one_receipt_list_on_every_kind(
             t.until = w.tick
     w.add_tenure(Tenure("t_cp300_037_moved", "p_npc_037", "b_s_002_cottage", "contain", w.tick))
     assert w.fixtures.get("field_casualty_model") == "scaled_by_degree", "the shipped arm moved"
+    for pid in world_q.mustered(w, "set_s_036", CHURCH):
+        w.persons[pid].weight = 2            # WOUNDS: crowds; a person of name may be taken, which names a custody edge on its own kind
     res = Resolution("Won", {"parties": {"claimants": world_q.mustered(w, "set_s_014", CROWN),
                                          "subject_members": world_q.mustered(w, "set_s_036", CHURCH)},
                              "result": field_outcome(1.0, 0.5, defender_out=True)})

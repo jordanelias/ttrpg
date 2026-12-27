@@ -4777,20 +4777,20 @@
         "duel_terms": {
           "source": "CP-T03-09 (`-08` AM-C-03; home `proposals/2026-10-23-subsystem-completion/` T03 \u00a72): the terms a verb's fight is fought under.",
           "cite": "AM-C-03",
-          "note": "WHICH TERMS A VERB'S SCENE IS FOUGHT UNDER -- `verb: term`. TWO ENTRIES: `capture: yield`, the fight ends when a party has yielded and the loser is taken into a seat's custody rather than killed (`loop/effects_combat.py`), and, since v11 CR-87, `accept: blood` (below). A verb NOT named here fights under the engine's lethal terms (`PersonalCombatInput.terms`' default, the string `'death'`), so `fight` is unchanged. READ BY `seam/wrappers/combat.py::combat_input`, which fills `PersonalCombatInput.terms` from it -- the ONE path a term reaches the fight by (PC-10b extends this roster and adds no second path). \u26a0 THE CLOSED SET OF TERMS IS THE ENGINE'S (`modules/combat/wrapper.py::DUEL_TERMS`), NOT THIS FILE'S: `engine/season/data` may not import the module, so the loader (`data/verbs.py::DUEL_TERMS_BY_VERB`) refuses a verb the table lacks or a non-string, and `combat_input` refuses a value outside the engine's tuple, NAMING this roster, before the call -- a term is checked against that tuple and never re-declared here. [ASSUMPTION; medium; Jordan to correct; revert: drop this roster and `capture` fights to the death, which is `fight`.] \u26a0 AN ACT WHOSE `subject` IS A `challenge` Record (`accept`) is fought under that Record's `stakes` (`challenge_terms`), read by the same `combat_input` into the same `PersonalCombatInput.terms`; a challenge naming no stakes falls through to this roster's `accept` line. `accept: blood` (ED-IN-0336, RS-25: *\"a duel doesn't have to be lethal\"*): a duel whose challenge names no stakes (every computed `challenge`: it carries no payload) is fought to the first wound, not to the death -- through `duel_terms_of`'s fall-through, the same one path; a challenge that names its stakes is still fought under them. [ASSUMPTION; medium; Jordan to correct; revert: drop the `accept` line, and the duel is fought at `PersonalCombatInput.terms`' own `'death'` default.]",
+          "note": "WHICH TERMS A VERB'S SCENE IS FOUGHT UNDER -- `verb: term`. TWO ENTRIES: `capture: force` (stops as a yield, WOUNDS), the fight ends when a party has yielded and the loser is taken into a seat's custody rather than killed (`loop/effects_combat.py`), and, since v11 CR-87, `accept: blood` (below). A verb NOT named here fights under the engine's lethal terms (`PersonalCombatInput.terms`' default, the string `'death'`), so `fight` is unchanged. READ BY `seam/wrappers/combat.py::combat_input`, which fills `PersonalCombatInput.terms` from it -- the ONE path a term reaches the fight by (PC-10b extends this roster and adds no second path). \u26a0 THE CLOSED SET OF TERMS IS THE ENGINE'S (`modules/combat/wrapper.py::DUEL_TERMS`), NOT THIS FILE'S: `engine/season/data` may not import the module, so the loader (`data/verbs.py::DUEL_TERMS_BY_VERB`) refuses a verb the table lacks or a non-string, and `combat_input` refuses a value outside the engine's tuple, NAMING this roster, before the call -- a term is checked against that tuple and never re-declared here. [ASSUMPTION; medium; Jordan to correct; revert: drop this roster and `capture` fights to the death, which is `fight`.] \u26a0 AN ACT WHOSE `subject` IS A `challenge` Record (`accept`) is fought under that Record's `stakes` (`challenge_terms`), read by the same `combat_input` into the same `PersonalCombatInput.terms`; a challenge naming no stakes falls through to this roster's `accept` line. `accept: blood` (ED-IN-0336, RS-25: *\"a duel doesn't have to be lethal\"*): a duel whose challenge names no stakes (every computed `challenge`: it carries no payload) is fought to the first wound, not to the death -- through `duel_terms_of`'s fall-through, the same one path; a challenge that names its stakes is still fought under them. [ASSUMPTION; medium; Jordan to correct; revert: drop the `accept` line, and the duel is fought at `PersonalCombatInput.terms`' own `'death'` default.]",
           "values": {
-            "capture": "yield",
+            "capture": "force",
             "accept": "blood"
           }
         },
         "context_terms": {
           "source": "B15.08 (PHY_A A3, ED-IN-0337): the terms a `fight` is fought under, by the context of violence that formed it.",
           "cite": "ED-IN-0337",
-          "note": "WHICH TERMS A `fight` IS FOUGHT UNDER BY ITS CONTEXT -- `context: term`, `duel_terms`' shape. A CONTEXT IS A NAME OF ONE READER IN `decision/options.py::VIOLENCE_CONTEXT_READERS` (`violence_contexts`' closed set): `opening_set` records the context that admitted the subject on the Candidate's payload (`data/rosters.py::CONTEXT_KEY`), and `seam/wrappers/combat.py::combat_input` fills `PersonalCombatInput.terms` by ONE path: a challenge's `stakes`, else `duel_terms[verb]`, else THIS roster's line for the act's `context`, else the engine's lethal default (`death`). `war` is lethal; a `crime` or a `defence` fight ends when a party yields (a warrant is served, a blow is answered; neither is a licence to kill). `duel` has no line: it is no context of `fight`, a duel is `accept`'s. `enmity`, the own-motive context (A-16, B37.13), is lethal: a man who hates enough to attack of his own motive means to kill. REFUSED AT IMPORT: a key that is no context reader (`options.py`), a term that is not a non-empty string (`data/verbs.py`). REFUSED AT CALL TIME, AND ONLY WHERE THE ENGINE IS PRESENT: a term outside the engine's closed set (`seam/wrappers/combat.py::duel_terms_of`). [ASSUMPTION; medium; Jordan to correct; revert: drop this roster and every `fight` is lethal, as before B15.08.]",
+          "note": "WHICH TERMS A `fight` IS FOUGHT UNDER BY ITS CONTEXT -- `context: term`, `duel_terms`' shape. A CONTEXT IS A NAME OF ONE READER IN `decision/options.py::VIOLENCE_CONTEXT_READERS` (`violence_contexts`' closed set): `opening_set` records the context that admitted the subject on the Candidate's payload (`data/rosters.py::CONTEXT_KEY`), and `seam/wrappers/combat.py::combat_input` fills `PersonalCombatInput.terms` by ONE path: a challenge's `stakes`, else `duel_terms[verb]`, else THIS roster's line for the act's `context`, else the engine's lethal default (`death`). `war` is lethal; a `crime` or a `defence` fight is fought by `force`: it ends when a party yields, but nobody agreed to terms, so a person beaten to the ground in one may die, seldom (WOUNDS, decision C7; `seam/wrappers/combat.py::STOPS_AS`, obstacle `mortal_wound_ob[force]`). `capture`'s `duel_terms` line is the same. `duel` has no line: it is no context of `fight`, a duel is `accept`'s. `enmity`, the own-motive context (A-16, B37.13), is lethal: a man who hates enough to attack of his own motive means to kill. REFUSED AT IMPORT: a key that is no context reader (`options.py`), a term that is not a non-empty string (`data/verbs.py`). REFUSED AT CALL TIME, AND ONLY WHERE THE ENGINE IS PRESENT: a term outside the engine's closed set (`seam/wrappers/combat.py::duel_terms_of`). [ASSUMPTION; medium; Jordan to correct; revert: drop this roster and every `fight` is lethal, as before B15.08.]",
           "values": {
             "war": "death",
-            "crime": "yield",
-            "defence": "yield",
+            "crime": "force",
+            "defence": "force",
             "enmity": "death"
           }
         },
@@ -4817,6 +4817,7 @@
             "death",
             "yield",
             "blood",
+            "force",
             "spell"
           ]
         },
@@ -4849,7 +4850,7 @@
         "body_mark_models": {
           "source": "v11 CP-T03-07 (P32, a permanent injury mark). A fight can wound and every recovery heals to the scale, so no fight leaves a lasting mark; `Person.body_ceiling` is the bound a recovery heals toward.",
           "cite": "H-258",
-          "note": "WHETHER A FIGHT LEAVES A LASTING MARK. `deepest_gate` is the SHIPPED arm: a party who survives a fight at the engine's deepest gate short of felling (`wounds >= max_wounds` on his lifted tracker, both `wound_quantities` members) has his `body_ceiling` fall to one below the next `band_floors[\"body\"]` floor beneath it, so the marks are as many as the body has floors (`loop/effects_combat.py::marked_ceiling`). `none` is the CONTROL: no ceiling moves and every outcome is the pre-item tree's (the field itself is still a schema mover). `drawn` (B14.23, `U5b_PC_residue` section 7) is NOT shipped: the same survivor at his limit rolls once, on the one sampler, against the fixture `mark_ob` -- Failure lowers the ceiling twice, Partial once (as `deepest_gate` does), Success and better not at all -- and the mark is told as the Observation `marked`.",
+          "note": "WHETHER A FIGHT LEAVES A LASTING MARK. `deepest_gate` is the SHIPPED arm: a party who survives a fight at the engine's deepest gate short of felling (`wounds >= max_wounds` on his lifted tracker, both `wound_quantities` members) has his `body_ceiling` fall to one below the next `band_floors[\"body\"]` floor beneath it, so the marks are as many as the body has floors (`loop/effects_combat.py::marked_ceiling`). `none` is the CONTROL: no ceiling moves and every outcome is the pre-item tree's (the field itself is still a schema mover). `drawn` (B14.23, `U5b_PC_residue` section 7) is NOT shipped: the same survivor at his limit rolls once, on the one sampler, against the fixture `mark_ob` -- Failure and Partial lower the ceiling once (as `deepest_gate` does), Success and better not at all -- and the mark is told as the Observation `marked`.",
           "values": [
             "deepest_gate",
             "none",
@@ -7091,6 +7092,43 @@
             "migrate"
           ]
         },
+        "bed_verbs": {
+          "source": "WOUNDS (workplan v19; decision A2): near death you keep to your bed -- no travel, march, fight or duel; callers, letters and orders go on.",
+          "note": "THE VERBS, BESIDE `journey_verbs`, A NAMED PERSON UNDER THE LOWEST BODY BAND IS NOT OFFERED; neither they nor a prisoner is offered these (`decision/options.py`), nor does either one that was chosen before (`loop/resolve.py::_survives`).",
+          "values": [
+            "march",
+            "fight",
+            "capture",
+            "accept",
+            "challenge"
+          ]
+        },
+        "sickbed_verbs": {
+          "source": "WOUNDS (workplan v19; decision A2, 'near death you keep to your bed'): what takes a body.",
+          "note": "BESIDE `bed_verbs` AND `journey_verbs`, WHAT A NAMED PERSON NEAR DEATH DOES NOT DO (a prisoner is not bound by this list): going and looking, taking by hand, work of the body and nursing. Everything a sick person does from a bed is left: speaking to who comes, writing, deciding, giving orders, making peace, pleading, naming an heir. [ASSUMPTION; Jordan to correct]",
+          "values": [
+            "surveil",
+            "train",
+            "examine",
+            "survey",
+            "research",
+            "thread_read",
+            "seize",
+            "seize_place",
+            "arrest",
+            "interrogate",
+            "sabotage",
+            "raze",
+            "riot",
+            "work",
+            "craft",
+            "build",
+            "restore",
+            "tend",
+            "destroy_record",
+            "carry"
+          ]
+        },
         "said_slants": {
           "source": "v9 IN-18 `G3` (telling workplan \u00a75, `ED-IN-0282`): *\"slant -- the strongly valenced older claim is told under `valence`, the newer neutral one at control\"*.",
           "note": "THE ARMS OF `Fixtures.said_slant` (`H-196`), read by `queries/person_q.py::said_of`. `newest` is the pre-G3 pick -- the newest non-`seen` claim about the subject, then the most confident -- the CONTROL, shipped. `valence` first narrows the teller's claims about the subject to those THEY judge most strongly (the largest `|deed_valence|` by their own pursuits) and picks among those by the same comparator; with no valenced claim it is `newest` exactly. `unshared` (v12 B11.09, `08_FI_02` edit 2) never passes on the transport's own kinds -- the teller's claims whose predicate a `tell` or a `lie` row emits (on success or on refusal) are dropped from the pool -- and so retells what the room did not see for itself. `unshared_first` is `unshared` that then picks, by the same comparator, within the first non-empty tier of its `prefers:`, and a `seen` claim remains the last resort as at every arm. THE TWO KEYS ARE DATA, PER ARM, under `arms:` (read by `queries/person_q.py::_load_slant_arms`, refused at import): `excludes_kinds_of` names VERBS of `verb_table.yaml` (a name the table lacks refuses, as `lie_verbs` does; the excluded predicates are those rows' `emits` and `emits_on_refusal`, derived, never spelt) and `prefers` is an ordered list of tiers, each one `person_q.py::_SLANT_TIERS` reads (told: a claim with a chain; inferred: `source == \"inferred\"`; deed: `is_deed`; quantity: a claim on a stem of `data/verbs.py: QUANTITY_STEMS`, so an existence reading is not one; other: anything else).",
@@ -8070,6 +8108,7 @@
               "travel.ordered",
               "war.declared",
               "person.captured",
+              "person.taken",
               "place.surrendered",
               "order.marshaled",
               "siege.pressed",
@@ -8250,6 +8289,7 @@
             ],
             "Detainee": [
               "person.captured",
+              "person.taken",
               "arrest.made",
               "matter.determined"
             ],
@@ -8289,6 +8329,7 @@
             ],
             "Restrained": [
               "person.captured",
+              "person.taken",
               "arrest.made",
               "matter.determined"
             ],
@@ -9521,6 +9562,7 @@
               "convene": -0.4,
               "found": -0.3,
               "march": -0.5,
+              "deed:person.taken": 0.0,
               "declare": -0.5,
               "conspire": 0.4,
               "deed:plot.declined": 0.0,
@@ -9644,6 +9686,7 @@
               "open_case": 0.3,
               "requisition": -0.3,
               "march": -0.4,
+              "deed:person.taken": 0.0,
               "declare": -0.5,
               "conspire": -0.5,
               "deed:plot.declined": 0.0,
@@ -9837,6 +9880,7 @@
               "build": -0.2,
               "found": -0.3,
               "march": -0.4,
+              "deed:person.taken": 0.0,
               "declare": -0.4,
               "conspire": null,
               "retain": null,
@@ -9922,6 +9966,7 @@
               "forgive": -0.3,
               "deed:forgive.failed": 0.0,
               "march": 0.4,
+              "deed:person.taken": 0.0,
               "declare": 0.3,
               "conspire": 0.5,
               "deed:plot.declined": 0.0,
@@ -14046,6 +14091,8 @@
             "Lost": [
               "Person.body",
               "Person.stance",
+              "Tenure.until",
+              "Tenure.since",
               "Rung.stores",
               "Rung.stores",
               "Record.subject_matter"
@@ -14075,12 +14122,14 @@
               "field.won",
               "army.arrived",
               "person.died",
-              "tenure.closed"
+              "tenure.closed",
+              "person.taken"
             ],
             "Lost": [
               "field.lost",
               "person.died",
-              "tenure.closed"
+              "tenure.closed",
+              "person.taken"
             ],
             "Unopposed": [
               "field.unopposed",

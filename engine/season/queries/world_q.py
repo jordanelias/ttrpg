@@ -134,7 +134,7 @@ from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOUR
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
-from ..state.carriers import Act, Claim, Person, Proposition, Question, Said, Site, Tenure, Underway, in_custody, put_off, subject_of
+from ..state.carriers import Act, Claim, Person, Proposition, Question, Said, Site, Tenure, Underway, confined, in_custody, put_off, subject_of
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,
 # which may not import this module. These names are the same function objects as `state/containment`'s.
@@ -2822,7 +2822,7 @@ def _guard_posts(w: World, rung_id: str, besides: Optional[str] = None) -> dict:
     out: dict = {}
     for s in seats:
         for t in sworn_to(w, s):
-            if t.sworn and t.subject in here:          # `Tenure.sworn`: a guard is a sworn man; a sentence is none, nor (B28.03) an obedience to the seat's writ
+            if t.sworn and t.subject in here and not held_in_place(w, t.subject):          # `Tenure.sworn`: a guard is a sworn man; a sentence is none, nor (B28.03) an obedience to the seat's writ
                 out.setdefault(t.subject, s)
     return out
 
@@ -3021,6 +3021,12 @@ def residence_of(w: World) -> dict:
             _refuse_two_residences(t.subject, out[t.subject], t.object)
         out[t.subject] = t.object
     return out
+
+
+def held_in_place(w: World, pid: Optional[str]) -> bool:
+    """WOUNDS: `carriers.confined` asked by id -- can this person leave where they are? One question for custody and the sick bed."""
+    p = w.persons.get(pid) if pid is not None else None
+    return p is not None and confined(p, w.fixtures.get("band_floors")["body"])
 
 
 def restrained(w: World, person: Optional[str], kind: str, at: Optional[str] = None) -> bool:
@@ -3582,7 +3588,7 @@ def mustered(w: World, rung_id: str, faction: str) -> list[str]:
     TRACE.query("mustered", "resolver")
     here = _subtree(w, rung_id)
     inside = set(members(w, faction))
-    return sorted(p for p in _present_in(w, here) if p in inside and not restrained(w, p, DETAIN_KIND))
+    return sorted(p for p in _present_in(w, here) if p in inside and not held_in_place(w, p))
 
 
 @kept_while_reading
@@ -3598,7 +3604,7 @@ def seat_people_at(w: World, via: str, rid: str) -> list[str]:
     faction = seat_faction(w, via)
     people = mustered(w, rid, faction) if faction else []
     sworn = [t.subject for t in sworn_to(w, via) if t.sworn and t.subject in w.persons    # `Tenure.sworn`: an IMPOSED oblige (a sentence) is no oath, nor (B28.03) an obedience to the seat's writ
-             and not restrained(w, t.subject, DETAIN_KIND)]                               # B22.35: a man in custody musters nowhere, sworn or a member
+             and not held_in_place(w, t.subject)]                                                  # B22.35: a man in custody musters nowhere, sworn or a member (WOUNDS: nor one near death)
     if sworn:
         present = set(_present_in(w, _subtree(w, rid)))
         people += [p for p in dict.fromkeys(sworn) if p in present and p not in people]
@@ -3910,7 +3916,7 @@ def standing_at(w: World, rung_id: str, faction: str) -> list:
     TRACE.query("standing_at", "resolver")
     inside = set(members(w, faction))
     return sorted(t.subject for t in edges_to(w, "contain", rung_id)
-                  if t.live and t.subject in inside and not restrained(w, t.subject, DETAIN_KIND))
+                  if t.live and t.subject in inside and not held_in_place(w, t.subject))
 
 
 def raisable_by(w: World, cohort_id: str, faction: str) -> bool:
@@ -5169,7 +5175,7 @@ def at_work(w: World, p: Person) -> Optional[Underway]:
     """v17 M.D8: the long work or the watch `p` is in the middle of, while it still holds him: until he is taken into custody, or no longer stands where it held him (carried off, or the
     place is gone), or the Site he works at is gone. `None`: nothing holds him. A paper worked from that is gone is found on the last day, when the act is folded and refused."""
     u = p.under_way
-    if u is None or u.place is None or in_custody(p.tenures) or place_of(w, p.id) != u.place:
+    if u is None or u.place is None or confined(p, w.fixtures.get("band_floors")["body"]) or place_of(w, p.id) != u.place:
         return None
     if u.until == NO_END:               # M.D7: A SIEGE stands while somebody of another faction holds the place; its commander lifts it by going elsewhere, or by beginning something that holds him
         holder = holder_faction_of(w, subject_of(u.act)) if subject_of(u.act) in w.rungs else None
@@ -5207,7 +5213,7 @@ def _bound_for(w: World, p: Person, verb: str, payload: Any) -> Optional[str]:
     """v17 M.D1: where an act of `p`'s would take him: the place a journey names, or the one an order to him names that he would obey (`order_destination`); `None` for any other act."""
     named = payload if isinstance(payload, dict) else {}
     if verb in JOURNEY_VERBS:
-        return None if restrained(w, p.id, DETAIN_KIND) else named.get("to") or named.get("subject")
+        return None if held_in_place(w, p.id) else named.get("to") or named.get("subject")
     return ordered_to(w, p.id, named.get("subject")) if verb == "comply" else None
 
 
@@ -5215,7 +5221,7 @@ def ordered_to(w: World, pid: str, rid) -> Optional[str]:
     """v17 M.D1: where the order `rid` sends `pid` if he obeys it, `None` where it sends him nowhere: it names no place, it is not addressed to him, he is there, or he cannot go: in custody, a rung only an
     army is placed at, or one the §10 ladder will not seat him in. `loop/effects_migration.py::_eff_comply` sends him there."""
     dest = order_destination(w, rid)
-    if (dest is None or not addressed_to(w.records[rid].subject_matter, pid) or restrained(w, pid, DETAIN_KIND) or arrival_only(w, dest)
+    if (dest is None or not addressed_to(w.records[rid].subject_matter, pid) or held_in_place(w, pid) or arrival_only(w, dest)
             or dest == place_of(w, pid) or not w.contain_ascends(pid, dest)):
         return None
     return dest
@@ -5381,7 +5387,7 @@ def earliest_sitting(w: World, caller: str, venue: Optional[str], now: tuple, ca
     for pid in dict.fromkeys([caller, *called]):
         p = w.persons.get(pid)
         at = place_of(w, pid) if p is not None else None
-        if at is None or in_custody(p.tenures) or (pid != caller and (u := at_work(w, p)) is not None and not in_court(w, pid, venue)):
+        if at is None or in_custody(p.tenures) or (held_in_place(w, pid) and not in_court(w, pid, venue)) or (pid != caller and (u := at_work(w, p)) is not None and not in_court(w, pid, venue)):
             continue
         rides, goes = road_days(w, here, at, "rider"), 0 if in_court(w, pid, venue) else road_to_sitting(w, at, venue)[0]
         if rides is None or goes is None:
@@ -5406,6 +5412,7 @@ def courts_of(w: World, p: Person, now: Optional[tuple] = None) -> list[tuple]:
     called = [(did, d) for did, d in w.dates.items() if p.id in d.get("called", ()) and (d["due_at"], due_day(d)) >= now]
     if not called or in_custody(p.tenures):
         return out
+    called = [(did, d) for did, d in called if not held_in_place(w, p.id) or in_court(w, p.id, d["venue"])]       # WOUNDS: from their bed they attend only where they lie
     taken = set(booked_days(w).get(p.id, ()))
     heard = []
     for did, d in called:
@@ -6739,6 +6746,8 @@ def challenge_declined_by(w: World, rid: str) -> Optional[str]:
     rec = w.records.get(rid) if isinstance(rid, str) else None
     if rec is None or rec.kind != CHALLENGE_KIND or rec.subject_matter.get("force") == DEGREE_LABEL[Degree.FAILURE]:
         return None                                    # WAR/1: a call-out laughed off costs its refuser nothing
+    if any(held_in_place(w, who) and w.persons[who].hurt_at != w.tick for who in (rec.subject_matter.get(CHALLENGER_KEY), *addressees_of(rec.subject_matter))):
+        return None                                    # WOUNDS: nobody declines who cannot fight, or whose challenger cannot; a blow at this barrier came after the window
     if _call_out_void(w, rec):
         return None                                    # nobody declines a dead man: the chance to answer him went with him
     return _served_unanswered(w, rec, CHALLENGE_ANSWER_KINDS)
@@ -7047,15 +7056,17 @@ def _warrant_custody_seat(w: World, actor: str, prisoner: str, verb: str = "arre
 def _nearest_custody_seat(w: World, via: str, prisoner: str) -> Optional[str]:
     """WAR/5: THE NEAREST SEAT AT OR ABOVE THE EXERCISED SEAT `via` WHOSE HOLDER COULD CLOSE A CUSTODY OF `prisoner` (`_may_close_custody`): `via` itself,
     then the seats anchored on its rung and on each rung above (`containment.ancestry`), in id order at each; `None` where none can. `capture`'s custody,
-    and what a refusal before the fight asks."""
+    and what a refusal before the fight asks. WOUNDS (CRT-008): of the exercised seat's own faction first, else of one not at war with it."""
     if _may_close_custody(w, via, prisoner):
         return via
     seat = w.offices.get(via)
     if seat is None or seat.rung is None:
         return None
-    for rung in ancestry(w, seat.rung):
-        for oid in sorted(o for o, off in w.offices.items() if off.rung == rung):
-            if _may_close_custody(w, oid, prisoner):
+    own = seat_faction(w, via)
+    above = [oid for rung in ancestry(w, seat.rung) for oid in sorted(o for o, off in w.offices.items() if off.rung == rung)]
+    for allowed in (lambda f: f == own, lambda f: own is None or f is None or not at_war(w, own, f)):     # own faction first, never an enemy's court
+        for oid in above:
+            if allowed(seat_faction(w, oid)) and _may_close_custody(w, oid, prisoner):
                 return oid
     return None
 
@@ -8110,7 +8121,7 @@ def _replay_war_seat(w: World, rd: "_StrifeReading", p: Proposition) -> tuple:
             if holder not in {c.subject for c in e.changes}:
                 continue
             holder, captive = None, False
-        elif e.kind in (ARREST_KIND, DETENTION_ENDED_KIND, CAPTURED_KIND):
+        elif e.kind in (ARREST_KIND, DETENTION_ENDED_KIND, CAPTURED_KIND, TAKEN_KIND):
             if not any(c.subject in rd.tenures and rd.tenures[c.subject].kind == DETAIN_KIND and rd.tenures[c.subject].subject == holder for c in e.changes):
                 continue
             captive = e.kind != DETENTION_ENDED_KIND
@@ -11661,12 +11672,18 @@ def _own_moves(w: World, strand: Strand) -> frozenset:
         return moves
     start = strand.moves[0].index
     takings, openers = set(), restraint_openers(w)
-    for i, e in w.log.of_kinds((CAPTURED_KIND,)):
+    for i, e in w.log.of_kinds((CAPTURED_KIND, TAKEN_KIND)):
         if i < start:
             continue
         a = causing_act(w, e)
         held = {t.subject for t, opened in openers.values() if opened.id == e.id}
-        if a is not None and ((a.actor in mine and held & others) or (a.actor in others and held & mine)):
+        if e.kind == TAKEN_KIND:           # a field's: the captor is the seat that holds them, never the act's marcher
+            captors = {t.id: seat_faction(w, t.object) for t, opened in openers.values() if opened.id == e.id}
+            sides = [(mine, others), (others, mine)]
+            if any(t.subject in side and captors[t.id] in {faction_of(w, p) for p in other}
+                   for t, opened in openers.values() if opened.id == e.id for side, other in sides):
+                takings.add(e.id)
+        elif a is not None and ((a.actor in mine and held & others) or (a.actor in others and held & mine)):
             takings.add(e.id)
     return moves | takings
 
@@ -11761,6 +11778,7 @@ TENURE_OPENED = "tenure.opened"
 SEAT_OPENING_KINDS = (TENURE_OPENED, "succession.claimed")
 ARREST_KIND, DETENTION_ENDED_KIND = "arrest.made", "detention.ended"
 CAPTURED_KIND = "person.captured"
+TAKEN_KIND = "person.taken"        # WOUNDS: a prisoner of a lost field (`loop/effects_combat.py::TAKEN`)
 ERA_BUILT = "era@built"            # the id of the first era while it holds no move (every other id is an Event's)
 
 
@@ -11829,12 +11847,12 @@ def _rule_replay(w: World, rd: _StrifeReading, seat: Optional[str] = None) -> tu
                 continue                                     # the closing of a hold the replay's holder does not hold (a conferral's displaced one, named after the new opening)
             held, captive = e.kind != TENURE_CLOSED, False
             holder = t.subject if held and t is not None else None
-        elif e.kind in (ARREST_KIND, DETENTION_ENDED_KIND):
+        elif e.kind in (ARREST_KIND, DETENTION_ENDED_KIND, CAPTURED_KIND, TAKEN_KIND):      # WOUNDS: a ruler taken in a fight or a field is a captive
             t = next((rd.tenures[c.subject] for c in e.changes if c.subject in rd.tenures and rd.tenures[c.subject].kind == DETAIN_KIND
                       and holder is not None and rd.tenures[c.subject].subject == holder), None)
             if t is None or not held:
                 continue
-            captive = e.kind == ARREST_KIND
+            captive = e.kind != DETENTION_ENDED_KIND
         else:
             continue
         after = standing()
@@ -12293,6 +12311,10 @@ def _own_restraints(w: World, t: Trouble, strands: tuple, openers: dict, at: dic
     for tenure, e in openers.values():
         if e.id in events and at[e.id] <= at[t.closed]:                # a later act of the same strand does not reopen an old trouble
             out.append(tenure)
+        elif e.kind == TAKEN_KIND and at[t.opened] <= at[e.id] <= at[t.closed]:
+            captor, captive = seat_faction(w, tenure.object), faction_of(w, tenure.subject)
+            if captive in t.sides and captor != captive and captor in t.sides:
+                out.append(tenure)
         elif e.kind == CAPTURED_KIND and at[t.opened] <= at[e.id] <= at[t.closed]:
             a = causing_act(w, e)
             if a is None:

@@ -204,7 +204,7 @@ def _eff_riot(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         after = max(below)
 
         def perform() -> None:
-            p.body = after
+            p.hurt(after, w.tick)
         return Change((Subject.entity("persons", p.id, fields=("body",)),), perform)
     at = {rung, *descendants(w, rung)}
     sites = sorted((s for s in w.sites.values() if s.rung in at), key=lambda s: (-s.condition, s.id))
