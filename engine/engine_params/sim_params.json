@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 628,
-    "uncited": 506,
+    "total": 629,
+    "uncited": 507,
     "of_which_assumption_grade": 7
   },
-  "count": 628,
+  "count": 629,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 65,
+    "engine.season": 66,
     "mass_battle": 155,
     "characters": 5,
     "fieldwork": 15,
@@ -288,6 +288,17 @@
       "module": "engine.season",
       "file": "engine/season/decision/choose.py",
       "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.SPOKE_CLOSE",
+      "name": "SPOKE_CLOSE",
+      "value": 0.75,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/decision/choose.py",
+      "note": "[JUSTIFIED: a telling threshold, read by the chronicle's record alone; nothing is chosen by it]",
       "citation": null,
       "citation_grade": null
     },
