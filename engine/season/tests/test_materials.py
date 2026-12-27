@@ -19,10 +19,10 @@ pytestmark = pytest.mark.flat_fold
 MASTER = "p_npc_020"          # holds off_duke_valorsmark
 
 
-def _build_smithy(monkeypatch, code: str, fought: tuple):
+def _build_smithy(monkeypatch, code: str, fought: tuple, kept: str = ""):
     """`(event kinds, whether the smithy stands)` of the master's `build` of a smithy at settlement `code`, with war in the territories of `fought`."""
     real = boot_realm._load
-    row = {"id": "works_smithy", "kind": "works", "plan": "smithy", "at": {"settlement": code}, "rung": {"settlement": code},
+    row = {"id": "works_smithy", "kind": "works", "plan": "smithy", "at": {"settlement": code}, "rung": {"settlement": kept or code},
            "master": "off_duke_valorsmark", "terms": 1}
     with monkeypatch.context() as patched:
         patched.setattr(boot_realm, "_load", lambda rel: {**real(rel), "planned_works": [row]} if rel == VENUES else real(rel))
@@ -38,3 +38,4 @@ def test_a_territory_without_iron_builds_by_an_open_road_and_not_when_it_is_cut(
     assert _build_smithy(monkeypatch, "S-001", ()) == (["site.built"], True)
     assert _build_smithy(monkeypatch, "S-001", ("terr_T17",)) == (["build.refused"], False)          # the iron's own territory is fought over
     assert _build_smithy(monkeypatch, "S-007", ("terr_T17",)) == (["site.built"], True)              # CONTROL: iron at home asks no road
+    assert _build_smithy(monkeypatch, "S-001", ("terr_T17",), kept="S-007") == (["build.refused"], False)    # iron is asked where the smithy goes up, not where the works is kept

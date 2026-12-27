@@ -305,9 +305,9 @@ def _eff_build(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     wants = WORKS_NEEDS.get(plan)
     if wants is None:
         return NO_CHANGE
-    lacks = [why for m in wants if (why := without_material(w, rec.rung, m)) is not None]
+    lacks = [why for m in wants if (why := without_material(w, rung.id, m)) is not None]
     if lacks:
-        TRACE.decision(f"{rec.id} cannot build a {plan} at {rec.rung!r}: {'; '.join(lacks)}", "v19 MATERIALS / ED-SE-0105",
+        TRACE.decision(f"{rec.id} cannot build a {plan} at {rung.id!r}: {'; '.join(lacks)}", "v19 MATERIALS / ED-SE-0105",
                        chose="change nothing, so the fold emits the refusal", alternatives=["build it from nothing"])
         return NO_CHANGE
     if res is not None and res.degree == _FAILURE:
