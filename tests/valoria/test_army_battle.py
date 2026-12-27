@@ -28,7 +28,7 @@ from engine.season.manifest.registrar import MODULE_ENTRIES
 from engine.season.queries import world_q
 from engine.season.seam.wrappers.mass_battle import field_input, resolve
 from engine.season.state.carriers import Act, Record, Tenure
-from engine.season.tests._before_walls import before_the_walls  # noqa: F401 -- a march from before the town's people held its walls (v19 TOWN WALLS)
+from engine.season.tests._before_walls import before_the_walls, rest_away  # noqa: F401 -- a march from before the town's people held its walls (v19 TOWN WALLS)
 from engine.season.tests._march_road import comes_up
 
 ACTOR, SEAT, ORIGIN, TARGET = "p_npc_036", "off_royal_marshal", "set_s_001", "set_s_036"
@@ -91,6 +91,7 @@ def test_a_world_with_no_army_record_builds_the_field_it_always_did():
 @pytest.mark.usefixtures("before_the_walls")
 def test_each_side_with_an_army_record_fights_as_that_records_order_of_battle():
     w, _ = _world()
+    rest_away(w, CA, CD)          # v19: a cohort's men left at home stand beside its army; these read the army's own unit
     oob_a, oob_d = _input(w).orders_of_battle
     assert [s.name for s in oob_a.units] == ["wall"] and [s.name for s in oob_d.units] == ["wall"]
     assert (_troops(oob_a), _troops(oob_d)) == (120, 120)
@@ -134,6 +135,7 @@ def test_a_cohort_not_on_the_field_fights_with_nobody():
 @pytest.mark.usefixtures("before_the_walls")
 def test_troops_on_the_field_are_the_cohorts_body_fraction_of_its_assignment():
     w, scale = _world()
+    rest_away(w, CA, CD)          # v19: only the army's own men are on the field
     full = _troops(_input(w).orders_of_battle[0])
     w.persons[CA].body = scale // 2
     half = _troops(_input(w).orders_of_battle[0])
@@ -169,6 +171,7 @@ def test_the_provider_names_each_sides_faction_and_the_entry_receives_both_order
         return real.fn(inp, rng, **kw)
     monkeypatch.setattr(MB, "entry_for", lambda prize, module: (SimpleNamespace(fn=fn), None))
     w, _ = _world()
+    rest_away(w, CA, CD)          # v19: only the army's own men are on the field
     act = _march_act()
     w.acts.append(act)
     attackers = world_q.mustered(w, ORIGIN, ATTACKER)
@@ -196,6 +199,7 @@ def test_a_fought_field_costs_the_loser_its_bodies_and_so_its_next_army():
     troops next time, by exactly its cohort's body fraction. The winner's cohort is untouched."""
     # two plain lines: a held shield wall against a balanced line can end with nobody having closed (no casualties)
     w, scale = _world(defender_role=None)
+    rest_away(w, CA, CD)          # v19: only the army's own men are on the field
     others = {p: w.persons[p].body for p in set(world_q.mustered(w, ORIGIN, ATTACKER) + world_q.mustered(w, TARGET, DEFENDER))
               if p not in (CA, CD)}
     assert len(others) >= 3, "vacuous without bystanders mustered beside the two cohorts"
@@ -541,6 +545,7 @@ def test_officer_pool_is_believed_or_unknown():
         assert set(views["B"].values()) == {None}, "side A's believed pools reached side B's view"
     # the host's half
     w, _ = _world()
+    rest_away(w, CA, CD)          # v19: only the army's own unit is shown
     commander = world_q.hold_force(w, "army_a").subject
     officer = next(p for p in world_q.members(w, ATTACKER) if p != commander and p in w.persons and p != CA)
     bystander = next(p for p in world_q.members(w, DEFENDER) if p in w.persons)

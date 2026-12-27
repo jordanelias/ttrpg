@@ -19,7 +19,7 @@ from ._field_outcomes import SCALE
 
 import pytest
 from ._march_road import comes_up
-from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
+from ._before_walls import before_the_walls, give_men  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
 pytestmark = [pytest.mark.notice_off, pytest.mark.usefixtures("before_the_walls")]      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
@@ -52,6 +52,7 @@ def _fought_field(monkeypatch, plant=None):
         w.persons[pid].weight = 1
     for pid in world_q.mustered(w, "set_s_036", CHURCH):
         w.persons[pid].weight = 3
+    give_men(w, "p_npc_033", "off_spymaster")      # WAR/4: the marchers' two thousand, as a cohort sworn to his seat
     act = Act(id="m1", actor="p_npc_033", verb="march", payload={"subject": "set_s_036"}, via="off_spymaster")
     d = SeasonDriver(w)
     w.step, w.frozen = Step.RESOLVE, False

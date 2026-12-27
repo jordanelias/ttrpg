@@ -1073,6 +1073,7 @@ def test_sc03a_a_mustered_army_excludes_a_person_held_in_custody(monkeypatch):
     every person in custody. `seat_people_at` (the seat's people, B21.79) is stubbed to a known list so the read under test is the
     exclusion alone; CONTROL: with nobody detained the list passes through unchanged."""
     w, _ = _world()
+    w.persons["p_low"].weight = 2                   # WAR/4: one of the host is a cohort, so the host has men
     monkeypatch.setattr(world_q, "seat_people_at", lambda *a, **k: [DUKE, PARTY, "p_low"])      # v19: `sides_of` reads its host from `world_q.marching_host`
     march = Act(id="mr", actor=DUKE, verb="march", payload={"subject": "S"}, via=SEAT)
     claimants, _, _ = _sides.sides_of(w, march, "S", "a field")
