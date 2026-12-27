@@ -1085,7 +1085,7 @@ verbs:
     capability_note: "B12c.21 (`14_VERBS_MATERIAL_C` §3 (c): `capability: none # `craft` when authored`) [ASSUMPTION; Jordan to correct]: no skill of `descriptor_registry.yaml: capabilities` (argue, arms, copying, inquiry, law) covers craft, so the draw rolls the untrained `pool_default` (`seam/wrappers/pool.py::faculty`) until a `craft` skill is authored."
     stratum:     "uncontested_material"
     contests:    "a task"
-    contests_note: "B12c.21 (`14_VERBS_MATERIAL_C` §3 (c); `found`'s shape and reasons): the winning bands stand the Site and consume the band's outlay, Failure only consumes the `Failure` share (`Fixtures works_outlay`). Left `graded_tasks` (a route beside `contests:` is refused at load); not a member. [ASSUMPTION; medium; Jordan to correct; revert: `found`'s]"
+    contests_note: "B12c.21 (`14_VERBS_MATERIAL_C` §3 (c); `found`'s shape and reasons): the winning bands stand the Site and Failure builds nothing (v19 MATERIALS: no counted store is taken). Left `graded_tasks` (a route beside `contests:` is refused at load); not a member. [ASSUMPTION; medium; Jordan to correct; revert: `found`'s]"
     eligibility: ["own"]
     beneficiary: "none"
     governing:   [attr.mind.acuity, attr.mind.focus]
@@ -1117,7 +1117,7 @@ verbs:
       Success:      ["site.built"]
       Partial:      ["site.built"]
       Failure:      ["build.failed"]
-    emits_note:  "B12c.21: `found`'s, kind for kind -- `build.failed` is the lost draw naming the payer, and `Partial` declares both kinds because an overrun the works' rung cannot meet is priced as `Failure` and the effect earns `build.failed` there. [ASSUMPTION; medium; Jordan to correct; revert: `found`'s]"
+    emits_note:  "B12c.21: `found`'s, kind for kind -- `build.failed` is the lost draw. [ASSUMPTION; medium; Jordan to correct; revert: `found`'s]"
     emits_on_refusal:
       exists:      ["build.refused"]
       held:        ["build.refused"]
@@ -1125,7 +1125,7 @@ verbs:
       sequence:    ["build.refused"]
     grade:       "assumption"
     grade_note:  "`found`'s grade and reason: the matrix row is the tree's, the verb is plan position `24e`'s."
-    refusal_note: "FLAT, as `found`'s (B12c.21: a contested row keys one refusal kind; G-05). The lost draw is the Failure band, `build.failed`, no refusal. Refusal conditions: the subject is no works, or the actor does not hold it (the cell); the works plans no `site_kinds` member, names no rung, or has already built; and since v9 IN-28, the plan has no `works_cost` row (`body` among them) or the works' rung cannot pay it (the effect's decline)."
+    refusal_note: "FLAT, as `found`'s (B12c.21: a contested row keys one refusal kind; G-05). The lost draw is the Failure band, `build.failed`, no refusal. Refusal conditions: the subject is no works, or the actor does not hold it (the cell); the works plans no `site_kinds` member, names no rung, or has already built; the plan has no `works_needs` row (`body` among them) or the place cannot get wood or iron it needs (the effect's decline, which names the material)."
     source:      "plan `workplans/2026-09-18-governance-settlement-behaviour-plan_part2.md` 24e (*'Then a `build` row and `_eff_build` minting a Site of a `site_kinds` member'*); r2 `04_MATTER_AND_WORKS.md` §A.7.1 (the Site half of its one-verb `found`); `write_matrix.yaml` `(Site, exists)` (W2/H-41)"
   - verb:        "give"
     public:      false

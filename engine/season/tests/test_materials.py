@@ -33,9 +33,17 @@ def _build_smithy(monkeypatch, code: str, fought: tuple, kept: str = ""):
     return [e.kind for e in out], "smithy:works_smithy" in w.sites
 
 
+def test_the_map_names_a_smithy_in_a_building_of_the_town():
+    w = build_realm(0)
+    smithy = next(x for x in w.sites.values() if x.kind == "smithy" and x.rung != world_q.settlement_at(w, x.rung))
+    town = world_q.settlement_at(w, smithy.rung)
+    pid = next(p for p in w.persons if world_q.home_settlement(w, p) == town)
+    assert world_q.material_map(w, pid).endswith("a smithy offers arms")
+
+
 def test_a_territory_without_iron_builds_by_an_open_road_and_not_when_it_is_cut(monkeypatch):
     plant_band(monkeypatch)
     assert _build_smithy(monkeypatch, "S-001", ()) == (["site.built"], True)
-    assert _build_smithy(monkeypatch, "S-001", ("terr_T17",)) == (["build.refused"], False)          # the iron's own territory is fought over
+    assert _build_smithy(monkeypatch, "S-001", ("terr_T17",)) == (["build.refused"], False)          # the iron's own territory is fought over (the refusal names iron: `lacks:iron`)
     assert _build_smithy(monkeypatch, "S-007", ("terr_T17",)) == (["site.built"], True)              # CONTROL: iron at home asks no road
     assert _build_smithy(monkeypatch, "S-001", ("terr_T17",), kept="S-007") == (["build.refused"], False)    # iron is asked where the smithy goes up, not where the works is kept

@@ -180,12 +180,12 @@ seats:
 #   kind    `works`. NEVER `text`: a text Record carries no `{plan, at}`, so its master holds nothing
 #           `found` or `build` can name, and neither verb forms.
 #   plan    what it makes: a `rung_kinds` member for `found`, a `site_kinds` member for `build`, priced
-#           in `rosters.yaml: works_cost` (a plan nobody can pay for is refused at build).
+#           in `rosters.yaml: works_cost` (`found`) or `works_needs` (`build`): a plan neither names is refused.
 #   at      where it is made: a rung ANCHOR, resolved by `populated.resolve_anchor` like an
 #           `offices.yaml` seat's `rung:` — `{settlement: "<geography code>"}` or, for a building, the
 #           hearth form `{hearth: "<geography code>:<building slug>"}` (the building's own `slug:` above).
 #   rung    the rung that PAYS and keeps the works (`Record.rung`, `loop/effects_founding.py::_cost`): an
-#           anchor, and the place whose stores meet the plan's `works_cost` when the master acts.
+#           anchor, and, for `found`, the place whose stores meet the plan's `works_cost` when the master acts.
 #   master  the `offices.yaml` seat row whose holder is the works' master (`id:` of the row, resolved
 #           through the seats `build_realm` seated); his is the maker's `hold`.
 #   terms   how many terms it declares, one per season from tick 1 (`fixtures: record_stage_term`);
@@ -227,7 +227,7 @@ planned_works:
   # PROVISIONAL-CONTENT [ASSUMPTION; medium; Jordan to correct; revert: delete this row (H-1673)] LODGINGS AT THE
   # CATHEDRAL OF HIMMELENGER. Seven seated persons lodge in `b_s_036_cathedral` (`build_realm(0)`), which holds one
   # dwelling; a second dwelling raises its `capacity` (`world_q.capacity`, `ED-SE-0051`). Canon: S-036 *"Sovereign
-  # ecclesiastical city-state"* (geography, T9, a seam: timber 10 a season pays `works_cost.dwelling`). The Cardinal
+  # ecclesiastical city-state"* (geography, T9, which has wood enough, `works_needs.dwelling`). The Cardinal
   # of Temperance is the master (the Four-Cardinal structure, `offices.yaml`). Precedent: `works_dwelling_court` above.
   - {id: works_dwelling_himmelenger, kind: works, plan: dwelling, at: {hearth: "S-036:cathedral"},
      rung: {settlement: "S-036"}, master: off_cardinal_temperance, terms: 3}

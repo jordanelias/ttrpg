@@ -2108,15 +2108,16 @@ def season_spell(w: World, territory: Optional[str] = None, tick: Optional[int] 
 
 def without_material(w: World, rung_id: str, material: str, reach: Optional[dict] = None) -> Optional[str]:
     """v19 MATERIALS (ED-SE-0105): WHY A WORKS AT `rung_id` CANNOT HAVE `material`, or `None` where it can. A territory with `some` or `lots` has its own; one with
-    `none` gets it from a territory with `lots` that an open road reaches (`_beyond_towns`: war cuts it). A rung in no territory of the geography file (a hand-built
-    world) is not asked. One line a player can read."""
+    `none` gets it from a territory with `lots` that an open road reaches (`_beyond_towns`: war cuts it); a works in no town is served by any town of its territory.
+    A rung in no territory of the geography file (a duchy, the realm, a hand-built world) is not asked. One line a player can read."""
     levels = geo_data.material_levels()
     here = territory_id_of(enclosing_territory(w, rung_id))
     if here not in levels or levels[here][material] != "none":
         return None
     town = settlement_at(w, rung_id)
+    towns = [town] if town is not None else [r for r, x in w.rungs.items() if x.kind == HUNGER_KIND and territory_id_of(enclosing_territory(w, r)) == here]
     reach = _beyond_towns(w) if reach is None else reach
-    if any(levels.get(territory_id_of(enclosing_territory(w, t)), {}).get(material) == "lots" for t in (reach.get(town) or ()) if w.rungs[t].kind == HUNGER_KIND):
+    if any(levels.get(territory_id_of(enclosing_territory(w, t)), {}).get(material) == "lots" for s in towns for t in (reach.get(s) or ()) if w.rungs[t].kind == HUNGER_KIND):
         return None
     return f"no {material} here, and no open road to any"
 
@@ -2135,7 +2136,7 @@ def material_map(w: World, pid: str) -> Optional[str]:
             words.append(without_material(w, town, m) or f"no {m} here; it comes by road")
         else:
             words.append(f"{levels[m]} {m}" if levels[m] == "lots" else f"{m} enough")
-    if any(x.kind == "smithy" and x.rung == town for x in w.sites.values()) and without_material(w, town, "iron") is None:
+    if any(x.kind == "smithy" and settlement_at(w, x.rung) == town for x in w.sites.values()) and without_material(w, town, "iron") is None:
         words.append("a smithy offers arms")
     return "map: " + " · ".join(words)
 
@@ -8821,7 +8822,7 @@ def places_in_need(w: World, p: Person) -> tuple:
 
       (a) a rung his newest claim of a `shortfall:<kind>` predicate is about (a positive amount short), or his newest `stores:<kind>` claim puts at 0 -- newest per
           (rung, kind), by `(when, lap, ledger position)`, `wounded_with`'s rule (and its caveat: position is not arrival order);
-      (b) `Record.rung` of an unmade works on his own live `hold` -- the rung `loop/effects_founding.py::_cost` pays from: its made thing (`made_id`) is no rung and no site yet (`works_unmade`);
+      (b) `Record.rung` of an unmade works on his own live `hold` whose plan `works_cost` prices -- the rung `loop/effects_founding.py::_cost` pays from: its made thing (`made_id`) is no rung and no site yet (`works_unmade`);
       (c) where a person he knows to be obliged to a seat he holds stands: a live `oblige` on a seat of his live `hold`s, its subject among `ledger_names` of his ledger, at the
           rung `home_of` gives it.
 
@@ -8830,7 +8831,7 @@ def places_in_need(w: World, p: Person) -> tuple:
     works and no seat with a known obligee, which is nearly everyone."""
     held = [t for t in p.tenures if t.kind == "hold" and t.live]
     out: set = set(places_wanting(w, p))
-    out.update(w.records[rid].rung for rid, _plan in works_unmade(w, p))
+    out.update(w.records[rid].rung for rid, plan in works_unmade(w, p) if plan in (w.fixtures.get("works_cost") or {}))
     seats = {t.object for t in held if t.object in w.offices}
     if seats:
         known = ledger_names(p.ledger)
@@ -8921,8 +8922,9 @@ AT_STEM = "at"
 
 # S-R04.c6.01: THE PREDICATES OF THE TWO REASONS A DECLINE GIVES ON ITS REFUSAL EVENT (`state/gate.py::declined`), one owner each for the effect that names it and the test that reads it.
 # `(works, PRICED_STEM, False)`: no `works_cost` row prices the works' plan (`loop/effects_founding.py::_eff_found`). `(rung, LIVED_IN_STEM, False)`: the rung is a kind nobody settles
-# in (`loop/effects_migration.py::_eff_migrate`).
+# in (`loop/effects_migration.py::_eff_migrate`). `(place, f"{LACKS_STEM}:{material}", True)`: a works there cannot get the material (`_eff_build`, `without_material`).
 PRICED_STEM = "priced"
+LACKS_STEM = "lacks"
 LIVED_IN_STEM = "lived_in"
 
 

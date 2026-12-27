@@ -51,7 +51,8 @@ def material_levels() -> dict:
 
 
 def load() -> dict:
-    """`data.load_all`'s handle on this loader: read the file now. The same cache `geography()` fills."""
+    """`data.load_all`'s handle on this loader: read the file now, refusing a province with no wood or iron level. The same cache `geography()` fills."""
+    material_levels()
     return geography()
 
 

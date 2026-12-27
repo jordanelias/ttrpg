@@ -2537,7 +2537,7 @@ rosters:
       available — but it is still a choice, which is what `H-11` grades.
       B18.04 adds the seven ARMS KINDS (second line of `values`, their own members; `arms_kinds` maps each). [ASSUMPTION; low; Jordan to correct.]
       B12c.25 (CP-T08-04) adds `arms`, the smithy's product (third line): a separate member from B18.04's `arms_*` kinds, which `arms_kinds` maps to a Combatant's weapon or armour -- `arms` maps to
-      none, so a person's kit (`kit_of`) does not read it. [ASSUMPTION; medium; Jordan to correct; revert: drop the member and its recipe. Whether a smithy's `arms` should be one of the
+      none, so a person's kit (`kit_of`) does not read it, and since v19 MATERIALS deleted `craft` nothing makes it. [ASSUMPTION; medium; Jordan to correct; revert: drop the member. Whether a smithy's `arms` should be one of the
       `arms_*` kinds, or turn into them, is the card's Join with MB's `equip`, which no source states.]
     values: [grain, salt, coin,
              arms_dagger, arms_spear, arms_sword, arms_longsword, harness_light, harness_mail, harness_plate,
@@ -2795,7 +2795,7 @@ rosters:
       code (`data/fixtures.py::endowment_for` is the one reader; `boot/realm.py::build_realm`'s site loop the one minter). `uniform` is the
       control, today's placement at every settlement; `ground` is the arm, read when `Fixtures.endowment_mode` is `ground`. A list names one
       Site per entry; a kind named twice is two Sites. The loader (`data/fixtures.py::_check_site_endowment`) refuses a territory holding a
-      settlement with no row, a kind outside `site_kinds`, an empty list, and a key no geography row carries. Every row is
+      settlement with no row, a kind outside `site_kinds`, a row that is not a list (`[]` is a place with no producing site), and a key no geography row carries. Every row is
       [ASSUMPTION; medium; Jordan to correct; revert: `endowment_mode` `uniform`]. T15 holds only MAP-1's unpeopled ruins, which take override rows below, so it has no `ground` row.
     uniform: [harbour]            # the control: today's placement, every settlement
     ground:                             # [ASSUMPTION; medium; Jordan to correct; revert: endowment_mode uniform]

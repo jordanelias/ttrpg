@@ -5750,7 +5750,7 @@
         "matter_kinds": {
           "source": "#353 \u00a710.4 VERBATIM: *It is a type parameter, not an enumeration. Grain, salt, timber, ore and coin are rows in a registry, not members of a closed set in a source file.*",
           "row": "H-11",
-          "note": "\u26a0 OPEN MEANS ADDABLE, NOT UNCHECKED \u2014 and this file is the registry \u00a710.4 asks for. #353 forbids *a closed set in a source file*; it does not license a lookup that answers for a kind nobody registered. Both halves hold here: add a kind by adding a row, and a draw against an unregistered kind raises. \u26a0 THE FIVE ARE #353's OWN EXAMPLES and nothing more. It names them as illustrations of what a row looks like, so starting the registry with exactly them is the least-invented content available \u2014 but it is still a choice, which is what `H-11` grades. B18.04 adds the seven ARMS KINDS (second line of `values`, their own members; `arms_kinds` maps each). [ASSUMPTION; low; Jordan to correct.] B12c.25 (CP-T08-04) adds `arms`, the smithy's product (third line): a separate member from B18.04's `arms_*` kinds, which `arms_kinds` maps to a Combatant's weapon or armour -- `arms` maps to none, so a person's kit (`kit_of`) does not read it. [ASSUMPTION; medium; Jordan to correct; revert: drop the member and its recipe. Whether a smithy's `arms` should be one of the `arms_*` kinds, or turn into them, is the card's Join with MB's `equip`, which no source states.]",
+          "note": "\u26a0 OPEN MEANS ADDABLE, NOT UNCHECKED \u2014 and this file is the registry \u00a710.4 asks for. #353 forbids *a closed set in a source file*; it does not license a lookup that answers for a kind nobody registered. Both halves hold here: add a kind by adding a row, and a draw against an unregistered kind raises. \u26a0 THE FIVE ARE #353's OWN EXAMPLES and nothing more. It names them as illustrations of what a row looks like, so starting the registry with exactly them is the least-invented content available \u2014 but it is still a choice, which is what `H-11` grades. B18.04 adds the seven ARMS KINDS (second line of `values`, their own members; `arms_kinds` maps each). [ASSUMPTION; low; Jordan to correct.] B12c.25 (CP-T08-04) adds `arms`, the smithy's product (third line): a separate member from B18.04's `arms_*` kinds, which `arms_kinds` maps to a Combatant's weapon or armour -- `arms` maps to none, so a person's kit (`kit_of`) does not read it, and since v19 MATERIALS deleted `craft` nothing makes it. [ASSUMPTION; medium; Jordan to correct; revert: drop the member. Whether a smithy's `arms` should be one of the `arms_*` kinds, or turn into them, is the card's Join with MB's `equip`, which no source states.]",
           "values": [
             "grain",
             "salt",
@@ -6015,7 +6015,7 @@
             "territories",
             "site_kinds"
           ],
-          "note": "WHAT PRODUCING SITES A SETTLEMENT IS GIVEN AT THE WORLD'S MAKING, keyed on the geography's territory code and, past it, on a settlement code (`data/fixtures.py::endowment_for` is the one reader; `boot/realm.py::build_realm`'s site loop the one minter). `uniform` is the control, today's placement at every settlement; `ground` is the arm, read when `Fixtures.endowment_mode` is `ground`. A list names one Site per entry; a kind named twice is two Sites. The loader (`data/fixtures.py::_check_site_endowment`) refuses a territory holding a settlement with no row, a kind outside `site_kinds`, an empty list, and a key no geography row carries. Every row is [ASSUMPTION; medium; Jordan to correct; revert: `endowment_mode` `uniform`]. T15 holds only MAP-1's unpeopled ruins, which take override rows below, so it has no `ground` row.",
+          "note": "WHAT PRODUCING SITES A SETTLEMENT IS GIVEN AT THE WORLD'S MAKING, keyed on the geography's territory code and, past it, on a settlement code (`data/fixtures.py::endowment_for` is the one reader; `boot/realm.py::build_realm`'s site loop the one minter). `uniform` is the control, today's placement at every settlement; `ground` is the arm, read when `Fixtures.endowment_mode` is `ground`. A list names one Site per entry; a kind named twice is two Sites. The loader (`data/fixtures.py::_check_site_endowment`) refuses a territory holding a settlement with no row, a kind outside `site_kinds`, a row that is not a list (`[]` is a place with no producing site), and a key no geography row carries. Every row is [ASSUMPTION; medium; Jordan to correct; revert: `endowment_mode` `uniform`]. T15 holds only MAP-1's unpeopled ruins, which take override rows below, so it has no `ground` row.",
           "uniform": [
             "harbour"
           ],
@@ -13064,7 +13064,7 @@
           "capability_note": "B12c.21 (`14_VERBS_MATERIAL_C` \u00a73 (c): `capability: none # `craft` when authored`) [ASSUMPTION; Jordan to correct]: no skill of `descriptor_registry.yaml: capabilities` (argue, arms, copying, inquiry, law) covers craft, so the draw rolls the untrained `pool_default` (`seam/wrappers/pool.py::faculty`) until a `craft` skill is authored.",
           "stratum": "uncontested_material",
           "contests": "a task",
-          "contests_note": "B12c.21 (`14_VERBS_MATERIAL_C` \u00a73 (c); `found`'s shape and reasons): the winning bands stand the Site and consume the band's outlay, Failure only consumes the `Failure` share (`Fixtures works_outlay`). Left `graded_tasks` (a route beside `contests:` is refused at load); not a member. [ASSUMPTION; medium; Jordan to correct; revert: `found`'s]",
+          "contests_note": "B12c.21 (`14_VERBS_MATERIAL_C` \u00a73 (c); `found`'s shape and reasons): the winning bands stand the Site and Failure builds nothing (v19 MATERIALS: no counted store is taken). Left `graded_tasks` (a route beside `contests:` is refused at load); not a member. [ASSUMPTION; medium; Jordan to correct; revert: `found`'s]",
           "eligibility": [
             "own"
           ],
@@ -13123,7 +13123,7 @@
               "build.failed"
             ]
           },
-          "emits_note": "B12c.21: `found`'s, kind for kind -- `build.failed` is the lost draw naming the payer, and `Partial` declares both kinds because an overrun the works' rung cannot meet is priced as `Failure` and the effect earns `build.failed` there. [ASSUMPTION; medium; Jordan to correct; revert: `found`'s]",
+          "emits_note": "B12c.21: `found`'s, kind for kind -- `build.failed` is the lost draw. [ASSUMPTION; medium; Jordan to correct; revert: `found`'s]",
           "emits_on_refusal": {
             "exists": [
               "build.refused"
@@ -13140,7 +13140,7 @@
           },
           "grade": "assumption",
           "grade_note": "`found`'s grade and reason: the matrix row is the tree's, the verb is plan position `24e`'s.",
-          "refusal_note": "FLAT, as `found`'s (B12c.21: a contested row keys one refusal kind; G-05). The lost draw is the Failure band, `build.failed`, no refusal. Refusal conditions: the subject is no works, or the actor does not hold it (the cell); the works plans no `site_kinds` member, names no rung, or has already built; and since v9 IN-28, the plan has no `works_cost` row (`body` among them) or the works' rung cannot pay it (the effect's decline).",
+          "refusal_note": "FLAT, as `found`'s (B12c.21: a contested row keys one refusal kind; G-05). The lost draw is the Failure band, `build.failed`, no refusal. Refusal conditions: the subject is no works, or the actor does not hold it (the cell); the works plans no `site_kinds` member, names no rung, or has already built; the plan has no `works_needs` row (`body` among them) or the place cannot get wood or iron it needs (the effect's decline, which names the material).",
           "source": "plan `workplans/2026-09-18-governance-settlement-behaviour-plan_part2.md` 24e (*'Then a `build` row and `_eff_build` minting a Site of a `site_kinds` member'*); r2 `04_MATTER_AND_WORKS.md` \u00a7A.7.1 (the Site half of its one-verb `found`); `write_matrix.yaml` `(Site, exists)` (W2/H-41)"
         },
         {
