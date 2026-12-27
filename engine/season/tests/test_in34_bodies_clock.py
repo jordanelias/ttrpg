@@ -52,7 +52,6 @@ from ..state.ids import ROOT
 from ..state.world import World
 from ._scar_helpers import wounded
 
-
 # TEST ARMS, not game values: nothing here is the number the game ships (those are Jordan's). Each is
 # chosen so the test can reach a certainty or a visible fraction, nothing more.
 # [JUSTIFIED: test arms -- an `age_step` where a person is certain to die within a century of seasons, and one where a few seasons of age do it]

@@ -41,7 +41,6 @@ from ..queries.person_q import CAPABILITY_CLAIM
 from ..state.ids import draw_factory
 from ..state.carriers import Act, Claim, Person, View
 
-
 SEATED = "p_npc_001"
 
 

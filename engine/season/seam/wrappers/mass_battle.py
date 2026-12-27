@@ -243,9 +243,15 @@ def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional
     # are not in it (`free_weight`), so a cohort the army already draws on gives only the rest.
     if beside:
         module, enrolled = _module_of(world_q.ARMY_ORDER), world_q.enrolled_men(w)
-        home = [(c, n) for c in beside if (n := round(world_q.free_weight(w, c, enrolled) * _fit(w, w.persons[c]) * module.under_arms_cap(1))) > 0]
-        # CUT INTO UNITS OF ABOUT AN ARMY'S LEAST SIZE, at least two, as the module cuts a headcount side (one great block fights far below its numbers; UNIT SIZE's to change)
-        units = max(0, min(module.UNIT_CAP - len(record["units"]), max(2, sum(n for _c, n in home) // module.MIN_ARMY_TROOPS))) if home else 0
+        # `fit` above scales a row by the body only where the loss is not already on the row; elsewhere these men, who have no row, are scaled here
+        worn = _troops.aftermath()["recuperation"] == "on"
+        home = [(c, n) for c in beside if (n := round(world_q.free_men(w, c, enrolled) * (_fit(w, w.persons[c]) if worn else 1))) > 0]
+        # CUT INTO UNITS OF ABOUT AN ARMY'S LEAST SIZE, at least two (one great block fights far below its numbers; UNIT SIZE's to change). Units with nobody assigned take no place in the field.
+        manned = [sf for sf in record["units"] if any(n > 0 for _c, n in sf["assigned"])]
+        units = max(0, min(module.UNIT_CAP - len(manned), max(2, sum(n for _c, n in home) // module.MIN_ARMY_TROOPS))) if home else 0
+        record = {**record, "units": manned}
+        if home and not units:          # no place left in the field: they stand in the last unit, never left out
+            record = {**record, "units": [*manned[:-1], {**manned[-1], "assigned": [*manned[-1]["assigned"], *home]}]}
         record = {**record, "units": list(record["units"]) + [dict(name=f"{_HOME_UNIT}-{i + 1}", troop_type="light_infantry", role=None, posture=None, target=None,
                   assigned=[(c, share) for c, n in home if (share := n // units + (i < n % units)) > 0]) for i in range(units)]}
     oob = composition.require(world_q.ARMY_ORDER)(ArmyMuster(record, fit))
@@ -376,7 +382,7 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
     def weights(side: list) -> tuple:
         # B22.33 (BS-5): a cohort fields its weight as fit as its body is (`_fit`, the army path's own `fit`), so casualties reach the next muster of a headcount side as of an army; fit 1.0 leaves the weight as it was
         def away(pid):              # his men on an army's roll are not on this field; 1 where none are (the weight's type kept)
-            whole, free = w.persons[pid].weight, world_q.free_weight(w, pid, enrolled)
+            whole, free = w.persons[pid].weight * _module_of(world_q.ARMY_ORDER).under_arms_cap(1), world_q.free_men(w, pid, enrolled)
             return 1 if free == whole else free / whole
         return tuple(_fielded_weight(w, w.persons[pid]) * away(pid) for pid in members(side))    # the two align by construction
     def beside(side: list) -> tuple:        # the guard and townsfolk who stand with an army that is there, on either side
@@ -455,16 +461,12 @@ def _causing_act(w: Any, causes: list) -> Any:
     return next((w.acts.get(c) for c in causes if w.acts.get(c) is not None), None)
 
 
-def _attacker_faction(w: Any, causes: list) -> Optional[str]:
-    act = _causing_act(w, causes)
-    return seat_faction(w, act.via) if act is not None else None
-
-
-def _defence(w: Any, claimants: list, attacker: Optional[str], rung: str, subject: Optional[str]) -> list:
+def _defence(w: Any, claimants: list, via: Optional[str], rung: str, subject: Optional[str]) -> list:
     """WHO STANDS AGAINST THE ARMY at `rung` (`world_q.defenders`). Against soldiers, people of name alone are nobody (A1: a person of name is one fighter): a place with no soldiers,
     no guard and no townsfolk is not defended."""
-    # nobody holds the walls against his own side: the army's people, and the marching faction's members and sworn, are not counted against it
-    theirs = set(claimants) | (set(world_q.members(w, attacker)) if attacker is not None else set())
+    # nobody holds the walls against his own side: the army's people, and the marching faction's members and the seat's sworn there, are not counted against it
+    attacker = seat_faction(w, via) if via is not None else None
+    theirs = set(claimants) | (set(world_q.members(w, attacker)) | set(world_q.seat_people_at(w, via, rung)) if attacker is not None else set())
     other = [p for p in world_q.defenders(w, rung, subject) if p not in theirs] if subject is not None else []
     if other and world_q.has_soldiers(w, attacker, claimants) and not world_q.has_soldiers(w, subject, other):
         return []
@@ -695,7 +697,8 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     # mustered there) -- and H-149's refusal rides an empty
     # `claimants` instead (above). With claimants and a rung given, an absent opposing faction has
     # nobody to muster, which is this function's empty-defence shape, read as such.
-    other = _defence(w, claimants, _attacker_faction(w, causes), rung, subject)
+    act = _causing_act(w, causes)
+    other = _defence(w, claimants, act.via if act is not None else None, rung, subject)
     parties = {"claimants": claimants, "subject_members": other}
     # CP-T04-06: THE POSTURE THE MARCH DECLARED (`rosters.yaml: march_postures`), a payload key read off the marching act, `storm`
     # for an act that declares none. Checked against the roster BEFORE anything is answered, so an unrostered posture (a
@@ -826,7 +829,7 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
     if not claimants:
         return dict(status="PARTY-GAP", why="a field battle needs at least one claimant", module=_PROVIDER)
     if believed is None:
-        other = _defence(w, claimants, seat_faction(w, via), rung, subject)
+        other = _defence(w, claimants, via, rung, subject)
         empty = not other
     else:
         strength = believed.get("strength")
