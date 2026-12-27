@@ -1218,7 +1218,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     claim_subjects(w, e, claim_rule, act_refs(self.act_of.get(e.id)), deposit_anchor(w, e, hand_seen)))
         if masked:
             subjects = non_anchor_subjects(subjects, anchor_of(w, e))
-        subjects = released_as_heard(w, p, e, subjects)
+        if mode != "total":      # the control tells every person the same thing
+            subjects = released_as_heard(w, p, e, subjects)
         for n, subj in enumerate(subjects):
             if ungraded and not (doer == pid and e.kind in WRIT_ANSWERED_KINDS) and _holds_live(w, p, subj, e.kind, True):      # ED-FA-0059: his own answer is kept though he saw another's
                 continue
