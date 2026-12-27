@@ -535,7 +535,7 @@ them.
 | WLD-022 | The form of rule has no record, so a change of constitution cuts no regime, and a dead holder's turns in office are missed, so the … | The record of who ruled and when is what can be read about a reign, though no card adds a record of the form of rule. |
 | **WLD-031** | Narrative readers are not built: overlap classes G1 to G4 print as not built or no reader, journal and case_thread have only test … | Named on the card: the log is to be read back as a story. |
 | **WLD-034** | No act names the card that provoked it, so the player cannot see why towns rioted or moved after a storm. | Named on the card: an act records what prompted it. |
-| WLD-063 | The game reads only one proposition per person, gives a document's holder no content claim and loads no place names or descriptions. | WORDS owns place names and descriptions only. A holder's knowledge of a paper, and more than one statement per person, are HELD PAPERS' and MATTERS' (part 9, proposed). |
+| WLD-063 | The game reads only one proposition per person, gives a document's holder no content claim and loads no place names or descriptions. | WORDS owns place names, descriptions and, with part 9, the names of posts. A holder's knowledge of a paper is HELD PAPERS' (part 9, proposed). |
 
 ### DRAW (2)
 
@@ -725,7 +725,7 @@ them.
 | **WLD-009** | Razing a town shortens the way to victory. | Named on the card: burning towns no longer shortens the way to peace. |
 | **WLD-017** | Taking every town of a province does not take the province or bring anyone nearer victory. | Named on the card: it owns the settled and ending-selection readings. |
 | **WLD-018** | The realm can be won but never lost. | Named on the card: the empty realm is added as a way the story ends. |
-| WLD-023 | Caste and militarism have no data, so the ending cannot be tested in the terms Jordan used. The other half of the report, that no … | Not supplied by any card: ENDING reads the ending and holds no caste. What the castes are is content for Jordan (part 9, section 5); the militarism half is not in v19. |
+| WLD-023 | Caste and militarism have no data, so the ending cannot be tested in the terms Jordan used. The other half of the report, that no … | ENDING gains one reading with part 9 (proposed): how many towns still hold their southern Einhir lower. Caste is in canon and in the data as descent; the militarism half is not in v19. |
 | **WLD-036** | Endings may be reported wrongly: they count only holding (the accord's bound_to is not built in), nothing says who won or lost (J5), … | Named on the card: endings are told from where the person stands and never say won or lost. |
 | **WLD-046** | No life in the shipped realm is won or lost through play in two seasons. | Named on the card: it owns the endings reached through play. |
 | **WLD-047** | Portrait Retirement, the game's ending for a character, is built by nothing and is in no plan. | Named on the card: every ending is told from where the person stands. |
@@ -859,7 +859,7 @@ them.
 | FOOD-053 | Every new building adds a dwelling, so housing, crowds and levies can grow over seasons; not measured. | Whether dwellings, crowds and levies keep growing is a reading of the long run. |
 | SEAT-016 | In a trial of the ninety-day model the cap of five written pieces stopped 45 or 46 of 100 people and the cap of five meetings 16 to … | The long run reads how much a person does in a season and whether the unseated are approached. |
 | **WLD-006** | Stakes run down: after the first season new wars, plots and grants dwindle and forging rises. | Named on the card (FIRST LONG RUN names it too): the long run reads whether stakes run down. |
-| WLD-014 | Some steps of the sample story arcs never succeed even when forced (Baralta's claim to the throne 0 of 60, losing the draw; Vaynard's … | LONG PLAY forces the steps again and supplies nothing. The steps that need a seat laid down are RELEASE's (part 9, proposed); the Thread step stays held. |
+| WLD-014 | Some steps of the sample story arcs never succeed even when forced (Baralta's claim to the throne 0 of 60, losing the draw; Vaynard's … | LONG PLAY forces the steps again and supplies nothing. Laying down a seat is one row on ENDING with part 9 (proposed); leave for a follower to go is left out, so Maret's release stays forced; the Thread step stays held. |
 | WLD-027 | Few people have a story of their own. | Whether people gather arcs of their own is read over long play, after the fixes that feed it. |
 | **WLD-029** | No ending has been shown reachable in computed play. | Named on the card (FIRST LONG RUN names it too): the long run reads whether an ending is reached. |
 | WLD-030 | The world's reading and a person's reading of whether a strand concluded can disagree: an arrived army's band degrees never conclude, … | It concerns whether a strand of trouble has concluded, which is how troubles end over long play. |
@@ -927,7 +927,7 @@ them.
 | row | what is wrong, in short | what happens to it |
 |---|---|---|
 | BND-020 | Loyalty to a creed is set when the world is built and no ruler's deed ever raises or lowers it. | A ruler's deeds moving loyalty to a creed is a design nobody has ruled. |
-| BND-031 | A friend is treated like anyone else: a tie weighs how far you believe them and little more. | What a friend should do waits on Jordan's ruling; the row itself says so. |
+| BND-031 | A friend is treated like anyone else: a tie weighs how far you believe them and little more. | STRAWS gains one row with part 9 (proposed): a friend of someone arrested, wronged or spoken against is prompted. It does not wait on Jordan. |
 | BND-044 | The Church head's reach reads as none since the Schoenland chapel sits under another root. | The Church head's reach across a foreign chapel needs a design call. |
 | CHO-022 | No term in choice carries fear, and nothing weighs how an act will be judged by those who will see it; fear appears only as a dialogue … | Fear, and the judgement of onlookers, as terms of choice: a design nobody has ruled. |
 | CHO-028 | Several acts that should change a person inside (a wound of the mind, a lasting change) have no writer. | A register row with no card that needs it: acts that change a person inside. |
@@ -970,7 +970,7 @@ them.
 | WAR-125 | Battle trace rows carry no causes, so the planned report of turning points that would let the player read a battle back was not built. | Carried by name: a battle a player can read back, turning point by turning point. |
 | WAR-126 | The Empire's march on the capital is chosen at some seeds and is not the conqueror's usual choice. | What Altonia does instead of conquering is content beyond the three envoy cards. |
 | WLD-015 | The sample arcs need things nothing carries: a crisis of cultural drift, a constraint with several costs, a closing reserve, stages of … | The carriers the sample arcs need are designs nobody has ruled. |
-| WLD-043 | Crowd rows have no faction allegiance and no aims and may do only a few things, nobody holds any community or household rung, the … | Not in v19. The record says only that v17's card for it failed, stopped or was not built, with no cause; LAST WORD carries it, to be found and explained before it is planned again (part 9, section 1). |
+| WLD-043 | Crowd rows have no faction allegiance and no aims and may do only a few things, nobody holds any community or household rung, the … | The side: SIDES (part 9, proposed), which reads a crowd's `side:` and never a membership; v17's attempt made a side a membership and broke 45 tests (`40_failures.md`, COH-1). People and land for the Guilds and Schoenland are not in v19; LAST WORD carries them. |
 | WLD-045 | No verb row says at which scale it acts, and scale planning exists only in prose, so nothing can zoom between personal and realm play. | A scale on every act, and zoom between scales, is a design nobody has ruled. |
 | WLD-060 | Restricting crowd moves roughly halved the act count and cut chain ends from 232 to 4. | A recorded measurement with no fault stated. |
 | WLD-069 | What an early position made executable is not reached by the shipped worlds: works advance only a works that no computed act declares, … | Built acts the shipped worlds never reach; read again by THE NINE's count of acts carried out. |

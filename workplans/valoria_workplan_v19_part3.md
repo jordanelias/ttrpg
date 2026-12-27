@@ -611,7 +611,8 @@ something to do about it, and does.**
   `::_kinds_of_tenure`; `state/gate.py::may_fill`, `::death_subjects`; `loop/matter.py::_die` (each post's emptying is
   its own news); `loop/effects_governance.py::_eff_succeed`; `rosters.yaml: successions` (the hand-written Hafenmark
   row is deleted); `offices.yaml: off_widow_regent`; the branch of `decision/options.py` that offers a dead person's
-  lands.
+  lands. *Proposed with part 9:* one value, the age of majority, drafted at 16 `[ASSUMPTION; Jordan to correct]`,
+  so that the regency this card builds for a child heir ends; today the age is named and never set.
 - **Waits for.** Nothing. NEWS makes its news travel better; it does not wait.
 - **Wrong if.** A seat with living officers stands empty more than two seasons in most worlds; the same office always
   wins; fewer than two people ever claim one seat; or a king who abdicates claims the throne again.
@@ -713,7 +714,8 @@ something to do about it, and does.**
 - **Owns.** `telling.yaml` (the templates); `harness/chronicle.py`, `harness/act_render.py`;
   `loop/resolve.py::_opening_of` (the prompt is looked up by the occasion's name, not its class);
   `decision/choose.py`, only the record of the term that decided a choice; the place names and descriptions the loader
-  reads.
+  reads. *Proposed with part 9:* the names of posts as well as of places (`offices.yaml: post`), and the printing
+  of a person's title, which nothing prints today.
 - **Waits for.** Nothing. Its one line in `decision/choose.py` lands after FORMS. It is in wave 2 so that the readers
   who follow the chains at point 2, and Jordan, read them in sentences.
 - **Wrong if.** A line names the wrong cause; or the same sentence serves two different events.

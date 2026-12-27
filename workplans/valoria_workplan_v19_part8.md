@@ -106,12 +106,12 @@ be done by anyone, it is in section 6 and not here.
 | a grant broken | a grant ended early by its maker, as STRAWS leaves that reader | standing at all | the town: petition a superior, refuse; the maker: restore it, offer another; the superior: hear it | restored; replaced; a refusal of dues | restored, replaced by a grant both keep, or judged | no until STRAWS lands: today's reader is one party's own judgement of a paper still in force |
 | a rising | a town that has risen, by refusal or by riot: RISING's one reading, `risen` | standing at all | the lord: concede, call a hearing, put it down; the town's notables: speak for it, speak against, petition | conceded; put down; bought off; spreads | its own ending act, or its lapse | yes once RISING lands |
 | soldiers kept too long | a body under arms more than four seasons from home, or abroad on short rations (card STRAWS) | the fifth season | the commander: send them home, relieve them, hold them; their lord: order it | sent home; refusal to march; desertion | discharged, relieved, or fed | no: built by STRAWS |
-| captives held after a war | people taken prisoner and still held once a peace is made | one season after the peace | the holder: release, exchange, put to trial; the kin and the lord: petition, offer an exchange | released; exchanged; sentenced | freed, exchanged, pardoned, or a sentence both sides accepted (R31) | in part: nothing yet ties a prisoner to a war; TROUBLES reads those taken in a fight of that war |
+| captives held after a war | people taken prisoner and still held once a peace is made | one season after the peace | the holder: pardon, exchange, put to trial; the kin and the lord: petition, offer an exchange | released; exchanged; sentenced | freed, exchanged, pardoned, or a sentence both sides accepted (R31) | in part: nothing yet ties a prisoner to a war; TROUBLES reads those taken in a fight of that war |
 | sickness standing in a town | the sickness cards' effects | two seasons | the holder: send relief, call a hearing; the households: leave, tend | contained; carried on by travellers | no household sick | in part |
 | torn ground spreading | the tear's reach (card TORN GROUND) | a second place reached | the land's holder, and the Church's officer there where there is one (today six sit in one town and one at the capital; PARISH, part 9, puts one in each territory with a church): call an inquiry, send to examine, go to law | examined; preached on; ignored | the spread stopped; mending is not in v19 | no: built by TORN GROUND |
 | the Church's reach | **one count for the realm**, worked out from the record (the existing count; never stored; 28 at the start, at most 5 a season) | each of its bands, once: 40, 55, 60, 65, 80 | the Church's head, who names the ground: below 60, ask for the grant of a site, found a house, go to law; **from 60, also claim land and take it**; the holder of the ground named: grant, refuse, treat, resist | granted; refused; taken to Parliament; taken by the Church; a war | each claim granted, withdrawn, judged, or made good by taking | the count reads; nothing in play reads it |
 | a quarrel over creed | an open trouble whose subject is a creed | not set | the Church's head, or a bishop: call a disputation; a lord: issue a law on worship | a law both sides keep; a conversion; a ban | a law both sides keep (R27), or one side's conversion | no: the reader says "against" for 4,652 of 4,950 pairs. **Gap** |
-| a quarrel over caste | nothing | not set | not designed | not designed | not designed | no data at all. **Gap** |
+| a quarrel over caste | the crowds written by descent, and where the southern Einhir are held lower | not set | not designed | not designed | not designed | in part: caste is in canon and in the data as descent; nothing reads it as a trouble. ENDING gains the one reading the ending needs (part 9) |
 | an old quarrel | the one planted at the start (`ED-WR-0077`) | never called in play | the wronged: put it on paper, go to law, challenge, forgive | paper; a case; a duel; forgiven | settled on paper, judged, forgiven, or nobody left | yes (FIRST QUARRELS, QUARRELS) |
 | a plot | people sworn together against a holder | **no card, by design** | (INQUIRY and LIES: those who hear of it) | exposed; carried out; abandoned | its motion voted, its people tried, or abandoned | announcing a plot would tell people what they do not know |
 | foreign pressure | a sealed instruction held by an envoy (card SITES) | **no card, by design**: it is a secret, like a plot | the envoy, and whoever they tell (TORN GROUND's row) | told; concealed; answered | answered or withdrawn | built by SITES and TORN GROUND |
@@ -222,7 +222,8 @@ reasons in 1.1.
   ground; the Church's reach); three readings over it in the same file (a place's row; the share of a place's parts;
   the kinds standing in one place), worked out once a round and not once a person; in `::_eras`, the one line that
   lists an era's conditions, kept to major troubles; `rosters.yaml: era_conditions` (the new kinds, none major);
-  `harness/soak.py` (the count of crossings).
+  `harness/soak.py` (the count of crossings: a new reading there; today it grades only that a season's cost stays
+  flat and that the mix of acts settles).
 - **What it reuses, and adds nothing beside.** Pleas and cases keep their own readers (`::petition_ignored_by`,
   `::matters_awaiting`) and are *listed by* the table, so there is still one table and no second owner. The Church's
   reach is the existing count over the record (`::clock`), one number for the realm, read here as a column: the
@@ -320,8 +321,12 @@ reasons in 1.1.
   the table no longer lists it, and those who held it are told. Then three worlds, twelve seasons: troubles opened
   and closed, by kind and by how. Today, by the time model's reading of 24 December, a war and an occupation were
   open by season 2 in two worlds and nothing had closed. Control: the same worlds with the closing rows removed.
-- **Owns.** `verb_table.yaml`: what `forgive`, `release`, `discharge_troops` and `revoke` write when they end a
-  trouble (the closing event); one form of agreement, the settlement of a named wrong, and one for the cession of a
+- **Owns.** `verb_table.yaml`: what four existing acts write when they end a trouble (the closing event). Each
+  was opened: `forgive` (the wronged person lets go of their own grudge; it is drawn), `pardon` (a seat frees a
+  person it holds; this, and not `release`, is what frees a captive), `discharge_troops` (a seat sends men home
+  from ground it may levy) and `issue` (a grant restored is a grant issued again). `release` ends only the
+  actor's own pledge and always reads to onlookers as a vow broken, and `revoke` removes the holder of a post;
+  neither ends a trouble here, and the first draft was wrong to list them. one form of agreement, the settlement of a named wrong, and one for the cession of a
   town outside a war, in the forms AGREEMENTS and FORMS left; `rosters.yaml: witness_channels.event_reach` for the
   closing events; the closing halves of TROUBLES' readers for the kinds whose ending is an act this card adds.
 - **Waits for.** TROUBLES; AGREEMENTS and FORMS landed; WAR AND PEACE (which owns the peace paper, untouched here).
@@ -458,7 +463,8 @@ reasons in 1.1.
   place or office an event touches, the rank of the people in it, and whether it left a lasting change), read by
   this card's chronicle and by PAGE's digest and by nothing else; `harness/chronicle.py` (told by trouble and
   story, largest first, each line saying what it answers); `harness/play_surface.py::reveal` and one list on the
-  page; `decision/sheet.py::stories`. The era's and the regime's names are not touched (section 4).
+  page; `decision/sheet.py::stories`, which today gives one row for each strand of acts the person has heard of
+  and is changed here to give one for each trouble they are in. The era's and the regime's names are not touched (section 4).
 - **Waits for.** PAGE, ENDING (same files); TROUBLES, WORDS, RETELLING.
 - **Wrong if.** A stranger retells no better; a shuffled size retells as well; any choice, or any rider, reads the
   size; a name gives away what the character has not heard; the same name serves two troubles in one world; or
@@ -666,12 +672,12 @@ The gaps this part found itself, and where part 9 puts each:
 | gap | what it stops | where it goes |
 |---|---|---|
 | the reader for a quarrel over creed says "against" for nearly every pair | *The disputation*; public rites; the ending's "religious conflicts resolved enough" | MATTERS gives people particular questions to differ on, and LAWS gives a creed quarrel its ending (a law both sides keep); loyalty that moves is left out |
-| nothing records caste | any quarrel over caste; the ending's "caste politics resolved enough" | to Jordan as content |
-| the age of majority is never set (everybody has an age) | a child on a seat; regency | left out: its one reader is held with ERA |
+| nothing reads caste as a trouble (it is in canon and in the data as descent) | a quarrel over caste | ENDING gains the reading the ending needs; a card for the quarrel is left out |
+| the age of majority is never set (everybody has an age) | a child on a seat; regency | SUCCESSION, one value, drafted at 16 |
 | soldiers' pay | the unpaid half of *The long muster* | LAST WORD, behind TRADE |
 | coin, credit and merchants with standing | the fiscal cards refused in 5.1 and 5.2 | left out, behind TRADE |
 | bodies that can be called together (assemblies and councils with no sitting) | a called card reaching a body and not one holder | left out; LAST WORD |
 | the southernmost places | torn-ground cards beyond the first three | left out, with threadwork |
-| nobody can remit a due, shut a town's gates, or mediate another's quarrel | the most natural answers to hunger, sickness, war and a rising | left out: each is one kind of order or one act nobody has designed. A truce, which the war cards ask for, is made by PACTS |
+| nobody can remit a due, shut a town's gates, or mediate another's quarrel | the most natural answers to hunger, sickness, war and a rising | left out: each is one kind of order or one act nobody has designed. A truce, which the war cards ask for, is made by PACTS (part 9); without part 9 the war cards ask for terms and a levy only |
 | nothing ties a prisoner to the war they were taken in | *The prisoners of the war* reads only those taken in a fight | TROUBLES, as its card says |
 | proof held over an officer as a starting claim (Goldenfurt's G505) | one more way a world can open | MATTERS (a secret) |

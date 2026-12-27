@@ -20,6 +20,65 @@ checks made by running the game.
 
 This page stands alone. Everything after it is for the people who build.
 
+### Two additions waiting for your yes (parts 8 and 9)
+
+On 27 December you asked for two things: the strife deck built out with everything that turns events into a story
+a player can follow, and every gap in the game's content found. Part 8 answers the first and part 9 the second.
+Each has been read once by a critic, and every change the critics asked for is made. Neither is adopted until you
+say so; you can adopt both, or part 9 without part 8.
+
+**What a player would see.**
+- *Troubles have cards and names.* Every kind of trouble the game can read has a card: a town held and never given
+  up, an empty or disputed seat, an order or a due refused, a broken grant, a rising, soldiers kept too long,
+  captives, sickness, torn ground, and the Church asking for ground and, later, taking it. The right office-holder
+  is looked to and so is each side. When the gathering meets, the trouble is the thing it hears and decides. One
+  hungry town calls its own lord; most of a province hungry calls the province once; three troubles in one place
+  call the lord's superior as well.
+- *Troubles end.* Every kind has a way to end that someone can choose, and people hear that it ended.
+- *The telling follows them.* The chronicle is told by trouble and by story, largest first, and your page lists
+  the troubles you are in.
+- *People answer what is done to them.* A fresh wrong to you, your kin, your lord or your town prompts you to do
+  something about it, and what you do says what it answers.
+- *The world has more in it.* Clean titles and families for the cast; secrets, rumours and questions people take
+  sides on; towns that back a house; counts a person keeps until something must be done; a law that a dispute can
+  end in; a priest in each territory with a church, and a tithe; pressing someone with what they dread; fines,
+  penance and censure beside jail and banishment; truces, wards, alliances and perhaps marriages.
+
+**What it costs.** Seventeen cards on top of the seventy-nine: four in wave 2, twelve in wave 3, one in wave 4.
+Wave 2 needs no more sessions. Wave 3 needs one more, which brings it to thirteen at once, the most this plan
+allows, and it grows from 22 cards to 34, so point 3 comes later than it would have. Wave 4 needs one more
+session. Nothing in waves 0 and 1 changes.
+
+**What can be shown not to work, and will be taken out if so.** Every card that weights a choice is run against
+a fair placebo, with its pass and fail numbers written down before the run. One that ends that run undecided is
+not merged. The one weight of this kind already switched on moved nothing in two seasons in three worlds; it is
+tested first and deleted if it fails.
+
+**What is left out.** Era and regime: you corrected on 27 December how both words are to be read, that wording has
+not reached this plan, and part 8 holds one marked section for them and builds nothing on either. Threadwork,
+births, and foreign armies stay held as you ruled. Also left out, each with what it costs a player in part 9's
+first table: belongings and gifts; burial and mourning; a town changing its faith; mediation by a third power;
+councils that can be called; leave for a sworn follower to go; people and land for the Guilds and Schoenland.
+
+**On paper, the sample stories that can be played go from 7 of 55 to 21.** Five were walked step by step; the
+rest are a reader's judgement, and none was played. Twenty more wait on threadwork.
+
+**Three things are yours to decide.** Each is built as recommended and marked, so none holds anything up.
+1. *May the Church take land?* On 5 November you ruled that its influence should reach a point where "the church
+   begins taking land". As built: at the third of its five bands the Church's head may claim ground and take it,
+   as the Church's own choice, and the holder may grant, refuse, treat or resist. **Recommended: yes, as built.**
+   The other choice is that the Church may only ask, which makes it the one power that can never act on its claim.
+2. *Facts invented about named people.* To give the cast families, secrets and stances, things must be written
+   that are not in canon. Each is marked as invented, none changes anything already authored, and all are held
+   back as one list for you; nothing becomes canon by being merged. **Recommended: let the cards be built, and
+   read the list when it is shown to you at point 3.** The other choice is to supply them yourself first, which
+   holds four cards.
+3. *Marriage as a pact between houses, with no children.* It would make two houses kin, and end if the paper is
+   broken. **Recommended: yes, built last, and cut if it does not come out simple.** No sample story needs it.
+
+Values that were guessed and are yours to correct are listed in section 6: every line that calls a card, the age
+of majority (16), which house each town backs.
+
 ### What you will notice after each wave
 
 **Wave 0: nothing in play.** The tools are made ready: the season is made faster with identical results, a battle
@@ -57,31 +116,9 @@ poor. An order is obeyed, refused or ignored, and something follows. You choose 
 digest of what concerns you, and start from a page showing the place you are in. Every ending is told from where the
 person stands.
 
-*Proposed amendment (part 8), wave 3.* Every kind of trouble the game can hold has its card, not only the first
-five: a town held and never given up, an empty or disputed seat, an order or a due refused, a broken grant, a
-rising, soldiers kept too long, captives, sickness, torn ground, the Church asking for ground and, from the band
-you ruled on 5 November, taking it. The holder is looked to and so is each side; when the gathering meets, the
-trouble is the thing it hears and decides. When the same trouble stands across most of a province the province is
-called together once; when a place has three troubles at once one card names them all and the lord's superior is
-looked to as well. Every trouble has a way to end that someone can choose. Troubles have names, and the chronicle
-is told by them, largest first.
-
-*Second proposed part (part 9).* The cast gains clean titles, families, and creeds; people have secrets, towns have
-rumours, and there are questions to take sides on that are not "which house is right". A dispute can end in a law.
-The Church has a priest in each territory with a church, and a tithe. You can press someone with what they dread.
-A court can fine, order a wrong made good, set a penance or censure. Houses can ally, make a truce or marry. A
-holder can lay a seat down. On paper, that takes the sample stories that can be played from 7 of 55 to 19.
-
 **After wave 4, we know how a long game goes.** Nobody has yet run past the fourth season with everyone acting. The
 long game is run at every point; the nine requirements are read by running them; and a fresh session given only the
 page plays a season and says what it tried, what came of it and why.
-
-*Proposed amendment (part 8), wave 4.* One more reason is added to how people choose, and it is first shown not
-to be doing nothing: something just done to you or yours prompts you to answer it, and what you do says what it
-answers. It makes settling, complaining and forgiving likelier; going to law and challenging are already raised by
-what a person feels and gain nothing more. Nothing is taken from anyone's choices and no roll is touched. **Era and
-regime are not designed there**: your correction of 27 December on how to read both words has not reached the
-plan, and part 8 holds one marked section for them.
 
 ### What is least certain
 
@@ -94,12 +131,6 @@ plan, and part 8 holds one marked section for them.
 2. **Four cards rest on rulings you made on 26 December that nobody has trialled:** food (FIELDS), wood and iron
    (MATERIALS), officials (OFFICIALS), and the levy as now recast (LEVY). Each takes its first reading before it
    edits anything, and that is where a wrong card will show.
-3. **Whether a weight on choices makes a story at all** (proposed amendment, part 8). The one weight of this kind
-   already switched on moved nothing in two seasons in three worlds, and its test was never run. So the amendment
-   supplies first (news, occasions, endings, what prompted what) and tilts last, each row against a fair placebo
-   with its pass and fail numbers fixed before the run. A row that ends that run undecided is not merged, so it is
-   possible that the sides' rows and the answering rows all come out again; the cards say so.
-
 ### What was reversed or replaced
 
 - **The levy.** On 12 December a decision made on your behalf kept the rule that a lord needs a council's leave to
@@ -253,16 +284,15 @@ Three landings (section 4). "L" is the landing.
 | seat | OFFERS | 3 | the list shows what the character believes they can do, and nothing they know to be impossible | WAITING, FORMS |
 | battle | RESERVES | 1 | at each lull every commander may send in a reserve, relieve, press or withdraw | UNIT SIZE, at once |
 
-**Proposed in part 9 (not adopted), wave 2: the writing.** Each is built by a session whose own track ends early,
-so no session is added. What a writing card invents about a named person goes to Jordan as a list and is not canon
-by being merged.
+**Proposed in part 9 (not adopted), wave 2.** Each is built by a session whose own track ends early, so no session
+is added.
 
-| track | card | L | what it writes | waits for |
+| track | card | L | what it adds | waits for |
 |---|---|---|---|---|
-| houses | CAST | 3 | clean titles for posts; family ties for the cast; a creed for the twenty who hold none | SUCCESSION, JOINING |
-| words and deck | HELD PAPERS | 3 | the one reader the writing waits on: whoever holds a paper knows what it says | FIRST QUARRELS, WORDS, AGREEMENTS |
-| words and deck | MATTERS | 3 | secrets and rumours; questions people take sides on, and who stands where; clues | HELD PAPERS, NEWS, TELLING |
-| people | LADDERS | 3 | steps for aims, each read from something the game already records; two offences whose deed is on record | WANTS, AIMS, SENTENCE |
+| houses | CAST | 3 | clean titles for posts; family ties for the cast | SUCCESSION, JOINING, WORDS |
+| words and deck | HELD PAPERS | 3 | whoever holds a paper knows what it says | FIRST QUARRELS, WORDS, AGREEMENTS |
+| people | LADDERS | 3 | counts a person keeps of what they have heard, and something to do when one fills | WANTS, AFTERMATH |
+| land | SIDES | 3 | whom each town backs, read by those who ask, and never a membership | MATERIALS, OCCUPATION, TOWN WALLS |
 
 ### Wave 3: strife, the deck, trade, battle, the seat
 
@@ -303,17 +333,17 @@ at once, the plan's ceiling; RETELLING is built by the reader session that makes
 | readers | RETELLING | the run that can show a row or a card does nothing: off, on, a fair placebo and a shuffle, with numbers fixed beforehand, and a stranger retelling one person's season | MEASURE, WORDS, STRAWS |
 | seat | CHRONICLE | troubles and cards have names; each event has a size; the chronicle is told by trouble and story, largest first; the page lists the troubles you are in | PAGE, ENDING, TROUBLES, WORDS, RETELLING |
 
-**Proposed in part 9 (not adopted), wave 3: the building.** Each is added to the end of a track that exists; four
-tracks grow to four cards, and the thirteen sessions are not exceeded.
+**Proposed in part 9 (not adopted), wave 3.** Each is added to a track that exists; the thirteen sessions are not
+exceeded. PARISH is the first to slip if the wave runs long.
 
 | track | card | what it adds | waits for |
 |---|---|---|---|
-| prompts | LAWS | a dispute can end in a law, which can be broken, charged and repealed; heresy is breaking the Church's | GATHERINGS, MOTION, FORMS, ARGUMENT, SENTENCE, MATTERS |
+| talk | MATTERS | secrets and rumours; questions people take sides on, and who stands where | TELLING, ARGUMENT, NEWS, HELD PAPERS |
+| prompts | LAWS | a dispute can end in a law, which can be broken, charged and repealed; heresy; arms against one's own lord, if it does not favour or disfavour revolt | GATHERINGS, MOTION, FORMS, ARGUMENT, SENTENCE, MATTERS |
 | prompts | PARISH | a priest's post in each territory with a church; preaching on a question; the tithe | LAWS, OFFICIALS, JOINING, DEPUTIES, TRADE |
 | talk | LEVERAGE | pressing someone with what they dread, and giving before asking; a debt still cannot be called in | FORGERY, MATTERS, LIES, NEWS |
-| goods | PENALTIES | a fine, making good, a penance and public censure, beside custody and ban; what counts as amends | BUILDING, SENTENCE, TRADE, ORDERS, CLOSINGS |
-| goods | PACTS | alliance, truce and marriage, each making one thing true; an occasion for a ward | PENALTIES, WAR AND PEACE, AGREEMENTS, FORMS, AFTERMATH, CAST |
-| seat | RELEASE | a holder can lay a seat down and a follower can be let go, each for a reason | ENDING, SUCCESSION, MOTION, PLEA, WOUNDS |
+| goods | PENALTIES | a fine, making good, a penance and public censure, beside custody and ban; what counts as amends | BUILDING, SENTENCE, TRADE, ORDERS |
+| seat | PACTS | a truce, an occasion for a ward, an alliance, and last a marriage, each making one thing true | ENDING, WAR AND PEACE, AGREEMENTS, FORMS, AFTERMATH, CAST |
 
 ### Wave 4: long play, the nine, tidying
 
@@ -377,7 +407,7 @@ WALLS, then WOUNDS, then TAKEN TOWN, then AFTERMATH. The season pass in `loop/ma
 `queries/world_q.py::questions_for`: every card that adds a prompt owns its own stamp there and nothing else (in wave
 2: OFFICIALS, COURT, PLEA, WAR AND PEACE, AFTERMATH, RISING; in wave 3: STRAWS, GATHERINGS, TORN GROUND, INQUIRY), landing in
 that order. The proposed amendment adds, in order: after GATHERINGS, TROUBLES (the table `troubles`, not a
-stamp), STRIFE DECK and DENSITY; and in wave 4, ANSWERS. Part 9 adds RELEASE's two stamps, after INQUIRY.
+stamp), STRIFE DECK and DENSITY; and in wave 4, ANSWERS. Part 9 adds, after INQUIRY and in this order: STRAWS' row for a friend, PARISH's, PACTS', and ENDING's row for a seat laid down.
 
 **Landings.** Waves 1, 3 and 4 land in the order of their tables, each card when its waits are met. **Wave 2 lands
 in three landings**, because its cards wait on one another across tracks:
@@ -386,7 +416,7 @@ in three landings**, because its cards wait on one another across tracks:
 - *second*: PLEA, SENTENCE, WAR AND PEACE, AFTERMATH, SUPPLY, MATERIALS, TAKEN TOWN, ROAD AND HOME, JOINING, WANTS,
   DRAW, REFUSALS, WAITING;
 - *third*: RISING, ARREST, MOTION, DEPUTIES, ARMIES, FIRST QUARRELS, OFFERS; and, if part 9 is adopted, CAST, HELD
-  PAPERS, MATTERS and LADDERS.
+  PAPERS, LADDERS and SIDES.
 
 A card is built as soon as its session is free and lands when its landing opens. PLEA and RISING are read only after
 FIELDS has landed, because FIELDS removes most of the hunger they are measured on. A session whose turn has not come
@@ -470,12 +500,10 @@ it an army raised in its own province. A captive ruler may still agree to a peac
 rises from land nobody has held for two seasons (canon GD-3): not in v19. RISING makes it reachable for the first
 time, and it needs a design of who that power is; LAST WORD carries it by name.
 
-**From the second proposed part (part 9).** It places the 35 gaps in the game's content that nothing planned
-filled. Yours to correct when its cards land: the list of invented facts (every family tie, creed, secret, rumour
-and stance not found in canon or the authored cast, each marked until you have read it); which questions the realm
-argues about; whether marriage belongs in the game as a pact with no children. Yours to supply, and not written by
-any card: what the castes are. Left out, with what each costs a player, in part 9's first table: belongings,
-ceremonies, conversion, councils, sides for crowds, and whatever waits on threadwork, births or foreign armies.
+**From the second proposed part (part 9).** Guessed and yours to correct when its cards land: the age of majority
+(16, on SUCCESSION); which house each town backs (SIDES); which questions the realm argues about (MATTERS); and the
+list of invented facts, held back until you have read it. Not asked of you: caste, which canon and the data
+already hold, and for which ENDING gains the one missing reading.
 
 **From the proposed amendment (part 8).** Guessed and yours to correct: every line that calls a card (set only
 after TROUBLES has counted the crossings); "more than half, and at least two" for density; three kinds for

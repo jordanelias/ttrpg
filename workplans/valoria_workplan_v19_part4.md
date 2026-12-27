@@ -60,6 +60,9 @@ Counting acts in one arm shows nothing.
   soldiers' complaint; `queries/world_q.py::questions_for` (those four stamps, and the stamp for "within your strife" narrowed to the
   person's own lord and town), `::fabric_resented` (it reads the holder a person believes in), `::breaches` (a grant whose paper is
   destroyed or revoked, or ended early by its maker, reads as broken).
+- **Proposed with part 9.** One more row: a friend of someone arrested, wronged or spoken against is prompted to
+  speak for them, visit, petition or stay out of it (`BND-031`; a friend is someone they think well of and are
+  tied to, read from their own memory).
 - **Its parts, in order.** Spoken of; broken grant; last straw; soldiers' term. A lord's death does one thing more:
   pleas the dead lord left unanswered are put to whoever takes the seat, who has refused nothing yet.
 - **Waits for.** RISING.
@@ -102,7 +105,7 @@ Counting acts in one arm shows nothing.
   ends), war, occupation, and a disputed seat, all from `troubles`; and, read from their own readers and not added to
   that table, pleas left unanswered (`petition_ignored_by`) and cases unheard (the court's list). **Left out, by
   name:** a quarrel over creed (the reader says "against" for 4,652 of 4,950 pairs as shipped, so it would call a
-  gathering everywhere); a quarrel over caste (no data at all); orders or dues refused (ORDERS builds that chain in
+  gathering everywhere); a quarrel over caste (it is in canon and in the data as descent, and nothing reads it as a trouble); orders or dues refused (ORDERS builds that chain in
   this wave, and its reading comes first); soldiering and Altonia (no column in the design).
 - **How it does not pay twice.** PLEA prompts a lord about a paper put to them; COURT's `matter` row prompts a judge
   about one waiting case; STRAWS prompts the aggrieved about a fresh outrage. This card prompts the holder who may
@@ -381,6 +384,11 @@ beside everything else. Every battle card takes its readings on BENCH (wave 0) a
 - **Owns.** `rosters.yaml: endings` (one row, the empty realm; the unused chance-drawn form deleted);
   `queries/world_q.py::endings_reached`, `::_ending_selected`, `::_settled`, `::open_referents`;
   `harness/scenarios.py::realm_ending`, `::run`.
+- **Proposed with part 9.** Two things. One row of `rosters.yaml: occasion_answers` and its stamp: a holder may
+  lay a seat down, for a reason (a motion against them they expect to lose, a body that will not mend, a called
+  card they cannot answer, an heir they trust). And one reading for the ending's "caste politics resolved
+  enough": how many towns still hold their southern Einhir lower, read from the crowds written by descent
+  (`WLD-023`; caste is in canon and in the data, and only this reading was missing).
 - **Waits for.** WAR AND PEACE (its peace paper carries the prisoners' line this card reads).
 - **Wrong if.** Any run empties the realm while its people were fed and at peace; or a player shown decline cannot say
   what they could have done.
@@ -434,6 +442,9 @@ accusation goes to a court.**
   `examine`; `epistemic.py::trail_of`; `queries/world_q.py::leads_named`; the stamps for a reported crime and a lapsed lead in
   `queries/world_q.py::questions_for`; `WORLD_ONLY_STEMS` in `data/requires.py`; the `surveil` row of
   `rosters.yaml: observation_terms`.
+- **Proposed with part 9.** The clue rows: things lying at the scene of a deed, written into the starting
+  histories. Under v17 this stopped because "nobody is ever offered research on a paper nobody holds"; HELD PAPERS
+  (part 9) removes that, so the rows are written after it lands.
 - **Waits for.** COURT.
 - **Wrong if.** Every inquiry names the first person questioned; or the list fills with questioning that is bound to
   fail (refused interviews rise).
@@ -561,6 +572,7 @@ accusation goes to a court.**
 | `wear_draw` | off | deleted by FIELDS, which ends field wear |
 | `season_endurance` | 0 | settled by FIELDS, which turns the year on |
 | `combat_wounded_above` | none | settled by WOUNDS |
+| `held_reading` (*proposed with part 9*) | `any` | **measured first**: at `any` the game reads 4,652 of 4,950 pairs of people as opposed in creed, at `stands` 1,148; an earlier change of it was reverted, so it is turned only if PLEA's, ARGUMENT's and the court's readings hold |
 | `scar_excludes_actor` | off | a choice between two rules, not a switch: stays, and the row says so |
 
 - **Not on this table.** `telling_privacy` is among the rows the ledger lists as Jordan's (ED-IN-0515) and stays as
