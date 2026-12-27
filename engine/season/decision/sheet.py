@@ -167,6 +167,8 @@ class DevelopmentSheet:
     tenures: tuple
     decisiveness: float          # derived, B10.27: `person_q.decisiveness(p, fx.get("scar_weight_shift"))`
     asked_index: int = 0         # B34.16: the place in `View.questions` of the question the sheet is ranked for (`question` is that question; 0 is the shipped ranking)
+    terms: tuple = ()            # v19 PAGE: the `score_terms` of each candidate, as that ranking summed them; `offer` reads them here and does not rank again
+    withheld: tuple = ()         # v19 PAGE: what that walk declined on his own state, `(verb, subject, unmet)`
 
 
 def holdings_pairs(tenures: Sequence[Any]) -> tuple:
@@ -195,7 +197,9 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
     candidates are the ones the picked question forms, the sheet's `question` is the one picked and the Scenes his pick packs are occasioned by it (at `ask` 0 under the `all` / `one_per_source` aggregation rules `sheet.question` is the
     synthetic aggregate `questions.py` builds, `q:agg:...`, not `situation.asked[0]`). `None`, or a pick of the first question, is the shipped ranking: the automated
     chooser is untouched, and a space built with no `ask` is `make_chooser`'s control as before. An index outside `asked` is refused (`Forbidden`)."""
-    rank = make_ranker(fx, verbs, draw)
+    watched: list = []
+    declined: list = []
+    rank = make_ranker(fx, verbs, draw, lambda _p, _q, ranked, terms, _sampled: watched.append((ranked, terms)), declined)
 
     def space(p: PersonInterior, v: View, s: Any, ask_budget: Callable[[], int], auto: Any = None) -> list:
         q = getattr(v, "question", None)
@@ -209,12 +213,16 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
                 raise Forbidden(f"{p.id}'s pick of question {at} is not one of the {len(v.questions)} asked of him", "IN-47 rule 1", law=_LAW)
         if at > 0:
             q = v.questions[at]
+        watched.clear()
+        declined.clear()
         cands = road_to_court(rank(p, _asked_on(v, q) if at > 0 else v), getattr(n, "court", None))
+        terms_of = {id(c): t for c, t in zip(*watched[-1])} if watched else {}
         sheet = DevelopmentSheet(p.id, v, q, tuple(copy.deepcopy(c) for c in cands), n, frozen(p.capability),
                                  frozen(recognised(p, p.pursuits)), tuple(p.stance), frozen(p.conviction),
                                  frozen(p.scar), p.body, frozen(p.attributes), p.thread_sensitivity, p.heritage,
                                  holdings_pairs(p.tenures),
-                                 decisiveness(p, fx.get("scar_weight_shift"), hold=fx.get("scar_hold"), mass=fx.get("scar_primary_mass")), at)
+                                 decisiveness(p, fx.get("scar_weight_shift"), hold=fx.get("scar_hold"), mass=fx.get("scar_primary_mass")), at,
+                                 tuple(tuple(terms_of.get(id(c)) or (0.0,) * len(TERM_NAMES)) for c in cands), tuple(declined))
         chosen = [int(i) for i in pick(sheet)]
         if len(set(chosen)) != len(chosen) or any(not 0 <= i < len(cands) for i in chosen):
             raise Forbidden(f"{p.id}'s pick {chosen} is not a selection from the {len(cands)} candidates "
@@ -327,29 +335,34 @@ class Offer:
 
 
 def offer(p: PersonInterior, v: View, fx: Any, verbs: Optional[frozenset] = None,
-          draw: Optional[Callable[[str, str], Any]] = None, asked_index: int = 0, reach: Callable[..., Reach] = row_reach, court: Optional[str] = None) -> Offer:
+          draw: Optional[Callable[[str, str], Any]] = None, asked_index: int = 0, reach: Callable[..., Reach] = row_reach, court: Optional[str] = None, sheet: Optional[DevelopmentSheet] = None) -> Offer:
     """WHAT HE MAY DO: the rows `make_ranker(fx, verbs, draw)` orders for him, each with the terms its `watch` hook reported, his believed odds and how
     it reaches (its form and days), and the verbs his own state withheld. `fx`, `verbs` and `draw` are the ones the chooser was built with (`rank` needs `fx`; a different `verbs`
     or `draw` is a different offer, as `development_space` says); the source's `offer(p, v)` has no way to reach them. Forms nothing, ranks nothing of its
     own, and writes nothing. A View with no question offers nothing. `asked_index` is `DevelopmentSheet.asked_index`: the rows in the order `development_space`
     gave that pick (ranked on `v.questions[asked_index]`), so `[i]` is the index a pick names. `reach` is his allowance's own (`Allowance.reach`), else what the row alone says; `court` his allowance's too: the road to a sitting
-    he is called to is the first row, with terms of 0, since nothing weighed it."""
+    he is called to is the first row, with terms of 0, since nothing weighed it. Given the `sheet` of this deliberation, its rows are the sheet's
+    candidates with the terms it carries (v19 PAGE): nothing is ranked again, and `[i]` is the same candidate in both."""
     q = getattr(v, "question", None)
     if q is None:
         return Offer((), ())
     if asked_index > 0:
         q = v.questions[asked_index]
         v = _asked_on(v, q)
-    watched: list = []
-    order = make_ranker(fx, verbs, draw, lambda _p, _q, ranked, terms, sampled: watched.append((ranked, terms)))(p, v)
-    order = road_to_court(order, court)
-    terms_of = {id(c): t for c, t in zip(*watched[-1])} if watched else {}
+    if sheet is None:
+        watched: list = []
+        order = make_ranker(fx, verbs, draw, lambda _p, _q, ranked, terms, sampled: watched.append((ranked, terms)))(p, v)
+        order = road_to_court(order, court)
+        terms_of = {id(c): t for c, t in zip(*watched[-1])} if watched else {}
+        terms = [terms_of.get(id(c)) or (0.0,) * len(TERM_NAMES) for c in order]
+    else:
+        order, terms = sheet.candidates, sheet.terms
     odds = getattr(v, "odds", None)
     asked = tuple(v.questions)
 
-    rows = tuple(OfferRow(copy.deepcopy(c), _occasion_of(asked, c.subject), tuple(terms_of.get(id(c)) or (0.0,) * len(TERM_NAMES)),
-                          None if odds is None else _believed_chance(p, c, odds), reach(c.verb, _payload_of(c), seat_of(p, c))) for c in order)
-    withheld = tuple(WithheldRow(*d) for d in dict.fromkeys(own_state_declines(p, v, q, fx)) if verbs is None or d[0] in verbs)
+    rows = tuple(OfferRow(copy.deepcopy(c), _occasion_of(asked, c.subject), tuple(t),
+                          None if odds is None else _believed_chance(p, c, odds), reach(c.verb, _payload_of(c), seat_of(p, c))) for c, t in zip(order, terms))
+    withheld = tuple(WithheldRow(*d) for d in dict.fromkeys(own_state_declines(p, v, q, fx) if sheet is None else sheet.withheld) if verbs is None or d[0] in verbs)
     return Offer(rows, withheld)
 
 

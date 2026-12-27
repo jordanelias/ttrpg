@@ -71,8 +71,24 @@ def _view(w: "World") -> Optional["_LiveEdges"]:
 
 
 def _frozen(w: "World") -> Optional["_LiveEdges"]:
-    """`_view` inside a parallel map, where nothing may write a tie, by hand or otherwise; elsewhere `None`, and the reader scans the store."""
-    return _view(w) if w.in_parallel_map else None
+    """`_view` inside a parallel map or a `World.reading()`, where nothing may write a tie, by hand or otherwise; elsewhere `None`, and the reader scans the store."""
+    return _view(w) if w.in_parallel_map or w.kept is not None else None
+
+
+def kept_while_reading(fn):
+    """v19 PAGE: inside `World.reading()` (nothing is written there), `fn(w, *args)` is worked out once for each `args` and dropped when the reading ends;
+    outside it, nothing is kept. A list is handed out as a copy."""
+    def ask(w, *args, **kw):
+        kept = w.kept
+        if kept is None:
+            return fn(w, *args, **kw)
+        key = (fn, *args, *sorted(kw.items()))
+        if key not in kept:
+            kept[key] = fn(w, *args, **kw)
+        out = kept[key]
+        return list(out) if type(out) is list else out
+    ask.__doc__, ask.__name__, ask.__wrapped__ = fn.__doc__, fn.__name__, fn
+    return ask
 
 
 def edges_of(w: "World", kind: str, subject: Optional[str]) -> list:
@@ -138,6 +154,7 @@ def parent_of(w: "World", rung_id: str) -> Optional[str]:
     return None
 
 
+@kept_while_reading
 def descendants(w: "World", rung_id: str) -> list[str]:
     """S6.1 -- the CONTAINMENT TREE and only it. S38.1: ITERATIVE, with a visited set --
     the reference graph is cyclic ON PURPOSE and a tree walk hangs on the NORMAL case."""
