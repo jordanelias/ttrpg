@@ -3136,8 +3136,10 @@ def test_w17_the_packing_rule_is_live():
     got = {rule: tuple(tuple((a.verb, a.payload["to"]) for a in sc.acts)
                        for sc in decision.choose.pack_scenes(Person("p_a"), list(cands), 5, fx.sweep("scene_packing_rule", rule), mint))
            for rule in sorted(SCENE_PACKING_RULES)}
-    assert got["greedy"] == tuple(tuple((v, q) for v in verbs) for q in ("p_x", "p_y")), got["greedy"]
-    assert [len(sc) for sc in got["one_per_scene"]] == [1] * 5, got["one_per_scene"]
+    # v19 AGREEMENTS: a drawing in a meeting ends with its maker's hand-over, which fills no slot of the meeting
+    chosen = {rule: tuple(tuple(a for a in sc if a[0] != "give") for sc in scenes) for rule, scenes in got.items()}
+    assert chosen["greedy"] == tuple(tuple((v, q) for v in verbs) for q in ("p_x", "p_y")), got["greedy"]
+    assert [len(sc) for sc in chosen["one_per_scene"]] == [1] * 5, got["one_per_scene"]
     assert len(set(got.values())) == 3, got
 
 

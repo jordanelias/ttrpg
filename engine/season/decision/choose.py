@@ -1467,7 +1467,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         """v19 AGREEMENTS (D5, `ED-SC-0102`: the paper passes into the other's hands in that meeting): WHERE HE DRAWS UP TERMS WITH THE OTHER SIDE IN THE ROOM (a meeting with that
         person), THE HAND-OVER IS HIS NEXT ACT IN IT -- his own `give` of that paper (`rosters.yaml: delivery_sourced`), packed in the same scene, so it costs no second meeting (`ED-IN-0600`).
         The paper is the one the drawing mints (`rec:<act id>`, `_mint_document`); a lost drawing leaves the `give` nothing and it is refused. `None` for every other act, and for a peace
-        by letter, which travels. It is added after everything he chose, and only where the meeting still has room, so it never pushes a chosen act out of it.
+        by letter, which travels. It is added after everything he chose and fills no slot of the meeting (`Scene.slots`), so it never pushes a chosen act out of it.
         [ASSUMPTION; medium; Jordan to correct; revert: return `None`.]"""
         d = a.payload or {}
         to = d.get("to")
@@ -1587,7 +1587,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             away, gone = True, sc
     for sc in scenes:
         for a in tuple(sc.acts):
-            if sc.slots < width and (give := handed(a, a.form)) is not None:
+            if (give := handed(a, a.form)) is not None:
                 sc.acts.append(give)
     # `occasion=` IS NOT DECORATION: `choose` already holds the question, and dropping it here is what left the act with no route back to what raised it (`N3`).
     return [Scene(mint(p.id, "scene", str(n)), p.id, sc.acts, occasion=occasion, days=sc.days,

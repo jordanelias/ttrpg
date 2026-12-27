@@ -385,3 +385,13 @@ def test_drawing_up_in_a_meeting_the_maker_packs_his_own_hand_over_behind_it():
         assert len(scenes) == 1 and [a.verb for a in acts] == (["covenant", "give"] if hands else ["covenant"]), (form, met)
         if hands:
             assert acts[1].payload == {"subject": f"rec:{acts[0].id}", "to": OTHER}
+
+
+def test_a_full_meeting_still_hands_the_paper_over_and_no_other_give_is_free():
+    """game-state. Three things chosen with one person, one of them a drawing: all three stay and the hand-over follows, in one meeting. CONTROL: an unrelated `give` in its place fills a slot, a fourth."""
+    chosen = [Candidate("tie", OTHER, {"to": OTHER}), Candidate("covenant", "prop:x", {"subject": "prop:x", "to": OTHER, "form": "homage"}), Candidate("argue", "prop:y", {"subject": "prop:y", "to": OTHER})]
+    allow = Allowance(5, wrote=5, day=1, last=90, end=90, held=0, reach=lambda *a: reach_of("covenant", other=OTHER, here=True))
+    sc, = pack_scenes(Person(DUKE), chosen, allow, DEFAULT_FIXTURES, lambda *a: ":".join(a))
+    assert [a.verb for a in sc.acts] == ["tie", "covenant", "argue", "give"] and sc.slots == DEFAULT_FIXTURES.get("interactions_per_scene")
+    sc.acts[-1] = dataclasses.replace(sc.acts[-1], payload={"subject": "rec:another", "to": OTHER})
+    assert sc.slots == DEFAULT_FIXTURES.get("interactions_per_scene") + 1
