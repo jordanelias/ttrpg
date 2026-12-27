@@ -73,6 +73,25 @@ def test_a_refused_march_uses_up_nothing():
     assert world_q.marches_into(w, TOWN, KING)[0] == 2
 
 
+def test_a_march_on_the_land_is_a_march_on_its_towns():
+    """game-state. A territory's towns are held through it, so a march onto the territory meets their people."""
+    w = build_realm(0)
+    terr = world_q.governing_hold(w, TOWN).object
+    assert terr != TOWN and set(world_q.townsfolk(w, TOWN)) <= set(world_q.defenders(w, terr, "fac_hafenmark"))
+
+
+def test_the_entry_is_judged_before_anyone_fights():
+    """game-state (A-68). Not at war, the same march is let in unfought when the entry draw reads a visit, and fought when it reads aggression. Both happen across act ids."""
+    seen = set()
+    for i in range(12):
+        w = build_realm(0)
+        kinds = {e.kind for e in _fold_one(w, _march_act(KING, TOWN, KING_SEAT, act_id=f"m{i}"))}
+        seen.add("unfought" if "field.unopposed" in kinds else "fought")
+        if len(seen) == 2:
+            return
+    raise AssertionError(f"every act id read the same: {seen}")
+
+
 def _logged(w, act):
     """ONE march through the real driver, its Events in the log as the day's end puts them there."""
     if act.id not in w.acts.ids():

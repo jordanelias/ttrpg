@@ -243,10 +243,10 @@ def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional
     # are not in it (`free_weight`), so a cohort the army already draws on gives only the rest.
     if beside:
         module, enrolled = _module_of(world_q.ARMY_ORDER), world_q.enrolled_men(w)
-        home = [(c, n) for c in beside if (n := round(world_q.free_weight(w, c, enrolled) * module.under_arms_cap(1))) > 0]
+        home = [(c, n) for c in beside if (n := round(world_q.free_weight(w, c, enrolled) * _fit(w, w.persons[c]) * module.under_arms_cap(1))) > 0]
         # CUT INTO UNITS OF ABOUT AN ARMY'S LEAST SIZE, at least two, as the module cuts a headcount side (one great block fights far below its numbers; UNIT SIZE's to change)
         units = max(0, min(module.UNIT_CAP - len(record["units"]), max(2, sum(n for _c, n in home) // module.MIN_ARMY_TROOPS))) if home else 0
-        record = {**record, "units": list(record["units"]) + [dict(name=f"{_HOME_UNIT}-{i + 1}", troop_type="levy", role=None, posture=None, target=None,
+        record = {**record, "units": list(record["units"]) + [dict(name=f"{_HOME_UNIT}-{i + 1}", troop_type="light_infantry", role=None, posture=None, target=None,
                   assigned=[(c, share) for c, n in home if (share := n // units + (i < n % units)) > 0]) for i in range(units)]}
     oob = composition.require(world_q.ARMY_ORDER)(ArmyMuster(record, fit))
     if oob is None:
@@ -379,8 +379,9 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
             whole, free = w.persons[pid].weight, world_q.free_weight(w, pid, enrolled)
             return 1 if free == whole else free / whole
         return tuple(_fielded_weight(w, w.persons[pid]) * away(pid) for pid in members(side))    # the two align by construction
-    oobs = (_order_of_battle(w, factions[0], claimants, actor, via),
-            _order_of_battle(w, factions[1], other, beside=tuple(p for p in other if p in w.persons and w.persons[p].is_cohort)))
+    def beside(side: list) -> tuple:        # the guard and townsfolk who stand with an army that is there, on either side
+        return tuple(p for p in side if p in w.persons and w.persons[p].is_cohort)
+    oobs = (_order_of_battle(w, factions[0], claimants, actor, via, beside=beside(claimants)), _order_of_battle(w, factions[1], other, beside=beside(other)))
     commanders = (_side_commander(w, oobs[0], claimants, actor, via), _side_commander(w, oobs[1], other, None, None))
     pool_add, pool_floor = pool.pool_pair(w.fixtures, FIELD_SITE) if commanders != (None, None) else (0, 0)
     orders = (_standing_order(w, factions[0], rung), _standing_order(w, factions[1], rung))      # v17 ARMY/3: `marshal` writes each side's order about the place marched ON
@@ -462,7 +463,9 @@ def _attacker_faction(w: Any, causes: list) -> Optional[str]:
 def _defence(w: Any, claimants: list, attacker: Optional[str], rung: str, subject: Optional[str]) -> list:
     """WHO STANDS AGAINST THE ARMY at `rung` (`world_q.defenders`). Against soldiers, people of name alone are nobody (A1: a person of name is one fighter): a place with no soldiers,
     no guard and no townsfolk is not defended."""
-    other = world_q.defenders(w, rung, subject) if subject is not None else []
+    # nobody holds the walls against his own side: the army's people, and the marching faction's members and sworn, are not counted against it
+    theirs = set(claimants) | (set(world_q.members(w, attacker)) if attacker is not None else set())
+    other = [p for p in world_q.defenders(w, rung, subject) if p not in theirs] if subject is not None else []
     if other and world_q.has_soldiers(w, attacker, claimants) and not world_q.has_soldiers(w, subject, other):
         return []
     return other

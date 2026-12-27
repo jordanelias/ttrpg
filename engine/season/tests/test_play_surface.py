@@ -40,9 +40,7 @@ from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..queries.person_q import CAPABILITY_CLAIM
 from ..state.ids import draw_factory
 from ..state.carriers import Act, Claim, Person, View
-from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
-pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 SEATED = "p_npc_001"
 

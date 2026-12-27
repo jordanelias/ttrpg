@@ -156,7 +156,9 @@ def sides_of(w: World, a: Act, target: Optional[str],
         # v17 M.D7: AN ARMY THAT HAS COME UP IS WHO SET OUT WITH IT, and nobody who came to its old station since.
         host = [p.id for p in w.persons.values() if (on := marching(p)) is not None and on.id == a.id]
         if host:
-            return (sorted(p for p in host if not restrained(w, p, DETAIN_KIND)), field_defender(w, a.via, target), target)
+            # WAR/4 asked again the day the army comes up: its commander may have died on the road, and names alone take nothing
+            up = sorted(p for p in host if not restrained(w, p, DETAIN_KIND))
+            return (up if may_march(w, faction, up) else [], field_defender(w, a.via, target), target)
         # ED-IN-0306 phase 5: the origin is the nearest place a march can reach in the actor's home chain -- a
         # settlement for anyone housed in one, the territory itself for an army that has arrived at it and so lives
         # there (`world_q.march_origin`, the one owner since CP-T04-02). A

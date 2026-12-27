@@ -3451,7 +3451,7 @@ def marches_into(w: World, target: str, by: Optional[str] = None) -> Optional[tu
     if by in w.persons and marching(w.persons[by]) is not None:
         return (0, cap)                 # v17 M.D7: `by` asks it of the march he is on, admitted the day it was declared: nobody on a road declares another
     here = enclosing_territory(w, target) or target
-    refused = {a.id for a, _subj in _march_acts_this_tick(w, None)}       # WAR-011: a march refused when given uses up nothing
+    refused = {a.id for a, _subj in _march_acts_this_tick(w, None)}       # WAR-011: a march refused before it sets out uses up nothing
     n = sum(1 for a, subj in _march_acts_this_tick(w, DECLARED)
             if a.id not in refused and subj in w.rungs and (enclosing_territory(w, subj) or subj) == here)
     return (n + 1, cap)
@@ -4289,14 +4289,9 @@ def _module_of_role(role: str):
 
 def enrolled_men(w: World) -> dict:
     """`{cohort id: men}`: each cohort's men on any army's roll (`by_type`, the army module's own count). They are with that army, where its commander is."""
-    by_type, out = _module_of_role(ARMY_ORDER).by_type, {}
-    for _rec, read in _armies(w):
-        for _c, _t, _n in read["trained"]:
-            out.setdefault(_c, None)
-        for sf in read["units"]:
-            for _c, _n in sf["assigned"]:
-                out.setdefault(_c, None)
-    return {c: sum(n for _rec, read in _armies(w) for n in by_type(read, c).values()) for c in out}
+    by_type, reads = _module_of_role(ARMY_ORDER).by_type, [read for _rec, read in _armies(w)]
+    cohorts = dict.fromkeys(c for read in reads for c in (*(t[0] for t in read["trained"]), *(e[0] for sf in read["units"] for e in (*sf["assigned"], *sf.get("absent", ())))))
+    return {c: sum(n for read in reads for n in by_type(read, c).values()) for c in cohorts}
 
 
 def free_weight(w: World, pid: str, enrolled: dict) -> float:
@@ -4308,9 +4303,13 @@ def free_weight(w: World, pid: str, enrolled: dict) -> float:
 
 def townsfolk(w: World, rid: str) -> list[str]:
     """THE TOWN'S OWN PEOPLE (decision A1: "every held town is defended by its own people on its own walls"): the cohorts that live in the settlement `rid` and stand there, not in custody.
-    Their weight as a field reads it is a tenth of the people under arms (`TROOPS_PER_WEIGHT` x `MUSTER_FRACTION`), which is the walls' share. `[]` for a rung that is no settlement."""
-    if w.rungs.get(rid) is None or w.rungs[rid].kind not in SUBTREE_OCCUPATION_KINDS:
+    Their weight as a field reads it is a tenth of the people under arms (`TROOPS_PER_WEIGHT` x `MUSTER_FRACTION`), which is the walls' share. For a territory, the people of the towns held
+    through it: a march on the land is a march on them. `[]` for any other rung."""
+    if w.rungs.get(rid) is None:
         return []
+    if w.rungs[rid].kind not in SUBTREE_OCCUPATION_KINDS:
+        return [p for r in sorted(descendants(w, rid)) if r in w.rungs and w.rungs[r].kind in SUBTREE_OCCUPATION_KINDS
+                and (held := governing_hold(w, r)) is not None and held.object == rid for p in townsfolk(w, r)]
     here, residence = _subtree(w, rid), residence_of(w)
     return [p for p in dict.fromkeys(_present_in(w, here)) if p in w.persons and w.persons[p].is_cohort and residence.get(p) in here and not restrained(w, p, DETAIN_KIND)]
 
@@ -4339,6 +4338,8 @@ def marching_host(w: World, actor: str, via: Optional[str]) -> list[str]:
     if not (origin and faction):
         return []
     host = seat_people_at(w, via, origin) if w.rungs[origin].kind in SUBTREE_OCCUPATION_KINDS else standing_at(w, origin, faction)
+    if actor in w.persons and origin not in ancestry(w, home_of(w).get(actor)):      # WAR-003: a ruler housed above the place he musters at goes with that host
+        host = list(dict.fromkeys((actor, *host)))
     return [p for p in host if not restrained(w, p, DETAIN_KIND)]
 
 

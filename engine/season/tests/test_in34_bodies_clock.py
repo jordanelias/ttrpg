@@ -51,9 +51,7 @@ from ..state.carriers import Act, Person, Rung, Site, Tenure
 from ..state.ids import ROOT
 from ..state.world import World
 from ._scar_helpers import wounded
-from ._before_walls import before_the_walls  # noqa: F401  (workplan v19 TOWN WALLS; its reason is in its module)
 
-pytestmark = pytest.mark.usefixtures("before_the_walls")
 
 # TEST ARMS, not game values: nothing here is the number the game ships (those are Jordan's). Each is
 # chosen so the test can reach a certainty or a visible fraction, nothing more.
