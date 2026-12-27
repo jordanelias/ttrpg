@@ -3450,9 +3450,11 @@ def marches_into(w: World, target: str, by: Optional[str] = None) -> Optional[tu
         return (0, 0)
     if by in w.persons and marching(w.persons[by]) is not None:
         return (0, cap)                 # v17 M.D7: `by` asks it of the march he is on, admitted the day it was declared: nobody on a road declares another
-    here = enclosing_territory(w, target) or target
-    n = sum(1 for _a, subj in _march_acts_this_tick(w, DECLARED)
-            if subj in w.rungs and (enclosing_territory(w, subj) or subj) == here)
+    here, mine = enclosing_territory(w, target) or target, faction_holding(w, by) if by in w.persons else None
+    refused = {a.id for a, _subj in _march_acts_this_tick(w, None)}       # WAR-011: a march refused when given uses up nothing
+    n = sum(1 for a, subj in _march_acts_this_tick(w, DECLARED)
+            if a.id not in refused and subj in w.rungs and (enclosing_territory(w, subj) or subj) == here
+            and (mine is None or seat_faction(w, a.via) == mine))        # WAR-040: each side's own count
     return (n + 1, cap)
 
 
@@ -3989,7 +3991,7 @@ def _march_acts_this_tick(w: World, band: str):
     the scan of `w.log` that `marches_into` (`Declared`, the cap's count) asks; what a won field licenses is `_march_acts_lately`'s. An Event carries no payload, so the place is the causing act's `subject`. The log is
     monotone in `emitted_at`, so the walk stops at the first earlier tick. ⚠ `w.log` takes a day's Events at the day's END (`loop/driver.py`): the tick's
     EARLIER days are read, never the day folding now."""
-    kind = VERB_TABLE["march"].emits_at(band)[0]
+    kind = VERB_TABLE["march"].emits_on_refusal[0] if band is None else VERB_TABLE["march"].emits_at(band)[0]      # `None`: the refused ones
     for e in reversed(w.log):
         if e.emitted_at < w.tick:
             break
@@ -4067,14 +4069,12 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
     # the territory is the subtree's (the holder's people in the territory's other towns count against the army), a harder test than seizing the territory
     # itself, which `occupies` alone licenses [ASSUMPTION; medium; Jordan to correct; revert: the plurality at every held place, or at the town alone].
     if town:
-        per_weight = _module_of_role(ARMY_ORDER).under_arms_cap(1)
-
-        by_type, rolls = _module_of_role(ARMY_ORDER).by_type, [read for _rec, read in _armies(w)]
+        per_weight, enrolled = _module_of_role(ARMY_ORDER).under_arms_cap(1), enrolled_men(w)
 
         def men(ids, faction: Optional[str]) -> int:    # WAR/2 (W6): PEOPLE ARE COUNTED BY `Person.weight`, the troops each stands for, never by entries in a list; with their commander's army
             army, _ = army_commander(w, faction, ids)
             # a cohort's men on any army's roll are counted with that army, where its commander is, and not a second time under the cohort's weight
-            own = sum(max(0, w.persons[p].weight * per_weight - sum(n for r in rolls for n in by_type(r, p).values())) for p in ids)
+            own = sum(free_weight(w, p, enrolled) for p in ids) * per_weight
             return own + (army_men(army_read(w, w.records[army])[0]) if army else 0)
 
         held = governing_hold(w, rid)
@@ -4083,8 +4083,7 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
         # UNHELD town (`unheld`, B12a) has no holder's people to outnumber, so the seat's people there must outnumber EVERY other faction mustered there --
         # the rival is the most of them (`faction_props`, the one owner of what a faction is); a held town's rival is still the holder's alone.
         # THE TOWN'S OWN PEOPLE are on the town's side (decision A1): the cohorts that live in it and stand there, over and above the holder's members present; the seat's own faction's and sworn are not.
-        here, residence = _subtree(w, rid), residence_of(w)
-        crowd = [p for p in dict.fromkeys(_present_in(w, here)) if p in w.persons and w.persons[p].is_cohort and residence.get(p) in here]
+        crowd = townsfolk(w, rid)
 
         def rivals(at: str) -> int:
             sworn = set(seat_people_at(w, via, at))
@@ -4289,6 +4288,69 @@ def _module_of_role(role: str):
     return sys.modules[composition.require(role).__module__]
 
 
+def enrolled_men(w: World) -> dict:
+    """`{cohort id: men}`: each cohort's men on any army's roll (`by_type`, the army module's own count). They are with that army, where its commander is."""
+    by_type, out = _module_of_role(ARMY_ORDER).by_type, {}
+    for _rec, read in _armies(w):
+        for _c, _t, _n in read["trained"]:
+            out.setdefault(_c, None)
+        for sf in read["units"]:
+            for _c, _n in sf["assigned"]:
+                out.setdefault(_c, None)
+    return {c: sum(n for _rec, read in _armies(w) for n in by_type(read, c).values()) for c in out}
+
+
+def free_weight(w: World, pid: str, enrolled: dict) -> float:
+    """THE WEIGHT `pid` BRINGS TO A FIELD: his `Person.weight`, less, for a cohort, the weight of his men away on an army's roll (decision A1: "less any men of it away under arms"), in the field's own
+    unit (`under_arms_cap`: the troops one weight stands for). The one owner, for the walls, the licence of occupation and the field."""
+    p, men = w.persons[pid], enrolled.get(pid)
+    return p.weight if not men or not p.is_cohort else max(0, p.weight - men / _module_of_role(ARMY_ORDER).under_arms_cap(1))
+
+
+def townsfolk(w: World, rid: str) -> list[str]:
+    """THE TOWN'S OWN PEOPLE (decision A1: "every held town is defended by its own people on its own walls"): the cohorts that live in the settlement `rid` and stand there, not in custody.
+    Their weight as a field reads it is a tenth of the people under arms (`TROOPS_PER_WEIGHT` x `MUSTER_FRACTION`), which is the walls' share. `[]` for a rung that is no settlement."""
+    if w.rungs.get(rid) is None or w.rungs[rid].kind not in SUBTREE_OCCUPATION_KINDS:
+        return []
+    here, residence = _subtree(w, rid), residence_of(w)
+    return [p for p in dict.fromkeys(_present_in(w, here)) if p in w.persons and w.persons[p].is_cohort and residence.get(p) in here and not restrained(w, p, DETAIN_KIND)]
+
+
+def has_soldiers(w: World, faction: Optional[str], people) -> bool:
+    """DO `people` HAVE MEN (WAR/4: "nobody without men is offered a march"; A1: a person of name is one fighter): a cohort among them (a guard, a levy, a town's people) with anyone not away
+    under arms, or the commander of `faction`'s army with men on its roll."""
+    cohorts = [p for p in people if p in w.persons and w.persons[p].is_cohort]
+    if cohorts:
+        enrolled = enrolled_men(w)
+        if any(free_weight(w, p, enrolled) > 0 for p in cohorts):
+            return True
+    army, _ = army_commander(w, faction, people)
+    return bool(army) and army_men(army_read(w, w.records[army])[0]) > 0
+
+
+def marching_host(w: World, actor: str, via: Optional[str]) -> list[str]:
+    """WHO WOULD SET OUT with `actor` marching through the seat `via`: the seat's people at his place of march (`seat_people_at` at a settlement, `standing_at` at a territory), no one in
+    custody. `[]` with no seat or no place to march from. The one owner, for `loop/sides.py::sides_of` and `fields_in_reach`."""
+    faction, origin = seat_faction(w, via), march_origin(w, actor)
+    if not (origin and faction):
+        return []
+    host = seat_people_at(w, via, origin) if w.rungs[origin].kind in SUBTREE_OCCUPATION_KINDS else standing_at(w, origin, faction)
+    return [p for p in host if not restrained(w, p, DETAIN_KIND)]
+
+
+def defenders(w: World, rung: str, faction: str) -> list[str]:
+    """WHO OF `faction` DEFENDS `rung`: its members present, the men sworn to its seats who stand there (the lord's guard counts at home as it does abroad), and, where it holds the
+    place, the town's own people."""
+    out = mustered(w, rung, faction)
+    present = set(_present_in(w, _subtree(w, rung)))
+    out += [t.subject for t in w.tenures
+            if t.kind == "oblige" and t.live and t.sworn and t.subject in present and t.subject in w.persons and t.object in w.offices
+            and seat_faction(w, t.object) == faction and not restrained(w, t.subject, DETAIN_KIND)]
+    if holder_faction_of(w, rung) == faction:
+        out += townsfolk(w, rung)
+    return list(dict.fromkeys(out))
+
+
 def march_origin(w: World, person: str) -> Optional[str]:
     """CP-T04-02 (lifted out of `loop/sides.py::sides_of`, which now calls it): THE PLACE A PERSON MARCHES FROM -- the
     nearest rung of a `march_target_kinds` kind in his home's ancestry (`ancestry`, the one walk): a settlement for anyone
@@ -4296,7 +4358,13 @@ def march_origin(w: World, person: str) -> Optional[str]:
     no home or none such above it. The one owner of *the attacker's place* (v17 ARMY/3: a standing order is read about the place marched ON, not this one)."""
     home = home_of(w).get(person)
     chain = ancestry(w, home) if home is not None else []
-    return next((r for r in chain if w.rungs.get(r) is not None and w.rungs[r].kind in MARCH_TARGET_KINDS), None)
+    found = next((r for r in chain if w.rungs.get(r) is not None and w.rungs[r].kind in MARCH_TARGET_KINDS), None)
+    if found is not None or home not in w.rungs:
+        return found
+    # WAR-003: a ruler housed above every place a march starts from (at a duchy) gathers at the first such place under his home where his faction has people, else the first under it
+    under = sorted(r for r in descendants(w, home) if r in w.rungs and w.rungs[r].kind in MARCH_TARGET_KINDS)
+    mine = faction_holding(w, person)
+    return next((r for r in under if mine is not None and mustered(w, r, mine)), under[0] if under else None)
 
 
 def seat_treasury(w: World, via: Optional[str]) -> Optional[str]:
@@ -7299,6 +7367,8 @@ def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> t
     war's target set (`war_fields`, which names enemy towns his ledger never did, and stays the one owner of them) and the Rungs `field_occasions` offers him on an occasion of
     `rosters.yaml: march_occasions` (B23.12: `war`, `claim`, `grievance`, A-74). Stamped by `questions_for` as `Field`, occasion-only, so `places_named`' own `Rung` stamp
     never reaches `march`. `()` for a man who holds no seat granting `MUSTER_ACT` and is party to no war."""
+    if not any(has_soldiers(w, seat_faction(w, v), marching_host(w, p.id, v)) for v in _muster_seats(w, p)):
+        return ()                                  # WAR/4: nobody without men is offered a march
     out = set(war_fields(w, p)) | set(uncontrolled_in_purview(w, p))
     out.update(field_occasions(w, p, named))
     return tuple(sorted(out))

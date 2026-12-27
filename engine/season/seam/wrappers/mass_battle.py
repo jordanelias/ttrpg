@@ -97,6 +97,7 @@ from .edge import EDGE, site_edge_reads, site_net_sigma
 from .sigma import ADVANTAGE_SOURCES, CAPABILITY, OFFICE
 
 _PROVIDER = "mass_battle"
+_HOME_UNIT = "townsfolk"      # the unit a defending army's record is read with where the town's own people and guard stand beside it (`_order_of_battle`)
 _FIELD_ROLE = "mass_battle.resolve_field"        # the composition row whose entry `resolve` calls: the role a host names a decider for (`PlayHost.deciders`)
 _PRIZE = "a field"      # the prize row this provider deals (`rosters.yaml`), `march`'s
 FIELD_SITE = require_use_site("field")     # B19.70: `rosters.yaml: capability_use_sites`' site whose rows build a commander's and an officer's `CommandRecord`
@@ -213,7 +214,7 @@ def _fielded_weight(w: Any, p: Any) -> Any:
     return p.weight if fit == 1.0 else p.weight * fit
 
 
-def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional[str] = None, via: Optional[str] = None) -> Any:
+def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional[str] = None, via: Optional[str] = None, beside: tuple = ()) -> Any:
     """ED-IN-0306 phases 3 and 5. The order of battle `faction`'s army Record fights this field with, or `None` -- the
     side as it always fought, one headcount line. `None` for no faction, a faction with no army Record, an army whose
     commander is not here, and an army none of whose troops has a body left.
@@ -238,6 +239,15 @@ def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional
     # as well would count the loss twice. B22.05: the row is the row AS READ at this season (`world_q.army_read`: the men who came back added); off, it is the Record's own, as it was.
     fit = tuple((pid, _fit(w, p, on_row=True)) for pid, p in w.persons.items() if p.is_cohort)
     record = world_q.army_read(w, w.records[rid])[0]
+    # A1: THE TOWN'S PEOPLE AND GUARD STAND WITH THE ARMY THAT IS HOME (`beside`, cohort ids): one more levy row on the record the module reads, never written back. Their men away on a roll
+    # are not in it (`free_weight`), so a cohort the army already draws on gives only the rest.
+    if beside:
+        module, enrolled = _module_of(world_q.ARMY_ORDER), world_q.enrolled_men(w)
+        home = [(c, n) for c in beside if (n := round(world_q.free_weight(w, c, enrolled) * module.under_arms_cap(1))) > 0]
+        # CUT INTO UNITS OF ABOUT AN ARMY'S LEAST SIZE, at least two, as the module cuts a headcount side (one great block fights far below its numbers; UNIT SIZE's to change)
+        units = max(0, min(module.UNIT_CAP - len(record["units"]), max(2, sum(n for _c, n in home) // module.MIN_ARMY_TROOPS))) if home else 0
+        record = {**record, "units": list(record["units"]) + [dict(name=f"{_HOME_UNIT}-{i + 1}", troop_type="levy", role=None, posture=None, target=None,
+                  assigned=[(c, share) for c, n in home if (share := n // units + (i < n % units)) > 0]) for i in range(units)]}
     oob = composition.require(world_q.ARMY_ORDER)(ArmyMuster(record, fit))
     if oob is None:
         return None
@@ -263,7 +273,7 @@ def _entry_stamina(w: Any, oobs: tuple, factions: tuple, sides: tuple) -> tuple:
             out.append(1.0)
             continue
         rows = {sf["name"]: sf for sf in w.records[rid].subject_matter["units"]}
-        shares = tuple(rested(lf[1]) if (lf := rows[u.name].get("last_field")) is not None and 0 <= w.tick - lf[0] <= fat["carry_laps"] else 1.0 for u in oob.units)
+        shares = tuple(rested(lf[1]) if (lf := rows.get(u.name, {}).get("last_field")) is not None and 0 <= w.tick - lf[0] <= fat["carry_laps"] else 1.0 for u in oob.units)
         out.append(1.0 if all(x == 1.0 for x in shares) else shares)
     return tuple(out)
 
@@ -354,13 +364,21 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
     defender's commander never has one). A side with neither has `None`. `pool_add` and `pool_floor` are the `field` site's `dice` row's pair (`pool.pool_pair`), carried raw,
     and `obey_task` is the obstacle of a task nobody opposes, `even_line(pool_add) + opposed_ob(pool_default, opposition_rate)` (`27_MB_A` §4); all three are read only when a
     side has a record and stay at their defaults (`0`, `0`, `0.0`) otherwise, so a field with no acting person is the field built before the builder, whole."""
+    enrolled = world_q.enrolled_men(w)
+    soldiery = any(world_q.has_soldiers(w, f, side) for f, side in zip(factions, (claimants, other)))
+
     def members(side: list) -> tuple:
-        return tuple(pid for pid in side if pid in w.persons)
+        # A1: A PERSON OF NAME IS ONE FIGHTER. Where either side has soldiers he adds no troops (he commands, or is an officer); two sides of names alone fight person by person.
+        return tuple(pid for pid in side if pid in w.persons and (not soldiery or w.persons[pid].is_cohort))
 
     def weights(side: list) -> tuple:
         # B22.33 (BS-5): a cohort fields its weight as fit as its body is (`_fit`, the army path's own `fit`), so casualties reach the next muster of a headcount side as of an army; fit 1.0 leaves the weight as it was
-        return tuple(_fielded_weight(w, w.persons[pid]) for pid in members(side))    # the two align by construction
-    oobs = (_order_of_battle(w, factions[0], claimants, actor, via), _order_of_battle(w, factions[1], other))
+        def away(pid):              # his men on an army's roll are not on this field; 1 where none are (the weight's type kept)
+            whole, free = w.persons[pid].weight, world_q.free_weight(w, pid, enrolled)
+            return 1 if free == whole else free / whole
+        return tuple(_fielded_weight(w, w.persons[pid]) * away(pid) for pid in members(side))    # the two align by construction
+    oobs = (_order_of_battle(w, factions[0], claimants, actor, via),
+            _order_of_battle(w, factions[1], other, beside=tuple(p for p in other if p in w.persons and w.persons[p].is_cohort)))
     commanders = (_side_commander(w, oobs[0], claimants, actor, via), _side_commander(w, oobs[1], other, None, None))
     pool_add, pool_floor = pool.pool_pair(w.fixtures, FIELD_SITE) if commanders != (None, None) else (0, 0)
     orders = (_standing_order(w, factions[0], rung), _standing_order(w, factions[1], rung))      # v17 ARMY/3: `marshal` writes each side's order about the place marched ON
@@ -432,6 +450,29 @@ def _causing_act(w: Any, causes: list) -> Any:
     found in `w.acts` by `state/attribution.py::causing_act`'s first-match rule over those ids (the fold appends the
     act before it folds it, `loop/resolve.py::resolve`)."""
     return next((w.acts.get(c) for c in causes if w.acts.get(c) is not None), None)
+
+
+def _attacker_faction(w: Any, causes: list) -> Optional[str]:
+    act = _causing_act(w, causes)
+    return seat_faction(w, act.via) if act is not None else None
+
+
+def _defence(w: Any, claimants: list, attacker: Optional[str], rung: str, subject: Optional[str]) -> list:
+    """WHO STANDS AGAINST THE ARMY at `rung` (`world_q.defenders`). Against soldiers, people of name alone are nobody (A1: a person of name is one fighter): a place with no soldiers,
+    no guard and no townsfolk is not defended."""
+    other = world_q.defenders(w, rung, subject) if subject is not None else []
+    if other and world_q.has_soldiers(w, attacker, claimants) and not world_q.has_soldiers(w, subject, other):
+        return []
+    return other
+
+
+def _tolerated(w: Any, act: Any, rung: str, subject: Optional[str]) -> bool:
+    """A-68: is this march onto another's land, the two not at war, read by the entry draw as a tolerated visit? The draw is `world_q.arrival_entry`'s, keyed on the act: `_eff_march` draws the
+    same and writes the reading on the arrival."""
+    mine = seat_faction(w, act.via)
+    if mine is None or subject is None or subject != world_q.holder_faction_of(w, rung) or world_q.at_war(w, mine, subject):
+        return False
+    return dict(world_q.arrival_entry(w, act.id, act.actor, rung, mine)).get(world_q.ENTRY_TAG) == world_q.ENTRY_TRESPASS
 
 
 def _defender_treasury(w: Any, rung: str) -> Optional[str]:
@@ -649,7 +690,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     # mustered there) -- and H-149's refusal rides an empty
     # `claimants` instead (above). With claimants and a rung given, an absent opposing faction has
     # nobody to muster, which is this function's empty-defence shape, read as such.
-    other = world_q.mustered(w, rung, subject) if subject is not None else []
+    other = _defence(w, claimants, _attacker_faction(w, causes), rung, subject)
     parties = {"claimants": claimants, "subject_members": other}
     # CP-T04-06: THE POSTURE THE MARCH DECLARED (`rosters.yaml: march_postures`), a payload key read off the marching act, `storm`
     # for an act that declares none. Checked against the roster BEFORE anything is answered, so an unrostered posture (a
@@ -659,6 +700,9 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     require_member(declared, rosters.MARCH_POSTURES, f"march posture {declared!r} is not in the roster", "CP-T04-06",
                    law="`field_casualty_model`'s own precedent -- an unrecognised posture silently falling back to a storm "
                        "would make every measurement of `besiege` read the control")
+    if other and act is not None and _tolerated(w, act, rung, subject):
+        other = []                     # A-68: THE ENTRY IS JUDGED FIRST. Visitors the draw reads as tolerated come in; the town does not fight them.
+        parties = {"claimants": claimants, "subject_members": other}
     if not other:
         # ⚠ AN EMPTY DEFENDING SIDE IS `Unopposed`, NOT A CALL TO `resolve_field`
         # (`ED-IN-0279` clause (a)). `resolve_field`'s own docstring: *"AN EMPTY `side_b` gets
@@ -777,7 +821,7 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
     if not claimants:
         return dict(status="PARTY-GAP", why="a field battle needs at least one claimant", module=_PROVIDER)
     if believed is None:
-        other = world_q.mustered(w, rung, subject) if subject is not None else []
+        other = _defence(w, claimants, seat_faction(w, via), rung, subject)
         empty = not other
     else:
         strength = believed.get("strength")
