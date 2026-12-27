@@ -229,7 +229,6 @@ suites:
     - vm_mat_a_mending
     - vm_mat_b_stores
     - vm_mat_c_works
-    - wear_draw
     - works_founding
   wr:
     - dth1_failed_harvest

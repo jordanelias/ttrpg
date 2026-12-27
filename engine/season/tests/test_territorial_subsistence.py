@@ -452,6 +452,7 @@ def test_24f_drain_guard_a_cohort_draws_stock_on_the_built_realm_and_matter_is_c
     # v17 ARMY/1: and with no army at the build: a cohort under arms does not farm, and which cohorts the world-gen army holds is the draw's, so at seed 0 it can leave s_001 short. The surplus is
     # this guard's precondition and the armies are not what it observes.
     w = build_realm(0, fixtures=UNIFORM.sweep("subsistence_weight", SUBSISTENCE_X1).sweep("season_spell_draw", ()).sweep("armies_at_build", "off"))
+    w.tick = 2          # the harvest season (v19 FIELDS): the first barrier takes the year's grain
     _matter(w)
     w.tick += 1
     seen: list = []
@@ -470,7 +471,8 @@ def test_24f_drain_guard_a_cohort_draws_stock_on_the_built_realm_and_matter_is_c
     monkeypatch.setattr(matter_step, "_step_call", recording)
     held_before = sum(sum((r.stores or {}).values()) for r in w.rungs.values())
 
-    evs = _matter(w)
+    with tensions.deck_replaced(()):          # no card falls: granary rot is the deck's write, not the draw this conserves
+        evs = _matter(w)
 
     assert len(seen) == 1, f"MATTER drew {len(seen)} times in one barrier"
     (record,) = seen
