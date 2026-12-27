@@ -112,7 +112,7 @@ def test_a_requisition_of_a_listed_rung_is_unlicensed_until_the_count_is_held(mo
     assert _kinds(_fold(w, d, _requisition("rq_ok"))) == ["requisition.taken"] and w.rungs["S"].stores["grain"] == held - 5
     # v19 LEVY: no count on land the seat's lord holds; land another holds, a sworn vassal's too, still needs one. An OFFICER (a seat on ground its holder does not hold) levies only what
     # the ground's holder holds himself, and no count licenses him for another's.
-    def levy(holder_of_s, sworn=False, officer=False, count=False):
+    def levy(holder_of_s, sworn=False, officer=False, count=False, foreign=False):
         w, d = _world()
         actor, via = DUKE, "off_duke"
         if holder_of_s is not None:
@@ -124,9 +124,11 @@ def test_a_requisition_of_a_listed_rung_is_unlicensed_until_the_count_is_held(mo
             w.add_tenure(Tenure("t_duke_d", DUKE, "D", "hold", since=0))
             from ..state.gate import seat_faction
             commit(w, DUKE, seat_faction(w, "off_duke"))
-            seat(w, via, "Steward", "D", ["issue"], actor, faction=w.offices["off_duke"].faction, body=w.offices["off_duke"].body)
+            seat(w, via, "Steward", "D", ["issue"], actor, faction="Varfell" if foreign else w.offices["off_duke"].faction, body=None if foreign else w.offices["off_duke"].body)
         if count:
             _count(w, holder=actor)
+        if officer and holder_of_s == "p_mid":
+            assert world_q.consented(w, actor, "S", None, "requisition")      # nothing he could petition for: no count licenses him
         kinds = _kinds(_fold(w, d, Act(id="rq", actor=actor, verb="requisition", via=via, payload={"subject": "S", "kind": "grain", "amount": 5})))
         if officer and holder_of_s == "p_mid":        # a household's store needs no count, and is still not an officer's to take from another's town
             assert not world_q.consented(w, actor, "Hh", via, "requisition")
@@ -140,7 +142,8 @@ def test_a_requisition_of_a_listed_rung_is_unlicensed_until_the_count_is_held(mo
     assert levy(DUKE, officer=True) == ["requisition.taken"]
     assert levy("p_mid", officer=True) == ["requisition.unlicensed"]
     assert levy("p_mid", officer=True, count=True) == ["requisition.unlicensed"]
-    assert levy("p_mid", sworn=True, officer=True) == ["requisition.unlicensed"]      # a vassal's land is the lord's to levy, not his officer's
+    assert levy("p_mid", sworn=True, officer=True) == ["requisition.unlicensed"]      # an officer's limit holds on a vassal's land too
+    assert levy(DUKE, officer=True, foreign=True) == ["requisition.unlicensed"]      # an officer of another faction serves no lord here
     assert levy(RECEIVER, officer=True) == ["requisition.taken"]                      # an officer who holds the land himself
 
 

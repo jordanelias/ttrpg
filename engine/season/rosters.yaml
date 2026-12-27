@@ -1494,7 +1494,7 @@ rosters:
     note: >-
       The share of the giving rung's stock a levy takes, per-mille, spelt as a string (a closed roster's members are names): a quarter, a half or all of a store (v19 LEVY). `requisition` carries it
       as the choice `amount_share` (`choice_sourced`; `data/verbs.py::CHOICE_RANGES`), and `decision/options.py::_amount_of_share` turns a chosen share into the act's
-      `amount`, `max(1, stock_known x share // 1000)`, off the newest `stores:<kind>` claim he holds about the giving rung (falling back to the amount the bag already
+      `amount`, `max(1, stock_known x share // 1000)`, off the lesser of the newest `stores:<kind>` claim he holds about the giving rung and the one the belief test reads (falling back to the amount the bag already
       carries where he holds none). `transfer` carries no share. [ASSUMPTION; Jordan to correct: the three amounts.]
     values: ["250", "500", "1000"]
 

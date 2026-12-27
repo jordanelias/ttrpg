@@ -7704,7 +7704,7 @@ def requisitionable(w: World, rung_id: str, stores: Optional[dict] = None) -> bo
 def stock_thirds_asked(w: World, p: Person, rung: str, kind: str, amount) -> int:
     """HOW MANY THIRDS OF THE STOCK `p` KNOWS `rung` HOLDS AN ASK OF `amount` OF `kind` IS, `1..3`, and `0` for an ask of nothing (B12c.13; [ASSUMPTION; medium; Jordan to correct; revert:
     drop `sigma.py`'s `stake_thirds` and `stakes_ob.requisition`]). THE KNOWN STOCK is the newest `stores:<kind>` claim in his OWN ledger about the rung, read at the world's tick through the one
-    comparator (`_reader_at`; CR-23's stock report is what deposits it, and `decision/options.py::_amount_of_share` reads the same claim to size a chosen share); where he holds none the rung's own stores
+    comparator (`_reader_at`; CR-23's stock report is what deposits it, and `decision/options.py::_amount_of_share` sizes a chosen share off the lesser of this claim and the believed one); where he holds none the rung's own stores
     stand in (a hand-built act of a man who was never told), and a larder that holds nothing is asked of whole, `3`. Resolver-side and read-only. THE ASK IS ROUNDED UP: `ceil(3 x amount / known)`."""
     thirds = 3         # [canonical: proposals/2026-11-12-subsystem-audit-suite/proposals/14_VERBS_MATERIAL_B_stores.md §4] "per third of the known stock asked": the word's own; the size of a third is `Fixtures stakes_ob`'s
     if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:

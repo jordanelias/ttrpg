@@ -164,7 +164,7 @@ def test_offer1_a_requisition_asks_what_the_taking_store_is_short_of(monkeypatch
     w = _reeve_world()
     _tell(w, S.GRANARY, 60)
     seat = w.offices[S.REEVE_SEAT].rung
-    assert [a.payload["amount"] for a in _requisitions(w)] == [15]      # shipped (v19 LEVY): the chooser takes a quarter of the 60
+    assert [a.payload["amount"] for a in _requisitions(w)] == [15]      # shipped (v19 LEVY): this helper packs unsampled, so the roster's first share, a quarter of the 60
     monkeypatch.setitem(CHOICE_RANGES, "amount_share", ("1000",))      # the control, on which the shortfall sizes the levy
     assert [a.payload["amount"] for a in _requisitions(w)] == [w.fixtures.get("default_transfer_amount")]
     ledger = w.persons[S.REEVE].ledger
